@@ -142,7 +142,7 @@ but that should be checked with `--check` at in-between spots before relying on 
 
 ## 5. Choices for the director
 
-**A. What a green release means.**
+**A. What a green release means.** *Decided 2026-12-13: option 1, big boost, still a percentage.*
 1. *Big boost, still a percentage (as drafted).* Green adds a fixed amount: an average open green
    three is about 50%, elite 58%. Ratings always matter, the meter matters a lot.
 2. *Green is a make when open.* Arcade-style: a green open shot goes in; contest and low ratings
