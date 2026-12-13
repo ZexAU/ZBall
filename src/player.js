@@ -43,7 +43,7 @@ function stepPlayer(dt) {
   let wx = rx * frameInput.x + fx * frameInput.y, wz = rz * frameInput.x + fz * frameInput.y;
   // SPEED BY DIRECTION: facing and movement are separate. Square or jogging, moving sideways to your facing is a slide
   // (moveSide) and moving away from it a backpedal (moveBack). A sprint always faces where it goes; protect has its own speed.
-  if (pl.grounded && (stance.mode === 'square' || stance.mode === 'jog') && Math.hypot(wx, wz) > 0.05) {
+  if (pl.grounded && (stance.mode === 'square' || stance.mode === 'defend' || stance.mode === 'jog') && Math.hypot(wx, wz) > 0.05) {
     const a = Math.atan2(wx, wz) - pl.yaw, m = dirMult(a, P.moveSide, P.moveBack);
     top *= m; pl.dirMult = m;
   } else pl.dirMult = 1;
@@ -105,8 +105,8 @@ function stepPlayer(dt) {
   if (pl.facingLock && pl.grounded && !pend) pl.facingLock = false;
   const locked = (st && st.lockFacing) || pl.facingLock;
   // protect: the body turns its back or shoulder to the defender whatever way you move (no defender: facing held)
-  // square: the hips face the basket you attack whatever way you move, turning at hipTurnRate
-  if (stance.mode === 'square' && !locked && pl.grounded) pl.yaw = hipTurn(pl.yaw, stance.focusYaw, sp, dt);
+  // square: the hips face the basket you attack whatever way you move, turning at hipTurnRate (defend: they face the ball)
+  if ((stance.mode === 'square' || stance.mode === 'defend') && !locked && pl.grounded) pl.yaw = hipTurn(pl.yaw, stance.focusYaw, sp, dt);
   else {
     const target = stance.mode === 'protect' ? stance.faceYaw : (sp > 0.25 ? Math.atan2(pl.vx, pl.vz) : null);
     if (target !== null && !locked) {

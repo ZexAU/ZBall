@@ -178,7 +178,7 @@ function frame(now) {
     sv.ps.textContent = Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s';
     sv.pg.textContent = pl.grounded ? 'Grounded' : 'Airborne';
     sv.pg.className = 'tag ' + (pl.grounded ? 'roll' : 'air');
-    sv.st.textContent = ({ square: 'Square', jog: 'Jog', sprint: 'Sprint', protect: 'Protect' })[stance.mode] || stance.mode;
+    sv.st.textContent = ({ square: 'Square', defend: 'Defend', jog: 'Jog', sprint: 'Sprint', protect: 'Protect' })[stance.mode] || stance.mode;
     sv.st.className = 'tag ' + (stance.mode === 'sprint' ? 'air' : stance.mode === 'protect' ? 'slide' : 'roll');
     sv.in.textContent = lastSource;
     sv.cam.textContent = camMode === 'iso' ? 'Isometric' : 'Follow';

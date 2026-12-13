@@ -62,7 +62,7 @@ add(fSt, 'protectHeight', 0.4, 1.2, 0.01, 'Protect dribble height (m)', 'Hand he
 add(fSt, 'protectShield', 0, 0.4, 0.01, 'Body shield margin (m)', 'The ball is shielded when the line from the defender to the ball passes this close to your body edge. Shielded means the poke clock stops.');
 add(fSt, 'protectPokeTime', 1, 6, 0.1, 'Protect poke time ×', 'When protecting but the ball is not shielded, pokes take this many times as long.');
 const fSq = gui.addFolder('Stance and dribble moves');
-fSq.add(P, 'stanceOn').name('Square up when guarded').onFinishChange(v => { log('TUNE', 'Square stance: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: with the defender on you and close, you face the basket and move under your hips (slides and backpedals). Off: you always face where you move.';
+fSq.add(P, 'stanceOn').name('Square up when guarded').onFinishChange(v => { log('TUNE', 'Square stance: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: with the ball and the defender on you and close, you face the basket and move under your hips (slides and backpedals). Off: you always face where you move.';
 add(fSq, 'stanceRange', 0, 10, 0.1, 'Guarded within (m)', 'A defender this close puts you in the square stance.');
 add(fSq, 'stanceOpenAngle', 60, 180, 1, 'Open hips past (°)', 'Square, holding the stick further than this from the basket opens your hips to run, after the time below.');
 add(fSq, 'stanceOpenTime', 0, 1, 0.01, 'Open hips after (s)', 'How long the stick has to stay that far round before you turn and run. R2 does it at once.');
@@ -76,7 +76,7 @@ add(fSq, 'plantTime', 0, 0.3, 0.01, 'Plant time (s)', 'Feet down, braking only, 
 add(fSq, 'controlDribbleHeight', 0.4, 1.2, 0.01, 'Control dribble height (m)', 'Hand height of the low dribble while square to a defender.');
 add(fSq, 'controlDribbleForward', -0.2, 0.6, 0.01, 'Control dribble in front (m)', 'How far in front of the body the control dribble sits.');
 add(fSq, 'offArmShield', -1, 0.4, 0.01, 'Body and off arm shield (m)', 'The ball cannot be poked when the line from the defender to it passes this close to your body edge, so the hand away from the defender is safe. -1 turns it off.');
-add(fSq, 'flickWindow', 0, 0.3, 0.01, 'Flick window (s)', 'A right stick tilt that comes back within this is a dribble move. Held longer it is a shot, and the meter counts from the tilt. 0 turns moves off.');
+add(fSq, 'flickWindow', 0, 0.3, 0.01, 'Flick window (s)', 'A right stick tilt that comes back within this is a dribble move. Held longer it is a shot, and the meter counts from the tilt, so the shot starts this much later. 0 turns moves off.');
 add(fSq, 'moveLow', 0.4, 1.1, 0.01, 'Move hand height (m)', 'How low the hand carries the ball through crossovers, between the legs and in-and-outs.');
 add(fSq, 'crossCost', 0, 0.8, 0.01, 'Crossover speed loss', 'Share of top speed lost during a crossover or in-and-out.');
 add(fSq, 'legsCost', 0, 0.8, 0.01, 'Between the legs speed loss', 'Share of top speed lost during a between-the-legs.');

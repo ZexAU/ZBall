@@ -41,6 +41,7 @@ admin and test tools only.
 | Off ball | |
 |---|---|
 | Left stick | Move (R2 sprints); walk into a loose ball to pick it up |
+| L2 (hold) | Defensive stance: face the ball, slide and backpedal at stance speeds |
 | Square | Call for the ball |
 | Square twice | Recall the ball to you |
 | Select | Reset the ball |
@@ -189,11 +190,14 @@ The design and the research behind it are in [docs/stance-and-movement.md](docs/
 slider in the Stance and dribble moves folder (and the Defender folder for its own slide). The log tags are `STANCE`
 and `MOVE`.
 
-- **Square (guarded).** With the defender on you within `stanceRange` (4 m) and no R2, your hips face the basket and
+- **Square (guarded, with the ball).** With the ball and the defender on you within `stanceRange` (4 m) and no R2, your hips face the basket and
   turn at `hipTurnRate`, slower at speed. Facing and movement are separate: moving sideways to your facing is a
   slide at `moveSide` (65%) of top speed, moving away from it a backpedal at `moveBack` (70%). The dribble is low and
   tight (`controlDribbleHeight`). Holding the stick more than `stanceOpenAngle` (110°) from the basket for
   `stanceOpenTime` (0.3 s) opens the hips and you jog facing where you go; R2 does it at once.
+- **Defensive stance (L2 off the ball).** Without the ball, L2 squares you to the ball at the same slide and
+  backpedal speeds; R2 still turns and runs. Without L2, off-ball movement faces where you go. With the ball, L2 is
+  protect.
 - **Plant.** A change of direction sharper than `plantAngle` (100°) above `plantSpeed` (2 m/s) has to stop first:
   feet down for `plantTime` (80 ms), braking only. The defender pays the same, so a crossover it sees
   `defReaction` late gains a fixed, repeatable distance.
@@ -204,8 +208,8 @@ and `MOVE`.
   A poke cannot land while the line from the defender to the ball passes through your body (`offArmShield`), so the
   hand away from the defender is safe.
 - **Dribble moves (right stick flick).** A tilt that comes back under the shot threshold within `flickWindow`
-  (0.1 s) is a move; held longer it is a shot whose meter counts from the first tilt, so green timing is unchanged
-  and the shot starts about 0.1 s later. The flick's direction on screen, against your facing and ball hand, picks
+  (0.2 s) is a move; held longer it is a shot whose meter counts from the first tilt, so green timing is unchanged
+  and the shot starts about 0.2 s later. The flick's direction on screen, against your facing and ball hand, picks
   the move: ahead is an in-and-out; toward the empty hand a crossover (forward of 75°), between the legs (to 120°) or
   behind the back (further back); toward the ball hand or straight back a hesitation. Each move carries the ball
   along its own path in the hand, then one push to the catching hand, and costs some speed while it runs
