@@ -275,6 +275,7 @@ BALL   Floor bounce #3: in 4.38 m/s, out 3.41 m/s
 DEFEND Body overlap push: 5.0 m/s kept to 2.4 m/s
 DEFEND Plant: reversing at 2.76 m/s, feet down 80 ms
 BALL   Bounce peak 0.814 m (top of ball)
+PLAYER Blocked by wall at 2.82 m/s
 BALL   Floor bounce #4: in 3.28 m/s, out 2.56 m/s
 ADMIN  Recall to 8.29,-2.39 (7.24 m, flight 1.23 s)
 HANDLE free -> held (auto pickup 0.48 m away, ball 0.40 m high)
@@ -339,6 +340,7 @@ HANDLE dribble -> free (knocked loose: regression)
 LOOSE  Ball knocked loose (regression), impulse 0.50 N·s
 STANCE Jog: no longer guarded, facing where you move
 BALL   Bounce peak 1.229 m (top of ball)
+DEFEND Body overlap push: 5.8 m/s kept to 1.5 m/s
 STANCE Defensive stance (L2 off the ball): facing the ball, slides at 65%, backpedal 70%
 BALL   Floor bounce #43: in 4.37 m/s, out 3.40 m/s
 BALL   Bounce peak 0.805 m (top of ball)
