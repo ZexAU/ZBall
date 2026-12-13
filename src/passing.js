@@ -111,8 +111,8 @@ function passTo(kind, target, dir) {
   let v, aim, angle, speed, spin;
   if (kind === 'shot') {
     const si = { x: pl.vx * P.shotInherit, y: 0, z: pl.vz * P.shotInherit };
-    defContest(from);                              // a defender near the release takes quality off before the aim is drawn
-    aim = target || basketAim(from);
+    defContest(from);                              // the defender's contest at release, read before the aim is drawn
+    aim = target || (P.shotStats ? modelShotAim(from) : basketAim(from));
     const sv = shotVelocity(from, aim, si);
     v = sv.v; speed = sv.speed; angle = sv.angle; spin = P.shotSpin;
   } else if (kind === 'lob') {
