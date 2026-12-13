@@ -1,14 +1,16 @@
-// shotmodel.js: The shooting statistics model (proposal, not loaded by the game yet) and the maths that
+// shotmodel.js: The shooting statistics model and the maths that
 // ties it to the physics calibration in tools/calibrate.js. See docs/shooting-stats.md.
 //
-// Two halves:
+// Three parts:
 //   1. makeChance(shot): who is shooting, from where, how they timed the meter, how contested and
 //      how fast they were drifting -> a make chance, with every step listed so a log can explain it.
+//      greenWindow(): how wide the shooter's green is.
 //   2. Calibration maths: given a make map measured from the real physics, how likely a given aim
 //      spread is to go in, and the spread that delivers a wanted make chance.
+//   3. planAim(): after the chance is rolled, an aim point that makes the real flight do what was rolled.
 //
 // It works as a plain script in the page (its functions become shared globals, like every other
-// file in src/) and as a Node module for the tools. Not in FILES in src/boot.js until approved.
+// file in src/) and as a Node module for the tools.
 'use strict';
 (function (root) {
 
@@ -57,7 +59,7 @@ const SHOT_MODEL_DEFAULTS = {
   // Movement: logit lost per m/s of drift on a moving (ungathered) shot
   driftLogitPerMs: -0.4,
   // GREEN WINDOW: rating and contest scale the shooter's green width (P.meterGreenSize)
-  greenSizePerPoint: 0.015,  // +1.5% width per rating point over 70 (99 -> 1.44x, 45 -> 0.63x)
+  greenSizePerPoint: 0.015,  // +1.5% width per rating point over competent (99 -> 1.36x, 45 -> 0.55x)
   greenSizeContest: 0.5,     // a full contest halves the green
   greenSizeMin: 0.4, greenSizeMax: 1.6,
   minChance: 0.01, maxChance: 0.99,
@@ -110,7 +112,7 @@ function makeChance(shot, cfg) {
 // The shooter's green width as a share of the meter, from the panel's meterGreenSize.
 function greenWindow(baseSize, rating, contest, cfg) {
   const C = Object.assign({}, SHOT_MODEL_DEFAULTS, cfg || {});
-  const k = Math.min(C.greenSizeMax, Math.max(C.greenSizeMin, 1 + (rating - 70) * C.greenSizePerPoint)) * (1 - C.greenSizeContest * Math.min(1, Math.max(0, contest || 0)));
+  const k = Math.min(C.greenSizeMax, Math.max(C.greenSizeMin, 1 + (rating - C.competentRating) * C.greenSizePerPoint)) * (1 - C.greenSizeContest * Math.min(1, Math.max(0, contest || 0)));
   return baseSize * k;
 }
 function explainChance(res) {
@@ -167,6 +169,82 @@ function makeWindow(map, grid) {
     if (S[j] === 0 || Math.abs(S[j]) < grid.side.step / 2) { lmin = Math.min(lmin, L[i]); lmax = Math.max(lmax, L[i]); }
   }
   return { areaCm2: cells * grid.long.step * grid.side.step * 1e4, from: lmin, to: lmax };
+}
+
+/* ============================================================
+   3. PLANNING A SHOT: roll first, then aim so the physics does what was rolled
+   A make aims at a point that went in from every measured spot around this one (the two nearest
+   distances and angles) and whose neighbours within two grid steps (5 cm) went in too, so small differences
+   between the real spot and the measured ones can't turn it into a miss. A miss does the same
+   with points that missed everywhere. Makes cluster near the centre (mostly swishes, some rim);
+   misses sit near the rim (rim-outs) and spread wider the worse the release, short for early,
+   long for late, but never so long that they could bank in.
+   ============================================================ */
+// Compact map form for the page: bits packed 8 to a byte, base64.
+function packBits(bits) {
+  const n = Math.ceil(bits.length / 8), b = new Uint8Array(n);
+  for (let i = 0; i < bits.length; i++) if (bits.charCodeAt(i) === 49) b[i >> 3] |= 1 << (i & 7);
+  let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(b[i]);
+  return typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'binary').toString('base64');
+}
+function unpackBits(b64, len) {
+  const s = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+  let out = ''; for (let i = 0; i < len; i++) out += (s.charCodeAt(i >> 3) >> (i & 7)) & 1 ? '1' : '0';
+  return out;
+}
+function bracket(list, v) {   // the two measured values either side of v (or the end one twice)
+  const a = list.slice().sort((x, y) => x - y);
+  if (v <= a[0]) return [a[0]]; if (v >= a[a.length - 1]) return [a[a.length - 1]];
+  for (let i = 1; i < a.length; i++) if (v <= a[i]) return [a[i - 1], a[i]];
+}
+const gaussW = (x, s) => Math.exp(-0.5 * (x / s) * (x / s));
+// spot = { d, ang (0..90), h }, made = true/false, meter = { result, bad }, mu = aim depth (m),
+// rng = () => 0..1. Returns { long, side, maps } in the measured frame, or null if no cell fits.
+function planAim(data, spot, made, meter, mu, rng) {
+  const { grid } = data, L = axisOf(grid.long), S = axisOf(grid.side);
+  const hs = grid.heights.slice().sort((a, b) => Math.abs(a - spot.h) - Math.abs(b - spot.h))[0];
+  const maps = [];
+  for (const d of bracket(grid.dists, spot.d)) for (const a of bracket(grid.angles, spot.ang)) {
+    const m = data.maps.find(x => x.d === d && x.ang === a && x.h === hs);
+    if (m && m.bits.indexOf('1') >= 0) maps.push(m);   // a spot with no makes at all is one the solver can't shoot from (off court, under the rim)
+  }
+  if (!maps.length) return null;
+  const at = (m, i, j) => {     // make? at long index i, full-range side index j
+    if (i < 0 || i >= L.length || j < 0 || j >= S.length) return false;
+    if (!m.mirror) return m.bits.charCodeAt(i * S.length + j) === 49;
+    const sj = Math.round(Math.abs(S[j]) / grid.side.step), half = m.side;
+    return m.bits.charCodeAt(i * half + sj) === 49;
+  };
+  const want = made ? 1 : 0, cand = [], w = [];
+  const bad = Math.min(1, Math.max(0, (meter && meter.bad) || 0)), res = meter ? meter.result : 'green';
+  // makes: near the aim centre. misses: near the edge of the make region (rim-outs), farther the worse the release
+  const sl = 0.10, ss = 0.07, edge = 0.05 + 0.3 * bad;
+  const near = maps[0], makes = [];
+  if (!made) for (let i = 0; i < L.length; i++) for (let j = 0; j < S.length; j++) if (at(near, i, j)) makes.push([L[i], S[j]]);
+  const toMake = (lo, si) => { let b = 9; for (const [a, c] of makes) { const q = Math.hypot(lo - a, si - c); if (q < b) b = q; } return b; };
+  for (let i = 2; i < L.length - 2; i++) for (let j = 2; j < S.length - 2; j++) {
+    if (!made && res === 'early' && L[i] > mu) continue;
+    if (!made && res === 'late' && L[i] < mu) continue;
+    if (!made && (L[i] > mu + 0.33 || Math.abs(S[j]) > 0.35)) continue;   // far-long or far-wide aims can bank in off the glass: misses stay clear
+    let ok = true;
+    for (const m of maps) { for (let di = -2; di <= 2 && ok; di++) for (let dj = -2; dj <= 2 && ok; dj++) if (+at(m, i + di, j + dj) !== want) ok = false; if (!ok) break; }
+    if (!ok) continue;
+    const wt = made ? gaussW(L[i] - mu, sl) * gaussW(S[j], ss) : gaussW(toMake(L[i], S[j]), edge);
+    if (wt < 1e-6) continue;
+    cand.push([L[i], S[j]]); w.push(wt);
+  }
+  if (!cand.length) return null;
+  let r = rng() * w.reduce((a, b) => a + b, 0), k = 0;
+  while (k < w.length - 1 && (r -= w[k]) > 0) k++;
+  const jit = () => (rng() - 0.5) * grid.long.step;     // stay inside the cell
+  return { long: cand[k][0] + jit(), side: cand[k][1] + jit(), maps: maps.map(m => m.d + ' m ' + m.ang + '°') };
+}
+// Where a release spot sits in the measured frame, for any hoop and side of the court.
+// hoop = { x, z, s }: returns { d, ang, sideSign } (multiply a planned side by sideSign).
+function spotFrame(from, hoop) {
+  const dx = from.x - hoop.x, dz = from.z - hoop.z, d = Math.hypot(dx, dz);
+  const ang = Math.min(90, Math.atan2(Math.abs(dz), Math.max(1e-6, -dx * hoop.s)) * 180 / Math.PI);
+  return { d, ang, sideSign: (dz >= 0 ? 1 : -1) * hoop.s };
 }
 
 /* ============================================================
@@ -228,7 +306,7 @@ function calibrationReport(data) {
   return out.join('\n');
 }
 
-const api = { SHOT_MODEL_DEFAULTS, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
+const api = { packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : this);

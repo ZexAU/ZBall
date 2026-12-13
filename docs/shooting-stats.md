@@ -1,9 +1,10 @@
-# Shooting statistics: proposal
+# Shooting statistics
 
-Status: **proposal**. Nothing here is wired into play yet. The model is in `src/shotmodel.js`
-(not in `FILES` in `src/boot.js`), the calibration harness is `tools/calibrate.js`, and its
-measured tables are in [tools/calibration/tables.md](../tools/calibration/tables.md). The
-design decisions are listed at the end. It goes into play after the defender work (PR 16) merges.
+Status: **in play** (13 December 2026). Turn it off with "Shot stats on" in the Shot stats folder
+of the tuning panel to get the older system back. The model is `src/shotmodel.js`, the measured make
+map the game aims from is `src/shotmap.js` (generated), the calibration harness is
+`tools/calibrate.js`, and its tables are in [tools/calibration/tables.md](../tools/calibration/tables.md).
+The decisions behind it are at the end.
 
 ## The idea in one paragraph
 
@@ -98,7 +99,7 @@ chance = open green 95%
        + drift x -0.4 per m/s            moving, ungathered shots only
        clamped to 1%..99%
 
-green window = panel green x (1 + (rating - 70) x 1.5%) x (1 - contest x 0.5)
+green window = panel green x (1 + (rating - 75) x 1.5%) x (1 - contest x 0.5)
 ```
 
 Contest is a number 0..1 that the defender work provides: 0 is nothing bothering the shot, 1 is
@@ -113,11 +114,11 @@ What it gives for a 7 m three (all sliders):
 
 | Three rating | Open green | Defender 3 m | Defender 2 m | Defender 1 m | Just off green, open | Half off, open | Worst, open | Green window open / 2 m |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 99 | 95% | 93% | 60% | 24% | 68% | 29% | 7% | 103 / 72 ms |
-| 85 | 95% | 93% | 57% | 20% | 68% | 29% | 7% | 88 / 61 ms |
-| 75 (competent) | 95% | 92% | 55% | 18% | 68% | 29% | 7% | 77 / 54 ms |
-| 60 | 90% | 85% | 33% | 7% | 50% | 16% | 4% | 61 / 42 ms |
-| 45 | 81% | 72% | 17% | 3% | 32% | 8% | 2% | 45 / 31 ms |
+| 99 | 95% | 93% | 60% | 24% | 68% | 29% | 7% | 98 / 68 ms |
+| 85 | 95% | 93% | 57% | 20% | 68% | 29% | 7% | 83 / 57 ms |
+| 75 (competent) | 95% | 92% | 55% | 18% | 68% | 29% | 7% | 72 / 50 ms |
+| 60 | 90% | 85% | 33% | 7% | 50% | 16% | 4% | 56 / 39 ms |
+| 45 | 81% | 72% | 17% | 3% | 32% | 8% | 2% | 40 / 27 ms |
 
 At or above competent, ratings show up in the green window and in how well a shooter holds up
 against a contest; below it they also lower the chance itself. The real-life league numbers in
@@ -162,20 +163,26 @@ green is harder to hit as well as less likely to drop.
 
 ### Delivering the chance with real physics
 
-Two ways, both using the make map. The director chose the first:
+**Roll first** (the director's choice). At release the game works out the chance, rolls it, and
+then picks an aim point from the measured make map so the real flight does what was rolled:
 
-1. **Roll first.** Roll make or miss with the chance. Then aim at a point from the make map that
-   gives that result: a make picks an aim point inside the make region, a miss picks one outside
-   it, on the short side for an early release and the long side for a late one. Every shot then
-   does exactly what was rolled, and the percentages are exact, not just on average. The ball's
-   flight is still fully real.
-2. **Set the spread.** Keep today's Gaussian aim, but choose its width from table 2 so that on
-   average the chosen share goes in. Simpler, no roll, but any one shot can surprise, and early
-   and late misses need the early/late bias folded into the table.
+- A **make** aims where shots went in from every measured spot around this one (the two nearest
+  distances and angles), with a 5 cm margin of makes all round, clustered near the centre: mostly
+  swishes, some rim-ins.
+- A **miss** aims where shots missed from all those spots, with the same margin. It sits close to
+  the edge of the make region (a rim-out) and farther out the worse the release: short for an
+  early release, long for a late one, never so long or wide that it could bank in.
+- The log says it all in one line, for example: `Chance (three from 7.0 m): open green 95%,
+  contest 0.81 -3.62 = 34% | roll 0.16: MAKE, aim picked from the 6.75 m 0° / 7.5 m 0° maps`.
+- If the physics ever disagrees with the roll, the log says so with a warning.
 
-The map for a spot the grid did not fire from is interpolated between the nearest measured
-distances and angles. The tables show the make region changes slowly between measured spots,
-but that should be checked with `--check` at in-between spots before relying on it.
+`npm run calibrate -- --verify-only` plays planned shots through the same code from random spots on
+both halves, both release heights. On 3,714 shots, 3 did something other than the roll (0.08%):
+the rim is chaotic right at the edge of the make region. About 0.4% of spots (a set shot from
+under 1 m, deep corners) have no measured aim and fall back to the older spread aim.
+
+Shots with no meter (the F admin key) count as on time. Mouse test shots still use the shot
+quality slider.
 
 ## 4. Keeping it calibrated
 
@@ -197,7 +204,10 @@ There are two levels of calibration:
   the ball in flight or off the rim (drag, spin, release angles, rim or board bounce and grip).
   The map stores every tuning value it was made with.
 - `npm run calibrate -- --check` also fires real randomised shots and compares them with the map.
-- `npm run calibrate -- --tables` rebuilds the tables from the saved map without shooting.
+- `npm run calibrate -- --tables` rebuilds the tables and `src/shotmap.js` from the saved map without shooting.
+- `npm run calibrate -- --verify-only` checks planned makes and misses against the real physics.
+- The game warns in the session log at start-up if flight or rim values differ from the ones the map
+  was measured with.
 
 ## 5. Decisions (13 December 2026)
 

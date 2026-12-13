@@ -80,7 +80,25 @@ const DEFAULTS = {
   driftToward: 2.5,     // m/s max drift toward the basket on any shot
   gatherWindow: 0.12,   // s after take-off a shot can start and still count as a gathered jumper (split mode)
   driftPenalty: 0.06,   // quality lost per m/s of drift on a moving shot (started after the gather window)       // extra aim error for releasing while moving fast up or down (0 = off)      // m of extra short/long error at the worst release (early = short, late = long)
-  shotQuality: 0.7,     // 1 = every shot goes exactly where aimed; lower spreads the aim for real misses
+  shotQuality: 0.7,     // 1 = every shot goes exactly where aimed; lower spreads the aim for real misses (shot stats off, test shots)
+  // SHOT STATS (src/shotmodel.js, docs/shooting-stats.md): roll the make chance first, then aim to deliver it
+  shotStats: true,      // off = the older system: meter quality spreads the aim and a contest takes quality off
+  rateClose: 75,        // your shooting ratings, 0-99, per range (75 = competent)
+  rateMid: 75,
+  rateThree: 75,
+  greenOpen: 0.95,      // make chance of a wide-open green from a range you are competent in
+  competentRating: 75,  // rating at which a range counts as competent
+  greenRatingDrop: 0.05,// log-odds lost per rating point below competent
+  closeRange: 3.0,      // m: under this the close rating applies
+  rangeEnd: 7.5,        // m: threes past this are deep and fall off
+  deepScale: 3,         // how fast deep shots fall off, times the real-life curve
+  contestLogitMax: -4.1,// log-odds a full contest (1.0) takes off a 99 shooter (95% -> 23%; 0.6 -> about 60%)
+  contestRatingGrow: 0.004, // a contest hits this much harder per rating point under 99
+  meterEdgeLogit: -2.2, // log-odds lost just outside the green (95% -> 68%)
+  meterWorstLogit: -5.5,// log-odds lost at the worst release (95% -> 7%)
+  driftLogitPerMs: -0.4,// log-odds lost per m/s of drift on a moving shot
+  greenSizePerPoint: 0.015, // green width change per rating point from competent (99 -> 1.36x, 45 -> 0.55x)
+  greenSizeContest: 0.5,// share of the green a full contest takes away
   shotAimDepth: 0.03,   // m past the rim centre the shot aims (a hair long is the classic ideal)
   rimBounce: 0.7,       // rim bounciness, multiplied with the ball's (0.78 x 0.7 is about 0.55)
   rimGrip: 0.5,         // rim friction
@@ -111,7 +129,7 @@ const DEFAULTS = {
   defBlockBounce: 0.4,  // how much the ball rebounds off the blocking hand
   defSwat: 2.0,         // m/s the blocking hand adds to the ball, straight off the palm
   defSwatAngle: 35,     // ° the blocking palm faces down from straight back at the shooter (higher swats the ball down)
-  defContest: 0.35,     // shot quality a full contest (1.0) takes off, until the shot model reads the contest directly
+  defContest: 0.35,     // shot quality a full contest (1.0) takes off, only with shot stats off
   defContestClose: 0.5, // m from the raised hand to the release point: this close is a full contest
   defContestRange: 2.6, // m from the hand: beyond this the contest does nothing (straight line in between)
   defContestLowHand: 0.35, // what a hand well below the ball still counts for (sight line), 0..1
