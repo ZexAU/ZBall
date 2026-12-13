@@ -15,7 +15,7 @@ ANCHORS.dribbleHand = () => ({ side: P.dribbleSide * stance.hand, up: P.dribbleH
 ANCHORS.dribbleControl = () => ({ side: P.dribbleSide * stance.hand, up: P.controlDribbleHeight, fwd: P.controlDribbleForward });   // square: low and tight
 
 const stance = {
-  mode: 'jog',        // square | jog | sprint | protect
+  mode: 'jog',        // square | defend | jog | sprint | protect
   open: false,        // square only: the hips have opened to run (stick held far from the basket)
   openT: 0,           // s the stick has been held far from the basket while square
   focusYaw: null,     // square: the facing the body turns to (the basket you attack)
@@ -32,6 +32,12 @@ const STANCES = {
     rate: (braking, speed) => braking ? P.decel * (speed > P.jogSpeed + 0.05 ? P.sprintDecel : 1) : P.accel,
     turn: () => P.turnRate,
     dribble: 'dribbleControl', hold: 'hold'
+  },
+  defend: {          // off the ball, L2 held: square to the ball and slide, like the defender
+    top: () => P.jogSpeed,
+    rate: (braking, speed) => braking ? P.decel * (speed > P.jogSpeed + 0.05 ? P.sprintDecel : 1) : P.accel,
+    turn: () => P.turnRate,
+    dribble: 'dribbleHand', hold: 'hold'
   },
   jog: {
     top: () => P.jogSpeed,
@@ -64,7 +70,8 @@ function pickStance() {
   const tilt = Math.hypot(frameInput.x, frameInput.y);
   if (frameInput.protect && withBall && !ctl.pending) return 'protect';
   if (frameInput.sprint && tilt >= P.sprintMinStick && !shooting && !pl.facingLock) return 'sprint';
-  if (P.stanceOn && !stance.open && guardedFrom()) return 'square';
+  if (frameInput.protect && !withBall) return 'defend';
+  if (P.stanceOn && withBall && !stance.open && guardedFrom()) return 'square';
   return 'jog';
 }
 
@@ -104,9 +111,10 @@ function protectFrom() {
 function stepStance(dt) {
   // OPEN THE HIPS: guarded and square, but the stick held more than stanceOpenAngle from the basket for stanceOpenTime:
   // turn and run without R2 (beaten, or just going somewhere else). Square up again once the stick comes back.
-  const p0 = playerBody.translation(), H0 = hoopFor(p0.x), focus = Math.atan2(H0.x - p0.x, H0.z - p0.z), w = wishDir();
+  const p0 = playerBody.translation(), H0 = hoopFor(p0.x), w = wishDir(), withBall = ctl.state === 'held' || ctl.state === 'dribble';
+  const b0 = ballBody.translation(), focus = withBall ? Math.atan2(H0.x - p0.x, H0.z - p0.z) : Math.atan2(b0.x - p0.x, b0.z - p0.z);
   const off = w ? angDeg(Math.atan2(w.x, w.z) - focus) : 0;
-  if (!guardedFrom() || frameInput.sprint) { if (stance.open) log('STANCE', 'Hips square again: ' + (frameInput.sprint ? 'sprinting' : 'no longer guarded')); stance.open = false; stance.openT = 0; }
+  if (!withBall || !guardedFrom() || frameInput.sprint) { if (stance.open) log('STANCE', 'Hips square again: ' + (frameInput.sprint ? 'sprinting' : 'no longer guarded')); stance.open = false; stance.openT = 0; }
   else if (!stance.open) {
     stance.openT = w && off > P.stanceOpenAngle ? stance.openT + dt : 0;
     if (stance.openT >= P.stanceOpenTime) { stance.open = true; log('STANCE', 'Hips open: stick ' + off.toFixed(0) + '° off the basket for ' + stance.openT.toFixed(2) + ' s, turning to run'); }
@@ -140,6 +148,8 @@ function setStance(mode) {
   if (was === 'sprint') log('STANCE', 'Sprint off after ' + held.toFixed(2) + ' s, top ' + stance.top.toFixed(2) + ' m/s, now ' + sp.toFixed(2) + ' m/s');
   if (was === 'protect') log('STANCE', 'Protect off after ' + held.toFixed(2) + ' s');
   if (mode === 'square') { const d = guardedFrom(), p = playerBody.translation(); log('STANCE', 'Square: guarded from ' + Math.hypot(d.x - p.x, d.z - p.z).toFixed(2) + ' m (within ' + P.stanceRange.toFixed(1) + '), facing the basket: slides at ' + Math.round(P.moveSide * 100) + '%, backpedal ' + Math.round(P.moveBack * 100) + '%, ball in the ' + (stance.hand > 0 ? 'right' : 'left') + ' hand, low'); }
+  if (mode === 'defend') log('STANCE', 'Defensive stance (L2 off the ball): facing the ball, slides at ' + Math.round(P.moveSide * 100) + '%, backpedal ' + Math.round(P.moveBack * 100) + '%');
+  if (was === 'defend') log('STANCE', 'Defensive stance off after ' + held.toFixed(2) + ' s');
   if (was === 'square' && mode === 'jog') log('STANCE', 'Jog: ' + (stance.open ? 'hips open' : 'no longer guarded') + ', facing where you move');
   stance.mode = mode; stance.since = simTime; stance.top = sp;
   if (mode === 'sprint') log('STANCE', 'Sprint on at ' + sp.toFixed(2) + ' m/s (top ' + P.sprintSpeed.toFixed(1) + ', ' + (ctl.state === 'dribble' || ctl.state === 'held' ? 'with the ball: speed dribble, ball pushed ' + P.sprintDribbleFwd.toFixed(2) + ' m further out' : 'off the ball') + ')');

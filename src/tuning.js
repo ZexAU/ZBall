@@ -36,7 +36,7 @@ const DEFAULTS = {
   protectShield: 0.1,   // m: the body shields the ball when the line from the defender to the ball passes within body radius plus this
   protectPokeTime: 2.5, // poke time is multiplied by this while protecting and the ball is not shielded
   // STANCE (src/stance.js, docs/stance-and-movement.md): facing separate from movement
-  stanceOn: true,       // guarded (defender on you within stanceRange) and not sprinting: face the basket and slide
+  stanceOn: true,       // with the ball, guarded (defender on you within stanceRange) and not sprinting: face the basket and slide
   stanceRange: 4,       // m: a defender this close puts you in the square stance
   stanceOpenAngle: 110, // °: square, holding the stick further than this from the basket ...
   stanceOpenTime: 0.3,  // s ... for this long opens the hips to run without R2
@@ -51,7 +51,7 @@ const DEFAULTS = {
   controlDribbleForward: 0.25,// m in front of the body for the control dribble
   offArmShield: 0.05,   // m: the ball is shielded from a poke when the line from the defender to it passes this close to your body edge (-1 = off)
   // DRIBBLE MOVES: right stick flicks
-  flickWindow: 0.1,     // s: a right-stick tilt that comes back within this is a dribble move; held longer it is a shot
+  flickWindow: 0.2,     // s: a right-stick tilt that comes back within this is a dribble move; held longer it is a shot
   moveLow: 0.6,         // m hand height through a crossover, between the legs and in-and-out
   crossCost: 0.1,       // share of top speed lost during a crossover or in-and-out
   legsCost: 0.25,       // ... between the legs

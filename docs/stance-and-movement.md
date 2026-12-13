@@ -293,7 +293,7 @@ Two ways to decide which hand dribbles. Either keeps hands predictable.
 
 - When the stick passes `shotStick`, the game notes the time and direction but starts nothing
   yet.
-- If the stick comes back under `shotStick` within `flickWindow` (about 0.1 s, a slider), it
+- If the stick comes back under `shotStick` within `flickWindow` (0.2 s by default after play-testing, a slider), it
   was a flick: a dribble move, picked by the flick direction relative to facing and the ball
   hand. A flick toward the empty hand is a front crossover, sideways and back toward the empty
   hand is between the legs, down toward the empty hand is behind the back, up then back toward
@@ -302,7 +302,7 @@ Two ways to decide which hand dribbles. Either keeps hands predictable.
 - If the stick is still held at the end of the window, it is a shot, and the **meter clock is
   backdated to the first tilt**. The grade still depends only on how long the stick was held
   from the first frame, so principle 4 holds and a hold of 0.53 s grades exactly as it does
-  today. The only change is that the meter appears on screen 0.1 s after the tilt, already
+  today. The only change is that the meter appears on screen 0.2 s after the tilt, already
   part-filled, and the wind-up starts then.
 - A buffered catch-and-shoot (stick held before the catch) is a shot, as today: a flick needs
   the ball in hand.
@@ -373,7 +373,9 @@ In order, each step its own PR, each checked with `npm run check` and a new base
 ## Decisions for the director
 
 1. **How facing works without R2. Decided: stance when guarded.** Squared up and sliding
-   when an opponent is within `stanceRange`, running otherwise, R2 to turn and run. (The
+   when an opponent is within `stanceRange`, running otherwise, R2 to turn and run. After play-testing: this is
+   for the ball handler only. Off the ball, the player faces where they move unless L2 is held, which is the
+   defensive stance (square to the ball, slides and backpedals). (The
    alternatives were always facing movement with a slower hip turn, or a held stance button.)
 2. **How dribble moves are triggered. Decided: right stick flicks, like 2K.** A quick flick is
    a move and a hold is a shot. See "Flick or shot" in 3.6 for how this keeps the meter grade

@@ -81,6 +81,10 @@ const SCRIPT = async () => {
       for (const m of ['cross', 'legs', 'behind', 'inout', 'hesi']) { D.requestMove(m, 'regression'); for (let n = 0; n < 240 && D.ctl.move; n++) D.sim(1, st[0], st[1]); snapM('move ' + m); D.sim(30, st[0], st[1]); }
       const fl = []; for (let a = 0; a < 360; a += 45) { const f = D.flickMove(Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)); fl.push(a + ':' + f.type); }
       out.push('flicks ' + fl.join(' '));
+      // off the ball: no stance without L2, the defensive stance with it
+      D.knockLoose({ x: 0, y: 0.5, z: 0 }, 'regression'); D.sim(30, 0, 0);
+      st = stick(1, 0); D.sim(60, st[0], st[1]); snapM('off ball, no L2');
+      D.sim(120, st[0], st[1], null, { protect: true }); snapM('off ball, L2 defensive stance');
     }
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
