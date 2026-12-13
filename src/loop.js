@@ -126,9 +126,9 @@ function frame(now) {
   ring.position.set(pp.x, 0.006, pp.z);
   {
     let hp;
-    if (ctl.state === 'held') hp = anchorWorld(playerHoldAnchor(), pp, player.rotation.y);
+    if (ctl.state === 'held') hp = plAnchor(playerHoldAnchor(), pp, player.rotation.y);
     else {
-      hp = anchorWorld(ctl.state === 'dribble' ? playerDribbleAnchor() : 'dribble', pp, player.rotation.y);
+      hp = plAnchor(ctl.state === 'dribble' ? playerDribbleAnchor() : 'dribble', pp, player.rotation.y);
       // during dribbling the hand rides on top of the ball while touching it, and follows it a little down
       if (ctl.state === 'dribble') { const top = bp.y + P.ballRadius + 0.05; hp.y = ctl.phase === 'hand' ? top : Math.max(hp.y - 0.12, Math.min(hp.y, top)); }
     }

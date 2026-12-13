@@ -16,23 +16,23 @@ const menuSync = () => { for (const c of gui.controllersRecursive()) c.updateDis
 const buildText = k => { const b = DEF_PRESETS[k]; return b.defHeight.toFixed(2) + ' m tall, ' + b.defWingspan.toFixed(2) + ' m wingspan, ' + Math.round(b.defVertical * 100) + ' cm jump, block ' + b.defBlock + '.'; };
 
 // Player builds: one pick sets your skills together; each stays adjustable in the menu and the tuning panel.
-// Only values that change play today. Height and wingspan are not here yet: your body is a fixed 1.9 m capsule.
+// Only values that change play today.
 const PLAYER_PRESETS = {
-  balanced: { label: 'Balanced', rateClose: 75, rateMid: 75, rateThree: 75, jogSpeed: 4.5, sprintSpeed: 7.0, jumpSpeed: 4.6, accel: 38 },
-  shooter:  { label: 'Sharpshooter', rateClose: 70, rateMid: 88, rateThree: 95, jogSpeed: 4.5, sprintSpeed: 6.8, jumpSpeed: 4.4, accel: 38 },
-  slasher:  { label: 'Slasher', rateClose: 92, rateMid: 70, rateThree: 55, jogSpeed: 4.8, sprintSpeed: 7.8, jumpSpeed: 5.0, accel: 44 },
-  big:      { label: 'Big', rateClose: 90, rateMid: 60, rateThree: 35, jogSpeed: 4.0, sprintSpeed: 6.2, jumpSpeed: 4.3, accel: 30 },
-  unicorn:  { label: 'Unicorn', rateClose: 95, rateMid: 88, rateThree: 87, jogSpeed: 4.6, sprintSpeed: 7.3, jumpSpeed: 5.0, accel: 38 },
+  balanced: { label: 'Balanced', plHeight: 1.90, plWingspan: 1.98, rateClose: 75, rateMid: 75, rateThree: 75, jogSpeed: 4.5, sprintSpeed: 7.0, jumpSpeed: 4.6, accel: 38 },
+  shooter:  { label: 'Sharpshooter', plHeight: 1.93, plWingspan: 1.98, rateClose: 70, rateMid: 88, rateThree: 95, jogSpeed: 4.5, sprintSpeed: 6.8, jumpSpeed: 4.4, accel: 38 },
+  slasher:  { label: 'Slasher', plHeight: 1.96, plWingspan: 2.06, rateClose: 92, rateMid: 70, rateThree: 55, jogSpeed: 4.8, sprintSpeed: 7.8, jumpSpeed: 5.0, accel: 44 },
+  big:      { label: 'Big', plHeight: 2.08, plWingspan: 2.20, rateClose: 90, rateMid: 60, rateThree: 35, jogSpeed: 4.0, sprintSpeed: 6.2, jumpSpeed: 4.3, accel: 30 },
+  unicorn:  { label: 'Unicorn', plHeight: 2.21, plWingspan: 2.40, rateClose: 95, rateMid: 88, rateThree: 87, jogSpeed: 4.6, sprintSpeed: 7.3, jumpSpeed: 5.0, accel: 38 },
 };
-const PLAYER_KEYS = ['rateClose', 'rateMid', 'rateThree', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel'];
+const PLAYER_KEYS = ['plHeight', 'plWingspan', 'rateClose', 'rateMid', 'rateThree', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel'];
 const DECEL_PER_ACCEL = DEFAULTS.decel / DEFAULTS.accel;   // quickness moves speeding up and stopping together
 const setQuick = a => { P.accel = a; P.decel = Math.round(a * DECEL_PER_ACCEL); };
 const playerPresetNow = () => Object.keys(PLAYER_PRESETS).find(k => PLAYER_KEYS.every(n => Math.abs(P[n] - PLAYER_PRESETS[k][n]) < 1e-6)) || 'custom';
 function applyPlayerPreset(k) {
   const b = PLAYER_PRESETS[k]; if (!b) return;
   for (const n of PLAYER_KEYS) P[n] = b[n];
-  setQuick(b.accel); menuSync();
-  log('MENU', 'Player build: ' + b.label + ' (close ' + b.rateClose + ', mid ' + b.rateMid + ', three ' + b.rateThree + ', jog ' + b.jogSpeed + ' m/s, sprint ' + b.sprintSpeed + ' m/s, jump ' + jumpCm(b.jumpSpeed) + ' cm, quickness ' + b.accel + ')');
+  setQuick(b.accel); applyPlayerSize(); menuSync();
+  log('MENU', 'Player build: ' + b.label + ' (' + b.plHeight + ' m tall, ' + b.plWingspan + ' m wingspan, close ' + b.rateClose + ', mid ' + b.rateMid + ', three ' + b.rateThree + ', jog ' + b.jogSpeed + ' m/s, sprint ' + b.sprintSpeed + ' m/s, jump ' + jumpCm(b.jumpSpeed) + ' cm, quickness ' + b.accel + ')');
 }
 const jumpCm = v => Math.round(v * v / (2 * P.gravity) * 100);
 const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is competent: an open green goes in ' + Math.round(P.greenOpen * 100) + '%. Higher also widens your green. Now ' + P[k] + '.';
@@ -41,6 +41,8 @@ const MENU_ROWS = [
   { section: 'Player' },
   { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label]), set: applyPlayerPreset, logs: true,
     desc: () => ({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Strong close to the basket, slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[playerPresetNow()] || 'Custom: your own mix from the sliders below.' },
+  { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => { P.plHeight = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Taller means a bigger body, higher hands and a higher release that is harder to block. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
+  { label: 'Wingspan', num: [1.6, 2.5, 0.01], get: () => P.plWingspan, set: v => { P.plWingspan = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Longer arms raise your release point and let you catch wider and higher. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
   { label: 'Close shooting', num: [0, 99, 1], get: () => P.rateClose, set: v => { P.rateClose = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') },
   { label: 'Mid-range shooting', num: [0, 99, 1], get: () => P.rateMid, set: v => { P.rateMid = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('from ' + P.closeRange + ' m to the three-point line', 'rateMid') },
   { label: 'Three-pointers', num: [0, 99, 1], get: () => P.rateThree, set: v => { P.rateThree = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('behind the three-point line', 'rateThree') },

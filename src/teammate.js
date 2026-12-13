@@ -97,7 +97,7 @@ function stepMate(dt) {
 function mateThrow() {
   const from = anchorWorld('hold', matePos(), mate.yaw), g = P.gravity, s = P.passSpeed;
   const pp = playerBody.translation();
-  const chest = { x: pp.x, y: pp.y - FEET + 1.2, z: pp.z };       // aim at your body's chest: catch works from any facing
+  const chest = { x: pp.x, y: pp.y - PLFEET + 1.2 * plScale(), z: pp.z };       // aim at your body's chest: catch works from any facing
   // your catch intent comes from the stick: held = Continue (lead you), released = Set (aim where you'll stop)
   const intent = Math.hypot(frameInput.x, frameInput.y) > 0.2 ? 'continue' : 'set';
   const sp = Math.hypot(pl.vx, pl.vz), stopD = sp * sp / (2 * Math.max(1, P.decel));
