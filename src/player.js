@@ -22,7 +22,26 @@ velArrow.visible = spinArrow.visible = false;
 scene.add(velArrow, spinArrow);
 
 const playerBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-3, PH + PR + 0.05, 2));
-const playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), playerBody);
+let playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), playerBody);
+// YOUR SIZE: height and wingspan (P.plHeight, P.plWingspan). Hand anchors and catch reach are written for the
+// reference body below and scale from it. At the reference size nothing is rebuilt.
+const PL_REF = { h: 2 * (PH + PR), w: 1.98 };
+let plPH = PH, PLFEET = PH + PR + 0.02;                     // your capsule half height, and centre to floor
+const plScale = () => P.plHeight / PL_REF.h;                // body proportions: hand heights, hand distances
+const plReachScale = () => (0.5 * P.plHeight + 0.79 * P.plWingspan) / (0.5 * PL_REF.h + 0.79 * PL_REF.w);   // standing reach: release point, catches
+function applyPlayerSize() {
+  const ph = Math.max(0.2, P.plHeight / 2 - PR);
+  if (Math.abs(ph - plPH) < 1e-9) return;
+  const t = playerBody.translation(), y = t.y + (ph - plPH);
+  world.removeCollider(playerCol, false);
+  playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), playerBody);
+  playerBody.setTranslation({ x: t.x, y, z: t.z }, true); playerBody.setNextKinematicTranslation({ x: t.x, y, z: t.z });
+  body.geometry.dispose(); body.geometry = new THREE.CapsuleGeometry(PR, ph * 2, 8, 20);
+  nose.position.y = ph + PR - 0.5;
+  plPH = ph; PLFEET = ph + PR + 0.02;
+  log('PLAYER', 'Size: ' + P.plHeight.toFixed(2) + ' m tall, ' + P.plWingspan.toFixed(2) + ' m wingspan, standing reach ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m');
+}
+applyPlayerSize();
 const cc = world.createCharacterController(0.02);
 cc.setUp({ x: 0, y: 1, z: 0 });
 cc.enableSnapToGround(0.2);
@@ -118,7 +137,7 @@ function stepPlayer(dt) {
 
 function ballPlayerContact() {
   const pp = playerBody.translation(), b = ballBody.translation(), r = P.ballRadius;
-  const cy = Math.min(Math.max(b.y, pp.y - PH), pp.y + PH);
+  const cy = Math.min(Math.max(b.y, pp.y - plPH), pp.y + plPH);
   let nx = b.x - pp.x, ny = b.y - cy, nz = b.z - pp.z;
   const d = Math.hypot(nx, ny, nz), minD = PR + r;
   if (d >= minD) return;

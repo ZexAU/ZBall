@@ -18,6 +18,8 @@ const DEFAULTS = {
   spinDamping: 0.05,    // angular damping in the air
   rollResistance: 0.25, // m/s² slowdown while rolling on the floor
   floorSpinFriction: 1.5,// how fast sideways (top-like) spin dies on the floor
+  plHeight: 1.9,        // m your height: scales your body, hand heights and reach (anchors are written for 1.9 m)
+  plWingspan: 1.98,     // m your wingspan: with height it sets your release point and catch reach
   jogSpeed: 4.5,        // m/s full stick without R2: a game-pace jog (real guards cruise about 3.5 to 5 m/s)
   sprintSpeed: 7.0,     // m/s full stick with R2 held (NBA top speeds reach about 8 to 9 m/s in the open court)
   sprintAccel: 9,       // m/s² speeding up above jog speed: the top end builds instead of snapping
