@@ -42,6 +42,8 @@ admin and test tools only.
 |---|---|
 | Left stick | Move (R2 sprints); walk into a loose ball to pick it up |
 | L2 (hold) | Defensive stance: face the ball, slide and backpedal at stance speeds |
+| Right stick up (hold) | Arm up, like the defender: contests the handler's shot |
+| Right stick left / right | Poke with that hand (see "Your defence") |
 | Square | Call for the ball |
 | Square twice | Recall the ball to you |
 | Select | Reset the ball |
@@ -94,6 +96,7 @@ src/
   ball.js         ball body, air drag and spin, floor rolling, bounce tracking, reset
   player.js       controlled player: body, movement, jumping, bumping a loose ball
   handling.js     who has the ball, hand anchors, catch buffer, steal hook, per-step handling
+  pdefense.js     your defence off the ball: arm up, pokes, the steal model
   stance.js       square, jog, sprint (R2) and protect (L2): facing, speed by direction, plants, ball hand, dribble moves, poke shielding, approach()
   dribble.js      guided dribble push and near-miss logging
   passing.js      chest, bounce and lob passes; release of every throw, shots included
@@ -203,6 +206,22 @@ log under `STANCE`, and the HUD shows the current stance.
 - **approach()** returns `{ sprinting, sprintTime, speed, closing, rimDist, airborne }`: the read dunks will use.
   Stances only change on the ground, so a sprinting take-off still reads as a sprint.
 - **Adding a stance** is one entry in `STANCES` plus a line in `pickStance()` in `src/stance.js`.
+
+### Your defence (right stick off the ball)
+
+While another player holds the ball (today the teammate), the right stick is your hands. Sliders are in the Your
+defence folder; the log tag is `PDEF`.
+
+- **Arm up (hold up).** Raises your arm to standing reach (0.5 x height + 0.79 x wingspan, the defender's fit). A shot
+  is contested through the same `defContestModel` the AI defender uses (`plContestAt`); the teammate never shoots, so
+  for now the log says what a shot right then would be contested.
+- **Poke (left or right).** The hand on that side of the screen reaches. It only gets to the ball if the ball is on
+  that side of you (or within `stealCentre` of your middle), within `stealReach` of the hand, and not behind the
+  handler's body. Otherwise it is a whiff. Either way your arm is out and you are slowed for `stealRecover`.
+- **Steal model** (`stealChance`), in log-odds like the shot model: `stealBaseLogit` + (hands `stealRating` -
+  handler security) x `stealRatingLogit` + distance to the ball (`stealDistLogit` at the edge of reach) + a held ball
+  (`stealHeldLogit`) + a handler protecting (`stealProtectLogit`). Rolled once; a steal goes through `knockLoose()`.
+  Every part is logged.
 
 ### Square stance, slides and dribble moves
 

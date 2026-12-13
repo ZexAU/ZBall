@@ -6,6 +6,7 @@ function stepPhysics(dt) {
   stepBallControl(dt);
   stepMate(dt);
   stepDefender(dt);
+  stepPdef(dt);
   stepMouse();
   ballAirForces(dt);
   world.step();
@@ -76,6 +77,8 @@ function frame(now) {
       if (rs.m > fl.m) { fl.x = rs.x; fl.y = rs.y; fl.m = rs.m; }
       if (simTime - fl.t0 >= P.flickWindow) { stickShot.flick = null; stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = fl.t0; handleInput.stickShot = true; }
     }
+  } else if (ctl.state === 'mate' && !stickShot.held) {
+    pdefInput(rs);                                   // off the ball: up raises your arm, left or right pokes (pdefense.js)
   } else if (!stickShot.held && rs.m > P.shotStick) {
     if (inHand && !ctl.pending && P.flickWindow > 0) stickShot.flick = { t0: simTime, x: rs.x, y: rs.y, m: rs.m };
     else { stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = null; handleInput.stickShot = true; }
@@ -113,6 +116,7 @@ function frame(now) {
   player.position.copy(pp);
   let dy = cur.yaw - prev.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
   player.rotation.y = prev.yaw + dy * a;
+  drawPdef(pp.x, pp.y - PLFEET, pp.z, player.rotation.y);
   {
     const mx = mate.px + (mate.x - mate.px) * a, mz = mate.pz + (mate.z - mate.pz) * a;
     let my = mate.yaw - mate.pyaw; my = Math.atan2(Math.sin(my), Math.cos(my)); const myaw = mate.pyaw + my * a;
