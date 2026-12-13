@@ -171,7 +171,7 @@ as it does for the teammate today.
 
 ### The decision log
 
-Following principle 7, each decision is logged in plain words with the runner-up:
+Following principle 8, each decision is logged in plain words with the runner-up:
 
 ```
 BOT  Guard A (gunner): shoot 0.72 over drive 0.55. Open 0.9, in range 0.8, likes threes ×1.3
@@ -224,7 +224,7 @@ An **archetype** is a preset of tendencies with a range around each one: gunner,
 guard, slasher, stretch big, rim protector, 3-and-D wing. Each bot is an archetype plus its
 own variation, so two gunners are not clones.
 
-Every tendency is a slider in a bot card (principle 6), and the decision log names the
+Every tendency is a slider in a bot card (principle 7), and the decision log names the
 tendency that tipped a choice, so a person can see a personality, not just feel it.
 
 ## 6. Learning from simulated matches (#13)
