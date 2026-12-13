@@ -1,4 +1,4 @@
-// menu.js: The game menu: player-facing options (opponent, shot mode, camera, what is on screen), kept apart from the
+// menu.js: The game menu: player-facing options (your player's build and skills, opponent, shot mode, camera, what is on screen), kept apart from the
 // tuning panel's dev sliders. Options on the pad or O on the keyboard opens it and pauses the game.
 'use strict';
 
@@ -15,7 +15,39 @@ try { if (localStorage.getItem(STORE_HUD)) setHud(false); } catch (e) {}
 const menuSync = () => { for (const c of gui.controllersRecursive()) c.updateDisplay(); save(); };
 const buildText = k => { const b = DEF_PRESETS[k]; return b.defHeight.toFixed(2) + ' m tall, ' + b.defWingspan.toFixed(2) + ' m wingspan, ' + Math.round(b.defVertical * 100) + ' cm jump, block ' + b.defBlock + '.'; };
 
+// Player builds: one pick sets your skills together; each stays adjustable in the menu and the tuning panel.
+// Only values that change play today. Height and wingspan are not here yet: your body is a fixed 1.9 m capsule.
+const PLAYER_PRESETS = {
+  balanced: { label: 'Balanced', rateClose: 75, rateMid: 75, rateThree: 75, jogSpeed: 4.5, sprintSpeed: 7.0, jumpSpeed: 4.6, accel: 38 },
+  shooter:  { label: 'Sharpshooter', rateClose: 70, rateMid: 88, rateThree: 95, jogSpeed: 4.5, sprintSpeed: 6.8, jumpSpeed: 4.4, accel: 38 },
+  slasher:  { label: 'Slasher', rateClose: 92, rateMid: 70, rateThree: 55, jogSpeed: 4.8, sprintSpeed: 7.8, jumpSpeed: 5.0, accel: 44 },
+  big:      { label: 'Big', rateClose: 90, rateMid: 60, rateThree: 35, jogSpeed: 4.0, sprintSpeed: 6.2, jumpSpeed: 4.3, accel: 30 },
+  unicorn:  { label: 'Unicorn', rateClose: 95, rateMid: 88, rateThree: 87, jogSpeed: 4.6, sprintSpeed: 7.3, jumpSpeed: 5.0, accel: 38 },
+};
+const PLAYER_KEYS = ['rateClose', 'rateMid', 'rateThree', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel'];
+const DECEL_PER_ACCEL = DEFAULTS.decel / DEFAULTS.accel;   // quickness moves speeding up and stopping together
+const setQuick = a => { P.accel = a; P.decel = Math.round(a * DECEL_PER_ACCEL); };
+const playerPresetNow = () => Object.keys(PLAYER_PRESETS).find(k => PLAYER_KEYS.every(n => Math.abs(P[n] - PLAYER_PRESETS[k][n]) < 1e-6)) || 'custom';
+function applyPlayerPreset(k) {
+  const b = PLAYER_PRESETS[k]; if (!b) return;
+  for (const n of PLAYER_KEYS) P[n] = b[n];
+  setQuick(b.accel); menuSync();
+  log('MENU', 'Player build: ' + b.label + ' (close ' + b.rateClose + ', mid ' + b.rateMid + ', three ' + b.rateThree + ', jog ' + b.jogSpeed + ' m/s, sprint ' + b.sprintSpeed + ' m/s, jump ' + jumpCm(b.jumpSpeed) + ' cm, quickness ' + b.accel + ')');
+}
+const jumpCm = v => Math.round(v * v / (2 * P.gravity) * 100);
+const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is competent: an open green goes in ' + Math.round(P.greenOpen * 100) + '%. Higher also widens your green. Now ' + P[k] + '.';
+
 const MENU_ROWS = [
+  { section: 'Player' },
+  { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label]), set: applyPlayerPreset, logs: true,
+    desc: () => ({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Strong close to the basket, slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[playerPresetNow()] || 'Custom: your own mix from the sliders below.' },
+  { label: 'Close shooting', num: [0, 99, 1], get: () => P.rateClose, set: v => { P.rateClose = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') },
+  { label: 'Mid-range shooting', num: [0, 99, 1], get: () => P.rateMid, set: v => { P.rateMid = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('from ' + P.closeRange + ' m to the three-point line', 'rateMid') },
+  { label: 'Three-pointers', num: [0, 99, 1], get: () => P.rateThree, set: v => { P.rateThree = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('behind the three-point line', 'rateThree') },
+  { label: 'Sprint speed', num: [5, 9.5, 0.1], get: () => P.sprintSpeed, set: v => { P.sprintSpeed = v; menuSync(); }, fmt: v => v.toFixed(1) + ' m/s', desc: () => 'Top speed with R2 held. NBA players top out around 8 to 9 m/s.' },
+  { label: 'Jog speed', num: [3, 6, 0.1], get: () => P.jogSpeed, set: v => { P.jogSpeed = v; menuSync(); }, fmt: v => v.toFixed(1) + ' m/s', desc: () => 'Top speed at full stick without R2.' },
+  { label: 'Quickness', num: [20, 60, 1], get: () => P.accel, set: v => { setQuick(v); menuSync(); }, fmt: v => v, desc: () => 'How fast you speed up, stop and change direction (m/s² to speed up; stopping scales with it).' },
+  { label: 'Jump height', num: [3.5, 6, 0.1], get: () => P.jumpSpeed, set: v => { P.jumpSpeed = v; menuSync(); }, fmt: v => jumpCm(v) + ' cm', desc: () => 'How high you jump. Jump shots rise with it, so a higher release is harder to block.' },
   { section: 'Opponent' },
   { label: 'Defender', get: () => P.defOn, opts: [[true, 'On'], [false, 'Off']],
     set: v => { defSetOn(v); menuSync(); }, desc: () => P.defOn ? 'One defender guards whoever has the ball.' : 'No defender: practise on your own.' },
@@ -61,26 +93,36 @@ const gameMenu = (() => {
       const li = document.createElement('li');
       if ('section' in r) { li.className = 'sec'; li.textContent = r.section; list.appendChild(li); continue; }
       const i = items.indexOf(r);
-      li.className = (i === sel ? 'sel ' : '') + (r.off && r.off() ? 'off ' : '') + (r.action ? 'act' : '');
+      li.className = (i === sel ? 'sel ' : '') + (r.off && r.off() ? 'off ' : '') + (r.action ? 'act' : '') + (r.num ? ' num' : '');
       const name = document.createElement('span'); name.className = 'name'; name.textContent = r.label; li.appendChild(name);
-      if (r.opts) {
-        const cur = r.opts.find(o => o[0] === r.get());
+      if (r.opts || r.num) {
+        const cur = r.num ? [0, String(r.fmt(r.get()))] : r.opts.find(o => o[0] === r.get());
         const val = document.createElement('span'); val.className = 'val';
         val.innerHTML = '<button type="button" class="l" aria-label="Previous">‹</button><em></em><button type="button" class="r" aria-label="Next">›</button>';
         val.querySelector('em').textContent = cur ? cur[1] : 'Custom';
         val.querySelector('.l').addEventListener('click', e => { e.stopPropagation(); sel = i; change(-1); });
         val.querySelector('.r').addEventListener('click', e => { e.stopPropagation(); sel = i; change(1); });
+        if (r.num) { const bar = document.createElement('i'); bar.className = 'bar'; bar.style.setProperty('--f', ((r.get() - r.num[0]) / (r.num[1] - r.num[0])).toFixed(3)); val.querySelector('em').appendChild(bar); }
         li.appendChild(val);
       }
-      li.addEventListener('click', () => { sel = i; if (r.action) r.action(); else change(1); render(); });
+      li.addEventListener('click', () => { sel = i; if (r.action) r.action(); else if (!r.num) change(1); render(); });
       list.appendChild(li);
     }
+    const s = list.querySelector('.sel'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
     const r = items[sel];
     descEl.textContent = r && r.desc ? (r.off && r.off() ? 'Turn the defender on to use this. ' : '') + r.desc() : '';
   }
   function move(d) { sel = (sel + d + items.length) % items.length; render(); }
+  const numLog = {};
   function change(d) {
     const r = items[sel];
+    if (r.num) {
+      const [lo, hi, st] = r.num, v = Math.round(Math.min(hi, Math.max(lo, r.get() + d * st)) / st) * st, nv = +v.toFixed(3);
+      if (nv === r.get()) return;
+      r.set(nv); render();
+      clearTimeout(numLog[r.label]); numLog[r.label] = setTimeout(() => log('MENU', r.label + ': ' + r.fmt(r.get())), 400);   // one log line per adjustment, not per step
+      return;
+    }
     if (!r.opts) return;
     const k = r.opts.findIndex(o => o[0] === r.get());
     const next = r.opts[((k < 0 ? (d > 0 ? -1 : 0) : k) + d + r.opts.length) % r.opts.length];
@@ -88,7 +130,7 @@ const gameMenu = (() => {
     if (!r.logs) log('MENU', r.label + ': ' + next[1]);
     render();
   }
-  function activate() { const r = items[sel]; if (r.action) r.action(); else change(1); if (open) render(); }
+  function activate() { const r = items[sel]; if (r.action) r.action(); else if (!r.num) change(1); if (open) render(); }
   function setOpen(v) {
     if (v === open) return;
     open = v; el.classList.toggle('open', open);
@@ -122,13 +164,13 @@ const gameMenu = (() => {
       if (e.open) { setOpen(!open); return; }
       if (!open) return;
       if (e.back) { setOpen(false); return; }
-      if (e.up) move(-1); if (e.down) move(1); if (e.left) change(-1); if (e.right) change(1);
       if (e.select) { activate(); return; }
-      // left stick: a push moves once, holding it repeats
-      const x = g.axes[0] || 0, y = g.axes[1] || 0, now = performance.now();
-      const dir = Math.abs(y) > 0.55 && Math.abs(y) >= Math.abs(x) ? (y > 0 ? 2 : -2) : Math.abs(x) > 0.55 ? (x > 0 ? 1 : -1) : 0;
+      // d-pad or left stick: a push moves once, holding it repeats (so sliders can run)
+      const x = g.axes[0] || 0, y = g.axes[1] || 0, now = performance.now(), held = n => prevBtn[n];
+      const dir = held('up') ? -2 : held('down') ? 2 : held('left') ? -1 : held('right') ? 1 :
+        Math.abs(y) > 0.55 && Math.abs(y) >= Math.abs(x) ? (y > 0 ? 2 : -2) : Math.abs(x) > 0.55 ? (x > 0 ? 1 : -1) : 0;
       if (dir !== stick.dir) { stick.dir = dir; stick.next = now + 380; if (dir) step(dir); }
-      else if (dir && now >= stick.next) { stick.next = now + 130; step(dir); }
+      else if (dir && now >= stick.next) { stick.next = now + (Math.abs(dir) === 1 ? 70 : 130); step(dir); }
       return;
     }
   }
