@@ -61,13 +61,17 @@ function frame(now) {
   if (inp.shoot) handleInput.shoot = true;
   // right stick shot: tilt past the threshold to load the shot, let go to release it
   const rs = inp.rs || { x: 0, y: 0, m: 0 };
-  // FLICK OR SHOT: with the ball in hand, a tilt that comes back under shotStick within flickWindow is a dribble move
-  // (its direction picks which). Still held at the end of the window, it is a shot whose meter counts from the tilt.
-  // Without the ball (catch and shoot) the shot starts at once, as before.
+  // SHOT DELAY: with the ball in hand, a right stick tilt waits flickWindow before the shot starts; the meter counts from
+  // the tilt, so the grade is hold time only. With flick moves on (parked, off by default), a tilt that comes back
+  // within the window is a dribble move instead. Without the ball (catch and shoot) the shot starts at once.
   const fl = stickShot.flick, inHand = ctl.state === 'dribble' || ctl.state === 'held';
   if (fl) {
     if (!inHand) stickShot.flick = null;
-    else if (rs.m < P.shotStick) { stickShot.flick = null; handleInput.move = { x: fl.x, y: fl.y, ms: simTime - fl.t0 }; }
+    else if (rs.m < P.shotStick) {
+      stickShot.flick = null;
+      if (P.flickMoves) handleInput.move = { x: fl.x, y: fl.y, ms: simTime - fl.t0 };
+      else { stickShot.held = false; stickShot.x = fl.x; stickShot.y = fl.y; stickShot.t0 = fl.t0; handleInput.stickShot = true; }   // moves off: a quick tap is still a shot
+    }
     else {
       if (rs.m > fl.m) { fl.x = rs.x; fl.y = rs.y; fl.m = rs.m; }
       if (simTime - fl.t0 >= P.flickWindow) { stickShot.flick = null; stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = fl.t0; handleInput.stickShot = true; }

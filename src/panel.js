@@ -76,9 +76,13 @@ add(fSq, 'plantTime', 0, 0.3, 0.01, 'Plant time (s)', 'Feet down, braking only, 
 add(fSq, 'controlDribbleHeight', 0.4, 1.2, 0.01, 'Control dribble height (m)', 'Hand height of the low dribble while square to a defender.');
 add(fSq, 'controlDribbleForward', -0.2, 0.6, 0.01, 'Control dribble in front (m)', 'How far in front of the body the control dribble sits.');
 add(fSq, 'offArmShield', -1, 0.4, 0.01, 'Body and off arm shield (m)', 'The ball cannot be poked when the line from the defender to it passes this close to your body edge, so the hand away from the defender is safe. -1 turns it off.');
-add(fSq, 'flickWindow', 0, 0.3, 0.01, 'Flick window (s)', 'A right stick tilt that comes back within this is a dribble move. Held longer it is a shot, and the meter counts from the tilt, so the shot starts this much later. 0 turns moves off.');
+fSq.add(P, 'autoHand').name('Ball to the side you move').onFinishChange(v => { log('TUNE', 'Auto hand: ' + v); save(); }).domElement.title = 'The ball goes to the hand on the side you move to. Changing sides crosses it over.';
+add(fSq, 'handSwitchAngle', 5, 90, 1, 'Cross over past (°)', 'How far toward the other side you have to move before the ball crosses over: past your facing when square, a turn from your line when jogging.');
+add(fSq, 'handSwitchTime', 0, 0.5, 0.01, 'Cross over after (s)', 'How long you have to keep moving that way before the crossover starts. Higher ignores more stick wobble.');
+add(fSq, 'flickWindow', 0, 0.3, 0.01, 'Shot delay (s)', 'A right stick shot starts this long after the tilt. The meter counts from the tilt, so green timing does not change.');
+fSq.add(P, 'flickMoves').name('Flick moves (parked)').onFinishChange(v => { log('TUNE', 'Flick moves: ' + v); save(); }).domElement.title = 'Parked: right stick flicks as dribble moves (in-and-out, crossover, between the legs, behind the back, hesitation). Off: the right stick only shoots.';
 add(fSq, 'moveLow', 0.4, 1.1, 0.01, 'Move hand height (m)', 'How low the hand carries the ball through crossovers, between the legs and in-and-outs.');
-add(fSq, 'crossCost', 0, 0.8, 0.01, 'Crossover speed loss', 'Share of top speed lost during a crossover or in-and-out.');
+add(fSq, 'crossCost', 0, 0.8, 0.01, 'Crossover speed loss', 'Share of top speed lost during a crossover.');
 add(fSq, 'legsCost', 0, 0.8, 0.01, 'Between the legs speed loss', 'Share of top speed lost during a between-the-legs.');
 add(fSq, 'behindCost', 0, 0.8, 0.01, 'Behind the back speed loss', 'Share of top speed lost during a behind-the-back.');
 add(fSq, 'hesiSpeed', 0, 1, 0.01, 'Hesitation speed', 'Share of top speed kept during a hesitation.');

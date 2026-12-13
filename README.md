@@ -33,7 +33,7 @@ admin and test tools only.
 | Left stick | Jog and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
-| Right stick | Flick for a dribble move (see below). Hold to load a shot, release in the green to shoot |
+| Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
 | L1 / R1 | Bounce pass / lob |
 | Cross | Jump (gathers the ball) |
@@ -207,14 +207,16 @@ and `MOVE`.
 - **Ball hand and pokes.** The ball is in one hand (`stance.hand`, shown in the 1 s snapshot) until a move switches it.
   A poke cannot land while the line from the defender to the ball passes through your body (`offArmShield`), so the
   hand away from the defender is safe.
-- **Dribble moves (right stick flick).** A tilt that comes back under the shot threshold within `flickWindow`
-  (0.2 s) is a move; held longer it is a shot whose meter counts from the first tilt, so green timing is unchanged
-  and the shot starts about 0.2 s later. The flick's direction on screen, against your facing and ball hand, picks
-  the move: ahead is an in-and-out; toward the empty hand a crossover (forward of 75°), between the legs (to 120°) or
-  behind the back (further back); toward the ball hand or straight back a hesitation. Each move carries the ball
-  along its own path in the hand, then one push to the catching hand, and costs some speed while it runs
-  (`crossCost`, `legsCost`, `behindCost`, `hesiSpeed`). A front crossover passes in front of you, so it is the one a
-  close defender can poke.
+- **Ball to the side you move (`autoHand`).** The ball goes to the hand on the side you move to. Square, that is the
+  stick's side of your facing; jogging or sprinting, it is the way you turn. Moving past `handSwitchAngle` (35°)
+  toward the other side for `handSwitchTime` (0.1 s) crosses it over: one dribble carried low in front of you to the
+  other hand, costing `crossCost` of top speed while it runs. A front crossover passes in front of you, so it is what
+  a close defender can poke.
+- **Shot delay.** A right stick shot starts `flickWindow` (0.1 s) after the tilt, and the meter counts from the tilt,
+  so green timing is unchanged.
+- **Flick moves (parked, off).** `flickMoves` turns right stick flicks back into dribble moves (in-and-out,
+  crossover, between the legs, behind the back, hesitation). They felt wrong in play, so they wait until the physics
+  is further along.
 
 ### Plug-in points for more players
 

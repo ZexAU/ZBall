@@ -51,7 +51,11 @@ const DEFAULTS = {
   controlDribbleForward: 0.25,// m in front of the body for the control dribble
   offArmShield: 0.05,   // m: the ball is shielded from a poke when the line from the defender to it passes this close to your body edge (-1 = off)
   // DRIBBLE MOVES: right stick flicks
-  flickWindow: 0.2,     // s: a right-stick tilt that comes back within this is a dribble move; held longer it is a shot
+  flickWindow: 0.1,     // s a right-stick shot waits before it starts (the meter counts from the tilt); with flick moves on, a tilt back within this is a move
+  flickMoves: false,    // parked: right stick flicks as dribble moves (off: the right stick only shoots)
+  autoHand: true,       // the ball goes to the hand on the side you move to, crossing over when you change sides
+  handSwitchAngle: 35,  // ° the stick must point past your facing (square) or turn from your line (jogging) toward the other side
+  handSwitchTime: 0.1,  // s it must stay there before the crossover starts: small wobbles never switch hands
   moveLow: 0.6,         // m hand height through a crossover, between the legs and in-and-out
   crossCost: 0.1,       // share of top speed lost during a crossover or in-and-out
   legsCost: 0.25,       // ... between the legs

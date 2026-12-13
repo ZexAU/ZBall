@@ -120,6 +120,7 @@ function stepStance(dt) {
     if (stance.openT >= P.stanceOpenTime) { stance.open = true; log('STANCE', 'Hips open: stick ' + off.toFixed(0) + '° off the basket for ' + stance.openT.toFixed(2) + ' s, turning to run'); }
   } else if (!w || off < P.stanceOpenAngle - 20) { stance.open = false; stance.openT = 0; log('STANCE', 'Squared up again: stick ' + (w ? off.toFixed(0) + '° off the basket' : 'let go')); }
   stance.focusYaw = focus;
+  autoHand(dt, w, withBall);
   if (pl.grounded) {
     const want = pickStance();
     if (want !== stance.mode) setStance(want);
@@ -234,3 +235,22 @@ const moveHold = () => ctl.move && ctl.move.phase === 'carry' && ctl.move.type =
 // share of top speed while a move is on. A hesitation is a near stop only while the hand holds the ball; once it is
 // pushed, the burst is just the normal acceleration back to full speed.
 const moveSpeedMult = () => !ctl.move || ctl.move.phase === 'wait' || (ctl.move.type === 'hesi' && ctl.move.phase !== 'carry') ? 1 : Math.max(0, 1 - MOVES[ctl.move.type].cost());
+
+/* AUTO HAND: the ball goes to the hand on the side you are moving to. Square (or defending), that is the stick's side
+   of your facing. Jogging or sprinting, where facing follows movement, it is the way you turn: a turn of more than
+   handSwitchAngle away from the ball side since the hand was last set crosses over. The stick has to stay past the
+   angle for handSwitchTime, so small wobbles never cross the ball over. The crossover itself is the front crossover
+   move: one dribble carried low across the body to the other hand. */
+function autoHand(dt, w, withBall) {
+  if (!P.autoHand || !withBall || ctl.state !== 'dribble' || ctl.move || ctl.pending || !pl.grounded || stance.mode === 'protect' || !w || Math.hypot(frameInput.x, frameInput.y) < 0.5) { stance.switchT = 0; stance.ref = null; return; }
+  const heading = Math.atan2(w.x, w.z), sq = stance.mode === 'square' || stance.mode === 'defend';
+  if (sq || stance.ref == null) stance.ref = sq ? pl.yaw : (stance.ref == null ? heading : stance.ref);
+  const ref = stance.ref, rx = -Math.cos(ref), rz = Math.sin(ref);       // right of the reference direction
+  const side = w.x * rx + w.z * rz;                                       // + right, - left of it
+  const lim = Math.sin(P.handSwitchAngle * Math.PI / 180);
+  if (!sq && side * stance.hand > 0) { stance.ref = heading; stance.switchT = 0; return; }   // turning toward the ball side: follow it
+  if (side * stance.hand < -lim) {
+    stance.switchT = (stance.switchT || 0) + dt;
+    if (stance.switchT >= P.handSwitchTime && requestMove('cross', 'moving ' + (side > 0 ? 'right' : 'left') + (sq ? ' of your facing' : ', turned ' + angDeg(heading - ref).toFixed(0) + '°') + ' for ' + (stance.switchT * 1000).toFixed(0) + ' ms')) { stance.switchT = 0; stance.ref = heading; }
+  } else stance.switchT = 0;
+}
