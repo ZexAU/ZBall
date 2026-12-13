@@ -47,7 +47,7 @@ function stepPlayer(dt) {
     const a = Math.atan2(wx, wz) - pl.yaw, m = dirMult(a, P.moveSide, P.moveBack);
     top *= m; pl.dirMult = m;
   } else pl.dirMult = 1;
-  top *= moveSpeedMult();                               // a dribble move in progress costs speed (hesitation: a near stop)
+  top *= moveSpeedMult() * pdefSpeedMult();   // a dribble move, or the reach after a poke, costs speed                               // a dribble move in progress costs speed (hesitation: a near stop)
   // PLANT: a sharp change of direction at speed has to stop first. The feet are down for plantTime and the body only
   // brakes; then it goes the new way. A defender who has to reverse pays the same, which is what a crossover wins.
   pl.plantT = Math.max(0, (pl.plantT || 0) - dt);
