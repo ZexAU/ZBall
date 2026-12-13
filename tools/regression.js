@@ -67,6 +67,21 @@ const SCRIPT = async () => {
     const dp = D.defBody.translation(), pp = pos(); st = stick(dp.x - pp.x, dp.z - pp.z);
     D.sim(240, st[0], st[1], null, { protect: true }); snapS('protect backing in');
     D.sim(60, 0, 0); snapS('protect released');
+    // SQUARE STANCE AND MOVES: guarded, slide across the basket line and back (a plant), backpedal until the hips open,
+    // then every dribble move, and a flick read for each direction
+    if (D.requestMove) {
+      const snapM = tag => { snapS(tag); out[out.length - 1] += ' hand ' + D.stance.hand + ' def stance ' + D.def.stance; };
+      D.recallBall(); D.sim(240, 0, 0); snapM('square');
+      const Hs = D.hoopFor(pos().x), bx = Hs.x - pos().x, bz = Hs.z - pos().z, bl = Math.hypot(bx, bz);
+      st = stick(-bz / bl, bx / bl); D.sim(120, st[0], st[1]); snapM('slide');
+      st = stick(bz / bl, -bx / bl); D.sim(120, st[0], st[1]); snapM('slide back (plant)');
+      st = stick(-bx, -bz); D.sim(90, st[0], st[1]); snapM('backpedal, hips open');
+      D.sim(60, 0, 0); if (D.ctl.state === 'free') { D.recallBall(); D.sim(120, 0, 0); }
+      st = stick(-bz / bl, bx / bl); D.sim(60, st[0], st[1]);
+      for (const m of ['cross', 'legs', 'behind', 'inout', 'hesi']) { D.requestMove(m, 'regression'); for (let n = 0; n < 240 && D.ctl.move; n++) D.sim(1, st[0], st[1]); snapM('move ' + m); D.sim(30, st[0], st[1]); }
+      const fl = []; for (let a = 0; a < 360; a += 45) { const f = D.flickMove(Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)); fl.push(a + ':' + f.type); }
+      out.push('flicks ' + fl.join(' '));
+    }
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };

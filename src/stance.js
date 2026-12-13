@@ -1,8 +1,9 @@
-// stance.js: How the player carries themselves: jog (default), sprint (R2) and protect (L2, shield the ball from the
-// defender). Each stance sets top speed, acceleration, turning, facing and where the ball hand sits. player.js asks this
+// stance.js: How the player carries themselves: square (guarded: face the basket and slide), jog (face where you move),
+// sprint (R2) and protect (L2, shield the ball from the defender). Facing is its own state, separate from movement:
+// speed depends on the angle between the two (forward, slide, backpedal), a sharp change of direction costs a plant,
+// and the ball is in one hand (stance.hand) until a dribble move switches it. See docs/stance-and-movement.md. Each stance sets top speed, acceleration, turning, facing and where the ball hand sits. player.js asks this
 // file for those numbers every step, handling.js and dribble.js ask it which hand anchor to use, and the defender asks
-// it whether a poke can reach the ball. A new stance (for example a lateral defensive slide) is one more entry in
-// STANCES plus a line in pickStance().
+// it whether a poke can reach the ball. A new stance is one more entry in STANCES plus a line in pickStance().
 'use strict';
 
 // Hand anchors for the player's own stances. `stance.hand` is the side the ball is on (+1 right, -1 left), so a
@@ -10,9 +11,14 @@
 ANCHORS.dribbleSprint = () => ({ side: P.dribbleSide * stance.hand, up: P.dribbleHeight + P.sprintDribbleUp, fwd: P.dribbleForward + P.sprintDribbleFwd });
 ANCHORS.dribbleProtect = () => ({ side: P.protectSide * stance.hand, up: P.protectHeight, fwd: P.protectForward });
 ANCHORS.holdProtect = () => ({ side: 0.75 * P.protectSide * stance.hand, up: 1.0, fwd: 0.15 });   // ball tucked on the far hip
+ANCHORS.dribbleHand = () => ({ side: P.dribbleSide * stance.hand, up: P.dribbleHeight, fwd: P.dribbleForward });   // jog: the ball hand
+ANCHORS.dribbleControl = () => ({ side: P.dribbleSide * stance.hand, up: P.controlDribbleHeight, fwd: P.controlDribbleForward });   // square: low and tight
 
 const stance = {
-  mode: 'jog',        // jog | sprint | protect
+  mode: 'jog',        // square | jog | sprint | protect
+  open: false,        // square only: the hips have opened to run (stick held far from the basket)
+  openT: 0,           // s the stick has been held far from the basket while square
+  focusYaw: null,     // square: the facing the body turns to (the basket you attack)
   hand: 1,            // ball side: +1 right, -1 left
   since: 0,           // simTime the current stance started
   top: 0,             // fastest speed reached in this stance (logged when it ends)
@@ -21,11 +27,17 @@ const stance = {
 
 // Per stance: top speed, how fast speed changes, how fast the body turns, and the player's hand anchors.
 const STANCES = {
+  square: {
+    top: () => P.jogSpeed,
+    rate: (braking, speed) => braking ? P.decel * (speed > P.jogSpeed + 0.05 ? P.sprintDecel : 1) : P.accel,
+    turn: () => P.turnRate,
+    dribble: 'dribbleControl', hold: 'hold'
+  },
   jog: {
     top: () => P.jogSpeed,
     rate: (braking, speed) => braking ? P.decel * (speed > P.jogSpeed + 0.05 ? P.sprintDecel : 1) : P.accel,
     turn: () => P.turnRate,
-    dribble: 'dribble', hold: 'hold'
+    dribble: 'dribbleHand', hold: 'hold'
   },
   sprint: {
     top: () => P.sprintSpeed,
@@ -41,7 +53,7 @@ const STANCES = {
   }
 };
 const curStance = () => STANCES[stance.mode];
-const playerDribbleAnchor = () => curStance().dribble;
+const playerDribbleAnchor = () => (ctl.move && ctl.move.phase !== 'wait') ? 'dribbleMove' : curStance().dribble;
 const playerHoldAnchor = () => curStance().hold;
 
 // Which stance the player wants this step. Stances change only on the ground: a jump keeps the stance it left with,
@@ -52,7 +64,35 @@ function pickStance() {
   const tilt = Math.hypot(frameInput.x, frameInput.y);
   if (frameInput.protect && withBall && !ctl.pending) return 'protect';
   if (frameInput.sprint && tilt >= P.sprintMinStick && !shooting && !pl.facingLock) return 'sprint';
+  if (P.stanceOn && !stance.open && guardedFrom()) return 'square';
   return 'jog';
+}
+
+// GUARDED: the defender is on you and within stanceRange. Returns its position, or null.
+function guardedFrom() {
+  if (typeof def === 'undefined' || !def.on || def.guarding !== 'you') return null;
+  const t = defBody.translation(), p = playerBody.translation();
+  return Math.hypot(t.x - p.x, t.z - p.z) <= P.stanceRange ? { x: t.x, z: t.z } : null;
+}
+// The stick as a world direction on the floor (camera-relative, like movement), or null when it is near centre.
+function wishDir() {
+  const tilt = Math.hypot(frameInput.x, frameInput.y); if (tilt < 0.3) return null;
+  const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
+  const x = rx * frameInput.x + fx * frameInput.y, z = rz * frameInput.x + fz * frameInput.y, l = Math.hypot(x, z) || 1;
+  return { x: x / l, z: z / l };
+}
+const angDeg = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI;
+// SPEED BY DIRECTION: share of top speed when moving at angle a (radians) from facing. Forward 1, sideways `side`,
+// backward `back`, blended with cos in between. The same rule serves the player (moveSide, moveBack) and the defender.
+function dirMult(a, side, back) {
+  const c = Math.cos(a);
+  return c >= 0 ? side + (1 - side) * c : side + (back - side) * -c;
+}
+// HIP TURN: turn yaw toward target at a fixed rate (degrees a second) that falls as speed rises. Fast bodies turn wide.
+function hipTurn(yaw, target, speed, dt) {
+  const rate = P.hipTurnRate * Math.PI / 180 * Math.max(0.15, 1 - P.hipTurnSpeedLoss * speed / Math.max(0.1, P.sprintSpeed));
+  let d = target - yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+  return yaw + Math.max(-rate * dt, Math.min(rate * dt, d));
 }
 
 // Who the ball is shielded from: the defender while it is on and guarding you.
@@ -62,6 +102,16 @@ function protectFrom() {
 }
 
 function stepStance(dt) {
+  // OPEN THE HIPS: guarded and square, but the stick held more than stanceOpenAngle from the basket for stanceOpenTime:
+  // turn and run without R2 (beaten, or just going somewhere else). Square up again once the stick comes back.
+  const p0 = playerBody.translation(), H0 = hoopFor(p0.x), focus = Math.atan2(H0.x - p0.x, H0.z - p0.z), w = wishDir();
+  const off = w ? angDeg(Math.atan2(w.x, w.z) - focus) : 0;
+  if (!guardedFrom() || frameInput.sprint) { if (stance.open) log('STANCE', 'Hips square again: ' + (frameInput.sprint ? 'sprinting' : 'no longer guarded')); stance.open = false; stance.openT = 0; }
+  else if (!stance.open) {
+    stance.openT = w && off > P.stanceOpenAngle ? stance.openT + dt : 0;
+    if (stance.openT >= P.stanceOpenTime) { stance.open = true; log('STANCE', 'Hips open: stick ' + off.toFixed(0) + '° off the basket for ' + stance.openT.toFixed(2) + ' s, turning to run'); }
+  } else if (!w || off < P.stanceOpenAngle - 20) { stance.open = false; stance.openT = 0; log('STANCE', 'Squared up again: stick ' + (w ? off.toFixed(0) + '° off the basket' : 'let go')); }
+  stance.focusYaw = focus;
   if (pl.grounded) {
     const want = pickStance();
     if (want !== stance.mode) setStance(want);
@@ -89,6 +139,8 @@ function setStance(mode) {
   const was = stance.mode, held = simTime - stance.since, sp = Math.hypot(pl.vx, pl.vz);
   if (was === 'sprint') log('STANCE', 'Sprint off after ' + held.toFixed(2) + ' s, top ' + stance.top.toFixed(2) + ' m/s, now ' + sp.toFixed(2) + ' m/s');
   if (was === 'protect') log('STANCE', 'Protect off after ' + held.toFixed(2) + ' s');
+  if (mode === 'square') { const d = guardedFrom(), p = playerBody.translation(); log('STANCE', 'Square: guarded from ' + Math.hypot(d.x - p.x, d.z - p.z).toFixed(2) + ' m (within ' + P.stanceRange.toFixed(1) + '), facing the basket: slides at ' + Math.round(P.moveSide * 100) + '%, backpedal ' + Math.round(P.moveBack * 100) + '%, ball in the ' + (stance.hand > 0 ? 'right' : 'left') + ' hand, low'); }
+  if (was === 'square' && mode === 'jog') log('STANCE', 'Jog: ' + (stance.open ? 'hips open' : 'no longer guarded') + ', facing where you move');
   stance.mode = mode; stance.since = simTime; stance.top = sp;
   if (mode === 'sprint') log('STANCE', 'Sprint on at ' + sp.toFixed(2) + ' m/s (top ' + P.sprintSpeed.toFixed(1) + ', ' + (ctl.state === 'dribble' || ctl.state === 'held' ? 'with the ball: speed dribble, ball pushed ' + P.sprintDribbleFwd.toFixed(2) + ' m further out' : 'off the ball') + ')');
   if (mode === 'protect') {
@@ -97,15 +149,18 @@ function setStance(mode) {
   }
 }
 
-// POKE GUARD: asked by the defender each step it is counting a poke. In the protect stance the body shields the ball
-// when the straight line from the defender to the ball passes through the body (body radius + protectShield): then
-// the poke clock does not run at all. An unshielded ball in the protect stance takes protectPokeTime times as long.
+// POKE GUARD: asked by the defender each step it is counting a poke. The body (and the off arm) shields the ball
+// when the straight line from the defender to the ball passes through the body (body radius + the shield margin):
+// then the poke clock does not run at all. So a ball in the hand away from the defender cannot be poked. The margin is
+// offArmShield normally and protectShield in the protect stance, where an unshielded ball also takes protectPokeTime
+// times as long to poke.
 function pokeGuard(dx0, dz0, b) {
-  if (stance.mode !== 'protect') return { shielded: false, timeMult: 1 };
+  const prot = stance.mode === 'protect', margin = prot ? P.protectShield : P.offArmShield;
+  if (!prot && margin < 0) return { shielded: false, timeMult: 1 };
   const p = playerBody.translation(), ax = b.x - dx0, az = b.z - dz0, l2 = ax * ax + az * az || 1e-9;
   const k = Math.max(0, Math.min(1, ((p.x - dx0) * ax + (p.z - dz0) * az) / l2));
   const gap = Math.hypot(dx0 + ax * k - p.x, dz0 + az * k - p.z);
-  return { shielded: gap < PR + P.protectShield, timeMult: P.protectPokeTime, gap };
+  return { shielded: gap < PR + margin, timeMult: prot ? P.protectPokeTime : 1, gap };
 }
 
 // APPROACH: the clean read a dunk or a drive will use later. Pure read, no side effects.
@@ -115,3 +170,57 @@ function approach() {
   const p = playerBody.translation(), H = hoopFor(p.x), dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz) || 1e-6;
   return { sprinting: stance.mode === 'sprint', sprintTime: stance.mode === 'sprint' ? simTime - stance.since : 0, speed: Math.hypot(pl.vx, pl.vz), closing: (pl.vx * dx + pl.vz * dz) / d, rimDist: d, airborne: !pl.grounded };
 }
+
+/* ============================================================
+   DRIBBLE MOVES: a right-stick flick (see loop.js: back under the
+   shot threshold within flickWindow) is a move. Each move is a short
+   path for the hand anchor while the hand rides the ball (carry),
+   then one push to where the catching hand will be (cross). The push
+   is dribblePush()'s usual ballistic solve, aimed at that anchor.
+   Where the ball travels decides how exposed it is to a poke.
+   ============================================================ */
+const MOVES = {
+  //            carry: where the hand takes the ball before the push    catch: where the hand meets it after the bounce (s = old ball hand)
+  cross:  { label: 'crossover',        swap: true,  cost: () => P.crossCost,  carry: s => ({ side: 0.3 * s, up: P.moveLow, fwd: 0.4 }),   catch: s => ({ side: -P.dribbleSide * s, up: P.moveLow, fwd: 0.4 }) },
+  legs:   { label: 'between the legs', swap: true,  cost: () => P.legsCost,   carry: s => ({ side: 0.3 * s, up: P.moveLow, fwd: 0.05 }),  catch: s => ({ side: -0.35 * s, up: P.moveLow, fwd: -0.05 }) },
+  behind: { label: 'behind the back',  swap: true,  cost: () => P.behindCost, carry: s => ({ side: 0.35 * s, up: 0.65, fwd: -0.4 }),     catch: s => ({ side: -0.42 * s, up: 0.75, fwd: -0.25 }) },
+  inout:  { label: 'in-and-out',       swap: false, cost: () => P.crossCost,  carry: s => ({ side: 0.05 * s, up: P.moveLow, fwd: 0.4 }),  catch: s => ({ side: P.dribbleSide * s, up: P.dribbleHeight, fwd: P.dribbleForward }) },
+  hesi:   { label: 'hesitation',       swap: false, cost: () => 1 - P.hesiSpeed, carry: s => ({ side: P.dribbleSide * s, up: P.dribbleHeight + 0.1, fwd: P.dribbleForward }), catch: s => ({ side: P.dribbleSide * s, up: P.dribbleHeight, fwd: P.dribbleForward }) }
+};
+ANCHORS.dribbleMove = () => { const m = ctl.move, M = MOVES[m.type]; return m.phase === 'cross' ? M.catch(m.from) : M.carry(m.from); };
+
+// Which move a flick is: its direction relative to your facing and ball hand. 0° = straight ahead, + = toward the
+// empty hand. Ahead: in-and-out. Toward the empty hand: crossover (forward of 75°), between the legs (to 120°),
+// behind the back (further back). Toward the ball hand or straight back: hesitation.
+function flickMove(fx, fy) {
+  const cfx = -Math.sin(camYaw), cfz = -Math.cos(camYaw), crx = -cfz, crz = cfx;
+  const wx = crx * fx + cfx * fy, wz = crz * fx + cfz * fy;
+  const bf = wx * Math.sin(pl.yaw) + wz * Math.cos(pl.yaw), br = -wx * Math.cos(pl.yaw) + wz * Math.sin(pl.yaw);
+  const a = Math.atan2(br * -stance.hand, bf) * 180 / Math.PI;   // + toward the empty hand
+  const type = Math.abs(a) <= 30 ? 'inout' : a > 30 && a <= 75 ? 'cross' : a > 75 && a <= 120 ? 'legs' : a > 120 && a < 170 ? 'behind' : 'hesi';
+  return { type, a };
+}
+function requestMove(type, why) {
+  if (ctl.state !== 'dribble' || ctl.pending) { log('MOVE', 'Flick ignored: ' + (ctl.state === 'held' ? 'holding the ball, not dribbling' : ctl.pending ? 'a shot or pass is on' : 'no ball')); return false; }
+  if (ctl.move) { log('MOVE', 'Flick ignored: ' + MOVES[ctl.move.type].label + ' still going'); return false; }
+  ctl.move = { type, from: stance.hand, at: simTime, phase: ctl.phase === 'hand' ? 'carry' : 'wait' };
+  if (ctl.move.phase === 'carry') ctl.t = 0;
+  log('MOVE', MOVES[type].label + ' (' + why + ') from the ' + (stance.hand > 0 ? 'right' : 'left') + ' hand' + (ctl.move.phase === 'wait' ? ', starts when the ball comes back up' : '') + ', speed x' + (1 - MOVES[type].cost()).toFixed(2));
+  return true;
+}
+// called by stepBallControl: the hand has the ball again (catch), and by dribblePush: the ball is leaving the hand
+function moveCaught() {
+  const m = ctl.move; if (!m) return;
+  if (m.phase === 'wait') { m.phase = 'carry'; return; }
+  if (m.phase === 'cross') { log('MOVE', MOVES[m.type].label + ' done in ' + ((simTime - m.at) * 1000).toFixed(0) + ' ms, ball in the ' + (stance.hand > 0 ? 'right' : 'left') + ' hand'); ctl.move = null; }
+}
+function movePushed() {
+  const m = ctl.move; if (!m || m.phase !== 'carry') return;
+  m.phase = 'cross';
+  if (MOVES[m.type].swap) stance.hand = -m.from;
+}
+// hand contact needed before the push: a hesitation holds the ball longer
+const moveHold = () => ctl.move && ctl.move.phase === 'carry' && ctl.move.type === 'hesi' ? P.hesiHold : P.handContact;
+// share of top speed while a move is on. A hesitation is a near stop only while the hand holds the ball; once it is
+// pushed, the burst is just the normal acceleration back to full speed.
+const moveSpeedMult = () => !ctl.move || ctl.move.phase === 'wait' || (ctl.move.type === 'hesi' && ctl.move.phase !== 'carry') ? 1 : Math.max(0, 1 - MOVES[ctl.move.type].cost());

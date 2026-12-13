@@ -1,6 +1,8 @@
 # Stance, lateral movement and side-to-side dribbling
 
-Research and a proposal. This changes no code yet. It covers how real players move when they
+Research and a proposal, now built: see "Square stance, slides and dribble moves" in the README for what
+the game does and the slider names. Auto-picking the ball hand while running is not built: the hand changes only
+through a move. It covers how real players move when they
 face one way and travel another (slides, backpedals, turning to run), how a ball handler
 dribbles from side to side, and how ZBall could model both without breaking the
 [design principles](design-principles.md). The decisions it needs from the director are listed
@@ -376,9 +378,7 @@ In order, each step its own PR, each checked with `npm run check` and a new base
 2. **How dribble moves are triggered. Decided: right stick flicks, like 2K.** A quick flick is
    a move and a hold is a shot. See "Flick or shot" in 3.6 for how this keeps the meter grade
    depending on hold time only.
-3. **The defender's slide speed.** Drop it to the real share (about 0.65 of its run, so about
-   3.5 m/s) so ball handlers can get by with moves (recommended), or keep it closer to today
-   so defence stays strong until the moves exist.
-4. **Sprint acceleration.** Keep today's near-instant 38 m/s² for sprinting, or give sprint a
-   real build-up (about 15 m/s², reaching top speed in about half a second) so it reads as
-   weight and the defender can see it coming.
+3. **The defender's slide speed. Settled:** `defSide` 0.65 and `defBack` 0.70 of its top speed while square, both
+   sliders, and it opens up to run at full speed when beaten.
+4. **Sprint acceleration. Settled by the sprint work:** above jog speed a sprint builds at `sprintAccel` (9 m/s²),
+   a slider.
