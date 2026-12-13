@@ -285,7 +285,30 @@ Two ways to decide which hand dribbles. Either keeps hands predictable.
 - **Right stick flicks, like 2K.** A quick flick of the right stick is a move and a hold is a
   shot. It is the most expressive, but it delays every shot start until the stick has been
   held long enough to rule out a flick (about 0.1 s), which touches the shot meter timing
-  (principle 4). Not recommended unless the meter accounts for it.
+  (principle 4). **This is the option the director chose**, built as below.
+
+**Flick or shot.** The right stick is read the same way it is now, with one window added:
+
+- When the stick passes `shotStick`, the game notes the time and direction but starts nothing
+  yet.
+- If the stick comes back under `shotStick` within `flickWindow` (about 0.1 s, a slider), it
+  was a flick: a dribble move, picked by the flick direction relative to facing and the ball
+  hand. A flick toward the empty hand is a front crossover, sideways and back toward the empty
+  hand is between the legs, down toward the empty hand is behind the back, up then back toward
+  the ball hand is an in-and-out, toward the ball hand is a hesitation. The left stick still
+  steers where you go after it.
+- If the stick is still held at the end of the window, it is a shot, and the **meter clock is
+  backdated to the first tilt**. The grade still depends only on how long the stick was held
+  from the first frame, so principle 4 holds and a hold of 0.53 s grades exactly as it does
+  today. The only change is that the meter appears on screen 0.1 s after the tilt, already
+  part-filled, and the wind-up starts then.
+- A buffered catch-and-shoot (stick held before the catch) is a shot, as today: a flick needs
+  the ball in hand.
+- Each decision is logged: `MOVE: right stick flick 0.07 s up-left -> front crossover R to L`
+  or `SHOT: stick held past the flick window, meter backdated 0.10 s`.
+
+`flickWindow` should be tested against real pads: too short and fast flicks become shots, too
+long and the meter's late appearance starts to feel like lag.
 
 ### 3.7 Inputs, all together
 
@@ -294,8 +317,8 @@ Two ways to decide which hand dribbles. Either keeps hands predictable.
 | Left stick | Move. In stance this is a slide or backpedal relative to facing | Move. Also picks the ball hand (automatic) or the move type (buttons) |
 | R2 | Sprint: open the hips and run | Sprint: speed dribble, ball out front. Later: dunk on the shot stick when close (the sprint thread) |
 | L2 | (later) defensive stance tighter / deny | Protect: back or shoulder to the defender, ball on the far side, slow, unpokeable |
-| Right stick | Unchanged | Shot, unchanged |
-| Circle / Triangle | Free | Crossover / hesitation, if the button option is chosen |
+| Right stick | Unchanged | Flick: dribble move. Hold: shot, graded from the first tilt |
+| Circle / Triangle | Free | Free |
 
 ### 3.8 Sliders and future ratings
 
@@ -339,7 +362,7 @@ In order, each step its own PR, each checked with `npm run check` and a new base
 3. **Hands.** `ctl.hand`, the mirrored anchor, automatic hand choice in run mode, the poke side
    rule and the off arm marker.
 4. **Moves.** Crossover, between the legs, behind the back, in-and-out, hesitation, driven by
-   whichever input the director picks.
+   right stick flicks with the `flickWindow` split from shots.
 5. **Defender reads.** The defender opens its hips when beaten and recovers, so the moves have
    something to beat. A headless sweep (like `npm run sweep`) measures the separation each move
    gains against each defender build, so the numbers are visible before anyone plays them.
@@ -349,10 +372,9 @@ In order, each step its own PR, each checked with `npm run check` and a new base
 1. **How facing works without R2. Decided: stance when guarded.** Squared up and sliding
    when an opponent is within `stanceRange`, running otherwise, R2 to turn and run. (The
    alternatives were always facing movement with a slower hip turn, or a held stance button.)
-2. **How dribble moves are triggered.** Automatic from the left stick (recommended to start):
-   swinging the stick across crosses over, the game picks the move. Or: Circle and Triangle for
-   moves, the left stick picks the type. Or: right stick flicks like 2K, which delays shot
-   starts slightly.
+2. **How dribble moves are triggered. Decided: right stick flicks, like 2K.** A quick flick is
+   a move and a hold is a shot. See "Flick or shot" in 3.6 for how this keeps the meter grade
+   depending on hold time only.
 3. **The defender's slide speed.** Drop it to the real share (about 0.65 of its run, so about
    3.5 m/s) so ball handlers can get by with moves (recommended), or keep it closer to today
    so defence stays strong until the moves exist.
