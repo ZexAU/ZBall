@@ -61,7 +61,21 @@ function frame(now) {
   if (inp.shoot) handleInput.shoot = true;
   // right stick shot: tilt past the threshold to load the shot, let go to release it
   const rs = inp.rs || { x: 0, y: 0, m: 0 };
-  if (!stickShot.held && rs.m > P.shotStick) { stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; handleInput.stickShot = true; }
+  // FLICK OR SHOT: with the ball in hand, a tilt that comes back under shotStick within flickWindow is a dribble move
+  // (its direction picks which). Still held at the end of the window, it is a shot whose meter counts from the tilt.
+  // Without the ball (catch and shoot) the shot starts at once, as before.
+  const fl = stickShot.flick, inHand = ctl.state === 'dribble' || ctl.state === 'held';
+  if (fl) {
+    if (!inHand) stickShot.flick = null;
+    else if (rs.m < P.shotStick) { stickShot.flick = null; handleInput.move = { x: fl.x, y: fl.y, ms: simTime - fl.t0 }; }
+    else {
+      if (rs.m > fl.m) { fl.x = rs.x; fl.y = rs.y; fl.m = rs.m; }
+      if (simTime - fl.t0 >= P.flickWindow) { stickShot.flick = null; stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = fl.t0; handleInput.stickShot = true; }
+    }
+  } else if (!stickShot.held && rs.m > P.shotStick) {
+    if (inHand && !ctl.pending && P.flickWindow > 0) stickShot.flick = { t0: simTime, x: rs.x, y: rs.y, m: rs.m };
+    else { stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = null; handleInput.stickShot = true; }
+  }
   else if (stickShot.held && rs.m > P.shotStick) { stickShot.x = rs.x; stickShot.y = rs.y; }
   else if (stickShot.held && rs.m < 0.25) { stickShot.held = false; }
   if (inp.pass) {
@@ -146,7 +160,7 @@ function frame(now) {
     snapT = 0;
     const b = ballBody.translation(), q = playerBody.translation(), f = (n, d = 2) => (+n).toFixed(d);
     log('SNAP', 'ball pos ' + f(b.x) + ',' + f(b.y) + ',' + f(b.z) + ' vel ' + f(bv.x) + ',' + f(bv.y) + ',' + f(bv.z) + ' spin ' + Math.round(Math.hypot(bw.x, bw.y, bw.z) * 9.549) + 'rpm slip ' + f(ballState.slip) + (ballState.onGround ? ' ground' : ' air') +
-      ' | player pos ' + f(q.x) + ',' + f(q.y) + ',' + f(q.z) + ' vel ' + f(pl.vx) + ',' + f(pl.vy) + ',' + f(pl.vz) + (pl.grounded ? ' grounded' : ' airborne') + ' stance ' + stance.mode + ' input ' + f(frameInput.x) + ',' + f(frameInput.y) + ' | ' + sv.fps.textContent + ' cam ' + camMode + ' | ctl ' + ctl.state + ' | mate ' + f(mate.x) + ',' + f(mate.z) + (mate.receiving ? ' receiving' : '') + (def.on ? ' | def ' + f(defBody.translation().x) + ',' + f(defBody.translation().z) + (def.grounded ? '' : ' airborne') + ' guarding ' + def.guarding : ''));
+      ' | player pos ' + f(q.x) + ',' + f(q.y) + ',' + f(q.z) + ' vel ' + f(pl.vx) + ',' + f(pl.vy) + ',' + f(pl.vz) + (pl.grounded ? ' grounded' : ' airborne') + ' stance ' + stance.mode + ' hand ' + (stance.hand > 0 ? 'R' : 'L') + ' face ' + Math.round(pl.yaw * 180 / Math.PI) + ' speed cap x' + (pl.dirMult || 1).toFixed(2) + ' input ' + f(frameInput.x) + ',' + f(frameInput.y) + ' | ' + sv.fps.textContent + ' cam ' + camMode + ' | ctl ' + ctl.state + ' | mate ' + f(mate.x) + ',' + f(mate.z) + (mate.receiving ? ' receiving' : '') + (def.on ? ' | def ' + f(defBody.translation().x) + ',' + f(defBody.translation().z) + (def.grounded ? '' : ' airborne') + ' guarding ' + def.guarding : ''));
     if (logOpen) refreshLog();
   }
   if (statT > 0.12) {
@@ -164,7 +178,7 @@ function frame(now) {
     sv.ps.textContent = Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s';
     sv.pg.textContent = pl.grounded ? 'Grounded' : 'Airborne';
     sv.pg.className = 'tag ' + (pl.grounded ? 'roll' : 'air');
-    sv.st.textContent = ({ jog: 'Jog', sprint: 'Sprint', protect: 'Protect' })[stance.mode] || stance.mode;
+    sv.st.textContent = ({ square: 'Square', jog: 'Jog', sprint: 'Sprint', protect: 'Protect' })[stance.mode] || stance.mode;
     sv.st.className = 'tag ' + (stance.mode === 'sprint' ? 'air' : stance.mode === 'protect' ? 'slide' : 'roll');
     sv.in.textContent = lastSource;
     sv.cam.textContent = camMode === 'iso' ? 'Isometric' : 'Follow';

@@ -35,13 +35,29 @@ function stepPlayer(dt) {
   // camera-relative wish direction
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw); // forward on the floor
   const rx = -fz, rz = fx;                              // right
-  stepStance(dt);                                       // jog, sprint (R2) or protect (L2): sets speed, rates, turning and facing
+  stepStance(dt);                                       // square, jog, sprint (R2) or protect (L2): sets speed, rates, turning and facing
   const S = curStance(), sp0 = Math.hypot(pl.vx, pl.vz);
-  const top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? P.dribbleSpeedMult : 1);
+  let top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? P.dribbleSpeedMult : 1);
   // shooting: feet plant. No steering while the shot is loading (on the ground you stop, in the air you keep your drift)
   const shooting = (ctl.pending && ctl.pending.kind === 'shot') || pl.facingLock;   // facing lock lasts until you land
-  const tx = shooting ? 0 : (rx * frameInput.x + fx * frameInput.y) * top;
-  const tz = shooting ? 0 : (rz * frameInput.x + fz * frameInput.y) * top;
+  let wx = rx * frameInput.x + fx * frameInput.y, wz = rz * frameInput.x + fz * frameInput.y;
+  // SPEED BY DIRECTION: facing and movement are separate. Square or jogging, moving sideways to your facing is a slide
+  // (moveSide) and moving away from it a backpedal (moveBack). A sprint always faces where it goes; protect has its own speed.
+  if (pl.grounded && (stance.mode === 'square' || stance.mode === 'jog') && Math.hypot(wx, wz) > 0.05) {
+    const a = Math.atan2(wx, wz) - pl.yaw, m = dirMult(a, P.moveSide, P.moveBack);
+    top *= m; pl.dirMult = m;
+  } else pl.dirMult = 1;
+  top *= moveSpeedMult();                               // a dribble move in progress costs speed (hesitation: a near stop)
+  // PLANT: a sharp change of direction at speed has to stop first. The feet are down for plantTime and the body only
+  // brakes; then it goes the new way. A defender who has to reverse pays the same, which is what a crossover wins.
+  pl.plantT = Math.max(0, (pl.plantT || 0) - dt);
+  if (pl.grounded && !shooting && stance.mode !== 'protect' && pl.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && Math.hypot(wx, wz) > 0.5) {
+    const turn = angDeg(Math.atan2(wx, wz) - Math.atan2(pl.vx, pl.vz));
+    if (turn > P.plantAngle) { pl.plantT = P.plantTime; log('STANCE', 'Plant: ' + turn.toFixed(0) + '° change of direction at ' + sp0.toFixed(2) + ' m/s, feet down ' + (P.plantTime * 1000).toFixed(0) + ' ms, then braking ' + (sp0 / P.decel * 1000).toFixed(0) + ' ms'); }
+  }
+  if (pl.plantT > 0) { wx = 0; wz = 0; }
+  const tx = shooting ? 0 : wx * top;
+  const tz = shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
   const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
   const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;
@@ -89,10 +105,14 @@ function stepPlayer(dt) {
   if (pl.facingLock && pl.grounded && !pend) pl.facingLock = false;
   const locked = (st && st.lockFacing) || pl.facingLock;
   // protect: the body turns its back or shoulder to the defender whatever way you move (no defender: facing held)
-  const target = stance.mode === 'protect' ? stance.faceYaw : (sp > 0.25 ? Math.atan2(pl.vx, pl.vz) : null);
-  if (target !== null && !locked) {
-    let d = target - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-    pl.yaw += d * (1 - Math.exp(-S.turn() * dt));
+  // square: the hips face the basket you attack whatever way you move, turning at hipTurnRate
+  if (stance.mode === 'square' && !locked && pl.grounded) pl.yaw = hipTurn(pl.yaw, stance.focusYaw, sp, dt);
+  else {
+    const target = stance.mode === 'protect' ? stance.faceYaw : (sp > 0.25 ? Math.atan2(pl.vx, pl.vz) : null);
+    if (target !== null && !locked) {
+      let d = target - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      pl.yaw += d * (1 - Math.exp(-S.turn() * dt));
+    }
   }
 }
 

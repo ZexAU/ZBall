@@ -34,7 +34,7 @@ defCC.setSlideEnabled(true);
 defCC.setApplyImpulsesToDynamicBodies(false);
 
 const def = { on: false, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],
-  shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' };
+  stance: 'square', plantT: 0, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' };
 
 // The ball handler: you, or the teammate while they hold the ball. A loose ball means guarding you.
 function defHandler() {
@@ -61,7 +61,7 @@ function defSetOn(on, quiet) {
   if (def.on) {                                    // start on the guard spot, facing the handler
     const h = defHandler(), g = defGuardPoint(h);
     defBody.setTranslation({ x: g.x, y: FEET, z: g.z }, true); defBody.setNextKinematicTranslation({ x: g.x, y: FEET, z: g.z });
-    Object.assign(def, { vx: 0, vy: 0, vz: 0, grounded: true, px: g.x, py: FEET, pz: g.z, hist: [{ t: simTime, x: h.x, z: h.z, who: h.who }], jumpAt: -1, pokeT: 0, pokeCd: 0, blockDone: true });
+    Object.assign(def, { vx: 0, vy: 0, vz: 0, grounded: true, px: g.x, py: FEET, pz: g.z, hist: [{ t: simTime, x: h.x, z: h.z, who: h.who }], jumpAt: -1, pokeT: 0, pokeCd: 0, blockDone: true, stance: 'square', plantT: 0 });
     def.yaw = def.pyaw = Math.atan2(h.x - g.x, h.z - g.z);
   }
   if (!quiet) log('DEFEND', 'Defender ' + (def.on ? 'on' : 'off'));
@@ -115,7 +115,20 @@ function stepDefender(dt) {
   if (def.grounded && def.vy <= 0) {
     // GUARD: arrive at the guard spot of the handler as last seen, as fast as top speed and acceleration allow
     const g = defGuardPoint(seen), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
-    const want = d > 0.02 ? Math.min(P.defSpeed, Math.sqrt(2 * P.defAccel * d)) : 0;
+    // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
+    // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
+    // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
+    const a = Math.atan2(dx, dz) - def.yaw, sq = def.stance !== 'open';
+    if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
+    else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
+    const cap = P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, P.defSide, P.defBack));
+    let want = d > 0.02 ? Math.min(cap, Math.sqrt(2 * P.defAccel * d)) : 0;
+    const sp0 = Math.hypot(def.vx, def.vz);
+    def.plantT = Math.max(0, (def.plantT || 0) - dt);
+    if (def.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && want > 0.5 && angDeg(Math.atan2(dx, dz) - Math.atan2(def.vx, def.vz)) > P.plantAngle) {
+      def.plantT = P.plantTime; log('DEFEND', 'Plant: reversing at ' + sp0.toFixed(2) + ' m/s, feet down ' + (P.plantTime * 1000).toFixed(0) + ' ms');
+    }
+    if (def.plantT > 0) want = 0;
     const tx = d > 0.02 ? dx / d * want : 0, tz = d > 0.02 ? dz / d * want : 0;
     const ex = tx - def.vx, ez = tz - def.vz, el = Math.hypot(ex, ez);
     if (el > 0) { const k = Math.min(1, P.defAccel * dt / el); def.vx += ex * k; def.vz += ez * k; }
@@ -141,7 +154,12 @@ function stepDefender(dt) {
   if (def.grounded && def.vy < 0) def.vy = 0;
   defBody.setNextKinematicTranslation({ x: t.x + m.x, y: t.y + m.y, z: t.z + m.z });
   // face the handler as last seen (on the ground only: a jump keeps its facing)
-  if (def.grounded) { const target = Math.atan2(seen.x - t.x, seen.z - t.z); let dy = target - def.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); def.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
+  // square: face the handler, turning at hipTurnRate. Open: face where it runs.
+  if (def.grounded) {
+    const vs = Math.hypot(def.vx, def.vz);
+    if (def.stance === 'open' && vs > 0.25) { let dy = Math.atan2(def.vx, def.vz) - def.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); def.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
+    else if (def.stance !== 'open') def.yaw = hipTurn(def.yaw, Math.atan2(seen.x - t.x, seen.z - t.z), vs, dt);
+  }
 
   // POKE: the dribble is the only ball a defender can poke (a held ball is protected at the chest). Once the
   // ball has stayed within defPokeReach of the defender's centre for defPokeTime, it is knocked loose. Every time.
@@ -149,7 +167,7 @@ function stepDefender(dt) {
     const b = ballBody.translation(), dx = b.x - t.x, dz = b.z - t.z, d = Math.hypot(dx, dz);
     // the protect stance (L2) can shield the ball with the body (poke clock stops) or just make the poke slower
     const guard = pokeGuard(t.x, t.z, b), need = P.defPokeTime * guard.timeMult;
-    if (guard.shielded !== !!def.shieldLogged && d <= P.defPokeReach + 0.6) { def.shieldLogged = guard.shielded; log('DEFEND', guard.shielded ? 'Poke shielded: your body is between the defender and the ball (' + guard.gap.toFixed(2) + ' m from the line), the poke clock stops' : 'Ball no longer shielded by the body'); }
+    if (guard.shielded !== !!def.shieldLogged && d <= P.defPokeReach) { def.shieldLogged = guard.shielded; log('DEFEND', guard.shielded ? 'Poke shielded: your body is between the defender and the ball (' + guard.gap.toFixed(2) + ' m from the line), the poke clock stops' : 'Ball no longer shielded by the body'); }
     if (d <= P.defPokeReach && b.y < 1.6 && !guard.shielded) {
       if (def.pokeT === 0) def.pokeMin = d;
       def.pokeT += dt; def.pokeMin = Math.min(def.pokeMin, d);
