@@ -157,6 +157,19 @@ const DEFAULTS = {
   mateReaction: 0.25,   // s between you calling and the teammate passing
   mateLead: 1.0,        // how much the teammate's pass leads you when you're moving (0 = to where you are now)
   passAssist: 70,       // °: passes within this angle of the teammate go to the teammate
+  // YOUR DEFENCE (src/pdefense.js): right stick off the ball. Up: arm up. Left / right: poke with that hand.
+  stealRating: 70,      // your hands rating, 0-99
+  mateSecurity: 60,     // the teammate's ball security, 0-99 (the handler you can poke today)
+  stealReach: 0.9,      // m from your poking hand to the ball: further is a whiff
+  stealCentre: 0.12,    // m: a ball this close to your middle counts as on either side
+  stealBaseLogit: 0,    // log-odds of a steal at equal hands and security, ball at the hand, dribbled (0 = 50%)
+  stealRatingLogit: 0.04,// log-odds per point of hands over security
+  stealDistLogit: -1.5, // log-odds lost with the ball at the edge of reach (straight line from the hand)
+  stealHeldLogit: -1.5, // log-odds lost on a held ball (not dribbled)
+  stealProtectLogit: -1.5,// log-odds lost while the handler protects (L2)
+  stealCooldown: 0.6,   // s between pokes
+  stealRecover: 0.3,    // s after a poke your arm is out and you are slowed
+  stealRecoverSpeed: 0.5,// share of top speed while recovering from a poke
   defOn: true,          // one defender guards the ball handler
   defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre
   defSpeed: 5.5,        // m/s defender top speed

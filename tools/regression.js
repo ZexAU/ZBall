@@ -85,6 +85,20 @@ const SCRIPT = async () => {
       D.knockLoose({ x: 0, y: 0.5, z: 0 }, 'regression'); D.sim(30, 0, 0);
       st = stick(1, 0); D.sim(60, st[0], st[1]); snapM('off ball, no L2');
       D.sim(120, st[0], st[1], null, { protect: true }); snapM('off ball, L2 defensive stance');
+      // YOUR DEFENCE: give the teammate the ball, raise the arm, then chase and poke left and right
+      if (D.pdefInput) {
+        D.defSetOn(false, true); D.recallBall(); D.sim(120, 0, 0);
+        { const q = pos(), mx = Math.max(-9, Math.min(9, q.x + (q.x > 0 ? -2.5 : 2.5))); Object.assign(D.mate, { x: mx, z: q.z, px: mx, pz: q.z, wx: mx, wz: q.z, wait: 2 }); }
+        D.mateGive(); D.sim(60, 0, 0);
+        D.pdefInput({ x: 0, y: 1, m: 1 }); D.sim(10, 0, 0); const armWas = D.pdef.armUp; D.pdefInput({ x: 0, y: 0, m: 0 }); snapM('teammate has it, arm up ' + armWas);
+        let n = 0;
+        for (let i = 0; i < 3000 && n < 10 && D.ctl.state === 'mate'; i++) {
+          const dx = D.mate.x - pos().x, dz = D.mate.z - pos().z, d = Math.hypot(dx, dz);
+          st = d > 0.7 ? stick(dx, dz) : [0, 0]; D.sim(1, st[0], st[1], null, { protect: true });
+          if (d < 1.0 && D.pdef.pokeCd <= 0) { D.pdefInput({ x: n % 2 ? -1 : 1, y: 0, m: 1 }); D.pdefInput({ x: 0, y: 0, m: 0 }); n++; }
+        }
+        D.sim(60, 0, 0); snapM('pokes ' + n);
+      }
     }
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
