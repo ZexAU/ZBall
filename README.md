@@ -9,6 +9,7 @@ lil-gui provides the tuning panel, all loaded from a CDN.
 
 The standing design rules are in [docs/design-principles.md](docs/design-principles.md).
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
+The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
 Read them before changing how anything plays.
 
 ## Play it
@@ -102,6 +103,7 @@ docs/
   design-principles.md
   shooting-stats.md   the shooting statistics model
   ai-architecture.md  how bots perceive, decide, run plays and learn (design, not built yet)
+  stance-and-movement.md  facing, slides, dribble hands and moves (proposal, not built yet)
 ```
 
 The files in `src/` are plain scripts that share one scope, as if they were one long file
