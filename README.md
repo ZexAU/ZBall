@@ -8,6 +8,7 @@ It runs in the browser with no build step. Three.js draws it, Rapier runs the ph
 lil-gui provides the tuning panel, all loaded from a CDN.
 
 The standing design rules are in [docs/design-principles.md](docs/design-principles.md).
+The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
 Read them before changing how anything plays.
 
 ## Play it
@@ -94,6 +95,7 @@ tools/
   baseline.txt    the recorded behaviour it compares against
 docs/
   design-principles.md
+  ai-architecture.md  how bots perceive, decide, run plays and learn (design, not built yet)
 ```
 
 The files in `src/` are plain scripts that share one scope, as if they were one long file
