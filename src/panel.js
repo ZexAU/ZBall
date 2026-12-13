@@ -141,6 +141,7 @@ add(fS, 'shotAngleFar', 35, 70, 0.5, 'Arc from range (°)', 'Release angle from 
 add(fS, 'shotMinEntry', 25, 70, 0.5, 'Min entry angle (°)', 'Every shot drops into the rim at least this steeply, so close shots clear the front rim. About 32° is the bare minimum for a ball to fit.');
 add(fS, 'shotMaxApex', 3.5, 9, 0.1, 'Max arc height (m)', 'The arc never peaks higher than this.');
 add(fS, 'shotSpin', 0, 50, 0.5, 'Backspin', 'Backspin on release (rad/s). About 19 is three turns a second, like a real jumper.');
+add(fS, 'followThrough', 0, 1, 0.05, 'Follow-through', 'How long (s) your hand stays up at the release point after a shot. Through the wind-up and release the hand is always drawn on the ball.');
 add(fS, 'shotJumpScale', 0, 1, 0.05, 'Jump shot height', 'Share of the regular jump height. 1 matches Cross, 0 is a set shot.');
 add(fS, 'shotReleaseAt', 0.3, 1, 0.01, 'Release point', 'How far up the hop the ball leaves the hand. 1 is the very top.');
 add(fS, 'shotCarry', 0, 1, 0.01, 'Gather damping', 'Extra share of speed kept on a gathered jumper. 1 means the drift caps alone set the limit; lower plants harder.');
