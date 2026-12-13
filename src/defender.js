@@ -82,7 +82,7 @@ function closestOnSeg(p, a, b) {
 const defArmUp = () => def.on && ((ctl.pending && ctl.pending.kind === 'shot') || simTime - def.releaseT < P.defBlockWindow || !def.grounded);
 const defTakeoff = () => Math.sqrt(2 * P.gravity * Math.max(0, P.defVertical));   // jump height -> take-off speed
 
-function defClamp(got, want) { const tN = performance.now(); if (!defClamp.t || tN - defClamp.t > 1000) log('DEFEND', 'Body overlap push: ' + got.toFixed(1) + ' m/s kept to ' + want.toFixed(1) + ' m/s'); defClamp.t = tN; }
+function defClamp(got, want) { const tN = simTime * 1000; if (!defClamp.t || tN - defClamp.t > 1000) log('DEFEND', 'Body overlap push: ' + got.toFixed(1) + ' m/s kept to ' + want.toFixed(1) + ' m/s'); defClamp.t = tN; }
 function stepDefender(dt) {
   def.px = defBody.translation().x; def.py = defBody.translation().y; def.pz = defBody.translation().z; def.pyaw = def.yaw;
   if (!def.on) return;

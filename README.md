@@ -114,6 +114,9 @@ src/
   menu.js         game menu: player-facing options (opponent presets, shot mode, camera), pauses the game
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks
+sim/
+  context.js      runs the src/ files in Node with no browser or drawing (the headless sim)
+  stub.js         the do-nothing stand-in for the page, renderer and panel in a headless run
 tools/
   page.js         opens the game headless for the tools below
   regression.js   headless check that behaviour is unchanged (see below)
@@ -297,7 +300,9 @@ and `MOVE`.
   and the jump in `src/player.js`, which is what the block check compares against.
 - Drift caps in `src/shooting.js` keep shooters' paths predictable for blocks.
 - `src/defender.js` is the model for a second body with a real Rapier capsule, its own
-  character controller and its own per-step update. `src/teammate.js` shows a body without one.
+  character controller and its own per-step update. `src/teammate.js` has the same kind of body
+  (`mateMove`, `mateBallContact`): you, the defender and the teammate all block each other, and loose balls
+  bounce off the teammate when it can't catch them.
 - `G_PLAYER` in `src/physics.js` is the collision group for player bodies.
 
 ## Checking a change
@@ -310,8 +315,11 @@ npm run check
 This loads the page in headless Chromium, plays a fixed script (walk, dribble, every pass,
 both shot modes, a poke, test shots from five spots, a drop test, then the defender: guarding,
 a contested shot, a block, a poke, a pass, then a jog, a sprint and a cut, the protect stance, and a dunk, a layup, a short dunk and a contested dunk) with seeded randomness, and
-compares positions, score and the full session log with `tools/baseline.txt`. A pure
-reorganisation must print "behaviour unchanged". When a change is meant to alter play,
+compares positions, score and the full session log with `tools/baseline.txt`. It then plays the
+same script in the headless sim (Node, no browser, `sim/context.js`) and compares that with the
+same baseline, so the check also proves the headless sim is the same game, bit for bit.
+`npm run check:node` runs only the headless half, with no browser needed. A pure
+reorganisation must print "behaviour unchanged" twice. When a change is meant to alter play,
 check the lines it prints and run `npm run check:update` to record the new behaviour.
 
 ## Shot calibration

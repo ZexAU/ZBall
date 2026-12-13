@@ -1,58 +1,58 @@
 idle ball -3.000000,0.683983,3.000000 player -3.000000,0.969987,2.000000 ctl free score 0/0 mate 4.00000,-2.00000
 pickup ball -3.000000,0.680473,3.000000 player -3.000000,0.969753,2.240139 ctl held score 0/0 mate 4.00000,-2.00000
 dribble right ball 1.267421,0.341065,-4.647327 player 0.735485,0.969692,-4.545325 ctl dribble score 0/0 mate 4.00000,-2.00000
-dribble back ball 2.619885,0.941699,4.267531 player 2.943584,0.969841,3.830613 ctl dribble score 0/0 mate 6.82704,-0.01397
-stop ball 2.689032,0.931297,4.544108 player 2.995787,0.969742,4.039426 ctl dribble score 0/0 mate 6.82773,-0.01348
-chest pass ball 6.440164,0.360119,-1.702797 player 2.995787,0.969742,4.039426 ctl free score 0/0 mate 2.67002,0.74181
-after ball 7.996676,0.118561,-8.780698 player 2.995815,0.969512,-1.127918 ctl free score 0/0 mate -0.93760,1.39718
-bounce pass ball 9.229531,0.119863,-6.037672 player 2.995815,0.969616,-1.216311 ctl free score 0/0 mate -6.36707,2.38351
-call 2 ball 9.842784,0.119926,-4.699556 player 2.995815,0.969616,-1.216311 ctl free score 0/0 mate -9.18101,2.89470
-lob ball 9.898921,0.119931,-4.577052 player 2.995815,0.969616,-1.216311 ctl free score 0/0 mate -5.75921,2.19586
-recall ball 2.995816,1.199615,-1.636312 player 2.995815,0.969616,-1.216311 ctl held score 0/0 mate -0.37046,1.09530
-F shot ball 10.758834,1.377321,-1.805444 player 2.995815,0.969420,-1.216311 ctl free score 0/1 mate 6.83252,-0.37578
-recall 2 ball 3.412364,1.199419,-1.162574 player 2.995815,0.969420,-1.216311 ctl held score 0/1 mate 5.81855,-0.66476
-stick shot ball 9.731295,0.458137,0.283689 player 2.995815,0.969420,-1.216311 ctl free score 1/2 mate 0.85425,-2.20871
-split shot ball 10.111383,0.394372,0.008893 player 2.995815,0.969420,-1.216311 ctl free score 2/3 mate -7.21771,-1.96913
-poke ball 7.403250,0.502043,-0.164875 player 2.995815,0.969420,-1.216311 ctl free score 2/3 mate -6.05484,-0.19680
-test shot 8,0 ball 10.384575,0.589160,0.616503 player 2.995815,0.969420,-1.216311 ctl free score 3/4 mate 1.97570,4.22339
-test shot 10,3 ball 10.287865,0.487860,2.142597 player 2.995815,0.969420,-1.216311 ctl free score 4/5 mate -1.04463,3.47960
-test shot 6,-4 ball 9.173095,0.477629,-1.633001 player 2.995815,0.969420,-1.216311 ctl free score 5/6 mate -9.81775,0.82252
-test shot -9,1 ball -9.946307,0.432613,1.004157 player 2.995815,0.969420,-1.216311 ctl free score 6/7 mate -8.62142,3.57116
-test shot 12.2,0.4 ball 13.510330,0.284925,-1.011401 player 2.995815,0.969420,-1.216311 ctl free score 6/8 mate -0.25697,-0.04632
-drop test ball 4.185952,0.233202,-1.062774 player 2.995815,0.969420,-1.216311 ctl free score 6/8 mate 4.56221,-2.76247
-defender guards ball 3.412364,1.199420,-1.162572 player 2.995815,0.969420,-1.216311 ctl held score 6/8 mate 8.44812,-3.84117 def 4.285130,0.969419,-1.049979
-contested shot ball 12.177096,2.079168,3.102528 player 2.995815,0.969420,-1.216311 ctl free score 6/9 mate 3.59575,-4.21958 def 4.300616,0.969822,-1.047981
-blocked shot ball -10.282733,0.301332,-2.585175 player 2.995815,0.969420,-1.216311 ctl free score 6/10 mate -5.90006,-1.96232 def 4.000988,0.969822,-1.086636
-drive into defender (poked) ball 3.707380,0.323849,3.221657 player 8.005141,0.969494,-2.280582 ctl free score 6/10 mate -10.80198,0.87729 def 8.435174,0.969473,-1.823810
-dribble sideways ball 7.937424,0.794935,3.828484 player 8.041860,0.969351,3.533488 ctl dribble score 6/10 mate -6.01716,2.87232 def 9.161551,0.969274,1.924439
-pass to teammate ball 1.791987,1.199999,4.296775 player 8.039223,0.969121,3.680869 ctl mate score 6/10 mate 1.36080,4.21812 def 2.024845,0.969662,3.688483
-jog ball 3.855531,0.729326,3.260676 player 4.188953,0.968849,3.680869 ctl dribble score 6/10 mate 3.46616,3.12523 def 2.024845,0.969662,3.688483 stance jog speed 4.0500 yaw -1.5708
-sprint ball -2.482912,0.583479,3.260871 player -1.942922,0.969737,3.680869 ctl dribble score 6/10 mate 2.27891,0.59621 def 2.024845,0.969662,3.688483 stance sprint speed 6.3000 yaw -1.5708
-sprint cut ball -3.535156,0.710551,3.840431 player -2.548882,0.969984,4.519555 ctl dribble score 6/10 mate 2.15630,0.05892 def 2.024845,0.969662,3.688483 stance sprint speed 5.4565 yaw -0.5356
-back to jog ball -2.247474,0.516557,6.774119 player -2.548882,0.969749,6.399317 ctl dribble score 6/10 mate 1.91425,-1.01443 def 2.024845,0.969662,3.688483 stance jog speed 3.6450 yaw -0.0002
-protect ball -1.863887,0.682127,6.245437 player -2.401794,0.969847,6.370230 ctl dribble score 6/10 mate 1.76428,-3.63821 def -3.512271,0.969752,5.685549 stance protect speed 0.0000 yaw 0.3201
-protect backing in ball -4.860499,0.139793,4.408986 player -5.403408,0.969789,4.519427 ctl dribble score 6/10 mate 3.77417,0.27450 def -6.144732,0.969900,4.034049 stance protect speed 1.8000 yaw 0.2935
-protect released ball -5.815903,0.130023,4.720574 player -5.424924,0.969889,4.506161 ctl dribble score 6/10 mate 4.27678,1.25296 def -6.522364,0.969805,3.799703 stance square speed 0.0000 yaw -2.1428
-square ball -5.862482,0.507292,4.723967 player -5.424924,0.969889,4.506161 ctl dribble score 6/10 mate 5.01518,1.75142 def -6.522364,0.969805,3.799703 stance square speed 0.0000 yaw -2.1428 hand -1 def stance square
-slide ball -4.186882,0.721617,1.954176 player -4.089730,0.969762,2.432326 ctl dribble score 6/10 mate 7.06746,2.46714 def -5.653513,0.969792,2.515786 stance square speed 2.6891 yaw -1.8572 hand 1 def stance square
-slide back (plant) ball -5.795508,0.570881,4.617630 player -5.351948,0.969788,4.392818 ctl dribble score 6/10 mate 9.14470,3.19156 def -6.175714,0.970248,3.280327 stance square speed 2.6630 yaw -2.1240 hand -1 def stance square
-backpedal, hips open ball -2.883269,0.188102,5.701160 player -3.359955,0.969761,5.816815 ctl dribble score 6/10 mate 9.62941,3.36060 def -5.334263,0.969889,4.548209 stance jog speed 4.0500 yaw 0.9967 hand -1 def stance square
-move cross ball -2.701533,0.577094,4.270315 player -2.529412,0.969839,4.799270 ctl dribble score 6/10 mate 9.62941,3.36060 def -3.972476,0.969769,4.645033 stance square speed 2.3905 yaw -2.0242 hand 1 def stance square
-move legs ball -1.465583,0.571527,3.380874 player -1.412317,0.969730,3.064156 ctl dribble score 6/10 mate 9.36192,2.59313 def -2.901770,0.969968,3.057510 stance square speed 2.0189 yaw -1.8436 hand -1 def stance square
-move behind ball 0.417571,0.568896,0.687957 player 0.020134,0.969670,0.838981 ctl dribble score 6/10 mate 8.72736,0.77245 def -1.752351,0.969726,1.419161 stance square speed 3.6450 yaw -3.7612 hand 1 def stance square
-move inout ball 2.015174,0.575688,-1.928527 player 1.578519,0.969424,-1.581550 ctl dribble score 6/10 mate 8.43777,-0.05846 def 1.781985,0.968664,-0.386509 stance square speed 2.9025 yaw -4.8552 hand -1 def stance open
-move hesi ball 3.726706,0.923708,-4.434464 player 3.266422,0.969990,-4.203269 ctl dribble score 6/10 mate 7.63915,-0.20937 def 4.103434,0.969830,-3.154541 stance square speed 2.8392 yaw -5.1404 hand -1 def stance square
+dribble back ball 2.619885,0.941699,4.267531 player 2.943584,0.969841,3.830613 ctl dribble score 0/0 mate 6.83116,-0.00868
+stop ball 2.689032,0.931297,4.544108 player 2.995787,0.969742,4.039426 ctl dribble score 0/0 mate 6.83346,-0.00700
+chest pass ball 6.440164,0.360119,-1.702797 player 2.995787,0.969742,4.039426 ctl free score 0/0 mate 2.78393,0.72539
+after ball 7.996676,0.118561,-8.780698 player 2.995815,0.969512,-1.127918 ctl free score 0/0 mate -0.74872,1.35372
+bounce pass ball 9.229531,0.119863,-6.037672 player 2.995815,0.969616,-1.216311 ctl free score 0/0 mate -6.09239,2.31441
+call 2 ball 9.842784,0.119926,-4.699556 player 2.995815,0.969616,-1.216311 ctl free score 0/0 mate -9.18597,2.88990
+lob ball 9.898921,0.119931,-4.577052 player 2.995815,0.969616,-1.216311 ctl free score 0/0 mate -6.12319,2.26547
+recall ball 2.995816,1.199615,-1.636312 player 2.995815,0.969616,-1.216311 ctl held score 0/0 mate -0.73880,1.16982
+F shot ball 10.758834,1.377321,-1.805444 player 2.995815,0.969420,-1.216311 ctl free score 0/1 mate 6.33450,-0.26339
+recall 2 ball 3.412364,1.199419,-1.162574 player 2.995815,0.969420,-1.216311 ctl held score 0/1 mate 6.31770,-0.54151
+stick shot ball 9.731295,0.458137,0.283689 player 2.995815,0.969420,-1.216311 ctl free score 1/2 mate 1.50574,-2.24784
+split shot ball 10.111383,0.394372,0.008893 player 2.995815,0.969420,-1.216311 ctl free score 2/3 mate -6.46089,-2.01159
+poke ball 7.403250,0.502043,-0.164875 player 2.995815,0.969420,-1.216311 ctl free score 2/3 mate -6.80516,-0.61249
+test shot 8,0 ball 10.384575,0.589160,0.616503 player 2.995815,0.969420,-1.216311 ctl free score 3/4 mate 1.05260,3.74756
+test shot 10,3 ball 10.287865,0.487860,2.142597 player 2.995815,0.969420,-1.216311 ctl free score 4/5 mate 0.01821,3.80296
+test shot 6,-4 ball 9.173095,0.477629,-1.633001 player 2.995815,0.969420,-1.216311 ctl free score 5/6 mate -8.64358,1.18651
+test shot -9,1 ball -9.946307,0.432613,1.004157 player 2.995815,0.969420,-1.216311 ctl free score 6/7 mate -8.98092,3.72203
+test shot 12.2,0.4 ball 13.510330,0.284925,-1.011401 player 2.995815,0.969420,-1.216311 ctl free score 6/8 mate -1.41650,0.45252
+drop test ball 4.185952,0.233202,-1.062774 player 2.995815,0.969420,-1.216311 ctl free score 6/8 mate 2.66264,-2.18536
+defender guards ball 3.412364,1.199420,-1.162572 player 2.995815,0.969420,-1.216311 ctl held score 6/8 mate 6.79040,-3.38128 def 4.285130,0.969419,-1.049979
+contested shot ball 14.418676,1.415615,6.683563 player 2.995815,0.969420,-1.216311 ctl free score 6/9 mate 8.97989,-1.97507 def 4.300616,0.969822,-1.047981
+blocked shot ball -10.282741,0.301331,-2.585175 player 2.995815,0.969420,-1.216311 ctl free score 6/10 mate 5.19125,2.32772 def 4.000988,0.969822,-1.086636
+drive into defender (poked) ball 3.707376,0.323849,3.221655 player 8.005141,0.969494,-2.280582 ctl free score 6/10 mate -3.55409,1.60429 def 8.435174,0.969473,-1.823810
+dribble sideways ball 7.937423,0.794935,3.828484 player 8.041860,0.969351,3.533488 ctl dribble score 6/10 mate -10.78354,1.00316 def 9.161551,0.969274,1.924439
+pass to teammate ball -8.367497,2.268734,1.310934 player 8.039248,0.969121,3.680596 ctl free score 6/10 mate -10.78354,1.00316 def 9.036034,0.969310,2.854303
+jog ball 3.855797,0.729536,3.260369 player 4.189147,0.969109,3.680596 ctl dribble score 6/10 mate -6.50945,2.69418 def 9.036034,0.969310,2.854303 stance jog speed 4.0500 yaw -1.5708
+sprint ball -2.482774,0.584038,3.260598 player -1.942722,0.969738,3.680596 ctl dribble score 6/10 mate -6.06652,2.86665 def 9.036034,0.969310,2.854303 stance sprint speed 6.3000 yaw -1.5708
+sprint cut ball -3.535384,0.710493,3.840058 player -2.548627,0.969849,4.519053 ctl dribble score 6/10 mate -6.07944,2.87800 def 9.036034,0.969310,2.854303 stance sprint speed 5.4498 yaw -0.5355
+back to jog ball -2.246697,0.517098,6.773511 player -2.548637,0.969749,6.398587 ctl dribble score 6/10 mate -6.70593,3.42920 def 9.036034,0.969310,2.854303 stance jog speed 3.6450 yaw -0.0002
+protect ball -1.863659,0.682030,6.244662 player -2.401558,0.969747,6.369490 ctl dribble score 6/10 mate -4.60545,0.90106 def -3.512079,0.969763,5.684878 stance protect speed 0.0000 yaw 0.3201
+protect backing in ball -4.860420,0.140000,4.408439 player -5.403324,0.969789,4.518923 ctl dribble score 6/10 mate -1.70065,-2.38303 def -6.144687,0.969800,4.033574 stance protect speed 1.8000 yaw 0.2936
+protect released ball -5.817471,0.169849,4.721400 player -5.424841,0.969789,4.505658 ctl dribble score 6/10 mate -1.00048,-3.19360 def -6.522292,0.969984,3.799291 stance square speed 0.0000 yaw -2.1428
+square ball -5.862386,0.486304,4.723486 player -5.424841,0.969789,4.505658 ctl dribble score 6/10 mate 0.79133,-5.21517 def -6.522292,0.969984,3.799291 stance square speed 0.0000 yaw -2.1428 hand -1 def stance square
+slide ball -4.186525,0.710564,1.953491 player -4.089911,0.969864,2.431851 ctl dribble score 6/10 mate 1.01286,-4.79807 def -5.653653,0.969895,2.515342 stance square speed 2.6891 yaw -1.8572 hand 1 def stance square
+slide back (plant) ball -5.796270,0.602661,4.615845 player -5.351797,0.969789,4.392281 ctl dribble score 6/10 mate 2.01657,-2.88857 def -6.176706,0.969984,3.281469 stance square speed 2.6630 yaw -2.1239 hand -1 def stance square
+backpedal, hips open ball -2.891374,0.153390,5.698781 player -3.369004,0.970083,5.817840 ctl dribble score 6/10 mate 2.78495,-1.43649 def -5.344419,0.969788,4.548036 stance jog speed 4.0500 yaw 0.9968 hand -1 def stance square
+move cross ball -2.688753,0.577003,4.234762 player -2.514620,0.969749,4.763066 ctl dribble score 6/10 mate 3.89018,0.60919 def -3.959958,0.969769,4.613020 stance square speed 2.3911 yaw -2.0207 hand 1 def stance square
+move legs ball -1.449485,0.571402,3.344072 player -1.397351,0.969948,3.027437 ctl dribble score 6/10 mate 4.41350,1.56201 def -2.888096,0.969753,3.025223 stance square speed 2.0194 yaw -1.8402 hand -1 def stance square
+move behind ball 0.631900,0.572386,0.519763 player 0.127641,0.969667,0.658500 ctl dribble score 6/10 mate 4.41350,1.56201 def -1.655274,0.969723,1.270349 stance square speed 3.5806 yaw -4.0870 hand 1 def stance square
+move inout ball 2.104291,0.575750,-2.066957 player 1.662897,0.969539,-1.726448 ctl dribble score 6/10 mate 5.63015,1.98028 def 2.002878,0.969359,-0.572547 stance square speed 2.8859 yaw -4.8694 hand -1 def stance open
+move hesi ball 3.804005,0.923912,-4.555628 player 3.339691,0.969585,-4.331207 ctl dribble score 6/10 mate 7.99422,2.79108 def 4.172864,0.969539,-3.269279 stance square speed 2.8186 yaw -5.1550 hand -1 def stance square
 flicks 0:hesi 45:hesi 90:hesi 135:inout 180:inout 225:cross 270:legs 315:behind
-off ball, no L2 ball 5.176823,0.596207,-6.771359 player 5.764260,0.969720,-4.871273 ctl free score 6/10 mate 5.49243,-0.61502 def 5.617066,0.969682,-4.166954 stance jog speed 4.5000 yaw -4.7100 hand -1 def stance square
-off ball, L2 defensive stance ball 6.556509,0.420986,-8.887258 player 9.034867,0.969411,-4.871278 ctl free score 6/10 mate 3.33072,-1.02350 def 9.127150,0.969669,-3.880461 stance defend speed 3.0429 yaw -2.5894 hand -1 def stance square
-teammate has it, arm up true ball 6.130395,1.200000,-4.962875 player 9.115148,0.969612,-4.871278 ctl mate score 6/10 mate 6.54309,-4.88489 def 9.127150,0.969669,-3.880461 stance jog speed 0.0000 yaw -3.7585 hand -1 def stance square
-pokes 10 ball -6.716244,1.200000,-2.394145 player -6.548950,0.969789,-3.331377 ctl mate score 6/10 mate -7.14860,-2.39599 def 9.127150,0.969669,-3.880461 stance jog speed 0.0000 yaw -0.9700 hand -1 def stance square
-poke at the catch ball -6.685940,0.808580,-1.638651 player -6.548950,0.969789,-3.331377 ctl free score 6/10 mate -7.37385,-2.76609 def 9.127150,0.969669,-3.880461 stance jog speed 0.0000 yaw -0.9700 hand -1 def stance square
-poke on a settled ball ball -7.027390,1.200000,-3.003512 player -6.548950,0.969789,-3.331377 ctl mate score 6/10 mate -7.37385,-2.76609 def 9.127150,0.969669,-3.880461 stance jog speed 0.0000 yaw -0.9700 hand -1 def stance square
-dunk ball 8.071171,0.535765,-1.377583 player 12.341515,0.969389,0.004125 ctl free score 6/11 mate -7.37385,-2.76609 def 9.127150,0.969669,-3.880461
-layup ball 10.420661,1.020624,-0.646254 player 12.607931,0.969390,-0.009208 ctl free score 7/12 mate -4.90534,-1.20567 def 9.127150,0.969669,-3.880461
-short dunk ball 12.763322,1.199388,-0.016966 player 12.343851,0.969389,0.004007 ctl held score 8/13 mate 0.05846,0.67638 def 9.127150,0.969669,-3.880461
-contested dunk ball 12.479383,0.960794,-0.971023 player 10.744525,0.969383,0.084194 ctl free score 9/14 mate 7.06758,-2.59610 def 12.058628,0.969388,0.018341
+off ball, no L2 ball 5.242017,0.597975,-6.876517 player 5.917027,0.969617,-4.979571 ctl free score 6/10 mate 9.62615,3.35557 def 5.756327,0.969586,-4.274678 stance jog speed 4.5000 yaw -4.7119 hand -1 def stance square
+off ball, L2 defensive stance ball 6.613502,0.420240,-8.981586 player 9.190938,0.969617,-4.979447 ctl free score 6/10 mate 9.62630,3.35562 def 9.253007,0.969773,-3.964188 stance defend speed 3.0466 yaw -2.5701 hand -1 def stance square
+teammate has it, arm up true ball 6.616200,1.200000,-5.430194 player 9.271434,0.969984,-4.979447 ctl mate score 6/10 mate 6.75287,-5.03305 def 9.253007,0.969773,-3.964188 stance jog speed 0.0000 yaw -3.7498 hand -1 def stance square
+pokes 10 ball 0.042495,1.200000,-0.914510 player -1.412330,0.968506,-1.655787 ctl mate score 6/10 mate -0.36527,-0.76082 def 9.253007,0.969773,-3.964188 stance jog speed 0.0000 yaw 0.3588 hand -1 def stance square
+poke at the catch ball -2.494823,0.808525,-0.682108 player -1.412330,0.968506,-1.655787 ctl free score 6/10 mate -1.06121,-0.71946 def 9.253007,0.969773,-3.964188 stance jog speed 0.0000 yaw 0.3588 hand -1 def stance square
+poke on a settled ball ball -1.208679,1.200000,-1.112716 player -1.412330,0.968506,-1.655787 ctl mate score 6/10 mate -1.06121,-0.71946 def 9.253007,0.969773,-3.964188 stance jog speed 0.0000 yaw 0.3588 hand -1 def stance square
+dunk ball 14.130429,0.119931,-9.278352 player 12.410751,0.969389,0.000710 ctl free score 6/10 mate -3.91188,-3.04574 def 9.253007,0.969773,-3.964188
+layup ball 13.024645,1.199391,-0.030033 player 12.605173,0.969390,-0.009060 ctl held score 7/11 mate -2.77688,-2.40699 def 9.253007,0.969773,-3.964188
+short dunk ball 12.763322,1.199389,-0.016966 player 12.343851,0.969389,0.004007 ctl held score 8/12 mate 5.95803,0.57328 def 9.253007,0.969773,-3.964188
+contested dunk ball 13.109591,0.827849,0.009853 player 10.706024,0.969387,-0.005472 ctl free score 9/13 mate 1.67459,2.52888 def 12.021470,0.969489,-0.001075
 ---LOG---
 BALL   Placed at height 1.00 m, 1.0 m ahead of player
 SYS    Demo started. Tuning: {"gravity":9.81,"hz":120,"timeScale":1,"ballRadius":0.12,"ballMass":0.62,"restitution":0.78,"ballFriction":0.6,"airDrag":0.013,"magnus":0.002,"spinDamping":0.05,"rollResistance":0.25,"floorSpinFriction":1.5,"plHeight":1.9,"plWingspan":1.98,"jogSpeed":4.5,"sprintSpeed":7,"sprintAccel":9,"sprintDecel":0.7,"sprintTurn":0.5,"sprintDribbleFwd":0.2,"sprintDribbleUp":0.1,"sprintMinStick":0.5,"protectSpeed":2,"protectAccel":20,"protectAngle":140,"protectTurn":10,"protectSide":0.55,"protectForward":0.05,"protectHeight":0.7,"protectShield":0.1,"protectPokeTime":2.5,"stanceOn":true,"stanceRange":4,"stanceOpenAngle":110,"stanceOpenTime":0.3,"moveSide":0.65,"moveBack":0.7,"hipTurnRate":540,"hipTurnSpeedLoss":0.6,"plantAngle":100,"plantSpeed":2,"plantTime":0.08,"controlDribbleHeight":0.75,"controlDribbleForward":0.25,"offArmShield":0.05,"flickWindow":0.1,"flickMoves":false,"autoHand":true,"handSwitchAngle":35,"handSwitchTime":0.1,"moveLow":0.6,"crossCost":0.1,"legsCost":0.25,"behindCost":0.15,"hesiSpeed":0.35,"hesiHold":0.2,"walkFraction":0.45,"accel":38,"decel":50,"airControl":0.3,"turnRate":16,"jumpSpeed":4.6,"fallMultiplier":1.6,"coyoteTime":0.1,"bumpBounce":0.35,"bumpPush":1,"bumpGrip":0.3,"dribbleHeight":0.95,"dribbleSide":0.42,"dribbleForward":0.35,"dribbleReturn":1.08,"dribbleSteer":1,"dribbleReach":1,"airSteer":8,"handContact":0.07,"dribbleSpeedMult":0.9,"autoDribble":true,"pickupRange":0.5,"pickupHeight":1.5,"pickupCooldown":0.6,"shotRange":6,"shotAngleNear":58,"shotAngleFar":49,"shotMinEntry":42,"shotMaxApex":5.6,"shotSpin":19,"followThrough":0.35,"followReach":0.3,"followPush":0.1,"followSnap":0.1,"shotJumpScale":1,"shotReleaseAt":0.85,"shotCarry":1,"shotInherit":0,"passSpeed":13,"passRange":7,"passArc":0.05,"passSpin":14,"passInherit":0,"passWindup":0.07,"bounceSpeed":9,"bounceAt":0.62,"bounceArrive":0.75,"bounceSpin":-20,"bounceGrip":0.5,"lobSpeed":4,"lobLift":6.5,"lobBackspin":18,"shotMode":"stick","meterFill":0.6,"meterGreenAt":0.8,"meterGreenSize":0.12,"meterFalloff":0.3,"meterMiss":0.35,"vertPenalty":0,"inputBuffer":0.25,"driftAway":1.2,"driftSide":1.8,"driftToward":2.5,"gatherWindow":0.12,"driftPenalty":0.06,"shotQuality":0.7,"shotStats":true,"rateClose":75,"rateMid":75,"rateThree":75,"rateDunk":75,"finishOn":true,"dunkRange":3,"layupRange":2.8,"layupMinClosing":1,"dunkJumpScale":0.65,"layupJumpScale":0.55,"dunkRunLift":0.2,"finishDriftMax":5.5,"finishStandCarry":2,"dunkStandoff":0.62,"layupStandoff":0.9,"layupReachFwd":0.3,"dunkClear":0.15,"dunkLayupBand":0,"dunkOpen":0.97,"dunkShortLogit":-18,"dunkContest":0.8,"dunkStuffAt":0.45,"dunkSlamSpeed":5,"dunkSlamTime":0.07,"dunkRimFlex":1.5,"dunkAfterCarry":0.35,"dunkHang":0.3,"layupOpen":0.92,"layupContest":1,"layupSpeedFree":5,"layupSpeedLogit":-0.3,"layupSpin":8,"greenOpen":0.95,"competentRating":75,"greenRatingDrop":0.05,"closeRange":3,"rangeEnd":7.5,"deepScale":3,"contestLogitMax":-4.1,"contestRatingGrow":0.004,"meterEdgeLogit":-2.2,"meterWorstLogit":-5.5,"driftLogitPerMs":-0.4,"greenSizePerPoint":0.015,"callHigh":0.6,"callLow":0.35,"greenSizeContest":0.5,"shotAimDepth":0.03,"rimBounce":0.7,"rimGrip":0.5,"boardBounce":0.85,"boardGrip":0.35,"netDrag":5,"rimFlex":1,"mateIntent":"auto","mateSpeed":2.2,"mateCatch":0.65,"mateReaction":0.25,"mateLead":1,"passAssist":70,"stealRating":70,"mateSecurity":60,"stealReach":0.9,"stealCentre":0.12,"stealHandTime":0.1,"stealCatchWindow":0.2,"stealPassWindow":0.15,"stealWindowPerPoint":0.002,"stealProtectCut":0.5,"stealCooldown":0.6,"stealRecover":0.3,"stealRecoverSpeed":0.5,"defOn":true,"defGuard":1.3,"defSpeed":5.5,"defSide":0.65,"defBack":0.7,"defOpenDist":1.2,"defSquareDist":0.6,"defAccel":30,"defReaction":0.2,"defPreset":"average","defHeight":1.98,"defWingspan":2.06,"defBlock":50,"defJumps":"auto","defArmLean":0.35,"defVertical":0.7,"defLunge":1,"defBlockRange":2.5,"defBlockWindow":0.6,"defBlockBounce":0.4,"defSwat":2,"defSwatAngle":35,"defContest":0.35,"defContestClose":0.5,"defContestRange":2.6,"defContestLowHand":0.35,"defContestHandFade":0.8,"defContestStand":0.65,"defContestLate":0.3,"defContestAngle":100,"defPokeReach":0.8,"defPokeTime":0.25,"defPokeForce":3.5,"defPokeCooldown":1.5,"shotStick":0.55,"isoZoom":13,"isoPitch":35.26,"followDist":7.5,"followHeight":3.6,"camSmooth":7,"heightBlob":false,"ballBias":0.25}
@@ -198,6 +198,7 @@ BALL   Floor bounce #5: in 2.33 m/s, out 1.81 m/s
 BALL   Bounce peak 0.405 m (top of ball)
 BALL   Placed at height 1.80 m, 1.2 m ahead of player
 BALL   Floor bounce #1: in 5.82 m/s, out 4.54 m/s
+MATE   Blocked by a body or wall at 2.17 m/s
 BALL   Bounce peak 1.262 m (top of ball)
 BALL   Floor bounce #2: in 4.38 m/s, out 3.41 m/s
 BALL   Bounce peak 0.823 m (top of ball)
@@ -217,25 +218,25 @@ DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.30 m, fi
 SHOT   Stick mode: Jump shot, released 2 ms before the top of the jump, 0.47 s after take-off
 SHOT   Meter released at 78% (0.47 s), green 76-84%: GREEN, green 67% wide (three rating 75, contest 0.66)
 DEFEND Contest 0.66: hand 0.48 m from the release 100%, 6° off the line 100%, ball 0.07 m above the hand 94%, jumping 100%, block rating 50 70%
-SHOT   Chance (three from 9.5 m): open green 95%, deep: 2.0 m past 7.5 m -1.72, contest 0.66 -2.97 = 15% | roll 0.36: MISS, aim picked from the 8.5 m 0° / 8.5 m 45° / 10 m 0° / 10 m 45° maps
+SHOT   Chance (three from 9.5 m): open green 95%, deep: 2.0 m past 7.5 m -1.72, contest 0.66 -2.97 = 15% | roll 0.73: MISS, aim picked from the 8.5 m 0° / 8.5 m 45° / 10 m 0° / 10 m 45° maps
 HANDLE held -> free (shot)
 SHOT   Released 0.00 m from take-off spot, 1.06 m off the floor, drift 0.00 m/s
-SHOT   Shot from 9.3 m, aim +0.36 m long, +0.14 m side
+SHOT   Shot from 9.3 m, aim +0.04 m long, +0.30 m side
 DEFEND Block check: ball leaves 3.31 m high, 0.83 m from the defender, who is in the air; fingertips peak 3.30 m. Closest pass 0.14 m clear of the hand, 33 ms after release at 3.54 m: no block
-SHOT   Shot from 3.31 m high: 10.32 m/s at 43.8°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 9.6 m ahead
+SHOT   Shot from 3.31 m high: 10.12 m/s at 45.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 9.3 m ahead
 PLAYER Landed
 STANCE Jog: no longer guarded, facing where you move
 DEFEND Landed
 SHOT   Apex 5.79 m
-BOARD  Off the glass at 8.94 m/s
-RIM    Rim touch #1 at 6.32 m/s
-SHOT   At 9.6 m out the ball was 3.77 m high, coming down at 3° (rim height 3.05 m)
-MISS   Off the rim and board from 9.3 m, closest 0.32 m from rim centre, rim touches 1, hit board (hit the floor) | 6/9
-PASS   Shot first hit the floor 10.02 m away after 2.71 s
-BALL   Floor bounce #1: in 8.20 m/s, out 6.38 m/s
-ADMIN  Recall to 3.29,-1.17 (9.86 m, flight 0.93 s)
-BALL   Floor bounce #1: in 6.31 m/s, out 4.91 m/s
-HANDLE free -> held (auto pickup 0.47 m away, ball 0.42 m high)
+RIM    Rim touch #1 at 8.88 m/s
+SHOT   At 9.3 m out the ball was 3.21 m high, coming up at 17° (rim height 3.05 m)
+MISS   Off the rim from 9.3 m, closest 0.32 m from rim centre, rim touches 1 (hit the floor) | 6/9
+PASS   Shot first hit the floor 11.60 m away after 2.47 s
+BALL   Floor bounce #1: in 7.70 m/s, out 6.00 m/s
+BALL   Bounce peak 1.934 m (top of ball)
+ADMIN  Recall to 3.29,-1.16 (13.62 m, flight 1.28 s)
+BALL   Floor bounce #1: in 6.76 m/s, out 5.26 m/s
+HANDLE free -> held (auto pickup 0.48 m away, ball 1.16 m high)
 STANCE Square: guarded from 0.99 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
 PLAYER Jump shot hop
 DEFEND Shot seen 0.99 m away (jumps within 2.50 m): jumping in 200 ms
@@ -278,6 +279,7 @@ BALL   Floor bounce #3: in 4.38 m/s, out 3.41 m/s
 DEFEND Body overlap push: 5.0 m/s kept to 2.4 m/s
 DEFEND Plant: reversing at 2.76 m/s, feet down 80 ms
 BALL   Bounce peak 0.814 m (top of ball)
+PLAYER Blocked by wall at 2.82 m/s
 BALL   Floor bounce #4: in 3.28 m/s, out 2.56 m/s
 ADMIN  Recall to 8.29,-2.39 (7.24 m, flight 1.23 s)
 HANDLE free -> held (auto pickup 0.48 m away, ball 0.40 m high)
@@ -287,42 +289,40 @@ STANCE Hips open: stick 119° off the basket for 0.30 s, turning to run
 STANCE Jog: hips open, facing where you move
 STANCE Squared up again: stick let go
 STANCE Square: guarded from 1.96 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-PASS   Passing to teammate: intent continue, they move 1.82 m during the 0.83 s flight, meeting point 10.2 m away
+PASS   Passing to teammate: intent continue, they move 0.00 m during the 2.12 s flight, meeting point 19.0 m away
 HANDLE dribble -> free (chest pass)
-PASS   Chest pass from 1.20 m high: 13.00 m/s at 17.4°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+PASS   Chest pass from 1.20 m high: 13.00 m/s at 45.0°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
 STANCE Jog: no longer guarded, facing where you move
-HANDLE free -> mate (teammate caught it at 10.87 m/s, 1.13 m high, intent continue, moving 2.20 m/s, 0.61 m from body)
-DEFEND Now guarding the teammate
-DEFEND Plant: reversing at 3.22 m/s, feet down 80 ms
-HANDLE mate -> free (recall (double Square))
-ADMIN  Recall to 7.82,3.48 (6.08 m, flight 0.99 s)
-HANDLE free -> held (auto pickup 0.50 m away, ball 0.27 m high)
+PASS   Chest pass first hit the floor 14.61 m away after 1.93 s
+BALL   Floor bounce #1: in 9.05 m/s, out 7.05 m/s
+ADMIN  Recall to 7.84,3.46 (16.35 m, flight 1.21 s)
+BALL   Floor bounce #1: in 7.17 m/s, out 5.58 m/s
+HANDLE free -> held (auto pickup 0.47 m away, ball 1.33 m high)
 HANDLE held -> dribble (started moving)
 STANCE Sprint on at 4.05 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
 MOVE   crossover (moving left, turned 90° for 108 ms) from the right hand, starts when the ball comes back up, speed x0.90
-STANCE Sprint off after 1.25 s, top 6.30 m/s, now 5.46 m/s
+STANCE Sprint off after 1.25 s, top 6.30 m/s, now 5.45 m/s
 MOVE   crossover done in 692 ms, ball in the left hand
 DEFEND Defender on
-DEFEND Now guarding you
 STANCE Square: guarded from 1.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
 DRIBBLE 10 dribbles, 1.03 bounces/s, worst hand miss 0.79 m, near-misses so far 0, push 3.38 m/s
 STANCE Protect on: turning 140° away from the defender 1.35 m away, ball on the left side, top speed 2.0 m/s
 STANCE Protect off after 3.00 s
 STANCE Square: guarded from 0.89 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-DRIBBLE 20 dribbles, 2.19 bounces/s, worst hand miss 0.73 m, near-misses so far 0, push 3.38 m/s
+DRIBBLE 20 dribbles, 2.18 bounces/s, worst hand miss 0.73 m, near-misses so far 0, push 3.38 m/s
 MOVE   crossover (moving right of your facing for 108 ms) from the left hand, starts when the ball comes back up, speed x0.90
-MOVE   crossover done in 442 ms, ball in the right hand
+MOVE   crossover done in 450 ms, ball in the right hand
 STANCE Plant: 180° change of direction at 2.69 m/s, feet down 80 ms, then braking 54 ms
 MOVE   crossover (moving left of your facing for 108 ms) from the right hand, starts when the ball comes back up, speed x0.90
-MOVE   crossover done in 792 ms, ball in the left hand
+MOVE   crossover done in 800 ms, ball in the left hand
 STANCE Hips open: stick 180° off the basket for 0.30 s, turning to run
 STANCE Jog: hips open, facing where you move
-DRIBBLE 30 dribbles, 2.12 bounces/s, worst hand miss 0.57 m, near-misses so far 0, push 3.93 m/s
+DRIBBLE 30 dribbles, 2.12 bounces/s, worst hand miss 0.55 m, near-misses so far 0, push 3.93 m/s
 STANCE Squared up again: stick let go
 STANCE Square: guarded from 2.35 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
 MOVE   crossover (moving right of your facing for 108 ms) from the left hand, starts when the ball comes back up, speed x0.90
 MOVE   Flick ignored: crossover still going
-MOVE   crossover done in 467 ms, ball in the right hand
+MOVE   crossover done in 483 ms, ball in the right hand
 MOVE   between the legs (regression) from the right hand, starts when the ball comes back up, speed x0.75
 MOVE   between the legs done in 625 ms, ball in the left hand
 MOVE   crossover (moving right of your facing for 108 ms) from the left hand, starts when the ball comes back up, speed x0.90
@@ -330,29 +330,29 @@ MOVE   Flick ignored: crossover still going
 STANCE Hips open: stick 114° off the basket for 0.30 s, turning to run
 STANCE Jog: hips open, facing where you move
 STANCE Squared up again: stick 53° off the basket
-STANCE Square: guarded from 1.86 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-MOVE   crossover done in 783 ms, ball in the right hand
+STANCE Square: guarded from 1.87 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+MOVE   crossover done in 825 ms, ball in the right hand
 MOVE   crossover (moving left of your facing for 108 ms) from the right hand, starts when the ball comes back up, speed x0.90
 MOVE   Flick ignored: crossover still going
-DEFEND Hips open: 1.47 m from the guard spot, 60° off its facing, turning to run
-MOVE   crossover done in 692 ms, ball in the left hand
-DEFEND Squared up again 0.60 m from the guard spot
+DEFEND Hips open: 1.48 m from the guard spot, 60° off its facing, turning to run
+MOVE   crossover done in 742 ms, ball in the left hand
+DEFEND Squared up again 0.58 m from the guard spot
 MOVE   hesitation (regression) from the left hand, starts when the ball comes back up, speed x0.35
-DRIBBLE 40 dribbles, 2.19 bounces/s, worst hand miss 0.53 m, near-misses so far 0, push 3.60 m/s
+DRIBBLE 40 dribbles, 2.17 bounces/s, worst hand miss 0.55 m, near-misses so far 0, push 3.61 m/s
 MOVE   hesitation done in 917 ms, ball in the left hand
 HANDLE dribble -> free (knocked loose: regression)
 LOOSE  Ball knocked loose (regression), impulse 0.50 N·s
 STANCE Jog: no longer guarded, facing where you move
 BALL   Bounce peak 1.229 m (top of ball)
+DEFEND Body overlap push: 5.8 m/s kept to 1.5 m/s
 STANCE Defensive stance (L2 off the ball): facing the ball, slides at 65%, backpedal 70%
-PASS   Chest pass first hit the floor 10.72 m away after 24.68 s
-BALL   Floor bounce #42: in 4.37 m/s, out 3.41 m/s
-BALL   Bounce peak 0.806 m (top of ball)
-BALL   Floor bounce #43: in 3.33 m/s, out 2.60 m/s
-ADMIN  Recall to 8.88,-5.13 (4.42 m, flight 1.09 s)
+BALL   Floor bounce #43: in 4.37 m/s, out 3.40 m/s
+BALL   Bounce peak 0.805 m (top of ball)
+BALL   Floor bounce #44: in 3.33 m/s, out 2.60 m/s
+ADMIN  Recall to 9.03,-5.23 (4.46 m, flight 1.09 s)
 STANCE Defensive stance off after 1.00 s
 HANDLE free -> mate (test: teammate given the ball)
-PDEF   Arm up: a shot by the teammate now would be contested 0.04 (hand 2.42 m from the release, 100% in front, standing)
+PDEF   Arm up: a shot by the teammate now would be contested 0.10 (hand 2.16 m from the release, 100% in front, standing)
 STANCE Defensive stance (L2 off the ball): facing the ball, slides at 65%, backpedal 70%
 PDEF   Poke with the right hand: whiff, the teammate's body is between your hand and the ball
 PDEF   Poke with the left hand: whiff, the teammate's body is between your hand and the ball
@@ -362,69 +362,74 @@ PDEF   Poke with the right hand: whiff, the teammate's body is between your hand
 PDEF   Poke with the left hand: whiff, the teammate's body is between your hand and the ball
 PDEF   Poke with the right hand: whiff, the teammate's body is between your hand and the ball
 PDEF   Poke with the left hand: whiff, the teammate's body is between your hand and the ball
-PDEF   Poke with the right hand: whiff, the teammate's body is between your hand and the ball
-STANCE Defensive stance off after 5.84 s
 PDEF   Poke with the left hand: whiff, the teammate's body is between your hand and the ball
+STANCE Defensive stance off after 5.83 s
+PDEF   Poke with the right hand: whiff, ball is on your left (0.20 m)
 HANDLE mate -> free (recall (double Square))
-ADMIN  Recall to -6.80,-3.16 (0.77 m, flight 0.78 s)
-HANDLE free -> held (auto pickup 0.50 m away, ball 1.47 m high)
-HANDLE held -> mate (test: teammate given the ball)
-PDEF   Poke with the right hand reached the ball (0.37 m) while the teammate was securing the catch (100 ms after it, window 220 ms), hands 70 vs security 60 +20 ms: STOLEN, 120 ms inside the window
+ADMIN  Recall to -1.31,-1.37 (1.43 m, flight 0.78 s)
+BUMP   Ball hit the teammate at 3.34 m/s
+HANDLE free -> mate (test: teammate given the ball)
+PDEF   Poke with the left hand reached the ball (0.37 m) while the teammate was securing the catch (100 ms after it, window 220 ms), hands 70 vs security 60 +20 ms: STOLEN, 120 ms inside the window
 HANDLE mate -> free (knocked loose: your poke)
 LOOSE  Ball knocked loose (your poke), impulse 2.27 N·s
-ADMIN  Recall to -6.80,-3.16 (1.53 m, flight 0.85 s)
-HANDLE free -> held (auto pickup 0.49 m away, ball 1.20 m high)
+BUMP   Ball hit the teammate at 1.00 m/s
+ADMIN  Recall to -1.31,-1.37 (1.38 m, flight 0.84 s)
+HANDLE free -> held (auto pickup 0.50 m away, ball 1.31 m high)
 HANDLE held -> mate (test: teammate given the ball)
-PDEF   Poke with the left hand reached the ball (0.37 m) while the teammate was securing the catch (758 ms after it, window 220 ms), hands 70 vs security 60 +20 ms: held on, 538 ms outside the window
+PDEF   Poke with the right hand reached the ball (0.37 m) while the teammate was securing the catch (758 ms after it, window 220 ms), hands 70 vs security 60 +20 ms: held on, 538 ms outside the window
 HANDLE mate -> free (recall (double Square))
-ADMIN  Recall to 6.18,0.47 (13.65 m, flight 1.32 s)
-BALL   Floor bounce #1: in 6.75 m/s, out 5.26 m/s
-HANDLE free -> held (auto pickup 0.48 m away, ball 1.20 m high)
-STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-HANDLE held -> dribble (started moving)
-HANDLE dribble -> held (gathered for a dunk)
-FINISH Dunk (R2 held): take-off 2.35 m from the rim at 6.3 m/s (6.3 toward it, 0° off the line), jump 88 cm, carry 4.1 m/s, top in 424 ms; hand tops out at 3.39 m (reach 2.51), a clean dunk needs 3.20: clean, +19 cm to spare
-FINISH Dunk chance: open dunk 97% = 97% | roll 0.99: MISS, rimmed out off the front, let go 3.20 m high
-HANDLE held -> free (shot)
-SHOT   Shot from 0.3 m, aim -0.26 m long, +0.00 m side
-RIM    Rim touch #1 at 4.25 m/s
-SHOT   Apex 3.17 m
-SHOT   At 0.0 m out the ball was 3.17 m high, coming down at 74° (rim height 3.05 m)
-PLAYER Landed
-STANCE Sprint off after 1.43 s, top 6.30 m/s, now 1.43 m/s
-MISS   Off the rim from 2.4 m, closest 0.30 m from rim centre, rim touches 1 (hit the floor) | 6/11
-PASS   Shot first hit the floor 2.04 m away after 0.96 s
-BALL   Floor bounce #1: in 7.60 m/s, out 5.92 m/s
-BALL   Bounce peak 1.934 m (top of ball)
-BALL   Floor bounce #2: in 5.71 m/s, out 4.45 m/s
-ADMIN  Recall to 6.72,0.29 (2.14 m, flight 0.96 s)
-HANDLE free -> held (auto pickup 0.49 m away, ball 0.99 m high)
+ADMIN  Recall to 6.53,0.58 (7.92 m, flight 1.08 s)
+BUMP   Ball hit the teammate at 3.13 m/s
+BALL   Floor bounce #1: in 6.07 m/s, out 4.72 m/s
+BALL   Bounce peak 1.297 m (top of ball)
+BALL   Floor bounce #2: in 4.55 m/s, out 3.55 m/s
+BALL   Bounce peak 0.843 m (top of ball)
+BALL   Floor bounce #3: in 3.42 m/s, out 2.67 m/s
+BALL   Bounce peak 0.586 m (top of ball)
+BALL   Floor bounce #4: in 2.61 m/s, out 2.03 m/s
+BALL   Bounce peak 0.441 m (top of ball)
+BALL   Floor bounce #5: in 1.90 m/s, out 1.48 m/s
+BALL   Bounce peak 0.349 m (top of ball)
+BALL   Floor bounce #6: in 1.44 m/s, out 1.13 m/s
+BALL   Bounce peak 0.301 m (top of ball)
+BALL   Floor bounce #7: in 1.05 m/s, out 0.82 m/s
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+STANCE Plant: 180° change of direction at 7.00 m/s, feet down 80 ms, then braking 140 ms
+STANCE Plant: 180° change of direction at 3.96 m/s, feet down 80 ms, then braking 79 ms
+STANCE Plant: 180° change of direction at 5.34 m/s, feet down 80 ms, then braking 107 ms
+STANCE Plant: 180° change of direction at 4.63 m/s, feet down 80 ms, then braking 93 ms
+STANCE Plant: 180° change of direction at 4.05 m/s, feet down 80 ms, then braking 81 ms
+STANCE Plant: 180° change of direction at 3.48 m/s, feet down 80 ms, then braking 70 ms
+STANCE Plant: 180° change of direction at 3.17 m/s, feet down 80 ms, then braking 63 ms
+STANCE Plant: 180° change of direction at 2.85 m/s, feet down 80 ms, then braking 57 ms
+STANCE Plant: 180° change of direction at 2.53 m/s, feet down 80 ms, then braking 51 ms
+STANCE Plant: 180° change of direction at 2.22 m/s, feet down 80 ms, then braking 44 ms
+STANCE Sprint off after 3.33 s, top 7.00 m/s, now 0.55 m/s
+ADMIN  Recall to 6.35,0.01 (12.11 m, flight 1.44 s)
+BALL   Floor bounce #1: in 6.49 m/s, out 5.05 m/s
+HANDLE free -> held (auto pickup 0.49 m away, ball 1.19 m high)
 HANDLE held -> dribble (started moving)
 HANDLE dribble -> held (gathered for a layup)
-FINISH Layup (no R2, driving): take-off 2.60 m from the rim at 4.1 m/s (4.1 toward it, 0° off the line), jump 65 cm, carry 4.1 m/s, top in 364 ms
-FINISH Layup chance: open layup 92% = 92% | roll 0.26: MAKE, laid up, aim picked from the 0.75 m 0° / 0.75 m 45° / 1.5 m 0° / 1.5 m 45° maps, let go 3.01 m high
+FINISH Layup (no R2, driving): take-off 2.60 m from the rim at 4.0 m/s (4.0 toward it, 0° off the line), jump 65 cm, carry 4.0 m/s, top in 364 ms
+FINISH Layup chance: open layup 92% = 92% | roll 0.41: MAKE, laid up, aim picked from the 0.75 m 0° / 0.75 m 45° / 1.5 m 0° / 1.5 m 45° maps, let go 3.01 m high
 HANDLE held -> free (shot)
-SHOT   Shot from 0.8 m, aim +0.05 m long, +0.04 m side
+SHOT   Shot from 0.8 m, aim +0.01 m long, -0.08 m side
 SHOT   At 0.0 m out the ball was 3.04 m high, coming up at 57° (rim height 3.05 m)
-SHOT   Apex 3.38 m
+SHOT   Apex 3.36 m
 PLAYER Landed
-MAKE   Swish from 2.6 m, entry angle 57°, 0.07 m off centre at the rim, rim touches 0 | 7/12
-BUMP   Player hit ball at 3.69 m/s (player 0.00 m/s across, 0.00 m/s vertical)
-PASS   Shot first hit the floor 0.56 m away after 1.62 s
-BALL   Floor bounce #1: in 6.03 m/s, out 4.70 m/s
-BALL   Bounce peak 1.320 m (top of ball)
-ADMIN  Recall to 6.72,0.29 (3.81 m, flight 0.92 s)
-HANDLE free -> held (auto pickup 0.49 m away, ball 0.52 m high)
+MAKE   Swish from 2.6 m, entry angle 57°, 0.08 m off centre at the rim, rim touches 0 | 7/11
+BUMP   Player hit ball at 3.82 m/s (player 0.00 m/s across, 0.00 m/s vertical)
+HANDLE free -> held (auto pickup 0.41 m away, ball 1.49 m high)
 STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
 HANDLE held -> dribble (started moving)
 HANDLE dribble -> held (gathered for a dunk)
 FINISH Dunk (R2 held): take-off 2.35 m from the rim at 6.3 m/s (6.3 toward it, 0° off the line), jump 56 cm, carry 5.1 m/s, top in 339 ms; hand tops out at 3.08 m (reach 2.51), a clean dunk needs 3.20: -12 cm, a poor dunk
-FINISH Dunk chance: open dunk 97%, reach 12 cm short of a clean dunk -2.22 = 78% | roll 0.17: MAKE, slammed through, let go 3.07 m high
+FINISH Dunk chance: open dunk 97%, reach 12 cm short of a clean dunk -2.22 = 78% | roll 0.62: MAKE, slammed through, let go 3.07 m high
 HANDLE held -> free (shot)
 SHOT   Shot from 0.0 m, aim +0.00 m long, +0.00 m side
 SHOT   Apex 3.03 m
 SHOT   At 0.0 m out the ball was 3.03 m high, coming down at 87° (rim height 3.05 m)
-MAKE   Swish from 2.4 m, entry angle 87°, 0.00 m off centre at the rim, rim touches 0 | 8/13
+MAKE   Swish from 2.4 m, entry angle 87°, 0.00 m off centre at the rim, rim touches 0 | 8/12
 PLAYER Landed
 STANCE Sprint off after 1.27 s, top 6.30 m/s, now 1.79 m/s
 PASS   Shot first hit the floor 0.00 m away after 0.52 s
@@ -433,22 +438,23 @@ HANDLE free -> held (auto pickup 0.00 m away, ball 0.50 m high)
 STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
 HANDLE held -> dribble (started moving)
 HANDLE dribble -> held (gathered for a dunk)
-FINISH Dunk (R2 held): take-off 2.35 m from the rim at 6.3 m/s (6.3 toward it, 0° off the line), jump 88 cm, carry 4.1 m/s, top in 424 ms; hand tops out at 3.39 m (reach 2.51), a clean dunk needs 3.20: clean, +19 cm to spare
-DEFEND Shot seen 1.45 m away (jumps within 2.50 m): jumping in 200 ms
+FINISH Dunk (R2 held): take-off 2.39 m from the rim at 6.3 m/s (6.3 toward it, 0° off the line), jump 88 cm, carry 4.2 m/s, top in 424 ms; hand tops out at 3.39 m (reach 2.51), a clean dunk needs 3.20: clean, +19 cm to spare
+DEFEND Shot seen 1.49 m away (jumps within 2.50 m): jumping in 200 ms
+PLAYER Blocked by wall at 2.97 m/s
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 0.62 m, fingertips top out at 3.32 m
-DEFEND Contest 0.54: hand 0.71 m from the release 90%, 0° off the line 100%, ball 0.19 m above the hand 85%, jumping 100%, block rating 50 70%
-FINISH Dunk chance: open dunk 97%, contest 0.54 -1.93 = 82% | roll 0.66: MAKE, slammed through, let go 3.21 m high
+DEFEND Contest 0.60: hand 0.75 m from the release 88%, 1° off the line 100%, ball 0.04 m above the hand 96%, jumping 100%, block rating 50 70%
+FINISH Dunk chance: open dunk 97%, contest 0.60 -2.15 = 79% | roll 0.02: MAKE, slammed through, let go 3.21 m high
 HANDLE held -> free (shot)
 SHOT   Shot from 0.0 m, aim +0.00 m long, +0.00 m side
 SHOT   Apex 3.17 m
 SHOT   At 0.0 m out the ball was 3.17 m high, coming down at 87° (rim height 3.05 m)
-MAKE   Swish from 2.4 m, entry angle 87°, 0.01 m off centre at the rim, rim touches 0 | 9/14
-DEFEND Landed
+MAKE   Swish from 2.4 m, entry angle 87°, 0.01 m off centre at the rim, rim touches 0 | 9/13
 PLAYER Landed
-STANCE Sprint off after 1.58 s, top 6.30 m/s, now 0.00 m/s
+STANCE Sprint off after 1.42 s, top 6.30 m/s, now 0.07 m/s
+DEFEND Landed
 PASS   Shot first hit the floor 0.00 m away after 0.54 s
 BALL   Floor bounce #1: in 7.80 m/s, out 6.08 m/s
-DEFEND Ball hit the defender's body at 1.80 m/s
-BALL   Bounce peak 2.039 m (top of ball)
-BALL   Floor bounce #2: in 5.65 m/s, out 4.40 m/s
-BALL   Bounce peak 1.196 m (top of ball)
+DEFEND Ball hit the defender's body at 1.18 m/s
+BALL   Bounce peak 2.043 m (top of ball)
+BALL   Floor bounce #2: in 5.02 m/s, out 3.91 m/s
+BALL   Bounce peak 0.997 m (top of ball)
