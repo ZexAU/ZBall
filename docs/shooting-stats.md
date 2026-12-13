@@ -2,7 +2,7 @@
 
 Status: **proposal**. Nothing here is wired into play yet. The model is in `src/shotmodel.js`
 (not in `FILES` in `src/boot.js`), the calibration harness is `tools/calibrate.js`, and its
-measured tables are in [tools/calibration/tables.md](../tools/calibration/tables.md). The open
+measured tables are in [tools/calibration/tables.md](../tools/calibration/tables.md). The
 design decisions are listed at the end. It goes into play after the defender work (PR 16) merges.
 
 ## The idea in one paragraph
@@ -101,9 +101,13 @@ chance = open green 95%
 green window = panel green x (1 + (rating - 70) x 1.5%) x (1 - contest x 0.5)
 ```
 
-Contest is a number 0..1. Until the defender work decides how it measures a contest, the model
-turns the defender's distance at release into one: none from 3.5 m out, full at 0.9 m, smooth in
-between (2 m is 0.61).
+Contest is a number 0..1 that the defender work provides: 0 is nothing bothering the shot, 1 is
+the best possible contest (tall, long, jumping on time, hand in the face). It is worked out there
+from the defender's height, reach, block rating, vertical, and whether and when they jump, so an
+average defender at 2 m contests less than a strong one. The "about 60% at 2 m" anchor is a strong,
+well-timed close-out, about 0.6. For tests the model also has a distance-only stand-in that treats
+every defender as a strong one (none from 3.5 m out, full at 0.9 m; 2 m is 0.61); the "Defender"
+columns below use it, so they are the strong-defender case.
 
 What it gives for a 7 m three (all sliders):
 

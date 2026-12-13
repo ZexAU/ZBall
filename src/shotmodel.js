@@ -47,7 +47,7 @@ const SHOT_MODEL_DEFAULTS = {
   rangeEnd: 7.5,             // m: threes past this are "deep"
   deepScale: 3,              // how hard deep shots fall off: times the real curve's drop past rangeEnd
   // CONTEST, 0 (open) .. 1 (hand in the face). contestFromDistance() turns a defender's distance into it.
-  contestLogitMax: -4.1,     // a full contest on a 99-rated shooter's green (95% -> 23%); 2 m (contest 0.61) -> 60%
+  contestLogitMax: -4.1,     // a full contest on a 99-rated shooter's green (95% -> 23%); a strong 2 m close-out (0.61) -> 60%
   contestRatingGrow: 0.004,  // the contest hits harder per rating point under 99 (75 -> 1.1x, 45 -> 1.2x)
   contestOpen: 3.5,          // m: a defender this far or further is no contest
   contestTight: 0.9,         // m: a defender this close is a full contest
@@ -63,8 +63,13 @@ const SHOT_MODEL_DEFAULTS = {
   minChance: 0.01, maxChance: 0.99,
 };
 const smooth = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-// Defender distance (m, at release) -> contest 0..1. A placeholder until the defender work decides how
-// contest is measured (it may add hand height, closing speed, angle): the model only needs the number.
+// CONTEST SCALE (the interface with the defender work): 0 = nothing bothers the shot, 1 = the best
+// possible contest (tall, long, jumping on time, hand right in the shooter's face). A strong,
+// well-timed close-out from about 2 m is about 0.6; an average defender at that distance should come
+// out lower. The defender model works out the number from height, reach, block rating, vertical,
+// whether and when they jump; this file only maps it to a chance.
+// contestFromDistance is a fallback for tests and tools: distance alone, as if every defender were
+// a strong one who closes out well.
 function contestFromDistance(dist, cfg) {
   const C = Object.assign({}, SHOT_MODEL_DEFAULTS, cfg || {});
   return smooth((C.contestOpen - dist) / (C.contestOpen - C.contestTight));
