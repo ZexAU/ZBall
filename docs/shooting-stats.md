@@ -154,6 +154,19 @@ but that should be checked with `--check` at in-between spots before relying on 
 
 ## 4. Keeping it calibrated
 
+There are two levels of calibration:
+
+- **Per shot (this harness).** The anchors in section 3 (95% for an open green, about 60% against a
+  strong close-out at 2 m) are delivered exactly by the make map, so a shot's stated chance is
+  its real chance.
+- **League level (once matches run headless).** When the headless match simulation exists
+  ([issue #1](https://github.com/ZexAU/ZBall/issues/1)), run many matches between evenly matched
+  teams and tune the sliders until **team three-point percentage lands between 30% and 40%**
+  overall, the same as real basketball. Per-shot anchors say how a single shot feels; this target
+  makes sure that, after real shot selection, timing and defence, the game's box scores look
+  like basketball. Tuning bot tendencies the same way is [issue #13](https://github.com/ZexAU/ZBall/issues/13).
+
+
 - `npm run calibrate` refires the grid (about 3.5 minutes on 3 cores) and rewrites
   `tools/calibration/make-map.json` and `tables.md`. Re-run it after changing anything that moves
   the ball in flight or off the rim (drag, spin, release angles, rim or board bounce and grip).
