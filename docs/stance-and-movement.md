@@ -346,10 +346,9 @@ In order, each step its own PR, each checked with `npm run check` and a new base
 
 ## Decisions for the director
 
-1. **How facing works without R2.** Stance when guarded (recommended): squared up and sliding
-   when an opponent is close, running otherwise, R2 to turn and run. Or: always face where you
-   move, with a slower hip turn, so slides only appear briefly during turns (closest to today,
-   least realistic). Or: a held button for stance (no free button for it).
+1. **How facing works without R2. Decided: stance when guarded.** Squared up and sliding
+   when an opponent is within `stanceRange`, running otherwise, R2 to turn and run. (The
+   alternatives were always facing movement with a slower hip turn, or a held stance button.)
 2. **How dribble moves are triggered.** Automatic from the left stick (recommended to start):
    swinging the stick across crosses over, the game picks the move. Or: Circle and Triangle for
    moves, the left stick picks the type. Or: right stick flicks like 2K, which delays shot
