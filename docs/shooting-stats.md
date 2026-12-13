@@ -3,7 +3,7 @@
 Status: **proposal**. Nothing here is wired into play yet. The model is in `src/shotmodel.js`
 (not in `FILES` in `src/boot.js`), the calibration harness is `tools/calibrate.js`, and its
 measured tables are in [tools/calibration/tables.md](../tools/calibration/tables.md). The open
-design choices are listed at the end and need the director's call before the model goes in.
+design decisions are listed at the end. It goes into play after the defender work (PR 16) merges.
 
 ## The idea in one paragraph
 
