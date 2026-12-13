@@ -214,6 +214,8 @@ Two kinds of numbers, kept apart:
 - **Ratings: how well they do it.** Shot timing spread, speed, acceleration, handle, pass
   accuracy, reaction time, vertical. Ratings plug into the existing systems (for example
   `shooterRelease` already takes a per-shooter fill time and green zone).
+- **Basketball IQ: how well they read the game.** A rating of its own, separate from both.
+  It limits how refined a bot's decisions can be (section 6 has the details).
 - **Tendencies: what they like to do.** Shoot vs pass vs drive, three vs mid vs rim, iso
   vs play discipline, risk on passes, gambling for steals, crashing the glass. Tendencies are
   the weights in section 3's scores.
@@ -232,6 +234,31 @@ tendency that tipped a choice, so a person can see a personality, not just feel 
 Only the **weights**: tendency values and factor weights in the utility scores, plus small
 things like the hysteresis bonus. Not the factors themselves, not the physics, not the
 ratings. A trained bot is the same readable bot with better numbers.
+
+### What limits it
+
+Learning is limited in three ways. None of them are hard walls, so outliers can happen.
+
+1. **Ratings limit what works.** Learning never changes ratings. A poor shooter that learns
+   to gun keeps missing, loses matches, and is pushed back by the search itself. The bot's
+   own numbers do most of the restricting without any rule.
+2. **Basketball IQ limits how refined decisions can be.** It is a rating, so learning cannot
+   raise it. Low IQ means:
+   - more noise added to option scores, so close calls are sometimes wrong
+   - a longer read delay before it reacts to what the defence or offence did
+   - fewer options weighed: a low-IQ bot only considers its top few obvious options (shoot,
+     drive, pass to the nearest teammate) and never sees the skip pass or the back cut
+   - factors it can't see at all, such as a play's later phases or a defender's lean
+
+   A smart bot with poor shooting learns to make the right pass. A dumb bot with great
+   shooting stays streaky and predictable. Both are real player types.
+3. **Archetypes are soft bounds.** Each archetype has a centre and a spread for each
+   tendency. Drifting outside the spread costs fitness, growing with the distance, so a
+   gunner can become a pickier gunner without the search sliding it into a pass-first guard.
+   Rare, large mutations still let a candidate jump outside; it survives only if it wins
+   enough to pay the cost. That is how a genuine outlier, like a big who loves threes and
+   can shoot them, comes about. The report flags any bot that ended up outside its
+   archetype, so a person can keep it or reset it.
 
 ### How
 
@@ -252,8 +279,8 @@ Why this before deep reinforcement learning:
   That matches the predictability rule.
 - **Cheap.** Tens of weights, not millions. It runs on a laptop CPU over a few hours, in
   Node with worker threads, with no GPU.
-- **Keeps personality.** Each archetype is learned inside its own limits, so a gunner
-  becomes a smarter gunner, not a pass-first guard.
+- **Keeps personality.** The soft archetype bounds above mean a gunner usually becomes a
+  smarter gunner, not a pass-first guard, while outliers stay possible.
 
 Deep reinforcement learning stays a later option (#14). If it comes, it fits best as one
 learned factor inside the utility score (still logged as a number) rather than as a black
@@ -282,11 +309,11 @@ box that replaces the brain.
 
 - **Bots go through the shot meter** (CJ, 2026-12-13). A bot's shot is graded from a hold
   time with an error drawn from its rating, the same as a person's. No direct make chance.
+- **Learning is limited, but outliers are possible** (CJ, 2026-12-13). Ratings limit what
+  works, a basketball IQ rating limits how refined decisions can be, and archetypes are
+  soft bounds that cost fitness rather than hard walls (section 6).
 
 ## Open questions for CJ
 
-- **What does learning change?** This doc says tendency weights within each archetype's
-  limits. The alternatives are letting learning move bots between archetypes, or learning
-  one shared "basketball IQ" set and leaving personality hand-set.
 - **Where does training run?** This doc says Node on a laptop CPU. Running it in a browser
   tab is possible but slower and harder to leave running.
