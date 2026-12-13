@@ -278,11 +278,13 @@ box that replaces the brain.
 6. #4 Travelling and fouls, #11 5v5, #12 defensive schemes
 7. #14 Deep RL only if weight tuning hits a ceiling
 
+## Decided
+
+- **Bots go through the shot meter** (CJ, 2026-12-13). A bot's shot is graded from a hold
+  time with an error drawn from its rating, the same as a person's. No direct make chance.
+
 ## Open questions for CJ
 
-- **Do bots go through the shot meter?** This doc says yes: a bot's shot is graded from a
-  hold time with an error from its rating, the same as a person's. The alternative is a
-  direct make chance per shot, which is simpler but makes bot misses dice rolls.
 - **What does learning change?** This doc says tendency weights within each archetype's
   limits. The alternatives are letting learning move bots between archetypes, or learning
   one shared "basketball IQ" set and leaving personality hand-set.
