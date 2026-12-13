@@ -18,7 +18,23 @@ const DEFAULTS = {
   spinDamping: 0.05,    // angular damping in the air
   rollResistance: 0.25, // m/s² slowdown while rolling on the floor
   floorSpinFriction: 1.5,// how fast sideways (top-like) spin dies on the floor
-  maxSpeed: 6.5,        // m/s full stick / key
+  jogSpeed: 4.5,        // m/s full stick without R2: a game-pace jog (real guards cruise about 3.5 to 5 m/s)
+  sprintSpeed: 7.0,     // m/s full stick with R2 held (NBA top speeds reach about 8 to 9 m/s in the open court)
+  sprintAccel: 9,       // m/s² speeding up above jog speed: the top end builds instead of snapping
+  sprintDecel: 0.7,     // share of decel kept while moving faster than a jog: stopping from a sprint takes longer
+  sprintTurn: 0.5,      // share of turn rate kept while sprinting: the body swings round more slowly
+  sprintDribbleFwd: 0.2,// m the dribble hand moves out in front while sprinting (a speed dribble pushes the ball ahead)
+  sprintDribbleUp: 0.1, // m higher the dribble hand rides while sprinting
+  sprintMinStick: 0.5,  // stick tilt needed for R2 to count as a sprint
+  protectSpeed: 2.0,    // m/s top speed in the L2 protect stance (backing in, shielding)
+  protectAccel: 20,     // m/s² speeding up and stopping in the protect stance
+  protectAngle: 140,    // ° the body turns away from the defender: 90 = shoulder to them, 180 = back fully to them
+  protectTurn: 10,      // how fast the body swings into the protect stance (same units as turn rate)
+  protectSide: 0.55,    // m the ball hand sits to the side, away from the defender, while protecting
+  protectForward: 0.05, // m the ball hand sits in front of the body while protecting
+  protectHeight: 0.7,   // m dribble hand height while protecting (lower and tighter)
+  protectShield: 0.1,   // m: the body shields the ball when the line from the defender to the ball passes within body radius plus this
+  protectPokeTime: 2.5, // poke time is multiplied by this while protecting and the ball is not shielded
   walkFraction: 0.45,   // Shift walk speed (keyboard stand-in for a half-tilted stick)
   accel: 38,            // m/s² speeding up
   decel: 50,            // m/s² stopping / reversing

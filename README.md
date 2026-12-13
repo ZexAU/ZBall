@@ -29,7 +29,9 @@ admin and test tools only.
 
 | On ball | |
 |---|---|
-| Left stick | Move and dribble |
+| Left stick | Jog and dribble |
+| R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
+| L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
 | Right stick | Hold to load a shot, release in the green to shoot |
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
 | L1 / R1 | Bounce pass / lob |
@@ -37,7 +39,7 @@ admin and test tools only.
 
 | Off ball | |
 |---|---|
-| Left stick | Move; walk into a loose ball to pick it up |
+| Left stick | Move (R2 sprints); walk into a loose ball to pick it up |
 | Square | Call for the ball |
 | Square twice | Recall the ball to you |
 | Select | Reset the ball |
@@ -58,6 +60,7 @@ jump shot in the air.
 | H / L | Hide the tuning panel / open the session log |
 | V | Speed and spin arrows on the ball |
 | K | Test poke (knocks the ball loose) |
+| Z / X (hold) | Sprint / protect the ball |
 | Mouse | Drag the ball to throw it, right-click to flick it to a spot, Shift+right-click for a test shot from that spot |
 
 Button numbers for the pad are in `PAD` in `src/input.js`.
@@ -78,6 +81,7 @@ src/
   ball.js         ball body, air drag and spin, floor rolling, bounce tracking, reset
   player.js       controlled player: body, movement, jumping, bumping a loose ball
   handling.js     who has the ball, hand anchors, catch buffer, steal hook, per-step handling
+  stance.js       jog, sprint (R2) and protect (L2): speed, turning, facing, hand anchors, poke shielding, approach()
   dribble.js      guided dribble push and near-miss logging
   passing.js      chest, bounce and lob passes; release of every throw, shots included
   shooting.js     shot types, drift caps, gather, shot meter, aim and release solver
@@ -152,6 +156,26 @@ the Defender folder of the panel. Each decision is written to the session log un
 
 Still to come: steals where the defender keeps the ball, help defence, and fakes.
 
+### Sprint and protect (stance)
+
+Every number is a slider in the Player and Sprint and protect folders. Each stance change is written to the session
+log under `STANCE`, and the HUD shows the current stance.
+
+- **Jog.** Full stick without a trigger is a jog at `jogSpeed` (4.5 m/s, about 4 with the ball).
+- **Sprint (R2).** Full stick with R2 runs up to `sprintSpeed` (7 m/s, about 6.3 with the ball). Up to jog speed
+  you accelerate as before; above it the top end builds at `sprintAccel`, and stops and cuts use `sprintDecel` of
+  the normal braking, so a cut from a sprint is a smooth, wider arc. The body turns at `sprintTurn` of the turn rate,
+  and the dribble moves `sprintDribbleFwd` further out in front (easier to poke from in front).
+- **Protect (L2).** With the ball, the body turns `protectAngle` away from the defender (140°: back and shoulder),
+  choosing the way round that puts the ball hand farthest from them, and moves at up to `protectSpeed`. The dribble
+  sits low on the far side. While the straight line from the defender to the ball passes through your body (body
+  radius + `protectShield`), the poke clock does not run at all; otherwise pokes take `protectPokeTime` times as long.
+  A held ball stays protected as before.
+- **approach()** returns `{ sprinting, sprintTime, speed, closing, rimDist, airborne }`: the read dunks will use.
+  Stances only change on the ground, so a sprinting take-off still reads as a sprint.
+- **Adding a stance** (for example a lateral slide) is one entry in `STANCES` plus a line in `pickStance()` in
+  `src/stance.js`. `stance.hand` is the ball side (+1 right, -1 left) for crossovers.
+
 ### Plug-in points for more players
 
 - `knockLoose(impulse, reason)` in `src/handling.js` is the only way the ball is lost. Pokes
@@ -172,7 +196,7 @@ npm run check
 
 This loads the page in headless Chromium, plays a fixed script (walk, dribble, every pass,
 both shot modes, a poke, test shots from five spots, a drop test, then the defender: guarding,
-a contested shot, a block, a poke, a pass) with seeded randomness, and
+a contested shot, a block, a poke, a pass, then a jog, a sprint and a cut, and the protect stance) with seeded randomness, and
 compares positions, score and the full session log with `tools/baseline.txt`. A pure
 reorganisation must print "behaviour unchanged". When a change is meant to alter play,
 check the lines it prints and run `npm run check:update` to record the new behaviour.

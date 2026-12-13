@@ -147,18 +147,21 @@ function stepDefender(dt) {
   // ball has stayed within defPokeReach of the defender's centre for defPokeTime, it is knocked loose. Every time.
   if (P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && def.grounded && def.pokeCd <= 0) {
     const b = ballBody.translation(), dx = b.x - t.x, dz = b.z - t.z, d = Math.hypot(dx, dz);
-    if (d <= P.defPokeReach && b.y < 1.6) {
+    // the protect stance (L2) can shield the ball with the body (poke clock stops) or just make the poke slower
+    const guard = pokeGuard(t.x, t.z, b), need = P.defPokeTime * guard.timeMult;
+    if (guard.shielded !== !!def.shieldLogged && d <= P.defPokeReach + 0.6) { def.shieldLogged = guard.shielded; log('DEFEND', guard.shielded ? 'Poke shielded: your body is between the defender and the ball (' + guard.gap.toFixed(2) + ' m from the line), the poke clock stops' : 'Ball no longer shielded by the body'); }
+    if (d <= P.defPokeReach && b.y < 1.6 && !guard.shielded) {
       if (def.pokeT === 0) def.pokeMin = d;
       def.pokeT += dt; def.pokeMin = Math.min(def.pokeMin, d);
-      if (def.pokeT >= P.defPokeTime) {
+      if (def.pokeT >= need) {
         const s = P.defPokeForce * P.ballMass, l = d || 1;
-        log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m) -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
+        log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m' + (guard.timeMult !== 1 ? ', protect stance: ' + guard.timeMult + 'x poke time' : '') + ') -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
         knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke');
         def.pokeT = 0; def.pokeCd = P.defPokeCooldown;
         log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
       }
     } else {
-      if (def.pokeT >= P.defPokeTime * 0.4) log('DEFEND', 'Poke dodged: ball left the reach after ' + (def.pokeT * 1000).toFixed(0) + ' of ' + (P.defPokeTime * 1000).toFixed(0) + ' ms, closest ' + def.pokeMin.toFixed(2) + ' m');
+      if (def.pokeT >= need * 0.4) log('DEFEND', 'Poke ' + (guard.shielded ? 'stopped: the body shielded the ball' : 'dodged: ball left the reach') + ' after ' + (def.pokeT * 1000).toFixed(0) + ' of ' + (need * 1000).toFixed(0) + ' ms, closest ' + def.pokeMin.toFixed(2) + ' m');
       def.pokeT = 0;
     }
   } else def.pokeT = 0;

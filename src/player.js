@@ -35,7 +35,9 @@ function stepPlayer(dt) {
   // camera-relative wish direction
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw); // forward on the floor
   const rx = -fz, rz = fx;                              // right
-  const top = P.maxSpeed * (ctl.state === 'held' || ctl.state === 'dribble' ? P.dribbleSpeedMult : 1);
+  stepStance(dt);                                       // jog, sprint (R2) or protect (L2): sets speed, rates, turning and facing
+  const S = curStance(), sp0 = Math.hypot(pl.vx, pl.vz);
+  const top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? P.dribbleSpeedMult : 1);
   // shooting: feet plant. No steering while the shot is loading (on the ground you stop, in the air you keep your drift)
   const shooting = (ctl.pending && ctl.pending.kind === 'shot') || pl.facingLock;   // facing lock lasts until you land
   const tx = shooting ? 0 : (rx * frameInput.x + fx * frameInput.y) * top;
@@ -43,9 +45,16 @@ function stepPlayer(dt) {
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
   const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
   const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;
-  let rate = braking ? P.decel : P.accel;
+  let rate = S.rate(braking, sp0);
   if (!pl.grounded) rate *= shooting ? 0 : P.airControl;
-  if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
+  if (pl.grounded && stance.mode !== 'protect' && sp0 > P.jogSpeed + 0.05 && dl > 0) {
+    // faster than a jog: speeding up along your line builds at sprintAccel, while slowing down and cutting sideways
+    // both use the reduced sprint braking, so a cut from a sprint is a smooth wide arc at any angle
+    const ux = pl.vx / sp0, uz = pl.vz / sp0, par = dx * ux + dz * uz, qx = dx - par * ux, qz = dz - par * uz, ql = Math.hypot(qx, qz);
+    const pr = (par > 0 ? P.sprintAccel : P.decel * P.sprintDecel) * dt, cr = P.decel * P.sprintDecel * dt;
+    const dp = Math.max(-pr, Math.min(pr, par)), kq = ql > cr ? cr / ql : 1;
+    pl.vx += ux * dp + qx * kq; pl.vz += uz * dp + qz * kq;
+  } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
 
   // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
   pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
@@ -79,10 +88,11 @@ function stepPlayer(dt) {
   const pend = ctl.pending, st = pend && pend.kind === 'shot' ? SHOT_TYPES[pend.shotType || 'jumper'] : null;
   if (pl.facingLock && pl.grounded && !pend) pl.facingLock = false;
   const locked = (st && st.lockFacing) || pl.facingLock;
-  if (sp > 0.25 && !locked) {
-    const target = Math.atan2(pl.vx, pl.vz);
+  // protect: the body turns its back or shoulder to the defender whatever way you move (no defender: facing held)
+  const target = stance.mode === 'protect' ? stance.faceYaw : (sp > 0.25 ? Math.atan2(pl.vx, pl.vz) : null);
+  if (target !== null && !locked) {
     let d = target - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-    pl.yaw += d * (1 - Math.exp(-P.turnRate * dt));
+    pl.yaw += d * (1 - Math.exp(-S.turn() * dt));
   }
 }
 
