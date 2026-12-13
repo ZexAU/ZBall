@@ -8,6 +8,13 @@ const persp = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
 const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 let camMode = 'iso';
 let isoYawTarget = Math.PI / 4;
+// Switch between the isometric and follow cameras (C key and the game menu).
+function setCamMode(mode) {
+  if (mode === camMode) return;
+  camMode = mode;
+  if (camMode === 'iso') isoYawTarget = Math.round((camYaw - Math.PI / 4) / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4;
+  toast(camMode === 'iso' ? 'Isometric camera' : 'Follow camera'); log('CAM', 'Switched to ' + camMode);
+}
 const camTarget = new THREE.Vector3(-3, 0, 2);
 function resize() {
   const w = innerWidth, h = innerHeight;

@@ -45,8 +45,15 @@ admin and test tools only.
 | Square | Call for the ball |
 | Square twice | Recall the ball to you |
 | Select | Reset the ball |
+| Options | Open the game menu (pauses the game) |
 
-**Shot modes** (Shooting folder in the panel): *Stick* means the right stick jumps and
+**Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: defender
+on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
+it jumps at shots, shot mode, camera, and which boxes are on screen. Move with the d-pad or left
+stick, change with left and right, Cross selects, Circle or Options closes. It sets the same values
+as the tuning panel, so the two always agree. The tuning panel (H) stays the place for raw sliders.
+
+**Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a
 jump shot in the air.
 
@@ -59,6 +66,7 @@ jump shot in the air.
 | R / T | Reset ball / drop test from 1.8 m |
 | C | Switch isometric and follow camera |
 | Q E, mouse wheel | Rotate / zoom the camera |
+| O / Esc | Open / close the game menu (arrows, Enter in it) |
 | H / L | Hide the tuning panel / open the session log |
 | V | Speed and spin arrows on the ball |
 | K | Test poke (knocks the ball loose) |
@@ -96,6 +104,7 @@ src/
   camera.js       isometric and follow cameras
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
+  menu.js         game menu: player-facing options (opponent presets, shot mode, camera), pauses the game
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks
 tools/

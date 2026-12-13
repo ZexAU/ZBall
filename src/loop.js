@@ -38,7 +38,7 @@ let acc = 0, last = performance.now(), statT = 0, frames = 0, steps = 0, snapT =
 const tmpQ = new THREE.Quaternion(), vTmp = new THREE.Vector3();
 
 function handleKeysOnce() {
-  if (pressed.has('KeyC')) { camMode = camMode === 'iso' ? 'follow' : 'iso'; if (camMode === 'iso') isoYawTarget = Math.round((camYaw - Math.PI / 4) / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4; toast(camMode === 'iso' ? 'Isometric camera' : 'Follow camera'); log('CAM', 'Switched to ' + camMode); }
+  if (pressed.has('KeyC')) setCamMode(camMode === 'iso' ? 'follow' : 'iso');
   if (pressed.has('KeyQ')) { if (camMode === 'iso') isoYawTarget += Math.PI / 2; }
   if (pressed.has('KeyE')) { if (camMode === 'iso') isoYawTarget -= Math.PI / 2; }
   if (pressed.has('KeyT')) { log('TEST', 'Drop test from 1.8 m (bounciness ' + P.restitution + ', gravity ' + P.gravity + ')'); placeBall(1.8, 1.2); toast('Drop test: 1.8 m'); }
@@ -55,7 +55,7 @@ function frame(now) {
   // follow cam: hold Q/E to orbit
   if (camMode === 'follow') camYaw += ((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0)) * 2.2 * dt;
   handleKeysOnce();
-  const inp = input.sample();
+  const inp = gameMenu.filter(input.sample());   // while the game menu is open: neutral input, and the game is paused
   frameInput = inp;
   if (inp.jump) pl.jumpBuf = 0.12;
   if (inp.shoot) handleInput.shoot = true;
@@ -93,7 +93,7 @@ function frame(now) {
   if (inp.reset) { log('BALL', 'Reset requested'); placeBall(1.0, 1.0); toast('Ball reset'); }
 
   const h = 1 / P.hz;
-  acc += dt * P.timeScale;
+  acc += gameMenu.open ? 0 : dt * P.timeScale;
   let n = 0;
   while (acc >= h && n < 10) {
     prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
