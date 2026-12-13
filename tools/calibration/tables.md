@@ -78,20 +78,14 @@ Same spread from different spots. Angle 0 is straight on, 85 is nearly level wit
 | 8.5 m |  75% |  72% | off court |  70% |  68% | off court |
 | 10 m |  66% |  64% | off court |  63% |  63% | off court |
 
-## 5. The proposed model's chances, delivered through this map
+## 5. The model's chances, delivered through this map
 
-makeChance() for an average shooter (ratings 70), open, by meter result, and the long spread (cm) the map says delivers it straight on.
+makeChance() for a 7 m three by three-point rating, and in brackets the long aim spread (cm) the 6.75 m straight-on map needs to deliver it. "Defender 2 m" is a green with a defender 2 m away at release.
 
-| distance | green | edge | half off | worst |
-| --- | ---: | ---: | ---: | ---: |
-| 0.75 m |  78% / 14.6 cm |  66% / 18.3 cm |  39% / 30.5 cm |  18% / 56.1 cm |
-| 1.5 m |  68% / 13.5 cm |  54% / 17.4 cm |  28% / 31.1 cm |  12% / 61.1 cm |
-| 2.5 m |  60% / 14.1 cm |  46% / 18.5 cm |  22% / 34.8 cm |   9% / 68.7 cm |
-| 3.5 m |  60% / 12.3 cm |  45% / 16.2 cm |  21% / 30.2 cm |   8% / 62.1 cm |
-| 4.5 m |  58% / 12.9 cm |  43% / 16.6 cm |  20% / 29.6 cm |   8% / 60.3 cm |
-| 5.5 m |  56% / 12.9 cm |  41% / 16.5 cm |  19% / 29.6 cm |   7% / 60.4 cm |
-| 6.25 m |  54% / 12.0 cm |  40% / 15.4 cm |  18% / 27.2 cm |   7% / 57.4 cm |
-| 6.75 m |  53% / 12.0 cm |  39% / 15.3 cm |  17% / 27.1 cm |   6% / 58.0 cm |
-| 7.5 m |  49% / 13.3 cm |  35% / 17.0 cm |  15% / 30.3 cm |   6% / 61.8 cm |
-| 8.5 m |  44% / 15.5 cm |  30% / 20.2 cm |  12% / 38.7 cm |   5% / 76.2 cm |
-| 10 m |  31% / 16.9 cm |  20% / 22.6 cm |   8% / 45.2 cm |   3% / 86.9 cm |
+| rating | open green | defender 3 m | defender 2 m | defender 1 m | just off green, open | half off, open | worst, open |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 99 |  95% (5.2) |  93% (5.7) |  60% (10.7) |  24% (21.1) |  68% (9.6) |  29% (18.8) |   7% (54.0) |
+| 85 |  95% (5.2) |  93% (5.7) |  57% (11.3) |  20% (24.0) |  68% (9.6) |  29% (18.8) |   7% (54.0) |
+| 75 |  95% (5.2) |  92% (5.8) |  55% (11.8) |  18% (26.5) |  68% (9.6) |  29% (18.8) |   7% (54.0) |
+| 60 |  90% (6.2) |  85% (7.0) |  33% (17.2) |   7% (52.9) |  50% (12.7) |  16% (28.8) |   4% (84.6) |
+| 45 |  81% (7.6) |  72% (8.9) |  17% (28.1) |   3% (95.3) |  32% (17.5) |   8% (48.9) |   2% (127.1) |

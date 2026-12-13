@@ -78,45 +78,62 @@ What it shows (full tables in [tables.md](../tools/calibration/tables.md)):
 
 ## 3. The model
 
-All effects add in **log-odds** (logit). That is the standard way to stack effects on a chance:
-the same push moves 36% to 46% and 70% to 78%, so nothing ever leaves 0-100%, and each part can be
-listed in the log ("base 35%, three rating 88 +0.25, early -0.66, contest -0.36 = 16%").
+The director's anchors (13 December 2026):
+
+- **A wide-open green from a range you are competent in goes in 95%.** Missing one feels awful.
+- **A max-rated shooter with a defender within about 2 m drops to about 60% on a green.**
+- **Off the green it falls away from there.** Ratings widen or narrow the green window, and
+  contests shrink it too.
+
+So the model starts from the open green and takes away. All effects add in **log-odds** (logit),
+the standard way to stack effects on a chance: nothing ever leaves 0-100%, and each part can be
+listed in the log ("open green 95%, contest 0.61 -2.54 = 60%").
 
 ```
-chance = base(distance)                  real league curve, average shooter, open, on time
-       + rating(range) x 0.014 per point  ratings 0-99 per range: close, mid, three; 70 = average
-       + meter                            green +0.6, edge of green 0, worst -2.2 (linear between)
-       + contest x -0.9                   0 open .. 1 hand in face (from the defender thread)
-       + drift x -0.25 per m/s            moving, ungathered shots only
+chance = open green 95%
+       - (75 - rating) x 0.05            only below "competent" (75) for that range: close, mid, three
+       - deep shots                      past 7.5 m, 3x the real curve's drop (10 m green: 67%)
+       + contest x -4.1                  0 open .. 1 hand in face; up to 1.2x harder for low ratings
+       + off the green                   just outside -2.2 (95 -> 68%), worst release -5.5 (-> 7%)
+       + drift x -0.4 per m/s            moving, ungathered shots only
        clamped to 1%..99%
+
+green window = panel green x (1 + (rating - 70) x 1.5%) x (1 - contest x 0.5)
 ```
 
-What it gives (open unless said):
+Contest is a number 0..1. Until the defender work decides how it measures a contest, the model
+turns the defender's distance at release into one: none from 3.5 m out, full at 0.9 m, smooth in
+between (2 m is 0.61).
 
-| | Mid 4.5 m, green | Mid, edge | Three 7.4 m, green | Three, edge | Three, green, hand in face |
-|---|---:|---:|---:|---:|---:|
-| Poor shooter (45) | 49% | 35% | 41% | 28% | 22% |
-| Average (70) | 58% | 43% | 50% | 35% | 29% |
-| Elite (95) | 66% | 52% | 58% | 43% | 36% |
+What it gives for a 7 m three (all sliders):
 
-"Edge" (just outside the green) is real life: an average shooter's open three goes in 35%,
-an elite one 43%. The green is the game's reward on top. All these numbers are sliders.
+| Three rating | Open green | Defender 3 m | Defender 2 m | Defender 1 m | Just off green, open | Half off, open | Worst, open | Green window open / 2 m |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 99 | 95% | 93% | 60% | 24% | 68% | 29% | 7% | 103 / 72 ms |
+| 85 | 95% | 93% | 57% | 20% | 68% | 29% | 7% | 88 / 61 ms |
+| 75 (competent) | 95% | 92% | 55% | 18% | 68% | 29% | 7% | 77 / 54 ms |
+| 60 | 90% | 85% | 33% | 7% | 50% | 16% | 4% | 61 / 42 ms |
+| 45 | 81% | 72% | 17% | 3% | 32% | 8% | 2% | 45 / 31 ms |
+
+At or above competent, ratings show up in the green window and in how well a shooter holds up
+against a contest; below it they also lower the chance itself. The real-life league numbers in
+section 1 now only shape how fast deep shots fall off, since the director chose an arcade green
+over real-life odds.
 
 ### Where each input comes from
 
 - **Distance and range**: from the release spot to the rim centre; behind the line = three.
-- **Ratings**: per shooter, as `shooterRelease()` already allows. Ratings could also set the
-  green window size and fill time (already per shooter), which is a separate choice below.
+- **Ratings**: per shooter and per range, carried next to `shooterRelease()`, which already lets
+  each shooter have their own green window and fill time. `greenWindow()` sets the width.
 - **Meter**: `gradeMeter()` already computes how far outside the green a release was (`bad`,
   0..1) and early or late. The model takes those as they are.
-- **Contest**: a number 0..1 from the defender thread. The model takes it as an input and does
-  not care how it is worked out (distance and hand height at release is the natural choice).
-  Blocks stay physical and separate.
+- **Contest**: a number 0..1 from the defender work, or the defender's distance, which
+  `contestFromDistance()` turns into one. Blocks stay physical and separate.
 - **Drift**: the moving-shot drift speed `gradeMeter()` already measures.
 
 ### Delivering the chance with real physics
 
-Two ways, both using the make map (choice B below):
+Two ways, both using the make map. The director chose the first:
 
 1. **Roll first.** Roll make or miss with the chance. Then aim at a point from the make map that
    gives that result: a make picks an aim point inside the make region, a miss picks one outside
@@ -140,25 +157,14 @@ but that should be checked with `--check` at in-between spots before relying on 
 - `npm run calibrate -- --check` also fires real randomised shots and compares them with the map.
 - `npm run calibrate -- --tables` rebuilds the tables from the saved map without shooting.
 
-## 5. Choices for the director
+## 5. Decisions (13 December 2026)
 
-**A. What a green release means.** *Decided 2026-12-13: option 1, big boost, still a percentage.*
-1. *Big boost, still a percentage (as drafted).* Green adds a fixed amount: an average open green
-   three is about 50%, elite 58%. Ratings always matter, the meter matters a lot.
-2. *Green is a make when open.* Arcade-style: a green open shot goes in; contest and low ratings
-   take it down from there. Ratings mostly act by shrinking or growing the green window.
-3. *Green is real life.* The green gives the real percentage (36% three), off-green is worse.
-   Most realistic, but timing a perfect release and missing two-thirds of the time can feel bad.
+- **What a green means:** a big boost that is still a percentage, anchored at 95% open for a
+  competent shooter and about 60% for a max-rated shooter with a defender at 2 m.
+- **How the chance is delivered:** roll first, then aim so the shot does what was rolled.
+- **Contest strength:** strong, so defence clearly matters (the anchors above set it).
+- **Ratings:** spread the chance below competent and set the green window; contests shrink the
+  green too.
 
-**B. How the chance is delivered.** Roll first (exact, misses still short or long by timing), or
-set the spread (on average only). Recommendation: roll first.
-
-**C. How strong a contest is.** Real life is about -0.42 logit (a tight contest takes 38.6% to
-29.3%). Drafted at double that (-0.9) so it is felt in a game. A slider either way.
-
-**D. How wide ratings spread.** Drafted to the real spread (a 45 three-point shooter about 28%
-open, a 95 about 43%, before the green bonus). Games often widen this so ratings are felt more.
-
-**E. Should ratings also change the meter?** The meter already supports a per-shooter green
-window and fill time. Good shooters could get a wider green, poor ones a narrower one, on top of
-or instead of the chance shift.
+The director calls this the foundation: more variables (shot types, fatigue, hot streaks, the
+defender's own ratings) will come later and stack in the same way.

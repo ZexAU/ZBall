@@ -14,17 +14,20 @@
 
 /* ============================================================
    1. THE STATS MODEL
-   Everything adds up in log-odds ("logit"), the standard way to stack effects on a chance:
-   a +0.4 shift moves 36% to 46% and 70% to 78%, so no combination ever leaves 0..100%.
+   Director's anchors (2026-12-13):
+   - A wide-open green from a range the shooter is competent in goes in 95%. Missing one feels awful.
+   - A max-rated shooter with a defender within about 2 m drops to about 60% on a green.
+   - Off the green it drops off from there. Ratings widen or narrow the green; contests shrink it.
+   Everything adds in log-odds ("logit"), the standard way to stack effects on a chance: the
+   same push moves 36% to 46% and 70% to 78%, so no combination ever leaves 0..100%.
    ============================================================ */
 const logit = p => Math.log(p / (1 - p));
 const fromLogit = x => 1 / (1 + Math.exp(-x));
 
-// Base curve: an average shooter's open, on-time jump shot by distance from the rim centre (m).
-// Anchored on the 2024-25 NBA league averages by distance (Basketball-Reference team shooting,
-// league average row). Bucket midpoints converted to metres; see docs/shooting-stats.md.
-// Points past 8 m have no league data behind them and are estimates, flagged 'est'.
 const SHOT_MODEL_DEFAULTS = {
+  // Real shooting by distance: an average shooter, all contests, 2024-25 NBA league averages
+  // (Basketball-Reference team shooting, league average row; see docs/shooting-stats.md).
+  // Used for its SHAPE: how much harder each extra metre is. Points past 8 m are estimates ('est').
   baseCurve: [
     { d: 0.5,  p: 0.696, src: '0-3 ft, 69.6%' },
     { d: 2.0,  p: 0.461, src: '3-10 ft, 46.1%' },
@@ -36,25 +39,36 @@ const SHOT_MODEL_DEFAULTS = {
     { d: 10.0, p: 0.200, src: 'est: very deep' },
     { d: 14.0, p: 0.040, src: 'est: heave' },
   ],
-  // Ratings: 0-99 per range, 70 = league average for that range. Each point is this much logit.
-  // 0.014 puts a 95 three-point shooter near 44% from the top and a 45 near 29% (real spread).
-  ratingLogitPerPoint: 0.014,
-  ratingAverage: 70,
-  closeRange: 3.0,           // m: under this the "close" rating applies
-  // (the "three" rating applies from the three-point line out; "mid" in between)
-  // Meter: what the release timing adds. Green gets meterGreenLogit; outside the green the shift falls
-  // linearly from meterEdgeLogit at the edge to meterWorstLogit at the worst release.
-  meterGreenLogit: 0.6,      // green on an open three: average shooter 36% -> 51%
-  meterEdgeLogit: 0.0,       // just outside the green = the shooter's own average
-  meterWorstLogit: -2.2,     // worst release: 36% -> 6%
-  // Contest from the defender, 0 (nobody within 6 ft) .. 1 (hand in the face). NBA 2022-23 threes:
-  // 38.6% wide open vs 29.3% tight is about -0.42 logit. Blocks are separate: a block is a block.
-  contestLogit: -0.9,        // arcade-strength default: 2x the real gap, so a contest is felt
-  // Movement: logit lost per m/s of drift on a moving (ungathered) shot.
-  driftLogitPerMs: -0.25,
+  closeRange: 3.0,           // m: under this the "close" rating applies; "three" from the line out; "mid" between
+  // GREEN, wide open
+  greenOpen: 0.95,           // a green from a range you are competent in, nobody near
+  competentRating: 75,       // rating (0-99) at which a range counts as "competent"
+  greenRatingDrop: 0.05,     // logit lost per rating point below competent (50 -> 84%, 25 -> 60%)
+  rangeEnd: 7.5,             // m: threes past this are "deep"
+  deepScale: 3,              // how hard deep shots fall off: times the real curve's drop past rangeEnd
+  // CONTEST, 0 (open) .. 1 (hand in the face). contestFromDistance() turns a defender's distance into it.
+  contestLogitMax: -4.1,     // a full contest on a 99-rated shooter's green (95% -> 23%); 2 m (contest 0.61) -> 60%
+  contestRatingGrow: 0.004,  // the contest hits harder per rating point under 99 (75 -> 1.1x, 45 -> 1.2x)
+  contestOpen: 3.5,          // m: a defender this far or further is no contest
+  contestTight: 0.9,         // m: a defender this close is a full contest
+  // OFF THE GREEN: logit lost, from just outside the green to the worst release
+  meterEdgeLogit: -2.2,      // just outside the green: 95% -> 67%
+  meterWorstLogit: -5.5,     // worst release: 95% -> 7%
+  // Movement: logit lost per m/s of drift on a moving (ungathered) shot
+  driftLogitPerMs: -0.4,
+  // GREEN WINDOW: rating and contest scale the shooter's green width (P.meterGreenSize)
+  greenSizePerPoint: 0.015,  // +1.5% width per rating point over 70 (99 -> 1.44x, 45 -> 0.63x)
+  greenSizeContest: 0.5,     // a full contest halves the green
+  greenSizeMin: 0.4, greenSizeMax: 1.6,
   minChance: 0.01, maxChance: 0.99,
 };
-
+const smooth = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+// Defender distance (m, at release) -> contest 0..1. A placeholder until the defender work decides how
+// contest is measured (it may add hand height, closing speed, angle): the model only needs the number.
+function contestFromDistance(dist, cfg) {
+  const C = Object.assign({}, SHOT_MODEL_DEFAULTS, cfg || {});
+  return smooth((C.contestOpen - dist) / (C.contestOpen - C.contestTight));
+}
 function lerpCurve(curve, d) {
   if (d <= curve[0].d) return logit(curve[0].p);
   for (let i = 1; i < curve.length; i++) if (d <= curve[i].d) {
@@ -63,31 +77,36 @@ function lerpCurve(curve, d) {
   }
   return logit(curve[curve.length - 1].p);
 }
+function rangeOf(shot, C) { return shot.three ? 'three' : shot.dist < C.closeRange ? 'close' : 'mid'; }
+function ratingFor(shot, C) { const r = shot.ratings && shot.ratings[rangeOf(shot, C)]; return r === undefined ? C.competentRating : r; }
 
 // shot = {
 //   dist: m from the rim centre,  three: true if behind the line,
-//   ratings: { close, mid, three } 0-99 (missing = average),
+//   ratings: { close, mid, three } 0-99 (missing = competent),
 //   meter: { result: 'green' | 'early' | 'late', bad: 0..1 } (bad = 0 at the green edge, 1 at the worst),
-//   contest: 0..1 from the defender (missing = open),   drift: m/s on a moving shot (0 = set or gathered)
+//   contest: 0..1 (or defenderDist: m, turned into contest),   drift: m/s on a moving shot (0 = set or gathered)
 // }
-// Returns { p, parts: [{ why, logit }], range } where parts explain every step from the base chance.
+// Returns { p, parts: [{ why, logit }], range, rating, contest } where parts explain every step.
 function makeChance(shot, cfg) {
   const C = Object.assign({}, SHOT_MODEL_DEFAULTS, cfg || {});
-  const parts = [];
-  let x = lerpCurve(C.baseCurve, shot.dist);
-  parts.push({ why: 'base ' + (fromLogit(x) * 100).toFixed(0) + '% from ' + shot.dist.toFixed(1) + ' m', logit: x });
-  const range = shot.three ? 'three' : shot.dist < C.closeRange ? 'close' : 'mid';
-  const r = shot.ratings && shot.ratings[range];
-  if (r !== undefined) { const s = (r - C.ratingAverage) * C.ratingLogitPerPoint; x += s; parts.push({ why: range + ' rating ' + r, logit: s }); }
-  if (shot.meter) {
-    const m = shot.meter;
-    const s = m.result === 'green' ? C.meterGreenLogit : C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0));
-    x += s; parts.push({ why: 'meter ' + m.result + (m.result === 'green' ? '' : ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)'), logit: s });
-  }
-  if (shot.contest) { const s = C.contestLogit * Math.min(1, Math.max(0, shot.contest)); x += s; parts.push({ why: 'contest ' + shot.contest.toFixed(2), logit: s }); }
+  const range = rangeOf(shot, C), r = ratingFor(shot, C), parts = [];
+  let x = logit(C.greenOpen);
+  parts.push({ why: 'open green ' + Math.round(C.greenOpen * 100) + '%', logit: x });
+  if (r < C.competentRating) { const s = -(C.competentRating - r) * C.greenRatingDrop; x += s; parts.push({ why: range + ' rating ' + r + ' (competent ' + C.competentRating + ')', logit: s }); }
+  if (shot.dist > C.rangeEnd) { const s = C.deepScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.rangeEnd)); x += s; parts.push({ why: 'deep: ' + (shot.dist - C.rangeEnd).toFixed(1) + ' m past ' + C.rangeEnd + ' m', logit: s }); }
+  const contest = shot.contest !== undefined ? shot.contest : shot.defenderDist !== undefined ? contestFromDistance(shot.defenderDist, C) : 0;
+  if (contest > 0) { const s = C.contestLogitMax * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
+  const m = shot.meter || { result: 'green' };
+  if (m.result !== 'green') { const s = C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0)); x += s; parts.push({ why: 'meter ' + m.result + ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)', logit: s }); }
   if (shot.drift) { const s = C.driftLogitPerMs * shot.drift; x += s; parts.push({ why: 'drift ' + shot.drift.toFixed(2) + ' m/s', logit: s }); }
   const p = Math.min(C.maxChance, Math.max(C.minChance, fromLogit(x)));
-  return { p, parts, range };
+  return { p, parts, range, rating: r, contest };
+}
+// The shooter's green width as a share of the meter, from the panel's meterGreenSize.
+function greenWindow(baseSize, rating, contest, cfg) {
+  const C = Object.assign({}, SHOT_MODEL_DEFAULTS, cfg || {});
+  const k = Math.min(C.greenSizeMax, Math.max(C.greenSizeMin, 1 + (rating - 70) * C.greenSizePerPoint)) * (1 - C.greenSizeContest * Math.min(1, Math.max(0, contest || 0)));
+  return baseSize * k;
 }
 function explainChance(res) {
   return res.parts.map((q, i) => i === 0 ? q.why : q.why + ' ' + (q.logit >= 0 ? '+' : '') + q.logit.toFixed(2)).join(', ') + ' = ' + (res.p * 100).toFixed(0) + '%';
@@ -194,19 +213,17 @@ function calibrationReport(data) {
   for (const d of dists) out.push(row([d + ' m'].concat(grid.heights.flatMap(h => grid.angles.map(a => onCourt(d, a) ? pct(chanceFromMap(find(d, a, h), grid, s7.long, s7.side, mu0)) : 'off court')))));
   out.push('');
 
-  out.push('## 5. The proposed model\'s chances, delivered through this map', '',
-    'makeChance() for an average shooter (ratings 70), open, by meter result, and the long spread (cm) the map says delivers it straight on.', '');
-  const meters = [['green', { result: 'green' }], ['edge', { result: 'late', bad: 0 }], ['half off', { result: 'late', bad: 0.5 }], ['worst', { result: 'late', bad: 1 }]];
-  out.push(row(['distance'].concat(meters.map(m => m[0]))), row(['---'].concat(meters.map(() => '---:'))));
-  for (const d of dists) {
-    const m = find(d, 0, H);
-    out.push(row([d + ' m'].concat(meters.map(([, mt]) => { const c = makeChance({ dist: d, three: d >= 6.75, meter: mt }).p, s = spreadForChance(m, grid, c, mu0); return pct(c) + ' / ' + (s === null ? '—' : (s * 100).toFixed(1) + ' cm'); }))));
-  }
+  out.push('## 5. The model\'s chances, delivered through this map', '',
+    'makeChance() for a 7 m three by three-point rating, and in brackets the long aim spread (cm) the 6.75 m straight-on map needs to deliver it. "Defender 2 m" is a green with a defender 2 m away at release.', '');
+  const sits = [['open green', {}], ['defender 3 m', { defenderDist: 3 }], ['defender 2 m', { defenderDist: 2 }], ['defender 1 m', { defenderDist: 1 }], ['just off green, open', { meter: { result: 'late', bad: 0 } }], ['half off, open', { meter: { result: 'late', bad: 0.5 } }], ['worst, open', { meter: { result: 'late', bad: 1 } }]];
+  const m675 = find(6.75, 0, H);
+  out.push(row(['rating'].concat(sits.map(x => x[0]))), row(['---'].concat(sits.map(() => '---:'))));
+  for (const r of [99, 85, 75, 60, 45]) out.push(row([String(r)].concat(sits.map(([, x]) => { const c = makeChance(Object.assign({ dist: 7, three: true, ratings: { three: r } }, x)).p, sp = spreadForChance(m675, grid, c, mu0); return pct(c) + ' (' + (sp === null ? '—' : (sp * 100).toFixed(1)) + ')'; }))));
   out.push('');
   return out.join('\n');
 }
 
-const api = { SHOT_MODEL_DEFAULTS, makeChance, explainChance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
+const api = { SHOT_MODEL_DEFAULTS, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : this);
