@@ -90,14 +90,17 @@ function gradeMeter(m, how) {
 const meterEl = document.getElementById('meter'), meterG = meterEl.querySelector('.g'), meterF = meterEl.querySelector('.f');
 const _mv = new THREE.Vector3();
 // SHOT CALL-OUT: the make chance next to the shooter from release until shortly after the result.
-const callEl = document.getElementById('shotcall'), callB = callEl.querySelector('b'), callS = callEl.querySelector('span');
-let shotCall = null;   // { pct, why, color, result, until }
+const callEl = document.getElementById('shotcall'), callP = callEl.querySelector('.p'), callR = callEl.querySelector('.r'), callT = callEl.querySelector('.t'), callW = callEl.querySelector('.w');
+const CALL_GREEN = '#2fd26e', CALL_AMBER = '#ffb04a', CALL_RED = '#ff5a1f';
+let shotCall = null;   // { p, timing, why, result, until }
+// The percentage is coloured by the chance itself (callHigh and up green, under callLow red, amber between);
+// the meter timing word keeps its own colour (Green green, Early/Late amber).
 function showShotCall(ch, meter, contest) {
   const timing = meter.result === 'green' ? 'Green' : meter.result === 'early' ? 'Early' : meter.result === 'late' ? 'Late' : 'Shot';
-  const bits = [timing];
+  const bits = [];
   if (contest > 0.02) bits.push('contest ' + contest.toFixed(2));
   for (const q of ch.parts) if (/^deep|^drift|rating/.test(q.why)) bits.push(q.why.split(' (')[0]);
-  shotCall = { pct: Math.round(ch.p * 100) + '%', why: bits.join(' · '), color: meter.result === 'green' ? '#2fd26e' : '#ffb04a', result: null, until: Infinity };
+  shotCall = { p: ch.p, timing, why: bits.length ? ' · ' + bits.join(' · ') : '', result: null, until: Infinity };
 }
 function shotCallResult(made, why) { if (!shotCall || shotCall.result) return; shotCall.result = made ? 'MAKE' : why === 'blocked' ? 'BLOCKED' : 'MISS'; shotCall.until = performance.now() + 1800; }
 function updateShotCall(pp) {
@@ -105,9 +108,14 @@ function updateShotCall(pp) {
   _mv.set(pp.x, 0, pp.z).project(activeCam);
   callEl.style.display = 'block';
   callEl.style.transform = 'translate(' + ((_mv.x * 0.5 + 0.5) * innerWidth + 66).toFixed(0) + 'px,' + ((-_mv.y * 0.5 + 0.5) * innerHeight - 78).toFixed(0) + 'px)';
-  callB.textContent = shotCall.pct + (shotCall.result ? ' ' + shotCall.result : '');
-  callB.style.color = shotCall.result ? (shotCall.result === 'MAKE' ? '#2fd26e' : '#ff5a1f') : shotCall.color;
-  callS.textContent = shotCall.why;
+  const c = shotCall;
+  callP.textContent = Math.round(c.p * 100) + '%';
+  callP.style.color = c.p >= P.callHigh ? CALL_GREEN : c.p < P.callLow ? CALL_RED : CALL_AMBER;
+  callR.textContent = c.result || '';
+  callR.style.color = c.result === 'MAKE' ? CALL_GREEN : CALL_RED;
+  callT.textContent = c.timing;
+  callT.style.color = c.timing === 'Green' ? CALL_GREEN : c.timing === 'Shot' ? '' : CALL_AMBER;
+  callW.textContent = c.why;
 }
 function updateMeter(pp) {
   updateShotCall(pp);
