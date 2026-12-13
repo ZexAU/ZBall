@@ -63,6 +63,23 @@ function knockLoose(impulse, reason) {
   return true;
 }
 
+// WHERE YOUR HAND IS DRAWN (pp: interpolated body centre, bp: interpolated ball). The hand marker always sits on the ball
+// while the ball is in your hands: under it through a shot's wind-up and release, behind it through a pass, on top of it
+// while the hand rides the dribble. Just after a shot it stays up at the release point for the follow-through.
+function playerHandPos(pp, yaw, bp) {
+  const r = P.ballRadius, pd = ctl.pending;
+  if (pd) {
+    if (pd.kind === 'shot') return { x: bp.x - Math.sin(yaw) * r * 0.45, y: bp.y - r * 0.9, z: bp.z - Math.cos(yaw) * r * 0.45 };   // palm under the ball, a little behind it
+    return { x: bp.x - Math.sin(yaw) * (r + 0.03), y: bp.y, z: bp.z - Math.cos(yaw) * (r + 0.03) };                               // behind the ball, pushing it out
+  }
+  const lr = ctl.lastRelease;
+  if (ctl.state === 'free' && lr && lr.kind === 'shot' && simTime - lr.t < P.followThrough) return plAnchor('shoot', pp, yaw);   // follow-through
+  if (ctl.state === 'held') return plAnchor(playerHoldAnchor(), pp, yaw);
+  const hp = plAnchor(ctl.state === 'dribble' ? playerDribbleAnchor() : 'dribble', pp, yaw);
+  // during dribbling the hand rides on top of the ball while touching it, and follows it a little down
+  if (ctl.state === 'dribble') { const top = bp.y + r + 0.05; hp.y = ctl.phase === 'hand' ? top : Math.max(hp.y - 0.12, Math.min(hp.y, top)); }
+  return hp;
+}
 let handleInput = {};
 const stickShot = { held: false, x: 0, y: 0, t0: null, flick: null };   // t0: first tilt of a shot that waited out the flick window
 function stepBallControl(dt) {
