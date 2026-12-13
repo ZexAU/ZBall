@@ -33,7 +33,7 @@ let lastPassTap = -1e9;
 /* ============================================================
    MAIN LOOP
    ============================================================ */
-const sv = {}; for (const id of ['bs', 'bw', 'bst', 'bh', 'pk', 'bn', 'ps', 'pg', 'in', 'cam', 'fps', 'ctl', 'rh']) sv[id] = $('s-' + id);
+const sv = {}; for (const id of ['bs', 'bw', 'bst', 'bh', 'pk', 'bn', 'ps', 'pg', 'st', 'in', 'cam', 'fps', 'ctl', 'rh']) sv[id] = $('s-' + id);
 let acc = 0, last = performance.now(), statT = 0, frames = 0, steps = 0, snapT = 0;
 const tmpQ = new THREE.Quaternion(), vTmp = new THREE.Vector3();
 
@@ -108,9 +108,9 @@ function frame(now) {
   ring.position.set(pp.x, 0.006, pp.z);
   {
     let hp;
-    if (ctl.state === 'held') hp = anchorWorld('hold', pp, player.rotation.y);
+    if (ctl.state === 'held') hp = anchorWorld(playerHoldAnchor(), pp, player.rotation.y);
     else {
-      hp = anchorWorld('dribble', pp, player.rotation.y);
+      hp = anchorWorld(ctl.state === 'dribble' ? playerDribbleAnchor() : 'dribble', pp, player.rotation.y);
       // during dribbling the hand rides on top of the ball while touching it, and follows it a little down
       if (ctl.state === 'dribble') { const top = bp.y + P.ballRadius + 0.05; hp.y = ctl.phase === 'hand' ? top : Math.max(hp.y - 0.12, Math.min(hp.y, top)); }
     }
@@ -146,7 +146,7 @@ function frame(now) {
     snapT = 0;
     const b = ballBody.translation(), q = playerBody.translation(), f = (n, d = 2) => (+n).toFixed(d);
     log('SNAP', 'ball pos ' + f(b.x) + ',' + f(b.y) + ',' + f(b.z) + ' vel ' + f(bv.x) + ',' + f(bv.y) + ',' + f(bv.z) + ' spin ' + Math.round(Math.hypot(bw.x, bw.y, bw.z) * 9.549) + 'rpm slip ' + f(ballState.slip) + (ballState.onGround ? ' ground' : ' air') +
-      ' | player pos ' + f(q.x) + ',' + f(q.y) + ',' + f(q.z) + ' vel ' + f(pl.vx) + ',' + f(pl.vy) + ',' + f(pl.vz) + (pl.grounded ? ' grounded' : ' airborne') + ' input ' + f(frameInput.x) + ',' + f(frameInput.y) + ' | ' + sv.fps.textContent + ' cam ' + camMode + ' | ctl ' + ctl.state + ' | mate ' + f(mate.x) + ',' + f(mate.z) + (mate.receiving ? ' receiving' : '') + (def.on ? ' | def ' + f(defBody.translation().x) + ',' + f(defBody.translation().z) + (def.grounded ? '' : ' airborne') + ' guarding ' + def.guarding : ''));
+      ' | player pos ' + f(q.x) + ',' + f(q.y) + ',' + f(q.z) + ' vel ' + f(pl.vx) + ',' + f(pl.vy) + ',' + f(pl.vz) + (pl.grounded ? ' grounded' : ' airborne') + ' stance ' + stance.mode + ' input ' + f(frameInput.x) + ',' + f(frameInput.y) + ' | ' + sv.fps.textContent + ' cam ' + camMode + ' | ctl ' + ctl.state + ' | mate ' + f(mate.x) + ',' + f(mate.z) + (mate.receiving ? ' receiving' : '') + (def.on ? ' | def ' + f(defBody.translation().x) + ',' + f(defBody.translation().z) + (def.grounded ? '' : ' airborne') + ' guarding ' + def.guarding : ''));
     if (logOpen) refreshLog();
   }
   if (statT > 0.12) {
@@ -164,6 +164,8 @@ function frame(now) {
     sv.ps.textContent = Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s';
     sv.pg.textContent = pl.grounded ? 'Grounded' : 'Airborne';
     sv.pg.className = 'tag ' + (pl.grounded ? 'roll' : 'air');
+    sv.st.textContent = ({ jog: 'Jog', sprint: 'Sprint', protect: 'Protect' })[stance.mode] || stance.mode;
+    sv.st.className = 'tag ' + (stance.mode === 'sprint' ? 'air' : stance.mode === 'protect' ? 'slide' : 'roll');
     sv.in.textContent = lastSource;
     sv.cam.textContent = camMode === 'iso' ? 'Isometric' : 'Follow';
     sv.fps.textContent = Math.round(frames / statT) + ' fps / ' + Math.round(steps / statT) + ' Hz';

@@ -1,5 +1,5 @@
 // Regression check: loads index.html in headless Chromium, drives the game with a fixed script
-// (walk, dribble, every pass, every shot mode, a poke, test shots, a drop test) using seeded
+// (walk, dribble, every pass, every shot mode, a poke, test shots, a drop test, the defender, sprint and protect) using seeded
 // randomness, and compares positions, score and the session log with tools/baseline.txt.
 //
 //   npm install            (once)
@@ -53,6 +53,21 @@ const SCRIPT = async () => {
   const H = D.hoopFor(pos().x); let st = stick(H.x - pos().x, H.z - pos().z); D.sim(240, st[0], st[1]); snapD('drive into defender (poked)');
   D.recallBall(); D.sim(240, 0, 0); st = stick(0, 1); D.sim(240, st[0], st[1]); snapD('dribble sideways');
   D.sim(120, 0, 0); st = stick(D.mate.x - pos().x, D.mate.z - pos().z); D.sim(1, st[0], st[1], { pass: true }); D.sim(300, 0, 0); snapD('pass to teammate');
+  // STANCE: jog, sprint (R2) and back to a jog, then the protect stance (L2) shielding the dribble from the defender
+  if (D.stance) {
+    const snapS = tag => { snapD(tag); out[out.length - 1] += ' stance ' + D.stance.mode + ' speed ' + Math.hypot(D.pl.vx, D.pl.vz).toFixed(4) + ' yaw ' + D.pl.yaw.toFixed(4); };
+    D.defSetOn(false, true); D.recallBall(); D.sim(240, 0, 0);
+    st = stick(-1, 0); D.sim(120, st[0], st[1]); snapS('jog');
+    D.sim(120, st[0], st[1], null, { sprint: true }); snapS('sprint');
+    st = stick(0, 1); D.sim(30, st[0], st[1], null, { sprint: true }); snapS('sprint cut');
+    D.sim(60, st[0], st[1]); snapS('back to jog');
+    D.sim(120, 0, 0);
+    D.defSetOn(true); D.recallBall(); D.sim(240, 0, 0); D.sim(30, 0.3, 0);
+    D.sim(120, 0, 0, null, { protect: true }); snapS('protect');
+    const dp = D.defBody.translation(), pp = pos(); st = stick(dp.x - pp.x, dp.z - pp.z);
+    D.sim(240, st[0], st[1], null, { protect: true }); snapS('protect backing in');
+    D.sim(60, 0, 0); snapS('protect released');
+  }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
 const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l => !/Physics engine ready|Page opened|Screen \d/.test(l)).join('\n');

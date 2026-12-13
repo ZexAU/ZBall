@@ -110,7 +110,7 @@ function stepBallControl(dt) {
   // jumping ends the dribble: the ball is gathered to the chest (no bouncing it in mid-air)
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
   if (ctl.state === 'held') {
-    springTo(anchorWorld('hold', p, pl.yaw), 30);
+    springTo(anchorWorld(playerHoldAnchor(), p, pl.yaw), 30);
     if (P.autoDribble && moving && pl.grounded && ctl.t > 0.15) {
       setState('dribble', 'started moving');
       // carry the ball to the dribble hand, then push
@@ -120,7 +120,7 @@ function stepBallControl(dt) {
   }
   // dribbling
   const b = ballBody.translation(), v = ballBody.linvel(), r = P.ballRadius;
-  const hand = anchorWorld('dribble', p, pl.yaw);
+  const hand = anchorWorld(playerDribbleAnchor(), p, pl.yaw);
   const miss = Math.hypot(b.x - hand.x, b.z - hand.z);
   if (ctl.phase === 'hand') {
     ballBody.setGravityScale(0, true);

@@ -10,7 +10,7 @@ import GUI from 'lil-gui';
 
 export const FILES = [
   'core', 'tuning', 'shotmodel', 'shotmap', 'input', 'scene', 'physics', 'hoop', 'ball', 'player',
-  'handling', 'dribble', 'passing', 'shooting', 'teammate', 'defender', 'scoring',
+  'handling', 'stance', 'dribble', 'passing', 'shooting', 'teammate', 'defender', 'scoring',
   'ui', 'camera', 'mouse', 'panel', 'loop', 'main'
 ];
 

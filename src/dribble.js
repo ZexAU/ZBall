@@ -5,7 +5,7 @@
 function dribblePush() {
   const g = P.gravity, r = P.ballRadius, e = Math.max(0.2, P.restitution);
   const b = ballBody.translation(), p = playerBody.translation();
-  const hand = anchorWorld('dribble', p, pl.yaw);
+  const hand = anchorWorld(playerDribbleAnchor(), p, pl.yaw);
   const h = Math.max(0.01, b.y - r);                         // fall distance to floor contact
   const rise = Math.max(0.05, hand.y - r);                   // rise needed after the bounce
   const vu = Math.sqrt(2 * g * rise) * P.dribbleReturn;      // speed needed leaving the floor
