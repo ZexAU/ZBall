@@ -35,6 +35,29 @@ const DEFAULTS = {
   protectHeight: 0.7,   // m dribble hand height while protecting (lower and tighter)
   protectShield: 0.1,   // m: the body shields the ball when the line from the defender to the ball passes within body radius plus this
   protectPokeTime: 2.5, // poke time is multiplied by this while protecting and the ball is not shielded
+  // STANCE (src/stance.js, docs/stance-and-movement.md): facing separate from movement
+  stanceOn: true,       // guarded (defender on you within stanceRange) and not sprinting: face the basket and slide
+  stanceRange: 4,       // m: a defender this close puts you in the square stance
+  stanceOpenAngle: 110, // °: square, holding the stick further than this from the basket ...
+  stanceOpenTime: 0.3,  // s ... for this long opens the hips to run without R2
+  moveSide: 0.65,       // share of top speed moving sideways to your facing (a slide: shuffle tests put it near half of a sprint)
+  moveBack: 0.7,        // share of top speed moving away from your facing (a backpedal: about 70% of forward running)
+  hipTurnRate: 540,     // °/s the hips turn while square (and the defender's)
+  hipTurnSpeedLoss: 0.6,// share of that turn rate lost at sprint speed: fast bodies turn wide
+  plantAngle: 100,      // °: a change of direction sharper than this at speed must stop first
+  plantSpeed: 2,        // m/s: below this, changes of direction need no plant
+  plantTime: 0.08,      // s the feet are down braking before going the new way
+  controlDribbleHeight: 0.75, // m hand height of the low control dribble while square
+  controlDribbleForward: 0.25,// m in front of the body for the control dribble
+  offArmShield: 0.05,   // m: the ball is shielded from a poke when the line from the defender to it passes this close to your body edge (-1 = off)
+  // DRIBBLE MOVES: right stick flicks
+  flickWindow: 0.1,     // s: a right-stick tilt that comes back within this is a dribble move; held longer it is a shot
+  moveLow: 0.6,         // m hand height through a crossover, between the legs and in-and-out
+  crossCost: 0.1,       // share of top speed lost during a crossover or in-and-out
+  legsCost: 0.25,       // ... between the legs
+  behindCost: 0.15,     // ... behind the back
+  hesiSpeed: 0.35,      // share of top speed kept during a hesitation
+  hesiHold: 0.2,        // s the hand holds the ball on a hesitation before pushing it
   walkFraction: 0.45,   // Shift walk speed (keyboard stand-in for a half-tilted stick)
   accel: 38,            // m/s² speeding up
   decel: 50,            // m/s² stopping / reversing
@@ -131,6 +154,10 @@ const DEFAULTS = {
   defOn: true,          // one defender guards the ball handler
   defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre
   defSpeed: 5.5,        // m/s defender top speed
+  defSide: 0.65,        // share of defender top speed sliding sideways while square to the ball handler
+  defBack: 0.7,         // share of defender top speed backpedalling while square
+  defOpenDist: 1.2,     // m from its guard spot in a direction its hips don't face: the defender opens up and runs
+  defSquareDist: 0.6,   // m: back this close to the guard spot, it squares up again
   defAccel: 30,         // m/s² defender speeding up and stopping
   defReaction: 0.2,     // s the defender runs behind: they move to where you were this long ago, and jump this long after your shot starts
   defPreset: 'average', // which build the defender started from (Defender folder): small, average, big, elite

@@ -4,6 +4,7 @@
 // The push: real ballistic maths so the bounce returns to where the hand will be, at hand height.
 function dribblePush() {
   const g = P.gravity, r = P.ballRadius, e = Math.max(0.2, P.restitution);
+  movePushed();                                              // a dribble move: the ball now goes to the catching hand
   const b = ballBody.translation(), p = playerBody.translation();
   const hand = anchorWorld(playerDribbleAnchor(), p, pl.yaw);
   const h = Math.max(0.01, b.y - r);                         // fall distance to floor contact

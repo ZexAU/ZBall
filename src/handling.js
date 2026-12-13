@@ -34,7 +34,7 @@ function setState(st, why) {
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
   ballBody.setGravityScale(st === 'held' || st === 'mate' ? 0 : 1, true);
-  if (st !== 'dribble') { ctl.pushes = 0; ctl.periods = []; ctl.maxMiss = 0; ctl.rhythm = 0; }
+  if (st !== 'dribble') { if (ctl.move) log('MOVE', MOVES[ctl.move.type].label + ' cut short: ' + st); ctl.move = null; ctl.pushes = 0; ctl.periods = []; ctl.maxMiss = 0; ctl.rhythm = 0; }
 }
 function springTo(target, stiff) {
   const b = ballBody.translation();
@@ -58,7 +58,7 @@ function knockLoose(impulse, reason) {
 }
 
 let handleInput = {};
-const stickShot = { held: false, x: 0, y: 0 };
+const stickShot = { held: false, x: 0, y: 0, t0: null, flick: null };   // t0: first tilt of a shot that waited out the flick window
 function stepBallControl(dt) {
   simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt);
   const inp = handleInput; handleInput = {};
@@ -101,7 +101,14 @@ function stepBallControl(dt) {
       } else { log('INPUT', 'Buffered ' + bf.kind + ' from ' + ms + ': done on the catch'); return bf.kind === 'shoot' ? requestShot() : requestPass(bf.kind === 'pass' ? 'chest' : bf.kind); }
     } else log('INPUT', 'Buffered ' + bf.kind + ' expired (' + (age * 1000).toFixed(0) + ' ms before the catch, window ' + (P.inputBuffer * 1000).toFixed(0) + ' ms)');
   }
-  if (inp.stickShot) return requestShot(null, true);
+  if (inp.stickShot) {
+    requestShot(null, true);
+    // a right-stick hold that outlasted the flick window: the meter counts from the first tilt, so the grade depends on hold time only
+    if (stickShot.t0 != null && ctl.pending) { ctl.pending.start = stickShot.t0; log('SHOT', 'Right stick held past the flick window: shot starts ' + ((simTime - stickShot.t0) * 1000).toFixed(0) + ' ms after the tilt, meter counted from the tilt'); }
+    stickShot.t0 = null;
+    return;
+  }
+  if (inp.move) { const f = flickMove(inp.move.x, inp.move.y); requestMove(f.type, 'right stick flick ' + (inp.move.ms * 1000).toFixed(0) + ' ms, ' + f.a.toFixed(0) + '° toward the ' + (f.a >= 0 ? 'empty' : 'ball') + ' hand side'); }
   if (inp.shoot) return requestShot();
   if (inp.pass) return requestPass('chest');
   if (inp.bounce) return requestPass('bounce');
@@ -126,7 +133,8 @@ function stepBallControl(dt) {
     ballBody.setGravityScale(0, true);
     springTo(hand, 25);
     const far = Math.hypot(b.x - hand.x, b.y - hand.y, b.z - hand.z);
-    if (ctl.t >= P.handContact && (far < 0.25 || ctl.t > 0.6)) { ballBody.setGravityScale(1, true); dribblePush(); }
+    if (ctl.move && ctl.move.phase === 'wait') moveCaught();
+    if (ctl.t >= moveHold() && (far < 0.25 || ctl.t > 0.6)) { ballBody.setGravityScale(1, true); dribblePush(); }
     return;
   }
   // flight: wait for the bounce, then catch it on the way up
@@ -154,8 +162,8 @@ function stepBallControl(dt) {
     if (reached) {
       ctl.maxMiss = Math.max(ctl.maxMiss, miss);
       if (miss > P.dribbleReach) nearMiss('ball came up ' + miss.toFixed(2) + ' m from the hand');
-      ctl.phase = 'hand'; ctl.t = 0;
-    } else if (v.y <= 0 && b.y - r < 0.05 && Math.abs(v.y) < 0.5) { nearMiss('ball died on the floor, hand scooped it'); ctl.phase = 'hand'; ctl.t = 0; }
+      ctl.phase = 'hand'; ctl.t = 0; moveCaught();
+    } else if (v.y <= 0 && b.y - r < 0.05 && Math.abs(v.y) < 0.5) { nearMiss('ball died on the floor, hand scooped it'); ctl.phase = 'hand'; ctl.t = 0; moveCaught(); }
   }
-  if (ctl.phase === 'flight' && ctl.t > 2.5) { nearMiss('no catch for 2.5 s, hand recovered it'); ctl.phase = 'hand'; ctl.t = 0; }
+  if (ctl.phase === 'flight' && ctl.t > 2.5) { nearMiss('no catch for 2.5 s, hand recovered it'); ctl.phase = 'hand'; ctl.t = 0; moveCaught(); }
 }

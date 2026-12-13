@@ -30,10 +30,10 @@ admin and test tools only.
 
 | On ball | |
 |---|---|
-| Left stick | Jog and dribble |
+| Left stick | Jog and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
-| Right stick | Hold to load a shot, release in the green to shoot |
+| Right stick | Flick for a dribble move (see below). Hold to load a shot, release in the green to shoot |
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
 | L1 / R1 | Bounce pass / lob |
 | Cross | Jump (gathers the ball) |
@@ -84,7 +84,7 @@ src/
   ball.js         ball body, air drag and spin, floor rolling, bounce tracking, reset
   player.js       controlled player: body, movement, jumping, bumping a loose ball
   handling.js     who has the ball, hand anchors, catch buffer, steal hook, per-step handling
-  stance.js       jog, sprint (R2) and protect (L2): speed, turning, facing, hand anchors, poke shielding, approach()
+  stance.js       square, jog, sprint (R2) and protect (L2): facing, speed by direction, plants, ball hand, dribble moves, poke shielding, approach()
   dribble.js      guided dribble push and near-miss logging
   passing.js      chest, bounce and lob passes; release of every throw, shots included
   shooting.js     shot types, drift caps, gather, shot meter, aim and release solver
@@ -181,8 +181,36 @@ log under `STANCE`, and the HUD shows the current stance.
   A held ball stays protected as before.
 - **approach()** returns `{ sprinting, sprintTime, speed, closing, rimDist, airborne }`: the read dunks will use.
   Stances only change on the ground, so a sprinting take-off still reads as a sprint.
-- **Adding a stance** (for example a lateral slide) is one entry in `STANCES` plus a line in `pickStance()` in
-  `src/stance.js`. `stance.hand` is the ball side (+1 right, -1 left) for crossovers.
+- **Adding a stance** is one entry in `STANCES` plus a line in `pickStance()` in `src/stance.js`.
+
+### Square stance, slides and dribble moves
+
+The design and the research behind it are in [docs/stance-and-movement.md](docs/stance-and-movement.md). Every number is a
+slider in the Stance and dribble moves folder (and the Defender folder for its own slide). The log tags are `STANCE`
+and `MOVE`.
+
+- **Square (guarded).** With the defender on you within `stanceRange` (4 m) and no R2, your hips face the basket and
+  turn at `hipTurnRate`, slower at speed. Facing and movement are separate: moving sideways to your facing is a
+  slide at `moveSide` (65%) of top speed, moving away from it a backpedal at `moveBack` (70%). The dribble is low and
+  tight (`controlDribbleHeight`). Holding the stick more than `stanceOpenAngle` (110°) from the basket for
+  `stanceOpenTime` (0.3 s) opens the hips and you jog facing where you go; R2 does it at once.
+- **Plant.** A change of direction sharper than `plantAngle` (100°) above `plantSpeed` (2 m/s) has to stop first:
+  feet down for `plantTime` (80 ms), braking only. The defender pays the same, so a crossover it sees
+  `defReaction` late gains a fixed, repeatable distance.
+- **The defender** slides square to you at `defSide` (65%) of its top speed and backpedals at `defBack` (70%). Left
+  more than `defOpenDist` from its guard spot in a direction its hips don't face, it opens up and runs at full speed,
+  and squares up again within `defSquareDist`.
+- **Ball hand and pokes.** The ball is in one hand (`stance.hand`, shown in the 1 s snapshot) until a move switches it.
+  A poke cannot land while the line from the defender to the ball passes through your body (`offArmShield`), so the
+  hand away from the defender is safe.
+- **Dribble moves (right stick flick).** A tilt that comes back under the shot threshold within `flickWindow`
+  (0.1 s) is a move; held longer it is a shot whose meter counts from the first tilt, so green timing is unchanged
+  and the shot starts about 0.1 s later. The flick's direction on screen, against your facing and ball hand, picks
+  the move: ahead is an in-and-out; toward the empty hand a crossover (forward of 75°), between the legs (to 120°) or
+  behind the back (further back); toward the ball hand or straight back a hesitation. Each move carries the ball
+  along its own path in the hand, then one push to the catching hand, and costs some speed while it runs
+  (`crossCost`, `legsCost`, `behindCost`, `hesiSpeed`). A front crossover passes in front of you, so it is the one a
+  close defender can poke.
 
 ### Plug-in points for more players
 
