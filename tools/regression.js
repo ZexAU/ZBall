@@ -34,6 +34,7 @@ async function open(browser, root, opts) {
   });
   await page.addInitScript(({ freeze }) => {
     let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    window.__reseed = () => { s = 12345; };   // the script restarts the sequence, so objects created at load (three.js ids use Math.random) don't shift it
     try { localStorage.clear(); } catch (e) {}
     if (freeze) window.requestAnimationFrame = () => 0;
   }, { freeze: opts.freeze });
@@ -45,8 +46,10 @@ async function open(browser, root, opts) {
 
 const SCRIPT = async () => {
   const D = window.__demo, out = [];
+  window.__reseed();
   const snap = tag => { const b = D.ballBody.translation(), p = D.playerBody.translation(); out.push(tag + ' ball ' + [b.x, b.y, b.z].map(n => n.toFixed(6)) + ' player ' + [p.x, p.y, p.z].map(n => n.toFixed(6)) + ' ctl ' + D.ctl.state + ' score ' + D.score.makes + '/' + D.score.att + ' mate ' + D.mate.x.toFixed(5) + ',' + D.mate.z.toFixed(5)); };
-  const pos = () => D.playerBody.translation();
+  const pos = () => D.playerBody.translation(), DEF_GUARD = D.P.defGuard;
+  if (D.defSetOn) D.defSetOn(false, true);   // the original script runs without the defender; the defender has its own section at the end
   D.sim(90, 0, 0); snap('idle');
   // walk to the ball until held
   for (let i = 0; i < 300 && D.ctl.state === 'free'; i++) { const b = D.ballBody.translation(), p = pos(); const yaw = D.camYaw(); const dx = b.x - p.x, dz = b.z - p.z; const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; let x = dx * rx + dz * rz, y = dx * fx + dz * fz; const l = Math.hypot(x, y) || 1; D.sim(1, x / l, y / l); }
@@ -70,6 +73,17 @@ const SCRIPT = async () => {
   D.recallBall(); D.sim(200, 0, 0); D.knockLoose({ x: 2, y: 1, z: 0.5 }, 'test'); D.sim(200, 0, 0); snap('poke');
   for (const s of [{ x: 8, z: 0 }, { x: 10, z: 3 }, { x: 6, z: -4 }, { x: -9, z: 1 }, { x: 12.2, z: 0.4 }]) { D.testShot(s); D.sim(500, 0, 0); snap('test shot ' + s.x + ',' + s.z); }
   D.placeBall(1.8, 1.2); D.sim(400, 0, 0); snap('drop test');
+  // DEFENDER: guarding, a contested shot, a block, a dodged and a landed poke, guarding the teammate
+  const snapD = tag => { const t = D.defBody.translation(); snap(tag); out[out.length - 1] += ' def ' + [t.x, t.y, t.z].map(n => n.toFixed(6)); };
+  const stick = (wx, wz) => { const yaw = D.camYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx, x = wx * rx + wz * rz, y = wx * fx + wz * fz, l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+  const green = () => { D.stickShot.held = true; D.sim(1, 0, 0, { stickShot: true }); D.sim(55, 0, 0); D.stickShot.held = false; D.sim(400, 0, 0); };
+  D.defSetOn(true); D.recallBall(); D.sim(240, 0, 0); snapD('defender guards');
+  green(); snapD('contested shot');
+  D.P.defGuard = 1.0; D.recallBall(); D.sim(240, 0, 0); green(); snapD('blocked shot'); D.P.defGuard = DEF_GUARD;
+  D.recallBall(); D.sim(240, 0, 0);
+  const H = D.hoopFor(pos().x); let st = stick(H.x - pos().x, H.z - pos().z); D.sim(240, st[0], st[1]); snapD('drive into defender (poked)');
+  D.recallBall(); D.sim(240, 0, 0); st = stick(0, 1); D.sim(240, st[0], st[1]); snapD('dribble sideways');
+  D.sim(120, 0, 0); st = stick(D.mate.x - pos().x, D.mate.z - pos().z); D.sim(1, st[0], st[1], { pass: true }); D.sim(300, 0, 0); snapD('pass to teammate');
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
 const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l => !/Physics engine ready|Page opened|Screen \d/.test(l)).join('\n');
