@@ -270,7 +270,9 @@ and `MOVE`.
   and the jump in `src/player.js`, which is what the block check compares against.
 - Drift caps in `src/shooting.js` keep shooters' paths predictable for blocks.
 - `src/defender.js` is the model for a second body with a real Rapier capsule, its own
-  character controller and its own per-step update. `src/teammate.js` shows a body without one.
+  character controller and its own per-step update. `src/teammate.js` has the same kind of body
+  (`mateMove`, `mateBallContact`): you, the defender and the teammate all block each other, and loose balls
+  bounce off the teammate when it can't catch them.
 - `G_PLAYER` in `src/physics.js` is the collision group for player bodies.
 
 ## Checking a change

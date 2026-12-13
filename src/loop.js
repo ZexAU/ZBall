@@ -13,6 +13,7 @@ function stepPhysics(dt) {
   stepHoop(dt);
   if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag) ballPlayerContact(); // the hand owns the ball while handling it
   defBallContact();
+  mateBallContact();
   ballFloorEffects(dt);
 }
 

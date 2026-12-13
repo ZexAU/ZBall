@@ -3,7 +3,8 @@
 
 /* ============================================================
    TEAMMATE: walks between random spots, catches passes thrown near
-   them, and passes back when you call for the ball. No collider yet.
+   them, and passes back when you call for the ball. A real Rapier capsule
+   like the defender's: bodies block it and loose balls bounce off it.
    ============================================================ */
 /* CATCH INTENTS: what a receiver does with their feet while the ball is coming.
    Chosen before the ball arrives (AI decision, or the human's stick), so passes can lead them exactly. */
@@ -36,6 +37,12 @@ const mateRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE
 mateRing.rotation.x = -Math.PI / 2; mateRing.renderOrder = 1; scene.add(mateRing);
 const mateHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), handMesh.material); mateHand.castShadow = true; scene.add(mateHand);
 const matePos = () => ({ x: mate.x, y: FEET, z: mate.z });     // same body as the player: centre sits FEET above the floor
+// BODY: a kinematic capsule with its own character controller, in the player group, so you, the defender and the
+// teammate cannot walk through each other. mate.x / mate.z stay the source of truth (a teleport just moves the body).
+const mateBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(mate.x, FEET, mate.z));
+const mateCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), mateBody);
+const mateCC = world.createCharacterController(0.02);
+mateCC.setUp({ x: 0, y: 1, z: 0 }); mateCC.enableSnapToGround(0.2); mateCC.setSlideEnabled(true); mateCC.setApplyImpulsesToDynamicBodies(false);
 function mateFace(x, z) { mate.yaw = Math.atan2(x - mate.x, z - mate.z); }
 function stepMate(dt) {
   mate.px = mate.x; mate.pz = mate.z; mate.pyaw = mate.yaw;
@@ -62,13 +69,16 @@ function stepMate(dt) {
         mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
       }
     }
-    // keep out of your way
+    // keep out of your way: spacing, not a shove. The body blocks for real now, so this only steers the teammate aside,
+    // never faster than its own walking speed.
     const ax = mate.x - pp.x, az = mate.z - pp.z, ad = Math.hypot(ax, az);
-    if (ad < 1.0 && ad > 1e-3) { mate.vx += ax / ad * 3 * dt * 10; mate.vz += az / ad * 3 * dt * 10; }
+    if (ad < 1.0 && ad > 1e-3) {
+      mate.vx += ax / ad * 3 * dt * 10; mate.vz += az / ad * 3 * dt * 10;
+      const sp = Math.hypot(mate.vx, mate.vz); if (sp > P.mateSpeed) { mate.vx *= P.mateSpeed / sp; mate.vz *= P.mateSpeed / sp; }
+    }
     if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   }
-  mate.x = Math.min(Math.max(mate.x + mate.vx * dt, -WALL_X + 0.5), WALL_X - 0.5);
-  mate.z = Math.min(Math.max(mate.z + mate.vz * dt, -WALL_Z + 0.5), WALL_Z - 0.5);
+  mateMove(dt);
 
   if (hasBall) {
     const h = anchorWorld('hold', matePos(), mate.yaw), b = ballBody.translation();
@@ -92,6 +102,41 @@ function stepMate(dt) {
     }
   }
   if (mate.receiving && (ctl.state !== 'free' || simTime - mate.recvT > 3)) { mate.receiving = false; mate.plan = null; }
+}
+// Move the teammate's body by its velocity through its character controller. Like the defender: it does not step into
+// where you already moved this step, and a push out of an overlap never becomes speed (what happened is kept only up
+// to what was asked for).
+function mateMove(dt) {
+  const t = mateBody.translation();
+  if (Math.abs(t.x - mate.x) > 1e-6 || Math.abs(t.z - mate.z) > 1e-6) { mateBody.setTranslation({ x: mate.x, y: FEET, z: mate.z }, true); }
+  mateCC.computeColliderMovement(mateCol, { x: mate.vx * dt, y: 0, z: mate.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
+  const m = { ...mateCC.computedMovement() };
+  { const pn = playerBody.nextTranslation(), ox = mate.x + m.x - pn.x, oz = mate.z + m.z - pn.z, od = Math.hypot(ox, oz), minD = 2 * PR + 0.01;
+    if (od < minD && od > 1e-6) { const into = (m.x * ox + m.z * oz) / od; if (into < 0) { m.x -= into * ox / od; m.z -= into * oz / od; } } }
+  const want = Math.hypot(mate.vx, mate.vz), got = Math.hypot(m.x, m.z) / dt, k = got > want + 1e-6 ? want / got : 1;
+  if (want > 0.5 && got * k < want * 0.5) { const tN = performance.now(); if (!mateMove.t || tN - mateMove.t > 1000) log('MATE', 'Blocked by a body or wall at ' + want.toFixed(2) + ' m/s'); mateMove.t = tN; }
+  mate.vx = m.x / dt * k; mate.vz = m.z / dt * k;
+  mate.x = Math.min(Math.max(mate.x + mate.vx * dt, -WALL_X + 0.5), WALL_X - 0.5);
+  mate.z = Math.min(Math.max(mate.z + mate.vz * dt, -WALL_Z + 0.5), WALL_Z - 0.5);
+  mateBody.setNextKinematicTranslation({ x: mate.x, y: FEET, z: mate.z });
+}
+// LOOSE BALL vs the teammate's body: a capsule from the feet up, bounced with the same rule as the defender's body
+// (bounce bumpBounce relative to the moving body, never driving a floor ball into the floor). A ball in the hands zone
+// is caught first in stepMate, so this only meets balls it cannot catch: during its cooldown or above its reach.
+function mateBallContact() {
+  if (ctl.state !== 'free' || mouse.drag) return;
+  const b = ballBody.translation(), r = P.ballRadius, y0 = PR, y1 = 2 * (PH + PR) - PR;
+  const c = { x: mate.x, y: Math.min(Math.max(b.y, y0), y1), z: mate.z };
+  let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
+  if (d >= minD) return;
+  if (d < 1e-6) { nx = Math.sin(mate.yaw); ny = 0; nz = Math.cos(mate.yaw); } else { nx /= d; ny /= d; nz /= d; }
+  if (ny < 0 && b.y - r < 0.05) { const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; ny = 0; }
+  ballBody.setTranslation({ x: c.x + nx * minD, y: Math.max(r, c.y + ny * minD), z: c.z + nz * minD }, true);
+  const v = ballBody.linvel(), rvn = (v.x - mate.vx) * nx + v.y * ny + (v.z - mate.vz) * nz;
+  if (rvn >= 0) return;
+  const k = -(1 + P.bumpBounce) * rvn;
+  ballBody.setLinvel({ x: v.x + nx * k, y: v.y + ny * k, z: v.z + nz * k }, true);
+  if (-rvn > 0.5) log('BUMP', 'Ball hit the teammate at ' + (-rvn).toFixed(2) + ' m/s');
 }
 // teammate's pass to you: an outcome-first chest pass to your chest, leading you if you're moving
 function mateThrow() {
