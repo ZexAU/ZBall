@@ -66,7 +66,7 @@ function stepPlayer(dt) {
   if (wasG !== pl.grounded) log('PLAYER', pl.grounded ? 'Landed' : 'Left ground');
   const wantH = Math.hypot(pl.vx, pl.vz);
   // what actually happened becomes the velocity (walls stop you dead, no stored speed)
-  pl.vx = m.x / dt; pl.vz = m.z / dt;
+  { const got = Math.hypot(m.x, m.z) / dt, k = got > wantH + 1e-6 ? wantH / got : 1; pl.vx = m.x / dt * k; pl.vz = m.z / dt * k; }   // a push out of an overlap never becomes speed
   if (wantH > 1 && Math.hypot(pl.vx, pl.vz) < wantH * 0.5) { const tN = performance.now(); if (!stepPlayer.blk || tN - stepPlayer.blk > 1000) log('PLAYER', 'Blocked by wall at ' + wantH.toFixed(2) + ' m/s'); stepPlayer.blk = tN; }
   pl.landT = Math.max(0, pl.landT - dt); pl.stompCd = Math.max(0, pl.stompCd - dt);
   if (pl.grounded && !wasG && pl.vy < -1) { pl.landVy = pl.vy; pl.landT = 0.05; }

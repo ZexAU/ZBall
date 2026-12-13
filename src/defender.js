@@ -82,6 +82,7 @@ function closestOnSeg(p, a, b) {
 const defArmUp = () => def.on && ((ctl.pending && ctl.pending.kind === 'shot') || simTime - def.releaseT < P.defBlockWindow || !def.grounded);
 const defTakeoff = () => Math.sqrt(2 * P.gravity * Math.max(0, P.defVertical));   // jump height -> take-off speed
 
+function defClamp(got, want) { const tN = performance.now(); if (!defClamp.t || tN - defClamp.t > 1000) log('DEFEND', 'Body overlap push: ' + got.toFixed(1) + ' m/s kept to ' + want.toFixed(1) + ' m/s'); defClamp.t = tN; }
 function stepDefender(dt) {
   def.px = defBody.translation().x; def.py = defBody.translation().y; def.pz = defBody.translation().z; def.pyaw = def.yaw;
   if (!def.on) return;
@@ -125,11 +126,19 @@ function stepDefender(dt) {
     if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
   }
   defCC.computeColliderMovement(defCol, { x: def.vx * dt, y: def.vy * dt, z: def.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
-  const m = defCC.computedMovement(), wasG = def.grounded;
+  const m = { ...defCC.computedMovement() }, wasG = def.grounded;
+  { // the player has already moved this step: don't step into where they now are (that overlap makes the controller pop us apart)
+    const pn = playerBody.nextTranslation(), ox = t.x + m.x - pn.x, oz = t.z + m.z - pn.z, od = Math.hypot(ox, oz), minD = 2 * PR + 0.01;
+    if (od < minD && od > 1e-6) { const into = (m.x * ox + m.z * oz) / od; if (into < 0) { m.x -= into * ox / od; m.z -= into * oz / od; } } }
   def.grounded = defCC.computedGrounded();
   if (def.vy > 0 && def.grounded && !wasG) def.grounded = false;
   if (def.grounded && !wasG && def.jumped) { def.jumped = false; log('DEFEND', 'Landed'); }
-  def.vx = m.x / dt; def.vz = m.z / dt; if (def.grounded && def.vy < 0) def.vy = 0;
+  // What actually happened becomes the velocity, but never faster than asked for: when two capsules overlap, the
+  // controller pushes them apart in one step, and that push must not turn into speed (it used to launch the defender).
+  { const want = Math.hypot(def.vx, def.vz), got = Math.hypot(m.x, m.z) / dt, k = got > want + 1e-6 ? want / got : 1;
+    if (k < 0.5 && got > 1) defClamp(got, want);
+    def.vx = m.x / dt * k; def.vz = m.z / dt * k; }
+  if (def.grounded && def.vy < 0) def.vy = 0;
   defBody.setNextKinematicTranslation({ x: t.x + m.x, y: t.y + m.y, z: t.z + m.z });
   // face the handler as last seen (on the ground only: a jump keeps its facing)
   if (def.grounded) { const target = Math.atan2(seen.x - t.x, seen.z - t.z); let dy = target - def.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); def.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
@@ -146,6 +155,7 @@ function stepDefender(dt) {
         log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m) -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
         knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke');
         def.pokeT = 0; def.pokeCd = P.defPokeCooldown;
+        log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
       }
     } else {
       if (def.pokeT >= P.defPokeTime * 0.4) log('DEFEND', 'Poke dodged: ball left the reach after ' + (def.pokeT * 1000).toFixed(0) + ' of ' + (P.defPokeTime * 1000).toFixed(0) + ' ms, closest ' + def.pokeMin.toFixed(2) + ' m');

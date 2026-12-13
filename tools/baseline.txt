@@ -23,9 +23,9 @@ drop test ball 7.143540,0.233202,-2.473208 player 6.056831,0.969525,-2.982190 ct
 defender guards ball 6.437182,1.199526,-2.804046 player 6.056831,0.969525,-2.982190 ctl held score 7/8 mate -3.73643,4.41541 def 7.234099,0.969987,-2.430793
 contested shot ball 11.914216,2.106729,0.947688 player 6.056831,0.969525,-2.982190 ctl free score 7/9 mate -5.60207,3.80249 def 7.250376,0.969500,-2.423107
 blocked shot ball -5.375706,0.372442,-8.395092 player 6.056831,0.969525,-2.982190 ctl free score 7/10 mate -7.94799,0.42303 def 6.974684,0.969506,-2.552295
-drive into defender (poked) ball 6.431372,0.385427,2.435096 player 3.465475,0.969760,9.179781 ctl free score 7/10 mate 0.62822,-1.54871 def -3.955350,0.969767,8.853539
-dribble sideways ball 3.837885,0.107541,9.380176 player 3.564699,0.969972,9.179906 ctl dribble score 7/10 mate 9.20448,-3.52046 def 4.485669,0.969640,8.244036
-pass to teammate ball 8.597577,0.325937,-8.840908 player 3.565861,0.969659,9.177536 ctl free score 7/10 mate 9.86557,-3.67245 def 4.485669,0.969640,8.244036
+drive into defender (poked) ball 6.422446,0.385226,2.416290 player 10.728171,0.969482,-1.978194 ctl free score 7/10 mate 0.62822,-1.54871 def 11.215591,0.969767,-1.587706
+dribble sideways ball 10.317375,0.379443,9.277549 player 10.737368,0.969422,9.179902 ctl dribble score 7/10 mate 9.20448,-3.52046 def 11.026093,0.968962,6.191395
+pass to teammate ball -1.909248,0.706286,-0.413012 player 10.737189,0.969422,9.177269 ctl free score 7/10 mate 9.86557,-3.67245 def 10.971820,0.969343,7.917295
 ---LOG---
 BALL   Placed at height 1.00 m, 1.0 m ahead of player
 SYS    Demo started. Tuning: {"gravity":9.81,"hz":120,"timeScale":1,"ballRadius":0.12,"ballMass":0.62,"restitution":0.78,"ballFriction":0.6,"airDrag":0.013,"magnus":0.002,"spinDamping":0.05,"rollResistance":0.25,"floorSpinFriction":1.5,"maxSpeed":6.5,"walkFraction":0.45,"accel":38,"decel":50,"airControl":0.3,"turnRate":16,"jumpSpeed":4.6,"fallMultiplier":1.6,"coyoteTime":0.1,"bumpBounce":0.35,"bumpPush":1,"bumpGrip":0.3,"dribbleHeight":0.95,"dribbleSide":0.42,"dribbleForward":0.35,"dribbleReturn":1.08,"dribbleSteer":1,"dribbleReach":1,"airSteer":8,"handContact":0.07,"dribbleSpeedMult":0.9,"autoDribble":true,"pickupRange":0.5,"pickupHeight":1.5,"pickupCooldown":0.6,"shotRange":6,"shotAngleNear":58,"shotAngleFar":49,"shotMinEntry":42,"shotMaxApex":5.6,"shotSpin":19,"shotJumpScale":1,"shotReleaseAt":0.85,"shotCarry":1,"shotInherit":0,"passSpeed":13,"passRange":7,"passArc":0.05,"passSpin":14,"passInherit":0,"passWindup":0.07,"bounceSpeed":9,"bounceAt":0.62,"bounceArrive":0.75,"bounceSpin":-20,"bounceGrip":0.5,"lobSpeed":4,"lobLift":6.5,"lobBackspin":18,"shotMode":"stick","meterFill":0.6,"meterGreenAt":0.8,"meterGreenSize":0.12,"meterFalloff":0.3,"meterMiss":0.35,"vertPenalty":0,"inputBuffer":0.25,"driftAway":1.2,"driftSide":1.8,"driftToward":2.5,"gatherWindow":0.12,"driftPenalty":0.06,"shotQuality":0.7,"shotAimDepth":0.03,"rimBounce":0.7,"rimGrip":0.5,"boardBounce":0.85,"boardGrip":0.35,"netDrag":5,"rimFlex":1,"mateIntent":"auto","mateSpeed":2.2,"mateCatch":0.65,"mateReaction":0.25,"mateLead":1,"passAssist":70,"defOn":true,"defGuard":1.3,"defSpeed":5.5,"defAccel":30,"defReaction":0.2,"defHeight":1.95,"defWingspan":2.05,"defBlock":70,"defJumps":"auto","defArmLean":0.35,"defVertical":0.8,"defLunge":1,"defBlockRange":2.5,"defBlockWindow":0.6,"defBlockBounce":0.4,"defSwat":2,"defSwatAngle":35,"defContest":0.35,"defContestClose":0.5,"defContestRange":2.6,"defContestLowHand":0.35,"defContestHandFade":0.8,"defContestStand":0.65,"defContestLate":0.3,"defContestAngle":100,"defPokeReach":0.8,"defPokeTime":0.25,"defPokeForce":3.5,"defPokeCooldown":1.5,"shotStick":0.55,"isoZoom":13,"isoPitch":35.26,"followDist":7.5,"followHeight":3.6,"camSmooth":7,"heightBlob":false,"ballBias":0.25}
@@ -222,20 +222,22 @@ BALL   Floor bounce #1: in 6.59 m/s, out 5.13 m/s
 HANDLE free -> held (auto pickup 0.47 m away, ball 1.01 m high)
 HANDLE held -> dribble (started moving)
 PLAYER Blocked by wall at 5.85 m/s
+DEFEND Body overlap push: 1.3 m/s kept to 0.5 m/s
 DEFEND Poke: the dribble stayed within 0.80 m for 258 ms (closest 0.42 m) -> knocked loose at 3.5 m/s
 HANDLE dribble -> free (knocked loose: defender poke)
 LOOSE  Ball knocked loose (defender poke), impulse 2.27 N·s
-BALL   Bounce peak 1.530 m (top of ball)
+DEFEND Ball loose: the defender stays on you at normal speed and never chases the ball
+BALL   Bounce peak 1.531 m (top of ball)
 BALL   Floor bounce #3: in 4.93 m/s, out 3.84 m/s
 BALL   Bounce peak 0.961 m (top of ball)
-ADMIN  Recall to 3.74,9.31 (7.38 m, flight 1.22 s)
-HANDLE free -> held (auto pickup 0.46 m away, ball 0.14 m high)
+ADMIN  Recall to 11.01,-2.09 (6.43 m, flight 1.18 s)
+HANDLE free -> held (auto pickup 0.49 m away, ball 0.62 m high)
 HANDLE held -> dribble (started moving)
-PASS   Passing to teammate: intent continue, they move 0.00 m during the 1.25 s flight, meeting point 14.3 m away
+PASS   Passing to teammate: intent continue, they move 0.00 m during the 1.08 s flight, meeting point 12.9 m away
 HANDLE dribble -> free (chest pass)
-PASS   Chest pass from 1.20 m high: 13.00 m/s at 26.9°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
-DEFEND Ball hit the defender's body at 1.59 m/s
-PASS   Chest pass first hit the floor 13.47 m away after 1.37 s
-BALL   Floor bounce #1: in 6.79 m/s, out 5.28 m/s
-BALL   Bounce peak 1.520 m (top of ball)
-BALL   Floor bounce #2: in 5.00 m/s, out 3.90 m/s
+PASS   Chest pass from 1.20 m high: 13.00 m/s at 23.2°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+DEFEND Ball hit the defender's body at 6.86 m/s
+PASS   Chest pass first hit the floor 10.74 m away after 1.23 s
+BALL   Floor bounce #1: in 6.41 m/s, out 4.99 m/s
+BALL   Bounce peak 1.392 m (top of ball)
+BALL   Floor bounce #2: in 4.79 m/s, out 3.73 m/s
