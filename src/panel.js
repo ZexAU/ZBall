@@ -158,8 +158,21 @@ add(fDef, 'defGuard', 0.65, 4, 0.05, 'Guard distance (m)', 'How far in front of 
 add(fDef, 'defSpeed', 0, 10, 0.1, 'Top speed (m/s)', 'Defender top speed. Yours is ' + DEFAULTS.jogSpeed + ' jogging and ' + DEFAULTS.sprintSpeed + ' sprinting by default.');
 add(fDef, 'defAccel', 1, 150, 1, 'Acceleration', 'How fast the defender speeds up and stops (m/s²).');
 add(fDef, 'defReaction', 0, 1, 0.01, 'Reaction time (s)', 'The defender moves to where you were this long ago, and jumps this long after your shot starts.');
+// Defender builds: one pick sets height, wingspan, jump and block rating together. Each stays a slider afterwards.
+const DEF_PRESETS = {
+  small:   { label: 'Small guard', defHeight: 1.85, defWingspan: 1.93, defVertical: 0.75, defBlock: 50 },
+  average: { label: 'Average wing', defHeight: 1.98, defWingspan: 2.06, defVertical: 0.70, defBlock: 50 },
+  big:     { label: 'Big', defHeight: 2.11, defWingspan: 2.24, defVertical: 0.65, defBlock: 85 },
+  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defVertical: 0.75, defBlock: 99 },
+};
+fDef.add(P, 'defPreset', Object.fromEntries(Object.entries(DEF_PRESETS).map(([k, v]) => [v.label, k]))).name('Defender build').onFinishChange(v => {
+  const b = DEF_PRESETS[v]; if (!b) return;
+  for (const k of ['defHeight', 'defWingspan', 'defVertical', 'defBlock']) P[k] = b[k];
+  for (const c of gui.controllersRecursive()) c.updateDisplay();
+  log('TUNE', 'Defender build: ' + b.label + ' (height ' + b.defHeight + ' m, wingspan ' + b.defWingspan + ' m, jump ' + b.defVertical + ' m, block ' + b.defBlock + ')'); save();
+}).domElement.title = 'Sets height, wingspan, jump height and block rating to a typical build. You can still adjust each one below.';
 add(fDef, 'defHeight', 1.5, 2.3, 0.01, 'Height (m)', 'Defender height: the body the ball can hit.');
-add(fDef, 'defWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. With height it sets standing reach: 0.5 x height + 0.79 x wingspan (1.95 m and 2.05 m give 2.6 m).');
+add(fDef, 'defWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. With height it sets standing reach: 0.5 x height + 0.79 x wingspan (1.98 m and 2.06 m give 2.62 m).');
 add(fDef, 'defBlock', 0, 99, 1, 'Block rating', 'Bigger blocking hand (6 cm at 0 up to 12 cm at 99) and a stronger contest (half at 0, full at 99).');
 fDef.add(P, 'defJumps', { 'Auto (jumps at shots within range)': 'auto', 'Always jumps': 'always', 'Never jumps (hand up)': 'never' }).name('Jumps at shots').onFinishChange(v => { log('TUNE', 'Defender jumps: ' + v); save(); }).domElement.title = 'Whether the defender jumps at a shot or stays down with a hand up. Staying down never blocks a jump shot and contests less.';
 add(fDef, 'defArmLean', 0, 0.8, 0.01, 'Hand out in front (m)', 'How far in front of the body the raised hand reaches.');

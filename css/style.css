@@ -22,6 +22,9 @@ canvas#c{display:block;width:100vw;height:100vh;outline:none;touch-action:none}
 #help.min{width:auto}
 #help.min .cols{display:none}
 #meter{position:fixed;left:0;top:0;width:18px;height:92px;box-shadow:0 0 0 2px rgba(10,20,22,.85),0 2px 8px rgba(0,0,0,.5);display:none;pointer-events:none;background:rgba(10,20,22,.75);border:2px solid #fbf7ef;border-radius:3px;overflow:hidden}
+#shotcall{position:fixed;left:0;top:0;display:none;pointer-events:none;padding:4px 10px 5px;background:rgba(10,20,22,.85);border-radius:4px;color:#fbf7ef;line-height:1.15;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#shotcall b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+#shotcall span{display:block;font-size:13px;opacity:.9}
 #meter .g{position:absolute;left:0;right:0;background:#2fd26e}
 #meter .f{position:absolute;left:0;right:0;bottom:0;background:#fbf7ef;opacity:.85}
 #score{position:fixed;left:50%;top:52px;transform:translateX(-50%);display:none;padding:4px 14px;background:rgba(10,20,22,.8);border-radius:4px;font-size:20px;font-weight:700;color:#fbf7ef;pointer-events:none;font-variant-numeric:tabular-nums}

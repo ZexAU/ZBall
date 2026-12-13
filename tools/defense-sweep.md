@@ -9,7 +9,7 @@ Each cell: contest 0..1 (make % for a 99 shooter on a green), or BLOCK. The defe
 | Defender | 0.8 m | 1 m | 1.3 m | 1.6 m | 2 m | 2.5 m | 3 m |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Small guard | 0.54 (67%) | 0.54 (67%) | 0.54 (68%) | 0.46 (74%) | 0.36 (81%) | 0.23 (88%) | 0.01 (95%) |
-| Wing (default) | **BLOCK** | 0.75 (46%) | 0.74 (47%) | 0.64 (58%) | 0.49 (72%) | 0.31 (84%) | 0.02 (95%) |
+| Average wing (default) | **BLOCK** | 0.63 (59%) | 0.62 (60%) | 0.53 (69%) | 0.41 (78%) | 0.26 (87%) | 0.02 (95%) |
 | Big | **BLOCK** | **BLOCK** | 0.90 (32%) | 0.77 (44%) | 0.60 (62%) | 0.38 (80%) | 0.03 (94%) |
 | Elite rim protector | **BLOCK** | **BLOCK** | **BLOCK** | 0.84 (37%) | 0.65 (56%) | 0.42 (77%) | 0.04 (94%) |
 
@@ -20,7 +20,7 @@ Each cell: contest 0..1 (make % for a 99 shooter on a green), or BLOCK. The defe
 | Defender | 0.8 m | 1 m | 1.3 m | 1.6 m | 2 m | 2.5 m | 3 m |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Small guard | **BLOCK** | **BLOCK** | 0.65 (57%) | 0.55 (67%) | 0.42 (78%) | 0.25 (87%) | 0.03 (94%) |
-| Wing (default) | **BLOCK** | **BLOCK** | **BLOCK** | 0.65 (57%) | 0.49 (72%) | 0.29 (85%) | 0.04 (94%) |
+| Average wing (default) | **BLOCK** | **BLOCK** | **BLOCK** | 0.55 (66%) | 0.42 (77%) | 0.25 (87%) | 0.03 (94%) |
 | Big | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | 0.54 (67%) | 0.33 (83%) | 0.05 (94%) |
 | Elite rim protector | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | 0.36 (81%) | 0.05 (94%) |
 
@@ -31,7 +31,7 @@ Each cell: contest 0..1 (make % for a 99 shooter on a green), or BLOCK. The defe
 | Defender | 0.8 m | 1 m | 1.3 m | 1.6 m | 2 m | 2.5 m | 3 m |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Small guard | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | 0.41 (78%) | 0.24 (88%) | 0.04 (94%) |
-| Wing (default) | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | 0.28 (86%) | 0.04 (94%) |
+| Average wing (default) | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | 0.24 (88%) | 0.04 (94%) |
 | Big | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | 0.31 (84%) | 0.05 (94%) |
 | Elite rim protector | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | **BLOCK** | 0.05 (94%) |
 
@@ -43,8 +43,8 @@ Same shot. "Down" never jumps and keeps a hand up.
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Small guard, jumps | 0.54 (67%) | 0.54 (67%) | 0.54 (68%) | 0.46 (74%) | 0.36 (81%) | 0.23 (88%) | 0.01 (95%) |
 | Small guard, down | 0.16 (91%) | 0.16 (91%) | 0.14 (91%) | 0.12 (92%) | 0.09 (93%) | 0.05 (94%) | 0.01 (95%) |
-| Wing (default), jumps | **BLOCK** | 0.75 (46%) | 0.74 (47%) | 0.64 (58%) | 0.49 (72%) | 0.31 (84%) | 0.02 (95%) |
-| Wing (default), down | 0.23 (88%) | 0.23 (88%) | 0.20 (89%) | 0.17 (90%) | 0.13 (92%) | 0.07 (93%) | 0.02 (95%) |
+| Average wing (default), jumps | **BLOCK** | 0.63 (59%) | 0.62 (60%) | 0.53 (69%) | 0.41 (78%) | 0.26 (87%) | 0.02 (95%) |
+| Average wing (default), down | 0.20 (89%) | 0.20 (89%) | 0.18 (90%) | 0.15 (91%) | 0.11 (92%) | 0.06 (94%) | 0.02 (95%) |
 | Big, jumps | **BLOCK** | **BLOCK** | 0.90 (32%) | 0.77 (44%) | 0.60 (62%) | 0.38 (80%) | 0.03 (94%) |
 | Big, down | 0.36 (81%) | 0.36 (81%) | 0.32 (84%) | 0.27 (86%) | 0.20 (89%) | 0.12 (92%) | 0.03 (94%) |
 | Elite rim protector, jumps | **BLOCK** | **BLOCK** | **BLOCK** | 0.84 (37%) | 0.65 (56%) | 0.42 (77%) | 0.04 (94%) |
@@ -56,22 +56,22 @@ Reaction time is how long after the shot starts the defender jumps. The ball lea
 
 | Vertical | 0 s | 0.1 s | 0.2 s | 0.3 s | 0.4 s | 0.5 s |
 |---|---:|---:|---:|---:|---:|---:|
-| 0.5 m | 0.64 (58%) | 0.67 (54%) | 0.64 (58%) | 0.53 (68%) | 0.11 (92%) | 0.10 (93%) |
-| 0.65 m | **BLOCK** | **BLOCK** | 0.70 (52%) | 0.57 (65%) | 0.11 (92%) | 0.10 (93%) |
-| 0.8 m | **BLOCK** | **BLOCK** | 0.75 (46%) | 0.59 (62%) | 0.11 (92%) | 0.10 (93%) |
-| 0.95 m | **BLOCK** | **BLOCK** | **BLOCK** | 0.62 (60%) | 0.11 (92%) | 0.10 (93%) |
-| 1.1 m | **BLOCK** | **BLOCK** | **BLOCK** | 0.64 (57%) | 0.11 (92%) | 0.10 (93%) |
+| 0.5 m | 0.56 (66%) | 0.59 (63%) | 0.56 (66%) | 0.47 (74%) | 0.10 (93%) | 0.09 (93%) |
+| 0.65 m | **BLOCK** | **BLOCK** | 0.61 (61%) | 0.50 (71%) | 0.10 (93%) | 0.09 (93%) |
+| 0.8 m | **BLOCK** | **BLOCK** | 0.66 (56%) | 0.52 (69%) | 0.10 (93%) | 0.09 (93%) |
+| 0.95 m | **BLOCK** | **BLOCK** | **BLOCK** | 0.54 (67%) | 0.10 (93%) | 0.09 (93%) |
+| 1.1 m | **BLOCK** | **BLOCK** | **BLOCK** | 0.56 (65%) | 0.10 (93%) | 0.09 (93%) |
 
 ### Shooter height x defender (1.3 m, our jump shot)
 
 A taller shooter releases higher: the release anchor scales with height.
 
-| Shooter | Small guard | Wing (default) | Big | Elite rim protector |
+| Shooter | Small guard | Average wing (default) | Big | Elite rim protector |
 |---|---:|---:|---:|---:|
-| 1.8 m | 0.60 (61%) | 0.81 (40%) | **BLOCK** | **BLOCK** |
-| 1.9 m | 0.54 (68%) | 0.74 (47%) | 0.90 (32%) | **BLOCK** |
-| 2 m | 0.47 (73%) | 0.67 (55%) | 0.85 (37%) | 0.99 (25%) |
-| 2.1 m | 0.40 (78%) | 0.59 (63%) | 0.76 (46%) | 0.96 (27%) |
+| 1.8 m | 0.60 (61%) | 0.68 (54%) | **BLOCK** | **BLOCK** |
+| 1.9 m | 0.54 (68%) | 0.62 (60%) | 0.90 (32%) | **BLOCK** |
+| 2 m | 0.47 (73%) | 0.55 (67%) | 0.85 (37%) | 0.99 (25%) |
+| 2.1 m | 0.40 (78%) | 0.48 (72%) | 0.76 (46%) | 0.96 (27%) |
 
 ### Block margin (cm between ball and hand, our jump shot)
 
@@ -80,6 +80,6 @@ Negative or zero means blocked. Shows how near each case is to a block.
 | Defender | 0.8 m | 1 m | 1.3 m | 1.6 m | 2 m | 2.5 m | 3 m |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Small guard | 12 | 16 | 33 | 50 | 73 | 102 | 213 |
-| Wing (default) | block | 1 | 17 | 34 | 57 | 85 | 201 |
+| Average wing (default) | block | 5 | 22 | 39 | 63 | 92 | 200 |
 | Big | block | block | 7 | 24 | 48 | 78 | 182 |
 | Elite rim protector | block | block | block | 9 | 31 | 60 | 173 |

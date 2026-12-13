@@ -25,7 +25,7 @@ const SWEEP = () => {
   const D = window.__demo, P = D.P, dt = 1 / P.hz, g = P.gravity;
   const BUILDS = [
     { name: 'Small guard', defHeight: 1.85, defWingspan: 1.93, defVertical: 0.75, defBlock: 50 },
-    { name: 'Wing (default)', defHeight: 1.95, defWingspan: 2.05, defVertical: 0.80, defBlock: 70 },
+    { name: 'Average wing (default)', defHeight: 1.98, defWingspan: 2.06, defVertical: 0.70, defBlock: 50 },
     { name: 'Big', defHeight: 2.11, defWingspan: 2.24, defVertical: 0.65, defBlock: 85 },
     { name: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defVertical: 0.75, defBlock: 99 },
   ];
