@@ -307,6 +307,7 @@ Two ways to decide which hand dribbles. Either keeps hands predictable.
 - Each decision is logged: `MOVE: right stick flick 0.07 s up-left -> front crossover R to L`
   or `SHOT: stick held past the flick window, meter backdated 0.10 s`.
 
+The director wants this slight delay before a shot starts, so it is part of the design, not a cost to minimise.
 `flickWindow` should be tested against real pads: too short and fast flicks become shots, too
 long and the meter's late appearance starts to feel like lag.
 
