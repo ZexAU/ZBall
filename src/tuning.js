@@ -160,12 +160,13 @@ const DEFAULTS = {
   defSquareDist: 0.6,   // m: back this close to the guard spot, it squares up again
   defAccel: 30,         // m/s² defender speeding up and stopping
   defReaction: 0.2,     // s the defender runs behind: they move to where you were this long ago, and jump this long after your shot starts
-  defHeight: 1.95,      // m defender height: the body the ball can hit
-  defWingspan: 2.05,    // m fingertip to fingertip; with height it sets standing reach (0.5 x height + 0.79 x wingspan = 2.6 m)
-  defBlock: 70,         // block rating 0..99: a bigger blocking hand (6 to 12 cm) and a stronger contest (x0.5 to x1)
+  defPreset: 'average', // which build the defender started from (Defender folder): small, average, big, elite
+  defHeight: 1.98,      // m defender height: the body the ball can hit
+  defWingspan: 2.06,    // m fingertip to fingertip; with height it sets standing reach (0.5 x height + 0.79 x wingspan = 2.62 m)
+  defBlock: 50,         // block rating 0..99: a bigger blocking hand (6 to 12 cm) and a stronger contest (x0.5 to x1)
   defJumps: 'auto',     // auto: jumps at shots within defBlockRange | always | never (hand up, stays down)
   defArmLean: 0.35,     // m the raised hand reaches out in front of the body
-  defVertical: 0.8,     // m defender jump height
+  defVertical: 0.7,     // m defender jump height
   defLunge: 1.0,        // m/s most the block jump carries toward the shooter (never into them)
   defBlockRange: 2.5,   // m: the defender jumps only at shots started within this distance (0 = never jumps)
   defBlockWindow: 0.6,  // s after release the raised hand can still block

@@ -22,6 +22,7 @@ function endShot(made, why) {
   if (made) { score.makes++; score.streak++; } else score.streak = 0;
   const tag = t.kind === 'free' ? t.src + ': ' : '';
   log(made ? 'MAKE' : 'MISS', tag + type + ' from ' + t.dist.toFixed(1) + ' m' + (t.crossed ? ', entry angle ' + t.entry.toFixed(0) + '°, ' + t.cross.toFixed(2) + ' m off centre at the rim' : ', closest ' + t.closest.toFixed(2) + ' m from rim centre') + ', rim touches ' + t.rim + (t.board ? ', hit board' : '') + (why ? ' (' + why + ')' : '') + ' | ' + score.makes + '/' + score.att);
+  if (t.planned !== undefined) shotCallResult(made, why);
   if (t.planned !== undefined && t.planned !== made && why !== 'blocked' && why !== 'ball caught') log('WARN', 'Shot was rolled as a ' + (t.planned ? 'make' : 'miss') + ' but the physics ' + (made ? 'made' : 'missed') + ' it: the make map is out of date for this spot or tuning (run npm run calibrate)');
   toast(tag + (made ? type + '!' : type)); updateScore();
 }

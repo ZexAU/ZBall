@@ -89,7 +89,28 @@ function gradeMeter(m, how) {
 }
 const meterEl = document.getElementById('meter'), meterG = meterEl.querySelector('.g'), meterF = meterEl.querySelector('.f');
 const _mv = new THREE.Vector3();
+// SHOT CALL-OUT: the make chance next to the shooter from release until shortly after the result.
+const callEl = document.getElementById('shotcall'), callB = callEl.querySelector('b'), callS = callEl.querySelector('span');
+let shotCall = null;   // { pct, why, color, result, until }
+function showShotCall(ch, meter, contest) {
+  const timing = meter.result === 'green' ? 'Green' : meter.result === 'early' ? 'Early' : meter.result === 'late' ? 'Late' : 'Shot';
+  const bits = [timing];
+  if (contest > 0.02) bits.push('contest ' + contest.toFixed(2));
+  for (const q of ch.parts) if (/^deep|^drift|rating/.test(q.why)) bits.push(q.why.split(' (')[0]);
+  shotCall = { pct: Math.round(ch.p * 100) + '%', why: bits.join(' · '), color: meter.result === 'green' ? '#2fd26e' : '#ffb04a', result: null, until: Infinity };
+}
+function shotCallResult(made, why) { if (!shotCall || shotCall.result) return; shotCall.result = made ? 'MAKE' : why === 'blocked' ? 'BLOCKED' : 'MISS'; shotCall.until = performance.now() + 1800; }
+function updateShotCall(pp) {
+  if (!shotCall || performance.now() > shotCall.until) { callEl.style.display = 'none'; return; }
+  _mv.set(pp.x, 0, pp.z).project(activeCam);
+  callEl.style.display = 'block';
+  callEl.style.transform = 'translate(' + ((_mv.x * 0.5 + 0.5) * innerWidth + 66).toFixed(0) + 'px,' + ((-_mv.y * 0.5 + 0.5) * innerHeight - 78).toFixed(0) + 'px)';
+  callB.textContent = shotCall.pct + (shotCall.result ? ' ' + shotCall.result : '');
+  callB.style.color = shotCall.result ? (shotCall.result === 'MAKE' ? '#2fd26e' : '#ff5a1f') : shotCall.color;
+  callS.textContent = shotCall.why;
+}
 function updateMeter(pp) {
+  updateShotCall(pp);
   const pd = ctl.pending, live = pd && pd.kind === 'shot' && pd.meter !== undefined && pd.held;
   const show = live ? { m: Math.min(1, pd.meter), result: null } : meterShow && performance.now() < meterShow.until ? meterShow : null;
   if (!show) { meterEl.style.display = 'none'; return; }
@@ -118,6 +139,7 @@ function modelShotAim(from) {
   const ch = makeChance({ dist: rr.d, three: rr.three, ratings: shooterRatings(pl), meter, contest: shotContest, drift: ns ? ns.drift : 0 }, P);
   const roll = Math.random(), made = roll < ch.p;
   const f = spotFrame(from, H), pa = planAim(SHOT_MAP, { d: f.d, ang: f.ang, h: from.y }, made, meter, P.shotAimDepth, Math.random);
+  showShotCall(ch, meter, shotContest);
   log('SHOT', 'Chance (' + (rr.three ? 'three' : rr.range) + ' from ' + rr.d.toFixed(1) + ' m): ' + explainChance(ch) + ' | roll ' + roll.toFixed(2) + ': ' + (made ? 'MAKE' : 'MISS') + (pa ? ', aim picked from the ' + pa.maps.join(' / ') + ' map' + (pa.maps.length > 1 ? 's' : '') : ''));
   if (!pa) {
     log('WARN', 'No measured aim point for a ' + (made ? 'make' : 'miss') + ' from ' + f.d.toFixed(1) + ' m, ' + f.ang.toFixed(0) + '°, ' + from.y.toFixed(2) + ' m high: using the spread aim instead');

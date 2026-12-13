@@ -150,6 +150,17 @@ green is harder to hit as well as less likely to drop.
 | Wing, stays down | 2 m | 0.13 | 92% | 91% | 83% | 69% | 55% |
 | Wing, stays down | 1.3 m | 0.20 | 89% | 89% | 78% | 61% | 48% |
 
+**In play (13 December 2026).** The director found most greens missing. The cause was the
+defender: it guards 1.3 m in front and jumps at every shot, a contest of about 0.8 (block rating
+70), which put a competent shooter's green at about 33%. The default defender is now an average
+wing (1.98 m, 2.06 m wingspan, 0.70 m jump, block rating 50), which contests about 0.67 from the
+same spot: a competent shooter's green against it is about 49%. A "Defender build" pick in the
+panel switches between small guard, average wing, big and elite rim protector. The anchors and the
+contest effect are unchanged.
+
+Right after release the chance is shown beside the shooter (for example "49%" over "Green ·
+contest 0.67"), and the result is added when the shot ends.
+
 ### Where each input comes from
 
 - **Distance and range**: from the release spot to the rim centre; behind the line = three.
