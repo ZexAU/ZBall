@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Court physics demo</title>
+<meta name="claude:search" content="A browser tech demo for a basketball game: a ball and a capsule player on an indoor court with realistic bounce, roll and spin. You play with a gamepad to dribble, shoot jump shots, and throw chest, bounce and lob passes, while tuning every physics value live with sliders and reading debug numbers and a copyable session log. It switches between an isometric arcade view and a 3D follow camera, like a physics sandbox or prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="loading"><div>Loading physics engine…<small id="lmsg">About 4 MB on first load</small></div></div>
+<canvas id="c" tabindex="0"></canvas>
+<div id="hud">
+  <h1>Court physics</h1>
+  <dl>
+    <dt>Ball speed</dt><dd id="s-bs">0.00 m/s</dd>
+    <dt>Ball spin</dt><dd id="s-bw">0 rpm</dd>
+    <dt>Ball state</dt><dd><span id="s-bst" class="tag">-</span></dd>
+    <dt>Ball height</dt><dd id="s-bh">0.00 m</dd>
+    <dt>Last bounce peak</dt><dd id="s-pk">-</dd>
+    <dt>Bounces</dt><dd id="s-bn">0</dd>
+    <dt>Ball control</dt><dd><span id="s-ctl" class="tag">Loose</span></dd>
+    <dt>Dribble rhythm</dt><dd id="s-rh">-</dd>
+    <div class="sep"></div>
+    <dt>Player speed</dt><dd id="s-ps">0.00 m/s</dd>
+    <dt>Player</dt><dd><span id="s-pg" class="tag">-</span></dd>
+    <dt>Input</dt><dd id="s-in">keyboard</dd>
+    <div class="sep"></div>
+    <dt>Camera</dt><dd id="s-cam">Isometric</dd>
+    <dt>Render / physics</dt><dd id="s-fps">-</dd>
+  </dl>
+</div>
+<div id="help">
+  <header><b>Controls</b><button id="helpbtn" type="button" aria-expanded="true">Hide</button></header>
+  <div class="cols">
+    <section>
+      <h2>On ball</h2>
+      <dl>
+        <dt>Left stick</dt><dd>Move / dribble</dd>
+        <dt>Right stick</dt><dd>Hold, release in the green to shoot</dd>
+        <dt>Square</dt><dd>Chest pass</dd>
+        <dt>L1 / R1</dt><dd>Bounce pass / lob</dd>
+        <dt>Cross</dt><dd>Jump (gathers)</dd>
+      </dl>
+      <p id="modeNote" style="margin:4px 0 0;font-size:12px;opacity:.75"></p>
+      <h2>Off ball</h2>
+      <dl>
+        <dt>Left stick</dt><dd>Move, walk into ball</dd>
+        <dt>Square</dt><dd>Call for the ball</dd>
+        <dt>Select</dt><dd>Reset ball</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Admin keys</h2>
+      <dl>
+        <dt>R / T</dt><dd>Reset / drop test</dd>
+        <dt>F / G</dt><dd>Shoot / pass (or call)</dd>
+        <dt>C</dt><dd>Switch camera</dd>
+        <dt>Q E / wheel</dt><dd>Rotate / zoom</dd>
+        <dt>H / L</dt><dd>Panel / log</dd>
+        <dt>V</dt><dd>Speed and spin arrows</dd>
+        <dt>K</dt><dd>Test poke</dd>
+        <dt>Square ×2</dt><dd>Recall the ball to you</dd>
+        <dt>Mouse</dt><dd>Drag to throw, right-click to flick, Shift+right-click to test shot</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="score"></div>
+<div id="meter"><div class="g"></div><div class="f"></div></div>
+<div id="logp" role="dialog" aria-label="Session log">
+  <header><b>Session log</b><button id="logcopy" type="button">Copy log</button><button id="logcopy30" type="button">Copy last 30 s</button><button id="logclear" class="alt" type="button">Clear</button><button id="logclose" class="alt" type="button">Close (L)</button></header>
+  <textarea id="logtxt" readonly spellcheck="false"></textarea>
+  <small>Records your inputs, resets, camera and slider changes, bounces, bumps, a state snapshot every second, and any errors. Copy it and paste it into the chat.</small>
+</div>
+<script>
+// Session log: starts before anything else so load errors are captured too.
+window.__log = (function(){
+  var MAX = 3000, buf = [], t0 = performance.now();
+  function add(type, msg){ buf.push(((performance.now()-t0)/1000).toFixed(2).padStart(8)+'s '+type.padEnd(6)+' '+msg); if(buf.length>MAX) buf.splice(0, buf.length-MAX); }
+  window.addEventListener('error', function(e){ add('ERROR', (e.message||'error')+(e.filename?' @ '+e.filename.split('/').pop()+':'+e.lineno:'')); });
+  window.addEventListener('unhandledrejection', function(e){ add('ERROR', 'Unhandled: '+(e.reason && (e.reason.stack||e.reason.message) || e.reason)); });
+  ['error','warn'].forEach(function(k){ var o=console[k]; console[k]=function(){ try{ add(k==='error'?'ERROR':'WARN', Array.prototype.map.call(arguments, function(a){ return a&&a.message?a.message:String(a); }).join(' ').slice(0,400)); }catch(_){} return o.apply(console, arguments); }; });
+  document.addEventListener('visibilitychange', function(){ add('SYS', 'Tab '+(document.hidden?'hidden':'visible')); });
+  add('SYS', 'Page opened. '+navigator.userAgent);
+  add('SYS', 'Screen '+screen.width+'x'+screen.height+' window '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio);
+  return { age: function(l){ return (performance.now()-t0)/1000 - parseFloat(l); }, add: add, text: function(){ return buf.join('\n'); }, clear: function(){ buf.length=0; t0=performance.now(); add('SYS','Log cleared'); }, size: function(){ return buf.length; } };
+})();
+// If the module scripts can't load (blocked CDN, old browser), say so instead of a blank screen.
+setTimeout(function(){ if(!window.__ready){ var m=document.getElementById('lmsg'); if(m) m.textContent='Still loading. If this stays, the 3D or physics library could not be loaded in this browser.'; } }, 15000);
+window.addEventListener('error', function(e){ var m=document.getElementById('lmsg'); if(m && !window.__ready) m.textContent='Error: '+(e.message||e); });
+</script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs",
+  "lil-gui":"https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.min.js"
+}}
+</script>
+<!-- The game code lives in src/. boot.js loads the libraries, then the src files in order. -->
+<script type="module" src="src/boot.js"></script>
+</body>
+</html>

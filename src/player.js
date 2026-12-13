@@ -1,0 +1,138 @@
+// player.js: The controlled player: capsule mesh, hand marker, debug arrows, kinematic body and character controller, movement and jumping (stepPlayer), and the body bumping a loose ball.
+'use strict';
+
+const PR = 0.3, PH = 0.65;            // player capsule radius and half height (1.9 m tall)
+const player = new THREE.Group(); scene.add(player);
+const body = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), new THREE.MeshStandardMaterial({ color: '#2f5bd3', roughness: 0.55 }));
+body.castShadow = true; player.add(body);
+const nose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
+nose.position.set(0, 0.45, PR); nose.castShadow = true; player.add(nose);
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 40), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.9, depthWrite: false }));
+ring.rotation.x = -Math.PI / 2; ring.renderOrder = 1; scene.add(ring);
+const pointer = new THREE.Mesh(new THREE.CircleGeometry(0.16, 3), ring.material);
+pointer.rotation.x = -Math.PI / 2; pointer.renderOrder = 1; scene.add(pointer);
+
+// Hand: a marker for the active hand anchor. A sprite or 3D model would draw its hand here instead.
+const handMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), new THREE.MeshStandardMaterial({ color: '#f1c7a0', roughness: 0.6 }));
+handMesh.castShadow = true; scene.add(handMesh);
+
+const velArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0xffd23f, 0.15, 0.1);
+const spinArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 1, 0x3fe0ff, 0.15, 0.1);
+velArrow.visible = spinArrow.visible = false;
+scene.add(velArrow, spinArrow);
+
+const playerBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-3, PH + PR + 0.05, 2));
+const playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD)), playerBody);
+const cc = world.createCharacterController(0.02);
+cc.setUp({ x: 0, y: 1, z: 0 });
+cc.enableSnapToGround(0.2);
+cc.setSlideEnabled(true);
+cc.setApplyImpulsesToDynamicBodies(false);
+
+const pl = { vx: 0, vy: 0, vz: 0, yaw: 0, grounded: false, coyote: 0, jumpBuf: 0, landVy: 0, landT: 0, stompCd: 0 };
+
+function stepPlayer(dt) {
+  // camera-relative wish direction
+  const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw); // forward on the floor
+  const rx = -fz, rz = fx;                              // right
+  const top = P.maxSpeed * (ctl.state === 'held' || ctl.state === 'dribble' ? P.dribbleSpeedMult : 1);
+  // shooting: feet plant. No steering while the shot is loading (on the ground you stop, in the air you keep your drift)
+  const shooting = (ctl.pending && ctl.pending.kind === 'shot') || pl.facingLock;   // facing lock lasts until you land
+  const tx = shooting ? 0 : (rx * frameInput.x + fx * frameInput.y) * top;
+  const tz = shooting ? 0 : (rz * frameInput.x + fz * frameInput.y) * top;
+  // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
+  const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
+  const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;
+  let rate = braking ? P.decel : P.accel;
+  if (!pl.grounded) rate *= shooting ? 0 : P.airControl;
+  if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
+
+  // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
+  pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
+  pl.jumpBuf = Math.max(0, pl.jumpBuf - dt);
+  if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = P.jumpSpeed; pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
+    { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
+    if (ctl.state === 'held' || ctl.state === 'dribble') { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot
+    if (ctl.pending && ctl.pending.kind === 'shot') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; ctl.pending.gather = 'gathered'; log('PLAYER', 'Shot gather at take-off: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); } }
+  else if (pl.grounded && pl.vy <= 0) pl.vy = 0;    // snap-to-ground keeps us on the floor; pushing down makes Rapier stall for a step
+  else pl.vy -= P.gravity * (pl.vy < 0 ? P.fallMultiplier : 1) * dt;
+
+  if (pl.capJump) { if (pl.grounded && pl.vy <= 0) pl.capJump = false; else capShotDrift('air', true); }   // the cap holds for the whole jump
+  cc.computeColliderMovement(playerCol, { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, undefined, groups(G_PLAYER, G_WORLD));
+  const m = cc.computedMovement();
+  const wasG = pl.grounded;
+  pl.grounded = cc.computedGrounded();
+  if (pl.vy > 0 && pl.grounded && !wasG) pl.grounded = false; // still rising: not a landing
+  if (wasG !== pl.grounded) log('PLAYER', pl.grounded ? 'Landed' : 'Left ground');
+  const wantH = Math.hypot(pl.vx, pl.vz);
+  // what actually happened becomes the velocity (walls stop you dead, no stored speed)
+  pl.vx = m.x / dt; pl.vz = m.z / dt;
+  if (wantH > 1 && Math.hypot(pl.vx, pl.vz) < wantH * 0.5) { const tN = performance.now(); if (!stepPlayer.blk || tN - stepPlayer.blk > 1000) log('PLAYER', 'Blocked by wall at ' + wantH.toFixed(2) + ' m/s'); stepPlayer.blk = tN; }
+  pl.landT = Math.max(0, pl.landT - dt); pl.stompCd = Math.max(0, pl.stompCd - dt);
+  if (pl.grounded && !wasG && pl.vy < -1) { pl.landVy = pl.vy; pl.landT = 0.05; }
+  if (pl.grounded && pl.vy < 0) pl.vy = 0;
+  const p = playerBody.translation();
+  playerBody.setNextKinematicTranslation({ x: p.x + m.x, y: p.y + m.y, z: p.z + m.z });
+
+  const sp = Math.hypot(pl.vx, pl.vz);
+  // shot types can lock facing: the normal jump shot stays squared to the basket from wind-up until landing
+  const pend = ctl.pending, st = pend && pend.kind === 'shot' ? SHOT_TYPES[pend.shotType || 'jumper'] : null;
+  if (pl.facingLock && pl.grounded && !pend) pl.facingLock = false;
+  const locked = (st && st.lockFacing) || pl.facingLock;
+  if (sp > 0.25 && !locked) {
+    const target = Math.atan2(pl.vx, pl.vz);
+    let d = target - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    pl.yaw += d * (1 - Math.exp(-P.turnRate * dt));
+  }
+}
+
+function ballPlayerContact() {
+  const pp = playerBody.translation(), b = ballBody.translation(), r = P.ballRadius;
+  const cy = Math.min(Math.max(b.y, pp.y - PH), pp.y + PH);
+  let nx = b.x - pp.x, ny = b.y - cy, nz = b.z - pp.z;
+  const d = Math.hypot(nx, ny, nz), minD = PR + r;
+  if (d >= minD) return;
+  if (d < 1e-5) { nx = Math.sin(pl.yaw); ny = 0; nz = Math.cos(pl.yaw); } else { nx /= d; ny /= d; nz /= d; }
+  // A ball on the floor hit from above is pinned between player and floor. The horizontal shove
+  // below uses a flattened normal (no driving it into the floor); the vertical part is the stomp.
+  const nyT = ny, hT = Math.hypot(nx, nz);
+  const pinned = ny < 0 && b.y - r < 0.05;
+  if (pinned) { const h = hT || 1; nx /= h; nz /= h; ny = 0; }
+  const pen = minD - d;
+  const c = { x: b.x + nx * pen, y: Math.max(b.y + ny * pen, r), z: b.z + nz * pen };
+  ballBody.setTranslation(c, true);
+
+  const m = P.ballMass, v = ballBody.linvel(), w = ballBody.angvel();
+  // on the landing step the controller has already zeroed vy, so use the speed we hit with
+  const vyHit = pl.landT > 0 ? Math.min(pl.vy, pl.landVy) : pl.vy;
+  const pvx = pl.vx * P.bumpPush, pvy = vyHit * P.bumpPush, pvz = pl.vz * P.bumpPush;
+
+  // STOMP: vertical closing speed along the true contact normal. The ball squirts out sideways
+  // and the floor throws the downward share back up (scaled by ball bounciness).
+  if (pinned && pl.stompCd <= 0) {
+    const cs = Math.max(0, v.y - pvy) * -nyT;           // closing speed from the vertical motion
+    if (cs > 0.3) {
+      const dn = (1 + P.bumpBounce) * cs;
+      const out = dn * hT, up = dn * -nyT * P.restitution;
+      ballBody.applyImpulse({ x: nx * out * m, y: up * m, z: nz * out * m }, true);
+      pl.stompCd = 0.15;
+      log('BUMP', 'Player landed on ball at ' + (-vyHit).toFixed(2) + ' m/s down: ball out ' + out.toFixed(2) + ' m/s, up ' + up.toFixed(2) + ' m/s');
+    }
+  }
+
+  const rvn = (v.x - pvx) * nx + (v.y - pvy) * ny + (v.z - pvz) * nz;
+  if (rvn >= 0) return;                                // already separating
+  const jn = m * (-(1 + P.bumpBounce) * rvn);          // player acts as infinite mass
+  if (-rvn > 0.5) log('BUMP', 'Player hit ball at ' + (-rvn).toFixed(2) + ' m/s (player ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s across, ' + pl.vy.toFixed(2) + ' m/s vertical)');
+  ballBody.applyImpulse({ x: nx * jn, y: ny * jn, z: nz * jn }, true);
+  // glancing friction at the contact point puts spin on the ball
+  const rcx = -nx * r, rcy = -ny * r, rcz = -nz * r;
+  let cvx = v.x + (w.y * rcz - w.z * rcy) - pvx, cvy = v.y + (w.z * rcx - w.x * rcz) - pvy, cvz = v.z + (w.x * rcy - w.y * rcx) - pvz;
+  const cn = cvx * nx + cvy * ny + cvz * nz;
+  cvx -= cn * nx; cvy -= cn * ny; cvz -= cn * nz;
+  const meff = 0.4 * m;                                // hollow sphere tangential effective mass
+  let jx = -cvx * meff * P.bumpGrip, jy = -cvy * meff * P.bumpGrip, jz = -cvz * meff * P.bumpGrip;
+  const jl = Math.hypot(jx, jy, jz), jmax = 0.8 * jn;
+  if (jl > jmax) { const s = jmax / jl; jx *= s; jy *= s; jz *= s; }
+  ballBody.applyImpulseAtPoint({ x: jx, y: jy, z: jz }, { x: c.x + rcx, y: c.y + rcy, z: c.z + rcz }, true);
+}

@@ -1,0 +1,117 @@
+// tuning.js: Every feel value (DEFAULTS), the live values P that the tuning panel edits, and saving them per browser.
+'use strict';
+
+/* ============================================================
+   TUNING VALUES (everything the panel can change)
+   Units: metres, seconds, kilograms. Real basketball: r 0.12 m, 0.62 kg.
+   ============================================================ */
+const DEFAULTS = {
+  gravity: 9.81,        // m/s²
+  hz: 120,              // physics steps per second (fixed, independent of frame rate)
+  timeScale: 1,         // slow motion
+  ballRadius: 0.12,
+  ballMass: 0.62,
+  restitution: 0.78,    // bounciness vs floor/walls
+  ballFriction: 0.6,    // grip vs floor: turns sliding into rolling and spin
+  airDrag: 0.013,       // quadratic drag coefficient (kg/m)
+  magnus: 0.002,        // spin curve in the air
+  spinDamping: 0.05,    // angular damping in the air
+  rollResistance: 0.25, // m/s² slowdown while rolling on the floor
+  floorSpinFriction: 1.5,// how fast sideways (top-like) spin dies on the floor
+  maxSpeed: 6.5,        // m/s full stick / key
+  walkFraction: 0.45,   // Shift walk speed (keyboard stand-in for a half-tilted stick)
+  accel: 38,            // m/s² speeding up
+  decel: 50,            // m/s² stopping / reversing
+  airControl: 0.3,      // fraction of accel available in the air
+  turnRate: 16,         // how fast the body turns to face movement
+  jumpSpeed: 4.6,       // m/s take-off
+  fallMultiplier: 1.6,  // extra gravity on the player when falling (snappier jumps)
+  coyoteTime: 0.1,      // s you can still jump after leaving the ground
+  bumpBounce: 0.35,     // how much the ball bounces off the player body
+  bumpPush: 1.0,        // how much of the player's velocity transfers to the ball
+  bumpGrip: 0.3,        // how much a glancing bump spins the ball
+  dribbleHeight: 0.95,  // hand height while dribbling (ball centre, m)
+  dribbleSide: 0.42,    // hand distance to the side of the body
+  dribbleForward: 0.35, // hand distance in front of the body
+  dribbleReturn: 1.08,  // how high the push makes the ball come back (1 = exactly to the hand)
+  dribbleSteer: 1.0,    // how precisely each push aims the bounce at where the hand will be
+  dribbleReach: 1.0,
+  airSteer: 8,          // mid-flight assist pulling the ball toward the moving hand (0 = pure physics)    // how far the ball can stray from the hand before it's lost
+  handContact: 0.07,    // s the hand rides the ball before pushing it back down
+  dribbleSpeedMult: 0.9,// top speed while dribbling or holding
+  autoDribble: true,    // start dribbling automatically when you move while holding
+  pickupRange: 0.5,     // m from the body that a loose ball is picked up automatically
+  pickupHeight: 1.5,    // m: balls higher than this aren't auto-grabbed (lets lobs fly over you)
+  pickupCooldown: 0.6,  // s after a shot, pass or poke before auto pickup works again
+  shotRange: 6.0,       // m ahead the shot aims (stand-in for a hoop until there is one)
+  shotAngleNear: 58,    // ° release angle for close shots (at 1.5 m)
+  shotAngleFar: 49,     // ° release angle from 7 m and beyond (near the optimum for long shots)
+  shotMinEntry: 42,     // ° steepest-needed drop into the rim: guarantees the ball clears the front rim
+  shotMaxApex: 5.6,     // m: arc never peaks higher than this
+  shotSpin: 19,         // rad/s backspin (about 3 turns a second)
+  shotJumpScale: 1,     // jump shot hop as a share of the regular jump (1 = same height as Cross, 0 = set shot)
+  shotReleaseAt: 0.85,  // release point as a share of the way up to the top of the hop
+  shotCarry: 1,         // extra share of running speed kept on a gathered jumper, on top of the drift caps (1 = caps alone decide)
+  shotInherit: 0,       // share of the player's velocity the shot keeps
+  passSpeed: 13,        // m/s chest pass release speed
+  passRange: 7,         // m ahead the pass aims at (stand-in for a teammate until targets exist)
+  passArc: 0.05,        // m extra height in the aim point (0 = flattest line that reaches it)
+  passSpin: 14,         // rad/s backspin on a chest pass
+  passInherit: 0,       // share of the player's velocity the ball keeps
+  passWindup: 0.07,     // s to bring the ball to the chest before release
+  bounceSpeed: 9,       // m/s starting guess; the real speed is solved so the pass arrives at bounceArrive
+  bounceAt: 0.62,       // where the bounce lands, as a share of pass range (coaches teach about 2/3)
+  bounceArrive: 0.75,   // m: ball height when it reaches the receiver (waist)
+  bounceSpin: -20,      // rad/s: + backspin (checks up, slows), - topspin (skips through)
+  bounceGrip: 0.5,      // floor grip on the pass's bounce, as a share of normal (1 = full real friction)
+  lobSpeed: 4.0,        // m/s forward on a lob
+  lobLift: 6.5,         // m/s upward on a lob
+  lobBackspin: 18,      // rad/s backspin on a lob
+  shotMode: 'stick',    // stick: right stick jumps and shoots | split: Cross jumps, right stick shoots (ground = set shot, air = jump shot)
+  meterFill: 0.6,       // s for the shot meter to fill while the right stick is held
+  meterGreenAt: 0.8,    // centre of the green zone, as a share of the meter (0.8 of 0.6 s is about the top of the jump)
+  meterGreenSize: 0.12, // width of the green zone, as a share of the meter
+  meterFalloff: 0.3,    // how far outside the green (share of the meter) before a release is as bad as it gets
+  meterMiss: 0.35,
+  vertPenalty: 0,
+  inputBuffer: 0.25,    // s before a catch that a shot/pass press still counts (held right stick = catch and shoot)
+  driftAway: 1.2,       // m/s max drift falling away from the basket on any shot
+  driftSide: 1.8,       // m/s max sideways drift on any shot
+  driftToward: 2.5,     // m/s max drift toward the basket on any shot
+  gatherWindow: 0.12,   // s after take-off a shot can start and still count as a gathered jumper (split mode)
+  driftPenalty: 0.06,   // quality lost per m/s of drift on a moving shot (started after the gather window)       // extra aim error for releasing while moving fast up or down (0 = off)      // m of extra short/long error at the worst release (early = short, late = long)
+  shotQuality: 0.7,     // 1 = every shot goes exactly where aimed; lower spreads the aim for real misses
+  shotAimDepth: 0.03,   // m past the rim centre the shot aims (a hair long is the classic ideal)
+  rimBounce: 0.7,       // rim bounciness, multiplied with the ball's (0.78 x 0.7 is about 0.55)
+  rimGrip: 0.5,         // rim friction
+  boardBounce: 0.85,    // backboard bounciness, multiplied with the ball's
+  boardGrip: 0.35,      // backboard friction
+  netDrag: 5,           // how strongly the net slows a ball dropping through
+  rimFlex: 1,           // how much the rim visibly dips when hit
+  mateIntent: 'auto',  // teammate catch intent: auto | continue | ease | set
+  mateSpeed: 2.2,       // m/s teammate walking speed
+  mateCatch: 0.65,      // m: how close the ball must pass to the teammate to be caught
+  mateReaction: 0.25,   // s between you calling and the teammate passing
+  mateLead: 1.0,        // how much the teammate's pass leads you when you're moving (0 = to where you are now)
+  passAssist: 70,       // °: passes within this angle of the teammate go to the teammate
+  shotStick: 0.55,      // right stick tilt that starts a shot
+  isoZoom: 13,          // metres of court visible vertically
+  isoPitch: 35.26,      // true isometric is 35.26°
+  followDist: 7.5,
+  followHeight: 3.6,
+  camSmooth: 7,
+  heightBlob: false,    // debug: dark spot straight under the ball to read its height
+  ballBias: 0.25        // camera leans this much toward the ball
+};
+// Only values you changed are stored, so improved defaults still reach you on later versions.
+const STORE = 'courtPhysics.v2';
+const P = { ...DEFAULTS };
+try {
+  let saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (!saved) {                                   // migrate the first version's store
+    saved = JSON.parse(localStorage.getItem('courtPhysics.v1') || '{}');
+    for (const k of ['pickupRange', 'passSpeed', 'passRange', 'passArc', 'isoZoom', 'passLift']) delete saved[k]; // defaults changed since
+  }
+  for (const k in saved) if (k in DEFAULTS) P[k] = saved[k];
+} catch (e) {}
+const save = () => { try { const d = {}; for (const k in DEFAULTS) if (P[k] !== DEFAULTS[k]) d[k] = P[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };

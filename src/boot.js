@@ -1,0 +1,31 @@
+// boot.js: loads the three libraries, starts the physics engine, then runs the game files in order.
+//
+// The game files are plain scripts that share one scope, like one long file split by topic.
+// A file can use anything from files above it in FILES while it loads, and anything from any
+// file inside functions that run later (every frame, on input). Keep that in mind when adding
+// a file or moving code: if something runs at load, what it uses must be loaded earlier.
+import * as THREE from 'three';
+import RAPIER from 'rapier';
+import GUI from 'lil-gui';
+
+export const FILES = [
+  'core', 'tuning', 'input', 'scene', 'physics', 'hoop', 'ball', 'player',
+  'handling', 'dribble', 'passing', 'shooting', 'teammate', 'scoring',
+  'ui', 'camera', 'mouse', 'panel', 'loop', 'main'
+];
+
+Object.assign(window, { THREE, RAPIER, GUI });
+const log = window.__log.add;
+const t0init = performance.now();
+await RAPIER.init();
+log('SYS', 'Physics engine ready in ' + Math.round(performance.now() - t0init) + ' ms (Rapier ' + (RAPIER.version ? RAPIER.version() : '?') + ')');
+
+// All files download in parallel; async = false keeps them running in list order.
+const base = new URL('./', import.meta.url);
+for (const name of FILES) {
+  const s = document.createElement('script');
+  s.src = new URL(name + '.js', base).href;
+  s.async = false;
+  s.onerror = () => log('ERROR', 'Could not load src/' + name + '.js');
+  document.body.appendChild(s);
+}

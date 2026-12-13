@@ -1,0 +1,16 @@
+{
+  "name": "zball",
+  "private": true,
+  "description": "Basketball game prototype: realistic-feeling physics, arcade isometric presentation.",
+  "scripts": {
+    "serve": "npx --yes http-server -p 8080 -c-1 .",
+    "check": "node tools/regression.js",
+    "check:update": "node tools/regression.js --update"
+  },
+  "devDependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "lil-gui": "0.20.0",
+    "playwright": "^1.49.0",
+    "three": "0.170.0"
+  }
+}

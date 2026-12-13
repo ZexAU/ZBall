@@ -1,0 +1,161 @@
+// handling.js: Who has the ball and what they are doing with it: hand anchors, ball control state (free / held / dribble / mate), catch buffer, the knockLoose steal hook, and the per-step handler stepBallControl.
+'use strict';
+
+/* ============================================================
+   BALL HANDLING
+   Hand anchors are points in the player's local space
+   (side = to the right, up = from the floor, fwd = in front).
+   Everything below reads only these anchors, so later a sprite
+   or a 3D model can supply its own hand positions per frame.
+   ============================================================ */
+const ANCHORS = {
+  dribble: () => ({ side: P.dribbleSide, up: P.dribbleHeight, fwd: P.dribbleForward }),
+  hold:    () => ({ side: 0, up: 1.2, fwd: 0.42 }),
+  shoot:   () => ({ side: 0.1, up: 2.25, fwd: 0.22 })   // above the forehead, where a jump shot leaves the hand
+};
+const FEET = PH + PR + 0.02;
+function anchorWorld(name, pos, yaw) {
+  const a = ANCHORS[name](), fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx; // right = facing × up
+  return { x: pos.x + rx * a.side + fx * a.fwd, y: pos.y - FEET + a.up, z: pos.z + rz * a.side + fz * a.fwd };
+}
+
+// state: free | held | dribble. Dribble phase: hand (riding the ball) | flight (pushed, bouncing back)
+const ctl = { state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0 };
+// who last let go of the ball: any make is credited to it (shot, lob, pass, mouse throw...)
+const SOURCE_NAMES = { 'chest pass': 'Chest pass', 'bounce pass': 'Bounce pass', lob: 'Lob', shot: 'Shot', 'teammate passed': 'Teammate pass', 'mouse flick': 'Mouse flick', 'mouse grab': 'Mouse throw', 'test shot': 'Test shot' };
+let loose = { src: 'Loose ball', from: { x: 0, y: 0, z: 0 }, below: false, prevY: 0 };
+function setLoose(src) { const b = ballBody.translation(); loose = { src, from: { x: b.x, y: b.y, z: b.z }, below: false, prevY: b.y }; }
+// INPUT BUFFER: shot/pass inputs pressed while the ball is on its way are remembered for inputBuffer seconds
+function bufferedAction(inp) { return inp.stickShot ? 'stickShot' : inp.shoot ? 'shoot' : inp.pass ? 'pass' : inp.bounce ? 'bounce' : inp.lob ? 'lob' : null; }
+function bufferInput(kind) { ctl.buffer = { kind, t: simTime }; log('INPUT', 'Buffered ' + kind + ' (no ball yet)'); }
+function setState(st, why) {
+  if (ctl.state === st) return;
+  log('HANDLE', ctl.state + ' -> ' + st + (why ? ' (' + why + ')' : ''));
+  if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
+  ctl.state = st; ctl.t = 0; ctl.pending = null;
+  ballBody.setGravityScale(st === 'held' || st === 'mate' ? 0 : 1, true);
+  if (st !== 'dribble') { ctl.pushes = 0; ctl.periods = []; ctl.maxMiss = 0; ctl.rhythm = 0; }
+}
+function springTo(target, stiff) {
+  const b = ballBody.translation();
+  let cx = (target.x - b.x) * stiff, cy = (target.y - b.y) * stiff, cz = (target.z - b.z) * stiff;
+  const cl = Math.hypot(cx, cy, cz), max = 10;                // a far recovery pulls the ball in, never fires it
+  if (cl > max) { cx *= max / cl; cy *= max / cl; cz *= max / cl; }
+  ballBody.setLinvel({ x: pl.vx + cx, y: (ctl.state === 'held' || ctl.pending ? pl.vy : 0) + cy, z: pl.vz + cz }, true);   // rides up with a jump
+  ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);   // held balls don't spin
+}
+
+// HOOK for later defender actions (steal, poke, body block): call with an impulse in N·s and a reason.
+function knockLoose(impulse, reason) {
+  if (ctl.state === 'free') return false;
+  setState('free', 'knocked loose: ' + reason);
+  ballBody.setGravityScale(1, true);
+  ballBody.applyImpulse(impulse, true);
+  ctl.cooldown = P.pickupCooldown * 1.5;
+  log('LOOSE', 'Ball knocked loose (' + reason + '), impulse ' + Math.hypot(impulse.x, impulse.y, impulse.z).toFixed(2) + ' N·s');
+  toast('Ball knocked loose');
+  return true;
+}
+
+let handleInput = {};
+const stickShot = { held: false, x: 0, y: 0 };
+function stepBallControl(dt) {
+  simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt);
+  const inp = handleInput; handleInput = {};
+  const p = playerBody.translation();
+  if (ctl.state === 'free') {
+    if (ctl.cooldown <= 0 && !mouse.drag) {         // auto pickup: walk into a loose ball and you have it
+      const b = ballBody.translation();
+      const d = Math.hypot(b.x - p.x, b.z - p.z) - PR, hgt = b.y - (p.y - FEET);
+      const inc = ctl.incoming && simTime - ctl.incoming.t < 3;
+      const reach = inc ? Math.max(P.pickupRange, P.mateCatch - PR) : P.pickupRange, top = inc ? 2.3 : P.pickupHeight;
+      if (d <= reach && hgt < top && hgt > -0.3) {
+        setState('held', (inc ? 'caught pass, intent ' + (Math.hypot(frameInput.x, frameInput.y) > 0.2 ? 'continue' : 'set') + ', moving ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s, ' : 'auto pickup ') + Math.max(0, d).toFixed(2) + ' m away, ball ' + hgt.toFixed(2) + ' m high');
+        ctl.incoming = null; return;
+      }
+    }
+    const want = bufferedAction(inp);
+    if (want) { bufferInput(want); if (!ctl.incoming) toast('Get the ball first: walk into it'); }
+    return;
+  }
+  if (ctl.state === 'mate') { if (inp.pass) callForBall(); else { const want = bufferedAction(inp); if (want) bufferInput(want); } return; }
+  if (ctl.pending) {                              // wind-up: bring the ball to the chest, then release
+    ctl.pending.t += dt;
+    const pd0 = ctl.pending;
+    if (pd0.held) {                               // right-stick shot: aim follows the stick until it's let go
+      const m = shotMeterValue(pd0);
+      pd0.meter = m;
+      if ((!stickShot.held && pd0.t > 0.08) || m >= 1) { pd0.held = false; pd0.t = 1e9; gradeMeter(m, !stickShot.held ? 'released' : 'held too long'); }
+    }
+    springTo(anchorWorld(pd0.kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw), 40);
+    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime() : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }
+    return;
+  }
+  if (ctl.buffer) {                               // an action pressed just before the catch happens on the catch
+    const bf = ctl.buffer, age = simTime - bf.t; ctl.buffer = null;
+    if (age <= P.inputBuffer) {
+      const ms = (age * 1000).toFixed(0) + ' ms before the catch';
+      if (bf.kind === 'stickShot') {
+        if (stickShot.held) { log('INPUT', 'Buffered shot (right stick held from ' + ms + '): shot starts on the catch'); return requestShot(null, true); }
+        log('INPUT', 'Buffered shot dropped: right stick let go before the catch');
+      } else { log('INPUT', 'Buffered ' + bf.kind + ' from ' + ms + ': done on the catch'); return bf.kind === 'shoot' ? requestShot() : requestPass(bf.kind === 'pass' ? 'chest' : bf.kind); }
+    } else log('INPUT', 'Buffered ' + bf.kind + ' expired (' + (age * 1000).toFixed(0) + ' ms before the catch, window ' + (P.inputBuffer * 1000).toFixed(0) + ' ms)');
+  }
+  if (inp.stickShot) return requestShot(null, true);
+  if (inp.shoot) return requestShot();
+  if (inp.pass) return requestPass('chest');
+  if (inp.bounce) return requestPass('bounce');
+  if (inp.lob) return requestPass('lob');
+  const moving = Math.hypot(frameInput.x, frameInput.y) > 0.2;
+  // jumping ends the dribble: the ball is gathered to the chest (no bouncing it in mid-air)
+  if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
+  if (ctl.state === 'held') {
+    springTo(anchorWorld('hold', p, pl.yaw), 30);
+    if (P.autoDribble && moving && pl.grounded && ctl.t > 0.15) {
+      setState('dribble', 'started moving');
+      // carry the ball to the dribble hand, then push
+      ctl.phase = 'hand'; ctl.t = 0;
+    }
+    return;
+  }
+  // dribbling
+  const b = ballBody.translation(), v = ballBody.linvel(), r = P.ballRadius;
+  const hand = anchorWorld('dribble', p, pl.yaw);
+  const miss = Math.hypot(b.x - hand.x, b.z - hand.z);
+  if (ctl.phase === 'hand') {
+    ballBody.setGravityScale(0, true);
+    springTo(hand, 25);
+    const far = Math.hypot(b.x - hand.x, b.y - hand.y, b.z - hand.z);
+    if (ctl.t >= P.handContact && (far < 0.25 || ctl.t > 0.6)) { ballBody.setGravityScale(1, true); dribblePush(); }
+    return;
+  }
+  // flight: wait for the bounce, then catch it on the way up
+  if (!ctl.bounced && v.y > 0 && b.y - r < 0.25) ctl.bounced = true;
+  // guided assist: estimate time until the hand meets the ball, steer toward where the hand will be then
+  if (P.airSteer > 0) {
+    const g = P.gravity, e = Math.max(0.2, P.restitution), rise = Math.max(0.05, hand.y - r);
+    let tR;
+    if (!ctl.bounced) {
+      const vimp = Math.sqrt(Math.max(0, v.y * v.y + 2 * g * Math.max(0, b.y - r))), vu = e * vimp;
+      tR = (vimp + v.y) / g + (vu - Math.sqrt(Math.max(0, vu * vu - 2 * g * rise))) / g;
+    } else {
+      const vu = Math.max(0, v.y), left = Math.max(0, hand.y - b.y);
+      tR = (vu - Math.sqrt(Math.max(0, vu * vu - 2 * g * left))) / g;
+    }
+    tR = Math.max(0.08, tR);
+    const dvx = (hand.x + pl.vx * tR - b.x) / tR, dvz = (hand.z + pl.vz * tR - b.z) / tR;
+    const k = 1 - Math.exp(-P.airSteer * dt);
+    const nvx = v.x + (dvx - v.x) * k, nvz = v.z + (dvz - v.z) * k;
+    ballBody.setLinvel({ x: nvx, y: v.y, z: nvz }, true);
+    if (!ctl.bounced) ballBody.setAngvel({ x: nvz / r, y: 0, z: -nvx / r }, true); // keep the bounce clean
+  }
+  if (ctl.bounced) {
+    const reached = (v.y > 0 && b.y >= hand.y - 0.04) || (v.y <= 0 && b.y > 0.35);
+    if (reached) {
+      ctl.maxMiss = Math.max(ctl.maxMiss, miss);
+      if (miss > P.dribbleReach) nearMiss('ball came up ' + miss.toFixed(2) + ' m from the hand');
+      ctl.phase = 'hand'; ctl.t = 0;
+    } else if (v.y <= 0 && b.y - r < 0.05 && Math.abs(v.y) < 0.5) { nearMiss('ball died on the floor, hand scooped it'); ctl.phase = 'hand'; ctl.t = 0; }
+  }
+  if (ctl.phase === 'flight' && ctl.t > 2.5) { nearMiss('no catch for 2.5 s, hand recovered it'); ctl.phase = 'hand'; ctl.t = 0; }
+}

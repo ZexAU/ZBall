@@ -1,0 +1,149 @@
+// shooting.js: Shots: shot types, direction-aware drift caps, gather, the shot meter and its grading, aim spread, and the release-angle and speed solver.
+'use strict';
+
+const SHOT_TYPES = {
+  jumper: { label: 'Jump shot', lockFacing: true },  // later: floater (released rising), fade (released falling), layup...
+  set:    { label: 'Set shot', lockFacing: true }
+};
+// DRIFT CAP: shots must stay predictable for blocks, so horizontal drift is hard-capped by direction relative to the
+// basket: least falling away, more sideways, most toward it. Applied at take-off with the ball, and again on any shot.
+function capShotDrift(why, quiet) {
+  const p = playerBody.translation(), H = hoopFor(p.x), dl = Math.hypot(H.x - p.x, H.z - p.z) || 1, ux = (H.x - p.x) / dl, uz = (H.z - p.z) / dl;
+  let f = pl.vx * ux + pl.vz * uz, l = -pl.vx * uz + pl.vz * ux;              // toward-basket and sideways parts
+  const f0 = f, l0 = l;
+  f = f < 0 ? Math.max(f, -P.driftAway) : Math.min(f, P.driftToward);
+  l = Math.max(-P.driftSide, Math.min(P.driftSide, l));
+  if (Math.abs(f - f0) < 1e-3 && Math.abs(l - l0) < 1e-3) return;
+  pl.vx = f * ux - l * uz; pl.vz = f * uz + l * ux;
+  if (!quiet) log('PLAYER', 'Drift capped (' + why + '): ' + Math.hypot(f0, l0).toFixed(2) + ' -> ' + Math.hypot(f, l).toFixed(2) + ' m/s (' + (f >= 0 ? 'toward ' : 'away ') + Math.abs(f).toFixed(2) + ', side ' + Math.abs(l).toFixed(2) + ')');
+}
+function requestShot(target, held) {
+  const pp0 = playerBody.translation(), H = hoopFor(pp0.x), bl = Math.hypot(H.x - pp0.x, H.z - pp0.z) || 1;
+  const dir = { x: (H.x - pp0.x) / bl, z: (H.z - pp0.z) / bl };   // shots go at the basket on your half
+  pl.yaw = Math.atan2(dir.x, dir.z);
+  const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale);   // sqrt: the scale is a share of jump HEIGHT
+  const split = P.shotMode === 'split' && held;     // split mode: the stick never jumps, Cross does
+  // gather: a shot turns running speed into a mostly vertical jump; only shotCarry of it drifts on
+  // Momentum is decided at take-off. Split mode: a shot started within gatherWindow of take-off counts as part of
+  // the take-off (gathered jumper, low drift). Started later, the jump keeps its drift: a moving shot, less accurate.
+  const sinceTO = pl.takeoff !== undefined ? simTime - pl.takeoff : 1e9;
+  let gather = 'set';
+  if (!pl.grounded) gather = pl.gathered ? 'gathered' : split && sinceTO <= P.gatherWindow ? 'gather' : 'moving';
+  else if (!split && hop > 0) gather = 'gather';
+  if (gather === 'gather') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; gather = 'gathered'; if (sp > 0.5) log('PLAYER', 'Shot gather: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); }
+  if (!split && pl.grounded && hop > 0) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
+  capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;
+  ctl.pending = { kind: 'shot', shotType: 'jumper', target: target || null, dir, t: 0, held: !!held, start: simTime, gather };
+  if (split && !pl.grounded) log('SHOT', (gather === 'gathered' ? 'Gathered jumper' : 'Moving shot') + ': started ' + (sinceTO * 1000).toFixed(0) + ' ms after take-off (window ' + (P.gatherWindow * 1000).toFixed(0) + ' ms), drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s');
+  if (SHOT_TYPES.jumper.lockFacing) pl.facingLock = true;
+  ballBody.setGravityScale(0, true);
+}
+// SHOT METER: hold the right stick, it fills over meterFill seconds; let go in the green.
+// The release grade feeds the aim error (quality) and an early-short / late-long bias. Physics after release is real.
+// The meter is pure hold timing, the same on the ground or in the air. Jump timing only changes release
+// height (which will matter for blocks). Each shooter can carry their own release: pl.shooter overrides the panel.
+function shooterRelease(who) { const o = (who && who.shooter) || {}; return { fill: o.meterFill ?? P.meterFill, at: o.meterGreenAt ?? P.meterGreenAt, size: o.meterGreenSize ?? P.meterGreenSize }; }
+function shotMeterValue(pd) { return (simTime - pd.start) / Math.max(0.05, shooterRelease(pl).fill); }
+function airTiming() {
+  if (pl.grounded) return 'on the ground';
+  const g = P.gravity, t = pl.vy >= 0 ? pl.vy / g : -pl.vy / (g * P.fallMultiplier);
+  return (pl.vy >= 0 ? (t * 1000).toFixed(0) + ' ms before' : (t * 1000).toFixed(0) + ' ms after') + ' the top of the jump, ' + (simTime - (pl.takeoff || simTime)).toFixed(2) + ' s after take-off';
+}
+let meterShow = null;  // { m, result, until }
+function gradeMeter(m, how) {
+  const R = shooterRelease(pl), half = R.size / 2, off = m - R.at, err = Math.max(0, Math.abs(off) - half);
+  const bad = Math.min(1, err / Math.max(0.01, P.meterFalloff));       // 0 in the green, 1 at the worst
+  const vmove = Math.abs(pl.grounded ? 0 : pl.vy) / Math.max(0.1, P.jumpSpeed);   // 0 at the top of a jump, 1 at take-off speed
+  const vpen = P.vertPenalty * vmove;                                  // optional: shooting while rising/falling fast
+  const drift = pl.grounded ? 0 : Math.hypot(pl.vx, pl.vz), moving = ctl.pending && ctl.pending.gather === 'moving';
+  const dpen = moving ? P.driftPenalty * drift : 0;                    // moving shot: accuracy drops with drift speed
+  const q = Math.max(0, (err === 0 ? 1 : 0.85 * (1 - bad)) - vpen - dpen);    // green = perfect aim, outside fades fast
+  const bias = err === 0 ? 0 : Math.sign(off) * bad * P.meterMiss;
+  const result = err === 0 ? 'green' : off < 0 ? 'early' : 'late';
+  nextShot = { q, bias };
+  if (ctl.pending) ctl.pending.shotType = pl.grounded ? 'set' : 'jumper';
+  log('SHOT', (P.shotMode === 'split' ? 'Split mode' : 'Stick mode') + ': ' + SHOT_TYPES[pl.grounded ? 'set' : 'jumper'].label + ', released ' + airTiming());
+  meterShow = { m: Math.min(1, m), result, until: performance.now() + 700 };
+  log('SHOT', 'Meter ' + how + ' at ' + (m * 100).toFixed(0) + '% (' + ((simTime - (ctl.pending ? ctl.pending.start : simTime))).toFixed(2) + ' s), green ' + ((R.at - half) * 100).toFixed(0) + '-' + ((R.at + half) * 100).toFixed(0) + '%: ' + result.toUpperCase() + (err ? ', ' + (err * R.fill * 1000).toFixed(0) + ' ms ' + result : '') + (vpen > 0.005 ? ', vertical motion -' + vpen.toFixed(2) : '') + (dpen > 0.005 ? ', moving shot drift ' + drift.toFixed(2) + ' m/s -' + dpen.toFixed(2) : '') + ', quality ' + q.toFixed(2) + (bias ? ', ' + (bias > 0 ? '+' : '') + bias.toFixed(2) + ' m ' + (bias > 0 ? 'long' : 'short') : ''));
+}
+const meterEl = document.getElementById('meter'), meterG = meterEl.querySelector('.g'), meterF = meterEl.querySelector('.f');
+const _mv = new THREE.Vector3();
+function updateMeter(pp) {
+  const pd = ctl.pending, live = pd && pd.kind === 'shot' && pd.meter !== undefined && pd.held;
+  const show = live ? { m: Math.min(1, pd.meter), result: null } : meterShow && performance.now() < meterShow.until ? meterShow : null;
+  if (!show) { meterEl.style.display = 'none'; return; }
+  _mv.set(pp.x, 0, pp.z).project(activeCam);   // floor point under the player: the meter never rises with the jump
+  meterEl.style.display = 'block';
+  meterEl.style.transform = 'translate(' + ((_mv.x * 0.5 + 0.5) * innerWidth + 40).toFixed(0) + 'px,' + ((-_mv.y * 0.5 + 0.5) * innerHeight - 78).toFixed(0) + 'px)';
+  const R = shooterRelease(pl), half = R.size / 2;
+  meterG.style.bottom = ((R.at - half) * 100) + '%'; meterG.style.height = (R.size * 100) + '%';
+  meterF.style.height = (show.m * 100) + '%';
+  meterF.style.background = show.result === 'green' ? '#2fd26e' : show.result ? '#ff5a1f' : '#fbf7ef';
+}
+// release time: a set share of the way up the hop, so it stays in sync when jump speed is tuned
+function shotReleaseTime() { const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) : 0.24; }
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+// Where a shot aims: the rim centre (a hair long), spread by shot quality. Later, quality will come from
+// the shooter's form, timing and defence; the physics after release stays real.
+let nextShot = null;   // { q, bias } from the shot meter for the next shot, else shotQuality is used
+function basketAim(from) {
+  const ns = nextShot; nextShot = null;
+  const H = hoopFor(from.x), dx = H.x - from.x, dz = H.z - from.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+  const spread = (1 - (ns ? ns.q : P.shotQuality)) * 0.32;
+  const long = P.shotAimDepth + (ns ? ns.bias : 0) + gauss() * spread, side = gauss() * spread * 0.6;
+  return { x: H.x + ux * long - uz * side, y: H.y, z: H.z + uz * long + ux * side, long, side, h: H };
+}
+// SHOT: classic release-angle model. Given the angle, solve the speed that drops the ball through
+// the aim point (a 3.05 m rim height at shotRange). A real hoop just becomes the target later.
+// Release angle from distance: interpolate near -> far, then raise it if needed so the ball drops into
+// the rim at least shotMinEntry steep (parabola: tan(entry) = tan(release) - 2*rise/D), then cap the apex.
+function shotAngleFor(D, dy) {
+  const g = P.gravity, f = Math.min(1, Math.max(0, (D - 1.5) / (7 - 1.5)));
+  let th = (P.shotAngleNear + (P.shotAngleFar - P.shotAngleNear) * f) * Math.PI / 180;
+  th = Math.max(th, Math.atan(Math.tan(P.shotMinEntry * Math.PI / 180) + 2 * dy / Math.max(0.3, D)));
+  for (let i = 0; i < 40; i++) {                  // apex cap: lower the angle until the peak fits
+    const den = 2 * Math.cos(th) ** 2 * (D * Math.tan(th) - dy); if (den <= 0) break;
+    const v2 = g * D * D / den, apexRise = v2 * Math.sin(th) ** 2 / (2 * g);
+    if (aimFromY + apexRise <= P.shotMaxApex || th < 0.6) break;
+    th -= 0.01;
+  }
+  return Math.min(th, 80 * Math.PI / 180);
+}
+let aimFromY = 2.4;
+function shotVelocity(from, aim, inh) {
+  aimFromY = from.y;
+  const g = P.gravity, th = shotAngleFor(Math.hypot(aim.x - from.x, aim.z - from.z), aim.y - from.y);
+  let ax = aim.x, az = aim.z, spd = 8, D = 0;
+  for (let i = 0; i < 2; i++) {
+    D = Math.hypot(ax - from.x, az - from.z);
+    const den = 2 * Math.cos(th) ** 2 * (D * Math.tan(th) - (aim.y - from.y));
+    spd = den > 0 ? Math.sqrt(g * D * D / den) : 12;
+    const t = D / (spd * Math.cos(th));
+    ax = aim.x - inh.x * t; az = aim.z - inh.z * t;
+  }
+  const hx = ax - from.x, hz = az - from.z, hl = Math.hypot(hx, hz) || 1;
+  const make = s => ({ x: hx / hl * s * Math.cos(th) + inh.x, y: s * Math.sin(th) + inh.y, z: hz / hl * s * Math.cos(th) + inh.z });
+  // The formula ignores air. Fly the ball forward with the same drag and spin the game uses, and
+  // nudge the speed (secant method) until it really arrives at aim height at the aim distance.
+  const tx = aim.x - from.x, tz = aim.z - from.z, TD = Math.hypot(tx, tz) || 1, ux = tx / TD, uz = tz / TD;
+  const bx = -uz * P.shotSpin, bz = ux * P.shotSpin;   // backspin vector, as set on release
+  const heightAt = s => {
+    let v = make(s), x = 0, y = from.y, z = 0; const dt = 1 / 240, m = P.ballMass;
+    for (let i = 0; i < 1200; i++) {
+      const sp = Math.hypot(v.x, v.y, v.z), k = -P.airDrag * sp / m, mg = P.magnus / m;
+      const ax2 = k * v.x + mg * (0 * v.z - bz * v.y), ay2 = -g + k * v.y + mg * (bz * v.x - bx * v.z), az2 = k * v.z + mg * (bx * v.y - 0 * v.x);
+      v = { x: v.x + ax2 * dt, y: v.y + ay2 * dt, z: v.z + az2 * dt };
+      x += v.x * dt; y += v.y * dt; z += v.z * dt;
+      if (x * ux + z * uz >= TD) return y;
+      if (y < 0) return y - 5;
+    }
+    return -10;
+  };
+  let s0 = spd, s1 = spd * 1.08, e0 = heightAt(s0) - aim.y, e1 = heightAt(s1) - aim.y;
+  for (let i = 0; i < 8 && Math.abs(e1) > 0.005 && e1 !== e0; i++) {
+    const s2 = Math.min(30, Math.max(1, s1 - e1 * (s1 - s0) / (e1 - e0)));
+    s0 = s1; e0 = e1; s1 = s2; e1 = heightAt(s1) - aim.y;
+  }
+  if (Math.abs(e1) < 0.2) spd = s1;
+  return { v: make(spd), speed: spd, angle: th };
+}

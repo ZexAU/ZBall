@@ -1,0 +1,60 @@
+# Design principles
+
+These are standing decisions from the game's director. Every feature has to keep them true.
+If a change would break one, raise it first instead of building it.
+
+## 1. Outcomes are "stupid predictable"
+
+The player should always know what a pass or shot will do before they press the button.
+
+- **Outcome first, physics after.** A pass or shot is solved backwards from where it should
+  end up: the teammate's hands, the receiver's waist after a bounce, the rim. The release
+  speed and angle are worked out to get there. Once the ball leaves the hand, the physics is
+  real: drag, spin, rim, board and floor all behave honestly.
+- **Momentum has no say by default.** `passInherit` and `shotInherit` are 0, so a pass or
+  shot flies the same however the player is moving. They stay sliders for experiments, but 0
+  is the design.
+- **Passes lead the receiver's committed plan.** A receiver picks a catch intent (continue,
+  ease, set) before the ball arrives, and the pass is aimed at where that plan puts them.
+- **Misses come from the shot grade, not from noise in the physics.** The shot meter grade
+  sets the aim spread and an early-short or late-long bias. The flight that follows is real.
+
+## 2. The ball is only lost through another player's action
+
+Solo play never loses the ball. A dribble that drifts too far is logged as a near-miss and
+the hand recovers it. The only way the ball comes loose is `knockLoose()`, which is the hook
+for defenders' pokes, steals and body contact. The K key calls it for testing.
+
+## 3. Shot drift is hard-capped by direction
+
+During any shot, horizontal drift is capped relative to the basket: least when falling away
+(`driftAway`, 1.2 m/s), more sideways (`driftSide`, 1.8 m/s), most toward the basket
+(`driftToward`, 2.5 m/s). This keeps shooters blockable and their paths readable. The cap is
+applied at take-off with the ball and holds for the whole jump.
+
+## 4. The meter green depends on hold time only
+
+The shot meter fills while the right stick is held, and the grade depends only on how long
+it was held. Jump timing does not move the green: it only changes the release height, which
+matters for blocks. The vertical-motion penalty exists as a slider but is 0 by default. Each
+shooter can carry their own fill time and green zone (`shooterRelease` in
+`src/shooting.js`), which is where player ratings will plug in.
+
+## 5. Controller first, PS-named
+
+Controls are designed for a gamepad and named for a PlayStation pad (Cross, Square, L1, R1,
+Select). Help text and docs use those names. The keyboard is for admin and testing only, and
+no gameplay feature should need it.
+
+## 6. Every feel value is a slider
+
+Anything that changes how the game feels lives in `DEFAULTS` in `src/tuning.js` and has a
+slider with a plain-language tooltip in the tuning panel. No feel numbers are buried in code.
+Only values a person changed are saved in their browser, so better defaults still reach them.
+
+## 7. A session log is kept for troubleshooting
+
+The game writes a session log from the moment the page opens: inputs, state changes, every
+pass and shot with its numbers, makes and misses, slider changes, warnings and errors, and a
+snapshot every second. It can be copied whole or as the last 30 seconds. New features log
+what they decide and why, in plain words, so a pasted log explains what happened.
