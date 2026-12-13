@@ -98,6 +98,10 @@ const SCRIPT = async () => {
           if (d < 1.0 && D.pdef.pokeCd <= 0) { D.pdefInput({ x: n % 2 ? -1 : 1, y: 0, m: 1 }); D.pdefInput({ x: 0, y: 0, m: 0 }); n++; }
         }
         D.sim(60, 0, 0); snapM('pokes ' + n);
+        // timing: a poke landing inside the catch window steals; one on a settled ball does not
+        const pokeAt = () => { const q = pos(), yaw = D.pl.yaw, mx = q.x + Math.sin(yaw) * 1.0, mz = q.z + Math.cos(yaw) * 1.0; Object.assign(D.mate, { x: mx, z: mz, px: mx, pz: mz, wx: mx, wz: mz, vx: 0, vz: 0, wait: 5, yaw: yaw + Math.PI, pyaw: yaw + Math.PI }); };
+        D.recallBall(); D.sim(60, 0, 0); pokeAt(); D.mateGive(); D.sim(1, 0, 0); D.pdefInput({ x: 1, y: 0, m: 1 }); D.pdefInput({ x: 0, y: 0, m: 0 }); D.sim(60, 0, 0); snapM('poke at the catch');
+        D.recallBall(); D.sim(120, 0, 0); pokeAt(); D.mateGive(); D.sim(80, 0, 0); D.pdefInput({ x: -1, y: 0, m: 1 }); D.pdefInput({ x: 0, y: 0, m: 0 }); D.sim(60, 0, 0); snapM('poke on a settled ball');
       }
     }
   }
