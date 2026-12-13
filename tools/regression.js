@@ -128,6 +128,17 @@ const SCRIPT = async () => {
     drive('contested dunk', true, 2.4, () => { D.defSetOn(true, true); D.defBody.setTranslation({ x: Hf.x - 0.9, y: 1.0, z: 0.1 }, true); D.defBody.setNextKinematicTranslation({ x: Hf.x - 0.9, y: 1.0, z: 0.1 }); });
     D.defSetOn(false, true);
   }
+  // CONTROLLER: the same pad input the browser reads each frame, applied through applyControl (src/control.js): walk with
+  // the left stick, a right stick shot held for the green, a chest pass on Square and the double-tap recall
+  if (D.control) {
+    const N = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
+    D.defSetOn(false, true); D.recallBall(); D.sim(240, 0, 0);
+    D.control(60, { ...N, x: 0.6, y: 0.4 }); snap('controller walk');
+    D.control(1, N); D.control(58, { ...N, rs: { x: 0, y: 1, m: 1 } }); D.control(400, N); snap('controller stick shot');
+    D.recallBall(); D.sim(240, 0, 0);
+    D.control(1, { ...N, pass: true }); D.control(300, N); snap('controller chest pass');
+    D.control(1, { ...N, pass: true }); D.control(10, N); D.control(1, { ...N, pass: true }); D.control(300, N); snap('controller double tap recall');
+  }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
 const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l => !/Physics engine ready|Page opened|Screen \d/.test(l)).join('\n');

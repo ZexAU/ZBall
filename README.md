@@ -112,11 +112,18 @@ src/
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
   menu.js         game menu: player-facing options (opponent presets, shot mode, camera), pauses the game
+  control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks
-sim/
-  context.js      runs the src/ files in Node with no browser or drawing (the headless sim)
+sim/              the headless sim: see docs/headless-sim.md
+  context.js      runs the src/ files in Node with no browser or drawing
   stub.js         the do-nothing stand-in for the page, renderer and panel in a headless run
+  sim.js          the Sim object: one copy of the game, stepped at the fixed rate, players driven by controllers
+  controllers.js  scripted controllers (a shooter, any function of time)
+  match.js        runMatch(): a seeded match (a shooting drill until the rules exist) and the zone readout
+  pool.js         runs matches in worker threads, one per core
+  cli.js          npm run sim
+  test.js         npm run sim:test: determinism checks
 tools/
   page.js         opens the game headless for the tools below
   regression.js   headless check that behaviour is unchanged (see below)
@@ -321,6 +328,16 @@ same baseline, so the check also proves the headless sim is the same game, bit f
 `npm run check:node` runs only the headless half, with no browser needed. A pure
 reorganisation must print "behaviour unchanged" twice. When a change is meant to alter play,
 check the lines it prints and run `npm run check:update` to record the new behaviour.
+
+## Headless sim
+
+```
+npm run sim -- --matches 1000 --seed 1 --out results.json
+```
+
+Plays matches with no browser, on every CPU core, deterministic by seed, at about 80x real time per core, and
+prints shooting percentages by zone. Until the rules layer exists a match is a shooting drill against the
+defender. How to run it on Windows, the options and how it works: [docs/headless-sim.md](docs/headless-sim.md).
 
 ## Shot calibration
 

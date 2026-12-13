@@ -89,8 +89,10 @@ async function createContext(opts = {}) {
   ctx.__rng = rng;
   vm.runInContext('Math.random = __rng;', ctx);
   ctx.__reseed = () => rng.reseed();
-  vm.runInContext(`var __nowMs = function () { try { return simTime * 1000; } catch (e) { return 0; } };
-    var performance = { now: __nowMs };`, ctx);
+  // Until physics.js has declared simTime the clock reads 0; once every file has loaded it reads simTime.
+  // (Reading simTime before it exists, inside a try, confuses V8 when the same code runs in a second context.)
+  vm.runInContext(`var __nowMs = function () { return 0; };
+    var performance = { now: function () { return __nowMs(); } };`, ctx);
   vm.runInContext(LOG_SRC, ctx);
   vm.runInContext(`window.__log.add('SYS', 'Physics engine ready in 0 ms (Rapier ' + (RAPIER.version ? RAPIER.version() : '?') + ')');`, ctx);
   for (const name of opts.files || bootFiles()) {
@@ -99,6 +101,7 @@ async function createContext(opts = {}) {
     if (!s) { s = new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file }); scripts.set(file, s); }
     s.runInContext(ctx);
   }
+  vm.runInContext('__nowMs = function () { return simTime * 1000; };', ctx);
   const run = code => vm.runInContext(code, ctx);
   return { ctx, run, get: name => run(name), rng };
 }
