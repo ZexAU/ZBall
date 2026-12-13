@@ -6,7 +6,8 @@
     "serve": "npx --yes http-server -p 8080 -c-1 .",
     "check": "node tools/regression.js",
     "check:update": "node tools/regression.js --update",
-    "calibrate": "node tools/calibrate.js"
+    "calibrate": "node tools/calibrate.js",
+    "sweep": "node tools/defense-sweep.js"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

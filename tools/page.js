@@ -25,6 +25,7 @@ async function open(browser, root, opts) {
   });
   await page.addInitScript(({ freeze }) => {
     let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    window.__reseed = () => { s = 12345; };   // the script restarts the sequence, so objects created at load (three.js ids use Math.random) don't shift it
     try { localStorage.clear(); } catch (e) {}
     if (freeze) window.requestAnimationFrame = () => 0;
   }, { freeze: opts.freeze });

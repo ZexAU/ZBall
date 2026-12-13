@@ -1,0 +1,319 @@
+// defender.js: One defender. Guards the ball handler from between them and the basket they attack, contests shots
+// through the shot quality system, jumps at shots with a deterministic reach check and blocks them physically,
+// and pokes a dribble loose through knockLoose. No randomness anywhere: the same play always gets the same answer.
+'use strict';
+
+/* ============================================================
+   DEFENDER: a primitive red capsule with a real Rapier capsule
+   (it blocks your body and you block it), a raised arm when a
+   shot is on, and every number on a slider (Defender folder).
+   ============================================================ */
+const DEF_ARM_R = 0.06;                // arm and hand thickness (m) for block contact
+const DEF_GAP = 2 * PR + 0.05;         // closest the defender's centre ever gets to the shooter's in a jump
+const defMat = new THREE.MeshStandardMaterial({ color: '#d8432e', roughness: 0.55 });
+const defGroup = new THREE.Group(); scene.add(defGroup);
+const defBodyMesh = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), defMat);
+defBodyMesh.castShadow = true; defGroup.add(defBodyMesh);
+const defNose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
+defNose.castShadow = true; defGroup.add(defNose);
+const defRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: '#ff8a70', transparent: true, opacity: 0.75, depthWrite: false }));
+defRing.rotation.x = -Math.PI / 2; defRing.renderOrder = 1; scene.add(defRing);
+const defArm = new THREE.Mesh(new THREE.CylinderGeometry(DEF_ARM_R, DEF_ARM_R, 1, 10), defMat);
+defArm.castShadow = true; scene.add(defArm);
+const defHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), handMesh.material); defHand.castShadow = true; scene.add(defHand);
+// reach zone: a faint disc showing how close the dribble can come before a poke starts counting
+const defReachRing = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 48), new THREE.MeshBasicMaterial({ color: '#ff8a70', transparent: true, opacity: 0.35, depthWrite: false }));
+defReachRing.rotation.x = -Math.PI / 2; defReachRing.renderOrder = 1; scene.add(defReachRing);
+
+const defBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-4.3, FEET, 2));
+const defCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), defBody);
+const defCC = world.createCharacterController(0.02);
+defCC.setUp({ x: 0, y: 1, z: 0 });
+defCC.enableSnapToGround(0.2);
+defCC.setSlideEnabled(true);
+defCC.setApplyImpulsesToDynamicBodies(false);
+
+const def = { on: false, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],
+  shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' };
+
+// The ball handler: you, or the teammate while they hold the ball. A loose ball means guarding you.
+function defHandler() {
+  if (ctl.state === 'mate') return { who: 'teammate', x: mate.x, z: mate.z };
+  const p = playerBody.translation(); return { who: 'you', x: p.x, z: p.z };
+}
+// Where to stand: defGuard metres from the handler, on the straight line to the basket on their half.
+function defGuardPoint(h) {
+  const H = hoopFor(h.x), dx = H.x - h.x, dz = H.z - h.z, d = Math.hypot(dx, dz) || 1;
+  const gd = Math.min(P.defGuard, Math.max(DEF_GAP, d - 0.3));
+  return { x: h.x + dx / d * gd, z: h.z + dz / d * gd };
+}
+// What the defender has seen: the handler as they were defReaction seconds ago.
+function defSeen() {
+  const hs = def.hist, want = simTime - P.defReaction;
+  let s = hs[0];
+  for (let i = hs.length - 1; i >= 0; i--) if (hs[i].t <= want) { s = hs[i]; break; }
+  return s;
+}
+function defSetOn(on, quiet) {
+  def.on = P.defOn = !!on;
+  defCol.setEnabled(def.on);
+  defGroup.visible = defRing.visible = defHand.visible = defReachRing.visible = def.on; defArm.visible = false;
+  if (def.on) {                                    // start on the guard spot, facing the handler
+    const h = defHandler(), g = defGuardPoint(h);
+    defBody.setTranslation({ x: g.x, y: FEET, z: g.z }, true); defBody.setNextKinematicTranslation({ x: g.x, y: FEET, z: g.z });
+    Object.assign(def, { vx: 0, vy: 0, vz: 0, grounded: true, px: g.x, py: FEET, pz: g.z, hist: [{ t: simTime, x: h.x, z: h.z, who: h.who }], jumpAt: -1, pokeT: 0, pokeCd: 0, blockDone: true });
+    def.yaw = def.pyaw = Math.atan2(h.x - g.x, h.z - g.z);
+  }
+  if (!quiet) log('DEFEND', 'Defender ' + (def.on ? 'on' : 'off'));
+}
+
+// Arm segment (shoulder to fingertips) for a defender at x, z with feet at feetY, facing yaw.
+// Fingertips sit at standing reach above the feet, leaning defArmLean forward: the reach the block check uses.
+function defArmAt(x, feetY, z, yaw) {
+  const fx = Math.sin(yaw), fz = Math.cos(yaw), sh = 0.82 * P.defHeight;
+  return { a: { x: x + fx * 0.12, y: feetY + sh, z: z + fz * 0.12 }, b: { x: x + fx * P.defArmLean, y: feetY + defReach(), z: z + fz * P.defArmLean } };
+}
+function closestOnSeg(p, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z, l2 = abx * abx + aby * aby + abz * abz || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * abx + (p.y - a.y) * aby + (p.z - a.z) * abz) / l2));
+  return { x: a.x + abx * t, y: a.y + aby * t, z: a.z + abz * t };
+}
+// The arm is up from the moment a shot starts until defBlockWindow after release, and for any jump.
+const defArmUp = () => def.on && ((ctl.pending && ctl.pending.kind === 'shot') || simTime - def.releaseT < P.defBlockWindow || !def.grounded);
+const defTakeoff = () => Math.sqrt(2 * P.gravity * Math.max(0, P.defVertical));   // jump height -> take-off speed
+
+function defClamp(got, want) { const tN = performance.now(); if (!defClamp.t || tN - defClamp.t > 1000) log('DEFEND', 'Body overlap push: ' + got.toFixed(1) + ' m/s kept to ' + want.toFixed(1) + ' m/s'); defClamp.t = tN; }
+function stepDefender(dt) {
+  def.px = defBody.translation().x; def.py = defBody.translation().y; def.pz = defBody.translation().z; def.pyaw = def.yaw;
+  if (!def.on) return;
+  const t = defBody.translation(), live = defHandler();
+  def.pokeCd = Math.max(0, def.pokeCd - dt);
+  if (ctl.state !== 'free') def.ghost = false;
+  def.hist.push({ t: simTime, x: live.x, z: live.z, who: live.who });
+  while (def.hist.length > 2 && def.hist[1].t < simTime - 2) def.hist.shift();
+  const seen = defSeen();
+  if (seen.who !== def.guarding) { def.guarding = seen.who; log('DEFEND', 'Now guarding ' + (seen.who === 'you' ? 'you' : 'the teammate')); }
+
+  // SHOT SEEN: decide once per shot whether to jump. The jump comes defReaction after the shot starts.
+  const shooting = ctl.pending && ctl.pending.kind === 'shot';
+  if (shooting && ctl.pending.start !== def.shotStart) {
+    def.shotStart = ctl.pending.start; def.blockDone = false;
+    const pp = playerBody.translation(), d = Math.hypot(pp.x - t.x, pp.z - t.z);
+    const jumps = P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d <= P.defBlockRange);
+    if (jumps && def.grounded) { def.jumpAt = simTime + P.defReaction; log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away (jumps within ' + P.defBlockRange.toFixed(2) + ' m): jumping in ' + (P.defReaction * 1000).toFixed(0) + ' ms'); }
+    else log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away: ' + (!def.grounded ? 'already in the air' : P.defJumps === 'never' ? 'set to never jump, hand up to contest' : 'too far to jump (' + P.defBlockRange.toFixed(2) + ' m), hand up to contest'));
+  }
+  // JUMP: straight up, plus at most defLunge toward the shooter. Never into them (see DEF_GAP below).
+  if (def.jumpAt >= 0 && simTime >= def.jumpAt) {
+    def.jumpAt = -1;
+    if (def.grounded) {
+      const pp = playerBody.translation(), dx = pp.x - t.x, dz = pp.z - t.z, d = Math.hypot(dx, dz) || 1;
+      def.vy = defTakeoff(); def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; def.grounded = false; def.jumped = true;
+      log('DEFEND', 'Jumped: ' + def.vy.toFixed(2) + ' m/s up (' + P.defVertical.toFixed(2) + ' m), ' + P.defLunge.toFixed(2) + ' m/s toward the shooter from ' + d.toFixed(2) + ' m, fingertips top out at ' + (defReach() + P.defVertical).toFixed(2) + ' m');
+    }
+  }
+  if (def.grounded && def.vy <= 0) {
+    // GUARD: arrive at the guard spot of the handler as last seen, as fast as top speed and acceleration allow
+    const g = defGuardPoint(seen), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
+    const want = d > 0.02 ? Math.min(P.defSpeed, Math.sqrt(2 * P.defAccel * d)) : 0;
+    const tx = d > 0.02 ? dx / d * want : 0, tz = d > 0.02 ? dz / d * want : 0;
+    const ex = tx - def.vx, ez = tz - def.vz, el = Math.hypot(ex, ez);
+    if (el > 0) { const k = Math.min(1, P.defAccel * dt / el); def.vx += ex * k; def.vz += ez * k; }
+    def.vy = 0;
+  } else {
+    def.vy -= P.gravity * (def.vy < 0 ? P.fallMultiplier : 1) * dt;
+    const pp = playerBody.translation(), nx = t.x + def.vx * dt - pp.x, nz = t.z + def.vz * dt - pp.z;
+    if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
+  }
+  defCC.computeColliderMovement(defCol, { x: def.vx * dt, y: def.vy * dt, z: def.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
+  const m = { ...defCC.computedMovement() }, wasG = def.grounded;
+  { // the player has already moved this step: don't step into where they now are (that overlap makes the controller pop us apart)
+    const pn = playerBody.nextTranslation(), ox = t.x + m.x - pn.x, oz = t.z + m.z - pn.z, od = Math.hypot(ox, oz), minD = 2 * PR + 0.01;
+    if (od < minD && od > 1e-6) { const into = (m.x * ox + m.z * oz) / od; if (into < 0) { m.x -= into * ox / od; m.z -= into * oz / od; } } }
+  def.grounded = defCC.computedGrounded();
+  if (def.vy > 0 && def.grounded && !wasG) def.grounded = false;
+  if (def.grounded && !wasG && def.jumped) { def.jumped = false; log('DEFEND', 'Landed'); }
+  // What actually happened becomes the velocity, but never faster than asked for: when two capsules overlap, the
+  // controller pushes them apart in one step, and that push must not turn into speed (it used to launch the defender).
+  { const want = Math.hypot(def.vx, def.vz), got = Math.hypot(m.x, m.z) / dt, k = got > want + 1e-6 ? want / got : 1;
+    if (k < 0.5 && got > 1) defClamp(got, want);
+    def.vx = m.x / dt * k; def.vz = m.z / dt * k; }
+  if (def.grounded && def.vy < 0) def.vy = 0;
+  defBody.setNextKinematicTranslation({ x: t.x + m.x, y: t.y + m.y, z: t.z + m.z });
+  // face the handler as last seen (on the ground only: a jump keeps its facing)
+  if (def.grounded) { const target = Math.atan2(seen.x - t.x, seen.z - t.z); let dy = target - def.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); def.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
+
+  // POKE: the dribble is the only ball a defender can poke (a held ball is protected at the chest). Once the
+  // ball has stayed within defPokeReach of the defender's centre for defPokeTime, it is knocked loose. Every time.
+  if (P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && def.grounded && def.pokeCd <= 0) {
+    const b = ballBody.translation(), dx = b.x - t.x, dz = b.z - t.z, d = Math.hypot(dx, dz);
+    if (d <= P.defPokeReach && b.y < 1.6) {
+      if (def.pokeT === 0) def.pokeMin = d;
+      def.pokeT += dt; def.pokeMin = Math.min(def.pokeMin, d);
+      if (def.pokeT >= P.defPokeTime) {
+        const s = P.defPokeForce * P.ballMass, l = d || 1;
+        log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m) -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
+        knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke');
+        def.pokeT = 0; def.pokeCd = P.defPokeCooldown;
+        log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
+      }
+    } else {
+      if (def.pokeT >= P.defPokeTime * 0.4) log('DEFEND', 'Poke dodged: ball left the reach after ' + (def.pokeT * 1000).toFixed(0) + ' of ' + (P.defPokeTime * 1000).toFixed(0) + ' ms, closest ' + def.pokeMin.toFixed(2) + ' m');
+      def.pokeT = 0;
+    }
+  } else def.pokeT = 0;
+}
+
+// DEFENDER BUILD: standing reach comes from height and wingspan (reach = 0.5 x height + 0.79 x wingspan, a rough
+// fit to typical draft-combine measurements). Block rating 0..99 widens the hand that can touch the ball and scales
+// the contest. These are the numbers the contest and block models below use.
+const defReach = () => 0.5 * P.defHeight + 0.79 * P.defWingspan;
+const defHandR = () => DEF_ARM_R + 0.06 * Math.max(0, Math.min(99, P.defBlock)) / 99;
+
+/* CONTEST MODEL: one number 0..1 per shot, read at release. 0 = nothing bothers the shot, 1 = the best possible
+   contest (long, jumping on time, hand in the face, top block rating). Pure: the game calls it with live values and
+   tools/defense-sweep.js calls it with made-up ones, so the sweep tables are the game's own numbers.
+   contest = near x in front x hand height x effort x rating, each part a straight line between two sliders:
+   - near: distance from the defender's raised hand to the release point (body distance minus how far the hand
+     reaches out): full within defContestClose, none past defContestRange.
+   - in front: how far the defender is off the line from shooter to basket: full within half of defContestAngle,
+     none past it (a beaten defender behind you does nothing).
+   - hand height: the hand at or above the ball at release counts fully; it fades to defContestLowHand once the
+     ball is defContestHandFade metres above the hand. A short or grounded defender under a high release counts less.
+   - effort: jumping (or in the air) 1, hand up but staying down defContestStand, not reacted yet defContestLate.
+   - rating: 0.4 + 0.6 x block rating / 99.
+   in: { d, ang, handY, relY, effort: 'jump' | 'stand' | 'late' }   out: { c, parts }   */
+function defContestModel(i) {
+  const lin = (x, full, none) => Math.max(0, Math.min(1, (none - x) / ((none - full) || 1e-6)));
+  const dh = Math.max(0, i.d - P.defArmLean);
+  const near = lin(dh, P.defContestClose, P.defContestRange);
+  const front = lin(i.ang, P.defContestAngle / 2, P.defContestAngle);
+  const gap = i.relY - i.handY;
+  const high = gap <= 0 ? 1 : 1 - (1 - P.defContestLowHand) * Math.min(1, gap / Math.max(0.01, P.defContestHandFade));
+  const effort = i.effort === 'jump' ? 1 : i.effort === 'stand' ? P.defContestStand : P.defContestLate;
+  const rating = 0.4 + 0.6 * Math.max(0, Math.min(99, P.defBlock)) / 99;
+  const c = Math.max(0, Math.min(1, near * front * high * effort * rating));
+  return { c, near, front, high, effort, rating, dh, gap };
+}
+let shotContest = 0;   // contest of the last released shot, 0..1: what the shot model reads
+
+// CONTEST at release, before the aim is drawn. Logs every part. Until the shot model takes over, contest x defContest
+// comes off the shot quality (the aim spread).
+function defContest(from) {
+  shotContest = 0;
+  if (!def.on) return;
+  const t = defBody.translation(), dx = from.x - t.x, dz = from.z - t.z, d = Math.hypot(dx, dz) || 1e-6;
+  const H = hoopFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1;
+  const ang = Math.acos(Math.max(-1, Math.min(1, (-dx * hx - dz * hz) / (d * hl)))) * 180 / Math.PI;   // 0 = right between you and the basket
+  const reacted = def.shotStart >= 0 && simTime - def.shotStart >= P.defReaction;
+  const effort = !reacted ? 'late' : (!def.grounded || def.jumpAt >= 0) ? 'jump' : 'stand';
+  const handY = t.y - FEET + defReach();
+  const m = defContestModel({ d, ang, handY, relY: from.y, effort });
+  shotContest = m.c;
+  const base = nextShot ? nextShot.q : P.shotQuality, cut = P.defContest * m.c, q = Math.max(0, base - cut);
+  if (cut > 0) nextShot = { q, bias: nextShot ? nextShot.bias : 0 };
+  const pc = x => Math.round(x * 100) + '%';
+  log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', block rating ' + P.defBlock + ' ' + pc(m.rating) + ' | quality ' + base.toFixed(2) + ' - ' + cut.toFixed(2) + ' = ' + q.toFixed(2));
+}
+
+/* BLOCK MODEL: fly the ball and the defender forward step by step at the game's rate and find where the ball's
+   path comes closest to the raised arm. Pure, like the contest model: the game and the sweep share it.
+   in: { from, v, shooter: {x, z}, def: { x, z, feetY, vx, vy, vz, grounded, jumpIn (s from release, < 0 none), yaw } }
+   out: { step (first step touching the hand, -1 none), clear (m, <= 0 touches), t, y, peak }   */
+function defBlockModel(i) {
+  const dt = 1 / P.hz, g = P.gravity, r = P.ballRadius, pp = i.shooter, D = i.def, reach = defReach(), hr = defHandR();
+  let bx = i.from.x, by = i.from.y, bz = i.from.z, vx = i.v.x, vy = i.v.y, vz = i.v.z;
+  let x = D.x, fy = D.feetY, z = D.z, dvx = D.vx, dvy = D.vy, dvz = D.vz, grounded = D.grounded, jumpIn = D.jumpIn;
+  const out = { step: -1, clear: 1e9, t: 0, y: 0, peak: fy + reach };
+  for (let k = 1; k <= Math.ceil(P.defBlockWindow * P.hz); k++) {
+    const tt = k * dt;
+    if (jumpIn >= 0 && tt >= jumpIn && grounded) { const ddx = pp.x - x, ddz = pp.z - z, dd = Math.hypot(ddx, ddz) || 1; dvy = defTakeoff(); dvx = ddx / dd * P.defLunge; dvz = ddz / dd * P.defLunge; grounded = false; jumpIn = -1; }
+    if (!grounded) {
+      dvy -= g * (dvy < 0 ? P.fallMultiplier : 1) * dt;
+      if (Math.hypot(x + dvx * dt - pp.x, z + dvz * dt - pp.z) < DEF_GAP) dvx = dvz = 0;
+      x += dvx * dt; z += dvz * dt; fy += dvy * dt;
+      if (fy <= 0) { fy = 0; grounded = true; dvy = 0; }
+    }
+    out.peak = Math.max(out.peak, fy + reach);
+    const sp = Math.hypot(vx, vy, vz), kd = -P.airDrag * sp / P.ballMass;
+    vx += kd * vx * dt; vy += (kd * vy - g) * dt; vz += kd * vz * dt;
+    bx += vx * dt; by += vy * dt; bz += vz * dt;
+    const arm = defArmAt(x, fy, z, D.yaw), c = closestOnSeg({ x: bx, y: by, z: bz }, arm.a, arm.b);
+    const clear = Math.hypot(bx - c.x, by - c.y, bz - c.z) - r - hr;
+    if (clear < out.clear) { out.clear = clear; out.t = tt; out.y = by; }
+    if (clear <= 0) { out.step = k; break; }
+  }
+  return out;
+}
+
+// BLOCK CHECK at release. The decision is final: outcome first, physics after. A predicted block lands on exactly
+// that step (defBallContact), as a real bounce off the moving palm; a predicted miss never touches the hand,
+// however close it comes. So the log line written here always matches what happens.
+function defShotReleased(from, v) {
+  if (!def.on) return;
+  def.releaseT = simTime; def.blockDone = false; def.sinceRel = 0; def.blockStep = -1;
+  const pp = playerBody.translation(), t0 = defBody.translation();
+  const b = defBlockModel({ from, v, shooter: { x: pp.x, z: pp.z }, def: { x: t0.x, z: t0.z, feetY: t0.y - FEET, vx: def.vx, vy: def.vy, vz: def.vz, grounded: def.grounded, jumpIn: def.jumpAt >= 0 ? def.jumpAt - simTime : -1, yaw: def.yaw } });
+  def.blockStep = b.step;
+  const d = Math.hypot(from.x - t0.x, from.z - t0.z);
+  log('DEFEND', 'Block check: ball leaves ' + from.y.toFixed(2) + ' m high, ' + d.toFixed(2) + ' m from the defender, who is ' + (def.grounded ? (def.jumpAt >= 0 ? 'jumping in ' + ((def.jumpAt - simTime) * 1000).toFixed(0) + ' ms' : 'staying down') : 'in the air') + '; fingertips peak ' + b.peak.toFixed(2) + ' m. ' +
+    (b.step > 0 ? 'Path meets the hand ' + (b.t * 1000).toFixed(0) + ' ms after release at ' + b.y.toFixed(2) + ' m: BLOCK expected' : 'Closest pass ' + b.clear.toFixed(2) + ' m clear of the hand, ' + (b.t * 1000).toFixed(0) + ' ms after release at ' + b.y.toFixed(2) + ' m: no block'));
+}
+
+// Ball against the defender, every step while the ball is loose: the raised arm (blocks) and the body (anything else).
+function defBallContact() {
+  if (!def.on || ctl.state !== 'free' || mouse.drag || def.ghost) return;   // admin throws (recall, mouse, test shots) pass through
+  const t = defBody.translation(), b = ballBody.translation(), r = P.ballRadius, feetY = t.y - FEET;
+  def.sinceRel = (def.sinceRel || 0) + 1;
+  if (def.blockStep > 0 && def.sinceRel === def.blockStep && !def.blockDone) {   // the block decided at release
+    const arm = defArmAt(t.x, feetY, t.z, def.yaw), c = closestOnSeg(b, arm.a, arm.b);
+    defDeflect(b, c, P.defBlockBounce, P.defSwat, true);
+    return;
+  }
+  // body: a capsule from the feet to defHeight
+  const y0 = feetY + PR, y1 = Math.max(y0, feetY + P.defHeight - PR), c = { x: t.x, y: Math.min(Math.max(b.y, y0), y1), z: t.z };
+  if (Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z) < r + PR) defDeflect(b, c, P.bumpBounce, 0, false, r + PR);
+}
+// Bounce the ball off the defender: reflect its speed relative to the moving defender along a normal (e = bounciness),
+// plus swat m/s along that normal. The body's normal is the real contact normal from point c (minD pushes an
+// overlapping ball back out). A block's normal is the blocking palm: facing the shooter, tilted down defSwatAngle.
+function defDeflect(b, c, e, swat, block, minD) {
+  let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz) || 1e-6; nx /= d; ny /= d; nz /= d;
+  if (block) { const a = P.defSwatAngle * Math.PI / 180; nx = Math.sin(def.yaw) * Math.cos(a); ny = -Math.sin(a); nz = Math.cos(def.yaw) * Math.cos(a); }
+  if (ny < 0 && b.y - P.ballRadius < 0.05) { const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; ny = 0; }   // never drive a floor ball into the floor
+  const v = ballBody.linvel(), rvn = (v.x - def.vx) * nx + (v.y - def.vy) * ny + (v.z - def.vz) * nz;
+  if (minD) ballBody.setTranslation({ x: c.x + nx * minD, y: Math.max(P.ballRadius, c.y + ny * minD), z: c.z + nz * minD }, true);
+  if (rvn >= 0 && !block) return;                                      // already moving away
+  const k = Math.max(0, -(1 + e) * rvn) + swat;
+  const nv = { x: v.x + nx * k, y: v.y + ny * k, z: v.z + nz * k };
+  ballBody.setLinvel(nv, true);
+  const before = Math.hypot(v.x, v.y, v.z), after = Math.hypot(nv.x, nv.y, nv.z);
+  if (block) {
+    def.blockDone = true;
+    const H = track ? track.h : hoopFor(b.x), hx = H.x - b.x, hz = H.z - b.z, hl = Math.hypot(hx, hz) || 1, fwd = (nv.x * hx + nv.z * hz) / hl;
+    log('DEFEND', 'BLOCK: the defender\'s hand met the ball ' + b.y.toFixed(2) + ' m high, ' + (def.sinceRel / P.hz * 1000).toFixed(0) + ' ms after release: ' + before.toFixed(2) + ' -> ' + after.toFixed(2) + ' m/s, now ' + Math.abs(fwd).toFixed(2) + ' m/s ' + (fwd >= 0 ? 'toward' : 'away from') + ' the basket and ' + Math.abs(nv.y).toFixed(2) + ' m/s ' + (nv.y >= 0 ? 'up' : 'down'));
+    if (track && track.kind === 'shot') endShot(false, 'blocked');
+  } else if (-rvn > 0.5) log('DEFEND', 'Ball hit the defender\'s body at ' + (-rvn).toFixed(2) + ' m/s');
+}
+
+// Drawing: interpolate between physics steps like the player and teammate.
+function drawDefender(a) {
+  if (!def.on) return;
+  const t = defBody.translation();
+  const x = def.px + (t.x - def.px) * a, y = def.py + (t.y - def.py) * a, z = def.pz + (t.z - def.pz) * a;
+  let dy = def.yaw - def.pyaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const yaw = def.pyaw + dy * a;
+  const feetY = y - FEET, H = P.defHeight, sc = H / (2 * (PH + PR));
+  defGroup.position.set(x, feetY, z); defGroup.rotation.y = yaw;
+  defBodyMesh.scale.set(1, sc, 1); defBodyMesh.position.y = H / 2; defNose.position.set(0, H * 0.737, PR);
+  defRing.position.set(x, 0.006, z);
+  defReachRing.visible = P.defPokeReach > 0; defReachRing.scale.setScalar(P.defPokeReach); defReachRing.position.set(x, 0.005, z);
+  defReachRing.material.opacity = def.pokeT > 0 ? 0.8 : 0.3;
+  const up = defArmUp(); defArm.visible = up;
+  if (up) {
+    const arm = defArmAt(x, feetY, z, yaw), ax = arm.b.x - arm.a.x, ay = arm.b.y - arm.a.y, az = arm.b.z - arm.a.z, L = Math.hypot(ax, ay, az);
+    defArm.position.set((arm.a.x + arm.b.x) / 2, (arm.a.y + arm.b.y) / 2, (arm.a.z + arm.b.z) / 2);
+    defArm.scale.set(1, L, 1); defArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ax / L, ay / L, az / L));
+    defHand.position.set(arm.b.x, arm.b.y, arm.b.z);
+  } else { const h = anchorWorld('dribble', { x, y, z }, yaw); defHand.position.set(h.x, h.y, h.z); }
+}
+defSetOn(P.defOn, true);

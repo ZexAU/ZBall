@@ -5,11 +5,13 @@ function stepPhysics(dt) {
   stepPlayer(dt);
   stepBallControl(dt);
   stepMate(dt);
+  stepDefender(dt);
   stepMouse();
   ballAirForces(dt);
   world.step();
   stepHoop(dt);
   if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag) ballPlayerContact(); // the hand owns the ball while handling it
+  defBallContact();
   ballFloorEffects(dt);
 }
 
@@ -102,6 +104,7 @@ function frame(now) {
     const mh = anchorWorld(ctl.state === 'mate' || mate.receiving ? 'hold' : 'dribble', { x: mx, y: FEET, z: mz }, myaw);
     mateHand.position.set(mh.x, mh.y, mh.z);
   }
+  drawDefender(a);
   ring.position.set(pp.x, 0.006, pp.z);
   {
     let hp;
@@ -143,7 +146,7 @@ function frame(now) {
     snapT = 0;
     const b = ballBody.translation(), q = playerBody.translation(), f = (n, d = 2) => (+n).toFixed(d);
     log('SNAP', 'ball pos ' + f(b.x) + ',' + f(b.y) + ',' + f(b.z) + ' vel ' + f(bv.x) + ',' + f(bv.y) + ',' + f(bv.z) + ' spin ' + Math.round(Math.hypot(bw.x, bw.y, bw.z) * 9.549) + 'rpm slip ' + f(ballState.slip) + (ballState.onGround ? ' ground' : ' air') +
-      ' | player pos ' + f(q.x) + ',' + f(q.y) + ',' + f(q.z) + ' vel ' + f(pl.vx) + ',' + f(pl.vy) + ',' + f(pl.vz) + (pl.grounded ? ' grounded' : ' airborne') + ' input ' + f(frameInput.x) + ',' + f(frameInput.y) + ' | ' + sv.fps.textContent + ' cam ' + camMode + ' | ctl ' + ctl.state + ' | mate ' + f(mate.x) + ',' + f(mate.z) + (mate.receiving ? ' receiving' : ''));
+      ' | player pos ' + f(q.x) + ',' + f(q.y) + ',' + f(q.z) + ' vel ' + f(pl.vx) + ',' + f(pl.vy) + ',' + f(pl.vz) + (pl.grounded ? ' grounded' : ' airborne') + ' input ' + f(frameInput.x) + ',' + f(frameInput.y) + ' | ' + sv.fps.textContent + ' cam ' + camMode + ' | ctl ' + ctl.state + ' | mate ' + f(mate.x) + ',' + f(mate.z) + (mate.receiving ? ' receiving' : '') + (def.on ? ' | def ' + f(defBody.translation().x) + ',' + f(defBody.translation().z) + (def.grounded ? '' : ' airborne') + ' guarding ' + def.guarding : ''));
     if (logOpen) refreshLog();
   }
   if (statT > 0.12) {

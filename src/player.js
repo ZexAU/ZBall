@@ -22,7 +22,7 @@ velArrow.visible = spinArrow.visible = false;
 scene.add(velArrow, spinArrow);
 
 const playerBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-3, PH + PR + 0.05, 2));
-const playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD)), playerBody);
+const playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), playerBody);
 const cc = world.createCharacterController(0.02);
 cc.setUp({ x: 0, y: 1, z: 0 });
 cc.enableSnapToGround(0.2);
@@ -58,7 +58,7 @@ function stepPlayer(dt) {
   else pl.vy -= P.gravity * (pl.vy < 0 ? P.fallMultiplier : 1) * dt;
 
   if (pl.capJump) { if (pl.grounded && pl.vy <= 0) pl.capJump = false; else capShotDrift('air', true); }   // the cap holds for the whole jump
-  cc.computeColliderMovement(playerCol, { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, undefined, groups(G_PLAYER, G_WORLD));
+  cc.computeColliderMovement(playerCol, { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));   // bodies block bodies: you can't run through the defender
   const m = cc.computedMovement();
   const wasG = pl.grounded;
   pl.grounded = cc.computedGrounded();
@@ -66,7 +66,7 @@ function stepPlayer(dt) {
   if (wasG !== pl.grounded) log('PLAYER', pl.grounded ? 'Landed' : 'Left ground');
   const wantH = Math.hypot(pl.vx, pl.vz);
   // what actually happened becomes the velocity (walls stop you dead, no stored speed)
-  pl.vx = m.x / dt; pl.vz = m.z / dt;
+  { const got = Math.hypot(m.x, m.z) / dt, k = got > wantH + 1e-6 ? wantH / got : 1; pl.vx = m.x / dt * k; pl.vz = m.z / dt * k; }   // a push out of an overlap never becomes speed
   if (wantH > 1 && Math.hypot(pl.vx, pl.vz) < wantH * 0.5) { const tN = performance.now(); if (!stepPlayer.blk || tN - stepPlayer.blk > 1000) log('PLAYER', 'Blocked by wall at ' + wantH.toFixed(2) + ' m/s'); stepPlayer.blk = tN; }
   pl.landT = Math.max(0, pl.landT - dt); pl.stompCd = Math.max(0, pl.stompCd - dt);
   if (pl.grounded && !wasG && pl.vy < -1) { pl.landVy = pl.vy; pl.landT = 0.05; }

@@ -42,7 +42,7 @@ canvas.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
   if (hitsBall(e)) {
     if (ctl.state !== 'free') setState('free', 'mouse grab');
-    mouse.drag = true; mouse.h = Math.max(ballBody.translation().y, P.ballRadius + 0.02); mouse.hist = [];
+    mouse.drag = true; def.ghost = true; mouse.h = Math.max(ballBody.translation().y, P.ballRadius + 0.02); mouse.hist = [];
     mouse.target = onPlane(e, mouse.h);
     ballBody.setGravityScale(0, true);
     canvas.style.cursor = 'grabbing';
@@ -62,6 +62,7 @@ function recallBall() {
 // lob the ball so it lands on a floor point (mouse right-click, double-tap Square recall)
 function flickTo(pt, why) {
   if (ctl.state !== 'free') setState('free', why);
+  def.ghost = true;                               // admin throws pass through the defender
   const g = P.gravity, r = P.ballRadius, b = ballBody.translation();
 
   const dist = Math.hypot(pt.x - b.x, pt.z - b.z);

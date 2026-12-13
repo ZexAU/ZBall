@@ -16,7 +16,8 @@ function endShot(made, why) {
   const t = track; track = null; if (!t) return;
   if (t.kind === 'free' && !made && why === 'ball caught') { score.att--; log('SHOT', t.src + ' near the rim was caught: not counted'); updateScore(); return; }
   let type;
-  if (made) type = !t.rim && !t.board ? 'Swish' : t.board && t.boardFirst && !t.rim ? 'Bank shot' : t.board && t.boardFirst ? 'Bank off the rim' : t.rim > 2 ? 'Rattled in' : 'Rim in';
+  if (why === 'blocked') type = 'Blocked';
+  else if (made) type = !t.rim && !t.board ? 'Swish' : t.board && t.boardFirst && !t.rim ? 'Bank shot' : t.board && t.boardFirst ? 'Bank off the rim' : t.rim > 2 ? 'Rattled in' : 'Rim in';
   else type = !t.rim && !t.board ? 'Airball' : t.rim && t.board ? 'Off the rim and board' : t.rim ? (t.rim > 2 ? 'Rattled out' : 'Off the rim') : 'Off the board';
   if (made) { score.makes++; score.streak++; } else score.streak = 0;
   const tag = t.kind === 'free' ? t.src + ': ' : '';
@@ -75,6 +76,7 @@ function stepHoop(dt) {
 // mouse/admin test shot from a floor spot, at release height, with current shot settings
 function testShot(spot) {
   if (ctl.state !== 'free') setState('free', 'test shot');
+  def.ghost = true;                               // admin throws pass through the defender
   const from = { x: spot.x, y: 2.4, z: spot.z };
   const aim = basketAim(from);
   ballBody.setTranslation(from, true); ballBody.setGravityScale(1, true);
