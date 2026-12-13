@@ -7,6 +7,8 @@
     "check": "node tools/regression.js",
     "check:update": "node tools/regression.js --update",
     "check:node": "node tools/regression.js --node",
+    "sim": "node sim/cli.js",
+    "sim:test": "node sim/test.js",
     "calibrate": "node tools/calibrate.js",
     "sweep": "node tools/defense-sweep.js"
   },

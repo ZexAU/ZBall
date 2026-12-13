@@ -208,6 +208,8 @@ There are two levels of calibration:
   overall, the same as real basketball. Per-shot anchors say how a single shot feels; this target
   makes sure that, after real shot selection, timing and defence, the game's box scores look
   like basketball. Tuning bot tendencies the same way is [issue #13](https://github.com/ZexAU/ZBall/issues/13).
+  `npm run sim` ([headless-sim.md](headless-sim.md)) already prints the three-point percentage against this target;
+  until real possessions exist it comes from a shooting drill, so treat it as a first check.
 
 
 - `npm run calibrate` refires the grid (about 3.5 minutes on 3 cores) and rewrites

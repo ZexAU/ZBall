@@ -1,0 +1,118 @@
+// cli.js: npm run sim -- --matches 1000 --seed 1
+//
+// Plays many headless matches across every CPU core and prints shooting percentages by zone. Until the rules
+// layer exists (issue #3) a match is the shooting drill in sim/match.js: a scripted shooter against the
+// current defender. Match i uses seed (seed + i), so any match in a batch can be replayed on its own.
+//
+// Options (all optional):
+//   --matches N        matches to play (default 100)
+//   --seed S           first seed (default 1)
+//   --minutes M        game minutes per match (default 10)
+//   --threads T        worker threads (default: one per core)
+//   --defender B       small, average, big, elite or off (default average)
+//   --timing-ms MS     the shooter's hold-time spread in ms (default 45)
+//   --zones a,b        only these zones: close, mid, long2, corner3, three
+//   --set key=value    any tuning value, as in the panel (repeat for more), e.g. --set rateThree=60
+//   --out FILE         write the summary: .json (summary and every match's totals) or .csv (one row per zone)
+//   --shots FILE.csv   write every shot, one row each
+//   --replay SEED      play one match with that seed and print its session log
+'use strict';
+const fs = require('fs'), os = require('os');
+const { runInWorkers } = require('./pool');
+const { runMatch, readout, mergeSums, ZONES } = require('./match');
+
+function parse(argv) {
+  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null };
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i], v = argv[i + 1];
+    const num = () => { const n = Number(v); if (!Number.isFinite(n)) throw new Error(k + ' needs a number'); i++; return n; };
+    switch (k) {
+      case '--matches': o.matches = num(); break;
+      case '--seed': o.seed = num(); break;
+      case '--minutes': o.minutes = num(); break;
+      case '--threads': o.threads = num(); break;
+      case '--timing-ms': o.timingMs = num(); break;
+      case '--defender': o.defender = v; i++; break;
+      case '--zones': o.zones = v.split(','); i++; for (const z of o.zones) if (!ZONES.includes(z)) throw new Error('Unknown zone ' + z + ' (zones: ' + ZONES.join(', ') + ')'); break;
+      case '--set': { const [key, val] = v.split('='); o.set[key] = val === 'true' ? true : val === 'false' ? false : isNaN(Number(val)) ? val : Number(val); i++; break; }
+      case '--out': o.out = v; i++; break;
+      case '--shots': o.shots = v; i++; break;
+      case '--replay': o.replay = num(); break;
+      case '--help': case '-h': console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n')); process.exit(0);
+      default: throw new Error('Unknown option ' + k + ' (try --help)');
+    }
+  }
+  if (!['small', 'average', 'big', 'elite', 'off'].includes(o.defender)) throw new Error('--defender is small, average, big, elite or off');
+  return o;
+}
+
+const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, ...extra });
+
+function table(rows) {
+  const head = ['Zone', 'Shots', 'Made', 'FG%', '±95%', 'Model chance', 'Green', 'Blocked', 'Avg contest'];
+  const body = Object.values(rows).map(r => [r.label, r.att, r.made, r.pct.toFixed(1) + '%', r.ci95.toFixed(1), r.avgChance.toFixed(1) + '%', r.green.toFixed(1) + '%', r.blocked.toFixed(1) + '%', r.avgContest.toFixed(2)]);
+  const w = head.map((h, i) => Math.max(h.length, ...body.map(b => String(b[i]).length)));
+  const line = r => r.map((c, i) => i ? String(c).padStart(w[i]) : String(c).padEnd(w[i])).join('  ');
+  return [line(head), w.map(n => '-'.repeat(n)).join('  '), ...body.map(line)].join('\n');
+}
+
+(async () => {
+  let o;
+  try { o = parse(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(2); }
+
+  if (o.replay !== null) {
+    const r = await runMatch(jobFor(o, o.replay, { keepLog: true, logMax: 1e7 }));
+    console.log(r.log);
+    console.log('\n' + table(readout(r.zones)));
+    return;
+  }
+
+  const threads = o.threads || (os.availableParallelism ? os.availableParallelism() : os.cpus().length);
+  const jobs = []; for (let i = 0; i < o.matches; i++) jobs.push(jobFor(o, o.seed + i, { log: false }));
+  console.error('Playing ' + o.matches + ' matches of ' + o.minutes + ' min (seeds ' + o.seed + ' to ' + (o.seed + o.matches - 1) + ') on ' + Math.min(threads, o.matches) + ' threads, defender ' + o.defender + ', timing spread ' + o.timingMs + ' ms');
+  const t0 = Date.now();
+  let sum = {}, simSec = 0, lastShown = 0;
+  const shotsOut = o.shots ? fs.createWriteStream(o.shots) : null;
+  const SHOT_COLS = ['seed', 'zone', 'd', 'three', 'range', 'rating', 'release', 'contest', 'defDist', 'meter', 'meterAt', 'chance', 'planned', 'made', 'how', 'blocked', 'flight', 't'];
+  if (shotsOut) shotsOut.write(SHOT_COLS.join(',') + '\n');
+  const perMatch = [];
+  await runInWorkers(jobs, {
+    threads, strip: o.shots ? [] : ['shots'],
+    onResult: (r, i, done, total) => {
+      sum = mergeSums(sum, r.zones); simSec += r.simTime;
+      const tot = r.zones.total || { att: 0, made: 0 }, t3 = r.zones.all3 || { att: 0, made: 0 };
+      perMatch.push({ seed: r.seed, shots: tot.att, made: tot.made, threes: t3.att, threesMade: t3.made, wallMs: r.wallMs });
+      if (shotsOut) for (const s of r.shots) shotsOut.write(SHOT_COLS.map(c => c === 'seed' ? r.seed : typeof s[c] === 'number' ? +s[c].toFixed(4) : s[c] ?? '').join(',') + '\n');
+      const now = Date.now();
+      if (now - lastShown > 2000 || done === total) {
+        lastShown = now;
+        const el = (now - t0) / 1000, left = el / done * (total - done);
+        console.error('  ' + done + '/' + total + ' matches, ' + el.toFixed(0) + ' s' + (done < total ? ', about ' + left.toFixed(0) + ' s left' : ''));
+      }
+    },
+  });
+  if (shotsOut) shotsOut.end();
+  const wall = (Date.now() - t0) / 1000, rows = readout(sum);
+  perMatch.sort((a, b) => a.seed - b.seed);
+  const pct3 = perMatch.filter(m => m.threes).map(m => m.threesMade / m.threes).sort((a, b) => a - b);
+  const q = f => pct3.length ? +(100 * pct3[Math.min(pct3.length - 1, Math.floor(f * pct3.length))]).toFixed(1) : null;
+  const summary = {
+    config: { matches: o.matches, seed: o.seed, minutes: o.minutes, defender: o.defender, timingMs: o.timingMs, zones: o.zones || ZONES, set: o.set, threads },
+    speed: { wallSeconds: +wall.toFixed(1), gameSeconds: +simSec.toFixed(0), timesRealTime: +(simSec / wall).toFixed(0), perThread: +(simSec / wall / Math.min(threads, o.matches)).toFixed(0) },
+    zones: rows,
+    // the league calibration target (docs/shooting-stats.md): team three-point percentage between 30% and 40%
+    threePointTarget: rows.all3 ? { pct: rows.all3.pct, target: '30-40%', inTarget: rows.all3.pct >= 30 && rows.all3.pct <= 40, perMatchMedian: q(0.5), perMatchMiddle80: [q(0.1), q(0.9)] } : null,
+    matches: perMatch,
+  };
+  console.log('\n' + table(rows));
+  if (summary.threePointTarget) console.log('\nThree-point percentage ' + rows.all3.pct + '% (target 30-40%: ' + (summary.threePointTarget.inTarget ? 'inside' : 'outside') + '). Per match: median ' + q(0.5) + '%, middle 80% from ' + q(0.1) + '% to ' + q(0.9) + '%.');
+  console.log('Speed: ' + summary.speed.gameSeconds + ' s of game time in ' + summary.speed.wallSeconds + ' s, ' + summary.speed.timesRealTime + 'x real time (' + summary.speed.perThread + 'x per thread).');
+  if (o.out) {
+    if (o.out.endsWith('.csv')) {
+      const cols = ['zone', 'label', 'att', 'made', 'pct', 'ci95', 'avgChance', 'green', 'blocked', 'avgContest'];
+      fs.writeFileSync(o.out, cols.join(',') + '\n' + Object.entries(rows).map(([k, r]) => cols.map(c => c === 'zone' ? k : c === 'label' ? '"' + r.label + '"' : r[c]).join(',')).join('\n') + '\n');
+    } else fs.writeFileSync(o.out, JSON.stringify(summary, null, 2) + '\n');
+    console.log('Summary written to ' + o.out);
+  }
+  if (o.shots) console.log('Every shot written to ' + o.shots);
+})().catch(e => { console.error(e); process.exit(1); });
