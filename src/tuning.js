@@ -144,6 +144,8 @@ const DEFAULTS = {
   meterWorstLogit: -5.5,// log-odds lost at the worst release (95% -> 7%)
   driftLogitPerMs: -0.4,// log-odds lost per m/s of drift on a moving shot
   greenSizePerPoint: 0.015, // green width change per rating point from competent (99 -> 1.36x, 45 -> 0.55x)
+  callHigh: 0.6,        // shot call-out: a chance at or above this shows green
+  callLow: 0.35,        // shot call-out: a chance under this shows red (amber between)
   greenSizeContest: 0.5,// share of the green a full contest takes away
   shotAimDepth: 0.03,   // m past the rim centre the shot aims (a hair long is the classic ideal)
   rimBounce: 0.7,       // rim bounciness, multiplied with the ball's (0.78 x 0.7 is about 0.55)
