@@ -42,7 +42,28 @@ function requestShot(target, held) {
 // The release grade feeds the aim error (quality) and an early-short / late-long bias. Physics after release is real.
 // The meter is pure hold timing, the same on the ground or in the air. Jump timing only changes release
 // height (which will matter for blocks). Each shooter can carry their own release: pl.shooter overrides the panel.
-function shooterRelease(who) { const o = (who && who.shooter) || {}; return { fill: o.meterFill ?? P.meterFill, at: o.meterGreenAt ?? P.meterGreenAt, size: o.meterGreenSize ?? P.meterGreenSize }; }
+function shooterRelease(who) {
+  const o = (who && who.shooter) || {}, size = o.meterGreenSize ?? P.meterGreenSize;
+  const R = { fill: o.meterFill ?? P.meterFill, at: o.meterGreenAt ?? P.meterGreenAt, size, baseSize: size };
+  // Shot stats: the shooter's rating for this range widens or narrows the green, and a contest shrinks it (live,
+  // so the green visibly tightens as a defender closes out and jumps).
+  if (P.shotStats && who === pl) {
+    const pp = playerBody.translation(), H = hoopFor(pp.x), r = shotRangeRating(who, pp, H);
+    R.contest = defContestLive(); R.rating = r.rating; R.range = r.range;
+    R.size = greenWindow(size, r.rating, R.contest, P);
+  }
+  return R;
+}
+// SHOT STATS: ratings and the three-point line. Ratings are 0-99 per range; pl.shooter.ratings overrides the panel.
+function shooterRatings(who) { const o = (who && who.shooter && who.shooter.ratings) || {}; return { close: o.close ?? P.rateClose, mid: o.mid ?? P.rateMid, three: o.three ?? P.rateThree }; }
+// a three if the feet (the take-off spot for a jump shot) are outside the 6.75 m arc or the 6.6 m corner lines
+function isThreeSpot(feet, H) { const dz = Math.abs(feet.z - H.z); return Math.hypot(feet.x - H.x, dz) >= 6.75 || dz >= 6.6; }
+function shotFeet() { const p = playerBody.translation(); return !pl.grounded && pl.takeoffPos ? pl.takeoffPos : { x: p.x, z: p.z }; }
+function shotRangeRating(who, feet, H) {
+  const d = Math.hypot(feet.x - H.x, feet.z - H.z), three = isThreeSpot(feet, H);
+  const range = three ? 'three' : d < P.closeRange ? 'close' : 'mid';
+  return { range, rating: shooterRatings(who)[range], three, d };
+}
 function shotMeterValue(pd) { return (simTime - pd.start) / Math.max(0.05, shooterRelease(pl).fill); }
 function airTiming() {
   if (pl.grounded) return 'on the ground';
@@ -60,11 +81,11 @@ function gradeMeter(m, how) {
   const q = Math.max(0, (err === 0 ? 1 : 0.85 * (1 - bad)) - vpen - dpen);    // green = perfect aim, outside fades fast
   const bias = err === 0 ? 0 : Math.sign(off) * bad * P.meterMiss;
   const result = err === 0 ? 'green' : off < 0 ? 'early' : 'late';
-  nextShot = { q, bias };
+  nextShot = { q, bias, meter: { result, bad }, drift: moving ? drift : 0 };
   if (ctl.pending) ctl.pending.shotType = pl.grounded ? 'set' : 'jumper';
   log('SHOT', (P.shotMode === 'split' ? 'Split mode' : 'Stick mode') + ': ' + SHOT_TYPES[pl.grounded ? 'set' : 'jumper'].label + ', released ' + airTiming());
   meterShow = { m: Math.min(1, m), result, until: performance.now() + 700 };
-  log('SHOT', 'Meter ' + how + ' at ' + (m * 100).toFixed(0) + '% (' + ((simTime - (ctl.pending ? ctl.pending.start : simTime))).toFixed(2) + ' s), green ' + ((R.at - half) * 100).toFixed(0) + '-' + ((R.at + half) * 100).toFixed(0) + '%: ' + result.toUpperCase() + (err ? ', ' + (err * R.fill * 1000).toFixed(0) + ' ms ' + result : '') + (vpen > 0.005 ? ', vertical motion -' + vpen.toFixed(2) : '') + (dpen > 0.005 ? ', moving shot drift ' + drift.toFixed(2) + ' m/s -' + dpen.toFixed(2) : '') + ', quality ' + q.toFixed(2) + (bias ? ', ' + (bias > 0 ? '+' : '') + bias.toFixed(2) + ' m ' + (bias > 0 ? 'long' : 'short') : ''));
+  log('SHOT', 'Meter ' + how + ' at ' + (m * 100).toFixed(0) + '% (' + ((simTime - (ctl.pending ? ctl.pending.start : simTime))).toFixed(2) + ' s), green ' + ((R.at - half) * 100).toFixed(0) + '-' + ((R.at + half) * 100).toFixed(0) + '%: ' + result.toUpperCase() + (err ? ', ' + (err * R.fill * 1000).toFixed(0) + ' ms ' + result : '') + (vpen > 0.005 ? ', vertical motion -' + vpen.toFixed(2) : '') + (dpen > 0.005 ? ', moving shot drift ' + drift.toFixed(2) + ' m/s -' + dpen.toFixed(2) : '') + (P.shotStats ? ', green ' + (R.size / R.baseSize * 100).toFixed(0) + '% wide (' + R.range + ' rating ' + R.rating + (R.contest > 0.005 ? ', contest ' + R.contest.toFixed(2) : '') + ')' : ', quality ' + q.toFixed(2)) + (!P.shotStats && bias ? ', ' + (bias > 0 ? '+' : '') + bias.toFixed(2) + ' m ' + (bias > 0 ? 'long' : 'short') : ''));
 }
 const meterEl = document.getElementById('meter'), meterG = meterEl.querySelector('.g'), meterF = meterEl.querySelector('.f');
 const _mv = new THREE.Vector3();
@@ -85,7 +106,27 @@ function shotReleaseTime() { const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 // Where a shot aims: the rim centre (a hair long), spread by shot quality. Later, quality will come from
 // the shooter's form, timing and defence; the physics after release stays real.
-let nextShot = null;   // { q, bias } from the shot meter for the next shot, else shotQuality is used
+let nextShot = null;   // { q, bias, meter, drift } from the shot meter for the next shot, else shotQuality is used
+// SHOT STATS (src/shotmodel.js, docs/shooting-stats.md): outcome first. The make chance comes from the range, the
+// shooter's rating, the meter, the defender's contest and drift. It is rolled, then the aim is picked from the measured
+// make map (src/shotmap.js) so the real flight does exactly what was rolled: a make aims where shots from here always
+// go in, a miss where they always miss (short if early, long if late).
+function modelShotAim(from) {
+  const ns = nextShot; nextShot = null;
+  const H = hoopFor(from.x), feet = shotFeet(), rr = shotRangeRating(pl, feet, H);
+  const meter = ns && ns.meter ? ns.meter : { result: 'green', bad: 0 };       // no meter (admin F key) = on time
+  const ch = makeChance({ dist: rr.d, three: rr.three, ratings: shooterRatings(pl), meter, contest: shotContest, drift: ns ? ns.drift : 0 }, P);
+  const roll = Math.random(), made = roll < ch.p;
+  const f = spotFrame(from, H), pa = planAim(SHOT_MAP, { d: f.d, ang: f.ang, h: from.y }, made, meter, P.shotAimDepth, Math.random);
+  log('SHOT', 'Chance (' + (rr.three ? 'three' : rr.range) + ' from ' + rr.d.toFixed(1) + ' m): ' + explainChance(ch) + ' | roll ' + roll.toFixed(2) + ': ' + (made ? 'MAKE' : 'MISS') + (pa ? ', aim picked from the ' + pa.maps.join(' / ') + ' map' + (pa.maps.length > 1 ? 's' : '') : ''));
+  if (!pa) {
+    log('WARN', 'No measured aim point for a ' + (made ? 'make' : 'miss') + ' from ' + f.d.toFixed(1) + ' m, ' + f.ang.toFixed(0) + '°, ' + from.y.toFixed(2) + ' m high: using the spread aim instead');
+    nextShot = { q: made ? 1 : 0.2, bias: meter.result === 'early' ? -0.3 : meter.result === 'late' ? 0.3 : 0 };
+    return basketAim(from);
+  }
+  const dx = H.x - from.x, dz = H.z - from.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, side = pa.side * f.sideSign;
+  return { x: H.x + ux * pa.long - uz * side, y: H.y, z: H.z + uz * pa.long + ux * side, long: pa.long, side, h: H, planned: made, chance: ch.p };
+}
 function basketAim(from) {
   const ns = nextShot; nextShot = null;
   const H = hoopFor(from.x), dx = H.x - from.x, dz = H.z - from.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;

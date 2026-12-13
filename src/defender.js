@@ -200,23 +200,34 @@ function defContestModel(i) {
 }
 let shotContest = 0;   // contest of the last released shot, 0..1: what the shot model reads
 
-// CONTEST at release, before the aim is drawn. Logs every part. Until the shot model takes over, contest x defContest
-// comes off the shot quality (the aim spread).
-function defContest(from) {
-  shotContest = 0;
-  if (!def.on) return;
+// CONTEST at a release point: the live defender's numbers through the contest model. null when there is no defender.
+function defContestAt(from) {
+  if (!def.on) return null;
   const t = defBody.translation(), dx = from.x - t.x, dz = from.z - t.z, d = Math.hypot(dx, dz) || 1e-6;
   const H = hoopFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1;
   const ang = Math.acos(Math.max(-1, Math.min(1, (-dx * hx - dz * hz) / (d * hl)))) * 180 / Math.PI;   // 0 = right between you and the basket
   const reacted = def.shotStart >= 0 && simTime - def.shotStart >= P.defReaction;
   const effort = !reacted ? 'late' : (!def.grounded || def.jumpAt >= 0) ? 'jump' : 'stand';
   const handY = t.y - FEET + defReach();
-  const m = defContestModel({ d, ang, handY, relY: from.y, effort });
+  return { m: defContestModel({ d, ang, handY, relY: from.y, effort }), ang, effort };
+}
+// Contest right now from the shooting hand: shrinks the shooter's green while the meter fills.
+function defContestLive() { const r = defContestAt(anchorWorld('shoot', playerBody.translation(), pl.yaw)); return r ? r.m.c : 0; }
+// CONTEST at release, before the aim is drawn. Logs every part. With shot stats on, the shot model reads shotContest;
+// with it off, contest x defContest comes off the shot quality (the aim spread), as before.
+function defContest(from) {
+  shotContest = 0;
+  const r = defContestAt(from); if (!r) return;
+  const { m, ang, effort } = r;
   shotContest = m.c;
-  const base = nextShot ? nextShot.q : P.shotQuality, cut = P.defContest * m.c, q = Math.max(0, base - cut);
-  if (cut > 0) nextShot = { q, bias: nextShot ? nextShot.bias : 0 };
+  let tail = '';
+  if (!P.shotStats) {
+    const base = nextShot ? nextShot.q : P.shotQuality, cut = P.defContest * m.c, q = Math.max(0, base - cut);
+    if (cut > 0) nextShot = Object.assign({}, nextShot || {}, { q, bias: nextShot ? nextShot.bias : 0 });
+    tail = ' | quality ' + base.toFixed(2) + ' - ' + cut.toFixed(2) + ' = ' + q.toFixed(2);
+  }
   const pc = x => Math.round(x * 100) + '%';
-  log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', block rating ' + P.defBlock + ' ' + pc(m.rating) + ' | quality ' + base.toFixed(2) + ' - ' + cut.toFixed(2) + ' = ' + q.toFixed(2));
+  log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', block rating ' + P.defBlock + ' ' + pc(m.rating) + tail);
 }
 
 /* BLOCK MODEL: fly the ball and the defender forward step by step at the game's rate and find where the ball's

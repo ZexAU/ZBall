@@ -9,7 +9,7 @@ import RAPIER from 'rapier';
 import GUI from 'lil-gui';
 
 export const FILES = [
-  'core', 'tuning', 'input', 'scene', 'physics', 'hoop', 'ball', 'player',
+  'core', 'tuning', 'shotmodel', 'shotmap', 'input', 'scene', 'physics', 'hoop', 'ball', 'player',
   'handling', 'stance', 'dribble', 'passing', 'shooting', 'teammate', 'defender', 'scoring',
   'ui', 'camera', 'mouse', 'panel', 'loop', 'main'
 ];

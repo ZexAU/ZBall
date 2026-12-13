@@ -8,41 +8,10 @@
 //
 // Run it after any change meant to keep behaviour the same. When a change is meant to alter
 // behaviour, look at the diff it prints, and update the baseline if the change is right.
-const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), NM = path.join(ROOT, 'node_modules');
+const { open, launch, ROOT } = require('./page');
 const BASE = path.join(__dirname, 'baseline.txt');
 const UPDATE = process.argv.includes('--update');
-// The page loads its libraries from a CDN; serve the same versions from node_modules instead.
-const CDN = {
-  'https://cdn.jsdelivr.net/npm/three@0.170.0/': NM + '/three/',
-  'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/': NM + '/@dimforge/rapier3d-compat/',
-  'https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/': NM + '/lil-gui/',
-};
-const type = f => /\.m?js$/.test(f) ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : f.endsWith('.wasm') ? 'application/wasm' : 'text/html';
-
-async function open(browser, root, opts) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  const errors = [];
-  page.on('pageerror', e => errors.push(String(e)));
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.route('**/*', route => {
-    const u = route.request().url();
-    for (const [pre, dir] of Object.entries(CDN)) if (u.startsWith(pre)) return route.fulfill({ path: dir + u.slice(pre.length), contentType: type(u) });
-    if (u.startsWith('http://game.test/')) { const f = path.join(root, u.slice(17).split('?')[0] || 'index.html'); return fs.existsSync(f) ? route.fulfill({ path: f, contentType: type(f) }) : route.fulfill({ status: 404, body: 'nf' }); }
-    return route.abort();
-  });
-  await page.addInitScript(({ freeze }) => {
-    let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    window.__reseed = () => { s = 12345; };   // the script restarts the sequence, so objects created at load (three.js ids use Math.random) don't shift it
-    try { localStorage.clear(); } catch (e) {}
-    if (freeze) window.requestAnimationFrame = () => 0;
-  }, { freeze: opts.freeze });
-  await page.goto('http://game.test/index.html');
-  try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000, polling: 100 }); }
-  catch (e) { console.log('Page did not start. Errors:', errors, await page.evaluate(() => window.__log && window.__log.text())); throw e; }
-  return { page, errors };
-}
 
 const SCRIPT = async () => {
   const D = window.__demo, out = [];
@@ -105,8 +74,7 @@ const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l
 
 
 (async () => {
-  const args = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];   // WebGL without a GPU
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args } : { args });
+  const browser = await launch();
   const { page, errors } = await open(browser, ROOT, { freeze: true });
   const got = norm(await page.evaluate(SCRIPT));
   await browser.close();

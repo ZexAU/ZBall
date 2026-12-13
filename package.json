@@ -6,6 +6,7 @@
     "serve": "npx --yes http-server -p 8080 -c-1 .",
     "check": "node tools/regression.js",
     "check:update": "node tools/regression.js --update",
+    "calibrate": "node tools/calibrate.js",
     "sweep": "node tools/defense-sweep.js"
   },
   "devDependencies": {
