@@ -124,6 +124,31 @@ against a contest; below it they also lower the chance itself. The real-life lea
 section 1 now only shape how fast deep shots fall off, since the director chose an arcade green
 over real-life odds.
 
+### Against the defender model
+
+Contest values from the defender work's sweep (PR 16, `tools/defense-sweep.md`, 13 December 2026,
+our jump shot, defender jumping on time unless it says otherwise), run through `makeChance()` for a
+7 m three. The green window also shrinks with contest, which is not in these numbers: a contested
+green is harder to hit as well as less likely to drop.
+
+| Defender | Distance | Contest | 99 green | 75 green | 60 green | 45 green | 99 just off green |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Small guard | 2.5 m | 0.23 | 88% | 87% | 75% | 57% | 45% |
+| Small guard | 2 m | 0.36 | 81% | 79% | 62% | 41% | 32% |
+| Small guard | 1.3 m | 0.54 | 67% | 63% | 41% | 22% | 19% |
+| Wing (default) | 2.5 m | 0.31 | 84% | 83% | 67% | 47% | 37% |
+| Wing (default) | 2 m | 0.49 | 72% | 68% | 47% | 27% | 22% |
+| Wing (default) | 1.3 m | 0.74 | 48% | 41% | 21% | 10% | 9% |
+| Big | 2.5 m | 0.38 | 80% | 78% | 60% | 39% | 31% |
+| Big | 2 m | 0.60 | 62% | 56% | 34% | 18% | 15% |
+| Big | 1.3 m | 0.90 | 32% | 25% | 11% | 5% | 5% |
+| Elite rim protector | 2.5 m | 0.42 | 77% | 74% | 55% | 34% | 27% |
+| Elite rim protector | 2 m | 0.65 | 57% | 51% | 29% | 14% | 13% |
+| Elite rim protector | 1.3 m | — | block | block | block | block | block |
+| Wing, stays down | 2.5 m | 0.07 | 93% | 93% | 87% | 75% | 61% |
+| Wing, stays down | 2 m | 0.13 | 92% | 91% | 83% | 69% | 55% |
+| Wing, stays down | 1.3 m | 0.20 | 89% | 89% | 78% | 61% | 48% |
+
 ### Where each input comes from
 
 - **Distance and range**: from the release spot to the rim centre; behind the line = three.
