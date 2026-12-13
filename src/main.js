@@ -2,7 +2,7 @@
 'use strict';
 
 placeBall(1.0, 1.0);
-window.__demo = { recallBall, camYaw: () => camYaw, anchor: k => anchorWorld(k, playerBody.translation(), pl.yaw), testShot, score, RIM, HOOPS, hoopFor, mate, stickShot, predictFlight, launchAngle, requestShot, requestPass, knockLoose, sim: (n, x, y, edges) => { frameInput = { x, y }; if (edges) Object.assign(handleInput, edges); for (let i = 0; i < n; i++) { stepPhysics(1 / P.hz); readCur(); } }, THREE, cam: () => activeCam, ctl, P, ballBody, playerBody, ballState, pl, placeBall, keys, pressed };
+window.__demo = { recallBall, camYaw: () => camYaw, anchor: k => anchorWorld(k, playerBody.translation(), pl.yaw), testShot, score, RIM, HOOPS, hoopFor, mate, stickShot, predictFlight, launchAngle, requestShot, requestPass, knockLoose, sim: (n, x, y, edges) => { frameInput = { x, y }; if (edges) Object.assign(handleInput, edges); for (let i = 0; i < n; i++) { stepPhysics(1 / P.hz); readCur(); } }, THREE, cam: () => activeCam, ctl, P, ballBody, playerBody, ballState, pl, placeBall, keys, pressed, def, defBody, defSetOn };
 window.__ready = true;
 log('SYS', 'Demo started. Tuning: ' + JSON.stringify(P));
 $('loading').remove();

@@ -1,28 +1,34 @@
 idle ball -3.000000,0.683983,3.000000 player -3.000000,0.969987,2.000000 ctl free score 0/0 mate 4.00000,-2.00000
 pickup ball -3.000000,0.680473,3.000000 player -3.000000,0.969753,2.240139 ctl held score 0/0 mate 4.00000,-2.00000
-dribble right ball 3.011404,0.464410,-7.596456 player 2.480610,0.969934,-7.496573 ctl dribble score 0/0 mate 3.82646,-2.03637
-dribble back ball 5.621367,0.896313,4.601003 player 5.950745,0.968609,4.186801 ctl dribble score 0/0 mate -0.36915,-2.91577
-stop ball 5.754292,0.829000,5.132703 player 6.056831,0.969365,4.611148 ctl dribble score 0/0 mate -1.44575,-3.14143
-chest pass ball 9.450852,0.368124,-1.932704 player 6.056831,0.969365,4.611148 ctl free score 0/0 mate -5.24976,-3.93875
-after ball 11.029454,0.118569,-8.914818 player 6.056831,0.969516,-2.790039 ctl free score 0/0 mate -4.50702,-3.92870
-bounce pass ball 12.257277,0.119867,-6.069809 player 6.056831,0.969525,-2.982190 ctl free score 0/0 mate 0.99209,-3.85427
-call 2 ball 12.861950,0.119926,-4.765555 player 6.056831,0.969525,-2.982190 ctl free score 0/0 mate 4.76841,-3.80316
-lob ball 12.913025,0.119931,-4.655384 player 6.056831,0.969525,-2.982190 ctl free score 0/0 mate 1.44195,-3.72238
-recall ball 6.056835,1.199524,-3.402192 player 6.056831,0.969525,-2.982190 ctl held score 0/0 mate -4.05641,-3.58884
-F shot ball 10.466019,1.461545,-5.045076 player 6.056831,0.969525,-2.982190 ctl free score 0/1 mate -8.85925,-3.33058
-recall 2 ball 6.437182,1.199525,-2.804049 player 6.056831,0.969525,-2.982190 ctl held score 0/1 mate -5.81748,-1.43742
-stick shot ball 10.123939,0.945767,-1.036274 player 6.056831,0.969525,-2.982190 ctl free score 1/2 mate 1.28012,2.98001
-split shot ball 11.233225,2.130596,-0.116516 player 6.056831,0.969525,-2.982190 ctl free score 1/3 mate 0.37239,0.32420
-poke ball 10.428469,0.502041,-1.806257 player 6.056831,0.969525,-2.982190 ctl free score 1/3 mate -2.96979,-3.73966
-test shot 8,0 ball 9.286867,0.583278,0.839041 player 6.056831,0.969525,-2.982190 ctl free score 2/4 mate -3.59800,4.01737
-test shot 10,3 ball 11.067882,0.596653,0.888416 player 6.056831,0.969525,-2.982190 ctl free score 3/5 mate 1.17345,4.20269
-test shot 6,-4 ball 4.452178,0.688777,3.159034 player 6.056831,0.969525,-2.982190 ctl free score 3/6 mate 10.23326,2.80711
-test shot -9,1 ball -5.555164,0.646108,2.228630 player 6.056831,0.969525,-2.982190 ctl free score 3/7 mate 7.20910,5.28266
-test shot 12.2,0.4 ball 12.591278,0.288149,0.244375 player 6.056831,0.969525,-2.982190 ctl free score 3/8 mate 3.20973,0.51356
-drop test ball 7.143540,0.233202,-2.473208 player 6.056831,0.969525,-2.982190 ctl free score 3/8 mate -1.11364,-4.64189
+dribble right ball 3.011404,0.464410,-7.596456 player 2.480610,0.969934,-7.496573 ctl dribble score 0/0 mate 4.00000,-2.00000
+dribble back ball 5.621367,0.896313,4.601003 player 5.950745,0.968609,4.186801 ctl dribble score 0/0 mate 6.82704,-0.01397
+stop ball 5.754292,0.829000,5.132703 player 6.056831,0.969365,4.611148 ctl dribble score 0/0 mate 6.82773,-0.01348
+chest pass ball 9.450852,0.368124,-1.932704 player 6.056831,0.969365,4.611148 ctl free score 0/0 mate 2.67002,0.74181
+after ball 11.029454,0.118569,-8.914818 player 6.056831,0.969516,-2.790039 ctl free score 0/0 mate -0.93760,1.39718
+bounce pass ball 12.257277,0.119867,-6.069809 player 6.056831,0.969525,-2.982190 ctl free score 0/0 mate -6.36707,2.38351
+call 2 ball 12.861950,0.119926,-4.765555 player 6.056831,0.969525,-2.982190 ctl free score 0/0 mate -9.18101,2.89470
+lob ball 12.913025,0.119931,-4.655384 player 6.056831,0.969525,-2.982190 ctl free score 0/0 mate -5.69806,3.15187
+recall ball 6.056835,1.199524,-3.402192 player 6.056831,0.969525,-2.982190 ctl held score 0/0 mate -0.21300,3.55688
+F shot ball 10.865499,0.892821,-0.800084 player 6.056831,0.969525,-2.982190 ctl free score 1/1 mate 7.11870,4.09824
+recall 2 ball 6.437182,1.199525,-2.804045 player 6.056831,0.969525,-2.982190 ctl held score 1/1 mate 9.60527,4.28184
+stick shot ball 10.123923,0.945767,-1.036275 player 6.056831,0.969525,-2.982190 ctl free score 2/2 mate 5.66123,3.82805
+split shot ball 9.975539,0.930937,-0.309917 player 6.056831,0.969525,-2.982190 ctl free score 3/3 mate -5.63275,-0.47926
+poke ball 10.428461,0.502041,-1.806235 player 6.056831,0.969525,-2.982190 ctl free score 3/3 mate -7.68840,-1.01940
+test shot 8,0 ball 10.384552,0.589160,0.616490 player 6.056831,0.969525,-2.982190 ctl free score 4/4 mate 0.36565,3.35518
+test shot 10,3 ball 10.287884,0.487861,2.142569 player 6.056831,0.969525,-2.982190 ctl free score 5/5 mate 0.71269,4.01354
+test shot 6,-4 ball 9.173160,0.477630,-1.633181 player 6.056831,0.969525,-2.982190 ctl free score 6/6 mate -8.05957,1.35535
+test shot -9,1 ball -9.946292,0.432613,1.004169 player 6.056831,0.969525,-2.982190 ctl free score 7/7 mate -8.98084,3.72906
+test shot 12.2,0.4 ball 12.520933,0.287643,0.450424 player 6.056831,0.969525,-2.982190 ctl free score 7/8 mate -10.67303,-3.26480
+drop test ball 7.143540,0.233202,-2.473208 player 6.056831,0.969525,-2.982190 ctl free score 7/8 mate -6.68559,1.15007
+defender guards ball 6.437182,1.199526,-2.804046 player 6.056831,0.969525,-2.982190 ctl held score 7/8 mate -3.73643,4.41541 def 7.234099,0.969987,-2.430793
+contested shot ball 11.083423,2.141768,0.969380 player 6.056831,0.969525,-2.982190 ctl free score 7/9 mate -5.60207,3.80249 def 7.250376,0.969500,-2.423107
+blocked shot ball -5.373415,0.372415,-8.397994 player 6.056831,0.969525,-2.982190 ctl free score 7/10 mate -7.94799,0.42303 def 6.974684,0.969506,-2.552295
+drive into defender (poked) ball 6.431367,0.385428,2.435090 player 3.465475,0.969760,9.179781 ctl free score 7/10 mate 0.62822,-1.54871 def -3.955350,0.969767,8.853539
+dribble sideways ball 3.837885,0.107541,9.380176 player 3.564699,0.969972,9.179906 ctl dribble score 7/10 mate 9.20448,-3.52046 def 4.485669,0.969640,8.244036
+pass to teammate ball 8.597577,0.325937,-8.840920 player 3.565861,0.969659,9.177536 ctl free score 7/10 mate 9.86557,-3.67245 def 4.485669,0.969640,8.244036
 ---LOG---
 BALL   Placed at height 1.00 m, 1.0 m ahead of player
-SYS    Demo started. Tuning: {"gravity":9.81,"hz":120,"timeScale":1,"ballRadius":0.12,"ballMass":0.62,"restitution":0.78,"ballFriction":0.6,"airDrag":0.013,"magnus":0.002,"spinDamping":0.05,"rollResistance":0.25,"floorSpinFriction":1.5,"maxSpeed":6.5,"walkFraction":0.45,"accel":38,"decel":50,"airControl":0.3,"turnRate":16,"jumpSpeed":4.6,"fallMultiplier":1.6,"coyoteTime":0.1,"bumpBounce":0.35,"bumpPush":1,"bumpGrip":0.3,"dribbleHeight":0.95,"dribbleSide":0.42,"dribbleForward":0.35,"dribbleReturn":1.08,"dribbleSteer":1,"dribbleReach":1,"airSteer":8,"handContact":0.07,"dribbleSpeedMult":0.9,"autoDribble":true,"pickupRange":0.5,"pickupHeight":1.5,"pickupCooldown":0.6,"shotRange":6,"shotAngleNear":58,"shotAngleFar":49,"shotMinEntry":42,"shotMaxApex":5.6,"shotSpin":19,"shotJumpScale":1,"shotReleaseAt":0.85,"shotCarry":1,"shotInherit":0,"passSpeed":13,"passRange":7,"passArc":0.05,"passSpin":14,"passInherit":0,"passWindup":0.07,"bounceSpeed":9,"bounceAt":0.62,"bounceArrive":0.75,"bounceSpin":-20,"bounceGrip":0.5,"lobSpeed":4,"lobLift":6.5,"lobBackspin":18,"shotMode":"stick","meterFill":0.6,"meterGreenAt":0.8,"meterGreenSize":0.12,"meterFalloff":0.3,"meterMiss":0.35,"vertPenalty":0,"inputBuffer":0.25,"driftAway":1.2,"driftSide":1.8,"driftToward":2.5,"gatherWindow":0.12,"driftPenalty":0.06,"shotQuality":0.7,"shotAimDepth":0.03,"rimBounce":0.7,"rimGrip":0.5,"boardBounce":0.85,"boardGrip":0.35,"netDrag":5,"rimFlex":1,"mateIntent":"auto","mateSpeed":2.2,"mateCatch":0.65,"mateReaction":0.25,"mateLead":1,"passAssist":70,"shotStick":0.55,"isoZoom":13,"isoPitch":35.26,"followDist":7.5,"followHeight":3.6,"camSmooth":7,"heightBlob":false,"ballBias":0.25}
+SYS    Demo started. Tuning: {"gravity":9.81,"hz":120,"timeScale":1,"ballRadius":0.12,"ballMass":0.62,"restitution":0.78,"ballFriction":0.6,"airDrag":0.013,"magnus":0.002,"spinDamping":0.05,"rollResistance":0.25,"floorSpinFriction":1.5,"maxSpeed":6.5,"walkFraction":0.45,"accel":38,"decel":50,"airControl":0.3,"turnRate":16,"jumpSpeed":4.6,"fallMultiplier":1.6,"coyoteTime":0.1,"bumpBounce":0.35,"bumpPush":1,"bumpGrip":0.3,"dribbleHeight":0.95,"dribbleSide":0.42,"dribbleForward":0.35,"dribbleReturn":1.08,"dribbleSteer":1,"dribbleReach":1,"airSteer":8,"handContact":0.07,"dribbleSpeedMult":0.9,"autoDribble":true,"pickupRange":0.5,"pickupHeight":1.5,"pickupCooldown":0.6,"shotRange":6,"shotAngleNear":58,"shotAngleFar":49,"shotMinEntry":42,"shotMaxApex":5.6,"shotSpin":19,"shotJumpScale":1,"shotReleaseAt":0.85,"shotCarry":1,"shotInherit":0,"passSpeed":13,"passRange":7,"passArc":0.05,"passSpin":14,"passInherit":0,"passWindup":0.07,"bounceSpeed":9,"bounceAt":0.62,"bounceArrive":0.75,"bounceSpin":-20,"bounceGrip":0.5,"lobSpeed":4,"lobLift":6.5,"lobBackspin":18,"shotMode":"stick","meterFill":0.6,"meterGreenAt":0.8,"meterGreenSize":0.12,"meterFalloff":0.3,"meterMiss":0.35,"vertPenalty":0,"inputBuffer":0.25,"driftAway":1.2,"driftSide":1.8,"driftToward":2.5,"gatherWindow":0.12,"driftPenalty":0.06,"shotQuality":0.7,"shotAimDepth":0.03,"rimBounce":0.7,"rimGrip":0.5,"boardBounce":0.85,"boardGrip":0.35,"netDrag":5,"rimFlex":1,"mateIntent":"auto","mateSpeed":2.2,"mateCatch":0.65,"mateReaction":0.25,"mateLead":1,"passAssist":70,"defOn":true,"defGuard":1.3,"defSpeed":5.5,"defAccel":30,"defReaction":0.2,"defHeight":1.95,"defReach":2.6,"defArmLean":0.35,"defVertical":0.8,"defLunge":1,"defBlockRange":1.6,"defBlockWindow":0.6,"defBlockBounce":0.4,"defSwat":2,"defSwatAngle":35,"defContest":0.35,"defContestClose":0.9,"defContestRange":2.5,"defContestAngle":100,"defPokeReach":0.8,"defPokeTime":0.25,"defPokeForce":3.5,"defPokeCooldown":1.5,"shotStick":0.55,"isoZoom":13,"isoPitch":35.26,"followDist":7.5,"followHeight":3.6,"camSmooth":7,"heightBlob":false,"ballBias":0.25}
 PLAYER Landed
 BALL   Floor bounce #1: in 4.36 m/s, out 3.39 m/s
 BALL   Bounce peak 0.816 m (top of ball)
@@ -55,16 +61,17 @@ INPUT  Buffered lob expired (3750 ms before the catch, window 250 ms)
 PLAYER Jump shot hop
 HANDLE held -> free (shot)
 SHOT   Released 0.00 m from take-off spot, 1.03 m off the floor, drift 0.00 m/s
-SHOT   Shot from 6.8 m, aim +0.20 m long, +0.04 m side
-SHOT   Shot from 3.28 m high: 8.71 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.0 m ahead
+SHOT   Shot from 6.8 m, aim +0.01 m long, -0.09 m side
+SHOT   Shot from 3.28 m high: 8.57 m/s at 49.3°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 6.8 m ahead
 PLAYER Landed
-SHOT   Apex 5.40 m
-RIM    Rim touch #1 at 7.95 m/s
-MISS   Off the rim from 6.8 m, closest 0.19 m from rim centre, rim touches 1 (hit the floor) | 0/1
-PASS   Shot first hit the floor 4.76 m away after 2.67 s
-BALL   Floor bounce #1: in 8.31 m/s, out 6.47 m/s
-ADMIN  Recall to 6.33,-2.85 (4.68 m, flight 0.83 s)
-HANDLE free -> held (auto pickup 0.49 m away, ball 0.48 m high)
+SHOT   Apex 5.35 m
+SHOT   At 6.8 m out the ball was 3.05 m high, coming down at 43° (rim height 3.05 m)
+MAKE   Swish from 6.8 m, entry angle 43°, 0.09 m off centre at the rim, rim touches 0 | 1/1
+PASS   Shot first hit the floor 6.32 m away after 1.93 s
+BALL   Floor bounce #1: in 7.49 m/s, out 5.83 m/s
+BALL   Bounce peak 1.891 m (top of ball)
+ADMIN  Recall to 6.33,-2.85 (4.98 m, flight 1.01 s)
+HANDLE free -> held (auto pickup 0.48 m away, ball 0.31 m high)
 PLAYER Jump shot hop
 SHOT   Stick mode: Jump shot, released 2 ms before the top of the jump, 0.47 s after take-off
 SHOT   Meter released at 78% (0.47 s), green 74-86%: GREEN, quality 1.00
@@ -75,7 +82,7 @@ SHOT   Shot from 3.31 m high: 8.56 m/s at 49.3°, 19 rad/s backspin, player 0.00
 PLAYER Landed
 SHOT   Apex 5.37 m
 SHOT   At 6.8 m out the ball was 3.00 m high, coming down at 54° (rim height 3.05 m)
-MAKE   Swish from 6.8 m, entry angle 54°, 0.07 m off centre at the rim, rim touches 0 | 1/2
+MAKE   Swish from 6.8 m, entry angle 54°, 0.07 m off centre at the rim, rim touches 0 | 2/2
 PASS   Shot first hit the floor 6.41 m away after 1.80 s
 BALL   Floor bounce #1: in 8.41 m/s, out 6.55 m/s
 BALL   Bounce peak 2.304 m (top of ball)
@@ -88,67 +95,68 @@ SHOT   Split mode: Jump shot, released 37 ms after the top of the jump, 0.52 s a
 SHOT   Meter released at 71% (0.42 s), green 74-86%: EARLY, 19 ms early, quality 0.76, -0.04 m short
 HANDLE held -> free (shot)
 SHOT   Released 0.00 m from take-off spot, 1.09 m off the floor, drift 0.00 m/s
-SHOT   Shot from 6.8 m, aim -0.16 m long, -0.02 m side
-SHOT   Shot from 3.34 m high: 8.43 m/s at 49.6°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 6.6 m ahead
+SHOT   Shot from 6.8 m, aim -0.01 m long, -0.02 m side
+SHOT   Shot from 3.34 m high: 8.52 m/s at 49.3°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 6.8 m ahead
 PLAYER Landed
-SHOT   Apex 5.36 m
-RIM    Rim touch #1 at 7.79 m/s
-SHOT   At 6.6 m out the ball was 3.30 m high, coming up at 62° (rim height 3.05 m)
-BOARD  Off the glass at 2.41 m/s
-MISS   Off the rim and board from 6.8 m, closest 0.25 m from rim centre, rim touches 1, hit board (hit the floor) | 1/3
-PASS   Shot first hit the floor 5.76 m away after 2.64 s
-BALL   Floor bounce #1: in 8.28 m/s, out 6.45 m/s
-BALL   Bounce peak 2.261 m (top of ball)
-ADMIN  Recall to 6.33,-2.85 (5.62 m, flight 0.93 s)
-HANDLE free -> held (auto pickup 0.46 m away, ball 0.31 m high)
+SHOT   Apex 5.39 m
+SHOT   At 6.8 m out the ball was 3.00 m high, coming down at 54° (rim height 3.05 m)
+MAKE   Swish from 6.8 m, entry angle 54°, 0.04 m off centre at the rim, rim touches 0 | 3/3
+PASS   Shot first hit the floor 6.48 m away after 1.80 s
+BALL   Floor bounce #1: in 8.42 m/s, out 6.56 m/s
+BALL   Bounce peak 2.308 m (top of ball)
+BALL   Floor bounce #2: in 6.27 m/s, out 4.89 m/s
+ADMIN  Recall to 6.33,-2.85 (4.45 m, flight 0.98 s)
+HANDLE free -> held (auto pickup 0.47 m away, ball 0.39 m high)
 HANDLE held -> free (knocked loose: test)
 LOOSE  Ball knocked loose (test), impulse 2.29 N·s
 BALL   Floor bounce #1: in 4.74 m/s, out 3.70 m/s
 BALL   Bounce peak 0.912 m (top of ball)
 BALL   Floor bounce #2: in 3.57 m/s, out 2.79 m/s
-SHOT   Test shot from 4.4 m, aim -0.01 m long, -0.05 m side
-MAKE   Swish from 4.4 m, entry angle 49°, 0.06 m off centre at the rim, rim touches 0 | 2/4
-BALL   Floor bounce #1: in 7.54 m/s, out 5.87 m/s
-BALL   Bounce peak 1.917 m (top of ball)
-BALL   Floor bounce #2: in 5.63 m/s, out 4.39 m/s
-BALL   Bounce peak 1.190 m (top of ball)
-BALL   Floor bounce #3: in 4.23 m/s, out 3.30 m/s
-BALL   Bounce peak 0.783 m (top of ball)
-SHOT   Test shot from 3.9 m, aim +0.11 m long, -0.06 m side
-RIM    Rim touch #1 at 3.82 m/s
-MAKE   Rim in from 3.9 m, entry angle 20°, 0.06 m off centre at the rim, rim touches 1 | 3/5
-BALL   Floor bounce #1: in 7.00 m/s, out 5.45 m/s
-BALL   Bounce peak 1.695 m (top of ball)
-BALL   Floor bounce #2: in 5.28 m/s, out 4.11 m/s
-BALL   Bounce peak 1.070 m (top of ball)
-BALL   Floor bounce #3: in 4.00 m/s, out 3.11 m/s
-SHOT   Test shot from 7.6 m, aim +0.18 m long, -0.06 m side
-RIM    Rim touch #1 at 4.46 m/s
-MISS   Off the rim from 7.6 m, closest 0.13 m from rim centre, rim touches 1 (hit the floor) | 3/6
-BALL   Floor bounce #1: in 7.58 m/s, out 5.90 m/s
-BALL   Bounce peak 1.895 m (top of ball)
-BALL   Floor bounce #2: in 5.62 m/s, out 4.38 m/s
-BALL   Bounce peak 1.171 m (top of ball)
-SHOT   Test shot from 3.6 m, aim -0.26 m long, +0.06 m side
-RIM    Rim touch #1 at 4.96 m/s
-MISS   Off the rim from 3.6 m, closest 0.33 m from rim centre, rim touches 1 (hit the floor) | 3/7
-BALL   Floor bounce #1: in 7.54 m/s, out 5.87 m/s
-BALL   Bounce peak 1.898 m (top of ball)
-BALL   Floor bounce #2: in 5.63 m/s, out 4.38 m/s
-BALL   Bounce peak 1.177 m (top of ball)
-BALL   Floor bounce #3: in 4.28 m/s, out 3.34 m/s
-SHOT   Test shot from 0.5 m, aim -0.01 m long, -0.04 m side
-RIM    Rim touch #1 at 1.54 m/s
-MISS   Off the rim from 0.5 m, closest 0.30 m from rim centre, rim touches 1 (hit the floor) | 3/8
-BALL   Floor bounce #1: in 7.36 m/s, out 5.73 m/s
-BALL   Bounce peak 1.845 m (top of ball)
-BALL   Floor bounce #2: in 5.48 m/s, out 4.27 m/s
-BALL   Bounce peak 1.147 m (top of ball)
-BALL   Floor bounce #3: in 4.15 m/s, out 3.24 m/s
-BALL   Bounce peak 0.765 m (top of ball)
-BALL   Floor bounce #4: in 3.14 m/s, out 2.45 m/s
-BALL   Bounce peak 0.541 m (top of ball)
-BALL   Floor bounce #5: in 2.38 m/s, out 1.85 m/s
+SHOT   Test shot from 4.4 m, aim +0.06 m long, -0.09 m side
+RIM    Rim touch #1 at 4.25 m/s
+MAKE   Rim in from 4.4 m, entry angle 34°, 0.09 m off centre at the rim, rim touches 1 | 4/4
+BALL   Floor bounce #1: in 7.06 m/s, out 5.50 m/s
+BALL   Bounce peak 1.722 m (top of ball)
+BALL   Floor bounce #2: in 5.32 m/s, out 4.15 m/s
+BALL   Bounce peak 1.085 m (top of ball)
+BALL   Floor bounce #3: in 4.05 m/s, out 3.16 m/s
+BALL   Bounce peak 0.730 m (top of ball)
+SHOT   Test shot from 3.9 m, aim +0.09 m long, -0.02 m side
+RIM    Rim touch #1 at 5.61 m/s
+MAKE   Rim in from 3.9 m, entry angle 54°, 0.10 m off centre at the rim, rim touches 1 | 5/5
+BALL   Floor bounce #1: in 7.24 m/s, out 5.64 m/s
+BALL   Bounce peak 1.788 m (top of ball)
+BALL   Floor bounce #2: in 5.45 m/s, out 4.25 m/s
+BALL   Bounce peak 1.117 m (top of ball)
+BALL   Floor bounce #3: in 4.13 m/s, out 3.22 m/s
+BALL   Bounce peak 0.748 m (top of ball)
+SHOT   Test shot from 7.6 m, aim -0.01 m long, -0.03 m side
+MAKE   Swish from 7.6 m, entry angle 48°, 0.03 m off centre at the rim, rim touches 0 | 6/6
+BALL   Floor bounce #1: in 8.06 m/s, out 6.28 m/s
+BALL   Bounce peak 2.138 m (top of ball)
+BALL   Floor bounce #2: in 5.99 m/s, out 4.67 m/s
+BALL   Bounce peak 1.311 m (top of ball)
+BALL   Floor bounce #3: in 4.54 m/s, out 3.54 m/s
+SHOT   Test shot from 3.6 m, aim +0.02 m long, -0.01 m side
+MAKE   Swish from 3.6 m, entry angle 49°, 0.03 m off centre at the rim, rim touches 0 | 7/7
+BALL   Floor bounce #1: in 7.40 m/s, out 5.77 m/s
+BALL   Bounce peak 1.859 m (top of ball)
+BALL   Floor bounce #2: in 5.56 m/s, out 4.33 m/s
+BALL   Bounce peak 1.158 m (top of ball)
+BALL   Floor bounce #3: in 4.20 m/s, out 3.27 m/s
+BALL   Bounce peak 0.774 m (top of ball)
+SHOT   Test shot from 0.5 m, aim -0.03 m long, -0.04 m side
+RIM    Rim touch #1 at 1.48 m/s
+MISS   Off the rim from 0.5 m, closest 0.31 m from rim centre, rim touches 1 (hit the floor) | 7/8
+BALL   Floor bounce #1: in 7.34 m/s, out 5.72 m/s
+BALL   Bounce peak 1.839 m (top of ball)
+BALL   Floor bounce #2: in 5.49 m/s, out 4.28 m/s
+BALL   Bounce peak 1.150 m (top of ball)
+BALL   Floor bounce #3: in 4.15 m/s, out 3.23 m/s
+BALL   Bounce peak 0.763 m (top of ball)
+BALL   Floor bounce #4: in 3.15 m/s, out 2.45 m/s
+BALL   Bounce peak 0.542 m (top of ball)
+BALL   Floor bounce #5: in 2.37 m/s, out 1.85 m/s
 BALL   Placed at height 1.80 m, 1.2 m ahead of player
 BALL   Floor bounce #1: in 5.82 m/s, out 4.54 m/s
 BALL   Bounce peak 1.262 m (top of ball)
@@ -160,3 +168,72 @@ BALL   Floor bounce #4: in 2.52 m/s, out 1.97 m/s
 BALL   Bounce peak 0.434 m (top of ball)
 BALL   Floor bounce #5: in 1.96 m/s, out 1.53 m/s
 BALL   Bounce peak 0.353 m (top of ball)
+DEFEND Defender on
+ADMIN  Recall to 6.33,-2.85 (0.90 m, flight 0.96 s)
+HANDLE free -> held (auto pickup 0.49 m away, ball 1.28 m high)
+PLAYER Jump shot hop
+DEFEND Shot seen 1.30 m away (jumps within 1.60 m): jumping in 200 ms
+DEFEND Jumped: 3.96 m/s up (0.80 m), 1.00 m/s toward the shooter from 1.30 m, fingertips top out at 3.40 m
+SHOT   Stick mode: Jump shot, released 2 ms before the top of the jump, 0.47 s after take-off
+SHOT   Meter released at 78% (0.47 s), green 74-86%: GREEN, quality 1.00
+DEFEND Contest: 0.83 m from the release (full within 0.90, none past 2.50) = 100%, 6° off the line to the basket (full within 50°, none past 100°) = 100%: quality 1.00 - 0.35 = 0.65
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 1.06 m off the floor, drift 0.00 m/s
+SHOT   Shot from 6.8 m, aim -0.19 m long, +0.06 m side
+DEFEND Block check: ball leaves 3.31 m high, 0.83 m from the defender, who is in the air; fingertips peak 3.38 m. Closest pass 0.14 m clear of the hand, 42 ms after release at 3.56 m: no block
+SHOT   Shot from 3.31 m high: 8.43 m/s at 49.6°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 6.6 m ahead
+PLAYER Landed
+DEFEND Landed
+SHOT   Apex 5.33 m
+RIM    Rim touch #1 at 4.05 m/s
+MISS   Off the rim from 6.8 m, closest 0.30 m from rim centre, rim touches 1 (hit the floor) | 7/9
+PASS   Shot first hit the floor 6.09 m away after 2.63 s
+BALL   Floor bounce #1: in 8.32 m/s, out 6.48 m/s
+BALL   Bounce peak 2.279 m (top of ball)
+ADMIN  Recall to 6.33,-2.85 (6.10 m, flight 0.94 s)
+HANDLE free -> held (auto pickup 0.48 m away, ball 0.27 m high)
+PLAYER Jump shot hop
+DEFEND Shot seen 0.99 m away (jumps within 1.60 m): jumping in 200 ms
+DEFEND Jumped: 3.96 m/s up (0.80 m), 1.00 m/s toward the shooter from 0.99 m, fingertips top out at 3.40 m
+SHOT   Stick mode: Jump shot, released 2 ms before the top of the jump, 0.47 s after take-off
+SHOT   Meter released at 78% (0.47 s), green 74-86%: GREEN, quality 1.00
+DEFEND Contest: 0.51 m from the release (full within 0.90, none past 2.50) = 100%, 10° off the line to the basket (full within 50°, none past 100°) = 100%: quality 1.00 - 0.35 = 0.65
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 1.06 m off the floor, drift 0.00 m/s
+SHOT   Shot from 6.8 m, aim +0.04 m long, -0.01 m side
+DEFEND Block check: ball leaves 3.31 m high, 0.51 m from the defender, who is in the air; fingertips peak 3.31 m. Path meets the hand 8 ms after release at 3.36 m: BLOCK expected
+SHOT   Shot from 3.31 m high: 8.56 m/s at 49.3°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 6.8 m ahead
+DEFEND BLOCK: the defender's hand met the ball 3.36 m high, 8 ms after release: 8.49 -> 5.80 m/s, now 5.62 m/s away from the basket and 1.44 m/s down
+MISS   Blocked from 6.8 m, closest 6.77 m from rim centre, rim touches 0 (blocked) | 7/10
+SHOT   Apex 3.36 m
+PLAYER Landed
+DEFEND Landed
+PASS   Shot first hit the floor 3.60 m away after 0.69 s
+BALL   Floor bounce #1: in 7.85 m/s, out 6.11 m/s
+BALL   Bounce peak 1.976 m (top of ball)
+BALL   Floor bounce #2: in 5.78 m/s, out 4.51 m/s
+BALL   Bounce peak 1.206 m (top of ball)
+BALL   Floor bounce #3: in 4.36 m/s, out 3.40 m/s
+BALL   Bounce peak 0.792 m (top of ball)
+ADMIN  Recall to 6.33,-2.85 (12.95 m, flight 1.43 s)
+BALL   Floor bounce #1: in 6.59 m/s, out 5.13 m/s
+HANDLE free -> held (auto pickup 0.47 m away, ball 1.01 m high)
+HANDLE held -> dribble (started moving)
+PLAYER Blocked by wall at 5.85 m/s
+DEFEND Poke: the dribble stayed within 0.80 m for 258 ms (closest 0.42 m) -> knocked loose at 3.5 m/s
+HANDLE dribble -> free (knocked loose: defender poke)
+LOOSE  Ball knocked loose (defender poke), impulse 2.27 N·s
+BALL   Bounce peak 1.530 m (top of ball)
+BALL   Floor bounce #3: in 4.93 m/s, out 3.84 m/s
+BALL   Bounce peak 0.961 m (top of ball)
+ADMIN  Recall to 3.74,9.31 (7.38 m, flight 1.22 s)
+HANDLE free -> held (auto pickup 0.46 m away, ball 0.14 m high)
+HANDLE held -> dribble (started moving)
+PASS   Passing to teammate: intent continue, they move 0.00 m during the 1.25 s flight, meeting point 14.3 m away
+HANDLE dribble -> free (chest pass)
+PASS   Chest pass from 1.20 m high: 13.00 m/s at 26.9°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+DEFEND Ball hit the defender's body at 1.59 m/s
+PASS   Chest pass first hit the floor 13.47 m away after 1.37 s
+BALL   Floor bounce #1: in 6.79 m/s, out 5.28 m/s
+BALL   Bounce peak 1.520 m (top of ball)
+BALL   Floor bounce #2: in 5.00 m/s, out 3.90 m/s

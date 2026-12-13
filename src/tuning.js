@@ -94,6 +94,29 @@ const DEFAULTS = {
   mateReaction: 0.25,   // s between you calling and the teammate passing
   mateLead: 1.0,        // how much the teammate's pass leads you when you're moving (0 = to where you are now)
   passAssist: 70,       // °: passes within this angle of the teammate go to the teammate
+  defOn: true,          // one defender guards the ball handler
+  defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre
+  defSpeed: 5.5,        // m/s defender top speed
+  defAccel: 30,         // m/s² defender speeding up and stopping
+  defReaction: 0.2,     // s the defender runs behind: they move to where you were this long ago, and jump this long after your shot starts
+  defHeight: 1.95,      // m defender height: the body the ball can hit
+  defReach: 2.6,        // m standing reach: fingertip height with the arm up
+  defArmLean: 0.35,     // m the raised hand reaches out in front of the body
+  defVertical: 0.8,     // m defender jump height
+  defLunge: 1.0,        // m/s most the block jump carries toward the shooter (never into them)
+  defBlockRange: 1.6,   // m: the defender jumps only at shots started within this distance (0 = never jumps)
+  defBlockWindow: 0.6,  // s after release the raised hand can still block
+  defBlockBounce: 0.4,  // how much the ball rebounds off the blocking hand
+  defSwat: 2.0,         // m/s the blocking hand adds to the ball, straight off the palm
+  defSwatAngle: 35,     // ° the blocking palm faces down from straight back at the shooter (higher swats the ball down)
+  defContest: 0.35,     // shot quality a full contest takes off
+  defContestClose: 0.9, // m: a defender this close to the release point contests fully
+  defContestRange: 2.5, // m: beyond this the contest does nothing (straight line in between)
+  defContestAngle: 100, // °: a defender within half of this off the line from shooter to basket contests fully, fading to none at this angle
+  defPokeReach: 0.8,    // m from the defender's centre a dribble can be poked (0 = no pokes)
+  defPokeTime: 0.25,    // s the dribble has to stay in reach before the poke lands
+  defPokeForce: 3.5,    // m/s the poke sends the ball
+  defPokeCooldown: 1.5, // s between pokes
   shotStick: 0.55,      // right stick tilt that starts a shot
   isoZoom: 13,          // metres of court visible vertically
   isoPitch: 35.26,      // true isometric is 35.26°

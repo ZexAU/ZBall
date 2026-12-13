@@ -111,6 +111,7 @@ function passTo(kind, target, dir) {
   let v, aim, angle, speed, spin;
   if (kind === 'shot') {
     const si = { x: pl.vx * P.shotInherit, y: 0, z: pl.vz * P.shotInherit };
+    defContest(from);                              // a defender near the release takes quality off before the aim is drawn
     aim = target || basketAim(from);
     const sv = shotVelocity(from, aim, si);
     v = sv.v; speed = sv.speed; angle = sv.angle; spin = P.shotSpin;
@@ -149,7 +150,7 @@ function passTo(kind, target, dir) {
   setState('free', PASS_KINDS[kind].toLowerCase());
   ctl.cooldown = P.pickupCooldown;
   if (kind === 'shot' && !pl.grounded && pl.takeoffPos) { const off = Math.hypot(p.x - pl.takeoffPos.x, p.z - pl.takeoffPos.z); log('SHOT', 'Released ' + off.toFixed(2) + ' m from take-off spot, ' + (p.y - FEET).toFixed(2) + ' m off the floor, drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); }
-  if (kind === 'shot') startShotTrack(from, aim, 'shot');
+  if (kind === 'shot') { startShotTrack(from, aim, 'shot'); defShotReleased(from, v); }
   ctl.lastRelease = { kind, x: from.x, z: from.z, t: simTime, aimD: aim ? Math.hypot(aim.x - from.x, aim.z - from.z) : 0, aimY: aim ? aim.y : 0, apex: false, crossed: false };
   Object.assign(ballState, { peak: null, bounces: 0, rising: false });
   log(kind === 'shot' ? 'SHOT' : 'PASS', PASS_KINDS[kind] + ' from ' + from.y.toFixed(2) + ' m high: ' + Math.hypot(v.x, v.y, v.z).toFixed(2) + ' m/s at ' + (angle * 180 / Math.PI).toFixed(1) + '°, ' + Math.abs(spin) + ' rad/s ' + (spin >= 0 ? 'backspin' : 'topspin') + ', player ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s (inherited ' + Math.hypot(inh.x, inh.z).toFixed(2) + '), ' + (target ? 'to target' : 'aim ' + (aim ? Math.hypot(aim.x - from.x, aim.z - from.z).toFixed(1) + ' m ahead' : 'free')) + note);

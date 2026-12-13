@@ -22,7 +22,7 @@ velArrow.visible = spinArrow.visible = false;
 scene.add(velArrow, spinArrow);
 
 const playerBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-3, PH + PR + 0.05, 2));
-const playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD)), playerBody);
+const playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), playerBody);
 const cc = world.createCharacterController(0.02);
 cc.setUp({ x: 0, y: 1, z: 0 });
 cc.enableSnapToGround(0.2);
@@ -58,7 +58,7 @@ function stepPlayer(dt) {
   else pl.vy -= P.gravity * (pl.vy < 0 ? P.fallMultiplier : 1) * dt;
 
   if (pl.capJump) { if (pl.grounded && pl.vy <= 0) pl.capJump = false; else capShotDrift('air', true); }   // the cap holds for the whole jump
-  cc.computeColliderMovement(playerCol, { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, undefined, groups(G_PLAYER, G_WORLD));
+  cc.computeColliderMovement(playerCol, { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));   // bodies block bodies: you can't run through the defender
   const m = cc.computedMovement();
   const wasG = pl.grounded;
   pl.grounded = cc.computedGrounded();

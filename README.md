@@ -1,8 +1,8 @@
 # ZBall
 
 A basketball game prototype that aims for a realistic feel with an arcade, isometric look.
-Right now it is a physics sandbox: one player, one wandering teammate, a ball and two regulation
-hoops, with every feel value on a slider.
+Right now it is a physics sandbox: one player, one wandering teammate, one defender, a ball and
+two regulation hoops, with every feel value on a slider.
 
 It runs in the browser with no build step. Three.js draws it, Rapier runs the physics and
 lil-gui provides the tuning panel, all loaded from a CDN.
@@ -81,6 +81,7 @@ src/
   passing.js      chest, bounce and lob passes; release of every throw, shots included
   shooting.js     shot types, drift caps, gather, shot meter, aim and release solver
   teammate.js     teammate AI, catch intents, calling for the ball
+  defender.js     the defender: guarding, contests, block check and deflection, pokes
   scoring.js      shot tracking after release: rim, board, make or miss, score
   ui.js           toasts, session log panel, help box
   camera.js       isometric and follow cameras
@@ -101,8 +102,8 @@ code that runs while a file loads can only use things from files earlier in the 
 `src/boot.js`. Code inside functions (run every frame or on input) can use anything.
 
 Physics runs at a fixed rate (120 Hz by default). Each step runs, in order: player, ball
-handling, teammate, mouse tool, air forces, the Rapier step, hoop and net, the body bumping
-the ball, and floor effects. See `stepPhysics` in `src/loop.js`.
+handling, teammate, defender, mouse tool, air forces, the Rapier step, hoop and net, the bodies
+bumping the ball (player, then defender), and floor effects. See `stepPhysics` in `src/loop.js`.
 
 ### Adding a feel value
 
@@ -112,18 +113,45 @@ the ball, and floor effects. See `stepPhysics` in `src/loop.js`.
 
 Only values a person changed are saved in their browser, so new defaults still reach them.
 
-### Ready for more players
+### The defender
 
-The next feature is a defender. These are the places it plugs into:
+One defender (the red capsule) guards whoever has the ball: you, or the teammate while they hold
+it. Every rule below is a fixed calculation with no randomness, and every number is a slider in
+the Defender folder of the panel. Each decision is written to the session log under `DEFEND`.
+
+- **Guarding.** The defender stands `defGuard` metres in front of the ball handler, on the
+  straight line to the basket they attack. It moves to where the handler was `defReaction`
+  seconds ago, at up to `defSpeed`. It has a real Rapier capsule, so neither of you can walk
+  through the other (the player's capsule now also collides with `G_PLAYER`).
+- **Contests.** At the moment of release, two straight-line factors multiply: distance from the
+  defender to the release point (full within `defContestClose`, none past `defContestRange`)
+  and how far the defender is off the line from the shooter to the basket (full within half of
+  `defContestAngle`, none past it, so a beaten defender behind you does nothing). The product times `defContest` comes straight off the shot quality, the same number
+  the meter grade sets, so it widens the aim spread and nothing else.
+- **Blocks.** When a shot starts within `defBlockRange`, the defender jumps `defReaction` later:
+  straight up `defVertical`, carrying at most `defLunge` toward the shooter and always stopping
+  short of their body. At release, `defShotReleased` flies the ball and the defender forward step
+  by step and decides whether the ball meets the raised arm (fingertips at `defReach` plus the
+  jump, `defArmLean` out in front). That decision is final and logged before it happens. A block
+  lands on exactly the predicted step as a real bounce off the moving palm, which faces the
+  shooter tilted down by `defSwatAngle`.
+- **Pokes.** Only a dribble can be poked; a held ball is protected. If the dribble stays within
+  `defPokeReach` of the defender (the faint red ring) for `defPokeTime`, it is knocked loose
+  through `knockLoose()`. The defender never takes the ball for itself yet.
+- **Body.** A loose ball bounces off the defender's body like it does off yours, so passes
+  through the defender can be deflected. Admin throws (recall, mouse, test shots) pass through.
+
+Still to come: steals where the defender keeps the ball, help defence, and fakes.
+
+### Plug-in points for more players
 
 - `knockLoose(impulse, reason)` in `src/handling.js` is the only way the ball is lost. Pokes
   and steals call it.
 - The shot release point and height come from the `shoot` hand anchor in `src/handling.js`
-  and the jump in `src/player.js`, which is what a block contest compares against.
+  and the jump in `src/player.js`, which is what the block check compares against.
 - Drift caps in `src/shooting.js` keep shooters' paths predictable for blocks.
-- `src/teammate.js` shows how a second body is moved and drawn today (its own state,
-  meshes and per-step update). A defender can follow it, and the player in `src/player.js`
-  is the model for a body with a real Rapier capsule.
+- `src/defender.js` is the model for a second body with a real Rapier capsule, its own
+  character controller and its own per-step update. `src/teammate.js` shows a body without one.
 - `G_PLAYER` in `src/physics.js` is the collision group for player bodies.
 
 ## Checking a change
@@ -134,7 +162,8 @@ npm run check
 ```
 
 This loads the page in headless Chromium, plays a fixed script (walk, dribble, every pass,
-both shot modes, a poke, test shots from five spots, a drop test) with seeded randomness, and
+both shot modes, a poke, test shots from five spots, a drop test, then the defender: guarding,
+a contested shot, a block, a poke, a pass) with seeded randomness, and
 compares positions, score and the full session log with `tools/baseline.txt`. A pure
 reorganisation must print "behaviour unchanged". When a change is meant to alter play,
 check the lines it prints and run `npm run check:update` to record the new behaviour.
