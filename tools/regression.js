@@ -3,8 +3,9 @@
 // randomness, and compares positions, score and the session log with tools/baseline.txt.
 //
 //   npm install            (once)
-//   npm run check          compare with the baseline
-//   npm run check:update   accept the current behaviour as the new baseline
+//   npm run check          compare with the baseline, in the browser and in the headless sim
+//   npm run check:update   accept the current behaviour as the new baseline (written from the browser)
+//   npm run check:node     the headless sim only (no browser needed)
 //
 // Run it after any change meant to keep behaviour the same. When a change is meant to alter
 // behaviour, look at the diff it prints, and update the baseline if the change is right.
@@ -110,19 +111,40 @@ const SCRIPT = async () => {
 const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l => !/Physics engine ready|Page opened|Screen \d/.test(l)).join('\n');
 
 
-(async () => {
+// The same script, played by the headless sim in Node (sim/context.js): no browser, no drawing.
+// It must give exactly the same lines as the browser, which is what shows the headless sim is the game.
+async function runNode() {
+  const { createContext } = require('../sim/context');
+  const g = await createContext({ seed: 12345 });
+  return norm(await g.run('(' + SCRIPT.toString() + ')()'));
+}
+async function runBrowser() {
   const browser = await launch();
   const { page, errors } = await open(browser, ROOT, { freeze: true });
   const got = norm(await page.evaluate(SCRIPT));
   await browser.close();
   const bad = errors.filter(e => !/Failed to load resource/.test(e));
   if (bad.length) { console.log('Page errors:\n' + bad.join('\n')); process.exitCode = 1; }
-  if (UPDATE || !fs.existsSync(BASE)) { fs.writeFileSync(BASE, got); console.log('Baseline written (' + got.split('\n').length + ' lines).'); return; }
-  const want = fs.readFileSync(BASE, 'utf8');
-  if (got === want) { console.log('Same as baseline: behaviour unchanged.'); return; }
+  return got;
+}
+function compare(label, got, want) {
+  if (got === want) { console.log(label + ': same as baseline: behaviour unchanged.'); return true; }
   const a = want.split('\n'), b = got.split('\n');
   let shown = 0;
+  console.log(label + ': different from baseline.');
   for (let i = 0; i < Math.max(a.length, b.length) && shown < 20; i++) if (a[i] !== b[i]) { console.log('line ' + (i + 1) + '\n  was: ' + (a[i] ?? '(none)') + '\n  now: ' + (b[i] ?? '(none)')); shown++; }
-  console.log('Different from baseline. If the change is intended, run: npm run check:update');
   process.exitCode = 1;
+  return false;
+}
+
+// npm run check runs both, browser first. --node runs only the headless sim (no browser needed),
+// --browser only the page.
+(async () => {
+  const NODE_ONLY = process.argv.includes('--node'), BROWSER_ONLY = process.argv.includes('--browser');
+  const got = NODE_ONLY ? await runNode() : await runBrowser();
+  if (UPDATE || !fs.existsSync(BASE)) { fs.writeFileSync(BASE, got); console.log('Baseline written (' + got.split('\n').length + ' lines).'); }
+  const want = fs.readFileSync(BASE, 'utf8');
+  let ok = compare(NODE_ONLY ? 'Headless sim' : 'Browser', got, want);
+  if (!NODE_ONLY && !BROWSER_ONLY) ok = compare('Headless sim', await runNode(), want) && ok;
+  if (!ok) console.log('If the change is intended, run: npm run check:update (and check that the browser and the headless sim agree).');
 })();
