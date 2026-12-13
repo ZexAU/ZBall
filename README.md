@@ -218,10 +218,11 @@ defence folder; the log tag is `PDEF`.
 - **Poke (left or right).** The hand on that side of the screen reaches. It only gets to the ball if the ball is on
   that side of you (or within `stealCentre` of your middle), within `stealReach` of the hand, and not behind the
   handler's body. Otherwise it is a whiff. Either way your arm is out and you are slowed for `stealRecover`.
-- **Steal model** (`stealChance`), in log-odds like the shot model: `stealBaseLogit` + (hands `stealRating` -
-  handler security) x `stealRatingLogit` + distance to the ball (`stealDistLogit` at the edge of reach) + a held ball
-  (`stealHeldLogit`) + a handler protecting (`stealProtectLogit`). Rolled once; a steal goes through `knockLoose()`.
-  Every part is logged.
+- **Steal timing** (`stealTiming`), no dice. The hand lands `stealHandTime` (0.1 s) after the stick, and steals
+  only if the ball is out of the handler's control at that moment: within `stealCatchWindow` (0.2 s) after a catch,
+  or `stealPassWindow` (0.15 s) before a pass. Each window grows by `stealWindowPerPoint` per point of your hands
+  (`stealRating`) over their ball security, shrinks when they are better, and loses `stealProtectCut` while they
+  protect. A steal goes through `knockLoose()`. The log says which window and how many ms inside or outside it.
 
 ### Square stance, slides and dribble moves
 

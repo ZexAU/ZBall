@@ -163,11 +163,11 @@ const DEFAULTS = {
   mateSecurity: 60,     // the teammate's ball security, 0-99 (the handler you can poke today)
   stealReach: 0.9,      // m from your poking hand to the ball: further is a whiff
   stealCentre: 0.12,    // m: a ball this close to your middle counts as on either side
-  stealBaseLogit: 0,    // log-odds of a steal at equal hands and security, ball at the hand, dribbled (0 = 50%)
-  stealRatingLogit: 0.04,// log-odds per point of hands over security
-  stealDistLogit: -1.5, // log-odds lost with the ball at the edge of reach (straight line from the hand)
-  stealHeldLogit: -1.5, // log-odds lost on a held ball (not dribbled)
-  stealProtectLogit: -1.5,// log-odds lost while the handler protects (L2)
+  stealHandTime: 0.1,   // s from the stick to the hand landing: the poke is judged at that moment
+  stealCatchWindow: 0.2,// s after a catch the ball is still loose in the hands
+  stealPassWindow: 0.15,// s before a pass the ball is being brought up and out
+  stealWindowPerPoint: 0.002,// s each window grows per point of your hands over their ball security (shrinks under)
+  stealProtectCut: 0.5, // share of each window taken away while the handler protects (L2)
   stealCooldown: 0.6,   // s between pokes
   stealRecover: 0.3,    // s after a poke your arm is out and you are slowed
   stealRecoverSpeed: 0.5,// share of top speed while recovering from a poke

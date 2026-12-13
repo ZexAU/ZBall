@@ -1,12 +1,13 @@
 // pdefense.js: Your own defence off the ball, on the right stick. Hold it up to raise your arm (the same arm the AI
 // defender raises, read by the same contest model). Push it left or right to poke with that hand: the poke only
 // reaches the ball when the ball is on that side of you, within reach and not behind the handler's body, and then
-// the steal model (stealChance) decides whether it comes loose through knockLoose(). Today the only other ball
+// the timing (stealTiming) decides: it comes loose through knockLoose() only if the ball was out of their control at
+// the moment the hand lands. No dice. Today the only other ball
 // handler is the teammate (holding the ball while you are off it); bots will be the same kind of handler.
 'use strict';
 
 const plReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan;   // your standing reach, same fit as the defender's
-const pdef = { armUp: false, pokeT: -1, pokeSide: 0, pokeCd: 0, recoverT: 0, lastPoke: null };
+const pdef = { armUp: false, pokeT: -1, pokeSide: 0, pokeCd: 0, recoverT: 0, lastPoke: null, pending: null, caughtAt: null, lastState: null };
 
 const plArm = new THREE.Mesh(new THREE.CylinderGeometry(DEF_ARM_R, DEF_ARM_R, 1, 10), body.material);
 plArm.castShadow = true; plArm.visible = false; scene.add(plArm);
@@ -32,22 +33,21 @@ function plContestAt(from) {
   return defContestModel({ d, ang, handY, relY: from.y, effort: !pl.grounded ? 'jump' : pdef.armUp ? 'stand' : 'late' });
 }
 
-/* STEAL MODEL: one make-or-miss chance, like a shot, built from named parts in log-odds.
-     hands rating vs the handler's ball security   (stealRating - security) x stealRatingLogit
-     distance from your hand to the ball           0 at the hand, stealDistLogit at the edge of reach
-     a held ball (not dribbled)                    + stealHeldLogit
-     the handler protecting (L2)                   + stealProtectLogit
-   on top of stealBaseLogit. The poke only gets here if it reached: right side, in reach, not through the body. */
-function stealChance(i) {
-  const parts = {
-    base: P.stealBaseLogit,
-    rating: (P.stealRating - i.security) * P.stealRatingLogit,
-    dist: Math.min(1, i.dist / Math.max(0.05, P.stealReach)) * P.stealDistLogit,
-    held: i.held ? P.stealHeldLogit : 0,
-    protect: i.protect ? P.stealProtectLogit : 0
-  };
-  const z = parts.base + parts.rating + parts.dist + parts.held + parts.protect;
-  return { p: 1 / (1 + Math.exp(-z)), z, parts };
+/* STEAL TIMING: no dice. A poke that reaches the ball steals it only if it lands while the ball is out of the
+   handler's control. The windows below are the moments a held ball is loose in the hands; a dribbled ball (bots,
+   later) will be exposed while it is out of the hand. Each window is widened by your hands over their ball security
+   (stealWindowPerPoint seconds a point, narrowed when they are better) and cut by stealProtectCut while they protect.
+     securing a catch      the first stealCatchWindow after they catch it
+     bringing it up        the last stealPassWindow before they pass it
+   Returns { exposed, why, margin }: margin is how far inside (+) or outside (-) the window the contact landed, in s. */
+function stealTiming(h, t) {
+  const widen = (P.stealRating - h.security) * P.stealWindowPerPoint, cut = h.protect ? 1 - P.stealProtectCut : 1;
+  const win = base => Math.max(0, (base + widen) * cut);
+  const out = [];
+  if (pdef.caughtAt != null) { const w = win(P.stealCatchWindow), since = t - pdef.caughtAt; out.push({ why: 'securing the catch (' + Math.round(since * 1000) + ' ms after it, window ' + Math.round(w * 1000) + ' ms)', margin: w - since }); }
+  if (mate.callT >= 0) { const w = win(P.stealPassWindow), until = mate.callT - (t - simTime); out.push({ why: 'bringing it up to pass (' + Math.round(until * 1000) + ' ms before the pass, window ' + Math.round(w * 1000) + ' ms)', margin: w - until }); }
+  const best = out.sort((a, b) => b.margin - a.margin)[0];
+  return best ? { exposed: best.margin >= 0, why: best.why, margin: best.margin, widen } : { exposed: false, why: 'holding it secure', margin: null, widen };
 }
 
 // Called from the frame loop with the right stick while you are off the ball. Up holds the arm up; left or right
@@ -72,8 +72,13 @@ function pdefPoke(rs) {
   const rx = -Math.cos(pl.yaw), rz = Math.sin(pl.yaw), fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw);
   const s = (wx * rx + wz * rz) >= 0 ? 1 : -1, sideName = s > 0 ? 'right' : 'left';
   pdef.pokeCd = P.stealCooldown; pdef.recoverT = P.stealRecover; pdef.pokeSide = s; pdef.pokeT = simTime;
-  const h = pdefHandler();
-  if (!h) { log('PDEF', 'Poke with the ' + sideName + ' hand: nobody to poke (no other ball handler)'); return; }
+  if (!pdefHandler()) { log('PDEF', 'Poke with the ' + sideName + ' hand: nobody to poke (no other ball handler)'); return; }
+  pdef.pending = { at: simTime + P.stealHandTime, s, sideName };   // the hand lands stealHandTime later
+}
+// The poke lands: reach checks on where the ball is now, then the timing window.
+function pdefContact(pk) {
+  const h = pdefHandler(); if (!h) { log('PDEF', 'Poke with the ' + pk.sideName + ' hand: the ball left before the hand got there'); return; }
+  const s = pk.s, rx = -Math.cos(pl.yaw), rz = Math.sin(pl.yaw), fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw);
   const p = playerBody.translation(), b = ballBody.translation();
   const hand = { x: p.x + rx * 0.35 * s + fx * 0.45, z: p.z + rz * 0.35 * s + fz * 0.45 };
   const lat = (b.x - p.x) * rx + (b.z - p.z) * rz, dist = Math.hypot(b.x - hand.x, b.z - hand.z);
@@ -84,12 +89,10 @@ function pdefPoke(rs) {
   if (lat * s < -P.stealCentre) why = 'ball is on your ' + (s > 0 ? 'left' : 'right') + ' (' + Math.abs(lat).toFixed(2) + ' m)';
   else if (dist > P.stealReach) why = 'ball ' + dist.toFixed(2) + ' m from your hand, reach ' + P.stealReach.toFixed(2) + ' m';
   else if (shielded) why = 'the ' + h.who + '\'s body is between your hand and the ball';
-  if (why) { log('PDEF', 'Poke with the ' + sideName + ' hand: whiff, ' + why); toast('Poke missed'); return; }
-  const m = stealChance({ security: h.security, dist, held: h.held, protect: h.protect }), roll = Math.random();
-  const pc = x => (x >= 0 ? '+' : '') + x.toFixed(2);
-  const won = roll < m.p;
-  log('PDEF', 'Poke with the ' + sideName + ' hand on the ' + h.who + ': chance ' + Math.round(m.p * 100) + '% (base ' + pc(m.parts.base) + ', hands ' + P.stealRating + ' vs security ' + h.security + ' ' + pc(m.parts.rating) + ', ' + dist.toFixed(2) + ' m ' + pc(m.parts.dist) + (h.held ? ', held ball ' + pc(m.parts.held) : '') + (h.protect ? ', protecting ' + pc(m.parts.protect) : '') + ') | roll ' + roll.toFixed(2) + ': ' + (won ? 'STOLEN' : 'held on'));
-  pdef.lastPoke = { p: m.p, roll, won };
+  if (why) { log('PDEF', 'Poke with the ' + pk.sideName + ' hand: whiff, ' + why); toast('Poke missed'); return; }
+  const tm = stealTiming(h, simTime), won = tm.exposed;
+  log('PDEF', 'Poke with the ' + pk.sideName + ' hand reached the ball (' + dist.toFixed(2) + ' m) while the ' + h.who + ' was ' + tm.why + ', hands ' + P.stealRating + ' vs security ' + h.security + ' ' + (tm.widen >= 0 ? '+' : '') + Math.round(tm.widen * 1000) + ' ms' + (h.protect ? ', protecting' : '') + ': ' + (won ? 'STOLEN, ' + Math.round(tm.margin * 1000) + ' ms inside the window' : 'held on, ' + (tm.margin != null ? Math.round(-tm.margin * 1000) + ' ms outside the window' : 'nothing loose to hit')));
+  pdef.lastPoke = { won, margin: tm.margin };
   if (won) {
     const l = Math.hypot(b.x - hand.x, b.z - hand.z) || 1, sp = P.defPokeForce * P.ballMass;
     mate.cooldown = P.pickupCooldown * 1.5;
@@ -98,6 +101,10 @@ function pdefPoke(rs) {
 }
 function stepPdef(dt) {
   pdef.pokeCd = Math.max(0, pdef.pokeCd - dt); pdef.recoverT = Math.max(0, pdef.recoverT - dt);
+  if (ctl.state === 'mate' && pdef.lastState !== 'mate') pdef.caughtAt = simTime;   // the teammate just got the ball
+  if (ctl.state !== 'mate') pdef.caughtAt = null;
+  pdef.lastState = ctl.state;
+  if (pdef.pending && simTime >= pdef.pending.at) { const pk = pdef.pending; pdef.pending = null; pdefContact(pk); }
   if (ctl.state !== 'mate' && (pdef.armUp || pdef.sideHeld)) { pdef.armUp = false; pdef.sideHeld = false; }
 }
 // a reach costs speed for stealRecover: top speed share while the arm comes back
