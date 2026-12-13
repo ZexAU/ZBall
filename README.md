@@ -123,18 +123,25 @@ the Defender folder of the panel. Each decision is written to the session log un
   straight line to the basket they attack. It moves to where the handler was `defReaction`
   seconds ago, at up to `defSpeed`. It has a real Rapier capsule, so neither of you can walk
   through the other (the player's capsule now also collides with `G_PLAYER`).
-- **Contests.** At the moment of release, two straight-line factors multiply: distance from the
-  defender to the release point (full within `defContestClose`, none past `defContestRange`)
-  and how far the defender is off the line from the shooter to the basket (full within half of
-  `defContestAngle`, none past it, so a beaten defender behind you does nothing). The product times `defContest` comes straight off the shot quality, the same number
-  the meter grade sets, so it widens the aim spread and nothing else.
-- **Blocks.** When a shot starts within `defBlockRange`, the defender jumps `defReaction` later:
-  straight up `defVertical`, carrying at most `defLunge` toward the shooter and always stopping
-  short of their body. At release, `defShotReleased` flies the ball and the defender forward step
-  by step and decides whether the ball meets the raised arm (fingertips at `defReach` plus the
-  jump, `defArmLean` out in front). That decision is final and logged before it happens. A block
-  lands on exactly the predicted step as a real bounce off the moving palm, which faces the
-  shooter tilted down by `defSwatAngle`.
+- **Build.** Height, wingspan, vertical and a block rating (0 to 99). Standing reach comes from
+  height and wingspan (0.5 x height + 0.79 x wingspan, a rough fit to typical draft-combine
+  measurements). The block rating widens the hand that can touch the ball and scales the contest.
+  `defJumps` picks whether the defender jumps at shots (auto, always, never).
+- **Contests.** One number from 0 to 1 per shot, read at release by `defContestModel()`:
+  how near the raised hand is to the release point, how far the defender is off the line from
+  shooter to basket, how high the hand is against the ball at that instant, whether the
+  defender jumped, stayed down or had not reacted yet, and the block rating. Each part is a
+  straight line between two sliders and every part is logged. The number is kept in
+  `shotContest` for the shot model; until that is wired in, contest x `defContest` comes off the
+  shot quality.
+- **Blocks.** When a shot starts within `defBlockRange` (and the defender jumps), it jumps
+  `defReaction` later: straight up `defVertical`, carrying at most `defLunge` toward the shooter
+  and always stopping short of their body. At release, `defBlockModel()` flies the ball and the
+  defender forward step by step and decides whether the ball meets the raised arm. That decision
+  is final and logged before it happens. A block lands on exactly the predicted step as a real
+  bounce off the moving palm, which faces the shooter tilted down by `defSwatAngle`.
+- **Sweep.** `npm run sweep` runs both models over defender builds, distances, jump timing,
+  vertical and shooter height and writes the tables to `tools/defense-sweep.md`.
 - **Pokes.** Only a dribble can be poked; a held ball is protected. If the dribble stays within
   `defPokeReach` of the defender (the faint red ring) for `defPokeTime`, it is knocked loose
   through `knockLoose()`. The defender never takes the ball for itself yet.

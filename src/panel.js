@@ -124,7 +124,9 @@ add(fDef, 'defSpeed', 0, 10, 0.1, 'Top speed (m/s)', 'Defender top speed. Yours 
 add(fDef, 'defAccel', 1, 150, 1, 'Acceleration', 'How fast the defender speeds up and stops (m/s²).');
 add(fDef, 'defReaction', 0, 1, 0.01, 'Reaction time (s)', 'The defender moves to where you were this long ago, and jumps this long after your shot starts.');
 add(fDef, 'defHeight', 1.5, 2.3, 0.01, 'Height (m)', 'Defender height: the body the ball can hit.');
-add(fDef, 'defReach', 1.9, 3.0, 0.01, 'Standing reach (m)', 'Fingertip height with the arm up, feet on the floor. Jump height is added on top in the air.');
+add(fDef, 'defWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. With height it sets standing reach: 0.5 x height + 0.79 x wingspan (1.95 m and 2.05 m give 2.6 m).');
+add(fDef, 'defBlock', 0, 99, 1, 'Block rating', 'Bigger blocking hand (6 cm at 0 up to 12 cm at 99) and a stronger contest (half at 0, full at 99).');
+fDef.add(P, 'defJumps', { 'Auto (jumps at shots within range)': 'auto', 'Always jumps': 'always', 'Never jumps (hand up)': 'never' }).name('Jumps at shots').onFinishChange(v => { log('TUNE', 'Defender jumps: ' + v); save(); }).domElement.title = 'Whether the defender jumps at a shot or stays down with a hand up. Staying down never blocks a jump shot and contests less.';
 add(fDef, 'defArmLean', 0, 0.8, 0.01, 'Hand out in front (m)', 'How far in front of the body the raised hand reaches.');
 add(fDef, 'defVertical', 0, 1.3, 0.01, 'Jump height (m)', 'How high the defender jumps at a shot. Your jump is about ' + (DEFAULTS.jumpSpeed ** 2 / (2 * DEFAULTS.gravity)).toFixed(2) + ' m.');
 add(fDef, 'defLunge', 0, 3, 0.05, 'Jump lunge (m/s)', 'How much the block jump carries toward the shooter. It always stops short of their body.');
@@ -133,9 +135,13 @@ add(fDef, 'defBlockWindow', 0.1, 1.5, 0.01, 'Block window (s)', 'How long after 
 add(fDef, 'defBlockBounce', 0, 1, 0.01, 'Block bounce', 'How much the ball rebounds off the blocking hand.');
 add(fDef, 'defSwat', 0, 8, 0.1, 'Block swat (m/s)', 'Extra speed the blocking hand gives the ball, straight off the palm.');
 add(fDef, 'defSwatAngle', 0, 80, 1, 'Swat angle (°)', 'Which way the blocking palm faces: 0 is straight back at the shooter, higher swats the ball toward the floor.');
-add(fDef, 'defContest', 0, 1, 0.01, 'Contest strength', 'Shot quality a full contest takes off. For scale, a green release is 1.');
-add(fDef, 'defContestClose', 0, 3, 0.05, 'Full contest within (m)', 'A defender this close to the release point contests fully.');
-add(fDef, 'defContestRange', 0.5, 6, 0.05, 'No contest past (m)', 'Beyond this the defender does nothing to the shot. In between it fades in a straight line.');
+add(fDef, 'defContest', 0, 1, 0.01, 'Contest to quality', 'Shot quality a full contest (1.0) takes off in the current shot system. For scale, a green release is 1.');
+add(fDef, 'defContestLowHand', 0, 1, 0.01, 'Low hand still counts', 'A hand far below the ball at release still bothers the shot this much (sight line).');
+add(fDef, 'defContestHandFade', 0.1, 2, 0.05, 'Hand height fade (m)', 'How far the ball can be above the hand at release before only the low hand amount counts.');
+add(fDef, 'defContestStand', 0, 1, 0.01, 'Staying down counts', 'Contest counted for a defender who stays down with a hand up. Jumping counts fully.');
+add(fDef, 'defContestLate', 0, 1, 0.01, 'Late reaction counts', 'Contest counted when you release before the defender has reacted (reaction time).');
+add(fDef, 'defContestClose', 0, 3, 0.05, 'Full contest within (m)', 'The raised hand this close to the release point contests fully. Measured from the hand (body distance minus hand out in front).');
+add(fDef, 'defContestRange', 0.5, 6, 0.05, 'No contest past (m)', 'Hand farther than this from the release point does nothing to the shot. In between it fades in a straight line.');
 add(fDef, 'defContestAngle', 10, 180, 1, 'Contest angle (°)', 'How far the defender can be off the line from you to the basket. Within half this angle the contest is full; it fades to nothing at this angle, so a beaten defender behind you does not count.');
 add(fDef, 'defPokeReach', 0, 1.5, 0.01, 'Poke reach (m)', 'A dribble within this distance of the defender (the faint ring) can be poked. A held ball is protected. 0 turns pokes off.');
 add(fDef, 'defPokeTime', 0, 1, 0.01, 'Poke time (s)', 'How long the dribble must stay in reach before the poke lands. It always lands then.');
