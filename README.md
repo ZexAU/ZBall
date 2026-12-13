@@ -47,8 +47,9 @@ admin and test tools only.
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
 
-**Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: defender
-on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
+**Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
+build (balanced, sharpshooter, slasher, big, unicorn) and skills (close, mid-range and three-point
+shooting ratings, sprint and jog speed, quickness, jump height), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
 it jumps at shots, shot mode, camera, and which boxes are on screen. Move with the d-pad or left
 stick, change with left and right, Cross selects, Circle or Options closes. It sets the same values
 as the tuning panel, so the two always agree. The tuning panel (H) stays the place for raw sliders.
