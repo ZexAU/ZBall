@@ -5,8 +5,7 @@
 // handler is the teammate (holding the ball while you are off it); bots will be the same kind of handler.
 'use strict';
 
-const PL_HEIGHT = 2 * (PH + PR), PL_WINGSPAN = 1.98;   // your body is a fixed 1.9 m capsule; a build will set these
-const plReach = () => 0.5 * PL_HEIGHT + 0.79 * PL_WINGSPAN;   // standing reach, same fit as the defender's
+const plReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan;   // your standing reach, same fit as the defender's
 const pdef = { armUp: false, pokeT: -1, pokeSide: 0, pokeCd: 0, recoverT: 0, lastPoke: null };
 
 const plArm = new THREE.Mesh(new THREE.CylinderGeometry(DEF_ARM_R, DEF_ARM_R, 1, 10), body.material);
@@ -20,7 +19,7 @@ function pdefHandler() {
 // Arm segment for you, like defArmAt: shoulder to fingertips at standing reach, leaning out in front.
 function plArmAt(x, feetY, z, yaw) {
   const fx = Math.sin(yaw), fz = Math.cos(yaw);
-  return { a: { x: x + fx * 0.12, y: feetY + 0.82 * PL_HEIGHT, z: z + fz * 0.12 }, b: { x: x + fx * P.defArmLean, y: feetY + plReach(), z: z + fz * P.defArmLean } };
+  return { a: { x: x + fx * 0.12, y: feetY + 0.82 * P.plHeight, z: z + fz * 0.12 }, b: { x: x + fx * P.defArmLean, y: feetY + plReach(), z: z + fz * P.defArmLean } };
 }
 
 // CONTEST from your raised arm on a shot released at `from` (same model as the AI defender). Ready for a handler
@@ -29,7 +28,7 @@ function plContestAt(from) {
   const p = playerBody.translation(), dx = from.x - p.x, dz = from.z - p.z, d = Math.hypot(dx, dz) || 1e-6;
   const H = hoopFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1;
   const ang = Math.acos(Math.max(-1, Math.min(1, (-dx * hx - dz * hz) / (d * hl)))) * 180 / Math.PI;
-  const handY = p.y - FEET + plReach();
+  const handY = p.y - PLFEET + plReach();
   return defContestModel({ d, ang, handY, relY: from.y, effort: !pl.grounded ? 'jump' : pdef.armUp ? 'stand' : 'late' });
 }
 
@@ -110,7 +109,7 @@ function drawPdef(x, feetY, z, yaw) {
   if (pdef.armUp) { const arm = plArmAt(x, feetY, z, yaw); a = arm.a; b = arm.b; }
   else {                                            // the poking arm, reaching low to that side
     const s = pdef.pokeSide, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw), rz = Math.sin(yaw);
-    a = { x: x + rx * 0.22 * s, y: feetY + 0.82 * PL_HEIGHT * 0.9, z: z + rz * 0.22 * s };
+    a = { x: x + rx * 0.22 * s, y: feetY + 0.82 * P.plHeight * 0.9, z: z + rz * 0.22 * s };
     b = { x: x + rx * 0.35 * s + fx * 0.6, y: feetY + 0.9, z: z + rz * 0.35 * s + fz * 0.6 };
   }
   const ax = b.x - a.x, ay = b.y - a.y, az = b.z - a.z, L = Math.hypot(ax, ay, az) || 1;

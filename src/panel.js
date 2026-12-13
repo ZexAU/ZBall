@@ -35,6 +35,8 @@ add(fB, 'spinDamping', 0, 2, 0.01, 'Spin decay (air)', 'How quickly spin fades i
 add(fB, 'rollResistance', 0, 3, 0.01, 'Rolling resistance', 'How quickly a rolling ball slows down (m/s per second).');
 add(fB, 'floorSpinFriction', 0, 10, 0.1, 'Floor spin decay', 'How quickly a ball spinning in place like a top stops.');
 const fP = gui.addFolder('Player');
+add(fP, 'plHeight', 1.6, 2.35, 0.01, 'Height (m)', 'Your height. Scales your body, every hand height and hand distance (the hand sliders are for a 1.9 m player), and your release point.', () => applyPlayerSize());
+add(fP, 'plWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. With height it sets your standing reach (0.5 x height + 0.79 x wingspan): a higher shot release, harder to block, and wider and higher catches.', () => applyPlayerSize());
 add(fP, 'jogSpeed', 1, 10, 0.1, 'Jog speed (m/s)', 'Top speed at full stick without R2. Real guards cruise at about 3.5 to 5 m/s.');
 add(fP, 'accel', 1, 150, 1, 'Acceleration', 'Speeding up (m/s²). Higher feels snappier.');
 add(fP, 'decel', 1, 200, 1, 'Deceleration', 'Stopping and changing direction (m/s²). Higher feels tighter.');
@@ -251,7 +253,7 @@ add(fC, 'followHeight', 1, 12, 0.1, 'Follow height', 'Follow camera height.');
 add(fC, 'camSmooth', 1, 30, 0.5, 'Smoothing', 'Higher sticks closer to the player.');
 add(fC, 'ballBias', 0, 1, 0.01, 'Lean to ball', 'How much the camera centres between player and ball.');
 const actions = {
-  reset: () => { Object.assign(P, DEFAULTS); save(); apply.gravity(); apply.hz(); apply.ball(); apply.spinDamping(); gui.controllersRecursive().forEach(c => c.updateDisplay()); toast('Defaults restored'); log('TUNE', 'All values reset to defaults'); },
+  reset: () => { Object.assign(P, DEFAULTS); save(); applyPlayerSize(); apply.gravity(); apply.hz(); apply.ball(); apply.spinDamping(); gui.controllersRecursive().forEach(c => c.updateDisplay()); toast('Defaults restored'); log('TUNE', 'All values reset to defaults'); },
   copy: async () => {
     try { await navigator.clipboard.writeText(JSON.stringify(P, null, 2)); toast('Values copied'); }
     catch (e) { toast('Copy was blocked by the browser'); }

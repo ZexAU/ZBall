@@ -14,6 +14,12 @@ const ANCHORS = {
   shoot:   () => ({ side: 0.1, up: 2.25, fwd: 0.22 })   // above the forehead, where a jump shot leaves the hand
 };
 const FEET = PH + PR + 0.02;
+// Your hands: the same anchors scaled to your size (src/player.js). The shot release follows your standing reach.
+function plAnchor(name, pos, yaw) {
+  const a = ANCHORS[name](), s = plScale(), up = name === 'shoot' ? a.up * plReachScale() : a.up * s;
+  const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
+  return { x: pos.x + (rx * a.side + fx * a.fwd) * s, y: pos.y - PLFEET + up, z: pos.z + (rz * a.side + fz * a.fwd) * s };
+}
 function anchorWorld(name, pos, yaw) {
   const a = ANCHORS[name](), fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx; // right = facing × up
   return { x: pos.x + rx * a.side + fx * a.fwd, y: pos.y - FEET + a.up, z: pos.z + rz * a.side + fz * a.fwd };
@@ -66,9 +72,9 @@ function stepBallControl(dt) {
   if (ctl.state === 'free') {
     if (ctl.cooldown <= 0 && !mouse.drag) {         // auto pickup: walk into a loose ball and you have it
       const b = ballBody.translation();
-      const d = Math.hypot(b.x - p.x, b.z - p.z) - PR, hgt = b.y - (p.y - FEET);
+      const d = Math.hypot(b.x - p.x, b.z - p.z) - PR, hgt = b.y - (p.y - PLFEET), rs = plReachScale();
       const inc = ctl.incoming && simTime - ctl.incoming.t < 3;
-      const reach = inc ? Math.max(P.pickupRange, P.mateCatch - PR) : P.pickupRange, top = inc ? 2.3 : P.pickupHeight;
+      const reach = (inc ? Math.max(P.pickupRange, P.mateCatch - PR) : P.pickupRange) * rs, top = (inc ? 2.3 : P.pickupHeight) * rs;   // longer arms catch wider and higher
       if (d <= reach && hgt < top && hgt > -0.3) {
         setState('held', (inc ? 'caught pass, intent ' + (Math.hypot(frameInput.x, frameInput.y) > 0.2 ? 'continue' : 'set') + ', moving ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s, ' : 'auto pickup ') + Math.max(0, d).toFixed(2) + ' m away, ball ' + hgt.toFixed(2) + ' m high');
         ctl.incoming = null; return;
@@ -87,7 +93,7 @@ function stepBallControl(dt) {
       pd0.meter = m;
       if ((!stickShot.held && pd0.t > 0.08) || m >= 1) { pd0.held = false; pd0.t = 1e9; gradeMeter(m, !stickShot.held ? 'released' : 'held too long'); }
     }
-    springTo(anchorWorld(pd0.kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw), 40);
+    springTo(plAnchor(pd0.kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw), 40);
     if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime() : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }
     return;
   }
@@ -117,7 +123,7 @@ function stepBallControl(dt) {
   // jumping ends the dribble: the ball is gathered to the chest (no bouncing it in mid-air)
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
   if (ctl.state === 'held') {
-    springTo(anchorWorld(playerHoldAnchor(), p, pl.yaw), 30);
+    springTo(plAnchor(playerHoldAnchor(), p, pl.yaw), 30);
     if (P.autoDribble && moving && pl.grounded && ctl.t > 0.15) {
       setState('dribble', 'started moving');
       // carry the ball to the dribble hand, then push
@@ -127,7 +133,7 @@ function stepBallControl(dt) {
   }
   // dribbling
   const b = ballBody.translation(), v = ballBody.linvel(), r = P.ballRadius;
-  const hand = anchorWorld(playerDribbleAnchor(), p, pl.yaw);
+  const hand = plAnchor(playerDribbleAnchor(), p, pl.yaw);
   const miss = Math.hypot(b.x - hand.x, b.z - hand.z);
   if (ctl.phase === 'hand') {
     ballBody.setGravityScale(0, true);

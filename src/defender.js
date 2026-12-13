@@ -230,7 +230,7 @@ function defContestAt(from) {
   return { m: defContestModel({ d, ang, handY, relY: from.y, effort }), ang, effort };
 }
 // Contest right now from the shooting hand: shrinks the shooter's green while the meter fills.
-function defContestLive() { const r = defContestAt(anchorWorld('shoot', playerBody.translation(), pl.yaw)); return r ? r.m.c : 0; }
+function defContestLive() { const r = defContestAt(plAnchor('shoot', playerBody.translation(), pl.yaw)); return r ? r.m.c : 0; }
 // CONTEST at release, before the aim is drawn. Logs every part. With shot stats on, the shot model reads shotContest;
 // with it off, contest x defContest comes off the shot quality (the aim spread), as before.
 function defContest(from) {

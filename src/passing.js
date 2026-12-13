@@ -63,7 +63,7 @@ function predictFlight(from, v, w, ux, uz, D, grip = 1) {
 // real bounce, the ball reaches the receiver at waist height.
 function solveBounce(from, dir, target, inh, spin) {
   const g = P.gravity, r = P.ballRadius;
-  const aim = target || { x: from.x + dir.x * P.passRange, y: (playerBody.translation().y - FEET) + P.bounceArrive, z: from.z + dir.z * P.passRange };
+  const aim = target || { x: from.x + dir.x * P.passRange, y: (playerBody.translation().y - PLFEET) + P.bounceArrive, z: from.z + dir.z * P.passRange };
   const tx = aim.x - from.x, tz = aim.z - from.z, D = Math.hypot(tx, tz) || 1, ux = tx / D, uz = tz / D;
   const Db = D * P.bounceAt;
   const fire = s => {
@@ -88,7 +88,7 @@ function passTo(kind, target, dir) {
     const intent = mateChooseIntent();
     mateCommit(intent);
     mate.receiving = true; mate.recvT = simTime;
-    const from0 = anchorWorld('hold', p, pl.yaw), chestY = 1.2;
+    const from0 = plAnchor('hold', p, pl.yaw), chestY = 1.2;
     let t = 0.5, q = matePlanAt(t);
     for (let i = 0; i < 4; i++) {
       q = matePlanAt(t);
@@ -105,7 +105,7 @@ function passTo(kind, target, dir) {
     const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; dir = { x: (q.x - p.x) / l, z: (q.z - p.z) / l };
     log('PASS', 'Passing to teammate: intent ' + intent + ', they move ' + Math.hypot(q.x - mate.x, q.z - mate.z).toFixed(2) + ' m during the ' + t.toFixed(2) + ' s flight, meeting point ' + l.toFixed(1) + ' m away');
   }
-  const from = anchorWorld(kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw);
+  const from = plAnchor(kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw);
   ballBody.setTranslation(from, true);
   const inh = { x: pl.vx * P.passInherit, y: Math.max(0, pl.vy) * P.passInherit, z: pl.vz * P.passInherit };
   let v, aim, angle, speed, spin;
@@ -119,7 +119,7 @@ function passTo(kind, target, dir) {
     speed = Math.hypot(P.lobSpeed, P.lobLift); angle = Math.atan2(P.lobLift, P.lobSpeed); spin = P.lobBackspin;
     v = { x: dir.x * P.lobSpeed + inh.x, y: P.lobLift + inh.y, z: dir.z * P.lobSpeed + inh.z };
   } else {
-    const feet = p.y - FEET;
+    const feet = p.y - PLFEET;
     if (target) aim = { x: target.x, y: target.y, z: target.z };
     else if (kind === 'chest') aim = { x: from.x + dir.x * P.passRange, y: feet + 1.2 + P.passArc, z: from.z + dir.z * P.passRange };
     else aim = { x: from.x + dir.x * P.passRange * P.bounceAt, y: feet + P.ballRadius, z: from.z + dir.z * P.passRange * P.bounceAt };
@@ -149,7 +149,7 @@ function passTo(kind, target, dir) {
   ballBody.setAngvel({ x: -(v.z / vh) * spin, y: 0, z: (v.x / vh) * spin }, true);
   setState('free', PASS_KINDS[kind].toLowerCase());
   ctl.cooldown = P.pickupCooldown;
-  if (kind === 'shot' && !pl.grounded && pl.takeoffPos) { const off = Math.hypot(p.x - pl.takeoffPos.x, p.z - pl.takeoffPos.z); log('SHOT', 'Released ' + off.toFixed(2) + ' m from take-off spot, ' + (p.y - FEET).toFixed(2) + ' m off the floor, drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); }
+  if (kind === 'shot' && !pl.grounded && pl.takeoffPos) { const off = Math.hypot(p.x - pl.takeoffPos.x, p.z - pl.takeoffPos.z); log('SHOT', 'Released ' + off.toFixed(2) + ' m from take-off spot, ' + (p.y - PLFEET).toFixed(2) + ' m off the floor, drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); }
   if (kind === 'shot') { startShotTrack(from, aim, 'shot'); defShotReleased(from, v); }
   ctl.lastRelease = { kind, x: from.x, z: from.z, t: simTime, aimD: aim ? Math.hypot(aim.x - from.x, aim.z - from.z) : 0, aimY: aim ? aim.y : 0, apex: false, crossed: false };
   Object.assign(ballState, { peak: null, bounces: 0, rising: false });

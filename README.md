@@ -50,7 +50,7 @@ admin and test tools only.
 | Options | Open the game menu (pauses the game) |
 
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
-build (balanced, sharpshooter, slasher, big, unicorn) and skills (close, mid-range and three-point
+build (balanced, sharpshooter, slasher, big, unicorn) and skills (height and wingspan, close, mid-range and three-point
 shooting ratings, sprint and jog speed, quickness, jump height), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
 it jumps at shots, shot mode, camera, and which boxes are on screen. Move with the d-pad or left
 stick, change with left and right, Cross selects, Circle or Options closes. It sets the same values
@@ -140,6 +140,14 @@ bumping the ball (player, then defender), and floor effects. See `stepPhysics` i
 3. Read it as `P.yourValue` wherever it is used.
 
 Only values a person changed are saved in their browser, so new defaults still reach them.
+
+### Your size
+
+`plHeight` and `plWingspan` (Player folder, or the game menu) set your body. Height rebuilds your
+capsule and scales every hand anchor (the hand sliders are written for a 1.9 m player). The shot
+release follows standing reach (0.5 x height + 0.79 x wingspan, the same fit as the defender), so a
+taller, longer player releases higher and is harder to block, and catches wider and higher. Your
+anchors go through `plAnchor()` in `src/handling.js`; the teammate and defender keep `anchorWorld()`.
 
 ### The defender
 
