@@ -119,6 +119,33 @@ function explainChance(res) {
   return res.parts.map((q, i) => i === 0 ? q.why : q.why + ' ' + (q.logit >= 0 ? '+' : '') + q.logit.toFixed(2)).join(', ') + ' = ' + (res.p * 100).toFixed(0) + '%';
 }
 
+// FINISHES AT THE RIM (src/finishing.js): dunks and layups get their own chance, built the same way, in log-odds.
+// f = { kind: 'dunk' | 'layup', rating: 0-99 (dunk or close rating), short: m the hand comes up short of a clean
+//       dunk (dunks; <= 0 is clean), contest: 0..1, speed: m/s over the floor at take-off (layups) }
+// Intent first: a dunk that is short stays a dunk, it just goes in less often.
+const FINISH_DEFAULTS = {
+  dunkOpen: 0.97,          // a clean, open dunk by a competent dunker
+  dunkShortLogit: -18,     // log-odds per metre short of a clean dunk (5 cm: 97 -> 93%, 15 cm: -> 68%, 30 cm: -> 13%)
+  dunkContest: 0.8,        // share of the jump-shot contest effect a dunk feels (it is harder to bother)
+  layupOpen: 0.92,         // an open layup by a competent finisher
+  layupContest: 1.0,       // share of the jump-shot contest effect a layup feels
+  layupSpeedFree: 5,       // m/s: layups at or under this speed carry no speed penalty
+  layupSpeedLogit: -0.3,   // log-odds per m/s over layupSpeedFree
+};
+function finishChance(f, cfg) {
+  const C = Object.assign({}, SHOT_MODEL_DEFAULTS, FINISH_DEFAULTS, cfg || {}), parts = [], dunk = f.kind === 'dunk';
+  const open = dunk ? C.dunkOpen : C.layupOpen, r = f.rating === undefined ? C.competentRating : f.rating;
+  let x = logit(open);
+  parts.push({ why: 'open ' + f.kind + ' ' + Math.round(open * 100) + '%', logit: x });
+  if (r < C.competentRating) { const s = -(C.competentRating - r) * C.greenRatingDrop; x += s; parts.push({ why: (dunk ? 'dunk' : 'close') + ' rating ' + r + ' (competent ' + C.competentRating + ')', logit: s }); }
+  if (dunk && f.short > 0) { const s = C.dunkShortLogit * f.short; x += s; parts.push({ why: 'reach ' + Math.round(f.short * 100) + ' cm short of a clean dunk', logit: s }); }
+  const c = Math.min(1, Math.max(0, f.contest || 0));
+  if (c > 0) { const s = C.contestLogitMax * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * c * (dunk ? C.dunkContest : C.layupContest); x += s; parts.push({ why: 'contest ' + c.toFixed(2), logit: s }); }
+  if (!dunk && f.speed > C.layupSpeedFree) { const s = C.layupSpeedLogit * (f.speed - C.layupSpeedFree); x += s; parts.push({ why: 'speed ' + f.speed.toFixed(1) + ' m/s', logit: s }); }
+  const p = Math.min(C.maxChance, Math.max(C.minChance, fromLogit(x)));
+  return { p, parts, rating: r, contest: c };
+}
+
 /* ============================================================
    2. CALIBRATION MATHS
    The make map: for one spot, a grid of aim points (long x side, metres from the rim centre) and
@@ -306,7 +333,7 @@ function calibrationReport(data) {
   return out.join('\n');
 }
 
-const api = { packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
+const api = { finishChance, FINISH_DEFAULTS, packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : this);

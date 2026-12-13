@@ -102,7 +102,7 @@ function showShotCall(ch, meter, contest) {
   for (const q of ch.parts) if (/^deep|^drift|rating/.test(q.why)) bits.push(q.why.split(' (')[0]);
   shotCall = { p: ch.p, timing, why: bits.length ? ' · ' + bits.join(' · ') : '', result: null, until: Infinity };
 }
-function shotCallResult(made, why) { if (!shotCall || shotCall.result) return; shotCall.result = made ? 'MAKE' : why === 'blocked' ? 'BLOCKED' : 'MISS'; shotCall.until = performance.now() + 1800; }
+function shotCallResult(made, why) { if (!shotCall || shotCall.result) return; shotCall.result = made ? 'MAKE' : why === 'blocked' ? 'BLOCKED' : why === 'stuffed' ? 'STUFFED' : 'MISS'; shotCall.until = performance.now() + 1800; }
 function updateShotCall(pp) {
   if (!shotCall || performance.now() > shotCall.until) { callEl.style.display = 'none'; return; }
   _mv.set(pp.x, 0, pp.z).project(activeCam);

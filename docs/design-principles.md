@@ -30,7 +30,8 @@ for defenders' pokes, steals and body contact. The K key calls it for testing.
 During any shot, horizontal drift is capped relative to the basket: least when falling away
 (`driftAway`, 1.2 m/s), more sideways (`driftSide`, 1.8 m/s), most toward the basket
 (`driftToward`, 2.5 m/s). This keeps shooters blockable and their paths readable. The cap is
-applied at take-off with the ball and holds for the whole jump.
+applied at take-off with the ball and holds for the whole jump. Dunks and layups are the one exception: they carry
+toward the rim at up to `finishDriftMax`, on a path fixed at take-off, so they stay just as readable.
 
 ## 4. The meter green depends on hold time only
 
@@ -46,13 +47,18 @@ Controls are designed for a gamepad and named for a PlayStation pad (Cross, Squa
 Select). Help text and docs use those names. The keyboard is for admin and testing only, and
 no gameplay feature should need it.
 
-## 6. Every feel value is a slider
+## 6. Your input decides what you attempt
+
+The game never swaps the move you asked for. R2 + the shot stick near the rim is a dunk attempt whatever your reach:
+coming up short lowers the make chance and gives a believable miss, it does not turn into a layup.
+
+## 7. Every feel value is a slider
 
 Anything that changes how the game feels lives in `DEFAULTS` in `src/tuning.js` and has a
 slider with a plain-language tooltip in the tuning panel. No feel numbers are buried in code.
 Only values a person changed are saved in their browser, so better defaults still reach them.
 
-## 7. A session log is kept for troubleshooting
+## 8. A session log is kept for troubleshooting
 
 The game writes a session log from the moment the page opens: inputs, state changes, every
 pass and shot with its numbers, makes and misses, slider changes, warnings and errors, and a

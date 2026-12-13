@@ -1,5 +1,5 @@
 // Regression check: loads index.html in headless Chromium, drives the game with a fixed script
-// (walk, dribble, every pass, every shot mode, a poke, test shots, a drop test, the defender, sprint and protect) using seeded
+// (walk, dribble, every pass, every shot mode, a poke, test shots, a drop test, the defender, sprint and protect, dunks and layups) using seeded
 // randomness, and compares positions, score and the session log with tools/baseline.txt.
 //
 //   npm install            (once)
@@ -104,6 +104,28 @@ const SCRIPT = async () => {
         D.recallBall(); D.sim(120, 0, 0); pokeAt(); D.mateGive(); D.sim(80, 0, 0); D.pdefInput({ x: -1, y: 0, m: 1 }); D.pdefInput({ x: 0, y: 0, m: 0 }); D.sim(60, 0, 0); snapM('poke on a settled ball');
       }
     }
+  }
+  // FINISHES: a sprinting dunk (R2), a driving layup (no R2), a dunk short on reach, and a contested dunk
+  if (D.finishFor) {
+    const Hf = D.HOOPS[0], JS = D.P.jumpSpeed;
+    const drive = (tag, sprint, at, setup) => {
+      D.defSetOn(false, true);
+      D.playerBody.setTranslation({ x: Hf.x - 6, y: 1.0, z: 0.3 }, true); D.pl.vx = D.pl.vz = 0; D.recallBall(); D.sim(120, 0, 0);
+      for (let i = 0; i < 480 && D.ctl.state === 'free'; i++) D.sim(1, 0, 0);   // the recall has landed
+      let fired = false;
+      for (let i = 0; i < 400; i++) {
+        const p = pos(), s2 = stick(Hf.x - p.x, Hf.z - p.z);
+        if (!fired && Math.hypot(Hf.x - p.x, Hf.z - p.z) < at && D.pl.grounded && D.ctl.state !== 'free') { if (setup) setup(); D.stickShot.held = true; D.sim(1, s2[0], s2[1], { stickShot: true }, { sprint }); D.stickShot.held = false; fired = true; continue; }
+        D.sim(1, fired ? 0 : s2[0], fired ? 0 : s2[1], null, { sprint });
+        if (fired && D.ctl.state === 'free' && D.pl.grounded) break;
+      }
+      D.sim(240, 0, 0); snapD(tag);
+    };
+    drive('dunk', true, 2.4);
+    drive('layup', false, 2.6);
+    D.P.jumpSpeed = 3.4; drive('short dunk', true, 2.4); D.P.jumpSpeed = JS;
+    drive('contested dunk', true, 2.4, () => { D.defSetOn(true, true); D.defBody.setTranslation({ x: Hf.x - 0.9, y: 1.0, z: 0.1 }, true); D.defBody.setNextKinematicTranslation({ x: Hf.x - 0.9, y: 1.0, z: 0.1 }); });
+    D.defSetOn(false, true);
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };

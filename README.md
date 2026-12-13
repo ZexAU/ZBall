@@ -34,6 +34,8 @@ admin and test tools only.
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
+| R2 + right stick near the rim | Dunk (always a dunk attempt, whatever your reach) |
+| Right stick near the rim, driving, no R2 | Layup |
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
 | L1 / R1 | Bounce pass / lob |
 | Cross | Jump (gathers the ball) |
@@ -104,6 +106,7 @@ src/
   teammate.js     teammate AI, catch intents, calling for the ball
   defender.js     the defender: guarding, contests, block check and deflection, pokes
   scoring.js      shot tracking after release: rim, board, make or miss, score
+  finishing.js    dunks and layups: which one you asked for, take-off, hand to the rim, make chance, release
   ui.js           toasts, session log panel, help box
   camera.js       isometric and follow cameras
   mouse.js        mouse test tools
@@ -225,6 +228,33 @@ defence folder; the log tag is `PDEF`.
   (`stealRating`) over their ball security, shrinks when they are better, and loses `stealProtectCut` while they
   protect. A steal goes through `knockLoose()`. The log says which window and how many ms inside or outside it.
 
+### Dunks and layups
+
+Every number is a slider in the Dunks and layups folder (and your dunk rating in Shot stats and the game menu). The log
+tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
+
+- **Your input decides, never the game.** Within `dunkRange` (3 m) of the rim, R2 + the shot stick is a dunk attempt.
+  Within `layupRange` (2.8 m), the shot stick without R2 while moving toward the rim at `layupMinClosing` (1 m/s) or more
+  is a layup. Anything else is a jump shot as before. A dunk short on reach stays a dunk: it goes in less often and misses
+  look like it. `dunkLayupBand` (0, off) turns a dunk short by less than that into a layup, if that is ever wanted.
+- **Take-off.** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
+  `dunkRunLift` (0.2 m) from a full sprint, counting only speed toward the rim (half on layups). The body carries toward the
+  rim so it is `dunkStandoff` (0.62 m) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
+  than your run allows (`finishStandCarry` from a standstill). Finishes are not under the jump-shot drift caps.
+- **Reach.** Fingertips top out at your feet's peak + standing reach (0.5 x height + 0.79 x wingspan). A clean dunk needs
+  them `dunkClear` (0.15 m) over the rim; any distance the carry leaves you short of the spot counts too. The log line at
+  take-off shows the hand's peak, what was needed and how much to spare or short.
+- **Hand to the rim.** The ball rises with the hand, then goes out over the rim at the top. A dunk then pushes it down
+  (`dunkSlamTime`), the hand stays on the rim for `dunkHang`, and your flight is checked (`dunkAfterCarry`). A layup leaves
+  the fingers `layupReachFwd` in front of you with `layupSpin`.
+- **Make chance** (`finishChance()` in `src/shotmodel.js`, log-odds like shots): dunk = `dunkOpen` (97%), minus your dunk
+  rating below 75, minus `dunkShortLogit` per metre short (5 cm 93%, 15 cm 68%, 30 cm 13%), minus the contest x `dunkContest`.
+  Layup = `layupOpen` (92%), your close rating, the contest x `layupContest`, and speed over `layupSpeedFree`.
+- **Contest and misses.** The contest model is the jump shot's, read at the rim and measured along your line in from the
+  take-off. The make is rolled at the top and the release delivers it: a made dunk is thrown down through the middle, a
+  missed one is thrown onto the outside of the front rim and kicks out, and one missed with a contest of `dunkStuffAt`
+  (0.45) or more is stuffed back out. Layups aim from the measured make map like jump shots, and get the same final block check.
+
 ### Square stance, slides and dribble moves
 
 The design and the research behind it are in [docs/stance-and-movement.md](docs/stance-and-movement.md). Every number is a
@@ -279,7 +309,7 @@ npm run check
 
 This loads the page in headless Chromium, plays a fixed script (walk, dribble, every pass,
 both shot modes, a poke, test shots from five spots, a drop test, then the defender: guarding,
-a contested shot, a block, a poke, a pass, then a jog, a sprint and a cut, and the protect stance) with seeded randomness, and
+a contested shot, a block, a poke, a pass, then a jog, a sprint and a cut, the protect stance, and a dunk, a layup, a short dunk and a contested dunk) with seeded randomness, and
 compares positions, score and the full session log with `tools/baseline.txt`. A pure
 reorganisation must print "behaviour unchanged". When a change is meant to alter play,
 check the lines it prints and run `npm run check:update` to record the new behaviour.
