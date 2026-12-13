@@ -189,6 +189,8 @@ add(fST, 'meterEdgeLogit', -6, 0, 0.1, 'Just off green', 'Log-odds lost for a re
 add(fST, 'meterWorstLogit', -9, 0, 0.1, 'Worst release', 'Log-odds lost at the worst release. -5.5 takes 95% to 7%.');
 add(fST, 'driftLogitPerMs', -2, 0, 0.05, 'Moving shot', 'Log-odds lost per m/s of drift on a moving shot (started after the gather window).');
 add(fST, 'greenSizePerPoint', 0, 0.04, 0.001, 'Green per rating point', 'How much each rating point over the competent rating widens your green (under it narrows it).');
+add(fST, 'callHigh', 0, 1, 0.01, 'Call-out green from', 'The chance shown beside you at release is green at or above this.');
+add(fST, 'callLow', 0, 1, 0.01, 'Call-out red under', 'The chance shown beside you at release is red under this, amber in between.');
 add(fST, 'greenSizeContest', 0, 1, 0.01, 'Contest shrinks green', 'Share of the green a full contest takes away, live while the meter fills.');
 const fM = gui.addFolder('Teammate');
 fM.add(P, 'mateIntent', { 'Auto (AI picks: continue for now)': 'auto', 'Continue (full speed)': 'continue', 'Ease (slow slightly)': 'ease', 'Set (plant and square up)': 'set' }).name('Catch intent').onFinishChange(v => { log('TUNE', 'Teammate catch intent: ' + v); save(); }).domElement.title = 'What the teammate does with their feet while your pass is on its way.';
