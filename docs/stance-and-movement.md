@@ -379,7 +379,9 @@ In order, each step its own PR, each checked with `npm run check` and a new base
    alternatives were always facing movement with a slower hip turn, or a held stance button.)
 2. **How dribble moves are triggered. Decided: right stick flicks, like 2K.** A quick flick is
    a move and a hold is a shot. See "Flick or shot" in 3.6 for how this keeps the meter grade
-   depending on hold time only.
+   depending on hold time only. After play-testing the flicks felt wrong and are parked (`flickMoves`, off):
+   the ball now goes to the hand on the side you move to and crosses over when you change sides, and the right
+   stick only shoots, 0.1 s after the tilt.
 3. **The defender's slide speed. Settled:** `defSide` 0.65 and `defBack` 0.70 of its top speed while square, both
    sliders, and it opens up to run at full speed when beaten.
 4. **Sprint acceleration. Settled by the sprint work:** above jog speed a sprint builds at `sprintAccel` (9 m/s²),
