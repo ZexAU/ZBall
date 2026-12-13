@@ -35,6 +35,7 @@ const keyboardSource = {
 const padPrev = {};
 // Gamepad layout (standard / XInput order). Swap numbers here to remap.
 // 0 A/Cross (south), 1 B/Circle (east), 2 X/Square (west), 3 Y/Triangle (north), 4 LB, 5 RB, 6 LT/L2, 7 RT/R2, 8 Select/View
+// 9 Options/Start opens the game menu (MENU_PAD in src/menu.js)
 const PAD = {
   buttons: { jump: 0, pass: 2, bounce: 4, lob: 5, reset: 8 }, // pass = chest pass on ball, call for it off ball
   holds: { sprint: 7, protect: 6 },                            // held while down: R2 sprint, L2 protect the ball

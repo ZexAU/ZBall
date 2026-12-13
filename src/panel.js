@@ -191,12 +191,15 @@ const DEF_PRESETS = {
   big:     { label: 'Big', defHeight: 2.11, defWingspan: 2.24, defVertical: 0.65, defBlock: 85 },
   elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defVertical: 0.75, defBlock: 99 },
 };
-fDef.add(P, 'defPreset', Object.fromEntries(Object.entries(DEF_PRESETS).map(([k, v]) => [v.label, k]))).name('Defender build').onFinishChange(v => {
+// Also used by the game menu (menu.js), so both pick a build the same way.
+function applyDefPreset(v, src = 'TUNE') {
   const b = DEF_PRESETS[v]; if (!b) return;
+  P.defPreset = v;
   for (const k of ['defHeight', 'defWingspan', 'defVertical', 'defBlock']) P[k] = b[k];
   for (const c of gui.controllersRecursive()) c.updateDisplay();
-  log('TUNE', 'Defender build: ' + b.label + ' (height ' + b.defHeight + ' m, wingspan ' + b.defWingspan + ' m, jump ' + b.defVertical + ' m, block ' + b.defBlock + ')'); save();
-}).domElement.title = 'Sets height, wingspan, jump height and block rating to a typical build. You can still adjust each one below.';
+  log(src, 'Defender build: ' + b.label + ' (height ' + b.defHeight + ' m, wingspan ' + b.defWingspan + ' m, jump ' + b.defVertical + ' m, block ' + b.defBlock + ')'); save();
+}
+fDef.add(P, 'defPreset', Object.fromEntries(Object.entries(DEF_PRESETS).map(([k, v]) => [v.label, k]))).name('Defender build').onFinishChange(v => applyDefPreset(v)).domElement.title = 'Sets height, wingspan, jump height and block rating to a typical build. You can still adjust each one below.';
 add(fDef, 'defHeight', 1.5, 2.3, 0.01, 'Height (m)', 'Defender height: the body the ball can hit.');
 add(fDef, 'defWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. With height it sets standing reach: 0.5 x height + 0.79 x wingspan (1.98 m and 2.06 m give 2.62 m).');
 add(fDef, 'defBlock', 0, 99, 1, 'Block rating', 'Bigger blocking hand (6 cm at 0 up to 12 cm at 99) and a stronger contest (half at 0, full at 99).');
