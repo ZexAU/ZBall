@@ -94,7 +94,10 @@ const DEFAULTS = {
   shotMinEntry: 42,     // ° steepest-needed drop into the rim: guarantees the ball clears the front rim
   shotMaxApex: 5.6,     // m: arc never peaks higher than this
   shotSpin: 19,         // rad/s backspin (about 3 turns a second)
-  followThrough: 0.35,  // s your hand stays up at the release point after a shot (the follow-through)
+  followThrough: 0.35,  // s your hand stays up after a shot (the follow-through), then goes back to its normal spot
+  followReach: 0.3,     // m the hand pushes out along the ball's launch line as it lets go (for a 1.9 m player)
+  followPush: 0.1,      // s that push takes
+  followSnap: 0.1,      // m the hand drops at the end of the push: the wrist snapping over
   shotJumpScale: 1,     // jump shot hop as a share of the regular jump (1 = same height as Cross, 0 = set shot)
   shotReleaseAt: 0.85,  // release point as a share of the way up to the top of the hop
   shotCarry: 1,         // extra share of running speed kept on a gathered jumper, on top of the drift caps (1 = caps alone decide)

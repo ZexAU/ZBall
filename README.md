@@ -149,7 +149,8 @@ release follows standing reach (0.5 x height + 0.79 x wingspan, the same fit as 
 taller, longer player releases higher and is harder to block, and catches wider and higher. Your
 anchors go through `plAnchor()` in `src/handling.js`; the teammate and defender keep `anchorWorld()`.
 Your hand marker is placed by `playerHandPos()` there: on the ball whenever the ball is in your hands (under it
-through a shot, behind it through a pass), then up at the release point for `followThrough` seconds after a shot.
+through a shot, behind it through a pass), then through a follow-through after a shot: it pushes out along the ball's launch line (`followReach`, `followPush`), the
+wrist snaps over (`followSnap`), and it stays up for `followThrough` seconds.
 
 ### The defender
 

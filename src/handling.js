@@ -73,7 +73,14 @@ function playerHandPos(pp, yaw, bp) {
     return { x: bp.x - Math.sin(yaw) * (r + 0.03), y: bp.y, z: bp.z - Math.cos(yaw) * (r + 0.03) };                               // behind the ball, pushing it out
   }
   const lr = ctl.lastRelease;
-  if (ctl.state === 'free' && lr && lr.kind === 'shot' && simTime - lr.t < P.followThrough) return plAnchor('shoot', pp, yaw);   // follow-through
+  if (ctl.state === 'free' && lr && lr.kind === 'shot' && simTime - lr.t < P.followThrough) {
+    // FOLLOW-THROUGH: the hand chases the ball out along its launch line (followReach in followPush seconds),
+    // then the wrist snaps over and down (followSnap) and holds there until followThrough is up. Rides with your body.
+    const a = plAnchor('shoot', pp, yaw), t = simTime - lr.t, v = lr.v || { x: Math.sin(yaw), y: 1, z: Math.cos(yaw) }, vl = Math.hypot(v.x, v.y, v.z) || 1;
+    const push = 1 - (1 - Math.min(1, t / Math.max(0.01, P.followPush))) ** 2, snap = Math.min(1, Math.max(0, (t - P.followPush) / 0.08));
+    const k = P.followReach * plScale() * push, hx = v.x / vl, hz = v.z / vl, hl = Math.hypot(hx, hz) || 1;
+    return { x: a.x + hx * k + hx / hl * 0.06 * snap, y: a.y + v.y / vl * k - P.followSnap * snap, z: a.z + hz * k + hz / hl * 0.06 * snap };
+  }
   if (ctl.state === 'held') return plAnchor(playerHoldAnchor(), pp, yaw);
   const hp = plAnchor(ctl.state === 'dribble' ? playerDribbleAnchor() : 'dribble', pp, yaw);
   // during dribbling the hand rides on top of the ball while touching it, and follows it a little down
