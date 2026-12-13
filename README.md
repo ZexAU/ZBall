@@ -82,6 +82,7 @@ src/
   shooting.js     shot types, drift caps, gather, shot meter, aim and release solver
   teammate.js     teammate AI, catch intents, calling for the ball
   scoring.js      shot tracking after release: rim, board, make or miss, score
+  shotmodel.js    shooting stats model and calibration maths (proposal: not in FILES yet)
   ui.js           toasts, session log panel, help box
   camera.js       isometric and follow cameras
   mouse.js        mouse test tools
@@ -89,10 +90,14 @@ src/
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks
 tools/
+  page.js         opens the game headless for the tools below
   regression.js   headless check that behaviour is unchanged (see below)
+  calibrate.js    fires a grid of shots to measure make chance against aim error
+  calibration/    the measured make map and its tables
   baseline.txt    the recorded behaviour it compares against
 docs/
   design-principles.md
+  shooting-stats.md   the proposed shooting statistics model
 ```
 
 The files in `src/` are plain scripts that share one scope, as if they were one long file
@@ -138,6 +143,17 @@ both shot modes, a poke, test shots from five spots, a drop test) with seeded ra
 compares positions, score and the full session log with `tools/baseline.txt`. A pure
 reorganisation must print "behaviour unchanged". When a change is meant to alter play,
 check the lines it prints and run `npm run check:update` to record the new behaviour.
+
+## Shot calibration
+
+```
+npm run calibrate
+```
+
+Fires about 120,000 shots headless (a few minutes) and writes the make map and tables in
+`tools/calibration/`: how often a shot goes in for a given aim error, from each distance, angle
+and release height. Re-run it after changing anything that moves the ball in flight or off the
+rim. See [docs/shooting-stats.md](docs/shooting-stats.md).
 
 ## Publishing
 
