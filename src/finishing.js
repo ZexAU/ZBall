@@ -1,0 +1,133 @@
+// finishing.js: Finishes at the rim: dunks and layups. Which one you get comes from your input, never from the game:
+// R2 held + the shot stick near the rim is a dunk, the shot stick while driving without R2 is a layup. The take-off,
+// the hand carrying the ball to the rim, the make chance (finishChance in shotmodel.js), the contest and the release.
+'use strict';
+
+/* ============================================================
+   INTENT FIRST. A dunk attempt stays a dunk. If your reach comes up short, the dunk goes in less often and misses
+   look like it (rimmed out, or stuffed when contested); the game does not swap it for a layup. The one exception is a
+   slider, dunkLayupBand (0 = off): a dunk short by less than that becomes a layup.
+   Outcome first, physics after, as for shots: the make is rolled at release and the release is built to deliver it.
+   ============================================================ */
+const finishJumpH = () => P.jumpSpeed * P.jumpSpeed / (2 * P.gravity);   // your regular jump height (m)
+const finishReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan;       // standing reach, the same fit as everywhere
+const easeIO = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+
+// Which finish the shot stick asks for right now: 'dunk', 'layup' or null (a jump shot as before).
+function finishFor() {
+  if (!P.finishOn || !pl.grounded || ctl.pending || (ctl.state !== 'held' && ctl.state !== 'dribble')) return null;
+  const a = approach(), p = playerBody.translation(), H = hoopFor(p.x);
+  if (H.s * p.x > H.s * H.x + 0.3) return null;                    // behind the rim: no finish from under the board
+  if (frameInput.sprint) return a.rimDist <= P.dunkRange ? 'dunk' : null;
+  return a.rimDist <= P.layupRange && a.closing >= P.layupMinClosing ? 'layup' : null;
+}
+
+// The take-off: how high, how far, and where the hand will be at the top. Pure read of the current state.
+function finishPlan(kind) {
+  const p = playerBody.translation(), a = approach(), H = hoopFor(p.x), g = P.gravity;
+  const d = a.rimDist, ux = (H.x - p.x) / (d || 1), uz = (H.z - p.z) / (d || 1);
+  const dunk = kind === 'dunk', run = Math.min(1, Math.max(0, a.closing / Math.max(0.1, P.sprintSpeed)));
+  // approach speed shapes the take-off: only the part of your speed toward the rim (the closing speed) adds lift
+  const vert = finishJumpH() * (dunk ? P.dunkJumpScale : P.layupJumpScale) + P.dunkRunLift * run * (dunk ? 1 : 0.5);
+  const vy = Math.sqrt(2 * g * Math.max(0.05, vert)), tA = vy / g;
+  const stand = dunk ? P.dunkStandoff : P.layupStandoff, need = Math.max(0, d - stand);
+  // the body carries toward the rim at what the run allows (a standing take-off still covers finishStandCarry m/s)
+  const cap = Math.min(P.finishDriftMax, Math.max(a.speed, P.finishStandCarry)), carry = Math.min(need / tA, cap);
+  const gapH = need - carry * tA + Math.max(0, stand - d) * 0.5;   // left short of the spot, or too deep under the rim
+  const feet = p.y - PLFEET, handPeak = feet + vert + finishReach();
+  const short = dunk ? (H.y + P.dunkClear) - handPeak + gapH : 0;
+  return { kind, takeoff: { x: p.x, z: p.z }, H, d, ux, uz, vert, vy, tA, carry, gapH, handPeak, short, closing: a.closing, speed: a.speed, angle: Math.acos(Math.max(-1, Math.min(1, a.closing / Math.max(0.01, a.speed)))) * 180 / Math.PI,
+    apex: { x: p.x + ux * carry * tA, y: p.y + vert, z: p.z + uz * carry * tA, feet: feet + vert } };
+}
+
+function requestFinish(kind) {
+  let f = finishPlan(kind);
+  if (kind === 'dunk' && f.short > 0 && f.short <= P.dunkLayupBand) { log('FINISH', 'Dunk ' + Math.round(f.short * 100) + ' cm short, inside the layup band (' + Math.round(P.dunkLayupBand * 100) + ' cm): laying it up instead'); f = finishPlan('layup'); }
+  const p = playerBody.translation(), H = f.H, r = P.ballRadius;
+  if (ctl.state !== 'held') setState('held', 'gathered for a ' + f.kind);
+  pl.yaw = Math.atan2(f.ux, f.uz);
+  pl.vx = f.ux * f.carry; pl.vz = f.uz * f.carry; pl.vy = f.vy;
+  pl.grounded = false; pl.coyote = 0; pl.jumpBuf = 0; pl.takeoff = simTime; pl.takeoffPos = { x: p.x, z: p.z }; pl.gathered = true; pl.capJump = false; pl.facingLock = true;
+  // where the ball goes: a dunk over the middle of the rim, at least level with it (the release cheats it up there if
+  // your hand is lower, and the chance has already paid for it); a layup up and out in front at the top of the jump
+  let T;
+  if (f.kind === 'dunk') T = { x: H.x, y: Math.max(f.handPeak - 0.1, H.y + 0.04), z: H.z };
+  else T = { x: f.apex.x + f.ux * P.layupReachFwd, y: f.handPeak - 0.15, z: f.apex.z + f.uz * P.layupReachFwd };
+  ctl.pending = { kind: 'shot', finish: f.kind, shotType: 'jumper', t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T };
+  ballBody.setGravityScale(0, true);
+  const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
+  log('FINISH', (f.kind === 'dunk' ? 'Dunk' : 'Layup') + ' (' + (f.kind === 'dunk' ? 'R2 held' : 'no R2, driving') + '): take-off ' + f.d.toFixed(2) + ' m from the rim at ' + f.speed.toFixed(1) + ' m/s (' + f.closing.toFixed(1) + ' toward it, ' + f.angle.toFixed(0) + '° off the line), jump ' + Math.round(f.vert * 100) + ' cm, carry ' + f.carry.toFixed(1) + ' m/s, top in ' + (f.tA * 1000).toFixed(0) + ' ms' +
+    (f.kind === 'dunk' ? '; hand tops out at ' + f.handPeak.toFixed(2) + ' m (reach ' + finishReach().toFixed(2) + '), a clean dunk needs ' + (H.y + P.dunkClear).toFixed(2) + (f.gapH > 0.005 ? ', ' + Math.round(f.gapH * 100) + ' cm too far out' : '') + ': ' + (f.short <= 0 ? 'clean, ' + fmt(-f.short) + ' to spare' : fmt(-f.short) + ', a poor dunk') : ''));
+}
+
+// Each step while the finish is in the air: the hand carries the ball up first, then out over the rim at the top.
+function finishBallPos(pd) {
+  const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), h = plAnchor('hold', p, pl.yaw), T = pd.T;
+  const wy = easeIO(s / 0.8), wh = easeIO((s - 0.45) / 0.55);
+  return { x: h.x + (T.x - h.x) * wh, y: h.y + (T.y - h.y) * wy, z: h.z + (T.z - h.z) * wh, s };
+}
+function stepFinish() {
+  const pd = ctl.pending;
+  if (pd.slam) {                                    // the last push: the hand takes the ball from over the rim to where it is let go
+    const k = easeIO((simTime - pd.slam.t0) / Math.max(0.01, P.dunkSlamTime)), a = pd.slam.a, o = pd.out.from;
+    ballBody.setTranslation({ x: a.x + (o.x - a.x) * k, y: a.y + (o.y - a.y) * k, z: a.z + (o.z - a.z) * k }, true);
+    ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    if (k >= 1) launchFinish(pd);
+    return;
+  }
+  const b = finishBallPos(pd);
+  ballBody.setTranslation({ x: b.x, y: b.y, z: b.z }, true);
+  ballBody.setLinvel({ x: pl.vx, y: pl.vy, z: pl.vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  if (b.s >= 1 || (pl.grounded && simTime - pd.start > 0.1)) decideFinish(pd, b);
+}
+
+// At the top: read the contest, roll the make, and build the release that delivers it.
+function decideFinish(pd, at) {
+  const f = pd.plan, H = f.H, r = P.ballRadius, dunk = pd.finish === 'dunk';
+  const from = { x: at.x, y: at.y, z: at.z };
+  defContest(from, f.takeoff);                      // the contest at the rim, measured along your line in from the take-off (logged by defender.js)
+  const rating = dunk ? P.rateDunk : P.rateClose;
+  const ch = finishChance({ kind: pd.finish, rating, short: f.short, contest: shotContest, speed: f.speed }, P);
+  const roll = Math.random(), made = roll < ch.p;
+  const stuffed = dunk && !made && shotContest >= P.dunkStuffAt;
+  const ox = -f.ux, oz = -f.uz;                    // back out from the rim toward where you took off
+  const out = { ch, roll, made, stuffed, contest: shotContest, from };
+  if (dunk) {
+    // make: pushed down through the middle. Miss: thrown onto the outside of the front rim, which kicks it out.
+    // Stuffed: the defender's hand sends it back the way it came. Every release starts clear of the rim tube.
+    if (made) { out.how = 'slammed through'; out.from = { x: H.x, y: Math.max(H.y + 0.02, from.y - 0.08), z: H.z }; out.v = { x: -ox * 0.3, y: -P.dunkSlamSpeed, z: -oz * 0.3 }; out.aim = { h: H, planned: true, long: 0, side: 0 }; }
+    else if (stuffed) { out.how = 'stuffed'; out.v = { x: ox * 4, y: 1.5, z: oz * 4 }; out.aim = { h: H, planned: false }; }
+    else { out.how = 'rimmed out off the front'; out.from = { x: H.x + ox * (H.R + 0.03), y: H.y + 0.15, z: H.z + oz * (H.R + 0.03) }; out.v = { x: ox * 1.2, y: -P.dunkSlamSpeed * 0.8, z: oz * 1.2 }; out.aim = { h: H, planned: false, long: -(H.R + 0.03), side: 0 }; }
+  } else {
+    const fr = spotFrame(from, H), pa = planAim(SHOT_MAP, { d: fr.d, ang: fr.ang, h: from.y }, made, { result: made ? 'green' : Math.random() < 0.5 ? 'early' : 'late', bad: made ? 0 : 0.2 }, P.shotAimDepth, Math.random);
+    const long = pa ? pa.long : made ? P.shotAimDepth : -0.3, side = pa ? pa.side * fr.sideSign : 0;
+    out.aim = { x: H.x - ox * long + oz * side, y: H.y, z: H.z - oz * long - ox * side, long, side, h: H, planned: made };
+    if (!pa) log('WARN', 'No measured aim point for a layup ' + (made ? 'make' : 'miss') + ' from ' + fr.d.toFixed(2) + ' m, ' + from.y.toFixed(2) + ' m high: aiming ' + (made ? 'at the rim' : 'at the front rim'));
+    out.v = shotVelocity(from, out.aim, { x: 0, y: 0, z: 0 }).v;
+    out.how = 'laid up' + (pa ? ', aim picked from the ' + pa.maps.join(' / ') + ' map' + (pa.maps.length > 1 ? 's' : '') : '');
+  }
+  pd.out = out;
+  shotCall = { p: ch.p, timing: dunk ? 'Dunk' : 'Layup', why: (dunk && f.short > 0 ? ' · ' + Math.round(f.short * 100) + ' cm short' : '') + (shotContest > 0.02 ? ' · contest ' + shotContest.toFixed(2) : ''), result: null, until: Infinity };
+  log('FINISH', (dunk ? 'Dunk' : 'Layup') + ' chance: ' + explainChance(ch) + ' | roll ' + roll.toFixed(2) + ': ' + (made ? 'MAKE' : 'MISS') + ', ' + out.how + ', let go ' + out.from.y.toFixed(2) + ' m high');
+  if (dunk) { pl.vx *= P.dunkAfterCarry; pl.vz *= P.dunkAfterCarry; }   // the hand on the rim checks your flight: you come down in front of it
+  if (dunk && !stuffed) pd.slam = { a: from, t0: simTime }; else launchFinish(pd);
+}
+
+function launchFinish(pd) {
+  const f = pd.plan, H = f.H, r = P.ballRadius, dunk = pd.finish === 'dunk', o = pd.out, from = o.from, v = o.v;
+  ctl.pending = null;
+  ballBody.setTranslation(from, true); ballBody.setGravityScale(1, true); ballBody.setLinvel(v, true);
+  const vh = Math.hypot(v.x, v.z) || 1, spin = dunk ? 0 : P.layupSpin;
+  ballBody.setAngvel({ x: -(v.z / vh) * spin, y: 0, z: (v.x / vh) * spin }, true);
+  setState('free', 'shot');
+  ctl.cooldown = P.pickupCooldown;
+  const handAt = dunk ? { x: from.x + f.ux * -0.08, y: from.y + r * 0.8, z: from.z + f.uz * -0.08 } : null;
+  ctl.lastRelease = { kind: 'shot', finish: pd.finish, x: from.x, z: from.z, t: simTime, v, hand: handAt, aimD: 0, aimY: H.y, apex: false, crossed: false };
+  Object.assign(ballState, { peak: null, bounces: 0, rising: false });
+  startShotTrack(from, o.aim, 'shot'); if (track) track.dist = f.d;   // counted from the take-off spot
+  if (dunk) {
+    def.releaseT = simTime; def.blockDone = true; def.sinceRel = 0; def.blockStep = -1;   // the roll decided it: no separate block check
+    if (o.made) H.flex.v -= P.dunkRimFlex;
+    if (o.stuffed) endShot(false, 'stuffed');
+  } else defShotReleased(from, v);                 // layups can be blocked, by the same final check as jump shots
+}

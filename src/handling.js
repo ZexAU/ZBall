@@ -69,11 +69,13 @@ function knockLoose(impulse, reason) {
 function playerHandPos(pp, yaw, bp) {
   const r = P.ballRadius, pd = ctl.pending;
   if (pd) {
+    if (pd.finish === 'dunk') return { x: bp.x - Math.sin(yaw) * r * 0.6, y: bp.y + r * 0.7, z: bp.z - Math.cos(yaw) * r * 0.6 };   // dunk: palm on top and behind the ball
     if (pd.kind === 'shot') return { x: bp.x - Math.sin(yaw) * r * 0.45, y: bp.y - r * 0.9, z: bp.z - Math.cos(yaw) * r * 0.45 };   // palm under the ball, a little behind it
     return { x: bp.x - Math.sin(yaw) * (r + 0.03), y: bp.y, z: bp.z - Math.cos(yaw) * (r + 0.03) };                               // behind the ball, pushing it out
   }
   const lr = ctl.lastRelease;
-  if (ctl.state === 'free' && lr && lr.kind === 'shot' && simTime - lr.t < P.followThrough) {
+  if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) return lr.hand;   // after a dunk the hand stays on the rim
+  if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.hand && simTime - lr.t < P.followThrough) {
     // FOLLOW-THROUGH: the hand chases the ball out along its launch line (followReach in followPush seconds),
     // then the wrist snaps over and down (followSnap) and holds there until followThrough is up. Rides with your body.
     const a = plAnchor('shoot', pp, yaw), t = simTime - lr.t, v = lr.v || { x: Math.sin(yaw), y: 1, z: Math.cos(yaw) }, vl = Math.hypot(v.x, v.y, v.z) || 1;
@@ -111,6 +113,7 @@ function stepBallControl(dt) {
   if (ctl.state === 'mate') { if (inp.pass) callForBall(); else { const want = bufferedAction(inp); if (want) bufferInput(want); } return; }
   if (ctl.pending) {                              // wind-up: bring the ball to the chest, then release
     ctl.pending.t += dt;
+    if (ctl.pending.finish) return stepFinish();     // a dunk or layup in the air (src/finishing.js)
     const pd0 = ctl.pending;
     if (pd0.held) {                               // right-stick shot: aim follows the stick until it's let go
       const m = shotMeterValue(pd0);
@@ -132,6 +135,9 @@ function stepBallControl(dt) {
     } else log('INPUT', 'Buffered ' + bf.kind + ' expired (' + (age * 1000).toFixed(0) + ' ms before the catch, window ' + (P.inputBuffer * 1000).toFixed(0) + ' ms)');
   }
   if (inp.stickShot) {
+    // near the rim the shot stick is a finish: R2 held dunks, driving without R2 lays it up (src/finishing.js)
+    const fin = finishFor();
+    if (fin) { stickShot.t0 = null; return requestFinish(fin); }
     requestShot(null, true);
     // a right-stick hold that outlasted the flick window: the meter counts from the first tilt, so the grade depends on hold time only
     if (stickShot.t0 != null && ctl.pending) { ctl.pending.start = stickShot.t0; log('SHOT', 'Right stick held past the flick window: shot starts ' + ((simTime - stickShot.t0) * 1000).toFixed(0) + ' ms after the tilt, meter counted from the tilt'); }

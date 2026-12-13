@@ -219,11 +219,13 @@ function defContestModel(i) {
 let shotContest = 0;   // contest of the last released shot, 0..1: what the shot model reads
 
 // CONTEST at a release point: the live defender's numbers through the contest model. null when there is no defender.
-function defContestAt(from) {
+// line: where the shooter's line to the basket starts (default: the release point; a dunk released over the rim passes its take-off spot)
+function defContestAt(from, line) {
   if (!def.on) return null;
-  const t = defBody.translation(), dx = from.x - t.x, dz = from.z - t.z, d = Math.hypot(dx, dz) || 1e-6;
-  const H = hoopFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1;
-  const ang = Math.acos(Math.max(-1, Math.min(1, (-dx * hx - dz * hz) / (d * hl)))) * 180 / Math.PI;   // 0 = right between you and the basket
+  const t = defBody.translation(), dx = from.x - t.x, dz = from.z - t.z, d = Math.hypot(dx, dz) || 1e-6, L = line || from;
+  const H = hoopFor(from.x), hx = H.x - L.x, hz = H.z - L.z, hl = Math.hypot(hx, hz) || 1;
+  const lx = t.x - L.x, lz = t.z - L.z, ld = Math.hypot(lx, lz) || 1e-6;
+  const ang = Math.acos(Math.max(-1, Math.min(1, (lx * hx + lz * hz) / (ld * hl)))) * 180 / Math.PI;   // 0 = right between you and the basket
   const reacted = def.shotStart >= 0 && simTime - def.shotStart >= P.defReaction;
   const effort = !reacted ? 'late' : (!def.grounded || def.jumpAt >= 0) ? 'jump' : 'stand';
   const handY = t.y - FEET + defReach();
@@ -233,9 +235,9 @@ function defContestAt(from) {
 function defContestLive() { const r = defContestAt(plAnchor('shoot', playerBody.translation(), pl.yaw)); return r ? r.m.c : 0; }
 // CONTEST at release, before the aim is drawn. Logs every part. With shot stats on, the shot model reads shotContest;
 // with it off, contest x defContest comes off the shot quality (the aim spread), as before.
-function defContest(from) {
+function defContest(from, line) {
   shotContest = 0;
-  const r = defContestAt(from); if (!r) return;
+  const r = defContestAt(from, line); if (!r) return;
   const { m, ang, effort } = r;
   shotContest = m.c;
   let tail = '';

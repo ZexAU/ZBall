@@ -135,6 +135,36 @@ const DEFAULTS = {
   rateClose: 75,        // your shooting ratings, 0-99, per range (75 = competent)
   rateMid: 75,
   rateThree: 75,
+  rateDunk: 75,         // your dunk rating, 0-99 (75 = competent: a clean, open dunk goes in 97%)
+  // FINISHES (src/finishing.js): near the rim, R2 + the shot stick dunks, the shot stick while driving lays it up
+  finishOn: true,       // off = the shot stick is always a jump shot
+  dunkRange: 3.0,       // m from the rim: R2 + the shot stick inside this is a dunk
+  layupRange: 2.8,      // m from the rim: the shot stick inside this, without R2, is a layup if you are driving
+  layupMinClosing: 1.0, // m/s toward the rim that counts as driving (slower = a jump shot as before)
+  dunkJumpScale: 0.65,  // dunk jump height as a share of your regular jump (the regular jump is arcade high)
+  layupJumpScale: 0.55, // layup jump height as a share of your regular jump
+  dunkRunLift: 0.2,     // m extra jump from a full-speed run at the rim (half of it on layups); only speed toward the rim counts
+  finishDriftMax: 5.5,  // m/s most a finish carries toward the rim in the air (shots stay under the drift caps)
+  finishStandCarry: 2.0,// m/s a finish can carry from a standstill or a slow approach (one step)
+  dunkStandoff: 0.62,   // m from the rim centre your body stops at the top of a dunk (clears the rim)
+  layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
+  layupReachFwd: 0.3,   // m in front of your body the layup leaves your hand
+  dunkClear: 0.15,      // m above the rim your fingertips must reach for a clean dunk
+  dunkLayupBand: 0,     // m: a dunk short by less than this becomes a layup (0 = never: a short dunk stays a dunk)
+  dunkOpen: 0.97,       // make chance of a clean, open dunk by a competent dunker
+  dunkShortLogit: -18,  // log-odds lost per metre short of a clean dunk (5 cm: 93%, 15 cm: 68%, 30 cm: 13%)
+  dunkContest: 0.8,     // share of the jump-shot contest effect a dunk feels
+  dunkStuffAt: 0.45,    // a missed dunk with a contest this high or more is stuffed; lower ones rim out
+  dunkSlamSpeed: 5,     // m/s the ball is thrown down through the rim
+  dunkSlamTime: 0.07,   // s the last push takes, from over the rim to where the ball is let go
+  dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
+  dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
+  dunkHang: 0.3,        // s your hand stays on the rim after a dunk
+  layupOpen: 0.92,      // make chance of an open layup by a competent finisher (your close rating)
+  layupContest: 1.0,    // share of the jump-shot contest effect a layup feels
+  layupSpeedFree: 5,    // m/s: layups at or under this take-off speed carry no speed penalty
+  layupSpeedLogit: -0.3,// log-odds lost per m/s over that
+  layupSpin: 8,         // rad/s backspin off the fingers on a layup
   greenOpen: 0.95,      // make chance of a wide-open green from a range you are competent in
   competentRating: 75,  // rating at which a range counts as competent
   greenRatingDrop: 0.05,// log-odds lost per rating point below competent
