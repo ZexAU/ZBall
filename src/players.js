@@ -12,7 +12,7 @@
 // (OFF_KEYS for attacking, DEF_KEYS for defending, src/rules.js). Binding a matchup first keeps what P says about the
 // players bound now (a slider or menu change), then loads the new pair's.
 //
-// CONTROLLERS. ctrl is 'pad' (the person at this screen), 'bot' (p.bot, a Bot from src/bot.js: offence() on the ball,
+// CONTROLLERS. ctrl is 'pad' (the person at this screen), 'remote' (the online friend, src/net.js), 'bot' (p.bot, a Bot from src/bot.js: offence() on the ball,
 // defence() off it if p.botDefends, else the built-in guarding), or 'ai' (built-in guarding only; it never attacks).
 // The headless sim drives players through its own controllers (sim/sim.js).
 'use strict';
@@ -165,10 +165,12 @@ function ctxMenu(open) {
    ============================================================ */
 // The pad is the person at this screen. While their team has the ball it drives them; while the other team has it, it
 // drives them on defence (def.input), and the opponent's bot attacks. A bot defends through the built-in guarding.
+// 'remote' is the online friend (src/net.js netRemotePad): their pad, read once a frame.
 function controlFrame(pad, now) {
   const att = CTX.att, dfn = CTX.dfn;
-  def.input = dfn.ctrl === 'pad' ? pad : dfn.ctrl === 'bot' && dfn.botDefends && dfn.bot ? dfn.bot.defence() : null;
-  applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
+  const remote = att.ctrl === 'remote' || dfn.ctrl === 'remote' ? netRemotePad() : null;
+  def.input = dfn.ctrl === 'pad' ? pad : dfn.ctrl === 'remote' ? remote : dfn.ctrl === 'bot' && dfn.botDefends && dfn.bot ? dfn.bot.defence() : null;
+  applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'remote' ? remote : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
 }
 
 /* ============================================================
