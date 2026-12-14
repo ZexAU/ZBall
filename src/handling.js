@@ -30,7 +30,11 @@ const ctl = { state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0,
 // who last let go of the ball: any make is credited to it (shot, lob, pass, mouse throw...)
 const SOURCE_NAMES = { 'chest pass': 'Chest pass', 'bounce pass': 'Bounce pass', lob: 'Lob', shot: 'Shot', 'teammate passed': 'Teammate pass', 'mouse flick': 'Mouse flick', 'mouse grab': 'Mouse throw', 'test shot': 'Test shot' };
 let loose = { src: 'Loose ball', from: { x: 0, y: 0, z: 0 }, below: false, prevY: 0 };
-function setLoose(src) { const b = ballBody.translation(); loose = { src, from: { x: b.x, y: b.y, z: b.z }, below: false, prevY: b.y }; }
+function setLoose(src) { const b = ballBody.translation(); loose = { src, from: { x: b.x, y: b.y, z: b.z }, below: false, prevY: b.y, t: simTime }; }
+// A pass just out of the passer's hands: for defPassGrace s nobody on defence can take it (it is past them by then, or
+// they are in its path and can still get it after). Stops a defender guarding the passer snatching it at the release.
+const PASS_SOURCES = ['Chest pass', 'Bounce pass', 'Lob', 'Teammate pass'];
+const passLeaving = () => ctl.state === 'free' && PASS_SOURCES.includes(loose.src) && simTime - (loose.t ?? -1e9) < P.defPassGrace;
 // INPUT BUFFER: shot/pass inputs pressed while the ball is on its way are remembered for inputBuffer seconds
 function bufferedAction(inp) { return inp.stickShot ? 'stickShot' : inp.shoot ? 'shoot' : inp.pass ? 'pass' : inp.bounce ? 'bounce' : inp.lob ? 'lob' : null; }
 function bufferInput(kind) { ctl.buffer = { kind, t: simTime }; log('INPUT', 'Buffered ' + kind + ' (no ball yet)'); }

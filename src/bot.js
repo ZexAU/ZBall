@@ -36,11 +36,11 @@ function botGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v)
 function botErf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
 
 class Bot {
-  // name: for the log. timingSd: s, the spread of its shot hold time around the green's centre (0.045 is the sim's
+  // name: for the log. timingSd: s, the spread of its shot hold time around the green's centre (default: the botTiming slider; 0.045 is the sim's
   // default shooter). react: s behind the play on defence and in reading the defender. style: a BOT_STYLES key.
   constructor(opts = {}) {
     this.name = opts.name || 'Bot';
-    this.timingSd = opts.timingSd ?? 0.045;
+    this._sd = opts.timingSd;           // unset: the botTiming slider, read live
     this.react = opts.react ?? 0.18;
     this.sag = opts.sag ?? P.defSag;
     this.crash = opts.crash ?? 1.8;    // m from the rim it follows its own shot in to
@@ -49,6 +49,7 @@ class Bot {
     this.w = BOT_STYLES[this.style] || BOT_STYLES.balanced;
     this.reset();
   }
+  get timingSd() { return this._sd ?? P.botTiming; }
   reset() {
     this.choice = null; this.plan = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
     this.seenShot = -1; this.jumped = -1; this.hist = []; this.lastLog = '';
