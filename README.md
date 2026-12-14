@@ -107,11 +107,12 @@ src/
   defender.js     the defender: guarding, contests, block check and deflection, pokes
   scoring.js      shot tracking after release: rim, board, make or miss, score
   finishing.js    dunks and layups: which one you asked for, take-off, hand to the rim, make chance, release
+  rules.js        game rules: possessions, 2s and 3s, out of bounds, check ball and inbounds, rebounds, shot and game clocks, box score
   ui.js           toasts, session log panel, help box
   camera.js       isometric and follow cameras
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
-  menu.js         game menu: player-facing options (opponent presets, shot mode, camera), pauses the game
+  menu.js         game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks
@@ -119,8 +120,8 @@ sim/              the headless sim: see docs/headless-sim.md
   context.js      runs the src/ files in Node with no browser or drawing
   stub.js         the do-nothing stand-in for the page, renderer and panel in a headless run
   sim.js          the Sim object: one copy of the game, stepped at the fixed rate, players driven by controllers
-  controllers.js  scripted controllers (a shooter, any function of time)
-  match.js        runMatch(): a seeded match (a shooting drill until the rules exist) and the zone readout
+  controllers.js  scripted controllers (a shooter, a scripted scorer for rules games, any function of time)
+  match.js        runMatch(): a seeded match (the shooting drill, or a real game with the rules on), zone readout, box score
   pool.js         runs matches in worker threads, one per core
   cli.js          npm run sim
   test.js         npm run sim:test: determinism checks
@@ -132,6 +133,7 @@ tools/
   baseline.txt    the recorded behaviour it compares against
 docs/
   design-principles.md
+  rules.md            the game rules: what each one does and how it is decided
   shooting-stats.md   the shooting statistics model
   ai-architecture.md  how bots perceive, decide, run plays and learn (design, not built yet)
   stance-and-movement.md  facing, slides, dribble hands and moves (proposal, not built yet)
@@ -144,7 +146,8 @@ code that runs while a file loads can only use things from files earlier in the 
 
 Physics runs at a fixed rate (120 Hz by default). Each step runs, in order: player, ball
 handling, teammate, defender, mouse tool, air forces, the Rapier step, hoop and net, the bodies
-bumping the ball (player, then defender), and floor effects. See `stepPhysics` in `src/loop.js`.
+bumping the ball (player, then defender), floor effects and the rules (clocks, out of bounds, who has the ball).
+See `stepPhysics` in `src/loop.js`.
 
 ### Adding a feel value
 
@@ -336,8 +339,10 @@ npm run sim -- --matches 1000 --seed 1 --out results.json
 ```
 
 Plays matches with no browser, on every CPU core, deterministic by seed, at about 80x real time per core, and
-prints shooting percentages by zone. Until the rules layer exists a match is a shooting drill against the
-defender. How to run it on Windows, the options and how it works: [docs/headless-sim.md](docs/headless-sim.md).
+prints shooting percentages by zone. By default a match is a shooting drill against the defender (for
+calibration); `--rules half` or `--rules full` plays real games with the rules on and adds a box score. How to
+run it on Windows, the options and how it works: [docs/headless-sim.md](docs/headless-sim.md). The rules
+themselves: [docs/rules.md](docs/rules.md).
 
 ## Shot calibration
 

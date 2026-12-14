@@ -9,7 +9,7 @@ let track = null, lastRimHit = -1;
 function startShotTrack(from, aim, kind) {
   const H = (aim && aim.h) || hoopFor(from.x), d = Math.hypot(H.x - from.x, H.z - from.z);
   track = { h: H, src: aim && aim.src, planned: aim && aim.planned, kind, t0: simTime, dist: d, rim: 0, board: false, boardFirst: false, crossed: false, entry: 0, cross: 0, prevY: from.y, closest: 99, aimLong: aim && aim.long, aimSide: aim && aim.side };
-  score.att++;
+  score.att++; rulesShotStart(track);
   log('SHOT', (kind === 'test' ? 'Test shot' : kind === 'shot' ? 'Shot' : (aim.src || 'Ball') + ' dropping at the rim') + ' from ' + d.toFixed(1) + ' m' + (aim && aim.long !== undefined ? ', aim ' + (aim.long >= 0 ? '+' : '') + aim.long.toFixed(2) + ' m long, ' + (aim.side >= 0 ? '+' : '') + aim.side.toFixed(2) + ' m side' : ''));
 }
 function endShot(made, why) {
@@ -26,6 +26,7 @@ function endShot(made, why) {
   if (t.planned !== undefined) shotCallResult(made, why);
   if (t.planned !== undefined && t.planned !== made && why !== 'blocked' && why !== 'stuffed' && why !== 'ball caught') log('WARN', 'Shot was rolled as a ' + (t.planned ? 'make' : 'miss') + ' but the physics ' + (made ? 'made' : 'missed') + ' it: the make map is out of date for this spot or tuning (run npm run calibrate)');
   toast(tag + (made ? type + '!' : type)); updateScore();
+  rulesShotEnd(t, made, why);
 }
 
 function updateScore() {

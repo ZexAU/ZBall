@@ -1,8 +1,10 @@
 // cli.js: npm run sim -- --matches 1000 --seed 1
 //
-// Plays many headless matches across every CPU core and prints shooting percentages by zone. Until the rules
-// layer exists (issue #3) a match is the shooting drill in sim/match.js: a scripted shooter against the
-// current defender. Match i uses seed (seed + i), so any match in a batch can be replayed on its own.
+// Plays many headless matches across every CPU core and prints shooting percentages by zone. By default a match is
+// the shooting drill in sim/match.js (a scripted shooter against the current defender, for calibration). With
+// --rules half or --rules full it is a real game with the rules on (src/rules.js): possessions, out of bounds,
+// shot and game clocks, played by a scripted scorer, and a box score is printed too.
+// Match i uses seed (seed + i), so any match in a batch can be replayed on its own.
 //
 // Options (all optional):
 //   --matches N        matches to play (default 100)
@@ -12,6 +14,8 @@
 //   --defender B       small, average, big, elite or off (default average)
 //   --timing-ms MS     the shooter's hold-time spread in ms (default 45)
 //   --zones a,b        only these zones: close, mid, long2, corner3, three
+//   --rules R          half or full: play games with the rules on instead of the drill (minutes = game clock)
+//   --teammate         with --rules: put the teammate on the floor (default 1v1)
 //   --set key=value    any tuning value, as in the panel (repeat for more), e.g. --set rateThree=60
 //   --out FILE         write the summary: .json (summary and every match's totals) or .csv (one row per zone)
 //   --shots FILE.csv   write every shot, one row each
@@ -19,10 +23,10 @@
 'use strict';
 const fs = require('fs'), os = require('os');
 const { runInWorkers } = require('./pool');
-const { runMatch, readout, mergeSums, ZONES } = require('./match');
+const { runMatch, readout, mergeSums, mergeBox, boxText, ZONES } = require('./match');
 
 function parse(argv) {
-  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null };
+  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null, rules: null, teammate: false };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = argv[i + 1];
     const num = () => { const n = Number(v); if (!Number.isFinite(n)) throw new Error(k + ' needs a number'); i++; return n; };
@@ -35,6 +39,8 @@ function parse(argv) {
       case '--defender': o.defender = v; i++; break;
       case '--zones': o.zones = v.split(','); i++; for (const z of o.zones) if (!ZONES.includes(z)) throw new Error('Unknown zone ' + z + ' (zones: ' + ZONES.join(', ') + ')'); break;
       case '--set': { const [key, val] = v.split('='); o.set[key] = val === 'true' ? true : val === 'false' ? false : isNaN(Number(val)) ? val : Number(val); i++; break; }
+      case '--rules': o.rules = v; i++; if (!['half', 'full'].includes(v)) throw new Error('--rules is half or full'); break;
+      case '--teammate': o.teammate = true; break;
       case '--out': o.out = v; i++; break;
       case '--shots': o.shots = v; i++; break;
       case '--replay': o.replay = num(); break;
@@ -46,7 +52,7 @@ function parse(argv) {
   return o;
 }
 
-const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, ...extra });
+const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, ...extra });
 
 function table(rows) {
   const head = ['Zone', 'Shots', 'Made', 'FG%', '±95%', 'Model chance', 'Green', 'Blocked', 'Avg contest'];
@@ -64,14 +70,15 @@ function table(rows) {
     const r = await runMatch(jobFor(o, o.replay, { keepLog: true, logMax: 1e7 }));
     console.log(r.log);
     console.log('\n' + table(readout(r.zones)));
+    if (r.box) console.log('\n' + boxText(mergeBox({}, r.box)));
     return;
   }
 
   const threads = o.threads || (os.availableParallelism ? os.availableParallelism() : os.cpus().length);
   const jobs = []; for (let i = 0; i < o.matches; i++) jobs.push(jobFor(o, o.seed + i, { log: false }));
-  console.error('Playing ' + o.matches + ' matches of ' + o.minutes + ' min (seeds ' + o.seed + ' to ' + (o.seed + o.matches - 1) + ') on ' + Math.min(threads, o.matches) + ' threads, defender ' + o.defender + ', timing spread ' + o.timingMs + ' ms');
+  console.error('Playing ' + o.matches + (o.rules ? ' ' + o.rules + ' court games (' + (o.teammate ? 'with the teammate' : '1v1') + ')' : ' matches') + ' of ' + o.minutes + ' min (seeds ' + o.seed + ' to ' + (o.seed + o.matches - 1) + ') on ' + Math.min(threads, o.matches) + ' threads, defender ' + o.defender + ', timing spread ' + o.timingMs + ' ms');
   const t0 = Date.now();
-  let sum = {}, simSec = 0, lastShown = 0;
+  let sum = {}, simSec = 0, lastShown = 0, box = null;
   const shotsOut = o.shots ? fs.createWriteStream(o.shots) : null;
   const SHOT_COLS = ['seed', 'zone', 'd', 'three', 'range', 'rating', 'release', 'contest', 'defDist', 'meter', 'meterAt', 'chance', 'planned', 'made', 'how', 'blocked', 'flight', 't'];
   if (shotsOut) shotsOut.write(SHOT_COLS.join(',') + '\n');
@@ -80,8 +87,9 @@ function table(rows) {
     threads, strip: o.shots ? [] : ['shots'],
     onResult: (r, i, done, total) => {
       sum = mergeSums(sum, r.zones); simSec += r.simTime;
+      if (r.box) box = mergeBox(box || {}, r.box);
       const tot = r.zones.total || { att: 0, made: 0 }, t3 = r.zones.all3 || { att: 0, made: 0 };
-      perMatch.push({ seed: r.seed, shots: tot.att, made: tot.made, threes: t3.att, threesMade: t3.made, wallMs: r.wallMs });
+      perMatch.push({ seed: r.seed, shots: tot.att, made: tot.made, threes: t3.att, threesMade: t3.made, wallMs: r.wallMs, ...(r.box ? { points: r.box.home.pts, possessions: r.box.home.poss } : {}) });
       if (shotsOut) for (const s of r.shots) shotsOut.write(SHOT_COLS.map(c => c === 'seed' ? r.seed : typeof s[c] === 'number' ? +s[c].toFixed(4) : s[c] ?? '').join(',') + '\n');
       const now = Date.now();
       if (now - lastShown > 2000 || done === total) {
@@ -97,15 +105,17 @@ function table(rows) {
   const pct3 = perMatch.filter(m => m.threes).map(m => m.threesMade / m.threes).sort((a, b) => a - b);
   const q = f => pct3.length ? +(100 * pct3[Math.min(pct3.length - 1, Math.floor(f * pct3.length))]).toFixed(1) : null;
   const summary = {
-    config: { matches: o.matches, seed: o.seed, minutes: o.minutes, defender: o.defender, timingMs: o.timingMs, zones: o.zones || ZONES, set: o.set, threads },
+    config: { matches: o.matches, seed: o.seed, minutes: o.minutes, defender: o.defender, timingMs: o.timingMs, zones: o.zones || ZONES, set: o.set, threads, rules: o.rules || 'drill', teammate: o.teammate },
     speed: { wallSeconds: +wall.toFixed(1), gameSeconds: +simSec.toFixed(0), timesRealTime: +(simSec / wall).toFixed(0), perThread: +(simSec / wall / Math.min(threads, o.matches)).toFixed(0) },
     zones: rows,
+    box: box || undefined,
     // the league calibration target (docs/shooting-stats.md): team three-point percentage between 30% and 40%
     threePointTarget: rows.all3 ? { pct: rows.all3.pct, target: '30-40%', inTarget: rows.all3.pct >= 30 && rows.all3.pct <= 40, perMatchMedian: q(0.5), perMatchMiddle80: [q(0.1), q(0.9)] } : null,
     matches: perMatch,
   };
   console.log('\n' + table(rows));
   if (summary.threePointTarget) console.log('\nThree-point percentage ' + rows.all3.pct + '% (target 30-40%: ' + (summary.threePointTarget.inTarget ? 'inside' : 'outside') + '). Per match: median ' + q(0.5) + '%, middle 80% from ' + q(0.1) + '% to ' + q(0.9) + '%.');
+  if (box) console.log('\n' + boxText(box) + '\n');
   console.log('Speed: ' + summary.speed.gameSeconds + ' s of game time in ' + summary.speed.wallSeconds + ' s, ' + summary.speed.timesRealTime + 'x real time (' + summary.speed.perThread + 'x per thread).');
   if (o.out) {
     if (o.out.endsWith('.csv')) {

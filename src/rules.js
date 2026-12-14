@@ -1,0 +1,266 @@
+// rules.js: The game rules (issue #3): possessions, made baskets worth 2 or 3, out of bounds and who it goes to, the
+// check ball (half court) and inbound (full court) restarts, offensive and defensive rebounds, steals, the shot clock
+// and the game clock, and a box score. Free play (the default) switches all of it off and the game is the sandbox it
+// always was. Every decision is logged under RULES in plain words (design principle 8).
+//
+// Teams: home is you and the teammate, away is the defender. Until players are generalised (issue #2) the defender
+// cannot carry the ball, so an away possession can't be played yet: the rules hand them the ball, log it, count it
+// as a skipped possession and give it straight back to you with the restart their possession would have ended in.
+// Everything else is written for any team, so a bot on the away side only has to set TEAM_CAN_PLAY.away.
+'use strict';
+
+const RULE_MODES = { off: 'Free play', half: 'Half court', full: 'Full court' };
+const TEAM_NAME = { home: 'You', away: 'Defender' };
+const TEAM_CAN_PLAY = { home: true, away: false };   // can this team carry the ball yet? (away: issue #2)
+const other = t => t === 'home' ? 'away' : 'home';
+const teamOf = who => who === 'def' ? 'away' : 'home';
+// Which basket each team attacks. Half court: both teams play at the east basket (HOOPS[0]).
+const attacks = team => rules.mode === 'half' || team === 'home' ? HOOPS[0] : HOOPS[1];
+
+const blankBox = () => ({ poss: 0, skipped: 0, pts: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, oreb: 0, dreb: 0, stl: 0, tov: 0, tovOut: 0, tovSteal: 0, tovClock: 0, noBasket: 0 });
+const rules = {
+  on: false, mode: 'off', phase: 'off',  // phase: live | dead (waiting to restart) | over
+  poss: 'home', shot: 0, game: 0, shotRunning: true, horn: false,
+  lastTouch: null, holder: null, reb: false, rimSinceControl: false, cleared: true,
+  restart: null, box: { home: blankBox(), away: blankBox() }, hudT: 0, events: [],
+};
+
+function rulesSay(msg, toastText) {
+  log('RULES', msg);
+  rules.events.push({ t: +simTime.toFixed(3), msg });
+  if (rules.events.length > 400) rules.events.shift();
+  if (toastText) toast(toastText);
+}
+const clockText = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (s < 60 ? r.toFixed(1).padStart(4, '0') : String(Math.floor(r)).padStart(2, '0')); };
+const scoreText = () => TEAM_NAME.home + ' ' + rules.box.home.pts + ', ' + TEAM_NAME.away + ' ' + rules.box.away.pts;
+
+// Start a new game in the current mode (or switch the rules off for free play).
+function rulesStart() {
+  rules.mode = RULE_MODES[P.rulesMode] ? P.rulesMode : 'off';
+  rules.on = rules.mode !== 'off';
+  rules.box = { home: blankBox(), away: blankBox() };
+  rules.events = []; rules.restart = null; rules.horn = false; rules.gameHorn = false; rules.reb = false; rules.lastTouch = null; rules.holder = null;
+  rulesHud(true);
+  if (!rules.on) { rules.phase = 'off'; log('RULES', 'Free play: no rules, clocks or possessions'); return; }
+  rules.game = P.gameMinutes * 60;
+  rulesSay('New game, ' + RULE_MODES[rules.mode].toLowerCase() + ': ' + P.gameMinutes + ' min, shot clock ' + (P.shotClock > 0 ? P.shotClock + ' s' : 'off') +
+    ', teammate ' + (P.mateOn ? 'on' : 'off') + ', defender ' + (def.on ? 'on' : 'off') + '. You have the ball first.', 'New game');
+  rulesGive('home', 'the opening possession', null);
+}
+
+// TOUCHES: every place a player's hands or body meet the ball reports here (cheap, no logging). Out of bounds goes
+// against the team that touched it last.
+function rulesTouch(who) { rules.lastTouch = who; if (who === 'def') def.touchT = simTime; }
+
+// A shot left the hand (or a loose ball is dropping at the rim): remember what it would be worth.
+function rulesShotStart(t) {
+  if (!rules.on || rules.phase !== 'live' || t.kind === 'test') return;
+  if (t.kind === 'shot') {
+    const feet = shotFeet(), three = isThreeSpot(feet, t.h);
+    t.rules = { team: 'home', three, who: 'you', clock: rules.shot };
+    const b = rules.box.home; b.fga++; if (three) b.tpa++;
+  } else t.rules = { team: teamOf(rules.lastTouch || 'you'), three: false, who: rules.lastTouch, tip: true };
+}
+// The shot tracker decided make or miss (src/scoring.js).
+function rulesShotEnd(t, made, why) {
+  if (!rules.on || !t.rules || rules.phase !== 'live') return;
+  const r = t.rules;
+  if (!made) {
+    if (t.kind === 'shot') { rules.reb = true; if (t.rim || t.board) rules.rimSinceControl = true; }
+    if (rules.horn && !t.rim) return rulesViolation('shot clock', 'the shot clock ran out and the shot missed the rim');
+    if (rules.horn) rules.horn = false;
+    return;
+  }
+  // a made basket counts for the team attacking that basket
+  const H = t.h, scorer = H === attacks('home') ? 'home' : H === attacks('away') && rules.mode !== 'half' ? 'away' : null;
+  if (!scorer) { rulesSay('Basket at the west hoop does not count in half court', 'No basket'); return rulesDead(other(rules.poss), 'a basket at the wrong hoop', 'check'); }
+  if (rules.mode === 'half' && !rules.cleared && scorer === rules.poss) {
+    rules.box[scorer].noBasket++;
+    rulesSay('No basket: ' + TEAM_NAME[scorer].toLowerCase() + ' never cleared the ball behind the arc after taking it over', 'No basket: not cleared');
+    return rulesDead(other(scorer), 'an uncleared basket', 'check');
+  }
+  const pts = r.three && scorer === r.team ? 3 : 2, b = rules.box[scorer];
+  b.pts += pts; if (r.team === scorer && t.kind === 'shot') { b.fgm++; if (r.three) b.tpm++; }
+  rules.horn = false;
+  rulesSay((r.tip ? 'Basket (ball went in off ' + (r.who || 'a loose ball') + ')' : (r.three ? 'Three-pointer' : 'Two-pointer')) + ' for ' + TEAM_NAME[scorer].toLowerCase() + ': +' + pts + '. ' + scoreText(), '+' + pts + '  ' + rules.box.home.pts + ' : ' + rules.box.away.pts);
+  // after a make the other team takes it out: under that basket in full court, a check at the top in half court
+  rulesDead(other(scorer), 'the made basket', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 });
+}
+
+// The ball becomes dead: possession goes to `team`, and play restarts at `spot` after P.deadBall seconds.
+// spot: 'check' (half court: top of the key), or a floor point to inbound from.
+function rulesDead(team, why, spot) {
+  if (rules.phase === 'over') return;
+  rules.phase = 'dead'; rules.horn = false;
+  rules.restart = { at: simTime + P.deadBall, team, why, spot };
+  ctl.cooldown = Math.max(ctl.cooldown, P.deadBall + 0.2); mate.cooldown = Math.max(mate.cooldown, P.deadBall + 0.2);   // nobody picks up a dead ball
+}
+function rulesViolation(kind, detail) {
+  const team = rules.poss, b = rules.box[team];
+  b.tov++; if (kind === 'shot clock') b.tovClock++; else b.tovOut++;
+  rulesSay(TEAM_NAME[team] + ': ' + kind + ' violation (' + detail + '). Ball to ' + TEAM_NAME[other(team)].toLowerCase() + '.', kind === 'shot clock' ? 'Shot clock violation' : 'Out of bounds');
+  return rulesDead(other(team), kind, null);
+}
+
+// RESTART: give `team` the ball. A team that can't carry the ball yet has its possession counted as skipped and the
+// ball comes back to the other team where that possession would have ended: a check at the top in half court, and in
+// full court an inbound under the basket the other team defends (as after a make there).
+function rulesGive(team, why, spot) {
+  const b = rules.box[team];
+  if (!TEAM_CAN_PLAY[team]) {
+    b.poss++; b.skipped++; rules.poss = team; rules.defHas = false;
+    rulesSay(TEAM_NAME[team] + ' ball after ' + why + ': skipped, the defender can\'t carry the ball yet (issue #2). Back to ' + TEAM_NAME[other(team)].toLowerCase() + '.');
+    const H = attacks(team);
+    return rulesGive(other(team), 'their skipped possession', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 });
+  }
+  const half = rules.mode === 'half', H = attacks(team);
+  let at, kind;
+  if (half || spot === 'check' || !spot) { at = { x: H.x - H.s * 7.6, z: 0 }; kind = half ? 'Check ball at the top' : 'Inbound'; }
+  else { at = { x: Math.max(-COURT_X + 0.5, Math.min(COURT_X - 0.5, spot.x)), z: Math.max(-COURT_Z + 0.5, Math.min(COURT_Z - 0.5, spot.z)) }; kind = 'Inbound'; }
+  if (!half && !spot) at = { x: -H.x + H.s * 0.9, z: 1.2 };   // full court, no spot: from under the basket you defend
+  if (rules.poss !== team || why === 'the opening possession') b.poss++;
+  rules.poss = team; rules.reb = false; rules.rimSinceControl = false; rules.cleared = true; rules.horn = false;
+  rules.shot = P.shotClock; rules.shotRunning = true; rules.restart = null; rules.phase = 'live'; rules.defHas = false;
+  // place the players: you with the ball facing the basket, the defender on its guard spot, the teammate on a wing
+  const yaw = Math.atan2(H.x - at.x, H.z - at.z), y = playerBody.translation().y;
+  playerBody.setTranslation({ x: at.x, y, z: at.z }, true); playerBody.setNextKinematicTranslation({ x: at.x, y, z: at.z });
+  Object.assign(pl, { vx: 0, vz: 0, vy: Math.min(0, pl.vy), yaw });
+  track = null; stickShot.held = false; stickShot.flick = null; stickShot.t0 = null; ctl.buffer = null; ctl.incoming = null;
+  const h = plAnchor('hold', { x: at.x, y, z: at.z }, yaw);
+  ballBody.setTranslation(h, true); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  ctl.state = 'free'; setState('held', 'given the ball: ' + kind.toLowerCase());
+  ctl.cooldown = 0; rules.holder = 'you'; rules.lastTouch = 'you';
+  if (P.mateOn) { const wx = H.x - H.s * 5, wz = at.z > 0 ? -5 : 5; Object.assign(mate, { x: wx, z: wz, px: wx, pz: wz, wx, wz, vx: 0, vz: 0, wait: 1, receiving: false, plan: null, callT: -1, cooldown: 0.5 }); }
+  if (def.on) defSetOn(true, true);
+  if (typeof snapPrev === 'function') snapPrev();
+  rulesSay(kind + ' for ' + TEAM_NAME[team].toLowerCase() + ' after ' + why + ' at ' + at.x.toFixed(1) + ', ' + at.z.toFixed(1) + '. Shot clock ' + (P.shotClock > 0 ? P.shotClock : 'off') + ', game clock ' + clockText(rules.game) + '. ' + scoreText(), kind);
+}
+
+// Who controls the ball now: you, the teammate, or nobody.
+const rulesHolder = () => ctl.state === 'held' || ctl.state === 'dribble' ? 'you' : ctl.state === 'mate' ? 'mate' : null;
+
+// A team took control of a live ball.
+function rulesGained(who) {
+  const team = teamOf(who), b = rules.box[team];
+  if (team === rules.poss) {
+    if (rules.reb) {
+      b.oreb++; rules.reb = false;
+      const was = rules.shot;
+      if (rules.rimSinceControl && P.shotClock > 0) rules.shot = Math.max(rules.shot, Math.min(P.shotClock, P.shotClockOreb));
+      rulesSay('Offensive rebound, ' + (who === 'you' ? 'you' : who === 'mate' ? 'the teammate' : who) + '. Shot clock ' + (P.shotClock > 0 ? was.toFixed(1) + ' -> ' + rules.shot.toFixed(1) : 'off'));
+    }
+    rules.rimSinceControl = false; rules.shotRunning = true;
+    return;
+  }
+  // change of possession on a live ball
+  const lost = rules.poss, wasReb = rules.reb;
+  if (wasReb) { b.dreb++; rulesSay('Defensive rebound, ' + TEAM_NAME[team].toLowerCase() + '.', 'Defensive rebound'); }
+  else { b.stl++; rules.box[lost].tov++; rules.box[lost].tovSteal++; rulesSay('Steal by ' + TEAM_NAME[team].toLowerCase() + ' (' + TEAM_NAME[lost].toLowerCase() + ' last had it).', 'Steal'); }
+  rules.reb = false; rules.rimSinceControl = false;
+  if (!TEAM_CAN_PLAY[team]) return rulesDead(team, wasReb ? 'a defensive rebound' : 'a steal', null);
+  rules.poss = team; b.poss++; rules.shot = P.shotClock; rules.shotRunning = true;
+  if (rules.mode === 'half') { rules.cleared = false; rulesSay(TEAM_NAME[team] + ' must clear the ball behind the arc before scoring'); }
+}
+
+// The defender secures a loose ball within its reach (rules on only). It cannot carry it yet, so this ends the play.
+function rulesDefSecure() {
+  if (!def.on || !def.grounded || def.ghost || ctl.state !== 'free' || mouse.drag) return false;
+  if (track && track.kind === 'shot' && !track.rim && !track.board) return false;   // a shot on its way up: only a block can touch it
+  if (simTime - (def.touchT ?? -1e9) < P.defSecureDelay) return false;            // just deflected it: not in its hands yet
+  const t = defBody.translation(), b = ballBody.translation();
+  const d = Math.hypot(b.x - t.x, b.z - t.z), hgt = b.y - (t.y - FEET);
+  return d <= P.defSecureReach && hgt > 0 && hgt < defReach();
+}
+// Where the defender goes for a loose ball (rules on): a missed shot off the rim or board, a poke, a stray pass.
+function rulesDefChase() {
+  if (!rules.on || rules.phase !== 'live' || ctl.state !== 'free' || mouse.drag || def.ghost) return null;
+  if (track && track.kind === 'shot' && !track.rim && !track.board) return null;
+  const b = ballBody.translation(), v = ballBody.linvel();
+  return { x: b.x + v.x * 0.25, z: b.z + v.z * 0.25 };
+}
+
+const isOut = (x, z, pad) => Math.abs(x) > COURT_X - pad || Math.abs(z) > COURT_Z - pad || (rules.mode === 'half' && x < pad);
+
+// Called at the end of every physics step (src/loop.js).
+function stepRules(dt) {
+  if (!rules.on) return;
+  rules.hudT += dt; if (rules.hudT >= 0.1) { rules.hudT = 0; rulesHud(); }
+  if (rules.phase === 'over') return;
+  if (rules.phase === 'dead') {
+    if (rules.defHas) {                              // the defender holds the ball until play restarts
+      const t = defBody.translation(), h = anchorWorld('hold', { x: t.x, y: t.y, z: t.z }, def.yaw);
+      ballBody.setGravityScale(0, true); ballBody.setTranslation(h, true); ballBody.setLinvel({ x: def.vx, y: 0, z: def.vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    }
+    if (simTime >= rules.restart.at) { const r = rules.restart; rules.restart = null; if (rules.game <= 0) return rulesFinal(); rulesGive(r.team, r.why, r.spot); }
+    return;
+  }
+  // CLOCKS
+  rules.game -= dt;
+  if (P.shotClock > 0 && rules.shotRunning) rules.shot -= dt;
+  if (track && track.rim && rules.shotRunning && track.kind === 'shot') { rules.shotRunning = false; rules.rimSinceControl = true; }   // shot clock stops once a shot hits the rim
+  const shotUp = track && track.kind === 'shot';
+  if (P.shotClock > 0 && rules.shot <= 0 && rules.shotRunning && !rules.horn) {
+    rules.shot = 0;
+    if (shotUp) { rules.horn = true; rulesSay('Shot clock horn with the shot in the air: it has to hit the rim'); }
+    else return rulesViolation('shot clock', P.shotClock + ' s without a shot that hit the rim');
+  }
+  if (rules.game <= 0) {
+    rules.game = 0;
+    if (shotUp) { if (!rules.gameHorn) { rules.gameHorn = true; rulesSay('Game clock horn with the shot in the air: it counts if it goes in'); } }
+    else { rules.gameHorn = false; return rulesFinal(); }
+  }
+  // OUT OF BOUNDS: the ball touching the floor on or past a line or the wall, or the ball handler stepping on a line
+  const b = ballBody.translation(), r = P.ballRadius, holder = rulesHolder();
+  if (holder) {
+    const p = holder === 'you' ? playerBody.translation() : { x: mate.x, z: mate.z };
+    if (isOut(p.x, p.z, 0.12)) {
+      const team = teamOf(holder);
+      rules.box[team].tov++; rules.box[team].tovOut++;
+      rulesSay((holder === 'you' ? 'You' : 'The teammate') + ' stepped out of bounds with the ball at ' + p.x.toFixed(2) + ', ' + p.z.toFixed(2) + (rules.mode === 'half' && p.x < 0.12 ? ' (the half-court line)' : '') + '. Ball to ' + TEAM_NAME[other(team)].toLowerCase() + '.', 'Out of bounds');
+      return rulesDead(other(team), 'out of bounds', { x: p.x, z: p.z });
+    }
+  } else if (!mouse.drag && !(track && track.kind === 'test')) {
+    const onFloor = b.y - r < 0.03, wall = Math.abs(b.x) > WALL_X - r - 0.03 || Math.abs(b.z) > WALL_Z - r - 0.03;
+    if ((onFloor && isOut(b.x, b.z, 0.025)) || wall) {
+      const touched = rules.lastTouch || (rules.poss === 'home' ? 'you' : 'def'), team = teamOf(touched);
+      if (track) { endShot(false, 'out of bounds'); if (rules.phase !== 'live') return; }
+      // a missed shot that goes out is a team rebound for the other side, not a turnover
+      if (team === rules.poss && !rules.reb) { rules.box[team].tov++; rules.box[team].tovOut++; }
+      rulesSay('Ball out of bounds at ' + b.x.toFixed(2) + ', ' + b.z.toFixed(2) + (wall ? ' (hit the wall)' : rules.mode === 'half' && b.x < 0.025 ? ' (past the half-court line)' : '') + ', last touched by ' + (touched === 'you' ? 'you' : touched === 'mate' ? 'the teammate' : 'the defender') + '. Ball to ' + TEAM_NAME[other(team)].toLowerCase() + '.', 'Out of bounds');
+      return rulesDead(other(team), 'out of bounds', { x: b.x, z: b.z });
+    }
+  }
+  // CONTROL: who has the ball now
+  if (holder && holder !== rules.holder) rulesGained(holder);
+  rules.holder = holder;
+  if (!holder && rulesDefSecure()) {
+    rulesTouch('def');
+    rulesSay('The defender secured the loose ball ' + (b.y).toFixed(2) + ' m high');
+    if (track) { endShot(false, 'rebounded by the defender'); if (rules.phase !== 'live') return; }
+    rules.defHas = true;
+    rulesGained('def');
+    return;
+  }
+  // HALF COURT: after taking the ball over on a live ball, the new offence clears it behind the arc
+  if (rules.mode === 'half' && !rules.cleared && holder) {
+    const p = holder === 'you' ? playerBody.translation() : { x: mate.x, z: mate.z };
+    if (isThreeSpot(p, HOOPS[0])) { rules.cleared = true; rulesSay('Ball cleared behind the arc'); }
+  }
+}
+
+function rulesFinal() {
+  rules.phase = 'over'; rules.restart = null;
+  const h = rules.box.home, a = rules.box.away;
+  rulesSay('Final: ' + scoreText() + '. You: ' + h.fgm + '/' + h.fga + ' shooting, ' + h.tpm + '/' + h.tpa + ' from three, ' + h.oreb + ' offensive rebounds, ' + h.tov + ' turnovers in ' + h.poss + ' possessions (' + (h.pts / Math.max(1, h.poss)).toFixed(2) + ' points each).', 'Final ' + h.pts + ' : ' + a.pts);
+  rulesHud(true);
+}
+
+// The scoreboard at the top of the screen.
+function rulesHud(force) {
+  const el = $('board'); if (!el) return;
+  if (!rules.on) { el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  const sc = P.shotClock > 0 ? Math.ceil(Math.max(0, rules.shot) - 1e-9) : '';
+  el.innerHTML = '<b class="' + (rules.poss === 'home' ? 'p' : '') + '">' + TEAM_NAME.home + ' ' + rules.box.home.pts + '</b><span>-</span><b class="' + (rules.poss === 'away' ? 'p' : '') + '">' + rules.box.away.pts + ' ' + TEAM_NAME.away + '</b>' +
+    (rules.phase === 'over' ? '<i>Final</i>' : '<i>' + clockText(rules.game) + '</i>' + (P.shotClock > 0 ? '<i class="sc' + (sc <= 5 ? ' low' : '') + '">' + (rules.shotRunning ? sc : '·') + '</i>' : ''));
+}

@@ -43,7 +43,7 @@ function defHandler() {
 }
 // Where to stand: defGuard metres from the handler, on the straight line to the basket on their half.
 function defGuardPoint(h) {
-  const H = hoopFor(h.x), dx = H.x - h.x, dz = H.z - h.z, d = Math.hypot(dx, dz) || 1;
+  const H = goalFor(h.x), dx = H.x - h.x, dz = H.z - h.z, d = Math.hypot(dx, dz) || 1;
   const gd = Math.min(P.defGuard, Math.max(DEF_GAP, d - 0.3));
   return { x: h.x + dx / d * gd, z: h.z + dz / d * gd };
 }
@@ -114,7 +114,8 @@ function stepDefender(dt) {
   }
   if (def.grounded && def.vy <= 0) {
     // GUARD: arrive at the guard spot of the handler as last seen, as fast as top speed and acceleration allow
-    const g = defGuardPoint(seen), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
+    // with the rules on, a loose ball is worth chasing (src/rules.js): it goes for it instead of its guard spot
+    const chase = rulesDefChase(), g = chase || defGuardPoint(seen), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
@@ -174,7 +175,7 @@ function stepDefender(dt) {
       if (def.pokeT >= need) {
         const s = P.defPokeForce * P.ballMass, l = d || 1;
         log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m' + (guard.timeMult !== 1 ? ', protect stance: ' + guard.timeMult + 'x poke time' : '') + ') -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
-        knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke');
+        knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke'); rulesTouch('def');
         def.pokeT = 0; def.pokeCd = P.defPokeCooldown;
         log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
       }
@@ -223,7 +224,7 @@ let shotContest = 0;   // contest of the last released shot, 0..1: what the shot
 function defContestAt(from, line) {
   if (!def.on) return null;
   const t = defBody.translation(), dx = from.x - t.x, dz = from.z - t.z, d = Math.hypot(dx, dz) || 1e-6, L = line || from;
-  const H = hoopFor(from.x), hx = H.x - L.x, hz = H.z - L.z, hl = Math.hypot(hx, hz) || 1;
+  const H = goalFor(from.x), hx = H.x - L.x, hz = H.z - L.z, hl = Math.hypot(hx, hz) || 1;
   const lx = t.x - L.x, lz = t.z - L.z, ld = Math.hypot(lx, lz) || 1e-6;
   const ang = Math.acos(Math.max(-1, Math.min(1, (lx * hx + lz * hz) / (ld * hl)))) * 180 / Math.PI;   // 0 = right between you and the basket
   const reacted = def.shotStart >= 0 && simTime - def.shotStart >= P.defReaction;
@@ -315,6 +316,7 @@ function defDeflect(b, c, e, swat, block, minD) {
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz) || 1e-6; nx /= d; ny /= d; nz /= d;
   if (block) { const a = P.defSwatAngle * Math.PI / 180; nx = Math.sin(def.yaw) * Math.cos(a); ny = -Math.sin(a); nz = Math.cos(def.yaw) * Math.cos(a); }
   if (ny < 0 && b.y - P.ballRadius < 0.05) { const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; ny = 0; }   // never drive a floor ball into the floor
+  rulesTouch('def');
   const v = ballBody.linvel(), rvn = (v.x - def.vx) * nx + (v.y - def.vy) * ny + (v.z - def.vz) * nz;
   if (minD) ballBody.setTranslation({ x: c.x + nx * minD, y: Math.max(P.ballRadius, c.y + ny * minD), z: c.z + nz * minD }, true);
   if (rvn >= 0 && !block) return;                                      // already moving away
@@ -324,7 +326,7 @@ function defDeflect(b, c, e, swat, block, minD) {
   const before = Math.hypot(v.x, v.y, v.z), after = Math.hypot(nv.x, nv.y, nv.z);
   if (block) {
     def.blockDone = true;
-    const H = track ? track.h : hoopFor(b.x), hx = H.x - b.x, hz = H.z - b.z, hl = Math.hypot(hx, hz) || 1, fwd = (nv.x * hx + nv.z * hz) / hl;
+    const H = track ? track.h : goalFor(b.x), hx = H.x - b.x, hz = H.z - b.z, hl = Math.hypot(hx, hz) || 1, fwd = (nv.x * hx + nv.z * hz) / hl;
     log('DEFEND', 'BLOCK: the defender\'s hand met the ball ' + b.y.toFixed(2) + ' m high, ' + (def.sinceRel / P.hz * 1000).toFixed(0) + ' ms after release: ' + before.toFixed(2) + ' -> ' + after.toFixed(2) + ' m/s, now ' + Math.abs(fwd).toFixed(2) + ' m/s ' + (fwd >= 0 ? 'toward' : 'away from') + ' the basket and ' + Math.abs(nv.y).toFixed(2) + ' m/s ' + (nv.y >= 0 ? 'up' : 'down'));
     if (track && track.kind === 'shot') endShot(false, 'blocked');
   } else if (-rvn > 0.5) log('DEFEND', 'Ball hit the defender\'s body at ' + (-rvn).toFixed(2) + ' m/s');

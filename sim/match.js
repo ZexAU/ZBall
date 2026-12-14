@@ -8,7 +8,7 @@
 //   r.shots, r.zones, r.log
 'use strict';
 const { Sim } = require('./sim');
-const { ScriptedShooter } = require('./controllers');
+const { ScriptedShooter, ScriptedPlayer } = require('./controllers');
 const { seeded } = require('./context');
 
 // Five shot zones, all at the east hoop (the drill never crosses half court).
@@ -44,7 +44,7 @@ const HOOK_SRC = `(() => {
   startShotTrack = function (from, aim, kind) {
     start0(from, aim, kind);
     if (kind !== 'shot') { cur = null; return; }
-    const feet = shotFeet(), H = hoopFor(feet.x), rr = shotRangeRating(pl, feet, H);
+    const feet = shotFeet(), H = goalFor(feet.x), rr = shotRangeRating(pl, feet, H);
     const d = defBody.translation();
     cur = { t: simTime, d: rr.d, dz: Math.abs(feet.z - H.z), three: rr.three, range: rr.range, rating: rr.rating, release: from.y,
             contest: shotContest, defDist: def.on ? Math.hypot(d.x - feet.x, d.z - feet.z) : null,
@@ -66,6 +66,9 @@ const HOOK_SRC = `(() => {
  * defBuild    small, average (default), big or elite
  * timingSd    the shooter's hold-time spread in seconds (default 0.045)
  * zones       which zones to shoot from (default all five, picked evenly)
+ * rules       'half' or 'full': play a real game with the rules on (src/rules.js) instead of the shooting drill.
+ *             minutes is then the game clock, and a scripted scorer (ScriptedPlayer) has the ball
+ * teammate    rules games only: true puts the teammate on the floor (default false: 1v1)
  * settings    any other tuning values, as in the panel
  * log         false switches the session log off; keepLog true returns it
  */
@@ -74,9 +77,11 @@ async function runMatch(opts = {}) {
   const t0 = Date.now();
   const settings = { ...(opts.settings || {}) };
   if (opts.defender === false) settings.defOn = false;
+  if (opts.rules) Object.assign(settings, { rulesMode: opts.rules, gameMinutes: minutes, mateOn: !!opts.teammate });
   const sim = await Sim.create({ seed, settings, log: opts.log !== false, logMax: opts.logMax });
   if (opts.defBuild && opts.defBuild !== 'average') sim.run(`applyDefPreset(${JSON.stringify(opts.defBuild)}, 'SIM')`);
   const shots = sim.run(HOOK_SRC);
+  if (opts.rules) return playGame(sim, shots, opts, { seed, minutes, zones, t0 });
   const shooter = new ScriptedShooter({ seed, timingSd: opts.timingSd });
   sim.setController('you', shooter);
   const rng = seeded(seed * 104729 + 3);
@@ -95,6 +100,38 @@ async function runMatch(opts = {}) {
   }
   const recs = shots.map(r => ({ ...r, zone: zoneOf(r) }));
   return { seed, minutes, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed, shots: recs, zones: summarise(recs), log: opts.keepLog ? sim.logText() : undefined };
+}
+
+// A real game with the rules on: the scripted scorer plays every possession until the final horn.
+async function playGame(sim, shots, opts, { seed, minutes, zones, t0 }) {
+  const a = sim.api;
+  const player = new ScriptedPlayer({ seed, timingSd: opts.timingSd, zones });
+  sim.setController('you', player);
+  sim.log('SIM', 'Game: ' + opts.rules + ' court, seed ' + seed + ', ' + minutes + ' min, defender ' + (a.def.on ? a.P.defPreset : 'off') + ', teammate ' + (a.P.mateOn ? 'on' : 'off'));
+  const cap = minutes * 60 * 4 + 120;               // the game clock stops on dead balls; this only guards against a stuck game
+  while (a.rules.phase !== 'over' && a.time() < cap) sim.step(12);
+  if (a.rules.phase !== 'over') sim.log('WARN', 'Game did not finish within ' + cap + ' s of sim time');
+  const recs = shots.map(r => ({ ...r, zone: zoneOf(r) }));
+  const box = JSON.parse(JSON.stringify(a.rules.box));
+  return { seed, minutes, rules: opts.rules, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed: 0, shots: recs, zones: summarise(recs), box, log: opts.keepLog ? sim.logText() : undefined };
+}
+
+// Box score totals summed over many games, and the readout lines.
+function mergeBox(sum, box) {
+  for (const t of ['home', 'away']) { const s = sum[t] || (sum[t] = {}); for (const k in box[t]) s[k] = (s[k] || 0) + box[t][k]; }
+  sum.games = (sum.games || 0) + 1;
+  return sum;
+}
+function boxText(sum) {
+  const h = sum.home, g = sum.games || 1, pct = (m, a) => a ? (100 * m / a).toFixed(1) + '%' : '-';
+  const playable = h.poss;
+  return [
+    'Games ' + g + '. You: ' + (h.pts / g).toFixed(1) + ' points a game in ' + (playable / g).toFixed(1) + ' possessions, ' + (h.pts / Math.max(1, playable)).toFixed(3) + ' points per possession.',
+    'Shooting ' + h.fgm + '/' + h.fga + ' (' + pct(h.fgm, h.fga) + '), threes ' + h.tpm + '/' + h.tpa + ' (' + pct(h.tpm, h.tpa) + ').',
+    'Offensive rebounds ' + h.oreb + ' (' + pct(h.oreb, h.oreb + sum.away.dreb) + ' of your misses that someone grabbed). Defender: ' + sum.away.dreb + ' defensive rebounds, ' + sum.away.stl + ' steals.',
+    'Turnovers ' + h.tov + ' (' + pct(h.tov, playable) + ' of possessions): ' + h.tovSteal + ' steals, ' + h.tovOut + ' out of bounds, ' + h.tovClock + ' shot clock.' + (h.noBasket ? ' Baskets not counted (not cleared): ' + h.noBasket + '.' : ''),
+    'Defender possessions skipped (it can\'t carry the ball until issue #2): ' + sum.away.skipped + '.',
+  ].join('\n');
 }
 
 // Attempts, makes and percentages by zone, plus all twos, all threes and the total.
@@ -124,4 +161,4 @@ function mergeSums(a, b) {
   return a;
 }
 
-module.exports = { runMatch, summarise, readout, mergeSums, ZONES, ZONE_LABELS, pickSpot };
+module.exports = { runMatch, summarise, readout, mergeSums, mergeBox, boxText, ZONES, ZONE_LABELS, pickSpot };
