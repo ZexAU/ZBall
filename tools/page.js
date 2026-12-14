@@ -23,13 +23,13 @@ async function open(browser, root, opts) {
     if (u.startsWith('http://game.test/')) { const f = path.join(root, u.slice(17).split('?')[0] || 'index.html'); return fs.existsSync(f) ? route.fulfill({ path: f, contentType: type(f) }) : route.fulfill({ status: 404, body: 'nf' }); }
     return route.abort();
   });
-  await page.addInitScript(({ freeze }) => {
+  await page.addInitScript(({ freeze, noTitle }) => {
     let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     window.__reseed = () => { s = 12345; };   // the script restarts the sequence, so objects created at load (three.js ids use Math.random) don't shift it
     try { localStorage.clear(); } catch (e) {}
     if (freeze) window.requestAnimationFrame = () => 0;
-    else window.__noTitle = true;   // tools that run the frame loop start in the game, not on the main menu (src/main.js)
-  }, { freeze: opts.freeze });
+    if (!freeze || noTitle) window.__noTitle = true;   // tools that run the frame loop start in the game, not on the main menu (src/main.js)
+  }, { freeze: opts.freeze, noTitle: opts.noTitle });
   await page.goto('http://game.test/index.html');
   try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000, polling: 100 }); }
   catch (e) { console.log('Page did not start. Errors:', errors, await page.evaluate(() => window.__log && window.__log.text())); throw e; }

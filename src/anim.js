@@ -138,10 +138,10 @@ function animStep(who, d, dt) {
   // a turn of the body moves the local frame: carry the eased velocity round with it so a turn isn't read as a sideways step
   if (S.lastYaw !== null) { const dy = animWrap(d.yaw - S.lastYaw), cs = Math.cos(dy), sn = Math.sin(dy); const x = S.vx * cs - S.vz * sn, z = S.vx * sn + S.vz * cs; S.vx = x; S.vz = z; }
   S.lastYaw = d.yaw;
-  // A TELEPORT (a restart, a free throw, the animation viewer's next scenario) puts the body somewhere else in one step: the feet
+  // A TELEPORT (any jump of the body, however short: a restart, a free throw, the animation viewer's next scenario) puts the body somewhere else in one step: the feet
   // the last frames left in the world would stay where it was and the legs would stretch across the court. Start the gait again
   // from both feet under the hips, with no step, plant or pivot in progress.
-  if (S.lastO && Math.hypot(d.o.x - S.lastO.x, d.o.z - S.lastO.z) > 1.5) {
+  if (S.lastO && Math.hypot(d.o.x - S.lastO.x, d.o.z - S.lastO.z) > 0.35 + 2 * Math.hypot(d.vx, d.vz) * dt) {   // further than the body's own speed carried it (and a little over)
     S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null;
   }
   S.lastO = { x: d.o.x, z: d.o.z };
@@ -228,7 +228,7 @@ function animStep(who, d, dt) {
     } else {
       F.w = { x: F.w.x, z: F.w.z, y: 0 };
       // a stance foot that the body has outrun by more than a leg can reach is dragged along rather than stretched
-      const lf = animToLocal(F.w, d.o, d.yaw), r = Math.hypot(lf.x - F.side * width, lf.z), lim = 0.5 * H;
+      const lf = animToLocal(F.w, d.o, d.yaw), r = Math.hypot(lf.x - F.side * width, lf.z), lim = 0.27 * H;
       if (r > lim) { F.w.x = d.o.x + (F.w.x - d.o.x) * lim / r; F.w.z = d.o.z + (F.w.z - d.o.z) * lim / r; }
     }
     F.wasSwing = swing; F.st = swing ? 'swing' : 'stance';
@@ -343,10 +343,13 @@ function animStep(who, d, dt) {
   // (the skeleton's own leg lengths when it is loaded). This is where most of a running body's dip comes from.
   { const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
     const L = (kb.thigh + kb.shin) * 0.97;
+    const floorY = P0.pelvis.y - 0.14 * H;   // the hips never drop more than this to reach a foot: a stretched stance foot is pulled in instead
     for (const [f, side] of [[fL, 1], [fR, -1]]) {
       if (S.air) continue;
-      const hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz;
-      P0.pelvis.y = Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2)));
+      let hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz;
+      P0.pelvis.y = Math.max(floorY, Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2))));
+      const up = P0.pelvis.y - f.y - kb.ankleY, hmax = Math.sqrt(Math.max(0, L * L - up * up));   // still out of reach: the foot comes in
+      if (h2 > hmax * hmax && h2 > 1e-6) { const q = hmax / Math.sqrt(h2); f.x = side * kb.hipHalf + hx * q; f.z = P0.pelvis.z + hz * q; }
     } }
   // IN THE AIR: the legs hang under the hips, measured from them so they never fold up. The lead leg is nearly straight
   // and a touch forward, the trail leg bent more and behind; on the way down both reach for the floor.
