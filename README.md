@@ -73,7 +73,9 @@ as the tuning panel, so the two always agree. The tuning panel (H) stays the pla
 
 **Playing the bot.** With the rules on (game menu, Rules: half or full court) and the teammate off, the defender's
 team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend.
-Your left stick moves you (you face the ball handler on your own), Cross jumps at a shot; contests, blocks, pokes and
+Your left stick moves you (you face the ball handler on your own), holding L2 bends your stick a little toward the spot between the
+ball handler and the basket (`defAssist`, scaled by your perimeter defence `defPerim`; it only steers, never speeds you up, so a quick move still
+beats you), Cross jumps at a shot; contests, blocks, pokes and
 grabbing a loose ball work as they do for the defender. Every player keeps their own body and colour all game
 (`src/players.js`): win the ball with a steal or a defensive rebound and you have it, play on. Game menu, Opponent's
 ball: Skipped turns this off.
