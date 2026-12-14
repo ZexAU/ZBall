@@ -716,9 +716,20 @@ still travelling up and forward at the release (end slopes above 0), so the ball
 eased carry arrived at the top at 80% of the jump and hovered for the last fifth; that hover is gone. The release point and time
 are unchanged (weights are 1 at `tA`), so the contest, make roll and shot velocity see the same numbers.
 
-**The jump shot** (`shotMove` in `src/shooting.js`, `pd.move`, free throws too): track `w` brings the ball from the hold anchor to the
-shooting pocket over `shotGatherTime` (at most 80% of the release time, so the release is always from the pocket); the body's jump carries it
-up from there. `shotTimeline(pd)` gives `{ ramp, release, ballAt(t) }` from the current body.
+**The jump shot** (`shotMove` in `src/shooting.js`, `pd.move`, free throws too) follows how a shooter moves: legs, then core, then arm, then wrist.
+Named events on the move (`moveMark`): `dip` (ball at its lowest, in the hip pocket), `set` (set point: ball above the forehead, elbow under it),
+`catapult` (elbow fully extended, wrist snapped; the ball is at the shooting anchor), `release` (the ball lets go).
+- **Ball path** (body-relative, `shotPath`): tracks `w` (hold to set point over `shotGatherTime`, at most 55% of the release), `d` (the dip bump,
+  0.3 m for a 1.9 m body) and `x` (the catapult: set point to anchor, speeding up). A tap shot's catapult ends at the release; a metered shot is timed
+  to the green's centre (fill x green-at) and fully extended where the green starts, so a release in the green is always from the anchor and an early
+  one shows a partly extended arm. The release point (`plAnchor('shoot')`) and time are untouched, so the contest, make roll and shot velocity are unchanged.
+- **Legs** (drawn only, `anim.js`): the hips start low as the body leaves the floor (load, `loadDrop` over 0.14 s) while the feet stay planted until the
+  legs are straight; then the legs stay straight (a hair short of locked) and the body vertical through the rise. The take-off itself cannot wait for a longer dip
+  (the jump starts on the press, so the release timing stays what it was); the dip is shown in the first 0.14 s. The landing knee bend is 1.7x deeper after a shot.
+- **Arms**: the elbow points under the ball and at the basket (`poleL/poleR` in the anim pose, read by `skelPose`); the guide hand stays on the ball until it leaves,
+  then relaxes; the follow-through hand (gooseneck) is held until the shooter lands.
+- **Free throw / set shot** (no jump): the knees and hips sink with the meter, then extend into the release (legs first), the shooter rises a touch and holds the follow-through.
+- `shotTimeline(pd)` gives `{ ramp, release, marks, ballAt(t) }` from the current body; `shotAnim()` gives the body's view of the shot (`u`, `rel`).
 
 **The block arm** (`ARM_RAISE`, `armRaiseK`, `armRaiseTip` in `src/moves.js`): a raised arm (the defender's, and yours when off the ball)
 comes up from the ready position to the fingertips over `armRaiseTime`, at the full arm length. This is drawn only: block checks, contest

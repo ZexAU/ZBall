@@ -23,7 +23,7 @@
 const SHOT_TYPES = {
   jumper:    { label: 'Jump shot',  jump: 'stick',  release: 'hop', lockFacing: true, resolve: true, landRecover: true, pose: { dip: 0.05 } },
   set:       { label: 'Set shot',   jump: 'stick',  release: 'hop', lockFacing: true, resolve: true, pose: { dip: 0.05 } },
-  freeThrow: { label: 'Free throw', jump: 'never',  release: 0.32, lockFacing: true, pose: { dip: 0.09, load: true } },
+  freeThrow: { label: 'Free throw', jump: 'never',  release: 0.32, lockFacing: true, pose: { dip: 0.13, load: true } },
   dunk:      { label: 'Dunk',       jump: 'finish', lockFacing: true, pose: { dip: 0 } },
   layup:     { label: 'Layup',      jump: 'finish', lockFacing: true, pose: { dip: 0 } },
   oopDunk:   { label: 'Alley-oop dunk',  jump: 'finish', lockFacing: true, pose: { dip: 0 } },
@@ -42,9 +42,9 @@ function shotBlocksJump() { const pd = ctl.pending; return (pd && pd.kind === 's
 // The pose of the shot right now for anim.js: { dip } in metres (for a 1.9 m body). Zero when no shot is loading.
 function shotPose() {
   const pd = ctl.pending;
-  if (!pd || pd.kind !== 'shot' || !pl.grounded) return { dip: 0 };
-  const ps = shotTypeOf(pd).pose, k = ps.load && pd.held && pd.meter !== undefined ? Math.min(1, pd.meter / Math.max(0.05, shooterRelease(pl).at)) : 1;
-  return { dip: ps.dip * k };
+  if (!pd || pd.kind !== 'shot' || !pl.grounded) return { dip: 0, max: 0 };
+  const ps = shotTypeOf(pd).pose;
+  return { dip: ps.dip, max: ps.dip };
 }
 // LANDING RECOVERY: a jump shot's landing has to be absorbed before the shooter can run or jump again, so nobody can
 // shoot and chase their own miss every time. Set at the release (shotLandArm), started on landing (shotLanded), and
@@ -194,18 +194,43 @@ function updateMeter(pp) {
   meterF.style.background = show.result === 'green' ? '#2fd26e' : show.result ? '#ff5a1f' : '#fbf7ef';
 }
 // release time: a set share of the way up the hop, so it stays in sync when jump speed is tuned
-/* THE JUMP SHOT AS A MOVE (src/moves.js). The ball does not jump from the hold to the set point: the hands bring it from
-   the hold up to the shooting pocket over the gather (w: 0 to 1, easing in and out, done a share of the way to the release
-   so the release itself is always from the same set point), and it rides the body up the jump from there. shotTimeline(pd)
-   gives { ramp, release, ballAt(t) } from the current body for a block or a contest: where the ball is t seconds from now. */
-const shotMove = pd => { const rel = shotReleaseTime(pd), ramp = Math.max(0.06, Math.min(P.shotGatherTime, rel * 0.8));
-  return moveMake(ramp, { w: [{ t: 0, v: 0, m: 0 }, { t: ramp, v: 1, m: 0 }] }, { ramp, release: rel }); };
+/* THE JUMP SHOT AS A MOVE (src/moves.js). The ball path is body-relative and runs on the shot's own clock; marks name the events:
+     dip      the ball at its lowest, in the hip pocket, as the legs load (the drawn dip: anim.js)
+     set      the set point: the ball above the forehead, elbow under it (the gather ends, w = 1)
+     catapult the elbow extends and the wrist snaps: the ball reaches the shooting anchor (a metered shot: where the green starts)
+     release  the ball lets go (a tap shot: the same moment as the catapult; a metered shot: the green's centre)
+   Tracks: w (hold to the set point), d (the dip bump), x (the catapult: 0 at the set point, 1 at the release, speeding up so
+   the ball leaves the hand fast). A metered shot is timed to the centre of the green (fill x green-at), so a release a
+   little early or late shows as a partly or fully extended arm; the release time and point themselves are unchanged
+   (the anchor and shotReleaseTime), as is every number the make roll and the contest read. shotTimeline(pd) gives
+   { ramp, release, marks, ballAt(t) } from the current body for a block or a contest: where the ball is t seconds from now. */
+function shotRefTime(pd) { if (pd.held) { const R = shooterRelease(pl); return Math.max(0.12, R.fill * R.at); } return shotReleaseTime(pd); }
+const shotMove = pd => { const rel = shotRefTime(pd), ramp = Math.max(0.06, Math.min(P.shotGatherTime, rel * 0.55));
+  const R = shooterRelease(pl), cat = pd.held ? Math.max(ramp + 0.05, rel * Math.max(0.5, (R.at - R.baseSize / 2) / R.at)) : rel;   // fully extended where the green starts, so a release in the green is always from the anchor
+  return moveMake(rel, {
+    w: [{ t: 0, v: 0, m: 0 }, { t: ramp, v: 1, m: 0 }],
+    d: [{ t: 0, v: 0, m: 0 }, { t: ramp * 0.4, v: 1, m: 0 }, { t: ramp, v: 0, m: 0 }],
+    x: [{ t: 0, v: 0, m: 0 }, { t: ramp, v: 0, m: 0 }, { t: cat, v: 1, m: 2.6 / Math.max(0.05, cat - ramp) }]
+  }, { dip: ramp * 0.4, set: ramp, catapult: cat, release: rel }); };
+// the ball relative to the body at time t of the move: from the hold anchor a to the shooting anchor b by way of the hip pocket and the set point
+function shotPath(mv, t, a, b) {
+  const w = moveAt(mv, 'w', t), d = moveAt(mv, 'd', t), x = moveAt(mv, 'x', t), s = plScale();
+  return { x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w - 0.3 * s * d - 0.3 * s * w * (1 - x), z: a.z + (b.z - a.z) * w - 0.05 * s * w * (1 - x) };
+}
 function shotTimeline(pd) {
   const mv = pd.move || (pd.move = shotMove(pd)), p = playerBody.translation(), g = P.gravity;
   const a = plAnchor(playerHoldAnchor(), p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
-  const ballAt = t => { const w = moveAt(mv, 'w', t), dy = pl.grounded ? 0 : pl.vy * t - 0.5 * g * t * t;
-    return { x: a.x + (b.x - a.x) * w + pl.vx * t, y: a.y + (b.y - a.y) * w + dy, z: a.z + (b.z - a.z) * w + pl.vz * t }; };
-  return { ramp: moveMark(mv, 'ramp'), release: moveMark(mv, 'release'), ballAt };
+  const ballAt = t => { const q = shotPath(mv, t, a, b), dy = pl.grounded ? 0 : pl.vy * t - 0.5 * g * t * t;
+    return { x: q.x + pl.vx * t, y: q.y + dy, z: q.z + pl.vz * t }; };
+  return { ramp: moveMark(mv, 'set'), release: moveMark(mv, 'release'), marks: mv.marks, ballAt };
+}
+// What the body shows of a shot, for anim.js (drawn only): { u, rel } with u the shot clock as a share of the release
+// (0 at the start, 1 at the release or the green centre) and rel the seconds since the release (-1 before it). Null otherwise.
+function shotAnim() {
+  const pd = ctl.pending, lr = ctl.lastRelease;
+  if (pd && pd.kind === 'shot' && !pd.finish) return { u: Math.min(1.6, pd.t / Math.max(0.05, shotRefTime(pd))), rel: -1, jump: !pl.grounded };
+  if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, rel: simTime - lr.t, jump: !pl.grounded };
+  return null;
 }
 function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) : 0.24; }
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }

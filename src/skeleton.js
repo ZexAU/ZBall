@@ -110,7 +110,7 @@ function skelPose(f) {
     { const bones = k.upper + k.fore + k.hand * 0.5, d = vsub(T, S), dl = vlen(d), short = dl - bones;
       const drop = Math.max(0, f.feetY + k.shY - S.y), most = SKEL_SHRUG * f.H + drop;
       if (short > 0 && dl > 1e-6) S = vadd(S, vmul(d, Math.min(short, most) / dl)); }
-    const pole = vadd(vadd(vmul(tRight, s * 0.7), _v(0, -0.4, 0)), vmul(tFwd, -0.6));
+    const pole = A['pole' + n] ? dirW(-A['pole' + n].x, A['pole' + n].y, A['pole' + n].z) : vadd(vadd(vmul(tRight, s * 0.7), _v(0, -0.4, 0)), vmul(tFwd, -0.6));   // elbows point back, out and down; a shot's arm points its elbow at the basket
     const arm = ik2(S, T, k.upper, k.fore + k.hand * 0.5, pole);
     const fd = vsub(arm.end, arm.mid), fl = vlen(fd) || 1e-6, u = vmul(fd, 1 / fl);
     J['sh' + n] = S; J['elbow' + n] = arm.mid;
