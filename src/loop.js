@@ -95,6 +95,7 @@ function frame(now) {
     const hp = playerHandPos(pp, player.rotation.y, bp);
     handMesh.position.set(hp.x, hp.y, hp.z);
   }
+  drawSkeletons(pp, player.rotation.y);
   pointer.position.set(pp.x + Math.sin(player.rotation.y) * 0.64, 0.006, pp.z + Math.cos(player.rotation.y) * 0.64);
   pointer.rotation.z = player.rotation.y + Math.PI / 2;
   const r = P.ballRadius, hgt = Math.max(0, bp.y - r);
