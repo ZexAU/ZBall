@@ -116,7 +116,26 @@ function playerHandPos(pp, yaw, bp) {
   if (ctl.state === 'held') return plAnchor(playerHoldAnchor(), pp, yaw);
   const hp = plAnchor(ctl.state === 'dribble' ? playerDribbleAnchor() : 'dribble', pp, yaw);
   // during dribbling the hand rides on top of the ball while touching it, and follows it a little down
-  if (ctl.state === 'dribble') { const top = bp.y + r + 0.05; hp.y = ctl.phase === 'hand' ? top : Math.max(hp.y - 0.12, Math.min(hp.y, top)); }
+  // The hand follows the ball down to the release height and waits there, then comes up with the ball to the catch. The release
+  // height is a share of the player's own height (P.dribbleRelease), so a tall player's hand travels as far as the body does.
+  if (ctl.state === 'dribble') { const top = bp.y + r + 0.02, hi = hp.y + r + 0.02, lo = Math.min(hi, pp.y - PLFEET + P.dribbleRelease * P.plHeight + r + 0.02); hp.y = ctl.phase === 'hand' ? top : Math.max(lo, Math.min(hi, top));
+    if (ctl.phase !== 'hand') {   // the arm stays bent: a hand that goes down tucks in toward the body instead of reaching out straight
+      const H = P.plHeight, sx = -Math.cos(yaw) * REACH_SHOULDER_W * H * stance.hand, sz = Math.sin(yaw) * REACH_SHOULDER_W * H * stance.hand;
+      const shx = pp.x + sx, shy = pp.y - PLFEET + REACH_SHOULDER_Y * H, shz = pp.z + sz;
+      const cap = P.dribbleArmMax * (reachArm({ h: H, ws: P.plWingspan }) - SKEL_SHRUG * H), dy0 = hp.y - shy, dy = Math.max(-cap * 0.98, dy0), dh = Math.hypot(hp.x - shx, hp.z - shz);
+      hp.y = shy + dy;
+      if (dh * dh + dy * dy > cap * cap) {
+        const room = Math.sqrt(Math.max(0, cap * cap - dy * dy)), k = dh > 1e-6 ? room / dh : 0;
+        hp.x = shx + (hp.x - shx) * k; hp.z = shz + (hp.z - shz) * k;
+      }
+    } }
+  // the hand is a body part: it moves smoothly (no pops where the arm-length limit or the catch switches), a little behind its target in flight
+  if (ctl.state === 'dribble') {
+    const sm = ctl.hsm;
+    if (!sm || simTime - sm.t > 0.1 || sm.hand !== stance.hand) ctl.hsm = { t: simTime, hand: stance.hand, p: { x: hp.x, y: hp.y, z: hp.z } };
+    else if (sm.t !== simTime) { const k = 1 - Math.exp(-(simTime - sm.t) * (ctl.phase === 'hand' ? 60 : 30)); sm.p.x += (hp.x - sm.p.x) * k; sm.p.y += (hp.y - sm.p.y) * k; sm.p.z += (hp.z - sm.p.z) * k; sm.t = simTime; }
+    if (ctl.hsm) { const q = ctl.hsm.p; hp.x = q.x; hp.y = q.y; hp.z = q.z; }
+  } else ctl.hsm = null;
   return hp;
 }
 let handleInput = {};

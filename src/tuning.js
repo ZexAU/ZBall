@@ -36,7 +36,7 @@ const DEFAULTS = {
   protectTurn: 10,      // how fast the body swings into the protect stance (same units as turn rate)
   protectSide: 0.55,    // m the ball hand sits to the side, away from the defender, while protecting
   protectForward: 0.05, // m the ball hand sits in front of the body while protecting
-  protectHeight: 0.7,   // m dribble hand height while protecting (lower and tighter)
+  protectHeight: 0.9,   // m dribble hand height while protecting (lower and tighter)
   protectShield: 0.1,   // m: the body shields the ball when the line from the defender to the ball passes within body radius plus this
   protectPokeTime: 2.5, // poke time is multiplied by this while protecting and the ball is not shielded
   // STANCE (src/stance.js, docs/stance-and-movement.md): facing separate from movement
@@ -51,7 +51,7 @@ const DEFAULTS = {
   plantAngle: 100,      // °: a change of direction sharper than this at speed must stop first
   plantSpeed: 2,        // m/s: below this, changes of direction need no plant
   plantTime: 0.08,      // s the feet are down braking before going the new way
-  controlDribbleHeight: 0.75, // m hand height of the low control dribble while square
+  controlDribbleHeight: 0.9, // m hand height of the low control dribble while square
   controlDribbleForward: 0.25,// m in front of the body for the control dribble
   offArmShield: 0.05,   // m: the ball is shielded from a poke when the line from the defender to it passes this close to your body edge (-1 = off)
   // DRIBBLE MOVES: right stick flicks
@@ -60,7 +60,7 @@ const DEFAULTS = {
   autoHand: true,       // the ball goes to the hand on the side you move to, crossing over when you change sides
   handSwitchAngle: 35,  // ° the stick must point past your facing (square) or turn from your line (jogging) toward the other side
   handSwitchTime: 0.1,  // s it must stay there before the crossover starts: small wobbles never switch hands
-  moveLow: 0.6,         // m hand height through a crossover, between the legs and in-and-out
+  moveLow: 0.75,         // m hand height through a crossover, between the legs and in-and-out
   crossCost: 0.1,       // share of top speed lost during a crossover or in-and-out
   legsCost: 0.25,       // ... between the legs
   behindCost: 0.15,     // ... behind the back
@@ -88,6 +88,8 @@ const DEFAULTS = {
   dribbleHeight: 0.95,  // hand height while dribbling (ball centre, m)
   dribbleSide: 0.42,    // hand distance to the side of the body
   dribbleForward: 0.35, // hand distance in front of the body
+  dribbleRelease: 0.33, // share of your height: ball centre height where the hand lets go and the hand stops following the ball down (animation only)
+  dribbleArmMax: 0.85,  // share of full arm length the dribble hand may reach out while following the ball down (the arm stays bent; animation only)
   dribbleReturn: 1.08,  // how high the push makes the ball come back (1 = exactly to the hand)
   dribbleSteer: 1.0,    // how precisely each push aims the bounce at where the hand will be
   dribbleReach: 1.0,
