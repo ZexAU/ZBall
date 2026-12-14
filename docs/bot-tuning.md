@@ -36,7 +36,8 @@ three, attack, patience, pass) and the decision values (`BOT_PARAMS` at the top 
 urgency is worth, how much a smothered jumper or a long two is marked down, how much a drive under way is worth sticking
 with, which shots an attack goes looking for, when to protect the ball, how often to crash the glass, how far to sag
 off a drive, and so on). `tools/tune/specs.js` lists the 40 it may change and the range it searches for each. Skill is
-not tuned: the shot timing spread and reaction time are the **level** (below).
+not tuned (the shot timing spread, reaction time), and neither is basketball IQ ([bot-iq.md](bot-iq.md), the menu's
+difficulty): the tuner's bots play at full IQ, and a tuned style can then be played at any difficulty.
 
 **The score.** A set of values plays 1v1 games, half court and full court in turn (`--court`), against a pool of opponents: the three hand-tuned bots
 (balanced, gunner, slasher) and the profile's own last three bests (so it also has to beat itself). Each opponent is
@@ -65,21 +66,19 @@ around its current guess, plays each one's games (all twelve play the same oppon
 cancels most of the luck), and moves its guess and its spread toward the best half. Every 5 generations its guess plays
 48 **validation** games against the hand-tuned bots only, with the same seeds every time, so the validation scores
 compare. The best validated set is the profile's result. Export confirms it in 96 more games it has never seen, against
-the hand-tuned bots, and records that next to the profile, along with the hand-tuned bot's score in the same games.
+the hand-tuned bots, and records that next to the profile, along with the hand-tuned bot's score in the same games. A
+profile that doesn't beat the hand-tuned bot there is not exported.
 
-## Profiles and levels in the game
+## Profiles in the game
 
-`src/botprofiles.js` holds:
+`src/botprofiles.js` holds the profiles (`BOT_PROFILES`): balanced, gunner, slasher. Each has a version (up by one each
+export that changes it), the values, and how it was learned and how it did (`tuned`). In the game: menu, Opponent tab,
+**Bot style**. *Hand-tuned* is the bot before tuning, and still the default. The style is what the bot likes to do;
+**Difficulty** (its IQ) is how well it reads the game, so the two combine freely.
 
-- **Profiles** (`BOT_PROFILES`): balanced, gunner, slasher. Each has a version (up by one each export that changes it),
-  the values, and how it was learned and how it did (`tuned`). In the game: menu, **Opponent style**. *Hand-tuned* is
-  the bot before tuning, and still the default.
-- **Levels** (`BOT_LEVELS`): rookie (45 ms timing spread, 0.26 s reactions), pro (the default bot: 30 ms, 0.18 s),
-  all-star (20 ms, 0.12 s). Menu, **Opponent level**. Levels change skill only, so any style can be played at any level.
-
-In the sim: `npm run sim -- --rules half --home-profile balanced --away-level rookie` and so on (`--home-profile`,
-`--away-profile`, `--home-level`, `--away-level`). In code: `new Bot({ profile: 'gunner', level: 'allstar' })`, and
-explicit options (`w`, `k`, `crash`, `crashRate`, `sag`, `timingSd`, `react`) override both.
+In the sim: `npm run sim -- --rules half --home-profile balanced --away-profile slasher` (`--home-profile`,
+`--away-profile`, with `--home-iq` / `--away-iq` as before). In code: `new Bot({ profile: 'gunner', iq: 'pro' })`, and
+explicit options (`w`, `k`, `crash`, `crashRate`, `sag`, `timingSd`, `react`) override the profile.
 
 ## Options
 
@@ -108,3 +107,20 @@ one, start fresh.
   doesn't know it: start fresh.
 - **A new profile:** add it to `PROFILES` in `tools/tune/specs.js` (a starting style, a label, a description and the
   targets it changes) and run `npm run tune -- --profile name`.
+
+## The first run (cloud, 14 Dec 2026)
+
+A proof batch: 16 generations per profile (4,600 games, about 2 hours on 4 cores), on main from that morning. In the
+validation games against the hand-tuned bots (net rating, points per 100 possessions):
+
+| Profile | Hand-tuned start | Tuned | Shot mix (rim / mid / three) |
+|---|---|---|---|
+| Balanced | +6.5 | +27.3 | 39 / 20 / 41% |
+| Gunner | -12.1 | +36.3 | 34 / 21 / 46% |
+| Slasher | +16.0 | +41.5 | 60 / 19 / 21% |
+
+Main then gained dead-ball dribble rules, box-outs and new foul calls, so export confirmed them on the newer game:
+gunner +22.4 (hand-tuned gunner -32.1) and slasher +11.8 with a far more realistic game than the hand-tuned slasher (free
+throw rate 0.27 against 1.08), so both were exported. Balanced still won (+10.1 against +2.1) but gave up forced pick-ups
+on 28% of its possessions, a rule it had never seen, so it scored below the hand-tuned bot and was not exported. A fresh
+overnight run on current main fixes that: `npm run tune -- --fresh` once, then `npm run tune:overnight`.

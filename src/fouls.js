@@ -109,13 +109,29 @@ function judgeContact(o, t, d, dv, ov) {
   rulesFoul({ by: 'def', on: o.who, kind, shooting, at });
 }
 
+// HAND FOUL: at the release the contesting hand is within foulHandArm of the ball as it leaves (the defender's body
+// within arm's length of the release point, as the contest model measures it) and the ball's path misses the hand (no
+// block). A defender who held a legal guarding position for foulSetTime before the shooter left the floor and went
+// straight up walled up: verticality, legal however close. One who got there late (a closeout flying in, a help
+// defender arriving at the rim, reaching from a bad position) came down on the shooter's arm: a shooting foul.
+function foulOnTheArm(from) {
+  const dh = def.contestDh; def.contestDh = null;
+  if (!foulsOn() || P.foulHandArm <= 0 || dh == null || dh >= P.foulHandArm) return;
+  const up = pl.grounded ? simTime : (pl.takeoff ?? simTime), setFor = fouls.setSince >= 0 ? up - fouls.setSince : -1;
+  if (setFor >= P.foulSetTime) { log('FOUL', 'Hand ' + dh.toFixed(2) + ' m from the release, but the defender was set ' + (setFor * 1000).toFixed(0) + ' ms before the shooter went up and went straight up: verticality, no call'); return; }
+  const p = playerBody.translation();
+  log('FOUL', 'Hand on the shooter: the contest hand was ' + dh.toFixed(2) + ' m from the release (under ' + P.foulHandArm.toFixed(2) + ') and missed the ball, from a defender ' + (setFor < 0 ? 'not in a legal guarding position' : 'set only ' + (setFor * 1000).toFixed(0) + ' ms before the shooter went up') + ': SHOOTING FOUL on ' + whoName('def'));
+  rulesFoul({ by: 'def', on: 'you', kind: 'shooting', shooting: true, at: { x: p.x, z: p.z } });
+}
+
 // PATHING with fouls on: a defender whose straight line to where it is going passes through an offensive player's body
 // would run into them (a blocking foul), so it heads for a point beside them instead, on the side it is already on.
-function defAvoid(t, g) {
+function defAvoid(t, g, except) {
   if (!foulsOn()) return g;
   const ax = g.x - t.x, az = g.z - t.z, L = Math.hypot(ax, az); if (L < 1e-6) return g;
   const ux = ax / L, uz = az / L, R = 2 * PR + P.foulTouch + P.defAvoidGap;
   for (const o of foulBodies()) {
+    if (o.who === except) continue;                // the body it means to meet (a box-out)
     const ox = o.x - t.x, oz = o.z - t.z, along = ox * ux + oz * uz, side = ox * uz - oz * ux;   // side: + when the body is to the right of the line
     if (along <= 0 || along >= L + R || Math.abs(side) >= R) continue;
     const s = side >= 0 ? -1 : 1;                 // pass on the left of a body to the right, and the other way

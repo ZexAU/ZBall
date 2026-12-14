@@ -37,6 +37,8 @@ add(fB, 'floorSpinFriction', 0, 10, 0.1, 'Floor spin decay', 'How quickly a ball
 const fP = gui.addFolder('Player');
 add(fP, 'plHeight', 1.6, 2.35, 0.01, 'Height (m)', 'Your height. Scales your body, every hand height and hand distance (the hand sliders are for a 1.9 m player), and your release point.', () => applyPlayerSize());
 add(fP, 'plWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. With height it sets your standing reach (0.5 x height + 0.79 x wingspan): a higher shot release, harder to block, and wider and higher catches.', () => applyPlayerSize());
+add(fP, 'plWeight', 60, 150, 1, 'Weight (kg)', 'Your body weight: momentum in a collision and, with strength, how hard you push (box-outs, backdowns, drives through contact).');
+add(fP, 'rateStrength', 0, 99, 1, 'Strength', 'How hard your legs drive into a body you lean on. 60 is average.');
 add(fP, 'jogSpeed', 1, 10, 0.1, 'Jog speed (m/s)', 'Top speed at full stick without R2. Real guards cruise at about 3.5 to 5 m/s.');
 add(fP, 'accel', 1, 150, 1, 'Acceleration', 'Speeding up (m/s²). Higher feels snappier.');
 add(fP, 'decel', 1, 200, 1, 'Deceleration', 'Stopping and changing direction (m/s²). Higher feels tighter.');
@@ -172,6 +174,9 @@ add(fS, 'followThrough', 0, 1, 0.05, 'Follow-through', 'How long (s) your hand s
 add(fS, 'followReach', 0, 0.8, 0.01, 'Follow-through push (m)', 'How far the hand chases the ball out along its launch line as it lets go.');
 add(fS, 'followPush', 0.02, 0.4, 0.01, 'Follow-through push time', 'Seconds the push takes. Shorter is a snappier release.');
 add(fS, 'followSnap', 0, 0.3, 0.01, 'Wrist snap (m)', 'How far the hand drops at the end of the push, as the wrist snaps over.');
+add(fS, 'shotLandRecover', 0, 1, 0.01, 'Landing recovery (s)', 'After a jump shot the landing is absorbed before you can run or jump again: this long for a full-height jump, less for a smaller hop. 0 turns it off.');
+add(fS, 'shotLandDrift', 0, 0.3, 0.01, 'Landing drift cost (s per m/s)', 'Extra recovery per m/s of drift when you land, so a fade or a moving shot takes longer to recover from.');
+add(fS, 'shotLandSpeed', 0, 1, 0.05, 'Landing speed', 'Share of top speed right as you land from a jump shot, easing back to full over the recovery.');
 add(fS, 'shotJumpScale', 0, 1, 0.05, 'Jump shot height', 'Share of the regular jump height. 1 matches Cross, 0 is a set shot.');
 add(fS, 'shotReleaseAt', 0.3, 1, 0.01, 'Release point', 'How far up the hop the ball leaves the hand. 1 is the very top.');
 add(fS, 'shotCarry', 0, 1, 0.01, 'Gather damping', 'Extra share of speed kept on a gathered jumper. 1 means the drift caps alone set the limit; lower plants harder.');
@@ -192,6 +197,18 @@ add(fST, 'rateClose', 0, 99, 1, 'Your close rating', 'Your shooting rating under
 add(fST, 'rateMid', 0, 99, 1, 'Your mid-range rating', 'Your shooting rating from ' + DEFAULTS.closeRange + ' m to the three-point line.');
 add(fST, 'rateThree', 0, 99, 1, 'Your three rating', 'Your shooting rating behind the three-point line.');
 add(fST, 'rateDunk', 0, 99, 1, 'Your dunk rating', '75 is competent: a clean, open dunk goes in 97%. Below that each point costs a little. Layups use your close rating.');
+add(fST, 'rateFree', 0, 99, 1, 'Your free-throw rating', 'Stands in for your mid-range rating at the free-throw line.');
+add(fST, 'ratePerim', 0, 99, 1, 'Your perimeter defence', 'Your perimeter defence when you defend in a game (from the next game; the game menu changes it at once). 50 is an average wing.');
+add(fST, 'rateBlock', 0, 99, 1, 'Your block rating', 'Your block rating when you defend in a game (from the next game; the game menu changes it at once). 50 is an average wing.');
+const fBud = gui.addFolder('Build budget');
+fBud.domElement.title = 'A build\'s overall is what its ratings cost (src/ratings.js). Each rating costs weight x ((rating - free) / (99 - free)) ^ curve. The weights come from tools/rating-value.js: points per possession each rating is worth.';
+add(fBud, 'buildCap', 0, 150, 1, 'Overall cap', 'The game menu will not raise a rating past this overall. 0 = no cap. Sliders here ignore it.');
+add(fBud, 'costFreeBelow', 0, 75, 1, 'Free below', 'Rating points under this cost nothing.');
+add(fBud, 'costCurve', 1, 3, 0.05, 'Cost curve', 'How steeply each point costs more than the last. 1 = every point costs the same.');
+add(fBud, 'costBodyTrade', 0, 2, 0.05, 'Height tax on athleticism', 'Speed, quickness and vertical cost this much more per 30 cm over 1.90 m, and less under it.');
+for (const [k, n] of [['costThree', 'Three-pointers'], ['costMid', 'Mid-range'], ['costFree', 'Free throws'], ['costClose', 'Close and layups'], ['costDunk', 'Dunking'], ['costHandle', 'Ball handling'], ['costBlock', 'Block'], ['costPerim', 'Perimeter defence'], ['costStrength', 'Strength'], ['costWeight', 'Weight'], ['costHeight', 'Height'], ['costWingspan', 'Wingspan'], ['costSpeed', 'Speed'], ['costQuick', 'Quickness'], ['costVertical', 'Vertical']])
+  add(fBud, k, 0, 60, 0.5, 'Cost: ' + n, 'What ' + n.toLowerCase() + ' costs at 99 (before the height tax). Higher = it eats more of the overall.');
+fBud.close();
 const fFin = gui.addFolder('Dunks and layups');
 fFin.add(P, 'finishOn').name('Finishes on').onFinishChange(v => { log('TUNE', 'Finishes: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: near the rim, R2 + the shot stick dunks and the shot stick while driving lays it up. Off: the shot stick is always a jump shot.';
 add(fFin, 'dunkRange', 0.5, 5, 0.1, 'Dunk range (m)', 'R2 + the shot stick within this distance of the rim is a dunk attempt, whatever your reach.');
@@ -242,7 +259,9 @@ add(fST, 'closeRange', 1, 5, 0.1, 'Close range (m)', 'Shots from closer than thi
 add(fST, 'rangeEnd', 6.75, 10, 0.05, 'Deep from (m)', 'Threes from farther than this start to fall off.');
 add(fST, 'deepScale', 0, 6, 0.1, 'Deep falloff', 'How fast deep shots fall off, times the real-life curve. At 3 an open green from 10 m goes in 67%.');
 add(fST, 'twoDistScale', 0, 4, 0.05, 'Twos easier by distance', 'How much easier a two is than a three, closer is easier, from the real league curve. At 2 the headless sim lands on real averages against the defender: threes 35%, a 4 m jumper about 44%, 2 m about 50%. 0 makes every range as hard as a three.');
-add(fST, 'contestLogitMax', -8, 0, 0.1, 'Full contest effect', 'How much a full contest (1.0) takes off (log-odds). -4.1 takes a 99 shooter from 95% to 23%, and a strong close-out (0.6) to about 60%.');
+add(fST, 'contestGreenLogit', -10, 0, 0.1, 'Contest on a green', 'How much a full contest (1.0) takes off a green jump shot (log-odds). -5 takes a 99 shooter\'s green from 95% to 41% against a strong contest (0.65), a 75 shooter\'s to 35%.');
+add(fST, 'contestOffGreen', 0, 1.5, 0.01, 'Contest off the green', 'Share of the finish contest effect a contest takes off a jump shot released outside the green, which has already lost most of its chance.');
+add(fST, 'contestLogitMax', -8, 0, 0.1, 'Full contest effect (finishes)', 'How much a full contest (1.0) takes off a dunk or layup (log-odds, times the dunk and layup shares).');
 add(fST, 'contestRatingGrow', 0, 0.02, 0.001, 'Contest vs rating', 'How much harder a contest hits per rating point under 99.');
 add(fST, 'meterEdgeLogit', -6, 0, 0.1, 'Just off green', 'Log-odds lost for a release just outside the green. -2.2 takes 95% to 68%.');
 add(fST, 'meterWorstLogit', -9, 0, 0.1, 'Worst release', 'Log-odds lost at the worst release. -5.5 takes 95% to 7%.');
@@ -272,23 +291,35 @@ add(fDef, 'defSquareDist', 0.1, 3, 0.05, 'Squares up within (m)', 'Back this clo
 add(fDef, 'defReaction', 0, 1, 0.01, 'Reaction time (s)', 'The defender moves to where you were this long ago, and jumps this long after your shot starts.');
 // Defender builds: one pick sets height, wingspan, jump and block rating together. Each stays a slider afterwards.
 const DEF_PRESETS = {
-  small:   { label: 'Small guard', defHeight: 1.85, defWingspan: 1.93, defVertical: 0.75, defBlock: 50 },
-  average: { label: 'Average wing', defHeight: 1.98, defWingspan: 2.06, defVertical: 0.70, defBlock: 50 },
-  big:     { label: 'Big', defHeight: 2.11, defWingspan: 2.24, defVertical: 0.65, defBlock: 85 },
-  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defVertical: 0.75, defBlock: 99 },
+  small:   { label: 'Small guard', defHeight: 1.85, defWingspan: 1.93, defWeight: 86, defStrength: 50, defVertical: 0.75, defBlock: 50, defPerim: 65 },
+  average: { label: 'Average wing', defHeight: 1.98, defWingspan: 2.06, defWeight: 98, defStrength: 60, defVertical: 0.70, defBlock: 50, defPerim: 50 },
+  big:     { label: 'Big', defHeight: 2.11, defWingspan: 2.24, defWeight: 113, defStrength: 80, defVertical: 0.65, defBlock: 85, defPerim: 40 },
+  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defWeight: 116, defStrength: 85, defVertical: 0.75, defBlock: 99, defPerim: 50 },
 };
 // Also used by the game menu (menu.js), so both pick a build the same way.
 function applyDefPreset(v, src = 'TUNE') {
   const b = DEF_PRESETS[v]; if (!b) return;
   P.defPreset = v;
-  for (const k of ['defHeight', 'defWingspan', 'defVertical', 'defBlock']) P[k] = b[k];
+  for (const k of ['defHeight', 'defWingspan', 'defWeight', 'defStrength', 'defVertical', 'defBlock', 'defPerim']) P[k] = b[k];
   for (const c of gui.controllersRecursive()) c.updateDisplay();
-  log(src, 'Defender build: ' + b.label + ' (height ' + b.defHeight + ' m, wingspan ' + b.defWingspan + ' m, jump ' + b.defVertical + ' m, block ' + b.defBlock + ')'); save();
+  log(src, 'Defender build: ' + b.label + ' (height ' + b.defHeight + ' m, wingspan ' + b.defWingspan + ' m, ' + b.defWeight + ' kg, strength ' + b.defStrength + ', jump ' + b.defVertical + ' m, block ' + b.defBlock + ')'); save();
 }
 fDef.add(P, 'defPreset', Object.fromEntries(Object.entries(DEF_PRESETS).map(([k, v]) => [v.label, k]))).name('Defender build').onFinishChange(v => applyDefPreset(v)).domElement.title = 'Sets height, wingspan, jump height and block rating to a typical build. You can still adjust each one below.';
 add(fDef, 'defHeight', 1.5, 2.3, 0.01, 'Height (m)', 'Defender height: the body the ball can hit.');
 add(fDef, 'defWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. With height it sets standing reach: 0.5 x height + 0.79 x wingspan (1.98 m and 2.06 m give 2.62 m).');
+add(fDef, 'defWeight', 60, 150, 1, 'Weight (kg)', 'Defender body weight: momentum in a collision and, with strength, how hard it pushes (box-outs, post defence, absorbing a drive).');
+add(fDef, 'defStrength', 0, 99, 1, 'Strength', 'How hard the defender\'s legs drive into a body it leans on. 60 is average.');
 add(fDef, 'defBlock', 0, 99, 1, 'Block rating', 'Bigger blocking hand (6 cm at 0 up to 12 cm at 99) and a stronger contest (half at 0, full at 99).');
+add(fDef, 'defPerim', 0, 99, 1, 'Perimeter defence', 'How well this defender stays in front. When you defend, it sets how strongly holding L2 keeps you between the ball handler and the basket (0.4x the assist at 0, full at 99).');
+add(fDef, 'defAssist', 0, 1, 0.01, 'L2 stay-in-front assist', 'When you defend and hold L2, your stick is bent this much toward the spot between the ball handler and the basket (at full pull, times the perimeter defence share). It only steers: your speed is unchanged, so a quick move still beats you. 0 = off.');
+add(fDef, 'defAssistFull', 0.1, 2, 0.05, 'L2 assist full pull at (m)', 'How far from the guard spot the L2 assist pulls fully. Closer it fades out, so it never fights your stick on the spot.');
+add(fDef, 'blockReadSlow', 0.05, 0.5, 0.01, 'Shot read at block 0 (s)', 'How long after a shot starts a defender with block rating 0 has read it (a typical reaction time). A block jump later than the read, before the release, rises quicker to make up the difference.');
+add(fDef, 'blockReadFast', 0.05, 0.5, 0.01, 'Shot read at block 99 (s)', 'The same for block rating 99: an elite shot blocker reading the gather.');
+add(fDef, 'blockCatchUp', 0, 1, 0.01, 'Late jump catch-up', 'Share of a late block jump\'s lost time that a quicker take-off wins back, so the hands still top out when a jump on the read would have. Never higher than the jump height. 0 = off (plain jumps).');
+add(fDef, 'blockTakeoffMax', 2, 6, 0.05, 'Quickest take-off (m/s)', 'The quick rise never leaves the floor faster than this. 4.4 m/s is an elite 1.0 m vertical.');
+add(fDef, 'presenceCloseout', 0, 1, 0.01, 'Closeout presence', 'A defender running at the shooter at release contests up to this much more (at the full closeout speed below), times 0.4 at perimeter defence 0 up to 1 at 99. It is their real speed, so a hard closeout is also easier to drive past.');
+add(fDef, 'presenceCloseFull', 0.5, 8, 0.1, 'Full closeout speed (m/s)', 'How fast toward the shooter at release counts as a full closeout.');
+add(fDef, 'presenceLength', 0, 2, 0.05, 'Length reach', 'How much further out the raised hand gets per metre of wingspan over height (beyond an average wing\'s 8 cm). A long defender contests and blocks from further away. 0 = only the hand-out slider.');
 fDef.add(P, 'defJumps', { 'Auto (jumps at shots within range)': 'auto', 'Always jumps': 'always', 'Never jumps (hand up)': 'never' }).name('Jumps at shots').onFinishChange(v => { log('TUNE', 'Defender jumps: ' + v); save(); }).domElement.title = 'Whether the defender jumps at a shot or stays down with a hand up. Staying down never blocks a jump shot and contests less.';
 add(fDef, 'defArmLean', 0, 0.8, 0.01, 'Hand out in front (m)', 'How far in front of the body the raised hand reaches.');
 add(fDef, 'defVertical', 0, 1.3, 0.01, 'Jump height (m)', 'How high the defender jumps at a shot. Your jump is about ' + (DEFAULTS.jumpSpeed ** 2 / (2 * DEFAULTS.gravity)).toFixed(2) + ' m.');
@@ -318,16 +349,36 @@ add(fRu, 'gameMinutes', 1, 48, 1, 'Game length (min)', 'Game clock for one perio
 add(fRu, 'shotClock', 0, 35, 1, 'Shot clock (s)', 'Seconds to get off a shot that hits the rim. 0 switches the shot clock off.');
 add(fRu, 'shotClockOreb', 0, 35, 1, 'Shot clock after offensive rebound (s)', 'After a shot hits the rim and the offence gets it back, the shot clock goes up to this if it shows less (14 in the NBA and FIBA).');
 add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays dead after a make, a turnover or a violation before play restarts.');
+fRu.add(P, 'deadDribble').name('Dead dribble').onFinishChange(v => { log('TUNE', 'Dead dribble: ' + v); save(); }).domElement.title = 'With rules on, a dribble you pick up is dead: you cannot dribble again (a double dribble), so you pass, shoot or pivot. The stick only moves your feet a pivot step.';
+add(fRu, 'pivotRadius', 0.2, 1, 0.01, 'Pivot step (m)', 'With a dead ball the feet stay this close to the pivot spot. Further would be a travel, so the step stops there.');
+add(fRu, 'pickupCrowd', -0.01, 0.5, 0.01, 'Forced pick-up crowd (m)', 'A dribble that bounces this close to the defender\'s body (past its edge) has no room to come back up: you pick it up. Shield it with the body (L2) or keep it on your far side. Below 0 switches it off.');
+add(fRu, 'closeGuard', 0, 10, 0.5, 'Closely guarded count (s)', 'Holding the ball (not dribbling) with the defender within the distance below for this long is a violation. 0 switches it off.');
+add(fRu, 'closeGuardDist', 0.8, 3, 0.05, 'Closely guarded within (m)', 'The defender this close, centre to centre, is guarding you closely and the count runs.');
 add(fRu, 'defSecureReach', 0.3, 1.5, 0.01, 'Defender grabs within (m)', 'With rules on, the defender goes after loose balls and grabs one this close to its centre: a defensive rebound or a steal.');
 add(fRu, 'defPassGrace', 0, 1, 0.01, 'Pass grace (s)', 'After a pass leaves the passer\'s hands, the defender cannot take it for this long: it can intercept a pass in its path, not snatch it at the release.');
 add(fRu, 'botTiming', 0, 0.12, 0.005, 'Bot shot timing spread (s)', 'How far the bots\' shot release lands from the green\'s centre, on average. Smaller makes them better shooters, so they take more threes.');
+add(fRu, 'botLineRoom', 0, 1.5, 0.05, 'Bots stop short of the lines (m)', 'A bot chasing a loose ball (a rebound, a block, a poke) goes no closer than this to a line, the half-court line too in half court, so it lets a ball go out instead of stepping out with it.');
 add(fRu, 'defSecureDelay', 0, 1, 0.01, 'Defender grab delay (s)', 'After the defender deflects or blocks the ball, it needs this long before it can grab it.');
 fRu.add({ go: () => rulesStart() }, 'go').name('New game');
+const fIq = gui.addFolder('Bot IQ').close();
+add(fIq, 'oppIQ', 0, 100, 1, 'Opponent IQ (difficulty)', 'How well the opponent bot reads the game, 0 to 100, separate from its ratings: its shot selection, how well it knows its own shooting, reads of your defence, the shot clock and decision noise. Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100.');
+add(fIq, 'botDecide', 0, 0.6, 0.01, 'Bot decision time (s)', 'Every bot, whatever its IQ: once something else becomes the better option, it keeps doing what it was doing for about this long (±30%) before it switches, like a person noticing and reacting. 0 is frame-perfect.');
+add(fIq, 'iqTiming', 0, 4, 0.05, 'Shot timing spread at IQ 0 (x more)', 'Composure: a bot with none releases its shots this much further from the green\'s centre than its shooting rating alone says (1 + this times the spread). Scales down with composure and is gone at 100. This is how difficulty changes how often the bot hits the green.');
+add(fIq, 'iqEgo', 0, 40, 1, 'Ego at IQ 0 (rating points)', 'How many rating points a bot with no shot IQ thinks its shooting is better than it is. It shrinks with shot IQ and is gone at 100.');
+add(fIq, 'iqSelfSpread', 0, 30, 1, 'Self-knowledge error at IQ 0', 'Random error (rating points) in what a bot with no shot IQ believes about each of its shooting ratings, drawn once per bot.');
+add(fIq, 'iqForce', 0, 1, 0.05, 'Smart bots don\'t force it', 'A bot gives a small bonus to the kind of shot it went looking for (a three, a pull-up). With full shot IQ it drops that bonus as the defender\'s hand gets up, so it doesn\'t force its planned shot over a contest. 0: every bot forces it.');
+add(fIq, 'iqNoise', 0, 1, 0.01, 'Decision noise at IQ 0', 'Spread of the random error a bot with no poise adds to each option\'s score (in expected points). Close calls go wrong more often.');
+add(fIq, 'iqReadLag', 0, 1, 0.01, 'Read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no reads sees the defender move.');
+add(fIq, 'iqDecideLag', 0, 1, 0.01, 'Extra decision time at IQ 0 (s)', 'How much longer than the decision time a bot with no reads takes to switch to a better option.');
+add(fIq, 'iqDefLag', 0, 1, 0.01, 'Defensive read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no defensive IQ sees the ball handler move and jumps at shots.');
+add(fIq, 'iqCrashRead', 0, 1, 0.05, 'Reads the shot in the air', 'How much a bot with full reads reads its own shot once it is up: it crashes short shots and gets back after long ones, and crashes to where the rebound is likely to land (long shots bounce long, angled ones to the weak side). Every bot starts moving a reaction and decision time after the release. 0: every bot crashes at its usual rate, straight at the rim.');
+add(fIq, 'iqScout', 0, 3, 0.05, 'Scouting cushion (m)', 'Extra room a bot with full defensive IQ gives a poor three-point shooter out past 6 m (it crowds a great one a little). Scales down with defensive IQ.');
 const fFo = gui.addFolder('Fouls').close();
 fFo.add(P, 'foulsOn').name('Call fouls').onFinishChange(v => { log('TUNE', 'Fouls: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'With the rules on, body contact and pokes are judged and fouls called. Free play never calls fouls.';
 add(fFo, 'foulTouch', 0, 0.2, 0.005, 'Touching gap (m)', 'Bodies closer than two body radii plus this are touching. The judgement happens the moment they first touch.');
 add(fFo, 'foulMinClose', 0, 5, 0.05, 'Foul contact speed (m/s)', 'How fast the two bodies must be closing when they touch for a foul. Slower contact is incidental and play goes on.');
 add(fFo, 'foulBumpSpeed', 0, 8, 0.1, 'Bump, not a foul, up to (m/s)', 'A player moving into another at no more than this only bumps: the bodies push back and nobody walks through, but there is no call. Above it: a blocking foul, charge or loose ball foul. An unset defender moving into a shooter still fouls.');
+add(fFo, 'foulHandArm', 0, 0.6, 0.01, 'Hand on the arm within (m)', 'A contest hand this close to the ball at the release that does not block it came down on the shooter\'s arm: a shooting foul. 0 turns hand fouls off.');
 add(fFo, 'foulSetTime', 0, 1.5, 0.01, 'Defender set time (s)', 'How long the defender must hold a legal guarding position (on the floor, facing you, not moving into you, outside the restricted area) before contact to draw a charge. Otherwise it is a blocking foul.');
 add(fFo, 'foulSetSpeed', 0, 3, 0.05, 'Set defender speed toward you (m/s)', 'A set defender may slide sideways or back off at any speed, but moving toward you faster than this is not a legal position.');
 add(fFo, 'foulJumpSpeed', 0, 3, 0.05, 'Verticality: jump toward you (m/s)', 'A defender in the air keeps a legal position (verticality) if it carries no faster than this toward you. The block jump lunges up to 1 m/s.');
@@ -338,6 +389,26 @@ add(fFo, 'restrictedArea', 0, 3, 0.01, 'Restricted area (m)', 'A defender this c
 add(fFo, 'reachInHand', 0, 0.5, 0.01, 'Reach-in hand distance (m)', 'A defender poke that lands while the ball is this close to your dribble hand hits the hand instead: a reach-in foul. The defender reads your dribble late, so a quick dribble draws them. 0 turns reach-ins off.');
 add(fFo, 'bonusFouls', 0, 15, 1, 'Bonus from team foul', 'From this many team fouls, every defensive foul gives two free throws. 0 = no bonus.');
 add(fFo, 'foulOut', 0, 10, 1, 'Foul-out at', 'Personal fouls that foul a player out (a substitute with the same build comes on). 0 = never.');
+const fCo = gui.addFolder('Body contact').close();
+fCo.add(P, 'contactOn').name('Bodies push').onFinishChange(v => { log('TUNE', 'Body contact: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'Touching bodies push each other with forces from weight, strength and stance (box-outs, post-ups, drives into a set defender). Off: they only block each other.';
+add(fCo, 'pushBase', 0, 1.5, 0.01, 'Push at strength 0 (body weights)', 'Most force a player at strength 0 puts into another body, in body weights. Real legs manage about 0.5 to 1.2.');
+add(fCo, 'pushStrength', 0, 1.5, 0.01, 'Push added at 99 (body weights)', 'Extra most force at strength 99, in body weights.');
+add(fCo, 'pushTau', 0.01, 0.5, 0.005, 'Push response (s)', 'How long legs take to bring a pushed pair to the speed they want. Lower is stiffer.');
+add(fCo, 'brace', 0, 5, 0.1, 'Set feet absorb (body weights)', 'A set player (strong stance, barely moving) takes a hit as if this many body weights heavier: the floor takes the rest. 0 is pure momentum.');
+add(fCo, 'pushSprint', 0, 1, 0.01, 'Push while sprinting', 'Share of push force while sprinting: upright, it is all momentum.');
+add(fCo, 'pushJog', 0, 1, 0.01, 'Push while jogging', 'Share of push force jogging, or for a defender turned to run.');
+add(fCo, 'pushAir', 0, 1, 0.01, 'Push in the air', 'Share of push force in the air.');
+add(fCo, 'mateWeight', 60, 150, 1, 'Teammate weight (kg)', 'The teammate\'s body weight.');
+add(fCo, 'mateStrength', 0, 99, 1, 'Teammate strength', 'The teammate\'s strength rating.');
+fCo.add(P, 'boxOut').name('Defender boxes out').onFinishChange(v => { log('TUNE', 'Box-outs: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'With the rules on, when a shot goes up the defender seals the nearest opponent off the glass: back to them, facing the rim.';
+add(fCo, 'boxRange', 0, 6, 0.1, 'Boxes out within (m)', 'The defender boxes out an opponent this close when the shot goes up.');
+add(fCo, 'boxZone', 0, 8, 0.1, 'Box out within (m of the rim)', 'An opponent this close to the rim, or running at it, gets boxed out. Farther and standing still, the defender leaves them and plays the ball.');
+add(fCo, 'sealSpeed', 0, 3, 0.05, 'Steps into the body at (m/s)', 'The most a defender moves into an opponent to box them out or play a post-up. Faster would be running into them.');
+add(fCo, 'boxSit', 0, 2, 0.05, 'Box-out sit (m/s)', 'How hard a box-out sits back into the opponent. Strength and weight decide whether it holds or gives ground.');
+add(fCo, 'postRange', 0, 8, 0.1, 'Post-up within (m)', 'Protecting the ball (L2) this close to the rim is a post-up: the defender plays you chest to back.');
+add(fCo, 'postHold', 0, 2, 0.05, 'Post defence lean (m/s)', 'How hard the post defender leans into you as you back in.');
+add(fCo, 'pushFoulSpeed', 0.2, 4, 0.05, 'Push foul speed (m/s)', 'A player moved faster than this against their own wish, by a body pushing into them, is being shoved (with the rules and fouls on).');
+add(fCo, 'pushFoulTime', 0, 1, 0.01, 'Push foul time (s)', 'How long the shove has to last to be called.');
 const fC = gui.addFolder('Camera').close();
 fC.add(VIEW, 'body', { 'Capsules': 'capsule', 'Skeleton in a see-through capsule': 'ghost', 'Skeleton only': 'stick' }).name('Players drawn as').onChange(v => setBodyView(v)).domElement.title = 'A stick skeleton sized from height and wingspan, arms reaching for the hand targets. Drawing only: the capsule is still what the ball and other bodies hit.';
 fC.add(P, 'heightBlob').name('Height marker (debug)').onFinishChange(v => { log('TUNE', 'Height marker: ' + v); save(); }).domElement.title = 'Adds a dark spot straight under the ball, to judge its height in the isometric view.';

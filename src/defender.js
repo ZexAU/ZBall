@@ -40,7 +40,7 @@ let defCC = makeCC();
 // left stick moves it at the defender's speeds and Cross jumps; contests, blocks, pokes and grabbing a loose ball
 // work as for the built-in defender. null: the built-in guarding below.
 const newDef = () => ({ on: false, input: null, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],
-  stance: 'square', plantT: 0, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' });
+  stance: 'square', plantT: 0, boxing: null, posting: null, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' });
 let def = newDef();
 
 // The ball handler: you, or the teammate while they hold the ball. A loose ball means guarding you.
@@ -86,10 +86,14 @@ function defSetOn(on, quiet) {
 }
 
 // Arm segment (shoulder to fingertips) for a defender at x, z with feet at feetY, facing yaw.
-// Fingertips sit at standing reach above the feet, leaning defArmLean forward: the reach the block check uses.
+// Fingertips sit at standing reach above the feet, leaning defLean() forward: the reach the block check uses.
+// LENGTH: a long defender's hand gets further out. The lean is defArmLean for an average wing (wingspan 8 cm over height)
+// plus presenceLength x the rest of their wingspan over height, so a longer arm closes the same gap from further away.
+const armLean = (h, w) => Math.max(0.1, Math.min(0.8, P.defArmLean + P.presenceLength * (w - h - 0.08)));
+const defLean = () => armLean(P.defHeight, P.defWingspan);
 function defArmAt(x, feetY, z, yaw) {
   const fx = Math.sin(yaw), fz = Math.cos(yaw), sh = 0.82 * P.defHeight;
-  return { a: { x: x + fx * 0.12, y: feetY + sh, z: z + fz * 0.12 }, b: { x: x + fx * P.defArmLean, y: feetY + defReach(), z: z + fz * P.defArmLean } };
+  return { a: { x: x + fx * 0.12, y: feetY + sh, z: z + fz * 0.12 }, b: { x: x + fx * defLean(), y: feetY + defReach(), z: z + fz * defLean() } };
 }
 function closestOnSeg(p, a, b) {
   const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z, l2 = abx * abx + aby * aby + abz * abz || 1;
@@ -98,6 +102,23 @@ function closestOnSeg(p, a, b) {
 }
 // The arm is up from the moment a shot starts until defBlockWindow after release, and for any jump.
 const defArmUp = () => def.on && ((ctl.pending && ctl.pending.kind === 'shot') || simTime - def.releaseT < P.defBlockWindow || !def.grounded);
+/* BLOCK READ AND QUICK RISE (principle 9: a better shot blocker meets the release, within what a body can do).
+   A defender reads a shot blockRead() after its motion starts (the ball handler's shot begins, after the stick's flick window): blockReadSlow (0.28 s, a slow choice reaction; plain visual reactions are about 0.2 to 0.25 s) at block 0 down
+   to blockReadFast (0.12 s: an elite blocker reading the gather, since anticipation cuts experts' response time) at 99.
+   A block jump that leaves later than that while the shot is still in the hands (your late Cross, or a bot's reaction)
+   catches up blockCatchUp of the lost time: the take-off is quicker and the rise brakes harder, so the hands top out
+   when a jump on the read would have. It never goes higher than defVertical and never leaves the floor faster than
+   blockTakeoffMax (4.4 m/s, an elite 1.0 m vertical). A jump on the read (within a step or so), before it, or after the release, is the plain
+   ballistic jump. blockLaunch(s from shot start to take-off, or null) -> { vy, g (rise braking), late, rise, v0 }. */
+const blockRead = () => P.blockReadSlow - (P.blockReadSlow - P.blockReadFast) * Math.max(0, Math.min(99, P.defBlock)) / 99;
+function blockLaunch(sinceStart) {
+  const h = Math.max(0, P.defVertical), g = P.gravity, v0 = Math.sqrt(2 * g * h), plain = { vy: v0, g, late: -9, rise: v0 / g, v0 };
+  if (sinceStart === null || sinceStart === undefined || h <= 0) return plain;
+  const late = sinceStart - blockRead();
+  if (late <= 1.5 / P.hz || P.blockCatchUp <= 0) return { ...plain, late };   // within a physics step of the read: on time
+  const rise = Math.max(v0 / g - late * P.blockCatchUp, 2 * h / Math.max(v0, P.blockTakeoffMax)), vy = 2 * h / rise;
+  return vy <= v0 ? { ...plain, late } : { vy, g: vy * vy / (2 * h), late, rise, v0 };
+}
 const defTakeoff = () => Math.sqrt(2 * P.gravity * Math.max(0, P.defVertical));   // jump height -> take-off speed
 
 function defClamp(got, want) { const tN = simTime * 1000; if (!defClamp.t || tN - defClamp.t > 1000) log('DEFEND', 'Body overlap push: ' + got.toFixed(1) + ' m/s kept to ' + want.toFixed(1) + ' m/s'); defClamp.t = tN; }
@@ -112,11 +133,12 @@ function stepDefender(dt) {
   if (rulesFtLock()) { def.vx = def.vz = def.vy = 0; def.jumpAt = -1; def.pokeT = 0; return; }   // free throws: it waits on the lane
   const seen = defSeen();
   if (seen.who !== def.guarding) { def.guarding = seen.who; log('DEFEND', 'Now guarding ' + (seen.who === 'you' ? 'you' : 'the teammate')); }
+  boxOutUpdate(t);   // boxing out on a shot, or playing a post-up chest to back (src/contact.js)
 
   // SHOT SEEN: decide once per shot whether to jump. The jump comes defReaction after the shot starts.
   const shooting = ctl.pending && ctl.pending.kind === 'shot';
   if (shooting && ctl.pending.start !== def.shotStart) {
-    def.shotStart = ctl.pending.start; def.blockDone = false;
+    def.shotStart = ctl.pending.start; def.shotSeenT = simTime; def.blockDone = false;   // seen: the shot's motion starts (the stick's flick window is before it)
     const pp = playerBody.translation(), d = Math.hypot(pp.x - t.x, pp.z - t.z);
     const jumps = P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d <= P.defBlockRange);
     if (def.input) log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away: the controller decides the jump (Cross)');
@@ -129,16 +151,22 @@ function stepDefender(dt) {
     def.jumpAt = -1;
     if (def.grounded) {
       const pp = playerBody.translation(), dx = pp.x - t.x, dz = pp.z - t.z, d = Math.hypot(dx, dz) || 1;
-      def.vy = defTakeoff(); def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; def.grounded = false; def.jumped = true;
-      log('DEFEND', 'Jumped: ' + def.vy.toFixed(2) + ' m/s up (' + P.defVertical.toFixed(2) + ' m), ' + P.defLunge.toFixed(2) + ' m/s toward the shooter from ' + d.toFixed(2) + ' m, fingertips top out at ' + (defReach() + P.defVertical).toFixed(2) + ' m');
+      const L = blockLaunch(shooting ? simTime - def.shotSeenT : null);
+      def.vy = L.vy; def.riseG = L.g; def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; def.grounded = false; def.jumped = true;
+      log('DEFEND', 'Jumped: ' + def.vy.toFixed(2) + ' m/s up (' + P.defVertical.toFixed(2) + ' m), ' + P.defLunge.toFixed(2) + ' m/s toward the shooter from ' + d.toFixed(2) + ' m, fingertips top out at ' + (defReach() + P.defVertical).toFixed(2) + ' m' +
+        (L.vy > L.v0 ? '; ' + (L.late * 1000).toFixed(0) + ' ms after its read (block ' + P.defBlock + ': ' + (blockRead() * 1000).toFixed(0) + ' ms), quick rise tops out in ' + (L.rise * 1000).toFixed(0) + ' ms instead of ' + (L.v0 / P.gravity * 1000).toFixed(0) : L.late > -1 ? '; on its read (' + (blockRead() * 1000).toFixed(0) + ' ms after the shot\'s motion started)' : ''));
     }
   }
   if (def.grounded && def.vy <= 0) {
     // GUARD: arrive at the guard spot of the handler as last seen, as fast as top speed and acceleration allow
     // with the rules on, a loose ball is worth chasing (src/rules.js): it goes for it instead of its guard spot
     // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
-    const sw = def.input ? defStickWorld(def.input) : null;
-    const chase = sw ? null : rulesDefChase(), g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : defAvoid(t, chase || defGuardPoint(seen, defSeenClosing(seen))), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
+    let sw = def.input ? defStickWorld(def.input) : null;
+    if (sw) sw = defStayAssist(sw, t, seen);
+    // a shot up: seal the nearest opponent off the glass; a post-up: chest to their back (src/contact.js)
+    const box = sw ? null : boxOutSpot(t), post = sw || box ? null : postSpot(seen);
+    const chase = sw || box || post ? null : rulesDefChase();
+    const g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post || defAvoid(t, chase || defGuardPoint(seen, defSeenClosing(seen))), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
@@ -154,14 +182,18 @@ function stepDefender(dt) {
     }
     if (def.plantT > 0) want = 0;
     const tx = d > 0.02 ? dx / d * want : 0, tz = d > 0.02 ? dz / d * want : 0;
-    const ex = tx - def.vx, ez = tz - def.vz, el = Math.hypot(ex, ez);
+    def.wantX = tx; def.wantZ = tz;
+    if (box || post) { const s = sealLimit(t, box ? box.who : 'you', tx, tz); def.wantX = s.vx; def.wantZ = s.vz; }
+    const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
     if (el > 0) { const k = Math.min(1, P.defAccel * dt / el); def.vx += ex * k; def.vz += ez * k; }
-    def.vy = 0;
+    def.vy = 0; def.riseG = 0;
   } else {
-    def.vy -= P.gravity * (def.vy < 0 ? P.fallMultiplier : 1) * dt;
+    def.vy -= (def.vy > 0 && def.riseG ? def.riseG : P.gravity * (def.vy < 0 ? P.fallMultiplier : 1)) * dt;
     const pp = playerBody.translation(), nx = t.x + def.vx * dt - pp.x, nz = t.z + def.vz * dt - pp.z;
     if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
+    def.wantX = def.vx; def.wantZ = def.vz;
   }
+  contactWant('def', def.wantX, def.wantZ); { const c = contactVel('def', def.vx, def.vz); def.vx = c.vx; def.vz = c.vz; }   // src/contact.js
   defCC.computeColliderMovement(defCol, { x: def.vx * dt, y: def.vy * dt, z: def.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
   const m = { ...defCC.computedMovement() }, wasG = def.grounded;
   { // the player has already moved this step: don't step into where they now are (that overlap makes the controller pop us apart)
@@ -175,6 +207,7 @@ function stepDefender(dt) {
   { const want = Math.hypot(def.vx, def.vz), got = Math.hypot(m.x, m.z) / dt, k = got > want + 1e-6 ? want / got : 1;
     if (k < 0.5 && got > 1) defClamp(got, want);
     def.vx = m.x / dt * k; def.vz = m.z / dt * k; }
+  { const c = contactKeep('def', def.vx, def.vz); def.vx = c.vx; def.vz = c.vz; }   // in contact: the pair's speed (src/contact.js)
   if (def.grounded && def.vy < 0) def.vy = 0;
   defBody.setNextKinematicTranslation({ x: t.x + m.x, y: t.y + m.y, z: t.z + m.z });
   // face the handler as last seen (on the ground only: a jump keeps its facing)
@@ -182,6 +215,7 @@ function stepDefender(dt) {
   if (def.grounded) {
     const vs = Math.hypot(def.vx, def.vz);
     if (def.stance === 'open' && vs > 0.25) { let dy = Math.atan2(def.vx, def.vz) - def.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); def.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
+    else if (def.boxing) def.yaw = hipTurn(def.yaw, Math.atan2(def.boxH.x - t.x, def.boxH.z - t.z), vs, dt);   // boxing out: back to them, facing the rim
     else if (def.stance !== 'open') def.yaw = hipTurn(def.yaw, Math.atan2(seen.x - t.x, seen.z - t.z), vs, dt);
   }
 
@@ -219,6 +253,22 @@ function defStickWorld(inp) {
   const x = rx * inp.x + fx * inp.y, z = rz * inp.x + fz * inp.y, l = Math.hypot(x, z) || 1;
   return { x: x / l, z: z / l, m };
 }
+// L2 STAY-IN-FRONT ASSIST: a controller driving the defender (you, when the other team has the ball) holding L2 gets its
+// stick bent a little toward the guard spot (between the handler as seen defReaction ago and the basket). It only
+// steers: top speed, slide and backpedal shares and plants are unchanged, so a quick move or a crossover still beats
+// it. With the stick still it drifts to the guard spot at the assist's share of top speed. Strength:
+// defAssist x (0.4 + 0.6 x defPerim / 99), full once the guard spot is defAssistFull away; 0 = off. Principle 9.
+function defStayAssist(sw, t, seen) {
+  const on = !!(def.input && def.input.protect) && P.defAssist > 0 && ctl.state !== 'free';
+  if (on !== !!def.assistOn) { def.assistOn = on; if (on || def.input) log('DEFEND', on ? 'L2 stay-in-front assist on: ' + Math.round(defAssistK() * 100) + '% pull toward the guard spot (perimeter defence ' + P.defPerim + ')' : 'L2 stay-in-front assist off'); }
+  if (!on) return sw;
+  const g = defGuardPoint(seen, defSeenClosing(seen)), ax = g.x - t.x, az = g.z - t.z, da = Math.hypot(ax, az);
+  if (da < 0.02) return sw;
+  const pull = defAssistK() * Math.min(1, da / Math.max(0.05, P.defAssistFull));
+  const wx = sw.x * sw.m + ax / da * pull, wz = sw.z * sw.m + az / da * pull, wl = Math.hypot(wx, wz);
+  return wl < 1e-6 ? { x: 0, z: 0, m: 0 } : { x: wx / wl, z: wz / wl, m: Math.min(1, wl) };
+}
+const defAssistK = () => P.defAssist * (0.4 + 0.6 * Math.max(0, Math.min(99, P.defPerim)) / 99);
 // DEFENDER BUILD: standing reach comes from height and wingspan (reach = 0.5 x height + 0.79 x wingspan, a rough
 // fit to typical draft-combine measurements). Block rating 0..99 widens the hand that can touch the ball and scales
 // the contest. These are the numbers the contest and block models below use.
@@ -236,19 +286,25 @@ const defHandR = () => DEF_ARM_R + 0.06 * Math.max(0, Math.min(99, P.defBlock)) 
    - hand height: the hand at or above the ball at release counts fully; it fades to defContestLowHand once the
      ball is defContestHandFade metres above the hand. A short or grounded defender under a high release counts less.
    - effort: jumping (or in the air) 1, hand up but staying down defContestStand, not reacted yet defContestLate.
-   - rating: 0.4 + 0.6 x block rating / 99.
-   in: { d, ang, handY, relY, effort: 'jump' | 'stand' | 'late' }   out: { c, parts }   */
+   - rating: 0.4 + 0.6 x the better of the block and perimeter defence ratings / 99.
+   - closeout (presence): a defender coming at the shooter at release bothers the shot more, up to presenceCloseout more
+     at presenceCloseFull m/s, times 0.4 + 0.6 x perimeter defence / 99. It is the defender's real speed, so the same
+     closeout is a step the ball handler can drive past.
+   in: { d, ang, handY, relY, effort: 'jump' | 'stand' | 'late', closing (m/s toward the shooter, optional), lean (m, optional) }
+   out: { c, parts }   */
 function defContestModel(i) {
   const lin = (x, full, none) => Math.max(0, Math.min(1, (none - x) / ((none - full) || 1e-6)));
-  const dh = Math.max(0, i.d - P.defArmLean);
+  const lean = i.lean === undefined ? defLean() : i.lean, dh = Math.max(0, i.d - lean);
   const near = lin(dh, P.defContestClose, P.defContestRange);
   const front = lin(i.ang, P.defContestAngle / 2, P.defContestAngle);
   const gap = i.relY - i.handY;
   const high = gap <= 0 ? 1 : 1 - (1 - P.defContestLowHand) * Math.min(1, gap / Math.max(0.01, P.defContestHandFade));
   const effort = i.effort === 'jump' ? 1 : i.effort === 'stand' ? P.defContestStand : P.defContestLate;
-  const rating = 0.4 + 0.6 * Math.max(0, Math.min(99, P.defBlock)) / 99;
-  const c = Math.max(0, Math.min(1, near * front * high * effort * rating));
-  return { c, near, front, high, effort, rating, dh, gap };
+  const rating = 0.4 + 0.6 * Math.max(0, Math.min(99, Math.max(P.defBlock, P.defPerim))) / 99;
+  const close = Math.max(0, Math.min(1, (i.closing || 0) / Math.max(0.1, P.presenceCloseFull)));
+  const closeout = 1 + P.presenceCloseout * close * (0.4 + 0.6 * Math.max(0, Math.min(99, P.defPerim)) / 99);
+  const c = Math.max(0, Math.min(1, near * front * high * effort * rating * closeout));
+  return { c, near, front, high, effort, rating, closeout, closing: i.closing || 0, lean, dh, gap };
 }
 let shotContest = 0;   // contest of the last released shot, 0..1: what the shot model reads
 
@@ -262,18 +318,19 @@ function defContestAt(from, line) {
   const ang = Math.acos(Math.max(-1, Math.min(1, (lx * hx + lz * hz) / (ld * hl)))) * 180 / Math.PI;   // 0 = right between you and the basket
   const reacted = def.shotStart >= 0 && simTime - def.shotStart >= P.defReaction;
   const effort = !reacted ? 'late' : (!def.grounded || def.jumpAt >= 0) ? 'jump' : 'stand';
-  const handY = t.y - FEET + defReach();
-  return { m: defContestModel({ d, ang, handY, relY: from.y, effort }), ang, effort };
+  const handY = t.y - FEET + defReach(), closing = (def.vx * dx + def.vz * dz) / d;   // m/s the defender is coming at the release
+  return { m: defContestModel({ d, ang, handY, relY: from.y, effort, closing }), ang, effort };
 }
 // Contest right now from the shooting hand: shrinks the shooter's green while the meter fills.
 function defContestLive() { const r = defContestAt(plAnchor('shoot', playerBody.translation(), pl.yaw)); return r ? r.m.c : 0; }
 // CONTEST at release, before the aim is drawn. Logs every part. With shot stats on, the shot model reads shotContest;
 // with it off, contest x defContest comes off the shot quality (the aim spread), as before.
 function defContest(from, line) {
-  shotContest = 0;
+  shotContest = 0; def.contestDh = null;
   const r = defContestAt(from, line); if (!r) return;
   const { m, ang, effort } = r;
   shotContest = m.c;
+  def.contestDh = m.dh;   // the hand's distance from the release, for a hand foul (src/fouls.js foulOnTheArm)
   let tail = '';
   if (!P.shotStats) {
     const base = nextShot ? nextShot.q : P.shotQuality, cut = P.defContest * m.c, q = Math.max(0, base - cut);
@@ -281,7 +338,7 @@ function defContest(from, line) {
     tail = ' | quality ' + base.toFixed(2) + ' - ' + cut.toFixed(2) + ' = ' + q.toFixed(2);
   }
   const pc = x => Math.round(x * 100) + '%';
-  log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', block rating ' + P.defBlock + ' ' + pc(m.rating) + tail);
+  log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', rating ' + Math.max(P.defBlock, P.defPerim) + ' ' + pc(m.rating) + (m.closeout > 1 ? ', closing out at ' + m.closing.toFixed(1) + ' m/s +' + pc(m.closeout - 1) : '') + (Math.abs(m.lean - P.defArmLean) > 0.005 ? ', length: hand ' + m.lean.toFixed(2) + ' m out' : '') + tail);
 }
 
 /* BLOCK MODEL: fly the ball and the defender forward step by step at the game's rate and find where the ball's
@@ -291,13 +348,13 @@ function defContest(from, line) {
 function defBlockModel(i) {
   const dt = 1 / P.hz, g = P.gravity, r = P.ballRadius, pp = i.shooter, D = i.def, reach = defReach(), hr = defHandR();
   let bx = i.from.x, by = i.from.y, bz = i.from.z, vx = i.v.x, vy = i.v.y, vz = i.v.z;
-  let x = D.x, fy = D.feetY, z = D.z, dvx = D.vx, dvy = D.vy, dvz = D.vz, grounded = D.grounded, jumpIn = D.jumpIn;
+  let x = D.x, fy = D.feetY, z = D.z, dvx = D.vx, dvy = D.vy, dvz = D.vz, grounded = D.grounded, jumpIn = D.jumpIn, riseG = D.riseG || 0;
   const out = { step: -1, clear: 1e9, t: 0, y: 0, peak: fy + reach };
   for (let k = 1; k <= Math.ceil(P.defBlockWindow * P.hz); k++) {
     const tt = k * dt;
-    if (jumpIn >= 0 && tt >= jumpIn && grounded) { const ddx = pp.x - x, ddz = pp.z - z, dd = Math.hypot(ddx, ddz) || 1; dvy = defTakeoff(); dvx = ddx / dd * P.defLunge; dvz = ddz / dd * P.defLunge; grounded = false; jumpIn = -1; }
+    if (jumpIn >= 0 && tt >= jumpIn && grounded) { const ddx = pp.x - x, ddz = pp.z - z, dd = Math.hypot(ddx, ddz) || 1; dvy = defTakeoff(); riseG = 0; dvx = ddx / dd * P.defLunge; dvz = ddz / dd * P.defLunge; grounded = false; jumpIn = -1; }
     if (!grounded) {
-      dvy -= g * (dvy < 0 ? P.fallMultiplier : 1) * dt;
+      dvy -= (dvy > 0 && riseG ? riseG : g * (dvy < 0 ? P.fallMultiplier : 1)) * dt;
       if (Math.hypot(x + dvx * dt - pp.x, z + dvz * dt - pp.z) < DEF_GAP) dvx = dvz = 0;
       x += dvx * dt; z += dvz * dt; fy += dvy * dt;
       if (fy <= 0) { fy = 0; grounded = true; dvy = 0; }
@@ -321,11 +378,12 @@ function defShotReleased(from, v) {
   if (!def.on || rulesFtLock()) return;
   def.releaseT = simTime; def.blockDone = false; def.sinceRel = 0; def.blockStep = -1;
   const pp = playerBody.translation(), t0 = defBody.translation();
-  const b = defBlockModel({ from, v, shooter: { x: pp.x, z: pp.z }, def: { x: t0.x, z: t0.z, feetY: t0.y - FEET, vx: def.vx, vy: def.vy, vz: def.vz, grounded: def.grounded, jumpIn: def.jumpAt >= 0 ? def.jumpAt - simTime : -1, yaw: def.yaw } });
+  const b = defBlockModel({ from, v, shooter: { x: pp.x, z: pp.z }, def: { x: t0.x, z: t0.z, feetY: t0.y - FEET, vx: def.vx, vy: def.vy, vz: def.vz, grounded: def.grounded, jumpIn: def.jumpAt >= 0 ? def.jumpAt - simTime : -1, riseG: def.riseG, yaw: def.yaw } });
   def.blockStep = b.step;
   const d = Math.hypot(from.x - t0.x, from.z - t0.z);
   log('DEFEND', 'Block check: ball leaves ' + from.y.toFixed(2) + ' m high, ' + d.toFixed(2) + ' m from the defender, who is ' + (def.grounded ? (def.jumpAt >= 0 ? 'jumping in ' + ((def.jumpAt - simTime) * 1000).toFixed(0) + ' ms' : 'staying down') : 'in the air') + '; fingertips peak ' + b.peak.toFixed(2) + ' m. ' +
     (b.step > 0 ? 'Path meets the hand ' + (b.t * 1000).toFixed(0) + ' ms after release at ' + b.y.toFixed(2) + ' m: BLOCK expected' : 'Closest pass ' + b.clear.toFixed(2) + ' m clear of the hand, ' + (b.t * 1000).toFixed(0) + ' ms after release at ' + b.y.toFixed(2) + ' m: no block'));
+  if (b.step <= 0) foulOnTheArm(from);
 }
 
 // Ball against the defender, every step while the ball is loose: the raised arm (blocks) and the body (anything else).

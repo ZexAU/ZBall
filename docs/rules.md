@@ -47,6 +47,30 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
 - It goes against the team that touched the ball last (hands, body, a deflection, a poke). A missed shot that goes
   out is a team rebound for the other side, not a turnover.
 
+## Dribbling and holding the ball
+
+All of these are on with the rules and come from what the bodies and the ball do, never a roll (src/handling.js,
+src/player.js, src/rules.js).
+
+- **Dead dribble** `deadDribble` (on). A dribble that is picked up is dead: a jump while dribbling (gathered to
+  the chest, a jump stop), a gather for a layup or dunk, or a forced pick-up (below). The ball can't be dribbled
+  again, so a double dribble is never possible: moving the stick no longer starts a dribble. The handler passes,
+  shoots or pivots. The scoreboard shows `dead ball`. A catch, a rebound or a restart is a live ball again.
+- **Pivot** `pivotRadius` (0.45 m). With a dead ball the feet first come to a stop (the gather), then the pivot foot
+  goes down where they stopped and the stick moves the body a pivot step at most, so a dead ball can't travel.
+- **Travelling.** Jumping while holding the ball (not dribbling) and coming down still holding it is a travelling
+  violation. A jump from a dribble that lands holding the ball is a legal jump stop (the ball is dead after it).
+- **Forced pick-up** `pickupCrowd` (0.3 m, below 0 = off). A dribble whose bounce lands within the defender's body
+  radius plus this (its low hands) has no room to come back up, so the handler picks it up and the dribble is dead.
+  The body shield counts: with the handler's body between the defender and the ball (protect, L2, or the off arm)
+  it can't happen. Keep the ball on the far side or away from the defender's feet. A defender's poke can still come
+  first if the dribble has stayed in its reach long enough.
+- **Closely guarded** `closeGuard` (5 s, 0 = off) and `closeGuardDist` (1.8 m). Holding the ball (not dribbling)
+  with the defender within that distance, centre to centre, for that long is a violation. Stepping away from the
+  defender, or the defender backing off, resets the count. The scoreboard shows the count.
+
+The box score counts violations (`tovViol`: travelling and 5 seconds) and forced pick-ups (`forced`).
+
 ## Clocks
 
 - **Game clock** `gameMinutes` (10), one period. It runs while the ball is live and stops while it is dead. At zero,
@@ -59,8 +83,9 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
 
 ## Fouls and free throws
 
-Fouls (issue #4) live in `src/fouls.js`. They are called only with the rules on (and **Call fouls** on in the **Fouls**
-folder of the tuning panel), and they are judged from what the bodies did, never rolled. Every judgement is a `FOUL`
+Fouls (issue #4) live in `src/fouls.js`. They are called only with the rules on and fouls on (**Fouls** under Menu > Game in the
+pause menu, or **Call fouls** in the **Fouls** folder of the tuning panel; with them off, bodies still bump and push but
+nothing is called), and they are judged from what the bodies did, never rolled. Every judgement is a `FOUL`
 line in the session log; the call is a `RULES` line.
 
 **Body contact.** The moment an offensive body (you, or the teammate) first touches the defender's (centres closer than
@@ -96,6 +121,13 @@ waits while that ball was in your hand, so it mistimes the swipe when your dribb
 that goes through the handler's body is a reach-in too (today the only handler is your teammate, so it is logged, not
 called).
 
+**Hand on the shooter.** At the release, a contesting defender whose body is within `foulHandArm` (0.3 m beyond arm's
+lean, as the contest model measures it) of the release point, and whose hand misses the ball (no block), came down on the
+shooter's arm: a **shooting foul**, unless the defender held a legal guarding position for `foulSetTime` before the
+shooter left the floor and went straight up (verticality: walling up is legal however close). A late closeout or a help
+defender arriving at the rim fouls; a set one does not. This is where most shooting fouls come from now that walking
+contact is only a bump.
+
 **Shooting fouls and and-ones.** The shot goes on after the contact. If it goes in, it counts and you get one free
 throw (an and-one). If it misses, it is not a field goal attempt and you get two free throws, or three for a three.
 
@@ -125,6 +157,7 @@ is live (a rebound like any miss), and one that misses both goes to the other te
 | Defender runs round you by | 0.15 m | |
 | Bump, not a foul, up to | 4.6 m/s | Moving into a player no faster than this only bumps. Shooting fouls excepted. |
 | Bots give room within | 0.75 m | Bots never move into the other body once this close: the defender gives ground, the handler slides by. |
+| Hand on the arm within | 0.3 m | A contest this close from a defender that wasn't set fouls the shooter. 0 turns hand fouls off. |
 | Restricted area | 1.22 m | No charges this close to the rim. |
 | Reach-in hand distance | 0.15 m | 0 turns reach-ins off. |
 | Bonus from team foul | 5 | 0 = no bonus. |
@@ -142,6 +175,9 @@ RULES  Defender ball after a defensive rebound: skipped, the defender can't carr
 RULES  Check ball at the top for you after their skipped possession at 4.8, 0.0. Shot clock 24, game clock 1:53. You 3, Defender 0
 RULES  You stepped out of bounds with the ball at 0.11, 0.00 (the half-court line). Ball to defender.
 RULES  You: shot clock violation (24 s without a shot that hit the rim). Ball to defender.
+RULES  Dribble picked up (forced pick-up: the bounce landed 0.38 m from the defender (crowd 0.72 m)): a dead ball, pass, shoot or pivot
+RULES  Pivot foot down at 5.17, 0.00: the stick pivots within 0.45 m
+RULES  You: 5 seconds violation (held the ball 5 s closely guarded, the defender within 1.8 m). Ball to defender.
 FOUL   Contact, you into the defender: closing 5.35 m/s (you 5.35 in, defender 0.00 in). Defender legal: facing 0°, set 1183 ms: CHARGE
 FOUL   Contact, defender and you: closing 3.96 m/s (you 3.96 in, defender 0.00 in). Defender not legal (in the restricted area (0.91 m from the rim)): SHOOTING FOUL on the defender
 RULES  You: 1 free throw for an and-one.
@@ -149,10 +185,11 @@ RULES  You: 1 free throw for an and-one.
 
 The game keeps a box score per team (`rules.box`): possessions (and skipped ones), points, field goals and threes
 made and attempted, offensive and defensive rebounds, steals, turnovers by kind (steal, out of bounds, shot
-clock, offensive foul), personal fouls (and offensive ones), free throws made and attempted, and-ones and foul-outs. The final horn logs a summary line; the headless sim prints it summed over many games.
+clock, violations, offensive foul), forced pick-ups, personal fouls (and offensive ones), free throws made and attempted, and-ones and foul-outs. The final horn logs a summary line; the headless sim prints it summed over many games.
 
 ## Not yet
 
-- Travelling is issue #4. Arm contact (a hand on the shooter's arm) and lane violations on free throws are not judged yet.
+- Travelling (issue #4) is judged only on a jump that comes down with the ball and on a dead ball (the pivot
+  step); steps on a gather and a moving catch are not counted yet. Arm contact (a hand on the shooter's arm) and lane violations on free throws are not judged yet.
 - The backcourt rule and the 8 (or 10) second rule are not in.
 - Inbounds are simplified: the ball is given to you on the court at the inbound spot, with no inbound pass.

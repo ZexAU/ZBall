@@ -166,7 +166,7 @@ const SCRIPT = async () => {
     const Hf = D.HOOPS[0], place = (x, z) => { const y = pos().y; D.playerBody.setTranslation({ x, y, z }, true); D.playerBody.setNextKinematicTranslation({ x, y, z }); };
     D.mateSetOn(false, true); D.defSetOn(true, true); D.P.rulesMode = 'half'; D.P.gameMinutes = 4; D.rulesStart(); D.sim(120, 0, 0);
     const reachIns = (n, tag) => { for (let k = 0; k < 12 && (R.pf.def || 0) < n && R.phase !== 'ft'; k++) { st = stick(Hf.x - pos().x, 1.5 - pos().z); D.sim(120, st[0] * 0.5, st[1] * 0.5); if (R.phase === 'dead') D.sim(150, 0, 0); } snapF(tag); };
-    const RH = D.P.reachInHand; D.P.reachInHand = 0.6;   // a wide hand: most pokes on this slow dribble land on it
+    const RH = D.P.reachInHand, PC = D.P.pickupCrowd; D.P.reachInHand = 0.6; D.P.pickupCrowd = -0.01;   // a wide hand: most pokes on this slow dribble land on it (no forced pick-ups here)
     reachIns(5, 'fouls: slow dribbles into pokes, reach-ins into the bonus');
     D.sim(200, 0, 0); shoot(58); snapF('fouls: bonus free throw 1 (green)');
     D.sim(200, 0, 0); shoot(30); snapF('fouls: bonus free throw 2 (early)');
@@ -186,7 +186,29 @@ const SCRIPT = async () => {
     }
     D.sim(60, 0, 0); D.P.defSpeed = SP; D.P.defJumps = DJ; snapF('fouls: dunk on a defender in the restricted area (shooting foul)');
     D.sim(200, 0, 0); shoot(58); D.sim(200, 0, 0); if (R.phase === 'ft') shoot(58); D.sim(200, 0, 0); snapF('fouls: and-one or two free throws');
+    D.P.pickupCrowd = PC;
     D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+  }
+  // DEAD DRIBBLE (src/handling.js, src/player.js, src/rules.js): half court 1v1 against a defender standing still.
+  // Dribble, jump stop (the dribble is picked up: dead), the stick only pivots and never dribbles again, the defender
+  // steps up and the closely-guarded count runs out (5 seconds); a jump holding the ball that comes down with it
+  // (travelling); a dribble walked into the defender, bouncing at its feet (a forced pick-up)
+  if (D.rules && D.P.deadDribble !== undefined) {
+    const R = D.rules, hz = D.P.hz || 120;
+    const snapX = tag => { snapD(tag); const c = D.ctl; out[out.length - 1] += ' rules ' + R.phase + ' dead ' + !!c.dead + ' pivot ' + (c.pivot ? c.pivot.x.toFixed(4) + ',' + c.pivot.z.toFixed(4) : '-') + ' close ' + R.closeT.toFixed(3) + ' tov ' + R.box.home.tov + ' viol ' + R.box.home.tovViol + ' forced ' + R.box.home.forced; };
+    const putDef = (x, z) => { const y = D.defBody.translation().y; D.defBody.setTranslation({ x, y, z }, true); D.defBody.setNextKinematicTranslation({ x, y, z }); };
+    const SP = D.P.defSpeed, DJ = D.P.defJumps; D.P.defSpeed = 0; D.P.defJumps = 'never';
+    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.oppBot = false; D.P.rulesMode = 'half'; D.P.gameMinutes = 4; D.rulesStart(); D.sim(30, 0, 0);
+    putDef(9, 0); D.sim(10, 0, 0);
+    st = stick(0, 1); D.sim(80, st[0], st[1]); D.pl.jumpBuf = 0.12; D.sim(150, 0, 0); snapX('dead dribble: jump stop picks it up');
+    st = stick(0, 1); D.sim(120, st[0], st[1]); snapX('dead dribble: the stick only pivots');
+    { const p = pos(); putDef(p.x + 1.2, p.z); } D.sim(Math.ceil(5.3 * hz), 0, 0); snapX('dead dribble: closely guarded 5 seconds');
+    D.sim(200, 0, 0); putDef(9, 0); D.sim(10, 0, 0); D.pl.jumpBuf = 0.12; D.sim(120, 0, 0); snapX('dead dribble: travelling (came down with the ball)');
+    const PK = D.P.defPokeReach; D.P.defPokeReach = 0;   // no pokes: the bounce at its feet is what stops the dribble
+    D.sim(200, 0, 0); { const p = pos(); putDef(p.x + 1.0, p.z); }
+    for (let i = 0; i < 360 && R.box.home.forced === 0 && D.ctl.state !== 'free'; i++) { const p = pos(), t = D.defBody.translation(); st = stick(t.x - p.x, t.z - p.z); D.sim(1, st[0] * 0.4, st[1] * 0.4); }
+    D.sim(20, 0, 0); snapX('dead dribble: dribble into the defender, forced pick-up');
+    D.P.defPokeReach = PK; D.P.defSpeed = SP; D.P.defJumps = DJ; D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
   }
   // TEAMMATE PASS TO A RUNNER: sprint (and jog) away, across and toward the teammate, call for it, and the pass must
   // meet you on the run (a sprint away used to land short, the pass guessing a flight time it could not make)
@@ -297,6 +319,15 @@ const SCRIPT = async () => {
     for (let s = 1; s <= 8; s++) { D.play(600, N); snapP('both teams: ' + (s * 5) + ' s'); }
     H1.ctrl = ctrl0; H1.bot = null; H1.botDefends = false; D.A1.botDefends = false;
     D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.P.oppBot = false; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+    // ONE BUILD ON BOTH ENDS: change your build mid-game (as the game menu does) and you defend at that size and jump
+    if (D.rolesSwap) {
+      const B = { plHeight: D.P.plHeight, plWingspan: D.P.plWingspan, jumpSpeed: D.P.jumpSpeed };
+      D.P.rulesMode = 'half'; D.P.oppBot = true; D.mateSetOn(false, true); D.defSetOn(true, true); D.rulesStart();
+      Object.assign(D.P, { plHeight: 2.21, plWingspan: 2.4, jumpSpeed: 5 });
+      D.rolesSwap('away', true); const dh = [D.P.defHeight, D.P.defWingspan, D.P.defVertical];
+      D.rolesSwap('home', true); out.push('build on defence: ' + dh.join(' ') + ', back on offence ' + D.P.plHeight + ' ' + D.P.plWingspan + ' ' + D.P.jumpSpeed);
+      Object.assign(D.P, B); D.P.rulesMode = 'off'; D.P.oppBot = false; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+    }
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };

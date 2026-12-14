@@ -56,8 +56,8 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
 | `--home H` | With `--rules`: `bot` (default) or `script` (the old scripted scorer) plays for you |
 | `--away A` | With `--rules`: `bot` (default in 1v1) plays the defender's team's possessions, `off` skips them |
 | `--home-style S`, `--away-style S` | The bots' tendencies: `balanced` (default), `gunner` or `slasher` |
-| `--home-profile P`, `--away-profile P` | A tuned profile from `src/botprofiles.js` ([bot-tuning.md](bot-tuning.md)) |
-| `--home-level L`, `--away-level L` | The bot's level: `rookie`, `pro` (default) or `allstar` |
+| `--home-profile P`, `--away-profile P` | A tuned style from `src/botprofiles.js` ([bot-tuning.md](bot-tuning.md)): `balanced`, `gunner` or `slasher` |
+| `--home-iq Q`, `--away-iq Q` | The bots' basketball IQ ([bot-iq.md](bot-iq.md)): `0`-`100`, a level (`rookie`, `pro`, `allstar`, `superstar`, `hof`) or traits, e.g. `overall=60,shotIQ=95` (default 100) |
 | `--set key=value` | Any tuning value from the panel, e.g. `--set rateThree=60` (repeat for more) |
 | `--out FILE` | Save the summary: `.json` (summary, speed and every match's totals) or `.csv` (one row per zone) |
 | `--shots FILE.csv` | Save every shot as a row: zone, distance, contest, meter result, rolled chance, made |
@@ -69,7 +69,7 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
 
 - `npm run sim:test` checks determinism: the same seed gives the same match bit for bit, a different seed
   differs, and a match in a worker thread equals one on the main thread.
-- `npm run tune` learns the bots' decision values from bot-vs-bot games and writes them as profiles the game loads;
+- `npm run tune` learns the bots' tendencies from bot-vs-bot games and writes them as profiles the game loads;
   `npm run tune:overnight` leaves it running for a night, with resume. See [bot-tuning.md](bot-tuning.md).
 - `npm run check:node` plays the regression script in the headless sim and compares it with the baseline (no
   browser needed). `npm run check` does the browser and the headless sim; the browser half needs a one-time

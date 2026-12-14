@@ -12,6 +12,8 @@
                  type that stays down releases lower than one that hops.
      lockFacing  squared to the basket from the wind-up until landing
      resolve     the type is settled at the release from where the body is (split mode: ground = set, air = jumper)
+     landRecover the landing after the shot costs a recovery (shotLandRecovery): feet absorb the jump before you can
+                 run or jump again, longer for a higher jump and for more drift (a fade lands off balance)
      pose        what the body does, read by anim.js through shotPose(): dip = metres the hips sink while the shot is
                  loaded, load = the dip builds with the meter instead of all at once
    The type can still change after take-off: resolve types are settled at the release, so a jump can turn into a
@@ -19,9 +21,9 @@
    Adding a shot (fadeaway, floater, hook...) is a new entry plus a line in pickShotType. The make model (shotmodel.js)
    reads the spot, not the type, so a new type moves no percentages unless it is given its own. */
 const SHOT_TYPES = {
-  jumper:    { label: 'Jump shot',  jump: 'stick',  release: 'hop', lockFacing: true, resolve: true, pose: { dip: 0.05 } },
+  jumper:    { label: 'Jump shot',  jump: 'stick',  release: 'hop', lockFacing: true, resolve: true, landRecover: true, pose: { dip: 0.05 } },
   set:       { label: 'Set shot',   jump: 'stick',  release: 'hop', lockFacing: true, resolve: true, pose: { dip: 0.05 } },
-  freeThrow: { label: 'Free throw', jump: 'never',  release: 0.32,  anchor: 'shoot', lockFacing: true, pose: { dip: 0.09, load: true } },
+  freeThrow: { label: 'Free throw', jump: 'never',  release: 0.32, lockFacing: true, pose: { dip: 0.09, load: true } },
   dunk:      { label: 'Dunk',       jump: 'finish', lockFacing: true, pose: { dip: 0 } },
   layup:     { label: 'Layup',      jump: 'finish', lockFacing: true, pose: { dip: 0 } },
   oopDunk:   { label: 'Alley-oop dunk',  jump: 'finish', lockFacing: true, pose: { dip: 0 } },
@@ -44,6 +46,20 @@ function shotPose() {
   const ps = shotTypeOf(pd).pose, k = ps.load && pd.held && pd.meter !== undefined ? Math.min(1, pd.meter / Math.max(0.05, shooterRelease(pl).at)) : 1;
   return { dip: ps.dip * k };
 }
+// LANDING RECOVERY: a jump shot's landing has to be absorbed before the shooter can run or jump again, so nobody can
+// shoot and chase their own miss every time. Set at the release (shotLandArm), started on landing (shotLanded), and
+// read by stepPlayer as a speed share (shotLandMult) that eases back to full. Humans and bots share the body, so both pay it.
+function shotLandArm(type) { if (P.shotLandRecover > 0 && SHOT_TYPES[type] && SHOT_TYPES[type].landRecover) pl.shotLand = { type }; }
+function shotLanded(vy, drift) {
+  if (!pl.shotLand) return;
+  pl.shotLand = null;
+  const g = P.gravity, ref = Math.sqrt(2 * g * P.fallMultiplier * P.jumpSpeed * P.jumpSpeed / (2 * g));   // landing speed of a full jump
+  const hk = Math.min(1.3, Math.abs(vy) / Math.max(0.1, ref)), T = P.shotLandRecover * (0.4 + 0.6 * hk) + P.shotLandDrift * drift;
+  pl.recoverT = pl.recoverT0 = T;
+  log('PLAYER', 'Jump shot landing: recovering ' + (T * 1000).toFixed(0) + ' ms (' + Math.round(hk * 100) + '% of a full jump, drift ' + drift.toFixed(2) + ' m/s), speed back from ' + Math.round(P.shotLandSpeed * 100) + '%');
+}
+// share of top speed right now: shotLandSpeed at the moment of landing, easing back to 1 by the end of the recovery
+function shotLandMult() { return pl.recoverT > 0 ? P.shotLandSpeed + (1 - P.shotLandSpeed) * (1 - pl.recoverT / Math.max(1e-3, pl.recoverT0)) ** 2 : 1; }
 // DRIFT CAP: shots must stay predictable for blocks, so horizontal drift is hard-capped by direction relative to the
 // basket: least falling away, more sideways, most toward it. Applied at take-off with the ball, and again on any shot.
 function capShotDrift(why, quiet) {
@@ -96,7 +112,11 @@ function shooterRelease(who) {
   return R;
 }
 // SHOT STATS: ratings and the three-point line. Ratings are 0-99 per range; pl.shooter.ratings overrides the panel.
-function shooterRatings(who) { const o = (who && who.shooter && who.shooter.ratings) || {}; return { close: o.close ?? P.rateClose, mid: o.mid ?? P.rateMid, three: o.three ?? P.rateThree }; }
+// A free throw is a mid-range shot priced on its own rating (rateFree), so it stands in for the mid-range one at the line.
+function shooterRatings(who) {
+  const o = (who && who.shooter && who.shooter.ratings) || {}, ft = typeof rulesFtLock === 'function' && rulesFtLock();
+  return { close: o.close ?? P.rateClose, mid: ft ? (o.free ?? P.rateFree) : (o.mid ?? P.rateMid), three: o.three ?? P.rateThree };
+}
 // a three if the feet (the take-off spot for a jump shot) are outside the 6.75 m arc or the 6.6 m corner lines
 function isThreeSpot(feet, H) { const dz = Math.abs(feet.z - H.z); return Math.hypot(feet.x - H.x, dz) >= 6.75 || dz >= 6.6; }
 function shotFeet() { const p = playerBody.translation(); return !pl.grounded && pl.takeoffPos ? pl.takeoffPos : { x: p.x, z: p.z }; }

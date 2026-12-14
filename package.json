@@ -16,7 +16,8 @@
     "sweep": "node tools/defense-sweep.js",
     "bench": "node tools/physics-bench.js",
     "build:online": "node tools/build-online.js",
-    "check:online": "node tools/net-test.js"
+    "check:online": "node tools/net-test.js",
+    "iq-study": "node tools/iq-study.js"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

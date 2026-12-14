@@ -9,11 +9,13 @@ lil-gui provides the tuning panel, all loaded from a CDN.
 
 The standing design rules are in [docs/design-principles.md](docs/design-principles.md).
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
-The bots learn their decision values from simulated games, overnight on a PC if you like: [docs/bot-tuning.md](docs/bot-tuning.md) (`npm run tune:overnight`).
+Bots' basketball IQ (and the opponent's difficulty) is in [docs/bot-iq.md](docs/bot-iq.md).
+The bots learn their tendencies from simulated games, overnight on a PC if you like: [docs/bot-tuning.md](docs/bot-tuning.md) (`npm run tune:overnight`).
 The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
 How real basketball movement maps onto the procedural animation rig is in [docs/movement-animation.md](docs/movement-animation.md).
 The real-world numbers behind the ball, rim and board (FIBA equipment tests, drag, spin) are in [docs/ball-physics.md](docs/ball-physics.md); `npm run bench` checks them.
 How every player reaches for the ball (rebounds, catches, blocks, pokes) is in [docs/reach.md](docs/reach.md).
+How bodies push each other (box-outs, post-ups, drives, weight and strength, push fouls) is in [docs/contact.md](docs/contact.md).
 Read them before changing how anything plays.
 
 Backlog, ideas and open questions are on the board: [issue #82](https://github.com/zexau/zball/issues/82).
@@ -42,7 +44,7 @@ admin and test tools only.
 |---|---|
 | Left stick | Walk to jog by how far you tilt it, and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
-| L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
+| L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower. Near the rim, backed in to the defender, it is a post-up: back them down (weight and strength decide) |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
 | R2 + right stick near the rim | Dunk (always a dunk attempt, whatever your reach) |
 | Right stick near the rim, driving, no R2 | Layup |
@@ -63,20 +65,42 @@ admin and test tools only.
 | Options | Open the game menu (pauses the game) |
 
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
-build (balanced, sharpshooter, slasher, big, unicorn) and skills (height and wingspan, close, mid-range and three-point
-shooting ratings, sprint and jog speed, quickness, jump height), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
+build (balanced, sharpshooter, slasher, big, unicorn), its overall against the build cap, and its ratings in five
+categories, each a sub-menu (see "Ratings and the build budget" below), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
 it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. It has four tabs: Menu (resume, rules
 and match options, resets), Player, Opponent and Settings (controls, camera, presentation, screen); L1 / R1 (Q / E
 on the keyboard) switch tabs. Move with the d-pad or left
-stick, change with left and right, Cross selects, Circle or Options closes. It sets the same values
-as the tuning panel, so the two always agree. The tuning panel (H) stays the place for raw sliders.
+stick, change with left and right, Cross selects (and opens a sub-menu), Circle backs out of a sub-menu or closes,
+Options closes. It sets the same values as the tuning panel, so the two always agree. The tuning panel (H) stays the
+place for raw sliders.
+
+**Ratings and the build budget** (`src/ratings.js`, issue #96). Every rating is 0 to 99, 75 is competent. They are
+grouped into Shooting (three-pointers, mid-range, free throws), Finishing (close shots and layups, dunking),
+Playmaking (ball handling), Defence (block) and Physicals (Body: height and wingspan in metres; Athleticism: speed,
+quickness and vertical, each a 0-99 face on sprint and jog speed, acceleration and take-off speed). A build's
+**overall** is what its ratings cost: each costs `weight x ((rating - costFreeBelow) / (99 - costFreeBelow)) ^
+costCurve`, so the first 25 points are free and every point costs more than the one before. The weights are what each
+rating is worth in play, measured by `node tools/rating-value.js` (points per possession and margin per possession
+in half-court bot games when one rating moves), so a three-point point costs more than a free-throw point. Height
+and wingspan are priced on the same scale (1.75 m free, 2.25 m at 99; wingspan by how much longer than your height
+it is), and the taller you are the more athleticism costs (`costBodyTrade`). With the **Build cap** on (99 overall,
+`buildCap`), the menu refuses a change that would take the overall past the cap; lowering always works. A preset over
+the cap is a special (Unicorn): you can pick it and lower it, not raise it. Build cap: No cap lifts it for practice.
+Every price is a slider in the panel's Build budget folder. To add a rating, add it to `RATINGS` and a category in
+`RATING_CATS`, a weight in `DEFAULTS`, and a row through `ratingRow()` in `src/menu.js`.
 
 **Playing the bot.** With the rules on (game menu, Rules: half or full court) and the teammate off, the defender's
 team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend.
-Your left stick moves you (you face the ball handler on your own), Cross jumps at a shot; contests, blocks, pokes and
+Your left stick moves you (you face the ball handler on your own), holding L2 bends your stick a little toward the spot between the
+ball handler and the basket (`defAssist`, scaled by your perimeter defence `defPerim`; it only steers, never speeds you up, so a quick move still
+beats you), Cross jumps at a shot; contests, blocks, pokes and
 grabbing a loose ball work as they do for the defender. Every player keeps their own body and colour all game
 (`src/players.js`): win the ball with a steal or a defensive rebound and you have it, play on. Game menu, Opponent's
 ball: Skipped turns this off.
+
+**Watching bots.** Game menu, Watch bots: On puts a bot on every player, both teams, and the camera follows the
+ball. Games run back to back, the scoreboard calls the teams Blue and Red, and Watch speed runs it at 1x, 2x or 4x.
+Turn it off to play again; your settings come back as they were.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a
@@ -110,6 +134,7 @@ src/boot.js       loads the libraries, starts Rapier, then runs the files below 
 src/
   core.js         $ and log helpers
   tuning.js       every feel value (DEFAULTS) and the live values P, saved per browser
+  ratings.js      player ratings by category, and the build budget that prices them (the overall and its cap)
   shotmodel.js    shooting stats: make chance from range, rating, meter, contest, drift; picks the aim
   shotmap.js      the measured make map the shot model aims from (generated by npm run calibrate)
   input.js        keyboard and gamepad read into one shape; PS button mapping
@@ -154,15 +179,12 @@ tools/
   regression.js   headless check that behaviour is unchanged (see below)
   calibrate.js    fires a grid of shots to measure make chance against aim error
   calibration/    the measured make map and its tables
-  tune-bots.js    npm run tune: learns the bots' decision values from simulated games (docs/bot-tuning.md)
-  tune/           its search (CMA-ES), targets and profile file writer
   baseline.txt    the recorded behaviour it compares against
 docs/
   design-principles.md
   rules.md            the game rules: what each one does and how it is decided
   shooting-stats.md   the shooting statistics model
   ai-architecture.md  how bots perceive, decide, run plays and learn (design, not built yet)
-  bot-tuning.md       npm run tune: learning bot profiles from simulated games, overnight runs
   stance-and-movement.md  facing, slides, dribble hands and moves (proposal, not built yet)
   movement-animation.md   real move mechanics and how the procedural rig draws them (research)
 ```
@@ -223,6 +245,19 @@ the Defender folder of the panel. Each decision is written to the session log un
   defender forward step by step and decides whether the ball meets the raised arm. That decision
   is final and logged before it happens. A block lands on exactly the predicted step as a real
   bounce off the moving palm, which faces the shooter tilted down by `defSwatAngle`.
+- **Presence: length and closeouts.** A long defender's raised hand gets further out: `defArmLean` for an average wing
+  (wingspan 8 cm over height) plus `presenceLength` x the rest of the wingspan over height, for contests and blocks alike.
+  A defender coming at the shooter at release contests up to `presenceCloseout` (20%) more at `presenceCloseFull` (4 m/s),
+  times 0.4 + 0.6 x perimeter defence (`defPerim`) / 99. It is their real speed, so a hard closeout is also a step to
+  drive past. The contest's rating part uses the better of the block and perimeter defence ratings. The contest log line
+  shows both.
+- **Block read and quick rise** (`blockLaunch()`). A defender reads a shot `blockReadSlow` (0.28 s) after its motion
+  starts at block rating 0, down to `blockReadFast` (0.12 s, an elite blocker reading the gather) at 99. A block jump that
+  leaves later than its read, while the ball is still in the shooter's hands (your late Cross, or a slow bot), rises
+  quicker to win back `blockCatchUp` of the lost time: the hands top out when a jump on the read would have, never higher
+  than `defVertical` and never off the floor faster than `blockTakeoffMax` (4.4 m/s, an elite 1.0 m vertical). The log
+  line for the jump says how late it was and how quick the rise. A jump on the read, before it, or after the release is
+  the plain jump.
 - **Sweep.** `npm run sweep` runs both models over defender builds, distances, jump timing,
   vertical and shooter height and writes the tables to `tools/defense-sweep.md`.
 - **Pokes.** Only a dribble can be poked; a held ball is protected. If the dribble stays within

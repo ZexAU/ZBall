@@ -32,7 +32,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const { Worker } = require('worker_threads');
 const CMAES = require('./tune/cmaes');
-const { PARAMS, PROFILES, LEVELS, targetsFor } = require('./tune/specs');
+const { PARAMS, PROFILES, targetsFor } = require('./tune/specs');
 const profilesFile = require('./tune/profiles-file');
 const ROOT = path.join(__dirname, '..');
 
@@ -239,7 +239,7 @@ function describe(v) {
 
 /* ---------------- export: src/botprofiles.js ---------------- */
 async function exportProfiles(o, pool) {
-  const cur = profilesFile.read(), out = { BOT_PROFILES: {}, BOT_LEVELS: LEVELS };
+  const cur = profilesFile.read(), out = { BOT_PROFILES: {} };
   for (const name of Object.keys(PROFILES)) {
     const f = path.join(runDir(o, name), 'state.json');
     if (!fs.existsSync(f)) { if (cur.BOT_PROFILES[name]) out.BOT_PROFILES[name] = cur.BOT_PROFILES[name]; continue; }
@@ -254,11 +254,12 @@ async function exportProfiles(o, pool) {
     trimGames(dir, []);
     console.log('  tuned:       ' + describe(conf) + '\n  hand-tuned:  ' + describe(base));
     const P = PROFILES[name];
+    if (conf.fitness <= base.fitness) { console.log('  ' + name + ': no better than the hand-tuned bot in these games, not exported'); if (cur.BOT_PROFILES[name]) out.BOT_PROFILES[name] = cur.BOT_PROFILES[name]; continue; }
     out.BOT_PROFILES[name] = {
       label: P.label, desc: P.desc, version: same ? old.version : (old ? old.version + 1 : 1), style: P.style,
       w: bo.w, k: bo.k, ratings: { crash: bo.crash, crashRate: bo.crashRate, sag: bo.sag },
       tuned: { date: same ? old.tuned.date : new Date().toISOString().slice(0, 10), generation: st.best.gen, gamesPlayed: st.gamesPlayed, gameMinutes: st.settings.minutes,
-        vsHandTuned: { games: conf.stats.games, winPct: conf.stats.winPct, net: round(conf.net, 1), handTunedNet: round(base.net, 1) },
+        vsHandTuned: { games: conf.stats.games, winPct: conf.stats.winPct, net: round(conf.net, 1), score: round(conf.fitness, 1), handTunedNet: round(base.net, 1), handTunedScore: round(base.fitness, 1) },
         stats: Object.fromEntries(['ppp', 'rimShare', 'midShare', 'threeRate', 'threePct', 'orebPct', 'tovPct', 'forcedPct', 'ftRate'].map(k => [k, round(conf.stats[k], 3)])) },
     };
   }

@@ -2,7 +2,8 @@
 //
 // PARAMS: the values it may change, with the range it searches. `w.*` are the style weights (BOT_STYLES in src/bot.js),
 // `k.*` the decision values (BOT_PARAMS), `r.*` ratings that are decisions rather than skill (how often it crashes the
-// glass, how far it sags off a drive). Skill (shot timing spread, reaction time) is not tuned: that is the level.
+// glass, how far it sags off a drive). Skill (shot timing spread, reaction time) and
+// basketball IQ (src/botiq.js, the menu's difficulty) are not tuned: the tuned bots play at full IQ.
 //
 // TARGETS: real league numbers the tuned bot's own offence should look like, so it doesn't win by doing something no
 // basketball player does. NBA 2024-25 league averages: the shot mix and shooting from docs/shooting-stats.md
@@ -21,7 +22,7 @@ const PARAMS = [
   ['k.hysteresis', 0, 0.2],
   ['k.urgentBonus', 0.5, 2.5], ['k.lateClock', 3, 8], ['k.lateBonus', 0, 1],
   ['k.moveShot', 0.3, 1],
-  ['k.planFit', 1, 1.6], ['k.planMiss', 0.5, 1],
+  ['k.planBonus', 0, 0.6], ['k.planMiss', 0.5, 1],
   ['k.smotherDist', 0.5, 1.1], ['k.smother', 0.1, 0.8],
   ['k.longTwoDist', 4.5, 6.2], ['k.longTwo', 0.4, 1],
   ['k.deepDist', 7.2, 8.5], ['k.deepCost', 0, 0.8],
@@ -64,12 +65,4 @@ function targetsFor(name) {
   return out;
 }
 
-// Difficulty levels: skill only (the decisions are the profile's). 'pro' is the game's default bot (the botTiming
-// slider, 0.18 s reactions), so it has no overrides.
-const LEVELS = {
-  rookie: { label: 'Rookie', desc: 'Slow to read the play and a shaky release (45 ms timing spread, 0.26 s reactions).', ratings: { timingSd: 0.045, react: 0.26 } },
-  pro: { label: 'Pro', desc: 'The default bot: 30 ms timing spread (the bot timing setting), 0.18 s reactions.', ratings: {} },
-  allstar: { label: 'All-star', desc: 'Reads the play early and rarely misses the green (20 ms timing spread, 0.12 s reactions).', ratings: { timingSd: 0.02, react: 0.12 } },
-};
-
-module.exports = { PARAMS, LEAGUE, PROFILES, LEVELS, targetsFor };
+module.exports = { PARAMS, LEAGUE, PROFILES, targetsFor };

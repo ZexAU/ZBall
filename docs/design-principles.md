@@ -64,3 +64,20 @@ The game writes a session log from the moment the page opens: inputs, state chan
 pass and shot with its numbers, makes and misses, slider changes, warnings and errors, and a
 snapshot every second. It can be copied whole or as the last 30 seconds. New features log
 what they decide and why, in plain words, so a pasted log explains what happened.
+
+## 9. Inputs are respected: counters, not dice
+
+From the director (2026-12-14): the thing to avoid is the feeling that you meant to do something and "the maths said
+no", so your input was not respected. Each side always has real options, and no tool completely shuts out what the
+other side is attempting.
+
+- **Prefer physical, visible counters over hidden odds.** Body position, reach, length, footwork and jump timing should
+  decide a play, in ways you can see on screen and learn. A hidden probability override that turns a good input into a
+  bad result is the last resort, not the first.
+- **Ratings scale what a body can do, they don't replace the input.** A better defender reads a shot sooner or slides a
+  step quicker; they don't get a dice roll that ignores where they are.
+- **Assists help an input, never take it over.** An aim or movement assist bends what you asked for a little toward
+  what you clearly meant. It never moves you somewhere you didn't push, never makes a body faster or higher than it
+  physically is, and it is a slider that can be 0.
+- **No hard locks.** A defensive tool makes offence harder, not impossible, and the reverse. Check new tools in the
+  headless sim (points per possession about 1.0 to 1.1, threes about 35%) so neither side runs away with it.

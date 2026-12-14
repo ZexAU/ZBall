@@ -14,29 +14,82 @@ const STORE_HUD = 'courtPhysics.hudHidden';
 const setHud = show => { $('hud').style.display = show ? '' : 'none'; try { localStorage.setItem(STORE_HUD, show ? '' : '1'); } catch (e) {} };
 try { if (localStorage.getItem(STORE_HUD)) setHud(false); } catch (e) {}
 const menuSync = () => { for (const c of gui.controllersRecursive()) c.updateDisplay(); save(); };
-const buildText = k => { const b = DEF_PRESETS[k]; return b.defHeight.toFixed(2) + ' m tall, ' + b.defWingspan.toFixed(2) + ' m wingspan, ' + Math.round(b.defVertical * 100) + ' cm jump, block ' + b.defBlock + '.'; };
+const buildText = k => { const b = DEF_PRESETS[k]; return b.defHeight.toFixed(2) + ' m tall, ' + b.defWingspan.toFixed(2) + ' m wingspan, ' + b.defWeight + ' kg, strength ' + b.defStrength + ', ' + Math.round(b.defVertical * 100) + ' cm jump, block ' + b.defBlock + ', perimeter defence ' + b.defPerim + '.'; };
 
-// Player builds: one pick sets your skills together; each stays adjustable in the menu and the tuning panel.
-// Only values that change play today.
+// Player builds: one pick sets your ratings together; each stays adjustable in the menu and the tuning panel.
+// Only values that change play today. A build costs its overall (src/ratings.js); one over the cap is a special.
 const PLAYER_PRESETS = {
-  balanced: { label: 'Balanced', plHeight: 1.90, plWingspan: 1.98, rateClose: 75, rateMid: 75, rateThree: 75, rateDunk: 75, rateHandle: 75, jogSpeed: 4.5, sprintSpeed: 7.0, jumpSpeed: 4.6, accel: 38 },
-  shooter:  { label: 'Sharpshooter', plHeight: 1.93, plWingspan: 1.98, rateClose: 70, rateMid: 88, rateThree: 95, rateDunk: 55, rateHandle: 78, jogSpeed: 4.5, sprintSpeed: 6.8, jumpSpeed: 4.4, accel: 38 },
-  slasher:  { label: 'Slasher', plHeight: 1.96, plWingspan: 2.06, rateClose: 92, rateMid: 70, rateThree: 55, rateDunk: 90, rateHandle: 82, jogSpeed: 4.8, sprintSpeed: 7.8, jumpSpeed: 5.0, accel: 44 },
-  big:      { label: 'Big', plHeight: 2.08, plWingspan: 2.20, rateClose: 90, rateMid: 60, rateThree: 35, rateDunk: 85, rateHandle: 55, jogSpeed: 4.0, sprintSpeed: 6.2, jumpSpeed: 4.3, accel: 30 },
-  unicorn:  { label: 'Unicorn', plHeight: 2.21, plWingspan: 2.40, rateClose: 95, rateMid: 88, rateThree: 87, rateDunk: 92, rateHandle: 80, jogSpeed: 4.6, sprintSpeed: 7.3, jumpSpeed: 5.0, accel: 38 },
+  balanced: { label: 'Balanced', plHeight: 1.90, plWingspan: 1.98, plWeight: 95, rateStrength: 60, rateClose: 75, rateMid: 75, rateThree: 75, rateFree: 75, rateDunk: 75, rateHandle: 75, rateBlock: 50, ratePerim: 50, jogSpeed: 4.5, sprintSpeed: 7.0, jumpSpeed: 4.6, accel: 38 },
+  shooter:  { label: 'Sharpshooter', plHeight: 1.93, plWingspan: 1.98, plWeight: 90, rateStrength: 45, rateClose: 70, rateMid: 88, rateThree: 95, rateFree: 90, rateDunk: 55, rateHandle: 78, rateBlock: 40, ratePerim: 45, jogSpeed: 4.4, sprintSpeed: 6.8, jumpSpeed: 4.4, accel: 38 },
+  slasher:  { label: 'Slasher', plHeight: 1.96, plWingspan: 2.06, plWeight: 98, rateStrength: 65, rateClose: 92, rateMid: 70, rateThree: 55, rateFree: 70, rateDunk: 90, rateHandle: 82, rateBlock: 55, ratePerim: 60, jogSpeed: 5.0, sprintSpeed: 7.8, jumpSpeed: 5.0, accel: 44 },
+  big:      { label: 'Big', plHeight: 2.08, plWingspan: 2.20, plWeight: 116, rateStrength: 85, rateClose: 90, rateMid: 60, rateThree: 35, rateFree: 60, rateDunk: 85, rateHandle: 55, rateBlock: 85, ratePerim: 40, jogSpeed: 4.0, sprintSpeed: 6.2, jumpSpeed: 4.3, accel: 30 },
+  unicorn:  { label: 'Unicorn', plHeight: 2.21, plWingspan: 2.40, plWeight: 109, rateStrength: 70, rateClose: 95, rateMid: 88, rateThree: 87, rateFree: 85, rateDunk: 92, rateHandle: 80, rateBlock: 85, ratePerim: 55, jogSpeed: 4.7, sprintSpeed: 7.3, jumpSpeed: 5.0, accel: 38 },
 };
-const PLAYER_KEYS = ['plHeight', 'plWingspan', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'rateHandle', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel'];
+const PLAYER_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateFree', 'rateDunk', 'rateHandle', 'rateBlock', 'ratePerim', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel'];
 const DECEL_PER_ACCEL = DEFAULTS.decel / DEFAULTS.accel;   // quickness moves speeding up and stopping together
 const setQuick = a => { P.accel = a; P.decel = Math.round(a * DECEL_PER_ACCEL); };
 const playerPresetNow = () => Object.keys(PLAYER_PRESETS).find(k => PLAYER_KEYS.every(n => Math.abs(P[n] - PLAYER_PRESETS[k][n]) < 1e-6)) || 'custom';
+// your block and perimeter ratings defend for you from the next possession you defend (rules.js keeps it in your defending kit)
+const syncBlock = () => { const d = H1.kit && H1.kit.def; if (d && 'defBlock' in d) { d.defBlock = P.rateBlock; d.defPerim = P.ratePerim; } };
+// what a preset would cost, without keeping it
+function presetOverall(k) { const was = pickBuild(); for (const n of PLAYER_KEYS) P[n] = PLAYER_PRESETS[k][n]; setQuick(P.accel); const o = buildOverall().overall; Object.assign(P, was); return o; }
 function applyPlayerPreset(k) {
   const b = PLAYER_PRESETS[k]; if (!b) return;
   for (const n of PLAYER_KEYS) P[n] = b[n];
-  setQuick(b.accel); applyPlayerSize(); menuSync();
-  log('MENU', 'Player build: ' + b.label + ' (' + b.plHeight + ' m tall, ' + b.plWingspan + ' m wingspan, close ' + b.rateClose + ', mid ' + b.rateMid + ', three ' + b.rateThree + ', dunk ' + b.rateDunk + ', handling ' + b.rateHandle + ', jog ' + b.jogSpeed + ' m/s, sprint ' + b.sprintSpeed + ' m/s, jump ' + jumpCm(b.jumpSpeed) + ' cm, quickness ' + b.accel + ')');
+  setQuick(b.accel); applyPlayerSize(); syncBlock(); menuSync();
+  const o = buildOverall().overall;
+  log('MENU', 'Player build: ' + b.label + ', overall ' + o + (buildCapOn() && o > P.buildCap ? ' (over the ' + P.buildCap + ' cap: a special)' : '') + ' (' + b.plHeight + ' m tall, ' + b.plWingspan + ' m wingspan, ' + b.plWeight + ' kg, strength ' + b.rateStrength + ', close ' + b.rateClose + ', mid ' + b.rateMid + ', three ' + b.rateThree + ', free throws ' + b.rateFree + ', dunk ' + b.rateDunk + ', handling ' + b.rateHandle + ', block ' + b.rateBlock + ', perimeter defence ' + b.ratePerim + ', jog ' + b.jogSpeed + ' m/s, sprint ' + b.sprintSpeed + ' m/s, jump ' + jumpCm(b.jumpSpeed) + ' cm, quickness ' + b.accel + ')');
 }
+const bodyPushText = (kg, s) => 'Most push when set: ' + Math.round(kg * P.gravity * (P.pushBase + P.pushStrength * s / 99)) + ' N.';
 const jumpCm = v => Math.round(v * v / (2 * P.gravity) * 100);
 const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is competent: an open green goes in ' + Math.round(P.greenOpen * 100) + '%. Higher also widens your green. Now ' + P[k] + '.';
+
+// RATINGS IN THE MENU: one row per rating, priced against the cap. Each change goes through buildTry (src/ratings.js),
+// which refuses one that would take the overall over the cap.
+const RATING_DESC = {
+  three: () => ratingDesc('behind the three-point line', 'rateThree'),
+  mid: () => ratingDesc('from ' + P.closeRange + ' m to the three-point line', 'rateMid'),
+  free: () => 'Your free-throw rating: the green and make chance at the line, as the mid-range rating does for jump shots. Now ' + P.rateFree + '.',
+  close: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') + ' Layups use it too.',
+  dunk: () => 'Your dunk rating. R2 + the shot stick near the rim always tries a dunk. 75 is competent: a clean, open dunk goes in ' + Math.round(P.dunkOpen * 100) + '%. Coming up short on reach lowers it. Now ' + P.rateDunk + '.',
+  handle: () => 'Your ball handling. The ball changes hands by itself as you move (crossover, through the legs, behind the back, a body turn). 75 is competent; higher keeps more speed through each one and leaves a poke less time while the ball crosses in front of you. Now ' + P.rateHandle + '.',
+  perim: () => 'Your perimeter defence when you defend in a game: how strongly L2 keeps a driver in front of you, and the closeout part of your contest (50 is an average wing). Now ' + P.ratePerim + '.',
+  strength: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average. ' + bodyPushText(P.plWeight, P.rateStrength),
+  weight: () => 'Body weight. Heavier carries more into a collision and pushes harder (with strength): better box-outs, backdowns and drives through contact, but no faster. Changing height keeps your build (BMI). ' + bodyPushText(P.plWeight, P.rateStrength),
+  block: () => 'Your block rating when you defend in a game: a bigger blocking hand and a stronger contest (50 is an average wing, 99 an elite rim protector). Now ' + P.rateBlock + '.',
+  height: () => 'Taller means a bigger body, higher hands, a higher release that is harder to block, and longer reach on defence. It also makes athleticism cost more. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.',
+  wingspan: () => 'Longer arms raise your release point, let you catch wider and higher, and reach further on defence. Priced by how much longer than your height it is. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.',
+  speed: () => 'Top speed: ' + P.sprintSpeed.toFixed(1) + ' m/s with R2 held, ' + P.jogSpeed.toFixed(1) + ' m/s jogging. NBA players top out around 8 to 9 m/s.',
+  quick: () => 'How fast you speed up, stop and change direction: ' + Math.round(P.accel) + ' m/s² to speed up, ' + P.decel + ' to stop.',
+  vertical: () => 'How high you jump: ' + jumpCm(P.jumpSpeed) + ' cm. Jump shots rise with it, so a higher release is harder to block.',
+};
+function buildChange(id, fn) {
+  if (buildTry(fn)) { if (id === 'height' || id === 'wingspan') applyPlayerSize(); if (id === 'block' || id === 'perim') syncBlock(); menuSync(); return; }
+  toast('Over the ' + P.buildCap + ' overall cap: lower another rating first');
+  log('MENU', RATINGS[id].label + ': not raised, the build would go over the ' + P.buildCap + ' overall cap (now ' + buildOverall().overall + ')');
+}
+// what a rating costs now, and what one more step of it (a point, a cm, a kg) would add to the overall (height also
+// changes what athleticism costs, so the step is priced on the whole build)
+const BODY_STEP = { height: ['plHeight', 0.01, 'cm'], wingspan: ['plWingspan', 0.01, 'cm'], weight: ['plWeight', 1, 'kg'] };
+function costText(id) {
+  const o = buildOverall(), c = o.cost[id], r = ratingOf(id), was = pickBuild(), b = BODY_STEP[id];
+  if (b) { if (id === 'height') P.plWeight = P.plWeight * ((P.plHeight + b[1]) / P.plHeight) ** 2; P[b[0]] += b[1]; } else ratingSetRaw(id, r + 1);
+  const next = buildOverall().exact - o.exact; Object.assign(P, was);
+  return ' Costs ' + c.toFixed(1) + ' of your ' + o.overall + ' overall' + (!b && r >= 99 ? ' (maxed).' : '; the next ' + (b ? b[2] : 'point') + ' adds ' + next.toFixed(2) + '.');
+}
+function ratingRow(id) {
+  const R = RATINGS[id], desc = () => RATING_DESC[id]() + costText(id);
+  if (id === 'height') return { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => buildChange(id, () => { P.plWeight = Math.round(P.plWeight * (v / P.plHeight) ** 2); P.plHeight = v; }), fmt: v => v.toFixed(2) + ' m', desc };
+  if (id === 'wingspan') return { label: 'Wingspan', num: [1.6, 2.5, 0.01], get: () => P.plWingspan, set: v => buildChange(id, () => { P.plWingspan = v; }), fmt: v => v.toFixed(2) + ' m', desc };
+  if (id === 'weight') return { label: 'Weight', num: [65, 150, 1], get: () => P.plWeight, set: v => buildChange(id, () => { P.plWeight = v; }), fmt: v => v + ' kg', desc };
+  if (R.set) return { label: R.label, num: [0, 99, 1], get: () => Math.round(ratingOf(id)), set: v => buildChange(id, () => R.set(v)), fmt: v => v + '  ·  ' + R.face(), desc };
+  return { label: R.label, num: [0, 99, 1], get: () => P[R.key], set: v => buildChange(id, () => { P[R.key] = v; }), fmt: v => v, desc };
+}
+const overallText = () => { const o = buildOverall().overall; return buildCapOn() ? o + ' / ' + P.buildCap : String(o); };
+// A sub-menu per category: Cross (or right) opens it, Circle comes back.
+const categoryRows = () => RATING_CATS.map(c => ({ label: c.label, val: () => Math.round(buildOverall().cats[c.key]) + ' pts  ›',
+  desc: () => c.desc + ' Costs ' + buildOverall().cats[c.key].toFixed(1) + ' of your ' + overallText() + ' overall.',
+  crumb: () => 'overall ' + overallText(), sub: [].concat(...c.subs.map(s => (s.label ? [{ section: s.label }] : []).concat(s.ids.map(ratingRow)))) }));
 
 const MENU_ROWS = [
   { tab: 'Menu' },
@@ -48,34 +101,37 @@ const MENU_ROWS = [
     desc: () => P.mateOn ? 'Your teammate is on the floor to pass to.' : 'Just you against the defender.' },
   { label: 'Game length', num: [1, 48, 1], get: () => P.gameMinutes, set: v => { P.gameMinutes = v; menuSync(); }, fmt: v => v + ' min', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Game clock, one period. Starts with the next new game.' },
   { label: 'Shot clock', num: [0, 35, 1], get: () => P.shotClock, set: v => { P.shotClock = v; menuSync(); }, fmt: v => v ? v + ' s' : 'Off', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.shotClock ? 'Get off a shot that hits the rim within ' + P.shotClock + ' s.' : 'No shot clock.' },
+  { label: 'Fouls', get: () => P.foulsOn, opts: [[true, 'On'], [false, 'Off']], set: v => { P.foulsOn = v; menuSync(); },
+    off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.foulsOn ? 'Hard contact, mistimed pokes and hands on a shooter are called: fouls, the bonus, free throws and foul-outs. Walking into someone is only a bump.' : 'No whistles: bodies still bump and push (back-downs, box-outs), but nothing is called and there are no free throws.' },
   { label: 'Opponent\'s ball', get: () => P.oppBot ? 'bot' : 'skip', opts: [['bot', 'Bot plays it'], ['skip', 'Skipped']], set: v => { P.oppBot = v === 'bot'; menuSync(); }, logs: true,
     off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.oppBot ? (P.mateOn ? 'Only 1v1: with the teammate on, their possessions are still skipped.' : 'The defender\'s team attacks with a bot and you defend: your stick moves you, Cross jumps. Contests and pokes are automatic. A steal or a defensive rebound is yours to play on.') : 'The defender never attacks: its possessions are skipped and the ball comes straight back.' },
+  { label: 'Watch bots', get: () => watch.on, opts: [[false, 'Off'], [true, 'On']], set: v => { watchSet(v); menuSync(); }, logs: true, off: () => net.role !== 'off', offWhy: 'Not while playing online. ',
+    desc: () => watch.on ? 'A bot plays every player, both teams, and the camera follows the ball. Games run back to back. Turn this off to play again.' : 'Sit back: a bot plays every player and you watch.' },
+  { label: 'Watch speed', get: () => watch.speed, opts: [[1, '1x'], [2, '2x'], [4, '4x']], set: v => { watch.speed = v; }, off: () => !watch.on, offWhy: 'Turn on Watch bots to use this. ', desc: () => 'How fast the game runs while you watch.' },
   { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
   { section: 'Practice' },
   { label: 'Reset ball', action: () => { placeBall(1.0, 1.0); toast('Ball reset'); log('BALL', 'Reset requested (menu)'); }, desc: () => 'Puts the ball back in front of you.' },
   { label: 'Reset score', action: () => { score.makes = score.att = score.streak = 0; updateScore(); log('SHOT', 'Score reset (menu)'); toast('Score reset'); }, desc: () => 'Clears the makes and attempts counter.' },
   { tab: 'Player' },
   { section: 'Build' },
-  { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label]), set: applyPlayerPreset, logs: true,
-    desc: () => ({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Strong close to the basket, slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[playerPresetNow()] || 'Custom: your own mix from the sliders below.' },
-  { section: 'Skills' },
-  { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => { P.plHeight = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Taller means a bigger body, higher hands and a higher release that is harder to block. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
-  { label: 'Wingspan', num: [1.6, 2.5, 0.01], get: () => P.plWingspan, set: v => { P.plWingspan = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Longer arms raise your release point and let you catch wider and higher. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
-  { label: 'Close shooting', num: [0, 99, 1], get: () => P.rateClose, set: v => { P.rateClose = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') },
-  { label: 'Mid-range shooting', num: [0, 99, 1], get: () => P.rateMid, set: v => { P.rateMid = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('from ' + P.closeRange + ' m to the three-point line', 'rateMid') },
-  { label: 'Three-pointers', num: [0, 99, 1], get: () => P.rateThree, set: v => { P.rateThree = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('behind the three-point line', 'rateThree') },
-  { label: 'Ball handling', num: [0, 99, 1], get: () => P.rateHandle, set: v => { P.rateHandle = v; menuSync(); }, fmt: v => v, desc: () => 'Your ball handling. The ball changes hands by itself as you move (crossover, through the legs, behind the back, a body turn). 75 is competent; higher keeps more speed through each one and leaves a poke less time while the ball crosses in front of you. Now ' + P.rateHandle + '.' },
-  { label: 'Dunking', num: [0, 99, 1], get: () => P.rateDunk, set: v => { P.rateDunk = v; menuSync(); }, fmt: v => v, desc: () => 'Your dunk rating. R2 + the shot stick near the rim always tries a dunk. 75 is competent: a clean, open dunk goes in ' + Math.round(P.dunkOpen * 100) + '%. Coming up short on reach lowers it. Now ' + P.rateDunk + '.' },
-  { label: 'Sprint speed', num: [5, 9.5, 0.1], get: () => P.sprintSpeed, set: v => { P.sprintSpeed = v; menuSync(); }, fmt: v => v.toFixed(1) + ' m/s', desc: () => 'Top speed with R2 held. NBA players top out around 8 to 9 m/s.' },
-  { label: 'Jog speed', num: [3, 6, 0.1], get: () => P.jogSpeed, set: v => { P.jogSpeed = v; menuSync(); }, fmt: v => v.toFixed(1) + ' m/s', desc: () => 'Top speed at full stick without R2.' },
-  { label: 'Quickness', num: [20, 60, 1], get: () => P.accel, set: v => { setQuick(v); menuSync(); }, fmt: v => v, desc: () => 'How fast you speed up, stop and change direction (m/s² to speed up; stopping scales with it).' },
-  { label: 'Jump height', num: [3.5, 6, 0.1], get: () => P.jumpSpeed, set: v => { P.jumpSpeed = v; menuSync(); }, fmt: v => jumpCm(v) + ' cm', desc: () => 'How high you jump. Jump shots rise with it, so a higher release is harder to block.' },
+  { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label + (presetOverall(k) > DEFAULTS.buildCap ? ' (special)' : '')]), set: applyPlayerPreset, logs: true,
+    desc: () => { const k = playerPresetNow(), o = buildOverall().overall, special = buildCapOn() && o > P.buildCap ? ' A special: over the ' + P.buildCap + ' cap, so you can lower ratings on it but not raise them.' : '';
+      return (({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim, light and easy to move.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Heavy and strong: wins box-outs, backs defenders down and protects the rim. Slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[k] || 'Custom: your own mix from the ratings below.') + ' Overall ' + o + '.' + special; } },
+  { label: 'Overall', show: () => overallText(), fill: () => Math.min(1, buildOverall().exact / (P.buildCap || 99)), warn: () => buildOverCap(),
+    desc: () => 'What your ratings cost. Each rating costs more the higher it goes, and ratings that win more games cost more (a three-point point costs more than a free-throw point). ' + (buildCapOn() ? (buildOverCap() ? 'Over the cap: a special. Lower ratings to get under it.' : Math.max(0, Math.floor(buildRoom())) + ' left to spend.') : 'No cap: anything goes.') },
+  { label: 'Build cap', get: () => buildCapOn(), opts: [[true, DEFAULTS.buildCap + ' overall'], [false, 'No cap']], set: v => { P.buildCap = v ? DEFAULTS.buildCap : 0; menuSync(); },
+    desc: () => buildCapOn() ? 'Ratings stop rising once the build costs ' + P.buildCap + ' overall. Presets over it (like Unicorn) are specials.' : 'No cap: raise anything, for practice and testing.' },
+  { section: 'Ratings' },
+  ...categoryRows(),
   { tab: 'Opponent' },
   { section: 'Bot' },
   { label: 'Bot style', get: () => P.oppProfile, opts: [['hand', 'Hand-tuned'], ...Object.entries(BOT_PROFILES).map(([k, b]) => [k, b.label])], set: v => { P.oppProfile = v; oppBotApply(); menuSync(); }, logs: true,
-    off: () => P.rulesMode === 'off' || !P.oppBot, offWhy: 'Pick half or full court with the bot playing the opponent\'s ball to use this. ', desc: () => P.oppProfile === 'hand' ? 'The bot as written by hand, before any tuning.' : (BOT_PROFILES[P.oppProfile] || {}).desc || '' },
-  { label: 'Bot level', get: () => P.oppLevel, opts: Object.entries(BOT_LEVELS).map(([k, b]) => [k, b.label]), set: v => { P.oppLevel = v; oppBotApply(); menuSync(); }, logs: true,
-    off: () => P.rulesMode === 'off' || !P.oppBot, offWhy: 'Pick half or full court with the bot playing the opponent\'s ball to use this. ', desc: () => (BOT_LEVELS[P.oppLevel] || {}).desc || '' },
+    desc: () => (P.oppProfile === 'hand' ? 'The bot\'s tendencies as written by hand, before any tuning.' : (BOT_PROFILES[P.oppProfile] || {}).desc || '') + ' Its style is what it likes to do; the difficulty is how well it reads the game.' },
+  { label: 'Difficulty', get: () => iqLevelOf(P.oppIQ), opts: Object.entries(IQ_LEVELS).map(([k, l]) => [k, l.label]),
+    set: v => { P.oppIQ = IQ_LEVELS[v].iq; menuSync(); log('MENU', 'Difficulty: ' + IQ_LEVELS[v].label + ' (opponent IQ ' + P.oppIQ + ')'); }, logs: true,
+    desc: () => (IQ_LEVELS[iqLevelOf(P.oppIQ)] ? IQ_LEVELS[iqLevelOf(P.oppIQ)].desc + ' ' : 'Your own IQ setting. ') + 'Difficulty is the bot\'s basketball IQ: how well it reads the game. Its ratings stay what its build says.' },
+  { label: 'Basketball IQ', num: [0, 100, 1], get: () => P.oppIQ, set: v => { P.oppIQ = v; menuSync(); }, fmt: v => v,
+    desc: () => 'How well the opponent bot judges its options, 0 to 100: which shots it takes, how well it knows its own shooting, how quickly it reads your defence, the shot clock. Now ' + P.oppIQ + '.' },
   { section: 'Defender' },
   { label: 'Defender', get: () => P.defOn, opts: [[true, 'On'], [false, 'Off']],
     set: v => { defSetOn(v); menuSync(); }, desc: () => P.defOn ? 'One defender guards whoever has the ball.' : 'No defender: practise on your own.' },
@@ -114,7 +170,7 @@ const gameMenu = (() => {
   const el = document.createElement('div');
   el.id = 'menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Game menu');
   el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><nav class="tabs"></nav><ul></ul><p class="desc"></p>' +
-    '<footer><span><i>L1 R1</i> tab</span><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span><i>○</i> close</span></footer></div>';
+    '<footer><span><i>L1 R1</i> tab</span><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span><i>○</i> back / close</span></footer></div>';
   document.body.appendChild(el);
   const list = el.querySelector('ul'), descEl = el.querySelector('.desc'), nav = el.querySelector('.tabs');
   // split MENU_ROWS at each { tab } marker: TABS[i] = { name, rows, items } (items: the rows you can select)
@@ -124,10 +180,22 @@ const gameMenu = (() => {
   let tab = 0, rows = TABS[0].rows, items = TABS[0].items;
   let sel = 0, open = false, frozenRs = null, lastTab = 0;   // reopening returns to the tab you were on
   const selIn = TABS.map(() => 0);              // each tab remembers its cursor while the menu is open
+  const subs = [];                              // the sub-menus you are in (a category's ratings), innermost last
   function setTab(i) {
+    if (subs.length) { ({ rows, items, sel } = subs[0]); subs.length = 0; }
     selIn[tab] = sel; tab = (i + TABS.length) % TABS.length; rows = TABS[tab].rows; items = TABS[tab].items; sel = selIn[tab];
     list.scrollTop = 0; render();
   }
+  // A row with sub: [rows] opens them in place of the tab's rows, under a heading and a Back row; Circle comes back.
+  function enterSub(r) {
+    subs.push({ rows, items, sel });
+    const t = TABS[tab].name;
+    rows = [{ section: () => t + '  ›  ' + r.label + (r.crumb ? '  ·  ' + r.crumb() : '') }, { label: '‹ Back', action: leaveSub, desc: () => 'Back to ' + TABS[tab].name + '.' }].concat(r.sub);
+    items = rows.filter(x => !('section' in x)); sel = Math.min(1, items.length - 1);
+    log('MENU', 'Opened ' + r.label); list.scrollTop = 0; render();
+  }
+  function leaveSub() { if (!subs.length) return; ({ rows, items, sel } = subs.pop()); list.scrollTop = 0; render(); }
+  const back = () => subs.length ? leaveSub() : setOpen(false);
   const prevBtn = {}, stick = { dir: 0, next: 0 };
 
   function render() {
@@ -136,10 +204,16 @@ const gameMenu = (() => {
     list.innerHTML = '';
     for (const r of rows) {
       const li = document.createElement('li');
-      if ('section' in r) { li.className = 'sec'; li.textContent = r.section; list.appendChild(li); continue; }
+      if ('section' in r) { li.className = 'sec'; li.textContent = typeof r.section === 'function' ? r.section() : r.section; list.appendChild(li); continue; }
       const i = items.indexOf(r);
-      li.className = (i === sel ? 'sel ' : '') + (r.off && r.off() ? 'off ' : '') + (r.action ? 'act' : '') + (r.num ? ' num' : '');
+      li.className = (i === sel ? 'sel ' : '') + (r.off && r.off() ? 'off ' : '') + (r.action || r.sub ? 'act' : '') + (r.num ? ' num' : '') + (r.warn && r.warn() ? ' warn' : '');
       const name = document.createElement('span'); name.className = 'name'; name.textContent = r.label; li.appendChild(name);
+      if (r.show || r.sub) {   // a read-out (with a bar when it has a fill), or a sub-menu with its summary
+        const val = document.createElement('span'); val.className = 'val ro';
+        const em = document.createElement('em'); em.textContent = r.show ? r.show() : r.val ? r.val() : '›'; val.appendChild(em);
+        if (r.fill) { const bar = document.createElement('i'); bar.className = 'bar'; bar.style.setProperty('--f', r.fill().toFixed(3)); em.appendChild(bar); }
+        li.appendChild(val);
+      }
       if (r.opts || r.num) {
         const cur = r.num ? [0, String(r.fmt(r.get()))] : r.opts.find(o => o[0] === r.get());
         const val = document.createElement('span'); val.className = 'val';
@@ -150,7 +224,7 @@ const gameMenu = (() => {
         if (r.num) { const bar = document.createElement('i'); bar.className = 'bar'; bar.style.setProperty('--f', ((r.get() - r.num[0]) / (r.num[1] - r.num[0])).toFixed(3)); val.querySelector('em').appendChild(bar); }
         li.appendChild(val);
       }
-      li.addEventListener('click', () => { sel = i; if (r.action) r.action(); else if (!r.num) change(1); render(); });
+      li.addEventListener('click', () => { sel = i; if (r.sub) return enterSub(r); if (r.action) r.action(); else if (!r.num) change(1); render(); });
       list.appendChild(li);
     }
     const s = list.querySelector('.sel'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
@@ -161,6 +235,7 @@ const gameMenu = (() => {
   const numLog = {};
   function change(d) {
     const r = items[sel];
+    if (r.sub) { if (d > 0) enterSub(r); return; }
     if (r.num) {
       const [lo, hi, st] = r.num, v = Math.round(Math.min(hi, Math.max(lo, r.get() + d * st)) / st) * st, nv = +v.toFixed(3);
       if (nv === r.get()) return;
@@ -175,14 +250,14 @@ const gameMenu = (() => {
     if (!r.logs) log('MENU', r.label + ': ' + next[1]);
     render();
   }
-  function activate() { const r = items[sel]; if (r.action) r.action(); else if (!r.num) change(1); if (open) render(); }
+  function activate() { const r = items[sel]; if (r.sub) return enterSub(r); if (r.action) r.action(); else if (!r.num) change(1); if (open) render(); }
   function setOpen(v) {
     if (v === open) return;
     if (v && netIsGuest()) { toast('Only the host can change settings'); return; }   // online guest: no settings (net.js)
     open = v; el.classList.toggle('open', open);
     if (typeof ctxMenu === 'function') ctxMenu(open);   // the build items edit your values and the defender's, whoever has the ball (src/players.js)
-    if (open) { frozenRs = frameInput.rs || null; selIn.fill(0); sel = 0; setTab(lastTab); log('MENU', 'Opened, game paused'); }
-    else { lastTab = tab; log('MENU', 'Closed, game resumed'); canvas.focus(); }
+    if (open) { frozenRs = frameInput.rs || null; subs.length = 0; selIn.fill(0); sel = 0; setTab(lastTab); log('MENU', 'Opened, game paused'); }
+    else { if (subs.length) ({ rows, items, sel } = subs[0]); subs.length = 0; lastTab = tab; log('MENU', 'Closed, game resumed'); canvas.focus(); }
   }
 
   // Keyboard: O opens and closes; with the menu open, arrows or WASD move, Q / E or Tab switch tabs, Enter or Space selects, Escape closes.
@@ -191,7 +266,7 @@ const gameMenu = (() => {
     if (e.code === 'KeyO' && !e.repeat) { setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
-    if (k === 'Escape' || k === 'Backspace') setOpen(false);
+    if (k === 'Escape' || k === 'Backspace') back();
     else if (k === 'ArrowUp' || k === 'KeyW') move(-1);
     else if (k === 'ArrowDown' || k === 'KeyS') move(1);
     else if (k === 'ArrowLeft' || k === 'KeyA') change(-1);
@@ -203,7 +278,7 @@ const gameMenu = (() => {
     if (k !== 'KeyH' && k !== 'KeyL') { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
 
-  // Gamepad: read every frame. Options toggles; with the menu open the d-pad or left stick moves, Cross selects, Circle closes.
+  // Gamepad: read every frame. Options toggles; with the menu open the d-pad or left stick moves, Cross selects, Circle backs out of a sub-menu or closes.
   function pollPad() {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (const g of pads) {
@@ -212,7 +287,7 @@ const gameMenu = (() => {
       const e = {}; for (const n in MENU_PAD) e[n] = edge(n);
       if (e.open) { setOpen(!open); return; }
       if (!open) return;
-      if (e.back) { setOpen(false); return; }
+      if (e.back) { back(); return; }
       if (e.tabL) { setTab(tab - 1); return; }
       if (e.tabR) { setTab(tab + 1); return; }
       if (e.select) { activate(); return; }
