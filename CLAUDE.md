@@ -8,3 +8,8 @@
   (`ponder`, `backlog`, `in progress`, `on hold`). Index: issue #82. Follow `CONTRIBUTING.md`: search
   before filing, file every new ponder or follow-up as an issue, move what you start to `in progress`,
   and close it from the PR with `Closes #N`.
+- **Republishing the play link** (https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA): republish with
+  `publish_files` from up-to-date main (`git fetch origin main` first), sending `index.html`, `css/style.css` and
+  every `src/*.js` at their repo paths, in `replace` mode. Never publish the single-file online build
+  (`dist/zball.html` from `npm run build:online`) as `index.html`: that shipped stale builds. Online play lives on
+  GitHub Pages, which deploys from main automatically, so it needs no republish.
