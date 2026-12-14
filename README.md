@@ -102,7 +102,13 @@ ball: Skipped turns this off.
 
 **Watching bots.** Game menu, Watch bots: On puts a bot on every player, both teams, and the camera follows the
 ball. Games run back to back, the scoreboard calls the teams Blue and Red, and Watch speed runs it at 1x, 2x or 4x.
-Turn it off to play again; your settings come back as they were.
+Turn it off to play again; your settings come back as they were. With Players on 2v2 it is four bots.
+
+**2v2.** Game menu, Players: 1v1, 1v1 + teammate, or 2v2. In 2v2 the teammate and red's second player (orange) are
+full players: whoever has the ball can drive, pass or shoot, and anyone can catch, steal or rebound and play on. Off the
+ball your teammate cuts and spaces (`src/teammate.js`), and the second defender guards them, helps and closes out
+(`src/help.js`). When your teammate has the ball you're off the ball: move with the left stick, and Square calls for it.
+Each defender guards their own player. The bots pass more in 2v2, and more still to a player who just called.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a
@@ -422,6 +428,9 @@ and `MOVE`.
   (`mateMove`, `mateBallContact`): you, the defender and the teammate all block each other, and loose balls
   bounce off the teammate when it can't catch them.
 - `G_PLAYER` in `src/physics.js` is the collision group for player bodies.
+- `src/players.js` binds the four players to roles each possession: `att` (on the ball), `dfn` (guarding it), `off`
+  (the attacking team's other player) and `help` (guarding them). `bindFor(att)` sets up a 2v2 matchup. Red's second
+  player gets their collider only when 2v2 first starts, so 1v1 plays exactly as it did before.
 
 ## Presentation: sound, callouts, arena
 

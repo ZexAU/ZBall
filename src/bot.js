@@ -302,12 +302,15 @@ class Bot {
     }
     // pass (teammate on the floor): when the defender is tight and the teammate is open, give it up and cut
     if (P.mateOn && ctl.state !== 'mate') {
-      const lm = iq.laneMargin(), mx = mate.x - V.p.x, mz = mate.z - V.p.z, md = Math.hypot(mx, mz), tn2 = defBody.translation(), mOpen = !def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5 * lm;
+      const lm = iq.laneMargin(), mx = mate.x - V.p.x, mz = mate.z - V.p.z, md = Math.hypot(mx, mz), tn2 = defBody.translation();
+      // 2v2: open means away from the teammate's own guard (the help defender) too
+      const hp = CTX.help && twoOn() ? CTX.help.h : null, mOpen = (!def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5 * lm) && (!hp || Math.hypot(hp.x - mate.x, hp.z - mate.z) > 1.6 * lm);
       // the passing lane: the defender's body must be well off the line to the teammate (it grabs anything in reach)
       const lx = tn2.x - V.p.x, lz = tn2.z - V.p.z, along = Math.max(0, Math.min(md, (lx * mx + lz * mz) / (md || 1))), off = Math.hypot(lx - mx / (md || 1) * along, lz - mz / (md || 1) * along);
       if (md > 2 && md < P.passRange && mOpen && (!def.on || off > 1.2 * lm)) {
-        const tight = V.dDef < 1.2 ? K.passTight : 0, late = clock < 12 ? -K.passLate : 0;
-        opts.push({ k: 'pass', s: (K.passBase + tight + late) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late } });
+        const tight = V.dDef < 1.2 ? K.passTight : 0, late = clock < 12 ? -K.passLate : 0, called = mate.calledT > simTime - 1.5 ? 0.5 : 0;   // 2v2: a person off the ball called for it
+        const share = twoOn() ? 0.3 : 0;   // 2v2: the teammate is a full player who can score too, so moving the ball is worth more
+        opts.push({ k: 'pass', s: (K.passBase + tight + late + called + share) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late, called, share } });
       }
     }
     if (V.dRim < 4.5 && V.lane < 0.4 && V.speed < 1) opts.push({ k: 'reset', s: K.resetBase * w.patience * (clock > 8 ? 1 : K.resetLate), f: { stuck: 1 } });

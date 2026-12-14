@@ -359,6 +359,17 @@ const SCRIPT = async () => {
     for (let s = 1; s <= 8; s++) { D.play(600, N); snapP('both teams: ' + (s * 5) + ' s'); }
     H1.ctrl = ctrl0; H1.bot = null; H1.botDefends = false; D.A1.botDefends = false;
     D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.P.oppBot = false; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+    // 2v2 (src/players.js, src/help.js): a bot on all four players, half court. Passes are caught by full players who
+    // play on from there, the off-ball defenders guard and help, and whoever wins a loose ball attacks.
+    if (D.teamSizeSet) {
+      for (const p of D.players) { p.ctrl0 = [p.ctrl, p.bot, p.botDefends]; p.ctrl = 'bot'; p.botDefends = true; }
+      D.H1.bot = new D.Bot({ name: 'Home bot' });
+      D.P.oppBot = true; D.P.rulesMode = 'half'; D.P.gameMinutes = 2; D.defSetOn(true, true); D.teamSizeSet(2);
+      snapP('2v2: tip-off');
+      for (let s = 1; s <= 8; s++) { D.play(600, N); snapP('2v2: ' + (s * 5) + ' s'); }
+      for (const p of D.players) { [p.ctrl, p.bot, p.botDefends] = p.ctrl0; delete p.ctrl0; }
+      D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.P.oppBot = false; D.teamSizeSet(1); D.mateSetOn(true, true); D.defSetOn(false, true);
+    }
     // ONE BUILD ON BOTH ENDS: change your build mid-game (as the game menu does) and you defend at that size and jump
     if (D.rolesSwap) {
       const B = { plHeight: D.P.plHeight, plWingspan: D.P.plWingspan, jumpSpeed: D.P.jumpSpeed };

@@ -45,6 +45,7 @@ function applyPlayerSize() {
   body.scale.y = (ph + PR) / (PH + PR);   // scaled, not rebuilt: a new geometry would draw on Math.random (three.js ids) in the browser only
   nose.position.y = ph + PR - 0.5;
   plPH = ph; PLFEET = ph + PR + 0.02;
+  if (typeof CTX !== 'undefined' && CTX.att) { CTX.att.col = playerCol; CTX.att.ph = plPH; CTX.att.feet = PLFEET; }   // the player's record keeps their live collider (src/players.js)
   log('PLAYER', 'Size: ' + P.plHeight.toFixed(2) + ' m tall, ' + P.plWingspan.toFixed(2) + ' m wingspan, standing reach ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m');
 }
 applyPlayerSize();
