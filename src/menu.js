@@ -184,7 +184,7 @@ const COURT_OPTS = [['half', 'Half court'], ['full', 'Full court']];
 const courtRow = { label: 'Court', get: () => titlePick.court, opts: COURT_OPTS, set: v => { titlePick.court = v; },
   desc: () => ({ half: 'One basket. Check the ball at the top after every make and turnover.', full: 'Both baskets, inbounds after makes and turnovers.' })[titlePick.court] };
 const startRow = (label, kind, desc) => ({ label, action: () => titlePlay(kind), desc });
-// 2v2 arrives from its own work: the entry lights up once the game has the team size switch (teamSizeSet).
+// 2v2 is the team size switch (teamSizeSet, src/players.js); the entry is greyed out in a build without it.
 const has2v2 = () => typeof teamSizeSet === 'function';
 // Online play needs WebRTC, which the claude.ai play link's frame blocks (docs/online.md).
 const onlineWhy = () => typeof netEls === 'undefined' || !netEls ? 'This browser cannot play online. ' : window.top !== window.self ? 'Online play needs the GitHub Pages site (zexau.github.io/ZBall), not this framed page. ' : '';
@@ -195,7 +195,7 @@ const TITLE_ROWS = [
     desc: () => 'A game against one bot: you attack, then defend its possessions. Pick the court and how well it reads the game.',
     sub: [courtRow, menuRow('Difficulty'), menuRow('Bot style'), Object.assign({}, menuRow('Game length'), { off: null }),
       startRow('Start game', '1v1', () => 'Tip off: ' + (titlePick.court === 'full' ? 'full' : 'half') + ' court against a ' + ((IQ_LEVELS[iqLevelOf(P.oppIQ)] || {}).label || 'custom') + ' bot.')] },
-  { label: '2v2', val: () => has2v2() ? (titlePick.court === 'full' ? 'Full' : 'Half') + ' court  ›' : 'Soon', off: () => !has2v2(), offWhy: 'Coming soon: both teams fully playable is being built. ',
+  { label: '2v2', val: () => has2v2() ? (titlePick.court === 'full' ? 'Full' : 'Half') + ' court  ›' : 'Soon', off: () => !has2v2(), offWhy: 'Coming soon. ',
     desc: () => 'You and a bot teammate against two bots.',
     sub: [courtRow, menuRow('Difficulty'), Object.assign({}, menuRow('Game length'), { off: null }), startRow('Start game', '2v2', () => 'Tip off: 2v2, ' + (titlePick.court === 'full' ? 'full' : 'half') + ' court.')] },
   { label: 'Watch bots', val: () => (titlePick.court === 'full' ? 'Full' : 'Half') + ' court · ' + titlePick.speed + 'x  ›',
@@ -219,8 +219,8 @@ function titlePlay(kind) {
   if (kind === '2v2' && !has2v2()) return;
   if (watch.on && kind !== 'watch') watchSet(false);
   if (kind === 'free') P.rulesMode = 'off';
-  else if (kind === '1v1') { if (has2v2()) teamSizeSet(1); if (P.mateOn) mateSetOn(false, true); if (!P.defOn) defSetOn(true, true); P.oppBot = true; P.rulesMode = titlePick.court; }
-  else if (kind === '2v2') { P.rulesMode = titlePick.court; teamSizeSet(2); }
+  else if (kind === '1v1') { P.rulesMode = titlePick.court; P.oppBot = true; if (has2v2() && twoOn()) teamSizeSet(1); if (P.mateOn) mateSetOn(false, true); if (!P.defOn) defSetOn(true, true); }
+  else if (kind === '2v2') { P.rulesMode = titlePick.court; P.oppBot = true; if (!P.defOn) defSetOn(true, true); teamSizeSet(2); }
   else if (kind === 'watch') { const was = P.rulesMode; P.rulesMode = titlePick.court; watch.speed = titlePick.speed; if (watch.on) rulesStart(); else { watchSet(true); watch.saved.rulesMode = was; } }
   log('MENU', 'Main menu: ' + ({ free: 'Free play', '1v1': '1v1 vs bot, ' + RULE_MODES[P.rulesMode] + ', ' + ((IQ_LEVELS[iqLevelOf(P.oppIQ)] || {}).label || 'IQ ' + P.oppIQ), '2v2': '2v2, ' + RULE_MODES[P.rulesMode], watch: 'Watch bots, ' + RULE_MODES[P.rulesMode] + ', ' + watch.speed + 'x' })[kind]);
   if (kind === 'free' || kind === '1v1') rulesStart();   // teamSizeSet and watchSet start their own game

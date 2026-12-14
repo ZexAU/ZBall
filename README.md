@@ -67,7 +67,7 @@ admin and test tools only.
 | Options | Open the game menu (pauses the game) |
 
 **Main menu.** The game opens on a main menu that puts the ways to play up front: Free play (practice), 1v1 vs bot
-(half or full court, difficulty Rookie to Hall of Fame, bot style, game length), 2v2 (once both teams are playable),
+(half or full court, difficulty Rookie to Hall of Fame, bot style, game length), 2v2 with bots (court, difficulty),
 Watch bots (court and speed), Play online (host, or join with a code; your friend as teammate or opponent), and your
 Player build, Stats and Settings, which open the game menu's own tabs (Circle comes back). It is the game menu in a
 title mode (`src/menu.js`, `TITLE_ROWS`), so it moves the same way: d-pad or left stick, left / right to change, Cross
