@@ -1,6 +1,6 @@
 # ZBall menu spec: My Player (the player gallery)
 
-Part of the menu spec ([menu-spec.md](menu-spec.md) §7.7, with [menu-spec-play.md](menu-spec-play.md) §4). **DRAFT for CJ's
+Part of the menu spec ([menu-spec.md](menu-spec.md) §7.7, with [menu-spec-play.md](menu-spec-play.md) §4). X
 approval; nothing built yet.** Tags: **[now]** the engine supports it, **[engine]** needs engine work, **[later]** wanted,
 not scheduled. A clickable prototype (not wired to the game) shows the layout; the spec wins where they differ.
 
@@ -91,4 +91,4 @@ A player is stored as the `BUILD_KEYS` values plus name, colour, favourite and P
 - Export / Import format and sharing codes.
 
 ## Change log
-- 2026-12-14: first draft; visual-first layout, collections, Play Now as the Quick Game list (CJ's answers).
+- 2026-12-14: approved by CJ. First draft; visual-first layout, collections, Play Now as the Quick Game list (CJ's answers).
