@@ -108,6 +108,9 @@ const DEFAULTS = {
   followReach: 0.3,     // m the hand pushes out along the ball's launch line as it lets go (for a 1.9 m player)
   followPush: 0.1,      // s that push takes
   followSnap: 0.1,      // m the hand drops at the end of the push: the wrist snapping over
+  shotLandRecover: 0.3, // s a full-height jump shot's landing takes before you move freely (scaled by how high you went)
+  shotLandDrift: 0.08,  // extra s of landing recovery per m/s of drift at landing (a fade or a moving shot lands off balance)
+  shotLandSpeed: 0.25,  // share of top speed at the moment of landing, easing back to full over the recovery
   shotJumpScale: 1,     // jump shot hop as a share of the regular jump (1 = same height as Cross, 0 = set shot)
   shotReleaseAt: 0.85,  // release point as a share of the way up to the top of the hop
   shotCarry: 1,         // extra share of running speed kept on a gathered jumper, on top of the drift caps (1 = caps alone decide)

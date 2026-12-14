@@ -262,5 +262,10 @@ the line. It releases from the standing shoot anchor (about 2.25 m instead of 3.
 with the meter. The make chance is unchanged: `makeChance` reads the spot, not the type, and the make map has a 2.4 m
 release height layer, so the aim still delivers what was rolled.
 
+A jump shot's landing costs a recovery (`shotLandRecover`, `shotLandDrift`, `shotLandSpeed` in the Shooting panel):
+for about 0.3 s after a full-height jump you move at a quarter of top speed, easing back to full, and cannot jump.
+A smaller hop recovers faster, drift at landing (a fade or a moving shot) adds to it. It is the same body for people
+and bots, so nobody can shoot and chase their own miss every time.
+
 Next types to split out, each a new entry plus a line in `pickShotType`: fadeaway (released falling away, more drift
 allowed away from the rim), floater (released rising, short range), hook, step-back, and a pull-up off the dribble.
