@@ -38,7 +38,7 @@ function skelBuild(H, W) {
 // Returns the middle joint and the end point actually reached (T, or the closest point the chain can reach).
 const _v = (x, y, z) => ({ x, y, z });
 const vsub = (p, q) => _v(p.x - q.x, p.y - q.y, p.z - q.z), vadd = (p, q) => _v(p.x + q.x, p.y + q.y, p.z + q.z);
-const vmul = (p, k) => _v(p.x * k, p.y * k, p.z * k), vdot = (p, q) => p.x * q.x + p.y * q.y + p.z * q.z, vlen = p => Math.hypot(p.x, p.y, p.z);
+const vmul = (p, k) => _v(p.x * k, p.y * k, p.z * k), vdot = (p, q) => p.x * q.x + p.y * q.y + p.z * q.z, vlen = p => Math.hypot(p.x, p.y, p.z), vnorm = p => vmul(p, 1 / (vlen(p) || 1e-9));
 const vlerp = (p, q, t) => _v(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t);
 function ik2(S, T, a, b, pole) {
   const d = vsub(T, S), L0 = vlen(d) || 1e-6, u = vmul(d, 1 / L0);
@@ -111,11 +111,19 @@ function skelPose(f) {
       const drop = Math.max(0, f.feetY + k.shY - S.y), most = SKEL_SHRUG * f.H + drop;
       if (short > 0 && dl > 1e-6) S = vadd(S, vmul(d, Math.min(short, most) / dl)); }
     const pole = A['pole' + n] ? dirW(-A['pole' + n].x, A['pole' + n].y, A['pole' + n].z) : vadd(vadd(vmul(tRight, s * 0.7), _v(0, -0.4, 0)), vmul(tFwd, -0.6));   // elbows point back, out and down; a shot's arm points its elbow at the basket
-    const arm = ik2(S, T, k.upper, k.fore + k.hand * 0.5, pole);
-    const fd = vsub(arm.end, arm.mid), fl = vlen(fd) || 1e-6, u = vmul(fd, 1 / fl);
+    let arm = ik2(S, T, k.upper, k.fore + k.hand * 0.5, pole);
+    let fd = vsub(arm.end, arm.mid), fl = vlen(fd) || 1e-6, u = vmul(fd, 1 / fl);
     J['sh' + n] = S; J['elbow' + n] = arm.mid;
     J['wrist' + n] = vadd(arm.mid, vmul(u, k.fore)); J['palm' + n] = arm.end;
     J['tip' + n] = vadd(arm.mid, vmul(u, k.fore + k.hand));
+    // THE WRIST: with a flex angle (radians, + = flexed: the fingers turn toward the front, - = cocked back) the hand hinges at the wrist in the plane of
+    // the forearm and the facing, and the palm stays on the target: the arm is solved to the wrist, a hand's half-length back along the hand.
+    if (A['wflex' + n] != null) {
+      const fx = A['wflex' + n], handDir = (el, wr) => { const f1 = vnorm(vsub(wr, el)), nv = vnorm(vsub(tFwd, vmul(f1, vdot(tFwd, f1)))); return vadd(vmul(f1, Math.cos(fx)), vmul(nv, Math.sin(fx))); };
+      let hd = handDir(arm.mid, arm.end);
+      for (let i = 0; i < 3; i++) { const Wt = vsub(T, vmul(hd, k.hand * 0.5)); arm = ik2(S, Wt, k.upper, k.fore, pole); hd = handDir(arm.mid, arm.end); }
+      J['elbow' + n] = arm.mid; J['wrist' + n] = arm.end; J['palm' + n] = vadd(arm.end, vmul(hd, k.hand * 0.5)); J['tip' + n] = vadd(arm.end, vmul(hd, k.hand));
+    }
   }
   return { J, k };
 }

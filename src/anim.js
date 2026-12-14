@@ -407,18 +407,27 @@ function animStep(who, d, dt) {
   // THE SHOOTING ARM (a shot, before and after the release): the elbow sits under the ball and points at the basket, then extends
   // and the wrist snaps; the guide hand stays on the side of the ball until it leaves, then relaxes. The follow-through hand
   // is held until the shooter lands (the gooseneck).
-  P0.poleL = P0.poleR = null;
+  P0.poleL = P0.poleR = null; P0.wflexL = P0.wflexR = null;
   if (shp) {
     const bs = d.hand > 0 ? -1 : 1, r = P.ballRadius + 0.02;
+    // the guide hand: on the inner side of the ball until it leaves; after the release it stays where it was, comes off to its own side and
+    // holds up (never across the body), and lowers to its side once the shooter lands
+    const gHome = v3(-bs * 0.26 * H, 0.6 * H, 0.1 * H);
+    if (shp.rel < 0 && d.ballHand) { const bh0 = animToLocal(d.ballHand, d.o, d.yaw); S.gLast = v3(bh0.x - bs * r * 1.1, bh0.y + r * 0.6, bh0.z + r * 0.3); S.ftHand = null; }
     if (shp.rel >= 0) {
       if (d.ballHand) S.ftHand = animToLocal(d.ballHand, d.o, d.yaw);
-      const ft = S.ftHand;
+      const ft = S.ftHand, g0 = S.gLast;
       if (ft && (S.air || shp.rel < 0.8)) {
-        const g0 = v3(ft.x - bs * r * 1.1, ft.y + r * 0.6, ft.z + r * 0.3), g1 = v3(bs * 0.26 * H, 0.6 * H, 0.1 * H), f = animSmooth(0, 0.3, shp.rel);
-        const gd = v3(animLerp(g0.x, g1.x, f), animLerp(g0.y, g1.y, f), animLerp(g0.z, g1.z, f));
-        if (bs > 0) { hL = ft; hR = gd; } else { hR = ft; hL = gd; }
+        const o = animSmooth(0, 0.35, shp.rel), gd = g0 ? v3(g0.x - bs * 0.07 * H * o, g0.y - 0.06 * H * o, g0.z) : gHome;   // off to its own side a little, held
+        const lo = S.air ? 0 : animSmooth(0, 0.45, S.landT);   // lowers to the side on landing
+        if (bs > 0) { hL = ft; hR = v3(animLerp(gd.x, gHome.x, lo), animLerp(gd.y, gHome.y, lo), animLerp(gd.z, gHome.z, lo)); }
+        else { hR = ft; hL = v3(animLerp(gd.x, gHome.x, lo), animLerp(gd.y, gHome.y, lo), animLerp(gd.z, gHome.z, lo)); }
       }
-    } else S.ftHand = null;
+    }
+    // the wrist (a hinge at the end of the forearm, in the shot's plane): cocked back as the ball comes up to the set point, flicking
+    // through the release, then snapped over and held (the gooseneck). Included angle = 180 + flex (lab: cocked 144, release 188, snapped 217).
+    const u = shp.u, flex = shp.rel >= 0 ? 0.14 + 0.5 * animSmooth(0, 0.12, shp.rel) : -0.62 * animSmooth(0.15, 0.4, u) * (1 - animSmooth(0.55, 1.0, u)) + 0.14 * animSmooth(0.55, 1.0, u);
+    if (bs > 0) P0.wflexL = flex; else P0.wflexR = flex;
     const pole = v3(0, -1, 0.1);   // the elbow tucks under the ball (forearm near vertical at the set point), not flared out in front
     if (bs > 0) P0.poleL = pole; else P0.poleR = pole;
     const gp = v3(-bs * 0.6, -1, 0.1);   // the guide arm hangs its elbow low and out, the hand on the side of the ball

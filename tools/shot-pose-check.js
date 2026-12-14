@@ -13,10 +13,10 @@ const T = {
   dip:      {   // the first frame of the jump: the lowest the hips get (the dip is shown over the first 0.14 s only, the jump starts on the press)
     knee: [100, 130, 'OR18 min 108 +-9, C22 104-110'], hip: [125, 160, 'OR18 min 151 +-12, C22 129-137'] },
   drive:    { knee: [160, 180, 'OR18 max 172 +-3'], hip: [165, 180, 'OR18 max 180'], tilt: [0, 8, 'COACH body vertical (deg off vertical)'] },
-  set:      { elbow: [55, 100, 'C22 60 +-14; COACH about 90'], shoulder: [55, 100, 'C22 68-82'], ballAbove: [0.05, 0.25, 'COACH ball centre above the head centre (share of height)'],
+  set:      { wrist: [125, 170, 'OR18 minimum 144 +-16 (cocked back)'], guideSide: [-0.03, 0.2, 'COACH guide hand on its own side of the midline (share of height; negative = past the midline)'], elbow: [55, 100, 'C22 60 +-14; COACH about 90'], shoulder: [55, 100, 'C22 68-82'], ballAbove: [0.05, 0.25, 'COACH ball centre above the head centre (share of height)'],
               ballSide: [0.04, 0.22, 'COACH ball on the shooting side, close to the body (share of height)'], ballFwd: [-0.02, 0.2, 'COACH at or ahead of the forehead (share of height)'] },
-  release:  { knee: [160, 180, 'OR18 169 +-4'], hip: [168, 180, 'OR18 178 +-8'], elbow: [125, 175, 'OR18 135 +-8 (max 161); RIG: the release point is fixed, so the arm is longer than lab'], shoulder: [100, 150, 'OR18 119 +-7'] },
-  follow:   { elbow: [150, 180, 'OR18 max 161; held after release'], knee: [150, 180, 'COACH body stays tall in the air'] },
+  release:  { wrist: [172, 205, 'OR18 188 +-11'], guideSide: [-0.03, 0.2, 'COACH guide hand on its own side'], knee: [160, 180, 'OR18 169 +-4'], hip: [168, 180, 'OR18 178 +-8'], elbow: [115, 175, 'OR18 135 +-8 (max 161); RIG: the release point is fixed, so the arm is longer than lab'], shoulder: [100, 150, 'OR18 119 +-7'] },
+  follow:   { wrist: [195, 235, 'OR18 maximum 217 +-16 (snapped over, held)'], guideSide: [-0.03, 0.25, 'COACH guide hand held on its own side'], guideSpeed: [0, 2.5, 'COACH no snap: the guide hand moves at most 2.5 m/s relative to the body in the air after the release'], elbow: [150, 180, 'OR18 max 161; held after release'], knee: [150, 180, 'COACH body stays tall in the air'] },
   land:     { knee: [105, 150, 'COACH knees absorb (no published angle; OR18 landing force 5.6 BW)'] }
 };
 const ang = (a, b, c) => { const u = [a.x - b.x, a.y - b.y, a.z - b.z], v = [c.x - b.x, c.y - b.y, c.z - b.z], d = u[0] * v[0] + u[1] * v[1] + u[2] * v[2], m = Math.hypot(...u) * Math.hypot(...v); return Math.acos(Math.max(-1, Math.min(1, d / m))) * 180 / Math.PI; };
@@ -41,9 +41,10 @@ const ang = (a, b, c) => { const u = [a.x - b.x, a.y - b.y, a.z - b.z], v = [c.x
           const b = ballMesh.position, fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw), rx = -fz * (stance.hand > 0 ? 1 : -1), rz = fx * (stance.hand > 0 ? 1 : -1), H = rec.k.H;
                     out[n] = { t: simTime, J: Object.fromEntries(Object.entries(J).map(([a, p]) => [a, c(p)])), arm, H, ball: c(b), right: { x: rx, z: rz }, fwd: { x: fx, z: fz }, extra };
           if (strip) out[n].img = n; };
-        let t0 = null, marks = null, rel = null, land = null, minKnee = 1e9, landShot = null; const shotsOut = [];
+        const series = []; let t0 = null, marks = null, rel = null, land = null, minKnee = 1e9, landShot = null; const shotsOut = [];
         for (let i = 0; i < 1400; i++) {
           step();
+          if (rec && (ctl.pending && ctl.pending.kind === 'shot' || rel != null)) { const J = rec.J, G = stance.hand > 0 ? 'L' : 'R', fz = Math.cos(pl.yaw), fx = Math.sin(pl.yaw), l = { x: J['palm' + G].x - J.pelvis.x, y: J['palm' + G].y - J.pelvis.y, z: J['palm' + G].z - J.pelvis.z }; series.push({ t: simTime, rel, air: !pl.grounded, l, side: (l.x * -fz + l.z * fx) * (G === 'R' ? 1 : -1) / rec.k.H }); }
           const pd = ctl.pending, lr = ctl.lastRelease;
           if (pd && pd.kind === 'shot') { if (!marks && pd.move) { marks = pd.move.marks; t0 = simTime - pd.t; }
             if (marks) { if (!out.dip) snap('dip'); if (pd.t >= marks.set && !out.set) snap('set'); if (pd.t >= marks.dip + 0.16 && !out.drive) snap('drive'); } }
@@ -52,12 +53,12 @@ const ang = (a, b, c) => { const u = [a.x - b.x, a.y - b.y, a.z - b.z], v = [c.x
           if (strip && rec) { for (const n of want) if (out[n] && out[n].t === simTime) { window.__stripAt = n; } }
           if (strip && window.__stripAt) { const n = window.__stripAt; window.__stripAt = null; await window.__shot(n); }
         }
-        return out;
+        out.__series = series; return out;
       }, { h, cam, strip: !!STRIP });
       shots.push(ev);
       void ev;
     }
-    const ev = shots[0], arm = ev.set ? ev.set.arm : 'R', res = {};
+    const ev = shots[0], arm = ev.set ? ev.set.arm : 'R', res = {}, series = ev.__series; delete ev.__series;
     for (const [n, e] of Object.entries(ev)) {
       const J = e.J, a = arm, m = {};
       const kn = (ang(J.hipL, J.kneeL, J.ankleL) + ang(J.hipR, J.kneeR, J.ankleR)) / 2;
@@ -69,6 +70,14 @@ const ang = (a, b, c) => { const u = [a.x - b.x, a.y - b.y, a.z - b.z], v = [c.x
       m.tilt = ang({ x: J.chest.x - J.pelvis.x, y: J.chest.y - J.pelvis.y, z: J.chest.z - J.pelvis.z }, { x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 });
       const d = { x: e.ball.x - J.head.x, y: e.ball.y - J.head.y, z: e.ball.z - J.head.z };
       m.ballAbove = d.y / e.H; m.ballSide = (d.x * e.right.x + d.z * e.right.z) / e.H; m.ballFwd = (d.x * e.fwd.x + d.z * e.fwd.z) / e.H;
+      // the guide hand's side: lateral place of its palm from the pelvis, positive toward its own side
+      const G = a === 'R' ? 'L' : 'R', gp = J['palm' + G], pm = J.pelvis;
+      m.guideSide = ((gp.x - pm.x) * -e.fwd.z + (gp.z - pm.z) * e.fwd.x) * (G === 'R' ? 1 : -1) / e.H;
+      // the wrist: included angle at the wrist, 180 straight; over 180 = flexed (fingers toward the front), under = cocked back
+      { const sub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y, z: p.z - q.z }), dot = (p, q) => p.x * q.x + p.y * q.y + p.z * q.z, fo = sub(J['wrist' + a], J['elbow' + a]), ha = sub(J['tip' + a], J['wrist' + a]);
+        const fl = Math.hypot(fo.x, fo.y, fo.z), fu = { x: fo.x / fl, y: fo.y / fl, z: fo.z / fl }, hp = { x: ha.x - fu.x * dot(ha, fu), y: ha.y - fu.y * dot(ha, fu), z: ha.z - fu.z * dot(ha, fu) };
+        const dev = 180 - ang(J['elbow' + a], J['wrist' + a], J['tip' + a]); m.wrist = 180 + (dot(hp, { x: e.fwd.x, y: 0, z: e.fwd.z }) >= 0 ? dev : -dev); }
+      if (n === 'follow' && series) { let mx = 0; for (let i = 1; i < series.length; i++) { const A1 = series[i - 1], B1 = series[i]; if (A1.rel == null || !B1.air) continue; const dt = B1.t - A1.t; if (dt > 0) mx = Math.max(mx, Math.hypot(B1.l.x - A1.l.x, B1.l.y - A1.l.y, B1.l.z - A1.l.z) / dt); } m.guideSpeed = mx; }
       res[n] = m;
       for (const [k, [lo, hi, src]] of Object.entries(T[n] || {})) {
         const v = m[k], ok = v >= lo && v <= hi; rows.push([name, n, k, v, lo, hi, ok, src]);
