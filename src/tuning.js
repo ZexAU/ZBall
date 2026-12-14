@@ -282,6 +282,7 @@ const DEFAULTS = {
   foulTouch: 0.04,      // m: bodies closer than two body radii plus this are touching
   foulMinClose: 1.5,    // m/s closing speed at the touch that makes it a foul; slower is incidental contact
   foulBumpSpeed: 4.6,   // m/s: whoever moves into the other at no more than this (a jog) only bumps: bodies push back, no call (shooting fouls excepted)
+  foulHandArm: 0.3,     // m: a contest hand this close to the release that misses the ball hit the shooter's arm: a shooting foul
   foulSetTime: 0.3,     // s the defender must hold a legal guarding position before contact for it to count (a charge)
   foulSetSpeed: 0.5,    // m/s the most a set defender may be moving toward the player (sideways and back are always fine)
   foulJumpSpeed: 1.2,   // m/s a defender in the air may carry toward the player and keep verticality (a little over the 1.0 m/s block lunge, defLunge)

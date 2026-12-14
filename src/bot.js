@@ -46,8 +46,8 @@ class Bot {
     this.crash = opts.crash ?? 1.8;    // m from the rim it follows its own shot in to
     this.crashRate = opts.crashRate ?? 0.35;   // share of its shots it follows in (the rest it watches from where it shot)        // m of extra cushion against a drive at 4 m/s toward the rim
     this.style = opts.style || 'balanced';
-    this.iqSpec = opts.iq ?? 100;
-    this.iqForce = opts.iqForce;       // override of P.iqForce for this bot (tests and tuning)      // basketball IQ (src/botiq.js): a number, a level name, { overall, ...traits }, or 'opp' (the menu's P.oppIQ, read live)
+    this.iqSpec = opts.iq ?? 100;      // basketball IQ (src/botiq.js): a number, a level name, { overall, ...traits }, or 'opp' (the menu's P.oppIQ, read live)
+    this.iqForce = opts.iqForce;       // override of P.iqForce for this bot (tests and tuning)
     this.w = BOT_STYLES[this.style] || BOT_STYLES.balanced;
     this.reset();
   }
