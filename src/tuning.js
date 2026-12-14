@@ -20,6 +20,8 @@ const DEFAULTS = {
   floorSpinFriction: 1.5,// how fast sideways (top-like) spin dies on the floor
   plHeight: 1.9,        // m your height: scales your body, hand heights and reach (anchors are written for 1.9 m)
   plWingspan: 1.98,     // m your wingspan: with height it sets your release point and catch reach
+  plWeight: 95,         // kg your body weight: momentum in a collision, and (with strength) how hard you push (src/contact.js)
+  rateStrength: 60,     // strength rating 0..99: the most force your legs put into a body you are leaning on (src/contact.js)
   jogSpeed: 4.5,        // m/s full stick without R2: a game-pace jog (real guards cruise about 3.5 to 5 m/s)
   sprintSpeed: 7.0,     // m/s full stick with R2 held (NBA top speeds reach about 8 to 9 m/s in the open court)
   sprintAccel: 9,       // m/s² speeding up above jog speed: the top end builds instead of snapping
@@ -257,6 +259,24 @@ const DEFAULTS = {
   iqDefLag: 0.2,        // s a defensive-IQ-0 bot sees the handler later than its reaction time
   iqScout: 1.0,         // m of extra cushion a defensive-IQ-100 bot gives a poor three-point shooter (rating 35) out past 6 m
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
+  // BODY CONTACT (src/contact.js): bodies that touch push each other with forces from weight, strength and stance
+  contactOn: true,      // bodies push each other (off: they only block each other, as before)
+  mateWeight: 95,       // kg the teammate's body weight
+  mateStrength: 60,     // the teammate's strength rating 0..99
+  pushBase: 0.55,       // most push force at strength 0, in body weights (friction-limited legs)
+  pushStrength: 0.65,   // extra push force at strength 99, in body weights
+  pushTau: 0.02,        // s a body takes to bring a pushed pair to the speed it wants (lower: stiffer legs)
+  brace: 3,             // a set body's feet absorb a hit like this many extra body weights (0: pure momentum)
+  pushSprint: 0.4,      // share of push force while sprinting (upright, all momentum)
+  pushJog: 0.75,        // share of push force while jogging or open
+  pushAir: 0,           // share of push force in the air (nothing to push off)
+  boxOut: true,         // rules on: on a shot, the defender finds the nearest opponent and seals them off the glass
+  boxRange: 3,          // m: the defender boxes out an opponent this close when the shot goes up
+  boxZone: 3.5,         // m from the rim: an opponent this close (or running at the rim) is boxed out; farther and still, left alone
+  sealSpeed: 0.5,       // m/s the most a defender steps into an opponent to box them out or front a post-up (more is running into them)
+  boxSit: 0.5,          // m/s a box-out sits back into the opponent (more strength holds it, less gives ground)
+  postRange: 4.5,       // m from the rim: a handler backing in (L2) this close is posted up, and the defender plays them chest to back
+  postHold: 0.3,        // m/s the post defender leans into a handler backing in (holds its ground)
   // FOULS (src/fouls.js, rules on only): judged from the bodies, no dice
   foulsOn: true,        // call fouls with the rules on
   foulTouch: 0.04,      // m: bodies closer than two body radii plus this are touching
@@ -267,7 +287,9 @@ const DEFAULTS = {
   foulJumpSpeed: 1.2,   // m/s a defender in the air may carry toward the player and keep verticality (a little over the 1.0 m/s block lunge, defLunge)
   foulFaceAngle: 90,    // ° a set defender must face the player within this (90: chest or shoulder to them, not the back)
   defAvoidGap: 0.15,    // m the defender keeps clear of a body it runs round (fouls on): it never runs through you
-  botFoulRoom: 0.75,     // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
+  pushFoulSpeed: 1.0,   // m/s: a body in contact moved faster than this by the other's push, against its own wish, is being shoved
+  pushFoulTime: 0.15,   // s the shove has to last to be a push foul (src/contact.js)
+  botFoulRoom: 0.75,    // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
   restrictedArea: 1.22, // m from the rim: a defender inside this arc can't draw a charge
   reachInHand: 0.15,    // m: a poke landing with the ball this close to your dribble hand hits the hand: a reach-in (0 = no reach-ins)
   bonusFouls: 5,        // team fouls from which every defensive foul gives two free throws (0 = no bonus)
@@ -285,8 +307,13 @@ const DEFAULTS = {
   defReaction: 0.2,     // s the defender runs behind: they move to where you were this long ago, and jump this long after your shot starts
   defPreset: 'average', // which build the defender started from (Defender folder): small, average, big, elite
   defHeight: 1.98,      // m defender height: the body the ball can hit
+  defWeight: 98,        // kg defender body weight (src/contact.js)
+  defStrength: 60,      // defender strength rating 0..99 (src/contact.js)
   defWingspan: 2.06,    // m fingertip to fingertip; with height it sets standing reach (0.5 x height + 0.79 x wingspan = 2.62 m)
   defBlock: 50,         // block rating 0..99: a bigger blocking hand (6 to 12 cm) and a stronger contest (x0.5 to x1)
+  defPerim: 50,         // perimeter defence rating 0..99: how strongly L2 keeps a defender you drive in front (defAssist x 0.4 to x1)
+  defAssist: 0.3,       // L2 on defence: share of the stick the stay-in-front assist adds toward the guard spot at full pull (0 = off)
+  defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
   defJumps: 'auto',     // auto: jumps at shots within defBlockRange | always | never (hand up, stays down)
   defArmLean: 0.35,     // m the raised hand reaches out in front of the body
   defVertical: 0.7,     // m defender jump height
@@ -328,4 +355,5 @@ try {
   }
   for (const k in saved) if (k in DEFAULTS) P[k] = saved[k];
 } catch (e) {}
-const save = () => { try { const d = {}; for (const k in DEFAULTS) if (P[k] !== DEFAULTS[k]) d[k] = P[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };
+// V: your build even while the other team has the ball (src/players.js ctxSaveView)
+const save = () => { try { const d = {}, V = typeof ctxSaveView === 'function' ? ctxSaveView() : P; for (const k in DEFAULTS) if (V[k] !== DEFAULTS[k]) d[k] = V[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };

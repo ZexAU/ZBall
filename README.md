@@ -14,6 +14,7 @@ The stance and lateral movement proposal is in [docs/stance-and-movement.md](doc
 How real basketball movement maps onto the procedural animation rig is in [docs/movement-animation.md](docs/movement-animation.md).
 The real-world numbers behind the ball, rim and board (FIBA equipment tests, drag, spin) are in [docs/ball-physics.md](docs/ball-physics.md); `npm run bench` checks them.
 How every player reaches for the ball (rebounds, catches, blocks, pokes) is in [docs/reach.md](docs/reach.md).
+How bodies push each other (box-outs, post-ups, drives, weight and strength, push fouls) is in [docs/contact.md](docs/contact.md).
 Read them before changing how anything plays.
 
 Backlog, ideas and open questions are on the board: [issue #82](https://github.com/zexau/zball/issues/82).
@@ -42,7 +43,7 @@ admin and test tools only.
 |---|---|
 | Left stick | Walk to jog by how far you tilt it, and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
-| L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
+| L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower. Near the rim, backed in to the defender, it is a post-up: back them down (weight and strength decide) |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
 | R2 + right stick near the rim | Dunk (always a dunk attempt, whatever your reach) |
 | Right stick near the rim, driving, no R2 | Layup |
@@ -63,7 +64,7 @@ admin and test tools only.
 | Options | Open the game menu (pauses the game) |
 
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
-build (balanced, sharpshooter, slasher, big, unicorn) and skills (height and wingspan, close, mid-range and three-point
+build (balanced, sharpshooter, slasher, big, unicorn) and skills (height, wingspan, weight and strength, close, mid-range and three-point
 shooting ratings, sprint and jog speed, quickness, jump height), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
 it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. It has four tabs: Menu (resume, rules
 and match options, resets), Player, Opponent and Settings (controls, camera, presentation, screen); L1 / R1 (Q / E
@@ -73,10 +74,16 @@ as the tuning panel, so the two always agree. The tuning panel (H) stays the pla
 
 **Playing the bot.** With the rules on (game menu, Rules: half or full court) and the teammate off, the defender's
 team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend.
-Your left stick moves you (you face the ball handler on your own), Cross jumps at a shot; contests, blocks, pokes and
+Your left stick moves you (you face the ball handler on your own), holding L2 bends your stick a little toward the spot between the
+ball handler and the basket (`defAssist`, scaled by your perimeter defence `defPerim`; it only steers, never speeds you up, so a quick move still
+beats you), Cross jumps at a shot; contests, blocks, pokes and
 grabbing a loose ball work as they do for the defender. Every player keeps their own body and colour all game
 (`src/players.js`): win the ball with a steal or a defensive rebound and you have it, play on. Game menu, Opponent's
 ball: Skipped turns this off.
+
+**Watching bots.** Game menu, Watch bots: On puts a bot on every player, both teams, and the camera follows the
+ball. Games run back to back, the scoreboard calls the teams Blue and Red, and Watch speed runs it at 1x, 2x or 4x.
+Turn it off to play again; your settings come back as they were.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a

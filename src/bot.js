@@ -133,6 +133,16 @@ class Bot {
       if (this.crashT !== tr) { this.crashT = tr; this.crashing = Math.random() < this.crashRate; if (this.crashing) log('BOT', this.name + ': crashes the glass after the shot'); }
       if (!this.crashing) return BOT_NEUTRAL;
       const H = tr.h, dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, want = Math.min(d, this.crash);
+      // boxed out (the defender sealed on its rim side, src/contact.js): spin off the seal, to the side it is already
+      // leaning, aiming past the defender's hip toward the rim
+      if (def.boxing === 'you') {
+        const t = defBody.translation(), sx = t.x - p.x, sz = t.z - p.z, sd = Math.hypot(sx, sz) || 1;
+        if (sd < 1.1) {
+          if (this.spinSide === undefined || this.spinT !== tr) { this.spinT = tr; this.spinSide = (sx * pl.vz - sz * pl.vx) >= 0 ? 1 : -1; log('BOT', this.name + ': boxed out, spins ' + (this.spinSide > 0 ? 'left' : 'right') + ' round the seal'); }
+          const s = this.spinSide, gx = t.x + (sz / sd) * s * 0.9 + sx / sd * 0.3 - p.x, gz = t.z - (sx / sd) * s * 0.9 + sz / sd * 0.3 - p.z;
+          return { ...BOT_NEUTRAL, ...botStick(gx, gz), sprint: false };
+        }
+      }
       const tx = H.x + dx / d * want - p.x, tz = H.z + dz / d * want - p.z, l = Math.hypot(tx, tz);
       return l < 0.3 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.6 + 0.2)), sprint: l > 2 };
     }
@@ -367,18 +377,25 @@ class Bot {
     // drive: the faster they come at the rim, the deeper the guard spot (sag), so a sprint doesn't go straight by
     const H = goalFor(seen.x), hx = H.x - seen.x, hz = H.z - seen.z, hd = Math.hypot(hx, hz) || 1;
     const closing = Math.max(0, (seen.vx * hx + seen.vz * hz) / hd), lead = { x: seen.x + seen.vx * this.react, z: seen.z + seen.vz * this.react };
-    let g = rulesDefChase();
-    if (!g) {
+    // a shot up: box out the nearest opponent; a post-up: chest to their back (src/contact.js). Both mean contact.
+    const box = boxOutSpot(t), post = box ? null : postSpot(lead), seal = box || post;
+    let g = seal ? null : rulesDefChase();
+    if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
+    else if (!g) {
       // scouting (defensive IQ): sag off a poor shooter out past 6 m, crowd a great one
       const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4 + (hd > 6 ? this.iq.scout(shooterRatings(pl).three) : 0));
       g = gd > DEF_GAP ? { x: lead.x + hx / hd * gd, z: lead.z + hz / hd * gd } : defGuardPoint(lead);
     }
-    g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
+    if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
     const dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     let mx = dx, mz = dz, k = Math.min(1, d / 0.45);
     { // with fouls on it never steps into the handler up close (that is a blocking foul): it slides and gives ground instead
       const hx = p.x - t.x, hz = p.z - t.z, hd = Math.hypot(hx, hz), into = d > 1e-6 ? (dx * hx + dz * hz) / (d * (hd || 1)) : 0;
-      if (foulsOn() && hd < P.botFoulRoom && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
+      if (foulsOn() && !seal && hd < P.botFoulRoom && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
+    }
+    if (seal && d > 0.05) {   // into the body at no more than sealSpeed (src/contact.js): as a velocity, then back to a stick
+      const l = Math.hypot(mx, mz) || 1, s = sealLimit(t, box ? box.who : 'you', mx / l * k * P.defSpeed, mz / l * k * P.defSpeed);
+      mx = s.vx; mz = s.vz; k = Math.min(1, Math.hypot(mx, mz) / P.defSpeed);
     }
     const out = { ...BOT_NEUTRAL, ...(d > 0.05 && k > 0.02 ? botStick(mx, mz, k) : {}) };
     // a shot: jump once the reaction time has passed, if it started within block range

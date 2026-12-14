@@ -14,18 +14,18 @@ const STORE_HUD = 'courtPhysics.hudHidden';
 const setHud = show => { $('hud').style.display = show ? '' : 'none'; try { localStorage.setItem(STORE_HUD, show ? '' : '1'); } catch (e) {} };
 try { if (localStorage.getItem(STORE_HUD)) setHud(false); } catch (e) {}
 const menuSync = () => { for (const c of gui.controllersRecursive()) c.updateDisplay(); save(); };
-const buildText = k => { const b = DEF_PRESETS[k]; return b.defHeight.toFixed(2) + ' m tall, ' + b.defWingspan.toFixed(2) + ' m wingspan, ' + Math.round(b.defVertical * 100) + ' cm jump, block ' + b.defBlock + '.'; };
+const buildText = k => { const b = DEF_PRESETS[k]; return b.defHeight.toFixed(2) + ' m tall, ' + b.defWingspan.toFixed(2) + ' m wingspan, ' + b.defWeight + ' kg, strength ' + b.defStrength + ', ' + Math.round(b.defVertical * 100) + ' cm jump, block ' + b.defBlock + ', perimeter defence ' + b.defPerim + '.'; };
 
 // Player builds: one pick sets your skills together; each stays adjustable in the menu and the tuning panel.
 // Only values that change play today.
 const PLAYER_PRESETS = {
-  balanced: { label: 'Balanced', plHeight: 1.90, plWingspan: 1.98, rateClose: 75, rateMid: 75, rateThree: 75, rateDunk: 75, rateHandle: 75, jogSpeed: 4.5, sprintSpeed: 7.0, jumpSpeed: 4.6, accel: 38 },
-  shooter:  { label: 'Sharpshooter', plHeight: 1.93, plWingspan: 1.98, rateClose: 70, rateMid: 88, rateThree: 95, rateDunk: 55, rateHandle: 78, jogSpeed: 4.5, sprintSpeed: 6.8, jumpSpeed: 4.4, accel: 38 },
-  slasher:  { label: 'Slasher', plHeight: 1.96, plWingspan: 2.06, rateClose: 92, rateMid: 70, rateThree: 55, rateDunk: 90, rateHandle: 82, jogSpeed: 4.8, sprintSpeed: 7.8, jumpSpeed: 5.0, accel: 44 },
-  big:      { label: 'Big', plHeight: 2.08, plWingspan: 2.20, rateClose: 90, rateMid: 60, rateThree: 35, rateDunk: 85, rateHandle: 55, jogSpeed: 4.0, sprintSpeed: 6.2, jumpSpeed: 4.3, accel: 30 },
-  unicorn:  { label: 'Unicorn', plHeight: 2.21, plWingspan: 2.40, rateClose: 95, rateMid: 88, rateThree: 87, rateDunk: 92, rateHandle: 80, jogSpeed: 4.6, sprintSpeed: 7.3, jumpSpeed: 5.0, accel: 38 },
+  balanced: { label: 'Balanced', plHeight: 1.90, plWingspan: 1.98, plWeight: 95, rateStrength: 60, rateClose: 75, rateMid: 75, rateThree: 75, rateDunk: 75, rateHandle: 75, jogSpeed: 4.5, sprintSpeed: 7.0, jumpSpeed: 4.6, accel: 38 },
+  shooter:  { label: 'Sharpshooter', plHeight: 1.93, plWingspan: 1.98, plWeight: 90, rateStrength: 45, rateClose: 70, rateMid: 88, rateThree: 95, rateDunk: 55, rateHandle: 78, jogSpeed: 4.5, sprintSpeed: 6.8, jumpSpeed: 4.4, accel: 38 },
+  slasher:  { label: 'Slasher', plHeight: 1.96, plWingspan: 2.06, plWeight: 98, rateStrength: 65, rateClose: 92, rateMid: 70, rateThree: 55, rateDunk: 90, rateHandle: 82, jogSpeed: 4.8, sprintSpeed: 7.8, jumpSpeed: 5.0, accel: 44 },
+  big:      { label: 'Big', plHeight: 2.08, plWingspan: 2.20, plWeight: 116, rateStrength: 85, rateClose: 90, rateMid: 60, rateThree: 35, rateDunk: 85, rateHandle: 55, jogSpeed: 4.0, sprintSpeed: 6.2, jumpSpeed: 4.3, accel: 30 },
+  unicorn:  { label: 'Unicorn', plHeight: 2.21, plWingspan: 2.40, plWeight: 109, rateStrength: 70, rateClose: 95, rateMid: 88, rateThree: 87, rateDunk: 92, rateHandle: 80, jogSpeed: 4.6, sprintSpeed: 7.3, jumpSpeed: 5.0, accel: 38 },
 };
-const PLAYER_KEYS = ['plHeight', 'plWingspan', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'rateHandle', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel'];
+const PLAYER_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'rateHandle', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel'];
 const DECEL_PER_ACCEL = DEFAULTS.decel / DEFAULTS.accel;   // quickness moves speeding up and stopping together
 const setQuick = a => { P.accel = a; P.decel = Math.round(a * DECEL_PER_ACCEL); };
 const playerPresetNow = () => Object.keys(PLAYER_PRESETS).find(k => PLAYER_KEYS.every(n => Math.abs(P[n] - PLAYER_PRESETS[k][n]) < 1e-6)) || 'custom';
@@ -33,8 +33,9 @@ function applyPlayerPreset(k) {
   const b = PLAYER_PRESETS[k]; if (!b) return;
   for (const n of PLAYER_KEYS) P[n] = b[n];
   setQuick(b.accel); applyPlayerSize(); menuSync();
-  log('MENU', 'Player build: ' + b.label + ' (' + b.plHeight + ' m tall, ' + b.plWingspan + ' m wingspan, close ' + b.rateClose + ', mid ' + b.rateMid + ', three ' + b.rateThree + ', dunk ' + b.rateDunk + ', handling ' + b.rateHandle + ', jog ' + b.jogSpeed + ' m/s, sprint ' + b.sprintSpeed + ' m/s, jump ' + jumpCm(b.jumpSpeed) + ' cm, quickness ' + b.accel + ')');
+  log('MENU', 'Player build: ' + b.label + ' (' + b.plHeight + ' m tall, ' + b.plWingspan + ' m wingspan, ' + b.plWeight + ' kg, strength ' + b.rateStrength + ', close ' + b.rateClose + ', mid ' + b.rateMid + ', three ' + b.rateThree + ', dunk ' + b.rateDunk + ', handling ' + b.rateHandle + ', jog ' + b.jogSpeed + ' m/s, sprint ' + b.sprintSpeed + ' m/s, jump ' + jumpCm(b.jumpSpeed) + ' cm, quickness ' + b.accel + ')');
 }
+const bodyPushText = (kg, s) => 'Most push when set: ' + Math.round(kg * P.gravity * (P.pushBase + P.pushStrength * s / 99)) + ' N.';
 const jumpCm = v => Math.round(v * v / (2 * P.gravity) * 100);
 const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is competent: an open green goes in ' + Math.round(P.greenOpen * 100) + '%. Higher also widens your green. Now ' + P[k] + '.';
 
@@ -50,6 +51,9 @@ const MENU_ROWS = [
   { label: 'Shot clock', num: [0, 35, 1], get: () => P.shotClock, set: v => { P.shotClock = v; menuSync(); }, fmt: v => v ? v + ' s' : 'Off', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.shotClock ? 'Get off a shot that hits the rim within ' + P.shotClock + ' s.' : 'No shot clock.' },
   { label: 'Opponent\'s ball', get: () => P.oppBot ? 'bot' : 'skip', opts: [['bot', 'Bot plays it'], ['skip', 'Skipped']], set: v => { P.oppBot = v === 'bot'; menuSync(); }, logs: true,
     off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.oppBot ? (P.mateOn ? 'Only 1v1: with the teammate on, their possessions are still skipped.' : 'The defender\'s team attacks with a bot and you defend: your stick moves you, Cross jumps. Contests and pokes are automatic. A steal or a defensive rebound is yours to play on.') : 'The defender never attacks: its possessions are skipped and the ball comes straight back.' },
+  { label: 'Watch bots', get: () => watch.on, opts: [[false, 'Off'], [true, 'On']], set: v => { watchSet(v); menuSync(); }, logs: true, off: () => net.role !== 'off', offWhy: 'Not while playing online. ',
+    desc: () => watch.on ? 'A bot plays every player, both teams, and the camera follows the ball. Games run back to back. Turn this off to play again.' : 'Sit back: a bot plays every player and you watch.' },
+  { label: 'Watch speed', get: () => watch.speed, opts: [[1, '1x'], [2, '2x'], [4, '4x']], set: v => { watch.speed = v; }, off: () => !watch.on, offWhy: 'Turn on Watch bots to use this. ', desc: () => 'How fast the game runs while you watch.' },
   { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
   { section: 'Practice' },
   { label: 'Reset ball', action: () => { placeBall(1.0, 1.0); toast('Ball reset'); log('BALL', 'Reset requested (menu)'); }, desc: () => 'Puts the ball back in front of you.' },
@@ -57,10 +61,14 @@ const MENU_ROWS = [
   { tab: 'Player' },
   { section: 'Build' },
   { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label]), set: applyPlayerPreset, logs: true,
-    desc: () => ({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Strong close to the basket, slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[playerPresetNow()] || 'Custom: your own mix from the sliders below.' },
+    desc: () => ({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim, light and easy to move.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Heavy and strong: wins box-outs and backs defenders down. Slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[playerPresetNow()] || 'Custom: your own mix from the sliders below.' },
   { section: 'Skills' },
-  { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => { P.plHeight = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Taller means a bigger body, higher hands and a higher release that is harder to block. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
+  { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => { P.plWeight = Math.round(P.plWeight * (v / P.plHeight) ** 2); P.plHeight = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Taller means a bigger body, higher hands and a higher release that is harder to block. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
   { label: 'Wingspan', num: [1.6, 2.5, 0.01], get: () => P.plWingspan, set: v => { P.plWingspan = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Longer arms raise your release point and let you catch wider and higher. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
+  { label: 'Weight', num: [65, 150, 1], get: () => P.plWeight, set: v => { P.plWeight = v; menuSync(); }, fmt: v => v + ' kg',
+    desc: () => 'Body weight. Heavier carries more into a collision and pushes harder (with strength): better box-outs, backdowns and drives through contact, but no faster. Changing height keeps your build (BMI). ' + bodyPushText(P.plWeight, P.rateStrength) },
+  { label: 'Strength', num: [0, 99, 1], get: () => P.rateStrength, set: v => { P.rateStrength = v; menuSync(); }, fmt: v => v,
+    desc: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average. ' + bodyPushText(P.plWeight, P.rateStrength) },
   { label: 'Close shooting', num: [0, 99, 1], get: () => P.rateClose, set: v => { P.rateClose = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') },
   { label: 'Mid-range shooting', num: [0, 99, 1], get: () => P.rateMid, set: v => { P.rateMid = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('from ' + P.closeRange + ' m to the three-point line', 'rateMid') },
   { label: 'Three-pointers', num: [0, 99, 1], get: () => P.rateThree, set: v => { P.rateThree = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('behind the three-point line', 'rateThree') },
