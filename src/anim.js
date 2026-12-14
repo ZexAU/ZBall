@@ -183,22 +183,53 @@ function animStep(who, d, dt) {
   const shotLegs = S.air && !!(S.shotAir || shp);   // in the air for a shot: legs drive to straight, the body stays vertical
   const loadDrop = S.air && S.shotAir ? 0.14 * H * (1 - animSmooth(0, 0.14, S.airT)) : 0;   // the dip: hips start low and the legs extend as the body leaves the floor
 
-  // GAIT: cadence from distance travelled, so a planted foot moves backwards at exactly the body's speed (no skating)
-  const stepLen = Math.max(0.25, (0.45 + 0.24 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);
-  if (d.grounded) S.phase = (S.phase + sp * dt / (2 * stepLen)) % 1;
-  const duty = animLerp(animLerp(0.62, 0.24, animSmooth(1.8, 6.5, sp)), 0.5, S.slide);   // share of a cycle each foot is down
-  const A = Math.min(stepLen * duty, (S.slide > 0.5 ? 0.11 : 0.15) * H) * k;   // half the planted foot's travel
+  // GAIT: the stride wheel advances with distance travelled (a minimum rate gets a start off the mark, a settle rate finishes a
+  // step when the body has stopped). Each foot is then LOCKED in the world while it is in stance and swings to a landing spot
+  // predicted from the velocity, so a planted foot never slides and a turn on the spot is made of steps, not a spin.
+  const stepLen = Math.max(0.25, (0.5 + 0.2 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);
+  const duty = sp < 0.35 ? 0.62 : Math.min(animLerp(animLerp(0.62, 0.28, animSmooth(2, 7, sp)), 0.5, S.slide), 0.58 * H / (2 * stepLen));   // share of a cycle each foot is down (a stance never covers more than a leg can)
+  if (d.grounded) {
+    if (sp > 0.35) S.phase = (S.phase + Math.max(sp / (2 * stepLen), 1.0 * animSmooth(0.35, 1.2, sp)) * dt) % 1;
+    else if ((S.phase % 0.5) >= duty - 0.5) S.phase = (S.phase + dt / 0.9) % 1;   // finish the step in progress: both feet down
+  }
   const lift = (0.04 + 0.035 * Math.min(sp, 7)) * sc * (1 - 0.6 * S.slide) * k;
   const width = animLerp(0.07, 0.16, Math.max(S.crouch, S.slide)) * H * (1 - 0.25 * k * (1 - S.slide));   // feet narrow when running
   const ankle = 0;
   const hbc = Math.cos(S.hipBase), hbs = Math.sin(S.hipBase);   // the feet sit either side of the hips, which may be turned
-  const foot = (side, off) => {   // side +1 left, -1 right
-    const ph = (S.phase + off) % 1;
-    let along, up;
-    if (ph < duty) { const t = ph / duty; along = A * (1 - 2 * t); up = 0; }
-    else { const t = (ph - duty) / (1 - duty); along = -A + 2 * A * animSmooth(0, 1, t); up = lift * Math.sin(Math.PI * Math.pow(t, 0.75)); }
-    return v3(side * width * hbc + dirx * along, ankle + up, -side * width * hbs + dirz * along + 0.02 * H);
-  };
+  const wdir = sp > 0.3 ? (() => { const m = Math.hypot(d.vx, d.vz) || 1; return { x: d.vx / m, z: d.vz / m }; })() : { x: 0, z: 0 };
+  const stanceD = 2 * stepLen * duty;                                   // the distance the body covers while one foot is down
+  const homeLocal = side => v3(side * width * hbc, 0, -side * width * hbs + 0.02 * H);
+  if (!S.fw || S.air) {                                                 // (re)start: both feet down under the hips
+    S.fw = [1, -1].map(sd => ({ side: sd, st: 'stance', w: animToWorld(homeLocal(sd), d.o, d.yaw), from: null, wasSwing: false }));
+  }
+  const rate = Math.max(sp / (2 * stepLen), 1e-3);
+  const feet = S.fw.map((F, i) => {
+    const ph = (S.phase + (i ? 0.5 : 0)) % 1, swing = ph >= duty;
+    // where this foot will land: the body's place at touchdown, plus half a stance ahead of it along the travel direction
+    const tl = Math.max(0, (1 - ph) / (sp > 0.35 ? Math.max(rate, 1.0) : 1 / 0.9)), hl = homeLocal(F.side);
+    const loc = v3(hl.x + dirx * 0.42 * stanceD, 0, hl.z + dirz * 0.42 * stanceD);   // lands a little ahead of the hips, leaves further behind
+    const tw = animToWorld(loc, d.o, d.yaw); tw.x += d.vx * tl; tw.z += d.vz * tl;
+    if (swing && !F.wasSwing) F.from = { x: F.w.x, z: F.w.z };
+    if (swing) {
+      const t = (ph - duty) / (1 - duty), e = animSmooth(0, 1, t);
+      F.w = { x: F.from.x + (tw.x - F.from.x) * e, z: F.from.z + (tw.z - F.from.z) * e, y: lift * Math.sin(Math.PI * Math.pow(t, 0.75)) };
+    } else {
+      F.w = { x: F.w.x, z: F.w.z, y: 0 };
+      // a stance foot that the body has outrun by more than a leg can reach is dragged along rather than stretched
+      const lf = animToLocal(F.w, d.o, d.yaw), r = Math.hypot(lf.x - F.side * width, lf.z), lim = 0.5 * H;
+      if (r > lim) { F.w.x = d.o.x + (F.w.x - d.o.x) * lim / r; F.w.z = d.o.z + (F.w.z - d.o.z) * lim / r; }
+    }
+    F.wasSwing = swing; F.st = swing ? 'swing' : 'stance';
+    return F;
+  });
+  // standing, with a foot left out of place (the body has turned): step it back under the hips
+  if (sp <= 0.35 && d.grounded && !S.plant && (S.phase % 0.5) < duty - 0.5 && !(d.pivot)) {
+    let worst = -1, wd = 0.16 * H;
+    feet.forEach((F, i) => { const l = animToLocal(F.w, d.o, d.yaw), h = homeLocal(F.side), dv = Math.hypot(l.x - h.x, l.z - h.z); if (dv > wd) { wd = dv; worst = i; } });
+    if (worst >= 0) S.phase = worst === 0 ? duty : (duty + 0.5) % 1;
+  }
+  // the foot that is far behind the hips rolls onto its toes: the heel comes up, as in a real push-off, so the leg need not stretch
+  const footAt = F => { const l = animToLocal(F.w, d.o, d.yaw), heel = F.st === 'stance' ? 0.6 * Math.max(0, -l.z - 0.2 * H) * k : 0; return v3(l.x, ankle + (F.w.y || 0) + heel, l.z); };
   // SLIDE TO CROSSOVER (4.1): the first step out of a slide is the trail leg crossing in front, so it becomes the next swing foot
   if (!wasCross && S.cross > 0.5 && S.slide > 0.05) { const trail = dirx > 0 ? -1 : 1; S.phase = trail > 0 ? duty : (duty + 0.5) % 1; S.kick = true; }
   // PLANT AND CUT (2.6) and SLIDE REVERSAL (4.3): when the sim plants the feet (plantT), or a slide changes direction, the
@@ -223,7 +254,7 @@ function animStep(who, d, dt) {
       S.plant = null; S.kick = true;
     } else plantW = animSmooth(0, 0.05, pt.t);
   }
-  let fL = foot(1, 0), fR = foot(-1, 0.5);
+  let fL = footAt(feet[0]), fR = footAt(feet[1]);
   if (S.plant) { const f = animToLocal(S.plant.w, d.o, d.yaw); f.y = 0; if (S.plant.side > 0) fL = f; else fR = f; }
   // PIVOT FOOT (2.8, src/pivot.js): the planted foot is drawn where the sim put it and stays there, whatever the body
   // does (it only rolls its heel a little while the body turns over it). The free foot STEPS: it stays down until the body
@@ -293,7 +324,7 @@ function animStep(who, d, dt) {
   { const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
     const L = (kb.thigh + kb.shin) * 0.97;
     for (const [f, side] of [[fL, 1], [fR, -1]]) {
-      if (f.y > 0.02 * H || S.air) continue;
+      if (S.air) continue;
       const hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz;
       P0.pelvis.y = Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2)));
     } }
