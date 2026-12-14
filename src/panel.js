@@ -330,6 +330,17 @@ add(fRu, 'defPassGrace', 0, 1, 0.01, 'Pass grace (s)', 'After a pass leaves the 
 add(fRu, 'botTiming', 0, 0.12, 0.005, 'Bot shot timing spread (s)', 'How far the bots\' shot release lands from the green\'s centre, on average. Smaller makes them better shooters, so they take more threes.');
 add(fRu, 'defSecureDelay', 0, 1, 0.01, 'Defender grab delay (s)', 'After the defender deflects or blocks the ball, it needs this long before it can grab it.');
 fRu.add({ go: () => rulesStart() }, 'go').name('New game');
+const fIq = gui.addFolder('Bot IQ').close();
+add(fIq, 'oppIQ', 0, 100, 1, 'Opponent IQ (difficulty)', 'How well the opponent bot reads the game, 0 to 100, separate from its ratings: its shot selection, how well it knows its own shooting, reads of your defence, the shot clock and decision noise. Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100.');
+add(fIq, 'botDecide', 0, 0.6, 0.01, 'Bot decision time (s)', 'Every bot, whatever its IQ: once something else becomes the better option, it keeps doing what it was doing for about this long (±30%) before it switches, like a person noticing and reacting. 0 is frame-perfect.');
+add(fIq, 'iqEgo', 0, 40, 1, 'Ego at IQ 0 (rating points)', 'How many rating points a bot with no shot IQ thinks its shooting is better than it is. It shrinks with shot IQ and is gone at 100.');
+add(fIq, 'iqSelfSpread', 0, 30, 1, 'Self-knowledge error at IQ 0', 'Random error (rating points) in what a bot with no shot IQ believes about each of its shooting ratings, drawn once per bot.');
+add(fIq, 'iqForce', 0, 1, 0.05, 'Smart bots don\'t force it', 'A bot gives a small bonus to the kind of shot it went looking for (a three, a pull-up). With full shot IQ it drops that bonus as the defender\'s hand gets up, so it doesn\'t force its planned shot over a contest. 0: every bot forces it.');
+add(fIq, 'iqNoise', 0, 1, 0.01, 'Decision noise at IQ 0', 'Spread of the random error a bot with no poise adds to each option\'s score (in expected points). Close calls go wrong more often.');
+add(fIq, 'iqReadLag', 0, 1, 0.01, 'Read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no reads sees the defender move.');
+add(fIq, 'iqDecideLag', 0, 1, 0.01, 'Extra decision time at IQ 0 (s)', 'How much longer than the decision time a bot with no reads takes to switch to a better option.');
+add(fIq, 'iqDefLag', 0, 1, 0.01, 'Defensive read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no defensive IQ sees the ball handler move and jumps at shots.');
+add(fIq, 'iqScout', 0, 3, 0.05, 'Scouting cushion (m)', 'Extra room a bot with full defensive IQ gives a poor three-point shooter out past 6 m (it crowds a great one a little). Scales down with defensive IQ.');
 const fFo = gui.addFolder('Fouls').close();
 fFo.add(P, 'foulsOn').name('Call fouls').onFinishChange(v => { log('TUNE', 'Fouls: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'With the rules on, body contact and pokes are judged and fouls called. Free play never calls fouls.';
 add(fFo, 'foulTouch', 0, 0.2, 0.005, 'Touching gap (m)', 'Bodies closer than two body radii plus this are touching. The judgement happens the moment they first touch.');
