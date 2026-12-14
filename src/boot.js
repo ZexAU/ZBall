@@ -22,9 +22,10 @@ log('SYS', 'Physics engine ready in ' + Math.round(performance.now() - t0init) +
 
 // All files download in parallel; async = false keeps them running in list order.
 const base = new URL('./', import.meta.url);
+base.search = new URL(import.meta.url).search;
 for (const name of FILES) {
   const s = document.createElement('script');
-  s.src = new URL(name + '.js', base).href;
+  s.src = new URL(name + '.js', base).href + base.search; // carries the deploy's ?v= so every file comes from one build
   s.async = false;
   s.onerror = () => log('ERROR', 'Could not load src/' + name + '.js');
   document.body.appendChild(s);
