@@ -8,7 +8,7 @@ reproduce asks CJ for a bug log first, and does not ship a guessed fix without o
 
 1. **Mark it** the instant it happens: **touchpad click**, or **both sticks clicked in** (L3 + R3). On the keyboard,
    **N**. A toast says "Marked for the bug log". Keep playing. Online, a mark on either screen marks both.
-2. **Export it** whenever you like: game menu, **Export bug log**. A guest has no game menu, so the same button is
+2. **Export it** whenever you like: game menu, **Tools**, **Export bug log**. A guest has no game menu, so the same button is
    also in the online panel (Play online, bottom middle) and the session log (L). **Shift+N** works everywhere.
    The browser saves `zball-buglog-DATE-TIME.json.gz` (`.json` on the claude.ai play link). Drop that file in the chat and say what you saw.
 
