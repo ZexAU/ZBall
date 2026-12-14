@@ -50,7 +50,7 @@ and cannot), **C** untidy.
 | 14 | B | **No game-over / rematch screen** in the spec of the flow (to verify what happens at the final horn). | n/a |
 | 15 | B | **Picks are not remembered.** `setup` is a module variable; reload and everything resets (type, size, court, speed). | `setup` |
 | 16 | C | **"Builds" is a forced step but is optional and mixed:** your ratings (long category list), the opponent bot, and the defender in one screen. Most games never touch it. The same list is also "My player" on the main menu. | `buildsRows` |
-| 17 | C | **Duplicated entries:** Stats is on the main menu and in Tools; Practice items (Reset ball, Reset score) live under Tools in a game with Free play; "Live stats" is a Tools row but is a game option. | `TITLE_ROOT`, `toolsRows` |
+| 17 | C | **Duplicated entries:** Stats is on the main menu and in Tools; Practice items (Reset ball) live under Tools in a game with Free play; "Live stats" is a Tools row but is a game option. | `TITLE_ROOT`, `toolsRows` |
 | 18 | C | **Leftover wording:** "Stats: Soon" on the main menu for a feature that exists; "Versus bots" game type that also means "versus friend"; "Speed" under Rules; "Game" used for the game type and as a section name. | `TITLE_ROOT`, `playersStep` |
 | 19 | C | **`Opponent` row disabled in Free play** with "set on the Builds screen" — the defender is not an opponent in the flow's vocabulary. Practice has no concept of what it is practising against. | `playersStep` |
 | 20 | C | **Shot mode and Camera under "Controls and camera"** while Callouts/Shake sit in "Display": a gameplay setting (shot mode) is filed with presentation. | `SETTINGS_SUBS` |
@@ -299,15 +299,15 @@ collections (Play Now, MyZBall, defaults, ranked later), a Details menu and a cr
 ### 7.8 Settings and Tools
 Settings (live, same in every context, available to guests): Controls (Shot mode, Camera, Controls help), Sound (Sound,
 Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Stats box, Menu background game).
-Tools: Export bug log, Live stats mode, Tuning panel (hidden for guests), **Animations** (the animation viewer, `src/animview.js`: a list of every move down the left, a scripted bot performs the picked one live, in free play or, for pivots, free throws, box-outs and post-ups, with the rules on and the game's own teammate and defender staged; camera (right stick or right-click drag orbits it), every player the standard 1.9 m body whatever My Player is, 0.1x to 1x speed, pause, step, loop, restart and a Readout toggle (I, or Options on the pad; off by default) along the bottom; from a game it asks first because it replaces the game; offline only; never remembered across reloads), Stats shortcut removed (Stats is on Main and in the pause
-menu only), Practice items (Reset ball, Reset score) move to the Practice pause menu.
+Tools: Export bug log, Live stats mode, Tuning panel (hidden for guests), **Animations** (the animation viewer, `src/animview.js`: a list of every move down the left, a scripted bot performs the picked one live, in free play or, for pivots, free throws, box-outs and post-ups, with the rules on and the game's own teammate and defender staged; camera (right stick or right-click drag orbits it), every player the standard 1.9 m body whatever My Player is, 0.1x to 1x speed, pause, step, loop, restart and a Readout toggle (a scenario that misses its move restarts itself, up to 4 tries) (I, or Options on the pad; off by default) along the bottom; from a game it asks first because it replaces the game; offline only; never remembered across reloads), Stats shortcut removed (Stats is on Main and in the pause
+menu only), Practice items (Reset ball) move to the Practice pause menu.
 
 ### 7.9 Pause menus (one per context)
 
 | Context | Rows (in order) |
 |---|---|
 | **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · My Player › · Settings › · Tools › · Quit to main menu (confirm: "Leave this game?") |
-| **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · Reset score · My Player › · Settings › · Tools › · Quit to main menu |
+| **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · My Player › · Settings › · Tools › · Quit to main menu |
 | **Watch Bots** (including a stepped-into background game) | Resume · Speed · Live stats · Watch setup › (Apply and restart) · Settings › · Tools › · Back to main menu (the game keeps running behind it) |
 | **Online, host** | Resume (starts the countdown, §7.11) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Settings › · Tools › · Leave game |
 | **Online, guest** | Settings › · Leave game (no Resume: the host resumes for everyone). A guest has no pause button: the host's pause opens this menu for them (§7.11). (No Game setup, no tuning panel. Fixes audit #9 and #10.) |

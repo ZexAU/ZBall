@@ -128,7 +128,6 @@ const MENU_ROWS = [
   { label: 'Stats', action: () => gameMenu.viaStats(), desc: () => 'Every game you finish is kept: shot charts, box scores, comparisons by build and difficulty, trends. Circle or Esc comes back here.' },
   { section: 'Practice' },
   { label: 'Reset ball', action: () => { placeBall(1.0, 1.0); toast('Ball reset'); log('BALL', 'Reset requested (menu)'); }, desc: () => 'Puts the ball back in front of you.' },
-  { label: 'Reset score', action: () => { score.makes = score.att = score.streak = 0; updateScore(); log('SHOT', 'Score reset (menu)'); toast('Score reset'); }, desc: () => 'Clears the makes and attempts counter.' },
   { section: 'Build' },
   { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label + (presetOverall(k) > DEFAULTS.buildCap ? ' (special)' : '')]), set: applyPlayerPreset, logs: true,
     desc: () => { const k = playerPresetNow(), o = buildOverall().overall, special = buildCapOn() && o > P.buildCap ? ' A special: over the ' + P.buildCap + ' cap.' : '';
@@ -299,7 +298,7 @@ const setupRow = (label, mode) => ({ label, val: () => '›', head: label, custo
 const PAUSE_ROWS = {
   quick: () => [menuRow('Resume'), Object.assign({}, menuRow('New game'), { label: 'Restart game' }), setupRow('Game setup', 'quick'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
   practice: () => [menuRow('Resume'), { label: 'Teammate', get: () => P.mateOn, opts: [[false, 'None'], [true, 'On']], set: v => { mateSetOn(v); menuSync(); } },
-    menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots'), menuRow('Reset ball'), menuRow('Reset score'),
+    menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots'), menuRow('Reset ball'),
     { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
   watch: () => [menuRow('Resume'), menuRow('Watch speed'), menuRow('Live stats'), setupRow('Watch setup', 'watch'), { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, { label: 'Back to main menu', action: () => gameMenu.toTitle() }],
   host: () => [menuRow('Resume'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],

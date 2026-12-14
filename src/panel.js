@@ -196,7 +196,6 @@ add(fH, 'boardBounce', 0, 1.2, 0.01, 'Board bounciness', 'Multiplied with the ba
 add(fH, 'boardGrip', 0, 1.5, 0.01, 'Board grip', 'Friction on the glass. Higher lets backspin bite on bank shots.', applyHoopMaterials);
 add(fH, 'netDrag', 0, 20, 0.1, 'Net drag', 'How much the net slows a ball dropping through.');
 add(fH, 'rimFlex', 0, 3, 0.05, 'Rim flex (visual)', 'How much the rim dips when hit.');
-fH.add({ reset: () => { score.makes = score.att = score.streak = 0; updateScore(); log('SHOT', 'Score reset'); } }, 'reset').name('Reset make counter');
 const fST = gui.addFolder('Shot stats');
 fST.add(P, 'shotStats').name('Shot stats on').onFinishChange(v => { log('TUNE', 'Shot stats: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: every shot rolls its make chance (range, rating, meter, contest, drift) and the aim is picked so the real flight does what was rolled. Off: the older system, where the meter quality spreads the aim.';
 add(fST, 'rateClose', 0, 99, 1, 'Your close rating', 'Your shooting rating under ' + DEFAULTS.closeRange + ' m. 75 is competent: an open green goes in 95%. Also widens or narrows your green.');
