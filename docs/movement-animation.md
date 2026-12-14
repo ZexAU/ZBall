@@ -405,6 +405,11 @@ sliders.
 | Plant | `pl.plantT` and the `STANCE` "Plant:" log | plant overlay |
 | Ball | `ctl.state`, `stance.hand`, `ctl.move`, the hand anchors | arms, crossovers |
 | Height | `P.height` | leg length scaling |
+| Hand targets | `handTargets(who)` in `src/reach.js` | reach, catch, block and poke arms |
+
+The stick skeleton in `src/skeleton.js` already provides proportions (`skelBuild`), two-bone IK
+(`ik2`), the hand target priority and a simple stride (`skelGait`). This part is the recipe for
+growing that stride into the full locomotion layer.
 
 Derived each frame: speed; local velocity in the facing frame (forward and side components);
 the angle between facing and travel; acceleration from the change of velocity, filtered (3.6);
@@ -587,6 +592,10 @@ straight into a slide skips the recovery and goes to stance height.
 ---
 
 ## Part 5. Notes for the reach-for-ball state
+
+The reach state is built: see [reach.md](reach.md). `handTargets(who)` in `src/reach.js` gives each
+palm target and a weight, and `src/skeleton.js` already solves the arms to it with `ik2`. The notes
+below are about how the *rest of the body* can follow a reach, which the skeleton does not do yet.
 
 - Reaching is a whole-body chain: the hand target goes first, then the elbow straightens, then
   the shoulder protracts (about 5 to 8 cm), then the trunk leans and rotates toward the ball, and

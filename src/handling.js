@@ -103,7 +103,10 @@ function stepBallControl(dt) {
       const d = Math.hypot(b.x - p.x, b.z - p.z) - PR, hgt = b.y - (p.y - PLFEET), rs = plReachScale();
       const inc = ctl.incoming && simTime - ctl.incoming.t < 3;
       const reach = (inc ? Math.max(P.pickupRange, P.mateCatch - PR) : P.pickupRange) * rs, top = (inc ? 2.3 : P.pickupHeight) * rs;   // longer arms catch wider and higher
-      if (d <= reach && hgt < top && hgt > -0.3) {
+      const hands = !(d <= reach && hgt < top && hgt > -0.3) && reachCanSecure('you');   // high balls: the hands go up and get it (src/reach.js)
+      if (hands || (d <= reach && hgt < top && hgt > -0.3)) {
+        if (hands) { setState('held', reachSecured('you')); ctl.incoming = null; return; }
+        reaches.you = null;
         setState('held', (inc ? 'caught pass, intent ' + (Math.hypot(frameInput.x, frameInput.y) > 0.2 ? 'continue' : 'set') + ', moving ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s, ' : 'auto pickup ') + Math.max(0, d).toFixed(2) + ' m away, ball ' + hgt.toFixed(2) + ' m high');
         ctl.incoming = null; return;
       }
