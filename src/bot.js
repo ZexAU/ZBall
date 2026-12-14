@@ -26,6 +26,13 @@ const BOT_STYLES = {
   gunner:   { shoot: 1.25, drive: 0.85, three: 1.2, attack: 1, patience: 0.7 },
   slasher:  { shoot: 0.85, drive: 1.3, three: 0.8, attack: 1, patience: 1 },
 };
+// A point kept inside the lines by P.botLineRoom (rules on; in half court the half-court line counts too), so a bot
+// chasing a loose ball stops at the line instead of stepping out with it.
+function botInBounds(x, z) {
+  if (!rules.on) return { x, z };
+  const m = P.botLineRoom, lo = rules.mode === 'half' ? m : -COURT_X + m;
+  return { x: Math.max(lo, Math.min(COURT_X - m, x)), z: Math.max(-COURT_Z + m, Math.min(COURT_Z - m, z)) };
+}
 // World direction -> left stick (x right, y forward), relative to the camera like a person's stick.
 function botStick(wx, wz, k = 1) {
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
@@ -130,9 +137,30 @@ class Bot {
   rebound() {
     const tr = track, b = ballBody.translation(), v = ballBody.linvel(), p = playerBody.translation();
     if (tr && tr.kind === 'shot' && !tr.rim && !tr.board) {
-      if (this.crashT !== tr) { this.crashT = tr; this.crashing = Math.random() < this.crashRate; if (this.crashing) log('BOT', this.name + ': crashes the glass after the shot'); }
-      if (!this.crashing) return BOT_NEUTRAL;
-      const H = tr.h, dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, want = Math.min(d, this.crash);
+      // THE SHOT IS UP. It reads the shot from the release, a reaction and decision time late (more for low reads), then
+      // either crashes or gets back. A smart shooter crashes short shots and gets back after long ones, and crashes to
+      // where the rebound is likely to land: long shots bounce long, angled ones to the weak side. A low-IQ one crashes
+      // at its usual rate, straight at the rim.
+      const iq = this.iq, sk = 1 - iq.g.reads, H = tr.h;
+      if (this.crashT !== tr) {
+        this.crashT = tr;
+        const dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+        const rate = this.crashRate + sk * P.iqCrashRead * ((d < 4.5 ? 0.7 : 0.15) - this.crashRate);
+        this.crashing = Math.random() < rate;
+        this.flightGo = tr.t0 + this.react + P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag();
+        // the likely rebound: about 0.4 of the shot's distance out (1.5 to 3.5 m), mirrored toward the weak side
+        const wl = Math.hypot(ux, uz * 0.6) || 1, far = Math.max(1.5, Math.min(3.5, 0.4 * d)), k = sk * P.iqCrashRead;
+        const rx = ux / wl * far, rz = -uz * 0.6 / wl * far, nx = ux * Math.min(d, this.crash), nz = uz * Math.min(d, this.crash);
+        this.crashTo = { x: H.x + nx + (rx - nx) * k, z: H.z + nz + (rz - nz) * k };
+        // getting back: half court, to the top of the key area; full court, to just past half court toward its own end
+        this.backTo = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
+        log('BOT', this.name + ': shot up from ' + d.toFixed(1) + ' m: ' + (this.crashing ? 'crashes the glass to ' + Math.hypot(this.crashTo.x - H.x, this.crashTo.z - H.z).toFixed(1) + ' m off the rim' : 'gets back') + ', moving in ' + ((this.flightGo - simTime) * 1000).toFixed(0) + ' ms');
+      }
+      if (simTime < this.flightGo) return BOT_NEUTRAL;
+      if (!this.crashing) {
+        const tx = this.backTo.x - p.x, tz = this.backTo.z - p.z, l = Math.hypot(tx, tz);
+        return l < 0.4 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.8 + 0.2)), sprint: rules.mode === 'full' && l > 3 };
+      }
       // boxed out (the defender sealed on its rim side, src/contact.js): spin off the seal, to the side it is already
       // leaning, aiming past the defender's hip toward the rim
       if (def.boxing === 'you') {
@@ -143,7 +171,7 @@ class Bot {
           return { ...BOT_NEUTRAL, ...botStick(gx, gz), sprint: false };
         }
       }
-      const tx = H.x + dx / d * want - p.x, tz = H.z + dz / d * want - p.z, l = Math.hypot(tx, tz);
+      const tx = this.crashTo.x - p.x, tz = this.crashTo.z - p.z, l = Math.hypot(tx, tz);
       return l < 0.3 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.6 + 0.2)), sprint: l > 2 };
     }
     const g = P.gravity, reach = 0.5 * P.plHeight + 0.79 * P.plWingspan, hop = P.jumpSpeed * P.jumpSpeed / (2 * g);
@@ -151,7 +179,8 @@ class Bot {
     let t = 0.2;
     const top = reach + hop * 0.8;
     if (b.y > top && v.y * v.y + 2 * g * (b.y - top) > 0) t = Math.max(0.2, (v.y + Math.sqrt(v.y * v.y + 2 * g * (b.y - top))) / g);
-    const tx = b.x + v.x * t - p.x, tz = b.z + v.z * t - p.z, l = Math.hypot(tx, tz);
+    // chase it only as far as the lines: a ball bouncing out is let go (a body over a line with it is a turnover)
+    const to = botInBounds(b.x + v.x * t, b.z + v.z * t), tx = to.x - p.x, tz = to.z - p.z, l = Math.hypot(tx, tz);
     const out = l < 0.2 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz), sprint: l > 1 };
     // jump: 0.3 s from now the ball is over the hands' reach, inside a jump, and close
     const T = 0.3, qy = b.y + v.y * T - 0.5 * g * T * T, qx = b.x + v.x * T - (p.x + pl.vx * T), qz = b.z + v.z * T - (p.z + pl.vz * T);
@@ -195,7 +224,7 @@ class Bot {
     // what it believes about its own shooting (IQ: low shot IQ overrates itself)
     const R = shooterRelease(pl), rt = this.iq.ratings(shooterRatings(pl));
     const ch = makeChance({ dist, three, ratings: rt, contest: c, meter: { result: 'green' } }, P).p;
-    const sd = Math.max(0.005, this.iq.timingSd(this.timingSd)), half = (R.size * R.fill) / 2, pGreen = botErf(half / (sd * Math.SQRT2));
+    const sd = Math.max(0.005, this.iq.timingSd(this.iq.execSd(this.timingSd))), half = (R.size * R.fill) / 2, pGreen = botErf(half / (sd * Math.SQRT2));
     // off the green: how far off on average (a normal's tail beyond the green's edge), as the meter grades it
     const bad = Math.min(1, Math.max(0.02, (0.8 * sd + 0.4 * sd - half * 0.5) / (P.meterFalloff * R.fill)));
     const off = makeChance({ dist, three, ratings: rt, contest: c, meter: { result: 'late', bad } }, P).p;
@@ -347,7 +376,7 @@ class Bot {
   // The shot: hold the right stick for the green's centre plus the timing error. A finish is a short tap while driving.
   startShot(V, dunk) {
     const R = shooterRelease(pl), finish = dunk || (P.finishOn && V.dRim <= P.layupRange && V.closing >= P.layupMinClosing);
-    const target = R.fill * R.at, hold = finish ? P.flickWindow + 0.05 : Math.max(0.05, target + botGauss() * this.timingSd);
+    const target = R.fill * R.at, hold = finish ? P.flickWindow + 0.05 : Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));   // composure (IQ) widens the spread
     const mv = finish ? botStick(V.ux, V.uz) : { x: 0, y: 0 };
     this.shot = { t0: simTime, hold, sprint: dunk, x: mv.x, y: mv.y };
     log('BOT', this.name + ': ' + (dunk ? 'dunk' : finish ? 'layup' : (V.three ? 'three' : 'two') + ' from ' + V.dRim.toFixed(1) + ' m, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)'));
@@ -368,7 +397,7 @@ class Bot {
     if (!(this.ftAt > 0)) this.ftAt = now + 0.6;
     if (now < this.ftAt) return BOT_NEUTRAL;
     this.ftAt = -1;
-    const R = shooterRelease(pl), target = R.fill * R.at, hold = Math.max(0.05, target + botGauss() * this.timingSd);
+    const R = shooterRelease(pl), target = R.fill * R.at, hold = Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));
     this.shot = { t0: now, hold, sprint: false, x: 0, y: 0 };
     log('BOT', this.name + ': free throw, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)');
     return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 } };
@@ -390,6 +419,7 @@ class Bot {
     // a shot up: box out the nearest opponent; a post-up: chest to their back (src/contact.js). Both mean contact.
     const box = boxOutSpot(t), post = box ? null : postSpot(lead), seal = box || post;
     let g = seal ? null : rulesDefChase();
+    if (g) g = botInBounds(g.x, g.z);   // a loose ball: only up to the lines
     if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
     else if (!g) {
       // scouting (defensive IQ): sag off a poor shooter out past 6 m, crowd a great one

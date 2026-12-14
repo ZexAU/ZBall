@@ -174,6 +174,9 @@ add(fS, 'followThrough', 0, 1, 0.05, 'Follow-through', 'How long (s) your hand s
 add(fS, 'followReach', 0, 0.8, 0.01, 'Follow-through push (m)', 'How far the hand chases the ball out along its launch line as it lets go.');
 add(fS, 'followPush', 0.02, 0.4, 0.01, 'Follow-through push time', 'Seconds the push takes. Shorter is a snappier release.');
 add(fS, 'followSnap', 0, 0.3, 0.01, 'Wrist snap (m)', 'How far the hand drops at the end of the push, as the wrist snaps over.');
+add(fS, 'shotLandRecover', 0, 1, 0.01, 'Landing recovery (s)', 'After a jump shot the landing is absorbed before you can run or jump again: this long for a full-height jump, less for a smaller hop. 0 turns it off.');
+add(fS, 'shotLandDrift', 0, 0.3, 0.01, 'Landing drift cost (s per m/s)', 'Extra recovery per m/s of drift when you land, so a fade or a moving shot takes longer to recover from.');
+add(fS, 'shotLandSpeed', 0, 1, 0.05, 'Landing speed', 'Share of top speed right as you land from a jump shot, easing back to full over the recovery.');
 add(fS, 'shotJumpScale', 0, 1, 0.05, 'Jump shot height', 'Share of the regular jump height. 1 matches Cross, 0 is a set shot.');
 add(fS, 'shotReleaseAt', 0.3, 1, 0.01, 'Release point', 'How far up the hop the ball leaves the hand. 1 is the very top.');
 add(fS, 'shotCarry', 0, 1, 0.01, 'Gather damping', 'Extra share of speed kept on a gathered jumper. 1 means the drift caps alone set the limit; lower plants harder.');
@@ -340,11 +343,13 @@ add(fRu, 'closeGuardDist', 0.8, 3, 0.05, 'Closely guarded within (m)', 'The defe
 add(fRu, 'defSecureReach', 0.3, 1.5, 0.01, 'Defender grabs within (m)', 'With rules on, the defender goes after loose balls and grabs one this close to its centre: a defensive rebound or a steal.');
 add(fRu, 'defPassGrace', 0, 1, 0.01, 'Pass grace (s)', 'After a pass leaves the passer\'s hands, the defender cannot take it for this long: it can intercept a pass in its path, not snatch it at the release.');
 add(fRu, 'botTiming', 0, 0.12, 0.005, 'Bot shot timing spread (s)', 'How far the bots\' shot release lands from the green\'s centre, on average. Smaller makes them better shooters, so they take more threes.');
+add(fRu, 'botLineRoom', 0, 1.5, 0.05, 'Bots stop short of the lines (m)', 'A bot chasing a loose ball (a rebound, a block, a poke) goes no closer than this to a line, the half-court line too in half court, so it lets a ball go out instead of stepping out with it.');
 add(fRu, 'defSecureDelay', 0, 1, 0.01, 'Defender grab delay (s)', 'After the defender deflects or blocks the ball, it needs this long before it can grab it.');
 fRu.add({ go: () => rulesStart() }, 'go').name('New game');
 const fIq = gui.addFolder('Bot IQ').close();
 add(fIq, 'oppIQ', 0, 100, 1, 'Opponent IQ (difficulty)', 'How well the opponent bot reads the game, 0 to 100, separate from its ratings: its shot selection, how well it knows its own shooting, reads of your defence, the shot clock and decision noise. Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100.');
 add(fIq, 'botDecide', 0, 0.6, 0.01, 'Bot decision time (s)', 'Every bot, whatever its IQ: once something else becomes the better option, it keeps doing what it was doing for about this long (±30%) before it switches, like a person noticing and reacting. 0 is frame-perfect.');
+add(fIq, 'iqTiming', 0, 4, 0.05, 'Shot timing spread at IQ 0 (x more)', 'Composure: a bot with none releases its shots this much further from the green\'s centre than its shooting rating alone says (1 + this times the spread). Scales down with composure and is gone at 100. This is how difficulty changes how often the bot hits the green.');
 add(fIq, 'iqEgo', 0, 40, 1, 'Ego at IQ 0 (rating points)', 'How many rating points a bot with no shot IQ thinks its shooting is better than it is. It shrinks with shot IQ and is gone at 100.');
 add(fIq, 'iqSelfSpread', 0, 30, 1, 'Self-knowledge error at IQ 0', 'Random error (rating points) in what a bot with no shot IQ believes about each of its shooting ratings, drawn once per bot.');
 add(fIq, 'iqForce', 0, 1, 0.05, 'Smart bots don\'t force it', 'A bot gives a small bonus to the kind of shot it went looking for (a three, a pull-up). With full shot IQ it drops that bonus as the defender\'s hand gets up, so it doesn\'t force its planned shot over a contest. 0: every bot forces it.');
@@ -352,6 +357,7 @@ add(fIq, 'iqNoise', 0, 1, 0.01, 'Decision noise at IQ 0', 'Spread of the random 
 add(fIq, 'iqReadLag', 0, 1, 0.01, 'Read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no reads sees the defender move.');
 add(fIq, 'iqDecideLag', 0, 1, 0.01, 'Extra decision time at IQ 0 (s)', 'How much longer than the decision time a bot with no reads takes to switch to a better option.');
 add(fIq, 'iqDefLag', 0, 1, 0.01, 'Defensive read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no defensive IQ sees the ball handler move and jumps at shots.');
+add(fIq, 'iqCrashRead', 0, 1, 0.05, 'Reads the shot in the air', 'How much a bot with full reads reads its own shot once it is up: it crashes short shots and gets back after long ones, and crashes to where the rebound is likely to land (long shots bounce long, angled ones to the weak side). Every bot starts moving a reaction and decision time after the release. 0: every bot crashes at its usual rate, straight at the rim.');
 add(fIq, 'iqScout', 0, 3, 0.05, 'Scouting cushion (m)', 'Extra room a bot with full defensive IQ gives a poor three-point shooter out past 6 m (it crowds a great one a little). Scales down with defensive IQ.');
 const fFo = gui.addFolder('Fouls').close();
 fFo.add(P, 'foulsOn').name('Call fouls').onFinishChange(v => { log('TUNE', 'Fouls: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'With the rules on, body contact and pokes are judged and fouls called. Free play never calls fouls.';

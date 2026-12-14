@@ -12,15 +12,19 @@
 //             Low shot IQ believes it is better than it is.
 //   reads     reads the defender: how much of a contest it sees, how open it thinks the lane is, how late it sees
 //             the defender move (read delay on top of its reaction time), how long it takes to switch to a better
-//             option (decision time on top of P.botDecide, which every bot has), and whether it respects a smother.
+//             option (decision time on top of P.botDecide, which every bot has), whether it respects a smother, and
+//             how it reads its own shot in the air: crash or get back, and where the rebound will land.
 //   poise     decision noise: random error added to every option's score, so close calls go wrong more often.
 //   clock     clock awareness: how early it feels the shot clock.
 //   vision    passing vision: how open a passing lane must look before it passes, and how much it values the pass.
+//   composure holding its shot together: low composure widens its shot timing spread (the release lands further from
+//             the green's centre), up to 1 + P.iqTiming times its rated spread at 0. The one trait that touches
+//             execution, so the difficulty levels change how often the bot hits the green, not only what it chooses.
 //   defense   defensive IQ: read delay on defence (sliding and jumping at shots) and scouting: it sags off a poor
 //             shooter outside and crowds a great one.
 // A spec is a number (every trait that value), a preset name (IQ_LEVELS), or { overall, ...traits } to give a player
 // a profile of their own (a sharp passer with no idea of his own range: { overall: 70, vision: 95, shotIQ: 30 }).
-// How strongly each trait acts is a slider (P.iqEgo, P.iqSelfSpread, P.iqForce, P.iqNoise, P.iqReadLag, P.iqDecideLag, P.iqDefLag, P.iqScout).
+// How strongly each trait acts is a slider (P.iqTiming, P.iqEgo, P.iqSelfSpread, P.iqForce, P.iqNoise, P.iqReadLag, P.iqDecideLag, P.iqDefLag, P.iqScout, P.iqCrashRead).
 'use strict';
 
 const IQ_TRAITS = {
@@ -29,6 +33,7 @@ const IQ_TRAITS = {
   poise: 'Poise: picks the best option consistently',
   clock: 'Clock: feels the shot clock early',
   vision: 'Vision: passes only into open lanes',
+  composure: 'Composure: releases its shot on time',
   defense: 'Defensive IQ: reacts in time and scouts the shooter',
 };
 const IQ_TRAIT_KEYS = Object.keys(IQ_TRAITS);
@@ -67,6 +72,8 @@ class BotIQ {
   // What it believes its shooting ratings are (the shot model's 0-99 scale).
   ratings(true_) { const b = this.self, c = v => Math.max(0, Math.min(99, v)); return { close: c(true_.close + b.close), mid: c(true_.mid + b.mid), three: c(true_.three + b.three) }; }
   dunk(trueDunk) { return Math.max(0, Math.min(99, trueDunk + this.self.dunk)); }
+  // Its real shot timing spread: its rating's spread, widened by low composure.
+  execSd(sd) { return sd * (1 + P.iqTiming * this.g.composure); }
   // What it believes its shot timing spread is: low shot IQ thinks it hits the green more often than it does.
   timingSd(sd) { return sd * (1 - 0.6 * this.g.shotIQ); }
   // The contest it sees (0-1): a low read misses part of a closeout.

@@ -16,7 +16,7 @@ const RULE_MODES = { off: 'Free play', half: 'Half court', full: 'Full court' };
 const TEAM_NAME = { home: 'You', away: 'Defender' };
 const other = t => t === 'home' ? 'away' : 'home';
 // can this team attack? away: in 1v1 with the opponent bot on (it has one player, and no bot for a second one yet)
-const teamCanPlay = team => team === 'home' || (!!P.oppBot && !P.mateOn && def.on);
+const teamCanPlay = team => team === 'home' || ((!!P.oppBot || A1.ctrl === 'remote') && !P.mateOn && def.on);   // remote: the online friend plays red (src/net.js)
 // ROLES: which team has the ball. Each player keeps their own body, colour and ratings: the team with the ball runs
 // the ball handler's code on its player's body and the other team the defender's (src/players.js binds the matchup).
 const roles = { pl: 'home' };

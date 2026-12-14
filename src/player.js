@@ -72,7 +72,8 @@ function stepPlayer(dt) {
     const a = Math.atan2(wx, wz) - pl.yaw, m = dirMult(a, P.moveSide, P.moveBack);
     top *= m; pl.dirMult = m;
   } else pl.dirMult = 1;
-  top *= moveSpeedMult() * pdefSpeedMult();   // a dribble move, or the reach after a poke, costs speed                               // a dribble move in progress costs speed (hesitation: a near stop)
+  pl.recoverT = Math.max(0, (pl.recoverT || 0) - (pl.grounded ? dt : 0));
+  top *= moveSpeedMult() * pdefSpeedMult() * shotLandMult();   // shotLandMult: the landing of a jump shot (src/shooting.js)   // a dribble move, or the reach after a poke, costs speed                               // a dribble move in progress costs speed (hesitation: a near stop)
   // PLANT: a sharp change of direction at speed has to stop first. The feet are down for plantTime and the body only
   // brakes; then it goes the new way. A defender who has to reverse pays the same, which is what a crossover wins.
   pl.plantT = Math.max(0, (pl.plantT || 0) - dt);
@@ -109,7 +110,7 @@ function stepPlayer(dt) {
   // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
   pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
   pl.jumpBuf = Math.max(0, pl.jumpBuf - dt);
-  if (pl.jumpBuf > 0 && shotBlocksJump()) pl.jumpBuf = 0;   // a free throw (or any shot type that stays down): Cross does nothing
+  if (pl.jumpBuf > 0 && (shotBlocksJump() || pl.recoverT > 0)) pl.jumpBuf = 0;   // and no jumping out of a jump shot's landing   // a free throw (or any shot type that stays down): Cross does nothing
   if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed; pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
     { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
     pl.jumpHeld = ctl.state === 'held' && !ctl.pending;   // up holding the ball: it has to be let go before the landing
@@ -137,6 +138,7 @@ function stepPlayer(dt) {
   if (wantH > 1 && Math.hypot(pl.vx, pl.vz) < wantH * 0.5) { const tN = simTime * 1000; if (!stepPlayer.blk || tN - stepPlayer.blk > 1000) log('PLAYER', 'Blocked by wall at ' + wantH.toFixed(2) + ' m/s'); stepPlayer.blk = tN; }
   pl.landT = Math.max(0, pl.landT - dt); pl.stompCd = Math.max(0, pl.stompCd - dt);
   if (pl.grounded && !wasG && pl.vy < -1) { pl.landVy = pl.vy; pl.landT = 0.05; }
+  if (pl.grounded && !wasG) shotLanded(pl.vy, Math.hypot(pl.vx, pl.vz));
   if (pl.grounded && pl.vy < 0) pl.vy = 0;
   const p = playerBody.translation();
   playerBody.setNextKinematicTranslation({ x: p.x + m.x, y: p.y + m.y, z: p.z + m.z });

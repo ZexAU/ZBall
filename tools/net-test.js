@@ -1,6 +1,7 @@
 // net-test.js: online play smoke test. Two tabs of one headless browser join one room over a BroadcastChannel (no
 // internet). The friend (guest) walks the teammate; the host passes to them and the bodies swap; the friend dribbles,
-// passes back (swap back), gets it again and shoots. Both screens are compared along the way.
+// passes back (swap back), gets it again and shoots. Then versus: the friend plays red against the host. Both screens
+// are compared along the way.
 //   npm run check:online [-- --shots DIR]
 const path = require('path');
 const { open, launch, ROOT } = require('./page');
@@ -107,6 +108,39 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const sent = await G.page.evaluate(() => window.__net.net.hold && Math.round(window.__net.net.hold.ms));
   console.log('8. Friend held ' + sent + ' ms on their clock (aim ' + holdMs + ' ms, 150 ms lag each way). Host: ' + line.replace(/^.*SHOT\s+/, '').slice(0, 90));
   if (!graded) { fail('the host did not grade the friend\'s shot with their own hold time'); console.log(await H.page.evaluate(() => window.__log.text().split('\n').filter(l => /SHOT|HANDLE|INPUT|NET|MOVE/.test(l)).slice(-14).join('\n')), await G.page.evaluate(() => JSON.stringify(window.__net.net.hold))); }
+  // 9. VERSUS: the host picks "against you"; the friend plays red on their own body: they guard the host, then get the
+  //    ball, dribble and shoot. Nothing swaps. Back to teammates afterwards.
+  await H.page.evaluate(() => window.__net.setMode('versus')); await waitSim(0.6);
+  const vs = await H.page.evaluate(() => ({ ctrl: window.__demo.A1.ctrl, mate: window.__demo.P.mateOn, phase: window.__demo.rules.phase, poss: window.__demo.rules.poss }));
+  const gMode = await G.page.evaluate(() => window.__net.net.mode);
+  console.log('9. Versus: red is ' + vs.ctrl + ', teammate on ' + vs.mate + ', rules ' + vs.phase + ', ' + vs.poss + ' ball; friend\'s screen says ' + gMode);
+  if (vs.ctrl !== 'remote' || vs.mate || gMode !== 'versus') fail('versus did not start on both screens');
+  const redAt = p => p.evaluate(() => { const A = window.__demo.A1, t = A.body.translation(); return [t.x, t.z]; });
+  await G.page.focus('#c');
+  const r0 = await redAt(H.page);
+  await G.page.keyboard.down('KeyA'); await waitSim(1.2); await G.page.keyboard.up('KeyA'); await waitSim(0.4);
+  const r1 = await redAt(H.page);
+  console.log('   Friend moved red on defence ' + dist(r0, r1).toFixed(2) + ' m');
+  if (dist(r0, r1) < 0.8) fail('the friend could not move red on defence');
+  await H.page.evaluate(() => rulesGive('away', 'test', 'check'));
+  const redBall = await waitFor(() => window.__demo.rules.poss === 'away' && window.__demo.A1.role === 'att' && ['held', 'dribble'].includes(window.__demo.ctl.state), 4);
+  await waitSim(0.5);
+  const gRole = await G.page.evaluate(() => window.__demo.A1.role);
+  const r2 = await redAt(H.page);
+  await G.page.keyboard.down('KeyS'); await waitSim(1.2); await G.page.keyboard.up('KeyS'); await waitSim(0.4);
+  const r3 = await redAt(H.page), gr3 = await redAt(G.page), hctl = await H.page.evaluate(() => window.__demo.ctl.state);
+  console.log('   Red ball: friend on the ball ' + redBall + ' (their screen: red ' + gRole + '), dribbled ' + dist(r2, r3).toFixed(2) + ' m (' + hctl + '), friend\'s view off by ' + dist(r3, gr3).toFixed(3) + ' m');
+  if (!redBall || gRole !== 'att') fail('red never got the ball on both screens');
+  if (dist(r2, r3) < 0.8) fail('the friend could not dribble as red');
+  if (dist(r3, gr3) > 0.4) fail('the friend sees red somewhere else');
+  await G.page.keyboard.down('KeyF'); await waitSim(0.1); await G.page.keyboard.up('KeyF');
+  const vShot = await waitFor(() => window.__demo.ctl.state === 'free' && /Shot|SHOT/.test(window.__log.text().split('\n').slice(-60).join('\n')), 3);
+  console.log('   Friend shot as red: ' + vShot);
+  if (!vShot) fail('the friend could not shoot as red');
+  await H.page.evaluate(() => window.__net.setMode('team')); await waitSim(0.5);
+  const back2 = await H.page.evaluate(() => ({ ctrl: window.__demo.A1.ctrl, mate: window.__demo.P.mateOn }));
+  console.log('   Back to teammates: red is ' + back2.ctrl + ', teammate on ' + back2.mate);
+  if (back2.ctrl === 'remote' || !back2.mate) fail('leaving versus did not restore the game');
   if (shots) { await waitSim(0.3); await H.page.screenshot({ path: path.join(shots, 'host.png') }); await G.page.screenshot({ path: path.join(shots, 'guest.png') }); }
   const errs = [...H.errors, ...G.errors].filter(e => !/ERR_FAILED/.test(e));   // fonts and PeerJS are not served offline
   if (errs.length) fail('page errors: ' + errs.join(' | '));

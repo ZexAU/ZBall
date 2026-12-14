@@ -108,6 +108,9 @@ const DEFAULTS = {
   followReach: 0.3,     // m the hand pushes out along the ball's launch line as it lets go (for a 1.9 m player)
   followPush: 0.1,      // s that push takes
   followSnap: 0.1,      // m the hand drops at the end of the push: the wrist snapping over
+  shotLandRecover: 0.3, // s a full-height jump shot's landing takes before you move freely (scaled by how high you went)
+  shotLandDrift: 0.08,  // extra s of landing recovery per m/s of drift at landing (a fade or a moving shot lands off balance)
+  shotLandSpeed: 0.25,  // share of top speed at the moment of landing, easing back to full over the recovery
   shotJumpScale: 1,     // jump shot hop as a share of the regular jump (1 = same height as Cross, 0 = set shot)
   shotReleaseAt: 0.85,  // release point as a share of the way up to the top of the hop
   shotCarry: 1,         // extra share of running speed kept on a gathered jumper, on top of the drift caps (1 = caps alone decide)
@@ -255,6 +258,7 @@ const DEFAULTS = {
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
+  iqTiming: 1.8,        // a composure-0 bot's shot timing spread is (1 + this) times its rating's (Rookie, IQ 25: 2.35x, about 70 ms against 30)
   iqEgo: 20,            // rating points a shot-IQ-0 bot overrates its own shooting by (scales down with shot IQ)
   iqSelfSpread: 10,     // rating points of random error in a shot-IQ-0 bot's belief about each of its ratings (drawn once per bot)
   iqForce: 1,           // how much a shot-IQ-100 bot drops the bonus for the shot it planned as the contest rises (0: forces it like a shot-IQ-0 bot)
@@ -262,6 +266,7 @@ const DEFAULTS = {
   iqReadLag: 0.3,       // s a reads-0 bot sees the defender later than its reaction time
   iqDecideLag: 0.25,    // s of extra decision time for a reads-0 bot
   iqDefLag: 0.2,        // s a defensive-IQ-0 bot sees the handler later than its reaction time
+  iqCrashRead: 1,       // how much a reads-100 bot reads a shot in the air: crashes short shots and gets back after long ones, and crashes to the likely rebound spot (0: every bot crashes at its usual rate, at the rim)
   iqScout: 1.0,         // m of extra cushion a defensive-IQ-100 bot gives a poor three-point shooter (rating 35) out past 6 m
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
   // BODY CONTACT (src/contact.js): bodies that touch push each other with forces from weight, strength and stance
@@ -295,6 +300,7 @@ const DEFAULTS = {
   defAvoidGap: 0.15,    // m the defender keeps clear of a body it runs round (fouls on): it never runs through you
   pushFoulSpeed: 1.0,   // m/s: a body in contact moved faster than this by the other's push, against its own wish, is being shoved
   pushFoulTime: 0.15,   // s the shove has to last to be a push foul (src/contact.js)
+  botLineRoom: 0.45,    // m: a bot chasing a loose ball stops this far inside the lines (rules on; the half-court line too in half court)
   botFoulRoom: 0.75,    // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
   restrictedArea: 1.22, // m from the rim: a defender inside this arc can't draw a charge
   reachInHand: 0.15,    // m: a poke landing with the ball this close to your dribble hand hits the hand: a reach-in (0 = no reach-ins)
