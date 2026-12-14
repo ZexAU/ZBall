@@ -67,13 +67,16 @@ admin and test tools only.
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
 
-**Main menu.** One menu, one flow (`src/menu.js`, "MENU SCREENS"). The main menu is **Play**, **Join a friend's game**,
-**My player** (build and ratings), **Stats**, **Settings** (Controls and camera, Sound, Display) and **Tools** (Stats,
-live stats, Export bug log, reset ball and score, the tuning panel). **Play** is four steps, each a screen with Back and
-a Next row: **Players** (Versus bots, Free play or Watch bots; 1v1 or 2v2; who your teammate and the opponent are: a bot
-or an online friend), **Builds** (your build, the bot's style and difficulty, the defender), **Rules** (court, game
-length, shot clock, fouls, pause after a make, opponent's ball, watch speed) and **Ready** (a summary and Start, or Host
-game when a friend is playing, which opens the room code). It moves the same on pad and keyboard: d-pad or left stick,
+**Main menu.** One menu, one flow (`src/menu.js`, `src/menuplay.js`; spec `docs/menu-spec.md`). The main menu is **Play**,
+**Multiplayer** (Host a game, Join a game: online lives only here), **Watch Bots**, **My player**, **Stats**, **Settings**
+and **Tools**. **Play** has **Play again** (the last game), **Quick Game** (pick 1v1 or 2v2) and **Practice** (straight in).
+Quick Game opens the **side-select screen**: Blue boxes on the left, Red on the right, your token in the centre. Left / right
+moves the token, Cross sits it in Blue 1 (Red seating needs engine work, so only Blue 1 for now), Circle stands you up. With
+the cursor on a bot box, L1 / R1 (Q / E on the keyboard) cycles the bot level (Rookie to Hall of Fame), Cross opens its
+Level, Style and Player rows, on your own box left / right picks your player (My Player or a preset), the **Rules** pill
+opens court, length, clock and fouls, and Start (or Triangle / Tab) tips off. Watch Bots is the same screen with no token,
+plus Team size and Speed pills. Seats come from the slot model in `src/menurules.js`; `npm run check:menu` fails if a
+screen and the validity table disagree. It moves the same on pad and keyboard: d-pad or left stick,
 left / right to change, Cross or Enter to select, Circle or Escape back one screen. Game menu, Main menu goes back to it
 (not while online). An invite link, `?join=CODE`, skips it and joins that room.
 
@@ -194,6 +197,8 @@ src/
   fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
   buglog.js       the bug log: an always-on record of the last 60 s (every player's role, stance, speed, heights, inputs), marks and Export bug log (docs/bug-log.md)
   live.js         the live stats panel while a game runs: box score, shot quality, what the bot is thinking, graphs (docs/stats.md)
+  menurules.js    the menu's slot model (Blue 1, Blue 2, Red 1, Red 2) and the validity table of which options exist where (docs/menu-spec.md); pure data, also read by `npm run check:menu`
+  menuplay.js     the Play hub, the 1v1 / 2v2 choice and the side-select screen (also Watch Bots)
   menu.js         main menu (the Play flow) and pause menu, one screen stack: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot

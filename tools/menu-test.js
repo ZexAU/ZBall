@@ -1,0 +1,64 @@
+// menu-test.js: `npm run check:menu`. The menu's guard test (docs/menu-spec.md §11). It walks every Play setup
+// (Quick Game 1v1 and 2v2, Practice, Watch bots), reads the rows the menu really builds, and fails if
+//   - a row appears where the validity matrix (src/menurules.js, spec §8) says it is impossible,
+//   - a row the matrix says exists is missing,
+//   - an offline screen offers a friend, an open seat, a room code or hosting (online lives in Multiplayer only),
+//   - a seat is offered an occupant its context does not allow, or two seats are shown for one slot,
+//   - the Practice flow still has a Rules step.
+// It also checks the matrix itself in plain Node: every row has one entry per context, and slotOptions never returns
+// Friend or Open outside a lobby.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const { open, launch, ROOT } = require('./page');
+let failed = 0;
+const fail = m => { console.log('FAIL: ' + m); failed++; };
+
+// 1. the table, in Node, from the same file the browser loads
+const sandbox = {}; vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/menurules.js'), 'utf8') + '\nthis.R = { SLOT_IDS, MENU_CONTEXTS, MENU_RULES, menuState, slotsOf, slotOptions, setupRowIds, menuContext };', sandbox);
+const R = sandbox.R;
+for (const [row, s] of Object.entries(R.MENU_RULES)) {
+  if (s.length !== R.MENU_CONTEXTS.length) fail('MENU_RULES.' + row + ' has ' + s.length + ' entries for ' + R.MENU_CONTEXTS.length + ' contexts');
+  if (/[^YR\-L]/.test(s)) fail('MENU_RULES.' + row + ' has a character that is not Y, R, - or L');
+}
+for (const ctx of R.MENU_CONTEXTS) for (const slot of R.SLOT_IDS) {
+  const o = R.slotOptions(ctx, slot), lobby = ctx.startsWith('lobby');
+  if (!lobby && o.some(x => x === 'friend' || x === 'open')) fail(ctx + ' ' + slot + ' offers a friend or an open seat');
+  if (o.length && !R.slotsOf(ctx, 2).includes(slot)) fail(ctx + ' ' + slot + ' has options but no seat');
+}
+for (const ctx of R.MENU_CONTEXTS) if (!ctx.startsWith('lobby') && R.menuState(ctx, 'friend', 1) !== '-') fail(ctx + ' allows Friend / Open / room codes outside a lobby');
+if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1) !== 'Y') fail('their possessions must be a 1v1 option');
+
+// 2. the screens the menu builds
+(async () => {
+  const browser = await launch(), { page, errors } = await open(await browser.newContext(), ROOT, { freeze: true });
+  const cases = [['versus', '1v1'], ['versus', '2v2'], ['free', '1v1'], ['watch', '1v1'], ['watch', '2v2']];
+  const OFFLINE_BAD = /friend|online|room code|\bhost\b|\bopen\b/i;
+  for (const [type, format] of cases) {
+    const r = await page.evaluate(([t, f]) => window.__menu.model(t, f), [type, format]);
+    const tag = type + ' ' + format;
+    if (type === 'free') { if (r.m) fail(tag + ': Practice has a side-select model'); continue; }
+    const m = r.m, ctx = m.ctx, size = m.size;
+    const want = R.slotsOf(ctx, size), got = m.boxes.map(b => b.slot);
+    if (want.join() !== got.join()) fail(tag + ': boxes ' + got.join() + ', the matrix says ' + want.join());
+    if (type === 'versus' && size === 1 && got.some(s => s === 'b2' || s === 'r2')) fail(tag + ': a 1v1 shows a second seat');
+    if (type === 'versus' && size === 2 && got.length !== 4) fail(tag + ': 2v2 must show four seats');
+    const ids = m.pills.map(p => p.id);
+    for (const [id, row] of [['rules', 'rules'], ['speed', 'speed']]) if ((R.menuState(ctx, row, size) !== '-') !== ids.includes(id)) fail(tag + ': pill ' + id + ' disagrees with the matrix');
+    if (m.roster !== (R.menuState(ctx, 'myPlayer', size) !== '-')) fail(tag + ': roster pick disagrees with the matrix (bots have their own builds)');
+    if (m.token !== (type !== 'watch')) fail(tag + ': human token only when someone plays');
+    for (const b of m.boxes) if (OFFLINE_BAD.test(b.occupant + ' ' + b.player)) fail(tag + ': box ' + b.slot + ' says ' + b.occupant);
+    for (const l of [...r.hub, ...r.quickSub, ...r.rules]) if (OFFLINE_BAD.test(l)) fail(tag + ': an offline row mentions online: ' + l);
+    if (r.hub.some(l => /watch/i.test(l))) fail('Play has a Watch entry (watching is its own mode)');
+    console.log((failed ? '' : 'ok   ') + tag + ' (' + ctx + '): seats ' + got.join(' ') + ', pills ' + ids.join(' '));
+  }
+  const r = await page.evaluate(() => window.__menu.model('versus', '1v1'));
+  const t = r.title.join('|');
+  for (const need of ['Play', 'Multiplayer', 'Watch Bots']) if (!r.title.some(l => l.startsWith(need))) fail('the main menu has no ' + need);
+  if (/join a friend/i.test(t)) fail('the main menu still has "Join a friend\'s game"');
+  if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Join a game'))) fail('Multiplayer lacks Host a game or Join a game');
+  if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
+  const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
+  await browser.close();
+  console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');
+  process.exit(failed ? 1 : 0);
+})();

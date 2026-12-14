@@ -187,106 +187,61 @@ const MENU_ROWS = [
    Players and Rules screens change the running game directly, as the old pause rows did. Builds, Settings and Tools are
    the same screens in both. Nothing here runs in the headless sim, and nothing changes a game value until you pick it.
    ============================================================ */
-const setup = { type: 'versus', format: '1v1', mate: 'none', opp: 'bot', court: 'half', speed: 1 };
+// THE SETUP: what the Play flow collects. Who plays is a list of SLOTS (src/menurules.js, menu-spec §5), never loose
+// teammate / opponent fields. The engine's own switches (P.mateOn, P.teamSize, the defender) are set from the slots in setupStart.
+const setup = { type: 'versus', format: '1v1', slots: { b1: 'you', b2: 'bot', r1: 'bot', r2: 'bot' }, court: 'half', speed: 1 };
+const setupMode = () => setup.type === 'versus' ? 'quick' : setup.type === 'free' ? 'practice' : 'watch';
+const setupSize = () => setup.type !== 'free' && setup.format === '2v2' ? 2 : 1;
+const setupCtx = () => menuContext(setupMode(), setupSize());
+const menuOn = row => menuState(setupCtx(), row, setupSize()) !== '-';
 const menuRow = label => MENU_ROWS.find(r => r.label === label);
 const withOff = (label, off, why) => Object.assign({}, menuRow(label), { off, offWhy: why });
+const tagged = (mid, r) => Object.assign({}, r, { mid });
 const has2v2 = () => typeof teamSizeSet === 'function';
 // Online play needs WebRTC, which the claude.ai play link's frame blocks (docs/online.md).
 const onlineWhy = () => typeof netEls === 'undefined' || !netEls ? 'This browser cannot play online. ' : window.top !== window.self ? 'Online play needs the GitHub Pages site (zexau.github.io/ZBall), not this framed page. ' : '';
-const setupFriend = () => setup.type !== 'watch' && (setup.mate === 'friend' || setup.opp === 'friend');
 const courtName = () => setup.type === 'free' ? 'Free play' : setup.court === 'full' ? 'Full court' : 'Half court';
 const diffName = () => (IQ_LEVELS[iqLevelOf(P.oppIQ)] || {}).label || 'Custom';
-// keep the picks consistent: free play is 1v1; one online friend at most; a 1v1 game has no passing teammate (its
-// possessions would be skipped), 2v2 always has a teammate
+// keep the picks valid for the context: every seat holds something slotOptions allows, seats that do not exist are empty
 function setupFix() {
-  if (friendOff()) { if (setup.mate === 'friend') setup.mate = 'none'; if (setup.opp === 'friend') setup.opp = 'bot'; }
-  if (setup.type === 'free') setup.format = '1v1';
-  if (setup.type === 'watch') { setup.mate = 'none'; setup.opp = 'bot'; }
-  if (setup.type === 'versus') { if (setup.format === '2v2' && setup.mate === 'none') setup.mate = 'bot'; if (setup.format === '1v1' && setup.mate === 'bot') setup.mate = 'none'; }
-  if (setup.type === 'free' && setup.opp === 'friend') setup.opp = 'bot';
-  if (setup.mate === 'friend' && setup.opp === 'friend') setup.opp = 'bot';
+  if (!has2v2()) setup.format = '1v1';
+  const ctx = setupCtx(), here = slotsOf(ctx, setupSize());
+  for (const s of SLOT_IDS) {
+    const opts = here.includes(s) ? slotOptions(ctx, s) : [];
+    if (!opts.includes(setup.slots[s])) setup.slots[s] = opts.length ? (s === 'b2' && ctx === 'practice' ? 'none' : opts[0]) : 'none';
+  }
 }
-const friendOff = () => !!onlineWhy();
-const friendOpt = () => friendOff() ? [] : [['friend', 'Online friend']];
-const mateOpts = () => setup.type === 'free' ? [['none', 'None'], ['bot', 'Passing teammate']].concat(friendOpt())
-  : setup.format === '2v2' ? [['bot', 'Bot']].concat(friendOpt()) : [['none', 'None']].concat(friendOpt());
-const PLAY_STEPS = ['Players', 'Builds', 'Rules', 'Ready'];
-const stepHead = n => 'Play  ›  step ' + n + ' of ' + PLAY_STEPS.length + '  ·  ' + PLAY_STEPS[n - 1];
-const stepRow = (n, sub, val) => ({ label: 'Next: ' + PLAY_STEPS[n - 1], name: PLAY_STEPS[n - 1], head: stepHead(n), val: val || (() => '›'), sub, desc: () => 'Step ' + n + ' of ' + PLAY_STEPS.length + ': ' + ['who plays', 'your build and the bots', 'court, clocks and fouls', 'check it and tip off'][n - 1] + '.' });
+setupFix();
+// The rules rows: the pause menu's live ones (flow false) and the Rules pill's draft ones (flow true). Only contexts the table
+// allows show them (Practice has no rules), and Their possessions only in a 1v1.
+const rulesRows = flow => {
+  if (!flow) return [{ section: 'Rules' }, menuRow('Rules'), menuRow('Game length'), menuRow('Shot clock'), menuRow('Fouls'), menuRow('Pause after a make'), menuRow('Opponent\'s ball')];
+  const out = [{ section: 'Rules' },
+    { mid: 'rules', label: 'Court', get: () => setup.court, opts: [['half', 'Half court'], ['full', 'Full court']], set: v => { setup.court = v; },
+      desc: () => ({ half: 'One basket. Check the ball at the top after every make and turnover.', full: 'Both baskets, inbounds after makes and turnovers.' })[setup.court] },
+    ...['Game length', 'Shot clock', 'Fouls', 'Pause after a make'].map(l => tagged('rules', withOff(l, () => false)))];
+  if (menuOn('skip')) out.push(tagged('skip', withOff('Opponent\'s ball', () => false)));
+  return out;
+};
+// the pause menu's Builds screen: your player, the opponent bot and the defender (live)
+const buildsRows = () => [{ section: 'Your player' }, menuRow('Player build'), menuRow('Overall'), ...categoryRows(),
+  { section: 'Opponent bot' }, menuRow('Bot style'), menuRow('Difficulty'), menuRow('Basketball IQ'), { section: 'Defender' }, menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots')];
 
-// STEP 1: who plays. The slots are filled by you, a bot, or your online friend (they join once you host).
-const playersStep = () => [
-  { section: 'Game' },
-  { label: 'Game', get: () => setup.type, opts: [['versus', 'Versus bots'], ['free', 'Free play'], ['watch', 'Watch bots']], set: v => { setup.type = v; setupFix(); },
-    desc: () => ({ versus: 'A real game: score, clocks and rules, against bots (or a friend).', free: 'Practise anything, anywhere: no clock, no score to chase.', watch: 'Sit back: a bot plays every player and the camera follows the ball.' })[setup.type] },
-  { label: 'Team size', get: () => setup.format, opts: [['1v1', '1v1'], ['2v2', '2v2']], set: v => { setup.format = v; setupFix(); }, off: () => setup.type === 'free' || !has2v2(),
-    offWhy: setup.type === 'free' ? 'Free play is one on one. ' : 'Coming soon. ', desc: () => setup.format === '2v2' ? 'Two a side: you, a teammate, and two red players.' : 'One on one.' },
-  { section: 'Blue team' },
-  { label: 'Player 1', info: true, val: () => setup.type === 'watch' ? 'Bot' : 'You', desc: () => setup.type === 'watch' ? 'A bot plays your player while you watch.' : 'You, on the pad or the keyboard.' },
-  { label: 'Teammate', get: () => setup.mate, opts: mateOpts, set: v => { setup.mate = v; if (v === 'friend') setup.opp = 'bot'; setupFix(); }, off: () => setup.type === 'watch',
-    offWhy: 'Bots play every slot while you watch. ',
-    desc: () => setup.mate === 'friend' ? 'Your friend plays your teammate on their own PC (you host, they join with a room code).' : setup.mate === 'bot' ? (setup.format === '2v2' ? 'A bot plays your teammate: it dribbles, shoots, passes and defends.' : 'A teammate to pass to who passes back. Only in free play.') : 'Just you on your side.' },
-  { section: 'Red team' },
-  { label: 'Opponent', get: () => setup.opp, opts: () => [['bot', 'Bot']].concat(friendOpt()), set: v => { setup.opp = v; if (v === 'friend') setup.mate = setup.format === '2v2' ? 'bot' : 'none'; setupFix(); },
-    off: () => setup.type !== 'versus', offWhy: setup.type === 'watch' ? 'Bots play every slot while you watch. ' : 'The defender is set on the Builds screen. ',
-    desc: () => setup.opp === 'friend' ? 'Your friend plays red against you (you host, they join with a room code).' : 'A bot plays red: you attack, then defend its possessions.' },
-  stepRow(2, () => buildsRows(true)),
-];
-
-// STEP 2 (and the pause menu's Builds): your player and the bots. Sections that do not apply are hidden.
-const buildsRows = flow => [
-  { section: 'Your player' },
-  menuRow('Player build'), menuRow('Overall'),
-  ...categoryRows(),
-  ...(!flow || setup.type !== 'free' ? [{ section: 'Opponent bot' }, menuRow('Bot style'), menuRow('Difficulty'), menuRow('Basketball IQ')] : []),
-  { section: 'Defender' },
-  menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots'),
-  ...(flow ? [stepRow(3, () => rulesRows(true))] : []),
-];
-
-// STEP 3 (and the pause menu's Rules)
-const rulesOffFlow = () => setup.type === 'free', freeWhy = 'Free play has no rules. Pick Versus bots or Watch bots to use this. ';
-const rulesRows = flow => [
-  { section: 'Rules' },
-  flow ? { label: 'Court', get: () => setup.court, opts: [['half', 'Half court'], ['full', 'Full court']], set: v => { setup.court = v; }, off: rulesOffFlow, offWhy: freeWhy,
-    desc: () => ({ half: 'One basket. Check the ball at the top after every make and turnover.', full: 'Both baskets, inbounds after makes and turnovers.' })[setup.court] }
-    : menuRow('Rules'),
-  flow ? withOff('Game length', rulesOffFlow, freeWhy) : menuRow('Game length'),
-  flow ? withOff('Shot clock', rulesOffFlow, freeWhy) : menuRow('Shot clock'),
-  flow ? withOff('Fouls', rulesOffFlow, freeWhy) : menuRow('Fouls'),
-  flow ? withOff('Pause after a make', rulesOffFlow, freeWhy) : menuRow('Pause after a make'),
-  flow ? withOff('Opponent\'s ball', () => setup.type !== 'versus', 'Only in a game against a bot. ') : menuRow('Opponent\'s ball'),
-  ...(flow ? [{ label: 'Speed', get: () => setup.speed, opts: [[1, '1x'], [2, '2x'], [4, '4x']], set: v => { setup.speed = v; }, off: () => setup.type !== 'watch', offWhy: 'Only when watching bots. ',
-    desc: () => 'How fast the game runs while you watch.' }, stepRow(4, readyRows)] : []),
-];
-
-// STEP 4: the summary, and the button
-const startLabel = () => setupFriend() ? 'Host game' : setup.type === 'watch' ? 'Start watching' : setup.type === 'free' ? 'Start practice' : 'Start game';
-const readyRows = () => [
-  { section: 'Ready' },
-  { label: startLabel(), focus: true, action: () => setupStart(),
-    desc: () => setupFriend() ? 'Starts the game and opens a room: send the code to your friend. They join from their main menu.' : 'Tip off. Options or O opens the pause menu in the game.' },
-  { info: true, label: 'Game', val: () => setup.type === 'watch' ? 'Watch bots · ' + setup.format : setup.type === 'free' ? 'Free play' : 'Versus · ' + setup.format, off: () => true, desc: () => 'From Players.' },
-  { info: true, label: 'Teams', val: () => 'You' + (setup.mate === 'friend' ? ' + friend' : setup.mate === 'bot' ? ' + bot' : '') + ' vs ' + (setup.opp === 'friend' ? 'friend' : 'bot' + (setup.format === '2v2' ? 's' : '')), desc: () => 'From Players.' },
-  { info: true, label: 'Court', val: courtName, off: () => true, desc: () => 'From Rules.' },
-  { info: true, label: 'You', val: () => 'Overall ' + overallText(), off: () => true, desc: () => 'From Builds.' },
-  { info: true, label: 'Opponent', val: diffName, off: () => true, desc: () => 'From Builds.' },
-];
-
-// apply the flow's picks, then play (or host)
+// apply the flow's picks to the engine, then play. The slots say who is in the game; the engine's switches (the teammate,
+// the defender, team size, watching) follow from them.
 function setupStart() {
-  const t = setup.type, friend = setupFriend();
+  setupFix();
+  const t = setup.type, s = setup.slots;
   if (watch.on && t !== 'watch') watchSet(false);
-  const two = setup.format === '2v2' && t !== 'free' && has2v2();
-  if (two) { P.rulesMode = t === 'free' ? 'off' : setup.court; P.oppBot = true; if (!P.defOn) defSetOn(true, true); teamSizeSet(2); }
-  else { if (has2v2() && twoOn()) { P.teamSize = 1; teamSizeSet(1); } if (setup.mate !== 'friend') mateSetOn(setup.mate === 'bot', true); else if (P.mateOn) mateSetOn(false, true); }
-  if (t === 'free') P.rulesMode = 'off';
-  else if (t === 'versus') { P.rulesMode = setup.court; P.oppBot = true; if (!P.defOn) defSetOn(true, true); }
+  const two = setupSize() === 2 && has2v2();
+  if (two) { P.rulesMode = setup.court; P.oppBot = true; if (!P.defOn) defSetOn(true, true); teamSizeSet(2); }
+  else { if (has2v2() && twoOn()) { P.teamSize = 1; teamSizeSet(1); } mateSetOn(t === 'free' && s.b2 === 'bot', true); }
+  if (t === 'free') { P.rulesMode = 'off'; defSetOn(s.r1 === 'bot', true); }
+  else if (t === 'versus') { P.rulesMode = setup.court; if (!P.defOn) defSetOn(true, true); }   // 1v1: "Their possessions" is the player's pick (P.oppBot); 2v2 forced it above
   else { const was = P.rulesMode; P.rulesMode = setup.court; watch.speed = setup.speed; if (watch.on) rulesStart(); else { watchSet(true); watch.saved.rulesMode = was; } }
-  log('MENU', 'Play: ' + courtName() + ', ' + (t === 'watch' ? 'watch bots, ' + setup.format + ', ' + setup.speed + 'x' : t === 'free' ? 'free play' : setup.format + ' ' + (setup.mate === 'friend' ? 'with a friend' : setup.opp === 'friend' ? 'against a friend' : 'vs bots, ' + diffName())));
+  log('MENU', 'Play: ' + courtName() + ', ' + (t === 'watch' ? 'watch bots, ' + setup.format + ', ' + setup.speed + 'x' : t === 'free' ? 'free play' : setup.format + ' vs bots, ' + diffName()));
   if (t !== 'watch' && !two) rulesStart();   // teamSizeSet and watchSet start their own game
   menuSync(); gameMenu.close();
-  if (friend) { netSetMode(setup.mate === 'friend' ? 'team' : 'versus'); titleOnline('host'); }
 }
 function titleOnline(how) {
   gameMenu.close(); netPanelOpen(true);
@@ -294,6 +249,22 @@ function titleOnline(how) {
   else { netEls.inp.focus(); }
   log('MENU', 'Play online, ' + how);
 }
+// Online lives here and nowhere in Play (menu-spec M2). A game online is a lobby (src/lobby.js): the host's seats are Blue 1,
+// Blue 2, Red 1 and Red 2, each Host, Friend, Open or Bot; friends click an open box to sit there.
+const hostPick = { size: '1v1', pub: 'public' };
+function hostLobby() {
+  setup.type = 'versus'; setup.format = hostPick.size; setup.seated = true; setupFix(); setupStart();   // the game as a Quick Game, then its room
+  lobbyHost(hostPick.size, hostPick.pub === 'public');
+}
+const multiplayerRows = () => [
+  { section: 'Online' },
+  { label: 'Host a game', val: () => '›', head: 'Multiplayer  ›  Host a game', off: () => !!onlineWhy(), offWhy: onlineWhy, desc: () => 'Open a lobby: friends take the open Blue and Red boxes, bots play the rest.', sub: () => [
+    { label: 'Team size', get: () => hostPick.size, opts: [['1v1', '1v1'], ['2v2', '2v2']], set: v => { hostPick.size = v; }, desc: () => hostPick.size === '2v2' ? 'Up to four people: Blue 1 is you, three more seats.' : 'One on one: you and one friend, or a bot.' },
+    { label: 'Who can find it', get: () => hostPick.pub, opts: [['public', 'Public list'], ['private', 'Room code only']], set: v => { hostPick.pub = v; }, desc: () => hostPick.pub === 'public' ? 'Listed under Browse games for anyone.' : 'Not listed: send the room code or invite link.' },
+    { label: 'Open the lobby', val: () => '›', focus: true, action: hostLobby, desc: () => 'Sets up the game with these rules (change them in Play first) and opens the lobby.' }] },
+  { label: 'Browse games', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => lobbyBrowse(), desc: () => 'The public lobbies open right now. Join one and click an open box.' },
+  { label: 'Join with a code', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => lobbyBrowse(), desc: () => 'Type the room code your friend sent (at the bottom of the lobby list).' },
+];
 
 // PAUSE MENU's Players: the running game's team size and watching (the Play flow's Players step, live)
 const livePlayersRows = () => [
@@ -322,11 +293,11 @@ const toolsRows = () => [
 // the two roots
 const TITLE_ROOT = () => [
   { section: 'Play' },
-  { label: 'Play', val: () => (setup.type === 'watch' ? 'Watch bots' : setup.type === 'free' ? 'Free play' : setup.format + ' ' + courtName().toLowerCase()) + '  ›', head: stepHead(1), name: 'Players',
-    desc: () => 'Pick the players, builds and rules, then tip off. Four short steps; Circle goes back one.', sub: playersStep },
-  { label: 'Join a friend\'s game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('join'), desc: () => 'Type the room code your friend sent. The host has the settings.' },
+  { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows, desc: () => 'Quick Game against bots, or Practice. Offline.' },
+  { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows, desc: () => 'Play online with a friend: host a room or join one.' },
+  watchRow(),
   { section: 'Yours' },
-  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: () => buildsRows(false), desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
+  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: () => buildsRows(), desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
   { label: 'Stats', val: () => typeof statsOpen === 'function' ? '›' : 'Soon', off: () => typeof statsOpen !== 'function', offWhy: 'Coming soon. ', action: () => gameMenu.viaStats(), desc: () => 'Shot charts and numbers from your games.' },
   { section: 'Game' },
   { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
@@ -336,7 +307,7 @@ const PAUSE_ROOT = () => [
   { section: 'Game' },
   menuRow('Resume'), menuRow('New game'),
   { label: 'Players', val: () => (twoOn() ? '2v2' : P.mateOn ? '1v1 + mate' : '1v1') + (watch.on ? ' · watching' : '') + '  ›', sub: livePlayersRows, desc: () => 'Team size, watching bots and online play.' },
-  { label: 'Builds', val: () => 'Overall ' + overallText() + '  ›', sub: () => buildsRows(false), desc: () => 'Your build and ratings, the bot and the defender.' },
+  { label: 'Builds', val: () => 'Overall ' + overallText() + '  ›', sub: () => buildsRows(), desc: () => 'Your build and ratings, the bot and the defender.' },
   { label: 'Rules', val: () => RULE_MODES[P.rulesMode] + '  ›', sub: () => rulesRows(false), desc: () => 'Court, clocks, fouls and pauses.' },
   { section: 'More' },
   { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
@@ -351,41 +322,57 @@ const gameMenu = (() => {
     '<footer><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span class="bk"><i>○</i> <em>back / close</em></span></footer></div>';
   document.body.appendChild(el);
   const list = el.querySelector('ul'), descEl = el.querySelector('.desc');
-  const head = el.querySelector('header b'), headSub = el.querySelector('header span'), backKey = el.querySelector('footer em'), backWrap = el.querySelector('footer .bk');
+  const head = el.querySelector('header b'), headSub = el.querySelector('header span'), foot = el.querySelector('footer'), footDefault = foot.innerHTML;
   // title: the main menu is showing (and the Play flow under it). Otherwise the pause menu.
   let title = false, open = false, frozenRs = null;
-  let rows = [], items = [], sel = 0, rootSel = 0;
+  let rows = [], items = [], sel = 0, rootSel = 0, cust = null;   // cust: a custom screen (src/menuplay.js) draws itself instead of rows
   const subs = [];                              // the screens you are in, innermost last: { rows, items, sel, row }
   const seenPad = {};
   const optsOf = r => typeof r.opts === 'function' ? r.opts() : r.opts;
   const setRows = rs => { rows = rs; items = rs.filter(x => !('section' in x) && !x.info); };
   const root = () => (title ? TITLE_ROOT : PAUSE_ROOT)();
-  function enterSub(r) {
-    subs.push({ rows, items, sel, row: r });
+  const screenRows = r => {
     const base = typeof r.sub === 'function' ? r.sub() : r.sub;
     const names = subs.map(s => s.row.name || s.row.label);
-    const here = r.head || (title ? 'Main menu' : 'Pause') + '  ›  ' + names.join('  ›  ');
-    setRows([{ section: () => here + (r.crumb ? '  ·  ' + r.crumb() : '') }, { label: '‹ Back', action: leaveSub, desc: () => 'Back to ' + (subs.length > 1 ? subs[subs.length - 2].row.name || subs[subs.length - 2].row.label : title ? 'the main menu' : 'the pause menu') + '.' }].concat(base));
+    const head = typeof r.head === 'function' ? r.head() : r.head;
+    const here = head || (title ? 'Main menu' : 'Pause') + '  ›  ' + names.join('  ›  ');
+    return [{ section: () => here + (r.crumb ? '  ·  ' + r.crumb() : '') }, { label: '‹ Back', action: leaveSub, desc: () => 'Back to ' + (subs.length > 1 ? subs[subs.length - 2].row.name || subs[subs.length - 2].row.label : title ? 'the main menu' : 'the pause menu') + '.' }].concat(base);
+  };
+  function enterSub(r) {
+    subs.push({ rows, items, sel, row: r, cust });
+    if (r.pre) r.pre();
+    cust = r.custom ? r.custom() : null;
+    if (cust) { cust.setOpenRules(() => enterSub({ label: 'Rules', name: 'Rules', head: 'Rules', sub: rulesPillRows })); setRows([]); sel = 0; log('MENU', 'Opened ' + r.label); render(); return; }
+    setRows(screenRows(r));
     const f = items.findIndex(x => x.focus);
     sel = f >= 0 ? f : Math.min(1, items.length - 1);
     log('MENU', 'Opened ' + r.label); list.scrollTop = 0; render();
   }
-  function leaveSub() { if (!subs.length) return; ({ rows, items, sel } = subs.pop()); list.scrollTop = 0; render(); }
-  const back = () => subs.length ? leaveSub() : title ? null : setOpen(false);
+  // a row that changes which rows the screen has (rebuild: true) rebuilds it, keeping the focus on the same row
+  function refresh() {
+    if (!subs.length) return;
+    const lab = items[sel] && items[sel].label;
+    setRows(screenRows(subs[subs.length - 1].row));
+    const k = items.findIndex(x => x.label === lab); sel = k >= 0 ? k : Math.min(sel, items.length - 1);
+  }
+  function leaveSub() { if (!subs.length) return; ({ rows, items, sel, cust } = subs.pop()); list.scrollTop = 0; render(); }
+  const back = () => { if (cust && cust.back && cust.back()) return render(); subs.length ? leaveSub() : title ? null : setOpen(false); };
   const prevBtn = {}, stick = { dir: 0, next: 0 };
 
   function render() {
     el.classList.toggle('title', title); el.classList.toggle('deep', subs.length > 0);
     head.textContent = title ? 'ZBall' : 'Game menu'; headSub.textContent = title ? (subs.length ? '' : 'Pick how to play') : 'Paused';
-    backKey.textContent = subs.length ? 'back' : 'close'; backWrap.style.display = title && !subs.length ? 'none' : '';
     list.innerHTML = '';
+    foot.innerHTML = cust ? cust.legend() : footDefault;
+    if (!cust) { foot.querySelector('em').textContent = subs.length ? 'back' : 'close'; foot.querySelector('.bk').style.display = title && !subs.length ? 'none' : ''; }
+    if (cust) { cust.render(list, render); descEl.textContent = cust.desc(); return; }
     for (const r of rows) {
       const li = document.createElement('li');
       if ('section' in r) { li.className = 'sec'; li.textContent = typeof r.section === 'function' ? r.section() : r.section; list.appendChild(li); continue; }
       const i = items.indexOf(r), off = r.off && r.off();
-      li.className = (i === sel ? 'sel ' : '') + (off ? 'off ' : '') + (r.action || r.sub ? 'act' : '') + (r.num ? ' num' : '') + (r.warn && r.warn() ? ' warn' : '');
+      li.className = (i === sel ? 'sel ' : '') + (off ? 'off ' : '') + (r.action || r.sub || r.custom ? 'act' : '') + (r.num ? ' num' : '') + (r.warn && r.warn() ? ' warn' : '');
       const name = document.createElement('span'); name.className = 'name'; name.textContent = r.label; li.appendChild(name);
-      if (r.show || r.sub || r.val) {   // a read-out (with a bar when it has a fill), or a sub-menu with its summary
+      if (r.show || r.sub || r.custom || r.val) {   // a read-out (with a bar when it has a fill), or a sub-menu with its summary
         const val = document.createElement('span'); val.className = 'val ro';
         const em = document.createElement('em'); em.textContent = r.show ? r.show() : r.val ? r.val() : '›'; val.appendChild(em);
         if (r.fill) { const bar = document.createElement('i'); bar.className = 'bar'; bar.style.setProperty('--f', r.fill().toFixed(3)); em.appendChild(bar); }
@@ -413,7 +400,7 @@ const gameMenu = (() => {
   const numLog = {};
   function change(d) {
     const r = items[sel]; if (!r) return;
-    if (r.sub) { if (d > 0) enterSub(r); return; }
+    if (r.sub || r.custom) { if (d > 0) enterSub(r); return; }
     if (r.num) {
       const [lo, hi, st] = r.num, v = Math.round(Math.min(hi, Math.max(lo, r.get() + d * st)) / st) * st, nv = +v.toFixed(3);
       if (nv === r.get()) return;
@@ -426,12 +413,13 @@ const gameMenu = (() => {
     const next = os[((k < 0 ? (d > 0 ? -1 : 0) : k) + d + os.length) % os.length];
     r.set(next[0]);
     if (!r.logs) log('MENU', r.label + ': ' + next[1]);
+    if (r.rebuild) refresh();
     render();
   }
   function activate() {
     const r = items[sel]; if (!r) return;
     if (r.off && r.off() && title) return;
-    if (r.sub) return enterSub(r);
+    if (r.sub || r.custom) return enterSub(r);
     if (r.action) r.action(); else if (!r.num && r.opts) change(1);
     if (open) render();
   }
@@ -440,19 +428,19 @@ const gameMenu = (() => {
     if (v && netIsGuest()) { toast('Only the host can change settings'); return; }   // online guest: no settings (net.js)
     open = v; el.classList.toggle('open', open);
     if (typeof ctxMenu === 'function') ctxMenu(open);   // the build items edit your values and the defender's, whoever has the ball (src/players.js)
-    if (open) { frozenRs = frameInput.rs || null; subs.length = 0; setRows(root()); sel = 0; list.scrollTop = 0; render(); log('MENU', 'Opened, game paused'); }
-    else { subs.length = 0; log('MENU', 'Closed, game resumed'); canvas.focus(); }
+    if (open) { frozenRs = frameInput.rs || null; subs.length = 0; cust = null; setRows(root()); sel = 0; list.scrollTop = 0; render(); log('MENU', 'Opened, game paused'); }
+    else { subs.length = 0; cust = null; log('MENU', 'Closed, game resumed'); canvas.focus(); }
   }
   // The main menu. quiet: on load, where it logs nothing (the session log and the regression baseline stay as they were).
   function showTitle(quiet) {
     if (open && !title) { open = false; if (typeof ctxMenu === 'function') ctxMenu(false); }
-    title = true; open = true; el.classList.add('open'); subs.length = 0;
+    title = true; open = true; el.classList.add('open'); subs.length = 0; cust = null;
     setRows(root()); sel = Math.min(rootSel, items.length - 1); list.scrollTop = 0; render();
     if (!quiet) log('MENU', 'Main menu');
   }
   function leaveTitle() {
     if (!title) return;
-    rootSel = subs.length ? subs[0].sel : sel; subs.length = 0;
+    rootSel = subs.length ? subs[0].sel : sel; subs.length = 0; cust = null;
     title = false; open = false; el.classList.remove('open', 'title', 'deep'); canvas.focus();
   }
   // Stats opens over the menu; closing it puts you back on the screen you left
@@ -472,6 +460,10 @@ const gameMenu = (() => {
     if (e.code === 'KeyO' && !e.repeat) { if (!title) setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
+    if (cust && k !== 'KeyH' && k !== 'KeyL') {
+      const m = { Escape: 'back', Backspace: 'back', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Enter: 'select', Space: 'select', KeyQ: 'l1', KeyE: 'r1', Tab: 'tri' }[k];
+      if (m) { if (m === 'back') back(); else { cust.key(m); render(); } e.preventDefault(); e.stopImmediatePropagation(); return; }
+    }
     if (k === 'Escape' || k === 'Backspace') back();
     else if (k === 'ArrowUp' || k === 'KeyW') move(-1);
     else if (k === 'ArrowDown' || k === 'KeyS') move(1);
@@ -494,6 +486,7 @@ const gameMenu = (() => {
       if (e.open) { if (!title) setOpen(!open); return; }
       if (!open) return;
       if (e.back) { back(); return; }
+      if (cust) { const m = e.select ? 'select' : e.tri ? 'tri' : e.l1 ? 'l1' : e.r1 ? 'r1' : null; if (m) { cust.key(m); render(); return; } }
       if (e.select) { activate(); return; }
       // d-pad or left stick: a push moves once, holding it repeats (so sliders can run)
       const x = g.axes[0] || 0, y = g.axes[1] || 0, now = performance.now(), held = n => prevBtn[n];
@@ -504,7 +497,7 @@ const gameMenu = (() => {
       return;
     }
   }
-  const step = dir => Math.abs(dir) === 2 ? move(dir / 2) : change(dir);
+  const step = dir => cust ? (cust.key(dir === -2 ? 'up' : dir === 2 ? 'down' : dir < 0 ? 'left' : 'right'), render()) : Math.abs(dir) === 2 ? move(dir / 2) : change(dir);
   // the buttons as they are, without acting on them (so the button that closes the Stats screen doesn't also act here)
   function syncPad() { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g || !g.connected) continue; for (const n in MENU_PAD) { const b = g.buttons[MENU_PAD[n]]; prevBtn[n] = !!(b && b.pressed); } return; } }
   const NEUTRAL = { x: 0, y: 0, sprint: false, protect: false, jump: false, reset: false, shoot: false, pass: false, bounce: false, lob: false };
@@ -526,3 +519,4 @@ const gameMenu = (() => {
     }
   };
 })();
+

@@ -11,7 +11,7 @@ import GUI from 'lil-gui';
 export const FILES = [
   'core', 'tuning', 'ratings', 'shotmodel', 'shotmap', 'input', 'scene', 'kit', 'physics', 'hoop', 'ball', 'player',
   'handling', 'stance', 'pivot', 'dribble', 'passing', 'shooting', 'teammate', 'defender', 'pdefense', 'reach', 'scoring', 'finishing', 'oop', 'rules', 'fouls', 'contact', 'botiq', 'botprofiles', 'bot', 'skeleton',
-  'ui', 'camera', 'mouse', 'panel', 'anim', 'fx', 'menu', 'net', 'lobby', 'control', 'loop', 'players', 'help', 'stats', 'statsdash', 'live', 'buglog', 'main'
+  'ui', 'camera', 'mouse', 'panel', 'anim', 'fx', 'menurules', 'menu', 'menuplay', 'net', 'lobby', 'control', 'loop', 'players', 'help', 'stats', 'statsdash', 'live', 'buglog', 'main'
 ];
 
 Object.assign(window, { THREE, RAPIER, GUI });
@@ -22,9 +22,10 @@ log('SYS', 'Physics engine ready in ' + Math.round(performance.now() - t0init) +
 
 // All files download in parallel; async = false keeps them running in list order.
 const base = new URL('./', import.meta.url);
+base.search = new URL(import.meta.url).search;
 for (const name of FILES) {
   const s = document.createElement('script');
-  s.src = new URL(name + '.js', base).href;
+  s.src = new URL(name + '.js', base).href + base.search; // carries the deploy's ?v= so every file comes from one build
   s.async = false;
   s.onerror = () => log('ERROR', 'Could not load src/' + name + '.js');
   document.body.appendChild(s);
