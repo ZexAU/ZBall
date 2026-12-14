@@ -131,7 +131,7 @@ function stepBallControl(dt) {
       if ((!stickShot.held && pd0.t > 0.08) || m >= 1) { pd0.held = false; pd0.t = 1e9; gradeMeter(m, !stickShot.held ? 'released' : 'held too long'); }
     }
     springTo(plAnchor(pd0.kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw), 40);
-    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime() : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }
+    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }
     return;
   }
   if (ctl.buffer) {                               // an action pressed just before the catch happens on the catch

@@ -73,7 +73,7 @@ function requestFinish(kind) {
   let T;
   if (f.kind === 'dunk') T = { x: H.x, y: Math.max(f.handPeak - 0.1, H.y + 0.04), z: H.z };
   else T = { x: f.apex.x + f.ux * P.layupReachFwd, y: f.handPeak - 0.15, z: f.apex.z + f.uz * P.layupReachFwd };
-  ctl.pending = { kind: 'shot', finish: f.kind, shotType: 'jumper', t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T };
+  ctl.pending = { kind: 'shot', finish: f.kind, shotType: pickShotType({ finish: f.kind }), t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T };
   ballBody.setGravityScale(0, true);
   const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
   log('FINISH', (f.kind === 'dunk' ? 'Dunk' : 'Layup') + ' (' + (f.kind === 'dunk' ? 'R2 held' : 'no R2, driving') + '): take-off ' + f.d.toFixed(2) + ' m from the rim at ' + f.speed.toFixed(1) + ' m/s (' + f.closing.toFixed(1) + ' toward it, ' + f.angle.toFixed(0) + '° off the line), jump ' + Math.round(f.vert * 100) + ' cm, carry ' + f.carry.toFixed(1) + ' m/s, top in ' + (f.tA * 1000).toFixed(0) + ' ms' +
