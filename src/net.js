@@ -54,6 +54,34 @@ function netGuestLock(on) {
   if (on) { net.guiWasHidden = gui._hidden; gui.hide(); if (gameMenu.open) gameMenu.close && gameMenu.close(); }
   else if (net.guiWasHidden === false) gui.show();
 }
+// SHOT TIMING ONLINE. The meter grades hold time. The friend's tilt and release both reach the host one trip late, so
+// the host's measure of the hold is right, but the meter the friend sees comes back another trip late: watching it,
+// they would release late every time. So the friend's screen runs the meter on their own clock from their own tilt,
+// and sends the hold time they measured (rh, ms); the host grades the friend's release with it. Only for a tilt made
+// with the ball already in hand: a stick held before the catch starts the meter on the catch, timed by the host.
+function netGuestHold() {
+  if (!(net.role === 'host' && net.link && net.handler === 'guest')) return null;
+  const r = net.remote; if (!r || !r.rhOk || !(r.rh > 0)) return null;
+  return r.rh / 1000 / Math.max(0.05, shooterRelease(pl).fill);
+}
+function netGuestMeter() {
+  const h = net.hold;
+  if (net.role !== 'guest' || net.handler !== 'guest' || !h || !h.ok || h.done) return null;
+  return (performance.now() - h.t0) / 1000 / Math.max(0.05, shooterRelease(pl).fill);
+}
+// guest, once a frame: start, run and end the local hold from the right stick
+function netGuestHoldStep(rs) {
+  const now = performance.now(), mine = net.handler === 'guest', inHand = ctl.state === 'held' || ctl.state === 'dribble';
+  if (rs.m > P.shotStick && (!net.hold || net.hold.done)) net.hold = { t0: now, ok: mine && inHand && !ctl.pending, done: false, ms: 0 };
+  const h = net.hold; if (!h) return;
+  if (!h.done && rs.m < 0.25) {
+    h.done = true; h.ms = now - h.t0;
+    if (h.ok) {                                     // flash the result like the host's meter does
+      const R = shooterRelease(pl), m = h.ms / 1000 / Math.max(0.05, R.fill), off = m - R.at;
+      meterShow = { m: Math.min(1, m), result: Math.abs(off) <= R.size / 2 ? 'green' : off < 0 ? 'early' : 'late', until: now + 700 };
+    }
+  }
+}
 const netDrivesMate = () => net.role === 'host' && !!net.link && P.mateOn;
 const netSelfPos = () => net.role !== 'off' && (net.role === 'guest') === (net.handler === 'host') ? mateGroup.position : null;   // the body this screen's human plays, when it is the teammate
 
@@ -244,6 +272,7 @@ function netHostTick(dt) {
   const b = ballBody.translation(), q = ballBody.rotation(), p = playerBody.translation(), dfb = defBody.translation();
   const s = { k: 'snap', n: ++net.snapSeq, t: simTime, h: net.handler, b: [b.x, b.y, b.z, q.x, q.y, q.z, q.w], p: [p.x, p.y, p.z], d: [dfb.x, dfb.y, dfb.z], o: {} };
   const objs = NET_OBJS(); for (const k in objs) s.o[k] = netPrims(objs[k]);
+  s.sc = shotCall ? { ...shotCall, until: shotCall.until === Infinity ? -1 : shotCall.until - performance.now() } : null;   // the make chance call-out
   if (net.snapSeq % 30 === 1) { const ps = JSON.stringify(P); if (ps !== net.lastP) { net.lastP = ps; s.P = P; } }
   for (const id of NET_DOM) {
     const el = $(id); if (!el) continue;
@@ -274,6 +303,7 @@ function netApply(s) {
   const objs = NET_OBJS();
   for (const k in s.o) if (objs[k]) Object.assign(objs[k], s.o[k]);
   simTime = s.t;
+  if ('sc' in s) shotCall = s.sc ? { ...s.sc, until: s.sc.until < 0 ? Infinity : performance.now() + s.sc.until } : null;
   ballBody.setTranslation({ x: s.b[0], y: s.b[1], z: s.b[2] }, false);
   ballBody.setRotation({ x: s.b[3], y: s.b[4], z: s.b[5], w: s.b[6] }, false);
   playerBody.setTranslation({ x: s.p[0], y: s.p[1], z: s.p[2] }, false);
@@ -291,7 +321,9 @@ function netGuestFrame() {
   const c = net.cnt; for (const k of NET_EDGES) if (inp[k]) c[k] = (c[k] || 0) + 1;
   frameInput = { x: inp.x, y: inp.y, sprint: !!inp.sprint, protect: !!inp.protect };
   const rs = inp.rs || { x: 0, y: 0, m: 0 };
-  if (net.link) { net.link.send({ k: 'in', x: m > 1e-6 ? wx / m : 0, z: m > 1e-6 ? wz / m : 0, m: Math.min(1, m), sprint: !!inp.sprint, protect: !!inp.protect, rs: { x: rs.x, y: rs.y, m: rs.m }, ...c }); netPing(); }
+  netGuestHoldStep(rs);
+  const h = net.hold, rh = h ? Math.round(h.done ? h.ms : performance.now() - h.t0) : 0;
+  if (net.link) { net.link.send({ k: 'in', x: m > 1e-6 ? wx / m : 0, z: m > 1e-6 ? wz / m : 0, m: Math.min(1, m), sprint: !!inp.sprint, protect: !!inp.protect, rs: { x: rs.x, y: rs.y, m: rs.m }, rh, rhOk: !!(h && h.ok), ...c }); netPing(); }
   if (!net.rx) return 1;
   return Math.min(1, (performance.now() - net.rxAt) / 1000 / net.rxGap);
 }
