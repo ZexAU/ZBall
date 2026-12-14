@@ -11,6 +11,7 @@
     "sim:test": "node sim/test.js",
     "calibrate": "node tools/calibrate.js",
     "sweep": "node tools/defense-sweep.js",
+    "bench": "node tools/physics-bench.js",
     "build:online": "node tools/build-online.js",
     "check:online": "node tools/net-test.js"
   },

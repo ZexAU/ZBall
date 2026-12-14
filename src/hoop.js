@@ -2,7 +2,7 @@
 'use strict';
 
 // hoop visuals: one hoop at each end (s = +1 east, -1 west), everything mirrored by s
-const HOOPS = [1, -1].map(s => ({ s, x: s * (COURT_X - 1.2 - 0.151 - 0.225), y: 3.05, z: 0, R: 0.2325, tube: 0.011, boardX: s * (COURT_X - 1.2) }));
+const HOOPS = [1, -1].map(s => ({ s, x: s * (COURT_X - 1.2 - 0.151 - 0.2255), y: 3.05, z: 0, R: 0.2345, tube: 0.009, boardX: s * (COURT_X - 1.2) }));
 const rimMat = new THREE.MeshStandardMaterial({ color: '#ff5a1f', roughness: 0.4, metalness: 0.3 });
 const NET = { strands: 14, rings: 5, depth: 0.42, rBottom: 0.15 };
 const boardTex = (() => {
@@ -70,7 +70,7 @@ function updateNet(dt, bp) {
 
 /* ============================================================
    HOOP (regulation, FIBA): board face 1.2 m in from the baseline, 1.8 x 1.05 m,
-   bottom edge 2.9 m. Rim 3.05 m high, 45 cm inside diameter, 15 cm off the board.
+   bottom edge 2.9 m. Rim 3.05 m high, 451 mm inside diameter (FIBA 450-459), 18 mm tube (16-20), 151 mm off the board.
    The rim is a ring of thin capsules so the ball can roll around it and rattle.
    ============================================================ */
 const BOARD = { hw: 0.9, y0: 2.9, y1: 3.95, t: 0.03 };
@@ -99,7 +99,9 @@ for (const h of HOOPS) {
 }
 function applyHoopMaterials() {
   for (const h of HOOPS) {
-    for (const c of h.rimCols) { c.setRestitution(P.rimBounce); c.setFriction(P.rimGrip); }
+    // The ball's own friction combines by Min, so the rim uses Max to keep its grip when it is grippier than the
+    // ball's floor grip (steel on rubber: about 1, see docs/ball-physics.md). Rapier picks the stronger rule.
+    for (const c of h.rimCols) { c.setRestitution(P.rimBounce); c.setFriction(P.rimGrip); c.setFrictionCombineRule(RAPIER.CoefficientCombineRule.Max); }
     for (const c of h.boardCols) { c.setRestitution(P.boardBounce); c.setFriction(P.boardGrip); }
   }
 }
