@@ -109,17 +109,18 @@ function stepBallControl(dt) {
       const reach = (inc ? Math.max(P.pickupRange, P.mateCatch - PR) : P.pickupRange) * rs, top = (inc ? 2.3 : P.pickupHeight) * rs;   // longer arms catch wider and higher
       const hands = !(d <= reach && hgt < top && hgt > -0.3) && reachCanSecure('you');   // high balls: the hands go up and get it (src/reach.js)
       if (hands || (d <= reach && hgt < top && hgt > -0.3)) {
-        if (hands) { setState('held', reachSecured('you')); ctl.incoming = null; return; }
+        const inc0 = ctl.incoming;
+        if (hands) { setState('held', reachSecured('you')); ctl.incoming = null; oopCaught(inc0); return; }   // in the air near the rim: an alley-oop finish (src/oop.js)
         reaches.you = null;
         setState('held', (inc ? 'caught pass, intent ' + (Math.hypot(frameInput.x, frameInput.y) > 0.2 ? 'continue' : 'set') + ', moving ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s, ' : 'auto pickup ') + Math.max(0, d).toFixed(2) + ' m away, ball ' + hgt.toFixed(2) + ' m high');
-        ctl.incoming = null; return;
+        ctl.incoming = null; oopCaught(inc0); return;
       }
     }
     const want = bufferedAction(inp);
     if (want) { bufferInput(want); if (!ctl.incoming) toast('Get the ball first: walk into it'); }
     return;
   }
-  if (ctl.state === 'mate') { if (inp.pass) callForBall(); else { const want = bufferedAction(inp); if (want) bufferInput(want); } return; }
+  if (ctl.state === 'mate') { if (inp.pass) callForBall(); else if (inp.lob && P.oopOn) callForOop(); else { const want = bufferedAction(inp); if (want) bufferInput(want); } return; }
   if (ctl.pending) {                              // wind-up: bring the ball to the chest, then release
     ctl.pending.t += dt;
     if (ctl.pending.finish) return stepFinish();     // a dunk or layup in the air (src/finishing.js)
