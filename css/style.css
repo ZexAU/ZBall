@@ -289,4 +289,8 @@ body.av-on #animview{display:block}
 #animview .now span{font-size:16px;color:#c9d6d3}
 #animview .row{display:flex;flex-wrap:wrap;gap:8px 18px}
 #animview .grp{display:inline-flex;gap:4px}
+#animview .info{position:fixed;right:10px;top:10px;z-index:1400;width:min(520px,52vw);padding:8px 12px;background:rgba(5,12,13,.82);border-left:3px solid #ff7a2f;border-radius:4px;font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#dfe9e6;display:none;pointer-events:none}
+#animview .info b{color:#ff7a2f}
+#animview .info hr{border:0;border-top:1px solid #355;margin:5px 0}
+#animview .info .ev{color:#9fb1ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.av-on #help,body.av-on #hud,body.av-on #board,body.av-on #netbtn{display:none!important}
