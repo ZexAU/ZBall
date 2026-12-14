@@ -48,5 +48,80 @@
   "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh)",
   "doi": null,
   "subject": "one subject, height not recorded; licence: free for all uses"
+ },
+ "kipp2021": {
+  "type": "lab",
+  "authors": "Kipp, Krzyszkowski, Smith, Geiser and Kim",
+  "year": 2021,
+  "title": "Comparison of Countermovement and Preferred-Style Jump Biomechanics in Male Basketball Players",
+  "ref": "Applied Sciences 11(13) 6092 (8 male basketball players, 1.84 m, preferred-style jump = short approach run, double-leg take-off)",
+  "url": "https://mdpi-res.com/d_attachment/applsci/applsci-11-06092/article_deploy/applsci-11-06092.pdf",
+  "subject": "male basketball players"
+ },
+ "frontiers2025": {
+  "type": "lab",
+  "authors": "Frontiers in Sports and Active Living (authors not read; table 1 only)",
+  "year": 2025,
+  "title": "Two-foot running jumps with and without a basketball (21 basketball players, 1.81 m)",
+  "ref": "Front. Sports Act. Living, doi 10.3389/fspor.2025.1597058",
+  "url": "https://www.frontiersin.org/articles/10.3389/fspor.2025.1597058/full",
+  "subject": "15 male and 6 female basketball players"
+ },
+ "combine-frontiers": {
+  "type": "lab",
+  "authors": "see DOI",
+  "year": 2019,
+  "title": "Key Anthropometric and Physical Determinants for Different Playing Positions During National Basketball Association Draft Combine Test",
+  "ref": "Frontiers in Psychology 10:2359; NBA draft combines 2000-2018, 1,160 drafted and 2,450 undrafted players",
+  "doi": "10.3389/fpsyg.2019.02359",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6820507/",
+  "subject": "NBA draft combine players, five positions"
+ },
+ "slamdunk-combine": {
+  "type": "lab",
+  "authors": "see PMC page",
+  "year": null,
+  "title": "Anthropometric and physical fitness indicators in the combine draft between the finalist and the eliminated player in the national basketball association all-star slam dunk contest",
+  "ref": "PMC10906826; 16 finalists against 16 eliminated players",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10906826/",
+  "subject": "slam dunk contest players"
+ },
+ "combine-records": {
+  "type": "database",
+  "authors": "NBA.com combine data as listed by Topend Sports",
+  "year": 2025,
+  "title": "Fitness Test Results for the NBA Draft (Combine)",
+  "ref": "records per test, 2000-2025",
+  "url": "https://www.topendsports.com/sport/basketball/testing-draft-results.htm"
+ },
+ "wiki-combine": {
+  "type": "reference",
+  "authors": "Wikipedia",
+  "year": 2026,
+  "title": "NBA draft combine",
+  "ref": "height, weight, wingspan and reach extremes",
+  "url": "https://en.wikipedia.org/wiki/NBA_draft_combine"
+ },
+ "fiba-hoop": {
+  "type": "rules",
+  "authors": "FIBA",
+  "year": 2026,
+  "title": "Basketball Equipment: the ring 3.05 m above the floor",
+  "ref": "also cited in src/hoop.js"
+ },
+ "hoopsaddict-short": {
+  "type": "anecdote",
+  "authors": "Hoops Addict",
+  "year": null,
+  "title": "Shortest Dunkers to Ever Play in the NBA",
+  "ref": "lists Spud Webb 5 ft 7 in, 42 in vertical, no source named",
+  "url": "https://www.hoopsaddict.com/shortest-dunkers-to-ever-play-in-the-nba/"
+ },
+ "epley85": {
+  "type": "formula",
+  "authors": "Epley",
+  "year": 1985,
+  "title": "Poundage chart (one-rep max estimated from reps: 1RM = load x (1 + reps/30))",
+  "ref": "Boyd Epley, Lincoln, Nebraska, University of Nebraska; not fetched, formula from memory"
  }
 }

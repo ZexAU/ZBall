@@ -66,6 +66,7 @@ const playerHoldAnchor = () => curStance().hold;
 // Which stance the player wants this step. Stances change only on the ground: a jump keeps the stance it left with,
 // so a sprinting take-off still reads as a sprint (that is what dunks will check).
 function pickStance() {
+  if (pl.finGather) return stance.mode;    // the two steps before a finish keep the stance the run had (src/finishing.js)
   const withBall = ctl.state === 'held' || ctl.state === 'dribble';
   const shooting = ctl.pending && ctl.pending.kind === 'shot';
   const tilt = Math.hypot(frameInput.x, frameInput.y);
