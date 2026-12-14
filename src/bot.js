@@ -117,7 +117,7 @@ class Bot {
     if (caughtBall() && !ctl.pending && (o.x || o.y) && !o.pass && !o.bounce && !o.lob && !o.shoot && !(o.rs && o.rs.m) && !(this.choice && this.choice.k === 'hold')) o = { ...o, dribble: true };
     if (!foulsOn() || !(o.x || o.y)) return o;
     const p = playerBody.translation(), t = defBody.translation(), hx = t.x - p.x, hz = t.z - p.z, hd = Math.hypot(hx, hz);
-    if (hd >= P.botFoulRoom || hd < 1e-6) return o;
+    if (hd >= this.iq.foulRoom(P.botFoulRoom) || hd < 1e-6) return o;
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx, wx = o.x * rx + o.y * fx, wz = o.x * rz + o.y * fz;
     const into = (wx * hx + wz * hz) / hd; if (into <= 0) return o;
     const mx = wx - into * hx / hd, mz = wz - into * hz / hd, k = Math.hypot(mx, mz);
@@ -488,7 +488,7 @@ class Bot {
     let mx = dx, mz = dz, k = Math.min(1, d / 0.45);
     { // with fouls on it never steps into the handler up close (that is a blocking foul): it slides and gives ground instead
       const hx = p.x - t.x, hz = p.z - t.z, hd = Math.hypot(hx, hz), into = d > 1e-6 ? (dx * hx + dz * hz) / (d * (hd || 1)) : 0;
-      if (foulsOn() && !seal && hd < P.botFoulRoom && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
+      if (foulsOn() && !seal && hd < this.iq.foulRoom(P.botFoulRoom) && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
     }
     if (seal && d > 0.05) {   // into the body at no more than sealSpeed (src/contact.js): as a velocity, then back to a stick
       const l = Math.hypot(mx, mz) || 1, s = sealLimit(t, box ? box.who : 'you', mx / l * k * P.defSpeed, mz / l * k * P.defSpeed);
