@@ -11,10 +11,10 @@ const DEFAULTS = {
   timeScale: 1,         // slow motion
   ballRadius: 0.12,
   ballMass: 0.62,
-  restitution: 0.78,    // bounciness vs floor/walls
+  restitution: 0.80,    // bounciness vs floor/walls (FIBA: a 1.80 m drop bounces 1.035-1.085 m; this gives 1.064 with drag)
   ballFriction: 0.6,    // grip vs floor: turns sliding into rolling and spin
-  airDrag: 0.013,       // quadratic drag coefficient (kg/m)
-  magnus: 0.002,        // spin curve in the air
+  airDrag: 0.0147,      // quadratic drag coefficient (kg/m): ½ρ·Cd·A with Cd 0.54 (Okubo & Hubbard)
+  magnus: 0.003,        // spin curve in the air: ½ρ·A·r with lift CL ≈ spin parameter rω/v
   spinDamping: 0.05,    // angular damping in the air
   rollResistance: 0.25, // m/s² slowdown while rolling on the floor
   floorSpinFriction: 1.5,// how fast sideways (top-like) spin dies on the floor
@@ -182,9 +182,9 @@ const DEFAULTS = {
   callLow: 0.35,        // shot call-out: a chance under this shows red (amber between)
   greenSizeContest: 0.5,// share of the green a full contest takes away
   shotAimDepth: 0.03,   // m past the rim centre the shot aims (a hair long is the classic ideal)
-  rimBounce: 0.7,       // rim bounciness, multiplied with the ball's (0.78 x 0.7 is about 0.55)
-  rimGrip: 0.5,         // rim friction
-  boardBounce: 0.85,    // backboard bounciness, multiplied with the ball's
+  rimBounce: 0.76,      // rim bounciness, multiplied with the ball's (0.80 x 0.76 = 0.61: the ring keeps 58% of the energy, FIBA 50-65%)
+  rimGrip: 1.0,         // rim friction, steel on the ball's rubber (about 1, Alaways & Krumenacker); never below the ball's own grip
+  boardBounce: 0.92,    // backboard bounciness, multiplied with the ball's (FIBA: at least 50% rebound; this gives 53%)
   boardGrip: 0.35,      // backboard friction
   netDrag: 5,           // how strongly the net slows a ball dropping through
   rimFlex: 1,           // how much the rim visibly dips when hit
