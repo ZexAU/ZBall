@@ -708,5 +708,18 @@ Tracks are continuous with explicit slopes, so a path has no corners: set the sl
   see the same numbers. Only the path to and from the top changed.
 
 **Querying it.** `finishTimeline(pd)` returns `{ top, release, hangEnd, slamDur, ballAt(t) }` (seconds since take-off, from the plan,
-so a block or contest check can ask where the ball and hand will be and when it reaches the rim before the dunk happens).
-Layups keep their old eased carry; moving them (and jumpers, blocks) onto `moveMake` is the next step of the overhaul.
+so a block or contest check can ask where the ball and hand will be and when it reaches the rim before the finish happens).
+It answers for dunks and layups alike (a layup has `slamDur` 0 and ends at the release).
+
+**The layup** (`layupMove`, `ctl.pending.move`, alley-oop layups too): the same two weight tracks as the dunk, but the hand is
+still travelling up and forward at the release (end slopes above 0), so the ball is let go off the fingertips on the way up. The old
+eased carry arrived at the top at 80% of the jump and hovered for the last fifth; that hover is gone. The release point and time
+are unchanged (weights are 1 at `tA`), so the contest, make roll and shot velocity see the same numbers.
+
+**The jump shot** (`shotMove` in `src/shooting.js`, `pd.move`, free throws too): track `w` brings the ball from the hold anchor to the
+shooting pocket over `shotGatherTime` (at most 80% of the release time, so the release is always from the pocket); the body's jump carries it
+up from there. `shotTimeline(pd)` gives `{ ramp, release, ballAt(t) }` from the current body.
+
+**The block arm** (`ARM_RAISE`, `armRaiseK`, `armRaiseTip` in `src/moves.js`): a raised arm (the defender's, and yours when off the ball)
+comes up from the ready position to the fingertips over `armRaiseTime`, at the full arm length. This is drawn only: block checks, contest
+and contact use the full-reach arm as before, so block rates do not change. `blockTimeline(arm, vy, g, rise)` gives `tip(t)` for a jump.

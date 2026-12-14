@@ -215,9 +215,10 @@ function drawSkeletons(pp, pyaw) {
   { // you
     const feetY = pp.y - PLFEET, H = P.plHeight, W = P.plWingspan, r = skel.you;
     let extra = null;
-    if (pdef.armUp) { const a = plArmAt(pp.x, feetY, pp.z, pyaw); extra = { side: 'R', p: skelPalmFromTip(a.a, a.b, H, W) }; }
+    if (pdef.armUp) { const a = plArmAt(pp.x, feetY, pp.z, pyaw); extra = { side: 'R', p: skelPalmFromTip(a.a, armRaiseTip(a.a, a.b, armRaiseK('you', true)), H, W) }; }
     else if (pdef.recoverT > 0) { const s = pdef.pokeSide, fx = Math.sin(pyaw), fz = Math.cos(pyaw), rx = -Math.cos(pyaw), rz = Math.sin(pyaw);
       extra = { side: s > 0 ? 'R' : 'L', p: _v(pp.x + rx * 0.35 * s + fx * 0.55, feetY + 0.95, pp.z + rz * 0.35 * s + fz * 0.55) }; }
+    if (!pdef.armUp) armRaiseK('you', false);
     const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkHang));
     const hands = skelHands('you', pp.x, pp.z, pyaw, busy ? handMesh.position : null, stance.hand, extra);
     handMesh.visible = !!busy;
@@ -240,7 +241,7 @@ function drawSkeletons(pp, pyaw) {
   if (def.on) {
     const g = defGroup.position, yaw = defGroup.rotation.y, H = P.defHeight, W = P.defWingspan, r = skel.def;
     const up = defArmUp(), arm = up ? defArmAt(g.x, g.y, g.z, yaw) : null;
-    const extra = up ? { side: 'R', p: skelPalmFromTip(arm.a, arm.b, H, W) } : null;
+    const extra = up ? { side: 'R', p: skelPalmFromTip(arm.a, armRaiseTip(arm.a, arm.b, armRaiseK('def', true)), H, W) } : (armRaiseK('def', false), null);
     const hands = skelHands('def', g.x, g.z, yaw, null, 1, extra);
     defHand.visible = false;
     skelGait(r, g.x, g.z, H);

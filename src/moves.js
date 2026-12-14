@@ -34,3 +34,32 @@ function moveMake(dur, tracks, marks) {
 }
 const moveAt = (mv, name, t) => trackAt(mv.tracks[name], t);
 const moveMark = (mv, name) => mv.marks[name];
+
+
+/* ============================================================
+   THE RAISED ARM (a block or a contest). The arm does not appear at full reach: it comes up from the ready position
+   (hand at the chest, a little ahead) to the fingertips over armRaiseTime, fast first and settling at the top. DRAWN ONLY:
+   the contact and the block check keep the full-reach arm (src/defender.js, src/pdefense.js), so no outcome changes; by the
+   time a shot is released the arm is long up. armRaiseTip(shoulder, tip, k) is the hand at raise weight k (0 to 1): the arm's
+   direction turns from the ready pose to the tip's, at the full arm length, so it never stretches or shrinks.
+   ============================================================ */
+const ARM_RAISE = moveMake(1, { k: [{ t: 0, v: 0, m: 2.2 }, { t: 1, v: 1, m: 0 }] }, { up: 1 });
+const armRaiseState = {};
+function armRaiseK(who, up) {                              // the weight of the raise now; cosmetic state only
+  const r = armRaiseState[who] || (armRaiseState[who] = { up: false, t0: -1e9 });
+  if (up && !r.up) r.t0 = simTime;
+  r.up = up;
+  return up ? moveAt(ARM_RAISE, 'k', (simTime - r.t0) / Math.max(0.02, P.armRaiseTime)) : 0;
+}
+function armRaiseTip(a, b, k) {
+  if (k >= 1) return b;
+  const L = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, uz = (b.z - a.z) / L;
+  const hz = Math.hypot(ux, uz) || 1, lx = ux / hz * 0.55, lz = uz / hz * 0.55, ly = -0.45;   // ready: forward and down from the shoulder
+  let dx = lx + (ux - lx) * k, dy = ly + (uy - ly) * k, dz = lz + (uz - lz) * k; const dl = Math.hypot(dx, dy, dz) || 1;
+  return { x: a.x + dx / dl * L, y: a.y + dy / dl * L, z: a.z + dz / dl * L };
+}
+// The block arm over time for a defender who jumps: { tip(t) } with t seconds from the take-off at vy (m/s), the arm already
+// coming up. The pure read a block or a contest can ask: where is the hand t seconds into the jump.
+function blockTimeline(arm, vy, g, rise) {
+  return { tip: t => { const q = armRaiseTip(arm.a, arm.b, moveAt(ARM_RAISE, 'k', t / Math.max(0.02, rise))), dy = vy * t - 0.5 * g * t * t; return { x: q.x, y: q.y + dy, z: q.z }; } };
+}
