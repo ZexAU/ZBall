@@ -52,7 +52,7 @@ every number of its own offence outside a band around the real league average:
 | Three-point percentage | 36% | ±3 | same (skipped under 20 threes) |
 | Offensive rebound rate | 24.5% | ±4 | Basketball-Reference league averages, 2024-25 |
 | Turnovers per possession | 13% | ±6 | same (weighted lightly: turnovers come from the game's handling, not bot choices) |
-| Free throw rate (FTA/FGA) | 0.25 | ±0.08 | same (without it, drives that draw fouls win too easily today) |
+| Free throw rate (FTA/FGA) | 0.25 | ±0.08 | same (lightly: how many fouls a drive draws is mostly the defence and the foul rules, not the shooter's choices) |
 | Points per possession | 1.145 | ±0.10 | same |
 
 A miss is squared up to one "scale" past the band and grows in a straight line after, so one far-off number can't

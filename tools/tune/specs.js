@@ -44,7 +44,7 @@ const LEAGUE = {
   threePct:   { t: 0.36, tol: 0.03, scale: 0.03, weight: 3, label: 'three-point percentage' },
   orebPct:    { t: 0.245, tol: 0.04, scale: 0.04, weight: 3, label: 'offensive rebound rate' },
   tovPct:     { t: 0.13, tol: 0.06, scale: 0.04, weight: 1, label: 'turnovers per possession' },
-  ftRate:     { t: 0.25, tol: 0.08, scale: 0.08, weight: 3, label: 'free throws per shot (FTA/FGA)' },
+  ftRate:     { t: 0.25, tol: 0.08, scale: 0.08, weight: 1, label: 'free throws per shot (FTA/FGA)' },
   ppp:        { t: 1.145, tol: 0.10, scale: 0.08, weight: 3, label: 'points per possession' },
 };
 
