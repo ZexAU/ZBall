@@ -130,7 +130,7 @@ function playerHandPos(pp, yaw, bp) {
       }
     } }
   // the hand is a body part: it moves smoothly (no pops where the arm-length limit or the catch switches), a little behind its target in flight
-  if (ctl.state === 'dribble') {
+  if (ctl.state === 'dribble' && !(ctl.pending && ctl.pending.kind === 'shot')) {   // (not in a shot's gather: the ball hand goes where the shot's path puts it)
     const sm = ctl.hsm;
     if (!sm || simTime - sm.t > 0.1) ctl.hsm = { t: simTime, p: { x: hp.x, y: hp.y, z: hp.z } };
     else if (sm.t !== simTime) {

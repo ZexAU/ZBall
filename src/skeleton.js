@@ -244,7 +244,7 @@ function skelHands(who, x, z, yaw, marker, prefer, extra) {
     const sl = SKEL_SLEW.you || (SKEL_SLEW.you = { t: -1, L: null, R: null, dt: 0, on: false }), dt = simTime - sl.t;
     if (dt < 0 || dt > 0.1) { sl.L = sl.R = null; sl.dt = 0; } else sl.dt = dt;
     if (dt > 0 || sl.t < 0) sl.t = simTime;
-    sl.on = ctl.state === 'dribble' && !!marker;   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
+    sl.on = ctl.state === 'dribble' && !!marker && !shotAnim();   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
     h.slew = sl;
   }
   return h;

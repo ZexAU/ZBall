@@ -23,6 +23,7 @@ freeze frames I couldn't tell a whole lot except the very obvious").
 | Blocks | Always deflect the same way | direction spread of deflections is not a point mass | `tools/block-study.js` (manual), no gate |
 | Run animation | Arms swing like karate chops in the stride gait (PR 215); shelved, classic walk restored | arm swing comes from a capture or reference, not an invented rule; look at the sheet (`npm run sheet`) of a run before merging | `check:pose` (generic only), eyes: `npm run sheet` |
 | Menus | Built before a spec: incoherent | the spec is approved first; `check:menu` guards it | `check:menu` |
+| Online | The friend's screen crashed on every shot, so they could not move, dribble or shoot (found two weeks of PRs later, because the PR that broke it, #224, was not "networking") | a state a guest receives is numbers only: a built object cached on `ctl.pending` (a move's tracks and marks) arrives stripped, so guest-side drawing must not read it. Any PR that caches a built object on a synced state, or draws from one, must draw from a snapshot | `check:snapshot` (in `npm run check`): a bot game on a host, snapshots of shots, dunks, layups, passes and pivots round-tripped through JSON into a guest copy that draws a frame; any throw fails |
 
 ## How a deviation gets explained
 
