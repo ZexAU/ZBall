@@ -42,7 +42,7 @@ Every strength is a slider in the tuning panel's Bot IQ folder (design principle
 
 ## Difficulty
 
-Difficulty is the opponent's IQ (`P.oppIQ`), not its ratings. The game menu's Opponent tab has a Difficulty row
+Difficulty is the opponent's IQ (`P.oppIQ`), not its ratings. The Builds screen (Play step 2, or the pause menu) has a Difficulty row
 (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100) and a Basketball IQ slider for anything in between.
 The opponent's build and ratings stay what you picked, but a low IQ's composure widens its shot timing, so it hits the green less often: in 12 bot games each, the home bot shot 23% on Rookie, 29% on Pro and 42% on Hall of Fame against the same defender. The default is Hall of Fame: the opponent you already played
 against.

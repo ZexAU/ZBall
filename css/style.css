@@ -54,9 +54,6 @@ canvas#c{display:block;width:100vw;height:100vh;outline:none;touch-action:none}
 #menu header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
 #menu header b{font-size:28px;font-weight:700;letter-spacing:.01em}
 #menu header span{font-size:15px;font-weight:600;color:#9fb1ae;text-transform:uppercase;letter-spacing:.08em}
-#menu .tabs{display:flex;gap:10px;margin:2px 0 6px;border-bottom:1px solid rgba(255,255,255,.12)}
-#menu .tabs button{flex:1 1 auto;white-space:nowrap;font:600 16px "Barlow Condensed",system-ui,sans-serif;color:#9fb1ae;background:none;border:0;border-bottom:3px solid transparent;padding:6px 4px 5px;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
-#menu .tabs button.on{color:#f3efe6;border-bottom-color:#ff7a2f}
 #menu ul{list-style:none;margin:0;padding:0;flex:1 1 auto;overflow-y:auto}
 #menu li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:0 10px;border-left:4px solid transparent;border-radius:4px;font-size:19px;cursor:pointer}
 #menu li.sec{min-height:0;padding:12px 0 4px;border:0;font-size:14px;font-weight:600;color:#9fb1ae;text-transform:uppercase;letter-spacing:.08em;cursor:default}
@@ -117,7 +114,10 @@ body.fx-board #toast{top:118px}
 #menu.title header{flex-direction:column;align-items:center;gap:2px;margin:4px 0 10px}
 #menu.title header b{font:italic 700 clamp(56px,9vw,92px)/.9 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(#fffaf0 10%,#ffd23f 55%,#ff9a4a 95%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(26,14,6,.9);filter:drop-shadow(0 3px 0 rgba(26,14,6,.9)) drop-shadow(0 6px 14px rgba(0,0,0,.5));transform:skewX(-8deg);padding:0 .14em}
 #menu.title header span{color:#ffb27f}
-#menu.title .tabs,#menu.title footer .tabkey{display:none}
+#menu.title.deep header{margin:0 0 4px}
+#menu.title.deep header b{font-size:40px}
+#menu.title.deep li{min-height:42px;font-size:21px}
+#menu.title.deep header span:empty{display:none}
 #menu.title ul{flex:0 1 auto}
 #menu.title li{min-height:48px;font-size:24px}
 #menu.title li.sel{background:linear-gradient(90deg,#1d3537,rgba(29,53,55,.35));border-left-color:#ff7a2f}

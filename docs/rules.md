@@ -3,7 +3,7 @@
 The rules layer (issue #3) lives in `src/rules.js`. It runs inside the physics step, so the browser game and the
 headless sim play by exactly the same rules (`npm run check` plays a rules game in both and compares them).
 
-Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder of the tuning panel:
+Pick the rules in the Play flow's Rules step or the pause menu's **Rules** screen (Options) or the **Rules** folder of the tuning panel:
 
 | Mode | What it is |
 |---|---|
@@ -113,7 +113,7 @@ The box score counts violations (`tovViol`: travelling and 5 seconds) and forced
 
 ## Fouls and free throws
 
-Fouls (issue #4) live in `src/fouls.js`. They are called only with the rules on and fouls on (**Fouls** under Menu > Game in the
+Fouls (issue #4) live in `src/fouls.js`. They are called only with the rules on and fouls on (**Fouls** on the Rules screen in the
 pause menu, or **Call fouls** in the **Fouls** folder of the tuning panel; with them off, bodies still bump and push but
 nothing is called), and they are judged from what the bodies did, never rolled. Every judgement is a `FOUL`
 line in the session log; the call is a `RULES` line.
