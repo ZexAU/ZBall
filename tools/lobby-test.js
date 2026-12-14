@@ -50,8 +50,8 @@ const FAKE = () => {
   const H = await open(ctx, ROOT, { freeze: false }), A = await open(ctx, ROOT, { freeze: false }), B = await open(ctx, ROOT, { freeze: false });
   let bad = 0; const fail = m => { console.log('FAIL: ' + m); bad++; process.exitCode = 1; };
   const wait = async (p, fn, ms = 8000) => { for (let t = 0; t < ms; t += 100) { if (await p.page.evaluate(fn)) return true; await p.page.waitForTimeout(100); } return false; };
-  // host: a 2v2 game, then its public lobby (the menu entry points wait for the menu spec)
-  await H.page.evaluate(() => { P.rulesMode = 'half'; P.oppBot = true; if (!P.defOn) defSetOn(true, true); teamSizeSet(2); lobbyHost('2v2', true); });
+  // host: Multiplayer, Host a game: a 2v2 public lobby
+  await H.page.evaluate(() => { hostPick.size = '2v2'; hostPick.pub = 'public'; hostLobby(); });
   if (!await wait(H, () => net.lobbyId)) fail('the host never got a public lobby id');
   console.log('1. Host lobby id', await H.page.evaluate(() => net.lobbyId), 'seats', await H.page.evaluate(() => JSON.stringify(lobbyState().seats.map(s => s.pid + ':' + s.who))));
   const join = async P => {

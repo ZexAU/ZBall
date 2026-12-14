@@ -55,7 +55,7 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   const t = r.title.join('|');
   for (const need of ['Play', 'Multiplayer', 'Watch Bots']) if (!r.title.some(l => l.startsWith(need))) fail('the main menu has no ' + need);
   if (/join a friend/i.test(t)) fail('the main menu still has "Join a friend\'s game"');
-  if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Join a game'))) fail('Multiplayer lacks Host a game or Join a game');
+  if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Browse games')) || !r.multiplayer.some(l => l.startsWith('Join with a code'))) fail('Multiplayer lacks Host a game, Browse games or Join with a code');
   if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
