@@ -129,8 +129,8 @@ function* avDrive(dunk, from, at, def) {
   const H = HOOPS[0];
   for (;;) {
     const p = playerBody.translation(), dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz);
-    if (d <= at || ctl.state === 'free') break;
-    yield avPad(Object.assign(botStick(dx, dz), { sprint: true }));
+    if (d - finishGatherTravel(approach()) <= at || ctl.state === 'free') break;
+    yield avPad(Object.assign(botStick(dx, dz), { sprint: dunk }));
   }
   const t1 = simTime + P.flickWindow + 0.05, p = playerBody.translation(), mv = botStick(H.x - p.x, H.z - p.z);
   while (simTime < t1) yield avPad({ rs: { x: 0, y: 1, m: 1 }, x: mv.x, y: mv.y, sprint: dunk });
@@ -179,7 +179,7 @@ const AV_BUILTIN = [
   { id: 'idle', group: 'Movement', label: 'Standing, ball in hand', note: 'Stopped with the ball.', run: function* () { yield* avStart(avSpot(7, 20)); yield* avWait(4); } },
   { id: 'protect', group: 'Movement', label: 'Protecting the ball (L2)', note: 'The protect stance, standing and moving.', run: function* () { yield* avStart(avSpot(7, 20)); yield* avWait(1.5, avPad({ protect: true })); yield* avGoTo(avSpot(4, 20), { k: 0.5, protect: true }); yield* avWait(1, avPad({ protect: true })); } },
   { id: 'walk', group: 'Movement', label: 'Walk', note: 'Light stick: a walk with the dribble.', run: function* () { yield* avStart(avSpot(10, 15)); yield* avGoTo(avSpot(4, -15), { k: 0.3, max: 12, tol: 0.5 }); yield* avWait(0.6); } },
-  { id: 'walk-classic', classic: true, group: 'Movement', label: 'Walk (classic)', note: 'The old gait, kept on purpose: feet swung under the body, no real steps. The Classic gait switch in the H panel turns it on everywhere.', run: function* () { yield* avStart(avSpot(10, 15)); yield* avGoTo(avSpot(4, -15), { k: 0.3, max: 12, tol: 0.5 }); yield* avWait(0.6); } },
+  { id: 'walk-classic', group: 'Movement', label: 'Walk', note: 'The gait in play: feet swung under the body on a stride wheel.', run: function* () { yield* avStart(avSpot(10, 15)); yield* avGoTo(avSpot(4, -15), { k: 0.3, max: 12, tol: 0.5 }); yield* avWait(0.6); } },
   { id: 'jog', group: 'Movement', label: 'Jog', note: 'Full stick.', run: function* () { yield* avStart(avSpot(10, 15)); yield* avGoTo(avSpot(3, -15), { k: 1, tol: 0.5 }); yield* avWait(0.6); } },
   { id: 'sprint', group: 'Movement', label: 'Sprint', note: 'Full stick with R2.', run: function* () { yield* avStart(avSpot(11, 15)); yield* avGoTo(avSpot(3, -15), { k: 1, sprint: true, tol: 0.5 }); yield* avWait(0.6); } },
   { id: 'cut', group: 'Movement', label: 'Hard cut', note: 'A sprint, a plant, and a sharp change of direction.', run: function* () {
@@ -271,8 +271,6 @@ function avDone(it) {
 function avBegin(retry) {
   const it = avItem(); if (!it) return;
   AV.tries = retry ? AV.tries + 1 : 1;
-  if (AV.userClassic === undefined) AV.userClassic = AP.animClassic;
-  AP.animClassic = it.classic ? true : AV.userClassic;   // an entry can ask for the classic gait; the rest follow the player's own setting
   AV.gen = it.run(); AV.pad = AV_NEUTRAL; AV.endAt = 0; AV.runs++; AV.t0 = simTime; AV.frames = 0; AV.logT0 = window.__log.now(); AV.failed = false;
   log('ANIMVIEW', 'Playing ' + it.label);
 }
@@ -322,7 +320,6 @@ function animViewOpen() {
 function animViewClose() {
   if (!animView.open) return;
   animView.open = false; AV.gen = null;
-  if (AV.userClassic !== undefined) { AP.animClassic = AV.userClassic; AV.userClassic = undefined; }
   H1.ctrl = AV.saved ? AV.saved.ctrl : 'pad'; H1.bot = AV.saved ? AV.saved.bot : null; A1.botDefends = false;
   avRestoreBody();
   if (AV.saved) { P.shotClock = AV.saved.shotClock; P.foulsOn = AV.saved.foulsOn; }

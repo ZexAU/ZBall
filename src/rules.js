@@ -287,7 +287,7 @@ function stepRules(dt) {
     return;
   }
   // a shooting foul whose shot never got away (lost before the release): the free throws for a missed shot
-  if (rules.foulShot && !track && !(ctl.pending && ctl.pending.kind === 'shot') && simTime - rules.foulShot.t > 0.05) return rulesShootingFts(rules.foulShot.three ? 3 : 2, 'a shooting foul (the shot never got away)');
+  if (rules.foulShot && !track && !pl.finGather && !(ctl.pending && ctl.pending.kind === 'shot') && simTime - rules.foulShot.t > 0.05) return rulesShootingFts(rules.foulShot.three ? 3 : 2, 'a shooting foul (the shot never got away)');
   // CLOCKS
   rules.game -= dt;
   if (P.shotClock > 0 && rules.shotRunning) rules.shot -= dt;

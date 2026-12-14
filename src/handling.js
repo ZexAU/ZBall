@@ -145,6 +145,7 @@ function stepBallControl(dt) {
   simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt);
   const inp = handleInput; handleInput = {};
   const p = playerBody.translation();
+  if (pl.finGather && stepFinishGather(dt)) return;   // the two steps before a dunk or layup (src/finishing.js)
   if (ctl.state === 'free') {
     if (ctl.cooldown <= 0 && !mouse.drag) {         // auto pickup: walk into a loose ball and you have it
       const b = ballBody.translation();

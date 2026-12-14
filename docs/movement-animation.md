@@ -31,7 +31,7 @@ body is, the rig only draws it (see "Ground rules" below).
 - **Stride phase advances with distance, not time** (the "stride wheel"). Feet never skate
   because the phase only moves when the body moves. Stride length grows with speed first, then
   cadence takes over near sprint speed.
-- **Classic gait:** `AP.animClassic` (H panel "Classic gait", viewer entry "Walk (classic)") keeps the pre-PR 215 feet-under-the-body gait on purpose, off by default.
+- **Classic gait is the only gait in play (CJ, 14 Dec).** `AP.animClassic` is forced true (a saved value is ignored) and has no UI. The world-planted stride gait of PR 215 (and the `Built` notes below on stance/swing feet) stays in `anim.js`, unused, because a later mocap-driven rework may reuse it. It was shelved because the arm swing looked like karate chops; a stride gait must get its arms from capture data, not from the stride wheel.
 - **Built (anim.js):** each foot is `stance` (locked at a world point, heel rolls up when far behind the hips) or `swing` (eased from its liftoff point to a landing spot predicted from velocity). The stride wheel decides when; a start has a minimum cadence, a stop or turn on the spot finishes the step then steps any foot left out of place back under the hips. Duty drops with speed (flight phase at sprint) and a stance never covers more than 0.58 H.
 - **Feet are planted in world space and solved with IK.** Each foot is either locked to the
   floor or swinging toward a predicted landing spot. The landing spot comes from the velocity at
