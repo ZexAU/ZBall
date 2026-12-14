@@ -222,7 +222,9 @@ const SND = {
   ooh(lv) { fxVowel(fxA.ctx.currentTime, [[330, 800], [420, 870], [300, 760]], 1.2, 0.2 * lv); },
   aww(lv) { fxVowel(fxA.ctx.currentTime, [[740, 1180], [620, 1050], [480, 900]], 1.3, 0.16 * lv); },
 };
-fxA.crowdOut = () => { const g = fxA.ctx.createGain(); g.gain.value = FX.crowd ? 1 : 0; g.connect(fxA.master); const w = fxA.ctx.createGain(); w.gain.value = 0.6; g.connect(w); w.connect(fxA.verb); return g; };
+// The crowd (bed, applause, ooh and aww) is only for live games with rules on: not Practice, Free play, the animation viewer or the menu's background game. To be reworked (issue).
+const fxCrowdOn = () => rules.on && !gameMenu.backdrop && !document.body.classList.contains('av-on');
+fxA.crowdOut = () => { const g = fxA.ctx.createGain(); g.gain.value = FX.crowd && fxCrowdOn() ? 1 : 0; g.connect(fxA.master); const w = fxA.ctx.createGain(); w.gain.value = 0.6; g.connect(w); w.connect(fxA.verb); return g; };
 // Many voices on one vowel: two formant filters on noise, gliding through the given [F1, F2] points.
 function fxVowel(t, path, len, peak) {
   const ctx = fxA.ctx, out = fxA.crowdOut(), g = ctx.createGain();
@@ -515,7 +517,7 @@ function fxAfterCues(dt, cam) {
   // --- crowd bed level and the visual crowd bob
   if (fxA.ctx && fxA.crowdG) {
     fxA.crowdT = (fxA.crowdT || 0) + dt;
-    const base = !FX.crowd ? 0 : rules.on ? 0.07 : 0.03;
+    const base = !FX.crowd || !fxCrowdOn() ? 0 : 0.07;
     fxA.crowdLevel *= Math.exp(-dt / 1.6);
     const tgt = base * (1 + 2.8 * fxA.crowdLevel);
     fxA.crowdG.gain.setTargetAtTime(tgt, fxA.ctx.currentTime, 0.12);
