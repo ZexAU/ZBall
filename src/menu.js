@@ -286,7 +286,7 @@ const TITLE_ROOT = () => [
   { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows },
   { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows },
   { section: 'Yours' },
-  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: myPlayerRows, desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
+  { label: 'My player', val: () => '›', action: () => galleryOpen(), desc: () => 'Your players: look at them, build new ones, and choose who Quick Game offers.' },
   { label: 'Stats', val: () => typeof statsOpen === 'function' ? '›' : 'Soon', off: () => typeof statsOpen !== 'function', offWhy: 'Coming soon. ', action: () => gameMenu.viaStats(), desc: () => 'Shot charts and numbers from your games.' },
   { section: 'Game' },
   { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
@@ -468,6 +468,7 @@ const gameMenu = (() => {
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('.lil-gui, #logp')) return;
     if (typeof statsView !== 'undefined' && statsView.open) return;   // the Stats screen has the keys (src/statsdash.js)
+    if (typeof galleryView !== 'undefined' && galleryView.open) return;   // so does the My Player gallery (src/gallery.js)
     if (e.code === 'KeyO' && !e.repeat) { if (!title) setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
@@ -528,7 +529,7 @@ const gameMenu = (() => {
     // called by the frame loop with the sampled input: polls the menu buttons, and swallows game input while open
     filter(inp) {
       const was = open;
-      if (typeof statsView !== 'undefined' && statsView.open) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
+      if ((typeof statsView !== 'undefined' && statsView.open) || (typeof galleryView !== 'undefined' && galleryView.open)) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
       pollPad();
       if (!was) return inp;               // the button that closes the menu (Cross on Resume) does not reach the game
       return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined });
