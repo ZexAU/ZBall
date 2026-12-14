@@ -196,16 +196,28 @@ async function bugExport() {
   const d = bugData(), z = n => String(n).padStart(2, '0'), now = new Date();
   let name = 'zball-buglog-' + now.getFullYear() + z(now.getMonth() + 1) + z(now.getDate()) + '-' + z(now.getHours()) + z(now.getMinutes()) + z(now.getSeconds()) + (net.role === 'off' ? '' : '-' + net.role) + '.json';
   let blob = new Blob([JSON.stringify(d)], { type: 'application/json' });
+  const done = () => {
+    const n = d.segments.reduce((s, g) => s + g.rows.length, 0);
+    log('MARK', 'Bug log exported: ' + name + ' (' + d.segments.length + ' part' + (d.segments.length === 1 ? '' : 's') + ', ' + n + ' rows, ' + bug.marks.length + ' mark' + (bug.marks.length === 1 ? '' : 's') + ')');
+    toast('Bug log saved: send the file in the chat');
+    return name;
+  };
+  // The claude.ai play link runs in a frame that refuses a page's own downloads: there the file goes through the
+  // platform's downloads capability, which asks you to confirm and takes plain .json (not .gz).
+  if (window.claude && typeof window.claude.use === 'function') {
+    const dl = await Promise.race([window.claude.use('downloads'), new Promise(ok => setTimeout(() => ok(null), 5000))]).catch(() => null);
+    if (dl) {
+      try { await dl.save({ filename: name, data: blob }); return done(); }
+      catch (e) { log('MARK', 'Bug log not saved: ' + (e && (e.code || e.message) || e)); toast(e && e.code === 'declined' ? 'Bug log not saved' : 'Could not save here: export from the GitHub Pages site'); return null; }
+    }
+  }
   if (typeof CompressionStream === 'function') {
     try { blob = await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob(); blob = new Blob([blob], { type: 'application/gzip' }); name += '.gz'; } catch (e) {}
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-  const n = d.segments.reduce((s, g) => s + g.rows.length, 0);
-  log('MARK', 'Bug log exported: ' + name + ' (' + d.segments.length + ' part' + (d.segments.length === 1 ? '' : 's') + ', ' + n + ' rows, ' + bug.marks.length + ' mark' + (bug.marks.length === 1 ? '' : 's') + ')');
-  toast('Bug log saved: send the file in the chat');
-  return name;
+  return done();
 }
 window.__buglog = { data: bugData, mark: bugMark, export: bugExport, state: bug };
 

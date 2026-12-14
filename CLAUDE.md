@@ -18,4 +18,5 @@
   `publish_files` from up-to-date main (`git fetch origin main` first), sending `index.html`, `css/style.css` and
   every `src/*.js` at their repo paths, in `replace` mode. Never publish the single-file online build
   (`dist/zball.html` from `npm run build:online`) as `index.html`: that shipped stale builds. Online play lives on
-  GitHub Pages, which deploys from main automatically, so it needs no republish.
+  GitHub Pages, which deploys from main automatically, so it needs no republish. The play link declares the `downloads`
+  capability (Export bug log saves through it); a republish keeps it.

@@ -10,13 +10,13 @@ reproduce asks CJ for a bug log first, and does not ship a guessed fix without o
    **N**. A toast says "Marked for the bug log". Keep playing. Online, a mark on either screen marks both.
 2. **Export it** whenever you like: game menu, **Export bug log**. A guest has no game menu, so the same button is
    also in the online panel (Play online, bottom middle) and the session log (L). **Shift+N** works everywhere.
-   The browser saves `zball-buglog-DATE-TIME.json.gz`. Drop that file in the chat and say what you saw.
+   The browser saves `zball-buglog-DATE-TIME.json.gz` (`.json` on the claude.ai play link). Drop that file in the chat and say what you saw.
 
 Online, a file from **both** of you is best, and the guest's matters most for things only the guest sees.
 
 Marking is optional: the file always holds the last 60 s. A mark keeps its moment (25 s before, 5 s after) however
-long you play on, for the last four marks. Nothing is recorded while the game is paused in a menu. From the framed
-claude.ai play link the browser may refuse the download; export from the GitHub Pages site if it does.
+long you play on, for the last four marks. Nothing is recorded while the game is paused in a menu. On the claude.ai
+play link the file is plain `.json` and claude.ai asks you to confirm the save.
 
 ## For a thread: reading a file
 
