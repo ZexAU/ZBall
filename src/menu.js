@@ -278,7 +278,7 @@ const SETTINGS_SUBS = [
   { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Player bodies', 'Controls help', 'Stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
-const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel')];
+const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel'), animViewRow()];
 
 // the two roots
 const TITLE_ROOT = () => [
@@ -469,6 +469,7 @@ const gameMenu = (() => {
     if (e.target.closest && e.target.closest('.lil-gui, #logp')) return;
     if (typeof statsView !== 'undefined' && statsView.open) return;   // the Stats screen has the keys (src/statsdash.js)
     if (typeof galleryView !== 'undefined' && galleryView.open) return;   // so does the My Player gallery (src/gallery.js)
+    if (animView.open) return;   // and the animation viewer (src/animview.js)
     if (e.code === 'KeyO' && !e.repeat) { if (!title) setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
@@ -529,7 +530,7 @@ const gameMenu = (() => {
     // called by the frame loop with the sampled input: polls the menu buttons, and swallows game input while open
     filter(inp) {
       const was = open;
-      if ((typeof statsView !== 'undefined' && statsView.open) || (typeof galleryView !== 'undefined' && galleryView.open)) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
+      if ((typeof statsView !== 'undefined' && statsView.open) || (typeof galleryView !== 'undefined' && galleryView.open) || animView.open) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
       pollPad();
       if (!was) return inp;               // the button that closes the menu (Cross on Resume) does not reach the game
       return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined });
