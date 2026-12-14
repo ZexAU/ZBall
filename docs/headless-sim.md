@@ -142,3 +142,8 @@ shot model rolled against, so FG% and model chance should agree (if they don't, 
 - Anything that happens during a physics step must use `simTime`, never `performance.now()`, and the game's
   `Math.random`, never another random source, or matches stop being repeatable. `npm run sim:test` catches most
   slips.
+- Don't check for something a later file declares with `typeof x !== 'undefined'` in code that runs while the
+  files load. The headless sim runs the same compiled files in many copies of the game in one process, and V8 can
+  remember the first copy's answer: issue #89 sent the defender to the wrong basket in every full-court game after
+  a worker's first. Have the later file set a hook instead (see `goalRule` in `src/hoop.js`). `npm run sim:test`
+  plays a full-court game after others and alone and checks they match.
