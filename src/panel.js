@@ -111,6 +111,13 @@ add(fPd, 'stealProtectCut', 0, 1, 0.01, 'Protect cuts window', 'Share of each wi
 add(fPd, 'stealCooldown', 0, 2, 0.05, 'Poke cooldown (s)', 'Time between pokes.');
 add(fPd, 'stealRecover', 0, 1, 0.01, 'Reach recovery (s)', 'After a poke your arm is out and you are slowed for this long. A miss costs you position.');
 add(fPd, 'stealRecoverSpeed', 0, 1, 0.01, 'Recovery speed', 'Share of top speed while recovering from a poke.');
+const fRc = gui.addFolder('Reaching for the ball').close();
+fRc.add(P, 'reachOn').name('Reach for the ball').onFinishChange(v => { log('TUNE', 'Reach for the ball: ' + v); save(); }).domElement.title = 'On: every player\'s hands go to a ball in reach (rebounds, loose balls, passes, alley-oops) and secure it, instead of it bouncing off the body or head. Off: only the old waist-high pickup.';
+add(fRc, 'reachLead', 0, 0.8, 0.01, 'Reach lead (s)', 'How far ahead a ball coming into reach is seen. The hands start for it this early.');
+add(fRc, 'reachHandTime', 0, 0.4, 0.01, 'Hands up time (s)', 'How long the hands take to get to the ball. A ball that arrives sooner hits the body.');
+add(fRc, 'reachSecureSpeed', 3, 30, 0.5, 'Hold limit (m/s)', 'A ball coming at the hands faster than this is too hot to hold and bounces off.');
+add(fRc, 'reachLow', 0.5, 2.5, 0.01, 'Reach above (m)', 'The hands go up for balls higher than this (for a 1.9 m player, scaled to each player\'s height). Lower balls are taken by the waist-high pickup and catch zones as before.');
+add(fRc, 'reachBehind', 0, 0.6, 0.01, 'Reach behind (m)', 'How far behind the body the hands can reach below head height. Overhead they reach all round.');
 const fX = gui.addFolder('Player bumps ball').close();
 add(fX, 'bumpBounce', 0, 1, 0.01, 'Bounce off body', 'How much the ball rebounds off the player.');
 add(fX, 'bumpPush', 0, 2, 0.01, 'Push transfer', 'How much of the player\'s velocity goes into the ball.');

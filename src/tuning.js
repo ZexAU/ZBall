@@ -217,6 +217,13 @@ const DEFAULTS = {
   stealCooldown: 0.6,   // s between pokes
   stealRecover: 0.3,    // s after a poke your arm is out and you are slowed
   stealRecoverSpeed: 0.5,// share of top speed while recovering from a poke
+  // REACHING FOR THE BALL (src/reach.js): one state for rebounds, loose balls, catches, alley-oops, blocks and pokes
+  reachOn: true,        // hands go to a ball in reach and secure it, instead of it bouncing off the body or head
+  reachLead: 0.3,       // s ahead a ball coming into reach is seen: the hands start for it this early
+  reachHandTime: 0.1,   // s for the hands to get up to the ball; a ball that arrives sooner hits the body
+  reachSecureSpeed: 14, // m/s: a ball faster than this against the hands is too hot to hold
+  reachLow: 1.5,        // m: the hands go up for balls above this (for a 1.9 m player; scales with height). Lower balls: the waist-high pickup
+  reachBehind: 0.2,     // m behind the body (below the head) the hands can still reach
   rulesMode: 'off',     // off: free play (no rules) | half: half court, check ball at the top | full: full court, inbounds
   gameMinutes: 10,      // game clock (one period), minutes
   shotClock: 24,        // s to get a shot off that hits the rim (0 = no shot clock)
