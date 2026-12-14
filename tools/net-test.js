@@ -1,6 +1,7 @@
 // net-test.js: online play smoke test. Two tabs of one headless browser join one room over a BroadcastChannel (no
-// internet), the guest walks the teammate with the keyboard and passes to the host, and both screens are compared.
-//   node tools/net-test.js [--shots DIR]
+// internet). The friend (guest) walks the teammate; the host passes to them and the bodies swap; the friend dribbles,
+// passes back (swap back), gets it again and shoots. Both screens are compared along the way.
+//   npm run check:online [-- --shots DIR]
 const path = require('path');
 const { open, launch, ROOT } = require('./page');
 const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
@@ -10,33 +11,59 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const fail = m => { console.log('FAIL: ' + m); process.exitCode = 1; };
   const code = await H.page.evaluate(() => window.__net.hostLocal());
   await G.page.evaluate(c => window.__net.joinLocal(c), code);
-  await G.page.waitForTimeout(500);
+  // headless WebGL draws two tabs slowly, so waits count game time on the host, not wall time
+  const simT = () => H.page.evaluate(() => window.__net.simTime());
+  const waitSim = async sec => { const t0 = await simT(); for (let i = 0; i < 900; i++) { await H.page.waitForTimeout(100); if (await simT() - t0 >= sec) return; } };
+  const waitFor = async (fn, sec) => { const t0 = await simT(); for (let i = 0; i < 900; i++) { if (await H.page.evaluate(fn)) return true; await H.page.waitForTimeout(100); if (await simT() - t0 >= sec) return !!(await H.page.evaluate(fn)); } return false; };
+  await waitSim(0.3);
   const roles = await Promise.all([H.page, G.page].map(p => p.evaluate(() => window.__net.net.role + (window.__net.net.link ? ' linked' : ''))));
   console.log('Room', code, 'roles', roles.join(', '));
   if (roles[0] !== 'host linked' || roles[1] !== 'guest linked') fail('not connected');
-  // headless WebGL draws two tabs slowly, so waits count game time on the host, not wall time
-  const waitSim = async sec => { const t0 = await H.page.evaluate(() => window.__net.simTime()); for (let i = 0; i < 600; i++) { await H.page.waitForTimeout(100); if (await H.page.evaluate(() => window.__net.simTime()) - t0 >= sec) return; } };
-  const mateAt = p => p.evaluate(() => [window.__demo.mate.x, window.__demo.mate.z]);
-  const m0 = await mateAt(H.page);
-  await G.page.focus('#c'); await G.page.keyboard.down('KeyD'); await waitSim(1.5); await G.page.keyboard.up('KeyD');
+  const st = p => p.evaluate(() => { const D = window.__demo, b = D.playerBody.translation(); return { mate: [D.mate.x, D.mate.z], pl: [b.x, b.z], ctl: D.ctl.state, handler: window.__net.net.handler }; });
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  await G.page.focus('#c');
+  // 1. the friend walks the teammate
+  let h0 = await st(H.page);
+  await G.page.keyboard.down('KeyD'); await waitSim(1.5); await G.page.keyboard.up('KeyD'); await waitSim(0.5);
+  let h1 = await st(H.page), g1 = await st(G.page);
+  console.log('1. Teammate moved ' + dist(h0.mate, h1.mate).toFixed(2) + ' m; guest view off by ' + dist(h1.mate, g1.mate).toFixed(3) + ' m');
+  if (dist(h0.mate, h1.mate) < 1.0) fail('the friend did not move the teammate');
+  if (dist(h1.mate, g1.mate) > 0.3) fail('the friend sees the teammate somewhere else');
+  // 2. the host gets the ball and passes to the friend: the bodies swap
+  await H.page.evaluate(() => window.__demo.recallBall());
+  if (!await waitFor(() => ['held', 'dribble'].includes(window.__demo.ctl.state), 3)) fail('host never got the ball');
+  await H.page.evaluate(() => window.__demo.requestPass('chest', 'mate'));
+  const swapped = await waitFor(() => window.__net.net.handler === 'guest', 4);
+  await waitSim(0.3);
+  const g2 = await st(G.page), h2 = await st(H.page);
+  console.log('2. After the pass: host says ' + h2.handler + ' has it (' + h2.ctl + '), friend\'s screen says ' + g2.handler);
+  if (!swapped || g2.handler !== 'guest') fail('the bodies did not swap to the friend');
+  // 3. the friend dribbles with the player body
+  await G.page.keyboard.down('KeyW'); await waitSim(1.2); await G.page.keyboard.up('KeyW'); await waitSim(0.3);
+  const h3 = await st(H.page);
+  console.log('3. Friend dribbled the player body ' + dist(h2.pl, h3.pl).toFixed(2) + ' m (' + h3.ctl + ')');
+  if (dist(h2.pl, h3.pl) < 1.0) fail('the friend could not move with the ball');
+  if (!['held', 'dribble'].includes(h3.ctl)) fail('the friend lost the ball while dribbling');
+  // 4. the friend passes back: aim the stick at the host (on the teammate body) and press Square (G)
+  const keysTo = await G.page.evaluate(() => { const D = window.__demo, p = D.playerBody.translation(), y = D.camYaw(); const dx = D.mate.x - p.x, dz = D.mate.z - p.z, fx = -Math.sin(y), fz = -Math.cos(y); const x = dx * -fz + dz * fx, f = dx * fx + dz * fz, a = Math.atan2(x, f) * 180 / Math.PI; const k = []; if (Math.abs(a) < 67.5) k.push('KeyW'); if (Math.abs(a) > 112.5) k.push('KeyS'); if (a > 22.5 && a < 157.5) k.push('KeyD'); if (a < -22.5 && a > -157.5) k.push('KeyA'); return k; });
+  for (const k of keysTo) await G.page.keyboard.down(k);
+  await waitSim(0.15); await G.page.keyboard.down('KeyG'); await waitSim(0.1); await G.page.keyboard.up('KeyG');
+  for (const k of keysTo) await G.page.keyboard.up(k);
+  const back = await waitFor(() => window.__net.net.handler === 'host' && ['held', 'dribble'].includes(window.__demo.ctl.state), 4);
+  console.log('4. Friend passed back (stick ' + keysTo.join('+') + '): host on the ball again ' + back);
+  if (!back) fail('the pass back did not reach the host');
+  // 5. host passes again, the friend shoots (F)
   await waitSim(0.5);
-  const m1 = await mateAt(H.page), g1 = await mateAt(G.page);
-  const moved = Math.hypot(m1[0] - m0[0], m1[1] - m0[1]), agree = Math.hypot(m1[0] - g1[0], m1[1] - g1[1]);
-  console.log('Teammate moved ' + moved.toFixed(2) + ' m on the host; guest view off by ' + agree.toFixed(3) + ' m');
-  if (moved < 1.0) fail('the guest did not move the teammate');
-  if (agree > 0.3) fail('the guest sees the teammate somewhere else');
-  // give the teammate the ball, the guest presses pass (G), the ball comes to the host
-  await H.page.evaluate(() => window.__demo.mateGive());
-  await waitSim(0.5);
-  const gs = await G.page.evaluate(() => window.__demo.ctl.state);
-  console.log('Guest sees ball state', gs);
-  if (gs !== 'mate') fail('guest does not see the teammate holding the ball');
-  await G.page.keyboard.down('KeyG'); await waitSim(0.2); await G.page.keyboard.up('KeyG'); await waitSim(2.5);
-  const hs = await H.page.evaluate(() => window.__demo.ctl.state);
-  console.log('After the friend\'s pass the host has the ball:', hs);
-  if (hs !== 'held' && hs !== 'dribble') fail('the pass did not reach the host');
-  if (shots) { await H.page.screenshot({ path: path.join(shots, 'host.png') }); await G.page.screenshot({ path: path.join(shots, 'guest.png') }); }
-  const errs = [...H.errors, ...G.errors].filter(e => !/ERR_FAILED/.test(e));   // fonts and PeerJS are not served offline if (errs.length) fail('page errors: ' + errs.join(' | '));
+  await H.page.evaluate(() => window.__demo.requestPass('chest', 'mate'));
+  if (!await waitFor(() => window.__net.net.handler === 'guest' && ['held', 'dribble'].includes(window.__demo.ctl.state), 4)) fail('second pass to the friend failed');
+  await waitSim(0.4);
+  await G.page.keyboard.down('KeyF'); await waitSim(0.1); await G.page.keyboard.up('KeyF');
+  const shotOk = await waitFor(`(() => { const L = window.__log.text(); return /SHOT|Shot|shot/.test(L.split('\\n').slice(-80).join('\\n')) && window.__demo.ctl.state === 'free'; })()`, 3);
+  console.log('5. Friend shot: ball released ' + shotOk);
+  if (!shotOk) fail('the friend could not shoot');
+  if (shots) { await waitSim(0.3); await H.page.screenshot({ path: path.join(shots, 'host.png') }); await G.page.screenshot({ path: path.join(shots, 'guest.png') }); }
+  const errs = [...H.errors, ...G.errors].filter(e => !/ERR_FAILED/.test(e));   // fonts and PeerJS are not served offline
+  if (errs.length) fail('page errors: ' + errs.join(' | '));
   await browser.close();
   console.log(process.exitCode ? 'Online test failed' : 'Online test passed');
 })();
