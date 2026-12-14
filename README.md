@@ -67,13 +67,15 @@ admin and test tools only.
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
 
-**Main menu.** The game opens on a main menu that puts the ways to play up front: Free play (practice), 1v1 vs bot
-(half or full court, difficulty Rookie to Hall of Fame, bot style, game length), 2v2 with bots (court, difficulty),
-Watch bots (court and speed), Play online (host, or join with a code; your friend as teammate or opponent), and your
-Player build, Stats and Settings, which open the game menu's own tabs (Circle comes back). It is the game menu in a
-title mode (`src/menu.js`, `TITLE_ROWS`), so it moves the same way: d-pad or left stick, left / right to change, Cross
-to select, Circle to back out. Game menu, Main menu goes back to it (not while online). An invite link,
-`?join=CODE`, skips it and joins that room.
+**Main menu.** One menu, one flow (`src/menu.js`, "MENU SCREENS"). The main menu is **Play**, **Join a friend's game**,
+**My player** (build and ratings), **Stats**, **Settings** (Controls and camera, Sound, Display) and **Tools** (Stats,
+live stats, Export bug log, reset ball and score, the tuning panel). **Play** is four steps, each a screen with Back and
+a Next row: **Players** (Versus bots, Free play or Watch bots; 1v1 or 2v2; who your teammate and the opponent are: a bot
+or an online friend), **Builds** (your build, the bot's style and difficulty, the defender), **Rules** (court, game
+length, shot clock, fouls, pause after a make, opponent's ball, watch speed) and **Ready** (a summary and Start, or Host
+game when a friend is playing, which opens the room code). It moves the same on pad and keyboard: d-pad or left stick,
+left / right to change, Cross or Enter to select, Circle or Escape back one screen. Game menu, Main menu goes back to it
+(not while online). An invite link, `?join=CODE`, skips it and joins that room.
 
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn), its overall against the build cap, and its ratings in five
@@ -192,7 +194,7 @@ src/
   fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
   buglog.js       the bug log: an always-on record of the last 60 s (every player's role, stance, speed, heights, inputs), marks and Export bug log (docs/bug-log.md)
   live.js         the live stats panel while a game runs: box score, shot quality, what the bot is thinking, graphs (docs/stats.md)
-  menu.js         main menu (title screen) and game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
+  menu.js         main menu (the Play flow) and pause menu, one screen stack: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks

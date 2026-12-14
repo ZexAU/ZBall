@@ -82,7 +82,7 @@ profile that doesn't beat the hand-tuned bot there is not exported.
 ## Profiles in the game
 
 `src/botprofiles.js` holds the profiles (`BOT_PROFILES`): balanced, gunner, slasher. Each has a version (up by one each
-export that changes it), the values, and how it was learned and how it did (`tuned`). In the game: menu, Opponent tab,
+export that changes it), the values, and how it was learned and how it did (`tuned`). In the game: menu, Builds (Play step 2, or the pause menu),
 **Bot style**. *Hand-tuned* is the bot before tuning, and still the default. The style is what the bot likes to do;
 **Difficulty** (its IQ) is how well it reads the game, so the two combine freely.
 
