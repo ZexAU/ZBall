@@ -380,6 +380,7 @@ function netOnData(d, g) {
 function netPrims(o, depth = 0) {
   const out = {};
   for (const k in o) {
+    if (k === 'move') continue;   // a built move (src/moves.js: tracks and marks) is a cache the guest rebuilds from the plan; stripped to { dur } it crashed the guest's shot and finish drawing
     const v = o[k], t = typeof v;
     if (v === null || t === 'number' || t === 'string' || t === 'boolean') out[k] = t === 'number' && !Number.isFinite(v) ? null : v;
     else if (t === 'object' && !Array.isArray(v) && depth < 2 && Object.getPrototypeOf(v) === Object.prototype) out[k] = netPrims(v, depth + 1);
