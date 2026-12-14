@@ -87,6 +87,7 @@ function playerShow(p) {
 // Bind the game's ball handler names to att and its defender names to dfn.
 function ctxBind(att, dfn) {
   if (CTX.att === att && CTX.dfn === dfn) return;
+  if (CTX.menu) ctxMenu(false);   // a new game started from the menu: P goes back to the bound pair first
   if (CTX.att) CTX.att.kit.off = pickKeys(OFF_KEYS);
   if (CTX.dfn) CTX.dfn.kit.def = pickKeys(DEF_KEYS);
   ctxSave();
@@ -124,6 +125,21 @@ function ctlShare(st) {
     const c = p.o.ctl;
     const v = st === 'free' ? 'free' : p.team === me.team ? 'mate' : 'opp';
     if (c.state !== v) { c.state = v; c.t = 0; c.pending = null; c.move = null; }
+  }
+}
+
+// THE GAME MENU edits your build (OFF_KEYS) and the defender's (DEF_KEYS) through P. While the other team has the
+// ball, P holds their attacker's values and yours as a defender: so while the menu is open, P holds yours and the
+// opponent's instead, and closing it puts the bound pair's back (the game is paused in between).
+function ctxMenu(open) {
+  const a = CTX.att, d = CTX.dfn, me = H1, opp = A1;
+  if (open) {
+    if (CTX.menu || (a === me && d === opp)) return;
+    a.kit.off = pickKeys(OFF_KEYS); d.kit.def = pickKeys(DEF_KEYS); Object.assign(P, me.kit.off, opp.kit.def);
+    CTX.menu = true;
+  } else if (CTX.menu) {
+    CTX.menu = false;
+    me.kit.off = pickKeys(OFF_KEYS); opp.kit.def = pickKeys(DEF_KEYS); Object.assign(P, a.kit.off, d.kit.def); applyPlayerSize();
   }
 }
 

@@ -9,10 +9,10 @@
 // Same seed, same settings and same controllers give the same match, bit for bit.
 //
 // Teams take controllers: 'home' (alias 'you') and 'away' (the defender's team). Each step the team with the ball
-// drives the ball handler's body (input(sim, 'offence') -> applyControl), and the other team drives the defender's
-// body (input(sim, 'defence') -> def.input) if its controller says it defends (c.defends); otherwise the built-in
-// defender guards. In 1v1 rules games the teams swap bodies whenever the ball changes hands (src/rules.js roles), so
-// a team without an away controller can't attack: P.oppBot is off until one is set. The teammate still runs its own logic.
+// drives its player on offence (input(sim, 'offence') -> applyControl), and the other team drives its player on defence
+// (input(sim, 'defence') -> def.input) if its controller says it defends (c.defends); otherwise the built-in guarding.
+// Every player keeps their own body (src/players.js); a team without an away controller can't attack, so P.oppBot is
+// off until one is set. The teammate still runs its own logic.
 'use strict';
 const { createContext } = require('./context');
 

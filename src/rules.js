@@ -3,19 +3,19 @@
 // and the game clock, and a box score. Free play (the default) switches all of it off and the game is the sandbox it
 // always was. Every decision is logged under RULES in plain words (design principle 8).
 //
-// Teams: home is you and the teammate, away is the defender. ROLES (1v1): there are two bodies, the ball handler's
-// (pl, playerBody: dribbling, shooting, finishing) and the defender's (def, defBody: guarding, contests, blocks, pokes).
-// Each possession the team with the ball takes the ball handler's body and the other team the defender's: at every
-// restart where the ball changes hands the two teams swap bodies (rolesSwap), carrying their ratings and colours with
-// them. So the defender's team plays its own possessions, driven by a bot (src/bot.js) or, in the sim, any controller.
-// A team that can't play (the opponent bot switched off with P.oppBot, or the teammate on: 2v1 can't swap) has its
-// possession counted as skipped, and the ball goes straight back with the restart that possession would have ended in.
+// Teams: home is you and the teammate, away is the defender. ROLES: every player has their own body (src/players.js).
+// The team with the ball runs the ball handler's code (pl, playerBody: dribbling, shooting, finishing) on its player's
+// body and the other team the defender's (def, defBody: guarding, contests, blocks, pokes); rolesSwap rebinds them when
+// the ball changes hands, at a restart or live (a steal or defensive rebound: rulesTakeOver). So the defender's team
+// plays its own possessions, driven by a bot (src/bot.js) or, in the sim, any controller. A team that can't play (the
+// opponent bot switched off with P.oppBot, or 2v1 with the teammate on) has its possession counted as skipped, and the
+// ball goes straight back with the restart that possession would have ended in.
 'use strict';
 
 const RULE_MODES = { off: 'Free play', half: 'Half court', full: 'Full court' };
 const TEAM_NAME = { home: 'You', away: 'Defender' };
 const other = t => t === 'home' ? 'away' : 'home';
-// can this team carry the ball? away: in 1v1 with the opponent bot on (the defender's body can't carry it, so it swaps)
+// can this team attack? away: in 1v1 with the opponent bot on (it has one player, and no bot for a second one yet)
 const teamCanPlay = team => team === 'home' || (!!P.oppBot && !P.mateOn && def.on);
 // ROLES: which team has the ball. Each player keeps their own body, colour and ratings: the team with the ball runs
 // the ball handler's code on its player's body and the other team the defender's (src/players.js binds the matchup).
@@ -323,8 +323,9 @@ function stepRules(dt) {
    FOULS AND FREE THROWS. The fouls themselves are judged from the
    physics in src/fouls.js; this is what the rules make of them.
    ============================================================ */
-// Bodies are 'you' (the ball handler's body), 'mate' and 'def' (the defender's body). The two 1v1 bodies swap teams
-// each possession (roles), so fouls are counted on the player: 'you' for your team's player, 'def' for the defender's.
+// Who is 'you' (the player on the ball handler's side of the matchup), 'mate' and 'def' (the one defending). Which
+// player that is changes with the ball (roles), so fouls are counted on the player: 'you' for your team's player,
+// 'def' for the defender's.
 const foulKey = who => who === 'mate' ? 'mate' : teamOf(who) === 'home' ? 'you' : 'def';
 const FOUL_NAME = { you: 'you', mate: 'the teammate', def: 'the defender' };
 const whoName = who => FOUL_NAME[foulKey(who)];

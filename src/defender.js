@@ -36,7 +36,7 @@ let defCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisi
 let defCC = makeCC();
 
 // def.input: when set, a controller drives the defender's body with pad input ({ x, y, sprint, jump, ... }, the same
-// shape as yours): you when the opponent has the ball (src/rules.js roles), or a defending bot (src/bot.js). The
+// shape as yours): you when the opponent has the ball (src/players.js controlFrame), or a defending bot (src/bot.js). The
 // left stick moves it at the defender's speeds and Cross jumps; contests, blocks, pokes and grabbing a loose ball
 // work as for the built-in defender. null: the built-in guarding below.
 const newDef = () => ({ on: false, input: null, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],

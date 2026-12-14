@@ -46,7 +46,7 @@ const MENU_ROWS = [
   { label: 'Game length', num: [1, 48, 1], get: () => P.gameMinutes, set: v => { P.gameMinutes = v; menuSync(); }, fmt: v => v + ' min', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Game clock, one period. Starts with the next new game.' },
   { label: 'Shot clock', num: [0, 35, 1], get: () => P.shotClock, set: v => { P.shotClock = v; menuSync(); }, fmt: v => v ? v + ' s' : 'Off', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.shotClock ? 'Get off a shot that hits the rim within ' + P.shotClock + ' s.' : 'No shot clock.' },
   { label: 'Opponent\'s ball', get: () => P.oppBot ? 'bot' : 'skip', opts: [['bot', 'Bot plays it'], ['skip', 'Skipped']], set: v => { P.oppBot = v === 'bot'; menuSync(); }, logs: true,
-    off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.oppBot ? (P.mateOn ? 'Only 1v1: with the teammate on, their possessions are still skipped.' : 'The defender\'s team attacks with a bot and you defend: your stick moves the red defender, Cross jumps. Contests and pokes are automatic.') : 'The defender never attacks: its possessions are skipped and the ball comes straight back.' },
+    off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.oppBot ? (P.mateOn ? 'Only 1v1: with the teammate on, their possessions are still skipped.' : 'The defender\'s team attacks with a bot and you defend: your stick moves you, Cross jumps. Contests and pokes are automatic. A steal or a defensive rebound is yours to play on.') : 'The defender never attacks: its possessions are skipped and the ball comes straight back.' },
   { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
   { section: 'Player' },
   { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label]), set: applyPlayerPreset, logs: true,
@@ -150,6 +150,7 @@ const gameMenu = (() => {
   function setOpen(v) {
     if (v === open) return;
     open = v; el.classList.toggle('open', open);
+    if (typeof ctxMenu === 'function') ctxMenu(open);   // the build items edit your values and the defender's, whoever has the ball (src/players.js)
     if (open) { frozenRs = frameInput.rs || null; sel = 0; render(); log('MENU', 'Opened, game paused'); }
     else { log('MENU', 'Closed, game resumed'); canvas.focus(); }
   }

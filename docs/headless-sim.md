@@ -79,11 +79,10 @@ There are two kinds.
 made and missed baskets, rebounds, out of bounds, a shot clock and a game clock, and ends at the final horn. In 1v1
 both teams are played by the bot in `src/bot.js` (issue #6), the same code that is your opponent in the browser:
 
-- **Teams swap bodies.** The game has two bodies, the ball handler's (dribbling, shooting, finishing) and the
-  defender's (guarding, contests, blocks, pokes). Whenever the ball changes hands, at the restart, the team with the
-  ball takes the ball handler's body and the other team the defender's, each carrying its ratings and colour
-  (`rolesSwap` in `src/rules.js`). So the defender's team plays its own possessions (issue #2, for 1v1). A
-  defensive rebound or steal by the defender's body stops play, and the team that won the ball checks it at the top.
+- **Every player has their own body** (`src/players.js`, issue #2). The team with the ball runs the ball handler's
+  code (dribbling, shooting, finishing) on its player's body, and the other team the defender's (guarding, contests,
+  blocks, pokes). Each player keeps their body, ratings and colour all game. A defensive rebound or steal keeps the
+  ball live: the player who won it attacks from where they are.
 - **Offence:** about ten times a second the bot scores shoot (expected points from the shot model with the contest it
   expects and its chance of hitting the green), drive (a finish at the rim, scaled by how open the lane is), attack (go
   to a better spot, worth about a point early in the clock and less as it runs down) and reset (back out behind the
@@ -127,11 +126,11 @@ shot model rolled against, so FG% and model chance should agree (if they don't, 
   each frame with the pad. A controller returns the same shape the pad fills (`{ x, y, sprint, protect, jump,
   shoot, pass, lob, bounce, reset, rs }`), so a bot can only do what a person with a pad can. `sim/controllers.js`
   has `ScriptedController` (any function of time), `ScriptedShooter`, `ScriptedPlayer` and `BotController` (the
-  game's own bot). A controller that sets `defends` is also asked for the defender's body's input when its team
+  game's own bot). A controller that sets `defends` is also asked for its player's input on defence when its team
   doesn't have the ball (`input(sim, 'defence')`, which goes to `def.input`).
 - **The Sim object** (`sim/sim.js`): `Sim.create({ seed, settings })`, `setController('you', c)`, `step(n)`,
   `state()`, `logText()`. Controllers are per team: `setController('home' | 'away', c)` (`'you'` is home). The team
-  with the ball drives the ball handler's body. The teammate still runs its built-in logic.
+  with the ball drives its player on offence. The teammate still runs its built-in logic.
 - **The runner** (`sim/match.js`): `runMatch({ seed, minutes, defBuild, timingSd, settings, rules, teammate })`
   returns every shot, the zone totals, the box score (`box`, rules games) and, with `keepLog`, the session log.
 - **Parallel** (`sim/pool.js`): one worker thread per core, each playing match after match.

@@ -22,10 +22,13 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
   With the rules on, the defender goes after loose balls (missed shots off the rim or board, pokes, stray passes) and
   grabs one within `defSecureReach` (0.75 m) of its centre, `defSecureDelay` (0.25 s) after it last deflected it.
   A missed shot it grabs is a defensive rebound; any other loose ball is a steal.
-- **The defender can't carry the ball yet** (that is issue #2). When the away team gets the ball, the rules log it,
-  count it as a skipped possession, and give the ball straight back to you with the restart their possession would
-  have ended in: a check at the top in half court, an inbound under the basket you defend in full court. Bots
-  only have to set `TEAM_CAN_PLAY.away` once a defender can play offence; everything else is written for either team.
+- **Every player keeps their own body** (src/players.js, issue #2). The team with the ball runs the ball handler's
+  code on its player's body and the other team the defender's, so a defensive rebound or a steal keeps the ball live:
+  the player who won it has it and attacks from where they are, and the player who lost it defends. In half court
+  the new offence first clears the ball behind the arc.
+- **A team that can't attack** (the opponent bot switched off with Opponent's ball: Skipped, or 2v1 with the teammate
+  on) has its possessions counted as skipped: the ball goes straight back to you with the restart their possession
+  would have ended in, a check at the top in half court, an inbound under the basket you defend in full court.
 
 ## Scoring
 
@@ -99,7 +102,7 @@ ball (a check at the top in half court, an inbound where the foul happened in fu
 comes on (their count starts again) and the box score counts the foul-out.
 
 **Free throws.** After the dead-ball pause the fouled team's shooter stands on the line (4.225 m from the rim centre) with the ball
-(in 1v1 the bodies swap if needed, so the opponent bot shoots its own); the defender and the teammate stand on the lane and the clocks are stopped. Shoot with the right stick as usual: the meter and the shot
+(in 1v1 the opponent bot shoots its own); the defender and the teammate stand on the lane and the clocks are stopped. Shoot with the right stick as usual: the meter and the shot
 stats work as on any shot from there, uncontested. Each free throw is worth 1. Between free throws the ball is dead again.
 A made last free throw goes to the other team like a made basket; a missed last free throw that touches the rim or board
 is live (a rebound like any miss), and one that misses both goes to the other team. The scoreboard shows team fouls
