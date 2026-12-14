@@ -357,8 +357,10 @@ class Bot {
     if (deadBall()) {
       const left = P.closeGuard > 0 ? P.closeGuard - rules.closeT : 9, shot = opts.find(o => o.k === 'shoot') || { k: 'shoot', s: sv.ep, f: { ep: sv.ep } };
       for (let i = opts.length - 1; i >= 0; i--) if (opts[i].k !== 'pass') opts.splice(i, 1);
-      shot.f.dead = 1; shot.s += left < 2 ? 1 : 0; opts.push(shot);
-      if (P.mateOn && left > 2) opts.push({ k: 'hold', s: 0.6 * w.patience, f: { dead: 1, left } });
+      // half court, not cleared yet: a basket would not count (src/rules.js), so a shot is no option; pass it to the
+      // teammate or hold it on the pivot (a dead ball can't walk out to the arc)
+      if (cleared) { shot.f.dead = 1; shot.s += left < 2 ? 1 : 0; opts.push(shot); }
+      if ((P.mateOn && left > 2) || !cleared) opts.push({ k: 'hold', s: 0.6 * w.patience, f: { dead: 1, left, ...(cleared ? {} : { clear: 1 }) } });
       for (const o of opts) o.rule = true;
     }
     // IQ: decision noise on every judgement call (none at full poise)
