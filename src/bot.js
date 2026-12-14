@@ -117,7 +117,7 @@ class Bot {
     if (caughtBall() && !ctl.pending && (o.x || o.y) && !o.pass && !o.bounce && !o.lob && !o.shoot && !(o.rs && o.rs.m) && !(this.choice && this.choice.k === 'hold')) o = { ...o, dribble: true };
     if (!foulsOn() || !(o.x || o.y)) return o;
     const p = playerBody.translation(), t = defBody.translation(), hx = t.x - p.x, hz = t.z - p.z, hd = Math.hypot(hx, hz);
-    if (hd >= P.botFoulRoom || hd < 1e-6) return o;
+    if (hd >= this.iq.foulRoom(P.botFoulRoom) || hd < 1e-6) return o;
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx, wx = o.x * rx + o.y * fx, wz = o.x * rz + o.y * fz;
     const into = (wx * hx + wz * hz) / hd; if (into <= 0) return o;
     const mx = wx - into * hx / hd, mz = wz - into * hz / hd, k = Math.hypot(mx, mz);
@@ -128,7 +128,7 @@ class Bot {
     if (rules.on && rules.phase === 'ft') return this.freeThrow(inHand);
     if (rules.on && rules.phase !== 'live') { this.choice = null; this.shot = null; this.hist = []; this.thinkT = -1; return BOT_NEUTRAL; }
     // a new possession: size it up for a moment (reads the defender's stance) before the first decision
-    if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; }
+    if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.tempo = this.iq.tempo(); this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; }
     // a shot or finish under way: keep the right stick up for the planned hold, then let go
     if (this.shot) {
       const s = this.shot, held = now - s.t0;
@@ -310,7 +310,7 @@ class Bot {
     {
       // worth what a possession is worth later: about a point early in the clock, less as it runs down
       const base = cleared ? (K.attackBase + K.attackEarly * Math.min(1, clock / 16)) * w.patience : 1.2, stuck = this.choice && this.choice.k === 'attack' && simTime - this.since > K.attackStuckTime ? K.attackStuck : 0;
-      opts.push({ k: 'attack', s: base * w.attack - stuck + (V.dDef < 1.2 ? K.attackClose : 0), f: { base, stuck } });
+      opts.push({ k: 'attack', s: base * w.attack - stuck + (this.tempo || 0) + (V.dDef < 1.2 ? K.attackClose : 0), f: { base, stuck, tempo: this.tempo || 0 } });
     }
     // pass (teammate on the floor): when the defender is tight and the teammate is open, give it up and cut
     if (P.mateOn && ctl.state !== 'mate') {
@@ -488,7 +488,7 @@ class Bot {
     let mx = dx, mz = dz, k = Math.min(1, d / 0.45);
     { // with fouls on it never steps into the handler up close (that is a blocking foul): it slides and gives ground instead
       const hx = p.x - t.x, hz = p.z - t.z, hd = Math.hypot(hx, hz), into = d > 1e-6 ? (dx * hx + dz * hz) / (d * (hd || 1)) : 0;
-      if (foulsOn() && !seal && hd < P.botFoulRoom && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
+      if (foulsOn() && !seal && hd < this.iq.foulRoom(P.botFoulRoom) && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
     }
     if (seal && d > 0.05) {   // into the body at no more than sealSpeed (src/contact.js): as a velocity, then back to a stick
       const l = Math.hypot(mx, mz) || 1, s = sealLimit(t, box ? box.who : 'you', mx / l * k * P.defSpeed, mz / l * k * P.defSpeed);

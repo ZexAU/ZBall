@@ -1,6 +1,6 @@
 # Basketball IQ components: spec (approved by CJ, 14 Dec)
 
-Status: phase 1 (the re-split, 15 components) is built, see `docs/bot-iq.md`; phase 2 (new decisions) is not.
+Status: phase 1 (the re-split, 15 components) is built, see `docs/bot-iq.md`; phase 2 (new decisions) is in progress: foul discipline (19) is built (as `foulDiscipline`, `iqFoulRoom`) and pace (12) is built as a per-possession tempo error (`pace`, `iqPace`; a bot cannot yet run a real fast break in 1v1 half court, so it is the tempo read, not the break itself); the rest are not.
 
 Goal (CJ, 14 Dec): split basketball IQ into as many components as possible without muddying the data. Nothing here is
 built until approved. Pricing IQ into the rating budget is out of scope (parked until AI training is further along).

@@ -153,7 +153,7 @@ guarding anybody: whoever moved into the other more commits a **loose ball foul*
 With fouls on, the defender goes round a body in its path (`defAvoidGap`, 0.15 m clear) instead of running through it,
 which would otherwise be a blocking foul every time it sprints back on defence. The 1v1 bots (src/bot.js) know the
 rules too: within `botFoulRoom` (0.75 m) of the other body, the defending bot never steps toward the handler and the bot
-with the ball slides by instead of running into the defender. A driver who runs into the back or side of a defender who
+with the ball slides by instead of running into the defender. A bot with low foul discipline (IQ, `iqFoulRoom`) gives that room away and does run into the other body. A driver who runs into the back or side of a defender who
 is backing away (turned more than `foulFaceAngle`, not moving in) commits an offensive foul.
 
 **Reach-in.** A defender's poke that lands while the ball is within `reachInHand` (0.15 m) of your dribble hand hits the

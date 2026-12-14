@@ -468,7 +468,7 @@ function defBallContact() {
   def.sinceRel = (def.sinceRel || 0) + 1;
   if (def.blockStep > 0 && def.sinceRel === def.blockStep && !def.blockDone) {   // the block decided at release
     const arm = defArmAt(t.x, feetY, t.z, def.yaw), c = closestOnSeg(b, arm.a, arm.b);
-    defDeflect(b, c, P.defBlockBounce, P.defSwat, true);
+    defDeflect(b, c, P.defBlockBounce, P.defSwat, true, 0, arm);
     return;
   }
   // body: a capsule from the feet to defHeight
@@ -478,9 +478,29 @@ function defBallContact() {
 // Bounce the ball off the defender: reflect its speed relative to the moving defender along a normal (e = bounciness),
 // plus swat m/s along that normal. The body's normal is the real contact normal from point c (minD pushes an
 // overlapping ball back out). A block's normal is the blocking palm: facing the shooter, tilted down defSwatAngle.
-function defDeflect(b, c, e, swat, block, minD) {
+function defDeflect(b, c, e, swat, block, minD, arm) {
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz) || 1e-6; nx /= d; ny /= d; nz /= d;
-  if (block) { const a = P.defSwatAngle * Math.PI / 180; nx = Math.sin(def.yaw) * Math.cos(a); ny = -Math.sin(a); nz = Math.cos(def.yaw) * Math.cos(a); }
+  if (block) {
+    /* A BLOCK COMES OFF THE ACTUAL CONTACT, not a fixed palm. Three things set the normal the ball bounces off:
+       - the palm, facing the shooter and tilted down defSwatAngle, turned by the wrist (defSwatWrist degrees, one spread, a
+         random turn and tilt: nobody holds the hand at exactly the same angle twice);
+       - the impact parameter f (0 head-on, 1 a graze): how far the ball's path, relative to the moving hand, misses the hand's
+         centre line across the ball plus hand width. A glancing tip pushes the ball sideways along the true surface normal
+         (ball centre minus the nearest point of the arm), a flat hit goes straight off the palm;
+       - the hand's own velocity, already in the closing speed below, so a hand swinging down spikes it and one still rising
+         from a jump lifts it. The swat (m/s the palm adds) fades with f: a graze adds little. */
+    const a = P.defSwatAngle * Math.PI / 180, w = P.defSwatWrist * Math.PI / 180, g = () => { let s = 0; for (let i = 0; i < 4; i++) s += Math.random(); return (s - 2) * 1.732; };   // ~ unit normal, sd 1
+    const yaw = def.yaw + g() * w, pit = a + g() * w * 0.7;
+    let px = Math.sin(yaw) * Math.cos(pit), py = -Math.sin(pit), pz = Math.cos(yaw) * Math.cos(pit);
+    const v0 = ballBody.linvel(), rx = v0.x - def.vx, ry = v0.y - def.vy, rz = v0.z - def.vz, rl = Math.hypot(rx, ry, rz) || 1;
+    const ox = b.x - c.x, oy = b.y - c.y, oz = b.z - c.z, along = (ox * rx + oy * ry + oz * rz) / rl;
+    const miss = Math.sqrt(Math.max(0, ox * ox + oy * oy + oz * oz - along * along)), f = Math.min(1, miss / (P.ballRadius + defHandR()));
+    def.blockF = f; const q = f * f;   // the flat of the hand covers the middle of the ball's face, so only the outer part of the impact is a graze
+    nx = px * (1 - q) + nx * q; ny = py * (1 - q) + ny * q; nz = pz * (1 - q) + nz * q;
+    const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+    swat *= 1 - 0.7 * q;
+    e = Math.max(0.05, e * (1 + 0.25 * Math.min(1, P.defSwatWrist / 18) * g()));   // a firm, tense hand rebounds the ball harder than a loose one
+  }
   if (ny < 0 && b.y - P.ballRadius < 0.05) { const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; ny = 0; }   // never drive a floor ball into the floor
   rulesTouch('def');
   const v = ballBody.linvel(), rvn = (v.x - def.vx) * nx + (v.y - def.vy) * ny + (v.z - def.vz) * nz;
@@ -493,7 +513,7 @@ function defDeflect(b, c, e, swat, block, minD) {
   if (block) {
     def.blockDone = true;
     const H = track ? track.h : goalFor(b.x), hx = H.x - b.x, hz = H.z - b.z, hl = Math.hypot(hx, hz) || 1, fwd = (nv.x * hx + nv.z * hz) / hl;
-    log('DEFEND', 'BLOCK: the defender\'s hand met the ball ' + b.y.toFixed(2) + ' m high, ' + (def.sinceRel / P.hz * 1000).toFixed(0) + ' ms after release: ' + before.toFixed(2) + ' -> ' + after.toFixed(2) + ' m/s, now ' + Math.abs(fwd).toFixed(2) + ' m/s ' + (fwd >= 0 ? 'toward' : 'away from') + ' the basket and ' + Math.abs(nv.y).toFixed(2) + ' m/s ' + (nv.y >= 0 ? 'up' : 'down'));
+    log('DEFEND', 'BLOCK: the defender\'s hand met the ball ' + b.y.toFixed(2) + ' m high (' + (def.blockF > 0.6 ? 'a glancing tip' : def.blockF > 0.25 ? 'off the edge of the hand' : 'flush on the palm') + ', ' + Math.round((def.blockF || 0) * 100) + '% off centre), ' + (def.sinceRel / P.hz * 1000).toFixed(0) + ' ms after release: ' + before.toFixed(2) + ' -> ' + after.toFixed(2) + ' m/s, now ' + Math.abs(fwd).toFixed(2) + ' m/s ' + (fwd >= 0 ? 'toward' : 'away from') + ' the basket and ' + Math.abs(nv.y).toFixed(2) + ' m/s ' + (nv.y >= 0 ? 'up' : 'down'));
     if (track && track.kind === 'shot') endShot(false, 'blocked');
   } else if (-rvn > 0.5) log('DEFEND', 'Ball hit the defender\'s body at ' + (-rvn).toFixed(2) + ' m/s');
 }
