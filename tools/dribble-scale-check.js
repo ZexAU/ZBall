@@ -4,15 +4,16 @@
 //   contact   the drawn palm is on the ball while the hand has it (palm to ball surface gap), at every height
 //   hipRel    the ball centre at contact against the hip joint, in heights (the ball is at the hip, not at the knee or the chest)
 //   elbow     the elbow's included angle over the whole dribble: never nearly straight (maxElbow), bent at the top (topElbow)
+//   stance    the protect, guarded and sprint dribbles peak at the hip too, not at the knee (stanceH)
 //   scale     the numbers above in heights do not depend on the build: the spread over builds stays small
 // Sources: data/reference/dribble-control.json (catchHeight 0.8 to 1.0 m for a 1.88 m player = 0.43 to 0.53 H, COACH).
 const { open, launch, ROOT } = require('./page.js');
-const DATA = { apexH: [0.42, 0.56], hipRelH: [-0.06, 0.09], gap: 0.04, maxElbow: 150, topElbow: [60, 125], spreadH: 0.03,
+const DATA = { apexH: [0.42, 0.56], hipRelH: [-0.06, 0.09], gap: 0.04, maxElbow: 150, topElbow: [60, 125], spreadH: 0.03, stanceH: [0.36, 0.66],
   builds: [[1.6, 1.65], [1.75, 1.8], [1.9, 1.95], [2.08, 2.2], [2.2, 2.2], [2.35, 2.4], [1.9, 1.85], [1.9, 2.1]] };
 (async () => {
   const browser = await launch();
   const { page, errors } = await open(browser, ROOT, { freeze: true, noTitle: true });
-  const res = await page.evaluate(async D => {
+  let res = await page.evaluate(async D => {
     renderer.render = () => {}; animViewOpen(); AV.speed = 1; AV.loop = false;
     const J = n => skel.you.joints[SKEL_JOINTS.indexOf(n)].position, d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
     let T = performance.now(); const rows = [];
@@ -32,10 +33,24 @@ const DATA = { apexH: [0.42, 0.56], hipRelH: [-0.06, 0.09], gap: 0.04, maxElbow:
       r.hipMin = Math.min(...r.hip), r.hipMax = Math.max(...r.hip); r.topMax = Math.max(...r.top); r.topMin = Math.min(...r.top); r.hand = r.hip.length;
       delete r.hip; delete r.top; rows.push(r);
     }
-    return rows;
+    // the guarded and protect dribbles peak at the hip too (CJ, 14 Dec: normal height for every state): ball centre at the hand, per stance
+    const st = [];
+    for (const h of [1.75, 2.25]) for (const id of ['protect', 'guard', 'sprint']) {
+      P.plHeight = h; P.plWingspan = h + 0.05; applyPlayerSize(); AV.idx = animViewItems().findIndex(i => i.id === id); window.__log.clear(); avBegin();
+      const m = {};
+      for (let f = 0; f < 60 * 25 && (AV.gen || !AV.endAt || simTime < AV.endAt); f++) {
+        T += 1000 / 60; frame(T);
+        if (ctl.state !== 'dribble' || ctl.phase !== 'hand' || ctl.move) continue;
+        const k = stance.mode, b = (ballBody.translation().y - (playerBody.translation().y - PLFEET)) / h;
+        const o = m[k] = m[k] || { n: 0, lo: 9, hi: 0 }; o.n++; o.lo = Math.min(o.lo, b); o.hi = Math.max(o.hi, b);
+      }
+      for (const k in m) if (m[k].n >= 5) st.push({ h, id, mode: k, n: m[k].n, lo: m[k].lo, hi: m[k].hi });
+    }
+    return { rows, st };
   }, DATA);
   await browser.close();
-  const fails = [];
+  const fails = [], stRows = res.st; res = res.rows;
+  for (const r of stRows) if (r.lo < DATA.stanceH[0] || r.hi > DATA.stanceH[1]) fails.push(r.h.toFixed(2) + ' m ' + r.id + ' (' + r.mode + ' stance): ball at the hand ' + r.lo.toFixed(2) + '..' + r.hi.toFixed(2) + ' H outside ' + DATA.stanceH + ': the dribble sits too low or high for the body');
   for (const r of res) {
     const t = r.h.toFixed(2) + ' m / ' + r.w.toFixed(2) + ' m span';
     if (r.n < 60 || r.hand < 5) fails.push(t + ': the dribble did not run (' + r.n + ' frames, ' + r.hand + ' in hand)');
