@@ -19,7 +19,7 @@
 const BUG = { hz: 60, secs: 60, before: 25, after: 5, maxClips: 4, maxEvents: 3000 };
 const BUG_IDS = ['h1', 'a1', 'h2', 'a2'];   // the players in src/players.js order: home 1 (you), away 1, home 2, away 2
 const BUG_G = ['t', 'sim', 'frameMs', 'steps', 'poss', 'ball', 'phase', 'ballX', 'ballY', 'ballZ', 'ballSpeed',
-  'netRole', 'netMode', 'netHandler', 'snapN', 'snapAgeMs', 'rttMs', 'padX', 'padY', 'padL2', 'padR2', 'padRsX', 'padRsY', 'padBtn'];
+  'netRole', 'netMode', 'netHandler', 'snapN', 'snapAgeMs', 'rttMs', 'padX', 'padY', 'padL2', 'padR2', 'padRsX', 'padRsY', 'padBtn', 'hCaught', 'hDead', 'hPivot'];
 const BUG_P = ['on', 'role', 'ctrl', 'x', 'y', 'z', 'yaw', 'speed', 'cap', 'stance', 'l2', 'crouch', 'air',
   'kitH', 'offH', 'defH', 'capsuleH', 'drawnH', 'meshScale', 'inX', 'inY', 'inL2', 'inR2'];
 const BUG_COLS = BUG_G.concat(...BUG_IDS.map(id => BUG_P.map(c => id + '.' + c)));
@@ -27,14 +27,14 @@ const BUG_NC = BUG_COLS.length, BUG_CAP = BUG.secs * 75;
 const BUG_STR = new Set(['poss', 'ball', 'phase', 'netRole', 'netMode', 'netHandler', 'role', 'ctrl', 'stance']);   // columns that hold a word
 const BUG_WATCH = new Set(['on', 'kitH', 'offH', 'defH', 'capsuleH', 'drawnH', 'meshScale']);                      // numbers whose change is an event
 const BUG_IS_STR = BUG_COLS.map(c => BUG_STR.has(c.split('.').pop())), BUG_IS_WATCH = BUG_COLS.map(c => BUG_WATCH.has(c.split('.').pop()));
-const BUG_BTN = ['jump', 'pass', 'shoot', 'lob', 'bounce'];   // padBtn bits 1, 2, 4, 8, 16: pressed this frame
+const BUG_BTN = ['jump', 'pass', 'shoot', 'lob', 'bounce', 'dribble'];   // padBtn bits 1, 2, 4, 8, 16, 32 (dribble = Circle): pressed since the last row (a press between two rows is kept)
 
 const bug = {
   rows: null, head: 0, count: 0,                                  // a ring of rows, made on the first row (the headless sim never needs it)
   words: [''], wordIx: new Map([['', 0]]),                       // words are kept as numbers in the ring
   hostRows: [],             // guest: the host's rows as they arrived, [arrival time, ...row]
   events: [], marks: [], clips: [], pending: null,
-  pad: null, lastT: -1, lastP: null, pT: 0, gapOn: false, padWas: false,
+  pad: null, btn: 0, lastT: -1, lastP: null, pT: 0, gapOn: false, padWas: false,
 };
 const bugNow = () => window.__log.now ? window.__log.now() : performance.now() / 1000;   // the session log's clock, so rows and log lines line up
 const bugWord = s => { s = s == null ? '' : String(s); let i = bug.wordIx.get(s); if (i === undefined) { i = bug.words.length; bug.words.push(s); bug.wordIx.set(s, i); } return i; };
@@ -45,7 +45,7 @@ function bugEvent(type, msg, t) {
   if (bug.events.length > BUG.maxEvents) bug.events.splice(0, bug.events.length - BUG.maxEvents);
 }
 // the local pad this frame, as sampled (src/loop.js on the host and offline, src/net.js on the guest); passes it on
-function bugPad(inp) { bug.pad = inp; return inp; }
+function bugPad(inp) { bug.pad = inp; if (inp) BUG_BTN.forEach((k, n) => { if (inp[k]) bug.btn |= 1 << n; }); return inp; }
 
 // One player's columns. The bound names (pl, def, mate, ...) are the truth for the players of the current matchup.
 function bugPlayer(p, r, o) {
@@ -83,9 +83,11 @@ function bugSample(t, frameMs, steps) {
   r[i++] = guest && net.rx ? performance.now() - net.rxAt : NaN;
   r[i++] = net.link && net.rtt != null ? net.rtt : NaN;
   if (pad) {
-    const rs = pad.rs || { x: 0, y: 0 }; let bits = 0; BUG_BTN.forEach((k, n) => { if (pad[k]) bits |= 1 << n; });
+    const rs = pad.rs || { x: 0, y: 0 }; const bits = bug.btn; bug.btn = 0;
     r[i++] = bugNum(pad.x); r[i++] = bugNum(pad.y); r[i++] = +!!pad.protect; r[i++] = +!!pad.sprint; r[i++] = bugNum(rs.x); r[i++] = bugNum(rs.y); r[i++] = bits;
   } else for (let k = 0; k < 7; k++) r[i++] = NaN;
+  // the ball handler's hold: a caught ball (Circle starts a dribble), a dead one (no dribble), and the pivot foot (-1 left, 1 right, 0 both down, NaN none)
+  r[i++] = guest ? NaN : +!!ctl.caught; r[i++] = guest ? NaN : +!!ctl.dead; r[i++] = guest || !ctl.pivot ? NaN : ctl.pivot.foot;
   for (const p of players) { bugPlayer(p, r, i); i += BUG_P.length; }
   // what changed since the last row: words (roles, controllers, stances, possession) and the watched numbers (heights)
   if (was >= 0) for (let c = 4; c < BUG_NC; c++) {
