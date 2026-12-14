@@ -33,7 +33,11 @@ defCC.enableSnapToGround(0.2);
 defCC.setSlideEnabled(true);
 defCC.setApplyImpulsesToDynamicBodies(false);
 
-const def = { on: false, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],
+// def.input: when set, a controller drives the defender's body with pad input ({ x, y, sprint, jump, ... }, the same
+// shape as yours): you when the opponent has the ball (src/rules.js roles), or a defending bot (src/bot.js). The
+// left stick moves it at the defender's speeds and Cross jumps; contests, blocks, pokes and grabbing a loose ball
+// work as for the built-in defender. null: the built-in guarding below.
+const def = { on: false, input: null, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],
   stance: 'square', plantT: 0, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' };
 
 // The ball handler: you, or the teammate while they hold the ball. A loose ball means guarding you.
@@ -100,9 +104,11 @@ function stepDefender(dt) {
     def.shotStart = ctl.pending.start; def.blockDone = false;
     const pp = playerBody.translation(), d = Math.hypot(pp.x - t.x, pp.z - t.z);
     const jumps = P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d <= P.defBlockRange);
-    if (jumps && def.grounded) { def.jumpAt = simTime + P.defReaction; log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away (jumps within ' + P.defBlockRange.toFixed(2) + ' m): jumping in ' + (P.defReaction * 1000).toFixed(0) + ' ms'); }
+    if (def.input) log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away: the controller decides the jump (Cross)');
+    else if (jumps && def.grounded) { def.jumpAt = simTime + P.defReaction; log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away (jumps within ' + P.defBlockRange.toFixed(2) + ' m): jumping in ' + (P.defReaction * 1000).toFixed(0) + ' ms'); }
     else log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away: ' + (!def.grounded ? 'already in the air' : P.defJumps === 'never' ? 'set to never jump, hand up to contest' : 'too far to jump (' + P.defBlockRange.toFixed(2) + ' m), hand up to contest'));
   }
+  if (def.input && def.input.jump && def.grounded && def.jumpAt < 0 && def.vy <= 0) { def.jumpAt = simTime; log('DEFEND', 'Jump pressed (Cross)'); }
   // JUMP: straight up, plus at most defLunge toward the shooter. Never into them (see DEF_GAP below).
   if (def.jumpAt >= 0 && simTime >= def.jumpAt) {
     def.jumpAt = -1;
@@ -115,7 +121,9 @@ function stepDefender(dt) {
   if (def.grounded && def.vy <= 0) {
     // GUARD: arrive at the guard spot of the handler as last seen, as fast as top speed and acceleration allow
     // with the rules on, a loose ball is worth chasing (src/rules.js): it goes for it instead of its guard spot
-    const chase = rulesDefChase(), g = chase || defGuardPoint(seen), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
+    // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
+    const sw = def.input ? defStickWorld(def.input) : null;
+    const chase = sw ? null : rulesDefChase(), g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : chase || defGuardPoint(seen), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
@@ -123,7 +131,7 @@ function stepDefender(dt) {
     if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
     const cap = P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, P.defSide, P.defBack));
-    let want = d > 0.02 ? Math.min(cap, Math.sqrt(2 * P.defAccel * d)) : 0;
+    let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * P.defAccel * d)) : 0;
     const sp0 = Math.hypot(def.vx, def.vz);
     def.plantT = Math.max(0, (def.plantT || 0) - dt);
     if (def.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && want > 0.5 && angDeg(Math.atan2(dx, dz) - Math.atan2(def.vx, def.vz)) > P.plantAngle) {
@@ -186,6 +194,14 @@ function stepDefender(dt) {
   } else def.pokeT = 0;
 }
 
+// The left stick of a controller driving the defender, in world terms: { x, z } unit direction and m, the tilt (0..1).
+// Relative to the camera like your own stick (wishDir in stance.js). A tilt under 0.2 is no move.
+function defStickWorld(inp) {
+  const m = Math.min(1, Math.hypot(inp.x || 0, inp.y || 0)); if (m < 0.2) return { x: 0, z: 0, m: 0 };
+  const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
+  const x = rx * inp.x + fx * inp.y, z = rz * inp.x + fz * inp.y, l = Math.hypot(x, z) || 1;
+  return { x: x / l, z: z / l, m };
+}
 // DEFENDER BUILD: standing reach comes from height and wingspan (reach = 0.5 x height + 0.79 x wingspan, a rough
 // fit to typical draft-combine measurements). Block rating 0..99 widens the hand that can touch the ball and scales
 // the contest. These are the numbers the contest and block models below use.

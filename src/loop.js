@@ -56,7 +56,7 @@ function frame(now) {
   // follow cam: hold Q/E to orbit
   if (camMode === 'follow') camYaw += ((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0)) * 2.2 * dt;
   handleKeysOnce();
-  applyControl(gameMenu.filter(input.sample()), performance.now());   // while the game menu is open: neutral input, and the game is paused
+  applyControl(routeControl(gameMenu.filter(input.sample())), performance.now());   // routeControl: the opponent bot's possessions (bot.js)   // while the game menu is open: neutral input, and the game is paused
 
   const h = 1 / P.hz;
   acc += gameMenu.open ? 0 : dt * P.timeScale;
