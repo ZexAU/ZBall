@@ -37,10 +37,10 @@ and the ZBall window opens.
 |---|---|
 | **Play on this PC** | The game as it is on this PC, in your browser. |
 | **Play online** | The online version (https://zexau.github.io/ZBall/), the one friends can join. |
-| **Update now** | Gets the newest ZBall and installs anything it needs. It also runs every time the launcher opens. |
+| **Update** (small, top right) | Gets the newest ZBall and installs anything it needs. It also runs every time the launcher opens. |
 | **Open the board** | Ideas, backlog and open questions (issue #82 on GitHub). |
 | **Tune the bots overnight** | Start, Stop, and a table of how far each style has got and its score. Start carries on where it stopped. While it runs the PC won't go to sleep (the screen can still turn off). Same as `npm run tune:overnight`, with the hours and styles you pick. |
-| **Export tuned bots** | `npm run tune:export`: writes the tuned styles into `src\botprofiles.js`. **Show file** opens that folder so you can send the file to a Claude thread. |
+| **Export tuned bots** (in the tuning tile) | `npm run tune:export`: writes the tuned styles into `src\botprofiles.js`. **Show file** opens that folder so you can send the file to a Claude thread. |
 | **Stats dashboard** | `npm run stats`: opens the stats dashboard. |
 | **Run sims** | `npm run sim`: the shooting drill, or half- or full-court bot games, with how many, how long and which defender. |
 | **More** | Every other `npm run` command (check, bench, calibrate…). Click one to run it, click again to stop it. |
