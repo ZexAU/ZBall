@@ -11,6 +11,23 @@
    ============================================================ */
 const finishJumpH = () => P.jumpSpeed * P.jumpSpeed / (2 * P.gravity);   // your regular jump height (m)
 const finishReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan;       // standing reach, the same fit as everywhere
+// HONEST REACH AT THE RIM. Your hand has to be over the middle of the rim, not straight above your head. From the top
+// of the jump (feet at feetTop, body dTop from the rim centre, horizontally) the nearer shoulder is the arm envelope's
+// (src/reach.js): REACH_SHOULDER_Y x height up, REACH_SHOULDER_W x height to the side. The palm gets as high over the
+// rim as the arm allows at that distance. Out of horizontal reach, it comes up short by the gap and more.
+function finishHandOverRim(feetTop, dTop) {
+  const b = { h: P.plHeight, ws: P.plWingspan }, arm = reachArm(b), shY = feetTop + REACH_SHOULDER_Y * b.h;
+  const dh = Math.hypot(dTop, REACH_SHOULDER_W * b.h);
+  return dh <= arm ? shY + Math.sqrt(arm * arm - dh * dh) : shY - (dh - arm);
+}
+// WHERE THE BODY STOPS on a dunk: dunkStandoff from the rim centre, chest to the front of the rim. A very tall jumper
+// whose head comes up level with the rim stops further out, so the top of the body passes in front of the rim instead
+// of into it (the capsule's cross-section at rim height, plus the rim's radius and tube and 8 cm: the body controller keeps a skin).
+function finishStandoff(feetTop, H) {
+  const ct = feetTop + P.plHeight - PR, dy = H.y - ct;          // rim height above the centre of the head's round top
+  const cross = dy <= 0 ? PR : dy >= PR ? 0 : Math.sqrt(PR * PR - dy * dy);
+  return cross > 0 ? Math.max(P.dunkStandoff, H.R + H.tube + cross + 0.08) : P.dunkStandoff;
+}
 const easeIO = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 // Which finish the shot stick asks for right now: 'dunk', 'layup' or null (a jump shot as before).
@@ -30,12 +47,15 @@ function finishPlan(kind) {
   // approach speed shapes the take-off: only the part of your speed toward the rim (the closing speed) adds lift
   const vert = finishJumpH() * (dunk ? P.dunkJumpScale : P.layupJumpScale) + P.dunkRunLift * run * (dunk ? 1 : 0.5);
   const vy = Math.sqrt(2 * g * Math.max(0.05, vert)), tA = vy / g;
-  const stand = dunk ? P.dunkStandoff : P.layupStandoff, need = Math.max(0, d - stand);
+  const stand = dunk ? finishStandoff(p.y - PLFEET + vert, H) : P.layupStandoff, need = Math.max(0, d - stand);
   // the body carries toward the rim at what the run allows (a standing take-off still covers finishStandCarry m/s)
   const cap = Math.min(P.finishDriftMax, Math.max(a.speed, P.finishStandCarry)), carry = Math.min(need / tA, cap);
   const gapH = need - carry * tA + Math.max(0, stand - d) * 0.5;   // left short of the spot, or too deep under the rim
-  const feet = p.y - PLFEET, handPeak = feet + vert + finishReach();
-  const short = dunk ? (H.y + P.dunkClear) - handPeak + gapH : 0;
+  const feet = p.y - PLFEET, dTop = Math.max(0, d - carry * tA);
+  // a dunk: how high the palm gets OVER THE RIM from where the body is at the top (src/reach.js arm envelope); a layup:
+  // straight up, since it is let go from the hand wherever it tops out
+  const handPeak = dunk ? finishHandOverRim(feet + vert, dTop) : feet + vert + finishReach();
+  const short = dunk ? (H.y + P.dunkClear) - handPeak + Math.max(0, stand - d) * 0.5 : 0;
   return { kind, takeoff: { x: p.x, z: p.z }, H, d, ux, uz, vert, vy, tA, carry, gapH, handPeak, short, closing: a.closing, speed: a.speed, angle: Math.acos(Math.max(-1, Math.min(1, a.closing / Math.max(0.01, a.speed)))) * 180 / Math.PI,
     apex: { x: p.x + ux * carry * tA, y: p.y + vert, z: p.z + uz * carry * tA, feet: feet + vert } };
 }
@@ -53,7 +73,7 @@ function requestFinish(kind) {
   let T;
   if (f.kind === 'dunk') T = { x: H.x, y: Math.max(f.handPeak - 0.1, H.y + 0.04), z: H.z };
   else T = { x: f.apex.x + f.ux * P.layupReachFwd, y: f.handPeak - 0.15, z: f.apex.z + f.uz * P.layupReachFwd };
-  ctl.pending = { kind: 'shot', finish: f.kind, shotType: 'jumper', t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T };
+  ctl.pending = { kind: 'shot', finish: f.kind, shotType: pickShotType({ finish: f.kind }), t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T };
   ballBody.setGravityScale(0, true);
   const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
   log('FINISH', (f.kind === 'dunk' ? 'Dunk' : 'Layup') + ' (' + (f.kind === 'dunk' ? 'R2 held' : 'no R2, driving') + '): take-off ' + f.d.toFixed(2) + ' m from the rim at ' + f.speed.toFixed(1) + ' m/s (' + f.closing.toFixed(1) + ' toward it, ' + f.angle.toFixed(0) + '° off the line), jump ' + Math.round(f.vert * 100) + ' cm, carry ' + f.carry.toFixed(1) + ' m/s, top in ' + (f.tA * 1000).toFixed(0) + ' ms' +
@@ -62,9 +82,21 @@ function requestFinish(kind) {
 
 // Each step while the finish is in the air: the hand carries the ball up first, then out over the rim at the top.
 function finishBallPos(pd) {
-  const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), h = plAnchor('hold', p, pl.yaw), T = pd.T;
+  const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), T = pd.T;
+  // from the hold, or (an alley-oop, src/oop.js) from where the hands caught the ball, riding with the body
+  const h = pd.oop ? { x: p.x + pd.oop.off.x, y: p.y + pd.oop.off.y, z: p.z + pd.oop.off.z } : plAnchor('hold', p, pl.yaw);
   const wy = easeIO(s / 0.8), wh = easeIO((s - 0.45) / 0.55);
-  return { x: h.x + (T.x - h.x) * wh, y: h.y + (T.y - h.y) * wy, z: h.z + (T.z - h.z) * wh, s };
+  return finishInReach(pd, { x: h.x + (T.x - h.x) * wh, y: h.y + (T.y - h.y) * wy, z: h.z + (T.z - h.z) * wh }, s);
+}
+// The ball never goes further than your hand can carry it: the palm (on top of and behind the ball for a dunk, under it
+// for a layup) stays inside the arm envelope of src/reach.js, the same limit every catch and rebound uses. A rim out of
+// reach is not reached by the carry; the slam or the release takes it from where your hand topped out.
+function finishInReach(pd, q, s) {
+  const r = P.ballRadius, fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw), dunk = pd.finish === 'dunk';
+  const off = dunk ? { x: -fx * r * 0.6, y: r * 0.7, z: -fz * r * 0.6 } : { x: -fx * r * 0.45, y: -r * 0.9, z: -fz * r * 0.45 };   // ball to palm, as playerHandPos draws it
+  const b = reachBody('you'), palm = { x: q.x + off.x, y: q.y + off.y, z: q.z + off.z }, e = reachEnvelope(b, palm);
+  const c = reachClamp(reachShoulders(b)[e.side], palm, reachArm(b));
+  return { x: c.x - off.x, y: c.y - off.y, z: c.z - off.z, s };
 }
 function stepFinish() {
   const pd = ctl.pending;
@@ -88,7 +120,7 @@ function decideFinish(pd, at) {
   const from = { x: at.x, y: at.y, z: at.z };
   defContest(from, f.takeoff);                      // the contest at the rim, measured along your line in from the take-off (logged by defender.js)
   const rating = dunk ? P.rateDunk : P.rateClose;
-  const ch = finishChance({ kind: pd.finish, rating, short: f.short, contest: shotContest, speed: f.speed }, P);
+  const ch = finishChance({ kind: pd.finish, rating, short: f.short, contest: shotContest, speed: f.speed, fall: f.fall }, P);
   const roll = Math.random(), made = roll < ch.p;
   const stuffed = dunk && !made && shotContest >= P.dunkStuffAt;
   const ox = -f.ux, oz = -f.uz;                    // back out from the rim toward where you took off
@@ -110,7 +142,10 @@ function decideFinish(pd, at) {
   pd.out = out;
   shotCall = { p: ch.p, timing: dunk ? 'Dunk' : 'Layup', why: (dunk && f.short > 0 ? ' · ' + Math.round(f.short * 100) + ' cm short' : '') + (shotContest > 0.02 ? ' · contest ' + shotContest.toFixed(2) : ''), result: null, until: Infinity };
   log('FINISH', (dunk ? 'Dunk' : 'Layup') + ' chance: ' + explainChance(ch) + ' | roll ' + roll.toFixed(2) + ': ' + (made ? 'MAKE' : 'MISS') + ', ' + out.how + ', let go ' + out.from.y.toFixed(2) + ' m high');
-  if (dunk) { pl.vx *= P.dunkAfterCarry; pl.vz *= P.dunkAfterCarry; }   // the hand on the rim checks your flight: you come down in front of it
+  if (dunk) {                                       // the hand on the rim checks your flight: you come down in front of it
+    const tall = finishStandoff(playerBody.translation().y - PLFEET, H) > P.dunkStandoff + 1e-6;   // head up level with the rim
+    const k = tall ? 0 : P.dunkAfterCarry; pl.vx *= k; pl.vz *= k;   // a tall dunker hangs: no drift on into the rim with the head
+  }
   if (dunk && !stuffed) {
     // the slam: from the top of your reach down to the rim, as long as it takes to get there at the slam speed
     const dist = Math.hypot(out.from.x - from.x, out.from.y - from.y, out.from.z - from.z), dur = Math.max(P.dunkSlamTime, 2 * dist / Math.max(0.5, P.dunkSlamSpeed));

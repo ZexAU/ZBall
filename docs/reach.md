@@ -47,7 +47,9 @@ at that moment the poke is judged: the ball has to be on that side of you, withi
 steals only if it lands inside a window where the ball is loose in their hands (just after a catch, or just before
 a pass). The reach state now only supplies where the poking hand is drawn.
 
-## Not yet
+## Alley-oops
 
-An alley-oop is recognised (`kind: 'oop'`, a catch in the air near the rim on an incoming pass), but today it is a
-catch: finishing from the air is the next step.
+Alley-oops are finished from the air now (`src/oop.js`, the Alley-oops section of the README): a pass caught in the air
+near the rim with R2 held is a dunk, with the shot stick a lay-in. While that finish runs, `handTargets('you')` returns
+`kind: 'oop'`: both palms on the ball, then the right hand over the top for the slam. Putbacks off a rebound are still to
+come.

@@ -100,7 +100,8 @@ function stepPlayer(dt) {
   // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
   pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
   pl.jumpBuf = Math.max(0, pl.jumpBuf - dt);
-  if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = P.jumpSpeed; pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
+  if (pl.jumpBuf > 0 && shotBlocksJump()) pl.jumpBuf = 0;   // a free throw (or any shot type that stays down): Cross does nothing
+  if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed; pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
     { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
     if (ctl.state === 'held' || ctl.state === 'dribble') { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot
     if (ctl.pending && ctl.pending.kind === 'shot') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; ctl.pending.gather = 'gathered'; log('PLAYER', 'Shot gather at take-off: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); } }
@@ -126,7 +127,7 @@ function stepPlayer(dt) {
 
   const sp = Math.hypot(pl.vx, pl.vz);
   // shot types can lock facing: the normal jump shot stays squared to the basket from wind-up until landing
-  const pend = ctl.pending, st = pend && pend.kind === 'shot' ? SHOT_TYPES[pend.shotType || 'jumper'] : null;
+  const pend = ctl.pending, st = pend && pend.kind === 'shot' ? shotTypeOf(pend) : null;
   if (pl.facingLock && pl.grounded && !pend) pl.facingLock = false;
   const locked = (st && st.lockFacing) || pl.facingLock;
   // protect: the body turns its back or shoulder to the defender whatever way you move (no defender: facing held)

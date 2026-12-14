@@ -33,6 +33,7 @@ flickMark.rotation.x = -Math.PI / 2; flickMark.renderOrder = 1; scene.add(flickM
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
   canvas.focus(); canvas.setPointerCapture(e.pointerId);
+  if (netIsGuest()) return;                                       // online guest: no mouse throws or test shots (net.js)
   if (e.button === 2) {                                           // flick to point (Shift: test shot from there)
     const pt = onPlane(e, 0); if (!pt) return;
     if (e.shiftKey) { log('MOUSE', 'Test shot from ' + pt.x.toFixed(2) + ',' + pt.z.toFixed(2)); testShot(pt); flickMark.position.set(pt.x, 0.008, pt.z); flickMark.material.opacity = 1; return; }

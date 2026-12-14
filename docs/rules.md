@@ -72,7 +72,8 @@ two body radii plus `foulTouch`, 0.04 m), the contact is judged on the velocitie
 - **Legal guarding position:** the defender on the floor, facing the player within `foulFaceAngle` (90°), moving toward
   them no faster than `foulSetSpeed` (0.5 m/s; sliding sideways or backing off is always fine), outside the restricted
   area (`restrictedArea`, 1.22 m from the rim), held for `foulSetTime` (0.3 s), and, against a player in the air,
-  since before they left the floor.
+  since before they left the floor. A defender in the air keeps its position (verticality) if it carries no faster than
+  `foulJumpSpeed` (1.2 m/s, a little over the 1.0 m/s block lunge) toward the player.
 
 A legal defender who is run into draws a **charge** (an offensive foul: a turnover, the ball to the defence, no free
 throws). Anything else is a **blocking foul** on the defender, or a **shooting foul** if you were loading a shot (or a
@@ -115,6 +116,7 @@ is live (a rebound like any miss), and one that misses both goes to the other te
 | Foul contact speed | 1.5 m/s | Slower closing contact is incidental. |
 | Defender set time | 0.3 s | How long a legal position must be held to draw a charge. |
 | Set defender speed toward you | 0.5 m/s | Faster than this toward you is not a legal position. |
+| Verticality: jump toward you | 1.2 m/s | A defender in the air stays legal if it carries no faster than this toward you (the block lunge is 1.0 m/s). |
 | Set defender facing | 90° | Chest or shoulder to the player, not the back. |
 | Defender runs round you by | 0.15 m | |
 | Bots give room within | 0.9 m | Bots never move into the other body once this close: the defender gives ground, the handler slides by. |
