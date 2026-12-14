@@ -19,19 +19,23 @@ function shotRefJ(tm, lefty) {
   }
   return J;
 }
-/* THE CLOCK. The game's shot runs on its own timing (the take-off at the press, the release where the meter says, the landing where the
-   physics puts it); the capture runs on the shooter's. Marks line up piecewise: take-off -> off, release -> release, landing -> land, then real time.
-     before the release: uc, the share of the way to full extension (0 at the take-off, 1 at the release or where the green starts)
-     after it: rel seconds since the release, and rem0 the seconds the shot has left in the air at the release (the landing). */
-// seconds the shot has left in the air at its release (the landing), asked on the first frame after it and kept on the release record lr
+// seconds the shot has left in the air at its release (the landing) and until the top of the hop (the apex), asked on the first frame after it and kept on the release record lr
 function shotRem0(lr) {
-  if (lr.rem0 == null) { const h = Math.max(0, player.position.y - PLFEET), vy = pl.vy, g = P.gravity; lr.rem0 = pl.grounded ? 0.02 : Math.max(0.05, (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * h))) / g); }
+  if (lr.rem0 == null) { const h = Math.max(0, player.position.y - PLFEET), vy = pl.vy, g = P.gravity; lr.rem0 = pl.grounded ? 0.02 : Math.max(0.05, (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * h))) / g); lr.apex = Math.max(0.01, Math.min(lr.rem0 - 0.02, vy / g)); }
   return lr.rem0;
 }
-function shotClockMap(uc, rel, rem0) {
+const shotApex = lr => (shotRem0(lr), lr.apex);
+/* THE CLOCK. The game's shot runs on its own timing (the take-off at the press, the release where the meter says, the top of the hop, the landing where
+   the physics puts it); the capture runs on the shooter's. Marks line up piecewise: take-off -> off, release -> release, apex -> apex, landing -> land, then real time.
+     before the release: uc, the share of the way to full extension (0 at the take-off, 1 at the release or where the green starts)
+     after it: rel seconds since the release, rem0 the seconds left in the air at the release (landing) and apex the seconds to the top of the hop. */
+function shotClockMap(uc, rel, rem0, apex) {
   if (rel < 0) return SHOT_M.off + (SHOT_M.release - SHOT_M.off) * Math.max(0, Math.min(1, uc));
-  const k = rem0 > 0.02 ? Math.min(1, rel / rem0) : 1;
-  return Math.min(SHOT_M.end, SHOT_M.release + (SHOT_M.land - SHOT_M.release) * k + (rem0 > 0.02 && rel > rem0 ? rel - rem0 : 0));
+  if (!(rem0 > 0.02)) return Math.min(SHOT_M.end, SHOT_M.land + rel);
+  const ap = Math.max(0.01, Math.min(rem0 - 0.02, apex || rem0 * 0.2));
+  if (rel < ap) return SHOT_M.release + (SHOT_M.apex - SHOT_M.release) * rel / ap;
+  if (rel < rem0) return SHOT_M.apex + (SHOT_M.land - SHOT_M.apex) * (rel - ap) / (rem0 - ap);
+  return Math.min(SHOT_M.end, SHOT_M.land + (rel - rem0));
 }
 // the shooting palm's place relative to its place at the release, shares of H (+x left), for the ball's path before the release
 function shotPalm(J, side) {
