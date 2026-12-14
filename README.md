@@ -392,8 +392,10 @@ until the browser draws frames, so the regression check and the headless sim run
   passes, the whistle on fouls, the horn, shot clock ticks in the last five seconds, and a crowd that murmurs, applauds
   and goes "ooh" and "aww". A shared arena reverb ties it together. Browsers keep a page quiet until it is used, so the
   first key press, click or touch starts it. M toggles it.
-- **Callouts.** Big words for dunks, threes, swishes, bank shots, layups, blocks, steals, and-ones, airballs, the shot
-  clock and the final, gold for your team and red for theirs.
+- **Callouts.** Kept small and short. Big ones only for dunks, threes, blocks, and-ones and the final; a small one for a
+  swish, a bank, a steal, a shot clock violation and a streak. Gold for your team, red for theirs.
+- **Online.** The host decides every cue (sound, callout, shake, rim flash) and sends them in its snapshots
+  (`fxNetTake`, `fxNetGive`); the friend's screen plays them, panning sounds from its own camera.
 - **Camera.** Shake on dunks, blocks and hard rim hits, and a short punch in on a dunk.
 - **Arena (arcade).** Stands with a crowd that jumps when it cheers, scrolling LED boards on the walls, a centre-court
   logo, a glossier floor, rims and board strips that light up on a make, shot clocks over the boards, and a vignette.
