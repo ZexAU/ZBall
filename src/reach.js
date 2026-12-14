@@ -69,7 +69,7 @@ function reachFreeBall(who) {
   }
   if (who === 'you') return ctl.cooldown <= 0;
   if (who === 'mate') return P.mateOn && mate.cooldown <= 0 && !(mate.threwT !== undefined && simTime - mate.threwT < 0.15);
-  return def.on && !def.ghost && rules.on && simTime - (def.touchT ?? -1e9) >= P.defSecureDelay;   // the defender goes for loose balls in a game (rules on)
+  return def.on && !def.ghost && rules.on && simTime - (def.touchT ?? -1e9) >= P.defSecureDelay && !passLeaving();   // the defender goes for loose balls in a game (rules on)
 }
 // What the reach is for, in words for the log and for a rig choosing a pose.
 function reachKindFor(who, b) {

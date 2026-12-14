@@ -12,7 +12,7 @@
 //   --minutes M        game minutes per match (default 10)
 //   --threads T        worker threads (default: one per core)
 //   --defender B       small, average, big, elite or off (default average)
-//   --timing-ms MS     the shooter's hold-time spread in ms (default 45)
+//   --timing-ms MS     the shooter's hold-time spread in ms (default 45; bots in --rules games use the botTiming slider, 30, unless given)
 //   --zones a,b        only these zones: close, mid, long2, corner3, three
 //   --rules R          half or full: play games with the rules on instead of the drill (minutes = game clock)
 //   --teammate         with --rules: put the teammate on the floor (default 1v1)
@@ -39,7 +39,7 @@ function parse(argv) {
       case '--seed': o.seed = num(); break;
       case '--minutes': o.minutes = num(); break;
       case '--threads': o.threads = num(); break;
-      case '--timing-ms': o.timingMs = num(); break;
+      case '--timing-ms': o.timingMs = num(); o.timingGiven = true; break;
       case '--defender': o.defender = v; i++; break;
       case '--zones': o.zones = v.split(','); i++; for (const z of o.zones) if (!ZONES.includes(z)) throw new Error('Unknown zone ' + z + ' (zones: ' + ZONES.join(', ') + ')'); break;
       case '--set': { const [key, val] = v.split('='); o.set[key] = val === 'true' ? true : val === 'false' ? false : isNaN(Number(val)) ? val : Number(val); i++; break; }
@@ -60,7 +60,7 @@ function parse(argv) {
   return o;
 }
 
-const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, home: o.home, away: o.away || undefined, homeBot: o.homeStyle ? { style: o.homeStyle } : undefined, awayBot: o.awayStyle ? { style: o.awayStyle } : undefined, ...extra });
+const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: o.homeStyle ? { style: o.homeStyle } : undefined, awayBot: o.awayStyle ? { style: o.awayStyle } : undefined, ...extra });
 
 function table(rows) {
   const head = ['Zone', 'Shots', 'Made', 'FG%', '±95%', 'Model chance', 'Green', 'Blocked', 'Avg contest'];

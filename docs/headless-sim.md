@@ -49,7 +49,7 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
 | `--minutes M` | Game minutes per match (default 10) |
 | `--threads T` | Worker threads (default: one per core). Lower it to keep the PC usable meanwhile |
 | `--defender B` | `small`, `average` (default), `big`, `elite` or `off` |
-| `--timing-ms MS` | The shooter's hold-time spread around the green's centre, in ms (default 45) |
+| `--timing-ms MS` | The shooter's hold-time spread around the green's centre, in ms (default 45; in `--rules` games the bots use the `botTiming` setting, 30 ms, unless this is given) |
 | `--zones a,b` | Only some zones: `close`, `mid`, `long2`, `corner3`, `three` |
 | `--rules R` | `half` or `full`: play games with the rules on instead of the drill (see below). `--minutes` is then the game clock |
 | `--teammate` | With `--rules`: the teammate plays too (default 1v1; the defender's possessions are then skipped) |

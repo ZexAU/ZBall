@@ -109,8 +109,8 @@ async function runMatch(opts = {}) {
 async function playGame(sim, shots, opts, { seed, minutes, zones, t0 }) {
   const a = sim.api;
   const home = opts.home || 'bot', away = opts.away || (opts.teammate ? 'off' : 'bot');
-  sim.setController('home', home === 'script' ? new ScriptedPlayer({ seed, timingSd: opts.timingSd, zones }) : new BotController({ name: 'Home bot', timingSd: opts.timingSd, ...(opts.homeBot || {}) }));
-  if (away === 'bot') sim.setController('away', new BotController({ name: 'Away bot', timingSd: opts.timingSd, ...(opts.awayBot || {}) }));
+  sim.setController('home', home === 'script' ? new ScriptedPlayer({ seed, timingSd: opts.timingSd, zones }) : new BotController({ name: 'Home bot', timingSd: opts.botTimingSd, ...(opts.homeBot || {}) }));
+  if (away === 'bot') sim.setController('away', new BotController({ name: 'Away bot', timingSd: opts.botTimingSd, ...(opts.awayBot || {}) }));
   sim.log('SIM', 'Game: ' + opts.rules + ' court, seed ' + seed + ', ' + minutes + ' min, defender ' + (a.def.on ? a.P.defPreset : 'off') + ', teammate ' + (a.P.mateOn ? 'on' : 'off') + ', home ' + home + ', away ' + away);
   const cap = minutes * 60 * 4 + 120;               // the game clock stops on dead balls; this only guards against a stuck game
   while (a.rules.phase !== 'over' && a.time() < cap) sim.step(12);

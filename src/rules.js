@@ -221,6 +221,7 @@ function rulesGained(who) {
 
 // The defender secures a loose ball within its reach (rules on only). It cannot carry it yet, so this ends the play.
 function rulesDefSecure() {
+  if (passLeaving()) return false;                                                 // a pass just leaving the passer's hands
   if (reachCanSecure('def')) { log('REACH', 'The defender ' + reachSecured('def')); return true; }   // the hands went up and got it (src/reach.js)
   if (!def.on || !def.grounded || def.ghost || ctl.state !== 'free' || mouse.drag) return false;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return false;   // a shot on its way up: only a block can touch it
@@ -349,6 +350,9 @@ function rulesFoul(f) {
 function rulesShootingFts(n, why) { const fs = rules.foulShot; rules.foulShot = null; return rulesFreeThrows(teamOf(fs.on), fs.on, n, why); }
 // Free throws for `team`: the ball is dead, then the shooter goes to the line (src/fouls.js ftSetup).
 function rulesFreeThrows(team, who, n, why) {
+  // a team that can't carry the ball (the defender's, with the teammate on or the opponent bot off) can't shoot them
+  // either: skip them like its possessions, and the ball goes back with the restart that possession would end in
+  if (!teamCanPlay(team)) { rulesSay(TEAM_NAME[team] + ': ' + n + ' free throw' + (n > 1 ? 's' : '') + ' for ' + why + ', skipped (nobody to shoot them).'); return rulesDead(team, why, null); }
   rules.phase = 'ft'; rules.horn = false; rules.foulShot = null; rules.poss = team;
   rules.ft = { team, who, total: n, left: n, made: 0, why, live: false };
   rules.restart = { at: simTime + P.deadBall, ft: true };

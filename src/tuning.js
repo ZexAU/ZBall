@@ -232,6 +232,8 @@ const DEFAULTS = {
   shotClockOreb: 14,    // s the shot clock resets to after an offensive rebound off the rim (if it shows less)
   deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
   defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
+  defPassGrace: 0.25,   // s after a pass leaves the passer's hands before the defender can take it (no snatching it at the release)
+  botTiming: 0.03,      // s: the bots' shot timing spread around the green's centre (smaller = better shooters)
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
   // FOULS (src/fouls.js, rules on only): judged from the bodies, no dice
   foulsOn: true,        // call fouls with the rules on
