@@ -273,7 +273,7 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
   look like it. `dunkLayupBand` (0, off) turns a dunk short by less than that into a layup, if that is ever wanted.
 - **Take-off.** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
   `dunkRunLift` (0.2 m) from a full sprint, counting only speed toward the rim (half on layups). The body carries toward the
-  rim so it is `dunkStandoff` (0.45 m) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
+  rim so it is `dunkStandoff` (0.45 m; further out for a jumper whose head comes up level with the rim, so the head passes in front of it, `finishStandoff`) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
   than your run allows (`finishStandCarry` from a standstill). Finishes are not under the jump-shot drift caps.
 - **Reach.** A dunk needs the hand over the middle of the rim, not straight above your head. From the top of the jump the
   nearer shoulder is the arm envelope of `src/reach.js` (0.82 x height up, 0.12 x height to the side) and the arm is
