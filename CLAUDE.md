@@ -91,7 +91,7 @@ GitHub Pages deploys from main automatically and needs no republish. The play li
 
 - `README.md`: controls, menus, ratings, how everything plays today (long).
 - `CONTRIBUTING.md`: the board and PR checklist.
-- `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow).
+- `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow and `docs/menu-spec-players.md` for the My Player gallery).
 - `docs/design-principles.md`: the standing design rules.
 - `docs/rules.md`: possessions, fouls, pivot, dead ball.
 - `docs/online.md`: online play, netcode, guest limits.
