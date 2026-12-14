@@ -80,6 +80,8 @@ screen and the validity table disagree. It moves the same on pad and keyboard: d
 left / right to change, Cross or Enter to select, Circle or Escape back one screen. Game menu, Main menu goes back to it
 (not while online). An invite link, `?join=CODE`, skips it and joins that room.
 
+**Pause menus.** One per context (`PAUSE_ROWS` in `src/menu.js`, spec §7.9). Quick Game: Resume, Restart game, Game setup (the side-select screen, Apply and restart), My Player, Stats, Settings, Tools, Quit to main menu. Practice: Resume, Teammate, Defender (and its build and jumps), Reset ball, Reset score, My Player, Stats, Settings, Tools, Quit. Watch Bots: Resume, Watch speed, Live stats, Watch setup, Settings, Tools, Back to main menu. Online host: Resume, My Player, Settings, Tools, Leave game. An online guest still has no menu (the online pause arrives with the countdown PR).
+
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn), its overall against the build cap, and its ratings in five
 categories, each a sub-menu (see "Ratings and the build budget" below), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether

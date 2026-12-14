@@ -96,7 +96,7 @@ const categoryRows = () => RATING_CATS.map(c => ({ label: c.label, val: () => Ma
   crumb: () => 'overall ' + overallText(), sub: [].concat(...c.subs.map(s => (s.label ? [{ section: s.label }] : []).concat(s.ids.map(ratingRow)))) }));
 
 const MENU_ROWS = [
-  { label: 'Resume', action: () => gameMenu.close(), desc: () => 'Back to the game.' },
+  { label: 'Resume', action: () => gameMenu.close() },
   { label: 'Main menu', action: () => { if (net.role === 'off') gameMenu.toTitle(); }, off: () => net.role !== 'off', offWhy: 'Leave online play first (Play online, then Leave). ',
     desc: () => 'Back to the main menu to pick another way to play. This game stays paused behind it.' },
   { label: 'Export bug log', action: () => { bugExport(); }, desc: () => 'Saw a glitch? This saves a file of the last 60 s of play, and of every moment you marked, to send in the chat. Mark a glitch the instant it happens: touchpad click, or both sticks clicked in (N on the keyboard).' },
@@ -223,9 +223,8 @@ const rulesRows = flow => {
   if (menuOn('skip')) out.push(tagged('skip', withOff('Opponent\'s ball', () => false)));
   return out;
 };
-// the pause menu's Builds screen: your player, the opponent bot and the defender (live)
-const buildsRows = () => [{ section: 'Your player' }, menuRow('Player build'), menuRow('Overall'), ...categoryRows(),
-  { section: 'Opponent bot' }, menuRow('Bot style'), menuRow('Difficulty'), menuRow('Basketball IQ'), { section: 'Defender' }, menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots')];
+// My Player: your build and ratings (bots and the defender are set where they are chosen: side select, Practice's pause menu)
+const myPlayerRows = () => [menuRow('Player build'), menuRow('Overall'), ...categoryRows()];
 
 // apply the flow's picks to the engine, then play. The slots say who is in the game; the engine's switches (the teammate,
 // the defender, team size, watching) follow from them.
@@ -251,16 +250,8 @@ function titleOnline(how) {
 }
 // Online lives here and nowhere in Play (menu-spec M2). The lobby thread replaces these two rows with the lobby screens.
 const multiplayerRows = () => [
-  { label: 'Host a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('host'), desc: () => 'Open a room and send the code to a friend. In the panel you pick whether they play on your team or against you.' },
-  { label: 'Join a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('join'), desc: () => 'Type the room code your friend sent. The host has the settings.' },
-];
-
-// PAUSE MENU's Players: the running game's team size and watching (the Play flow's Players step, live)
-const livePlayersRows = () => [
-  { section: 'Players' },
-  menuRow('Players'), menuRow('Watch bots'), menuRow('Watch speed'),
-  { label: 'Play online', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => { gameMenu.close(); netPanelOpen(true); },
-    desc: () => 'Host a room for a friend, or join theirs, in the online panel. The friend is your teammate or plays red against you (their pick there).' },
+  { label: 'Host a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('host') },
+  { label: 'Join a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('join') },
 ];
 
 // SETTINGS and TOOLS: the same in both menus
@@ -270,39 +261,37 @@ const SETTINGS_SUBS = [
   { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Player bodies', 'Controls help', 'Stats box'], desc: 'Effects, the arena and what is on screen.' },
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
-const toolsRows = () => [
-  { section: 'Look at the game' },
-  menuRow('Stats'), menuRow('Live stats'),
-  { section: 'Something wrong?' },
-  menuRow('Export bug log'),
-  { section: 'Practice and developer' },
-  menuRow('Reset ball'), menuRow('Reset score'), menuRow('Tuning panel'),
-];
+const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel')];
 
 // the two roots
 const TITLE_ROOT = () => [
   { section: 'Play' },
-  { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows, desc: () => 'Quick Game against bots, or Practice. Offline.' },
-  { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows, desc: () => 'Play online with a friend: host a room or join one.' },
+  { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows },
+  { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows },
   watchRow(),
   { section: 'Yours' },
-  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: () => buildsRows(), desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
+  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: myPlayerRows, desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
   { label: 'Stats', val: () => typeof statsOpen === 'function' ? '›' : 'Soon', off: () => typeof statsOpen !== 'function', offWhy: 'Coming soon. ', action: () => gameMenu.viaStats(), desc: () => 'Shot charts and numbers from your games.' },
   { section: 'Game' },
   { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
   { label: 'Tools', val: () => '›', sub: toolsRows, desc: () => 'Stats, the bug log export, live stats and the tuning panel.' },
 ];
-const PAUSE_ROOT = () => [
-  { section: 'Game' },
-  menuRow('Resume'), menuRow('New game'),
-  { label: 'Players', val: () => (twoOn() ? '2v2' : P.mateOn ? '1v1 + mate' : '1v1') + (watch.on ? ' · watching' : '') + '  ›', sub: livePlayersRows, desc: () => 'Team size, watching bots and online play.' },
-  { label: 'Builds', val: () => 'Overall ' + overallText() + '  ›', sub: () => buildsRows(), desc: () => 'Your build and ratings, the bot and the defender.' },
-  { label: 'Rules', val: () => RULE_MODES[P.rulesMode] + '  ›', sub: () => rulesRows(false), desc: () => 'Court, clocks, fouls and pauses.' },
-  { section: 'More' },
-  { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
-  { label: 'Tools', val: () => '›', sub: toolsRows, desc: () => 'Stats, the bug log export, live stats and the tuning panel.' },
-  menuRow('Main menu'),
-];
+// THE PAUSE MENUS, one per context (spec 7.9). Anything that changes team size, slots or rules lives behind Game setup, which
+// restarts the game; only Practice has live gameplay toggles.
+const pauseCtx = () => net.role === 'host' ? 'host' : net.role === 'guest' ? 'guest' : watch.on ? 'watch' : P.rulesMode === 'off' ? 'practice' : 'quick';
+const confirmRow = (label, ask, yes, action) => ({ label, val: () => '›', head: ask, sub: () => [{ label: yes, action }, { label: 'No, keep playing', action: () => gameMenu.close() }] });
+const quitRows = label => confirmRow(label, 'Leave this game?', 'Yes, leave', () => gameMenu.toTitle());
+const setupRow = (label, mode) => ({ label, val: () => '›', head: label, custom: sideScreen(mode, true), pre: () => { setup.format = twoOn() ? '2v2' : '1v1'; setup.seated = true; } });
+const PAUSE_ROWS = {
+  quick: () => [menuRow('Resume'), Object.assign({}, menuRow('New game'), { label: 'Restart game' }), setupRow('Game setup', 'quick'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
+  practice: () => [menuRow('Resume'), { label: 'Teammate', get: () => P.mateOn, opts: [[false, 'None'], [true, 'On']], set: v => { mateSetOn(v); menuSync(); } },
+    menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots'), menuRow('Reset ball'), menuRow('Reset score'),
+    { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
+  watch: () => [menuRow('Resume'), menuRow('Watch speed'), menuRow('Live stats'), setupRow('Watch setup', 'watch'), { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, { label: 'Back to main menu', action: () => gameMenu.toTitle() }],
+  host: () => [menuRow('Resume'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
+  guest: () => [{ label: 'Settings', val: () => '›', sub: settingsRows }],   // a guest cannot open this menu yet (online pause, spec 7.11)
+};
+const PAUSE_ROOT = () => PAUSE_ROWS[pauseCtx()]();
 
 const gameMenu = (() => {
   const el = document.createElement('div');
