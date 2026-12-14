@@ -5,7 +5,7 @@
   "scripts": {
     "launcher": "node launcher/server.js",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
-    "check": "node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js && node tools/dribble-check.js && node tools/traj-check.js && node tools/mocap/shot-compare.js && node tools/dunk-path-check.js && node tools/gather-check.js && node tools/dribble-scale-check.js",
+    "check": "node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js && node tools/dribble-check.js && node tools/traj-check.js && node tools/mocap/shot-compare.js && node tools/mocap/shot-live.js && node tools/dunk-path-check.js && node tools/gather-check.js && node tools/dribble-scale-check.js && node tools/snapshot-check.js",
     "check:ref": "node tools/ref.js",
     "check:traj": "node tools/traj-check.js",
     "traj:why": "node tools/traj-why.js",
@@ -18,7 +18,7 @@
     "sheet": "node tools/pose-sheet.js",
     "check:menu": "node tools/menu-test.js",
     "check:shot": "node tools/shot-pose-check.js",
-    "check:shotref": "node tools/mocap/shot-compare.js",
+    "check:shotref": "node tools/mocap/shot-compare.js && node tools/mocap/shot-live.js",
     "build:shotref": "node tools/mocap/build-shot.js",
     "check:update": "node tools/regression.js --update",
     "check:node": "node tools/regression.js --node",
@@ -32,6 +32,7 @@
     "bench": "node tools/physics-bench.js",
     "build:online": "node tools/build-online.js",
     "check:online": "node tools/net-test.js",
+    "check:snapshot": "node tools/snapshot-check.js",
     "check:buglog": "node tools/buglog-test.js",
     "iq-study": "node tools/iq-study.js",
     "loose-study": "node tools/loose-study.js",
@@ -39,7 +40,8 @@
     "stats": "node tools/stats-server.js",
     "check:dribble": "node tools/dribble-check.js",
     "sheet:dribble": "node tools/dribble-sheet.js",
-    "export:dribble": "node tools/dribble-export.js"
+    "export:dribble": "node tools/dribble-export.js",
+    "check:shotlive": "node tools/mocap/shot-live.js"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

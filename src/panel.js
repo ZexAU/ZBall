@@ -136,6 +136,7 @@ add(fD, 'airSteer', 0, 30, 0.5, 'Mid-flight assist', 'How strongly the ball is p
 add(fD, 'handContact', 0, 0.2, 0.005, 'Hand contact (s)', 'How long the hand rides the ball before pushing it back down.');
 add(fD, 'dribbleRelease', 0.2, 0.6, 0.01, 'Hand follows ball down to (x height)', 'How low the dribble hand follows the ball, as a share of your height (ball centre). Lower means a longer push; the arm stretches more.');
 add(fD, 'dribbleArmMax', 0.5, 1, 0.01, 'Dribble arm reach (x arm length)', 'How far out the dribble hand may reach, as a share of your arm length, while it follows the ball down. Lower keeps the elbow more bent.');
+add(fD, 'dribbleHandSpeed', 0, 30, 0.5, 'Dribble hand speed limit (m/s)', 'The fastest the drawn dribble hand moves, so a hand change on a crossover sweeps across instead of jumping. 0 turns the limit off. Animation only.');
 add(fD, 'dribbleSide', 0, 0.8, 0.01, 'Hand to side (m)', 'Dribble hand distance to the side of the body.');
 add(fD, 'dribbleForward', -0.2, 0.8, 0.01, 'Hand in front (m)', 'Dribble hand distance in front of the body.');
 add(fD, 'dribbleSpeedMult', 0.3, 1, 0.01, 'Speed with ball', 'Top speed while holding or dribbling, as a share of normal.');
@@ -183,6 +184,7 @@ add(fS, 'followSnap', 0, 0.3, 0.01, 'Wrist snap (m)', 'How far the hand drops at
 add(fS, 'shotLandRecover', 0, 1, 0.01, 'Landing recovery (s)', 'After a jump shot the landing is absorbed before you can run or jump again: this long for a full-height jump, less for a smaller hop. 0 turns it off.');
 add(fS, 'shotLandDrift', 0, 0.3, 0.01, 'Landing drift cost (s per m/s)', 'Extra recovery per m/s of drift when you land, so a fade or a moving shot takes longer to recover from.');
 add(fS, 'shotLandSpeed', 0, 1, 0.05, 'Landing speed', 'Share of top speed right as you land from a jump shot, easing back to full over the recovery.');
+add(fS, 'shootHand', -1, 1, 2, 'Shooting hand (-1 left, 1 right)', 'The hand every jump shot is shot with, whichever hand was dribbling. The ball comes across to it during the gather.');
 add(fS, 'shotGatherTime', 0.06, 0.4, 0.01, 'Gather time (s)', 'How long the hands take to bring the ball up to the shooting pocket before the release.');
 add(fS, 'armRaiseTime', 0.04, 0.5, 0.01, 'Block arm raise (s)', 'How long a raised arm takes to come up to full reach (drawn only; blocks and contests are decided as before).');
 add(fS, 'shotJumpScale', 0, 1, 0.05, 'Jump shot height', 'Share of the regular jump height. 1 matches Cross, 0 is a set shot.');

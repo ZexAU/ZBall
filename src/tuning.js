@@ -90,6 +90,7 @@ const DEFAULTS = {
   dribbleForward: 0.35, // hand distance in front of the body
   dribbleRelease: 0.33, // share of your height: ball centre height where the hand lets go and the hand stops following the ball down (animation only)
   dribbleArmMax: 0.85,  // share of full arm length the dribble hand may reach out while following the ball down (the arm stays bent; animation only)
+  dribbleHandSpeed: 11, // m/s for a 1.9 m player: the fastest the drawn dribble hand moves (a hand change sweeps across instead of jumping; 0 = off, animation only)
   dribbleReturn: 1.08,  // how high the push makes the ball come back (1 = exactly to the hand)
   dribbleSteer: 1.0,    // how precisely each push aims the bounce at where the hand will be
   dribbleReach: 1.0,
@@ -113,6 +114,7 @@ const DEFAULTS = {
   shotLandRecover: 0.3, // s a full-height jump shot's landing takes before you move freely (scaled by how high you went)
   shotLandDrift: 0.08,  // extra s of landing recovery per m/s of drift at landing (a fade or a moving shot lands off balance)
   shotLandSpeed: 0.25,  // share of top speed at the moment of landing, easing back to full over the recovery
+  shootHand: 1,         // the shooting hand (+1 right, -1 left): every jump shot is shot from it, whichever hand was dribbling
   shotGatherTime: 0.18, // s the hands take to bring the ball from the hold up to the shooting pocket (a jump shot's gather)
   armRaiseTime: 0.18,   // s a raised arm (a block or a contest) takes to come up to full reach: drawn only, contact is unchanged
   shotJumpScale: 1,     // jump shot hop as a share of the regular jump (1 = same height as Cross, 0 = set shot)

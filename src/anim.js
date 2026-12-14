@@ -84,7 +84,7 @@ function animDrive(who, a) {
       slideMax: P.moveSide * P.jogSpeed * P.dribbleSpeedMult + 0.3, open: !!stance.open,
       crouch: stance.mode === 'protect' ? 0.8 : (stance.mode === 'square' || stance.mode === 'defend') && !stance.open ? 1 : 0,
       sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: shotPose().dip, shotMax: shotPose().max, shot: shotAnim(),
-      ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand,
+      ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand, shootHand: P.shootHand < 0 ? -1 : 1,
       ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend || (shotAnim() && ctl.lastRelease && simTime - ctl.lastRelease.t < P.followThrough) ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
       guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp,
       pivot: animPivot(), gather: pl.finGather ? { u: Math.max(0, Math.min(1, pl.finGather.t / pl.finGather.dur)), depth: pl.finGather.depth } : null   // the two steps before a finish (src/finishing.js)
@@ -431,7 +431,7 @@ function animStep(who, d, dt) {
   // is held until the shooter lands (the gooseneck).
   P0.poleL = P0.poleR = null; P0.wflexL = P0.wflexR = null; P0.whandL = P0.whandR = null; P0.whandWL = P0.whandWR = null; P0.headPitch = 0;
   if (shp) {
-    const bs = d.hand > 0 ? -1 : 1, r = P.ballRadius + 0.02;
+    const bs = (d.shootHand || d.hand) > 0 ? -1 : 1, r = P.ballRadius + 0.02;   // the shooting hand, not the dribbling one
     // the guide hand: on the inner side of the ball until it leaves; after the release it stays where it was, comes off to its own side and
     // holds up (never across the body), and lowers to its side once the shooter lands
     const gHome = v3(-bs * 0.26 * H, 0.6 * H, 0.1 * H);
@@ -467,6 +467,7 @@ function animStep(who, d, dt) {
   const knee = (f, side) => v3(f.x + side * 0.02 * H, 0.28 * H, f.z + 0.3 * H);   // knees point forward, a little out
   P0.kneeL = knee(fL, 1); P0.kneeR = knee(fR, -1);
   animShotRef(S, P0, d, H, dt);
+  animShotExit(S, P0, dt, H);
   P0.gait = gait;
 }
 
@@ -475,14 +476,15 @@ function animStep(who, d, dt) {
    lines the capture's take-off, release and landing up with the game's (the release point and time are the game's). The shooting hand
    rides the ball, whose path before the release follows the capture's hand (shotPath, src/shooting.js). Blended in over the first 0.06 s
    of the jump and out over the last 0.2 s of the clip. Set shots and free throws (on the floor) keep their own code above. */
+const SHOT_HOLD = 0.12;   // s after the landing the clip stops and its pose is held and faded: the capture's own recovery swing after that (the arms flung out wide) is left out
 function animShotRef(S, P0, d, H, dt) {
   const shp = d.shot;
   if (S.shotAir && shp && !S.jref) S.jref = { fade: null, last: null };
   const jr = S.jref; if (!jr) return;
   let R, w, wb;
   const tm = shp ? shotClockMap(shp.uc, shp.rel, shp.rel >= 0 && ctl.lastRelease ? shotRem0(ctl.lastRelease) : 0, shp.rel >= 0 && ctl.lastRelease ? shotApex(ctl.lastRelease) : 0) : SHOT_M.end;
-  if (shp && !(tm >= SHOT_M.end - 1e-6 && shp.rel >= 0)) {
-    w = animSmooth(0, 0.2, S.airT); wb = animSmooth(0, 0.08, S.airT); R = shotRig(shotRefJ(tm, d.hand < 0), H); jr.last = { R, w, wb };
+  if (shp && !(tm >= SHOT_M.land + SHOT_HOLD && shp.rel >= 0)) {
+    w = animSmooth(0, 0.2, S.airT); wb = animSmooth(0, 0.08, S.airT); R = shotRig(shotRefJ(tm, (d.shootHand || d.hand) < 0), H); jr.last = { R, w, wb };
   } else {   // the clip is over (or the shot's animation has ended): hold its last pose and let it go over 0.35 s, so nothing snaps to the old pose
     if (!jr.last) { S.jref = null; return; }
     jr.fade = (jr.fade || 0) + dt; const k = 1 - animSmooth(0, 0.35, jr.fade);
@@ -497,10 +499,35 @@ function animShotRef(S, P0, d, H, dt) {
   for (const s of ['L', 'R']) {
     P0['foot' + s] = B3(P0['foot' + s], R['foot' + s]); P0['knee' + s] = B3(P0['knee' + s], R['knee' + s]);
     P0['hand' + s] = L3(P0['hand' + s], R['hand' + s]); P0['handW' + s] = 1;
-    P0['pole' + s] = P0['pole' + s] ? L3(P0['pole' + s], R['pole' + s]) : R['pole' + s];
+    { const a = P0['pole' + s] || animDefPole(s), b = R['pole' + s], wp = w * w * w; P0['pole' + s] = v3(animLerp(a.x, b.x, wp), animLerp(a.y, b.y, wp), animLerp(a.z, b.z, wp)); }   // no pole under the reference = the skeleton's default bend (never the reference's at full strength: that stepped when the shot's own code ended)
     P0['wflex' + s] = P0['wflex' + s] != null ? animLerp(P0['wflex' + s], R['wflex' + s], w) : R['wflex' + s] * w;
-    P0['whand' + s] = R['whand' + s]; P0['whandW' + s] = w;   // the hand turns from the hinge pose to the capture's direction by the same weight
+    P0['whand' + s] = R['whand' + s]; P0['whandW' + s] = w * w * w;   // the hand turns from the hinge pose to the capture's direction by the same weight
   }
+}
+
+/* THE WAY OUT OF THE JUMP SHOT. When the clip ends the reference is held and faded over 0.35 s, but the pose underneath it is not
+   steady: the shot's own arm code stops at 1.2 s after the release (shotAnim), the hands then go from the held follow-through to the
+   gait's swing or to the ball (a rebound, a pickup), and the elbows' bend direction drops from the shot's to the default in one frame. In a
+   live game that was a jerk of 15 to 28 body heights per second at the arms and, while running, several swings in a row (the worm). From
+   the start of the fade until 0.9 s after it, the arms' targets go through a smoother that starts from what was drawn, so no step in the
+   pose underneath can show. (tools/shot-exit-check.js measures it in a live game.) */
+const SHOT_EXIT = { rate: 14, after: 0.9 };
+const animDefPole = side => v3(side === 'R' ? -0.7 : 0.7, -0.4, -0.6);   // the skeleton's default elbow bend (src/skeleton.js, arms), in the pose's own axes
+function animShotExit(S, P0, dt, H) {
+  const jr = S.jref;
+  if (jr && jr.fade != null) S.exitT = SHOT_EXIT.after + 0.35; else if (!jr && S.exitT > 0) S.exitT -= dt; else if (!jr) S.exitT = 0;
+  if (!(S.exitT > 0) || S.shotAir) { S.exSm = null; return; }
+  const sm = S.exSm, k = 1 - Math.exp(-SHOT_EXIT.rate * dt), V = ['handL', 'handR', 'poleL', 'poleR', 'whandL', 'whandR'], N = ['wflexL', 'wflexR', 'whandWL', 'whandWR'];
+  if (!sm) { S.exSm = {}; for (const key of V) S.exSm[key] = P0[key] ? v3(P0[key].x, P0[key].y, P0[key].z) : (/^pole/.test(key) ? animDefPole(key.slice(4)) : null); for (const key of N) S.exSm[key] = P0[key] != null ? P0[key] : null; return; }
+  const mix = 1 - Math.min(1, S.exitT / 0.4);   // over the last 0.4 s the smoothing lets go: what is drawn comes level with the target, so ending it is no step
+  for (const key of V) {
+    const t = P0[key], c = sm[key];
+    if (!t && /^pole/.test(key)) { const dp = animDefPole(key.slice(4)); c.x += (dp.x - c.x) * k; c.y += (dp.y - c.y) * k; c.z += (dp.z - c.z) * k; P0[key] = v3(c.x, c.y, c.z); continue; }   // no pole: ease to the skeleton's default, so dropping it at the end is no step
+    if (!t) { P0[key] = c ? v3(c.x, c.y, c.z) : null; continue; }   // a hand direction that is gone is held
+    if (!c) { sm[key] = v3(t.x, t.y, t.z); continue; }
+    c.x += (t.x - c.x) * k; c.y += (t.y - c.y) * k; c.z += (t.z - c.z) * k; P0[key] = v3(c.x + (t.x - c.x) * mix, c.y + (t.y - c.y) * mix, c.z + (t.z - c.z) * mix);
+  }
+  for (const key of N) { const t = P0[key]; if (sm[key] == null) { sm[key] = t != null ? t : null; continue; } sm[key] += ((t != null ? t : 0) - sm[key]) * k; P0[key] = sm[key] + ((t != null ? t : 0) - sm[key]) * mix; }
 }
 
 /* ============================================================
@@ -570,3 +597,4 @@ function updateAnim(dt) {
   addA('animLandDip', 0, 2, 0.01, 'Landing dip', 'How deep the knees bend on landing, scaled by how fast you came down.');
   addA('animPelvisRate', 0.5, 8, 0.1, 'Hip speed (m/s)', 'The most the hips rise or sink while grounded. Stops a planted foot out of reach from dropping them in one frame.');
 }
+

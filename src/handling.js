@@ -101,7 +101,7 @@ function playerHandPos(pp, yaw, bp) {
   if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) { const sh = plShoulder(pp, yaw); if (Math.hypot(lr.hand.x - sh.x, lr.hand.y - sh.y, lr.hand.z - sh.z) <= plArmLen() * 1.1) return lr.hand; }
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.hand && !lr.finish && ANIM.player.jref && simTime - lr.t < P.followThrough) {   // a jump shot: the hand is the capture's (src/shotpose.js)
     const sa = shotAnim(); if (sa) {
-      const J = shotRefJ(shotClockMap(1, sa.rel, shotRem0(lr), shotApex(lr)), stance.hand < 0), p = shotPalm(J, stance.hand < 0 ? 'L' : 'R'), H = P.plHeight, c = Math.cos(yaw), sn = Math.sin(yaw), fy = pp.y - PLFEET;
+      const J = shotRefJ(shotClockMap(1, sa.rel, shotRem0(lr), shotApex(lr)), shotLefty()), p = shotPalm(J, shotLefty() ? 'L' : 'R'), H = P.plHeight, c = Math.cos(yaw), sn = Math.sin(yaw), fy = pp.y - PLFEET;
       return { x: pp.x + p.x * H * c + p.z * H * sn, y: fy + p.y * H, z: pp.z - p.x * H * sn + p.z * H * c };
     }
   }
@@ -130,10 +130,17 @@ function playerHandPos(pp, yaw, bp) {
       }
     } }
   // the hand is a body part: it moves smoothly (no pops where the arm-length limit or the catch switches), a little behind its target in flight
-  if (ctl.state === 'dribble') {
+  if (ctl.state === 'dribble' && !(ctl.pending && ctl.pending.kind === 'shot')) {   // (not in a shot's gather: the ball hand goes where the shot's path puts it)
     const sm = ctl.hsm;
-    if (!sm || simTime - sm.t > 0.1 || sm.hand !== stance.hand) ctl.hsm = { t: simTime, hand: stance.hand, p: { x: hp.x, y: hp.y, z: hp.z } };
-    else if (sm.t !== simTime) { const k = 1 - Math.exp(-(simTime - sm.t) * (ctl.phase === 'hand' ? 60 : 30)); sm.p.x += (hp.x - sm.p.x) * k; sm.p.y += (hp.y - sm.p.y) * k; sm.p.z += (hp.z - sm.p.z) * k; sm.t = simTime; }
+    if (!sm || simTime - sm.t > 0.1) ctl.hsm = { t: simTime, p: { x: hp.x, y: hp.y, z: hp.z } };
+    else if (sm.t !== simTime) {
+      // glide, and never faster than a hand can go (P.dribbleHandSpeed, for a 1.9 m player): a crossover's hand change sweeps across instead of jumping
+      const dt = simTime - sm.t, k = 1 - Math.exp(-dt * (ctl.phase === 'hand' ? 60 : 30)), q = sm.p;
+      let dx = (hp.x - q.x) * k, dy = (hp.y - q.y) * k, dz = (hp.z - q.z) * k;
+      const lim = P.dribbleHandSpeed * P.plHeight / 1.9 * dt, l = Math.hypot(dx, dy, dz);
+      if (P.dribbleHandSpeed > 0 && l > lim) { dx *= lim / l; dy *= lim / l; dz *= lim / l; }
+      q.x += dx; q.y += dy; q.z += dz; sm.t = simTime;
+    }
     if (ctl.hsm) { const q = ctl.hsm.p; hp.x = q.x; hp.y = q.y; hp.z = q.z; }
   } else ctl.hsm = null;
   return hp;
@@ -180,7 +187,7 @@ function stepBallControl(dt) {
       }
     }
     if (pd0.kind === 'shot') {                    // the hands bring the ball up to the shooting pocket along the shot's move (src/shooting.js)
-      const mv = pd0.move || (pd0.move = shotMove(pd0)), a = plAnchor(playerHoldAnchor(), p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
+      const mv = pd0.move || (pd0.move = shotMove(pd0)), a = shotStart(pd0, p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
       springTo(shotPath(mv, pd0.t, a, b), 40);
     } else springTo(plAnchor('hold', p, pl.yaw), 40);
     if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }

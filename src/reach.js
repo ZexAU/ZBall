@@ -23,6 +23,9 @@ const REACH_KINDS = {
   poke:    'a poke'
 };
 // who is reaching right now: { kind, t0, w, hands: 'both' | 'L' | 'R', target, logged }
+const reachFade = { you: null, mate: null, def: null };   // a reach that ended without the ball: the hands come back down over REACH_LOWER s, not in one frame (drawn only)
+const REACH_LOWER = 0.25, REACH_IN = 0.25;
+let reachShotT = -9;   // when the shooter's own shot last held the arms
 let reaches = { you: null, mate: null, def: null };   // src/players.js binds this to the players of the current matchup
 
 // The body a reach comes from: feet, facing, size and speed. Every player answers the same shape.
@@ -115,8 +118,10 @@ function stepReach(dt) {
     }
     if (r && r.free) {                                 // the ball left the reach, or someone else has it
       if (ctl.state === 'free' && r.w > 0) log('REACH', reachName(who) + ' reach' + (who === 'you' ? '' : 'es') + ' came up empty (' + REACH_KINDS[r.kind] + ')');
+      if (r.w > 0.001 && r.target) { const rb = reachBody(who); reachFade[who] = { off: { x: r.target.x - rb.x, y: r.target.y - rb.feetY, z: r.target.z - rb.z }, w: r.w, kind: r.kind }; }   // the spot is kept relative to the body, so the hands come down with it, not left behind in the world
       reaches[who] = null;
     }
+    const f = reachFade[who]; if (f) { f.w -= dt / REACH_LOWER; if (f.w <= 0 || (reaches[who] && reaches[who].free)) reachFade[who] = null; }
   }
 }
 const reachName = who => who === 'you' ? 'You' : who === 'mate' ? 'The teammate' : 'The defender';
@@ -161,14 +166,21 @@ function handTargets(who) {
   const b = reachBody(who), sh = reachShoulders(b), arm = reachArm(b), r = P.ballRadius;
   const out = { L: null, R: null, shoulderL: sh.L, shoulderR: sh.R, kind: null };
   const rx = -Math.cos(b.yaw), rz = Math.sin(b.yaw);
-  const rch = reaches[who];
+  // The shooter's own arms belong to the shot until its clip has played out (src/anim.js, animShotRef): no reaching for the rebound during it, and a reach that
+  // is on when it ends comes up over REACH_IN s (drawn only; the game's reach and catch logic is untouched).
+  const shotArms = who === 'you' && typeof ANIM !== 'undefined' && ANIM.player && (!!ANIM.player.jref || ANIM.player.exitT > 0);
+  if (shotArms) reachShotT = simTime;
+  const gate = who === 'you' ? Math.max(0, Math.min(1, (simTime - reachShotT) / REACH_IN)) : 1;
+  const rch = shotArms ? null : reaches[who];
   if (rch && rch.free) {
     // both hands on the ball, palms either side of it, ahead of where it is coming in
-    const q = rch.target || ballBody.translation(), w = rch.w;
+    const q = rch.target || ballBody.translation(), w = rch.w * gate;
     out.L = { ...reachClamp(sh.L, { x: q.x - rx * r * 0.9, y: q.y, z: q.z - rz * r * 0.9 }, arm), w };
     out.R = { ...reachClamp(sh.R, { x: q.x + rx * r * 0.9, y: q.y, z: q.z + rz * r * 0.9 }, arm), w };
     out.kind = rch.kind; return out;
   }
+  const rf = shotArms ? null : reachFade[who];
+  if (rf && rf.w > 0) { const q = { x: b.x + rf.off.x, y: b.feetY + rf.off.y, z: b.z + rf.off.z }, w = rf.w * gate; out.L = { ...reachClamp(sh.L, { x: q.x - rx * r * 0.9, y: q.y, z: q.z - rz * r * 0.9 }, arm), w }; out.R = { ...reachClamp(sh.R, { x: q.x + rx * r * 0.9, y: q.y, z: q.z + rz * r * 0.9 }, arm), w }; out.kind = rf.kind; return out; }
   if (who === 'you') {
     const oh = typeof oopHands === 'function' ? oopHands(b, sh, arm) : null;   // an alley-oop finish in the air (src/oop.js)
     if (oh) { out.L = oh.L; out.R = oh.R; out.kind = oh.kind; return out; }

@@ -1,6 +1,6 @@
 # Physical limits by height (proposal, for CJ to approve)
 
-Status: **proposal, direction chosen by CJ (14 Dec, section 4a); nothing in the game changes yet.** Issue: tied to #187 (tuning extremes). Numbers come from
+Status: **proposal, direction chosen by CJ (14 Dec, section 4a, revised that evening); nothing in the game changes yet.** Issue: tied to #187 (tuning extremes). Numbers come from
 `data/reference/physical-limits.json` (each with a source id in `sources.json`); every table below is printed by
 `node tools/physical-limits.js`, which reads that file and the presets in `src/menu.js` and `src/panel.js`, so a change to
 either shows up by re-running it. Anything I made up is marked **authored**.
@@ -166,49 +166,73 @@ Cost of building C: about a day. `limits.js` plus the generator (small), the rat
 needs `docs/menu-spec-players.md` edits), two checks (`check:limits`, a unit check of `bodyLimits`), the can-dunk line, and
 re-pricing the stretch zone. It touches no gameplay value until CJ picks the numbers.
 
-## 4a. Decision (CJ, 14 Dec) and what it means
+## 4a. Decision (CJ, 14 Dec, revised) and what it means
 
-CJ: the player should only see ratings. The back end maps ratings onto physics that respect the real limits, and an
-optional **advanced view** can show the real statistics, which matter mostly to us.
+CJ, first: the player should only see ratings; an optional advanced view can show the real statistics.
+CJ, then: **ratings stay absolute and mean the same at every height, so builds are predictable. Height only caps how high each
+rating can go, locking short or tall bodies out of 99.** Scaling a rating to height "just confuses the system".
 
-That is **option B with the units hidden**, and it replaces the recommendation of C above (C shows m/s and cm on the bar; this
-does not). Concretely:
+That is **option C with the units hidden, and no stretch zone**; option B (rating relative to height) is rejected. It supersedes
+the earlier recommendations in this document where they differ.
 
-- **A rating is a position inside the envelope for your height.** Physical value = `typical(h) + zr(rating) x sd(h)`, with
-  75 = typical for your height and 99 = the cap for your height (section 2). 0 to 75 runs from the bottom of the realistic
-  range to typical. The same 99 in speed is 7.8 m/s for a guard and 7.1 m/s for a 2.25 m player, and the player never sees either.
-- **Limits stop being a rule the player hits.** There is no refused edit and no "stretch" zone: 99 is the cap by
-  construction, so nothing in the creator can exceed it. The only out-of-envelope builds left are the explicit specials
-  (Unicorn, over the 99 overall cap on purpose) and the tuning panel, which stays raw.
-- **Short body, high vertical = dunks become possible** falls out by itself: the vertical rating maps to a taller cm number
-  on a short body (cap 1.22 m at 1.75 m) and the reach arithmetic does the rest. The advanced view shows the can-dunk line.
-- **Advanced view** (a toggle on the build screen, off by default): the real numbers behind the ratings (reach, vertical
-  against the 3.23 m dunk need, 3/4 sprint time and game m/s, weight, push force), and the percentile among combine players.
-  Players, bots and the gallery never need it.
-- **What this costs.** Every stored build (gallery, presets, bots, online lobbies) is currently absolute; each needs a
-  one-time conversion `rating(old value, height)` to a new rating, so a build keeps its physical body. Prices (`ratings.js`) are
-  measured on absolute speed and jump, so the height tax (`costBodyTrade`) is replaced by the mapping (a 99 means a different
-  m/s per height), and the weights need a re-run of `tools/rating-value.js`. Balanced's feel must not move: calibrate so
-  Balanced at 1.90 m keeps 7.0 m/s, 4.6 m/s take-off and 3.16 s.
-- **Order of build** (follow-up #238, not started): `bodyLimits(h, ws, kg)` generated from the reference data; the mapping both
-  ways; build conversion; price re-run; advanced view; `check:limits` (every preset and bot inside the cap, and old build
-  to new rating to same body round trips). Gameplay change, so it needs the full regression sims.
+- **A rating keeps its meaning.** Speed 75 is 7.0 m/s at any height, vertical 75 is the same take-off, as today
+  (`ratings.js`). Nothing about how a rating becomes physics changes, so presets, saved builds, bots and the prices stay valid.
+- **Height sets a ceiling per rating**: `maxRating(stat, height)` = the rating whose physical value equals the cap for that
+  height (section 2). The editor will not go above it; the bar shows the ceiling as the end of the track. No units are shown.
+  A change in height that lowers the ceiling clamps any rating above it, and says so once.
+- **Where the ceilings fall today** (`node tools/physical-limits.js`, at quickness 38; the vertical rating is measured on the
+  dunk jump, 0.65 x jump + 0.2 m):
 
-## 5. Questions, answered by defaults (CJ is away; review in the morning)
+  | Height | Speed ceiling (m/s, rating) | Vertical ceiling (dunk cm, rating) |
+  |---|---|---|
+  | 1.65 to 1.95 m | 7.76, **90** | 122, 113 (not binding) |
+  | 2.05 m | 7.55, **86** | 118, 109 (not binding) |
+  | 2.15 m | 7.33, **82** | 114, 104 (not binding) |
+  | 2.25 m | 7.12, **77** | 109, **99** (just reaches it) |
 
-CJ answered the shape question in words (4a). The rest I settled with these defaults, each reversible:
+  So at today's scales, **speed is the stat that bites**: nobody reaches speed 99 (it is 8.2 m/s, faster than the best ever
+  tested), a guard tops at 90 and a 2.25 m player at 77. Vertical only starts to bite at the very tallest. Weight, reach and
+  wingspan are body numbers, not ratings, so they are not capped by rating.
+- **The 99 principle (CJ, 14 Dec): 99 must be reachable by the best-suited body.** "What else would 99 be if no one could
+  reach it." So each physical rating's scale is stretched until **99 equals the highest cap any height allows**, with 75
+  (Balanced) held where it is. A taller or heavier body is then locked out of 99 by its ceiling, but some body reaches it. Checked
+  against every physical rating:
+
+  | Rating | Today's 99 | Best-suited body's cap | Result |
+  |---|---|---|---|
+  | Speed | 8.2 m/s (past the record) | 7.76 m/s (guard, 2.87 s) | **Restretch**: 99 = 7.76 m/s, 0.032 m/s a point (was 0.05); Balanced stays 7.0 |
+  | Vertical | take-off 5.2 m/s, dunk jump 1.10 m, and the editor lets it past 99 (cap is rating 113) | 1.22 m dunk jump (record; take-off 5.55 m/s) | **Restretch**: 99 = 1.22 m, 0.040 m/s a point (was 0.025); Balanced stays 4.6 m/s. Today's 99 becomes about rating 87 |
+  | Quickness | accel 48 m/s^2 | **unknown**: lane agility (record 9.65 s) needs a lane drill in the sim to map | Leave as is until the drill exists; the same rule applies then |
+  | Strength | 99 = 1.2 BW push | Light bodies reach higher relative strength (bench 1RM cap 2.03 BW at 68 kg, 1.59 at 116 kg, 1.44 at 130 kg), so a weight-based ceiling would be about 77 at 116 kg | **Open**: Big's 85 would exceed it. The bench data is weak (section 2), so do not enforce a strength ceiling yet; 99 stays reachable at every weight until a better source exists |
+  | Height, wingspan, weight | 2.25 m, ape +0.20 m, 130 kg | tallest 2.31 m, heaviest 137 kg; ape record not sourced | Body numbers, not capped; 99 is reachable |
+  | Skill ratings (shooting, handling, block, perimeter, rebound) | n/a | not physical | No limit by body; height and wingspan already help block and reach |
+
+  The restretch moves every preset's speed and vertical rating (the physical values do not change, the number on the bar does)
+  and the prices, so it ships with a re-price (`tools/rating-value.js`) and the preset and stored-build conversion
+  (`rating = 75 + (value - Balanced) / new slope`). It lands before the ceilings.
+- **Short body, high vertical gives dunks** with no extra rule: the vertical ceiling is the same 113+ for every height up to
+  about 1.95 m, the shorter body just has less reach to add it to. The advanced view shows the can-dunk line ("reach 2.32 m +
+  dunk jump 1.10 m against 3.23 m + 0.14 m of geometry").
+- **Advanced view** (toggle on the build screen, off by default): the physical values behind the ratings, the ceiling for
+  your height, the percentile among combine players, and the can-dunk line. Players, bots and the gallery never need it.
+- **The caps lock out of 99, not out of the build.** Specials (Unicorn) stay explicit exceptions; the tuning panel stays raw.
+- **Cost, much smaller than option B.** No build conversion and no price re-run. `bodyLimits(h)` (generated from the reference
+  data), `maxRating(stat, h)`, the editor ceiling and clamp, the advanced view, and `check:limits` (every preset and bot at or
+  under its ceiling). Slasher's speed (rating 91 at 7.8 m/s, accel 44) comes down to the 90 ceiling. Gameplay change for
+  Slasher and for any stored build over a ceiling, so it needs the full regression sims.
+
+## 5. Questions, with defaults taken (review when CJ is back)
 
 1. **Cap rule**: the all-time record moved along the height trend (section 2). *Default taken.* Alternative: mean + 3 sd.
-2. **Presets**: Slasher moves inside the caps (sprint 7.8 to 7.7 m/s at quickness 44, regular jump at the record or below).
-   Unicorn is a labelled special that may sit past the cap; 99 ratings can never produce it. *Default taken.*
-3. **Menu Vertical face**: no units are shown, so the "108 cm vs 90 cm" problem disappears; the advanced view shows the
-   dunk-equivalent number. *Default taken.*
-4. **Free play and the tuning panel** stay raw (no limits), with a "Real limits" indicator that turns red outside the envelope.
-   Versus and online builds come only from ratings, so they cannot leave it. *Default taken.* The engine-safe slider ends
-   (#187: jump speed to 12 m/s) are a separate, small fix.
-5. **Strength**: keep the current formula until the mapping is built; then flatten the weight term to `weight^0.67` (authored)
-   if CJ agrees. Not decided.
-6. **Quickness and acceleration**: need a lane drill in the sim; follow-up.
+2. **Restretch the scales so 99 is reachable** for speed and vertical (the 99 principle above). *Decided by CJ.* Quickness
+   and strength wait on data.
+3. **Presets**: Slasher moves inside its ceiling (speed 7.8 to 7.7 m/s at quickness 44; regular jump at or under the record).
+   Unicorn stays a labelled special. *Default taken.*
+4. **Free play and the tuning panel** stay raw, with a "Real limits" indicator that turns red outside the envelope. The
+   engine-safe slider ends (#187: jump speed to 12 m/s) are a separate, small fix. *Default taken.*
+5. **Strength**: keep the formula until the ceilings exist; then flatten the weight term to `weight^0.67` (authored) if CJ
+   agrees. *Not decided.*
+6. **Quickness and acceleration** need a lane drill in the sim; follow-up.
 
 ## 6. Not covered, and what I am least sure of
 

@@ -70,6 +70,9 @@ It loads three.js, Rapier, lil-gui and PeerJS from the CDN, so it needs the inte
   `netDrivesMate`). The host sends back a snapshot 30 times a second: body positions, the small state objects the
   drawing reads, settings when they change, and the score and rules boards. The friend's copy steps no physics and
   blends between snapshots.
+  Only numbers, strings and booleans (and small plain objects of them) cross; arrays and the built `move` of a shot or
+  finish (src/moves.js: tracks and marks) do not, and the guest rebuilds a move from the plan. A new keyframed move must
+  survive `pd.move` being absent on the guest (a stripped copy once crashed the guest's shot drawing, PR 224).
 - **Connection**: PeerJS with its free public signalling server and Google's STUN servers. Two PCs behind very
   strict routers (some mobile hotspots, some university or office networks) may fail to connect; that needs a TURN
   relay, which is not set up yet.
