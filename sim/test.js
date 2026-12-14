@@ -246,5 +246,23 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
     }
     check('bots: ' + pivots + ' pivots over 5 games (' + n + ' steps on a planted foot), never past the stride (worst ' + (worst * 1000).toFixed(1) + ' mm over), ' + travels + ' violations', pivots > 0 && bad === 0);
   }
+  // 11. Loose-ball look-ahead (src/intercept.js): a ball skipping out of bounds far from everyone is let go, one dropping
+  // beside the player is chased, and the predicted path of a ball shot along the floor matches where the real ball goes.
+  {
+    const g = await createContext({ seed: 11, log: false });
+    const r = JSON.parse(g.run(`(function () {
+      const D = window.__demo; D.defSetOn(true, true); D.recallBall(); D.sim(60, 0, 0);
+      P.rulesMode = 'full'; rulesStart(); D.sim(30, 0, 0); const out = {};
+      const set = (x, y, z, vx, vy, vz) => { ballBody.setTranslation({ x, y, z }, true); ballBody.setLinvel({ x: vx, y: vy, z: vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true); };
+      const p = playerBody.translation(), look = () => { const A = icBodies('off'); return icChase({}, A.me, A.foes, A.mates, 100, 0); };
+      set(p.x + 0.8, 1.5, p.z, 0, 0, 0); out.near = look().go;
+      set(p.x + 12, 0.6, p.z + 3, 7, 0, 0.5); out.far = look().go;
+      const path = icPath(); out.dead = path.deadAt !== null;
+      playerBody.setTranslation({ x: -10, y: playerBody.translation().y, z: 6 }, true); D.defSetOn(false, true); set(0, 0.12, 0, 5, 0, 1); setState('free', 'test'); const pr = icPath(2), q = pr.s[pr.s.length - 1];
+      D.sim(240, 0, 0); const b = ballBody.translation(); out.err = Math.hypot(q.x - b.x, q.z - b.z);
+      return JSON.stringify(out);
+    })()`));
+    check('look-ahead: chases a ball beside it, lets go a ball skipping out far away, sees it die, predicts a rolling ball to ' + (r.err * 100).toFixed(0) + ' cm', r.near === true && r.far === false && r.dead && r.err < 0.25);
+  }
   if (!ok) process.exitCode = 1;
 })();

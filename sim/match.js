@@ -120,7 +120,8 @@ async function playGame(sim, shots, opts, { seed, minutes, zones, t0 }) {
   const recs = shots.map(r => ({ ...r, zone: zoneOf(r) }));
   const box = JSON.parse(JSON.stringify(a.rules.box));
   const record = opts.record === false ? undefined : gameRecord(sim, opts, { ...teamMeta(sim, hc, home === 'script' ? 'script' : 'bot'), name: 'Home' }, { ...teamMeta(sim, ac, ac ? 'bot' : 'off'), name: 'Away' });
-  return { seed, minutes, rules: opts.rules, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed: 0, shots: recs, zones: summarise(recs), box, record, log: opts.keepLog ? sim.logText() : undefined };
+  const looseOf = c => { const b = c && c.bot; return b ? { go: b.ic.go, skip: b.ic.skip, sprintT: b.ic.sprintT } : null; };   // the bot's look-ahead tally (src/intercept.js), for tools/loose-study.js
+  return { seed, minutes, rules: opts.rules, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed: 0, shots: recs, zones: summarise(recs), box, loose: { home: looseOf(hc), away: looseOf(ac) }, record, log: opts.keepLog ? sim.logText() : undefined };
 }
 
 // Box score totals summed over many games, and the readout lines.

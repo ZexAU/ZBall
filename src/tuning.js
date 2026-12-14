@@ -299,6 +299,10 @@ const DEFAULTS = {
   iqCloseout: 0.6,      // m closer to a shooter than its guard spot a closeout-discipline-0 defender lunges when the handler is not driving
   iqPace: 0.4,          // spread (expected points) of the tempo error a pace-0 bot draws each possession: it rushes some possessions and stalls others, whatever the defence does
   iqFoulRoom: 1,        // how much of botFoulRoom a foul-discipline-0 bot gives away (1: none left, it walks into the other body; 0: every bot keeps full room)
+  interceptOn: 1,       // bots look ahead before chasing a loose ball: predict it and run only if they can get there before it is dead and before an opponent (src/intercept.js; 0: they chase every loose ball)
+  interceptNoise: 0.4,  // how far a look-ahead-0 bot misjudges its own speed and the opponents' (a share of it, random each chase; 0 at look-ahead 100)
+  interceptMargin: 0.35, // s: it still goes for a ball an opponent reaches this much sooner (a contest, not a lost cause)
+  interceptHorizon: 4,  // s of the ball's future it predicts
   iqScout: 1.0,         // m of extra cushion a defensive-IQ-100 bot gives a poor three-point shooter (rating 35) out past 6 m
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
   // BODY CONTACT (src/contact.js): bodies that touch push each other with forces from weight, strength and stance

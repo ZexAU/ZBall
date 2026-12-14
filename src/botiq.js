@@ -16,7 +16,8 @@
 //   closeout (phase 2: lunges at the shooter instead of arriving under control),
 //   helpDefense (phase 2, 2v2: how soon the off-ball defender steps into the lane when the handler gets by),
 //   offBall (phase 2, 2v2: noise on the spots a bot without the ball picks to stand and cut to),
-//   foulDiscipline (phase 2: how close it lets itself get to the other body, so how often it fouls or charges).
+//   foulDiscipline (phase 2: how close it lets itself get to the other body, so how often it fouls or charges),
+//   anticipation (phase 2: look-ahead on a loose ball, whether it can get there before it is dead or an opponent does: P.interceptNoise, src/intercept.js).
 //   The pre-split names shotIQ, reads and defense still work in a spec and set the components that used to share them.
 // A spec is a number (every trait that value), a preset name (IQ_LEVELS), or { overall, ...traits } to give a player
 // a profile of their own (a sharp passer with no idea of his own range: { overall: 70, vision: 95, shotIQ: 30 }).
@@ -43,6 +44,7 @@ const IQ_TRAITS = {
   foulDiscipline: 'Foul discipline: keeps out of the other body (no blocking fouls, no charges)',
   flightRead: 'Flight read: crash or get back from the shot in the air',
   reboundPosition: 'Rebound position: goes to where the rebound will land',
+  anticipation: 'Anticipation: looks ahead to which loose balls it can reach before they are dead or an opponent gets them (src/intercept.js)',
   scouting: 'Scouting: sags off a poor shooter, crowds a great one',
 };
 // The seven pre-split traits still work in a spec: each sets the components that used to share it (an explicit
@@ -74,6 +76,15 @@ function iqTraits(spec) {
   return { overall, traits };
 }
 function iqGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+// A named IQ skill, 0 to 100, for a bot (or its BotIQ). Everything that reads a skill goes through this one door: while IQ has
+// the traits above it is the trait if there is one, otherwise the overall IQ, so a component (anticipation: how well it
+// predicts a loose ball and its own intercept, src/intercept.js) is one of IQ_TRAITS.
+// No bot (the scripted defender) is perfect.
+function botIq(name, bot) {
+  const iq = bot && (bot.iq || bot);
+  return iq && iq.traits ? (iq.traits[name] ?? iq.overall) : 100;
+}
 
 // One bot's IQ: the traits as 0-1 "how much it misses" (g = 1 - trait/100) and its fixed beliefs about itself.
 // self: rating points it adds to each of its own shooting ratings (drawn once: the bot's ego, not dice per shot).
