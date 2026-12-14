@@ -3,52 +3,49 @@
 // and the game clock, and a box score. Free play (the default) switches all of it off and the game is the sandbox it
 // always was. Every decision is logged under RULES in plain words (design principle 8).
 //
-// Teams: home is you and the teammate, away is the defender. ROLES (1v1): there are two bodies, the ball handler's
-// (pl, playerBody: dribbling, shooting, finishing) and the defender's (def, defBody: guarding, contests, blocks, pokes).
-// Each possession the team with the ball takes the ball handler's body and the other team the defender's: at every
-// restart where the ball changes hands the two teams swap bodies (rolesSwap), carrying their ratings and colours with
-// them. So the defender's team plays its own possessions, driven by a bot (src/bot.js) or, in the sim, any controller.
-// A team that can't play (the opponent bot switched off with P.oppBot, or the teammate on: 2v1 can't swap) has its
-// possession counted as skipped, and the ball goes straight back with the restart that possession would have ended in.
+// Teams: home is you and the teammate, away is the defender. ROLES: every player has their own body (src/players.js).
+// The team with the ball runs the ball handler's code (pl, playerBody: dribbling, shooting, finishing) on its player's
+// body and the other team the defender's (def, defBody: guarding, contests, blocks, pokes); rolesSwap rebinds them when
+// the ball changes hands, at a restart or live (a steal or defensive rebound: rulesTakeOver). So the defender's team
+// plays its own possessions, driven by a bot (src/bot.js) or, in the sim, any controller. A team that can't play (the
+// opponent bot switched off with P.oppBot, or 2v1 with the teammate on) has its possession counted as skipped, and the
+// ball goes straight back with the restart that possession would have ended in.
 'use strict';
 
 const RULE_MODES = { off: 'Free play', half: 'Half court', full: 'Full court' };
 const TEAM_NAME = { home: 'You', away: 'Defender' };
 const other = t => t === 'home' ? 'away' : 'home';
-// can this team carry the ball? away: in 1v1 with the opponent bot on (the defender's body can't carry it, so it swaps)
+// can this team attack? away: in 1v1 with the opponent bot on (it has one player, and no bot for a second one yet)
 const teamCanPlay = team => team === 'home' || (!!P.oppBot && !P.mateOn && def.on);
-// ROLES: which team is on the ball handler's body. The defender's body is always the other team.
-const roles = { pl: 'home', kit: { home: {}, away: {} } };
+// ROLES: which team has the ball. Each player keeps their own body, colour and ratings: the team with the ball runs
+// the ball handler's code on its player's body and the other team the defender's (src/players.js binds the matchup).
+const roles = { pl: 'home' };
 const OFF_KEYS = ['plHeight', 'plWingspan', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
 const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defVertical', 'defBlock'];
 const pickKeys = keys => Object.fromEntries(keys.map(k => [k, P[k]]));
 const teamOf = who => who === 'def' ? other(roles.pl) : roles.pl;
-// Each team's values for both ends: home attacks with your build and defends with your height and wingspan on an
+// Each player's values for both ends: home attacks with your build and defends with your height and wingspan on an
 // average defender's jump and block rating; away defends with the defender's build and attacks with the opponent's
 // player build (P.oppBuild) at the defender's height and wingspan. Called at the start of each game.
 function rolesInit() {
   rolesSwap('home', true);
   const ob = (typeof PLAYER_PRESETS !== 'undefined' && PLAYER_PRESETS[P.oppBuild]) || null, avg = DEF_PRESETS.average;
-  roles.kit.home = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defVertical: avg.defVertical, defBlock: avg.defBlock } };
+  H1.kit = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defVertical: avg.defVertical, defBlock: avg.defBlock } };
   const off = pickKeys(OFF_KEYS);
   if (ob) { for (const k of OFF_KEYS) if (ob[k] !== undefined) off[k] = ob[k]; off.decel = Math.round(off.accel * DEFAULTS.decel / DEFAULTS.accel); }
   off.plHeight = P.defHeight; off.plWingspan = P.defWingspan;
-  roles.kit.away = { off, def: pickKeys(DEF_KEYS) };
+  A1.kit = { off, def: pickKeys(DEF_KEYS) };
   // mirror: both teams the same, attacking with your build and defending with the defender's (fair bot-vs-bot tests)
-  if (P.oppBuild === 'mirror') { roles.kit.away.off = pickKeys(OFF_KEYS); roles.kit.home.def = pickKeys(DEF_KEYS); }
+  if (P.oppBuild === 'mirror') { A1.kit.off = pickKeys(OFF_KEYS); H1.kit.def = pickKeys(DEF_KEYS); }
 }
-// Put `team` on the ball handler's body: store both teams' current values, load theirs, swap the colours.
-// quiet: no log, and no kit bookkeeping (rolesInit going back to home before it builds new kits).
+// Give `team` the ball: its player runs the ball handler's code, the other team's the defender's.
 function rolesSwap(team, quiet) {
   if (roles.pl === team) return;
   const was = roles.pl;
-  if (!quiet) { roles.kit[was].off = pickKeys(OFF_KEYS); roles.kit[team].def = pickKeys(DEF_KEYS); }
   roles.pl = team;
-  if (!quiet || roles.kit[team].off) Object.assign(P, roles.kit[team].off || {}, roles.kit[was].def || {});
-  if (typeof applyPlayerSize === 'function') applyPlayerSize();
-  const c = body.material.color.clone(); body.material.color.copy(defMat.color); defMat.color.copy(c);
+  ctxBind(teamLead(team), teamLead(was));
   def.input = null; stickShot.held = false; stickShot.flick = null; stickShot.t0 = null;
-  if (!quiet) log('RULES', 'Bodies swap: ' + TEAM_NAME[team].toLowerCase() + ' on the ball, ' + TEAM_NAME[was].toLowerCase() + ' defending. ' +
+  if (!quiet) log('RULES', 'Possession: ' + TEAM_NAME[team].toLowerCase() + ' on the ball, ' + TEAM_NAME[was].toLowerCase() + ' defending. ' +
     P.plHeight.toFixed(2) + ' m attacking (three ' + P.rateThree + ', mid ' + P.rateMid + ', close ' + P.rateClose + '), ' + P.defHeight.toFixed(2) + ' m defending (block ' + P.defBlock + ')');
 }
 // Which basket each team attacks. Half court: both teams play at the east basket (HOOPS[0]).
@@ -212,11 +209,22 @@ function rulesGained(who) {
   if (wasReb) { b.dreb++; rulesSay('Defensive rebound, ' + TEAM_NAME[team].toLowerCase() + '.', 'Defensive rebound'); }
   else { b.stl++; rules.box[lost].tov++; rules.box[lost].tovSteal++; rulesSay('Steal by ' + TEAM_NAME[team].toLowerCase() + ' (' + TEAM_NAME[lost].toLowerCase() + ' last had it).', 'Steal'); }
   rules.reb = false; rules.rimSinceControl = false;
-  // the defender's body can't carry the ball: play stops and the team that won it restarts with it (half court: a
-  // check at the top, so the clear is done)
-  if (!teamCanPlay(team) || who === 'def') return rulesDead(team, wasReb ? 'a defensive rebound' : 'a steal', null);
+  // a team that can't attack (no bot for it): play stops and it restarts with the ball (half court: a check at the top,
+  // so the clear is done). The defender holds the ball until then.
+  if (!teamCanPlay(team)) { if (who === 'def') rules.defHas = true; return rulesDead(team, wasReb ? 'a defensive rebound' : 'a steal', null); }
   rules.poss = team; b.poss++; rules.shot = P.shotClock; rules.shotRunning = true;
   if (rules.mode === 'half') { rules.cleared = false; rulesSay(TEAM_NAME[team] + ' must clear the ball behind the arc before scoring'); }
+  if (who === 'def') rulesTakeOver(team, wasReb ? 'defensive rebound' : 'steal');
+}
+// The defender won the ball on a live ball: play goes on. Its player now has the ball and attacks, and the player who
+// lost it defends, each on their own body, from where they are.
+function rulesTakeOver(team, why) {
+  rolesSwap(team);
+  const p = playerBody.translation();
+  Object.assign(def, { hist: [{ t: simTime, x: p.x, z: p.z, who: 'you', bh: null }], jumpAt: -1, pokeT: 0, pokeCd: 0, shotStart: -1, blockDone: true, ghost: false, stance: 'square', plantT: 0, guarding: 'you' });
+  ctl.state = 'free'; setState('held', why + ', play on');
+  ctl.cooldown = 0; ctl.buffer = null; ctl.incoming = null;
+  rules.holder = 'you'; rules.lastTouch = 'you';
 }
 
 // The defender secures a loose ball within its reach (rules on only). It cannot carry it yet, so this ends the play.
@@ -299,9 +307,8 @@ function stepRules(dt) {
   rules.holder = holder;
   if (!holder && rulesDefSecure()) {
     rulesTouch('def');
-    rulesSay('The defender secured the loose ball ' + (b.y).toFixed(2) + ' m high');
+    rulesSay(cap(whoName('def')) + ' secured the loose ball ' + (b.y).toFixed(2) + ' m high');
     if (track) { endShot(false, 'rebounded by the defender'); if (rules.phase !== 'live') return; }
-    rules.defHas = true;
     rulesGained('def');
     return;
   }
@@ -316,8 +323,9 @@ function stepRules(dt) {
    FOULS AND FREE THROWS. The fouls themselves are judged from the
    physics in src/fouls.js; this is what the rules make of them.
    ============================================================ */
-// Bodies are 'you' (the ball handler's body), 'mate' and 'def' (the defender's body). The two 1v1 bodies swap teams
-// each possession (roles), so fouls are counted on the player: 'you' for your team's player, 'def' for the defender's.
+// Who is 'you' (the player on the ball handler's side of the matchup), 'mate' and 'def' (the one defending). Which
+// player that is changes with the ball (roles), so fouls are counted on the player: 'you' for your team's player,
+// 'def' for the defender's.
 const foulKey = who => who === 'mate' ? 'mate' : teamOf(who) === 'home' ? 'you' : 'def';
 const FOUL_NAME = { you: 'you', mate: 'the teammate', def: 'the defender' };
 const whoName = who => FOUL_NAME[foulKey(who)];

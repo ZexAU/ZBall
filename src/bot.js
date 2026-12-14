@@ -364,13 +364,5 @@ class Bot {
   }
 }
 
-// The opponent in the browser: attacks with the ball when the rules hand it the ball (src/rules.js roles).
+// The opponent in the browser: attacks with the ball when the rules give its team the ball (src/players.js controlFrame).
 const oppBot = new Bot({ name: 'Opponent' });
-// Each frame (the browser) or step (the sim): which input drives which body. While your team has the ball the pad
-// drives you and the built-in defender guards you; while the opponent has it, its bot drives the ball handler's body
-// and the pad drives the defender's body, which is yours for that possession.
-function routeControl(pad) {
-  if (!rules.on || roles.pl === 'home') { def.input = null; return pad; }
-  def.input = pad;
-  return oppBot.offence();
-}

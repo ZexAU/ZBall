@@ -69,10 +69,11 @@ stick, change with left and right, Cross selects, Circle or Options closes. It s
 as the tuning panel, so the two always agree. The tuning panel (H) stays the place for raw sliders.
 
 **Playing the bot.** With the rules on (game menu, Rules: half or full court) and the teammate off, the defender's
-team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend with the red defender's body.
-Your left stick moves it (it faces the ball handler on its own), Cross jumps at a shot; contests, blocks, pokes and
-grabbing a loose ball work as they do for the defender. The two teams swap bodies and colours whenever the ball
-changes hands. Game menu, Opponent's ball: Skipped turns this off.
+team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend.
+Your left stick moves you (you face the ball handler on your own), Cross jumps at a shot; contests, blocks, pokes and
+grabbing a loose ball work as they do for the defender. Every player keeps their own body and colour all game
+(`src/players.js`): win the ball with a steal or a defensive rebound and you have it, play on. Game menu, Opponent's
+ball: Skipped turns this off.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a
