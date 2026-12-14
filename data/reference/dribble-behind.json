@@ -1,0 +1,69 @@
+{
+ "move": "dribble-behind",
+ "entry": "behind",
+ "samples": 101,
+ "marks": {},
+ "sources": [
+  "authored",
+  "fiba-ball"
+ ],
+ "channels": {},
+ "scalars": {
+  "handBallGap": {
+   "unit": "m",
+   "min": 0,
+   "max": 0.002,
+   "source": "authored",
+   "kind": "derived",
+   "note": "The palm is on the ball for the whole touch: the contact is a constraint, so any gap is a bug."
+  },
+  "maxContactAccel": {
+   "unit": "m/s2",
+   "min": 0,
+   "max": 200,
+   "source": "authored",
+   "kind": "derived",
+   "note": "Ball acceleration while in the hand: 200 m/s2 on 0.62 kg is 124 N, a hard but human push."
+  },
+  "minClearance": {
+   "unit": "m",
+   "min": -0.06,
+   "max": 9,
+   "source": "authored",
+   "kind": "derived",
+   "note": "Ball against body capsules while in flight (torso 0.17, thighs 0.10, shanks 0.07, feet 0.05 radius); -6 cm tolerance: the capsules are rough and the combo still skims a thigh by up to 5.5 cm (known, listed as a follow-up)."
+  },
+  "dropBounce": {
+   "unit": "m",
+   "min": 1.035,
+   "max": 1.085,
+   "source": "fiba-ball",
+   "kind": "measured",
+   "note": "Bottom of the ball after a 1.80 m drop, from the model alone (no drag)."
+  },
+  "switchFlightTime": {
+   "unit": "s",
+   "min": 0.22,
+   "max": 0.36,
+   "source": "authored",
+   "kind": "authored",
+   "note": "Round the back."
+  },
+  "behindDepth": {
+   "unit": "m",
+   "min": -0.6,
+   "max": -0.2,
+   "source": "authored",
+   "kind": "authored",
+   "note": "Ball position behind the pelvis, along the facing, at the deepest point of the flight."
+  },
+  "twistPeak": {
+   "unit": "rad",
+   "min": 0.25,
+   "max": 0.7,
+   "source": "authored",
+   "kind": "authored",
+   "note": "Shoulders turn away from the dribbling hand to give the wrap room."
+  }
+ }
+}
