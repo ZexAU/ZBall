@@ -253,6 +253,7 @@ fDef.add(P, 'defOn').name('Defender on').onChange(v => defSetOn(v)).onFinishChan
 add(fDef, 'defGuard', 0.65, 4, 0.05, 'Guard distance (m)', 'How far in front of the ball handler the defender stands, on the line to the basket they attack. Centre to centre.');
 add(fDef, 'defSpeed', 0, 10, 0.1, 'Top speed (m/s)', 'Defender top speed. Yours is ' + DEFAULTS.jogSpeed + ' jogging and ' + DEFAULTS.sprintSpeed + ' sprinting by default.');
 add(fDef, 'defAccel', 1, 150, 1, 'Acceleration', 'How fast the defender speeds up and stops (m/s²).');
+add(fDef, 'defSag', 0, 2.5, 0.05, 'Cushion against drives (m)', 'Extra room the defender gives for each 4 m/s you drive at the basket, so a sprint drive does not go straight past. 0 = stands on the guard spot.');
 add(fDef, 'defSide', 0.2, 1, 0.01, 'Slide speed share', 'Share of top speed the defender keeps sliding sideways while square to you.');
 add(fDef, 'defBack', 0.2, 1, 0.01, 'Backpedal speed share', 'Share of top speed the defender keeps backpedalling while square to you.');
 add(fDef, 'defOpenDist', 0.3, 4, 0.05, 'Opens up past (m)', 'This far from its guard spot, in a direction its hips do not face, the defender turns and runs at full speed.');

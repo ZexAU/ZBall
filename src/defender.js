@@ -46,9 +46,11 @@ function defHandler() {
   const p = playerBody.translation(); return { who: 'you', x: p.x, z: p.z };
 }
 // Where to stand: defGuard metres from the handler, on the straight line to the basket on their half.
-function defGuardPoint(h) {
+// closing: m/s the handler is coming at the basket; each 4 m/s of it adds defSag m of cushion, so a sprint drive
+// doesn't go straight by (a defender gives ground to a driver instead of standing on the spot).
+function defGuardPoint(h, closing = 0) {
   const H = goalFor(h.x), dx = H.x - h.x, dz = H.z - h.z, d = Math.hypot(dx, dz) || 1;
-  const gd = Math.min(P.defGuard, Math.max(DEF_GAP, d - 0.3));
+  const gd = Math.min(P.defGuard + P.defSag * Math.max(0, closing) / 4, Math.max(DEF_GAP, d - 0.3));
   return { x: h.x + dx / d * gd, z: h.z + dz / d * gd };
 }
 // What the defender has seen: the handler as they were defReaction seconds ago.
@@ -57,6 +59,15 @@ function defSeen() {
   let s = hs[0];
   for (let i = hs.length - 1; i >= 0; i--) if (hs[i].t <= want) { s = hs[i]; break; }
   return s;
+}
+// How fast the handler was coming at the basket when last seen: from the two seen positions 0.1 s apart.
+function defSeenClosing(s) {
+  const hs = def.hist, want = s.t - 0.1;
+  let o = null;
+  for (let i = hs.length - 1; i >= 0; i--) if (hs[i].t <= want) { o = hs[i]; break; }
+  if (!o || o.who !== s.who || s.t - o.t < 1e-3) return 0;
+  const H = goalFor(s.x), hx = H.x - s.x, hz = H.z - s.z, hd = Math.hypot(hx, hz) || 1;
+  return ((s.x - o.x) * hx + (s.z - o.z) * hz) / hd / (s.t - o.t);
 }
 function defSetOn(on, quiet) {
   def.on = P.defOn = !!on;
@@ -123,7 +134,7 @@ function stepDefender(dt) {
     // with the rules on, a loose ball is worth chasing (src/rules.js): it goes for it instead of its guard spot
     // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
     const sw = def.input ? defStickWorld(def.input) : null;
-    const chase = sw ? null : rulesDefChase(), g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : chase || defGuardPoint(seen), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
+    const chase = sw ? null : rulesDefChase(), g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : chase || defGuardPoint(seen, defSeenClosing(seen)), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.

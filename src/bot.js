@@ -42,13 +42,15 @@ class Bot {
     this.name = opts.name || 'Bot';
     this.timingSd = opts.timingSd ?? 0.045;
     this.react = opts.react ?? 0.18;
-    this.sag = opts.sag ?? 0.8;        // m of extra cushion against a drive at 4 m/s toward the rim
+    this.sag = opts.sag ?? P.defSag;
+    this.crash = opts.crash ?? 1.8;    // m from the rim it follows its own shot in to
+    this.crashRate = opts.crashRate ?? 0.5;   // share of its shots it follows in (the rest it watches from where it shot)        // m of extra cushion against a drive at 4 m/s toward the rim
     this.style = opts.style || 'balanced';
     this.w = BOT_STYLES[this.style] || BOT_STYLES.balanced;
     this.reset();
   }
   reset() {
-    this.choice = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
+    this.choice = null; this.plan = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
     this.seenShot = -1; this.jumped = -1; this.hist = []; this.lastLog = '';
   }
 
@@ -66,20 +68,63 @@ class Bot {
       else if (!inHand && !ctl.pending) this.shot = null;
       return { ...BOT_NEUTRAL, sprint: s.sprint };
     }
+    if (st === 'mate') return this.offBall();
     if (!inHand) {
       this.choice = null;
       if (st !== 'free') return BOT_NEUTRAL;
-      const tr = track;
-      if (tr && tr.kind === 'shot' && !tr.rim && !tr.board) return BOT_NEUTRAL;                         // shot on its way: watch it
-      const b = ballBody.translation(), p = playerBody.translation(), v = ballBody.linvel();
-      const tx = b.x + v.x * 0.2 - p.x, tz = b.z + v.z * 0.2 - p.z;
-      if (Math.hypot(tx, tz) < 0.25) return BOT_NEUTRAL;
-      return { ...BOT_NEUTRAL, ...botStick(tx, tz), sprint: true };                                     // loose ball: go get it
+      return this.rebound();
+
     }
     if (ctl.pending) return BOT_NEUTRAL;
     const V = this.view();
     if (now >= this.thinkT) { this.thinkT = now + 0.1; this.decide(V); }
     return this.act(V);
+  }
+
+  // OFF THE BALL (the teammate has it): after a pass, cut to the rim and call for it back (a give-and-go: the
+  // teammate's pass meets you on the run). Otherwise ask for it back after a moment. Square, at most once a second
+  // (two taps within 0.32 s would be a recall).
+  offBall() {
+    const now = simTime, p = playerBody.translation(), H = rules.on && rules.mode !== 'half' ? attacks(roles.pl) : goalFor(p.x);
+    const out = { ...BOT_NEUTRAL };
+    const cutting = this.giveGo && now - this.giveGo < 2.5;
+    if (cutting) {
+      const dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz) || 1, want = Math.max(0, d - 1.4);
+      if (want > 0.3) Object.assign(out, botStick(dx, dz), { sprint: true });
+    }
+    // the return pass has to get out of the teammate's hands: a defender within reach of them grabs it as it leaves,
+    // so wait for it to step off them (or for the shot clock)
+    const t = defBody.translation(), open = !def.on || Math.hypot(t.x - p.x, t.z - p.z) > 1.6;
+    const clear = !def.on || Math.hypot(t.x - mate.x, t.z - mate.z) > 1.5, late = rules.on && P.shotClock > 0 && rules.shot < 7;
+    if (now > (this.callT || 0) && (clear || late) && ((cutting && open && now - this.giveGo > 0.5) || (!cutting && now - (this.giveGo || 0) > 1.2))) {
+      this.callT = now + 1; out.pass = true; log('BOT', this.name + ': calls for the ball' + (cutting ? ' on the cut' : ''));
+    }
+    return out;
+  }
+
+  // REBOUND: with a shot in the air, follow it in to a spot near the rim on your side (crash the glass); once it is
+  // loose, run to where it will come down and jump when it will be above your standing reach and within your jump,
+  // so the hands meet it (src/reach.js). A low ball is simply run down.
+  rebound() {
+    const tr = track, b = ballBody.translation(), v = ballBody.linvel(), p = playerBody.translation();
+    if (tr && tr.kind === 'shot' && !tr.rim && !tr.board) {
+      if (this.crashT !== tr) { this.crashT = tr; this.crashing = Math.random() < this.crashRate; if (this.crashing) log('BOT', this.name + ': crashes the glass after the shot'); }
+      if (!this.crashing) return BOT_NEUTRAL;
+      const H = tr.h, dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, want = Math.min(d, this.crash);
+      const tx = H.x + dx / d * want - p.x, tz = H.z + dz / d * want - p.z, l = Math.hypot(tx, tz);
+      return l < 0.3 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.6 + 0.2)), sprint: l > 2 };
+    }
+    const g = P.gravity, reach = 0.5 * P.plHeight + 0.79 * P.plWingspan, hop = P.jumpSpeed * P.jumpSpeed / (2 * g);
+    // where the ball will be when it has dropped to the top of a jump (or now, if it is already lower)
+    let t = 0.2;
+    const top = reach + hop * 0.8;
+    if (b.y > top && v.y * v.y + 2 * g * (b.y - top) > 0) t = Math.max(0.2, (v.y + Math.sqrt(v.y * v.y + 2 * g * (b.y - top))) / g);
+    const tx = b.x + v.x * t - p.x, tz = b.z + v.z * t - p.z, l = Math.hypot(tx, tz);
+    const out = l < 0.2 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz), sprint: l > 1 };
+    // jump: 0.3 s from now the ball is over the hands' reach, inside a jump, and close
+    const T = 0.3, qy = b.y + v.y * T - 0.5 * g * T * T, qx = b.x + v.x * T - (p.x + pl.vx * T), qz = b.z + v.z * T - (p.z + pl.vz * T);
+    if (pl.grounded && Math.hypot(qx, qz) < 0.65 && qy > reach - 0.05 && qy < reach + hop && (v.y < 1 || b.y > 3)) out.jump = true;
+    return out;
   }
 
   // PERCEPTION: what a person would read off the screen. The defender is read as it was `react` seconds ago.
@@ -98,13 +143,19 @@ class Bot {
     return { p, H, dRim, ux, uz, q, dDef, along, side, lane, three, speed: Math.hypot(pl.vx, pl.vz), closing: pl.vx * ux + pl.vz * uz };
   }
   // The contest a shot from here would draw, through the defender's own contest model (src/defender.js).
-  contestHere(V) {
+  // How fast the defender is coming at you right now (m/s), read off its body: a closeout eats the open look.
+  closeout(V) {
+    if (!def.on) return 0;
+    const t = defBody.translation(), rx = V.p.x - t.x, rz = V.p.z - t.z, d = Math.hypot(rx, rz) || 1;
+    return Math.max(0, (def.vx * rx + def.vz * rz) / d);
+  }
+  contestHere(V, toward = 0) {
     if (!V.q) return 0;
     const relY = playerBody.translation().y - PLFEET + 0.5 * P.plHeight + 0.79 * P.plWingspan + 0.3;
     const ang = Math.acos(Math.max(-1, Math.min(1, V.along / Math.max(0.01, V.dDef)))) * 180 / Math.PI;
     const effort = V.dDef <= P.defBlockRange ? 'jump' : 'stand';
     // it closes out while the shot loads: expect it about 0.7 m nearer than now (measured against the logged contests)
-    return defContestModel({ d: Math.max(DEF_GAP + 0.1, V.dDef - 0.7), ang, handY: defReach(), relY, effort }).c;
+    return defContestModel({ d: Math.max(DEF_GAP + 0.1, V.dDef - 0.7 - toward * 0.35), ang, handY: defReach(), relY, effort }).c;
   }
   // Expected points of a shot from `dist` m with contest c, and the factors behind it.
   shotValue(dist, three, c) {
@@ -122,21 +173,42 @@ class Bot {
   decide(V) {
     const w = this.w, clock = rules.on && P.shotClock > 0 ? rules.shot : 24, cleared = !rules.on || rules.mode !== 'half' || rules.cleared;
     const opts = [];
-    const c = this.contestHere(V), sv = this.shotValue(V.dRim, V.three, c);
+    const c = this.contestHere(V, this.closeout(V)), sv = this.shotValue(V.dRim, V.three, c);
     const urgency = clock < 2.5 ? 1.5 : clock < 5 ? 0.4 : 0;
     const settled = V.speed < 2.5 || V.dRim < P.layupRange ? 1 : 0.6;             // a shot on the move is harder to set up
-    if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled + urgency, f: { ep: sv.ep, make: sv.p, green: sv.pGreen, contest: c, clock: urgency } });
+    // discipline: a shot of the kind the plan went looking for counts a little more, another kind a little less
+    // a defender right on you blocks a jumper (its hand is over the release): read off the body in front of you, now
+    // and one closing out fast will be on you by the release: where it will be after the shot's hold time
+    const tn = defBody.translation(), rx = V.p.x - tn.x, rz = V.p.z - tn.z, dNow = def.on ? Math.hypot(rx, rz) : 99;
+    const toward = def.on && dNow > 0.01 ? Math.max(0, (def.vx * rx + def.vz * rz) / dNow) : 0, dRel = dNow - toward * 0.45;
+    const smother = dRel < 0.75 && V.dRim > P.layupRange ? 0.35 : 1;
+    const kind = V.three ? 'three' : V.dRim < P.closeRange ? 'rim' : 'mid', fits = !this.plan || this.plan === kind ? 1.2 : 0.8;
+    // a long two (a step inside the arc) is the worst shot on the floor: worth stepping back for while the clock allows
+    const longTwo = !V.three && V.dRim > 5.2 && clock > 6 ? 0.8 : 1;
+    if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled * fits * smother * longTwo + urgency * smother, f: { ep: sv.ep, make: sv.p, green: sv.pGreen, contest: c, plan: fits, smothered: smother, clock: urgency } });
     if (cleared) {
       // drive: a finish at the rim, worth more the more open the lane; long drives cost a little
       const fin = this.shotValue(1.0, false, V.lane > 0.6 ? 0.25 : 0.7);
       const far = Math.max(0, V.dRim - 3) * 0.04, tight = V.dDef < 0.9 && V.along > 0 ? 0.25 : 0;
-      opts.push({ k: 'drive', s: fin.ep * (0.45 + 0.55 * V.lane) * w.drive - far - tight, f: { finish: fin.ep, lane: V.lane, far, tight } });
+      // a drive under way is a commitment: it keeps going for a while even as the defender gets back in front
+      const commit = this.choice && this.choice.k === 'drive' && simTime - this.since < 1.0 ? 0.45 : 0, planned = this.plan === 'rim' ? 0.35 : 0;
+      opts.push({ k: 'drive', s: fin.ep * (0.45 + 0.55 * V.lane) * w.drive - far - tight + commit + planned, f: { finish: fin.ep, lane: V.lane, far, tight, commit, plan: planned } });
     }
     // attack a spot: a pull-up spot a step or two to the side the defender isn't on, or into range from deep
     {
       // worth what a possession is worth later: about a point early in the clock, less as it runs down
       const base = cleared ? (0.55 + 0.45 * Math.min(1, clock / 16)) * w.patience : 1.2, stuck = this.choice && this.choice.k === 'attack' && simTime - this.since > 2.5 ? 0.3 : 0;
       opts.push({ k: 'attack', s: base * w.attack - stuck + (V.dDef < 1.2 ? 0.1 : 0), f: { base, stuck } });
+    }
+    // pass (teammate on the floor): when the defender is tight and the teammate is open, give it up and cut
+    if (P.mateOn && ctl.state !== 'mate') {
+      const mx = mate.x - V.p.x, mz = mate.z - V.p.z, md = Math.hypot(mx, mz), tn2 = defBody.translation(), mOpen = !def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5;
+      // the passing lane: the defender's body must be well off the line to the teammate (it grabs anything in reach)
+      const lx = tn2.x - V.p.x, lz = tn2.z - V.p.z, along = Math.max(0, Math.min(md, (lx * mx + lz * mz) / (md || 1))), off = Math.hypot(lx - mx / (md || 1) * along, lz - mz / (md || 1) * along);
+      if (md > 2 && md < P.passRange && mOpen && (!def.on || off > 1.2)) {
+        const tight = V.dDef < 1.2 ? 0.35 : 0, late = clock < 12 ? -0.6 : 0;
+        opts.push({ k: 'pass', s: (0.75 + tight + late) * (this.w.pass ?? 1), f: { open: 1, tight, late } });
+      }
     }
     if (V.dRim < 4.5 && V.lane < 0.4 && V.speed < 1) opts.push({ k: 'reset', s: 0.75 * w.patience * (clock > 8 ? 1 : 0.4), f: { stuck: 1 } });
     if (!cleared) opts.push({ k: 'reset', s: 2, f: { clear: 1 } });
@@ -146,9 +218,12 @@ class Bot {
     if (cur && cur !== best && cur.s + 0.06 >= best.s && cur.k !== 'shoot') best = cur;
     if (!this.choice || best.k !== this.choice.k) {
       this.since = simTime; this.spot = null;
+      if (best.k === 'attack') this.plan = this.pickPlan();
+      if (best.k === 'drive') this.cutSide = V.side >= 0 ? -1 : 1;
+      if (best.k === 'shoot' || best.k === 'reset') this.plan = null;
       const f = Object.entries(best.f).map(([k, v]) => k + ' ' + (+v).toFixed(2)).join(', ');
       log('BOT', this.name + ': ' + best.k + ' ' + best.s.toFixed(2) + ' (' + f + ')' + (opts.length > 1 ? ' over ' + opts.filter(o => o !== best).slice(0, 2).map(o => o.k + ' ' + o.s.toFixed(2)).join(', ') : '') +
-        ' at ' + V.dRim.toFixed(1) + ' m, defender ' + (V.q ? V.dDef.toFixed(1) + ' m' : 'none') + (rules.on && P.shotClock > 0 ? ', shot clock ' + clock.toFixed(1) : ''));
+        (best.k === 'attack' && this.plan ? ', looking for a ' + this.plan + ' shot' : '') + ' at ' + V.dRim.toFixed(1) + ' m, defender ' + (V.q ? V.dDef.toFixed(1) + ' m' : 'none') + (rules.on && P.shotClock > 0 ? ', shot clock ' + clock.toFixed(1) : ''));
     }
     this.choice = best;
   }
@@ -158,14 +233,22 @@ class Bot {
     const k = this.choice ? this.choice.k : 'attack';
     const protect = V.dDef < 1.25 && k !== 'shoot';
     if (k === 'shoot') return this.startShot(V, false);
+    if (k === 'pass') {
+      this.choice = null; this.giveGo = simTime; this.callT = simTime + 0.5;
+      const m = botStick(mate.x - V.p.x, mate.z - V.p.z);
+      log('BOT', this.name + ': passes to the teammate and cuts');
+      return { ...BOT_NEUTRAL, x: m.x * 0.4, y: m.y * 0.4, pass: true };
+    }
     if (k === 'drive') {
       // finish: inside layup range and closing, lay it up; inside dunk range with a good dunk rating, R2 dunk
       const dunk = P.finishOn && P.rateDunk >= 70 && V.dRim <= P.dunkRange - 0.4 && V.closing > 1.5;
       if (P.finishOn && (dunk || (V.dRim <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) return this.startShot(V, dunk);
       if (!P.finishOn && V.dRim < 2.2) return this.startShot(V, false);
       // go round the defender if it is in the lane: aim past its shoulder
+      // stonewalled (defender square in front and close): cross over and go the other way
+      if (V.q && V.dDef < 0.85 && V.along > 0 && Math.abs(V.side) < 0.35 && simTime - (this.cutT || 0) > 0.6) { this.cutSide = -(this.cutSide || 1); this.cutT = simTime; log('BOT', this.name + ': cut back the other way (defender ' + V.dDef.toFixed(2) + ' m in front)'); }
       let ax = V.ux, az = V.uz;
-      if (V.q && V.lane < 0.8 && V.along > 0) { const s = V.side >= 0 ? -1 : 1; ax = V.ux - V.uz * s * 0.7; az = V.uz + V.ux * s * 0.7; }
+      if (V.q && V.lane < 0.8 && V.along > 0) { const s = this.cutSide || 1; ax = V.ux - V.uz * s * 0.7; az = V.uz + V.ux * s * 0.7; }
       return { ...BOT_NEUTRAL, ...botStick(ax, az), sprint: V.lane > 0.5 && V.dDef > 1.0, protect: protect && V.lane <= 0.5 };
     }
     // attack / reset: go to a spot
@@ -174,14 +257,27 @@ class Bot {
     if (d < 0.4) { this.spot = null; this.thinkT = 0; if (k === 'reset') this.choice = null; return { ...BOT_NEUTRAL, protect }; }
     return { ...BOT_NEUTRAL, ...botStick(dx, dz, Math.min(1, d / 0.8 + 0.25)), protect, sprint: !protect && d > 3 };
   }
+  // SHOT PROFILE: which kind of shot an attack goes looking for, weighted by its ratings and tendencies (roughly a
+  // league's mix: about four in ten threes, three in ten at the rim, the rest mid-range). 'rim' becomes a drive.
+  pickPlan() {
+    const w = this.w, r3 = 0.42 * w.three * P.rateThree / 75, rm = 0.25 * P.rateMid / 75, rr = 0.33 * w.drive * (P.rateClose + P.rateDunk) / 150;
+    const x = Math.random() * (r3 + rm + rr);
+    return x < r3 ? 'three' : x < r3 + rm ? 'mid' : 'rim';
+  }
   pickSpot(V, k) {
     const H = V.H, s = H.s || 1, rnd = Math.random();
     let d, a;
     if (k === 'reset') { d = 7.4; a = (rnd - 0.5) * 60; }
+    else if (this.plan === 'three') {
+      if (rnd < 0.3) { const side = V.p.z >= H.z ? 1 : -1; return { x: H.x - s * (0.3 + Math.random() * 1.4), z: H.z + side * 6.95 }; }   // the corner
+      d = 7.05 + Math.random() * 0.4;
+      const cur = Math.atan2((V.p.z - H.z), -(V.p.x - H.x) * s) * 180 / Math.PI, away = V.side >= 0 ? -1 : 1;
+      a = Math.max(-70, Math.min(70, cur + away * (15 + Math.random() * 35)));
+    }
     else {
       // a pull-up spot: between 3.5 and 7.3 m, on the side away from where the defender leans
       const away = V.side >= 0 ? -1 : 1;
-      d = V.dRim > 7.6 ? 6.9 + rnd * 0.6 : Math.max(3.5, Math.min(7.3, V.dRim + (rnd - 0.6) * 2.5));
+      d = 3.4 + rnd * 2.6;
       const cur = Math.atan2((V.p.z - H.z), -(V.p.x - H.x) * s) * 180 / Math.PI;
       a = Math.max(-75, Math.min(75, cur + away * (20 + rnd * 30)));
     }
