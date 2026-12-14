@@ -10,7 +10,7 @@
    (Cross runs it) or a sub-screen (sub). This list is only the library: which screen a row lives on is set in the
    MENU SCREENS section below.
    ============================================================ */
-const MENU_PAD = { open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad
+const MENU_PAD = { view: 8, open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad
 const STORE_HUD = 'courtPhysics.hudHidden';
 const setHud = show => { $('hud').style.display = show ? '' : 'none'; try { localStorage.setItem(STORE_HUD, show ? '' : '1'); } catch (e) {} };
 // Hidden until the player turns it on: only the Controls box shows by default. '' saved = chosen on, unset = never chosen.
@@ -95,8 +95,13 @@ const categoryRows = () => RATING_CATS.map(c => ({ label: c.label, val: () => Ma
   desc: () => c.desc + ' Costs ' + buildOverall().cats[c.key].toFixed(1) + ' of your ' + overallText() + ' overall.',
   crumb: () => 'overall ' + overallText(), sub: [].concat(...c.subs.map(s => (s.label ? [{ section: s.label }] : []).concat(s.ids.map(ratingRow)))) }));
 
+// The menu background game setting: On by default, Off by default on touch screens and with reduced motion.
+const STORE_BD = 'zball.menuBackdrop';
+const bdPref = () => { let v = null; try { v = localStorage.getItem(STORE_BD); } catch (e) {} if (v === '1') return true; if (v === '0') return false;
+  return typeof matchMedia === 'function' && !matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches; };
+const bdPrefSet = v => { try { localStorage.setItem(STORE_BD, v ? '1' : '0'); } catch (e) {} };
 const MENU_ROWS = [
-  { label: 'Resume', action: () => gameMenu.close(), desc: () => 'Back to the game.' },
+  { label: 'Resume', action: () => gameMenu.close() },
   { label: 'Main menu', action: () => { if (net.role === 'off') gameMenu.toTitle(); }, off: () => net.role !== 'off', offWhy: 'Leave online play first (Play online, then Leave). ',
     desc: () => 'Back to the main menu to pick another way to play. This game stays paused behind it.' },
   { label: 'Export bug log', action: () => { bugExport(); }, desc: () => 'Saw a glitch? This saves a file of the last 60 s of play, and of every moment you marked, to send in the chat. Mark a glitch the instant it happens: touchpad click, or both sticks clicked in (N on the keyboard).' },
@@ -167,6 +172,7 @@ const MENU_ROWS = [
     set: v => { setBodyView(v); menuSync(); }, desc: () => 'How players are drawn. The skeleton is sized from height and wingspan; the capsule is what the ball hits.' },
   { label: 'Controls help', get: () => !$('help').classList.contains('min'), opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHelp(!v), desc: () => 'The controls box in the bottom corner.' },
+  { label: 'Menu background game', get: bdPref, opts: [[true, 'On'], [false, 'Off']], set: v => bdPrefSet(v), desc: () => 'A bot game plays behind the main menu; Select (or Tab) steps into it. Off shows the plain court.' },
   { label: 'Stats box', get: () => $('hud').style.display !== 'none', opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHud(v), desc: () => 'Ball and player numbers in the top corner.' },
   { label: 'Tuning panel', get: () => !gui._hidden, opts: [[true, 'Shown'], [false, 'Hidden']],
@@ -215,17 +221,16 @@ setupFix();
 // The rules rows: the pause menu's live ones (flow false) and the Rules pill's draft ones (flow true). Only contexts the table
 // allows show them (Practice has no rules), and Their possessions only in a 1v1.
 const rulesRows = flow => {
-  if (!flow) return [{ section: 'Rules' }, menuRow('Rules'), menuRow('Game length'), menuRow('Shot clock'), menuRow('Fouls'), menuRow('Pause after a make'), menuRow('Opponent\'s ball')];
-  const out = [{ section: 'Rules' },
+  if (!flow) return [menuRow('Rules'), menuRow('Game length'), menuRow('Shot clock'), menuRow('Fouls'), menuRow('Pause after a make'), menuRow('Opponent\'s ball')];
+  const out = [
     { mid: 'rules', label: 'Court', get: () => setup.court, opts: [['half', 'Half court'], ['full', 'Full court']], set: v => { setup.court = v; },
       desc: () => ({ half: 'One basket. Check the ball at the top after every make and turnover.', full: 'Both baskets, inbounds after makes and turnovers.' })[setup.court] },
     ...['Game length', 'Shot clock', 'Fouls', 'Pause after a make'].map(l => tagged('rules', withOff(l, () => false)))];
   if (menuOn('skip')) out.push(tagged('skip', withOff('Opponent\'s ball', () => false)));
   return out;
 };
-// the pause menu's Builds screen: your player, the opponent bot and the defender (live)
-const buildsRows = () => [{ section: 'Your player' }, menuRow('Player build'), menuRow('Overall'), ...categoryRows(),
-  { section: 'Opponent bot' }, menuRow('Bot style'), menuRow('Difficulty'), menuRow('Basketball IQ'), { section: 'Defender' }, menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots')];
+// My Player: your build and ratings (bots and the defender are set where they are chosen: side select, Practice's pause menu)
+const myPlayerRows = () => [menuRow('Player build'), menuRow('Overall'), ...categoryRows()];
 
 // apply the flow's picks to the engine, then play. The slots say who is in the game; the engine's switches (the teammate,
 // the defender, team size, watching) follow from them.
@@ -244,7 +249,7 @@ function setupStart() {
   menuSync(); gameMenu.close();
 }
 function titleOnline(how) {
-  gameMenu.close(); netPanelOpen(true);
+  gameMenu.stopBackdrop(); gameMenu.close(); netPanelOpen(true);
   if (how === 'host') netEls.panel.querySelector('#nethost').click();
   else { netEls.inp.focus(); }
   log('MENU', 'Play online, ' + how);
@@ -266,65 +271,69 @@ const multiplayerRows = () => [
   { label: 'Join with a code', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => lobbyBrowse(), desc: () => 'Type the room code your friend sent (at the bottom of the lobby list).' },
 ];
 
-// PAUSE MENU's Players: the running game's team size and watching (the Play flow's Players step, live)
-const livePlayersRows = () => [
-  { section: 'Players' },
-  menuRow('Players'), menuRow('Watch bots'), menuRow('Watch speed'),
-  { label: 'Play online', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => { gameMenu.close(); netPanelOpen(true); },
-    desc: () => 'Host a room for a friend, or join theirs, in the online panel. The friend is your teammate or plays red against you (their pick there).' },
-];
-
 // SETTINGS and TOOLS: the same in both menus
 const SETTINGS_SUBS = [
   { label: 'Controls and camera', rows: ['Shot mode', 'Camera'], desc: 'How you shoot, and the view.' },
   { label: 'Sound', rows: ['Sound', 'Volume', 'Crowd'], desc: 'Volume and the crowd.' },
-  { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Player bodies', 'Controls help', 'Stats box'], desc: 'Effects, the arena and what is on screen.' },
+  { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Player bodies', 'Controls help', 'Stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
-const toolsRows = () => [
-  { section: 'Look at the game' },
-  menuRow('Stats'), menuRow('Live stats'),
-  { section: 'Something wrong?' },
-  menuRow('Export bug log'),
-  { section: 'Practice and developer' },
-  menuRow('Reset ball'), menuRow('Reset score'), menuRow('Tuning panel'),
-];
+const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel')];
 
 // the two roots
 const TITLE_ROOT = () => [
   { section: 'Play' },
-  { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows, desc: () => 'Quick Game against bots, or Practice. Offline.' },
-  { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows, desc: () => 'Play online with a friend: host a room or join one.' },
-  watchRow(),
+  { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows },
+  { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows },
   { section: 'Yours' },
-  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: () => buildsRows(), desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
+  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: myPlayerRows, desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
   { label: 'Stats', val: () => typeof statsOpen === 'function' ? '›' : 'Soon', off: () => typeof statsOpen !== 'function', offWhy: 'Coming soon. ', action: () => gameMenu.viaStats(), desc: () => 'Shot charts and numbers from your games.' },
   { section: 'Game' },
   { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
   { label: 'Tools', val: () => '›', sub: toolsRows, desc: () => 'Stats, the bug log export, live stats and the tuning panel.' },
 ];
-const PAUSE_ROOT = () => [
-  { section: 'Game' },
-  menuRow('Resume'), menuRow('New game'),
-  { label: 'Players', val: () => (twoOn() ? '2v2' : P.mateOn ? '1v1 + mate' : '1v1') + (watch.on ? ' · watching' : '') + '  ›', sub: livePlayersRows, desc: () => 'Team size, watching bots and online play.' },
-  { label: 'Builds', val: () => 'Overall ' + overallText() + '  ›', sub: () => buildsRows(), desc: () => 'Your build and ratings, the bot and the defender.' },
-  { label: 'Rules', val: () => RULE_MODES[P.rulesMode] + '  ›', sub: () => rulesRows(false), desc: () => 'Court, clocks, fouls and pauses.' },
-  { section: 'More' },
-  { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
-  { label: 'Tools', val: () => '›', sub: toolsRows, desc: () => 'Stats, the bug log export, live stats and the tuning panel.' },
-  menuRow('Main menu'),
-];
+// THE PAUSE MENUS, one per context (spec 7.9). Anything that changes team size, slots or rules lives behind Game setup, which
+// restarts the game; only Practice has live gameplay toggles.
+const pauseCtx = () => net.role === 'host' ? 'host' : net.role === 'guest' ? 'guest' : watch.on ? 'watch' : P.rulesMode === 'off' ? 'practice' : 'quick';
+const confirmRow = (label, ask, yes, action) => ({ label, val: () => '›', head: ask, sub: () => [{ label: yes, action }, { label: 'No, keep playing', action: () => gameMenu.close() }] });
+const quitRows = label => confirmRow(label, 'Leave this game?', 'Yes, leave', () => gameMenu.toTitle());
+const setupRow = (label, mode) => ({ label, val: () => '›', head: label, custom: sideScreen(mode, true), pre: () => { setup.format = twoOn() ? '2v2' : '1v1'; setup.seated = true; } });
+const PAUSE_ROWS = {
+  quick: () => [menuRow('Resume'), Object.assign({}, menuRow('New game'), { label: 'Restart game' }), setupRow('Game setup', 'quick'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
+  practice: () => [menuRow('Resume'), { label: 'Teammate', get: () => P.mateOn, opts: [[false, 'None'], [true, 'On']], set: v => { mateSetOn(v); menuSync(); } },
+    menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots'), menuRow('Reset ball'), menuRow('Reset score'),
+    { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
+  watch: () => [menuRow('Resume'), menuRow('Watch speed'), menuRow('Live stats'), setupRow('Watch setup', 'watch'), { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, { label: 'Back to main menu', action: () => gameMenu.toTitle() }],
+  host: () => [menuRow('Resume'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
+  guest: () => [{ label: 'Settings', val: () => '›', sub: settingsRows }],   // a guest cannot open this menu yet (online pause, spec 7.11)
+};
+const PAUSE_ROOT = () => PAUSE_ROWS[pauseCtx()]();
 
 const gameMenu = (() => {
   const el = document.createElement('div');
   el.id = 'menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Game menu');
-  el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><ul></ul><p class="desc"></p>' +
+  el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><ul></ul><div class="live" role="button"></div><p class="desc"></p>' +
     '<footer><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span class="bk"><i>○</i> <em>back / close</em></span></footer></div>';
   document.body.appendChild(el);
-  const list = el.querySelector('ul'), descEl = el.querySelector('.desc');
+  const list = el.querySelector('ul'), descEl = el.querySelector('.desc'), liveEl = el.querySelector('.live');
   const head = el.querySelector('header b'), headSub = el.querySelector('header span'), foot = el.querySelector('footer'), footDefault = foot.innerHTML;
   // title: the main menu is showing (and the Play flow under it). Otherwise the pause menu.
   let title = false, open = false, frozenRs = null;
+  // THE BACKGROUND GAME (spec 7.0): a bot game plays behind the main menu like a wallpaper; a shortcut steps into it.
+  let bdOn = false;
+  const bdAllowed = () => bdPref() && net.role === 'off' && typeof watchSet === 'function';
+  const inMulti = () => subs.length > 0 && subs[0].row && subs[0].row.label === 'Multiplayer';
+  const bdActive = () => title && open && bdOn && !inMulti();
+  function bdTick() {
+    const want = title && open && bdAllowed();
+    if (want && !bdOn && !inMulti()) { if (!watch.on) watchSet(true, true); bdOn = true; render(); }
+    else if (!want && bdOn) { bdOn = false; if (title && open && !bdPref() && watch.on) watchSet(false, true); render(); }
+  }
+  function watchLive() {
+    if (!bdActive()) return;
+    bdOn = false; leaveTitle(); log('MENU', 'Watching the game in progress');
+  }
+  liveEl.addEventListener('click', watchLive);
   let rows = [], items = [], sel = 0, rootSel = 0, cust = null;   // cust: a custom screen (src/menuplay.js) draws itself instead of rows
   const subs = [];                              // the screens you are in, innermost last: { rows, items, sel, row }
   const seenPad = {};
@@ -336,7 +345,7 @@ const gameMenu = (() => {
     const names = subs.map(s => s.row.name || s.row.label);
     const head = typeof r.head === 'function' ? r.head() : r.head;
     const here = head || (title ? 'Main menu' : 'Pause') + '  ›  ' + names.join('  ›  ');
-    return [{ section: () => here + (r.crumb ? '  ·  ' + r.crumb() : '') }, { label: '‹ Back', action: leaveSub, desc: () => 'Back to ' + (subs.length > 1 ? subs[subs.length - 2].row.name || subs[subs.length - 2].row.label : title ? 'the main menu' : 'the pause menu') + '.' }].concat(base);
+    return [{ section: () => here + (r.crumb ? '  ·  ' + r.crumb() : '') }].concat(base);
   };
   function enterSub(r) {
     subs.push({ rows, items, sel, row: r, cust });
@@ -345,7 +354,7 @@ const gameMenu = (() => {
     if (cust) { cust.setOpenRules(() => enterSub({ label: 'Rules', name: 'Rules', head: 'Rules', sub: rulesPillRows })); setRows([]); sel = 0; log('MENU', 'Opened ' + r.label); render(); return; }
     setRows(screenRows(r));
     const f = items.findIndex(x => x.focus);
-    sel = f >= 0 ? f : Math.min(1, items.length - 1);
+    sel = f >= 0 ? f : 0;
     log('MENU', 'Opened ' + r.label); list.scrollTop = 0; render();
   }
   // a row that changes which rows the screen has (rebuild: true) rebuilds it, keeping the focus on the same row
@@ -362,6 +371,8 @@ const gameMenu = (() => {
   function render() {
     el.classList.toggle('title', title); el.classList.toggle('deep', subs.length > 0);
     head.textContent = title ? 'ZBall' : 'Game menu'; headSub.textContent = title ? (subs.length ? '' : 'Pick how to play') : 'Paused';
+    el.classList.toggle('bd', bdActive());
+    liveEl.style.display = bdActive() && !subs.length ? 'block' : 'none'; liveEl.textContent = 'Select to view game in progress';
     list.innerHTML = '';
     foot.innerHTML = cust ? cust.legend() : footDefault;
     if (!cust) { foot.querySelector('em').textContent = subs.length ? 'back' : 'close'; foot.querySelector('.bk').style.display = title && !subs.length ? 'none' : ''; }
@@ -460,6 +471,7 @@ const gameMenu = (() => {
     if (e.code === 'KeyO' && !e.repeat) { if (!title) setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
+    if (k === 'Tab' && title && !subs.length && bdActive()) { watchLive(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (cust && k !== 'KeyH' && k !== 'KeyL') {
       const m = { Escape: 'back', Backspace: 'back', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Enter: 'select', Space: 'select', KeyQ: 'l1', KeyE: 'r1', Tab: 'tri' }[k];
       if (m) { if (m === 'back') back(); else { cust.key(m); render(); } e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -485,6 +497,7 @@ const gameMenu = (() => {
       const e = {}; for (const n in MENU_PAD) e[n] = edge(n);
       if (e.open) { if (!title) setOpen(!open); return; }
       if (!open) return;
+      if (e.view && title && !subs.length) { watchLive(); return; }
       if (e.back) { back(); return; }
       if (cust) { const m = e.select ? 'select' : e.tri ? 'tri' : e.l1 ? 'l1' : e.r1 ? 'r1' : null; if (m) { cust.key(m); render(); return; } }
       if (e.select) { activate(); return; }
@@ -508,6 +521,9 @@ const gameMenu = (() => {
     close: () => title ? leaveTitle() : setOpen(false),
     toggle: () => { if (!title) setOpen(!open); },
     toTitle: () => showTitle(),
+    get backdrop() { return bdActive(); },
+    get paused() { return open && !bdActive(); },
+    tick: bdTick, watchLive, stopBackdrop() { if (bdOn) { bdOn = false; if (watch.on) watchSet(false, true); } },
     showTitle, viaStats,
     // called by the frame loop with the sampled input: polls the menu buttons, and swallows game input while open
     filter(inp) {

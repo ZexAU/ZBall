@@ -219,3 +219,7 @@ body.live-watch #netbtn{display:none}
 #menu .bpanel{border:2px solid #ff7a2f;border-radius:6px;padding:4px}
 #menu .prow{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:0 10px;border-radius:4px;font-size:18px;cursor:pointer}
 #menu .prow.sel{background:#1d3537}#menu .prow b{color:#ffb27f}
+#menu footer{display:none}
+#menu.title.bd{background:rgba(3,8,9,.18)}
+#menu .live{display:none;margin:6px 0 0;padding:10px 12px;border-radius:6px;text-align:center;font-size:17px;color:#7d8f8c;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.16);cursor:pointer}
+#menu .live:hover{color:#c9d6d3}

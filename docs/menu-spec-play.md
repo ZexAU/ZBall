@@ -26,7 +26,7 @@ Main menu › Play
 - **Nothing on the path asks about rules, builds or settings.** Court, length, shot clock and fouls use the remembered or
   default values and are reachable from a **Rules** pill on the side-select screen. Your own build is **My Player** on the
   main menu, not a step.
-- Watch Bots is not here (menu-spec M9). It reuses the same side-select screen with no human tokens (§6).
+- Watch is not here (menu-spec M9). The watch pause menu's Watch setup reuses the same side-select screen with no human tokens (§6).
 
 ## 2. Game mode screen (Quick Game)
 
@@ -125,7 +125,7 @@ anchored to the box, without leaving the screen:
   bots and the panel says "applies to all Red bots". **[engine]** (menu-spec Q3).
 
 ## 6. Watch Bots reuses this screen
-Watch Bots (own main-menu entry, menu-spec §7.4) opens the same side-select with **no human tokens**: every box is a bot,
+Watch setup (in the watch pause menu, menu-spec §7.4) opens the same side-select with **no human tokens**: every box is a bot,
 click any to edit it (Blue levels and Red levels independently once the engine allows), choose 1v1 or 2v2, a Speed pill and
 the Rules pill, and **Start watching**. Same screen, same code, no human-only rules. **[now]** except per-team levels **[engine]**.
 

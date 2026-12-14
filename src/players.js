@@ -319,7 +319,7 @@ function teamSizeSet(n) {
 // menu still opens. speed runs the game clock faster (the physics steps more often per frame, same 120 Hz steps).
 const watch = { on: false, speed: 1, saved: null, nextAt: 0 };
 const homeBot = new Bot({ name: 'Home bot' });
-function watchSet(on) {
+function watchSet(on, quiet) {
   if (on === watch.on) return;
   watch.on = on;
   if (on) {
@@ -330,8 +330,8 @@ function watchSet(on) {
     Object.assign(TEAM_NAME, { home: 'Blue', away: 'Red' });   // the scoreboard and calls name the teams by colour
     H1.bot = homeBot;
     for (const p of players) { p.ctrl = 'bot'; p.botDefends = true; }
-    log('WATCH', 'Watching bots: ' + players.map(p => p.team + ' bot').join(' against ') + ', ' + RULE_MODES[P.rulesMode] + ', speed ' + watch.speed + 'x');
-    toast('Watching bots: Options or O to stop');
+    if (!quiet) log('WATCH', 'Watching bots: ' + players.map(p => p.team + ' bot').join(' against ') + ', ' + RULE_MODES[P.rulesMode] + ', speed ' + watch.speed + 'x');
+    if (!quiet) toast('Watching bots: Options or O to stop');
     rulesStart();
   } else {
     const s = watch.saved; watch.saved = null;
@@ -340,7 +340,7 @@ function watchSet(on) {
     if (!s.defOn) defSetOn(false, true);
     if (s.mateOn) mateSetOn(true, true);
     Object.assign(TEAM_NAME, { home: 'You', away: 'Defender' });
-    log('WATCH', 'Stopped watching: your pad drives your player again');
+    if (!quiet) log('WATCH', 'Stopped watching: your pad drives your player again');
     rulesStart();
   }
 }
