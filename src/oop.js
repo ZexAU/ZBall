@@ -124,7 +124,8 @@ function oopPlan(kind, inc) {
   const d = Math.hypot(H.x - p.x, H.z - p.z), ux = (H.x - p.x) / (d || 1), uz = (H.z - p.z) / (d || 1);
   const stand = dunk ? P.dunkStandoff : P.layupStandoff;
   const gapH = Math.max(0, dTop - stand) + Math.max(0, stand - dTop) * 0.5;
-  const handPeak = feetTop + finishReach(), short = dunk ? (H.y + P.dunkClear) - handPeak + gapH : 0;
+  const handPeak = dunk ? finishHandOverRim(feetTop, dTop) : feetTop + finishReach();   // a dunk: over the rim, from where you are (finishing.js)
+  const short = dunk ? (H.y + P.dunkClear) - handPeak + Math.max(0, stand - dTop) * 0.5 : 0;
   const to = pl.takeoffPos || { x: p.x, z: p.z }, speed = Math.hypot(pl.vx, pl.vz);
   const closing = (pl.vx * ux + pl.vz * uz);
   return { kind, oop: true, takeoff: { x: to.x, z: to.z }, H, d: Math.hypot(H.x - to.x, H.z - to.z), ux, uz, vert: feetTop, vy, tA, carry: speed, gapH, handPeak, short, closing, speed,

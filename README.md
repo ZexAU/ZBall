@@ -270,11 +270,15 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
   look like it. `dunkLayupBand` (0, off) turns a dunk short by less than that into a layup, if that is ever wanted.
 - **Take-off.** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
   `dunkRunLift` (0.2 m) from a full sprint, counting only speed toward the rim (half on layups). The body carries toward the
-  rim so it is `dunkStandoff` (0.62 m) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
+  rim so it is `dunkStandoff` (0.45 m) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
   than your run allows (`finishStandCarry` from a standstill). Finishes are not under the jump-shot drift caps.
-- **Reach.** Fingertips top out at your feet's peak + standing reach (0.5 x height + 0.79 x wingspan). A clean dunk needs
-  them `dunkClear` (0.15 m) over the rim; any distance the carry leaves you short of the spot counts too. The log line at
-  take-off shows the hand's peak, what was needed and how much to spare or short.
+- **Reach.** A dunk needs the hand over the middle of the rim, not straight above your head. From the top of the jump the
+  nearer shoulder is the arm envelope of `src/reach.js` (0.82 x height up, 0.12 x height to the side) and the arm is
+  standing reach (0.5 x height + 0.79 x wingspan) less the shoulder height, so the hand gets as high over the rim as the
+  arm allows at your distance from it (`finishHandOverRim`). A clean dunk needs it `dunkClear` (0.15 m) over the rim. A
+  layup tops out straight up (feet's peak + standing reach). The ball is never carried past the arm (`finishInReach`).
+  The log line at take-off shows the hand's peak, what was needed and how much to spare or short.
+  `node tools/dunk-sweep.js` prints clean-dunk and open-make rates for each build over a grid of approaches.
 - **Hand to the rim.** The ball rises with the hand, then goes out over the rim at the top. Your arm is drawn from the shoulder to the hand. A dunk is then
   slammed from wherever your hand topped out down into the rim, speeding up to `dunkSlamSpeed` (at least `dunkSlamTime`),
   the hand stays on the rim for `dunkHang` (or until your fall stretches the arm), and your flight is checked (`dunkAfterCarry`). A layup leaves
