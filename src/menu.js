@@ -44,8 +44,8 @@ const bodyPushText = (kg, s) => 'Most push when set: ' + Math.round(kg * P.gravi
 const jumpCm = v => Math.round(v * v / (2 * P.gravity) * 100);
 const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is competent: an open green goes in ' + Math.round(P.greenOpen * 100) + '%. Higher also widens your green. Now ' + P[k] + '.';
 
-// RATINGS IN THE MENU: one row per rating, priced against the cap. Each change goes through buildTry (src/ratings.js),
-// which refuses one that would take the overall over the cap.
+// RATINGS IN THE MENU: one row per rating, priced against the cap. The cap is soft for your own player (buildTry in src/ratings.js
+// never refuses), so an over-cap overall just shows as over.
 const RATING_DESC = {
   three: () => ratingDesc('behind the three-point line', 'rateThree'),
   mid: () => ratingDesc('from ' + P.closeRange + ' m to the three-point line', 'rateMid'),
@@ -65,9 +65,10 @@ const RATING_DESC = {
   vertical: () => 'How high you jump: ' + jumpCm(P.jumpSpeed) + ' cm. Jump shots rise with it, so a higher release is harder to block.',
 };
 function buildChange(id, fn) {
-  if (buildTry(fn)) { if (id === 'height' || id === 'wingspan') applyPlayerSize(); if (id === 'block' || id === 'perim') syncBlock(); menuSync(); return; }
-  toast('Over the ' + P.buildCap + ' overall cap: lower another rating first');
-  log('MENU', RATINGS[id].label + ': not raised, the build would go over the ' + P.buildCap + ' overall cap (now ' + buildOverall().overall + ')');
+  buildTry(fn);
+  if (id === 'height' || id === 'wingspan') applyPlayerSize();
+  if (id === 'block' || id === 'perim') syncBlock();
+  menuSync();
 }
 // what a rating costs now, and what one more step of it (a point, a cm, a kg) would add to the overall (height also
 // changes what athleticism costs, so the step is priced on the whole build)
@@ -95,6 +96,8 @@ const categoryRows = () => RATING_CATS.map(c => ({ label: c.label, val: () => Ma
 const MENU_ROWS = [
   { tab: 'Menu' },
   { label: 'Resume', action: () => gameMenu.close(), desc: () => 'Back to the game.' },
+  { label: 'Main menu', action: () => { if (net.role === 'off') gameMenu.toTitle(); }, off: () => net.role !== 'off', offWhy: 'Leave online play first (Play online, then Leave). ',
+    desc: () => 'Back to the main menu to pick another way to play. This game stays paused behind it.' },
   { section: 'Game' },
   { label: 'Rules', get: () => P.rulesMode, opts: Object.entries(RULE_MODES).map(([k, v]) => [k, v]), set: v => { P.rulesMode = v; menuSync(); rulesStart(); }, logs: true,
     desc: () => ({ off: 'No rules: practise anything, anywhere.', half: 'One basket. Check the ball at the top after every make and turnover. Take it back behind the arc after a rebound or steal.', full: 'Both baskets. Inbound under the basket after a make, from the sideline or baseline after a turnover.' })[P.rulesMode] },
@@ -111,18 +114,17 @@ const MENU_ROWS = [
     desc: () => watch.on ? 'A bot plays every player, both teams, and the camera follows the ball. Games run back to back. Turn this off to play again.' : 'Sit back: a bot plays every player and you watch.' },
   { label: 'Watch speed', get: () => watch.speed, opts: [[1, '1x'], [2, '2x'], [4, '4x']], set: v => { watch.speed = v; }, off: () => !watch.on, offWhy: 'Turn on Watch bots to use this. ', desc: () => 'How fast the game runs while you watch.' },
   { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
+  { label: 'Stats', action: () => { gameMenu.close(); statsOpen({ onClose: () => gameMenu.toggle() }); }, desc: () => 'Every game you finish is kept: shot charts, box scores, comparisons by build and difficulty, trends. Circle or Esc comes back here.' },
   { section: 'Practice' },
   { label: 'Reset ball', action: () => { placeBall(1.0, 1.0); toast('Ball reset'); log('BALL', 'Reset requested (menu)'); }, desc: () => 'Puts the ball back in front of you.' },
   { label: 'Reset score', action: () => { score.makes = score.att = score.streak = 0; updateScore(); log('SHOT', 'Score reset (menu)'); toast('Score reset'); }, desc: () => 'Clears the makes and attempts counter.' },
   { tab: 'Player' },
   { section: 'Build' },
   { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label + (presetOverall(k) > DEFAULTS.buildCap ? ' (special)' : '')]), set: applyPlayerPreset, logs: true,
-    desc: () => { const k = playerPresetNow(), o = buildOverall().overall, special = buildCapOn() && o > P.buildCap ? ' A special: over the ' + P.buildCap + ' cap, so you can lower ratings on it but not raise them.' : '';
+    desc: () => { const k = playerPresetNow(), o = buildOverall().overall, special = buildCapOn() && o > P.buildCap ? ' A special: over the ' + P.buildCap + ' cap.' : '';
       return (({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim, light and easy to move.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Heavy and strong: wins box-outs, backs defenders down and protects the rim. Slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[k] || 'Custom: your own mix from the ratings below.') + ' Overall ' + o + '.' + special; } },
   { label: 'Overall', show: () => overallText(), fill: () => Math.min(1, buildOverall().exact / (P.buildCap || 99)), warn: () => buildOverCap(),
-    desc: () => 'What your ratings cost. Each rating costs more the higher it goes, and ratings that win more games cost more (a three-point point costs more than a free-throw point). ' + (buildCapOn() ? (buildOverCap() ? 'Over the cap: a special. Lower ratings to get under it.' : Math.max(0, Math.floor(buildRoom())) + ' left to spend.') : 'No cap: anything goes.') },
-  { label: 'Build cap', get: () => buildCapOn(), opts: [[true, DEFAULTS.buildCap + ' overall'], [false, 'No cap']], set: v => { P.buildCap = v ? DEFAULTS.buildCap : 0; menuSync(); },
-    desc: () => buildCapOn() ? 'Ratings stop rising once the build costs ' + P.buildCap + ' overall. Presets over it (like Unicorn) are specials.' : 'No cap: raise anything, for practice and testing.' },
+    desc: () => 'What your ratings cost. Each rating costs more the higher it goes, and ratings that win more games cost more (a three-point point costs more than a free-throw point). ' + (buildCapOn() ? (buildOverCap() ? 'Over the ' + P.buildCap + ' cap: fine for your own player (a special), but bots and fair play stay under it.' : Math.max(0, Math.floor(buildRoom())) + ' left to spend.') : 'No cap: anything goes.') },
   { section: 'Ratings' },
   ...categoryRows(),
   { tab: 'Opponent' },
@@ -165,16 +167,85 @@ const MENU_ROWS = [
   { label: 'Stats box', get: () => $('hud').style.display !== 'none', opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHud(v), desc: () => 'Ball and player numbers in the top corner.' },
   { label: 'Tuning panel', get: () => !gui._hidden, opts: [[true, 'Shown'], [false, 'Hidden']],
-    set: v => gui.show(v), desc: () => 'The developer sliders. H also hides and shows it.' },
+    set: v => setPanel(v), desc: () => 'The developer sliders. H also hides and shows it.' },
 ];
+
+/* ============================================================
+   MAIN MENU (the title screen)
+   Shown on load, before play starts, so the ways to play are up front instead of inside the pause menu.
+   It is the same menu as the pause menu (same rows, renderer, pad and keys), opened in title mode: no tabs, and
+   Circle does not close it. Each pick sets up the game through the same calls the pause menu's rows make, then
+   leaves the title. Player build and Settings open the pause menu's own tabs, and Circle there comes back here.
+   Nothing here runs in the headless sim, and it changes no game value until you pick something.
+   ============================================================ */
+const titlePick = { court: 'half', speed: 1 };
+const menuRow = label => MENU_ROWS.find(r => r.label === label);
+const COURT_OPTS = [['half', 'Half court'], ['full', 'Full court']];
+const courtRow = { label: 'Court', get: () => titlePick.court, opts: COURT_OPTS, set: v => { titlePick.court = v; },
+  desc: () => ({ half: 'One basket. Check the ball at the top after every make and turnover.', full: 'Both baskets, inbounds after makes and turnovers.' })[titlePick.court] };
+const startRow = (label, kind, desc) => ({ label, action: () => titlePlay(kind), desc });
+// 2v2 is the team size switch (teamSizeSet, src/players.js); the entry is greyed out in a build without it.
+const has2v2 = () => typeof teamSizeSet === 'function';
+// Online play needs WebRTC, which the claude.ai play link's frame blocks (docs/online.md).
+const onlineWhy = () => typeof netEls === 'undefined' || !netEls ? 'This browser cannot play online. ' : window.top !== window.self ? 'Online play needs the GitHub Pages site (zexau.github.io/ZBall), not this framed page. ' : '';
+const TITLE_ROWS = [
+  { section: 'Play' },
+  startRow('Free play', 'free', () => 'Practise anything, anywhere: no clock, no score to chase. Your teammate and the defender are in the pause menu (Options).'),
+  { label: '1v1 vs bot', val: () => (titlePick.court === 'full' ? 'Full' : 'Half') + ' court · ' + ((IQ_LEVELS[iqLevelOf(P.oppIQ)] || {}).label || 'Custom') + '  ›',
+    desc: () => 'A game against one bot: you attack, then defend its possessions. Pick the court and how well it reads the game.',
+    sub: [courtRow, menuRow('Difficulty'), menuRow('Bot style'), Object.assign({}, menuRow('Game length'), { off: null }),
+      startRow('Start game', '1v1', () => 'Tip off: ' + (titlePick.court === 'full' ? 'full' : 'half') + ' court against a ' + ((IQ_LEVELS[iqLevelOf(P.oppIQ)] || {}).label || 'custom') + ' bot.')] },
+  { label: '2v2', val: () => has2v2() ? (titlePick.court === 'full' ? 'Full' : 'Half') + ' court  ›' : 'Soon', off: () => !has2v2(), offWhy: 'Coming soon. ',
+    desc: () => 'You and a bot teammate against two bots.',
+    sub: [courtRow, menuRow('Difficulty'), Object.assign({}, menuRow('Game length'), { off: null }), startRow('Start game', '2v2', () => 'Tip off: 2v2, ' + (titlePick.court === 'full' ? 'full' : 'half') + ' court.')] },
+  { label: 'Watch bots', val: () => (titlePick.court === 'full' ? 'Full' : 'Half') + ' court · ' + titlePick.speed + 'x  ›',
+    desc: () => 'Sit back: a bot plays every player and the camera follows the ball. Options or O stops it.',
+    sub: [courtRow, { label: 'Speed', get: () => titlePick.speed, opts: [[1, '1x'], [2, '2x'], [4, '4x']], set: v => { titlePick.speed = v; }, desc: () => 'How fast the game runs while you watch.' },
+      startRow('Start watching', 'watch', () => 'Bots on both teams, games back to back.')] },
+  { label: 'Play online', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy(),
+    desc: () => 'Play with a friend on another PC: you host and send them the room code, or join theirs. Both of you need a pad.',
+    sub: [{ label: 'Your friend plays', get: () => net.mode, opts: [['team', 'Your teammate'], ['versus', 'Against you']], set: v => netSetMode(v),
+        desc: () => net.mode === 'versus' ? 'Your friend is red, 1v1 against you. Half court unless you pick full in the pause menu.' : 'Your friend is your teammate (light blue) against the defender.' },
+      { label: 'Host a game', action: () => titleOnline('host'), desc: () => 'Makes a room code to send your friend. You keep all the settings.' },
+      { label: 'Join a game', action: () => titleOnline('join'), desc: () => 'Type the room code your friend sent. The host has the settings.' }] },
+  { section: 'Your player' },
+  { label: 'Player build', val: () => 'Overall ' + overallText() + '  ›', action: () => gameMenu.fromTitle('Player'), desc: () => 'Your build and ratings, spent from the overall budget. Circle comes back here.' },
+  { label: 'Stats', val: () => typeof statsOpen === 'function' ? '›' : 'Soon', off: () => typeof statsOpen !== 'function', offWhy: 'Coming soon. ',
+    action: () => { gameMenu.close(); statsOpen({ onClose: () => gameMenu.showTitle() }); }, desc: () => 'Shot charts and numbers from your games.' },
+  { label: 'Settings', val: () => '›', action: () => gameMenu.fromTitle('Settings'), desc: () => 'Controls, camera, sound and what is on screen. Circle comes back here.' },
+];
+// a pick on the main menu: set the game up as the pause menu's rows would, then play
+function titlePlay(kind) {
+  if (kind === '2v2' && !has2v2()) return;
+  if (watch.on && kind !== 'watch') watchSet(false);
+  if (kind === 'free') P.rulesMode = 'off';
+  else if (kind === '1v1') { P.rulesMode = titlePick.court; P.oppBot = true; if (has2v2() && twoOn()) teamSizeSet(1); if (P.mateOn) mateSetOn(false, true); if (!P.defOn) defSetOn(true, true); }
+  else if (kind === '2v2') { P.rulesMode = titlePick.court; P.oppBot = true; if (!P.defOn) defSetOn(true, true); teamSizeSet(2); }
+  else if (kind === 'watch') { const was = P.rulesMode; P.rulesMode = titlePick.court; watch.speed = titlePick.speed; if (watch.on) rulesStart(); else { watchSet(true); watch.saved.rulesMode = was; } }
+  log('MENU', 'Main menu: ' + ({ free: 'Free play', '1v1': '1v1 vs bot, ' + RULE_MODES[P.rulesMode] + ', ' + ((IQ_LEVELS[iqLevelOf(P.oppIQ)] || {}).label || 'IQ ' + P.oppIQ), '2v2': '2v2, ' + RULE_MODES[P.rulesMode], watch: 'Watch bots, ' + RULE_MODES[P.rulesMode] + ', ' + watch.speed + 'x' })[kind]);
+  if (kind === 'free' || kind === '1v1') rulesStart();   // teamSizeSet and watchSet start their own game
+  menuSync(); gameMenu.close();
+}
+function titleOnline(how) {
+  gameMenu.close(); netPanelOpen(true);
+  if (how === 'host') netEls.panel.querySelector('#nethost').click();
+  else { netEls.inp.focus(); }
+  log('MENU', 'Main menu: Play online, ' + how);
+}
 
 const gameMenu = (() => {
   const el = document.createElement('div');
   el.id = 'menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Game menu');
   el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><nav class="tabs"></nav><ul></ul><p class="desc"></p>' +
-    '<footer><span><i>L1 R1</i> tab</span><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span><i>○</i> back / close</span></footer></div>';
+    '<footer><span class="tabkey"><i>L1 R1</i> tab</span><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span><i>○</i> <em>back / close</em></span></footer></div>';
   document.body.appendChild(el);
   const list = el.querySelector('ul'), descEl = el.querySelector('.desc'), nav = el.querySelector('.tabs');
+  const head = el.querySelector('header b'), headSub = el.querySelector('header span'), backKey = el.querySelector('footer em');
+  // title: the main menu is showing (TITLE_ROWS, no tabs). back: you came into the pause menu from it (Player build,
+  // Settings), so Circle at the top goes back to it instead of into the game.
+  const TITLE = { rows: TITLE_ROWS, items: TITLE_ROWS.filter(r => !('section' in r)) };
+  let title = false, backToTitle = false, titleSel = 0;
+  const seenPad = {};
   // split MENU_ROWS at each { tab } marker: TABS[i] = { name, rows, items } (items: the rows you can select)
   const TABS = [];
   for (const r of MENU_ROWS) { if ('tab' in r) TABS.push({ name: r.tab, rows: [] }); else TABS[TABS.length - 1].rows.push(r); }
@@ -184,6 +255,7 @@ const gameMenu = (() => {
   const selIn = TABS.map(() => 0);              // each tab remembers its cursor while the menu is open
   const subs = [];                              // the sub-menus you are in (a category's ratings), innermost last
   function setTab(i) {
+    if (title) return;
     if (subs.length) { ({ rows, items, sel } = subs[0]); subs.length = 0; }
     selIn[tab] = sel; tab = (i + TABS.length) % TABS.length; rows = TABS[tab].rows; items = TABS[tab].items; sel = selIn[tab];
     list.scrollTop = 0; render();
@@ -191,16 +263,19 @@ const gameMenu = (() => {
   // A row with sub: [rows] opens them in place of the tab's rows, under a heading and a Back row; Circle comes back.
   function enterSub(r) {
     subs.push({ rows, items, sel });
-    const t = TABS[tab].name;
-    rows = [{ section: () => t + '  ›  ' + r.label + (r.crumb ? '  ·  ' + r.crumb() : '') }, { label: '‹ Back', action: leaveSub, desc: () => 'Back to ' + TABS[tab].name + '.' }].concat(r.sub);
+    const t = title ? 'Main menu' : TABS[tab].name;
+    rows = [{ section: () => t + '  ›  ' + r.label + (r.crumb ? '  ·  ' + r.crumb() : '') }, { label: '‹ Back', action: leaveSub, desc: () => 'Back to ' + t + '.' }].concat(r.sub);
     items = rows.filter(x => !('section' in x)); sel = Math.min(1, items.length - 1);
     log('MENU', 'Opened ' + r.label); list.scrollTop = 0; render();
   }
   function leaveSub() { if (!subs.length) return; ({ rows, items, sel } = subs.pop()); list.scrollTop = 0; render(); }
-  const back = () => subs.length ? leaveSub() : setOpen(false);
+  const back = () => subs.length ? leaveSub() : title ? null : backToTitle ? showTitle() : setOpen(false);
   const prevBtn = {}, stick = { dir: 0, next: 0 };
 
   function render() {
+    el.classList.toggle('title', title);
+    head.textContent = title ? 'ZBall' : 'Game menu'; headSub.textContent = title ? 'Pick how to play' : 'Paused';
+    backKey.textContent = title ? 'back' : backToTitle && !subs.length ? 'main menu' : 'back / close';
     nav.innerHTML = '';
     TABS.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; if (i === tab) b.className = 'on'; b.addEventListener('click', () => setTab(i)); nav.appendChild(b); });
     list.innerHTML = '';
@@ -210,7 +285,7 @@ const gameMenu = (() => {
       const i = items.indexOf(r);
       li.className = (i === sel ? 'sel ' : '') + (r.off && r.off() ? 'off ' : '') + (r.action || r.sub ? 'act' : '') + (r.num ? ' num' : '') + (r.warn && r.warn() ? ' warn' : '');
       const name = document.createElement('span'); name.className = 'name'; name.textContent = r.label; li.appendChild(name);
-      if (r.show || r.sub) {   // a read-out (with a bar when it has a fill), or a sub-menu with its summary
+      if (r.show || r.sub || r.val) {   // a read-out (with a bar when it has a fill), or a sub-menu with its summary
         const val = document.createElement('span'); val.className = 'val ro';
         const em = document.createElement('em'); em.textContent = r.show ? r.show() : r.val ? r.val() : '›'; val.appendChild(em);
         if (r.fill) { const bar = document.createElement('i'); bar.className = 'bar'; bar.style.setProperty('--f', r.fill().toFixed(3)); em.appendChild(bar); }
@@ -226,12 +301,13 @@ const gameMenu = (() => {
         if (r.num) { const bar = document.createElement('i'); bar.className = 'bar'; bar.style.setProperty('--f', ((r.get() - r.num[0]) / (r.num[1] - r.num[0])).toFixed(3)); val.querySelector('em').appendChild(bar); }
         li.appendChild(val);
       }
-      li.addEventListener('click', () => { sel = i; if (r.sub) return enterSub(r); if (r.action) r.action(); else if (!r.num) change(1); render(); });
+      li.addEventListener('click', () => { sel = i; if (title && r.off && r.off()) return render(); if (r.sub) return enterSub(r); if (r.action) r.action(); else if (!r.num) change(1); render(); });
       list.appendChild(li);
     }
     const s = list.querySelector('.sel'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
     const r = items[sel];
-    descEl.textContent = r && r.desc ? (r.off && r.off() ? (r.offWhy || 'Turn the defender on to use this. ') : '') + r.desc() : '';
+    const why = r && r.off && r.off() ? (typeof r.offWhy === 'function' ? r.offWhy() : r.offWhy || 'Turn the defender on to use this. ') : '';
+    descEl.textContent = r && r.desc ? why + r.desc() : '';
   }
   function move(d) { sel = (sel + d + items.length) % items.length; render(); }
   const numLog = {};
@@ -252,20 +328,38 @@ const gameMenu = (() => {
     if (!r.logs) log('MENU', r.label + ': ' + next[1]);
     render();
   }
-  function activate() { const r = items[sel]; if (r.sub) return enterSub(r); if (r.action) r.action(); else if (!r.num) change(1); if (open) render(); }
+  function activate() { const r = items[sel]; if (r.off && r.off() && title) return; if (r.sub) return enterSub(r); if (r.action) r.action(); else if (!r.num) change(1); if (open) render(); }
   function setOpen(v) {
     if (v === open) return;
     if (v && netIsGuest()) { toast('Only the host can change settings'); return; }   // online guest: no settings (net.js)
     open = v; el.classList.toggle('open', open);
     if (typeof ctxMenu === 'function') ctxMenu(open);   // the build items edit your values and the defender's, whoever has the ball (src/players.js)
     if (open) { frozenRs = frameInput.rs || null; subs.length = 0; selIn.fill(0); sel = 0; setTab(lastTab); log('MENU', 'Opened, game paused'); }
-    else { if (subs.length) ({ rows, items, sel } = subs[0]); subs.length = 0; lastTab = tab; log('MENU', 'Closed, game resumed'); canvas.focus(); }
+    else { if (subs.length) ({ rows, items, sel } = subs[0]); subs.length = 0; lastTab = tab; backToTitle = false; log('MENU', 'Closed, game resumed'); canvas.focus(); }
+  }
+  // The main menu. quiet: on load, where it logs nothing (the session log and the regression baseline stay as they were).
+  function showTitle(quiet) {
+    if (open && !title) { subs.length = 0; backToTitle = false; open = false; if (typeof ctxMenu === 'function') ctxMenu(false); lastTab = tab; }
+    title = true; open = true; el.classList.add('open'); subs.length = 0;
+    rows = TITLE.rows; items = TITLE.items; sel = titleSel; list.scrollTop = 0; render();
+    if (!quiet) log('MENU', 'Main menu');
+  }
+  function leaveTitle() {
+    if (!title) return;
+    titleSel = subs.length ? subs[0].sel : sel; subs.length = 0;
+    title = false; open = false; el.classList.remove('open', 'title'); canvas.focus();
+  }
+  // Player build or Settings from the main menu: the pause menu's own tab, with Circle coming back to the main menu
+  function fromTitle(tabName) {
+    leaveTitle(); lastTab = Math.max(0, TABS.findIndex(t => t.name === tabName));
+    setOpen(true); backToTitle = true; render();
   }
 
   // Keyboard: O opens and closes; with the menu open, arrows or WASD move, Q / E or Tab switch tabs, Enter or Space selects, Escape closes.
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('.lil-gui, #logp')) return;
-    if (e.code === 'KeyO' && !e.repeat) { setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (typeof statsView !== 'undefined' && statsView.open) return;   // the Stats screen has the keys (src/statsdash.js)
+    if (e.code === 'KeyO' && !e.repeat) { if (!title) setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
     if (k === 'Escape' || k === 'Backspace') back();
@@ -285,9 +379,11 @@ const gameMenu = (() => {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (const g of pads) {
       if (!g || !g.connected) continue;
+      // a pad shows up on its first press: that press only wakes it, so it can't pick the first row of the main menu
+      if (!seenPad[g.index]) { seenPad[g.index] = true; for (const n in MENU_PAD) { const b = g.buttons[MENU_PAD[n]]; prevBtn[n] = !!(b && b.pressed); } continue; }
       const edge = name => { const b = g.buttons[MENU_PAD[name]], d = !!(b && b.pressed), e = d && !prevBtn[name]; prevBtn[name] = d; return e; };
       const e = {}; for (const n in MENU_PAD) e[n] = edge(n);
-      if (e.open) { setOpen(!open); return; }
+      if (e.open) { if (!title) setOpen(!open); return; }
       if (!open) return;
       if (e.back) { back(); return; }
       if (e.tabL) { setTab(tab - 1); return; }
@@ -303,15 +399,21 @@ const gameMenu = (() => {
     }
   }
   const step = dir => Math.abs(dir) === 2 ? move(dir / 2) : change(dir);
+  // the buttons as they are, without acting on them (so the button that closes the Stats screen doesn't also act here)
+  function syncPad() { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g || !g.connected) continue; for (const n in MENU_PAD) { const b = g.buttons[MENU_PAD[n]]; prevBtn[n] = !!(b && b.pressed); } return; } }
   const NEUTRAL = { x: 0, y: 0, sprint: false, protect: false, jump: false, reset: false, shoot: false, pass: false, bounce: false, lob: false };
 
   return {
     get open() { return open; },
-    close: () => setOpen(false),
-    toggle: () => setOpen(!open),
+    get title() { return title; },
+    close: () => title ? leaveTitle() : setOpen(false),
+    toggle: () => { if (!title) setOpen(!open); },
+    toTitle: () => showTitle(),
+    showTitle, fromTitle,
     // called by the frame loop with the sampled input: polls the menu buttons, and swallows game input while open
     filter(inp) {
       const was = open;
+      if (typeof statsView !== 'undefined' && statsView.open) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
       pollPad();
       if (!was) return inp;               // the button that closes the menu (Cross on Resume) does not reach the game
       return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined });

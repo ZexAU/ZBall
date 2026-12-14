@@ -64,6 +64,8 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
 | `--out FILE` | Save the summary: `.json` (summary, speed and every match's totals) or `.csv` (one row per zone) |
 | `--shots FILE.csv` | Save every shot as a row: zone, distance, contest, meter result, rolled chance, made |
 | `--replay SEED` | Play the match with that seed alone and print its whole session log |
+| `--label TEXT` | A name for this batch on the stats dashboard |
+| `--no-stats`, `--stats-dir DIR` | Every game is saved to `stats/` for the dashboard ([stats.md](stats.md), `npm run stats`); skip that, or save elsewhere |
 
 `npm run sim -- --help` prints the same list.
 

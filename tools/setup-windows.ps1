@@ -2,10 +2,12 @@
 #
 # Installs Git and Node.js if they are missing, puts ZBall in C:\Games\Claude\ZBall (or the folder given), and makes a "ZBall"
 # shortcut on the desktop and in the Start menu. Safe to run again: it skips what is already done and repairs the
-# shortcuts. Without ZBall on the PC yet, press Win+R and paste:
+# shortcuts. Without ZBall on the PC yet, open PowerShell (Win+X, Terminal) and paste:
 #
-#   powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/zexau/zball/main/tools/setup-windows.ps1 | iex"
+#   irm https://raw.githubusercontent.com/zexau/zball/main/tools/setup-windows.ps1 -OutFile $env:TEMP\zball-setup.ps1; powershell -ExecutionPolicy Bypass -File $env:TEMP\zball-setup.ps1
 #
+# (It downloads this file and runs it with -File. Piping it into iex broke on Windows PowerShell 5.1.)
+# Keep this file ASCII with CRLF line ends, and Windows PowerShell 5.1 syntax (no ??, ternaries or &&).
 # With the repo: double-click tools\setup-windows.cmd.
 # The folder is the first argument (tools\setup-windows.cmd passes its own ZBall folder), else C:\Games\Claude\ZBall.
 $Dir = if ($args.Count -gt 0 -and $args[0]) { [IO.Path]::GetFullPath($args[0]) } else { 'C:\Games\Claude\ZBall' }

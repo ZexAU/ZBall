@@ -54,7 +54,7 @@ function handleKeysOnce() {
   if (pressed.has('KeyL')) toggleLog();
   if (pressed.has('KeyK') && !netIsGuest()) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)'); }
   if (pressed.has('KeyV') && !netIsGuest()) { velArrow.visible = spinArrow.visible = !velArrow.visible; }
-  if (pressed.has('KeyH') && !netIsGuest()) { gui.show(gui._hidden); }
+  if (pressed.has('KeyH') && !netIsGuest()) { setPanel(gui._hidden); }
 }
 
 function frame(now) {
@@ -69,7 +69,7 @@ function frame(now) {
   if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
   else {
     controlFrame(netPad(gameMenu.filter(input.sample())), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
-    acc += gameMenu.open ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
+    acc += gameMenu.open || statsView.open ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
     const nMax = 10 * (watch.on ? watch.speed : 1);
     while (acc >= h && n < nMax) {
       prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;

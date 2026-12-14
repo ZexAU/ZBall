@@ -11,6 +11,7 @@ The standing design rules are in [docs/design-principles.md](docs/design-princip
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
 Bots' basketball IQ (and the opponent's difficulty) is in [docs/bot-iq.md](docs/bot-iq.md).
 The bots learn their tendencies from simulated games, overnight on a PC if you like: [docs/bot-tuning.md](docs/bot-tuning.md) (`npm run tune:overnight`).
+Every game (sim, tuner, browser) records its stats, and `npm run stats` or the game menu's Stats opens the dashboard: [docs/stats.md](docs/stats.md).
 The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
 How real basketball movement maps onto the procedural animation rig is in [docs/movement-animation.md](docs/movement-animation.md).
 The real-world numbers behind the ball, rim and board (FIBA equipment tests, drag, spin) are in [docs/ball-physics.md](docs/ball-physics.md); `npm run bench` checks them.
@@ -66,6 +67,14 @@ admin and test tools only.
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
 
+**Main menu.** The game opens on a main menu that puts the ways to play up front: Free play (practice), 1v1 vs bot
+(half or full court, difficulty Rookie to Hall of Fame, bot style, game length), 2v2 with bots (court, difficulty),
+Watch bots (court and speed), Play online (host, or join with a code; your friend as teammate or opponent), and your
+Player build, Stats and Settings, which open the game menu's own tabs (Circle comes back). It is the game menu in a
+title mode (`src/menu.js`, `TITLE_ROWS`), so it moves the same way: d-pad or left stick, left / right to change, Cross
+to select, Circle to back out. Game menu, Main menu goes back to it (not while online). An invite link,
+`?join=CODE`, skips it and joins that room.
+
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn), its overall against the build cap, and its ratings in five
 categories, each a sub-menu (see "Ratings and the build budget" below), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
@@ -85,9 +94,9 @@ costCurve`, so the first 25 points are free and every point costs more than the 
 rating is worth in play, measured by `node tools/rating-value.js` (points per possession and margin per possession
 in half-court bot games when one rating moves), so a three-point point costs more than a free-throw point. Height
 and wingspan are priced on the same scale (1.75 m free, 2.25 m at 99; wingspan by how much longer than your height
-it is), and the taller you are the more athleticism costs (`costBodyTrade`). With the **Build cap** on (99 overall,
-`buildCap`), the menu refuses a change that would take the overall past the cap; lowering always works. A preset over
-the cap is a special (Unicorn): you can pick it and lower it, not raise it. Build cap: No cap lifts it for practice.
+it is), and the taller you are the more athleticism costs (`costBodyTrade`). The **build cap** (99 overall,
+`buildCap`) is soft for your own player: the menu lets you raise ratings past it and shows the overall as over the cap.
+A preset over the cap is a special (Unicorn). Bots and presets are still built to the cap.
 Every price is a slider in the panel's Build budget folder. To add a rating, add it to `RATINGS` and a category in
 `RATING_CATS`, a weight in `DEFAULTS`, and a row through `ratingRow()` in `src/menu.js`.
 
@@ -173,7 +182,7 @@ src/
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
   fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
-  menu.js         game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
+  menu.js         main menu (title screen) and game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks

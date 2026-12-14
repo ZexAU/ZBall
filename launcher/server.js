@@ -21,6 +21,7 @@ const LINKS = {
   online: 'https://zexau.github.io/ZBall/',
   board: 'https://github.com/zexau/zball/issues/82',
   repo: 'https://github.com/zexau/zball',
+  stats: 'http://localhost:8790/', // npm run stats (tools/stats)
 };
 
 function parseArgs(argv) {
@@ -137,6 +138,16 @@ function tuneProgress() {
   return out;
 }
 
+// True when src/botprofiles.js here differs from the committed one: trained bots are in this PC's game.
+const PROFILES_FILE = 'src/botprofiles.js';
+let botsCache = { t: 0, v: false };
+function botsChangedHere() {
+  if (Date.now() - botsCache.t < 5000) return botsCache.v;
+  botsCache.t = Date.now();
+  execFile('git', ['status', '--porcelain', '--', PROFILES_FILE], { cwd: ROOT, windowsHide: true }, (err, out) => { botsCache.v = !err && String(out).trim() !== ''; });
+  return botsCache.v;
+}
+
 /* ---------------- update: git + npm install, without ever losing anything ---------------- */
 
 function git(args) {
@@ -203,9 +214,13 @@ async function runUpdate() {
       await git(['branch', 'backup/' + stamp, 'HEAD']);
       say('Kept ' + ahead.out + ' local commit(s) on the branch backup/' + stamp + '.');
     }
+    const keepBots = changed.includes(PROFILES_FILE) && (await git(['diff', '--quiet', 'HEAD', 'origin/main', '--', PROFILES_FILE])).ok
+      ? fs.readFileSync(path.join(ROOT, PROFILES_FILE)) : null;
     const co = await git(['checkout', '-f', '-B', 'main', 'origin/main']);
     if (!co.ok) return finish(false, 'Git could not switch to the latest version:\n' + co.err);
     await git(['branch', '--set-upstream-to=origin/main', 'main']);
+    if (keepBots) { fs.writeFileSync(path.join(ROOT, PROFILES_FILE), keepBots); say('Kept the bots you trained here in your game (' + PROFILES_FILE + ').'); }
+    else if (changed.includes(PROFILES_FILE)) say('The game\'s bots were updated on GitHub, so the newest ones are in use; the ones trained here are in the copy above.');
 
     if (before === target) say('Already up to date.');
     else {
@@ -255,12 +270,17 @@ const ACTIONS = {
     const profile = pick(b.profile, ['all', 'balanced', 'gunner', 'slasher'], 'all');
     keepAwake(true);
     // The same run as `npm run tune:overnight`, with the hours and profile picked on the page.
-    npmJob('tune', 'Bot tuning', 'tune', ['--profile', profile, '--hours', String(hours)], { onExit: () => keepAwake(false) });
+    // When the run ends by itself (its hours are up, or every style is done), the new bots go into the game.
+    npmJob('tune', 'Bot training', 'tune', ['--profile', profile, '--hours', String(hours)], { onExit: j => {
+      if (j.state === 'done') { try { ACTIONS['tune-export'](); } catch (_) { /* nothing to export */ } }
+      if (!running('tune-export')) keepAwake(false);
+    } });
   },
   'tune-status': () => npmJob('tune-status', 'Tuning status', 'tune', ['--status']),
   'tune-export': () => {
     if (running('tune')) throw new Error('Stop the tuning first: Export uses every core too.');
-    npmJob('tune-export', 'Export tuned bots', 'tune:export');
+    keepAwake(true);
+    npmJob('tune-export', 'Use the new bots', 'tune:export', [], { onExit: () => { if (!running('tune')) keepAwake(false); } });
   },
   sim: b => {
     const kind = pick(b.kind, ['drill', 'half', 'full'], 'drill');
@@ -341,6 +361,7 @@ function state() {
     has: { stats: !!sc.stats, tune: !!sc.tune, export: !!sc['tune:export'], sim: !!sc.sim },
     scripts: Object.keys(sc).filter(s => !['serve', 'launcher'].includes(s)),
     tune: tuneProgress(),
+    botsLocal: botsChangedHere(),
     installed: !needsInstall(),
   };
 }

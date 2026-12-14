@@ -7,9 +7,11 @@
 // and its turnovers.
 //
 // Options: --games N (default 40) · --minutes M (default 5) · --seed S (default 1) · --threads T · --out FILE.json
+// · --no-stats (every game is saved to stats/ for the dashboard, npm run stats, unless this is given)
 'use strict';
 const fs = require('fs');
 const { runInWorkers } = require('../sim/pool');
+const { openRun } = require('./stats/store');
 
 const BUILDS = {
   poor: { label: 'Poor shooter', set: { rateClose: 75, rateMid: 40, rateThree: 30, rateDunk: 75 } },
@@ -23,7 +25,7 @@ function args(argv) {
   for (let i = 0; i < argv.length; i += 2) {
     const k = argv[i], v = argv[i + 1];
     if (k === '--games') o.games = +v; else if (k === '--minutes') o.minutes = +v; else if (k === '--seed') o.seed = +v;
-    else if (k === '--threads') o.threads = +v; else if (k === '--out') o.out = v; else throw new Error('Unknown option ' + k);
+    else if (k === '--threads') o.threads = +v; else if (k === '--out') o.out = v; else if (k === '--no-stats') { o.noStats = true; i--; } else throw new Error('Unknown option ' + k);
   }
   return o;
 }
@@ -36,9 +38,11 @@ function args(argv) {
   for (const [ri, r] of rows.entries()) for (let g = 0; g < o.games; g++)
     jobs.push({ row: ri, seed: o.seed + g, minutes: o.minutes, rules: 'half', log: false, defBuild: 'average',
       settings: { oppBuild: 'balanced', ...BUILDS[r.build].set }, homeBot: { iq: r.iq }, awayBot: OPP });
+  const run = openRun({ source: 'iq-study', label: o.games + ' games x ' + rows.length + ' bots', off: o.noStats, config: o });
+  jobs.forEach(j => { j.run = run.id; j.source = 'iq-study'; j.record = !o.noStats; j.tags = { row: BUILDS[rows[j.row].build].label + ', ' + IQS[rows[j.row].iq], shooter: rows[j.row].build, homeIq: rows[j.row].iq }; });
   const t0 = Date.now();
   console.error('Playing ' + jobs.length + ' games (' + rows.length + ' bots × ' + o.games + ' seeds, ' + o.minutes + ' min each)...');
-  const res = await runInWorkers(jobs, { threads: o.threads || undefined, onResult: (_, i, done, total) => { if (done % 20 === 0 || done === total) console.error('  ' + done + '/' + total + ', ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s'); } });
+  const res = await runInWorkers(jobs, { threads: o.threads || undefined, onResult: (r, i, done, total) => { run.add(r.record); if (done % 20 === 0 || done === total) console.error('  ' + done + '/' + total + ', ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s'); } });
   const out = rows.map((r, ri) => {
     const s = { pts: 0, opp: 0, poss: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, rim: 0, chance: 0, contest: 0, tov: 0, wins: 0, games: 0 };
     res.forEach((m, i) => {
@@ -59,5 +63,6 @@ function args(argv) {
   console.log('\nOpponent: balanced build (75s), IQ ' + OPP.iq + '. ' + o.games + ' half-court games of ' + o.minutes + ' min per row, same seeds.\n');
   console.log([line(head), w.map(n => '-'.repeat(n)).join('  '), ...body.map(line)].join('\n'));
   console.log('\n' + ((Date.now() - t0) / 1000).toFixed(0) + ' s.');
+  run.close(); if (run.file) console.log('Games saved for the stats dashboard (npm run stats): ' + run.file);
   if (o.out) { fs.writeFileSync(o.out, JSON.stringify({ games: o.games, minutes: o.minutes, seed: o.seed, opponent: OPP, rows: out }, null, 2) + '\n'); console.log('Written to ' + o.out); }
 })().catch(e => { console.error(e); process.exit(1); });
