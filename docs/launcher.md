@@ -35,15 +35,17 @@ and the ZBall window opens.
 
 | Button | What it does |
 |---|---|
-| **Play on this PC** | The game as it is on this PC, in your browser. |
+| **Play on this PC** | The game as it is on this PC, with any bots you trained here. |
 | **Play online** | The online version (https://zexau.github.io/ZBall/), the one friends can join. |
+| **Stats** | `npm run stats`: charts of how the bots play and how their training is going. |
+| **Open the board** | Ideas, plans and open questions (issue #82 on GitHub). |
+| **Train the bots** | Start (or Carry on) and Stop, with how long to run. Shows one plain line ("Training · generation 42 · bots improving") and a line per style. Runs `npm run tune` on all three styles; the PC won't go to sleep while it runs (the screen can still turn off). When the run ends by itself, the new bots go into the game automatically (`npm run tune:export`). |
+| **Use the new bots now** | The same, if you stopped early: tests the trained bots against the originals and puts the ones that win into the game. |
 | **Update** (small, top right) | Gets the newest ZBall and installs anything it needs. It also runs every time the launcher opens. |
-| **Open the board** | Ideas, backlog and open questions (issue #82 on GitHub). |
-| **Tune the bots overnight** | Start, Stop, and a table of how far each style has got and its score. Start carries on where it stopped. While it runs the PC won't go to sleep (the screen can still turn off). Same as `npm run tune:overnight`, with the hours and styles you pick. |
-| **Export tuned bots** (in the tuning tile) | `npm run tune:export`: writes the tuned styles into `src\botprofiles.js`. **Show file** opens that folder so you can send the file to a Claude thread. |
-| **Stats dashboard** | `npm run stats`: opens the stats dashboard. |
-| **Run sims** | `npm run sim`: the shooting drill, or half- or full-court bot games, with how many, how long and which defender. |
-| **More** | Every other `npm run` command (check, bench, calibrate…). Click one to run it, click again to stop it. |
+
+**Developer tools** (folded away at the bottom) is for checking the game, mostly by Claude threads: sims (the
+shooting drill and bot-vs-bot games), the training files and status, every `npm run` command, and the output of
+whatever ran.
 
 Whatever you run shows its output at the bottom, one tab each. You can close the ZBall window and open it again from
 the shortcut without stopping anything; only closing the console window (or **Quit the launcher**) stops things.
@@ -52,11 +54,12 @@ the shortcut without stopping anything; only closing the console window (or **Qu
 
 Update makes the folder match the newest ZBall on GitHub. Anything you changed there first is kept:
 
-- a changed file (say `src\botprofiles.js` after an export) is copied to `launcher-backups\<date and time>\`,
+- a changed file is copied to `launcher-backups\<date and time>\`,
+- bots you trained here (`src\botprofiles.js`) stay in your game, unless the update brings new bots of its own (then yours are in that copy),
 - a commit made on this PC stays on a branch named `backup/<date and time>`,
 - the `tune-runs` folder and anything else that isn't part of ZBall are never touched.
 
-It won't update while something is running (tuning, a sim): stop that first. If the update changes the launcher
+It won't update while something is running (training, a sim): stop that first. If the update changes the launcher
 itself, the launcher restarts and the window reconnects by itself.
 
 ## How it works

@@ -42,6 +42,18 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .row > * { flex: 1 1 110px; }
   .big { grid-column: span 2; }
+  .full { grid-column: 1 / -1; }
+  .train { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .train { grid-template-columns: 1fr; } }
+  .train-buttons { display: flex; flex-direction: column; gap: 8px; }
+  .headline { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .style-row { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .style-row b { width: 80px; text-transform: capitalize; }
+  .style-row span { color: var(--dim); }
+  .style-row span.up { color: var(--green); }
+  details#dev { margin-top: 26px; }
+  details#dev > summary { cursor: pointer; color: var(--dim); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: 13px; padding: 6px 0; }
+  details#dev > .grid { margin-top: 10px; }
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .big { grid-column: auto; } }
   label { font-size: 12px; color: var(--dim); display: flex; flex-direction: column; gap: 3px; }
   select, input { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: inherit; }
@@ -77,7 +89,7 @@
   <div class="grid">
     <div class="tile big">
       <h2>Play</h2>
-      <p>Play on this PC (always the version you have here), or the online version that friends can join.</p>
+      <p>Play ZBall. "On this PC" uses your copy, with any bots you've trained here; "Online" is the one friends can join.</p>
       <div class="row">
         <a class="btn primary" href="/" target="_blank">Play on this PC</a>
         <a class="btn" id="play-online" target="_blank">Play online</a>
@@ -85,73 +97,87 @@
     </div>
 
     <div class="tile">
+      <h2>Stats</h2>
+      <p>See how the bots play and how their training is going, in charts.</p>
+      <div class="status" id="st-stats"></div>
+      <div class="row">
+        <button id="btn-stats">Open stats</button>
+        <button class="stop" id="btn-stats-stop" disabled>Close</button>
+      </div>
+    </div>
+
+    <div class="tile">
       <h2>Board</h2>
-      <p>Ideas, the backlog and open questions, on GitHub (issue #82).</p>
+      <p>Your list of ideas, plans and open questions for ZBall, on GitHub.</p>
       <div class="status"></div>
       <a class="btn" id="open-board" target="_blank">Open the board</a>
     </div>
 
-    <div class="tile">
-      <h2>Stats dashboard</h2>
-      <p>Charts from sims, tuning and your games.</p>
-      <div class="status" id="st-stats"></div>
-      <div class="row">
-        <button id="btn-stats">Open stats</button>
-        <button class="stop" id="btn-stats-stop" disabled>Stop</button>
-      </div>
-    </div>
-
-    <div class="tile big">
-      <h2>Tune the bots overnight</h2>
-      <p>Plays thousands of bot games and keeps what wins while still playing like real basketball. Leave it running;
-        the PC stays usable and won't fall asleep. Stop any time; Start carries on where it stopped.</p>
-      <div class="row">
-        <label>Hours <input id="tune-hours" type="number" min="1" max="24" value="9"></label>
-        <label>Styles <select id="tune-profile"><option value="all">All three</option><option>balanced</option><option>gunner</option><option>slasher</option></select></label>
-      </div>
-      <div class="status" id="st-tune"></div>
-      <div id="tune-table"></div>
-      <div class="row">
-        <button class="primary" id="btn-tune">Start tuning</button>
-        <button class="stop" id="btn-tune-stop" disabled>Stop</button>
-      </div>
-      <p>When it's done, <b>Export</b> checks each tuned style in fresh games and writes the winners into the game
-        (src\botprofiles.js). <b>Show file</b> opens that folder so you can send the file to a Claude thread.</p>
-      <div class="status" id="st-tune-export"></div>
-      <div class="row">
-        <button id="btn-export">Export tuned bots</button>
-        <button id="btn-src">Show file</button>
-      </div>
-    </div>
-
-    <div class="tile big">
-      <h2>Run sims</h2>
-      <p>Headless games on every core. The shooting drill checks shooting percentages; a game plays bot against bot
-        with the rules on and prints a box score.</p>
-      <div class="row">
-        <label>What <select id="sim-kind"><option value="drill">Shooting drill</option><option value="half">Half-court games</option><option value="full">Full-court games</option></select></label>
-        <label>How many <input id="sim-matches" type="number" min="1" value="100"></label>
-        <label>Minutes each <input id="sim-minutes" type="number" min="1" max="48" value="10"></label>
-        <label>Defender <select id="sim-defender"><option>average</option><option>small</option><option>big</option><option>elite</option><option>off</option></select></label>
-      </div>
-      <div class="status" id="st-sim"></div>
-      <div class="row">
-        <button class="primary" id="btn-sim">Run sim</button>
-        <button class="stop" id="btn-sim-stop" disabled>Stop</button>
+    <div class="tile full">
+      <h2>Train the bots</h2>
+      <p>Leave this running overnight: the bots play thousands of games against each other and get smarter, while
+        still playing like real basketball. The PC stays usable and won't fall asleep. Stop any time; Start picks up
+        where it left off. When it finishes, the new bots go into your game by themselves.</p>
+      <div class="train">
+        <div class="train-main">
+          <div class="headline" id="train-headline">Not started yet.</div>
+          <div id="train-styles"></div>
+          <div class="status" id="st-tune"></div>
+        </div>
+        <div class="train-buttons">
+          <label>Run for <select id="tune-hours"><option value="2">2 hours</option><option value="5">5 hours</option><option value="9" selected>9 hours (overnight)</option><option value="16">16 hours</option></select></label>
+          <div class="row">
+            <button class="primary" id="btn-tune">Start training</button>
+            <button class="stop" id="btn-tune-stop" disabled>Stop</button>
+          </div>
+          <button id="btn-export" title="Tests the trained bots against the originals and puts the ones that win into your game">Use the new bots now</button>
+          <div class="hint" id="st-tune-export">Puts the trained bots that beat the originals into your game, if you stopped early.</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <h3>More</h3>
-  <div class="more" id="more"></div>
-  <p class="hint">Every other ZBall command. Their output shows below.
-    <a href="#" id="open-folder" style="color:var(--blue)">Open the ZBall folder</a> ·
-    <a href="#" id="quit" style="color:var(--blue)">Quit the launcher</a></p>
-
+  <details id="dev">
+    <summary>Developer tools</summary>
+    <p class="hint">For checking and debugging the game, mostly used by Claude threads. Nothing here is needed to play or train.</p>
+    <div class="grid">
+      <div class="tile big">
+        <h2>Run sims</h2>
+        <p>Headless games on every core. The shooting drill checks shooting percentages; half- and full-court games
+          play bot against bot with the rules on and print a box score.</p>
+        <div class="row">
+          <label>What <select id="sim-kind"><option value="drill">Shooting drill</option><option value="half">Half-court games</option><option value="full">Full-court games</option></select></label>
+          <label>How many <input id="sim-matches" type="number" min="1" value="100"></label>
+          <label>Minutes each <input id="sim-minutes" type="number" min="1" max="48" value="10"></label>
+          <label>Defender <select id="sim-defender"><option>average</option><option>small</option><option>big</option><option>elite</option><option>off</option></select></label>
+        </div>
+        <div class="status" id="st-sim"></div>
+        <div class="row">
+          <button class="primary" id="btn-sim">Run sim</button>
+          <button class="stop" id="btn-sim-stop" disabled>Stop</button>
+        </div>
+      </div>
+      <div class="tile big">
+        <h2>Bot training files</h2>
+        <p>The trained bots live in src\botprofiles.js; training progress in the tune-runs folder. Send either to a
+          Claude thread to look at or keep.</p>
+        <div class="row">
+          <button id="btn-src">Show botprofiles.js</button>
+          <button id="btn-runs">Show tune-runs</button>
+          <button id="btn-status">Training status</button>
+        </div>
+      </div>
+    </div>
+    <h3>Every command</h3>
+    <div class="more" id="more"></div>
+    <p class="hint">Click one to run it, again to stop it. Output shows below.
+      <a href="#" id="open-folder" style="color:var(--blue)">Open the ZBall folder</a> ·
+      <a href="#" id="quit" style="color:var(--blue)">Quit the launcher</a></p>
   <div id="output">
     <div class="tabs" id="tabs"></div>
     <pre id="log">Output of whatever you run shows here.</pre>
   </div>
+  </details>
 </main>
 <div id="offline"><div>The launcher isn't running.<br><span class="hint">Open ZBall from the desktop shortcut again.</span></div></div>
 
@@ -204,21 +230,33 @@ function render() {
 
   $('btn-update').disabled = isRunning('update');
   $('btn-update').textContent = isRunning('update') ? 'Updating…' : u.behind > 0 ? 'Update (' + u.behind + ' new)' : 'Update';
-  // Tuning
-  const tuning = isRunning('tune');
-  $('btn-tune').disabled = tuning || isRunning('update'); $('btn-tune-stop').disabled = !tuning;
-  $('btn-tune').textContent = S.tune.length ? 'Start / carry on' : 'Start tuning';
-  jobStatus('st-tune', 'tune', S.tune.length ? 'Not running. Saved progress is below.' : 'Not started yet.');
-  $('tune-table').innerHTML = S.tune.length ? '<table><tr><th>Style</th><th>Generation</th><th>Games</th><th>Score: start → best</th><th>Saved</th></tr>' +
-    S.tune.map(t => '<tr><td>' + t.profile + '</td><td>' + (t.generation ?? '') + ' / 200</td><td>' + (t.games ?? '') + '</td><td>' +
-      (t.start != null ? t.start.toFixed(1) : '–') + ' → ' + (t.best != null ? '<span class="up">' + t.best.toFixed(1) + '</span> (gen ' + t.bestGen + ')' : 'no better yet') +
-      '</td><td>' + ago(t.saved) + '</td></tr>').join('') + '</table>' : '';
-  $('btn-export').disabled = tuning || isRunning('tune-export') || !S.has.export;
-  jobStatus('st-tune-export', 'tune-export');
+  // Training: one headline in plain words, one line per style
+  const tuning = isRunning('tune'), exporting = isRunning('tune-export');
+  $('btn-tune').disabled = tuning || exporting || isRunning('update'); $('btn-tune-stop').disabled = !tuning;
+  $('btn-tune').textContent = S.tune.length ? 'Carry on' : 'Start training';
+  const gens = S.tune.map(t => t.generation || 0), gen = gens.length ? Math.round(gens.reduce((a, b) => a + b, 0) / gens.length) : 0;
+  const improving = S.tune.some(t => t.best != null && t.start != null && t.best > t.start);
+  const finished = S.tune.length && S.tune.every(t => (t.generation || 0) >= 200);
+  $('train-headline').textContent = exporting ? 'Testing the trained bots and putting the winners into your game…'
+    : tuning ? 'Training · generation ' + gen + (improving ? ' · bots improving' : ' · still looking for something better')
+    : finished ? 'Training finished.' : S.tune.length ? 'Paused at generation ' + gen + '. Carry on picks up from here.' : 'Not started yet.';
+  $('train-styles').innerHTML = S.tune.map(t => {
+    const up = t.best != null && t.start != null ? t.best - t.start : null;
+    return '<div class="style-row"><b>' + t.profile + '</b><div>generation ' + (t.generation || 0) + ' of 200 · ' + (t.games || 0).toLocaleString() + ' games · ' +
+      (up != null && up > 0 ? '<span class="up">better than the original (score +' + up.toFixed(1) + ')</span>' : '<span>no improvement yet</span>') + '</div></div>';
+  }).join('');
+  jobStatus('st-tune', 'tune', '');
+  $('btn-export').disabled = tuning || exporting || !S.has.export || !S.tune.length;
+  const ex = S.jobs['tune-export'];
+  $('st-tune-export').textContent = exporting ? 'Testing them in fresh games: a few minutes.'
+    : ex && ex.state === 'failed' ? 'That didn\'t work: see Developer tools, Output.'
+    : S.botsLocal ? 'Your game on this PC has the new bots. To keep them for good, send src\\botprofiles.js to Claude (Developer tools).'
+    : 'Puts the trained bots that beat the originals into your game, if you stopped early.';
   // Stats
   $('btn-stats').disabled = !S.has.stats || isRunning('stats');
   $('btn-stats-stop').disabled = !isRunning('stats');
   jobStatus('st-stats', 'stats', S.has.stats ? '' : 'Coming soon: Update will bring it.');
+  if (isRunning('stats')) $('st-stats').textContent = 'Open in your browser.';
   // Sims
   $('btn-sim').disabled = isRunning('sim') || isRunning('update'); $('btn-sim-stop').disabled = !isRunning('sim');
   jobStatus('st-sim', 'sim');
@@ -269,10 +307,12 @@ async function refresh() {
 }
 
 $('btn-update').onclick = () => run('update', {}, 'update');
-$('btn-tune').onclick = () => run('tune-start', { hours: $('tune-hours').value, profile: $('tune-profile').value }, 'tune');
+$('btn-tune').onclick = () => run('tune-start', { hours: $('tune-hours').value, profile: 'all' }, 'tune');
 $('btn-tune-stop').onclick = () => stop('tune');
 $('btn-export').onclick = () => run('tune-export', {}, 'tune-export');
 $('btn-src').onclick = () => run('open-folder', { folder: 'src' });
+$('btn-runs').onclick = () => run('open-folder', { folder: 'tune-runs' });
+$('btn-status').onclick = () => run('tune-status', {}, 'tune-status');
 $('btn-stats').onclick = () => run('stats', {}, 'stats');
 $('btn-stats-stop').onclick = () => stop('stats');
 $('btn-sim').onclick = () => run('sim', { kind: $('sim-kind').value, matches: $('sim-matches').value, minutes: $('sim-minutes').value, defender: $('sim-defender').value }, 'sim');
