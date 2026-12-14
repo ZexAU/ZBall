@@ -92,10 +92,12 @@ function stepMate(dt) {
   if (ctl.state === 'free' && mate.cooldown <= 0 && !mouse.drag) {
     const b = ballBody.translation(), v = ballBody.linvel();
     const d = Math.hypot(b.x - mate.x, b.z - mate.z), hgt = b.y;
-    if (d < P.mateCatch && hgt > 0 && hgt < 2.3) {
+    const hands = !(d < P.mateCatch && hgt > 0 && hgt < 2.3) && reachCanSecure('mate');   // over the head: the hands go up for it (src/reach.js)
+    if (hands || (d < P.mateCatch && hgt > 0 && hgt < 2.3)) {
+      const how = hands ? ', ' + reachSecured('mate') : ''; reaches.mate = null;
       const sp = Math.hypot(v.x, v.y, v.z);
       const intent = mate.plan && mate.receiving ? mate.plan.intent : 'continue';
-      setState('mate', 'teammate caught it at ' + sp.toFixed(2) + ' m/s, ' + hgt.toFixed(2) + ' m high, intent ' + intent + ', moving ' + Math.hypot(mate.vx, mate.vz).toFixed(2) + ' m/s, ' + d.toFixed(2) + ' m from body');
+      setState('mate', 'teammate caught it at ' + sp.toFixed(2) + ' m/s, ' + hgt.toFixed(2) + ' m high, intent ' + intent + ', moving ' + Math.hypot(mate.vx, mate.vz).toFixed(2) + ' m/s, ' + d.toFixed(2) + ' m from body' + how);
       ballBody.setGravityScale(0, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
       mate.receiving = false; mate.callT = -1; mate.holdIntent = intent; mate.plan = null;
       if (intent !== 'set') { mate.wx = mate.x + mate.vx * 3; mate.wz = mate.z + mate.vz * 3; mate.wx = Math.max(-11, Math.min(11, mate.wx)); mate.wz = Math.max(-5.5, Math.min(5.5, mate.wz)); mate.wait = 0; }
@@ -131,6 +133,7 @@ function mateBallContact() {
   const c = { x: mate.x, y: Math.min(Math.max(b.y, y0), y1), z: mate.z };
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
   if (d >= minD) return;
+  if (reachCanSecure('mate')) return;                 // the hands are on it: caught next step, not bounced off the head
   rulesTouch('mate');
   if (d < 1e-6) { nx = Math.sin(mate.yaw); ny = 0; nz = Math.cos(mate.yaw); } else { nx /= d; ny /= d; nz /= d; }
   if (ny < 0 && b.y - r < 0.05) { const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; ny = 0; }

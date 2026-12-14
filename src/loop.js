@@ -3,6 +3,7 @@
 
 function stepPhysics(dt) {
   stepPlayer(dt);
+  stepReach(dt);                 // who is reaching for the ball, and where their hands are going (src/reach.js)
   stepBallControl(dt);
   stepMate(dt);
   stepDefender(dt);
@@ -56,7 +57,7 @@ function frame(now) {
   // follow cam: hold Q/E to orbit
   if (camMode === 'follow') camYaw += ((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0)) * 2.2 * dt;
   handleKeysOnce();
-  applyControl(gameMenu.filter(input.sample()), performance.now());   // while the game menu is open: neutral input, and the game is paused
+  applyControl(routeControl(gameMenu.filter(input.sample())), performance.now());   // routeControl: the opponent bot's possessions (bot.js)   // while the game menu is open: neutral input, and the game is paused
 
   const h = 1 / P.hz;
   acc += gameMenu.open ? 0 : dt * P.timeScale;
@@ -87,14 +88,18 @@ function frame(now) {
     mateRing.position.set(mx, 0.006, mz);
     mateRing.material.color.set(mate.callT >= 0 ? '#ffd23f' : mate.receiving ? '#7dffb2' : '#bfeaff');
     const mh = anchorWorld(ctl.state === 'mate' || mate.receiving ? 'hold' : 'dribble', { x: mx, y: FEET, z: mz }, myaw);
-    mateHand.position.set(mh.x, mh.y, mh.z);
+    const mr = reachHandMarker('mate', mh); mateHand.position.set(mr.x, mr.y, mr.z);
   }
   drawDefender(a);
+  updateAnim(gameMenu.open ? 0 : dt);                               // locomotion poses for the skeleton (visual only, src/anim.js)
   ring.position.set(pp.x, 0.006, pp.z);
   {
-    const hp = playerHandPos(pp, player.rotation.y, bp);
+    let hp = playerHandPos(pp, player.rotation.y, bp);
+    if (!ctl.pending) hp = reachHandMarker('you', hp);   // reaching: the hand goes to the ball (src/reach.js)
     handMesh.position.set(hp.x, hp.y, hp.z);
+    drawFinishArm(pp, player.rotation.y, hp);       // your arm on a dunk or layup (src/finishing.js)
   }
+  drawSkeletons(pp, player.rotation.y);
   pointer.position.set(pp.x + Math.sin(player.rotation.y) * 0.64, 0.006, pp.z + Math.cos(player.rotation.y) * 0.64);
   pointer.rotation.z = player.rotation.y + Math.PI / 2;
   const r = P.ballRadius, hgt = Math.max(0, bp.y - r);

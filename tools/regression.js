@@ -146,7 +146,7 @@ const SCRIPT = async () => {
     const N = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
     const snapR = tag => { snapD(tag); const R = D.rules; out[out.length - 1] += ' rules ' + R.mode + ' ' + R.phase + ' poss ' + R.poss + ' shot ' + R.shot.toFixed(3) + ' game ' + R.game.toFixed(3) + ' pts ' + R.box.home.pts + '-' + R.box.away.pts + ' box ' + JSON.stringify(R.box.home); };
     const shoot = steps => { D.control(1, N); D.control(steps, { ...N, rs: { x: 0, y: 1, m: 1 } }); D.control(400, N); };
-    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.rulesMode = 'half'; D.P.gameMinutes = 2; D.rulesStart(); snapR('half court check ball');
+    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.oppBot = false; D.P.rulesMode = 'half'; D.P.gameMinutes = 2; D.rulesStart(); snapR('half court check ball');
     shoot(58); snapR('rules: shot from the top');
     D.sim(200, 0, 0); snapR('rules: restart');
     shoot(20); D.sim(240, 0, 0); snapR('rules: early shot and the rebound');
@@ -171,6 +171,58 @@ const SCRIPT = async () => {
       snap('pass to a ' + (sprint ? 'sprint' : 'jog') + ' (stick ' + sx + ',' + sy + '): ' + (n < 360 ? 'caught after ' + n + ' steps' : 'NOT CAUGHT'));
     }
     D.recallBall(); D.sim(60, 0, 0);
+  }
+  // REACH FOR THE BALL (src/reach.js): a ball dropping onto your head is caught by the hands standing, and higher
+  // up when you jump for it, instead of bouncing off the head. The teammate's hands do the same over its head.
+  if (D.reaches) {
+    D.mateSetOn(false, true); D.defSetOn(false, true);
+    for (const jump of [false, true]) {
+      D.recallBall(); D.sim(60, 0, 0); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: reach'); D.ctl.cooldown = 0;
+      const p = pos(); D.ballBody.setTranslation({ x: p.x + 0.1, y: 4.5, z: p.z }, true); D.ballBody.setLinvel({ x: 0, y: -1, z: 0 }, true); D.ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      let n = 0, y = 0; while (n < 240 && D.ctl.state === 'free') { if (jump && n === 20) D.pl.jumpBuf = 0.12; D.sim(1, 0, 0); n++; y = D.ballBody.translation().y; }
+      snap('ball onto your head, ' + (jump ? 'jumping' : 'standing') + ': ' + (D.ctl.state === 'held' ? 'caught ' + y.toFixed(2) + ' m high after ' + n + ' steps' : 'NOT CAUGHT'));
+    }
+    D.mateSetOn(true, true); D.recallBall(); D.sim(60, 0, 0); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: reach'); D.mate.cooldown = 0;
+    Object.assign(D.mate, { x: 3, z: 3, px: 3, pz: 3, wx: 3, wz: 3, wait: 50, vx: 0, vz: 0 });
+    D.ballBody.setTranslation({ x: 3.1, y: 4.5, z: 3 }, true); D.ballBody.setLinvel({ x: 0, y: -1, z: 0 }, true);
+    let m = 0; while (m < 240 && D.ctl.state === 'free') { D.sim(1, 0, 0); m++; }
+    snap('ball onto the teammate\'s head: ' + (D.ctl.state === 'mate' ? 'caught after ' + m + ' steps' : 'NOT CAUGHT'));
+    D.recallBall(); D.sim(60, 0, 0);
+  }
+  // AUTOMATIC HAND CHANGES: how you move picks how the ball changes hands (autoMoves). Turning around in the open goes
+  // through the legs, a sprint cut goes behind the back, turning your back square to a close defender is a body turn,
+  // and the ball handling rating changes the speed kept and how long a poke needs while a crossover is out in front.
+  if (D.P.autoMoves !== undefined) {
+    const snapH = tag => { snap(tag); out[out.length - 1] += ' hand ' + D.stance.hand + ' move ' + (D.ctl.move ? D.ctl.move.type : '-') + ' stance ' + D.stance.mode; };
+    const stk = (wx, wz) => { const yaw = D.camYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx, x = wx * rx + wz * rz, y = wx * fx + wz * fz, l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+    // turn back on yourself 160°, toward the empty hand side of where you face
+    const back = () => { const y = D.pl.yaw, h = D.stance.hand, c = Math.cos(160 * Math.PI / 180), s2 = Math.sin(160 * Math.PI / 180); return stk(Math.sin(y) * c + Math.cos(y) * h * s2, Math.cos(y) * c - Math.sin(y) * h * s2); };
+    D.mateSetOn(false, true); D.defSetOn(false, true);
+    D.playerBody.setTranslation({ x: 0, y: D.playerBody.translation().y, z: 0 }, true);
+    D.recallBall(); D.sim(120, 0, 0);
+    let st = stk(1, 0); D.sim(150, st[0], st[1]); snapH('auto: jogging');
+    st = back(); D.sim(100, st[0], st[1]); snapH('auto: turn around in the open');
+    D.sim(60, st[0], st[1]); snapH('auto: after the turn');
+    st = stk(0, 1); D.sim(120, st[0], st[1], null, { sprint: true });
+    const y0 = D.pl.yaw, h0 = D.stance.hand, cut = 50 * Math.PI / 180;   // a 50° cut toward the empty hand at a sprint
+    st = stk(Math.sin(y0) * Math.cos(cut) + Math.cos(y0) * h0 * Math.sin(cut), Math.cos(y0) * Math.cos(cut) - Math.sin(y0) * h0 * Math.sin(cut));
+    D.sim(90, st[0], st[1], null, { sprint: true }); snapH('auto: sprint cut');
+    D.sim(60, 0, 0);
+    // square to a close defender: turn your back toward the empty hand side
+    D.playerBody.setTranslation({ x: -4, y: D.playerBody.translation().y, z: 1 }, true); D.recallBall(); D.defSetOn(true, true); D.sim(240, 0, 0); snapH('auto: guarded');
+    st = back(); D.sim(80, st[0], st[1]); snapH('auto: turn your back on the defender');
+    D.sim(60, 0, 0);
+    // a front crossover square to the defender at handling 30, 99 and 75: speed kept and poke time
+    const REACH = D.P.defPokeReach; D.P.defPokeReach = 1.05;   // a long reach so the crossover in front is in it
+    for (const r of [30, 99, 75]) {
+      D.P.rateHandle = r;
+      D.playerBody.setTranslation({ x: -4, y: D.playerBody.translation().y, z: 1 }, true); D.recallBall(); D.defSetOn(true, true); D.sim(240, 0, 0);
+      const y = D.pl.yaw, h = D.stance.hand; st = stk(-Math.cos(y) * -h, Math.sin(y) * -h);   // straight across to the empty hand side
+      D.sim(70, st[0], st[1]); snapH('auto: crossover at handling ' + r);
+      D.sim(60, 0, 0);
+    }
+    D.P.defPokeReach = REACH;
+    D.defSetOn(false, true); D.mateSetOn(true, true); D.recallBall(); D.sim(60, 0, 0);
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };

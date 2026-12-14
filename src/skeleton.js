@@ -1,0 +1,227 @@
+// skeleton.js: A primitive stick skeleton for you, the teammate and the defender: joints and bones (head, neck,
+// shoulders, elbows, wrists, hands, pelvis, hips, knees, ankles, feet) sized from height and wingspan, two-bone IK
+// that puts each hand on a target, and a simple stride. Drawing only: it runs from frame() and never touches the
+// physics, so the headless sim and the regression run are unchanged. The collision capsules stay what they were.
+//
+// WHERE THE HANDS GO, first match wins, per hand:
+//   1. handTargets(who), if a file defines it (the reach state: rebounds, passes, blocks, pokes, oops).
+//      who is 'you', 'mate' or 'def'; it returns { L, R }, each null or { x, y, z, w } in world metres (palm centre,
+//      w 0..1 blends from the default pose to the target).
+//   2. The game's own hand marker (the ball hand: dribble, hold, shot, dunk, follow-through) on the side it is on.
+//   3. The raised arm and the poke the game already draws (your right stick, the defender's contest).
+//   4. Rest: hanging at the side.
+// A target out of reach gives a straight arm pointing at it: the skeleton never stretches.
+'use strict';
+
+/* PROPORTIONS: fractions of height (standard anthropometric tables, rounded), with arm length taken from wingspan:
+   wingspan = shoulder width + two arms (shoulder joint to fingertips). */
+function skelBuild(H, W) {
+  const shHalf = 0.115 * H, arm = Math.max(0.3, (W - 2 * shHalf) / 2);
+  return {
+    H, W, shHalf, arm,
+    upper: 0.40 * arm, fore: 0.34 * arm, hand: 0.26 * arm,     // shoulder to elbow, elbow to wrist, wrist to fingertips
+    shY: 0.818 * H, neckY: 0.865 * H, headY: 0.935 * H, headR: 0.062 * H,
+    hipY: 0.52 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H, footLen: 0.15 * H,
+    thigh: 0.245 * H, shin: (0.52 - 0.04 - 0.245 + 0.005) * H   // hip to knee, knee to ankle: together 0.005 x height longer than hip to ankle, so a standing leg reaches the floor with a slight bend
+  };
+}
+
+// Two-bone IK: from root S toward target T with bone lengths a and b, bending toward pole (a direction).
+// Returns the middle joint and the end point actually reached (T, or the closest point the chain can reach).
+const _v = (x, y, z) => ({ x, y, z });
+const vsub = (p, q) => _v(p.x - q.x, p.y - q.y, p.z - q.z), vadd = (p, q) => _v(p.x + q.x, p.y + q.y, p.z + q.z);
+const vmul = (p, k) => _v(p.x * k, p.y * k, p.z * k), vdot = (p, q) => p.x * q.x + p.y * q.y + p.z * q.z, vlen = p => Math.hypot(p.x, p.y, p.z);
+const vlerp = (p, q, t) => _v(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t);
+function ik2(S, T, a, b, pole) {
+  const d = vsub(T, S), L0 = vlen(d) || 1e-6, u = vmul(d, 1 / L0);
+  const L = Math.max(Math.abs(a - b) + 1e-3, Math.min(a + b - 1e-4, L0));
+  let p = vsub(pole, vmul(u, vdot(pole, u))), pl = vlen(p);
+  if (pl < 1e-4) { p = Math.abs(u.y) < 0.9 ? vsub(_v(0, 1, 0), vmul(u, u.y)) : _v(1, 0, 0); pl = vlen(p); }
+  p = vmul(p, 1 / pl);
+  const ca = Math.max(-1, Math.min(1, (a * a + L * L - b * b) / (2 * a * L))), sa = Math.sqrt(1 - ca * ca);
+  return { mid: vadd(S, vadd(vmul(u, a * ca), vmul(p, a * sa))), end: vadd(S, vmul(u, L)) };
+}
+
+/* POSE: world joint positions for one figure.
+   f: { x, feetY, z, yaw, H, W, vx, vz, air, crouch, gait, hands: { L, R }, anim }
+   hands are world palm targets ({ x, y, z, w? }) or null. anim is the locomotion layer's pose (animPose(who)), or
+   null: { pelvis, hipYaw, torsoPitch, torsoRoll, torsoYaw, headYaw, footL/R, kneeL/R, handL/R, handWL/R }, all in
+   the character's local frame (origin at the feet, +z forward, +y up, +x the character's LEFT), metres and radians.
+   Every field is optional: what is missing comes from the built-in pose (stand, a stride from distance covered,
+   knees tucked in the air). */
+function skelPose(f) {
+  const k = skelBuild(f.H, f.W), A = f.anim || {};
+  const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), rx = -fz, rz = fx;          // forward, right (as the hand anchors)
+  const dirW = (side, up, fwd) => _v(rx * side + fx * fwd, up, rz * side + fz * fwd);
+  const at = (side, up, fwd) => vadd(_v(f.x, f.feetY, f.z), dirW(side, up, fwd));
+  const loc = p => at(-p.x, p.y, p.z);                                           // local (+x left) to world
+  const turn = (yaw, side, up, fwd) => { const c = Math.cos(yaw), s = Math.sin(yaw); return dirW(side * c - fwd * s, up, fwd * c + side * s); };   // yaw +: turn left
+  const sp = Math.hypot(f.vx, f.vz), c = f.crouch * f.H, spine = k.shY - k.hipY;
+  const pelvis = A.pelvis ? loc(A.pelvis) : at(0, k.hipY - c, 0);
+  const pitch = A.torsoPitch != null ? A.torsoPitch : Math.atan2(Math.min(0.06, sp * 0.008) * f.H / 1.9, spine);
+  const roll = A.torsoRoll || 0, tYaw = (A.hipYaw || 0) + (A.torsoYaw || 0);
+  // torso frame: up leans forward by pitch and sideways by roll (roll +: lean to the right), turned by tYaw
+  const tFwd = turn(tYaw, 0, 0, 1), tRight = turn(tYaw, 1, 0, 0);
+  const tUp = vadd(vadd(vmul(_v(0, 1, 0), Math.cos(pitch) * Math.cos(roll)), vmul(tFwd, Math.sin(pitch))), vmul(tRight, Math.sin(roll)));
+  const chest = vadd(pelvis, vmul(tUp, spine)), neck = vadd(pelvis, vmul(tUp, k.neckY - k.hipY));
+  const head = vadd(neck, vmul(tUp, k.headY - k.neckY));
+  const J = { pelvis, chest, neck, head };
+  const hFwd = turn(tYaw + (A.headYaw || 0), 0, 0, 1);
+  J.nose = vadd(head, vadd(vmul(hFwd, k.headR * 0.95), _v(0, -0.15 * k.headR, 0)));
+
+  // LEGS: feet stride along the direction of travel (phase from distance covered), knees bend forward.
+  const hipRight = turn(A.hipYaw || 0, 1, 0, 0), hipFwd = turn(A.hipYaw || 0, 0, 0, 1);
+  for (const s of [-1, 1]) {
+    const n = s > 0 ? 'R' : 'L', hip = vadd(pelvis, vmul(hipRight, s * k.hipHalf));
+    let ank;
+    if (A['foot' + n]) { const p = A['foot' + n]; ank = loc(_v(p.x, p.y + k.ankleY, p.z)); }
+    else if (f.air) ank = at(s * k.hipHalf, k.hipY - c - (k.thigh + k.shin) * 0.82, -0.03 * f.H);   // tucked in the air
+    else {
+      const ph = f.gait + (s > 0 ? 0 : Math.PI), stride = Math.min(1, sp / 4) * 0.22 * f.H;
+      const ux = sp > 0.05 ? f.vx / sp : fx, uz = sp > 0.05 ? f.vz / sp : fz;
+      const swing = Math.sin(ph) * stride * 0.5, lift = Math.max(0, Math.cos(ph)) * Math.min(1, sp / 3) * 0.06 * f.H;
+      ank = _v(hip.x + ux * swing, f.feetY + k.ankleY + lift, hip.z + uz * swing);
+    }
+    const pole = A['knee' + n] ? vsub(loc(A['knee' + n]), hip) : hipFwd;
+    const leg = ik2(hip, ank, k.thigh, k.shin, pole);
+    J['hip' + n] = hip; J['knee' + n] = leg.mid; J['ankle' + n] = leg.end;
+    J['toe' + n] = vadd(vadd(leg.end, vmul(hipFwd, k.footLen * 0.75)), _v(0, -k.ankleY * 0.6, 0));
+  }
+
+  // ARMS: shoulder to a palm target. The chain is upper arm, then forearm plus half the hand (palm centre); the hand
+  // carries on straight to the fingertips. Elbows point back, out and a little down.
+  for (const s of [-1, 1]) {
+    const n = s > 0 ? 'R' : 'L', S = vadd(chest, vmul(tRight, s * k.shHalf));
+    let rest = vadd(S, vadd(vmul(tRight, s * 0.06 * f.H), vadd(_v(0, -(k.upper + k.fore + k.hand * 0.5) * 0.97, 0), vmul(tFwd, 0.03 * f.H))));
+    if (A['hand' + n]) { const w = A['handW' + n] == null ? 1 : A['handW' + n]; rest = vlerp(rest, loc(A['hand' + n]), Math.max(0, Math.min(1, w))); }
+    const t = f.hands[n];
+    const T = t ? (t.w == null || t.w >= 1 ? t : vlerp(rest, t, Math.max(0, t.w))) : rest;
+    const pole = vadd(vadd(vmul(tRight, s * 0.7), _v(0, -0.4, 0)), vmul(tFwd, -0.6));
+    const arm = ik2(S, T, k.upper, k.fore + k.hand * 0.5, pole);
+    const fd = vsub(arm.end, arm.mid), fl = vlen(fd) || 1e-6, u = vmul(fd, 1 / fl);
+    J['sh' + n] = S; J['elbow' + n] = arm.mid;
+    J['wrist' + n] = vadd(arm.mid, vmul(u, k.fore)); J['palm' + n] = arm.end;
+    J['tip' + n] = vadd(arm.mid, vmul(u, k.fore + k.hand));
+  }
+  return { J, k };
+}
+const SKEL_BONES = [
+  ['pelvis', 'chest'], ['chest', 'neck'], ['shL', 'shR'], ['hipL', 'hipR'],
+  ['shL', 'elbowL'], ['elbowL', 'wristL'], ['wristL', 'tipL'], ['shR', 'elbowR'], ['elbowR', 'wristR'], ['wristR', 'tipR'],
+  ['hipL', 'kneeL'], ['kneeL', 'ankleL'], ['ankleL', 'toeL'], ['hipR', 'kneeR'], ['kneeR', 'ankleR'], ['ankleR', 'toeR']
+];
+const SKEL_JOINTS = ['shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pelvis', 'chest'];
+
+/* DRAWING: one set of meshes per figure. Bones are a unit cylinder stretched between two joints. */
+const SKEL_BONE_GEO = new THREE.CylinderGeometry(1, 1, 1, 8), SKEL_JOINT_GEO = new THREE.SphereGeometry(1, 12, 8);
+const _up = new THREE.Vector3(0, 1, 0), _dir = new THREE.Vector3();
+function skelRig(color) {
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.5 }), jmat = new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 });
+  const g = new THREE.Group(); scene.add(g);
+  const bones = SKEL_BONES.map(() => { const m = new THREE.Mesh(SKEL_BONE_GEO, mat); m.castShadow = true; g.add(m); return m; });
+  const joints = SKEL_JOINTS.map(() => { const m = new THREE.Mesh(SKEL_JOINT_GEO, jmat); m.castShadow = true; g.add(m); return m; });
+  const head = new THREE.Mesh(SKEL_JOINT_GEO, mat); head.castShadow = true; g.add(head);
+  const nose = new THREE.Mesh(SKEL_JOINT_GEO, jmat); g.add(nose);
+  return { g, bones, joints, head, nose, gait: 0, last: null };
+}
+function skelDraw(rig, pose) {
+  const { J, k } = pose, br = 0.018 * k.H, jr = 0.026 * k.H;
+  SKEL_BONES.forEach(([a, b], i) => {
+    const A = J[a], B = J[b], m = rig.bones[i];
+    _dir.set(B.x - A.x, B.y - A.y, B.z - A.z); const L = _dir.length() || 1e-6;
+    m.position.set((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+    m.scale.set(br, L, br); m.quaternion.setFromUnitVectors(_up, _dir.multiplyScalar(1 / L));
+  });
+  SKEL_JOINTS.forEach((n, i) => { rig.joints[i].position.set(J[n].x, J[n].y, J[n].z); rig.joints[i].scale.setScalar(jr); });
+  rig.head.position.set(J.head.x, J.head.y, J.head.z); rig.head.scale.setScalar(k.headR);
+  rig.nose.position.set(J.nose.x, J.nose.y, J.nose.z); rig.nose.scale.setScalar(k.headR * 0.35);
+}
+// Stride phase from how far the figure moved since the last frame (one full cycle per two strides).
+function skelGait(rig, x, z, H) {
+  if (rig.last) { const d = Math.hypot(x - rig.last.x, z - rig.last.z); if (d < 1) rig.gait += d / (0.45 * H) * Math.PI; }
+  rig.last = { x, z };
+}
+
+const skel = { you: skelRig('#2f5bd3'), mate: skelRig('#3fb0e0'), def: skelRig('#d8432e') };
+const SKEL_CAPSULES = () => [
+  { mats: [body.material, nose.material], meshes: [body, nose] },
+  { mats: mateGroup.children.map(m => m.material), meshes: mateGroup.children },
+  { mats: [defMat, defNose.material], meshes: [defBodyMesh, defNose] }
+];
+// A display choice, kept out of the tuning values P (and so out of the logged tuning and the regression baseline).
+const VIEW = { body: 'ghost' };
+try { const v = localStorage.getItem('zball.bodyView'); if (v === 'capsule' || v === 'ghost' || v === 'stick') VIEW.body = v; } catch (e) {}
+function setBodyView(v) { VIEW.body = v; try { localStorage.setItem('zball.bodyView', v); } catch (e) {} skelApplyView(); log('TUNE', 'Players drawn as: ' + v); }
+// Body view: 'capsule' (the old look), 'ghost' (skeleton inside a see-through capsule, the default: the capsule is
+// what the ball and other bodies hit) or 'stick' (skeleton only).
+function skelApplyView() {
+  const v = VIEW.body, ghost = v === 'ghost';
+  for (const c of SKEL_CAPSULES()) {
+    c.meshes.forEach(m => { m.visible = v !== 'stick'; m.castShadow = v === 'capsule'; });
+    c.mats.forEach(m => { m.transparent = ghost; m.opacity = ghost ? 0.22 : 1; m.depthWrite = !ghost; m.needsUpdate = true; });
+  }
+  // the arm meshes share the capsule materials; with a skeleton the skeleton draws the arm instead
+  for (const r of Object.values(skel)) r.g.visible = v !== 'capsule';
+  if (v === 'capsule') { handMesh.visible = true; mateHand.visible = P.mateOn; defHand.visible = def.on; }
+}
+
+// The hand that holds the game's hand marker, by which side of the body the marker is on (ties go to prefer).
+function skelMarkerSide(x, z, yaw, m, prefer) {
+  const lat = (m.x - x) * -Math.cos(yaw) + (m.z - z) * Math.sin(yaw);
+  return Math.abs(lat) < 0.04 ? (prefer > 0 ? 'R' : 'L') : lat > 0 ? 'R' : 'L';
+}
+function skelHands(who, x, z, yaw, marker, prefer, extra) {
+  const h = { L: null, R: null };
+  if (extra) h[extra.side] = extra.p;
+  if (marker) h[skelMarkerSide(x, z, yaw, marker, prefer)] = marker;
+  const t = typeof handTargets === 'function' ? handTargets(who) : null;
+  if (t) { if (t.L) h.L = t.L; if (t.R) h.R = t.R; }
+  return h;
+}
+// The palm sits a hand's half-length back from the fingertip points the old arm segments end at.
+function skelPalmFromTip(a, b, H, W) {
+  const k = skelBuild(H, W), d = vsub(a, b), l = vlen(d) || 1;
+  return vadd(b, vmul(d, k.hand * 0.5 / l));
+}
+
+// The locomotion layer's pose for who, if a file defines animPose (who: 'player', 'mate' or 'def').
+const skelAnim = who => (typeof animPose === 'function' ? animPose(who) : null) || null;
+
+// Called from frame() after the capsules and hand markers have their interpolated positions.
+function drawSkeletons(pp, pyaw) {
+  if (VIEW.body === 'capsule') return;
+  plArm.visible = false; defArm.visible = false;
+  { // you
+    const feetY = pp.y - PLFEET, H = P.plHeight, W = P.plWingspan, r = skel.you;
+    let extra = null;
+    if (pdef.armUp) { const a = plArmAt(pp.x, feetY, pp.z, pyaw); extra = { side: 'R', p: skelPalmFromTip(a.a, a.b, H, W) }; }
+    else if (pdef.recoverT > 0) { const s = pdef.pokeSide, fx = Math.sin(pyaw), fz = Math.cos(pyaw), rx = -Math.cos(pyaw), rz = Math.sin(pyaw);
+      extra = { side: s > 0 ? 'R' : 'L', p: _v(pp.x + rx * 0.35 * s + fx * 0.55, feetY + 0.95, pp.z + rz * 0.35 * s + fz * 0.55) }; }
+    const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkHang));
+    const hands = skelHands('you', pp.x, pp.z, pyaw, busy ? handMesh.position : null, stance.hand, extra);
+    handMesh.visible = !!busy;
+    skelGait(r, pp.x, pp.z, H);
+    const crouch = stance.mode === 'defend' ? 0.05 : stance.mode === 'square' || stance.mode === 'protect' ? 0.03 : 0;
+    skelDraw(r, skelPose({ x: pp.x, feetY, z: pp.z, yaw: pyaw, H, W, vx: pl.vx, vz: pl.vz, air: !pl.grounded, crouch, gait: r.gait, hands, anim: skelAnim('player') }));
+  }
+  skel.mate.g.visible = P.mateOn;
+  if (P.mateOn) {
+    const m = mateGroup.position, yaw = mateGroup.rotation.y, H = PL_REF.h, W = PL_REF.w, r = skel.mate;
+    const hasBall = ctl.state === 'mate' || mate.receiving;
+    const hands = skelHands('mate', m.x, m.z, yaw, hasBall ? mateHand.position : null, 1, null);
+    mateHand.visible = hasBall;
+    skelGait(r, m.x, m.z, H);
+    skelDraw(r, skelPose({ x: m.x, feetY: m.y - FEET, z: m.z, yaw, H, W, vx: mate.vx, vz: mate.vz, air: false, crouch: 0, gait: r.gait, hands, anim: skelAnim('mate') }));
+  }
+  skel.def.g.visible = def.on;
+  if (def.on) {
+    const g = defGroup.position, yaw = defGroup.rotation.y, H = P.defHeight, W = P.defWingspan, r = skel.def;
+    const up = defArmUp(), arm = up ? defArmAt(g.x, g.y, g.z, yaw) : null;
+    const extra = up ? { side: 'R', p: skelPalmFromTip(arm.a, arm.b, H, W) } : null;
+    const hands = skelHands('def', g.x, g.z, yaw, null, 1, extra);
+    defHand.visible = false;
+    skelGait(r, g.x, g.z, H);
+    skelDraw(r, skelPose({ x: g.x, feetY: g.y, z: g.z, yaw, H, W, vx: def.vx, vz: def.vz, air: !def.grounded, crouch: def.stance === 'square' ? 0.04 : 0, gait: r.gait, hands, anim: skelAnim('def') }));
+  }
+}
+skelApplyView();

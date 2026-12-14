@@ -1,0 +1,203 @@
+// reach.js: REACHING FOR THE BALL. One state shared by every player (you, the teammate, the defender) and every
+// reason to put a hand on the ball: a rebound, a loose ball, a pass coming in, an alley-oop, a block and a poke.
+// While a player reaches, their hands go to the ball, and a ball their hands get to is secured by the hands instead
+// of bouncing off the body or the head. That is how you go up for a rebound: jump, and the hands meet the ball.
+//
+// It is written for arm rigs. Each reach is a set of hand targets (palm centres in world metres, with a weight 0..1
+// for blending in and out) and the shoulders they come from. handTargets(who) is the one thing a rig (or the stick
+// skeleton) reads; the game itself reads the same reach to decide catches, so what you see is what was judged.
+'use strict';
+
+/* ============================================================
+   THE ARM ENVELOPE. A sphere round each shoulder, as long as the arm. The arm length comes from the same standing
+   reach fit used everywhere (0.5 x height + 0.79 x wingspan): shoulders sit at 0.82 x height, so a straight arm
+   overhead ends exactly at standing reach. Balls behind the back are out of reach unless they are overhead.
+   ============================================================ */
+const REACH_SHOULDER_Y = 0.82, REACH_SHOULDER_W = 0.12;   // shoulder height and half width, as shares of height
+const REACH_KINDS = {
+  loose:   'a loose ball',
+  rebound: 'a rebound',
+  catch:   'a pass',
+  oop:     'an alley-oop',
+  block:   'a block',
+  poke:    'a poke'
+};
+// who is reaching right now: { kind, t0, w, hands: 'both' | 'L' | 'R', target, logged }
+const reaches = { you: null, mate: null, def: null };
+
+// The body a reach comes from: feet, facing, size and speed. Every player answers the same shape.
+function reachBody(who) {
+  if (who === 'you') { const p = playerBody.translation(); return { x: p.x, feetY: p.y - PLFEET, z: p.z, yaw: pl.yaw, h: P.plHeight, ws: P.plWingspan, vx: pl.vx, vy: pl.grounded ? 0 : pl.vy, vz: pl.vz }; }
+  if (who === 'mate') return { x: mate.x, feetY: 0, z: mate.z, yaw: mate.yaw, h: PL_REF.h, ws: PL_REF.w, vx: mate.vx, vy: 0, vz: mate.vz };
+  const t = defBody.translation(); return { x: t.x, feetY: t.y - FEET, z: t.z, yaw: def.yaw, h: P.defHeight, ws: P.defWingspan, vx: def.vx, vy: def.grounded ? 0 : def.vy, vz: def.vz };
+}
+const reachArm = b => Math.max(0.3, 0.5 * b.h + 0.79 * b.ws - REACH_SHOULDER_Y * b.h);
+function reachShoulders(b) {
+  const rx = -Math.cos(b.yaw), rz = Math.sin(b.yaw), y = b.feetY + REACH_SHOULDER_Y * b.h, s = REACH_SHOULDER_W * b.h;
+  return { L: { x: b.x - rx * s, y, z: b.z - rz * s }, R: { x: b.x + rx * s, y, z: b.z + rz * s } };
+}
+// Can this body's hands get to point q? Returns the nearer shoulder's side and how far inside the arm's length it is.
+function reachEnvelope(b, q) {
+  const sh = reachShoulders(b), arm = reachArm(b);
+  const dL = Math.hypot(q.x - sh.L.x, q.y - sh.L.y, q.z - sh.L.z), dR = Math.hypot(q.x - sh.R.x, q.y - sh.R.y, q.z - sh.R.z);
+  const side = dL < dR ? 'L' : 'R', d = Math.min(dL, dR);
+  const fwd = (q.x - b.x) * Math.sin(b.yaw) + (q.z - b.z) * Math.cos(b.yaw);
+  const overhead = q.y > sh.L.y + 0.3;
+  const behind = !overhead && fwd < -P.reachBehind;
+  return { inside: !behind && d <= arm + P.ballRadius, side, margin: arm + P.ballRadius - d, behind };
+}
+// The hands go up for balls above reachLow (scaled to the body's height). Below it the waist-high pickup and each
+// player's own catch zone already take the ball before it can touch the body, so those stay as they were.
+const reachHigh = (b, q) => q.y - b.feetY >= P.reachLow * b.h / PL_REF.h;
+// Clamp a point to what the arm on that side can touch (a target out of reach gives a straight arm pointing at it).
+function reachClamp(sh, q, arm) {
+  const dx = q.x - sh.x, dy = q.y - sh.y, dz = q.z - sh.z, d = Math.hypot(dx, dy, dz);
+  if (d <= arm) return { x: q.x, y: q.y, z: q.z };
+  const k = arm / d; return { x: sh.x + dx * k, y: sh.y + dy * k, z: sh.z + dz * k };
+}
+
+/* ============================================================
+   WHO MAY REACH FOR A FREE BALL. Nobody touches a shot on its way to the rim (that is a block, decided at release)
+   unless it has dropped below the rim and can no longer go in. Each player waits out their own cooldown after
+   letting go of the ball, and nobody reaches through a mouse drag or while the ball is held.
+   ============================================================ */
+function reachFreeBall(who) {
+  if (!P.reachOn || ctl.state !== 'free' || mouse.drag || (rules.on && rules.phase !== 'live')) return false;
+  if (track && track.kind === 'shot' && !track.rim && !track.board) {
+    const b = ballBody.translation(), v = ballBody.linvel();
+    if (!(v.y < 0 && b.y < track.h.y - 0.1)) return false;
+  }
+  if (who === 'you') return ctl.cooldown <= 0;
+  if (who === 'mate') return P.mateOn && mate.cooldown <= 0 && !(mate.threwT !== undefined && simTime - mate.threwT < 0.15);
+  return def.on && !def.ghost && rules.on && simTime - (def.touchT ?? -1e9) >= P.defSecureDelay;   // the defender goes for loose balls in a game (rules on)
+}
+// What the reach is for, in words for the log and for a rig choosing a pose.
+function reachKindFor(who, b) {
+  if (who === 'you' && ctl.incoming && simTime - ctl.incoming.t < 3) {
+    const H = goalFor(b.x), d = Math.hypot(H.x - b.x, H.z - b.z);
+    return b.vy && d < P.dunkRange ? 'oop' : 'catch';   // caught in the air near the rim
+  }
+  if (who === 'mate' && mate.receiving) return 'catch';
+  if (loose && (loose.src === 'Shot' || loose.src === 'Test shot')) return 'rebound';
+  return 'loose';
+}
+
+// Where the ball meets the envelope in the next reachLead seconds: flight under gravity, the body carried by its
+// own speed. The hands start for the ball that early, so they are there when it arrives.
+function reachPredict(b) {
+  const p = ballBody.translation(), v = ballBody.linvel(), g = P.gravity, r = P.ballRadius, dt = 1 / 60;
+  for (let t = 0; t <= P.reachLead + 1e-9; t += dt) {
+    const q = { x: p.x + v.x * t, y: p.y + v.y * t - 0.5 * g * t * t, z: p.z + v.z * t };
+    if (q.y < r) return null;
+    const bb = { ...b, x: b.x + b.vx * t, z: b.z + b.vz * t, feetY: Math.max(0, b.feetY + b.vy * t - (b.vy ? 0.5 * g * t * t : 0)) };
+    const e = reachEnvelope(bb, q);
+    if (e.inside && reachHigh(bb, q)) return { t, q, side: e.side };
+  }
+  return null;
+}
+
+// Every physics step (src/loop.js), after the bodies have moved their intent: start, carry and end each reach.
+function stepReach(dt) {
+  for (const who of ['you', 'mate', 'def']) {
+    let r = reaches[who];
+    const freeOk = reachFreeBall(who);
+    if (freeOk) {
+      const b = reachBody(who), hit = reachPredict(b);
+      if (hit) {
+        if (!r || !r.free) {
+          r = reaches[who] = { kind: reachKindFor(who, b), t0: simTime, w: 0, hands: 'both', free: true };
+          log('REACH', reachName(who) + ' reach' + (who === 'you' ? '' : 'es') + ' for ' + REACH_KINDS[r.kind] + ': the ball is in reach ' + (hit.t < 1e-6 ? 'now' : 'in ' + Math.round(hit.t * 1000) + ' ms') + ', ' + hit.q.y.toFixed(2) + ' m high' + (b.vy ? ', in the air' : ''));
+        }
+        r.target = hit.t < 1e-6 ? ballBody.translation() : hit.q;
+        r.w = Math.min(1, r.w + dt / Math.max(1e-3, P.reachHandTime));
+        continue;
+      }
+    }
+    if (r && r.free) {                                 // the ball left the reach, or someone else has it
+      if (ctl.state === 'free' && r.w > 0) log('REACH', reachName(who) + ' reach' + (who === 'you' ? '' : 'es') + ' came up empty (' + REACH_KINDS[r.kind] + ')');
+      reaches[who] = null;
+    }
+  }
+}
+const reachName = who => who === 'you' ? 'You' : who === 'mate' ? 'The teammate' : 'The defender';
+
+// The hands have the ball: the reach is up (the hands got there, reachHandTime after it started), the ball is inside
+// the envelope and slow enough to hold. A ball coming in faster than reachSecureSpeed is too hot: it hits the hands
+// and the body as before. Read by the catch code of each player (handling.js, teammate.js, rules.js) and by the body
+// bounce, which leaves a ball the hands have alone.
+function reachCanSecure(who) {
+  const r = reaches[who];
+  if (!r || !r.free || r.w < 1 || !reachFreeBall(who)) return false;
+  const b = reachBody(who), q = ballBody.translation(), e = reachEnvelope(b, q);
+  if (!e.inside || !reachHigh(b, q)) return false;
+  const v = ballBody.linvel(), rel = Math.hypot(v.x - b.vx, v.y - b.vy, v.z - b.vz);
+  if (rel > P.reachSecureSpeed) {
+    if (!r.hot) { r.hot = true; log('REACH', reachName(who) + ': ball too hot to hold, ' + rel.toFixed(1) + ' m/s against the hands (limit ' + P.reachSecureSpeed.toFixed(1) + ')'); }
+    return false;
+  }
+  return true;
+}
+// The catch has happened: the reach ends and the log says how. Returns the words for the catch log line.
+function reachSecured(who) {
+  const r = reaches[who]; reaches[who] = null;
+  if (!r) return '';
+  const b = reachBody(who), q = ballBody.translation();
+  const why = 'hands secured ' + REACH_KINDS[r.kind] + ' ' + (q.y).toFixed(2) + ' m high' + (b.vy ? ' in the air' : '') + ', ' + Math.round((simTime - r.t0) * 1000) + ' ms after reaching';
+  if (r.kind === 'oop') log('REACH', 'Alley-oop catch in the air near the rim (the finish from the air is the next step: today it is a catch)');
+  return why;
+}
+
+/* ============================================================
+   REACHES THAT ARE NOT FOR A FREE BALL: a raised arm (block or contest) and a poke. Pokes and blocks keep their
+   own rules (pdefense.js, defender.js); they report their hands here so one rig reads every reach the same way.
+   ============================================================ */
+function reachArmUp(b, side, tip) {
+  const sh = reachShoulders(b)[side], arm = reachArm(b);
+  return reachClamp(sh, tip, arm);
+}
+
+// HAND TARGETS FOR A RIG. who: 'you' | 'mate' | 'def'. Returns { L, R, shoulderL, shoulderR, kind }: L and R are
+// { x, y, z, w } palm centres in world metres with a blend weight, or null for the default pose.
+function handTargets(who) {
+  const b = reachBody(who), sh = reachShoulders(b), arm = reachArm(b), r = P.ballRadius;
+  const out = { L: null, R: null, shoulderL: sh.L, shoulderR: sh.R, kind: null };
+  const rx = -Math.cos(b.yaw), rz = Math.sin(b.yaw);
+  const rch = reaches[who];
+  if (rch && rch.free) {
+    // both hands on the ball, palms either side of it, ahead of where it is coming in
+    const q = rch.target || ballBody.translation(), w = rch.w;
+    out.L = { ...reachClamp(sh.L, { x: q.x - rx * r * 0.9, y: q.y, z: q.z - rz * r * 0.9 }, arm), w };
+    out.R = { ...reachClamp(sh.R, { x: q.x + rx * r * 0.9, y: q.y, z: q.z + rz * r * 0.9 }, arm), w };
+    out.kind = rch.kind; return out;
+  }
+  if (who === 'you') {
+    if (pdef.armUp) { const a = plArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', a.b), w: 1 }; out.kind = 'block'; return out; }
+    if (pdef.recoverT > 0 || pdef.pending) { const k = pokeHand(b); out[k.side] = k.hand; out.kind = 'poke'; return out; }
+  }
+  if (who === 'def' && def.on) {
+    if (defArmUp()) { const a = defArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', a.b), w: 1 }; out.kind = 'block'; return out; }
+    if (def.pokeT > 0) {
+      const q = ballBody.translation(), e = reachEnvelope(b, q), w = Math.min(1, def.pokeT / Math.max(1e-3, P.defPokeTime));
+      out[e.side] = { ...reachClamp(sh[e.side], q, arm), w }; out.kind = 'poke'; return out;
+    }
+  }
+  return out;
+}
+// Your poking hand: it travels for stealHandTime toward the ball (or where the poke aims if the ball is out of reach),
+// stays out while you recover, and comes back.
+function pokeHand(b) {
+  const s = pdef.pokeSide || 1, side = s > 0 ? 'R' : 'L', sh = reachShoulders(b)[side], arm = reachArm(b);
+  const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw), rx = -Math.cos(b.yaw), rz = Math.sin(b.yaw);
+  const aim = { x: b.x + rx * 0.35 * s + fx * 0.6, y: b.feetY + 0.9, z: b.z + rz * 0.35 * s + fz * 0.6 };
+  const bq = ballBody.translation(), toBall = Math.hypot(bq.x - aim.x, bq.z - aim.z) <= P.stealReach;
+  const q = reachClamp(sh, toBall ? bq : aim, arm);
+  const out = simTime - pdef.pokeT, w = Math.min(1, out / Math.max(1e-3, P.stealHandTime), pdef.recoverT > 0 || pdef.pending ? 1 : 0);
+  const back = pdef.pending ? 1 : Math.min(1, pdef.recoverT / Math.max(1e-3, P.stealRecover) * 3);   // eases back in the last third
+  return { side, hand: { ...q, w: Math.max(0, Math.min(w, back)) } };
+}
+// Where a hand marker sits for a reaching player: the reach target blended with where it would be anyway.
+function reachHandMarker(who, rest) {
+  const t = handTargets(who), h = t.R && t.L ? { x: (t.L.x + t.R.x) / 2, y: (t.L.y + t.R.y) / 2, z: (t.L.z + t.R.z) / 2, w: Math.max(t.L.w, t.R.w) } : t.R || t.L;
+  if (!h || !t.kind || t.kind === 'block') return rest;
+  return { x: rest.x + (h.x - rest.x) * h.w, y: rest.y + (h.y - rest.y) * h.w, z: rest.z + (h.z - rest.z) * h.w };
+}
