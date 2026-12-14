@@ -230,6 +230,7 @@ add(fM, 'mateSpeed', 0, 6, 0.1, 'Walk speed', 'Teammate walking speed (m/s).');
 add(fM, 'mateCatch', 0.2, 1.5, 0.01, 'Catch reach (m)', 'How close a pass must come to the teammate to be caught.');
 add(fM, 'mateReaction', 0, 1, 0.01, 'Reaction time (s)', 'Delay between you calling for the ball and the teammate passing.');
 add(fM, 'mateLead', 0, 1.5, 0.01, 'Pass lead', 'How far ahead of you the teammate passes when you are moving. 1 meets you exactly if you keep going.');
+add(fM, 'mateFlat', 1, 2, 0.05, 'Hard pass', 'A long pass to you may be thrown harder than the pass speed, up to this times the least speed that reaches that far, so the line stays flat instead of looping.');
 add(fM, 'passAssist', 0, 180, 1, 'Pass assist (°)', 'Your passes within this angle of the teammate go straight to them.');
 const fDef = gui.addFolder('Defender');
 fDef.add(P, 'defOn').name('Defender on').onChange(v => defSetOn(v)).onFinishChange(() => save()).domElement.title = 'Turn the defender on or off. Turning it on puts it straight on its guard spot.';
