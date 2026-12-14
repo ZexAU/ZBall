@@ -12,7 +12,8 @@
 //             Low shot IQ believes it is better than it is.
 //   reads     reads the defender: how much of a contest it sees, how open it thinks the lane is, how late it sees
 //             the defender move (read delay on top of its reaction time), how long it takes to switch to a better
-//             option (decision time on top of P.botDecide, which every bot has), and whether it respects a smother.
+//             option (decision time on top of P.botDecide, which every bot has), whether it respects a smother, and
+//             how it reads its own shot in the air: crash or get back, and where the rebound will land.
 //   poise     decision noise: random error added to every option's score, so close calls go wrong more often.
 //   clock     clock awareness: how early it feels the shot clock.
 //   vision    passing vision: how open a passing lane must look before it passes, and how much it values the pass.
@@ -20,7 +21,7 @@
 //             shooter outside and crowds a great one.
 // A spec is a number (every trait that value), a preset name (IQ_LEVELS), or { overall, ...traits } to give a player
 // a profile of their own (a sharp passer with no idea of his own range: { overall: 70, vision: 95, shotIQ: 30 }).
-// How strongly each trait acts is a slider (P.iqEgo, P.iqSelfSpread, P.iqForce, P.iqNoise, P.iqReadLag, P.iqDecideLag, P.iqDefLag, P.iqScout).
+// How strongly each trait acts is a slider (P.iqEgo, P.iqSelfSpread, P.iqForce, P.iqNoise, P.iqReadLag, P.iqDecideLag, P.iqDefLag, P.iqScout, P.iqCrashRead).
 'use strict';
 
 const IQ_TRAITS = {
