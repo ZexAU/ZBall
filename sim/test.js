@@ -9,6 +9,9 @@
 //   7. The L2 defensive stance: a sideways stick slides round the ball handler at the same distance, square to them
 //      and no faster than a slide; without L2, with R2 or with the slider at 0 the same stick runs off in a line.
 //      Far from the handler, or once they are by you, L2 runs at full speed.
+//   8. The pivot foot (src/pivot.js): with a dead ball one foot stays planted and the body within a stride of it; the
+//      gather steps, the crossover limit, the L2 reverse pivot and the travel for lifting the foot.
+//   9. Bots obey the same footwork over whole games.
 'use strict';
 const { runMatch } = require('./match');
 const { runInWorkers } = require('./pool');
@@ -96,6 +99,96 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       [r.plain, r.r2, r.off].every(q => q.Rmax > 4 && q.open && q.sweep < 100));
     check('L2 far from the ball handler (' + f(r.far.R0) + ' m) or beaten runs at full speed (' + f(r.far.spMax) + ' and ' + f(r.beaten.spMax) + ' m/s)', r.far.spMax > 5.2 && r.far.open && r.beaten.spMax > 5.2);
     check('perimeter defence 99 slides quicker than 50, and still slower than a run (' + f(r.l299.spMax) + ' against ' + f(r.l2.spMax) + ' m/s)', r.l299.spMax > r.l2.spMax + 0.2 && r.l299.spMax < 5.5 && !r.l299.open);
+  }
+  // 8. The pivot foot (src/pivot.js): half court against a defender standing still, no pokes, no 5-second count.
+  {
+    const g = await createContext({ seed: 5, log: false });
+    const r = JSON.parse(g.run(`(function () {
+      const D = window.__demo, out = {};
+      const stick = (wx, wz) => { const yaw = D.camYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx, x = wx * rx + wz * rz, y = wx * fx + wz * fz, l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+      const putDef = (x, z) => { const y = defBody.translation().y; defBody.setTranslation({ x, y, z }, true); defBody.setNextKinematicTranslation({ x, y, z }); };
+      const pos = () => playerBody.translation(), right = () => ({ x: -Math.cos(pl.yaw), z: Math.sin(pl.yaw) });
+      // push the stick a world direction for n steps; track the planted foot and how far the body gets from it
+      const push = (wx, wz, n, hold) => {
+        const st = stick(wx, wz), f0 = ctl.pivot && ctl.pivot.foot ? { x: ctl.pivot.x, z: ctl.pivot.z } : null, p0 = { x: pos().x, z: pos().z };
+        let far = 0, near = 9, moved = 0, cross = -9, sp = 0, travel = 0, q = p0;
+        for (let i = 0; i < n; i++) {
+          D.sim(1, st[0], st[1], null, hold);
+          const pv = ctl.pivot; if (!pv || !pv.foot) continue;
+          const p = pos(), r = right(), d = Math.hypot(p.x - pv.x, p.z - pv.z);
+          far = Math.max(far, d); near = Math.min(near, d); cross = Math.max(cross, ((p.x - pv.x) * r.x + (p.z - pv.z) * r.z) * pv.foot);
+          if (f0) moved = Math.max(moved, Math.hypot(pv.x - f0.x, pv.z - f0.z));
+          sp = Math.max(sp, Math.hypot(p.x - q.x, p.z - q.z) * P.hz); q = { x: p.x, z: p.z }; travel = Math.max(travel, Math.hypot(p.x - p0.x, p.z - p0.z));
+        }
+        return { far, near, moved, cross, sp, travel, foot: ctl.pivot ? ctl.pivot.foot : null, state: ctl.state, dead: ctl.dead };
+      };
+      const start = () => { D.mateSetOn(false, true); D.defSetOn(true, true); P.defSpeed = 0; P.defJumps = 'never'; P.defPokeReach = 0; P.pickupCrowd = -0.01; P.oppBot = false; P.rulesMode = 'half'; P.gameMinutes = 4; P.closeGuard = 0;
+        D.rulesStart(); D.sim(30, 0, 0); putDef(12, 6); D.sim(10, 0, 0); };
+      const jumpStop = () => { const st = stick(0, 1); D.sim(80, st[0], st[1]); pl.jumpBuf = 0.12; D.sim(150, 0, 0); };
+      out.max = pivotMax(); out.crossMax = P.pivotCross * plScale();
+      // A. jump stop: both feet down, either may be the pivot. A step to the right leaves the left foot down.
+      start(); jumpStop();
+      out.bothDown = !!ctl.pivot && ctl.pivot.foot === 0 && ctl.dead;
+      { const r = right(); out.stepRight = push(r.x, r.z, 60); }
+      { const p = pos(), pv = ctl.pivot; out.backLeft = push(pv.x - p.x, pv.z - p.z, 200); }     // back across the planted foot, as far as it goes
+      out.rest = push(0, 0, 60);                                                                   // stick let go: the body stays where the step put it
+      // B. guarded and square (hips on the basket): the body can't get past its own pivot foot by more than a crossover
+      // step. L2 turns the back to the defender: the body swings round the planted foot, which stays.
+      { const p = pos(), H = goalFor(p.x), l = Math.hypot(H.x - p.x, H.z - p.z); putDef(p.x + (H.x - p.x) / l * 1.3, p.z + (H.z - p.z) / l * 1.3); D.sim(60, 0, 0); }
+      out.stance = stance.mode;
+      { const y0 = pl.yaw, p0 = { x: pos().x, z: pos().z }; out.protect = push(0, 0, 120, { protect: true }); out.protectTurn = angDeg(pl.yaw - y0);
+        out.protectBack = push(0, 0, 120); out.protectHome = Math.hypot(pos().x - p0.x, pos().z - p0.z); }
+      { const r = right(), f = ctl.pivot.foot; out.across = push(r.x * f, r.z * f, 150); out.acrossYawOff = angDeg(stance.focusYaw - pl.yaw); }
+      // C. lifting the pivot foot: a jump that comes down with the ball is a travel
+      { const v0 = rules.box.home.tovViol; pl.jumpBuf = 0.12; D.sim(150, 0, 0); out.travel = rules.box.home.tovViol - v0; }
+      // D. picked up on the move: the stick steers one more step, the foot it lands on is the pivot, the next step stops
+      start();
+      { const st = stick(0, 1); D.sim(120, st[0], st[1]); const p0 = { x: pos().x, z: pos().z }, v0 = Math.hypot(pl.vx, pl.vz); setState('held', 'test: picked up on the move');
+        let first = 0, steps = 0, atFirst = null;
+        for (let i = 0; i < 240 && !ctl.pivot; i++) { D.sim(1, st[0], st[1]); steps++; if (!first && ctl.gather && ctl.gather.first) { first = ctl.gather.first; atFirst = Math.hypot(pos().x - p0.x, pos().z - p0.z); } }
+        const p = pos(), pv = ctl.pivot;
+        out.gather = { v0, first, foot: pv ? pv.foot : null, steps, atFirst, stopAt: Math.hypot(p.x - p0.x, p.z - p0.z), toFoot: pv ? Math.hypot(p.x - pv.x, p.z - pv.z) : -1, stepLen: stepLength(v0) };
+        out.gatherThen = push(0, 1, 200); }
+      // E. the fixed choice: both feet down always pivots on the right foot
+      P.pivotFootPick = 'right'; start(); jumpStop(); out.fixed = ctl.pivot ? ctl.pivot.foot : null; P.pivotFootPick = 'auto';
+      return JSON.stringify(out);
+    })()`));
+    const f = x => x.toFixed(2), eps = 1e-6, held = q => q.state === 'held' && q.dead; if (process.env.PIVOT_DEBUG) console.log(r);
+    check('pivot: a jump stop leaves both feet down, and a step to the right plants the left foot (body ' + f(r.stepRight.far) + ' m from it, stride ' + f(r.max) + ' m)',
+      r.bothDown && r.stepRight.foot === -1 && held(r.stepRight) && r.stepRight.far > r.max - 0.02 && r.stepRight.far <= r.max + eps);
+    check('pivot: the planted foot never moves and the body stays within a stride of it (' + f(r.backLeft.near) + ' to ' + f(r.backLeft.far) + ' m, top ' + f(r.backLeft.sp) + ' m/s), never dribbling again',
+      [r.stepRight, r.backLeft, r.rest, r.across, r.protect, r.protectBack].every(q => q.moved < eps && q.far <= r.max + eps && q.near >= 0.1 - 1e-3 && held(q)) && r.backLeft.sp <= 2.2 + 0.05 && r.rest.travel < 0.02);
+    check('pivot: guarded and square, the body gets ' + f(r.across.cross) + ' m across its own pivot foot (a crossover step, ' + f(r.crossMax) + ' m) and no further',
+      r.stance === 'square' && r.across.cross <= r.crossMax + 1e-3 && r.across.cross > r.crossMax - 0.03 && r.acrossYawOff < 5);
+    check('pivot: L2 turns the back to the defender (' + r.protectTurn.toFixed(0) + '°) round the planted foot: the body swings ' + f(r.protect.travel) + ' m at ' + f(r.protect.sp) + ' m/s at most, and back when L2 is let go',
+      r.protectTurn > 120 && r.protect.travel > 0.15 && r.protect.sp <= 2.2 + 0.05 && r.protectHome < 0.03);
+    check('pivot: jumping off the pivot foot and landing with the ball is a travel', r.travel === 1);
+    check('pivot: picked up at ' + f(r.gather.v0) + ' m/s, the stick steers one more step (' + f(r.gather.atFirst) + ' m), that foot is the pivot, and the feet stop ' + f(r.gather.stopAt - r.gather.atFirst) + ' m on',
+      r.gather.first !== 0 && r.gather.foot === r.gather.first && r.gather.atFirst <= r.gather.stepLen + 0.05 && r.gather.stopAt - r.gather.atFirst < 0.6 && r.gather.toFoot <= r.max + eps &&
+      r.gatherThen.moved < eps && r.gatherThen.far <= r.max + eps && held(r.gatherThen));
+    check('pivot: with the pivot foot fixed to the right in the panel, a jump stop pivots on the right foot', r.fixed === 1);
+  }
+  // 9. Bots obey the same footwork: over bot games, a body with a planted pivot foot is never further than a stride from
+  // it, and the foot never moves until the ball is gone.
+  {
+    const { Sim } = require('./sim'), { BotController } = require('./controllers');
+    let n = 0, bad = 0, worst = 0, pivots = 0, travels = 0;
+    for (const seed of [11, 12, 13]) {
+      const sim = await Sim.create({ seed, settings: { rulesMode: 'half', gameMinutes: 2, mateOn: false }, log: false });
+      sim.run(`(() => { const step = stepPlayer, w = window.__pv = { n: 0, bad: 0, worst: 0, pivots: 0, last: null, x: 0, z: 0 };
+        stepPlayer = function (dt) {
+          const pv = deadBall() && pl.grounded && ctl.pivot && ctl.pivot.foot ? ctl.pivot : null;
+          if (pv) { const p = playerBody.translation(), d = Math.hypot(p.x - pv.x, p.z - pv.z) - pivotMax();
+            if (pv !== w.last) { w.pivots++; w.last = pv; w.x = pv.x; w.z = pv.z; }
+            w.n++; w.worst = Math.max(w.worst, d); if (d > 1e-3 || pv.x !== w.x || pv.z !== w.z) w.bad++; }
+          return step(dt);
+        }; })()`);
+      sim.setController('home', new BotController({ name: 'Home bot' })); sim.setController('away', new BotController({ name: 'Away bot' }));
+      const a = sim.api; while (a.rules.phase !== 'over' && a.time() < 600) sim.step(12);
+      const w = JSON.parse(sim.run('JSON.stringify(window.__pv)'));
+      n += w.n; bad += w.bad; worst = Math.max(worst, w.worst); pivots += w.pivots; travels += a.rules.box.home.tovViol + a.rules.box.away.tovViol;
+    }
+    check('bots: ' + pivots + ' pivots over 3 games (' + n + ' steps on a planted foot), never past the stride (worst ' + (worst * 1000).toFixed(1) + ' mm over), ' + travels + ' violations', pivots > 0 && bad === 0);
   }
   if (!ok) process.exitCode = 1;
 })();
