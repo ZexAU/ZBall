@@ -232,7 +232,7 @@ function stepDefender(dt) {
   if (P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && def.grounded && def.pokeCd <= 0) {
     const b = ballBody.translation(), dx = b.x - t.x, dz = b.z - t.z, d = Math.hypot(dx, dz);
     // the protect stance (L2) can shield the ball with the body (poke clock stops) or just make the poke slower
-    const guard = pokeGuard(t.x, t.z, b), expose = moveExposeMult(), need = P.defPokeTime * guard.timeMult * expose;
+    const guard = pokeGuard(t.x, t.z, b), expose = moveExposeMult(), need = (simTime < (def.swipeUntil ?? -1) ? P.botStealStrike : P.defPokeTime) * guard.timeMult * expose;   // a swipe a bot has gone for lands faster than the automatic poke
     if (guard.shielded !== !!def.shieldLogged && d <= P.defPokeReach) { def.shieldLogged = guard.shielded; log('DEFEND', guard.shielded ? 'Poke shielded: your body is between the defender and the ball (' + guard.gap.toFixed(2) + ' m from the line), the poke clock stops' : 'Ball no longer shielded by the body'); }
     if (d <= P.defPokeReach && b.y < 1.6 && !guard.shielded) {
       if (def.pokeT === 0) def.pokeMin = d;

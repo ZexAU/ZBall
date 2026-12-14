@@ -47,7 +47,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Reach and contact** (`reach.js`, `contact.js`, `defender.js`, `pdefense.js`): shared reach state for rebounds, pokes, blocks;
   weight and strength decide pushes, box-outs, post-ups.
 - **Bots and IQ** (`bot.js`, `botiq.js`, `intercept.js` (loose-ball look-ahead: predicted ball path and earliest intercept; `icIntercept` is reusable), `botprofiles.js`, `teammate.js`): weighted decisions; basketball IQ (22 components, incl. block read: shot selection asks the block model whether this defender would block it; `docs/iq-spec.md`) Rookie to Hall of
-  Fame sets difficulty; tendencies tuned from sim games (`docs/bot-tuning.md`).
+  Fame sets difficulty; tendencies tuned from sim games (`docs/bot-tuning.md`). A bot defender reaches for a dribble that is out on its side (`reachIn`, `botSteal*` sliders): that is where bot steals come from.
 - **Rules** (`rules.js`, `fouls.js`): possessions, shot clock, fouls, pivot/travel, dead ball, out of bounds. Runs inside the
   physics step so browser and headless sim play identically.
 - **Online** (`net.js`, `docs/online.md`): PeerJS/WebRTC, host-authoritative. Anything that changes game state must be
