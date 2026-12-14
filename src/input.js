@@ -7,7 +7,7 @@
    move: {x: right, y: forward}, length 0..1 (analog)
    ============================================================ */
 const keys = new Set();
-const LOGKEYS = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','Space','KeyR','KeyT','KeyC','KeyQ','KeyE','KeyV','KeyH','KeyL','KeyF','KeyG','KeyB','KeyJ','KeyK','KeyZ','KeyX']);
+const LOGKEYS = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyR','KeyT','KeyC','KeyQ','KeyE','KeyV','KeyH','KeyL','KeyF','KeyG','KeyB','KeyJ','KeyK','KeyZ','KeyX']);
 const pressed = new Set();
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('.lil-gui, #logp')) return;
@@ -27,8 +27,6 @@ const keyboardSource = {
     let y = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
     const m = Math.hypot(x, y);
     if (m > 1) { x /= m; y /= m; }
-    const walk = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    if (walk) { x *= P.walkFraction; y *= P.walkFraction; }
     return { x, y, sprint: keys.has('KeyZ'), protect: keys.has('KeyX'), jump: pressed.has('Space'), reset: pressed.has('KeyR'), shoot: pressed.has('KeyF'), pass: pressed.has('KeyG'), bounce: pressed.has('KeyB'), lob: pressed.has('KeyJ'), active: m > 0 || pressed.size > 0 };
   }
 };
