@@ -64,7 +64,17 @@ function requestFinish(kind) {
 function finishBallPos(pd) {
   const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), h = plAnchor('hold', p, pl.yaw), T = pd.T;
   const wy = easeIO(s / 0.8), wh = easeIO((s - 0.45) / 0.55);
-  return { x: h.x + (T.x - h.x) * wh, y: h.y + (T.y - h.y) * wy, z: h.z + (T.z - h.z) * wh, s };
+  return finishInReach(pd, { x: h.x + (T.x - h.x) * wh, y: h.y + (T.y - h.y) * wy, z: h.z + (T.z - h.z) * wh }, s);
+}
+// The ball never goes further than your hand can carry it: the palm (on top of and behind the ball for a dunk, under it
+// for a layup) stays inside the arm envelope of src/reach.js, the same limit every catch and rebound uses. A rim out of
+// reach is not reached by the carry; the slam or the release takes it from where your hand topped out.
+function finishInReach(pd, q, s) {
+  const r = P.ballRadius, fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw), dunk = pd.finish === 'dunk';
+  const off = dunk ? { x: -fx * r * 0.6, y: r * 0.7, z: -fz * r * 0.6 } : { x: -fx * r * 0.45, y: -r * 0.9, z: -fz * r * 0.45 };   // ball to palm, as playerHandPos draws it
+  const b = reachBody('you'), palm = { x: q.x + off.x, y: q.y + off.y, z: q.z + off.z }, e = reachEnvelope(b, palm);
+  const c = reachClamp(reachShoulders(b)[e.side], palm, reachArm(b));
+  return { x: c.x - off.x, y: c.y - off.y, z: c.z - off.z, s };
 }
 function stepFinish() {
   const pd = ctl.pending;
