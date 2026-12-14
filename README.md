@@ -227,6 +227,12 @@ the Defender folder of the panel. Each decision is written to the session log un
   defender forward step by step and decides whether the ball meets the raised arm. That decision
   is final and logged before it happens. A block lands on exactly the predicted step as a real
   bounce off the moving palm, which faces the shooter tilted down by `defSwatAngle`.
+- **Presence: length and closeouts.** A long defender's raised hand gets further out: `defArmLean` for an average wing
+  (wingspan 8 cm over height) plus `presenceLength` x the rest of the wingspan over height, for contests and blocks alike.
+  A defender coming at the shooter at release contests up to `presenceCloseout` (20%) more at `presenceCloseFull` (4 m/s),
+  times 0.4 + 0.6 x perimeter defence (`defPerim`) / 99. It is their real speed, so a hard closeout is also a step to
+  drive past. The contest's rating part uses the better of the block and perimeter defence ratings. The contest log line
+  shows both.
 - **Block read and quick rise** (`blockLaunch()`). A defender reads a shot `blockReadSlow` (0.28 s) after its motion
   starts at block rating 0, down to `blockReadFast` (0.12 s, an elite blocker reading the gather) at 99. A block jump that
   leaves later than its read, while the ball is still in the shooter's hands (your late Cross, or a slow bot), rises

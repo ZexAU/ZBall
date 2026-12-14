@@ -318,6 +318,9 @@ const DEFAULTS = {
   blockReadFast: 0.12,  // s for a block-99 defender (an elite shot blocker reading the gather)
   blockCatchUp: 1,      // share of a late block jump's lost time (after its read, before the release) the quick rise wins back (0 = off)
   blockTakeoffMax: 4.4, // m/s: the quick rise never leaves the floor faster than this (an elite 1.0 m vertical)
+  presenceCloseout: 0.2,  // a defender closing out at presenceCloseFull at release contests this much more (x perimeter share 0.4..1)
+  presenceCloseFull: 4,   // m/s toward the shooter at release that counts as a full closeout
+  presenceLength: 1,      // m of hand reach out per m of wingspan over height beyond an average wing's 8 cm (0 = length ignored)
   defJumps: 'auto',     // auto: jumps at shots within defBlockRange | always | never (hand up, stays down)
   defArmLean: 0.35,     // m the raised hand reaches out in front of the body
   defVertical: 0.7,     // m defender jump height
