@@ -167,6 +167,8 @@ M9. **Play is for playing; watching is its own mode.** Nothing in Play, Quick Ga
 mentions watching bots. Watch has its own entry, its own settings, and its own pause menu. A bot game also runs *behind*
 the main menu (§7.0), as a backdrop and a shortcut, and is never part of a setup flow.
 
+M10. **Menus are plain (CJ, 14 Dec).** A sub menu is its title and its rows. No hotkey hint bar, no Back row, no section header that repeats the screen's title, no helper text that restates the row. Mobile does not drive menu design until virtual buttons exist. Every new screen follows this.
+
 M8. **Every screen can be left.** Circle/Esc goes back one level, always; the footer shows what each button does *right
 now*; a screen never has a state with no way out (a closed lobby, a failed connection).
 
@@ -395,8 +397,7 @@ separate topic, not this spec.)
 (the Start button on Setup; Resume on pause). Going back **restores focus to the row you left**. Disabled rows are
 focusable so their reason can be read. A screen never traps focus; Circle always leaves.
 
-**Footer legend.** Always shows the buttons that act *on the focused row right now*, with the real button names for the
-device last used (pad glyphs vs keys).
+**No footer legend, no Back row (CJ, 14 Dec).** Menus show no hotkey bar and no "‹ Back" row: the buttons are system-default inputs and Circle/Esc always goes back. Touch users get a Menu/close control only when virtual buttons exist (not planned).
 
 **Online.** Pause works as in §7.11. Menu input from a human never reaches another human's game.
 
@@ -447,5 +448,6 @@ Not part of this PR. Suggested order so the rework is one coherent thread, not f
 6. Background game and Watch live shortcut (small; Watch mode exists today, and this moves it out of Play first).
 
 ## Change log
+- 2026-12-14 (CJ): style rule M10: no footer legend, no Back row, no redundant headers.
 - 2026-12-14 (later): Watch Bots moved out of Play into its own entry; background bot game behind the main menu with a Watch live shortcut (§7.0, M9, R11, audit #21, Q9).
 - 2026-12-14: first draft (audit, research, model, screens, validity matrix).

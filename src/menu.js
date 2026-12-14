@@ -215,8 +215,8 @@ setupFix();
 // The rules rows: the pause menu's live ones (flow false) and the Rules pill's draft ones (flow true). Only contexts the table
 // allows show them (Practice has no rules), and Their possessions only in a 1v1.
 const rulesRows = flow => {
-  if (!flow) return [{ section: 'Rules' }, menuRow('Rules'), menuRow('Game length'), menuRow('Shot clock'), menuRow('Fouls'), menuRow('Pause after a make'), menuRow('Opponent\'s ball')];
-  const out = [{ section: 'Rules' },
+  if (!flow) return [menuRow('Rules'), menuRow('Game length'), menuRow('Shot clock'), menuRow('Fouls'), menuRow('Pause after a make'), menuRow('Opponent\'s ball')];
+  const out = [
     { mid: 'rules', label: 'Court', get: () => setup.court, opts: [['half', 'Half court'], ['full', 'Full court']], set: v => { setup.court = v; },
       desc: () => ({ half: 'One basket. Check the ball at the top after every make and turnover.', full: 'Both baskets, inbounds after makes and turnovers.' })[setup.court] },
     ...['Game length', 'Shot clock', 'Fouls', 'Pause after a make'].map(l => tagged('rules', withOff(l, () => false)))];
@@ -251,7 +251,6 @@ function titleOnline(how) {
 }
 // Online lives here and nowhere in Play (menu-spec M2). The lobby thread replaces these two rows with the lobby screens.
 const multiplayerRows = () => [
-  { section: 'Online' },
   { label: 'Host a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('host'), desc: () => 'Open a room and send the code to a friend. In the panel you pick whether they play on your team or against you.' },
   { label: 'Join a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('join'), desc: () => 'Type the room code your friend sent. The host has the settings.' },
 ];
@@ -326,7 +325,7 @@ const gameMenu = (() => {
     const names = subs.map(s => s.row.name || s.row.label);
     const head = typeof r.head === 'function' ? r.head() : r.head;
     const here = head || (title ? 'Main menu' : 'Pause') + '  ›  ' + names.join('  ›  ');
-    return [{ section: () => here + (r.crumb ? '  ·  ' + r.crumb() : '') }, { label: '‹ Back', action: leaveSub, desc: () => 'Back to ' + (subs.length > 1 ? subs[subs.length - 2].row.name || subs[subs.length - 2].row.label : title ? 'the main menu' : 'the pause menu') + '.' }].concat(base);
+    return [{ section: () => here + (r.crumb ? '  ·  ' + r.crumb() : '') }].concat(base);
   };
   function enterSub(r) {
     subs.push({ rows, items, sel, row: r, cust });
@@ -335,7 +334,7 @@ const gameMenu = (() => {
     if (cust) { cust.setOpenRules(() => enterSub({ label: 'Rules', name: 'Rules', head: 'Rules', sub: rulesPillRows })); setRows([]); sel = 0; log('MENU', 'Opened ' + r.label); render(); return; }
     setRows(screenRows(r));
     const f = items.findIndex(x => x.focus);
-    sel = f >= 0 ? f : Math.min(1, items.length - 1);
+    sel = f >= 0 ? f : 0;
     log('MENU', 'Opened ' + r.label); list.scrollTop = 0; render();
   }
   // a row that changes which rows the screen has (rebuild: true) rebuilds it, keeping the focus on the same row

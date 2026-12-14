@@ -219,3 +219,4 @@ body.live-watch #netbtn{display:none}
 #menu .bpanel{border:2px solid #ff7a2f;border-radius:6px;padding:4px}
 #menu .prow{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:0 10px;border-radius:4px;font-size:18px;cursor:pointer}
 #menu .prow.sel{background:#1d3537}#menu .prow b{color:#ffb27f}
+#menu footer{display:none}
