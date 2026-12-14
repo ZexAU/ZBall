@@ -2,6 +2,7 @@
 'use strict';
 
 function stepPhysics(dt) {
+  stepContact(dt);               // bodies that touch: how they push each other this step (src/contact.js)
   stepPlayer(dt);
   stepReach(dt);                 // who is reaching for the ball, and where their hands are going (src/reach.js)
   stepBallControl(dt);
