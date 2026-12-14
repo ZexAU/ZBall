@@ -9,19 +9,27 @@ permissions:
   contents: read
   pages: write
   id-token: write
+# Queue overlapping deploys instead of cancelling one mid-flight: cancelling left deploy-pages looking for an
+# artifact that its own run had already abandoned ("No artifacts named github-pages"), failing and emailing CJ.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the site
+        run: mkdir _site && cp -r index.html css src _site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Collect the site
-        run: mkdir _site && cp -r index.html css src _site/
-      - uses: actions/upload-pages-artifact@v3
       - id: deploy
         uses: actions/deploy-pages@v4
