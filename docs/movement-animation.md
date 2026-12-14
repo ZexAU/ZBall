@@ -31,6 +31,7 @@ body is, the rig only draws it (see "Ground rules" below).
 - **Stride phase advances with distance, not time** (the "stride wheel"). Feet never skate
   because the phase only moves when the body moves. Stride length grows with speed first, then
   cadence takes over near sprint speed.
+- **Built (anim.js):** each foot is `stance` (locked at a world point, heel rolls up when far behind the hips) or `swing` (eased from its liftoff point to a landing spot predicted from velocity). The stride wheel decides when; a start has a minimum cadence, a stop or turn on the spot finishes the step then steps any foot left out of place back under the hips. Duty drops with speed (flight phase at sprint) and a stance never covers more than 0.58 H.
 - **Feet are planted in world space and solved with IK.** Each foot is either locked to the
   floor or swinging toward a predicted landing spot. The landing spot comes from the velocity at
   touchdown, so it stays right when the player changes direction mid-stride.
