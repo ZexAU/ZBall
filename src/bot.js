@@ -44,7 +44,7 @@ class Bot {
     this.react = opts.react ?? 0.18;
     this.sag = opts.sag ?? P.defSag;
     this.crash = opts.crash ?? 1.8;    // m from the rim it follows its own shot in to
-    this.crashRate = opts.crashRate ?? 0.5;   // share of its shots it follows in (the rest it watches from where it shot)        // m of extra cushion against a drive at 4 m/s toward the rim
+    this.crashRate = opts.crashRate ?? 0.35;   // share of its shots it follows in (the rest it watches from where it shot)        // m of extra cushion against a drive at 4 m/s toward the rim
     this.style = opts.style || 'balanced';
     this.w = BOT_STYLES[this.style] || BOT_STYLES.balanced;
     this.reset();
