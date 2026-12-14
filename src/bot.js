@@ -128,7 +128,7 @@ class Bot {
     if (rules.on && rules.phase === 'ft') return this.freeThrow(inHand);
     if (rules.on && rules.phase !== 'live') { this.choice = null; this.shot = null; this.hist = []; this.thinkT = -1; return BOT_NEUTRAL; }
     // a new possession: size it up for a moment (reads the defender's stance) before the first decision
-    if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; }
+    if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.tempo = this.iq.tempo(); this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; }
     // a shot or finish under way: keep the right stick up for the planned hold, then let go
     if (this.shot) {
       const s = this.shot, held = now - s.t0;
@@ -310,7 +310,7 @@ class Bot {
     {
       // worth what a possession is worth later: about a point early in the clock, less as it runs down
       const base = cleared ? (K.attackBase + K.attackEarly * Math.min(1, clock / 16)) * w.patience : 1.2, stuck = this.choice && this.choice.k === 'attack' && simTime - this.since > K.attackStuckTime ? K.attackStuck : 0;
-      opts.push({ k: 'attack', s: base * w.attack - stuck + (V.dDef < 1.2 ? K.attackClose : 0), f: { base, stuck } });
+      opts.push({ k: 'attack', s: base * w.attack - stuck + (this.tempo || 0) + (V.dDef < 1.2 ? K.attackClose : 0), f: { base, stuck, tempo: this.tempo || 0 } });
     }
     // pass (teammate on the floor): when the defender is tight and the teammate is open, give it up and cut
     if (P.mateOn && ctl.state !== 'mate') {
