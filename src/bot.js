@@ -277,6 +277,15 @@ class Bot {
     }
     if (V.dRim < 4.5 && V.lane < 0.4 && V.speed < 1) opts.push({ k: 'reset', s: 0.75 * w.patience * (clock > 8 ? 1 : 0.4), f: { stuck: 1 } });
     if (!cleared) opts.push({ k: 'reset', s: 2, f: { clear: 1 }, rule: true });
+    // DEAD BALL (the dribble was picked up, src/handling.js): no drive, no spot to go to. Shoot, pass, or hold it on the
+    // pivot (body between the ball and the defender) while the teammate gets open and the closely-guarded count allows
+    if (deadBall()) {
+      const left = P.closeGuard > 0 ? P.closeGuard - rules.closeT : 9, shot = opts.find(o => o.k === 'shoot') || { k: 'shoot', s: sv.ep, f: { ep: sv.ep } };
+      for (let i = opts.length - 1; i >= 0; i--) if (opts[i].k !== 'pass') opts.splice(i, 1);
+      shot.f.dead = 1; shot.s += left < 2 ? 1 : 0; opts.push(shot);
+      if (P.mateOn && left > 2) opts.push({ k: 'hold', s: 0.6 * w.patience, f: { dead: 1, left } });
+      for (const o of opts) o.rule = true;
+    }
     // IQ: decision noise on every judgement call (none at full poise)
     for (const o of opts) if (!o.rule) { const n = iq.noise(); if (n) { o.s += n; o.f.noise = n; } }
     opts.sort((a, b) => b.s - a.s);
@@ -311,6 +320,7 @@ class Bot {
     const k = this.choice ? this.choice.k : 'attack';
     const protect = V.dDef < 1.25 && k !== 'shoot';
     if (k === 'shoot') return this.startShot(V, false);
+    if (k === 'hold') { const t = defBody.translation(), m = botStick(V.p.x - t.x, V.p.z - t.z); return { ...BOT_NEUTRAL, x: m.x * 0.5, y: m.y * 0.5, protect: true }; }
     if (k === 'pass') {
       this.choice = null; this.giveGo = simTime; this.callT = simTime + 0.5;
       const m = botStick(mate.x - V.p.x, mate.z - V.p.z);
