@@ -6,10 +6,11 @@ sims, open the stats dashboard and the board. It keeps ZBall up to date by itsel
 
 ## Set it up once
 
-1. Press **Win + R**, paste this line and press Enter:
+1. Open PowerShell: right-click the Start button and pick **Terminal** (or **Windows PowerShell**). Paste this line
+   and press Enter:
 
    ```
-   powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/zexau/zball/main/tools/setup-windows.ps1 | iex"
+   irm https://raw.githubusercontent.com/zexau/zball/main/tools/setup-windows.ps1 -OutFile $env:TEMP\zball-setup.ps1; powershell -ExecutionPolicy Bypass -File $env:TEMP\zball-setup.ps1
    ```
 
 2. Say yes if Windows asks for permission to install Git or Node.js.
