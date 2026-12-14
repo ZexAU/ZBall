@@ -296,6 +296,7 @@ const DEFAULTS = {
   iqEgo: 20,            // rating points a shot-IQ-0 bot overrates its own shooting by (scales down with shot IQ)
   iqSelfSpread: 10,     // rating points of random error in a shot-IQ-0 bot's belief about each of its ratings (drawn once per bot)
   iqForce: 1,           // how much a shot-IQ-100 bot drops the bonus for the shot it planned as the contest rises (0: forces it like a shot-IQ-0 bot)
+  iqBlock: 1,           // how much a block-read-100 bot reads of the defender's block (0: never looks, the old bot): it asks the block model whether the ball would meet the hand and shoots less into a sure block
   iqNoise: 0.35,        // spread of the random error a poise-0 bot adds to each option's score (expected points)
   iqReadLag: 0.3,       // s a reads-0 bot sees the defender later than its reaction time
   iqDecideLag: 0.25,    // s of extra decision time for a reads-0 bot

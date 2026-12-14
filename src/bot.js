@@ -55,6 +55,9 @@ const BOT_PARAMS = Object.freeze({
   mixThree: 0.42, mixMid: 0.25, mixRim: 0.33,   // which shot an attack goes looking for (before ratings and style)
   protectDist: 1.25,       // m: protects the dribble (L2) with the defender this close
   contestLead: 0.7,        // m nearer than now it expects the defender to be at the release
+  blockLoss: 0.35,         // a shot it expects to be blocked also costs this much (expected points): the ball is lost, not just missed
+  blockLead: 0.3,          // m nearer than now (from the release point) it expects the defender to be at the release, on top of a closeout it sees
+  blockMargin: 0.04,       // m: the path passing this far clear of the hand still counts partly as a block (the read is not exact)
   dunkRating: 70,          // dunk rating (as it reads its own) it needs before it tries dunks
   blockReach: 1,           // jumps at shots started within this share of the block range
 });
@@ -288,6 +291,35 @@ class Bot {
     // it closes out while the shot loads: expect it about 0.7 m nearer than now (measured against the logged contests)
     return defContestModel({ d: Math.max(DEF_GAP + 0.1, V.dDef - this.k.contestLead - toward * 0.35), ang, handY: defReach(), relY, effort }).c;
   }
+  // BLOCK READ (issue #195): would this shot be blocked? Asks the real block model (src/defender.js defBlockModel) with the
+  // defender's own height, reach, vertical and block rating, from where it expects the defender to be at the release and
+  // whether it jumps (it jumps defReaction after the shot starts when inside defBlockRange). Returns 0..1: the share of a few
+  // timing/distance variations in which the ball's path meets the hand (a near miss counts part). 0 when there is no defender.
+  blockHere(V, toward = 0) {
+    if (!def.on || !V.q || V.dRim <= P.layupRange) return 0;
+    const pp = playerBody.translation(), t = defBody.translation(), R = shooterRelease(pl), hold = Math.max(0.05, R.fill * R.at);
+    // where the ball leaves the hand: the shooting pocket, plus the hop (a jump shot releases a share P.shotReleaseAt of the way up)
+    const hv = P.jumpSpeed * Math.sqrt(P.shotJumpScale), ht = P.shotReleaseAt * hv / P.gravity, a = plAnchor('shoot', pp, pl.yaw);
+    const from = { x: a.x, y: a.y + hv * ht - 0.5 * P.gravity * ht * ht, z: a.z };
+    // the planned aim (rim centre, a hair long): not basketAim, which draws the shot's random spread and eats the meter's result
+    const H = goalFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1, aim = { x: H.x + hx / hl * P.shotAimDepth, y: H.y, z: H.z + hz / hl * P.shotAimDepth }, v = shotVelocity(from, aim, { x: 0, y: 0, z: 0 }).v;
+    // where the defender will be at the release, measured from the release point like the block check does: on the line from
+    // there to it now, closing out by blockLead (a bot defender tracks the handler and arrives about a third of a metre nearer
+    // by the release, further for a closeout it can already be seen making), facing as now
+    const dx0 = t.x - a.x, dz0 = t.z - a.z, d00 = Math.hypot(dx0, dz0) || 1, ux = dx0 / d00, uz = dz0 / d00;
+    const dR = Math.max(DEF_GAP + 0.05, d00 - this.k.blockLead - toward * 0.35), yaw = def.yaw;
+    let sum = 0, n = 0;
+    for (const [dd, dt] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.07], [0, -0.07]]) {
+      const d = Math.max(DEF_GAP + 0.05, dR + dd);   // it jumps if the shot starts inside its block range, read off where it stands now
+      const jumps = P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d00 <= P.defBlockRange * this.k.blockReach);
+      const jIn = jumps ? P.defReaction + dt - hold : -1;   // s from the release to the take-off (negative: already in the air)
+      let fy = 0, dvy = 0, gr = true, vx = 0, vz = 0;
+      if (jumps && jIn < 0) { const tau = -jIn; dvy = defTakeoff() - P.gravity * tau; fy = defTakeoff() * tau - 0.5 * P.gravity * tau * tau; gr = fy <= 0; if (gr) { fy = 0; dvy = 0; } else { vx = -ux * P.defLunge; vz = -uz * P.defLunge; } }
+      const b = defBlockModel({ from, v, shooter: { x: a.x, z: a.z }, def: { x: a.x + ux * d, z: a.z + uz * d, feetY: fy, vx, vy: dvy, vz, grounded: gr, jumpIn: jumps && jIn >= 0 ? jIn : -1, riseG: 0, yaw } });
+      sum += b.step > 0 ? 1 : Math.max(0, 1 - b.clear / this.k.blockMargin); n++;
+    }
+    return sum / n;
+  }
   // Expected points of a shot from `dist` m with contest c, and the factors behind it.
   shotValue(dist, three, c) {
     // what it believes about its own shooting (IQ: low shot IQ overrates itself)
@@ -314,13 +346,14 @@ class Bot {
     // and one closing out fast will be on you by the release: where it will be after the shot's hold time
     const tn = defBody.translation(), rx = V.p.x - tn.x, rz = V.p.z - tn.z, dNow = def.on ? Math.hypot(rx, rz) : 99;
     const toward = def.on && dNow > 0.01 ? Math.max(0, (def.vx * rx + def.vz * rz) / dNow) : 0, dRel = dNow - toward * 0.45;
+    const blockSeen = iq.blockSeen(this.blockHere(V, this.closeout(V)));
     const smother = iq.smother(dRel < K.smotherDist && V.dRim > P.layupRange ? K.smother : 1);
     // shot IQ: a smart shooter doesn't force the shot it planned over a hand: the bonus fades with the contest it sees
     const kind = V.three ? 'three' : V.dRim < P.closeRange ? 'rim' : 'mid', fits = !this.plan || this.plan === kind ? 1 + K.planBonus * iq.planBonus(c, this.iqForce) : K.planMiss;
     // a long two (a step inside the arc) is the worst shot on the floor: worth stepping back for while the clock allows
     const longTwo = iq.longTwo(!V.three && V.dRim > K.longTwoDist && clock > K.longTwoClock ? K.longTwo : 1);
     const deep = K.deepCost ? K.deepCost * Math.max(0, V.dRim - K.deepDist) : 0;
-    if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled * fits * smother * longTwo + urgency * smother - deep, f: { ep: sv.ep, make: sv.p, green: sv.pGreen, contest: c, plan: fits, smothered: smother, clock: urgency, ...(deep ? { deep } : {}) } });
+    if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled * fits * smother * longTwo * (1 - blockSeen) + urgency * smother - deep - K.blockLoss * blockSeen, f: { ep: sv.ep, block: blockSeen, make: sv.p, green: sv.pGreen, contest: c, plan: fits, smothered: smother, clock: urgency, ...(deep ? { deep } : {}) } });
     if (cleared) {
       // drive: a finish at the rim, worth more the more open the lane; long drives cost a little
       const fin = this.shotValue(1.0, false, V.lane > 0.6 ? 0.25 : 0.7);
@@ -462,6 +495,7 @@ class Bot {
     const mv = finish ? botStick(V.ux, V.uz) : { x: 0, y: 0 };
     this.shot = { t0: simTime, hold, sprint: dunk, x: mv.x, y: mv.y };
     log('BOT', this.name + ': ' + (dunk ? 'dunk' : finish ? 'layup' : (V.three ? 'three' : 'two') + ' from ' + V.dRim.toFixed(1) + ' m, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)'));
+    if (!finish) log('BOT', this.name + ': block read ' + this.blockHere(V, this.closeout(V)).toFixed(2));
     this.choice = null;
     return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 }, sprint: dunk, x: mv.x, y: mv.y };
   }
