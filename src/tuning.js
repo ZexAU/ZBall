@@ -267,6 +267,7 @@ const DEFAULTS = {
   shotClock: 24,        // s to get a shot off that hits the rim (0 = no shot clock)
   shotClockOreb: 14,    // s the shot clock resets to after an offensive rebound off the rim (if it shows less)
   deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
+  makePause: 2.0,       // s the ball is dead after a made basket or last free throw (at least deadBall): the moment lands before the next possession; clocks stay stopped
   deadDribble: true,    // rules on: a picked-up dribble is dead (no dribbling again: pass, shoot or pivot; src/handling.js)
   pivotRadius: 0.45,    // m: with a dead ball the feet stay within this of the pivot spot (more would be a travel)
   pickupCrowd: 0.3,     // m past the defender's body (its low hands): a dribble that bounces this close to it is picked up (forced pick-up; -0.01 = off)

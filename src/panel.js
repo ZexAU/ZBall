@@ -355,6 +355,7 @@ add(fRu, 'gameMinutes', 1, 48, 1, 'Game length (min)', 'Game clock for one perio
 add(fRu, 'shotClock', 0, 35, 1, 'Shot clock (s)', 'Seconds to get off a shot that hits the rim. 0 switches the shot clock off.');
 add(fRu, 'shotClockOreb', 0, 35, 1, 'Shot clock after offensive rebound (s)', 'After a shot hits the rim and the offence gets it back, the shot clock goes up to this if it shows less (14 in the NBA and FIBA).');
 add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays dead after a make, a turnover or a violation before play restarts.');
+add(fRu, 'makePause', 0, 5, 0.1, 'Pause after a make (s)', 'How long play stops after a made basket before the next possession starts (the game and shot clocks stay stopped). 0 uses the dead ball pause.');
 fRu.add(P, 'deadDribble').name('Dead dribble').onFinishChange(v => { log('TUNE', 'Dead dribble: ' + v); save(); }).domElement.title = 'With rules on, a dribble you pick up is dead: you cannot dribble again (a double dribble), so you pass, shoot or pivot. The stick only moves your feet a pivot step.';
 add(fRu, 'pivotRadius', 0.2, 1, 0.01, 'Pivot step (m)', 'With a dead ball the feet stay this close to the pivot spot. Further would be a travel, so the step stops there.');
 add(fRu, 'pickupCrowd', -0.01, 0.5, 0.01, 'Forced pick-up crowd (m)', 'A dribble that bounces this close to the defender\'s body (past its edge) has no room to come back up: you pick it up. Shield it with the body (L2) or keep it on your far side. Below 0 switches it off.');
