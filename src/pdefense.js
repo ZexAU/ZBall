@@ -89,7 +89,11 @@ function pdefContact(pk) {
   if (lat * s < -P.stealCentre) why = 'ball is on your ' + (s > 0 ? 'left' : 'right') + ' (' + Math.abs(lat).toFixed(2) + ' m)';
   else if (dist > P.stealReach) why = 'ball ' + dist.toFixed(2) + ' m from your hand, reach ' + P.stealReach.toFixed(2) + ' m';
   else if (shielded) why = 'the ' + h.who + '\'s body is between your hand and the ball';
-  if (why) { log('PDEF', 'Poke with the ' + pk.sideName + ' hand: whiff, ' + why); toast('Poke missed'); return; }
+  if (why) {
+    log('PDEF', 'Poke with the ' + pk.sideName + ' hand: whiff, ' + why); toast('Poke missed');
+    if (shielded && foulsOn()) { log('FOUL', 'Your hand went through the ' + h.who + '\'s body to the ball: REACH-IN'); rulesFoul({ by: 'you', on: h.who === 'teammate' ? 'mate' : h.who, kind: 'reach-in', at: { x: h.x, z: h.z } }); }
+    return;
+  }
   const tm = stealTiming(h, simTime), won = tm.exposed;
   log('PDEF', 'Poke with the ' + pk.sideName + ' hand reached the ball (' + dist.toFixed(2) + ' m) while the ' + h.who + ' was ' + tm.why + ', hands ' + P.stealRating + ' vs security ' + h.security + ' ' + (tm.widen >= 0 ? '+' : '') + Math.round(tm.widen * 1000) + ' ms' + (h.protect ? ', protecting' : '') + ': ' + (won ? 'STOLEN, ' + Math.round(tm.margin * 1000) + ' ms inside the window' : 'held on, ' + (tm.margin != null ? Math.round(-tm.margin * 1000) + ' ms outside the window' : 'nothing loose to hit')));
   pdef.lastPoke = { won, margin: tm.margin };

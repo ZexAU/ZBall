@@ -104,8 +104,9 @@ function stepDefender(dt) {
   const t = defBody.translation(), live = defHandler();
   def.pokeCd = Math.max(0, def.pokeCd - dt);
   if (ctl.state !== 'free') def.ghost = false;
-  def.hist.push({ t: simTime, x: live.x, z: live.z, who: live.who });
+  def.hist.push({ t: simTime, x: live.x, z: live.z, who: live.who, bh: ballHandDist() });
   while (def.hist.length > 2 && def.hist[1].t < simTime - 2) def.hist.shift();
+  if (rulesFtLock()) { def.vx = def.vz = def.vy = 0; def.jumpAt = -1; def.pokeT = 0; return; }   // free throws: it waits on the lane
   const seen = defSeen();
   if (seen.who !== def.guarding) { def.guarding = seen.who; log('DEFEND', 'Now guarding ' + (seen.who === 'you' ? 'you' : 'the teammate')); }
 
@@ -134,7 +135,7 @@ function stepDefender(dt) {
     // with the rules on, a loose ball is worth chasing (src/rules.js): it goes for it instead of its guard spot
     // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
     const sw = def.input ? defStickWorld(def.input) : null;
-    const chase = sw ? null : rulesDefChase(), g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : chase || defGuardPoint(seen, defSeenClosing(seen)), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
+    const chase = sw ? null : rulesDefChase(), g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : defAvoid(t, chase || defGuardPoint(seen, defSeenClosing(seen))), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
@@ -191,7 +192,9 @@ function stepDefender(dt) {
     if (d <= P.defPokeReach && b.y < 1.6 && !guard.shielded) {
       if (def.pokeT === 0) def.pokeMin = d;
       def.pokeT += dt; def.pokeMin = Math.min(def.pokeMin, d);
-      if (def.pokeT >= need) {
+      const call = def.pokeT >= need ? defPokeCall() : 'none';   // with fouls on it reads the dribble first (src/fouls.js)
+      if (call === 'reach') { def.pokeT = 0; def.pokeCd = P.defPokeCooldown; }
+      else if (call === 'poke') {
         const s = P.defPokeForce * P.ballMass, l = d || 1;
         log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m' + (guard.timeMult !== 1 ? ', protect stance: ' + guard.timeMult + 'x poke time' : '') + (expose !== 1 ? ', mid ' + MOVES[ctl.move.type].label + ' with handling ' + P.rateHandle + ': ' + expose.toFixed(2) + 'x poke time' : '') + ') -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
         knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke'); rulesTouch('def');
@@ -249,7 +252,7 @@ let shotContest = 0;   // contest of the last released shot, 0..1: what the shot
 // CONTEST at a release point: the live defender's numbers through the contest model. null when there is no defender.
 // line: where the shooter's line to the basket starts (default: the release point; a dunk released over the rim passes its take-off spot)
 function defContestAt(from, line) {
-  if (!def.on) return null;
+  if (!def.on || rulesFtLock()) return null;   // free throws are uncontested
   const t = defBody.translation(), dx = from.x - t.x, dz = from.z - t.z, d = Math.hypot(dx, dz) || 1e-6, L = line || from;
   const H = goalFor(from.x), hx = H.x - L.x, hz = H.z - L.z, hl = Math.hypot(hx, hz) || 1;
   const lx = t.x - L.x, lz = t.z - L.z, ld = Math.hypot(lx, lz) || 1e-6;
@@ -312,7 +315,7 @@ function defBlockModel(i) {
 // that step (defBallContact), as a real bounce off the moving palm; a predicted miss never touches the hand,
 // however close it comes. So the log line written here always matches what happens.
 function defShotReleased(from, v) {
-  if (!def.on) return;
+  if (!def.on || rulesFtLock()) return;
   def.releaseT = simTime; def.blockDone = false; def.sinceRel = 0; def.blockStep = -1;
   const pp = playerBody.translation(), t0 = defBody.translation();
   const b = defBlockModel({ from, v, shooter: { x: pp.x, z: pp.z }, def: { x: t0.x, z: t0.z, feetY: t0.y - FEET, vx: def.vx, vy: def.vy, vz: def.vz, grounded: def.grounded, jumpIn: def.jumpAt >= 0 ? def.jumpAt - simTime : -1, yaw: def.yaw } });

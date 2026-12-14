@@ -9,6 +9,12 @@
 //
 // Transport: WebRTC data channel through PeerJS (loaded from the CDN on first use, with its free signalling server).
 // The page must run outside the claude.ai artifact frame, which blocks WebRTC: see docs/online.md.
+//
+// WHO HAS THE BALL. The full ball handler is the player body (pl: dribble, shoot, pass, finish); the teammate body
+// only moves, catches and passes. So when the teammate catches the ball online, the two bodies swap places (netSwap):
+// whoever caught it is put on the player body with the ball, and the other human takes the teammate body where the
+// passer stood. Colours swap with them, so each of you keeps your colour (host dark blue, friend light blue).
+// net.handler says who is on the player body; the host routes the two pads to match (netPad).
 // Nothing here runs unless someone presses Host or Join, so the offline game and the headless sim are unchanged.
 'use strict';
 
@@ -19,30 +25,76 @@ const net = {
   link: null,             // { send(obj), close() } once connected
   peer: null, code: '', status: 'Offline',
   remote: null,           // host: the guest's latest input { x, z, m, sprint, pass }
-  passSeen: 0,            // host: the guest's Square presses already used
-  passCount: 0,           // guest: Square presses so far (a counter, so a press is never lost or doubled)
+  cnt: {},                // guest: presses so far of each button in NET_EDGES (counters, so a press is never lost or doubled)
   snapT: 0, snapSeq: 0, lastP: '', lastDom: {},
   rx: null, rxPrev: null, rxAt: 0, rxGap: 1 / 30, // guest: last snapshot, its arrival time and the gap between snapshots
   pingT: 0, rtt: null,
+  handler: 'host',        // who is on the player body (the ball handler's body): host | guest
+  seen: {},               // host: the guest's button counters already used
+  hostIn: null,           // host: your pad as a teammate input, while the friend is on the player body
 };
+const NET_EDGES = ['pass', 'jump', 'lob', 'bounce', 'shoot', 'reset'];
+const NET_COL = { host: '#2f5bd3', guest: '#3fb0e0' };
 const netDrivesMate = () => net.role === 'host' && !!net.link && P.mateOn;
+const netSelfPos = () => net.role !== 'off' && (net.role === 'guest') === (net.handler === 'host') ? mateGroup.position : null;   // the body this screen's human plays, when it is the teammate
 
 // HOST: the guest's stick moves the teammate (jog speed, R2 sprints), Square passes to you when they have the ball.
 function netMateStep(dt, hasBall) {
-  const r = net.remote || { x: 0, z: 0, m: 0, sprint: false };
+  const friend = net.handler === 'host', r = (friend ? net.remote : net.hostIn) || { x: 0, z: 0, m: 0, sprint: false };
   const top = r.sprint ? P.sprintSpeed : P.jogSpeed, m = Math.min(1, r.m || 0);
   const tx = m > 0.05 ? r.x * top * m : 0, tz = m > 0.05 ? r.z * top * m : 0, k = 1 - Math.exp(-10 * dt);
   mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
   if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   else if (hasBall) { const pp = playerBody.translation(); mateFace(pp.x, pp.z); }
-  if (r.pass > net.passSeen) {
-    net.passSeen = r.pass;
-    if (hasBall && mate.cooldown <= 0) { log('NET', 'Friend passes to you'); mate.callT = 0; }   // stepMate throws it this step (mateThrow)
-    else if (!hasBall) { toast('Friend: ball!'); log('NET', 'Friend called for the ball'); }
+  const pressed = friend ? netEdge('pass') : !!(r.passEdge);
+  if (pressed) {
+    if (hasBall && mate.cooldown <= 0) { log('NET', (friend ? 'Friend' : 'You') + ' pass from the teammate body'); mate.callT = 0; }   // stepMate throws it this step (mateThrow)
+    else if (!hasBall) { toast(friend ? 'Friend: ball!' : 'Ball!'); log('NET', (friend ? 'Friend' : 'Host') + ' called for the ball'); }
   }
 }
+// host: has the guest pressed this button since we last looked? (counters, so a press is never lost or doubled)
+function netEdge(k) { const r = net.remote; if (!r || !(r[k] > (net.seen[k] || 0))) return false; net.seen[k] = r[k]; return true; }
+// HOST, once a frame: the pad that drives the player body. Yours, unless the friend is on it; then yours drives the
+// teammate (netMateStep) and theirs, turned into a stick for this camera, drives the player.
+function netPad(pad) {
+  if (!(net.role === 'host' && net.link && net.handler === 'guest')) return pad;
+  const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
+  const wx = pad.x * rx + pad.y * fx, wz = pad.x * rz + pad.y * fz, m = Math.hypot(wx, wz);
+  net.hostIn = { x: m > 1e-6 ? wx / m : 0, z: m > 1e-6 ? wz / m : 0, m: Math.min(1, m), sprint: !!pad.sprint, passEdge: !!pad.pass };
+  const r = net.remote || { x: 0, z: 0, m: 0 }, st = botStick(r.x || 0, r.z || 0, Math.min(1, r.m || 0));
+  const out = { x: st.x, y: st.y, sprint: !!r.sprint, protect: !!r.protect, rs: r.rs || { x: 0, y: 0, m: 0 } };
+  for (const k of NET_EDGES) out[k] = netEdge(k);
+  out.reset = false;   // only the host resets the ball
+  return out;
+}
+// Swap the two humans between the player body and the teammate body (see WHO HAS THE BALL above). Called the moment
+// the teammate catches the ball online.
+function netSwap() {
+  const p = playerBody.translation(), m = { x: mate.x, z: mate.z, vx: mate.vx, vz: mate.vz, yaw: mate.yaw };
+  Object.assign(mate, { x: p.x, z: p.z, px: p.x, pz: p.z, vx: pl.vx, vz: pl.vz, yaw: pl.yaw, pyaw: pl.yaw, receiving: false, plan: null, callT: -1, cooldown: 0.6 });
+  mateBody.setTranslation({ x: p.x, y: FEET, z: p.z }, true); mateBody.setNextKinematicTranslation({ x: p.x, y: FEET, z: p.z });
+  playerBody.setTranslation({ x: m.x, y: p.y, z: m.z }, true); playerBody.setNextKinematicTranslation({ x: m.x, y: p.y, z: m.z });
+  pl.vx = m.vx; pl.vz = m.vz; pl.yaw = m.yaw;
+  stickShot.held = false; stickShot.flick = null; stickShot.t0 = null;
+  net.handler = net.handler === 'host' ? 'guest' : 'host';
+  if (net.remote) for (const k of NET_EDGES) net.seen[k] = net.remote[k] || 0;   // presses made on the other body don't carry over
+  // the catcher now holds the ball on the player body (the ball is already in the hands where they stood)
+  if (ctl.state === 'mate') { ctl.state = 'free'; setState('held', 'online: ' + (net.handler === 'guest' ? 'friend' : 'host') + ' caught it, bodies swap'); }
+  ctl.incoming = null;
+  snapPrev();
+  netColours();
+  log('NET', 'Bodies swap: ' + (net.handler === 'guest' ? 'your friend' : 'you') + ' on the ball');
+}
+// colours follow the humans: the host's colour on whichever body the host plays
+function netColours() {
+  const a = NET_COL[net.handler], b = NET_COL[net.handler === 'host' ? 'guest' : 'host'];
+  body.material.color.set(a); skel.you.bones[0].material.color.set(a);
+  mateGroup.children[0].material.color.set(b); skel.mate.bones[0].material.color.set(b);
+}
+// back to the normal game (you on the player body) when the friend leaves
+function netSwapHome() { if (net.handler === 'guest') { if (net.role === 'host') netSwap(); else { net.handler = 'host'; netColours(); } } }
 // the friend's catch intent comes from their stick, like yours: held = keep running, released = set
-const netMateIntent = () => net.remote && net.remote.m > 0.2 ? 'continue' : 'set';
+const netMateIntent = () => { const r = net.handler === 'host' ? net.remote : net.hostIn; return r && r.m > 0.2 ? 'continue' : 'set'; };
 
 /* ---------------- transport ---------------- */
 function netLoadPeer() {
@@ -103,7 +155,7 @@ async function netJoin(code, local) {
   peer.on('error', e => netSetStatus(e.type === 'peer-unavailable' ? 'No room ' + code + ' (check the code)' : 'Network error: ' + (e.type || e.message || e)));
 }
 function netConnected() {
-  net.passSeen = 0; net.passCount = 0; net.remote = null; net.rx = net.rxPrev = null; net.lastP = ''; net.lastDom = {};
+  net.seen = {}; net.cnt = {}; net.remote = null; net.hostIn = null; net.rx = net.rxPrev = null; net.lastP = ''; net.lastDom = {};
   if (net.role === 'host') {
     if (!P.mateOn) mateSetOn(true);
     mate.receiving = false; mate.plan = null; mate.callT = -1;
@@ -116,6 +168,7 @@ function netLost(why) {
   if (net.role === 'off') return;
   log('NET', 'Lost the connection (' + why + ')');
   const was = net.role;
+  netSwapHome();
   net.link = null;
   if (was === 'guest') { net.role = 'off'; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); }
   else { net.remote = null; netSetStatus('Friend left. Room ' + net.code + ' is still open.'); toast('Friend left'); }
@@ -126,6 +179,7 @@ function netLeave(quiet) {
   if (net.local) { try { net.local.close(); } catch (e) {} net.local = null; }
   if (net.peer) { try { net.peer.destroy(); } catch (e) {} net.peer = null; }
   const wasGuest = net.role === 'guest';
+  netSwapHome();
   net.link = null; net.role = 'off'; net.remote = null;
   if (wasGuest) snapPrev();
   if (!quiet) netSetStatus('Offline');
@@ -168,7 +222,7 @@ function netHostTick(dt) {
   if (net.snapT < 1 / 30) return;
   net.snapT = 0;
   const b = ballBody.translation(), q = ballBody.rotation(), p = playerBody.translation(), dfb = defBody.translation();
-  const s = { k: 'snap', n: ++net.snapSeq, t: simTime, b: [b.x, b.y, b.z, q.x, q.y, q.z, q.w], p: [p.x, p.y, p.z], d: [dfb.x, dfb.y, dfb.z], o: {} };
+  const s = { k: 'snap', n: ++net.snapSeq, t: simTime, h: net.handler, b: [b.x, b.y, b.z, q.x, q.y, q.z, q.w], p: [p.x, p.y, p.z], d: [dfb.x, dfb.y, dfb.z], o: {} };
   const objs = NET_OBJS(); for (const k in objs) s.o[k] = netPrims(objs[k]);
   if (net.snapSeq % 30 === 1) { const ps = JSON.stringify(P); if (ps !== net.lastP) { net.lastP = ps; s.P = P; } }
   for (const id of NET_DOM) {
@@ -182,6 +236,13 @@ function netHostTick(dt) {
 function netPing() { const now = performance.now(); if (net.link && now - net.pingT > 1000) { net.pingT = now; net.link.send({ k: 'ping', t: now }); } }
 // GUEST: put the host's state into this copy of the game (no physics step). prev/cur are the blend ends for drawing.
 function netApply(s) {
+  if (s.h && s.h !== net.handler) {               // the bodies swapped: no blending across the jump
+    net.handler = s.h; netColours();
+    mate.x = s.o.mate.x; mate.z = s.o.mate.z; mate.yaw = s.o.mate.yaw;
+    defBody.setTranslation({ x: s.d[0], y: s.d[1], z: s.d[2] }, false); def.yaw = s.o.def.yaw;
+    ballBody.setTranslation({ x: s.b[0], y: s.b[1], z: s.b[2] }, false); playerBody.setTranslation({ x: s.p[0], y: s.p[1], z: s.p[2] }, false);
+    pl.yaw = s.o.pl.yaw; readCur(); prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
+  }
   if (s.P) {
     const mateWas = P.mateOn, defWas = P.defOn;
     Object.assign(P, s.P);
@@ -207,9 +268,10 @@ function netGuestFrame() {
   const inp = gameMenu.filter(input.sample());
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;   // the stick is camera relative: turn it into a court direction
   const wx = inp.x * rx + inp.y * fx, wz = inp.x * rz + inp.y * fz, m = Math.hypot(wx, wz);
-  if (inp.pass) net.passCount++;
+  const c = net.cnt; for (const k of NET_EDGES) if (inp[k]) c[k] = (c[k] || 0) + 1;
   frameInput = { x: inp.x, y: inp.y, sprint: !!inp.sprint, protect: !!inp.protect };
-  if (net.link) { net.link.send({ k: 'in', x: m > 1e-6 ? wx / m : 0, z: m > 1e-6 ? wz / m : 0, m: Math.min(1, m), sprint: !!inp.sprint, pass: net.passCount }); netPing(); }
+  const rs = inp.rs || { x: 0, y: 0, m: 0 };
+  if (net.link) { net.link.send({ k: 'in', x: m > 1e-6 ? wx / m : 0, z: m > 1e-6 ? wz / m : 0, m: Math.min(1, m), sprint: !!inp.sprint, protect: !!inp.protect, rs: { x: rs.x, y: rs.y, m: rs.m }, ...c }); netPing(); }
   if (!net.rx) return 1;
   return Math.min(1, (performance.now() - net.rxAt) / 1000 / net.rxGap);
 }
@@ -229,7 +291,7 @@ if (typeof window.RTCPeerConnection === 'function' && document.body && document.
   document.head.appendChild(css);
   const btn = document.createElement('button'); btn.id = 'netbtn'; btn.type = 'button'; btn.textContent = 'Play online';
   const panel = document.createElement('div'); panel.id = 'netp'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Play online');
-  panel.innerHTML = '<h2>Play online with a friend</h2><p>You host and keep your own player. Your friend joins with the code and plays your teammate (blue). Both of you need a pad. This only works from the downloaded file (zball.html), not the claude.ai link.</p>' +
+  panel.innerHTML = '<h2>Play online with a friend</h2><p>You host, your friend joins with the code, and you play as teammates: whoever has the ball dribbles, shoots and passes as usual. You are dark blue, your friend light blue. Both of you need a pad. This only works from the downloaded file (zball.html), not the claude.ai link.</p>' +
     '<div class="row"><button class="go" id="nethost" type="button">Host a game</button><button id="netleave" type="button">Leave</button></div>' +
     '<div class="code" id="netcode"></div><div class="row"><input id="netin" maxlength="8" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><button class="go" id="netjoin" type="button">Join</button></div>' +
     '<p class="st" id="netst">Offline</p><p id="netrtt"></p>';
@@ -241,7 +303,7 @@ if (typeof window.RTCPeerConnection === 'function' && document.body && document.
   panel.querySelector('#netleave').addEventListener('click', () => { netLeave(); netEls.code.textContent = ''; });
   netEls.inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') panel.querySelector('#netjoin').click(); });
   netEls.inp.addEventListener('keyup', e => e.stopPropagation());
-  setInterval(() => { netEls.rtt.textContent = net.link && net.rtt != null ? 'Round trip ' + Math.round(net.rtt) + ' ms' : ''; btn.textContent = net.link ? (net.role === 'host' ? 'Online: hosting' : 'Online: teammate') : 'Play online'; }, 500);
+  setInterval(() => { netEls.rtt.textContent = net.link && net.rtt != null ? 'Round trip ' + Math.round(net.rtt) + ' ms' : ''; btn.textContent = net.link ? (net.role === 'host' ? 'Online: hosting' : 'Online: joined') : 'Play online'; }, 500);
   addEventListener('beforeunload', () => netLeave(true));
 }
 // test hooks (tools/net-test.js): two tabs of one browser over a BroadcastChannel

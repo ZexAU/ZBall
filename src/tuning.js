@@ -233,6 +233,19 @@ const DEFAULTS = {
   deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
   defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
+  // FOULS (src/fouls.js, rules on only): judged from the bodies, no dice
+  foulsOn: true,        // call fouls with the rules on
+  foulTouch: 0.04,      // m: bodies closer than two body radii plus this are touching
+  foulMinClose: 1.5,    // m/s closing speed at the touch that makes it a foul; slower is incidental contact
+  foulSetTime: 0.3,     // s the defender must hold a legal guarding position before contact for it to count (a charge)
+  foulSetSpeed: 0.5,    // m/s the most a set defender may be moving toward the player (sideways and back are always fine)
+  foulFaceAngle: 90,    // ° a set defender must face the player within this (90: chest or shoulder to them, not the back)
+  defAvoidGap: 0.15,    // m the defender keeps clear of a body it runs round (fouls on): it never runs through you
+  botFoulRoom: 0.9,     // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
+  restrictedArea: 1.22, // m from the rim: a defender inside this arc can't draw a charge
+  reachInHand: 0.15,    // m: a poke landing with the ball this close to your dribble hand hits the hand: a reach-in (0 = no reach-ins)
+  bonusFouls: 5,        // team fouls from which every defensive foul gives two free throws (0 = no bonus)
+  foulOut: 6,           // personal fouls that foul a player out (a substitute comes on; 0 = never)
   mateOn: true,         // the teammate is on the floor (off: 1v1)
   defOn: true,          // one defender guards the ball handler
   defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre

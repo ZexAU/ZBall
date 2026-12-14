@@ -55,8 +55,21 @@ class Bot {
   }
 
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
+  // With fouls on, the ball handler doesn't run into the defender either (a charge): within botFoulRoom it takes the
+  // part of its stick that points into the defender's body out, and slides by instead.
   offence() {
+    const o = this.offenceMove();
+    if (!foulsOn() || !(o.x || o.y)) return o;
+    const p = playerBody.translation(), t = defBody.translation(), hx = t.x - p.x, hz = t.z - p.z, hd = Math.hypot(hx, hz);
+    if (hd >= P.botFoulRoom || hd < 1e-6) return o;
+    const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx, wx = o.x * rx + o.y * fx, wz = o.x * rz + o.y * fz;
+    const into = (wx * hx + wz * hz) / hd; if (into <= 0) return o;
+    const mx = wx - into * hx / hd, mz = wz - into * hz / hd, k = Math.hypot(mx, mz);
+    return { ...o, ...(k > 0.02 ? botStick(mx, mz, k) : { x: 0, y: 0 }) };
+  }
+  offenceMove() {
     const now = simTime, st = ctl.state, inHand = st === 'held' || st === 'dribble';
+    if (rules.on && rules.phase === 'ft') return this.freeThrow(inHand);
     if (rules.on && rules.phase !== 'live') { this.choice = null; this.shot = null; this.hist = []; this.thinkT = -1; return BOT_NEUTRAL; }
     // a new possession: size it up for a moment (reads the defender's stance) before the first decision
     if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; }
@@ -296,6 +309,25 @@ class Bot {
     return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 }, sprint: dunk, x: mv.x, y: mv.y };
   }
 
+  // At the free-throw line (src/fouls.js): a breath, then the right stick for the green's centre plus its timing error.
+  freeThrow(inHand) {
+    const now = simTime;
+    if (this.shot) {
+      const s = this.shot, held = now - s.t0;
+      if (held + 1e-9 < s.hold) return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 } };
+      if (!inHand && !ctl.pending) this.shot = null;
+      return BOT_NEUTRAL;
+    }
+    if (!inHand || ctl.pending || rules.restart) { this.ftAt = -1; return BOT_NEUTRAL; }   // not at the line yet
+    if (!(this.ftAt > 0)) this.ftAt = now + 0.6;
+    if (now < this.ftAt) return BOT_NEUTRAL;
+    this.ftAt = -1;
+    const R = shooterRelease(pl), target = R.fill * R.at, hold = Math.max(0.05, target + botGauss() * this.timingSd);
+    this.shot = { t0: now, hold, sprint: false, x: 0, y: 0 };
+    log('BOT', this.name + ': free throw, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)');
+    return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 } };
+  }
+
   /* ---------------- DEFENCE: drives the defender's body (def.input) ---------------- */
   defence() {
     if (!def.on) return BOT_NEUTRAL;
@@ -313,8 +345,14 @@ class Bot {
       const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4);
       g = gd > DEF_GAP ? { x: lead.x + hx / hd * gd, z: lead.z + hz / hd * gd } : defGuardPoint(lead);
     }
+    g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
     const dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
-    const out = { ...BOT_NEUTRAL, ...(d > 0.05 ? botStick(dx, dz, Math.min(1, d / 0.45)) : {}) };
+    let mx = dx, mz = dz, k = Math.min(1, d / 0.45);
+    { // with fouls on it never steps into the handler up close (that is a blocking foul): it slides and gives ground instead
+      const hx = p.x - t.x, hz = p.z - t.z, hd = Math.hypot(hx, hz), into = d > 1e-6 ? (dx * hx + dz * hz) / (d * (hd || 1)) : 0;
+      if (foulsOn() && hd < P.botFoulRoom && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
+    }
+    const out = { ...BOT_NEUTRAL, ...(d > 0.05 && k > 0.02 ? botStick(mx, mz, k) : {}) };
     // a shot: jump once the reaction time has passed, if it started within block range
     const pd = ctl.pending;
     if (pd && pd.kind === 'shot') {

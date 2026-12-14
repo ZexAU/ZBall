@@ -1,6 +1,6 @@
 // Regression check: loads index.html in headless Chromium, drives the game with a fixed script
 // (walk, dribble, every pass, every shot mode, a poke, test shots, a drop test, the defender, sprint and protect, dunks and layups,
-// a game with the rules on, and the teammate's pass to you on the run) using seeded
+// a game with the rules on, fouls and free throws, and the teammate's pass to you on the run) using seeded
 // randomness, and compares positions, score and the session log with tools/baseline.txt.
 //
 //   npm install            (once)
@@ -154,6 +154,38 @@ const SCRIPT = async () => {
     D.sim(200, 0, 0); D.rules.shot = 1; D.sim(240, 0, 0); snapR('rules: shot clock violation');
     D.P.rulesMode = 'full'; D.rulesStart(); snapR('full court inbound');
     D.rules.game = 0.5; D.sim(240, 0, 0); snapR('rules: final horn');
+    D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+  }
+  // FOULS AND FREE THROWS (src/fouls.js): a charge into a set defender, a dunk on a defender standing in the restricted
+  // area (shooting foul, then two free throws: one green, one early), and slow dribbles into the defender's pokes
+  // (reach-ins) until the bonus gives two more free throws and the defender fouls out
+  if (D.rules && D.rules.pf) {
+    const N = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
+    const R = D.rules, snapF = tag => { snapD(tag); out[out.length - 1] += ' rules ' + R.phase + ' pts ' + R.box.home.pts + '-' + R.box.away.pts + ' pf ' + JSON.stringify(R.pf) + ' box ' + JSON.stringify(R.box.home) + ' away ' + JSON.stringify(R.box.away); };
+    const shoot = steps => { D.control(1, N); D.control(steps, { ...N, rs: { x: 0, y: 1, m: 1 } }); D.control(400, N); };
+    const Hf = D.HOOPS[0], place = (x, z) => { const y = pos().y; D.playerBody.setTranslation({ x, y, z }, true); D.playerBody.setNextKinematicTranslation({ x, y, z }); };
+    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.rulesMode = 'half'; D.P.gameMinutes = 4; D.rulesStart(); D.sim(120, 0, 0);
+    const reachIns = (n, tag) => { for (let k = 0; k < 12 && (R.pf.def || 0) < n && R.phase !== 'ft'; k++) { st = stick(Hf.x - pos().x, 1.5 - pos().z); D.sim(120, st[0] * 0.5, st[1] * 0.5); if (R.phase === 'dead') D.sim(150, 0, 0); } snapF(tag); };
+    const RH = D.P.reachInHand; D.P.reachInHand = 0.6;   // a wide hand: most pokes on this slow dribble land on it
+    reachIns(5, 'fouls: slow dribbles into pokes, reach-ins into the bonus');
+    D.sim(200, 0, 0); shoot(58); snapF('fouls: bonus free throw 1 (green)');
+    D.sim(200, 0, 0); shoot(30); snapF('fouls: bonus free throw 2 (early)');
+    D.sim(200, 0, 0); reachIns(6, 'fouls: sixth foul, the defender fouls out');
+    D.sim(200, 0, 0); shoot(58); D.sim(200, 0, 0); shoot(58); D.sim(200, 0, 0); snapF('fouls: two more free throws');
+    D.P.reachInHand = RH;
+    st = stick(Hf.x - pos().x, Hf.z - pos().z); D.sim(150, st[0], st[1], null, { sprint: true }); snapF('fouls: sprint into the set defender (charge)');
+    D.sim(200, 0, 0);
+    const SP = D.P.defSpeed, DJ = D.P.defJumps; D.P.defSpeed = 0; D.P.defJumps = 'never';
+    place(Hf.x - 5.5, 0.3); D.defBody.setTranslation({ x: Hf.x - 0.9, y: 1.0, z: 0.25 }, true); D.defBody.setNextKinematicTranslation({ x: Hf.x - 0.9, y: 1.0, z: 0.25 }); D.sim(30, 0, 0);
+    let fired = false;
+    for (let i = 0; i < 400; i++) {
+      const p = pos(), s2 = stick(Hf.x - p.x, Hf.z - p.z);
+      if (!fired && Math.hypot(Hf.x - p.x, Hf.z - p.z) < 2.4 && D.pl.grounded && D.ctl.state !== 'free') { D.stickShot.held = true; D.sim(1, s2[0], s2[1], { stickShot: true }, { sprint: true }); D.stickShot.held = false; fired = true; continue; }
+      D.sim(1, fired ? 0 : s2[0], fired ? 0 : s2[1], null, { sprint: true });
+      if (fired && D.ctl.state === 'free' && D.pl.grounded) break;
+    }
+    D.sim(60, 0, 0); D.P.defSpeed = SP; D.P.defJumps = DJ; snapF('fouls: dunk on a defender in the restricted area (shooting foul)');
+    D.sim(200, 0, 0); shoot(58); D.sim(200, 0, 0); if (R.phase === 'ft') shoot(58); D.sim(200, 0, 0); snapF('fouls: and-one or two free throws');
     D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
   }
   // TEAMMATE PASS TO A RUNNER: sprint (and jog) away, across and toward the teammate, call for it, and the pass must
