@@ -98,6 +98,23 @@ function closestOnSeg(p, a, b) {
 }
 // The arm is up from the moment a shot starts until defBlockWindow after release, and for any jump.
 const defArmUp = () => def.on && ((ctl.pending && ctl.pending.kind === 'shot') || simTime - def.releaseT < P.defBlockWindow || !def.grounded);
+/* BLOCK READ AND QUICK RISE (principle 9: a better shot blocker meets the release, within what a body can do).
+   A defender reads a shot blockRead() after its motion starts (the ball handler's shot begins, after the stick's flick window): blockReadSlow (0.28 s, a slow choice reaction; plain visual reactions are about 0.2 to 0.25 s) at block 0 down
+   to blockReadFast (0.12 s: an elite blocker reading the gather, since anticipation cuts experts' response time) at 99.
+   A block jump that leaves later than that while the shot is still in the hands (your late Cross, or a bot's reaction)
+   catches up blockCatchUp of the lost time: the take-off is quicker and the rise brakes harder, so the hands top out
+   when a jump on the read would have. It never goes higher than defVertical and never leaves the floor faster than
+   blockTakeoffMax (4.4 m/s, an elite 1.0 m vertical). A jump on the read (within a step or so), before it, or after the release, is the plain
+   ballistic jump. blockLaunch(s from shot start to take-off, or null) -> { vy, g (rise braking), late, rise, v0 }. */
+const blockRead = () => P.blockReadSlow - (P.blockReadSlow - P.blockReadFast) * Math.max(0, Math.min(99, P.defBlock)) / 99;
+function blockLaunch(sinceStart) {
+  const h = Math.max(0, P.defVertical), g = P.gravity, v0 = Math.sqrt(2 * g * h), plain = { vy: v0, g, late: -9, rise: v0 / g, v0 };
+  if (sinceStart === null || sinceStart === undefined || h <= 0) return plain;
+  const late = sinceStart - blockRead();
+  if (late <= 1.5 / P.hz || P.blockCatchUp <= 0) return { ...plain, late };   // within a physics step of the read: on time
+  const rise = Math.max(v0 / g - late * P.blockCatchUp, 2 * h / Math.max(v0, P.blockTakeoffMax)), vy = 2 * h / rise;
+  return vy <= v0 ? { ...plain, late } : { vy, g: vy * vy / (2 * h), late, rise, v0 };
+}
 const defTakeoff = () => Math.sqrt(2 * P.gravity * Math.max(0, P.defVertical));   // jump height -> take-off speed
 
 function defClamp(got, want) { const tN = simTime * 1000; if (!defClamp.t || tN - defClamp.t > 1000) log('DEFEND', 'Body overlap push: ' + got.toFixed(1) + ' m/s kept to ' + want.toFixed(1) + ' m/s'); defClamp.t = tN; }
@@ -117,7 +134,7 @@ function stepDefender(dt) {
   // SHOT SEEN: decide once per shot whether to jump. The jump comes defReaction after the shot starts.
   const shooting = ctl.pending && ctl.pending.kind === 'shot';
   if (shooting && ctl.pending.start !== def.shotStart) {
-    def.shotStart = ctl.pending.start; def.blockDone = false;
+    def.shotStart = ctl.pending.start; def.shotSeenT = simTime; def.blockDone = false;   // seen: the shot's motion starts (the stick's flick window is before it)
     const pp = playerBody.translation(), d = Math.hypot(pp.x - t.x, pp.z - t.z);
     const jumps = P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d <= P.defBlockRange);
     if (def.input) log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away: the controller decides the jump (Cross)');
@@ -130,8 +147,10 @@ function stepDefender(dt) {
     def.jumpAt = -1;
     if (def.grounded) {
       const pp = playerBody.translation(), dx = pp.x - t.x, dz = pp.z - t.z, d = Math.hypot(dx, dz) || 1;
-      def.vy = defTakeoff(); def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; def.grounded = false; def.jumped = true;
-      log('DEFEND', 'Jumped: ' + def.vy.toFixed(2) + ' m/s up (' + P.defVertical.toFixed(2) + ' m), ' + P.defLunge.toFixed(2) + ' m/s toward the shooter from ' + d.toFixed(2) + ' m, fingertips top out at ' + (defReach() + P.defVertical).toFixed(2) + ' m');
+      const L = blockLaunch(shooting ? simTime - def.shotSeenT : null);
+      def.vy = L.vy; def.riseG = L.g; def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; def.grounded = false; def.jumped = true;
+      log('DEFEND', 'Jumped: ' + def.vy.toFixed(2) + ' m/s up (' + P.defVertical.toFixed(2) + ' m), ' + P.defLunge.toFixed(2) + ' m/s toward the shooter from ' + d.toFixed(2) + ' m, fingertips top out at ' + (defReach() + P.defVertical).toFixed(2) + ' m' +
+        (L.late > 0 ? '; ' + (L.late * 1000).toFixed(0) + ' ms after its read (block ' + P.defBlock + ': ' + (blockRead() * 1000).toFixed(0) + ' ms), quick rise tops out in ' + (L.rise * 1000).toFixed(0) + ' ms instead of ' + (L.v0 / P.gravity * 1000).toFixed(0) : L.late > -1 ? '; on its read (' + (blockRead() * 1000).toFixed(0) + ' ms after the shot\'s motion started)' : ''));
     }
   }
   if (def.grounded && def.vy <= 0) {
@@ -163,9 +182,9 @@ function stepDefender(dt) {
     if (box || post) { const s = sealLimit(t, box ? box.who : 'you', tx, tz); def.wantX = s.vx; def.wantZ = s.vz; }
     const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
     if (el > 0) { const k = Math.min(1, P.defAccel * dt / el); def.vx += ex * k; def.vz += ez * k; }
-    def.vy = 0;
+    def.vy = 0; def.riseG = 0;
   } else {
-    def.vy -= P.gravity * (def.vy < 0 ? P.fallMultiplier : 1) * dt;
+    def.vy -= (def.vy > 0 && def.riseG ? def.riseG : P.gravity * (def.vy < 0 ? P.fallMultiplier : 1)) * dt;
     const pp = playerBody.translation(), nx = t.x + def.vx * dt - pp.x, nz = t.z + def.vz * dt - pp.z;
     if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
     def.wantX = def.vx; def.wantZ = def.vz;
@@ -318,13 +337,13 @@ function defContest(from, line) {
 function defBlockModel(i) {
   const dt = 1 / P.hz, g = P.gravity, r = P.ballRadius, pp = i.shooter, D = i.def, reach = defReach(), hr = defHandR();
   let bx = i.from.x, by = i.from.y, bz = i.from.z, vx = i.v.x, vy = i.v.y, vz = i.v.z;
-  let x = D.x, fy = D.feetY, z = D.z, dvx = D.vx, dvy = D.vy, dvz = D.vz, grounded = D.grounded, jumpIn = D.jumpIn;
+  let x = D.x, fy = D.feetY, z = D.z, dvx = D.vx, dvy = D.vy, dvz = D.vz, grounded = D.grounded, jumpIn = D.jumpIn, riseG = D.riseG || 0;
   const out = { step: -1, clear: 1e9, t: 0, y: 0, peak: fy + reach };
   for (let k = 1; k <= Math.ceil(P.defBlockWindow * P.hz); k++) {
     const tt = k * dt;
-    if (jumpIn >= 0 && tt >= jumpIn && grounded) { const ddx = pp.x - x, ddz = pp.z - z, dd = Math.hypot(ddx, ddz) || 1; dvy = defTakeoff(); dvx = ddx / dd * P.defLunge; dvz = ddz / dd * P.defLunge; grounded = false; jumpIn = -1; }
+    if (jumpIn >= 0 && tt >= jumpIn && grounded) { const ddx = pp.x - x, ddz = pp.z - z, dd = Math.hypot(ddx, ddz) || 1; dvy = defTakeoff(); riseG = 0; dvx = ddx / dd * P.defLunge; dvz = ddz / dd * P.defLunge; grounded = false; jumpIn = -1; }
     if (!grounded) {
-      dvy -= g * (dvy < 0 ? P.fallMultiplier : 1) * dt;
+      dvy -= (dvy > 0 && riseG ? riseG : g * (dvy < 0 ? P.fallMultiplier : 1)) * dt;
       if (Math.hypot(x + dvx * dt - pp.x, z + dvz * dt - pp.z) < DEF_GAP) dvx = dvz = 0;
       x += dvx * dt; z += dvz * dt; fy += dvy * dt;
       if (fy <= 0) { fy = 0; grounded = true; dvy = 0; }
@@ -348,7 +367,7 @@ function defShotReleased(from, v) {
   if (!def.on || rulesFtLock()) return;
   def.releaseT = simTime; def.blockDone = false; def.sinceRel = 0; def.blockStep = -1;
   const pp = playerBody.translation(), t0 = defBody.translation();
-  const b = defBlockModel({ from, v, shooter: { x: pp.x, z: pp.z }, def: { x: t0.x, z: t0.z, feetY: t0.y - FEET, vx: def.vx, vy: def.vy, vz: def.vz, grounded: def.grounded, jumpIn: def.jumpAt >= 0 ? def.jumpAt - simTime : -1, yaw: def.yaw } });
+  const b = defBlockModel({ from, v, shooter: { x: pp.x, z: pp.z }, def: { x: t0.x, z: t0.z, feetY: t0.y - FEET, vx: def.vx, vy: def.vy, vz: def.vz, grounded: def.grounded, jumpIn: def.jumpAt >= 0 ? def.jumpAt - simTime : -1, riseG: def.riseG, yaw: def.yaw } });
   def.blockStep = b.step;
   const d = Math.hypot(from.x - t0.x, from.z - t0.z);
   log('DEFEND', 'Block check: ball leaves ' + from.y.toFixed(2) + ' m high, ' + d.toFixed(2) + ' m from the defender, who is ' + (def.grounded ? (def.jumpAt >= 0 ? 'jumping in ' + ((def.jumpAt - simTime) * 1000).toFixed(0) + ' ms' : 'staying down') : 'in the air') + '; fingertips peak ' + b.peak.toFixed(2) + ' m. ' +

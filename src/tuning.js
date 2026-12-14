@@ -303,6 +303,10 @@ const DEFAULTS = {
   defPerim: 50,         // perimeter defence rating 0..99: how strongly L2 keeps a defender you drive in front (defAssist x 0.4 to x1)
   defAssist: 0.3,       // L2 on defence: share of the stick the stay-in-front assist adds toward the guard spot at full pull (0 = off)
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
+  blockReadSlow: 0.28,  // s after a shot starts that a block-0 defender has read it (a slow reaction: reading which way and when)
+  blockReadFast: 0.12,  // s for a block-99 defender (an elite shot blocker reading the gather)
+  blockCatchUp: 1,      // share of a late block jump's lost time (after its read, before the release) the quick rise wins back (0 = off)
+  blockTakeoffMax: 4.4, // m/s: the quick rise never leaves the floor faster than this (an elite 1.0 m vertical)
   defJumps: 'auto',     // auto: jumps at shots within defBlockRange | always | never (hand up, stays down)
   defArmLean: 0.35,     // m the raised hand reaches out in front of the body
   defVertical: 0.7,     // m defender jump height

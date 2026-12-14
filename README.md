@@ -222,6 +222,13 @@ the Defender folder of the panel. Each decision is written to the session log un
   defender forward step by step and decides whether the ball meets the raised arm. That decision
   is final and logged before it happens. A block lands on exactly the predicted step as a real
   bounce off the moving palm, which faces the shooter tilted down by `defSwatAngle`.
+- **Block read and quick rise** (`blockLaunch()`). A defender reads a shot `blockReadSlow` (0.28 s) after its motion
+  starts at block rating 0, down to `blockReadFast` (0.12 s, an elite blocker reading the gather) at 99. A block jump that
+  leaves later than its read, while the ball is still in the shooter's hands (your late Cross, or a slow bot), rises
+  quicker to win back `blockCatchUp` of the lost time: the hands top out when a jump on the read would have, never higher
+  than `defVertical` and never off the floor faster than `blockTakeoffMax` (4.4 m/s, an elite 1.0 m vertical). The log
+  line for the jump says how late it was and how quick the rise. A jump on the read, before it, or after the release is
+  the plain jump.
 - **Sweep.** `npm run sweep` runs both models over defender builds, distances, jump timing,
   vertical and shooter height and writes the tables to `tools/defense-sweep.md`.
 - **Pokes.** Only a dribble can be poked; a held ball is protected. If the dribble stays within
