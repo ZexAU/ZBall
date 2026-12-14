@@ -15,6 +15,9 @@ The real-world numbers behind the ball, rim and board (FIBA equipment tests, dra
 How every player reaches for the ball (rebounds, catches, blocks, pokes) is in [docs/reach.md](docs/reach.md).
 Read them before changing how anything plays.
 
+Backlog, ideas and open questions are on the board: [issue #82](https://github.com/zexau/zball/issues/82).
+How to add to it is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Play it
 
 - **Published:** the "Court physics demo" artifact on claude.ai. Each publish replaces the
