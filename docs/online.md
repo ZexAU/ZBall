@@ -36,6 +36,9 @@ windows side by side.
 The panel shows the round trip time. Under about 100 ms feels fine; the friend's moves show on their own screen one
 round trip late, because the host's game is the real one.
 
+**Chat:** while a friend is linked, press **Enter** to open a small text box (bottom left), **Enter** again to send, **Esc** to cancel.
+Game keys do not fire while you type. Messages show for a few seconds and fade. They travel as `{ k: 'chat', t }` (`src/net.js`).
+
 ## Why not the claude.ai play link
 
 The claude.ai play link runs inside a frame that blocks WebRTC, the browser feature two PCs use to talk directly. The
