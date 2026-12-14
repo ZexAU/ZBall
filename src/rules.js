@@ -25,13 +25,13 @@ const OFF_KEYS = ['plHeight', 'plWingspan', 'rateClose', 'rateMid', 'rateThree',
 const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defVertical', 'defBlock'];
 const pickKeys = keys => Object.fromEntries(keys.map(k => [k, P[k]]));
 const teamOf = who => who === 'def' ? other(roles.pl) : roles.pl;
-// Each player's values for both ends: home attacks with your build and defends with your height and wingspan on an
-// average defender's jump and block rating; away defends with the defender's build and attacks with the opponent's
+// Each player's values for both ends: home attacks with your build and defends with your height, wingspan and jump
+// (src/players.js kitVertical) on an average defender's block rating; away defends with the defender's build and attacks with the opponent's
 // player build (P.oppBuild) at the defender's height and wingspan. Called at the start of each game.
 function rolesInit() {
   rolesSwap('home', true);
   const ob = (typeof PLAYER_PRESETS !== 'undefined' && PLAYER_PRESETS[P.oppBuild]) || null, avg = DEF_PRESETS.average;
-  H1.kit = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defVertical: avg.defVertical, defBlock: avg.defBlock } };
+  H1.kit = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defVertical: kitVertical(P), defBlock: avg.defBlock }, jumpFromOff: true };
   const off = pickKeys(OFF_KEYS);
   if (ob) { for (const k of OFF_KEYS) if (ob[k] !== undefined) off[k] = ob[k]; off.decel = Math.round(off.accel * DEFAULTS.decel / DEFAULTS.accel); }
   off.plHeight = P.defHeight; off.plWingspan = P.defWingspan;

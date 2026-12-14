@@ -84,12 +84,28 @@ function playerShow(p) {
   if (m) { m.player.visible = att; m.ring.visible = m.pointer.visible = att; if (!att) { m.handMesh.visible = false; m.plArm.visible = false; } }
   if (dm) { const on = !att && p.d.def.on; dm.defGroup.visible = dm.defRing.visible = dm.defHand.visible = dm.defReachRing.visible = on; if (!on) dm.defArm.visible = false; }
 }
+// ONE BODY PER PLAYER: a player is as tall, as long-armed and as bouncy on defence as on offence. Their size lives in both halves
+// of their kit (plHeight and plWingspan to attack, defHeight and defWingspan to defend), so whichever half was just
+// changed (a menu build, a slider) is copied to the other. Mirror builds (P.oppBuild 'mirror', for even bot tests)
+// keep their two halves apart on purpose.
+// Your jump on defence follows your jump height: an average defender's vertical at the balanced build's jump, scaled by
+// the jump's height (speed squared), so a bouncier build jumps higher at shots too.
+const kitVertical = o => +(DEF_PRESETS.average.defVertical * (o.jumpSpeed / DEFAULTS.jumpSpeed) ** 2).toFixed(3);
+function kitSize(p, from) {
+  if (P.oppBuild === 'mirror') return;
+  const o = p.kit.off, d = p.kit.def;
+  if (from === 'off') {
+    const v = p.kit.jumpFromOff ? kitVertical(o) : d.defVertical;   // only a player whose defending build comes from their own (you)
+    if (d.defHeight === o.plHeight && d.defWingspan === o.plWingspan && d.defVertical === v) return;
+    d.defHeight = o.plHeight; d.defWingspan = o.plWingspan; d.defVertical = v; d.defPreset = 'custom';
+  } else { o.plHeight = d.defHeight; o.plWingspan = d.defWingspan; }
+}
 // Bind the game's ball handler names to att and its defender names to dfn.
 function ctxBind(att, dfn) {
   if (CTX.att === att && CTX.dfn === dfn) return;
   if (CTX.menu) ctxMenu(false);   // a new game started from the menu: P goes back to the bound pair first
-  if (CTX.att) CTX.att.kit.off = pickKeys(OFF_KEYS);
-  if (CTX.dfn) CTX.dfn.kit.def = pickKeys(DEF_KEYS);
+  if (CTX.att) { CTX.att.kit.off = pickKeys(OFF_KEYS); kitSize(CTX.att, 'off'); }
+  if (CTX.dfn) { CTX.dfn.kit.def = pickKeys(DEF_KEYS); kitSize(CTX.dfn, 'def'); }
   ctxSave();
   roleEnter(att, 'att'); roleEnter(dfn, 'dfn');
   CTX.att = att; CTX.dfn = dfn;
@@ -139,7 +155,8 @@ function ctxMenu(open) {
     CTX.menu = true;
   } else if (CTX.menu) {
     CTX.menu = false;
-    me.kit.off = pickKeys(OFF_KEYS); opp.kit.def = pickKeys(DEF_KEYS); Object.assign(P, a.kit.off, d.kit.def); applyPlayerSize();
+    me.kit.off = pickKeys(OFF_KEYS); opp.kit.def = pickKeys(DEF_KEYS); kitSize(me, 'off'); kitSize(opp, 'def');
+    Object.assign(P, a.kit.off, d.kit.def); applyPlayerSize();
   }
 }
 
@@ -193,4 +210,12 @@ function watchFrame(now) {
   if (rules.phase !== 'over') { watch.nextAt = 0; return; }
   if (!watch.nextAt) watch.nextAt = now + 4000;
   else if (now >= watch.nextAt) { watch.nextAt = 0; log('WATCH', 'Next game'); rulesStart(); }
+}
+
+// SAVED SETTINGS are your build and the defender's build, whoever has the ball when they are saved (src/tuning.js save):
+// while the other team attacks, P holds their attacker's values and yours as a defender.
+function ctxSaveView() {
+  const a = CTX.att, d = CTX.dfn;
+  if (!a || CTX.menu || (a === H1 && d === A1)) return P;
+  return Object.assign({}, P, a === A1 ? H1.kit.off : null, d === H1 ? A1.kit.def : null);
 }
