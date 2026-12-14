@@ -28,8 +28,12 @@ function anchorWorld(name, pos, yaw) {
 // state: free | held | dribble. Dribble phase: hand (riding the ball) | flight (pushed, bouncing back)
 // Each player has their own (src/players.js binds ctl to the player on offence in the current matchup): their hold on
 // the ball, their cooldown after letting it go, a pass on its way to them. 'mate': a teammate has it.
-const newCtl = () => ({ state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0 });
+const newCtl = () => ({ state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0, dead: false, pivot: null });
 let ctl = newCtl();
+// DEAD DRIBBLE (rules on): a dribble picked up is dead. No dribbling again (that would be a double dribble), so the
+// handler passes, shoots or pivots (src/player.js keeps the feet within pivotRadius of the pivot spot).
+const deadDribbleOn = () => rules.on && P.deadDribble;
+const deadBall = () => ctl.dead && ctl.state === 'held' && rules.on;
 // who last let go of the ball: any make is credited to it (shot, lob, pass, mouse throw...)
 const SOURCE_NAMES = { 'chest pass': 'Chest pass', 'bounce pass': 'Bounce pass', lob: 'Lob', shot: 'Shot', 'teammate passed': 'Teammate pass', 'mouse flick': 'Mouse flick', 'mouse grab': 'Mouse throw', 'test shot': 'Test shot' };
 let loose = { src: 'Loose ball', from: { x: 0, y: 0, z: 0 }, below: false, prevY: 0 };
@@ -45,6 +49,9 @@ function setState(st, why) {
   if (ctl.state === st) return;
   log('HANDLE', ctl.state + ' -> ' + st + (why ? ' (' + why + ')' : ''));
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
+  // picked up from a dribble: dead. Any other way into held (a catch, a rebound, a restart) is a live ball again.
+  ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.pivot = null;
+  if (ctl.dead) log('RULES', 'Dribble picked up (' + why + '): a dead ball, pass, shoot or pivot');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
   if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)
   if (st !== 'free') rulesTouch(st === 'mate' ? 'mate' : 'you');
@@ -173,7 +180,7 @@ function stepBallControl(dt) {
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
   if (ctl.state === 'held') {
     springTo(plAnchor(playerHoldAnchor(), p, pl.yaw), 30);
-    if (P.autoDribble && moving && pl.grounded && ctl.t > 0.15) {
+    if (P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {   // a dead ball stays dead: the stick pivots
       setState('dribble', 'started moving');
       // carry the ball to the dribble hand, then push
       ctl.phase = 'hand'; ctl.t = 0;
@@ -193,7 +200,7 @@ function stepBallControl(dt) {
     return;
   }
   // flight: wait for the bounce, then catch it on the way up
-  if (!ctl.bounced && v.y > 0 && b.y - r < 0.25) ctl.bounced = true;
+  if (!ctl.bounced && v.y > 0 && b.y - r < 0.25) { ctl.bounced = true; if (forcedPickup(b)) return; }
   // guided assist: estimate time until the hand meets the ball, steer toward where the hand will be then
   if (P.airSteer > 0) {
     const g = P.gravity, e = Math.max(0.2, P.restitution), rise = Math.max(0.05, hand.y - r);
@@ -221,4 +228,16 @@ function stepBallControl(dt) {
     } else if (v.y <= 0 && b.y - r < 0.05 && Math.abs(v.y) < 0.5) { nearMiss('ball died on the floor, hand scooped it'); ctl.phase = 'hand'; ctl.t = 0; moveCaught(); }
   }
   if (ctl.phase === 'flight' && ctl.t > 2.5) { nearMiss('no catch for 2.5 s, hand recovered it'); ctl.phase = 'hand'; ctl.t = 0; moveCaught(); }
+}
+
+// FORCED PICK-UP: a bounce that lands right at the defender's feet has no room to come back up to the hand, so the
+// handler has to pick it up (and the dribble is dead). Physical, not a roll: the bounce spot against the defender's
+// body, and the body shield (protect, L2, or the off arm) keeps the ball on the far side where it can't happen.
+function forcedPickup(b) {
+  if (!deadDribbleOn() || P.pickupCrowd < 0 || !def.on || !def.grounded) return false;
+  const t = defBody.translation(), d = Math.hypot(b.x - t.x, b.z - t.z), lim = PR + P.ballRadius + P.pickupCrowd;
+  if (d > lim || pokeGuard(t.x, t.z, b).shielded) return false;
+  setState('held', 'forced pick-up: the bounce landed ' + d.toFixed(2) + ' m from the defender (crowd ' + lim.toFixed(2) + ' m)');
+  rules.box[rules.poss].forced++;
+  return true;
 }

@@ -149,6 +149,18 @@ const DEFAULTS = {
   rateMid: 75,
   rateThree: 75,
   rateDunk: 75,         // your dunk rating, 0-99 (75 = competent: a clean, open dunk goes in 97%)
+  rateFree: 75,         // your free-throw rating, 0-99: free throws use it in place of the mid-range rating
+  rateBlock: 50,        // your block rating when you defend, 0-99 (as the defender's: hand size and contest strength)
+  ratePerim: 50,        // your perimeter defence rating when you defend, 0-99 (as the defender's defPerim)
+  // BUILD BUDGET (src/ratings.js): a build's overall is what its ratings cost; the game menu keeps it under the cap
+  buildCap: 99,         // the most overall a build may cost in the game menu (0 = no cap)
+  costFreeBelow: 25,    // rating points under this cost nothing
+  costCurve: 1.5,       // how steeply each point costs more than the last (1 = every point the same)
+  costBodyTrade: 0.5,   // athleticism costs this much more per 30 cm over 1.90 m (and less under it)
+  // what each rating costs at 99, before the height tax: set so the cost of one more point at Balanced matches the points per
+  // possession it is worth (tools/rating-value.js), with Balanced at 75 overall
+  costThree: 30, costMid: 9.5, costFree: 6, costClose: 11, costDunk: 12.5, costHandle: 6.5, costBlock: 14, costPerim: 12.5,
+  costHeight: 16.5, costWingspan: 11.5, costWeight: 5.5, costSpeed: 8, costQuick: 12.5, costVertical: 12.5, costStrength: 5,
   // FINISHES (src/finishing.js): near the rim, R2 + the shot stick dunks, the shot stick while driving lays it up
   finishOn: true,       // off = the shot stick is always a jump shot
   dunkRange: 3.0,       // m from the rim: R2 + the shot stick inside this is a dunk
@@ -197,7 +209,9 @@ const DEFAULTS = {
   rangeEnd: 7.5,        // m: threes past this are deep and fall off
   deepScale: 3,         // how fast deep shots fall off, times the real-life curve
   twoDistScale: 2,      // how much easier twos are than threes, by distance, times the real-life gap (2 lands the sim on real league averages), 0 = none
-  contestLogitMax: -4.1,// log-odds a full contest (1.0) takes off a 99 shooter (95% -> 23%; 0.6 -> about 60%)
+  contestLogitMax: -4.1,// log-odds a full contest (1.0) takes off a finish by a 99 finisher (jump shots: the two below)
+  contestGreenLogit: -5.0, // log-odds a full contest takes off a 99 shooter's green jump shot (a strong 0.65 contest: 95% -> 41%, a 75 shooter 35%)
+  contestOffGreen: 0.6, // share of contestLogitMax a contest takes off a jump shot released outside the green
   contestRatingGrow: 0.004, // a contest hits this much harder per rating point under 99
   meterEdgeLogit: -2.2, // log-odds lost just outside the green (95% -> 68%)
   meterWorstLogit: -5.5,// log-odds lost at the worst release (95% -> 7%)
@@ -247,12 +261,18 @@ const DEFAULTS = {
   shotClock: 24,        // s to get a shot off that hits the rim (0 = no shot clock)
   shotClockOreb: 14,    // s the shot clock resets to after an offensive rebound off the rim (if it shows less)
   deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
+  deadDribble: true,    // rules on: a picked-up dribble is dead (no dribbling again: pass, shoot or pivot; src/handling.js)
+  pivotRadius: 0.45,    // m: with a dead ball the feet stay within this of the pivot spot (more would be a travel)
+  pickupCrowd: 0.3,     // m past the defender's body (its low hands): a dribble that bounces this close to it is picked up (forced pick-up; -0.01 = off)
+  closeGuard: 5,        // s holding the ball closely guarded before it is a violation (0 = off)
+  closeGuardDist: 1.8,  // m: the defender this close (centre to centre) is guarding closely
   defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
   defPassGrace: 0.25,   // s after a pass leaves the passer's hands before the defender can take it (no snatching it at the release)
   botTiming: 0.03,      // s: the bots' shot timing spread around the green's centre (smaller = better shooters)
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
+  iqTiming: 1.8,        // a composure-0 bot's shot timing spread is (1 + this) times its rating's (Rookie, IQ 25: 2.35x, about 70 ms against 30)
   iqEgo: 20,            // rating points a shot-IQ-0 bot overrates its own shooting by (scales down with shot IQ)
   iqSelfSpread: 10,     // rating points of random error in a shot-IQ-0 bot's belief about each of its ratings (drawn once per bot)
   iqForce: 1,           // how much a shot-IQ-100 bot drops the bonus for the shot it planned as the contest rises (0: forces it like a shot-IQ-0 bot)
@@ -294,6 +314,7 @@ const DEFAULTS = {
   defAvoidGap: 0.15,    // m the defender keeps clear of a body it runs round (fouls on): it never runs through you
   pushFoulSpeed: 1.0,   // m/s: a body in contact moved faster than this by the other's push, against its own wish, is being shoved
   pushFoulTime: 0.15,   // s the shove has to last to be a push foul (src/contact.js)
+  botLineRoom: 0.45,    // m: a bot chasing a loose ball stops this far inside the lines (rules on; the half-court line too in half court)
   botFoulRoom: 0.75,    // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
   restrictedArea: 1.22, // m from the rim: a defender inside this arc can't draw a charge
   reachInHand: 0.15,    // m: a poke landing with the ball this close to your dribble hand hits the hand: a reach-in (0 = no reach-ins)
@@ -339,9 +360,9 @@ const DEFAULTS = {
   defContest: 0.35,     // shot quality a full contest (1.0) takes off, only with shot stats off
   defContestClose: 0.5, // m from the raised hand to the release point: this close is a full contest
   defContestRange: 2.6, // m from the hand: beyond this the contest does nothing (straight line in between)
-  defContestLowHand: 0.35, // what a hand well below the ball still counts for (sight line), 0..1
+  defContestLowHand: 0.55, // what a hand well below the ball still counts for (it is still in the shooter's sight line), 0..1
   defContestHandFade: 0.8, // m the ball can be above the hand before it counts only defContestLowHand
-  defContestStand: 0.65,// contest counted for a defender who stays down with a hand up (jumping = 1)
+  defContestStand: 0.8,  // contest counted for a defender who stays down with a hand up (jumping = 1)
   defContestLate: 0.3,  // contest counted when the shot is released before the defender has reacted
   defContestAngle: 100, // °: a defender within half of this off the line from shooter to basket contests fully, fading to none at this angle
   defPokeReach: 0.8,    // m from the defender's centre a dribble can be poked (0 = no pokes)

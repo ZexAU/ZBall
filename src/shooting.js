@@ -112,7 +112,11 @@ function shooterRelease(who) {
   return R;
 }
 // SHOT STATS: ratings and the three-point line. Ratings are 0-99 per range; pl.shooter.ratings overrides the panel.
-function shooterRatings(who) { const o = (who && who.shooter && who.shooter.ratings) || {}; return { close: o.close ?? P.rateClose, mid: o.mid ?? P.rateMid, three: o.three ?? P.rateThree }; }
+// A free throw is a mid-range shot priced on its own rating (rateFree), so it stands in for the mid-range one at the line.
+function shooterRatings(who) {
+  const o = (who && who.shooter && who.shooter.ratings) || {}, ft = typeof rulesFtLock === 'function' && rulesFtLock();
+  return { close: o.close ?? P.rateClose, mid: ft ? (o.free ?? P.rateFree) : (o.mid ?? P.rateMid), three: o.three ?? P.rateThree };
+}
 // a three if the feet (the take-off spot for a jump shot) are outside the 6.75 m arc or the 6.6 m corner lines
 function isThreeSpot(feet, H) { const dz = Math.abs(feet.z - H.z); return Math.hypot(feet.x - H.x, dz) >= 6.75 || dz >= 6.6; }
 function shotFeet() { const p = playerBody.translation(); return !pl.grounded && pl.takeoffPos ? pl.takeoffPos : { x: p.x, z: p.z }; }

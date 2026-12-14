@@ -82,7 +82,7 @@ What it shows (full tables in [tables.md](../tools/calibration/tables.md)):
 The director's anchors (13 December 2026):
 
 - **A wide-open green from a range you are competent in goes in 95%.** Missing one feels awful.
-- **A max-rated shooter with a defender within about 2 m drops to about 60% on a green.**
+- **A max-rated shooter with a defender within about 2 m drops to about 60% on a green.** Revised 14 December 2026: a green three over a strong contest (0.65) goes in **about 40%** (41% for a 99 shooter, 35% for a 75). The green is the shooter's skill and the hand in the face the defender's, so the contest bites hardest on a green (`contestGreenLogit` -5.0); off the green it takes only `contestOffGreen` (0.6) of the finish rate (-4.1), which keeps the drill's threes at about 32%. The tables below are from before the revision.
 - **Off the green it falls away from there.** Ratings widen or narrow the green window, and
   contests shrink it too.
 
@@ -94,7 +94,8 @@ listed in the log ("open green 95%, contest 0.61 -2.54 = 60%").
 chance = open green 95%
        - (75 - rating) x 0.05            only below "competent" (75) for that range: close, mid, three
        - deep shots                      past 7.5 m, 3x the real curve's drop (10 m green: 67%)
-       + contest x -4.1                  0 open .. 1 hand in face; up to 1.2x harder for low ratings
+       + contest x -5.0 on a green,      0 open .. 1 hand in face; up to 1.2x harder for low ratings
+                 x -4.1 x 0.6 off it     (finishes: -4.1 x the dunk or layup share)
        + off the green                   just outside -2.2 (95 -> 68%), worst release -5.5 (-> 7%)
        + drift x -0.4 per m/s            moving, ungathered shots only
        clamped to 1%..99%
