@@ -135,3 +135,16 @@ gunner +22.4 (hand-tuned gunner -32.1) and slasher +11.8 with a far more realist
 throw rate 0.27 against 1.08), so both were exported. Balanced still won (+10.1 against +2.1) but gave up forced pick-ups
 on 28% of its possessions, a rule it had never seen, so it scored below the hand-tuned bot and was not exported. A fresh
 overnight run on current main fixes that: `npm run tune -- --fresh` once, then `npm run tune:overnight`.
+
+## Bot steals (issue #245, 14 Dec 2026)
+
+Bot-vs-bot games used to have no steals: a guard standing `defGuard` (1.3 m) from the handler never gets the dribble inside
+the defender's poke reach (`defPokeReach`, 0.8 m), and the handler turns into the protect stance (poke time x2.5) as it closes.
+A bot defender now **reaches** (`reachIn` in `src/bot.js`): when the dribble is out on its side (not shielded by the handler's
+body, `pokeGuard`), within `botStealRange`, the handler is slower than `botStealMaxSpeed` and the defender is between handler
+and rim, it goes for the ball for `botStealTime`, and the poke lands `botStealStrike` (0.12 s, like the player's `stealHandTime`)
+after the ball is in reach instead of `defPokeTime`. A try that gets nothing slows it for `botStealRecover`; `botStealCooldown`
+spaces tries. `botSteal` 0 gives the old guard-only bot. No dice: the handler's protect turn (about 0.15 s) races the swipe.
+Measured (1v1, half court, 16 games of 3 min, seed 100): steals per 100 possessions 0 before, about 6 at strike 0.12
+(0.10: 12, 0.14: 2, so the strike time is the lever; real basketball is about 7.5 a team including passing lanes).
+Not done: passing-lane steals (needs defenders that read passes; 2v2) and an IQ trait for gambling.

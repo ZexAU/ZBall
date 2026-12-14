@@ -291,6 +291,14 @@ const DEFAULTS = {
   defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
   defPassGrace: 0.25,   // s after a pass leaves the passer's hands before the defender can take it (no snatching it at the release)
   botTiming: 0.03,      // s: the bots' shot timing spread around the green's centre (smaller = better shooters)
+  botSteal: 1,          // 1: a bot defender steps in for a swipe at a dribble that is out on its side (0 = it only guards, as before)
+  botStealRange: 1.3,   // m: a dribble this close to the bot defender, and not shielded by the handler's body, is worth a reach
+  botStealStrike: 0.12, // s from the ball being in a reaching bot defender's reach to its swipe landing (the automatic poke takes defPokeTime)
+  botStealTime: 0.5,    // s a bot defender goes for the ball when it reaches
+  botStealCooldown: 3,  // s between a bot defender's reaches
+  botStealRecover: 0.4, // s a reach that got nothing leaves the bot defender slowed
+  botStealRecoverSpeed: 0.5, // share of top speed while it recovers
+  botStealMaxSpeed: 3.5,// m/s: a handler faster than this is driving past: no reach
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)

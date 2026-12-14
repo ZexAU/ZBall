@@ -389,6 +389,11 @@ add(fRu, 'defSecureDelay', 0, 1, 0.01, 'Defender grab delay (s)', 'After the def
 fRu.add({ go: () => rulesStart() }, 'go').name('New game');
 const fIq = gui.addFolder('Bot IQ').close();
 add(fIq, 'oppIQ', 0, 100, 1, 'Opponent IQ (difficulty)', 'How well the opponent bot reads the game, 0 to 100, separate from its ratings: its shot selection, how well it knows its own shooting, reads of your defence, the shot clock and decision noise. Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100.');
+add(fRu, 'botSteal', 0, 1, 1, 'Bot defenders reach (0/1)', 'A bot defender steps in for a swipe at a dribble that is out on its side, then is slowed if it gets nothing. 0: it only guards.');
+add(fRu, 'botStealRange', 0.8, 2, 0.05, 'Bot reach range (m)', 'A dribble this close to a bot defender, not shielded by the handler\'s body, is worth a reach.');
+add(fRu, 'botStealTime', 0.1, 1, 0.05, 'Bot reach time (s)', 'How long a bot defender goes for the ball when it reaches (the poke needs the ball in its reach for the poke time).');
+add(fRu, 'botStealCooldown', 0, 8, 0.25, 'Bot reach cooldown (s)', 'Time between a bot defender\'s reaches.');
+add(fRu, 'botStealRecover', 0, 1, 0.05, 'Bot reach recovery (s)', 'A reach that gets nothing leaves the bot defender slowed this long.');
 add(fIq, 'botDecide', 0, 0.6, 0.01, 'Bot decision time (s)', 'Every bot, whatever its IQ: once something else becomes the better option, it keeps doing what it was doing for about this long (±30%) before it switches, like a person noticing and reacting. 0 is frame-perfect.');
 add(fIq, 'iqTiming', 0, 4, 0.05, 'Shot timing spread at IQ 0 (x more)', 'Composure: a bot with none releases its shots this much further from the green\'s centre than its shooting rating alone says (1 + this times the spread). Scales down with composure and is gone at 100. This is how difficulty changes how often the bot hits the green.');
 add(fIq, 'iqEgo', 0, 40, 1, 'Ego at IQ 0 (rating points)', 'How many rating points a bot with no shot IQ thinks its shooting is better than it is. It shrinks with shot IQ and is gone at 100.');

@@ -108,7 +108,7 @@ class Bot {
   }
   reset() {
     this.choice = null; this.plan = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
-    this.seenShot = -1; this.jumped = -1; this.hist = []; this.lastLog = ''; this.pend = null;
+    this.seenShot = -1; this.jumped = -1; this.hist = []; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null;
   }
 
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
@@ -520,6 +520,35 @@ class Bot {
   }
 
   /* ---------------- DEFENCE: drives the defender's body (def.input) ---------------- */
+  // STEAL ATTEMPT (issue #245). The defender's poke (src/defender.js) lands only when the dribble stays inside its reach,
+  // and a guard standing at defGuard from the handler never gets it there (a 1.3 m guard against a 0.8 m reach). A real
+  // on-ball defender watches the ball and, when it is out on his side and the handler is not coming at him, steps in and
+  // swipes. So this one does too: the dribble is exposed (not shielded by the body, src/stance.js pokeGuard), within
+  // botStealRange of it and the handler is slow, and it is between the handler and the rim, so a miss is not a free drive.
+  // It then goes for the ball for botStealTime (the poke needs the ball inside its reach for defPokeTime, no dice), waits
+  // botStealCooldown before the next try, and a try that gets nothing leaves it slowed for botStealRecover (position lost).
+  // Returns the point to go to, or null.
+  reachIn(t, p) {
+    const st = this.rec, on = P.botSteal > 0 && rules.on && ctl.state === 'dribble' && !ctl.pending && !pl.finGather && def.grounded && def.pokeCd <= 0;
+    if (st.on && (!on || simTime >= st.on.until)) {
+      const hit = def.pokeCd > P.defPokeCooldown - 0.5;   // it poked while going for it: no reach lost
+      log('BOT', this.name + ': reach for the ball ' + (hit ? 'landed a poke' : 'got nothing, slowed ' + P.botStealRecover.toFixed(2) + ' s'));
+      if (!hit) st.until = simTime + P.botStealRecover;
+      st.cd = simTime + P.botStealCooldown; st.on = null;
+    }
+    if (!on) return null;
+    const b = ballBody.translation();
+    if (!st.on) {
+      if (simTime < st.cd || Math.hypot(pl.vx, pl.vz) > P.botStealMaxSpeed) return null;
+      const H = goalFor(p.x), hx = H.x - p.x, hz = H.z - p.z, between = (t.x - p.x) * hx + (t.z - p.z) * hz > 0;
+      const d = Math.hypot(b.x - t.x, b.z - t.z);
+      if (!between || d > P.botStealRange || b.y > 1.4 || pokeGuard(t.x, t.z, b).shielded) return null;
+      st.on = { until: simTime + P.botStealTime };
+      log('BOT', this.name + ': dribble out on its side (' + d.toFixed(2) + ' m), reaches for the ball');
+    }
+    def.swipeUntil = st.on.until;   // the poke is now a swipe it has chosen to throw: it lands botStealStrike after the ball is in reach (src/defender.js)
+    return { x: b.x, z: b.z };
+  }
   defence() { const o = this.defenceMove(); this.meter('def', o); return o; }
   defenceMove() {
     if (!def.on) return BOT_NEUTRAL;
@@ -535,7 +564,7 @@ class Bot {
     const closing = Math.max(0, (seen.vx * hx + seen.vz * hz) / hd), lead = { x: seen.x + seen.vx * this.react, z: seen.z + seen.vz * this.react };
     // a shot up: box out the nearest opponent; a post-up: chest to their back (src/contact.js). Both mean contact.
     const box = boxOutSpot(t), post = box ? null : postSpot(lead), seal = box || post;
-    let g = seal ? null : rulesDefChase(this);
+    let g = seal ? null : rulesDefChase(this); const chasing = !!g;
     if (g) g = botInBounds(g.x, g.z);   // a loose ball: only up to the lines
     if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
     else if (!g) {
@@ -543,9 +572,11 @@ class Bot {
       const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4 + (hd > 6 ? this.iq.scout(shooterRatings(pl).three) : 0) - (closing < 1 && hd > 2 ? this.iq.lunge() : 0));   // closeout discipline: a lunge at a handler who is not driving
       g = gd > DEF_GAP ? { x: lead.x + hx / hd * gd, z: lead.z + hz / hd * gd } : defGuardPoint(lead);
     }
+    const gb = seal || chasing ? null : this.reachIn(t, p);   // a dribble out on its side: step in and take a swipe at it
+    if (gb) g = gb;
     if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
     const dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
-    let mx = dx, mz = dz, k = Math.min(1, d / 0.45);
+    let mx = dx, mz = dz, k = Math.min(1, d / 0.45) * (simTime < this.rec.until ? P.botStealRecoverSpeed : 1);
     { // with fouls on it never steps into the handler up close (that is a blocking foul): it slides and gives ground instead
       const hx = p.x - t.x, hz = p.z - t.z, hd = Math.hypot(hx, hz), into = d > 1e-6 ? (dx * hx + dz * hz) / (d * (hd || 1)) : 0;
       if (foulsOn() && !seal && hd < this.iq.foulRoom(P.botFoulRoom) && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
