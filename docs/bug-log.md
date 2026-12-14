@@ -60,7 +60,8 @@ Global:
 | `ballX/Y/Z`, `ballSpeed` | the ball (speed is blank on a guest) |
 | `netRole`, `netMode`, `netHandler` | `off`, `host`, `guest`; `team` or `versus`; who is on the player body in 1v1 team play |
 | `snapN`, `snapAgeMs`, `rttMs` | snapshot number (sent on the host, last received on the guest), its age on the guest, round trip |
-| `padX`, `padY`, `padL2`, `padR2`, `padRsX`, `padRsY`, `padBtn` | this screen's own pad as read that frame; `padBtn` bits are in `padBtnBits` |
+| `padX`, `padY`, `padL2`, `padR2`, `padRsX`, `padRsY`, `padBtn` | this screen's own pad as read that frame; `padBtn` bits are in `padBtnBits` (jump, pass, shoot, lob, bounce, dribble = Circle); a press between two rows is kept for the next row |
+| `hCaught`, `hDead`, `hPivot` | the ball handler's hold: a caught ball (Circle starts a dribble), a dead one (picked-up dribble, no dribbling again), and the pivot foot (-1 left, 1 right, 0 both feet down, empty none) |
 
 Per player, prefixed `h1.` (home 1, the host or solo player), `a1.` (away 1), `h2.` (home 2, the teammate), `a2.`:
 
