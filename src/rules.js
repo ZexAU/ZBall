@@ -262,7 +262,8 @@ function rulesDefChase(bot) {
   if (!rules.on || rules.phase !== 'live' || ctl.state !== 'free' || mouse.drag || def.ghost) return null;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return null;
   if (P.interceptOn > 0) {
-    const look = bot ? bot.look('def') : (A => icChase(defIcSt, A.me, A.foes, A.mates, 100, 0.1))(icBodies('def'));
+    const look = bot ? bot.look('def') : (A => icChase(defIcSt, A.me, A.foes, A.mates, 100, 0.12))(icBodies('def'));
+    if (!bot && !look.reading && look.go !== defIcSt.said) { defIcSt.said = look.go; log('DEFEND', 'Loose ball: ' + (look.go ? 'goes for it' + (look.mine ? ', there in ' + look.mine.t.toFixed(2) + ' s' : '') : 'lets it go: ' + look.why)); }
     if (!look.go) return null;
   }
   const b = ballBody.translation(), v = ballBody.linvel();

@@ -1,8 +1,8 @@
 # Basketball IQ components: spec (approved by CJ, 14 Dec)
 
 Status (14 Dec): phase 1 (the re-split, 15 components) and phase 2 are built except the items below; see `docs/bot-iq.md` for every component as shipped, with its probe numbers.
-Built in phase 2: foul discipline (`foulDiscipline`), pace (`pace`, a per-possession tempo error; a real fast break needs a full-court or 2v2 transition game), closeout discipline (`closeout`, a lunge), help positioning (`helpDefense`), off-ball movement (`offBall`).
-Not built yet: **anticipation** (waits for the "skip unreachable loose balls" thread's look-ahead, which it should reuse), **block awareness** under shot selection (issue #195: ask the block model whether a shot would be blocked, scaled by an IQ component, needs a retune of the bot sims), and **Footwork** (CJ: not important, last).
+Built in phase 2: anticipation (`anticipation`, the loose-ball look-ahead in `src/intercept.js`: loose balls only, passes and interceptions later), foul discipline (`foulDiscipline`), pace (`pace`, a per-possession tempo error; a real fast break needs a full-court or 2v2 transition game), closeout discipline (`closeout`, a lunge), help positioning (`helpDefense`), off-ball movement (`offBall`).
+Not built yet: **block awareness** under shot selection (issue #195: ask the block model whether a shot would be blocked, scaled by an IQ component, needs a retune of the bot sims), and **Footwork** (CJ: not important, last).
 
 Goal (CJ, 14 Dec): split basketball IQ into as many components as possible without muddying the data. Nothing here is
 built until approved. Pricing IQ into the rating budget is out of scope (parked until AI training is further along).
@@ -66,7 +66,7 @@ Split into 21 components in five groups (numbering below is by group; the percep
 |---|---|---|---|---|
 | 13 | Flight read | Crash or get back, decided from the shot in the air | Crash rate on short vs long shots | Re-split from reads |
 | 14 | Rebound position | Where it goes to meet the rebound (landing spot, weak side) | Mean distance from landing spot at the catch | Re-split from reads |
-| 15 | Anticipation | Look-ahead: which loose balls are reachable, where a pass will go, interceptions | Reachable-ball chases, wasted chases, interceptions | New (the "skip unreachable loose balls" thread) |
+| 15 | Anticipation | Look-ahead: which loose balls are reachable, where a pass will go, interceptions | Reachable-ball chases, wasted chases, interceptions | Built (`src/intercept.js`; loose balls only for now, passes and interceptions later) |
 
 ### Defence
 | # | Component | Controls | Probe measure | Status |

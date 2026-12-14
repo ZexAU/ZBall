@@ -35,6 +35,7 @@ come, is `docs/iq-spec.md`). A spec can be one number (every component that valu
 | `offBall` | 2v2 only: a bot without the ball adds random error (spread `iqOffBall`, score units) to each spot it considers to stand or cut to (`src/teammate.js`), so it picks worse spots and cuts at the wrong time. Applies to a bot with its own IQ (the red side, which follows the difficulty); your own AI teammate stays at full IQ. Probe (16 2v2 half-court games, oppIQ 0, `iqOffBall` 0 vs 1): red scores 57.4 to 43.8 points a game. |
 | `closeout` | A defender with no closeout discipline lunges up to `iqCloseout` (0.6 m) closer to a handler who is not driving than its guard spot, instead of arriving under control. Probe (20 half-court games, home bot IQ 100 against this defender, everything else at 100): home scores 54.7 to 77.5 points a game, shots 1302 to 1776, FG% 49.8 to 63.3. |
 | `pace` | Draws a tempo error each possession (spread `iqPace`, expected points, added to going for a shot spot): rushes some possessions, stalls others, whatever the defence does. Probe (20 half-court games, everything else at 100): the spread of seconds into the shot clock at the shot went from 4.7 to 6.3 s, the mean stayed 5.8 to 6.2 s. Other measures move a little through the shot mix (points a game 52.9 to 45.8). |
+| `anticipation` | Looks ahead on a loose ball: can it be there before the ball is dead or an opponent gets it? Misjudges its own speed and the opponents' by up to `interceptNoise` of it (drawn once per chase), so it sometimes runs after a lost cause and gives up on a gettable ball. Probe: `npm run loose-study` (chases taken and skipped, sprint seconds). See "Look-ahead" below. |
 | `foulDiscipline` | Lets itself get close to the other body: gives away up to `iqFoulRoom` of `botFoulRoom` (0.75 m), so on defence it steps into the handler (blocking fouls) and with the ball it runs into the defender (charges). Probe (20 half-court games, everything else at 100): fouls a game 9.4 to 14.8, offensive fouls 9 to 111 in all. |
 | `scouting` | Doesn't scout: a smart defender sags off a poor three-point shooter out past 6 m (up to `iqScout` m) and crowds a great one. |
 
@@ -43,7 +44,7 @@ drag, bounces, spin, roll, the lines) and its own earliest meeting with it from 
 top speed, and the opponents' the same way. It goes only if it can be there before the ball is dead (out of bounds) and
 not more than `interceptMargin` (0.35 s) after an opponent; otherwise it gets back on defence (the offence) or keeps its
 guard spot (the defender). It decides `0.6 x react` after the ball goes loose, then holds the call for 0.2 s. Its skill is
-read through one door, `botIq('anticipation', bot)`, which for now is the overall IQ (the trait does not exist yet). Low
+read through one door, `botIq('anticipation', bot)`: the `anticipation` component. Low
 skill misjudges its own speed and the opponents' by up to `interceptNoise` (0.4) of it, drawn once per chase, so it
 sometimes runs after a lost cause and sometimes gives up on a gettable ball. At 100 it draws no random numbers.
 `interceptOn` 0 gives the old bot back (every loose ball chased). The game has no sprint energy or fatigue yet; when it

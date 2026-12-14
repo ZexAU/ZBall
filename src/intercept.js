@@ -15,6 +15,13 @@
 
 const IC_DT = 0.05;
 
+// Is a point in the rim and backboard zone of a hoop (the ball there bounces off iron and glass: not predicted)?
+function icAtHoop(x, y, z) {
+  if (y < 2.5 || y > 4.3) return false;
+  for (const H of HOOPS) if ((x - H.x) * (x - H.x) + (z - H.z) * (z - H.z) < 1.21) return true;
+  return false;
+}
+
 // The ball from now: gravity, quadratic air drag, bounces off the floor (P.restitution), roll resistance on the floor.
 // Ends at the horizon or at the first touch of the floor outside the lines or of a wall (rules on), which is dead.
 // The rim and board are not modelled: a loose ball is predicted after them, from where it flies.
@@ -22,18 +29,19 @@ function icPath(horizon = P.interceptHorizon) {
   const b = ballBody.translation(), v = ballBody.linvel(), w = ballBody.angvel(), r = P.ballRadius, g = P.gravity, m = P.ballMass;
   const kap = 2 / 3, mu = P.ballFriction;   // a hollow shell (src/ball.js): its spin decides how much a skip or a roll slows
   let x = b.x, y = b.y, z = b.z, vx = v.x, vy = v.y, vz = v.z, wx = w.x, wz = w.z;
-  const s = [{ t: 0, x, y, z, vx, vz }]; let deadAt = null;
+  const s = [{ t: 0, x, y, z, vx, vz }]; let deadAt = null, rimAt = null;
+  if (icAtHoop(x, y, z)) rimAt = 0;
   const n = Math.ceil(horizon / IC_DT), sub = 2, dt = IC_DT / sub;   // two sub-steps per sample
   // floor friction against the slip of the contact patch: an impulse j (per unit mass, capped by Coulomb's limit `cap`)
   // that slows the ball and winds its spin toward rolling (slip 0)
   const grip = (cap) => {
-    const sx = vx + r * wz, sz = vz - r * wx, sl = Math.hypot(sx, sz); if (sl < 1e-6) return;
+    const sx = vx + r * wz, sz = vz - r * wx, sl = Math.sqrt(sx * sx + sz * sz); if (sl < 1e-6) return;
     const j = Math.min(cap, sl / (1 + 1 / kap)), fx = -j * sx / sl, fz = -j * sz / sl;
     vx += fx; vz += fz; wx += -r * fz / (kap * r * r); wz += r * fx / (kap * r * r);
   };
-  for (let i = 1; i <= n && deadAt === null; i++) {
+  for (let i = 1; i <= n && deadAt === null && rimAt === null; i++) {
     for (let k = 0; k < sub; k++) {
-      const c = P.airDrag * Math.hypot(vx, vy, vz) / m;
+      const c = P.airDrag * Math.sqrt(vx * vx + vy * vy + vz * vz) / m;
       vx -= c * vx * dt; vz -= c * vz * dt; vy -= (g + c * vy) * dt;
       x += vx * dt; y += vy * dt; z += vz * dt;
       if (y - r < 0) {
@@ -41,18 +49,19 @@ function icPath(horizon = P.interceptHorizon) {
         if (vy < -0.5) { const vin = -vy; vy = vin * P.restitution; grip(mu * (1 + P.restitution) * vin); }
         else {
           vy = 0; grip(mu * g * dt);
-          const hs = Math.hypot(vx, vz); if (hs > 1e-5) { const q = Math.max(0, hs - P.rollResistance * dt) / hs; vx *= q; vz *= q; wx *= q; wz *= q; }
+          const hs = Math.sqrt(vx * vx + vz * vz); if (hs > 1e-5) { const q = Math.max(0, hs - P.rollResistance * dt) / hs; vx *= q; vz *= q; wx *= q; wz *= q; }
         }
       }
     }
     const t = i * IC_DT;
     s.push({ t, x, y, z, vx, vz });
+    if (icAtHoop(x, y, z)) { rimAt = t; break; }   // the ring and board are not modelled: past here it is not predictable
     if (rules.on) {
       const wall = Math.abs(x) > WALL_X - r - 0.03 || Math.abs(z) > WALL_Z - r - 0.03;
       if (wall || (y - r < 0.03 && isOut(x, z, 0.025))) deadAt = t;
     }
   }
-  return { s, deadAt, horizon };
+  return { s, deadAt, rimAt, horizon };
 }
 
 // A body that can go for the ball: x, z, vx, vz (its velocity now), top (m/s), accel (m/s²), reachTop (m: the highest the
@@ -62,7 +71,7 @@ const icActor = (x, z, vx, vz, top, accel, reachTop, grab, lag = 0) => ({ x, z, 
 // Time for a body to get within `grab` of a point: speed along the line now, accelerating at `accel` up to `top`; speed
 // across the line has to be killed first (half of that cost is charged: it turns while it runs).
 function icArrive(a, px, pz) {
-  const dx = px - a.x, dz = pz - a.z, dist = Math.hypot(dx, dz), d = Math.max(0, dist - a.grab);
+  const dx = px - a.x, dz = pz - a.z, dist = Math.sqrt(dx * dx + dz * dz), d = Math.max(0, dist - a.grab);
   if (d <= 0) return a.lag;
   const ux = dx / dist, uz = dz / dist, u0 = a.vx * ux + a.vz * uz, lat = Math.abs(a.vx * -uz + a.vz * ux);
   const A = Math.max(0.1, a.accel), V = Math.max(0.1, a.top), u = Math.min(u0, V);
@@ -104,7 +113,9 @@ function icChase(st, me, foes, mates, skill, read = 0.12, now = simTime) {
   }
   st.last = now;
   if (now - st.t0 < read) return { go: true, why: 'reading it', reading: true };
-  const path = icPath(), mine = icIntercept(icScaled(me, st.k.me), path);
+  const path = icPath();
+  if (path.rimAt !== null) return { go: true, why: 'the ball is at the rim', reading: true };   // it will come off iron or glass: no read until it does (a bot crashes the glass as before)
+  const mine = icIntercept(icScaled(me, st.k.me), path);
   let theirs = null; for (const f of foes) { const q = icIntercept(icScaled(f, st.k.foe), path); if (q && (!theirs || q.t < theirs.t)) theirs = q; }
   let mate = null; for (const f of mates || []) { const q = icIntercept(f, path); if (q && (!mate || q.t < mate.t)) mate = q; }
   const out = { go: false, why: '', mine, theirs, dead: path.deadAt };
