@@ -55,7 +55,7 @@ function makeCC() { const c = world.createCharacterController(0.02); c.setUp({ x
 let cc = makeCC();
 
 // The body state of the player on offence in the current matchup (each player has their own: src/players.js).
-const newPl = () => ({ vx: 0, vy: 0, vz: 0, yaw: 0, grounded: false, coyote: 0, jumpBuf: 0, landVy: 0, landT: 0, stompCd: 0 });
+const newPl = () => ({ vx: 0, vy: 0, vz: 0, yaw: 0, grounded: false, coyote: 0, jumpBuf: 0, landVy: 0, landT: 0, stompCd: 0, stepD: 0, stepFoot: 1 });   // stepD, stepFoot: the footfalls (src/pivot.js)
 let pl = newPl();
 
 function stepPlayer(dt) {
@@ -84,13 +84,10 @@ function stepPlayer(dt) {
     if (turn > P.plantAngle) { pl.plantT = P.plantTime; log('STANCE', 'Plant: ' + turn.toFixed(0) + '° change of direction at ' + sp0.toFixed(2) + ' m/s, feet down ' + (P.plantTime * 1000).toFixed(0) + ' ms, then braking ' + (sp0 / P.decel * 1000).toFixed(0) + ' ms'); }
   }
   if (pl.plantT > 0 || rulesFtLock()) { wx = 0; wz = 0; }   // free throws: feet stay on the line
-  // DEAD BALL (src/handling.js): the feet first come to a stop (the gather), then the pivot foot goes down where they
-  // stopped and the stick moves the other foot a pivot step at most (clamped after the move below)
-  const dead = deadBall() && !ctl.pending && pl.grounded;
-  if (dead && !ctl.pivot) {
-    wx = 0; wz = 0;
-    if (sp0 < 0.4) { const tp = playerBody.translation(); ctl.pivot = { x: tp.x, z: tp.z }; log('RULES', 'Pivot foot down at ' + tp.x.toFixed(2) + ', ' + tp.z.toFixed(2) + ': the stick pivots within ' + P.pivotRadius.toFixed(2) + ' m'); }
-  }
+  // DEAD BALL (src/pivot.js): the gather steps bring the feet to a stop, then the pivot foot stays down and the stick
+  // steps with the other foot (the body is kept within a stride of the planted foot, below)
+  const landed = stepFootfall(dt, sp0), dead = deadBall() && pl.grounded;
+  if (dead) { const f = pivotStep(sp0, wx, wz, top, landed); wx = f.wx; wz = f.wz; top = f.top; }
   const tx = shooting ? 0 : wx * top;
   const tz = shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
@@ -128,18 +125,26 @@ function stepPlayer(dt) {
   else pl.vy -= P.gravity * (pl.vy < 0 ? P.fallMultiplier : 1) * dt;
 
   if (pl.capJump) { if (pl.grounded && pl.vy <= 0) pl.capJump = false; else capShotDrift('air', true); }   // the cap holds for the whole jump
-  cc.computeColliderMovement(playerCol, { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));   // bodies block bodies: you can't run through the defender
-  const m0 = cc.computedMovement(), m = { x: m0.x, y: m0.y, z: m0.z };
-  if (dead && ctl.pivot) {   // a pivot step, no further (that would be a travel)
-    const tp = playerBody.translation(), nx = tp.x + m.x - ctl.pivot.x, nz = tp.z + m.z - ctl.pivot.z, nd = Math.hypot(nx, nz);
-    if (nd > P.pivotRadius) { const k = P.pivotRadius / nd; m.x = ctl.pivot.x + nx * k - tp.x; m.z = ctl.pivot.z + nz * k - tp.z; }
+  // PIVOT: the planted foot stays where it is, so the body goes only where a step of the free foot can take it (and a
+  // turn of the hips swings it round the planted foot). Further would lift the pivot foot: a travel, so the step stops.
+  const want = { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, pivoting = dead && ctl.pivot && ctl.pivot.foot;
+  if (pivoting) {
+    // the swing of a turn comes first, and a step shares the legs with it: together no faster than a step alone
+    const tp = playerBody.translation(), sw = ctl.pending ? tp : pivotSwing(tp), most = P.pivotStepSpeed * dt;
+    const k = most > 0 ? Math.max(0, 1 - Math.hypot(sw.x - tp.x, sw.z - tp.z) / most) : 0, n = pivotClamp({ x: sw.x + want.x * k, z: sw.z + want.z * k });
+    want.x = n.x - tp.x; want.z = n.z - tp.z;
   }
+  cc.computeColliderMovement(playerCol, want, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));   // bodies block bodies: you can't run through the defender
+  const m0 = cc.computedMovement(), m = { x: m0.x, y: m0.y, z: m0.z };
+  if (pivoting) { const tp = playerBody.translation(), n = pivotClamp({ x: tp.x + m.x, z: tp.z + m.z }); m.x = n.x - tp.x; m.z = n.z - tp.z; }   // a slide along another body stays within the stride too
   const wasG = pl.grounded;
   pl.grounded = cc.computedGrounded();
   if (pl.vy > 0 && pl.grounded && !wasG) pl.grounded = false; // still rising: not a landing
   if (wasG !== pl.grounded) log('PLAYER', pl.grounded ? 'Landed' : 'Left ground');
   if (pl.grounded && !wasG) pl.reboundJump = false;
-  if (pl.grounded && !wasG) { if (pl.jumpHeld && ctl.state === 'held' && !ctl.pending) rulesTravel('jumped holding the ball and came down with it'); pl.jumpHeld = false; }
+  if (pl.grounded && !wasG) { if (pl.jumpHeld && ctl.state === 'held' && !ctl.pending) rulesTravel(ctl.pivot ? 'lifted the pivot foot (a jump) and came down still holding the ball' : 'jumped holding the ball and came down with it'); pl.jumpHeld = false; }
+  // a jump from the dribble that lands with the ball is a jump stop: both feet come down together, and they stop there
+  if (pl.grounded && !wasG && deadBall() && !ctl.pivot && !ctl.gather) { ctl.gather = { sp: Math.hypot(pl.vx, pl.vz), first: 0, x: 0, z: 0, jump: true }; log('RULES', 'Jump stop: landed on both feet with the ball at ' + ctl.gather.sp.toFixed(2) + ' m/s'); }
   const wantH = Math.hypot(pl.vx, pl.vz);
   // what actually happened becomes the velocity (walls stop you dead, no stored speed)
   { const got = Math.hypot(m.x, m.z) / dt, k = got > wantH + 1e-6 ? wantH / got : 1; pl.vx = m.x / dt * k; pl.vz = m.z / dt * k; }   // a push out of an overlap never becomes speed
@@ -159,14 +164,19 @@ function stepPlayer(dt) {
   const locked = (st && st.lockFacing) || pl.facingLock;
   // protect: the body turns its back or shoulder to the defender whatever way you move (no defender: facing held)
   // square: the hips face the basket you attack whatever way you move, turning at hipTurnRate (defend: they face the ball)
-  if ((stance.mode === 'square' || stance.mode === 'defend') && !locked && pl.grounded) pl.yaw = hipTurn(pl.yaw, stance.focusYaw, sp, dt);
-  else {
-    const target = stance.mode === 'protect' ? stance.faceYaw : (sp > 0.25 ? Math.atan2(pl.vx, pl.vz) : null);
-    if (target !== null && !locked) {
-      let d = target - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-      pl.yaw += d * (1 - Math.exp(-S.turn() * dt));
-    }
+  const squareUp = (stance.mode === 'square' || stance.mode === 'defend') && !locked && pl.grounded;
+  // pivoting: the body faces where the stick steps, not where the swing round the planted foot happens to carry it
+  const target = squareUp ? stance.focusYaw : stance.mode === 'protect' ? stance.faceYaw : pivoting ? (Math.hypot(wx, wz) > 0.3 ? Math.atan2(wx, wz) : null) : (sp > 0.25 ? Math.atan2(pl.vx, pl.vz) : null);
+  const yaw0 = pl.yaw;
+  if (squareUp) pl.yaw = hipTurn(pl.yaw, stance.focusYaw, sp, dt);
+  else if (target !== null && !locked) {
+    let d = target - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    pl.yaw += d * (1 - Math.exp(-S.turn() * dt));
   }
+  // a turn on the pivot foot swings the body round it (next step, above), at the speed of a step. A shot or a pass
+  // squares the shoulders as it always does: the feet stay where they are.
+  if (pivoting && !ctl.pending) pl.yaw = pivotTurnCap(yaw0, pl.yaw, dt);
+  else if (ctl.pivot) ctl.pivot.yaw = pl.yaw;
 }
 
 function ballPlayerContact() {

@@ -174,6 +174,7 @@ src/
   handling.js     who has the ball, hand anchors, catch buffer, steal hook, per-step handling
   pdefense.js     your defence off the ball: arm up, pokes, the steal model
   stance.js       square, jog, sprint (R2) and protect (L2): facing, speed by direction, plants, ball hand, dribble moves, poke shielding, approach()
+  pivot.js        dead-ball footwork: footfalls, the gather steps, the planted pivot foot and where the body can step and turn round it
   dribble.js      guided dribble push and near-miss logging
   passing.js      chest, bounce and lob passes; release of every throw, shots included
   shooting.js     shot types, drift caps, gather, shot meter, aim and release solver

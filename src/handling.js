@@ -28,10 +28,10 @@ function anchorWorld(name, pos, yaw) {
 // state: free | held | dribble. Dribble phase: hand (riding the ball) | flight (pushed, bouncing back)
 // Each player has their own (src/players.js binds ctl to the player on offence in the current matchup): their hold on
 // the ball, their cooldown after letting it go, a pass on its way to them. 'mate': a teammate has it.
-const newCtl = () => ({ state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0, dead: false, pivot: null });
+const newCtl = () => ({ state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0, dead: false, gather: null, pivot: null });
 let ctl = newCtl();
 // DEAD DRIBBLE (rules on): a dribble picked up is dead. No dribbling again (that would be a double dribble), so the
-// handler passes, shoots or pivots (src/player.js keeps the feet within pivotRadius of the pivot spot).
+// handler passes, shoots or pivots: ctl.gather is the steps that stop the feet, ctl.pivot the planted foot (src/pivot.js).
 const deadDribbleOn = () => rules.on && P.deadDribble;
 const deadBall = () => ctl.dead && ctl.state === 'held' && rules.on;
 // who last let go of the ball: any make is credited to it (shot, lob, pass, mouse throw...)
@@ -50,7 +50,7 @@ function setState(st, why) {
   log('HANDLE', ctl.state + ' -> ' + st + (why ? ' (' + why + ')' : ''));
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
   // picked up from a dribble: dead. Any other way into held (a catch, a rebound, a restart) is a live ball again.
-  ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.pivot = null;
+  ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.pivot = null; ctl.gather = null;
   if (ctl.dead) log('RULES', 'Dribble picked up (' + why + '): a dead ball, pass, shoot or pivot');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
   if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)

@@ -83,7 +83,8 @@ function animDrive(who, a) {
       sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: shotPose().dip,
       ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand,
       ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
-      guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp
+      guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp,
+      pivot: animPivot()
     };
   }
   if (who === 'mate') {
@@ -106,6 +107,19 @@ function animDrive(who, a) {
     sprint: def.stance === 'open' && Math.hypot(def.vx, def.vz) > P.jogSpeed, planted: (def.plantT || 0) > 0, shotDip: false, ball: null, hand: 1,
     ballHand: null, raised, defending: true };
 }
+
+// The planted foot of the player with a dead ball (src/pivot.js): the pivot foot, or during the gather the first foot
+// down. { foot: +1 right | -1 left, x, z } in the world, or null.
+function animPivot() {
+  if (typeof deadBall !== 'function' || !deadBall() || !pl.grounded) return null;
+  if (ctl.pivot && ctl.pivot.foot) return ctl.pivot;
+  const g = ctl.gather;
+  return g && g.first ? { foot: g.first, x: g.x, z: g.z } : null;
+}
+// A ring on the floor round the planted pivot foot, so it reads at a glance from the game camera. Made at load: nothing
+// is created while the game runs.
+const pivotMark = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.14, 28), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false }));
+pivotMark.rotation.x = -Math.PI / 2; pivotMark.renderOrder = 2; pivotMark.visible = false; scene.add(pivotMark);
 
 // How deep the on-ball defender sits. Guarding a handler close by, the full stance; in 2v2, with the handler more than a few
 // metres off (the other team has swung the ball away), an upright athletic stance. Visual only.
@@ -147,7 +161,9 @@ function animStep(who, d, dt) {
   // HIPS FOLLOW TRAVEL, SHOULDERS FOLLOW FACING (3.5): a crossover opens the hips toward travel up to animCrossHip, and the
   // chest twists back so the shoulders stay square; a run at an angle opens them part of the way
   const hipT = k * (S.cross * animClamp(trav, -AP.animCrossHip, AP.animCrossHip) + (1 - S.cross) * (1 - S.slide) * (1 - S.back) * 0.4 * animClamp(trav, -1, 1));
-  S.hipBase = animDamp(S.hipBase, hipT, 12, dt);
+  // pivoting: the hips open toward whichever foot is forward (the feet were set last frame; the shoulders stay on facing)
+  const pvHip = d.pivot && d.grounded && S.lastL && S.pvOn ? animClamp(-0.6 * Math.atan2(S.lastL.z - S.lastR.z, Math.max(0.05, S.lastL.x - S.lastR.x)), -0.6, 0.6) : null;
+  S.hipBase = animDamp(S.hipBase, pvHip !== null ? pvHip : hipT, 12, dt);
 
   // AIR AND LANDING
   if (!d.grounded && !S.air) { S.air = true; S.airT = 0; S.takeoffVy = d.vy; }
@@ -199,13 +215,29 @@ function animStep(who, d, dt) {
   }
   let fL = foot(1, 0), fR = foot(-1, 0.5);
   if (S.plant) { const f = animToLocal(S.plant.w, d.o, d.yaw); f.y = 0; if (S.plant.side > 0) fL = f; else fR = f; }
+  // PIVOT FOOT (2.8, src/pivot.js): the planted foot is drawn where the sim put it and stays there, whatever the body
+  // does. The free foot lands opposite it through the body (so the hips sit between the feet), at least a stance apart,
+  // and is off the floor while it is moving: a step, never a skate.
+  const pv = d.pivot && d.grounded ? d.pivot : null;
+  if (!!pv !== !!S.pvOn) { S.pvOn = !!pv; S.kick = true; S.pvFree = null; S.pvLift = 0; }
+  if (pv) {
+    const pf = animToLocal(v3(pv.x, d.o.y, pv.z), d.o, d.yaw); pf.y = 0;
+    const fs = pv.foot > 0 ? 1 : -1;                       // the free foot's side in local x: pivot right (+1) leaves the left (+x) free
+    const a = -pf.x * fs, gap = 0.22 * H, bias = a >= 0 ? Math.max(0, gap - 2 * a) : gap * Math.max(0, 1 + a / (0.08 * H));
+    const ff = v3(fs * (a + bias), 0, -pf.z);
+    const fw = animToWorld(ff, d.o, d.yaw), moved = S.pvFree ? Math.hypot(fw.x - S.pvFree.x, fw.z - S.pvFree.z) / Math.max(dt, 1e-3) : 0;
+    S.pvFree = fw;
+    S.pvLift = animDamp(S.pvLift || 0, Math.min(0.07 * H, moved * 0.035), moved > 0.2 ? 30 : 14, dt);
+    ff.y = S.pvLift;
+    if (pv.foot > 0) { fR = pf; fL = ff; } else { fL = pf; fR = ff; }
+  }
   // INERTIALIZATION (3.7): at a switch (plant, push-off, first crossover step) keep the jump between the old and new foot
   // positions as an offset and let it decay, so nothing pops
   if (S.kick && S.lastL) { S.offL = v3(S.lastL.x - fL.x, S.lastL.y - fL.y, S.lastL.z - fL.z); S.offR = v3(S.lastR.x - fR.x, S.lastR.y - fR.y, S.lastR.z - fR.z); }
   S.kick = false;
   if (S.offL) { const kd = Math.exp(-dt * 16); for (const o of [S.offL, S.offR]) { o.x *= kd; o.y *= kd; o.z *= kd; }
     fL = v3(fL.x + S.offL.x, Math.max(0, fL.y + S.offL.y), fL.z + S.offL.z); fR = v3(fR.x + S.offR.x, Math.max(0, fR.y + S.offR.y), fR.z + S.offR.z); }
-  let gait = S.plant ? 'plant' : sp < 0.15 ? 'idle' : S.slide > 0.5 ? 'slide' : S.cross > 0.5 ? 'crossover' : S.back > 0.5 ? 'backpedal' : d.sprint || sp > P.jogSpeed + 0.3 ? 'sprint' : sp > 2.2 ? 'jog' : 'walk';
+  let gait = pv ? 'pivot' : S.plant ? 'plant' : sp < 0.15 ? 'idle' : S.slide > 0.5 ? 'slide' : S.cross > 0.5 ? 'crossover' : S.back > 0.5 ? 'backpedal' : d.sprint || sp > P.jogSpeed + 0.3 ? 'sprint' : sp > 2.2 ? 'jog' : 'walk';
 
   if (S.air) gait = 'air'; else if (S.landT < 0.25) gait = 'land';   // the air legs are set from the hips, below
 
@@ -331,6 +363,7 @@ function animDrawPreview(who, d) {
 
 // Called once per drawn frame from frame() in loop.js, after the characters are placed.
 function updateAnim(dt) {
+  { const pv = animPivot(); pivotMark.visible = !!pv; if (pv) pivotMark.position.set(pv.x, player.position.y - PLFEET + 0.012, pv.z); }
   if (!AP.animOn) { for (const k in animPrev) animPrev[k].visible = false; return; }
   dt = Math.min(dt, 0.1) * (P.timeScale || 1);
   for (const who of ['player', 'mate', 'def']) {

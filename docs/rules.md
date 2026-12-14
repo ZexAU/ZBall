@@ -60,10 +60,33 @@ src/player.js, src/rules.js).
   the chest, a jump stop), a gather for a layup or dunk, or a forced pick-up (below). The ball can't be dribbled
   again, so a double dribble is never possible: moving the stick no longer starts a dribble. The handler passes,
   shoots or pivots. The scoreboard shows `dead ball`. A catch, a rebound or a restart is a live ball again.
-- **Pivot** `pivotRadius` (0.45 m). With a dead ball the feet first come to a stop (the gather), then the pivot foot
-  goes down where they stopped and the stick moves the body a pivot step at most, so a dead ball can't travel.
-- **Travelling.** Jumping while holding the ball (not dribbling) and coming down still holding it is a travelling
-  violation. A jump from a dribble that lands holding the ball is a legal jump stop (the ball is dead after it).
+- **The gather.** A dribble picked up on the move gets two steps to stop, as in the rules. The stick still steers
+  the first step, and the foot it lands on is the pivot foot. The second is the stopping step: the feet brake. The
+  footfalls are the sim's own (a step every stride length of floor covered, `stepFootfall` in src/pivot.js), so which
+  foot lands first is decided by where the feet are, and the log says which. Picked up standing still, or landed from
+  a jump (a jump stop), both feet are down together and either can be the pivot.
+- **Pivot foot** (src/pivot.js). Once the feet have stopped, one foot is planted and stays exactly where it is until
+  the ball is passed or shot. A white mark on the floor shows it, and the drawn foot stays on the mark.
+  - *Which foot.* After a stride stop, the first foot down. With both feet down, `pivotFootPick`: `auto` (the
+    default: your first step picks it, the foot you do not step with stays; a step straight ahead or back is taken
+    with the ball-side foot), `left` or `right`. Until you step, the body may square up where it stands.
+  - *Steps.* The left stick steps with the free foot and the body goes with it, at `pivotStepSpeed` (2.2 m/s). The
+    body stays within `pivotRadius` (0.45 m at 1.9 m tall, scaled by height) of the planted foot, which is a full
+    stride of the free foot, and no closer than 0.1 m. At full stride the step stops: further would lift the pivot
+    foot. Let go of the stick and you stay where the step put you.
+  - *Which side.* The pivot foot stays on its own side of the hips. The body can lean across it by `pivotCross`
+    (0.2 m, a crossover step) and no more, so guarded and square to the basket, a left pivot foot lets you step out
+    to the right, forward and back, and only a short way to the left. Turning the hips changes which way that is.
+  - *Turning.* A turn of the body is a turn on the planted foot: the body swings round it by the angle it turned,
+    at the speed of a step at most, so a wide stance turns slower than feet together. L2 (protect) is a reverse
+    pivot: your back turns to the defender and your body swings round the foot to put itself between them and the
+    ball. Unguarded, the body faces where the stick steps. A shot or a pass squares the shoulders as it always
+    does and the feet stay put.
+  - Bots and the online friend go through the same code, so they are held to the same footwork.
+- **Travelling.** The stick can never lift the pivot foot, so stepping never travels: the step just stops at full
+  stride. Jumping lifts it: jumping while holding the ball (not dribbling) and coming down still holding it is a
+  travelling violation, so a jump off the pivot foot has to end in a shot or a pass. A jump from a dribble that lands
+  holding the ball is a legal jump stop (the ball is dead after it, either foot can be the pivot).
 - **Forced pick-up** `pickupCrowd` (0.3 m, below 0 = off). A dribble whose bounce lands within the defender's body
   radius plus this (its low hands) has no room to come back up, so the handler picks it up and the dribble is dead.
   The body shield counts: with the handler's body between the defender and the ball (protect, L2, or the off arm)
@@ -183,7 +206,8 @@ RULES  Check ball at the top for you after their skipped possession at 4.8, 0.0.
 RULES  You stepped out of bounds with the ball at 0.11, 0.00 (the half-court line). Ball to defender.
 RULES  You: shot clock violation (24 s without a shot that hit the rim). Ball to defender.
 RULES  Dribble picked up (forced pick-up: the bounce landed 0.38 m from the defender (crowd 0.72 m)): a dead ball, pass, shoot or pivot
-RULES  Pivot foot down at 5.17, 0.00: the stick pivots within 0.45 m
+RULES  Both feet down together at 5.17, 0.00: either foot can be the pivot. The foot you do not step with stays
+RULES  Pivot foot: the left foot at 5.17, -0.16 (stepped). The stick steps with the right foot, up to 0.45 m
 RULES  You: 5 seconds violation (held the ball 5 s closely guarded, the defender within 1.8 m). Ball to defender.
 FOUL   Contact, you into the defender: closing 5.35 m/s (you 5.35 in, defender 0.00 in). Defender legal: facing 0°, set 1183 ms: CHARGE
 FOUL   Contact, defender and you: closing 3.96 m/s (you 3.96 in, defender 0.00 in). Defender not legal (in the restricted area (0.91 m from the rim)): SHOOTING FOUL on the defender
@@ -196,7 +220,7 @@ clock, violations, offensive foul), forced pick-ups, personal fouls (and offensi
 
 ## Not yet
 
-- Travelling (issue #4) is judged only on a jump that comes down with the ball and on a dead ball (the pivot
-  step); steps on a gather and a moving catch are not counted yet. Arm contact (a hand on the shooter's arm) and lane violations on free throws are not judged yet.
+- Travelling: a moving catch has no pivot foot yet. A caught ball is live, so the stick starts a dribble, which is
+  legal; holding it and walking without dribbling (auto dribble off) is not called. Arm contact (a hand on the shooter's arm) and lane violations on free throws are not judged yet.
 - The backcourt rule and the 8 (or 10) second rule are not in.
 - Inbounds are simplified: the ball is given to you on the court at the inbound spot, with no inbound pass.
