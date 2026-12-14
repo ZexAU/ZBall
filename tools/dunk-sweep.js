@@ -20,15 +20,16 @@ const RUN = `(function (build, sets) {
     setState('free', 'reset'); placeBall(1.0, 1.0); const p0 = playerBody.translation(); ballBody.setTranslation({ x: p0.x, y: 1.0, z: p0.z }, true);
     for (let i = 0; i < 240 && ctl.state === 'free'; i++) step(0, 0, false);
     if (ctl.state === 'free') continue;
-    let plan = null, res = null;
+    let plan = null, res = null, trig = false;
     for (let i = 0; i < 900; i++) {
       const p = playerBody.translation(), d = Math.hypot(Hf.x - p.x, Hf.z - p.z), s2 = stickTo(Hf.x - p.x, Hf.z - p.z);
-      if (!plan && d < at + 0.02 && pl.grounded && ctl.state !== 'free') {
-        stickShot.held = true; step(s2[0], s2[1], true, { stickShot: true }); stickShot.held = false;
-        plan = ctl.pending && ctl.pending.plan; if (!plan || ctl.pending.finish !== 'dunk') { plan = null; break; } continue;
+      // the gather comes first: the finish starts (finGather) and the plan exists once it ends at the take-off
+      if (trig && !plan) { if (ctl.pending && ctl.pending.finish) { plan = ctl.pending.plan; if (ctl.pending.finish !== 'dunk') { plan = null; break; } } else if (!pl.finGather) break; }
+      if (!trig && !plan && d - finishGatherTravel(approach()) < at + 0.02 && pl.grounded && ctl.state !== 'free') {
+        stickShot.held = true; step(s2[0], s2[1], true, { stickShot: true }); stickShot.held = false; trig = true; continue;
       }
-      step(plan ? 0 : run ? s2[0] : 0, plan ? 0 : run ? s2[1] : 0, true);
-      if (!run && !plan && i > 5) { stickShot.held = true; step(s2[0] * 0.3, s2[1] * 0.3, true, { stickShot: true }); stickShot.held = false; plan = ctl.pending && ctl.pending.plan; if (!plan || ctl.pending.finish !== 'dunk') { plan = null; break; } }
+      step(trig || plan ? 0 : run ? s2[0] : 0, trig || plan ? 0 : run ? s2[1] : 0, true);
+      if (!run && !trig && !plan && i > 5) { stickShot.held = true; step(s2[0] * 0.3, s2[1] * 0.3, true, { stickShot: true }); stickShot.held = false; trig = true; }
       if (plan && ctl.state === 'free' && pl.grounded) break;
     }
     if (!plan) continue;

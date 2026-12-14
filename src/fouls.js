@@ -41,6 +41,7 @@ function foulBodies() {
 // In the act of shooting: loading a shot (or a dunk or layup), or still in the air after letting one go.
 function inShotAct() {
   if (ctl.pending && ctl.pending.kind === 'shot') return true;
+  if (pl.finGather) return true;                  // the gather's two steps are the start of a dunk or layup (src/finishing.js)
   const lr = ctl.lastRelease;
   return !pl.grounded && !!lr && lr.kind === 'shot' && lr.t >= (pl.takeoff ?? 1e9) - 1e-9;
 }

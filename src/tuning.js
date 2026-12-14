@@ -174,6 +174,11 @@ const DEFAULTS = {
   dunkRunLift: 0.2,     // m extra jump from a full-speed run at the rim (half of it on layups); only speed toward the rim counts
   finishDriftMax: 5.5,  // m/s most a finish carries toward the rim in the air (shots stay under the drift caps)
   finishStandCarry: 2.0,// m/s a finish can carry from a standstill or a slow approach (one step)
+  finGather: 1,         // 1 = a finish starts with a gather (two steps: ball in both hands, the centre of mass sinks, the plant brakes), 0 = the old straight run-and-jump
+  finGatherRun: 0.42,   // s the gather lasts from a full sprint (authored from the two-step approach, data/reference/dunk-approach.json)
+  finGatherStand: 0.22, // s the gather lasts from a standstill (a gather step and a plant)
+  finGatherBrake: 0.3,  // share of the run's speed the plant step takes off before the take-off (a 5.5 m/s sprint arrives at about the 3.8 m/s of a real running jump)
+  finGatherDrop: 0.05,  // how far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again); 0.05 of 1.9 m is the 9 cm the pelvis lowers in a running plant (Kipp 2021)
   dunkStandoff: 0.45,   // m from the rim centre your body stops at the top of a dunk: chest to the front of the rim, so the hand gets over it (finishHandOverRim)
   layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
   layupReachFwd: 0.3,   // m in front of your body the layup leaves your hand

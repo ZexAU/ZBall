@@ -1,0 +1,63 @@
+{
+ "move": "dunk-approach",
+ "entry": "dunk",
+ "samples": 101,
+ "marks": {},
+ "sources": [
+  "kipp2021",
+  "frontiers2025",
+  "COACH"
+ ],
+ "note": "The approach and gather before a running dunk or layup. Measured values are from the two papers; the penultimate stride, the standing gather and the sink for a standing start are authored (no published number was found: the searches gave only abstracts for the single-leg approach papers).",
+ "channels": {},
+ "scalars": {
+  "approachSpeedMeasured": {
+   "unit": "m/s",
+   "min": 3.7,
+   "max": 3.9,
+   "source": "frontiers2025",
+   "kind": "measured",
+   "note": "Initial forward COM velocity of a two-foot running jump: 3.76 (sd 0.53) without ball, 3.83 (0.51) with ball. A recreational-to-college average: the game's sprint is faster (7 m/s), so the plant takes off finGatherBrake of it (0.3: 7 to 4.9 m/s)."
+  },
+  "comLoweringPlant": {
+   "unit": "m",
+   "min": 0.05,
+   "max": 0.12,
+   "source": "kipp2021",
+   "kind": "measured",
+   "note": "Pelvis (COM) lowering in the preferred-style running jump: 0.09 (sd 0.03) m, against 0.31 m for a standing countermovement jump. The game sinks the hips finGatherDrop (0.05 of height, 0.095 m at 1.9 m) from a full run and half as much again from a standstill (authored)."
+  },
+  "plantContact": {
+   "unit": "s",
+   "min": 0.36,
+   "max": 0.44,
+   "source": "kipp2021",
+   "kind": "measured",
+   "note": "Total movement time of the preferred-style jump 0.40 (sd 0.04) s. The gather's two steps (finGatherRun 0.42 s from a sprint) are of this order."
+  },
+  "comAscent": {
+   "unit": "m",
+   "min": 0.39,
+   "max": 0.5,
+   "source": "frontiers2025",
+   "kind": "measured",
+   "note": "COM rise from its minimum to take-off height in the two-foot running jump: 0.44 to 0.45 m (a deeper two-foot plant than Kipp's 0.09 m). The game's sink is the shallow end of the published range; the two papers differ because they measure different jumps."
+  },
+  "penultimateOverLast": {
+   "unit": "ratio",
+   "min": 1.05,
+   "max": 1.3,
+   "source": "COACH",
+   "kind": "authored",
+   "note": "The penultimate stride is the longer one (the high-jump and layup coaching standard); the game draws it 1.15 times the normal stride (src/anim.js gPen). No published number was found."
+  },
+  "gatherStandTime": {
+   "unit": "s",
+   "min": 0.15,
+   "max": 0.3,
+   "source": "COACH",
+   "kind": "authored",
+   "note": "A gather from a standstill: a gather step and a plant (finGatherStand 0.22 s). Authored."
+  }
+ }
+}

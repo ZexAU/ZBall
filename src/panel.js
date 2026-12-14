@@ -226,6 +226,11 @@ add(fFin, 'layupJumpScale', 0.2, 1.2, 0.01, 'Layup jump', 'Layup jump height as 
 add(fFin, 'dunkRunLift', 0, 0.6, 0.01, 'Run-up lift (m)', 'Extra jump from a full-speed run at the rim (half on layups). Only speed toward the rim counts, so a sideways approach gets less.');
 add(fFin, 'finishDriftMax', 1, 9, 0.1, 'Max carry (m/s)', 'Most a finish travels toward the rim in the air.');
 add(fFin, 'finishStandCarry', 0, 5, 0.1, 'Standing carry (m/s)', 'How far a finish can travel from a standstill or a slow approach. Faster runs carry up to their speed.');
+add(fFin, 'finGather', 0, 1, 1, 'Gather before the jump', '1: a finish starts with the gather (ball in both hands, the hips sink, the plant step brakes). 0: the old run-and-jump straight off.');
+add(fFin, 'finGatherRun', 0.1, 0.9, 0.01, 'Gather time, running (s)', 'How long the gather lasts from a full sprint.');
+add(fFin, 'finGatherStand', 0.1, 0.9, 0.01, 'Gather time, standing (s)', 'How long the gather lasts from a standstill.');
+add(fFin, 'finGatherBrake', 0, 0.8, 0.01, 'Gather braking', 'Share of the run speed the plant step takes off before the jump.');
+add(fFin, 'finGatherDrop', 0, 0.15, 0.005, 'Gather sink (height)', 'How far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again).');
 add(fFin, 'dunkStandoff', 0.4, 1.2, 0.01, 'Dunk body spot (m)', 'How far from the rim centre your body stops at the top of a dunk.');
 add(fFin, 'layupStandoff', 0.4, 1.8, 0.01, 'Layup body spot (m)', 'How far from the rim centre your body stops at the top of a layup.');
 add(fFin, 'layupReachFwd', 0, 0.8, 0.01, 'Layup reach out (m)', 'How far in front of your body the layup leaves your hand.');
