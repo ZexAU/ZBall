@@ -114,6 +114,7 @@ const DEFAULTS = {
   shotLandRecover: 0.3, // s a full-height jump shot's landing takes before you move freely (scaled by how high you went)
   shotLandDrift: 0.08,  // extra s of landing recovery per m/s of drift at landing (a fade or a moving shot lands off balance)
   shotLandSpeed: 0.25,  // share of top speed at the moment of landing, easing back to full over the recovery
+  shootHand: 1,         // the shooting hand (+1 right, -1 left): every jump shot is shot from it, whichever hand was dribbling
   shotGatherTime: 0.18, // s the hands take to bring the ball from the hold up to the shooting pocket (a jump shot's gather)
   armRaiseTime: 0.18,   // s a raised arm (a block or a contest) takes to come up to full reach: drawn only, contact is unchanged
   shotJumpScale: 1,     // jump shot hop as a share of the regular jump (1 = same height as Cross, 0 = set shot)

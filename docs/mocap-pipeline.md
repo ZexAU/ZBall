@@ -48,6 +48,7 @@ The CMU subject takes a two-handed-looking shot: **both hands go overhead togeth
 | Guide palm at most 0.02 H above the head centre (capture: up to 0.25 higher); after the release at most head height | a guide hand rests beside the ball at the forehead and never rides overhead with it |
 | Guide elbow pointed low and out | the capture's elbow was up with the hand |
 | Guide palm within 0.14 H of the midline from the release to just after the landing (capture: 0.38 wider) | it does not fling out while the shooter is in the air |
+| Shooting elbow bend turned toward down and a little forward from the set point to just after the release (up to 10 % of height closer to the shoulder-to-wrist line) | the capture's subject carries the elbow out; a bent-out arm instead of a tight one |
 | Wrist bend kept when an arm is moved | the hand turns with the forearm, so a moved arm does not get a bent wrist |
 | Guide arm smoothed over 0.14 s from just before the landing | the capture's guide hand drops about 11 m/s in two frames at touchdown; every correction also fades in and out so no frame jumps |
 
@@ -58,6 +59,32 @@ Cause, in `src/anim.js`: the guide hand's target was *the ball's position plus a
 release anchor, which is 1.18 H high (0.28 H above the head centre). So the guide hand rode the ball all the way overhead by construction; the checks only looked at its sideways
 place (`guideSide`), never its height. Now: the guide hand comes from the reference, capped (+0.066 measured, `check:shotref` fails above 0.09), and the old
 "on the ball until it leaves" code remains only for set shots and free throws on the floor.
+
+## The shot in a live game (what the viewer check could not see)
+
+`npm run check:shotlive` (`tools/mocap/shot-live.js`, also part of `check:shotref` and `npm run check`) plays real shots in a live game: rules on, the ball
+dribbled first, the player standing, running at the rim, going sideways or backing in, either dribble hand, 1.75 to 2.08 m. It reads the drawn joints
+in the drawn hips' frame and gates: the ball leaves the **shooting** hand (`LOCK`), the ball goes from the dribble to the pocket without a step
+(`HANDOFF`), every joint against the reference (the same tolerances as `check:shotref`, from the set point on), the shooting elbow's sideways offset
+from the reference (`ELBOW`), and the way out: no arm joint over 11 body heights per second and no 6 H/s jump in one frame for 2.2 s after the release
+(`EXIT`). `--more` plays eight, `--all` 24, `--only=1.9:-1:run` one (build:dribble hand:approach), `--dump=1.3:1.5` prints the frames.
+
+What it found, and the fix for each:
+
+- **Wrong hand.** The shot was mirrored to whichever hand dribbled (`stance.hand`). Now `P.shootHand` (tuning, default right) decides it: the ball path, the
+  reference side, the arm roles. The ball starts the gather from where it is (`pd.from`, `shotStart`), not from the hold point, and the hand that carries the
+  ball marker changes over 0.14 s as the ball crosses the body (`skelHandSwap`).
+- **Worm arms after the release.** (1) The shot's own arm code stops 1.2 s after the release while the clip's last pose is still fading out, so the pose under
+  the fade stepped. The arms (hands, elbow bend direction, hand direction) now go through a smoother from the start of the fade, which lets go over its last
+  0.4 s (`animShotExit`). (2) The elbow was solved a second time to fit the hand's direction, with the pole measured on a new arm line; a folded arm
+  (hand near the shoulder, as at the end of the clip) flipped its elbow across in one frame. The second and third solves now keep the first solve's elbow
+  side (`src/skeleton.js`), and a pole lying along the arm is mixed with the default bend. (3) A rebound reach cut off in one frame (the hands were up at
+  58 % weight and dropped to 0): a reach that ends now lowers over 0.25 s, comes up over 0.25 s after a shot's arms are released, and the shooter does
+  not reach for the rebound while the shot's clip plays (`src/reach.js`, drawn only). (4) The capture's own recovery swing after the landing (arms flung
+  wide) read as a flail, so the clip is held at the landing plus 0.12 s (`SHOT_HOLD`) and faded from there.
+- **Known limits.** The elbow gate starts 0.11 s before the release: in the gather just before it, a left-dribbled shot swings the elbow up to
+  0.16 H out for about 0.05 s while the ball crosses the body. After the fade the arms go to the game's idle pose (elbows out, "hands on hips"), which is not
+  part of the shot. One capture subject. Off-hand layups and floaters are only planned (`docs/movement-animation.md`).
 
 ## Source and licence
 

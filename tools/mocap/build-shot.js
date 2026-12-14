@@ -27,6 +27,7 @@ const corr = [];
 // the game's fixed release point (src/handling.js ANCHORS.shoot) in shares of a 1.9 m body: the palm leaves the hand here whatever the build
 // The drawn palm sits under the ball, a little behind it (src/handling.js playerHandPos: 0.9 r down, 0.45 r back, r = 0.12 m ball radius), so the palm's place is the ball's less that.
 const BALL_R = 0.12, ANCHOR = { x: -0.1 / 1.9, y: (2.25 - 0.9 * BALL_R) / 1.9, z: (0.22 - 0.45 * BALL_R) / 1.9 };   // x: right of centre is -x
+const SHOOT_ELBOW = [-0.05, -1, 0.15];
 const GUIDE_ELBOW = [0.35, -0.9, 0.25], GUIDE_CAP = 0.02, GUIDE_SIDE = 0.14;                                            // guide palm at most this far above the head centre (share of H)
 const lerp = (a, b, k) => a + (b - a) * k;
 const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -49,6 +50,16 @@ const palm = (f, s) => V.add(f.J['wrist' + s], V.mul(V.norm(V.sub(f.J['tip' + s]
   for (const f of F) { const w = sm((f.t - tSet) / (marks.release - tSet)) * (1 - sm((f.t - tFade0) / (tFade1 - tFade0))); if (w > 1e-4) rebuildArm(f, 'R', V.add(palm(f, 'R'), V.mul(d, w))); }
 }
 function ANCHOR_AT() { return [ANCHOR.x, ANCHOR.y, ANCHOR.z]; }
+{ // (1b) the shooting elbow stays under the ball: the capture's subject carries it 0.08 to 0.10 of height outside the shoulder-to-wrist line (a bent-out arm: the elbow
+  // flare). The elbow's bend direction is turned toward down and a little forward (SHOOT_ELBOW), over the set point to just after the release, the palm unchanged.
+  const tSet = marks.off + 0.05, tFade0 = marks.release + 0.04, tFade1 = marks.release + 0.3; let worst = 0;
+  const flare = f => { const sh = f.J.shR, el = f.J.elbowR, wr = f.J.wristR, v = V.sub(wr, sh), l2 = V.dot(v, v) || 1, w = V.sub(el, sh), t = V.dot(w, v) / l2, px = w[0] - v[0] * t; return -px; };   // + = outside the line (right arm: -x)
+  const before = F.map(flare);
+  for (const f of F) { const w = sm((f.t - tSet) / (marks.release - 0.05 - tSet)) * (1 - sm((f.t - tFade0) / (tFade1 - tFade0))); if (w < 1e-4) continue;
+    const cap0 = V.norm(V.sub(f.J.elbowR, f.J.shR)), pole = V.norm([lerp(cap0[0], SHOOT_ELBOW[0], w), lerp(cap0[1], SHOOT_ELBOW[1], w), lerp(cap0[2], SHOOT_ELBOW[2], w)]); rebuildArm(f, 'R', palm(f, 'R'), pole); }
+  F.forEach((f, i) => { if (f.t >= marks.off + 0.1 && f.t <= marks.release + 0.1) worst = Math.max(worst, before[i] - flare(f)); });
+  corr.push('shooting elbow: bend direction turned toward down and a little forward ([' + SHOOT_ELBOW.join(', ') + ']) from the set point to just after the release, palm unchanged: the elbow sits up to ' + (worst * 100).toFixed(1) + ' % of height closer to the shoulder-to-wrist line than the capture');
+}
 { // (2) the guide palm never rises above the forehead: the capture's subject takes both hands overhead (a two-hand push), a real jump shot's guide hand stays beside the ball
   let worst = 0, wideMost = 0;
   for (const f of F) {
