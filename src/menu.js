@@ -165,7 +165,7 @@ const MENU_ROWS = [
   { label: 'Stats box', get: () => $('hud').style.display !== 'none', opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHud(v), desc: () => 'Ball and player numbers in the top corner.' },
   { label: 'Tuning panel', get: () => !gui._hidden, opts: [[true, 'Shown'], [false, 'Hidden']],
-    set: v => gui.show(v), desc: () => 'The developer sliders. H also hides and shows it.' },
+    set: v => setPanel(v), desc: () => 'The developer sliders. H also hides and shows it.' },
 ];
 
 const gameMenu = (() => {

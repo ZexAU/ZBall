@@ -54,7 +54,7 @@ function handleKeysOnce() {
   if (pressed.has('KeyL')) toggleLog();
   if (pressed.has('KeyK') && !netIsGuest()) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)'); }
   if (pressed.has('KeyV') && !netIsGuest()) { velArrow.visible = spinArrow.visible = !velArrow.visible; }
-  if (pressed.has('KeyH') && !netIsGuest()) { gui.show(gui._hidden); }
+  if (pressed.has('KeyH') && !netIsGuest()) { setPanel(gui._hidden); }
 }
 
 function frame(now) {

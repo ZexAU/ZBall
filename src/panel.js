@@ -435,3 +435,7 @@ gui.add(actions, 'copy').name('Copy values to clipboard');
 gui.add(actions, 'reset').name('Reset to defaults');
 gui.add({ openLog: () => toggleLog() }, 'openLog').name('Session log (L)');
 if (innerWidth < 700) gui.close();
+// Shown or hidden is remembered between visits. H and the menu's 'Tuning panel' row both go through setPanel; an online guest's hide (net.js) is not saved.
+const STORE_PANEL = 'courtPhysics.panelHidden';
+const setPanel = show => { gui.show(show); try { localStorage.setItem(STORE_PANEL, show ? '' : '1'); } catch (e) {} };
+try { if (localStorage.getItem(STORE_PANEL)) gui.hide(); } catch (e) {}
