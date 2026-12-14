@@ -193,6 +193,23 @@ the earlier recommendations in this document where they differ.
   So at today's scales, **speed is the stat that bites**: nobody reaches speed 99 (it is 8.2 m/s, faster than the best ever
   tested), a guard tops at 90 and a 2.25 m player at 77. Vertical only starts to bite at the very tallest. Weight, reach and
   wingspan are body numbers, not ratings, so they are not capped by rating.
+- **The 99 principle (CJ, 14 Dec): 99 must be reachable by the best-suited body.** "What else would 99 be if no one could
+  reach it." So each physical rating's scale is stretched until **99 equals the highest cap any height allows**, with 75
+  (Balanced) held where it is. A taller or heavier body is then locked out of 99 by its ceiling, but some body reaches it. Checked
+  against every physical rating:
+
+  | Rating | Today's 99 | Best-suited body's cap | Result |
+  |---|---|---|---|
+  | Speed | 8.2 m/s (past the record) | 7.76 m/s (guard, 2.87 s) | **Restretch**: 99 = 7.76 m/s, 0.032 m/s a point (was 0.05); Balanced stays 7.0 |
+  | Vertical | take-off 5.2 m/s, dunk jump 1.10 m, and the editor lets it past 99 (cap is rating 113) | 1.22 m dunk jump (record; take-off 5.55 m/s) | **Restretch**: 99 = 1.22 m, 0.040 m/s a point (was 0.025); Balanced stays 4.6 m/s. Today's 99 becomes about rating 87 |
+  | Quickness | accel 48 m/s^2 | **unknown**: lane agility (record 9.65 s) needs a lane drill in the sim to map | Leave as is until the drill exists; the same rule applies then |
+  | Strength | 99 = 1.2 BW push | Light bodies reach higher relative strength (bench 1RM cap 2.03 BW at 68 kg, 1.59 at 116 kg, 1.44 at 130 kg), so a weight-based ceiling would be about 77 at 116 kg | **Open**: Big's 85 would exceed it. The bench data is weak (section 2), so do not enforce a strength ceiling yet; 99 stays reachable at every weight until a better source exists |
+  | Height, wingspan, weight | 2.25 m, ape +0.20 m, 130 kg | tallest 2.31 m, heaviest 137 kg; ape record not sourced | Body numbers, not capped; 99 is reachable |
+  | Skill ratings (shooting, handling, block, perimeter, rebound) | n/a | not physical | No limit by body; height and wingspan already help block and reach |
+
+  The restretch moves every preset's speed and vertical rating (the physical values do not change, the number on the bar does)
+  and the prices, so it ships with a re-price (`tools/rating-value.js`) and the preset and stored-build conversion
+  (`rating = 75 + (value - Balanced) / new slope`). It lands before the ceilings.
 - **Short body, high vertical gives dunks** with no extra rule: the vertical ceiling is the same 113+ for every height up to
   about 1.95 m, the shorter body just has less reach to add it to. The advanced view shows the can-dunk line ("reach 2.32 m +
   dunk jump 1.10 m against 3.23 m + 0.14 m of geometry").
@@ -207,11 +224,8 @@ the earlier recommendations in this document where they differ.
 ## 5. Questions, with defaults taken (review when CJ is back)
 
 1. **Cap rule**: the all-time record moved along the height trend (section 2). *Default taken.* Alternative: mean + 3 sd.
-2. **Should the speed scale be restretched so 99 is reachable?** Today even a guard tops at 90, because speed 99 is 8.2 m/s,
-   past any combine time. Options: leave it (99 is simply unreachable, a quiet ceiling), or restretch so **99 = the guard cap
-   (7.76 m/s)** with Balanced's 75 held at 7.0 m/s (0.032 m/s a point instead of 0.05). The second makes the top of the bar mean
-   something, but moves every non-Balanced preset's speed rating and its price. **Recommend: restretch**, as a separate step
-   after the ceilings exist. *Not decided; nothing built.*
+2. **Restretch the scales so 99 is reachable** for speed and vertical (the 99 principle above). *Decided by CJ.* Quickness
+   and strength wait on data.
 3. **Presets**: Slasher moves inside its ceiling (speed 7.8 to 7.7 m/s at quickness 44; regular jump at or under the record).
    Unicorn stays a labelled special. *Default taken.*
 4. **Free play and the tuning panel** stay raw, with a "Real limits" indicator that turns red outside the envelope. The
