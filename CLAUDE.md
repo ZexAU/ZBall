@@ -51,7 +51,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Rules** (`rules.js`, `fouls.js`): possessions, shot clock, fouls, pivot/travel, dead ball, out of bounds. Runs inside the
   physics step so browser and headless sim play identically.
 - **Online** (`net.js`, `docs/online.md`): PeerJS/WebRTC, host-authoritative. Anything that changes game state must be
-  in the snapshot or the host's settings, or the guest will desync. Test with `npm run check:online`.
+  in the snapshot or the host's settings, or the guest will desync. Test with `npm run check:online`; `npm run check:snapshot` (part of `npm run check`) draws guest frames from host snapshots mid-shot, dunk and pivot with no browser, so it catches a state the guest cannot draw in every PR.
 - **Stats** (`stats.js`, `statsdash.js`, `docs/stats.md`): every game is recorded; `stats.js` only reads the game (no
   `Math.random`, no `log`). A new stat goes in the record plus a line in `MEASURES` in `statsdash.js`; a new tool that plays
   games saves them with `tools/stats/store.js`.
