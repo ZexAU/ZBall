@@ -197,7 +197,9 @@ const DEFAULTS = {
   rangeEnd: 7.5,        // m: threes past this are deep and fall off
   deepScale: 3,         // how fast deep shots fall off, times the real-life curve
   twoDistScale: 2,      // how much easier twos are than threes, by distance, times the real-life gap (2 lands the sim on real league averages), 0 = none
-  contestLogitMax: -4.1,// log-odds a full contest (1.0) takes off a 99 shooter (95% -> 23%; 0.6 -> about 60%)
+  contestLogitMax: -4.1,// log-odds a full contest (1.0) takes off a finish by a 99 finisher (jump shots: the two below)
+  contestGreenLogit: -5.0, // log-odds a full contest takes off a 99 shooter's green jump shot (a strong 0.65 contest: 95% -> 41%, a 75 shooter 35%)
+  contestOffGreen: 0.6, // share of contestLogitMax a contest takes off a jump shot released outside the green
   contestRatingGrow: 0.004, // a contest hits this much harder per rating point under 99
   meterEdgeLogit: -2.2, // log-odds lost just outside the green (95% -> 68%)
   meterWorstLogit: -5.5,// log-odds lost at the worst release (95% -> 7%)
@@ -339,9 +341,9 @@ const DEFAULTS = {
   defContest: 0.35,     // shot quality a full contest (1.0) takes off, only with shot stats off
   defContestClose: 0.5, // m from the raised hand to the release point: this close is a full contest
   defContestRange: 2.6, // m from the hand: beyond this the contest does nothing (straight line in between)
-  defContestLowHand: 0.35, // what a hand well below the ball still counts for (sight line), 0..1
+  defContestLowHand: 0.55, // what a hand well below the ball still counts for (it is still in the shooter's sight line), 0..1
   defContestHandFade: 0.8, // m the ball can be above the hand before it counts only defContestLowHand
-  defContestStand: 0.65,// contest counted for a defender who stays down with a hand up (jumping = 1)
+  defContestStand: 0.8,  // contest counted for a defender who stays down with a hand up (jumping = 1)
   defContestLate: 0.3,  // contest counted when the shot is released before the defender has reacted
   defContestAngle: 100, // °: a defender within half of this off the line from shooter to basket contests fully, fading to none at this angle
   defPokeReach: 0.8,    // m from the defender's centre a dribble can be poked (0 = no pokes)
