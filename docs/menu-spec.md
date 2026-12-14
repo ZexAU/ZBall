@@ -8,6 +8,8 @@ which in the PR.
 Status of this version: **draft for CJ's approval.** Nothing here has been built. Tags used below:
 **[now]** the engine supports it today, **[engine]** needs engine work first, **[later]** wanted, not scheduled.
 
+Play flow detail: [menu-spec-play.md](menu-spec-play.md).
+
 Contents: 1 Why this exists · 2 Audit of today's menus · 3 Research · 4 Principles · 5 Vocabulary · 6 Screen tree ·
 7 Screens · 8 Validity matrix · 9 Defaults and memory · 10 Navigation · 11 Keeping code and spec in step ·
 12 Open questions · 13 Rollout
@@ -252,44 +254,11 @@ replaces the background game. The background game itself is not configurable per
 - Paused when the tab is hidden; the menu itself never reads game input.
 - Camera and scoreboard are the arcade ones, so the backdrop is also the best advert for the game's look.
 
-### 7.1 Play (game type)
-Two big choices: **Quick Game** and **Practice**. Each shows a one-line description and last-used summary
-("1v1 · half court · Average"). Default focus: Quick Game. Back returns to Main.
-
-### 7.2 Setup: Quick Game (offline)
-One screen, not steps. A sticky **Start game** button and a one-line summary on top ("Blue: You  vs  Red: Bot · Half court · 10 min").
-Sections in order:
-
-**Teams**
-- **Team size** (1v1 | 2v2) default 1v1. **[now]**
-- A **slot list** that shows only the real slots for the size, in order Blue 1, Blue 2, Red 1, Red 2:
-  - Blue 1: *You* (read-out).
-  - Blue 2 *(2v2 only)*: *Bot* (read-out offline). Option list is `[Bot]` plus `Pad 2` **[later]**. Never Friend.
-  - Red 1: *Bot* (read-out offline, `Pad 2` **[later]**).
-  - Red 2 *(2v2 only)*: *Bot* (same).
-  - 1v1 shows no Blue 2 / Red 2 rows at all (not disabled: not in this context).
-- **Opponent difficulty** (Rookie … Hall of Fame, the existing IQ levels) default the current default. Applies to Red 1
-  and Red 2. **[now]**
-- **Opponent style** (hand-tuned or a bot profile) default Hand-tuned. **[now]**
-- **Teammate difficulty** *(2v2)*: default "Same as opponents". **[engine]** (today `P.oppIQ` is one value; until then
-  the row is a read-out saying so).
-- **Bot builds per slot** (Blue 2, Red 1, Red 2): default **Average wing**, or "Match mine". **[engine]** until then, the
-  existing "Defender build" preset applies to Red and the row says so.
-
-**Rules**
-- **Court** (Half | Full) default Half. **Game length** (1 to 48 min). **Shot clock** (Off, 1 to 35 s). **Fouls** (On | Off).
-  **Pause after a make** (0 to 5 s). **[now]**
-- **Their possessions** (Play them | Skip them) *(1v1 only)*: Skip turns the game into an offence drill. In 2v2 it is
-  not shown (forced to Play them, `setupStart` today). Moves to Advanced if CJ prefers (Q4).
-
-**Your player**: one row **My Player ›** summarising "Balanced · overall 78 / 82" and opening My Player. Not a step.
-
-Footer actions: Start (Triangle/Y shortcut or the top row), Reset to defaults (Square/X).
-
-### 7.3 Setup: Practice (offline)
-**You** only. Rows: **Passing teammate** (None | On) default None. **Defender** (Off | On) default **Off** *(today's
-default: check)*, **Defender build** and **Jumps at shots** shown only when Defender is On. **Rules** are not offered
-(Practice has no clock or score). Start button "Start practice". Live in the pause menu (§7.9). **[now]**
+### 7.1 Play (game type) and 7.2 / 7.3 Quick Game and Practice
+**Moved to [menu-spec-play.md](menu-spec-play.md)**, which replaces the earlier Setup-page draft. In short: Play →
+Quick Game (1v1 or 2v2) → a side-select screen (humans start in the centre and walk to a side; empty boxes are bots the
+host edits with a quick level toggle; prebuilt players only, no build making) → Start. Practice goes straight in. Rules sit
+behind a pill, never on the path. The online lobby is the same screen.
 
 ### 7.4 Watch Bots (own entry on the main menu)
 Not part of Play. A separate screen from the main menu with its own settings, remembered separately from Quick Game's.
@@ -452,7 +421,7 @@ This is the part that stops the next thread from drifting.
 
 ## 12. Open questions for CJ
 
-- **Q1. One page or steps?** The spec replaces the four-step flow with a single Setup page (Teams, Rules, Your player)
+- **Q1. (Answered by CJ: neither; see menu-spec-play.md)** One page or steps? The spec replaces the four-step flow with a single Setup page (Teams, Rules, Your player)
   and a Start button. Steps are only worth keeping if you like the pacing. *Recommended:* one page.
 - **Q2. Is "1v1 + teammate" a real Quick Game?** The spec makes the passing teammate Practice-only (matches today's
   `setupFix`). If you want it in games, it needs a real third slot (3v1 is not a ZBall mode).
