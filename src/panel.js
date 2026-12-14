@@ -134,6 +134,8 @@ add(fD, 'dribbleSteer', 0, 1, 0.01, 'Hand steering', 'How precisely each push ai
 add(fD, 'dribbleReach', 0.3, 2, 0.01, 'Near-miss distance (m)', 'If the ball comes up farther than this from the hand it is logged as a near-miss. The hand still recovers it: only another player can knock it loose.');
 add(fD, 'airSteer', 0, 30, 0.5, 'Mid-flight assist', 'How strongly the ball is pulled toward the moving hand between pushes. 0 is pure physics, higher is more forgiving.');
 add(fD, 'handContact', 0, 0.2, 0.005, 'Hand contact (s)', 'How long the hand rides the ball before pushing it back down.');
+add(fD, 'dribbleRelease', 0.2, 0.6, 0.01, 'Hand follows ball down to (x height)', 'How low the dribble hand follows the ball, as a share of your height (ball centre). Lower means a longer push; the arm stretches more.');
+add(fD, 'dribbleArmMax', 0.5, 1, 0.01, 'Dribble arm reach (x arm length)', 'How far out the dribble hand may reach, as a share of your arm length, while it follows the ball down. Lower keeps the elbow more bent.');
 add(fD, 'dribbleSide', 0, 0.8, 0.01, 'Hand to side (m)', 'Dribble hand distance to the side of the body.');
 add(fD, 'dribbleForward', -0.2, 0.8, 0.01, 'Hand in front (m)', 'Dribble hand distance in front of the body.');
 add(fD, 'dribbleSpeedMult', 0.3, 1, 0.01, 'Speed with ball', 'Top speed while holding or dribbling, as a share of normal.');

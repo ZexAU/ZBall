@@ -116,7 +116,19 @@ function playerHandPos(pp, yaw, bp) {
   if (ctl.state === 'held') return plAnchor(playerHoldAnchor(), pp, yaw);
   const hp = plAnchor(ctl.state === 'dribble' ? playerDribbleAnchor() : 'dribble', pp, yaw);
   // during dribbling the hand rides on top of the ball while touching it, and follows it a little down
-  if (ctl.state === 'dribble') { const top = bp.y + r + 0.05; hp.y = ctl.phase === 'hand' ? top : Math.max(hp.y - 0.12, Math.min(hp.y, top)); }
+  // The hand follows the ball down to the release height and waits there, then comes up with the ball to the catch. The release
+  // height is a share of the player's own height (P.dribbleRelease), so a tall player's hand travels as far as the body does.
+  if (ctl.state === 'dribble') { const top = bp.y + r + 0.02, hi = hp.y + r + 0.02, lo = Math.min(hi, pp.y - PLFEET + P.dribbleRelease * P.plHeight + r + 0.02); hp.y = ctl.phase === 'hand' ? top : Math.max(lo, Math.min(hi, top));
+    if (ctl.phase !== 'hand') {   // the arm stays bent: a hand that goes down tucks in toward the body instead of reaching out straight
+      const H = P.plHeight, sx = -Math.cos(yaw) * REACH_SHOULDER_W * H * stance.hand, sz = Math.sin(yaw) * REACH_SHOULDER_W * H * stance.hand;
+      const shx = pp.x + sx, shy = pp.y - PLFEET + REACH_SHOULDER_Y * H, shz = pp.z + sz;
+      const cap = P.dribbleArmMax * (reachArm({ h: H, ws: P.plWingspan }) - SKEL_SHRUG * H), dy0 = hp.y - shy, dy = Math.max(-cap * 0.98, dy0), dh = Math.hypot(hp.x - shx, hp.z - shz);
+      hp.y = shy + dy;
+      if (dh * dh + dy * dy > cap * cap) {
+        const room = Math.sqrt(Math.max(0, cap * cap - dy * dy)), k = dh > 1e-6 ? room / dh : 0;
+        hp.x = shx + (hp.x - shx) * k; hp.z = shz + (hp.z - shz) * k;
+      }
+    } }
   return hp;
 }
 let handleInput = {};
