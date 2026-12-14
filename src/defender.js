@@ -40,7 +40,7 @@ let defCC = makeCC();
 // left stick moves it at the defender's speeds and Cross jumps; contests, blocks, pokes and grabbing a loose ball
 // work as for the built-in defender. null: the built-in guarding below.
 const newDef = () => ({ on: false, input: null, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],
-  stance: 'square', plantT: 0, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' });
+  stance: 'square', plantT: 0, boxing: null, posting: null, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' });
 let def = newDef();
 
 // The ball handler: you, or the teammate while they hold the ball. A loose ball means guarding you.
@@ -112,6 +112,7 @@ function stepDefender(dt) {
   if (rulesFtLock()) { def.vx = def.vz = def.vy = 0; def.jumpAt = -1; def.pokeT = 0; return; }   // free throws: it waits on the lane
   const seen = defSeen();
   if (seen.who !== def.guarding) { def.guarding = seen.who; log('DEFEND', 'Now guarding ' + (seen.who === 'you' ? 'you' : 'the teammate')); }
+  boxOutUpdate(t);   // boxing out on a shot, or playing a post-up chest to back (src/contact.js)
 
   // SHOT SEEN: decide once per shot whether to jump. The jump comes defReaction after the shot starts.
   const shooting = ctl.pending && ctl.pending.kind === 'shot';
@@ -139,7 +140,10 @@ function stepDefender(dt) {
     // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
     let sw = def.input ? defStickWorld(def.input) : null;
     if (sw) sw = defStayAssist(sw, t, seen);
-    const chase = sw ? null : rulesDefChase(), g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : defAvoid(t, chase || defGuardPoint(seen, defSeenClosing(seen))), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
+    // a shot up: seal the nearest opponent off the glass; a post-up: chest to their back (src/contact.js)
+    const box = sw ? null : boxOutSpot(t), post = sw || box ? null : postSpot(seen);
+    const chase = sw || box || post ? null : rulesDefChase();
+    const g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post || defAvoid(t, chase || defGuardPoint(seen, defSeenClosing(seen))), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
@@ -155,14 +159,18 @@ function stepDefender(dt) {
     }
     if (def.plantT > 0) want = 0;
     const tx = d > 0.02 ? dx / d * want : 0, tz = d > 0.02 ? dz / d * want : 0;
-    const ex = tx - def.vx, ez = tz - def.vz, el = Math.hypot(ex, ez);
+    def.wantX = tx; def.wantZ = tz;
+    if (box || post) { const s = sealLimit(t, box ? box.who : 'you', tx, tz); def.wantX = s.vx; def.wantZ = s.vz; }
+    const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
     if (el > 0) { const k = Math.min(1, P.defAccel * dt / el); def.vx += ex * k; def.vz += ez * k; }
     def.vy = 0;
   } else {
     def.vy -= P.gravity * (def.vy < 0 ? P.fallMultiplier : 1) * dt;
     const pp = playerBody.translation(), nx = t.x + def.vx * dt - pp.x, nz = t.z + def.vz * dt - pp.z;
     if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
+    def.wantX = def.vx; def.wantZ = def.vz;
   }
+  contactWant('def', def.wantX, def.wantZ); { const c = contactVel('def', def.vx, def.vz); def.vx = c.vx; def.vz = c.vz; }   // src/contact.js
   defCC.computeColliderMovement(defCol, { x: def.vx * dt, y: def.vy * dt, z: def.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
   const m = { ...defCC.computedMovement() }, wasG = def.grounded;
   { // the player has already moved this step: don't step into where they now are (that overlap makes the controller pop us apart)
@@ -176,6 +184,7 @@ function stepDefender(dt) {
   { const want = Math.hypot(def.vx, def.vz), got = Math.hypot(m.x, m.z) / dt, k = got > want + 1e-6 ? want / got : 1;
     if (k < 0.5 && got > 1) defClamp(got, want);
     def.vx = m.x / dt * k; def.vz = m.z / dt * k; }
+  { const c = contactKeep('def', def.vx, def.vz); def.vx = c.vx; def.vz = c.vz; }   // in contact: the pair's speed (src/contact.js)
   if (def.grounded && def.vy < 0) def.vy = 0;
   defBody.setNextKinematicTranslation({ x: t.x + m.x, y: t.y + m.y, z: t.z + m.z });
   // face the handler as last seen (on the ground only: a jump keeps its facing)
@@ -183,6 +192,7 @@ function stepDefender(dt) {
   if (def.grounded) {
     const vs = Math.hypot(def.vx, def.vz);
     if (def.stance === 'open' && vs > 0.25) { let dy = Math.atan2(def.vx, def.vz) - def.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); def.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
+    else if (def.boxing) def.yaw = hipTurn(def.yaw, Math.atan2(def.boxH.x - t.x, def.boxH.z - t.z), vs, dt);   // boxing out: back to them, facing the rim
     else if (def.stance !== 'open') def.yaw = hipTurn(def.yaw, Math.atan2(seen.x - t.x, seen.z - t.z), vs, dt);
   }
 
