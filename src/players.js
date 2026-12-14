@@ -153,3 +153,44 @@ function controlFrame(pad, now) {
   def.input = dfn.ctrl === 'pad' ? pad : dfn.ctrl === 'bot' && dfn.botDefends && dfn.bot ? dfn.bot.defence() : null;
   applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
 }
+
+/* ============================================================
+   WATCH BOTS: a bot in every slot, the camera on the ball
+   ============================================================ */
+// The game menu's Watch bots row. Every player gets a bot that attacks and defends, rules go on (half court unless a
+// mode is already picked), and a finished game starts the next one after a short pause. Your pad drives nobody; the
+// menu still opens. speed runs the game clock faster (the physics steps more often per frame, same 120 Hz steps).
+const watch = { on: false, speed: 1, saved: null, nextAt: 0 };
+const homeBot = new Bot({ name: 'Home bot' });
+function watchSet(on) {
+  if (on === watch.on) return;
+  watch.on = on;
+  if (on) {
+    watch.saved = { rulesMode: P.rulesMode, mateOn: P.mateOn, defOn: P.defOn, oppBot: P.oppBot, ctrl: players.map(p => [p.ctrl, p.bot, p.botDefends]) };
+    if (P.mateOn) mateSetOn(false, true);
+    if (!P.defOn) defSetOn(true, true);
+    P.oppBot = true; if (P.rulesMode === 'off') P.rulesMode = 'half';
+    Object.assign(TEAM_NAME, { home: 'Blue', away: 'Red' });   // the scoreboard and calls name the teams by colour
+    H1.bot = homeBot;
+    for (const p of players) { p.ctrl = 'bot'; p.botDefends = true; }
+    log('WATCH', 'Watching bots: ' + players.map(p => p.team + ' bot').join(' against ') + ', ' + RULE_MODES[P.rulesMode] + ', speed ' + watch.speed + 'x');
+    toast('Watching bots: Options or O to stop');
+    rulesStart();
+  } else {
+    const s = watch.saved; watch.saved = null;
+    players.forEach((p, i) => { [p.ctrl, p.bot, p.botDefends] = s.ctrl[i]; });
+    P.oppBot = s.oppBot; P.rulesMode = s.rulesMode;
+    if (!s.defOn) defSetOn(false, true);
+    if (s.mateOn) mateSetOn(true, true);
+    Object.assign(TEAM_NAME, { home: 'You', away: 'Defender' });
+    log('WATCH', 'Stopped watching: your pad drives your player again');
+    rulesStart();
+  }
+}
+// Each frame while watching: the next game starts 4 s after the final horn.
+function watchFrame(now) {
+  if (!watch.on) return;
+  if (rules.phase !== 'over') { watch.nextAt = 0; return; }
+  if (!watch.nextAt) watch.nextAt = now + 4000;
+  else if (now >= watch.nextAt) { watch.nextAt = 0; log('WATCH', 'Next game'); rulesStart(); }
+}
