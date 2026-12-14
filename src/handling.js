@@ -75,7 +75,8 @@ function playerHandPos(pp, yaw, bp) {
     return { x: bp.x - Math.sin(yaw) * (r + 0.03), y: bp.y, z: bp.z - Math.cos(yaw) * (r + 0.03) };                               // behind the ball, pushing it out
   }
   const lr = ctl.lastRelease;
-  if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) return lr.hand;   // after a dunk the hand stays on the rim
+  // after a dunk the hand stays on the rim, until the time is up or your fall stretches the arm past its length
+  if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) { const sh = plShoulder(pp, yaw); if (Math.hypot(lr.hand.x - sh.x, lr.hand.y - sh.y, lr.hand.z - sh.z) <= plArmLen() * 1.1) return lr.hand; }
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.hand && simTime - lr.t < P.followThrough) {
     // FOLLOW-THROUGH: the hand chases the ball out along its launch line (followReach in followPush seconds),
     // then the wrist snaps over and down (followSnap) and holds there until followThrough is up. Rides with your body.

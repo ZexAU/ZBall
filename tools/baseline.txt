@@ -52,10 +52,10 @@ poke on a settled ball ball -1.208679,1.200000,-1.112716 player -1.412330,0.9685
 dunk ball 14.130429,0.119931,-9.278352 player 12.410751,0.969389,0.000710 ctl free score 6/10 mate -3.91188,-3.04574 def 9.253007,0.969773,-3.964188
 layup ball 13.024645,1.199391,-0.030033 player 12.605173,0.969390,-0.009060 ctl held score 7/11 mate -2.77688,-2.40699 def 9.253007,0.969773,-3.964188
 short dunk ball 12.763322,1.199389,-0.016966 player 12.343851,0.969389,0.004007 ctl held score 8/12 mate 5.95803,0.57328 def 9.253007,0.969773,-3.964188
-contested dunk ball 13.109591,0.827849,0.009853 player 10.706024,0.969387,-0.005472 ctl free score 9/13 mate 1.67459,2.52888 def 12.021470,0.969489,-0.001075
-controller walk ball 10.699739,0.824436,-1.762850 player 10.972114,0.969452,-1.335899 ctl dribble score 9/13 mate -3.47316,3.73407
+contested dunk ball 12.647106,1.340694,-0.009700 player 10.706024,0.969387,-0.005472 ctl free score 9/13 mate 1.67459,2.52888 def 12.021470,0.969489,-0.001075
+controller walk ball 10.699740,0.824435,-1.762850 player 10.972114,0.969452,-1.335899 ctl dribble score 9/13 mate -3.47316,3.73407
 controller stick shot ball 11.286556,1.199721,-1.113772 player 10.986460,0.969722,-1.407618 ctl held score 10/14 mate -10.09114,5.33524
-controller chest pass ball 8.317130,0.348674,8.987650 player 10.986460,0.969722,-1.407618 ctl free score 10/14 mate -1.74373,0.86564
+controller chest pass ball 8.317127,0.348674,8.987646 player 10.986460,0.969722,-1.407618 ctl free score 10/14 mate -1.74373,0.86564
 controller double tap recall ball 11.286546,1.199722,-1.113772 player 10.986460,0.969722,-1.407618 ctl held score 10/14 mate 2.20592,-1.24953
 half court check ball ball 5.244000,1.199722,0.000000 player 4.824000,0.969722,0.000000 ctl held score 10/14 mate 0.00000,-8.90000 def 6.124000,0.970000,0.000000 rules half live poss home shot 24.000 game 120.000 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
 rules: shot from the top ball 5.244000,1.199992,0.000000 player 4.824000,0.969992,0.000000 ctl held score 11/15 mate 0.00000,-8.90000 def 6.124000,0.969369,0.000000 rules half live poss home shot 23.142 game 117.192 pts 3-0 box {"poss":2,"skipped":0,"pts":3,"fga":1,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
@@ -67,7 +67,7 @@ full court inbound ball -11.104527,1.199688,1.178981 player -11.524000,0.969688,
 rules: final horn ball -11.104527,1.199688,1.178981 player -11.524000,0.969688,1.200000 ctl held score 11/16 mate 0.00000,-8.90000 def -10.225629,0.969986,1.134941 rules full over poss home shot 23.500 game 0.000 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
 ---LOG---
 BALL   Placed at height 1.00 m, 1.0 m ahead of player
-SYS    Demo started. Tuning: {"gravity":9.81,"hz":120,"timeScale":1,"ballRadius":0.12,"ballMass":0.62,"restitution":0.78,"ballFriction":0.6,"airDrag":0.013,"magnus":0.002,"spinDamping":0.05,"rollResistance":0.25,"floorSpinFriction":1.5,"plHeight":1.9,"plWingspan":1.98,"jogSpeed":4.5,"sprintSpeed":7,"sprintAccel":9,"sprintDecel":0.7,"sprintTurn":0.5,"sprintDribbleFwd":0.2,"sprintDribbleUp":0.1,"sprintMinStick":0.5,"protectSpeed":2,"protectAccel":20,"protectAngle":140,"protectTurn":10,"protectSide":0.55,"protectForward":0.05,"protectHeight":0.7,"protectShield":0.1,"protectPokeTime":2.5,"stanceOn":true,"stanceRange":4,"stanceOpenAngle":110,"stanceOpenTime":0.3,"moveSide":0.65,"moveBack":0.7,"hipTurnRate":540,"hipTurnSpeedLoss":0.6,"plantAngle":100,"plantSpeed":2,"plantTime":0.08,"controlDribbleHeight":0.75,"controlDribbleForward":0.25,"offArmShield":0.05,"flickWindow":0.1,"flickMoves":false,"autoHand":true,"handSwitchAngle":35,"handSwitchTime":0.1,"moveLow":0.6,"crossCost":0.1,"legsCost":0.25,"behindCost":0.15,"hesiSpeed":0.35,"hesiHold":0.2,"walkFraction":0.45,"accel":38,"decel":50,"airControl":0.3,"turnRate":16,"jumpSpeed":4.6,"fallMultiplier":1.6,"coyoteTime":0.1,"bumpBounce":0.35,"bumpPush":1,"bumpGrip":0.3,"dribbleHeight":0.95,"dribbleSide":0.42,"dribbleForward":0.35,"dribbleReturn":1.08,"dribbleSteer":1,"dribbleReach":1,"airSteer":8,"handContact":0.07,"dribbleSpeedMult":0.9,"autoDribble":true,"pickupRange":0.5,"pickupHeight":1.5,"pickupCooldown":0.6,"shotRange":6,"shotAngleNear":58,"shotAngleFar":49,"shotMinEntry":42,"shotMaxApex":5.6,"shotSpin":19,"followThrough":0.35,"followReach":0.3,"followPush":0.1,"followSnap":0.1,"shotJumpScale":1,"shotReleaseAt":0.85,"shotCarry":1,"shotInherit":0,"passSpeed":13,"passRange":7,"passArc":0.05,"passSpin":14,"passInherit":0,"passWindup":0.07,"bounceSpeed":9,"bounceAt":0.62,"bounceArrive":0.75,"bounceSpin":-20,"bounceGrip":0.5,"lobSpeed":4,"lobLift":6.5,"lobBackspin":18,"shotMode":"stick","meterFill":0.6,"meterGreenAt":0.8,"meterGreenSize":0.12,"meterFalloff":0.3,"meterMiss":0.35,"vertPenalty":0,"inputBuffer":0.25,"driftAway":1.2,"driftSide":1.8,"driftToward":2.5,"gatherWindow":0.12,"driftPenalty":0.06,"shotQuality":0.7,"shotStats":true,"rateClose":75,"rateMid":75,"rateThree":75,"rateDunk":75,"finishOn":true,"dunkRange":3,"layupRange":2.8,"layupMinClosing":1,"dunkJumpScale":0.65,"layupJumpScale":0.55,"dunkRunLift":0.2,"finishDriftMax":5.5,"finishStandCarry":2,"dunkStandoff":0.62,"layupStandoff":0.9,"layupReachFwd":0.3,"dunkClear":0.15,"dunkLayupBand":0,"dunkOpen":0.97,"dunkShortLogit":-18,"dunkContest":0.8,"dunkStuffAt":0.45,"dunkSlamSpeed":5,"dunkSlamTime":0.07,"dunkRimFlex":1.5,"dunkAfterCarry":0.35,"dunkHang":0.3,"layupOpen":0.92,"layupContest":1,"layupSpeedFree":5,"layupSpeedLogit":-0.3,"layupSpin":8,"greenOpen":0.95,"competentRating":75,"greenRatingDrop":0.05,"closeRange":3,"rangeEnd":7.5,"deepScale":3,"twoDistScale":2,"contestLogitMax":-4.1,"contestRatingGrow":0.004,"meterEdgeLogit":-2.2,"meterWorstLogit":-5.5,"driftLogitPerMs":-0.4,"greenSizePerPoint":0.015,"callHigh":0.6,"callLow":0.35,"greenSizeContest":0.5,"shotAimDepth":0.03,"rimBounce":0.7,"rimGrip":0.5,"boardBounce":0.85,"boardGrip":0.35,"netDrag":5,"rimFlex":1,"mateIntent":"auto","mateSpeed":2.2,"mateCatch":0.65,"mateReaction":0.25,"mateLead":1,"passAssist":70,"stealRating":70,"mateSecurity":60,"stealReach":0.9,"stealCentre":0.12,"stealHandTime":0.1,"stealCatchWindow":0.2,"stealPassWindow":0.15,"stealWindowPerPoint":0.002,"stealProtectCut":0.5,"stealCooldown":0.6,"stealRecover":0.3,"stealRecoverSpeed":0.5,"rulesMode":"off","gameMinutes":10,"shotClock":24,"shotClockOreb":14,"deadBall":1,"defSecureReach":0.75,"defSecureDelay":0.25,"mateOn":true,"defOn":true,"defGuard":1.3,"defSpeed":5.5,"defSide":0.65,"defBack":0.7,"defOpenDist":1.2,"defSquareDist":0.6,"defAccel":30,"defReaction":0.2,"defPreset":"average","defHeight":1.98,"defWingspan":2.06,"defBlock":50,"defJumps":"auto","defArmLean":0.35,"defVertical":0.7,"defLunge":1,"defBlockRange":2.5,"defBlockWindow":0.6,"defBlockBounce":0.4,"defSwat":2,"defSwatAngle":35,"defContest":0.35,"defContestClose":0.5,"defContestRange":2.6,"defContestLowHand":0.35,"defContestHandFade":0.8,"defContestStand":0.65,"defContestLate":0.3,"defContestAngle":100,"defPokeReach":0.8,"defPokeTime":0.25,"defPokeForce":3.5,"defPokeCooldown":1.5,"shotStick":0.55,"isoZoom":13,"isoPitch":35.26,"followDist":7.5,"followHeight":3.6,"camSmooth":7,"heightBlob":false,"ballBias":0.25}
+SYS    Demo started. Tuning: {"gravity":9.81,"hz":120,"timeScale":1,"ballRadius":0.12,"ballMass":0.62,"restitution":0.78,"ballFriction":0.6,"airDrag":0.013,"magnus":0.002,"spinDamping":0.05,"rollResistance":0.25,"floorSpinFriction":1.5,"plHeight":1.9,"plWingspan":1.98,"jogSpeed":4.5,"sprintSpeed":7,"sprintAccel":9,"sprintDecel":0.7,"sprintTurn":0.5,"sprintDribbleFwd":0.2,"sprintDribbleUp":0.1,"sprintMinStick":0.5,"protectSpeed":2,"protectAccel":20,"protectAngle":140,"protectTurn":10,"protectSide":0.55,"protectForward":0.05,"protectHeight":0.7,"protectShield":0.1,"protectPokeTime":2.5,"stanceOn":true,"stanceRange":4,"stanceOpenAngle":110,"stanceOpenTime":0.3,"moveSide":0.65,"moveBack":0.7,"hipTurnRate":540,"hipTurnSpeedLoss":0.6,"plantAngle":100,"plantSpeed":2,"plantTime":0.08,"controlDribbleHeight":0.75,"controlDribbleForward":0.25,"offArmShield":0.05,"flickWindow":0.1,"flickMoves":false,"autoHand":true,"handSwitchAngle":35,"handSwitchTime":0.1,"moveLow":0.6,"crossCost":0.1,"legsCost":0.25,"behindCost":0.15,"hesiSpeed":0.35,"hesiHold":0.2,"walkFraction":0.45,"accel":38,"decel":50,"airControl":0.3,"turnRate":16,"jumpSpeed":4.6,"fallMultiplier":1.6,"coyoteTime":0.1,"bumpBounce":0.35,"bumpPush":1,"bumpGrip":0.3,"dribbleHeight":0.95,"dribbleSide":0.42,"dribbleForward":0.35,"dribbleReturn":1.08,"dribbleSteer":1,"dribbleReach":1,"airSteer":8,"handContact":0.07,"dribbleSpeedMult":0.9,"autoDribble":true,"pickupRange":0.5,"pickupHeight":1.5,"pickupCooldown":0.6,"shotRange":6,"shotAngleNear":58,"shotAngleFar":49,"shotMinEntry":42,"shotMaxApex":5.6,"shotSpin":19,"followThrough":0.35,"followReach":0.3,"followPush":0.1,"followSnap":0.1,"shotJumpScale":1,"shotReleaseAt":0.85,"shotCarry":1,"shotInherit":0,"passSpeed":13,"passRange":7,"passArc":0.05,"passSpin":14,"passInherit":0,"passWindup":0.07,"bounceSpeed":9,"bounceAt":0.62,"bounceArrive":0.75,"bounceSpin":-20,"bounceGrip":0.5,"lobSpeed":4,"lobLift":6.5,"lobBackspin":18,"shotMode":"stick","meterFill":0.6,"meterGreenAt":0.8,"meterGreenSize":0.12,"meterFalloff":0.3,"meterMiss":0.35,"vertPenalty":0,"inputBuffer":0.25,"driftAway":1.2,"driftSide":1.8,"driftToward":2.5,"gatherWindow":0.12,"driftPenalty":0.06,"shotQuality":0.7,"shotStats":true,"rateClose":75,"rateMid":75,"rateThree":75,"rateDunk":75,"finishOn":true,"dunkRange":3,"layupRange":2.8,"layupMinClosing":1,"dunkJumpScale":0.65,"layupJumpScale":0.55,"dunkRunLift":0.2,"finishDriftMax":5.5,"finishStandCarry":2,"dunkStandoff":0.62,"layupStandoff":0.9,"layupReachFwd":0.3,"dunkClear":0.15,"dunkLayupBand":0,"dunkOpen":0.97,"dunkShortLogit":-18,"dunkContest":0.8,"dunkStuffAt":0.45,"dunkSlamSpeed":7,"dunkSlamTime":0.07,"dunkRimFlex":1.5,"dunkAfterCarry":0.35,"dunkHang":0.3,"layupOpen":0.92,"layupContest":1,"layupSpeedFree":5,"layupSpeedLogit":-0.3,"layupSpin":8,"greenOpen":0.95,"competentRating":75,"greenRatingDrop":0.05,"closeRange":3,"rangeEnd":7.5,"deepScale":3,"twoDistScale":2,"contestLogitMax":-4.1,"contestRatingGrow":0.004,"meterEdgeLogit":-2.2,"meterWorstLogit":-5.5,"driftLogitPerMs":-0.4,"greenSizePerPoint":0.015,"callHigh":0.6,"callLow":0.35,"greenSizeContest":0.5,"shotAimDepth":0.03,"rimBounce":0.7,"rimGrip":0.5,"boardBounce":0.85,"boardGrip":0.35,"netDrag":5,"rimFlex":1,"mateIntent":"auto","mateSpeed":2.2,"mateCatch":0.65,"mateReaction":0.25,"mateLead":1,"passAssist":70,"stealRating":70,"mateSecurity":60,"stealReach":0.9,"stealCentre":0.12,"stealHandTime":0.1,"stealCatchWindow":0.2,"stealPassWindow":0.15,"stealWindowPerPoint":0.002,"stealProtectCut":0.5,"stealCooldown":0.6,"stealRecover":0.3,"stealRecoverSpeed":0.5,"rulesMode":"off","gameMinutes":10,"shotClock":24,"shotClockOreb":14,"deadBall":1,"defSecureReach":0.75,"defSecureDelay":0.25,"mateOn":true,"defOn":true,"defGuard":1.3,"defSpeed":5.5,"defSide":0.65,"defBack":0.7,"defOpenDist":1.2,"defSquareDist":0.6,"defAccel":30,"defReaction":0.2,"defPreset":"average","defHeight":1.98,"defWingspan":2.06,"defBlock":50,"defJumps":"auto","defArmLean":0.35,"defVertical":0.7,"defLunge":1,"defBlockRange":2.5,"defBlockWindow":0.6,"defBlockBounce":0.4,"defSwat":2,"defSwatAngle":35,"defContest":0.35,"defContestClose":0.5,"defContestRange":2.6,"defContestLowHand":0.35,"defContestHandFade":0.8,"defContestStand":0.65,"defContestLate":0.3,"defContestAngle":100,"defPokeReach":0.8,"defPokeTime":0.25,"defPokeForce":3.5,"defPokeCooldown":1.5,"shotStick":0.55,"isoZoom":13,"isoPitch":35.26,"followDist":7.5,"followHeight":3.6,"camSmooth":7,"heightBlob":false,"ballBias":0.25}
 PLAYER Landed
 BALL   Floor bounce #1: in 4.36 m/s, out 3.39 m/s
 BALL   Bounce peak 0.816 m (top of ball)
@@ -436,17 +436,18 @@ STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed
 HANDLE held -> dribble (started moving)
 HANDLE dribble -> held (gathered for a dunk)
 FINISH Dunk (R2 held): take-off 2.35 m from the rim at 6.3 m/s (6.3 toward it, 0° off the line), jump 56 cm, carry 5.1 m/s, top in 339 ms; hand tops out at 3.08 m (reach 2.51), a clean dunk needs 3.20: -12 cm, a poor dunk
-FINISH Dunk chance: open dunk 97%, reach 12 cm short of a clean dunk -2.22 = 78% | roll 0.62: MAKE, slammed through, let go 3.07 m high
+FINISH Dunk chance: open dunk 97%, reach 12 cm short of a clean dunk -2.22 = 78% | roll 0.62: MAKE, slammed through, let go 3.08 m high
+FINISH Slam: hand 3.09 m high takes the ball 0.01 m down to the rim in 70 ms
 HANDLE held -> free (shot)
 SHOT   Shot from 0.0 m, aim +0.00 m long, +0.00 m side
-SHOT   Apex 3.03 m
-SHOT   At 0.0 m out the ball was 3.03 m high, coming down at 87° (rim height 3.05 m)
-MAKE   Swish from 2.4 m, entry angle 87°, 0.00 m off centre at the rim, rim touches 0 | 8/12
+SHOT   Apex 3.02 m
+SHOT   At 0.0 m out the ball was 3.02 m high, coming down at 88° (rim height 3.05 m)
+MAKE   Swish from 2.4 m, entry angle 88°, 0.00 m off centre at the rim, rim touches 0 | 8/12
 PLAYER Landed
 STANCE Sprint off after 1.27 s, top 6.30 m/s, now 1.79 m/s
-PASS   Shot first hit the floor 0.00 m away after 0.52 s
-BALL   Floor bounce #1: in 7.74 m/s, out 6.03 m/s
-HANDLE free -> held (auto pickup 0.00 m away, ball 0.50 m high)
+PASS   Shot first hit the floor 0.07 m away after 0.42 s
+BALL   Floor bounce #1: in 8.63 m/s, out 6.72 m/s
+HANDLE free -> held (auto pickup 0.00 m away, ball 1.09 m high)
 STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
 HANDLE held -> dribble (started moving)
 HANDLE dribble -> held (gathered for a dunk)
@@ -455,23 +456,22 @@ DEFEND Shot seen 1.49 m away (jumps within 2.50 m): jumping in 200 ms
 PLAYER Blocked by wall at 2.97 m/s
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 0.62 m, fingertips top out at 3.32 m
 DEFEND Contest 0.60: hand 0.75 m from the release 88%, 1° off the line 100%, ball 0.04 m above the hand 96%, jumping 100%, block rating 50 70%
-FINISH Dunk chance: open dunk 97%, contest 0.60 -2.15 = 79% | roll 0.02: MAKE, slammed through, let go 3.21 m high
+FINISH Dunk chance: open dunk 97%, contest 0.60 -2.15 = 79% | roll 0.02: MAKE, slammed through, let go 3.08 m high
+FINISH Slam: hand 3.29 m high takes the ball 0.21 m down to the rim in 70 ms
 HANDLE held -> free (shot)
 SHOT   Shot from 0.0 m, aim +0.00 m long, +0.00 m side
-SHOT   Apex 3.17 m
-SHOT   At 0.0 m out the ball was 3.17 m high, coming down at 87° (rim height 3.05 m)
-MAKE   Swish from 2.4 m, entry angle 87°, 0.01 m off centre at the rim, rim touches 0 | 9/13
+SHOT   Apex 3.02 m
+SHOT   At 0.0 m out the ball was 3.02 m high, coming down at 88° (rim height 3.05 m)
+MAKE   Swish from 2.4 m, entry angle 88°, 0.00 m off centre at the rim, rim touches 0 | 9/13
 PLAYER Landed
 STANCE Sprint off after 1.42 s, top 6.30 m/s, now 0.07 m/s
 DEFEND Landed
-PASS   Shot first hit the floor 0.00 m away after 0.54 s
-BALL   Floor bounce #1: in 7.80 m/s, out 6.08 m/s
-DEFEND Ball hit the defender's body at 1.18 m/s
-BALL   Bounce peak 2.043 m (top of ball)
-BALL   Floor bounce #2: in 5.02 m/s, out 3.91 m/s
-BALL   Bounce peak 0.997 m (top of ball)
-ADMIN  Recall to 11.01,-0.02 (2.10 m, flight 0.88 s)
-HANDLE free -> held (auto pickup 0.48 m away, ball 0.87 m high)
+PASS   Shot first hit the floor 0.07 m away after 0.42 s
+BALL   Floor bounce #1: in 8.63 m/s, out 6.72 m/s
+BALL   Bounce peak 2.421 m (top of ball)
+BALL   Floor bounce #2: in 6.38 m/s, out 4.97 m/s
+ADMIN  Recall to 11.01,-0.02 (1.64 m, flight 0.80 s)
+HANDLE free -> held (auto pickup 0.48 m away, ball 1.10 m high)
 HANDLE held -> dribble (started moving)
 PLAYER Jump shot hop
 SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt

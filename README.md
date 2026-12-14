@@ -257,8 +257,9 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
 - **Reach.** Fingertips top out at your feet's peak + standing reach (0.5 x height + 0.79 x wingspan). A clean dunk needs
   them `dunkClear` (0.15 m) over the rim; any distance the carry leaves you short of the spot counts too. The log line at
   take-off shows the hand's peak, what was needed and how much to spare or short.
-- **Hand to the rim.** The ball rises with the hand, then goes out over the rim at the top. A dunk then pushes it down
-  (`dunkSlamTime`), the hand stays on the rim for `dunkHang`, and your flight is checked (`dunkAfterCarry`). A layup leaves
+- **Hand to the rim.** The ball rises with the hand, then goes out over the rim at the top. Your arm is drawn from the shoulder to the hand. A dunk is then
+  slammed from wherever your hand topped out down into the rim, speeding up to `dunkSlamSpeed` (at least `dunkSlamTime`),
+  the hand stays on the rim for `dunkHang` (or until your fall stretches the arm), and your flight is checked (`dunkAfterCarry`). A layup leaves
   the fingers `layupReachFwd` in front of you with `layupSpin`.
 - **Make chance** (`finishChance()` in `src/shotmodel.js`, log-odds like shots): dunk = `dunkOpen` (97%), minus your dunk
   rating below 75, minus `dunkShortLogit` per metre short (5 cm 93%, 15 cm 68%, 30 cm 13%), minus the contest x `dunkContest`.
