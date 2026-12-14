@@ -49,10 +49,10 @@ every number of its own offence outside a band around the real league average:
 | Shots under 3 m | 44% | ±4 | NBA 2024-25 shot dashboard ([shooting-stats.md](shooting-stats.md)) |
 | Twos from 3 m to the arc | 14% | ±4 | same |
 | Threes, share of shots | 42% | ±4 | same |
-| Three-point percentage | 36% | ±3 | same |
+| Three-point percentage | 36% | ±3 | same (skipped under 20 threes) |
 | Offensive rebound rate | 24.5% | ±4 | Basketball-Reference league averages, 2024-25 |
 | Turnovers per possession | 13% | ±6 | same (weighted lightly: turnovers come from the game's handling, not bot choices) |
-| Free throw rate (FTA/FGA) | 0.25 | ±0.08 | same (lightly) |
+| Free throw rate (FTA/FGA) | 0.25 | ±0.08 | same (without it, drives that draw fouls win too easily today) |
 | Points per possession | 1.145 | ±0.10 | same |
 
 A miss is squared up to one "scale" past the band and grows in a straight line after, so one far-off number can't

@@ -121,12 +121,13 @@ function sumStats(list) { const s = {}; for (const g of list) for (const k in g)
 function rates(s) {
   const shots = s.close + s.mid + s.long2 + s.corner3 + s.three || 1, ppp = s.pts / Math.max(1, s.poss), oppPpp = s.oppPts / Math.max(1, s.oppPoss);
   return { games: s.games, winPct: s.win / s.games, net: 100 * (ppp - oppPpp), ppp, oppPpp, rimShare: s.close / shots, midShare: (s.mid + s.long2) / shots, threeRate: (s.corner3 + s.three) / shots,
-    threePct: s.tpm / Math.max(1, s.tpa), orebPct: s.oreb / Math.max(1, s.oreb + s.oppDreb), tovPct: s.tov / Math.max(1, s.poss), ftRate: s.fta / Math.max(1, s.fga) };
+    tpa: s.tpa, threePct: s.tpm / Math.max(1, s.tpa), orebPct: s.oreb / Math.max(1, s.oreb + s.oppDreb), tovPct: s.tov / Math.max(1, s.poss), ftRate: s.fta / Math.max(1, s.fga) };
 }
 // Score: net rating (points per 100 possessions, the bot's minus its opponent's) less the realism penalty (and a small one for leaving the search box).
 function score(st, targets, unit) {
   let pen = 0; const miss = {};
   for (const [k, T] of Object.entries(targets)) {
+    if (k === 'threePct' && st.tpa < 20) continue;   // too few threes to tell (the shot mix targets deal with that)
     // squared up to one scale past the band, then straight (a far miss shouldn't drown out everything else)
     const x = st[k], over = Math.max(0, Math.abs(x - T.t) - T.tol) / T.scale, p = T.weight * (over < 1 ? over * over : 2 * over - 1);
     if (p > 0.01) miss[k] = round(p, 2);
