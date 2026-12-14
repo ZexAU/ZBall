@@ -37,7 +37,7 @@ and the ZBall window opens.
 |---|---|
 | **Play on this PC** | The game as it is on this PC, with any bots you trained here. |
 | **Play online** | The online version (https://zexau.github.io/ZBall/), the one friends can join. |
-| **Stats** | `npm run stats`: charts of how the bots play and how their training is going. |
+| **Stats** | `npm run stats`: charts of how the bots play and how their training is going (its Bots tab follows a training run live). **Watch the bots learn** in the training tile opens the same thing. |
 | **Open the board** | Ideas, plans and open questions (issue #82 on GitHub). |
 | **Train the bots** | Start (or Carry on) and Stop, with how long to run. Shows one plain line ("Training · generation 42 · bots improving") and a line per style. Runs `npm run tune` on all three styles; the PC won't go to sleep while it runs (the screen can still turn off). When the run ends by itself, the new bots go into the game automatically (`npm run tune:export`). |
 | **Use the new bots now** | The same, if you stopped early: tests the trained bots against the originals and puts the ones that win into the game. |
