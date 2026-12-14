@@ -137,7 +137,8 @@ function stepDefender(dt) {
     // GUARD: arrive at the guard spot of the handler as last seen, as fast as top speed and acceleration allow
     // with the rules on, a loose ball is worth chasing (src/rules.js): it goes for it instead of its guard spot
     // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
-    const sw = def.input ? defStickWorld(def.input) : null;
+    let sw = def.input ? defStickWorld(def.input) : null;
+    if (sw) sw = defStayAssist(sw, t, seen);
     const chase = sw ? null : rulesDefChase(), g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : defAvoid(t, chase || defGuardPoint(seen, defSeenClosing(seen))), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
@@ -219,6 +220,22 @@ function defStickWorld(inp) {
   const x = rx * inp.x + fx * inp.y, z = rz * inp.x + fz * inp.y, l = Math.hypot(x, z) || 1;
   return { x: x / l, z: z / l, m };
 }
+// L2 STAY-IN-FRONT ASSIST: a controller driving the defender (you, when the other team has the ball) holding L2 gets its
+// stick bent a little toward the guard spot (between the handler as seen defReaction ago and the basket). It only
+// steers: top speed, slide and backpedal shares and plants are unchanged, so a quick move or a crossover still beats
+// it. With the stick still it drifts to the guard spot at the assist's share of top speed. Strength:
+// defAssist x (0.4 + 0.6 x defPerim / 99), full once the guard spot is defAssistFull away; 0 = off. Principle 9.
+function defStayAssist(sw, t, seen) {
+  const on = !!(def.input && def.input.protect) && P.defAssist > 0 && ctl.state !== 'free';
+  if (on !== !!def.assistOn) { def.assistOn = on; if (on || def.input) log('DEFEND', on ? 'L2 stay-in-front assist on: ' + Math.round(defAssistK() * 100) + '% pull toward the guard spot (perimeter defence ' + P.defPerim + ')' : 'L2 stay-in-front assist off'); }
+  if (!on) return sw;
+  const g = defGuardPoint(seen, defSeenClosing(seen)), ax = g.x - t.x, az = g.z - t.z, da = Math.hypot(ax, az);
+  if (da < 0.02) return sw;
+  const pull = defAssistK() * Math.min(1, da / Math.max(0.05, P.defAssistFull));
+  const wx = sw.x * sw.m + ax / da * pull, wz = sw.z * sw.m + az / da * pull, wl = Math.hypot(wx, wz);
+  return wl < 1e-6 ? { x: 0, z: 0, m: 0 } : { x: wx / wl, z: wz / wl, m: Math.min(1, wl) };
+}
+const defAssistK = () => P.defAssist * (0.4 + 0.6 * Math.max(0, Math.min(99, P.defPerim)) / 99);
 // DEFENDER BUILD: standing reach comes from height and wingspan (reach = 0.5 x height + 0.79 x wingspan, a rough
 // fit to typical draft-combine measurements). Block rating 0..99 widens the hand that can touch the ball and scales
 // the contest. These are the numbers the contest and block models below use.
