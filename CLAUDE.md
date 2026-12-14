@@ -1,25 +1,103 @@
-# ZBall: notes for Claude
+# ZBall: context for every thread
 
-- Read `README.md` and `docs/design-principles.md` before changing how anything plays.
-- **Menus: `docs/menu-spec.md` (and `docs/menu-spec-play.md` for the Play flow) is the source of truth (approved by CJ, 14 Dec).** Read it (principles §4, validity matrix §8) before
-  touching `src/menu.js`, the online panel or any pre-game option, and update it in the same PR (or say "no spec change" in the PR body).
-  Offline Play never offers a friend; online lives in Multiplayer only; every slot (Blue 1/2, Red 1/2) is a row.
+Read this whole file first, then the spec for the area you touch (index at the bottom). Build to the whole picture,
+not just the brief. Keep this file short: long detail belongs in `docs/`.
+
+## What ZBall is
+
+A basketball game: a **realistic feel** (real ball, rim, body and reach numbers) shown **arcade style** (isometric
+camera, stick-skeleton players). Played in the browser (Three.js, Rapier physics, lil-gui, no build step).
+CJ plays mostly on **PC with a controller** (PlayStation pad names; keyboard keys are admin and test tools), sometimes
+on **mobile**. The main link is **GitHub Pages** (https://zexau.github.io/ZBall/, deploys from main on every merge);
+the claude.ai play link is a secondary copy that cannot do online (it blocks WebRTC).
+Design rules that always hold: `docs/design-principles.md` (outcomes predictable, ball lost only by another player's
+action, your input decides what you attempt, every feel value a slider, inputs respected).
+
+## Modes, and what is valid in each
+
+Everything starts from the main menu (`src/menu.js`). **`docs/menu-spec.md` and `docs/menu-spec-play.md` are the approved source of truth for
+every menu** (approved by CJ, 14 Dec): where this list and the spec differ, the spec wins; update the spec in the same PR as any
+menu change (or say "no spec change" in the PR body). Short version: Play (Quick Game, Practice) is offline only and never offers a
+friend; Watch Bots is its own entry; online lives in Multiplayer; every slot (Blue 1/2, Red 1/2) is a row.
+- **Free play:** sandbox, no rules; you, an optional teammate bot, an optional defender. Tuning sliders live here.
+- **Versus bots:** **1v1** or **2v2** with the rules on (half or full court, score, shot clock, fouls). In 1v1 there is
+  **no teammate**. In 2v2 you have **one teammate and two opponents**: always offer two opponent slots.
+- **Watch bots:** bots on both sides, you spectate (watch speed option).
+- **Online multiplayer (built, 1 friend):** the host picks Teammate or Against you (red, 1v1) for the friend; the
+  friend joins by room code or `?join=CODE`. The host's game is the real one; the guest sends pad input and sees
+  snapshots. **Online options only exist in multiplayer**: show "online friend" for a slot only when hosting or in a
+  lobby, never in plain offline modes.
+- **Lobby (upcoming, not built):** up to **4 humans** across both teams, **bots fill** the empty slots, host owns
+  settings. Design menus, netcode and slot logic so a slot is "human, bot or empty" rather than "you + one friend".
+- **Guest lockout:** a guest has no tuning panel, game menu, mouse throws or admin keys; only the host changes
+  settings. Any new setting or admin tool must respect this (and must never hard-lock the other side out in play).
+
+## Key systems (one line each, with where)
+
+- **Physics and ball** (`src/physics.js`, `ball.js`, `hoop.js`, `tuning.js`): Rapier, real FIBA numbers (`docs/ball-physics.md`);
+  every value is a slider in `tuning.js`.
+- **Players and builds** (`src/players.js`, `player.js`, `ratings.js`): each player keeps their own body and colour all game.
+  Ratings 0 to 99 in five categories; a build's **overall** is the sum of rating prices against a soft **cap of 99**
+  (`docs/rating-budget.md`). Presets: balanced, sharpshooter, slasher, big, unicorn (over the cap on purpose).
+- **Movement, stance, dribble, pivot** (`stance.js`, `dribble.js`, `handling.js`, `pivot.js`, `anim.js`, `skeleton.js`).
+- **Shooting and finishing** (`shooting.js`, `shotmodel.js`, `finishing.js`, `scoring.js`): meter green depends on hold time only.
+- **Reach and contact** (`reach.js`, `contact.js`, `defender.js`, `pdefense.js`): shared reach state for rebounds, pokes, blocks;
+  weight and strength decide pushes, box-outs, post-ups.
+- **Bots and IQ** (`bot.js`, `botiq.js`, `botprofiles.js`, `teammate.js`): weighted decisions; basketball IQ Rookie to Hall of
+  Fame sets difficulty; tendencies tuned from sim games (`docs/bot-tuning.md`).
+- **Rules** (`rules.js`, `fouls.js`): possessions, shot clock, fouls, pivot/travel, dead ball, out of bounds. Runs inside the
+  physics step so browser and headless sim play identically.
+- **Online** (`net.js`, `docs/online.md`): PeerJS/WebRTC, host-authoritative. Anything that changes game state must be
+  in the snapshot or the host's settings, or the guest will desync. Test with `npm run check:online`.
+- **Stats** (`stats.js`, `statsdash.js`, `docs/stats.md`): every game is recorded; `stats.js` only reads the game (no
+  `Math.random`, no `log`). A new stat goes in the record plus a line in `MEASURES` in `statsdash.js`; a new tool that plays
+  games saves them with `tools/stats/store.js`.
+- **Bug log** (`buglog.js`, `docs/bug-log.md`): records the last 60 s always. Ask, don't guess (below).
+- **Menus and UI** (`menu.js`, `ui.js`, `panel.js`, `help.js`, `input.js`): one menu flow for pad and keyboard.
+- **Headless sim and tools** (`tools/`, `docs/headless-sim.md`): the same game in Node, used for checks, tuning and stats.
+
+## Working rules
+
 - **Inputs are respected (principle 9):** prefer physical, visible counters (position, reach, timing) to hidden
   probability overrides. Each side keeps real options; no tool hard-locks the other side out. Assists bend an input
   a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0.
+- **Keep the docs true:** when a change alters how the game works, update this file and the relevant spec in the same PR.
 - **The board:** backlog items, ponders and "not built yet" notes are GitHub issues with status labels
   (`ponder`, `backlog`, `in progress`, `on hold`). Index: issue #82. Follow `CONTRIBUTING.md`: search
   before filing, file every new ponder or follow-up as an issue, move what you start to `in progress`,
   and close it from the PR with `Closes #N`.
-- **Glitches: ask for a bug log, don't guess (docs/bug-log.md).** The game records the last 60 s all the time
-  (`src/buglog.js`). For a glitch you can't reproduce, ask CJ to mark it (touchpad click, L3 + R3, or N) and send the
-  file from Export bug log (game menu, online panel or Shift+N; online, from both players), then read it with
-  `node tools/buglog.js FILE`. If the file lacks what you need, add a column rather than guess.
-- **Stats (docs/stats.md):** every game is recorded by `src/stats.js`, which only reads the game (no `Math.random`, no `log`). A new stat
-  goes in the record and gets a line in `MEASURES` in `src/statsdash.js`; a new tool that plays games saves them with `tools/stats/store.js`.
-- **Republishing the play link** (https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA): republish with
-  `publish_files` from up-to-date main (`git fetch origin main` first), sending `index.html`, `css/style.css` and
-  every `src/*.js` at their repo paths, in `replace` mode. Never publish the single-file online build
-  (`dist/zball.html` from `npm run build:online`) as `index.html`: that shipped stale builds. Online play lives on
-  GitHub Pages, which deploys from main automatically, so it needs no republish. The play link declares the `downloads`
-  capability (Export bug log saves through it); a republish keeps it.
+- **Glitches: ask for a bug log, don't guess (docs/bug-log.md).** For a glitch you can't reproduce, ask CJ to mark it
+  (touchpad click, L3 + R3, or N) and send the file from Export bug log (game menu, online panel or Shift+N; online, from
+  both players), then read it with `node tools/buglog.js FILE`. If the file lacks what you need, add a column rather than guess.
+
+## Testing (CJ's rule, to keep turnaround fast)
+
+- **UI, menus, HUD, layout, text, colours, settings** (things CJ can check by eye): `npm run check` plus at most one quick
+  pass of the changed screen. Skip bot sims and the two-tab online test; merge and let CJ test.
+- **Gameplay, physics or AI:** run the full regression sims (`npm run check`, `npm run sim:test`; see "Checking a change" in the README).
+- **Networking or online code:** also `npm run check:online`.
+- **Docs-only:** no sims or tests.
+- Merging: CJ gave standing permission to merge your own PR once required checks pass. Then republish the play link.
+
+## Republishing the play link
+
+https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA: republish with `publish_files` from up-to-date main
+(`git fetch origin main` first), sending `index.html`, `css/style.css` and every `src/*.js` at their repo paths, in
+`replace` mode. Never publish the single-file online build (`dist/zball.html`) as `index.html`: that shipped stale builds.
+GitHub Pages deploys from main automatically and needs no republish. The play link declares the `downloads` capability
+(Export bug log saves through it); a republish keeps it.
+
+## Spec and doc index
+
+- `README.md`: controls, menus, ratings, how everything plays today (long).
+- `CONTRIBUTING.md`: the board and PR checklist.
+- `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow).
+- `docs/design-principles.md`: the standing design rules.
+- `docs/rules.md`: possessions, fouls, pivot, dead ball.
+- `docs/online.md`: online play, netcode, guest limits.
+- `docs/ball-physics.md`, `reach.md`, `contact.md`: ball numbers, reaching for the ball, body pushes.
+- `docs/stance-and-movement.md`, `movement-animation.md`: stance, slides, animation rig.
+- `docs/shooting-stats.md`: shot model and measured make rates.
+- `docs/rating-budget.md`: how rating prices were set.
+- `docs/ai-architecture.md`, `bot-iq.md`, `bot-tuning.md`: bots, IQ, learned tendencies.
+- `docs/stats.md`, `bug-log.md`, `headless-sim.md`, `launcher.md`: stats dashboard, bug log, Node sim, Windows launcher.
