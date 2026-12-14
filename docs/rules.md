@@ -43,7 +43,10 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
 ## Out of bounds
 
 - The ball is out when it touches the floor on or past a line (the lines are out), or hits a wall.
-- The ball handler is out when their feet touch a line: the centre of their body within 0.12 m of it.
+- The ball handler is out when their feet touch a line: the centre of their body within 0.12 m of it. The lines are
+  on the floor, not walls in the air: a player in the air is where they last touched the floor (their take-off spot)
+  until they land. A jump from inbounds can catch a ball over the line and save it by letting it go (a shot or a
+  pass) before landing; coming down out of bounds with it is out. A jump from out of bounds is out.
 - It goes against the team that touched the ball last (hands, body, a deflection, a poke). A missed shot that goes
   out is a team rebound for the other side, not a turnover.
 
