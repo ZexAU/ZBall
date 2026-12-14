@@ -339,6 +339,7 @@ add(fDef, 'defBlockRange', 0, 4, 0.05, 'Jumps at shots within (m)', 'The defende
 add(fDef, 'defBlockWindow', 0.1, 1.5, 0.01, 'Block window (s)', 'How long after release the raised hand can still touch the ball.');
 add(fDef, 'defBlockBounce', 0, 1, 0.01, 'Block bounce', 'How much the ball rebounds off the blocking hand.');
 add(fDef, 'defSwat', 0, 8, 0.1, 'Block swat (m/s)', 'Extra speed the blocking hand gives the ball, straight off the palm.');
+add(fDef, 'defSwatWrist', 0, 45, 1, 'Block wrist spread (°)', 'How much the blocking palm turns from block to block (one spread). 0 means the same palm every time; glancing contacts still deflect sideways.');
 add(fDef, 'defSwatAngle', 0, 80, 1, 'Swat angle (°)', 'Which way the blocking palm faces: 0 is straight back at the shooter, higher swats the ball toward the floor.');
 add(fDef, 'defContest', 0, 1, 0.01, 'Contest to quality', 'Shot stats off only: shot quality a full contest (1.0) takes off. For scale, a green release is 1. With shot stats on, the contest goes into the make chance instead.');
 add(fDef, 'defContestLowHand', 0, 1, 0.01, 'Low hand still counts', 'A hand far below the ball at release still bothers the shot this much (sight line).');
@@ -389,6 +390,7 @@ add(fIq, 'iqDecideLag', 0, 1, 0.01, 'Extra decision time at IQ 0 (s)', 'How much
 add(fIq, 'iqDefLag', 0, 1, 0.01, 'Defensive read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no defensive IQ sees the ball handler move and jumps at shots.');
 add(fIq, 'iqCrashRead', 0, 1, 0.05, 'Reads the shot in the air', 'How much a bot with full reads reads its own shot once it is up: it crashes short shots and gets back after long ones, and crashes to where the rebound is likely to land (long shots bounce long, angled ones to the weak side). Every bot starts moving a reaction and decision time after the release. 0: every bot crashes at its usual rate, straight at the rim.');
 add(fIq, 'iqScout', 0, 3, 0.05, 'Scouting cushion (m)', 'Extra room a bot with full defensive IQ gives a poor three-point shooter out past 6 m (it crowds a great one a little). Scales down with defensive IQ.');
+add(fIq, 'iqPace', 0, 1, 0.05, 'Tempo error at IQ 0', 'Pace: a bot with no pace sense draws a random tempo each possession (spread in expected points): it rushes some possessions and stalls others whatever the defence is doing. Full pace IQ has none.');
 add(fIq, 'iqFoulRoom', 0, 1, 0.05, 'Foul room given away at IQ 0', 'Foul discipline: how much of the bots\' foul room a bot with no foul discipline gives away. 1: it walks into the other body (blocking fouls on defence, charges with the ball). 0: every bot keeps full room.');
 const fFo = gui.addFolder('Fouls').close();
 fFo.add(P, 'foulsOn').name('Call fouls').onFinishChange(v => { log('TUNE', 'Fouls: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'With the rules on, body contact and pokes are judged and fouls called. Free play never calls fouls.';

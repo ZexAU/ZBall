@@ -292,6 +292,7 @@ const DEFAULTS = {
   iqDecideLag: 0.25,    // s of extra decision time for a reads-0 bot
   iqDefLag: 0.2,        // s a defensive-IQ-0 bot sees the handler later than its reaction time
   iqCrashRead: 1,       // how much a reads-100 bot reads a shot in the air: crashes short shots and gets back after long ones, and crashes to the likely rebound spot (0: every bot crashes at its usual rate, at the rim)
+  iqPace: 0.4,          // spread (expected points) of the tempo error a pace-0 bot draws each possession: it rushes some possessions and stalls others, whatever the defence does
   iqFoulRoom: 1,        // how much of botFoulRoom a foul-discipline-0 bot gives away (1: none left, it walks into the other body; 0: every bot keeps full room)
   iqScout: 1.0,         // m of extra cushion a defensive-IQ-100 bot gives a poor three-point shooter (rating 35) out past 6 m
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
@@ -374,6 +375,7 @@ const DEFAULTS = {
   defBlockWindow: 0.6,  // s after release the raised hand can still block
   defBlockBounce: 0.4,  // how much the ball rebounds off the blocking hand
   defSwat: 2.0,         // m/s the blocking hand adds to the ball, straight off the palm
+  defSwatWrist: 25,     // ° spread of the wrist: how far the blocking palm's facing varies block to block (0 = the same palm every time)
   defSwatAngle: 35,     // ° the blocking palm faces down from straight back at the shooter (higher swats the ball down)
   defContest: 0.35,     // shot quality a full contest (1.0) takes off, only with shot stats off
   defContestClose: 0.5, // m from the raised hand to the release point: this close is a full contest

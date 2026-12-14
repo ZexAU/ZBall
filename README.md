@@ -284,7 +284,12 @@ the Defender folder of the panel. Each decision is written to the session log un
   and always stopping short of their body. At release, `defBlockModel()` flies the ball and the
   defender forward step by step and decides whether the ball meets the raised arm. That decision
   is final and logged before it happens. A block lands on exactly the predicted step as a real
-  bounce off the moving palm, which faces the shooter tilted down by `defSwatAngle`.
+  bounce off the moving palm, which faces the shooter tilted down by `defSwatAngle`. Where the ball goes comes off the
+  contact itself: the palm is turned a little by the wrist each time (`defSwatWrist`, one spread in degrees, 0 = the same
+  palm every time) and the hand's firmness varies; how far the ball's path misses the middle of the hand (head-on 0 to a graze 1)
+  swings the bounce from straight off the palm to sideways along the true surface normal, with a weaker swat for a tip; the hand's
+  own velocity is in the closing speed. The log line says whether it was flush on the palm or a glancing tip.
+  `node tools/block-study.js` counts where blocked balls end up (out of bounds, offence or defence recovers).
 - **Presence: length and closeouts.** A long defender's raised hand gets further out: `defArmLean` for an average wing
   (wingspan 8 cm over height) plus `presenceLength` x the rest of the wingspan over height, for contests and blocks alike.
   A defender coming at the shooter at release contests up to `presenceCloseout` (20%) more at `presenceCloseFull` (4 m/s),
