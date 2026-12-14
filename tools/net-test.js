@@ -26,6 +26,28 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const hostPanel = await H.page.evaluate(() => getComputedStyle(document.querySelector('.lil-gui.root')).display !== 'none');
   console.log('0. Guest settings locked: menu open ' + lock.menu + ', tuning panel shown ' + lock.panel + ' (host panel shown ' + hostPanel + ')');
   if (lock.menu || lock.panel) fail('the guest can still reach the settings');
+  // 0b. online pause (menu-spec 7.11): the host's menu pauses everyone; the guest sees "Paused by host" with Settings and Leave only;
+  // resuming is a 2 s countdown on both screens, and the guest's menu closes only when it ends
+  {
+    const menuOf = p => p.evaluate(() => ({ open: document.getElementById('menu').classList.contains('open'), txt: document.getElementById('menu').innerText, over: document.getElementById('netpause') ? document.getElementById('netpause').innerText : '' }));
+    await H.page.focus('#c'); await H.page.keyboard.press('KeyO'); await H.page.waitForTimeout(800);
+    const g1 = await menuOf(G.page);
+    if (!g1.open || !/Paused by host/i.test(g1.txt + g1.over) || !/Settings/.test(g1.txt) || !/Leave game/.test(g1.txt) || /Resume/.test(g1.txt)) fail('guest pause menu wrong: ' + JSON.stringify(g1));
+    await G.page.keyboard.press('KeyO'); await G.page.waitForTimeout(300);
+    if (!(await menuOf(G.page)).open) fail('the guest closed the host\'s pause');
+    const t0 = await simT(); await H.page.waitForTimeout(500);
+    if (await simT() !== t0) fail('the game ran while the host had paused');
+    await H.page.evaluate(() => gameMenu.close()); await H.page.waitForTimeout(700);
+    const h2 = await menuOf(H.page), g2 = await menuOf(G.page), tc = await simT();
+    if (!/resuming in/i.test(h2.over) || !/resuming in/i.test(g2.over)) fail('no countdown on both screens: host "' + h2.over + '", guest "' + g2.over + '"');
+    if (!g2.open) fail('the guest menu closed before the countdown ended');
+    if (tc !== t0) fail('the game ran during the countdown');
+    await H.page.waitForTimeout(2200);
+    const g3 = await menuOf(G.page), h3 = await menuOf(H.page);
+    if (g3.open || h3.open || /resuming|paused/i.test(g3.over + h3.over)) fail('pause did not end after the countdown: ' + JSON.stringify([g3.open, h3.open, g3.over, h3.over]));
+    await waitSim(0.5); if (await simT() <= tc) fail('the game did not resume after the countdown');
+    console.log('0e. Online pause: guest menu opened, countdown on both screens, game resumed');
+  }
   // 0c. admin tools stay with the host: the friend's double Square (ball recall), R (ball reset) and the dev keys do nothing
   await H.page.evaluate(() => { window.__adm = []; for (const n of ['placeBall', 'knockLoose']) { const o = window[n]; window[n] = (...a) => { window.__adm.push(n); return o(...a); }; } });
   await G.page.focus('#c');

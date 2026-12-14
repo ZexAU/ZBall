@@ -447,6 +447,7 @@ Not part of this PR. Suggested order so the rework is one coherent thread, not f
 6. Background game and Watch live shortcut (small; Watch mode exists today, and this moves it out of Play first).
 
 ## Change log
+- 2026-12-14 (build, PR 5): online pause built as 7.11 says (host pauses everyone, guest menu Settings and Leave, 2 s countdown in the snapshot as `ps` and `ra`). The lobby rows of the host pause menu (Back to lobby, Lobby / players) wait for the lobby.
 - 2026-12-14 (CJ, later): Watch Bots is not a menu entry. The background bot game plays behind the main menu; a greyed "Select to view game in progress" line (Select, Tab or click) steps in; watch settings live in the watch pause menu only.
 - 2026-12-14 (build, PR 3): pause menus per context built. Deviations: Stats row added to the offline pause menus (spec 7.8 says Stats is on Main and in the pause menu); the online host has no Back to lobby or Lobby rows until the lobby exists; the guest menu waits for the online pause PR.
 - 2026-12-14 (CJ): style rule M10: no footer legend, no Back row, no redundant headers.
