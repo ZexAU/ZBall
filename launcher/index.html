@@ -19,12 +19,15 @@
   .ball::before, .ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #3a1a08; }
   .ball::before { clip-path: inset(0 48% 0 48%); }
   .ball::after { clip-path: inset(48% 0 48% 0); }
-  #version { margin-left: auto; color: var(--dim); font-size: 13px; text-align: right; }
+  #corner { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--dim); text-align: right; }
+  #corner .status { font-size: 12px; min-height: 0; }
+  #btn-update { padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 7px; }
   main { max-width: 1060px; margin: 0 auto; padding: 22px 28px 40px; }
   .banner { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; background: var(--panel2); border: 1px solid var(--line); display: none; }
   .banner.show { display: flex; align-items: center; gap: 12px; }
   .banner.warn { border-color: #8a6a1c; background: #2c2615; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .tile h2 { margin: 0; font-size: 17px; }
   .tile p { margin: 0; color: var(--dim); font-size: 13px; flex: 1; }
@@ -39,7 +42,7 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .row > * { flex: 1 1 110px; }
   .big { grid-column: span 2; }
-  @media (max-width: 560px) { .big { grid-column: auto; } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .big { grid-column: auto; } }
   label { font-size: 12px; color: var(--dim); display: flex; flex-direction: column; gap: 3px; }
   select, input { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: inherit; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -63,7 +66,10 @@
 <header>
   <div class="ball"></div>
   <h1>Z<span>BALL</span></h1>
-  <div id="version"></div>
+  <div id="corner">
+    <div><div id="version"></div><div class="status" id="st-update"></div></div>
+    <button id="btn-update" title="Get the newest ZBall (also happens every time the launcher opens)">Update</button>
+  </div>
 </header>
 <main>
   <div id="banner" class="banner"></div>
@@ -79,17 +85,20 @@
     </div>
 
     <div class="tile">
-      <h2>Update</h2>
-      <p>Gets the newest ZBall and installs anything it needs. It also runs every time the launcher opens.</p>
-      <div class="status" id="st-update"></div>
-      <button id="btn-update">Update now</button>
-    </div>
-
-    <div class="tile">
       <h2>Board</h2>
       <p>Ideas, the backlog and open questions, on GitHub (issue #82).</p>
       <div class="status"></div>
       <a class="btn" id="open-board" target="_blank">Open the board</a>
+    </div>
+
+    <div class="tile">
+      <h2>Stats dashboard</h2>
+      <p>Charts from sims, tuning and your games.</p>
+      <div class="status" id="st-stats"></div>
+      <div class="row">
+        <button id="btn-stats">Open stats</button>
+        <button class="stop" id="btn-stats-stop" disabled>Stop</button>
+      </div>
     </div>
 
     <div class="tile big">
@@ -106,26 +115,12 @@
         <button class="primary" id="btn-tune">Start tuning</button>
         <button class="stop" id="btn-tune-stop" disabled>Stop</button>
       </div>
-    </div>
-
-    <div class="tile">
-      <h2>Export tuned bots</h2>
-      <p>Checks each tuned style in fresh games and writes the winners into the game (src\botprofiles.js). Send that file
-        to a Claude thread to keep it.</p>
+      <p>When it's done, <b>Export</b> checks each tuned style in fresh games and writes the winners into the game
+        (src\botprofiles.js). <b>Show file</b> opens that folder so you can send the file to a Claude thread.</p>
       <div class="status" id="st-tune-export"></div>
       <div class="row">
-        <button id="btn-export">Export</button>
+        <button id="btn-export">Export tuned bots</button>
         <button id="btn-src">Show file</button>
-      </div>
-    </div>
-
-    <div class="tile">
-      <h2>Stats dashboard</h2>
-      <p>Charts from sims, tuning and your games.</p>
-      <div class="status" id="st-stats"></div>
-      <div class="row">
-        <button id="btn-stats">Open stats</button>
-        <button class="stop" id="btn-stats-stop" disabled>Stop</button>
       </div>
     </div>
 
@@ -197,17 +192,18 @@ const isRunning = job => S.jobs[job] && S.jobs[job].state === 'running';
 
 function render() {
   const u = S.update;
-  $('version').innerHTML = (u.head ? 'Version ' + u.head : '') + (u.checked ? '<br>Checked for updates ' + ago(u.checked) : '');
+  $('version').innerHTML = (u.head ? 'Version ' + u.head : '') + (u.checked ? ' · checked ' + ago(u.checked) : '');
   $('play-online').href = S.links.online; $('open-board').href = S.links.board;
   if (isRunning('update')) $('st-update').className = 'status running', $('st-update').textContent = 'Updating…';
   else if (u.behind > 0) $('st-update').className = 'status running', $('st-update').textContent = u.behind + ' new change(s) ready.';
   else if (u.message) $('st-update').className = 'status failed', $('st-update').textContent = u.message;
-  else jobStatus('st-update', 'update', u.behind === 0 ? 'Up to date.' : '');
+  else jobStatus('st-update', 'update', u.behind === 0 ? 'Up to date' : '');
   if (isRunning('update') && !S.installed && !$('banner').classList.contains('warn')) banner('Getting ZBall ready (first start installs a few things; this takes a minute or two)…');
   else if (!isRunning('update') && $('banner').textContent.startsWith('Getting ZBall ready')) $('banner').className = 'banner';
   if (u.restart && !restarting) { restarting = true; banner('The launcher updated itself and is restarting…'); }
 
   $('btn-update').disabled = isRunning('update');
+  $('btn-update').textContent = isRunning('update') ? 'Updating…' : u.behind > 0 ? 'Update (' + u.behind + ' new)' : 'Update';
   // Tuning
   const tuning = isRunning('tune');
   $('btn-tune').disabled = tuning || isRunning('update'); $('btn-tune-stop').disabled = !tuning;
