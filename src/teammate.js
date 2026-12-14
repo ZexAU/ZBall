@@ -25,23 +25,29 @@ function matePlanAt(t) {                          // where the plan puts the rec
   const dist = t <= T ? pl0.v0 * t + (pl0.v1 - pl0.v0) * t * t / (2 * (T || 1)) : (pl0.v0 + pl0.v1) / 2 * T + pl0.v1 * (t - T);
   return { x: pl0.x0 + pl0.ux * dist, z: pl0.z0 + pl0.uz * dist };
 }
-const mate = { x: 4, z: -2, vx: 0, vz: 0, yaw: Math.PI, px: 4, pz: -2, pyaw: Math.PI, wx: 4, wz: -2, wait: 1, cooldown: 0, callT: -1, receiving: false };
-const mateGroup = new THREE.Group(); scene.add(mateGroup);
-{
-  const mb = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), new THREE.MeshStandardMaterial({ color: '#3fb0e0', roughness: 0.55 }));
+// The off-ball teammate's state. src/players.js binds mate (and the body and meshes below) to whichever player is off
+// the ball on the attacking team; at load it is the home teammate's.
+const newMate = (x = 4, z = -2) => ({ x, z, vx: 0, vz: 0, yaw: Math.PI, px: x, pz: z, pyaw: Math.PI, wx: x, wz: z, wait: 1, cooldown: 0, callT: -1, receiving: false });
+let mate = newMate();
+// An off-ball body's meshes: a capsule with a nose, the ring under it, and the hand that catches.
+function mateMeshes(colour, handMat) {
+  const mateGroup = new THREE.Group(); scene.add(mateGroup);
+  const mb = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55 }));
   mb.castShadow = true; mateGroup.add(mb);
   const mn = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
   mn.position.set(0, 0.45, PR); mateGroup.add(mn);
+  const mateRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: '#bfeaff', transparent: true, opacity: 0.7, depthWrite: false }));
+  mateRing.rotation.x = -Math.PI / 2; mateRing.renderOrder = 1; scene.add(mateRing);
+  const mateHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), handMat); mateHand.castShadow = true; scene.add(mateHand);
+  return { mateGroup, mateRing, mateHand };
 }
-const mateRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: '#bfeaff', transparent: true, opacity: 0.7, depthWrite: false }));
-mateRing.rotation.x = -Math.PI / 2; mateRing.renderOrder = 1; scene.add(mateRing);
-const mateHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), handMesh.material); mateHand.castShadow = true; scene.add(mateHand);
+let { mateGroup, mateRing, mateHand } = mateMeshes('#3fb0e0', handMesh.material);
 const matePos = () => ({ x: mate.x, y: FEET, z: mate.z });     // same body as the player: centre sits FEET above the floor
 // BODY: a kinematic capsule with its own character controller, in the player group, so you, the defender and the
 // teammate cannot walk through each other. mate.x / mate.z stay the source of truth (a teleport just moves the body).
-const mateBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(mate.x, FEET, mate.z));
-const mateCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), mateBody);
-const mateCC = world.createCharacterController(0.02);
+let mateBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(mate.x, FEET, mate.z));
+let mateCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), mateBody);
+let mateCC = world.createCharacterController(0.02);
 mateCC.setUp({ x: 0, y: 1, z: 0 }); mateCC.enableSnapToGround(0.2); mateCC.setSlideEnabled(true); mateCC.setApplyImpulsesToDynamicBodies(false);
 function mateFace(x, z) { mate.yaw = Math.atan2(x - mate.x, z - mate.z); }
 function stepMate(dt) {

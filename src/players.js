@@ -37,13 +37,18 @@ const A1 = makePlayer({ id: 'away1', team: 'away', name: 'Defender', colour: '#d
   body: defBody, col: defCol, cc: defCC, ph: PH, feet: FEET, skel: skel.def, anim: ANIM.def,
   d: { def, fouls, mesh: { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } } });
 { const m = plMeshes(A1.colour, handMesh.material); A1.o.mesh = { ...m, plArm: makePlArm(m.body.material) }; A1.o.mesh.plArm.castShadow = true; A1.o.mesh.plArm.visible = false; scene.add(A1.o.mesh.plArm); }
-const players = [H1, A1];
+// HOME 2 is the teammate: the off-ball body, meshes and state teammate.js made first (role 'off', src/teammate.js runs
+// it while their team has the ball and someone else is on it).
+const H2 = makePlayer({ id: 'home2', team: 'home', name: 'Teammate', colour: '#3fb0e0', ctrl: 'ai',
+  body: mateBody, col: mateCol, cc: mateCC, ph: PH, feet: FEET, skel: skel.mate, anim: ANIM.mate, role: 'off' });
+H2.f = { mate, mesh: { mateGroup, mateRing, mateHand } };
+const players = [H1, A1, H2];
 const teamLead = team => team === 'home' ? H1 : A1;
 
 /* ============================================================
    THE CURRENT MATCHUP
    ============================================================ */
-const CTX = { att: null, dfn: null };
+const CTX = { att: null, dfn: null, off: H2 };   // off: the attacking team's player off the ball (teammate.js runs them)
 // Keep the bound names that the code reassigns (not just mutates) in their players' records.
 function ctxSave() {
   const a = CTX.att, d = CTX.dfn;
@@ -117,18 +122,16 @@ function ctxBind(att, dfn) {
   ({ defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } = dfn.d.mesh);
   defBody = dfn.body; defCol = dfn.col; defCC = dfn.cc;
   reaches = ctxReaches(att, dfn);
-  skel = { you: att.skel, mate: MATE_SKEL, def: dfn.skel };
-  ANIM = { player: att.anim, mate: MATE_ANIM, def: dfn.anim };
+  skel = { you: att.skel, mate: CTX.off.skel, def: dfn.skel };
+  ANIM = { player: att.anim, mate: CTX.off.anim, def: dfn.anim };
   Object.assign(P, att.kit.off, dfn.kit.def);
   if (typeof applyPlayerSize === 'function') applyPlayerSize();
 }
-// reaches.you / .def / .mate, kept on the players (the teammate's on itself until it is a player too)
-const MATE_REACH = { r: null };
+// reaches.you / .def / .mate, kept on the players
 function ctxReaches(att, dfn) {
   return { get you() { return att.reach; }, set you(v) { att.reach = v; }, get def() { return dfn.reach; }, set def(v) { dfn.reach = v; },
-    get mate() { return MATE_REACH.r; }, set mate(v) { MATE_REACH.r = v; } };
+    get mate() { return CTX.off.reach; }, set mate(v) { CTX.off.reach = v; } };
 }
-const MATE_SKEL = skel.mate, MATE_ANIM = ANIM.mate;
 ctxBind(H1, A1);
 skelApplyView();   // the second set of capsules looks like the first
 
