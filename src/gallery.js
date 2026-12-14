@@ -98,7 +98,7 @@ const GV = (() => {
     const l = items(), p = cur(), tabs = GP_TABS.map((t, i) => '<button type="button" data-tab="' + i + '" class="' + (i === S.tab ? 'on' : '') + '">' + t.label + '</button>').join('');
     let h = '<div class="gal-top"><i>L2</i><nav>' + tabs + '</nav><i>R2</i></div><div class="gal-floor"></div><div class="gal-spot"></div>';
     if (tabKey() === 'ladder') h += '<div class="gal-empty"><b>Coming later</b><small>Players that earn a ladder place will stand here.</small></div>';
-    else h += '<div class="gal-strip" style="--cw:210px;--gap:28px"><div class="gal-track">' + l.map((q, i) => {
+    else h += '<div class="gal-strip" style="--cw:27vh;--gap:3.5vh"><div class="gal-track">' + l.map((q, i) => {
       if (q.create) return '<div class="gal-card create' + (i === S.idx ? ' foc' : '') + '" data-i="' + i + '"><div class="plus">+</div><b>Create player</b></div>';
       const f = info(q), badges = (gpFav(q.id) ? '<u title="Favourite">★</u>' : '') + (f.special ? '<u class="sp">Special</u>' : '') + (S.pin === q.id ? '<u class="pin">Compare</u>' : '') + (tabKey() !== 'now' && GP.playNow.includes(q.id) ? '<u>Play Now</u>' : '');
       return '<div class="gal-card' + (i === S.idx ? ' foc' : '') + '" data-i="' + i + '"><div class="bd">' + badges + '</div><canvas data-c="' + i + '"></canvas><div class="nm">' + esc(q.name) + '</div><div class="ov">' + f.overall + '</div>' +
@@ -108,8 +108,8 @@ const GV = (() => {
     h += S.view === 'details' ? detailsHtml() : S.view === 'actions' ? actionsHtml() : '';
     el.innerHTML = h;
     const track = el.querySelector('.gal-track');
-    if (track) { const cw = 210, gap = 28, vw = innerWidth; track.style.transform = 'translateX(' + Math.round(vw / 2 - (S.idx * (cw + gap) + cw / 2)) + 'px)'; }
-    el.querySelectorAll('canvas[data-c]').forEach(c => { const q = l[+c.dataset.c]; gpDraw(c, q, Math.min(150, (c.clientHeight - 30) / 2.45)); });
+    if (track) { const cw = innerHeight * 0.27, gap = innerHeight * 0.035, vw = innerWidth; track.style.transform = 'translateX(' + Math.round(vw / 2 - (S.idx * (cw + gap) + cw / 2)) + 'px)'; }
+    el.querySelectorAll('canvas[data-c]').forEach(c => { const q = l[+c.dataset.c]; gpDraw(c, q, Math.min(420, (c.clientHeight - 30) / 2.45)); });
     const dc = el.querySelector('canvas[data-d]'); if (dc && S.det) gpDraw(dc, S.det.p, Math.min(120, (dc.clientHeight - 30) / 2.45));
     bind();
   }
