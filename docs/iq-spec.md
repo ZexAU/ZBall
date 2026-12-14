@@ -1,6 +1,8 @@
 # Basketball IQ components: spec (approved by CJ, 14 Dec)
 
-Status: phase 1 (the re-split, 15 components) is built, see `docs/bot-iq.md`; phase 2 (new decisions) is in progress: foul discipline (19) is built (as `foulDiscipline`, `iqFoulRoom`) closeout discipline (17) is built as `closeout` (`iqCloseout`, a lunge at a handler who is not driving), help positioning (18) is built as `helpDefense` (`iqHelp`: helps late), off-ball movement (20) is built as `offBall` (`iqOffBall`: noise on spot choice), and pace (12) is built as a per-possession tempo error (`pace`, `iqPace`; a bot cannot yet run a real fast break in 1v1 half court, so it is the tempo read, not the break itself); the rest are not.
+Status (14 Dec): phase 1 (the re-split, 15 components) and phase 2 are built except the items below; see `docs/bot-iq.md` for every component as shipped, with its probe numbers.
+Built in phase 2: foul discipline (`foulDiscipline`), pace (`pace`, a per-possession tempo error; a real fast break needs a full-court or 2v2 transition game), closeout discipline (`closeout`, a lunge), help positioning (`helpDefense`), off-ball movement (`offBall`).
+Not built yet: **anticipation** (waits for the "skip unreachable loose balls" thread's look-ahead, which it should reuse), **block awareness** under shot selection (issue #195: ask the block model whether a shot would be blocked, scaled by an IQ component, needs a retune of the bot sims), and **Footwork** (CJ: not important, last).
 
 Goal (CJ, 14 Dec): split basketball IQ into as many components as possible without muddying the data. Nothing here is
 built until approved. Pricing IQ into the rating budget is out of scope (parked until AI training is further along).
