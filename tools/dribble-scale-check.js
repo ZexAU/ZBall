@@ -36,18 +36,18 @@ const DATA = { apexH: [0.42, 0.56], hipRelH: [-0.06, 0.09], gap: 0.04, maxElbow:
     // the guarded and protect dribbles peak at the hip too (CJ, 14 Dec: normal height for every state): ball centre at the hand, per stance
     const st = [];
     const spd = [];
-    for (const h of [1.75, 2.25]) for (const id of ['protect', 'guard', 'sprint', 'catch-run']) {
+    for (const h of [1.75, 2.25]) for (const id of ['protect', 'guard', 'sprint', 'catch-run', 'cut']) {
       P.plHeight = h; P.plWingspan = h + 0.05; applyPlayerSize(); AV.idx = animViewItems().findIndex(i => i.id === id); window.__log.clear(); avBegin();
       const m = {}; let lastP = null, lastHand = 0, top = 0;
       for (let f = 0; f < 60 * 25 && (AV.gen || !AV.endAt || simTime < AV.endAt); f++) {
         T += 1000 / 60; frame(T);
-        if (ctl.state === 'dribble' && stance.hand === lastHand && lastP) top = Math.max(top, Math.hypot(handMesh.position.x - lastP.x, handMesh.position.y - lastP.y, handMesh.position.z - lastP.z) * 60);
+        if (ctl.state === 'dribble' && lastP) top = Math.max(top, Math.hypot(handMesh.position.x - lastP.x, handMesh.position.y - lastP.y, handMesh.position.z - lastP.z) * 60);
         lastP = ctl.state === 'dribble' ? { x: handMesh.position.x, y: handMesh.position.y, z: handMesh.position.z } : null; lastHand = stance.hand;
         if (ctl.state !== 'dribble' || ctl.phase !== 'hand' || ctl.move) continue;
         const k = stance.mode, b = (ballBody.translation().y - (playerBody.translation().y - PLFEET)) / h;
         const o = m[k] = m[k] || { n: 0, lo: 9, hi: 0 }; o.n++; o.lo = Math.min(o.lo, b); o.hi = Math.max(o.hi, b);
       }
-      if (id !== 'guard') spd.push({ h, id, top });   // guard switches hands: the drawn palm changes arm there (issue 235)
+      spd.push({ h, id, top });   // guard and cut change hands (crossovers): the hand sweeps across, it does not jump
       for (const k in m) if (m[k].n >= 5) st.push({ h, id, mode: k, n: m[k].n, lo: m[k].lo, hi: m[k].hi });
     }
     return { rows, st, spd };

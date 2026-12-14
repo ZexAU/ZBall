@@ -132,8 +132,15 @@ function playerHandPos(pp, yaw, bp) {
   // the hand is a body part: it moves smoothly (no pops where the arm-length limit or the catch switches), a little behind its target in flight
   if (ctl.state === 'dribble') {
     const sm = ctl.hsm;
-    if (!sm || simTime - sm.t > 0.1 || sm.hand !== stance.hand) ctl.hsm = { t: simTime, hand: stance.hand, p: { x: hp.x, y: hp.y, z: hp.z } };
-    else if (sm.t !== simTime) { const k = 1 - Math.exp(-(simTime - sm.t) * (ctl.phase === 'hand' ? 60 : 30)); sm.p.x += (hp.x - sm.p.x) * k; sm.p.y += (hp.y - sm.p.y) * k; sm.p.z += (hp.z - sm.p.z) * k; sm.t = simTime; }
+    if (!sm || simTime - sm.t > 0.1) ctl.hsm = { t: simTime, p: { x: hp.x, y: hp.y, z: hp.z } };
+    else if (sm.t !== simTime) {
+      // glide, and never faster than a hand can go (P.dribbleHandSpeed, for a 1.9 m player): a crossover's hand change sweeps across instead of jumping
+      const dt = simTime - sm.t, k = 1 - Math.exp(-dt * (ctl.phase === 'hand' ? 60 : 30)), q = sm.p;
+      let dx = (hp.x - q.x) * k, dy = (hp.y - q.y) * k, dz = (hp.z - q.z) * k;
+      const lim = P.dribbleHandSpeed * P.plHeight / 1.9 * dt, l = Math.hypot(dx, dy, dz);
+      if (P.dribbleHandSpeed > 0 && l > lim) { dx *= lim / l; dy *= lim / l; dz *= lim / l; }
+      q.x += dx; q.y += dy; q.z += dz; sm.t = simTime;
+    }
     if (ctl.hsm) { const q = ctl.hsm.p; hp.x = q.x; hp.y = q.y; hp.z = q.z; }
   } else ctl.hsm = null;
   return hp;
