@@ -30,7 +30,7 @@ const DECEL_PER_ACCEL = DEFAULTS.decel / DEFAULTS.accel;   // quickness moves sp
 const setQuick = a => { P.accel = a; P.decel = Math.round(a * DECEL_PER_ACCEL); };
 const playerPresetNow = () => Object.keys(PLAYER_PRESETS).find(k => PLAYER_KEYS.every(n => Math.abs(P[n] - PLAYER_PRESETS[k][n]) < 1e-6)) || 'custom';
 // your block and perimeter ratings defend for you from the next possession you defend (rules.js keeps it in your defending kit)
-const syncBlock = () => { const d = H1.kit && H1.kit.def; if (d && 'defBlock' in d) { d.defBlock = P.rateBlock; d.defPerim = P.ratePerim; } };
+const syncBlock = () => { const d = H1.kit && H1.kit.def; if (d && 'defBlock' in d) { d.defBlock = P.rateBlock; d.defPerim = P.ratePerim; d.defRebound = P.rateRebound; } };
 // what a preset would cost, without keeping it
 function presetOverall(k) { const was = pickBuild(); for (const n of PLAYER_KEYS) P[n] = PLAYER_PRESETS[k][n]; setQuick(P.accel); const o = buildOverall().overall; Object.assign(P, was); return o; }
 function applyPlayerPreset(k) {
@@ -53,6 +53,7 @@ const RATING_DESC = {
   close: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') + ' Layups use it too.',
   dunk: () => 'Your dunk rating. R2 + the shot stick near the rim always tries a dunk. 75 is competent: a clean, open dunk goes in ' + Math.round(P.dunkOpen * 100) + '%. Coming up short on reach lowers it. Now ' + P.rateDunk + '.',
   handle: () => 'Your ball handling. The ball changes hands by itself as you move (crossover, through the legs, behind the back, a body turn). 75 is competent; higher keeps more speed through each one and leaves a poke less time while the ball crosses in front of you. Now ' + P.rateHandle + '.',
+  rebound: () => 'Your rebounding: when you jump for a loose ball or a rebound, how much the take-off leans toward where your hands can meet it (75 is competent; 0 still gets a quarter of it). A stick pushed away from the ball always wins. Not priced in the build yet. Now ' + P.rateRebound + '.',
   perim: () => 'Your perimeter defence when you defend in a game: how strongly L2 keeps a driver in front of you, and the closeout part of your contest (50 is an average wing). Now ' + P.ratePerim + '.',
   strength: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average. ' + bodyPushText(P.plWeight, P.rateStrength),
   weight: () => 'Body weight. Heavier carries more into a collision and pushes harder (with strength): better box-outs, backdowns and drives through contact, but no faster. Changing height keeps your build (BMI). ' + bodyPushText(P.plWeight, P.rateStrength),
