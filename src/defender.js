@@ -10,35 +10,38 @@
    ============================================================ */
 const DEF_ARM_R = 0.06;                // arm and hand thickness (m) for block contact
 const DEF_GAP = 2 * PR + 0.05;         // closest the defender's centre ever gets to the shooter's in a jump
-const defMat = new THREE.MeshStandardMaterial({ color: '#d8432e', roughness: 0.55 });
-const defGroup = new THREE.Group(); scene.add(defGroup);
-const defBodyMesh = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), defMat);
-defBodyMesh.castShadow = true; defGroup.add(defBodyMesh);
-const defNose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
-defNose.castShadow = true; defGroup.add(defNose);
-const defRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: '#ff8a70', transparent: true, opacity: 0.75, depthWrite: false }));
-defRing.rotation.x = -Math.PI / 2; defRing.renderOrder = 1; scene.add(defRing);
-const defArm = new THREE.Mesh(new THREE.CylinderGeometry(DEF_ARM_R, DEF_ARM_R, 1, 10), defMat);
-defArm.castShadow = true; scene.add(defArm);
-const defHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), handMesh.material); defHand.castShadow = true; scene.add(defHand);
-// reach zone: a faint disc showing how close the dribble can come before a poke starts counting
-const defReachRing = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 48), new THREE.MeshBasicMaterial({ color: '#ff8a70', transparent: true, opacity: 0.35, depthWrite: false }));
-defReachRing.rotation.x = -Math.PI / 2; defReachRing.renderOrder = 1; scene.add(defReachRing);
+// MESHES: every player has a set of these for when they defend (src/players.js binds the names below to the set of
+// the player defending in the current matchup).
+function defMeshes(colour, handMat) {
+  const defMat = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55 });
+  const defGroup = new THREE.Group(); scene.add(defGroup);
+  const defBodyMesh = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), defMat);
+  defBodyMesh.castShadow = true; defGroup.add(defBodyMesh);
+  const defNose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
+  defNose.castShadow = true; defGroup.add(defNose);
+  const defRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: '#ff8a70', transparent: true, opacity: 0.75, depthWrite: false }));
+  defRing.rotation.x = -Math.PI / 2; defRing.renderOrder = 1; scene.add(defRing);
+  const defArm = new THREE.Mesh(new THREE.CylinderGeometry(DEF_ARM_R, DEF_ARM_R, 1, 10), defMat);
+  defArm.castShadow = true; scene.add(defArm);
+  const defHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), handMat); defHand.castShadow = true; scene.add(defHand);
+  // reach zone: a faint disc showing how close the dribble can come before a poke starts counting
+  const defReachRing = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 48), new THREE.MeshBasicMaterial({ color: '#ff8a70', transparent: true, opacity: 0.35, depthWrite: false }));
+  defReachRing.rotation.x = -Math.PI / 2; defReachRing.renderOrder = 1; scene.add(defReachRing);
+  return { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing };
+}
+let { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } = defMeshes('#d8432e', handMesh.material);
 
-const defBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-4.3, FEET, 2));
-const defCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), defBody);
-const defCC = world.createCharacterController(0.02);
-defCC.setUp({ x: 0, y: 1, z: 0 });
-defCC.enableSnapToGround(0.2);
-defCC.setSlideEnabled(true);
-defCC.setApplyImpulsesToDynamicBodies(false);
+let defBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-4.3, FEET, 2));
+let defCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), defBody);
+let defCC = makeCC();
 
 // def.input: when set, a controller drives the defender's body with pad input ({ x, y, sprint, jump, ... }, the same
-// shape as yours): you when the opponent has the ball (src/rules.js roles), or a defending bot (src/bot.js). The
+// shape as yours): you when the opponent has the ball (src/players.js controlFrame), or a defending bot (src/bot.js). The
 // left stick moves it at the defender's speeds and Cross jumps; contests, blocks, pokes and grabbing a loose ball
 // work as for the built-in defender. null: the built-in guarding below.
-const def = { on: false, input: null, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],
-  stance: 'square', plantT: 0, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' };
+const newDef = () => ({ on: false, input: null, vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, px: -4.3, py: FEET, pz: 2, pyaw: Math.PI, hist: [],
+  stance: 'square', plantT: 0, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' });
+let def = newDef();
 
 // The ball handler: you, or the teammate while they hold the ball. A loose ball means guarding you.
 function defHandler() {

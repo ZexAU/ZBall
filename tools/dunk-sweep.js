@@ -16,7 +16,7 @@ const RUN = `(function (build, sets) {
   const step = (x, y, sprint, edges) => { frameInput = { x, y, sprint, protect: false }; if (edges) Object.assign(handleInput, edges); stepPhysics(1 / P.hz); };
   for (const run of [true, false]) for (const at of run ? [1.4, 1.8, 2.2, 2.6] : [0.6, 0.9, 1.2, 1.5]) for (const ang of [-60, -30, 0, 30, 60]) {
     const a = ang * Math.PI / 180, ox = -Hf.s * Math.cos(a), oz = Math.sin(a), start = run ? at + 4 : at;
-    playerBody.setTranslation({ x: Hf.x + ox * start, y: 1.0, z: Hf.z + oz * start }, true); pl.vx = pl.vz = pl.vy = 0;
+    playerBody.setTranslation({ x: Hf.x + ox * start, y: PLFEET, z: Hf.z + oz * start }, true); pl.vx = pl.vz = pl.vy = 0;
     setState('free', 'reset'); placeBall(1.0, 1.0); const p0 = playerBody.translation(); ballBody.setTranslation({ x: p0.x, y: 1.0, z: p0.z }, true);
     for (let i = 0; i < 240 && ctl.state === 'free'; i++) step(0, 0, false);
     if (ctl.state === 'free') continue;

@@ -59,7 +59,7 @@ function animNewState() {
       handL: v3(), handR: v3(), handWL: 1, handWR: 1, elbowL: v3(), elbowR: v3(), gait: 'idle' }
   };
 }
-const ANIM = { player: animNewState(), mate: animNewState(), def: animNewState() };
+let ANIM = { player: animNewState(), mate: animNewState(), def: animNewState() };   // src/players.js binds this to the players of the current matchup
 function animPose(who) { return AP.animOn && ANIM[who] ? ANIM[who].pose : null; }
 
 // World point to a character's local frame (x left, z forward), feet at y = 0.
@@ -80,7 +80,7 @@ function animDrive(who, a) {
       o: v3(pp.x, pp.y - PLFEET, pp.z), yaw: player.rotation.y, vx: pl.vx, vz: pl.vz, vy: pl.vy, grounded: pl.grounded, H: P.plHeight,
       slideMax: P.moveSide * P.jogSpeed * P.dribbleSpeedMult + 0.3, open: !!stance.open,
       crouch: stance.mode === 'protect' ? 0.8 : (stance.mode === 'square' || stance.mode === 'defend') && !stance.open ? 1 : 0,
-      sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: !!(pend && pend.kind === 'shot') && pl.grounded,
+      sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: shotPose().dip,
       ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand,
       ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
       guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp
@@ -142,7 +142,7 @@ function animStep(who, d, dt) {
   if (S.air) S.airT += dt; else S.landT += dt;
   S.lastVy = d.vy;
   const landDip = S.landT < 0.35 ? S.landDepth * Math.sin(Math.PI * Math.min(1, S.landT / 0.35)) ** 0.6 : 0;   // quick drop, slower rise
-  const shotDip = d.shotDip ? 0.05 : 0;
+  const shotDip = d.shotDip || 0;   // metres the hips sink for a shot, from the shot type's pose (shotPose in shooting.js)
 
   // GAIT: cadence from distance travelled, so a planted foot moves backwards at exactly the body's speed (no skating)
   const stepLen = Math.max(0.25, (0.45 + 0.24 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);

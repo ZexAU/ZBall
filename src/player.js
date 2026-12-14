@@ -2,26 +2,32 @@
 'use strict';
 
 const PR = 0.3, PH = 0.65;            // player capsule radius and half height (1.9 m tall)
-const player = new THREE.Group(); scene.add(player);
-const body = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), new THREE.MeshStandardMaterial({ color: '#2f5bd3', roughness: 0.55 }));
-body.castShadow = true; player.add(body);
-const nose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
-nose.position.set(0, 0.45, PR); nose.castShadow = true; player.add(nose);
-const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 40), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.9, depthWrite: false }));
-ring.rotation.x = -Math.PI / 2; ring.renderOrder = 1; scene.add(ring);
-const pointer = new THREE.Mesh(new THREE.CircleGeometry(0.16, 3), ring.material);
-pointer.rotation.x = -Math.PI / 2; pointer.renderOrder = 1; scene.add(pointer);
-
-// Hand: a marker for the active hand anchor. A sprite or 3D model would draw its hand here instead.
-const handMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), new THREE.MeshStandardMaterial({ color: '#f1c7a0', roughness: 0.6 }));
-handMesh.castShadow = true; scene.add(handMesh);
+// MESHES: every player has a set of these for when they have the ball or are on offence (the capsule, its nose,
+// the ring under the feet and the hand marker); src/players.js makes one per player and binds the names below to
+// the set of the player on offence in the current matchup.
+function plMeshes(colour, handMat) {
+  const player = new THREE.Group(); scene.add(player);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55 }));
+  body.castShadow = true; player.add(body);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
+  nose.position.set(0, 0.45, PR); nose.castShadow = true; player.add(nose);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 40), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.9, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.renderOrder = 1; scene.add(ring);
+  const pointer = new THREE.Mesh(new THREE.CircleGeometry(0.16, 3), ring.material);
+  pointer.rotation.x = -Math.PI / 2; pointer.renderOrder = 1; scene.add(pointer);
+  // Hand: a marker for the active hand anchor. A sprite or 3D model would draw its hand here instead.
+  const handMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), handMat || new THREE.MeshStandardMaterial({ color: '#f1c7a0', roughness: 0.6 }));
+  handMesh.castShadow = true; scene.add(handMesh);
+  return { player, body, nose, ring, pointer, handMesh };
+}
+let { player, body, nose, ring, pointer, handMesh } = plMeshes('#2f5bd3');
 
 const velArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0xffd23f, 0.15, 0.1);
 const spinArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 1, 0x3fe0ff, 0.15, 0.1);
 velArrow.visible = spinArrow.visible = false;
 scene.add(velArrow, spinArrow);
 
-const playerBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-3, PH + PR + 0.05, 2));
+let playerBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-3, PH + PR + 0.05, 2));
 let playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), playerBody);
 // YOUR SIZE: height and wingspan (P.plHeight, P.plWingspan). Hand anchors and catch reach are written for the
 // reference body below and scale from it. At the reference size nothing is rebuilt.
@@ -36,19 +42,19 @@ function applyPlayerSize() {
   world.removeCollider(playerCol, false);
   playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), playerBody);
   playerBody.setTranslation({ x: t.x, y, z: t.z }, true); playerBody.setNextKinematicTranslation({ x: t.x, y, z: t.z });
-  body.geometry.dispose(); body.geometry = new THREE.CapsuleGeometry(PR, ph * 2, 8, 20);
+  body.scale.y = (ph + PR) / (PH + PR);   // scaled, not rebuilt: a new geometry would draw on Math.random (three.js ids) in the browser only
   nose.position.y = ph + PR - 0.5;
   plPH = ph; PLFEET = ph + PR + 0.02;
   log('PLAYER', 'Size: ' + P.plHeight.toFixed(2) + ' m tall, ' + P.plWingspan.toFixed(2) + ' m wingspan, standing reach ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m');
 }
 applyPlayerSize();
-const cc = world.createCharacterController(0.02);
-cc.setUp({ x: 0, y: 1, z: 0 });
-cc.enableSnapToGround(0.2);
-cc.setSlideEnabled(true);
-cc.setApplyImpulsesToDynamicBodies(false);
+// one character controller per body (src/players.js binds cc to the player on offence)
+function makeCC() { const c = world.createCharacterController(0.02); c.setUp({ x: 0, y: 1, z: 0 }); c.enableSnapToGround(0.2); c.setSlideEnabled(true); c.setApplyImpulsesToDynamicBodies(false); return c; }
+let cc = makeCC();
 
-const pl = { vx: 0, vy: 0, vz: 0, yaw: 0, grounded: false, coyote: 0, jumpBuf: 0, landVy: 0, landT: 0, stompCd: 0 };
+// The body state of the player on offence in the current matchup (each player has their own: src/players.js).
+const newPl = () => ({ vx: 0, vy: 0, vz: 0, yaw: 0, grounded: false, coyote: 0, jumpBuf: 0, landVy: 0, landT: 0, stompCd: 0 });
+let pl = newPl();
 
 function stepPlayer(dt) {
   // camera-relative wish direction
@@ -94,6 +100,7 @@ function stepPlayer(dt) {
   // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
   pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
   pl.jumpBuf = Math.max(0, pl.jumpBuf - dt);
+  if (pl.jumpBuf > 0 && shotBlocksJump()) pl.jumpBuf = 0;   // a free throw (or any shot type that stays down): Cross does nothing
   if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed; pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
     { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
     if (ctl.state === 'held' || ctl.state === 'dribble') { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot
@@ -120,7 +127,7 @@ function stepPlayer(dt) {
 
   const sp = Math.hypot(pl.vx, pl.vz);
   // shot types can lock facing: the normal jump shot stays squared to the basket from wind-up until landing
-  const pend = ctl.pending, st = pend && pend.kind === 'shot' ? SHOT_TYPES[pend.shotType || 'jumper'] : null;
+  const pend = ctl.pending, st = pend && pend.kind === 'shot' ? shotTypeOf(pend) : null;
   if (pl.facingLock && pl.grounded && !pend) pl.facingLock = false;
   const locked = (st && st.lockFacing) || pl.facingLock;
   // protect: the body turns its back or shoulder to the defender whatever way you move (no defender: facing held)

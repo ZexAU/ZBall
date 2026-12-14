@@ -26,7 +26,10 @@ function anchorWorld(name, pos, yaw) {
 }
 
 // state: free | held | dribble. Dribble phase: hand (riding the ball) | flight (pushed, bouncing back)
-const ctl = { state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0 };
+// Each player has their own (src/players.js binds ctl to the player on offence in the current matchup): their hold on
+// the ball, their cooldown after letting it go, a pass on its way to them. 'mate': a teammate has it.
+const newCtl = () => ({ state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0 });
+let ctl = newCtl();
 // who last let go of the ball: any make is credited to it (shot, lob, pass, mouse throw...)
 const SOURCE_NAMES = { 'chest pass': 'Chest pass', 'bounce pass': 'Bounce pass', lob: 'Lob', shot: 'Shot', 'teammate passed': 'Teammate pass', 'mouse flick': 'Mouse flick', 'mouse grab': 'Mouse throw', 'test shot': 'Test shot' };
 let loose = { src: 'Loose ball', from: { x: 0, y: 0, z: 0 }, below: false, prevY: 0 };
@@ -43,6 +46,7 @@ function setState(st, why) {
   log('HANDLE', ctl.state + ' -> ' + st + (why ? ' (' + why + ')' : ''));
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
+  if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)
   if (st !== 'free') rulesTouch(st === 'mate' ? 'mate' : 'you');
   ballBody.setGravityScale(st === 'held' || st === 'mate' ? 0 : 1, true);
   if (st !== 'dribble') { if (ctl.move) log('MOVE', MOVES[ctl.move.type].label + ' cut short: ' + st); ctl.move = null; ctl.pushes = 0; ctl.periods = []; ctl.maxMiss = 0; ctl.rhythm = 0; }
@@ -96,7 +100,8 @@ function playerHandPos(pp, yaw, bp) {
   return hp;
 }
 let handleInput = {};
-const stickShot = { held: false, x: 0, y: 0, t0: null, flick: null };   // t0: first tilt of a shot that waited out the flick window
+const newStickShot = () => ({ held: false, x: 0, y: 0, t0: null, flick: null });
+let stickShot = newStickShot();   // t0: first tilt of a shot that waited out the flick window
 function stepBallControl(dt) {
   simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt);
   const inp = handleInput; handleInput = {};
@@ -135,7 +140,7 @@ function stepBallControl(dt) {
       }
     }
     springTo(plAnchor(pd0.kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw), 40);
-    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime() : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }
+    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }
     return;
   }
   if (ctl.buffer) {                               // an action pressed just before the catch happens on the catch

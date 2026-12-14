@@ -1,10 +1,49 @@
 // shooting.js: Shots: shot types, direction-aware drift caps, gather, the shot meter and its grading, aim spread, and the release-angle and speed solver.
 'use strict';
 
+/* SHOT TYPES. Every shot is one type, picked from the situation by pickShotType (never a menu): the free-throw line,
+   a finish at the rim (src/finishing.js), an alley-oop (src/oop.js), or a jumper / set shot from the shot stick. A type
+   owns how the shooter leaves the floor and lets go of the ball:
+     jump        'stick': the shot stick hops (stick mode; split mode leaves jumping to Cross)
+                 'never': feet stay down whatever the shot mode, and Cross does nothing until the ball is gone
+                 'finish': the finish builds its own take-off (finishing.js, oop.js)
+     release     s from the start to the release for a tap shot (no meter): 'hop' = shotReleaseAt of the way up the hop.
+                 A metered shot leaves the hand when the stick is let go, from the 'shoot' anchor riding the body, so a
+                 type that stays down releases lower than one that hops.
+     lockFacing  squared to the basket from the wind-up until landing
+     resolve     the type is settled at the release from where the body is (split mode: ground = set, air = jumper)
+     pose        what the body does, read by anim.js through shotPose(): dip = metres the hips sink while the shot is
+                 loaded, load = the dip builds with the meter instead of all at once
+   The type can still change after take-off: resolve types are settled at the release, so a jump can turn into a
+   different shot in the air (the hook for a later jump-then-choose dunk or pass-out).
+   Adding a shot (fadeaway, floater, hook...) is a new entry plus a line in pickShotType. The make model (shotmodel.js)
+   reads the spot, not the type, so a new type moves no percentages unless it is given its own. */
 const SHOT_TYPES = {
-  jumper: { label: 'Jump shot', lockFacing: true },  // later: floater (released rising), fade (released falling), layup...
-  set:    { label: 'Set shot', lockFacing: true }
+  jumper:    { label: 'Jump shot',  jump: 'stick',  release: 'hop', lockFacing: true, resolve: true, pose: { dip: 0.05 } },
+  set:       { label: 'Set shot',   jump: 'stick',  release: 'hop', lockFacing: true, resolve: true, pose: { dip: 0.05 } },
+  freeThrow: { label: 'Free throw', jump: 'never',  release: 0.32,  anchor: 'shoot', lockFacing: true, pose: { dip: 0.09, load: true } },
+  dunk:      { label: 'Dunk',       jump: 'finish', lockFacing: true, pose: { dip: 0 } },
+  layup:     { label: 'Layup',      jump: 'finish', lockFacing: true, pose: { dip: 0 } },
+  oopDunk:   { label: 'Alley-oop dunk',  jump: 'finish', lockFacing: true, pose: { dip: 0 } },
+  oopLayup:  { label: 'Alley-oop layup', jump: 'finish', lockFacing: true, pose: { dip: 0 } }
 };
+// Which type a shot is, from the situation: { finish: 'dunk' | 'layup', oop: true } for finishes, nothing for the shot stick.
+function pickShotType(c) {
+  c = c || {};
+  if (c.finish) return c.oop ? (c.finish === 'dunk' ? 'oopDunk' : 'oopLayup') : c.finish;
+  if (typeof rulesFtLock === 'function' && rulesFtLock()) return 'freeThrow';
+  return 'jumper';
+}
+const shotTypeOf = pd => SHOT_TYPES[(pd && pd.shotType) || 'jumper'] || SHOT_TYPES.jumper;
+// Cross is ignored while a shot that never leaves the floor is on, and on the free-throw line
+function shotBlocksJump() { const pd = ctl.pending; return (pd && pd.kind === 'shot' && shotTypeOf(pd).jump === 'never') || (typeof rulesFtLock === 'function' && rulesFtLock()); }
+// The pose of the shot right now for anim.js: { dip } in metres (for a 1.9 m body). Zero when no shot is loading.
+function shotPose() {
+  const pd = ctl.pending;
+  if (!pd || pd.kind !== 'shot' || !pl.grounded) return { dip: 0 };
+  const ps = shotTypeOf(pd).pose, k = ps.load && pd.held && pd.meter !== undefined ? Math.min(1, pd.meter / Math.max(0.05, shooterRelease(pl).at)) : 1;
+  return { dip: ps.dip * k };
+}
 // DRIFT CAP: shots must stay predictable for blocks, so horizontal drift is hard-capped by direction relative to the
 // basket: least falling away, more sideways, most toward it. Applied at take-off with the ball, and again on any shot.
 function capShotDrift(why, quiet) {
@@ -21,7 +60,8 @@ function requestShot(target, held) {
   const pp0 = playerBody.translation(), H = goalFor(pp0.x), bl = Math.hypot(H.x - pp0.x, H.z - pp0.z) || 1;
   const dir = { x: (H.x - pp0.x) / bl, z: (H.z - pp0.z) / bl };   // shots go at the basket on your half
   pl.yaw = Math.atan2(dir.x, dir.z);
-  const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale);   // sqrt: the scale is a share of jump HEIGHT
+  const type = pickShotType(), T = SHOT_TYPES[type];
+  const hop = T.jump === 'stick' ? P.jumpSpeed * Math.sqrt(P.shotJumpScale) : 0;   // sqrt: the scale is a share of jump HEIGHT
   const split = P.shotMode === 'split' && held;     // split mode: the stick never jumps, Cross does
   // gather: a shot turns running speed into a mostly vertical jump; only shotCarry of it drifts on
   // Momentum is decided at take-off. Split mode: a shot started within gatherWindow of take-off counts as part of
@@ -33,9 +73,10 @@ function requestShot(target, held) {
   if (gather === 'gather') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; gather = 'gathered'; if (sp > 0.5) log('PLAYER', 'Shot gather: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); }
   if (!split && pl.grounded && hop > 0) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
   capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;
-  ctl.pending = { kind: 'shot', shotType: 'jumper', target: target || null, dir, t: 0, held: !!held, start: simTime, gather };
+  ctl.pending = { kind: 'shot', shotType: type, target: target || null, dir, t: 0, held: !!held, start: simTime, gather };
   if (split && !pl.grounded) log('SHOT', (gather === 'gathered' ? 'Gathered jumper' : 'Moving shot') + ': started ' + (sinceTO * 1000).toFixed(0) + ' ms after take-off (window ' + (P.gatherWindow * 1000).toFixed(0) + ' ms), drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s');
-  if (SHOT_TYPES.jumper.lockFacing) pl.facingLock = true;
+  if (type === 'freeThrow') log('SHOT', 'Free throw: a set shot, feet stay on the floor (' + (P.shotMode === 'split' ? 'split' : 'stick') + ' mode)');
+  if (T.lockFacing) pl.facingLock = true;
   ballBody.setGravityScale(0, true);
 }
 // SHOT METER: hold the right stick, it fills over meterFill seconds; let go in the green.
@@ -82,8 +123,8 @@ function gradeMeter(m, how) {
   const bias = err === 0 ? 0 : Math.sign(off) * bad * P.meterMiss;
   const result = err === 0 ? 'green' : off < 0 ? 'early' : 'late';
   nextShot = { q, bias, meter: { result, bad }, drift: moving ? drift : 0 };
-  if (ctl.pending) ctl.pending.shotType = pl.grounded ? 'set' : 'jumper';
-  log('SHOT', (P.shotMode === 'split' ? 'Split mode' : 'Stick mode') + ': ' + SHOT_TYPES[pl.grounded ? 'set' : 'jumper'].label + ', released ' + airTiming());
+  if (ctl.pending && shotTypeOf(ctl.pending).resolve) ctl.pending.shotType = pl.grounded ? 'set' : 'jumper';
+  log('SHOT', (P.shotMode === 'split' ? 'Split mode' : 'Stick mode') + ': ' + (ctl.pending ? shotTypeOf(ctl.pending) : SHOT_TYPES[pl.grounded ? 'set' : 'jumper']).label + ', released ' + airTiming());
   meterShow = { m: Math.min(1, m), result, until: performance.now() + 700 };
   log('SHOT', 'Meter ' + how + ' at ' + (m * 100).toFixed(0) + '% (' + ((simTime - (ctl.pending ? ctl.pending.start : simTime))).toFixed(2) + ' s), green ' + ((R.at - half) * 100).toFixed(0) + '-' + ((R.at + half) * 100).toFixed(0) + '%: ' + result.toUpperCase() + (err ? ', ' + (err * R.fill * 1000).toFixed(0) + ' ms ' + result : '') + (vpen > 0.005 ? ', vertical motion -' + vpen.toFixed(2) : '') + (dpen > 0.005 ? ', moving shot drift ' + drift.toFixed(2) + ' m/s -' + dpen.toFixed(2) : '') + (P.shotStats ? ', green ' + (R.size / R.baseSize * 100).toFixed(0) + '% wide (' + R.range + ' rating ' + R.rating + (R.contest > 0.005 ? ', contest ' + R.contest.toFixed(2) : '') + ')' : ', quality ' + q.toFixed(2)) + (!P.shotStats && bias ? ', ' + (bias > 0 ? '+' : '') + bias.toFixed(2) + ' m ' + (bias > 0 ? 'long' : 'short') : ''));
 }
@@ -132,7 +173,7 @@ function updateMeter(pp) {
   meterF.style.background = show.result === 'green' ? '#2fd26e' : show.result ? '#ff5a1f' : '#fbf7ef';
 }
 // release time: a set share of the way up the hop, so it stays in sync when jump speed is tuned
-function shotReleaseTime() { const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) : 0.24; }
+function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) : 0.24; }
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 // Where a shot aims: the rim centre (a hair long), spread by shot quality. Later, quality will come from
 // the shooter's form, timing and defence; the physics after release stays real.

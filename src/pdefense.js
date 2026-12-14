@@ -7,9 +7,11 @@
 'use strict';
 
 const plReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan;   // your standing reach, same fit as the defender's
-const pdef = { armUp: false, pokeT: -1, pokeSide: 0, pokeCd: 0, recoverT: 0, lastPoke: null, pending: null, caughtAt: null, lastState: null };
+const newPdef = () => ({ armUp: false, pokeT: -1, pokeSide: 0, pokeCd: 0, recoverT: 0, lastPoke: null, pending: null, caughtAt: null, lastState: null });
+let pdef = newPdef();
 
-const plArm = new THREE.Mesh(new THREE.CylinderGeometry(DEF_ARM_R, DEF_ARM_R, 1, 10), body.material);
+const makePlArm = mat => new THREE.Mesh(new THREE.CylinderGeometry(DEF_ARM_R, DEF_ARM_R, 1, 10), mat);
+let plArm = makePlArm(body.material);
 plArm.castShadow = true; plArm.visible = false; scene.add(plArm);
 
 // Who you are defending: the ball handler on the other side of the ball. Today the teammate while it holds the ball.
