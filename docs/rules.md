@@ -84,6 +84,9 @@ The box score counts violations (`tovViol`: travelling and 5 seconds) and forced
   no shot in the air it is a violation; with a shot in the air, the shot has to hit the rim.
 - **Dead ball** `deadBall` (1 s): after a make, a turnover or a violation the ball is dead this long, nobody can pick
   it up, and then play restarts.
+- **Pause after a make** `makePause` (2 s): after a made basket (or last free throw) the ball stays dead for this long if
+  it is more than the dead ball pause, so the moment lands (callouts, crowd). The game and shot clocks are stopped
+  while the ball is dead. The sim and the regression use it too, so they stay deterministic. 0 falls back to `deadBall`.
 
 ## Fouls and free throws
 
