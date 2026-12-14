@@ -22,7 +22,10 @@ function defGuardState(o, t, dv) {
   const dx = o.x - t.x, dz = o.z - t.z, d = Math.hypot(dx, dz) || 1e-6, nx = dx / d, nz = dz / d;
   const face = angDeg(Math.atan2(dx, dz) - def.yaw), into = dv.x * nx + dv.z * nz;
   const H = attacks(teamOf(o.who)), ra = Math.hypot(t.x - H.x, t.z - H.z);
-  const why = !def.grounded ? 'off the floor' : face > P.foulFaceAngle ? 'turned ' + face.toFixed(0) + '° away' :
+  // VERTICALITY: a defender in the air keeps a legal position as long as it went up, not into the player (at most foulJumpSpeed toward them: the block lunge)
+  // (in the restricted area too: verticality is legal there, only a charge can't be drawn on the floor)
+  const why = !def.grounded ? (into > P.foulJumpSpeed ? 'jumped into the ' + (o.who === 'you' ? 'player' : 'teammate') + ' at ' + into.toFixed(2) + ' m/s' : null) :
+    face > P.foulFaceAngle ? 'turned ' + face.toFixed(0) + '° away' :
     into > P.foulSetSpeed ? 'moving into the ' + (o.who === 'you' ? 'player' : 'teammate') + ' at ' + into.toFixed(2) + ' m/s' :
     ra < P.restrictedArea ? 'in the restricted area (' + ra.toFixed(2) + ' m from the rim)' : null;
   return { legal: !why, why, face, into };
@@ -84,6 +87,10 @@ function judgeContact(o, t, d, dv, ov) {
   if (g.why && g.face > P.foulFaceAngle && g.into <= P.foulSetSpeed && defInto <= P.foulSetSpeed && offInto > defInto && g.why.startsWith('turned') && !(defGuardInRA(o, t))) {
     log('FOUL', 'Contact, ' + name + ' into ' + dn + ' from behind: ' + speeds + '. ' + cap(dn) + ' was turned ' + g.face.toFixed(0) + '° away and not moving in: OFFENSIVE FOUL');
     return rulesFoul({ by: o.who, on: 'def', kind: hasBall ? 'charge' : 'offensive', offensive: true, at });
+  }
+  if (!g.why && !def.grounded && !(ctl.state === 'free' && !shooting)) {   // went up, not into the player: verticality, play on (set time doesn't apply)
+    log('FOUL', 'Contact, ' + name + ' into ' + dn + ' in the air: ' + speeds + '. ' + cap(dn) + ' went up within ' + f2(P.foulJumpSpeed) + ' m/s toward the player (verticality): no call');
+    return;
   }
   if (!why) {
     log('FOUL', 'Contact, ' + name + ' into ' + dn + ': ' + speeds + '. ' + cap(dn) + ' in a legal guarding position: facing ' + g.face.toFixed(0) + '°, set ' + (setFor * 1000).toFixed(0) + ' ms: ' + (hasBall ? 'CHARGE' : 'OFFENSIVE FOUL'));

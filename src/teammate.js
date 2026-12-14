@@ -87,7 +87,7 @@ function stepMate(dt) {
     const h = anchorWorld('hold', matePos(), mate.yaw), b = ballBody.translation();
     ballBody.setLinvel({ x: mate.vx + (h.x - b.x) * 30, y: (h.y - b.y) * 30, z: mate.vz + (h.z - b.z) * 30 }, true);
     ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);   // held balls don't spin
-    if (mate.callT >= 0) { mate.callT -= dt; if (mate.callT < 0) mateThrow(); }
+    if (mate.callT >= 0) { mate.callT -= dt; if (mate.callT < 0) { if (mate.oopCall) { mate.oopCall = false; mateThrowOop(); } else mateThrow(); } }   // R1 called a lob (src/oop.js)
     return;
   }
   // catch: a loose ball passing through the teammate's hands zone
@@ -217,7 +217,7 @@ function mateThrow() {
 }
 function callForBall() {
   if (mate.callT >= 0) return;
-  mate.callT = P.mateReaction;
+  mate.callT = P.mateReaction; mate.oopCall = false;
   log('CALL', 'Called for the ball (teammate passes in ' + P.mateReaction + ' s)');
   toast('Ball!');
 }

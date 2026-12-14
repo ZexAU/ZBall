@@ -139,6 +139,7 @@ const FINISH_DEFAULTS = {
   layupContest: 1.0,       // share of the jump-shot contest effect a layup feels
   layupSpeedFree: 5,       // m/s: layups at or under this speed carry no speed penalty
   layupSpeedLogit: -0.3,   // log-odds per m/s over layupSpeedFree
+  oopFallLogit: -0.25,     // alley-oop lay-in: log-odds per m/s you were falling at the catch (a late jump)
 };
 function finishChance(f, cfg) {
   const C = Object.assign({}, SHOT_MODEL_DEFAULTS, FINISH_DEFAULTS, cfg || {}), parts = [], dunk = f.kind === 'dunk';
@@ -150,6 +151,7 @@ function finishChance(f, cfg) {
   const c = Math.min(1, Math.max(0, f.contest || 0));
   if (c > 0) { const s = C.contestLogitMax * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * c * (dunk ? C.dunkContest : C.layupContest); x += s; parts.push({ why: 'contest ' + c.toFixed(2), logit: s }); }
   if (!dunk && f.speed > C.layupSpeedFree) { const s = C.layupSpeedLogit * (f.speed - C.layupSpeedFree); x += s; parts.push({ why: 'speed ' + f.speed.toFixed(1) + ' m/s', logit: s }); }
+  if (!dunk && f.fall > 0) { const s = C.oopFallLogit * f.fall; x += s; parts.push({ why: 'caught falling ' + f.fall.toFixed(1) + ' m/s', logit: s }); }
   const p = Math.min(C.maxChance, Math.max(C.minChance, fromLogit(x)));
   return { p, parts, rating: r, contest: c };
 }

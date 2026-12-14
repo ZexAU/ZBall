@@ -80,7 +80,7 @@ function animDrive(who, a) {
       o: v3(pp.x, pp.y - PLFEET, pp.z), yaw: player.rotation.y, vx: pl.vx, vz: pl.vz, vy: pl.vy, grounded: pl.grounded, H: P.plHeight,
       slideMax: P.moveSide * P.jogSpeed * P.dribbleSpeedMult + 0.3, open: !!stance.open,
       crouch: stance.mode === 'protect' ? 0.8 : (stance.mode === 'square' || stance.mode === 'defend') && !stance.open ? 1 : 0,
-      sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: !!(pend && pend.kind === 'shot') && pl.grounded,
+      sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: shotPose().dip,
       ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand,
       ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
       guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp
@@ -142,7 +142,7 @@ function animStep(who, d, dt) {
   if (S.air) S.airT += dt; else S.landT += dt;
   S.lastVy = d.vy;
   const landDip = S.landT < 0.35 ? S.landDepth * Math.sin(Math.PI * Math.min(1, S.landT / 0.35)) ** 0.6 : 0;   // quick drop, slower rise
-  const shotDip = d.shotDip ? 0.05 : 0;
+  const shotDip = d.shotDip || 0;   // metres the hips sink for a shot, from the shot type's pose (shotPose in shooting.js)
 
   // GAIT: cadence from distance travelled, so a planted foot moves backwards at exactly the body's speed (no skating)
   const stepLen = Math.max(0.25, (0.45 + 0.24 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);
@@ -194,21 +194,14 @@ function animStep(who, d, dt) {
     fL = v3(fL.x + S.offL.x, Math.max(0, fL.y + S.offL.y), fL.z + S.offL.z); fR = v3(fR.x + S.offR.x, Math.max(0, fR.y + S.offR.y), fR.z + S.offR.z); }
   let gait = S.plant ? 'plant' : sp < 0.15 ? 'idle' : S.slide > 0.5 ? 'slide' : S.cross > 0.5 ? 'crossover' : S.back > 0.5 ? 'backpedal' : d.sprint || sp > P.jogSpeed + 0.3 ? 'sprint' : sp > 2.2 ? 'jog' : 'walk';
 
-  // IN THE AIR: legs gather under the body on the way up, reach for the floor on the way down
-  if (S.air) {
-    const rise = animSmooth(0, 0.15, S.airT), falling = d.vy < 0 ? animSmooth(0, 3, -d.vy) : 0, tuck = rise * (1 - 0.7 * falling);
-    const fz = 0.06 * H;
-    fL = v3(animLerp(fL.x, 0.08 * H, 0.6), animLerp(fL.y, ankle + 0.17 * H * tuck, rise), animLerp(fL.z, fz, rise));
-    fR = v3(animLerp(fR.x, -0.08 * H, 0.6), animLerp(fR.y, ankle + 0.12 * H * tuck, rise), animLerp(fR.z, -fz * 0.5, rise));
-    gait = 'air';
-  } else if (S.landT < 0.25) gait = 'land';
-  S.lastL = fL; S.lastR = fR;
+  if (S.air) gait = 'air'; else if (S.landT < 0.25) gait = 'land';   // the air legs are set from the hips, below
 
   // HIPS: height, bounce per step, twist with the stride
   const hipH = 0.52 * H;
   const bobAmp = (0.012 + 0.008 * Math.min(sp, 7)) * sc * AP.animBob * k * (1 - 0.7 * S.slide);
   const bob = d.grounded ? -bobAmp * Math.cos(4 * Math.PI * (S.phase - duty / 2)) : 0;
-  const crouchDrop = 0.075 * H * S.crouch + 0.02 * H * k * (1 - S.slide);   // a running body sits a touch lower too
+  const airRise = S.air ? animSmooth(0, 0.12, S.airT) : 0;   // a jump extends the body out of any crouch
+  const crouchDrop = (0.075 * H * S.crouch + 0.02 * H * k * (1 - S.slide)) * (1 - airRise);   // a running body sits a touch lower too
   const air = S.air ? 0.015 * H : 0;
   P0.pelvis = v3(0, hipH - crouchDrop - landDip * sc - shotDip * sc + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
   // LEG REACH: a planted foot far out in front or behind pulls the hips down so the leg can still touch it
@@ -220,6 +213,17 @@ function animStep(who, d, dt) {
       const hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz;
       P0.pelvis.y = Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2)));
     } }
+  // IN THE AIR: the legs hang under the hips, measured from them so they never fold up. The lead leg is nearly straight
+  // and a touch forward, the trail leg bent more and behind; on the way down both reach for the floor.
+  if (S.air) {
+    const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.24 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
+    const L = kb.thigh + kb.shin, falling = d.vy < 0 ? animSmooth(0, 3, -d.vy) : 0;
+    const leg = (side, ext, z) => { const r = L * ext, dz = z - P0.pelvis.z; return v3(side * kb.hipHalf * 1.1, Math.max(0, P0.pelvis.y - kb.ankleY - Math.sqrt(Math.max(0, r * r - dz * dz))), z); };
+    const aL = leg(1, animLerp(0.9, 0.96, falling), 0.06 * H), aR = leg(-1, animLerp(0.76, 0.92, falling), -0.07 * H);
+    const lerp3 = (a, b, t) => v3(animLerp(a.x, b.x, t), animLerp(a.y, b.y, t), animLerp(a.z, b.z, t));
+    fL = lerp3(fL, aL, airRise); fR = lerp3(fR, aR, airRise);
+  }
+  S.lastL = fL; S.lastR = fR;
   P0.hipYaw = S.hipBase - 0.16 * k * (1 - S.slide) * Math.cos(2 * Math.PI * S.phase);   // the hip of the leading leg swings forward with it
 
   // TORSO: lean into speed and acceleration, back on a backpedal, upright-ish in a stance, bank into turns

@@ -77,10 +77,18 @@ const MENU_ROWS = [
     desc: () => ({ auto: 'Jumps at shots started close to them, otherwise contests with a hand up.', always: 'Jumps at every shot.', never: 'Stays down with a hand up: fewer blocks, weaker contests.' })[P.defJumps] },
   { section: 'Your game' },
   { label: 'Shot mode', get: () => P.shotMode, opts: [['stick', 'Stick'], ['split', 'Split']],
-    set: v => { P.shotMode = v; updateModeNote(); menuSync(); },
+    set: v => { P.shotMode = v; menuSync(); },
     desc: () => P.shotMode === 'split' ? 'Cross jumps and the right stick shoots: a set shot on the ground, a jump shot in the air.' : 'The right stick jumps and shoots in one input.' },
   { label: 'Camera', get: () => camMode, opts: [['iso', 'Isometric'], ['follow', 'Follow']],
     set: v => setCamMode(v), logs: true, desc: () => camMode === 'iso' ? 'Arcade view from above at a fixed angle.' : 'Behind the player, turning with them.' },
+  { section: 'Presentation' },
+  { label: 'Sound', get: () => FX.sound, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('sound', v), desc: () => 'Ball, rim, net, sneakers, whistle, horn and crowd, all synthesized. M toggles it. A key press or click starts it (browsers keep pages quiet until you use them).' },
+  { label: 'Volume', num: [0, 10, 1], get: () => FX.volume, set: v => fxSet('volume', v), fmt: v => v ? v * 10 + '%' : 'Muted', off: () => !FX.sound, offWhy: 'Turn the sound on to use this. ', desc: () => 'Master volume.' },
+  { label: 'Crowd', get: () => FX.crowd, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('crowd', v), off: () => !FX.sound, offWhy: 'Turn the sound on to use this. ', desc: () => 'The crowd murmurs, cheers your buckets and groans at theirs. Louder in a game than in free play.' },
+  { label: 'Callouts', get: () => FX.callouts, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('callouts', v), desc: () => 'Big words on screen for dunks, threes, swishes, blocks, steals and and-ones.' },
+  { label: 'Camera shake', get: () => FX.shake, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('shake', v), desc: () => 'The camera shakes and punches in on dunks, and shakes on blocks and hard rim hits.' },
+  { label: 'Arena', get: () => FX.arena, opts: [['arcade', 'Arcade'], ['plain', 'Plain']], set: v => fxSet('arena', v), desc: () => FX.arena === 'arcade' ? 'Stands and a crowd, LED boards, a glossy floor, rims that light up on a make and shot clocks over the boards.' : 'The bare practice court.' },
+  { label: 'Scoreboard', get: () => FX.board, opts: [['arcade', 'Arcade'], ['plain', 'Plain']], set: v => fxSet('board', v), desc: () => FX.board === 'arcade' ? 'A big lit scoreboard with the clocks in LED digits.' : 'The small plain scoreboard.' },
   { section: 'Screen' },
   { label: 'Players', get: () => VIEW.body, opts: [['ghost', 'Skeleton + capsule'], ['stick', 'Skeleton'], ['capsule', 'Capsule']],
     set: v => { setBodyView(v); menuSync(); }, desc: () => 'How players are drawn. The skeleton is sized from height and wingspan; the capsule is what the ball hits.' },
@@ -154,6 +162,7 @@ const gameMenu = (() => {
   function activate() { const r = items[sel]; if (r.action) r.action(); else if (!r.num) change(1); if (open) render(); }
   function setOpen(v) {
     if (v === open) return;
+    if (v && netIsGuest()) { toast('Only the host can change settings'); return; }   // online guest: no settings (net.js)
     open = v; el.classList.toggle('open', open);
     if (open) { frozenRs = frameInput.rs || null; sel = 0; render(); log('MENU', 'Opened, game paused'); }
     else { log('MENU', 'Closed, game resumed'); canvas.focus(); }

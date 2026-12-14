@@ -34,13 +34,32 @@ const net = {
   hostIn: null,           // host: your pad as a teammate input, while the friend is on the player body
 };
 const NET_EDGES = ['pass', 'jump', 'lob', 'bounce', 'shoot', 'reset'];
+const NET_IDLE = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
+const NET_STALE = 300;    // ms: the friend's input counts as let go when nothing newer has come (their tab hidden or the link stalled)
+// Only the focused, visible tab reads the pad online. With two tabs on one PC, a tab in the background otherwise keeps
+// the last stick it saw and sends it forever (the friend's player running into a wall).
+const netFocused = () => !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
+const netLocalPad = pad => netFocused() ? pad : NET_IDLE;
+// host: the friend's latest input, with the stick and holds let go if it is stale (button counters kept)
+function netRemote() {
+  const r = net.remote; if (!r) return null;
+  return performance.now() - net.remoteAt > NET_STALE ? { ...r, x: 0, z: 0, m: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } } : r;
+}
 const NET_COL = { host: '#2f5bd3', guest: '#3fb0e0' };
+// The guest plays only their own player: no tuning panel, game menu, mouse throws or admin keys (drop test, test poke,
+// arrows). Camera keys, the log and the online panel stay. The host keeps everything.
+const netIsGuest = () => net.role === 'guest';
+function netGuestLock(on) {
+  if (typeof gui === 'undefined') return;
+  if (on) { net.guiWasHidden = gui._hidden; gui.hide(); if (gameMenu.open) gameMenu.close && gameMenu.close(); }
+  else if (net.guiWasHidden === false) gui.show();
+}
 const netDrivesMate = () => net.role === 'host' && !!net.link && P.mateOn;
 const netSelfPos = () => net.role !== 'off' && (net.role === 'guest') === (net.handler === 'host') ? mateGroup.position : null;   // the body this screen's human plays, when it is the teammate
 
 // HOST: the guest's stick moves the teammate (jog speed, R2 sprints), Square passes to you when they have the ball.
 function netMateStep(dt, hasBall) {
-  const friend = net.handler === 'host', r = (friend ? net.remote : net.hostIn) || { x: 0, z: 0, m: 0, sprint: false };
+  const friend = net.handler === 'host', r = (friend ? netRemote() : net.hostIn) || { x: 0, z: 0, m: 0, sprint: false };
   const top = r.sprint ? P.sprintSpeed : P.jogSpeed, m = Math.min(1, r.m || 0);
   const tx = m > 0.05 ? r.x * top * m : 0, tz = m > 0.05 ? r.z * top * m : 0, k = 1 - Math.exp(-10 * dt);
   mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
@@ -57,11 +76,12 @@ function netEdge(k) { const r = net.remote; if (!r || !(r[k] > (net.seen[k] || 0
 // HOST, once a frame: the pad that drives the player body. Yours, unless the friend is on it; then yours drives the
 // teammate (netMateStep) and theirs, turned into a stick for this camera, drives the player.
 function netPad(pad) {
+  if (net.role !== 'off') pad = netLocalPad(pad);
   if (!(net.role === 'host' && net.link && net.handler === 'guest')) return pad;
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
   const wx = pad.x * rx + pad.y * fx, wz = pad.x * rz + pad.y * fz, m = Math.hypot(wx, wz);
   net.hostIn = { x: m > 1e-6 ? wx / m : 0, z: m > 1e-6 ? wz / m : 0, m: Math.min(1, m), sprint: !!pad.sprint, passEdge: !!pad.pass };
-  const r = net.remote || { x: 0, z: 0, m: 0 }, st = botStick(r.x || 0, r.z || 0, Math.min(1, r.m || 0));
+  const r = netRemote() || { x: 0, z: 0, m: 0 }, st = botStick(r.x || 0, r.z || 0, Math.min(1, r.m || 0));
   const out = { x: st.x, y: st.y, sprint: !!r.sprint, protect: !!r.protect, rs: r.rs || { x: 0, y: 0, m: 0 } };
   for (const k of NET_EDGES) out[k] = netEdge(k);
   out.reset = false;   // only the host resets the ball
@@ -94,7 +114,7 @@ function netColours() {
 // back to the normal game (you on the player body) when the friend leaves
 function netSwapHome() { if (net.handler === 'guest') { if (net.role === 'host') netSwap(); else { net.handler = 'host'; netColours(); } } }
 // the friend's catch intent comes from their stick, like yours: held = keep running, released = set
-const netMateIntent = () => { const r = net.handler === 'host' ? net.remote : net.hostIn; return r && r.m > 0.2 ? 'continue' : 'set'; };
+const netMateIntent = () => { const r = net.handler === 'host' ? netRemote() : net.hostIn; return r && r.m > 0.2 ? 'continue' : 'set'; };
 
 /* ---------------- transport ---------------- */
 function netLoadPeer() {
@@ -160,7 +180,7 @@ function netConnected() {
     if (!P.mateOn) mateSetOn(true);
     mate.receiving = false; mate.plan = null; mate.callT = -1;
     netSetStatus('Friend connected: they control your teammate (blue)'); toast('Friend joined');
-  } else netSetStatus('Connected to room ' + net.code + ': you are the teammate (blue)');
+  } else { netSetStatus('Connected to room ' + net.code + ': you are light blue. The host has the settings.'); netGuestLock(true); }
   log('NET', 'Connected as ' + net.role);
   netPanelOpen(false);
 }
@@ -170,7 +190,7 @@ function netLost(why) {
   const was = net.role;
   netSwapHome();
   net.link = null;
-  if (was === 'guest') { net.role = 'off'; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); }
+  if (was === 'guest') { netGuestLock(false); net.role = 'off'; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); }
   else { net.remote = null; netSetStatus('Friend left. Room ' + net.code + ' is still open.'); toast('Friend left'); }
   netPanelOpen(true);
 }
@@ -181,7 +201,7 @@ function netLeave(quiet) {
   const wasGuest = net.role === 'guest';
   netSwapHome();
   net.link = null; net.role = 'off'; net.remote = null;
-  if (wasGuest) snapPrev();
+  if (wasGuest) { snapPrev(); netGuestLock(false); }
   if (!quiet) netSetStatus('Offline');
 }
 
@@ -194,7 +214,7 @@ function netOnData(d) {
   if (d.k === 'pong') { net.rtt = performance.now() - d.t; return; }
   if (net.role === 'host') {
     if (d.k === 'hello' && !net.link && net.local) { net.link = net.local; netConnected(); return; }
-    if (d.k === 'in') net.remote = d;
+    if (d.k === 'in') { net.remote = d; net.remoteAt = performance.now(); }
   } else if (net.role === 'guest' && d.k === 'snap') {
     if (net.rx && d.n <= net.rx.n) return;
     const now = performance.now();
@@ -265,7 +285,7 @@ function netApply(s) {
 }
 // GUEST, once a frame instead of the physics: send the pad, return the blend (0..1) between the last two snapshots
 function netGuestFrame() {
-  const inp = gameMenu.filter(input.sample());
+  const inp = netLocalPad(gameMenu.filter(input.sample()));
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;   // the stick is camera relative: turn it into a court direction
   const wx = inp.x * rx + inp.y * fx, wz = inp.x * rz + inp.y * fz, m = Math.hypot(wx, wz);
   const c = net.cnt; for (const k of NET_EDGES) if (inp[k]) c[k] = (c[k] || 0) + 1;
