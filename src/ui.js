@@ -1,9 +1,8 @@
-// ui.js: Page overlays: toast messages, the shot mode note, the session log panel and the controls help box.
+// ui.js: Page overlays: toast messages, the session log panel and the controls help box.
 'use strict';
 
 const toast = (t) => { const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, 1400); };
 
-function updateModeNote() { const el = document.getElementById('modeNote'); if (el) el.textContent = P.shotMode === 'split' ? 'Shot mode: split. Cross jumps, right stick shoots. Ground = set shot, air = jump shot.' : 'Shot mode: stick. The right stick jumps and shoots.'; }
 
 let logOpen = false;
 function refreshLog() { const t = $('logtxt'); const atEnd = t.scrollTop + t.clientHeight >= t.scrollHeight - 20; t.value = window.__log.text(); if (atEnd) t.scrollTop = t.scrollHeight; }
