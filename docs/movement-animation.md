@@ -301,8 +301,8 @@ and then comes to a stop; a landing (`pl.landT > 0`) with the ball held and low 
 - Stride stop: two contacts, outside foot first (wide, as a brake), inside foot second; the
   pelvis and chest turn the inside shoulder toward the rim.
 - Both set a **pivot foot** marker that the pivot overlay (2.8) uses: both feet eligible after a
-  jump stop, the first-down foot after a stride stop. If the sim later enforces travelling, this
-  marker belongs in the sim, not the rig.
+  jump stop, the first-down foot after a stride stop. The sim owns this marker now (`ctl.pivot`,
+  src/pivot.js, with the footfalls that decide the first-down foot): the rig only draws it.
 
 ### 2.8 Pivots (front and reverse)
 
@@ -315,6 +315,11 @@ it cannot lift before the ball is released on a dribble
 **Sim signals.** Ball held, horizontal speed near zero, facing changing (`pl.yaw` turning).
 Protect stance (`stance.mode === 'protect'`) turning away from the defender is effectively a
 reverse pivot.
+
+**Built (src/pivot.js for the rules, `animStep` for the drawing).** The sim plants the pivot foot and keeps the
+body within a stride of it; the rig draws that foot at the sim's spot every frame, puts the free foot opposite it
+through the body (at least a stance apart, off the floor while it moves) and opens the hips toward the forward
+foot. Foot yaw and the 45° step threshold below are not built yet.
 
 **Rig.**
 - Lock the pivot foot's position; let its yaw follow the pelvis (it spins on the ball of the foot,

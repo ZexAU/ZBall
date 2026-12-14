@@ -269,7 +269,10 @@ const DEFAULTS = {
   deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
   makePause: 2.0,       // s the ball is dead after a made basket or last free throw (at least deadBall): the moment lands before the next possession; clocks stay stopped
   deadDribble: true,    // rules on: a picked-up dribble is dead (no dribbling again: pass, shoot or pivot; src/handling.js)
-  pivotRadius: 0.45,    // m: with a dead ball the feet stay within this of the pivot spot (more would be a travel)
+  pivotRadius: 0.45,    // m: with a dead ball the body stays within this of its planted pivot foot, a full stride of the free foot (scaled by height; more would lift the pivot foot, a travel)
+  pivotCross: 0.2,      // m: how far the body can lean across its own pivot foot (a crossover step) before the hips have to turn; at pivotRadius or more the side never limits the step
+  pivotStepSpeed: 2.2,  // m/s: how fast a step of the free foot moves the body round the pivot foot
+  pivotFootPick: 'auto',// the pivot foot when both feet are down together (standing, or a jump stop): 'auto' (the foot you don't step with), 'left' or 'right'. A stride stop is always the first foot down
   pickupCrowd: 0.3,     // m past the defender's body (its low hands): a dribble that bounces this close to it is picked up (forced pick-up; -0.01 = off)
   closeGuard: 5,        // s holding the ball closely guarded before it is a violation (0 = off)
   closeGuardDist: 1.8,  // m: the defender this close (centre to centre) is guarding closely
