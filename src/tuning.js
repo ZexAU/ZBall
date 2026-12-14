@@ -344,4 +344,5 @@ try {
   }
   for (const k in saved) if (k in DEFAULTS) P[k] = saved[k];
 } catch (e) {}
-const save = () => { try { const d = {}; for (const k in DEFAULTS) if (P[k] !== DEFAULTS[k]) d[k] = P[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };
+// V: your build even while the other team has the ball (src/players.js ctxSaveView)
+const save = () => { try { const d = {}, V = typeof ctxSaveView === 'function' ? ctxSaveView() : P; for (const k in DEFAULTS) if (V[k] !== DEFAULTS[k]) d[k] = V[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };

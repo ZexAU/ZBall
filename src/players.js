@@ -84,12 +84,28 @@ function playerShow(p) {
   if (m) { m.player.visible = att; m.ring.visible = m.pointer.visible = att; if (!att) { m.handMesh.visible = false; m.plArm.visible = false; } }
   if (dm) { const on = !att && p.d.def.on; dm.defGroup.visible = dm.defRing.visible = dm.defHand.visible = dm.defReachRing.visible = on; if (!on) dm.defArm.visible = false; }
 }
+// ONE BODY PER PLAYER: a player is as tall, long-armed, heavy, strong and bouncy on defence as on offence. Their body
+// lives in both halves of their kit (plHeight, plWingspan, plWeight, rateStrength to attack; the def... keys to defend), so whichever half was just
+// changed (a menu build, a slider) is copied to the other. Mirror builds (P.oppBuild 'mirror', for even bot tests)
+// keep their two halves apart on purpose.
+// Your jump on defence follows your jump height: an average defender's vertical at the balanced build's jump, scaled by
+// the jump's height (speed squared), so a bouncier build jumps higher at shots too.
+const kitVertical = o => +(DEF_PRESETS.average.defVertical * (o.jumpSpeed / DEFAULTS.jumpSpeed) ** 2).toFixed(3);
+function kitSize(p, from) {
+  if (P.oppBuild === 'mirror') return;
+  const o = p.kit.off, d = p.kit.def;
+  if (from === 'off') {
+    const v = p.kit.jumpFromOff ? kitVertical(o) : d.defVertical;   // only a player whose defending build comes from their own (you)
+    if (d.defHeight === o.plHeight && d.defWingspan === o.plWingspan && d.defWeight === o.plWeight && d.defStrength === o.rateStrength && d.defVertical === v) return;
+    Object.assign(d, { defHeight: o.plHeight, defWingspan: o.plWingspan, defWeight: o.plWeight, defStrength: o.rateStrength, defVertical: v, defPreset: 'custom' });
+  } else Object.assign(o, { plHeight: d.defHeight, plWingspan: d.defWingspan, plWeight: d.defWeight, rateStrength: d.defStrength });
+}
 // Bind the game's ball handler names to att and its defender names to dfn.
 function ctxBind(att, dfn) {
   if (CTX.att === att && CTX.dfn === dfn) return;
   if (CTX.menu) ctxMenu(false);   // a new game started from the menu: P goes back to the bound pair first
-  if (CTX.att) CTX.att.kit.off = pickKeys(OFF_KEYS);
-  if (CTX.dfn) CTX.dfn.kit.def = pickKeys(DEF_KEYS);
+  if (CTX.att) { CTX.att.kit.off = pickKeys(OFF_KEYS); kitSize(CTX.att, 'off'); }
+  if (CTX.dfn) { CTX.dfn.kit.def = pickKeys(DEF_KEYS); kitSize(CTX.dfn, 'def'); }
   ctxSave();
   roleEnter(att, 'att'); roleEnter(dfn, 'dfn');
   CTX.att = att; CTX.dfn = dfn;
@@ -139,7 +155,8 @@ function ctxMenu(open) {
     CTX.menu = true;
   } else if (CTX.menu) {
     CTX.menu = false;
-    me.kit.off = pickKeys(OFF_KEYS); opp.kit.def = pickKeys(DEF_KEYS); Object.assign(P, a.kit.off, d.kit.def); applyPlayerSize();
+    me.kit.off = pickKeys(OFF_KEYS); opp.kit.def = pickKeys(DEF_KEYS); kitSize(me, 'off'); kitSize(opp, 'def');
+    Object.assign(P, a.kit.off, d.kit.def); applyPlayerSize();
   }
 }
 
@@ -152,4 +169,53 @@ function controlFrame(pad, now) {
   const att = CTX.att, dfn = CTX.dfn;
   def.input = dfn.ctrl === 'pad' ? pad : dfn.ctrl === 'bot' && dfn.botDefends && dfn.bot ? dfn.bot.defence() : null;
   applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
+}
+
+/* ============================================================
+   WATCH BOTS: a bot in every slot, the camera on the ball
+   ============================================================ */
+// The game menu's Watch bots row. Every player gets a bot that attacks and defends, rules go on (half court unless a
+// mode is already picked), and a finished game starts the next one after a short pause. Your pad drives nobody; the
+// menu still opens. speed runs the game clock faster (the physics steps more often per frame, same 120 Hz steps).
+const watch = { on: false, speed: 1, saved: null, nextAt: 0 };
+const homeBot = new Bot({ name: 'Home bot' });
+function watchSet(on) {
+  if (on === watch.on) return;
+  watch.on = on;
+  if (on) {
+    watch.saved = { rulesMode: P.rulesMode, mateOn: P.mateOn, defOn: P.defOn, oppBot: P.oppBot, ctrl: players.map(p => [p.ctrl, p.bot, p.botDefends]) };
+    if (P.mateOn) mateSetOn(false, true);
+    if (!P.defOn) defSetOn(true, true);
+    P.oppBot = true; if (P.rulesMode === 'off') P.rulesMode = 'half';
+    Object.assign(TEAM_NAME, { home: 'Blue', away: 'Red' });   // the scoreboard and calls name the teams by colour
+    H1.bot = homeBot;
+    for (const p of players) { p.ctrl = 'bot'; p.botDefends = true; }
+    log('WATCH', 'Watching bots: ' + players.map(p => p.team + ' bot').join(' against ') + ', ' + RULE_MODES[P.rulesMode] + ', speed ' + watch.speed + 'x');
+    toast('Watching bots: Options or O to stop');
+    rulesStart();
+  } else {
+    const s = watch.saved; watch.saved = null;
+    players.forEach((p, i) => { [p.ctrl, p.bot, p.botDefends] = s.ctrl[i]; });
+    P.oppBot = s.oppBot; P.rulesMode = s.rulesMode;
+    if (!s.defOn) defSetOn(false, true);
+    if (s.mateOn) mateSetOn(true, true);
+    Object.assign(TEAM_NAME, { home: 'You', away: 'Defender' });
+    log('WATCH', 'Stopped watching: your pad drives your player again');
+    rulesStart();
+  }
+}
+// Each frame while watching: the next game starts 4 s after the final horn.
+function watchFrame(now) {
+  if (!watch.on) return;
+  if (rules.phase !== 'over') { watch.nextAt = 0; return; }
+  if (!watch.nextAt) watch.nextAt = now + 4000;
+  else if (now >= watch.nextAt) { watch.nextAt = 0; log('WATCH', 'Next game'); rulesStart(); }
+}
+
+// SAVED SETTINGS are your build and the defender's build, whoever has the ball when they are saved (src/tuning.js save):
+// while the other team attacks, P holds their attacker's values and yours as a defender.
+function ctxSaveView() {
+  const a = CTX.att, d = CTX.dfn;
+  if (!a || CTX.menu || (a === H1 && d === A1)) return P;
+  return Object.assign({}, P, a === A1 ? H1.kit.off : null, d === H1 ? A1.kit.def : null);
 }

@@ -80,6 +80,10 @@ grabbing a loose ball work as they do for the defender. Every player keeps their
 (`src/players.js`): win the ball with a steal or a defensive rebound and you have it, play on. Game menu, Opponent's
 ball: Skipped turns this off.
 
+**Watching bots.** Game menu, Watch bots: On puts a bot on every player, both teams, and the camera follows the
+ball. Games run back to back, the scoreboard calls the teams Blue and Red, and Watch speed runs it at 1x, 2x or 4x.
+Turn it off to play again; your settings come back as they were.
+
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a
 jump shot in the air.
