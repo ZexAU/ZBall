@@ -36,13 +36,14 @@ const ANIM_DEFAULTS = {
   animCrouch: 1,         // how low the defensive and protect stances sit
   animLandDip: 1,        // knee bend on landing
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
-  animClassic: false,    // the old gait: feet swung under the body on a stride wheel, planted feet slide (kept for fun)
+  animClassic: true,     // the gait in play: feet swung under the body on a stride wheel. false runs the shelved world-planted stride gait (PR 215), which has no UI (its arm swing looked like karate chops; see docs/movement-animation.md)
   animPlantDrop: 1,      // how far the hips sink while a foot is planted for a cut
   animPreview: false     // draw the pose as a thin stick figure (for tuning without the skeleton)
 };
 const AP = { ...ANIM_DEFAULTS };
 const ANIM_STORE = 'zball.anim.v1';
 try { Object.assign(AP, JSON.parse(localStorage.getItem(ANIM_STORE) || '{}')); } catch (e) {}
+AP.animClassic = true;   // an old saved 'Classic gait: off' must not bring the shelved gait back
 const animSave = () => { try { const d = {}; for (const k in ANIM_DEFAULTS) if (AP[k] !== ANIM_DEFAULTS[k]) d[k] = AP[k]; localStorage.setItem(ANIM_STORE, JSON.stringify(d)); } catch (e) {} };
 
 const animClamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -541,7 +542,6 @@ function updateAnim(dt) {
   const addA = (key, min, max, step, name, tip) => { const c = fA.add(AP, key, min, max, step).name(name); c.domElement.title = tip; c.onFinishChange(animSave); return c; };
   fA.add(AP, 'animOn').name('Animate bodies').onFinishChange(animSave).domElement.title = 'Build running, sliding, jumping and arm poses from the physics. Off: the skeleton uses its own simple stride.';
   fA.add(AP, 'animPreview').name('Pose preview lines').onFinishChange(animSave).domElement.title = 'Draw the animation pose as thin lines over each player, for tuning these sliders.';
-  fA.add(AP, 'animClassic').name('Classic gait').onFinishChange(animSave).domElement.title = 'The old run and walk: feet swung back and forth under the body instead of planted and stepped. Looks like a brushless motor. Kept because it is funny.';
   addA('animStride', 0.5, 1.6, 0.01, 'Step length', 'Longer steps mean a slower cadence at the same speed. Feet never skate: cadence follows the real ground speed.');
   addA('animBob', 0, 2, 0.01, 'Hip bounce', 'How much the hips rise and fall with each step.');
   addA('animLean', 0, 2, 0.01, 'Lean', 'Leaning forward with speed and acceleration, back when braking or backpedalling, and banking into turns.');
