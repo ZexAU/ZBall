@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const args = process.argv.slice(2), out = args[0] && args[0].includes('/') ? args[0] : (fs.existsSync('/mnt/project-files') ? '/mnt/project-files/dribble-sheets' : path.join(__dirname, '..', 'dribble-sheets'));
   const only = args.filter(a => /^[a-z]+$/.test(a));
   fs.mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 400, height: 300 }, deviceScaleFactor: 1 });
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), page = await browser.newPage({ viewport: { width: 400, height: 300 }, deviceScaleFactor: 1 });
   const errs = []; page.on('pageerror', e => errs.push(String(e))); page.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await page.goto('file://' + path.join(__dirname, '..', 'demo', 'dribble', 'index.html'));
   const ids = await page.evaluate(() => Object.keys(ZM.MOVES));

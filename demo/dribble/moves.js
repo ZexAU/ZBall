@@ -10,7 +10,7 @@ const P = (s, x, y, z) => [s * x, y, z];                      // a point on side
 const BASE = { h: 0.86, lean: 0.22, vz: 2.2 };
 
 function start(w) {
-  const p = ZD.newPlan(); p._yaw = 0; p._foot = 'L'; p.stanceW = (w && w.stanceW) || 0.17;
+  const p = ZD.newPlan(); p._yaw = 0; p._foot = 'L'; p.stanceW = (w && w.stanceW) || 0.14;
   return p;
 }
 function mark(p, id, t0, t1) { p.marks.push({ id, t0, t1 }); }
@@ -68,7 +68,7 @@ function crossover(p, t, s) {
 /* ---------- between the legs: stride, ball goes through the gap, catch behind ---------- */
 function betweenLegs(p, t, s) {
   rest(p, t, { vz: 1.3, h: 0.84 }); mark(p, 'between', t, t + 1.14);
-  touch(p, s, t, t + 0.17, P(s, 0.28, 0.92, 0.36), P(s, 0.0, 0.42, 0.14));
+  touch(p, s, t, t + 0.17, P(s, 0.40, 0.92, 0.40), P(s, 0.0, 0.42, 0.32));
   touch(p, -s, t + 0.47, t + 0.64, P(-s, 0.24, 0.80, -0.33), P(-s, 0.44, 0.62, 0.20));
   const te = t + 1.14;
   keys(p, 'vz', [[t + 0.2, 0.6], [t + 0.5, 0.3], [t + 0.9, 0.5], [t + 1.1, 1.8]]);
@@ -79,6 +79,7 @@ function betweenLegs(p, t, s) {
   rest(p, te, { vz: 1.8 });
   // feet: the -s foot strides forward (the ball goes between it and the trailing foot), then the feet come together
   // feet: the -s foot strides forward (the ball goes between it and the trailing foot)
+  p.steps.push({ foot: s > 0 ? 'R' : 'L', t: t - 0.46, dur: 0.22, off: [s * 0.26, -0.14], stance: 0.8 });
   p.steps.push({ foot: s > 0 ? 'L' : 'R', t: t - 0.12, dur: 0.24, off: [-s * 0.26, 0.42], stance: 0.8 });
   return { t: te, s: -s };
 }
@@ -119,7 +120,7 @@ function spin(p, t, s) {
   const y0 = p._yaw, dir = -s; mark(p, 'spin', t, t + 1.28);                                 // turn so the dribbling hand's side goes back first
   rest(p, t, { vz: 2.0, lean: 0.20 });
   touch(p, s, t, t + 0.16, P(s, 0.42, 0.86, 0.42), P(s, 0.42, 0.58, 0.46));
-  touch(p, -s, t + 0.38, t + 0.58, P(-s, 0.34, 0.78, -0.26), P(-s, 0.34, 0.58, -0.26));
+  touch(p, -s, t + 0.35, t + 0.58, P(-s, 0.34, 0.78, -0.26), P(-s, 0.50, 0.60, -0.32));
   touch(p, s, t + 0.80, t + 1.00, P(s, 0.40, 0.86, 0.34), P(s, 0.40, 0.62, 0.40));
   const te = t + 1.28;
   keys(p, 'yaw', [[t + 0.12, y0], [t + 0.34, y0 + dir * 1.1], [t + 0.60, y0 + dir * 4.2], [t + 0.90, y0 + dir * 2 * Math.PI], [t + 1.1, y0 + dir * 2 * Math.PI]]);

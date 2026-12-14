@@ -20,10 +20,10 @@
   "maxContactAccel": {
    "unit": "m/s2",
    "min": 0,
-   "max": 200,
+   "max": 210,
    "source": "COACH",
    "kind": "derived",
-   "note": "Ball acceleration while in the hand: 200 m/s2 on 0.62 kg is 124 N, a hard but human push."
+   "note": "Ball acceleration while in the hand: 210 m/s2 on 0.62 kg is 130 N, a hard but human push."
   },
   "minClearance": {
    "unit": "m",
