@@ -48,6 +48,13 @@ const SHOT_MODEL_DEFAULTS = {
   greenRatingDrop: 0.05,     // logit lost per rating point below competent (50 -> 84%, 25 -> 60%)
   rangeEnd: 7.5,             // m: threes past this are "deep"
   deepScale: 3,              // how hard deep shots fall off: times the real curve's drop past rangeEnd
+  // TWOS BY DISTANCE (director, 2026-12-14: close and mid-range shots must be easier than threes). A two gets the real
+  // curve's gap (in log-odds) between its distance and an above-the-break three, times twoDistScale. Threes are untouched.
+  // At 1 the gap is diluted by off-green misses and contests, so the sim's shooting drill (npm run sim) landed twos only
+  // 4 points over threes. At 2 the drill lands on the real league averages: threes 35%, 1.2-3 m 50% (real 3-10 ft 46%),
+  // 3-5 m 44% (real 44%), 5 m to the arc 40% (real 40%). Open, twos then go in 82-89% against 77% for threes.
+  twoDistScale: 2,           // times the real gap; 0 = off (every range as hard as a three)
+  twoRef: 7.4,               // m: the three the gap is measured from (the curve's above-the-break point)
   // CONTEST, 0 (open) .. 1 (hand in the face). contestFromDistance() turns a defender's distance into it.
   contestLogitMax: -4.1,     // a full contest on a 99-rated shooter's green (95% -> 23%); a strong 2 m close-out (0.61) -> 60%
   contestRatingGrow: 0.004,  // the contest hits harder per rating point under 99 (75 -> 1.1x, 45 -> 1.2x)
@@ -101,6 +108,7 @@ function makeChance(shot, cfg) {
   parts.push({ why: 'open green ' + Math.round(C.greenOpen * 100) + '%', logit: x });
   if (r < C.competentRating) { const s = -(C.competentRating - r) * C.greenRatingDrop; x += s; parts.push({ why: range + ' rating ' + r + ' (competent ' + C.competentRating + ')', logit: s }); }
   if (shot.dist > C.rangeEnd) { const s = C.deepScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.rangeEnd)); x += s; parts.push({ why: 'deep: ' + (shot.dist - C.rangeEnd).toFixed(1) + ' m past ' + C.rangeEnd + ' m', logit: s }); }
+  if (!shot.three && C.twoDistScale) { const s = C.twoDistScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.twoRef)); if (s > 0) { x += s; parts.push({ why: 'two from ' + shot.dist.toFixed(1) + ' m', logit: s }); } }
   const contest = shot.contest !== undefined ? shot.contest : shot.defenderDist !== undefined ? contestFromDistance(shot.defenderDist, C) : 0;
   if (contest > 0) { const s = C.contestLogitMax * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
   const m = shot.meter || { result: 'green' };

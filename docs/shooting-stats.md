@@ -210,6 +210,21 @@ There are two levels of calibration:
   like basketball. Tuning bot tendencies the same way is [issue #13](https://github.com/ZexAU/ZBall/issues/13).
   `npm run sim` ([headless-sim.md](headless-sim.md)) already prints the three-point percentage against this target;
   until real possessions exist it comes from a shooting drill, so treat it as a first check.
+- **Twos by distance (14 December 2026).** The director's call: close and mid-range shots are easier than threes.
+  A two gets the real curve's log-odds gap between its distance and an above-the-break three, times
+  `twoDistScale` (the "Twos easier by distance" slider); threes are untouched. At 1 the gap was diluted by
+  off-green misses and contests (twos only 4 points over threes in the drill), so the default is 2. Drill against
+  the average defender, 200 matches, 28,960 shots:
+
+  | Zone | Before | After | Real league average |
+  |---|---|---|---|
+  | 1.2 to 3 m | 33.5% | 50.2% | 46% (3-10 ft) |
+  | 3 to 5 m | 32.1% | 43.7% | 44% (10-16 ft) |
+  | 5 m to the arc | 33.0% | 39.6% | 40% (16 ft to the line) |
+  | All threes | 34.7% | 34.8% | 35% |
+
+  With no defender, twos go in 82 to 89% and threes 77%. An open green from three stays at 95%; an open green two
+  is 97 to 99%.
 
 
 - `npm run calibrate` refires the grid (about 3.5 minutes on 3 cores) and rewrites
