@@ -34,15 +34,34 @@ function stepHelp(dt) {
   const top = P.defSpeed * HELP.speed, k = 1 - Math.exp(-HELP.accel / Math.max(1, top) * dt);
   let tx = 0, tz = 0;
   const inp = p.ctrl === 'pad' || p.ctrl === 'remote' ? CTX.helpIn : null;
-  if (inp) { const s = helpStick(inp), sp = (inp.sprint ? P.sprintSpeed : P.jogSpeed) * s.m; if (s.m > 0.05) { tx = s.x / s.m * sp; tz = s.z / s.m * sp; } }
-  else {
+  const b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
+  if (inp) {
+    // A PERSON HELPING moves like a person guarding the ball (src/defender.js): the defender's top speed and
+    // quickness, upright and facing where they run. R2 sprints. L2 is the stance: square to the ball, sliding and
+    // backpedalling at the stance shares. (It used to be a jog at 4.5 m/s with a soft start, in a crouch.)
+    const s = helpStick(inp), l2 = !!inp.protect && !inp.sprint;
+    if (s.m > 0.05) {
+      const dir = Math.atan2(s.x, s.z), sp = (inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1)) * s.m;
+      tx = s.x / s.m * sp; tz = s.z / s.m * sp;
+    }
+    const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
+    if (el > 0) { const q = Math.min(1, P.defAccel * dt / el); h.vx += ex * q; h.vz += ez * q; }
+    const vs = Math.hypot(h.vx, h.vz);
+    if (l2 || vs < 0.5) h.yaw = hipTurn(h.yaw, ballYaw, vs, dt);
+    else { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
+    h.crouch = l2 ? 0.4 : 0; h.open = !l2;
+    helpMove(p, dt);
+    return;
+  }
+  {
     const g = helpSpot(p, man), dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz);
     if (!!g.helping !== !!h.helping) { h.helping = !!g.helping; if (h.helping) log('DEFEND', p.name + ' helps: steps into the lane, leaving their player'); }
     if (d > 0.15) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
   }
   h.vx += (tx - h.vx) * k; h.vz += (tz - h.vz) * k;
-  // face the ball, the way a defender keeps it in view
-  const b = ballBody.translation(); h.yaw = Math.atan2(b.x - h.x, b.z - h.z);
+  // face the ball, the way a defender keeps it in view; a light stance only while set near their player, upright on the move
+  h.yaw = ballYaw;
+  { const m = man && man.body ? man.body.translation() : null, near = m ? Math.hypot(m.x - h.x, m.z - h.z) < 3 : true; h.crouch = near && Math.hypot(h.vx, h.vz) < 1.5 ? 0.4 : 0; h.open = true; }
   helpMove(p, dt);
 }
 // Move the body through its character controller (bodies block it), as the teammate's moves (teammate.js mateMove).
