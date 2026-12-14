@@ -36,13 +36,47 @@ H1.d.def.on = true;
 const A1 = makePlayer({ id: 'away1', team: 'away', name: 'Defender', colour: '#d8432e', ctrl: 'bot', bot: oppBot,
   body: defBody, col: defCol, cc: defCC, ph: PH, feet: FEET, skel: skel.def, anim: ANIM.def,
   d: { def, fouls, mesh: { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } } });
-{ const m = plMeshes(A1.colour, handMesh.material); A1.o.mesh = { ...m, plArm: makePlArm(m.body.material) }; A1.o.mesh.plArm.castShadow = true; A1.o.mesh.plArm.visible = false; scene.add(A1.o.mesh.plArm); }
+// A ball handler's mesh set in a player's colour (hidden until they attack).
+function attMeshes(colour) {
+  const m = plMeshes(colour, handMesh.material), plArm = makePlArm(m.body.material);
+  plArm.castShadow = true; plArm.visible = false; scene.add(plArm);
+  m.player.visible = m.ring.visible = m.pointer.visible = m.handMesh.visible = false;
+  return { ...m, plArm };
+}
+A1.o.mesh = attMeshes(A1.colour);
 // HOME 2 is the teammate: the off-ball body, meshes and state teammate.js made first (role 'off', src/teammate.js runs
 // it while their team has the ball and someone else is on it).
 const H2 = makePlayer({ id: 'home2', team: 'home', name: 'Teammate', colour: '#3fb0e0', ctrl: 'ai',
   body: mateBody, col: mateCol, cc: mateCC, ph: PH, feet: FEET, skel: skel.mate, anim: ANIM.mate, role: 'off' });
 H2.f = { mate, mesh: { mateGroup, mateRing, mateHand } };
-const players = [H1, A1, H2];
+// 2v2 (P.teamSize 2): the teammate is a full player too, and AWAY 2 joins red. Every player can then play any role:
+// 'att' (on the ball), 'dfn' (guarding the ball), 'off' (their team has it, someone else is on it: teammate.js runs
+// them) and 'help' (guarding the off-ball attacker: src/help.js). Meshes for every role, made now and hidden.
+function hideMeshes(o) { for (const k in o) if (o[k] && o[k].isObject3D) o[k].visible = false; }
+function offMeshes(colour) { const m = mateMeshes(colour, handMesh.material); hideMeshes(m); return m; }
+function playerBodyAt(x, z) {
+  const body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(x, FEET, z));
+  const col = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), body);
+  col.setEnabled(false);
+  return { body, col, cc: makeCC(), ph: PH, feet: FEET };
+}
+H2.o.mesh = attMeshes(H2.colour);
+H2.d.mesh = defMeshes(H2.colour, handMesh.material); hideMeshes(H2.d.mesh);
+H2.bot = new Bot({ name: 'Teammate bot' }); H2.botDefends = true; H2.d.def.on = true;
+const A2 = makePlayer({ id: 'away2', team: 'away', name: 'Defender 2', colour: '#f08c3a', ctrl: 'bot', bot: new Bot({ name: 'Away bot 2' }), botDefends: true,
+  ...playerBodyAt(8, -4), skel: skelRig('#f08c3a'), anim: animNewState(), role: 'help' });
+A2.skel.g.visible = false;
+A2.o.mesh = attMeshes(A2.colour);
+A2.d.mesh = defMeshes(A2.colour, handMesh.material); hideMeshes(A2.d.mesh);
+A2.f = { mate: newMate(8, -4), mesh: offMeshes(A2.colour) }; A2.d.def.on = true;
+H1.f = { mate: newMate(), mesh: offMeshes(H1.colour) };
+A1.f = { mate: newMate(), mesh: offMeshes(A1.colour) };
+const players = [H1, A1, H2, A2];
+for (const p of players) p.h = { x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, yaw: 0, pyaw: 0 };   // their state while helping (src/help.js)
+// The opponent each player guards, and their teammate.
+const guardOf = p => p === H1 ? A1 : p === A1 ? H1 : p === H2 ? A2 : H2;
+const mateOf = p => p === H1 ? H2 : p === H2 ? H1 : p === A1 ? A2 : A1;
+const twoOn = () => P.teamSize === 2 && P.mateOn;
 const teamLead = team => team === 'home' ? H1 : A1;
 
 /* ============================================================
@@ -65,29 +99,80 @@ function bodyResize(p, ph) {
   p.body.setTranslation({ x: t.x, y, z: t.z }, true); p.body.setNextKinematicTranslation({ x: t.x, y, z: t.z });
   p.ph = ph; p.feet = ph + PR + 0.02;
 }
+// How p is moving in the role they are playing now.
+function roleMotion(p) {
+  if (p.role === 'att') return p.o.pl;
+  if (p.role === 'dfn') return p.d.def;
+  const m = p.role === 'off' ? p.f.mate : p.h;
+  return { vx: m.vx, vy: 0, vz: m.vz, yaw: m.yaw, grounded: true };
+}
 // A player starts playing a role: their state for it picks up where their body is and how it is moving.
 function roleEnter(p, role) {
   if (p.role === role) return;
   const was = p.role; p.role = role;
-  const t = p.body.translation();
+  const t = p.body.translation(), M = was ? roleMotion(p) : null;
   if (role === 'att') {
     const P0 = p.o.pl, D = p.d.def;
     if (was === 'dfn') Object.assign(P0, { vx: D.vx, vy: D.vy, vz: D.vz, yaw: D.yaw, grounded: D.grounded, jumpBuf: 0, coyote: 0 });
+    else if (M) Object.assign(P0, { vx: M.vx, vy: 0, vz: M.vz, yaw: M.yaw, grounded: true, jumpBuf: 0, coyote: 0 });
     p.o.prev.p.set(t.x, t.y, t.z); p.o.cur.p.set(t.x, t.y, t.z); p.o.prev.yaw = p.o.cur.yaw = P0.yaw;
   } else {
-    const P0 = p.o.pl, D = p.d.def;
-    bodyResize(p, PH);                     // the defending body is the reference capsule (its reach comes from the defender build)
+    bodyResize(p, PH);                     // off the ball and on defence the body is the reference capsule (reach comes from the build)
     const u = p.body.translation();
-    if (was === 'att') Object.assign(D, { vx: P0.vx, vy: P0.vy, vz: P0.vz, yaw: P0.yaw, pyaw: P0.yaw, grounded: P0.grounded, jumpAt: -1, riseG: 0 });
-    Object.assign(D, { px: u.x, py: u.y, pz: u.z });
+    if (role === 'dfn') {
+      const P0 = p.o.pl, D = p.d.def;
+      if (was === 'att') Object.assign(D, { vx: P0.vx, vy: P0.vy, vz: P0.vz, yaw: P0.yaw, pyaw: P0.yaw, grounded: P0.grounded, jumpAt: -1, riseG: 0 });
+      else if (M) Object.assign(D, { vx: M.vx, vy: 0, vz: M.vz, yaw: M.yaw, pyaw: M.yaw, grounded: true, jumpAt: -1, riseG: 0 });
+      Object.assign(D, { px: u.x, py: u.y, pz: u.z });
+    } else if (role === 'off') {
+      const v = M || { vx: 0, vz: 0, yaw: p.f.mate.yaw };
+      Object.assign(p.f.mate, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw, wx: u.x, wz: u.z, wait: 0.4,
+        receiving: false, plan: null, callT: -1, cooldown: 0.4, holdIntent: null, calledT: -1 });
+    } else {
+      const v = M || { vx: 0, vz: 0, yaw: p.h.yaw };
+      Object.assign(p.h, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw });
+    }
   }
   playerShow(p);
 }
+// Is p on the floor? You and red's first player always; the teammate with P.mateOn; red's second in 2v2.
+const playerOn = p => p === H1 || p === A1 || (p === H2 ? P.mateOn : twoOn());
 // Each player is drawn with the meshes of the role they are playing.
 function playerShow(p) {
-  const att = p.role === 'att', m = p.o.mesh, dm = p.d.mesh;
+  const att = p.role === 'att', m = p.o.mesh, dm = p.d.mesh, on = playerOn(p);
   if (m) { m.player.visible = att; m.ring.visible = m.pointer.visible = att; if (!att) { m.handMesh.visible = false; m.plArm.visible = false; } }
-  if (dm) { const on = !att && p.d.def.on; dm.defGroup.visible = dm.defRing.visible = dm.defHand.visible = dm.defReachRing.visible = on; if (!on) dm.defArm.visible = false; }
+  if (dm) { const show = p.role === 'help' ? on : !att && p.role !== 'off' && p.d.def.on; dm.defGroup.visible = dm.defRing.visible = dm.defHand.visible = dm.defReachRing.visible = show; if (!show) dm.defArm.visible = false; }
+  if (p.f && p !== H2) { const show = on && p.role === 'off'; p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = show; if (!show) p.f.mesh.mateHand.visible = false; }
+  if (p.f && p === H2 && p.role !== 'off') { p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = p.f.mesh.mateHand.visible = false; }
+  if (p.f && p === H2 && p.role === 'off') { p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = P.mateOn; }
+  if (!on) { if (m) m.player.visible = m.ring.visible = m.pointer.visible = false; p.skel.g.visible = false; p.col.setEnabled(false); }
+  else if (p === A2) p.col.setEnabled(true);
+}
+// Bind the off-ball names teammate.js runs (mate, mateBody, its meshes, rig and animation) to p.
+function offBind(p) {
+  roleEnter(p, 'off');
+  CTX.off = p;
+  ({ mate } = p.f); ({ mateGroup, mateRing, mateHand } = p.f.mesh);
+  mateBody = p.body; mateCol = p.col; mateCC = p.cc;
+  skel.mate = p.skel; ANIM.mate = p.anim;
+}
+// 2v2: att has the ball. Their guard defends the ball, their teammate is off the ball, and the teammate's guard helps.
+function bindFor(att) {
+  const dfn = guardOf(att), off = mateOf(att), help = guardOf(off);
+  if (CTX.att === att && CTX.dfn === dfn && CTX.off === off && CTX.help === help) return;
+  CTX.help = null;
+  if (CTX.att !== att || CTX.dfn !== dfn) ctxBind(att, dfn);
+  offBind(off);
+  roleEnter(help, 'help'); CTX.help = help;
+  for (const p of players) playerShow(p);
+}
+// Leaving 2v2: the teammate goes back to being the off-ball teammate and red's second player leaves the floor.
+function bindOne() {
+  CTX.help = null;
+  if (CTX.att !== teamLead(roles.pl) || CTX.dfn !== teamLead(other(roles.pl))) ctxBind(teamLead(roles.pl), teamLead(other(roles.pl)));
+  if (CTX.off !== H2) offBind(H2);
+  roleEnter(A2, 'help');
+  for (const p of players) playerShow(p);
 }
 // ONE BODY PER PLAYER: a player is as tall, long-armed, heavy, strong and bouncy on defence as on offence. Their body
 // lives in both halves of their kit (plHeight, plWingspan, plWeight, rateStrength to attack; the def... keys to defend), so whichever half was just
@@ -134,6 +219,8 @@ function ctxReaches(att, dfn) {
 }
 ctxBind(H1, A1);
 skelApplyView();   // the second set of capsules looks like the first
+for (const p of players) playerShow(p);
+if (twoOn()) { H2.ctrl = 'bot'; bindFor(H1); }   // saved as 2v2
 
 // The player on offence in this matchup took or let go of the ball: every other player's ctl says so. 'mate': a
 // teammate has it, 'opp': the other team has it.
@@ -170,10 +257,24 @@ function ctxMenu(open) {
 // drives them on defence (def.input), and the opponent's bot attacks. A bot defends through the built-in guarding.
 // 'remote' is the online friend (src/net.js netRemotePad): their pad, read once a frame.
 function controlFrame(pad, now) {
-  const att = CTX.att, dfn = CTX.dfn;
-  const remote = att.ctrl === 'remote' || dfn.ctrl === 'remote' ? netRemotePad() : null;
+  const att = CTX.att, dfn = CTX.dfn, off = CTX.off, help = CTX.help;
+  const remote = [att, dfn, off, help].some(p => p && p.ctrl === 'remote') ? netRemotePad() : null;
+  // 2v2: a person off the ball (teammate.js offPadStep) or helping (src/help.js); a copy, so a press is used once
+  CTX.offIn = off && (off.ctrl === 'pad' ? { ...pad } : off.ctrl === 'remote' ? { ...remote } : null);
+  CTX.helpIn = help && (help.ctrl === 'pad' ? { ...pad } : help.ctrl === 'remote' ? { ...remote } : null);
   def.input = dfn.ctrl === 'pad' ? pad : dfn.ctrl === 'remote' ? remote : dfn.ctrl === 'bot' && dfn.botDefends && dfn.bot ? dfn.bot.defence() : null;
   applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'remote' ? remote : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
+}
+
+// THE GAME MENU's Players row: 1v1 or 2v2. 2v2 puts the teammate on as a full player and red's second player on the
+// floor; bots play every player but you (and the online friend). Back to 1v1, the teammate is the passing teammate.
+function teamSizeSet(n) {
+  P.teamSize = n === 2 ? 2 : 1;
+  if (P.teamSize === 2 && !P.mateOn) mateSetOn(true, true);
+  if (twoOn()) { H2.ctrl = H2.ctrl === 'ai' ? 'bot' : H2.ctrl; bindFor(teamLead(roles.pl)); }
+  else { H2.ctrl = 'ai'; bindOne(); }
+  log('MENU', 'Players: ' + (twoOn() ? '2v2' : '1v1' + (P.mateOn ? ' with the teammate' : '')));
+  rulesStart();
 }
 
 /* ============================================================
@@ -189,7 +290,7 @@ function watchSet(on) {
   watch.on = on;
   if (on) {
     watch.saved = { rulesMode: P.rulesMode, mateOn: P.mateOn, defOn: P.defOn, oppBot: P.oppBot, ctrl: players.map(p => [p.ctrl, p.bot, p.botDefends]) };
-    if (P.mateOn) mateSetOn(false, true);
+    if (P.mateOn && !twoOn()) mateSetOn(false, true);   // 1v1 with the passing teammate: they have no bot, so 1v1; 2v2 stays 2v2
     if (!P.defOn) defSetOn(true, true);
     P.oppBot = true; if (P.rulesMode === 'off') P.rulesMode = 'half';
     Object.assign(TEAM_NAME, { home: 'Blue', away: 'Red' });   // the scoreboard and calls name the teams by colour
@@ -223,4 +324,14 @@ function ctxSaveView() {
   const a = CTX.att, d = CTX.dfn;
   if (!a || CTX.menu || (a === H1 && d === A1)) return P;
   return Object.assign({}, P, a === A1 ? H1.kit.off : null, d === H1 ? A1.kit.def : null);
+}
+
+// 2v2: the off-ball player caught a pass or a loose ball: they are on the ball now, the passer is off the ball, and the
+// two defenders change jobs to match. Nobody moves; only who plays what.
+function teamCatch(why) {
+  bindFor(CTX.off);
+  ctl.state = 'free'; setState('held', why);
+  ctl.cooldown = 0; ctl.buffer = null; ctl.incoming = null;
+  stickShot.held = false; stickShot.flick = null; stickShot.t0 = null;
+  snapPrev();
 }

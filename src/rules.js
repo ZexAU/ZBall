@@ -16,7 +16,7 @@ const RULE_MODES = { off: 'Free play', half: 'Half court', full: 'Full court' };
 const TEAM_NAME = { home: 'You', away: 'Defender' };
 const other = t => t === 'home' ? 'away' : 'home';
 // can this team attack? away: in 1v1 with the opponent bot on (it has one player, and no bot for a second one yet)
-const teamCanPlay = team => team === 'home' || ((!!P.oppBot || A1.ctrl === 'remote') && !P.mateOn && def.on);   // remote: the online friend plays red (src/net.js)
+const teamCanPlay = team => team === 'home' || ((!!P.oppBot || A1.ctrl === 'remote') && (!P.mateOn || twoOn()) && def.on);   // 2v2: red has two players (src/players.js)   // remote: the online friend plays red (src/net.js)
 // ROLES: which team has the ball. Each player keeps their own body, colour and ratings: the team with the ball runs
 // the ball handler's code on its player's body and the other team the defender's (src/players.js binds the matchup).
 const roles = { pl: 'home' };
@@ -24,7 +24,7 @@ goalRule = x => rules.on ? attacks(roles.pl) : hoopFor(x);   // src/hoop.js goal
 const OFF_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
 const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defWeight', 'defStrength', 'defVertical', 'defBlock', 'defPerim'];
 const pickKeys = keys => Object.fromEntries(keys.map(k => [k, P[k]]));
-const teamOf = who => who === 'def' ? other(roles.pl) : roles.pl;
+const teamOf = who => who === 'def' || who === 'help' ? other(roles.pl) : roles.pl;
 // Each player's values for both ends: home attacks with your build and defends with your height, wingspan, weight, strength
 // and jump (src/players.js kitVertical) on an average defender's block and perimeter ratings; away defends with the defender's build and attacks with the opponent's
 // player build (P.oppBuild) at the defender's height and wingspan. Called at the start of each game.
@@ -38,13 +38,16 @@ function rolesInit() {
   A1.kit = { off, def: pickKeys(DEF_KEYS) };
   // mirror: both teams the same, attacking with your build and defending with the defender's (fair bot-vs-bot tests)
   if (P.oppBuild === 'mirror') { A1.kit.off = pickKeys(OFF_KEYS); H1.kit.def = pickKeys(DEF_KEYS); }
+  // 2v2: the teammate and red's second player play the opponent's build at both ends
+  H2.kit = { off: { ...A1.kit.off }, def: { ...A1.kit.def } }; A2.kit = { off: { ...A1.kit.off }, def: { ...A1.kit.def } };
 }
 // Give `team` the ball: its player runs the ball handler's code, the other team's the defender's.
-function rolesSwap(team, quiet) {
+// by: the player who has it (2v2: whoever won the ball), else the team's first player.
+function rolesSwap(team, quiet, by) {
   if (roles.pl === team) return;
   const was = roles.pl;
   roles.pl = team;
-  ctxBind(teamLead(team), teamLead(was));
+  if (twoOn()) bindFor(by || teamLead(team)); else ctxBind(teamLead(team), teamLead(was));
   def.input = null; stickShot.held = false; stickShot.flick = null; stickShot.t0 = null;
   if (!quiet) log('RULES', 'Possession: ' + TEAM_NAME[team].toLowerCase() + ' on the ball, ' + TEAM_NAME[was].toLowerCase() + ' defending. ' +
     P.plHeight.toFixed(2) + ' m attacking (three ' + P.rateThree + ', mid ' + P.rateMid + ', close ' + P.rateClose + '), ' + P.defHeight.toFixed(2) + ' m defending (block ' + P.defBlock + ')');
@@ -171,6 +174,7 @@ function rulesGive(team, why, spot) {
   rules.poss = team; rules.reb = false; rules.rimSinceControl = false; rules.cleared = true; rules.horn = false;
   rules.shot = P.shotClock; rules.shotRunning = true; rules.restart = null; rules.phase = 'live'; rules.defHas = false; rules.foulShot = null;
   if (roles.pl !== team) rolesSwap(team);
+  if (twoOn()) bindFor(teamLead(team)); else if (CTX.help) bindOne();   // a restart goes to the team's first player
   rulesPlaceYou(at, H, kind);
   rulesSay(kind + ' for ' + TEAM_NAME[team].toLowerCase() + ' after ' + why + ' at ' + at.x.toFixed(1) + ', ' + at.z.toFixed(1) + '. Shot clock ' + (P.shotClock > 0 ? P.shotClock : 'off') + ', game clock ' + clockText(rules.game) + '. ' + scoreText(), kind);
 }
@@ -185,6 +189,11 @@ function rulesPlaceYou(at, H, kind) {
   ctl.state = 'free'; setState('held', 'given the ball: ' + kind.toLowerCase());
   ctl.cooldown = 0; rules.holder = 'you'; rules.lastTouch = 'you';
   if (P.mateOn) { const wx = H.x - H.s * 5, wz = at.z > 0 ? -5 : 5; Object.assign(mate, { x: wx, z: wz, px: wx, pz: wz, wx, wz, vx: 0, vz: 0, wait: 1, receiving: false, plan: null, callT: -1, cooldown: 0.5 }); }
+  if (twoOn() && CTX.help) {   // 2v2: the help defender starts between the teammate and the basket
+    const hx = mate.x + (H.x - mate.x) * 0.25, hz = mate.z + (H.z - mate.z) * 0.25;
+    Object.assign(CTX.help.h, { x: hx, z: hz, px: hx, pz: hz, vx: 0, vz: 0, yaw: Math.atan2(at.x - hx, at.z - hz) });
+    CTX.help.body.setTranslation({ x: hx, y: FEET, z: hz }, true);
+  }
   if (def.on) defSetOn(true, true);
   if (typeof snapPrev === 'function') snapPrev();
 }
@@ -215,12 +224,12 @@ function rulesGained(who) {
   if (!teamCanPlay(team)) { if (who === 'def') rules.defHas = true; return rulesDead(team, wasReb ? 'a defensive rebound' : 'a steal', null); }
   rules.poss = team; b.poss++; rules.shot = P.shotClock; rules.shotRunning = true;
   if (rules.mode === 'half') { rules.cleared = false; rulesSay(TEAM_NAME[team] + ' must clear the ball behind the arc before scoring'); }
-  if (who === 'def') rulesTakeOver(team, wasReb ? 'defensive rebound' : 'steal');
+  if (who === 'def' || who === 'help') rulesTakeOver(team, wasReb ? 'defensive rebound' : 'steal', who === 'help' ? CTX.help : CTX.dfn);
 }
 // The defender won the ball on a live ball: play goes on. Its player now has the ball and attacks, and the player who
 // lost it defends, each on their own body, from where they are.
-function rulesTakeOver(team, why) {
-  rolesSwap(team);
+function rulesTakeOver(team, why, by) {
+  rolesSwap(team, false, by);
   const p = playerBody.translation();
   Object.assign(def, { hist: [{ t: simTime, x: p.x, z: p.z, who: 'you', bh: null }], jumpAt: -1, pokeT: 0, pokeCd: 0, shotStart: -1, blockDone: true, ghost: false, stance: 'square', plantT: 0, guarding: 'you' });
   ctl.state = 'free'; setState('held', why + ', play on');
@@ -306,6 +315,13 @@ function stepRules(dt) {
   // CONTROL: who has the ball now
   if (holder && holder !== rules.holder) rulesGained(holder);
   rules.holder = holder;
+  if (!holder && helpSecure()) {   // 2v2: the off-ball defender's hands on a loose ball (src/help.js)
+    rulesTouch('help');
+    rulesSay(CTX.help.name + ' secured the loose ball ' + (b.y).toFixed(2) + ' m high');
+    if (track) { endShot(false, 'rebounded by ' + CTX.help.name); if (rules.phase !== 'live') return; }
+    rulesGained('help');
+    return;
+  }
   if (!holder && rulesDefSecure()) {
     rulesTouch('def');
     rulesSay(cap(whoName('def')) + ' secured the loose ball ' + (b.y).toFixed(2) + ' m high');

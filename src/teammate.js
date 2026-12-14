@@ -61,6 +61,8 @@ function stepMate(dt) {
     mate.vx = (q.x - mate.x) / dt; mate.vz = (q.z - mate.z) / dt;
     if (it.face === 'ball') { const b = ballBody.translation(); mateFace(b.x, b.z); }
     else if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
+  } else if (offPadIn()) {                        // 2v2: a person (this pad, or the online friend) plays the off-ball player
+    offPadStep(dt, offPadIn());
   } else if (netDrivesMate()) {                    // a friend online plays the teammate (net.js)
     netMateStep(dt, hasBall);
   } else if (hasBall && mate.holdIntent === 'set') { // planted: stand and face you
@@ -105,6 +107,12 @@ function stepMate(dt) {
       const how = hands ? ', ' + reachSecured('mate') : ''; reaches.mate = null;
       const sp = Math.hypot(v.x, v.y, v.z);
       const intent = mate.plan && mate.receiving ? mate.plan.intent : 'continue';
+      if (twoOn()) {                               // 2v2: the catcher is a full player: they are on the ball now (src/players.js)
+        mate.receiving = false; mate.callT = -1; mate.plan = null;
+        if (ctl.gripRestore) { ballCol.setFriction(P.ballFriction); ctl.gripRestore = false; }
+        teamCatch(CTX.off.name.toLowerCase() + ' caught it at ' + sp.toFixed(2) + ' m/s, ' + hgt.toFixed(2) + ' m high, intent ' + intent + ', ' + d.toFixed(2) + ' m from body' + how);
+        return;
+      }
       setState('mate', 'teammate caught it at ' + sp.toFixed(2) + ' m/s, ' + hgt.toFixed(2) + ' m high, intent ' + intent + ', moving ' + Math.hypot(mate.vx, mate.vz).toFixed(2) + ' m/s, ' + d.toFixed(2) + ' m from body' + how);
       ballBody.setGravityScale(0, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
       mate.receiving = false; mate.callT = -1; mate.holdIntent = intent; mate.plan = null;
@@ -220,6 +228,16 @@ function mateThrow() {
   mate.cooldown = 0.6; mate.threwT = simTime; ctl.cooldown = 0;
   ctl.lastRelease = { kind: 'chest', x: from.x, z: from.z, t: simTime };
   log('MATE', 'Passed to you (your intent: ' + intent + '): ' + s.toFixed(1) + ' m/s at ' + (a * 180 / Math.PI).toFixed(1) + '°, ' + f.D.toFixed(1) + ' m, arrives in ' + f.T.toFixed(2) + ' s, leading you by ' + Math.hypot(f.q.x - chest.x, f.q.z - chest.z).toFixed(2) + ' m' + (s > P.passSpeed + 0.05 ? ' (thrown harder than passSpeed to reach you)' : ''));
+}
+// 2v2: the input of a person playing the off-ball player (src/players.js controlFrame), or null for the AI.
+const offPadIn = () => twoOn() && (CTX.off.ctrl === 'pad' || CTX.off.ctrl === 'remote') ? CTX.offIn : null;
+// The left stick moves them (R2 sprints), Square calls for the ball: the ball handler's bot hears it (src/bot.js).
+function offPadStep(dt, inp) {
+  const s = helpStick(inp), top = inp.sprint ? P.sprintSpeed : P.jogSpeed;
+  const tx = s.m > 0.05 ? s.x / s.m * top * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * top * s.m : 0, k = 1 - Math.exp(-10 * dt);
+  mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
+  if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
+  if (inp.pass) { inp.pass = false; if (!(mate.calledT > simTime - 1)) { mate.calledT = simTime; toast('Ball!'); log('CALL', CTX.off.name + ' called for the ball'); } }
 }
 function callForBall() {
   if (mate.callT >= 0) return;

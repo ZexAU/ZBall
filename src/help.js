@@ -1,0 +1,98 @@
+// help.js: 2v2, THE OFF-BALL DEFENDER (role 'help', src/players.js). They guard the attacker who doesn't have the ball:
+// between that player and the basket, sagging toward the ball, the way a help defender stands. A pad (or the online
+// friend) moves them with the left stick instead. Their body is a real capsule like everyone's, a loose ball bounces off
+// it, and one that comes within their hands is theirs: a steal or a defensive rebound, and play goes on with them on
+// the ball (rules on: src/rules.js rulesGained('help')).
+'use strict';
+
+const HELP = { sag: 0.35, sagMax: 2.2, ball: 0.18, speed: 0.92, accel: 18, grab: 0.55, grabHigh: 2.3 };
+// Where p stands to guard their man: on the line from the man to the basket, a sag of the distance toward it, pulled a
+// little toward the ball.
+function helpSpot(p, man) {
+  const m = man.body.translation(), H = rules.on ? attacks(roles.pl) : goalFor(m.x), b = ballBody.translation();
+  const dx = H.x - m.x, dz = H.z - m.z, d = Math.hypot(dx, dz) || 1, sag = Math.min(HELP.sagMax, HELP.sag * d);
+  return { x: m.x + dx / d * sag + (b.x - m.x) * HELP.ball, z: m.z + dz / d * sag + (b.z - m.z) * HELP.ball };
+}
+// The stick of a pad on this screen as a direction on the court (the camera turns it).
+function helpStick(inp) {
+  const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
+  const wx = inp.x * rx + inp.y * fx, wz = inp.x * rz + inp.y * fz, m = Math.min(1, Math.hypot(wx, wz));
+  return { x: wx, z: wz, m };
+}
+function stepHelp(dt) {
+  const p = CTX.help; if (!p || !twoOn()) return;
+  const h = p.h, man = CTX.off;
+  h.px = h.x; h.pz = h.z; h.pyaw = h.yaw;
+  const top = P.defSpeed * HELP.speed, k = 1 - Math.exp(-HELP.accel / Math.max(1, top) * dt);
+  let tx = 0, tz = 0;
+  const inp = p.ctrl === 'pad' || p.ctrl === 'remote' ? CTX.helpIn : null;
+  if (inp) { const s = helpStick(inp), sp = (inp.sprint ? P.sprintSpeed : P.jogSpeed) * s.m; if (s.m > 0.05) { tx = s.x / s.m * sp; tz = s.z / s.m * sp; } }
+  else {
+    const g = helpSpot(p, man), dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz);
+    if (d > 0.15) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
+  }
+  h.vx += (tx - h.vx) * k; h.vz += (tz - h.vz) * k;
+  // face the ball, the way a defender keeps it in view
+  const b = ballBody.translation(); h.yaw = Math.atan2(b.x - h.x, b.z - h.z);
+  helpMove(p, dt);
+}
+// Move the body through its character controller (bodies block it), as the teammate's moves (teammate.js mateMove).
+function helpMove(p, dt) {
+  const h = p.h, t = p.body.translation();
+  if (Math.abs(t.x - h.x) > 1e-6 || Math.abs(t.z - h.z) > 1e-6) p.body.setTranslation({ x: h.x, y: FEET, z: h.z }, true);
+  p.cc.computeColliderMovement(p.col, { x: h.vx * dt, y: 0, z: h.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
+  const m = p.cc.computedMovement(), want = Math.hypot(h.vx, h.vz), got = Math.hypot(m.x, m.z) / dt, s = got > want + 1e-6 ? want / got : 1;
+  h.vx = m.x / dt * s; h.vz = m.z / dt * s;
+  h.x = Math.min(Math.max(h.x + h.vx * dt, -WALL_X + 0.5), WALL_X - 0.5);
+  h.z = Math.min(Math.max(h.z + h.vz * dt, -WALL_Z + 0.5), WALL_Z - 0.5);
+  p.body.setNextKinematicTranslation({ x: h.x, y: FEET, z: h.z });
+}
+// A loose ball against the help defender: within the hands it is theirs (helpSecure), otherwise it bounces off the body.
+function helpBallContact() {
+  const p = CTX.help; if (!p || !twoOn() || ctl.state !== 'free' || mouse.drag) return;
+  const h = p.h, b = ballBody.translation(), r = P.ballRadius, y0 = PR, y1 = 2 * (PH + PR) - PR;
+  const c = { x: h.x, y: Math.min(Math.max(b.y, y0), y1), z: h.z };
+  let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
+  if (d >= minD) return;
+  rulesTouch('help');
+  if (d < 1e-6) { nx = Math.sin(h.yaw); ny = 0; nz = Math.cos(h.yaw); } else { nx /= d; ny /= d; nz /= d; }
+  if (ny < 0 && b.y - r < 0.05) { const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; ny = 0; }
+  ballBody.setTranslation({ x: c.x + nx * minD, y: Math.max(r, c.y + ny * minD), z: c.z + nz * minD }, true);
+  const v = ballBody.linvel(), rvn = (v.x - h.vx) * nx + v.y * ny + (v.z - h.vz) * nz;
+  if (rvn >= 0) return;
+  const kk = -(1 + P.bumpBounce) * rvn;
+  ballBody.setLinvel({ x: v.x + nx * kk, y: v.y + ny * kk, z: v.z + nz * kk }, true);
+}
+// Does the help defender get their hands on a loose ball? (rules: src/rules.js stepRules). Not a shot on its way up,
+// and not a pass still leaving the passer's hands.
+function helpSecure() {
+  const p = CTX.help; if (!p || !twoOn() || ctl.state !== 'free' || mouse.drag) return false;
+  if (passLeaving()) return false;
+  if (track && track.kind === 'shot' && !track.rim && !track.board) return false;
+  const h = p.h, b = ballBody.translation();
+  return Math.hypot(b.x - h.x, b.z - h.z) < HELP.grab && b.y < HELP.grabHigh;
+}
+
+/* ---------------- drawing ---------------- */
+// The help defender in their defending meshes and rig, blended between the last two steps like everyone else; and
+// every player not playing a role this frame hidden.
+function drawHelp(a) {
+  for (const p of players) if (p !== CTX.att && p !== CTX.dfn && p !== CTX.off && p !== CTX.help) p.skel.g.visible = false;
+  const p = CTX.help; if (!p) return;
+  const on = twoOn(), m = p.d.mesh;
+  m.defGroup.visible = m.defRing.visible = on; m.defHand.visible = false; m.defArm.visible = false; m.defReachRing.visible = false;
+  p.skel.g.visible = on && VIEW.body !== 'capsule';
+  if (!on) return;
+  const h = p.h, x = h.px + (h.x - h.px) * a, z = h.pz + (h.z - h.pz) * a;
+  let dy = h.yaw - h.pyaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const yaw = h.pyaw + dy * a;
+  const H = (p.kit.def && p.kit.def.defHeight) || PL_REF.h, sc = H / (2 * (PH + PR));
+  m.defGroup.position.set(x, 0, z); m.defGroup.rotation.y = yaw;
+  m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = H / 2; m.defNose.position.set(0, H * 0.737, PR);
+  m.defRing.position.set(x, 0.006, z);
+  if (p.skel.g.visible) {
+    const W = (p.kit.def && p.kit.def.defWingspan) || PL_REF.w;
+    const hands = { L: null, R: null };
+    skelDraw(p.skel, skelPose({ x, feetY: 0, z, yaw, H, W, vx: h.vx, vz: h.vz, air: false, crouch: 0.25, gait: p.skel.gait, hands, anim: null }));
+    skelGait(p.skel, x, z, H);
+  }
+}
