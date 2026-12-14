@@ -85,7 +85,14 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   if (unfocused > 0.3) fail('an unfocused tab still drives the friend');
   if (refocused < 1) fail('the friend did not run again after focusing');
   if (stale > 0.3) fail('stale input kept the friend running');
-  // 7. shot timing under lag: 150 ms each way. The friend holds the right stick for the green's centre on their own
+  // 7. presentation reaches the friend: the host makes a test shot from close in; the friend's screen gets the cues
+  await G.page.evaluate(() => { window.__cues = []; const o = window.fxNetGive; window.fxNetGive = l => { if (l) window.__cues.push(...l); return o(l); }; });
+  await H.page.evaluate(() => window.__demo.testShot({ x: window.__demo.HOOPS[0].x - 2.5, z: 0.5 }));
+  await waitSim(2.5);
+  const cues = await G.page.evaluate(() => window.__cues.map(c => c.s || (c.c && 'callout ' + c.c[0]) || (c.k && 'shake') || (c.f !== undefined && 'flash') || '?'));
+  console.log('7. Friend got ' + cues.length + ' presentation cues: ' + [...new Set(cues)].join(', '));
+  if (!cues.some(c => c === 'rim' || c === 'swish' || c === 'board' || c === 'bounce')) fail('the friend heard none of the shot');
+  // 8. shot timing under lag: 150 ms each way. The friend holds the right stick for the green's centre on their own
   //    clock; the host must grade it with the friend's measured hold, not the laggy one.
   await G.page.keyboard.up('KeyD'); await waitSim(0.5);
   await H.page.evaluate(() => window.__demo.recallBall()); await waitFor(() => ['held', 'dribble'].includes(window.__demo.ctl.state), 3);
@@ -98,7 +105,7 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const graded = await waitFor(() => /friend's own hold time/.test(window.__log.text().split('\n').slice(-60).join('\n')), 4);
   const line = await H.page.evaluate(() => window.__log.text().split('\n').filter(l => /Meter released/.test(l)).pop() || '');
   const sent = await G.page.evaluate(() => window.__net.net.hold && Math.round(window.__net.net.hold.ms));
-  console.log('7. Friend held ' + sent + ' ms on their clock (aim ' + holdMs + ' ms, 150 ms lag each way). Host: ' + line.replace(/^.*SHOT\s+/, '').slice(0, 90));
+  console.log('8. Friend held ' + sent + ' ms on their clock (aim ' + holdMs + ' ms, 150 ms lag each way). Host: ' + line.replace(/^.*SHOT\s+/, '').slice(0, 90));
   if (!graded) { fail('the host did not grade the friend\'s shot with their own hold time'); console.log(await H.page.evaluate(() => window.__log.text().split('\n').filter(l => /SHOT|HANDLE|INPUT|NET|MOVE/.test(l)).slice(-14).join('\n')), await G.page.evaluate(() => JSON.stringify(window.__net.net.hold))); }
   if (shots) { await waitSim(0.3); await H.page.screenshot({ path: path.join(shots, 'host.png') }); await G.page.screenshot({ path: path.join(shots, 'guest.png') }); }
   const errs = [...H.errors, ...G.errors].filter(e => !/ERR_FAILED/.test(e));   // fonts and PeerJS are not served offline

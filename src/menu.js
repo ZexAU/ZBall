@@ -6,9 +6,10 @@
    GAME MENU
    Each row reads and writes the same live values (P) as the tuning panel,
    so the two always agree. Rows are either a choice (left and right cycle
-   through opts) or an action (Cross runs it).
+   through opts) or an action (Cross runs it). { tab: 'Name' } starts a tab:
+   add one anywhere in MENU_ROWS and it gets its own tab. L1 / R1 switch tabs.
    ============================================================ */
-const MENU_PAD = { open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad
+const MENU_PAD = { open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15, tabL: 4, tabR: 5 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad, 4 / 5 L1 / R1
 const STORE_HUD = 'courtPhysics.hudHidden';
 const setHud = show => { $('hud').style.display = show ? '' : 'none'; try { localStorage.setItem(STORE_HUD, show ? '' : '1'); } catch (e) {} };
 try { if (localStorage.getItem(STORE_HUD)) setHud(false); } catch (e) {}
@@ -38,6 +39,8 @@ const jumpCm = v => Math.round(v * v / (2 * P.gravity) * 100);
 const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is competent: an open green goes in ' + Math.round(P.greenOpen * 100) + '%. Higher also widens your green. Now ' + P[k] + '.';
 
 const MENU_ROWS = [
+  { tab: 'Menu' },
+  { label: 'Resume', action: () => gameMenu.close(), desc: () => 'Back to the game.' },
   { section: 'Game' },
   { label: 'Rules', get: () => P.rulesMode, opts: Object.entries(RULE_MODES).map(([k, v]) => [k, v]), set: v => { P.rulesMode = v; menuSync(); rulesStart(); }, logs: true,
     desc: () => ({ off: 'No rules: practise anything, anywhere.', half: 'One basket. Check the ball at the top after every make and turnover. Take it back behind the arc after a rebound or steal.', full: 'Both baskets. Inbound under the basket after a make, from the sideline or baseline after a turnover.' })[P.rulesMode] },
@@ -48,9 +51,14 @@ const MENU_ROWS = [
   { label: 'Opponent\'s ball', get: () => P.oppBot ? 'bot' : 'skip', opts: [['bot', 'Bot plays it'], ['skip', 'Skipped']], set: v => { P.oppBot = v === 'bot'; menuSync(); }, logs: true,
     off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.oppBot ? (P.mateOn ? 'Only 1v1: with the teammate on, their possessions are still skipped.' : 'The defender\'s team attacks with a bot and you defend: your stick moves you, Cross jumps. Contests and pokes are automatic. A steal or a defensive rebound is yours to play on.') : 'The defender never attacks: its possessions are skipped and the ball comes straight back.' },
   { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
-  { section: 'Player' },
+  { section: 'Practice' },
+  { label: 'Reset ball', action: () => { placeBall(1.0, 1.0); toast('Ball reset'); log('BALL', 'Reset requested (menu)'); }, desc: () => 'Puts the ball back in front of you.' },
+  { label: 'Reset score', action: () => { score.makes = score.att = score.streak = 0; updateScore(); log('SHOT', 'Score reset (menu)'); toast('Score reset'); }, desc: () => 'Clears the makes and attempts counter.' },
+  { tab: 'Player' },
+  { section: 'Build' },
   { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label]), set: applyPlayerPreset, logs: true,
     desc: () => ({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Strong close to the basket, slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[playerPresetNow()] || 'Custom: your own mix from the sliders below.' },
+  { section: 'Skills' },
   { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => { P.plHeight = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Taller means a bigger body, higher hands and a higher release that is harder to block. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
   { label: 'Wingspan', num: [1.6, 2.5, 0.01], get: () => P.plWingspan, set: v => { P.plWingspan = v; applyPlayerSize(); menuSync(); }, fmt: v => v.toFixed(2) + ' m', desc: () => 'Longer arms raise your release point and let you catch wider and higher. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.' },
   { label: 'Close shooting', num: [0, 99, 1], get: () => P.rateClose, set: v => { P.rateClose = v; menuSync(); }, fmt: v => v, desc: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') },
@@ -62,7 +70,8 @@ const MENU_ROWS = [
   { label: 'Jog speed', num: [3, 6, 0.1], get: () => P.jogSpeed, set: v => { P.jogSpeed = v; menuSync(); }, fmt: v => v.toFixed(1) + ' m/s', desc: () => 'Top speed at full stick without R2.' },
   { label: 'Quickness', num: [20, 60, 1], get: () => P.accel, set: v => { setQuick(v); menuSync(); }, fmt: v => v, desc: () => 'How fast you speed up, stop and change direction (m/s² to speed up; stopping scales with it).' },
   { label: 'Jump height', num: [3.5, 6, 0.1], get: () => P.jumpSpeed, set: v => { P.jumpSpeed = v; menuSync(); }, fmt: v => jumpCm(v) + ' cm', desc: () => 'How high you jump. Jump shots rise with it, so a higher release is harder to block.' },
-  { section: 'Opponent' },
+  { tab: 'Opponent' },
+  { section: 'Defender' },
   { label: 'Defender', get: () => P.defOn, opts: [[true, 'On'], [false, 'Off']],
     set: v => { defSetOn(v); menuSync(); }, desc: () => P.defOn ? 'One defender guards whoever has the ball.' : 'No defender: practise on your own.' },
   { label: 'Defender build', get: () => P.defPreset, opts: Object.entries(DEF_PRESETS).map(([k, b]) => [k, b.label]),
@@ -70,7 +79,8 @@ const MENU_ROWS = [
   { label: 'Jumps at shots', get: () => P.defJumps, opts: [['auto', 'Auto'], ['always', 'Always'], ['never', 'Never']],
     set: v => { P.defJumps = v; menuSync(); }, off: () => !P.defOn,
     desc: () => ({ auto: 'Jumps at shots started close to them, otherwise contests with a hand up.', always: 'Jumps at every shot.', never: 'Stays down with a hand up: fewer blocks, weaker contests.' })[P.defJumps] },
-  { section: 'Your game' },
+  { tab: 'Settings' },
+  { section: 'Controls and camera' },
   { label: 'Shot mode', get: () => P.shotMode, opts: [['stick', 'Stick'], ['split', 'Split']],
     set: v => { P.shotMode = v; menuSync(); },
     desc: () => P.shotMode === 'split' ? 'Cross jumps and the right stick shoots: a set shot on the ground, a jump shot in the air.' : 'The right stick jumps and shoots in one input.' },
@@ -93,25 +103,31 @@ const MENU_ROWS = [
     set: v => setHud(v), desc: () => 'Ball and player numbers in the top corner.' },
   { label: 'Tuning panel', get: () => !gui._hidden, opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => gui.show(v), desc: () => 'The developer sliders. H also hides and shows it.' },
-  { section: '' },
-  { label: 'Reset ball', action: () => { placeBall(1.0, 1.0); toast('Ball reset'); log('BALL', 'Reset requested (menu)'); }, desc: () => 'Puts the ball back in front of you.' },
-  { label: 'Reset score', action: () => { score.makes = score.att = score.streak = 0; updateScore(); log('SHOT', 'Score reset (menu)'); toast('Score reset'); }, desc: () => 'Clears the makes and attempts counter.' },
-  { label: 'Resume', action: () => gameMenu.close(), desc: () => 'Back to the game.' },
 ];
 
 const gameMenu = (() => {
   const el = document.createElement('div');
   el.id = 'menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Game menu');
-  el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><ul></ul><p class="desc"></p>' +
-    '<footer><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span><i>○</i> or <i>Options</i> close</span></footer></div>';
+  el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><nav class="tabs"></nav><ul></ul><p class="desc"></p>' +
+    '<footer><span><i>L1 R1</i> tab</span><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span><i>○</i> close</span></footer></div>';
   document.body.appendChild(el);
-  const list = el.querySelector('ul'), descEl = el.querySelector('.desc');
-  const rows = MENU_ROWS;
-  const items = rows.filter(r => !('section' in r));
-  let sel = 0, open = false, frozenRs = null;
+  const list = el.querySelector('ul'), descEl = el.querySelector('.desc'), nav = el.querySelector('.tabs');
+  // split MENU_ROWS at each { tab } marker: TABS[i] = { name, rows, items } (items: the rows you can select)
+  const TABS = [];
+  for (const r of MENU_ROWS) { if ('tab' in r) TABS.push({ name: r.tab, rows: [] }); else TABS[TABS.length - 1].rows.push(r); }
+  for (const t of TABS) t.items = t.rows.filter(r => !('section' in r));
+  let tab = 0, rows = TABS[0].rows, items = TABS[0].items;
+  let sel = 0, open = false, frozenRs = null, lastTab = 0;   // reopening returns to the tab you were on
+  const selIn = TABS.map(() => 0);              // each tab remembers its cursor while the menu is open
+  function setTab(i) {
+    selIn[tab] = sel; tab = (i + TABS.length) % TABS.length; rows = TABS[tab].rows; items = TABS[tab].items; sel = selIn[tab];
+    list.scrollTop = 0; render();
+  }
   const prevBtn = {}, stick = { dir: 0, next: 0 };
 
   function render() {
+    nav.innerHTML = '';
+    TABS.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; if (i === tab) b.className = 'on'; b.addEventListener('click', () => setTab(i)); nav.appendChild(b); });
     list.innerHTML = '';
     for (const r of rows) {
       const li = document.createElement('li');
@@ -160,11 +176,11 @@ const gameMenu = (() => {
     if (v && netIsGuest()) { toast('Only the host can change settings'); return; }   // online guest: no settings (net.js)
     open = v; el.classList.toggle('open', open);
     if (typeof ctxMenu === 'function') ctxMenu(open);   // the build items edit your values and the defender's, whoever has the ball (src/players.js)
-    if (open) { frozenRs = frameInput.rs || null; sel = 0; render(); log('MENU', 'Opened, game paused'); }
-    else { log('MENU', 'Closed, game resumed'); canvas.focus(); }
+    if (open) { frozenRs = frameInput.rs || null; selIn.fill(0); sel = 0; setTab(lastTab); log('MENU', 'Opened, game paused'); }
+    else { lastTab = tab; log('MENU', 'Closed, game resumed'); canvas.focus(); }
   }
 
-  // Keyboard: O opens and closes; with the menu open, arrows or WASD move, Enter or Space selects, Escape closes.
+  // Keyboard: O opens and closes; with the menu open, arrows or WASD move, Q / E or Tab switch tabs, Enter or Space selects, Escape closes.
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('.lil-gui, #logp')) return;
     if (e.code === 'KeyO' && !e.repeat) { setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -176,6 +192,8 @@ const gameMenu = (() => {
     else if (k === 'ArrowLeft' || k === 'KeyA') change(-1);
     else if (k === 'ArrowRight' || k === 'KeyD') change(1);
     else if (k === 'Enter' || k === 'Space') activate();
+    else if (k === 'KeyQ' || (k === 'Tab' && e.shiftKey)) setTab(tab - 1);
+    else if (k === 'KeyE' || k === 'Tab') setTab(tab + 1);
     else if (k !== 'KeyH' && k !== 'KeyL') return;   // panel and log keys still work with the menu open
     if (k !== 'KeyH' && k !== 'KeyL') { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
@@ -190,6 +208,8 @@ const gameMenu = (() => {
       if (e.open) { setOpen(!open); return; }
       if (!open) return;
       if (e.back) { setOpen(false); return; }
+      if (e.tabL) { setTab(tab - 1); return; }
+      if (e.tabR) { setTab(tab + 1); return; }
       if (e.select) { activate(); return; }
       // d-pad or left stick: a push moves once, holding it repeats (so sliders can run)
       const x = g.axes[0] || 0, y = g.axes[1] || 0, now = performance.now(), held = n => prevBtn[n];
