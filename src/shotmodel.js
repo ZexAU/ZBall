@@ -56,7 +56,14 @@ const SHOT_MODEL_DEFAULTS = {
   twoDistScale: 2,           // times the real gap; 0 = off (every range as hard as a three)
   twoRef: 7.4,               // m: the three the gap is measured from (the curve's above-the-break point)
   // CONTEST, 0 (open) .. 1 (hand in the face). contestFromDistance() turns a defender's distance into it.
-  contestLogitMax: -4.1,     // a full contest on a 99-rated shooter's green (95% -> 23%); a strong 2 m close-out (0.61) -> 60%
+  contestLogitMax: -4.1,     // a full contest on a finish (dunk, layup); jump shots use the two below
+  // JUMP SHOTS (director, 2026-12-14: a green three over a strong contest goes in about 40%, not 60%). The green is the
+  // shooter's skill and the hand in the face is the defender's, so the contest bites hardest on a green: a strong
+  // contest (0.65) takes a 99 shooter's green from 95% to 41%, a 75 shooter's to 35%. Off the green the release has
+  // already lost most of its chance, so the contest takes only contestOffGreen of the finish rate off it (that keeps
+  // the league calibration: threes about 35% in the drill against the average defender).
+  contestGreenLogit: -5.0,   // log-odds a full contest takes off a 99-rated shooter's green
+  contestOffGreen: 0.6,      // share of contestLogitMax a contest takes off a release outside the green
   contestRatingGrow: 0.004,  // the contest hits harder per rating point under 99 (75 -> 1.1x, 45 -> 1.2x)
   contestOpen: 3.5,          // m: a defender this far or further is no contest
   contestTight: 0.9,         // m: a defender this close is a full contest
@@ -110,9 +117,9 @@ function makeChance(shot, cfg) {
   if (shot.dist > C.rangeEnd) { const s = C.deepScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.rangeEnd)); x += s; parts.push({ why: 'deep: ' + (shot.dist - C.rangeEnd).toFixed(1) + ' m past ' + C.rangeEnd + ' m', logit: s }); }
   if (!shot.three && C.twoDistScale) { const s = C.twoDistScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.twoRef)); if (s > 0) { x += s; parts.push({ why: 'two from ' + shot.dist.toFixed(1) + ' m', logit: s }); } }
   const contest = shot.contest !== undefined ? shot.contest : shot.defenderDist !== undefined ? contestFromDistance(shot.defenderDist, C) : 0;
-  if (contest > 0) { const s = C.contestLogitMax * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
-  const m = shot.meter || { result: 'green' };
-  if (m.result !== 'green') { const s = C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0)); x += s; parts.push({ why: 'meter ' + m.result + ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)', logit: s }); }
+  const m = shot.meter || { result: 'green' }, onGreen = m.result === 'green';
+  if (contest > 0) { const s = (onGreen ? C.contestGreenLogit : C.contestLogitMax * C.contestOffGreen) * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
+  if (!onGreen) { const s = C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0)); x += s; parts.push({ why: 'meter ' + m.result + ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)', logit: s }); }
   if (shot.drift) { const s = C.driftLogitPerMs * shot.drift; x += s; parts.push({ why: 'drift ' + shot.drift.toFixed(2) + ' m/s', logit: s }); }
   const p = Math.min(C.maxChance, Math.max(C.minChance, fromLogit(x)));
   return { p, parts, range, rating: r, contest };

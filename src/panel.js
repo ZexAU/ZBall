@@ -247,7 +247,9 @@ add(fST, 'closeRange', 1, 5, 0.1, 'Close range (m)', 'Shots from closer than thi
 add(fST, 'rangeEnd', 6.75, 10, 0.05, 'Deep from (m)', 'Threes from farther than this start to fall off.');
 add(fST, 'deepScale', 0, 6, 0.1, 'Deep falloff', 'How fast deep shots fall off, times the real-life curve. At 3 an open green from 10 m goes in 67%.');
 add(fST, 'twoDistScale', 0, 4, 0.05, 'Twos easier by distance', 'How much easier a two is than a three, closer is easier, from the real league curve. At 2 the headless sim lands on real averages against the defender: threes 35%, a 4 m jumper about 44%, 2 m about 50%. 0 makes every range as hard as a three.');
-add(fST, 'contestLogitMax', -8, 0, 0.1, 'Full contest effect', 'How much a full contest (1.0) takes off (log-odds). -4.1 takes a 99 shooter from 95% to 23%, and a strong close-out (0.6) to about 60%.');
+add(fST, 'contestGreenLogit', -10, 0, 0.1, 'Contest on a green', 'How much a full contest (1.0) takes off a green jump shot (log-odds). -5 takes a 99 shooter\'s green from 95% to 41% against a strong contest (0.65), a 75 shooter\'s to 35%.');
+add(fST, 'contestOffGreen', 0, 1.5, 0.01, 'Contest off the green', 'Share of the finish contest effect a contest takes off a jump shot released outside the green, which has already lost most of its chance.');
+add(fST, 'contestLogitMax', -8, 0, 0.1, 'Full contest effect (finishes)', 'How much a full contest (1.0) takes off a dunk or layup (log-odds, times the dunk and layup shares).');
 add(fST, 'contestRatingGrow', 0, 0.02, 0.001, 'Contest vs rating', 'How much harder a contest hits per rating point under 99.');
 add(fST, 'meterEdgeLogit', -6, 0, 0.1, 'Just off green', 'Log-odds lost for a release just outside the green. -2.2 takes 95% to 68%.');
 add(fST, 'meterWorstLogit', -9, 0, 0.1, 'Worst release', 'Log-odds lost at the worst release. -5.5 takes 95% to 7%.');
