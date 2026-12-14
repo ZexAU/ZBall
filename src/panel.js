@@ -259,7 +259,9 @@ add(fST, 'closeRange', 1, 5, 0.1, 'Close range (m)', 'Shots from closer than thi
 add(fST, 'rangeEnd', 6.75, 10, 0.05, 'Deep from (m)', 'Threes from farther than this start to fall off.');
 add(fST, 'deepScale', 0, 6, 0.1, 'Deep falloff', 'How fast deep shots fall off, times the real-life curve. At 3 an open green from 10 m goes in 67%.');
 add(fST, 'twoDistScale', 0, 4, 0.05, 'Twos easier by distance', 'How much easier a two is than a three, closer is easier, from the real league curve. At 2 the headless sim lands on real averages against the defender: threes 35%, a 4 m jumper about 44%, 2 m about 50%. 0 makes every range as hard as a three.');
-add(fST, 'contestLogitMax', -8, 0, 0.1, 'Full contest effect', 'How much a full contest (1.0) takes off (log-odds). -4.1 takes a 99 shooter from 95% to 23%, and a strong close-out (0.6) to about 60%.');
+add(fST, 'contestGreenLogit', -10, 0, 0.1, 'Contest on a green', 'How much a full contest (1.0) takes off a green jump shot (log-odds). -5 takes a 99 shooter\'s green from 95% to 41% against a strong contest (0.65), a 75 shooter\'s to 35%.');
+add(fST, 'contestOffGreen', 0, 1.5, 0.01, 'Contest off the green', 'Share of the finish contest effect a contest takes off a jump shot released outside the green, which has already lost most of its chance.');
+add(fST, 'contestLogitMax', -8, 0, 0.1, 'Full contest effect (finishes)', 'How much a full contest (1.0) takes off a dunk or layup (log-odds, times the dunk and layup shares).');
 add(fST, 'contestRatingGrow', 0, 0.02, 0.001, 'Contest vs rating', 'How much harder a contest hits per rating point under 99.');
 add(fST, 'meterEdgeLogit', -6, 0, 0.1, 'Just off green', 'Log-odds lost for a release just outside the green. -2.2 takes 95% to 68%.');
 add(fST, 'meterWorstLogit', -9, 0, 0.1, 'Worst release', 'Log-odds lost at the worst release. -5.5 takes 95% to 7%.');
@@ -347,6 +349,11 @@ add(fRu, 'gameMinutes', 1, 48, 1, 'Game length (min)', 'Game clock for one perio
 add(fRu, 'shotClock', 0, 35, 1, 'Shot clock (s)', 'Seconds to get off a shot that hits the rim. 0 switches the shot clock off.');
 add(fRu, 'shotClockOreb', 0, 35, 1, 'Shot clock after offensive rebound (s)', 'After a shot hits the rim and the offence gets it back, the shot clock goes up to this if it shows less (14 in the NBA and FIBA).');
 add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays dead after a make, a turnover or a violation before play restarts.');
+fRu.add(P, 'deadDribble').name('Dead dribble').onFinishChange(v => { log('TUNE', 'Dead dribble: ' + v); save(); }).domElement.title = 'With rules on, a dribble you pick up is dead: you cannot dribble again (a double dribble), so you pass, shoot or pivot. The stick only moves your feet a pivot step.';
+add(fRu, 'pivotRadius', 0.2, 1, 0.01, 'Pivot step (m)', 'With a dead ball the feet stay this close to the pivot spot. Further would be a travel, so the step stops there.');
+add(fRu, 'pickupCrowd', -0.01, 0.5, 0.01, 'Forced pick-up crowd (m)', 'A dribble that bounces this close to the defender\'s body (past its edge) has no room to come back up: you pick it up. Shield it with the body (L2) or keep it on your far side. Below 0 switches it off.');
+add(fRu, 'closeGuard', 0, 10, 0.5, 'Closely guarded count (s)', 'Holding the ball (not dribbling) with the defender within the distance below for this long is a violation. 0 switches it off.');
+add(fRu, 'closeGuardDist', 0.8, 3, 0.05, 'Closely guarded within (m)', 'The defender this close, centre to centre, is guarding you closely and the count runs.');
 add(fRu, 'defSecureReach', 0.3, 1.5, 0.01, 'Defender grabs within (m)', 'With rules on, the defender goes after loose balls and grabs one this close to its centre: a defensive rebound or a steal.');
 add(fRu, 'defPassGrace', 0, 1, 0.01, 'Pass grace (s)', 'After a pass leaves the passer\'s hands, the defender cannot take it for this long: it can intercept a pass in its path, not snatch it at the release.');
 add(fRu, 'botTiming', 0, 0.12, 0.005, 'Bot shot timing spread (s)', 'How far the bots\' shot release lands from the green\'s centre, on average. Smaller makes them better shooters, so they take more threes.');

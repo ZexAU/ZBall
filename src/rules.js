@@ -52,14 +52,14 @@ function rolesSwap(team, quiet) {
 // Which basket each team attacks. Half court: both teams play at the east basket (HOOPS[0]).
 const attacks = team => rules.mode === 'half' || team === 'home' ? HOOPS[0] : HOOPS[1];
 
-const blankBox = () => ({ poss: 0, skipped: 0, pts: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, oreb: 0, dreb: 0, stl: 0, tov: 0, tovOut: 0, tovSteal: 0, tovClock: 0, noBasket: 0,
+const blankBox = () => ({ poss: 0, skipped: 0, pts: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, oreb: 0, dreb: 0, stl: 0, tov: 0, tovOut: 0, tovSteal: 0, tovClock: 0, tovViol: 0, forced: 0, noBasket: 0,
   pf: 0, pfOff: 0, fta: 0, ftm: 0, andOne: 0, tovFoul: 0, foulOuts: 0 });
 const rules = {
   on: false, mode: 'off', phase: 'off',  // phase: live | dead (waiting to restart) | over
   poss: 'home', shot: 0, game: 0, shotRunning: true, horn: false,
   lastTouch: null, holder: null, reb: false, rimSinceControl: false, cleared: true,
   restart: null, box: { home: blankBox(), away: blankBox() }, hudT: 0, events: [],
-  pf: {}, ft: null, foulShot: null,   // personal fouls by player, the free throws being shot, a shooting foul waiting on its shot
+  pf: {}, ft: null, foulShot: null, closeT: 0,   // personal fouls by player, the free throws being shot, a shooting foul waiting on its shot
 };
 
 function rulesSay(msg, toastText) {
@@ -140,14 +140,16 @@ function rulesShotEnd(t, made, why) {
 // spot: 'check' (half court: top of the key), or a floor point to inbound from.
 function rulesDead(team, why, spot) {
   if (rules.phase === 'over') return;
-  rules.phase = 'dead'; rules.horn = false; rules.foulShot = null;
+  rules.phase = 'dead'; rules.horn = false; rules.foulShot = null; rules.closeT = 0;
   rules.restart = { at: simTime + P.deadBall, team, why, spot };
   ctl.cooldown = Math.max(ctl.cooldown, P.deadBall + 0.2); mate.cooldown = Math.max(mate.cooldown, P.deadBall + 0.2);   // nobody picks up a dead ball
 }
+// TRAVELLING (src/player.js): came down from a jump still holding a ball held at the take-off
+function rulesTravel(why) { if (rules.on && rules.phase === 'live' && P.deadDribble) rulesViolation('travelling', why); }
 function rulesViolation(kind, detail) {
   const team = rules.poss, b = rules.box[team];
-  b.tov++; if (kind === 'shot clock') b.tovClock++; else b.tovOut++;
-  rulesSay(TEAM_NAME[team] + ': ' + kind + ' violation (' + detail + '). Ball to ' + TEAM_NAME[other(team)].toLowerCase() + '.', kind === 'shot clock' ? 'Shot clock violation' : 'Out of bounds');
+  b.tov++; if (kind === 'shot clock') b.tovClock++; else b.tovViol++;
+  rulesSay(TEAM_NAME[team] + ': ' + kind + ' violation (' + detail + '). Ball to ' + TEAM_NAME[other(team)].toLowerCase() + '.', cap(kind) + ' violation');
   return rulesDead(other(team), kind, null);
 }
 
@@ -313,6 +315,15 @@ function stepRules(dt) {
     rulesGained('def');
     return;
   }
+  // CLOSELY GUARDED: holding the ball (not dribbling) with the defender within closeGuardDist for closeGuard s
+  if (P.closeGuard > 0 && holder === 'you' && ctl.state === 'held' && !ctl.pending && def.on && pl.grounded) {
+    const p = playerBody.translation(), t = defBody.translation(), d = Math.hypot(p.x - t.x, p.z - t.z);
+    if (d <= P.closeGuardDist) {
+      if (rules.closeT === 0) log('RULES', 'Closely guarded: the defender is ' + d.toFixed(2) + ' m away, ' + P.closeGuard + ' s count starts' + (ctl.dead ? ' (dead ball)' : ''));
+      rules.closeT += dt;
+      if (rules.closeT >= P.closeGuard) { rules.closeT = 0; return rulesViolation('5 seconds', 'held the ball ' + P.closeGuard + ' s closely guarded, the defender within ' + P.closeGuardDist + ' m'); }
+    } else rules.closeT = 0;
+  } else rules.closeT = 0;
   // HALF COURT: after taking the ball over on a live ball, the new offence clears it behind the arc
   if (rules.mode === 'half' && !rules.cleared && holder) {
     const p = holder === 'you' ? playerBody.translation() : { x: mate.x, z: mate.z };
@@ -409,6 +420,7 @@ function rulesHud(force) {
   const sc = P.shotClock > 0 ? Math.ceil(Math.max(0, rules.shot) - 1e-9) : '';
   el.innerHTML = '<b class="' + (rules.poss === 'home' ? 'p' : '') + '">' + TEAM_NAME.home + ' ' + rules.box.home.pts + '</b><span>-</span><b class="' + (rules.poss === 'away' ? 'p' : '') + '">' + rules.box.away.pts + ' ' + TEAM_NAME.away + '</b>' +
     '<i class="fl">fouls ' + rules.box.home.pf + '-' + rules.box.away.pf + (P.bonusFouls > 0 && rules.box[other(rules.poss)].pf >= P.bonusFouls ? ' · bonus' : '') + '</i>' +
+    (rules.phase === 'live' && ctl.state === 'held' && (ctl.dead || rules.closeT > 0) ? '<i class="dd">' + (ctl.dead ? 'dead ball' : 'held') + (rules.closeT > 0 ? ' ' + Math.ceil(Math.max(0, P.closeGuard - rules.closeT)) : '') + '</i>' : '') +
     (rules.phase === 'ft' && rules.ft ? '<i class="ft">FT ' + Math.min(rules.ft.total, rules.ft.total - rules.ft.left + 1) + '/' + rules.ft.total + '</i>' : '') +
     (rules.phase === 'over' ? '<i>Final</i>' : '<i>' + clockText(rules.game) + '</i>' + (P.shotClock > 0 ? '<i class="sc' + (sc <= 5 ? ' low' : '') + '">' + (rules.shotRunning ? sc : '·') + '</i>' : ''));
 }
