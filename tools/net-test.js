@@ -183,6 +183,7 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   await waitSim(0.5);
   const gRole = await G.page.evaluate(() => window.__demo.A1.role);
   const r2 = await redAt(H.page);
+  await G.page.keyboard.press('KeyM'); await waitSim(0.2);   // Circle starts the dribble from a held ball
   await G.page.keyboard.down('KeyS'); await waitSim(1.2); await G.page.keyboard.up('KeyS'); await waitSim(0.4);
   const r3 = await redAt(H.page), gr3 = await redAt(G.page), hctl = await H.page.evaluate(() => window.__demo.ctl.state);
   console.log('   Red ball: friend on the ball ' + redBall + ' (their screen: red ' + gRole + '), dribbled ' + dist(r2, r3).toFixed(2) + ' m (' + hctl + '), friend\'s view off by ' + dist(r3, gr3).toFixed(3) + ' m');
