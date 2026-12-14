@@ -2,7 +2,14 @@
 
 Part of the menu spec ([menu-spec.md](menu-spec.md) §7.7, with [menu-spec-play.md](menu-spec-play.md) §4). **DRAFT, not yet
 approved by CJ.** Tags: **[now]** the engine supports it, **[engine]** needs engine work, **[later]** wanted, not scheduled.
-Layout is still open: three clickable prototypes (A Lineup, B Spotlight, C Compare) exist, linked from the PR.
+Layout (CJ, 14 Dec): **a strip of standing players** is the screen; it must look like part of the game (the main menu's
+dark panel, orange accents, ZBALL logo font, a court floor under the players), never flat fullscreen blue boxes. **Visual
+player first, details second:** the strip shows only the figure, name, overall, a five-number summary and badges; every
+rating lives in a **Details menu** opened from a player, split into sub-menus (Overview, one per category, Body, Played with
+this player). Each rating bar carries an **average-for-position tick** (placeholder data until real averages exist), and a
+pinned player shows as a second marker for compare. A separate list view for long rosters is parked (CJ: discuss when needed).
+**The stats dashboard needs the same visual treatment later** (player first, details in menus). Prototype v2 is a clickable mock;
+expect more rounds.
 
 Direction (CJ, 14 Dec): *My Player* (main menu, outside Play) is a **gallery of players standing in boxes side by side**.
 You scroll left and right through them. **L2/R2** switch collection: **Play Now**, **MyZBall**, **ZBall defaults**, and
