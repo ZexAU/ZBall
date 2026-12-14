@@ -68,7 +68,7 @@ function frame(now) {
   let n = 0, a;
   if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
   else {
-    controlFrame(netPad(gameMenu.filter(input.sample())), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
+    controlFrame(netPad(bugPad(gameMenu.filter(input.sample()))), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
     acc += gameMenu.open || statsView.open ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
     const nMax = 10 * (watch.on ? watch.speed : 1);
     while (acc >= h && n < nMax) {
@@ -170,5 +170,6 @@ function frame(now) {
     sv.fps.textContent = Math.round(frames / statT) + ' fps / ' + Math.round(steps / statT) + ' Hz';
     frames = 0; steps = 0; statT = 0;
   }
+  bugFrame(rawDt, n);                                     // the bug log's row for this frame (src/buglog.js); reads the game, never changes it
   requestAnimationFrame(frame);
 }

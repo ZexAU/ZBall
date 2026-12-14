@@ -90,6 +90,7 @@ function stepPlayer(dt) {
     wx = 0; wz = 0;
     if (sp0 < 0.4) { const tp = playerBody.translation(); ctl.pivot = { x: tp.x, z: tp.z }; log('RULES', 'Pivot foot down at ' + tp.x.toFixed(2) + ', ' + tp.z.toFixed(2) + ': the stick pivots within ' + P.pivotRadius.toFixed(2) + ' m'); }
   }
+  pl.cap = top;                                         // this step's top speed, for the bug log (src/buglog.js)
   const tx = shooting ? 0 : wx * top;
   const tz = shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel

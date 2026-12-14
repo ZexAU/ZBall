@@ -310,6 +310,7 @@ function netOnData(d) {
   if (d.k === 'ping') { if (net.link) net.link.send({ k: 'pong', t: d.t }); return; }
   if (d.k === 'pong') { net.rtt = performance.now() - d.t; return; }
   if (d.k === 'chat') { netChatShow(d.t, false); return; }
+  if (d.k === 'mark') { bugMark('friend'); return; }   // the other screen marked a glitch: mark it here too (src/buglog.js)
   if (net.role === 'host') {
     if (d.k === 'hello' && !net.link && net.local) { net.link = net.local; netConnected(); return; }
     if (d.k === 'in') { net.remote = d; net.remoteAt = performance.now(); }
@@ -317,7 +318,7 @@ function netOnData(d) {
     if (net.rx && d.n <= net.rx.n) return;
     const now = performance.now();
     if (net.rx) net.rxGap = Math.min(0.2, Math.max(1 / 60, 0.8 * net.rxGap + 0.2 * (now - net.rxAt) / 1000));
-    net.rxAt = now; netApply(d); net.rx = d;
+    net.rxAt = now; netApply(d); net.rx = d; if (d.lg) bugNetGot(d.lg);
   }
 }
 
@@ -351,6 +352,7 @@ function netHostTick(dt) {
     const v = el.innerHTML + '|' + el.style.cssText + '|' + el.className;
     if (v !== net.lastDom[id] || net.snapSeq % 15 === 0) { net.lastDom[id] = v; (s.dom = s.dom || {})[id] = [el.innerHTML, el.style.cssText, el.className]; }
   }
+  const lg = bugNetRow(); if (lg) s.lg = lg;         // the bug log's newest row, for the guest's file (src/buglog.js)
   const cues = fxNetTake(); if (cues) s.fx = cues;   // sounds, callouts and shakes for the guest's screen (src/fx.js)
   net.link.send(s);
   netPing();
@@ -365,6 +367,7 @@ function netApply(s) {
     pl.yaw = s.o.pl.yaw; def.yaw = s.o.def.yaw; readCur(); prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
   }
   if (s.P) {
+    bugEvent('net', 'Settings (P) received from the host with snapshot ' + s.n);
     const mateWas = P.mateOn, defWas = P.defOn, twoWas = twoOn();
     Object.assign(P, s.P);
     if (P.mateOn !== mateWas) mateSetOn(P.mateOn, true);
@@ -407,7 +410,7 @@ function netApply(s) {
 }
 // GUEST, once a frame instead of the physics: send the pad, return the blend (0..1) between the last two snapshots
 function netGuestFrame() {
-  const inp = netLocalPad(gameMenu.filter(input.sample()));
+  const inp = bugPad(netLocalPad(gameMenu.filter(input.sample())));
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;   // the stick is camera relative: turn it into a court direction
   const wx = inp.x * rx + inp.y * fx, wz = inp.x * rz + inp.y * fz, m = Math.hypot(wx, wz);
   const c = net.cnt; for (const k of NET_EDGES) if (inp[k]) c[k] = (c[k] || 0) + 1;
@@ -437,7 +440,7 @@ if (typeof window.RTCPeerConnection === 'function' && document.body && document.
   const panel = document.createElement('div'); panel.id = 'netp'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Play online');
   panel.innerHTML = '<h2>Play online with a friend</h2><p>You host, your friend joins with the code, and you play as teammates: whoever has the ball dribbles, shoots and passes as usual. Or play against each other: your friend is red. Both of you need a pad. This only works from the downloaded file (zball.html), not the claude.ai link.</p>' +
     '<div class="row"><span style="align-self:center">Your friend plays:</span><button class="go" data-mode="team" type="button">Teammate</button><button data-mode="versus" type="button">Against you (red)</button></div>' +
-    '<div class="row"><button class="go" id="nethost" type="button">Host a game</button><button id="netleave" type="button">Leave</button></div>' +
+    '<div class="row"><button class="go" id="nethost" type="button">Host a game</button><button id="netleave" type="button">Leave</button><button id="netlog" type="button">Export bug log</button></div>' +
     '<div class="code" id="netcode"></div><div class="row"><input id="netin" maxlength="8" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><button class="go" id="netjoin" type="button">Join</button></div>' +
     '<p class="st" id="netst">Offline</p><p id="netrtt"></p>';
   document.body.appendChild(btn); document.body.appendChild(panel);
@@ -447,6 +450,7 @@ if (typeof window.RTCPeerConnection === 'function' && document.body && document.
   panel.querySelector('#nethost').addEventListener('click', async () => { const c = await netHost(); netEls.code.textContent = c || ''; canvas.focus(); });
   panel.querySelector('#netjoin').addEventListener('click', () => { netEls.code.textContent = ''; netJoin(netEls.inp.value); canvas.focus(); });
   panel.querySelector('#netleave').addEventListener('click', () => { netLeave(); netEls.code.textContent = ''; });
+  panel.querySelector('#netlog').addEventListener('click', () => { bugExport(); canvas.focus(); });   // the guest has no game menu: this is their button
   netEls.inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') panel.querySelector('#netjoin').click(); });
   netEls.inp.addEventListener('keyup', e => e.stopPropagation());
   setInterval(() => { netEls.rtt.textContent = net.link && net.rtt != null ? 'Round trip ' + Math.round(net.rtt) + ' ms' : ''; btn.textContent = net.link ? (net.role === 'host' ? 'Online: hosting' : 'Online: joined') : 'Play online'; }, 500);

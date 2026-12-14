@@ -8,6 +8,10 @@
   (`ponder`, `backlog`, `in progress`, `on hold`). Index: issue #82. Follow `CONTRIBUTING.md`: search
   before filing, file every new ponder or follow-up as an issue, move what you start to `in progress`,
   and close it from the PR with `Closes #N`.
+- **Glitches: ask for a bug log, don't guess (docs/bug-log.md).** The game records the last 60 s all the time
+  (`src/buglog.js`). For a glitch you can't reproduce, ask CJ to mark it (touchpad click, L3 + R3, or N) and send the
+  file from Export bug log (game menu, online panel or Shift+N; online, from both players), then read it with
+  `node tools/buglog.js FILE`. If the file lacks what you need, add a column rather than guess.
 - **Stats (docs/stats.md):** every game is recorded by `src/stats.js`, which only reads the game (no `Math.random`, no `log`). A new stat
   goes in the record and gets a line in `MEASURES` in `src/statsdash.js`; a new tool that plays games saves them with `tools/stats/store.js`.
 - **Republishing the play link** (https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA): republish with

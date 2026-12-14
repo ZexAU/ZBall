@@ -181,6 +181,7 @@ function stepDefender(dt) {
     else if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
     const cap = P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
+    def.cap = cap;                                      // for the bug log (src/buglog.js)
     let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * P.defAccel * d)) : 0;
     const sp0 = Math.hypot(def.vx, def.vz);
     def.plantT = Math.max(0, (def.plantT || 0) - dt);

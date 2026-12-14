@@ -40,8 +40,10 @@ function stepHelp(dt) {
     // quickness, upright and facing where they run. R2 sprints. L2 is the stance: square to the ball, sliding and
     // backpedalling at the stance shares. (It used to be a jog at 4.5 m/s with a soft start, in a crouch.)
     const s = helpStick(inp), l2 = !!inp.protect && !inp.sprint;
+    h.cap = inp.sprint ? P.sprintSpeed : P.defSpeed;    // this step's top speed, for the bug log (src/buglog.js)
     if (s.m > 0.05) {
-      const dir = Math.atan2(s.x, s.z), sp = (inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1)) * s.m;
+      const dir = Math.atan2(s.x, s.z), cap = inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1), sp = cap * s.m;
+      h.cap = cap;
       tx = s.x / s.m * sp; tz = s.z / s.m * sp;
     }
     const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
@@ -56,6 +58,7 @@ function stepHelp(dt) {
   {
     const g = helpSpot(p, man), dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz);
     if (!!g.helping !== !!h.helping) { h.helping = !!g.helping; if (h.helping) log('DEFEND', p.name + ' helps: steps into the lane, leaving their player'); }
+    h.cap = top;
     if (d > 0.15) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
   }
   h.vx += (tx - h.vx) * k; h.vz += (tz - h.vz) * k;
