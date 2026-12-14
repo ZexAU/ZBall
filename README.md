@@ -25,6 +25,7 @@ Read them before changing how anything plays.
   ```
   Opening `index.html` straight from disk does not work, because browsers block scripts
   loaded that way.
+- **Online and solo, one link:** https://zexau.github.io/ZBall/ (GitHub Pages, deployed from main).
 - **Online with a friend:** `npm run build:online` makes `dist/zball.html`, one file you both open from
   disk. One hosts, the other joins with a room code and plays your teammate. See [docs/online.md](docs/online.md).
 
@@ -35,7 +36,7 @@ admin and test tools only.
 
 | On ball | |
 |---|---|
-| Left stick | Jog and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
+| Left stick | Walk to jog by how far you tilt it, and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
@@ -52,6 +53,7 @@ admin and test tools only.
 | Right stick up (hold) | Arm up, like the defender: contests the handler's shot |
 | Right stick left / right | Poke with that hand (see "Your defence") |
 | Square | Call for the ball |
+| R1 | Call for a lob to the rim (alley-oop): Cross to go up, hold R2 at the catch to dunk it, the right stick to lay it in |
 | Square twice | Recall the ball to you |
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
@@ -75,7 +77,7 @@ jump shot in the air.
 
 | Admin keys | |
 |---|---|
-| WASD / arrows, Shift | Move, walk |
+| WASD / arrows | Move (full speed only; walk with a small stick tilt) |
 | Space | Jump |
 | F / G | Shoot / pass (or call) |
 | B / J | Bounce pass / lob |
@@ -118,6 +120,7 @@ src/
   defender.js     the defender: guarding, contests, block check and deflection, pokes
   scoring.js      shot tracking after release: rim, board, make or miss, score
   finishing.js    dunks and layups: which one you asked for, take-off, hand to the rim, make chance, release
+  oop.js          alley-oops: the lob call (R1 off the ball), the teammate's lob, the oop take-off, and the finish from the air
   rules.js        game rules: possessions, 2s and 3s, out of bounds, check ball and inbounds, rebounds, shot and game clocks, box score
   skeleton.js     drawing only: stick skeletons sized from height and wingspan, arm IK to hand targets (handTargets, animPose hooks)
   ui.js           toasts, session log panel, help box
@@ -281,6 +284,32 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
   take-off. The make is rolled at the top and the release delivers it: a made dunk is thrown down through the middle, a
   missed one is thrown onto the outside of the front rim and kicks out, and one missed with a contest of `dunkStuffAt`
   (0.45) or more is stuffed back out. Layups aim from the measured make map like jump shots, and get the same final block check.
+
+### Alley-oops
+
+Every number is a slider in the Alley-oops folder; the log tag is `OOP`. The finish itself is the dunk and layup model above.
+
+- **Calling the lob (R1 off the ball).** While the teammate holds the ball and you are within `oopCallRange` (8 m) of the rim,
+  R1 calls for the lob. The teammate throws it `mateReaction` later, solved through the real flight (drag and spin) to a spot
+  `oopCatchFwd` in front of your body spot (`dunkStandoff` from the rim on your line in), timed for you to run on at your
+  speed, take off, and meet it at the top of your jump. It is aimed `oopLobUnder` under the top of your reach (standing reach
+  plus the oop jump), between `oopLobLow` and `oopLobHigh` against the rim, and is in the air at least `oopMinFlight`.
+- **Going up (Cross).** With the lob in the air and you within `oopJumpRange` of the body spot, the jump is the dunk take-off
+  (`dunkJumpScale` of your jump plus the run-up lift) and you carry to the spot on a path fixed at take-off, no faster than your
+  run allows, as for a finish from the ground. The log says how early or late your top is against the ball. Jump far too early
+  and you come down before it gets there.
+- **The catch decides the finish.** The hands catch it through the reach (`docs/reach.md`). In the air within `dunkRange` of
+  the rim: R2 held is a dunk attempt whatever your reach, the shot stick without R2 is a lay-in, and neither is a plain catch
+  (you come down with it). A pass caught in the air near the rim works the same way.
+- **Judged like any dunk.** Your hand tops out at your feet at the top of the jump (or where you are, if you caught it on
+  the way down, plus `oopMinCarry` of falling) plus standing reach. Short of `dunkClear` over the rim, or off the body spot,
+  costs `dunkShortLogit` per metre, so a short player or a mistimed jump misses more and is never turned into a lay-in. The
+  contest is read at the rim; a lay-in caught while falling loses `oopFallLogit` per m/s. The slam starts from your hand's
+  real height.
+- **Hands.** `handTargets('you')` gives both palms on the ball from the catch, and the right hand over the top for the slam
+  (`kind: 'oop'`), so the skeleton's IK draws what was judged.
+- Not yet: lobs from you to the teammate (the teammate cannot jump until the 2v2 player work lands), lobs off the backboard,
+  and putbacks off a rebound.
 
 ### Square stance, slides and dribble moves
 

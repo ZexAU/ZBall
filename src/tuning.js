@@ -73,7 +73,6 @@ const DEFAULTS = {
   handleExposePerPoint: 0.01,// share of the poke time a front crossover gives a defender, per point over 75 (taken away under it)
   hesiSpeed: 0.35,      // share of top speed kept during a hesitation
   hesiHold: 0.2,        // s the hand holds the ball on a hesitation before pushing it
-  walkFraction: 0.45,   // Shift walk speed (keyboard stand-in for a half-tilted stick)
   accel: 38,            // m/s² speeding up
   decel: 50,            // m/s² stopping / reversing
   airControl: 0.3,      // fraction of accel available in the air
@@ -173,6 +172,18 @@ const DEFAULTS = {
   layupContest: 1.0,    // share of the jump-shot contest effect a layup feels
   layupSpeedFree: 5,    // m/s: layups at or under this take-off speed carry no speed penalty
   layupSpeedLogit: -0.3,// log-odds lost per m/s over that
+  // ALLEY-OOPS (src/oop.js): off the ball, R1 calls for the lob; R2 at the catch dunks it, the shot stick lays it in
+  oopOn: true,          // off = R1 off the ball does nothing and a catch in the air is only a catch
+  oopCallRange: 8,      // m from the rim you can call for a lob
+  oopLobUnder: 0.1,     // m under the top of your reach the lob is aimed (a good passer puts it in your hand)
+  oopLobLow: -0.1,      // m from the rim height: the lowest a lob is thrown, whatever your reach
+  oopLobHigh: 0.6,      // m above the rim: the highest a lob is thrown
+  oopCatchFwd: 0.25,    // m in front of the body spot (toward the rim) the lob is aimed: where the hands catch it
+  oopMinFlight: 0.9,    // s the shortest lob (a lob, not a line drive)
+  oopMaxFlight: 2.2,    // s the longest lob
+  oopJumpRange: 3.5,    // m from the body spot a jump with a lob in the air is the oop take-off (further: an ordinary jump)
+  oopMinCarry: 0.12,    // s the hands take to bring a lob caught at or past the top of the jump to the rim
+  oopFallLogit: -0.25,  // alley-oop lay-in: log-odds lost per m/s you were falling at the catch (a late jump)
   layupSpin: 8,         // rad/s backspin off the fingers on a layup
   greenOpen: 0.95,      // make chance of a wide-open green from a range you are competent in
   competentRating: 75,  // rating at which a range counts as competent

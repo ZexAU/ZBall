@@ -40,7 +40,6 @@ add(fP, 'plWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. W
 add(fP, 'jogSpeed', 1, 10, 0.1, 'Jog speed (m/s)', 'Top speed at full stick without R2. Real guards cruise at about 3.5 to 5 m/s.');
 add(fP, 'accel', 1, 150, 1, 'Acceleration', 'Speeding up (m/s²). Higher feels snappier.');
 add(fP, 'decel', 1, 200, 1, 'Deceleration', 'Stopping and changing direction (m/s²). Higher feels tighter.');
-add(fP, 'walkFraction', 0.1, 1, 0.01, 'Walk (Shift) speed', 'Fraction of top speed while holding Shift.');
 add(fP, 'turnRate', 1, 40, 0.5, 'Turn rate', 'How fast the body turns to face where it moves.');
 add(fP, 'airControl', 0, 1, 0.01, 'Air control', 'Share of acceleration you keep in the air.');
 add(fP, 'jumpSpeed', 0, 12, 0.1, 'Jump speed (m/s)', 'Take-off speed.');
@@ -224,6 +223,19 @@ add(fFin, 'layupSpeedFree', 0, 9, 0.1, 'Layup speed limit (m/s)', 'Layups faster
 add(fFin, 'layupSpeedLogit', -2, 0, 0.05, 'Layup speed penalty', 'Log-odds lost per m/s over the layup speed limit.');
 add(fFin, 'layupSpin', 0, 30, 0.5, 'Layup spin', 'Backspin off the fingers on a layup (rad/s).');
 fFin.close();
+const fOop = gui.addFolder('Alley-oops');
+fOop.add(P, 'oopOn').name('Alley-oops on').onFinishChange(v => { log('TUNE', 'Alley-oops: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: R1 off the ball calls for a lob to the rim, and a pass caught in the air near the rim is finished from the air (R2 dunks, the shot stick lays it in). Off: R1 off the ball does nothing.';
+add(fOop, 'oopCallRange', 2, 15, 0.5, 'Lob range (m)', 'How far from the rim you can call for a lob.');
+add(fOop, 'oopLobUnder', -0.3, 0.5, 0.01, 'Lob under your reach (m)', 'The teammate aims the lob this far under the top of your reach (your standing reach plus your oop jump). Higher numbers are easier catches but shorter dunks.');
+add(fOop, 'oopLobLow', -0.5, 0.5, 0.01, 'Lowest lob (m vs rim)', 'The lowest a lob is thrown, against the rim height, however short you are.');
+add(fOop, 'oopLobHigh', 0, 1.2, 0.01, 'Highest lob (m over rim)', 'The highest a lob is thrown over the rim, however high you get.');
+add(fOop, 'oopCatchFwd', 0, 0.8, 0.01, 'Catch in front (m)', 'How far in front of your body spot (toward the rim) the lob is aimed.');
+add(fOop, 'oopMinFlight', 0.4, 2, 0.05, 'Shortest lob (s)', 'The least time a lob is in the air, so it is always a lob and not a line drive.');
+add(fOop, 'oopMaxFlight', 1, 3, 0.05, 'Longest lob (s)', 'The most time a lob is in the air.');
+add(fOop, 'oopJumpRange', 0.5, 6, 0.1, 'Oop take-off range (m)', 'With a lob in the air, a jump within this distance of the body spot is the dunk take-off: it carries you to the spot. Further out it is an ordinary jump.');
+add(fOop, 'oopMinCarry', 0.03, 0.4, 0.01, 'Late catch carry (s)', 'How long the hands take to bring a lob caught at or past the top of your jump to the rim.');
+add(fOop, 'oopFallLogit', -2, 0, 0.05, 'Late lay-in penalty', 'Log-odds an alley-oop lay-in loses per m/s you were already falling at the catch (a jump timed early).');
+fOop.close();
 add(fST, 'greenOpen', 0.5, 0.99, 0.01, 'Open green chance', 'Make chance of a wide-open green from a range you are competent in.');
 add(fST, 'competentRating', 0, 99, 1, 'Competent rating', 'Ratings at or above this get the full open green chance for that range.');
 add(fST, 'greenRatingDrop', 0, 0.2, 0.005, 'Rating drop', 'How fast the chance falls per rating point under competent (log-odds). 0.05 puts a 45 at 81% on an open green.');
