@@ -27,12 +27,32 @@
 const animView = { open: false };
 const AV_NEUTRAL = BOT_NEUTRAL;
 const AV = {
-  idx: 0, speed: 0.5, paused: false, loop: true, cam: 'side', zoom: 1, step: 0,
+  idx: 0, speed: 0.5, paused: false, loop: true, cam: 'set', zoom: 1, step: 0,
   gen: null, pad: AV_NEUTRAL, endAt: 0, runs: 0, cp: null, hd: 0, orbit: 0, saved: null,
   registered: [], bot: null, el: null, info: false, pin: false, noPoke: false, tries: 1, failed: false, azOff: 0, elOff: 0, body: null, t0: 0, logT0: 0, frames: 0
 };
 const AV_SPEEDS = [0.1, 0.25, 0.5, 1];
-const AV_CAMS = [['game', 'Game'], ['side', 'Side'], ['front', 'Front'], ['back', 'Back'], ['three', '3/4'], ['top', 'Top'], ['orbit', 'Orbit']];
+// CAMERAS. 'set' is the entry's own camera: a fixed spot on the court, an angle and a distance that frame the whole move, and it
+// stays put while the players move (nothing chases them). The right stick or right-click drag orbits it from there, the wheel
+// and L2/R2 zoom, Reset camera puts it back. 'follow' trails the player, 'top' looks down, 'game' is the game's own camera.
+// An entry sets its camera with `cam: { at: [metres from the rim, degrees across], az, el, dist }`: az 0 looks along the court at
+// the rim from behind the shooter, 90 is a side-on view from the near sideline; el is the height angle in degrees.
+const AV_CAMS = [['set', 'Set'], ['follow', 'Follow'], ['top', 'Top'], ['game', 'Game']];
+const AV_CAM_DEFAULT = { at: [7, 0], az: 80, el: 18, dist: 11 };
+const AV_CAM_SET = {
+  idle: { at: [7, 20], az: 70, el: 12, dist: 5 }, protect: { at: [5.5, 20], az: 70, el: 14, dist: 7 },
+  walk: { at: [7, 0], az: 80, el: 15, dist: 12 }, jog: { at: [6.5, 0], az: 80, el: 15, dist: 13 }, sprint: { at: [6.5, 0], az: 80, el: 15, dist: 13 },
+  cut: { at: [7, -5], az: 80, el: 16, dist: 12 }, jump: { at: [7, 20], az: 60, el: 12, dist: 5.5 },
+  jumper: { at: [3.5, 15], az: 80, el: 15, dist: 9 }, three: { at: [4.5, -8], az: 80, el: 15, dist: 11 },
+  layup: { at: [4, 15], az: 70, el: 15, dist: 10 }, dunk: { at: [4.5, 5], az: 85, el: 12, dist: 10 },
+  guard: { at: [6.5, 0], az: 90, el: 20, dist: 13 }, contest: { at: [4, 5], az: 80, el: 14, dist: 8 }, 'block-jumper': { at: [3.5, 10], az: 80, el: 14, dist: 8 },
+  'block-layup': { at: [4, 15], az: 70, el: 15, dist: 10 }, boxout: { at: [3.5, 5], az: 75, el: 22, dist: 9 }, postup: { at: [3, 15], az: 80, el: 25, dist: 7 },
+  'pivot-jumpstop': { at: [7, 5], az: 80, el: 20, dist: 10 }, 'catch-run': { at: [7, 0], az: 80, el: 22, dist: 12 }, 'catch-set': { at: [7, 0], az: 80, el: 20, dist: 10 },
+  'pass-chest': { at: [7.5, 0], az: 80, el: 16, dist: 10 }, 'pass-bounce': { at: [7.5, 0], az: 80, el: 16, dist: 10 }, 'pass-lob': { at: [7.5, 0], az: 80, el: 16, dist: 10 },
+  'catch-shoot': { at: [6, 0], az: 80, el: 16, dist: 11 }, 'oop-dunk': { at: [5, 5], az: 80, el: 18, dist: 13 }, 'oop-layin': { at: [5, 5], az: 80, el: 18, dist: 13 },
+  freethrows: { at: [6, 0], az: 90, el: 14, dist: 9 }
+};
+const avCamOf = it => (it && (it.cam || AV_CAM_SET[it.id])) || AV_CAM_DEFAULT;
 
 /* ---------------- the list ---------------- */
 function animViewRegister(e) { AV.registered = AV.registered.filter(x => x.id !== e.id); AV.registered.push(e); }
@@ -327,21 +347,26 @@ function animViewScale(dt) {
 // A camera for the viewer, or null for the game's own. It follows the player (or the defender) and keeps its angle relative to him.
 function animViewCam(dt) {
   if (!animView.open) return null;
-  const it = avItem(), onDef = it && it.focus === 'def';
-  const g = onDef ? defGroup : player, tx = g.position.x, tz = g.position.z, yaw = onDef ? defGroup.rotation.y : player.rotation.y;
-  if (!AV.cp) { AV.cp = new THREE.Vector3(tx, 1, tz); AV.hd = yaw; }
-  const k = 1 - Math.exp(-9 * dt);
-  AV.cp.x += (tx - AV.cp.x) * k; AV.cp.z += (tz - AV.cp.z) * k;
-  let dh = yaw - AV.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); AV.hd += dh * (1 - Math.exp(-3 * dt));
-  AV.orbit += dt * 0.5;
-  if (AV.cam === 'game' && (AV.azOff || AV.elOff)) AV.cam = 'three';   // orbiting leaves the game camera
   const c = AV.cam; if (c === 'game') return null;
-  let az = AV.hd + AV.azOff, el = 12, dist = 5.5;
-  if (c === 'side') az += Math.PI / 2; else if (c === 'back') az += Math.PI; else if (c === 'three') { az += Math.PI / 4; el = 18; } else if (c === 'top') { el = 82; dist = 8; } else if (c === 'orbit') { az = AV.orbit; el = 16; dist = 6; }
-  el = Math.max(3, Math.min(85, el + AV.elOff)); dist *= AV.zoom;
+  const it = avItem(), onDef = it && it.focus === 'def', cs = avCamOf(it);
+  let tx, tz, az, el, dist;
+  if (c === 'set' || c === 'top') {                  // a fixed camera on the court: nothing chases the players
+    const H = HOOPS[0], sp = avSpot(cs.at[0], cs.at[1]), a = cs.az * Math.PI / 180;
+    tx = sp.x; tz = sp.z; dist = cs.dist; el = cs.el;
+    az = Math.atan2(-H.s * Math.cos(a), Math.sin(a));   // the angle round the target the camera sits at (0 = behind, looking at the rim)
+    if (c === 'top') { el = 82; dist = cs.dist * 0.9; }
+  } else {                                           // follow: trails the player (or the defender), angle fixed to his facing
+    const g = onDef ? defGroup : player, yaw = onDef ? defGroup.rotation.y : player.rotation.y;
+    if (!AV.cp) { AV.cp = new THREE.Vector3(g.position.x, 1, g.position.z); AV.hd = yaw; }
+    const k = 1 - Math.exp(-9 * dt);
+    AV.cp.x += (g.position.x - AV.cp.x) * k; AV.cp.z += (g.position.z - AV.cp.z) * k;
+    let dh = yaw - AV.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); AV.hd += dh * (1 - Math.exp(-3 * dt));
+    tx = AV.cp.x; tz = AV.cp.z; az = AV.hd + Math.PI / 4; el = 18; dist = 5.5;
+  }
+  az += AV.azOff; el = Math.max(3, Math.min(88, el + AV.elOff)); dist *= AV.zoom;
   const e = el * Math.PI / 180;
-  persp.position.set(AV.cp.x + Math.sin(az) * Math.cos(e) * dist, 1.0 + Math.sin(e) * dist, AV.cp.z + Math.cos(az) * Math.cos(e) * dist);
-  persp.lookAt(AV.cp.x, 1.0, AV.cp.z);
+  persp.position.set(tx + Math.sin(az) * Math.cos(e) * dist, 1.0 + Math.sin(e) * dist, tz + Math.cos(az) * Math.cos(e) * dist);
+  persp.lookAt(tx, 1.0, tz);
   return persp;
 }
 
@@ -353,7 +378,7 @@ function avBuild() {
   el.addEventListener('click', e => {
     const t = e.target.closest ? e.target.closest('[data-a]') : null; if (!t) return;
     const a = t.dataset.a, v = t.dataset.v;
-    if (a === 'item') { AV.idx = +v; avBegin(); } else if (a === 'cam') { AV.cam = v; AV.azOff = AV.elOff = 0; } else if (a === 'speed') AV.speed = +v;
+    if (a === 'item') { AV.idx = +v; avCamReset(false); avBegin(); } else if (a === 'cam') { AV.cam = v; avCamReset(false); } else if (a === 'camreset') avCamReset(true); else if (a === 'speed') AV.speed = +v;
     else if (a === 'pause') AV.paused = !AV.paused; else if (a === 'step') avStepOnce(); else if (a === 'loop') AV.loop = !AV.loop; else if (a === 'info') AV.info = !AV.info;
     else if (a === 'restart') avBegin(); else if (a === 'exit') return animViewClose();
     avRender();
@@ -361,10 +386,10 @@ function avBuild() {
   // right-click and drag orbits the camera (the right stick does the same on the pad)
   let drag = null;
   addEventListener('contextmenu', e => { if (animView.open) e.preventDefault(); }, true);
-  addEventListener('mousedown', e => { if (!animView.open || e.button !== 2) return; drag = { x: e.clientX, y: e.clientY }; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  addEventListener('mousedown', e => { if (!animView.open || e.button !== 2 || (e.target.closest && e.target.closest('#animview aside, #animview footer'))) return; drag = { x: e.clientX, y: e.clientY }; e.preventDefault(); e.stopImmediatePropagation(); }, true);
   addEventListener('mousemove', e => { if (!drag || !animView.open) return; AV.azOff -= (e.clientX - drag.x) * 0.008; AV.elOff += (e.clientY - drag.y) * 0.3; drag = { x: e.clientX, y: e.clientY }; }, true);
   addEventListener('mouseup', e => { if (e.button === 2) drag = null; }, true);
-  addEventListener('wheel', e => { if (!animView.open) return; AV.zoom = Math.max(0.35, Math.min(2.5, AV.zoom * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
+  addEventListener('wheel', e => { if (!animView.open || (e.target.closest && e.target.closest('#animview aside, #animview footer'))) return; AV.zoom = Math.max(0.35, Math.min(2.5, AV.zoom * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
   document.body.classList.add('av-on'); AV.raf = requestAnimationFrame(avPoll);
 }
 // THE READOUT (I, or Options on the pad): what the game is doing this frame. The ball state, the phase of a move or shot in
@@ -401,6 +426,8 @@ function avReadout() {
   el.innerHTML = '<b>t ' + (simTime - AV.t0).toFixed(2) + ' s · frame ' + AV.frames + '</b>' + avPhase().map(l => '<div>' + esc(l) + '</div>').join('') +
     '<hr>' + (lines.length ? lines.map(l => '<div class="ev">' + esc(l.slice(10).slice(0, 120)) + '</div>').join('') : '<div class="ev">no events yet</div>');
 }
+// back to the entry's own camera: no orbit, no zoom (a 'Reset camera' also leaves Follow, Top and Game)
+function avCamReset(toSet) { AV.azOff = AV.elOff = 0; AV.zoom = 1; if (toSet) AV.cam = 'set'; }
 function avStepOnce() { AV.paused = true; AV.step = 1; }
 function avRender() {
   if (!AV.el) return;
@@ -411,21 +438,21 @@ function avRender() {
     '<div class="info"></div><footer><div class="now"><b>' + (it ? it.label : '') + '</b><span>' + (it && it.note || '') + '</span></div>' +
     '<div class="row"><span class="grp">' + AV_CAMS.map(c => btn('cam', c[0], c[1], AV.cam === c[0])).join('') + '</span>' +
     '<span class="grp">' + AV_SPEEDS.map(s => btn('speed', s, s + 'x', AV.speed === s)).join('') + '</span>' +
-    '<span class="grp">' + btn('pause', null, AV.paused ? 'Play' : 'Pause', AV.paused) + btn('step', null, 'Step') + btn('loop', null, 'Loop', AV.loop) + btn('restart', null, 'Restart') + btn('info', null, 'Readout', AV.info) + '</span></div></footer>';
+    '<span class="grp">' + btn('pause', null, AV.paused ? 'Play' : 'Pause', AV.paused) + btn('step', null, 'Step') + btn('loop', null, 'Loop', AV.loop) + btn('restart', null, 'Restart') + btn('info', null, 'Readout', AV.info) + btn('camreset', null, 'Reset camera') + '</span></div></footer>';
   const on = AV.el.querySelector('.list .on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
 }
-function avMove(d) { const n = animViewItems().length; AV.idx = (AV.idx + d + n) % n; avBegin(); avRender(); }
+function avMove(d) { const n = animViewItems().length; AV.idx = (AV.idx + d + n) % n; avCamReset(false); avBegin(); avRender(); }
 function avCycle(arr, cur, d) { const i = arr.indexOf(cur); return arr[(i + d + arr.length) % arr.length]; }
 function avKey(k) {
   if (k === 'up') avMove(-1); else if (k === 'down') avMove(1);
   else if (k === 'slower') AV.speed = avCycle(AV_SPEEDS, AV.speed, -1); else if (k === 'faster') AV.speed = avCycle(AV_SPEEDS, AV.speed, 1);
   else if (k === 'camL') AV.cam = avCycle(AV_CAMS.map(c => c[0]), AV.cam, -1); else if (k === 'camR') AV.cam = avCycle(AV_CAMS.map(c => c[0]), AV.cam, 1);
-  else if (k === 'pause') AV.paused = !AV.paused; else if (k === 'step') avStepOnce(); else if (k === 'loop') AV.loop = !AV.loop; else if (k === 'info') AV.info = !AV.info;
+  else if (k === 'pause') AV.paused = !AV.paused; else if (k === 'step') avStepOnce(); else if (k === 'camreset') avCamReset(true); else if (k === 'loop') AV.loop = !AV.loop; else if (k === 'info') AV.info = !AV.info;
   else if (k === 'restart') avBegin(); else if (k === 'exit') return animViewClose();
   avRender();
 }
 if (typeof addEventListener === 'function') {
-  const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'slower', KeyA: 'slower', ArrowRight: 'faster', KeyD: 'faster', KeyQ: 'camL', KeyE: 'camR', KeyC: 'camR', Space: 'pause', Period: 'step', KeyL: 'loop', KeyI: 'info', Enter: 'restart', KeyR: 'restart', Escape: 'exit', Backspace: 'exit' };
+  const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'slower', KeyA: 'slower', ArrowRight: 'faster', KeyD: 'faster', KeyQ: 'camL', KeyE: 'camR', KeyC: 'camR', Space: 'pause', Period: 'step', KeyL: 'loop', KeyZ: 'camreset', KeyI: 'info', Enter: 'restart', KeyR: 'restart', Escape: 'exit', Backspace: 'exit' };
   addEventListener('keydown', e => {
     if (!animView.open) return;
     const k = KEYS[e.code]; if (!k) return;
@@ -433,8 +460,8 @@ if (typeof addEventListener === 'function') {
     if (!e.repeat || k === 'up' || k === 'down') avKey(k);
   }, true);
 }
-// the pad: d-pad up/down the list, left/right speed, L1/R1 camera, Square pause, Triangle step, Cross restart, Select loop, Options readout, right stick orbits the camera, Circle exit
-const AV_PAD = { restart: 0, exit: 1, pause: 2, step: 3, camL: 4, camR: 5, loop: 8, info: 9, up: 12, down: 13, slower: 14, faster: 15 };
+// the pad: d-pad up/down the list, left/right speed, L1/R1 camera, Square pause, Triangle step, Cross restart, Select loop, Options readout, right stick orbits the camera, L2/R2 zoom, R3 resets it, Circle exit
+const AV_PAD = { restart: 0, exit: 1, pause: 2, step: 3, camL: 4, camR: 5, loop: 8, info: 9, camreset: 11, up: 12, down: 13, slower: 14, faster: 15 };
 const avPrev = {}; let avHeld = { dir: null, next: 0 };
 function avPoll() {
   if (!animView.open) return;
@@ -445,6 +472,8 @@ function avPoll() {
   const rx = g.axes[2] || 0, ry = g.axes[3] || 0;   // the right stick orbits the camera
   if (Math.abs(rx) > 0.2) AV.azOff -= rx * dt * 2.2;
   if (Math.abs(ry) > 0.2) AV.elOff += ry * dt * 45;
+  const lt = g.buttons[6] ? g.buttons[6].value : 0, rt = g.buttons[7] ? g.buttons[7].value : 0;   // L2 zooms out, R2 zooms in
+  if (lt > 0.1 || rt > 0.1) AV.zoom = Math.max(0.3, Math.min(3, AV.zoom * Math.exp((lt - rt) * dt * 1.6)));
   const down = {}; for (const n in AV_PAD) { const b = g.buttons[AV_PAD[n]]; down[n] = !!(b && b.pressed); }
   const ay = g.axes[1] || 0, ax = g.axes[0] || 0;
   if (Math.abs(ay) > Math.abs(ax)) { if (ay < -0.55) down.up = true; if (ay > 0.55) down.down = true; } else { if (ax < -0.55) down.slower = true; if (ax > 0.55) down.faster = true; }

@@ -137,6 +137,13 @@ function animStep(who, d, dt) {
   // a turn of the body moves the local frame: carry the eased velocity round with it so a turn isn't read as a sideways step
   if (S.lastYaw !== null) { const dy = animWrap(d.yaw - S.lastYaw), cs = Math.cos(dy), sn = Math.sin(dy); const x = S.vx * cs - S.vz * sn, z = S.vx * sn + S.vz * cs; S.vx = x; S.vz = z; }
   S.lastYaw = d.yaw;
+  // A TELEPORT (a restart, a free throw, the animation viewer's next scenario) puts the body somewhere else in one step: the feet
+  // the last frames left in the world would stay where it was and the legs would stretch across the court. Start the gait again
+  // from both feet under the hips, with no step, plant or pivot in progress.
+  if (S.lastO && Math.hypot(d.o.x - S.lastO.x, d.o.z - S.lastO.z) > 1.5) {
+    S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null;
+  }
+  S.lastO = { x: d.o.x, z: d.o.z };
   const pvx = S.vx, pvz = S.vz;
   S.vx = animDamp(S.vx, lvx, 18, dt); S.vz = animDamp(S.vz, lvz, 18, dt);
   S.ax = animDamp(S.ax, (S.vx - pvx) / Math.max(dt, 1e-3), 8, dt); S.az = animDamp(S.az, (S.vz - pvz) / Math.max(dt, 1e-3), 8, dt);
