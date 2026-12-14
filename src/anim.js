@@ -167,7 +167,7 @@ function animStep(who, d, dt) {
 
   // AIR AND LANDING
   if (!d.grounded && !S.air) { S.air = true; S.airT = 0; S.takeoffVy = d.vy; S.shotAir = !!(d.shot && d.shot.rel < 0); }   // a jump shot's take-off: the legs load and drive
-  if (d.grounded && S.air) { S.air = false; S.landT = 0; S.landDepth = animClamp(Math.abs(Math.min(S.lastVy, 0)) * 0.025 + 0.02, 0, 0.16) * AP.animLandDip * (S.shotAir ? 1.7 : 1); S.landShot = S.shotAir; S.shotAir = false; }   // a shooter's knees bend deeper to absorb the landing
+  if (d.grounded && S.air) { S.air = false; S.landT = 0; S.landDepth = animClamp(Math.abs(Math.min(S.lastVy, 0)) * 0.025 + 0.02, 0, 0.16) * AP.animLandDip * (S.shotAir ? 1.1 : 1); S.landShot = S.shotAir; S.shotAir = false; }   // a shooter's knees bend deeper to absorb the landing
   if (S.air) S.airT += dt; else S.landT += dt;
   S.lastVy = d.vy;
   const landDip = S.landT < 0.35 ? S.landDepth * Math.sin(Math.PI * Math.min(1, S.landT / 0.35)) ** 0.6 : 0;   // quick drop, slower rise
@@ -181,7 +181,7 @@ function animStep(who, d, dt) {
     shotDip = mx * k - (shp.rel >= 0 ? 0.012 * H / 1.9 * animSmooth(0.02, 0.14, shp.rel) * (1 - animSmooth(0.5, 0.9, shp.rel)) : 0);
   }
   const shotLegs = S.air && !!(S.shotAir || shp);   // in the air for a shot: legs drive to straight, the body stays vertical
-  const loadDrop = S.air && S.shotAir ? 0.14 * H * (1 - animSmooth(0, 0.14, S.airT)) : 0;   // the dip: hips start low and the legs extend as the body leaves the floor
+  const loadDrop = S.air && S.shotAir ? 0.12 * H * (1 - animSmooth(0, 0.14, S.airT)) : 0;   // the dip: hips start low and the legs extend as the body leaves the floor
 
   // GAIT: the stride wheel advances with distance travelled (a minimum rate gets a start off the mark, a settle rate finishes a
   // step when the body has stopped). Each foot is then LOCKED in the world while it is in stance and swings to a landing spot
@@ -338,7 +338,7 @@ function animStep(who, d, dt) {
     const lerp3 = (a, b, t) => v3(animLerp(a.x, b.x, t), animLerp(a.y, b.y, t), animLerp(a.z, b.z, t));
     fL = lerp3(fL, aL, airRise); fR = lerp3(fR, aR, airRise);
     if (shotLegs) {   // a shot's jump: ankles, knees and hips extend to straight and stay there (a hair short of locked) while the feet are still on the floor, then the toes leave it
-      const ext = d.vy > 0 ? 0.985 : animLerp(0.985, 0.95, falling), leg2 = (side, z) => { const r = L * ext, dz = z - P0.pelvis.z; return v3(side * kb.hipHalf * 1.1, Math.max(-d.o.y, P0.pelvis.y - kb.ankleY - Math.sqrt(Math.max(0, r * r - dz * dz))), z); };
+      const ext = d.vy > 0 ? 0.997 : animLerp(0.997, 0.985, falling), leg2 = (side, z) => { const r = L * ext, dz = z - P0.pelvis.z; return v3(side * kb.hipHalf * 1.1, Math.max(-d.o.y, P0.pelvis.y - kb.ankleY - Math.sqrt(Math.max(0, r * r - dz * dz))), z); };
       fL = leg2(1, 0.03 * H); fR = leg2(-1, -0.03 * H);
     }
   }
@@ -399,8 +399,10 @@ function animStep(who, d, dt) {
         if (bs > 0) { hL = ft; hR = gd; } else { hR = ft; hL = gd; }
       }
     } else S.ftHand = null;
-    const pole = v3(bs * 0.1, -0.7, 0.7);
+    const pole = v3(0, -1, 0.1);   // the elbow tucks under the ball (forearm near vertical at the set point), not flared out in front
     if (bs > 0) P0.poleL = pole; else P0.poleR = pole;
+    const gp = v3(-bs * 0.6, -1, 0.1);   // the guide arm hangs its elbow low and out, the hand on the side of the ball
+    if (bs > 0) P0.poleR = gp; else P0.poleL = gp;
   }
   P0.handL = hL; P0.handR = hR; P0.handWL = wL; P0.handWR = wR;
   P0.elbowL = v3(0.35 * H, sh - 0.25 * H, -0.25 * H); P0.elbowR = v3(-0.35 * H, sh - 0.25 * H, -0.25 * H);
