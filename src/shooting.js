@@ -89,7 +89,7 @@ function requestShot(target, held) {
   if (gather === 'gather') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; gather = 'gathered'; if (sp > 0.5) log('PLAYER', 'Shot gather: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); }
   if (!split && pl.grounded && hop > 0) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
   capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;
-  ctl.pending = { kind: 'shot', shotType: type, target: target || null, dir, t: 0, held: !!held, start: simTime, gather };
+  ctl.pending = { kind: 'shot', shotType: type, target: target || null, dir, t: 0, held: !!held, start: simTime, gather, from: shotFromLocal() };
   if (split && !pl.grounded) log('SHOT', (gather === 'gathered' ? 'Gathered jumper' : 'Moving shot') + ': started ' + (sinceTO * 1000).toFixed(0) + ' ms after take-off (window ' + (P.gatherWindow * 1000).toFixed(0) + ' ms), drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s');
   if (type === 'freeThrow') log('SHOT', 'Free throw: a set shot, feet stay on the floor (' + (P.shotMode === 'split' ? 'split' : 'stick') + ' mode)');
   if (T.lockFacing) pl.facingLock = true;
@@ -213,17 +213,30 @@ const shotMove = pd => { const rel = shotRefTime(pd), ramp = Math.max(0.06, Math
     x: [{ t: 0, v: 0, m: 0 }, { t: ramp, v: 0, m: 0 }, { t: cat, v: 1, m: 2.6 / Math.max(0.05, cat - ramp) }]
   }, { dip: ramp * 0.4, set: ramp, catapult: cat, release: rel }); };
 // the ball relative to the body at time t of the move: from the hold anchor a to the shooting anchor b by way of the hip pocket and the set point
+// the shooting hand: every primary shot is shot from it (P.shootHand, default right), whichever hand was dribbling
+const shotLefty = () => P.shootHand < 0;
+// where the ball is when a shot starts, in the player's frame (side, forward, up), so the gather brings the ball from where it IS (the dribbling hand, low and to the side)
+// up to the pocket: no step from the dribble to the hold point. shotStart gives it back in the world, riding the body.
+function shotFromLocal() {
+  const p = playerBody.translation(), b = ballBody.translation(), fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw), rx = -fz, rz = fx, dx = b.x - p.x, dz = b.z - p.z;
+  return { side: dx * rx + dz * rz, fwd: dx * fx + dz * fz, up: b.y - (p.y - PLFEET) };
+}
+function shotStart(pd, p, yaw) {
+  const f = pd && pd.from; if (!f) return plAnchor(playerHoldAnchor(), p, yaw);
+  const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
+  return { x: p.x + rx * f.side + fx * f.fwd, y: p.y - PLFEET + f.up, z: p.z + rz * f.side + fz * f.fwd };
+}
 function shotPath(mv, t, a, b) {
   // The ball rides the capture's shooting hand (src/shotpose.js): the hand's path before the release, hung off the game's release point b so the
   // release is exactly where it always was. w blends it in from the hold anchor a over the gather (hold at the chest, then up to the set point).
   const w = moveAt(mv, 'w', t), H = P.plHeight, c = Math.cos(pl.yaw), sn = Math.sin(pl.yaw);
-  const r = shotBallRel(Math.min(1, t / Math.max(0.05, mv.marks.catapult)), stance.hand < 0), rx = r.x * H, ry = r.y * H, rz = r.z * H;
+  const r = shotBallRel(Math.min(1, t / Math.max(0.05, mv.marks.catapult)), shotLefty()), rx = r.x * H, ry = r.y * H, rz = r.z * H;
   const q = { x: b.x + rx * c + rz * sn, y: b.y + ry, z: b.z - rx * sn + rz * c };
   return { x: a.x + (q.x - a.x) * w, y: a.y + (q.y - a.y) * w, z: a.z + (q.z - a.z) * w };
 }
 function shotTimeline(pd) {
   const mv = pd.move || (pd.move = shotMove(pd)), p = playerBody.translation(), g = P.gravity;
-  const a = plAnchor(playerHoldAnchor(), p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
+  const a = shotStart(pd, p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
   const ballAt = t => { const q = shotPath(mv, t, a, b), dy = pl.grounded ? 0 : pl.vy * t - 0.5 * g * t * t;
     return { x: q.x + pl.vx * t, y: q.y + dy, z: q.z + pl.vz * t }; };
   return { ramp: moveMark(mv, 'set'), release: moveMark(mv, 'release'), marks: mv.marks, ballAt };

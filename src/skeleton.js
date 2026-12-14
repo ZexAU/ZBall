@@ -40,6 +40,14 @@ const _v = (x, y, z) => ({ x, y, z });
 const vsub = (p, q) => _v(p.x - q.x, p.y - q.y, p.z - q.z), vadd = (p, q) => _v(p.x + q.x, p.y + q.y, p.z + q.z);
 const vmul = (p, k) => _v(p.x * k, p.y * k, p.z * k), vdot = (p, q) => p.x * q.x + p.y * q.y + p.z * q.z, vlen = p => Math.hypot(p.x, p.y, p.z), vnorm = p => vmul(p, 1 / (vlen(p) || 1e-9));
 const vlerp = (p, q, t) => _v(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t);
+const SKEL_SWIVEL = 0.12, SKEL_HTURN = 0.6;   // rad per drawn frame: the most an elbow turns about its arm, and the most a hand turns at the wrist
+// the direction want, but turned from prev by at most max radians (prev null = want as it is)
+function skelTurn(prev, want, max) {
+  if (!prev) return want;
+  const cs = Math.max(-1, Math.min(1, vdot(prev, want))), ang = Math.acos(cs); if (ang <= max) return want;
+  let perp = vsub(want, vmul(prev, cs)), pl = vlen(perp); if (pl < 1e-6) return prev; perp = vmul(perp, 1 / pl);
+  return vadd(vmul(prev, Math.cos(max)), vmul(perp, Math.sin(max)));
+}
 function ik2(S, T, a, b, pole) {
   const d = vsub(T, S), L0 = vlen(d) || 1e-6, u = vmul(d, 1 / L0);
   const L = Math.max(Math.abs(a - b) + 1e-3, Math.min(a + b - 1e-4, L0));
@@ -115,7 +123,19 @@ function skelPose(f) {
     { const bones = k.upper + k.fore + k.hand * 0.5, d = vsub(T, S), dl = vlen(d), short = dl - bones;
       const drop = Math.max(0, f.feetY + k.shY - S.y), most = SKEL_SHRUG * f.H + drop;
       if (short > 0 && dl > 1e-6) S = vadd(S, vmul(d, Math.min(short, most) / dl)); }
-    const pole = A['pole' + n] ? dirW(-A['pole' + n].x, A['pole' + n].y, A['pole' + n].z) : vadd(vadd(vmul(tRight, s * 0.7), _v(0, -0.4, 0)), vmul(tFwd, -0.6));   // elbows point back, out and down; a shot's arm points its elbow at the basket
+    const dflt = vadd(vadd(vmul(tRight, s * 0.7), _v(0, -0.4, 0)), vmul(tFwd, -0.6));   // elbows point back, out and down
+    let pole = A['pole' + n] ? dirW(-A['pole' + n].x, A['pole' + n].y, A['pole' + n].z) : dflt;   // a shot's arm points its elbow at the basket
+    // A pole that lies along the arm (a guide arm hanging with its elbow pointed down) says nothing about which way the elbow bends, and the
+    // elbow flips from side to side as the hand moves a little (the "worm" after a shot, 20 body heights per second at the elbow). Where
+    // the part of the pole across the arm is under half of its length, the default bend direction is mixed in, by how much is missing.
+    if (A['pole' + n]) { const ax = vnorm(vsub(T, S)), pl = vlen(pole) || 1e-9, r = vlen(vsub(pole, vmul(ax, vdot(pole, ax)))) / pl; if (r < 0.5) pole = vadd(vmul(pole, 1 / pl), vmul(dflt, (0.5 - r) * 2 / (vlen(dflt) || 1))); }
+    // The elbow's swing around the shoulder-to-hand line (which way it points) turns at most SKEL_SWIVEL rad per drawn frame: where the pole lines up
+    // with the arm, or two hints cross, the elbow would otherwise flip to the far side in one frame.
+    if (f.swv) { const ax = vnorm(vsub(T, S)), pp = vsub(pole, vmul(ax, vdot(pole, ax))), pn = vlen(pp), prev = f.swv[n];
+      if (prev) { const q0 = vsub(prev, vmul(ax, vdot(prev, ax))), ql = vlen(q0);
+        if (ql > 1e-4) { const q = vmul(q0, 1 / ql), want = pn > 1e-4 ? vmul(pp, 1 / pn) : q, cs = Math.max(-1, Math.min(1, vdot(q, want))), ang = Math.acos(cs);
+          if (ang > SKEL_SWIVEL) { let perp = vsub(want, vmul(q, cs)), pl2 = vlen(perp); if (pl2 < 1e-6) perp = vnorm(vsub(_v(0, 1, 0), vmul(ax, ax.y))); else perp = vmul(perp, 1 / pl2); pole = vadd(vmul(q, Math.cos(SKEL_SWIVEL)), vmul(perp, Math.sin(SKEL_SWIVEL))); } } }
+      const pq = vsub(pole, vmul(ax, vdot(pole, ax))), ql2 = vlen(pq); f.swv[n] = ql2 > 1e-4 ? vmul(pq, 1 / ql2) : prev || null; }
     let arm = ik2(S, T, k.upper, k.fore + k.hand * 0.5, pole);
     let fd = vsub(arm.end, arm.mid), fl = vlen(fd) || 1e-6, u = vmul(fd, 1 / fl);
     J['sh' + n] = S; J['elbow' + n] = arm.mid;
@@ -126,13 +146,17 @@ function skelPose(f) {
     if (A['whand' + n]) {   // THE HAND DIRECTION, given outright (a unit vector in the character's local frame, weight whandW): the palm stays on the target, the hand turns from its hinge pose (or straight) toward that direction (a full 3-axis wrist, used by a motion-capture move)
       const wh = vnorm(dirW(-A['whand' + n].x, A['whand' + n].y, A['whand' + n].z)), ww = A['whandW' + n] == null ? 1 : A['whandW' + n];
       const base = () => { const f1 = vnorm(vsub(arm.end, arm.mid)); if (A['wflex' + n] == null) return f1; const fx = A['wflex' + n], nv = vnorm(vsub(tFwd, vmul(f1, vdot(tFwd, f1)))); return vadd(vmul(f1, Math.cos(fx)), vmul(nv, Math.sin(fx))); };
-      let hd = vnorm(vlerp(base(), wh, ww));
-      for (let i = 0; i < 2; i++) { arm = ik2(S, vsub(T, vmul(hd, k.hand * 0.5)), k.upper, k.fore, pole); hd = vnorm(vlerp(base(), wh, ww)); }
+      const hp = f.swv && f.swv['h' + n];
+      let hd = skelTurn(hp, vnorm(vlerp(base(), wh, ww)), SKEL_HTURN);
+      for (let i = 0; i < 2; i++) { arm = ik2(S, vsub(T, vmul(hd, k.hand * 0.5)), k.upper, k.fore, vsub(arm.mid, S)); hd = skelTurn(hp, vnorm(vlerp(base(), wh, ww)), SKEL_HTURN); }
+      if (f.swv) f.swv['h' + n] = hd;
       J['elbow' + n] = arm.mid; J['wrist' + n] = arm.end; J['palm' + n] = vadd(arm.end, vmul(hd, k.hand * 0.5)); J['tip' + n] = vadd(arm.end, vmul(hd, k.hand));
     } else if (A['wflex' + n] != null) {
       const fx = A['wflex' + n], handDir = (el, wr) => { const f1 = vnorm(vsub(wr, el)), nv = vnorm(vsub(tFwd, vmul(f1, vdot(tFwd, f1)))); return vadd(vmul(f1, Math.cos(fx)), vmul(nv, Math.sin(fx))); };
-      let hd = handDir(arm.mid, arm.end);
-      for (let i = 0; i < 3; i++) { const Wt = vsub(T, vmul(hd, k.hand * 0.5)); arm = ik2(S, Wt, k.upper, k.fore, pole); hd = handDir(arm.mid, arm.end); }
+      const hp = f.swv && f.swv['h' + n];
+      let hd = skelTurn(hp, handDir(arm.mid, arm.end), SKEL_HTURN);
+      for (let i = 0; i < 3; i++) { const Wt = vsub(T, vmul(hd, k.hand * 0.5)); arm = ik2(S, Wt, k.upper, k.fore, vsub(arm.mid, S)); hd = skelTurn(hp, handDir(arm.mid, arm.end), SKEL_HTURN); }
+      if (f.swv) f.swv['h' + n] = hd;
       J['elbow' + n] = arm.mid; J['wrist' + n] = arm.end; J['palm' + n] = vadd(arm.end, vmul(hd, k.hand * 0.5)); J['tip' + n] = vadd(arm.end, vmul(hd, k.hand));
     }
   }
@@ -220,7 +244,7 @@ function skelHands(who, x, z, yaw, marker, prefer, extra) {
     const sl = SKEL_SLEW.you || (SKEL_SLEW.you = { t: -1, L: null, R: null, dt: 0, on: false }), dt = simTime - sl.t;
     if (dt < 0 || dt > 0.1) { sl.L = sl.R = null; sl.dt = 0; } else sl.dt = dt;
     if (dt > 0 || sl.t < 0) sl.t = simTime;
-    sl.on = ctl.state === 'dribble' && !!marker;   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
+    sl.on = ctl.state === 'dribble' && !!marker && !shotAnim();   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
     h.slew = sl;
   }
   return h;
@@ -238,6 +262,20 @@ const skelAnim = who => (typeof animPose === 'function' ? animPose(who) : null) 
 // The hand marker is drawn on the skeleton's palm, never where the game wanted the hand: a target past the arm's
 // length shows as a straight arm with the ball beyond the hand, not as a hand floating off the body.
 function skelMarkAtPalm(mesh, pose, side) { if (side) { const p = pose.J['palm' + side]; mesh.position.set(p.x, p.y, p.z); } }
+// The ball changes hands in a shot from a dribble (the dribbling hand to the shooting hand, as the ball crosses the body): the hand that holds the game's marker
+// is whichever side the ball is on, so for a moment the roles swap. The swap is eased over SKEL_SWAP_T so neither hand steps across the ball in one frame.
+const SKEL_SWAP_T = 0.14;
+function skelHandSwap(r, hands) {
+  const st = r.swap || (r.swap = { mark: null, t0: -9, last: { L: null, R: null } });
+  if (hands.mark && st.mark && hands.mark !== st.mark) st.t0 = simTime;
+  if (hands.mark) st.mark = hands.mark;
+  const k = (simTime - st.t0) / SKEL_SWAP_T;
+  for (const sd of ['L', 'R']) {
+    const t = hands[sd], l = st.last[sd];
+    if (t && l && k < 1 && k >= 0) hands[sd] = Object.assign({}, t, { x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k, z: l.z + (t.z - l.z) * k });
+    st.last[sd] = hands[sd] ? { x: hands[sd].x, y: hands[sd].y, z: hands[sd].z } : null;
+  }
+}
 function drawSkeletons(pp, pyaw) {
   if (VIEW.body === 'capsule') return;
   plArm.visible = false; defArm.visible = false;
@@ -250,10 +288,11 @@ function drawSkeletons(pp, pyaw) {
     if (!pdef.armUp) armRaiseK('you', false);
     const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkHang));
     const hands = skelHands('you', pp.x, pp.z, pyaw, busy ? handMesh.position : null, stance.hand, extra);
+    skelHandSwap(r, hands);
     handMesh.visible = !!busy;
     skelGait(r, pp.x, pp.z, H);
     const crouch = stance.mode === 'defend' ? 0.05 : stance.mode === 'square' || stance.mode === 'protect' ? 0.03 : 0;
-    const pose = skelPose({ x: pp.x, feetY, z: pp.z, yaw: pyaw, H, W, vx: pl.vx, vz: pl.vz, air: !pl.grounded, crouch, gait: r.gait, hands, anim: skelAnim('player') });
+    const pose = skelPose({ x: pp.x, feetY, z: pp.z, yaw: pyaw, H, W, vx: pl.vx, vz: pl.vz, air: !pl.grounded, crouch, gait: r.gait, hands, anim: skelAnim('player'), swv: r.swv || (r.swv = {}) });
     skelDraw(r, pose); skelMarkAtPalm(handMesh, pose, hands.mark);
   }
   skel.mate.g.visible = P.mateOn;
@@ -263,7 +302,7 @@ function drawSkeletons(pp, pyaw) {
     const hands = skelHands('mate', m.x, m.z, yaw, hasBall ? mateHand.position : null, 1, null);
     mateHand.visible = hasBall;
     skelGait(r, m.x, m.z, H);
-    const pose = skelPose({ x: m.x, feetY: m.y - FEET, z: m.z, yaw, H, W, vx: mate.vx, vz: mate.vz, air: mate.jy > 0, crouch: 0, gait: r.gait, hands, anim: skelAnim('mate') });
+    const pose = skelPose({ x: m.x, feetY: m.y - FEET, z: m.z, yaw, H, W, vx: mate.vx, vz: mate.vz, air: mate.jy > 0, crouch: 0, gait: r.gait, hands, anim: skelAnim('mate'), swv: r.swv || (r.swv = {}) });
     skelDraw(r, pose); skelMarkAtPalm(mateHand, pose, hands.mark);
   }
   skel.def.g.visible = def.on;
@@ -274,7 +313,7 @@ function drawSkeletons(pp, pyaw) {
     const hands = skelHands('def', g.x, g.z, yaw, null, 1, extra);
     defHand.visible = false;
     skelGait(r, g.x, g.z, H);
-    skelDraw(r, skelPose({ x: g.x, feetY: g.y, z: g.z, yaw, H, W, vx: def.vx, vz: def.vz, air: !def.grounded, crouch: def.stance === 'square' ? 0.04 : 0, gait: r.gait, hands, anim: skelAnim('def') }));
+    skelDraw(r, skelPose({ x: g.x, feetY: g.y, z: g.z, yaw, H, W, vx: def.vx, vz: def.vz, air: !def.grounded, crouch: def.stance === 'square' ? 0.04 : 0, gait: r.gait, hands, anim: skelAnim('def'), swv: r.swv || (r.swv = {}) }));
   }
 }
 skelApplyView();

@@ -778,3 +778,19 @@ The ball's dribble anchors are metres for a 1.9 m player scaled by `plScale()` (
 **Dribble height per state (CJ, 14 Dec).** Measured in live entries: the ball's centre at the hand was 0.50 H in the jog dribble but 0.39 H in the control (guarded) dribble, 0.37 H in protect and 0.31 H in a crossover carry, so over a whole dribble the ball averaged knee height (0.22 to 0.30 H) on every build. CJ chose normal height for every state for now: `controlDribbleHeight` 0.9, `protectHeight` 0.9, `moveLow` 0.75 m (were 0.75, 0.7, 0.6), about 0.46 H at 1.9 m, scaled with the body. This is a gameplay change (a higher ball is easier to poke; the regression baseline moved). `check:dribblescale` now also tests the protect, guarded and sprint dribbles. **Parked, possible later split:** a lower guarded or protect dribble with its own stance (knees bent, body lowered as the player walks up to a defender), as a real player does. It needs its own animation, not just a lower ball and a stretched arm.
 
 **Hand changes (issue 235).** On a crossover the ball hand changes side when the ball is pushed, and the drawn hand target jumped across the body in one frame (35 to 50 m/s). The drawn dribble hand is now slew-limited (`dribbleHandSpeed`, 11 m/s for a 1.9 m player, scaled with height, slider, 0 = off): a hand change sweeps across in about 0.1 s. Found by the reviewer: limiting only the hand marker moved the snap to the arm (the arm that takes the ball jumped onto the marker, wrist 25 to 46 m/s), so `skelPose` also slew-limits both arms' targets (state kept every frame, limit on only while dribbling, so a dribble starts from the pose before it); a hand riding the ball never needs more than the ball's speed, so contact holds (palm gap under 4 cm). `check:dribblescale` now measures palm and wrist speed per frame (limit scales with height) in protect, guard (hand changes), sprint, catch-run and cut, max 14 m/s. Animation only.
+
+## The shooting hand and off-hand shots (plan, not built)
+
+**Built (jump shot):** every primary jump shot is shot from the shooting hand, `P.shootHand` (+1 right, the default; -1 left; a slider in the shot
+folder of the H panel), whichever hand was dribbling. The dribble hand only decides where the ball starts the gather; the ball is carried across to the
+shooting pocket along the shot's own path with no step, and the hand that holds the ball marker changes over 0.14 s. A per-player hand (a build attribute,
+so a left-hander can be a build) is the next step: `shootHand` would come from the build and the sliders would only set the default. The guide hand follows
+the shooting hand (the reference is mirrored for a left-hander).
+
+**Planned, off-hand cases (not built; each its own animation with its own reference):**
+- Layups and finger rolls off the weak side: the shooting hand stays the near hand to the rim (inside hand) and not always the strong one. A layup from the
+  right side is shot right-handed, from the left side left-handed: the rule is the side of the rim, then `shootHand` for a layup from the middle.
+- Floaters and runners: the strong hand, from either side; the off hand is the guide.
+- Dunks: either hand, by the side of approach; two-handed dunks later.
+- Catch-and-shoot: the ball comes into the shooting hand's pocket (the gather above), with no dribble.
+- Each needs a capture of that hand and a `LOCK` row in `shot-live.js`; until then `finishing.js` keeps `stance.hand` for layups and dunks.

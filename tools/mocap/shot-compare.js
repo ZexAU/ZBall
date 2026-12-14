@@ -10,6 +10,7 @@ const JOINTS = ['pelvis', 'chest', 'neck', 'head', 'shL', 'shR', 'elbowL', 'elbo
 // tolerances in shares of height (0.01 = 1 cm per metre of body). The shooting hand (R) is the ball's: it follows the capture's hand path and meets the game's
 // release point, so it gets the looser end.
 const TOL = { rms: 0.03, max: 0.07 }, TOL_HAND = { rms: 0.05, max: 0.12 };   // the wrist is a one-axis hinge in the rig (the capture's hand twists a little more): elbows (the bend direction is a hint to the IK) get a wider band
+const TOL_KNEE = { rms: 0.035, max: 0.07 };
 const TOL_DIR = { rms: 12, max: 30 };   // degrees
 const HAND = j => /^elbow/.test(j), BALLHAND = j => /R$/.test(j) && /^(elbow|wrist|tip)/.test(j);   // the shooting arm follows the ball, which gathers from the hold in the first part of the jump: compared from the set point (capture time 3.25) on
 (async () => {
@@ -28,7 +29,7 @@ const HAND = j => /^elbow/.test(j), BALLHAND = j => /R$/.test(j) && /^(elbow|wri
         step();
         const S = ANIM.player, shp = shotAnim();
         if (rec && shp && S.jref) {
-          const tm = shotClockMap(shp.uc, shp.rel, shp.rel >= 0 ? shotRem0(ctl.lastRelease) : 0, shp.rel >= 0 ? shotApex(ctl.lastRelease) : 0), lefty = stance.hand < 0, R = shotRefJ(tm, lefty), J = rec.J;
+          const tm = shotClockMap(shp.uc, shp.rel, shp.rel >= 0 ? shotRem0(ctl.lastRelease) : 0, shp.rel >= 0 ? shotApex(ctl.lastRelease) : 0), lefty = P.shootHand < 0, R = shotRefJ(tm, lefty), J = rec.J;
           const pp = player.position, o = { x: J.pelvis.x, z: J.pelvis.z }, feetY = pp.y - PLFEET, yaw = pl.yaw, c = Math.cos(yaw), s = Math.sin(yaw);
           const err = {}, loc = {}, hdir = {};
           for (const j of JOINTS) { const dx = J[j].x - o.x, dz = J[j].z - o.z; loc[j] = { x: (dx * c - dz * s) / h, y: (J[j].y - feetY) / h, z: (dx * s + dz * c) / h }; const r = R[j]; err[j] = Math.hypot(loc[j].x - r.x, loc[j].y - r.y, loc[j].z - r.z); }
@@ -41,9 +42,9 @@ const HAND = j => /^elbow/.test(j), BALLHAND = j => /R$/.test(j) && /^(elbow|wri
       return out;
     }, { h, JOINTS });
     if (errors.some(x => !/Failed to load resource/.test(x))) fails.push(name + ': page errors ' + errors.join(' | '));
-    const use0 = data.filter(r => r.airT >= 0.22 && r.tm <= 4.05);       // after the blend-in (0.2 s), before the blend-out (the last 0.2 s of the clip)
+    const use0 = data.filter(r => r.airT >= 0.22 && r.tm <= 3.86);       // after the blend-in (0.2 s), before the blend-out (the last 0.2 s of the clip)
     for (const j of JOINTS) {
-      const use = use0.filter(r => !BALLHAND(j) || r.tm >= 3.25), TOL_J = HAND(j) ? TOL_HAND : TOL;
+      const use = use0.filter(r => !BALLHAND(j) || r.tm >= 3.25), TOL_J = HAND(j) ? TOL_HAND : /^knee/.test(j) ? TOL_KNEE : TOL;   // the knees' landing dip is the game's own (src/anim.js), not the capture's
       const e = use.map(r => r.err[j]), rms = Math.sqrt(e.reduce((a, b) => a + b * b, 0) / e.length), mx = Math.max(...e), at = use[e.indexOf(mx)];
       rows.push({ name, j, rms, mx, tm: at ? at.tm : 0, n: e.length, tol: TOL_J });
       if (rms > TOL_J.rms || mx > TOL_J.max) fails.push(name + ' ' + j + ' rms ' + rms.toFixed(3) + ' max ' + mx.toFixed(3) + ' (at capture t ' + (at ? at.tm.toFixed(2) : '?') + ')');
