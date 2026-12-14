@@ -174,7 +174,7 @@ function statsSave(games) {
 function statsClear() { STATS.mem = []; try { localStorage.removeItem(STATS_KEY); } catch (e) { /* no storage */ } }
 // From src/rules.js rulesFinal: the final horn. The browser keeps the game (the sim reads statsRecord() itself).
 function statsGameOver() {
-  if (!STATS.persist) return;
+  if (!STATS.persist || (typeof gameMenu !== 'undefined' && gameMenu.backdrop)) return;   // the menu's background game is not a real game
   const online = typeof net !== 'undefined' && net.role && net.role !== 'off', watching = typeof watch !== 'undefined' && watch.on;
   const rec = statsRecord({ source: watching ? 'watch' : online ? 'online' : 'browser', at: new Date().toISOString(), id: 'b' + Date.now().toString(36) + (STATS.seq++).toString(36) });
   if (!watching && rec.teams.away.iq !== null) rec.tags.difficulty = rec.teams.away.iqLevel;

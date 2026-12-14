@@ -18,7 +18,7 @@ action, your input decides what you attempt, every feel value a slider, inputs r
 Everything starts from the main menu (`src/menu.js`). **`docs/menu-spec.md` and `docs/menu-spec-play.md` are the approved source of truth for
 every menu** (approved by CJ, 14 Dec): where this list and the spec differ, the spec wins; update the spec in the same PR as any
 menu change (or say "no spec change" in the PR body). Short version: Play (Quick Game, Practice) is offline only and never offers a
-friend; Watch Bots is its own entry; online lives in Multiplayer; every slot (Blue 1/2, Red 1/2) is a row.
+friend; there is no Watch Bots menu entry (a bot game plays behind the main menu, Select/Tab steps into it, watch settings live in the watch pause menu); online lives in Multiplayer; every slot (Blue 1/2, Red 1/2) is a row.
 - **Free play:** sandbox, no rules; you, an optional teammate bot, an optional defender. Tuning sliders live here.
 - **Versus bots:** **1v1** or **2v2** with the rules on (half or full court, score, shot clock, fouls). In 1v1 there is
   **no teammate**. In 2v2 you have **one teammate and two opponents**: always offer two opponent slots.
