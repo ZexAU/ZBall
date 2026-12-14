@@ -28,38 +28,35 @@ for (const ctx of R.MENU_CONTEXTS) for (const slot of R.SLOT_IDS) {
 for (const ctx of R.MENU_CONTEXTS) if (!ctx.startsWith('lobby') && R.menuState(ctx, 'friend', 1) !== '-') fail(ctx + ' allows Friend / Open / room codes outside a lobby');
 if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1) !== 'Y') fail('their possessions must be a 1v1 option');
 
-// 2. the rows the menu builds
-const EXPECT = {   // the model row ids each context's flow must show, expanded to the ids menu.js tags its rows with
-  rules: ['rules'], botLevel: ['botLevel'], skip: ['skip'], speed: ['speed'], myPlayer: ['myPlayer'], teamSize: ['teamSize'],
-};
+// 2. the screens the menu builds
 (async () => {
   const browser = await launch(), { page, errors } = await open(await browser.newContext(), ROOT, { freeze: true });
   const cases = [['versus', '1v1'], ['versus', '2v2'], ['free', '1v1'], ['watch', '1v1'], ['watch', '2v2']];
+  const OFFLINE_BAD = /friend|online|room code|\bhost\b|\bopen\b/i;
   for (const [type, format] of cases) {
-    const r = await page.evaluate(([t, f]) => window.__menu.rowsFor(t, f), [type, format]);
-    const tag = type + ' ' + format + ' (' + r.ctx + ')';
-    const rows = [].concat(...Object.values(r.screens)), mids = rows.map(x => x.mid).filter(Boolean);
-    const want = R.setupRowIds(r.ctx, r.size);
-    // every model row the matrix allows is on a screen; none it forbids is
-    for (const id of want) if (!mids.includes(id)) fail(tag + ': the matrix has ' + id + ' but no screen shows it');
-    for (const m of new Set(mids)) if (!want.includes(m)) fail(tag + ': a row tagged ' + m + ' is shown but the matrix says it is not here');
-    // each seat once, and only the seats this context has
-    const seats = mids.filter(m => m.startsWith('slot:')), slots = R.slotsOf(r.ctx, r.size).map(s => 'slot:' + s);
-    if (seats.length !== slots.length || slots.some(s => seats.filter(x => x === s).length !== 1)) fail(tag + ': seats shown ' + seats.join(',') + ', expected ' + slots.join(','));
-    // no friend, host, room or online wording on any offline Play screen
-    for (const x of rows) if (/friend|online|room code|\bhost\b|\bopen\b/i.test([x.label, x.val, ...(x.opts || [])].join(' '))) fail(tag + ': offline row "' + x.label + '" mentions ' + (x.opts || [x.val]).join('/'));
-    // the steps: Practice has no rules to set
-    if (type === 'free' && r.steps.includes('Rules')) fail(tag + ': Practice has a Rules step');
-    if (type !== 'free' && !r.steps.includes('Rules')) fail(tag + ': no Rules step');
-    // Quick Game 1v1 has no teammate row of any kind
-    if (r.size === 1 && type === 'versus' && rows.some(x => /teammate/i.test(x.label))) fail(tag + ': a 1v1 game shows a teammate row');
-    console.log((failed ? '' : 'ok   ') + tag + ': ' + mids.filter((m, i) => mids.indexOf(m) === i).join(' '));
+    const r = await page.evaluate(([t, f]) => window.__menu.model(t, f), [type, format]);
+    const tag = type + ' ' + format;
+    if (type === 'free') { if (r.m) fail(tag + ': Practice has a side-select model'); continue; }
+    const m = r.m, ctx = m.ctx, size = m.size;
+    const want = R.slotsOf(ctx, size), got = m.boxes.map(b => b.slot);
+    if (want.join() !== got.join()) fail(tag + ': boxes ' + got.join() + ', the matrix says ' + want.join());
+    if (type === 'versus' && size === 1 && got.some(s => s === 'b2' || s === 'r2')) fail(tag + ': a 1v1 shows a second seat');
+    if (type === 'versus' && size === 2 && got.length !== 4) fail(tag + ': 2v2 must show four seats');
+    const ids = m.pills.map(p => p.id);
+    for (const [id, row] of [['rules', 'rules'], ['speed', 'speed']]) if ((R.menuState(ctx, row, size) !== '-') !== ids.includes(id)) fail(tag + ': pill ' + id + ' disagrees with the matrix');
+    if (m.roster !== (R.menuState(ctx, 'myPlayer', size) !== '-')) fail(tag + ': roster pick disagrees with the matrix (bots have their own builds)');
+    if (m.token !== (type !== 'watch')) fail(tag + ': human token only when someone plays');
+    for (const b of m.boxes) if (OFFLINE_BAD.test(b.occupant + ' ' + b.player)) fail(tag + ': box ' + b.slot + ' says ' + b.occupant);
+    for (const l of [...r.hub, ...r.quickSub, ...r.rules]) if (OFFLINE_BAD.test(l)) fail(tag + ': an offline row mentions online: ' + l);
+    if (r.hub.some(l => /watch/i.test(l))) fail('Play has a Watch entry (watching is its own mode)');
+    console.log((failed ? '' : 'ok   ') + tag + ' (' + ctx + '): seats ' + got.join(' ') + ', pills ' + ids.join(' '));
   }
-  // the main menu: online is its own entry, with hosting and joining under it
-  const r = await page.evaluate(() => window.__menu.rowsFor('versus', '1v1'));
-  if (!r.title.some(x => x.label === 'Multiplayer')) fail('the main menu has no Multiplayer entry');
-  if (r.title.some(x => /join a friend/i.test(x.label))) fail('the main menu still has "Join a friend\'s game"');
-  if (!r.multiplayer.some(x => x.label === 'Host a game') || !r.multiplayer.some(x => x.label === 'Join a game')) fail('Multiplayer lacks Host a game or Join a game');
+  const r = await page.evaluate(() => window.__menu.model('versus', '1v1'));
+  const t = r.title.join('|');
+  for (const need of ['Play', 'Multiplayer', 'Watch Bots']) if (!r.title.some(l => l.startsWith(need))) fail('the main menu has no ' + need);
+  if (/join a friend/i.test(t)) fail('the main menu still has "Join a friend\'s game"');
+  if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Join a game'))) fail('Multiplayer lacks Host a game or Join a game');
+  if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
   console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');

@@ -212,65 +212,8 @@ function setupFix() {
   }
 }
 setupFix();
-const playSteps = () => setup.type === 'free' ? ['Players', 'Builds', 'Ready'] : ['Players', 'Builds', 'Rules', 'Ready'];
-const STEP_DESC = { Players: 'who plays', Builds: 'your build and the bots', Rules: 'court, clocks and fouls', Ready: 'check it and tip off' };
-const stepHead = name => () => { const s = playSteps(); return 'Play  ›  step ' + (s.indexOf(name) + 1) + ' of ' + s.length + '  ·  ' + name; };
-const stepRow = (name, sub, val) => ({ label: 'Next: ' + name, name, head: stepHead(name), val: val || (() => '›'), sub,
-  desc: () => { const s = playSteps(); return 'Step ' + (s.indexOf(name) + 1) + ' of ' + s.length + ': ' + STEP_DESC[name] + '.'; } });
-// the step after this one: Practice has no rules to set
-const nextStep = (after, subs) => { const s = playSteps(), name = s[s.indexOf(after) + 1]; return stepRow(name, subs[name]); };
-
-// One row per seat. A seat with one possible occupant is a read-out; a seat with a choice is a row. Friend and Open are
-// lobby-only (menurules.js), so no offline screen can offer them.
-const slotRows = () => {
-  const ctx = setupCtx(), practice = ctx === 'practice';
-  const rowFor = s => {
-    const opts = slotOptions(ctx, s), label = practice ? ({ b1: 'You', b2: 'Teammate', r1: 'Defender' })[s] : SLOT_NAMES[s];
-    const occ = () => occupantLabel(ctx, s, setup.slots[s]);
-    const desc = () => ({
-      b1: () => setup.type === 'watch' ? 'A bot plays this player while you watch.' : 'You, on the pad or the keyboard.',
-      b2: () => setup.slots.b2 === 'none' ? 'Just you on your side.' : practice ? 'A teammate to pass to who passes back.' : setup.type === 'watch' ? 'A bot plays your side\'s second player.' : 'A bot plays your teammate: it dribbles, shoots, passes and defends.',
-      r1: () => practice ? (setup.slots.r1 === 'none' ? 'No defender: practise on your own.' : 'One defender guards whoever has the ball. Its build is on the Builds screen.') : 'A bot plays red: you attack, then defend its possessions.',
-      r2: () => 'A bot plays red\'s second player.',
-    })[s]();
-    if (opts.length > 1) return { mid: 'slot:' + s, label, get: () => setup.slots[s], opts: opts.map(o => [o, occupantLabel(ctx, s, o)]), set: v => { setup.slots[s] = v; setupFix(); }, desc };
-    return { mid: 'slot:' + s, label, info: true, val: () => occ() + (setup.slots[s] === 'bot' && !practice ? '  ·  ' + diffName() : ''), desc };
-  };
-  const here = slotsOf(ctx, setupSize()), out = [];
-  const team = (name, ids) => { const rs = ids.filter(s => here.includes(s)).map(rowFor); if (rs.length) out.push({ section: name }, ...rs); };
-  team(practice ? 'Your side' : 'Blue team', ['b1', 'b2']);
-  team(practice ? 'Other side' : 'Red team', ['r1', 'r2']);
-  return out;
-};
-
-// STEP 1: who plays
-const playersStep = () => [
-  { section: 'Game' },
-  { label: 'Game', get: () => setup.type, opts: [['versus', 'Versus bots'], ['free', 'Free play'], ['watch', 'Watch bots']], set: v => { setup.type = v; setupFix(); }, rebuild: true,
-    desc: () => ({ versus: 'A real game: score, clocks and rules, against bots.', free: 'Practise anything, anywhere: no clock, no score to chase.', watch: 'Sit back: a bot plays every player and the camera follows the ball.' })[setup.type] },
-  ...(menuOn('teamSize') ? [{ mid: 'teamSize', label: 'Team size', get: () => setup.format, opts: [['1v1', '1v1'], ['2v2', '2v2']], set: v => { setup.format = v; setupFix(); }, rebuild: true, off: () => !has2v2(),
-    offWhy: 'Coming soon. ', desc: () => setup.format === '2v2' ? 'Two a side: you, a teammate, and two red players.' : 'One on one.' }] : []),
-  ...slotRows(),
-  stepRow('Builds', () => buildsRows(true)),
-];
-
-// STEP 2 (and the pause menu's Builds): your player and the bots. A row that is impossible in the setup's context is not shown.
-const buildsRows = flow => {
-  const on = row => !flow || menuOn(row), out = [];
-  if (on('myPlayer')) out.push({ section: 'Your player' }, tagged('myPlayer', menuRow('Player build')), tagged('myPlayer', menuRow('Overall')), ...categoryRows().map(r => tagged('myPlayer', r)));
-  if (!flow) out.push({ section: 'Opponent bot' }, menuRow('Bot style'), menuRow('Difficulty'), menuRow('Basketball IQ'), { section: 'Defender' }, menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots'));
-  else {
-    const practice = setup.type === 'free', noDef = () => setup.slots.r1 === 'none', why = 'Turn the defender on in Players to use this. ';
-    if (!practice && on('botLevel')) out.push({ section: setup.type === 'watch' ? 'Bots' : 'Opponent bots' }, tagged('botLevel', menuRow('Bot style')), tagged('botLevel', menuRow('Difficulty')), tagged('botLevel', menuRow('Basketball IQ')));
-    if (on('botLevel')) out.push({ section: practice ? 'Defender' : 'Bot bodies' },
-      tagged('botLevel', Object.assign({}, menuRow('Defender build'), { label: practice ? 'Defender build' : 'Opponent build', off: practice ? noDef : () => false, offWhy: why })),
-      tagged('botLevel', Object.assign({}, menuRow('Jumps at shots'), { off: practice ? noDef : () => false, offWhy: why })));
-    out.push(nextStep('Builds', { Rules: () => rulesRows(true), Ready: readyRows }));
-  }
-  return out;
-};
-
-// STEP 3 (and the pause menu's Rules). Practice has no rules, so its flow skips this step.
+// The rules rows: the pause menu's live ones (flow false) and the Rules pill's draft ones (flow true). Only contexts the table
+// allows show them (Practice has no rules), and Their possessions only in a 1v1.
 const rulesRows = flow => {
   if (!flow) return [{ section: 'Rules' }, menuRow('Rules'), menuRow('Game length'), menuRow('Shot clock'), menuRow('Fouls'), menuRow('Pause after a make'), menuRow('Opponent\'s ball')];
   const out = [{ section: 'Rules' },
@@ -278,24 +221,11 @@ const rulesRows = flow => {
       desc: () => ({ half: 'One basket. Check the ball at the top after every make and turnover.', full: 'Both baskets, inbounds after makes and turnovers.' })[setup.court] },
     ...['Game length', 'Shot clock', 'Fouls', 'Pause after a make'].map(l => tagged('rules', withOff(l, () => false)))];
   if (menuOn('skip')) out.push(tagged('skip', withOff('Opponent\'s ball', () => false)));
-  if (menuOn('speed')) out.push({ mid: 'speed', label: 'Speed', get: () => setup.speed, opts: [[1, '1x'], [2, '2x'], [4, '4x']], set: v => { setup.speed = v; }, desc: () => 'How fast the game runs while you watch.' });
-  out.push(nextStep('Rules', { Ready: readyRows }));
   return out;
 };
-
-// STEP 4: the summary, and the button
-const startLabel = () => setup.type === 'watch' ? 'Start watching' : setup.type === 'free' ? 'Start practice' : 'Start game';
-const teamsText = () => { const s = setup.slots, who = o => o === 'you' ? 'You' : o === 'bot' ? 'Bot' : null, side = ids => ids.map(i => who(s[i])).filter(Boolean).join(' + ') || 'nobody';
-  return setup.type === 'free' ? 'You' + (s.b2 === 'bot' ? ' + passing teammate' : '') + (s.r1 === 'bot' ? ', defender on' : ', no defender') : side(setupSize() === 2 ? ['b1', 'b2'] : ['b1']) + ' vs ' + side(setupSize() === 2 ? ['r1', 'r2'] : ['r1']); };
-const readyRows = () => [
-  { section: 'Ready' },
-  { label: startLabel(), focus: true, action: () => setupStart(), desc: () => 'Tip off. Options or O opens the pause menu in the game.' },
-  { info: true, label: 'Game', val: () => setup.type === 'watch' ? 'Watch bots · ' + setup.format : setup.type === 'free' ? 'Free play' : 'Versus · ' + setup.format, off: () => true, desc: () => 'From Players.' },
-  { info: true, label: 'Teams', val: teamsText, desc: () => 'From Players.' },
-  ...(menuOn('rules') ? [{ info: true, label: 'Court', val: courtName, off: () => true, desc: () => 'From Rules.' }] : []),
-  ...(menuOn('myPlayer') ? [{ info: true, label: 'You', val: () => 'Overall ' + overallText(), off: () => true, desc: () => 'From Builds.' }] : []),
-  ...(menuOn('botLevel') && setup.type !== 'free' ? [{ info: true, label: 'Opponent', val: diffName, off: () => true, desc: () => 'From Builds.' }] : []),
-];
+// the pause menu's Builds screen: your player, the opponent bot and the defender (live)
+const buildsRows = () => [{ section: 'Your player' }, menuRow('Player build'), menuRow('Overall'), ...categoryRows(),
+  { section: 'Opponent bot' }, menuRow('Bot style'), menuRow('Difficulty'), menuRow('Basketball IQ'), { section: 'Defender' }, menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots')];
 
 // apply the flow's picks to the engine, then play. The slots say who is in the game; the engine's switches (the teammate,
 // the defender, team size, watching) follow from them.
@@ -353,11 +283,11 @@ const toolsRows = () => [
 // the two roots
 const TITLE_ROOT = () => [
   { section: 'Play' },
-  { label: 'Play', val: () => (setup.type === 'watch' ? 'Watch bots' : setup.type === 'free' ? 'Free play' : setup.format + ' ' + courtName().toLowerCase()) + '  ›', head: stepHead('Players'), name: 'Players',
-    desc: () => 'Pick the players, builds and rules, then tip off. A few short steps; Circle goes back one.', sub: playersStep },
+  { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows, desc: () => 'Quick Game against bots, or Practice. Offline.' },
   { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows, desc: () => 'Play online with a friend: host a room or join one.' },
+  watchRow(),
   { section: 'Yours' },
-  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: () => buildsRows(false), desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
+  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: () => buildsRows(), desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
   { label: 'Stats', val: () => typeof statsOpen === 'function' ? '›' : 'Soon', off: () => typeof statsOpen !== 'function', offWhy: 'Coming soon. ', action: () => gameMenu.viaStats(), desc: () => 'Shot charts and numbers from your games.' },
   { section: 'Game' },
   { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
@@ -367,7 +297,7 @@ const PAUSE_ROOT = () => [
   { section: 'Game' },
   menuRow('Resume'), menuRow('New game'),
   { label: 'Players', val: () => (twoOn() ? '2v2' : P.mateOn ? '1v1 + mate' : '1v1') + (watch.on ? ' · watching' : '') + '  ›', sub: livePlayersRows, desc: () => 'Team size, watching bots and online play.' },
-  { label: 'Builds', val: () => 'Overall ' + overallText() + '  ›', sub: () => buildsRows(false), desc: () => 'Your build and ratings, the bot and the defender.' },
+  { label: 'Builds', val: () => 'Overall ' + overallText() + '  ›', sub: () => buildsRows(), desc: () => 'Your build and ratings, the bot and the defender.' },
   { label: 'Rules', val: () => RULE_MODES[P.rulesMode] + '  ›', sub: () => rulesRows(false), desc: () => 'Court, clocks, fouls and pauses.' },
   { section: 'More' },
   { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
@@ -382,10 +312,10 @@ const gameMenu = (() => {
     '<footer><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span class="bk"><i>○</i> <em>back / close</em></span></footer></div>';
   document.body.appendChild(el);
   const list = el.querySelector('ul'), descEl = el.querySelector('.desc');
-  const head = el.querySelector('header b'), headSub = el.querySelector('header span'), backKey = el.querySelector('footer em'), backWrap = el.querySelector('footer .bk');
+  const head = el.querySelector('header b'), headSub = el.querySelector('header span'), foot = el.querySelector('footer'), footDefault = foot.innerHTML;
   // title: the main menu is showing (and the Play flow under it). Otherwise the pause menu.
   let title = false, open = false, frozenRs = null;
-  let rows = [], items = [], sel = 0, rootSel = 0;
+  let rows = [], items = [], sel = 0, rootSel = 0, cust = null;   // cust: a custom screen (src/menuplay.js) draws itself instead of rows
   const subs = [];                              // the screens you are in, innermost last: { rows, items, sel, row }
   const seenPad = {};
   const optsOf = r => typeof r.opts === 'function' ? r.opts() : r.opts;
@@ -399,7 +329,10 @@ const gameMenu = (() => {
     return [{ section: () => here + (r.crumb ? '  ·  ' + r.crumb() : '') }, { label: '‹ Back', action: leaveSub, desc: () => 'Back to ' + (subs.length > 1 ? subs[subs.length - 2].row.name || subs[subs.length - 2].row.label : title ? 'the main menu' : 'the pause menu') + '.' }].concat(base);
   };
   function enterSub(r) {
-    subs.push({ rows, items, sel, row: r });
+    subs.push({ rows, items, sel, row: r, cust });
+    if (r.pre) r.pre();
+    cust = r.custom ? r.custom() : null;
+    if (cust) { cust.setOpenRules(() => enterSub({ label: 'Rules', name: 'Rules', head: 'Rules', sub: rulesPillRows })); setRows([]); sel = 0; log('MENU', 'Opened ' + r.label); render(); return; }
     setRows(screenRows(r));
     const f = items.findIndex(x => x.focus);
     sel = f >= 0 ? f : Math.min(1, items.length - 1);
@@ -412,22 +345,24 @@ const gameMenu = (() => {
     setRows(screenRows(subs[subs.length - 1].row));
     const k = items.findIndex(x => x.label === lab); sel = k >= 0 ? k : Math.min(sel, items.length - 1);
   }
-  function leaveSub() { if (!subs.length) return; ({ rows, items, sel } = subs.pop()); list.scrollTop = 0; render(); }
-  const back = () => subs.length ? leaveSub() : title ? null : setOpen(false);
+  function leaveSub() { if (!subs.length) return; ({ rows, items, sel, cust } = subs.pop()); list.scrollTop = 0; render(); }
+  const back = () => { if (cust && cust.back && cust.back()) return render(); subs.length ? leaveSub() : title ? null : setOpen(false); };
   const prevBtn = {}, stick = { dir: 0, next: 0 };
 
   function render() {
     el.classList.toggle('title', title); el.classList.toggle('deep', subs.length > 0);
     head.textContent = title ? 'ZBall' : 'Game menu'; headSub.textContent = title ? (subs.length ? '' : 'Pick how to play') : 'Paused';
-    backKey.textContent = subs.length ? 'back' : 'close'; backWrap.style.display = title && !subs.length ? 'none' : '';
     list.innerHTML = '';
+    foot.innerHTML = cust ? cust.legend() : footDefault;
+    if (!cust) { foot.querySelector('em').textContent = subs.length ? 'back' : 'close'; foot.querySelector('.bk').style.display = title && !subs.length ? 'none' : ''; }
+    if (cust) { cust.render(list, render); descEl.textContent = cust.desc(); return; }
     for (const r of rows) {
       const li = document.createElement('li');
       if ('section' in r) { li.className = 'sec'; li.textContent = typeof r.section === 'function' ? r.section() : r.section; list.appendChild(li); continue; }
       const i = items.indexOf(r), off = r.off && r.off();
-      li.className = (i === sel ? 'sel ' : '') + (off ? 'off ' : '') + (r.action || r.sub ? 'act' : '') + (r.num ? ' num' : '') + (r.warn && r.warn() ? ' warn' : '');
+      li.className = (i === sel ? 'sel ' : '') + (off ? 'off ' : '') + (r.action || r.sub || r.custom ? 'act' : '') + (r.num ? ' num' : '') + (r.warn && r.warn() ? ' warn' : '');
       const name = document.createElement('span'); name.className = 'name'; name.textContent = r.label; li.appendChild(name);
-      if (r.show || r.sub || r.val) {   // a read-out (with a bar when it has a fill), or a sub-menu with its summary
+      if (r.show || r.sub || r.custom || r.val) {   // a read-out (with a bar when it has a fill), or a sub-menu with its summary
         const val = document.createElement('span'); val.className = 'val ro';
         const em = document.createElement('em'); em.textContent = r.show ? r.show() : r.val ? r.val() : '›'; val.appendChild(em);
         if (r.fill) { const bar = document.createElement('i'); bar.className = 'bar'; bar.style.setProperty('--f', r.fill().toFixed(3)); em.appendChild(bar); }
@@ -455,7 +390,7 @@ const gameMenu = (() => {
   const numLog = {};
   function change(d) {
     const r = items[sel]; if (!r) return;
-    if (r.sub) { if (d > 0) enterSub(r); return; }
+    if (r.sub || r.custom) { if (d > 0) enterSub(r); return; }
     if (r.num) {
       const [lo, hi, st] = r.num, v = Math.round(Math.min(hi, Math.max(lo, r.get() + d * st)) / st) * st, nv = +v.toFixed(3);
       if (nv === r.get()) return;
@@ -474,7 +409,7 @@ const gameMenu = (() => {
   function activate() {
     const r = items[sel]; if (!r) return;
     if (r.off && r.off() && title) return;
-    if (r.sub) return enterSub(r);
+    if (r.sub || r.custom) return enterSub(r);
     if (r.action) r.action(); else if (!r.num && r.opts) change(1);
     if (open) render();
   }
@@ -483,19 +418,19 @@ const gameMenu = (() => {
     if (v && netIsGuest()) { toast('Only the host can change settings'); return; }   // online guest: no settings (net.js)
     open = v; el.classList.toggle('open', open);
     if (typeof ctxMenu === 'function') ctxMenu(open);   // the build items edit your values and the defender's, whoever has the ball (src/players.js)
-    if (open) { frozenRs = frameInput.rs || null; subs.length = 0; setRows(root()); sel = 0; list.scrollTop = 0; render(); log('MENU', 'Opened, game paused'); }
-    else { subs.length = 0; log('MENU', 'Closed, game resumed'); canvas.focus(); }
+    if (open) { frozenRs = frameInput.rs || null; subs.length = 0; cust = null; setRows(root()); sel = 0; list.scrollTop = 0; render(); log('MENU', 'Opened, game paused'); }
+    else { subs.length = 0; cust = null; log('MENU', 'Closed, game resumed'); canvas.focus(); }
   }
   // The main menu. quiet: on load, where it logs nothing (the session log and the regression baseline stay as they were).
   function showTitle(quiet) {
     if (open && !title) { open = false; if (typeof ctxMenu === 'function') ctxMenu(false); }
-    title = true; open = true; el.classList.add('open'); subs.length = 0;
+    title = true; open = true; el.classList.add('open'); subs.length = 0; cust = null;
     setRows(root()); sel = Math.min(rootSel, items.length - 1); list.scrollTop = 0; render();
     if (!quiet) log('MENU', 'Main menu');
   }
   function leaveTitle() {
     if (!title) return;
-    rootSel = subs.length ? subs[0].sel : sel; subs.length = 0;
+    rootSel = subs.length ? subs[0].sel : sel; subs.length = 0; cust = null;
     title = false; open = false; el.classList.remove('open', 'title', 'deep'); canvas.focus();
   }
   // Stats opens over the menu; closing it puts you back on the screen you left
@@ -515,6 +450,10 @@ const gameMenu = (() => {
     if (e.code === 'KeyO' && !e.repeat) { if (!title) setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
+    if (cust && k !== 'KeyH' && k !== 'KeyL') {
+      const m = { Escape: 'back', Backspace: 'back', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Enter: 'select', Space: 'select', KeyQ: 'l1', KeyE: 'r1', Tab: 'tri' }[k];
+      if (m) { if (m === 'back') back(); else { cust.key(m); render(); } e.preventDefault(); e.stopImmediatePropagation(); return; }
+    }
     if (k === 'Escape' || k === 'Backspace') back();
     else if (k === 'ArrowUp' || k === 'KeyW') move(-1);
     else if (k === 'ArrowDown' || k === 'KeyS') move(1);
@@ -537,6 +476,7 @@ const gameMenu = (() => {
       if (e.open) { if (!title) setOpen(!open); return; }
       if (!open) return;
       if (e.back) { back(); return; }
+      if (cust) { const m = e.select ? 'select' : e.tri ? 'tri' : e.l1 ? 'l1' : e.r1 ? 'r1' : null; if (m) { cust.key(m); render(); return; } }
       if (e.select) { activate(); return; }
       // d-pad or left stick: a push moves once, holding it repeats (so sliders can run)
       const x = g.axes[0] || 0, y = g.axes[1] || 0, now = performance.now(), held = n => prevBtn[n];
@@ -547,7 +487,7 @@ const gameMenu = (() => {
       return;
     }
   }
-  const step = dir => Math.abs(dir) === 2 ? move(dir / 2) : change(dir);
+  const step = dir => cust ? (cust.key(dir === -2 ? 'up' : dir === 2 ? 'down' : dir < 0 ? 'left' : 'right'), render()) : Math.abs(dir) === 2 ? move(dir / 2) : change(dir);
   // the buttons as they are, without acting on them (so the button that closes the Stats screen doesn't also act here)
   function syncPad() { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g || !g.connected) continue; for (const n in MENU_PAD) { const b = g.buttons[MENU_PAD[n]]; prevBtn[n] = !!(b && b.pressed); } return; } }
   const NEUTRAL = { x: 0, y: 0, sprint: false, protect: false, jump: false, reset: false, shoot: false, pass: false, bounce: false, lob: false };
@@ -570,14 +510,3 @@ const gameMenu = (() => {
   };
 })();
 
-// Test hook for `npm run check:menu` (tools/menu-test.js): every row of the Play flow for a given setup, as plain data.
-if (typeof window !== 'undefined') window.__menu = {
-  setup, setupFix, rowsFor(type, format) {
-    setup.type = type; setup.format = format; setupFix();
-    const plain = rows => rows.filter(r => !('section' in r)).map(r => ({ mid: r.mid || null, label: r.label, opts: r.opts ? (typeof r.opts === 'function' ? r.opts() : r.opts).map(o => o[1]) : null, val: r.val && !r.sub ? r.val() : null }));
-    const screens = { Players: playersStep(), Builds: buildsRows(true), Ready: readyRows() };
-    if (playSteps().includes('Rules')) screens.Rules = rulesRows(true);
-    const out = {}; for (const k in screens) out[k] = plain(screens[k]);
-    return { steps: playSteps(), ctx: setupCtx(), size: setupSize(), screens: out, title: plain(TITLE_ROOT()), multiplayer: plain(multiplayerRows()), slots: Object.assign({}, setup.slots) };
-  },
-};
