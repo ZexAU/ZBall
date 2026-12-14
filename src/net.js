@@ -135,6 +135,7 @@ function netRemotePad() {
   const out = { x: st.x, y: st.y, sprint: !!r.sprint, protect: !!r.protect, rs: r.rs || { x: 0, y: 0, m: 0 } };
   for (const k of NET_EDGES) out[k] = netEdge(k);
   out.reset = false;   // only the host resets the ball
+  out.noRecall = true; // and only the host recalls it (double Square in applyControl, src/control.js): an admin tool
   return out;
 }
 // HOST: the friend plays red (versus) or goes back to being your teammate. Versus takes the teammate off, puts the
