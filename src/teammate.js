@@ -27,7 +27,7 @@ function matePlanAt(t) {                          // where the plan puts the rec
 }
 // The off-ball teammate's state. src/players.js binds mate (and the body and meshes below) to whichever player is off
 // the ball on the attacking team; at load it is the home teammate's.
-const newMate = (x = 4, z = -2) => ({ x, z, vx: 0, vz: 0, yaw: Math.PI, px: x, pz: z, pyaw: Math.PI, wx: x, wz: z, wait: 1, cooldown: 0, callT: -1, receiving: false });
+const newMate = (x = 4, z = -2) => ({ x, z, vx: 0, vz: 0, yaw: Math.PI, px: x, pz: z, pyaw: Math.PI, wx: x, wz: z, wait: 1, cooldown: 0, callT: -1, receiving: false, jy: 0, jvy: 0, jb: 0 });
 let mate = newMate();
 // An off-ball body's meshes: a capsule with a nose, the ring under it, and the hand that catches.
 function mateMeshes(colour, handMat, head) {
@@ -42,7 +42,7 @@ function mateMeshes(colour, handMat, head) {
   return { mateGroup, mateRing, mateHand };
 }
 let { mateGroup, mateRing, mateHand } = mateMeshes(TEAM_BODY.home, handMesh.material, HEAD_SHADE.home[1]);
-const matePos = () => ({ x: mate.x, y: FEET, z: mate.z });     // same body as the player: centre sits FEET above the floor
+const matePos = () => ({ x: mate.x, y: FEET + mate.jy, z: mate.z });     // same body as the player: centre sits FEET above the floor
 // BODY: a kinematic capsule with its own character controller, in the player group, so you, the defender and the
 // teammate cannot walk through each other. mate.x / mate.z stay the source of truth (a teleport just moves the body).
 let mateBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(mate.x, FEET, mate.z));
@@ -131,7 +131,7 @@ function stepMate(dt) {
 function mateMove(dt) {
   if (!mate.receiving) { contactWant('mate', mate.vx, mate.vz); const c = contactVel('mate', mate.vx, mate.vz); mate.vx = c.vx; mate.vz = c.vz; }   // src/contact.js
   const t = mateBody.translation();
-  if (Math.abs(t.x - mate.x) > 1e-6 || Math.abs(t.z - mate.z) > 1e-6) { mateBody.setTranslation({ x: mate.x, y: FEET, z: mate.z }, true); }
+  if (Math.abs(t.x - mate.x) > 1e-6 || Math.abs(t.z - mate.z) > 1e-6) { mateBody.setTranslation({ x: mate.x, y: FEET + mate.jy, z: mate.z }, true); }
   mateCC.computeColliderMovement(mateCol, { x: mate.vx * dt, y: 0, z: mate.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
   const m = { ...mateCC.computedMovement() };
   { const pn = playerBody.nextTranslation(), ox = mate.x + m.x - pn.x, oz = mate.z + m.z - pn.z, od = Math.hypot(ox, oz), minD = 2 * PR + 0.01;
@@ -142,7 +142,7 @@ function mateMove(dt) {
   if (!mate.receiving) { const c = contactKeep('mate', mate.vx, mate.vz); mate.vx = c.vx; mate.vz = c.vz; }   // src/contact.js
   mate.x = Math.min(Math.max(mate.x + mate.vx * dt, -WALL_X + 0.5), WALL_X - 0.5);
   mate.z = Math.min(Math.max(mate.z + mate.vz * dt, -WALL_Z + 0.5), WALL_Z - 0.5);
-  mateBody.setNextKinematicTranslation({ x: mate.x, y: FEET, z: mate.z });
+  mateBody.setNextKinematicTranslation({ x: mate.x, y: FEET + mate.jy, z: mate.z });
 }
 // LOOSE BALL vs the teammate's body: a capsule from the feet up, bounced with the same rule as the defender's body
 // (bounce bumpBounce relative to the moving body, never driving a floor ball into the floor). A ball in the hands zone
@@ -150,7 +150,7 @@ function mateMove(dt) {
 function mateBallContact() {
   if (ctl.state !== 'free' || mouse.drag || !P.mateOn) return;
   if (mate.threwT !== undefined && simTime - mate.threwT < 0.15) return;   // the ball the teammate just threw leaves their hands, not their body
-  const b = ballBody.translation(), r = P.ballRadius, y0 = PR, y1 = Math.max(y0, bodySize(CTX.off).h - PR);   // as tall as their build
+  const b = ballBody.translation(), r = P.ballRadius, y0 = PR + mate.jy, y1 = Math.max(y0, bodySize(CTX.off).h - PR + mate.jy);   // as tall as their build
   const c = { x: mate.x, y: Math.min(Math.max(b.y, y0), y1), z: mate.z };
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
   if (d >= minD) return;
@@ -299,9 +299,10 @@ const offPadIn = () => twoOn() && (CTX.off.ctrl === 'pad' || CTX.off.ctrl === 'r
 // The left stick moves them (R2 sprints), Square calls for the ball: the ball handler's bot hears it (src/bot.js).
 function offPadStep(dt, inp) {
   const s = helpStick(inp), top = inp.sprint ? P.sprintSpeed : P.jogSpeed;
-  const tx = s.m > 0.05 ? s.x / s.m * top * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * top * s.m : 0, k = 1 - Math.exp(-10 * dt);
+  const tx = s.m > 0.05 ? s.x / s.m * top * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * top * s.m : 0, k = (1 - Math.exp(-10 * dt)) * (mate.jy > 0 ? P.airControl : 1);   // in the air the stick steers a little (airControl), like your own jump
   mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
   if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
+  hopStep(mate, inp.jump, P.jumpSpeed, dt, CTX.off.name);   // Cross: a jump, for a rebound or a block (a person off the ball used to have no jump at all)
   if (inp.pass) { inp.pass = false; if (!(mate.calledT > simTime - 1)) { mate.calledT = simTime; toast('Ball!'); log('CALL', CTX.off.name + ' called for the ball'); } }
 }
 function callForBall() {

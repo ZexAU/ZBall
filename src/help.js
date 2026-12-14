@@ -28,6 +28,24 @@ function helpStick(inp) {
   const wx = inp.x * rx + inp.y * fx, wz = inp.x * rz + inp.y * fz, m = Math.min(1, Math.hypot(wx, wz));
   return { x: wx, z: wz, m };
 }
+// A JUMP FOR A BODY THAT IS NOT THE BALL HANDLER OR ITS DEFENDER (2v2: the off-ball attacker and the help defender).
+// s is that body's state (jy: feet height above the floor, jvy: vertical speed, jb: jump buffer). They used to be
+// ground-only, so a person in those roles pressed Cross and nothing happened. Same gravity, fall multiplier and 0.12 s
+// buffer as your own jump (src/player.js); the take-off speed is the caller's (jumpSpeed off the ball, the defender's
+// vertical when helping). Returns true while in the air.
+function hopStep(s, press, takeoff, dt, who) {
+  s.jb = press ? 0.12 : Math.max(0, (s.jb || 0) - dt);
+  if (s.jb > 0 && !(s.jy > 0)) {
+    s.jb = 0; s.jvy = takeoff; s.jy = 1e-6;
+    log('PLAYER', who + ' jumps: ' + takeoff.toFixed(2) + ' m/s up (' + (takeoff * takeoff / (2 * P.gravity)).toFixed(2) + ' m)');
+  }
+  if (s.jy > 0) {
+    s.jvy -= P.gravity * (s.jvy < 0 ? P.fallMultiplier : 1) * dt;
+    s.jy += s.jvy * dt;
+    if (s.jy <= 0) { s.jy = 0; s.jvy = 0; log('PLAYER', who + ' landed'); }
+  }
+  return s.jy > 0;
+}
 function stepHelp(dt) {
   const p = CTX.help; if (!p || !twoOn()) return;
   const h = p.h, man = CTX.off;
@@ -47,8 +65,9 @@ function stepHelp(dt) {
       h.cap = cap;
       tx = s.x / s.m * sp; tz = s.z / s.m * sp;
     }
+    const air = hopStep(h, inp.jump, defTakeoff(), dt, p.name);   // Cross: a jump (a person helping had none)
     const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
-    if (el > 0) { const q = Math.min(1, P.defAccel * dt / el); h.vx += ex * q; h.vz += ez * q; }
+    if (el > 0) { const q = Math.min(1, P.defAccel * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; }
     const vs = Math.hypot(h.vx, h.vz);
     if (l2 || vs < 0.5) h.yaw = hipTurn(h.yaw, ballYaw, vs, dt);
     else { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
@@ -71,18 +90,18 @@ function stepHelp(dt) {
 // Move the body through its character controller (bodies block it), as the teammate's moves (teammate.js mateMove).
 function helpMove(p, dt) {
   const h = p.h, t = p.body.translation();
-  if (Math.abs(t.x - h.x) > 1e-6 || Math.abs(t.z - h.z) > 1e-6) p.body.setTranslation({ x: h.x, y: FEET, z: h.z }, true);
+  if (Math.abs(t.x - h.x) > 1e-6 || Math.abs(t.z - h.z) > 1e-6) p.body.setTranslation({ x: h.x, y: FEET + h.jy, z: h.z }, true);
   p.cc.computeColliderMovement(p.col, { x: h.vx * dt, y: 0, z: h.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
   const m = p.cc.computedMovement(), want = Math.hypot(h.vx, h.vz), got = Math.hypot(m.x, m.z) / dt, s = got > want + 1e-6 ? want / got : 1;
   h.vx = m.x / dt * s; h.vz = m.z / dt * s;
   h.x = Math.min(Math.max(h.x + h.vx * dt, -WALL_X + 0.5), WALL_X - 0.5);
   h.z = Math.min(Math.max(h.z + h.vz * dt, -WALL_Z + 0.5), WALL_Z - 0.5);
-  p.body.setNextKinematicTranslation({ x: h.x, y: FEET, z: h.z });
+  p.body.setNextKinematicTranslation({ x: h.x, y: FEET + h.jy, z: h.z });
 }
 // A loose ball against the help defender: within the hands it is theirs (helpSecure), otherwise it bounces off the body.
 function helpBallContact() {
   const p = CTX.help; if (!p || !twoOn() || ctl.state !== 'free' || mouse.drag) return;
-  const h = p.h, b = ballBody.translation(), r = P.ballRadius, y0 = PR, y1 = 2 * (PH + PR) - PR;
+  const h = p.h, b = ballBody.translation(), r = P.ballRadius, y0 = PR + h.jy, y1 = 2 * (PH + PR) - PR + h.jy;
   const c = { x: h.x, y: Math.min(Math.max(b.y, y0), y1), z: h.z };
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
   if (d >= minD) return;
@@ -102,7 +121,7 @@ function helpSecure() {
   if (passLeaving()) return false;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return false;
   const h = p.h, b = ballBody.translation();
-  return Math.hypot(b.x - h.x, b.z - h.z) < HELP.grab && b.y < HELP.grabHigh;
+  return Math.hypot(b.x - h.x, b.z - h.z) < HELP.grab && b.y < HELP.grabHigh + h.jy;
 }
 
 /* ---------------- drawing ---------------- */
@@ -118,12 +137,12 @@ function drawHelp(a) {
   const h = p.h, x = h.px + (h.x - h.px) * a, z = h.pz + (h.z - h.pz) * a;
   let dy = h.yaw - h.pyaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const yaw = h.pyaw + dy * a;
   const { h: H, ws: W } = bodySize(p), sc = H / (2 * (PH + PR));
-  m.defGroup.position.set(x, 0, z); m.defGroup.rotation.y = yaw;
+  m.defGroup.position.set(x, h.jy, z); m.defGroup.rotation.y = yaw;
   m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = H / 2; m.defNose.position.set(0, H * 0.737, PR); headCapFit(m.defGroup, H / 2, sc);
   m.defRing.position.set(x, 0.006, z);
   if (p.skel.g.visible) {
     const hands = { L: null, R: null };
-    skelDraw(p.skel, skelPose({ x, feetY: 0, z, yaw, H, W, vx: h.vx, vz: h.vz, air: false, crouch: 0.25, gait: p.skel.gait, hands, anim: animPose('help') }));
+    skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: 0.25, gait: p.skel.gait, hands, anim: animPose('help') }));
     skelGait(p.skel, x, z, H);
   }
 }

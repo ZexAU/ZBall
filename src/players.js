@@ -76,7 +76,7 @@ A2.f = { mate: newMate(8, -4), mesh: offMeshes(A2.colour, A2.head) }; A2.d.def.o
 H1.f = { mate: newMate(), mesh: offMeshes(H1.colour, H1.head) };
 A1.f = { mate: newMate(), mesh: offMeshes(A1.colour, A1.head) };
 const players = [H1, A1, H2, A2];
-for (const p of players) p.h = { x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, yaw: 0, pyaw: 0 };   // their state while helping (src/help.js)
+for (const p of players) p.h = { x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, yaw: 0, pyaw: 0, jy: 0, jvy: 0, jb: 0 };   // their state while helping (src/help.js)
 // The opponent each player guards, and their teammate.
 const guardOf = p => p === H1 ? A1 : p === A1 ? H1 : p === H2 ? A2 : H2;
 const mateOf = p => p === H1 ? H2 : p === H2 ? H1 : p === A1 ? A2 : A1;
@@ -131,11 +131,11 @@ function roleEnter(p, role) {
       Object.assign(D, { px: u.x, py: u.y, pz: u.z });
     } else if (role === 'off') {
       const v = M || { vx: 0, vz: 0, yaw: p.f.mate.yaw };
-      Object.assign(p.f.mate, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw, wx: u.x, wz: u.z, wait: 0.4,
+      Object.assign(p.f.mate, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw, jy: 0, jvy: 0, jb: 0, wx: u.x, wz: u.z, wait: 0.4,
         receiving: false, plan: null, callT: -1, cooldown: 0.4, holdIntent: null, calledT: -1, spot: null, pickT: -1 });
     } else {
       const v = M || { vx: 0, vz: 0, yaw: p.h.yaw };
-      Object.assign(p.h, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw });
+      Object.assign(p.h, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw, jy: 0, jvy: 0, jb: 0 });
     }
   }
   playerShow(p);
