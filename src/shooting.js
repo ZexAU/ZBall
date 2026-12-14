@@ -215,7 +215,7 @@ const shotMove = pd => { const rel = shotRefTime(pd), ramp = Math.max(0.06, Math
 // the ball relative to the body at time t of the move: from the hold anchor a to the shooting anchor b by way of the hip pocket and the set point
 function shotPath(mv, t, a, b) {
   const w = moveAt(mv, 'w', t), d = moveAt(mv, 'd', t), x = moveAt(mv, 'x', t), s = plScale(), h = stance.hand >= 0 ? 1 : -1;   // h: the shooting side (+1 right)
-  const rx = -Math.cos(pl.yaw) * h, rz = Math.sin(pl.yaw) * h, sd = (0.2 * d + 0.14 * w * (1 - x)) * s;   // the ball rides up the shooting side, close to the body: hip pocket, then in line with the shoulder
+  const rx = -Math.cos(pl.yaw) * h, rz = Math.sin(pl.yaw) * h, sd = (0.2 * d + 0.04 * w * (1 - x)) * s;   // the ball rides up the shooting side, close to the body: hip pocket, then in line with the shoulder
   return { x: a.x + (b.x - a.x) * w + rx * sd, y: a.y + (b.y - a.y) * w - 0.3 * s * d - 0.11 * s * w * (1 - x), z: a.z + (b.z - a.z) * w + rz * sd + 0.02 * s * w * (1 - x) };
 }
 function shotTimeline(pd) {
