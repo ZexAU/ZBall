@@ -103,7 +103,12 @@ function skelPose(f) {
     let rest = vadd(S, vadd(vmul(tRight, s * 0.06 * f.H), vadd(_v(0, -(k.upper + k.fore + k.hand * 0.5) * 0.97, 0), vmul(tFwd, 0.03 * f.H))));
     if (A['hand' + n]) { const w = A['handW' + n] == null ? 1 : A['handW' + n]; rest = vlerp(rest, loc(A['hand' + n]), Math.max(0, Math.min(1, w))); }
     const t = f.hands[n];
-    const T = t ? (t.w == null || t.w >= 1 ? t : vlerp(rest, t, Math.max(0, t.w))) : rest;
+    let T = t ? (t.w == null || t.w >= 1 ? t : vlerp(rest, t, Math.max(0, t.w))) : rest;
+    if (f.hands.slew) {   // carry the target there at a hand's speed instead of jumping
+      const sl = f.hands.slew, last = sl[n], lim = P.dribbleHandSpeed * f.H / 1.9 * sl.dt;
+      if (last && sl.on) { const d = vsub(T, last), dl = vlen(d); if (dl > lim && dl > 1e-9) T = vadd(last, vmul(d, lim / dl)); }
+      sl[n] = { x: T.x, y: T.y, z: T.z };
+    }
     // SHRUG: past the arm bones' length the shoulder rises and reaches toward the target, up to SKEL_SHRUG x height plus
     // whatever a lean or a crouch took off the game's shoulder, so any target the game allows is touched. Past that the
     // arm stops straight at full length, pointing at it: a hand never leaves the arm.
@@ -202,12 +207,22 @@ function skelMarkerSide(x, z, yaw, m, prefer) {
   const lat = (m.x - x) * -Math.cos(yaw) + (m.z - z) * Math.sin(yaw);
   return Math.abs(lat) < 0.04 ? (prefer > 0 ? 'R' : 'L') : lat > 0 ? 'R' : 'L';
 }
+const SKEL_SLEW = {};
 function skelHands(who, x, z, yaw, marker, prefer, extra) {
   const h = { L: null, R: null };
   if (extra) h[extra.side] = extra.p;
   if (marker) { h.mark = skelMarkerSide(x, z, yaw, marker, prefer); h[h.mark] = _v(marker.x, marker.y, marker.z); }
   const t = typeof handTargets === 'function' ? handTargets(who) : null;
   if (t) { if (t.L) h.L = t.L; if (t.R) h.R = t.R; }
+  // YOUR dribble: both arms' targets are carried at a human speed (src/skeleton.js skelPose), so the arm that takes the ball on a
+  // crossover and the arm that lets go of it never jump (P.dribbleHandSpeed)
+  if (who === 'you' && P.dribbleHandSpeed > 0) {
+    const sl = SKEL_SLEW.you || (SKEL_SLEW.you = { t: -1, L: null, R: null, dt: 0, on: false }), dt = simTime - sl.t;
+    if (dt < 0 || dt > 0.1) { sl.L = sl.R = null; sl.dt = 0; } else sl.dt = dt;
+    if (dt > 0 || sl.t < 0) sl.t = simTime;
+    sl.on = ctl.state === 'dribble' && !!marker;   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
+    h.slew = sl;
+  }
   return h;
 }
 // The palm sits a hand's half-length back from the fingertip points the old arm segments end at.

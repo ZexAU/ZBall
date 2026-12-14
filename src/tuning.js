@@ -90,6 +90,7 @@ const DEFAULTS = {
   dribbleForward: 0.35, // hand distance in front of the body
   dribbleRelease: 0.33, // share of your height: ball centre height where the hand lets go and the hand stops following the ball down (animation only)
   dribbleArmMax: 0.85,  // share of full arm length the dribble hand may reach out while following the ball down (the arm stays bent; animation only)
+  dribbleHandSpeed: 11, // m/s for a 1.9 m player: the fastest the drawn dribble hand moves (a hand change sweeps across instead of jumping; 0 = off, animation only)
   dribbleReturn: 1.08,  // how high the push makes the ball come back (1 = exactly to the hand)
   dribbleSteer: 1.0,    // how precisely each push aims the bounce at where the hand will be
   dribbleReach: 1.0,
