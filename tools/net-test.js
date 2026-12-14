@@ -141,6 +141,43 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const back2 = await H.page.evaluate(() => ({ ctrl: window.__demo.A1.ctrl, mate: window.__demo.P.mateOn }));
   console.log('   Back to teammates: red is ' + back2.ctrl + ', teammate on ' + back2.mate);
   if (back2.ctrl === 'remote' || !back2.mate) fail('leaving versus did not restore the game');
+  // 10. 2v2 ONLINE: the friend is the teammate (home 2) on their own body, bots play red. They move off the ball, get
+  //     it and dribble, and both screens bind the same matchup. Then versus in 2v2: the friend is red, a bot beside each.
+  await H.page.evaluate(() => teamSizeSet(2)); await waitSim(0.6);
+  const t2 = await H.page.evaluate(() => ({ h2: window.__demo.H2.ctrl, a1: window.__demo.A1.ctrl, a2: window.__demo.A2.ctrl, two: twoOn() }));
+  const gTwo = await G.page.evaluate(() => twoOn());
+  console.log('10. 2v2 teammates: teammate ' + t2.h2 + ', red ' + t2.a1 + ' and ' + t2.a2 + ' (2v2 on the friend\'s screen ' + gTwo + ')');
+  if (t2.h2 !== 'remote' || t2.a1 !== 'bot' || t2.a2 !== 'bot' || !t2.two || !gTwo) fail('2v2 did not give the friend the teammate');
+  const offAt = p => p.evaluate(() => { const H2 = window.__demo.H2; return H2.role === 'off' ? [H2.f.mate.x, H2.f.mate.z] : H2.role === 'att' ? [H2.body.translation().x, H2.body.translation().z] : [H2.h.x, H2.h.z]; });
+  await G.page.focus('#c');
+  const o0 = await offAt(H.page);
+  await G.page.keyboard.down('KeyW'); await waitSim(1.2); await G.page.keyboard.up('KeyW'); await waitSim(0.4);
+  const o1 = await offAt(H.page), go1 = await offAt(G.page);
+  console.log('    Friend moved off the ball ' + dist(o0, o1).toFixed(2) + ' m, friend\'s view off by ' + dist(o1, go1).toFixed(3) + ' m');
+  if (dist(o0, o1) < 0.8) fail('the friend could not move the teammate off the ball in 2v2');
+  if (dist(o1, go1) > 0.4) fail('the friend sees the 2v2 teammate somewhere else');
+  await H.page.evaluate(() => { if (CTX.off === window.__demo.H2) teamCatch('test: the friend caught it'); });
+  await waitSim(0.5);
+  const c2 = await Promise.all([H.page, G.page].map(p => p.evaluate(() => [CTX.att.id, CTX.dfn.id, CTX.off.id, CTX.help && CTX.help.id].join(' '))));
+  const d0 = await offAt(H.page);
+  await G.page.keyboard.down('KeyS'); await waitSim(1.2); await G.page.keyboard.up('KeyS'); await waitSim(0.4);
+  const d1 = await offAt(H.page), gd1 = await offAt(G.page), hctl2 = await H.page.evaluate(() => window.__demo.ctl.state);
+  console.log('    Friend on the ball: host binds ' + c2[0] + ', friend\'s screen ' + c2[1] + '; dribbled ' + dist(d0, d1).toFixed(2) + ' m (' + hctl2 + '), view off by ' + dist(d1, gd1).toFixed(3) + ' m');
+  if (!c2[0].startsWith('home2') || c2[0] !== c2[1]) fail('the two screens bind different 2v2 matchups');
+  if (dist(d0, d1) < 0.8) fail('the friend could not dribble as the 2v2 teammate');
+  if (dist(d1, gd1) > 0.4) fail('the friend sees themselves somewhere else in 2v2');
+  await H.page.evaluate(() => window.__net.setMode('versus')); await waitSim(0.6);
+  const v2 = await H.page.evaluate(() => ({ h2: window.__demo.H2.ctrl, a1: window.__demo.A1.ctrl, a2: window.__demo.A2.ctrl, two: twoOn() }));
+  const ra = await redAt(H.page);
+  await G.page.keyboard.down('KeyD'); await waitSim(1.2); await G.page.keyboard.up('KeyD'); await waitSim(0.4);
+  const rb = await redAt(H.page);
+  console.log('    2v2 versus: teammate ' + v2.h2 + ', red ' + v2.a1 + ', orange ' + v2.a2 + ', 2v2 ' + v2.two + '; friend moved red ' + dist(ra, rb).toFixed(2) + ' m');
+  if (v2.a1 !== 'remote' || v2.h2 !== 'bot' || v2.a2 !== 'bot' || !v2.two) fail('2v2 versus did not give the friend red');
+  if (dist(ra, rb) < 0.8) fail('the friend could not move red in 2v2');
+  await H.page.evaluate(() => { window.__net.setMode('team'); teamSizeSet(1); }); await waitSim(0.5);
+  const back3 = await H.page.evaluate(() => ({ h2: window.__demo.H2.ctrl, a1: window.__demo.A1.ctrl, two: twoOn() }));
+  console.log('    Back to 1v1 teammates: teammate ' + back3.h2 + ', red ' + back3.a1 + ', 2v2 ' + back3.two);
+  if (back3.h2 === 'remote' || back3.a1 === 'remote' || back3.two) fail('leaving 2v2 online did not restore the game');
   if (shots) { await waitSim(0.3); await H.page.screenshot({ path: path.join(shots, 'host.png') }); await G.page.screenshot({ path: path.join(shots, 'guest.png') }); }
   const errs = [...H.errors, ...G.errors].filter(e => !/ERR_FAILED/.test(e));   // fonts and PeerJS are not served offline
   if (errs.length) fail('page errors: ' + errs.join(' | '));

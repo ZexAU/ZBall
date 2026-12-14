@@ -131,7 +131,7 @@ function frame(now) {
     if (wl > 0.2) { spinArrow.setDirection(new THREE.Vector3(bw.x, bw.y, bw.z).normalize()); spinArrow.setLength(0.2 + wl * 0.02, 0.15, 0.1); }
   }
 
-  const cam = updateCamera(dt, watch.on ? bp : netSelfPos() || pp, bp);   // watching bots: the camera follows the ball. Online: each screen follows the body its own human plays (net.js)
+  const cam = updateCamera(dt, camFocus(pp, bp), bp);   // who the camera follows (src/players.js)
   fxFrame(dt, cam);                                       // presentation: sound, callouts, arena, camera shake (src/fx.js); reads the game, never changes it
   activeCam = cam;
   if (flickMark.material.opacity > 0) flickMark.material.opacity = Math.max(0, flickMark.material.opacity - dt * 1.2);

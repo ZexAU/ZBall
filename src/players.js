@@ -132,7 +132,7 @@ function roleEnter(p, role) {
     } else if (role === 'off') {
       const v = M || { vx: 0, vz: 0, yaw: p.f.mate.yaw };
       Object.assign(p.f.mate, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw, wx: u.x, wz: u.z, wait: 0.4,
-        receiving: false, plan: null, callT: -1, cooldown: 0.4, holdIntent: null, calledT: -1 });
+        receiving: false, plan: null, callT: -1, cooldown: 0.4, holdIntent: null, calledT: -1, spot: null, pickT: -1 });
     } else {
       const v = M || { vx: 0, vz: 0, yaw: p.h.yaw };
       Object.assign(p.h, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw });
@@ -272,6 +272,19 @@ function controlFrame(pad, now) {
   applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'remote' ? remote : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
 }
 
+// THE CAMERA follows the person at this screen. Watching bots it follows the ball. On the ball or guarding it, the
+// ball handler (as always: you and your man are together). Off the ball or helping in 2v2, a point between you and
+// the ball, so you can see both. Online in 1v1 team play, whichever body you are on (src/net.js netSelfPos).
+const camMid = new THREE.Vector3();
+const localPlayer = () => net.role === 'guest' ? netFriend() : players.find(p => p.ctrl === 'pad') || null;
+function camFocus(pp, bp) {
+  if (watch.on) return bp;
+  const legacy = netSelfPos(); if (legacy) return legacy;
+  const me = localPlayer();
+  if (!me || !twoOn() || me.role === 'att' || me.role === 'dfn') return pp;
+  const at = me.role === 'off' ? (me.f.mesh.mateGroup || mateGroup).position : me.d.mesh.defGroup.position;
+  return camMid.copy(at).lerp(bp, 0.35);
+}
 // THE GAME MENU's Players row: 1v1 or 2v2. 2v2 puts the teammate on as a full player and red's second player on the
 // floor; bots play every player but you (and the online friend). Back to 1v1, the teammate is the passing teammate.
 function teamSizeSet(n) {
@@ -279,6 +292,8 @@ function teamSizeSet(n) {
   if (P.teamSize === 2 && !P.mateOn) mateSetOn(true, true);
   if (twoOn()) { H2.ctrl = H2.ctrl === 'ai' ? 'bot' : H2.ctrl; bindFor(teamLead(roles.pl)); }
   else { H2.ctrl = 'ai'; bindOne(); }
+  netSlotApply();   // online: the friend keeps their player (src/net.js)
+  if (net.role === 'host' && net.link) netSetStatus(netConnectedText());
   log('MENU', 'Players: ' + (twoOn() ? '2v2' : '1v1' + (P.mateOn ? ' with the teammate' : '')));
   rulesStart();
 }

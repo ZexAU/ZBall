@@ -109,6 +109,10 @@ full players: whoever has the ball can drive, pass or shoot, and anyone can catc
 ball your teammate cuts and spaces (`src/teammate.js`), and the second defender guards them, helps and closes out
 (`src/help.js`). When your teammate has the ball you're off the ball: move with the left stick, and Square calls for it.
 Each defender guards their own player. The bots pass more in 2v2, and more still to a player who just called.
+Bots off the ball pick an open spot twice a second (spaced from the ball, a clear passing lane, their defender not on
+it) and cut to the rim when their defender loses them; the help defender steps into the lane when the ball handler gets
+past their man, which leaves the pass open. Off the ball the camera sits between you and the ball. Online, 2v2 gives
+your friend the teammate (or red, in Against you) on their own body, with bots as the other two players.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a

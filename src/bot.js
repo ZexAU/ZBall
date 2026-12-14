@@ -235,8 +235,14 @@ class Bot {
     // the lane: shut when the defender is ahead of you toward the rim and close to the line
     const inLane = q && along > -0.2 && along < dRim + 0.5 && Math.abs(side) < 0.9 + 0.25 * Math.max(0, along);
     const lane = this.iq.lane(!q ? 1 : !inLane ? 1 : Math.min(1, Math.max(0, (Math.abs(side) - 0.2) / 0.9 + (along > 2.5 ? 0.25 : 0))));   // as it reads it
+    // 2v2: the help defender standing in the lane shuts it the same way
+    let lane2 = lane;
+    if (twoOn() && CTX.help) {
+      const h = CTX.help.h, dx = h.x - p.x, dz = h.z - p.z, al = dx * ux + dz * uz, sd = Math.abs(-dx * uz + dz * ux);
+      if (al > -0.2 && al < dRim + 0.5 && sd < 0.9 + 0.25 * Math.max(0, al)) lane2 = Math.min(lane, this.iq.lane(Math.min(1, Math.max(0, (sd - 0.2) / 0.9 + (al > 2.5 ? 0.25 : 0)))));
+    }
     const feet = { x: p.x, z: p.z }, three = isThreeSpot(feet, H);
-    return { p, H, dRim, ux, uz, q, dDef, along, side, lane, three, speed: Math.hypot(pl.vx, pl.vz), closing: pl.vx * ux + pl.vz * uz };
+    return { p, H, dRim, ux, uz, q, dDef, along, side, lane: lane2, three, speed: Math.hypot(pl.vx, pl.vz), closing: pl.vx * ux + pl.vz * uz };
   }
   // The contest a shot from here would draw, through the defender's own contest model (src/defender.js).
   // How fast the defender is coming at you right now (m/s), read off its body: a closeout eats the open look.
@@ -309,7 +315,9 @@ class Bot {
       const lx = tn2.x - V.p.x, lz = tn2.z - V.p.z, along = Math.max(0, Math.min(md, (lx * mx + lz * mz) / (md || 1))), off = Math.hypot(lx - mx / (md || 1) * along, lz - mz / (md || 1) * along);
       if (md > 2 && md < P.passRange && mOpen && (!def.on || off > 1.2 * lm)) {
         const tight = V.dDef < 1.2 ? K.passTight : 0, late = clock < 12 ? -K.passLate : 0, called = mate.calledT > simTime - 1.5 ? 0.5 : 0;   // 2v2: a person off the ball called for it
-        const share = twoOn() ? 0.3 : 0;   // 2v2: the teammate is a full player who can score too, so moving the ball is worth more
+        // 2v2: the teammate is a full player who can score too, so moving the ball is worth more, and more again the
+        // more open they are than the handler (their guard further from them than the handler's is from the ball)
+        const share = twoOn() ? 0.45 + (hp ? 0.5 * Math.max(0, Math.min(1, (Math.hypot(hp.x - mate.x, hp.z - mate.z) - V.dDef) / 2)) : 0) : 0;
         opts.push({ k: 'pass', s: (K.passBase + tight + late + called + share) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late, called, share } });
       }
     }
