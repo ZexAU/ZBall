@@ -40,7 +40,6 @@ add(fP, 'plWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. W
 add(fP, 'jogSpeed', 1, 10, 0.1, 'Jog speed (m/s)', 'Top speed at full stick without R2. Real guards cruise at about 3.5 to 5 m/s.');
 add(fP, 'accel', 1, 150, 1, 'Acceleration', 'Speeding up (m/s²). Higher feels snappier.');
 add(fP, 'decel', 1, 200, 1, 'Deceleration', 'Stopping and changing direction (m/s²). Higher feels tighter.');
-add(fP, 'walkFraction', 0.1, 1, 0.01, 'Walk (Shift) speed', 'Fraction of top speed while holding Shift.');
 add(fP, 'turnRate', 1, 40, 0.5, 'Turn rate', 'How fast the body turns to face where it moves.');
 add(fP, 'airControl', 0, 1, 0.01, 'Air control', 'Share of acceleration you keep in the air.');
 add(fP, 'jumpSpeed', 0, 12, 0.1, 'Jump speed (m/s)', 'Take-off speed.');

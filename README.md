@@ -36,7 +36,7 @@ admin and test tools only.
 
 | On ball | |
 |---|---|
-| Left stick | Jog and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
+| Left stick | Walk to jog by how far you tilt it, and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
@@ -76,7 +76,7 @@ jump shot in the air.
 
 | Admin keys | |
 |---|---|
-| WASD / arrows, Shift | Move, walk |
+| WASD / arrows | Move (full speed only; walk with a small stick tilt) |
 | Space | Jump |
 | F / G | Shoot / pass (or call) |
 | B / J | Bounce pass / lob |

@@ -73,7 +73,6 @@ const DEFAULTS = {
   handleExposePerPoint: 0.01,// share of the poke time a front crossover gives a defender, per point over 75 (taken away under it)
   hesiSpeed: 0.35,      // share of top speed kept during a hesitation
   hesiHold: 0.2,        // s the hand holds the ball on a hesitation before pushing it
-  walkFraction: 0.45,   // Shift walk speed (keyboard stand-in for a half-tilted stick)
   accel: 38,            // m/s² speeding up
   decel: 50,            // m/s² stopping / reversing
   airControl: 0.3,      // fraction of accel available in the air
