@@ -284,15 +284,18 @@ function stepRules(dt) {
     if (shotUp) { if (!rules.gameHorn) { rules.gameHorn = true; rulesSay('Game clock horn with the shot in the air: it counts if it goes in'); } }
     else { rules.gameHorn = false; return rulesFinal(); }
   }
-  // OUT OF BOUNDS: the ball touching the floor on or past a line or the wall, or the ball handler stepping on a line
+  // OUT OF BOUNDS: the ball touching the floor on or past a line or the wall, or the ball handler on a line. The lines
+  // are on the floor, not walls in the air: a player in the air is where they last touched the floor (their take-off
+  // spot) until they land, so a jump from inbounds can save a ball over the line by letting it go before the landing
   const b = ballBody.translation(), r = P.ballRadius, holder = rulesHolder();
   if (holder) {
     const p = holder === 'you' ? playerBody.translation() : { x: mate.x, z: mate.z };
-    if (isOut(p.x, p.z, 0.12)) {
+    const air = holder === 'you' && !pl.grounded, at = air ? pl.takeoffPos : p;
+    if (at && isOut(at.x, at.z, 0.12)) {
       const team = teamOf(holder);
       rules.box[team].tov++; rules.box[team].tovOut++;
-      rulesSay((holder === 'you' ? 'You' : 'The teammate') + ' stepped out of bounds with the ball at ' + p.x.toFixed(2) + ', ' + p.z.toFixed(2) + (rules.mode === 'half' && p.x < 0.12 ? ' (the half-court line)' : '') + '. Ball to ' + TEAM_NAME[other(team)].toLowerCase() + '.', 'Out of bounds');
-      return rulesDead(other(team), 'out of bounds', { x: p.x, z: p.z });
+      rulesSay((holder === 'you' ? 'You' : 'The teammate') + (air ? ' took off from out of bounds at ' : ' stepped out of bounds with the ball at ') + at.x.toFixed(2) + ', ' + at.z.toFixed(2) + (rules.mode === 'half' && at.x < 0.12 ? ' (the half-court line)' : '') + '. Ball to ' + TEAM_NAME[other(team)].toLowerCase() + '.', 'Out of bounds');
+      return rulesDead(other(team), 'out of bounds', { x: at.x, z: at.z });
     }
   } else if (!mouse.drag && !(track && track.kind === 'test')) {
     const onFloor = b.y - r < 0.03, wall = Math.abs(b.x) > WALL_X - r - 0.03 || Math.abs(b.z) > WALL_Z - r - 0.03;

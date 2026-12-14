@@ -208,6 +208,31 @@ const SCRIPT = async () => {
     D.sim(200, 0, 0); { const p = pos(); putDef(p.x + 1.0, p.z); }
     for (let i = 0; i < 360 && R.box.home.forced === 0 && D.ctl.state !== 'free'; i++) { const p = pos(), t = D.defBody.translation(); st = stick(t.x - p.x, t.z - p.z); D.sim(1, st[0] * 0.4, st[1] * 0.4); }
     D.sim(20, 0, 0); snapX('dead dribble: dribble into the defender, forced pick-up');
+    // OUT OF BOUNDS IN THE AIR: a player is where they last touched the floor until they land. Sprint at the sideline
+    // without the ball, jump just inside it and catch the ball over the line: a shot let go before the landing is a
+    // save; coming down out there with the ball is out
+    const CZ = 7.5, place = (x, z) => { const y = pos().y; D.playerBody.setTranslation({ x, y, z }, true); D.playerBody.setNextKinematicTranslation({ x, y, z }); };
+    const overLine = (save, tag) => {
+      D.rulesStart(); D.sim(30, 0, 0); putDef(9, -5); place(8, CZ - 4); D.sim(10, 0, 0);
+      D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: drop'); D.ballBody.setTranslation({ x: 11, y: 0.2, z: -2 }, true); D.ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      let jumped = false, air = false, caught = false, released = false, overZ = 0, n = 0, outAtCatch = null;
+      for (; n < 600; n++) {
+        const p = pos();
+        if (!jumped && D.pl.grounded && p.z > CZ - 0.6) { D.pl.jumpBuf = 0.12; jumped = true; }
+        if (jumped && !D.pl.grounded) { air = true; overZ = Math.max(overZ, p.z); }
+        if (air && outAtCatch === null && !D.pl.grounded && p.z > CZ + 0.05) {
+          D.ctl.cooldown = 0; D.ballBody.setTranslation(D.anchor('hold'), true); D.ballBody.setLinvel({ x: D.pl.vx, y: D.pl.vy, z: D.pl.vz }, true);
+          D.sim(1, 0, 0); caught = D.ctl.state === 'held'; outAtCatch = R.phase; continue;
+        }
+        if (save && caught && !released && !D.pl.grounded) { D.stickShot.held = true; D.sim(1, 0, 0, { stickShot: true }); D.sim(12, 0, 0); D.stickShot.held = false; released = true; continue; }
+        if (air && D.pl.grounded) break;
+        st = stick(0, 1); D.sim(1, jumped ? 0 : st[0], jumped ? 0 : st[1], null, { sprint: !jumped });
+      }
+      D.sim(30, 0, 0);
+      snapX(tag + ': in the air to z ' + overZ.toFixed(2) + ' (the line at ' + CZ + '), ' + (caught ? 'caught over the line (' + outAtCatch + ')' : 'NOT CAUGHT') + ', ' + (R.box.home.tovOut > 0 ? 'called out' : 'not out'));
+    };
+    overLine(true, 'out of bounds: caught in the air over the line, shot before landing (a save)');
+    overLine(false, 'out of bounds: caught in the air over the line, came down with it');
     D.P.defPokeReach = PK; D.P.defSpeed = SP; D.P.defJumps = DJ; D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
   }
   // TEAMMATE PASS TO A RUNNER: sprint (and jog) away, across and toward the teammate, call for it, and the pass must
