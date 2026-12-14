@@ -135,3 +135,21 @@ gunner +22.4 (hand-tuned gunner -32.1) and slasher +11.8 with a far more realist
 throw rate 0.27 against 1.08), so both were exported. Balanced still won (+10.1 against +2.1) but gave up forced pick-ups
 on 28% of its possessions, a rule it had never seen, so it scored below the hand-tuned bot and was not exported. A fresh
 overnight run on current main fixes that: `npm run tune -- --fresh` once, then `npm run tune:overnight`.
+
+## The second run (cloud, 14 Dec 2026, evening)
+
+Fresh run on main after block-aware shot selection (#195), the half-court clear fix and the gather: 10 generations per
+profile (about 2,900 games on 4 cores, roughly 2 hours; the run was resumed once after the cloud machine restarted).
+Export confirmed each profile in 96 fresh games against the hand-tuned bots (net rating, points per 100 possessions):
+
+| Profile | Hand-tuned | Tuned | Shot mix (rim / mid / three) |
+|---|---|---|---|
+| Balanced (not shipped, see below) | +8.1 | +10.8 | 41 / 17 / 42% |
+| Gunner | -23.1 | +24.7 | 29 / 14 / 57% |
+| Slasher | +16.5 | +26.6 | 58 / 11 / 31% |
+
+What the tuner could not fix: forced pick-ups stay at 30 to 40% of possessions and three-point percentage at 13 to 19%
+for every profile, hand-tuned included. These are game and handling effects, not bot values, and they are most of every
+profile's remaining realism penalty. In a mirror match (the profile against itself, half court) the new balanced
+profile takes 44% of its shots at the rim and 45% of those are blocked (0.93 points per possession against the
+hand-tuned 1.03), but only against itself: balanced against gunner, slasher or the hand-tuned bot blocks about 4 to 6% of shots. No bug in shared state (checked); cause not found, so balanced was left out of `botprofiles.js` and the hand-tuned balanced stays.
