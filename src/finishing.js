@@ -107,7 +107,7 @@ function requestFinish(kind) {
     const dT = Math.max(dMin, stand + 0.95 * reach), travel = vbar * dur;
     pre = Math.min(1, Math.max(0, (a.rimDist - travel - dT) / a.closing));
   }
-  pl.finGather = { kind, t: -pre, pre, closing0: Math.max(0, a.closing), dur, vx0: pl.vx, vz0: pl.vz, yaw: Math.atan2(ux, uz), depth: P.finGatherDrop * (1 - 0.5 * Math.min(1, a.speed / Math.max(0.1, P.sprintSpeed))) };
+  pl.finGather = { kind, t: -pre, pre, closing0: Math.max(0, a.closing), dur, vx0: pl.vx, vz0: pl.vz, yaw: Math.atan2(ux, uz), depth: P.finGatherDrop * (1 + 0.5 * (1 - Math.min(1, a.speed / Math.max(0.1, P.sprintSpeed)))) };
   pl.facingLock = true;
   log('FINISH', 'Gather for a ' + kind + ': ' + (dur * 1000).toFixed(0) + ' ms (after ' + (pre * 1000).toFixed(0) + ' ms of running in) at ' + a.speed.toFixed(1) + ' m/s, ' + a.rimDist.toFixed(2) + ' m from the rim, the hips sink ' + Math.round(pl.finGather.depth * P.plHeight * 100) + ' cm');
 }

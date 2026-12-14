@@ -230,7 +230,7 @@ add(fFin, 'finGather', 0, 1, 1, 'Gather before the jump', '1: a finish starts wi
 add(fFin, 'finGatherRun', 0.1, 0.9, 0.01, 'Gather time, running (s)', 'How long the gather lasts from a full sprint.');
 add(fFin, 'finGatherStand', 0.1, 0.9, 0.01, 'Gather time, standing (s)', 'How long the gather lasts from a standstill.');
 add(fFin, 'finGatherBrake', 0, 0.8, 0.01, 'Gather braking', 'Share of the run speed the plant step takes off before the jump.');
-add(fFin, 'finGatherDrop', 0, 0.15, 0.005, 'Gather sink (height)', 'How far the hips sink in the gather, as a share of height (half of it from a run).');
+add(fFin, 'finGatherDrop', 0, 0.15, 0.005, 'Gather sink (height)', 'How far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again).');
 add(fFin, 'dunkStandoff', 0.4, 1.2, 0.01, 'Dunk body spot (m)', 'How far from the rim centre your body stops at the top of a dunk.');
 add(fFin, 'layupStandoff', 0.4, 1.8, 0.01, 'Layup body spot (m)', 'How far from the rim centre your body stops at the top of a layup.');
 add(fFin, 'layupReachFwd', 0, 0.8, 0.01, 'Layup reach out (m)', 'How far in front of your body the layup leaves your hand.');
