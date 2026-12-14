@@ -197,6 +197,18 @@ add(fST, 'rateClose', 0, 99, 1, 'Your close rating', 'Your shooting rating under
 add(fST, 'rateMid', 0, 99, 1, 'Your mid-range rating', 'Your shooting rating from ' + DEFAULTS.closeRange + ' m to the three-point line.');
 add(fST, 'rateThree', 0, 99, 1, 'Your three rating', 'Your shooting rating behind the three-point line.');
 add(fST, 'rateDunk', 0, 99, 1, 'Your dunk rating', '75 is competent: a clean, open dunk goes in 97%. Below that each point costs a little. Layups use your close rating.');
+add(fST, 'rateFree', 0, 99, 1, 'Your free-throw rating', 'Stands in for your mid-range rating at the free-throw line.');
+add(fST, 'ratePerim', 0, 99, 1, 'Your perimeter defence', 'Your perimeter defence when you defend in a game (from the next game; the game menu changes it at once). 50 is an average wing.');
+add(fST, 'rateBlock', 0, 99, 1, 'Your block rating', 'Your block rating when you defend in a game (from the next game; the game menu changes it at once). 50 is an average wing.');
+const fBud = gui.addFolder('Build budget');
+fBud.domElement.title = 'A build\'s overall is what its ratings cost (src/ratings.js). Each rating costs weight x ((rating - free) / (99 - free)) ^ curve. The weights come from tools/rating-value.js: points per possession each rating is worth.';
+add(fBud, 'buildCap', 0, 150, 1, 'Overall cap', 'The game menu will not raise a rating past this overall. 0 = no cap. Sliders here ignore it.');
+add(fBud, 'costFreeBelow', 0, 75, 1, 'Free below', 'Rating points under this cost nothing.');
+add(fBud, 'costCurve', 1, 3, 0.05, 'Cost curve', 'How steeply each point costs more than the last. 1 = every point costs the same.');
+add(fBud, 'costBodyTrade', 0, 2, 0.05, 'Height tax on athleticism', 'Speed, quickness and vertical cost this much more per 30 cm over 1.90 m, and less under it.');
+for (const [k, n] of [['costThree', 'Three-pointers'], ['costMid', 'Mid-range'], ['costFree', 'Free throws'], ['costClose', 'Close and layups'], ['costDunk', 'Dunking'], ['costHandle', 'Ball handling'], ['costBlock', 'Block'], ['costPerim', 'Perimeter defence'], ['costStrength', 'Strength'], ['costWeight', 'Weight'], ['costHeight', 'Height'], ['costWingspan', 'Wingspan'], ['costSpeed', 'Speed'], ['costQuick', 'Quickness'], ['costVertical', 'Vertical']])
+  add(fBud, k, 0, 60, 0.5, 'Cost: ' + n, 'What ' + n.toLowerCase() + ' costs at 99 (before the height tax). Higher = it eats more of the overall.');
+fBud.close();
 const fFin = gui.addFolder('Dunks and layups');
 fFin.add(P, 'finishOn').name('Finishes on').onFinishChange(v => { log('TUNE', 'Finishes: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: near the rim, R2 + the shot stick dunks and the shot stick while driving lays it up. Off: the shot stick is always a jump shot.';
 add(fFin, 'dunkRange', 0.5, 5, 0.1, 'Dunk range (m)', 'R2 + the shot stick within this distance of the rim is a dunk attempt, whatever your reach.');
