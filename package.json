@@ -19,6 +19,7 @@
     "build:online": "node tools/build-online.js",
     "check:online": "node tools/net-test.js",
     "iq-study": "node tools/iq-study.js",
+    "stance-study": "node tools/stance-study.js",
     "stats": "node tools/stats-server.js"
   },
   "devDependencies": {

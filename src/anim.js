@@ -102,7 +102,7 @@ function animDrive(who, a) {
   let raised = null;
   if (up) { const arm = defArmAt(o.x, o.y, o.z, yaw), L = Math.hypot(arm.b.x - arm.a.x, arm.b.y - arm.a.y, arm.b.z - arm.a.z) || 1, k = 0.1 / L;
     raised = v3(arm.b.x - (arm.b.x - arm.a.x) * k, arm.b.y - (arm.b.y - arm.a.y) * k, arm.b.z - (arm.b.z - arm.a.z) * k); }   // wrist a hand-length below the fingertips
-  return { o, yaw, vx: def.vx, vz: def.vz, vy: def.vy, grounded: def.grounded, H: P.defHeight, crouch: def.stance === 'open' ? 0 : 1, slideMax: P.defSide * P.defSpeed + 0.3, open: def.stance === 'open',
+  return { o, yaw, vx: def.vx, vz: def.vz, vy: def.vy, grounded: def.grounded, H: P.defHeight, crouch: def.stance === 'open' ? 0 : 1, slideMax: defSlideShare() * P.defSpeed + 0.3, open: def.stance === 'open',
     sprint: def.stance === 'open' && Math.hypot(def.vx, def.vz) > P.jogSpeed, planted: (def.plantT || 0) > 0, shotDip: false, ball: null, hand: 1,
     ballHand: null, raised, defending: true };
 }

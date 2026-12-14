@@ -86,6 +86,7 @@ class Bot {
     const r = { ...(prof && prof.ratings || {}), ...(opts.ratings || {}) };
     this._sd = opts.timingSd ?? r.timingSd;   // unset: the botTiming slider, read live
     this.react = opts.react ?? r.react ?? 0.18;
+    this.l2Stance = !!opts.l2Stance;   // defends in the L2 stance (src/defender.js defStanceStick), like a person holding L2: for studies (tools/stance-study.js)
     this.sag = opts.sag ?? r.sag ?? P.defSag;   // m of extra cushion against a drive at 4 m/s toward the rim
     this.crash = opts.crash ?? r.crash ?? 1.8;    // m from the rim it follows its own shot in to
     this.crashRate = opts.crashRate ?? r.crashRate ?? 0.35;   // share of its shots it follows in (the rest it watches from where it shot)
@@ -477,7 +478,8 @@ class Bot {
       const l = Math.hypot(mx, mz) || 1, s = sealLimit(t, box ? box.who : 'you', mx / l * k * P.defSpeed, mz / l * k * P.defSpeed);
       mx = s.vx; mz = s.vz; k = Math.min(1, Math.hypot(mx, mz) / P.defSpeed);
     }
-    const out = { ...BOT_NEUTRAL, ...(d > 0.05 && k > 0.02 ? botStick(mx, mz, k) : {}) };
+    if (this.l2Stance) { const w = defStanceInput(mx, mz); mx = w.x; mz = w.z; }   // the stick that moves it that way in the stance frame
+    const out = { ...BOT_NEUTRAL, ...(d > 0.05 && k > 0.02 ? botStick(mx, mz, k) : {}), protect: this.l2Stance };
     // a shot: jump once the reaction time has passed, if it started within block range
     const pd = ctl.pending;
     if (pd && pd.kind === 'shot') {

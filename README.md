@@ -58,7 +58,7 @@ admin and test tools only.
 | Off ball | |
 |---|---|
 | Left stick | Move (R2 sprints); walk into a loose ball to pick it up |
-| L2 (hold) | Defensive stance: face the ball, slide and backpedal at stance speeds |
+| L2 (hold) | Defensive stance: face the ball, slide and backpedal at stance speeds. Guarding the ball handler, the stick moves you around them: sideways slides round them, toward closes in, away gives space |
 | Right stick up (hold) | Arm up, like the defender: contests the handler's shot |
 | Right stick left / right | Poke with that hand (see "Your defence") |
 | Square | Call for the ball |
@@ -102,9 +102,16 @@ Every price is a slider in the panel's Build budget folder. To add a rating, add
 
 **Playing the bot.** With the rules on (game menu, Rules: half or full court) and the teammate off, the defender's
 team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend.
-Your left stick moves you (you face the ball handler on your own), holding L2 bends your stick a little toward the spot between the
+Your left stick runs you in plain directions (you turn and run where you push). Holding L2 is the defensive stance:
+you stay square to the ball handler and the stick moves you around them. Sideways slides you round them at the
+distance you are at (hold it and you keep circling), toward them closes in, away gives space (`defStance`, with
+`defStanceSnap` degrees of snapping to a pure slide or a pure step). The stance moves at slide and backpedal speeds
+(`defSide`, `defBack`; perimeter defence makes the slide up to `defStancePerim` quicker or slower), so it is the
+controlled way to stay in front and running (let go of L2, or hold R2) is the quick way to cover ground: a handler
+who keeps their speed still gets by a slide. L2 also bends your stick a little toward the spot between the
 ball handler and the basket (`defAssist`, scaled by your perimeter defence `defPerim`; it only steers, never speeds you up, so a quick move still
-beats you), Cross jumps at a shot; contests, blocks, pokes and
+beats you; in the stance with the stick pushed it only bends you round the handler). `npm run stance-study` plays bot
+games against a defender that holds L2 all game, to check drives still score. Cross jumps at a shot; contests, blocks, pokes and
 grabbing a loose ball work as they do for the defender. Every player keeps their own body and colour all game
 (`src/players.js`): win the ball with a steal or a defensive rebound and you have it, play on. Game menu, Opponent's
 ball: Skipped turns this off.
