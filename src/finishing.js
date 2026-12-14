@@ -74,10 +74,47 @@ function requestFinish(kind) {
   if (f.kind === 'dunk') T = { x: H.x, y: Math.max(f.handPeak - 0.1, H.y + 0.04), z: H.z };
   else T = { x: f.apex.x + f.ux * P.layupReachFwd, y: f.handPeak - 0.15, z: f.apex.z + f.uz * P.layupReachFwd };
   ctl.pending = { kind: 'shot', finish: f.kind, shotType: pickShotType({ finish: f.kind }), t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T };
+  if (f.kind === 'dunk') ctl.pending.move = dunkMove(f, H);   // the dunk's timeline (src/moves.js), queryable via finishTimeline(ctl.pending)
   ballBody.setGravityScale(0, true);
   const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
   log('FINISH', (f.kind === 'dunk' ? 'Dunk' : 'Layup') + ' (' + (f.kind === 'dunk' ? 'R2 held' : 'no R2, driving') + '): take-off ' + f.d.toFixed(2) + ' m from the rim at ' + f.speed.toFixed(1) + ' m/s (' + f.closing.toFixed(1) + ' toward it, ' + f.angle.toFixed(0) + '° off the line), jump ' + Math.round(f.vert * 100) + ' cm, carry ' + f.carry.toFixed(1) + ' m/s, top in ' + (f.tA * 1000).toFixed(0) + ' ms' +
     (f.kind === 'dunk' ? '; hand tops out at ' + f.handPeak.toFixed(2) + ' m (reach ' + finishReach().toFixed(2) + '), a clean dunk needs ' + (H.y + P.dunkClear).toFixed(2) + (f.gapH > 0.005 ? ', ' + Math.round(f.gapH * 100) + ' cm too far out' : '') + ': ' + (f.short <= 0 ? 'clean, ' + fmt(-f.short) + ' to spare' : fmt(-f.short) + ', a poor dunk') : ''));
+}
+
+/* THE DUNK AS A MOVE (src/moves.js). One continuous path for the ball and the hand on it, no hover, no straight drop:
+     rise  (0 to tA, the top of the jump): the hand carries the ball up and out along an arc. Up leads (the ball is lifted
+           fast while the legs drive), across to the rim follows later, and both arrive at the top at the same moment with
+           zero speed, which is where the slam picks up.
+     slam  (tA to tA + dur): from the top down to the rim, easing in (distance = u squared) to the slam speed.
+     hang  (dunkHang after the release): the hand stays on the rim.
+   The tracks are weights (0 = the hold, 1 = the target T) so the path still follows a moving body and the same reach
+   clamp (finishInReach). finishTimeline() gives the whole thing as numbers a block or contest can query. */
+function dunkMove(f, H) {
+  const tA = f.tA, slamTo = H.y + 0.03, dist = Math.max(0, f.handPeak - 0.1 - slamTo);
+  const slamDur = Math.max(P.dunkSlamTime, 2 * dist / Math.max(0.5, P.dunkSlamSpeed));
+  return moveMake(tA + slamDur + P.dunkHang, {
+    wy: [{ t: 0, v: 0, m: 1.4 }, { t: 1, v: 1, m: 0 }],                         // up leads, arrives at the top at rest
+    wh: [{ t: 0, v: 0, m: 0 }, { t: 0.6, v: 0.3, m: 1.2 }, { t: 1, v: 1, m: 0 }], // across to the rim later, over the top
+    ws: [{ t: 0, v: 0, m: 0 }, { t: 1, v: 1, m: 2 }]                              // the slam: starts from rest, ends at speed
+  }, { top: tA, release: tA + slamDur, hangEnd: tA + slamDur + P.dunkHang });
+}
+// The planned dunk over time, from the take-off: { top, release, hangEnd, slamDur, ballAt(t) }. t in seconds since take-off.
+// A pure read of the plan (the body is taken to ride at its planned carry), so a defender or a block check can ask
+// "where is the ball at t" or "when does it reach the rim" before the dunk happens. null for anything but a dunk.
+function finishTimeline(pd) {
+  const f = pd.plan, mv = pd.move; if (!mv || pd.finish !== 'dunk' || !f.apex) return null;
+  const top = moveMark(mv, 'top'), release = moveMark(mv, 'release'), H = f.H;
+  const ballAt = t => {
+    const s = Math.min(1, Math.max(0, t / top));
+    if (t > top) {                                  // the slam, from over the rim down to where it is let go
+      const u = Math.min(1, (t - top) / Math.max(1e-3, release - top)), k = moveAt(mv, 'ws', u), a = pd.T;
+      return { x: a.x + (H.x - a.x) * k, y: a.y + (H.y + 0.03 - a.y) * k, z: a.z + (H.z - a.z) * k };
+    }
+    const hold = { x: f.takeoff.x + f.ux * f.carry * t, y: f.apex.y - f.vert + (f.vy * t - 0.5 * P.gravity * t * t) + P.ballRadius * 0.5, z: f.takeoff.z + f.uz * f.carry * t };
+    const wy = moveAt(mv, 'wy', s), wh = moveAt(mv, 'wh', s), T = pd.T;
+    return { x: hold.x + (T.x - hold.x) * wh, y: hold.y + (T.y - hold.y) * wy, z: hold.z + (T.z - hold.z) * wh };
+  };
+  return { top, release, hangEnd: moveMark(mv, 'hangEnd'), slamDur: release - top, ballAt };
 }
 
 // Each step while the finish is in the air: the hand carries the ball up first, then out over the rim at the top.
@@ -85,7 +122,8 @@ function finishBallPos(pd) {
   const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), T = pd.T;
   // from the hold, or (an alley-oop, src/oop.js) from where the hands caught the ball, riding with the body
   const h = pd.oop ? { x: p.x + pd.oop.off.x, y: p.y + pd.oop.off.y, z: p.z + pd.oop.off.z } : plAnchor('hold', p, pl.yaw);
-  const wy = easeIO(s / 0.8), wh = easeIO((s - 0.45) / 0.55);
+  const mv = pd.finish === 'dunk' && pd.move;      // a dunk follows its move; a layup keeps the old eased carry
+  const wy = mv ? moveAt(mv, 'wy', s) : easeIO(s / 0.8), wh = mv ? moveAt(mv, 'wh', s) : easeIO((s - 0.45) / 0.55);
   return finishInReach(pd, { x: h.x + (T.x - h.x) * wh, y: h.y + (T.y - h.y) * wy, z: h.z + (T.z - h.z) * wh }, s);
 }
 // The ball never goes further than your hand can carry it: the palm (on top of and behind the ball for a dunk, under it
@@ -102,7 +140,7 @@ function stepFinish() {
   const pd = ctl.pending;
   if (pd.slam) {                                    // the last push: the hand takes the ball from over the rim to where it is let go
     // ease-in: the ball starts from wherever your hand topped out and speeds up into the rim, arriving at the release speed
-    const u = Math.min(1, (simTime - pd.slam.t0) / pd.slam.dur), k = u * u, a = pd.slam.a, o = pd.out.from;
+    const u = Math.min(1, (simTime - pd.slam.t0) / pd.slam.dur), k = pd.move ? moveAt(pd.move, 'ws', u) : u * u, a = pd.slam.a, o = pd.out.from;
     ballBody.setTranslation({ x: a.x + (o.x - a.x) * k, y: a.y + (o.y - a.y) * k, z: a.z + (o.z - a.z) * k }, true);
     ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     if (u >= 1) launchFinish(pd);
