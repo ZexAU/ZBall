@@ -340,7 +340,7 @@ menu only), Practice items (Reset ball, Reset score) move to the Practice pause 
 | **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · Reset score · My Player › · Settings › · Tools › · Quit to main menu |
 | **Watch Bots** (including a stepped-into background game) | Resume · Speed · Live stats · Watch setup › (Apply and restart) · Settings › · Tools › · Back to main menu (the game keeps running behind it) |
 | **Online, host** | Resume (starts the countdown, §7.11) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Settings › · Tools › · Leave game |
-| **Online, guest** | Resume · Settings › · Leave game. A guest has no pause button: the host's pause opens this menu for them (§7.11). (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
+| **Online, guest** | Settings › · Leave game (no Resume: the host resumes for everyone). A guest has no pause button: the host's pause opens this menu for them (§7.11). (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
 
 Pause-menu rule (M4): anything that changes team size, slots or rules needs a restart, so it lives behind **Game setup**
 with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose.
