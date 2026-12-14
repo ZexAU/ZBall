@@ -5,10 +5,11 @@
   "scripts": {
     "launcher": "node launcher/server.js",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
-    "check": "node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js && node tools/dribble-check.js && node tools/traj-check.js && node tools/mocap/shot-compare.js",
+    "check": "node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js && node tools/dribble-check.js && node tools/traj-check.js && node tools/mocap/shot-compare.js && node tools/dunk-path-check.js",
     "check:ref": "node tools/ref.js",
     "check:traj": "node tools/traj-check.js",
     "traj:why": "node tools/traj-why.js",
+    "check:dunk": "node tools/dunk-path-check.js",
     "check:pose": "node tools/pose-check.js",
     "sheet": "node tools/pose-sheet.js",
     "check:menu": "node tools/menu-test.js",
