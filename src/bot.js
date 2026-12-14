@@ -480,7 +480,7 @@ class Bot {
     if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
     else if (!g) {
       // scouting (defensive IQ): sag off a poor shooter out past 6 m, crowd a great one
-      const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4 + (hd > 6 ? this.iq.scout(shooterRatings(pl).three) : 0));
+      const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4 + (hd > 6 ? this.iq.scout(shooterRatings(pl).three) : 0) - (closing < 1 && hd > 2 ? this.iq.lunge() : 0));   // closeout discipline: a lunge at a handler who is not driving
       g = gd > DEF_GAP ? { x: lead.x + hx / hd * gd, z: lead.z + hz / hd * gd } : defGuardPoint(lead);
     }
     if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)

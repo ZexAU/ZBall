@@ -10,7 +10,7 @@ through the meter and the shot model like anyone's, so principle 1 (predictable 
 
 ## The components
 
-IQ is seventeen named components, each 0 to 100, each driving one set of decisions (the full plan, with the components still to
+IQ is eighteen named components, each 0 to 100, each driving one set of decisions (the full plan, with the components still to
 come, is `docs/iq-spec.md`). A spec can be one number (every component that value), a level name, or a profile:
 `{ overall: 70, vision: 95, selfKnowledge: 30 }` is a sharp passer who has no idea of his own range. The old names
 `shotIQ`, `reads` and `defense` still work in a spec and set the components that used to share them.
@@ -31,6 +31,7 @@ come, is `docs/iq-spec.md`). A spec can be one number (every component that valu
 | `clock` | Feels the shot clock late: at 0 it acts as if twice the time were left. |
 | `flightRead` | Reads its own shot in the air badly: crashes at its usual rate whatever the shot (a smart bot crashes short shots and gets back after long ones, `iqCrashRead`). |
 | `reboundPosition` | Crashes straight at the rim instead of the likely rebound spot (about 0.4 of the shot's distance out, toward the weak side). |
+| `closeout` | A defender with no closeout discipline lunges up to `iqCloseout` (0.6 m) closer to a handler who is not driving than its guard spot, instead of arriving under control. Probe (20 half-court games, home bot IQ 100 against this defender, everything else at 100): home scores 54.7 to 77.5 points a game, shots 1302 to 1776, FG% 49.8 to 63.3. |
 | `pace` | Draws a tempo error each possession (spread `iqPace`, expected points, added to going for a shot spot): rushes some possessions, stalls others, whatever the defence does. Probe (20 half-court games, everything else at 100): the spread of seconds into the shot clock at the shot went from 4.7 to 6.3 s, the mean stayed 5.8 to 6.2 s. Other measures move a little through the shot mix (points a game 52.9 to 45.8). |
 | `foulDiscipline` | Lets itself get close to the other body: gives away up to `iqFoulRoom` of `botFoulRoom` (0.75 m), so on defence it steps into the handler (blocking fouls) and with the ball it runs into the defender (charges). Probe (20 half-court games, everything else at 100): fouls a game 9.4 to 14.8, offensive fouls 9 to 111 in all. |
 | `scouting` | Doesn't scout: a smart defender sags off a poor three-point shooter out past 6 m (up to `iqScout` m) and crowds a great one. |
