@@ -126,6 +126,7 @@ function mateMove(dt) {
 // is caught first in stepMate, so this only meets balls it cannot catch: during its cooldown or above its reach.
 function mateBallContact() {
   if (ctl.state !== 'free' || mouse.drag || !P.mateOn) return;
+  if (mate.threwT !== undefined && simTime - mate.threwT < 0.15) return;   // the ball the teammate just threw leaves their hands, not their body
   const b = ballBody.translation(), r = P.ballRadius, y0 = PR, y1 = 2 * (PH + PR) - PR;
   const c = { x: mate.x, y: Math.min(Math.max(b.y, y0), y1), z: mate.z };
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
@@ -140,32 +141,71 @@ function mateBallContact() {
   ballBody.setLinvel({ x: v.x + nx * k, y: v.y + ny * k, z: v.z + nz * k }, true);
   if (-rvn > 0.5) log('BUMP', 'Ball hit the teammate at ' + (-rvn).toFixed(2) + ' m/s');
 }
-// teammate's pass to you: an outcome-first chest pass to your chest, leading you if you're moving
+// teammate's pass to you: a chest pass to your chest, leading you if you're moving.
+// INTERCEPT: where you will be T seconds from now is your chest + your run over T (times mateLead) for Continue, or your stopping
+// spot (Set), kept inside the walls you would run into. For each arrival time T the release velocity that puts the ball
+// there at T is solved through the real flight (drag and spin, as in the game), and the pass takes the earliest T that
+// a throw of at most passSpeed can make: a short pass is the same flat line as always, and a pass to a runner is thrown
+// on the time it really needs. A long pass may be thrown harder, up to mateFlat times the least speed that could reach
+// that far at all, so the line stays flat instead of looping (a baseball pass to someone sprinting away).
+function mateFly(from, v, w, T) {                 // where the ball is T seconds after release (no floor), same air as ball.js
+  const dt = 1 / 240, n = Math.max(1, Math.round(T / dt)), h = T / n, m = P.ballMass, g = P.gravity, mg = P.magnus / m;
+  let x = from.x, y = from.y, z = from.z, vx = v.x, vy = v.y, vz = v.z;
+  for (let i = 0; i < n; i++) {
+    const sp = Math.hypot(vx, vy, vz), k = -P.airDrag * sp / m;
+    const ax = k * vx + mg * (w.y * vz - w.z * vy), ay = -g + k * vy + mg * (w.z * vx - w.x * vz), az = k * vz + mg * (w.x * vy - w.y * vx);
+    vx += ax * h; vy += ay * h; vz += az * h; x += vx * h; y += vy * h; z += vz * h;
+  }
+  return { x, y, z };
+}
 function mateThrow() {
-  const from = anchorWorld('hold', matePos(), mate.yaw), g = P.gravity, s = P.passSpeed;
+  const g = P.gravity;
   const pp = playerBody.translation();
   const chest = { x: pp.x, y: pp.y - PLFEET + 1.2 * plScale(), z: pp.z };       // aim at your body's chest: catch works from any facing
   // your catch intent comes from the stick: held = Continue (lead you), released = Set (aim where you'll stop)
   const intent = Math.hypot(frameInput.x, frameInput.y) > 0.2 ? 'continue' : 'set';
   const sp = Math.hypot(pl.vx, pl.vz), stopD = sp * sp / (2 * Math.max(1, P.decel));
-  let tx = chest.x, tz = chest.z, a = 0;
-  for (let i = 0; i < 3; i++) {
-    const D = Math.hypot(tx - from.x, tz - from.z);
-    a = launchAngle(D, chest.y - from.y, s, g); if (a === null) a = Math.PI / 4;
-    const t = D / (s * Math.cos(a)) * 1.04;
-    if (intent === 'continue') { tx = chest.x + pl.vx * t * P.mateLead; tz = chest.z + pl.vz * t * P.mateLead; }
-    else if (sp > 0.05) { tx = chest.x + pl.vx / sp * stopD; tz = chest.z + pl.vz / sp * stopD; }
+  const lim = (c, wall) => Math.max(-wall + PR, Math.min(wall - PR, c));
+  // a sprint still building toward top speed keeps building (sprintAccel) while the ball is in the air
+  const top = stance.mode === 'sprint' && sp > 0.5 ? Math.max(sp, P.sprintSpeed) : sp, ramp = Math.max(0.01, P.sprintAccel);
+  const runD = T => { const tr = Math.min(T, (top - sp) / ramp); return sp * tr + 0.5 * ramp * tr * tr + top * (T - tr); };
+  const ux = sp > 0.05 ? pl.vx / sp : 0, uz = sp > 0.05 ? pl.vz / sp : 0;
+  const youAt = T => intent === 'continue' ? { x: lim(chest.x + ux * runD(T) * P.mateLead, WALL_X), z: lim(chest.z + uz * runD(T) * P.mateLead, WALL_Z) }
+    : sp > 0.05 ? { x: lim(chest.x + pl.vx / sp * stopD, WALL_X), z: lim(chest.z + pl.vz / sp * stopD, WALL_Z) } : { x: chest.x, z: chest.z };
+  // square up to where you're headed before letting go, so the ball leaves from the hands in front, not through the body
+  { const q = youAt(0.8); mateFace(q.x, q.z); }
+  const from = anchorWorld('hold', matePos(), mate.yaw);
+  // the release velocity (and backspin) that has the ball at your chest T seconds from now
+  const throwFor = T => {
+    const q = youAt(T), aim = { x: q.x, y: chest.y, z: q.z };
+    let v = { x: (aim.x - from.x) / T, y: (aim.y - from.y + 0.5 * g * T * T) / T, z: (aim.z - from.z) / T }, w = { x: 0, y: 0, z: 0 };
+    for (let i = 0; i < 4; i++) {
+      const vh = Math.hypot(v.x, v.z) || 1; w = { x: -(v.z / vh) * P.passSpin, y: 0, z: (v.x / vh) * P.passSpin };
+      const at = mateFly(from, v, w, T);
+      v = { x: v.x + (aim.x - at.x) / T, y: v.y + (aim.y - at.y) / T, z: v.z + (aim.z - at.z) / T };
+    }
+    const D = Math.hypot(aim.x - from.x, aim.z - from.z);
+    return { T, v, w, q, D, s: Math.hypot(v.x, v.y, v.z), cap: Math.max(P.passSpeed, P.mateFlat * Math.sqrt(g * D)) };
+  };
+  let f = null, prev = null;
+  for (let T = 0.1; T <= 3.0001 && !f; T += 0.05) {
+    const c = throwFor(T);
+    if (c.s <= c.cap) {                            // the earliest arrival in reach: narrow it down between the last two tries
+      if (prev) { let lo = prev.T, hi = T; f = c; for (let i = 0; i < 12; i++) { const m = throwFor((lo + hi) / 2); if (m.s <= m.cap) { hi = m.T; f = m; } else lo = m.T; } }
+      else f = c;
+    }
+    prev = c;
   }
+  if (!f) f = prev;                                // out of reach even thrown hard (cannot happen on this court): the longest try
+  const v = f.v, s = f.s, a = Math.atan2(v.y, Math.hypot(v.x, v.z));
   ctl.incoming = { intent, t: simTime };
-  const hx = tx - from.x, hz = tz - from.z, hl = Math.hypot(hx, hz) || 1;
-  const v = { x: hx / hl * s * Math.cos(a), y: s * Math.sin(a), z: hz / hl * s * Math.cos(a) };
   ballBody.setTranslation(from, true);
   setState('free', 'teammate passed');
   ballBody.setLinvel(v, true);
-  ballBody.setAngvel({ x: -(v.z / hl) * P.passSpin * hl / Math.hypot(v.x, v.z), y: 0, z: (v.x / hl) * P.passSpin * hl / Math.hypot(v.x, v.z) }, true);
-  mate.cooldown = 0.6; ctl.cooldown = 0;
+  ballBody.setAngvel(f.w, true);
+  mate.cooldown = 0.6; mate.threwT = simTime; ctl.cooldown = 0;
   ctl.lastRelease = { kind: 'chest', x: from.x, z: from.z, t: simTime };
-  log('MATE', 'Passed to you (your intent: ' + intent + '): ' + s.toFixed(1) + ' m/s at ' + (a * 180 / Math.PI).toFixed(1) + '°, ' + Math.hypot(hx, hz).toFixed(1) + ' m, leading you by ' + Math.hypot(tx - chest.x, tz - chest.z).toFixed(2) + ' m');
+  log('MATE', 'Passed to you (your intent: ' + intent + '): ' + s.toFixed(1) + ' m/s at ' + (a * 180 / Math.PI).toFixed(1) + '°, ' + f.D.toFixed(1) + ' m, arrives in ' + f.T.toFixed(2) + ' s, leading you by ' + Math.hypot(f.q.x - chest.x, f.q.z - chest.z).toFixed(2) + ' m' + (s > P.passSpeed + 0.05 ? ' (thrown harder than passSpeed to reach you)' : ''));
 }
 function callForBall() {
   if (mate.callT >= 0) return;

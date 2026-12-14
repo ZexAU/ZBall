@@ -1,6 +1,6 @@
 // Regression check: loads index.html in headless Chromium, drives the game with a fixed script
 // (walk, dribble, every pass, every shot mode, a poke, test shots, a drop test, the defender, sprint and protect, dunks and layups,
-// and a game with the rules on) using seeded
+// a game with the rules on, and the teammate's pass to you on the run) using seeded
 // randomness, and compares positions, score and the session log with tools/baseline.txt.
 //
 //   npm install            (once)
@@ -155,6 +155,22 @@ const SCRIPT = async () => {
     D.P.rulesMode = 'full'; D.rulesStart(); snapR('full court inbound');
     D.rules.game = 0.5; D.sim(240, 0, 0); snapR('rules: final horn');
     D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+  }
+  // TEAMMATE PASS TO A RUNNER: sprint (and jog) away, across and toward the teammate, call for it, and the pass must
+  // meet you on the run (a sprint away used to land short, the pass guessing a flight time it could not make)
+  if (D.mateGive && D.mateSetOn) {
+    D.mateSetOn(true, true); D.defSetOn(false, true);
+    const runs = [[0, 1, true], [1, 0, true], [-0.7, -0.7, true], [0, 1, false], [-1, 0.3, true]];
+    for (const [sx, sy, sprint] of runs) {
+      D.recallBall(); D.sim(60, 0, 0);
+      D.playerBody.setTranslation({ x: -6, y: D.playerBody.translation().y, z: 0 }, true);
+      Object.assign(D.mate, { x: 0, z: 4, px: 0, pz: 4, wx: 0, wz: 4, wait: 50, vx: 0, vz: 0 });
+      D.mateGive(); D.sim(30, 0, 0);
+      D.sim(45, sx, sy, null, { sprint }); D.sim(1, sx, sy, { pass: true }, { sprint });
+      let n = 0; while (n < 360 && D.ctl.state !== 'held' && D.ctl.state !== 'dribble') { D.sim(1, sx, sy, null, { sprint }); n++; }
+      snap('pass to a ' + (sprint ? 'sprint' : 'jog') + ' (stick ' + sx + ',' + sy + '): ' + (n < 360 ? 'caught after ' + n + ' steps' : 'NOT CAUGHT'));
+    }
+    D.recallBall(); D.sim(60, 0, 0);
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
