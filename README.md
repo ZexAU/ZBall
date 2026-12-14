@@ -87,6 +87,7 @@ jump shot in the air.
 | O / Esc | Open / close the game menu (arrows, Enter in it) |
 | H / L | Hide the tuning panel / open the session log |
 | V | Speed and spin arrows on the ball |
+| M | Sound on or off |
 | K | Test poke (knocks the ball loose) |
 | Z / X (hold) | Sprint / protect the ball |
 | Mouse | Drag the ball to throw it, right-click to flick it to a spot, Shift+right-click for a test shot from that spot |
@@ -127,6 +128,7 @@ src/
   camera.js       isometric and follow cameras
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
+  fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
   menu.js         game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
@@ -369,6 +371,29 @@ and `MOVE`.
   (`mateMove`, `mateBallContact`): you, the defender and the teammate all block each other, and loose balls
   bounce off the teammate when it can't catch them.
 - `G_PLAYER` in `src/physics.js` is the collision group for player bodies.
+
+## Presentation: sound, callouts, arena
+
+`src/fx.js` is the arcade layer on top of the game, and it is visual and audio only. Each drawn frame it reads the
+game's state (the ball's contacts, `lastRimHit`, `ctl`, the rules' box score and clocks, the bodies' movement) and plays
+sound, shows callouts and moves the camera. It never writes game state, never logs during play and never draws from
+`Math.random` (it has its own generator). The one hook inside the game is `fxShotEnd()` in `endShot`, which does nothing
+until the browser draws frames, so the regression check and the headless sim run exactly as before.
+
+- **Sound.** Everything is synthesized with WebAudio, no samples: ball on hardwood, rim (a few out-of-tune partials,
+  louder and longer when hit harder), backboard, net, sneaker squeaks on hard cuts and stops, landings, catches and
+  passes, the whistle on fouls, the horn, shot clock ticks in the last five seconds, and a crowd that murmurs, applauds
+  and goes "ooh" and "aww". A shared arena reverb ties it together. Browsers keep a page quiet until it is used, so the
+  first key press, click or touch starts it. M toggles it.
+- **Callouts.** Big words for dunks, threes, swishes, bank shots, layups, blocks, steals, and-ones, airballs, the shot
+  clock and the final, gold for your team and red for theirs.
+- **Camera.** Shake on dunks, blocks and hard rim hits, and a short punch in on a dunk.
+- **Arena (arcade).** Stands with a crowd that jumps when it cheers, scrolling LED boards on the walls, a centre-court
+  logo, a glossier floor, rims and board strips that light up on a make, shot clocks over the boards, and a vignette.
+  The stands hide with the walls between the camera and the court.
+- **Settings** are in the game menu (Presentation) and the tuning panel (Presentation folder): sound, volume, crowd,
+  callouts, camera shake, arena (arcade or plain) and scoreboard (arcade or plain). They are saved per browser apart
+  from the tuning values.
 
 ## Checking a change
 
