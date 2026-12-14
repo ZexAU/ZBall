@@ -85,6 +85,13 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   if (unfocused > 0.3) fail('an unfocused tab still drives the friend');
   if (refocused < 1) fail('the friend did not run again after focusing');
   if (stale > 0.3) fail('stale input kept the friend running');
+  // 7. presentation reaches the friend: the host makes a test shot from close in; the friend's screen gets the cues
+  await G.page.evaluate(() => { window.__cues = []; const o = window.fxNetGive; window.fxNetGive = l => { if (l) window.__cues.push(...l); return o(l); }; });
+  await H.page.evaluate(() => window.__demo.testShot({ x: window.__demo.HOOPS[0].x - 2.5, z: 0.5 }));
+  await waitSim(2.5);
+  const cues = await G.page.evaluate(() => window.__cues.map(c => c.s || (c.c && 'callout ' + c.c[0]) || (c.k && 'shake') || (c.f !== undefined && 'flash') || '?'));
+  console.log('7. Friend got ' + cues.length + ' presentation cues: ' + [...new Set(cues)].join(', '));
+  if (!cues.some(c => c === 'rim' || c === 'swish' || c === 'board' || c === 'bounce')) fail('the friend heard none of the shot');
   if (shots) { await waitSim(0.3); await H.page.screenshot({ path: path.join(shots, 'host.png') }); await G.page.screenshot({ path: path.join(shots, 'guest.png') }); }
   const errs = [...H.errors, ...G.errors].filter(e => !/ERR_FAILED/.test(e));   // fonts and PeerJS are not served offline
   if (errs.length) fail('page errors: ' + errs.join(' | '));

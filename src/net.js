@@ -250,6 +250,7 @@ function netHostTick(dt) {
     const v = el.innerHTML + '|' + el.style.cssText + '|' + el.className;
     if (v !== net.lastDom[id] || net.snapSeq % 15 === 0) { net.lastDom[id] = v; (s.dom = s.dom || {})[id] = [el.innerHTML, el.style.cssText, el.className]; }
   }
+  const cues = fxNetTake(); if (cues) s.fx = cues;   // sounds, callouts and shakes for the guest's screen (src/fx.js)
   net.link.send(s);
   netPing();
 }
@@ -281,6 +282,7 @@ function netApply(s) {
   mate.px = mx; mate.pz = mz; mate.pyaw = myaw;
   def.px = dt0.x; def.py = dt0.y; def.pz = dt0.z; def.pyaw = dyaw;
   readCur();
+  if (s.fx) fxNetGive(s.fx);
   if (s.dom) for (const id in s.dom) { const el = $(id); if (el) { const [h, css, cls] = s.dom[id]; if (el.innerHTML !== h) el.innerHTML = h; el.style.cssText = css; el.className = cls; } }
 }
 // GUEST, once a frame instead of the physics: send the pad, return the blend (0..1) between the last two snapshots
