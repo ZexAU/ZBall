@@ -10,6 +10,7 @@ lil-gui provides the tuning panel, all loaded from a CDN.
 The standing design rules are in [docs/design-principles.md](docs/design-principles.md).
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
 The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
+How every player reaches for the ball (rebounds, catches, blocks, pokes) is in [docs/reach.md](docs/reach.md).
 Read them before changing how anything plays.
 
 ## Play it
