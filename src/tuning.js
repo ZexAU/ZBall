@@ -184,8 +184,6 @@ const DEFAULTS = {
   dunkContest: 0.8,     // share of the jump-shot contest effect a dunk feels
   dunkStuffAt: 0.45,    // a missed dunk with a contest this high or more is stuffed; lower ones rim out
   dunkSlamSpeed: 7,     // m/s the ball is thrown down through the rim
-  dunkApexLag: 0.08,    // s after the top of the jump that the dunk's hand is over the rim and the slam starts (the body hangs at the top; the ball only clears the front of the rim once the body is up)
-  dunkSlideSpeed: 6,    // m/s the dunk's ball may close on the rim at, once it has been held out over the front tube until it was high enough
   dunkSlamTime: 0.07,   // s the shortest slam: the ball goes from the top of your reach down into the rim, arriving at dunkSlamSpeed
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
