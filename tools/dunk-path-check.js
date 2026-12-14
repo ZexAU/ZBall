@@ -16,6 +16,7 @@
 const { createContext } = require('../sim/context');
 const verbose = process.argv.includes('--verbose');
 const sets = {}; process.argv.forEach((a, i) => { if (a === '--set') { const [k, v] = process.argv[i + 1].split('='); sets[k] = isNaN(+v) ? v : +v; } });
+const P_CLEAR = 0.18;   // dunkClear (tuning.js), for the note below
 const PALM_UNDER_BALL = 0.084;   // the ball hangs this far under the palm (as the hand is drawn: ball radius x 0.7)
 const LIM = { rimTol: 0.01, palmSlack: 0.01, hugSteps: 2, apexLate: 0.25, vyRise: 0.5, ballStep: 0.15, bodyStepSlack: 0.02, speedStep: 4.0, entryTol: 0.0 };
 
@@ -94,7 +95,7 @@ const RUN = `(function (build, sets) {
     if (verbose || f.length) f.slice(0, verbose ? 99 : 4).forEach(s => console.log('       ' + s));
   }
   const graze = rows.filter(r => !clears(r) && r.short <= 0);
-  console.log('note: ' + graze.length + ' clean dunks (palm ' + (0.15 * 100) + ' to ' + (needPalm * 100).toFixed(1) + ' cm over the rim) scrape the front of the rim by up to ' + (Math.max(0, ...graze.map(r => -r.minClear)) * 100).toFixed(1) + ' cm: the ball cannot fit over it (dunkClear is below ball + tube + hold)');
+  console.log('note: ' + graze.length + ' clean dunks (palm ' + (P_CLEAR * 100).toFixed(0) + ' to ' + (needPalm * 100).toFixed(1) + ' cm over the rim) scrape the front of the rim by up to ' + (Math.max(0, ...graze.map(r => -r.minClear)) * 100).toFixed(1) + ' cm: the ball cannot fit over it (dunkClear is below ball + tube + hold; the slam forces it over)');
   if (verbose) for (const r of rows.slice(0, 40)) console.log(JSON.stringify(r));
   process.exit(bad ? 1 : 0);
 })();

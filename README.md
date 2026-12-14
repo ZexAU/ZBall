@@ -365,7 +365,7 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
 - **Reach.** A dunk needs the hand over the middle of the rim, not straight above your head. From the top of the jump the
   nearer shoulder is the arm envelope of `src/reach.js` (0.82 x height up, 0.12 x height to the side) and the arm is
   standing reach (0.5 x height + 0.79 x wingspan) less the shoulder height, so the hand gets as high over the rim as the
-  arm allows at your distance from it (`finishHandOverRim`). A clean dunk needs it `dunkClear` (0.15 m) over the rim. A
+  arm allows at your distance from it (`finishHandOverRim`). A clean dunk needs it `dunkClear` (0.18 m) over the rim. A
   layup tops out straight up (feet's peak + standing reach). The ball is never carried past the arm (`finishInReach`).
   The log line at take-off shows the hand's peak, what was needed and how much to spare or short.
   `node tools/dunk-sweep.js` prints clean-dunk and open-make rates for each build over a grid of approaches.
@@ -375,7 +375,7 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
   the rim; it clears it because it is up before it is across. `node tools/dunk-path-check.js` (in `npm run check`) sweeps approach
   angle, distance and run-up and checks the ball never goes through the tube or up through the net, never rides along the rim, the body
   and ball never jump, and the slam is not during the rise. It also reports how many "clean" dunks only just fit: a ball held under
-  the palm needs the palm 0.21 m over the rim to clear the front of it, and `dunkClear` is 0.15, so those scrape the rim by up to 3 cm. A dunk is then
+  the palm needs the palm 0.21 m over the rim to clear the front of it; `dunkClear` is 0.18 because a hard slam forces the ball over from a little lower, so the 0.18 to 0.21 band scrapes the rim by up to 3 cm. A dunk is then
   slammed from wherever your hand topped out down into the rim, speeding up to `dunkSlamSpeed` (at least `dunkSlamTime`),
   the hand stays on the rim for `dunkHang` (or until your fall stretches the arm), and your flight is checked (`dunkAfterCarry`). A layup leaves
   the fingers `layupReachFwd` in front of you with `layupSpin`.

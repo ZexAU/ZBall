@@ -177,7 +177,7 @@ const DEFAULTS = {
   dunkStandoff: 0.45,   // m from the rim centre your body stops at the top of a dunk: chest to the front of the rim, so the hand gets over it (finishHandOverRim)
   layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
   layupReachFwd: 0.3,   // m in front of your body the layup leaves your hand
-  dunkClear: 0.15,      // m above the rim your fingertips must reach for a clean dunk
+  dunkClear: 0.18,      // m above the rim your fingertips must reach for a clean dunk. A ball under the palm needs 0.21 to sit over the front of the rim; the slam (dunkSlamSpeed) forces it over from a little lower (CJ, 14 Dec: about 18)
   dunkLayupBand: 0,     // m: a dunk short by less than this becomes a layup (0 = never: a short dunk stays a dunk)
   dunkOpen: 0.97,       // make chance of a clean, open dunk by a competent dunker
   dunkShortLogit: -18,  // log-odds lost per metre short of a clean dunk (5 cm: 93%, 15 cm: 68%, 30 cm: 13%)
