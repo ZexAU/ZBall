@@ -22,6 +22,8 @@ Read them before changing how anything plays.
   ```
   Opening `index.html` straight from disk does not work, because browsers block scripts
   loaded that way.
+- **Online with a friend:** `npm run build:online` makes `dist/zball.html`, one file you both open from
+  disk. One hosts, the other joins with a room code and plays your teammate. See [docs/online.md](docs/online.md).
 
 ## Controls
 
