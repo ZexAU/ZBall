@@ -133,7 +133,11 @@ function stepBallControl(dt) {
     if (pd0.held) {                               // right-stick shot: aim follows the stick until it's let go
       const m = shotMeterValue(pd0);
       pd0.meter = m;
-      if ((!stickShot.held && pd0.t > 0.08) || m >= 1) { pd0.held = false; pd0.t = 1e9; gradeMeter(m, !stickShot.held ? 'released' : 'held too long'); }
+      if ((!stickShot.held && pd0.t > 0.08) || m >= 1) {
+        pd0.held = false; pd0.t = 1e9;
+        const mg = !stickShot.held ? netGuestHold() : null;   // online friend shooting: their own hold time, free of lag (net.js)
+        gradeMeter(mg != null ? mg : m, !stickShot.held ? (mg != null ? 'released (friend\'s own hold time)' : 'released') : 'held too long');
+      }
     }
     springTo(plAnchor(pd0.kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw), 40);
     if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }

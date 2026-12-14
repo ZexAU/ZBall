@@ -250,12 +250,13 @@ const DEFAULTS = {
   foulsOn: true,        // call fouls with the rules on
   foulTouch: 0.04,      // m: bodies closer than two body radii plus this are touching
   foulMinClose: 1.5,    // m/s closing speed at the touch that makes it a foul; slower is incidental contact
+  foulBumpSpeed: 4.6,   // m/s: whoever moves into the other at no more than this (a jog) only bumps: bodies push back, no call (shooting fouls excepted)
   foulSetTime: 0.3,     // s the defender must hold a legal guarding position before contact for it to count (a charge)
   foulSetSpeed: 0.5,    // m/s the most a set defender may be moving toward the player (sideways and back are always fine)
   foulJumpSpeed: 1.2,   // m/s a defender in the air may carry toward the player and keep verticality (a little over the 1.0 m/s block lunge, defLunge)
   foulFaceAngle: 90,    // ° a set defender must face the player within this (90: chest or shoulder to them, not the back)
   defAvoidGap: 0.15,    // m the defender keeps clear of a body it runs round (fouls on): it never runs through you
-  botFoulRoom: 0.9,     // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
+  botFoulRoom: 0.75,     // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
   restrictedArea: 1.22, // m from the rim: a defender inside this arc can't draw a charge
   reachInHand: 0.15,    // m: a poke landing with the ball this close to your dribble hand hits the hand: a reach-in (0 = no reach-ins)
   bonusFouls: 5,        // team fouls from which every defensive foul gives two free throws (0 = no bonus)
