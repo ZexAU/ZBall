@@ -255,9 +255,16 @@ function rulesDefSecure() {
   return got;
 }
 // Where the defender goes for a loose ball (rules on): a missed shot off the rim or board, a poke, a stray pass.
-function rulesDefChase() {
+// With look-ahead on (src/intercept.js) it goes only for a ball it can reach before the ball is dead and before an opponent
+// can: `bot` is the Bot whose anticipation sets how well it judges that (none: the scripted defender, which judges it exactly).
+const defIcSt = {};
+function rulesDefChase(bot) {
   if (!rules.on || rules.phase !== 'live' || ctl.state !== 'free' || mouse.drag || def.ghost) return null;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return null;
+  if (P.interceptOn > 0) {
+    const look = bot ? bot.look('def') : (A => icChase(defIcSt, A.me, A.foes, A.mates, 100, 0.1))(icBodies('def'));
+    if (!look.go) return null;
+  }
   const b = ballBody.translation(), v = ballBody.linvel();
   return { x: b.x + v.x * 0.25, z: b.z + v.z * 0.25 };
 }

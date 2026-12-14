@@ -21,6 +21,7 @@
     "check:online": "node tools/net-test.js",
     "check:buglog": "node tools/buglog-test.js",
     "iq-study": "node tools/iq-study.js",
+    "loose-study": "node tools/loose-study.js",
     "stance-study": "node tools/stance-study.js",
     "stats": "node tools/stats-server.js"
   },

@@ -38,6 +38,17 @@ come, is `docs/iq-spec.md`). A spec can be one number (every component that valu
 | `foulDiscipline` | Lets itself get close to the other body: gives away up to `iqFoulRoom` of `botFoulRoom` (0.75 m), so on defence it steps into the handler (blocking fouls) and with the ball it runs into the defender (charges). Probe (20 half-court games, everything else at 100): fouls a game 9.4 to 14.8, offensive fouls 9 to 111 in all. |
 | `scouting` | Doesn't scout: a smart defender sags off a poor three-point shooter out past 6 m (up to `iqScout` m) and crowds a great one. |
 
+**Look-ahead (anticipation).** Before a bot runs after a loose ball it predicts the ball (`src/intercept.js`: flight with
+drag, bounces, spin, roll, the lines) and its own earliest meeting with it from its position, velocity, acceleration and
+top speed, and the opponents' the same way. It goes only if it can be there before the ball is dead (out of bounds) and
+not more than `interceptMargin` (0.35 s) after an opponent; otherwise it gets back on defence (the offence) or keeps its
+guard spot (the defender). It decides `0.6 x react` after the ball goes loose, then holds the call for 0.2 s. Its skill is
+read through one door, `botIq('anticipation', bot)`, which for now is the overall IQ (the trait does not exist yet). Low
+skill misjudges its own speed and the opponents' by up to `interceptNoise` (0.4) of it, drawn once per chase, so it
+sometimes runs after a lost cause and sometimes gives up on a gettable ball. At 100 it draws no random numbers.
+`interceptOn` 0 gives the old bot back (every loose ball chased). The game has no sprint energy or fatigue yet; when it
+has, the actor's top speed and acceleration in `icBodies` are where it goes in. `tools/loose-study.js` measures it.
+
 IQ 100 judges everything it can see exactly. That is how the bot played before IQ existed, with one change: it no
 longer forces its planned shot over a contest (`iqForce` 0 brings the old bot back). Full IQ draws no random numbers.
 
@@ -91,6 +102,7 @@ Read it like this:
 
 ## In code
 
+- `src/intercept.js`: `icPath` (the ball's future), `icIntercept(actor, path)` (the earliest meeting; reusable by any AI decision), `icChase` (the chase decision), `icBodies`.
 - `src/botiq.js`: `IQ_TRAITS`, `IQ_LEGACY` (old names), `IQ_LEVELS`, `iqTraits(spec)` and the `BotIQ` class. Each judgement the bot makes goes
   through one small method (`ratings`, `contest`, `lane`, `noise`, `planBonus`, `scout`, ...), so a new trait or a
   new use of one is one method and one call site.

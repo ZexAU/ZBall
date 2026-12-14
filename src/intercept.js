@@ -1,0 +1,135 @@
+// intercept.js: LOOK-AHEAD for a loose ball. Before a bot runs after a loose ball it predicts where the ball will be
+// (flight, bounces, roll, the lines) and works out the earliest time its own body can be at the ball, from where it
+// stands, how fast it moves now, its acceleration and top speed. It chases only a ball it can reach before the ball goes
+// dead (out of bounds) and before an opponent can; otherwise it does something useful (gets back on defence).
+//
+//   icPath(horizon)                the ball's future: samples { t, x, y, z, vx, vz } and deadAt (s, or null)
+//   icActor(...)                   what a body can do: a position, a velocity, a top speed, an acceleration, a reach
+//   icIntercept(actor, path)       the earliest { t, x, y, z } this body can meet the ball, or null: reusable by any AI decision
+//   icChase(st, me, foes, mates, skill)   the chase decision: { go, why, ... } with per-chase errors scaled by the
+//                                  look-ahead skill (0 to 100, the 'anticipation' IQ: botIq('anticipation', bot))
+// It reads the live ball (so a deflected or blocked ball is predicted from where it really is going), uses the same
+// gravity, drag, bounce and roll numbers as src/ball.js, and draws no random number at skill 100. The game's sprint
+// has no energy or fatigue yet; when it does, a lower top speed and acceleration in the actor is all it takes.
+'use strict';
+
+const IC_DT = 0.05;
+
+// The ball from now: gravity, quadratic air drag, bounces off the floor (P.restitution), roll resistance on the floor.
+// Ends at the horizon or at the first touch of the floor outside the lines or of a wall (rules on), which is dead.
+// The rim and board are not modelled: a loose ball is predicted after them, from where it flies.
+function icPath(horizon = P.interceptHorizon) {
+  const b = ballBody.translation(), v = ballBody.linvel(), w = ballBody.angvel(), r = P.ballRadius, g = P.gravity, m = P.ballMass;
+  const kap = 2 / 3, mu = P.ballFriction;   // a hollow shell (src/ball.js): its spin decides how much a skip or a roll slows
+  let x = b.x, y = b.y, z = b.z, vx = v.x, vy = v.y, vz = v.z, wx = w.x, wz = w.z;
+  const s = [{ t: 0, x, y, z, vx, vz }]; let deadAt = null;
+  const n = Math.ceil(horizon / IC_DT), sub = 2, dt = IC_DT / sub;   // two sub-steps per sample
+  // floor friction against the slip of the contact patch: an impulse j (per unit mass, capped by Coulomb's limit `cap`)
+  // that slows the ball and winds its spin toward rolling (slip 0)
+  const grip = (cap) => {
+    const sx = vx + r * wz, sz = vz - r * wx, sl = Math.hypot(sx, sz); if (sl < 1e-6) return;
+    const j = Math.min(cap, sl / (1 + 1 / kap)), fx = -j * sx / sl, fz = -j * sz / sl;
+    vx += fx; vz += fz; wx += -r * fz / (kap * r * r); wz += r * fx / (kap * r * r);
+  };
+  for (let i = 1; i <= n && deadAt === null; i++) {
+    for (let k = 0; k < sub; k++) {
+      const c = P.airDrag * Math.hypot(vx, vy, vz) / m;
+      vx -= c * vx * dt; vz -= c * vz * dt; vy -= (g + c * vy) * dt;
+      x += vx * dt; y += vy * dt; z += vz * dt;
+      if (y - r < 0) {
+        y = r;
+        if (vy < -0.5) { const vin = -vy; vy = vin * P.restitution; grip(mu * (1 + P.restitution) * vin); }
+        else {
+          vy = 0; grip(mu * g * dt);
+          const hs = Math.hypot(vx, vz); if (hs > 1e-5) { const q = Math.max(0, hs - P.rollResistance * dt) / hs; vx *= q; vz *= q; wx *= q; wz *= q; }
+        }
+      }
+    }
+    const t = i * IC_DT;
+    s.push({ t, x, y, z, vx, vz });
+    if (rules.on) {
+      const wall = Math.abs(x) > WALL_X - r - 0.03 || Math.abs(z) > WALL_Z - r - 0.03;
+      if (wall || (y - r < 0.03 && isOut(x, z, 0.025))) deadAt = t;
+    }
+  }
+  return { s, deadAt, horizon };
+}
+
+// A body that can go for the ball: x, z, vx, vz (its velocity now), top (m/s), accel (m/s²), reachTop (m: the highest the
+// ball can be and still be grabbed, standing reach plus a jump), grab (m: how close to the point), lag (s before it starts).
+const icActor = (x, z, vx, vz, top, accel, reachTop, grab, lag = 0) => ({ x, z, vx, vz, top, accel, reachTop, grab, lag });
+
+// Time for a body to get within `grab` of a point: speed along the line now, accelerating at `accel` up to `top`; speed
+// across the line has to be killed first (half of that cost is charged: it turns while it runs).
+function icArrive(a, px, pz) {
+  const dx = px - a.x, dz = pz - a.z, dist = Math.hypot(dx, dz), d = Math.max(0, dist - a.grab);
+  if (d <= 0) return a.lag;
+  const ux = dx / dist, uz = dz / dist, u0 = a.vx * ux + a.vz * uz, lat = Math.abs(a.vx * -uz + a.vz * ux);
+  const A = Math.max(0.1, a.accel), V = Math.max(0.1, a.top), u = Math.min(u0, V);
+  const t1 = (V - u) / A, d1 = (u + V) / 2 * t1;
+  const t = d <= d1 ? (-u + Math.sqrt(Math.max(0, u * u + 2 * A * d))) / A : t1 + (d - d1) / V;
+  return a.lag + t + 0.5 * lat / A;
+}
+
+// The earliest { t, x, y, z } this body meets the ball: the ball low enough to grab, not yet dead, and the body able to
+// be there by then. null: it cannot (the ball dies first, or is gone before the body can arrive).
+function icIntercept(a, path) {
+  const r = P.ballRadius;
+  for (const q of path.s) {
+    if (path.deadAt !== null && q.t >= path.deadAt) break;
+    if (q.y - r > a.reachTop) continue;
+    if (icArrive(a, q.x, q.z) <= q.t) return { t: q.t, x: q.x, y: q.y, z: q.z };
+  }
+  return null;
+}
+// The same body with its speed and quickness misjudged by a factor (a bot's read of what it and others can do).
+const icScaled = (a, k) => k === 1 ? a : { ...a, top: a.top * k, accel: a.accel * k };
+
+// The look-ahead skill (0 to 100) as 0-1 misjudgement: 0 at skill 100, 1 at skill 0.
+const icMiss = skill => 1 - Math.max(0, Math.min(100, skill)) / 100;
+
+// THE CHASE DECISION. st is the caller's memory (one per body that chases): a new chase starts when the last call was
+// more than 0.4 s ago, and draws its errors then (how fast it thinks it and the others are), so the read is steady
+// through the chase and a low skill is sometimes wrong, in either direction, but never flickers. Like a person it takes
+// `read` seconds to read a loose ball before it decides (it goes for it meanwhile, as bots always did), and once going it
+// gives up only on a ball that has been out of reach for 0.2 s.
+//   me, foes, mates   icActors; mates are the other bodies on its side that also chase (best intercept goes)
+//   skill             the anticipation trait, 0 to 100
+// Returns { go, why, mine, theirs, dead, reading } with mine/theirs the intercepts (t in s) it believed.
+function icChase(st, me, foes, mates, skill, read = 0.12, now = simTime) {
+  if (!(P.interceptOn > 0)) return { go: true, why: 'look-ahead off' };
+  if (now - (st.last ?? -9) > 0.4 || !st.k) {
+    const m = icMiss(skill), e = () => m > 0 ? Math.max(0.4, 1 + m * P.interceptNoise * iqGauss()) : 1;
+    st.k = { me: e(), foe: e() }; st.t0 = now; st.go = null; st.nogo = null;
+  }
+  st.last = now;
+  if (now - st.t0 < read) return { go: true, why: 'reading it', reading: true };
+  const path = icPath(), mine = icIntercept(icScaled(me, st.k.me), path);
+  let theirs = null; for (const f of foes) { const q = icIntercept(icScaled(f, st.k.foe), path); if (q && (!theirs || q.t < theirs.t)) theirs = q; }
+  let mate = null; for (const f of mates || []) { const q = icIntercept(f, path); if (q && (!mate || q.t < mate.t)) mate = q; }
+  const out = { go: false, why: '', mine, theirs, dead: path.deadAt };
+  if (!mine) out.why = path.deadAt !== null ? 'the ball is dead before it can get there' : 'it cannot get there';
+  else if (mate && mate.t < mine.t - 0.1) out.why = 'a teammate is nearer';
+  else if (theirs && theirs.t + P.interceptMargin < mine.t) out.why = 'an opponent is there ' + (mine.t - theirs.t).toFixed(2) + ' s sooner';
+  else out.go = true;
+  if (out.go) st.nogo = null;
+  else if (st.go === true) { if (st.nogo === null) st.nogo = now; if (now - st.nogo < 0.2) { out.go = true; out.holding = true; } }
+  st.go = out.go;
+  return out;
+}
+
+// The bodies in a chase as icActors: role 'off' is the ball handler's body (your side), 'def' the defender's. foes are the
+// other side's bodies that can take the ball (the help defender and the teammate in 2v2); mates are the same side's bodies
+// that also chase. Nobody but the two bots chases a loose ball today (the teammate and the help defender hold their spots
+// and only take a ball that comes to them), so mates is empty; when they do chase, list them here and the best intercept goes.
+function icBodies(role) {
+  const g = P.gravity, hop = P.jumpSpeed * P.jumpSpeed / (2 * g), standing = 0.5 * P.plHeight + 0.79 * P.plWingspan;
+  const p = playerBody.translation(), t = defBody.translation();
+  const you = icActor(p.x, p.z, pl.vx, pl.vz, P.sprintSpeed, P.accel, standing + hop * 0.8, 0.65, 0.1);
+  const dfn = icActor(t.x, t.z, def.vx, def.vz, P.defSpeed, P.defAccel, defReach() + P.defVertical * 0.8, P.defSecureReach, 0.1);
+  const two = typeof twoOn === 'function' && twoOn();
+  const help = two && CTX.help ? icActor(CTX.help.h.x, CTX.help.h.z, CTX.help.h.vx, CTX.help.h.vz, P.defSpeed * HELP.speed, P.defAccel, HELP.grabHigh, HELP.grab, 0.1) : null;
+  const mt = two ? icActor(mate.x, mate.z, mate.vx, mate.vz, P.sprintSpeed, P.accel, standing + hop * 0.8, P.mateCatch, 0.1) : null;
+  if (role === 'off') return { me: you, foes: [def.on && !def.ghost ? dfn : null, help].filter(Boolean), mates: [] };
+  return { me: dfn, foes: [you, mt].filter(Boolean), mates: [] };
+}

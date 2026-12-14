@@ -75,6 +75,15 @@ function iqTraits(spec) {
 }
 function iqGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
+// A named IQ skill, 0 to 100, for a bot (or its BotIQ). Everything that reads a skill goes through this one door: while IQ has
+// the traits above it is the trait if there is one, otherwise the overall IQ, so a new component (anticipation: how well it
+// predicts a loose ball and its own intercept, src/intercept.js) can be added to IQ_TRAITS later and nothing else changes.
+// No bot (the scripted defender) is perfect.
+function botIq(name, bot) {
+  const iq = bot && (bot.iq || bot);
+  return iq && iq.traits ? (iq.traits[name] ?? iq.overall) : 100;
+}
+
 // One bot's IQ: the traits as 0-1 "how much it misses" (g = 1 - trait/100) and its fixed beliefs about itself.
 // self: rating points it adds to each of its own shooting ratings (drawn once: the bot's ego, not dice per shot).
 class BotIQ {

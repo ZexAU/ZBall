@@ -74,6 +74,7 @@ class Bot {
     this.name = opts.name || 'Bot';
     this.iqSpec = opts.iq ?? 100;      // basketball IQ (src/botiq.js): a number, a level name, { overall, ...traits }, or 'opp' (the menu's P.oppIQ, read live)
     this.iqForce = opts.iqForce;       // override of P.iqForce for this bot (tests and tuning)
+    this.ic = { go: 0, skip: 0, sprintT: 0, st: {}, mT: {} };   // look-ahead (src/intercept.js): loose-ball chases taken and skipped, seconds of sprint (for the sim's loose-ball study), and its memory of the chase in hand
     this.tally = {};                   // how often it chose each option (shoot, drive, attack, pass, reset) and each attack plan, for the stats (src/stats.js)
     this.opts = null; this.trail = []; this.trailN = 0;   // for the live stats panel (src/live.js), written here and read only there: the options it last weighed, and its last changes of mind with how long each took
     this.configure(opts);
@@ -110,7 +111,8 @@ class Bot {
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
   // With fouls on, the ball handler doesn't run into the defender either (a charge): within botFoulRoom it takes the
   // part of its stick that points into the defender's body out, and slides by instead.
-  offence() {
+  offence() { const o = this.offenceFouls(); this.meter('off', o); return o; }
+  offenceFouls() {
     let o = this.offenceMove();
     // a caught ball (src/handling.js): the stick alone only pivots, so a bot that means to move presses the dribble
     // button first, like a person does. Passing and shooting keep the ball in the pivot.
@@ -214,6 +216,14 @@ class Bot {
       const tx = this.crashTo.x - p.x, tz = this.crashTo.z - p.z, l = Math.hypot(tx, tz);
       return l < 0.3 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.6 + 0.2)), sprint: l > 2 };
     }
+    // LOOK AHEAD (src/intercept.js): chase only a ball it can reach before it is dead and before an opponent can; otherwise get back
+    const look = this.look('off');
+    if (!look.go) {
+      const H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x);
+      const back = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
+      const tx = back.x - p.x, tz = back.z - p.z, l = Math.hypot(tx, tz);
+      return l < 0.4 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.8 + 0.2)), sprint: rules.mode === 'full' && l > 3 };
+    }
     const g = P.gravity, reach = 0.5 * P.plHeight + 0.79 * P.plWingspan, hop = P.jumpSpeed * P.jumpSpeed / (2 * g);
     // where the ball will be when it has dropped to the top of a jump (or now, if it is already lower)
     let t = 0.2;
@@ -227,6 +237,19 @@ class Bot {
     if (pl.grounded && Math.hypot(qx, qz) < 0.65 && qy > reach - 0.05 && qy < reach + hop && (v.y < 1 || b.y > 3)) out.jump = true;
     return out;
   }
+
+  // LOOK AHEAD for a loose ball (src/intercept.js): can it get there before the ball is dead and before an opponent? Its
+  // anticipation (IQ, for now the overall IQ: botIq in src/botiq.js) sets how well it reads its own speed and theirs.
+  look(role) {
+    const st = this.ic.st[role] || (this.ic.st[role] = {}), A = icBodies(role), skill = botIq('anticipation', this);
+    const d = icChase(st, A.me, A.foes, A.mates, skill, 0.6 * this.react);
+    if (d.reading || d.holding) return d;
+    if (st.counted !== st.t0) { st.counted = st.t0; if (d.go) this.ic.go++; else this.ic.skip++; }
+    if (d.go !== st.said) { st.said = d.go; if (P.interceptOn > 0) log('BOT', this.name + ' (' + role + '): loose ball, ' + (d.go ? 'goes for it, there in ' + d.mine.t.toFixed(2) + ' s' + (d.theirs ? ' (opponent ' + d.theirs.t.toFixed(2) + ' s)' : '') : 'lets it go: ' + d.why)); }
+    return d;
+  }
+  // Seconds of sprint, for the loose-ball study (never read by the game).
+  meter(role, o) { const m = this.ic.mT, dt = Math.min(0.1, simTime - (m[role] ?? simTime)); m[role] = simTime; if (o && o.sprint) this.ic.sprintT += dt; }
 
   // PERCEPTION: what a person would read off the screen. The defender is read as it was `react` seconds ago.
   view() {
@@ -461,7 +484,8 @@ class Bot {
   }
 
   /* ---------------- DEFENCE: drives the defender's body (def.input) ---------------- */
-  defence() {
+  defence() { const o = this.defenceMove(); this.meter('def', o); return o; }
+  defenceMove() {
     if (!def.on) return BOT_NEUTRAL;
     const t = defBody.translation(), p = playerBody.translation();
     const lag = this.react + this.iq.defLag();   // low defensive IQ sees the handler's moves late
@@ -475,7 +499,7 @@ class Bot {
     const closing = Math.max(0, (seen.vx * hx + seen.vz * hz) / hd), lead = { x: seen.x + seen.vx * this.react, z: seen.z + seen.vz * this.react };
     // a shot up: box out the nearest opponent; a post-up: chest to their back (src/contact.js). Both mean contact.
     const box = boxOutSpot(t), post = box ? null : postSpot(lead), seal = box || post;
-    let g = seal ? null : rulesDefChase();
+    let g = seal ? null : rulesDefChase(this);
     if (g) g = botInBounds(g.x, g.z);   // a loose ball: only up to the lines
     if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
     else if (!g) {
