@@ -150,7 +150,7 @@ function mateMove(dt) {
 function mateBallContact() {
   if (ctl.state !== 'free' || mouse.drag || !P.mateOn) return;
   if (mate.threwT !== undefined && simTime - mate.threwT < 0.15) return;   // the ball the teammate just threw leaves their hands, not their body
-  const b = ballBody.translation(), r = P.ballRadius, y0 = PR, y1 = 2 * (PH + PR) - PR;
+  const b = ballBody.translation(), r = P.ballRadius, y0 = PR, y1 = Math.max(y0, bodySize(CTX.off).h - PR);   // as tall as their build
   const c = { x: mate.x, y: Math.min(Math.max(b.y, y0), y1), z: mate.z };
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
   if (d >= minD) return;

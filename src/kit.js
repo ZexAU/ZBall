@@ -15,3 +15,5 @@ function headCap(group, head) {
   group.userData.headMat = mat; group.userData.headCap = cap;
   return mat;
 }
+// the cap stays on top of a capsule stretched to a player's height: centreY is the capsule's centre in the group, sy its stretch
+function headCapFit(group, centreY, sy) { const c = group.userData.headCap; if (c) { c.position.y = centreY + PH * sy; c.scale.y = sy; } }

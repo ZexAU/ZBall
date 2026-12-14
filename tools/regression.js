@@ -379,6 +379,20 @@ const SCRIPT = async () => {
       D.rolesSwap('home', true); out.push('build on defence: ' + dh.join(' ') + ', back on offence ' + D.P.plHeight + ' ' + D.P.plWingspan + ' ' + D.P.jumpSpeed);
       Object.assign(D.P, B); D.P.rulesMode = 'off'; D.P.oppBot = false; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
     }
+    // ONE SIZE IN EVERY ROLE (2v2): a tall build is as tall and long off the ball and helping as on the ball and guarding it
+    // (off the ball and helping, a player used to be the 1.9 m reference body: they shrank when a teammate had the ball)
+    if (D.bodySize && D.teamSizeSet) {
+      const B = { plHeight: D.P.plHeight, plWingspan: D.P.plWingspan }, sz = p => { const s = D.bodySize(p); return p.role + ' ' + s.h + ' ' + s.ws; };
+      Object.assign(D.P, { plHeight: 2.21, plWingspan: 2.4 });
+      D.P.rulesMode = 'half'; D.P.oppBot = true; D.defSetOn(true, true); D.teamSizeSet(2);
+      const r = [sz(D.H1)];
+      D.bindFor(D.H2); const m = D.reachBody('mate'); r.push(sz(D.H1) + ' (reach body ' + m.h + ' ' + m.ws + ')');
+      D.rolesSwap('away', true, D.A1); r.push(sz(D.H1));
+      D.bindFor(D.A2); r.push(sz(D.H1));
+      D.rolesSwap('home', true, D.H1); r.push(sz(D.H1));
+      out.push('size in every role: ' + r.join(', ') + '; teammate ' + sz(D.H2) + ', red ' + sz(D.A1) + ' and ' + sz(D.A2));
+      Object.assign(D.P, B); D.P.rulesMode = 'off'; D.P.oppBot = false; D.teamSizeSet(1); D.mateSetOn(true, true); D.defSetOn(false, true);
+    }
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };

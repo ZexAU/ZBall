@@ -505,7 +505,7 @@ function drawDefender(a) {
   let dy = def.yaw - def.pyaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const yaw = def.pyaw + dy * a;
   const feetY = y - FEET, H = P.defHeight, sc = H / (2 * (PH + PR));
   defGroup.position.set(x, feetY, z); defGroup.rotation.y = yaw;
-  defBodyMesh.scale.set(1, sc, 1); defBodyMesh.position.y = H / 2; defNose.position.set(0, H * 0.737, PR);
+  defBodyMesh.scale.set(1, sc, 1); defBodyMesh.position.y = H / 2; defNose.position.set(0, H * 0.737, PR); headCapFit(defGroup, H / 2, sc);
   defRing.position.set(x, 0.006, z);
   defReachRing.visible = P.defPokeReach > 0; defReachRing.scale.setScalar(P.defPokeReach); defReachRing.position.set(x, 0.005, z);
   defReachRing.material.opacity = def.pokeT > 0 ? 0.8 : 0.3;

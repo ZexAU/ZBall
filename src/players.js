@@ -196,6 +196,18 @@ function kitSize(p, from) {
     Object.assign(d, { defHeight: o.plHeight, defWingspan: o.plWingspan, defWeight: o.plWeight, defStrength: o.rateStrength, defVertical: v, defPreset: 'custom' });
   } else Object.assign(o, { plHeight: d.defHeight, plWingspan: d.defWingspan, plWeight: d.defWeight, rateStrength: d.defStrength });
 }
+// THE SIZE p's BODY HAS NOW, in any role: { h, ws } (height, wingspan). The bound ball handler's and defender's live in
+// P (while the game menu is open, yours and the opponent's do: ctxMenu); everyone else's in their kit: the attacking
+// half off the ball, the defending half while helping (they differ only for mirror builds). Before the first game
+// nobody has a kit, and a body is the reference one. Off the ball and helping, a player used to be drawn, and to
+// reach, as the 1.9 m reference body whatever their build: a tall player shrank each time a teammate had the ball.
+function bodySize(p) {
+  if (p === (CTX.menu ? H1 : CTX.att)) return { h: P.plHeight, ws: P.plWingspan };
+  if (p === (CTX.menu ? A1 : CTX.dfn)) return { h: P.defHeight, ws: P.defWingspan };
+  const o = p.kit.off, d = p.kit.def, def = p.role === 'help' || p.role === 'dfn';
+  const h = def ? d.defHeight || o.plHeight : o.plHeight || d.defHeight, ws = def ? d.defWingspan || o.plWingspan : o.plWingspan || d.defWingspan;
+  return { h: h || PL_REF.h, ws: ws || PL_REF.w };
+}
 // Bind the game's ball handler names to att and its defender names to dfn.
 function ctxBind(att, dfn) {
   if (CTX.att === att && CTX.dfn === dfn) return;
