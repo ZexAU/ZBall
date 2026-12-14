@@ -190,12 +190,12 @@ const SCRIPT = async () => {
     D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
   }
   // DEAD DRIBBLE (src/handling.js, src/player.js, src/rules.js): half court 1v1 against a defender standing still.
-  // Dribble, jump stop (the dribble is picked up: dead), the stick only pivots and never dribbles again, the defender
+  // Dribble, jump stop (the dribble is picked up: dead, both feet down), the stick only steps round the pivot foot (src/pivot.js) and never dribbles again, the defender
   // steps up and the closely-guarded count runs out (5 seconds); a jump holding the ball that comes down with it
   // (travelling); a dribble walked into the defender, bouncing at its feet (a forced pick-up)
   if (D.rules && D.P.deadDribble !== undefined) {
     const R = D.rules, hz = D.P.hz || 120;
-    const snapX = tag => { snapD(tag); const c = D.ctl; out[out.length - 1] += ' rules ' + R.phase + ' dead ' + !!c.dead + ' pivot ' + (c.pivot ? c.pivot.x.toFixed(4) + ',' + c.pivot.z.toFixed(4) : '-') + ' close ' + R.closeT.toFixed(3) + ' tov ' + R.box.home.tov + ' viol ' + R.box.home.tovViol + ' forced ' + R.box.home.forced; };
+    const snapX = tag => { snapD(tag); const c = D.ctl; out[out.length - 1] += ' rules ' + R.phase + ' dead ' + !!c.dead + ' pivot ' + (c.pivot ? (c.pivot.foot > 0 ? 'right foot ' : c.pivot.foot < 0 ? 'left foot ' : 'either foot ') + c.pivot.x.toFixed(4) + ',' + c.pivot.z.toFixed(4) : '-') + ' close ' + R.closeT.toFixed(3) + ' tov ' + R.box.home.tov + ' viol ' + R.box.home.tovViol + ' forced ' + R.box.home.forced; };
     const putDef = (x, z) => { const y = D.defBody.translation().y; D.defBody.setTranslation({ x, y, z }, true); D.defBody.setNextKinematicTranslation({ x, y, z }); };
     const SP = D.P.defSpeed, DJ = D.P.defJumps; D.P.defSpeed = 0; D.P.defJumps = 'never';
     D.mateSetOn(false, true); D.defSetOn(true, true); D.P.oppBot = false; D.P.rulesMode = 'half'; D.P.gameMinutes = 4; D.rulesStart(); D.sim(30, 0, 0);
