@@ -50,7 +50,9 @@ Everything starts from **Play** on the main menu (`src/menu.js`, spec `docs/menu
   `Math.random`, no `log`). A new stat goes in the record plus a line in `MEASURES` in `statsdash.js`; a new tool that plays
   games saves them with `tools/stats/store.js`.
 - **Bug log** (`buglog.js`, `docs/bug-log.md`): records the last 60 s always. Ask, don't guess (below).
-- **Menus and UI** (`menu.js`, `ui.js`, `panel.js`, `help.js`, `input.js`): one menu flow for pad and keyboard.
+- **Menus and UI** (`menu.js`, `menurules.js`, `ui.js`, `panel.js`, `help.js`, `input.js`): one menu flow for pad and keyboard.
+  Who is in a game is four seats (Blue 1, Blue 2, Red 1, Red 2) in `menurules.js`, with a validity table; no loose teammate/opponent
+  fields. Friend and Open exist only in an online lobby. `npm run check:menu` guards it (part of `npm run check`).
 - **Headless sim and tools** (`tools/`, `docs/headless-sim.md`): the same game in Node, used for checks, tuning and stats.
 
 ## Working rules

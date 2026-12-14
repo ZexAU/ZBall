@@ -5,7 +5,8 @@
   "scripts": {
     "launcher": "node launcher/server.js",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
-    "check": "node tools/regression.js",
+    "check": "node tools/regression.js && node tools/menu-test.js",
+    "check:menu": "node tools/menu-test.js",
     "check:update": "node tools/regression.js --update",
     "check:node": "node tools/regression.js --node",
     "sim": "node sim/cli.js",
