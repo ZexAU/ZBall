@@ -221,5 +221,10 @@ body.live-watch #netbtn{display:none}
 #menu .prow.sel{background:#1d3537}#menu .prow b{color:#ffb27f}
 #menu footer{display:none}
 #menu.title.bd{background:rgba(3,8,9,.18)}
-#menu .live{display:none;margin:6px 0 0;padding:10px 12px;border-radius:6px;text-align:center;font-size:17px;color:#7d8f8c;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.16);cursor:pointer}
-#menu .live:hover{color:#c9d6d3}
+#menu .live{display:none;margin-top:10px;font-size:14px;letter-spacing:.04em;color:rgba(243,239,230,.5);text-shadow:0 1px 3px rgba(0,0,0,.8);cursor:pointer}
+#menu .live:hover{color:rgba(243,239,230,.85)}
+#menu.title{align-content:center}
+#menu.title .desc:empty,#menu.title .desc{min-height:0}
+/* online pause (src/net.js): the greyed court with "Paused by host" or the 2 s countdown */
+#netpause{display:none;position:fixed;inset:0;z-index:1400;place-items:center;background:rgba(10,14,15,.45);color:#f3efe6;font:italic 700 clamp(36px,7vw,72px) "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 3px 0 rgba(0,0,0,.6);pointer-events:none}
+#netpause.count{z-index:1600}

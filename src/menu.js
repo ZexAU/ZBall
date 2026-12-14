@@ -294,17 +294,18 @@ const PAUSE_ROWS = {
     { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
   watch: () => [menuRow('Resume'), menuRow('Watch speed'), menuRow('Live stats'), setupRow('Watch setup', 'watch'), { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, { label: 'Back to main menu', action: () => gameMenu.toTitle() }],
   host: () => [menuRow('Resume'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
-  guest: () => [{ label: 'Settings', val: () => '›', sub: settingsRows }],   // a guest cannot open this menu yet (online pause, spec 7.11)
+  guest: () => [{ label: 'Settings', val: () => '›', sub: settingsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.guestPause(false); gameMenu.toTitle(); })],   // opens only when the host pauses (spec 7.11)
 };
 const PAUSE_ROOT = () => PAUSE_ROWS[pauseCtx()]();
 
 const gameMenu = (() => {
   const el = document.createElement('div');
   el.id = 'menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Game menu');
-  el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><ul></ul><div class="live" role="button"></div><p class="desc"></p>' +
+  el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><ul></ul><p class="desc"></p>' +
     '<footer><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span class="bk"><i>○</i> <em>back / close</em></span></footer></div>';
   document.body.appendChild(el);
-  const list = el.querySelector('ul'), descEl = el.querySelector('.desc'), liveEl = el.querySelector('.live');
+  const list = el.querySelector('ul'), descEl = el.querySelector('.desc');
+  const liveEl = document.createElement('div'); liveEl.className = 'live'; liveEl.setAttribute('role', 'button'); el.appendChild(liveEl);   // outside the panel, below it
   const head = el.querySelector('header b'), headSub = el.querySelector('header span'), foot = el.querySelector('footer'), footDefault = foot.innerHTML;
   // title: the main menu is showing (and the Play flow under it). Otherwise the pause menu.
   let title = false, open = false, frozenRs = null;
@@ -359,7 +360,7 @@ const gameMenu = (() => {
 
   function render() {
     el.classList.toggle('title', title); el.classList.toggle('deep', subs.length > 0);
-    head.textContent = title ? 'ZBall' : 'Game menu'; headSub.textContent = title ? (subs.length ? '' : 'Pick how to play') : 'Paused';
+    head.textContent = title ? 'ZBall' : 'Game menu'; headSub.textContent = title ? (subs.length ? '' : 'Pick how to play') : netIsGuest() ? 'Paused by host' : 'Paused';
     el.classList.toggle('bd', bdActive());
     liveEl.style.display = bdActive() && !subs.length ? 'block' : 'none'; liveEl.textContent = 'Select to view game in progress';
     list.innerHTML = '';
@@ -423,11 +424,13 @@ const gameMenu = (() => {
     if (r.action) r.action(); else if (!r.num && r.opts) change(1);
     if (open) render();
   }
-  function setOpen(v) {
+  function setOpen(v, force) {
     if (v === open) return;
-    if (v && netIsGuest()) { toast('Only the host can change settings'); return; }   // online guest: no settings (net.js)
+    if (v && netIsGuest() && !force) { toast('Only the host can pause'); return; }   // an online guest's menu opens only when the host pauses (src/net.js)
+    if (!v && netIsGuest() && net.ps === 1 && !force) return;                         // and only the host resumes
+    if (!netIsGuest()) { if (v) netPauseCancel(); else netResumeStart(); }               // online host: closing the menu starts the 2 s countdown
     open = v; el.classList.toggle('open', open);
-    if (typeof ctxMenu === 'function') ctxMenu(open);   // the build items edit your values and the defender's, whoever has the ball (src/players.js)
+    if (typeof ctxMenu === 'function' && !netIsGuest()) ctxMenu(open);   // the build items edit your values and the defender's, whoever has the ball (src/players.js)
     if (open) { frozenRs = frameInput.rs || null; subs.length = 0; cust = null; setRows(root()); sel = 0; list.scrollTop = 0; render(); log('MENU', 'Opened, game paused'); }
     else { subs.length = 0; cust = null; log('MENU', 'Closed, game resumed'); canvas.focus(); }
   }
@@ -510,6 +513,7 @@ const gameMenu = (() => {
     close: () => title ? leaveTitle() : setOpen(false),
     toggle: () => { if (!title) setOpen(!open); },
     toTitle: () => showTitle(),
+    guestPause: v => setOpen(v, true),
     get backdrop() { return bdActive(); },
     get paused() { return open && !bdActive(); },
     tick: bdTick, watchLive, stopBackdrop() { if (bdOn) { bdOn = false; if (watch.on) watchSet(false, true); } },
