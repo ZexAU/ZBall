@@ -74,6 +74,8 @@ const MENU_ROWS = [
   { label: 'Camera', get: () => camMode, opts: [['iso', 'Isometric'], ['follow', 'Follow']],
     set: v => setCamMode(v), logs: true, desc: () => camMode === 'iso' ? 'Arcade view from above at a fixed angle.' : 'Behind the player, turning with them.' },
   { section: 'Screen' },
+  { label: 'Players', get: () => VIEW.body, opts: [['ghost', 'Skeleton + capsule'], ['stick', 'Skeleton'], ['capsule', 'Capsule']],
+    set: v => { setBodyView(v); menuSync(); }, desc: () => 'How players are drawn. The skeleton is sized from height and wingspan; the capsule is what the ball hits.' },
   { label: 'Controls help', get: () => !$('help').classList.contains('min'), opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHelp(!v), desc: () => 'The controls box in the bottom corner.' },
   { label: 'Stats box', get: () => $('hud').style.display !== 'none', opts: [[true, 'Shown'], [false, 'Hidden']],

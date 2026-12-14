@@ -54,7 +54,7 @@ admin and test tools only.
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn) and skills (height and wingspan, close, mid-range and three-point
 shooting ratings, sprint and jog speed, quickness, jump height), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
-it jumps at shots, shot mode, camera, and which boxes are on screen. Move with the d-pad or left
+it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. Move with the d-pad or left
 stick, change with left and right, Cross selects, Circle or Options closes. It sets the same values
 as the tuning panel, so the two always agree. The tuning panel (H) stays the place for raw sliders.
 
@@ -108,6 +108,7 @@ src/
   scoring.js      shot tracking after release: rim, board, make or miss, score
   finishing.js    dunks and layups: which one you asked for, take-off, hand to the rim, make chance, release
   rules.js        game rules: possessions, 2s and 3s, out of bounds, check ball and inbounds, rebounds, shot and game clocks, box score
+  skeleton.js     drawing only: stick skeletons sized from height and wingspan, arm IK to hand targets (handTargets, animPose hooks)
   ui.js           toasts, session log panel, help box
   camera.js       isometric and follow cameras
   mouse.js        mouse test tools
