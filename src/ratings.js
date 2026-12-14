@@ -10,9 +10,9 @@
 // so points under `costFree` are free and each point costs more than the one before. The weights come from what each
 // rating is worth in play: points per possession gained, measured in the headless sim (tools/rating-value.js), so a
 // three-point point costs more than a free-throw point. Taller bodies pay more for athleticism (costBodyTrade).
-// All of it is tunable in the panel (Build budget). With the cap on (buildCap), the game menu will not raise a rating
-// past the cap; lowering is always allowed. A preset over the cap (Unicorn) is a special: you can pick it, but not
-// raise anything on it.
+// All of it is tunable in the panel (Build budget). buildCap is a soft cap for your own player: the game menu lets you raise
+// ratings past it (the overall shows as over the cap), and a preset over it (Unicorn) is a special. Nothing else gets that
+// freedom: bots and presets are built to the cap. buildCap 0 = no cap line at all.
 //
 // ADDING A RATING: add it to RATINGS (key or get/set, a weight key in DEFAULTS), list it in a category's subs, and give
 // it a row in the game menu's Player tab through ratingRow() (src/menu.js). It is priced from then on.
@@ -30,6 +30,7 @@ const RATINGS = {
   handle:   { label: 'Ball handling',   w: 'costHandle',   key: 'rateHandle' },
   block:    { label: 'Block',           w: 'costBlock',    key: 'rateBlock' },
   perim:    { label: 'Perimeter defence', w: 'costPerim', key: 'ratePerim' },
+  rebound:  { label: 'Rebounding',      w: 'costRebound',  key: 'rateRebound' },
   strength: { label: 'Strength',        w: 'costStrength', key: 'rateStrength' },
   // body: the price scale runs from 1.75 m (free) to 2.25 m (99); wingspan is priced by how much longer than you are tall it is
   height:   { label: 'Height',          w: 'costHeight',   body: true, get: () => 25 + (P.plHeight - 1.75) / 0.5 * 74 },
@@ -48,11 +49,11 @@ const RATING_CATS = [
   { key: 'shooting',   label: 'Shooting',   desc: 'Jump shots by range, and free throws.', subs: [{ ids: ['three', 'mid', 'free'] }] },
   { key: 'finishing',  label: 'Finishing',  desc: 'Scoring at the rim: layups, close shots and dunks.', subs: [{ ids: ['close', 'dunk'] }] },
   { key: 'playmaking', label: 'Playmaking', desc: 'Running the offence with the ball in your hands.', subs: [{ ids: ['handle'] }] },
-  { key: 'defence',    label: 'Defence',    desc: 'Guarding the other team. Your height and wingspan defend too.', subs: [{ ids: ['perim', 'block'] }] },
+  { key: 'defence',    label: 'Defence',    desc: 'Guarding the other team. Your height and wingspan defend too.', subs: [{ ids: ['perim', 'block', 'rebound'] }] },
   { key: 'physicals',  label: 'Physicals',  desc: 'Your body and your athleticism. The taller you are, the more athleticism costs.', subs: [{ label: 'Body', ids: ['height', 'wingspan', 'weight'] }, { label: 'Athleticism', ids: ['speed', 'quick', 'vertical', 'strength'] }] },
 ];
 // The P keys a build is made of (to undo a refused change, and to match presets)
-const BUILD_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateFree', 'rateDunk', 'rateHandle', 'rateBlock', 'ratePerim', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
+const BUILD_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateFree', 'rateDunk', 'rateHandle', 'rateBlock', 'ratePerim', 'rateRebound', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
 
 const ratingOf = id => { const R = RATINGS[id]; return R.get ? R.get() : P[R.key]; };
 function ratingSetRaw(id, r) { const R = RATINGS[id]; if (R.set) R.set(r); else P[R.key] = r; }
@@ -70,17 +71,10 @@ function buildOverall() {
 }
 const buildCapOn = () => P.buildCap > 0;
 const buildOverCap = () => buildCapOn() && buildOverall().exact > P.buildCap + 0.5;
-// Change a build value through fn (any change: a rating, height, a preset). With the cap on, a change that raises the
-// overall above the cap is undone and refused; returns false then. Lowering is always allowed, even over the cap.
+// Change a build value through fn (any change: a rating, height, a preset). The cap is soft for the player's own build:
+// the change always goes through, and the overall shows as over the cap (buildOverCap).
 function buildTry(fn) {
-  const before = pickBuild(), was = buildOverall().exact;
   fn();
-  const now = buildOverall().exact;
-  if (buildCapOn() && now > was + 1e-9 && now > P.buildCap + 0.5) {
-    Object.assign(P, before);
-    if (typeof applyPlayerSize === 'function') applyPlayerSize();
-    return false;
-  }
   return true;
 }
 const pickBuild = () => Object.fromEntries(BUILD_KEYS.map(k => [k, P[k]]));

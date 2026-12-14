@@ -24,6 +24,8 @@ How to add to it is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Play it
 
+- **On Windows, the easy way:** the ZBall launcher, one desktop shortcut with a button for playing, updating,
+  bot tuning, sims and stats. One-time setup and how it works: [docs/launcher.md](docs/launcher.md).
 - **Published:** the "Court physics demo" artifact on claude.ai. Each publish replaces the
   artifact's files, so the link stays the same.
 - **Locally:** serve the folder and open `http://localhost:8080`:
@@ -65,6 +67,14 @@ admin and test tools only.
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
 
+**Main menu.** The game opens on a main menu that puts the ways to play up front: Free play (practice), 1v1 vs bot
+(half or full court, difficulty Rookie to Hall of Fame, bot style, game length), 2v2 with bots (court, difficulty),
+Watch bots (court and speed), Play online (host, or join with a code; your friend as teammate or opponent), and your
+Player build, Stats and Settings, which open the game menu's own tabs (Circle comes back). It is the game menu in a
+title mode (`src/menu.js`, `TITLE_ROWS`), so it moves the same way: d-pad or left stick, left / right to change, Cross
+to select, Circle to back out. Game menu, Main menu goes back to it (not while online). An invite link,
+`?join=CODE`, skips it and joins that room.
+
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn), its overall against the build cap, and its ratings in five
 categories, each a sub-menu (see "Ratings and the build budget" below), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
@@ -84,9 +94,9 @@ costCurve`, so the first 25 points are free and every point costs more than the 
 rating is worth in play, measured by `node tools/rating-value.js` (points per possession and margin per possession
 in half-court bot games when one rating moves), so a three-point point costs more than a free-throw point. Height
 and wingspan are priced on the same scale (1.75 m free, 2.25 m at 99; wingspan by how much longer than your height
-it is), and the taller you are the more athleticism costs (`costBodyTrade`). With the **Build cap** on (99 overall,
-`buildCap`), the menu refuses a change that would take the overall past the cap; lowering always works. A preset over
-the cap is a special (Unicorn): you can pick it and lower it, not raise it. Build cap: No cap lifts it for practice.
+it is), and the taller you are the more athleticism costs (`costBodyTrade`). The **build cap** (99 overall,
+`buildCap`) is soft for your own player: the menu lets you raise ratings past it and shows the overall as over the cap.
+A preset over the cap is a special (Unicorn). Bots and presets are still built to the cap.
 Every price is a slider in the panel's Build budget folder. To add a rating, add it to `RATINGS` and a category in
 `RATING_CATS`, a weight in `DEFAULTS`, and a row through `ratingRow()` in `src/menu.js`.
 
@@ -101,7 +111,13 @@ ball: Skipped turns this off.
 
 **Watching bots.** Game menu, Watch bots: On puts a bot on every player, both teams, and the camera follows the
 ball. Games run back to back, the scoreboard calls the teams Blue and Red, and Watch speed runs it at 1x, 2x or 4x.
-Turn it off to play again; your settings come back as they were.
+Turn it off to play again; your settings come back as they were. With Players on 2v2 it is four bots.
+
+**2v2.** Game menu, Players: 1v1, 1v1 + teammate, or 2v2. In 2v2 the teammate and red's second player (orange) are
+full players: whoever has the ball can drive, pass or shoot, and anyone can catch, steal or rebound and play on. Off the
+ball your teammate cuts and spaces (`src/teammate.js`), and the second defender guards them, helps and closes out
+(`src/help.js`). When your teammate has the ball you're off the ball: move with the left stick, and Square calls for it.
+Each defender guards their own player. The bots pass more in 2v2, and more still to a player who just called.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a
@@ -162,7 +178,7 @@ src/
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
   fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
-  menu.js         game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
+  menu.js         main menu (title screen) and game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks
@@ -421,6 +437,9 @@ and `MOVE`.
   (`mateMove`, `mateBallContact`): you, the defender and the teammate all block each other, and loose balls
   bounce off the teammate when it can't catch them.
 - `G_PLAYER` in `src/physics.js` is the collision group for player bodies.
+- `src/players.js` binds the four players to roles each possession: `att` (on the ball), `dfn` (guarding it), `off`
+  (the attacking team's other player) and `help` (guarding them). `bindFor(att)` sets up a 2v2 matchup. Red's second
+  player gets their collider only when 2v2 first starts, so 1v1 plays exactly as it did before.
 
 ## Presentation: sound, callouts, arena
 

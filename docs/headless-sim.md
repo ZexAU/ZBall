@@ -6,6 +6,8 @@ first because that is where big batches run.
 
 ## Run it on Windows
 
+The easy way is the **ZBall launcher** ([launcher.md](launcher.md)): one setup line, then a Run sims button. By hand:
+
 You need two things installed once:
 
 1. **Node.js 22 or newer** (the LTS installer from nodejs.org; keep "Add to PATH" ticked).

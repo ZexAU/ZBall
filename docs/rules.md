@@ -11,7 +11,8 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
 | Half court | One basket (east). Check ball at the top of the key after every make, turnover and violation. After a defensive rebound or a steal, the new offence has to take the ball behind the arc before a basket counts. The half-court line is out of bounds. |
 | Full court | Both baskets. You attack east. After a make, the other team inbounds under that basket; after a turnover, from where the ball went out. |
 
-**Teammate** (menu or panel) puts the teammate on the floor or takes it off for 1v1.
+**Players** (game menu) picks 1v1, 1v1 with the teammate, or 2v2. In 2v2 home is you and the teammate, away is red and
+orange, and every player can carry, pass and shoot; a catch by either player on a team keeps the possession going.
 
 ## Teams and possessions
 

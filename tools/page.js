@@ -28,6 +28,7 @@ async function open(browser, root, opts) {
     window.__reseed = () => { s = 12345; };   // the script restarts the sequence, so objects created at load (three.js ids use Math.random) don't shift it
     try { localStorage.clear(); } catch (e) {}
     if (freeze) window.requestAnimationFrame = () => 0;
+    else window.__noTitle = true;   // tools that run the frame loop start in the game, not on the main menu (src/main.js)
   }, { freeze: opts.freeze });
   await page.goto('http://game.test/index.html');
   try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000, polling: 100 }); }

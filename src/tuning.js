@@ -151,6 +151,7 @@ const DEFAULTS = {
   rateDunk: 75,         // your dunk rating, 0-99 (75 = competent: a clean, open dunk goes in 97%)
   rateFree: 75,         // your free-throw rating, 0-99: free throws use it in place of the mid-range rating
   rateBlock: 50,        // your block rating when you defend, 0-99 (as the defender's: hand size and contest strength)
+  rateRebound: 75,      // your rebounding rating, 0-99 (75 competent): how much a jump for a loose ball or rebound leans toward it (src/reach.js)
   ratePerim: 50,        // your perimeter defence rating when you defend, 0-99 (as the defender's defPerim)
   // BUILD BUDGET (src/ratings.js): a build's overall is what its ratings cost; the game menu keeps it under the cap
   buildCap: 99,         // the most overall a build may cost in the game menu (0 = no cap)
@@ -159,7 +160,7 @@ const DEFAULTS = {
   costBodyTrade: 0.5,   // athleticism costs this much more per 30 cm over 1.90 m (and less under it)
   // what each rating costs at 99, before the height tax: set so the cost of one more point at Balanced matches the points per
   // possession it is worth (tools/rating-value.js), with Balanced at 75 overall
-  costThree: 30, costMid: 9.5, costFree: 6, costClose: 11, costDunk: 12.5, costHandle: 6.5, costBlock: 14, costPerim: 12.5,
+  costThree: 30, costMid: 9.5, costFree: 6, costClose: 11, costDunk: 12.5, costHandle: 6.5, costBlock: 14, costPerim: 12.5, costRebound: 0,   // rebounding: not priced yet (measure it with tools/rating-value.js)
   costHeight: 16.5, costWingspan: 11.5, costWeight: 5.5, costSpeed: 8, costQuick: 12.5, costVertical: 12.5, costStrength: 5,
   // FINISHES (src/finishing.js): near the rim, R2 + the shot stick dunks, the shot stick while driving lays it up
   finishOn: true,       // off = the shot stick is always a jump shot
@@ -253,7 +254,11 @@ const DEFAULTS = {
   reachHandTime: 0.1,   // s for the hands to get up to the ball; a ball that arrives sooner hits the body
   reachSecureSpeed: 14, // m/s: a ball faster than this against the hands is too hot to hold
   reachLow: 1.5,        // m: the hands go up for balls above this (for a 1.9 m player; scales with height). Lower balls: the waist-high pickup
-  reachBehind: 0.2,     // m behind the body (below the head) the hands can still reach
+  reachBehind: 0.2,
+  reboundAssist: 1,     // share of the rebound jump correction a 99 rebounder gets (0 = off): the take-off leans toward where the hands meet the ball
+  reboundAssistMax: 2.0,// m/s: the most a take-off can be pushed toward the ball
+  reboundRange: 2.5,    // m: a ball meeting the jump further than this from the take-off gets no assist
+  reboundRespect: 90,   // °: a stick pushed further than this from the ball's direction turns the assist off (your input decides)     // m behind the body (below the head) the hands can still reach
   rulesMode: 'off',     // off: free play (no rules) | half: half court, check ball at the top | full: full court, inbounds
   gameMinutes: 10,      // game clock (one period), minutes
   oppBot: true,         // rules on, 1v1: the opponent plays its own possessions as a bot (src/bot.js), and you defend them
@@ -322,6 +327,7 @@ const DEFAULTS = {
   bonusFouls: 5,        // team fouls from which every defensive foul gives two free throws (0 = no bonus)
   foulOut: 6,           // personal fouls that foul a player out (a substitute comes on; 0 = never)
   mateOn: true,         // the teammate is on the floor (off: 1v1)
+  teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js)
   defOn: true,          // one defender guards the ball handler
   defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre
   defSag: 0.8,          // m of extra cushion for each 4 m/s the handler drives at the basket (so a sprint drive doesn't go straight by)
@@ -338,6 +344,7 @@ const DEFAULTS = {
   defStrength: 60,      // defender strength rating 0..99 (src/contact.js)
   defWingspan: 2.06,    // m fingertip to fingertip; with height it sets standing reach (0.5 x height + 0.79 x wingspan = 2.62 m)
   defBlock: 50,         // block rating 0..99: a bigger blocking hand (6 to 12 cm) and a stronger contest (x0.5 to x1)
+  defRebound: 75,       // rebounding rating 0..99 of the defender (a controlled defender's jump for a loose ball)
   defPerim: 50,         // perimeter defence rating 0..99: how strongly L2 keeps a defender you drive in front (defAssist x 0.4 to x1)
   defAssist: 0.3,       // L2 on defence: share of the stick the stay-in-front assist adds toward the guard spot at full pull (0 = off)
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)

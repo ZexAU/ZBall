@@ -3,6 +3,7 @@
   "private": true,
   "description": "Basketball game prototype: realistic-feeling physics, arcade isometric presentation.",
   "scripts": {
+    "launcher": "node launcher/server.js",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
     "check": "node tools/regression.js",
     "check:update": "node tools/regression.js --update",
