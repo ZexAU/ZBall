@@ -350,6 +350,8 @@ const DEFAULTS = {
   defAssist: 0.3,       // L2 on defence: share of the stick the stay-in-front assist adds toward the guard spot at full pull (0 = off)
   defStance: 1,         // L2 on defence: the stick moves you around the ball handler (sideways slides round them, toward closes, away gives space). 0..1 = how much the stick's directions turn with you (0 = off: plain directions)
   defStanceSnap: 25,    // degrees: a stick within this of sideways (to the handler) is a pure slide round them, within this of in or out a pure step in or out
+  defStanceRange: 4,    // m: the L2 stance frame holds within this of the ball handler; further out L2 runs in plain directions
+  defStanceBeaten: 100, // degrees: more than this far round the handler from their line to the basket (level with them or behind), they have got by: the L2 stance lets go and you run, until you are back in front
   defStancePerim: 0.1,  // share of slide speed in the L2 stance gained (or lost) per 49 points of perimeter defence over (or under) 50
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
   blockReadSlow: 0.28,  // s after a shot starts that a block-0 defender has read it (a slow reaction: reading which way and when)

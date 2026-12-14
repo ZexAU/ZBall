@@ -108,7 +108,7 @@ distance you are at (hold it and you keep circling), toward them closes in, away
 `defStanceSnap` degrees of snapping to a pure slide or a pure step). The stance moves at slide and backpedal speeds
 (`defSide`, `defBack`; perimeter defence makes the slide up to `defStancePerim` quicker or slower), so it is the
 controlled way to stay in front and running (let go of L2, or hold R2) is the quick way to cover ground: a handler
-who keeps their speed still gets by a slide. L2 also bends your stick a little toward the spot between the
+who keeps their speed still gets by a slide. The stance holds only on the ball and in front of it: more than `defStanceRange` (4 m) from the handler, or once they are by you (`defStanceBeaten`, 100° round from their line to the basket), L2 runs in plain directions at full speed until you are back in front, and the handler's own cuts never turn your stick's directions. L2 also bends your stick a little toward the spot between the
 ball handler and the basket (`defAssist`, scaled by your perimeter defence `defPerim`; it only steers, never speeds you up, so a quick move still
 beats you; in the stance with the stick pushed it only bends you round the handler). `npm run stance-study` plays bot
 games against a defender that holds L2 all game, to check drives still score. Cross jumps at a shot; contests, blocks, pokes and

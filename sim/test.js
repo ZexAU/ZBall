@@ -8,6 +8,7 @@
 //   6. A bot with a low basketball IQ plays a repeatable game of its own.
 //   7. The L2 defensive stance: a sideways stick slides round the ball handler at the same distance, square to them
 //      and no faster than a slide; without L2, with R2 or with the slider at 0 the same stick runs off in a line.
+//      Far from the handler, or once they are by you, L2 runs at full speed.
 'use strict';
 const { runMatch } = require('./match');
 const { runInWorkers } = require('./pool');
@@ -71,19 +72,29 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
         return { R0: tr[0].R, Rmin: Math.min(...tr.map(q => q.R)), Rmax: Math.max(...tr.map(q => q.R)), sweep: Math.abs(sweep) * 180 / Math.PI, spMax: Math.max(...tr.map(q => q.sp)), face: Math.max(...tr.slice(30).map(q => q.face)), open: tr.some(q => q.open) };
       };
       out.slide = P.defSpeed * P.defSide;
-      out.l2 = run(true, 'side', 240); out.plain = run(false, 'side', 240); out.r2 = run(true, 'side', 240, true);
-      out.back = run(true, 'out', 120); out.close = run(true, 'in', 60);
-      P.defPerim = 99; out.l299 = run(true, 'side', 240); P.defPerim = 50;
+      out.l2 = run(true, 'side', 55); out.plain = run(false, 'side', 240); out.r2 = run(true, 'side', 240, true);
+      out.back = run(true, 'out', 80); out.close = run(true, 'in', 60);
+      // far from the handler, or with the handler by you, L2 runs at full speed instead of sliding
+      const put = (dx, dz) => { const p = playerBody.translation(), H = goalFor(p.x), ux = (H.x - p.x), uz = (H.z - p.z), l = Math.hypot(ux, uz), x = p.x + ux / l * dx - uz / l * dz, z = p.z + uz / l * dx + ux / l * dz;
+        defBody.setTranslation({ x, y: FEET, z }, true); defBody.setNextKinematicTranslation({ x, y: FEET, z }); def.vx = def.vz = 0; def.input = { x: 0, y: 0, protect: false }; D.sim(60, 0, 0); };
+      { const p = playerBody.translation(); playerBody.setTranslation({ x: 0, y: p.y, z: 0 }, true); playerBody.setNextKinematicTranslation({ x: 0, y: p.y, z: 0 }); pl.vx = pl.vz = 0; D.recallBall(); D.sim(60, 0, 0); }
+      put(1.3, 5.5); out.far = run(true, 'side', 120);
+      { const p = playerBody.translation(); playerBody.setTranslation({ x: 0, y: p.y, z: 0 }, true); playerBody.setNextKinematicTranslation({ x: 0, y: p.y, z: 0 }); pl.vx = pl.vz = 0; D.recallBall(); D.sim(60, 0, 0); }
+      put(-1.5, 0); out.beaten = run(true, 'in', 100);
+      { const p = playerBody.translation(); playerBody.setTranslation({ x: 0, y: p.y, z: 0 }, true); playerBody.setNextKinematicTranslation({ x: 0, y: p.y, z: 0 }); pl.vx = pl.vz = 0; D.recallBall(); D.sim(60, 0, 0); }
+      put(1.3, 0); D.sim(120, 0, 0);
+      P.defPerim = 99; out.l299 = run(true, 'side', 50); P.defPerim = 50;
       P.defStance = 0; out.off = run(true, 'side', 240);
       return JSON.stringify(out);
     })()`));
     const f = x => x.toFixed(2);
     check('L2 stance: a sideways stick slides round the handler (' + r.l2.sweep.toFixed(0) + '° round, ' + f(r.l2.Rmin) + ' to ' + f(r.l2.Rmax) + ' m away, top ' + f(r.l2.spMax) + ' m/s, square)',
-      r.l2.sweep > 180 && r.l2.Rmin > r.l2.R0 - 0.1 && r.l2.Rmax < r.l2.R0 + 0.15 && r.l2.spMax <= r.slide + 0.1 && r.l2.face < 10 && !r.l2.open);
+      r.l2.sweep > 45 && r.l2.Rmin > r.l2.R0 - 0.1 && r.l2.Rmax < r.l2.R0 + 0.15 && r.l2.spMax <= r.slide + 0.1 && r.l2.face < 10 && !r.l2.open);
     check('L2 stance: stick away gives space (' + f(r.back.R0) + ' to ' + f(r.back.Rmax) + ' m), stick toward closes in (to ' + f(r.close.Rmin) + ' m), both square',
-      r.back.Rmax > r.back.R0 + 1.5 && r.back.sweep < 5 && !r.back.open && r.close.Rmin < r.close.R0 - 0.3 && r.close.sweep < 5 && !r.close.open);
+      r.back.Rmax > r.back.R0 + 1.2 && r.back.sweep < 5 && !r.back.open && r.close.Rmin < r.close.R0 - 0.3 && r.close.sweep < 5 && !r.close.open);
     check('without L2, with R2, or with the slider at 0, the same stick runs off in a line (' + f(r.plain.Rmax) + ', ' + f(r.r2.Rmax) + ', ' + f(r.off.Rmax) + ' m away)',
       [r.plain, r.r2, r.off].every(q => q.Rmax > 4 && q.open && q.sweep < 100));
+    check('L2 far from the ball handler (' + f(r.far.R0) + ' m) or beaten runs at full speed (' + f(r.far.spMax) + ' and ' + f(r.beaten.spMax) + ' m/s)', r.far.spMax > 5.2 && r.far.open && r.beaten.spMax > 5.2);
     check('perimeter defence 99 slides quicker than 50, and still slower than a run (' + f(r.l299.spMax) + ' against ' + f(r.l2.spMax) + ' m/s)', r.l299.spMax > r.l2.spMax + 0.2 && r.l299.spMax < 5.5 && !r.l299.open);
   }
   if (!ok) process.exitCode = 1;
