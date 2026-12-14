@@ -372,6 +372,7 @@ const DEFAULTS = {
   defBlockWindow: 0.6,  // s after release the raised hand can still block
   defBlockBounce: 0.4,  // how much the ball rebounds off the blocking hand
   defSwat: 2.0,         // m/s the blocking hand adds to the ball, straight off the palm
+  defSwatWrist: 25,     // ° spread of the wrist: how far the blocking palm's facing varies block to block (0 = the same palm every time)
   defSwatAngle: 35,     // ° the blocking palm faces down from straight back at the shooter (higher swats the ball down)
   defContest: 0.35,     // shot quality a full contest (1.0) takes off, only with shot stats off
   defContestClose: 0.5, // m from the raised hand to the release point: this close is a full contest

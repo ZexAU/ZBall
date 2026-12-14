@@ -187,7 +187,7 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
   {
     const { Sim } = require('./sim'), { BotController } = require('./controllers');
     let n = 0, bad = 0, worst = 0, pivots = 0, travels = 0;
-    for (const seed of [11, 12, 13]) {
+    for (const seed of [11, 12, 13, 14, 15]) {
       const sim = await Sim.create({ seed, settings: { rulesMode: 'half', gameMinutes: 2, mateOn: false }, log: false });
       sim.run(`(() => { const step = stepPlayer, w = window.__pv = { n: 0, bad: 0, worst: 0, pivots: 0, last: null, x: 0, z: 0 };
         stepPlayer = function (dt) {
@@ -202,7 +202,7 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       const w = JSON.parse(sim.run('JSON.stringify(window.__pv)'));
       n += w.n; bad += w.bad; worst = Math.max(worst, w.worst); pivots += w.pivots; travels += a.rules.box.home.tovViol + a.rules.box.away.tovViol;
     }
-    check('bots: ' + pivots + ' pivots over 3 games (' + n + ' steps on a planted foot), never past the stride (worst ' + (worst * 1000).toFixed(1) + ' mm over), ' + travels + ' violations', pivots > 0 && bad === 0);
+    check('bots: ' + pivots + ' pivots over 5 games (' + n + ' steps on a planted foot), never past the stride (worst ' + (worst * 1000).toFixed(1) + ' mm over), ' + travels + ' violations', pivots > 0 && bad === 0);
   }
   if (!ok) process.exitCode = 1;
 })();
