@@ -1,0 +1,27 @@
+# Review lessons: what CJ sent back, and the check that now stops it
+
+Read this before you report work in an area below. Every time CJ sends something back, add a row: what he saw, the
+measurable rule, and the check that enforces it (or "none yet" with an issue). Say in your report how each row for your area was
+checked. Numbers over pictures: a check that needs someone to look at a frame is a last resort (CJ, 14 Dec: "from the
+freeze frames I couldn't tell a whole lot except the very obvious").
+
+| Area | What CJ saw | Measurable rule | Check |
+|---|---|---|---|
+| Jump shot | Elbow flared out in front | shooting elbow lateral offset and shoulder angle stay in the band over the whole shot (frontal plane) | `check:traj` (needs frontal elbow channels from the capture) |
+| Jump shot | Guide hand snapped across the body after the release | guide palm stays on its own side of the midline; no palm moves faster than 14 m/s against the body | `check:shot` (guideSide, guideSpeed), `check:traj` (speed) |
+| Jump shot | Guide hand rose to about the shooting hand's height | after the release the shooting palm is at least 0.25 H above the guide palm (`rel.guideBelowShoot.y`, COACH until the capture replaces it) | `check:traj`; cause found by `traj-why`: the guide palm is attached to the ball (offset 0.013 H, sd 0) until the release, then held at the height the ball had |
+| Jump shot | A strip said "side and front" but was 3/4 | do not argue from pictures; compare curves | `check:traj` |
+| Jump shot | Arms snap to the sides at landing | no joint turns faster than 1800 deg/s (wrist 3000), no palm over 14 m/s against the body | `check:traj` (fails today: elbow 4900 deg/s, shoulder 7400 deg/s in one frame at landing; knee 2500 deg/s on the first frame of the jump) |
+| Stance, gait | Player sits on the floor (back after a "fix") | pelvis above 0.45 of standing height, every frame, every entry | `check:pose` |
+| Dunk | Slams during the rise; ball passes the rim's side | hand not over the rim before the apex; ball path enters the cylinder above the rim, never the tube | none yet: needs a dunk reference file and recorder (mocap thread, dunk is queued) |
+| Bots | 3s at tip-off | share of possessions with a shot in the first seconds, against league | none yet (`docs/tooling-review.md` item 5) |
+| Bots | Chase a ball they cannot reach | never move toward a loose ball with an intercept time over the bot's own | none yet (`docs/tooling-review.md` item 6) |
+| Blocks | Always deflect the same way | direction spread of deflections is not a point mass | `tools/block-study.js` (manual), no gate |
+| Menus | Built before a spec: incoherent | the spec is approved first; `check:menu` guards it | `check:menu` |
+
+## How a deviation gets explained
+
+`node tools/traj-why.js [channel]` plays the move, finds where a channel leaves its reference band, and says which signal it
+follows in each stretch (the ball with a fixed offset = attached, not animated; one value = latched), and whether the skeleton
+reached the animation layer's hand target (then the cause is a target rule in `src/anim.js`, not the IK). Run it before
+changing anything.
