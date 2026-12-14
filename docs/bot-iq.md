@@ -16,7 +16,7 @@ profile: `{ overall: 70, vision: 95, shotIQ: 30 }` is a sharp passer who has no 
 | Trait | What a low value does |
 |---|---|
 | `shotIQ` | Overrates its own shooting: a fixed ego of up to `iqEgo` rating points, plus a random error per range of up to `iqSelfSpread`, drawn once per bot. Thinks it hits the green more often than it does. Doesn't avoid the long two. Forces the shot it planned even with a hand in its face (a smart bot drops that bonus as the contest rises, `iqForce`). |
-| `reads` | Misses part of a closeout (sees up to 60% less contest), sees lanes as more open than they are, ignores a defender smothering its jumper, sees the defender up to `iqReadLag` later, and takes up to `iqDecideLag` longer to switch to a better option. |
+| `reads` | Misses part of a closeout (sees up to 60% less contest), sees lanes as more open than they are, ignores a defender smothering its jumper, sees the defender up to `iqReadLag` later, and takes up to `iqDecideLag` longer to switch to a better option. Reads its own shot in the air badly: crashes at its usual rate whatever the shot, straight at the rim (a smart bot crashes short shots, gets back after long ones and crashes to the likely rebound spot, `iqCrashRead`). |
 | `poise` | Adds random error (spread up to `iqNoise` expected points) to every option's score, so close calls go wrong more often. |
 | `clock` | Feels the shot clock late: at 0 it acts as if twice the time were left. |
 | `vision` | Passes into lanes up to half as open as a smart bot needs, and values the pass less. |
@@ -30,6 +30,12 @@ doing what it was doing for its decision time (`botDecide`, 0.2 s ±30%, a perso
 to whatever is best by then. Low reads add up to `iqDecideLag` on top. This is what makes a bot feel less like a bot:
 it can be caught by a quick change of direction instead of answering it on the same frame. On top of that, every bot
 already sees the other player as they were its reaction time ago (`react`, 0.18 s).
+
+**A shot in the air.** Bots no longer stand and watch until the ball hits the rim. From the release, after their
+reaction and decision time, the shooter either crashes the glass or gets back (to the top in half court, past half
+court in full court). A smart one crashes short shots and gets back after long ones, and crashes to where the
+rebound is likely to land: about 0.4 of the shot's distance out, toward the weak side for an angled shot. The
+defender boxes out the crasher (`src/contact.js`). Once the ball comes off the rim, both go for it as before.
 
 Every strength is a slider in the tuning panel's Bot IQ folder (design principle 7).
 

@@ -130,9 +130,30 @@ class Bot {
   rebound() {
     const tr = track, b = ballBody.translation(), v = ballBody.linvel(), p = playerBody.translation();
     if (tr && tr.kind === 'shot' && !tr.rim && !tr.board) {
-      if (this.crashT !== tr) { this.crashT = tr; this.crashing = Math.random() < this.crashRate; if (this.crashing) log('BOT', this.name + ': crashes the glass after the shot'); }
-      if (!this.crashing) return BOT_NEUTRAL;
-      const H = tr.h, dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, want = Math.min(d, this.crash);
+      // THE SHOT IS UP. It reads the shot from the release, a reaction and decision time late (more for low reads), then
+      // either crashes or gets back. A smart shooter crashes short shots and gets back after long ones, and crashes to
+      // where the rebound is likely to land: long shots bounce long, angled ones to the weak side. A low-IQ one crashes
+      // at its usual rate, straight at the rim.
+      const iq = this.iq, sk = 1 - iq.g.reads, H = tr.h;
+      if (this.crashT !== tr) {
+        this.crashT = tr;
+        const dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+        const rate = this.crashRate + sk * P.iqCrashRead * ((d < 4.5 ? 0.7 : 0.15) - this.crashRate);
+        this.crashing = Math.random() < rate;
+        this.flightGo = tr.t0 + this.react + P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag();
+        // the likely rebound: about 0.4 of the shot's distance out (1.5 to 3.5 m), mirrored toward the weak side
+        const wl = Math.hypot(ux, uz * 0.6) || 1, far = Math.max(1.5, Math.min(3.5, 0.4 * d)), k = sk * P.iqCrashRead;
+        const rx = ux / wl * far, rz = -uz * 0.6 / wl * far, nx = ux * Math.min(d, this.crash), nz = uz * Math.min(d, this.crash);
+        this.crashTo = { x: H.x + nx + (rx - nx) * k, z: H.z + nz + (rz - nz) * k };
+        // getting back: half court, to the top of the key area; full court, to just past half court toward its own end
+        this.backTo = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
+        log('BOT', this.name + ': shot up from ' + d.toFixed(1) + ' m: ' + (this.crashing ? 'crashes the glass to ' + Math.hypot(this.crashTo.x - H.x, this.crashTo.z - H.z).toFixed(1) + ' m off the rim' : 'gets back') + ', moving in ' + ((this.flightGo - simTime) * 1000).toFixed(0) + ' ms');
+      }
+      if (simTime < this.flightGo) return BOT_NEUTRAL;
+      if (!this.crashing) {
+        const tx = this.backTo.x - p.x, tz = this.backTo.z - p.z, l = Math.hypot(tx, tz);
+        return l < 0.4 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.8 + 0.2)), sprint: rules.mode === 'full' && l > 3 };
+      }
       // boxed out (the defender sealed on its rim side, src/contact.js): spin off the seal, to the side it is already
       // leaning, aiming past the defender's hip toward the rim
       if (def.boxing === 'you') {
@@ -143,7 +164,7 @@ class Bot {
           return { ...BOT_NEUTRAL, ...botStick(gx, gz), sprint: false };
         }
       }
-      const tx = H.x + dx / d * want - p.x, tz = H.z + dz / d * want - p.z, l = Math.hypot(tx, tz);
+      const tx = this.crashTo.x - p.x, tz = this.crashTo.z - p.z, l = Math.hypot(tx, tz);
       return l < 0.3 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.6 + 0.2)), sprint: l > 2 };
     }
     const g = P.gravity, reach = 0.5 * P.plHeight + 0.79 * P.plWingspan, hop = P.jumpSpeed * P.jumpSpeed / (2 * g);
