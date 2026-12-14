@@ -134,6 +134,8 @@ add(fD, 'dribbleSteer', 0, 1, 0.01, 'Hand steering', 'How precisely each push ai
 add(fD, 'dribbleReach', 0.3, 2, 0.01, 'Near-miss distance (m)', 'If the ball comes up farther than this from the hand it is logged as a near-miss. The hand still recovers it: only another player can knock it loose.');
 add(fD, 'airSteer', 0, 30, 0.5, 'Mid-flight assist', 'How strongly the ball is pulled toward the moving hand between pushes. 0 is pure physics, higher is more forgiving.');
 add(fD, 'handContact', 0, 0.2, 0.005, 'Hand contact (s)', 'How long the hand rides the ball before pushing it back down.');
+add(fD, 'dribbleRelease', 0.2, 0.6, 0.01, 'Hand follows ball down to (x height)', 'How low the dribble hand follows the ball, as a share of your height (ball centre). Lower means a longer push; the arm stretches more.');
+add(fD, 'dribbleArmMax', 0.5, 1, 0.01, 'Dribble arm reach (x arm length)', 'How far out the dribble hand may reach, as a share of your arm length, while it follows the ball down. Lower keeps the elbow more bent.');
 add(fD, 'dribbleSide', 0, 0.8, 0.01, 'Hand to side (m)', 'Dribble hand distance to the side of the body.');
 add(fD, 'dribbleForward', -0.2, 0.8, 0.01, 'Hand in front (m)', 'Dribble hand distance in front of the body.');
 add(fD, 'dribbleSpeedMult', 0.3, 1, 0.01, 'Speed with ball', 'Top speed while holding or dribbling, as a share of normal.');
@@ -226,6 +228,11 @@ add(fFin, 'layupJumpScale', 0.2, 1.2, 0.01, 'Layup jump', 'Layup jump height as 
 add(fFin, 'dunkRunLift', 0, 0.6, 0.01, 'Run-up lift (m)', 'Extra jump from a full-speed run at the rim (half on layups). Only speed toward the rim counts, so a sideways approach gets less.');
 add(fFin, 'finishDriftMax', 1, 9, 0.1, 'Max carry (m/s)', 'Most a finish travels toward the rim in the air.');
 add(fFin, 'finishStandCarry', 0, 5, 0.1, 'Standing carry (m/s)', 'How far a finish can travel from a standstill or a slow approach. Faster runs carry up to their speed.');
+add(fFin, 'finGather', 0, 1, 1, 'Gather before the jump', '1: a finish starts with the gather (ball in both hands, the hips sink, the plant step brakes). 0: the old run-and-jump straight off.');
+add(fFin, 'finGatherRun', 0.1, 0.9, 0.01, 'Gather time, running (s)', 'How long the gather lasts from a full sprint.');
+add(fFin, 'finGatherStand', 0.1, 0.9, 0.01, 'Gather time, standing (s)', 'How long the gather lasts from a standstill.');
+add(fFin, 'finGatherBrake', 0, 0.8, 0.01, 'Gather braking', 'Share of the run speed the plant step takes off before the jump.');
+add(fFin, 'finGatherDrop', 0, 0.15, 0.005, 'Gather sink (height)', 'How far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again).');
 add(fFin, 'dunkStandoff', 0.4, 1.2, 0.01, 'Dunk body spot (m)', 'How far from the rim centre your body stops at the top of a dunk.');
 add(fFin, 'layupStandoff', 0.4, 1.8, 0.01, 'Layup body spot (m)', 'How far from the rim centre your body stops at the top of a layup.');
 add(fFin, 'layupReachFwd', 0, 0.8, 0.01, 'Layup reach out (m)', 'How far in front of your body the layup leaves your hand.');

@@ -46,10 +46,16 @@ const cols = opt('cols', 'role,ctrl,stance,l2,crouch,speed,moved,cap,kitH,drawnH
 const useHost = args.includes('--host') && S.hostRows.length;   // host rows carry their arrival time in front
 const rows = (useHost ? S.hostRows.map(h => [h[0]].concat(h.slice(2))) : S.rows).filter(r => r[0] >= t0 && r[0] <= t1);
 if (S.hostRows.length) console.log('\n' + (useHost ? 'Tables below are the HOST\'s rows as they reached this guest.' : 'This is a guest\'s file: the tables below are what this screen had. Add --host for what the host\'s game said (controllers and inputs of the other players are only there).'));
+// the ball handler's hold (logs from 15 Dec on): caught = a live ball, Circle starts a dribble; dead = a picked-up dribble; pivot = the planted foot
+const holdText = r => C.hCaught === undefined || r[C.hCaught] == null ? '-' : (r[C.hDead] ? 'dead' : r[C.hCaught] ? 'caught' : '') + (r[C.hPivot] != null ? ' ' + ({ '-1': 'L', 0: 'both', 1: 'R' }[r[C.hPivot]]) : '');
+const BTN = D.padBtnBits || [];
 console.log('\nGLOBAL (ball: who has it as the ball handler sees it; pad: this screen\'s own pad)');
-console.log('  ' + pad('t', 8) + ['poss', 'ball', 'phase', 'frameMs', 'snapN', 'snapAgeMs', 'padX', 'padY', 'padL2', 'padR2'].map(c => pad(c, 10)).join(''));
+console.log('  ' + pad('t', 8) + ['poss', 'ball', 'phase', 'frameMs', 'snapN', 'snapAgeMs', 'padX', 'padY', 'padL2', 'padR2'].map(c => pad(c, 10)).join('') + pad('hold', 12));
 let next = -1e9;
-for (const r of rows) { if (r[0] < next) continue; next = r[0] + 1 / hz - 1e-3; console.log('  ' + pad(rel(r[0]), 8) + ['poss', 'ball', 'phase', 'frameMs', 'snapN', 'snapAgeMs', 'padX', 'padY', 'padL2', 'padR2'].map(c => pad(f(r[C[c]], c === 'frameMs' || c === 'snapAgeMs' || c === 'snapN' ? 0 : 2), 10)).join('')); }
+for (const r of rows) { if (r[0] < next) continue; next = r[0] + 1 / hz - 1e-3; console.log('  ' + pad(rel(r[0]), 8) + ['poss', 'ball', 'phase', 'frameMs', 'snapN', 'snapAgeMs', 'padX', 'padY', 'padL2', 'padR2'].map(c => pad(f(r[C[c]], c === 'frameMs' || c === 'snapAgeMs' || c === 'snapN' ? 0 : 2), 10)).join('') + pad(holdText(r), 12)); }
+console.log('\nBUTTON PRESSES (every row with a press, none skipped; hold = the ball handler\'s hold)');
+{ let any = false; for (const r of rows) { const b = r[C.padBtn]; if (!b) continue; any = true; console.log('  ' + pad(rel(r[0]), 8) + pad(BTN.filter((k, n) => b & (1 << n)).join('+'), 20) + pad(r[C.ball], 9) + holdText(r)); }
+  if (!any) console.log('  none' + (BTN.includes('dribble') ? '' : ' (this log predates the Circle bit: a dribble press is not in it)')); }
 for (const id of ids) {
   console.log('\nPLAYER ' + id + ' (moved: speed measured from positions over game time, m/s)');
   console.log('  ' + pad('t', 8) + cols.map(c => pad(c, 8)).join(''));

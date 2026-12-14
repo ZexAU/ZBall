@@ -55,7 +55,7 @@ function makeCC() { const c = world.createCharacterController(0.02); c.setUp({ x
 let cc = makeCC();
 
 // The body state of the player on offence in the current matchup (each player has their own: src/players.js).
-const newPl = () => ({ vx: 0, vy: 0, vz: 0, yaw: 0, grounded: false, coyote: 0, jumpBuf: 0, landVy: 0, landT: 0, stompCd: 0, stepD: 0, stepFoot: 1 });   // stepD, stepFoot: the footfalls (src/pivot.js)
+const newPl = () => ({ vx: 0, vy: 0, vz: 0, yaw: 0, grounded: false, coyote: 0, jumpBuf: 0, landVy: 0, landT: 0, stompCd: 0, stepD: 0, stepFoot: 1, finGather: null });   // stepD, stepFoot: the footfalls (src/pivot.js)
 let pl = newPl();
 
 function stepPlayer(dt) {
@@ -86,7 +86,7 @@ function stepPlayer(dt) {
   if (pl.plantT > 0 || rulesFtLock()) { wx = 0; wz = 0; }   // free throws: feet stay on the line
   // DEAD BALL (src/pivot.js): the gather steps bring the feet to a stop, then the pivot foot stays down and the stick
   // steps with the other foot (the body is kept within a stride of the planted foot, below)
-  const landed = stepFootfall(dt, sp0), dead = footBound() && pl.grounded;
+  const landed = stepFootfall(dt, sp0), dead = footBound() && pl.grounded && !pl.finGather;   // a gather's two steps are the finish's own (src/finishing.js)
   if (dead) { const f = pivotStep(sp0, wx, wz, top, landed); wx = f.wx; wz = f.wz; top = f.top; }
   pl.cap = top;                                         // this step's top speed, for the bug log (src/buglog.js)
   const tx = shooting ? 0 : wx * top;
@@ -106,6 +106,7 @@ function stepPlayer(dt) {
   } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
   // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
   contactWant('you', tx, tz); { const c = contactVel('you', pl.vx, pl.vz); pl.vx = c.vx; pl.vz = c.vz; }
+  if (pl.finGather) { const g = pl.finGather, u = Math.max(0, Math.min(1, g.t / g.dur)), br = 1 - P.finGatherBrake * u * u * (3 - 2 * u); pl.vx = g.vx0 * br; pl.vz = g.vz0 * br; }   // the gather keeps its own run (src/finishing.js)
 
   // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
   pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
@@ -161,7 +162,7 @@ function stepPlayer(dt) {
   const sp = Math.hypot(pl.vx, pl.vz);
   // shot types can lock facing: the normal jump shot stays squared to the basket from wind-up until landing
   const pend = ctl.pending, st = pend && pend.kind === 'shot' ? shotTypeOf(pend) : null;
-  if (pl.facingLock && pl.grounded && !pend) pl.facingLock = false;
+  if (pl.facingLock && pl.grounded && !pend && !pl.finGather) pl.facingLock = false;
   const locked = (st && st.lockFacing) || pl.facingLock;
   // protect: the body turns its back or shoulder to the defender whatever way you move (no defender: facing held)
   // square: the hips face the basket you attack whatever way you move, turning at hipTurnRate (defend: they face the ball)

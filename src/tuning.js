@@ -36,7 +36,7 @@ const DEFAULTS = {
   protectTurn: 10,      // how fast the body swings into the protect stance (same units as turn rate)
   protectSide: 0.55,    // m the ball hand sits to the side, away from the defender, while protecting
   protectForward: 0.05, // m the ball hand sits in front of the body while protecting
-  protectHeight: 0.7,   // m dribble hand height while protecting (lower and tighter)
+  protectHeight: 0.9,   // m dribble hand height while protecting (lower and tighter)
   protectShield: 0.1,   // m: the body shields the ball when the line from the defender to the ball passes within body radius plus this
   protectPokeTime: 2.5, // poke time is multiplied by this while protecting and the ball is not shielded
   // STANCE (src/stance.js, docs/stance-and-movement.md): facing separate from movement
@@ -51,7 +51,7 @@ const DEFAULTS = {
   plantAngle: 100,      // °: a change of direction sharper than this at speed must stop first
   plantSpeed: 2,        // m/s: below this, changes of direction need no plant
   plantTime: 0.08,      // s the feet are down braking before going the new way
-  controlDribbleHeight: 0.75, // m hand height of the low control dribble while square
+  controlDribbleHeight: 0.9, // m hand height of the low control dribble while square
   controlDribbleForward: 0.25,// m in front of the body for the control dribble
   offArmShield: 0.05,   // m: the ball is shielded from a poke when the line from the defender to it passes this close to your body edge (-1 = off)
   // DRIBBLE MOVES: right stick flicks
@@ -60,7 +60,7 @@ const DEFAULTS = {
   autoHand: true,       // the ball goes to the hand on the side you move to, crossing over when you change sides
   handSwitchAngle: 35,  // ° the stick must point past your facing (square) or turn from your line (jogging) toward the other side
   handSwitchTime: 0.1,  // s it must stay there before the crossover starts: small wobbles never switch hands
-  moveLow: 0.6,         // m hand height through a crossover, between the legs and in-and-out
+  moveLow: 0.75,         // m hand height through a crossover, between the legs and in-and-out
   crossCost: 0.1,       // share of top speed lost during a crossover or in-and-out
   legsCost: 0.25,       // ... between the legs
   behindCost: 0.15,     // ... behind the back
@@ -88,6 +88,8 @@ const DEFAULTS = {
   dribbleHeight: 0.95,  // hand height while dribbling (ball centre, m)
   dribbleSide: 0.42,    // hand distance to the side of the body
   dribbleForward: 0.35, // hand distance in front of the body
+  dribbleRelease: 0.33, // share of your height: ball centre height where the hand lets go and the hand stops following the ball down (animation only)
+  dribbleArmMax: 0.85,  // share of full arm length the dribble hand may reach out while following the ball down (the arm stays bent; animation only)
   dribbleReturn: 1.08,  // how high the push makes the ball come back (1 = exactly to the hand)
   dribbleSteer: 1.0,    // how precisely each push aims the bounce at where the hand will be
   dribbleReach: 1.0,
@@ -174,6 +176,11 @@ const DEFAULTS = {
   dunkRunLift: 0.2,     // m extra jump from a full-speed run at the rim (half of it on layups); only speed toward the rim counts
   finishDriftMax: 5.5,  // m/s most a finish carries toward the rim in the air (shots stay under the drift caps)
   finishStandCarry: 2.0,// m/s a finish can carry from a standstill or a slow approach (one step)
+  finGather: 1,         // 1 = a finish starts with a gather (two steps: ball in both hands, the centre of mass sinks, the plant brakes), 0 = the old straight run-and-jump
+  finGatherRun: 0.42,   // s the gather lasts from a full sprint (authored from the two-step approach, data/reference/dunk-approach.json)
+  finGatherStand: 0.22, // s the gather lasts from a standstill (a gather step and a plant)
+  finGatherBrake: 0.3,  // share of the run's speed the plant step takes off before the take-off (a 5.5 m/s sprint arrives at about the 3.8 m/s of a real running jump)
+  finGatherDrop: 0.05,  // how far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again); 0.05 of 1.9 m is the 9 cm the pelvis lowers in a running plant (Kipp 2021)
   dunkStandoff: 0.45,   // m from the rim centre your body stops at the top of a dunk: chest to the front of the rim, so the hand gets over it (finishHandOverRim)
   layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
   layupReachFwd: 0.3,   // m in front of your body the layup leaves your hand

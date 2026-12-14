@@ -35,6 +35,7 @@ const ANIM_DEFAULTS = {
   animSwing: 1,          // arm swing
   animCrouch: 1,         // how low the defensive and protect stances sit
   animLandDip: 1,        // knee bend on landing
+  animPelvisRate: 2.5,   // m/s the hips may rise or sink while grounded (a hard stop's trailing foot would otherwise drop them 14 cm in a frame)
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
   animClassic: true,     // the gait in play: feet swung under the body on a stride wheel. false runs the shelved world-planted stride gait (PR 215), which has no UI (its arm swing looked like karate chops; see docs/movement-animation.md)
   animPlantDrop: 1,      // how far the hips sink while a foot is planted for a cut
@@ -86,18 +87,18 @@ function animDrive(who, a) {
       ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand,
       ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend || (shotAnim() && ctl.lastRelease && simTime - ctl.lastRelease.t < P.followThrough) ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
       guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp,
-      pivot: animPivot()
+      pivot: animPivot(), gather: pl.finGather ? { u: Math.max(0, Math.min(1, pl.finGather.t / pl.finGather.dur)), depth: pl.finGather.depth } : null   // the two steps before a finish (src/finishing.js)
     };
   }
   if (who === 'mate') {
     const has = ctl.state === 'mate';
-    return { o: v3(mateGroup.position.x, 0, mateGroup.position.z), yaw: mateGroup.rotation.y, vx: mate.vx, vz: mate.vz, vy: 0, grounded: true, H: bodySize(CTX.off).h, slideMax: 0, open: false,
+    return { o: v3(mateGroup.position.x, mate.jy, mateGroup.position.z), yaw: mateGroup.rotation.y, vx: mate.vx, vz: mate.vz, vy: mate.jy > 0 ? mate.jvy : 0, grounded: !(mate.jy > 0), H: bodySize(CTX.off).h, slideMax: 0, open: false,
       crouch: 0, sprint: false, planted: false, shotDip: false, ball: has ? 'held' : null, hand: 1,
       ballHand: has || mate.receiving ? v3(mateHand.position.x, mateHand.position.y, mateHand.position.z) : null };
   }
   if (who === 'help') {   // 2v2: the help defender, guarding the off-ball attacker. A light athletic stance, not the on-ball defender's deep one.
     const h = CTX.help.h;
-    return { o: v3(h.x, 0, h.z), yaw: h.yaw, vx: h.vx, vz: h.vz, vy: 0, grounded: true, H: bodySize(CTX.help).h, slideMax: P.defSide * P.defSpeed + 0.3, open: h.open !== false,
+    return { o: v3(h.x, h.jy, h.z), yaw: h.yaw, vx: h.vx, vz: h.vz, vy: h.jy > 0 ? h.jvy : 0, grounded: !(h.jy > 0), H: bodySize(CTX.help).h, slideMax: P.defSide * P.defSpeed + 0.3, open: h.open !== false,
       crouch: h.crouch ?? 0.4, sprint: h.open !== false && Math.hypot(h.vx, h.vz) > P.jogSpeed, planted: false, shotDip: false, ball: null, hand: 1, ballHand: null, defending: false };
   }
   // defender
@@ -143,7 +144,7 @@ function animStep(who, d, dt) {
   // the last frames left in the world would stay where it was and the legs would stretch across the court. Start the gait again
   // from both feet under the hips, with no step, plant or pivot in progress.
   if (S.lastO && Math.hypot(d.o.x - S.lastO.x, d.o.z - S.lastO.z) > 0.35 + 2 * Math.hypot(d.vx, d.vz) * dt) {   // further than the body's own speed carried it (and a little over)
-    S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null;
+    S.lastPelY = undefined; S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null;
   }
   S.lastO = { x: d.o.x, z: d.o.z };
   const pvx = S.vx, pvz = S.vz;
@@ -175,7 +176,7 @@ function animStep(who, d, dt) {
   S.hipBase = animDamp(S.hipBase, pvHip !== null ? pvHip : hipT, 12, dt);
 
   // AIR AND LANDING
-  if (!d.grounded && !S.air) { S.air = true; S.airT = 0; S.takeoffVy = d.vy; S.shotAir = !!(d.shot && d.shot.rel < 0); }   // a jump shot's take-off: the legs load and drive
+  if (!d.grounded && !S.air) { S.finDepth = S.gDepth || 0; S.gDepth = 0; S.air = true; S.airT = 0; S.takeoffVy = d.vy; S.shotAir = !!(d.shot && d.shot.rel < 0); }   // a jump shot's take-off: the legs load and drive
   if (d.grounded && S.air) { S.air = false; S.landT = 0; S.landDepth = animClamp(Math.abs(Math.min(S.lastVy, 0)) * 0.025 + 0.02, 0, 0.16) * AP.animLandDip * (S.shotAir ? 1.1 : 1); S.landShot = S.shotAir; S.shotAir = false; }   // a shooter's knees bend deeper to absorb the landing
   if (S.air) S.airT += dt; else S.landT += dt;
   S.lastVy = d.vy;
@@ -190,13 +191,17 @@ function animStep(who, d, dt) {
     shotDip = mx * k - (shp.rel >= 0 ? 0.012 * H / 1.9 * animSmooth(0.02, 0.14, shp.rel) * (1 - animSmooth(0.5, 0.9, shp.rel)) : 0);
   }
   const shotLegs = S.air && !!(S.shotAir || shp);   // in the air for a shot: legs drive to straight, the body stays vertical
-  const loadDrop = S.air && S.shotAir ? 0.12 * H * (1 - animSmooth(0, 0.14, S.airT)) : 0;   // the dip: hips start low and the legs extend as the body leaves the floor
+  const loadDrop = S.air && S.shotAir ? 0.12 * H * (1 - animSmooth(0, 0.14, S.airT)) : S.air && S.finDepth ? S.finDepth * H * (1 - animSmooth(0, 0.14, S.airT)) : 0;   // the dip: hips start low and the legs extend as the body leaves the floor
 
   // GAIT: the stride wheel advances with distance travelled (a minimum rate gets a start off the mark, a settle rate finishes a
   // step when the body has stopped). Each foot is then LOCKED in the world while it is in stance and swings to a landing spot
   // predicted from the velocity, so a planted foot never slides and a turn on the spot is made of steps, not a spin.
   // AP.animClassic keeps the old gait (feet drawn relative to the body, the stride swinging them back and forth under it).
   const C = !!AP.animClassic;
+  // THE GATHER (a dunk or layup's two steps, src/finishing.js): the hips sink toward the plant
+  // (gDepth, in heights). At the take-off the sink is let go over 0.14 s as the legs drive, so the hips never jump.
+  const gu = d.gather ? d.gather.u : 0;
+  S.gDepth = d.gather ? d.gather.depth * animSmooth(0, 1, gu) : 0;
   const stepLen = C ? Math.max(0.25, (0.45 + 0.24 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride) : Math.max(0.25, (0.5 + 0.2 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);
   const duty = C ? animLerp(animLerp(0.62, 0.24, animSmooth(1.8, 6.5, sp)), 0.5, S.slide) : sp < 0.35 ? 0.62 : Math.min(animLerp(animLerp(0.62, 0.28, animSmooth(2, 7, sp)), 0.5, S.slide), 0.58 * H / (2 * stepLen));   // share of a cycle each foot is down (a stance never covers more than a leg can)
   if (d.grounded && C) S.phase = (S.phase + sp * dt / (2 * stepLen)) % 1;
@@ -339,7 +344,7 @@ function animStep(who, d, dt) {
   const airRise = S.air ? animSmooth(0, 0.12, S.airT) : 0;   // a jump extends the body out of any crouch
   const crouchDrop = (0.075 * H * S.crouch + 0.02 * H * k * (1 - S.slide) + 0.03 * H * S.pvW + 0.02 * H * pvDip) * (1 - airRise);   // a running body sits a touch lower too
   const air = S.air ? 0.015 * H : 0;
-  P0.pelvis = v3(pv ? 0.45 * (S.pvPivotX || 0) * pvShift : 0, hipH - crouchDrop - landDip * sc - shotDip * sc - loadDrop + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
+  P0.pelvis = v3(pv ? 0.45 * (S.pvPivotX || 0) * pvShift : 0, hipH - crouchDrop - landDip * sc - shotDip * sc - loadDrop - S.gDepth * H + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
   // LEG REACH: a planted foot far out in front or behind pulls the hips down so the leg can still touch it
   // (the skeleton's own leg lengths when it is loaded). This is where most of a running body's dip comes from.
   { const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
@@ -352,6 +357,19 @@ function animStep(who, d, dt) {
       const up = P0.pelvis.y - f.y - kb.ankleY, hmax = Math.sqrt(Math.max(0, L * L - up * up));   // still out of reach: the foot comes in
       if (h2 > hmax * hmax && h2 > 1e-6) { const q = hmax / Math.sqrt(h2); f.x = side * kb.hipHalf + hx * q; f.z = P0.pelvis.z + hz * q; }
     } }
+  // THE HIPS MOVE AT A BODY'S SPEED. The reach clamp above is a step function when a stance foot runs out of leg (a hard stop from a sprint
+  // leaves the planted foot trailing, and the hips would drop 14 cm in one frame, then come back up in three). Down or up, the hips move at most
+  // pelvisRate m/s while grounded, and the foot that is then out of reach is pulled in under them, as above. Not in the air, not on the frame after a landing or a teleport.
+  if (d.grounded && !S.air && S.lastPelY !== undefined && S.landT > 0.02 && S.pelGround) {
+    const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H }, L = (kb.thigh + kb.shin) * 0.97;
+    const lim = AP.animPelvisRate * dt, y0 = P0.pelvis.y;
+    P0.pelvis.y = Math.max(S.lastPelY - lim, Math.min(S.lastPelY + lim, y0));
+    if (P0.pelvis.y !== y0) for (const [f, side] of [[fL, 1], [fR, -1]]) {
+      const hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz, up = P0.pelvis.y - f.y - kb.ankleY, hmax = Math.sqrt(Math.max(0, L * L - up * up));
+      if (h2 > hmax * hmax && h2 > 1e-6) { const q = hmax / Math.sqrt(h2); f.x = side * kb.hipHalf + hx * q; f.z = P0.pelvis.z + hz * q; }
+    }
+  }
+  S.lastPelY = P0.pelvis.y; S.pelGround = d.grounded && !S.air;
   // IN THE AIR: the legs hang under the hips, measured from them so they never fold up. The lead leg is nearly straight
   // and a touch forward, the trail leg bent more and behind; on the way down both reach for the floor.
   if (S.air) {
@@ -550,4 +568,5 @@ function updateAnim(dt) {
   addA('animCrossHip', 0, 1.6, 0.01, 'Crossover hip turn', 'How far the hips open toward travel in a crossover step (radians, 1.57 = fully sideways). The shoulders stay square to facing.');
   addA('animPlantDrop', 0, 3, 0.01, 'Plant dip', 'How far the hips sink while a foot is planted for a sharp cut or a slide reversal.');
   addA('animLandDip', 0, 2, 0.01, 'Landing dip', 'How deep the knees bend on landing, scaled by how fast you came down.');
+  addA('animPelvisRate', 0.5, 8, 0.1, 'Hip speed (m/s)', 'The most the hips rise or sink while grounded. Stops a planted foot out of reach from dropping them in one frame.');
 }

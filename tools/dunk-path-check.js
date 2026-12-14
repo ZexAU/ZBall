@@ -31,14 +31,18 @@ const RUN = `(function (build, sets) {
     setState('free', 'reset'); placeBall(1.0, 1.0); const p0 = playerBody.translation(); ballBody.setTranslation({ x: p0.x, y: 1.0, z: p0.z }, true);
     for (let i = 0; i < 240 && ctl.state === 'free'; i++) step(0, 0, false);
     if (ctl.state === 'free') continue;
-    let plan = null, t0 = 0, tSlam = null, tApex = null, prev = null; const rec = { minClear: 9, maxBall: 0, maxBody: 0, maxDv: 0, entry: null, started: false, ballJumpAt: 0 };
+    let plan = null, trig = false, t0 = 0, tSlam = null, tApex = null, prev = null; const rec = { minClear: 9, maxBall: 0, maxBody: 0, maxDv: 0, entry: null, started: false, ballJumpAt: 0 };
     for (let i = 0; i < 900; i++) {
       const p = playerBody.translation(), d = Math.hypot(Hf.x - p.x, Hf.z - p.z), s2 = stickTo(Hf.x - p.x, Hf.z - p.z);
-      if (!plan && d < at + 0.02 && pl.grounded && ctl.state !== 'free') {
+      if (!plan && !trig && d - finishGatherTravel(approach()) < at + 0.02 && pl.grounded && ctl.state !== 'free') {
         stickShot.held = true; step(s2[0], s2[1], true, { stickShot: true }); stickShot.held = false;
-        plan = ctl.pending && ctl.pending.plan; if (!plan || ctl.pending.finish !== 'dunk') { plan = null; break; }
-        t0 = simTime; prev = null; rec.speed0 = Math.hypot(pl.vx, pl.vz);
-      } else step(plan ? 0 : run ? s2[0] : 0, plan ? 0 : run ? s2[1] : 0, true);
+        if (!pl.finGather && !(ctl.pending && ctl.pending.finish)) { plan = null; break; }   // no finish started
+        trig = true; rec.gather0 = simTime;
+      } else step(trig || plan ? 0 : run ? s2[0] : 0, trig || plan ? 0 : run ? s2[1] : 0, true);
+      if (trig && !plan) {                       // the gather: the take-off is where the dunk's clock starts (t0)
+        if (ctl.pending && ctl.pending.finish) { plan = ctl.pending.plan; if (ctl.pending.finish !== 'dunk') { plan = null; break; } t0 = simTime; prev = null; rec.speed0 = Math.hypot(pl.vx, pl.vz); }
+        else if (!pl.finGather) { plan = null; break; }
+      }
       if (!plan) continue;
       const q = playerBody.translation(), b = ballBody.translation(), t = simTime - t0, pd = ctl.pending;
       if (tApex === null && t > 0.02 && pl.vy <= 0) tApex = t;
@@ -51,7 +55,7 @@ const RUN = `(function (build, sets) {
       if (prev) {
         const bs = Math.hypot(b.x - prev.b.x, b.y - prev.b.y, b.z - prev.b.z), qs = Math.hypot(q.x - prev.q.x, q.y - prev.q.y, q.z - prev.q.z);
         const vmax = Math.hypot(pl.vx, pl.vz, Math.max(Math.abs(pl.vy), P.jumpSpeed)) * dt, hs = Math.hypot(pl.vx, pl.vz);
-        if (t > 0.03) rec.maxBall = Math.max(rec.maxBall, bs);
+        (rec.ser = rec.ser || []).length < 12 && rec.ser.push(+(bs*100).toFixed(1)); if (t > 0.03 && bs > rec.maxBall) { rec.maxBall = bs; rec.ballAt = [+t.toFixed(3), pd ? (pd.slam ? 'slam' : 'carry') : 'free', +(plan.tA).toFixed(3)]; }
         rec.maxBody = Math.max(rec.maxBody, qs - Math.max(vmax, prev.hs * dt) - 0.001);
         if (t > 0.03) rec.maxDv = Math.max(rec.maxDv, Math.abs(hs - prev.hs));
         if (prev.b.y > Hf.y && b.y <= Hf.y && rec.entry === null) rec.entry = Math.hypot(b.x - Hf.x, b.z - Hf.z) - (Hf.R - r - Hf.tube);
@@ -61,7 +65,7 @@ const RUN = `(function (build, sets) {
       if (t > 3) break;
     }
     if (!plan) continue;
-    out.push({ made: rec.made, vySlam: rec.vySlam, run, at, ang, build, short: plan.short, palmOver: plan.handPeak - Hf.y, tA: plan.tA, tApex, tSlam, minClear: rec.minClear, minAt: rec.minAt, under: rec.under || 0, hug: rec.hug || 0, entry: rec.entry, maxBall: rec.maxBall, maxBody: rec.maxBody, maxDv: rec.maxDv });
+    out.push({ made: rec.made, vySlam: rec.vySlam, run, at, ang, build, short: plan.short, palmOver: plan.handPeak - Hf.y, tA: plan.tA, tApex, tSlam, minClear: rec.minClear, minAt: rec.minAt, under: rec.under || 0, hug: rec.hug || 0, entry: rec.entry, ser: rec.ser, maxBall: rec.maxBall, ballAt: rec.ballAt, maxBody: rec.maxBody, maxDv: rec.maxDv });
   }
   return JSON.stringify(out);
 })`;
@@ -85,7 +89,7 @@ const RUN = `(function (build, sets) {
     else if (r.vySlam > LIM.vyRise || r.tSlam > r.tApex + LIM.apexLate) add('APEX slam not at the top', r, 'slam at ' + (r.tSlam * 1000).toFixed(0) + ' ms with the body rising at ' + r.vySlam.toFixed(1) + ' m/s, apex at ' + (r.tApex * 1000).toFixed(0) + ' ms');
     if (r.maxBody > LIM.bodyStepSlack) add('BODY teleports', r, 'a step moved ' + (r.maxBody * 100).toFixed(1) + ' cm more than its speed');
     if (r.maxDv > LIM.speedStep) add('BODY speed jump', r, 'horizontal speed changed ' + r.maxDv.toFixed(1) + ' m/s in one step');
-    if (r.maxBall > LIM.ballStep) add('BALL teleports', r, 'ball moved ' + (r.maxBall * 100).toFixed(0) + ' cm in one step');
+    if (r.maxBall > LIM.ballStep) add('BALL teleports', r, 'ball moved ' + (r.maxBall * 100).toFixed(0) + ' cm in one step at ' + JSON.stringify(r.ballAt) + ' ' + JSON.stringify(r.ser));
   }
   console.log('dunk path: ' + rows.length + ' dunks (3 builds x run-ups, distances, angles)');
   let bad = 0;

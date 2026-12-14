@@ -134,7 +134,7 @@ ball your teammate cuts and spaces (`src/teammate.js`), and the second defender 
 Each defender guards their own player. The bots pass more in 2v2, and more still to a player who just called.
 Bots off the ball pick an open spot twice a second (spaced from the ball, a clear passing lane, their defender not on
 it) and cut to the rim when their defender loses them; the help defender steps into the lane when the ball handler gets
-past their man, which leaves the pass open. Off the ball the camera sits between you and the ball. Online, 2v2 gives
+past their man, which leaves the pass open. Off the ball the camera sits between you and the ball. Cross jumps in every role: off the ball you jump your build's height, helping you jump a defender's (the hands go up with the body, so rebounds and loose balls above the reach are yours); there is no block check for a helper yet. Online, 2v2 gives
 your friend the teammate (or red, in Against you) on their own body, with bots as the other two players.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
@@ -358,6 +358,7 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
   Within `layupRange` (2.8 m), the shot stick without R2 while moving toward the rim at `layupMinClosing` (1 m/s) or more
   is a layup. Anything else is a jump shot as before. A dunk short on reach stays a dunk: it goes in less often and misses
   look like it. `dunkLayupBand` (0, off) turns a dunk short by less than that into a layup, if that is ever wanted.
+- **The gather (`finGather`, on).** A finish does not jump from the run: the shot stick starts two steps first. The ball is secured in both hands (a dribble is picked up), the hips sink, the plant step takes `finGatherBrake` (30%) of the speed off, then the take-off. A finish pressed further out runs in to its take-off spot first, so the take-off is where the body can reach the rim. `dunkRange` and `layupRange` count where you take off (the gather covers about 1.5 m of a sprint), and the run-up lift reads the speed going into the plant. Sources and the authored shares: `data/reference/dunk-approach.json`. The penultimate stride is not drawn longer (it broke the gait's foot lock); that is an open follow-up.
 - **Take-off.** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
   `dunkRunLift` (0.2 m) from a full sprint, counting only speed toward the rim (half on layups). The body carries toward the
   rim so it is `dunkStandoff` (0.45 m; further out for a jumper whose head comes up level with the rim, so the head passes in front of it, `finishStandoff`) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster

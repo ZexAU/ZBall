@@ -1,7 +1,7 @@
 // pose-sheet.js (npm run sheet): renders a CONTACT SHEET of the animation viewer: a strip of frames for every entry over a full
 // loop plus the restart, so a person can LOOK at every move. check:pose only tests numbers; a collapsed or odd-looking figure
 // still needs eyes. An animation PR looks at these sheets before merging and attaches them to its report (CLAUDE.md).
-// Usage: node tools/pose-sheet.js [outdir] [entry-id ...]   (default outdir: /mnt/project-files/pose-sheets or ./pose-sheets)
+// Usage: [HEIGHT=2.2] node tools/pose-sheet.js [outdir] [entry-id ...]   (HEIGHT: your build's height in m, to look at a tall or short body)   (default outdir: /mnt/project-files/pose-sheets or ./pose-sheets)
 const fs = require('fs'), path = require('path');
 const { open, launch, ROOT } = require('./page.js');
 const TILES = 12, W = 300, H = 200, ROWS_PER_SHEET = 6;
@@ -11,7 +11,8 @@ const TILES = 12, W = 300, H = 200, ROWS_PER_SHEET = 6;
   fs.mkdirSync(out, { recursive: true });
   const browser = await launch();
   const { page } = await open(browser, ROOT, { freeze: true, noTitle: true });
-  const sheets = await page.evaluate(async ({ only, TILES, W, H, ROWS }) => {
+  const sheets = await page.evaluate(async ({ only, TILES, W, H, ROWS, process_h }) => {
+    if (process_h) { P.plHeight = process_h; P.plWingspan = process_h + 0.05; applyPlayerSize(); }
     animViewOpen(); AV.loop = false; AV.cam = 'follow'; AV.zoom = 2.4;   // the follow camera, pulled back, keeps the whole figure in the tile
     const realRender = renderer.render.bind(renderer), noRender = () => {};
     const items = animViewItems().filter(it => !only.length || only.includes(it.id));
@@ -48,7 +49,7 @@ const TILES = 12, W = 300, H = 200, ROWS_PER_SHEET = 6;
     }
     flush();
     return res;
-  }, { only, TILES, W, H, ROWS: ROWS_PER_SHEET });
+  }, { only, TILES, W, H, ROWS: ROWS_PER_SHEET, process_h: +process.env.HEIGHT || 0 });
   sheets.forEach((b, i) => fs.writeFileSync(path.join(out, 'sheet-' + (i + 1) + '.png'), Buffer.from(b, 'base64')));
   console.log('wrote ' + sheets.length + ' sheets to ' + out);
   await browser.close();

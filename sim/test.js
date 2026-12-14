@@ -114,6 +114,33 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
     check('2v2 help defence on a pad: runs at ' + r.run.sp.toFixed(2) + ' m/s (past 4 m/s in ' + r.run.at.toFixed(2) + ' s) upright, R2 ' + r.r2.sp.toFixed(2) + ' m/s, L2 stance ' + r.l2.sp.toFixed(2) + ' m/s',
       Math.abs(r.run.sp - r.def) < 0.05 && r.run.at > 0 && r.run.at < 0.2 && r.run.crouch === 0 && Math.abs(r.r2.sp - r.sprint) < 0.05 && r.l2.sp < r.def && r.l2.sp > 3 && r.l2.crouch > 0);
   }
+  // 8b. 2v2: a person off the ball or on help defence can jump (Cross). They once had no jump at all, so Cross did nothing
+  // whenever the other player had the ball (CJ's "I can't jump", bug log 14 Dec). Up to the build's own height, back down, again.
+  {
+    const g = await createContext({ seed: 5, log: false, settings: { rulesMode: 'half', mateOn: true, teamSize: 2 } });
+    const r = JSON.parse(g.run(`(function () {
+      teamSizeSet(2); window.__demo.play(240, { x: 0, y: 0, rs: { x: 0, y: 0, m: 0 } });
+      const out = {}, dt = 1 / P.hz, none = { x: 0, y: 0 };
+      const hop = (st, step, press, mid) => {   // press Cross for one step, then watch the flight; true height of the feet and the floor again after
+        let apex = 0, air = 0;
+        for (let i = 0; i < 4 * P.hz; i++) { press(i === 0); step(); const y = st.jy || 0; if (y > 0) air++; apex = Math.max(apex, y); if (i > 5 && y === 0) break; }
+        return { apex, air: air * dt, end: st.jy || 0, vy: st.jvy || 0 };
+      };
+      { const p = CTX.help, h = p.h, was = p.ctrl; p.ctrl = 'pad'; h.x = 2; h.z = 0; h.vx = h.vz = 0;
+        const run = () => hop(h, () => stepHelp(dt), on => { CTX.helpIn = { ...none, jump: on }; });
+        out.help = run(); out.help2 = run();
+        // the seat flips to a bot mid-jump (an online friend dropping): gravity still runs and the body lands
+        CTX.helpIn = { ...none, jump: true }; stepHelp(dt); p.ctrl = 'bot'; for (let i = 0; i < 2 * P.hz; i++) stepHelp(dt); out.helpBot = h.jy; p.ctrl = 'pad'; out.helpWant = defTakeoff() ** 2 / (2 * P.gravity); p.ctrl = was; }
+      { const p = CTX.off, was = p.ctrl; p.ctrl = 'pad'; Object.assign(mate, { x: -3, z: 2, vx: 0, vz: 0, wait: 50 }); P.mateOn = true;
+        const run = () => hop(mate, () => stepMate(dt), on => { CTX.offIn = { ...none, jump: on }; });
+        out.off = run(); out.off2 = run(); out.offWant = P.jumpSpeed ** 2 / (2 * P.gravity); p.ctrl = was; }
+      return JSON.stringify(out);
+    })()`));
+    const f = x => x.toFixed(2), up = (q, want) => Math.abs(q.apex - want) < 0.12 && q.air > 0.3 && q.end === 0 && q.vy === 0;
+    check('2v2 help defence on a pad: Cross jumps ' + f(r.help.apex) + ' m (build ' + f(r.helpWant) + ' m), lands, and jumps again (' + f(r.help2.apex) + ' m)', up(r.help, r.helpWant) && up(r.help2, r.helpWant));
+    check('2v2 help defence: a jump in the air when the seat flips to a bot still lands (' + f(r.helpBot) + ' m after 2 s)', r.helpBot === 0);
+    check('2v2 off the ball on a pad: Cross jumps ' + f(r.off.apex) + ' m (build ' + f(r.offWant) + ' m), lands, and jumps again (' + f(r.off2.apex) + ' m)', up(r.off, r.offWant) && up(r.off2, r.offWant));
+  }
   // 9. The pivot foot (src/pivot.js): half court against a defender standing still, no pokes, no 5-second count.
   {
     const g = await createContext({ seed: 5, log: false });
@@ -224,6 +251,35 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
     check('catch: Circle at the catch on the run keeps the dribble going (' + f(r.cRun.v) + ' of ' + f(r.cRun.v0) + ' m/s)', r.cRun.state === 'dribble' && r.cRun.v > 3);
     check('catch: Catch pivot off, the stick starts the dribble from a restart as before', r.dOff === 'dribble');
   }
+  // 9c. The bug log of 15 Dec: a person on the ball in 2v2 held the stick and R2 for seconds on a caught ball and never
+  // dribbled (the log did not record Circle). Through the pad path (controlFrame, as the browser does it): the stick and
+  // sprint alone never start a dribble and never lift the pivot foot, and Circle starts it at any moment (the first frame,
+  // mid push, after five seconds), at one or two physics steps a frame.
+  {
+    const g = await createContext({ seed: 5, log: false, settings: { rulesMode: 'half', mateOn: true, teamSize: 2 } });
+    const r = JSON.parse(g.run(`(function () {
+      teamSizeSet(2); const D = window.__demo, out = { runs: [] };
+      const pad = o => Object.assign({ x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, dribble: false, rs: { x: 0, y: 0, m: 0 } }, o);
+      const start = () => { D.mateSetOn(true, true); D.defSetOn(true, true); P.defSpeed = 0; P.defJumps = 'never'; P.defPokeReach = 0; P.oppBot = false; P.closeGuard = 0; P.pickupCrowd = -0.01; P.rulesMode = 'half'; P.gameMinutes = 4; D.rulesStart(); for (let i = 0; i < 20; i++) D.play(1, pad({})); };
+      for (const spf of [1, 2]) for (const pressAt of [1, 40, 300, 600]) {
+        start(); const pv0 = () => ctl.pivot && ctl.pivot.foot ? { x: ctl.pivot.x, z: ctl.pivot.z } : null; let foot = null, moved = 0, early = ctl.state;
+        for (let f = 0; f < 700; f++) {
+          const push = f < pressAt;   // the stick and R2 held, a full push, until the press
+          controlFrame(pad({ x: push ? 0.7 : 0, y: push ? 0.7 : 0, sprint: push, dribble: f === pressAt }), simTime * 1000);
+          for (let s = 0; s < spf; s++) { stepPhysics(1 / P.hz); readCur(); }
+          if (f < pressAt && ctl.state === 'dribble') { early = 'dribble before the press'; break; }
+          const pv = pv0(); if (pv) { if (!foot) foot = pv; else moved = Math.max(moved, Math.hypot(pv.x - foot.x, pv.z - foot.z)); }
+          if (f >= pressAt) break;
+        }
+        for (let s = 0; s < 4 && ctl.state !== 'dribble'; s++) { stepPhysics(1 / P.hz); readCur(); }
+        out.runs.push({ spf, pressAt, early, state: ctl.state, att: CTX.att.id + ' ' + CTX.att.ctrl, moved });
+      }
+      return JSON.stringify(out);
+    })()`));
+    const bad = r.runs.filter(q => q.early !== 'held' || q.state !== 'dribble' || q.moved > 1e-6 || q.att !== 'home1 pad');
+    check('2v2 on the pad: stick and R2 on a caught ball never dribble nor move the pivot foot, and Circle dribbles at any moment (' + r.runs.length + ' runs, ' + bad.length + ' bad)', bad.length === 0);
+    if (bad.length) console.log(JSON.stringify(bad.slice(0, 3)));
+  }
   // 10. Bots obey the same footwork: over bot games, a body with a planted pivot foot is never further than a stride from
   // it, and the foot never moves until the ball is gone.
   {
@@ -263,6 +319,38 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       return JSON.stringify(out);
     })()`));
     check('look-ahead: chases a ball beside it, lets go a ball skipping out far away, sees it die, predicts a rolling ball to ' + (r.err * 100).toFixed(0) + ' cm', r.near === true && r.far === false && r.dead && r.err < 0.25);
+  }
+  // 12. The half-court clear (src/rules.js, src/bot.js): after every kind of change of possession on a live ball (a
+  // defensive rebound, a steal) the new offence has to take the ball behind the arc before scoring. A bot must not shoot
+  // before it is cleared (a dead ball after a forced pick-up used to skip the clear), so no basket is ever wiped out for it.
+  {
+    let reb = 0, stl = 0, early = 0, wiped = 0;
+    for (const mate of [false, true]) for (let seed = 1; seed <= 8; seed++) {
+      const g = await runMatch({ seed, minutes: 3, rules: 'half', teammate: mate, keepLog: true });
+      let pending = false;
+      for (const l of g.log.split('\n')) {
+        if (/RULES  Defensive rebound, /.test(l)) reb++; else if (/RULES  Steal by /.test(l)) stl++;
+        if (/must clear the ball behind the arc/.test(l)) pending = true;
+        else if (/RULES  (Ball cleared|Check ball|Inbound for)/.test(l)) pending = false;
+        if (/No basket: .*never cleared/.test(l)) wiped++;
+        if (pending && /BOT .*(two|three) from .*holding|PLAYER Jump shot hop|BOT .*(layup|dunk)/.test(l)) early++;
+      }
+    }
+    check('half court clear: ' + reb + ' defensive rebounds and ' + stl + ' steals over 16 games, ' + early + ' shots before the clear, ' + wiped + ' baskets wiped for not clearing', reb > 0 && early === 0 && wiped === 0);
+  }
+  // Every way the ball changes hands on a live ball flags the clear: a defensive rebound and a steal, by the defender and by the help defender.
+  {
+    const g = await createContext({ seed: 12, log: false, settings: { rulesMode: 'half', mateOn: true, teamSize: 2 } });
+    const r = JSON.parse(g.run(`(function () {
+      const D = window.__demo; teamSizeSet(2); D.defSetOn(true, true); P.rulesMode = 'half'; rulesStart(); D.sim(30, 0, 0); const out = [];
+      for (const who of ['def', 'help']) for (const reb of [true, false]) {
+        rules.poss = 'home'; rules.cleared = true; rules.reb = reb; rulesGained(who);
+        out.push([who, reb, rules.poss, rules.cleared]);
+        rulesStart(); D.sim(30, 0, 0);
+      }
+      return JSON.stringify(out);
+    })()`));
+    check('half court clear flagged on every change of possession (' + r.map(x => x[0] + (x[1] ? ' rebound' : ' steal')).join(', ') + ')', r.length === 4 && r.every(x => x[2] === 'away' && x[3] === false));
   }
   if (!ok) process.exitCode = 1;
 })();
