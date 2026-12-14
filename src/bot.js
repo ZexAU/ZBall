@@ -19,7 +19,7 @@
 // Contests, blocks and pokes are the game's (src/defender.js) once its body is there.
 'use strict';
 
-const BOT_NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } });
+const BOT_NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, dribble: false, rs: { x: 0, y: 0, m: 0 } });
 // Tendencies: the weights on each option's factors. 'balanced' is the default; more can come with issue #10.
 // A tuned profile (src/botprofiles.js, docs/bot-tuning.md) can replace them and the decision values below.
 const BOT_STYLES = {
@@ -111,7 +111,10 @@ class Bot {
   // With fouls on, the ball handler doesn't run into the defender either (a charge): within botFoulRoom it takes the
   // part of its stick that points into the defender's body out, and slides by instead.
   offence() {
-    const o = this.offenceMove();
+    let o = this.offenceMove();
+    // a caught ball (src/handling.js): the stick alone only pivots, so a bot that means to move presses the dribble
+    // button first, like a person does. Passing and shooting keep the ball in the pivot.
+    if (caughtBall() && !ctl.pending && (o.x || o.y) && !o.pass && !o.bounce && !o.lob && !o.shoot && !(o.rs && o.rs.m) && !(this.choice && this.choice.k === 'hold')) o = { ...o, dribble: true };
     if (!foulsOn() || !(o.x || o.y)) return o;
     const p = playerBody.translation(), t = defBody.translation(), hx = t.x - p.x, hz = t.z - p.z, hd = Math.hypot(hx, hz);
     if (hd >= P.botFoulRoom || hd < 1e-6) return o;

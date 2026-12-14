@@ -111,7 +111,7 @@ function animDrive(who, a) {
 // The planted foot of the player with a dead ball (src/pivot.js): the pivot foot, or during the gather the first foot
 // down. { foot: +1 right | -1 left, x, z } in the world, or null.
 function animPivot() {
-  if (typeof deadBall !== 'function' || !deadBall() || !pl.grounded) return null;
+  if (typeof footBound !== 'function' || !footBound() || !pl.grounded) return null;
   if (ctl.pivot && ctl.pivot.foot) return ctl.pivot;
   const g = ctl.gather;
   return g && g.first ? { foot: g.first, x: g.x, z: g.z } : null;

@@ -27,7 +27,7 @@ const keyboardSource = {
     let y = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
     const m = Math.hypot(x, y);
     if (m > 1) { x /= m; y /= m; }
-    return { x, y, sprint: keys.has('KeyZ'), protect: keys.has('KeyX'), jump: pressed.has('Space'), reset: pressed.has('KeyR'), shoot: pressed.has('KeyF'), pass: pressed.has('KeyG'), bounce: pressed.has('KeyB'), lob: pressed.has('KeyJ'), active: m > 0 || pressed.size > 0 };
+    return { x, y, sprint: keys.has('KeyZ'), protect: keys.has('KeyX'), jump: pressed.has('Space'), reset: pressed.has('KeyR'), shoot: pressed.has('KeyF'), pass: pressed.has('KeyG'), bounce: pressed.has('KeyB'), lob: pressed.has('KeyJ'), dribble: pressed.has('KeyM'), active: m > 0 || pressed.size > 0 };
   }
 };
 const padPrev = {};
@@ -35,7 +35,7 @@ const padPrev = {};
 // 0 A/Cross (south), 1 B/Circle (east), 2 X/Square (west), 3 Y/Triangle (north), 4 LB, 5 RB, 6 LT/L2, 7 RT/R2, 8 Select/View
 // 9 Options/Start opens the game menu (MENU_PAD in src/menu.js)
 const PAD = {
-  buttons: { jump: 0, pass: 2, bounce: 4, lob: 5, reset: 8 }, // pass = chest pass on ball, call for it off ball
+  buttons: { jump: 0, dribble: 1, pass: 2, bounce: 4, lob: 5, reset: 8 }, // pass = chest pass on ball, call for it off ball
   holds: { sprint: 7, protect: 6 },                            // held while down: R2 sprint, L2 protect the ball
   triggerOn: 0.35,                                             // analog trigger pull that counts as held
   rightX: 2, rightY: 3                                         // right stick: hold to load a shot, release to shoot
@@ -73,7 +73,7 @@ const input = {
     if (was !== lastSource) log('INPUT', 'Now using ' + lastSource);
     if (!g) return k;
     const useG = Math.hypot(g.x, g.y) > Math.hypot(k.x, k.y);
-    return { x: useG ? g.x : k.x, y: useG ? g.y : k.y, sprint: k.sprint || g.sprint, protect: k.protect || g.protect, jump: k.jump || g.jump, reset: k.reset || g.reset, shoot: k.shoot, pass: k.pass || g.pass, bounce: k.bounce || g.bounce, lob: k.lob || g.lob, rs: g.rs };
+    return { x: useG ? g.x : k.x, y: useG ? g.y : k.y, sprint: k.sprint || g.sprint, protect: k.protect || g.protect, jump: k.jump || g.jump, reset: k.reset || g.reset, shoot: k.shoot, pass: k.pass || g.pass, bounce: k.bounce || g.bounce, lob: k.lob || g.lob, dribble: k.dribble || g.dribble, rs: g.rs };
   }
 };
 

@@ -47,8 +47,8 @@ const net = {
   mode: 'team',           // team: the friend is your teammate | versus: the friend plays red against you
   vsSaved: null,          // host: the settings versus changed, put back when it ends
 };
-const NET_EDGES = ['pass', 'jump', 'lob', 'bounce', 'shoot', 'reset'];
-const NET_IDLE = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
+const NET_EDGES = ['pass', 'jump', 'lob', 'bounce', 'shoot', 'reset', 'dribble'];
+const NET_IDLE = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, dribble: false, rs: { x: 0, y: 0, m: 0 } };
 const NET_STALE = 300;    // ms: the friend's input counts as let go when nothing newer has come (their tab hidden or the link stalled)
 // Only the focused, visible tab reads the pad online. With two tabs on one PC, a tab in the background otherwise keeps
 // the last stick it saw and sends it forever (the friend's player running into a wall).
