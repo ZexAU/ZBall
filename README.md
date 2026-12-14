@@ -190,6 +190,7 @@ src/
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
   fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
+  buglog.js       the bug log: an always-on record of the last 60 s (every player's role, stance, speed, heights, inputs), marks and Export bug log (docs/bug-log.md)
   live.js         the live stats panel while a game runs: box score, shot quality, what the bot is thinking, graphs (docs/stats.md)
   menu.js         main menu (title screen) and game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
@@ -495,6 +496,10 @@ same baseline, so the check also proves the headless sim is the same game, bit f
 `npm run check:node` runs only the headless half, with no browser needed. A pure
 reorganisation must print "behaviour unchanged" twice. When a change is meant to alter play,
 check the lines it prints and run `npm run check:update` to record the new behaviour.
+
+`npm run check:buglog` checks the bug log: two tabs play 2v2 online, mark a moment, export on both and read the
+files back. When you see a glitch, mark it (touchpad click, or N) and use Export bug log in the game menu:
+[docs/bug-log.md](docs/bug-log.md).
 
 ## Headless sim
 

@@ -140,6 +140,7 @@ function skelRig(color, headColor) {
 }
 function skelDraw(rig, pose) {
   const { J, k } = pose, br = 0.018 * k.H, jr = 0.026 * k.H;
+  rig.H = k.H;   // the height this figure was last drawn at, for the bug log (src/buglog.js)
   SKEL_BONES.forEach(([a, b], i) => {
     const A = J[a], B = J[b], m = rig.bones[i];
     _dir.set(B.x - A.x, B.y - A.y, B.z - A.z); const L = _dir.length() || 1e-6;

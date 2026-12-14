@@ -36,6 +36,9 @@ windows side by side.
 The panel shows the round trip time. Under about 100 ms feels fine; the friend's moves show on their own screen one
 round trip late, because the host's game is the real one.
 
+**Bug log:** if something looks wrong, mark it (touchpad click, both sticks clicked in, or **N**) and press **Export bug
+log** in this panel; a mark on one screen marks both. Send the files from both of you. See [bug-log.md](bug-log.md).
+
 **Chat:** while a friend is linked, press **Enter** to open a small text box (bottom left), **Enter** again to send, **Esc** to cancel.
 Game keys do not fire while you type. Messages show for a few seconds and fade. They travel as `{ k: 'chat', t }` (`src/net.js`).
 
