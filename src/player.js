@@ -87,6 +87,7 @@ function stepPlayer(dt) {
   // steps with the other foot (the body is kept within a stride of the planted foot, below)
   const landed = stepFootfall(dt, sp0), dead = deadBall() && pl.grounded;
   if (dead) { const f = pivotStep(sp0, wx, wz, top, landed); wx = f.wx; wz = f.wz; top = f.top; }
+  pl.cap = top;                                         // this step's top speed, for the bug log (src/buglog.js)
   const tx = shooting ? 0 : wx * top;
   const tz = shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel

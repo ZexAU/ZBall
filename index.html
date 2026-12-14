@@ -64,6 +64,7 @@
       <dl>
         <dt>Options</dt><dd>Game menu (pauses)</dd>
         <dt>Select</dt><dd>Reset ball</dd>
+        <dt>Touchpad / L3 + R3</dt><dd>Mark a glitch for the bug log</dd>
       </dl>
     </section>
     <section>
@@ -78,6 +79,7 @@
         <dt>V</dt><dd>Speed and spin arrows</dd>
         <dt>M</dt><dd>Sound on / off</dd>
         <dt>K</dt><dd>Test poke</dd>
+        <dt>N / Shift+N</dt><dd>Mark a glitch / export the bug log</dd>
         <dt>Z / X (hold)</dt><dd>Sprint / protect</dd>
         <dt>Mouse</dt><dd>Drag to throw, right-click to flick, Shift+right-click to test shot</dd>
       </dl>
@@ -90,7 +92,7 @@
 <div id="meter"><div class="g"></div><div class="f"></div></div>
 <div id="shotcall"><b><i class="p"></i> <i class="r"></i></b><span><i class="t"></i><i class="w"></i></span></div>
 <div id="logp" role="dialog" aria-label="Session log">
-  <header><b>Session log</b><button id="logcopy" type="button">Copy log</button><button id="logcopy30" type="button">Copy last 30 s</button><button id="logclear" class="alt" type="button">Clear</button><button id="logclose" class="alt" type="button">Close (L)</button></header>
+  <header><b>Session log</b><button id="logcopy" type="button">Copy log</button><button id="logcopy30" type="button">Copy last 30 s</button><button id="logexport" type="button">Export bug log</button><button id="logclear" class="alt" type="button">Clear</button><button id="logclose" class="alt" type="button">Close (L)</button></header>
   <textarea id="logtxt" readonly spellcheck="false"></textarea>
   <small>Records your inputs, resets, camera and slider changes, bounces, bumps, a state snapshot every second, and any errors. Copy it and paste it into the chat.</small>
 </div>
@@ -105,7 +107,7 @@ window.__log = (function(){
   document.addEventListener('visibilitychange', function(){ add('SYS', 'Tab '+(document.hidden?'hidden':'visible')); });
   add('SYS', 'Page opened. '+navigator.userAgent);
   add('SYS', 'Screen '+screen.width+'x'+screen.height+' window '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio);
-  return { age: function(l){ return (performance.now()-t0)/1000 - parseFloat(l); }, add: add, text: function(){ return buf.join('\n'); }, clear: function(){ buf.length=0; t0=performance.now(); add('SYS','Log cleared'); }, size: function(){ return buf.length; } };
+  return { age: function(l){ return (performance.now()-t0)/1000 - parseFloat(l); }, add: add, text: function(){ return buf.join('\n'); }, clear: function(){ buf.length=0; t0=performance.now(); add('SYS','Log cleared'); }, size: function(){ return buf.length; }, lines: function(){ return buf; }, now: function(){ return (performance.now()-t0)/1000; } };
 })();
 // If the module scripts can't load (blocked CDN, old browser), say so instead of a blank screen.
 setTimeout(function(){ if(!window.__ready){ var m=document.getElementById('lmsg'); if(m) m.textContent='Still loading. If this stays, the 3D or physics library could not be loaded in this browser.'; } }, 15000);
