@@ -8,7 +8,7 @@ const SHOT_TYPES = {
 // DRIFT CAP: shots must stay predictable for blocks, so horizontal drift is hard-capped by direction relative to the
 // basket: least falling away, more sideways, most toward it. Applied at take-off with the ball, and again on any shot.
 function capShotDrift(why, quiet) {
-  const p = playerBody.translation(), H = hoopFor(p.x), dl = Math.hypot(H.x - p.x, H.z - p.z) || 1, ux = (H.x - p.x) / dl, uz = (H.z - p.z) / dl;
+  const p = playerBody.translation(), H = goalFor(p.x), dl = Math.hypot(H.x - p.x, H.z - p.z) || 1, ux = (H.x - p.x) / dl, uz = (H.z - p.z) / dl;
   let f = pl.vx * ux + pl.vz * uz, l = -pl.vx * uz + pl.vz * ux;              // toward-basket and sideways parts
   const f0 = f, l0 = l;
   f = f < 0 ? Math.max(f, -P.driftAway) : Math.min(f, P.driftToward);
@@ -18,7 +18,7 @@ function capShotDrift(why, quiet) {
   if (!quiet) log('PLAYER', 'Drift capped (' + why + '): ' + Math.hypot(f0, l0).toFixed(2) + ' -> ' + Math.hypot(f, l).toFixed(2) + ' m/s (' + (f >= 0 ? 'toward ' : 'away ') + Math.abs(f).toFixed(2) + ', side ' + Math.abs(l).toFixed(2) + ')');
 }
 function requestShot(target, held) {
-  const pp0 = playerBody.translation(), H = hoopFor(pp0.x), bl = Math.hypot(H.x - pp0.x, H.z - pp0.z) || 1;
+  const pp0 = playerBody.translation(), H = goalFor(pp0.x), bl = Math.hypot(H.x - pp0.x, H.z - pp0.z) || 1;
   const dir = { x: (H.x - pp0.x) / bl, z: (H.z - pp0.z) / bl };   // shots go at the basket on your half
   pl.yaw = Math.atan2(dir.x, dir.z);
   const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale);   // sqrt: the scale is a share of jump HEIGHT
@@ -48,7 +48,7 @@ function shooterRelease(who) {
   // Shot stats: the shooter's rating for this range widens or narrows the green, and a contest shrinks it (live,
   // so the green visibly tightens as a defender closes out and jumps).
   if (P.shotStats && who === pl) {
-    const pp = playerBody.translation(), H = hoopFor(pp.x), r = shotRangeRating(who, pp, H);
+    const pp = playerBody.translation(), H = goalFor(pp.x), r = shotRangeRating(who, pp, H);
     R.contest = defContestLive(); R.rating = r.rating; R.range = r.range;
     R.size = greenWindow(size, r.rating, R.contest, P);
   }
@@ -142,7 +142,7 @@ let nextShot = null;   // { q, bias, meter, drift } from the shot meter for the 
 // go in, a miss where they always miss (short if early, long if late).
 function modelShotAim(from) {
   const ns = nextShot; nextShot = null;
-  const H = hoopFor(from.x), feet = shotFeet(), rr = shotRangeRating(pl, feet, H);
+  const H = goalFor(from.x), feet = shotFeet(), rr = shotRangeRating(pl, feet, H);
   const meter = ns && ns.meter ? ns.meter : { result: 'green', bad: 0 };       // no meter (admin F key) = on time
   const ch = makeChance({ dist: rr.d, three: rr.three, ratings: shooterRatings(pl), meter, contest: shotContest, drift: ns ? ns.drift : 0 }, P);
   const roll = Math.random(), made = roll < ch.p;
@@ -159,7 +159,7 @@ function modelShotAim(from) {
 }
 function basketAim(from) {
   const ns = nextShot; nextShot = null;
-  const H = hoopFor(from.x), dx = H.x - from.x, dz = H.z - from.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+  const H = goalFor(from.x), dx = H.x - from.x, dz = H.z - from.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
   const spread = (1 - (ns ? ns.q : P.shotQuality)) * 0.32;
   const long = P.shotAimDepth + (ns ? ns.bias : 0) + gauss() * spread, side = gauss() * spread * 0.6;
   return { x: H.x + ux * long - uz * side, y: H.y, z: H.z + uz * long + ux * side, long, side, h: H };

@@ -111,7 +111,7 @@ function protectFrom() {
 function stepStance(dt) {
   // OPEN THE HIPS: guarded and square, but the stick held more than stanceOpenAngle from the basket for stanceOpenTime:
   // turn and run without R2 (beaten, or just going somewhere else). Square up again once the stick comes back.
-  const p0 = playerBody.translation(), H0 = hoopFor(p0.x), w = wishDir(), withBall = ctl.state === 'held' || ctl.state === 'dribble';
+  const p0 = playerBody.translation(), H0 = goalFor(p0.x), w = wishDir(), withBall = ctl.state === 'held' || ctl.state === 'dribble';
   const b0 = ballBody.translation(), focus = withBall ? Math.atan2(H0.x - p0.x, H0.z - p0.z) : Math.atan2(b0.x - p0.x, b0.z - p0.z);
   const off = w ? angDeg(Math.atan2(w.x, w.z) - focus) : 0;
   if (!withBall || !guardedFrom() || frameInput.sprint) { if (stance.open) log('STANCE', 'Hips square again: ' + (frameInput.sprint ? 'sprinting' : 'no longer guarded')); stance.open = false; stance.openT = 0; }
@@ -178,7 +178,7 @@ function pokeGuard(dx0, dz0, b) {
 // sprinting: in the sprint stance (kept through a jump), sprintTime: s in it, speed: m/s across the floor,
 // closing: m/s toward the rim you attack (negative = moving away), rimDist: m from the rim on the floor.
 function approach() {
-  const p = playerBody.translation(), H = hoopFor(p.x), dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz) || 1e-6;
+  const p = playerBody.translation(), H = goalFor(p.x), dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz) || 1e-6;
   return { sprinting: stance.mode === 'sprint', sprintTime: stance.mode === 'sprint' ? simTime - stance.since : 0, speed: Math.hypot(pl.vx, pl.vz), closing: (pl.vx * dx + pl.vz * dz) / d, rimDist: d, airborne: !pl.grounded };
 }
 

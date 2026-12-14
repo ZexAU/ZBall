@@ -29,6 +29,13 @@ canvas#c{display:block;width:100vw;height:100vh;outline:none;touch-action:none}
 #meter .g{position:absolute;left:0;right:0;background:#2fd26e}
 #meter .f{position:absolute;left:0;right:0;bottom:0;background:#fbf7ef;opacity:.85}
 #score{position:fixed;left:50%;top:52px;transform:translateX(-50%);display:none;padding:4px 14px;background:rgba(10,20,22,.8);border-radius:4px;font-size:20px;font-weight:700;color:#fbf7ef;pointer-events:none;font-variant-numeric:tabular-nums}
+#board{position:fixed;left:50%;top:92px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:4px 14px;background:rgba(10,20,22,.85);border-radius:4px;font-size:20px;color:#fbf7ef;pointer-events:none;font-variant-numeric:tabular-nums}
+#board b{font-weight:700;opacity:.75}
+#board span{opacity:.5;margin:0 -6px}
+#board b.p{opacity:1;color:#ffd23f}
+#board i{font-style:normal;font-weight:600}
+#board i.sc{min-width:1.6em;text-align:center;padding:0 6px;border-radius:3px;background:#2b4a4c}
+#board i.sc.low{background:#ff7a2f;color:#1a0e06}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;background:#ff7a2f;color:#1a0e06;font-weight:700;border-radius:4px;font-size:17px;opacity:0;transition:opacity .25s;pointer-events:none}
 #logp{position:fixed;left:12px;bottom:12px;width:min(620px,calc(100vw - 24px));height:min(46vh,420px);display:none;flex-direction:column;gap:6px;padding:10px;background:rgba(10,20,22,.94);border:1px solid #2b4a4c;border-radius:6px;z-index:2000}
 #logp.open{display:flex}

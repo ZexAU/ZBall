@@ -96,7 +96,7 @@ function pdefContact(pk) {
   if (won) {
     const l = Math.hypot(b.x - hand.x, b.z - hand.z) || 1, sp = P.defPokeForce * P.ballMass;
     mate.cooldown = P.pickupCooldown * 1.5;
-    knockLoose({ x: (b.x - hand.x) / l * sp, y: 0.3 * sp, z: (b.z - hand.z) / l * sp }, 'your poke');
+    knockLoose({ x: (b.x - hand.x) / l * sp, y: 0.3 * sp, z: (b.z - hand.z) / l * sp }, 'your poke'); rulesTouch('you');
   } else toast('Poke: they held on');
 }
 function stepPdef(dt) {

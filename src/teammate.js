@@ -47,6 +47,7 @@ function mateFace(x, z) { mate.yaw = Math.atan2(x - mate.x, z - mate.z); }
 function stepMate(dt) {
   mate.px = mate.x; mate.pz = mate.z; mate.pyaw = mate.yaw;
   mate.cooldown = Math.max(0, mate.cooldown - dt);
+  if (!P.mateOn) return;
   const pp = playerBody.translation();
   const hasBall = ctl.state === 'mate';
   if (mate.receiving && mate.plan) {              // follow the committed catch plan exactly
@@ -63,7 +64,7 @@ function stepMate(dt) {
       let dx = mate.wx - mate.x, dz = mate.wz - mate.z; const d = Math.hypot(dx, dz);
       if (d < 0.3) {                              // pick a new spot away from you
         mate.wait = 0.6 + Math.random() * 1.4;
-        for (let i = 0; i < 10; i++) { mate.wx = (Math.random() * 2 - 1) * 11; mate.wz = (Math.random() * 2 - 1) * 5.5; if (Math.hypot(mate.wx - pp.x, mate.wz - pp.z) > 3.5) break; }
+        for (let i = 0; i < 10; i++) { mate.wx = (Math.random() * 2 - 1) * 11; mate.wz = (Math.random() * 2 - 1) * 5.5; if (rules.mode === 'half') mate.wx = 1.5 + Math.abs(mate.wx) * 0.85; if (Math.hypot(mate.wx - pp.x, mate.wz - pp.z) > 3.5) break; }
       } else {
         const tx = dx / d * P.mateSpeed, tz = dz / d * P.mateSpeed, k = 1 - Math.exp(-6 * dt);
         mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
@@ -124,11 +125,12 @@ function mateMove(dt) {
 // (bounce bumpBounce relative to the moving body, never driving a floor ball into the floor). A ball in the hands zone
 // is caught first in stepMate, so this only meets balls it cannot catch: during its cooldown or above its reach.
 function mateBallContact() {
-  if (ctl.state !== 'free' || mouse.drag) return;
+  if (ctl.state !== 'free' || mouse.drag || !P.mateOn) return;
   const b = ballBody.translation(), r = P.ballRadius, y0 = PR, y1 = 2 * (PH + PR) - PR;
   const c = { x: mate.x, y: Math.min(Math.max(b.y, y0), y1), z: mate.z };
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
   if (d >= minD) return;
+  rulesTouch('mate');
   if (d < 1e-6) { nx = Math.sin(mate.yaw); ny = 0; nz = Math.cos(mate.yaw); } else { nx /= d; ny /= d; nz /= d; }
   if (ny < 0 && b.y - r < 0.05) { const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; ny = 0; }
   ballBody.setTranslation({ x: c.x + nx * minD, y: Math.max(r, c.y + ny * minD), z: c.z + nz * minD }, true);
@@ -173,8 +175,23 @@ function callForBall() {
 }
 // does a pass in direction dir go to the teammate?
 function passTarget(dir) {
+  if (!P.mateOn) return null;
   const p = playerBody.translation(), dx = mate.x - p.x, dz = mate.z - p.z, d = Math.hypot(dx, dz);
   if (d < 1.5) return null;
   const ang = Math.acos(Math.max(-1, Math.min(1, (dx * dir.x + dz * dir.z) / d))) * 180 / Math.PI;
   return ang <= P.passAssist ? 'mate' : null;
 }
+
+// ON AND OFF THE FLOOR: off (1v1) the teammate stands on the sideline, takes no passes and has no body on the court.
+function mateSetOn(on, quiet) {
+  P.mateOn = !!on;
+  mateCol.setEnabled(P.mateOn);
+  mateGroup.visible = mateRing.visible = mateHand.visible = P.mateOn;
+  if (!P.mateOn) {
+    if (ctl.state === 'mate') { ctl.state = 'held'; setState('free', 'teammate left the floor'); }
+    Object.assign(mate, { x: 0, z: -WALL_Z + 0.6, px: 0, pz: -WALL_Z + 0.6, vx: 0, vz: 0, receiving: false, plan: null, callT: -1 });
+    mateBody.setTranslation({ x: mate.x, y: FEET, z: mate.z }, true);
+  }
+  if (!quiet) log('MATE', 'Teammate ' + (P.mateOn ? 'on the floor' : 'off the floor (1v1)'));
+}
+if (!P.mateOn) mateSetOn(false, true);

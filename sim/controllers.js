@@ -66,4 +66,61 @@ class ScriptedShooter {
   }
 }
 
-module.exports = { ScriptedController, ScriptedShooter, NEUTRAL };
+
+// A scripted scorer for games with the rules on (src/rules.js). Not a bot: no reads, no choices worth the name.
+// With the ball it picks a spot in a random zone, dribbles there and shoots it like ScriptedShooter (hold time =
+// the green's centre plus a timing error). It shoots early when the shot clock is nearly out, goes after loose
+// balls (its own rebounds), calls for the ball when the teammate has it, and does nothing while the ball is dead.
+// In half court, after a change of possession it first takes the ball out behind the arc (the rules' "clear").
+//   zones       zones to pick spots from (see sim/match.js), picked evenly
+//   lateShot    s left on the shot clock when it shoots from wherever it is (default 3)
+//   giveUp      s of dribbling toward a spot before it shoots from where it is (default 4)
+//   protectAt   m: it protects the dribble (L2) while the defender is this close (default 1.3)
+class ScriptedPlayer {
+  constructor(opts = {}) {
+    this.shooter = new ScriptedShooter({ seed: opts.seed, timingSd: opts.timingSd, settle: opts.settle || [0.15, 0.5] });
+    this.rng = seeded((opts.seed ?? 1) * 6007 + 29);
+    this.zones = opts.zones || ['close', 'mid', 'long2', 'corner3', 'three'];
+    this.lateShot = opts.lateShot ?? 3; this.giveUp = opts.giveUp ?? 4; this.protectAt = opts.protectAt ?? 1.3;
+    this.spot = null; this.callT = 0;
+  }
+  input(sim) {
+    const a = sim.api, R = a.rules, now = a.time(), st = a.ctl.state, inHand = st === 'held' || st === 'dribble';
+    if (R.phase !== 'live') { this.spot = null; this.shooter.phase = 'wait'; return NEUTRAL; }
+    if (this.shooter.phase === 'hold' || this.shooter.phase === 'released' || (this.shooter.phase === 'settle' && inHand)) return this.shooter.input(sim);
+    if (st === 'mate') { if (now > this.callT) { this.callT = now + 1; return { ...NEUTRAL, pass: true }; } return NEUTRAL; }
+    if (!inHand) {
+      this.spot = null; this.shooter.phase = 'wait';
+      const tr = a.track();
+      if (st !== 'free' || (tr && tr.kind === 'shot' && !tr.rim && !tr.board)) return NEUTRAL;   // shot on its way: watch it
+      const b = a.ballBody.translation(), p = a.playerBody.translation();
+      if (Math.hypot(b.x - p.x, b.z - p.z) < 0.3) return NEUTRAL;
+      const s = sim.stick(b.x - p.x, b.z - p.z);
+      return { ...NEUTRAL, x: s.x, y: s.y, sprint: true };                                   // go get it
+    }
+    if (a.ctl.pending) return NEUTRAL;
+    const H = R.mode === 'half' ? a.HOOPS[0] : a.HOOPS.find(h => h.s > 0), p = a.playerBody.translation();
+    if (!this.spot) {
+      const { pickSpot } = require('./match');
+      const zone = this.zones[Math.floor(this.rng() * this.zones.length)];
+      this.spot = { ...pickSpot(zone, H, this.rng), zone, t: now };
+      a.log('SIM', 'Scorer heads for a ' + zone + ' shot at ' + this.spot.x.toFixed(2) + ', ' + this.spot.z.toFixed(2));
+    }
+    const target = R.mode === 'half' && !R.cleared ? { x: H.x - 7.6, z: 0 } : this.spot;
+    const back = R.mode === 'full' && p.x * H.s < 1;       // full court: bring it up first (sprint), the spot clock starts in the frontcourt
+    if (back) this.spot.t = now;
+    const dx = target.x - p.x, dz = target.z - p.z, d = Math.hypot(dx, dz);
+    const late = a.P.shotClock > 0 && R.shot < this.lateShot, stuck = now - this.spot.t > this.giveUp, there = d < 0.35 && target === this.spot;
+    if ((there || late || stuck || R.game < 2) && (R.mode !== 'half' || R.cleared)) {
+      if (late || stuck) a.log('SIM', 'Scorer shoots from here: ' + (late ? 'shot clock ' + R.shot.toFixed(1) + ' s' : 'could not reach the spot in ' + this.giveUp + ' s'));
+      this.shooter.phase = 'wait';
+      return this.shooter.input(sim);                       // starts the settle, then the shot
+    }
+    // protect the dribble (L2) while the defender is in poke range
+    const q = a.defBody.translation(), close = a.def.on && Math.hypot(q.x - p.x, q.z - p.z) < this.protectAt;
+    const s = sim.stick(dx, dz), k = Math.min(1, d / 0.8 + 0.2);
+    return { ...NEUTRAL, x: s.x * k, y: s.y * k, protect: close, sprint: back && !close };
+  }
+}
+
+module.exports = { ScriptedController, ScriptedShooter, ScriptedPlayer, NEUTRAL };
