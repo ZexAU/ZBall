@@ -121,7 +121,7 @@ function mateMove(dt) {
   { const pn = playerBody.nextTranslation(), ox = mate.x + m.x - pn.x, oz = mate.z + m.z - pn.z, od = Math.hypot(ox, oz), minD = 2 * PR + 0.01;
     if (od < minD && od > 1e-6) { const into = (m.x * ox + m.z * oz) / od; if (into < 0) { m.x -= into * ox / od; m.z -= into * oz / od; } } }
   const want = Math.hypot(mate.vx, mate.vz), got = Math.hypot(m.x, m.z) / dt, k = got > want + 1e-6 ? want / got : 1;
-  if (want > 0.5 && got * k < want * 0.5) { const tN = performance.now(); if (!mateMove.t || tN - mateMove.t > 1000) log('MATE', 'Blocked by a body or wall at ' + want.toFixed(2) + ' m/s'); mateMove.t = tN; }
+  if (want > 0.5 && got * k < want * 0.5) { const tN = simTime * 1000; if (!mateMove.t || tN - mateMove.t > 1000) log('MATE', 'Blocked by a body or wall at ' + want.toFixed(2) + ' m/s'); mateMove.t = tN; }
   mate.vx = m.x / dt * k; mate.vz = m.z / dt * k;
   if (!mate.receiving) { const c = contactKeep('mate', mate.vx, mate.vz); mate.vx = c.vx; mate.vz = c.vz; }   // src/contact.js
   mate.x = Math.min(Math.max(mate.x + mate.vx * dt, -WALL_X + 0.5), WALL_X - 0.5);
