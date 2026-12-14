@@ -294,6 +294,7 @@ const DEFAULTS = {
   defAvoidGap: 0.15,    // m the defender keeps clear of a body it runs round (fouls on): it never runs through you
   pushFoulSpeed: 1.0,   // m/s: a body in contact moved faster than this by the other's push, against its own wish, is being shoved
   pushFoulTime: 0.15,   // s the shove has to last to be a push foul (src/contact.js)
+  botLineRoom: 0.45,    // m: a bot chasing a loose ball stops this far inside the lines (rules on; the half-court line too in half court)
   botFoulRoom: 0.75,    // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
   restrictedArea: 1.22, // m from the rim: a defender inside this arc can't draw a charge
   reachInHand: 0.15,    // m: a poke landing with the ball this close to your dribble hand hits the hand: a reach-in (0 = no reach-ins)
