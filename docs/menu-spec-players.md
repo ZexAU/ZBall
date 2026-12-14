@@ -1,86 +1,94 @@
 # ZBall menu spec: My Player (the player gallery)
 
-Part of the menu spec ([menu-spec.md](menu-spec.md) §7.7, with [menu-spec-play.md](menu-spec-play.md) §4). **DRAFT, not yet
-approved by CJ.** Tags: **[now]** the engine supports it, **[engine]** needs engine work, **[later]** wanted, not scheduled.
-Layout (CJ, 14 Dec): **a strip of standing players** is the screen; it must look like part of the game (the main menu's
-dark panel, orange accents, ZBALL logo font, a court floor under the players), never flat fullscreen blue boxes. **Visual
-player first, details second:** the strip shows only the figure, name, overall, a five-number summary and badges; every
-rating lives in a **Details menu** opened from a player, split into sub-menus (Overview, one per category, Body, Played with
-this player). Each rating bar carries an **average-for-position tick** (placeholder data until real averages exist), and a
-pinned player shows as a second marker for compare. A separate list view for long rosters is parked (CJ: discuss when needed).
-**The stats dashboard needs the same visual treatment later** (player first, details in menus). Prototype v2 is a clickable mock;
-expect more rounds.
+Part of the menu spec ([menu-spec.md](menu-spec.md) §7.7, with [menu-spec-play.md](menu-spec-play.md) §4). **DRAFT for CJ's
+approval; nothing built yet.** Tags: **[now]** the engine supports it, **[engine]** needs engine work, **[later]** wanted,
+not scheduled. A clickable prototype (not wired to the game) shows the layout; the spec wins where they differ.
 
-Direction (CJ, 14 Dec): *My Player* (main menu, outside Play) is a **gallery of players standing in boxes side by side**.
-You scroll left and right through them. **L2/R2** switch collection: **Play Now**, **MyZBall**, **ZBall defaults**, and
-later **Ranked ladder** creations. You can **create your own player** (99 OVR cap, the rating budget in `ratings.js`) for
-quick play modes, and **inspect** anyone's ratings and build.
+Direction (CJ, 14 Dec): *My Player* (main menu, outside Play) is a **gallery of players standing side by side**; you scroll
+through them. **L2/R2** switch collection. You create your own players (99 OVR cap, the rating budget of `ratings.js`) for the
+quick modes and inspect anyone's ratings and build. **Visual player first, details second.**
 
-## 1. Collections (L2 / R2, Q / E on keyboard, tabs on mouse and touch)
+## 1. Look and feel (decided)
 
-| Collection | What is in it | You can | Notes |
-|---|---|---|---|
-| **Play Now** | The prebuilt players Quick Game and Practice offer (Play spec §4) | Inspect, duplicate, favourite | Curated by us; read only **[now]** (presets) |
-| **MyZBall** | Your creations | Everything: create, edit, rename, duplicate, delete, favourite | Stored in the browser (localStorage), exportable **[now]** |
-| **ZBall defaults** | The full built-in set (presets, bot archetypes) | Inspect, duplicate | Read only |
-| **Ranked ladder** | Players that earned a ladder place online | Inspect, duplicate | **[later]** placeholder tab, "coming later" |
+- It must look like part of the game: the main menu's dark teal panels, orange accents and ZBALL logo font, a court floor
+  under the players. **Never** flat fullscreen coloured boxes (that is the old stats-dashboard problem).
+- The **focused player is always in the centre of the screen** (strip scrolls under the cursor, floor and spotlight centred on it).
+- Players are shown as their stick skeleton to real height and build, using the game's own rig (`skeleton.js`) in a small
+  preview scene **[engine]**. The prototype uses a drawn stand-in.
+- The strip shows only: figure, name, overall, a five-number summary (SHT, FIN, PLY, DEF, ATH), and small badges (favourite,
+  special). **No ratings or sliders on the strip.** Everything else lives in the Details menu (§4).
+- The stats dashboard needs the same visual treatment later (player first, details in menus). Not part of this spec.
 
-Whether a MyZBall player appears in Play side-select (the roster in Play §4) is a per-player **Use in Quick Game** toggle,
-so Play stays short. Favourites float to the front of every collection.
+## 2. Collections (L2 / R2, Q / E on keyboard, tabs for mouse and touch)
 
-## 2. The gallery screen
+| Collection | What it is | Notes |
+|---|---|---|
+| **Play Now** | **Exactly the list Quick Game offers** when you cycle players (Play spec §4). Starts as the six prebuilt players. | You curate it (§3). What you see here is what you can cycle there. |
+| **MyZBall** | Your creations; last slot is **+ Create player** | Browser storage, with Export / Import **[now]** |
+| **ZBall defaults** | The full built-in set (presets, archetypes) | Read only; duplicate to edit |
+| **Ranked ladder** | Players that earned a ladder place | **[later]** placeholder tab, "Coming later" |
 
-A horizontal strip of **boxes**, one per player: stick-skeleton figure drawn to their real height, overall (gold if over
-the cap: "special"), name, height and weight, favourite star. In MyZBall the last box is **+ Create player**. The focused
-box is highlighted; the strip scrolls to keep it centred. Under or beside the strip is the **detail** for the focused player
-(§3). Footer shows the buttons for the focused thing (as the Play spec does).
+A player can be in several collections at once (e.g. in MyZBall and in Play Now). Favourites float to the front.
+Defaults and Play Now players are read only: **duplicate to MyZBall, then edit the copy** (decided).
+
+## 3. Play Now is the Quick Game list (decided)
+
+There is no separate "use in Quick Game" switch or badge. A player is available in Quick Game if and only if they are in
+Play Now. Actions menu: **Add to Play Now** / **Remove from Play Now** (from any collection). Removing from Play Now never
+deletes the player. The list must never be empty (the last player's Remove is disabled with a reason), and your own box in
+Quick Game defaults to the first Play Now player or your last pick. Deleting a MyZBall player also removes them from Play Now.
+
+## 4. Inputs
 
 | Input | Action |
 |---|---|
-| Left/Right, D-pad, stick | Move focus; hold to scroll fast |
+| Left/Right, D-pad, stick, wheel | Move focus (hold to scroll fast) |
 | L2 / R2 (Q / E) | Previous / next collection |
-| Cross (Enter, click) | Inspect (read only) or Edit (MyZBall) |
+| Cross (Enter, click the focused player) | **Details** (MyZBall: also Edit; Create on the last slot) |
 | Square (F) | Favourite |
 | Triangle (C) | Pin for compare |
-| Options (...) or right-click, long-press | Actions menu (§4) |
-| Circle (Esc) | Back to main menu |
-| Mouse | Click a box, double-click opens, wheel scrolls the strip; search box, Sort and Filter pills |
-| Touch | Swipe the strip, tap a box, long-press for actions, collection tabs at the top |
+| Options (O), right-click, long-press | Actions menu |
+| Circle (Esc) | Back (to the main menu from the gallery) |
+| Touch | Swipe the strip, tap a player, tap the focused player for Details |
 
-## 3. Detail and inspect
+Footer legend shows the buttons for the focused thing, as in the Play spec.
 
-Overall against the cap (bar with the 99 line), body (height, wingspan, weight), then the five categories from
-`RATING_CATS` with every rating as a bar and number, so the screen can never drift from the budget system. Inspect adds
-what each rating *means in play* in plain words (the physical value behind the face: "Vertical 76 = 62 cm jump"), the cost of
-each category toward the overall, and the player's recorded stats (games, points, make rates) **[now]** if they have played
-(`stats.js`).
+## 5. Details menu (opened from a player; every number lives here)
 
-## 4. Actions (per player)
+Same style as the main menu. Left: sections; right: the content. Up/Down picks a section; Left/Right moves to the previous
+or next player without closing. Sections: **Overview** (five category bars and overall against the cap), **Shooting,
+Finishing, Playmaking, Defence, Athleticism** (one per `RATING_CATS`, every rating a bar and number), **Body** (height,
+wingspan, weight, position), **Played with this player** (recorded games and make rates from `stats.js` **[now]**, placeholder
+in the first build).
+- **Average for position:** every rating bar has a white tick at the average for that player's position (Guard, Wing, Big, by
+  height). **Placeholder numbers until real averages exist [later]**; the bar and legend work now.
+- **Compare:** one pinned player shows as a second marker on the other player's bars, with +/- in the number.
+- Categories and ratings are read from `RATING_CATS` / `RATINGS`, so the screen cannot drift from the budget system.
 
-Create, Edit, Rename, Duplicate (copies into MyZBall, so defaults are edited as copies), Delete (confirm), Favourite,
-Compare, Use in Quick Game, Export / Import as a code or file **[later]**. Compare pins one player and shows the other with
-differences per rating (green better, red worse); pinning is part of every layout.
+## 6. Actions menu (per player)
 
-## 5. Create and edit
+Edit and Rename (own players), **Add / Remove from Play Now**, Duplicate to MyZBall, Compare (pin), Favourite, Export as
+code **[later]**, Delete (own, confirm), Cancel. Import lives on the MyZBall tab's Options menu.
 
-Create starts from a **template** (any player in the gallery, default Balanced) so nobody begins from a blank build.
-The editor is a modal over the gallery: name, then the five categories as sliders, body sliders, a live budget bar
-(blue to the cap line, gold beyond), and a live figure. The cap is soft, as today: over 99 is allowed, the player is
-marked *special*, and the budget bar says what it costs. Reset to template. Save returns to the gallery on the new box.
-Change the cap or ratings later only through Edit. **[now]** all ratings exist in `ratings.js`; a player is stored as the
-`BUILD_KEYS` values plus name, colour/head shade, favourite and Use-in-Quick-Game flags.
+## 7. Create and edit
 
-## 6. Hooks into the rest of the game
+Create starts from a template (any player; default Balanced), never blank. A menu over the gallery: name, template, height,
+the five categories as sliders, a live overall against the 99 cap, and a live figure. The cap is soft, as today: over 99 is
+allowed and the player is marked *special* (not eligible for ranked later). Save returns to the gallery on the new player.
+A player is stored as the `BUILD_KEYS` values plus name, colour, favourite and Play Now membership **[now]**.
 
-- **Play side-select** (§4 there): a box's player picker lists Play Now + the MyZBall players flagged for quick play.
-  L1/R1 on your own box cycles that list.
-- **My Player in the pause menu** opens the same screen; online, a guest sees it read only for the host's settings
-  but can pick their own player (the build travels in the lobby snapshot). **[engine]**
-- Bots use the Play Now and defaults players. The ladder is out of scope here.
+## 8. Hooks into the rest of the game
 
-## 7. Open questions (answer in the thread)
+- **Play side-select** (Play spec §4 and §5): the player picker for a box lists Play Now. L1/R1 cycles it.
+- **Pause menu's My Player** opens this screen. Online, a guest picks only their own player; the build travels in the lobby
+  snapshot **[engine]**; a guest never edits the host's lists.
+- Menu-spec §7.7 points here. The main menu entry (`src/menu.js`) is built by the menu thread; this screen is a new file.
 
-See the thread; answers get folded in here.
+## 9. Parked / not decided
+
+- **Name-list view** for very long rosters (CJ: backlog; revisit when the strip gets long).
+- Real position averages, and replacing placeholders with measured data.
+- Export / Import format and sharing codes.
 
 ## Change log
-- 2026-12-14: first draft with three layout prototypes.
+- 2026-12-14: first draft; visual-first layout, collections, Play Now as the Quick Game list (CJ's answers).
