@@ -268,6 +268,7 @@ const DEFAULTS = {
   shotClockOreb: 14,    // s the shot clock resets to after an offensive rebound off the rim (if it shows less)
   deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
   makePause: 2.0,       // s the ball is dead after a made basket or last free throw (at least deadBall): the moment lands before the next possession; clocks stay stopped
+  catchPivot: true,     // rules on: a caught ball has a pivot foot too; the stick only steps, Circle starts the dribble (src/handling.js)
   deadDribble: true,    // rules on: a picked-up dribble is dead (no dribbling again: pass, shoot or pivot; src/handling.js)
   pivotRadius: 0.45,    // m: with a dead ball the body stays within this of its planted pivot foot, a full stride of the free foot (scaled by height; more would lift the pivot foot, a travel)
   pivotCross: 0.2,      // m: how far the body can lean across its own pivot foot (a crossover step) before the hips have to turn; at pivotRadius or more the side never limits the step

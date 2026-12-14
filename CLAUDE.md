@@ -40,7 +40,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   Ratings 0 to 99 in five categories; a build's **overall** is the sum of rating prices against a soft **cap of 99**
   (`docs/rating-budget.md`). Presets: balanced, sharpshooter, slasher, big, unicorn (over the cap on purpose).
 - **Keyframed moves** (`moves.js`, used by `finishing.js`): a move is Hermite tracks plus named marks, built from a plan so anything can ask "where is the hand/ball at t, when is the release". The dunk is the first (`dunkMove`, `finishTimeline(pd)`); other moves adopt it later (`docs/movement-animation.md`).
-- **Movement, stance, dribble, pivot** (`stance.js`, `dribble.js`, `handling.js`, `pivot.js`, `anim.js`, `skeleton.js`).
+- **Movement, stance, dribble, pivot** (`stance.js`, `dribble.js`, `handling.js`, `pivot.js`, `anim.js`, `skeleton.js`). With rules on a caught ball has a pivot foot too (same code as a picked-up dribble): the stick only steps, Circle starts the dribble (`docs/rules.md`).
 - **Shooting and finishing** (`shooting.js`, `shotmodel.js`, `finishing.js`, `scoring.js`): meter green depends on hold time only.
 - **Reach and contact** (`reach.js`, `contact.js`, `defender.js`, `pdefense.js`): shared reach state for rebounds, pokes, blocks;
   weight and strength decide pushes, box-outs, post-ups.

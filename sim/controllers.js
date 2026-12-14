@@ -120,7 +120,7 @@ class ScriptedPlayer {
     // protect the dribble (L2) while the defender is in poke range
     const q = a.defBody.translation(), close = a.def.on && Math.hypot(q.x - p.x, q.z - p.z) < this.protectAt;
     const s = sim.stick(dx, dz), k = Math.min(1, d / 0.8 + 0.2);
-    return { ...NEUTRAL, x: s.x * k, y: s.y * k, protect: close, sprint: back && !close };
+    return { ...NEUTRAL, x: s.x * k, y: s.y * k, protect: close, sprint: back && !close, dribble: !!a.ctl.caught };   // a caught ball needs the dribble button before the stick moves it
   }
 }
 

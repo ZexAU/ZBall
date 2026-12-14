@@ -28,12 +28,18 @@ function anchorWorld(name, pos, yaw) {
 // state: free | held | dribble. Dribble phase: hand (riding the ball) | flight (pushed, bouncing back)
 // Each player has their own (src/players.js binds ctl to the player on offence in the current matchup): their hold on
 // the ball, their cooldown after letting it go, a pass on its way to them. 'mate': a teammate has it.
-const newCtl = () => ({ state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0, dead: false, gather: null, pivot: null });
+const newCtl = () => ({ state: 'free', phase: 'flight', t: 0, bounced: false, cooldown: 0, pushes: 0, lastPush: 0, periods: [], maxMiss: 0, rhythm: 0, dead: false, caught: false, gather: null, pivot: null });
 let ctl = newCtl();
 // DEAD DRIBBLE (rules on): a dribble picked up is dead. No dribbling again (that would be a double dribble), so the
 // handler passes, shoots or pivots: ctl.gather is the steps that stop the feet, ctl.pivot the planted foot (src/pivot.js).
 const deadDribbleOn = () => rules.on && P.deadDribble;
 const deadBall = () => ctl.dead && ctl.state === 'held' && rules.on;
+// CAUGHT BALL (rules on, P.catchPivot): a catch, a rebound or a restart is a live ball in a triple threat. The same footwork
+// as a dead ball (the gather steps, the pivot foot, src/pivot.js) but the handler may still start a dribble: with the dribble
+// button (Circle), while the pivot foot is still down. The stick alone only steps the free foot.
+const catchOn = () => rules.on && P.deadDribble && P.catchPivot;
+const caughtBall = () => ctl.caught && ctl.state === 'held' && rules.on;
+const footBound = () => (ctl.dead || ctl.caught) && ctl.state === 'held' && rules.on;   // the pivot rules apply (src/player.js, src/anim.js)
 // who last let go of the ball: any make is credited to it (shot, lob, pass, mouse throw...)
 const SOURCE_NAMES = { 'chest pass': 'Chest pass', 'bounce pass': 'Bounce pass', lob: 'Lob', shot: 'Shot', 'teammate passed': 'Teammate pass', 'mouse flick': 'Mouse flick', 'mouse grab': 'Mouse throw', 'test shot': 'Test shot' };
 let loose = { src: 'Loose ball', from: { x: 0, y: 0, z: 0 }, below: false, prevY: 0 };
@@ -43,14 +49,15 @@ function setLoose(src) { const b = ballBody.translation(); loose = { src, from: 
 const PASS_SOURCES = ['Chest pass', 'Bounce pass', 'Lob', 'Teammate pass'];
 const passLeaving = () => ctl.state === 'free' && PASS_SOURCES.includes(loose.src) && simTime - (loose.t ?? -1e9) < P.defPassGrace;
 // INPUT BUFFER: shot/pass inputs pressed while the ball is on its way are remembered for inputBuffer seconds
-function bufferedAction(inp) { return inp.stickShot ? 'stickShot' : inp.shoot ? 'shoot' : inp.pass ? 'pass' : inp.bounce ? 'bounce' : inp.lob ? 'lob' : null; }
+function bufferedAction(inp) { return inp.stickShot ? 'stickShot' : inp.shoot ? 'shoot' : inp.pass ? 'pass' : inp.bounce ? 'bounce' : inp.lob ? 'lob' : inp.dribble && ctl.incoming ? 'dribble' : null; }
 function bufferInput(kind) { ctl.buffer = { kind, t: simTime }; log('INPUT', 'Buffered ' + kind + ' (no ball yet)'); }
 function setState(st, why) {
   if (ctl.state === st) return;
   log('HANDLE', ctl.state + ' -> ' + st + (why ? ' (' + why + ')' : ''));
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
   // picked up from a dribble: dead. Any other way into held (a catch, a rebound, a restart) is a live ball again.
-  ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.pivot = null; ctl.gather = null;
+  ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.caught = st === 'held' && ctl.state !== 'dribble' && catchOn(); ctl.pivot = null; ctl.gather = null;
+  if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. Dribble (Circle) before the pivot foot lifts, or pass, shoot or pivot');
   if (ctl.dead) log('RULES', 'Dribble picked up (' + why + '): a dead ball, pass, shoot or pivot');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
   if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)
@@ -157,7 +164,8 @@ function stepBallControl(dt) {
       if (bf.kind === 'stickShot') {
         if (stickShot.held) { log('INPUT', 'Buffered shot (right stick held from ' + ms + '): shot starts on the catch'); return requestShot(null, true); }
         log('INPUT', 'Buffered shot dropped: right stick let go before the catch');
-      } else { log('INPUT', 'Buffered ' + bf.kind + ' from ' + ms + ': done on the catch'); return bf.kind === 'shoot' ? requestShot() : requestPass(bf.kind === 'pass' ? 'chest' : bf.kind); }
+      } else if (bf.kind === 'dribble') { log('INPUT', 'Buffered dribble from ' + ms + ': starts on the catch'); handleInput.dribble = true; }
+      else { log('INPUT', 'Buffered ' + bf.kind + ' from ' + ms + ': done on the catch'); return bf.kind === 'shoot' ? requestShot() : requestPass(bf.kind === 'pass' ? 'chest' : bf.kind); }
     } else log('INPUT', 'Buffered ' + bf.kind + ' expired (' + (age * 1000).toFixed(0) + ' ms before the catch, window ' + (P.inputBuffer * 1000).toFixed(0) + ' ms)');
   }
   if (inp.stickShot) {
@@ -180,8 +188,9 @@ function stepBallControl(dt) {
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
   if (ctl.state === 'held') {
     springTo(plAnchor(playerHoldAnchor(), p, pl.yaw), 30);
-    if (P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {   // a dead ball stays dead: the stick pivots
-      setState('dribble', 'started moving');
+    // a dead ball stays dead (the stick pivots); a caught ball dribbles only on the button, never from the stick alone
+    if (ctl.caught ? inp.dribble && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {
+      setState('dribble', ctl.caught ? 'dribble button, pivot foot still down' : 'started moving');
       // carry the ball to the dribble hand, then push
       ctl.phase = 'hand'; ctl.t = 0;
     }
