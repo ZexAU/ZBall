@@ -137,7 +137,7 @@ add(fD, 'handContact', 0, 0.2, 0.005, 'Hand contact (s)', 'How long the hand rid
 add(fD, 'dribbleSide', 0, 0.8, 0.01, 'Hand to side (m)', 'Dribble hand distance to the side of the body.');
 add(fD, 'dribbleForward', -0.2, 0.8, 0.01, 'Hand in front (m)', 'Dribble hand distance in front of the body.');
 add(fD, 'dribbleSpeedMult', 0.3, 1, 0.01, 'Speed with ball', 'Top speed while holding or dribbling, as a share of normal.');
-fD.add(P, 'autoDribble').name('Auto dribble on move').onFinishChange(v => { log('TUNE', 'Auto dribble: ' + v); save(); }).domElement.title = 'Start dribbling automatically when you move while holding.';
+fD.add(P, 'autoDribble').name('Auto dribble on move').onFinishChange(v => { log('TUNE', 'Auto dribble: ' + v); save(); }).domElement.title = 'Start dribbling automatically when you move while holding (not after a catch with rules on and Catch pivot: Circle does that).';
 add(fD, 'pickupRange', 0, 1.5, 0.01, 'Auto pickup reach (m)', 'How close a loose ball must be to your body to be picked up automatically.');
 add(fD, 'pickupHeight', 0.3, 2.5, 0.01, 'Auto pickup height (m)', 'Balls above this height are not grabbed, so high balls fly past.');
 add(fD, 'pickupCooldown', 0, 2, 0.01, 'Pickup cooldown (s)', 'After a shot, pass or poke, how long before auto pickup works again.');
@@ -363,6 +363,7 @@ add(fRu, 'shotClockOreb', 0, 35, 1, 'Shot clock after offensive rebound (s)', 'A
 add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays dead after a make, a turnover or a violation before play restarts.');
 add(fRu, 'makePause', 0, 5, 0.1, 'Pause after a make (s)', 'How long play stops after a made basket before the next possession starts (the game and shot clocks stay stopped). 0 uses the dead ball pause.');
 fRu.add(P, 'deadDribble').name('Dead dribble').onFinishChange(v => { log('TUNE', 'Dead dribble: ' + v); save(); }).domElement.title = 'With rules on, a dribble you pick up is dead: you cannot dribble again (a double dribble), so you pass, shoot or pivot. The stick only moves your feet a pivot step.';
+fRu.add(P, 'catchPivot').name('Catch pivot').onFinishChange(v => { log('TUNE', 'Catch pivot: ' + v); save(); }).domElement.title = 'With rules on, a ball you catch has a pivot foot like a picked-up dribble. The stick only steps with the free foot; Circle (M on the keyboard) starts a dribble before the pivot foot lifts. Off: the stick starts a dribble from a catch.';
 add(fRu, 'pivotRadius', 0.2, 1, 0.01, 'Pivot stride (m)', 'With a dead ball one foot is planted. The stick steps with the other foot, and your body stays within this of the planted foot (a full stride, scaled by height). Further would lift the pivot foot, a travel, so the step stops there.');
 add(fRu, 'pivotCross', 0, 1, 0.01, 'Pivot crossover (m)', 'How far your body can lean across its own pivot foot (a crossover step) before your hips have to turn. Small: the planted foot decides which side you can step to, and L2 pivots you round it. At the stride or more, you can step any way.');
 add(fRu, 'pivotStepSpeed', 0.5, 5, 0.05, 'Pivot step speed (m/s)', 'How fast a step of the free foot moves your body round the pivot foot.');
@@ -389,6 +390,7 @@ add(fIq, 'iqDecideLag', 0, 1, 0.01, 'Extra decision time at IQ 0 (s)', 'How much
 add(fIq, 'iqDefLag', 0, 1, 0.01, 'Defensive read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no defensive IQ sees the ball handler move and jumps at shots.');
 add(fIq, 'iqCrashRead', 0, 1, 0.05, 'Reads the shot in the air', 'How much a bot with full reads reads its own shot once it is up: it crashes short shots and gets back after long ones, and crashes to where the rebound is likely to land (long shots bounce long, angled ones to the weak side). Every bot starts moving a reaction and decision time after the release. 0: every bot crashes at its usual rate, straight at the rim.');
 add(fIq, 'iqScout', 0, 3, 0.05, 'Scouting cushion (m)', 'Extra room a bot with full defensive IQ gives a poor three-point shooter out past 6 m (it crowds a great one a little). Scales down with defensive IQ.');
+add(fIq, 'iqFoulRoom', 0, 1, 0.05, 'Foul room given away at IQ 0', 'Foul discipline: how much of the bots\' foul room a bot with no foul discipline gives away. 1: it walks into the other body (blocking fouls on defence, charges with the ball). 0: every bot keeps full room.');
 const fFo = gui.addFolder('Fouls').close();
 fFo.add(P, 'foulsOn').name('Call fouls').onFinishChange(v => { log('TUNE', 'Fouls: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'With the rules on, body contact and pokes are judged and fouls called. Free play never calls fouls.';
 add(fFo, 'foulTouch', 0, 0.2, 0.005, 'Touching gap (m)', 'Bodies closer than two body radii plus this are touching. The judgement happens the moment they first touch.');

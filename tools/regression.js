@@ -143,6 +143,7 @@ const SCRIPT = async () => {
   // RULES (src/rules.js): half court 1v1 from the check ball: a shot, a quick (early) shot the defender can rebound, the
   // ball handler stepping over the half-court line, a shot clock violation; then full court: the inbound and the final horn
   if (D.rulesStart) {
+    if (D.P.catchPivot !== undefined) D.P.catchPivot = false;   // these walk scripts start a dribble with the stick from a restart or catch; catch rules have their own block below
     const N = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
     const snapR = tag => { snapD(tag); const R = D.rules; out[out.length - 1] += ' rules ' + R.mode + ' ' + R.phase + ' poss ' + R.poss + ' shot ' + R.shot.toFixed(3) + ' game ' + R.game.toFixed(3) + ' pts ' + R.box.home.pts + '-' + R.box.away.pts + ' box ' + JSON.stringify(R.box.home); };
     const shoot = steps => { D.control(1, N); D.control(steps, { ...N, rs: { x: 0, y: 1, m: 1 } }); D.control(400, N); };

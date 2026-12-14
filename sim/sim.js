@@ -17,7 +17,7 @@
 const { createContext } = require('./context');
 
 // What a controller returns each step: the same shape the pad fills in src/input.js.
-const NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } });
+const NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, dribble: false, rs: { x: 0, y: 0, m: 0 } });
 
 // Handles into the game's own scope. Everything here reads or calls the src files directly.
 const API_SRC = `({

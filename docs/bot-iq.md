@@ -8,20 +8,31 @@ misreads the defence and notices the shot clock late.
 IQ never changes what the body can do. It changes what the bot believes and how it chooses, plus one execution trait, composure, which sets how steady its shot release is. The shot still goes
 through the meter and the shot model like anyone's, so principle 1 (predictable outcomes) holds for bots too.
 
-## The traits
+## The components
 
-IQ is seven named traits, each 0 to 100. A spec can be one number (every trait that value), a level name, or a
-profile: `{ overall: 70, vision: 95, shotIQ: 30 }` is a sharp passer who has no idea of his own range.
+IQ is sixteen named components, each 0 to 100, each driving one set of decisions (the full plan, with the components still to
+come, is `docs/iq-spec.md`). A spec can be one number (every component that value), a level name, or a profile:
+`{ overall: 70, vision: 95, selfKnowledge: 30 }` is a sharp passer who has no idea of his own range. The old names
+`shotIQ`, `reads` and `defense` still work in a spec and set the components that used to share them.
 
-| Trait | What a low value does |
+| Component | What a low value does |
 |---|---|
-| `shotIQ` | Overrates its own shooting: a fixed ego of up to `iqEgo` rating points, plus a random error per range of up to `iqSelfSpread`, drawn once per bot. Thinks it hits the green more often than it does. Doesn't avoid the long two. Forces the shot it planned even with a hand in its face (a smart bot drops that bonus as the contest rises, `iqForce`). |
-| `reads` | Misses part of a closeout (sees up to 60% less contest), sees lanes as more open than they are, ignores a defender smothering its jumper, sees the defender up to `iqReadLag` later, and takes up to `iqDecideLag` longer to switch to a better option. Reads its own shot in the air badly: crashes at its usual rate whatever the shot, straight at the rim (a smart bot crashes short shots, gets back after long ones and crashes to the likely rebound spot, `iqCrashRead`). |
+| `selfKnowledge` | Overrates its own shooting: a fixed ego of up to `iqEgo` rating points, plus a random error per range of up to `iqSelfSpread`, drawn once per bot. Thinks it hits the green more often than it does. |
+| `shotSelection` | Doesn't avoid the long two. |
+| `shotDiscipline` | Forces the shot it planned even with a hand in its face (a smart bot drops that bonus as the contest rises, `iqForce`). |
 | `poise` | Adds random error (spread up to `iqNoise` expected points) to every option's score, so close calls go wrong more often. |
-| `clock` | Feels the shot clock late: at 0 it acts as if twice the time were left. |
+| `composure` | Releases its shot further from the green's centre: timing spread up to `1 + iqTiming` times its rating's at 0. The one execution trait, so a low difficulty misses more, not only chooses worse. |
+| `contestRead` | Misses part of a closeout (sees up to 60% less contest) and ignores a defender smothering its jumper. |
+| `driveRead` | Sees lanes to the rim as more open than they are. |
 | `vision` | Passes into lanes up to half as open as a smart bot needs, and values the pass less. |
-| `composure` | Releases its shot further from the green's centre: its timing spread is up to `1 + iqTiming` (2.8x) its rating's at 0. The one trait that touches execution, so a low difficulty misses more, not only chooses worse. |
-| `defense` | Sees the handler up to `iqDefLag` later, so it slides and jumps at shots late. A smart defender scouts: it sags off a poor three-point shooter out past 6 m (up to `iqScout` m) and crowds a great one. |
+| `readLagOff` | Sees the defender up to `iqReadLag` later. |
+| `readLagDef` | Sees the handler up to `iqDefLag` later, so it slides and jumps at shots late. |
+| `decisionSpeed` | Takes up to `iqDecideLag` longer to switch to a better option. |
+| `clock` | Feels the shot clock late: at 0 it acts as if twice the time were left. |
+| `flightRead` | Reads its own shot in the air badly: crashes at its usual rate whatever the shot (a smart bot crashes short shots and gets back after long ones, `iqCrashRead`). |
+| `reboundPosition` | Crashes straight at the rim instead of the likely rebound spot (about 0.4 of the shot's distance out, toward the weak side). |
+| `foulDiscipline` | Lets itself get close to the other body: gives away up to `iqFoulRoom` of `botFoulRoom` (0.75 m), so on defence it steps into the handler (blocking fouls) and with the ball it runs into the defender (charges). Probe (20 half-court games, everything else at 100): fouls a game 9.4 to 14.8, offensive fouls 9 to 111 in all. |
+| `scouting` | Doesn't scout: a smart defender sags off a poor three-point shooter out past 6 m (up to `iqScout` m) and crowds a great one. |
 
 IQ 100 judges everything it can see exactly. That is how the bot played before IQ existed, with one change: it no
 longer forces its planned shot over a contest (`iqForce` 0 brings the old bot back). Full IQ draws no random numbers.
@@ -76,12 +87,12 @@ Read it like this:
 
 ## In code
 
-- `src/botiq.js`: `IQ_TRAITS`, `IQ_LEVELS`, `iqTraits(spec)` and the `BotIQ` class. Each judgement the bot makes goes
+- `src/botiq.js`: `IQ_TRAITS`, `IQ_LEGACY` (old names), `IQ_LEVELS`, `iqTraits(spec)` and the `BotIQ` class. Each judgement the bot makes goes
   through one small method (`ratings`, `contest`, `lane`, `noise`, `planBonus`, `scout`, ...), so a new trait or a
   new use of one is one method and one call site.
 - `src/bot.js`: `new Bot({ iq })`. `iq: 'opp'` reads the menu's `P.oppIQ` live. The bot logs its IQ, and what it
   believes about its own shooting, under `BOT` the first time it decides.
-- The headless sim: `npm run sim -- --rules half --home-iq 30 --away-iq overall=80,shotIQ=100`, and `homeBot` /
+- The headless sim: `npm run sim -- --rules half --home-iq 30 --away-iq overall=80,selfKnowledge=100`, and `homeBot` /
   `awayBot: { iq }` in `runMatch`.
 
 ## Kept apart from the rating budget

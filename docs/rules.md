@@ -59,7 +59,18 @@ src/player.js, src/rules.js).
 - **Dead dribble** `deadDribble` (on). A dribble that is picked up is dead: a jump while dribbling (gathered to
   the chest, a jump stop), a gather for a layup or dunk, or a forced pick-up (below). The ball can't be dribbled
   again, so a double dribble is never possible: moving the stick no longer starts a dribble. The handler passes,
-  shoots or pivots. The scoreboard shows `dead ball`. A catch, a rebound or a restart is a live ball again.
+  shoots or pivots. The scoreboard shows `dead ball`. A catch, a rebound or a restart is a live ball again (see the next item).
+- **Catching the ball** `catchPivot` (on, needs `deadDribble`). A pass caught, a rebound or a ball given at a restart is a
+  live ball with a pivot foot, a triple threat: pass, shoot or dribble. It uses the same footwork as a dead ball (the
+  gather and pivot foot below, `src/pivot.js`), so there is no second set of rules. Standing, either foot can be the
+  pivot: the first step with the stick picks it. Caught on the move, the gather applies: the stick steers one more step,
+  the first foot down is the pivot, the second stops you. **The stick alone never starts a dribble from a catch.**
+  The dribble button does: Circle on the pad (M on the keyboard), pressed while the pivot foot is still down (before it
+  lifts, which stepping with the stick never does), and at any point of the gather. A dribble started at the catch on
+  the run carries on at speed. Pressed up to `inputBuffer` before the catch, it starts at the catch. Once started it
+  frees the feet; a later pick-up is dead. Bots and the teammate press the same button before they drive; the online
+  friend's Circle is sent like the other buttons. Off (or rules off, as in Free play) the stick starts the dribble from
+  a catch, and `autoDribble` still decides whether it does.
 - **The gather.** A dribble picked up on the move gets two steps to stop, as in the rules. The stick still steers
   the first step, and the foot it lands on is the pivot foot. The second is the stopping step: the feet brake. The
   footfalls are the sim's own (a step every stride length of floor covered, `stepFootfall` in src/pivot.js), so which
@@ -142,7 +153,7 @@ guarding anybody: whoever moved into the other more commits a **loose ball foul*
 With fouls on, the defender goes round a body in its path (`defAvoidGap`, 0.15 m clear) instead of running through it,
 which would otherwise be a blocking foul every time it sprints back on defence. The 1v1 bots (src/bot.js) know the
 rules too: within `botFoulRoom` (0.75 m) of the other body, the defending bot never steps toward the handler and the bot
-with the ball slides by instead of running into the defender. A driver who runs into the back or side of a defender who
+with the ball slides by instead of running into the defender. A bot with low foul discipline (IQ, `iqFoulRoom`) gives that room away and does run into the other body. A driver who runs into the back or side of a defender who
 is backing away (turned more than `foulFaceAngle`, not moving in) commits an offensive foul.
 
 **Reach-in.** A defender's poke that lands while the ball is within `reachInHand` (0.15 m) of your dribble hand hits the
@@ -220,7 +231,6 @@ clock, violations, offensive foul), forced pick-ups, personal fouls (and offensi
 
 ## Not yet
 
-- Travelling: a moving catch has no pivot foot yet. A caught ball is live, so the stick starts a dribble, which is
-  legal; holding it and walking without dribbling (auto dribble off) is not called. Arm contact (a hand on the shooter's arm) and lane violations on free throws are not judged yet.
+- Arm contact (a hand on the shooter's arm) and lane violations on free throws are not judged yet.
 - The backcourt rule and the 8 (or 10) second rule are not in.
 - Inbounds are simplified: the ball is given to you on the court at the inbound spot, with no inbound pass.

@@ -139,6 +139,7 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       const start = () => { D.mateSetOn(false, true); D.defSetOn(true, true); P.defSpeed = 0; P.defJumps = 'never'; P.defPokeReach = 0; P.pickupCrowd = -0.01; P.oppBot = false; P.rulesMode = 'half'; P.gameMinutes = 4; P.closeGuard = 0;
         D.rulesStart(); D.sim(30, 0, 0); putDef(12, 6); D.sim(10, 0, 0); };
       const jumpStop = () => { const st = stick(0, 1); D.sim(80, st[0], st[1]); pl.jumpBuf = 0.12; D.sim(150, 0, 0); };
+      P.catchPivot = false;   // this block walks off a restart with the stick to dribble; the catch rules are tested in 9b
       out.max = pivotMax(); out.crossMax = P.pivotCross * plScale();
       // A. jump stop: both feet down, either may be the pivot. A step to the right leaves the left foot down.
       start(); jumpStop();
@@ -182,6 +183,47 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       r.gatherThen.moved < eps && r.gatherThen.far <= r.max + eps && held(r.gatherThen));
     check('pivot: with the pivot foot fixed to the right in the panel, a jump stop pivots on the right foot', r.fixed === 1);
   }
+  // 9b. A caught ball (src/handling.js, pivot.js): a catch, a rebound or a restart is a live ball with a pivot foot. The stick
+  // only steps the free foot; the dribble button (Circle) starts a dribble while the pivot foot is down.
+  {
+    const g = await createContext({ seed: 5, log: false });
+    const r = JSON.parse(g.run(`(function () {
+      const D = window.__demo, out = {};
+      const stick = (wx, wz) => { const yaw = D.camYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx, x = wx * rx + wz * rz, y = wx * fx + wz * fz, l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+      const putDef = (x, z) => { const y = defBody.translation().y; defBody.setTranslation({ x, y, z }, true); defBody.setNextKinematicTranslation({ x, y, z }); };
+      const pos = () => playerBody.translation();
+      const start = () => { D.mateSetOn(false, true); D.defSetOn(true, true); P.defSpeed = 0; P.defJumps = 'never'; P.defPokeReach = 0; P.pickupCrowd = -0.01; P.oppBot = false; P.rulesMode = 'half'; P.gameMinutes = 4; P.closeGuard = 0;
+        D.rulesStart(); D.sim(30, 0, 0); putDef(12, 6); D.sim(10, 0, 0); };
+      const st = stick(0, 1);
+      // A. standing catch: the stick steps round the pivot foot and never dribbles; Circle dribbles
+      P.catchPivot = true; start();
+      out.aCaught = ctl.caught && ctl.state === 'held';
+      { const p0 = { x: pos().x, z: pos().z }; D.sim(200, st[0], st[1]); const p = pos();
+        out.aStick = { state: ctl.state, foot: ctl.pivot ? ctl.pivot.foot : null, dead: ctl.dead, far: Math.hypot(p.x - p0.x, p.z - p0.z), max: pivotMax() }; }
+      D.sim(1, 0, 0, { dribble: true }); D.sim(30, st[0], st[1]); out.aDribble = { state: ctl.state, pivot: ctl.pivot, moved: 0 };
+      // B. caught on the run: two steps to stop, the first foot down is the pivot; the stick does not dribble
+      start(); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: drop'); D.ctl.cooldown = 99; D.sim(120, st[0], st[1]);
+      { const p0 = { x: pos().x, z: pos().z }, v0 = Math.hypot(pl.vx, pl.vz); ctl.cooldown = 0; setState('held', 'test: caught on the move');
+        let first = 0; for (let i = 0; i < 240 && !ctl.pivot; i++) { D.sim(1, st[0], st[1]); if (ctl.gather && ctl.gather.first) first = ctl.gather.first; }
+        D.sim(60, st[0], st[1]); const p = pos();
+        out.bStop = { v0, state: ctl.state, first, foot: ctl.pivot ? ctl.pivot.foot : null, ran: Math.hypot(p.x - p0.x, p.z - p0.z), caught: ctl.caught }; }
+      // C. Circle straight after a catch on the run: the dribble goes on at speed
+      start(); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: drop'); D.ctl.cooldown = 99; D.sim(120, st[0], st[1]);
+      { const v0 = Math.hypot(pl.vx, pl.vz); ctl.cooldown = 0; setState('held', 'test: caught on the move'); D.sim(1, st[0], st[1], { dribble: true }); D.sim(60, st[0], st[1]);
+        out.cRun = { v0, state: ctl.state, v: Math.hypot(pl.vx, pl.vz) }; }
+      // D. a caught ball is never a dead one: with Catch pivot off the stick starts the dribble as before
+      P.catchPivot = false; start(); D.sim(60, st[0], st[1]); out.dOff = ctl.state;
+      return JSON.stringify(out);
+    })()`));
+    const f = x => x.toFixed(2);
+    check('catch: a ball given on the court is a live caught ball; the stick steps ' + f(r.aStick.far) + ' m round the pivot foot (stride ' + f(r.aStick.max) + ' m) and does not start a dribble',
+      r.aCaught && r.aStick.state === 'held' && !r.aStick.dead && r.aStick.foot !== 0 && r.aStick.far <= r.aStick.max + 1e-3);
+    check('catch: Circle starts the dribble and frees the pivot foot', r.aDribble.state === 'dribble' && !r.aDribble.pivot);
+    check('catch: on the run (' + f(r.bStop.v0) + ' m/s) the gather stops it in ' + f(r.bStop.ran) + ' m, first foot down is the pivot, still holding the live ball',
+      r.bStop.state === 'held' && r.bStop.first !== 0 && r.bStop.foot === r.bStop.first && r.bStop.caught && r.bStop.ran < 2.5);
+    check('catch: Circle at the catch on the run keeps the dribble going (' + f(r.cRun.v) + ' of ' + f(r.cRun.v0) + ' m/s)', r.cRun.state === 'dribble' && r.cRun.v > 3);
+    check('catch: Catch pivot off, the stick starts the dribble from a restart as before', r.dOff === 'dribble');
+  }
   // 10. Bots obey the same footwork: over bot games, a body with a planted pivot foot is never further than a stride from
   // it, and the foot never moves until the ball is gone.
   {
@@ -191,7 +233,7 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       const sim = await Sim.create({ seed, settings: { rulesMode: 'half', gameMinutes: 2, mateOn: false }, log: false });
       sim.run(`(() => { const step = stepPlayer, w = window.__pv = { n: 0, bad: 0, worst: 0, pivots: 0, last: null, x: 0, z: 0 };
         stepPlayer = function (dt) {
-          const pv = deadBall() && pl.grounded && ctl.pivot && ctl.pivot.foot ? ctl.pivot : null;
+          const pv = footBound() && pl.grounded && ctl.pivot && ctl.pivot.foot ? ctl.pivot : null;
           if (pv) { const p = playerBody.translation(), d = Math.hypot(p.x - pv.x, p.z - pv.z) - pivotMax();
             if (pv !== w.last) { w.pivots++; w.last = pv; w.x = pv.x; w.z = pv.z; }
             w.n++; w.worst = Math.max(w.worst, d); if (d > 1e-3 || pv.x !== w.x || pv.z !== w.z) w.bad++; }

@@ -40,11 +40,11 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   Ratings 0 to 99 in five categories; a build's **overall** is the sum of rating prices against a soft **cap of 99**
   (`docs/rating-budget.md`). Presets: balanced, sharpshooter, slasher, big, unicorn (over the cap on purpose).
 - **Keyframed moves** (`moves.js`, used by `finishing.js`): a move is Hermite tracks plus named marks, built from a plan so anything can ask "where is the hand/ball at t, when is the release". The dunk is the first (`dunkMove`, `finishTimeline(pd)`); other moves adopt it later (`docs/movement-animation.md`).
-- **Movement, stance, dribble, pivot** (`stance.js`, `dribble.js`, `handling.js`, `pivot.js`, `anim.js`, `skeleton.js`).
+- **Movement, stance, dribble, pivot** (`stance.js`, `dribble.js`, `handling.js`, `pivot.js`, `anim.js`, `skeleton.js`). With rules on a caught ball has a pivot foot too (same code as a picked-up dribble): the stick only steps, Circle starts the dribble (`docs/rules.md`).
 - **Shooting and finishing** (`shooting.js`, `shotmodel.js`, `finishing.js`, `scoring.js`): meter green depends on hold time only.
 - **Reach and contact** (`reach.js`, `contact.js`, `defender.js`, `pdefense.js`): shared reach state for rebounds, pokes, blocks;
   weight and strength decide pushes, box-outs, post-ups.
-- **Bots and IQ** (`bot.js`, `botiq.js`, `botprofiles.js`, `teammate.js`): weighted decisions; basketball IQ Rookie to Hall of
+- **Bots and IQ** (`bot.js`, `botiq.js`, `botprofiles.js`, `teammate.js`): weighted decisions; basketball IQ (16 components, `docs/iq-spec.md`) Rookie to Hall of
   Fame sets difficulty; tendencies tuned from sim games (`docs/bot-tuning.md`).
 - **Rules** (`rules.js`, `fouls.js`): possessions, shot clock, fouls, pivot/travel, dead ball, out of bounds. Runs inside the
   physics step so browser and headless sim play identically.
@@ -57,6 +57,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Menus and UI** (`menu.js`, `gallery.js` (My Player gallery, Play Now list), `menurules.js`, `ui.js`, `panel.js`, `help.js`, `input.js`): one menu flow for pad and keyboard.
   Who is in a game is four seats (Blue 1, Blue 2, Red 1, Red 2) in `menurules.js`, with a validity table; no loose teammate/opponent
   fields. Friend and Open exist only in an online lobby. `npm run check:menu` guards it (part of `npm run check`).
+- **Animation viewer** (`animview.js`, Tools > Animations): scripted-bot demos of every move in free play, with cameras and slow motion. A move is a generator; `animViewRegister({id, group, label, note, run})` lists a new one, and dribble moves come from `MOVES` by themselves.
 - **Headless sim and tools** (`tools/`, `docs/headless-sim.md`): the same game in Node, used for checks, tuning and stats.
 
 ## Working rules
