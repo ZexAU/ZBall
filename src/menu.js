@@ -126,6 +126,8 @@ const MENU_ROWS = [
   ...categoryRows(),
   { tab: 'Opponent' },
   { section: 'Bot' },
+  { label: 'Bot style', get: () => P.oppProfile, opts: [['hand', 'Hand-tuned'], ...Object.entries(BOT_PROFILES).map(([k, b]) => [k, b.label])], set: v => { P.oppProfile = v; oppBotApply(); menuSync(); }, logs: true,
+    desc: () => (P.oppProfile === 'hand' ? 'The bot\'s tendencies as written by hand, before any tuning.' : (BOT_PROFILES[P.oppProfile] || {}).desc || '') + ' Its style is what it likes to do; the difficulty is how well it reads the game.' },
   { label: 'Difficulty', get: () => iqLevelOf(P.oppIQ), opts: Object.entries(IQ_LEVELS).map(([k, l]) => [k, l.label]),
     set: v => { P.oppIQ = IQ_LEVELS[v].iq; menuSync(); log('MENU', 'Difficulty: ' + IQ_LEVELS[v].label + ' (opponent IQ ' + P.oppIQ + ')'); }, logs: true,
     desc: () => (IQ_LEVELS[iqLevelOf(P.oppIQ)] ? IQ_LEVELS[iqLevelOf(P.oppIQ)].desc + ' ' : 'Your own IQ setting. ') + 'Difficulty is the bot\'s basketball IQ: how well it reads the game. Its ratings stay what its build says.' },
