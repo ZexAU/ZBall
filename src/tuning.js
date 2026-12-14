@@ -149,6 +149,18 @@ const DEFAULTS = {
   rateMid: 75,
   rateThree: 75,
   rateDunk: 75,         // your dunk rating, 0-99 (75 = competent: a clean, open dunk goes in 97%)
+  rateFree: 75,         // your free-throw rating, 0-99: free throws use it in place of the mid-range rating
+  rateBlock: 50,        // your block rating when you defend, 0-99 (as the defender's: hand size and contest strength)
+  ratePerim: 50,        // your perimeter defence rating when you defend, 0-99 (as the defender's defPerim)
+  // BUILD BUDGET (src/ratings.js): a build's overall is what its ratings cost; the game menu keeps it under the cap
+  buildCap: 99,         // the most overall a build may cost in the game menu (0 = no cap)
+  costFreeBelow: 25,    // rating points under this cost nothing
+  costCurve: 1.5,       // how steeply each point costs more than the last (1 = every point the same)
+  costBodyTrade: 0.5,   // athleticism costs this much more per 30 cm over 1.90 m (and less under it)
+  // what each rating costs at 99, before the height tax: set so the cost of one more point at Balanced matches the points per
+  // possession it is worth (tools/rating-value.js), with Balanced at 75 overall
+  costThree: 30, costMid: 9.5, costFree: 6, costClose: 11, costDunk: 12.5, costHandle: 6.5, costBlock: 14, costPerim: 12.5,
+  costHeight: 16.5, costWingspan: 11.5, costWeight: 5.5, costSpeed: 8, costQuick: 12.5, costVertical: 12.5, costStrength: 5,
   // FINISHES (src/finishing.js): near the rim, R2 + the shot stick dunks, the shot stick while driving lays it up
   finishOn: true,       // off = the shot stick is always a jump shot
   dunkRange: 3.0,       // m from the rim: R2 + the shot stick inside this is a dunk

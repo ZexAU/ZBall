@@ -68,6 +68,9 @@ canvas#c{display:block;width:100vw;height:100vh;outline:none;touch-action:none}
 #menu li{min-height:38px}
 #menu .val button{font:700 22px "Barlow Condensed",system-ui,sans-serif;color:#9fb1ae;background:none;border:0;width:28px;min-height:34px;cursor:pointer}
 #menu li.sel .val button{color:#ffb27f}
+#menu .val.ro em{margin-right:28px}
+#menu li.warn .val em{color:#ff6b5e}
+#menu li.warn .val em .bar{background:#ff6b5e}
 #menu .desc{min-height:2.8em;margin:10px 2px 8px;font-size:15px;color:#c9d6d3}
 #menu footer{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:#9fb1ae}
 #menu footer i{font-style:normal;font-weight:700;color:#f3efe6}

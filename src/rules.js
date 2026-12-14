@@ -21,17 +21,17 @@ const teamCanPlay = team => team === 'home' || ((!!P.oppBot || A1.ctrl === 'remo
 // the ball handler's code on its player's body and the other team the defender's (src/players.js binds the matchup).
 const roles = { pl: 'home' };
 goalRule = x => rules.on ? attacks(roles.pl) : hoopFor(x);   // src/hoop.js goalFor
-const OFF_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
+const OFF_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'rateFree', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
 const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defWeight', 'defStrength', 'defVertical', 'defBlock', 'defPerim'];
 const pickKeys = keys => Object.fromEntries(keys.map(k => [k, P[k]]));
 const teamOf = who => who === 'def' ? other(roles.pl) : roles.pl;
 // Each player's values for both ends: home attacks with your build and defends with your height, wingspan, weight, strength
-// and jump (src/players.js kitVertical) on an average defender's block and perimeter ratings; away defends with the defender's build and attacks with the opponent's
+// and jump (src/players.js kitVertical) and your block and perimeter defence ratings (src/ratings.js); away defends with the defender's build and attacks with the opponent's
 // player build (P.oppBuild) at the defender's height and wingspan. Called at the start of each game.
 function rolesInit() {
   rolesSwap('home', true);
   const ob = (typeof PLAYER_PRESETS !== 'undefined' && PLAYER_PRESETS[P.oppBuild]) || null, avg = DEF_PRESETS.average;
-  H1.kit = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defWeight: P.plWeight, defStrength: P.rateStrength, defVertical: kitVertical(P), defBlock: avg.defBlock, defPerim: avg.defPerim }, jumpFromOff: true };
+  H1.kit = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defWeight: P.plWeight, defStrength: P.rateStrength, defVertical: kitVertical(P), defBlock: P.rateBlock ?? avg.defBlock, defPerim: P.ratePerim ?? avg.defPerim }, jumpFromOff: true };
   const off = pickKeys(OFF_KEYS);
   if (ob) { for (const k of OFF_KEYS) if (ob[k] !== undefined) off[k] = ob[k]; off.decel = Math.round(off.accel * DEFAULTS.decel / DEFAULTS.accel); }
   off.plHeight = P.defHeight; off.plWingspan = P.defWingspan; off.plWeight = P.defWeight; off.rateStrength = P.defStrength;   // one body: same size, weight and strength at both ends
