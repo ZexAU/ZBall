@@ -9,6 +9,7 @@ lil-gui provides the tuning panel, all loaded from a CDN.
 
 The standing design rules are in [docs/design-principles.md](docs/design-principles.md).
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
+Bots' basketball IQ (and the opponent's difficulty) is in [docs/bot-iq.md](docs/bot-iq.md).
 The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
 How real basketball movement maps onto the procedural animation rig is in [docs/movement-animation.md](docs/movement-animation.md).
 The real-world numbers behind the ball, rim and board (FIBA equipment tests, drag, spin) are in [docs/ball-physics.md](docs/ball-physics.md); `npm run bench` checks them.
@@ -63,7 +64,7 @@ admin and test tools only.
 
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn) and skills (height and wingspan, close, mid-range and three-point
-shooting ratings, sprint and jog speed, quickness, jump height), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
+shooting ratings, sprint and jog speed, quickness, jump height), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
 it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. It has four tabs: Menu (resume, rules
 and match options, resets), Player, Opponent and Settings (controls, camera, presentation, screen); L1 / R1 (Q / E
 on the keyboard) switch tabs. Move with the d-pad or left

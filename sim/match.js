@@ -46,7 +46,7 @@ const HOOK_SRC = `(() => {
     if (kind !== 'shot') { cur = null; return; }
     const feet = shotFeet(), H = goalFor(feet.x), rr = shotRangeRating(pl, feet, H);
     const d = defBody.translation();
-    cur = { t: simTime, d: rr.d, dz: Math.abs(feet.z - H.z), three: rr.three, range: rr.range, rating: rr.rating, release: from.y,
+    cur = { t: simTime, team: typeof CTX !== 'undefined' && CTX.att ? CTX.att.team : 'home', d: rr.d, dz: Math.abs(feet.z - H.z), three: rr.three, range: rr.range, rating: rr.rating, release: from.y,
             contest: shotContest, defDist: def.on ? Math.hypot(d.x - feet.x, d.z - feet.z) : null,
             meter: meter ? meter.result : 'none', meterAt: meter ? meter.m : null, chance: aim && aim.chance, planned: aim && aim.planned };
     meter = null;
@@ -71,7 +71,7 @@ const HOOK_SRC = `(() => {
  * teammate    rules games only: true puts the teammate on the floor (default false: 1v1)
  * home        rules games: who plays for you: 'bot' (default, src/bot.js) or 'script' (the scripted scorer)
  * away        rules games: 'bot' (default in 1v1) plays the defender's team's possessions; 'off' skips them
- * homeBot, awayBot  options for each bot: { style, timingSd, react } (src/bot.js)
+ * homeBot, awayBot  options for each bot: { style, timingSd, react, iq } (src/bot.js, src/botiq.js)
  * settings    any other tuning values, as in the panel
  * log         false switches the session log off; keepLog true returns it
  */

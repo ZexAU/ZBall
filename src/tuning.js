@@ -245,6 +245,17 @@ const DEFAULTS = {
   defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
   defPassGrace: 0.25,   // s after a pass leaves the passer's hands before the defender can take it (no snatching it at the release)
   botTiming: 0.03,      // s: the bots' shot timing spread around the green's centre (smaller = better shooters)
+  botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
+  // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
+  oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
+  iqEgo: 20,            // rating points a shot-IQ-0 bot overrates its own shooting by (scales down with shot IQ)
+  iqSelfSpread: 10,     // rating points of random error in a shot-IQ-0 bot's belief about each of its ratings (drawn once per bot)
+  iqForce: 1,           // how much a shot-IQ-100 bot drops the bonus for the shot it planned as the contest rises (0: forces it like a shot-IQ-0 bot)
+  iqNoise: 0.35,        // spread of the random error a poise-0 bot adds to each option's score (expected points)
+  iqReadLag: 0.3,       // s a reads-0 bot sees the defender later than its reaction time
+  iqDecideLag: 0.25,    // s of extra decision time for a reads-0 bot
+  iqDefLag: 0.2,        // s a defensive-IQ-0 bot sees the handler later than its reaction time
+  iqScout: 1.0,         // m of extra cushion a defensive-IQ-100 bot gives a poor three-point shooter (rating 35) out past 6 m
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
   // FOULS (src/fouls.js, rules on only): judged from the bodies, no dice
   foulsOn: true,        // call fouls with the rules on
