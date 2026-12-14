@@ -53,6 +53,7 @@ function stepHelp(dt) {
   const top = P.defSpeed * HELP.speed, k = 1 - Math.exp(-HELP.accel / Math.max(1, top) * dt);
   let tx = 0, tz = 0;
   const inp = p.ctrl === 'pad' || p.ctrl === 'remote' ? CTX.helpIn : null;
+  const air = hopStep(h, !!(inp && inp.jump), defTakeoff(), dt, p.name);   // Cross: a jump (a person helping had none); gravity runs whoever drives the body
   const b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
   if (inp) {
     // A PERSON HELPING moves like a person guarding the ball (src/defender.js): the defender's top speed and
@@ -65,7 +66,6 @@ function stepHelp(dt) {
       h.cap = cap;
       tx = s.x / s.m * sp; tz = s.z / s.m * sp;
     }
-    const air = hopStep(h, inp.jump, defTakeoff(), dt, p.name);   // Cross: a jump (a person helping had none)
     const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
     if (el > 0) { const q = Math.min(1, P.defAccel * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; }
     const vs = Math.hypot(h.vx, h.vz);

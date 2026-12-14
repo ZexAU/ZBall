@@ -109,7 +109,7 @@ function roleMotion(p) {
   if (p.role === 'att') return p.o.pl;
   if (p.role === 'dfn') return p.d.def;
   const m = p.role === 'off' ? p.f.mate : p.h;
-  return { vx: m.vx, vy: 0, vz: m.vz, yaw: m.yaw, grounded: true };
+  return { vx: m.vx, vy: m.jy > 0 ? m.jvy : 0, vz: m.vz, yaw: m.yaw, grounded: !(m.jy > 0) };   // off the ball and helping can be in the air (src/help.js hopStep)
 }
 // A player starts playing a role: their state for it picks up where their body is and how it is moving.
 function roleEnter(p, role) {

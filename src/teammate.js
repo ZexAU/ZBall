@@ -91,6 +91,7 @@ function stepMate(dt) {
     }
     if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   }
+  { const oi = offPadIn(); hopStep(mate, !!(oi && oi.jump) && !mate.receiving, P.jumpSpeed, dt, CTX.off.name); }   // Cross: a jump (a person off the ball had none). Outside the branches above, so gravity runs during a catch plan and under a bot too
   mateMove(dt);
 
   if (hasBall) {
@@ -302,7 +303,6 @@ function offPadStep(dt, inp) {
   const tx = s.m > 0.05 ? s.x / s.m * top * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * top * s.m : 0, k = (1 - Math.exp(-10 * dt)) * (mate.jy > 0 ? P.airControl : 1);   // in the air the stick steers a little (airControl), like your own jump
   mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
   if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
-  hopStep(mate, inp.jump, P.jumpSpeed, dt, CTX.off.name);   // Cross: a jump, for a rebound or a block (a person off the ball used to have no jump at all)
   if (inp.pass) { inp.pass = false; if (!(mate.calledT > simTime - 1)) { mate.calledT = simTime; toast('Ball!'); log('CALL', CTX.off.name + ' called for the ball'); } }
 }
 function callForBall() {

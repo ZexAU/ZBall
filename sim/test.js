@@ -128,7 +128,9 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       };
       { const p = CTX.help, h = p.h, was = p.ctrl; p.ctrl = 'pad'; h.x = 2; h.z = 0; h.vx = h.vz = 0;
         const run = () => hop(h, () => stepHelp(dt), on => { CTX.helpIn = { ...none, jump: on }; });
-        out.help = run(); out.help2 = run(); out.helpWant = defTakeoff() ** 2 / (2 * P.gravity); p.ctrl = was; }
+        out.help = run(); out.help2 = run();
+        // the seat flips to a bot mid-jump (an online friend dropping): gravity still runs and the body lands
+        CTX.helpIn = { ...none, jump: true }; stepHelp(dt); p.ctrl = 'bot'; for (let i = 0; i < 2 * P.hz; i++) stepHelp(dt); out.helpBot = h.jy; p.ctrl = 'pad'; out.helpWant = defTakeoff() ** 2 / (2 * P.gravity); p.ctrl = was; }
       { const p = CTX.off, was = p.ctrl; p.ctrl = 'pad'; Object.assign(mate, { x: -3, z: 2, vx: 0, vz: 0, wait: 50 }); P.mateOn = true;
         const run = () => hop(mate, () => stepMate(dt), on => { CTX.offIn = { ...none, jump: on }; });
         out.off = run(); out.off2 = run(); out.offWant = P.jumpSpeed ** 2 / (2 * P.gravity); p.ctrl = was; }
@@ -136,6 +138,7 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
     })()`));
     const f = x => x.toFixed(2), up = (q, want) => Math.abs(q.apex - want) < 0.12 && q.air > 0.3 && q.end === 0 && q.vy === 0;
     check('2v2 help defence on a pad: Cross jumps ' + f(r.help.apex) + ' m (build ' + f(r.helpWant) + ' m), lands, and jumps again (' + f(r.help2.apex) + ' m)', up(r.help, r.helpWant) && up(r.help2, r.helpWant));
+    check('2v2 help defence: a jump in the air when the seat flips to a bot still lands (' + f(r.helpBot) + ' m after 2 s)', r.helpBot === 0);
     check('2v2 off the ball on a pad: Cross jumps ' + f(r.off.apex) + ' m (build ' + f(r.offWant) + ' m), lands, and jumps again (' + f(r.off2.apex) + ' m)', up(r.off, r.offWant) && up(r.off2, r.offWant));
   }
   // 9. The pivot foot (src/pivot.js): half court against a defender standing still, no pokes, no 5-second count.
