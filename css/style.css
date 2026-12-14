@@ -123,3 +123,70 @@ body.fx-board #toast{top:118px}
 #menu.title li.off .val em{color:#9fb1ae}
 #menu.title .val.ro em{min-width:0;margin-right:6px;font-size:19px}
 #menu footer em{font-style:normal}
+/* Live stats (src/live.js): the panel on the left, three graphs along the bottom, bubbles over the players */
+body.live-on #hud,body.live-on #help{display:none}
+#live{position:fixed;left:12px;top:12px;width:318px;max-height:calc(100vh - 24px);overflow:hidden;display:flex;flex-direction:column;gap:8px;pointer-events:none;z-index:5;font-variant-numeric:tabular-nums}
+#live section,#livegraphs figure{margin:0;padding:7px 10px 8px;background:linear-gradient(rgba(20,28,36,.9),rgba(10,15,20,.9));border:1px solid #2b3a44;border-top:3px solid #ff7a2f;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#live h3,#livegraphs figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffc23a}
+#live h3{white-space:nowrap}
+#live h3 span{font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#c9d6d3;white-space:nowrap}
+#live table{width:100%;border-collapse:collapse;font-size:14.5px}
+#live th{font-size:12px;font-weight:600;color:#9fb1ae;text-align:right;padding:0 0 1px 4px;letter-spacing:.04em;white-space:nowrap}
+#live td{text-align:right;padding:1px 0 1px 4px;color:#dfe8e6;white-space:nowrap}
+#live td:first-child{text-align:left;padding-left:14px;color:#c9d6d3;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+#live tr.team td{font-weight:700;color:#fbf7ef}
+#live tr.team td:first-child{padding-left:0}
+#live td.pts{color:#ffd23f}
+#live i,#livegraphs i,.lv-bub i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;font-style:normal}
+#livegraphs i.sq{border-radius:1px}
+#live em{font-style:normal;font-size:12px;font-weight:700;padding:0 5px;border-radius:3px;margin-left:4px;text-transform:uppercase;letter-spacing:.04em}
+#live em.hot{background:#ff7a2f;color:#1a0e06}#live em.cold{background:#1d6f8a;color:#fbf7ef}
+#live .lv-note{margin:4px 0 0;font-size:12.5px;color:#9fb1ae}
+#live ul{list-style:none;margin:6px 0 0;padding:0}
+#live .lv-feed li{display:flex;align-items:center;gap:2px;padding:2px 0;font-size:15px;color:#fbf7ef;border-top:1px solid rgba(255,255,255,.08)}
+#live .lv-feed li span{flex:1}
+#live .lv-feed small{display:block;font-size:12.5px;color:#9fb1ae}
+#live .lv-feed li:not(:first-child){opacity:.62}
+#live .lv-feed.flash li:first-child{animation:lvFlash .9s ease-out}
+#live .lv-feed b{font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+#live b.make{color:#2fd26e}#live b.miss{color:#ff8a7a}#live b.air{color:#ffd23f}
+#live li.none,#live .lv-opts li.none{display:block;font-size:13px;color:#9fb1ae}
+@keyframes lvFlash{0%{background:rgba(255,210,63,.45)}100%{background:transparent}}
+#live .lv-intent{margin:0;font-size:19px;font-weight:700;color:#fbf7ef}
+#live .lv-intent em{background:#ffd23f;color:#1a0e06;vertical-align:2px;margin-left:8px}
+#live .lv-opts{min-height:104px}
+#live .lv-opts li{display:grid;grid-template-columns:128px 1fr 34px;align-items:center;gap:6px;font-size:14px;color:#c9d6d3;padding:1px 0}
+#live .lv-opts small{display:block;font-size:12px;font-weight:500;line-height:1.1;color:#9fb1ae;white-space:nowrap}
+#live .lv-opts div{height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+#live .lv-opts b{display:block;height:6px;border-radius:3px;background:#7d8f8c}
+#live .lv-opts u{text-decoration:none;text-align:right}
+#live .lv-opts li.on{color:#fbf7ef;font-weight:700}
+#live .lv-opts li.on b{background:#ffd23f}
+#livegraphs{position:fixed;left:342px;right:12px;bottom:12px;display:flex;gap:8px;pointer-events:none;z-index:5;font-variant-numeric:tabular-nums}
+body.live-on:not(.live-watch) #livegraphs{bottom:64px}
+#livegraphs figure{pointer-events:auto;flex:1 1 0;max-width:270px}
+body.live-gui #livegraphs{right:312px}
+body.live-watch #netbtn{display:none}
+#livegraphs figcaption{font-size:13px}
+#livegraphs .key{display:flex;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#dfe8e6}
+#livegraphs .key i{margin-right:4px}
+#livegraphs svg{display:block;width:100%;height:auto}
+#livegraphs .grid{stroke:rgba(255,255,255,.12);stroke-width:1}
+#livegraphs .ax{font:11px "Barlow Condensed",system-ui,sans-serif;fill:#9fb1ae}
+#livegraphs .side{font:600 10.5px "Barlow Condensed",system-ui,sans-serif;fill:#9fb1ae;text-transform:uppercase;letter-spacing:.06em}
+#livegraphs .end{font:700 13px "Barlow Condensed",system-ui,sans-serif;fill:#fbf7ef}
+#livegraphs .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#livegraphs .ln.ink{stroke:#f3efe6}
+#livegraphs .inkdot{fill:#f3efe6}
+#livegraphs .dot{stroke:#0e151b;stroke-width:1.5}
+.lv-bub{position:fixed;left:0;top:0;display:none;pointer-events:none;z-index:4;padding:2px 9px 3px;background:rgba(10,20,22,.88);border-radius:4px;border-bottom:2px solid #ff7a2f;color:#fbf7ef;white-space:nowrap;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.lv-bub b{display:block;font-size:16px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.lv-bub b em{font-style:normal;color:#ffd23f;margin-left:3px}
+.lv-bub span{display:block;font-size:12.5px;color:#9fb1ae}
+.lv-bub u{text-decoration:none;margin:0 4px}
+.lv-bub u.on{color:#ffd23f;font-weight:700}
+.lv-bub.small{padding:1px 7px 2px;border-bottom-color:#2b3a44;opacity:.85}
+.lv-bub.small b{font-size:12.5px;font-weight:600}
+@media(max-width:1000px){#livegraphs figure:nth-child(3){display:none}}
+@media(max-width:760px),(max-height:520px){#livegraphs,#live .lv-think{display:none}#live{width:280px}}
+@media(prefers-reduced-motion:reduce){#live .lv-feed.flash li:first-child{animation:none}}

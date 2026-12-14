@@ -185,6 +185,7 @@ src/
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
   fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
+  live.js         the live stats panel while a game runs: box score, shot quality, what the bot is thinking, graphs (docs/stats.md)
   menu.js         main menu (title screen) and game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
