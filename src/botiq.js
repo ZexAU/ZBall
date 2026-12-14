@@ -12,6 +12,7 @@
 //   noise), composure (real release timing spread, the one execution trait), contestRead, driveRead, vision (passing
 //   lanes), readLagOff / readLagDef (how late it sees the other player, on offence / defence), decisionSpeed,
 //   clock, flightRead (crash or get back), reboundPosition (where the rebound lands), scouting (sag / crowd the shooter).
+//   foulDiscipline (phase 2: how close it lets itself get to the other body, so how often it fouls or charges).
 //   The pre-split names shotIQ, reads and defense still work in a spec and set the components that used to share them.
 // A spec is a number (every trait that value), a preset name (IQ_LEVELS), or { overall, ...traits } to give a player
 // a profile of their own (a sharp passer with no idea of his own range: { overall: 70, vision: 95, shotIQ: 30 }).
@@ -31,6 +32,7 @@ const IQ_TRAITS = {
   readLagDef: 'Defensive read lag: sees the handler\'s moves in time',
   decisionSpeed: 'Decision speed: switches to a better option quickly',
   clock: 'Clock: feels the shot clock early',
+  foulDiscipline: 'Foul discipline: keeps out of the other body (no blocking fouls, no charges)',
   flightRead: 'Flight read: crash or get back from the shot in the air',
   reboundPosition: 'Rebound position: goes to where the rebound will land',
   scouting: 'Scouting: sags off a poor shooter, crowds a great one',
@@ -99,6 +101,8 @@ class BotIQ {
   // Read delay on top of its reaction time, offence and defence.
   readLag() { return P.iqReadLag * this.g.readLagOff; }
   defLag() { return P.iqDefLag * this.g.readLagDef; }
+  // Foul discipline: how much room it gives the other body (botFoulRoom, m). At 0 it gives up to P.iqFoulRoom of it away.
+  foulRoom(room) { return room * (1 - P.iqFoulRoom * this.g.foulDiscipline); }
   // Shot clock: it feels the clock as if this much more time were left (low clock IQ notices late).
   clockScale() { return 1 - 0.5 * this.g.clock; }
   // Passing: how clear a lane must look (× the smart bot's margin) and how much a pass is worth to it.

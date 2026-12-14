@@ -1,6 +1,6 @@
 # Basketball IQ components: spec (approved by CJ, 14 Dec)
 
-Status: phase 1 (the re-split, 15 components) is built, see `docs/bot-iq.md`; phase 2 (new decisions) is not.
+Status: phase 1 (the re-split, 15 components) is built, see `docs/bot-iq.md`; phase 2 (new decisions) is in progress: foul discipline (19) is built (as `foulDiscipline`, `iqFoulRoom`); the rest are not.
 
 Goal (CJ, 14 Dec): split basketball IQ into as many components as possible without muddying the data. Nothing here is
 built until approved. Pricing IQ into the rating budget is out of scope (parked until AI training is further along).
