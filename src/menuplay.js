@@ -12,16 +12,18 @@ const menuRemember = () => { try { localStorage.setItem(STORE_MENU, JSON.stringi
 let myBuild = null; try { myBuild = JSON.parse(localStorage.getItem(STORE_MINE) || 'null'); } catch (e) {}
 const buildSnap = () => { const o = {}; for (const n of PLAYER_KEYS) o[n] = P[n]; return o; };
 
-// THE ROSTER: prebuilt players. "My Player" is the build from the My Player screen; the others are the presets.
-const ROSTER = () => ['mine', ...Object.keys(PLAYER_PRESETS)];
-const rosterName = k => k === 'mine' ? 'My Player' : PLAYER_PRESETS[k].label;
+// THE ROSTER: the Play Now list of the My Player gallery (src/gallery.js, docs/menu-spec-players.md). A player id is a MyZBall player or a default.
+const ROSTER = () => gpPlayNow();
+const rosterName = k => (gpGet(k) || { name: 'Player' }).name;
 const overallOf = b => { const was = buildSnap(); for (const n of PLAYER_KEYS) P[n] = b[n]; setQuick(P.accel); const o = buildOverall().overall; Object.assign(P, was); return o; };
-const rosterOverall = k => overallOf(k === 'mine' ? (myBuild || (playerPresetNow() === 'custom' ? buildSnap() : PLAYER_PRESETS.balanced)) : PLAYER_PRESETS[k]);
-const rosterNow = () => playerPresetNow() === 'custom' ? 'mine' : playerPresetNow();
+const rosterOverall = k => gpInfo((gpGet(k) || gpGet(gpPlayNow()[0])).b).overall;
+const rosterNow = () => { const l = gpPlayNow(); return l.find(k => { const b = gpGet(k).b; return BUILD_KEYS.every(n => Math.abs(P[n] - b[n]) < 1e-6); }) || l[0]; };
 function rosterApply(k) {
-  if (k === 'mine') { if (myBuild) { for (const n of PLAYER_KEYS) P[n] = myBuild[n]; setQuick(P.accel); applyPlayerSize(); syncBlock(); menuSync(); } return; }
-  if (playerPresetNow() === 'custom') { myBuild = buildSnap(); try { localStorage.setItem(STORE_MINE, JSON.stringify(myBuild)); } catch (e) {} }   // keep your own build before a preset replaces it
-  applyPlayerPreset(k);
+  const p = gpGet(k); if (!p) return;
+  const same = BUILD_KEYS.every(n => Math.abs(P[n] - p.b[n]) < 1e-6);
+  if (!same && !gpAll().some(q => BUILD_KEYS.every(n => Math.abs(P[n] - q.b[n]) < 1e-6)) && GP.mine.length) { GP.mine[0].b = gpFull(pickBuild()); gpSave(); }   // keep tweaks made in the pause menu on your first player
+  for (const n of BUILD_KEYS) P[n] = p.b[n];
+  applyPlayerSize(); syncBlock(); menuSync();
 }
 
 // who may sit where. Blue 1 only until the engine can seat a human anywhere (spec 3.1).
