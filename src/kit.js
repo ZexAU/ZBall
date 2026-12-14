@@ -12,6 +12,6 @@ function headCap(group, head) {
   const mat = new THREE.MeshStandardMaterial({ color: head, roughness: 0.55 });
   const cap = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.02, 20, 8, 0, Math.PI * 2, 0, Math.PI * 0.36), mat);
   cap.position.y = PH; group.add(cap);
-  group.userData.headMat = mat;
+  group.userData.headMat = mat; group.userData.headCap = cap;
   return mat;
 }
