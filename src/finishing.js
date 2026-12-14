@@ -58,12 +58,13 @@ function finishGatherTravel(a) {                    // metres toward the rim the
 function stepFinishGather(dt) {                     // true while the gather owns the turn
   const g = pl.finGather; if (!g) return false;
   if (ctl.state !== 'held' && ctl.state !== 'dribble' || !pl.grounded) { pl.finGather = null; pl.facingLock = false; log('FINISH', 'Gather broken (' + (pl.grounded ? 'the ball is gone: ' + ctl.state : 'left the floor') + '): no finish'); return false; }
+  if (typeof rules !== 'undefined' && rules.on && rules.phase !== 'live') { pl.finGather = null; pl.facingLock = false; log('FINISH', 'Gather stopped: the ball is dead (' + rules.phase + ')'); return false; }
   g.t += dt;
   const u = Math.max(0, Math.min(1, g.t / g.dur)), brake = 1 - P.finGatherBrake * u * u * (3 - 2 * u);
   pl.vx = g.vx0 * brake; pl.vz = g.vz0 * brake;                       // the plant step takes the speed off (none yet while still running in)
   pl.yaw += Math.atan2(Math.sin(g.yaw - pl.yaw), Math.cos(g.yaw - pl.yaw)) * Math.min(1, 12 * dt);   // the hips turn square to the rim over the steps
   if (ctl.state !== 'held') setState('held', 'gathered for a ' + g.kind);
-  springTo(plAnchor('hold', playerBody.translation(), pl.yaw), 30);    // both hands bring the ball in
+  springTo(plAnchor('hold', playerBody.translation(), pl.yaw), 60);    // both hands bring the ball in (stiffer than a carry: it must be in the hands before the jump)
   if (u >= 1) { pl.finGather = null; pl.finClosing0 = g.closing0; beginFinish(g.kind); pl.finClosing0 = null; }
   return true;
 }
