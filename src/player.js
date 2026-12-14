@@ -141,6 +141,7 @@ function ballPlayerContact() {
   let nx = b.x - pp.x, ny = b.y - cy, nz = b.z - pp.z;
   const d = Math.hypot(nx, ny, nz), minD = PR + r;
   if (d >= minD) return;
+  if (reachCanSecure('you')) return;                   // the hands are on it: it is caught next step, not bounced off the head
   rulesTouch('you');
   if (d < 1e-5) { nx = Math.sin(pl.yaw); ny = 0; nz = Math.cos(pl.yaw); } else { nx /= d; ny /= d; nz /= d; }
   // A ball on the floor hit from above is pinned between player and floor. The horizontal shove

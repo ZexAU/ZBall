@@ -75,7 +75,8 @@ function playerHandPos(pp, yaw, bp) {
     return { x: bp.x - Math.sin(yaw) * (r + 0.03), y: bp.y, z: bp.z - Math.cos(yaw) * (r + 0.03) };                               // behind the ball, pushing it out
   }
   const lr = ctl.lastRelease;
-  if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) return lr.hand;   // after a dunk the hand stays on the rim
+  // after a dunk the hand stays on the rim, until the time is up or your fall stretches the arm past its length
+  if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) { const sh = plShoulder(pp, yaw); if (Math.hypot(lr.hand.x - sh.x, lr.hand.y - sh.y, lr.hand.z - sh.z) <= plArmLen() * 1.1) return lr.hand; }
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.hand && simTime - lr.t < P.followThrough) {
     // FOLLOW-THROUGH: the hand chases the ball out along its launch line (followReach in followPush seconds),
     // then the wrist snaps over and down (followSnap) and holds there until followThrough is up. Rides with your body.
@@ -102,7 +103,10 @@ function stepBallControl(dt) {
       const d = Math.hypot(b.x - p.x, b.z - p.z) - PR, hgt = b.y - (p.y - PLFEET), rs = plReachScale();
       const inc = ctl.incoming && simTime - ctl.incoming.t < 3;
       const reach = (inc ? Math.max(P.pickupRange, P.mateCatch - PR) : P.pickupRange) * rs, top = (inc ? 2.3 : P.pickupHeight) * rs;   // longer arms catch wider and higher
-      if (d <= reach && hgt < top && hgt > -0.3) {
+      const hands = !(d <= reach && hgt < top && hgt > -0.3) && reachCanSecure('you');   // high balls: the hands go up and get it (src/reach.js)
+      if (hands || (d <= reach && hgt < top && hgt > -0.3)) {
+        if (hands) { setState('held', reachSecured('you')); ctl.incoming = null; return; }
+        reaches.you = null;
         setState('held', (inc ? 'caught pass, intent ' + (Math.hypot(frameInput.x, frameInput.y) > 0.2 ? 'continue' : 'set') + ', moving ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s, ' : 'auto pickup ') + Math.max(0, d).toFixed(2) + ' m away, ball ' + hgt.toFixed(2) + ' m high');
         ctl.incoming = null; return;
       }

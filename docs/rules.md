@@ -66,7 +66,7 @@ two body radii plus `foulTouch`, 0.04 m), the contact is judged on the velocitie
 - **How hard:** the closing speed along the line between the two. Under `foulMinClose` (1.5 m/s) it is incidental
   contact and play goes on.
 - **Who moved into whom:** each body's speed toward the other, both in the log line.
-- **Legal guarding position:** the defender on the floor, facing the player within `foulFaceAngle` (60°), moving toward
+- **Legal guarding position:** the defender on the floor, facing the player within `foulFaceAngle` (90°), moving toward
   them no faster than `foulSetSpeed` (0.5 m/s; sliding sideways or backing off is always fine), outside the restricted
   area (`restrictedArea`, 1.22 m from the rim), held for `foulSetTime` (0.3 s), and, against a player in the air,
   since before they left the floor.
@@ -77,7 +77,10 @@ dunk or layup) or were still in the air after letting it go. With nobody holding
 guarding anybody: whoever moved into the other more commits a **loose ball foul**.
 
 With fouls on, the defender goes round a body in its path (`defAvoidGap`, 0.15 m clear) instead of running through it,
-which would otherwise be a blocking foul every time it sprints back on defence.
+which would otherwise be a blocking foul every time it sprints back on defence. The 1v1 bots (src/bot.js) know the
+rules too: within `botFoulRoom` (0.9 m) of the other body, the defending bot never steps toward the handler and the bot
+with the ball slides by instead of running into the defender. A driver who runs into the back or side of a defender who
+is backing away (turned more than `foulFaceAngle`, not moving in) commits an offensive foul.
 
 **Reach-in.** A defender's poke that lands while the ball is within `reachInHand` (0.15 m) of your dribble hand hits the
 hand: a reach-in foul, and you keep the ball. With fouls on the defender reads your dribble as it was `defReaction` ago and
@@ -95,8 +98,8 @@ ball (a check at the top in half court, an inbound where the foul happened in fu
 **Foul-out.** At `foulOut` (6) personal fouls a player fouls out. With no bench yet, a substitute with the same build
 comes on (their count starts again) and the box score counts the foul-out.
 
-**Free throws.** After the dead-ball pause you stand on the line (4.225 m from the rim centre) with the ball; the defender
-and the teammate stand on the lane and the clocks are stopped. Shoot with the right stick as usual: the meter and the shot
+**Free throws.** After the dead-ball pause the fouled team's shooter stands on the line (4.225 m from the rim centre) with the ball
+(in 1v1 the bodies swap if needed, so the opponent bot shoots its own); the defender and the teammate stand on the lane and the clocks are stopped. Shoot with the right stick as usual: the meter and the shot
 stats work as on any shot from there, uncontested. Each free throw is worth 1. Between free throws the ball is dead again.
 A made last free throw goes to the other team like a made basket; a missed last free throw that touches the rim or board
 is live (a rebound like any miss), and one that misses both goes to the other team. The scoreboard shows team fouls
@@ -109,8 +112,9 @@ is live (a rebound like any miss), and one that misses both goes to the other te
 | Foul contact speed | 1.5 m/s | Slower closing contact is incidental. |
 | Defender set time | 0.3 s | How long a legal position must be held to draw a charge. |
 | Set defender speed toward you | 0.5 m/s | Faster than this toward you is not a legal position. |
-| Set defender facing | 60° | |
+| Set defender facing | 90° | Chest or shoulder to the player, not the back. |
 | Defender runs round you by | 0.15 m | |
+| Bots give room within | 0.9 m | Bots never move into the other body once this close: the defender gives ground, the handler slides by. |
 | Restricted area | 1.22 m | No charges this close to the rim. |
 | Reach-in hand distance | 0.15 m | 0 turns reach-ins off. |
 | Bonus from team foul | 5 | 0 = no bonus. |

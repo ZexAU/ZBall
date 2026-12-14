@@ -62,6 +62,15 @@ const DEFAULTS = {
   crossCost: 0.1,       // share of top speed lost during a crossover or in-and-out
   legsCost: 0.25,       // ... between the legs
   behindCost: 0.15,     // ... behind the back
+  pivotCost: 0.2,       // ... the body-turn hand change (turning around with the defender close)
+  autoMoves: true,      // the way you move picks the hand change (front cross, through the legs, behind the back, body turn); off: always a front crossover
+  autoLegsAngle: 100,   // ° square: changing sides with the stick further than this from your facing goes through the legs
+  autoPivotAngle: 150,  // ° square: changing sides with the stick this far round (turning your back) near the defender is a body turn
+  autoTurnAround: 110,  // ° jogging or sprinting: a turn this sharp is a turn-around (through the legs, or a body turn near the defender)
+  autoPivotRange: 1.6,  // m: turning around with the defender this close turns your back to them (body-turn hand change)
+  rateHandle: 75,       // your ball handling, 0-99 (75 = competent: the speed losses and poke times exactly as set)
+  handleCostPerPoint: 0.02,  // share of a move's speed loss taken off per point over 75 (added under it)
+  handleExposePerPoint: 0.01,// share of the poke time a front crossover gives a defender, per point over 75 (taken away under it)
   hesiSpeed: 0.35,      // share of top speed kept during a hesitation
   hesiHold: 0.2,        // s the hand holds the ball on a hesitation before pushing it
   walkFraction: 0.45,   // Shift walk speed (keyboard stand-in for a half-tilted stick)
@@ -155,8 +164,8 @@ const DEFAULTS = {
   dunkShortLogit: -18,  // log-odds lost per metre short of a clean dunk (5 cm: 93%, 15 cm: 68%, 30 cm: 13%)
   dunkContest: 0.8,     // share of the jump-shot contest effect a dunk feels
   dunkStuffAt: 0.45,    // a missed dunk with a contest this high or more is stuffed; lower ones rim out
-  dunkSlamSpeed: 5,     // m/s the ball is thrown down through the rim
-  dunkSlamTime: 0.07,   // s the last push takes, from over the rim to where the ball is let go
+  dunkSlamSpeed: 7,     // m/s the ball is thrown down through the rim
+  dunkSlamTime: 0.07,   // s the shortest slam: the ball goes from the top of your reach down into the rim, arriving at dunkSlamSpeed
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
   dunkHang: 0.3,        // s your hand stays on the rim after a dunk
@@ -208,8 +217,17 @@ const DEFAULTS = {
   stealCooldown: 0.6,   // s between pokes
   stealRecover: 0.3,    // s after a poke your arm is out and you are slowed
   stealRecoverSpeed: 0.5,// share of top speed while recovering from a poke
+  // REACHING FOR THE BALL (src/reach.js): one state for rebounds, loose balls, catches, alley-oops, blocks and pokes
+  reachOn: true,        // hands go to a ball in reach and secure it, instead of it bouncing off the body or head
+  reachLead: 0.3,       // s ahead a ball coming into reach is seen: the hands start for it this early
+  reachHandTime: 0.1,   // s for the hands to get up to the ball; a ball that arrives sooner hits the body
+  reachSecureSpeed: 14, // m/s: a ball faster than this against the hands is too hot to hold
+  reachLow: 1.5,        // m: the hands go up for balls above this (for a 1.9 m player; scales with height). Lower balls: the waist-high pickup
+  reachBehind: 0.2,     // m behind the body (below the head) the hands can still reach
   rulesMode: 'off',     // off: free play (no rules) | half: half court, check ball at the top | full: full court, inbounds
   gameMinutes: 10,      // game clock (one period), minutes
+  oppBot: true,         // rules on, 1v1: the opponent plays its own possessions as a bot (src/bot.js), and you defend them
+  oppBuild: 'balanced', // the opponent's player build when it attacks (a PLAYER_PRESETS key), at the defender's height and wingspan; 'mirror': both teams identical
   shotClock: 24,        // s to get a shot off that hits the rim (0 = no shot clock)
   shotClockOreb: 14,    // s the shot clock resets to after an offensive rebound off the rim (if it shows less)
   deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
@@ -221,8 +239,9 @@ const DEFAULTS = {
   foulMinClose: 1.5,    // m/s closing speed at the touch that makes it a foul; slower is incidental contact
   foulSetTime: 0.3,     // s the defender must hold a legal guarding position before contact for it to count (a charge)
   foulSetSpeed: 0.5,    // m/s the most a set defender may be moving toward the player (sideways and back are always fine)
-  foulFaceAngle: 60,    // ° a set defender must face the player within this
+  foulFaceAngle: 90,    // ° a set defender must face the player within this (90: chest or shoulder to them, not the back)
   defAvoidGap: 0.15,    // m the defender keeps clear of a body it runs round (fouls on): it never runs through you
+  botFoulRoom: 0.9,     // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by
   restrictedArea: 1.22, // m from the rim: a defender inside this arc can't draw a charge
   reachInHand: 0.15,    // m: a poke landing with the ball this close to your dribble hand hits the hand: a reach-in (0 = no reach-ins)
   bonusFouls: 5,        // team fouls from which every defensive foul gives two free throws (0 = no bonus)

@@ -381,7 +381,9 @@ In order, each step its own PR, each checked with `npm run check` and a new base
    a move and a hold is a shot. See "Flick or shot" in 3.6 for how this keeps the meter grade
    depending on hold time only. After play-testing the flicks felt wrong and are parked (`flickMoves`, off):
    the ball now goes to the hand on the side you move to and crosses over when you change sides, and the right
-   stick only shoots, 0.1 s after the tilt.
+   stick only shoots, 0.1 s after the tilt. The director then settled it: for now dribble moves are only what happens
+   automatically, mapped from how the left stick moves (`autoMoves`): crossover, through the legs on a turn-around,
+   behind the back on a sprint cut, a body-turn hand change near the defender. Moves for breaking a defender down are on hold.
 3. **The defender's slide speed. Settled:** `defSide` 0.65 and `defBack` 0.70 of its top speed while square, both
    sliders, and it opens up to run at full speed when beaten.
 4. **Sprint acceleration. Settled by the sprint work:** above jog speed a sprint builds at `sprintAccel` (9 m/s²),

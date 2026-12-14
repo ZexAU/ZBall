@@ -27,6 +27,7 @@ function defGuardState(o, t, dv) {
     ra < P.restrictedArea ? 'in the restricted area (' + ra.toFixed(2) + ' m from the rim)' : null;
   return { legal: !why, why, face, into };
 }
+const defGuardInRA = (o, t) => { const H = attacks(teamOf(o.who)); return Math.hypot(t.x - H.x, t.z - H.z) < P.restrictedArea; };
 // The offensive bodies the defender can run into: you, and the teammate while it is on the floor.
 function foulBodies() {
   const p = playerBody.translation(), out = [{ who: 'you', x: p.x, z: p.z, feetY: p.y - PLFEET, vx: pl.vx, vz: pl.vz, grounded: pl.grounded, takeoff: pl.takeoff ?? -1e9 }];
@@ -63,9 +64,9 @@ function stepFouls() {
 function judgeContact(o, t, d, dv, ov) {
   const nx = (o.x - t.x) / (d || 1e-6), nz = (o.z - t.z) / (d || 1e-6);
   const offInto = -(ov.x * nx + ov.z * nz), defInto = dv.x * nx + dv.z * nz, close = offInto + defInto;
-  const name = o.who === 'you' ? 'you' : 'the teammate', f2 = x => x.toFixed(2);
-  const speeds = 'closing ' + f2(close) + ' m/s (' + name + ' ' + f2(offInto) + ' in, defender ' + f2(defInto) + ' in)';
-  if (close < P.foulMinClose) { if (close > 0.3) log('FOUL', 'Contact, ' + name + ' and the defender: ' + speeds + ', under ' + f2(P.foulMinClose) + ' m/s: incidental, no call'); return; }
+  const name = whoName(o.who), dn = whoName('def'), f2 = x => x.toFixed(2);
+  const speeds = 'closing ' + f2(close) + ' m/s (' + name + ' ' + f2(offInto) + ' in, ' + dn + ' ' + f2(defInto) + ' in)';
+  if (close < P.foulMinClose) { if (close > 0.3) log('FOUL', 'Contact, ' + name + ' and ' + dn + ': ' + speeds + ', under ' + f2(P.foulMinClose) + ' m/s: incidental, no call'); return; }
   const g = defGuardState(o, t, dv), setFor = fouls.setSince >= 0 ? simTime - fouls.setSince : 0;
   const guarding = ctl.state === 'mate' ? o.who === 'mate' : o.who === 'you';   // the position is tracked on the player it guards
   const why = g.why || (!guarding ? 'not guarding the ' + (o.who === 'you' ? 'player' : 'teammate') + ' it met' :
@@ -76,15 +77,20 @@ function judgeContact(o, t, d, dv, ov) {
   // LOOSE BALL (a rebound, a poke, a stray pass): nobody is guarding anybody, so whoever moved into the other more fouled
   if (ctl.state === 'free' && !shooting) {
     const byYou = offInto >= defInto;
-    log('FOUL', 'Contact chasing a loose ball, ' + name + ' and the defender: ' + speeds + ': ' + (byYou ? name : 'the defender') + ' moved into the other more: LOOSE BALL FOUL on ' + (byYou ? name : 'the defender'));
+    log('FOUL', 'Contact chasing a loose ball, ' + name + ' and ' + dn + ': ' + speeds + ': ' + (byYou ? name : dn) + ' moved into the other more: LOOSE BALL FOUL on ' + (byYou ? name : dn));
     return rulesFoul(byYou ? { by: o.who, on: 'def', kind: 'loose ball', loose: true, at } : { by: 'def', on: o.who, kind: 'loose ball', at });
   }
+  // backing off or sliding away with its back or side turned, and run into from behind: the runner fouled
+  if (g.why && g.face > P.foulFaceAngle && g.into <= P.foulSetSpeed && defInto <= P.foulSetSpeed && offInto > defInto && g.why.startsWith('turned') && !(defGuardInRA(o, t))) {
+    log('FOUL', 'Contact, ' + name + ' into ' + dn + ' from behind: ' + speeds + '. ' + cap(dn) + ' was turned ' + g.face.toFixed(0) + '° away and not moving in: OFFENSIVE FOUL');
+    return rulesFoul({ by: o.who, on: 'def', kind: hasBall ? 'charge' : 'offensive', offensive: true, at });
+  }
   if (!why) {
-    log('FOUL', 'Contact, ' + name + ' into the defender: ' + speeds + '. Defender legal: facing ' + g.face.toFixed(0) + '°, set ' + (setFor * 1000).toFixed(0) + ' ms: ' + (hasBall ? 'CHARGE' : 'OFFENSIVE FOUL'));
+    log('FOUL', 'Contact, ' + name + ' into ' + dn + ': ' + speeds + '. ' + cap(dn) + ' in a legal guarding position: facing ' + g.face.toFixed(0) + '°, set ' + (setFor * 1000).toFixed(0) + ' ms: ' + (hasBall ? 'CHARGE' : 'OFFENSIVE FOUL'));
     return rulesFoul({ by: o.who, on: 'def', kind: hasBall ? 'charge' : 'offensive', offensive: true, at });
   }
   const kind = shooting ? 'shooting' : 'blocking';
-  log('FOUL', 'Contact, defender and ' + name + ': ' + speeds + '. Defender not legal (' + why + '): ' + kind.toUpperCase() + ' FOUL on the defender');
+  log('FOUL', 'Contact, ' + dn + ' and ' + name + ': ' + speeds + '. ' + cap(dn) + ' not in a legal guarding position (' + why + '): ' + kind.toUpperCase() + ' FOUL on ' + dn);
   rulesFoul({ by: 'def', on: o.who, kind, shooting, at });
 }
 
@@ -99,7 +105,7 @@ function defAvoid(t, g) {
     if (along <= 0 || along >= L + R || Math.abs(side) >= R) continue;
     const s = side >= 0 ? -1 : 1;                 // pass on the left of a body to the right, and the other way
     const w = { x: o.x + uz * s * R * 1.05, z: o.z - ux * s * R * 1.05 };
-    if (!defAvoid.on) log('FOUL', 'Defender goes round ' + (o.who === 'you' ? 'you' : 'the teammate') + ' instead of through (' + Math.abs(side).toFixed(2) + ' m off its line)');
+    if (!defAvoid.on) log('FOUL', 'Defender goes round ' + whoName(o.who) + ' instead of through (' + Math.abs(side).toFixed(2) + ' m off its line)');
     defAvoid.on = true;
     return w;
   }
@@ -115,7 +121,7 @@ function defPokeCall() {
   if (seen.bh != null && seen.bh < P.reachInHand) return 'wait';
   const now = ballHandDist();
   if (now == null || now >= P.reachInHand) return 'poke';
-  log('FOUL', 'Defender\'s poke mistimed: it saw the ball ' + f2c(seen.bh) + ' m from your hand ' + (P.defReaction * 1000).toFixed(0) + ' ms ago, but the swipe landed with the ball ' + now.toFixed(2) + ' m from your hand (under ' + P.reachInHand.toFixed(2) + '): REACH-IN');
+  log('FOUL', 'Defender\'s poke mistimed: it saw the ball ' + f2c(seen.bh) + ' m from the handler\'s hand ' + (P.defReaction * 1000).toFixed(0) + ' ms ago, but the swipe landed with the ball ' + now.toFixed(2) + ' m from the hand (under ' + P.reachInHand.toFixed(2) + '): REACH-IN');
   rulesFoul({ by: 'def', on: 'you', kind: 'reach-in', at: (({ x, z }) => ({ x, z }))(playerBody.translation()) });
   return 'reach';
 }
@@ -135,6 +141,7 @@ function ballHandDist() {
 const FT_DIST = 4.225;   // m from the rim centre to the free-throw line (4.57 m from the board)
 function ftSetup() {
   const F = rules.ft, H = attacks(F.team), at = { x: H.x - H.s * FT_DIST, z: 0 };
+  if (roles.pl !== F.team) rolesSwap(F.team);   // the shooter is on the ball handler's body
   rulesPlaceYou(at, H, 'Free throw');
   if (def.on) {
     defSetOn(true, true);
@@ -145,5 +152,5 @@ function ftSetup() {
   if (P.mateOn) { const mx = H.x - H.s * 2.0, mz = -1.95; Object.assign(mate, { x: mx, z: mz, px: mx, pz: mz, wx: mx, wz: mz, vx: 0, vz: 0, wait: 3, receiving: false, plan: null, callT: -1, cooldown: 3 }); }
   if (typeof snapPrev === 'function') snapPrev();
   const n = F.total - F.left + 1;
-  rulesSay('Free throw ' + n + ' of ' + F.total + ' for ' + (F.who === 'you' ? 'you' : 'the teammate (you shoot it)') + ' after ' + F.why + '. ' + scoreText(), 'Free throw ' + n + ' of ' + F.total);
+  rulesSay('Free throw ' + n + ' of ' + F.total + ' for ' + TEAM_NAME[F.team].toLowerCase() + (F.who === 'mate' ? ' (the teammate was fouled; you shoot it)' : '') + ' after ' + F.why + '. ' + scoreText(), 'Free throw ' + n + ' of ' + F.total);
 }

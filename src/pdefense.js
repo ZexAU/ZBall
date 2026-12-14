@@ -118,10 +118,9 @@ function drawPdef(x, feetY, z, yaw) {
   if (!plArm.visible) return;
   let a, b;
   if (pdef.armUp) { const arm = plArmAt(x, feetY, z, yaw); a = arm.a; b = arm.b; }
-  else {                                            // the poking arm, reaching low to that side
-    const s = pdef.pokeSide, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw), rz = Math.sin(yaw);
-    a = { x: x + rx * 0.22 * s, y: feetY + 0.82 * P.plHeight * 0.9, z: z + rz * 0.22 * s };
-    b = { x: x + rx * 0.35 * s + fx * 0.6, y: feetY + 0.9, z: z + rz * 0.35 * s + fz * 0.6 };
+  else {                                            // the poking arm: shoulder to the reach's hand target (src/reach.js)
+    const body = { x, feetY, z, yaw, h: P.plHeight, ws: P.plWingspan, vx: 0, vy: 0, vz: 0 }, k = pokeHand(body), sh = reachShoulders(body)[k.side];
+    a = sh; b = { x: sh.x + (k.hand.x - sh.x) * Math.max(0.35, k.hand.w), y: sh.y + (k.hand.y - sh.y) * Math.max(0.35, k.hand.w), z: sh.z + (k.hand.z - sh.z) * Math.max(0.35, k.hand.w) };
   }
   const ax = b.x - a.x, ay = b.y - a.y, az = b.z - a.z, L = Math.hypot(ax, ay, az) || 1;
   plArm.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);

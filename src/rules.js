@@ -3,17 +3,54 @@
 // and the game clock, and a box score. Free play (the default) switches all of it off and the game is the sandbox it
 // always was. Every decision is logged under RULES in plain words (design principle 8).
 //
-// Teams: home is you and the teammate, away is the defender. Until players are generalised (issue #2) the defender
-// cannot carry the ball, so an away possession can't be played yet: the rules hand them the ball, log it, count it
-// as a skipped possession and give it straight back to you with the restart their possession would have ended in.
-// Everything else is written for any team, so a bot on the away side only has to set TEAM_CAN_PLAY.away.
+// Teams: home is you and the teammate, away is the defender. ROLES (1v1): there are two bodies, the ball handler's
+// (pl, playerBody: dribbling, shooting, finishing) and the defender's (def, defBody: guarding, contests, blocks, pokes).
+// Each possession the team with the ball takes the ball handler's body and the other team the defender's: at every
+// restart where the ball changes hands the two teams swap bodies (rolesSwap), carrying their ratings and colours with
+// them. So the defender's team plays its own possessions, driven by a bot (src/bot.js) or, in the sim, any controller.
+// A team that can't play (the opponent bot switched off with P.oppBot, or the teammate on: 2v1 can't swap) has its
+// possession counted as skipped, and the ball goes straight back with the restart that possession would have ended in.
 'use strict';
 
 const RULE_MODES = { off: 'Free play', half: 'Half court', full: 'Full court' };
 const TEAM_NAME = { home: 'You', away: 'Defender' };
-const TEAM_CAN_PLAY = { home: true, away: false };   // can this team carry the ball yet? (away: issue #2)
 const other = t => t === 'home' ? 'away' : 'home';
-const teamOf = who => who === 'def' ? 'away' : 'home';
+// can this team carry the ball? away: in 1v1 with the opponent bot on (the defender's body can't carry it, so it swaps)
+const teamCanPlay = team => team === 'home' || (!!P.oppBot && !P.mateOn && def.on);
+// ROLES: which team is on the ball handler's body. The defender's body is always the other team.
+const roles = { pl: 'home', kit: { home: {}, away: {} } };
+const OFF_KEYS = ['plHeight', 'plWingspan', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
+const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defVertical', 'defBlock'];
+const pickKeys = keys => Object.fromEntries(keys.map(k => [k, P[k]]));
+const teamOf = who => who === 'def' ? other(roles.pl) : roles.pl;
+// Each team's values for both ends: home attacks with your build and defends with your height and wingspan on an
+// average defender's jump and block rating; away defends with the defender's build and attacks with the opponent's
+// player build (P.oppBuild) at the defender's height and wingspan. Called at the start of each game.
+function rolesInit() {
+  rolesSwap('home', true);
+  const ob = (typeof PLAYER_PRESETS !== 'undefined' && PLAYER_PRESETS[P.oppBuild]) || null, avg = DEF_PRESETS.average;
+  roles.kit.home = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defVertical: avg.defVertical, defBlock: avg.defBlock } };
+  const off = pickKeys(OFF_KEYS);
+  if (ob) { for (const k of OFF_KEYS) if (ob[k] !== undefined) off[k] = ob[k]; off.decel = Math.round(off.accel * DEFAULTS.decel / DEFAULTS.accel); }
+  off.plHeight = P.defHeight; off.plWingspan = P.defWingspan;
+  roles.kit.away = { off, def: pickKeys(DEF_KEYS) };
+  // mirror: both teams the same, attacking with your build and defending with the defender's (fair bot-vs-bot tests)
+  if (P.oppBuild === 'mirror') { roles.kit.away.off = pickKeys(OFF_KEYS); roles.kit.home.def = pickKeys(DEF_KEYS); }
+}
+// Put `team` on the ball handler's body: store both teams' current values, load theirs, swap the colours.
+// quiet: no log, and no kit bookkeeping (rolesInit going back to home before it builds new kits).
+function rolesSwap(team, quiet) {
+  if (roles.pl === team) return;
+  const was = roles.pl;
+  if (!quiet) { roles.kit[was].off = pickKeys(OFF_KEYS); roles.kit[team].def = pickKeys(DEF_KEYS); }
+  roles.pl = team;
+  if (!quiet || roles.kit[team].off) Object.assign(P, roles.kit[team].off || {}, roles.kit[was].def || {});
+  if (typeof applyPlayerSize === 'function') applyPlayerSize();
+  const c = body.material.color.clone(); body.material.color.copy(defMat.color); defMat.color.copy(c);
+  def.input = null; stickShot.held = false; stickShot.flick = null; stickShot.t0 = null;
+  if (!quiet) log('RULES', 'Bodies swap: ' + TEAM_NAME[team].toLowerCase() + ' on the ball, ' + TEAM_NAME[was].toLowerCase() + ' defending. ' +
+    P.plHeight.toFixed(2) + ' m attacking (three ' + P.rateThree + ', mid ' + P.rateMid + ', close ' + P.rateClose + '), ' + P.defHeight.toFixed(2) + ' m defending (block ' + P.defBlock + ')');
+}
 // Which basket each team attacks. Half court: both teams play at the east basket (HOOPS[0]).
 const attacks = team => rules.mode === 'half' || team === 'home' ? HOOPS[0] : HOOPS[1];
 
@@ -40,6 +77,8 @@ const scoreText = () => TEAM_NAME.home + ' ' + rules.box.home.pts + ', ' + TEAM_
 function rulesStart() {
   rules.mode = RULE_MODES[P.rulesMode] ? P.rulesMode : 'off';
   rules.on = rules.mode !== 'off';
+  if (roles.pl !== 'home') rolesSwap('home');
+  if (rules.on) rolesInit();
   rules.box = { home: blankBox(), away: blankBox() };
   rules.events = []; rules.restart = null; rules.pf = {}; rules.ft = null; rules.foulShot = null; rules.horn = false; rules.gameHorn = false; rules.reb = false; rules.lastTouch = null; rules.holder = null;
   rulesHud(true);
@@ -57,12 +96,12 @@ function rulesTouch(who) { rules.lastTouch = who; if (who === 'def') def.touchT 
 // A shot left the hand (or a loose ball is dropping at the rim): remember what it would be worth.
 function rulesShotStart(t) {
   if (!rules.on || t.kind === 'test') return;
-  if (rules.phase === 'ft' && rules.ft && t.kind === 'shot') { t.rules = { team: rules.ft.team, ft: true, who: 'you' }; rules.box[rules.ft.team].fta++; return; }
+  if (rules.phase === 'ft' && rules.ft && !rules.restart && t.kind === 'shot') { t.rules = { team: rules.ft.team, ft: true, who: 'you' }; rules.box[rules.ft.team].fta++; return; }
   if (rules.phase !== 'live') return;
   if (t.kind === 'shot') {
     const feet = shotFeet(), three = isThreeSpot(feet, t.h);
-    t.rules = { team: 'home', three, who: 'you', clock: rules.shot };
-    const b = rules.box.home; b.fga++; if (three) b.tpa++;
+    t.rules = { team: roles.pl, three, who: 'you', clock: rules.shot };
+    const b = rules.box[roles.pl]; b.fga++; if (three) b.tpa++;
   } else t.rules = { team: teamOf(rules.lastTouch || 'you'), three: false, who: rules.lastTouch, tip: true };
 }
 // The shot tracker decided make or miss (src/scoring.js).
@@ -82,7 +121,7 @@ function rulesShotEnd(t, made, why) {
     return;
   }
   // a made basket counts for the team attacking that basket
-  const H = t.h, scorer = H === attacks('home') ? 'home' : H === attacks('away') && rules.mode !== 'half' ? 'away' : null;
+  const H = t.h, scorer = rules.mode === 'half' ? (H === HOOPS[0] ? rules.poss : null) : H === attacks('home') ? 'home' : H === attacks('away') ? 'away' : null;
   if (!scorer) { rulesSay('Basket at the west hoop does not count in half court', 'No basket'); return rulesDead(other(rules.poss), 'a basket at the wrong hoop', 'check'); }
   if (rules.mode === 'half' && !rules.cleared && scorer === rules.poss) {
     rules.box[scorer].noBasket++;
@@ -119,7 +158,7 @@ function rulesViolation(kind, detail) {
 // full court an inbound under the basket the other team defends (as after a make there).
 function rulesGive(team, why, spot) {
   const b = rules.box[team];
-  if (!TEAM_CAN_PLAY[team]) {
+  if (!teamCanPlay(team)) {
     b.poss++; b.skipped++; rules.poss = team; rules.defHas = false;
     rulesSay(TEAM_NAME[team] + ' ball after ' + why + ': skipped, the defender can\'t carry the ball yet (issue #2). Back to ' + TEAM_NAME[other(team)].toLowerCase() + '.');
     const H = attacks(team);
@@ -133,6 +172,7 @@ function rulesGive(team, why, spot) {
   if (rules.poss !== team || why === 'the opening possession') b.poss++;
   rules.poss = team; rules.reb = false; rules.rimSinceControl = false; rules.cleared = true; rules.horn = false;
   rules.shot = P.shotClock; rules.shotRunning = true; rules.restart = null; rules.phase = 'live'; rules.defHas = false; rules.foulShot = null;
+  if (roles.pl !== team) rolesSwap(team);
   rulesPlaceYou(at, H, kind);
   rulesSay(kind + ' for ' + TEAM_NAME[team].toLowerCase() + ' after ' + why + ' at ' + at.x.toFixed(1) + ', ' + at.z.toFixed(1) + '. Shot clock ' + (P.shotClock > 0 ? P.shotClock : 'off') + ', game clock ' + clockText(rules.game) + '. ' + scoreText(), kind);
 }
@@ -172,19 +212,24 @@ function rulesGained(who) {
   if (wasReb) { b.dreb++; rulesSay('Defensive rebound, ' + TEAM_NAME[team].toLowerCase() + '.', 'Defensive rebound'); }
   else { b.stl++; rules.box[lost].tov++; rules.box[lost].tovSteal++; rulesSay('Steal by ' + TEAM_NAME[team].toLowerCase() + ' (' + TEAM_NAME[lost].toLowerCase() + ' last had it).', 'Steal'); }
   rules.reb = false; rules.rimSinceControl = false;
-  if (!TEAM_CAN_PLAY[team]) return rulesDead(team, wasReb ? 'a defensive rebound' : 'a steal', null);
+  // the defender's body can't carry the ball: play stops and the team that won it restarts with it (half court: a
+  // check at the top, so the clear is done)
+  if (!teamCanPlay(team) || who === 'def') return rulesDead(team, wasReb ? 'a defensive rebound' : 'a steal', null);
   rules.poss = team; b.poss++; rules.shot = P.shotClock; rules.shotRunning = true;
   if (rules.mode === 'half') { rules.cleared = false; rulesSay(TEAM_NAME[team] + ' must clear the ball behind the arc before scoring'); }
 }
 
 // The defender secures a loose ball within its reach (rules on only). It cannot carry it yet, so this ends the play.
 function rulesDefSecure() {
+  if (reachCanSecure('def')) { log('REACH', 'The defender ' + reachSecured('def')); return true; }   // the hands went up and got it (src/reach.js)
   if (!def.on || !def.grounded || def.ghost || ctl.state !== 'free' || mouse.drag) return false;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return false;   // a shot on its way up: only a block can touch it
   if (simTime - (def.touchT ?? -1e9) < P.defSecureDelay) return false;            // just deflected it: not in its hands yet
   const t = defBody.translation(), b = ballBody.translation();
   const d = Math.hypot(b.x - t.x, b.z - t.z), hgt = b.y - (t.y - FEET);
-  return d <= P.defSecureReach && hgt > 0 && hgt < defReach();
+  const got = d <= P.defSecureReach && hgt > 0 && hgt < defReach();
+  if (got) reaches.def = null;
+  return got;
 }
 // Where the defender goes for a loose ball (rules on): a missed shot off the rim or board, a poke, a stray pass.
 function rulesDefChase() {
@@ -240,7 +285,7 @@ function stepRules(dt) {
   } else if (!mouse.drag && !(track && track.kind === 'test')) {
     const onFloor = b.y - r < 0.03, wall = Math.abs(b.x) > WALL_X - r - 0.03 || Math.abs(b.z) > WALL_Z - r - 0.03;
     if ((onFloor && isOut(b.x, b.z, 0.025)) || wall) {
-      const touched = rules.lastTouch || (rules.poss === 'home' ? 'you' : 'def'), team = teamOf(touched);
+      const touched = rules.lastTouch || (rules.poss === roles.pl ? 'you' : 'def'), team = teamOf(touched);
       if (track) { endShot(false, 'out of bounds'); if (rules.phase !== 'live') return; }
       // a missed shot that goes out is a team rebound for the other side, not a turnover
       if (team === rules.poss && !rules.reb) { rules.box[team].tov++; rules.box[team].tovOut++; }
@@ -270,20 +315,24 @@ function stepRules(dt) {
    FOULS AND FREE THROWS. The fouls themselves are judged from the
    physics in src/fouls.js; this is what the rules make of them.
    ============================================================ */
-const WHO_NAME = { you: 'you', mate: 'the teammate', def: 'the defender' };
+// Bodies are 'you' (the ball handler's body), 'mate' and 'def' (the defender's body). The two 1v1 bodies swap teams
+// each possession (roles), so fouls are counted on the player: 'you' for your team's player, 'def' for the defender's.
+const foulKey = who => who === 'mate' ? 'mate' : teamOf(who) === 'home' ? 'you' : 'def';
+const FOUL_NAME = { you: 'you', mate: 'the teammate', def: 'the defender' };
+const whoName = who => FOUL_NAME[foulKey(who)];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 // A foul: { by, on, kind, offensive, shooting, at } with by/on 'you' | 'mate' | 'def'.
 function rulesFoul(f) {
   const team = teamOf(f.by), vt = teamOf(f.on);
-  if (team === vt) { rulesSay(cap(WHO_NAME[f.by]) + ' and ' + WHO_NAME[f.on] + ' are on the same team: no ' + f.kind + ' foul called'); return; }
-  const b = rules.box[team], n = rules.pf[f.by] = (rules.pf[f.by] || 0) + 1;
+  if (team === vt) { rulesSay(cap(whoName(f.by)) + ' and ' + whoName(f.on) + ' are on the same team: no ' + f.kind + ' foul called'); return; }
+  const key = foulKey(f.by), b = rules.box[team], n = rules.pf[key] = (rules.pf[key] || 0) + 1;
   b.pf++; if (f.offensive) b.pfOff++;
   const bonus = !f.offensive && P.bonusFouls > 0 && b.pf >= P.bonusFouls;
   const label = f.kind === 'charge' ? 'Charge' : f.kind === 'offensive' ? 'Offensive foul' : cap(f.kind) + ' foul';
-  rulesSay(label + ' on ' + WHO_NAME[f.by] + (f.offensive ? '' : ' (fouled: ' + WHO_NAME[f.on] + ')') + ': personal foul ' + n + ', team fouls ' + b.pf + (bonus ? ' (in the bonus)' : '') + '.', label);
+  rulesSay(label + ' on ' + whoName(f.by) + (f.offensive ? '' : ' (fouled: ' + whoName(f.on) + ')') + ': personal foul ' + n + ', team fouls ' + b.pf + (bonus ? ' (in the bonus)' : '') + '.', label);
   if (P.foulOut > 0 && n >= P.foulOut) {
-    b.foulOuts++; rules.pf[f.by] = 0;
-    rulesSay(cap(WHO_NAME[f.by]) + ' fouled out with ' + n + ' fouls. A substitute with the same build comes on.', cap(WHO_NAME[f.by]) + ' fouled out');
+    b.foulOuts++; rules.pf[key] = 0;
+    rulesSay(cap(whoName(f.by)) + ' fouled out with ' + n + ' fouls. A substitute with the same build comes on.', cap(whoName(f.by)) + ' fouled out');
   }
   const spot = rules.mode === 'half' ? 'check' : f.at;
   if (f.offensive) { b.tov++; b.tovFoul++; return rulesDead(vt, 'an offensive foul', spot); }
@@ -333,6 +382,7 @@ function rulesFtEnd(t, made) {
 
 function rulesFinal() {
   rules.phase = 'over'; rules.restart = null;
+  if (roles.pl !== 'home') rolesSwap('home');
   const h = rules.box.home, a = rules.box.away;
   rulesSay('Final: ' + scoreText() + '. You: ' + h.fgm + '/' + h.fga + ' shooting, ' + h.tpm + '/' + h.tpa + ' from three, ' + h.oreb + ' offensive rebounds, ' + h.tov + ' turnovers in ' + h.poss + ' possessions (' + (h.pts / Math.max(1, h.poss)).toFixed(2) + ' points each), ' + h.ftm + '/' + h.fta + ' free throws. Fouls: you ' + h.pf + ', defender ' + a.pf + '.', 'Final ' + h.pts + ' : ' + a.pts);
   rulesHud(true);
@@ -345,7 +395,7 @@ function rulesHud(force) {
   el.style.display = 'flex';
   const sc = P.shotClock > 0 ? Math.ceil(Math.max(0, rules.shot) - 1e-9) : '';
   el.innerHTML = '<b class="' + (rules.poss === 'home' ? 'p' : '') + '">' + TEAM_NAME.home + ' ' + rules.box.home.pts + '</b><span>-</span><b class="' + (rules.poss === 'away' ? 'p' : '') + '">' + rules.box.away.pts + ' ' + TEAM_NAME.away + '</b>' +
-    '<i class="fl">' + rules.box.home.pf + ' F ' + rules.box.away.pf + (P.bonusFouls > 0 && rules.box.away.pf >= P.bonusFouls ? ' · bonus' : '') + '</i>' +
+    '<i class="fl">fouls ' + rules.box.home.pf + '-' + rules.box.away.pf + (P.bonusFouls > 0 && rules.box[other(rules.poss)].pf >= P.bonusFouls ? ' · bonus' : '') + '</i>' +
     (rules.phase === 'ft' && rules.ft ? '<i class="ft">FT ' + Math.min(rules.ft.total, rules.ft.total - rules.ft.left + 1) + '/' + rules.ft.total + '</i>' : '') +
     (rules.phase === 'over' ? '<i>Final</i>' : '<i>' + clockText(rules.game) + '</i>' + (P.shotClock > 0 ? '<i class="sc' + (sc <= 5 ? ' low' : '') + '">' + (rules.shotRunning ? sc : '·') + '</i>' : ''));
 }

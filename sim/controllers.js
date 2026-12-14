@@ -86,7 +86,7 @@ class ScriptedPlayer {
   }
   input(sim) {
     const a = sim.api, R = a.rules, now = a.time(), st = a.ctl.state, inHand = st === 'held' || st === 'dribble';
-    if (R.phase === 'ft') { this.spot = null; return inHand || this.shooter.phase === 'hold' ? this.shooter.input(sim) : NEUTRAL; }   // at the line: shoot it like any shot
+    if (R.phase === 'ft') { this.spot = null; if (R.restart) { this.shooter.phase = 'wait'; return NEUTRAL; } return inHand || this.shooter.phase === 'hold' ? this.shooter.input(sim) : NEUTRAL; }   // at the line: shoot it like any shot
     if (R.phase !== 'live') { this.spot = null; this.shooter.phase = 'wait'; return NEUTRAL; }
     if (this.shooter.phase === 'hold' || this.shooter.phase === 'released' || (this.shooter.phase === 'settle' && inHand)) return this.shooter.input(sim);
     if (st === 'mate') { if (now > this.callT) { this.callT = now + 1; return { ...NEUTRAL, pass: true }; } return NEUTRAL; }
@@ -124,4 +124,13 @@ class ScriptedPlayer {
   }
 }
 
-module.exports = { ScriptedController, ScriptedShooter, ScriptedPlayer, NEUTRAL };
+// A 1v1 bot (src/bot.js): the game's own Bot, run inside the game, so the browser's opponent and the sim's bots are
+// one piece of code. It attacks when its team has the ball and defends (through the pad, Cross to jump) when not.
+//   name, timingSd (s), react (s), style ('balanced', 'gunner', 'slasher'): see src/bot.js
+class BotController {
+  constructor(opts = {}) { this.opts = opts; this.bot = null; this.defends = opts.defends !== false; }
+  attach(sim) { this.bot = sim.api.makeBot(this.opts); }
+  input(sim, role) { return role === 'defence' ? this.bot.defence() : this.bot.offence(); }
+}
+
+module.exports = { ScriptedController, ScriptedShooter, ScriptedPlayer, BotController, NEUTRAL };
