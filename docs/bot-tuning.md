@@ -144,7 +144,7 @@ Export confirmed each profile in 96 fresh games against the hand-tuned bots (net
 
 | Profile | Hand-tuned | Tuned | Shot mix (rim / mid / three) |
 |---|---|---|---|
-| Balanced (new) | +8.1 | +10.8 | 41 / 17 / 42% |
+| Balanced (not shipped, see below) | +8.1 | +10.8 | 41 / 17 / 42% |
 | Gunner | -23.1 | +24.7 | 29 / 14 / 57% |
 | Slasher | +16.5 | +26.6 | 58 / 11 / 31% |
 
@@ -152,4 +152,4 @@ What the tuner could not fix: forced pick-ups stay at 30 to 40% of possessions a
 for every profile, hand-tuned included. These are game and handling effects, not bot values, and they are most of every
 profile's remaining realism penalty. In a mirror match (the profile against itself, half court) the new balanced
 profile takes 44% of its shots at the rim and 45% of those are blocked (0.93 points per possession against the
-hand-tuned 1.03): it learned to beat the hand-tuned bot, not itself. It is exported but is not the default.
+hand-tuned 1.03), but only against itself: balanced against gunner, slasher or the hand-tuned bot blocks about 4 to 6% of shots. No bug in shared state (checked); cause not found, so balanced was left out of `botprofiles.js` and the hand-tuned balanced stays.
