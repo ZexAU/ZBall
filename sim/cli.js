@@ -23,7 +23,7 @@
 //   --home-profile P   with --rules: the home bot plays a tuned style from src/botprofiles.js (balanced, gunner, slasher)
 //   --away-profile P   the same for the away bot
 //   --home-iq Q        with --rules: the home bot's basketball IQ (src/botiq.js): 0-100, a level (rookie, pro, allstar,
-//                      superstar, hof), or traits, e.g. overall=60,shotIQ=95 (default 100)
+//                      superstar, hof), or traits, e.g. overall=60,selfKnowledge=95 (default 100)
 //   --away-iq Q        the same for the away bot
 //   --set key=value    any tuning value, as in the panel (repeat for more), e.g. --set rateThree=60
 //   --out FILE         write the summary: .json (summary and every match's totals) or .csv (one row per zone)
@@ -38,7 +38,7 @@ const { runInWorkers } = require('./pool');
 const { runMatch, readout, mergeSums, mergeBox, boxText, ZONES } = require('./match');
 const { openRun } = require('../tools/stats/store');
 
-// An IQ spec from the command line: 60, allstar, or overall=60,shotIQ=95
+// An IQ spec from the command line: 60, allstar, or overall=60,selfKnowledge=95
 function parseIq(v) {
   if (v === undefined) throw new Error('--home-iq / --away-iq need a value');
   if (!v.includes('=')) return isNaN(Number(v)) ? v : Number(v);

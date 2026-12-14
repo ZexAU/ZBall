@@ -181,7 +181,7 @@ class Bot {
       // either crashes or gets back. A smart shooter crashes short shots and gets back after long ones, and crashes to
       // where the rebound is likely to land: long shots bounce long, angled ones to the weak side. A low-IQ one crashes
       // at its usual rate, straight at the rim.
-      const iq = this.iq, sk = 1 - iq.g.reads, H = tr.h;
+      const iq = this.iq, sk = 1 - iq.g.flightRead, sp = 1 - iq.g.reboundPosition, H = tr.h;
       if (this.crashT !== tr) {
         this.crashT = tr;
         const dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
@@ -189,7 +189,7 @@ class Bot {
         this.crashing = Math.random() < rate;
         this.flightGo = tr.t0 + this.react + P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag();
         // the likely rebound: about 0.4 of the shot's distance out (1.5 to 3.5 m), mirrored toward the weak side
-        const wl = Math.hypot(ux, uz * 0.6) || 1, far = Math.max(1.5, Math.min(3.5, 0.4 * d)), k = sk * P.iqCrashRead;
+        const wl = Math.hypot(ux, uz * 0.6) || 1, far = Math.max(1.5, Math.min(3.5, 0.4 * d)), k = sp * P.iqCrashRead;
         const rx = ux / wl * far, rz = -uz * 0.6 / wl * far, nx = ux * Math.min(d, this.crash), nz = uz * Math.min(d, this.crash);
         this.crashTo = { x: H.x + nx + (rx - nx) * k, z: H.z + nz + (rz - nz) * k };
         // getting back: half court, to the top of the key area; full court, to just past half court toward its own end
@@ -282,7 +282,7 @@ class Bot {
   decide(V) {
     const w = this.w, K = this.k, iq = this.iq, clock = rules.on && P.shotClock > 0 ? rules.shot : 24, cleared = !rules.on || rules.mode !== 'half' || rules.cleared;
     const opts = [];
-    if (!this._iqSaid) { this._iqSaid = true; if (iq.g.shotIQ > 0) log('BOT', this.name + ': ' + iq.selfText(shooterRatings(pl))); }
+    if (!this._iqSaid) { this._iqSaid = true; if (iq.g.selfKnowledge > 0) log('BOT', this.name + ': ' + iq.selfText(shooterRatings(pl))); }
     const c = iq.contest(this.contestHere(V, this.closeout(V))), sv = this.shotValue(V.dRim, V.three, c);
     const feel = clock / iq.clockScale(), urgency = feel < K.urgentClock ? K.urgentBonus : feel < K.lateClock ? K.lateBonus : 0;   // low clock IQ feels the clock late
     const settled = V.speed < K.moveSpeed || V.dRim < P.layupRange ? 1 : K.moveShot;             // a shot on the move is harder to set up
