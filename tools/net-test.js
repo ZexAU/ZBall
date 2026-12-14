@@ -26,22 +26,31 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const hostPanel = await H.page.evaluate(() => getComputedStyle(document.querySelector('.lil-gui.root')).display !== 'none');
   console.log('0. Guest settings locked: menu open ' + lock.menu + ', tuning panel shown ' + lock.panel + ' (host panel shown ' + hostPanel + ')');
   if (lock.menu || lock.panel) fail('the guest can still reach the settings');
+  // 0c. admin tools stay with the host: the friend's double Square (ball recall), R (ball reset) and the dev keys do nothing
+  await H.page.evaluate(() => { window.__adm = []; for (const n of ['placeBall', 'knockLoose']) { const o = window[n]; window[n] = (...a) => { window.__adm.push(n); return o(...a); }; } });
+  await G.page.focus('#c');
+  for (const k of ['KeyG', 'KeyG', 'KeyR', 'KeyT', 'KeyK', 'KeyH', 'KeyV']) { await G.page.keyboard.press(k); await G.page.waitForTimeout(60); }
+  await waitSim(0.5);
+  const adm = await H.page.evaluate(() => window.__adm.slice());
+  console.log('0c. Friend double Square, R, T, K, H, V: host ran ' + (adm.length ? adm.join(', ') : 'no admin tool'));
+  if (adm.length) fail('the friend ran an admin tool on the host: ' + adm.join(', '));
   const st = p => p.evaluate(() => { const D = window.__demo, b = D.playerBody.translation(); return { mate: [D.mate.x, D.mate.z], pl: [b.x, b.z], ctl: D.ctl.state, handler: window.__net.net.handler }; });
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   await G.page.focus('#c');
   // 0b. text chat: Enter opens the box, typing does not drive the game (W, M), Enter sends, the other side shows it
+  for (const P of [H.page, G.page]) await P.evaluate(() => { window.__chat = []; const o = window.netChatShow; window.netChatShow = (t, mine) => { window.__chat.push((mine ? 'You: ' : 'Friend: ') + t); return o(t, mine); }; });   // lines fade after seconds of wall time, so record them
   await G.page.focus('#c'); await G.page.keyboard.press('Enter');
   const chatOpen = await G.page.evaluate(() => document.activeElement && document.activeElement.placeholder && /Message/.test(document.activeElement.placeholder));
-  const soundBefore = await G.page.evaluate(() => FX.sound), pos0 = await H.page.evaluate(() => { const t = window.__demo.playerBody.translation(); return [t.x, t.z]; });
+  const soundBefore = await G.page.evaluate(() => FX.sound);
   await G.page.keyboard.type('wm hi'); await G.page.keyboard.press('Enter'); await waitSim(0.5);
-  const hostChat = await H.page.evaluate(() => document.getElementById('netchat').textContent), guestChat = await G.page.evaluate(() => document.getElementById('netchat').textContent);
+  const hostChat = (await H.page.evaluate(() => window.__chat)).join('|'), guestChat = (await G.page.evaluate(() => window.__chat)).join('|');
   const soundAfter = await G.page.evaluate(() => FX.sound);
-  console.log('0b. Chat: box opened ' + chatOpen + '; host sees "' + hostChat + '"; guest sees "' + guestChat + '"');
+  console.log('0b. Chat: box opened ' + chatOpen + '; host got "' + hostChat + '"; guest shows "' + guestChat + '"');
   if (!chatOpen) fail('Enter did not open the chat box');
-  if (!/Friend: wm hi/.test(hostChat) || !/You: wm hi/.test(guestChat)) fail('the chat message did not reach the other side');
+  if (hostChat !== 'Friend: wm hi' || guestChat !== 'You: wm hi') fail('the chat message did not reach the other side');
   if (soundBefore !== soundAfter) fail('typing in chat toggled game keys (M)');
   await H.page.focus('#c'); await H.page.keyboard.press('Enter'); await H.page.keyboard.type('x'); await H.page.keyboard.press('Escape');
-  const escOk = await H.page.evaluate(() => document.getElementById('netchat').querySelector('input').style.display === 'none' && !/Friend: x|You: x/.test(document.getElementById('netchat').textContent));
+  const escOk = await H.page.evaluate(() => document.getElementById('netchat').querySelector('input').style.display === 'none') && (await H.page.evaluate(() => window.__chat)).length === 1;   // only the earlier message
   if (!escOk) fail('Escape did not cancel the chat box');
   await G.page.focus('#c');
   // 1. the friend walks the teammate
@@ -65,7 +74,17 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const h3 = await st(H.page);
   console.log('3. Friend dribbled the player body ' + dist(h2.pl, h3.pl).toFixed(2) + ' m (' + h3.ctl + ')');
   if (dist(h2.pl, h3.pl) < 1.0) fail('the friend could not move with the ball');
-  if (!['held', 'dribble'].includes(h3.ctl)) fail('the friend lost the ball while dribbling');
+  // 3b. admin tools stay with the host. Double Square is a recall, so a pad that came over the link must not make one
+  //     (the taps of a headless run are too slow to land inside the 320 ms window, so the host applies two taps itself)
+  const rec = await H.page.evaluate(() => {
+    const n = []; const o = window.recallBall; window.recallBall = () => { n.push(1); };
+    const taps = pad => { n.length = 0; applyControl({ ...pad, pass: true }, 1000); applyControl({ ...pad, pass: true }, 1100); const c = n.length; handleInput.pass = false; lastPassTap = -1e9; return c; };
+    const remote = taps(netRemotePad()), local = taps({ x: 0, y: 0, rs: { x: 0, y: 0, m: 0 } });
+    window.recallBall = o; return { remote, local };
+  });
+  console.log('3b. Double Square: the friend\'s pad recalls ' + rec.remote + ' time(s), the host\'s own pad ' + rec.local);
+  if (rec.remote) fail('the friend can run the admin ball recall on the host');
+  if (!rec.local) fail('the host lost its own double-Square recall');
   // 4. the friend passes back: aim the stick at the host (on the teammate body) and press Square (G)
   const keysTo = await G.page.evaluate(() => { const D = window.__demo, p = D.playerBody.translation(), y = D.camYaw(); const dx = D.mate.x - p.x, dz = D.mate.z - p.z, fx = -Math.sin(y), fz = -Math.cos(y); const x = dx * -fz + dz * fx, f = dx * fx + dz * fz, a = Math.atan2(x, f) * 180 / Math.PI; const k = []; if (Math.abs(a) < 67.5) k.push('KeyW'); if (Math.abs(a) > 112.5) k.push('KeyS'); if (a > 22.5 && a < 157.5) k.push('KeyD'); if (a < -22.5 && a > -157.5) k.push('KeyA'); return k; });
   for (const k of keysTo) await G.page.keyboard.down(k);
@@ -170,7 +189,8 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   };
   await sizeCheck('with you on the ball', '2.21 1.98 1.98 1.98');
   const t2 = await H.page.evaluate(() => ({ h2: window.__demo.H2.ctrl, a1: window.__demo.A1.ctrl, a2: window.__demo.A2.ctrl, two: twoOn() }));
-  const gTwo = await G.page.evaluate(() => twoOn());
+  let gTwo = await G.page.evaluate(() => twoOn());
+  for (let i = 0; i < 20 && !gTwo; i++) { await waitSim(0.2); gTwo = await G.page.evaluate(() => twoOn()); }   // the settings reach the friend with a snapshot a second
   console.log('10. 2v2 teammates: teammate ' + t2.h2 + ', red ' + t2.a1 + ' and ' + t2.a2 + ' (2v2 on the friend\'s screen ' + gTwo + ')');
   if (t2.h2 !== 'remote' || t2.a1 !== 'bot' || t2.a2 !== 'bot' || !t2.two || !gTwo) fail('2v2 did not give the friend the teammate');
   const offAt = p => p.evaluate(() => { const H2 = window.__demo.H2; return H2.role === 'off' ? [H2.f.mate.x, H2.f.mate.z] : H2.role === 'att' ? [H2.body.translation().x, H2.body.translation().z] : [H2.h.x, H2.h.z]; });

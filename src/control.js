@@ -39,8 +39,8 @@ function applyControl(inp, now) {
   else if (stickShot.held && rs.m < 0.25) { stickShot.held = false; }
   if (inp.pass) {
     // double-tap Square (G): recall the ball to your feet, like right-clicking yourself. The first tap still passes/calls.
-    if (now - lastPassTap < 320) { lastPassTap = -1e9; recallBall(); }
-    else { lastPassTap = now; handleInput.pass = true; }
+    if (now - lastPassTap < 320 && !inp.noRecall) { lastPassTap = -1e9; recallBall(); }
+    else { lastPassTap = inp.noRecall ? -1e9 : now; handleInput.pass = true; }
   }
   if (inp.lob) handleInput.lob = true;
   if (inp.bounce) handleInput.bounce = true;
