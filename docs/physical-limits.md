@@ -1,6 +1,6 @@
 # Physical limits by height (proposal, for CJ to approve)
 
-Status: **proposal, direction chosen by CJ (14 Dec, section 4a, revised that evening); nothing in the game changes yet.** Issue: tied to #187 (tuning extremes). Numbers come from
+Status: **direction chosen by CJ (14 Dec, section 4a). Built (#238, first step): the speed and vertical restretch, the height ceilings for both, `src/limits.js`, `npm run check:limits`. Not built: the advanced view, the Real limits indicator, quickness and strength ceilings, the re-price.** Issue: tied to #187 (tuning extremes). Numbers come from
 `data/reference/physical-limits.json` (each with a source id in `sources.json`); every table below is printed by
 `node tools/physical-limits.js`, which reads that file and the presets in `src/menu.js` and `src/panel.js`, so a change to
 either shows up by re-running it. Anything I made up is marked **authored**.
