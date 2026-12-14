@@ -253,6 +253,7 @@ const DEFAULTS = {
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
+  iqTiming: 1.8,        // a composure-0 bot's shot timing spread is (1 + this) times its rating's (Rookie, IQ 25: 2.35x, about 70 ms against 30)
   iqEgo: 20,            // rating points a shot-IQ-0 bot overrates its own shooting by (scales down with shot IQ)
   iqSelfSpread: 10,     // rating points of random error in a shot-IQ-0 bot's belief about each of its ratings (drawn once per bot)
   iqForce: 1,           // how much a shot-IQ-100 bot drops the bonus for the shot it planned as the contest rises (0: forces it like a shot-IQ-0 bot)

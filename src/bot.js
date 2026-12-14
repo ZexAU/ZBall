@@ -224,7 +224,7 @@ class Bot {
     // what it believes about its own shooting (IQ: low shot IQ overrates itself)
     const R = shooterRelease(pl), rt = this.iq.ratings(shooterRatings(pl));
     const ch = makeChance({ dist, three, ratings: rt, contest: c, meter: { result: 'green' } }, P).p;
-    const sd = Math.max(0.005, this.iq.timingSd(this.timingSd)), half = (R.size * R.fill) / 2, pGreen = botErf(half / (sd * Math.SQRT2));
+    const sd = Math.max(0.005, this.iq.timingSd(this.iq.execSd(this.timingSd))), half = (R.size * R.fill) / 2, pGreen = botErf(half / (sd * Math.SQRT2));
     // off the green: how far off on average (a normal's tail beyond the green's edge), as the meter grades it
     const bad = Math.min(1, Math.max(0.02, (0.8 * sd + 0.4 * sd - half * 0.5) / (P.meterFalloff * R.fill)));
     const off = makeChance({ dist, three, ratings: rt, contest: c, meter: { result: 'late', bad } }, P).p;
@@ -366,7 +366,7 @@ class Bot {
   // The shot: hold the right stick for the green's centre plus the timing error. A finish is a short tap while driving.
   startShot(V, dunk) {
     const R = shooterRelease(pl), finish = dunk || (P.finishOn && V.dRim <= P.layupRange && V.closing >= P.layupMinClosing);
-    const target = R.fill * R.at, hold = finish ? P.flickWindow + 0.05 : Math.max(0.05, target + botGauss() * this.timingSd);
+    const target = R.fill * R.at, hold = finish ? P.flickWindow + 0.05 : Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));   // composure (IQ) widens the spread
     const mv = finish ? botStick(V.ux, V.uz) : { x: 0, y: 0 };
     this.shot = { t0: simTime, hold, sprint: dunk, x: mv.x, y: mv.y };
     log('BOT', this.name + ': ' + (dunk ? 'dunk' : finish ? 'layup' : (V.three ? 'three' : 'two') + ' from ' + V.dRim.toFixed(1) + ' m, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)'));
@@ -387,7 +387,7 @@ class Bot {
     if (!(this.ftAt > 0)) this.ftAt = now + 0.6;
     if (now < this.ftAt) return BOT_NEUTRAL;
     this.ftAt = -1;
-    const R = shooterRelease(pl), target = R.fill * R.at, hold = Math.max(0.05, target + botGauss() * this.timingSd);
+    const R = shooterRelease(pl), target = R.fill * R.at, hold = Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));
     this.shot = { t0: now, hold, sprint: false, x: 0, y: 0 };
     log('BOT', this.name + ': free throw, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)');
     return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 } };
