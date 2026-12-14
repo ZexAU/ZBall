@@ -80,7 +80,7 @@ function rulesStart() {
   rules.on = rules.mode !== 'off';
   if (roles.pl !== 'home') rolesSwap('home');
   if (rules.on) rolesInit();
-  rules.box = { home: blankBox(), away: blankBox() };
+  rules.box = { home: blankBox(), away: blankBox() }; statsNewGame();
   rules.events = []; rules.restart = null; rules.pf = {}; rules.ft = null; rules.foulShot = null; rules.horn = false; rules.gameHorn = false; rules.reb = false; rules.lastTouch = null; rules.holder = null;
   rulesHud(true);
   if (!rules.on) { rules.phase = 'off'; log('RULES', 'Free play: no rules, clocks or possessions'); return; }
@@ -162,7 +162,7 @@ function rulesViolation(kind, detail) {
 function rulesGive(team, why, spot) {
   const b = rules.box[team];
   if (!teamCanPlay(team)) {
-    b.poss++; b.skipped++; rules.poss = team; rules.defHas = false;
+    b.poss++; b.skipped++; rules.poss = team; rules.defHas = false; statsPoss(team, why, true);
     rulesSay(TEAM_NAME[team] + ' ball after ' + why + ': skipped, the defender can\'t carry the ball yet (issue #2). Back to ' + TEAM_NAME[other(team)].toLowerCase() + '.');
     const H = attacks(team);
     return rulesGive(other(team), 'their skipped possession', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 });
@@ -172,7 +172,7 @@ function rulesGive(team, why, spot) {
   if (half || spot === 'check' || !spot) { at = { x: H.x - H.s * 7.6, z: 0 }; kind = half ? 'Check ball at the top' : 'Inbound'; }
   else { at = { x: Math.max(-COURT_X + 0.5, Math.min(COURT_X - 0.5, spot.x)), z: Math.max(-COURT_Z + 0.5, Math.min(COURT_Z - 0.5, spot.z)) }; kind = 'Inbound'; }
   if (!half && !spot) at = { x: -H.x + H.s * 0.9, z: 1.2 };   // full court, no spot: from under the basket you defend
-  if (rules.poss !== team || why === 'the opening possession') b.poss++;
+  if (rules.poss !== team || why === 'the opening possession') { b.poss++; statsPoss(team, why); }
   rules.poss = team; rules.reb = false; rules.rimSinceControl = false; rules.cleared = true; rules.horn = false;
   rules.shot = P.shotClock; rules.shotRunning = true; rules.restart = null; rules.phase = 'live'; rules.defHas = false; rules.foulShot = null;
   if (roles.pl !== team) rolesSwap(team);
@@ -224,7 +224,7 @@ function rulesGained(who) {
   // a team that can't attack (no bot for it): play stops and it restarts with the ball (half court: a check at the top,
   // so the clear is done). The defender holds the ball until then.
   if (!teamCanPlay(team)) { if (who === 'def') rules.defHas = true; return rulesDead(team, wasReb ? 'a defensive rebound' : 'a steal', null); }
-  rules.poss = team; b.poss++; rules.shot = P.shotClock; rules.shotRunning = true;
+  rules.poss = team; b.poss++; statsPoss(team, wasReb ? 'a defensive rebound' : 'a steal'); rules.shot = P.shotClock; rules.shotRunning = true;
   if (rules.mode === 'half') { rules.cleared = false; rulesSay(TEAM_NAME[team] + ' must clear the ball behind the arc before scoring'); }
   if (who === 'def' || who === 'help') rulesTakeOver(team, wasReb ? 'defensive rebound' : 'steal', who === 'help' ? CTX.help : CTX.dfn);
 }
@@ -429,6 +429,7 @@ function rulesFinal() {
   const h = rules.box.home, a = rules.box.away;
   rulesSay('Final: ' + scoreText() + '. You: ' + h.fgm + '/' + h.fga + ' shooting, ' + h.tpm + '/' + h.tpa + ' from three, ' + h.oreb + ' offensive rebounds, ' + h.tov + ' turnovers in ' + h.poss + ' possessions (' + (h.pts / Math.max(1, h.poss)).toFixed(2) + ' points each), ' + h.ftm + '/' + h.fta + ' free throws. Fouls: you ' + h.pf + ', defender ' + a.pf + '.', 'Final ' + h.pts + ' : ' + a.pts);
   rulesHud(true);
+  statsGameOver();   // the browser keeps the game for the Stats screen (src/stats.js)
 }
 
 // The scoreboard at the top of the screen.

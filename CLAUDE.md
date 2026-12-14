@@ -8,6 +8,8 @@
   (`ponder`, `backlog`, `in progress`, `on hold`). Index: issue #82. Follow `CONTRIBUTING.md`: search
   before filing, file every new ponder or follow-up as an issue, move what you start to `in progress`,
   and close it from the PR with `Closes #N`.
+- **Stats (docs/stats.md):** every game is recorded by `src/stats.js`, which only reads the game (no `Math.random`, no `log`). A new stat
+  goes in the record and gets a line in `MEASURES` in `src/statsdash.js`; a new tool that plays games saves them with `tools/stats/store.js`.
 - **Republishing the play link** (https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA): republish with
   `publish_files` from up-to-date main (`git fetch origin main` first), sending `index.html`, `css/style.css` and
   every `src/*.js` at their repo paths, in `replace` mode. Never publish the single-file online build
