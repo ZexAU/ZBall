@@ -92,7 +92,7 @@ function drawHelp(a) {
   if (p.skel.g.visible) {
     const W = (p.kit.def && p.kit.def.defWingspan) || PL_REF.w;
     const hands = { L: null, R: null };
-    skelDraw(p.skel, skelPose({ x, feetY: 0, z, yaw, H, W, vx: h.vx, vz: h.vz, air: false, crouch: 0.25, gait: p.skel.gait, hands, anim: null }));
+    skelDraw(p.skel, skelPose({ x, feetY: 0, z, yaw, H, W, vx: h.vx, vz: h.vz, air: false, crouch: 0.25, gait: p.skel.gait, hands, anim: animPose('help') }));
     skelGait(p.skel, x, z, H);
   }
 }
