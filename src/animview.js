@@ -28,7 +28,7 @@ const AV_NEUTRAL = BOT_NEUTRAL;
 const AV = {
   idx: 0, speed: 0.5, paused: false, loop: true, cam: 'side', zoom: 1, step: 0,
   gen: null, pad: AV_NEUTRAL, endAt: 0, runs: 0, cp: null, hd: 0, orbit: 0, saved: null,
-  registered: [], bot: null, el: null, info: false, pin: false, t0: 0, logT0: 0, frames: 0
+  registered: [], bot: null, el: null, info: false, pin: false, azOff: 0, elOff: 0, body: null, t0: 0, logT0: 0, frames: 0
 };
 const AV_SPEEDS = [0.1, 0.25, 0.5, 1];
 const AV_CAMS = [['game', 'Game'], ['side', 'Side'], ['front', 'Front'], ['back', 'Back'], ['three', '3/4'], ['top', 'Top'], ['orbit', 'Orbit']];
@@ -253,15 +253,28 @@ AV.bot = { name: 'Animation viewer', reset() {}, defence() { return AV_NEUTRAL; 
   return r.value || AV_NEUTRAL;
 } };
 
+// THE STANDARD BODY. Every player in the viewer (you, the teammate, the defender) is the reference build every other build is
+// made from (the balanced preset, 1.9 m), whatever My Player is, so a move is judged on the same body and nothing clips.
+// Your own values are put back on exit.
+function avStandardBody() {
+  const keys = [...BUILD_KEYS, ...DEF_KEYS, 'oppBuild'];
+  AV.body = Object.fromEntries(keys.map(k => [k, P[k]]));
+  const b = PLAYER_PRESETS.balanced;
+  for (const n of PLAYER_KEYS) P[n] = b[n];
+  setQuick(b.accel); P.rateRebound = 75;
+  Object.assign(P, { oppBuild: 'balanced', defPreset: 'custom', defHeight: b.plHeight, defWingspan: b.plWingspan, defWeight: b.plWeight, defStrength: b.rateStrength, defVertical: kitVertical(b), defBlock: b.rateBlock, defPerim: b.ratePerim, defRebound: 75 });
+  rolesInit(); applyPlayerSize();
+}
+function avRestoreBody() { if (!AV.body) return; Object.assign(P, AV.body); AV.body = null; rolesInit(); applyPlayerSize(); }
 function animViewOpen() {
   if (animView.open) return;
   if (watch.on) watchSet(false, true);
   if (typeof twoOn === 'function' && twoOn()) { P.teamSize = 1; teamSizeSet(1); }
   AV.saved = { ctrl: H1.ctrl, bot: H1.bot, shotClock: P.shotClock, foulsOn: P.foulsOn };
-  P.shotClock = 0; P.foulsOn = false;   // a scenario is not a game: no shot clock, no whistles (a bump in a box-out stays a bump)
+  avStandardBody(); P.shotClock = 0; P.foulsOn = false;   // a scenario is not a game: no shot clock, no whistles (a bump in a box-out stays a bump)
   mateSetOn(false, true); P.rulesMode = 'off'; defSetOn(false, true); rulesStart();
   H1.ctrl = 'bot'; H1.bot = AV.bot;
-  animView.open = true; AV.paused = false; AV.step = 0; AV.cp = null;
+  animView.open = true; AV.azOff = AV.elOff = 0; AV.paused = false; AV.step = 0; AV.cp = null;
   avBuild(); avBegin(); avRender();
   log('ANIMVIEW', 'Opened');
 }
@@ -269,6 +282,7 @@ function animViewClose() {
   if (!animView.open) return;
   animView.open = false; AV.gen = null;
   H1.ctrl = AV.saved ? AV.saved.ctrl : 'pad'; H1.bot = AV.saved ? AV.saved.bot : null; A1.botDefends = false;
+  avRestoreBody();
   if (AV.saved) { P.shotClock = AV.saved.shotClock; P.foulsOn = AV.saved.foulsOn; }
   AV.pin = false; mateSetOn(false, true); P.rulesMode = 'off'; rulesStart();
   defSetOn(false, true); cancelAnimationFrame(AV.raf);
@@ -302,10 +316,11 @@ function animViewCam(dt) {
   AV.cp.x += (tx - AV.cp.x) * k; AV.cp.z += (tz - AV.cp.z) * k;
   let dh = yaw - AV.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); AV.hd += dh * (1 - Math.exp(-3 * dt));
   AV.orbit += dt * 0.5;
+  if (AV.cam === 'game' && (AV.azOff || AV.elOff)) AV.cam = 'three';   // orbiting leaves the game camera
   const c = AV.cam; if (c === 'game') return null;
-  let az = AV.hd, el = 12, dist = 5.5;
+  let az = AV.hd + AV.azOff, el = 12, dist = 5.5;
   if (c === 'side') az += Math.PI / 2; else if (c === 'back') az += Math.PI; else if (c === 'three') { az += Math.PI / 4; el = 18; } else if (c === 'top') { el = 82; dist = 8; } else if (c === 'orbit') { az = AV.orbit; el = 16; dist = 6; }
-  dist *= AV.zoom;
+  el = Math.max(3, Math.min(85, el + AV.elOff)); dist *= AV.zoom;
   const e = el * Math.PI / 180;
   persp.position.set(AV.cp.x + Math.sin(az) * Math.cos(e) * dist, 1.0 + Math.sin(e) * dist, AV.cp.z + Math.cos(az) * Math.cos(e) * dist);
   persp.lookAt(AV.cp.x, 1.0, AV.cp.z);
@@ -320,11 +335,17 @@ function avBuild() {
   el.addEventListener('click', e => {
     const t = e.target.closest ? e.target.closest('[data-a]') : null; if (!t) return;
     const a = t.dataset.a, v = t.dataset.v;
-    if (a === 'item') { AV.idx = +v; avBegin(); } else if (a === 'cam') AV.cam = v; else if (a === 'speed') AV.speed = +v;
+    if (a === 'item') { AV.idx = +v; avBegin(); } else if (a === 'cam') { AV.cam = v; AV.azOff = AV.elOff = 0; } else if (a === 'speed') AV.speed = +v;
     else if (a === 'pause') AV.paused = !AV.paused; else if (a === 'step') avStepOnce(); else if (a === 'loop') AV.loop = !AV.loop; else if (a === 'info') AV.info = !AV.info;
     else if (a === 'restart') avBegin(); else if (a === 'exit') return animViewClose();
     avRender();
   });
+  // right-click and drag orbits the camera (the right stick does the same on the pad)
+  let drag = null;
+  addEventListener('contextmenu', e => { if (animView.open) e.preventDefault(); }, true);
+  addEventListener('mousedown', e => { if (!animView.open || e.button !== 2) return; drag = { x: e.clientX, y: e.clientY }; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  addEventListener('mousemove', e => { if (!drag || !animView.open) return; AV.azOff -= (e.clientX - drag.x) * 0.008; AV.elOff += (e.clientY - drag.y) * 0.3; drag = { x: e.clientX, y: e.clientY }; }, true);
+  addEventListener('mouseup', e => { if (e.button === 2) drag = null; }, true);
   addEventListener('wheel', e => { if (!animView.open) return; AV.zoom = Math.max(0.35, Math.min(2.5, AV.zoom * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
   document.body.classList.add('av-on'); AV.raf = requestAnimationFrame(avPoll);
 }
@@ -393,7 +414,7 @@ if (typeof addEventListener === 'function') {
     if (!e.repeat || k === 'up' || k === 'down') avKey(k);
   }, true);
 }
-// the pad: d-pad up/down the list, left/right speed, L1/R1 camera, Square pause, Triangle step, Cross restart, Select loop, Options readout, Circle exit
+// the pad: d-pad up/down the list, left/right speed, L1/R1 camera, Square pause, Triangle step, Cross restart, Select loop, Options readout, right stick orbits the camera, Circle exit
 const AV_PAD = { restart: 0, exit: 1, pause: 2, step: 3, camL: 4, camR: 5, loop: 8, info: 9, up: 12, down: 13, slower: 14, faster: 15 };
 const avPrev = {}; let avHeld = { dir: null, next: 0 };
 function avPoll() {
@@ -401,6 +422,10 @@ function avPoll() {
   AV.raf = requestAnimationFrame(avPoll);
   avReadout();
   const g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(x => x && x.connected); if (!g) return;
+  const now0 = performance.now(), dt = Math.min(0.1, (now0 - (avPoll.t || now0)) / 1000); avPoll.t = now0;
+  const rx = g.axes[2] || 0, ry = g.axes[3] || 0;   // the right stick orbits the camera
+  if (Math.abs(rx) > 0.2) AV.azOff -= rx * dt * 2.2;
+  if (Math.abs(ry) > 0.2) AV.elOff += ry * dt * 45;
   const down = {}; for (const n in AV_PAD) { const b = g.buttons[AV_PAD[n]]; down[n] = !!(b && b.pressed); }
   const ay = g.axes[1] || 0, ax = g.axes[0] || 0;
   if (Math.abs(ay) > Math.abs(ax)) { if (ay < -0.55) down.up = true; if (ay > 0.55) down.down = true; } else { if (ax < -0.55) down.slower = true; if (ax > 0.55) down.faster = true; }
