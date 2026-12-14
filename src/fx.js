@@ -33,7 +33,7 @@ function fxShotEnd(t, made, type, why) {
 }
 
 /* ============================================================
-   SOUND: every effect is synthesized at play time, no samples.
+   SOUND: every effect is synthesized at play time, except the net swish, a short recorded sample bundled as base64 (src/swishdata.js) with the synthesized swish as fallback.
    ============================================================ */
 const fxA = { ctx: null, master: null, sfx: null, verb: null, crowdG: null, crowdF: null, noise: null, claps: null, crowdLevel: 0 };
 
@@ -91,6 +91,11 @@ function fxAudioStart() {
   fxA.verb = ctx.createGain(); fxA.verb.gain.value = 0.22; fxA.verb.connect(verb); verb.connect(fxA.master);
   fxA.noise = fxNoiseBuffer(ctx, 2, false);
   fxA.claps = fxClapBuffer(ctx);
+  try {
+    const bin = atob(FX_SWISH_MP3), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const done = b => { fxA.swish = b; };
+    const pr = ctx.decodeAudioData(u8.buffer, done, () => {}); if (pr && pr.catch) pr.catch(() => {});
+  } catch (e) {}
   // crowd bed, always running, its level set by fxCrowdTick
   const src = ctx.createBufferSource(); src.buffer = fxCrowdBuffer(ctx); src.loop = true;
   fxA.crowdF = ctx.createBiquadFilter(); fxA.crowdF.type = 'bandpass'; fxA.crowdF.frequency.value = 650; fxA.crowdF.Q.value = 0.5;
@@ -161,7 +166,11 @@ const SND = {
   },
   // the net: a falling breath of noise, then the strings settling
   swish(lv, pan) {
-    const t = fxA.ctx.currentTime, o = fxOut(pan, 0.8);
+    const t = fxA.ctx.currentTime, o = fxOut(pan, 0.4);
+    if (fxA.swish) {   // the recorded swish (src/swishdata.js); the synthesized one below is the fallback until it has decoded
+      const s = fxA.ctx.createBufferSource(), g = fxA.ctx.createGain(); s.buffer = fxA.swish; g.gain.value = lv; s.connect(g); g.connect(o); s.start(t);
+      return;
+    }
     fxHiss(o, t, 'bandpass', 4600, 1300, 1.1, 0.025, 0.55 * lv, 0.3);
     fxHiss(o, t + 0.09, 'bandpass', 2400, 1600, 2, 0.02, 0.18 * lv, 0.2);
   },
