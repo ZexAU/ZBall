@@ -5,7 +5,8 @@ shoot, finish and pass as usual. You are dark blue, your friend light blue, and 
 
 ## What each of you does
 
-1. Both open **zball.html** (the single-file build, below) in Chrome or Edge, by double-clicking it. Plug in a pad
+1. Both open **https://zexau.github.io/ZBall/** (GitHub Pages, updated from main on every merge), or the
+   single-file build **zball.html** (below) by double-clicking it, in Chrome or Edge. Plug in a pad
    first, and press a button on it once the game has loaded.
 2. **Host:** press **Play online** (bottom middle), then **Host a game**. A five-letter room code appears. Send it
    to your friend.
@@ -14,13 +15,18 @@ shoot, finish and pass as usual. You are dark blue, your friend light blue, and 
    for the ball when you don't. The host plays exactly as always (Square passes to the teammate).
 5. **Leave** in the same panel ends it. If the friend closes the page, the teammate goes back to the AI.
 
+Only the focused tab reads the pad, and the host lets go of the friend's stick when their input stops arriving
+(0.3 s), so a background tab or a stalled link can't leave anyone running into a wall. On one PC with two tabs, the
+host's tab also pauses while it is in the background (browsers stop drawing hidden tabs), so test with the two
+windows side by side.
+
 The panel shows the round trip time. Under about 100 ms feels fine; the friend's moves show on their own screen one
 round trip late, because the host's game is the real one.
 
-## Why a file and not the play link
+## Why not the claude.ai play link
 
 The claude.ai play link runs inside a frame that blocks WebRTC, the browser feature two PCs use to talk directly. The
-single file runs outside it. Build it from the repo with:
+GitHub Pages site (`.github/workflows/pages.yml`) and the single file run outside it. Build the file with:
 
 ```
 npm run build:online        writes dist/zball.html
