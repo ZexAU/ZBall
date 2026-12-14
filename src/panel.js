@@ -335,6 +335,7 @@ add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays 
 add(fRu, 'defSecureReach', 0.3, 1.5, 0.01, 'Defender grabs within (m)', 'With rules on, the defender goes after loose balls and grabs one this close to its centre: a defensive rebound or a steal.');
 add(fRu, 'defPassGrace', 0, 1, 0.01, 'Pass grace (s)', 'After a pass leaves the passer\'s hands, the defender cannot take it for this long: it can intercept a pass in its path, not snatch it at the release.');
 add(fRu, 'botTiming', 0, 0.12, 0.005, 'Bot shot timing spread (s)', 'How far the bots\' shot release lands from the green\'s centre, on average. Smaller makes them better shooters, so they take more threes.');
+add(fRu, 'botLineRoom', 0, 1.5, 0.05, 'Bots stop short of the lines (m)', 'A bot chasing a loose ball (a rebound, a block, a poke) goes no closer than this to a line, the half-court line too in half court, so it lets a ball go out instead of stepping out with it.');
 add(fRu, 'defSecureDelay', 0, 1, 0.01, 'Defender grab delay (s)', 'After the defender deflects or blocks the ball, it needs this long before it can grab it.');
 fRu.add({ go: () => rulesStart() }, 'go').name('New game');
 const fIq = gui.addFolder('Bot IQ').close();

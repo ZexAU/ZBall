@@ -26,6 +26,13 @@ const BOT_STYLES = {
   gunner:   { shoot: 1.25, drive: 0.85, three: 1.2, attack: 1, patience: 0.7 },
   slasher:  { shoot: 0.85, drive: 1.3, three: 0.8, attack: 1, patience: 1 },
 };
+// A point kept inside the lines by P.botLineRoom (rules on; in half court the half-court line counts too), so a bot
+// chasing a loose ball stops at the line instead of stepping out with it.
+function botInBounds(x, z) {
+  if (!rules.on) return { x, z };
+  const m = P.botLineRoom, lo = rules.mode === 'half' ? m : -COURT_X + m;
+  return { x: Math.max(lo, Math.min(COURT_X - m, x)), z: Math.max(-COURT_Z + m, Math.min(COURT_Z - m, z)) };
+}
 // World direction -> left stick (x right, y forward), relative to the camera like a person's stick.
 function botStick(wx, wz, k = 1) {
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
@@ -172,7 +179,8 @@ class Bot {
     let t = 0.2;
     const top = reach + hop * 0.8;
     if (b.y > top && v.y * v.y + 2 * g * (b.y - top) > 0) t = Math.max(0.2, (v.y + Math.sqrt(v.y * v.y + 2 * g * (b.y - top))) / g);
-    const tx = b.x + v.x * t - p.x, tz = b.z + v.z * t - p.z, l = Math.hypot(tx, tz);
+    // chase it only as far as the lines: a ball bouncing out is let go (a body over a line with it is a turnover)
+    const to = botInBounds(b.x + v.x * t, b.z + v.z * t), tx = to.x - p.x, tz = to.z - p.z, l = Math.hypot(tx, tz);
     const out = l < 0.2 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz), sprint: l > 1 };
     // jump: 0.3 s from now the ball is over the hands' reach, inside a jump, and close
     const T = 0.3, qy = b.y + v.y * T - 0.5 * g * T * T, qx = b.x + v.x * T - (p.x + pl.vx * T), qz = b.z + v.z * T - (p.z + pl.vz * T);
@@ -401,6 +409,7 @@ class Bot {
     // a shot up: box out the nearest opponent; a post-up: chest to their back (src/contact.js). Both mean contact.
     const box = boxOutSpot(t), post = box ? null : postSpot(lead), seal = box || post;
     let g = seal ? null : rulesDefChase();
+    if (g) g = botInBounds(g.x, g.z);   // a loose ball: only up to the lines
     if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
     else if (!g) {
       // scouting (defensive IQ): sag off a poor shooter out past 6 m, crowd a great one
