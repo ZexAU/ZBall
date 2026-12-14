@@ -130,6 +130,7 @@ function boxText(sum) {
     'Shooting ' + h.fgm + '/' + h.fga + ' (' + pct(h.fgm, h.fga) + '), threes ' + h.tpm + '/' + h.tpa + ' (' + pct(h.tpm, h.tpa) + ').',
     'Offensive rebounds ' + h.oreb + ' (' + pct(h.oreb, h.oreb + sum.away.dreb) + ' of your misses that someone grabbed). Defender: ' + sum.away.dreb + ' defensive rebounds, ' + sum.away.stl + ' steals.',
     'Turnovers ' + h.tov + ' (' + pct(h.tov, playable) + ' of possessions): ' + h.tovSteal + ' steals, ' + h.tovOut + ' out of bounds, ' + h.tovClock + ' shot clock.' + (h.noBasket ? ' Baskets not counted (not cleared): ' + h.noBasket + '.' : ''),
+    'Free throws ' + h.ftm + '/' + h.fta + ' (' + pct(h.ftm, h.fta) + '), and-ones ' + (h.andOne || 0) + '. Fouls drawn on the defender ' + (sum.away.pf || 0) + ' (' + ((sum.away.pf || 0) / g).toFixed(1) + ' a game), your fouls ' + (h.pf || 0) + ' (' + (h.pfOff || 0) + ' offensive, ' + (h.tovFoul || 0) + ' turnovers). Foul-outs: you ' + (h.foulOuts || 0) + ', defender ' + (sum.away.foulOuts || 0) + '.',
     'Defender possessions skipped (it can\'t carry the ball until issue #2): ' + sum.away.skipped + '.',
   ].join('\n');
 }

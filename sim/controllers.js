@@ -86,6 +86,7 @@ class ScriptedPlayer {
   }
   input(sim) {
     const a = sim.api, R = a.rules, now = a.time(), st = a.ctl.state, inHand = st === 'held' || st === 'dribble';
+    if (R.phase === 'ft') { this.spot = null; return inHand || this.shooter.phase === 'hold' ? this.shooter.input(sim) : NEUTRAL; }   // at the line: shoot it like any shot
     if (R.phase !== 'live') { this.spot = null; this.shooter.phase = 'wait'; return NEUTRAL; }
     if (this.shooter.phase === 'hold' || this.shooter.phase === 'released' || (this.shooter.phase === 'settle' && inHand)) return this.shooter.input(sim);
     if (st === 'mate') { if (now > this.callT) { this.callT = now + 1; return { ...NEUTRAL, pass: true }; } return NEUTRAL; }

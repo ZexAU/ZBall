@@ -54,6 +54,68 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
 - **Dead ball** `deadBall` (1 s): after a make, a turnover or a violation the ball is dead this long, nobody can pick
   it up, and then play restarts.
 
+## Fouls and free throws
+
+Fouls (issue #4) live in `src/fouls.js`. They are called only with the rules on (and **Call fouls** on in the **Fouls**
+folder of the tuning panel), and they are judged from what the bodies did, never rolled. Every judgement is a `FOUL`
+line in the session log; the call is a `RULES` line.
+
+**Body contact.** The moment an offensive body (you, or the teammate) first touches the defender's (centres closer than
+two body radii plus `foulTouch`, 0.04 m), the contact is judged on the velocities of the step before they met:
+
+- **How hard:** the closing speed along the line between the two. Under `foulMinClose` (1.5 m/s) it is incidental
+  contact and play goes on.
+- **Who moved into whom:** each body's speed toward the other, both in the log line.
+- **Legal guarding position:** the defender on the floor, facing the player within `foulFaceAngle` (60°), moving toward
+  them no faster than `foulSetSpeed` (0.5 m/s; sliding sideways or backing off is always fine), outside the restricted
+  area (`restrictedArea`, 1.22 m from the rim), held for `foulSetTime` (0.3 s), and, against a player in the air,
+  since before they left the floor.
+
+A legal defender who is run into draws a **charge** (an offensive foul: a turnover, the ball to the defence, no free
+throws). Anything else is a **blocking foul** on the defender, or a **shooting foul** if you were loading a shot (or a
+dunk or layup) or were still in the air after letting it go. With nobody holding the ball (a rebound, a poke), nobody is
+guarding anybody: whoever moved into the other more commits a **loose ball foul**.
+
+With fouls on, the defender goes round a body in its path (`defAvoidGap`, 0.15 m clear) instead of running through it,
+which would otherwise be a blocking foul every time it sprints back on defence.
+
+**Reach-in.** A defender's poke that lands while the ball is within `reachInHand` (0.15 m) of your dribble hand hits the
+hand: a reach-in foul, and you keep the ball. With fouls on the defender reads your dribble as it was `defReaction` ago and
+waits while that ball was in your hand, so it mistimes the swipe when your dribble is quicker than its read. Your own poke
+that goes through the handler's body is a reach-in too (today the only handler is your teammate, so it is logged, not
+called).
+
+**Shooting fouls and and-ones.** The shot goes on after the contact. If it goes in, it counts and you get one free
+throw (an and-one). If it misses, it is not a field goal attempt and you get two free throws, or three for a three.
+
+**Team fouls and the bonus.** Every foul counts as a personal foul and a team foul (one period, so for the whole game).
+From `bonusFouls` (5) team fouls on, every defensive foul gives two free throws; before that the fouled team keeps the
+ball (a check at the top in half court, an inbound where the foul happened in full court).
+
+**Foul-out.** At `foulOut` (6) personal fouls a player fouls out. With no bench yet, a substitute with the same build
+comes on (their count starts again) and the box score counts the foul-out.
+
+**Free throws.** After the dead-ball pause you stand on the line (4.225 m from the rim centre) with the ball; the defender
+and the teammate stand on the lane and the clocks are stopped. Shoot with the right stick as usual: the meter and the shot
+stats work as on any shot from there, uncontested. Each free throw is worth 1. Between free throws the ball is dead again.
+A made last free throw goes to the other team like a made basket; a missed last free throw that touches the rim or board
+is live (a rebound like any miss), and one that misses both goes to the other team. The scoreboard shows team fouls
+(you, then the defender, with "bonus" once the defender is in it) and "FT 1/2" at the line.
+
+| Fouls folder | Default | |
+|---|---|---|
+| Call fouls | on | Off: contact is never judged. |
+| Touching gap | 0.04 m | Bodies this much beyond touching still count as touching. |
+| Foul contact speed | 1.5 m/s | Slower closing contact is incidental. |
+| Defender set time | 0.3 s | How long a legal position must be held to draw a charge. |
+| Set defender speed toward you | 0.5 m/s | Faster than this toward you is not a legal position. |
+| Set defender facing | 60° | |
+| Defender runs round you by | 0.15 m | |
+| Restricted area | 1.22 m | No charges this close to the rim. |
+| Reach-in hand distance | 0.15 m | 0 turns reach-ins off. |
+| Bonus from team foul | 5 | 0 = no bonus. |
+| Foul-out at | 6 | 0 = never. |
+
 ## What is logged
 
 Every decision is a `RULES` line in the session log, in plain words, for example:
@@ -66,14 +128,17 @@ RULES  Defender ball after a defensive rebound: skipped, the defender can't carr
 RULES  Check ball at the top for you after their skipped possession at 4.8, 0.0. Shot clock 24, game clock 1:53. You 3, Defender 0
 RULES  You stepped out of bounds with the ball at 0.11, 0.00 (the half-court line). Ball to defender.
 RULES  You: shot clock violation (24 s without a shot that hit the rim). Ball to defender.
+FOUL   Contact, you into the defender: closing 5.35 m/s (you 5.35 in, defender 0.00 in). Defender legal: facing 0°, set 1183 ms: CHARGE
+FOUL   Contact, defender and you: closing 3.96 m/s (you 3.96 in, defender 0.00 in). Defender not legal (in the restricted area (0.91 m from the rim)): SHOOTING FOUL on the defender
+RULES  You: 1 free throw for an and-one.
 ```
 
 The game keeps a box score per team (`rules.box`): possessions (and skipped ones), points, field goals and threes
-made and attempted, offensive and defensive rebounds, steals, and turnovers by kind (steal, out of bounds, shot
-clock). The final horn logs a summary line; the headless sim prints it summed over many games.
+made and attempted, offensive and defensive rebounds, steals, turnovers by kind (steal, out of bounds, shot
+clock, offensive foul), personal fouls (and offensive ones), free throws made and attempted, and-ones and foul-outs. The final horn logs a summary line; the headless sim prints it summed over many games.
 
 ## Not yet
 
-- Travelling and fouls are issue #4.
+- Travelling is issue #4. Arm contact (a hand on the shooter's arm) and lane violations on free throws are not judged yet.
 - The backcourt rule and the 8 (or 10) second rule are not in.
 - Inbounds are simplified: the ball is given to you on the court at the inbound spot, with no inbound pass.

@@ -74,7 +74,7 @@ function stepPlayer(dt) {
     const turn = angDeg(Math.atan2(wx, wz) - Math.atan2(pl.vx, pl.vz));
     if (turn > P.plantAngle) { pl.plantT = P.plantTime; log('STANCE', 'Plant: ' + turn.toFixed(0) + '° change of direction at ' + sp0.toFixed(2) + ' m/s, feet down ' + (P.plantTime * 1000).toFixed(0) + ' ms, then braking ' + (sp0 / P.decel * 1000).toFixed(0) + ' ms'); }
   }
-  if (pl.plantT > 0) { wx = 0; wz = 0; }
+  if (pl.plantT > 0 || rulesFtLock()) { wx = 0; wz = 0; }   // free throws: feet stay on the line
   const tx = shooting ? 0 : wx * top;
   const tz = shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
