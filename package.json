@@ -5,7 +5,7 @@
   "scripts": {
     "launcher": "node launcher/server.js",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
-    "check": "node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js",
+    "check": "node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js && node tools/dribble-check.js",
     "check:ref": "node tools/ref.js",
     "check:traj": "node tools/traj-check.js",
     "traj:why": "node tools/traj-why.js",
@@ -31,7 +31,10 @@
     "iq-study": "node tools/iq-study.js",
     "loose-study": "node tools/loose-study.js",
     "stance-study": "node tools/stance-study.js",
-    "stats": "node tools/stats-server.js"
+    "stats": "node tools/stats-server.js",
+    "check:dribble": "node tools/dribble-check.js",
+    "sheet:dribble": "node tools/dribble-sheet.js",
+    "export:dribble": "node tools/dribble-export.js"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

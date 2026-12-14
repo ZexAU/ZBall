@@ -1,5 +1,43 @@
 {
-  "OR18": {"type": "lab", "authors": "Okazaki and Rodacki", "year": 2018, "title": "Basketball jump shot performed by adults and children", "ref": "Human Movement 19(1) 71-79", "doi": "10.5114/hm.2018.73615", "subject": "adults, mean 1.86 m"},
-  "C22": {"type": "lab", "authors": "Cabarkapa et al.", "year": 2022, "title": "Differences in Biomechanical Characteristics between Made and Missed Jump Shots in Male Basketball Players", "ref": "Biomechanics 2(3) 352-360", "doi": "10.3390/biomechanics2030028", "subject": "male basketball players"},
-  "COACH": {"type": "coaching", "authors": "coaching standard", "year": null, "title": "Coaching standard with no published number: a stand-in until a measured trajectory replaces it", "ref": "none"}
+ "OR18": {
+  "type": "lab",
+  "authors": "Okazaki and Rodacki",
+  "year": 2018,
+  "title": "Basketball jump shot performed by adults and children",
+  "ref": "Human Movement 19(1) 71-79",
+  "doi": "10.5114/hm.2018.73615",
+  "subject": "adults, mean 1.86 m"
+ },
+ "C22": {
+  "type": "lab",
+  "authors": "Cabarkapa et al.",
+  "year": 2022,
+  "title": "Differences in Biomechanical Characteristics between Made and Missed Jump Shots in Male Basketball Players",
+  "ref": "Biomechanics 2(3) 352-360",
+  "doi": "10.3390/biomechanics2030028",
+  "subject": "male basketball players"
+ },
+ "COACH": {
+  "type": "coaching",
+  "authors": "coaching standard",
+  "year": null,
+  "title": "Coaching standard with no published number: a stand-in until a measured trajectory replaces it",
+  "ref": "none"
+ },
+ "hirata2011": {
+  "type": "lab",
+  "authors": "Hirata et al.",
+  "year": 2011,
+  "title": "Comparison of the hand-dribbling motion between skilled and unskilled subjects",
+  "ref": "ISBS Conference Proceedings (10 skilled and 30 unskilled men, VICON 250 Hz, 10 m dribble as fast as possible); gives contact time 0.39+-0.02 s skilled vs 0.28+-0.07 s unskilled and catch/release height 40.3/32.5 % vs 56.0/42.3 % of an unnamed reference, so only the ratio is used",
+  "url": "https://ojs.ub.uni-konstanz.de/cpa/article/view/4779",
+  "subject": "university players vs unskilled men"
+ },
+ "fiba-ball": {
+  "type": "rules",
+  "authors": "FIBA",
+  "year": 2026,
+  "title": "FIBA Basketball Equipment, 2.4 (ball)",
+  "ref": "A 1.80 m drop (bottom of the ball) must bounce 1.035-1.085 m (bottom); see docs/ball-physics.md"
+ }
 }
