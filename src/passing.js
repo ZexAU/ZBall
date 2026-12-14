@@ -149,6 +149,7 @@ function passTo(kind, target, dir) {
   ballBody.setAngvel({ x: -(v.z / vh) * spin, y: 0, z: (v.x / vh) * spin }, true);
   setState('free', PASS_KINDS[kind].toLowerCase());
   ctl.cooldown = P.pickupCooldown;
+  if (kind === 'shot' && !pl.grounded) shotLandArm('jumper');   // released in the air: a jump shot (resolve types settle by height)
   if (kind === 'shot' && !pl.grounded && pl.takeoffPos) { const off = Math.hypot(p.x - pl.takeoffPos.x, p.z - pl.takeoffPos.z); log('SHOT', 'Released ' + off.toFixed(2) + ' m from take-off spot, ' + (p.y - PLFEET).toFixed(2) + ' m off the floor, drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); }
   if (kind === 'shot') { startShotTrack(from, aim, 'shot'); defShotReleased(from, v); }
   ctl.lastRelease = { kind, x: from.x, z: from.z, t: simTime, v: { x: v.x, y: v.y, z: v.z }, aimD: aim ? Math.hypot(aim.x - from.x, aim.z - from.z) : 0, aimY: aim ? aim.y : 0, apex: false, crossed: false };
