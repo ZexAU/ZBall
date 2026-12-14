@@ -77,12 +77,12 @@ Two states for your token, so one input never means two things:
 - A human can only take a box on an unfilled-by-a-human spot; a seated Friend's box is read-only to others (§7).
 - **Triangle/Y** presses Start from anywhere once the setup is valid. Footer legend shows what each button does for the focused
   thing.
-- **Which colour you are is a side choice**, not fixed. If you seat on Red, the camera and HUD treat you as that side's
+- **Which colour you are is a side choice (decided)**, not fixed. If you seat on Red, the camera and HUD treat you as that side's
   player. (Blue is still "home": the side the bots/host defaults to.) **[verify]** how the engine and HUD name "you"; today
-  you are always Blue. Until that works the engine tag for seating on Red is **[engine]** and Red-side seating is hidden, not
-  disabled (menu-spec M1: impossible in this context).
+  you are always Blue. Until that works the engine tag for seating on Red is **[engine]**; Red-side seating is required for the Play
+  rollout (decided).
 
-### 3.2 Several humans on one PC **[later]**
+### 3.2 Several humans on one PC **[later, parked by CJ]**
 Each connected pad that presses a button on this screen **joins as its own token in the centre lane**, in the way local
 multiplayer lobbies work. Offline today there is one token (the person on the first input). The layout does not change;
 only the count of tokens does. Offline Quick Game max is 4 tokens (one per slot); with fewer humans than slots, bots fill.
@@ -108,8 +108,10 @@ as in `PLAYER_PRESETS` today.)*
 Who can: the **host** (offline, you). Click or tap a bot box, or press Cross on it in cursor mode. A small panel opens
 anchored to the box, without leaving the screen:
 
-- **Level** (the headline control): a quick toggle through our preset difficulty levels. **Left/Right** (or click the
-  arrows, or tap) cycles them. Question 1 below proposes also cycling in place from the box, without opening the panel. Our levels, from
+- **Level** (the headline control): a quick toggle through our preset difficulty levels. With the cursor on a bot box,
+  **L1/R1** (pad), **Q/E** (keyboard) or the arrows on the box (mouse/touch) cycles the level in place, without opening the
+  panel. L1/R1 is the "player" control in general: today it cycles Level; when per-bot player builds exist it cycles the
+  bot's Player and Level moves to its own input (CJ, 14 Dec). Inside the panel, Left/Right also changes the focused row. Our levels, from
   `IQ_LEVELS` in `src/botiq.js` today: **Rookie, Pro, All-Star, Superstar, Hall of Fame** (five, with the existing meaning:
   basketball IQ 25, 50, 70, 85, 100). Shown with a name and a short description, and as pips (●●●○○) so it reads like a
   numbered level at a glance. A level is *its IQ*, not a hidden aim bonus (principle 9).
@@ -157,22 +159,20 @@ start?* If not, it goes behind Rules or in Settings.
 | Rules pill | Y | Y | - | Y | Y | R |
 | Build editor (ratings) | **-** (My Player) | **-** | **-** | - | **-** | **-** |
 
-## 10. Questions for CJ (with my recommendation)
-1. **Level toggle on the box, without opening a panel?** *Recommended:* yes: with the cursor on a bot box, **Square/X
-   (pad) or the arrows on the box (mouse/touch)** cycles the level in place, while Cross/click opens the full panel (Style,
-   Player, Apply to all). That keeps the "quick toggle through levels" you described.
-2. **Practice straight in** (no screen at all, everything live in the pause menu)? *Recommended:* yes.
-3. **Side choice is real** (you can seat on Red, and the game treats you as Red)? It is the WWE-style picture you gave, but
-   the engine always treats you as Blue today. *Recommended:* yes, with Red-side seating as an engine task; ship Blue-only
-   first.
-4. **Five levels are enough** (Rookie to Hall of Fame)? Smash's are nine. *Recommended:* keep five; add more only when bots
-   can tell them apart in sims.
-5. **Bots' default player** Balanced, or should the default track the level (a Hall of Fame bot gets a stronger preset)?
-   *Recommended:* Balanced for all; level is IQ only, as in the current design.
-6. **Local multiplayer on one PC** (second pad joins as a token) as part of this design from day one? *Recommended:* design
-   for it (§3.2), build it later.
-7. **Rematch shortcut:** a "Play again" row at the top of Play that starts the last setup in one press? *Recommended:* yes, once the
-   setup is valid.
+## 10. Decisions (CJ, 14 Dec) and what is left
+Decided:
+1. **Level toggle in place** with L1/R1 (the "player" control), as above.
+2. **Side choice is real:** every human starts in the centre and can seat on either side; the game treats you as that
+   side's player. This needs the engine to stop assuming "you are Blue" **[engine]**; it is part of the Play rollout, not
+   optional.
+3. **Five levels are enough** for now, until difficulty and player builds are split further.
+4. **Local multiplayer on one PC is parked** (§3.2 stays as a design note, **[later]**, not scheduled).
+
+Still open (small):
+5. **Bots' default player:** Balanced for all, level is IQ only. *Recommended:* yes.
+6. **Practice straight in** with all options live in the pause menu. *Recommended:* yes.
+7. **Rematch shortcut:** a "Play again" row at the top of Play that starts the last valid setup. *Recommended:* yes.
 
 ## Change log
+- 2026-12-14 (later): CJ's answers: L1/R1 cycles level in place, either side seatable, five levels, local play parked.
 - 2026-12-14: first draft from CJ's Play direction.
