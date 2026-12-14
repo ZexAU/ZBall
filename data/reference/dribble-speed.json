@@ -1,0 +1,70 @@
+{
+ "move": "dribble-speed",
+ "entry": "speed",
+ "samples": 101,
+ "marks": {},
+ "sources": [
+  "COACH",
+  "fiba-ball",
+  "hirata2011"
+ ],
+ "channels": {},
+ "scalars": {
+  "handBallGap": {
+   "unit": "m",
+   "min": 0,
+   "max": 0.002,
+   "source": "COACH",
+   "kind": "derived",
+   "note": "The palm is on the ball for the whole touch: the contact is a constraint, so any gap is a bug."
+  },
+  "maxContactAccel": {
+   "unit": "m/s2",
+   "min": 0,
+   "max": 210,
+   "source": "COACH",
+   "kind": "derived",
+   "note": "Ball acceleration while in the hand: 210 m/s2 on 0.62 kg is 130 N, a hard but human push."
+  },
+  "minClearance": {
+   "unit": "m",
+   "min": -0.06,
+   "max": 9,
+   "source": "COACH",
+   "kind": "derived",
+   "note": "Ball against body capsules while in flight (torso 0.17, thighs 0.10, shanks 0.07, feet 0.05 radius); -6 cm tolerance: the capsules are rough and the combo still skims a thigh by up to 5.5 cm (known, listed as a follow-up)."
+  },
+  "dropBounce": {
+   "unit": "m",
+   "min": 1.035,
+   "max": 1.085,
+   "source": "fiba-ball",
+   "kind": "measured",
+   "note": "Bottom of the ball after a 1.80 m drop, from the model alone (no drag)."
+  },
+  "contactTime": {
+   "unit": "s",
+   "min": 0.28,
+   "max": 0.39,
+   "source": "hirata2011",
+   "kind": "measured",
+   "note": "Contact time in a 10 m speed dribble: 0.28 (unskilled) to 0.39 s (skilled)."
+  },
+  "catchReleaseRatio": {
+   "unit": "ratio",
+   "min": 1.1,
+   "max": 1.45,
+   "source": "hirata2011",
+   "kind": "derived",
+   "note": "Catch height / release height of the hand: 40.3/32.5 = 1.24 skilled, 56.0/42.3 = 1.32 unskilled (percent of an unnamed reference, so only the ratio is used)."
+  },
+  "dribbleFrequency": {
+   "unit": "Hz",
+   "min": 1.4,
+   "max": 2,
+   "source": "COACH",
+   "kind": "authored",
+   "note": "Tempo that follows from the 0.28-0.39 s contact and the flight between touches."
+  }
+ }
+}

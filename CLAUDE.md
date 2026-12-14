@@ -60,6 +60,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   fields. Friend and Open exist only in an online lobby. `npm run check:menu` guards it (part of `npm run check`).
 - **Animation viewer** (`animview.js`, Tools > Animations): scripted-bot demos of every move, with cameras, slow motion and a debug readout (phase, time, game log). A scenario stages what it needs with `avStart(spot, {rules, mate, mateBall, def})`: rules on, the teammate bot, the defender bot. A move is a generator; `animViewRegister({id, group, label, note, run})` lists a new one, and dribble moves come from `MOVES` by themselves.
   **Animation PRs** (anything in `anim.js`, `skeleton.js`, `moves.js`, `finishing.js` poses, or the viewer) must pass `npm run check:pose` (every entry, every frame, 3 loops with restarts: hips not on the floor, nothing through the floor, bones keep their length; generic rules only, never style rules) and must also be **looked at**: run `npm run sheet`, open the contact sheets it writes, and attach them to the report.
+- **Dribble moves demo** (`demo/dribble/`, `docs/dribble-demo.md`): standalone prototype, not in the game. Ball-first model (solved flights, hand carried on the ball), IK body with a PD momentum layer; `npm run check:dribble`, `npm run sheet:dribble`. Reference targets in `data/reference/dribble-*.json`.
 - **Headless sim and tools** (`tools/`, `docs/headless-sim.md`): the same game in Node, used for checks, tuning and stats.
 
 ## Working rules

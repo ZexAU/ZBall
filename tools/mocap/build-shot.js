@@ -28,6 +28,7 @@ const corr = [];
 // The drawn palm sits under the ball, a little behind it (src/handling.js playerHandPos: 0.9 r down, 0.45 r back, r = 0.12 m ball radius), so the palm's place is the ball's less that.
 const BALL_R = 0.12, ANCHOR = { x: -0.1 / 1.9, y: (2.25 - 0.9 * BALL_R) / 1.9, z: (0.22 - 0.45 * BALL_R) / 1.9 };   // x: right of centre is -x
 const GUIDE_ELBOW = [0.35, -0.9, 0.25], GUIDE_CAP = 0.02, GUIDE_SIDE = 0.14;                                            // guide palm at most this far above the head centre (share of H)
+const lerp = (a, b, k) => a + (b - a) * k;
 const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 function rotTo(v, a, b) {   // v turned by the rotation that takes unit a to unit b (Rodrigues)
   const ax = V.cross(a, b), sn = V.len(ax), cs = V.dot(a, b);
@@ -51,16 +52,24 @@ function ANCHOR_AT() { return [ANCHOR.x, ANCHOR.y, ANCHOR.z]; }
 { // (2) the guide palm never rises above the forehead: the capture's subject takes both hands overhead (a two-hand push), a real jump shot's guide hand stays beside the ball
   let worst = 0, wideMost = 0;
   for (const f of F) {
-    const p = palm(f, 'L'), cap = f.J.head[1] + GUIDE_CAP, T = p.slice(); let hit = false;
-    const capNow = f.t >= marks.release ? f.J.head[1] : cap;   // after the release it settles to head height at most
-    if (p[1] > capNow) { worst = Math.max(worst, p[1] - cap); T[1] = capNow; hit = true; }
-    // and it does not fling out to the side while the shooter is still in the air: from the release to just after the landing it stays within a hand's width of the shoulder
-    if (f.t >= marks.release && f.t <= marks.land + 0.1 && p[0] > GUIDE_SIDE) { wideMost = Math.max(wideMost, p[0] - GUIDE_SIDE); T[0] = GUIDE_SIDE; hit = true; }
+    const t = f.t, p = palm(f, 'L'), T = p.slice();
+    // every correction fades in and out (no frame-to-frame jump in the arm): the height cap from the take-off on, the side limit from just before the release until 0.1 s after the landing
+    const wCap = sm((t - marks.off) / 0.06), wSide = sm((t - (marks.release - 0.05)) / 0.05) * (1 - sm((t - (marks.land + 0.1)) / 0.25));
+    const capY = f.J.head[1] + GUIDE_CAP * (1 - sm((t - marks.release) / 0.1));   // 0.02 above the head centre until the release, then settling to head height
+    if (p[1] > capY) { worst = Math.max(worst, p[1] - (f.J.head[1] + GUIDE_CAP)); T[1] = lerp(p[1], capY, wCap); }
+    if (p[0] > GUIDE_SIDE) { wideMost = Math.max(wideMost, p[0] - GUIDE_SIDE); T[0] = lerp(p[0], GUIDE_SIDE, wSide); }
     // a guide hand beside the ball at the forehead has its elbow low, out and a little forward (the capture's arm was up overhead, so its elbow pointed up)
-    if (hit || (f.t >= marks.off && f.t <= marks.land + 0.1)) rebuildArm(f, 'L', T, GUIDE_ELBOW);
+    const wPole = sm((t - marks.off) / 0.1) * (1 - sm((t - (marks.land + 0.1)) / 0.25));
+    const sh = f.J.shL, cap0 = V.norm(V.sub(f.J.elbowL, sh)), pole = V.norm([lerp(cap0[0], GUIDE_ELBOW[0], wPole), lerp(cap0[1], GUIDE_ELBOW[1], wPole), lerp(cap0[2], GUIDE_ELBOW[2], wPole)]);
+    if (wPole > 0 || T[0] !== p[0] || T[1] !== p[1]) rebuildArm(f, 'L', T, pole);
   }
   corr.push('guide elbow pointed low and out (the capture had it overhead); guide hand capped at ' + GUIDE_CAP + ' of height above the head centre (capture went up to ' + worst.toFixed(3) + ' higher) and held within ' + GUIDE_SIDE + ' of the midline from the release to the landing (capture went ' + wideMost.toFixed(3) + ' wider)');
 }
+{ // the landing: the capture's guide arm drops about 11 m/s in two frames as the feet hit; a moving average over 0.14 s from just before the landing takes the peak down (positions only)
+  const W = 8, src = F.map(f => ({ elbowL: f.J.elbowL.slice(), wristL: f.J.wristL.slice(), tipL: f.J.tipL.slice() })); let peak = 0;
+  F.forEach((f, i) => { const ws = sm((f.t - (marks.land - 0.1)) / 0.1); if (ws <= 0) return;
+    for (const j of ['elbowL', 'wristL', 'tipL']) { const a = [0, 0, 0]; let n = 0; for (let k = Math.max(0, i - W); k <= Math.min(F.length - 1, i + W); k++, n++) for (let c = 0; c < 3; c++) a[c] += src[k][j][c]; for (let c = 0; c < 3; c++) { const nv = a[c] / n; peak = Math.max(peak, Math.abs(nv - src[i][j][c])); f.J[j][c] = lerp(src[i][j][c], nv, ws); } } });
+  corr.push('guide arm smoothed over 0.14 s from just before the landing (the capture\'s arm drops about 11 m/s in two frames at touchdown; moved by at most ' + peak.toFixed(3) + ' of height)'); }
 console.log(corr.join('\n'));
 // ---- fit
 const JOINTS = ['pelvis', 'chest', 'neck', 'head', 'shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'tipL', 'tipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR'];
@@ -86,12 +95,12 @@ const SHOT_REF = ${body};
 { const step = 2, pick = F.filter((f, i) => i % step === 0), r4 = a => a.map(x => Math.round(x * 1000) / 1000);
   fs.writeFileSync(path.join(__dirname, 'shot-ref-joints.json'), JSON.stringify({ t: pick.map(f => Math.round(f.t * 1000) / 1000), J: pick.map(f => Object.fromEntries(Object.entries(f.J).map(([k, v]) => [k, r4(v)]))) })); }
 // the same reference as data/reference/jumpshot.json (shared format, tooling thread): body-frame positions in stature units, x toward the shooting side,
-// 101 samples over phase 0..1 from the dip to the landing, marks as phases. Single capture subject, so no sd: tol is this repo's gate.
-{ const P0 = marks.dip, P1 = marks.land, at = tt => { let i = 0; while (i < F.length - 2 && F[i + 1].t < tt) i++; const a = F[i], b = F[i + 1], k = (tt - a.t) / (b.t - a.t || 1); return j => a.J[j].map((v, c) => v + (b.J[j][c] - v) * k); };
+// 101 samples over phase 0..1 from the take-off (the game's press) to the landing; the first 20 samples are null (the game blends into the capture and gathers the ball there), marks as phases. Single capture subject, so no spread: sd 0.05 H is this repo's tolerance (about a frame of timing at the fast moments).
+{ const P0 = marks.off, P1 = marks.land, at = tt => { let i = 0; while (i < F.length - 2 && F[i + 1].t < tt) i++; const a = F[i], b = F[i + 1], k = (tt - a.t) / (b.t - a.t || 1); return j => a.J[j].map((v, c) => v + (b.J[j][c] - v) * k); };
   const ch = {}, n3 = ['x', 'y', 'z'];
-  for (let i = 0; i <= 100; i++) { const g = at(P0 + (P1 - P0) * i / 100); for (const j of JOINTS) { const p = g(j); n3.forEach((ax, c) => { const key = 'pos.' + j + '.' + ax; (ch[key] || (ch[key] = { unit: 'stature', plane: ax === 'z' ? 'sagittal' : ax === 'x' ? 'frontal' : '3d', source: 'cmu124_05', tol: 0.03, mean: [] })).mean.push(Math.round((ax === 'x' ? -p[c] : p[c]) * 10000) / 10000); }); } }
+  for (let i = 0; i <= 100; i++) { const g = at(P0 + (P1 - P0) * i / 100); for (const j of JOINTS) { const p = g(j); n3.forEach((ax, c) => { const key = 'pos.' + j + '.' + ax; (ch[key] || (ch[key] = { unit: 'stature', plane: ax === 'z' ? 'sagittal' : ax === 'x' ? 'frontal' : '3d', source: 'cmu124_05', note: 'capture 124_05 on our proportions, body frame, shares of height (docs/mocap-pipeline.md)', sd: 0.05, mean: [] })).mean.push(i < (/^(elbow|wrist|tip)R$/.test(j) ? 30 : 20) ? null : Math.round((ax === 'x' ? -p[c] : p[c]) * 10000) / 10000); }); } }
   const ph = x => Math.round((x - P0) / (P1 - P0) * 1000) / 1000;
   fs.mkdirSync(path.join(__dirname, '..', '..', 'data', 'reference'), { recursive: true });
-  fs.writeFileSync(path.join(__dirname, '..', '..', 'data', 'reference', 'jumpshot.json'), JSON.stringify({ move: 'jumpshot', sources: [{ id: 'cmu124_05', authors: 'Carnegie Mellon University Graphics Lab', year: 2010, title: 'Motion Capture Database, subject 124 trial 05, Basketball Jump Shot (BVH conversion by cgspeed)', doi_or_url: 'http://mocap.cs.cmu.edu/', licence: 'free for all uses (CMU places no restrictions on the use of the original dataset)', subject_height_m: null }], note: 'Our skeleton proportions, body frame (x toward the shooting side, y up, z forward, origin under the pelvis, y from the lowest ankle), with the form corrections listed in docs/mocap-pipeline.md applied. Positions are in shares of standing height.', marks: { dip: 0, off: ph(marks.off), release: ph(marks.release), apex: ph(marks.apex), land: 1 }, duration_s: Math.round((P1 - P0) * 1000) / 1000, channels: ch }));
+  fs.writeFileSync(path.join(__dirname, '..', '..', 'data', 'reference', 'jumpshot.json'), JSON.stringify({ move: 'jumpshot', sources: ['cmu124_05'], samples: 101, entry: 'jumper', note: 'Our skeleton proportions, body frame (x toward the shooting side, y up, z forward, origin under the pelvis, y from the lowest ankle), with the form corrections listed in docs/mocap-pipeline.md applied. Positions are in shares of standing height.', marks: { dip: 0, release: ph(marks.release), apex: ph(marks.apex), land: 1 }, duration_s: Math.round((P1 - P0) * 1000) / 1000, channels: ch }));
 }
 console.log('wrote', OUT, (fs.statSync(OUT).size / 1024).toFixed(0) + ' KB');

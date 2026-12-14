@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZBall: dribble moves (tech demo)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101418; color: #d8dee6; font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #bar { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 10px; background: rgba(16,20,24,.82); }
+  #bar select, #bar button, #bar label { font: inherit; color: inherit; }
+  #bar select, #bar button { background: #232b33; border: 1px solid #38444f; border-radius: 4px; padding: 4px 8px; }
+  #bar button:hover { background: #2d3842; }
+  #bar label { display: inline-flex; gap: 4px; align-items: center; }
+  #info { position: absolute; left: 10px; bottom: 10px; background: rgba(16,20,24,.82); padding: 8px 10px; border-radius: 6px; white-space: pre; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; min-width: 330px; }
+  #scrub { flex: 1 1 200px; }
+  h1 { font-size: 13px; margin: 0 6px 0 0; font-weight: 600; color: #fff; }
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="bar">
+  <h1>ZBall dribble demo</h1>
+  <select id="move"></select>
+  <button id="play">Pause</button>
+  <label>Speed <select id="spd"><option>0.1</option><option>0.25</option><option selected>0.5</option><option>1</option></select></label>
+  <label><input type="checkbox" id="phys" checked> Momentum (PD body)</label>
+  <label><input type="checkbox" id="trail" checked> Ball trail</label>
+  <label><select id="cam"><option value="side">Side camera</option><option value="front">Front camera</option><option value="three">Three-quarter</option><option value="top">Top</option></select></label>
+  <input type="range" id="scrub" min="0" max="1000" value="0">
+</div>
+<div id="info"></div>
+<script src="dribble.js"></script>
+<script src="moves.js"></script>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
+const { v } = ZD, B = ZD.BODY;
+const sel = $('move'); for (const k in ZM.MOVES) { const o = document.createElement('option'); o.value = k; o.textContent = ZM.MOVES[k].label; sel.appendChild(o); }
+sel.value = (location.hash || '').slice(1) in ZM.MOVES ? location.hash.slice(1) : 'combo';
+const S = { baked: null, t: 0, playing: true, az: 0.9, el: 0.28, dist: 5.2, drag: null, id: null, cache: {} };
+const CAMS = { side: [Math.PI / 2, 0.12], front: [0, 0.14], three: [0.9, 0.28], top: [0.0, 1.35] };
+function load() {
+  const id = sel.value, phys = $('phys').checked, key = id + (phys ? 'p' : 'k');
+  S.baked = S.cache[key] || (S.cache[key] = ZD.bake(ZM.build(id), { physics: phys }));
+  S.t = Math.min(S.t, S.baked.dur - 0.01); location.hash = id;
+}
+function frameAt(t) { const F = S.baked.frames, i = Math.max(0, Math.min(F.length - 1, Math.round(t / ZD.DT))); return F[i]; }
+sel.onchange = () => { S.t = 0; load(); }; $('phys').onchange = load;
+$('play').onclick = () => { S.playing = !S.playing; $('play').textContent = S.playing ? 'Pause' : 'Play'; };
+$('cam').onchange = () => { const c = CAMS[$('cam').value]; S.az = c[0]; S.el = c[1]; };
+$('scrub').oninput = e => { S.playing = false; $('play').textContent = 'Play'; S.t = e.target.value / 1000 * (S.baked.dur - 0.01); };
+cv.onpointerdown = e => { S.drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => { if (!S.drag) return; S.az -= (e.clientX - S.drag[0]) * 0.008; S.el = Math.max(-0.1, Math.min(1.45, S.el + (e.clientY - S.drag[1]) * 0.006)); S.drag = [e.clientX, e.clientY]; };
+cv.onpointerup = () => S.drag = null;
+cv.onwheel = e => { S.dist = Math.max(2.5, Math.min(12, S.dist * (1 + Math.sign(e.deltaY) * 0.08))); e.preventDefault(); };
+
+function project(p, cam) {                                    // world point -> [x, y, depth] on screen
+  const d = [p[0] - cam.t[0], p[1] - cam.t[1], p[2] - cam.t[2]];
+  const x = d[0] * cam.r[0] + d[1] * cam.r[1] + d[2] * cam.r[2], y = d[0] * cam.u[0] + d[1] * cam.u[1] + d[2] * cam.u[2], z = d[0] * cam.f[0] + d[1] * cam.f[1] + d[2] * cam.f[2] + cam.dist;
+  const k = cam.focal / Math.max(0.2, z);
+  return [cam.cx + x * k, cam.cy - y * k, z, k];
+}
+function makeCam(target, W, H) {
+  const az = S.az, el = S.el;
+  const eye = [target[0] + Math.sin(az) * Math.cos(el) * S.dist, target[1] + Math.sin(el) * S.dist, target[2] + Math.cos(az) * Math.cos(el) * S.dist];
+  const F = v.norm(v.sub(target, eye)), Rr = v.norm(v.cross(F, [0, 1, 0])), U = v.cross(Rr, F);
+  return { t: eye, f: F, r: Rr, u: U, dist: 0, focal: H * 1.15, cx: W / 2, cy: H * 0.52 };
+}
+function draw() {
+  const W = cv.width = cv.clientWidth * devicePixelRatio, H = cv.height = cv.clientHeight * devicePixelRatio;
+  const fr = frameAt(S.t), J = fr.J;
+  const tgt = [fr.root.x, 0.95, fr.root.z];
+  const cam = makeCam(tgt, W, H);
+  g.fillStyle = '#12171c'; g.fillRect(0, 0, W, H);
+  const pr = p => project(p, cam);
+  // floor grid, snapped to the ground round the player
+  g.lineWidth = 1 * devicePixelRatio;
+  const gx0 = Math.floor(fr.root.x), gz0 = Math.floor(fr.root.z);
+  for (let i = -8; i <= 8; i++) {
+    for (const [a, b] of [[[gx0 + i, 0, gz0 - 8], [gx0 + i, 0, gz0 + 8]], [[gx0 - 8, 0, gz0 + i], [gx0 + 8, 0, gz0 + i]]]) {
+      const A = pr(a), Bp = pr(b); if (A[2] < 0.3 || Bp[2] < 0.3) continue;
+      g.strokeStyle = 'rgba(120,150,170,' + (0.10 + 0.0) + ')'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(Bp[0], Bp[1]); g.stroke();
+    }
+  }
+  const items = [];
+  const seg = (a, b, w, col) => { const A = pr(a), Bp = pr(b); items.push({ z: (A[2] + Bp[2]) / 2, draw: () => { g.strokeStyle = col; g.lineWidth = w * A[3] * devicePixelRatio * 0.5 + 1; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(Bp[0], Bp[1]); g.stroke(); } }); };
+  const dot = (p, rad, col, line) => { const A = pr(p); items.push({ z: A[2] - 0.05, draw: () => { g.fillStyle = col; g.beginPath(); g.arc(A[0], A[1], Math.max(1, rad * A[3]), 0, 7); g.fill(); if (line) { g.strokeStyle = line; g.lineWidth = 1.5 * devicePixelRatio; g.stroke(); } } }); };
+  const cL = '#7fb2d9', cR = '#e0a35a', cT = '#c9d4de';
+  seg(J.pelvis, J.chest, 0.30, cT); seg(J.chest, J.neck, 0.10, cT);
+  seg(J.hipL, J.hipR, 0.18, cT); seg(J.shL, J.shR, 0.34, cT);
+  for (const [s, col] of [['L', cL], ['R', cR]]) {
+    seg(J['hip' + s], J['knee' + s], 0.13, col); seg(J['knee' + s], J['ankle' + s], 0.10, col); seg(J['ankle' + s], J['toe' + s], 0.08, col);
+    seg(J['sh' + s], J['elbow' + s], 0.09, col); seg(J['elbow' + s], J['wrist' + s], 0.07, col);
+    dot(J['palm' + s], 0.045, col);
+  }
+  dot(J.head, 0.105, '#dfe6ec', '#8896a3');
+  // ball: a circle at its projected radius, shaded when in a hand; its shadow on the floor
+  const bp = fr.ball, BA = pr(bp), sh = pr([bp[0], 0.001, bp[2]]);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(sh[0], sh[1], ZD.BALL.r * sh[3] * (1 + 0.3 * Math.max(0, 1 - bp[1])), ZD.BALL.r * sh[3] * 0.35, 0, 0, 7); g.fill();
+  // feet shadows
+  for (const s of ['L', 'R']) { const a = pr([J['ankle' + s][0], 0.001, J['ankle' + s][2]]); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(a[0], a[1], 0.1 * a[3], 0.05 * a[3], 0, 0, 7); g.fill(); }
+  if ($('trail').checked) {                                    // the ball's path over the last 0.8 s
+    g.lineWidth = 2 * devicePixelRatio; const t0 = Math.max(0, S.t - 0.8);
+    let prev = null;
+    for (let tt = t0; tt <= S.t; tt += 0.01) { const q = pr(frameAt(tt).ball); if (prev) { g.strokeStyle = 'rgba(255,170,60,' + (0.1 + 0.6 * (tt - t0) / 0.8) + ')'; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(q[0], q[1]); g.stroke(); } prev = q; }
+  }
+  items.push({ z: BA[2], draw: () => { const rr = ZD.BALL.r * BA[3]; const gr = g.createRadialGradient(BA[0] - rr * 0.3, BA[1] - rr * 0.3, rr * 0.1, BA[0], BA[1], rr); gr.addColorStop(0, '#ff9a4d'); gr.addColorStop(1, '#b8501a'); g.fillStyle = gr; g.beginPath(); g.arc(BA[0], BA[1], rr, 0, 7); g.fill(); g.strokeStyle = '#4b1f08'; g.lineWidth = 1.5 * devicePixelRatio; g.stroke(); g.beginPath(); g.arc(BA[0], BA[1], rr, 0.3, 0.3 + Math.PI); g.stroke(); } });
+  items.sort((a, b) => b.z - a.z); for (const it of items) it.draw();
+  // readout
+  const T = S.baked.touches, ti = fr.touch;
+  let hb = 'in flight';
+  if (ti >= 0) hb = 'in ' + T[ti].h + ' hand, hand-ball gap ' + ((v.len(v.sub(J['palm' + T[ti].h], fr.ball)) - ZD.BALL.r) * 1000).toFixed(1) + ' mm';
+  $('info').textContent = [ZM.MOVES[sel.value].label, 't ' + fr.t.toFixed(2) + ' / ' + S.baked.dur.toFixed(2) + ' s   ' + (ZD.G && $('phys').checked ? 'momentum on' : 'keyframed'),
+    'ball ' + hb, 'ball height ' + fr.ball[1].toFixed(2) + ' m, speed ' + v.len(fr.ballV).toFixed(1) + ' m/s',
+    'pelvis ' + fr.root.h.toFixed(2) + ' m, trunk lean ' + (fr.root.lean * 57.3).toFixed(0) + ' deg', 'drag to orbit, wheel to zoom'].join('\n');
+}
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (S.playing) { S.t += dt * parseFloat($('spd').value); if (S.t >= S.baked.dur - 0.01) S.t = 0; }
+  $('scrub').value = S.t / (S.baked.dur - 0.01) * 1000;
+  draw(); requestAnimationFrame(tick);
+}
+load(); const c0 = CAMS.three; S.az = c0[0]; S.el = c0[1]; $('cam').value = 'three';
+window.__demo = { S, draw, load, frameAt };
+requestAnimationFrame(tick);
+</script>
+</body></html>
