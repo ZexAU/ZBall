@@ -316,10 +316,11 @@ function defContestLive() { const r = defContestAt(plAnchor('shoot', playerBody.
 // CONTEST at release, before the aim is drawn. Logs every part. With shot stats on, the shot model reads shotContest;
 // with it off, contest x defContest comes off the shot quality (the aim spread), as before.
 function defContest(from, line) {
-  shotContest = 0;
+  shotContest = 0; def.contestDh = null;
   const r = defContestAt(from, line); if (!r) return;
   const { m, ang, effort } = r;
   shotContest = m.c;
+  def.contestDh = m.dh;   // the hand's distance from the release, for a hand foul (src/fouls.js foulOnTheArm)
   let tail = '';
   if (!P.shotStats) {
     const base = nextShot ? nextShot.q : P.shotQuality, cut = P.defContest * m.c, q = Math.max(0, base - cut);
@@ -372,6 +373,7 @@ function defShotReleased(from, v) {
   const d = Math.hypot(from.x - t0.x, from.z - t0.z);
   log('DEFEND', 'Block check: ball leaves ' + from.y.toFixed(2) + ' m high, ' + d.toFixed(2) + ' m from the defender, who is ' + (def.grounded ? (def.jumpAt >= 0 ? 'jumping in ' + ((def.jumpAt - simTime) * 1000).toFixed(0) + ' ms' : 'staying down') : 'in the air') + '; fingertips peak ' + b.peak.toFixed(2) + ' m. ' +
     (b.step > 0 ? 'Path meets the hand ' + (b.t * 1000).toFixed(0) + ' ms after release at ' + b.y.toFixed(2) + ' m: BLOCK expected' : 'Closest pass ' + b.clear.toFixed(2) + ' m clear of the hand, ' + (b.t * 1000).toFixed(0) + ' ms after release at ' + b.y.toFixed(2) + ' m: no block'));
+  if (b.step <= 0) foulOnTheArm(from);
 }
 
 // Ball against the defender, every step while the ball is loose: the raised arm (blocks) and the body (anything else).
