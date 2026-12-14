@@ -19,6 +19,12 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const roles = await Promise.all([H.page, G.page].map(p => p.evaluate(() => window.__net.net.role + (window.__net.net.link ? ' linked' : ''))));
   console.log('Room', code, 'roles', roles.join(', '));
   if (roles[0] !== 'host linked' || roles[1] !== 'guest linked') fail('not connected');
+  // 0. the guest has no settings: tuning panel hidden, O and H do nothing, no mouse test shots
+  await G.page.focus('#c'); await G.page.keyboard.press('KeyO'); await G.page.keyboard.press('KeyH'); await waitSim(0.2);
+  const lock = await G.page.evaluate(() => ({ menu: document.getElementById('menu') ? document.getElementById('menu').classList.contains('open') : null, panel: !!document.querySelector('.lil-gui.root') && getComputedStyle(document.querySelector('.lil-gui.root')).display !== 'none' }));
+  const hostPanel = await H.page.evaluate(() => getComputedStyle(document.querySelector('.lil-gui.root')).display !== 'none');
+  console.log('0. Guest settings locked: menu open ' + lock.menu + ', tuning panel shown ' + lock.panel + ' (host panel shown ' + hostPanel + ')');
+  if (lock.menu || lock.panel) fail('the guest can still reach the settings');
   const st = p => p.evaluate(() => { const D = window.__demo, b = D.playerBody.translation(); return { mate: [D.mate.x, D.mate.z], pl: [b.x, b.z], ctl: D.ctl.state, handler: window.__net.net.handler }; });
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   await G.page.focus('#c');
