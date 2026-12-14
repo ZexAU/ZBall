@@ -296,6 +296,18 @@ and `MOVE`.
   toward the other side for `handSwitchTime` (0.1 s) crosses it over: one dribble carried low in front of you to the
   other hand, costing `crossCost` of top speed while it runs. A front crossover passes in front of you, so it is what
   a close defender can poke.
+- **How you move picks the hand change (`autoMoves`).** There is no move button: the left stick decides. Square to the
+  basket, going across in front of you is a front crossover; going back across (stick more than `autoLegsAngle`, 100°, from
+  your facing) goes through the legs; turning your back (past `autoPivotAngle`, 150°) with the defender within
+  `autoPivotRange` (1.6 m) is a body-turn hand change, the ball brought round your hip as you turn. Jogging or sprinting, a
+  turn of `autoTurnAround` (110°) or more is a turn-around: through the legs in the open, a body turn with the defender
+  close. A smaller cut at a sprint goes behind the back, at a jog it is a front crossover. Turning past 90° toward the
+  empty hand always changes hands. Moves for breaking a defender down (hesitation, in-and-out, spin, stepback) are on hold.
+- **Ball handling (`rateHandle`, game menu and builds).** 75 is competent and plays exactly as the sliders say. Each point
+  over 75 takes `handleCostPerPoint` (2%) off a hand change's speed loss and gives a poke `handleExposePerPoint` (1%) more
+  time while the ball crosses in front of you (front crossover, in-and-out); each point under adds the same. Hand changes
+  through the legs, behind the back or round the hip are shielded by your body as before. The log says when handling
+  changed a poke.
 - **Shot delay.** A right stick shot starts `flickWindow` (0.1 s) after the tilt, and the meter counts from the tilt,
   so green timing is unchanged.
 - **Flick moves (parked, off).** `flickMoves` turns right stick flicks back into dribble moves (in-and-out,

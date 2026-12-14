@@ -87,6 +87,15 @@ add(fSq, 'moveLow', 0.4, 1.1, 0.01, 'Move hand height (m)', 'How low the hand ca
 add(fSq, 'crossCost', 0, 0.8, 0.01, 'Crossover speed loss', 'Share of top speed lost during a crossover.');
 add(fSq, 'legsCost', 0, 0.8, 0.01, 'Between the legs speed loss', 'Share of top speed lost during a between-the-legs.');
 add(fSq, 'behindCost', 0, 0.8, 0.01, 'Behind the back speed loss', 'Share of top speed lost during a behind-the-back.');
+add(fSq, 'pivotCost', 0, 0.8, 0.01, 'Body-turn hand change speed loss', 'Share of top speed lost while you turn your back to the defender and bring the ball round to the other hand.');
+fSq.add(P, 'autoMoves').name('Moving picks the hand change').onFinishChange(v => { log('TUNE', 'Auto moves: ' + v); save(); }).domElement.title = 'On: how you move picks the hand change: across in front is a crossover, back across or turning around goes through the legs, a sprint cut goes behind the back, turning around near the defender is a body turn. Off: every hand change is a front crossover.';
+add(fSq, 'autoLegsAngle', 60, 180, 1, 'Square: legs past (°)', 'Square to the basket, changing sides with the stick further than this from where you face goes through the legs instead of across the front.');
+add(fSq, 'autoPivotAngle', 90, 180, 1, 'Square: body turn past (°)', 'Square to the basket, changing sides with the stick this far round (turning your back) with the defender close is a body-turn hand change.');
+add(fSq, 'autoTurnAround', 60, 180, 1, 'Turn-around past (°)', 'Jogging or sprinting, a turn this sharp is a turn-around: through the legs, or a body turn with the defender close.');
+add(fSq, 'autoPivotRange', 0, 4, 0.05, 'Body turn within (m)', 'Turning around with the defender this close turns your back to them and brings the ball round your hip.');
+add(fSq, 'rateHandle', 0, 99, 1, 'Ball handling rating', 'Your ball handling. 75 is competent. Higher keeps more speed through a hand change and gives a poke less time while the ball crosses in front of you.');
+add(fSq, 'handleCostPerPoint', 0, 0.04, 0.001, 'Handling: speed per point', 'Share of a hand change\'s speed loss taken off per handling point over 75, added per point under it.');
+add(fSq, 'handleExposePerPoint', 0, 0.03, 0.001, 'Handling: poke time per point', 'Share of the poke time a front crossover gives the defender, per handling point over 75. Under 75 a poke lands sooner.');
 add(fSq, 'hesiSpeed', 0, 1, 0.01, 'Hesitation speed', 'Share of top speed kept during a hesitation.');
 add(fSq, 'hesiHold', 0.05, 0.6, 0.01, 'Hesitation hold (s)', 'How long the hand holds the ball on a hesitation before pushing it.');
 const fPd = gui.addFolder('Your defence (right stick off the ball)').close();
