@@ -91,6 +91,7 @@ function frame(now) {
     const mr = reachHandMarker('mate', mh); mateHand.position.set(mr.x, mr.y, mr.z);
   }
   drawDefender(a);
+  updateAnim(gameMenu.open ? 0 : dt);                               // locomotion poses for the skeleton (visual only, src/anim.js)
   ring.position.set(pp.x, 0.006, pp.z);
   {
     let hp = playerHandPos(pp, player.rotation.y, bp);
