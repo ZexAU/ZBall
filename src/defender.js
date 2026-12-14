@@ -86,10 +86,14 @@ function defSetOn(on, quiet) {
 }
 
 // Arm segment (shoulder to fingertips) for a defender at x, z with feet at feetY, facing yaw.
-// Fingertips sit at standing reach above the feet, leaning defArmLean forward: the reach the block check uses.
+// Fingertips sit at standing reach above the feet, leaning defLean() forward: the reach the block check uses.
+// LENGTH: a long defender's hand gets further out. The lean is defArmLean for an average wing (wingspan 8 cm over height)
+// plus presenceLength x the rest of their wingspan over height, so a longer arm closes the same gap from further away.
+const armLean = (h, w) => Math.max(0.1, Math.min(0.8, P.defArmLean + P.presenceLength * (w - h - 0.08)));
+const defLean = () => armLean(P.defHeight, P.defWingspan);
 function defArmAt(x, feetY, z, yaw) {
   const fx = Math.sin(yaw), fz = Math.cos(yaw), sh = 0.82 * P.defHeight;
-  return { a: { x: x + fx * 0.12, y: feetY + sh, z: z + fz * 0.12 }, b: { x: x + fx * P.defArmLean, y: feetY + defReach(), z: z + fz * P.defArmLean } };
+  return { a: { x: x + fx * 0.12, y: feetY + sh, z: z + fz * 0.12 }, b: { x: x + fx * defLean(), y: feetY + defReach(), z: z + fz * defLean() } };
 }
 function closestOnSeg(p, a, b) {
   const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z, l2 = abx * abx + aby * aby + abz * abz || 1;
@@ -282,19 +286,25 @@ const defHandR = () => DEF_ARM_R + 0.06 * Math.max(0, Math.min(99, P.defBlock)) 
    - hand height: the hand at or above the ball at release counts fully; it fades to defContestLowHand once the
      ball is defContestHandFade metres above the hand. A short or grounded defender under a high release counts less.
    - effort: jumping (or in the air) 1, hand up but staying down defContestStand, not reacted yet defContestLate.
-   - rating: 0.4 + 0.6 x block rating / 99.
-   in: { d, ang, handY, relY, effort: 'jump' | 'stand' | 'late' }   out: { c, parts }   */
+   - rating: 0.4 + 0.6 x the better of the block and perimeter defence ratings / 99.
+   - closeout (presence): a defender coming at the shooter at release bothers the shot more, up to presenceCloseout more
+     at presenceCloseFull m/s, times 0.4 + 0.6 x perimeter defence / 99. It is the defender's real speed, so the same
+     closeout is a step the ball handler can drive past.
+   in: { d, ang, handY, relY, effort: 'jump' | 'stand' | 'late', closing (m/s toward the shooter, optional), lean (m, optional) }
+   out: { c, parts }   */
 function defContestModel(i) {
   const lin = (x, full, none) => Math.max(0, Math.min(1, (none - x) / ((none - full) || 1e-6)));
-  const dh = Math.max(0, i.d - P.defArmLean);
+  const lean = i.lean === undefined ? defLean() : i.lean, dh = Math.max(0, i.d - lean);
   const near = lin(dh, P.defContestClose, P.defContestRange);
   const front = lin(i.ang, P.defContestAngle / 2, P.defContestAngle);
   const gap = i.relY - i.handY;
   const high = gap <= 0 ? 1 : 1 - (1 - P.defContestLowHand) * Math.min(1, gap / Math.max(0.01, P.defContestHandFade));
   const effort = i.effort === 'jump' ? 1 : i.effort === 'stand' ? P.defContestStand : P.defContestLate;
-  const rating = 0.4 + 0.6 * Math.max(0, Math.min(99, P.defBlock)) / 99;
-  const c = Math.max(0, Math.min(1, near * front * high * effort * rating));
-  return { c, near, front, high, effort, rating, dh, gap };
+  const rating = 0.4 + 0.6 * Math.max(0, Math.min(99, Math.max(P.defBlock, P.defPerim))) / 99;
+  const close = Math.max(0, Math.min(1, (i.closing || 0) / Math.max(0.1, P.presenceCloseFull)));
+  const closeout = 1 + P.presenceCloseout * close * (0.4 + 0.6 * Math.max(0, Math.min(99, P.defPerim)) / 99);
+  const c = Math.max(0, Math.min(1, near * front * high * effort * rating * closeout));
+  return { c, near, front, high, effort, rating, closeout, closing: i.closing || 0, lean, dh, gap };
 }
 let shotContest = 0;   // contest of the last released shot, 0..1: what the shot model reads
 
@@ -308,8 +318,8 @@ function defContestAt(from, line) {
   const ang = Math.acos(Math.max(-1, Math.min(1, (lx * hx + lz * hz) / (ld * hl)))) * 180 / Math.PI;   // 0 = right between you and the basket
   const reacted = def.shotStart >= 0 && simTime - def.shotStart >= P.defReaction;
   const effort = !reacted ? 'late' : (!def.grounded || def.jumpAt >= 0) ? 'jump' : 'stand';
-  const handY = t.y - FEET + defReach();
-  return { m: defContestModel({ d, ang, handY, relY: from.y, effort }), ang, effort };
+  const handY = t.y - FEET + defReach(), closing = (def.vx * dx + def.vz * dz) / d;   // m/s the defender is coming at the release
+  return { m: defContestModel({ d, ang, handY, relY: from.y, effort, closing }), ang, effort };
 }
 // Contest right now from the shooting hand: shrinks the shooter's green while the meter fills.
 function defContestLive() { const r = defContestAt(plAnchor('shoot', playerBody.translation(), pl.yaw)); return r ? r.m.c : 0; }
@@ -328,7 +338,7 @@ function defContest(from, line) {
     tail = ' | quality ' + base.toFixed(2) + ' - ' + cut.toFixed(2) + ' = ' + q.toFixed(2);
   }
   const pc = x => Math.round(x * 100) + '%';
-  log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', block rating ' + P.defBlock + ' ' + pc(m.rating) + tail);
+  log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', rating ' + Math.max(P.defBlock, P.defPerim) + ' ' + pc(m.rating) + (m.closeout > 1 ? ', closing out at ' + m.closing.toFixed(1) + ' m/s +' + pc(m.closeout - 1) : '') + (Math.abs(m.lean - P.defArmLean) > 0.005 ? ', length: hand ' + m.lean.toFixed(2) + ' m out' : '') + tail);
 }
 
 /* BLOCK MODEL: fly the ball and the defender forward step by step at the game's rate and find where the ball's
