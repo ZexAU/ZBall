@@ -49,10 +49,13 @@ canvas#c{display:block;width:100vw;height:100vh;outline:none;touch-action:none}
 #logp small{color:#9fb1ae;font-size:13px}
 #menu{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,12,13,.55);z-index:1500}
 #menu.open{display:grid}
-#menu .box{display:flex;flex-direction:column;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:14px 18px 12px;background:rgba(10,20,22,.96);border-top:4px solid #ff7a2f;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#menu .box{display:flex;flex-direction:column;width:min(500px,calc(100vw - 24px));height:min(720px,calc(100vh - 24px));padding:14px 18px 12px;background:rgba(10,20,22,.96);border-top:4px solid #ff7a2f;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #menu header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
 #menu header b{font-size:28px;font-weight:700;letter-spacing:.01em}
 #menu header span{font-size:15px;font-weight:600;color:#9fb1ae;text-transform:uppercase;letter-spacing:.08em}
+#menu .tabs{display:flex;gap:10px;margin:2px 0 6px;border-bottom:1px solid rgba(255,255,255,.12)}
+#menu .tabs button{flex:1 1 auto;white-space:nowrap;font:600 16px "Barlow Condensed",system-ui,sans-serif;color:#9fb1ae;background:none;border:0;border-bottom:3px solid transparent;padding:6px 4px 5px;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+#menu .tabs button.on{color:#f3efe6;border-bottom-color:#ff7a2f}
 #menu ul{list-style:none;margin:0;padding:0;flex:1 1 auto;overflow-y:auto}
 #menu li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:0 10px;border-left:4px solid transparent;border-radius:4px;font-size:19px;cursor:pointer}
 #menu li.sec{min-height:0;padding:12px 0 4px;border:0;font-size:14px;font-weight:600;color:#9fb1ae;text-transform:uppercase;letter-spacing:.08em;cursor:default}
