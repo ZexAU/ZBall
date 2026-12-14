@@ -174,6 +174,9 @@ add(fS, 'followThrough', 0, 1, 0.05, 'Follow-through', 'How long (s) your hand s
 add(fS, 'followReach', 0, 0.8, 0.01, 'Follow-through push (m)', 'How far the hand chases the ball out along its launch line as it lets go.');
 add(fS, 'followPush', 0.02, 0.4, 0.01, 'Follow-through push time', 'Seconds the push takes. Shorter is a snappier release.');
 add(fS, 'followSnap', 0, 0.3, 0.01, 'Wrist snap (m)', 'How far the hand drops at the end of the push, as the wrist snaps over.');
+add(fS, 'shotLandRecover', 0, 1, 0.01, 'Landing recovery (s)', 'After a jump shot the landing is absorbed before you can run or jump again: this long for a full-height jump, less for a smaller hop. 0 turns it off.');
+add(fS, 'shotLandDrift', 0, 0.3, 0.01, 'Landing drift cost (s per m/s)', 'Extra recovery per m/s of drift when you land, so a fade or a moving shot takes longer to recover from.');
+add(fS, 'shotLandSpeed', 0, 1, 0.05, 'Landing speed', 'Share of top speed right as you land from a jump shot, easing back to full over the recovery.');
 add(fS, 'shotJumpScale', 0, 1, 0.05, 'Jump shot height', 'Share of the regular jump height. 1 matches Cross, 0 is a set shot.');
 add(fS, 'shotReleaseAt', 0.3, 1, 0.01, 'Release point', 'How far up the hop the ball leaves the hand. 1 is the very top.');
 add(fS, 'shotCarry', 0, 1, 0.01, 'Gather damping', 'Extra share of speed kept on a gathered jumper. 1 means the drift caps alone set the limit; lower plants harder.');
