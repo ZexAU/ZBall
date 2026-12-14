@@ -63,6 +63,8 @@ function stepMate(dt) {
     else if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   } else if (offPadIn()) {                        // 2v2: a person (this pad, or the online friend) plays the off-ball player
     offPadStep(dt, offPadIn());
+  } else if (twoOn() && CTX.off.ctrl === 'bot') {  // 2v2: a bot off the ball spaces the floor and cuts (offBotStep below)
+    offBotStep(dt);
   } else if (netDrivesMate()) {                    // a friend online plays the teammate (net.js)
     netMateStep(dt, hasBall);
   } else if (hasBall && mate.holdIntent === 'set') { // planted: stand and face you
@@ -228,6 +230,68 @@ function mateThrow() {
   mate.cooldown = 0.6; mate.threwT = simTime; ctl.cooldown = 0;
   ctl.lastRelease = { kind: 'chest', x: from.x, z: from.z, t: simTime };
   log('MATE', 'Passed to you (your intent: ' + intent + '): ' + s.toFixed(1) + ' m/s at ' + (a * 180 / Math.PI).toFixed(1) + '°, ' + f.D.toFixed(1) + ' m, arrives in ' + f.T.toFixed(2) + ' s, leading you by ' + Math.hypot(f.q.x - chest.x, f.q.z - chest.z).toFixed(2) + ' m' + (s > P.passSpeed + 0.05 ? ' (thrown harder than passSpeed to reach you)' : ''));
+}
+/* 2v2, A BOT OFF THE BALL: space the floor, stay open, cut when the help defender loses them.
+   Twice a second it scores a handful of spots around the basket its team attacks and walks to the best one:
+   - spacing: far enough from the ball handler that one defender can't guard both (full marks from OFFB.space away);
+   - lane: a pass from the handler gets there without going past either defender's body;
+   - open: the help defender is not standing on the spot;
+   - value: behind the arc is worth a little more, and a cut to the rim is worth the most when the help defender is
+     further from the rim than the cutter would be (they turned to watch the ball, or sagged the wrong way) and the
+     handler is not in there already;
+   - near: a shorter walk, and the spot it already picked, win ties (no dithering).
+   Everything is a position on the floor: the help defender answers by standing in the lane or staying home. A cut is
+   run at a jog and, when it arrives open, the cutter calls for the ball (the handler's bot weighs a call, src/bot.js). */
+const OFFB = { every: 0.5, space: 5.5, lane: 1.7, open: 2.8, arc: 7.3, mid: 4.6, cut: 1.5, stay: 0.45, walk: 0.1 };
+function offBotSpots(H) {
+  const inX = H.x > 0 ? -1 : 1, out = [];   // the court side of the basket
+  for (const deg of [-78, -45, -15, 15, 45, 78]) {
+    const a = deg * Math.PI / 180;
+    out.push({ x: H.x + inX * Math.cos(a) * OFFB.arc, z: H.z + Math.sin(a) * OFFB.arc, kind: 'arc' });
+    if (Math.abs(deg) !== 78 && Math.abs(deg) !== 15) out.push({ x: H.x + inX * Math.cos(a) * OFFB.mid, z: H.z + Math.sin(a) * OFFB.mid, kind: 'mid' });
+  }
+  for (const sz of [-1, 1]) out.push({ x: H.x + inX * 0.9, z: H.z + sz * OFFB.cut, kind: 'cut' });
+  for (const q of out) { q.x = Math.max(-COURT_X + 0.6, Math.min(COURT_X - 0.6, q.x)); q.z = Math.max(-COURT_Z + 0.6, Math.min(COURT_Z - 0.6, q.z)); }
+  return out;
+}
+const offSegDist = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2)); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
+function offBotPick() {
+  const pp = playerBody.translation(), H = rules.on ? attacks(roles.pl) : goalFor(pp.x), d = defBody.translation(), hp = CTX.help ? CTX.help.h : null;
+  const hRim = Math.hypot(pp.x - H.x, pp.z - H.z), helpRim = hp ? Math.hypot(hp.x - H.x, hp.z - H.z) : 99;
+  let best = null;
+  for (const q of offBotSpots(H)) {
+    const fromH = Math.hypot(q.x - pp.x, q.z - pp.z); if (fromH < 2.5 || fromH > P.passRange - 0.6) continue;   // a pass has to reach
+    const lane = Math.min(def.on ? offSegDist(d.x, d.z, pp.x, pp.z, q.x, q.z) : 9, hp ? offSegDist(hp.x, hp.z, pp.x, pp.z, q.x, q.z) : 9);
+    const open = hp ? Math.hypot(hp.x - q.x, hp.z - q.z) : 9, qRim = Math.hypot(q.x - H.x, q.z - H.z);
+    let val = q.kind === 'arc' ? 0.25 : q.kind === 'mid' ? 0.1 : 0;
+    if (q.kind === 'cut') { if (hRim < 3.5 || helpRim < qRim + 1.2) continue; val = 0.9; }   // the lane is taken, or the help is home
+    const same = mate.spot && Math.hypot(mate.spot.x - q.x, mate.spot.z - q.z) < 0.3;
+    const sc = Math.min(1, fromH / OFFB.space) + 1.0 * Math.min(1, lane / OFFB.lane) + 0.8 * Math.min(1, open / OFFB.open) + val
+      - OFFB.walk * Math.hypot(q.x - mate.x, q.z - mate.z) + (same ? OFFB.stay : 0) - (lane < 0.9 ? 1 : 0);   // behind a defender is no spot at all
+    if (!best || sc > best.sc) best = { ...q, sc };
+  }
+  return best;
+}
+function offBotStep(dt) {
+  mate.callT = -1;
+  if (!(mate.pickT > simTime - OFFB.every) || !mate.spot) {
+    mate.pickT = simTime;
+    const q = offBotPick();
+    if (q && (!mate.spot || Math.hypot(q.x - mate.spot.x, q.z - mate.spot.z) > 0.3)) {
+      if (q.kind === 'cut') log('MATE', CTX.off.name + ' cuts to the rim: the help defender lost them');
+      mate.spot = { x: q.x, z: q.z, kind: q.kind };
+    }
+  }
+  const q = mate.spot, k = 1 - Math.exp(-8 * dt);
+  let tx = 0, tz = 0;
+  if (q) {
+    const dx = q.x - mate.x, dz = q.z - mate.z, d = Math.hypot(dx, dz), top = q.kind === 'cut' || d > 3.5 ? P.jogSpeed * 1.25 : P.jogSpeed;   // a cut and a long relocation are run
+    if (d > 0.25) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
+    else if (q.kind === 'cut' && !(mate.calledT > simTime - 1.5)) { mate.calledT = simTime; log('CALL', CTX.off.name + ' is open at the rim and calls for the ball'); }
+  }
+  mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
+  if (Math.hypot(mate.vx, mate.vz) > 0.6) mate.yaw = Math.atan2(mate.vx, mate.vz);
+  else { const pp = playerBody.translation(); mateFace(pp.x, pp.z); }   // standing: face the ball, hands ready
 }
 // 2v2: the input of a person playing the off-ball player (src/players.js controlFrame), or null for the AI.
 const offPadIn = () => twoOn() && (CTX.off.ctrl === 'pad' || CTX.off.ctrl === 'remote') ? CTX.offIn : null;

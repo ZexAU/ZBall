@@ -21,6 +21,10 @@
 // red has the ball and guard you when you have it. Their controller is 'remote' (netRemotePad), so nothing swaps; the
 // guest binds the same matchup as the host from each snapshot (roles.pl). Versus needs a game: half court unless the
 // host picked full court. Leaving puts the host's settings back.
+// 2v2 (Players: 2v2 in the game menu): every player is a full player, so nothing swaps in either mode. The friend's
+// player (netFriend: the teammate, home 2, or red, away 1) gets the 'remote' controller and bots play the other two;
+// the remote controller drives whatever role that player has (on the ball, guarding it, off the ball, helping). The
+// guest binds the host's matchup from each snapshot (c: who plays which role) and follows their own player.
 // Nothing here runs unless someone presses Host or Join, so the offline game and the headless sim are unchanged.
 'use strict';
 
@@ -68,7 +72,10 @@ function netGuestLock(on) {
 // and sends the hold time they measured (rh, ms); the host grades the friend's release with it. Only for a tilt made
 // with the ball already in hand: a stick held before the catch starts the meter on the catch, timed by the host.
 // is the friend the ball handler right now? (team: on the player body after a swap; versus: red has the ball)
-const netFriendOnBall = () => net.mode === 'versus' ? CTX.att === A1 : net.handler === 'guest';
+// The player the friend plays on their own body all game: red in versus, the teammate in 2v2. Null in 1v1 team play,
+// where the friend moves between the bodies (netSwap).
+const netFriend = () => net.role === 'off' ? null : net.mode === 'versus' ? A1 : twoOn() ? H2 : null;
+const netFriendOnBall = () => { const f = netFriend(); return f ? CTX.att === f : net.handler === 'guest'; };
 function netGuestHold() {
   if (!(net.role === 'host' && net.link && netFriendOnBall())) return null;
   const r = net.remote; if (!r || !r.rhOk || !(r.rh > 0)) return null;
@@ -92,8 +99,8 @@ function netGuestHoldStep(rs) {
     }
   }
 }
-const netDrivesMate = () => net.role === 'host' && !!net.link && P.mateOn;
-const netSelfPos = () => net.role !== 'off' && net.mode === 'team' && (net.role === 'guest') === (net.handler === 'host') ? mateGroup.position : null;   // the body this screen's human plays, when it is the teammate (versus: both follow the ball handler)
+const netDrivesMate = () => net.role === 'host' && !!net.link && P.mateOn && net.mode === 'team' && !twoOn();
+const netSelfPos = () => net.role !== 'off' && net.mode === 'team' && !twoOn() && (net.role === 'guest') === (net.handler === 'host') ? mateGroup.position : null;   // the body this screen's human plays, when it is the teammate (versus: both follow the ball handler)
 
 // HOST: the guest's stick moves the teammate (jog speed, R2 sprints), Square passes to you when they have the ball.
 function netMateStep(dt, hasBall) {
@@ -137,7 +144,7 @@ function netVersus(on) {
   if (on) {
     net.vsSaved = { mateOn: P.mateOn, defOn: P.defOn, rulesMode: P.rulesMode, ctrl: A1.ctrl };
     if (typeof watch !== 'undefined' && watch.on) watchSet(false);
-    if (P.mateOn) mateSetOn(false, true);
+    if (P.mateOn && !twoOn()) mateSetOn(false, true);   // 1v1 against each other; 2v2 stays 2v2, with bots beside you both
     if (!P.defOn) defSetOn(true, true);
     if (P.rulesMode === 'off') P.rulesMode = 'half';
     A1.ctrl = 'remote'; TEAM_NAME.away = 'Friend';
@@ -147,17 +154,28 @@ function netVersus(on) {
     A1.ctrl = s.ctrl === 'remote' ? 'bot' : s.ctrl; TEAM_NAME.away = 'Defender';
     P.rulesMode = s.rulesMode;
     if (!s.defOn) defSetOn(false, true);
-    if (s.mateOn) mateSetOn(true, true);
+    if (s.mateOn && !P.mateOn) mateSetOn(true, true);
     log('NET', 'Versus over: red is the bot again');
   }
+  netSlotApply();
   rulesStart();
+}
+// HOST: the friend's player gets the remote controller, and no other player keeps it (the mode or Players changed).
+function netSlotApply() {
+  if (net.role !== 'host') return;
+  const f = net.link ? netFriend() : null;
+  if (f) netSwapHome();
+  if (H2.ctrl === 'remote' && f !== H2) H2.ctrl = twoOn() ? 'bot' : 'ai';
+  if (A2.ctrl === 'remote' && f !== A2) A2.ctrl = 'bot';
+  if (f && f !== A1) f.ctrl = 'remote';   // red's controller comes and goes with versus (netVersus)
 }
 function netSetMode(mode) {
   net.mode = mode;
   if (netEls) for (const b of netEls.modes) b.classList.toggle('go', b.dataset.mode === mode);
-  if (net.role === 'host' && net.link) { netSwapHome(); netVersus(mode === 'versus'); netSetStatus(netConnectedText()); }
+  if (net.role === 'host' && net.link) { netSwapHome(); netVersus(mode === 'versus'); netSlotApply(); netSetStatus(netConnectedText()); }
 }
-const netConnectedText = () => net.mode === 'versus' ? 'Friend connected: they play red against you' : 'Friend connected: they control your teammate (blue)';
+const netConnectedText = () => net.mode === 'versus' ? 'Friend connected: they play red against you' + (twoOn() ? ', with bots beside you both' : '')
+  : 'Friend connected: they control your teammate (blue)' + (twoOn() ? ', against two red bots' : '');
 // Swap the two humans between the player body and the teammate body (see WHO HAS THE BALL above). Called the moment
 // the teammate catches the ball online.
 function netSwap() {
@@ -254,6 +272,7 @@ function netConnected() {
   if (net.role === 'host') {
     if (net.mode === 'versus') netVersus(true);
     else if (!P.mateOn) mateSetOn(true);
+    netSlotApply();
     mate.receiving = false; mate.plan = null; mate.callT = -1;
     netSetStatus(netConnectedText()); toast('Friend joined');
   } else { netSetStatus('Connected to room ' + net.code + '. The host has the settings.'); netGuestLock(true); }
@@ -267,7 +286,7 @@ function netLost(why) {
   netSwapHome();
   net.link = null;
   if (was === 'guest') { netGuestLock(false); net.role = 'off'; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); }
-  else { net.remote = null; netVersus(false); netSetStatus('Friend left. Room ' + net.code + ' is still open.'); toast('Friend left'); }
+  else { net.remote = null; netVersus(false); netSlotApply(); netSetStatus('Friend left. Room ' + net.code + ' is still open.'); toast('Friend left'); }
   netPanelOpen(true);
 }
 function netLeave(quiet) {
@@ -277,7 +296,8 @@ function netLeave(quiet) {
   const wasGuest = net.role === 'guest';
   netSwapHome();
   if (net.role === 'host') netVersus(false);
-  net.link = null; net.role = 'off'; net.remote = null;
+  net.link = null; if (net.role === 'host') netSlotApply();
+  net.role = 'off'; net.remote = null;
   if (wasGuest) { snapPrev(); netGuestLock(false); net.mode = 'team'; rolesSwap('home', true); }
   if (!quiet) netSetStatus('Offline');
 }
@@ -322,6 +342,8 @@ function netHostTick(dt) {
   const b = ballBody.translation(), q = ballBody.rotation(), p = playerBody.translation(), dfb = defBody.translation();
   const s = { k: 'snap', n: ++net.snapSeq, t: simTime, h: net.handler, m: net.mode, b: [b.x, b.y, b.z, q.x, q.y, q.z, q.w], p: [p.x, p.y, p.z], d: [dfb.x, dfb.y, dfb.z], o: {} };
   const objs = NET_OBJS(); for (const k in objs) s.o[k] = netPrims(objs[k]);
+  s.c = [CTX.att.id, CTX.dfn.id, CTX.off.id, CTX.help ? CTX.help.id : ''];   // who plays which role (2v2 binds by it)
+  if (CTX.help) s.hl = netPrims(CTX.help.h);
   s.sc = shotCall ? { ...shotCall, until: shotCall.until === Infinity ? -1 : shotCall.until - performance.now() } : null;   // the make chance call-out
   if (net.snapSeq % 30 === 1) { const ps = JSON.stringify(P); if (ps !== net.lastP) { net.lastP = ps; s.P = P; } }
   for (const id of NET_DOM) {
@@ -342,18 +364,29 @@ function netApply(s) {
     defBody.setTranslation({ x: s.d[0], y: s.d[1], z: s.d[2] }, false); playerBody.setTranslation({ x: s.p[0], y: s.p[1], z: s.p[2] }, false);
     pl.yaw = s.o.pl.yaw; def.yaw = s.o.def.yaw; readCur(); prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
   }
+  if (s.P) {
+    const mateWas = P.mateOn, defWas = P.defOn, twoWas = twoOn();
+    Object.assign(P, s.P);
+    if (P.mateOn !== mateWas) mateSetOn(P.mateOn, true);
+    if (P.defOn !== defWas) { P.defOn = defWas; defSetOn(s.P.defOn, true); }
+    if (twoOn() !== twoWas) { if (twoOn()) bindFor(teamLead(roles.pl)); else bindOne(); }
+  }
+  if (s.c && twoOn() && (CTX.att.id !== s.c[0] || CTX.off.id !== s.c[2])) {   // 2v2: bind the host's matchup, no blending across it
+    const att = players.find(p => p.id === s.c[0]);
+    if (att) {
+      bindFor(att);
+      defBody.setTranslation({ x: s.d[0], y: s.d[1], z: s.d[2] }, false); playerBody.setTranslation({ x: s.p[0], y: s.p[1], z: s.p[2] }, false);
+      Object.assign(mate, { x: s.o.mate.x, z: s.o.mate.z, yaw: s.o.mate.yaw });
+      if (s.hl && CTX.help) Object.assign(CTX.help.h, s.hl);
+      pl.yaw = s.o.pl.yaw; def.yaw = s.o.def.yaw; readCur(); prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
+    }
+  }
   if (s.h && s.h !== net.handler) {               // the bodies swapped: no blending across the jump
     net.handler = s.h; netColours();
     mate.x = s.o.mate.x; mate.z = s.o.mate.z; mate.yaw = s.o.mate.yaw;
     defBody.setTranslation({ x: s.d[0], y: s.d[1], z: s.d[2] }, false); def.yaw = s.o.def.yaw;
     ballBody.setTranslation({ x: s.b[0], y: s.b[1], z: s.b[2] }, false); playerBody.setTranslation({ x: s.p[0], y: s.p[1], z: s.p[2] }, false);
     pl.yaw = s.o.pl.yaw; readCur(); prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
-  }
-  if (s.P) {
-    const mateWas = P.mateOn, defWas = P.defOn;
-    Object.assign(P, s.P);
-    if (P.mateOn !== mateWas) mateSetOn(P.mateOn, true);
-    if (P.defOn !== defWas) { P.defOn = defWas; defSetOn(s.P.defOn, true); }
   }
   const mx = mate.x, mz = mate.z, myaw = mate.yaw, dt0 = defBody.translation(), dyaw = def.yaw;
   prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
@@ -366,6 +399,7 @@ function netApply(s) {
   playerBody.setTranslation({ x: s.p[0], y: s.p[1], z: s.p[2] }, false);
   defBody.setTranslation({ x: s.d[0], y: s.d[1], z: s.d[2] }, false);
   mate.px = mx; mate.pz = mz; mate.pyaw = myaw;
+  if (s.hl && CTX.help) { const h = CTX.help.h, x = h.x, z = h.z, yaw = h.yaw; Object.assign(h, s.hl, { px: x, pz: z, pyaw: yaw }); }
   def.px = dt0.x; def.py = dt0.y; def.pz = dt0.z; def.pyaw = dyaw;
   readCur();
   if (s.fx) fxNetGive(s.fx);

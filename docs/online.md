@@ -84,3 +84,10 @@ It loads three.js, Rapier, lil-gui and PeerJS from the CDN, so it needs the inte
 - The rules modes work, but the bot opponent's possessions still give the host's pad the defender.
 - Rollback netcode: the sim is deterministic, so later both PCs can run the game and swap only inputs, with
   prediction, so the friend's own moves feel instant.
+
+## 2v2 online
+
+Set Players to 2v2 in the game menu (host). Your friend plays the teammate on their own body all game, or red if you
+picked Against you, and bots play the other two players. Nothing swaps: whoever catches the ball is on the ball. The
+friend's screen binds the same matchup as the host's from each snapshot (`c`, who plays which role) and its camera
+follows their own player. `npm run check:online` step 10 covers it.
