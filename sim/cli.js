@@ -20,6 +20,8 @@
 //   --away A           with --rules: bot (default in 1v1) plays the defender's team's possessions, or off (skipped)
 //   --home-style S     with --rules: the home bot's tendencies: balanced (default), gunner or slasher
 //   --away-style S     the same for the away bot
+//   --home-profile P   with --rules: the home bot plays a tuned style from src/botprofiles.js (balanced, gunner, slasher)
+//   --away-profile P   the same for the away bot
 //   --home-iq Q        with --rules: the home bot's basketball IQ (src/botiq.js): 0-100, a level (rookie, pro, allstar,
 //                      superstar, hof), or traits, e.g. overall=60,shotIQ=95 (default 100)
 //   --away-iq Q        the same for the away bot
@@ -59,6 +61,8 @@ function parse(argv) {
       case '--away': o.away = v; i++; if (!['bot', 'off'].includes(v)) throw new Error('--away is bot or off'); break;
       case '--home-style': o.homeStyle = v; i++; break;
       case '--away-style': o.awayStyle = v; i++; break;
+      case '--home-profile': o.homeProfile = v; i++; break;
+      case '--away-profile': o.awayProfile = v; i++; break;
       case '--home-iq': o.homeIq = parseIq(v); i++; break;
       case '--away-iq': o.awayIq = parseIq(v); i++; break;
       case '--out': o.out = v; i++; break;
@@ -72,8 +76,8 @@ function parse(argv) {
   return o;
 }
 
-const botOpts = (style, iq) => style || iq !== undefined ? { ...(style ? { style } : {}), ...(iq !== undefined ? { iq } : {}) } : undefined;
-const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: botOpts(o.homeStyle, o.homeIq), awayBot: botOpts(o.awayStyle, o.awayIq), ...extra });
+const botOpts = (style, iq, profile) => style || profile || iq !== undefined ? { ...(style ? { style } : {}), ...(profile ? { profile } : {}), ...(iq !== undefined ? { iq } : {}) } : undefined;
+const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: botOpts(o.homeStyle, o.homeIq, o.homeProfile), awayBot: botOpts(o.awayStyle, o.awayIq, o.awayProfile), ...extra });
 
 function table(rows) {
   const head = ['Zone', 'Shots', 'Made', 'FG%', '±95%', 'Model chance', 'Green', 'Blocked', 'Avg contest'];

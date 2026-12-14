@@ -46,7 +46,7 @@ const HOOK_SRC = `(() => {
     if (kind !== 'shot') { cur = null; return; }
     const feet = shotFeet(), H = goalFor(feet.x), rr = shotRangeRating(pl, feet, H);
     const d = defBody.translation();
-    cur = { t: simTime, team: typeof CTX !== 'undefined' && CTX.att ? CTX.att.team : 'home', d: rr.d, dz: Math.abs(feet.z - H.z), three: rr.three, range: rr.range, rating: rr.rating, release: from.y,
+    cur = { t: simTime, team: typeof CTX !== 'undefined' && CTX.att ? CTX.att.team : 'home', ft: !!(rules.on && rules.phase === 'ft'), d: rr.d, dz: Math.abs(feet.z - H.z), three: rr.three, range: rr.range, rating: rr.rating, release: from.y,
             contest: shotContest, defDist: def.on ? Math.hypot(d.x - feet.x, d.z - feet.z) : null,
             meter: meter ? meter.result : 'none', meterAt: meter ? meter.m : null, chance: aim && aim.chance, planned: aim && aim.planned };
     meter = null;
