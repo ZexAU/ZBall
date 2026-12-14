@@ -10,6 +10,8 @@ lil-gui provides the tuning panel, all loaded from a CDN.
 The standing design rules are in [docs/design-principles.md](docs/design-principles.md).
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
 The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
+How real basketball movement maps onto the procedural animation rig is in [docs/movement-animation.md](docs/movement-animation.md).
+How every player reaches for the ball (rebounds, catches, blocks, pokes) is in [docs/reach.md](docs/reach.md).
 Read them before changing how anything plays.
 
 ## Play it
@@ -59,6 +61,12 @@ shooting ratings, sprint and jog speed, quickness, jump height), defender on or 
 it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. Move with the d-pad or left
 stick, change with left and right, Cross selects, Circle or Options closes. It sets the same values
 as the tuning panel, so the two always agree. The tuning panel (H) stays the place for raw sliders.
+
+**Playing the bot.** With the rules on (game menu, Rules: half or full court) and the teammate off, the defender's
+team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend with the red defender's body.
+Your left stick moves it (it faces the ball handler on its own), Cross jumps at a shot; contests, blocks, pokes and
+grabbing a loose ball work as they do for the defender. The two teams swap bodies and colours whenever the ball
+changes hands. Game menu, Opponent's ball: Skipped turns this off.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a
@@ -140,6 +148,7 @@ docs/
   shooting-stats.md   the shooting statistics model
   ai-architecture.md  how bots perceive, decide, run plays and learn (design, not built yet)
   stance-and-movement.md  facing, slides, dribble hands and moves (proposal, not built yet)
+  movement-animation.md   real move mechanics and how the procedural rig draws them (research)
 ```
 
 The files in `src/` are plain scripts that share one scope, as if they were one long file
@@ -300,6 +309,18 @@ and `MOVE`.
   toward the other side for `handSwitchTime` (0.1 s) crosses it over: one dribble carried low in front of you to the
   other hand, costing `crossCost` of top speed while it runs. A front crossover passes in front of you, so it is what
   a close defender can poke.
+- **How you move picks the hand change (`autoMoves`).** There is no move button: the left stick decides. Square to the
+  basket, going across in front of you is a front crossover; going back across (stick more than `autoLegsAngle`, 100°, from
+  your facing) goes through the legs; turning your back (past `autoPivotAngle`, 150°) with the defender within
+  `autoPivotRange` (1.6 m) is a body-turn hand change, the ball brought round your hip as you turn. Jogging or sprinting, a
+  turn of `autoTurnAround` (110°) or more is a turn-around: through the legs in the open, a body turn with the defender
+  close. A smaller cut at a sprint goes behind the back, at a jog it is a front crossover. Turning past 90° toward the
+  empty hand always changes hands. Moves for breaking a defender down (hesitation, in-and-out, spin, stepback) are on hold.
+- **Ball handling (`rateHandle`, game menu and builds).** 75 is competent and plays exactly as the sliders say. Each point
+  over 75 takes `handleCostPerPoint` (2%) off a hand change's speed loss and gives a poke `handleExposePerPoint` (1%) more
+  time while the ball crosses in front of you (front crossover, in-and-out); each point under adds the same. Hand changes
+  through the legs, behind the back or round the hip are shielded by your body as before. The log says when handling
+  changed a poke.
 - **Shot delay.** A right stick shot starts `flickWindow` (0.1 s) after the tilt, and the meter counts from the tilt,
   so green timing is unchanged.
 - **Flick moves (parked, off).** `flickMoves` turns right stick flicks back into dribble moves (in-and-out,

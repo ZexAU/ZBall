@@ -52,7 +52,10 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
 | `--timing-ms MS` | The shooter's hold-time spread around the green's centre, in ms (default 45) |
 | `--zones a,b` | Only some zones: `close`, `mid`, `long2`, `corner3`, `three` |
 | `--rules R` | `half` or `full`: play games with the rules on instead of the drill (see below). `--minutes` is then the game clock |
-| `--teammate` | With `--rules`: the teammate plays too (default 1v1) |
+| `--teammate` | With `--rules`: the teammate plays too (default 1v1; the defender's possessions are then skipped) |
+| `--home H` | With `--rules`: `bot` (default) or `script` (the old scripted scorer) plays for you |
+| `--away A` | With `--rules`: `bot` (default in 1v1) plays the defender's team's possessions, `off` skips them |
+| `--home-style S`, `--away-style S` | The bots' tendencies: `balanced` (default), `gunner` or `slasher` |
 | `--set key=value` | Any tuning value from the panel, e.g. `--set rateThree=60` (repeat for more) |
 | `--out FILE` | Save the summary: `.json` (summary, speed and every match's totals) or `.csv` (one row per zone) |
 | `--shots FILE.csv` | Save every shot as a row: zone, distance, contest, meter result, rolled chance, made |
@@ -73,24 +76,28 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
 There are two kinds.
 
 **A game** (`--rules half` or `--rules full`): the rules from `docs/rules.md` are on, so a match has possessions,
-made and missed baskets, rebounds, out of bounds, a shot clock and a game clock, and ends at the final horn. Your
-player is driven by `ScriptedPlayer` (`sim/controllers.js`): with the ball it picks a spot in a random zone,
-dribbles there (protecting the ball with L2 when the defender is close; in full court it sprints the ball up
-first), and shoots like the drill's shooter; it shoots from where it is when the shot clock is nearly out or it
-can't reach the spot, chases its own misses, and in half court clears the ball behind the arc when it has to. It
-is a script, not a bot (issue #6). The readout adds a box score:
+made and missed baskets, rebounds, out of bounds, a shot clock and a game clock, and ends at the final horn. In 1v1
+both teams are played by the bot in `src/bot.js` (issue #6), the same code that is your opponent in the browser:
 
-```
-Games 8. You: 33.9 points a game in 54.3 possessions, 0.624 points per possession.
-Shooting 118/433 (27.3%), threes 35/125 (28.0%).
-Offensive rebounds 1 (0.3% of your misses that someone grabbed). Defender: 292 defensive rebounds, 0 steals.
-Turnovers 0 (0.0% of possessions): 0 steals, 0 out of bounds, 0 shot clock.
-Defender possessions skipped (it can't carry the ball until issue #2): 426.
-```
+- **Teams swap bodies.** The game has two bodies, the ball handler's (dribbling, shooting, finishing) and the
+  defender's (guarding, contests, blocks, pokes). Whenever the ball changes hands, at the restart, the team with the
+  ball takes the ball handler's body and the other team the defender's, each carrying its ratings and colour
+  (`rolesSwap` in `src/rules.js`). So the defender's team plays its own possessions (issue #2, for 1v1). A
+  defensive rebound or steal by the defender's body stops play, and the team that won the ball checks it at the top.
+- **Offence:** about ten times a second the bot scores shoot (expected points from the shot model with the contest it
+  expects and its chance of hitting the green), drive (a finish at the rim, scaled by how open the lane is), attack (go
+  to a better spot, worth about a point early in the clock and less as it runs down) and reset (back out behind the
+  arc), and does the best. It shoots by holding the right stick for the green's centre plus a timing error
+  (`--timing-ms`), lays it up or dunks (R2) at the rim, and protects the ball (L2) with the defender close. Every
+  change of mind is logged under `BOT` with the scores and the factors.
+- **Defence:** it slides (left stick) to the guard spot between the handler and the basket, as seen its reaction time
+  ago and led by the handler's speed, giving more cushion the faster they drive, and presses Cross to jump at a shot
+  started within block range.
 
-The defender can't carry the ball until players are generalised (issue #2), so its possessions are counted as
-skipped and the ball comes straight back to you. That makes points per possession the number to read, not the
-final score. `npm run sim -- --replay SEED --rules half` prints a game's whole log, rules decisions included.
+`--home script` puts the old scripted scorer (`ScriptedPlayer`) on your side instead, and `--away off` skips the
+defender's team's possessions as before. Both teams are identical by default in the sim (`oppBuild: mirror`). The
+readout adds a box score for both teams, wins and the average margin. `npm run sim -- --replay SEED --rules half`
+prints a game's whole log, rules and bot decisions included.
 
 **The shooting drill** (the default, for calibration): the ball is passed in to the shooter at a random spot in one of five zones (picked evenly), the
 defender guards from wherever it was, and a scripted shooter waits 0.3 to 1.2 s and shoots with the right stick,
@@ -119,10 +126,12 @@ shot model rolled against, so FG% and model chance should agree (if they don't, 
 - **Controllers.** Every input goes through `applyControl` in `src/control.js`, the function the browser calls
   each frame with the pad. A controller returns the same shape the pad fills (`{ x, y, sprint, protect, jump,
   shoot, pass, lob, bounce, reset, rs }`), so a bot can only do what a person with a pad can. `sim/controllers.js`
-  has `ScriptedController` (any function of time) and `ScriptedShooter`. Bots (issue #5) are a third kind.
+  has `ScriptedController` (any function of time), `ScriptedShooter`, `ScriptedPlayer` and `BotController` (the
+  game's own bot). A controller that sets `defends` is also asked for the defender's body's input when its team
+  doesn't have the ball (`input(sim, 'defence')`, which goes to `def.input`).
 - **The Sim object** (`sim/sim.js`): `Sim.create({ seed, settings })`, `setController('you', c)`, `step(n)`,
-  `state()`, `logText()`. Today only your player takes a controller; the teammate and defender still run their
-  built-in logic until every player is the same kind of thing (issue #2).
+  `state()`, `logText()`. Controllers are per team: `setController('home' | 'away', c)` (`'you'` is home). The team
+  with the ball drives the ball handler's body. The teammate still runs its built-in logic.
 - **The runner** (`sim/match.js`): `runMatch({ seed, minutes, defBuild, timingSd, settings, rules, teammate })`
   returns every shot, the zone totals, the box score (`box`, rules games) and, with `keepLog`, the session log.
 - **Parallel** (`sim/pool.js`): one worker thread per core, each playing match after match.

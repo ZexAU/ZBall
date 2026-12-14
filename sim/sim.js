@@ -8,8 +8,11 @@
 //
 // Same seed, same settings and same controllers give the same match, bit for bit.
 //
-// Players today: 'you' is the controlled player and takes a controller. The teammate ('mate') and the
-// defender ('def') still run their own built-in logic; giving them controllers is issue #2.
+// Teams take controllers: 'home' (alias 'you') and 'away' (the defender's team). Each step the team with the ball
+// drives the ball handler's body (input(sim, 'offence') -> applyControl), and the other team drives the defender's
+// body (input(sim, 'defence') -> def.input) if its controller says it defends (c.defends); otherwise the built-in
+// defender guards. In 1v1 rules games the teams swap bodies whenever the ball changes hands (src/rules.js roles), so
+// a team without an away controller can't attack: P.oppBot is off until one is set. The teammate still runs its own logic.
 'use strict';
 const { createContext } = require('./context');
 
@@ -18,7 +21,9 @@ const NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump:
 
 // Handles into the game's own scope. Everything here reads or calls the src files directly.
 const API_SRC = `({
-  P, ctl, pl, def, mate, score, stickShot, HOOPS, rules, rulesStart,
+  P, ctl, pl, def, mate, roles,
+  makeBot: o => new Bot(o),
+  setDefInput(inp) { def.input = inp; }, score, stickShot, HOOPS, rules, rulesStart,
   track: () => track,
   time: () => simTime,
   camYaw: () => camYaw,
@@ -35,7 +40,7 @@ class Sim {
    * log       false switches the session log off
    */
   static async create(opts = {}) {
-    const g = await createContext({ seed: opts.seed === undefined ? 1 : opts.seed, settings: opts.settings, log: opts.log, logMax: opts.logMax });
+    const g = await createContext({ seed: opts.seed === undefined ? 1 : opts.seed, settings: { oppBot: false, oppBuild: 'mirror', ...(opts.settings || {}) }, log: opts.log, logMax: opts.logMax });
     return new Sim(g, opts);
   }
   constructor(g, opts) {
@@ -48,16 +53,20 @@ class Sim {
   get P() { return this.api.P; }
   get time() { return this.api.time(); }
   get dt() { return 1 / this.api.P.hz; }
-  setController(player, c) {
-    if (player !== 'you') throw new Error('Only "you" takes a controller so far; the teammate and defender get them with issue #2');
-    this.controllers[player] = c;
-    if (c && c.attach) c.attach(this, player);
+  setController(team, c) {
+    if (team === 'you') team = 'home';
+    if (team !== 'home' && team !== 'away') throw new Error('Controllers are per team: "home" (or "you") and "away"');
+    this.controllers[team] = c;
+    if (team === 'away') this.api.P.oppBot = !!c;
+    if (c && c.attach) c.attach(this, team);
   }
   // Steps the physics n times at the fixed rate, asking each controller for its input before every step.
   step(n = 1) {
-    const c = this.controllers.you;
+    const a = this.api;
     for (let i = 0; i < n; i++) {
-      this.api.step(c ? c.input(this) || NEUTRAL : NEUTRAL);
+      const on = a.rules.on ? a.roles.pl : 'home', off = this.controllers[on], dc = this.controllers[on === 'home' ? 'away' : 'home'];
+      a.setDefInput(dc && dc.defends ? dc.input(this, 'defence') || null : null);
+      a.step(off ? off.input(this, 'offence') || NEUTRAL : NEUTRAL);
       this.steps++;
     }
   }
@@ -76,7 +85,7 @@ class Sim {
       mate: { x: a.mate.x, z: a.mate.z },
       def: a.def.on ? { x: d.x, y: d.y, z: d.z } : null,
       score: { makes: a.score.makes, att: a.score.att },
-      rules: a.rules.on ? { mode: a.rules.mode, phase: a.rules.phase, poss: a.rules.poss, shotClock: a.rules.shot, gameClock: a.rules.game, home: a.rules.box.home.pts, away: a.rules.box.away.pts } : null,
+      rules: a.rules.on ? { onBall: a.roles.pl, mode: a.rules.mode, phase: a.rules.phase, poss: a.rules.poss, shotClock: a.rules.shot, gameClock: a.rules.game, home: a.rules.box.home.pts, away: a.rules.box.away.pts } : null,
     };
   }
   log(tag, msg) { this.api.log(tag, msg); }

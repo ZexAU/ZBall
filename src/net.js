@@ -159,7 +159,7 @@ function netPrims(o, depth = 0) {
   }
   return out;
 }
-const NET_OBJS = () => ({ pl, ctl, stance, mate, def, pdef, ballState, score, stickShot });
+const NET_OBJS = () => ({ pl, ctl, stance, mate, def, pdef, ballState, score, stickShot, roles });
 const NET_DOM = ['score', 'board', 'toast'];
 // HOST, once a frame: snapshot at 30 Hz, settings when they change
 function netHostTick(dt) {
