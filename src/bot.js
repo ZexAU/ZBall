@@ -75,6 +75,7 @@ class Bot {
     this.iqSpec = opts.iq ?? 100;      // basketball IQ (src/botiq.js): a number, a level name, { overall, ...traits }, or 'opp' (the menu's P.oppIQ, read live)
     this.iqForce = opts.iqForce;       // override of P.iqForce for this bot (tests and tuning)
     this.tally = {};                   // how often it chose each option (shoot, drive, attack, pass, reset) and each attack plan, for the stats (src/stats.js)
+    this.opts = null; this.trail = []; this.trailN = 0;   // for the live stats panel (src/live.js), written here and read only there: the options it last weighed, and its last changes of mind with how long each took
     this.configure(opts);
     this.reset();
   }
@@ -328,6 +329,7 @@ class Bot {
     // IQ: decision noise on every judgement call (none at full poise)
     for (const o of opts) if (!o.rule) { const n = iq.noise(); if (n) { o.s += n; o.f.noise = n; } }
     opts.sort((a, b) => b.s - a.s);
+    this.opts = opts;
     let best = opts[0];
     const cur = this.choice && opts.find(o => o.k === this.choice.k);
     if (cur && cur !== best && cur.s + K.hysteresis >= best.s && cur.k !== 'shoot') best = cur;
@@ -337,13 +339,16 @@ class Bot {
     if (this.choice && best.k !== this.choice.k && !best.rule) {
       if (!this.pend) {
         const wait = P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag();
-        if (wait > 0) { this.pend = simTime + wait; this.thinkT = Math.min(this.thinkT, this.pend); }
+        if (wait > 0) { this.pend = simTime + wait; this.thinkT = Math.min(this.thinkT, this.pend); this.pendT0 = simTime; }
       }
       if (this.pend && simTime < this.pend - 1e-9) { if (cur) this.choice = cur; return; }
     }
+    // how long it took to act on the better option (the live panel's reaction graph); a wait left over from before it lost the ball doesn't count
+    const waited = this.pend && simTime - this.pend < 0.3 ? simTime - this.pendT0 : 0;
     this.pend = null;
     if (!this.choice || best.k !== this.choice.k) {
       this.since = simTime; this.spot = null;
+      this.trail.push({ n: ++this.trailN, t: simTime, k: best.k, from: this.choice ? this.choice.k : null, lag: waited, rule: !!best.rule }); if (this.trail.length > 40) this.trail.shift();
       this.tally[best.k] = (this.tally[best.k] || 0) + 1;
       if (best.k === 'attack') { this.plan = this.pickPlan(); if (this.plan) this.tally['plan ' + this.plan] = (this.tally['plan ' + this.plan] || 0) + 1; }
       if (best.k === 'drive') this.cutSide = V.side >= 0 ? -1 : 1;

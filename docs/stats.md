@@ -41,6 +41,23 @@ Every game is recorded, wherever it is played, in one shape, and one dashboard c
 The filters in the top row (source, run, court, team, build, IQ, opponent IQ, bot style, when) apply to every tab.
 Charts count **team-games**: a game has two teams, each a row. Hover anything for its numbers.
 
+## Live stats while a game runs
+
+`src/live.js` (game menu: Live stats). On by default while you watch bots; set it to Always to scout the bot in your
+own games, or Off. It hides the debug read-out and the controls box while it shows.
+
+- **Box score:** each team, and each player in 2v2, as the game goes (the same numbers the record keeps).
+- **Shot quality:** every shot as it goes up with its make chance, contest and timing grade, then the result; and each
+  team's expected points (make chance times the shot's worth, summed) against what those shots scored.
+- **On the ball:** what the bot with the ball intends ("Hunting a three", "Driving, lane open") and the value of every
+  option it is weighing, in the panel and as a small bubble over its head. The defender's bot gets a short tag.
+- **Graphs:** the score, a simple win chance (the lead against how much the score can still swing in the time left,
+  even teams assumed), and how long each bot took to act on a better option over the last minute.
+
+Like `src/fx.js` it only reads the game once per drawn frame: no `Math.random`, no `log`, nothing written back. The
+bot keeps two things for it that nothing else reads: the options of its last decision (`bot.opts`) and its last
+changes of mind (`bot.trail`).
+
 ## The record
 
 `src/stats.js` builds it (the schema is in the comment at its top; `STATS_VERSION` 1). It only watches: it reads the

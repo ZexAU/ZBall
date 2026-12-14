@@ -134,6 +134,7 @@ function frame(now) {
   const cam = updateCamera(dt, watch.on ? bp : netSelfPos() || pp, bp);   // watching bots: the camera follows the ball. Online: each screen follows the body its own human plays (net.js)
   fxFrame(dt, cam);                                       // presentation: sound, callouts, arena, camera shake (src/fx.js); reads the game, never changes it
   activeCam = cam;
+  liveFrame(dt, cam, pp);                                 // the live stats panel and thought bubbles (src/live.js); reads the game, never changes it
   if (flickMark.material.opacity > 0) flickMark.material.opacity = Math.max(0, flickMark.material.opacity - dt * 1.2);
   updateWallVisibility();
   renderer.render(scene, cam);

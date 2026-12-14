@@ -113,6 +113,8 @@ const MENU_ROWS = [
   { label: 'Watch bots', get: () => watch.on, opts: [[false, 'Off'], [true, 'On']], set: v => { watchSet(v); menuSync(); }, logs: true, off: () => net.role !== 'off', offWhy: 'Not while playing online. ',
     desc: () => watch.on ? 'A bot plays every player, both teams, and the camera follows the ball. Games run back to back. Turn this off to play again.' : 'Sit back: a bot plays every player and you watch.' },
   { label: 'Watch speed', get: () => watch.speed, opts: [[1, '1x'], [2, '2x'], [4, '4x']], set: v => { watch.speed = v; }, off: () => !watch.on, offWhy: 'Turn on Watch bots to use this. ', desc: () => 'How fast the game runs while you watch.' },
+  { label: 'Live stats', get: () => LIVE.mode, opts: [['watch', 'Watch bots only'], ['always', 'Always'], ['off', 'Off']], set: v => liveSet(v), off: () => P.rulesMode === 'off' && !watch.on, offWhy: 'Pick half or full court to use this. ',
+    desc: () => ({ watch: 'While you watch bots: a live box score, each shot\'s quality, what the bot on the ball is thinking, and graphs of the score, win chance and reaction times.', always: 'The live stats panel in your own games too, to scout the bot: it shows what the opponent is weighing when it has the ball.', off: 'No live stats panel.' })[LIVE.mode] },
   { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
   { label: 'Stats', action: () => { gameMenu.close(); statsOpen({ onClose: () => gameMenu.toggle() }); }, desc: () => 'Every game you finish is kept: shot charts, box scores, comparisons by build and difficulty, trends. Circle or Esc comes back here.' },
   { section: 'Practice' },
