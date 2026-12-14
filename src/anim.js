@@ -94,8 +94,8 @@ function animDrive(who, a) {
   }
   if (who === 'help') {   // 2v2: the help defender, guarding the off-ball attacker. A light athletic stance, not the on-ball defender's deep one.
     const h = CTX.help.h;
-    return { o: v3(h.x, 0, h.z), yaw: h.yaw, vx: h.vx, vz: h.vz, vy: 0, grounded: true, H: bodySize(CTX.help).h, slideMax: 0, open: true,
-      crouch: 0.4, sprint: false, planted: false, shotDip: false, ball: null, hand: 1, ballHand: null, defending: false };
+    return { o: v3(h.x, 0, h.z), yaw: h.yaw, vx: h.vx, vz: h.vz, vy: 0, grounded: true, H: bodySize(CTX.help).h, slideMax: P.defSide * P.defSpeed + 0.3, open: h.open !== false,
+      crouch: h.crouch ?? 0.4, sprint: h.open !== false && Math.hypot(h.vx, h.vz) > P.jogSpeed, planted: false, shotDip: false, ball: null, hand: 1, ballHand: null, defending: false };
   }
   // defender
   const up = defArmUp(), o = v3(defGroup.position.x, defGroup.position.y, defGroup.position.z), yaw = defGroup.rotation.y;
