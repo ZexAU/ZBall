@@ -13,7 +13,9 @@ shoot, finish and pass as usual. You are dark blue, your friend light blue, and 
 3. **Friend:** press **Play online**, type the code, press **Join**. The camera follows the blue teammate.
 4. **Friend's pad:** left stick moves, R2 sprints, **Square** passes the ball to the host when you have it, and calls
    for the ball when you don't. The host plays exactly as always (Square passes to the teammate).
-5. **Leave** in the same panel ends it. If the friend closes the page, the teammate goes back to the AI.
+5. **Settings are the host's.** The friend has no tuning panel, game menu, mouse throws or admin keys (drop test,
+   test poke, arrows); camera keys and the log still work for them.
+6. **Leave** in the same panel ends it. If the friend closes the page, the teammate goes back to the AI.
 
 Only the focused tab reads the pad, and the host lets go of the friend's stick when their input stops arriving
 (0.3 s), so a background tab or a stalled link can't leave anyone running into a wall. On one PC with two tabs, the

@@ -44,11 +44,11 @@ function handleKeysOnce() {
   if (pressed.has('KeyC')) setCamMode(camMode === 'iso' ? 'follow' : 'iso');
   if (pressed.has('KeyQ')) { if (camMode === 'iso') isoYawTarget += Math.PI / 2; }
   if (pressed.has('KeyE')) { if (camMode === 'iso') isoYawTarget -= Math.PI / 2; }
-  if (pressed.has('KeyT')) { log('TEST', 'Drop test from 1.8 m (bounciness ' + P.restitution + ', gravity ' + P.gravity + ')'); placeBall(1.8, 1.2); toast('Drop test: 1.8 m'); }
+  if (pressed.has('KeyT') && !netIsGuest()) { log('TEST', 'Drop test from 1.8 m (bounciness ' + P.restitution + ', gravity ' + P.gravity + ')'); placeBall(1.8, 1.2); toast('Drop test: 1.8 m'); }
   if (pressed.has('KeyL')) toggleLog();
-  if (pressed.has('KeyK')) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)'); }
-  if (pressed.has('KeyV')) { velArrow.visible = spinArrow.visible = !velArrow.visible; }
-  if (pressed.has('KeyH')) { gui.show(gui._hidden); }
+  if (pressed.has('KeyK') && !netIsGuest()) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)'); }
+  if (pressed.has('KeyV') && !netIsGuest()) { velArrow.visible = spinArrow.visible = !velArrow.visible; }
+  if (pressed.has('KeyH') && !netIsGuest()) { gui.show(gui._hidden); }
 }
 
 function frame(now) {

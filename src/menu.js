@@ -149,6 +149,7 @@ const gameMenu = (() => {
   function activate() { const r = items[sel]; if (r.action) r.action(); else if (!r.num) change(1); if (open) render(); }
   function setOpen(v) {
     if (v === open) return;
+    if (v && netIsGuest()) { toast('Only the host can change settings'); return; }   // online guest: no settings (net.js)
     open = v; el.classList.toggle('open', open);
     if (open) { frozenRs = frameInput.rs || null; sel = 0; render(); log('MENU', 'Opened, game paused'); }
     else { log('MENU', 'Closed, game resumed'); canvas.focus(); }

@@ -46,6 +46,14 @@ function netRemote() {
   return performance.now() - net.remoteAt > NET_STALE ? { ...r, x: 0, z: 0, m: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } } : r;
 }
 const NET_COL = { host: '#2f5bd3', guest: '#3fb0e0' };
+// The guest plays only their own player: no tuning panel, game menu, mouse throws or admin keys (drop test, test poke,
+// arrows). Camera keys, the log and the online panel stay. The host keeps everything.
+const netIsGuest = () => net.role === 'guest';
+function netGuestLock(on) {
+  if (typeof gui === 'undefined') return;
+  if (on) { net.guiWasHidden = gui._hidden; gui.hide(); if (gameMenu.open) gameMenu.close && gameMenu.close(); }
+  else if (net.guiWasHidden === false) gui.show();
+}
 const netDrivesMate = () => net.role === 'host' && !!net.link && P.mateOn;
 const netSelfPos = () => net.role !== 'off' && (net.role === 'guest') === (net.handler === 'host') ? mateGroup.position : null;   // the body this screen's human plays, when it is the teammate
 
@@ -172,7 +180,7 @@ function netConnected() {
     if (!P.mateOn) mateSetOn(true);
     mate.receiving = false; mate.plan = null; mate.callT = -1;
     netSetStatus('Friend connected: they control your teammate (blue)'); toast('Friend joined');
-  } else netSetStatus('Connected to room ' + net.code + ': you are the teammate (blue)');
+  } else { netSetStatus('Connected to room ' + net.code + ': you are light blue. The host has the settings.'); netGuestLock(true); }
   log('NET', 'Connected as ' + net.role);
   netPanelOpen(false);
 }
@@ -182,7 +190,7 @@ function netLost(why) {
   const was = net.role;
   netSwapHome();
   net.link = null;
-  if (was === 'guest') { net.role = 'off'; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); }
+  if (was === 'guest') { netGuestLock(false); net.role = 'off'; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); }
   else { net.remote = null; netSetStatus('Friend left. Room ' + net.code + ' is still open.'); toast('Friend left'); }
   netPanelOpen(true);
 }
@@ -193,7 +201,7 @@ function netLeave(quiet) {
   const wasGuest = net.role === 'guest';
   netSwapHome();
   net.link = null; net.role = 'off'; net.remote = null;
-  if (wasGuest) snapPrev();
+  if (wasGuest) { snapPrev(); netGuestLock(false); }
   if (!quiet) netSetStatus('Offline');
 }
 
