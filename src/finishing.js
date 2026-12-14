@@ -62,7 +62,9 @@ function requestFinish(kind) {
 
 // Each step while the finish is in the air: the hand carries the ball up first, then out over the rim at the top.
 function finishBallPos(pd) {
-  const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), h = plAnchor('hold', p, pl.yaw), T = pd.T;
+  const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), T = pd.T;
+  // from the hold, or (an alley-oop, src/oop.js) from where the hands caught the ball, riding with the body
+  const h = pd.oop ? { x: p.x + pd.oop.off.x, y: p.y + pd.oop.off.y, z: p.z + pd.oop.off.z } : plAnchor('hold', p, pl.yaw);
   const wy = easeIO(s / 0.8), wh = easeIO((s - 0.45) / 0.55);
   return { x: h.x + (T.x - h.x) * wh, y: h.y + (T.y - h.y) * wy, z: h.z + (T.z - h.z) * wh, s };
 }
@@ -88,7 +90,7 @@ function decideFinish(pd, at) {
   const from = { x: at.x, y: at.y, z: at.z };
   defContest(from, f.takeoff);                      // the contest at the rim, measured along your line in from the take-off (logged by defender.js)
   const rating = dunk ? P.rateDunk : P.rateClose;
-  const ch = finishChance({ kind: pd.finish, rating, short: f.short, contest: shotContest, speed: f.speed }, P);
+  const ch = finishChance({ kind: pd.finish, rating, short: f.short, contest: shotContest, speed: f.speed, fall: f.fall }, P);
   const roll = Math.random(), made = roll < ch.p;
   const stuffed = dunk && !made && shotContest >= P.dunkStuffAt;
   const ox = -f.ux, oz = -f.uz;                    // back out from the rim toward where you took off

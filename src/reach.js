@@ -143,7 +143,6 @@ function reachSecured(who) {
   if (!r) return '';
   const b = reachBody(who), q = ballBody.translation();
   const why = 'hands secured ' + REACH_KINDS[r.kind] + ' ' + (q.y).toFixed(2) + ' m high' + (b.vy ? ' in the air' : '') + ', ' + Math.round((simTime - r.t0) * 1000) + ' ms after reaching';
-  if (r.kind === 'oop') log('REACH', 'Alley-oop catch in the air near the rim (the finish from the air is the next step: today it is a catch)');
   return why;
 }
 
@@ -171,6 +170,8 @@ function handTargets(who) {
     out.kind = rch.kind; return out;
   }
   if (who === 'you') {
+    const oh = typeof oopHands === 'function' ? oopHands(b, sh, arm) : null;   // an alley-oop finish in the air (src/oop.js)
+    if (oh) { out.L = oh.L; out.R = oh.R; out.kind = oh.kind; return out; }
     if (pdef.armUp) { const a = plArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', a.b), w: 1 }; out.kind = 'block'; return out; }
     if (pdef.recoverT > 0 || pdef.pending) { const k = pokeHand(b); out[k.side] = k.hand; out.kind = 'poke'; return out; }
   }
