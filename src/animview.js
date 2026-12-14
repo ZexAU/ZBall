@@ -130,7 +130,7 @@ function* avDrive(dunk, from, at, def) {
   for (;;) {
     const p = playerBody.translation(), dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz);
     if (d - finishGatherTravel(approach()) <= at || ctl.state === 'free') break;
-    yield avPad(Object.assign(botStick(dx, dz), { sprint: true }));
+    yield avPad(Object.assign(botStick(dx, dz), { sprint: dunk }));
   }
   const t1 = simTime + P.flickWindow + 0.05, p = playerBody.translation(), mv = botStick(H.x - p.x, H.z - p.z);
   while (simTime < t1) yield avPad({ rs: { x: 0, y: 1, m: 1 }, x: mv.x, y: mv.y, sprint: dunk });
