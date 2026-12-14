@@ -13,8 +13,9 @@ function helpSpot(p, man) {
   // HELP: the ball handler has got past their defender (nearer the rim than them) inside HELP.helpIn. The help
   // defender leaves their man and steps into the lane, HELP.wall in front of the rim on the handler's line: a body
   // to go round. Their own man is open while they do, which is the pass.
+  const iq = p.bot ? p.bot.iq : null, helpIn = HELP.helpIn * (iq ? iq.helpIn() : 1), beaten = HELP.beaten + (iq ? iq.helpBeaten() : 0);   // help positioning (IQ)
   const a = playerBody.translation(), g = defBody.translation(), aRim = Math.hypot(a.x - H.x, a.z - H.z);
-  if (ctl.state !== 'free' && aRim < HELP.helpIn && aRim > 0.8 && (!def.on || Math.hypot(g.x - H.x, g.z - H.z) > aRim + HELP.beaten)) {
+  if (ctl.state !== 'free' && aRim < helpIn && aRim > 0.8 && (!def.on || Math.hypot(g.x - H.x, g.z - H.z) > aRim + beaten)) {
     const w = Math.min(HELP.wall, aRim * 0.6);
     return { x: H.x + (a.x - H.x) / aRim * w, z: H.z + (a.z - H.z) / aRim * w, helping: true };
   }
