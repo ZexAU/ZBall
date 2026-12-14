@@ -229,8 +229,8 @@ function shotTimeline(pd) {
 // (0 at the start, 1 at the release or the green centre) and rel the seconds since the release (-1 before it). Null otherwise.
 function shotAnim() {
   const pd = ctl.pending, lr = ctl.lastRelease;
-  if (pd && pd.kind === 'shot' && !pd.finish) return { u: Math.min(1.6, pd.t / Math.max(0.05, shotRefTime(pd))), rel: -1, jump: !pl.grounded };
-  if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, rel: simTime - lr.t, jump: !pl.grounded };
+  if (pd && pd.kind === 'shot' && !pd.finish) { const ref = Math.max(0.05, shotRefTime(pd)), mv = pd.move; return { u: Math.min(1.6, pd.t / ref), rel: -1, jump: !pl.grounded, set: mv ? mv.marks.set / ref : 0.4 }; }
+  if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, rel: simTime - lr.t, jump: !pl.grounded, set: 0.4 };
   return null;
 }
 function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) : 0.24; }

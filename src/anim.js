@@ -413,15 +413,19 @@ function animStep(who, d, dt) {
     // the guide hand: on the inner side of the ball until it leaves; after the release it stays where it was, comes off to its own side and
     // holds up (never across the body), and lowers to its side once the shooter lands
     const gHome = v3(-bs * 0.26 * H, 0.6 * H, 0.1 * H);
-    if (shp.rel < 0 && d.ballHand) { const bh0 = animToLocal(d.ballHand, d.o, d.yaw); S.gLast = v3(bh0.x - bs * r * 1.1, bh0.y + r * 0.6, bh0.z + r * 0.3); S.ftHand = null; }
+    // The guide hand rides the ball only up to the set point (about forehead height). From there it comes off: it stays beside where the ball
+    // started the shot, easing a little lower and out to its own side, at or below head height, while only the shooting arm goes up.
+    const gOff = q => v3(-bs * 0.04 * H * q, -0.1 * H * q, 0);   // q 0..1: how far it has come off
+    if (shp.rel < 0 && d.ballHand && shp.u < shp.set) { const bh0 = animToLocal(d.ballHand, d.o, d.yaw); S.gLast = v3(bh0.x - bs * r * 1.1, bh0.y + r * 0.6, bh0.z + r * 0.3); S.ftHand = null; }
+    const g0 = S.gLast, gAt = (q, o) => g0 ? v3(g0.x + gOff(q).x - bs * 0.04 * H * o, g0.y + gOff(q).y - 0.05 * H * o, g0.z) : gHome;
+    if (shp.rel < 0 && g0 && shp.u >= shp.set) { const gd = gAt(animSmooth(shp.set, 1, shp.u), 0); if (bs > 0) hR = gd; else hL = gd; }
     if (shp.rel >= 0) {
       if (d.ballHand) S.ftHand = animToLocal(d.ballHand, d.o, d.yaw);
-      const ft = S.ftHand, g0 = S.gLast;
+      const ft = S.ftHand;
       if (ft && (S.air || shp.rel < 0.8)) {
-        const o = animSmooth(0, 0.35, shp.rel), gd = g0 ? v3(g0.x - bs * 0.07 * H * o, g0.y - 0.06 * H * o, g0.z) : gHome;   // off to its own side a little, held
-        const lo = S.air ? 0 : animSmooth(0, 0.45, S.landT);   // lowers to the side on landing
-        if (bs > 0) { hL = ft; hR = v3(animLerp(gd.x, gHome.x, lo), animLerp(gd.y, gHome.y, lo), animLerp(gd.z, gHome.z, lo)); }
-        else { hR = ft; hL = v3(animLerp(gd.x, gHome.x, lo), animLerp(gd.y, gHome.y, lo), animLerp(gd.z, gHome.z, lo)); }
+        const gd = gAt(1, animSmooth(0, 0.35, shp.rel)), lo = S.air ? 0 : animSmooth(0, 0.45, S.landT);   // lowers to its side on landing
+        const gv = v3(animLerp(gd.x, gHome.x, lo), animLerp(gd.y, gHome.y, lo), animLerp(gd.z, gHome.z, lo));
+        if (bs > 0) { hL = ft; hR = gv; } else { hR = ft; hL = gv; }
       }
     }
     // the wrist (a hinge at the end of the forearm, in the shot's plane): cocked back as the ball comes up to the set point, flicking
