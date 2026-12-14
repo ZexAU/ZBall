@@ -387,7 +387,7 @@ function netPrims(o, depth = 0) {
   return out;
 }
 const NET_OBJS = () => ({ pl, ctl, stance, mate, def, pdef, ballState, score, stickShot, roles });
-const NET_DOM = ['score', 'board', 'toast'];
+const NET_DOM = ['board', 'toast'];
 // ONLINE PAUSE (docs/menu-spec.md 7.11). Only the host pauses, and it pauses everyone: the host's menu is the pause. Resuming is a
 // 2 s countdown shown on every screen, host included; the game steps again at zero. The guest's menu opens when the host pauses
 // (Settings and Leave only) and closes when the countdown ends, never mid-countdown.
