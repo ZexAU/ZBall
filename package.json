@@ -18,7 +18,8 @@
     "bench": "node tools/physics-bench.js",
     "build:online": "node tools/build-online.js",
     "check:online": "node tools/net-test.js",
-    "iq-study": "node tools/iq-study.js"
+    "iq-study": "node tools/iq-study.js",
+    "stance-study": "node tools/stance-study.js"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

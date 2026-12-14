@@ -347,6 +347,9 @@ const DEFAULTS = {
   defRebound: 75,       // rebounding rating 0..99 of the defender (a controlled defender's jump for a loose ball)
   defPerim: 50,         // perimeter defence rating 0..99: how strongly L2 keeps a defender you drive in front (defAssist x 0.4 to x1)
   defAssist: 0.3,       // L2 on defence: share of the stick the stay-in-front assist adds toward the guard spot at full pull (0 = off)
+  defStance: 1,         // L2 on defence: the stick moves you around the ball handler (sideways slides round them, toward closes, away gives space). 0..1 = how much the stick's directions turn with you (0 = off: plain directions)
+  defStanceSnap: 25,    // degrees: a stick within this of sideways (to the handler) is a pure slide round them, within this of in or out a pure step in or out
+  defStancePerim: 0.1,  // share of slide speed in the L2 stance gained (or lost) per 49 points of perimeter defence over (or under) 50
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
   blockReadSlow: 0.28,  // s after a shot starts that a block-0 defender has read it (a slow reaction: reading which way and when)
   blockReadFast: 0.12,  // s for a block-99 defender (an elite shot blocker reading the gather)

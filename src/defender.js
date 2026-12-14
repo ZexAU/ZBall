@@ -167,7 +167,8 @@ function stepDefender(dt) {
     // with the rules on, a loose ball is worth chasing (src/rules.js): it goes for it instead of its guard spot
     // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
     let sw = def.input ? defStickWorld(def.input) : null;
-    if (sw) sw = defStayAssist(sw, t, seen);
+    const frame = !!sw && defStanceOn();   // L2: the stick is read in the stance frame around the handler (below)
+    if (sw) sw = defStayAssist(defStanceStick(sw, t, seen), t, seen);
     // a shot up: seal the nearest opponent off the glass; a post-up: chest to their back (src/contact.js)
     const box = sw ? null : boxOutSpot(t), post = sw || box ? null : postSpot(seen);
     const chase = sw || box || post ? null : rulesDefChase();
@@ -176,9 +177,10 @@ function stepDefender(dt) {
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
     const a = Math.atan2(dx, dz) - def.yaw, sq = def.stance !== 'open';
-    if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
+    if (frame) { if (!sq) { def.stance = 'square'; log('DEFEND', 'L2 stance: squared up to the handler'); } }   // in the stance the hips never open: it slides and backpedals
+    else if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
-    const cap = P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, P.defSide, P.defBack));
+    const cap = P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
     let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * P.defAccel * d)) : 0;
     const sp0 = Math.hypot(def.vx, def.vz);
     def.plantT = Math.max(0, (def.plantT || 0) - dt);
@@ -258,10 +260,60 @@ function defStickWorld(inp) {
   const x = rx * inp.x + fx * inp.y, z = rz * inp.x + fz * inp.y, l = Math.hypot(x, z) || 1;
   return { x: x / l, z: z / l, m };
 }
+/* L2 DEFENSIVE STANCE FRAME: a controller driving the defender (you, when the other team has the ball) holding L2 moves
+   around the ball handler instead of across the floor. The handler as seen (defReaction ago) is the centre:
+   - stick sideways is a slide along the circle around them, at the distance you are at, and it keeps going round
+     for as long as the stick is held (the stick's directions turn with you; letting the stick go, or L2, lines them
+     up with the camera again);
+   - stick toward them closes the distance, stick away gives space;
+   - a stick within defStanceSnap degrees of sideways is a pure slide, and within it of in or out a pure step in or
+     out, so a lateral slide does not drift off the distance you chose.
+   The hips stay square to the handler (never open), so it is the slide and backpedal of src/anim.js at their speeds:
+   defSpeed x the slide share (defSlideShare: defSide, a little more or less by perimeter defence) or x defBack, with
+   defAccel (quickness) and plants as always. Nothing is faster than without L2: running (no L2, or R2 held) is the
+   quicker way to cover ground, the stance is the controlled way to stay in front. It only re-reads the stick: with
+   the stick still it adds nothing (the stay-in-front assist below is separate), and a quick first step, a crossover or
+   a sprint still beats a slide. defStance 0..1 is how much the stick turns with you (0 = off: plain camera
+   directions and hips that open, as before). Principle 9. */
+const defStanceOn = () => !!(def.input && def.input.protect && !def.input.sprint) && P.defStance > 0 && ctl.state !== 'free';
+// Share of top speed for a sideways slide: defSide; in the L2 stance, defStancePerim more (or less) of it per 49 points of
+// perimeter defence over (or under) 50, and never more than a run.
+const defSlideShare = () => defStanceOn() ? Math.max(0.2, Math.min(1, P.defSide * (1 + P.defStancePerim * (Math.max(0, Math.min(99, P.defPerim)) - 50) / 49))) : P.defSide;
+// The stance frame at t around the handler as seen: ang = the direction handler -> defender (null when on top of them).
+const defStanceAng = (t, seen) => Math.hypot(t.x - seen.x, t.z - seen.z) > 0.3 ? Math.atan2(t.x - seen.x, t.z - seen.z) : null;
+// A unit direction in the frame at ang, with the snap zones applied (inv: the other way, for defStanceInput).
+function defStanceSnapDir(x, z, ang, inv) {
+  const rx = Math.sin(ang), rz = Math.cos(ang), tx = rz, tz = -rx, rad = x * rx + z * rz, lat = x * tx + z * tz;
+  const s0 = Math.max(0, Math.min(40, P.defStanceSnap)) * Math.PI / 180, span = Math.PI / 2 - 2 * s0, phi = Math.atan2(Math.abs(rad), Math.abs(lat));
+  const q = inv ? s0 + phi / (Math.PI / 2) * span : Math.max(0, Math.min(1, (phi - s0) / span)) * Math.PI / 2;
+  const l = Math.cos(q) * (lat < 0 ? -1 : 1), r = Math.sin(q) * (rad < 0 ? -1 : 1);
+  return { x: l * tx + r * rx, z: l * tz + r * rz };
+}
+const defRot = (x, z, a) => ({ x: x * Math.cos(a) + z * Math.sin(a), z: z * Math.cos(a) - x * Math.sin(a) });   // turn a floor direction by a (the yaw convention: atan2(x, z))
+// The stick (world direction and tilt, defStickWorld) re-read in the stance frame.
+function defStanceStick(sw, t, seen) {
+  const on = defStanceOn();
+  if (on !== !!def.stanceOn) { def.stanceOn = on; def.stanceRot = 0; def.stanceAng = null; log('DEFEND', on ? 'L2 defensive stance on: the stick slides around the ball handler (sideways), closes in (toward them) or gives space (away); slide at ' + (P.defSpeed * defSlideShare()).toFixed(2) + ' m/s (perimeter defence ' + P.defPerim + ')' : 'L2 defensive stance off: the stick runs in plain directions'); }
+  if (!on) return sw;
+  const ang = defStanceAng(t, seen);
+  if (sw.m <= 0 || ang === null || seen.who !== def.stanceWho) { def.stanceRot = 0; def.stanceAng = ang; def.stanceWho = seen.who; if (sw.m <= 0 || ang === null) return sw; }   // stick let go (or a new handler): its directions line up with the camera again
+  let da = ang - (def.stanceAng ?? ang); da = Math.atan2(Math.sin(da), Math.cos(da));
+  def.stanceRot += da * Math.min(1, P.defStance); def.stanceAng = ang;
+  const r = defRot(sw.x, sw.z, def.stanceRot), o = defStanceSnapDir(r.x, r.z, ang);
+  return { x: o.x, z: o.z, m: sw.m };
+}
+// The other way round, for a bot or a script that holds L2: the stick direction (world, unit) that moves the defender
+// along (wx, wz) in the stance frame right now.
+function defStanceInput(wx, wz) {
+  if (!def.stanceOn || def.stanceAng == null) return { x: wx, z: wz };
+  const l = Math.hypot(wx, wz) || 1, o = defStanceSnapDir(wx / l, wz / l, def.stanceAng, true);
+  return defRot(o.x, o.z, -def.stanceRot);
+}
 // L2 STAY-IN-FRONT ASSIST: a controller driving the defender (you, when the other team has the ball) holding L2 gets its
 // stick bent a little toward the guard spot (between the handler as seen defReaction ago and the basket). It only
 // steers: top speed, slide and backpedal shares and plants are unchanged, so a quick move or a crossover still beats
-// it. With the stick still it drifts to the guard spot at the assist's share of top speed. Strength:
+// it. With the stick still it drifts to the guard spot at the assist's share of top speed. In the L2 stance frame
+// (above) with the stick pushed, only the pull's sideways part (round the handler) is added. Strength:
 // defAssist x (0.4 + 0.6 x defPerim / 99), full once the guard spot is defAssistFull away; 0 = off. Principle 9.
 function defStayAssist(sw, t, seen) {
   const on = !!(def.input && def.input.protect) && P.defAssist > 0 && ctl.state !== 'free';
@@ -270,7 +322,10 @@ function defStayAssist(sw, t, seen) {
   const g = defGuardPoint(seen, defSeenClosing(seen)), ax = g.x - t.x, az = g.z - t.z, da = Math.hypot(ax, az);
   if (da < 0.02) return sw;
   const pull = defAssistK() * Math.min(1, da / Math.max(0.05, P.defAssistFull));
-  const wx = sw.x * sw.m + ax / da * pull, wz = sw.z * sw.m + az / da * pull, wl = Math.hypot(wx, wz);
+  let px = ax / da * pull, pz = az / da * pull;
+  // in the stance frame with the stick pushed, your stick sets the distance: the pull only bends you round the handler (its sideways part)
+  if (sw.m > 0 && def.stanceOn && def.stanceAng != null) { const tx = Math.cos(def.stanceAng), tz = -Math.sin(def.stanceAng), k = px * tx + pz * tz; px = k * tx; pz = k * tz; }
+  const wx = sw.x * sw.m + px, wz = sw.z * sw.m + pz, wl = Math.hypot(wx, wz);
   return wl < 1e-6 ? { x: 0, z: 0, m: 0 } : { x: wx / wl, z: wz / wl, m: Math.min(1, wl) };
 }
 const defAssistK = () => P.defAssist * (0.4 + 0.6 * Math.max(0, Math.min(99, P.defPerim)) / 99);
