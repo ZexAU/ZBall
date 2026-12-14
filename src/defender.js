@@ -531,8 +531,9 @@ function drawDefender(a) {
   defReachRing.visible = P.defPokeReach > 0; defReachRing.scale.setScalar(P.defPokeReach); defReachRing.position.set(x, 0.005, z);
   defReachRing.material.opacity = def.pokeT > 0 ? 0.8 : 0.3;
   const up = defArmUp(); defArm.visible = up;
+  if (!up) armRaiseK('def', false);
   if (up) {
-    const arm = defArmAt(x, feetY, z, yaw), ax = arm.b.x - arm.a.x, ay = arm.b.y - arm.a.y, az = arm.b.z - arm.a.z, L = Math.hypot(ax, ay, az);
+    const arm0 = defArmAt(x, feetY, z, yaw), arm = { a: arm0.a, b: armRaiseTip(arm0.a, arm0.b, armRaiseK('def', true)) }, ax = arm.b.x - arm.a.x, ay = arm.b.y - arm.a.y, az = arm.b.z - arm.a.z, L = Math.hypot(ax, ay, az);
     defArm.position.set((arm.a.x + arm.b.x) / 2, (arm.a.y + arm.b.y) / 2, (arm.a.z + arm.b.z) / 2);
     defArm.scale.set(1, L, 1); defArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ax / L, ay / L, az / L));
     defHand.position.set(arm.b.x, arm.b.y, arm.b.z);

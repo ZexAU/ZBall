@@ -95,6 +95,8 @@ picked Against you, and bots play the other two players. Nothing swaps: whoever 
 friend's screen binds the same matchup as the host's from each snapshot (`c`, who plays which role) and its camera
 follows their own player. `npm run check:online` step 10 covers it.
 
+## Pause
+Only the host pauses (the host's game menu). The snapshot carries `ps` (0 live, 1 host paused, 2 counting down) and `ra` (ms left of the 2 s countdown). The guest opens its menu (Settings, Leave game) on `ps` 1, shows "Resuming in 2..." over it on `ps` 2 and closes the menu when `ps` is 0 again. The host does not step the game while paused or counting down. `npm run check:online` step 0e covers it.
 ## Lobbies (up to 4 people)
 
 `src/lobby.js` adds a lobby on top of the same host and guest link. The host opens a 1v1 or 2v2 lobby (`lobbyHost(fmt, public)`),

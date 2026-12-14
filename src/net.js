@@ -40,6 +40,7 @@ const net = {
   peer: null, code: '', status: 'Offline',
   cnt: {},                // guest: presses so far of each button in NET_EDGES (counters, so a press is never lost or doubled)
   snapT: 0, snapSeq: 0, lastP: '', lastDom: {},
+  ps: 0, resumeAt: 0, countAt: 0,   // online pause (menu-spec 7.11). host: resumeAt, the end of the 2 s countdown. guest: ps (0 live, 1 host paused, 2 counting down) and countAt
   rx: null, rxPrev: null, rxAt: 0, rxGap: 1 / 30, // guest: last snapshot, its arrival time and the gap between snapshots
   pingT: 0, rtt: null,
   handler: 'host',        // who is on the player body (the ball handler's body): host | guest
@@ -65,7 +66,7 @@ const NET_COL = { host: HEAD_SHADE.home[0], guest: HEAD_SHADE.home[1] };   // bo
 const netIsGuest = () => net.role === 'guest';
 function netGuestLock(on) {
   if (typeof gui === 'undefined') return;
-  if (on) { net.guiWasHidden = gui._hidden; gui.hide(); if (gameMenu.open) gameMenu.close && gameMenu.close(); }
+  if (on) { net.guiWasHidden = gui._hidden; gui.hide(); if (gameMenu.open) gameMenu.close && gameMenu.close(); net.ps = 0; }
   else if (net.guiWasHidden === false) gui.show();
 }
 // SHOT TIMING ONLINE. The meter grades hold time. The friend's tilt and release both reach the host one trip late, so
@@ -332,7 +333,7 @@ function netLost(why, g) {
   }
   netSwapHome();
   net.link = null;
-  if (was === 'guest') { netGuestLock(false); net.role = 'off'; net.me = ''; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); if (typeof lobbyOnLeft === 'function') lobbyOnLeft(why); }
+  if (was === 'guest') { netGuestLock(false); net.role = 'off'; net.me = ''; net.ps = 0; gameMenu.guestPause(false); netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); if (typeof lobbyOnLeft === 'function') lobbyOnLeft(why); }
   else { netVersus(false); netSlotApply(); netSetStatus('Friend left. Room ' + net.code + ' is still open.'); toast('Friend left'); }
   netPanelOpen(!net.lobby);
 }
@@ -387,6 +388,23 @@ function netPrims(o, depth = 0) {
 }
 const NET_OBJS = () => ({ pl, ctl, stance, mate, def, pdef, ballState, score, stickShot, roles });
 const NET_DOM = ['score', 'board', 'toast'];
+// ONLINE PAUSE (docs/menu-spec.md 7.11). Only the host pauses, and it pauses everyone: the host's menu is the pause. Resuming is a
+// 2 s countdown shown on every screen, host included; the game steps again at zero. The guest's menu opens when the host pauses
+// (Settings and Leave only) and closes when the countdown ends, never mid-countdown.
+const NET_COUNT_MS = 2000;
+const netCounting = () => net.role === 'host' && net.resumeAt > 0 && performance.now() < net.resumeAt;
+const netResumeStart = () => { if (net.role === 'host' && net.link) net.resumeAt = performance.now() + NET_COUNT_MS; };
+const netPauseCancel = () => { net.resumeAt = 0; };
+function netPauseUi() {
+  let el = document.getElementById('netpause');
+  if (!el) { el = document.createElement('div'); el.id = 'netpause'; document.body.appendChild(el); }
+  let txt = '';
+  if (net.role === 'host' && netCounting()) txt = 'Resuming in ' + Math.ceil((net.resumeAt - performance.now()) / 1000) + '...';
+  else if (net.role === 'guest' && net.ps === 2) txt = 'Resuming in ' + Math.max(1, Math.ceil((net.countAt - performance.now()) / 1000)) + '...';
+  else if (net.role === 'guest' && net.ps === 1) txt = 'Paused by host';
+  el.style.display = txt ? 'grid' : 'none'; el.classList.toggle('count', txt.startsWith('Resuming'));
+  if (el.textContent !== txt) el.textContent = txt;
+}
 // HOST, once a frame: snapshot at 30 Hz, settings when they change
 function netHostTick(dt) {
   if (net.role !== 'host' || !net.link) return;
@@ -394,7 +412,7 @@ function netHostTick(dt) {
   if (net.snapT < 1 / 30) return;
   net.snapT = 0;
   const b = ballBody.translation(), q = ballBody.rotation(), p = playerBody.translation(), dfb = defBody.translation();
-  const s = { k: 'snap', n: ++net.snapSeq, t: simTime, h: net.handler, m: net.mode, b: [b.x, b.y, b.z, q.x, q.y, q.z, q.w], p: [p.x, p.y, p.z], d: [dfb.x, dfb.y, dfb.z], o: {} };
+  const cnt = netCounting(), s = { k: 'snap', ps: gameMenu.paused ? 1 : cnt ? 2 : 0, ra: cnt ? Math.round(net.resumeAt - performance.now()) : 0, n: ++net.snapSeq, t: simTime, h: net.handler, m: net.mode, b: [b.x, b.y, b.z, q.x, q.y, q.z, q.w], p: [p.x, p.y, p.z], d: [dfb.x, dfb.y, dfb.z], o: {} };
   const objs = NET_OBJS(); for (const k in objs) s.o[k] = netPrims(objs[k]);
   s.c = [CTX.att.id, CTX.dfn.id, CTX.off.id, CTX.help ? CTX.help.id : ''];   // who plays which role (2v2 binds by it)
   if (CTX.help) s.hl = netPrims(CTX.help.h);
@@ -420,6 +438,10 @@ function netHostTick(dt) {
 function netPing() { const now = performance.now(); if (net.link && now - net.pingT > 1000) { net.pingT = now; net.link.send({ k: 'ping', t: now }); } }
 // GUEST: put the host's state into this copy of the game (no physics step). prev/cur are the blend ends for drawing.
 function netApply(s) {
+  if ('ps' in s) {
+    const was = net.ps; net.ps = s.ps; if (s.ps === 2) net.countAt = performance.now() + s.ra;
+    if (s.ps === 1 && was !== 1) gameMenu.guestPause(true); else if (s.ps === 0 && was) gameMenu.guestPause(false);
+  }
   if (s.m && s.m !== net.mode) { net.mode = s.m; netSetStatus('Connected to room ' + net.code + ': ' + (net.mode === 'versus' ? 'you are red, against the host' : 'you are light blue, the host\'s teammate') + '. The host has the settings.'); }
   if (s.o.roles && s.o.roles.pl !== roles.pl) {   // possession changed on the host: bind the same matchup here, no blending across it
     rolesSwap(s.o.roles.pl, true);
@@ -568,4 +590,4 @@ if (typeof window.RTCPeerConnection === 'function' && document.body && document.
   });
 }
 // test hooks (tools/net-test.js): two tabs of one browser over a BroadcastChannel
-window.__net = { net, simTime: () => simTime, hostLocal: () => netHost(true), joinLocal: code => netJoin(code, true), leave: () => netLeave(), setMode: netSetMode };
+window.__net = { net, countMs: NET_COUNT_MS, simTime: () => simTime, hostLocal: () => netHost(true), joinLocal: code => netJoin(code, true), leave: () => netLeave(), setMode: netSetMode };
