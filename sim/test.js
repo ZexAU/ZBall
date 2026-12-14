@@ -9,9 +9,10 @@
 //   7. The L2 defensive stance: a sideways stick slides round the ball handler at the same distance, square to them
 //      and no faster than a slide; without L2, with R2 or with the slider at 0 the same stick runs off in a line.
 //      Far from the handler, or once they are by you, L2 runs at full speed.
-//   8. The pivot foot (src/pivot.js): with a dead ball one foot stays planted and the body within a stride of it; the
+//   8. 2v2: a person on help defence runs at the defender's speed, upright; L2 is the stance.
+//   9. The pivot foot (src/pivot.js): with a dead ball one foot stays planted and the body within a stride of it; the
 //      gather steps, the crossover limit, the L2 reverse pivot and the travel for lifting the foot.
-//   9. Bots obey the same footwork over whole games.
+//   10. Bots obey the same footwork over whole games.
 'use strict';
 const { runMatch } = require('./match');
 const { runInWorkers } = require('./pool');
@@ -100,7 +101,20 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
     check('L2 far from the ball handler (' + f(r.far.R0) + ' m) or beaten runs at full speed (' + f(r.far.spMax) + ' and ' + f(r.beaten.spMax) + ' m/s)', r.far.spMax > 5.2 && r.far.open && r.beaten.spMax > 5.2);
     check('perimeter defence 99 slides quicker than 50, and still slower than a run (' + f(r.l299.spMax) + ' against ' + f(r.l2.spMax) + ' m/s)', r.l299.spMax > r.l2.spMax + 0.2 && r.l299.spMax < 5.5 && !r.l299.open);
   }
-  // 8. The pivot foot (src/pivot.js): half court against a defender standing still, no pokes, no 5-second count.
+  // 8. 2v2: a person on help defence (off the ball) moves like a person guarding the ball, upright; L2 is the stance.
+  {
+    const g = await createContext({ seed: 5, log: false, settings: { rulesMode: 'half', mateOn: true, teamSize: 2 } });
+    const r = JSON.parse(g.run(`(function () {
+      teamSizeSet(2); window.__demo.play(240, { x: 0, y: 0, rs: { x: 0, y: 0, m: 0 } });
+      const p = CTX.help, h = p.h, was = p.ctrl; p.ctrl = 'pad';
+      const go = (inp, n) => { h.x = 0; h.z = 0; h.vx = h.vz = 0; let at = -1; for (let i = 0; i < n; i++) { CTX.helpIn = { x: 1, y: 0, ...inp }; stepHelp(1 / P.hz); if (at < 0 && Math.hypot(h.vx, h.vz) > 4) at = (i + 1) / P.hz; } return { sp: Math.hypot(h.vx, h.vz), at, crouch: h.crouch }; };
+      const out = { run: go({}, 120), l2: go({ protect: true }, 120), r2: go({ sprint: true }, 120), def: P.defSpeed, sprint: P.sprintSpeed };
+      p.ctrl = was; return JSON.stringify(out);
+    })()`));
+    check('2v2 help defence on a pad: runs at ' + r.run.sp.toFixed(2) + ' m/s (past 4 m/s in ' + r.run.at.toFixed(2) + ' s) upright, R2 ' + r.r2.sp.toFixed(2) + ' m/s, L2 stance ' + r.l2.sp.toFixed(2) + ' m/s',
+      Math.abs(r.run.sp - r.def) < 0.05 && r.run.at > 0 && r.run.at < 0.2 && r.run.crouch === 0 && Math.abs(r.r2.sp - r.sprint) < 0.05 && r.l2.sp < r.def && r.l2.sp > 3 && r.l2.crouch > 0);
+  }
+  // 9. The pivot foot (src/pivot.js): half court against a defender standing still, no pokes, no 5-second count.
   {
     const g = await createContext({ seed: 5, log: false });
     const r = JSON.parse(g.run(`(function () {
@@ -153,7 +167,7 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       P.pivotFootPick = 'right'; start(); jumpStop(); out.fixed = ctl.pivot ? ctl.pivot.foot : null; P.pivotFootPick = 'auto';
       return JSON.stringify(out);
     })()`));
-    const f = x => x.toFixed(2), eps = 1e-6, held = q => q.state === 'held' && q.dead; if (process.env.PIVOT_DEBUG) console.log(r);
+    const f = x => x.toFixed(2), eps = 1e-6, held = q => q.state === 'held' && q.dead;
     check('pivot: a jump stop leaves both feet down, and a step to the right plants the left foot (body ' + f(r.stepRight.far) + ' m from it, stride ' + f(r.max) + ' m)',
       r.bothDown && r.stepRight.foot === -1 && held(r.stepRight) && r.stepRight.far > r.max - 0.02 && r.stepRight.far <= r.max + eps);
     check('pivot: the planted foot never moves and the body stays within a stride of it (' + f(r.backLeft.near) + ' to ' + f(r.backLeft.far) + ' m, top ' + f(r.backLeft.sp) + ' m/s), never dribbling again',
@@ -168,7 +182,7 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       r.gatherThen.moved < eps && r.gatherThen.far <= r.max + eps && held(r.gatherThen));
     check('pivot: with the pivot foot fixed to the right in the panel, a jump stop pivots on the right foot', r.fixed === 1);
   }
-  // 9. Bots obey the same footwork: over bot games, a body with a planted pivot foot is never further than a stride from
+  // 10. Bots obey the same footwork: over bot games, a body with a planted pivot foot is never further than a stride from
   // it, and the foot never moves until the ball is gone.
   {
     const { Sim } = require('./sim'), { BotController } = require('./controllers');
