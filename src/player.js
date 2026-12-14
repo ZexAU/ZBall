@@ -90,6 +90,8 @@ function stepPlayer(dt) {
     const dp = Math.max(-pr, Math.min(pr, par)), kq = ql > cr ? cr / ql : 1;
     pl.vx += ux * dp + qx * kq; pl.vz += uz * dp + qz * kq;
   } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
+  // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
+  contactWant('you', tx, tz); { const c = contactVel('you', pl.vx, pl.vz); pl.vx = c.vx; pl.vz = c.vz; }
 
   // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
   pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
@@ -111,6 +113,7 @@ function stepPlayer(dt) {
   const wantH = Math.hypot(pl.vx, pl.vz);
   // what actually happened becomes the velocity (walls stop you dead, no stored speed)
   { const got = Math.hypot(m.x, m.z) / dt, k = got > wantH + 1e-6 ? wantH / got : 1; pl.vx = m.x / dt * k; pl.vz = m.z / dt * k; }   // a push out of an overlap never becomes speed
+  { const c = contactKeep('you', pl.vx, pl.vz); pl.vx = c.vx; pl.vz = c.vz; }   // in contact: the pair's speed (src/contact.js)
   if (wantH > 1 && Math.hypot(pl.vx, pl.vz) < wantH * 0.5) { const tN = simTime * 1000; if (!stepPlayer.blk || tN - stepPlayer.blk > 1000) log('PLAYER', 'Blocked by wall at ' + wantH.toFixed(2) + ' m/s'); stepPlayer.blk = tN; }
   pl.landT = Math.max(0, pl.landT - dt); pl.stompCd = Math.max(0, pl.stompCd - dt);
   if (pl.grounded && !wasG && pl.vy < -1) { pl.landVy = pl.vy; pl.landT = 0.05; }

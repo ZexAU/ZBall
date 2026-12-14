@@ -96,11 +96,12 @@ function judgeContact(o, t, d, dv, ov) {
 
 // PATHING with fouls on: a defender whose straight line to where it is going passes through an offensive player's body
 // would run into them (a blocking foul), so it heads for a point beside them instead, on the side it is already on.
-function defAvoid(t, g) {
+function defAvoid(t, g, except) {
   if (!foulsOn()) return g;
   const ax = g.x - t.x, az = g.z - t.z, L = Math.hypot(ax, az); if (L < 1e-6) return g;
   const ux = ax / L, uz = az / L, R = 2 * PR + P.foulTouch + P.defAvoidGap;
   for (const o of foulBodies()) {
+    if (o.who === except) continue;                // the body it means to meet (a box-out)
     const ox = o.x - t.x, oz = o.z - t.z, along = ox * ux + oz * uz, side = ox * uz - oz * ux;   // side: + when the body is to the right of the line
     if (along <= 0 || along >= L + R || Math.abs(side) >= R) continue;
     const s = side >= 0 ? -1 : 1;                 // pass on the left of a body to the right, and the other way

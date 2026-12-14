@@ -19,8 +19,8 @@ const other = t => t === 'home' ? 'away' : 'home';
 const teamCanPlay = team => team === 'home' || (!!P.oppBot && !P.mateOn && def.on);
 // ROLES: which team is on the ball handler's body. The defender's body is always the other team.
 const roles = { pl: 'home', kit: { home: {}, away: {} } };
-const OFF_KEYS = ['plHeight', 'plWingspan', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
-const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defVertical', 'defBlock'];
+const OFF_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
+const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defWeight', 'defStrength', 'defVertical', 'defBlock'];
 const pickKeys = keys => Object.fromEntries(keys.map(k => [k, P[k]]));
 const teamOf = who => who === 'def' ? other(roles.pl) : roles.pl;
 // Each team's values for both ends: home attacks with your build and defends with your height and wingspan on an
@@ -29,10 +29,10 @@ const teamOf = who => who === 'def' ? other(roles.pl) : roles.pl;
 function rolesInit() {
   rolesSwap('home', true);
   const ob = (typeof PLAYER_PRESETS !== 'undefined' && PLAYER_PRESETS[P.oppBuild]) || null, avg = DEF_PRESETS.average;
-  roles.kit.home = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defVertical: avg.defVertical, defBlock: avg.defBlock } };
+  roles.kit.home = { off: pickKeys(OFF_KEYS), def: { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defWeight: P.plWeight, defStrength: P.rateStrength, defVertical: avg.defVertical, defBlock: avg.defBlock } };
   const off = pickKeys(OFF_KEYS);
   if (ob) { for (const k of OFF_KEYS) if (ob[k] !== undefined) off[k] = ob[k]; off.decel = Math.round(off.accel * DEFAULTS.decel / DEFAULTS.accel); }
-  off.plHeight = P.defHeight; off.plWingspan = P.defWingspan;
+  off.plHeight = P.defHeight; off.plWingspan = P.defWingspan; off.plWeight = P.defWeight; off.rateStrength = P.defStrength;   // one body: same size, weight and strength at both ends
   roles.kit.away = { off, def: pickKeys(DEF_KEYS) };
   // mirror: both teams the same, attacking with your build and defending with the defender's (fair bot-vs-bot tests)
   if (P.oppBuild === 'mirror') { roles.kit.away.off = pickKeys(OFF_KEYS); roles.kit.home.def = pickKeys(DEF_KEYS); }
