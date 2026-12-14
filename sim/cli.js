@@ -20,6 +20,10 @@
 //   --away A           with --rules: bot (default in 1v1) plays the defender's team's possessions, or off (skipped)
 //   --home-style S     with --rules: the home bot's tendencies: balanced (default), gunner or slasher
 //   --away-style S     the same for the away bot
+//   --home-profile P   with --rules: the home bot plays a tuned profile from src/botprofiles.js (balanced, gunner, slasher)
+//   --away-profile P   the same for the away bot
+//   --home-level L     with --rules: the home bot's level: rookie, pro (default) or allstar
+//   --away-level L     the same for the away bot
 //   --set key=value    any tuning value, as in the panel (repeat for more), e.g. --set rateThree=60
 //   --out FILE         write the summary: .json (summary and every match's totals) or .csv (one row per zone)
 //   --shots FILE.csv   write every shot, one row each
@@ -48,6 +52,10 @@ function parse(argv) {
       case '--home': o.home = v; i++; if (!['bot', 'script'].includes(v)) throw new Error('--home is bot or script'); break;
       case '--away': o.away = v; i++; if (!['bot', 'off'].includes(v)) throw new Error('--away is bot or off'); break;
       case '--home-style': o.homeStyle = v; i++; break;
+      case '--home-profile': o.homeProfile = v; i++; break;
+      case '--away-profile': o.awayProfile = v; i++; break;
+      case '--home-level': o.homeLevel = v; i++; break;
+      case '--away-level': o.awayLevel = v; i++; break;
       case '--away-style': o.awayStyle = v; i++; break;
       case '--out': o.out = v; i++; break;
       case '--shots': o.shots = v; i++; break;
@@ -60,7 +68,8 @@ function parse(argv) {
   return o;
 }
 
-const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: o.homeStyle ? { style: o.homeStyle } : undefined, awayBot: o.awayStyle ? { style: o.awayStyle } : undefined, ...extra });
+const botFor = (style, profile, level) => style || profile || level ? { style: style || undefined, profile: profile || undefined, level: level || undefined } : undefined;
+const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: botFor(o.homeStyle, o.homeProfile, o.homeLevel), awayBot: botFor(o.awayStyle, o.awayProfile, o.awayLevel), ...extra });
 
 function table(rows) {
   const head = ['Zone', 'Shots', 'Made', 'FG%', '±95%', 'Model chance', 'Green', 'Blocked', 'Avg contest'];

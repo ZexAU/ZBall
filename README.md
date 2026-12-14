@@ -9,6 +9,7 @@ lil-gui provides the tuning panel, all loaded from a CDN.
 
 The standing design rules are in [docs/design-principles.md](docs/design-principles.md).
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
+The bots learn their decision values from simulated games, overnight on a PC if you like: [docs/bot-tuning.md](docs/bot-tuning.md) (`npm run tune:overnight`).
 The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
 How real basketball movement maps onto the procedural animation rig is in [docs/movement-animation.md](docs/movement-animation.md).
 The real-world numbers behind the ball, rim and board (FIBA equipment tests, drag, spin) are in [docs/ball-physics.md](docs/ball-physics.md); `npm run bench` checks them.
@@ -142,12 +143,15 @@ tools/
   regression.js   headless check that behaviour is unchanged (see below)
   calibrate.js    fires a grid of shots to measure make chance against aim error
   calibration/    the measured make map and its tables
+  tune-bots.js    npm run tune: learns the bots' decision values from simulated games (docs/bot-tuning.md)
+  tune/           its search (CMA-ES), targets and profile file writer
   baseline.txt    the recorded behaviour it compares against
 docs/
   design-principles.md
   rules.md            the game rules: what each one does and how it is decided
   shooting-stats.md   the shooting statistics model
   ai-architecture.md  how bots perceive, decide, run plays and learn (design, not built yet)
+  bot-tuning.md       npm run tune: learning bot profiles from simulated games, overnight runs
   stance-and-movement.md  facing, slides, dribble hands and moves (proposal, not built yet)
   movement-animation.md   real move mechanics and how the procedural rig draws them (research)
 ```
