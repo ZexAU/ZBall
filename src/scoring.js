@@ -26,6 +26,7 @@ function endShot(made, why) {
   if (t.planned !== undefined) shotCallResult(made, why);
   if (t.planned !== undefined && t.planned !== made && why !== 'blocked' && why !== 'stuffed' && why !== 'ball caught') log('WARN', 'Shot was rolled as a ' + (t.planned ? 'make' : 'miss') + ' but the physics ' + (made ? 'made' : 'missed') + ' it: the make map is out of date for this spot or tuning (run npm run calibrate)');
   toast(tag + (made ? type + '!' : type)); updateScore();
+  fxShotEnd(t, made, type, why);                 // sound and callouts (src/fx.js); does nothing until frames are drawn
   rulesShotEnd(t, made, why);
 }
 
