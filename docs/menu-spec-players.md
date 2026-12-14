@@ -1,7 +1,7 @@
 # ZBall menu spec: My Player (the player gallery)
 
-Part of the menu spec ([menu-spec.md](menu-spec.md) §7.7, with [menu-spec-play.md](menu-spec-play.md) §4). X
-approval; nothing built yet.** Tags: **[now]** the engine supports it, **[engine]** needs engine work, **[later]** wanted,
+Part of the menu spec ([menu-spec.md](menu-spec.md) §7.7, with [menu-spec-play.md](menu-spec-play.md) §4). **Approved by CJ, 14 Dec 2026;
+nothing built yet.** Tags: **[now]** the engine supports it, **[engine]** needs engine work, **[later]** wanted,
 not scheduled. A clickable prototype (not wired to the game) shows the layout; the spec wins where they differ.
 
 Direction (CJ, 14 Dec): *My Player* (main menu, outside Play) is a **gallery of players standing side by side**; you scroll
