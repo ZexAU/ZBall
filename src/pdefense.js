@@ -22,7 +22,7 @@ function pdefHandler() {
 // Arm segment for you, like defArmAt: shoulder to fingertips at standing reach, leaning out in front.
 function plArmAt(x, feetY, z, yaw) {
   const fx = Math.sin(yaw), fz = Math.cos(yaw);
-  return { a: { x: x + fx * 0.12, y: feetY + 0.82 * P.plHeight, z: z + fz * 0.12 }, b: { x: x + fx * P.defArmLean, y: feetY + plReach(), z: z + fz * P.defArmLean } };
+  return { a: { x: x + fx * 0.12, y: feetY + 0.82 * P.plHeight, z: z + fz * 0.12 }, b: { x: x + fx * armLean(P.plHeight, P.plWingspan), y: feetY + plReach(), z: z + fz * armLean(P.plHeight, P.plWingspan) } };
 }
 
 // CONTEST from your raised arm on a shot released at `from` (same model as the AI defender). Ready for a handler
@@ -32,7 +32,7 @@ function plContestAt(from) {
   const H = hoopFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1;
   const ang = Math.acos(Math.max(-1, Math.min(1, (-dx * hx - dz * hz) / (d * hl)))) * 180 / Math.PI;
   const handY = p.y - PLFEET + plReach();
-  return defContestModel({ d, ang, handY, relY: from.y, effort: !pl.grounded ? 'jump' : pdef.armUp ? 'stand' : 'late' });
+  return defContestModel({ d, ang, handY, relY: from.y, effort: !pl.grounded ? 'jump' : pdef.armUp ? 'stand' : 'late', lean: armLean(P.plHeight, P.plWingspan), closing: (pl.vx * dx + pl.vz * dz) / d });
 }
 
 /* STEAL TIMING: no dice. A poke that reaches the ball steals it only if it lands while the ball is out of the
