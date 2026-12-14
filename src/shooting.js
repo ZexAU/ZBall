@@ -194,6 +194,19 @@ function updateMeter(pp) {
   meterF.style.background = show.result === 'green' ? '#2fd26e' : show.result ? '#ff5a1f' : '#fbf7ef';
 }
 // release time: a set share of the way up the hop, so it stays in sync when jump speed is tuned
+/* THE JUMP SHOT AS A MOVE (src/moves.js). The ball does not jump from the hold to the set point: the hands bring it from
+   the hold up to the shooting pocket over the gather (w: 0 to 1, easing in and out, done a share of the way to the release
+   so the release itself is always from the same set point), and it rides the body up the jump from there. shotTimeline(pd)
+   gives { ramp, release, ballAt(t) } from the current body for a block or a contest: where the ball is t seconds from now. */
+const shotMove = pd => { const rel = shotReleaseTime(pd), ramp = Math.max(0.06, Math.min(P.shotGatherTime, rel * 0.8));
+  return moveMake(ramp, { w: [{ t: 0, v: 0, m: 0 }, { t: ramp, v: 1, m: 0 }] }, { ramp, release: rel }); };
+function shotTimeline(pd) {
+  const mv = pd.move || (pd.move = shotMove(pd)), p = playerBody.translation(), g = P.gravity;
+  const a = plAnchor(playerHoldAnchor(), p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
+  const ballAt = t => { const w = moveAt(mv, 'w', t), dy = pl.grounded ? 0 : pl.vy * t - 0.5 * g * t * t;
+    return { x: a.x + (b.x - a.x) * w + pl.vx * t, y: a.y + (b.y - a.y) * w + dy, z: a.z + (b.z - a.z) * w + pl.vz * t }; };
+  return { ramp: moveMark(mv, 'ramp'), release: moveMark(mv, 'release'), ballAt };
+}
 function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) : 0.24; }
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 // Where a shot aims: the rim centre (a hair long), spread by shot quality. Later, quality will come from

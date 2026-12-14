@@ -153,7 +153,10 @@ function stepBallControl(dt) {
         gradeMeter(mg != null ? mg : m, !stickShot.held ? (mg != null ? 'released (friend\'s own hold time)' : 'released') : 'held too long');
       }
     }
-    springTo(plAnchor(pd0.kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw), 40);
+    if (pd0.kind === 'shot') {                    // the hands bring the ball up to the shooting pocket along the shot's move (src/shooting.js)
+      const mv = pd0.move || (pd0.move = shotMove(pd0)), w = moveAt(mv, 'w', pd0.t), a = plAnchor(playerHoldAnchor(), p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
+      springTo({ x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w, z: a.z + (b.z - a.z) * w }, 40);
+    } else springTo(plAnchor('hold', p, pl.yaw), 40);
     if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }
     return;
   }

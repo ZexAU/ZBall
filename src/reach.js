@@ -172,11 +172,11 @@ function handTargets(who) {
   if (who === 'you') {
     const oh = typeof oopHands === 'function' ? oopHands(b, sh, arm) : null;   // an alley-oop finish in the air (src/oop.js)
     if (oh) { out.L = oh.L; out.R = oh.R; out.kind = oh.kind; return out; }
-    if (pdef.armUp) { const a = plArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', a.b), w: 1 }; out.kind = 'block'; return out; }
+    if (pdef.armUp) { const a = plArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', armRaiseTip(a.a, a.b, armRaiseK('you', true))), w: 1 }; out.kind = 'block'; return out; }
     if (pdef.recoverT > 0 || pdef.pending) { const k = pokeHand(b); out[k.side] = k.hand; out.kind = 'poke'; return out; }
   }
   if (who === 'def' && def.on) {
-    if (defArmUp()) { const a = defArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', a.b), w: 1 }; out.kind = 'block'; return out; }
+    if (defArmUp()) { const a = defArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', armRaiseTip(a.a, a.b, armRaiseK('def', true))), w: 1 }; out.kind = 'block'; return out; }
     if (def.pokeT > 0) {
       const q = ballBody.translation(), e = reachEnvelope(b, q), w = Math.min(1, def.pokeT / Math.max(1e-3, P.defPokeTime));
       out[e.side] = { ...reachClamp(sh[e.side], q, arm), w }; out.kind = 'poke'; return out;

@@ -74,7 +74,7 @@ function requestFinish(kind) {
   if (f.kind === 'dunk') T = { x: H.x, y: Math.max(f.handPeak - 0.1, H.y + 0.04), z: H.z };
   else T = { x: f.apex.x + f.ux * P.layupReachFwd, y: f.handPeak - 0.15, z: f.apex.z + f.uz * P.layupReachFwd };
   ctl.pending = { kind: 'shot', finish: f.kind, shotType: pickShotType({ finish: f.kind }), t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T };
-  if (f.kind === 'dunk') ctl.pending.move = dunkMove(f, H);   // the dunk's timeline (src/moves.js), queryable via finishTimeline(ctl.pending)
+  ctl.pending.move = f.kind === 'dunk' ? dunkMove(f, H) : layupMove(f);   // the finish's timeline (src/moves.js), queryable via finishTimeline(ctl.pending)
   ballBody.setGravityScale(0, true);
   const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
   log('FINISH', (f.kind === 'dunk' ? 'Dunk' : 'Layup') + ' (' + (f.kind === 'dunk' ? 'R2 held' : 'no R2, driving') + '): take-off ' + f.d.toFixed(2) + ' m from the rim at ' + f.speed.toFixed(1) + ' m/s (' + f.closing.toFixed(1) + ' toward it, ' + f.angle.toFixed(0) + '° off the line), jump ' + Math.round(f.vert * 100) + ' cm, carry ' + f.carry.toFixed(1) + ' m/s, top in ' + (f.tA * 1000).toFixed(0) + ' ms' +
@@ -98,14 +98,25 @@ function dunkMove(f, H) {
     ws: [{ t: 0, v: 0, m: 0 }, { t: 1, v: 1, m: 2 }]                              // the slam: starts from rest, ends at speed
   }, { top: tA, release: tA + slamDur, hangEnd: tA + slamDur + P.dunkHang });
 }
-// The planned dunk over time, from the take-off: { top, release, hangEnd, slamDur, ballAt(t) }. t in seconds since take-off.
+/* THE LAYUP AS A MOVE. The same carry as the dunk without the slam: up leads, out to the rim follows, and the hand is
+   still travelling up and forward at the release (the ball is let go off the fingertips on the way up, not after a
+   hover at the top, which is what the old eased carry did for the last fifth of the jump). Same weights, same reach clamp. */
+function layupMove(f) {
+  return moveMake(f.tA, {
+    wy: [{ t: 0, v: 0, m: 1.3 }, { t: 1, v: 1, m: 0.5 }],                          // lifted quickly while the legs drive, still rising at the release
+    wh: [{ t: 0, v: 0, m: 0 }, { t: 0.55, v: 0.3, m: 0.9 }, { t: 1, v: 1, m: 0.6 }] // out to the rim later, scooping through
+  }, { top: f.tA, release: f.tA, hangEnd: f.tA });
+}
+// The planned finish over time, from the take-off: { top, release, hangEnd, slamDur, ballAt(t) }. t in seconds since take-off.
 // A pure read of the plan (the body is taken to ride at its planned carry), so a defender or a block check can ask
-// "where is the ball at t" or "when does it reach the rim" before the dunk happens. null for anything but a dunk.
+// "where is the ball at t" or "when does it reach the rim" before the finish happens. A layup has no slam (slamDur 0):
+// it ends at the release, with the ball at the target T. null when the finish has no move.
 function finishTimeline(pd) {
-  const f = pd.plan, mv = pd.move; if (!mv || pd.finish !== 'dunk' || !f.apex) return null;
+  const f = pd.plan, mv = pd.move; if (!mv || !f.apex) return null;
   const top = moveMark(mv, 'top'), release = moveMark(mv, 'release'), H = f.H;
   const ballAt = t => {
     const s = Math.min(1, Math.max(0, t / top));
+    if (t > top && pd.finish !== 'dunk') return { x: pd.T.x, y: pd.T.y, z: pd.T.z };   // a layup is let go at the top, off the hand
     if (t > top) {                                  // the slam, from over the rim down to where it is let go
       const u = Math.min(1, (t - top) / Math.max(1e-3, release - top)), k = moveAt(mv, 'ws', u), a = pd.T;
       return { x: a.x + (H.x - a.x) * k, y: a.y + (H.y + 0.03 - a.y) * k, z: a.z + (H.z - a.z) * k };
@@ -122,7 +133,7 @@ function finishBallPos(pd) {
   const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), T = pd.T;
   // from the hold, or (an alley-oop, src/oop.js) from where the hands caught the ball, riding with the body
   const h = pd.oop ? { x: p.x + pd.oop.off.x, y: p.y + pd.oop.off.y, z: p.z + pd.oop.off.z } : plAnchor('hold', p, pl.yaw);
-  const mv = pd.finish === 'dunk' && pd.move;      // a dunk follows its move; a layup keeps the old eased carry
+  const mv = pd.move;                              // dunk and layup both follow their move (an alley-oop layup may have none: the old eased carry)
   const wy = mv ? moveAt(mv, 'wy', s) : easeIO(s / 0.8), wh = mv ? moveAt(mv, 'wh', s) : easeIO((s - 0.45) / 0.55);
   return finishInReach(pd, { x: h.x + (T.x - h.x) * wh, y: h.y + (T.y - h.y) * wy, z: h.z + (T.z - h.z) * wh }, s);
 }

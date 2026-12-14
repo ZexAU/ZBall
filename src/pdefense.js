@@ -117,9 +117,10 @@ function stepPdef(dt) {
 const pdefSpeedMult = () => pdef.recoverT > 0 ? P.stealRecoverSpeed : 1;
 function drawPdef(x, feetY, z, yaw) {
   plArm.visible = pdef.armUp || pdef.recoverT > 0;
+  if (!pdef.armUp) armRaiseK('you', false);
   if (!plArm.visible) return;
   let a, b;
-  if (pdef.armUp) { const arm = plArmAt(x, feetY, z, yaw); a = arm.a; b = arm.b; }
+  if (pdef.armUp) { const arm = plArmAt(x, feetY, z, yaw); a = arm.a; b = armRaiseTip(arm.a, arm.b, armRaiseK('you', true)); }
   else {                                            // the poking arm: shoulder to the reach's hand target (src/reach.js)
     const body = { x, feetY, z, yaw, h: P.plHeight, ws: P.plWingspan, vx: 0, vy: 0, vz: 0 }, k = pokeHand(body), sh = reachShoulders(body)[k.side];
     a = sh; b = { x: sh.x + (k.hand.x - sh.x) * Math.max(0.35, k.hand.w), y: sh.y + (k.hand.y - sh.y) * Math.max(0.35, k.hand.w), z: sh.z + (k.hand.z - sh.z) * Math.max(0.35, k.hand.w) };
