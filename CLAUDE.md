@@ -1,6 +1,9 @@
 # ZBall: notes for Claude
 
 - Read `README.md` and `docs/design-principles.md` before changing how anything plays.
+- **Menus: `docs/menu-spec.md` is the source of truth (draft until CJ approves).** Read it (principles §4, validity matrix §8) before
+  touching `src/menu.js`, the online panel or any pre-game option, and update it in the same PR (or say "no spec change" in the PR body).
+  Offline Play never offers a friend; online lives in Multiplayer only; every slot (Blue 1/2, Red 1/2) is a row.
 - **Inputs are respected (principle 9):** prefer physical, visible counters (position, reach, timing) to hidden
   probability overrides. Each side keeps real options; no tool hard-locks the other side out. Assists bend an input
   a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0.

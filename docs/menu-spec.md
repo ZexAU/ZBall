@@ -1,0 +1,420 @@
+# ZBall menu spec
+
+**This is the source of truth for every menu in ZBall.** Any change to `src/menu.js`, the online panel (`src/net.js`)
+or anything a player picks before or between games must follow this document, and must update it in the same PR if the
+change alters a screen, an option, a default or a rule. If the code and this spec disagree, one of them is a bug: say
+which in the PR.
+
+Status of this version: **draft for CJ's approval.** Nothing here has been built. Tags used below:
+**[now]** the engine supports it today, **[engine]** needs engine work first, **[later]** wanted, not scheduled.
+
+Contents: 1 Why this exists · 2 Audit of today's menus · 3 Research · 4 Principles · 5 Vocabulary · 6 Screen tree ·
+7 Screens · 8 Validity matrix · 9 Defaults and memory · 10 Navigation · 11 Keeping code and spec in step ·
+12 Open questions · 13 Rollout
+
+---
+
+## 1. Why this exists
+
+PR 170 turned the menus into one stepped flow (Play → Players → Builds → Rules → Ready). Each piece was built from a
+short brief, so each piece is locally reasonable and the whole is incoherent. The visible symptoms (offline Play offers
+"Online friend" as a teammate, even in 1v1; 2v2 only lets you set one opponent) share one cause: **the menu never had a
+model of who is in the game.** It has a handful of loose fields (`setup.mate`, `setup.opp`, `P.mateOn`, `net.mode`) that
+each screen reads differently, and no list of which options are valid in which context.
+
+The fix is a model, not a patch: define the *slots* in a game, say what can fill each slot in each context, and make every
+screen a view of that model. This spec is that model plus the screens on top of it.
+
+## 2. Audit of today's menus (src/menu.js at `fc553a8`)
+
+Severity: **A** wrong or contradictory (a player can reach a state the game does not mean), **B** missing (a player needs it
+and cannot), **C** untidy.
+
+| # | Sev | Finding | Where |
+|---|-----|---------|-------|
+| 1 | A | **Offline Play offers "Online friend" as teammate and as opponent**, in 1v1 and 2v2. Online is a different context (needs a host, a code, a lobby). Start then says "Host game", turning Play into a hidden way to go online. | `mateOpts`, `friendOpt`, `startLabel` |
+| 2 | A | **2v2 has one opponent row.** Red has two players but only "Opponent" exists; there is no way to set Red 2, its difficulty or its build. Blue 2 is the "Teammate" row; Red 2 has no row at all. | `playersStep` |
+| 3 | A | **"Teammate" appears in 1v1** as a row, with options that make no sense there (`None`, `Online friend`). In Versus the 1v1 teammate is deliberately off (its possessions would be skipped), so the row is a dead control with one real value. | `playersStep`, `mateOpts` |
+| 4 | A | **Setup rows that setupStart overwrites.** "Opponent's ball" is shown in the Rules step for Versus, but `setupStart` forces `P.oppBot = true`; the player's choice is silently ignored. | `rulesRows`, `setupStart` |
+| 5 | A | **Two commit models in one flow.** Court and Speed are held in `setup` until Start; Game length, Shot clock, Fouls, Pause after a make, bot style, difficulty and your build write live game values (`P.*`) the moment you change them. Backing out of the flow does not undo them. | `rulesRows`, `buildsRows` |
+| 6 | A | **Three different online entrances** that do not agree: Play → Teammate/Opponent "Online friend" → "Host game"; main menu "Join a friend's game"; pause menu "Play online"; plus the floating online panel with its own "Your friend plays: Teammate / Against you (red)" toggle. 2v2 combinations (friend as Red 2, two friends) cannot be expressed at all. | `titleOnline`, `livePlayersRows`, `net.js` panel |
+| 7 | A | **Pause menu "Players" lets you switch 1v1 / 1v1 + teammate / 2v2 mid-game**, which restarts the game under you, and offers "1v1 + teammate" in a rules game where the flow forbids it. Pause "Rules" offers `Off / Half / Full`; the flow's Court has no `Off`. | `livePlayersRows`, `rulesRows(false)` |
+| 8 | A | **Silently hidden options.** When online is unavailable (framed play link) `friendOpt()` returns nothing, so the option vanishes with no reason. Elsewhere the same situation is a disabled row with a reason. | `friendOpt`, `onlineWhy` |
+| 9 | B | **Online guest has no menu at all** (`setOpen` refuses with a toast). A guest cannot change volume, camera, display, see the controls, or leave from a menu. | `setOpen`, `netIsGuest` |
+| 10 | B | **No "Leave game" in the pause menu.** "Main menu" is disabled online with the reason "Leave online play first (Play online, then Leave)", sending the player to a different UI to do the one thing they opened the menu for. | `MENU_ROWS` Main menu |
+| 11 | B | **Per-slot builds and difficulty.** One opponent difficulty, one bot style, one "defender build". Blue 2, Red 1 and Red 2 cannot have their own. Watch bots has the same limit: one "opponent bot" setting for two bot teams. | `buildsRows` |
+| 12 | B | **Online panel is a separate floating DOM panel**, not part of the menu stack: no shared focus handling, probably not pad-navigable (to verify), its own buttons and wording. | `net.js` |
+| 13 | B | **Nothing for phones/touch beyond clicking rows.** No on-screen menu button, no minimum target sizes, `‹ ›` buttons are tiny. | `menu.js`, `css/style.css` |
+| 14 | B | **No game-over / rematch screen** in the spec of the flow (to verify what happens at the final horn). | n/a |
+| 15 | B | **Picks are not remembered.** `setup` is a module variable; reload and everything resets (type, size, court, speed). | `setup` |
+| 16 | C | **"Builds" is a forced step but is optional and mixed:** your ratings (long category list), the opponent bot, and the defender in one screen. Most games never touch it. The same list is also "My player" on the main menu. | `buildsRows` |
+| 17 | C | **Duplicated entries:** Stats is on the main menu and in Tools; Practice items (Reset ball, Reset score) live under Tools in a game with Free play; "Live stats" is a Tools row but is a game option. | `TITLE_ROOT`, `toolsRows` |
+| 18 | C | **Leftover wording:** "Stats: Soon" on the main menu for a feature that exists; "Versus bots" game type that also means "versus friend"; "Speed" under Rules; "Game" used for the game type and as a section name. | `TITLE_ROOT`, `playersStep` |
+| 19 | C | **`Opponent` row disabled in Free play** with "set on the Builds screen" — the defender is not an opponent in the flow's vocabulary. Practice has no concept of what it is practising against. | `playersStep` |
+| 20 | C | **Shot mode and Camera under "Controls and camera"** while Callouts/Shake sit in "Display": a gameplay setting (shot mode) is filed with presentation. | `SETTINGS_SUBS` |
+
+## 3. Research: how other games structure menus
+
+Method: public pages and official docs, summarised as **patterns**, not looks. Where a source was a search result I could
+not open, I say so. Nothing here copies a game's art or layout; it records structure.
+
+### 3.1 Findings
+
+**R1. Top level is by *intent*, not by setting.** NBA 2K's main menu groups by what you want to do (MyCAREER, MyNBA, Play
+Now, Online, Neighborhood, Settings), each leading to its own tree
+([ludo.guide, NBA 2K UI menus](https://www.ludo.guide/guide/nba-2k27/getting-started-core-mechanics/user-interface-menus)).
+Rocket League's Play screen is a row of cards by intent: Competitive, Casual, Play Offline (Exhibition, Season,
+Workshop), Private Match (Private + LAN), Training
+([Rocket League, play menu changes](https://rocketleague.com/news/first-look-play-menu-changes-coming-to-rocket-league)).
+**Offline and online are siblings, never a toggle inside one flow.**
+
+**R2. Setup order puts the cheap decision first.** EA's Kick Off: side → match type → teams → kits → then a final screen
+for team, game and controller settings before the match
+([FC 25 Kick Off guide](https://fifauteam.com/fc-25-kick-off/)). Settings are pushed to the end and defaulted, so a player
+who only wants a game can go straight through. Friends pick their side (on your team or against you) rather than there
+being a "friend" mode.
+
+**R3. Local and online share one setup, with different *people*.** Mario Strikers: Battle League uses the same sequence
+(player count → controllers → match settings → teams and characters → captain picks uniform and stadium → start) for
+single console, local wireless and online; online adds a room with a host who presses Ready when everyone has joined, and
+"Play Anyone / Join Friends / Battle Friends"
+([Nintendo support, how to start a multiplayer game](https://en-americas-support.nintendo.com/app/answers/detail/a_id/58961/~/how-to-start-a-multiplayer-game-%28mario-strikers%3A-battle-league%29)).
+The slot structure (team → players per console → who controls whom) is the same everywhere; only who can fill a slot changes.
+
+**R4. Offline-first modes are kept apart from account/social modes.** Rocket League keeps Private Match and LAN in their
+own card and lets you join a Private Match from Training or an Offline match
+([same source as R1](https://rocketleague.com/news/first-look-play-menu-changes-coming-to-rocket-league)), i.e. moving
+between contexts is a deliberate action from a known place, not a drop-down inside setup.
+
+**R5. Quick play stays quick; depth is opt-in.** All three games above separate "just play" (Play Now, Quick Battle,
+Kick Off) from deep modes. Settings that matter rarely (kits, lineups, weather) are on a last "adjust" screen, not on the
+path.
+
+**R6. Tell the player about the team structure on screen.** Strikers and EA both show the two teams as columns/sides with
+controllers or names assigned to them; the player sees who is where before pressing start. (Pattern inferred from the
+flows above; I did not capture screenshots.)
+
+**R7. Navigation must work with one digital input.** Xbox Accessibility Guidelines: menus and in-game UI must be fully
+operable with digital input; single non-simultaneous presses; no hold-to-adjust sliders; activate on release with a way to
+cancel; keyboard-only access on PC; remappable controls with correct on-screen labels after remapping
+([XAG 107: Input](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107)).
+
+**R8. Focus is always visible, never lost.** A strong, non-subtle focus indicator on every element; focus never moves to
+an invisible or offscreen element; when a dialog opens focus goes to its first control and stays inside it
+([XAG 113: UI focus handling](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/113)).
+(The page does not cover focus order or restoring focus; ZBall's own rule is in §10.)
+
+**R9. Team/menu ordering is a usability decision players notice.** Basketball fans' own complaints include team lists
+sorted unexpectedly (NBA 2K by team name starting with the 76ers vs NBA Live by city) and presentation styling that costs
+clarity ([NLSC, menu presentation gripes](https://www.nba-live.com/tff-5-menu-presentation-gripes/)). Lesson: fixed, predictable
+order, and the same order everywhere a list appears.
+
+**R10. Online Quick Match is a button, not a mode tree.** 2K and Rocket League put a one-press queue and a friends/party
+path side by side, and the lobby/party carries ready state and shows who is in. ZBall's equivalent is Host / Join (and
+later a browser).
+
+### 3.2 What I could not verify
+- NBA 2K's pause menu structure and NBA Jam's 2-on-2 setup: pages I fetched did not describe them. I use no claim about
+  them below.
+- Screenshots or controller-hint behaviour of any game: I did not open the games. Patterns R6 is inferred.
+
+### 3.3 Patterns we adopt (and where they land)
+| Pattern | Adopted as |
+|---|---|
+| R1, R4 intent-first, offline and online as siblings | Main menu: **Play** (offline) and **Multiplayer** (online) are separate; no online option inside Play |
+| R2, R5 quick path, details last | Play → pick game type → one Setup screen with defaults and a big Start; rules and bot detail below the fold |
+| R3, R6 one slot model everywhere | Slots (§5) are the single source for Play setup, the Multiplayer lobby, the pause summary and the Ready line |
+| R7, R8 one-input navigation, visible focus | §10 |
+| R9 predictable order | Blue before Red, slot 1 before slot 2, everywhere |
+
+## 4. Principles
+
+M1. **Context first.** Every option exists in a context (§8). An option that is *impossible* in the current context is not
+shown. An option that is *possible but locked right now* is shown disabled with the reason (the existing `offWhy`
+pattern). Never hide silently something that would be valid after one more step.
+
+M2. **Online lives in Multiplayer only.** No Play screen, row or option ever offers a friend, a room code or "host". The
+pause menu in an online game is the *online* pause menu (§7.9), not the offline one with extras.
+
+M3. **One model.** The game has slots (§5). Teammate, opponent, defender, friend, bot are *occupants of slots*, never
+separate fields with their own rules. The Play setup, the lobby and every summary are views of the same slot list.
+
+M4. **One commit model per screen.** A setup screen edits a draft and applies it on Start (or "Apply and restart" from
+pause). Backing out discards the draft. Only screens that edit *settings* (Settings, Tools) apply live. Rows say
+"applies next game" when they do.
+
+M5. **Every row is applicable or explains itself.** No dead controls (nothing the code overwrites later). If a value is
+forced by another choice, show it as a read-out with the reason, not as a control.
+
+M6. **Defaults make Start valid.** From a clean install, Play → Quick Game → Start works with zero other input.
+
+M7. **Respect principle 9 and the sliders-can-be-0 rule.** Menus describe physical options and ratings; they never offer a
+hidden probability override. (docs/design-principles.md.)
+
+M8. **Every screen can be left.** Circle/Esc goes back one level, always; the footer shows what each button does *right
+now*; a screen never has a state with no way out (a closed lobby, a failed connection).
+
+## 5. Vocabulary (use these words in the UI and the code)
+
+- **Game type**: *Quick Game* (a real game vs bots), *Practice* (free play, no score), *Watch Bots*, or *Multiplayer game*
+  (a Quick Game with at least one human who is not the host).
+- **Team size**: 1v1 or 2v2.
+- **Slot**: one of up to four seats, named by team and number in a fixed order: **Blue 1, Blue 2, Red 1, Red 2**. 1v1 has
+  Blue 1 and Red 1. Blue is the host's team; Blue 1 is the host or the local player.
+- **Occupant**: who plays a slot. Values: **You** (the local human), **Bot**, **Friend** (an online human), **Open** (an
+  online seat waiting for a human), **Pad 2** *[later: second controller on the same PC]*.
+- **Context**: where the player is: Offline menu, Offline game, Online lobby (host/guest), Online game (host/guest).
+- **Practice extras**: *Passing teammate* and *Defender* are Practice-only helpers. They are not slots in a Quick Game.
+  (They are the engine's mate and defender, [now].)
+
+Team sizes and occupants per game type:
+
+| Game type | Team size | Blue 1 | Blue 2 | Red 1 | Red 2 |
+|---|---|---|---|---|---|
+| Quick Game, offline | 1v1 | You | n/a | Bot | n/a |
+| Quick Game, offline | 2v2 | You | Bot | Bot | Bot |
+| Practice | 1 player | You | Passing teammate (optional) | Defender (optional) | n/a |
+| Watch Bots | 1v1 or 2v2 | Bot | Bot (2v2) | Bot | Bot (2v2) |
+| Multiplayer | 1v1 | Host | n/a | Open, Friend or Bot | n/a |
+| Multiplayer | 2v2 | Host | Open, Friend or Bot | Open, Friend or Bot | Open, Friend or Bot |
+
+Online 2v2 with Friend in Red 2 and bot teammates needs the engine to drive any slot from a remote pad (issue #2,
+**[engine]**; the current engine supports a friend as teammate or as Red 1 only).
+
+## 6. Screen tree
+
+```
+Main menu
+├─ Play                          (offline only)
+│   ├─ Quick Game  → Setup → Game
+│   ├─ Practice    → Setup → Game
+│   └─ Watch Bots  → Setup → Game
+├─ Multiplayer                   (online only)
+│   ├─ Host a game  → Lobby (host) → Game
+│   ├─ Join a game  → Code entry → Lobby (guest) → Game
+│   └─ Browse games [later] → Lobby (guest) → Game
+├─ My Player                     (build, ratings; shared by every mode)
+├─ Stats
+├─ Settings
+│   ├─ Controls   (shot mode, camera, controls help)
+│   ├─ Sound      (sound, volume, crowd)
+│   └─ Display    (callouts, shake, arena, scoreboard, player bodies, stats box)
+└─ Tools                         (bug log export, live stats, tuning panel)
+
+Pause menu (one per context, §7.9)
+Game over (§7.10)
+```
+
+Main menu order is fixed: Play, Multiplayer, My Player, Stats, Settings, Tools. Default focus: **Play**.
+
+## 7. Screens
+
+Each screen lists rows in on-screen order. Format: **Row** (control) default. Notes. "Needs" = engine/dependency tag.
+
+### 7.1 Play (game type)
+Three big choices: **Quick Game**, **Practice**, **Watch Bots**. Each shows a one-line description and last-used summary
+("1v1 · half court · Average"). Default focus: Quick Game. Back returns to Main.
+
+### 7.2 Setup: Quick Game (offline)
+One screen, not steps. A sticky **Start game** button and a one-line summary on top ("Blue: You  vs  Red: Bot · Half court · 10 min").
+Sections in order:
+
+**Teams**
+- **Team size** (1v1 | 2v2) default 1v1. **[now]**
+- A **slot list** that shows only the real slots for the size, in order Blue 1, Blue 2, Red 1, Red 2:
+  - Blue 1: *You* (read-out).
+  - Blue 2 *(2v2 only)*: *Bot* (read-out offline). Option list is `[Bot]` plus `Pad 2` **[later]**. Never Friend.
+  - Red 1: *Bot* (read-out offline, `Pad 2` **[later]**).
+  - Red 2 *(2v2 only)*: *Bot* (same).
+  - 1v1 shows no Blue 2 / Red 2 rows at all (not disabled: not in this context).
+- **Opponent difficulty** (Rookie … Hall of Fame, the existing IQ levels) default the current default. Applies to Red 1
+  and Red 2. **[now]**
+- **Opponent style** (hand-tuned or a bot profile) default Hand-tuned. **[now]**
+- **Teammate difficulty** *(2v2)*: default "Same as opponents". **[engine]** (today `P.oppIQ` is one value; until then
+  the row is a read-out saying so).
+- **Bot builds per slot** (Blue 2, Red 1, Red 2): default **Average wing**, or "Match mine". **[engine]** until then, the
+  existing "Defender build" preset applies to Red and the row says so.
+
+**Rules**
+- **Court** (Half | Full) default Half. **Game length** (1 to 48 min). **Shot clock** (Off, 1 to 35 s). **Fouls** (On | Off).
+  **Pause after a make** (0 to 5 s). **[now]**
+- **Their possessions** (Play them | Skip them) *(1v1 only)*: Skip turns the game into an offence drill. In 2v2 it is
+  not shown (forced to Play them, `setupStart` today). Moves to Advanced if CJ prefers (Q4).
+
+**Your player**: one row **My Player ›** summarising "Balanced · overall 78 / 82" and opening My Player. Not a step.
+
+Footer actions: Start (Triangle/Y shortcut or the top row), Reset to defaults (Square/X).
+
+### 7.3 Setup: Practice (offline)
+**You** only. Rows: **Passing teammate** (None | On) default None. **Defender** (Off | On) default **Off** *(today's
+default: check)*, **Defender build** and **Jumps at shots** shown only when Defender is On. **Rules** are not offered
+(Practice has no clock or score). Start button "Start practice". Live in the pause menu (§7.9). **[now]**
+
+### 7.4 Setup: Watch Bots (offline)
+**Team size** (1v1 | 2v2). **Blue difficulty** and **Red difficulty**, **Blue style / Red style**
+(both default to the current IQ default). **[engine]** for separate Blue/Red; until then one "Bot difficulty" row.
+**Rules** as Quick Game. **Speed** (1x | 2x | 4x) default 1x. **Live stats** (Off | On) default On while watching.
+Start button "Start watching". **[now]**
+
+### 7.5 Multiplayer
+Hub with: **Host a game**, **Join a game**, **Browse games** *[later, lobby browser thread]*. Disabled with the reason when
+the browser cannot do WebRTC or the page is framed ("Online play needs zexau.github.io/ZBall"). It is *the only place
+a friend can be added*.
+
+### 7.6 Lobby (host and guest)
+The lobby is the Quick Game Setup screen with **real occupants and a room**:
+
+- Header: room code and invite link (copyable), connection state, round trip time.
+- **Slot list** identical to §7.2, with occupant options per slot: **You/Host** (Blue 1, fixed), **Open**, **Friend**
+  (read-out once they join; host can **Kick**), **Bot**. Default for every non-host slot: **Bot** until someone joins, and
+  an open seat is marked **Open** if the host chose it. When a friend joins an open slot they fill it, and the previous
+  bot goes away. Max 4 humans (host + 3).
+- **Team size** (1v1 | 2v2). **Game type**: Quick Game only (no Practice or Watch online, **[later]** for a shared
+  practice).
+- **Rules** as §7.2 (host only; guests see them read-only).
+- Bot rows (difficulty, style): as §7.2.
+- **Ready**: every human presses Ready; host presses **Start** when all humans are ready. Guests see **Ready** and
+  **Leave**; the host sees **Start**, **Leave** (closes the room) and **Kick**.
+- Guests see everything read-only, except their own Ready and their own settings in Settings.
+- Replaces the floating online panel (Q5): its Teammate/Against toggle is gone because the slot list says the same thing
+  more exactly. **[engine]** for combinations beyond Blue 2 = Friend and Red 1 = Friend (issue #154, #2).
+
+### 7.7 My Player
+Build presets, Overall budget bar, rating categories as today (`buildsRows` minus the bot and defender sections). Shared
+by every game type. Reachable from Main and from Setup's "Your player" row. Back returns to where you came from.
+Applies live (it is *your* settings).
+
+### 7.8 Settings and Tools
+Settings (live, same in every context, available to guests): Controls (Shot mode, Camera, Controls help), Sound (Sound,
+Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Player bodies, Stats box).
+Tools: Export bug log, Live stats mode, Tuning panel (hidden for guests), Stats shortcut removed (Stats is on Main and in the pause
+menu only), Practice items (Reset ball, Reset score) move to the Practice pause menu.
+
+### 7.9 Pause menus (one per context)
+
+| Context | Rows (in order) |
+|---|---|
+| **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · My Player › · Settings › · Tools › · Quit to main menu (confirm: "Leave this game?") |
+| **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · Reset score · My Player › · Settings › · Tools › · Quit to main menu |
+| **Watch Bots** | Resume (or **Stop watching**) · Speed · Live stats · Settings › · Tools › · Quit to main menu |
+| **Online, host** | Resume (the game keeps running for everyone; menu does not pause it, Q6) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Settings › · Tools › · Leave game |
+| **Online, guest** | Resume · Settings › · Leave game. (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
+
+Pause-menu rule (M4): anything that changes team size, slots or rules needs a restart, so it lives behind **Game setup**
+with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose.
+
+### 7.10 Game over (after the final horn)
+Result (score, winner), **Rematch** (online: both humans press), **Change setup** (back to Setup or Lobby), **Stats**,
+**Main menu**. Default focus: Rematch. **[verify]** what happens at the horn today; if nothing, this is new work.
+
+## 8. Validity matrix
+
+The one table every row must match. **Y** = shown and usable, **R** = shown read-only (a forced value, with a reason),
+**-** = not shown in this context (impossible), **L** = shown disabled with a reason.
+
+| Option | Quick 1v1 | Quick 2v2 | Practice | Watch | Lobby host | Lobby guest | Game (offline) | Game (online guest) |
+|---|---|---|---|---|---|---|---|---|
+| Team size | Y | Y | - | Y | Y | R | via setup | - |
+| Blue 1 | R (You) | R | R | R (Bot) | R (Host) | R | - | - |
+| Blue 2 | - | R (Bot) | Passing teammate | R (Bot) | Y (Open/Friend/Bot) | R | - | - |
+| Red 1 | R (Bot) | R | Defender | R (Bot) | Y | R | - | - |
+| Red 2 | - | R (Bot) | - | R (Bot) | Y | R | - | - |
+| **Friend / Open / room code** | **-** | **-** | **-** | **-** | Y | R | - | - |
+| Opponent difficulty/style | Y | Y | Defender build | Y (both teams) | Y | R | via setup | - |
+| Court, length, shot clock, fouls, pause after make | Y | Y | - | Y | Y | R | via setup | - |
+| Their possessions (skip) | Y | **-** | - | - | Y (1v1) | R | - | - |
+| Speed (1x/2x/4x) | - | - | - | Y | - | - | Watch only | - |
+| My Player (your build) | Y | Y | Y | - (bots) | Y | Y (own) | Y | Y (own) |
+| Settings (controls, sound, display) | Y | Y | Y | Y | Y | **Y** | Y | **Y** |
+| Tuning panel | Y | Y | Y | Y | Y | **-** | Y | **-** |
+| Leave game / room | - | - | - | - | Y | Y | Quit | **Y** |
+
+Rules of thumb that fall out of the table:
+1. **Friend, Open, Host, room code and invite link exist only in Multiplayer** (the lobby columns and online game).
+2. **Teammate and "1v1 + teammate" exist only in Practice** (as Passing teammate). Quick Game 1v1 has no teammate.
+3. **2v2 always has four slots**, each with its own row; no slot is ever "the opponent" in the singular.
+4. **Guests are first-class** for Settings and Leave, and read-only for everything else.
+5. **Quick Game cannot be set to "no rules".** Rules-off is Practice.
+
+## 9. Defaults and memory
+
+Clean install: Play → Quick Game → Start works. Default game type Quick Game; team size 1v1; court Half; length, shot
+clock, fouls and pause after make from `DEFAULTS` in the current code (do not restate numbers here; they change in
+tuning); opponent difficulty from the current default; Practice defender Off, teammate None; Watch speed 1x.
+
+Remembered between sessions (localStorage, like the HUD choice today): last game type, team size, rules, bot
+difficulty/style, watch speed, and all Settings. **Not remembered:** online occupants, room codes, anything in a lobby.
+**Reset to defaults** on every Setup screen. Draft changes are discarded on Back (M4).
+
+## 10. Navigation
+
+**Pad (primary).** D-pad or left stick move focus; hold to repeat (sliders run). **Cross/A** select or activate.
+**Circle/B** back one screen, always. **Options/Menu** opens the pause menu in a game, does nothing on the main menu.
+**L1/R1** switch between sibling sections on screens that have them (Settings tabs, Setup sections) *[new]*.
+**Square/X** secondary action shown in the footer ("Reset to defaults", "Kick"). **Triangle/Y** quick **Start** on a
+Setup screen *[new]*. **Left/Right** change a choice or slider; no hold-then-move combinations (XAG 107).
+The first press from a freshly seen pad only wakes it (already so).
+
+**Keyboard.** Arrows or WASD move, Enter/Space select, Esc/Backspace back, O opens the pause menu, Tab is not required.
+Every screen is keyboard-complete (host, join, type a room code, leave).
+
+**Mouse.** Hover moves focus; click activates on release; `‹ ›` buttons for choices; click-drag sliders; scroll the list.
+
+**Touch** *[new, only where touch is detected]*. A visible **Menu** button in the corner during a game; rows at least
+44 px tall; `‹ ›` at least 44 px square; tap activates; drag a slider; swipe scrolls. (Game controls on touch are a
+separate topic, not this spec.)
+
+**Focus rules.** One strong visible focus ring on every screen (XAG 113). Opening a screen focuses its first useful row
+(the Start button on Setup; Resume on pause). Going back **restores focus to the row you left**. Disabled rows are
+focusable so their reason can be read. A screen never traps focus; Circle always leaves.
+
+**Footer legend.** Always shows the buttons that act *on the focused row right now*, with the real button names for the
+device last used (pad glyphs vs keys).
+
+**Online.** The pause menu overlays the game and does not freeze other players (Q6). Menu input from a human never
+reaches another human's game.
+
+## 11. Keeping code and spec in step
+
+This is the part that stops the next thread from drifting.
+
+1. **One data model.** `src/menu.js` builds Setup and Lobby from a single `slots` list and one function
+   `slotOptions(context, slot)`. Nothing else decides who can fill a slot. `setup.mate` / `setup.opp` and
+   `P.mateOn` for Quick Game go away.
+2. **One validity table in code.** The §8 matrix is mirrored as data (`MENU_RULES` in `src/menurules.js`); each row in
+   `MENU_ROWS` names the context(s) it belongs to, and the screens filter by it.
+3. **A check that fails.** `npm run check:menu` enumerates every (context × game type × team size) state, renders the
+   rows headlessly, and fails if any row appears where the table says `-`, or is missing where it says `Y`/`R`/`L`, or
+   if two rows of the same screen contradict each other (e.g. Friend in an offline context). Added to `npm run check`.
+4. **PR rule.** A PR that touches `src/menu.js`, the net panel or any pre-game option must update this file or say in the
+   PR body "no spec change". The reviewing thread reads §4 and §8 first.
+5. **Spec changes need CJ.** A change to §4 (principles) or §8 (matrix) is a design decision; it goes to CJ before it
+   merges.
+6. **Findings feed the audit.** New menu bugs are filed as issues labelled `menu`, with the audit number or a new one
+   added to §2.
+
+## 12. Open questions for CJ
+
+- **Q1. One page or steps?** The spec replaces the four-step flow with a single Setup page (Teams, Rules, Your player)
+  and a Start button. Steps are only worth keeping if you like the pacing. *Recommended:* one page.
+- **Q2. Is "1v1 + teammate" a real Quick Game?** The spec makes the passing teammate Practice-only (matches today's
+  `setupFix`). If you want it in games, it needs a real third slot (3v1 is not a ZBall mode).
+- **Q3. Per-slot builds and difficulty (Blue 2, Red 1, Red 2).** Wanted now or later? It needs engine work.
+- **Q4. "Their possessions: Skip"**: keep in Quick Game 1v1 (a drill with a score) or move it to Practice.
+- **Q5. Online panel:** replace entirely with the Lobby (spec) or keep it as an in-game overlay for room code and RTT.
+- **Q6. Online pause:** the spec says the menu does not pause the game for others. Alternative: pause for all with a
+  "Friend is in the menu" banner. *Recommended:* does not pause.
+- **Q7. Second controller on one PC** (local 2v2 or 1v1): wanted? It adds the **Pad 2** occupant offline.
+- **Q8. Game over / rematch:** confirm what you want at the final horn.
+
+## 13. Rollout (after approval)
+
+Not part of this PR. Suggested order so the rework is one coherent thread, not fragments:
+1. Data model: `slots`, `slotOptions`, `MENU_RULES`, `check:menu` (no visible change except fixes #1–#4).
+2. Setup page (Quick, Practice, Watch) replacing the stepped flow; per-slot rows (#2, #5, #16, #19).
+3. Pause menus per context incl. guest (#7, #9, #10).
+4. Multiplayer hub and Lobby, with the lobby thread (depends on `slots`; #6, #12). That thread must adopt §5–§8.
+5. Navigation (L1/R1, glyphs, touch button) and Game over.
+
+## Change log
+- 2026-12-14: first draft (audit, research, model, screens, validity matrix).
