@@ -217,7 +217,7 @@ Main menu
 ├─ Settings
 │   ├─ Controls   (shot mode, camera, controls help)
 │   ├─ Sound      (sound, volume, crowd)
-│   └─ Display    (callouts, shake, arena, scoreboard, player bodies, stats box)
+│   └─ Display    (callouts, shake, arena, scoreboard, stats box)
 └─ Tools                         (bug log export, live stats, tuning panel)
 
 Pause menu (one per context, §7.9)
@@ -298,7 +298,7 @@ collections (Play Now, MyZBall, defaults, ranked later), a Details menu and a cr
 
 ### 7.8 Settings and Tools
 Settings (live, same in every context, available to guests): Controls (Shot mode, Camera, Controls help), Sound (Sound,
-Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Player bodies, Stats box, Menu background game).
+Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Stats box, Menu background game).
 Tools: Export bug log, Live stats mode, Tuning panel (hidden for guests), **Animations** (the animation viewer, `src/animview.js`: a list of every move down the left, a scripted bot performs the picked one live, in free play or, for pivots, free throws, box-outs and post-ups, with the rules on and the game's own teammate and defender staged; camera (right stick or right-click drag orbits it), every player the standard 1.9 m body whatever My Player is, 0.1x to 1x speed, pause, step, loop, restart and a Readout toggle (I, or Options on the pad; off by default) along the bottom; from a game it asks first because it replaces the game; offline only; never remembered across reloads), Stats shortcut removed (Stats is on Main and in the pause
 menu only), Practice items (Reset ball, Reset score) move to the Practice pause menu.
 

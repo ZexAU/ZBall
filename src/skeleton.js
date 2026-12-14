@@ -167,11 +167,11 @@ const SKEL_CAPSULES = () => [
 ];
 const SKEL_RIGS = () => typeof players !== 'undefined' ? players.map(p => p.skel) : Object.values(skel);
 // A display choice, kept out of the tuning values P (and so out of the logged tuning and the regression baseline).
-const VIEW = { body: 'ghost' };
-try { const v = localStorage.getItem('zball.bodyView'); if (v === 'capsule' || v === 'ghost' || v === 'stick') VIEW.body = v; } catch (e) {}
-function setBodyView(v) { VIEW.body = v; try { localStorage.setItem('zball.bodyView', v); } catch (e) {} skelApplyView(); log('TUNE', 'Players drawn as: ' + v); }
-// Body view: 'capsule' (the old look), 'ghost' (skeleton inside a see-through capsule, the default: the capsule is
-// what the ball and other bodies hit) or 'stick' (skeleton only).
+// Not remembered across reloads (like the tuning panel it lives in): the skeleton only, always, on load.
+const VIEW = { body: 'stick' };
+function setBodyView(v) { VIEW.body = v; skelApplyView(); log('TUNE', 'Players drawn as: ' + v); }
+// Body view: 'capsule' (the old look), 'ghost' (skeleton inside a see-through capsule: the capsule is
+// what the ball and other bodies hit) or 'stick' (skeleton only, the default). Debug view: set from the H panel.
 function skelApplyView() {
   const v = VIEW.body, ghost = v === 'ghost';
   for (const c of SKEL_CAPSULES()) {
