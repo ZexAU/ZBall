@@ -199,7 +199,6 @@ function playAgain() {
 const playHubRows = () => [
   ...(setup.last && setup.last.type !== 'watch' && (setup.last.type === 'free' || setup.seated) ? [{ label: 'Play again', val: () => lastText() + '  ›', action: playAgain, desc: () => 'Start the same game as last time: ' + lastText() + '.' }] : []),
   { label: 'Quick Game', val: () => '›', name: 'Quick Game', head: 'Play  ›  Quick Game', sub: () => [
-    { section: 'Game mode' },
     { label: '1v1', val: () => 'You vs a bot  ›', focus: setup.format === '1v1', custom: sideScreen('quick'), pre: () => { setup.format = '1v1'; }, name: '1v1', head: 'Play  ›  1v1', desc: () => 'One on one, the rules on. Pick your side, then Start.' },
     { label: '2v2', val: () => 'You, a teammate and two bots  ›', focus: setup.format === '2v2', custom: sideScreen('quick'), pre: () => { setup.format = '2v2'; }, name: '2v2', head: 'Play  ›  2v2', desc: () => 'Two a side: you, a bot teammate, and two red bots.' },
   ], desc: () => 'A real game against bots: score, clocks and fouls. 1v1 or 2v2.' },
