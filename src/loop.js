@@ -94,6 +94,7 @@ function frame(now) {
   {
     const hp = playerHandPos(pp, player.rotation.y, bp);
     handMesh.position.set(hp.x, hp.y, hp.z);
+    drawFinishArm(pp, player.rotation.y, hp);       // your arm on a dunk or layup (src/finishing.js)
   }
   pointer.position.set(pp.x + Math.sin(player.rotation.y) * 0.64, 0.006, pp.z + Math.cos(player.rotation.y) * 0.64);
   pointer.rotation.z = player.rotation.y + Math.PI / 2;

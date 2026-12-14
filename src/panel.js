@@ -197,8 +197,8 @@ add(fFin, 'dunkOpen', 0.5, 0.99, 0.01, 'Open dunk chance', 'Make chance of a cle
 add(fFin, 'dunkShortLogit', -40, 0, 0.5, 'Short-dunk penalty', 'Log-odds lost per metre short. At -18: 5 cm short 93%, 15 cm 68%, 30 cm 13%.');
 add(fFin, 'dunkContest', 0, 2, 0.05, 'Dunk contest effect', 'Share of the jump-shot contest effect a dunk feels.');
 add(fFin, 'dunkStuffAt', 0, 1, 0.01, 'Stuff at contest', 'A missed dunk with at least this contest is stuffed back out. Below it, a miss rims out off the front.');
-add(fFin, 'dunkSlamSpeed', 1, 10, 0.1, 'Slam speed (m/s)', 'How hard the ball is thrown down through the rim.');
-add(fFin, 'dunkSlamTime', 0, 0.3, 0.01, 'Slam push (s)', 'How long the last push takes, from over the rim to where the ball is let go.');
+add(fFin, 'dunkSlamSpeed', 1, 10, 0.1, 'Slam speed (m/s)', 'How fast your hand is moving when it slams the ball through the rim.');
+add(fFin, 'dunkSlamTime', 0, 0.3, 0.01, 'Shortest slam (s)', 'The slam takes the ball from the top of your reach down into the rim, speeding up to the slam speed. A higher reach takes longer; this is the shortest it can be.');
 add(fFin, 'dunkRimFlex', 0, 4, 0.1, 'Rim shake', 'How hard a made dunk shakes the rim.');
 add(fFin, 'dunkAfterCarry', 0, 1, 0.05, 'Carry after the dunk', 'Share of your speed toward the rim kept once your hand reaches the rim. 1 flies on under the basket, lower comes down in front of it.');
 add(fFin, 'dunkHang', 0, 1, 0.05, 'Hand on the rim (s)', 'How long your hand stays on the rim after a dunk.');
