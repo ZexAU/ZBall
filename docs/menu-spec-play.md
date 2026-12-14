@@ -109,8 +109,7 @@ Who can: the **host** (offline, you). Click or tap a bot box, or press Cross on 
 anchored to the box, without leaving the screen:
 
 - **Level** (the headline control): a quick toggle through our preset difficulty levels. **Left/Right** (or click the
-  arrows, or tap) cycles them *without opening anything*: with the cursor on a bot box you can also just press **Left/Right
-  while holding Square/X**... *(see Q below; the simple version is: open the panel, then Left/Right.)* Our levels, from
+  arrows, or tap) cycles them. Question 1 below proposes also cycling in place from the box, without opening the panel. Our levels, from
   `IQ_LEVELS` in `src/botiq.js` today: **Rookie, Pro, All-Star, Superstar, Hall of Fame** (five, with the existing meaning:
   basketball IQ 25, 50, 70, 85, 100). Shown with a name and a short description, and as pips (●●●○○) so it reads like a
   numbered level at a glance. A level is *its IQ*, not a hidden aim bonus (principle 9).
