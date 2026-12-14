@@ -5,11 +5,12 @@
   "scripts": {
     "launcher": "node launcher/server.js",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
-    "check": "node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js && node tools/dribble-check.js && node tools/traj-check.js && node tools/mocap/shot-compare.js && node tools/mocap/shot-live.js && node tools/dunk-path-check.js && node tools/gather-check.js && node tools/dribble-scale-check.js && node tools/snapshot-check.js",
+    "check": "node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js && node tools/dribble-check.js && node tools/traj-check.js && node tools/mocap/shot-compare.js && node tools/mocap/shot-live.js && node tools/dunk-path-check.js && node tools/gather-check.js && node tools/dribble-scale-check.js && node tools/snapshot-check.js && node tools/limits-check.js",
     "check:ref": "node tools/ref.js",
     "check:traj": "node tools/traj-check.js",
     "traj:why": "node tools/traj-why.js",
     "check:dunk": "node tools/dunk-path-check.js && node tools/gather-check.js",
+    "check:limits": "node tools/limits-check.js",
     "check:gather": "node tools/gather-check.js",
     "sheet:gather": "node tools/gather-sheet.js",
     "check:dribblescale": "node tools/dribble-scale-check.js",

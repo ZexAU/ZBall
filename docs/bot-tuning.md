@@ -148,3 +148,20 @@ spaces tries. `botSteal` 0 gives the old guard-only bot. No dice: the handler's 
 Measured (1v1, half court, 16 games of 3 min, seed 100): steals per 100 possessions 0 before, about 6 at strike 0.12
 (0.10: 12, 0.14: 2, so the strike time is the lever; real basketball is about 7.5 a team including passing lanes).
 Not done: passing-lane steals (needs defenders that read passes; 2v2) and an IQ trait for gambling.
+## The second run (cloud, 14 Dec 2026, evening)
+
+Fresh run on main after block-aware shot selection (#195), the half-court clear fix and the gather: 10 generations per
+profile (about 2,900 games on 4 cores, roughly 2 hours; the run was resumed once after the cloud machine restarted).
+Export confirmed each profile in 96 fresh games against the hand-tuned bots (net rating, points per 100 possessions):
+
+| Profile | Hand-tuned | Tuned | Shot mix (rim / mid / three) |
+|---|---|---|---|
+| Balanced (not shipped, see below) | +8.1 | +10.8 | 41 / 17 / 42% |
+| Gunner | -23.1 | +24.7 | 29 / 14 / 57% |
+| Slasher | +16.5 | +26.6 | 58 / 11 / 31% |
+
+What the tuner could not fix: forced pick-ups stay at 30 to 40% of possessions and three-point percentage at 13 to 19%
+for every profile, hand-tuned included. These are game and handling effects, not bot values, and they are most of every
+profile's remaining realism penalty. In a mirror match (the profile against itself, half court) the new balanced
+profile takes 44% of its shots at the rim and 45% of those are blocked (0.93 points per possession against the
+hand-tuned 1.03), but only against itself: balanced against gunner, slasher or the hand-tuned bot blocks about 4 to 6% of shots. No bug in shared state (checked); cause not found, so balanced was left out of `botprofiles.js` and the hand-tuned balanced stays.

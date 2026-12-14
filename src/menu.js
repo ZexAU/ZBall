@@ -23,7 +23,7 @@ const buildText = k => { const b = DEF_PRESETS[k]; return b.defHeight.toFixed(2)
 const PLAYER_PRESETS = {
   balanced: { label: 'Balanced', plHeight: 1.90, plWingspan: 1.98, plWeight: 95, rateStrength: 60, rateClose: 75, rateMid: 75, rateThree: 75, rateFree: 75, rateDunk: 75, rateHandle: 75, rateBlock: 50, ratePerim: 50, jogSpeed: 4.5, sprintSpeed: 7.0, jumpSpeed: 4.6, accel: 38 },
   shooter:  { label: 'Sharpshooter', plHeight: 1.93, plWingspan: 1.98, plWeight: 90, rateStrength: 45, rateClose: 70, rateMid: 88, rateThree: 95, rateFree: 90, rateDunk: 55, rateHandle: 78, rateBlock: 40, ratePerim: 45, jogSpeed: 4.4, sprintSpeed: 6.8, jumpSpeed: 4.4, accel: 38 },
-  slasher:  { label: 'Slasher', plHeight: 1.96, plWingspan: 2.06, plWeight: 98, rateStrength: 65, rateClose: 92, rateMid: 70, rateThree: 55, rateFree: 70, rateDunk: 90, rateHandle: 82, rateBlock: 55, ratePerim: 60, jogSpeed: 5.0, sprintSpeed: 7.8, jumpSpeed: 5.0, accel: 44 },
+  slasher:  { label: 'Slasher', plHeight: 1.96, plWingspan: 2.06, plWeight: 98, rateStrength: 65, rateClose: 92, rateMid: 70, rateThree: 55, rateFree: 70, rateDunk: 90, rateHandle: 82, rateBlock: 55, ratePerim: 60, jogSpeed: 5.0, sprintSpeed: 7.7, jumpSpeed: 5.0, accel: 44 },
   big:      { label: 'Big', plHeight: 2.08, plWingspan: 2.20, plWeight: 116, rateStrength: 85, rateClose: 90, rateMid: 60, rateThree: 35, rateFree: 60, rateDunk: 85, rateHandle: 55, rateBlock: 85, ratePerim: 40, jogSpeed: 4.0, sprintSpeed: 6.2, jumpSpeed: 4.3, accel: 30 },
   unicorn:  { label: 'Unicorn', plHeight: 2.21, plWingspan: 2.40, plWeight: 109, rateStrength: 70, rateClose: 95, rateMid: 88, rateThree: 87, rateFree: 85, rateDunk: 92, rateHandle: 80, rateBlock: 85, ratePerim: 55, jogSpeed: 4.7, sprintSpeed: 7.3, jumpSpeed: 5.0, accel: 38 },
 };
@@ -48,6 +48,7 @@ const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is comp
 
 // RATINGS IN THE MENU: one row per rating, priced against the cap. The cap is soft for your own player (buildTry in src/ratings.js
 // never refuses), so an over-cap overall just shows as over.
+const ceilText = id => { const c = Math.floor(ratingCeiling(id) + 1e-6); return c < 99 ? ' At ' + P.plHeight.toFixed(2) + ' m the most you can reach is ' + c + '.' : ''; };
 const RATING_DESC = {
   three: () => ratingDesc('behind the three-point line', 'rateThree'),
   mid: () => ratingDesc('from ' + P.closeRange + ' m to the three-point line', 'rateMid'),
@@ -62,14 +63,15 @@ const RATING_DESC = {
   block: () => 'Your block rating when you defend in a game: a bigger blocking hand and a stronger contest (50 is an average wing, 99 an elite rim protector). Now ' + P.rateBlock + '.',
   height: () => 'Taller means a bigger body, higher hands, a higher release that is harder to block, and longer reach on defence. It also makes athleticism cost more. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.',
   wingspan: () => 'Longer arms raise your release point, let you catch wider and higher, and reach further on defence. Priced by how much longer than your height it is. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.',
-  speed: () => 'Top speed: ' + P.sprintSpeed.toFixed(1) + ' m/s with R2 held, ' + P.jogSpeed.toFixed(1) + ' m/s jogging. NBA players top out around 8 to 9 m/s.',
+  speed: () => 'Top speed: ' + P.sprintSpeed.toFixed(1) + ' m/s with R2 held, ' + P.jogSpeed.toFixed(1) + ' m/s jogging. 99 is the fastest anyone has been timed, a guard.' + ceilText('speed'),
   quick: () => 'How fast you speed up, stop and change direction: ' + Math.round(P.accel) + ' m/s² to speed up, ' + P.decel + ' to stop.',
-  vertical: () => 'How high you jump: ' + jumpCm(P.jumpSpeed) + ' cm. Jump shots rise with it, so a higher release is harder to block.',
+  vertical: () => 'How high you jump: ' + jumpCm(P.jumpSpeed) + ' cm. Jump shots rise with it, so a higher release is harder to block. 99 is the best vertical ever tested.' + ceilText('vertical'),
 };
 function buildChange(id, fn) {
   buildTry(fn);
   if (id === 'height' || id === 'wingspan') applyPlayerSize();
   if (id === 'block' || id === 'perim') syncBlock();
+  if (id === 'height') { const c = ratingsClampToBody(); if (c) { log('MENU', 'New height lowers the ceilings: ' + c); toast('Taller or shorter changes your limits: ' + c); } }
   menuSync();
 }
 // what a rating costs now, and what one more step of it (a point, a cm, a kg) would add to the overall (height also
