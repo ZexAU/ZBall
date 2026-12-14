@@ -276,12 +276,13 @@ function ctxMenu(open) {
 // 'remote' is the online friend (src/net.js netRemotePad): their pad, read once a frame.
 function controlFrame(pad, now) {
   const att = CTX.att, dfn = CTX.dfn, off = CTX.off, help = CTX.help;
-  const remote = [att, dfn, off, help].some(p => p && p.ctrl === 'remote') ? netRemotePad() : null;
+  const rem = new Map();   // each online player's pad, read once a frame (a press is used once)
+  const remoteOf = p => { if (!p || p.ctrl !== 'remote') return null; if (!rem.has(p)) rem.set(p, netRemotePad(p)); return rem.get(p); };
   // 2v2: a person off the ball (teammate.js offPadStep) or helping (src/help.js); a copy, so a press is used once
-  CTX.offIn = off && (off.ctrl === 'pad' ? { ...pad } : off.ctrl === 'remote' ? { ...remote } : null);
-  CTX.helpIn = help && (help.ctrl === 'pad' ? { ...pad } : help.ctrl === 'remote' ? { ...remote } : null);
-  def.input = dfn.ctrl === 'pad' ? pad : dfn.ctrl === 'remote' ? remote : dfn.ctrl === 'bot' && dfn.botDefends && dfn.bot ? dfn.bot.defence() : null;
-  applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'remote' ? remote : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
+  CTX.offIn = off && (off.ctrl === 'pad' ? { ...pad } : off.ctrl === 'remote' ? { ...remoteOf(off) } : null);
+  CTX.helpIn = help && (help.ctrl === 'pad' ? { ...pad } : help.ctrl === 'remote' ? { ...remoteOf(help) } : null);
+  def.input = dfn.ctrl === 'pad' ? pad : dfn.ctrl === 'remote' ? remoteOf(dfn) : dfn.ctrl === 'bot' && dfn.botDefends && dfn.bot ? dfn.bot.defence() : null;
+  applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'remote' ? remoteOf(att) : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
 }
 
 // THE CAMERA follows the person at this screen. Watching bots it follows the ball. On the ball or guarding it, the
