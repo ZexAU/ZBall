@@ -10,5 +10,12 @@ if (P.rulesMode !== 'off') rulesStart();
 window.__ready = true;
 log('SYS', 'Demo started. Tuning: ' + JSON.stringify(P));
 $('loading').remove();
+// The main menu greets you (src/menu.js), unless the link is an invite: ?join=CODE goes straight to joining that room.
+// Browser only (the headless sim has no page), and it logs nothing, so the session log starts as before.
+if (typeof location !== 'undefined' && !window.__noTitle) {
+  const joinCode = new URLSearchParams(location.search).get('join');
+  if (joinCode && netEls) { netPanelOpen(true); netEls.inp.value = joinCode; log('MENU', 'Invite link: joining room ' + joinCode); netJoin(joinCode); }
+  else gameMenu.showTitle(true);
+}
 canvas.focus();
 requestAnimationFrame(t => { last = t; frame(t); });

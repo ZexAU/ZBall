@@ -64,6 +64,14 @@ admin and test tools only.
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
 
+**Main menu.** The game opens on a main menu that puts the ways to play up front: Free play (practice), 1v1 vs bot
+(half or full court, difficulty Rookie to Hall of Fame, bot style, game length), 2v2 (once both teams are playable),
+Watch bots (court and speed), Play online (host, or join with a code; your friend as teammate or opponent), and your
+Player build, Stats and Settings, which open the game menu's own tabs (Circle comes back). It is the game menu in a
+title mode (`src/menu.js`, `TITLE_ROWS`), so it moves the same way: d-pad or left stick, left / right to change, Cross
+to select, Circle to back out. Game menu, Main menu goes back to it (not while online). An invite link,
+`?join=CODE`, skips it and joins that room.
+
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn), its overall against the build cap, and its ratings in five
 categories, each a sub-menu (see "Ratings and the build budget" below), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
@@ -161,7 +169,7 @@ src/
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
   fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
-  menu.js         game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
+  menu.js         main menu (title screen) and game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
   main.js         start-up and the window.__demo test hooks

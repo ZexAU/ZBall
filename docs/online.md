@@ -17,9 +17,11 @@ You can switch between the two while connected.
 1. Both open **https://zexau.github.io/ZBall/** (GitHub Pages, updated from main on every merge), or the
    single-file build **zball.html** (below) by double-clicking it, in Chrome or Edge. Plug in a pad
    first, and press a button on it once the game has loaded.
-2. **Host:** press **Play online** (bottom middle), then **Host a game**. A five-letter room code appears. Send it
-   to your friend.
-3. **Friend:** press **Play online**, type the code, press **Join**. The camera follows the blue teammate.
+2. **Host:** on the main menu pick **Play online**, then **Host a game** (or press **Play online**, bottom middle, then
+   **Host a game**). A five-letter room code appears, and on the GitHub Pages site an invite link
+   (`…/ZBall/?join=CODE`). Send either to your friend.
+3. **Friend:** open the invite link, which skips the main menu and joins straight away; or on the main menu pick
+   **Play online**, **Join a game**, type the code, press **Join**. The camera follows the blue teammate.
 4. **Friend's pad:** left stick moves, R2 sprints, **Square** passes the ball to the host when you have it, and calls
    for the ball when you don't. The host plays exactly as always (Square passes to the teammate).
 5. **Settings are the host's.** The friend has no tuning panel, game menu, mouse throws or admin keys (drop test,

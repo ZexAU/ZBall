@@ -196,6 +196,8 @@ function netLoadPeer() {
     document.head.appendChild(s);
   });
 }
+// an invite link: opening it skips the main menu and joins the room (src/main.js). Only from a web address, not a file.
+const netInvite = code => /^https?:$/.test(location.protocol) ? ', or this link: ' + location.origin + location.pathname + '?join=' + code : '';
 function netCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = new Uint8Array(5); crypto.getRandomValues(b);   // not Math.random: the game's randomness stays untouched
   return Array.from(b, v => A[v % A.length]).join('');
@@ -216,12 +218,13 @@ function netWrapLocal(name, me) {           // two tabs of one browser, for test
 }
 
 async function netHost(local) {
+  if (gameMenu.title) gameMenu.close();   // starting online play leaves the main menu
   netLeave(true);
   net.code = netCode(); net.role = 'host'; netSetStatus('Starting…');
   if (local) { net.link = null; net.local = netWrapLocal(net.code, 'host'); netSetStatus('Room ' + net.code + ': waiting for your friend (local test)'); return net.code; }
   try { await netLoadPeer(); } catch (e) { netSetStatus(e.message); net.role = 'off'; return; }
   const peer = net.peer = new Peer('zball-' + net.code, { debug: 1, config: { iceServers: NET_ICE } });
-  peer.on('open', () => { netSetStatus('Room ' + net.code + ': send this code to your friend'); log('NET', 'Hosting room ' + net.code); });
+  peer.on('open', () => { netSetStatus('Room ' + net.code + ': send this code to your friend' + netInvite(net.code)); log('NET', 'Hosting room ' + net.code); });
   peer.on('connection', conn => {
     if (net.link) { conn.on('open', () => { conn.send({ k: 'full' }); setTimeout(() => conn.close(), 500); }); return; }
     conn.on('open', () => { net.link = netWrapPeer(conn); netConnected(); });
@@ -231,6 +234,7 @@ async function netHost(local) {
   return net.code;
 }
 async function netJoin(code, local) {
+  if (gameMenu.title) gameMenu.close();   // starting online play leaves the main menu
   code = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) { netSetStatus('Type the room code your friend sent'); return; }
   netLeave(true);
