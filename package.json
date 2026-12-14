@@ -7,6 +7,7 @@
     "serve": "npx --yes http-server -p 8080 -c-1 .",
     "check": "node tools/regression.js && node tools/menu-test.js",
     "check:menu": "node tools/menu-test.js",
+    "check:shot": "node tools/shot-pose-check.js",
     "check:update": "node tools/regression.js --update",
     "check:node": "node tools/regression.js --node",
     "sim": "node sim/cli.js",

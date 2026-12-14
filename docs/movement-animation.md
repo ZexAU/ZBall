@@ -737,6 +737,31 @@ Named events on the move (`moveMark`): `dip` (ball at its lowest, in the hip poc
 - **Free throw / set shot** (no jump): the knees and hips sink with the meter, then extend into the release (legs first), the shooter rises a touch and holds the follow-through.
 - `shotTimeline(pd)` gives `{ ramp, release, marks, ballAt(t) }` from the current body; `shotAnim()` gives the body's view of the shot (`u`, `rel`).
 
+**Jump shot targets (checked by numbers).** `npm run check:shot` (`tools/shot-pose-check.js`) reads the drawn skeleton at each named event on a 1.75, 1.90 and 2.08 m build
+and compares included joint angles (180 = straight) and the ball's place to this table.
+
+| Event | Measure | Target | Source |
+|---|---|---|---|
+| dip (first frame of the jump, the lowest hips) | knee 100 to 130, hip 125 to 160 | lab minimum: knee 108 +-9, hip 151 +-12 (adults); knee 104 to 110, hip 129 to 137 (C22) | OR18, C22 |
+| drive (legs straight, body vertical) | knee 160 to 180, hip 165 to 180, trunk within 8 deg of vertical | lab maximum: knee 172 +-3, hip 180 | OR18 |
+| set (ball at the set point) | elbow 55 to 100, shoulder 55 to 100; ball 0.05 to 0.25 H above the head centre, 0.04 to 0.22 H to the shooting side, at or ahead of the forehead | lab: elbow 60 +-14, shoulder 68 to 82 (C22). Ball placement: a coaching standard (ball above the forehead on the shooting side, elbow under it), no published number | C22, COACH |
+| release | knee 160 to 180, hip 168 to 180, elbow 125 to 175, shoulder 100 to 150 | lab: knee 169 +-4, hip 178 +-8, elbow 135 +-8 (max 161), shoulder 119 +-7 | OR18 |
+| follow-through (0.15 s after) | elbow 150 to 180, knee 150 to 180 | lab elbow max 161, held | OR18, COACH |
+| landing (deepest) | knee 105 to 150 | no published angle (landing force 5.6 body weights); knees visibly absorb | COACH |
+
+Sources: **OR18** Okazaki and Rodacki 2018, "Basketball jump shot performed by adults and children", *Human Movement* 19(1) 71-79, doi 10.5114/hm.2018.73615 (adults, mean 1.86 m: knee min 108 / max 172 / release 169,
+hip min 151 / release 178, elbow min 58 / max 161 / release 135, shoulder min 30 / max 130 / release 119, wrist release 188; release height 2.43 m, 1.31 x stature; release at 87% of the movement).
+**C22** Cabarkapa et al. 2022, "Differences in Biomechanical Characteristics between Made and Missed Jump Shots in Male Basketball Players", *Biomechanics* 2(3) 352-360, doi 10.3390/biomechanics2030028
+(preparatory phase medians, 2-pt / 3-pt: knee 110 / 104, hip 135 / 130, elbow 60, shoulder 70 to 82, ankle 51 to 56; ball release angle 48 to 55 deg).
+Also read: Okazaki and Rodacki 2012, *J Sports Sci Med* 11(2) 231-237 (release height 2.46 / 2.38 / 2.33 m at 2.8 / 4.6 / 6.4 m).
+
+What the rig cannot do, and where we differ on purpose:
+- **No wrist joint.** The hand is a straight extension of the forearm, so the wrist cock and snap (lab: wrist 143 to 217) are not drawn and not checked. The "flick" is the forearm and hand speeding up along the catapult.
+- **Jump height and release point are gameplay values** (`jumpSpeed` gives about 1 m, the lab shows 0.37 m; the release anchor is a full reach), so the release elbow is checked against a wider band than the lab's 135 and release height is not checked.
+- **The dip is short.** The jump starts on the press, so the load is drawn over the first 0.14 s of the jump, not before it (a longer visible load would delay the release).
+- **Set-point ball placement** has no published number; the ball range is a coaching standard (above the forehead on the shooting side, elbow under the ball) and the tolerance is mine.
+- Proportional builds give identical angles, so the short and tall runs prove the scaling, not different body shapes.
+
 **The block arm** (`ARM_RAISE`, `armRaiseK`, `armRaiseTip` in `src/moves.js`): a raised arm (the defender's, and yours when off the ball)
 comes up from the ready position to the fingertips over `armRaiseTime`, at the full arm length. This is drawn only: block checks, contest
 and contact use the full-reach arm as before, so block rates do not change. `blockTimeline(arm, vy, g, rise)` gives `tip(t)` for a jump.
