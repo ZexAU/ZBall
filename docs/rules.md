@@ -68,6 +68,10 @@ two body radii plus `foulTouch`, 0.04 m), the contact is judged on the velocitie
 
 - **How hard:** the closing speed along the line between the two. Under `foulMinClose` (1.5 m/s) it is incidental
   contact and play goes on.
+- **A bump, not a foul:** whoever moved in did it at no more than `foulBumpSpeed` (4.6 m/s, just above a jog). The
+  bodies push back on each other so nobody walks through anybody, but there is no whistle: a back-down, a box-out, a
+  handler leaning into a set defender. Only a sprint into someone is a blocking foul, a charge or a loose ball foul.
+  The exception is a shooter: an unset defender moving into a player in the act of shooting still fouls.
 - **Who moved into whom:** each body's speed toward the other, both in the log line.
 - **Legal guarding position:** the defender on the floor, facing the player within `foulFaceAngle` (90°), moving toward
   them no faster than `foulSetSpeed` (0.5 m/s; sliding sideways or backing off is always fine), outside the restricted
@@ -82,7 +86,7 @@ guarding anybody: whoever moved into the other more commits a **loose ball foul*
 
 With fouls on, the defender goes round a body in its path (`defAvoidGap`, 0.15 m clear) instead of running through it,
 which would otherwise be a blocking foul every time it sprints back on defence. The 1v1 bots (src/bot.js) know the
-rules too: within `botFoulRoom` (0.9 m) of the other body, the defending bot never steps toward the handler and the bot
+rules too: within `botFoulRoom` (0.75 m) of the other body, the defending bot never steps toward the handler and the bot
 with the ball slides by instead of running into the defender. A driver who runs into the back or side of a defender who
 is backing away (turned more than `foulFaceAngle`, not moving in) commits an offensive foul.
 
@@ -119,7 +123,8 @@ is live (a rebound like any miss), and one that misses both goes to the other te
 | Verticality: jump toward you | 1.2 m/s | A defender in the air stays legal if it carries no faster than this toward you (the block lunge is 1.0 m/s). |
 | Set defender facing | 90° | Chest or shoulder to the player, not the back. |
 | Defender runs round you by | 0.15 m | |
-| Bots give room within | 0.9 m | Bots never move into the other body once this close: the defender gives ground, the handler slides by. |
+| Bump, not a foul, up to | 4.6 m/s | Moving into a player no faster than this only bumps. Shooting fouls excepted. |
+| Bots give room within | 0.75 m | Bots never move into the other body once this close: the defender gives ground, the handler slides by. |
 | Restricted area | 1.22 m | No charges this close to the rim. |
 | Reach-in hand distance | 0.15 m | 0 turns reach-ins off. |
 | Bonus from team foul | 5 | 0 = no bonus. |

@@ -78,14 +78,19 @@ function judgeContact(o, t, d, dv, ov) {
     !o.grounded && fouls.setSince > o.takeoff ? 'set ' + ((fouls.setSince - o.takeoff) * 1000).toFixed(0) + ' ms after the shooter left the floor' : null);
   const hasBall = o.who === 'you' ? ctl.state === 'held' || ctl.state === 'dribble' || !!ctl.pending : ctl.state === 'mate';
   const shooting = o.who === 'you' && inShotAct(), at = { x: o.x, z: o.z };
+  // a BUMP: whoever moved in did it at no more than foulBumpSpeed (a walk or a jog): the bodies push back on each other
+  // and nobody gets through, but there is no whistle (a back-down, a box-out, a handler leaning on a set defender)
+  const bump = (by, into) => { if (into > P.foulBumpSpeed) return false; log('FOUL', 'Contact, ' + name + ' and ' + dn + ': ' + speeds + ', ' + by + ' moved in at ' + f2(into) + ' m/s, no more than ' + f2(P.foulBumpSpeed) + ': a legal bump, no call'); return true; };
   // LOOSE BALL (a rebound, a poke, a stray pass): nobody is guarding anybody, so whoever moved into the other more fouled
   if (ctl.state === 'free' && !shooting) {
     const byYou = offInto >= defInto;
+    if (bump(byYou ? name : dn, Math.max(offInto, defInto))) return;
     log('FOUL', 'Contact chasing a loose ball, ' + name + ' and ' + dn + ': ' + speeds + ': ' + (byYou ? name : dn) + ' moved into the other more: LOOSE BALL FOUL on ' + (byYou ? name : dn));
     return rulesFoul(byYou ? { by: o.who, on: 'def', kind: 'loose ball', loose: true, at } : { by: 'def', on: o.who, kind: 'loose ball', at });
   }
   // backing off or sliding away with its back or side turned, and run into from behind: the runner fouled
   if (g.why && g.face > P.foulFaceAngle && g.into <= P.foulSetSpeed && defInto <= P.foulSetSpeed && offInto > defInto && g.why.startsWith('turned') && !(defGuardInRA(o, t))) {
+    if (bump(name, offInto)) return;
     log('FOUL', 'Contact, ' + name + ' into ' + dn + ' from behind: ' + speeds + '. ' + cap(dn) + ' was turned ' + g.face.toFixed(0) + '° away and not moving in: OFFENSIVE FOUL');
     return rulesFoul({ by: o.who, on: 'def', kind: hasBall ? 'charge' : 'offensive', offensive: true, at });
   }
@@ -94,10 +99,12 @@ function judgeContact(o, t, d, dv, ov) {
     return;
   }
   if (!why) {
+    if (bump(name, offInto)) return;
     log('FOUL', 'Contact, ' + name + ' into ' + dn + ': ' + speeds + '. ' + cap(dn) + ' in a legal guarding position: facing ' + g.face.toFixed(0) + '°, set ' + (setFor * 1000).toFixed(0) + ' ms: ' + (hasBall ? 'CHARGE' : 'OFFENSIVE FOUL'));
     return rulesFoul({ by: o.who, on: 'def', kind: hasBall ? 'charge' : 'offensive', offensive: true, at });
   }
   const kind = shooting ? 'shooting' : 'blocking';
+  if (!shooting && bump(dn, defInto)) return;   // a shooter can't brace for it: an unset defender moving in still fouls
   log('FOUL', 'Contact, ' + dn + ' and ' + name + ': ' + speeds + '. ' + cap(dn) + ' not in a legal guarding position (' + why + '): ' + kind.toUpperCase() + ' FOUL on ' + dn);
   rulesFoul({ by: 'def', on: o.who, kind, shooting, at });
 }
