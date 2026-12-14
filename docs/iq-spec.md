@@ -30,7 +30,7 @@ Other readers: `P.oppIQ` (difficulty, `tuning.js`, `menu.js`, `menuplay.js`), `l
 
 ## Proposed components
 
-Split into 20 components in five groups. **Re-split** = already in the code, divided out of an existing trait. **New** = needs a new decision to hang on.
+Split into 21 components in five groups (numbering below is by group; the perception split makes it 21). **Re-split** = already in the code, divided out of an existing trait. **New** = needs a new decision to hang on.
 
 ### Shooting judgement (offence)
 | # | Component | Controls | Probe measure | Status |
@@ -47,7 +47,8 @@ Split into 20 components in five groups. **Re-split** = already in the code, div
 | 6 | Contest read | Contest seen at the shooter, smother respect | Shots taken into closeouts it should have passed | Re-split from reads |
 | 7 | Drive read | How open it thinks the lane to the rim is | Drives into a shut lane, strips and out of bounds on drives | Re-split from reads |
 | 8 | Passing vision | Lane margin before a pass, pass value | Turnovers on passes; pass share when open | Existing (vision) |
-| 9 | Perception lag | How late it sees the other player's move (offence and defence both) | Lag between a move and its response | Merges readLag and defLag |
+| 9 | Offensive read lag | How late the ball handler sees the defender's move (and how well it judges an offence, e.g. expecting a play) | Lag between a defender's move and the handler's response | Re-split from reads (`readLag`) |
+| 9b | Defensive read lag | How late a defender sees the handler's move or a play developing | Lag between a handler's move and the defender's response | Re-split from defense (`defLag`) |
 | 10 | Decision speed | Extra time to switch to a better option | Time from option change to action | Re-split from reads |
 
 ### Clock and tempo
@@ -72,18 +73,18 @@ Split into 20 components in five groups. **Re-split** = already in the code, div
 | 19 | Foul discipline | Reach-ins, jumping at fakes, contact on shooters | Fouls per 100 possessions | New |
 | 20 | Off-ball movement | Spacing and cuts without the ball (teammate bot) | Mean spacing; open shots created for the human | New |
 
-Pivot and footwork decisions (when to plant, when to pick up the dribble, avoiding travels) fit as a 21st, **Footwork**, measured by travels and picked-up dribbles; listed as an option below because it only matters once rules are on.
+**Footwork** (pivot and travel decisions: when to plant, when to pick up the dribble) is a later component, measured by travels and picked-up dribbles. CJ: not important, so it goes last, after the rest.
 
 ## Pairs at risk of overlapping
 
 | Pair | Risk | Keeping them apart |
 |---|---|---|
 | Contest read / Drive read | Both are "seeing the defender" | One is the shooter's contest, one the lane to the rim: separate calls, separate probes |
-| Perception lag / Decision speed | Both add delay | Perception delays what it sees; decision speed delays switching once it sees. Probe perception by a fake change of direction, decision by a forced option swap |
+| Offensive and defensive read lag (kept apart on purpose: a player can read an offence better than a defence, which shows up as reaction time when they do or don't expect a play) / Decision speed | Both add delay | Perception delays what it sees; decision speed delays switching once it sees. Probe perception by a fake change of direction, decision by a forced option swap |
 | Self-knowledge / Shot selection | Both change shot mix | Self-knowledge moves the belief, selection moves the penalty. Probe by holding the belief true and varying the penalty |
 | Shot discipline / Poise | Both cause bad shots | Discipline is systematic (always forces it over a hand), poise is random. Probe discipline at zero noise |
 | Flight read / Rebound position | Both are rebounding | One is whether to crash, the other is where to stand once crashing |
-| Anticipation / Perception lag | Both are "reacts early" | Lag is how late it sees what is there. Anticipation is seeing what is coming. Probe anticipation with a ball not yet moving |
+| Anticipation / Perception lag | Both are "reacts early" | Read lag is how late it sees what is there. Anticipation is seeing what is coming. Probe anticipation with a ball not yet moving |
 | Closeout discipline / Foul discipline | Both reduce fouls | Closeout covers the approach only; foul discipline covers contact once there |
 | Help positioning / Scouting | Both set where a defender stands | Scouting is on-ball distance, help is off-ball position |
 
@@ -95,8 +96,8 @@ Pivot and footwork decisions (when to plant, when to pick up the dribble, avoidi
 
 1. **Phase 1, re-split only** (components 1 to 11, 13, 14, 16): turn the seven traits into the components above with no new behaviour. At all components equal to their old trait the bots play identically, which the regression sims confirm.
 2. **Phase 2, new decisions** (12, 15, 17 to 20, optionally Footwork), one PR each, each with its probe and slider.
-3. Menu: Difficulty keeps one number (`oppIQ`) that sets all components; the detailed components live in the tuning panel and in the sim.
+3. Menu: Difficulty keeps one number (`oppIQ`) that sets every component (CJ: difficulty leans on the player's own skill, so per-component control is the player's skill, not a menu). Per-component control lives in the tuning panel and the sim.
 
 ## Open questions for CJ
 
-Asked in the thread, a few at a time; answers are folded in here.
+Answered (CJ, 14 Dec): split offence and defence read lag; Footwork later; Difficulty stays one slider. Still open: build order (re-split first is recommended).
