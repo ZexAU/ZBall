@@ -217,10 +217,10 @@ function bake(plan, opt) {
   const handTarget = (h, t) => { const ci = contactIdx(t, h, 0); return ci >= 0 ? palmAt(ci, t) : handFree(h, t); };
   // --- 4. feet: each foot is planted in the world or swinging to a landing spot predicted from the root path (reactive stepping:
   // a foot steps when it has fallen D behind its home under the hips; one foot at a time; explicit steps in the plan force one)
-  const sw = Math.max(0.14, plan.stanceW || 0.17);
+  const sw = Math.max(0.12, plan.stanceW || 0.14);
   const FP = { L: [], R: [] }, FY = { L: [], R: [] }, FS = { L: [], R: [] }, FL = { L: [], R: [] };
   const foot = {};
-  for (const side of ['L', 'R']) { const b = (side === 'R' ? 1 : -1) * sw; foot[side] = { p: toWorld([b, 0, 0], rootAt(0)), yaw: rootAt(0).yaw, sw: null, since: -9 }; }
+  for (const side of ['L', 'R']) { const b = (side === 'R' ? 1 : -1) * sw; foot[side] = { p: toWorld([b, 0, 0], rootAt(0)), yaw: rootAt(0).yaw, sw: null, since: -9, last: side === 'L' ? -9 : -9.5 }; }
   const forced = (plan.steps || []).map(q => Object.assign({ done: false }, q)).sort((a, b) => a.t - b.t);
   const homeAt = (side, tt, wid) => { const rt = rootAt(tt), b = (side === 'R' ? 1 : -1) * (wid || sw); return toWorld([b, 0, 0], rt); };
   const startSwing = (side, t, q) => {
@@ -230,7 +230,7 @@ function bake(plan, opt) {
     let p1, yaw1;
     if (q && q.off) { p1 = toWorld([q.off[0], 0, q.off[1]], rootAt(tm), q.frame); yaw1 = q.yaw == null ? rootAt(tl).yaw : q.yaw; }
     else { p1 = homeAt(side, tm); yaw1 = rootAt(tl).yaw; }
-    f.sw = { t0: t, t1: tl, p0: f.p, p1, lift, yaw0: f.yaw, yaw1 };
+    f.last = t; f.sw = { t0: t, t1: tl, p0: f.p, p1, lift, yaw0: f.yaw, yaw1 };
   };
   for (let i = 0; i < N; i++) {
     const t = i * DT, rt = rootAt(t), sp = Math.hypot(rt.vx, rt.vz);
@@ -241,7 +241,14 @@ function bake(plan, opt) {
     for (const q of forced) if (!q.done && t >= q.t) { q.done = true; const f = foot[q.foot]; if (f.sw) { f.p = f.sw.p1; f.yaw = f.sw.yaw1; f.sw = null; } startSwing(q.foot, t, q); }
     const oth = side2 => foot[side2].sw, prog = f => f ? (t - f.t0) / (f.t1 - f.t0) : 1;
     const free = !(foot.L.sw || foot.R.sw) || (sp > 1.5 && (!foot.L.sw || prog(foot.L.sw) > 0.5) && (!foot.R.sw || prog(foot.R.sw) > 0.5));
-    if (free) {                                         // reactive: the foot furthest from home steps, if it is far enough
+    // At running speed the steps keep a metronome: the foot that stepped longest ago goes once a step time has passed since ANY foot
+    // started, so left-right and right-left gaps are equal (no limp). Slower, the reactive rule below decides.
+    const Tstep = clamp(0.5 * (0.9 + 0.2 * sp) / Math.max(sp, 0.1), 0.2, 0.5);
+    const lastAny = Math.max(foot.L.last, foot.R.last);
+    if (sp > 1.2 && t - lastAny >= Tstep) {
+      const older = foot.L.last <= foot.R.last ? 'L' : 'R';
+      if (!foot[older].sw) startSwing(older, t, null);
+    } else if (free && !(sp > 1.2 && t - lastAny < 0.8 * Tstep)) {   // reactive: the foot furthest from home steps, if it is far enough
       let worst = null, wd = 0;
       for (const side of ['L', 'R']) {
         if (foot[side].sw) continue;
@@ -269,8 +276,8 @@ function bake(plan, opt) {
   dof('px', rt0.x, 40, 0.9); dof('pz', rt0.z, 40, 0.9); dof('ph', R.h[0], 30, 0.8); dof('yaw', R.yaw[0], 24, 0.85);
   dof('lean', R.lean[0], 18, 0.6); dof('roll', R.roll[0], 18, 0.6); dof('twist', R.twist[0], 18, 0.6);
   dof('hyaw', R.yaw[0], 14, 0.7); dof('hpitch', 0, 16, 0.7);
-  const stepDof = (s, target, dt, ext) => {                  // semi-implicit PD; ext = external acceleration (inertial coupling)
-    const a = s.wn * s.wn * (target - s.v) - 2 * s.z * s.wn * s.d + (ext || 0);
+  const stepDof = (s, target, dt, ext, tv) => {              // semi-implicit PD; ext = external acceleration (inertial coupling); tv = target velocity (feed-forward, so a moving target is not trailed by a steady lag of 2*zeta*v/wn)
+    const a = s.wn * s.wn * (target - s.v) + 2 * s.z * s.wn * ((tv || 0) - s.d) + (ext || 0);
     s.d += a * dt; s.v += s.d * dt; return a;
   };
   const part = {};                                           // elbows, hands, knees as world particles
@@ -292,11 +299,12 @@ function bake(plan, opt) {
     // pelvis & trunk
     let px, pz, ph, yaw, lean, roll, twist, hyaw, hpitch;
     if (phys) {
-      const ax = stepDof(S.px, R.x[i], DT), az = stepDof(S.pz, R.z[i], DT), ahh = stepDof(S.ph, R.h[i], DT), ay = stepDof(S.yaw, R.yaw[i], DT);
+      const dtv = k => i ? (R[k][i] - R[k][i - 1]) / DT : 0;
+      const ax = stepDof(S.px, R.x[i], DT, 0, R.vx[i]), az = stepDof(S.pz, R.z[i], DT, 0, R.vz[i]), ahh = stepDof(S.ph, R.h[i], DT, 0, dtv('h')), ay = stepDof(S.yaw, R.yaw[i], DT, 0, dtv('yaw'));
       const cy = Math.cos(S.yaw.v), sy = Math.sin(S.yaw.v);
       const aF = ax * sy + az * cy, aS = ax * cy - az * sy;  // pelvis acceleration along its forward / right
       // the trunk's inertia: when the pelvis accelerates forward the trunk tips back (lean falls), sideways -> roll, turning -> twist lags
-      stepDof(S.lean, R.lean[i], DT, -0.35 * aF); stepDof(S.roll, R.roll[i], DT, -0.30 * aS); stepDof(S.twist, R.twist[i], DT, -0.20 * ay);
+      stepDof(S.lean, R.lean[i], DT, -0.35 * aF, dtv('lean')); stepDof(S.roll, R.roll[i], DT, -0.30 * aS, dtv('roll')); stepDof(S.twist, R.twist[i], DT, -0.20 * ay, dtv('twist'));
       stepDof(S.hyaw, S.yaw.v + S.twist.v, DT); stepDof(S.hpitch, -S.lean.v * 0.8, DT);
       px = S.px.v; pz = S.pz.v; ph = S.ph.v; yaw = S.yaw.v; lean = S.lean.v; roll = S.roll.v; twist = S.twist.v; hyaw = S.hyaw.v; hpitch = S.hpitch.v;
     } else { px = R.x[i]; pz = R.z[i]; ph = R.h[i]; yaw = R.yaw[i]; lean = R.lean[i]; roll = R.roll[i]; twist = R.twist[i]; hyaw = yaw + twist; hpitch = -lean * 0.8; }
@@ -327,7 +335,7 @@ function bake(plan, opt) {
     for (const side of ['L', 'R']) {
       const f = footAt(side, t), ankle = ank[side], fwd = [Math.sin(f.yaw), 0, Math.cos(f.yaw)];
       const sg = side === 'R' ? 1 : -1;
-      const ik = ik2(hip[side], ankle, BODY.thigh, BODY.shank, add(mv(Rp, [0, 0, 1]), mul(mv(Rp, [1, 0, 0]), sg * 0.25)));
+      const ik = ik2(hip[side], ankle, BODY.thigh, BODY.shank, add(mv(Rp, [0, 0, 1]), mul(mv(Rp, [1, 0, 0]), sg * 0.06)));
       if (!part['k' + side]) partInit('k' + side, ik.joint);
       if (phys) partStep('k' + side, ik.joint, 40, 0.9, DT); else part['k' + side].p = ik.joint;
       // keep the bone lengths: knee on the sphere round the hip, then the ankle follows the foot (the foot is planted, so only the knee moves)

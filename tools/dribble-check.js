@@ -70,6 +70,19 @@ function analyze(bk, opt) {
     minPelvis = Math.min(minPelvis, f.root.h);
     if (i > 0) for (const s of ['L', 'R']) { const a = F[i - 1].feet[s], b = f.feet[s]; if (!a.swing && !b.swing) skate = Math.max(skate, v.len(v.sub(b.p, a.p)) / dt); footBelow = Math.min(footBelow, b.p[1]); }
   }
+  // gait symmetry (a limp is unequal left-right and right-left gaps, or unequal step lengths): only while running (> 1.5 m/s)
+  const starts = [], spd = i => i < 2 ? 0 : Math.hypot(F[i].root.x - F[i - 2].root.x, F[i].root.z - F[i - 2].root.z) / (2 * dt);
+  for (const s of ['L', 'R']) for (let i = 1; i < F.length; i++) if (F[i].feet[s].swing && !F[i - 1].feet[s].swing && spd(i) > 1.5 && F[i].t > 0.8 && !bk.plan.marks.some(q => F[i].t > q.t0 - 0.2 && F[i].t < q.t1 + 0.2)) {   // steady running only: not the first steps from rest, not a move's own footwork
+    let j = i; while (j < F.length && F[j].feet[s].swing) j++;
+    if (j >= F.length - 1) continue;                       // cut off by the end of the clip
+    starts.push({ s, t: F[i].t, len: Math.hypot(F[Math.min(j, F.length - 1)].feet[s].p[0] - F[i - 1].feet[s].p[0], F[Math.min(j, F.length - 1)].feet[s].p[2] - F[i - 1].feet[s].p[2]) });
+  }
+  starts.sort((a, b) => a.t - b.t); if (process.env.GAITDBG) console.log(starts.map(q => q.s + q.t.toFixed(2) + ":" + q.len.toFixed(2)).join(" "));
+  const gap = { L: [], R: [] }, stepLen = { L: [], R: [] }; for (const q of starts) stepLen[q.s].push(q.len);
+  for (let i = 0; i + 1 < starts.length; i++) if (starts[i].s !== starts[i + 1].s && starts[i + 1].t - starts[i].t < 0.6) gap[starts[i].s].push(starts[i + 1].t - starts[i].t);
+  const mn = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+  M.gaitGapAsym = gap.L.length > 2 && gap.R.length > 2 ? Math.abs(mn(gap.L) - mn(gap.R)) / ((mn(gap.L) + mn(gap.R)) / 2) : 0;
+  M.stepLenAsym = stepLen.L.length > 2 && stepLen.R.length > 2 ? Math.abs(mn(stepLen.L) - mn(stepLen.R)) / ((mn(stepLen.L) + mn(stepLen.R)) / 2) : 0;
   M.armReachShortfall = armShort; M.legStretchMax = legStretch; M.legClampedFrames = legClamped; M.footSkate = skate; M.footBelowFloor = footBelow; M.pelvisMin = minPelvis;
   // --- bone lengths
   let boneErr = 0;
@@ -140,7 +153,7 @@ if (require.main === module) {
       ['every flight solved', M.noSolution === 0 && M.issues.length === 0], ['every catch is on the way up', M.descendingCatch === 0],
       ['hand on the ball in every touch (<= 2 mm)', M.handBallErr <= 0.002], ['hand always reaches the ball', M.armReachShortfall <= 0.001],
       ['legs never over-stretched', M.legClampedFrames === 0], ['bone lengths kept (<= 1 mm)', M.boneErr <= 0.001],
-      ['planted feet do not slide', M.footSkate <= 0.001], ['feet above the floor', M.footBelowFloor >= -1e-6],
+      ['planted feet do not slide', M.footSkate <= 0.001], ['even gait while running: left-right and right-left step gaps within 15%', M.gaitGapAsym <= 0.15], ['even gait: left and right step lengths within 15%', M.stepLenAsym <= 0.15], ['feet above the floor', M.footBelowFloor >= -1e-6],
       ['ball above the floor', M.minBallCentreY >= ZD.BALL.r - 0.004]
     ];
     for (const [name, ok] of gates) { if (!ok) bad++; console.log('  ' + (ok ? 'ok  ' : 'FAIL') + ' ' + name); }
@@ -153,7 +166,7 @@ if (require.main === module) {
         console.log('  ' + (ok ? 'ok  ' : 'FAIL') + ' ' + k.padEnd(20) + f(val) + ' ' + sc.unit + '  target ' + sc.min + ' .. ' + sc.max + '  [' + sc.kind + ', ' + sc.source + ']');
       }
     }
-    console.log('  info: max contact accel ' + f(M.maxContactAcc, 0) + ' m/s2, max jerk ' + f(M.maxJerk, 0) + ' at ' + JSON.stringify(M.maxJerkAt) + ', max palm speed ' + f(M.maxPalmSpeed, 1) + ' m/s, pelvis min ' + f(M.pelvisMin, 2) + ' m');
+    console.log('  info: gait gap asymmetry ' + f(M.gaitGapAsym) + ', step length asymmetry ' + f(M.stepLenAsym) + ', max contact accel ' + f(M.maxContactAcc, 0) + ' m/s2, max jerk ' + f(M.maxJerk, 0) + ' at ' + JSON.stringify(M.maxJerkAt) + ', max palm speed ' + f(M.maxPalmSpeed, 1) + ' m/s, pelvis min ' + f(M.pelvisMin, 2) + ' m');
     if (verbose) for (const o of M.touches) console.log('   ', JSON.stringify(o, (k, x) => typeof x === 'number' ? +x.toFixed(3) : x));
   }
   if (args.includes('--json')) fs.writeFileSync(args[args.indexOf('--json') + 1], JSON.stringify(out, null, 1));

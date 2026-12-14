@@ -11,7 +11,7 @@ legs, behind the back, hesitation, spin, and a chained combo. Open `demo/dribble
   restitution 0.775, 0.9 of the horizontal speed kept) that arrives at the next hand at the next touch time. During a touch the
   hand carries the ball on a Hermite path that matches the ball's velocity in and out, with the palm on the ball. So hand,
   bounce and release timing agree by construction; the check measures it (hand-ball gap, every touch).
-- **Body**: root path, feet planted in the world (reactive stepping, plus explicit steps in a move), two-bone IK for legs and arms.
+- **Body**: root path, feet planted in the world, two-bone IK for legs and arms. Feet step reactively (a foot that falls behind its home under the hips steps), plus explicit steps in a move. Above 1.2 m/s the steps keep a metronome (the older foot goes once a step time has passed), so left-right and right-left gaps are equal. The PD layer feeds the target velocity forward, otherwise the pelvis trails its target by 2*zeta*v/wn (15 cm at 3.4 m/s) and the stride looks lopsided (this was the limp CJ saw: steps 0.12 s apart, then 0.28 s).
 - **Momentum (the Toribash feel, honestly scoped)**: on top of the IK pose a PD layer tracks the targets with spring-dampers:
   pelvis position and heading, trunk lean / roll / twist (with inertial coupling to pelvis acceleration so the upper body lags
   and overshoots), head, elbows, knees. A hand is pinned to the ball while it is in the hand; a pelvis that would run out of leg
@@ -40,7 +40,7 @@ the sources in `data/reference/sources.json (ids hirata2011, fiba-ball, COACH fo
 
 - `npm run check:dribble` (part of `npm run check`): every move baked and gated on: every flight solved, every catch on the way up,
   hand on the ball within 2 mm in every touch, arm always reaches, legs never over-stretched, bone lengths kept, planted feet do not
-  slide, ball above the floor, then the reference scalars. `--kin` runs without the momentum layer, `--verbose` lists touches.
+  slide, ball above the floor, even gait (left-right vs right-left step gap and left vs right step length within 15% while running), then the reference scalars. `--kin` runs without the momentum layer, `--verbose` lists touches.
 - `npm run sheet:dribble`: contact sheets (12 frames, side and three-quarter) to look at.
 - `npm run export:dribble`: JSON joint positions at 60 Hz.
 
