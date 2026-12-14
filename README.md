@@ -23,6 +23,8 @@ How to add to it is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Play it
 
+- **On Windows, the easy way:** the ZBall launcher, one desktop shortcut with a button for playing, updating,
+  bot tuning, sims and stats. One-time setup and how it works: [docs/launcher.md](docs/launcher.md).
 - **Published:** the "Court physics demo" artifact on claude.ai. Each publish replaces the
   artifact's files, so the link stays the same.
 - **Locally:** serve the folder and open `http://localhost:8080`:
