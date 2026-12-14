@@ -9,6 +9,16 @@
 // animViewRegister({ id, group, label, note, focus: 'player' | 'def', defence: false, run: function* () { ... } }).
 // Dribble moves are read from MOVES (src/stance.js) every time the list opens, so a new entry there appears by itself.
 //
+// STAGING. avStart(spot, { rules: true, mate: spot, mateBall: spot, def: true, defAt: spot }) sets the scene for a scenario:
+//   rules      half court with the rules on (shot clock, game clock and whistles off), so the pivot foot, free throws,
+//              box-outs and post-ups apply. Leave it out for free play.
+//   mate       the game's teammate on the floor at that spot, held there (a second bot: it catches, and passes back when called).
+//   mateBall   the same, with the ball in the teammate's hands (alley-oops, catching a pass).
+//   def        the defender (a third bot: the game's own, with its guard spot, closeouts, blocks and box-outs); defAt puts it elsewhere.
+// A scenario that needs more only has to ask: it is the real game, so the bots do what they do in a match.
+// The readout (I, or the Options button) shows the ball state, the phase of the move or shot in the air, the time and the
+// game's own log lines for the scenario. Off by default and never remembered.
+//
 // The viewer changes no game rules or physics. It sits on top: loop.js asks animViewScale() how fast game time runs and
 // animViewCam() for a camera, and menu.js shows the Tools row (animViewRow).
 'use strict';
@@ -18,7 +28,7 @@ const AV_NEUTRAL = BOT_NEUTRAL;
 const AV = {
   idx: 0, speed: 0.5, paused: false, loop: true, cam: 'side', zoom: 1, step: 0,
   gen: null, pad: AV_NEUTRAL, endAt: 0, runs: 0, cp: null, hd: 0, orbit: 0, saved: null,
-  registered: [], bot: null, el: null
+  registered: [], bot: null, el: null, info: false, pin: false, t0: 0, logT0: 0, frames: 0
 };
 const AV_SPEEDS = [0.1, 0.25, 0.5, 1];
 const AV_CAMS = [['game', 'Game'], ['side', 'Side'], ['front', 'Front'], ['back', 'Back'], ['three', '3/4'], ['top', 'Top'], ['orbit', 'Orbit']];
@@ -45,20 +55,44 @@ function* avGoTo(sp, o) {
     yield avPad(Object.assign(botStick(dx, dz, o.k == null ? 1 : o.k), { sprint: !!o.sprint, protect: !!o.protect }));
   }
 }
-// set the scene: you on a spot facing the rim, the ball in your hands, the defender (if the move has one) in his guard spot
+// set the scene: you on a spot facing the rim, the ball in your hands, and whoever the scenario asks for (see STAGING above)
 function* avStart(sp, o) {
   o = o || {};
   const H = HOOPS[0];
-  playerBody.setTranslation({ x: sp.x, y: PLFEET, z: sp.z }, true); pl.vx = pl.vy = pl.vz = 0; pl.yaw = Math.atan2(H.x - sp.x, H.z - sp.z);
-  ctl.pending = null; ctl.move = null; setState('free', 'viewer');
+  P.rulesMode = o.rules ? 'half' : 'off'; mateSetOn(!!(o.mate || o.mateBall), true); rulesStart();   // rules on: the ball is given at the top and play is live
+  playerBody.setTranslation({ x: sp.x, y: PLFEET, z: sp.z }, true); pl.vx = pl.vy = pl.vz = 0; pl.grounded = true; pl.yaw = Math.atan2(H.x - sp.x, H.z - sp.z);
+  if (typeof playerBody.setNextKinematicTranslation === 'function') playerBody.setNextKinematicTranslation({ x: sp.x, y: PLFEET, z: sp.z });
+  ctl.pending = null; ctl.move = null; ctl.incoming = null; ctl.buffer = null; ctl.cooldown = 0; setState('free', 'viewer');
   defSetOn(!!o.def, true);
   A1.botDefends = !!o.def;
+  if (o.def && o.defAt) avPlace(defBody, def, o.defAt, true);
   placeBall(1.0, 1.0); ballBody.setTranslation({ x: sp.x, y: 1.0, z: sp.z }, true); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  AV.pin = false;
+  const mt = o.mateBall || o.mate;
+  if (mt) { avMateAt(mt); AV.pin = true; }
   if (typeof snapPrev === 'function') snapPrev();
+  if (o.mateBall) { setState('mate', 'viewer: teammate has the ball'); mate.holdIntent = 'set'; ballBody.setTranslation(anchorWorld('hold', matePos(), mate.yaw), true); }
+  else if (o.rules) { setState('held', 'viewer: given the ball'); ballBody.setTranslation(plAnchor('hold', playerBody.translation(), pl.yaw), true); }
   const t1 = simTime + 3;
-  while (ctl.state === 'free' && simTime < t1) yield AV_NEUTRAL;
+  while (!o.mateBall && !o.rules && ctl.state === 'free' && simTime < t1) yield AV_NEUTRAL;
   yield* avWait(o.settle == null ? 0.5 : o.settle);
 }
+// put a body (the defender) on a spot, facing the player
+function avPlace(body, who, at, faceYou) {
+  body.setTranslation({ x: at.x, y: FEET, z: at.z }, true); if (body.setNextKinematicTranslation) body.setNextKinematicTranslation({ x: at.x, y: FEET, z: at.z });
+  const p = playerBody.translation();
+  Object.assign(who, { px: at.x, pz: at.z, vx: 0, vz: 0, yaw: faceYou ? Math.atan2(p.x - at.x, p.z - at.z) : who.yaw }); who.pyaw = who.yaw;
+}
+// the teammate on a spot, facing the rim, held there (avPin keeps it there until the scenario lets it go)
+function avMateAt(sp) {
+  const H = HOOPS[0], yaw = Math.atan2(H.x - sp.x, H.z - sp.z);
+  Object.assign(mate, { x: sp.x, z: sp.z, px: sp.x, pz: sp.z, wx: sp.x, wz: sp.z, vx: 0, vz: 0, yaw, pyaw: yaw, wait: 99, receiving: false, plan: null, callT: -1, cooldown: 0.3, holdIntent: 'set' });
+  mateBody.setTranslation({ x: sp.x, y: FEET, z: sp.z }, true);
+}
+// every frame while a teammate is staged: stand where you are (a catch or a throw runs as it does in a game)
+function avPin() { if (P.mateOn && !mate.receiving) { mate.wait = 99; if (ctl.state === 'mate') mate.holdIntent = 'set'; } }
+// let the teammate go: it walks to a spot (to cut to the rim, or crash the glass)
+function avMateGo(sp) { AV.pin = false; Object.assign(mate, { wx: sp.x, wz: sp.z, wait: 0 }); }
 function* avJump() { yield avPad({ jump: true }); yield* avWait(1.2); }
 // the shot stick held for sec seconds, then let go (the meter's green centre is the clean release)
 function* avStick(sec, extra) { const t1 = simTime + sec; while (simTime < t1) yield avPad(Object.assign({ rs: { x: 0, y: 1, m: 1 } }, extra)); yield AV_NEUTRAL; }
@@ -69,8 +103,8 @@ function* avJumpShot(from) {
   yield* avWait(3);
 }
 // a drive at the rim from far out, then the finish (a layup: shot stick tap; a dunk: R2 held as well)
-function* avDrive(dunk, from, at) {
-  yield* avStart(from, {}); yield* avWait(0.3);
+function* avDrive(dunk, from, at, def) {
+  yield* avStart(from, { def: !!def }); yield* avWait(0.3);
   const H = HOOPS[0];
   for (;;) {
     const p = playerBody.translation(), dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz);
@@ -81,6 +115,31 @@ function* avDrive(dunk, from, at) {
   while (simTime < t1) yield avPad({ rs: { x: 0, y: 1, m: 1 }, x: mv.x, y: mv.y, sprint: dunk });
   const t2 = simTime + 3.5;
   while (simTime < t2) yield avPad({ sprint: dunk });
+}
+
+// ---- more building blocks: stick toward a spot, buttons, passes and waiting for the game ----
+// the stick held toward a spot for sec seconds (or until cond() is true), k = strength
+function* avPush(to, sec, extra, k, cond) {
+  const t1 = simTime + sec;
+  while (simTime < t1 && !(cond && cond())) { const p = playerBody.translation(); yield avPad(Object.assign(botStick(to.x - p.x, to.z - p.z, k == null ? 1 : k), extra)); }
+}
+// wait until the game does something (the ball in a pair of hands, a phase), or give up after max seconds
+function* avUntil(cond, max) { const t1 = simTime + (max || 5); while (!cond() && simTime < t1) yield AV_NEUTRAL; }
+// a pass, a bounce pass or a lob (btn: 'pass' | 'bounce' | 'lob') to the teammate, then the catch
+function* avPassOut(btn) { yield avPad({ [btn]: true, noRecall: true }); yield* avUntil(() => ctl.state === 'mate', 3); yield* avWait(0.8); }
+// call for the ball: the teammate throws it in, and you have it
+function* avCallIn(extra) { yield avPad(Object.assign({ pass: true, noRecall: true }, extra)); }
+// the finish of an alley-oop: call for the lob on the way in, then jump so the top of the jump meets the ball (R2 = dunk, else the shot stick = lay-in)
+function* avOop(dunk) {
+  yield* avStart(avSpot(10, 40), { mateBall: avSpot(8, -30) });
+  const to = avSpot(1.6, 0), H = HOOPS[0], run = { sprint: true };
+  yield* avPush(to, 4, run, 1, () => Math.hypot(H.x - playerBody.translation().x, H.z - playerBody.translation().z) < 7.2);
+  { const p = playerBody.translation(); yield avPad(Object.assign({ lob: true, noRecall: true }, run, botStick(to.x - p.x, to.z - p.z))); }
+  const tTop = Math.sqrt(2 * oopJumpH(1) / P.gravity);   // the rise of the take-off: jump this long before the ball gets there
+  yield* avPush(to, 3, run, 1, () => { const o = ctl.incoming && ctl.incoming.oop; return !o ? ctl.state !== 'mate' : o.at - simTime <= tTop + 0.03; });
+  const fin = dunk ? { sprint: true } : { rs: { x: 0, y: 1, m: 1 } }, p = playerBody.translation();
+  yield avPad(Object.assign({ jump: true }, botStick(to.x - p.x, to.z - p.z), fin));
+  const t1 = simTime + 3; while (simTime < t1) { const q = playerBody.translation(); yield avPad(Object.assign(botStick(to.x - q.x, to.z - q.z), fin)); }
 }
 function* avDribbleMove(type) {
   for (let i = 0; i < 2; i++) {
@@ -113,19 +172,81 @@ const AV_BUILTIN = [
     for (const sp of legs) { yield* avGoTo(sp, { k: 0.85, tol: 0.7, max: 4 }); if (ctl.state === 'dribble') requestMove('cross', 'viewer'); yield* avWait(0.5); } } },
   { id: 'contest', group: 'Defence', label: 'Contesting a shot', focus: 'def', note: 'The shooter pulls up with a defender on him.', run: function* () {
     yield* avStart(avSpot(8, 20), { def: true }); yield* avGoTo(avSpot(5.2, 5), { k: 0.8, tol: 0.5, max: 5 }); yield* avWait(0.25);
-    const R = shooterRelease(pl); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(3); } }
+    const R = shooterRelease(pl); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(3); } },
+  { id: 'block-jumper', group: 'Defence', label: 'Blocking a jump shot', focus: 'def', note: 'A pull-up right in his face: the defender reads the shot and jumps.', run: function* () {
+    yield* avStart(avSpot(5.5, 12), { def: true }); yield* avWait(0.4);
+    const R = shooterRelease(pl); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(3); } },
+  { id: 'block-layup', group: 'Defence', label: 'Blocking a layup', focus: 'def', note: 'A drive with the defender back in front of the rim.', run: function* () { yield* avDrive(false, avSpot(9, 30), 2.4, true); } },
+  { id: 'boxout', group: 'Defence', label: 'Boxing out on a shot', focus: 'def', note: 'Rules on. The shot goes up, the teammate crashes the glass and the defender seals him off it.', run: function* () {
+    yield* avStart(avSpot(5.8, 20), { rules: true, def: true, mate: avSpot(3.6, -12) }); yield* avWait(0.3);
+    const R = shooterRelease(pl); avMateGo(avSpot(2.2, -6)); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(4); } },
+  { id: 'postup', group: 'Defence', label: 'Post-up: backing down', note: 'Rules on. L2 and the stick toward the rim: the defender plays chest to back and holds the line.', run: function* () {
+    yield* avStart(avSpot(4.2, 20), { rules: true, def: true }); yield* avWait(0.4);
+    yield avPad({ dribble: true, protect: true }); yield* avPush(HOOPS[0], 3.5, { protect: true }, 0.8); yield* avWait(0.6); } },
+  { id: 'pivot-jumpstop', group: 'Footwork', label: 'Jump stop and pivot', note: 'Rules on. A dribble, a jump stop (both feet down), steps round the planted foot, then the defender comes and L2 turns the back to him (a reverse pivot).', run: function* () {
+    yield* avStart(avSpot(10, 25), { rules: true });
+    const to = avSpot(6, -10), at = () => Math.hypot(to.x - playerBody.translation().x, to.z - playerBody.translation().z);
+    yield avPad(Object.assign({ dribble: true }, botStick(to.x - playerBody.translation().x, to.z - playerBody.translation().z, 0.7)));
+    yield* avPush(to, 3, {}, 0.7, () => at() < 0.8);
+    yield avPad({ jump: true }); yield* avWait(1.0);
+    yield* avPush(avSpot(5, -40), 0.6, {}, 0.6); yield* avWait(0.4);
+    yield* avPush(avSpot(5, 40), 0.7, {}, 0.6); yield* avWait(0.4);
+    defSetOn(true, true); A1.botDefends = true; yield* avWait(1.0);
+    yield* avPush(avSpot(5, -40), 1.2, { protect: true }, 0.7); yield* avWait(0.8); } },
+  { id: 'catch-run', group: 'Footwork', label: 'Catch on the run (gather)', note: 'Rules on. Called for the ball on the move: the stick steers the first step, the second stops you, then the pivot foot and Circle to dribble.', run: function* () {
+    yield* avStart(avSpot(10, 42), { rules: true, mateBall: avSpot(7.5, -32) });
+    const to = avSpot(5, -15), run = { sprint: true };
+    yield* avPush(to, 0.5, run);
+    { const p = playerBody.translation(); yield avPad(Object.assign({ pass: true, noRecall: true }, run, botStick(to.x - p.x, to.z - p.z))); }
+    yield* avPush(to, 3, run, 1, () => ctl.state === 'held'); yield* avPush(to, 0.5, run);
+    yield* avWait(0.9);
+    yield* avPush(avSpot(4, 30), 0.9, {}, 0.6); yield* avWait(0.3);
+    yield avPad(Object.assign({ dribble: true }, botStick(HOOPS[0].x - playerBody.translation().x, HOOPS[0].z - playerBody.translation().z, 0.9)));
+    yield* avPush(HOOPS[0], 1.4, {}, 0.9); yield* avWait(0.5); } },
+  { id: 'catch-set', group: 'Footwork', label: 'Catch standing (triple threat)', note: 'Rules on. A standing catch: both feet down, the first step picks the pivot foot, Circle starts the dribble.', run: function* () {
+    yield* avStart(avSpot(8, 25), { rules: true, mateBall: avSpot(6.5, -22) });
+    yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.8);
+    yield* avPush(avSpot(7, 5), 0.7, {}, 0.6); yield* avWait(0.4);
+    yield* avPush(avSpot(8, 40), 0.7, {}, 0.6); yield* avWait(0.4);
+    yield avPad(Object.assign({ dribble: true }, botStick(HOOPS[0].x - playerBody.translation().x, HOOPS[0].z - playerBody.translation().z, 0.9)));
+    yield* avPush(HOOPS[0], 1.2, {}, 0.9); yield* avWait(0.5); } },
+  { id: 'pass-chest', group: 'Passing', label: 'Chest pass, and the pass back', note: 'The teammate catches it, then you call for the ball (Square) and he passes it back.', run: function* () {
+    yield* avStart(avSpot(8, 25), { mate: avSpot(6.5, -22) }); yield* avWait(0.3);
+    yield* avPassOut('pass'); yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.8); } },
+  { id: 'pass-bounce', group: 'Passing', label: 'Bounce pass', note: 'In off the floor to the teammate, and back.', run: function* () {
+    yield* avStart(avSpot(8, 25), { mate: avSpot(6.5, -22) }); yield* avWait(0.3);
+    yield* avPassOut('bounce'); yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.8); } },
+  { id: 'pass-lob', group: 'Passing', label: 'Lob pass', note: 'A high pass to the teammate, and back.', run: function* () {
+    yield* avStart(avSpot(8, 25), { mate: avSpot(6.5, -22) }); yield* avWait(0.3);
+    yield* avPassOut('lob'); yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.8); } },
+  { id: 'catch-shoot', group: 'Passing', label: 'Catch and shoot', note: 'Called for the ball standing, caught, and shot on the green.', run: function* () {
+    yield* avStart(avSpot(6.5, 25), { mateBall: avSpot(8, -25) }); yield* avWait(0.3);
+    yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.3);
+    const R = shooterRelease(pl); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(3); } },
+  { id: 'oop-dunk', group: 'Alley-oop', label: 'Alley-oop dunk', note: 'R1 calls the lob on the way in, the jump meets the ball, R2 held at the catch.', run: function* () { yield* avOop(true); } },
+  { id: 'oop-layin', group: 'Alley-oop', label: 'Alley-oop lay-in', note: 'The same lob, finished with the shot stick instead of R2.', run: function* () { yield* avOop(false); } },
+  { id: 'freethrows', group: 'Free throws', label: 'Free throws', note: 'Rules on. Two shots from the line: a set shot, feet on the floor, the lane lined up.', run: function* () {
+    yield* avStart(avSpot(8, 0), { rules: true, def: true, mate: avSpot(6, -30) });
+    rulesFreeThrows('home', 'you', 2, 'a viewer foul');
+    for (let n = 0; n < 2; n++) {
+      yield* avUntil(() => rules.phase === 'ft' && !rules.restart && ctl.state === 'held' && !ctl.pending, 8);
+      yield* avWait(0.6);
+      const R = shooterRelease(pl); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(1.2);
+    }
+    yield* avWait(1.5); } }
 ];
 
 /* ---------------- running a scenario ---------------- */
 function avItem() { const l = animViewItems(); AV.idx = Math.max(0, Math.min(l.length - 1, AV.idx)); return l[AV.idx]; }
 function avBegin() {
   const it = avItem(); if (!it) return;
-  AV.gen = it.run(); AV.pad = AV_NEUTRAL; AV.endAt = 0; AV.runs++;
+  AV.gen = it.run(); AV.pad = AV_NEUTRAL; AV.endAt = 0; AV.runs++; AV.t0 = simTime; AV.frames = 0; AV.logT0 = window.__log.now();
   log('ANIMVIEW', 'Playing ' + it.label);
 }
 // the bot the viewer puts in your seat: offence() is the scenario's next frame; the defender is the game's own
 AV.bot = { name: 'Animation viewer', reset() {}, defence() { return AV_NEUTRAL; }, offence() {
   if (!animView.open) return AV_NEUTRAL;
+  AV.frames++; if (AV.pin) avPin();
   if (!AV.gen) { if (AV.endAt && simTime >= AV.endAt) { if (AV.loop) avBegin(); } return AV_NEUTRAL; }
   const r = AV.gen.next();
   if (r.done) { AV.gen = null; AV.endAt = simTime + 1.0; return AV_NEUTRAL; }
@@ -136,8 +257,9 @@ function animViewOpen() {
   if (animView.open) return;
   if (watch.on) watchSet(false, true);
   if (typeof twoOn === 'function' && twoOn()) { P.teamSize = 1; teamSizeSet(1); }
+  AV.saved = { ctrl: H1.ctrl, bot: H1.bot, shotClock: P.shotClock, foulsOn: P.foulsOn };
+  P.shotClock = 0; P.foulsOn = false;   // a scenario is not a game: no shot clock, no whistles (a bump in a box-out stays a bump)
   mateSetOn(false, true); P.rulesMode = 'off'; defSetOn(false, true); rulesStart();
-  AV.saved = { ctrl: H1.ctrl, bot: H1.bot };
   H1.ctrl = 'bot'; H1.bot = AV.bot;
   animView.open = true; AV.paused = false; AV.step = 0; AV.cp = null;
   avBuild(); avBegin(); avRender();
@@ -147,6 +269,8 @@ function animViewClose() {
   if (!animView.open) return;
   animView.open = false; AV.gen = null;
   H1.ctrl = AV.saved ? AV.saved.ctrl : 'pad'; H1.bot = AV.saved ? AV.saved.bot : null; A1.botDefends = false;
+  if (AV.saved) { P.shotClock = AV.saved.shotClock; P.foulsOn = AV.saved.foulsOn; }
+  AV.pin = false; mateSetOn(false, true); P.rulesMode = 'off'; rulesStart();
   defSetOn(false, true); cancelAnimationFrame(AV.raf);
   AV.el.style.display = 'none'; document.body.classList.remove('av-on');
   log('ANIMVIEW', 'Closed');
@@ -197,12 +321,45 @@ function avBuild() {
     const t = e.target.closest ? e.target.closest('[data-a]') : null; if (!t) return;
     const a = t.dataset.a, v = t.dataset.v;
     if (a === 'item') { AV.idx = +v; avBegin(); } else if (a === 'cam') AV.cam = v; else if (a === 'speed') AV.speed = +v;
-    else if (a === 'pause') AV.paused = !AV.paused; else if (a === 'step') avStepOnce(); else if (a === 'loop') AV.loop = !AV.loop;
+    else if (a === 'pause') AV.paused = !AV.paused; else if (a === 'step') avStepOnce(); else if (a === 'loop') AV.loop = !AV.loop; else if (a === 'info') AV.info = !AV.info;
     else if (a === 'restart') avBegin(); else if (a === 'exit') return animViewClose();
     avRender();
   });
   addEventListener('wheel', e => { if (!animView.open) return; AV.zoom = Math.max(0.35, Math.min(2.5, AV.zoom * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
   document.body.classList.add('av-on'); AV.raf = requestAnimationFrame(avPoll);
+}
+// THE READOUT (I, or Options on the pad): what the game is doing this frame. The ball state, the phase of a move or shot in
+// the air (the last named mark it has passed, from src/moves.js), the scenario's time and frame, and the game's own log lines.
+const AV_QUIET = /^(ANIMVIEW|SYS|TUNE|WARN|BOT|BALL|PLAYER|STANCE|SNAP|PERF)$/, AV_CHATTER = /Hips open|Squared up|Plant:|Closely guarded/;
+function avPhase() {
+  const out = [], pd = ctl.pending;
+  out.push('ball ' + ctl.state + (ctl.dead ? ' (dead)' : ctl.caught ? ' (caught, pivot foot)' : '') + (ctl.state === 'free' && ctl.incoming ? ' (a pass on its way)' : ''));
+  if (pd) {
+    const t = simTime - (pd.start != null ? pd.start : simTime - (pd.t || 0));
+    let s = (pd.finish || pd.kind) + ' ' + t.toFixed(2) + ' s';
+    const mv = pd.move;
+    if (mv && mv.marks) {
+      const names = Object.keys(mv.marks).sort((a, b) => mv.marks[a] - mv.marks[b]), at = names.filter(n => mv.marks[n] <= t), nx = names.find(n => mv.marks[n] > t);
+      s += ', phase ' + (at.length ? at[at.length - 1] : 'start') + (nx ? ' (next ' + nx + ' at ' + mv.marks[nx].toFixed(2) + ')' : '') + ' of ' + mv.dur.toFixed(2) + ' s';
+    } else if (pd.kind === 'shot' && !pd.finish && typeof shotReleaseTime === 'function') s += pd.held ? ', loading (meter ' + (pd.meter || 0).toFixed(2) + ')' : ', release at ' + shotReleaseTime(pd).toFixed(2) + ' s';
+    out.push(s);
+  }
+  if (ctl.move) out.push('dribble move ' + ctl.move.type + ', ' + ctl.move.phase);
+  if (ctl.pivot) out.push('pivot foot ' + (ctl.pivot.foot > 0 ? 'right' : ctl.pivot.foot < 0 ? 'left' : 'not picked yet'));
+  else if (ctl.gather) out.push('gather: ' + (ctl.gather.first ? 'first step down, one more to stop' : 'steering the first step'));
+  if (!pl.grounded) out.push('player in the air, vy ' + pl.vy.toFixed(1) + ' m/s');
+  if (typeof rules !== 'undefined' && rules.on) out.push('rules ' + rules.phase + (rules.ft ? ', free throw ' + (rules.ft.total - rules.ft.left + 1) + ' of ' + rules.ft.total : ''));
+  if (def.on && (def.boxing || def.posting)) out.push('defender ' + (def.boxing ? 'boxing out' : 'posting up'));
+  return out;
+}
+function avReadout() {
+  if (!AV.el) return; const el = AV.el.querySelector('.info'); if (!el) return;
+  if (!AV.info) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const lines = window.__log.lines().slice(-400).filter(l => parseFloat(l) >= AV.logT0 - 0.01 && !AV_QUIET.test(l.slice(10, 16).trim()) && !AV_CHATTER.test(l)).slice(-7);
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  el.innerHTML = '<b>t ' + (simTime - AV.t0).toFixed(2) + ' s · frame ' + AV.frames + '</b>' + avPhase().map(l => '<div>' + esc(l) + '</div>').join('') +
+    '<hr>' + (lines.length ? lines.map(l => '<div class="ev">' + esc(l.slice(10).slice(0, 120)) + '</div>').join('') : '<div class="ev">no events yet</div>');
 }
 function avStepOnce() { AV.paused = true; AV.step = 1; }
 function avRender() {
@@ -211,10 +368,10 @@ function avRender() {
   items.forEach((it, i) => { if (it.group !== group) { group = it.group; list += '<h4>' + group + '</h4>'; } list += '<button data-a="item" data-v="' + i + '" class="' + (i === AV.idx ? 'on' : '') + '">' + it.label + '</button>'; });
   const it = avItem(), btn = (a, v, label, on) => '<button data-a="' + a + '"' + (v != null ? ' data-v="' + v + '"' : '') + (on ? ' class="on"' : '') + '>' + label + '</button>';
   AV.el.innerHTML = '<aside><header><b>Animations</b><button data-a="exit" title="Back to the main menu (Esc)">✕</button></header><div class="list">' + list + '</div></aside>' +
-    '<footer><div class="now"><b>' + (it ? it.label : '') + '</b><span>' + (it && it.note || '') + '</span></div>' +
+    '<div class="info"></div><footer><div class="now"><b>' + (it ? it.label : '') + '</b><span>' + (it && it.note || '') + '</span></div>' +
     '<div class="row"><span class="grp">' + AV_CAMS.map(c => btn('cam', c[0], c[1], AV.cam === c[0])).join('') + '</span>' +
     '<span class="grp">' + AV_SPEEDS.map(s => btn('speed', s, s + 'x', AV.speed === s)).join('') + '</span>' +
-    '<span class="grp">' + btn('pause', null, AV.paused ? 'Play' : 'Pause', AV.paused) + btn('step', null, 'Step') + btn('loop', null, 'Loop', AV.loop) + btn('restart', null, 'Restart') + '</span></div></footer>';
+    '<span class="grp">' + btn('pause', null, AV.paused ? 'Play' : 'Pause', AV.paused) + btn('step', null, 'Step') + btn('loop', null, 'Loop', AV.loop) + btn('restart', null, 'Restart') + btn('info', null, 'Readout', AV.info) + '</span></div></footer>';
   const on = AV.el.querySelector('.list .on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
 }
 function avMove(d) { const n = animViewItems().length; AV.idx = (AV.idx + d + n) % n; avBegin(); avRender(); }
@@ -223,12 +380,12 @@ function avKey(k) {
   if (k === 'up') avMove(-1); else if (k === 'down') avMove(1);
   else if (k === 'slower') AV.speed = avCycle(AV_SPEEDS, AV.speed, -1); else if (k === 'faster') AV.speed = avCycle(AV_SPEEDS, AV.speed, 1);
   else if (k === 'camL') AV.cam = avCycle(AV_CAMS.map(c => c[0]), AV.cam, -1); else if (k === 'camR') AV.cam = avCycle(AV_CAMS.map(c => c[0]), AV.cam, 1);
-  else if (k === 'pause') AV.paused = !AV.paused; else if (k === 'step') avStepOnce(); else if (k === 'loop') AV.loop = !AV.loop;
+  else if (k === 'pause') AV.paused = !AV.paused; else if (k === 'step') avStepOnce(); else if (k === 'loop') AV.loop = !AV.loop; else if (k === 'info') AV.info = !AV.info;
   else if (k === 'restart') avBegin(); else if (k === 'exit') return animViewClose();
   avRender();
 }
 if (typeof addEventListener === 'function') {
-  const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'slower', KeyA: 'slower', ArrowRight: 'faster', KeyD: 'faster', KeyQ: 'camL', KeyE: 'camR', KeyC: 'camR', Space: 'pause', Period: 'step', KeyL: 'loop', Enter: 'restart', KeyR: 'restart', Escape: 'exit', Backspace: 'exit' };
+  const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'slower', KeyA: 'slower', ArrowRight: 'faster', KeyD: 'faster', KeyQ: 'camL', KeyE: 'camR', KeyC: 'camR', Space: 'pause', Period: 'step', KeyL: 'loop', KeyI: 'info', Enter: 'restart', KeyR: 'restart', Escape: 'exit', Backspace: 'exit' };
   addEventListener('keydown', e => {
     if (!animView.open) return;
     const k = KEYS[e.code]; if (!k) return;
@@ -236,12 +393,13 @@ if (typeof addEventListener === 'function') {
     if (!e.repeat || k === 'up' || k === 'down') avKey(k);
   }, true);
 }
-// the pad: d-pad up/down the list, left/right speed, L1/R1 camera, Square pause, Triangle step, Cross restart, Select loop, Circle exit
-const AV_PAD = { restart: 0, exit: 1, pause: 2, step: 3, camL: 4, camR: 5, loop: 8, up: 12, down: 13, slower: 14, faster: 15 };
+// the pad: d-pad up/down the list, left/right speed, L1/R1 camera, Square pause, Triangle step, Cross restart, Select loop, Options readout, Circle exit
+const AV_PAD = { restart: 0, exit: 1, pause: 2, step: 3, camL: 4, camR: 5, loop: 8, info: 9, up: 12, down: 13, slower: 14, faster: 15 };
 const avPrev = {}; let avHeld = { dir: null, next: 0 };
 function avPoll() {
   if (!animView.open) return;
   AV.raf = requestAnimationFrame(avPoll);
+  avReadout();
   const g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(x => x && x.connected); if (!g) return;
   const down = {}; for (const n in AV_PAD) { const b = g.buttons[AV_PAD[n]]; down[n] = !!(b && b.pressed); }
   const ay = g.axes[1] || 0, ax = g.axes[0] || 0;
