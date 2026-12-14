@@ -1,7 +1,7 @@
 # Online play with a friend
 
-A first test: you host, and a friend on another PC plays your teammate (the blue player). You can pass the ball
-back and forth, the defender plays as usual, and everything else is the normal game.
+You host, and a friend on another PC plays as your teammate. Whoever has the ball is the full ball handler: dribble,
+shoot, finish and pass as usual. You are dark blue, your friend light blue, and the defender plays as usual.
 
 ## What each of you does
 
@@ -30,6 +30,10 @@ It loads three.js, Rapier, lil-gui and PeerJS from the CDN, so it needs the inte
 
 ## How it works
 
+- **Swapping bodies.** The game has one full ball handler body (the player) and a simpler teammate body that moves,
+  catches and passes. When the teammate catches the ball online, the two bodies swap places: the catcher goes onto
+  the player body with the ball, the other human onto the teammate body where the passer stood, and the colours swap
+  with them. The host routes the two pads to match (`netPad`, `netSwap`).
 - **Host authoritative** (`src/net.js`). The host's browser runs the whole game. The friend's browser sends its pad
   60 times a second; the host drives the teammate with it in place of the wandering AI (`stepMate` asks
   `netDrivesMate`). The host sends back a snapshot 30 times a second: body positions, the small state objects the
@@ -41,11 +45,12 @@ It loads three.js, Rapier, lil-gui and PeerJS from the CDN, so it needs the inte
 - **Nothing changes offline.** Until someone presses Host or Join, `net.js` does nothing, so the game and the headless
   sim are bit for bit the same (`npm run check`).
 - **Test**: `npm run check:online` opens two tabs of one headless browser, joins them over a BroadcastChannel (no
-  internet), walks the teammate from the guest and passes the ball to the host.
+  internet). The friend walks the teammate, gets a pass (bodies swap), dribbles, passes back, gets it again and shoots.
 
 ## Next steps
 
-- The friend can only move, pass and call. Shooting and dribbling as the teammate need players generalised
-  (issue #2), so either human can be the full ball handler.
+- Off the ball you only move and call: no defensive stance or pokes on the teammate body until players are
+  generalised (issue #2).
+- The rules modes work, but the bot opponent's possessions still give the host's pad the defender.
 - Rollback netcode: the sim is deterministic, so later both PCs can run the game and swap only inputs, with
   prediction, so the friend's own moves feel instant.

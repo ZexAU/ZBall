@@ -61,7 +61,7 @@ function frame(now) {
   let n = 0, a;
   if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
   else {
-    applyControl(routeControl(gameMenu.filter(input.sample())), performance.now());   // routeControl: the opponent bot's possessions (bot.js). While the game menu is open: neutral input, and the game is paused
+    applyControl(routeControl(netPad(gameMenu.filter(input.sample()))), performance.now());   // routeControl: the opponent bot's possessions (bot.js). While the game menu is open: neutral input, and the game is paused
     acc += gameMenu.open ? 0 : dt * P.timeScale;
     while (acc >= h && n < 10) {
       prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
@@ -121,7 +121,7 @@ function frame(now) {
     if (wl > 0.2) { spinArrow.setDirection(new THREE.Vector3(bw.x, bw.y, bw.z).normalize()); spinArrow.setLength(0.2 + wl * 0.02, 0.15, 0.1); }
   }
 
-  const cam = updateCamera(dt, net.role === 'guest' ? mateGroup.position : pp, bp);   // online, the teammate's camera follows the teammate
+  const cam = updateCamera(dt, netSelfPos() || pp, bp);   // online: each screen follows the body its own human plays (net.js)
   activeCam = cam;
   if (flickMark.material.opacity > 0) flickMark.material.opacity = Math.max(0, flickMark.material.opacity - dt * 1.2);
   updateWallVisibility();

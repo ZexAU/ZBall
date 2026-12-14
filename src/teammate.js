@@ -104,6 +104,7 @@ function stepMate(dt) {
       mate.receiving = false; mate.callT = -1; mate.holdIntent = intent; mate.plan = null;
       if (intent !== 'set') { mate.wx = mate.x + mate.vx * 3; mate.wz = mate.z + mate.vz * 3; mate.wx = Math.max(-11, Math.min(11, mate.wx)); mate.wz = Math.max(-5.5, Math.min(5.5, mate.wz)); mate.wait = 0; }
       if (ctl.gripRestore) { ballCol.setFriction(P.ballFriction); ctl.gripRestore = false; }
+      if (netDrivesMate()) netSwap();             // online: the catcher takes the ball handler's body (net.js)
     }
   }
   if (mate.receiving && (ctl.state !== 'free' || simTime - mate.recvT > 3)) { mate.receiving = false; mate.plan = null; }
