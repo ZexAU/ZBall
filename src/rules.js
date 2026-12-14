@@ -20,6 +20,7 @@ const teamCanPlay = team => team === 'home' || (!!P.oppBot && !P.mateOn && def.o
 // ROLES: which team has the ball. Each player keeps their own body, colour and ratings: the team with the ball runs
 // the ball handler's code on its player's body and the other team the defender's (src/players.js binds the matchup).
 const roles = { pl: 'home' };
+goalRule = x => rules.on ? attacks(roles.pl) : hoopFor(x);   // src/hoop.js goalFor
 const OFF_KEYS = ['plHeight', 'plWingspan', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
 const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defVertical', 'defBlock'];
 const pickKeys = keys => Object.fromEntries(keys.map(k => [k, P[k]]));

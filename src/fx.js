@@ -226,15 +226,39 @@ function fxVowel(t, path, len, peak) {
     s.connect(f); f.connect(fg); fg.connect(g); s.start(t, frand() * 1.5); s.stop(t + len + 0.6);
   }
 }
-const fxPlay = (name, ...a) => { if (fxReady()) try { SND[name](...a); } catch (e) {} };
+// Every cue (sound, callout, shake, rim flash) goes through these, so an online host can send them to its guest (fxNetTake).
+// Sounds carry a court position, not a pan: each screen pans them from its own camera.
+const fxNet = { out: [], in: [] };
+const fxHosting = () => typeof net !== 'undefined' && net.role === 'host' && !!net.link;
+const fxGuest = () => typeof net !== 'undefined' && net.role === 'guest';
+const fxRelay = c => { if (fxHosting() && fxNet.out.length < 48) fxNet.out.push(c); };
+function fxPlay(name, lv, at) {
+  fxRelay({ s: name, l: lv, p: at });
+  if (!fxReady()) return;
+  const pan = at && fxCam.cur ? fxPan(fxCam.cur, at[0], at[1], at[2]) : 0;
+  try { SND[name](lv, pan); } catch (e) {}
+}
+// HOST: the cues since the last snapshot (src/net.js puts them in it). GUEST: cues from a snapshot, played next frame.
+function fxNetTake() { if (!fxNet.out.length) return null; const o = fxNet.out; fxNet.out = []; return o; }
+function fxNetGive(list) { if (fxLive && Array.isArray(list)) for (const c of list) if (fxNet.in.length < 64) fxNet.in.push(c); }
+function fxNetPlay() {
+  while (fxNet.in.length) {
+    const c = fxNet.in.shift();
+    if (c.s && SND[c.s]) fxPlay(c.s, c.l, c.p);
+    else if (c.c) fxCallout(c.c[0], c.c[1], c.c[2], c.c[3]);
+    else if (c.k) fxShake(c.k[0], c.k[1]);
+    else if (c.f !== undefined && fxW.flash[c.f]) fxW.flash[c.f].t = 1;
+  }
+}
 
 /* ============================================================
    CALLOUTS: big arcade words for makes, dunks, blocks and the like.
    ============================================================ */
 const fxCall = { el: null, q: [], until: 0 };
 function fxCallout(word, sub, tone, size) {
+  fxRelay({ c: [word, sub || '', tone || 'good', size || 'small'] });
   if (!FX.callouts) return;
-  if (fxCall.q.length > 3) fxCall.q.shift();
+  if (fxCall.q.length > 1) fxCall.q.shift();   // never a backlog: only the latest waits
   fxCall.q.push({ word, sub: sub || '', tone: tone || 'good', size: size || 'big' });
 }
 function fxCalloutTick() {
@@ -243,7 +267,7 @@ function fxCalloutTick() {
   el.className = ''; void el.offsetWidth;              // restart the animation
   el.querySelector('b').textContent = c.word; el.querySelector('span').textContent = c.sub;
   el.className = 'show ' + c.tone + ' ' + c.size;
-  fxCall.until = fxT + (c.size === 'big' ? 1.0 : 0.75);
+  fxCall.until = fxT + (c.size === 'big' ? 0.8 : 0.6);
 }
 
 /* ============================================================
@@ -352,7 +376,7 @@ function fxApply() {
 let fxT = 0;
 const fxS = { vy: 0, vx: 0, sp: 0, rim: null, ctl: null, lr: null, makes: 0, box: null, phase: null, tick: null, horn: false, ft: null, bodies: {}, crowdW: 0 };
 const fxCam = { trauma: 0, punch: 0, v: null };
-const fxShake = (a, punch) => { if (!FX.shake) return; fxCam.trauma = Math.min(1, fxCam.trauma + a); if (punch) fxCam.punch = Math.max(fxCam.punch, punch); };
+const fxShake = (a, punch) => { fxRelay({ k: [a, punch || 0] }); if (!FX.shake) return; fxCam.trauma = Math.min(1, fxCam.trauma + a); if (punch) fxCam.punch = Math.max(fxCam.punch, punch); };
 const fxBox = () => ({ h: rules.box.home.pts, a: rules.box.away.pts, pf: rules.box.home.pf + rules.box.away.pf, stl: { home: rules.box.home.stl, away: rules.box.away.stl },
   and: rules.box.home.andOne + rules.box.away.andOne, clk: rules.box.home.tovClock + rules.box.away.tovClock, ftm: rules.box.home.ftm + rules.box.away.ftm });
 const fxScoreLine = () => rules.on ? TEAM_NAME.home.toUpperCase() + ' ' + rules.box.home.pts + ' : ' + rules.box.away.pts + ' ' + TEAM_NAME.away.toUpperCase() : score.makes + ' / ' + score.att;
@@ -374,9 +398,11 @@ function fxFrameInner(dt, cam) {
   }
   fxT += dt;
   if (fxA.ctx && fxVolume.menu !== gameMenu.open) { fxVolume.menu = gameMenu.open; fxVolume(); }
+  fxCam.cur = cam;
   const paused = gameMenu.open;
+  if (fxGuest()) { fxQ.length = 0; fxNetPlay(); fxS.box = null; fxS.lr = ctl.lastRelease; fxS.rim = null; fxS.bodies = {}; fxAfterCues(dt, cam); return; }
   const b = ballBody.translation(), v = ballBody.linvel(), r = P.ballRadius, sp = Math.hypot(v.x, v.y, v.z);
-  const panB = fxPan(cam, b.x, b.y, b.z);
+  const atB = [b.x, b.y, b.z];
 
   // --- shot results, combined with what the rules did with them in the same frame
   const box = rules.on ? fxBox() : null, pb = fxS.box;
@@ -388,42 +414,40 @@ function fxFrameInner(dt, cam) {
     if (e.why === 'stuffed') stuffed = true;
     if (e.made) {
       const three = e.rules ? !!e.rules.three : e.kind === 'shot' && e.dist > 6.75, swish = !e.rim && !e.board, ft = e.rules && e.rules.ft;
-      if (swish || e.finish === 'dunk') fxPlay('swish', e.finish === 'dunk' ? 0.7 : 1, panB);
-      else fxPlay('swish', 0.55, panB);
-      if (ft) { fxCallout('+1', fxScoreLine(), mine ? 'good' : 'opp', 'small'); fxPlay('cheer', mine ? 0.35 : 0.12); continue; }
-      const pts = e.rules ? (three ? 3 : 2) : null;
-      const sub = pts ? '+' + pts + '   ' + fxScoreLine() : score.makes + ' / ' + score.att;
-      let word = null, lv = 0.5;
-      if (e.finish === 'dunk') { word = fxPick(['SLAM!', 'JAM!', 'FLUSHED!', 'POSTER!']); lv = 1; fxShake(0.25); }
-      else if (three) { word = swish ? 'SPLASH!' : 'THREE!'; lv = 0.85; fxShake(0.12); }
-      else if (swish) { word = 'SWISH!'; lv = 0.65; }
-      else if (e.board && !e.rim) { word = 'OFF THE GLASS!'; lv = 0.6; }
-      else if (e.finish === 'layup') { word = 'LAYUP'; lv = 0.55; }
-      if (word || pts) fxCallout(word || '+' + pts, sub, mine ? 'good' : 'opp', word ? 'big' : 'small');
+      if (swish || e.finish === 'dunk') fxPlay('swish', e.finish === 'dunk' ? 0.7 : 1, atB);
+      else fxPlay('swish', 0.55, atB);
+      if (ft) { fxPlay('cheer', mine ? 0.35 : 0.12); continue; }
+      // big words only for big moments (dunks, threes); a swish or bank gets a small one; everything else just sound
+      let word = null, size = 'small', lv = 0.5;
+      if (e.finish === 'dunk') { word = fxPick(['SLAM', 'JAM']); size = 'big'; lv = 1; fxShake(0.25); }
+      else if (three) { word = swish ? 'SPLASH' : 'THREE'; size = 'big'; lv = 0.85; fxShake(0.12); }
+      else if (swish && e.kind === 'shot') { word = 'SWISH'; lv = 0.65; }
+      else if (e.board && !e.rim && e.kind === 'shot') { word = 'BANK'; lv = 0.6; }
+      if (word) fxCallout(word, '', mine ? 'good' : 'opp', size);
       if (mine) fxPlay('cheer', lv); else fxPlay('aww', 0.6);
-      if (mine && score.streak >= 3 && (score.streak === 3 || score.streak % 2 === 1) && !e.rules) fxCallout(score.streak + ' IN A ROW', '', 'hot', 'small');
-      for (const f of fxW.flash) if (FX.arena === 'arcade' && Math.abs(b.x - f.h.x) < 4) f.t = 1;
+      if (mine && score.streak >= 3 && (score.streak === 3 || score.streak % 2 === 1) && !e.rules) fxCallout(score.streak + ' STRAIGHT', '', 'hot', 'small');
+      fxW.flash.forEach((f, i) => { if (Math.abs(b.x - f.h.x) < 4) { f.t = 1; fxRelay({ f: i }); } });
     } else if (e.why === 'blocked' || e.why === 'stuffed') {
-      fxCallout(e.why === 'stuffed' ? 'STUFFED!' : 'BLOCKED!', '', mine ? 'opp' : 'good', 'big');
+      fxCallout(e.why === 'stuffed' ? 'STUFFED' : 'BLOCKED', '', mine ? 'opp' : 'good', 'big');
       fxShake(0.35); fxPlay(mine ? 'aww' : 'ooh', 1); if (!mine) fxPlay('cheer', 0.6);
-    } else if (e.type === 'Airball' && e.kind === 'shot') { fxCallout('AIRBALL', '', 'cold', 'small'); fxPlay('ooh', 0.5); }
+    } else if (e.type === 'Airball' && e.kind === 'shot') { fxPlay('ooh', 0.5); }
     else if (rules.on && e.kind === 'shot' && e.rim && mine && e.dist > 2) fxPlay('aww', 0.35);
   }
 
   // --- the rules: and-ones, steals, fouls, shot clock, the end of the game
   if (box && prevBox) {
-    if (box.and > prevBox.and) fxCallout('AND ONE!', 'free throw', 'good', 'big');
-    if (box.pf > prevBox.pf) { fxPlay('whistle'); fxCallout('FOUL', '', 'cold', 'small'); }
-    if (box.stl.home > prevBox.stl.home) { fxCallout('STEAL!', '', 'good', 'big'); fxPlay('cheer', 0.6); }
-    if (box.stl.away > prevBox.stl.away) { fxCallout('STOLEN', '', 'opp', 'small'); fxPlay('aww', 0.6); }
-    if (box.clk > prevBox.clk) fxCallout('SHOT CLOCK', 'violation', 'cold', 'big');
+    if (box.and > prevBox.and) fxCallout('AND ONE', '', 'good', 'big');
+    if (box.pf > prevBox.pf) fxPlay('whistle');
+    if (box.stl.home > prevBox.stl.home) { fxCallout('STEAL', '', 'good', 'small'); fxPlay('cheer', 0.6); }
+    if (box.stl.away > prevBox.stl.away) fxPlay('aww', 0.6);
+    if (box.clk > prevBox.clk) fxCallout('SHOT CLOCK', '', 'cold', 'small');
   }
   fxS.box = box;
   if (rules.horn && !fxS.horn) { fxPlay('buzzer', 0.9); fxShake(0.08); }
   fxS.horn = rules.horn;
   if (rules.phase !== fxS.phase) {
     if (rules.phase === 'over' && fxS.phase) { fxPlay('buzzer', 1.6); fxCallout('FINAL', fxScoreLine(), rules.box.home.pts >= rules.box.away.pts ? 'good' : 'opp', 'big'); fxPlay('cheer', 1); }
-    if (rules.on && fxS.phase === 'off') { fxCallout('GAME ON', RULE_MODES[rules.mode].toUpperCase(), 'cold', 'small'); fxPlay('whistle'); }
+    if (rules.on && fxS.phase === 'off') fxPlay('whistle');
     fxS.phase = rules.phase;
   }
   // shot clock: a tick for each of the last five seconds
@@ -434,26 +458,26 @@ function fxFrameInner(dt, cam) {
 
   // --- contacts: floor bounces, the rim, the board
   if (!paused) {
-    if (fxS.vy < -0.6 && v.y > 0.15 && b.y - r < 0.12) fxPlay('bounce', clamp01(-fxS.vy / 7) * 0.9 + 0.1, panB);
+    if (fxS.vy < -0.6 && v.y > 0.15 && b.y - r < 0.12) fxPlay('bounce', clamp01(-fxS.vy / 7) * 0.9 + 0.1, atB);
     if (fxS.rim !== null && lastRimHit !== fxS.rim) {
       const lv = clamp01(Math.max(fxS.sp, sp) / 9);
-      fxPlay('rim', 0.15 + lv * 0.85, panB);
+      fxPlay('rim', 0.15 + lv * 0.85, atB);
       if (lv > 0.75) fxShake(0.08);
     }
     for (const h of HOOPS) {
       if (Math.abs(b.x - h.boardX) < r + 0.1 && Math.abs(b.z) < BOARD.hw + 0.05 && b.y > BOARD.y0 - 0.05 && b.y < BOARD.y1 + 0.05 && fxS.vx * h.s > 0.4 && v.x * h.s < 0.1)
-        fxPlay('board', clamp01(Math.abs(fxS.vx) / 8) * 0.85 + 0.15, panB);
+        fxPlay('board', clamp01(Math.abs(fxS.vx) / 8) * 0.85 + 0.15, atB);
     }
   }
   fxS.rim = lastRimHit; fxS.vy = v.y; fxS.vx = v.x; fxS.sp = sp;
 
   // --- hands: catches, passes, and the slam of a dunk
-  if (fxS.ctl === 'free' && ctl.state !== 'free') fxPlay('catch', 0.8, panB);
+  if (fxS.ctl === 'free' && ctl.state !== 'free') fxPlay('catch', 0.8, atB);
   fxS.ctl = ctl.state;
   const lr = ctl.lastRelease;
   if (lr && lr !== fxS.lr) {
-    if (lr.finish === 'dunk' && !stuffed) { fxPlay('rim', 1, panB); fxPlay('board', 0.55, panB); fxShake(0.55, 1); fxPlay('ooh', 0.7); }
-    else if (lr.kind !== 'shot') fxPlay('whoosh', 0.8, panB);
+    if (lr.finish === 'dunk' && !stuffed) { fxPlay('rim', 1, atB); fxPlay('board', 0.55, atB); fxShake(0.55, 1); fxPlay('ooh', 0.7); }
+    else if (lr.kind !== 'shot') fxPlay('whoosh', 0.8, atB);
   }
   fxS.lr = lr;
 
@@ -467,12 +491,17 @@ function fxFrameInner(dt, cam) {
       const vx = (p.x - s.x) / dt, vz = (p.z - s.z) / dt;
       const ax = vx - s.vx, az = vz - s.vz, acc = Math.hypot(ax, az) / dt, spd = Math.max(Math.hypot(vx, vz), Math.hypot(s.vx, s.vz));
       s.cool -= dt;
-      if (grounded && s.g && s.cool <= 0 && acc > 22 && acc < 400 && spd > 2.2) { fxPlay('squeak', clamp01(acc / 60) * 0.7 + 0.3, fxPan(cam, p.x, 0, p.z)); s.cool = 0.28 + frand() * 0.2; }
-      if (grounded && !s.g) fxPlay('land', 0.7, fxPan(cam, p.x, 0, p.z));
+      if (grounded && s.g && s.cool <= 0 && acc > 22 && acc < 400 && spd > 2.2) { fxPlay('squeak', clamp01(acc / 60) * 0.7 + 0.3, [p.x, 0, p.z]); s.cool = 0.28 + frand() * 0.2; }
+      if (grounded && !s.g) fxPlay('land', 0.7, [p.x, 0, p.z]);
       s.vx += (vx - s.vx) * 0.6; s.vz += (vz - s.vz) * 0.6; s.x = p.x; s.z = p.z; s.g = grounded;
     }
   }
 
+  fxAfterCues(dt, cam);
+}
+
+// What both screens run every frame, host or guest: the crowd, the arena, callouts on screen, the camera.
+function fxAfterCues(dt, cam) {
   // --- crowd bed level and the visual crowd bob
   if (fxA.ctx && fxA.crowdG) {
     fxA.crowdT = (fxA.crowdT || 0) + dt;
