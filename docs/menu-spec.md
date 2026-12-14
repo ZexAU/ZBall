@@ -297,6 +297,9 @@ Build presets, Overall budget bar, rating categories as today (`buildsRows` minu
 by every game type. Reachable from Main and from Setup's "Your player" row. Back returns to where you came from.
 Applies live (it is *your* settings).
 
+**Superseded by [menu-spec-players.md](menu-spec-players.md)** : My Player becomes a gallery of players with
+collections (Play Now, MyZBall, defaults, ranked later), a Details menu and a create/edit menu.
+
 ### 7.8 Settings and Tools
 Settings (live, same in every context, available to guests): Controls (Shot mode, Camera, Controls help), Sound (Sound,
 Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Player bodies, Stats box, Menu background game).
