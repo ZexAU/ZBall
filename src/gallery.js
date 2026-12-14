@@ -53,7 +53,7 @@ const gpAvg = (pos, id) => GP_AVG[pos][id] != null ? GP_AVG[pos][id] : 55;
 // change one rating of a build by dir (+1 / -1); the cap stays soft
 function gpAdjust(b, id, dir) {
   withBuild(b, () => {
-    if (id === 'height') P.plHeight = +Math.max(1.70, Math.min(2.30, P.plHeight + 0.01 * dir)).toFixed(2);
+    if (id === 'height') { P.plHeight = +Math.max(1.70, Math.min(2.30, P.plHeight + 0.01 * dir)).toFixed(2); ratingsClampToBody(); }
     else if (id === 'wingspan') P.plWingspan = +Math.max(1.70, Math.min(2.50, P.plWingspan + 0.01 * dir)).toFixed(2);
     else if (id === 'weight') P.plWeight = Math.max(70, Math.min(150, Math.round(P.plWeight) + dir));
     else ratingSetRaw(id, Math.max(0, Math.min(99, Math.round(ratingOf(id)) + dir)));

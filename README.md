@@ -95,7 +95,7 @@ place for raw sliders.
 **Ratings and the build budget** (`src/ratings.js`, issue #96). Every rating is 0 to 99, 75 is competent. They are
 grouped into Shooting (three-pointers, mid-range, free throws), Finishing (close shots and layups, dunking),
 Playmaking (ball handling), Defence (block) and Physicals (Body: height and wingspan in metres; Athleticism: speed,
-quickness and vertical, each a 0-99 face on sprint and jog speed, acceleration and take-off speed). A build's
+quickness and vertical, each a 0-99 face on sprint and jog speed, acceleration and take-off speed). **Real limits** (`src/limits.js`, `docs/physical-limits.md`): 99 speed is the fastest anyone has been timed (a guard, 7.76 m/s) and 99 vertical the best ever tested; a rating means the same at every height, but height caps how high speed and vertical can go (speed 99 at 1.90 m, 79 at 2.25 m), and the menu will not go above your ceiling. A build's
 **overall** is what its ratings cost: each costs `weight x ((rating - costFreeBelow) / (99 - costFreeBelow)) ^
 costCurve`, so the first 25 points are free and every point costs more than the one before. The weights are what each
 rating is worth in play, measured by `node tools/rating-value.js` (points per possession and margin per possession
