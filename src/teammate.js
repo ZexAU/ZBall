@@ -258,6 +258,7 @@ const offSegDist = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - a
 function offBotPick() {
   const pp = playerBody.translation(), H = rules.on ? attacks(roles.pl) : goalFor(pp.x), d = defBody.translation(), hp = CTX.help ? CTX.help.h : null;
   const hRim = Math.hypot(pp.x - H.x, pp.z - H.z), helpRim = hp ? Math.hypot(hp.x - H.x, hp.z - H.z) : 99;
+  const iq = CTX.off && CTX.off.bot ? CTX.off.bot.iq : null;   // off-ball movement (IQ): a bot with a build-in IQ (the red side follows the difficulty)
   let best = null;
   for (const q of offBotSpots(H)) {
     const fromH = Math.hypot(q.x - pp.x, q.z - pp.z); if (fromH < 2.5 || fromH > P.passRange - 0.6) continue;   // a pass has to reach
@@ -267,7 +268,7 @@ function offBotPick() {
     if (q.kind === 'cut') { if (hRim < 3.5 || helpRim < qRim + 1.2) continue; val = 0.9; }   // the lane is taken, or the help is home
     const same = mate.spot && Math.hypot(mate.spot.x - q.x, mate.spot.z - q.z) < 0.3;
     const sc = Math.min(1, fromH / OFFB.space) + 1.0 * Math.min(1, lane / OFFB.lane) + 0.8 * Math.min(1, open / OFFB.open) + val
-      - OFFB.walk * Math.hypot(q.x - mate.x, q.z - mate.z) + (same ? OFFB.stay : 0) - (lane < 0.9 ? 1 : 0);   // behind a defender is no spot at all
+      - OFFB.walk * Math.hypot(q.x - mate.x, q.z - mate.z) + (same ? OFFB.stay : 0) - (lane < 0.9 ? 1 : 0) + (iq ? iq.spotNoise() : 0);   // behind a defender is no spot at all
     if (!best || sc > best.sc) best = { ...q, sc };
   }
   return best;

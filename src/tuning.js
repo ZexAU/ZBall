@@ -294,6 +294,7 @@ const DEFAULTS = {
   iqDecideLag: 0.25,    // s of extra decision time for a reads-0 bot
   iqDefLag: 0.2,        // s a defensive-IQ-0 bot sees the handler later than its reaction time
   iqCrashRead: 1,       // how much a reads-100 bot reads a shot in the air: crashes short shots and gets back after long ones, and crashes to the likely rebound spot (0: every bot crashes at its usual rate, at the rim)
+  iqOffBall: 1,         // spread of the random error an off-ball-movement-0 bot adds to each spot's score (a good spot scores about 2 to 3): it picks worse spots and cuts at the wrong time
   iqHelp: 1,            // how late a help-positioning-0 off-ball defender helps in 2v2: its help radius shrinks by half this and the handler must be this x 0.7 m past their defender
   iqCloseout: 0.6,      // m closer to a shooter than its guard spot a closeout-discipline-0 defender lunges when the handler is not driving
   iqPace: 0.4,          // spread (expected points) of the tempo error a pace-0 bot draws each possession: it rushes some possessions and stalls others, whatever the defence does

@@ -15,6 +15,7 @@
 //   pace (phase 2: a per-possession tempo error, so a low one rushes some possessions and stalls others whatever the defence does),
 //   closeout (phase 2: lunges at the shooter instead of arriving under control),
 //   helpDefense (phase 2, 2v2: how soon the off-ball defender steps into the lane when the handler gets by),
+//   offBall (phase 2, 2v2: noise on the spots a bot without the ball picks to stand and cut to),
 //   foulDiscipline (phase 2: how close it lets itself get to the other body, so how often it fouls or charges).
 //   The pre-split names shotIQ, reads and defense still work in a spec and set the components that used to share them.
 // A spec is a number (every trait that value), a preset name (IQ_LEVELS), or { overall, ...traits } to give a player
@@ -38,6 +39,7 @@ const IQ_TRAITS = {
   pace: 'Pace: reads when to push the tempo and when to set up',
   closeout: 'Closeout discipline: arrives under control instead of lunging at the shooter',
   helpDefense: 'Help positioning: steps into the lane when its man\'s teammate is beaten',
+  offBall: 'Off-ball movement: picks good spots and cuts without the ball (2v2)',
   foulDiscipline: 'Foul discipline: keeps out of the other body (no blocking fouls, no charges)',
   flightRead: 'Flight read: crash or get back from the shot in the air',
   reboundPosition: 'Rebound position: goes to where the rebound will land',
@@ -117,6 +119,9 @@ class BotIQ {
   // helps, and the extra metres by which the handler must have beaten their defender before it reads them as beaten.
   helpIn() { return 1 - 0.5 * P.iqHelp * this.g.helpDefense; }
   helpBeaten() { return 0.7 * P.iqHelp * this.g.helpDefense; }
+  // Off-ball movement: random error on the score of each spot it considers (the score is about 0 to 3), so it picks worse
+  // spots and cuts at the wrong time. 0 at full IQ, and then no random number is drawn.
+  spotNoise() { const sd = P.iqOffBall * this.g.offBall; return sd > 0 ? sd * iqGauss() : 0; }
   // Foul discipline: how much room it gives the other body (botFoulRoom, m). At 0 it gives up to P.iqFoulRoom of it away.
   foulRoom(room) { return room * (1 - P.iqFoulRoom * this.g.foulDiscipline); }
   // Shot clock: it feels the clock as if this much more time were left (low clock IQ notices late).
