@@ -151,8 +151,13 @@ function stepDefender(dt) {
     def.jumpAt = -1;
     if (def.grounded) {
       const pp = playerBody.translation(), dx = pp.x - t.x, dz = pp.z - t.z, d = Math.hypot(dx, dz) || 1;
-      const L = blockLaunch(shooting ? simTime - def.shotSeenT : null);
+      const L = blockLaunch(shooting ? simTime - def.shotSeenT : null), gvx = def.vx, gvz = def.vz;
       def.vy = L.vy; def.riseG = L.g; def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; def.grounded = false; def.jumped = true;
+      if (!shooting && ctl.state === 'free' && !(track && track.kind === 'shot' && !track.rim && !track.board)) {   // a jump for a loose ball or a rebound (not a block at a shot on its way): toward the ball (src/reach.js), never lunging at the shooter
+        const g0 = { ...reachBody('def'), vx: gvx, vz: gvz, vy: 0 }, sw = def.input ? defStickWorld(def.input) : null;
+        const A = reboundAssist('def', g0, L.vy, sw, P.defRebound);
+        def.vx = A ? A.vx : g0.vx; def.vz = A ? A.vz : g0.vz;
+      }
       log('DEFEND', 'Jumped: ' + def.vy.toFixed(2) + ' m/s up (' + P.defVertical.toFixed(2) + ' m), ' + P.defLunge.toFixed(2) + ' m/s toward the shooter from ' + d.toFixed(2) + ' m, fingertips top out at ' + (defReach() + P.defVertical).toFixed(2) + ' m' +
         (L.vy > L.v0 ? '; ' + (L.late * 1000).toFixed(0) + ' ms after its read (block ' + P.defBlock + ': ' + (blockRead() * 1000).toFixed(0) + ' ms), quick rise tops out in ' + (L.rise * 1000).toFixed(0) + ' ms instead of ' + (L.v0 / P.gravity * 1000).toFixed(0) : L.late > -1 ? '; on its read (' + (blockRead() * 1000).toFixed(0) + ' ms after the shot\'s motion started)' : ''));
     }

@@ -30,7 +30,7 @@ const DECEL_PER_ACCEL = DEFAULTS.decel / DEFAULTS.accel;   // quickness moves sp
 const setQuick = a => { P.accel = a; P.decel = Math.round(a * DECEL_PER_ACCEL); };
 const playerPresetNow = () => Object.keys(PLAYER_PRESETS).find(k => PLAYER_KEYS.every(n => Math.abs(P[n] - PLAYER_PRESETS[k][n]) < 1e-6)) || 'custom';
 // your block and perimeter ratings defend for you from the next possession you defend (rules.js keeps it in your defending kit)
-const syncBlock = () => { const d = H1.kit && H1.kit.def; if (d && 'defBlock' in d) { d.defBlock = P.rateBlock; d.defPerim = P.ratePerim; } };
+const syncBlock = () => { const d = H1.kit && H1.kit.def; if (d && 'defBlock' in d) { d.defBlock = P.rateBlock; d.defPerim = P.ratePerim; d.defRebound = P.rateRebound; } };
 // what a preset would cost, without keeping it
 function presetOverall(k) { const was = pickBuild(); for (const n of PLAYER_KEYS) P[n] = PLAYER_PRESETS[k][n]; setQuick(P.accel); const o = buildOverall().overall; Object.assign(P, was); return o; }
 function applyPlayerPreset(k) {
@@ -53,6 +53,7 @@ const RATING_DESC = {
   close: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') + ' Layups use it too.',
   dunk: () => 'Your dunk rating. R2 + the shot stick near the rim always tries a dunk. 75 is competent: a clean, open dunk goes in ' + Math.round(P.dunkOpen * 100) + '%. Coming up short on reach lowers it. Now ' + P.rateDunk + '.',
   handle: () => 'Your ball handling. The ball changes hands by itself as you move (crossover, through the legs, behind the back, a body turn). 75 is competent; higher keeps more speed through each one and leaves a poke less time while the ball crosses in front of you. Now ' + P.rateHandle + '.',
+  rebound: () => 'Your rebounding: when you jump for a loose ball or a rebound, how much the take-off leans toward where your hands can meet it (75 is competent; 0 still gets a quarter of it). A stick pushed away from the ball always wins. Not priced in the build yet. Now ' + P.rateRebound + '.',
   perim: () => 'Your perimeter defence when you defend in a game: how strongly L2 keeps a driver in front of you, and the closeout part of your contest (50 is an average wing). Now ' + P.ratePerim + '.',
   strength: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average. ' + bodyPushText(P.plWeight, P.rateStrength),
   weight: () => 'Body weight. Heavier carries more into a collision and pushes harder (with strength): better box-outs, backdowns and drives through contact, but no faster. Changing height keeps your build (BMI). ' + bodyPushText(P.plWeight, P.rateStrength),
@@ -126,6 +127,8 @@ const MENU_ROWS = [
   ...categoryRows(),
   { tab: 'Opponent' },
   { section: 'Bot' },
+  { label: 'Bot style', get: () => P.oppProfile, opts: [['hand', 'Hand-tuned'], ...Object.entries(BOT_PROFILES).map(([k, b]) => [k, b.label])], set: v => { P.oppProfile = v; oppBotApply(); menuSync(); }, logs: true,
+    desc: () => (P.oppProfile === 'hand' ? 'The bot\'s tendencies as written by hand, before any tuning.' : (BOT_PROFILES[P.oppProfile] || {}).desc || '') + ' Its style is what it likes to do; the difficulty is how well it reads the game.' },
   { label: 'Difficulty', get: () => iqLevelOf(P.oppIQ), opts: Object.entries(IQ_LEVELS).map(([k, l]) => [k, l.label]),
     set: v => { P.oppIQ = IQ_LEVELS[v].iq; menuSync(); log('MENU', 'Difficulty: ' + IQ_LEVELS[v].label + ' (opponent IQ ' + P.oppIQ + ')'); }, logs: true,
     desc: () => (IQ_LEVELS[iqLevelOf(P.oppIQ)] ? IQ_LEVELS[iqLevelOf(P.oppIQ)].desc + ' ' : 'Your own IQ setting. ') + 'Difficulty is the bot\'s basketball IQ: how well it reads the game. Its ratings stay what its build says.' },
