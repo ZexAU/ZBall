@@ -146,7 +146,7 @@ const SCRIPT = async () => {
     const N = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
     const snapR = tag => { snapD(tag); const R = D.rules; out[out.length - 1] += ' rules ' + R.mode + ' ' + R.phase + ' poss ' + R.poss + ' shot ' + R.shot.toFixed(3) + ' game ' + R.game.toFixed(3) + ' pts ' + R.box.home.pts + '-' + R.box.away.pts + ' box ' + JSON.stringify(R.box.home); };
     const shoot = steps => { D.control(1, N); D.control(steps, { ...N, rs: { x: 0, y: 1, m: 1 } }); D.control(400, N); };
-    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.rulesMode = 'half'; D.P.gameMinutes = 2; D.rulesStart(); snapR('half court check ball');
+    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.oppBot = false; D.P.rulesMode = 'half'; D.P.gameMinutes = 2; D.rulesStart(); snapR('half court check ball');
     shoot(58); snapR('rules: shot from the top');
     D.sim(200, 0, 0); snapR('rules: restart');
     shoot(20); D.sim(240, 0, 0); snapR('rules: early shot and the rebound');

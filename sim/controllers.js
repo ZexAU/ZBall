@@ -123,4 +123,13 @@ class ScriptedPlayer {
   }
 }
 
-module.exports = { ScriptedController, ScriptedShooter, ScriptedPlayer, NEUTRAL };
+// A 1v1 bot (src/bot.js): the game's own Bot, run inside the game, so the browser's opponent and the sim's bots are
+// one piece of code. It attacks when its team has the ball and defends (through the pad, Cross to jump) when not.
+//   name, timingSd (s), react (s), style ('balanced', 'gunner', 'slasher'): see src/bot.js
+class BotController {
+  constructor(opts = {}) { this.opts = opts; this.bot = null; this.defends = opts.defends !== false; }
+  attach(sim) { this.bot = sim.api.makeBot(this.opts); }
+  input(sim, role) { return role === 'defence' ? this.bot.defence() : this.bot.offence(); }
+}
+
+module.exports = { ScriptedController, ScriptedShooter, ScriptedPlayer, BotController, NEUTRAL };

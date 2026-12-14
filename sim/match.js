@@ -8,7 +8,7 @@
 //   r.shots, r.zones, r.log
 'use strict';
 const { Sim } = require('./sim');
-const { ScriptedShooter, ScriptedPlayer } = require('./controllers');
+const { ScriptedShooter, ScriptedPlayer, BotController } = require('./controllers');
 const { seeded } = require('./context');
 
 // Five shot zones, all at the east hoop (the drill never crosses half court).
@@ -69,6 +69,9 @@ const HOOK_SRC = `(() => {
  * rules       'half' or 'full': play a real game with the rules on (src/rules.js) instead of the shooting drill.
  *             minutes is then the game clock, and a scripted scorer (ScriptedPlayer) has the ball
  * teammate    rules games only: true puts the teammate on the floor (default false: 1v1)
+ * home        rules games: who plays for you: 'bot' (default, src/bot.js) or 'script' (the scripted scorer)
+ * away        rules games: 'bot' (default in 1v1) plays the defender's team's possessions; 'off' skips them
+ * homeBot, awayBot  options for each bot: { style, timingSd, react } (src/bot.js)
  * settings    any other tuning values, as in the panel
  * log         false switches the session log off; keepLog true returns it
  */
@@ -105,9 +108,10 @@ async function runMatch(opts = {}) {
 // A real game with the rules on: the scripted scorer plays every possession until the final horn.
 async function playGame(sim, shots, opts, { seed, minutes, zones, t0 }) {
   const a = sim.api;
-  const player = new ScriptedPlayer({ seed, timingSd: opts.timingSd, zones });
-  sim.setController('you', player);
-  sim.log('SIM', 'Game: ' + opts.rules + ' court, seed ' + seed + ', ' + minutes + ' min, defender ' + (a.def.on ? a.P.defPreset : 'off') + ', teammate ' + (a.P.mateOn ? 'on' : 'off'));
+  const home = opts.home || 'bot', away = opts.away || (opts.teammate ? 'off' : 'bot');
+  sim.setController('home', home === 'script' ? new ScriptedPlayer({ seed, timingSd: opts.timingSd, zones }) : new BotController({ name: 'Home bot', timingSd: opts.timingSd, ...(opts.homeBot || {}) }));
+  if (away === 'bot') sim.setController('away', new BotController({ name: 'Away bot', timingSd: opts.timingSd, ...(opts.awayBot || {}) }));
+  sim.log('SIM', 'Game: ' + opts.rules + ' court, seed ' + seed + ', ' + minutes + ' min, defender ' + (a.def.on ? a.P.defPreset : 'off') + ', teammate ' + (a.P.mateOn ? 'on' : 'off') + ', home ' + home + ', away ' + away);
   const cap = minutes * 60 * 4 + 120;               // the game clock stops on dead balls; this only guards against a stuck game
   while (a.rules.phase !== 'over' && a.time() < cap) sim.step(12);
   if (a.rules.phase !== 'over') sim.log('WARN', 'Game did not finish within ' + cap + ' s of sim time');
@@ -120,17 +124,24 @@ async function playGame(sim, shots, opts, { seed, minutes, zones, t0 }) {
 function mergeBox(sum, box) {
   for (const t of ['home', 'away']) { const s = sum[t] || (sum[t] = {}); for (const k in box[t]) s[k] = (s[k] || 0) + box[t][k]; }
   sum.games = (sum.games || 0) + 1;
+  const k = box.home.pts > box.away.pts ? 'homeWins' : box.home.pts < box.away.pts ? 'awayWins' : 'ties'; sum[k] = (sum[k] || 0) + 1;
   return sum;
 }
 function boxText(sum) {
   const h = sum.home, g = sum.games || 1, pct = (m, a) => a ? (100 * m / a).toFixed(1) + '%' : '-';
   const playable = h.poss;
+  const aw = sum.away, played = aw.poss - aw.skipped;
+  const awayLines = played > 0 ? [
+    'Away: ' + (aw.pts / g).toFixed(1) + ' points a game in ' + (played / g).toFixed(1) + ' possessions, ' + (aw.pts / Math.max(1, played)).toFixed(3) + ' points per possession. Shooting ' + aw.fgm + '/' + aw.fga + ' (' + pct(aw.fgm, aw.fga) + '), threes ' + aw.tpm + '/' + aw.tpa + ' (' + pct(aw.tpm, aw.tpa) + '). Turnovers ' + aw.tov + ' (' + aw.tovSteal + ' steals, ' + aw.tovOut + ' out, ' + aw.tovClock + ' shot clock).',
+    'Wins: home ' + (sum.homeWins || 0) + ', away ' + (sum.awayWins || 0) + ', tied ' + (sum.ties || 0) + '. Average margin (home minus away) ' + ((h.pts - aw.pts) / g).toFixed(1) + '.',
+  ] : [];
   return [
     'Games ' + g + '. You: ' + (h.pts / g).toFixed(1) + ' points a game in ' + (playable / g).toFixed(1) + ' possessions, ' + (h.pts / Math.max(1, playable)).toFixed(3) + ' points per possession.',
     'Shooting ' + h.fgm + '/' + h.fga + ' (' + pct(h.fgm, h.fga) + '), threes ' + h.tpm + '/' + h.tpa + ' (' + pct(h.tpm, h.tpa) + ').',
     'Offensive rebounds ' + h.oreb + ' (' + pct(h.oreb, h.oreb + sum.away.dreb) + ' of your misses that someone grabbed). Defender: ' + sum.away.dreb + ' defensive rebounds, ' + sum.away.stl + ' steals.',
     'Turnovers ' + h.tov + ' (' + pct(h.tov, playable) + ' of possessions): ' + h.tovSteal + ' steals, ' + h.tovOut + ' out of bounds, ' + h.tovClock + ' shot clock.' + (h.noBasket ? ' Baskets not counted (not cleared): ' + h.noBasket + '.' : ''),
-    'Defender possessions skipped (it can\'t carry the ball until issue #2): ' + sum.away.skipped + '.',
+    ...awayLines,
+    ...(sum.away.skipped ? ['Defender possessions skipped (no away bot): ' + sum.away.skipped + '.'] : []),
   ].join('\n');
 }
 

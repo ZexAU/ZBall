@@ -16,6 +16,10 @@
 //   --zones a,b        only these zones: close, mid, long2, corner3, three
 //   --rules R          half or full: play games with the rules on instead of the drill (minutes = game clock)
 //   --teammate         with --rules: put the teammate on the floor (default 1v1)
+//   --home H           with --rules: bot (default, src/bot.js) or script (the old scripted scorer) plays for home
+//   --away A           with --rules: bot (default in 1v1) plays the defender's team's possessions, or off (skipped)
+//   --home-style S     with --rules: the home bot's tendencies: balanced (default), gunner or slasher
+//   --away-style S     the same for the away bot
 //   --set key=value    any tuning value, as in the panel (repeat for more), e.g. --set rateThree=60
 //   --out FILE         write the summary: .json (summary and every match's totals) or .csv (one row per zone)
 //   --shots FILE.csv   write every shot, one row each
@@ -26,7 +30,7 @@ const { runInWorkers } = require('./pool');
 const { runMatch, readout, mergeSums, mergeBox, boxText, ZONES } = require('./match');
 
 function parse(argv) {
-  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null, rules: null, teammate: false };
+  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null, rules: null, teammate: false, home: 'bot', away: null, homeStyle: null, awayStyle: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = argv[i + 1];
     const num = () => { const n = Number(v); if (!Number.isFinite(n)) throw new Error(k + ' needs a number'); i++; return n; };
@@ -41,6 +45,10 @@ function parse(argv) {
       case '--set': { const [key, val] = v.split('='); o.set[key] = val === 'true' ? true : val === 'false' ? false : isNaN(Number(val)) ? val : Number(val); i++; break; }
       case '--rules': o.rules = v; i++; if (!['half', 'full'].includes(v)) throw new Error('--rules is half or full'); break;
       case '--teammate': o.teammate = true; break;
+      case '--home': o.home = v; i++; if (!['bot', 'script'].includes(v)) throw new Error('--home is bot or script'); break;
+      case '--away': o.away = v; i++; if (!['bot', 'off'].includes(v)) throw new Error('--away is bot or off'); break;
+      case '--home-style': o.homeStyle = v; i++; break;
+      case '--away-style': o.awayStyle = v; i++; break;
       case '--out': o.out = v; i++; break;
       case '--shots': o.shots = v; i++; break;
       case '--replay': o.replay = num(); break;
@@ -52,7 +60,7 @@ function parse(argv) {
   return o;
 }
 
-const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, ...extra });
+const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, home: o.home, away: o.away || undefined, homeBot: o.homeStyle ? { style: o.homeStyle } : undefined, awayBot: o.awayStyle ? { style: o.awayStyle } : undefined, ...extra });
 
 function table(rows) {
   const head = ['Zone', 'Shots', 'Made', 'FG%', '±95%', 'Model chance', 'Green', 'Blocked', 'Avg contest'];
