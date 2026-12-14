@@ -47,6 +47,7 @@ let acc = 0, last = performance.now(), statT = 0, frames = 0, steps = 0, snapT =
 const tmpQ = new THREE.Quaternion(), vTmp = new THREE.Vector3();
 
 function handleKeysOnce() {
+  if (typeof animView !== 'undefined' && animView.open) return;   // the animation viewer has its own keys (Q/E cameras, L loop, ...): no admin keys leak in
   if (pressed.has('KeyC')) setCamMode(camMode === 'iso' ? 'follow' : 'iso');
   if (pressed.has('KeyQ')) { if (camMode === 'iso') isoYawTarget += Math.PI / 2; }
   if (pressed.has('KeyE')) { if (camMode === 'iso') isoYawTarget -= Math.PI / 2; }

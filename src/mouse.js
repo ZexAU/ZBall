@@ -32,6 +32,7 @@ const flickMark = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.26, 32), new THR
 flickMark.rotation.x = -Math.PI / 2; flickMark.renderOrder = 1; scene.add(flickMark);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
+  if (typeof animView !== 'undefined' && animView.open) return;   // the animation viewer owns the mouse (right-drag orbits the camera): no ball grabs, flicks or test shots
   canvas.focus(); canvas.setPointerCapture(e.pointerId);
   if (netIsGuest()) return;                                       // online guest: no mouse throws or test shots (net.js)
   if (e.button === 2) {                                           // flick to point (Shift: test shot from there)
@@ -54,6 +55,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 
 function recallBall() {
+  if (typeof animView !== 'undefined' && animView.open) return;   // not while the animation viewer is open
   if (ctl.state === 'held' || ctl.state === 'dribble') { if (!ctl.pending) return; }
   const p = playerBody.translation();
   mate.cooldown = 1; ctl.cooldown = 0; ctl.incoming = null;
