@@ -1,6 +1,6 @@
 # Physical limits by height (proposal, for CJ to approve)
 
-Status: **proposal, nothing in the game changes yet.** Issue: tied to #187 (tuning extremes). Numbers come from
+Status: **proposal, direction chosen by CJ (14 Dec, section 4a); nothing in the game changes yet.** Issue: tied to #187 (tuning extremes). Numbers come from
 `data/reference/physical-limits.json` (each with a source id in `sources.json`); every table below is printed by
 `node tools/physical-limits.js`, which reads that file and the presets in `src/menu.js` and `src/panel.js`, so a change to
 either shows up by re-running it. Anything I made up is marked **authored**.
@@ -130,7 +130,7 @@ Other things the numbers show:
 
 ## 4. How the game could enforce the limits
 
-Three options. They can be mixed; I recommend C (first two layers now, the third as a ponder).
+Three options. They can be mixed; I first recommended C; CJ chose the B direction with hidden units, see 4a, which supersedes the recommendation.
 
 | | Option | What it does | Good | Bad |
 |---|---|---|---|---|
@@ -166,27 +166,49 @@ Cost of building C: about a day. `limits.js` plus the generator (small), the rat
 needs `docs/menu-spec-players.md` edits), two checks (`check:limits`, a unit check of `bodyLimits`), the can-dunk line, and
 re-pricing the stretch zone. It touches no gameplay value until CJ picks the numbers.
 
-## 5. Questions for CJ, in small batches (each with my recommendation)
+## 4a. Decision (CJ, 14 Dec) and what it means
 
-**Batch 1 (the shape)**
+CJ: the player should only see ratings. The back end maps ratings onto physics that respect the real limits, and an
+optional **advanced view** can show the real statistics, which matter mostly to us.
 
-1. Which option? **Recommend C.** A needs no pricing but flattens the ratings; B is the cleanest idea and the most work.
-2. Is the cap "the all-time record moved along the height trend" (as in section 2)? **Recommend yes**, with the cap only
-   refusing in My Player and the lobby, never in Free play. Alternative: mean + 3 sd, which would also cap speed and jump,
-   but would let a guard beat the 2.87 s record by 0.1 s.
-3. Do the built-in presets have to sit inside the cap? **Recommend yes for Slasher** (sprint 7.8 to 7.7 m/s, at its quickness of 44, is
-   a 0.03 s change to the 3/4 time), **and Unicorn stays a labelled special** (7.3 m/s at 2.21 m is only 0.04 s past; trimming it to
-   7.2 m/s fits).
+That is **option B with the units hidden**, and it replaces the recommendation of C above (C shows m/s and cm on the bar; this
+does not). Concretely:
 
-**Batch 2 (the display), after batch 1**
+- **A rating is a position inside the envelope for your height.** Physical value = `typical(h) + zr(rating) x sd(h)`, with
+  75 = typical for your height and 99 = the cap for your height (section 2). 0 to 75 runs from the bottom of the realistic
+  range to typical. The same 99 in speed is 7.8 m/s for a guard and 7.1 m/s for a 2.25 m player, and the player never sees either.
+- **Limits stop being a rule the player hits.** There is no refused edit and no "stretch" zone: 99 is the cap by
+  construction, so nothing in the creator can exceed it. The only out-of-envelope builds left are the explicit specials
+  (Unicorn, over the 99 overall cap on purpose) and the tuning panel, which stays raw.
+- **Short body, high vertical = dunks become possible** falls out by itself: the vertical rating maps to a taller cm number
+  on a short body (cap 1.22 m at 1.75 m) and the reach arithmetic does the rest. The advanced view shows the can-dunk line.
+- **Advanced view** (a toggle on the build screen, off by default): the real numbers behind the ratings (reach, vertical
+  against the 3.23 m dunk need, 3/4 sprint time and game m/s, weight, push force), and the percentile among combine players.
+  Players, bots and the gallery never need it.
+- **What this costs.** Every stored build (gallery, presets, bots, online lobbies) is currently absolute; each needs a
+  one-time conversion `rating(old value, height)` to a new rating, so a build keeps its physical body. Prices (`ratings.js`) are
+  measured on absolute speed and jump, so the height tax (`costBodyTrade`) is replaced by the mapping (a 99 means a different
+  m/s per height), and the weights need a re-run of `tools/rating-value.js`. Balanced's feel must not move: calibrate so
+  Balanced at 1.90 m keeps 7.0 m/s, 4.6 m/s take-off and 3.16 s.
+- **Order of build** (follow-up #238, not started): `bodyLimits(h, ws, kg)` generated from the reference data; the mapping both
+  ways; build conversion; price re-run; advanced view; `check:limits` (every preset and bot inside the cap, and old build
+  to new rating to same body round trips). Gameplay change, so it needs the full regression sims.
 
-4. Show the dunk-equivalent vertical (dunk jump + run-up: Balanced 90 cm, not 108) as "Vertical" in the menu? **Recommend yes**; it is
-   the number that matches the combine.
-5. Should "Real limits" default on for Versus bots and off in Free play? **Recommend yes.**
+## 5. Questions, answered by defaults (CJ is away; review in the morning)
 
-**Batch 3 (later)**
+CJ answered the shape question in words (4a). The rest I settled with these defaults, each reversible:
 
-6. Quickness against the lane agility test (needs a lane drill in the sim) and strength against weight: separate follow-ups.
+1. **Cap rule**: the all-time record moved along the height trend (section 2). *Default taken.* Alternative: mean + 3 sd.
+2. **Presets**: Slasher moves inside the caps (sprint 7.8 to 7.7 m/s at quickness 44, regular jump at the record or below).
+   Unicorn is a labelled special that may sit past the cap; 99 ratings can never produce it. *Default taken.*
+3. **Menu Vertical face**: no units are shown, so the "108 cm vs 90 cm" problem disappears; the advanced view shows the
+   dunk-equivalent number. *Default taken.*
+4. **Free play and the tuning panel** stay raw (no limits), with a "Real limits" indicator that turns red outside the envelope.
+   Versus and online builds come only from ratings, so they cannot leave it. *Default taken.* The engine-safe slider ends
+   (#187: jump speed to 12 m/s) are a separate, small fix.
+5. **Strength**: keep the current formula until the mapping is built; then flatten the weight term to `weight^0.67` (authored)
+   if CJ agrees. Not decided.
+6. **Quickness and acceleration**: need a lane drill in the sim; follow-up.
 
 ## 6. Not covered, and what I am least sure of
 
