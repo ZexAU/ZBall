@@ -14,7 +14,8 @@
 // the call itself (fouls, bonus, free throws, foul-outs) is a RULES line from src/rules.js.
 'use strict';
 
-const fouls = { touching: {}, setSince: -1, prev: null };
+const newFouls = () => ({ touching: {}, setSince: -1, prev: null });
+let fouls = newFouls();   // the defender's: src/players.js binds it
 const foulsOn = () => rules.on && rules.phase === 'live' && P.foulsOn && def.on && !def.ghost;
 
 // LEGAL GUARDING POSITION of the defender at t against a player at o, the defender moving at dv. why: what is not legal.

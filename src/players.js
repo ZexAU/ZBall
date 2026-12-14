@@ -1,0 +1,139 @@
+// players.js: every player on the floor is a Player: a team, a body of their own (a Rapier capsule with its own
+// character controller), their ratings (kit), a controller, and their own copy of every piece of state a player has
+// (movement, stance, hold on the ball, shot stick, defence, reach, animation, meshes). Issue #2.
+//
+// THE MATCHUP. The game's code was written for one ball handler (pl, playerBody, ctl, stance, ...) and one defender
+// (def, defBody, ...). Those names are kept, and bound to the players of the current matchup: ctxBind(att, dfn) points
+// pl, ctl, playerBody and the rest at the attacker's own objects, and def, defBody and the rest at the defender's.
+// So a player on offence runs the ball handler's code on their own body, and on defence the defender's code, and the
+// same player keeps their body, colour, ratings and controller through every change of possession. Nothing swaps.
+//
+// RATINGS. P holds the live values the code reads. A player's kit is their own values of the keys that differ by player
+// (OFF_KEYS for attacking, DEF_KEYS for defending, src/rules.js). Binding a matchup first keeps what P says about the
+// players bound now (a slider or menu change), then loads the new pair's.
+//
+// CONTROLLERS. ctrl is 'pad' (the person at this screen), 'bot' (p.bot, a Bot from src/bot.js: offence() on the ball,
+// defence() off it if p.botDefends, else the built-in guarding), or 'ai' (built-in guarding only; it never attacks).
+// The headless sim drives players through its own controllers (sim/sim.js).
+'use strict';
+
+// A player. o: their state while on offence (the names ctxBind points at), d: while defending.
+function makePlayer(o) {
+  const p = Object.assign({ id: 'p', team: 'home', name: 'Player', colour: '#888888', ctrl: 'ai', bot: null, botDefends: false, kit: { off: {}, def: {} }, role: null, reach: null }, o);
+  p.o = Object.assign({ pl: newPl(), ctl: newCtl(), stance: newStance(), stickShot: newStickShot(), handleInput: {}, frameInput: { x: 0, y: 0, sprint: false, protect: false },
+    pdef: newPdef(), lastPassTap: -1e9, ...newInterp() }, o.o || {});
+  p.d = Object.assign({ def: newDef(), fouls: newFouls() }, o.d || {});
+  return p;
+}
+
+// HOME 1 is you: the body, meshes and state the files above made first. AWAY 1 is the defender's team's player: the
+// defender's body and meshes, plus a ball handler's set in its colour.
+const H1 = makePlayer({ id: 'home1', team: 'home', name: 'You', colour: '#2f5bd3', ctrl: 'pad',
+  body: playerBody, col: playerCol, cc, ph: plPH, feet: PLFEET, skel: skel.you, anim: ANIM.player,
+  o: { pl, ctl, stance, stickShot, handleInput, frameInput, pdef, lastPassTap, prev, cur, mesh: { player, body, nose, ring, pointer, handMesh, plArm } } });
+H1.d.mesh = defMeshes(H1.colour, handMesh.material);
+H1.d.def.on = true;
+const A1 = makePlayer({ id: 'away1', team: 'away', name: 'Defender', colour: '#d8432e', ctrl: 'bot', bot: oppBot,
+  body: defBody, col: defCol, cc: defCC, ph: PH, feet: FEET, skel: skel.def, anim: ANIM.def,
+  d: { def, fouls, mesh: { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } } });
+{ const m = plMeshes(A1.colour, handMesh.material); A1.o.mesh = { ...m, plArm: makePlArm(m.body.material) }; A1.o.mesh.plArm.castShadow = true; A1.o.mesh.plArm.visible = false; scene.add(A1.o.mesh.plArm); }
+const players = [H1, A1];
+const teamLead = team => team === 'home' ? H1 : A1;
+
+/* ============================================================
+   THE CURRENT MATCHUP
+   ============================================================ */
+const CTX = { att: null, dfn: null };
+// Keep the bound names that the code reassigns (not just mutates) in their players' records.
+function ctxSave() {
+  const a = CTX.att, d = CTX.dfn;
+  if (a) { Object.assign(a.o, { pl, ctl, stance, stickShot, handleInput, frameInput, pdef, lastPassTap, prev, cur }); a.col = playerCol; a.ph = plPH; a.feet = PLFEET; a.reach = reaches.you; }
+  if (d) { d.d.def = def; d.d.fouls = fouls; d.col = defCol; d.reach = reaches.def; }
+}
+// A capsule of half height ph for p's body, keeping the feet where they are.
+function bodyResize(p, ph) {
+  if (Math.abs(p.ph - ph) < 1e-9) return;
+  const t = p.body.translation(), y = t.y + (ph - p.ph), on = p.col.isEnabled();
+  world.removeCollider(p.col, false);
+  p.col = world.createCollider(RAPIER.ColliderDesc.capsule(ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), p.body);
+  p.col.setEnabled(on);
+  p.body.setTranslation({ x: t.x, y, z: t.z }, true); p.body.setNextKinematicTranslation({ x: t.x, y, z: t.z });
+  p.ph = ph; p.feet = ph + PR + 0.02;
+}
+// A player starts playing a role: their state for it picks up where their body is and how it is moving.
+function roleEnter(p, role) {
+  if (p.role === role) return;
+  const was = p.role; p.role = role;
+  const t = p.body.translation();
+  if (role === 'att') {
+    const P0 = p.o.pl, D = p.d.def;
+    if (was === 'dfn') Object.assign(P0, { vx: D.vx, vy: D.vy, vz: D.vz, yaw: D.yaw, grounded: D.grounded, jumpBuf: 0, coyote: 0 });
+    p.o.prev.p.set(t.x, t.y, t.z); p.o.cur.p.set(t.x, t.y, t.z); p.o.prev.yaw = p.o.cur.yaw = P0.yaw;
+  } else {
+    const P0 = p.o.pl, D = p.d.def;
+    bodyResize(p, PH);                     // the defending body is the reference capsule (its reach comes from the defender build)
+    const u = p.body.translation();
+    if (was === 'att') Object.assign(D, { vx: P0.vx, vy: P0.vy, vz: P0.vz, yaw: P0.yaw, pyaw: P0.yaw, grounded: P0.grounded, jumpAt: -1 });
+    Object.assign(D, { px: u.x, py: u.y, pz: u.z });
+  }
+  playerShow(p);
+}
+// Each player is drawn with the meshes of the role they are playing.
+function playerShow(p) {
+  const att = p.role === 'att', m = p.o.mesh, dm = p.d.mesh;
+  if (m) { m.player.visible = att; m.ring.visible = m.pointer.visible = att; if (!att) { m.handMesh.visible = false; m.plArm.visible = false; } }
+  if (dm) { const on = !att && p.d.def.on; dm.defGroup.visible = dm.defRing.visible = dm.defHand.visible = dm.defReachRing.visible = on; if (!on) dm.defArm.visible = false; }
+}
+// Bind the game's ball handler names to att and its defender names to dfn.
+function ctxBind(att, dfn) {
+  if (CTX.att === att && CTX.dfn === dfn) return;
+  if (CTX.att) CTX.att.kit.off = pickKeys(OFF_KEYS);
+  if (CTX.dfn) CTX.dfn.kit.def = pickKeys(DEF_KEYS);
+  ctxSave();
+  roleEnter(att, 'att'); roleEnter(dfn, 'dfn');
+  CTX.att = att; CTX.dfn = dfn;
+  const o = att.o;
+  ({ pl, ctl, stance, stickShot, handleInput, frameInput, pdef, lastPassTap, prev, cur } = o);
+  ({ player, body, nose, ring, pointer, handMesh, plArm } = o.mesh);
+  playerBody = att.body; playerCol = att.col; cc = att.cc; plPH = att.ph; PLFEET = att.feet;
+  ({ def, fouls } = dfn.d);
+  ({ defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } = dfn.d.mesh);
+  defBody = dfn.body; defCol = dfn.col; defCC = dfn.cc;
+  reaches = ctxReaches(att, dfn);
+  skel = { you: att.skel, mate: MATE_SKEL, def: dfn.skel };
+  ANIM = { player: att.anim, mate: MATE_ANIM, def: dfn.anim };
+  Object.assign(P, att.kit.off, dfn.kit.def);
+  if (typeof applyPlayerSize === 'function') applyPlayerSize();
+}
+// reaches.you / .def / .mate, kept on the players (the teammate's on itself until it is a player too)
+const MATE_REACH = { r: null };
+function ctxReaches(att, dfn) {
+  return { get you() { return att.reach; }, set you(v) { att.reach = v; }, get def() { return dfn.reach; }, set def(v) { dfn.reach = v; },
+    get mate() { return MATE_REACH.r; }, set mate(v) { MATE_REACH.r = v; } };
+}
+const MATE_SKEL = skel.mate, MATE_ANIM = ANIM.mate;
+ctxBind(H1, A1);
+skelApplyView();   // the second set of capsules looks like the first
+
+// The player on offence in this matchup took or let go of the ball: every other player's ctl says so. 'mate': a
+// teammate has it, 'opp': the other team has it.
+function ctlShare(st) {
+  const me = CTX.att;
+  for (const p of players) {
+    if (p === me) continue;
+    const c = p.o.ctl;
+    const v = st === 'free' ? 'free' : p.team === me.team ? 'mate' : 'opp';
+    if (c.state !== v) { c.state = v; c.t = 0; c.pending = null; c.move = null; }
+  }
+}
+
+/* ============================================================
+   CONTROL: each frame (the browser), who drives what
+   ============================================================ */
+// The pad is the person at this screen. While their team has the ball it drives them; while the other team has it, it
+// drives them on defence (def.input), and the opponent's bot attacks. A bot defends through the built-in guarding.
+function controlFrame(pad, now) {
+  const att = CTX.att, dfn = CTX.dfn;
+  def.input = dfn.ctrl === 'pad' ? pad : dfn.ctrl === 'bot' && dfn.botDefends && dfn.bot ? dfn.bot.defence() : null;
+  applyControl(att.ctrl === 'pad' ? pad : att.ctrl === 'bot' && att.bot ? att.bot.offence() : BOT_NEUTRAL, now);
+}

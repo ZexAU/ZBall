@@ -256,6 +256,20 @@ const SCRIPT = async () => {
     D.P.defPokeReach = REACH;
     D.defSetOn(false, true); D.mateSetOn(true, true); D.recallBall(); D.sim(60, 0, 0);
   }
+  // BOTH TEAMS PLAY (src/players.js): half court 1v1, a bot for each team, each on its own body the whole game. Steals
+  // and defensive rebounds keep the ball live: the player who wins it attacks from where they are, no swap, no restart.
+  if (D.players && D.play) {
+    const N = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
+    const snapP = tag => { const R = D.rules, ps = D.players.map(p => { const t = p.body.translation(); return p.id + ' ' + p.role + ' ' + [t.x, t.z].map(n => n.toFixed(5)); }).join(' | ');
+      out.push(tag + ' ball ' + ['x', 'y', 'z'].map(k => D.ballBody.translation()[k].toFixed(5)) + ' ctl ' + D.ctl.state + ' ' + ps + ' rules ' + R.phase + ' poss ' + R.poss + ' pts ' + R.box.home.pts + '-' + R.box.away.pts + ' home ' + JSON.stringify(R.box.home) + ' away ' + JSON.stringify(R.box.away)); };
+    const H1 = D.H1, ctrl0 = H1.ctrl;
+    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.oppBot = true; D.P.rulesMode = 'half'; D.P.gameMinutes = 2;
+    H1.ctrl = 'bot'; H1.bot = new D.Bot({ name: 'Home bot' }); H1.botDefends = true; D.A1.botDefends = true;
+    D.rulesStart(); snapP('both teams: tip-off');
+    for (let s = 1; s <= 8; s++) { D.play(600, N); snapP('both teams: ' + (s * 5) + ' s'); }
+    H1.ctrl = ctrl0; H1.bot = null; H1.botDefends = false; D.A1.botDefends = false;
+    D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.P.oppBot = false; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+  }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
 const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l => !/Physics engine ready|Page opened|Screen \d/.test(l)).join('\n');

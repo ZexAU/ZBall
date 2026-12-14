@@ -21,13 +21,15 @@ const NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump:
 
 // Handles into the game's own scope. Everything here reads or calls the src files directly.
 const API_SRC = `({
-  P, ctl, pl, def, mate, roles,
+  P, mate, roles,
+  get ctl() { return ctl; }, get pl() { return pl; }, get def() { return def; }, get stickShot() { return stickShot; },
+  get playerBody() { return playerBody; }, get defBody() { return defBody; },
   makeBot: o => new Bot(o),
-  setDefInput(inp) { def.input = inp; }, score, stickShot, HOOPS, rules, rulesStart,
+  setDefInput(inp) { def.input = inp; }, score, HOOPS, rules, rulesStart,
   track: () => track,
   time: () => simTime,
   camYaw: () => camYaw,
-  hoopFor, playerBody, ballBody, defBody,
+  hoopFor, ballBody,
   step(inp) { applyControl(inp, simTime * 1000); stepPhysics(1 / P.hz); },
   log: (tag, msg) => log(tag, msg),
   logText: () => window.__log.text(),

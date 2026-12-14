@@ -59,7 +59,7 @@ function animNewState() {
       handL: v3(), handR: v3(), handWL: 1, handWR: 1, elbowL: v3(), elbowR: v3(), gait: 'idle' }
   };
 }
-const ANIM = { player: animNewState(), mate: animNewState(), def: animNewState() };
+let ANIM = { player: animNewState(), mate: animNewState(), def: animNewState() };   // src/players.js binds this to the players of the current matchup
 function animPose(who) { return AP.animOn && ANIM[who] ? ANIM[who].pose : null; }
 
 // World point to a character's local frame (x left, z forward), feet at y = 0.

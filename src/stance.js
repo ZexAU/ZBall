@@ -14,7 +14,7 @@ ANCHORS.holdProtect = () => ({ side: 0.75 * P.protectSide * stance.hand, up: 1.0
 ANCHORS.dribbleHand = () => ({ side: P.dribbleSide * stance.hand, up: P.dribbleHeight, fwd: P.dribbleForward });   // jog: the ball hand
 ANCHORS.dribbleControl = () => ({ side: P.dribbleSide * stance.hand, up: P.controlDribbleHeight, fwd: P.controlDribbleForward });   // square: low and tight
 
-const stance = {
+const newStance = () => ({
   mode: 'jog',        // square | defend | jog | sprint | protect
   open: false,        // square only: the hips have opened to run (stick held far from the basket)
   openT: 0,           // s the stick has been held far from the basket while square
@@ -23,7 +23,8 @@ const stance = {
   since: 0,           // simTime the current stance started
   top: 0,             // fastest speed reached in this stance (logged when it ends)
   faceYaw: null       // protect: the facing the body turns to (null = keep facing)
-};
+});
+let stance = newStance();
 
 // Per stance: top speed, how fast speed changes, how fast the body turns, and the player's hand anchors.
 const STANCES = {
