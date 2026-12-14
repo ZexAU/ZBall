@@ -10,7 +10,7 @@ import GUI from 'lil-gui';
 
 export const FILES = [
   'core', 'tuning', 'ratings', 'shotmodel', 'shotmap', 'input', 'scene', 'kit', 'physics', 'hoop', 'ball', 'player',
-  'handling', 'stance', 'pivot', 'dribble', 'passing', 'shooting', 'teammate', 'defender', 'pdefense', 'reach', 'scoring', 'moves', 'finishing', 'oop', 'rules', 'fouls', 'contact', 'botiq', 'intercept', 'botprofiles', 'bot', 'skeleton',
+  'handling', 'stance', 'pivot', 'dribble', 'passing', 'shooting', 'teammate', 'defender', 'pdefense', 'reach', 'scoring', 'moves', 'shotref', 'shotpose', 'finishing', 'oop', 'rules', 'fouls', 'contact', 'botiq', 'intercept', 'botprofiles', 'bot', 'skeleton',
   'ui', 'camera', 'mouse', 'panel', 'anim', 'swishdata', 'fx', 'menurules', 'menu', 'menuplay', 'gallery', 'net', 'lobby', 'control', 'loop', 'players', 'help', 'stats', 'statsdash', 'live', 'animview', 'buglog', 'main'
 ];
 

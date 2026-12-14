@@ -4,9 +4,9 @@
  "samples": 101,
  "marks": {},
  "sources": [
-  "authored",
-  "hirata2011",
-  "fiba-ball"
+  "COACH",
+  "fiba-ball",
+  "hirata2011"
  ],
  "channels": {},
  "scalars": {
@@ -14,7 +14,7 @@
    "unit": "m",
    "min": 0,
    "max": 0.002,
-   "source": "authored",
+   "source": "COACH",
    "kind": "derived",
    "note": "The palm is on the ball for the whole touch: the contact is a constraint, so any gap is a bug."
   },
@@ -22,7 +22,7 @@
    "unit": "m/s2",
    "min": 0,
    "max": 200,
-   "source": "authored",
+   "source": "COACH",
    "kind": "derived",
    "note": "Ball acceleration while in the hand: 200 m/s2 on 0.62 kg is 124 N, a hard but human push."
   },
@@ -30,7 +30,7 @@
    "unit": "m",
    "min": -0.06,
    "max": 9,
-   "source": "authored",
+   "source": "COACH",
    "kind": "derived",
    "note": "Ball against body capsules while in flight (torso 0.17, thighs 0.10, shanks 0.07, feet 0.05 radius); -6 cm tolerance: the capsules are rough and the combo still skims a thigh by up to 5.5 cm (known, listed as a follow-up)."
   },
@@ -51,7 +51,7 @@
    "note": "Contact time in a 10 m speed dribble: 0.28 (unskilled) to 0.39 s (skilled)."
   },
   "catchReleaseRatio": {
-   "unit": "",
+   "unit": "ratio",
    "min": 1.1,
    "max": 1.45,
    "source": "hirata2011",
@@ -62,7 +62,7 @@
    "unit": "Hz",
    "min": 1.4,
    "max": 2,
-   "source": "authored",
+   "source": "COACH",
    "kind": "authored",
    "note": "Tempo that follows from the 0.28-0.39 s contact and the flight between touches."
   }

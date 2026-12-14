@@ -40,6 +40,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   Ratings 0 to 99 in five categories; a build's **overall** is the sum of rating prices against a soft **cap of 99**
   (`docs/rating-budget.md`). Presets: balanced, sharpshooter, slasher, big, unicorn (over the cap on purpose).
 - **Keyframed moves** (`moves.js`, used by `finishing.js`): a move is Hermite tracks plus named marks, built from a plan so anything can ask "where is the hand/ball at t, when is the release". Dunk and layup (`dunkMove`, `layupMove`, `finishTimeline(pd)`), the jump-shot gather (`shotMove`, `shotTimeline`) and the raised block arm (`armRaiseTip`) use it; other moves adopt it later (`docs/movement-animation.md`).
+- **Motion-capture pipeline** (`tools/mocap/`, `src/shotref.js` (generated), `src/shotpose.js`, `docs/mocap-pipeline.md`): the jump shot in the air is posed from a CMU capture retargeted onto our skeleton, and `npm run check:shotref` compares every drawn joint to it by RMS and max error (numbers, not pictures). New moves (layup, dunk, gait, pivot) follow the same steps; every deviation from the capture is a listed correction.
 - **Movement, stance, dribble, pivot** (`stance.js`, `dribble.js`, `handling.js`, `pivot.js`, `anim.js`, `skeleton.js`). With rules on a caught ball has a pivot foot too (same code as a picked-up dribble): the stick only steps, Circle starts the dribble (`docs/rules.md`).
 - **Shooting and finishing** (`shooting.js`, `shotmodel.js`, `finishing.js`, `scoring.js`): meter green depends on hold time only.
 - **Reach and contact** (`reach.js`, `contact.js`, `defender.js`, `pdefense.js`): shared reach state for rebounds, pokes, blocks;
@@ -106,6 +107,7 @@ GitHub Pages deploys from main automatically and needs no republish. The play li
 - `docs/shooting-stats.md`: shot model and measured make rates.
 - `docs/rating-budget.md`: how rating prices were set.
 - `docs/ai-architecture.md`, `bot-iq.md`, `bot-tuning.md`: bots, IQ, learned tendencies.
-- `docs/tooling-review.md`: ranked recommendations on checks, reference data and process (not yet built; CJ picks).
-- `docs/dribble-demo.md`: the dribble moves tech demo (how it works, what is sourced vs authored).
+- `docs/review-lessons.md`: what CJ sent back and the check that stops it; add a row per rejection, read it before reporting.
+- `data/reference/README.md`: sourced reference trajectories (no number without a source id); `npm run check:traj` plays a move against them, `npm run traj:why` explains a deviation.
+- `docs/tooling-review.md`: ranked recommendations on checks, reference data and process (items 1, 3, 4 built; the rest CJ picks).
 - `docs/stats.md`, `bug-log.md`, `headless-sim.md`, `launcher.md`: stats dashboard, bug log, Node sim, Windows launcher.

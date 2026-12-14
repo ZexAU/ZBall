@@ -25,7 +25,7 @@ legs, behind the back, hesitation, spin, and a chained combo. Open `demo/dribble
 ## Numbers: what is sourced and what is authored
 
 Targets live in `data/reference/dribble-<move>.json` (scalars: unit, min, max, source, kind measured / derived / authored) with
-the sources in `data/reference/dribble-sources.json`. Be clear about how thin the literature is:
+the sources in `data/reference/sources.json (ids hirata2011, fiba-ball, COACH for authored)`. Be clear about how thin the literature is:
 
 - **Measured**: Hirata et al. 2011 (ISBS, 10 skilled and 30 unskilled men, VICON 250 Hz, 10 m speed dribble): hand contact time
   0.39 +- 0.02 s skilled, 0.28 +- 0.07 s unskilled, and catch / release height 40.3 / 32.5 % (skilled), 56.0 / 42.3 % (unskilled).

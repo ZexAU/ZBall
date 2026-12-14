@@ -214,9 +214,12 @@ const shotMove = pd => { const rel = shotRefTime(pd), ramp = Math.max(0.06, Math
   }, { dip: ramp * 0.4, set: ramp, catapult: cat, release: rel }); };
 // the ball relative to the body at time t of the move: from the hold anchor a to the shooting anchor b by way of the hip pocket and the set point
 function shotPath(mv, t, a, b) {
-  const w = moveAt(mv, 'w', t), d = moveAt(mv, 'd', t), x = moveAt(mv, 'x', t), s = plScale(), h = stance.hand >= 0 ? 1 : -1;   // h: the shooting side (+1 right)
-  const rx = -Math.cos(pl.yaw) * h, rz = Math.sin(pl.yaw) * h, sd = (0.2 * d + 0.04 * w * (1 - x)) * s;   // the ball rides up the shooting side, close to the body: hip pocket, then in line with the shoulder
-  return { x: a.x + (b.x - a.x) * w + rx * sd, y: a.y + (b.y - a.y) * w - 0.3 * s * d - 0.11 * s * w * (1 - x), z: a.z + (b.z - a.z) * w + rz * sd + 0.02 * s * w * (1 - x) };
+  // The ball rides the capture's shooting hand (src/shotpose.js): the hand's path before the release, hung off the game's release point b so the
+  // release is exactly where it always was. w blends it in from the hold anchor a over the gather (hold at the chest, then up to the set point).
+  const w = moveAt(mv, 'w', t), H = P.plHeight, c = Math.cos(pl.yaw), sn = Math.sin(pl.yaw);
+  const r = shotBallRel(Math.min(1, t / Math.max(0.05, mv.marks.catapult)), stance.hand < 0), rx = r.x * H, ry = r.y * H, rz = r.z * H;
+  const q = { x: b.x + rx * c + rz * sn, y: b.y + ry, z: b.z - rx * sn + rz * c };
+  return { x: a.x + (q.x - a.x) * w, y: a.y + (q.y - a.y) * w, z: a.z + (q.z - a.z) * w };
 }
 function shotTimeline(pd) {
   const mv = pd.move || (pd.move = shotMove(pd)), p = playerBody.translation(), g = P.gravity;
@@ -229,8 +232,8 @@ function shotTimeline(pd) {
 // (0 at the start, 1 at the release or the green centre) and rel the seconds since the release (-1 before it). Null otherwise.
 function shotAnim() {
   const pd = ctl.pending, lr = ctl.lastRelease;
-  if (pd && pd.kind === 'shot' && !pd.finish) return { u: Math.min(1.6, pd.t / Math.max(0.05, shotRefTime(pd))), rel: -1, jump: !pl.grounded };
-  if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, rel: simTime - lr.t, jump: !pl.grounded };
+  if (pd && pd.kind === 'shot' && !pd.finish) { const rt = Math.max(0.05, shotRefTime(pd)); return { u: Math.min(1.6, pd.t / rt), uc: pd.t / Math.max(0.05, pd.move ? pd.move.marks.catapult : rt), rel: -1, jump: !pl.grounded }; }   // uc: the share of the way to full extension (1 where the arm is out: the release, or where the green starts)
+  if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, uc: 1, rel: simTime - lr.t, jump: !pl.grounded };
   return null;
 }
 function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) : 0.24; }
