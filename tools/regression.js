@@ -172,6 +172,23 @@ const SCRIPT = async () => {
     }
     D.recallBall(); D.sim(60, 0, 0);
   }
+  // REACH FOR THE BALL (src/reach.js): a ball dropping onto your head is caught by the hands standing, and higher
+  // up when you jump for it, instead of bouncing off the head. The teammate's hands do the same over its head.
+  if (D.reaches) {
+    D.mateSetOn(false, true); D.defSetOn(false, true);
+    for (const jump of [false, true]) {
+      D.recallBall(); D.sim(60, 0, 0); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: reach'); D.ctl.cooldown = 0;
+      const p = pos(); D.ballBody.setTranslation({ x: p.x + 0.1, y: 4.5, z: p.z }, true); D.ballBody.setLinvel({ x: 0, y: -1, z: 0 }, true); D.ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      let n = 0, y = 0; while (n < 240 && D.ctl.state === 'free') { if (jump && n === 20) D.pl.jumpBuf = 0.12; D.sim(1, 0, 0); n++; y = D.ballBody.translation().y; }
+      snap('ball onto your head, ' + (jump ? 'jumping' : 'standing') + ': ' + (D.ctl.state === 'held' ? 'caught ' + y.toFixed(2) + ' m high after ' + n + ' steps' : 'NOT CAUGHT'));
+    }
+    D.mateSetOn(true, true); D.recallBall(); D.sim(60, 0, 0); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: reach'); D.mate.cooldown = 0;
+    Object.assign(D.mate, { x: 3, z: 3, px: 3, pz: 3, wx: 3, wz: 3, wait: 50, vx: 0, vz: 0 });
+    D.ballBody.setTranslation({ x: 3.1, y: 4.5, z: 3 }, true); D.ballBody.setLinvel({ x: 0, y: -1, z: 0 }, true);
+    let m = 0; while (m < 240 && D.ctl.state === 'free') { D.sim(1, 0, 0); m++; }
+    snap('ball onto the teammate\'s head: ' + (D.ctl.state === 'mate' ? 'caught after ' + m + ' steps' : 'NOT CAUGHT'));
+    D.recallBall(); D.sim(60, 0, 0);
+  }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
 const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l => !/Physics engine ready|Page opened|Screen \d/.test(l)).join('\n');
