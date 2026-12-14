@@ -54,11 +54,15 @@ H2.f = { mate, mesh: { mateGroup, mateRing, mateHand } };
 // them) and 'help' (guarding the off-ball attacker: src/help.js). Meshes for every role, made now and hidden.
 function hideMeshes(o) { for (const k in o) if (o[k] && o[k].isObject3D) o[k].visible = false; }
 function offMeshes(colour) { const m = mateMeshes(colour, handMesh.material); hideMeshes(m); return m; }
+// The collider comes the first time the player steps on the floor (playerShow): even a disabled collider in the world
+// changes the order Rapier meets the others in, and 1v1 must play exactly as it did before 2v2 existed.
 function playerBodyAt(x, z) {
   const body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(x, FEET, z));
-  const col = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), body);
-  col.setEnabled(false);
-  return { body, col, cc: makeCC(), ph: PH, feet: FEET };
+  return { body, col: null, cc: makeCC(), ph: PH, feet: FEET };
+}
+function playerColMake(p) {
+  if (!p.col) p.col = world.createCollider(RAPIER.ColliderDesc.capsule(p.ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), p.body);
+  return p.col;
 }
 H2.o.mesh = attMeshes(H2.colour);
 H2.d.mesh = defMeshes(H2.colour, handMesh.material); hideMeshes(H2.d.mesh);
@@ -92,6 +96,7 @@ function ctxSave() {
 // A capsule of half height ph for p's body, keeping the feet where they are.
 function bodyResize(p, ph) {
   if (Math.abs(p.ph - ph) < 1e-9) return;
+  if (!p.col) { const t = p.body.translation(), y = t.y + (ph - p.ph); p.body.setTranslation({ x: t.x, y, z: t.z }, true); p.ph = ph; p.feet = ph + PR + 0.02; return; }
   const t = p.body.translation(), y = t.y + (ph - p.ph), on = p.col.isEnabled();
   world.removeCollider(p.col, false);
   p.col = world.createCollider(RAPIER.ColliderDesc.capsule(ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), p.body);
@@ -145,8 +150,8 @@ function playerShow(p) {
   if (p.f && p !== H2) { const show = on && p.role === 'off'; p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = show; if (!show) p.f.mesh.mateHand.visible = false; }
   if (p.f && p === H2 && p.role !== 'off') { p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = p.f.mesh.mateHand.visible = false; }
   if (p.f && p === H2 && p.role === 'off') { p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = P.mateOn; }
-  if (!on) { if (m) m.player.visible = m.ring.visible = m.pointer.visible = false; p.skel.g.visible = false; p.col.setEnabled(false); }
-  else if (p === A2) p.col.setEnabled(true);
+  if (!on) { if (m) m.player.visible = m.ring.visible = m.pointer.visible = false; p.skel.g.visible = false; if (p.col) p.col.setEnabled(false); }
+  else if (p === A2) playerColMake(p).setEnabled(true);
 }
 // Bind the off-ball names teammate.js runs (mate, mateBody, its meshes, rig and animation) to p.
 function offBind(p) {
@@ -160,6 +165,7 @@ function offBind(p) {
 function bindFor(att) {
   const dfn = guardOf(att), off = mateOf(att), help = guardOf(off);
   if (CTX.att === att && CTX.dfn === dfn && CTX.off === off && CTX.help === help) return;
+  for (const p of players) if (playerOn(p)) playerColMake(p);
   CTX.help = null;
   if (CTX.att !== att || CTX.dfn !== dfn) ctxBind(att, dfn);
   offBind(off);
