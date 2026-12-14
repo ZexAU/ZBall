@@ -257,6 +257,7 @@ const DEFAULTS = {
   rulesMode: 'off',     // off: free play (no rules) | half: half court, check ball at the top | full: full court, inbounds
   gameMinutes: 10,      // game clock (one period), minutes
   oppBot: true,         // rules on, 1v1: the opponent plays its own possessions as a bot (src/bot.js), and you defend them
+  oppProfile: 'hand',   // the opponent bot's decisions: 'hand' (hand-tuned defaults) or a BOT_PROFILES key (src/botprofiles.js, learned by tools/tune-bots.js)
   oppBuild: 'balanced', // the opponent's player build when it attacks (a PLAYER_PRESETS key), at the defender's height and wingspan; 'mirror': both teams identical
   shotClock: 24,        // s to get a shot off that hits the rim (0 = no shot clock)
   shotClockOreb: 14,    // s the shot clock resets to after an offensive rebound off the rim (if it shows less)
