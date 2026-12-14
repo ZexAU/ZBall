@@ -22,7 +22,7 @@ function skelBuild(H, W) {
     upper: 0.40 * arm, fore: 0.34 * arm, hand: 0.26 * arm,     // shoulder to elbow, elbow to wrist, wrist to fingertips
     shY: 0.818 * H, neckY: 0.865 * H, headY: 0.935 * H, headR: 0.062 * H,
     hipY: 0.52 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H, footLen: 0.15 * H,
-    thigh: 0.245 * H, shin: 0.245 * H - 0.04 * H + 0.005 * H  // hip to knee, knee to ankle (a touch of slack so standing legs are not locked straight)
+    thigh: 0.245 * H, shin: (0.52 - 0.04 - 0.245 + 0.005) * H   // hip to knee, knee to ankle: together 0.005 x height longer than hip to ankle, so a standing leg reaches the floor with a slight bend
   };
 }
 
