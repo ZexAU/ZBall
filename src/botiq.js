@@ -12,6 +12,7 @@
 //   noise), composure (real release timing spread, the one execution trait), contestRead, driveRead, vision (passing
 //   lanes), readLagOff / readLagDef (how late it sees the other player, on offence / defence), decisionSpeed,
 //   clock, flightRead (crash or get back), reboundPosition (where the rebound lands), scouting (sag / crowd the shooter).
+//   pace (phase 2: a per-possession tempo error, so a low one rushes some possessions and stalls others whatever the defence does),
 //   foulDiscipline (phase 2: how close it lets itself get to the other body, so how often it fouls or charges).
 //   The pre-split names shotIQ, reads and defense still work in a spec and set the components that used to share them.
 // A spec is a number (every trait that value), a preset name (IQ_LEVELS), or { overall, ...traits } to give a player
@@ -32,6 +33,7 @@ const IQ_TRAITS = {
   readLagDef: 'Defensive read lag: sees the handler\'s moves in time',
   decisionSpeed: 'Decision speed: switches to a better option quickly',
   clock: 'Clock: feels the shot clock early',
+  pace: 'Pace: reads when to push the tempo and when to set up',
   foulDiscipline: 'Foul discipline: keeps out of the other body (no blocking fouls, no charges)',
   flightRead: 'Flight read: crash or get back from the shot in the air',
   reboundPosition: 'Rebound position: goes to where the rebound will land',
@@ -101,6 +103,9 @@ class BotIQ {
   // Read delay on top of its reaction time, offence and defence.
   readLag() { return P.iqReadLag * this.g.readLagOff; }
   defLag() { return P.iqDefLag * this.g.readLagDef; }
+  // Pace: a tempo error drawn once per possession (expected points added to going for a shot, negative: sets up and
+  // waits). 0 at full pace IQ, and then no random number is drawn.
+  tempo() { const sd = P.iqPace * this.g.pace; return sd > 0 ? sd * iqGauss() : 0; }
   // Foul discipline: how much room it gives the other body (botFoulRoom, m). At 0 it gives up to P.iqFoulRoom of it away.
   foulRoom(room) { return room * (1 - P.iqFoulRoom * this.g.foulDiscipline); }
   // Shot clock: it feels the clock as if this much more time were left (low clock IQ notices late).
