@@ -1,7 +1,7 @@
 # ZBall menu spec: Play (the quick way into a game)
 
 Part of the menu spec ([menu-spec.md](menu-spec.md)); that file's principles (§4), vocabulary (§5) and validity matrix (§8)
-apply here, and a conflict is a bug in one of the two. **Draft for CJ's approval, nothing built.** Tags: **[now]** the engine
+apply here, and a conflict is a bug in one of the two. **Approved by CJ, 14 Dec 2026; nothing built yet.** The three small defaults in §10 (items 5 to 7) are adopted. Tags: **[now]** the engine
 supports it, **[engine]** needs engine work, **[later]** wanted, not scheduled.
 
 Direction (CJ, 14 Dec): Play is *the quickest and simplest way to start a game*. **Play → game mode → only the specifics
@@ -168,7 +168,7 @@ Decided:
 3. **Five levels are enough** for now, until difficulty and player builds are split further.
 4. **Local multiplayer on one PC is parked** (§3.2 stays as a design note, **[later]**, not scheduled).
 
-Still open (small):
+Adopted by default (CJ approved the spec without objecting):
 5. **Bots' default player:** Balanced for all, level is IQ only. *Recommended:* yes.
 6. **Practice straight in** with all options live in the pause menu. *Recommended:* yes.
 7. **Rematch shortcut:** a "Play again" row at the top of Play that starts the last valid setup. *Recommended:* yes.

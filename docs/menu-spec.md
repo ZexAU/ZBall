@@ -5,7 +5,7 @@ or anything a player picks before or between games must follow this document, an
 change alters a screen, an option, a default or a rule. If the code and this spec disagree, one of them is a bug: say
 which in the PR.
 
-Status of this version: **draft for CJ's approval.** Nothing here has been built. Tags used below:
+Status of this version: **approved by CJ, 14 Dec 2026.** Nothing here has been built yet; the build follows this spec. Tags used below:
 **[now]** the engine supports it today, **[engine]** needs engine work first, **[later]** wanted, not scheduled.
 
 Play flow detail: [menu-spec-play.md](menu-spec-play.md).
