@@ -99,6 +99,12 @@ function playerHandPos(pp, yaw, bp) {
   const lr = ctl.lastRelease;
   // after a dunk the hand stays on the rim, until the time is up or your fall stretches the arm past its length
   if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) { const sh = plShoulder(pp, yaw); if (Math.hypot(lr.hand.x - sh.x, lr.hand.y - sh.y, lr.hand.z - sh.z) <= plArmLen() * 1.1) return lr.hand; }
+  if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.hand && !lr.finish && ANIM.player.jref && simTime - lr.t < P.followThrough) {   // a jump shot: the hand is the capture's (src/shotpose.js)
+    const sa = shotAnim(); if (sa) {
+      const J = shotRefJ(shotClockMap(1, sa.rel, shotRem0(lr)), stance.hand < 0), p = shotPalm(J, stance.hand < 0 ? 'L' : 'R'), H = P.plHeight, c = Math.cos(yaw), sn = Math.sin(yaw), fy = pp.y - PLFEET;
+      return { x: pp.x + p.x * H * c + p.z * H * sn, y: fy + p.y * H, z: pp.z - p.x * H * sn + p.z * H * c };
+    }
+  }
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.hand && simTime - lr.t < P.followThrough) {
     // FOLLOW-THROUGH: the hand chases the ball out along its launch line (followReach in followPush seconds),
     // then the wrist snaps over and down (followSnap) and holds there until followThrough is up. Rides with your body.

@@ -723,6 +723,10 @@ still travelling up and forward at the release (end slopes above 0), so the ball
 eased carry arrived at the top at 80% of the jump and hovered for the last fifth; that hover is gone. The release point and time
 are unchanged (weights are 1 at `tA`), so the contest, make roll and shot velocity see the same numbers.
 
+**The jump shot in the air is driven by motion capture** (`docs/mocap-pipeline.md`): `src/shotref.js` (generated) and `src/shotpose.js`. From take-off to the end of the clip the hips, torso, head, legs, guide arm and every elbow, wrist and hand
+direction come from the capture (`animShotRef` in `src/anim.js`), the ball rides the capture's shooting hand (`shotPath`), and `npm run check:shotref` compares every drawn joint to it. The paragraphs below still describe the shot's
+events, the free throw and the set shot; where they describe the jump shot's legs and arms, the capture now decides (the old leg and guide-hand code runs only on the floor).
+
 **The jump shot** (`shotMove` in `src/shooting.js`, `pd.move`, free throws too) follows how a shooter moves: legs, then core, then arm, then wrist.
 Named events on the move (`moveMark`): `dip` (ball at its lowest, in the hip pocket), `set` (set point: ball above the forehead, elbow under it),
 `catapult` (elbow fully extended, wrist snapped; the ball is at the shooting anchor), `release` (the ball lets go).
@@ -757,7 +761,7 @@ hip min 151 / release 178, elbow min 58 / max 161 / release 135, shoulder min 30
 Also read: Okazaki and Rodacki 2012, *J Sports Sci Med* 11(2) 231-237 (release height 2.46 / 2.38 / 2.33 m at 2.8 / 4.6 / 6.4 m).
 
 What the rig cannot do, and where we differ on purpose:
-- **No wrist joint.** The hand is a straight extension of the forearm, so the wrist cock and snap (lab: wrist 143 to 217) are not drawn and not checked. The "flick" is the forearm and hand speeding up along the catapult.
+- **The wrist** is a hinge (PR 221) and, for the captured jump shot, a full three-axis hand direction (`whand`).
 - **Jump height and release point are gameplay values** (`jumpSpeed` gives about 1 m, the lab shows 0.37 m; the release anchor is a full reach), so the release elbow is checked against a wider band than the lab's 135 and release height is not checked.
 - **The dip is short.** The jump starts on the press, so the load is drawn over the first 0.14 s of the jump, not before it (a longer visible load would delay the release).
 - **Set-point ball placement** has no published number; the ball range is a coaching standard (above the forehead on the shooting side, elbow under the ball) and the tolerance is mine.

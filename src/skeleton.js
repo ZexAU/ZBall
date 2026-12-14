@@ -72,7 +72,7 @@ function skelPose(f) {
   const tFwd = turn(tYaw, 0, 0, 1), tRight = turn(tYaw, 1, 0, 0);
   const tUp = vadd(vadd(vmul(_v(0, 1, 0), Math.cos(pitch) * Math.cos(roll)), vmul(tFwd, Math.sin(pitch))), vmul(tRight, Math.sin(roll)));
   const chest = vadd(pelvis, vmul(tUp, spine)), neck = vadd(pelvis, vmul(tUp, k.neckY - k.hipY));
-  const head = vadd(neck, vmul(tUp, k.headY - k.neckY));
+  const hp = A.headPitch || 0, head = vadd(neck, vmul(hp ? vadd(vmul(tUp, Math.cos(hp)), vmul(tFwd, Math.sin(hp))) : tUp, k.headY - k.neckY));   // headPitch (a shot's reference): the head tilts from the torso's up toward the front
   const J = { pelvis, chest, neck, head };
   const hFwd = turn(tYaw + (A.headYaw || 0), 0, 0, 1);
   J.nose = vadd(head, vadd(vmul(hFwd, k.headR * 0.95), _v(0, -0.15 * k.headR, 0)));
@@ -118,7 +118,10 @@ function skelPose(f) {
     J['tip' + n] = vadd(arm.mid, vmul(u, k.fore + k.hand));
     // THE WRIST: with a flex angle (radians, + = flexed: the fingers turn toward the front, - = cocked back) the hand hinges at the wrist in the plane of
     // the forearm and the facing, and the palm stays on the target: the arm is solved to the wrist, a hand's half-length back along the hand.
-    if (A['wflex' + n] != null) {
+    if (A['whand' + n]) {   // THE HAND DIRECTION, given outright (a unit vector in the character's local frame): the palm stays on the target, the hand points that way (a full 3-axis wrist, used by a motion-capture move)
+      const wh = A['whand' + n], hd = vnorm(dirW(-wh.x, wh.y, wh.z)), Wt = vsub(T, vmul(hd, k.hand * 0.5)); arm = ik2(S, Wt, k.upper, k.fore, pole);
+      J['elbow' + n] = arm.mid; J['wrist' + n] = arm.end; J['palm' + n] = vadd(arm.end, vmul(hd, k.hand * 0.5)); J['tip' + n] = vadd(arm.end, vmul(hd, k.hand));
+    } else if (A['wflex' + n] != null) {
       const fx = A['wflex' + n], handDir = (el, wr) => { const f1 = vnorm(vsub(wr, el)), nv = vnorm(vsub(tFwd, vmul(f1, vdot(tFwd, f1)))); return vadd(vmul(f1, Math.cos(fx)), vmul(nv, Math.sin(fx))); };
       let hd = handDir(arm.mid, arm.end);
       for (let i = 0; i < 3; i++) { const Wt = vsub(T, vmul(hd, k.hand * 0.5)); arm = ik2(S, Wt, k.upper, k.fore, pole); hd = handDir(arm.mid, arm.end); }
