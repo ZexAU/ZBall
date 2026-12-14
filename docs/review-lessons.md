@@ -17,6 +17,7 @@ freeze frames I couldn't tell a whole lot except the very obvious").
 | Bots | 3s at tip-off | share of possessions with a shot in the first seconds, against league | none yet (`docs/tooling-review.md` item 5) |
 | Bots | Chase a ball they cannot reach | never move toward a loose ball with an intercept time over the bot's own | none yet (`docs/tooling-review.md` item 6) |
 | Blocks | Always deflect the same way | direction spread of deflections is not a point mass | `tools/block-study.js` (manual), no gate |
+| Run animation | Arms swing like karate chops in the stride gait (PR 215); shelved, classic walk restored | arm swing comes from a capture or reference, not an invented rule; look at the sheet (`npm run sheet`) of a run before merging | `check:pose` (generic only), eyes: `npm run sheet` |
 | Menus | Built before a spec: incoherent | the spec is approved first; `check:menu` guards it | `check:menu` |
 
 ## How a deviation gets explained
