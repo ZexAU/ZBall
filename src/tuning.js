@@ -177,15 +177,13 @@ const DEFAULTS = {
   dunkStandoff: 0.45,   // m from the rim centre your body stops at the top of a dunk: chest to the front of the rim, so the hand gets over it (finishHandOverRim)
   layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
   layupReachFwd: 0.3,   // m in front of your body the layup leaves your hand
-  dunkClear: 0.15,      // m above the rim your fingertips must reach for a clean dunk
+  dunkClear: 0.18,      // m above the rim your fingertips must reach for a clean dunk. A ball under the palm needs 0.21 to sit over the front of the rim; the slam (dunkSlamSpeed) forces it over from a little lower (CJ, 14 Dec: about 18)
   dunkLayupBand: 0,     // m: a dunk short by less than this becomes a layup (0 = never: a short dunk stays a dunk)
   dunkOpen: 0.97,       // make chance of a clean, open dunk by a competent dunker
   dunkShortLogit: -18,  // log-odds lost per metre short of a clean dunk (5 cm: 93%, 15 cm: 68%, 30 cm: 13%)
   dunkContest: 0.8,     // share of the jump-shot contest effect a dunk feels
   dunkStuffAt: 0.45,    // a missed dunk with a contest this high or more is stuffed; lower ones rim out
   dunkSlamSpeed: 7,     // m/s the ball is thrown down through the rim
-  dunkApexLag: 0.08,    // s after the top of the jump that the dunk's hand is over the rim and the slam starts (the body hangs at the top; the ball only clears the front of the rim once the body is up)
-  dunkSlideSpeed: 6,    // m/s the dunk's ball may close on the rim at, once it has been held out over the front tube until it was high enough
   dunkSlamTime: 0.07,   // s the shortest slam: the ball goes from the top of your reach down into the rim, arriving at dunkSlamSpeed
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)

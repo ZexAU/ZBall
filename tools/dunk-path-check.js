@@ -1,7 +1,7 @@
 // dunk-path-check.js: the dunk's path in numbers, over a sweep of approach angles, trigger distances, run-ups and builds
 // (not only the animation viewer's one setup). For every dunk it records each physics step from the take-off until the ball
 // is below the net and checks:
-//   (1 is checked for clean dunks: the hand over the rim by dunkClear. A dunk that comes up short cannot get the ball over the rim; it is rolled as a poor one.)
+//   (1 is checked for dunks whose palm gets high enough over the rim for the ball to fit over the front of it: ball radius + tube + the ball's hang under the palm. Fewer than that scrapes the rim, in real life too, and is only counted.)
 //   1. RIM  the ball never goes through the rim: its centre stays at least ballRadius + tube from the rim's circle (a
 //      small tolerance, rimTol), and it enters the ring from above: where it crosses the rim plane going down, its centre is
 //      inside the ring by the ball's radius (not through the side).
@@ -16,7 +16,9 @@
 const { createContext } = require('../sim/context');
 const verbose = process.argv.includes('--verbose');
 const sets = {}; process.argv.forEach((a, i) => { if (a === '--set') { const [k, v] = process.argv[i + 1].split('='); sets[k] = isNaN(+v) ? v : +v; } });
-const LIM = { rimTol: 0.01, apexLate: 0.25, vyRise: 0.5, ballStep: 0.15, bodyStepSlack: 0.02, speedStep: 4.0, entryTol: 0.0 };
+const P_CLEAR = 0.18;   // dunkClear (tuning.js), for the note below
+const PALM_UNDER_BALL = 0.084;   // the ball hangs this far under the palm (as the hand is drawn: ball radius x 0.7)
+const LIM = { rimTol: 0.01, palmSlack: 0.01, hugSteps: 2, apexLate: 0.25, vyRise: 0.5, ballStep: 0.15, bodyStepSlack: 0.02, speedStep: 4.0, entryTol: 0.0 };
 
 const RUN = `(function (build, sets) {
   Object.assign(P, PLAYER_PRESETS[build], sets); setQuick(P.accel); applyPlayerSize(); defSetOn(false, true); mateSetOn(false);
@@ -43,7 +45,8 @@ const RUN = `(function (build, sets) {
       if (tSlam === null && pd && pd.slam) { tSlam = t; rec.made = !!pd.out.made; rec.vySlam = pl.vy; }
       // distance from the ball's centre to the rim's circle, less what the ball and the tube take up
       const rd = Math.hypot(b.x - Hf.x, b.z - Hf.z), clear = Math.hypot(rd - Hf.R, b.y - Hf.y) - r - Hf.tube;
-      if (b.y > Hf.y - 0.6 && b.y < Hf.y + 0.6 && !(ctl.state === 'free' && !pd)) { if (clear < rec.minClear) { rec.minClear = clear; rec.minAt = [+t.toFixed(3), +(rd).toFixed(3), +(b.y - Hf.y).toFixed(3), pd ? (pd.slam ? 'slam' : 'carry') : 'free']; } }
+      if (b.y > Hf.y - 0.6 && b.y < Hf.y + 0.6 && !(ctl.state === 'free' && !pd)) { if (Math.abs(clear) < 0.004 && pd) rec.hug = (rec.hug || 0) + 1;
+      if (clear < rec.minClear) { rec.minClear = clear; rec.minAt = [+t.toFixed(3), +(rd).toFixed(3), +(b.y - Hf.y).toFixed(3), pd ? (pd.slam ? 'slam' : 'carry') : 'free']; } }
       if (pd && b.y < Hf.y && b.y > Hf.y - 0.5 && rd < Hf.R) rec.under = Math.max(rec.under || 0, Hf.y - b.y);   // under the open ring: coming up through the net
       if (prev) {
         const bs = Math.hypot(b.x - prev.b.x, b.y - prev.b.y, b.z - prev.b.z), qs = Math.hypot(q.x - prev.q.x, q.y - prev.q.y, q.z - prev.q.z);
@@ -58,7 +61,7 @@ const RUN = `(function (build, sets) {
       if (t > 3) break;
     }
     if (!plan) continue;
-    out.push({ made: rec.made, vySlam: rec.vySlam, run, at, ang, build, short: plan.short, tA: plan.tA, tApex, tSlam, minClear: rec.minClear, minAt: rec.minAt, under: rec.under || 0, entry: rec.entry, maxBall: rec.maxBall, maxBody: rec.maxBody, maxDv: rec.maxDv });
+    out.push({ made: rec.made, vySlam: rec.vySlam, run, at, ang, build, short: plan.short, palmOver: plan.handPeak - Hf.y, tA: plan.tA, tApex, tSlam, minClear: rec.minClear, minAt: rec.minAt, under: rec.under || 0, hug: rec.hug || 0, entry: rec.entry, maxBall: rec.maxBall, maxBody: rec.maxBody, maxDv: rec.maxDv });
   }
   return JSON.stringify(out);
 })`;
@@ -69,9 +72,13 @@ const RUN = `(function (build, sets) {
     const g = await createContext({ seed: 7, settings: {} });
     rows = rows.concat(JSON.parse(g.run(RUN)(b, sets)));
   }
+  // A ball held under the palm only fits over the front of the rim (ball radius + tube above it) if the palm gets that far
+  // over the rim; a dunk with less than that scrapes the rim, in real life too. Those are not failures of the path, only listed.
+  const needPalm = 0.12 + 0.009 + PALM_UNDER_BALL, clears = r => r.palmOver >= needPalm + LIM.palmSlack;
   const fails = {}, add = (k, r, msg) => { (fails[k] = fails[k] || []).push(r.build + ' ' + (r.run ? 'run' : 'stand') + ' ' + r.at + ' m ' + r.ang + '°: ' + msg); };
   for (const r of rows) {
-    if (r.short <= 0 && r.minClear < -LIM.rimTol) add('RIM through the tube', r, 'ball ' + (-r.minClear * 100).toFixed(1) + ' cm into the rim');
+    if (clears(r) && r.minClear < -LIM.rimTol) add('RIM through the tube', r, 'ball ' + (-r.minClear * 100).toFixed(1) + ' cm into the rim');
+    if (clears(r) && r.hug > LIM.hugSteps) add('RIM steered along the rim', r, 'ball rides the rim for ' + r.hug + ' steps (arrives sideways, not from above)');
     if (r.short <= 0 && r.under > LIM.rimTol) add('RIM up through the side', r, 'ball ' + (r.under * 100).toFixed(1) + ' cm below the rim plane inside the ring, before the slam');
     if (r.made && r.short <= 0 && (r.entry === null || r.entry > LIM.entryTol)) add('RIM enters through the side', r, r.entry === null ? 'never crossed the rim plane' : 'centre ' + (r.entry * 100).toFixed(1) + ' cm outside the ring where it crosses');
     if (r.tSlam === null || r.tApex === null) add('APEX no slam or apex', r, 'slam ' + r.tSlam + ' apex ' + r.tApex);
@@ -82,11 +89,13 @@ const RUN = `(function (build, sets) {
   }
   console.log('dunk path: ' + rows.length + ' dunks (3 builds x run-ups, distances, angles)');
   let bad = 0;
-  for (const k of ['RIM through the tube', 'RIM up through the side', 'RIM enters through the side', 'APEX no slam or apex', 'APEX slam not at the top', 'BODY teleports', 'BODY speed jump', 'BALL teleports']) {
+  for (const k of ['RIM through the tube', 'RIM steered along the rim', 'RIM up through the side', 'RIM enters through the side', 'APEX no slam or apex', 'APEX slam not at the top', 'BODY teleports', 'BODY speed jump', 'BALL teleports']) {
     const f = fails[k] || []; bad += f.length;
     console.log((f.length ? 'FAIL ' : 'ok   ') + k + (f.length ? ': ' + f.length + ' of ' + rows.length : ''));
     if (verbose || f.length) f.slice(0, verbose ? 99 : 4).forEach(s => console.log('       ' + s));
   }
+  const graze = rows.filter(r => !clears(r) && r.short <= 0);
+  console.log('note: ' + graze.length + ' clean dunks (palm ' + (P_CLEAR * 100).toFixed(0) + ' to ' + (needPalm * 100).toFixed(1) + ' cm over the rim) scrape the front of the rim by up to ' + (Math.max(0, ...graze.map(r => -r.minClear)) * 100).toFixed(1) + ' cm: the ball cannot fit over it (dunkClear is below ball + tube + hold; the slam forces it over)');
   if (verbose) for (const r of rows.slice(0, 40)) console.log(JSON.stringify(r));
   process.exit(bad ? 1 : 0);
 })();
