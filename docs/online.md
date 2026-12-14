@@ -1,7 +1,16 @@
 # Online play with a friend
 
-You host, and a friend on another PC plays as your teammate. Whoever has the ball is the full ball handler: dribble,
-shoot, finish and pass as usual. You are dark blue, your friend light blue, and the defender plays as usual.
+You host, and a friend on another PC plays with you or against you. The host picks which in the online panel, under
+**Your friend plays**:
+
+- **Teammate**: your friend is your teammate. Whoever has the ball is the full ball handler: dribble, shoot, finish
+  and pass as usual. You are dark blue, your friend light blue, and the defender plays as usual.
+- **Against you (red)**: your friend is the red player, 1v1. They guard you when you have the ball, and attack when
+  red has it, with the same controls you have: dribble, shoot, finish, contest, poke. It needs a game, so it starts
+  half court unless you picked full court. The teammate goes off. Pick Teammate again, or leave, and your settings
+  come back.
+
+You can switch between the two while connected.
 
 ## What each of you does
 
@@ -38,6 +47,12 @@ It loads three.js, Rapier, lil-gui and PeerJS from the CDN, so it needs the inte
 
 ## How it works
 
+- **Versus** (`net.mode`). Every player has their own body and controller (`src/players.js`). The red player's
+  controller is `'remote'`: each frame the host reads the friend's pad (`netRemotePad`) for red, attacking or
+  defending. Nothing swaps. Each snapshot carries who has the ball (`roles.pl`), and the friend's copy binds the
+  same matchup, so both screens draw red on red's own body. Shot timing works as it does for a teammate (the
+  friend's own hold time).
+
 - **Swapping bodies.** The game has one full ball handler body (the player) and a simpler teammate body that moves,
   catches and passes. When the teammate catches the ball online, the two bodies swap places: the catcher goes onto
   the player body with the ball, the other human onto the teammate body where the passer stood, and the colours swap
@@ -54,6 +69,8 @@ It loads three.js, Rapier, lil-gui and PeerJS from the CDN, so it needs the inte
   sim are bit for bit the same (`npm run check`).
 - **Test**: `npm run check:online` opens two tabs of one headless browser, joins them over a BroadcastChannel (no
   internet). The friend walks the teammate, gets a pass (bodies swap), dribbles, passes back, gets it again and shoots.
+  Then versus: the friend moves red on defence, gets red the ball, dribbles and shoots, and the host goes back to
+  teammates.
 
 ## Next steps
 
