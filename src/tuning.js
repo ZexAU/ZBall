@@ -155,8 +155,8 @@ const DEFAULTS = {
   dunkShortLogit: -18,  // log-odds lost per metre short of a clean dunk (5 cm: 93%, 15 cm: 68%, 30 cm: 13%)
   dunkContest: 0.8,     // share of the jump-shot contest effect a dunk feels
   dunkStuffAt: 0.45,    // a missed dunk with a contest this high or more is stuffed; lower ones rim out
-  dunkSlamSpeed: 5,     // m/s the ball is thrown down through the rim
-  dunkSlamTime: 0.07,   // s the last push takes, from over the rim to where the ball is let go
+  dunkSlamSpeed: 7,     // m/s the ball is thrown down through the rim
+  dunkSlamTime: 0.07,   // s the shortest slam: the ball goes from the top of your reach down into the rim, arriving at dunkSlamSpeed
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
   dunkHang: 0.3,        // s your hand stays on the rim after a dunk

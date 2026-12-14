@@ -17,10 +17,10 @@
      pelvis {x,y,z}         hip centre
      hipYaw                 pelvis twist about +y (positive turns the front toward +x, the left)
      torsoPitch             lean forward (+) or back (-) from the hips
-     torsoRoll              side lean: positive tips the top of the torso toward +x (the left)
+     torsoRoll              side lean: positive tips the top of the torso to the character's RIGHT (-x), as skeleton.js reads it
      torsoYaw               chest twist against the hips, same sign as hipYaw
      headYaw                head turn against the chest, same sign as hipYaw
-     footL, footR {x,y,z}   ankle targets; y = ankle height when planted
+     footL, footR {x,y,z}   foot targets under the ankle: y = 0 when planted (the skeleton adds its ankle height)
      kneeL, kneeR {x,y,z}   knee pole hints (where the knee points)
      handL, handR {x,y,z}   wrist targets for the default arm pose; the reach (handTargets) and the ball hand override them
      handWL, handWR         0..1 how much the pose wants its own hand target (1 = use it)
@@ -133,10 +133,10 @@ function animStep(who, d, dt) {
   const stepLen = Math.max(0.25, (0.45 + 0.24 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);
   if (d.grounded) S.phase = (S.phase + sp * dt / (2 * stepLen)) % 1;
   const duty = animLerp(animLerp(0.62, 0.24, animSmooth(1.8, 6.5, sp)), 0.5, S.slide);   // share of a cycle each foot is down
-  const A = Math.min(stepLen * duty, (S.slide > 0.5 ? 0.11 : 0.26) * H) * k;   // half the planted foot's travel
+  const A = Math.min(stepLen * duty, (S.slide > 0.5 ? 0.11 : 0.19) * H) * k;   // half the planted foot's travel
   const lift = (0.04 + 0.035 * Math.min(sp, 7)) * sc * (1 - 0.6 * S.slide) * k;
   const width = animLerp(0.07, 0.16, Math.max(S.crouch, S.slide)) * H * (1 - 0.25 * k * (1 - S.slide));   // feet narrow when running
-  const ankle = 0.065 * H;
+  const ankle = 0;
   const foot = (side, off) => {   // side +1 left, -1 right
     const ph = (S.phase + off) % 1;
     let along, up;
@@ -163,6 +163,15 @@ function animStep(who, d, dt) {
   const crouchDrop = 0.075 * H * S.crouch + 0.02 * H * k * (1 - S.slide);   // a running body sits a touch lower too
   const air = S.air ? 0.015 * H : 0;
   P0.pelvis = v3(0, hipH - crouchDrop - landDip * sc - shotDip * sc + bob + air, 0.01 * H);
+  // LEG REACH: a planted foot far out in front or behind pulls the hips down so the leg can still touch it
+  // (the skeleton's own leg lengths when it is loaded). This is where most of a running body's dip comes from.
+  { const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
+    const L = (kb.thigh + kb.shin) * 0.97;
+    for (const [f, side] of [[fL, 1], [fR, -1]]) {
+      if (f.y > 0.02 * H || S.air) continue;
+      const hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz;
+      P0.pelvis.y = Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2)));
+    } }
   P0.hipYaw = -0.16 * k * (1 - S.slide) * Math.cos(2 * Math.PI * S.phase);   // the hip of the leading leg swings forward with it
 
   // TORSO: lean into speed and acceleration, back on a backpedal, upright-ish in a stance, bank into turns
@@ -171,7 +180,7 @@ function animStep(who, d, dt) {
   S.lean = animDamp(S.lean, animClamp(leanT, -0.35, 0.6), 10, dt);
   const rollT = AP.animLean * animClamp(S.ax * 0.02, -0.22, 0.22);   // sideways acceleration (a turn) tips the body into it
   S.roll = animDamp(S.roll, rollT, 8, dt);
-  P0.torsoPitch = S.lean; P0.torsoRoll = S.roll; P0.torsoYaw = -0.7 * P0.hipYaw;
+  P0.torsoPitch = S.lean; P0.torsoRoll = -S.roll;   // S.roll is + to the left; the pose's roll is + to the right P0.torsoYaw = -0.7 * P0.hipYaw;
 
   // ARMS: shoulders at 0.82 H, a swing that counters the legs, elbows bent more the faster you go
   const sh = 0.82 * H, swing = AP.animSwing * k * (0.1 + 0.035 * Math.min(sp, 8)) * sc * (1 - 0.8 * S.slide);
