@@ -57,6 +57,16 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   if (/join a friend/i.test(t)) fail('the main menu still has "Join a friend\'s game"');
   if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Join a game'))) fail('Multiplayer lacks Host a game or Join a game');
   if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
+  // the pause menus, one per context (spec 7.9)
+  const PAUSE = { quick: 'Resume|Restart game|Game setup|My Player|Stats|Settings|Tools|Quit to main menu', practice: 'Resume|Teammate|Defender|Defender build|Jumps at shots|Reset ball|Reset score|My Player|Stats|Settings|Tools|Quit to main menu',
+    watch: 'Resume|Watch speed|Live stats|Watch setup|Settings|Tools|Back to main menu', host: 'Resume|My Player|Settings|Tools|Leave game', guest: 'Settings' };
+  for (const [ctx, want] of Object.entries(PAUSE)) {
+    const got = (await page.evaluate(c => window.__menu.pause(c), ctx)).join('|');
+    if (got !== want) fail('pause menu ' + ctx + ': ' + got + ' (expected ' + want + ')');
+    if (ctx !== 'host' && ctx !== 'guest' && /friend|online|lobby/i.test(got)) fail('pause menu ' + ctx + ' mentions online');
+    if ((ctx === 'quick' || ctx === 'practice') && /watch/i.test(got)) fail('pause menu ' + ctx + ' mentions watching');
+  }
+  console.log('ok   pause menus: ' + Object.keys(PAUSE).join(', '));
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
   console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');

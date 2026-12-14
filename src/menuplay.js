@@ -30,7 +30,7 @@ const LEVEL_KEYS = Object.keys(IQ_LEVELS);
 const pips = k => { const i = LEVEL_KEYS.indexOf(k); return i < 0 ? '' : '●'.repeat(i + 1) + '○'.repeat(LEVEL_KEYS.length - i - 1); };
 
 // The boxes and buttons for the current setup, as plain data. The screen draws this; `npm run check:menu` reads it.
-function sideModel(watching, d) {
+function sideModel(watching, d, applying) {
   const ctx = setupCtx(), here = slotsOf(ctx, setupSize()), seated = !!setup.seated;
   const boxes = here.map(s => {
     const occ = setup.slots[s], human = occ === 'you' && !watching && seated;
@@ -41,11 +41,11 @@ function sideModel(watching, d) {
   if (watching && menuOn('teamSize')) pills.push({ id: 'size', label: 'Team size', val: setup.format });
   if (menuOn('speed')) pills.push({ id: 'speed', label: 'Speed', val: setup.speed + 'x' });
   if (menuOn('rules')) pills.push({ id: 'rules', label: 'Rules', val: courtName() });
-  return { ctx, size: setupSize(), boxes, pills, roster: !watching && menuOn('myPlayer'), start: watching ? 'Start watching' : 'Start game', token: !watching };
+  return { ctx, size: setupSize(), boxes, pills, roster: !watching && menuOn('myPlayer'), start: applying ? 'Apply and restart' : watching ? 'Start watching' : 'Start game', token: !watching };
 }
 
 // THE SCREEN. mode: 'quick' | 'watch'. Returns the custom-screen object the menu drives (see gameMenu in src/menu.js).
-function sideScreen(mode) {
+function sideScreen(mode, applying) {
   return () => {
     const watching = mode === 'watch';
     setup.type = watching ? 'watch' : 'versus'; setupFix();
@@ -54,7 +54,7 @@ function sideScreen(mode) {
     const d = { level: IQ_LEVELS[iqLevelOf(P.oppIQ)] ? iqLevelOf(P.oppIQ) : 'allstar', style: P.oppProfile, build: P.defPreset, player: rosterNow() };
     const S = { r: 0, c: 0, tok: { side: 'c', idx: 0 }, panel: null };
     let redraw = () => {};
-    const model = () => sideModel(watching, d);
+    const model = () => sideModel(watching, d, applying);
     const grid = () => { const m = model(), rows = []; for (let i = 0; i < (m.size === 2 ? 2 : 1); i++) rows.push([m.boxes.find(b => b.slot === 'b' + (i + 1)), m.boxes.find(b => b.slot === 'r' + (i + 1))].filter(Boolean).map(b => ({ box: b })));
       rows.push([...m.pills.map(p => ({ pill: p })), { start: true }]); return rows; };
     const clamp = () => { const g = grid(); S.r = Math.max(0, Math.min(g.length - 1, S.r)); S.c = Math.max(0, Math.min(g[S.r].length - 1, S.c)); return g[S.r][S.c]; };
@@ -197,18 +197,19 @@ function playAgain() {
   setup.type = l.type === 'watch' ? 'watch' : 'versus'; setup.format = l.format; setup.seated = true; setupFix(); setupStart();
 }
 const playHubRows = () => [
-  ...(setup.last && setup.last.type !== 'watch' && (setup.last.type === 'free' || setup.seated) ? [{ label: 'Play again', val: () => lastText() + '  ›', action: playAgain, desc: () => 'Start the same game as last time: ' + lastText() + '.' }] : []),
+  ...(setup.last && setup.last.type !== 'watch' && (setup.last.type === 'free' || setup.seated) ? [{ label: 'Play again', val: () => lastText() + '  ›', action: playAgain }] : []),
   { label: 'Quick Game', val: () => '›', name: 'Quick Game', head: 'Play  ›  Quick Game', sub: () => [
-    { label: '1v1', val: () => 'You vs a bot  ›', focus: setup.format === '1v1', custom: sideScreen('quick'), pre: () => { setup.format = '1v1'; }, name: '1v1', head: 'Play  ›  1v1', desc: () => 'One on one, the rules on. Pick your side, then Start.' },
-    { label: '2v2', val: () => 'You, a teammate and two bots  ›', focus: setup.format === '2v2', custom: sideScreen('quick'), pre: () => { setup.format = '2v2'; }, name: '2v2', head: 'Play  ›  2v2', desc: () => 'Two a side: you, a bot teammate, and two red bots.' },
-  ], desc: () => 'A real game against bots: score, clocks and fouls. 1v1 or 2v2.' },
-  { label: 'Practice', val: () => '›', action: practiceStart, desc: () => 'Straight in: free play, no clock. The teammate and the defender are in the pause menu.' },
+    { label: '1v1', val: () => 'You vs a bot  ›', focus: setup.format === '1v1', custom: sideScreen('quick'), pre: () => { setup.format = '1v1'; }, name: '1v1', head: 'Play  ›  1v1' },
+    { label: '2v2', val: () => 'You, a teammate and two bots  ›', focus: setup.format === '2v2', custom: sideScreen('quick'), pre: () => { setup.format = '2v2'; }, name: '2v2', head: 'Play  ›  2v2' },
+  ] },
+  { label: 'Practice', val: () => '›', action: practiceStart },
 ];
-const watchRow = () => ({ label: 'Watch Bots', val: () => '›', custom: sideScreen('watch'), name: 'Watch Bots', head: 'Watch Bots', desc: () => 'Sit back: bots play every player and the camera follows the ball. Edit the bots, then start.' });
+const watchRow = () => ({ label: 'Watch Bots', val: () => '›', custom: sideScreen('watch'), name: 'Watch Bots', head: 'Watch Bots' });
 
 // Test hook for `npm run check:menu` (tools/menu-test.js): the model of each screen as plain data.
 if (typeof window !== 'undefined') window.__menu = {
   setup,
+  pause: ctx => PAUSE_ROWS[ctx]().map(r => r.label),
   model(type, format) {
     setup.type = type; setup.format = format; setup.seated = type !== 'watch'; setupFix();
     const d = { level: 'allstar', style: 'hand', build: P.defPreset, player: rosterNow() };

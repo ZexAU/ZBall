@@ -448,6 +448,7 @@ Not part of this PR. Suggested order so the rework is one coherent thread, not f
 6. Background game and Watch live shortcut (small; Watch mode exists today, and this moves it out of Play first).
 
 ## Change log
+- 2026-12-14 (build, PR 3): pause menus per context built. Deviations: Stats row added to the offline pause menus (spec 7.8 says Stats is on Main and in the pause menu); the online host has no Back to lobby or Lobby rows until the lobby exists; the guest menu waits for the online pause PR.
 - 2026-12-14 (CJ): style rule M10: no footer legend, no Back row, no redundant headers.
 - 2026-12-14 (later): Watch Bots moved out of Play into its own entry; background bot game behind the main menu with a Watch live shortcut (§7.0, M9, R11, audit #21, Q9).
 - 2026-12-14: first draft (audit, research, model, screens, validity matrix).
