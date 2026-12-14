@@ -149,8 +149,7 @@ add(fD, 'lobSpeed', 0, 12, 0.1, 'Lob forward', 'Forward speed on a lob (m/s).');
 add(fD, 'lobLift', 0, 14, 0.1, 'Lob height', 'Upward speed on a lob (m/s).');
 add(fD, 'lobBackspin', 0, 60, 0.5, 'Lob backspin', 'Backspin on a lob (rad/s).');
 const fS = gui.addFolder('Shooting');
-fS.add(P, 'shotMode', { 'Stick (right stick jumps and shoots)': 'stick', 'Split (Cross jumps, stick shoots)': 'split' }).name('Shot mode').onFinishChange(v => { log('TUNE', 'Shot mode: ' + v); updateModeNote(); save(); }).domElement.title = 'Stick: one input. Split: jump with Cross and release the shot yourself, set shot on the ground, jump shot in the air.';
-updateModeNote();
+fS.add(P, 'shotMode', { 'Stick (right stick jumps and shoots)': 'stick', 'Split (Cross jumps, stick shoots)': 'split' }).name('Shot mode').onFinishChange(v => { log('TUNE', 'Shot mode: ' + v); save(); }).domElement.title = 'Stick: one input. Split: jump with Cross and release the shot yourself, set shot on the ground, jump shot in the air.';
 add(fS, 'meterFill', 0.2, 1.5, 0.01, 'Meter fill time (s)', 'How long the shot meter takes to fill while the right stick is held. It auto-releases when full.');
 add(fS, 'meterGreenAt', 0.2, 1, 0.01, 'Green zone position', 'Centre of the green zone, as a share of the meter.');
 add(fS, 'meterGreenSize', 0.02, 0.5, 0.01, 'Green zone size', 'Width of the green zone, as a share of the meter.');
@@ -330,6 +329,7 @@ add(fFo, 'foulTouch', 0, 0.2, 0.005, 'Touching gap (m)', 'Bodies closer than two
 add(fFo, 'foulMinClose', 0, 5, 0.05, 'Foul contact speed (m/s)', 'How fast the two bodies must be closing when they touch for a foul. Slower contact is incidental and play goes on.');
 add(fFo, 'foulSetTime', 0, 1.5, 0.01, 'Defender set time (s)', 'How long the defender must hold a legal guarding position (on the floor, facing you, not moving into you, outside the restricted area) before contact to draw a charge. Otherwise it is a blocking foul.');
 add(fFo, 'foulSetSpeed', 0, 3, 0.05, 'Set defender speed toward you (m/s)', 'A set defender may slide sideways or back off at any speed, but moving toward you faster than this is not a legal position.');
+add(fFo, 'foulJumpSpeed', 0, 3, 0.05, 'Verticality: jump toward you (m/s)', 'A defender in the air keeps a legal position (verticality) if it carries no faster than this toward you. The block jump lunges up to 1 m/s.');
 add(fFo, 'foulFaceAngle', 10, 180, 1, 'Set defender facing (°)', 'A set defender must face you within this angle.');
 add(fFo, 'defAvoidGap', 0, 1, 0.01, 'Defender runs round you by (m)', 'With fouls on, a defender whose path goes through a body heads for a point this far clear of it instead of running into it.');
 add(fFo, 'botFoulRoom', 0, 3, 0.05, 'Bots give room within (m)', 'With fouls on, a bot never moves into the other player once this close: on defence it slides and gives ground, with the ball it slides by instead of running into the defender.');
