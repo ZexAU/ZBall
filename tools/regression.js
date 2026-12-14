@@ -189,6 +189,41 @@ const SCRIPT = async () => {
     snap('ball onto the teammate\'s head: ' + (D.ctl.state === 'mate' ? 'caught after ' + m + ' steps' : 'NOT CAUGHT'));
     D.recallBall(); D.sim(60, 0, 0);
   }
+  // AUTOMATIC HAND CHANGES: how you move picks how the ball changes hands (autoMoves). Turning around in the open goes
+  // through the legs, a sprint cut goes behind the back, turning your back square to a close defender is a body turn,
+  // and the ball handling rating changes the speed kept and how long a poke needs while a crossover is out in front.
+  if (D.P.autoMoves !== undefined) {
+    const snapH = tag => { snap(tag); out[out.length - 1] += ' hand ' + D.stance.hand + ' move ' + (D.ctl.move ? D.ctl.move.type : '-') + ' stance ' + D.stance.mode; };
+    const stk = (wx, wz) => { const yaw = D.camYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx, x = wx * rx + wz * rz, y = wx * fx + wz * fz, l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+    // turn back on yourself 160°, toward the empty hand side of where you face
+    const back = () => { const y = D.pl.yaw, h = D.stance.hand, c = Math.cos(160 * Math.PI / 180), s2 = Math.sin(160 * Math.PI / 180); return stk(Math.sin(y) * c + Math.cos(y) * h * s2, Math.cos(y) * c - Math.sin(y) * h * s2); };
+    D.mateSetOn(false, true); D.defSetOn(false, true);
+    D.playerBody.setTranslation({ x: 0, y: D.playerBody.translation().y, z: 0 }, true);
+    D.recallBall(); D.sim(120, 0, 0);
+    let st = stk(1, 0); D.sim(150, st[0], st[1]); snapH('auto: jogging');
+    st = back(); D.sim(100, st[0], st[1]); snapH('auto: turn around in the open');
+    D.sim(60, st[0], st[1]); snapH('auto: after the turn');
+    st = stk(0, 1); D.sim(120, st[0], st[1], null, { sprint: true });
+    const y0 = D.pl.yaw, h0 = D.stance.hand, cut = 50 * Math.PI / 180;   // a 50° cut toward the empty hand at a sprint
+    st = stk(Math.sin(y0) * Math.cos(cut) + Math.cos(y0) * h0 * Math.sin(cut), Math.cos(y0) * Math.cos(cut) - Math.sin(y0) * h0 * Math.sin(cut));
+    D.sim(90, st[0], st[1], null, { sprint: true }); snapH('auto: sprint cut');
+    D.sim(60, 0, 0);
+    // square to a close defender: turn your back toward the empty hand side
+    D.playerBody.setTranslation({ x: -4, y: D.playerBody.translation().y, z: 1 }, true); D.recallBall(); D.defSetOn(true, true); D.sim(240, 0, 0); snapH('auto: guarded');
+    st = back(); D.sim(80, st[0], st[1]); snapH('auto: turn your back on the defender');
+    D.sim(60, 0, 0);
+    // a front crossover square to the defender at handling 30, 99 and 75: speed kept and poke time
+    const REACH = D.P.defPokeReach; D.P.defPokeReach = 1.05;   // a long reach so the crossover in front is in it
+    for (const r of [30, 99, 75]) {
+      D.P.rateHandle = r;
+      D.playerBody.setTranslation({ x: -4, y: D.playerBody.translation().y, z: 1 }, true); D.recallBall(); D.defSetOn(true, true); D.sim(240, 0, 0);
+      const y = D.pl.yaw, h = D.stance.hand; st = stk(-Math.cos(y) * -h, Math.sin(y) * -h);   // straight across to the empty hand side
+      D.sim(70, st[0], st[1]); snapH('auto: crossover at handling ' + r);
+      D.sim(60, 0, 0);
+    }
+    D.P.defPokeReach = REACH;
+    D.defSetOn(false, true); D.mateSetOn(true, true); D.recallBall(); D.sim(60, 0, 0);
+  }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
 const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l => !/Physics engine ready|Page opened|Screen \d/.test(l)).join('\n');

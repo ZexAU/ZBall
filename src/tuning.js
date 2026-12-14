@@ -62,6 +62,15 @@ const DEFAULTS = {
   crossCost: 0.1,       // share of top speed lost during a crossover or in-and-out
   legsCost: 0.25,       // ... between the legs
   behindCost: 0.15,     // ... behind the back
+  pivotCost: 0.2,       // ... the body-turn hand change (turning around with the defender close)
+  autoMoves: true,      // the way you move picks the hand change (front cross, through the legs, behind the back, body turn); off: always a front crossover
+  autoLegsAngle: 100,   // ° square: changing sides with the stick further than this from your facing goes through the legs
+  autoPivotAngle: 150,  // ° square: changing sides with the stick this far round (turning your back) near the defender is a body turn
+  autoTurnAround: 110,  // ° jogging or sprinting: a turn this sharp is a turn-around (through the legs, or a body turn near the defender)
+  autoPivotRange: 1.6,  // m: turning around with the defender this close turns your back to them (body-turn hand change)
+  rateHandle: 75,       // your ball handling, 0-99 (75 = competent: the speed losses and poke times exactly as set)
+  handleCostPerPoint: 0.02,  // share of a move's speed loss taken off per point over 75 (added under it)
+  handleExposePerPoint: 0.01,// share of the poke time a front crossover gives a defender, per point over 75 (taken away under it)
   hesiSpeed: 0.35,      // share of top speed kept during a hesitation
   hesiHold: 0.2,        // s the hand holds the ball on a hesitation before pushing it
   walkFraction: 0.45,   // Shift walk speed (keyboard stand-in for a half-tilted stick)
