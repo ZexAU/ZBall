@@ -53,6 +53,7 @@ every number of its own offence outside a band around the real league average:
 | Offensive rebound rate | 24.5% | ±4 | Basketball-Reference league averages, 2024-25 |
 | Turnovers per possession | 13% | ±6 | same (weighted lightly: turnovers come from the game's handling, not bot choices) |
 | Free throw rate (FTA/FGA) | 0.25 | ±0.08 | same (lightly: how many fouls a drive draws is mostly the defence and the foul rules, not the shooter's choices) |
+| Forced pick-ups per possession | 0 | +4% | this game's own (src/handling.js): protect the dribble instead of getting crowded into a dead ball |
 | Points per possession | 1.145 | ±0.10 | same |
 
 A miss is squared up to one "scale" past the band and grows in a straight line after, so one far-off number can't

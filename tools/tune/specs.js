@@ -7,7 +7,8 @@
 // TARGETS: real league numbers the tuned bot's own offence should look like, so it doesn't win by doing something no
 // basketball player does. NBA 2024-25 league averages: the shot mix and shooting from docs/shooting-stats.md
 // (NBA.com shot dashboard), the rest from Basketball-Reference's league averages page (ORB% 24.5, TOV% 13.0,
-// free throw rate FTA/FGA 0.25, 114.5 points per 100 possessions).
+// free throw rate FTA/FGA 0.25, 114.5 points per 100 possessions). Forced pick-ups (a defender
+// crowding the dribble into a dead ball, src/handling.js) are this game's own: a good ball handler rarely gives one up.
 // Each target: the value, a band around it that costs nothing (tol) and how much a miss of `scale` past the band
 // costs (`weight` points of net rating at one scale past the band, squared up to there and growing straight after).
 //
@@ -30,7 +31,7 @@ const PARAMS = [
   ['k.passBase', 0.4, 1.1],
   ['k.resetBase', 0.4, 1.1],
   ['k.mixThree', 0.15, 0.7], ['k.mixMid', 0.05, 0.45], ['k.mixRim', 0.15, 0.7],
-  ['k.protectDist', 0.8, 1.8],
+  ['k.protectDist', 0.8, 2.4],
   ['k.contestLead', 0.3, 1.1],
   ['k.blockReach', 0.6, 1.2],
   ['r.crash', 1.0, 3.0], ['r.crashRate', 0.1, 0.8], ['r.sag', 0.2, 1.6],
@@ -45,6 +46,7 @@ const LEAGUE = {
   orebPct:    { t: 0.245, tol: 0.04, scale: 0.04, weight: 3, label: 'offensive rebound rate' },
   tovPct:     { t: 0.13, tol: 0.06, scale: 0.04, weight: 1, label: 'turnovers per possession' },
   ftRate:     { t: 0.25, tol: 0.08, scale: 0.08, weight: 1, label: 'free throws per shot (FTA/FGA)' },
+  forcedPct:  { t: 0, tol: 0.04, scale: 0.05, weight: 3, label: 'dribbles picked up by the defender (forced pick-ups) per possession' },
   ppp:        { t: 1.145, tol: 0.10, scale: 0.08, weight: 3, label: 'points per possession' },
 };
 

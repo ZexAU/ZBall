@@ -116,14 +116,14 @@ function gameStats(r, side) {
   const me = r.box[side], them = r.box[side === 'home' ? 'away' : 'home'];
   const z = { close: 0, mid: 0, long2: 0, corner3: 0, three: 0 };
   for (const s of r.shots) if (s.team === side && !s.ft) z[s.zone]++;
-  return { pts: me.pts, poss: me.poss - me.skipped, fga: me.fga, fgm: me.fgm, tpa: me.tpa, tpm: me.tpm, oreb: me.oreb, oppDreb: them.dreb, tov: me.tov, fta: me.fta || 0,
+  return { pts: me.pts, poss: me.poss - me.skipped, fga: me.fga, fgm: me.fgm, tpa: me.tpa, tpm: me.tpm, oreb: me.oreb, oppDreb: them.dreb, tov: me.tov, fta: me.fta || 0, forced: me.forced || 0,
     oppPts: them.pts, oppPoss: them.poss - them.skipped, win: me.pts > them.pts ? 1 : me.pts === them.pts ? 0.5 : 0, games: 1, ...z };
 }
 function sumStats(list) { const s = {}; for (const g of list) for (const k in g) s[k] = (s[k] || 0) + g[k]; return s; }
 function rates(s) {
   const shots = s.close + s.mid + s.long2 + s.corner3 + s.three || 1, ppp = s.pts / Math.max(1, s.poss), oppPpp = s.oppPts / Math.max(1, s.oppPoss);
   return { games: s.games, winPct: s.win / s.games, net: 100 * (ppp - oppPpp), ppp, oppPpp, rimShare: s.close / shots, midShare: (s.mid + s.long2) / shots, threeRate: (s.corner3 + s.three) / shots,
-    tpa: s.tpa, threePct: s.tpm / Math.max(1, s.tpa), orebPct: s.oreb / Math.max(1, s.oreb + s.oppDreb), tovPct: s.tov / Math.max(1, s.poss), ftRate: s.fta / Math.max(1, s.fga) };
+    tpa: s.tpa, threePct: s.tpm / Math.max(1, s.tpa), orebPct: s.oreb / Math.max(1, s.oreb + s.oppDreb), tovPct: s.tov / Math.max(1, s.poss), forcedPct: s.forced / Math.max(1, s.poss), ftRate: s.fta / Math.max(1, s.fga) };
 }
 // Score: net rating (points per 100 possessions, the bot's minus its opponent's) less the realism penalty (and a small one for leaving the search box).
 function score(st, targets, unit) {
@@ -234,7 +234,7 @@ async function generation(o, pool, run, log) {
 function describe(v) {
   const s = v.stats, pc = x => (100 * x).toFixed(0) + '%';
   return 'score ' + v.fitness.toFixed(1) + ' = net ' + v.net.toFixed(1) + ' - realism ' + v.penalty.toFixed(1) + ' | wins ' + pc(s.winPct) + ', ' + s.ppp.toFixed(2) + ' pts/poss, shots: rim ' + pc(s.rimShare) + ' mid ' + pc(s.midShare) + ' three ' + pc(s.threeRate) +
-    ', 3P ' + pc(s.threePct) + ', OREB ' + pc(s.orebPct) + ', TOV ' + pc(s.tovPct) + ', FTr ' + s.ftRate.toFixed(2) + (Object.keys(v.miss).length ? ' | off target: ' + Object.entries(v.miss).map(([k, p]) => k + ' -' + p).join(', ') : '');
+    ', 3P ' + pc(s.threePct) + ', OREB ' + pc(s.orebPct) + ', TOV ' + pc(s.tovPct) + ', forced pick-ups ' + pc(s.forcedPct || 0) + ', FTr ' + s.ftRate.toFixed(2) + (Object.keys(v.miss).length ? ' | off target: ' + Object.entries(v.miss).map(([k, p]) => k + ' -' + p).join(', ') : '');
 }
 
 /* ---------------- export: src/botprofiles.js ---------------- */
@@ -259,7 +259,7 @@ async function exportProfiles(o, pool) {
       w: bo.w, k: bo.k, ratings: { crash: bo.crash, crashRate: bo.crashRate, sag: bo.sag },
       tuned: { date: same ? old.tuned.date : new Date().toISOString().slice(0, 10), generation: st.best.gen, gamesPlayed: st.gamesPlayed, gameMinutes: st.settings.minutes,
         vsHandTuned: { games: conf.stats.games, winPct: conf.stats.winPct, net: round(conf.net, 1), handTunedNet: round(base.net, 1) },
-        stats: Object.fromEntries(['ppp', 'rimShare', 'midShare', 'threeRate', 'threePct', 'orebPct', 'tovPct', 'ftRate'].map(k => [k, round(conf.stats[k], 3)])) },
+        stats: Object.fromEntries(['ppp', 'rimShare', 'midShare', 'threeRate', 'threePct', 'orebPct', 'tovPct', 'forcedPct', 'ftRate'].map(k => [k, round(conf.stats[k], 3)])) },
     };
   }
   profilesFile.write(out);
