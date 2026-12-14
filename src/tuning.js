@@ -171,6 +171,7 @@ const DEFAULTS = {
   closeRange: 3.0,      // m: under this the close rating applies
   rangeEnd: 7.5,        // m: threes past this are deep and fall off
   deepScale: 3,         // how fast deep shots fall off, times the real-life curve
+  twoDistScale: 2,      // how much easier twos are than threes, by distance, times the real-life gap (2 lands the sim on real league averages), 0 = none
   contestLogitMax: -4.1,// log-odds a full contest (1.0) takes off a 99 shooter (95% -> 23%; 0.6 -> about 60%)
   contestRatingGrow: 0.004, // a contest hits this much harder per rating point under 99
   meterEdgeLogit: -2.2, // log-odds lost just outside the green (95% -> 68%)
