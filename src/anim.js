@@ -36,6 +36,7 @@ const ANIM_DEFAULTS = {
   animCrouch: 1,         // how low the defensive and protect stances sit
   animLandDip: 1,        // knee bend on landing
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
+  animClassic: false,    // the old gait: feet swung under the body on a stride wheel, planted feet slide (kept for fun)
   animPlantDrop: 1,      // how far the hips sink while a foot is planted for a cut
   animPreview: false     // draw the pose as a thin stick figure (for tuning without the skeleton)
 };
@@ -193,9 +194,12 @@ function animStep(who, d, dt) {
   // GAIT: the stride wheel advances with distance travelled (a minimum rate gets a start off the mark, a settle rate finishes a
   // step when the body has stopped). Each foot is then LOCKED in the world while it is in stance and swings to a landing spot
   // predicted from the velocity, so a planted foot never slides and a turn on the spot is made of steps, not a spin.
-  const stepLen = Math.max(0.25, (0.5 + 0.2 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);
-  const duty = sp < 0.35 ? 0.62 : Math.min(animLerp(animLerp(0.62, 0.28, animSmooth(2, 7, sp)), 0.5, S.slide), 0.58 * H / (2 * stepLen));   // share of a cycle each foot is down (a stance never covers more than a leg can)
-  if (d.grounded) {
+  // AP.animClassic keeps the old gait (feet drawn relative to the body, the stride swinging them back and forth under it).
+  const C = !!AP.animClassic;
+  const stepLen = C ? Math.max(0.25, (0.45 + 0.24 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride) : Math.max(0.25, (0.5 + 0.2 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);
+  const duty = C ? animLerp(animLerp(0.62, 0.24, animSmooth(1.8, 6.5, sp)), 0.5, S.slide) : sp < 0.35 ? 0.62 : Math.min(animLerp(animLerp(0.62, 0.28, animSmooth(2, 7, sp)), 0.5, S.slide), 0.58 * H / (2 * stepLen));   // share of a cycle each foot is down (a stance never covers more than a leg can)
+  if (d.grounded && C) S.phase = (S.phase + sp * dt / (2 * stepLen)) % 1;
+  else if (d.grounded) {
     if (sp > 0.35) S.phase = (S.phase + Math.max(sp / (2 * stepLen), 1.0 * animSmooth(0.35, 1.2, sp)) * dt) % 1;
     else if ((S.phase % 0.5) >= duty - 0.5) S.phase = (S.phase + dt / 0.9) % 1;   // finish the step in progress: both feet down
   }
@@ -206,11 +210,12 @@ function animStep(who, d, dt) {
   const wdir = sp > 0.3 ? (() => { const m = Math.hypot(d.vx, d.vz) || 1; return { x: d.vx / m, z: d.vz / m }; })() : { x: 0, z: 0 };
   const stanceD = 2 * stepLen * duty;                                   // the distance the body covers while one foot is down
   const homeLocal = side => v3(side * width * hbc, 0, -side * width * hbs + 0.02 * H);
-  if (!S.fw || S.air) {                                                 // (re)start: both feet down under the hips
+  if (C) S.fw = null;
+  else if (!S.fw || S.air) {                                                 // (re)start: both feet down under the hips
     S.fw = [1, -1].map(sd => ({ side: sd, st: 'stance', w: animToWorld(homeLocal(sd), d.o, d.yaw), from: null, wasSwing: false }));
   }
   const rate = Math.max(sp / (2 * stepLen), 1e-3);
-  const feet = S.fw.map((F, i) => {
+  const feet = C ? [] : S.fw.map((F, i) => {
     const ph = (S.phase + (i ? 0.5 : 0)) % 1, swing = ph >= duty;
     // where this foot will land: the body's place at touchdown, plus half a stance ahead of it along the travel direction
     const tl = Math.max(0, (1 - ph) / (sp > 0.35 ? Math.max(rate, 1.0) : 1 / 0.9)), hl = homeLocal(F.side);
@@ -230,7 +235,7 @@ function animStep(who, d, dt) {
     return F;
   });
   // standing, with a foot left out of place (the body has turned): step it back under the hips
-  if (sp <= 0.35 && d.grounded && !S.plant && (S.phase % 0.5) < duty - 0.5 && !(d.pivot)) {
+  if (!C && sp <= 0.35 && d.grounded && !S.plant && (S.phase % 0.5) < duty - 0.5 && !(d.pivot)) {
     let worst = -1, wd = 0.16 * H;
     feet.forEach((F, i) => { const l = animToLocal(F.w, d.o, d.yaw), h = homeLocal(F.side), dv = Math.hypot(l.x - h.x, l.z - h.z); if (dv > wd) { wd = dv; worst = i; } });
     if (worst >= 0) S.phase = worst === 0 ? duty : (duty + 0.5) % 1;
@@ -261,7 +266,15 @@ function animStep(who, d, dt) {
       S.plant = null; S.kick = true;
     } else plantW = animSmooth(0, 0.05, pt.t);
   }
-  let fL = footAt(feet[0]), fR = footAt(feet[1]);
+  const A = Math.min(stepLen * duty, (S.slide > 0.5 ? 0.11 : 0.15) * H) * k;   // classic: half the planted foot's travel
+  const foot = (side, off) => {   // classic gait, side +1 left, -1 right
+    const ph = (S.phase + off) % 1;
+    let along, up;
+    if (ph < duty) { const t = ph / duty; along = A * (1 - 2 * t); up = 0; }
+    else { const t = (ph - duty) / (1 - duty); along = -A + 2 * A * animSmooth(0, 1, t); up = lift * Math.sin(Math.PI * Math.pow(t, 0.75)); }
+    return v3(side * width * hbc + dirx * along, ankle + up, -side * width * hbs + dirz * along + 0.02 * H);
+  };
+  let fL = C ? foot(1, 0) : footAt(feet[0]), fR = C ? foot(-1, 0.5) : footAt(feet[1]);
   if (S.plant) { const f = animToLocal(S.plant.w, d.o, d.yaw); f.y = 0; if (S.plant.side > 0) fL = f; else fR = f; }
   // PIVOT FOOT (2.8, src/pivot.js): the planted foot is drawn where the sim put it and stays there, whatever the body
   // does (it only rolls its heel a little while the body turns over it). The free foot STEPS: it stays down until the body
@@ -482,6 +495,7 @@ function updateAnim(dt) {
   const addA = (key, min, max, step, name, tip) => { const c = fA.add(AP, key, min, max, step).name(name); c.domElement.title = tip; c.onFinishChange(animSave); return c; };
   fA.add(AP, 'animOn').name('Animate bodies').onFinishChange(animSave).domElement.title = 'Build running, sliding, jumping and arm poses from the physics. Off: the skeleton uses its own simple stride.';
   fA.add(AP, 'animPreview').name('Pose preview lines').onFinishChange(animSave).domElement.title = 'Draw the animation pose as thin lines over each player, for tuning these sliders.';
+  fA.add(AP, 'animClassic').name('Classic gait').onFinishChange(animSave).domElement.title = 'The old run and walk: feet swung back and forth under the body instead of planted and stepped. Looks like a brushless motor. Kept because it is funny.';
   addA('animStride', 0.5, 1.6, 0.01, 'Step length', 'Longer steps mean a slower cadence at the same speed. Feet never skate: cadence follows the real ground speed.');
   addA('animBob', 0, 2, 0.01, 'Hip bounce', 'How much the hips rise and fall with each step.');
   addA('animLean', 0, 2, 0.01, 'Lean', 'Leaning forward with speed and acceleration, back when braking or backpedalling, and banking into turns.');
