@@ -14,6 +14,7 @@
 //   clock, flightRead (crash or get back), reboundPosition (where the rebound lands), scouting (sag / crowd the shooter).
 //   pace (phase 2: a per-possession tempo error, so a low one rushes some possessions and stalls others whatever the defence does),
 //   closeout (phase 2: lunges at the shooter instead of arriving under control),
+//   helpDefense (phase 2, 2v2: how soon the off-ball defender steps into the lane when the handler gets by),
 //   foulDiscipline (phase 2: how close it lets itself get to the other body, so how often it fouls or charges).
 //   The pre-split names shotIQ, reads and defense still work in a spec and set the components that used to share them.
 // A spec is a number (every trait that value), a preset name (IQ_LEVELS), or { overall, ...traits } to give a player
@@ -36,6 +37,7 @@ const IQ_TRAITS = {
   clock: 'Clock: feels the shot clock early',
   pace: 'Pace: reads when to push the tempo and when to set up',
   closeout: 'Closeout discipline: arrives under control instead of lunging at the shooter',
+  helpDefense: 'Help positioning: steps into the lane when its man\'s teammate is beaten',
   foulDiscipline: 'Foul discipline: keeps out of the other body (no blocking fouls, no charges)',
   flightRead: 'Flight read: crash or get back from the shot in the air',
   reboundPosition: 'Rebound position: goes to where the rebound will land',
@@ -111,6 +113,10 @@ class BotIQ {
   // Closeout discipline: metres closer to the handler than the guard spot it lunges when closing out on a shooter
   // (0 at full discipline). A lunge crowds the shot but is beaten by a drive and runs into the body.
   lunge() { return P.iqCloseout * this.g.closeout; }
+  // Help positioning (2v2): how much later it helps. Returns the factor on the distance from the rim inside which it
+  // helps, and the extra metres by which the handler must have beaten their defender before it reads them as beaten.
+  helpIn() { return 1 - 0.5 * P.iqHelp * this.g.helpDefense; }
+  helpBeaten() { return 0.7 * P.iqHelp * this.g.helpDefense; }
   // Foul discipline: how much room it gives the other body (botFoulRoom, m). At 0 it gives up to P.iqFoulRoom of it away.
   foulRoom(room) { return room * (1 - P.iqFoulRoom * this.g.foulDiscipline); }
   // Shot clock: it feels the clock as if this much more time were left (low clock IQ notices late).

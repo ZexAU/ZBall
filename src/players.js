@@ -67,7 +67,7 @@ function playerColMake(p) {
 H2.o.mesh = attMeshes(H2.colour, H2.head);
 H2.d.mesh = defMeshes(H2.colour, handMesh.material, H2.head); hideMeshes(H2.d.mesh);
 H2.bot = new Bot({ name: 'Teammate bot' }); H2.botDefends = true; H2.d.def.on = true;
-const A2 = makePlayer({ id: 'away2', team: 'away', name: 'Defender 2', ...kitOf('away', 2), ctrl: 'bot', bot: new Bot({ name: 'Away bot 2' }), botDefends: true,
+const A2 = makePlayer({ id: 'away2', team: 'away', name: 'Defender 2', ...kitOf('away', 2), ctrl: 'bot', bot: new Bot({ name: 'Away bot 2', iq: 'opp' }), botDefends: true,
   ...playerBodyAt(8, -4), skel: skelRig(TEAM_BODY.away, HEAD_SHADE.away[1]), anim: animNewState(), role: 'help' });
 A2.skel.g.visible = false;
 A2.o.mesh = attMeshes(A2.colour, A2.head);
