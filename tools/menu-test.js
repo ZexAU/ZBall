@@ -56,7 +56,7 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   if (r.title.some(l => l.startsWith('Watch Bots'))) fail('Watch Bots must not be a main menu entry: the background game is the way in');
   for (const need of ['Play', 'Multiplayer']) if (!r.title.some(l => l.startsWith(need))) fail('the main menu has no ' + need);
   if (/join a friend/i.test(t)) fail('the main menu still has "Join a friend\'s game"');
-  if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Join a game'))) fail('Multiplayer lacks Host a game or Join a game');
+  if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Browse games')) || !r.multiplayer.some(l => l.startsWith('Join with a code'))) fail('Multiplayer lacks Host a game, Browse games or Join with a code');
   if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
   // the pause menus, one per context (spec 7.9)
   const PAUSE = { quick: 'Resume|Restart game|Game setup|My Player|Stats|Settings|Tools|Quit to main menu', practice: 'Resume|Teammate|Defender|Defender build|Jumps at shots|Reset ball|Reset score|My Player|Stats|Settings|Tools|Quit to main menu',

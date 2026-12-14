@@ -137,7 +137,7 @@ add(fD, 'handContact', 0, 0.2, 0.005, 'Hand contact (s)', 'How long the hand rid
 add(fD, 'dribbleSide', 0, 0.8, 0.01, 'Hand to side (m)', 'Dribble hand distance to the side of the body.');
 add(fD, 'dribbleForward', -0.2, 0.8, 0.01, 'Hand in front (m)', 'Dribble hand distance in front of the body.');
 add(fD, 'dribbleSpeedMult', 0.3, 1, 0.01, 'Speed with ball', 'Top speed while holding or dribbling, as a share of normal.');
-fD.add(P, 'autoDribble').name('Auto dribble on move').onFinishChange(v => { log('TUNE', 'Auto dribble: ' + v); save(); }).domElement.title = 'Start dribbling automatically when you move while holding.';
+fD.add(P, 'autoDribble').name('Auto dribble on move').onFinishChange(v => { log('TUNE', 'Auto dribble: ' + v); save(); }).domElement.title = 'Start dribbling automatically when you move while holding (not after a catch with rules on and Catch pivot: Circle does that).';
 add(fD, 'pickupRange', 0, 1.5, 0.01, 'Auto pickup reach (m)', 'How close a loose ball must be to your body to be picked up automatically.');
 add(fD, 'pickupHeight', 0.3, 2.5, 0.01, 'Auto pickup height (m)', 'Balls above this height are not grabbed, so high balls fly past.');
 add(fD, 'pickupCooldown', 0, 2, 0.01, 'Pickup cooldown (s)', 'After a shot, pass or poke, how long before auto pickup works again.');
@@ -362,6 +362,7 @@ add(fRu, 'shotClockOreb', 0, 35, 1, 'Shot clock after offensive rebound (s)', 'A
 add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays dead after a make, a turnover or a violation before play restarts.');
 add(fRu, 'makePause', 0, 5, 0.1, 'Pause after a make (s)', 'How long play stops after a made basket before the next possession starts (the game and shot clocks stay stopped). 0 uses the dead ball pause.');
 fRu.add(P, 'deadDribble').name('Dead dribble').onFinishChange(v => { log('TUNE', 'Dead dribble: ' + v); save(); }).domElement.title = 'With rules on, a dribble you pick up is dead: you cannot dribble again (a double dribble), so you pass, shoot or pivot. The stick only moves your feet a pivot step.';
+fRu.add(P, 'catchPivot').name('Catch pivot').onFinishChange(v => { log('TUNE', 'Catch pivot: ' + v); save(); }).domElement.title = 'With rules on, a ball you catch has a pivot foot like a picked-up dribble. The stick only steps with the free foot; Circle (M on the keyboard) starts a dribble before the pivot foot lifts. Off: the stick starts a dribble from a catch.';
 add(fRu, 'pivotRadius', 0.2, 1, 0.01, 'Pivot stride (m)', 'With a dead ball one foot is planted. The stick steps with the other foot, and your body stays within this of the planted foot (a full stride, scaled by height). Further would lift the pivot foot, a travel, so the step stops there.');
 add(fRu, 'pivotCross', 0, 1, 0.01, 'Pivot crossover (m)', 'How far your body can lean across its own pivot foot (a crossover step) before your hips have to turn. Small: the planted foot decides which side you can step to, and L2 pivots you round it. At the stride or more, you can step any way.');
 add(fRu, 'pivotStepSpeed', 0.5, 5, 0.05, 'Pivot step speed (m/s)', 'How fast a step of the free foot moves your body round the pivot foot.');
@@ -444,8 +445,8 @@ gui.add(actions, 'copy').name('Copy values to clipboard');
 gui.add(actions, 'reset').name('Reset to defaults');
 gui.add({ openLog: () => toggleLog() }, 'openLog').name('Session log (L)');
 if (innerWidth < 700) gui.close();
-// Shown or hidden is remembered between visits. H and the menu's 'Tuning panel' row both go through setPanel; an online guest's hide (net.js) is not saved.
-const STORE_PANEL = 'courtPhysics.panelHidden';
-const setPanel = show => { gui.show(show); try { localStorage.setItem(STORE_PANEL, show ? '' : '1'); } catch (e) {} };
-// Hidden until the player turns it on ('' saved = chosen on, unset = never chosen), so only the Controls box shows by default.
-try { if (localStorage.getItem(STORE_PANEL) !== '') gui.hide(); } catch (e) { gui.hide(); }
+// The tuning panel is a hidden dev tool: it always starts hidden and is never restored from storage. It shows only when the player
+// presses H or turns on the Tools menu's 'Tuning panel' row (both go through setPanel); that choice lasts for this page load only.
+const setPanel = show => gui.show(show);
+try { localStorage.removeItem('courtPhysics.panelHidden'); } catch (e) {}
+gui.hide();

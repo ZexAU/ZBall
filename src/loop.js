@@ -61,6 +61,7 @@ function frame(now) {
   const rawDt = (now - last) / 1000;
   if (rawDt > 0.25 && !document.hidden) log('PERF', 'Frame hitch: ' + Math.round(rawDt * 1000) + ' ms between frames (physics time capped)');
   let dt = Math.min(rawDt, 0.1); last = now;
+  const avs = animViewScale(dt);   // the animation viewer's time scale (src/animview.js); 1 when it is closed
   // follow cam: hold Q/E to orbit
   if (camMode === 'follow') camYaw += ((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0)) * 2.2 * dt;
   handleKeysOnce();
@@ -70,7 +71,7 @@ function frame(now) {
   else {
     gameMenu.tick();   // the main menu's background bot game starts and stops here (src/menu.js)
     controlFrame(netPad(bugPad(gameMenu.filter(input.sample()))), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
-    acc += gameMenu.paused || statsView.open || netCounting() ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
+    acc += gameMenu.paused || statsView.open || lobbyPaused() || netCounting() ? 0 : dt * P.timeScale * avs * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
     const nMax = 10 * (watch.on ? watch.speed : 1);
     while (acc >= h && n < nMax) {
       prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
@@ -110,7 +111,7 @@ function frame(now) {
   }
   drawDefender(a);
   drawHelp(a);
-  updateAnim(gameMenu.paused ? 0 : dt);                               // locomotion poses for the skeleton (visual only, src/anim.js)
+  updateAnim(gameMenu.paused ? 0 : dt * avs);                               // locomotion poses for the skeleton (visual only, src/anim.js)
   ring.position.set(pp.x, 0.006, pp.z);
   {
     let hp = playerHandPos(pp, player.rotation.y, bp);
@@ -137,7 +138,7 @@ function frame(now) {
     if (wl > 0.2) { spinArrow.setDirection(new THREE.Vector3(bw.x, bw.y, bw.z).normalize()); spinArrow.setLength(0.2 + wl * 0.02, 0.15, 0.1); }
   }
 
-  const cam = updateCamera(dt, camFocus(pp, bp), bp);   // who the camera follows (src/players.js)
+  const cam = animViewCam(dt) || updateCamera(dt, camFocus(pp, bp), bp);   // who the camera follows (src/players.js)
   fxFrame(dt, cam);                                       // presentation: sound, callouts, arena, camera shake (src/fx.js); reads the game, never changes it
   activeCam = cam;
   liveFrame(dt, cam, pp);                                 // the live stats panel and thought bubbles (src/live.js); reads the game, never changes it

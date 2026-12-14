@@ -59,7 +59,7 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
 | `--away A` | With `--rules`: `bot` (default in 1v1) plays the defender's team's possessions, `off` skips them |
 | `--home-style S`, `--away-style S` | The bots' tendencies: `balanced` (default), `gunner` or `slasher` |
 | `--home-profile P`, `--away-profile P` | A tuned style from `src/botprofiles.js` ([bot-tuning.md](bot-tuning.md)): `balanced`, `gunner` or `slasher` |
-| `--home-iq Q`, `--away-iq Q` | The bots' basketball IQ ([bot-iq.md](bot-iq.md)): `0`-`100`, a level (`rookie`, `pro`, `allstar`, `superstar`, `hof`) or traits, e.g. `overall=60,shotIQ=95` (default 100) |
+| `--home-iq Q`, `--away-iq Q` | The bots' basketball IQ ([bot-iq.md](bot-iq.md)): `0`-`100`, a level (`rookie`, `pro`, `allstar`, `superstar`, `hof`) or traits, e.g. `overall=60,selfKnowledge=95` (default 100) |
 | `--set key=value` | Any tuning value from the panel, e.g. `--set rateThree=60` (repeat for more) |
 | `--out FILE` | Save the summary: `.json` (summary, speed and every match's totals) or `.csv` (one row per zone) |
 | `--shots FILE.csv` | Save every shot as a row: zone, distance, contest, meter result, rolled chance, made |

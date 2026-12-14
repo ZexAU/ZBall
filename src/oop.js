@@ -105,6 +105,7 @@ function oopCaught(inc) {
   if (kind === 'dunk') T = { x: H.x, y: Math.max(f.handPeak - 0.1, H.y + 0.04), z: H.z };
   else T = { x: f.apex.x + f.ux * P.layupReachFwd, y: Math.max(b.y, f.handPeak - 0.15), z: f.apex.z + f.uz * P.layupReachFwd };
   ctl.pending = { kind: 'shot', finish: kind, shotType: pickShotType({ finish: kind, oop: true }), t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T, oop: { off: { x: b.x - p.x, y: b.y - p.y, z: b.z - p.z } } };
+  if (kind === 'dunk') ctl.pending.move = dunkMove(f, H);   // the same dunk move as a ground dunk (src/finishing.js)
   ballBody.setGravityScale(0, true);
   const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
   log('OOP', 'Alley-oop ' + (kind === 'dunk' ? 'dunk (R2 held)' : 'lay-in (shot stick, no R2)') + ': caught ' + y + ' m high, ' + d.toFixed(2) + ' m from the rim, ' + (pl.vy >= 0 ? 'rising ' : 'falling ') + Math.abs(pl.vy).toFixed(1) + ' m/s' +

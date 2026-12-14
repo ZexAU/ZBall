@@ -254,10 +254,21 @@ function titleOnline(how) {
   else { netEls.inp.focus(); }
   log('MENU', 'Play online, ' + how);
 }
-// Online lives here and nowhere in Play (menu-spec M2). The lobby thread replaces these two rows with the lobby screens.
+// Online lives here and nowhere in Play (menu-spec M2). A game online is a lobby (src/lobby.js): the host's seats are Blue 1,
+// Blue 2, Red 1 and Red 2, each Host, Friend, Open or Bot; friends click an open box to sit there.
+const hostPick = { size: '1v1', pub: 'public' };
+function hostLobby() {
+  setup.type = 'versus'; setup.format = hostPick.size; setup.seated = true; setupFix(); setupStart();   // the game as a Quick Game, then its room
+  lobbyHost(hostPick.size, hostPick.pub === 'public');
+}
 const multiplayerRows = () => [
-  { label: 'Host a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('host') },
-  { label: 'Join a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('join') },
+  { section: 'Online' },
+  { label: 'Host a game', val: () => '›', head: 'Multiplayer  ›  Host a game', off: () => !!onlineWhy(), offWhy: onlineWhy, desc: () => 'Open a lobby: friends take the open Blue and Red boxes, bots play the rest.', sub: () => [
+    { label: 'Team size', get: () => hostPick.size, opts: [['1v1', '1v1'], ['2v2', '2v2']], set: v => { hostPick.size = v; }, desc: () => hostPick.size === '2v2' ? 'Up to four people: Blue 1 is you, three more seats.' : 'One on one: you and one friend, or a bot.' },
+    { label: 'Who can find it', get: () => hostPick.pub, opts: [['public', 'Public list'], ['private', 'Room code only']], set: v => { hostPick.pub = v; }, desc: () => hostPick.pub === 'public' ? 'Listed under Browse games for anyone.' : 'Not listed: send the room code or invite link.' },
+    { label: 'Open the lobby', val: () => '›', focus: true, action: hostLobby, desc: () => 'Sets up the game with these rules (change them in Play first) and opens the lobby.' }] },
+  { label: 'Browse games', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => lobbyBrowse(), desc: () => 'The public lobbies open right now. Join one and click an open box.' },
+  { label: 'Join with a code', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => lobbyBrowse(), desc: () => 'Type the room code your friend sent (at the bottom of the lobby list).' },
 ];
 
 // SETTINGS and TOOLS: the same in both menus
@@ -267,7 +278,7 @@ const SETTINGS_SUBS = [
   { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Player bodies', 'Controls help', 'Stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
-const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel')];
+const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel'), animViewRow()];
 
 // the two roots
 const TITLE_ROOT = () => [
@@ -275,7 +286,7 @@ const TITLE_ROOT = () => [
   { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows },
   { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows },
   { section: 'Yours' },
-  { label: 'My player', val: () => 'Overall ' + overallText() + '  ›', head: 'My player', sub: myPlayerRows, desc: () => 'Your build and ratings, spent from the overall budget (and the bot and defender builds).' },
+  { label: 'My player', val: () => '›', action: () => galleryOpen(), desc: () => 'Your players: look at them, build new ones, and choose who Quick Game offers.' },
   { label: 'Stats', val: () => typeof statsOpen === 'function' ? '›' : 'Soon', off: () => typeof statsOpen !== 'function', offWhy: 'Coming soon. ', action: () => gameMenu.viaStats(), desc: () => 'Shot charts and numbers from your games.' },
   { section: 'Game' },
   { label: 'Settings', val: () => '›', sub: settingsRows, desc: () => 'Controls, camera, sound and what is on screen.' },
@@ -460,6 +471,8 @@ const gameMenu = (() => {
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('.lil-gui, #logp')) return;
     if (typeof statsView !== 'undefined' && statsView.open) return;   // the Stats screen has the keys (src/statsdash.js)
+    if (typeof galleryView !== 'undefined' && galleryView.open) return;   // so does the My Player gallery (src/gallery.js)
+    if (animView.open) return;   // and the animation viewer (src/animview.js)
     if (e.code === 'KeyO' && !e.repeat) { if (!title) setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
@@ -521,7 +534,7 @@ const gameMenu = (() => {
     // called by the frame loop with the sampled input: polls the menu buttons, and swallows game input while open
     filter(inp) {
       const was = open;
-      if (typeof statsView !== 'undefined' && statsView.open) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
+      if ((typeof statsView !== 'undefined' && statsView.open) || (typeof galleryView !== 'undefined' && galleryView.open) || animView.open) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
       pollPad();
       if (!was) return inp;               // the button that closes the menu (Cross on Resume) does not reach the game
       return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined });

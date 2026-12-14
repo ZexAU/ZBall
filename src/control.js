@@ -42,6 +42,7 @@ function applyControl(inp, now) {
     if (now - lastPassTap < 320 && !inp.noRecall) { lastPassTap = -1e9; recallBall(); }
     else { lastPassTap = inp.noRecall ? -1e9 : now; handleInput.pass = true; }
   }
+  if (inp.dribble) handleInput.dribble = true;
   if (inp.lob) handleInput.lob = true;
   if (inp.bounce) handleInput.bounce = true;
   if (inp.reset) { log('BALL', 'Reset requested'); placeBall(1.0, 1.0); toast('Ball reset'); }

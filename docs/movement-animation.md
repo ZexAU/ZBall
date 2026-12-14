@@ -691,3 +691,22 @@ Game animation
 - Johansen RS (2009). Automated Semi-Procedural Animation for Character Locomotion (thesis, Aarhus University). [runevision.com](https://runevision.com/tech/locomotion/)
 - Kovar L, Schreiner J, Gleicher M (2002). Footskate cleanup for motion capture editing. SCA 2002. [project page](https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup)
 - Epic Games. Pose Warping in Unreal Engine (stride, orientation and slope warping). [docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine)
+
+## Keyframed moves (src/moves.js) and the dunk
+
+A **move** is a set of named tracks (cubic Hermite keyframes `{t, v, m}`: time, value, slope) plus named marks (events).
+`moveMake(dur, tracks, marks)`, `moveAt(mv, 'track', t)`, `moveMark(mv, 'release')`. Pure, no game state, no randomness.
+Tracks are continuous with explicit slopes, so a path has no corners: set the slope to 0 at a key to come to rest there.
+
+**The dunk** (`dunkMove` in `src/finishing.js`, stored as `ctl.pending.move`, ground dunks and alley-oop dunks alike):
+- **rise** (take-off to the top of the jump, `tA`): the ball is carried from the hold toward the rim target T. Two weight
+  tracks (0 = hold, 1 = T): `wy` (up leads, fast at first, arrives at rest) and `wh` (across to the rim, lags, arrives at rest),
+  so the hand goes up and over in an arc instead of straight up and hovering.
+- **slam** (`top` to `release`): track `ws`, eases in from rest to the slam speed (distance = u squared, as before).
+- **hang** (`release` to `hangEnd`): the hand stays on the rim (`dunkHang`).
+- Make rates are unchanged: the top of the rise (position, time) is the same as before, so the contest, make roll and release
+  see the same numbers. Only the path to and from the top changed.
+
+**Querying it.** `finishTimeline(pd)` returns `{ top, release, hangEnd, slamDur, ballAt(t) }` (seconds since take-off, from the plan,
+so a block or contest check can ask where the ball and hand will be and when it reaches the rim before the dunk happens).
+Layups keep their old eased carry; moving them (and jumpers, blocks) onto `moveMake` is the next step of the overhaul.
