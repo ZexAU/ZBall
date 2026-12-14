@@ -1,0 +1,53 @@
+# Reaching for the ball
+
+`src/reach.js` holds one state shared by every player (you, the teammate, the defender) and every reason to put a
+hand on the ball: rebounds, loose balls, passes, alley-oops, blocks and pokes.
+
+## What it does in play
+
+- **The arm envelope.** Each shoulder has a sphere as long as the arm. Shoulders sit at 0.82 × height, and the arm
+  length comes from the standing reach fit used everywhere (0.5 × height + 0.79 × wingspan), so a straight arm
+  overhead ends at standing reach. Below head height the hands can't reach far behind the back (`reachBehind`).
+- **Starting a reach.** Each physics step, a free ball's flight is looked ahead `reachLead` seconds (gravity only,
+  the body carried by its own speed, a jump included). If it will come into the envelope above `reachLow` (scaled
+  to the player's height), the player starts reaching and the hands go toward where it will arrive.
+- **Securing it.** Once the hands have been up `reachHandTime`, a ball inside the envelope is caught by the hands.
+  The body no longer bounces it off the head or shoulders. A ball coming at the hands faster than
+  `reachSecureSpeed` is too hot to hold and bounces off as before.
+- **Who may reach.** Nobody touches a shot on its way to the rim (that is a block, decided at release) until it has
+  hit the rim or board, or dropped below the rim. Each player waits out their own cooldown after letting go of the
+  ball. The defender goes for loose balls only in a game (rules on), as before.
+- **Below `reachLow`** nothing changed: the waist-high pickup, the pass catch and the teammate's catch zone take the
+  ball as they always did.
+
+Going up for a rebound is just a jump: the envelope rises with you, so the hands meet the ball higher.
+
+## For arm rigs
+
+`handTargets(who)` with `who` = `'you'`, `'mate'` or `'def'` returns:
+
+```
+{ L: { x, y, z, w } | null, R: { x, y, z, w } | null, shoulderL, shoulderR, kind }
+```
+
+`L` and `R` are palm centres in world metres, already clamped to the arm's length from that shoulder, with a blend
+weight `w` from 0 to 1. `null` means the default pose. `kind` is `loose`, `rebound`, `catch`, `oop`, `block`,
+`poke` or `null`. The game judges catches from the same reach, so what a rig draws is what was decided.
+
+- Free ball (rebound, loose ball, pass, alley-oop): both palms either side of the ball, ahead of where it is coming in.
+- Block or contest (your arm up, the defender's raised arm): the right hand at the raised fingertips.
+- Poke (yours): the hand travels to the ball for `stealHandTime`, stays out while you recover, and eases back.
+  The defender's poke on your dribble: the near hand goes to the ball as its poke clock runs.
+
+## How pokes reach (unchanged rules)
+
+Right stick left or right off the ball picks the hand on that side. The hand lands `stealHandTime` (0.1 s) later, and
+at that moment the poke is judged: the ball has to be on that side of you, within `stealReach` (0.9 m) of a point
+0.35 m out to that side and 0.45 m in front of you, and not behind the handler's body. Then the timing decides: it
+steals only if it lands inside a window where the ball is loose in their hands (just after a catch, or just before
+a pass). The reach state now only supplies where the poking hand is drawn.
+
+## Not yet
+
+An alley-oop is recognised (`kind: 'oop'`, a catch in the air near the rim on an incoming pass), but today it is a
+catch: finishing from the air is the next step.

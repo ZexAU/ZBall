@@ -307,7 +307,7 @@ function defBallContact() {
   }
   // body: a capsule from the feet to defHeight
   const y0 = feetY + PR, y1 = Math.max(y0, feetY + P.defHeight - PR), c = { x: t.x, y: Math.min(Math.max(b.y, y0), y1), z: t.z };
-  if (Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z) < r + PR) defDeflect(b, c, P.bumpBounce, 0, false, r + PR);
+  if (Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z) < r + PR && !reachCanSecure('def')) defDeflect(b, c, P.bumpBounce, 0, false, r + PR);
 }
 // Bounce the ball off the defender: reflect its speed relative to the moving defender along a normal (e = bounciness),
 // plus swat m/s along that normal. The body's normal is the real contact normal from point c (minD pushes an
@@ -350,6 +350,6 @@ function drawDefender(a) {
     defArm.position.set((arm.a.x + arm.b.x) / 2, (arm.a.y + arm.b.y) / 2, (arm.a.z + arm.b.z) / 2);
     defArm.scale.set(1, L, 1); defArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ax / L, ay / L, az / L));
     defHand.position.set(arm.b.x, arm.b.y, arm.b.z);
-  } else { const h = anchorWorld('dribble', { x, y, z }, yaw); defHand.position.set(h.x, h.y, h.z); }
+  } else { const h = reachHandMarker('def', anchorWorld('dribble', { x, y, z }, yaw)); defHand.position.set(h.x, h.y, h.z); }
 }
 defSetOn(P.defOn, true);
