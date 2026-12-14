@@ -85,7 +85,7 @@ left / right to change, Cross or Enter to select, Circle or Escape back one scre
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn), its overall against the build cap, and its ratings in five
 categories, each a sub-menu (see "Ratings and the build budget" below), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
-it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. It has four tabs: Menu (resume, rules
+it jumps at shots, shot mode, camera, and which boxes are on screen. It has four tabs: Menu (resume, rules
 and match options, resets), Player, Opponent and Settings (controls, camera, presentation, screen); L1 / R1 (Q / E
 on the keyboard) switch tabs. Move with the d-pad or left
 stick, change with left and right, Cross selects (and opens a sub-menu), Circle backs out of a sub-menu or closes,

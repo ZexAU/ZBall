@@ -168,8 +168,6 @@ const MENU_ROWS = [
   { label: 'Arena', get: () => FX.arena, opts: [['arcade', 'Arcade'], ['plain', 'Plain']], set: v => fxSet('arena', v), desc: () => FX.arena === 'arcade' ? 'Stands and a crowd, LED boards, a glossy floor, rims that light up on a make and shot clocks over the boards.' : 'The bare practice court.' },
   { label: 'Scoreboard', get: () => FX.board, opts: [['arcade', 'Arcade'], ['plain', 'Plain']], set: v => fxSet('board', v), desc: () => FX.board === 'arcade' ? 'A big lit scoreboard with the clocks in LED digits.' : 'The small plain scoreboard.' },
   { section: 'Screen' },
-  { label: 'Player bodies', get: () => VIEW.body, opts: [['ghost', 'Skeleton + capsule'], ['stick', 'Skeleton'], ['capsule', 'Capsule']],
-    set: v => { setBodyView(v); menuSync(); }, desc: () => 'How players are drawn. The skeleton is sized from height and wingspan; the capsule is what the ball hits.' },
   { label: 'Controls help', get: () => !$('help').classList.contains('min'), opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHelp(!v), desc: () => 'The controls box in the bottom corner.' },
   { label: 'Menu background game', get: bdPref, opts: [[true, 'On'], [false, 'Off']], set: v => bdPrefSet(v), desc: () => 'A bot game plays behind the main menu; Select (or Tab) steps into it. Off shows the plain court.' },
