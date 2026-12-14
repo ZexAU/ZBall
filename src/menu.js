@@ -72,7 +72,7 @@ const MENU_ROWS = [
     desc: () => ({ auto: 'Jumps at shots started close to them, otherwise contests with a hand up.', always: 'Jumps at every shot.', never: 'Stays down with a hand up: fewer blocks, weaker contests.' })[P.defJumps] },
   { section: 'Your game' },
   { label: 'Shot mode', get: () => P.shotMode, opts: [['stick', 'Stick'], ['split', 'Split']],
-    set: v => { P.shotMode = v; updateModeNote(); menuSync(); },
+    set: v => { P.shotMode = v; menuSync(); },
     desc: () => P.shotMode === 'split' ? 'Cross jumps and the right stick shoots: a set shot on the ground, a jump shot in the air.' : 'The right stick jumps and shoots in one input.' },
   { label: 'Camera', get: () => camMode, opts: [['iso', 'Isometric'], ['follow', 'Follow']],
     set: v => setCamMode(v), logs: true, desc: () => camMode === 'iso' ? 'Arcade view from above at a fixed angle.' : 'Behind the player, turning with them.' },
