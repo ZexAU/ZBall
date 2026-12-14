@@ -94,3 +94,17 @@ Set Players to 2v2 in the game menu (host). Your friend plays the teammate on th
 picked Against you, and bots play the other two players. Nothing swaps: whoever catches the ball is on the ball. The
 friend's screen binds the same matchup as the host's from each snapshot (`c`, who plays which role) and its camera
 follows their own player. `npm run check:online` step 10 covers it.
+
+## Lobbies (up to 4 people)
+
+`src/lobby.js` adds a lobby on top of the same host and guest link. The host opens a 1v1 or 2v2 lobby (`lobbyHost(fmt, public)`),
+each team shows its seats, a guest clicks an open box to take it, and bots play every seat nobody takes. The host keeps the
+settings and every admin tool; a guest only sends its pad and which seat it wants. Seats stay open after the start, so a
+late player takes over a bot.
+
+**Finding lobbies.** The free PeerJS broker cannot list rooms, so a public lobby sits on a fixed id, `zball-lobby-1` to `-12`
+(the host takes the first free one). Browsing (`lobbyBrowse()`) connects to each id with a peek flag; a live lobby answers with
+its seats, a free id answers `peer-unavailable`. The list is always live and needs no server of ours. A private lobby uses the
+room code as its id and is not listed. Test: `node tools/lobby-test.js` (fake PeerJS over BroadcastChannel).
+
+The menu entry points (Play flow, main menu list) wait for the menu spec; for now call `lobbyHost` / `lobbyBrowse` directly.

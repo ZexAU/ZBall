@@ -254,10 +254,21 @@ function titleOnline(how) {
   else { netEls.inp.focus(); }
   log('MENU', 'Play online, ' + how);
 }
-// Online lives here and nowhere in Play (menu-spec M2). The lobby thread replaces these two rows with the lobby screens.
+// Online lives here and nowhere in Play (menu-spec M2). A game online is a lobby (src/lobby.js): the host's seats are Blue 1,
+// Blue 2, Red 1 and Red 2, each Host, Friend, Open or Bot; friends click an open box to sit there.
+const hostPick = { size: '1v1', pub: 'public' };
+function hostLobby() {
+  setup.type = 'versus'; setup.format = hostPick.size; setup.seated = true; setupFix(); setupStart();   // the game as a Quick Game, then its room
+  lobbyHost(hostPick.size, hostPick.pub === 'public');
+}
 const multiplayerRows = () => [
-  { label: 'Host a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('host') },
-  { label: 'Join a game', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => titleOnline('join') },
+  { section: 'Online' },
+  { label: 'Host a game', val: () => '›', head: 'Multiplayer  ›  Host a game', off: () => !!onlineWhy(), offWhy: onlineWhy, desc: () => 'Open a lobby: friends take the open Blue and Red boxes, bots play the rest.', sub: () => [
+    { label: 'Team size', get: () => hostPick.size, opts: [['1v1', '1v1'], ['2v2', '2v2']], set: v => { hostPick.size = v; }, desc: () => hostPick.size === '2v2' ? 'Up to four people: Blue 1 is you, three more seats.' : 'One on one: you and one friend, or a bot.' },
+    { label: 'Who can find it', get: () => hostPick.pub, opts: [['public', 'Public list'], ['private', 'Room code only']], set: v => { hostPick.pub = v; }, desc: () => hostPick.pub === 'public' ? 'Listed under Browse games for anyone.' : 'Not listed: send the room code or invite link.' },
+    { label: 'Open the lobby', val: () => '›', focus: true, action: hostLobby, desc: () => 'Sets up the game with these rules (change them in Play first) and opens the lobby.' }] },
+  { label: 'Browse games', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => lobbyBrowse(), desc: () => 'The public lobbies open right now. Join one and click an open box.' },
+  { label: 'Join with a code', val: () => '›', off: () => !!onlineWhy(), offWhy: onlineWhy, action: () => lobbyBrowse(), desc: () => 'Type the room code your friend sent (at the bottom of the lobby list).' },
 ];
 
 // SETTINGS and TOOLS: the same in both menus

@@ -29,18 +29,20 @@
 'use strict';
 
 const NET_PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const NET_LOBBY = 'zball-lobby-', NET_LOBBIES = 12;   // public lobbies sit on these ids: browsing probes each (src/lobby.js)
 const NET_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }];
 const net = {
   role: 'off',            // off | host | guest
-  link: null,             // { send(obj), close() } once connected
+  link: null,             // { send(obj), close() } once connected (host: sends to every guest)
+  guests: [],             // host: everyone who joined, { link, pid (their player's id, or null), remote (their latest input), remoteAt, seen (button counters used), name }
+  lobby: false,           // host: seats are set by the lobby (src/lobby.js), not by the Friend mode below
+  me: '',                 // guest: the id of the player they control (told by the host, src/lobby.js)
   peer: null, code: '', status: 'Offline',
-  remote: null,           // host: the guest's latest input { x, z, m, sprint, pass }
   cnt: {},                // guest: presses so far of each button in NET_EDGES (counters, so a press is never lost or doubled)
   snapT: 0, snapSeq: 0, lastP: '', lastDom: {},
   rx: null, rxPrev: null, rxAt: 0, rxGap: 1 / 30, // guest: last snapshot, its arrival time and the gap between snapshots
   pingT: 0, rtt: null,
   handler: 'host',        // who is on the player body (the ball handler's body): host | guest
-  seen: {},               // host: the guest's button counters already used
   hostIn: null,           // host: your pad as a teammate input, while the friend is on the player body
   mode: 'team',           // team: the friend is your teammate | versus: the friend plays red against you
   vsSaved: null,          // host: the settings versus changed, put back when it ends
@@ -53,9 +55,9 @@ const NET_STALE = 300;    // ms: the friend's input counts as let go when nothin
 const netFocused = () => !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
 const netLocalPad = pad => netFocused() ? pad : NET_IDLE;
 // host: the friend's latest input, with the stick and holds let go if it is stale (button counters kept)
-function netRemote() {
-  const r = net.remote; if (!r) return null;
-  return performance.now() - net.remoteAt > NET_STALE ? { ...r, x: 0, z: 0, m: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } } : r;
+function netRemote(g = net.guests[0]) {
+  const r = g && g.remote; if (!r) return null;
+  return performance.now() - g.remoteAt > NET_STALE ? { ...r, x: 0, z: 0, m: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } } : r;
 }
 const NET_COL = { host: HEAD_SHADE.home[0], guest: HEAD_SHADE.home[1] };   // both on the blue team: told apart by the head shade only
 // The guest plays only their own player: no tuning panel, game menu, mouse throws or admin keys (drop test, test poke,
@@ -74,11 +76,18 @@ function netGuestLock(on) {
 // is the friend the ball handler right now? (team: on the player body after a swap; versus: red has the ball)
 // The player the friend plays on their own body all game: red in versus, the teammate in 2v2. Null in 1v1 team play,
 // where the friend moves between the bodies (netSwap).
-const netFriend = () => net.role === 'off' ? null : net.mode === 'versus' ? A1 : twoOn() ? H2 : null;
+const netLegacyFriend = () => net.mode === 'versus' ? A1 : twoOn() ? H2 : null;
+// the player a guest controls: the guest's own (told by the host), else the one the Friend mode names
+const netFriend = () => net.role === 'off' ? null : net.role === 'guest' && net.me ? players.find(p => p.id === net.me) || null : netLegacyFriend();
+// host: the player a guest was seated on (lobby: their pid; the old one-friend rooms: the Friend mode's player)
+const netSeat = g => g.pid ? players.find(p => p.id === g.pid) || null : netLegacyFriend();
+const netG = p => net.guests.find(g => netSeat(g) === p) || null;
+// host: the guest who has the ball now
+const netGuestOn = () => { const a = CTX.att; if (a.ctrl === 'remote') return netG(a); return !netLegacyFriend() && net.handler === 'guest' ? net.guests[0] || null : null; };
 const netFriendOnBall = () => { const f = netFriend(); return f ? CTX.att === f : net.handler === 'guest'; };
 function netGuestHold() {
-  if (!(net.role === 'host' && net.link && netFriendOnBall())) return null;
-  const r = net.remote; if (!r || !r.rhOk || !(r.rh > 0)) return null;
+  if (!(net.role === 'host' && net.link)) return null;
+  const g = netGuestOn(), r = g && g.remote; if (!r || !r.rhOk || !(r.rh > 0)) return null;
   return r.rh / 1000 / Math.max(0.05, shooterRelease(pl).fill);
 }
 function netGuestMeter() {
@@ -99,8 +108,8 @@ function netGuestHoldStep(rs) {
     }
   }
 }
-const netDrivesMate = () => net.role === 'host' && !!net.link && P.mateOn && net.mode === 'team' && !twoOn();
-const netSelfPos = () => net.role !== 'off' && net.mode === 'team' && !twoOn() && (net.role === 'guest') === (net.handler === 'host') ? mateGroup.position : null;   // the body this screen's human plays, when it is the teammate (versus: both follow the ball handler)
+const netDrivesMate = () => net.role === 'host' && !!net.link && !net.lobby && P.mateOn && net.mode === 'team' && !twoOn();
+const netSelfPos = () => net.role !== 'off' && !net.lobby && net.mode === 'team' && !twoOn() && (net.role === 'guest') === (net.handler === 'host') ? mateGroup.position : null;   // the body this screen's human plays, when it is the teammate (versus: both follow the ball handler)
 
 // HOST: the guest's stick moves the teammate (jog speed, R2 sprints), Square passes to you when they have the ball.
 function netMateStep(dt, hasBall) {
@@ -117,12 +126,12 @@ function netMateStep(dt, hasBall) {
   }
 }
 // host: has the guest pressed this button since we last looked? (counters, so a press is never lost or doubled)
-function netEdge(k) { const r = net.remote; if (!r || !(r[k] > (net.seen[k] || 0))) return false; net.seen[k] = r[k]; return true; }
+function netEdge(k, g = net.guests[0]) { const r = g && g.remote; if (!r || !(r[k] > (g.seen[k] || 0))) return false; g.seen[k] = r[k]; return true; }
 // HOST, once a frame: the pad that drives the player body. Yours, unless the friend is on it; then yours drives the
 // teammate (netMateStep) and theirs, turned into a stick for this camera, drives the player.
 function netPad(pad) {
   if (net.role !== 'off') pad = netLocalPad(pad);
-  if (!(net.role === 'host' && net.link && net.mode === 'team' && net.handler === 'guest')) return pad;
+  if (!(net.role === 'host' && net.link && !net.lobby && net.mode === 'team' && net.handler === 'guest')) return pad;
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
   const wx = pad.x * rx + pad.y * fx, wz = pad.x * rz + pad.y * fz, m = Math.hypot(wx, wz);
   net.hostIn = { x: m > 1e-6 ? wx / m : 0, z: m > 1e-6 ? wz / m : 0, m: Math.min(1, m), sprint: !!pad.sprint, passEdge: !!pad.pass };
@@ -130,10 +139,11 @@ function netPad(pad) {
 }
 // HOST: the friend's pad as a pad for this screen: their court direction turned into a stick for this camera, their
 // holds, and each button press once. The 'remote' controller (src/players.js controlFrame) and the team swap use it.
-function netRemotePad() {
-  const r = netRemote() || { x: 0, z: 0, m: 0 }, st = botStick(r.x || 0, r.z || 0, Math.min(1, r.m || 0));
+function netRemotePad(p) {
+  const g = p ? netG(p) : net.guests[0];
+  const r = netRemote(g) || { x: 0, z: 0, m: 0 }, st = botStick(r.x || 0, r.z || 0, Math.min(1, r.m || 0));
   const out = { x: st.x, y: st.y, sprint: !!r.sprint, protect: !!r.protect, rs: r.rs || { x: 0, y: 0, m: 0 } };
-  for (const k of NET_EDGES) out[k] = netEdge(k);
+  for (const k of NET_EDGES) out[k] = netEdge(k, g);
   out.reset = false;   // only the host resets the ball
   out.noRecall = true; // and only the host recalls it (double Square in applyControl, src/control.js): an admin tool
   return out;
@@ -141,6 +151,7 @@ function netRemotePad() {
 // HOST: the friend plays red (versus) or goes back to being your teammate. Versus takes the teammate off, puts the
 // defender on, and starts a half-court game unless one is picked; ending it puts those settings back.
 function netVersus(on) {
+  if (net.lobby) return;   // lobby seats come from netSlotApply; the game's settings are the host's pick (src/lobby.js)
   if (on === (A1.ctrl === 'remote')) return;
   if (on) {
     net.vsSaved = { mateOn: P.mateOn, defOn: P.defOn, rulesMode: P.rulesMode, ctrl: A1.ctrl };
@@ -164,6 +175,10 @@ function netVersus(on) {
 // HOST: the friend's player gets the remote controller, and no other player keeps it (the mode or Players changed).
 function netSlotApply() {
   if (net.role !== 'host') return;
+  if (net.lobby) {   // lobby seats (src/lobby.js): each guest drives the player they sit on, bots play the rest
+    for (const p of players) { if (net.link && netG(p)) p.ctrl = 'remote'; else if (p.ctrl === 'remote') p.ctrl = p === H2 && !twoOn() ? 'ai' : 'bot'; }
+    return;
+  }
   const f = net.link ? netFriend() : null;
   if (f) netSwapHome();
   if (H2.ctrl === 'remote' && f !== H2) H2.ctrl = twoOn() ? 'bot' : 'ai';
@@ -187,7 +202,7 @@ function netSwap() {
   pl.vx = m.vx; pl.vz = m.vz; pl.yaw = m.yaw;
   stickShot.held = false; stickShot.flick = null; stickShot.t0 = null;
   net.handler = net.handler === 'host' ? 'guest' : 'host';
-  if (net.remote) for (const k of NET_EDGES) net.seen[k] = net.remote[k] || 0;   // presses made on the other body don't carry over
+  const g0 = net.guests[0]; if (g0 && g0.remote) for (const k of NET_EDGES) g0.seen[k] = g0.remote[k] || 0;   // presses made on the other body don't carry over
   // the catcher now holds the ball on the player body (the ball is already in the hands where they stood)
   if (ctl.state === 'mate') { ctl.state = 'free'; setState('held', 'online: ' + (net.handler === 'guest' ? 'friend' : 'host') + ' caught it, bodies swap'); }
   ctl.incoming = null;
@@ -222,13 +237,18 @@ function netCode() {
   return Array.from(b, v => A[v % A.length]).join('');
 }
 // wraps a PeerJS DataConnection or a BroadcastChannel (local test) into one shape
-function netWrapPeer(conn) {
+function netWrapPeer(conn, g) {
   const L = { send: o => { try { conn.send(o); } catch (e) {} }, close: () => conn.close() };
-  conn.on('data', d => netOnData(d));
-  conn.on('close', () => netLost('connection closed'));
-  conn.on('error', e => netLost('connection error: ' + (e && e.type || e)));
+  conn.on('data', d => netOnData(d, g));
+  conn.on('close', () => netLost('connection closed', g));
+  conn.on('error', e => netLost('connection error: ' + (e && e.type || e), g));
   return L;
 }
+// HOST: one guest more (a lobby seats several; the old rooms hold one). The link to all of them is net.link.
+function netAddGuest() { const g = { link: null, pid: null, remote: null, remoteAt: 0, seen: {}, name: '', rtt: null }; net.guests.push(g); netSyncLink(); return g; }
+function netSyncLink() { net.link = net.guests.length ? { send: o => { for (const g of net.guests) if (g.link) g.link.send(o); }, close: () => { for (const g of net.guests) if (g.link) g.link.close(); } } : null; }
+// the host's room is open to another guest? (lobby: while a seat is open; the old rooms: one friend)
+const netRoomFree = () => net.lobby ? lobbyOpenSeats().length > 0 : !net.guests.length;
 function netWrapLocal(name, me) {           // two tabs of one browser, for tests: no internet needed
   const ch = new BroadcastChannel('zball-net-' + name);
   ch.onmessage = e => { if (e.data && e.data.to === me) netOnData(e.data.d); };
@@ -236,86 +256,118 @@ function netWrapLocal(name, me) {           // two tabs of one browser, for test
   return { send: o => ch.postMessage({ to: other, d: o }), close: () => { ch.postMessage({ to: other, d: { k: 'bye' } }); ch.close(); } };
 }
 
-async function netHost(local) {
+// pub: a lobby on a listed id (zball-lobby-1 to -12, the first one free), found by Browse (src/lobby.js). Else the room code is the id.
+async function netHost(local, pub) {
   if (gameMenu.title) gameMenu.close();   // starting online play leaves the main menu
   netLeave(true);
-  net.code = netCode(); net.role = 'host'; netSetStatus('Starting…');
-  if (local) { net.link = null; net.local = netWrapLocal(net.code, 'host'); netSetStatus('Room ' + net.code + ': waiting for your friend (local test)'); return net.code; }
+  net.code = netCode(); net.role = 'host'; net.lobbyId = ''; netSetStatus('Starting…');
+  if (local) { net.local = netWrapLocal(net.code, 'host'); netSetStatus('Room ' + net.code + ': waiting for your friend (local test)'); return net.code; }
   try { await netLoadPeer(); } catch (e) { netSetStatus(e.message); net.role = 'off'; return; }
-  const peer = net.peer = new Peer('zball-' + net.code, { debug: 1, config: { iceServers: NET_ICE } });
-  peer.on('open', () => { netSetStatus('Room ' + net.code + ': send this code to your friend' + netInvite(net.code)); log('NET', 'Hosting room ' + net.code); });
-  peer.on('connection', conn => {
-    if (net.link) { conn.on('open', () => { conn.send({ k: 'full' }); setTimeout(() => conn.close(), 500); }); return; }
-    conn.on('open', () => { net.link = netWrapPeer(conn); netConnected(); });
-  });
-  peer.on('error', e => { netSetStatus('Network error: ' + (e.type || e.message || e)); log('NET', 'Peer error ' + (e.type || e)); });
-  peer.on('disconnected', () => { if (net.role === 'host' && !net.link) { try { peer.reconnect(); } catch (e) {} } });
+  let slot = 0;
+  const start = () => {
+    const id = pub ? NET_LOBBY + (++slot) : 'zball-' + net.code;
+    if (pub && slot > NET_LOBBIES) { netSetStatus('All ' + NET_LOBBIES + ' public lobbies are in use. Make it private, or try later.'); net.role = 'off'; return; }
+    const peer = net.peer = new Peer(id, { debug: 1, config: { iceServers: NET_ICE } });
+    peer.on('open', () => {
+      net.lobbyId = pub ? id : '';
+      netSetStatus(pub ? 'Public lobby ' + slot + ' is listed' : 'Room ' + net.code + ': send this code to your friend' + netInvite(net.code)); log('NET', 'Hosting ' + (pub ? 'public lobby ' + slot : 'room ' + net.code));
+      if (typeof lobbyOnOpen === 'function') lobbyOnOpen();
+    });
+    peer.on('connection', conn => {
+      conn.on('open', () => {
+        if (conn.metadata && conn.metadata.peek) { conn.send({ k: 'info', L: lobbyInfo() }); setTimeout(() => conn.close(), 400); return; }   // a browser reading the list
+        if (!netRoomFree()) { conn.send({ k: 'full' }); setTimeout(() => conn.close(), 500); return; }
+        const g = netAddGuest(); g.link = netWrapPeer(conn, g); netConnected(g);
+      });
+    });
+    peer.on('error', e => {
+      if (pub && e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) {} start(); return; }   // someone else holds that lobby id: try the next
+      netSetStatus('Network error: ' + (e.type || e.message || e)); log('NET', 'Peer error ' + (e.type || e));
+    });
+    peer.on('disconnected', () => { if (net.role === 'host' && net.peer === peer) { try { peer.reconnect(); } catch (e) {} } });
+  };
+  start();
   return net.code;
 }
-async function netJoin(code, local) {
+async function netJoin(code, local, id) {
   if (gameMenu.title) gameMenu.close();   // starting online play leaves the main menu
-  code = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (code.length < 4) { netSetStatus('Type the room code your friend sent'); return; }
+  code = id ? code : String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!id && code.length < 4) { netSetStatus('Type the room code your friend sent'); return; }
   netLeave(true);
   net.code = code; net.role = 'guest'; netSetStatus('Joining ' + code + '…');
   if (local) { net.link = netWrapLocal(code, 'guest'); net.link.send({ k: 'hello' }); netConnected(); return; }
   try { await netLoadPeer(); } catch (e) { netSetStatus(e.message); net.role = 'off'; return; }
   const peer = net.peer = new Peer(undefined, { debug: 1, config: { iceServers: NET_ICE } });
   peer.on('open', () => {
-    const conn = peer.connect('zball-' + code, { reliable: true, serialization: 'json' });
-    conn.on('open', () => { net.link = netWrapPeer(conn); net.link.send({ k: 'hello' }); netConnected(); });
+    const conn = peer.connect(id || 'zball-' + code, { reliable: true, serialization: 'json' });
+    conn.on('open', () => { net.link = netWrapPeer(conn); net.link.send({ k: 'hello', name: '' }); netConnected(); });
     setTimeout(() => { if (net.role === 'guest' && !net.link) netSetStatus('No answer from room ' + code + '. Check the code, and that the host still has the game open.'); }, 12000);
   });
   peer.on('error', e => netSetStatus(e.type === 'peer-unavailable' ? 'No room ' + code + ' (check the code)' : 'Network error: ' + (e.type || e.message || e)));
 }
-function netConnected() {
-  net.seen = {}; net.cnt = {}; net.remote = null; net.hostIn = null; net.rx = net.rxPrev = null; net.lastP = ''; net.lastC = ''; net.lastDom = {};
+function netConnected(g) {
+  net.cnt = {}; net.hostIn = null; net.rx = net.rxPrev = null; net.lastP = ''; net.lastC = ''; net.lastDom = {};
   if (net.role === 'host') {
-    if (net.mode === 'versus') netVersus(true);
-    else if (!P.mateOn) mateSetOn(true);
-    netSlotApply();
-    mate.receiving = false; mate.plan = null; mate.callT = -1;
-    netSetStatus(netConnectedText()); toast('Friend joined');
-  } else { netSetStatus('Connected to room ' + net.code + '. The host has the settings.'); netGuestLock(true); }
+    if (net.lobby) { lobbyGuestJoined(g); netSlotApply(); toast('Player joined'); }
+    else {
+      if (net.mode === 'versus') netVersus(true);
+      else if (!P.mateOn) mateSetOn(true);
+      netSlotApply();
+      mate.receiving = false; mate.plan = null; mate.callT = -1;
+      netSetStatus(netConnectedText()); toast('Friend joined');
+    }
+  } else { netSetStatus('Connected to room ' + net.code + '. The host has the settings.'); netGuestLock(true); if (typeof lobbyOnJoined === 'function') lobbyOnJoined(); }
   log('NET', 'Connected as ' + net.role);
   netPanelOpen(false);
 }
-function netLost(why) {
+function netLost(why, g) {
   if (net.role === 'off') return;
   log('NET', 'Lost the connection (' + why + ')');
   const was = net.role;
+  if (was === 'host') {
+    if (g) { if (!net.guests.includes(g)) return; net.guests.splice(net.guests.indexOf(g), 1); } else net.guests.length = 0;   // the local test has one guest and no handle on it
+    netSyncLink();
+    if (net.lobby) { netSlotApply(); lobbyGuestLeft(); toast('A player left'); return; }
+    if (net.guests.length) return;
+  }
   netSwapHome();
   net.link = null;
-  if (was === 'guest') { netGuestLock(false); net.role = 'off'; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); }
-  else { net.remote = null; netVersus(false); netSlotApply(); netSetStatus('Friend left. Room ' + net.code + ' is still open.'); toast('Friend left'); }
-  netPanelOpen(true);
+  if (was === 'guest') { netGuestLock(false); net.role = 'off'; net.me = ''; netSetStatus('Disconnected. Playing on your own again.'); toast('Disconnected'); snapPrev(); if (typeof lobbyOnLeft === 'function') lobbyOnLeft(why); }
+  else { netVersus(false); netSlotApply(); netSetStatus('Friend left. Room ' + net.code + ' is still open.'); toast('Friend left'); }
+  netPanelOpen(!net.lobby);
 }
 function netLeave(quiet) {
   if (net.link) { try { net.link.send({ k: 'bye' }); } catch (e) {} try { net.link.close(); } catch (e) {} }
   if (net.local) { try { net.local.close(); } catch (e) {} net.local = null; }
   if (net.peer) { try { net.peer.destroy(); } catch (e) {} net.peer = null; }
-  const wasGuest = net.role === 'guest';
+  const wasGuest = net.role === 'guest', wasLobby = net.lobby;
   netSwapHome();
   if (net.role === 'host') netVersus(false);
-  net.link = null; if (net.role === 'host') netSlotApply();
-  net.role = 'off'; net.remote = null;
+  net.guests = []; net.link = null; if (net.role === 'host') netSlotApply();
+  net.role = 'off'; net.lobby = false; net.me = '';
   if (wasGuest) { snapPrev(); netGuestLock(false); net.mode = 'team'; rolesSwap('home', true); }
   if (!quiet) netSetStatus('Offline');
+  if (typeof lobbyOnLeft === 'function') lobbyOnLeft('left', wasLobby);
 }
 
 /* ---------------- messages ---------------- */
-function netOnData(d) {
+function netOnData(d, g) {
   if (!d || typeof d !== 'object') return;
-  if (d.k === 'bye') { netLost('they left'); return; }
+  g = g || net.guests[0];
+  if (d.k === 'bye') { netLost('they left', net.role === 'host' ? g : null); return; }
   if (d.k === 'full') { netSetStatus('That room already has a friend in it'); netLeave(true); return; }
-  if (d.k === 'ping') { if (net.link) net.link.send({ k: 'pong', t: d.t }); return; }
-  if (d.k === 'pong') { net.rtt = performance.now() - d.t; return; }
+  if (d.k === 'ping') { const L = net.role === 'host' && g ? g.link : net.link; if (L) L.send({ k: 'pong', t: d.t }); return; }
+  if (d.k === 'pong') { net.rtt = performance.now() - d.t; if (g) g.rtt = net.rtt; return; }
   if (d.k === 'chat') { netChatShow(d.t, false); return; }
   if (d.k === 'mark') { bugMark('friend'); return; }   // the other screen marked a glitch: mark it here too (src/buglog.js)
   if (net.role === 'host') {
-    if (d.k === 'hello' && !net.link && net.local) { net.link = net.local; netConnected(); return; }
-    if (d.k === 'in') { net.remote = d; net.remoteAt = performance.now(); }
-  } else if (net.role === 'guest' && d.k === 'snap') {
+    if (d.k === 'hello' && !net.guests.length && net.local) { const lg = netAddGuest(); lg.link = net.local; netConnected(lg); return; }
+    if (!g) return;
+    if (d.k === 'in') { g.remote = d; g.remoteAt = performance.now(); }
+    else if (d.k === 'hello') { g.name = String(d.name || '').slice(0, 16); lobbyGuestHello(g); }
+    else if (d.k === 'take') lobbyTake(g, d.pid);
+  } else if (net.role === 'guest' && d.k === 'lobby') { net.me = d.me || ''; lobbyOnState(d.L); }
+  else if (net.role === 'guest' && d.k === 'snap') {
     if (net.rx && d.n <= net.rx.n) return;
     const now = performance.now();
     if (net.rx) net.rxGap = Math.min(0.2, Math.max(1 / 60, 0.8 * net.rxGap + 0.2 * (now - net.rxAt) / 1000));

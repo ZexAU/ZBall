@@ -70,7 +70,7 @@ function frame(now) {
   else {
     gameMenu.tick();   // the main menu's background bot game starts and stops here (src/menu.js)
     controlFrame(netPad(bugPad(gameMenu.filter(input.sample()))), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
-    acc += gameMenu.paused || statsView.open ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
+    acc += gameMenu.paused || statsView.open || lobbyPaused() ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
     const nMax = 10 * (watch.on ? watch.speed : 1);
     while (acc >= h && n < nMax) {
       prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
