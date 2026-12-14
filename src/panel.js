@@ -206,8 +206,8 @@ add(fFin, 'dunkOpen', 0.5, 0.99, 0.01, 'Open dunk chance', 'Make chance of a cle
 add(fFin, 'dunkShortLogit', -40, 0, 0.5, 'Short-dunk penalty', 'Log-odds lost per metre short. At -18: 5 cm short 93%, 15 cm 68%, 30 cm 13%.');
 add(fFin, 'dunkContest', 0, 2, 0.05, 'Dunk contest effect', 'Share of the jump-shot contest effect a dunk feels.');
 add(fFin, 'dunkStuffAt', 0, 1, 0.01, 'Stuff at contest', 'A missed dunk with at least this contest is stuffed back out. Below it, a miss rims out off the front.');
-add(fFin, 'dunkSlamSpeed', 1, 10, 0.1, 'Slam speed (m/s)', 'How hard the ball is thrown down through the rim.');
-add(fFin, 'dunkSlamTime', 0, 0.3, 0.01, 'Slam push (s)', 'How long the last push takes, from over the rim to where the ball is let go.');
+add(fFin, 'dunkSlamSpeed', 1, 10, 0.1, 'Slam speed (m/s)', 'How fast your hand is moving when it slams the ball through the rim.');
+add(fFin, 'dunkSlamTime', 0, 0.3, 0.01, 'Shortest slam (s)', 'The slam takes the ball from the top of your reach down into the rim, speeding up to the slam speed. A higher reach takes longer; this is the shortest it can be.');
 add(fFin, 'dunkRimFlex', 0, 4, 0.1, 'Rim shake', 'How hard a made dunk shakes the rim.');
 add(fFin, 'dunkAfterCarry', 0, 1, 0.05, 'Carry after the dunk', 'Share of your speed toward the rim kept once your hand reaches the rim. 1 flies on under the basket, lower comes down in front of it.');
 add(fFin, 'dunkHang', 0, 1, 0.05, 'Hand on the rim (s)', 'How long your hand stays on the rim after a dunk.');
@@ -303,6 +303,7 @@ add(fRu, 'defSecureReach', 0.3, 1.5, 0.01, 'Defender grabs within (m)', 'With ru
 add(fRu, 'defSecureDelay', 0, 1, 0.01, 'Defender grab delay (s)', 'After the defender deflects or blocks the ball, it needs this long before it can grab it.');
 fRu.add({ go: () => rulesStart() }, 'go').name('New game');
 const fC = gui.addFolder('Camera').close();
+fC.add(VIEW, 'body', { 'Capsules': 'capsule', 'Skeleton in a see-through capsule': 'ghost', 'Skeleton only': 'stick' }).name('Players drawn as').onChange(v => setBodyView(v)).domElement.title = 'A stick skeleton sized from height and wingspan, arms reaching for the hand targets. Drawing only: the capsule is still what the ball and other bodies hit.';
 fC.add(P, 'heightBlob').name('Height marker (debug)').onFinishChange(v => { log('TUNE', 'Height marker: ' + v); save(); }).domElement.title = 'Adds a dark spot straight under the ball, to judge its height in the isometric view.';
 add(fC, 'isoZoom', 5, 40, 0.5, 'Iso zoom (m)', 'Metres of court shown top to bottom.');
 add(fC, 'isoPitch', 20, 70, 0.5, 'Iso pitch (°)', '35.26 is true isometric. Higher looks more top-down.');

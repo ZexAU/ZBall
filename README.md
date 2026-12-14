@@ -54,7 +54,7 @@ admin and test tools only.
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn) and skills (height and wingspan, close, mid-range and three-point
 shooting ratings, sprint and jog speed, quickness, jump height), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
-it jumps at shots, shot mode, camera, and which boxes are on screen. Move with the d-pad or left
+it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. Move with the d-pad or left
 stick, change with left and right, Cross selects, Circle or Options closes. It sets the same values
 as the tuning panel, so the two always agree. The tuning panel (H) stays the place for raw sliders.
 
@@ -108,6 +108,7 @@ src/
   scoring.js      shot tracking after release: rim, board, make or miss, score
   finishing.js    dunks and layups: which one you asked for, take-off, hand to the rim, make chance, release
   rules.js        game rules: possessions, 2s and 3s, out of bounds, check ball and inbounds, rebounds, shot and game clocks, box score
+  skeleton.js     drawing only: stick skeletons sized from height and wingspan, arm IK to hand targets (handTargets, animPose hooks)
   ui.js           toasts, session log panel, help box
   camera.js       isometric and follow cameras
   mouse.js        mouse test tools
@@ -257,8 +258,9 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
 - **Reach.** Fingertips top out at your feet's peak + standing reach (0.5 x height + 0.79 x wingspan). A clean dunk needs
   them `dunkClear` (0.15 m) over the rim; any distance the carry leaves you short of the spot counts too. The log line at
   take-off shows the hand's peak, what was needed and how much to spare or short.
-- **Hand to the rim.** The ball rises with the hand, then goes out over the rim at the top. A dunk then pushes it down
-  (`dunkSlamTime`), the hand stays on the rim for `dunkHang`, and your flight is checked (`dunkAfterCarry`). A layup leaves
+- **Hand to the rim.** The ball rises with the hand, then goes out over the rim at the top. Your arm is drawn from the shoulder to the hand. A dunk is then
+  slammed from wherever your hand topped out down into the rim, speeding up to `dunkSlamSpeed` (at least `dunkSlamTime`),
+  the hand stays on the rim for `dunkHang` (or until your fall stretches the arm), and your flight is checked (`dunkAfterCarry`). A layup leaves
   the fingers `layupReachFwd` in front of you with `layupSpin`.
 - **Make chance** (`finishChance()` in `src/shotmodel.js`, log-odds like shots): dunk = `dunkOpen` (97%), minus your dunk
   rating below 75, minus `dunkShortLogit` per metre short (5 cm 93%, 15 cm 68%, 30 cm 13%), minus the contest x `dunkContest`.

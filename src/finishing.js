@@ -69,10 +69,11 @@ function finishBallPos(pd) {
 function stepFinish() {
   const pd = ctl.pending;
   if (pd.slam) {                                    // the last push: the hand takes the ball from over the rim to where it is let go
-    const k = easeIO((simTime - pd.slam.t0) / Math.max(0.01, P.dunkSlamTime)), a = pd.slam.a, o = pd.out.from;
+    // ease-in: the ball starts from wherever your hand topped out and speeds up into the rim, arriving at the release speed
+    const u = Math.min(1, (simTime - pd.slam.t0) / pd.slam.dur), k = u * u, a = pd.slam.a, o = pd.out.from;
     ballBody.setTranslation({ x: a.x + (o.x - a.x) * k, y: a.y + (o.y - a.y) * k, z: a.z + (o.z - a.z) * k }, true);
     ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
-    if (k >= 1) launchFinish(pd);
+    if (u >= 1) launchFinish(pd);
     return;
   }
   const b = finishBallPos(pd);
@@ -95,7 +96,7 @@ function decideFinish(pd, at) {
   if (dunk) {
     // make: pushed down through the middle. Miss: thrown onto the outside of the front rim, which kicks it out.
     // Stuffed: the defender's hand sends it back the way it came. Every release starts clear of the rim tube.
-    if (made) { out.how = 'slammed through'; out.from = { x: H.x, y: Math.max(H.y + 0.02, from.y - 0.08), z: H.z }; out.v = { x: -ox * 0.3, y: -P.dunkSlamSpeed, z: -oz * 0.3 }; out.aim = { h: H, planned: true, long: 0, side: 0 }; }
+    if (made) { out.how = 'slammed through'; out.from = { x: H.x, y: H.y + 0.03, z: H.z }; out.v = { x: -ox * 0.3, y: -P.dunkSlamSpeed, z: -oz * 0.3 }; out.aim = { h: H, planned: true, long: 0, side: 0 }; }
     else if (stuffed) { out.how = 'stuffed'; out.v = { x: ox * 4, y: 1.5, z: oz * 4 }; out.aim = { h: H, planned: false }; }
     else { out.how = 'rimmed out off the front'; out.from = { x: H.x + ox * (H.R + 0.03), y: H.y + 0.15, z: H.z + oz * (H.R + 0.03) }; out.v = { x: ox * 1.2, y: -P.dunkSlamSpeed * 0.8, z: oz * 1.2 }; out.aim = { h: H, planned: false, long: -(H.R + 0.03), side: 0 }; }
   } else {
@@ -110,7 +111,12 @@ function decideFinish(pd, at) {
   shotCall = { p: ch.p, timing: dunk ? 'Dunk' : 'Layup', why: (dunk && f.short > 0 ? ' · ' + Math.round(f.short * 100) + ' cm short' : '') + (shotContest > 0.02 ? ' · contest ' + shotContest.toFixed(2) : ''), result: null, until: Infinity };
   log('FINISH', (dunk ? 'Dunk' : 'Layup') + ' chance: ' + explainChance(ch) + ' | roll ' + roll.toFixed(2) + ': ' + (made ? 'MAKE' : 'MISS') + ', ' + out.how + ', let go ' + out.from.y.toFixed(2) + ' m high');
   if (dunk) { pl.vx *= P.dunkAfterCarry; pl.vz *= P.dunkAfterCarry; }   // the hand on the rim checks your flight: you come down in front of it
-  if (dunk && !stuffed) pd.slam = { a: from, t0: simTime }; else launchFinish(pd);
+  if (dunk && !stuffed) {
+    // the slam: from the top of your reach down to the rim, as long as it takes to get there at the slam speed
+    const dist = Math.hypot(out.from.x - from.x, out.from.y - from.y, out.from.z - from.z), dur = Math.max(P.dunkSlamTime, 2 * dist / Math.max(0.5, P.dunkSlamSpeed));
+    pd.slam = { a: from, t0: simTime, dur };
+    log('FINISH', 'Slam: hand ' + from.y.toFixed(2) + ' m high takes the ball ' + dist.toFixed(2) + ' m down to the rim in ' + (dur * 1000).toFixed(0) + ' ms');
+  } else launchFinish(pd);
 }
 
 function launchFinish(pd) {
@@ -130,4 +136,19 @@ function launchFinish(pd) {
     if (o.made) H.flex.v -= P.dunkRimFlex;
     if (o.stuffed) endShot(false, 'stuffed');
   } else defShotReleased(from, v);                 // layups can be blocked, by the same final check as jump shots
+}
+
+// YOUR ARM on a finish: shoulder to hand while you carry the ball up, slam it, and hang on the rim. Drawn with the same
+// arm mesh as your off-ball defence (src/pdefense.js). Returns true when it drew the arm.
+const plShoulder = (pp, yaw) => ({ x: pp.x - Math.cos(yaw) * 0.2, y: pp.y - PLFEET + 0.82 * P.plHeight, z: pp.z + Math.sin(yaw) * 0.2 });
+const plArmLen = () => finishReach() - 0.82 * P.plHeight;
+function drawFinishArm(pp, yaw, hp) {
+  const pd = ctl.pending, lr = ctl.lastRelease;
+  const after = ctl.state === 'free' && lr && lr.finish && (lr.hand ? hp === lr.hand : simTime - lr.t < P.followThrough);   // hanging on the rim, or a layup's follow-through
+  if (!(pd && pd.finish) && !after) return false;
+  const a = plShoulder(pp, yaw), ax = hp.x - a.x, ay = hp.y - a.y, az = hp.z - a.z, L = Math.hypot(ax, ay, az) || 1;
+  plArm.visible = true;
+  plArm.position.set((a.x + hp.x) / 2, (a.y + hp.y) / 2, (a.z + hp.z) / 2);
+  plArm.scale.set(1, L, 1); plArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ax / L, ay / L, az / L));
+  return true;
 }
