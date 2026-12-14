@@ -25,7 +25,7 @@
    "max": 0.12,
    "source": "kipp2021",
    "kind": "measured",
-   "note": "Pelvis (COM) lowering in the preferred-style running jump: 0.09 (sd 0.03) m, against 0.31 m for a standing countermovement jump. The game sinks the hips finGatherDrop (0.06 of height, 0.11 m at 1.9 m) from a standstill and half that (0.057 m) from a full sprint."
+   "note": "Pelvis (COM) lowering in the preferred-style running jump: 0.09 (sd 0.03) m, against 0.31 m for a standing countermovement jump. The game sinks the hips finGatherDrop (0.05 of height, 0.095 m at 1.9 m) from a full run and half as much again from a standstill (authored)."
   },
   "plantContact": {
    "unit": "s",

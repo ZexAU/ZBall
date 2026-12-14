@@ -1,0 +1,642 @@
+{
+ "move": "physical-limits",
+ "note": "Real body and athletic numbers, for docs/physical-limits.md. Nothing here is read by the game. Positions are the NBA draft combine, 2000-2018, n=3,610 (SRC combine-frontiers). Records are NBA.com combine data as listed on topendsports. Every authored number says so.",
+ "sources": [
+  "combine-frontiers",
+  "slamdunk-combine",
+  "combine-records",
+  "wiki-combine",
+  "fiba-hoop",
+  "hoopsaddict-short",
+  "epley85"
+ ],
+ "scalars": {
+  "rim_height": {
+   "value": 3.05,
+   "unit": "m",
+   "source": "fiba-hoop",
+   "kind": "measured",
+   "note": "rim top above the floor; also src/hoop.js"
+  },
+  "max_vertical_record": {
+   "value": 1.219,
+   "unit": "m",
+   "source": "combine-records",
+   "kind": "measured",
+   "note": "48.0 in, Keon Johnson 2021 (max, with approach). Wikipedia lists D.J. Stephens 46 in (1.17 m, 2013) as the record; the newer table supersedes it."
+  },
+  "standing_vertical_record": {
+   "value": 1.054,
+   "unit": "m",
+   "source": "combine-records",
+   "kind": "measured",
+   "note": "41.5 in, no step, Keon Johnson 2021"
+  },
+  "sprint_34_record": {
+   "value": 2.87,
+   "unit": "s",
+   "source": "combine-records",
+   "kind": "measured",
+   "note": "three-quarter court (about 21.5 m), Devin Carter 2024; next 2.91 (Belcher 2001), 2.92 (Gardner 2001); 17 players under or at 3.00 s since 2000, mostly guards"
+  },
+  "lane_agility_record": {
+   "value": 9.65,
+   "unit": "s",
+   "source": "combine-records",
+   "kind": "measured",
+   "note": "Jamison Brewer 2001"
+  },
+  "bench_record": {
+   "value": 27,
+   "unit": "reps at 83.9 kg (185 lb)",
+   "source": "combine-records",
+   "kind": "measured",
+   "note": "Jason Keep 2003; several players have zero"
+  },
+  "tallest": {
+   "value": 2.31,
+   "unit": "m",
+   "source": "wiki-combine",
+   "kind": "measured",
+   "note": "Tacko Fall, 7 ft 7 in, tallest participant"
+  },
+  "heaviest": {
+   "value": 137.4,
+   "unit": "kg",
+   "source": "wiki-combine",
+   "kind": "measured",
+   "note": "303 lb, Dexter Pittman 2010 and Isaac Haas 2018"
+  },
+  "lightest": {
+   "value": 67.6,
+   "unit": "kg",
+   "source": "wiki-combine",
+   "kind": "measured",
+   "note": "149 lb, Tyler Ulis 2016"
+  },
+  "dunk_contest_finalists_max_vertical": {
+   "value": 1.024,
+   "unit": "m",
+   "source": "slamdunk-combine",
+   "kind": "measured",
+   "note": "mean of 16 slam dunk contest finalists, sd 0.065; their height 1.934 m sd 0.095, standing reach 2.577 m sd 0.123, wingspan 2.073 m, 3/4 sprint 3.15 s, lane agility 11.06 s. The 16 eliminated players: max vertical 0.948 m sd 0.083, height 2.001 m, reach 2.683 m"
+  },
+  "short_dunker_example": {
+   "min": 1.07,
+   "max": 1.07,
+   "unit": "m",
+   "source": "hoopsaddict-short",
+   "kind": "authored",
+   "note": "Spud Webb, listed 1.70 m (5 ft 7 in), vertical leap 42 in = 1.07 m. Anecdotal: the article names no source for the leap. Used only as a plausibility check, never to set a number"
+  }
+ },
+ "tables": {
+  "combine_2000_2018": {
+   "n_drafted_undrafted": {
+    "PG": [
+     184,
+     507
+    ],
+    "SG": [
+     270,
+     591
+    ],
+    "SF": [
+     253,
+     394
+    ],
+    "PF": [
+     270,
+     581
+    ],
+    "C": [
+     183,
+     377
+    ]
+   },
+   "note": "Per position, drafted and undrafted: mean and sd. SF max_jump_reach drafted sd printed as 27.0 in the source (a typo, left null). Sprint and agility are printed to 1 decimal (agility to 2 sd), so slopes from them carry about +-0.05 s of rounding.",
+   "measures": {
+    "height_cm": {
+     "PG": {
+      "drafted": {
+       "mean": 186.3,
+       "sd": 5.4
+      },
+      "undrafted": {
+       "mean": 183.9,
+       "sd": 5.4
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 192.5,
+       "sd": 4.5
+      },
+      "undrafted": {
+       "mean": 189.9,
+       "sd": 4.3
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 198.1,
+       "sd": 5.0
+      },
+      "undrafted": {
+       "mean": 196.8,
+       "sd": 5.0
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 203.5,
+       "sd": 3.9
+      },
+      "undrafted": {
+       "mean": 201.6,
+       "sd": 3.6
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 207.9,
+       "sd": 3.9
+      },
+      "undrafted": {
+       "mean": 206.5,
+       "sd": 4.3
+      }
+     }
+    },
+    "weight_kg": {
+     "PG": {
+      "drafted": {
+       "mean": 85.4,
+       "sd": 6.8
+      },
+      "undrafted": {
+       "mean": 81.8,
+       "sd": 7.3
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 91.1,
+       "sd": 6.5
+      },
+      "undrafted": {
+       "mean": 87.7,
+       "sd": 8.0
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 97.0,
+       "sd": 6.9
+      },
+      "undrafted": {
+       "mean": 94.4,
+       "sd": 8.5
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 105.9,
+       "sd": 8.2
+      },
+      "undrafted": {
+       "mean": 102.3,
+       "sd": 9.5
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 111.5,
+       "sd": 8.9
+      },
+      "undrafted": {
+       "mean": 110.2,
+       "sd": 12.4
+      }
+     }
+    },
+    "wingspan_cm": {
+     "PG": {
+      "drafted": {
+       "mean": 198.0,
+       "sd": 7.3
+      },
+      "undrafted": {
+       "mean": 193.4,
+       "sd": 6.8
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 204.5,
+       "sd": 6.2
+      },
+      "undrafted": {
+       "mean": 199.9,
+       "sd": 6.3
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 209.9,
+       "sd": 6.6
+      },
+      "undrafted": {
+       "mean": 207.6,
+       "sd": 6.6
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 216.0,
+       "sd": 5.6
+      },
+      "undrafted": {
+       "mean": 213.2,
+       "sd": 6.1
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 221.4,
+       "sd": 7.3
+      },
+      "undrafted": {
+       "mean": 217.7,
+       "sd": 6.1
+      }
+     }
+    },
+    "standing_reach_cm": {
+     "PG": {
+      "drafted": {
+       "mean": 247.8,
+       "sd": 8.2
+      },
+      "undrafted": {
+       "mean": 244.6,
+       "sd": 8.0
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 256.4,
+       "sd": 6.7
+      },
+      "undrafted": {
+       "mean": 252.6,
+       "sd": 6.6
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 264.1,
+       "sd": 7.6
+      },
+      "undrafted": {
+       "mean": 263.3,
+       "sd": 7.2
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 272.0,
+       "sd": 5.5
+      },
+      "undrafted": {
+       "mean": 269.4,
+       "sd": 5.7
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 278.2,
+       "sd": 6.4
+      },
+      "undrafted": {
+       "mean": 276.2,
+       "sd": 6.3
+      }
+     }
+    },
+    "standing_vertical_cm": {
+     "PG": {
+      "drafted": {
+       "mean": 76.5,
+       "sd": 7.8
+      },
+      "undrafted": {
+       "mean": 72.4,
+       "sd": 8.4
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 76.2,
+       "sd": 7.0
+      },
+      "undrafted": {
+       "mean": 73.2,
+       "sd": 9.0
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 74.9,
+       "sd": 7.7
+      },
+      "undrafted": {
+       "mean": 70.6,
+       "sd": 9.9
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 73.7,
+       "sd": 7.0
+      },
+      "undrafted": {
+       "mean": 70.7,
+       "sd": 8.7
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 70.8,
+       "sd": 7.7
+      },
+      "undrafted": {
+       "mean": 65.0,
+       "sd": 8.3
+      }
+     }
+    },
+    "max_vertical_cm": {
+     "PG": {
+      "drafted": {
+       "mean": 91.9,
+       "sd": 8.7
+      },
+      "undrafted": {
+       "mean": 86.6,
+       "sd": 10.0
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 90.8,
+       "sd": 8.1
+      },
+      "undrafted": {
+       "mean": 88.0,
+       "sd": 10.3
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 88.6,
+       "sd": 8.4
+      },
+      "undrafted": {
+       "mean": 83.6,
+       "sd": 10.0
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 85.5,
+       "sd": 7.5
+      },
+      "undrafted": {
+       "mean": 82.8,
+       "sd": 9.1
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 81.1,
+       "sd": 8.6
+      },
+      "undrafted": {
+       "mean": 75.8,
+       "sd": 8.6
+      }
+     }
+    },
+    "max_jump_reach_cm": {
+     "PG": {
+      "drafted": {
+       "mean": 339.5,
+       "sd": 9.7
+      },
+      "undrafted": {
+       "mean": 332.1,
+       "sd": 11.0
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 347.5,
+       "sd": 8.6
+      },
+      "undrafted": {
+       "mean": 341.3,
+       "sd": 10.2
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 350.9,
+       "sd": null
+      },
+      "undrafted": {
+       "mean": 347.6,
+       "sd": 10.0
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 356.7,
+       "sd": 7.3
+      },
+      "undrafted": {
+       "mean": 352.2,
+       "sd": 9.1
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 358.1,
+       "sd": 7.4
+      },
+      "undrafted": {
+       "mean": 352.5,
+       "sd": 8.7
+      }
+     }
+    },
+    "bench_reps_83.9kg": {
+     "PG": {
+      "drafted": {
+       "mean": 9.1,
+       "sd": 4.5
+      },
+      "undrafted": {
+       "mean": 9.7,
+       "sd": 5.2
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 9.7,
+       "sd": 4.8
+      },
+      "undrafted": {
+       "mean": 10.6,
+       "sd": 5.4
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 10.5,
+       "sd": 5.0
+      },
+      "undrafted": {
+       "mean": 11.0,
+       "sd": 5.5
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 12.9,
+       "sd": 5.2
+      },
+      "undrafted": {
+       "mean": 12.9,
+       "sd": 5.4
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 12.0,
+       "sd": 5.0
+      },
+      "undrafted": {
+       "mean": 12.2,
+       "sd": 5.7
+      }
+     }
+    },
+    "lane_agility_s": {
+     "PG": {
+      "drafted": {
+       "mean": 11.1,
+       "sd": 0.45
+      },
+      "undrafted": {
+       "mean": 11.4,
+       "sd": 0.57
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 11.2,
+       "sd": 0.47
+      },
+      "undrafted": {
+       "mean": 11.5,
+       "sd": 0.68
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 11.3,
+       "sd": 0.49
+      },
+      "undrafted": {
+       "mean": 11.6,
+       "sd": 0.85
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 11.6,
+       "sd": 0.54
+      },
+      "undrafted": {
+       "mean": 11.9,
+       "sd": 0.71
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 11.9,
+       "sd": 0.63
+      },
+      "undrafted": {
+       "mean": 12.3,
+       "sd": 0.68
+      }
+     }
+    },
+    "sprint_34_court_s": {
+     "PG": {
+      "drafted": {
+       "mean": 3.2,
+       "sd": 0.1
+      },
+      "undrafted": {
+       "mean": 3.3,
+       "sd": 0.16
+      }
+     },
+     "SG": {
+      "drafted": {
+       "mean": 3.2,
+       "sd": 0.13
+      },
+      "undrafted": {
+       "mean": 3.3,
+       "sd": 0.19
+      }
+     },
+     "SF": {
+      "drafted": {
+       "mean": 3.3,
+       "sd": 0.13
+      },
+      "undrafted": {
+       "mean": 3.4,
+       "sd": 0.2
+      }
+     },
+     "PF": {
+      "drafted": {
+       "mean": 3.3,
+       "sd": 0.15
+      },
+      "undrafted": {
+       "mean": 3.4,
+       "sd": 0.18
+      }
+     },
+     "C": {
+      "drafted": {
+       "mean": 3.4,
+       "sd": 0.17
+      },
+      "undrafted": {
+       "mean": 3.5,
+       "sd": 0.2
+      }
+     }
+    }
+   }
+  }
+ }
+}

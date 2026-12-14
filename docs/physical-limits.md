@@ -1,0 +1,226 @@
+# Physical limits by height (proposal, for CJ to approve)
+
+Status: **proposal, direction chosen by CJ (14 Dec, section 4a); nothing in the game changes yet.** Issue: tied to #187 (tuning extremes). Numbers come from
+`data/reference/physical-limits.json` (each with a source id in `sources.json`); every table below is printed by
+`node tools/physical-limits.js`, which reads that file and the presets in `src/menu.js` and `src/panel.js`, so a change to
+either shows up by re-running it. Anything I made up is marked **authored**.
+
+## The short version
+
+- A body's height predicts its other numbers well: standing reach (+1.41 m per m of height), weight (+123 kg per m), wingspan
+  (+1.09 m per m), and, going the other way, **vertical falls 0.44 m per m of height** and **3/4-court sprint time rises 0.83 s
+  per m**. Shorter players jump higher and run faster; that is the whole envelope idea.
+- **Dunking** needs the hand 0.18 m over the rim (3.23 m) once the arm geometry of a dunk is paid for. Going by the game's own
+  geometry, about **44% of combine players at 1.85 m can dunk, 10% at 1.75 m, 1% at 1.65 m**. The shortest height a
+  record-best jump can dunk is about **1.64 m** (average wingspan). Spud Webb (listed 1.70 m, 42 in) is a plausibility check:
+  the game would need 1.14 m of him, so it is a touch strict at 7 cm, not wrong.
+- **Speed**: the best 3/4-court time ever at the combine is **2.87 s** (a guard). Along the height trend that is a cap of
+  2.87 s up to about 1.95 m, rising to **3.03 s at 2.15 m and 3.11 s at 2.25 m**. In the game's units (quickness 38): **7.8 m/s for guards,
+  7.3 m/s at 2.15 m, 7.1 m/s at 2.25 m**. Typical (not cap): 6.8 m/s at 1.85 m, 6.3 m/s at 2.15 m.
+- **Presets that break a cap today**: **Slasher** (sprint 7.8 m/s = 2.84 s, faster than anyone ever tested; regular jump 1.27 m,
+  past the 1.22 m record) and **Unicorn** (sprint 7.3 m/s at 2.21 m = 3.04 s, 0.04 s past the cap for that height; regular
+  jump 1.27 m, a touch height of 4.28 m against a real 3.70 m). Balanced, Sharpshooter and Big are inside everything.
+- **The regular jump is arcade high on purpose** (Balanced 1.08 m; a real average player's whole max vertical is 0.88 m). The
+  dunk jump (0.65 x jump + 0.2 m run-up) lands on the real number (Balanced 0.90 m against 0.88 m, z +0.3). So limits should
+  be measured on the **dunk-equivalent vertical**, and the menu should show that number, not the 108 cm it shows now.
+- **Are the numbers simple enough for tonight?** Yes for height, reach, vertical, sprint and dunk feasibility: they are
+  straight lines through five position means plus one record each, already computed. Not simple: quickness (needs a lane-drill
+  run in the sim), strength (the combine's bench test is a weak proxy), and a published sprint-speed (m/s) source. See "Not
+  covered".
+
+## 1. Sources and what they can and cannot say
+
+| Id | What | Used for |
+|---|---|---|
+| `combine-frontiers` | Frontiers in Psychology 2019, doi 10.3389/fpsyg.2019.02359: NBA draft combines 2000 to 2018, 3,610 players (1,160 drafted, 2,450 undrafted), per position, mean and sd | Every envelope |
+| `slamdunk-combine` | PMC10906826: 16 dunk contest finalists against 16 eliminated players, same tests | What dunkers look like (finalists: 1.93 m tall, reach 2.58 m, max vertical **1.02 m**, sprint 3.15 s) |
+| `combine-records` | Topend Sports, NBA.com combine data 2000 to 2025 | Records: max vertical 48 in (**1.219 m**, Keon Johnson 2021), no-step 41.5 in, sprint **2.87 s** (Devin Carter 2024), lane agility 9.65 s, bench 27 reps at 185 lb |
+| `wiki-combine` | Wikipedia | Tallest 2.31 m, heaviest 137 kg, lightest 68 kg |
+| `hoopsaddict-short` | Hoops Addict (no source named for its number) | Spud Webb plausibility check only |
+| `epley85` | Epley's one-rep-max formula (from memory, not fetched) | Strength |
+
+Limits of the data, all of which matter:
+
+- **Combine players are NBA prospects**, an athletic slice of people. "X% can dunk" means "X% of players who are tested for the
+  NBA". That is the right population for a game with NBA bodies, and the wrong one for a "random person" mode.
+- **Only five position means** carry the height trend (1.86 m to 2.08 m). Heights outside that are extrapolated straight
+  lines; they are marked in the tool output. The shortest (under 1.75 m) are the least trustworthy: vertical keeps rising
+  as you go shorter only if selection allows it (Webb's 1.07 m at 1.70 m is above the line's 0.96 m: one outlier, not a test of the line).
+- **Sprint and agility are printed to one decimal** (agility sd to two). Slopes carry about +-0.05 s of rounding.
+- **The combine's "max vertical" is a two-step approach touch**: hand reach, not centre-of-mass rise. How much is arm and
+  heel is not in any source I found, so it is left out. The game adds its jump straight onto standing reach, so the two are
+  compared as they are.
+- **The 3/4-court sprint is an average speed from a standing start** (21.5 m, 3.2 s = 6.7 m/s). Peak speed is higher
+  (about 9 m/s if the first second is a 0.9 s time-constant ramp, **authored**, not sourced). The game reaches top speed in
+  0.2 s, so **the game's sprint speed is an average speed over 3/4 court**, and the 3/4 time it makes (`game34()` in the tool) is what
+  gets compared. The panel text "NBA players top out around 8 to 9 m/s" is about peak speed and not what the slider does.
+
+## 2. The envelopes
+
+Linear fits on height (m), `n`-weighted over the five positions, sd = within-position sd:
+
+| Measure | at height h | sd |
+|---|---|---|
+| Standing reach | -14.7 + 140.9 h cm | 6.8 cm |
+| Wingspan | -6.7 + 109.1 h cm | 6.4 cm |
+| Weight | -146 + 123.3 h kg | 8.6 kg |
+| Max vertical | 170.4 - 43.5 h cm | 9.2 cm |
+| Standing (no-step) vertical | 121.4 - 25.2 h cm | 8.4 cm |
+| 3/4-court sprint | 1.71 + 0.83 h s | 0.17 s |
+| Lane agility | 4.74 + 3.51 h s | 0.64 s (rounded data) |
+
+The game's own reach formula (0.5 h + 0.79 wingspan) lands within 2 cm of the real standing reach at every position mean, so
+reach needs no change.
+
+**Realistic range** = mean +-2 sd. **Cap** = the all-time record, moved along the height trend: the record's distance from the
+pooled mean (vertical +0.37 m, sprint -0.47 s) is added to the mean at each height. Vertical is also never past 1.219 m and
+sprint never under 2.87 s. (Authored rule, chosen because it fits the data: the 1.219 m and 2.87 s records are 3.6 sd and 2.5 sd
+from the pooled mean, so "mean + 3 sd" would be wrong in both directions.)
+
+| Height | Reach | Max vertical: mean (range) | Vertical cap | Dunk needs | % who clear | 3/4 sprint: mean (range) | Sprint cap | Game speed: typical (range), cap |
+|---|---|---|---|---|---|---|---|---|
+| 1.65 m* | 2.18 | 99 (80-117) cm | 122 | 121 cm | 1% | 3.08 (2.74-3.43) s | 2.87 s | 7.2 (6.4-8.2), 7.8 m/s |
+| 1.75 m* | 2.32 | 94 (76-113) | 122 | 106 | 10% | 3.17 (2.82-3.51) | 2.87 | 7.0 (6.3-7.9), 7.8 |
+| 1.85 m | 2.46 | 90 (71-108) | 122 | 91 | 44% | 3.25 (2.91-3.59) | 2.87 | 6.8 (6.1-7.7), 7.8 |
+| 1.95 m | 2.60 | 86 (67-104) | 122 | 77 | 83% | 3.33 (2.99-3.68) | 2.87 | 6.6 (6.0-7.4), 7.8 |
+| 2.05 m | 2.74 | 81 (63-100) | 118 | 62 | 98% | 3.42 (3.07-3.76) | 2.95 | 6.5 (5.8-7.2), 7.5 |
+| 2.15 m* | 2.88 | 77 (58-95) | 114 | 48 | 99.9% | 3.50 (3.16-3.84) | 3.03 | 6.3 (5.7-7.0), 7.3 |
+| 2.25 m* | 3.02 | 72 (54-91) | 109 | 33 | 100% | 3.58 (3.24-3.93) | 3.11 | 6.1 (5.6-6.8), 7.1 |
+
+\* outside the 1.86 to 2.08 m the data covers: a straight-line extension.
+
+Heights, weights and wingspans themselves: tallest ever tested 2.31 m, heaviest 137 kg, lightest 68 kg, matching the tuning
+sliders' ends (height 1.6 to 2.35, weight 60 to 150). Typical wingspan is **+10 to +14 cm over height** (guards +12, centres
++13.5); Balanced's +8 cm is a short arm, Unicorn's +19 cm is +0.9 sd for its height. No record wingspan is sourced yet.
+
+**Strength** (weak data: upper-body bench at a fixed 83.9 kg load; bench results stopped being published after 2015, and many players skip it). Turned into a
+one-rep max with Epley, per body weight: **1.44 BW at 70 kg, 1.31 at 85 kg, 1.22 at 95 kg, 1.08 at 110 kg**, falling 0.009 BW per
+kg (sd 0.16 BW). The record 27 reps is 159 kg (1.9 BW for a guard). So a 130 kg player lifts about the same absolute weight as a
+95 kg one (117 against 116 kg at the mean). The game's push force is `weight x (0.55 + 0.65 x strength/99)` body weights,
+**linear in weight**: a 130 kg player at strength 60 pushes 1.7x what a 76 kg player pushes, where the lifts are about 1.15x.
+Bench is not a leg drive, so I would not tune hard to this; I would flatten the weight advantage (see 3, last bullet).
+
+## 3. What the game gives today, against the limits
+
+(`node tools/physical-limits.js`; z = standard deviations from the combine mean at that height.)
+
+| Build | Height / wingspan | Regular jump | Dunk jump (full run) | Dunk palm vs 3.23 m | 3/4 sprint (game) | Verdict |
+|---|---|---|---|---|---|---|
+| Balanced | 1.90 / 1.98 | 1.08 m | 0.90 m (z +0.3) | 3.27 m, 4 cm spare | 3.16 s (z -0.8) | inside |
+| Sharpshooter | 1.93 / 1.98 | 0.99 m | 0.84 m (z -0.2) | 3.22 m, 1 cm short | 3.25 s (z -0.4) | inside |
+| **Slasher** | 1.96 / 2.06 | **1.27 m** | 1.03 m (z +1.9) | 3.50 m | **2.84 s (z -2.9)** | **sprint faster than the record (2.87 s); regular jump past the record (1.22 m)** |
+| Big | 2.08 / 2.20 | 0.94 m | 0.81 m (z +0.1) | 3.46 m | 3.57 s (z +0.7) | inside (slowish) |
+| **Unicorn** | 2.21 / 2.40 | **1.27 m** | 1.03 m (**z +3.1**) | 3.91 m | **3.04 s (z -3.0)**, cap 3.08 s | **sprint 0.04 s past the cap; jump at the cap; regular-jump touch 4.28 m against a real 3.70 m** |
+
+Other things the numbers show:
+
+1. **The regular jump is about 1.5x the real number** (Balanced 1.08 m, defenders 0.70 m, combine max vertical 0.88 m). The
+   code already knows: `kitVertical` scales a defender's jump from yours. Rebounds, blocks and jump shots use it, so a Balanced
+   player's hands go to 3.59 m against a real 3.41 m. The dunk jump, which scales it by 0.65, is the calibrated one.
+2. **The rating face for Vertical shows the regular jump** ("108 cm"). Against a 1.22 m record that reads as "Slasher is past
+   a world record", when its dunk jump of 1.03 m is a 97th-percentile athlete. Show the dunk-equivalent number.
+3. **Presets keep real bodies** (weight, wingspan, reach): all within 1 sd except Unicorn's weight (109 kg at 2.21 m, -2.0 sd; a
+   leaner 7-footer than any tested player).
+4. **#187 (standing on the rim) is not caused by any preset.** It needs a slider outside the real range: the tuning panel
+   allows jump speed to 12 m/s (a 7.3 m jump), sprint speed to 12 m/s (3/4 court in 2.4 s), acceleration to 150 m/s^2, gravity
+   from 0, and the build "Vertical" rating past 99. A realism cap stops builds reaching them from player creation; it does not
+   stop the panel, and it does not fix the rules and physics outliers underneath (that is #187's sweep, still open).
+5. **Speed vs height**: the game charges taller bodies more for athleticism (`costBodyTrade`), which is the same idea as the
+   cap, but it is a price, not a limit.
+
+## 4. How the game could enforce the limits
+
+Three options. They can be mixed; I first recommended C; CJ chose the B direction with hidden units, see 4a, which supersedes the recommendation.
+
+| | Option | What it does | Good | Bad |
+|---|---|---|---|---|
+| A | **Hard caps only** | A build editor clamps each athletic rating to `cap(height)` | Simple, predictable, nothing to price | Many ratings stop meaning 99 (a 7-footer's top speed is 7.1, a guard's 7.8); sliders feel broken to hit a wall |
+| B | **Rating scales with height** | A rating is a percentile at your height: 75 = average for your height, 99 = cap. Physical value = `typical(h) + z(rating) x sd(h)` | One number per stat, the same 0-99 for everyone, the cap is built in | Rewrites every stored build and bot, every preset's feel changes, prices (value is in absolute m/s) must be redone |
+| **C** | **Absolute ratings, a cap per height, a soft zone before it** | Ratings keep meaning m/s and cm. The editor shows three zones per stat for your height: realistic (to +2 sd), stretch (to the cap, costs extra) and outside (refused) | Keeps every saved build and the sim's pricing, matches "the taller you are the more athleticism costs", the dunk question is just "can this body dunk" | Needs the data in code and a UI marker; outside-the-cap builds need a defined home |
+
+How C would work:
+
+- **`src/limits.js`**: a pure function `bodyLimits(h, ws, kg)` returning `{ typical, lo, hi, cap }` for dunk-vertical, 3/4 sprint
+  (and so game speed), weight and strength. The numbers are generated from `data/reference/physical-limits.json` by a tool (the
+  way `src/shotref.js` is generated from the capture), so the code never holds an unsourced number.
+- **Player creation (My Player, menu, gallery)**: the three zones are drawn on the rating bar; going past `cap` is refused
+  with the reason ("nobody that tall has been timed faster than 3.03 s"). Stretch costs a surcharge on top of the price
+  curve (`costStretch`, a slider). Changing height to a shorter body keeps ratings (higher caps) and to a taller one clamps them,
+  and says so.
+- **A "can dunk" line** in the build screen and the tuning panel: "Reach 2.51 m + dunk jump 0.90 m = 3.41 m; a dunk needs
+  3.23 m + 0.14 m of arm geometry: 4 cm to spare." It is a number, not a rule, so a short body with a high vertical shows it
+  becoming possible as the vertical goes up, and a build that cannot dunk is told why.
+- **Free play and tuning panel**: keep the sliders, add one toggle, "Real limits" (on in Versus and online; free play defaults
+  off, so the sandbox stays a sandbox). Separately, the panel's slider ends should stop at values that cannot break the
+  engine (jump below the rim-sit height, for instance), which is the actual #187 fix and is independent of realism.
+- **Presets and bots**: every preset and every bot build must pass the cap (a check, `check:limits`, reading the same data).
+  Slasher moves inside it; Unicorn becomes either the only named "special" (documented, outside the cap on purpose, as it is
+  over the 99 overall cap now) or moves inside it.
+- **Online**: the host validates a guest's build against the same function on join, and clamps it. The data is in code on both
+  sides; nothing new goes in the snapshot.
+- **Strength**: flatten the weight term to `weight^0.67` (the usual allometric rule: force follows muscle cross-section, not
+  mass; **authored**, the combine data fits a gentler slope still), so a heavy player's push stays an advantage, not a runaway.
+  Not before CJ says so: it changes box-outs and post-ups.
+
+Cost of building C: about a day. `limits.js` plus the generator (small), the rating bar zones and error text (menu spec change,
+needs `docs/menu-spec-players.md` edits), two checks (`check:limits`, a unit check of `bodyLimits`), the can-dunk line, and
+re-pricing the stretch zone. It touches no gameplay value until CJ picks the numbers.
+
+## 4a. Decision (CJ, 14 Dec) and what it means
+
+CJ: the player should only see ratings. The back end maps ratings onto physics that respect the real limits, and an
+optional **advanced view** can show the real statistics, which matter mostly to us.
+
+That is **option B with the units hidden**, and it replaces the recommendation of C above (C shows m/s and cm on the bar; this
+does not). Concretely:
+
+- **A rating is a position inside the envelope for your height.** Physical value = `typical(h) + zr(rating) x sd(h)`, with
+  75 = typical for your height and 99 = the cap for your height (section 2). 0 to 75 runs from the bottom of the realistic
+  range to typical. The same 99 in speed is 7.8 m/s for a guard and 7.1 m/s for a 2.25 m player, and the player never sees either.
+- **Limits stop being a rule the player hits.** There is no refused edit and no "stretch" zone: 99 is the cap by
+  construction, so nothing in the creator can exceed it. The only out-of-envelope builds left are the explicit specials
+  (Unicorn, over the 99 overall cap on purpose) and the tuning panel, which stays raw.
+- **Short body, high vertical = dunks become possible** falls out by itself: the vertical rating maps to a taller cm number
+  on a short body (cap 1.22 m at 1.75 m) and the reach arithmetic does the rest. The advanced view shows the can-dunk line.
+- **Advanced view** (a toggle on the build screen, off by default): the real numbers behind the ratings (reach, vertical
+  against the 3.23 m dunk need, 3/4 sprint time and game m/s, weight, push force), and the percentile among combine players.
+  Players, bots and the gallery never need it.
+- **What this costs.** Every stored build (gallery, presets, bots, online lobbies) is currently absolute; each needs a
+  one-time conversion `rating(old value, height)` to a new rating, so a build keeps its physical body. Prices (`ratings.js`) are
+  measured on absolute speed and jump, so the height tax (`costBodyTrade`) is replaced by the mapping (a 99 means a different
+  m/s per height), and the weights need a re-run of `tools/rating-value.js`. Balanced's feel must not move: calibrate so
+  Balanced at 1.90 m keeps 7.0 m/s, 4.6 m/s take-off and 3.16 s.
+- **Order of build** (follow-up #238, not started): `bodyLimits(h, ws, kg)` generated from the reference data; the mapping both
+  ways; build conversion; price re-run; advanced view; `check:limits` (every preset and bot inside the cap, and old build
+  to new rating to same body round trips). Gameplay change, so it needs the full regression sims.
+
+## 5. Questions, answered by defaults (CJ is away; review in the morning)
+
+CJ answered the shape question in words (4a). The rest I settled with these defaults, each reversible:
+
+1. **Cap rule**: the all-time record moved along the height trend (section 2). *Default taken.* Alternative: mean + 3 sd.
+2. **Presets**: Slasher moves inside the caps (sprint 7.8 to 7.7 m/s at quickness 44, regular jump at the record or below).
+   Unicorn is a labelled special that may sit past the cap; 99 ratings can never produce it. *Default taken.*
+3. **Menu Vertical face**: no units are shown, so the "108 cm vs 90 cm" problem disappears; the advanced view shows the
+   dunk-equivalent number. *Default taken.*
+4. **Free play and the tuning panel** stay raw (no limits), with a "Real limits" indicator that turns red outside the envelope.
+   Versus and online builds come only from ratings, so they cannot leave it. *Default taken.* The engine-safe slider ends
+   (#187: jump speed to 12 m/s) are a separate, small fix.
+5. **Strength**: keep the current formula until the mapping is built; then flatten the weight term to `weight^0.67` (authored)
+   if CJ agrees. Not decided.
+6. **Quickness and acceleration**: need a lane drill in the sim; follow-up.
+
+## 6. Not covered, and what I am least sure of
+
+- **Quickness and acceleration.** The game's 38 m/s^2 is five times a human's; the combine's lane agility (11.1 to 11.9 s) is
+  the only anchor, and it needs a drill played in the headless sim to map to `accel`/`decel`. Follow-up.
+- **Peak speed in m/s.** No tracking source was read; the 9 m/s peak is derived from the 3/4 time with an assumed ramp.
+- **Record wingspan and standing reach** (Gobert, Bamba, Fall): the page I read lists the names, not the numbers.
+- **The short end.** Below 1.75 m the line is extrapolated, and the one data point (Webb) is anecdotal.
+- **Strength.** One weak test; no leg-press or squat data was found. Treat the strength section as direction only.
+- **Reach gain in the air.** A combine "vertical" includes arm and heel stretch, not only body rise. No source found.
+
+## 7. The tool
+
+`node tools/physical-limits.js` prints every table above. It writes nothing and the game does not read it. When a
+proposal is accepted, the generator that writes `src/limits.js` should come from the same fits so docs and code never drift.
