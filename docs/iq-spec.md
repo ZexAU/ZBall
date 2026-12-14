@@ -1,4 +1,6 @@
-# Basketball IQ components: spec (DRAFT, awaiting CJ's approval)
+# Basketball IQ components: spec (approved by CJ, 14 Dec)
+
+Status: phase 1 (the re-split, 15 components) is built, see `docs/bot-iq.md`; phase 2 (new decisions) is not.
 
 Goal (CJ, 14 Dec): split basketball IQ into as many components as possible without muddying the data. Nothing here is
 built until approved. Pricing IQ into the rating budget is out of scope (parked until AI training is further along).
