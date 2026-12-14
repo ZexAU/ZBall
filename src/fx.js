@@ -109,7 +109,7 @@ addEventListener('keydown', e => {
 
 function fxVolume() {
   if (!fxA.ctx) return;
-  const v = FX.sound ? Math.pow(FX.volume / 10, 2) * (gameMenu.open ? 0.45 : 1) : 0;
+  const v = FX.sound ? Math.pow(FX.volume / 10, 2) * (gameMenu.backdrop ? 0 : gameMenu.open ? 0.45 : 1) : 0;
   fxA.master.gain.setTargetAtTime(v, fxA.ctx.currentTime, 0.05);
 }
 const fxReady = () => fxA.ctx && fxA.ctx.state === 'running' && FX.sound && FX.volume > 0;
@@ -397,9 +397,10 @@ function fxFrameInner(dt, cam) {
     fxBuildArena();
   }
   fxT += dt;
-  if (fxA.ctx && fxVolume.menu !== gameMenu.open) { fxVolume.menu = gameMenu.open; fxVolume(); }
+  const vk = gameMenu.open + ':' + gameMenu.backdrop;
+  if (fxA.ctx && fxVolume.menu !== vk) { fxVolume.menu = vk; fxVolume(); }
   fxCam.cur = cam;
-  const paused = gameMenu.open;
+  const paused = gameMenu.paused;
   if (fxGuest()) { fxQ.length = 0; fxNetPlay(); fxS.box = null; fxS.lr = ctl.lastRelease; fxS.rim = null; fxS.bodies = {}; fxAfterCues(dt, cam); return; }
   const b = ballBody.translation(), v = ballBody.linvel(), r = P.ballRadius, sp = Math.hypot(v.x, v.y, v.z);
   const atB = [b.x, b.y, b.z];

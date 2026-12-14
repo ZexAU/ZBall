@@ -17,7 +17,7 @@ const LIVE_COL = { home: '#5b8cff', away: '#f0574a' };   // the teams' colours o
 const LIVE = { mode: 'watch', on: false, el: null, t: 9, tg: 9, gameT0: null, samples: [], dec: [], seen: {}, lastShot: null, flashT: 0, err: false };
 try { const m = localStorage.getItem(LIVE_STORE); if (m === 'always' || m === 'off') LIVE.mode = m; } catch (e) {}
 function liveSet(m) { LIVE.mode = m; LIVE.t = LIVE.tg = 9; try { if (m === 'watch') localStorage.removeItem(LIVE_STORE); else localStorage.setItem(LIVE_STORE, m); } catch (e) {} }
-const liveWanted = () => rules.on && net.role !== 'guest' && (LIVE.mode === 'always' || (LIVE.mode === 'watch' && watch.on));
+const liveWanted = () => rules.on && net.role !== 'guest' && !gameMenu.backdrop && (LIVE.mode === 'always' || (LIVE.mode === 'watch' && watch.on));
 
 const liveEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const liveOn = team => players.filter(p => p.team === team && playerOn(p));

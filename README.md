@@ -68,14 +68,13 @@ admin and test tools only.
 | Options | Open the game menu (pauses the game) |
 
 **Main menu.** One menu, one flow (`src/menu.js`, `src/menuplay.js`; spec `docs/menu-spec.md`). The main menu is **Play**,
-**Multiplayer** (Host a game, Join a game: online lives only here), **Watch Bots**, **My player**, **Stats**, **Settings**
+**Multiplayer** (Host a game, Join a game: online lives only here), **My player**, **Stats**, **Settings**
 and **Tools**. **Play** has **Play again** (the last game), **Quick Game** (pick 1v1 or 2v2) and **Practice** (straight in).
 Quick Game opens the **side-select screen**: Blue boxes on the left, Red on the right, your token in the centre. Left / right
 moves the token, Cross sits it in Blue 1 (Red seating needs engine work, so only Blue 1 for now), Circle stands you up. With
 the cursor on a bot box, L1 / R1 (Q / E on the keyboard) cycles the bot level (Rookie to Hall of Fame), Cross opens its
 Level, Style and Player rows, on your own box left / right picks your player (My Player or a preset), the **Rules** pill
-opens court, length, clock and fouls, and Start (or Triangle / Tab) tips off. Watch Bots is the same screen with no token,
-plus Team size and Speed pills. Seats come from the slot model in `src/menurules.js`; `npm run check:menu` fails if a
+opens court, length, clock and fouls, and Start (or Triangle / Tab) tips off. A bot game plays behind the main menu like a wallpaper; the greyed line under the menu, "Select to view game in progress" (pad Select, Tab, or a click), steps into it, and its pause menu has Watch speed, Live stats and Watch setup (the side-select screen with no token). Settings, Display, Menu background game turns the wallpaper off. Seats come from the slot model in `src/menurules.js`; `npm run check:menu` fails if a
 screen and the validity table disagree. It moves the same on pad and keyboard: d-pad or left stick,
 left / right to change, Cross or Enter to select, Circle or Escape back one screen. Game menu, Main menu goes back to it
 (not while online). An invite link, `?join=CODE`, skips it and joins that room.
