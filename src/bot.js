@@ -37,6 +37,7 @@ const BOT_PARAMS = Object.freeze({
   planFit: 1.2, planMiss: 0.8,          // a shot the plan went looking for counts this much, another kind this much
   smotherDist: 0.75, smother: 0.35,     // a defender this close at the release (m): a jumper is worth this share
   longTwoDist: 5.2, longTwoClock: 6, longTwo: 0.8,   // a two from past this (m) with time left is worth this share
+  deepDist: 7.6, deepCost: 0,           // a shot from past this (m) costs this much per m further (0: none, the hand-tuned bot)
   driveBase: 0.45, driveLane: 0.55,     // a drive's finish value: base share plus this much more with an open lane
   driveFar: 0.04, driveTight: 0.25,     // a drive costs this per m past 3 m, and this with the defender tight in front
   driveCommit: 0.45, driveCommitTime: 1.0, drivePlanned: 0.35,   // a drive under way keeps this bonus this long; a planned one this
@@ -64,11 +65,15 @@ class Bot {
   // default shooter). react: s behind the play on defence and in reading the defender. style: a BOT_STYLES key.
   constructor(opts = {}) {
     this.name = opts.name || 'Bot';
-    this._sd = opts.timingSd;           // unset: the botTiming slider, read live
-    // a profile (src/botprofiles.js): its style weights, decision values and ratings; explicit options win over it
+    this.configure(opts);
+    this.reset();
+  }
+  // Its decisions and skill: a profile (src/botprofiles.js: style weights, decision values, ratings), a level (BOT_LEVELS:
+  // the difficulty, as ratings over the profile's: timing spread, reaction time) and explicit options, which win.
+  configure(opts = {}) {
+    this._sd = opts.timingSd;           // unset: the profile's or level's, else the botTiming slider, read live
     const prof = (opts.profile && typeof BOT_PROFILES !== 'undefined' && BOT_PROFILES[opts.profile]) || null;
     this.profile = prof ? opts.profile : null;
-    // a level (BOT_LEVELS, src/botprofiles.js): the difficulty, as ratings over the profile's (timing spread, reaction time)
     const lvl = (opts.level && typeof BOT_LEVELS !== 'undefined' && BOT_LEVELS[opts.level]) || null;
     this.level = lvl ? opts.level : null;
     const r = { ...(prof && prof.ratings || {}), ...(lvl && lvl.ratings || {}), ...(opts.ratings || {}) };
@@ -80,7 +85,6 @@ class Bot {
     this.style = opts.style || (prof && prof.style) || 'balanced';
     this.w = { ...(BOT_STYLES[this.style] || BOT_STYLES.balanced), ...(prof && prof.w || {}), ...(opts.w || {}) };
     this.k = { ...BOT_PARAMS, ...(prof && prof.k || {}), ...(opts.k || {}) };
-    this.reset();
   }
   get timingSd() { return this._sd ?? P.botTiming; }
   reset() {
@@ -232,7 +236,8 @@ class Bot {
     const kind = V.three ? 'three' : V.dRim < P.closeRange ? 'rim' : 'mid', fits = !this.plan || this.plan === kind ? K.planFit : K.planMiss;
     // a long two (a step inside the arc) is the worst shot on the floor: worth stepping back for while the clock allows
     const longTwo = !V.three && V.dRim > K.longTwoDist && clock > K.longTwoClock ? K.longTwo : 1;
-    if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled * fits * smother * longTwo + urgency * smother, f: { ep: sv.ep, make: sv.p, green: sv.pGreen, contest: c, plan: fits, smothered: smother, clock: urgency } });
+    const deep = K.deepCost ? K.deepCost * Math.max(0, V.dRim - K.deepDist) : 0;
+    if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled * fits * smother * longTwo + urgency * smother - deep, f: { ep: sv.ep, make: sv.p, green: sv.pGreen, contest: c, plan: fits, smothered: smother, clock: urgency, ...(deep ? { deep } : {}) } });
     if (cleared) {
       // drive: a finish at the rim, worth more the more open the lane; long drives cost a little
       const fin = this.shotValue(1.0, false, V.lane > 0.6 ? 0.25 : 0.7);
@@ -397,22 +402,12 @@ class Bot {
   }
 }
 
-// The opponent in the browser: attacks with the ball when the rules hand it the ball (src/rules.js roles).
-// Its profile and level are the menu's (P.oppProfile, P.oppLevel): a change takes effect at its next possession.
-let oppBot = new Bot({ name: 'Opponent' }); oppBot.key = 'hand/pro';
-function oppBotFor() {
-  const prof = P.oppProfile || 'hand', lvl = P.oppLevel || 'pro', key = prof + '/' + lvl;
-  if (oppBot.key !== key && (!oppBot.choice || rules.phase !== 'live')) {
-    oppBot = new Bot({ name: 'Opponent', profile: prof === 'hand' ? undefined : prof, level: lvl === 'pro' ? undefined : lvl }); oppBot.key = key;
-    if (key !== 'hand/pro') log('BOT', 'Opponent: ' + (BOT_PROFILES[prof] ? BOT_PROFILES[prof].label : 'hand-tuned') + ', ' + (BOT_LEVELS[lvl] ? BOT_LEVELS[lvl].label : 'pro'));
-  }
-  return oppBot;
+// The opponent in the browser: attacks with the ball when the rules give its team the ball (src/players.js controlFrame).
+// Its profile and level are the menu's (P.oppProfile, P.oppLevel).
+const oppBot = new Bot({ name: 'Opponent' });
+function oppBotApply() {
+  const prof = P.oppProfile || 'hand', lvl = P.oppLevel || 'pro';
+  oppBot.configure({ profile: prof === 'hand' ? undefined : prof, level: lvl === 'pro' ? undefined : lvl });
+  log('BOT', 'Opponent: ' + (oppBot.profile ? BOT_PROFILES[prof].label + ' (tuned, v' + BOT_PROFILES[prof].version + ')' : 'hand-tuned') + ', ' + (oppBot.level ? BOT_LEVELS[lvl].label : 'Pro'));
 }
-// Each frame (the browser) or step (the sim): which input drives which body. While your team has the ball the pad
-// drives you and the built-in defender guards you; while the opponent has it, its bot drives the ball handler's body
-// and the pad drives the defender's body, which is yours for that possession.
-function routeControl(pad) {
-  if (!rules.on || roles.pl === 'home') { def.input = null; return pad; }
-  def.input = pad;
-  return oppBotFor().offence();
-}
+if ((P.oppProfile || 'hand') !== 'hand' || (P.oppLevel || 'pro') !== 'pro') oppBotApply();

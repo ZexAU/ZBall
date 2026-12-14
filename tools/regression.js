@@ -256,6 +256,48 @@ const SCRIPT = async () => {
     D.P.defPokeReach = REACH;
     D.defSetOn(false, true); D.mateSetOn(true, true); D.recallBall(); D.sim(60, 0, 0);
   }
+  // ALLEY-OOPS (src/oop.js): R1 off the ball calls for the lob, you sprint at the rim and jump for it. R2 at the catch
+  // dunks it, the shot stick lays it in; a jump far too early comes up empty, and a short player's dunk is short.
+  if (D.P.oopOn !== undefined) {
+    const Hf = D.HOOPS[0], stk = (wx, wz) => { const yaw = D.camYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx, x = wx * rx + wz * rz, y = wx * fx + wz * fz, l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+    const oop = (tag, early, r2, layin, setup) => {
+      D.mateSetOn(true, true); D.defSetOn(false, true); D.recallBall(); D.sim(60, 0, 0);
+      D.playerBody.setTranslation({ x: Hf.x - 7, y: D.playerBody.translation().y, z: 2.5 }, true); D.pl.vx = D.pl.vz = 0;
+      Object.assign(D.mate, { x: Hf.x - 6, z: -4, px: Hf.x - 6, pz: -4, wx: Hf.x - 6, wz: -4, wait: 50, vx: 0, vz: 0 });
+      if (setup) setup();
+      D.mateGive(); D.sim(30, 0, 0);
+      let s = stk(Hf.x - pos().x, Hf.z - pos().z); D.sim(30, s[0], s[1], null, { sprint: true }); D.sim(1, s[0], s[1], { lob: true }, { sprint: true });
+      let jumped = false, since = -1, n = 0;
+      for (; n < 600; n++) {
+        const p = pos(), inc = D.ctl.incoming; s = stk(Hf.x - p.x, Hf.z - p.z);
+        if (since >= 0) since++; else if (inc && inc.oop) since = 0;
+        if (!jumped && inc && inc.oop && D.pl.grounded && inc.oop.at - inc.t - since / D.P.hz - early <= 0.4) { D.pl.jumpBuf = 0.12; jumped = true; }
+        if (layin && jumped) D.stickShot.held = true;
+        D.sim(1, jumped ? 0 : s[0], jumped ? 0 : s[1], null, { sprint: r2 });
+        if (jumped && D.pl.grounded && !D.ctl.pending && n > 10 && D.ctl.state !== 'held') break;
+      }
+      D.stickShot.held = false; D.sim(240, 0, 0); snap('oop: ' + tag);
+    };
+    oop('dunk on time', 0, true, false);
+    oop('lay-in on time', 0, false, true);
+    oop('jumped far too early', 0.25, true, false);
+    const JS = D.P.jumpSpeed; oop('short player dunk', 0, true, false, () => { D.P.jumpSpeed = 3.6; }); D.P.jumpSpeed = JS;
+    D.recallBall(); D.sim(60, 0, 0);
+  }
+  // BOTH TEAMS PLAY (src/players.js): half court 1v1, a bot for each team, each on its own body the whole game. Steals
+  // and defensive rebounds keep the ball live: the player who wins it attacks from where they are, no swap, no restart.
+  if (D.players && D.play) {
+    const N = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
+    const snapP = tag => { const R = D.rules, ps = D.players.map(p => { const t = p.body.translation(); return p.id + ' ' + p.role + ' ' + [t.x, t.z].map(n => n.toFixed(5)); }).join(' | ');
+      out.push(tag + ' ball ' + ['x', 'y', 'z'].map(k => D.ballBody.translation()[k].toFixed(5)) + ' ctl ' + D.ctl.state + ' ' + ps + ' rules ' + R.phase + ' poss ' + R.poss + ' pts ' + R.box.home.pts + '-' + R.box.away.pts + ' home ' + JSON.stringify(R.box.home) + ' away ' + JSON.stringify(R.box.away)); };
+    const H1 = D.H1, ctrl0 = H1.ctrl;
+    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.oppBot = true; D.P.rulesMode = 'half'; D.P.gameMinutes = 2;
+    H1.ctrl = 'bot'; H1.bot = new D.Bot({ name: 'Home bot' }); H1.botDefends = true; D.A1.botDefends = true;
+    D.rulesStart(); snapP('both teams: tip-off');
+    for (let s = 1; s <= 8; s++) { D.play(600, N); snapP('both teams: ' + (s * 5) + ' s'); }
+    H1.ctrl = ctrl0; H1.bot = null; H1.botDefends = false; D.A1.botDefends = false;
+    D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.P.oppBot = false; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+  }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
 const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l => !/Physics engine ready|Page opened|Screen \d/.test(l)).join('\n');

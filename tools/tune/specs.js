@@ -23,6 +23,7 @@ const PARAMS = [
   ['k.planFit', 1, 1.6], ['k.planMiss', 0.5, 1],
   ['k.smotherDist', 0.5, 1.1], ['k.smother', 0.1, 0.8],
   ['k.longTwoDist', 4.5, 6.2], ['k.longTwo', 0.4, 1],
+  ['k.deepDist', 7.2, 8.5], ['k.deepCost', 0, 0.8],
   ['k.driveBase', 0.2, 0.8], ['k.driveLane', 0.2, 0.9], ['k.driveFar', 0, 0.12], ['k.driveTight', 0, 0.6],
   ['k.driveCommit', 0, 0.9], ['k.drivePlanned', 0, 0.8],
   ['k.attackBase', 0.3, 0.9], ['k.attackEarly', 0.1, 0.8], ['k.attackStuck', 0, 0.7], ['k.attackClose', 0, 0.3],

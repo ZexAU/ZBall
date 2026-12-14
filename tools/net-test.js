@@ -19,6 +19,12 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const roles = await Promise.all([H.page, G.page].map(p => p.evaluate(() => window.__net.net.role + (window.__net.net.link ? ' linked' : ''))));
   console.log('Room', code, 'roles', roles.join(', '));
   if (roles[0] !== 'host linked' || roles[1] !== 'guest linked') fail('not connected');
+  // 0. the guest has no settings: tuning panel hidden, O and H do nothing, no mouse test shots
+  await G.page.focus('#c'); await G.page.keyboard.press('KeyO'); await G.page.keyboard.press('KeyH'); await waitSim(0.2);
+  const lock = await G.page.evaluate(() => ({ menu: document.getElementById('menu') ? document.getElementById('menu').classList.contains('open') : null, panel: !!document.querySelector('.lil-gui.root') && getComputedStyle(document.querySelector('.lil-gui.root')).display !== 'none' }));
+  const hostPanel = await H.page.evaluate(() => getComputedStyle(document.querySelector('.lil-gui.root')).display !== 'none');
+  console.log('0. Guest settings locked: menu open ' + lock.menu + ', tuning panel shown ' + lock.panel + ' (host panel shown ' + hostPanel + ')');
+  if (lock.menu || lock.panel) fail('the guest can still reach the settings');
   const st = p => p.evaluate(() => { const D = window.__demo, b = D.playerBody.translation(); return { mate: [D.mate.x, D.mate.z], pl: [b.x, b.z], ctl: D.ctl.state, handler: window.__net.net.handler }; });
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   await G.page.focus('#c');
@@ -61,6 +67,31 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const shotOk = await waitFor(`(() => { const L = window.__log.text(); return /SHOT|Shot|shot/.test(L.split('\\n').slice(-80).join('\\n')) && window.__demo.ctl.state === 'free'; })()`, 3);
   console.log('5. Friend shot: ball released ' + shotOk);
   if (!shotOk) fail('the friend could not shoot');
+  // 6. a stuck stick: the friend holds right, then their tab loses focus (two tabs on one PC), then their input stops
+  //    arriving (tab hidden, link stalled). Either way the friend's player must stop, not run on into a wall.
+  const friendSpeed = () => H.page.evaluate(() => { const n = window.__net.net, D = window.__demo; return n.handler === 'guest' ? Math.hypot(D.pl.vx, D.pl.vz) : Math.hypot(D.mate.vx, D.mate.vz); });
+  await waitSim(1.5);
+  await G.page.keyboard.down('KeyD'); await waitSim(0.6);
+  const running = await friendSpeed();
+  await G.page.evaluate(() => { document.hasFocus = () => false; }); await waitSim(0.8);
+  const unfocused = await friendSpeed();
+  await G.page.evaluate(() => { delete document.hasFocus; }); await waitSim(0.6);
+  const refocused = await friendSpeed();
+  await G.page.evaluate(() => { const L = window.__net.net.link; L.realSend = L.send; L.send = () => {}; }); await waitSim(1.0);
+  const stale = await friendSpeed();
+  await G.page.evaluate(() => { const L = window.__net.net.link; L.send = L.realSend; }); await G.page.keyboard.up('KeyD');
+  console.log('6. Friend running ' + running.toFixed(2) + ' m/s, tab unfocused ' + unfocused.toFixed(2) + ', focused again ' + refocused.toFixed(2) + ', input stopped arriving ' + stale.toFixed(2));
+  if (running < 1) fail('the friend did not run');
+  if (unfocused > 0.3) fail('an unfocused tab still drives the friend');
+  if (refocused < 1) fail('the friend did not run again after focusing');
+  if (stale > 0.3) fail('stale input kept the friend running');
+  // 7. presentation reaches the friend: the host makes a test shot from close in; the friend's screen gets the cues
+  await G.page.evaluate(() => { window.__cues = []; const o = window.fxNetGive; window.fxNetGive = l => { if (l) window.__cues.push(...l); return o(l); }; });
+  await H.page.evaluate(() => window.__demo.testShot({ x: window.__demo.HOOPS[0].x - 2.5, z: 0.5 }));
+  await waitSim(2.5);
+  const cues = await G.page.evaluate(() => window.__cues.map(c => c.s || (c.c && 'callout ' + c.c[0]) || (c.k && 'shake') || (c.f !== undefined && 'flash') || '?'));
+  console.log('7. Friend got ' + cues.length + ' presentation cues: ' + [...new Set(cues)].join(', '));
+  if (!cues.some(c => c === 'rim' || c === 'swish' || c === 'board' || c === 'bounce')) fail('the friend heard none of the shot');
   if (shots) { await waitSim(0.3); await H.page.screenshot({ path: path.join(shots, 'host.png') }); await G.page.screenshot({ path: path.join(shots, 'guest.png') }); }
   const errs = [...H.errors, ...G.errors].filter(e => !/ERR_FAILED/.test(e));   // fonts and PeerJS are not served offline
   if (errs.length) fail('page errors: ' + errs.join(' | '));

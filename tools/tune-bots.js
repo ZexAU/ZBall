@@ -2,7 +2,7 @@
 //
 // Learns the bots' decision values from simulated games (docs/bot-tuning.md). For each profile (a play style:
 // balanced, gunner, slasher) a CMA-ES search (tools/tune/cmaes.js) tries sets of values; each set plays bot-vs-bot
-// half-court games against a pool of opponents (the hand-tuned bots plus the profile's own best so far), both ends of
+// games (half court and full court) against a pool of opponents (the hand-tuned bots plus the profile's own best so far), both ends of
 // the floor so neither team's side matters, and is scored by its net rating (points per 100 possessions minus the
 // opponent's) less a penalty for straying from real league numbers (tools/tune/specs.js). Every few generations the
 // search's current best guess plays a fixed set of validation games against the hand-tuned bots only; the best
@@ -17,6 +17,7 @@
 //   --generations G      stop a profile at this many generations (default 200)
 //   --games N            games per candidate per generation (default 8: four opponents, both ends)
 //   --minutes M          game clock of each game in minutes (default 4)
+//   --court C            half, full or mixed (default mixed: every other pair of games is full court)
 //   --lambda L           candidates per generation (default 12)
 //   --validate-every V   validate the search's best guess every V generations (default 5)
 //   --validate-games N   validation games (default 48)
@@ -36,7 +37,7 @@ const profilesFile = require('./tune/profiles-file');
 const ROOT = path.join(__dirname, '..');
 
 function parse(argv) {
-  const o = { profile: 'all', hours: 0, generations: 200, games: 8, minutes: 4, lambda: 12, validateEvery: 5, validateGames: 48, threads: 0, dir: 'tune-runs', seed: 1, fresh: false, status: false, export: false, confirmGames: 96, chunk: 5 };
+  const o = { profile: 'all', hours: 0, generations: 200, games: 8, minutes: 4, lambda: 12, validateEvery: 5, validateGames: 48, court: 'mixed', threads: 0, dir: 'tune-runs', seed: 1, fresh: false, status: false, export: false, confirmGames: 96, chunk: 5 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = argv[i + 1];
     const num = () => { const n = Number(v); if (!Number.isFinite(n)) throw new Error(k + ' needs a number'); i++; return n; };
@@ -46,6 +47,7 @@ function parse(argv) {
       case '--generations': o.generations = num(); break;
       case '--games': o.games = Math.max(2, 2 * Math.round(num() / 2)); break;
       case '--minutes': o.minutes = num(); break;
+      case '--court': o.court = v; i++; if (!['half', 'full', 'mixed'].includes(v)) throw new Error('--court is half, full or mixed'); break;
       case '--lambda': o.lambda = Math.max(4, num()); break;
       case '--validate-every': o.validateEvery = Math.max(1, num()); break;
       case '--validate-games': o.validateGames = Math.max(6, 6 * Math.round(num() / 6)); break;
@@ -137,15 +139,19 @@ function score(st, targets, unit) {
   return { fitness: st.net - pen - out, net: st.net, penalty: pen, miss };
 }
 
-// The games one value set plays: `n` games, opponents in turn, each opponent from both ends with the same seed.
-function schedule(n, opponents, seedBase, rot = 0) {
+// The games one value set plays: `n` games, opponents in turn, each opponent from both ends with the same seed, and
+// (court 'mixed') every other pair full court, so it has to choose shots in transition and at range too.
+function schedule(n, opponents, seedBase, rot = 0, court = 'half') {
   const out = [];
-  for (let j = 0; j < n; j++) { const pair = j >> 1; out.push({ opp: opponents[(pair + rot) % opponents.length], side: j % 2 ? 'away' : 'home', seed: seedBase + pair }); }
+  for (let j = 0; j < n; j++) {
+    const pair = j >> 1, c = court === 'mixed' ? (pair % 2 ? 'full' : 'half') : court;
+    out.push({ opp: opponents[(pair + rot) % opponents.length], side: j % 2 ? 'away' : 'home', seed: seedBase + pair, court: c });
+  }
   return out;
 }
 function jobFor(o, vals, g) {
   const me = { name: 'Tuned', ...botOpts(vals) }, them = { name: g.opp.name, ...g.opp.opts };
-  return { seed: g.seed, rules: 'half', minutes: o.minutes, log: false, homeBot: g.side === 'home' ? me : them, awayBot: g.side === 'home' ? them : me };
+  return { seed: g.seed, rules: g.court || 'half', minutes: o.minutes, log: false, homeBot: g.side === 'home' ? me : them, awayBot: g.side === 'home' ? them : me };
 }
 
 /* ---------------- a run: saved state, resumable ---------------- */
@@ -157,7 +163,7 @@ function loadRun(o, name) {
   fs.mkdirSync(dir, { recursive: true });
   if (fs.existsSync(f)) return { dir, st: JSON.parse(fs.readFileSync(f, 'utf8')) };
   const start = startValues(PROFILES[name].style);
-  const st = { profile: name, started: new Date().toISOString(), settings: { games: o.games, minutes: o.minutes, lambda: o.lambda, validateEvery: o.validateEvery, validateGames: o.validateGames, seed: o.seed },
+  const st = { profile: name, started: new Date().toISOString(), settings: { games: o.games, minutes: o.minutes, court: o.court, lambda: o.lambda, validateEvery: o.validateEvery, validateGames: o.validateGames, seed: o.seed },
     params: PARAMS.map(p => p[0]), start, es: CMAES.create({ x0: toUnit(start), sigma: 0.15, lambda: o.lambda, seed: o.seed * 31 + Object.keys(PROFILES).indexOf(name) }),
     baseline: null, best: null, hall: [], history: [], gamesPlayed: 0 };
   writeJSON(f, st);
@@ -180,7 +186,7 @@ async function playAll(pool, dir, tag, jobs, onGame) {
 }
 // Validation: the same games every time (fixed seeds), against the hand-tuned bots only, so scores compare.
 async function validate(o, pool, dir, st, vals, tag, games, seedBase = 900000) {
-  const sch = schedule(games, REFERENCE, seedBase);
+  const sch = schedule(games, REFERENCE, seedBase, 0, o.court);
   const res = await playAll(pool, dir, tag, sch.map(g => ({ side: g.side, job: jobFor(o, vals, g) })));
   const s = rates(sumStats(res)), sc = score(s, targetsFor(st.profile));
   return { ...sc, stats: Object.fromEntries(Object.entries(s).map(([k, v]) => [k, round(v)])) };
@@ -203,7 +209,7 @@ async function generation(o, pool, run, log) {
   }
   // the opponents: the hand-tuned bots and the last few bests of this profile (it learns to beat itself too)
   const opponents = [...REFERENCE, ...st.hall.slice(-3).map((h, i) => ({ name: 'best of gen ' + h.gen, opts: botOpts(h.vals), i }))];
-  const sch = schedule(S.games, opponents, S.seed * 1000003 + es.gen * 101, es.gen);
+  const sch = schedule(S.games, opponents, S.seed * 1000003 + es.gen * 101, es.gen, S.court);
   const xs = CMAES.ask(es), cands = xs.map(fromUnit);
   const jobs = []; cands.forEach((vals, c) => sch.forEach(g => jobs.push({ c, side: g.side, job: jobFor(S, vals, g) })));
   let n = 0; const total = jobs.length;

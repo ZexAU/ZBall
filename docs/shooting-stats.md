@@ -248,3 +248,19 @@ There are two levels of calibration:
 
 The director calls this the foundation: more variables (shot types, fatigue, hot streaks, the
 defender's own ratings) will come later and stack in the same way.
+
+## Shot types
+
+Every shot is one type from `SHOT_TYPES` in `src/shooting.js`, picked from the situation by `pickShotType`: the
+free-throw line gives `freeThrow`, a finish gives `dunk` or `layup` (`oopDunk` / `oopLayup` off a lob), and the
+shot stick gives `jumper`, which settles as `set` or `jumper` at the release from whether you are on the floor. Each type
+owns its jump (`stick`, `never` or `finish`), its tap-shot release time, its facing lock and its pose (`shotPose()`,
+read by `src/anim.js`).
+
+The free throw is a set shot: the feet never leave the floor, in stick mode or split mode, and Cross does nothing on
+the line. It releases from the standing shoot anchor (about 2.25 m instead of 3.26 m for the hop) and the hips sink
+with the meter. The make chance is unchanged: `makeChance` reads the spot, not the type, and the make map has a 2.4 m
+release height layer, so the aim still delivers what was rolled.
+
+Next types to split out, each a new entry plus a line in `pickShotType`: fadeaway (released falling away, more drift
+allowed away from the rim), floater (released rising, short range), hook, step-back, and a pull-up off the dribble.

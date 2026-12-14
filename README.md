@@ -16,6 +16,9 @@ The real-world numbers behind the ball, rim and board (FIBA equipment tests, dra
 How every player reaches for the ball (rebounds, catches, blocks, pokes) is in [docs/reach.md](docs/reach.md).
 Read them before changing how anything plays.
 
+Backlog, ideas and open questions are on the board: [issue #82](https://github.com/zexau/zball/issues/82).
+How to add to it is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Play it
 
 - **Published:** the "Court physics demo" artifact on claude.ai. Each publish replaces the
@@ -26,6 +29,7 @@ Read them before changing how anything plays.
   ```
   Opening `index.html` straight from disk does not work, because browsers block scripts
   loaded that way.
+- **Online and solo, one link:** https://zexau.github.io/ZBall/ (GitHub Pages, deployed from main).
 - **Online with a friend:** `npm run build:online` makes `dist/zball.html`, one file you both open from
   disk. One hosts, the other joins with a room code and plays your teammate. See [docs/online.md](docs/online.md).
 
@@ -36,7 +40,7 @@ admin and test tools only.
 
 | On ball | |
 |---|---|
-| Left stick | Jog and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
+| Left stick | Walk to jog by how far you tilt it, and dribble. Guarded, you face the basket: sideways is a slide, away is a backpedal |
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
@@ -53,6 +57,7 @@ admin and test tools only.
 | Right stick up (hold) | Arm up, like the defender: contests the handler's shot |
 | Right stick left / right | Poke with that hand (see "Your defence") |
 | Square | Call for the ball |
+| R1 | Call for a lob to the rim (alley-oop): Cross to go up, hold R2 at the catch to dunk it, the right stick to lay it in |
 | Square twice | Recall the ball to you |
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
@@ -60,15 +65,18 @@ admin and test tools only.
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn) and skills (height and wingspan, close, mid-range and three-point
 shooting ratings, sprint and jog speed, quickness, jump height), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
-it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. Move with the d-pad or left
+it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. It has four tabs: Menu (resume, rules
+and match options, resets), Player, Opponent and Settings (controls, camera, presentation, screen); L1 / R1 (Q / E
+on the keyboard) switch tabs. Move with the d-pad or left
 stick, change with left and right, Cross selects, Circle or Options closes. It sets the same values
 as the tuning panel, so the two always agree. The tuning panel (H) stays the place for raw sliders.
 
 **Playing the bot.** With the rules on (game menu, Rules: half or full court) and the teammate off, the defender's
-team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend with the red defender's body.
-Your left stick moves it (it faces the ball handler on its own), Cross jumps at a shot; contests, blocks, pokes and
-grabbing a loose ball work as they do for the defender. The two teams swap bodies and colours whenever the ball
-changes hands. Game menu, Opponent's ball: Skipped turns this off.
+team plays its own possessions: a bot (`src/bot.js`) takes the ball, and you defend.
+Your left stick moves you (you face the ball handler on your own), Cross jumps at a shot; contests, blocks, pokes and
+grabbing a loose ball work as they do for the defender. Every player keeps their own body and colour all game
+(`src/players.js`): win the ball with a steal or a defensive rebound and you have it, play on. Game menu, Opponent's
+ball: Skipped turns this off.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and
 shoots. *Split* means Cross jumps and the right stick shoots: a set shot on the ground, a
@@ -76,7 +84,7 @@ jump shot in the air.
 
 | Admin keys | |
 |---|---|
-| WASD / arrows, Shift | Move, walk |
+| WASD / arrows | Move (full speed only; walk with a small stick tilt) |
 | Space | Jump |
 | F / G | Shoot / pass (or call) |
 | B / J | Bounce pass / lob |
@@ -86,6 +94,7 @@ jump shot in the air.
 | O / Esc | Open / close the game menu (arrows, Enter in it) |
 | H / L | Hide the tuning panel / open the session log |
 | V | Speed and spin arrows on the ball |
+| M | Sound on or off |
 | K | Test poke (knocks the ball loose) |
 | Z / X (hold) | Sprint / protect the ball |
 | Mouse | Drag the ball to throw it, right-click to flick it to a spot, Shift+right-click for a test shot from that spot |
@@ -119,12 +128,14 @@ src/
   defender.js     the defender: guarding, contests, block check and deflection, pokes
   scoring.js      shot tracking after release: rim, board, make or miss, score
   finishing.js    dunks and layups: which one you asked for, take-off, hand to the rim, make chance, release
+  oop.js          alley-oops: the lob call (R1 off the ball), the teammate's lob, the oop take-off, and the finish from the air
   rules.js        game rules: possessions, 2s and 3s, out of bounds, check ball and inbounds, rebounds, shot and game clocks, box score
   skeleton.js     drawing only: stick skeletons sized from height and wingspan, arm IK to hand targets (handTargets, animPose hooks)
   ui.js           toasts, session log panel, help box
   camera.js       isometric and follow cameras
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
+  fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
   menu.js         game menu: player-facing options (rules, teammate, opponent presets, shot mode, camera), pauses the game
   control.js      one controller's input (the pad's shape) applied to the game: the browser and the headless sim both use it
   loop.js         physics step order, interpolation, frame loop, HUD, 1 s log snapshot
@@ -269,11 +280,15 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
   look like it. `dunkLayupBand` (0, off) turns a dunk short by less than that into a layup, if that is ever wanted.
 - **Take-off.** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
   `dunkRunLift` (0.2 m) from a full sprint, counting only speed toward the rim (half on layups). The body carries toward the
-  rim so it is `dunkStandoff` (0.62 m) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
+  rim so it is `dunkStandoff` (0.45 m; further out for a jumper whose head comes up level with the rim, so the head passes in front of it, `finishStandoff`) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
   than your run allows (`finishStandCarry` from a standstill). Finishes are not under the jump-shot drift caps.
-- **Reach.** Fingertips top out at your feet's peak + standing reach (0.5 x height + 0.79 x wingspan). A clean dunk needs
-  them `dunkClear` (0.15 m) over the rim; any distance the carry leaves you short of the spot counts too. The log line at
-  take-off shows the hand's peak, what was needed and how much to spare or short.
+- **Reach.** A dunk needs the hand over the middle of the rim, not straight above your head. From the top of the jump the
+  nearer shoulder is the arm envelope of `src/reach.js` (0.82 x height up, 0.12 x height to the side) and the arm is
+  standing reach (0.5 x height + 0.79 x wingspan) less the shoulder height, so the hand gets as high over the rim as the
+  arm allows at your distance from it (`finishHandOverRim`). A clean dunk needs it `dunkClear` (0.15 m) over the rim. A
+  layup tops out straight up (feet's peak + standing reach). The ball is never carried past the arm (`finishInReach`).
+  The log line at take-off shows the hand's peak, what was needed and how much to spare or short.
+  `node tools/dunk-sweep.js` prints clean-dunk and open-make rates for each build over a grid of approaches.
 - **Hand to the rim.** The ball rises with the hand, then goes out over the rim at the top. Your arm is drawn from the shoulder to the hand. A dunk is then
   slammed from wherever your hand topped out down into the rim, speeding up to `dunkSlamSpeed` (at least `dunkSlamTime`),
   the hand stays on the rim for `dunkHang` (or until your fall stretches the arm), and your flight is checked (`dunkAfterCarry`). A layup leaves
@@ -285,6 +300,32 @@ tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
   take-off. The make is rolled at the top and the release delivers it: a made dunk is thrown down through the middle, a
   missed one is thrown onto the outside of the front rim and kicks out, and one missed with a contest of `dunkStuffAt`
   (0.45) or more is stuffed back out. Layups aim from the measured make map like jump shots, and get the same final block check.
+
+### Alley-oops
+
+Every number is a slider in the Alley-oops folder; the log tag is `OOP`. The finish itself is the dunk and layup model above.
+
+- **Calling the lob (R1 off the ball).** While the teammate holds the ball and you are within `oopCallRange` (8 m) of the rim,
+  R1 calls for the lob. The teammate throws it `mateReaction` later, solved through the real flight (drag and spin) to a spot
+  `oopCatchFwd` in front of your body spot (`dunkStandoff` from the rim on your line in), timed for you to run on at your
+  speed, take off, and meet it at the top of your jump. It is aimed `oopLobUnder` under the top of your reach (standing reach
+  plus the oop jump), between `oopLobLow` and `oopLobHigh` against the rim, and is in the air at least `oopMinFlight`.
+- **Going up (Cross).** With the lob in the air and you within `oopJumpRange` of the body spot, the jump is the dunk take-off
+  (`dunkJumpScale` of your jump plus the run-up lift) and you carry to the spot on a path fixed at take-off, no faster than your
+  run allows, as for a finish from the ground. The log says how early or late your top is against the ball. Jump far too early
+  and you come down before it gets there.
+- **The catch decides the finish.** The hands catch it through the reach (`docs/reach.md`). In the air within `dunkRange` of
+  the rim: R2 held is a dunk attempt whatever your reach, the shot stick without R2 is a lay-in, and neither is a plain catch
+  (you come down with it). A pass caught in the air near the rim works the same way.
+- **Judged like any dunk.** Your hand tops out at your feet at the top of the jump (or where you are, if you caught it on
+  the way down, plus `oopMinCarry` of falling) plus standing reach. Short of `dunkClear` over the rim, or off the body spot,
+  costs `dunkShortLogit` per metre, so a short player or a mistimed jump misses more and is never turned into a lay-in. The
+  contest is read at the rim; a lay-in caught while falling loses `oopFallLogit` per m/s. The slam starts from your hand's
+  real height.
+- **Hands.** `handTargets('you')` gives both palms on the ball from the catch, and the right hand over the top for the slam
+  (`kind: 'oop'`), so the skeleton's IK draws what was judged.
+- Not yet: lobs from you to the teammate (the teammate cannot jump until the 2v2 player work lands), lobs off the backboard,
+  and putbacks off a rebound.
 
 ### Square stance, slides and dribble moves
 
@@ -344,6 +385,31 @@ and `MOVE`.
   (`mateMove`, `mateBallContact`): you, the defender and the teammate all block each other, and loose balls
   bounce off the teammate when it can't catch them.
 - `G_PLAYER` in `src/physics.js` is the collision group for player bodies.
+
+## Presentation: sound, callouts, arena
+
+`src/fx.js` is the arcade layer on top of the game, and it is visual and audio only. Each drawn frame it reads the
+game's state (the ball's contacts, `lastRimHit`, `ctl`, the rules' box score and clocks, the bodies' movement) and plays
+sound, shows callouts and moves the camera. It never writes game state, never logs during play and never draws from
+`Math.random` (it has its own generator). The one hook inside the game is `fxShotEnd()` in `endShot`, which does nothing
+until the browser draws frames, so the regression check and the headless sim run exactly as before.
+
+- **Sound.** Everything is synthesized with WebAudio, no samples: ball on hardwood, rim (a few out-of-tune partials,
+  louder and longer when hit harder), backboard, net, sneaker squeaks on hard cuts and stops, landings, catches and
+  passes, the whistle on fouls, the horn, shot clock ticks in the last five seconds, and a crowd that murmurs, applauds
+  and goes "ooh" and "aww". A shared arena reverb ties it together. Browsers keep a page quiet until it is used, so the
+  first key press, click or touch starts it. M toggles it.
+- **Callouts.** Kept small and short. Big ones only for dunks, threes, blocks, and-ones and the final; a small one for a
+  swish, a bank, a steal, a shot clock violation and a streak. Gold for your team, red for theirs.
+- **Online.** The host decides every cue (sound, callout, shake, rim flash) and sends them in its snapshots
+  (`fxNetTake`, `fxNetGive`); the friend's screen plays them, panning sounds from its own camera.
+- **Camera.** Shake on dunks, blocks and hard rim hits, and a short punch in on a dunk.
+- **Arena (arcade).** Stands with a crowd that jumps when it cheers, scrolling LED boards on the walls, a centre-court
+  logo, a glossier floor, rims and board strips that light up on a make, shot clocks over the boards, and a vignette.
+  The stands hide with the walls between the camera and the court.
+- **Settings** are in the game menu (Presentation) and the tuning panel (Presentation folder): sound, volume, crowd,
+  callouts, camera shake, arena (arcade or plain) and scoreboard (arcade or plain). They are saved per browser apart
+  from the tuning values.
 
 ## Checking a change
 

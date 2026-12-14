@@ -13,14 +13,22 @@
 // A target out of reach gives a straight arm pointing at it: the skeleton never stretches.
 'use strict';
 
-/* PROPORTIONS: fractions of height (standard anthropometric tables, rounded), with arm length taken from wingspan:
-   wingspan = shoulder width + two arms (shoulder joint to fingertips). */
+/* PROPORTIONS: fractions of height (standard anthropometric tables, rounded). The ARMS are the game's own arm envelope
+   from src/reach.js, so the skeleton can touch exactly what the game lets a player touch, no more and no less:
+   shoulders at REACH_SHOULDER_Y x height, REACH_SHOULDER_W x height either side of the middle, and shoulder to palm
+   centre = reachArm(), the standing reach fit (0.5 x height + 0.79 x wingspan) less the shoulder height. The arm bones
+   are 0.06 x height shorter than that, and the shoulder girdle makes it up by rising and reaching toward a far target
+   (as a real shoulder does reaching overhead), so a resting arm hangs at a natural length and a straight arm overhead
+   still puts the palm at standing reach. */
+const SKEL_SH_Y = typeof REACH_SHOULDER_Y === 'number' ? REACH_SHOULDER_Y : 0.82, SKEL_SH_W = typeof REACH_SHOULDER_W === 'number' ? REACH_SHOULDER_W : 0.12;
+const SKEL_SHRUG = 0.06;   // share of height the shoulder can rise and reach out
+const skelArmLen = (H, W) => typeof reachArm === 'function' ? reachArm({ h: H, ws: W }) : Math.max(0.3, 0.5 * H + 0.79 * W - SKEL_SH_Y * H);
 function skelBuild(H, W) {
-  const shHalf = 0.115 * H, arm = Math.max(0.3, (W - 2 * shHalf) / 2);
+  const shHalf = SKEL_SH_W * H, reach = skelArmLen(H, W), hand = 0.108 * H, rest = Math.max(0.2, reach - SKEL_SHRUG * H - hand / 2);
   return {
-    H, W, shHalf, arm,
-    upper: 0.40 * arm, fore: 0.34 * arm, hand: 0.26 * arm,     // shoulder to elbow, elbow to wrist, wrist to fingertips
-    shY: 0.818 * H, neckY: 0.865 * H, headY: 0.935 * H, headR: 0.062 * H,
+    H, W, shHalf, reach,                                       // reach: shoulder to palm centre, the game's arm length
+    upper: 0.54 * rest, fore: 0.46 * rest, hand,               // shoulder to elbow, elbow to wrist, wrist to fingertips
+    shY: SKEL_SH_Y * H, neckY: 0.865 * H, headY: 0.935 * H, headR: 0.062 * H,
     hipY: 0.52 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H, footLen: 0.15 * H,
     thigh: 0.245 * H, shin: (0.52 - 0.04 - 0.245 + 0.005) * H   // hip to knee, knee to ankle: together 0.005 x height longer than hip to ankle, so a standing leg reaches the floor with a slight bend
   };
@@ -91,11 +99,17 @@ function skelPose(f) {
   // ARMS: shoulder to a palm target. The chain is upper arm, then forearm plus half the hand (palm centre); the hand
   // carries on straight to the fingertips. Elbows point back, out and a little down.
   for (const s of [-1, 1]) {
-    const n = s > 0 ? 'R' : 'L', S = vadd(chest, vmul(tRight, s * k.shHalf));
+    const n = s > 0 ? 'R' : 'L'; let S = vadd(chest, vmul(tRight, s * k.shHalf));
     let rest = vadd(S, vadd(vmul(tRight, s * 0.06 * f.H), vadd(_v(0, -(k.upper + k.fore + k.hand * 0.5) * 0.97, 0), vmul(tFwd, 0.03 * f.H))));
     if (A['hand' + n]) { const w = A['handW' + n] == null ? 1 : A['handW' + n]; rest = vlerp(rest, loc(A['hand' + n]), Math.max(0, Math.min(1, w))); }
     const t = f.hands[n];
     const T = t ? (t.w == null || t.w >= 1 ? t : vlerp(rest, t, Math.max(0, t.w))) : rest;
+    // SHRUG: past the arm bones' length the shoulder rises and reaches toward the target, up to SKEL_SHRUG x height plus
+    // whatever a lean or a crouch took off the game's shoulder, so any target the game allows is touched. Past that the
+    // arm stops straight at full length, pointing at it: a hand never leaves the arm.
+    { const bones = k.upper + k.fore + k.hand * 0.5, d = vsub(T, S), dl = vlen(d), short = dl - bones;
+      const drop = Math.max(0, f.feetY + k.shY - S.y), most = SKEL_SHRUG * f.H + drop;
+      if (short > 0 && dl > 1e-6) S = vadd(S, vmul(d, Math.min(short, most) / dl)); }
     const pole = vadd(vadd(vmul(tRight, s * 0.7), _v(0, -0.4, 0)), vmul(tFwd, -0.6));
     const arm = ik2(S, T, k.upper, k.fore + k.hand * 0.5, pole);
     const fd = vsub(arm.end, arm.mid), fl = vlen(fd) || 1e-6, u = vmul(fd, 1 / fl);
@@ -142,12 +156,14 @@ function skelGait(rig, x, z, H) {
   rig.last = { x, z };
 }
 
-const skel = { you: skelRig('#2f5bd3'), mate: skelRig('#3fb0e0'), def: skelRig('#d8432e') };
+let skel = { you: skelRig('#2f5bd3'), mate: skelRig('#3fb0e0'), def: skelRig('#d8432e') };   // src/players.js binds this to the players of the current matchup
+// every capsule: each player's for offence and for defence (src/players.js), and the teammate's
 const SKEL_CAPSULES = () => [
-  { mats: [body.material, nose.material], meshes: [body, nose] },
-  { mats: mateGroup.children.map(m => m.material), meshes: mateGroup.children },
-  { mats: [defMat, defNose.material], meshes: [defBodyMesh, defNose] }
+  ...(typeof players !== 'undefined' ? players.flatMap(p => [p.o.mesh, p.d.mesh].filter(Boolean)) : [{ body, nose }, { defMat, defBodyMesh, defNose }])
+    .map(m => m.body ? { mats: [m.body.material, m.nose.material], meshes: [m.body, m.nose] } : { mats: [m.defMat, m.defNose.material], meshes: [m.defBodyMesh, m.defNose] }),
+  { mats: mateGroup.children.map(m => m.material), meshes: mateGroup.children }
 ];
+const SKEL_RIGS = () => typeof players !== 'undefined' ? [...players.map(p => p.skel), MATE_SKEL] : Object.values(skel);
 // A display choice, kept out of the tuning values P (and so out of the logged tuning and the regression baseline).
 const VIEW = { body: 'ghost' };
 try { const v = localStorage.getItem('zball.bodyView'); if (v === 'capsule' || v === 'ghost' || v === 'stick') VIEW.body = v; } catch (e) {}
@@ -161,7 +177,7 @@ function skelApplyView() {
     c.mats.forEach(m => { m.transparent = ghost; m.opacity = ghost ? 0.22 : 1; m.depthWrite = !ghost; m.needsUpdate = true; });
   }
   // the arm meshes share the capsule materials; with a skeleton the skeleton draws the arm instead
-  for (const r of Object.values(skel)) r.g.visible = v !== 'capsule';
+  for (const r of SKEL_RIGS()) r.g.visible = v !== 'capsule';
   if (v === 'capsule') { handMesh.visible = true; mateHand.visible = P.mateOn; defHand.visible = def.on; }
 }
 
@@ -173,7 +189,7 @@ function skelMarkerSide(x, z, yaw, m, prefer) {
 function skelHands(who, x, z, yaw, marker, prefer, extra) {
   const h = { L: null, R: null };
   if (extra) h[extra.side] = extra.p;
-  if (marker) h[skelMarkerSide(x, z, yaw, marker, prefer)] = marker;
+  if (marker) { h.mark = skelMarkerSide(x, z, yaw, marker, prefer); h[h.mark] = _v(marker.x, marker.y, marker.z); }
   const t = typeof handTargets === 'function' ? handTargets(who) : null;
   if (t) { if (t.L) h.L = t.L; if (t.R) h.R = t.R; }
   return h;
@@ -188,6 +204,9 @@ function skelPalmFromTip(a, b, H, W) {
 const skelAnim = who => (typeof animPose === 'function' ? animPose(who) : null) || null;
 
 // Called from frame() after the capsules and hand markers have their interpolated positions.
+// The hand marker is drawn on the skeleton's palm, never where the game wanted the hand: a target past the arm's
+// length shows as a straight arm with the ball beyond the hand, not as a hand floating off the body.
+function skelMarkAtPalm(mesh, pose, side) { if (side) { const p = pose.J['palm' + side]; mesh.position.set(p.x, p.y, p.z); } }
 function drawSkeletons(pp, pyaw) {
   if (VIEW.body === 'capsule') return;
   plArm.visible = false; defArm.visible = false;
@@ -202,7 +221,8 @@ function drawSkeletons(pp, pyaw) {
     handMesh.visible = !!busy;
     skelGait(r, pp.x, pp.z, H);
     const crouch = stance.mode === 'defend' ? 0.05 : stance.mode === 'square' || stance.mode === 'protect' ? 0.03 : 0;
-    skelDraw(r, skelPose({ x: pp.x, feetY, z: pp.z, yaw: pyaw, H, W, vx: pl.vx, vz: pl.vz, air: !pl.grounded, crouch, gait: r.gait, hands, anim: skelAnim('player') }));
+    const pose = skelPose({ x: pp.x, feetY, z: pp.z, yaw: pyaw, H, W, vx: pl.vx, vz: pl.vz, air: !pl.grounded, crouch, gait: r.gait, hands, anim: skelAnim('player') });
+    skelDraw(r, pose); skelMarkAtPalm(handMesh, pose, hands.mark);
   }
   skel.mate.g.visible = P.mateOn;
   if (P.mateOn) {
@@ -211,7 +231,8 @@ function drawSkeletons(pp, pyaw) {
     const hands = skelHands('mate', m.x, m.z, yaw, hasBall ? mateHand.position : null, 1, null);
     mateHand.visible = hasBall;
     skelGait(r, m.x, m.z, H);
-    skelDraw(r, skelPose({ x: m.x, feetY: m.y - FEET, z: m.z, yaw, H, W, vx: mate.vx, vz: mate.vz, air: false, crouch: 0, gait: r.gait, hands, anim: skelAnim('mate') }));
+    const pose = skelPose({ x: m.x, feetY: m.y - FEET, z: m.z, yaw, H, W, vx: mate.vx, vz: mate.vz, air: false, crouch: 0, gait: r.gait, hands, anim: skelAnim('mate') });
+    skelDraw(r, pose); skelMarkAtPalm(mateHand, pose, hands.mark);
   }
   skel.def.g.visible = def.on;
   if (def.on) {

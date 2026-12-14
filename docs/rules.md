@@ -22,10 +22,13 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
   With the rules on, the defender goes after loose balls (missed shots off the rim or board, pokes, stray passes) and
   grabs one within `defSecureReach` (0.75 m) of its centre, `defSecureDelay` (0.25 s) after it last deflected it.
   A missed shot it grabs is a defensive rebound; any other loose ball is a steal.
-- **The defender can't carry the ball yet** (that is issue #2). When the away team gets the ball, the rules log it,
-  count it as a skipped possession, and give the ball straight back to you with the restart their possession would
-  have ended in: a check at the top in half court, an inbound under the basket you defend in full court. Bots
-  only have to set `TEAM_CAN_PLAY.away` once a defender can play offence; everything else is written for either team.
+- **Every player keeps their own body** (src/players.js, issue #2). The team with the ball runs the ball handler's
+  code on its player's body and the other team the defender's, so a defensive rebound or a steal keeps the ball live:
+  the player who won it has it and attacks from where they are, and the player who lost it defends. In half court
+  the new offence first clears the ball behind the arc.
+- **A team that can't attack** (the opponent bot switched off with Opponent's ball: Skipped, or 2v1 with the teammate
+  on) has its possessions counted as skipped: the ball goes straight back to you with the restart their possession
+  would have ended in, a check at the top in half court, an inbound under the basket you defend in full court.
 
 ## Scoring
 
@@ -69,7 +72,8 @@ two body radii plus `foulTouch`, 0.04 m), the contact is judged on the velocitie
 - **Legal guarding position:** the defender on the floor, facing the player within `foulFaceAngle` (90°), moving toward
   them no faster than `foulSetSpeed` (0.5 m/s; sliding sideways or backing off is always fine), outside the restricted
   area (`restrictedArea`, 1.22 m from the rim), held for `foulSetTime` (0.3 s), and, against a player in the air,
-  since before they left the floor.
+  since before they left the floor. A defender in the air keeps its position (verticality) if it carries no faster than
+  `foulJumpSpeed` (1.2 m/s, a little over the 1.0 m/s block lunge) toward the player.
 
 A legal defender who is run into draws a **charge** (an offensive foul: a turnover, the ball to the defence, no free
 throws). Anything else is a **blocking foul** on the defender, or a **shooting foul** if you were loading a shot (or a
@@ -99,7 +103,7 @@ ball (a check at the top in half court, an inbound where the foul happened in fu
 comes on (their count starts again) and the box score counts the foul-out.
 
 **Free throws.** After the dead-ball pause the fouled team's shooter stands on the line (4.225 m from the rim centre) with the ball
-(in 1v1 the bodies swap if needed, so the opponent bot shoots its own); the defender and the teammate stand on the lane and the clocks are stopped. Shoot with the right stick as usual: the meter and the shot
+(in 1v1 the opponent bot shoots its own); the defender and the teammate stand on the lane and the clocks are stopped. Shoot with the right stick as usual: the meter and the shot
 stats work as on any shot from there, uncontested. Each free throw is worth 1. Between free throws the ball is dead again.
 A made last free throw goes to the other team like a made basket; a missed last free throw that touches the rim or board
 is live (a rebound like any miss), and one that misses both goes to the other team. The scoreboard shows team fouls
@@ -112,6 +116,7 @@ is live (a rebound like any miss), and one that misses both goes to the other te
 | Foul contact speed | 1.5 m/s | Slower closing contact is incidental. |
 | Defender set time | 0.3 s | How long a legal position must be held to draw a charge. |
 | Set defender speed toward you | 0.5 m/s | Faster than this toward you is not a legal position. |
+| Verticality: jump toward you | 1.2 m/s | A defender in the air stays legal if it carries no faster than this toward you (the block lunge is 1.0 m/s). |
 | Set defender facing | 90° | Chest or shoulder to the player, not the back. |
 | Defender runs round you by | 0.15 m | |
 | Bots give room within | 0.9 m | Bots never move into the other body once this close: the defender gives ground, the handler slides by. |

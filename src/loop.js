@@ -24,8 +24,11 @@ function stepPhysics(dt) {
    INTERPOLATION: physics runs at a fixed rate, frames blend the
    last two physics states so motion is smooth at any refresh rate.
    ============================================================ */
-const prev = { b: new THREE.Vector3(), bq: new THREE.Quaternion(), p: new THREE.Vector3(), yaw: 0 };
-const cur = { b: new THREE.Vector3(), bq: new THREE.Quaternion(), p: new THREE.Vector3(), yaw: 0 };
+// The ball's two states (b, bq) are one pair for everyone; each player on offence has their own body pair (p, yaw).
+// src/players.js binds prev and cur to the player on offence in the current matchup.
+const INTERP_BALL = { pb: new THREE.Vector3(), pbq: new THREE.Quaternion(), cb: new THREE.Vector3(), cbq: new THREE.Quaternion() };
+const newInterp = () => ({ prev: { b: INTERP_BALL.pb, bq: INTERP_BALL.pbq, p: new THREE.Vector3(), yaw: 0 }, cur: { b: INTERP_BALL.cb, bq: INTERP_BALL.cbq, p: new THREE.Vector3(), yaw: 0 } });
+let { prev, cur } = newInterp();
 function readCur() {
   const b = ballBody.translation(), q = ballBody.rotation(), p = playerBody.translation();
   cur.b.set(b.x, b.y, b.z); cur.bq.set(q.x, q.y, q.z, q.w); cur.p.set(p.x, p.y, p.z); cur.yaw = pl.yaw;
@@ -44,11 +47,11 @@ function handleKeysOnce() {
   if (pressed.has('KeyC')) setCamMode(camMode === 'iso' ? 'follow' : 'iso');
   if (pressed.has('KeyQ')) { if (camMode === 'iso') isoYawTarget += Math.PI / 2; }
   if (pressed.has('KeyE')) { if (camMode === 'iso') isoYawTarget -= Math.PI / 2; }
-  if (pressed.has('KeyT')) { log('TEST', 'Drop test from 1.8 m (bounciness ' + P.restitution + ', gravity ' + P.gravity + ')'); placeBall(1.8, 1.2); toast('Drop test: 1.8 m'); }
+  if (pressed.has('KeyT') && !netIsGuest()) { log('TEST', 'Drop test from 1.8 m (bounciness ' + P.restitution + ', gravity ' + P.gravity + ')'); placeBall(1.8, 1.2); toast('Drop test: 1.8 m'); }
   if (pressed.has('KeyL')) toggleLog();
-  if (pressed.has('KeyK')) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)'); }
-  if (pressed.has('KeyV')) { velArrow.visible = spinArrow.visible = !velArrow.visible; }
-  if (pressed.has('KeyH')) { gui.show(gui._hidden); }
+  if (pressed.has('KeyK') && !netIsGuest()) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)'); }
+  if (pressed.has('KeyV') && !netIsGuest()) { velArrow.visible = spinArrow.visible = !velArrow.visible; }
+  if (pressed.has('KeyH') && !netIsGuest()) { gui.show(gui._hidden); }
 }
 
 function frame(now) {
@@ -62,7 +65,7 @@ function frame(now) {
   let n = 0, a;
   if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
   else {
-    applyControl(routeControl(netPad(gameMenu.filter(input.sample()))), performance.now());   // routeControl: the opponent bot's possessions (bot.js). While the game menu is open: neutral input, and the game is paused
+    controlFrame(netPad(gameMenu.filter(input.sample())), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
     acc += gameMenu.open ? 0 : dt * P.timeScale;
     while (acc >= h && n < 10) {
       prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
@@ -123,6 +126,7 @@ function frame(now) {
   }
 
   const cam = updateCamera(dt, netSelfPos() || pp, bp);   // online: each screen follows the body its own human plays (net.js)
+  fxFrame(dt, cam);                                       // presentation: sound, callouts, arena, camera shake (src/fx.js); reads the game, never changes it
   activeCam = cam;
   if (flickMark.material.opacity > 0) flickMark.material.opacity = Math.max(0, flickMark.material.opacity - dt * 1.2);
   updateWallVisibility();

@@ -73,7 +73,6 @@ const DEFAULTS = {
   handleExposePerPoint: 0.01,// share of the poke time a front crossover gives a defender, per point over 75 (taken away under it)
   hesiSpeed: 0.35,      // share of top speed kept during a hesitation
   hesiHold: 0.2,        // s the hand holds the ball on a hesitation before pushing it
-  walkFraction: 0.45,   // Shift walk speed (keyboard stand-in for a half-tilted stick)
   accel: 38,            // m/s² speeding up
   decel: 50,            // m/s² stopping / reversing
   airControl: 0.3,      // fraction of accel available in the air
@@ -155,7 +154,7 @@ const DEFAULTS = {
   dunkRunLift: 0.2,     // m extra jump from a full-speed run at the rim (half of it on layups); only speed toward the rim counts
   finishDriftMax: 5.5,  // m/s most a finish carries toward the rim in the air (shots stay under the drift caps)
   finishStandCarry: 2.0,// m/s a finish can carry from a standstill or a slow approach (one step)
-  dunkStandoff: 0.62,   // m from the rim centre your body stops at the top of a dunk (clears the rim)
+  dunkStandoff: 0.45,   // m from the rim centre your body stops at the top of a dunk: chest to the front of the rim, so the hand gets over it (finishHandOverRim)
   layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
   layupReachFwd: 0.3,   // m in front of your body the layup leaves your hand
   dunkClear: 0.15,      // m above the rim your fingertips must reach for a clean dunk
@@ -173,6 +172,18 @@ const DEFAULTS = {
   layupContest: 1.0,    // share of the jump-shot contest effect a layup feels
   layupSpeedFree: 5,    // m/s: layups at or under this take-off speed carry no speed penalty
   layupSpeedLogit: -0.3,// log-odds lost per m/s over that
+  // ALLEY-OOPS (src/oop.js): off the ball, R1 calls for the lob; R2 at the catch dunks it, the shot stick lays it in
+  oopOn: true,          // off = R1 off the ball does nothing and a catch in the air is only a catch
+  oopCallRange: 8,      // m from the rim you can call for a lob
+  oopLobUnder: 0.1,     // m under the top of your reach the lob is aimed (a good passer puts it in your hand)
+  oopLobLow: -0.1,      // m from the rim height: the lowest a lob is thrown, whatever your reach
+  oopLobHigh: 0.6,      // m above the rim: the highest a lob is thrown
+  oopCatchFwd: 0.25,    // m in front of the body spot (toward the rim) the lob is aimed: where the hands catch it
+  oopMinFlight: 0.9,    // s the shortest lob (a lob, not a line drive)
+  oopMaxFlight: 2.2,    // s the longest lob
+  oopJumpRange: 3.5,    // m from the body spot a jump with a lob in the air is the oop take-off (further: an ordinary jump)
+  oopMinCarry: 0.12,    // s the hands take to bring a lob caught at or past the top of the jump to the rim
+  oopFallLogit: -0.25,  // alley-oop lay-in: log-odds lost per m/s you were falling at the catch (a late jump)
   layupSpin: 8,         // rad/s backspin off the fingers on a layup
   greenOpen: 0.95,      // make chance of a wide-open green from a range you are competent in
   competentRating: 75,  // rating at which a range counts as competent
@@ -243,6 +254,7 @@ const DEFAULTS = {
   foulMinClose: 1.5,    // m/s closing speed at the touch that makes it a foul; slower is incidental contact
   foulSetTime: 0.3,     // s the defender must hold a legal guarding position before contact for it to count (a charge)
   foulSetSpeed: 0.5,    // m/s the most a set defender may be moving toward the player (sideways and back are always fine)
+  foulJumpSpeed: 1.2,   // m/s a defender in the air may carry toward the player and keep verticality (a little over the 1.0 m/s block lunge, defLunge)
   foulFaceAngle: 90,    // ° a set defender must face the player within this (90: chest or shoulder to them, not the back)
   defAvoidGap: 0.15,    // m the defender keeps clear of a body it runs round (fouls on): it never runs through you
   botFoulRoom: 0.9,     // m: with fouls on, bots never move into the other body once this close (centre to centre): the defender gives ground, the handler slides by

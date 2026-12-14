@@ -35,10 +35,10 @@ Each generation is 96 games of 4 minutes. On a 16-thread PC that is roughly 25 t
 three, attack, patience, pass) and the decision values (`BOT_PARAMS` at the top of `src/bot.js`: how much shot clock
 urgency is worth, how much a smothered jumper or a long two is marked down, how much a drive under way is worth sticking
 with, which shots an attack goes looking for, when to protect the ball, how often to crash the glass, how far to sag
-off a drive, and so on). `tools/tune/specs.js` lists the 38 it may change and the range it searches for each. Skill is
+off a drive, and so on). `tools/tune/specs.js` lists the 40 it may change and the range it searches for each. Skill is
 not tuned: the shot timing spread and reaction time are the **level** (below).
 
-**The score.** A set of values plays half-court 1v1 games against a pool of opponents: the three hand-tuned bots
+**The score.** A set of values plays 1v1 games, half court and full court in turn (`--court`), against a pool of opponents: the three hand-tuned bots
 (balanced, gunner, slasher) and the profile's own last three bests (so it also has to beat itself). Each opponent is
 played from both ends with the same seed, so a home or away bias (fouls, say) cancels out instead of being learned.
 The score is its **net rating** (its points per 100 possessions minus its opponent's) less a **realism penalty** for
@@ -90,6 +90,7 @@ explicit options (`w`, `k`, `crash`, `crashRate`, `sag`, `timingSd`, `react`) ov
 | `--hours H` | Stop after H hours (`tune:overnight` uses 9) |
 | `--generations G` | Stop a profile at G generations (default 200) |
 | `--threads T` | Worker threads (default: every core but one) |
+| `--court C` | `half`, `full` or `mixed` (default: every other pair of games full court, so it learns transition and range too) |
 | `--games N`, `--minutes M`, `--lambda L` | Games per candidate (8), game length (4 min), candidates per generation (12) |
 | `--fresh` | Start again, throwing away saved progress for the profile(s) |
 | `--status` | Print where each profile is |
