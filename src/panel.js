@@ -282,6 +282,16 @@ add(fDef, 'defPokeTime', 0, 1, 0.01, 'Poke time (s)', 'How long the dribble must
 add(fDef, 'defPokeForce', 0, 10, 0.1, 'Poke strength (m/s)', 'How fast the poke sends the ball away.');
 add(fDef, 'defPokeCooldown', 0, 5, 0.05, 'Poke cooldown (s)', 'Time between pokes.');
 add(fS, 'shotStick', 0.3, 0.95, 0.01, 'Stick tilt to shoot', 'How far you push the right stick to load a shot. Let go to release.');
+const fRu = gui.addFolder('Rules').close();
+fRu.add(P, 'rulesMode', { 'Free play (no rules)': 'off', 'Half court (check ball at the top)': 'half', 'Full court (inbounds)': 'full' }).name('Rules').onFinishChange(v => { log('TUNE', 'Rules: ' + v); save(); rulesStart(); }).domElement.title = 'Free play has no rules. Half court and full court start a new game: possessions, out of bounds, shot clock and game clock.';
+fRu.add(P, 'mateOn').name('Teammate on').onChange(v => mateSetOn(v)).onFinishChange(() => save()).domElement.title = 'Off: the teammate leaves the floor and it is 1v1.';
+add(fRu, 'gameMinutes', 1, 48, 1, 'Game length (min)', 'Game clock for one period. It stops while the ball is dead. Takes effect on the next game.');
+add(fRu, 'shotClock', 0, 35, 1, 'Shot clock (s)', 'Seconds to get off a shot that hits the rim. 0 switches the shot clock off.');
+add(fRu, 'shotClockOreb', 0, 35, 1, 'Shot clock after offensive rebound (s)', 'After a shot hits the rim and the offence gets it back, the shot clock goes up to this if it shows less (14 in the NBA and FIBA).');
+add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays dead after a make, a turnover or a violation before play restarts.');
+add(fRu, 'defSecureReach', 0.3, 1.5, 0.01, 'Defender grabs within (m)', 'With rules on, the defender goes after loose balls and grabs one this close to its centre: a defensive rebound or a steal.');
+add(fRu, 'defSecureDelay', 0, 1, 0.01, 'Defender grab delay (s)', 'After the defender deflects or blocks the ball, it needs this long before it can grab it.');
+fRu.add({ go: () => rulesStart() }, 'go').name('New game');
 const fC = gui.addFolder('Camera').close();
 fC.add(P, 'heightBlob').name('Height marker (debug)').onFinishChange(v => { log('TUNE', 'Height marker: ' + v); save(); }).domElement.title = 'Adds a dark spot straight under the ball, to judge its height in the isometric view.';
 add(fC, 'isoZoom', 5, 40, 0.5, 'Iso zoom (m)', 'Metres of court shown top to bottom.');

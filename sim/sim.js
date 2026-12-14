@@ -18,7 +18,8 @@ const NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump:
 
 // Handles into the game's own scope. Everything here reads or calls the src files directly.
 const API_SRC = `({
-  P, ctl, pl, def, mate, score, stickShot, HOOPS,
+  P, ctl, pl, def, mate, score, stickShot, HOOPS, rules, rulesStart,
+  track: () => track,
   time: () => simTime,
   camYaw: () => camYaw,
   hoopFor, playerBody, ballBody, defBody,
@@ -75,6 +76,7 @@ class Sim {
       mate: { x: a.mate.x, z: a.mate.z },
       def: a.def.on ? { x: d.x, y: d.y, z: d.z } : null,
       score: { makes: a.score.makes, att: a.score.att },
+      rules: a.rules.on ? { mode: a.rules.mode, phase: a.rules.phase, poss: a.rules.poss, shotClock: a.rules.shot, gameClock: a.rules.game, home: a.rules.box.home.pts, away: a.rules.box.away.pts } : null,
     };
   }
   log(tag, msg) { this.api.log(tag, msg); }

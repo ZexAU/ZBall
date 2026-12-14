@@ -39,6 +39,7 @@ function setState(st, why) {
   log('HANDLE', ctl.state + ' -> ' + st + (why ? ' (' + why + ')' : ''));
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
+  if (st !== 'free') rulesTouch(st === 'mate' ? 'mate' : 'you');
   ballBody.setGravityScale(st === 'held' || st === 'mate' ? 0 : 1, true);
   if (st !== 'dribble') { if (ctl.move) log('MOVE', MOVES[ctl.move.type].label + ' cut short: ' + st); ctl.move = null; ctl.pushes = 0; ctl.periods = []; ctl.maxMiss = 0; ctl.rhythm = 0; }
 }

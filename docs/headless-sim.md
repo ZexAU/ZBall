@@ -51,6 +51,8 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
 | `--defender B` | `small`, `average` (default), `big`, `elite` or `off` |
 | `--timing-ms MS` | The shooter's hold-time spread around the green's centre, in ms (default 45) |
 | `--zones a,b` | Only some zones: `close`, `mid`, `long2`, `corner3`, `three` |
+| `--rules R` | `half` or `full`: play games with the rules on instead of the drill (see below). `--minutes` is then the game clock |
+| `--teammate` | With `--rules`: the teammate plays too (default 1v1) |
 | `--set key=value` | Any tuning value from the panel, e.g. `--set rateThree=60` (repeat for more) |
 | `--out FILE` | Save the summary: `.json` (summary, speed and every match's totals) or `.csv` (one row per zone) |
 | `--shots FILE.csv` | Save every shot as a row: zone, distance, contest, meter result, rolled chance, made |
@@ -66,18 +68,38 @@ If PowerShell says scripts are disabled when running `npm`, run `npm.cmd run sim
   browser needed). `npm run check` does the browser and the headless sim; the browser half needs a one-time
   `npx playwright install chromium`.
 
-## What a match is today
+## What a match is
 
-The rules layer (possessions, inbounds, clocks: issue #3) doesn't exist yet, so for now a match is a **shooting
-drill**: the ball is passed in to the shooter at a random spot in one of five zones (picked evenly), the
+There are two kinds.
+
+**A game** (`--rules half` or `--rules full`): the rules from `docs/rules.md` are on, so a match has possessions,
+made and missed baskets, rebounds, out of bounds, a shot clock and a game clock, and ends at the final horn. Your
+player is driven by `ScriptedPlayer` (`sim/controllers.js`): with the ball it picks a spot in a random zone,
+dribbles there (protecting the ball with L2 when the defender is close; in full court it sprints the ball up
+first), and shoots like the drill's shooter; it shoots from where it is when the shot clock is nearly out or it
+can't reach the spot, chases its own misses, and in half court clears the ball behind the arc when it has to. It
+is a script, not a bot (issue #6). The readout adds a box score:
+
+```
+Games 8. You: 33.9 points a game in 54.3 possessions, 0.624 points per possession.
+Shooting 118/433 (27.3%), threes 35/125 (28.0%).
+Offensive rebounds 1 (0.3% of your misses that someone grabbed). Defender: 292 defensive rebounds, 0 steals.
+Turnovers 0 (0.0% of possessions): 0 steals, 0 out of bounds, 0 shot clock.
+Defender possessions skipped (it can't carry the ball until issue #2): 426.
+```
+
+The defender can't carry the ball until players are generalised (issue #2), so its possessions are counted as
+skipped and the ball comes straight back to you. That makes points per possession the number to read, not the
+final score. `npm run sim -- --replay SEED --rules half` prints a game's whole log, rules decisions included.
+
+**The shooting drill** (the default, for calibration): the ball is passed in to the shooter at a random spot in one of five zones (picked evenly), the
 defender guards from wherever it was, and a scripted shooter waits 0.3 to 1.2 s and shoots with the right stick,
 holding it for the green's centre plus a timing error (`--timing-ms`). Everything after the input is the real
 game: the meter grade, the contest, the shot model's roll, the flight, the rim.
 
 So the readout is a first calibration check, not a league box score: shot selection is uniform across zones and
-the defender is nearly always close (average contest about 0.5). Once #3 and the bots exist, `runMatch` plays
-real possessions and the same readout becomes the league check from `docs/shooting-stats.md` (team three-point
-percentage 30 to 40%).
+the defender is nearly always close (average contest about 0.5). Once the bots exist, rules games become the
+league check from `docs/shooting-stats.md` (team three-point percentage 30 to 40%).
 
 Reading the table: **FG%** is what went in, with its 95% margin. **Model chance** is the average make chance the
 shot model rolled against, so FG% and model chance should agree (if they don't, the make map is out of date:
@@ -101,8 +123,8 @@ shot model rolled against, so FG% and model chance should agree (if they don't, 
 - **The Sim object** (`sim/sim.js`): `Sim.create({ seed, settings })`, `setController('you', c)`, `step(n)`,
   `state()`, `logText()`. Today only your player takes a controller; the teammate and defender still run their
   built-in logic until every player is the same kind of thing (issue #2).
-- **The runner** (`sim/match.js`): `runMatch({ seed, minutes, defBuild, timingSd, settings })` returns every
-  shot, the zone totals and, with `keepLog`, the session log.
+- **The runner** (`sim/match.js`): `runMatch({ seed, minutes, defBuild, timingSd, settings, rules, teammate })`
+  returns every shot, the zone totals, the box score (`box`, rules games) and, with `keepLog`, the session log.
 - **Parallel** (`sim/pool.js`): one worker thread per core, each playing match after match.
 
 ## Adding to it

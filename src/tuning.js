@@ -207,6 +207,14 @@ const DEFAULTS = {
   stealCooldown: 0.6,   // s between pokes
   stealRecover: 0.3,    // s after a poke your arm is out and you are slowed
   stealRecoverSpeed: 0.5,// share of top speed while recovering from a poke
+  rulesMode: 'off',     // off: free play (no rules) | half: half court, check ball at the top | full: full court, inbounds
+  gameMinutes: 10,      // game clock (one period), minutes
+  shotClock: 24,        // s to get a shot off that hits the rim (0 = no shot clock)
+  shotClockOreb: 14,    // s the shot clock resets to after an offensive rebound off the rim (if it shows less)
+  deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
+  defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
+  defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
+  mateOn: true,         // the teammate is on the floor (off: 1v1)
   defOn: true,          // one defender guards the ball handler
   defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre
   defSpeed: 5.5,        // m/s defender top speed

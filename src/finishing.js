@@ -16,7 +16,7 @@ const easeIO = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t
 // Which finish the shot stick asks for right now: 'dunk', 'layup' or null (a jump shot as before).
 function finishFor() {
   if (!P.finishOn || !pl.grounded || ctl.pending || (ctl.state !== 'held' && ctl.state !== 'dribble')) return null;
-  const a = approach(), p = playerBody.translation(), H = hoopFor(p.x);
+  const a = approach(), p = playerBody.translation(), H = goalFor(p.x);
   if (H.s * p.x > H.s * H.x + 0.3) return null;                    // behind the rim: no finish from under the board
   if (frameInput.sprint) return a.rimDist <= P.dunkRange ? 'dunk' : null;
   return a.rimDist <= P.layupRange && a.closing >= P.layupMinClosing ? 'layup' : null;
@@ -24,7 +24,7 @@ function finishFor() {
 
 // The take-off: how high, how far, and where the hand will be at the top. Pure read of the current state.
 function finishPlan(kind) {
-  const p = playerBody.translation(), a = approach(), H = hoopFor(p.x), g = P.gravity;
+  const p = playerBody.translation(), a = approach(), H = goalFor(p.x), g = P.gravity;
   const d = a.rimDist, ux = (H.x - p.x) / (d || 1), uz = (H.z - p.z) / (d || 1);
   const dunk = kind === 'dunk', run = Math.min(1, Math.max(0, a.closing / Math.max(0.1, P.sprintSpeed)));
   // approach speed shapes the take-off: only the part of your speed toward the rim (the closing speed) adds lift

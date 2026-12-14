@@ -38,6 +38,14 @@ const jumpCm = v => Math.round(v * v / (2 * P.gravity) * 100);
 const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is competent: an open green goes in ' + Math.round(P.greenOpen * 100) + '%. Higher also widens your green. Now ' + P[k] + '.';
 
 const MENU_ROWS = [
+  { section: 'Game' },
+  { label: 'Rules', get: () => P.rulesMode, opts: Object.entries(RULE_MODES).map(([k, v]) => [k, v]), set: v => { P.rulesMode = v; menuSync(); rulesStart(); }, logs: true,
+    desc: () => ({ off: 'No rules: practise anything, anywhere.', half: 'One basket. Check the ball at the top after every make and turnover. Take it back behind the arc after a rebound or steal.', full: 'Both baskets. Inbound under the basket after a make, from the sideline or baseline after a turnover.' })[P.rulesMode] },
+  { label: 'Teammate', get: () => P.mateOn, opts: [[true, 'On'], [false, 'Off (1v1)']], set: v => { mateSetOn(v); menuSync(); },
+    desc: () => P.mateOn ? 'Your teammate is on the floor to pass to.' : 'Just you against the defender.' },
+  { label: 'Game length', num: [1, 48, 1], get: () => P.gameMinutes, set: v => { P.gameMinutes = v; menuSync(); }, fmt: v => v + ' min', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Game clock, one period. Starts with the next new game.' },
+  { label: 'Shot clock', num: [0, 35, 1], get: () => P.shotClock, set: v => { P.shotClock = v; menuSync(); }, fmt: v => v ? v + ' s' : 'Off', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.shotClock ? 'Get off a shot that hits the rim within ' + P.shotClock + ' s.' : 'No shot clock.' },
+  { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
   { section: 'Player' },
   { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label]), set: applyPlayerPreset, logs: true,
     desc: () => ({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Strong close to the basket, slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[playerPresetNow()] || 'Custom: your own mix from the sliders below.' },
@@ -113,7 +121,7 @@ const gameMenu = (() => {
     }
     const s = list.querySelector('.sel'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
     const r = items[sel];
-    descEl.textContent = r && r.desc ? (r.off && r.off() ? 'Turn the defender on to use this. ' : '') + r.desc() : '';
+    descEl.textContent = r && r.desc ? (r.off && r.off() ? (r.offWhy || 'Turn the defender on to use this. ') : '') + r.desc() : '';
   }
   function move(d) { sel = (sel + d + items.length) % items.length; render(); }
   const numLog = {};

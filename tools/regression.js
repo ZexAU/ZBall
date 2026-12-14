@@ -1,5 +1,6 @@
 // Regression check: loads index.html in headless Chromium, drives the game with a fixed script
-// (walk, dribble, every pass, every shot mode, a poke, test shots, a drop test, the defender, sprint and protect, dunks and layups) using seeded
+// (walk, dribble, every pass, every shot mode, a poke, test shots, a drop test, the defender, sprint and protect, dunks and layups,
+// and a game with the rules on) using seeded
 // randomness, and compares positions, score and the session log with tools/baseline.txt.
 //
 //   npm install            (once)
@@ -138,6 +139,22 @@ const SCRIPT = async () => {
     D.recallBall(); D.sim(240, 0, 0);
     D.control(1, { ...N, pass: true }); D.control(300, N); snap('controller chest pass');
     D.control(1, { ...N, pass: true }); D.control(10, N); D.control(1, { ...N, pass: true }); D.control(300, N); snap('controller double tap recall');
+  }
+  // RULES (src/rules.js): half court 1v1 from the check ball: a shot, a quick (early) shot the defender can rebound, the
+  // ball handler stepping over the half-court line, a shot clock violation; then full court: the inbound and the final horn
+  if (D.rulesStart) {
+    const N = { x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, rs: { x: 0, y: 0, m: 0 } };
+    const snapR = tag => { snapD(tag); const R = D.rules; out[out.length - 1] += ' rules ' + R.mode + ' ' + R.phase + ' poss ' + R.poss + ' shot ' + R.shot.toFixed(3) + ' game ' + R.game.toFixed(3) + ' pts ' + R.box.home.pts + '-' + R.box.away.pts + ' box ' + JSON.stringify(R.box.home); };
+    const shoot = steps => { D.control(1, N); D.control(steps, { ...N, rs: { x: 0, y: 1, m: 1 } }); D.control(400, N); };
+    D.mateSetOn(false, true); D.defSetOn(true, true); D.P.rulesMode = 'half'; D.P.gameMinutes = 2; D.rulesStart(); snapR('half court check ball');
+    shoot(58); snapR('rules: shot from the top');
+    D.sim(200, 0, 0); snapR('rules: restart');
+    shoot(20); D.sim(240, 0, 0); snapR('rules: early shot and the rebound');
+    st = stick(-1, 0); D.sim(400, st[0], st[1], null, { protect: true }); snapR('rules: over the half-court line');
+    D.sim(200, 0, 0); D.rules.shot = 1; D.sim(240, 0, 0); snapR('rules: shot clock violation');
+    D.P.rulesMode = 'full'; D.rulesStart(); snapR('full court inbound');
+    D.rules.game = 0.5; D.sim(240, 0, 0); snapR('rules: final horn');
+    D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };
