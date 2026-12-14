@@ -31,6 +31,7 @@ const IQ_TRAITS = {
   poise: 'Poise: picks the best option consistently',
   composure: 'Composure: releases its shot on time',
   contestRead: 'Contest read: sees how contested a shot is',
+  blockRead: 'Block read: sees whether this defender would block the shot (height, reach, jump, block rating)',
   driveRead: 'Drive read: sees how open the lane is',
   vision: 'Vision: passes only into open lanes',
   readLagOff: 'Offensive read lag: sees the defender\'s moves in time',
@@ -106,6 +107,8 @@ class BotIQ {
   timingSd(sd) { return sd * (1 - 0.6 * this.g.selfKnowledge); }
   // The contest it sees (0-1): a low read misses part of a closeout.
   contest(c) { return c * (1 - 0.6 * this.g.contestRead); }
+  // The chance it sees that a shot would be blocked (0-1): a low read misses part of it. P.iqBlock 0 is the bot that never looked.
+  blockSeen(pb) { return pb * P.iqBlock * (1 - this.g.blockRead); }
   // How open it thinks the lane is (0-1): a low read sees gaps that aren't there.
   lane(l) { return l + 0.45 * this.g.driveRead * (1 - l); }
   // A defender on top of it: how much of the smother penalty it respects (1 = none).

@@ -2,7 +2,7 @@
 
 Status (14 Dec): phase 1 (the re-split, 15 components) and phase 2 are built except the items below; see `docs/bot-iq.md` for every component as shipped, with its probe numbers.
 Built in phase 2: anticipation (`anticipation`, the loose-ball look-ahead in `src/intercept.js`: loose balls only, passes and interceptions later), foul discipline (`foulDiscipline`), pace (`pace`, a per-possession tempo error; a real fast break needs a full-court or 2v2 transition game), closeout discipline (`closeout`, a lunge), help positioning (`helpDefense`), off-ball movement (`offBall`).
-Not built yet: **block awareness** under shot selection (issue #195: ask the block model whether a shot would be blocked, scaled by an IQ component, needs a retune of the bot sims), and **Footwork** (CJ: not important, last).
+Built (issue #195): **block read** (`blockRead`, under shot selection): the bot asks the block model whether this defender would block the shot. Not built yet: **Footwork** (CJ: not important, last).
 
 Goal (CJ, 14 Dec): split basketball IQ into as many components as possible without muddying the data. Nothing here is
 built until approved. Pricing IQ into the rating budget is out of scope (parked until AI training is further along).
@@ -34,7 +34,7 @@ Other readers: `P.oppIQ` (difficulty, `tuning.js`, `menu.js`, `menuplay.js`), `l
 
 ## Proposed components
 
-Split into 21 components in five groups (numbering below is by group; the perception split makes it 21). **Re-split** = already in the code, divided out of an existing trait. **New** = needs a new decision to hang on.
+Split into 22 components in five groups (numbering below is by group; the perception split and block read make it 22). **Re-split** = already in the code, divided out of an existing trait. **New** = needs a new decision to hang on.
 
 ### Shooting judgement (offence)
 | # | Component | Controls | Probe measure | Status |
@@ -48,6 +48,7 @@ Split into 21 components in five groups (numbering below is by group; the percep
 ### Reading the floor
 | # | Component | Controls | Probe measure | Status |
 |---|---|---|---|---|
+| 5b | Block read | Whether it asks the block model if this defender (height, reach, vertical, block rating) would block the shot | Blocked share and shot rate against a tall or elite blocker vs an average one (`tools/block-aware-study.js`) | New (#195) |
 | 6 | Contest read | Contest seen at the shooter, smother respect | Shots taken into closeouts it should have passed | Re-split from reads |
 | 7 | Drive read | How open it thinks the lane to the rim is | Drives into a shut lane, strips and out of bounds on drives | Re-split from reads |
 | 8 | Passing vision | Lane margin before a pass, pass value | Turnovers on passes; pass share when open | Existing (vision) |

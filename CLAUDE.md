@@ -45,7 +45,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Shooting and finishing** (`shooting.js`, `shotmodel.js`, `finishing.js`, `scoring.js`): meter green depends on hold time only. A dunk's hand goes up over the head, then out over the rim at the top (`dunkMove`); `npm run check:dunk` sweeps approaches and checks the ball path numerically.
 - **Reach and contact** (`reach.js`, `contact.js`, `defender.js`, `pdefense.js`): shared reach state for rebounds, pokes, blocks;
   weight and strength decide pushes, box-outs, post-ups.
-- **Bots and IQ** (`bot.js`, `botiq.js`, `intercept.js` (loose-ball look-ahead: predicted ball path and earliest intercept; `icIntercept` is reusable), `botprofiles.js`, `teammate.js`): weighted decisions; basketball IQ (21 components, `docs/iq-spec.md`) Rookie to Hall of
+- **Bots and IQ** (`bot.js`, `botiq.js`, `intercept.js` (loose-ball look-ahead: predicted ball path and earliest intercept; `icIntercept` is reusable), `botprofiles.js`, `teammate.js`): weighted decisions; basketball IQ (22 components, incl. block read: shot selection asks the block model whether this defender would block it; `docs/iq-spec.md`) Rookie to Hall of
   Fame sets difficulty; tendencies tuned from sim games (`docs/bot-tuning.md`).
 - **Rules** (`rules.js`, `fouls.js`): possessions, shot clock, fouls, pivot/travel, dead ball, out of bounds. Runs inside the
   physics step so browser and headless sim play identically.
