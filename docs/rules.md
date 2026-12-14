@@ -59,8 +59,9 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
 
 ## Fouls and free throws
 
-Fouls (issue #4) live in `src/fouls.js`. They are called only with the rules on (and **Call fouls** on in the **Fouls**
-folder of the tuning panel), and they are judged from what the bodies did, never rolled. Every judgement is a `FOUL`
+Fouls (issue #4) live in `src/fouls.js`. They are called only with the rules on and fouls on (**Fouls** under Menu > Game in the
+pause menu, or **Call fouls** in the **Fouls** folder of the tuning panel; with them off, bodies still bump and push but
+nothing is called), and they are judged from what the bodies did, never rolled. Every judgement is a `FOUL`
 line in the session log; the call is a `RULES` line.
 
 **Body contact.** The moment an offensive body (you, or the teammate) first touches the defender's (centres closer than
@@ -96,6 +97,13 @@ waits while that ball was in your hand, so it mistimes the swipe when your dribb
 that goes through the handler's body is a reach-in too (today the only handler is your teammate, so it is logged, not
 called).
 
+**Hand on the shooter.** At the release, a contesting defender whose body is within `foulHandArm` (0.3 m beyond arm's
+lean, as the contest model measures it) of the release point, and whose hand misses the ball (no block), came down on the
+shooter's arm: a **shooting foul**, unless the defender held a legal guarding position for `foulSetTime` before the
+shooter left the floor and went straight up (verticality: walling up is legal however close). A late closeout or a help
+defender arriving at the rim fouls; a set one does not. This is where most shooting fouls come from now that walking
+contact is only a bump.
+
 **Shooting fouls and and-ones.** The shot goes on after the contact. If it goes in, it counts and you get one free
 throw (an and-one). If it misses, it is not a field goal attempt and you get two free throws, or three for a three.
 
@@ -125,6 +133,7 @@ is live (a rebound like any miss), and one that misses both goes to the other te
 | Defender runs round you by | 0.15 m | |
 | Bump, not a foul, up to | 4.6 m/s | Moving into a player no faster than this only bumps. Shooting fouls excepted. |
 | Bots give room within | 0.75 m | Bots never move into the other body once this close: the defender gives ground, the handler slides by. |
+| Hand on the arm within | 0.3 m | A contest this close from a defender that wasn't set fouls the shooter. 0 turns hand fouls off. |
 | Restricted area | 1.22 m | No charges this close to the rim. |
 | Reach-in hand distance | 0.15 m | 0 turns reach-ins off. |
 | Bonus from team foul | 5 | 0 = no bonus. |

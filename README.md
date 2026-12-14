@@ -9,6 +9,7 @@ lil-gui provides the tuning panel, all loaded from a CDN.
 
 The standing design rules are in [docs/design-principles.md](docs/design-principles.md).
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
+Bots' basketball IQ (and the opponent's difficulty) is in [docs/bot-iq.md](docs/bot-iq.md).
 The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
 How real basketball movement maps onto the procedural animation rig is in [docs/movement-animation.md](docs/movement-animation.md).
 The real-world numbers behind the ball, rim and board (FIBA equipment tests, drag, spin) are in [docs/ball-physics.md](docs/ball-physics.md); `npm run bench` checks them.
@@ -64,7 +65,7 @@ admin and test tools only.
 
 **Game menu.** Options (O on the keyboard) pauses and opens the player-facing menu: your player's
 build (balanced, sharpshooter, slasher, big, unicorn) and skills (height, wingspan, weight and strength, close, mid-range and three-point
-shooting ratings, sprint and jog speed, quickness, jump height), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
+shooting ratings, sprint and jog speed, quickness, jump height), the opponent bot's difficulty (its basketball IQ: Rookie to Hall of Fame, see [docs/bot-iq.md](docs/bot-iq.md)), defender on or off, the defender's build (small guard, average wing, big, elite rim protector) and whether
 it jumps at shots, shot mode, camera, how players are drawn (stick skeleton in a see-through capsule, skeleton only, or the old capsules), and which boxes are on screen. It has four tabs: Menu (resume, rules
 and match options, resets), Player, Opponent and Settings (controls, camera, presentation, screen); L1 / R1 (Q / E
 on the keyboard) switch tabs. Move with the d-pad or left
@@ -226,6 +227,13 @@ the Defender folder of the panel. Each decision is written to the session log un
   defender forward step by step and decides whether the ball meets the raised arm. That decision
   is final and logged before it happens. A block lands on exactly the predicted step as a real
   bounce off the moving palm, which faces the shooter tilted down by `defSwatAngle`.
+- **Block read and quick rise** (`blockLaunch()`). A defender reads a shot `blockReadSlow` (0.28 s) after its motion
+  starts at block rating 0, down to `blockReadFast` (0.12 s, an elite blocker reading the gather) at 99. A block jump that
+  leaves later than its read, while the ball is still in the shooter's hands (your late Cross, or a slow bot), rises
+  quicker to win back `blockCatchUp` of the lost time: the hands top out when a jump on the read would have, never higher
+  than `defVertical` and never off the floor faster than `blockTakeoffMax` (4.4 m/s, an elite 1.0 m vertical). The log
+  line for the jump says how late it was and how quick the rise. A jump on the read, before it, or after the release is
+  the plain jump.
 - **Sweep.** `npm run sweep` runs both models over defender builds, distances, jump timing,
   vertical and shooter height and writes the tables to `tools/defense-sweep.md`.
 - **Pokes.** Only a dribble can be poked; a held ball is protected. If the dribble stays within

@@ -247,6 +247,17 @@ const DEFAULTS = {
   defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
   defPassGrace: 0.25,   // s after a pass leaves the passer's hands before the defender can take it (no snatching it at the release)
   botTiming: 0.03,      // s: the bots' shot timing spread around the green's centre (smaller = better shooters)
+  botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
+  // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
+  oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
+  iqEgo: 20,            // rating points a shot-IQ-0 bot overrates its own shooting by (scales down with shot IQ)
+  iqSelfSpread: 10,     // rating points of random error in a shot-IQ-0 bot's belief about each of its ratings (drawn once per bot)
+  iqForce: 1,           // how much a shot-IQ-100 bot drops the bonus for the shot it planned as the contest rises (0: forces it like a shot-IQ-0 bot)
+  iqNoise: 0.35,        // spread of the random error a poise-0 bot adds to each option's score (expected points)
+  iqReadLag: 0.3,       // s a reads-0 bot sees the defender later than its reaction time
+  iqDecideLag: 0.25,    // s of extra decision time for a reads-0 bot
+  iqDefLag: 0.2,        // s a defensive-IQ-0 bot sees the handler later than its reaction time
+  iqScout: 1.0,         // m of extra cushion a defensive-IQ-100 bot gives a poor three-point shooter (rating 35) out past 6 m
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
   // BODY CONTACT (src/contact.js): bodies that touch push each other with forces from weight, strength and stance
   contactOn: true,      // bodies push each other (off: they only block each other, as before)
@@ -271,6 +282,7 @@ const DEFAULTS = {
   foulTouch: 0.04,      // m: bodies closer than two body radii plus this are touching
   foulMinClose: 1.5,    // m/s closing speed at the touch that makes it a foul; slower is incidental contact
   foulBumpSpeed: 4.6,   // m/s: whoever moves into the other at no more than this (a jog) only bumps: bodies push back, no call (shooting fouls excepted)
+  foulHandArm: 0.3,     // m: a contest hand this close to the release that misses the ball hit the shooter's arm: a shooting foul
   foulSetTime: 0.3,     // s the defender must hold a legal guarding position before contact for it to count (a charge)
   foulSetSpeed: 0.5,    // m/s the most a set defender may be moving toward the player (sideways and back are always fine)
   foulJumpSpeed: 1.2,   // m/s a defender in the air may carry toward the player and keep verticality (a little over the 1.0 m/s block lunge, defLunge)
@@ -303,6 +315,10 @@ const DEFAULTS = {
   defPerim: 50,         // perimeter defence rating 0..99: how strongly L2 keeps a defender you drive in front (defAssist x 0.4 to x1)
   defAssist: 0.3,       // L2 on defence: share of the stick the stay-in-front assist adds toward the guard spot at full pull (0 = off)
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
+  blockReadSlow: 0.28,  // s after a shot starts that a block-0 defender has read it (a slow reaction: reading which way and when)
+  blockReadFast: 0.12,  // s for a block-99 defender (an elite shot blocker reading the gather)
+  blockCatchUp: 1,      // share of a late block jump's lost time (after its read, before the release) the quick rise wins back (0 = off)
+  blockTakeoffMax: 4.4, // m/s: the quick rise never leaves the floor faster than this (an elite 1.0 m vertical)
   defJumps: 'auto',     // auto: jumps at shots within defBlockRange | always | never (hand up, stays down)
   defArmLean: 0.35,     // m the raised hand reaches out in front of the body
   defVertical: 0.7,     // m defender jump height

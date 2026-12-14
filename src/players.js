@@ -73,7 +73,7 @@ function roleEnter(p, role) {
     const P0 = p.o.pl, D = p.d.def;
     bodyResize(p, PH);                     // the defending body is the reference capsule (its reach comes from the defender build)
     const u = p.body.translation();
-    if (was === 'att') Object.assign(D, { vx: P0.vx, vy: P0.vy, vz: P0.vz, yaw: P0.yaw, pyaw: P0.yaw, grounded: P0.grounded, jumpAt: -1 });
+    if (was === 'att') Object.assign(D, { vx: P0.vx, vy: P0.vy, vz: P0.vz, yaw: P0.yaw, pyaw: P0.yaw, grounded: P0.grounded, jumpAt: -1, riseG: 0 });
     Object.assign(D, { px: u.x, py: u.y, pz: u.z });
   }
   playerShow(p);

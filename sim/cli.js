@@ -20,6 +20,9 @@
 //   --away A           with --rules: bot (default in 1v1) plays the defender's team's possessions, or off (skipped)
 //   --home-style S     with --rules: the home bot's tendencies: balanced (default), gunner or slasher
 //   --away-style S     the same for the away bot
+//   --home-iq Q        with --rules: the home bot's basketball IQ (src/botiq.js): 0-100, a level (rookie, pro, allstar,
+//                      superstar, hof), or traits, e.g. overall=60,shotIQ=95 (default 100)
+//   --away-iq Q        the same for the away bot
 //   --set key=value    any tuning value, as in the panel (repeat for more), e.g. --set rateThree=60
 //   --out FILE         write the summary: .json (summary and every match's totals) or .csv (one row per zone)
 //   --shots FILE.csv   write every shot, one row each
@@ -29,8 +32,15 @@ const fs = require('fs'), os = require('os');
 const { runInWorkers } = require('./pool');
 const { runMatch, readout, mergeSums, mergeBox, boxText, ZONES } = require('./match');
 
+// An IQ spec from the command line: 60, allstar, or overall=60,shotIQ=95
+function parseIq(v) {
+  if (v === undefined) throw new Error('--home-iq / --away-iq need a value');
+  if (!v.includes('=')) return isNaN(Number(v)) ? v : Number(v);
+  const o = {}; for (const kv of v.split(',')) { const [k, n] = kv.split('='); o[k] = Number(n); }
+  return o;
+}
 function parse(argv) {
-  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null, rules: null, teammate: false, home: 'bot', away: null, homeStyle: null, awayStyle: null };
+  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null, rules: null, teammate: false, home: 'bot', away: null, homeStyle: null, awayStyle: null, homeIq: undefined, awayIq: undefined };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = argv[i + 1];
     const num = () => { const n = Number(v); if (!Number.isFinite(n)) throw new Error(k + ' needs a number'); i++; return n; };
@@ -49,6 +59,8 @@ function parse(argv) {
       case '--away': o.away = v; i++; if (!['bot', 'off'].includes(v)) throw new Error('--away is bot or off'); break;
       case '--home-style': o.homeStyle = v; i++; break;
       case '--away-style': o.awayStyle = v; i++; break;
+      case '--home-iq': o.homeIq = parseIq(v); i++; break;
+      case '--away-iq': o.awayIq = parseIq(v); i++; break;
       case '--out': o.out = v; i++; break;
       case '--shots': o.shots = v; i++; break;
       case '--replay': o.replay = num(); break;
@@ -60,7 +72,8 @@ function parse(argv) {
   return o;
 }
 
-const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: o.homeStyle ? { style: o.homeStyle } : undefined, awayBot: o.awayStyle ? { style: o.awayStyle } : undefined, ...extra });
+const botOpts = (style, iq) => style || iq !== undefined ? { ...(style ? { style } : {}), ...(iq !== undefined ? { iq } : {}) } : undefined;
+const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: botOpts(o.homeStyle, o.homeIq), awayBot: botOpts(o.awayStyle, o.awayIq), ...extra });
 
 function table(rows) {
   const head = ['Zone', 'Shots', 'Made', 'FG%', '±95%', 'Model chance', 'Green', 'Blocked', 'Avg contest'];
