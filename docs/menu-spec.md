@@ -204,11 +204,10 @@ Online 2v2 with Friend in Red 2 and bot teammates needs the engine to drive any 
 
 ```
 Main menu
-├─ [Watch live ▸]                (shortcut: jump into the background bot game)
+├─ (Select to view game in progress)   greyed line under the list: steps into the background bot game
 ├─ Play                          (offline, to play)
 │   ├─ Quick Game  → Setup → Game
 │   └─ Practice    → Setup → Game
-├─ Watch Bots                    (own settings, own start)  → Watch Setup → Game
 ├─ Multiplayer                   (online only)
 │   ├─ Host a game  → Lobby (host) → Game
 │   ├─ Join a game  → Code entry → Lobby (guest) → Game
@@ -225,7 +224,7 @@ Pause menu (one per context, §7.9)
 Game over (§7.10)
 ```
 
-Main menu order is fixed: Watch live (shortcut), Play, Multiplayer, Watch Bots, My Player, Stats, Settings, Tools. Default focus: **Play**.
+Main menu order is fixed: Play, Multiplayer, My Player, Stats, Settings, Tools, then the greyed "Select to view game in progress" line. There is **no Watch Bots entry** (CJ, 14 Dec): the background game is the only way into watching. Default focus: **Play**.
 
 ## 7. Screens
 
@@ -237,14 +236,13 @@ Each screen lists rows in on-screen order. Format: **Row** (control) default. No
 stay readable. It keeps running while you move through Play, Multiplayer, My Player, Settings and Stats, and stops the
 moment a real game starts (Quick Game, Practice, Multiplayer, or a fresh Watch game).
 
-**Watch live shortcut.** One small button on the main menu, always first on the top row, labelled with the live score and
-clock ("▸ Watch live · Blue 12 – 10 Red · 3:41"). Pad: **Triangle/Y** from anywhere on the main menu root; keyboard: **W**
-is taken, so **Tab**; mouse/touch: click the button. It closes the menu and you are watching *that* game, not a new one.
-The watch pause menu's **Back to main menu** puts the game behind the menu again, still running.
-If the background game has ended, the button reads "▸ Watch live · new game" and starts the next one.
+**View game in progress.** A shaded, greyed line under the main menu list: "Select to view game in progress". Pad: **Select**
+(Share/View); keyboard: **Tab**; mouse: click the line. It closes the menu and you are watching *that* game, not a new one.
+The watch pause menu's **Back to main menu** puts the game behind the menu again, still running. The next game starts by
+itself after a final horn. The line is hidden when the background game is not running (Multiplayer screens, Display switch Off).
 
-**Watch Bots (own entry).** Opens the Watch setup (§7.4). Start there begins a *fresh* game with those settings and
-replaces the background game. The background game itself is not configurable per run; it uses the saved Watch settings.
+**Watch settings.** Only in the watch pause menu (§7.9): Speed, Live stats, Watch setup (the side-select screen with no human
+token, Apply and restart). There is no separate Watch Bots screen.
 
 **Rules for the background game**
 - Not in the stats record or the bug log recordings as a real game (docs/stats.md: a flag says "backdrop"); a game you
@@ -262,12 +260,10 @@ Quick Game (1v1 or 2v2) → a side-select screen (humans start in the centre and
 host edits with a quick level toggle; prebuilt players only, no build making) → Start. Practice goes straight in. Rules sit
 behind a pill, never on the path. The online lobby is the same screen.
 
-### 7.4 Watch Bots (own entry on the main menu)
-Not part of Play. A separate screen from the main menu with its own settings, remembered separately from Quick Game's.
-**Team size** (1v1 | 2v2). **Blue difficulty** and **Red difficulty**, **Blue style / Red style**
-(both default to the current IQ default). **[engine]** for separate Blue/Red; until then one "Bot difficulty" row.
-**Rules** as Quick Game. **Speed** (1x | 2x | 4x) default 1x. **Live stats** (Off | On) default On while watching.
-Start button "Start watching" (a fresh game, replacing the background game). **[now]**
+### 7.4 Watch setup (watch pause menu only)
+Reached from the watch pause menu's **Watch setup** row, never from the main menu. Team size (1v1 | 2v2), bot level and style
+(one shared level until the engine allows Blue and Red separately), Rules, Speed. **Apply and restart** begins a fresh game.
+**[now]**
 
 ### 7.5 Multiplayer
 Hub with: **Host a game**, **Join a game**, **Browse games** *[later, lobby browser thread]*. Disabled with the reason when
@@ -360,7 +356,7 @@ The one table every row must match. **Y** = shown and usable, **R** = shown read
 | Tuning panel | Y | Y | Y | Y | Y | **-** | Y | **-** |
 | Leave game / room | - | - | - | - | Y | Y | Quit | **Y** |
 
-Watch is not under Play. Its settings are reached from the Watch Bots entry, and no Play screen or pause menu has a Watch row.
+Watch is not under Play and has no main menu entry. Its settings are in the watch pause menu, and no Play screen or Play pause menu has a Watch row.
 
 Rules of thumb that fall out of the table:
 1. **Friend, Open, Host, room code and invite link exist only in Multiplayer** (the lobby columns and online game).
@@ -451,6 +447,7 @@ Not part of this PR. Suggested order so the rework is one coherent thread, not f
 6. Background game and Watch live shortcut (small; Watch mode exists today, and this moves it out of Play first).
 
 ## Change log
+- 2026-12-14 (CJ, later): Watch Bots is not a menu entry. The background bot game plays behind the main menu; a greyed "Select to view game in progress" line (Select, Tab or click) steps in; watch settings live in the watch pause menu only.
 - 2026-12-14 (build, PR 3): pause menus per context built. Deviations: Stats row added to the offline pause menus (spec 7.8 says Stats is on Main and in the pause menu); the online host has no Back to lobby or Lobby rows until the lobby exists; the guest menu waits for the online pause PR.
 - 2026-12-14 (CJ): style rule M10: no footer legend, no Back row, no redundant headers.
 - 2026-12-14 (later): Watch Bots moved out of Play into its own entry; background bot game behind the main menu with a Watch live shortcut (§7.0, M9, R11, audit #21, Q9).

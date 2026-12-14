@@ -206,7 +206,6 @@ const playHubRows = () => [
   ] },
   { label: 'Practice', val: () => '›', action: practiceStart },
 ];
-const watchRow = () => ({ label: 'Watch Bots', val: () => '›', custom: sideScreen('watch'), name: 'Watch Bots', head: 'Watch Bots' });
 
 // Test hook for `npm run check:menu` (tools/menu-test.js): the model of each screen as plain data.
 if (typeof window !== 'undefined') window.__menu = {

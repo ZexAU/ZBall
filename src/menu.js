@@ -10,7 +10,7 @@
    (Cross runs it) or a sub-screen (sub). This list is only the library: which screen a row lives on is set in the
    MENU SCREENS section below.
    ============================================================ */
-const MENU_PAD = { open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad
+const MENU_PAD = { view: 8, open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad
 const STORE_HUD = 'courtPhysics.hudHidden';
 const setHud = show => { $('hud').style.display = show ? '' : 'none'; try { localStorage.setItem(STORE_HUD, show ? '' : '1'); } catch (e) {} };
 // Hidden until the player turns it on: only the Controls box shows by default. '' saved = chosen on, unset = never chosen.
@@ -95,6 +95,11 @@ const categoryRows = () => RATING_CATS.map(c => ({ label: c.label, val: () => Ma
   desc: () => c.desc + ' Costs ' + buildOverall().cats[c.key].toFixed(1) + ' of your ' + overallText() + ' overall.',
   crumb: () => 'overall ' + overallText(), sub: [].concat(...c.subs.map(s => (s.label ? [{ section: s.label }] : []).concat(s.ids.map(ratingRow)))) }));
 
+// The menu background game setting: On by default, Off by default on touch screens and with reduced motion.
+const STORE_BD = 'zball.menuBackdrop';
+const bdPref = () => { let v = null; try { v = localStorage.getItem(STORE_BD); } catch (e) {} if (v === '1') return true; if (v === '0') return false;
+  return typeof matchMedia === 'function' && !matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches; };
+const bdPrefSet = v => { try { localStorage.setItem(STORE_BD, v ? '1' : '0'); } catch (e) {} };
 const MENU_ROWS = [
   { label: 'Resume', action: () => gameMenu.close() },
   { label: 'Main menu', action: () => { if (net.role === 'off') gameMenu.toTitle(); }, off: () => net.role !== 'off', offWhy: 'Leave online play first (Play online, then Leave). ',
@@ -167,6 +172,7 @@ const MENU_ROWS = [
     set: v => { setBodyView(v); menuSync(); }, desc: () => 'How players are drawn. The skeleton is sized from height and wingspan; the capsule is what the ball hits.' },
   { label: 'Controls help', get: () => !$('help').classList.contains('min'), opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHelp(!v), desc: () => 'The controls box in the bottom corner.' },
+  { label: 'Menu background game', get: bdPref, opts: [[true, 'On'], [false, 'Off']], set: v => bdPrefSet(v), desc: () => 'A bot game plays behind the main menu; Select (or Tab) steps into it. Off shows the plain court.' },
   { label: 'Stats box', get: () => $('hud').style.display !== 'none', opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHud(v), desc: () => 'Ball and player numbers in the top corner.' },
   { label: 'Tuning panel', get: () => !gui._hidden, opts: [[true, 'Shown'], [false, 'Hidden']],
@@ -243,7 +249,7 @@ function setupStart() {
   menuSync(); gameMenu.close();
 }
 function titleOnline(how) {
-  gameMenu.close(); netPanelOpen(true);
+  gameMenu.stopBackdrop(); gameMenu.close(); netPanelOpen(true);
   if (how === 'host') netEls.panel.querySelector('#nethost').click();
   else { netEls.inp.focus(); }
   log('MENU', 'Play online, ' + how);
@@ -258,7 +264,7 @@ const multiplayerRows = () => [
 const SETTINGS_SUBS = [
   { label: 'Controls and camera', rows: ['Shot mode', 'Camera'], desc: 'How you shoot, and the view.' },
   { label: 'Sound', rows: ['Sound', 'Volume', 'Crowd'], desc: 'Volume and the crowd.' },
-  { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Player bodies', 'Controls help', 'Stats box'], desc: 'Effects, the arena and what is on screen.' },
+  { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Player bodies', 'Controls help', 'Stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
 const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel')];
@@ -268,7 +274,6 @@ const TITLE_ROOT = () => [
   { section: 'Play' },
   { label: 'Play', val: () => '›', name: 'Play', head: 'Play', sub: playHubRows },
   { label: 'Multiplayer', val: () => '›', head: 'Multiplayer', sub: multiplayerRows },
-  watchRow(),
   { section: 'Yours' },
   { label: 'My player', val: () => '›', action: () => galleryOpen(), desc: () => 'Your players: look at them, build new ones, and choose who Quick Game offers.' },
   { label: 'Stats', val: () => typeof statsOpen === 'function' ? '›' : 'Soon', off: () => typeof statsOpen !== 'function', offWhy: 'Coming soon. ', action: () => gameMenu.viaStats(), desc: () => 'Shot charts and numbers from your games.' },
@@ -296,13 +301,28 @@ const PAUSE_ROOT = () => PAUSE_ROWS[pauseCtx()]();
 const gameMenu = (() => {
   const el = document.createElement('div');
   el.id = 'menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Game menu');
-  el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><ul></ul><p class="desc"></p>' +
+  el.innerHTML = '<div class="box"><header><b>Game menu</b><span>Paused</span></header><ul></ul><div class="live" role="button"></div><p class="desc"></p>' +
     '<footer><span><i>↑↓</i> choose</span><span><i>←→</i> change</span><span><i>✕</i> select</span><span class="bk"><i>○</i> <em>back / close</em></span></footer></div>';
   document.body.appendChild(el);
-  const list = el.querySelector('ul'), descEl = el.querySelector('.desc');
+  const list = el.querySelector('ul'), descEl = el.querySelector('.desc'), liveEl = el.querySelector('.live');
   const head = el.querySelector('header b'), headSub = el.querySelector('header span'), foot = el.querySelector('footer'), footDefault = foot.innerHTML;
   // title: the main menu is showing (and the Play flow under it). Otherwise the pause menu.
   let title = false, open = false, frozenRs = null;
+  // THE BACKGROUND GAME (spec 7.0): a bot game plays behind the main menu like a wallpaper; a shortcut steps into it.
+  let bdOn = false;
+  const bdAllowed = () => bdPref() && net.role === 'off' && typeof watchSet === 'function';
+  const inMulti = () => subs.length > 0 && subs[0].row && subs[0].row.label === 'Multiplayer';
+  const bdActive = () => title && open && bdOn && !inMulti();
+  function bdTick() {
+    const want = title && open && bdAllowed();
+    if (want && !bdOn && !inMulti()) { if (!watch.on) watchSet(true, true); bdOn = true; render(); }
+    else if (!want && bdOn) { bdOn = false; if (title && open && !bdPref() && watch.on) watchSet(false, true); render(); }
+  }
+  function watchLive() {
+    if (!bdActive()) return;
+    bdOn = false; leaveTitle(); log('MENU', 'Watching the game in progress');
+  }
+  liveEl.addEventListener('click', watchLive);
   let rows = [], items = [], sel = 0, rootSel = 0, cust = null;   // cust: a custom screen (src/menuplay.js) draws itself instead of rows
   const subs = [];                              // the screens you are in, innermost last: { rows, items, sel, row }
   const seenPad = {};
@@ -340,6 +360,8 @@ const gameMenu = (() => {
   function render() {
     el.classList.toggle('title', title); el.classList.toggle('deep', subs.length > 0);
     head.textContent = title ? 'ZBall' : 'Game menu'; headSub.textContent = title ? (subs.length ? '' : 'Pick how to play') : 'Paused';
+    el.classList.toggle('bd', bdActive());
+    liveEl.style.display = bdActive() && !subs.length ? 'block' : 'none'; liveEl.textContent = 'Select to view game in progress';
     list.innerHTML = '';
     foot.innerHTML = cust ? cust.legend() : footDefault;
     if (!cust) { foot.querySelector('em').textContent = subs.length ? 'back' : 'close'; foot.querySelector('.bk').style.display = title && !subs.length ? 'none' : ''; }
@@ -439,6 +461,7 @@ const gameMenu = (() => {
     if (e.code === 'KeyO' && !e.repeat) { if (!title) setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
+    if (k === 'Tab' && title && !subs.length && bdActive()) { watchLive(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (cust && k !== 'KeyH' && k !== 'KeyL') {
       const m = { Escape: 'back', Backspace: 'back', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Enter: 'select', Space: 'select', KeyQ: 'l1', KeyE: 'r1', Tab: 'tri' }[k];
       if (m) { if (m === 'back') back(); else { cust.key(m); render(); } e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -464,6 +487,7 @@ const gameMenu = (() => {
       const e = {}; for (const n in MENU_PAD) e[n] = edge(n);
       if (e.open) { if (!title) setOpen(!open); return; }
       if (!open) return;
+      if (e.view && title && !subs.length) { watchLive(); return; }
       if (e.back) { back(); return; }
       if (cust) { const m = e.select ? 'select' : e.tri ? 'tri' : e.l1 ? 'l1' : e.r1 ? 'r1' : null; if (m) { cust.key(m); render(); return; } }
       if (e.select) { activate(); return; }
@@ -487,6 +511,9 @@ const gameMenu = (() => {
     close: () => title ? leaveTitle() : setOpen(false),
     toggle: () => { if (!title) setOpen(!open); },
     toTitle: () => showTitle(),
+    get backdrop() { return bdActive(); },
+    get paused() { return open && !bdActive(); },
+    tick: bdTick, watchLive, stopBackdrop() { if (bdOn) { bdOn = false; if (watch.on) watchSet(false, true); } },
     showTitle, viaStats,
     // called by the frame loop with the sampled input: polls the menu buttons, and swallows game input while open
     filter(inp) {

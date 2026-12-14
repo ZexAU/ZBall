@@ -53,7 +53,8 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   }
   const r = await page.evaluate(() => window.__menu.model('versus', '1v1'));
   const t = r.title.join('|');
-  for (const need of ['Play', 'Multiplayer', 'Watch Bots']) if (!r.title.some(l => l.startsWith(need))) fail('the main menu has no ' + need);
+  if (r.title.some(l => l.startsWith('Watch Bots'))) fail('Watch Bots must not be a main menu entry: the background game is the way in');
+  for (const need of ['Play', 'Multiplayer']) if (!r.title.some(l => l.startsWith(need))) fail('the main menu has no ' + need);
   if (/join a friend/i.test(t)) fail('the main menu still has "Join a friend\'s game"');
   if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Join a game'))) fail('Multiplayer lacks Host a game or Join a game');
   if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
@@ -67,6 +68,27 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
     if ((ctx === 'quick' || ctx === 'practice') && /watch/i.test(got)) fail('pause menu ' + ctx + ' mentions watching');
   }
   console.log('ok   pause menus: ' + Object.keys(PAUSE).join(', '));
+  // the background game: starts behind the main menu, Tab steps in, Quick Game replaces it, Multiplayer and the Display switch stop it
+  const bd = await page.evaluate(() => {
+    const o = {}; gameMenu.showTitle(true); gameMenu.tick();
+    o.start = [watch.on, gameMenu.backdrop, gameMenu.paused];
+    o.liveLine = getComputedStyle(document.querySelector('#menu .live')).display !== 'none' && /view game in progress/.test(document.querySelector('#menu .live').textContent);
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', bubbles: true }));
+    o.stepIn = [watch.on, gameMenu.open, gameMenu.backdrop];
+    gameMenu.toTitle(); gameMenu.tick(); o.back = [watch.on, gameMenu.backdrop];
+    setup.type = 'versus'; setup.format = '1v1'; setup.seated = true; setupFix(); setupStart();
+    o.quick = [watch.on, gameMenu.open];
+    bdPrefSet(false); gameMenu.showTitle(true); gameMenu.tick(); o.off = [watch.on, gameMenu.backdrop]; bdPrefSet(true);
+    return o;
+  });
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!eq(bd.start, [true, true, false])) fail('background game did not start behind the menu: ' + JSON.stringify(bd.start));
+  if (!bd.liveLine) fail('no "Select to view game in progress" line on the main menu');
+  if (!eq(bd.stepIn, [true, false, false])) fail('Tab did not step into the game: ' + JSON.stringify(bd.stepIn));
+  if (!eq(bd.back, [true, true])) fail('the game does not keep running behind the menu after Back to main menu: ' + JSON.stringify(bd.back));
+  if (!eq(bd.quick, [false, false])) fail('Quick Game did not replace the background game: ' + JSON.stringify(bd.quick));
+  if (!eq(bd.off, [false, false])) fail('the Display switch did not turn the background game off: ' + JSON.stringify(bd.off));
+  console.log('ok   background game');
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
   console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');

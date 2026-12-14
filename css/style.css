@@ -266,3 +266,6 @@ body.live-watch #netbtn{display:none}
 #gal .sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}
 #gal .legend{color:#9fb1ae;font-size:15px;margin-top:10px}#gal .legend em{display:inline-block;width:3px;height:12px;background:#fff;vertical-align:middle}#gal .legend s{display:inline-block;width:3px;height:12px;background:#4aa8ff;vertical-align:middle;text-decoration:none}
 #gal .gal-actions{left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 24px));padding:12px 14px}#gal .gal-actions h3{font-size:26px}
+#menu.title.bd{background:rgba(3,8,9,.18)}
+#menu .live{display:none;margin:6px 0 0;padding:10px 12px;border-radius:6px;text-align:center;font-size:17px;color:#7d8f8c;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.16);cursor:pointer}
+#menu .live:hover{color:#c9d6d3}
