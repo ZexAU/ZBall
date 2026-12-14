@@ -106,6 +106,7 @@ GitHub Pages deploys from main automatically and needs no republish. The play li
 - `docs/stance-and-movement.md`, `movement-animation.md`: stance, slides, animation rig.
 - `docs/shooting-stats.md`: shot model and measured make rates.
 - `docs/rating-budget.md`: how rating prices were set.
+- `docs/physical-limits.md`: real body and athletic limits by height (combine data, envelopes, dunk feasibility); proposal, not built. Data in `data/reference/physical-limits.json`, `node tools/physical-limits.js`.
 - `docs/ai-architecture.md`, `bot-iq.md`, `bot-tuning.md`: bots, IQ, learned tendencies.
 - `docs/review-lessons.md`: what CJ sent back and the check that stops it; add a row per rejection, read it before reporting.
 - `data/reference/README.md`: sourced reference trajectories (no number without a source id); `npm run check:traj` plays a move against them, `npm run traj:why` explains a deviation.
