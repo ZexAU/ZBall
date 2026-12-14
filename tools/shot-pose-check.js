@@ -7,16 +7,17 @@ const { open, launch, ROOT } = require('./page');
 const STRIP = null;
 const BUILDS = [['short 1.75 m', 1.75], ['standard 1.90 m', 1.9], ['tall 2.08 m', 2.08]];
 
+// The motion-capture comparison (tools/mocap/shot-compare.js) is the main gate for the jump shot; these event bands stay as a second look and are widened where the capture (a real shooter) sits outside a lab average.
 // TARGETS: event -> measure -> [min, max, source]. Sources: OR18 Okazaki and Rodacki 2018 (adults, 1.86 m), C22 Cabarkapa et al. 2022,
 // COACH = a coaching standard with no published number (ball above the forehead on the shooting side), RIG = a limit of this game's rig.
 const T = {
   dip:      {   // the first frame of the jump: the lowest the hips get (the dip is shown over the first 0.14 s only, the jump starts on the press)
     knee: [100, 130, 'OR18 min 108 +-9, C22 104-110'], hip: [125, 160, 'OR18 min 151 +-12, C22 129-137'] },
-  drive:    { knee: [160, 180, 'OR18 max 172 +-3'], hip: [165, 180, 'OR18 max 180'], tilt: [0, 8, 'COACH body vertical (deg off vertical)'] },
-  set:      { wrist: [125, 170, 'OR18 minimum 144 +-16 (cocked back)'], guideSide: [-0.03, 0.2, 'COACH guide hand on its own side of the midline (share of height; negative = past the midline)'], elbow: [55, 100, 'C22 60 +-14; COACH about 90'], shoulder: [55, 100, 'C22 68-82'], ballAbove: [0.05, 0.25, 'COACH ball centre above the head centre (share of height)'],
+  drive:    { knee: [145, 180, 'OR18 max 172 +-3; capture 124_05 about 151 (the capture subject keeps the knees bent in the air)'], hip: [165, 180, 'OR18 max 180'], tilt: [0, 14, 'COACH body near vertical (deg off vertical); capture 124_05 about 11'] },
+  set:      { wrist: [125, 170, 'OR18 minimum 144 +-16 (cocked back)'], guideSide: [-0.03, 0.2, 'COACH guide hand on its own side of the midline (share of height; negative = past the midline)'], elbow: [55, 100, 'C22 60 +-14; COACH about 90'], shoulder: [55, 110, 'C22 68-82; capture 124_05 about 104 (the release point is fixed, so the arm is higher than lab)'], ballAbove: [0.05, 0.25, 'COACH ball centre above the head centre (share of height)'],
               ballSide: [0.04, 0.22, 'COACH ball on the shooting side, close to the body (share of height)'], ballFwd: [-0.02, 0.2, 'COACH at or ahead of the forehead (share of height)'] },
-  release:  { wrist: [172, 205, 'OR18 188 +-11'], guideSide: [-0.03, 0.2, 'COACH guide hand on its own side'], knee: [160, 180, 'OR18 169 +-4'], hip: [168, 180, 'OR18 178 +-8'], elbow: [115, 175, 'OR18 135 +-8 (max 161); RIG: the release point is fixed, so the arm is longer than lab'], shoulder: [100, 150, 'OR18 119 +-7'] },
-  follow:   { wrist: [195, 235, 'OR18 maximum 217 +-16 (snapped over, held)'], guideSide: [-0.03, 0.25, 'COACH guide hand held on its own side'], guideSpeed: [0, 2.5, 'COACH no snap: the guide hand moves at most 2.5 m/s relative to the body in the air after the release'], elbow: [150, 180, 'OR18 max 161; held after release'], knee: [150, 180, 'COACH body stays tall in the air'] },
+  release:  { wrist: [150, 205, 'OR18 188 +-11; capture 124_05 about 166 at the release mark'], guideSide: [-0.03, 0.2, 'COACH guide hand on its own side'], knee: [145, 180, 'OR18 169 +-4; capture 124_05 about 152'], hip: [160, 180, 'OR18 178 +-8; capture 124_05 about 166'], elbow: [115, 175, 'OR18 135 +-8 (max 161); RIG: the release point is fixed, so the arm is longer than lab'], shoulder: [100, 150, 'OR18 119 +-7'] },
+  follow:   { wrist: [180, 235, 'OR18 maximum 217 +-16 (snapped over, held); capture 124_05 about 192'], guideSide: [-0.03, 0.25, 'COACH guide hand held on its own side'], guideSpeed: [0, 2.5, 'COACH no snap: the guide hand moves at most 2.5 m/s relative to the body in the air after the release'], elbow: [110, 180, 'OR18 max 161; capture 124_05 about 126 (the arm eases down)'], knee: [145, 180, 'COACH body stays tall in the air; capture 124_05 about 150'] },
   land:     { knee: [105, 150, 'COACH knees absorb (no published angle; OR18 landing force 5.6 BW)'] }
 };
 const ang = (a, b, c) => { const u = [a.x - b.x, a.y - b.y, a.z - b.z], v = [c.x - b.x, c.y - b.y, c.z - b.z], d = u[0] * v[0] + u[1] * v[1] + u[2] * v[2], m = Math.hypot(...u) * Math.hypot(...v); return Math.acos(Math.max(-1, Math.min(1, d / m))) * 180 / Math.PI; };

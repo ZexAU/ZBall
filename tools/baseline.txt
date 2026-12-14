@@ -114,14 +114,14 @@ both teams: 30 s ball 12.47700,0.25066,-0.04041 ctl free home1 att 12.42765,-0.0
 both teams: 35 s ball 10.64041,1.75576,-0.09814 ctl free home1 dfn 6.08809,0.00000 | away1 att 4.82350,0.00000 | home2 off 0.00000,-8.90000 | away2 help 8.00000,-4.00000 rules dead poss away pts 4-3 home {"poss":3,"skipped":0,"pts":4,"fga":3,"fgm":2,"tpa":0,"tpm":0,"oreb":0,"dreb":2,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":3,"skipped":0,"pts":3,"fga":3,"fgm":1,"tpa":2,"tpm":1,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 both teams: 40 s ball 10.18521,0.26013,2.75072 ctl dribble home1 att 10.71531,2.68239 | away1 dfn 11.15062,2.18267 | home2 off 0.00000,-8.90000 | away2 help 8.00000,-4.00000 rules live poss home pts 4-3 home {"poss":4,"skipped":0,"pts":4,"fga":3,"fgm":2,"tpa":0,"tpm":0,"oreb":0,"dreb":2,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":3,"skipped":0,"pts":3,"fga":3,"fgm":1,"tpa":2,"tpm":1,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 2v2: tip-off ball 5.24350,1.19924,0.00000 ctl held home1 att 4.82350,0.00000 | away1 dfn 6.12350,0.00000 | home2 off 0.00000,-8.90000 | away2 help 8.67350,3.75000 rules live poss home pts 0-0 home {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":0,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 5 s ball 8.13232,0.71474,1.58934 ctl dribble home1 dfn 10.01692,1.08223 | away1 att 8.84530,1.66432 | home2 help 8.23748,1.79461 | away2 off 7.30452,5.04622 rules live poss away pts 0-0 home {"poss":1,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 10 s ball 11.98691,3.70838,-0.08840 ctl free home1 dfn 6.52877,-0.43817 | away1 att 5.25335,-0.82898 | home2 help 8.27179,0.95012 | away2 off 5.39256,1.84917 rules live poss away pts 0-0 home {"poss":1,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 15 s ball 11.63937,2.71160,2.15375 ctl free home1 att 8.82471,2.08467 | away1 dfn 9.51514,2.17214 | home2 off 7.42350,5.00000 | away2 help 9.91541,2.69463 rules live poss home pts 0-3 home {"poss":2,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":0,"pts":3,"fga":1,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 20 s ball 7.04907,0.77247,3.75005 ctl dribble home1 dfn 7.78800,2.70732 | away1 att 6.65139,3.45645 | home2 help 9.66139,1.81401 | away2 off 8.14883,4.37081 rules live poss away pts 0-3 home {"poss":2,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":3,"fga":1,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":2,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 25 s ball 9.67381,5.62872,0.72031 ctl free home1 help 8.85453,2.81585 | away1 off 7.27447,5.11270 | home2 dfn 6.56480,1.06274 | away2 att 5.22461,0.88754 rules live poss away pts 0-3 home {"poss":2,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":3,"fga":2,"fgm":1,"tpa":2,"tpm":1,"oreb":0,"dreb":2,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 30 s ball 8.17513,1.27530,3.83692 ctl free home1 off 10.67887,6.78050 | away1 help 9.80002,3.88523 | home2 att 7.59495,3.63495 | away2 dfn 8.87820,2.71201 rules live poss home pts 0-3 home {"poss":3,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":3,"fga":2,"fgm":1,"tpa":2,"tpm":1,"oreb":0,"dreb":2,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 35 s ball 12.41388,1.60096,0.44118 ctl free home1 off 9.32037,4.04398 | away1 help 11.79766,2.10770 | home2 att 10.32070,5.55240 | away2 dfn 9.70027,3.50511 rules dead poss home pts 2-3 home {"poss":3,"skipped":0,"pts":2,"fga":3,"fgm":1,"tpa":1,"tpm":0,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":2,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":3,"fga":2,"fgm":1,"tpa":2,"tpm":1,"oreb":0,"dreb":2,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 40 s ball 10.25883,0.23343,-0.70022 ctl dribble home1 att 10.20842,-0.14228 | away1 dfn 10.04580,0.48398 | home2 off 6.10706,2.00533 | away2 help 9.25197,2.66047 rules live poss home pts 2-3 home {"poss":4,"skipped":0,"pts":2,"fga":3,"fgm":1,"tpa":1,"tpm":0,"oreb":0,"dreb":2,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":2,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":3,"skipped":0,"pts":3,"fga":3,"fgm":1,"tpa":3,"tpm":1,"oreb":0,"dreb":2,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 5 s ball 8.36862,0.71843,1.27865 ctl dribble home1 dfn 10.07516,1.08204 | away1 att 8.92164,1.28197 | home2 help 8.48342,1.72982 | away2 off 7.28602,5.03992 rules live poss away pts 0-0 home {"poss":1,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 10 s ball 11.63493,1.52179,0.17318 ctl free home1 dfn 6.79647,-0.67247 | away1 att 5.43799,-0.83545 | home2 help 8.69233,1.11264 | away2 off 5.41083,1.86021 rules dead poss away pts 0-3 home {"poss":1,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":0,"pts":3,"fga":1,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 15 s ball 6.91582,0.46345,2.51351 ctl dribble home1 att 6.36415,2.37795 | away1 dfn 6.78760,1.46989 | home2 off 7.90610,4.45160 | away2 help 9.71448,2.19835 rules live poss home pts 0-3 home {"poss":2,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":0,"pts":3,"fga":1,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 20 s ball 5.39654,1.24994,-0.33176 ctl held home1 dfn 6.12350,0.00000 | away1 att 4.99197,-0.17113 | home2 help 8.66885,3.67850 | away2 off 7.42350,5.00000 rules live poss away pts 3-3 home {"poss":2,"skipped":0,"pts":3,"fga":2,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":3,"fga":1,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 25 s ball 4.93335,1.08301,0.24243 ctl held home1 att 4.82350,0.00000 | away1 dfn 6.12350,0.00000 | home2 off 7.42350,5.00000 | away2 help 8.67245,3.73746 rules live poss home pts 3-6 home {"poss":3,"skipped":0,"pts":3,"fga":2,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":6,"fga":2,"fgm":2,"tpa":2,"tpm":2,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 30 s ball 8.80079,5.07934,3.56307 ctl free home1 off 5.41586,1.97014 | away1 help 8.24056,1.98722 | home2 att 7.13369,5.04735 | away2 dfn 8.06434,4.21349 rules live poss home pts 3-6 home {"poss":3,"skipped":0,"pts":3,"fga":3,"fgm":1,"tpa":2,"tpm":1,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":6,"fga":2,"fgm":2,"tpa":2,"tpm":2,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 35 s ball 12.30589,3.21937,-0.20538 ctl free home1 dfn 6.08086,0.00000 | away1 att 4.82350,-0.00000 | home2 help 9.54604,2.50844 | away2 off 7.42350,5.00000 rules live poss away pts 6-6 home {"poss":3,"skipped":0,"pts":6,"fga":3,"fgm":2,"tpa":2,"tpm":2,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":3,"skipped":0,"pts":6,"fga":3,"fgm":2,"tpa":3,"tpm":2,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 40 s ball 12.40190,0.37492,3.01147 ctl dribble home1 off 7.18813,5.01258 | away1 help 9.48324,2.78602 | home2 att 11.91151,3.16057 | away2 dfn 11.80116,1.73167 rules live poss home pts 6-6 home {"poss":4,"skipped":0,"pts":6,"fga":3,"fgm":2,"tpa":2,"tpm":2,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":3,"skipped":0,"pts":6,"fga":3,"fgm":2,"tpa":3,"tpm":2,"oreb":0,"dreb":1,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 build on defence: 2.21 2.4 0.827, back on offence 2.21 2.4 5
 size in every role: att 2.21 2.4, off 2.21 2.4 (reach body 2.21 2.4), dfn 2.21 2.4, help 2.21 2.4, att 2.21 2.4; teammate off 1.98 2.06, red dfn 1.98 2.06 and help 1.98 2.06
 ---LOG---
@@ -1985,520 +1985,415 @@ STANCE Protect on: turning 140° away from the defender 1.09 m away, ball on the
 NEAR   Dribble near-miss #1: ball came up 1.18 m from the hand (recovered)
 STANCE Protect off after 0.13 s
 STANCE Sprint on at 2.53 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 177° off its facing, turning to run
-DEFEND Plant: reversing at 2.81 m/s, feet down 80 ms
-PLAYER Blocked by wall at 2.15 m/s
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 106° off its facing, turning to run
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 62° off its facing, turning to run
-STANCE Sprint off after 1.20 s, top 6.30 m/s, now 6.30 m/s
-STANCE Square: guarded from 2.11 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-STANCE Hips open: stick 140° off the basket for 0.30 s, turning to run
+STANCE Sprint off after 0.75 s, top 6.30 m/s, now 6.30 m/s
+STANCE Square: guarded from 1.98 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
+FOUL   Defender goes round the defender instead of through (0.73 m off its line)
+STANCE Hips open: stick 145° off the basket for 0.30 s, turning to run
 STANCE Jog: hips open, facing where you move
 RULES  Ball cleared behind the arc
 STANCE Squared up again: stick let go
-STANCE Square: guarded from 1.59 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-BOT    Opponent: pass 1.32 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.57) over attack 1.00, drive 0.71 at 7.1 m, defender 2.3 m, shot clock 21.4
+STANCE Square: guarded from 1.61 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
+BOT    Opponent: pass 1.30 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.55) over attack 1.00, drive 0.66 at 7.1 m, defender 2.3 m, shot clock 21.8
 BOT    Opponent: passes to the teammate and cuts
-PASS   Passing to teammate: intent continue, they move 1.48 m during the 0.38 s flight, meeting point 5.0 m away
+PASS   Passing to teammate: intent continue, they move 1.47 m during the 0.37 s flight, meeting point 4.9 m away
 HANDLE dribble -> free (chest pass)
-PASS   Chest pass from 1.25 m high: 13.00 m/s at 7.4°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+PASS   Chest pass from 1.25 m high: 13.00 m/s at 7.0°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
 STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
-DEFEND Plant: reversing at 3.93 m/s, feet down 80 ms
+DEFEND Plant: reversing at 3.99 m/s, feet down 80 ms
 BOT    Home bot (def): loose ball, lets it go: the ball is dead before it can get there
-FOUL   Defender goes round the defender instead of through (0.59 m off its line)
+FOUL   Defender goes round the defender instead of through (0.55 m off its line)
 BOT    Opponent (off): loose ball, lets it go: the ball is dead before it can get there
 STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
 DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 139° off its facing, turning to run
+DEFEND Hips open: 3.00 m from the guard spot, 145° off its facing, turning to run
 PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
-HANDLE free -> held (defender 2 caught it at 11.73 m/s, 1.27 m high, intent continue, 0.53 m from body)
+HANDLE free -> held (defender 2 caught it at 11.79 m/s, 1.27 m high, intent continue, 0.54 m from body)
 STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-DEFEND Hips open: 3.00 m from the guard spot, 115° off its facing, turning to run
+DEFEND Hips open: 3.00 m from the guard spot, 106° off its facing, turning to run
+RULES  Closely guarded: the defender is 1.75 m away, 5 s count starts
 HANDLE held -> dribble (started moving)
-DEFEND Plant: reversing at 4.60 m/s, feet down 80 ms
-DEFEND Plant: reversing at 2.10 m/s, feet down 80 ms
-STANCE Sprint off after 0.48 s, top 6.30 m/s, now 6.30 m/s
-STANCE Square: guarded from 1.86 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-BOT    Away bot 2: drive 1.79 (finish 1.91, lane 1.00, far 0.12, tight 0.00, commit 0.00, plan 0.00) over pass 1.30, attack 1.00 at 5.9 m, defender 2.1 m, shot clock 20.4
-STANCE Sprint on at 5.42 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-STANCE Sprint off after 0.14 s, top 5.42 m/s, now 5.32 m/s
-STANCE Square: guarded from 1.73 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-PLAYER Blocked by wall at 4.01 m/s
-MOVE   crossover (moving left of your facing for 108 ms, across in front (35° from your facing)) from the right hand, starts when the ball comes back up, speed x0.90
-STANCE Protect on: turning 140° away from the defender 1.00 m away, ball on the right side, top speed 2.0 m/s
-DEFEND Poke shielded: your body is between the defender and the ball (0.40 m from the line), the poke clock stops
-BOT    Away bot 2: pass 2.05 (open 1.00, tight 0.35, late 0.00, called 0.00, share 0.95) over shoot 1.44, drive 1.19 at 4.6 m, defender 0.8 m, shot clock 19.9
+FOUL   Defender goes round the defender instead of through (0.12 m off its line)
+FOUL   Defender goes round the defender instead of through (0.63 m off its line)
+DEFEND Plant: reversing at 5.07 m/s, feet down 80 ms
+STANCE Sprint off after 0.25 s, top 5.80 m/s, now 5.87 m/s
+STANCE Square: guarded from 0.75 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+STANCE Protect on: turning 140° away from the defender 0.92 m away, ball on the right side, top speed 2.0 m/s
+HANDLE dribble -> held (forced pick-up: the bounce landed 0.45 m from the defender (crowd 0.72 m))
+RULES  Dribble picked up (forced pick-up: the bounce landed 0.45 m from the defender (crowd 0.72 m)): a dead ball, pass, shoot or pivot
+RULES  Closely guarded: the defender is 1.22 m away, 5 s count starts (dead ball)
+RULES  Gather at 1.86 m/s: two steps to stop. The stick steers the first, and the foot it lands on is the pivot foot
+BOT    Away bot 2: pass 1.95 (open 1.00, tight 0.35, late 0.00, called 0.00, share 0.85) over shoot 1.04, hold 0.60 at 5.8 m, defender 0.9 m, shot clock 20.9
 BOT    Away bot 2: passes to the teammate and cuts
-STANCE Protect off after 0.12 s
-STANCE Square: guarded from 1.27 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-PASS   Passing to teammate: intent continue, they move 0.00 m during the 0.24 s flight, meeting point 3.3 m away
-HANDLE dribble -> free (chest pass)
-MOVE   crossover cut short: free
-PASS   Chest pass from 1.25 m high: 13.00 m/s at 3.9°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
-FOUL   Defender goes round the defender instead of through (0.77 m off its line)
+STANCE Protect off after 0.17 s
+STANCE Square: guarded from 1.36 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+RULES  Both feet down together at 7.00, 1.94: either foot can be the pivot. The foot you do not step with stays
+PASS   Passing to teammate: intent continue, they move 0.29 m during the 0.32 s flight, meeting point 4.3 m away
+HANDLE held -> free (chest pass)
+PASS   Chest pass from 1.25 m high: 13.00 m/s at 5.9°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+FOUL   Defender goes round the teammate instead of through (0.03 m off its line)
 STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
-DEFEND Plant: reversing at 4.31 m/s, feet down 80 ms
 BOT    Teammate bot (def): loose ball, lets it go: the ball is dead before it can get there
 BOT    Away bot 2 (off): loose ball, lets it go: the ball is dead before it can get there
-STANCE Sprint off after 0.11 s, top 1.85 m/s, now 1.99 m/s
+STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
+DEFEND Plant: reversing at 5.35 m/s, feet down 80 ms
+DEFEND Plant: reversing at 2.85 m/s, feet down 80 ms
 PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
-HANDLE free -> held (defender caught it at 12.30 m/s, 1.26 m high, intent continue, 0.59 m from body)
-FOUL   Defender goes round the teammate instead of through (0.47 m off its line)
-BOT    Opponent: shoot 1.71 (ep 1.55, make 0.52, green 0.77, contest 0.48, plan 1.10, smothered 1.00, clock 0.00) over attack 1.00, drive 0.57 at 7.3 m, defender 1.8 m, shot clock 19.6
-BOT    Opponent: three from 7.3 m, holding 481 ms (green centre 480 ms)
-STANCE Square: guarded from 2.98 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-DEFEND Plant: reversing at 4.70 m/s, feet down 80 ms
-CONTACT You and the teammate meet: you (95 kg, strength 60, stance 0.75, up to 660 N) at 2.00 m/s in, the teammate (95 kg, strength 60, stance 0.75, up to 660 N) at 0.14 m/s in. They move together at 0.93 m/s toward the teammate (set: 0.00 and 0.00)
-DEFEND Body overlap push: 3.2 m/s kept to 0.6 m/s
+HANDLE free -> held (defender caught it at 12.00 m/s, 1.28 m high, intent continue, 0.58 m from body)
+BOT    Opponent: shoot 1.80 (ep 1.62, make 0.54, green 0.77, contest 0.46, plan 1.11, smothered 1.00, clock 0.00) over attack 1.00, drive 0.64 at 7.3 m, defender 1.9 m, shot clock 20.5
+BOT    Opponent: three from 7.3 m, holding 472 ms (green centre 480 ms)
+STANCE Square: guarded from 2.99 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
+MATE   Defender 2 cuts to the rim: the help defender lost them
 PLAYER Jump shot hop
 SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
-DEFEND Shot seen 2.98 m away: the controller decides the jump (Cross)
+DEFEND Shot seen 3.10 m away: the controller decides the jump (Cross)
+FOUL   Defender goes round the teammate instead of through (0.79 m off its line)
+FOUL   Contact, the teammate and you: closing 6.76 m/s (the teammate 4.63 in, you 2.14 in), you moved in at 2.14 m/s, no more than 4.60: a legal bump, no call
+CONTACT You and the teammate meet: you (95 kg, strength 60, stance 0.75, up to 660 N) at 1.95 m/s in, the teammate (95 kg, strength 60, stance 0.75, up to 660 N) at 4.66 m/s in. They move together at -1.01 m/s toward you (set: 0.08 and 0.00)
+SHOT   Stick mode: Jump shot, released 102 ms before the top of the jump, 0.37 s after take-off
+SHOT   Meter released at 81% (0.48 s), green 75-85%: GREEN, green 89% wide (three rating 75, contest 0.21)
+DEFEND Contest 0.21: hand 1.33 m from the release 60%, 21° off the line 100%, ball 0.83 m above the hand 55%, staying down 80%, rating 50 70%, closing out at 4.6 m/s +14%
+SHOT   Chance (three from 7.3 m): open green 95%, contest 0.21 -1.17 = 86% | roll 0.39: MAKE, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 1.00 m off the floor, drift 0.00 m/s
+SHOT   Shot from 7.1 m, aim +0.09 m long, -0.02 m side
+DEFEND Block check: ball leaves 3.35 m high, 1.68 m from the defender, who is staying down; fingertips peak 2.51 m. Closest pass 1.38 m clear of the hand, 33 ms after release at 3.56 m: no block
+SHOT   Shot from 3.35 m high: 8.82 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.2 m ahead
+FOUL   Defender goes round the teammate instead of through (0.65 m off its line)
+DEFEND Plant: reversing at 5.50 m/s, feet down 80 ms
+BOT    Opponent: shot up from 7.3 m: gets back, moving in 385 ms
+DEFEND Squared up again 0.00 m from the guard spot
+PLAYER Landed
+PLAYER Jump shot landing: recovering 296 ms (98% of a full jump, drift 0.00 m/s), speed back from 25%
+STANCE Jog: no longer guarded, facing where you move
+SHOT   Apex 5.53 m
+DEFEND Hips open: 3.00 m from the guard spot, 105° off its facing, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 159° off its facing, turning to run
+DEFEND Plant: reversing at 3.02 m/s, feet down 80 ms
+DEFEND Squared up again 0.00 m from the guard spot
+RIM    Rim touch #1 at 8.10 m/s
+SHOT   At 7.2 m out the ball was 3.02 m high, coming down at 54° (rim height 3.05 m)
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+DEFEND Hips open: 3.00 m from the guard spot, 122° off its facing, turning to run
+MAKE   Rim in from 7.1 m, entry angle 54°, 0.11 m off centre at the rim, rim touches 1 | 21/37
+RULES  Three-pointer for defender: +3. You 0, Defender 3
+STANCE Sprint off after 0.07 s, top 2.53 m/s, now 2.85 m/s
+DEFEND Plant: reversing at 2.21 m/s, feet down 80 ms
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 81° off its facing, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 146° off its facing, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+PASS   Shot first hit the floor 6.99 m away after 1.92 s
+BALL   Floor bounce #1: in 7.77 m/s, out 6.21 m/s
+BALL   Bounce peak 2.069 m (top of ball)
+BALL   Floor bounce #2: in 5.86 m/s, out 4.68 m/s
+RULES  Possession: you on the ball, defender defending. 1.90 m attacking (three 75, mid 75, close 75), 1.98 m defending (block 50)
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after the made basket at 4.8, 0.0. Shot clock 24, game clock 1:50. You 0, Defender 3
+BOT    Home bot: drive 1.39 (finish 1.88, lane 0.71, far 0.18, tight 0.00, commit 0.00, plan 0.00) over shoot 1.13, attack 1.10 at 7.6 m, defender 1.0 m, shot clock 24.0
+STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+RULES  Closely guarded: the defender is 1.30 m away, 5 s count starts
+HANDLE held -> dribble (started moving)
+BOT    Home bot: cut back the other way (defender 0.79 m in front)
+STANCE Sprint off after 0.18 s, top 4.93 m/s, now 5.00 m/s
+STANCE Protect on: turning 140° away from the defender 0.79 m away, ball on the right side, top speed 2.0 m/s
+DEFEND Hips open: 3.00 m from the guard spot, 161° off its facing, turning to run
+DEFEND Poke shielded: your body is between the defender and the ball (0.36 m from the line), the poke clock stops
+FOUL   Contact, you and the defender: closing 3.63 m/s (you 4.25 in, the defender -0.62 in), the defender moved in at -0.62 m/s, no more than 4.60: a legal bump, no call
+CONTACT You and the defender meet: you (95 kg, strength 60, stance 1.00, up to 880 N) at 3.18 m/s in, the defender (98 kg, strength 60, stance 0.75, up to 681 N) at -0.83 m/s in. They move together at 1.49 m/s toward the defender (set: 0.00 and 0.50)
+PLAYER Blocked by wall at 3.09 m/s
+DEFEND Body overlap push: 5.8 m/s kept to 2.3 m/s
+BOT    Home bot: attack 1.10 (base 1.00, stuck 0.00, tempo 0.00) over drive 0.81, shoot 0.68, looking for a rim shot at 6.6 m, defender 0.6 m, shot clock 23.5
+BOT    Home bot: pass 1.98 (open 1.00, tight 0.35, late 0.00, called 0.00, share 0.88) over attack 1.10, drive 0.91 at 5.9 m, defender 1.1 m, shot clock 23.0
+BOT    Home bot: passes to the teammate and cuts
+STANCE Protect off after 0.79 s
+STANCE Square: guarded from 1.49 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+PASS   Passing to teammate: intent continue, they move 0.00 m during the 0.41 s flight, meeting point 5.4 m away
+HANDLE dribble -> free (chest pass)
+PASS   Chest pass from 1.20 m high: 13.00 m/s at 8.6°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+FOUL   Defender goes round the teammate instead of through (0.24 m off its line)
+BOT    Opponent (def): loose ball, lets it go: the ball is dead before it can get there
+BOT    Home bot (off): loose ball, lets it go: the ball is dead before it can get there
+STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
+DEFEND Plant: reversing at 2.41 m/s, feet down 80 ms
+PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
+HANDLE free -> held (teammate caught it at 11.64 m/s, 1.29 m high, intent continue, 0.61 m from body)
+DEFEND Hips open: 1.62 m from the guard spot, 165° off its facing, turning to run
+FOUL   Defender goes round you instead of through (NaN m off its line)
+STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+MATE   You cuts to the rim: the help defender lost them
+DEFEND Squared up again 0.00 m from the guard spot
+HANDLE held -> dribble (started moving)
+DEFEND Hips open: 3.00 m from the guard spot, 66° off its facing, turning to run
+STANCE Sprint off after 0.19 s, top 5.27 m/s, now 5.35 m/s
+STANCE Square: guarded from 2.60 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+MATE   Blocked by a body or wall at 5.35 m/s
+BOT    Teammate bot: drive 1.79 (finish 1.90, lane 1.00, far 0.11, tight 0.00, commit 0.00, plan 0.00) over attack 1.00, shoot 0.60 at 5.8 m, defender 2.1 m, shot clock 22.0
+STANCE Sprint on at 3.27 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+STANCE Sprint off after 0.17 s, top 5.25 m/s, now 5.33 m/s
+STANCE Protect on: turning 140° away from the defender 1.08 m away, ball on the right side, top speed 2.0 m/s
+BOT    Teammate bot: cut back the other way (defender 0.72 m in front)
+BOT    Teammate bot: pass 1.70 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.95) over drive 1.25, shoot 1.22 at 4.2 m, defender 1.3 m, shot clock 21.3
+BOT    Teammate bot: passes to the teammate and cuts
+STANCE Protect off after 0.47 s
+STANCE Square: guarded from 1.82 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+PASS   Passing to teammate: intent continue, they move 0.96 m during the 0.47 s flight, meeting point 6.1 m away
+HANDLE dribble -> free (chest pass)
+PASS   Chest pass from 1.25 m high: 13.00 m/s at 9.3°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+FOUL   Defender goes round the teammate instead of through (0.63 m off its line)
+BOT    Away bot 2 (def): loose ball, lets it go: the ball is dead before it can get there
+BOT    Teammate bot (off): loose ball, lets it go: the ball is dead before it can get there
+STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
+DEFEND Plant: reversing at 5.50 m/s, feet down 80 ms
+DEFEND Plant: reversing at 3.00 m/s, feet down 80 ms
+HANDLE free -> held (you caught it at 11.48 m/s, 1.31 m high, intent continue, 0.63 m from body)
+BOT    Home bot: drive 2.07 (finish 1.91, lane 1.00, far 0.19, tight 0.00, commit 0.00, plan 0.35) over shoot 1.11, attack 1.00 at 7.8 m, defender 3.9 m, shot clock 20.8
+STANCE Sprint on at 4.48 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+STANCE Plant: 158° change of direction at 4.48 m/s, feet down 80 ms, then braking 90 ms
+HANDLE held -> dribble (started moving)
+FOUL   Defender goes round you instead of through (0.36 m off its line)
+STANCE Sprint off after 0.32 s, top 5.46 m/s, now 5.53 m/s
+STANCE Square: guarded from 1.91 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+DEFEND Plant: reversing at 4.90 m/s, feet down 80 ms
+DEFEND Ball no longer shielded by the body
+DEFEND Plant: reversing at 2.40 m/s, feet down 80 ms
+STANCE Protect on: turning 140° away from the defender 1.01 m away, ball on the right side, top speed 2.0 m/s
+STANCE Protect off after 0.06 s
+STANCE Sprint on at 2.63 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+STANCE Sprint off after 0.02 s, top 3.26 m/s, now 3.58 m/s
+STANCE Square: guarded from 0.99 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+STANCE Sprint on at 4.03 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+STANCE Sprint off after 0.17 s, top 5.81 m/s, now 5.53 m/s
+STANCE Protect on: turning 140° away from the defender 0.96 m away, ball on the right side, top speed 2.0 m/s
+DEFEND Squared up again 0.00 m from the guard spot
+STANCE Protect off after 0.37 s
+STANCE Square: guarded from 1.98 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+DEFEND Hips open: 3.00 m from the guard spot, 110° off its facing, turning to run
+DEFEND Plant: reversing at 4.04 m/s, feet down 80 ms
+BOT    Home bot: pass 1.45 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.70) over drive 1.05, attack 1.00 at 5.0 m, defender 1.7 m, shot clock 19.5
+BOT    Home bot: passes to the teammate and cuts
+PASS   Passing to teammate: intent continue, they move 0.00 m during the 0.17 s flight, meeting point 2.5 m away
+HANDLE dribble -> free (chest pass)
+PASS   Chest pass from 1.20 m high: 13.00 m/s at 3.7°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+FOUL   Defender goes round you instead of through (0.75 m off its line)
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+STANCE Sprint off after 0.11 s, top 3.72 m/s, now 3.98 m/s
+STANCE Plant: 112° change of direction at 3.98 m/s, feet down 80 ms, then braking 80 ms
+PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
+HANDLE free -> held (teammate caught it at 12.49 m/s, 1.23 m high, intent continue, 0.59 m from body)
+FOUL   Contact, the teammate and the defender: closing 1.54 m/s (the teammate -1.90 in, the defender 3.43 in), the defender moved in at 3.43 m/s, no more than 4.60: a legal bump, no call
+BOT    Teammate bot: shoot 1.87 (ep 2.60, make 0.87, green 0.76, contest 0.00, plan 1.20, smothered 1.00, clock 0.00) over attack 1.00, drive 0.79 at 7.2 m, defender 5.2 m, shot clock 19.3
+BOT    Teammate bot: three from 7.2 m, holding 456 ms (green centre 480 ms)
+CONTACT The defender and the teammate meet: the defender (98 kg, strength 60, stance 0.75, up to 681 N) at 3.40 m/s in, the teammate (95 kg, strength 60, stance 0.75, up to 660 N) at -1.90 m/s in. They move together at 2.46 m/s toward the teammate (set: 0.00 and 0.24)
+STANCE Square: guarded from 2.51 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+PLAYER Jump shot hop
+SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
+DEFEND Shot seen 2.60 m away: the controller decides the jump (Cross)
+FOUL   Defender goes round the teammate instead of through (0.47 m off its line)
+DEFEND Plant: reversing at 4.19 m/s, feet down 80 ms
+SHOT   Stick mode: Jump shot, released 119 ms before the top of the jump, 0.35 s after take-off
+SHOT   Meter released at 78% (0.47 s), green 74-86%: GREEN, green 96% wide (three rating 75, contest 0.08)
+DEFEND Contest 0.08: hand 2.13 m from the release 22%, 19° off the line 100%, ball 0.71 m above the hand 60%, staying down 80%, rating 50 70%, closing out at 3.8 m/s +13%
+SHOT   Chance (three from 7.3 m): open green 95%, contest 0.08 -0.46 = 92% | roll 0.77: MAKE, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 0.98 m off the floor, drift 0.00 m/s
+SHOT   Shot from 7.1 m, aim +0.05 m long, +0.04 m side
+DEFEND Block check: ball leaves 3.33 m high, 2.48 m from the defender, who is staying down; fingertips peak 2.62 m. Closest pass 1.91 m clear of the hand, 117 ms after release at 4.02 m: no block
+SHOT   Shot from 3.33 m high: 8.79 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.1 m ahead
+BOT    Teammate bot: shot up from 7.3 m: gets back, moving in 415 ms
+DEFEND Squared up again 0.00 m from the guard spot
+PLAYER Landed
+PLAYER Jump shot landing: recovering 296 ms (98% of a full jump, drift 0.00 m/s), speed back from 25%
+STANCE Jog: no longer guarded, facing where you move
+SHOT   Apex 5.50 m
+DEFEND Hips open: 3.00 m from the guard spot, 133° off its facing, turning to run
+SHOT   At 7.1 m out the ball was 3.03 m high, coming down at 54° (rim height 3.05 m)
+MAKE   Swish from 7.1 m, entry angle 54°, 0.07 m off centre at the rim, rim touches 0 | 22/38
+RULES  Three-pointer for you: +3. You 3, Defender 3
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 161° off its facing, turning to run
+PASS   Shot first hit the floor 6.72 m away after 1.85 s
+BALL   Floor bounce #1: in 8.28 m/s, out 6.61 m/s
+DEFEND Squared up again 0.00 m from the guard spot
+BALL   Bounce peak 2.328 m (top of ball)
+BALL   Floor bounce #2: in 6.25 m/s, out 5.00 m/s
+PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
+RULES  Possession: defender on the ball, you defending. 1.98 m attacking (three 75, mid 75, close 75), 1.90 m defending (block 50)
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for defender after the made basket at 4.8, 0.0. Shot clock 24, game clock 1:44. You 3, Defender 3
+FOUL   Defender goes round the defender instead of through (NaN m off its line)
+STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+RULES  Closely guarded: the defender is 1.30 m away, 5 s count starts
+HANDLE held -> dribble (started moving)
+STANCE Sprint off after 0.18 s, top 5.20 m/s, now 5.27 m/s
+STANCE Protect on: turning 140° away from the defender 0.97 m away, ball on the left side, top speed 2.0 m/s
+DEFEND Hips open: 3.00 m from the guard spot, 154° off its facing, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+BOT    Opponent: pass 1.92 (open 1.00, tight 0.35, late 0.00, called 0.00, share 0.82) over attack 1.10, drive 0.99 at 6.6 m, defender 1.1 m, shot clock 23.4
+BOT    Opponent: passes to the teammate and cuts
+STANCE Protect off after 0.40 s
+STANCE Square: guarded from 1.50 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
+PASS   Passing to teammate: intent continue, they move 0.00 m during the 0.49 s flight, meeting point 6.3 m away
+HANDLE dribble -> free (chest pass)
+PASS   Chest pass from 1.25 m high: 13.00 m/s at 9.7°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+DEFEND Hips open: 3.00 m from the guard spot, 178° off its facing, turning to run
+STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
+DEFEND Plant: reversing at 2.59 m/s, feet down 80 ms
+PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
+HANDLE free -> held (defender 2 caught it at 11.42 m/s, 1.30 m high, intent continue, 0.62 m from body)
+BOT    Away bot 2: shoot 1.88 (ep 2.60, make 0.87, green 0.77, contest 0.00, plan 1.20, smothered 1.00, clock 0.00) over drive 1.75, pass 1.20 at 7.1 m, defender 3.8 m, shot clock 22.9
+BOT    Away bot 2: three from 7.1 m, holding 489 ms (green centre 480 ms)
+STANCE Square: guarded from 2.91 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+MATE   Defender cuts to the rim: the help defender lost them
+PLAYER Jump shot hop
+SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
+DEFEND Shot seen 2.74 m away: the controller decides the jump (Cross)
+DEFEND Squared up again 0.00 m from the guard spot
+SHOT   Stick mode: Jump shot, released 86 ms before the top of the jump, 0.38 s after take-off
+SHOT   Meter released at 83% (0.50 s), green 75-85%: GREEN, green 85% wide (three rating 75, contest 0.30)
+DEFEND Contest 0.30: hand 0.70 m from the release 91%, 3° off the line 100%, ball 0.75 m above the hand 58%, staying down 80%, rating 50 70%, closing out at 0.8 m/s +3%
+SHOT   Chance (three from 7.1 m): open green 95%, contest 0.30 -1.67 = 78% | roll 0.06: MAKE, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 1.02 m off the floor, drift 0.00 m/s
+SHOT   Shot from 6.9 m, aim +0.02 m long, +0.03 m side
+DEFEND Block check: ball leaves 3.36 m high, 1.05 m from the defender, who is staying down; fingertips peak 2.62 m. Closest pass 0.84 m clear of the hand, 8 ms after release at 3.42 m: no block
+SHOT   Shot from 3.36 m high: 8.61 m/s at 49.2°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 6.9 m ahead
+BOT    Away bot 2: shot up from 7.1 m: gets back, moving in 364 ms
+PLAYER Landed
+PLAYER Jump shot landing: recovering 296 ms (98% of a full jump, drift 0.00 m/s), speed back from 25%
+STANCE Jog: no longer guarded, facing where you move
+DEFEND Hips open: 3.00 m from the guard spot, 119° off its facing, turning to run
+SHOT   Apex 5.46 m
+SHOT   At 6.9 m out the ball was 3.03 m high, coming down at 55° (rim height 3.05 m)
+MAKE   Swish from 6.9 m, entry angle 55°, 0.05 m off centre at the rim, rim touches 0 | 23/39
+RULES  Three-pointer for defender: +3. You 3, Defender 6
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 163° off its facing, turning to run
+PASS   Shot first hit the floor 6.64 m away after 1.84 s
+BALL   Floor bounce #1: in 8.31 m/s, out 6.64 m/s
+DEFEND Squared up again 0.00 m from the guard spot
+BALL   Bounce peak 2.342 m (top of ball)
+BALL   Floor bounce #2: in 6.30 m/s, out 5.03 m/s
+RULES  Possession: you on the ball, defender defending. 1.90 m attacking (three 75, mid 75, close 75), 1.98 m defending (block 50)
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after the made basket at 4.8, 0.0. Shot clock 24, game clock 1:41. You 3, Defender 6
+FOUL   Defender goes round you instead of through (NaN m off its line)
+BOT    Home bot: attack 1.10 (base 1.00, stuck 0.00, tempo 0.00) over shoot 0.73, drive 0.68, looking for a three shot at 7.6 m, defender 0.7 m, shot clock 24.0
+STANCE Protect on: turning 140° away from the defender 1.30 m away, ball on the right side, top speed 2.0 m/s
+RULES  Closely guarded: the defender is 1.30 m away, 5 s count starts
+HANDLE held -> dribble (started moving)
+DEFEND Hips open: 3.00 m from the guard spot, 137° off its facing, turning to run
+STANCE Protect off after 0.62 s
+STANCE Sprint on at 1.80 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+BOT    Home bot: pass 1.51 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.76) over attack 1.00, drive 0.69 at 7.2 m, defender 1.3 m, shot clock 23.4
+BOT    Home bot: passes to the teammate and cuts
+STANCE Sprint off after 0.03 s, top 2.75 m/s, now 3.07 m/s
+STANCE Square: guarded from 1.38 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+PASS   Passing to teammate: intent continue, they move 0.00 m during the 0.34 s flight, meeting point 4.6 m away
+HANDLE dribble -> free (chest pass)
+PASS   Chest pass from 1.20 m high: 13.00 m/s at 7.1°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+FOUL   Defender goes round the teammate instead of through (0.25 m off its line)
+STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
+STANCE Plant: 167° change of direction at 4.12 m/s, feet down 80 ms, then braking 82 ms
+DEFEND Plant: reversing at 3.88 m/s, feet down 80 ms
+PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
+HANDLE free -> held (teammate caught it at 11.88 m/s, 1.28 m high, intent continue, 0.63 m from body)
+STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+MATE   You cuts to the rim: the help defender lost them
+DEFEND Hips open: 3.00 m from the guard spot, 70° off its facing, turning to run
+HANDLE held -> dribble (started moving)
+FOUL   Defender goes round you instead of through (0.33 m off its line)
+STANCE Sprint off after 0.25 s, top 5.79 m/s, now 5.87 m/s
+STANCE Square: guarded from 1.20 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+DEFEND Body overlap push: 10.3 m/s kept to 3.7 m/s
+STANCE Protect on: turning 140° away from the defender 0.66 m away, ball on the right side, top speed 2.0 m/s
+STANCE Protect off after 0.02 s
+STANCE Square: guarded from 0.67 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+STANCE Protect on: turning 140° away from the defender 0.68 m away, ball on the right side, top speed 2.0 m/s
+DEFEND Poke shielded: your body is between the defender and the ball (0.40 m from the line), the poke clock stops
+MATE   Blocked by a body or wall at 0.79 m/s
+STANCE Protect off after 0.87 s
+STANCE Square: guarded from 1.52 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+DEFEND Squared up again 0.00 m from the guard spot
+BOT    Teammate bot: pass 1.29 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.54) over attack 1.00, shoot 0.71 at 4.1 m, defender 1.4 m, shot clock 21.5
+BOT    Teammate bot: passes to the teammate and cuts
+PASS   Passing to teammate: intent continue, they move 2.14 m during the 0.50 s flight, meeting point 6.4 m away
+HANDLE dribble -> free (chest pass)
+PASS   Chest pass from 1.25 m high: 13.00 m/s at 10.0°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+DEFEND Hips open: 3.00 m from the guard spot, 161° off its facing, turning to run
+STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
+DEFEND Plant: reversing at 3.25 m/s, feet down 80 ms
+HANDLE free -> held (you caught it at 11.39 m/s, 1.31 m high, intent continue, 0.59 m from body)
+BOT    Home bot: drive 1.61 (finish 1.91, lane 0.90, far 0.19, tight 0.00, commit 0.00, plan 0.00) over shoot 1.09, attack 1.00 at 7.7 m, defender 2.2 m, shot clock 21.0
+STANCE Sprint on at 3.80 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+STANCE Plant: 101° change of direction at 3.24 m/s, feet down 80 ms, then braking 65 ms
+HANDLE held -> dribble (started moving)
+STANCE Sprint off after 0.18 s, top 3.80 m/s, now 2.22 m/s
+STANCE Square: guarded from 3.82 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+DEFEND Plant: reversing at 4.11 m/s, feet down 80 ms
+STANCE Protect on: turning 140° away from the defender 0.90 m away, ball on the right side, top speed 2.0 m/s
+DEFEND Squared up again 0.00 m from the guard spot
+BOT    Home bot: pass 2.05 (open 1.00, tight 0.35, late 0.00, called 0.00, share 0.95) over attack 1.10, drive 0.91 at 5.6 m, defender 0.9 m, shot clock 20.0
+BOT    Home bot: passes to the teammate and cuts
+STANCE Protect off after 0.33 s
+STANCE Square: guarded from 1.62 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+PASS   Passing to teammate: intent continue, they move 0.05 m during the 0.18 s flight, meeting point 2.6 m away
+HANDLE dribble -> free (chest pass)
+PASS   Chest pass from 1.20 m high: 13.00 m/s at 3.8°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+FOUL   Defender goes round the teammate instead of through (0.22 m off its line)
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
+STANCE Plant: 125° change of direction at 4.12 m/s, feet down 80 ms, then braking 82 ms
+DEFEND Hips open: 3.00 m from the guard spot, 177° off its facing, turning to run
+DEFEND Plant: reversing at 3.12 m/s, feet down 80 ms
+PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
+HANDLE free -> held (teammate caught it at 12.46 m/s, 1.23 m high, intent continue, 0.59 m from body)
+BOT    Teammate bot: shoot 1.87 (ep 2.59, make 0.86, green 0.75, contest 0.00, plan 1.20, smothered 1.00, clock 0.00) over drive 1.74, attack 1.00 at 7.3 m, defender 5.1 m, shot clock 19.8
+BOT    Teammate bot: three from 7.3 m, holding 479 ms (green centre 480 ms)
+STANCE Square: guarded from 2.77 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+DEFEND Plant: reversing at 3.91 m/s, feet down 80 ms
+PLAYER Jump shot hop
+SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
+DEFEND Shot seen 2.73 m away: the controller decides the jump (Cross)
 SHOT   Stick mode: Jump shot, released 94 ms before the top of the jump, 0.37 s after take-off
-SHOT   Meter released at 82% (0.49 s), green 75-85%: GREEN, green 86% wide (three rating 75, contest 0.29)
-DEFEND Contest 0.29: hand 0.84 m from the release 84%, 1° off the line 100%, ball 0.84 m above the hand 55%, staying down 80%, rating 50 70%, closing out at 3.2 m/s +11%
-SHOT   Chance (three from 7.3 m): open green 95%, contest 0.29 -1.58 = 80% | roll 0.35: MAKE, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
+SHOT   Meter released at 82% (0.49 s), green 75-85%: GREEN, green 87% wide (three rating 75, contest 0.25)
+DEFEND Contest 0.25: hand 1.18 m from the release 68%, 15° off the line 100%, ball 0.74 m above the hand 59%, staying down 80%, rating 50 70%, closing out at 5.1 m/s +14%
+SHOT   Chance (three from 7.3 m): open green 95%, contest 0.25 -1.39 = 83% | roll 0.55: MAKE, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
 HANDLE held -> free (shot)
 SHOT   Released 0.00 m from take-off spot, 1.01 m off the floor, drift 0.00 m/s
-SHOT   Shot from 7.1 m, aim +0.05 m long, +0.02 m side
-DEFEND Block check: ball leaves 3.35 m high, 1.19 m from the defender, who is staying down; fingertips peak 2.51 m. Closest pass 1.04 m clear of the hand, 8 ms after release at 3.41 m: no block
-SHOT   Shot from 3.35 m high: 8.78 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.1 m ahead
-BOT    Opponent: shot up from 7.3 m: gets back, moving in 316 ms
+SHOT   Shot from 7.1 m, aim +0.03 m long, +0.01 m side
+DEFEND Block check: ball leaves 3.35 m high, 1.53 m from the defender, who is staying down; fingertips peak 2.62 m. Closest pass 1.18 m clear of the hand, 33 ms after release at 3.57 m: no block
+SHOT   Shot from 3.35 m high: 8.75 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.1 m ahead
+BOT    Teammate bot: shot up from 7.3 m: gets back, moving in 397 ms
 DEFEND Squared up again 0.00 m from the guard spot
 PLAYER Landed
 PLAYER Jump shot landing: recovering 296 ms (98% of a full jump, drift 0.00 m/s), speed back from 25%
 STANCE Jog: no longer guarded, facing where you move
 DEFEND Hips open: 3.00 m from the guard spot, 129° off its facing, turning to run
-SHOT   Apex 5.52 m
+SHOT   Apex 5.51 m
+SHOT   At 7.1 m out the ball was 3.02 m high, coming down at 54° (rim height 3.05 m)
+MAKE   Swish from 7.1 m, entry angle 54°, 0.03 m off centre at the rim, rim touches 0 | 24/40
+RULES  Three-pointer for you: +3. You 6, Defender 6
 DEFEND Squared up again 0.00 m from the guard spot
 DEFEND Hips open: 3.00 m from the guard spot, 161° off its facing, turning to run
-DEFEND Plant: reversing at 3.26 m/s, feet down 80 ms
+PASS   Shot first hit the floor 6.75 m away after 1.85 s
+BALL   Floor bounce #1: in 8.29 m/s, out 6.62 m/s
 DEFEND Squared up again 0.00 m from the guard spot
-SHOT   At 7.1 m out the ball was 3.05 m high, coming down at 54° (rim height 3.05 m)
-MAKE   Swish from 7.1 m, entry angle 54°, 0.07 m off centre at the rim, rim touches 0 | 21/37
-RULES  Three-pointer for defender: +3. You 0, Defender 3
-PASS   Shot first hit the floor 6.71 m away after 1.86 s
-BALL   Floor bounce #1: in 8.35 m/s, out 6.67 m/s
-BALL   Bounce peak 2.358 m (top of ball)
-BALL   Floor bounce #2: in 6.28 m/s, out 5.02 m/s
-RULES  Possession: you on the ball, defender defending. 1.90 m attacking (three 75, mid 75, close 75), 1.98 m defending (block 50)
-HANDLE free -> held (given the ball: check ball at the top)
-RULES  Check ball at the top for you after the made basket at 4.8, 0.0. Shot clock 24, game clock 1:49. You 0, Defender 3
-BOT    Home bot: shoot 1.54 (ep 1.40, make 0.47, green 0.63, contest 0.47, plan 1.11, smothered 1.00, clock 0.00) over drive 1.38, attack 1.10 at 7.6 m, defender 0.9 m, shot clock 24.0
-BOT    Home bot: three from 7.6 m, holding 494 ms (green centre 480 ms)
-STANCE Square: guarded from 1.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-RULES  Closely guarded: the defender is 1.30 m away, 5 s count starts
-PLAYER Jump shot hop
-SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
-DEFEND Shot seen 1.30 m away: the controller decides the jump (Cross)
-DEFEND Jump pressed (Cross)
-DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.30 m, fingertips top out at 3.32 m; on its read (199 ms after the shot's motion started)
-SHOT   Stick mode: Jump shot, released 77 ms before the top of the jump, 0.39 s after take-off
-SHOT   Meter released at 85% (0.51 s), green 76-84%: LATE, 5 ms late, green 64% wide (three rating 75, contest 0.73)
-DEFEND Contest 0.73: hand 0.42 m from the release 100%, 7° off the line 100%, ball 0.01 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%
-SHOT   Chance (three from 7.6 m): open green 95%, deep: 0.1 m past 7.5 m -0.06, contest 0.73 -1.96, meter late (3% of the way to worst) -2.30 = 20% | roll 0.75: MISS, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
-HANDLE held -> free (shot)
-SHOT   Released 0.00 m from take-off spot, 1.03 m off the floor, drift 0.00 m/s
-SHOT   Shot from 7.4 m, aim +0.35 m long, +0.16 m side
-DEFEND Block check: ball leaves 3.28 m high, 0.77 m from the defender, who is in the air; fingertips peak 3.30 m. Closest pass 0.08 m clear of the hand, 33 ms after release at 3.50 m: no block
-SHOT   Shot from 3.28 m high: 9.26 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.7 m ahead
-BOT    Home bot: shot up from 7.6 m: crashes the glass to 3.0 m off the rim, moving in 394 ms
-DEFEND Landed
-DEFEND Hips open: 3.00 m from the guard spot, 180° off its facing, turning to run
-PLAYER Landed
-PLAYER Jump shot landing: recovering 296 ms (98% of a full jump, drift 0.00 m/s), speed back from 25%
-STANCE Jog: no longer guarded, facing where you move
-STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
-CONTACT Defender boxes out you: back to them, facing the rim, sitting into them at 0.50 m/s
-BOT    Home bot: boxed out, spins right round the seal
-STANCE Sprint off after 0.03 s, top 0.95 m/s, now 1.27 m/s
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 116° off its facing, turning to run
-DEFEND Plant: reversing at 2.75 m/s, feet down 80 ms
-SHOT   Apex 5.67 m
-BOARD  Off the glass at 6.09 m/s
-STANCE Sprint on at 2.93 m/s (top 7.0, off the ball)
-STANCE Plant: 107° change of direction at 2.93 m/s, feet down 80 ms, then braking 59 ms
-CONTACT Defender lets go of the box-out
-DEFEND Plant: reversing at 2.91 m/s, feet down 80 ms
-RIM    Rim touch #1 at 4.69 m/s
-STANCE Sprint off after 0.17 s, top 2.93 m/s, now 3.17 m/s
-STANCE Sprint on at 2.40 m/s (top 7.0, off the ball)
-STANCE Sprint off after 0.22 s, top 5.96 m/s, now 6.03 m/s
-STANCE Sprint on at 5.18 m/s (top 7.0, off the ball)
-STANCE Sprint off after 0.06 s, top 5.65 m/s, now 5.73 m/s
-STANCE Sprint on at 5.16 m/s (top 7.0, off the ball)
-STANCE Sprint off after 0.07 s, top 5.78 m/s, now 5.85 m/s
-STANCE Sprint on at 5.29 m/s (top 7.0, off the ball)
-STANCE Sprint off after 0.05 s, top 5.68 m/s, now 5.75 m/s
-STANCE Sprint on at 5.19 m/s (top 7.0, off the ball)
-REACH  The defender reaches for a rebound: the ball is in reach in 300 ms, 1.98 m high
-STANCE Sprint off after 0.07 s, top 5.81 m/s, now 5.88 m/s
-STANCE Sprint on at 5.31 m/s (top 7.0, off the ball)
-STANCE Sprint off after 0.04 s, top 5.63 m/s, now 5.71 m/s
-STANCE Sprint on at 5.42 m/s (top 7.0, off the ball)
-STANCE Sprint off after 0.02 s, top 5.51 m/s, now 5.58 m/s
-REACH  The defender reaches came up empty (a rebound)
-DEFEND Body overlap push: 7.7 m/s kept to 2.5 m/s
-STANCE Sprint on at 0.39 m/s (top 7.0, off the ball)
-PLAYER Blocked by wall at 4.68 m/s
-RULES  The defender secured the loose ball 0.54 m high
-MISS   Off the rim and board from 7.4 m, closest 0.31 m from rim centre, rim touches 1, hit board (rebounded by the defender) | 21/38
-RULES  Defensive rebound, defender.
-RULES  Defender must clear the ball behind the arc before scoring
-PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
-RULES  Possession: defender on the ball, you defending. 1.98 m attacking (three 75, mid 75, close 75), 1.90 m defending (block 50)
-HANDLE free -> held (defensive rebound, play on)
-FOUL   Defender goes round the defender instead of through (NaN m off its line)
-CONTACT You and the teammate meet: you (95 kg, strength 60, stance 1.00, up to 880 N) at 0.17 m/s in, the teammate (95 kg, strength 60, stance 1.00, up to 880 N) at 0.00 m/s in. They move together at 0.08 m/s toward the teammate (set: 0.94 and 1.00)
-STANCE Square: guarded from 1.20 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-DEFEND Teammate helps: steps into the lane, leaving their player
-RULES  Closely guarded: the defender is 1.24 m away, 5 s count starts
-HANDLE held -> dribble (started moving)
-MOVE   between the legs (moving right of your facing for 108 ms, going back across (136° from your facing)) from the left hand, starts when the ball comes back up, speed x0.75
-STANCE Hips open: stick 147° off the basket for 0.30 s, turning to run
-STANCE Jog: hips open, facing where you move
-BOT    Opponent: reset 2.00 (clear 1.00) over attack 1.20 at 4.6 m, defender 2.3 m, shot clock 23.5
-STANCE Hips square again: sprinting
-STANCE Sprint on at 4.05 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-STANCE Plant: 132° change of direction at 4.05 m/s, feet down 80 ms, then braking 81 ms
-DEFEND Hips open: 3.00 m from the guard spot, 161° off its facing, turning to run
-DEFEND Plant: reversing at 3.57 m/s, feet down 80 ms
-STANCE Sprint off after 0.34 s, top 5.50 m/s, now 2.91 m/s
-STANCE Protect on: turning 140° away from the defender 1.18 m away, ball on the left side, top speed 2.0 m/s
-CONTACT Post-up: the defender plays the defender chest to back, holding at 0.30 m/s
-DEFEND Poke shielded: your body is between the defender and the ball (0.02 m from the line), the poke clock stops
-MOVE   between the legs done in 992 ms, ball in the right hand
-CONTACT Post-up over
-STANCE Protect off after 0.75 s
-STANCE Sprint on at 1.80 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-DEFEND Body overlap push: 1.1 m/s kept to 0.1 m/s
-STANCE Sprint off after 0.48 s, top 6.30 m/s, now 6.30 m/s
-STANCE Square: guarded from 3.11 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-MOVE   crossover (moving left of your facing for 108 ms, across in front (75° from your facing)) from the right hand, speed x0.90
-STANCE Hips open: stick 136° off the basket for 0.30 s, turning to run
-STANCE Jog: hips open, facing where you move
-MATE   Defender 2 cuts to the rim: the help defender lost them
-RULES  Ball cleared behind the arc
-MOVE   crossover done in 450 ms, ball in the left hand
-STANCE Squared up again: stick let go
-STANCE Square: guarded from 1.76 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-BOT    Opponent: drive 1.54 (finish 1.90, lane 0.81, far 0.16, tight 0.00, commit 0.00, plan 0.00) over attack 1.00, shoot 0.39 at 7.1 m, defender 2.7 m, shot clock 21.2
-STANCE Sprint on at 2.70 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-STANCE Plant: 144° change of direction at 2.70 m/s, feet down 80 ms, then braking 54 ms
-STANCE Sprint off after 0.03 s, top 2.70 m/s, now 1.03 m/s
-STANCE Square: guarded from 1.62 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-MOVE   crossover (moving right of your facing for 108 ms, across in front (72° from your facing)) from the left hand, starts when the ball comes back up, speed x0.90
-FOUL   Defender goes round the defender instead of through (0.69 m off its line)
-DEFEND Plant: reversing at 5.50 m/s, feet down 80 ms
-FOUL   Contact, the defender and you: closing 0.99 m/s (the defender -1.06 in, you 2.06 in), under 1.50 m/s: incidental, no call
-CONTACT The defender and you meet: the defender (98 kg, strength 60, stance 1.00, up to 907 N) at -0.83 m/s in, you (95 kg, strength 60, stance 0.75, up to 660 N) at 1.93 m/s in. They move together at -1.22 m/s toward the defender (set: 0.26 and 0.00)
-DEFEND Plant: reversing at 2.89 m/s, feet down 80 ms
-DEFEND Body overlap push: 7.0 m/s kept to 2.2 m/s
-STANCE Protect on: turning 140° away from the defender 0.64 m away, ball on the left side, top speed 2.0 m/s
-BOT    Opponent: cut back the other way (defender 0.84 m in front)
-MOVE   crossover done in 692 ms, ball in the right hand
-BOT    Opponent: attack 1.10 (base 1.00, stuck 0.00, tempo 0.00) over drive 1.00, shoot 0.90, looking for a three shot at 6.4 m, defender 1.0 m, shot clock 20.2
-STANCE Protect off after 0.81 s
-STANCE Sprint on at 1.80 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-STANCE Sprint off after 0.17 s, top 5.47 m/s, now 5.55 m/s
-STANCE Square: guarded from 1.74 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-DRIBBLE 10 dribbles, 0.73 bounces/s, worst hand miss 0.95 m, near-misses so far 1, push 3.27 m/s
-STANCE Sprint on at 1.64 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-FOUL   Defender goes round the defender instead of through (0.76 m off its line)
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 84° off its facing, turning to run
-STANCE Sprint off after 0.44 s, top 6.30 m/s, now 6.30 m/s
-STANCE Square: guarded from 1.47 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-STANCE Plant: 161° change of direction at 2.65 m/s, feet down 80 ms, then braking 53 ms
-DEFEND Squared up again 0.00 m from the guard spot
-CONTACT The defender and the teammate meet: the defender (98 kg, strength 60, stance 1.00, up to 907 N) at -2.20 m/s in, the teammate (95 kg, strength 60, stance 0.75, up to 660 N) at 4.24 m/s in. They move together at -2.92 m/s toward the defender (set: 0.25 and 0.00)
-DEFEND Body overlap push: 3.7 m/s kept to 1.4 m/s
-STANCE Protect on: turning 140° away from the defender 1.31 m away, ball on the right side, top speed 2.0 m/s
-DEFEND Hips open: 3.00 m from the guard spot, 64° off its facing, turning to run
-STANCE Protect off after 0.11 s
-STANCE Square: guarded from 1.40 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-STANCE Plant: 168° change of direction at 2.71 m/s, feet down 80 ms, then braking 54 ms
-STANCE Plant: 173° change of direction at 2.59 m/s, feet down 80 ms, then braking 52 ms
-STANCE Plant: 174° change of direction at 2.49 m/s, feet down 80 ms, then braking 50 ms
-STANCE Plant: 157° change of direction at 2.54 m/s, feet down 80 ms, then braking 51 ms
-STANCE Sprint on at 2.41 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-STANCE Plant: 168° change of direction at 2.45 m/s, feet down 80 ms, then braking 49 ms
-STANCE Plant: 173° change of direction at 2.56 m/s, feet down 80 ms, then braking 51 ms
-BOT    Opponent: drive 1.77 (finish 1.90, lane 1.00, far 0.13, tight 0.00, commit 0.00, plan 0.00) over attack 0.70, shoot 0.40 at 6.2 m, defender 1.7 m, shot clock 17.6
-MOVE   behind the back (moving left, turned 87° for 108 ms, a 87° cut at a sprint) from the right hand, starts when the ball comes back up, speed x0.85
-FOUL   Defender goes round the defender instead of through (0.76 m off its line)
-STANCE Sprint off after 0.36 s, top 5.85 m/s, now 5.42 m/s
-STANCE Protect on: turning 140° away from the defender 0.94 m away, ball on the right side, top speed 2.0 m/s
-DEFEND Ball no longer shielded by the body
-CONTACT The defender and the teammate part (apart) after 875 ms: the defender gave 2.35 m
-CONTACT The defender and the teammate meet: the defender (98 kg, strength 60, stance 1.00, up to 907 N) at -1.72 m/s in, the teammate (95 kg, strength 60, stance 0.75, up to 660 N) at 4.03 m/s in. They move together at -2.41 m/s toward the defender (set: 0.42 and 0.00)
-STANCE Protect off after 0.37 s
-STANCE Square: guarded from 1.80 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-CONTACT The defender and the teammate part (one stepped off) after 233 ms: the defender gave 0.52 m
-MOVE   behind the back done in 600 ms, ball in the left hand
-FOUL   Defender goes round the defender instead of through (0.41 m off its line)
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 143° off its facing, turning to run
-DEFEND Plant: reversing at 4.83 m/s, feet down 80 ms
-FOUL   Contact, the defender and you: closing 5.88 m/s (the defender 3.13 in, you 2.75 in), you moved in at 2.75 m/s, no more than 4.60: a legal bump, no call
-CONTACT The defender and you meet: the defender (98 kg, strength 60, stance 1.00, up to 907 N) at 2.72 m/s in, you (95 kg, strength 60, stance 0.75, up to 660 N) at 2.57 m/s in. They move together at 0.12 m/s toward you (set: 0.00 and 0.00)
-STANCE Protect on: turning 140° away from the defender 0.64 m away, ball on the left side, top speed 2.0 m/s
-DEFEND Poke shielded: your body is between the defender and the ball (0.27 m from the line), the poke clock stops
-BOT    Opponent: cut back the other way (defender 0.85 m in front)
-DEFEND Plant: reversing at 3.39 m/s, feet down 80 ms
-BOT    Opponent: attack 1.10 (base 1.00, stuck 0.00, tempo 0.00) over shoot 0.92, drive 0.36, looking for a mid shot at 4.7 m, defender 0.8 m, shot clock 16.3
-PLAYER Blocked by wall at 1.31 m/s
-BOT    Opponent: pass 1.70 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.95) over shoot 1.29, attack 1.00 at 4.5 m, defender 1.2 m, shot clock 16.0
-BOT    Opponent: passes to the teammate and cuts
-STANCE Protect off after 0.74 s
-STANCE Square: guarded from 1.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-PASS   Passing to teammate: intent continue, they move 0.04 m during the 0.25 s flight, meeting point 3.4 m away
-HANDLE dribble -> free (chest pass)
-PASS   Chest pass from 1.25 m high: 13.00 m/s at 4.2°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
-FOUL   Defender goes round the defender instead of through (0.74 m off its line)
-STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
-DEFEND Plant: reversing at 3.08 m/s, feet down 80 ms
-STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
-PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
-HANDLE free -> held (defender 2 caught it at 12.24 m/s, 1.26 m high, intent continue, 0.57 m from body)
-BOT    Away bot 2: shoot 1.87 (ep 2.60, make 0.87, green 0.77, contest 0.01, plan 1.20, smothered 1.00, clock 0.00) over drive 1.01, attack 0.99 at 7.3 m, defender 4.0 m, shot clock 15.7
-BOT    Away bot 2: three from 7.3 m, holding 540 ms (green centre 480 ms)
-STANCE Square: guarded from 3.11 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-PLAYER Jump shot hop
-SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
-DEFEND Shot seen 3.17 m away: the controller decides the jump (Cross)
-FOUL   Defender goes round the defender instead of through (0.27 m off its line)
-SHOT   Stick mode: Jump shot, released 36 ms before the top of the jump, 0.43 s after take-off
-SHOT   Meter released at 92% (0.55 s), green 74-86%: LATE, 37 ms late, green 92% wide (three rating 75, contest 0.16)
-DEFEND Contest 0.16: hand 1.65 m from the release 45%, 15° off the line 100%, ball 0.78 m above the hand 56%, staying down 80%, rating 50 70%, closing out at 5.4 m/s +14%
-SHOT   Chance (three from 7.4 m): open green 95%, contest 0.16 -0.44, meter late (21% of the way to worst) -2.88 = 41% | roll 0.56: MISS, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
-HANDLE held -> free (shot)
-SHOT   Released 0.00 m from take-off spot, 1.05 m off the floor, drift 0.00 m/s
-SHOT   Shot from 7.2 m, aim +0.34 m long, -0.08 m side
-DEFEND Block check: ball leaves 3.39 m high, 2.00 m from the defender, who is staying down; fingertips peak 2.62 m. Closest pass 1.54 m clear of the hand, 67 ms after release at 3.82 m: no block
-SHOT   Shot from 3.39 m high: 9.06 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.6 m ahead
-BOT    Away bot 2: shot up from 7.4 m: gets back, moving in 355 ms
-DEFEND Squared up again 0.00 m from the guard spot
-PLAYER Landed
-PLAYER Jump shot landing: recovering 296 ms (98% of a full jump, drift 0.00 m/s), speed back from 25%
-STANCE Jog: no longer guarded, facing where you move
-DEFEND Hips open: 3.00 m from the guard spot, 135° off its facing, turning to run
-SHOT   Apex 5.69 m
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 151° off its facing, turning to run
-DEFEND Plant: reversing at 3.28 m/s, feet down 80 ms
-DEFEND Squared up again 0.00 m from the guard spot
-RIM    Rim touch #1 at 4.50 m/s
-STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
-DEFEND Hips open: 3.00 m from the guard spot, 178° off its facing, turning to run
-BOARD  Off the glass at 4.43 m/s
-REACH  The defender reaches for a rebound: the ball is in reach in 300 ms, 2.37 m high
-REACH  You reach for a rebound: the ball is in reach in 300 ms, 2.20 m high
-BOT    Teammate bot (def): loose ball, goes for it, there in 0.30 s (opponent 0.40 s)
-BOT    Away bot 2 (off): loose ball, goes for it, there in 0.40 s (opponent 0.30 s)
-STANCE Sprint off after 0.61 s, top 7.00 m/s, now 7.00 m/s
-STANCE Sprint on at 4.44 m/s (top 7.0, off the ball)
-REACH  The defender hands secured a rebound 2.39 m high, 300 ms after reaching
-RULES  You secured the loose ball 2.39 m high
-MISS   Off the rim and board from 7.2 m, closest 0.29 m from rim centre, rim touches 1, hit board (rebounded by the defender) | 21/39
-RULES  Defensive rebound, you.
-RULES  You must clear the ball behind the arc before scoring
-PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
-RULES  Possession: you on the ball, defender defending. 1.98 m attacking (three 75, mid 75, close 75), 1.98 m defending (block 50)
-HANDLE free -> held (defensive rebound, play on)
-FOUL   Defender goes round you instead of through (NaN m off its line)
-STANCE Sprint on at 5.33 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-DEFEND Defender helps: steps into the lane, leaving their player
-RULES  Closely guarded: the defender is 0.75 m away, 5 s count starts
-STANCE Sprint off after 0.13 s, top 5.33 m/s, now 5.14 m/s
-STANCE Square: guarded from 0.77 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-HANDLE held -> dribble (started moving)
-STANCE Protect on: turning 140° away from the defender 0.92 m away, ball on the right side, top speed 2.0 m/s
-CONTACT Post-up: the defender plays you chest to back, holding at 0.30 m/s
-CONTACT Post-up over
-STANCE Protect off after 0.20 s
-STANCE Square: guarded from 1.10 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-STANCE Hips open: stick 149° off the basket for 0.30 s, turning to run
-STANCE Jog: hips open, facing where you move
-DEFEND Hips open: 3.00 m from the guard spot, 61° off its facing, turning to run
-BOT    Teammate bot: reset 2.00 (clear 1.00) over attack 1.20 at 3.3 m, defender 1.7 m, shot clock 23.5
-STANCE Hips square again: sprinting
-STANCE Sprint on at 4.05 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-STANCE Plant: 126° change of direction at 4.05 m/s, feet down 80 ms, then braking 81 ms
-MOVE   between the legs (moving left, turned 127° for 108 ms, turning around 127°) from the right hand, starts when the ball comes back up, speed x0.75
-FOUL   Defender goes round you instead of through (0.54 m off its line)
-DEFEND Plant: reversing at 4.58 m/s, feet down 80 ms
-DEFEND Plant: reversing at 2.08 m/s, feet down 80 ms
-MATE   You cuts to the rim: the help defender lost them
-MOVE   between the legs done in 600 ms, ball in the left hand
-STANCE Sprint off after 0.97 s, top 6.30 m/s, now 6.30 m/s
-STANCE Square: guarded from 2.14 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-FOUL   Defender goes round you instead of through (0.78 m off its line)
-MOVE   crossover (moving right of your facing for 108 ms, across in front (73° from your facing)) from the left hand, speed x0.90
-STANCE Hips open: stick 144° off the basket for 0.30 s, turning to run
-STANCE Jog: hips open, facing where you move
-RULES  Ball cleared behind the arc
-MOVE   crossover done in 450 ms, ball in the right hand
-STANCE Squared up again: stick let go
-STANCE Square: guarded from 1.58 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-BOT    Teammate bot: attack 1.00 (base 1.00, stuck 0.00, tempo 0.00) over drive 0.65, shoot 0.26, looking for a mid shot at 7.1 m, defender 2.3 m, shot clock 21.7
-STANCE Sprint on at 2.69 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-STANCE Plant: 119° change of direction at 2.69 m/s, feet down 80 ms, then braking 54 ms
-MOVE   body-turn hand change (moving left, turned 116° for 108 ms, turning around 116° with the defender 1.30 m away) from the right hand, starts when the ball comes back up, speed x0.80
-FOUL   Defender goes round you instead of through (0.57 m off its line)
-DEFEND Plant: reversing at 5.39 m/s, feet down 80 ms
-DEFEND Squared up again 0.00 m from the guard spot
-STANCE Sprint off after 0.20 s, top 4.12 m/s, now 4.43 m/s
-STANCE Square: guarded from 0.71 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-DEFEND Hips open: 3.00 m from the guard spot, 152° off its facing, turning to run
-FOUL   Contact, you and the defender: closing 6.51 m/s (you 3.86 in, the defender 2.65 in), the defender moved in at 2.65 m/s, no more than 4.60: a legal bump, no call
-CONTACT You and the defender meet: you (98 kg, strength 60, stance 1.00, up to 907 N) at 3.44 m/s in, the defender (98 kg, strength 60, stance 0.75, up to 681 N) at 0.00 m/s in. They move together at 1.72 m/s toward the defender (set: 0.00 and 0.00)
-STANCE Protect on: turning 140° away from the defender 0.63 m away, ball on the right side, top speed 2.0 m/s
-DEFEND Body overlap push: 10.8 m/s kept to 2.9 m/s
-DEFEND Plant: reversing at 2.11 m/s, feet down 80 ms
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 64° off its facing, turning to run
-MOVE   body-turn hand change done in 750 ms, ball in the left hand
-BOT    Teammate bot: pass 2.04 (open 1.00, tight 0.35, late 0.00, called 0.00, share 0.94) over attack 1.10, shoot 0.83 at 6.1 m, defender 1.1 m, shot clock 20.5
-BOT    Teammate bot: passes to the teammate and cuts
-STANCE Protect off after 0.97 s
-STANCE Square: guarded from 1.46 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-PASS   Passing to teammate: intent continue, they move 0.69 m during the 0.38 s flight, meeting point 5.0 m away
-HANDLE dribble -> free (chest pass)
-PASS   Chest pass from 1.25 m high: 13.00 m/s at 7.3°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
-FOUL   Defender goes round the teammate instead of through (0.06 m off its line)
-STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
-BOT    Away bot 2 (def): loose ball, lets it go: the ball is dead before it can get there
-BOT    Teammate bot (off): loose ball, lets it go: the ball is dead before it can get there
-STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
-STANCE Plant: 176° change of direction at 4.12 m/s, feet down 80 ms, then braking 82 ms
-DEFEND Plant: reversing at 3.78 m/s, feet down 80 ms
-HANDLE free -> held (you caught it at 11.79 m/s, 1.30 m high, intent continue, 0.63 m from body)
-SHOT   At 7.7 m out the ball was 1.29 m high, coming down at 6° (rim height 3.05 m)
-FOUL   Defender goes round you instead of through (NaN m off its line)
-BOT    Home bot: drive 1.74 (finish 1.91, lane 1.00, far 0.17, tight 0.00, commit 0.00, plan 0.00) over pass 1.20, shoot 1.10 at 7.2 m, defender 5.6 m, shot clock 20.1
-DEFEND Squared up again 0.00 m from the guard spot
-HANDLE held -> dribble (started moving)
-DEFEND Hips open: 3.00 m from the guard spot, 79° off its facing, turning to run
-MOVE   behind the back (moving left, turned 39° for 108 ms, a 39° cut at a sprint) from the right hand, starts when the ball comes back up, speed x0.85
-STANCE Sprint off after 15.74 s, top 6.28 m/s, now 6.30 m/s
-STANCE Square: guarded from 0.82 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-STANCE Protect on: turning 140° away from the defender 0.86 m away, ball on the right side, top speed 2.0 m/s
-CONTACT Post-up: the defender plays you chest to back, holding at 0.30 m/s
-CONTACT Post-up over
-BOT    Home bot: cut back the other way (defender 0.53 m in front)
-DEFEND Plant: reversing at 4.09 m/s, feet down 80 ms
-STANCE Protect off after 0.42 s
-STANCE Square: guarded from 1.79 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-BOT    Home bot: pass 1.65 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.90) over shoot 1.10, attack 1.00 at 3.7 m, defender 1.4 m, shot clock 19.1
-BOT    Home bot: passes to the teammate and cuts
-PASS   Passing to teammate: intent continue, they move 0.00 m during the 0.37 s flight, meeting point 4.9 m away
-HANDLE dribble -> free (chest pass)
-MOVE   behind the back cut short: free
-PASS   Chest pass from 1.20 m high: 13.00 m/s at 7.8°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
-STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
-FOUL   Defender goes round the teammate instead of through (0.16 m off its line)
-BOT    Opponent (def): loose ball, lets it go: the ball is dead before it can get there
-BOT    Home bot (off): loose ball, lets it go: the ball is dead before it can get there
-STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
-DEFEND Plant: reversing at 4.50 m/s, feet down 80 ms
-DEFEND Plant: reversing at 2.00 m/s, feet down 80 ms
-FOUL   Defender goes round you instead of through (0.56 m off its line)
-PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
-HANDLE free -> held (teammate caught it at 11.77 m/s, 1.28 m high, intent continue, 0.64 m from body)
-BOT    Teammate bot: drive 1.47 (finish 1.91, lane 0.74, far 0.17, tight 0.00, commit 0.00, plan 0.00) over shoot 1.06, attack 1.00 at 7.2 m, defender 2.8 m, shot clock 18.6
-STANCE Sprint on at 4.38 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-STANCE Plant: 124° change of direction at 4.38 m/s, feet down 80 ms, then braking 88 ms
-HANDLE held -> dribble (started moving)
-STANCE Sprint off after 0.23 s, top 4.88 m/s, now 4.95 m/s
-STANCE Square: guarded from 2.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-FOUL   Defender goes round you instead of through (0.74 m off its line)
-DEFEND Plant: reversing at 4.03 m/s, feet down 80 ms
-HANDLE dribble -> held (forced pick-up: the bounce landed 0.67 m from the defender (crowd 0.72 m))
-RULES  Dribble picked up (forced pick-up: the bounce landed 0.67 m from the defender (crowd 0.72 m)): a dead ball, pass, shoot or pivot
-RULES  Closely guarded: the defender is 1.26 m away, 5 s count starts (dead ball)
-RULES  Gather at 3.80 m/s: two steps to stop. The stick steers the first, and the foot it lands on is the pivot foot
-RULES  First step of the gather: the right foot is down at 8.55, 4.75 and is the pivot foot. One more step, to stop
-STANCE Sprint on at 2.96 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
-BOT    Teammate bot: shoot 0.83 (ep 0.96, make 0.48, green 0.72, contest 0.59, plan 1.08, smothered 1.00, clock 0.00, dead 1.00) over hold 0.60 at 6.0 m, defender 1.3 m, shot clock 18.1
-BOT    Teammate bot: two from 6.0 m, holding 500 ms (green centre 480 ms)
-STANCE Sprint off after 0.03 s, top 2.96 m/s, now 1.30 m/s
-STANCE Square: guarded from 1.14 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
-RULES  Pivot foot down: the right foot at 8.55, 4.75 (the first foot down after the gather). The stick steps with the left foot, up to 0.47 m
-PLAYER Jump shot hop
-SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
-DEFEND Shot seen 1.26 m away: the controller decides the jump (Cross)
-DEFEND Jump pressed (Cross)
-DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.51 m, fingertips top out at 3.32 m; on its read (199 ms after the shot's motion started)
-SHOT   Stick mode: Jump shot, released 69 ms before the top of the jump, 0.40 s after take-off
-SHOT   Meter released at 86% (0.52 s), green 76-84%: LATE, 12 ms late, green 67% wide (mid rating 75, contest 0.65)
-DEFEND Contest 0.65: hand 0.63 m from the release 94%, 15° off the line 100%, ball 0.08 m above the hand 95%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%
-SHOT   Chance (mid from 6.0 m): open green 95%, two from 6.0 m +0.43, contest 0.65 -1.75, meter late (7% of the way to worst) -2.43 = 31% | roll 0.24: MAKE, aim picked from the 5.5 m 45° / 5.5 m 85° / 6.25 m 45° / 6.25 m 85° maps
-HANDLE held -> free (shot)
-SHOT   Released 0.00 m from take-off spot, 1.03 m off the floor, drift 0.00 m/s
-SHOT   Shot from 5.7 m, aim +0.07 m long, -0.03 m side
-DEFEND Block check: ball leaves 3.37 m high, 0.98 m from the defender, who is in the air; fingertips peak 3.30 m. Closest pass 0.67 m clear of the hand, 100 ms after release at 3.93 m: no block
-SHOT   Shot from 3.37 m high: 7.87 m/s at 51.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 5.8 m ahead
-BOT    Teammate bot: shot up from 6.0 m: crashes the glass to 2.4 m off the rim, moving in 408 ms
-DEFEND Landed
-PLAYER Landed
-PLAYER Jump shot landing: recovering 296 ms (98% of a full jump, drift 0.00 m/s), speed back from 25%
-STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
-CONTACT Defender boxes out you: back to them, facing the rim, sitting into them at 0.50 m/s
-BOT    Teammate bot: boxed out, spins right round the seal
-STANCE Sprint off after 0.03 s, top 0.95 m/s, now 1.27 m/s
-CONTACT Defender lets go of the box-out
-DEFEND Squared up again 0.00 m from the guard spot
-STANCE Sprint on at 1.08 m/s (top 7.0, off the ball)
-DEFEND Hips open: 3.00 m from the guard spot, 162° off its facing, turning to run
-DEFEND Plant: reversing at 2.30 m/s, feet down 80 ms
-CONTACT Defender boxes out you: back to them, facing the rim, sitting into them at 0.50 m/s
-STANCE Sprint off after 0.08 s, top 2.57 m/s, now 2.69 m/s
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 110° off its facing, turning to run
-SHOT   Apex 5.23 m
-MATE   You cuts to the rim: the help defender lost them
-FOUL   Defender goes round the teammate instead of through (0.74 m off its line)
-CONTACT Defender boxes out the teammate: back to them, facing the rim, sitting into them at 0.50 m/s
-STANCE Sprint on at 3.59 m/s (top 7.0, off the ball)
-STANCE Plant: 103° change of direction at 3.59 m/s, feet down 80 ms, then braking 72 ms
-SHOT   At 5.8 m out the ball was 3.06 m high, coming down at 56° (rim height 3.05 m)
-RIM    Rim touch #1 at 7.53 m/s
-CONTACT Defender lets go of the box-out and goes for the ball
-MAKE   Rim in from 5.7 m, entry angle 56°, 0.11 m off centre at the rim, rim touches 1 | 22/40
-RULES  Two-pointer for you: +2. You 2, Defender 3
-STANCE Sprint off after 0.10 s, top 3.59 m/s, now 0.63 m/s
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 159° off its facing, turning to run
-DEFEND Plant: reversing at 3.75 m/s, feet down 80 ms
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 92° off its facing, turning to run
-DEFEND Squared up again 0.00 m from the guard spot
-DEFEND Hips open: 3.00 m from the guard spot, 112° off its facing, turning to run
-CONTACT The defender and the teammate meet: the defender (98 kg, strength 60, stance 0.75, up to 681 N) at -2.10 m/s in, the teammate (95 kg, strength 60, stance 0.75, up to 660 N) at 3.57 m/s in. They move together at -2.74 m/s toward the defender (set: 0.09 and 0.00)
-DEFEND Plant: reversing at 3.29 m/s, feet down 80 ms
-DEFEND Plant: reversing at 2.82 m/s, feet down 80 ms
-PASS   Shot first hit the floor 5.91 m away after 1.81 s
-BALL   Floor bounce #1: in 7.90 m/s, out 6.31 m/s
-DEFEND Plant: reversing at 3.44 m/s, feet down 80 ms
-DEFEND Plant: reversing at 2.67 m/s, feet down 80 ms
-DEFEND Body overlap push: 6.1 m/s kept to 2.1 m/s
-DEFEND Plant: reversing at 2.46 m/s, feet down 80 ms
-DEFEND Plant: reversing at 2.04 m/s, feet down 80 ms
-CONTACT The defender and the teammate part (one stepped off) after 567 ms: the defender gave 1.18 m
-BALL   Bounce peak 2.137 m (top of ball)
-DEFEND Squared up again 0.00 m from the guard spot
-BALL   Floor bounce #2: in 6.02 m/s, out 4.81 m/s
+BALL   Bounce peak 2.334 m (top of ball)
+BALL   Floor bounce #2: in 6.24 m/s, out 4.99 m/s
 PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
 RULES  Possession: defender on the ball, you defending. 1.98 m attacking (three 75, mid 75, close 75), 1.90 m defending (block 50)
 HANDLE free -> held (given the ball: check ball at the top)
-RULES  Check ball at the top for defender after the made basket at 4.8, 0.0. Shot clock 24, game clock 1:27. You 2, Defender 3
+RULES  Check ball at the top for defender after the made basket at 4.8, 0.0. Shot clock 24, game clock 1:34. You 6, Defender 6
 FOUL   Defender goes round the defender instead of through (NaN m off its line)
-BOT    Opponent: shoot 2.03 (ep 2.54, make 0.85, green 0.72, contest 0.00, plan 0.80, smothered 1.00, clock 0.00) over drive 1.71, attack 1.00 at 7.6 m, defender 6.9 m, shot clock 24.0
-BOT    Opponent: three from 7.6 m, holding 497 ms (green centre 480 ms)
+BOT    Opponent: shoot 2.90 (ep 2.42, make 0.81, green 0.63, contest 0.00, plan 1.20, smothered 1.00, clock 0.00) over drive 1.69, attack 1.00 at 7.6 m, defender 3.9 m, shot clock 24.0
+BOT    Opponent: three from 7.6 m, holding 481 ms (green centre 480 ms)
 STANCE Square: guarded from 1.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
 RULES  Closely guarded: the defender is 1.30 m away, 5 s count starts
 PLAYER Jump shot hop
@@ -2506,53 +2401,117 @@ SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt
 DEFEND Shot seen 1.30 m away: the controller decides the jump (Cross)
 DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.30 m, fingertips top out at 3.21 m; on its read (199 ms after the shot's motion started)
-SHOT   Stick mode: Jump shot, released 77 ms before the top of the jump, 0.39 s after take-off
-SHOT   Meter released at 85% (0.51 s), green 76-84%: LATE, 4 ms late, green 67% wide (three rating 75, contest 0.65)
-DEFEND Contest 0.65: hand 0.41 m from the release 100%, 7° off the line 100%, ball 0.19 m above the hand 90%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%
-SHOT   Chance (three from 7.6 m): open green 95%, deep: 0.1 m past 7.5 m -0.06, contest 0.65 -1.76, meter late (2% of the way to worst) -2.27 = 24% | roll 0.84: MISS, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
+SHOT   Stick mode: Jump shot, released 94 ms before the top of the jump, 0.37 s after take-off
+SHOT   Meter released at 82% (0.49 s), green 76-84%: GREEN, green 67% wide (three rating 75, contest 0.65)
+DEFEND Contest 0.65: hand 0.43 m from the release 100%, 7° off the line 100%, ball 0.18 m above the hand 90%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%
+SHOT   Chance (three from 7.6 m): open green 95%, deep: 0.1 m past 7.5 m -0.06, contest 0.65 -3.58 = 33% | roll 0.76: MISS, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
 HANDLE held -> free (shot)
-SHOT   Released 0.00 m from take-off spot, 1.03 m off the floor, drift 0.00 m/s
-SHOT   Shot from 7.4 m, aim +0.27 m long, +0.17 m side
-DEFEND Block check: ball leaves 3.37 m high, 0.76 m from the defender, who is in the air; fingertips peak 3.20 m. Closest pass 0.21 m clear of the hand, 17 ms after release at 3.48 m: no block
-SHOT   Shot from 3.37 m high: 9.14 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.6 m ahead
-BOT    Opponent: shot up from 7.6 m: gets back, moving in 357 ms
+SHOT   Released 0.00 m from take-off spot, 1.01 m off the floor, drift 0.00 m/s
+SHOT   Shot from 7.4 m, aim -0.00 m long, -0.21 m side
+DEFEND Block check: ball leaves 3.35 m high, 0.78 m from the defender, who is in the air; fingertips peak 3.20 m. Closest pass 0.22 m clear of the hand, 25 ms after release at 3.52 m: no block
+SHOT   Shot from 3.35 m high: 8.96 m/s at 49.0°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 7.4 m ahead
+BOT    Opponent: shot up from 7.6 m: gets back, moving in 400 ms
 DEFEND Landed
 DEFEND Hips open: 3.00 m from the guard spot, 180° off its facing, turning to run
 PLAYER Landed
 PLAYER Jump shot landing: recovering 296 ms (98% of a full jump, drift 0.00 m/s), speed back from 25%
 STANCE Jog: no longer guarded, facing where you move
 DEFEND Squared up again 0.00 m from the guard spot
-SHOT   Apex 5.71 m
-RIM    Rim touch #1 at 4.84 m/s
+SHOT   Apex 5.61 m
+RIM    Rim touch #1 at 8.06 m/s
 STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
 DEFEND Hips open: 3.00 m from the guard spot, 178° off its facing, turning to run
-BOARD  Off the glass at 3.80 m/s
-STANCE Sprint off after 0.57 s, top 7.00 m/s, now 7.00 m/s
-REACH  The defender reaches for a rebound: the ball is in reach in 300 ms, 2.41 m high
-STANCE Sprint on at 4.43 m/s (top 7.0, off the ball)
-REACH  You reach for a rebound: the ball is in reach in 300 ms, 2.04 m high
-BOT    Home bot (def): loose ball, goes for it, there in 0.20 s (opponent 0.30 s)
-BOT    Opponent (off): loose ball, goes for it, there in 0.30 s (opponent 0.20 s)
-STANCE Sprint off after 0.20 s, top 6.32 m/s, now 6.39 m/s
-RULES  You secured the loose ball 2.51 m high
-MISS   Off the rim and board from 7.4 m, closest 0.28 m from rim centre, rim touches 1, hit board (rebounded by the defender) | 22/41
+STANCE Sprint off after 0.58 s, top 7.00 m/s, now 7.00 m/s
+STANCE Sprint on at 4.73 m/s (top 7.0, off the ball)
+REACH  The defender reaches for a rebound: the ball is in reach in 300 ms, 2.16 m high
+STANCE Sprint off after 0.15 s, top 6.06 m/s, now 6.14 m/s
+STANCE Sprint on at 5.00 m/s (top 7.0, off the ball)
+STANCE Sprint off after 0.06 s, top 5.48 m/s, now 5.56 m/s
+STANCE Sprint on at 4.99 m/s (top 7.0, off the ball)
+BOT    Home bot (def): loose ball, goes for it, there in 0.30 s (opponent 0.40 s)
+BOT    Opponent (off): loose ball, goes for it, there in 0.40 s (opponent 0.30 s)
+STANCE Sprint off after 0.05 s, top 5.38 m/s, now 5.46 m/s
+STANCE Sprint on at 4.89 m/s (top 7.0, off the ball)
+STANCE Sprint off after 0.07 s, top 5.44 m/s, now 5.51 m/s
+STANCE Sprint on at 4.94 m/s (top 7.0, off the ball)
+REACH  The defender hands secured a rebound 2.18 m high, 300 ms after reaching
+RULES  You secured the loose ball 2.18 m high
+MISS   Off the rim from 7.4 m, closest 0.25 m from rim centre, rim touches 1 (rebounded by the defender) | 24/41
 RULES  Defensive rebound, you.
 RULES  You must clear the ball behind the arc before scoring
 RULES  Possession: you on the ball, defender defending. 1.90 m attacking (three 75, mid 75, close 75), 1.98 m defending (block 50)
 HANDLE free -> held (defensive rebound, play on)
 FOUL   Defender goes round you instead of through (NaN m off its line)
-BOT    Home bot: reset 2.00 (clear 1.00) over attack 1.20 at 2.0 m, defender 1.8 m, shot clock 24.0
-STANCE Square: guarded from 0.73 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
+BOT    Home bot: reset 2.00 (clear 1.00) over attack 1.20 at 1.5 m, defender 1.7 m, shot clock 24.0
+STANCE Sprint on at 5.50 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
 DEFEND Defender 2 helps: steps into the lane, leaving their player
-RULES  Closely guarded: the defender is 0.73 m away, 5 s count starts
-CONTACT You and the defender meet: you (95 kg, strength 60, stance 1.00, up to 880 N) at -0.43 m/s in, the defender (98 kg, strength 60, stance 1.00, up to 907 N) at 2.08 m/s in. They move together at -1.00 m/s toward you (set: 0.82 and 0.26)
-STANCE Protect on: turning 140° away from the defender 0.65 m away, ball on the left side, top speed 2.0 m/s
-CONTACT Post-up: the defender plays you chest to back, holding at 0.30 m/s
+RULES  Closely guarded: the defender is 0.75 m away, 5 s count starts
+STANCE Sprint off after 0.05 s, top 5.50 m/s, now 3.50 m/s
+STANCE Square: guarded from 0.75 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+STANCE Sprint on at 1.36 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+STANCE Sprint off after 0.01 s, top 1.36 m/s, now 1.67 m/s
+STANCE Protect on: turning 140° away from the defender 0.65 m away, ball on the right side, top speed 2.0 m/s
 HANDLE held -> dribble (started moving)
-DEFEND Body overlap push: 1.1 m/s kept to 0.2 m/s
-STANCE Hips open: stick 152° off the basket for 0.30 s, turning to run
+CONTACT Post-up: the defender plays you chest to back, holding at 0.30 m/s
+PLAYER Blocked by wall at 1.27 m/s
+DEFEND Hips open: 3.00 m from the guard spot, 61° off its facing, turning to run
+DEFEND Body overlap push: 6.2 m/s kept to 2.6 m/s
+CONTACT You and the defender meet: you (95 kg, strength 60, stance 1.00, up to 880 N) at -0.10 m/s in, the defender (98 kg, strength 60, stance 0.75, up to 681 N) at 0.16 m/s in. They move together at -0.12 m/s toward you (set: 0.70 and 0.14)
+STANCE Hips open: stick 138° off the basket for 0.30 s, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 142° off its facing, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 61° off its facing, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 85° off its facing, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+CONTACT Post-up over
+DEFEND Hips open: 3.00 m from the guard spot, 75° off its facing, turning to run
+STANCE Hips square again: sprinting
+STANCE Protect off after 1.06 s
+STANCE Sprint on at 1.80 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+DEFEND Squared up again 0.00 m from the guard spot
+STANCE Sprint off after 0.48 s, top 6.30 m/s, now 6.30 m/s
+STANCE Square: guarded from 2.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+MOVE   crossover (moving left of your facing for 108 ms, across in front (75° from your facing)) from the right hand, starts when the ball comes back up, speed x0.90
+STANCE Hips open: stick 167° off the basket for 0.30 s, turning to run
+STANCE Jog: hips open, facing where you move
+RULES  Ball cleared behind the arc
+STANCE Squared up again: stick let go
+STANCE Square: guarded from 1.61 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the left hand, low
+BOT    Home bot: pass 1.33 (open 1.00, tight 0.00, late 0.00, called 0.00, share 0.58) over attack 1.00, drive 0.52 at 7.0 m, defender 2.4 m, shot clock 21.6
+BOT    Home bot: passes to the teammate and cuts
+PASS   Passing to teammate: intent continue, they move 0.00 m during the 0.50 s flight, meeting point 6.4 m away
+HANDLE dribble -> free (chest pass)
+MOVE   crossover cut short: free
+PASS   Chest pass from 1.20 m high: 13.00 m/s at 10.4°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
+STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
+DEFEND Hips open: 3.00 m from the guard spot, 91° off its facing, turning to run
+DEFEND Plant: reversing at 4.15 m/s, feet down 80 ms
+STANCE Sprint off after 0.11 s, top 3.80 m/s, now 4.12 m/s
+STANCE Plant: 151° change of direction at 4.12 m/s, feet down 80 ms, then braking 82 ms
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 165° off its facing, turning to run
+DEFEND Squared up again 0.00 m from the guard spot
+DEFEND Hips open: 3.00 m from the guard spot, 167° off its facing, turning to run
+DEFEND Plant: reversing at 4.38 m/s, feet down 80 ms
+PLAYER Size: 1.98 m tall, 2.06 m wingspan, standing reach 2.62 m
+HANDLE free -> held (teammate caught it at 11.36 m/s, 1.29 m high, intent continue, 0.62 m from body)
+STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+STANCE Sprint off after 0.05 s, top 1.58 m/s, now 1.90 m/s
+STANCE Square: guarded from 2.71 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+HANDLE held -> dribble (started moving)
+FOUL   Defender goes round you instead of through (0.53 m off its line)
+DEFEND Hips open: 3.00 m from the guard spot, 150° off its facing, turning to run
+DEFEND Plant: reversing at 5.47 m/s, feet down 80 ms
+DEFEND Plant: reversing at 2.97 m/s, feet down 80 ms
+BOT    Teammate bot: drive 1.82 (finish 1.88, lane 1.00, far 0.06, tight 0.00, commit 0.00, plan 0.00) over pass 1.47, shoot 1.00 at 4.6 m, defender 1.6 m, shot clock 20.4
+STANCE Sprint on at 4.05 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+STANCE Sprint off after 0.14 s, top 5.72 m/s, now 5.80 m/s
+STANCE Square: guarded from 1.13 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
 MENU   Players: 1v1 with the teammate
 RULES  Free play: no rules, clocks or possessions
+HANDLE held -> free (teammate left the floor)
 RULES  New game, half court: 10 min, shot clock 24 s, teammate off, defender on. You have the ball first.
 HANDLE free -> held (given the ball: check ball at the top)
 RULES  Check ball at the top for you after the opening possession at 4.8, 0.0. Shot clock 24, game clock 10:00. You 0, Defender 0

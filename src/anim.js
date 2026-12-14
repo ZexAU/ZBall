@@ -407,7 +407,7 @@ function animStep(who, d, dt) {
   // THE SHOOTING ARM (a shot, before and after the release): the elbow sits under the ball and points at the basket, then extends
   // and the wrist snaps; the guide hand stays on the side of the ball until it leaves, then relaxes. The follow-through hand
   // is held until the shooter lands (the gooseneck).
-  P0.poleL = P0.poleR = null; P0.wflexL = P0.wflexR = null;
+  P0.poleL = P0.poleR = null; P0.wflexL = P0.wflexR = null; P0.whandL = P0.whandR = null; P0.headPitch = 0;
   if (shp) {
     const bs = d.hand > 0 ? -1 : 1, r = P.ballRadius + 0.02;
     // the guide hand: on the inner side of the ball until it leaves; after the release it stays where it was, comes off to its own side and
@@ -444,7 +444,35 @@ function animStep(who, d, dt) {
   P0.footL = fL; P0.footR = fR;
   const knee = (f, side) => v3(f.x + side * 0.02 * H, 0.28 * H, f.z + 0.3 * H);   // knees point forward, a little out
   P0.kneeL = knee(fL, 1); P0.kneeR = knee(fR, -1);
+  animShotRef(S, P0, d, H);
   P0.gait = gait;
+}
+
+/* THE JUMP SHOT FROM MOTION CAPTURE (src/shotpose.js, src/shotref.js, docs/mocap-pipeline.md). From the take-off to the end of the clip the
+   body is posed from the reference: hips, torso, head, legs, the guide arm and every elbow and wrist come from the capture, on a clock that
+   lines the capture's take-off, release and landing up with the game's (the release point and time are the game's). The shooting hand
+   rides the ball, whose path before the release follows the capture's hand (shotPath, src/shooting.js). Blended in over the first 0.06 s
+   of the jump and out over the last 0.2 s of the clip. Set shots and free throws (on the floor) keep their own code above. */
+function animShotRef(S, P0, d, H) {
+  const shp = d.shot;
+  if (!shp) { S.jref = null; return; }
+  if (S.shotAir && !S.jref) S.jref = { rem0: 0 };
+  const jr = S.jref; if (!jr) return;
+  const tm = shotClockMap(shp.uc, shp.rel, shp.rel >= 0 && ctl.lastRelease ? shotRem0(ctl.lastRelease) : 0);
+  if (tm >= SHOT_M.end - 1e-6 && shp.rel >= 0) { S.jref = null; return; }
+  const w = animSmooth(0, 0.06, S.airT) * (1 - animSmooth(SHOT_M.end - 0.2, SHOT_M.end, tm));
+  if (w <= 0) return;
+  const R = shotRig(shotRefJ(tm, d.hand < 0), H), L3 = (a, b) => v3(animLerp(a.x, b.x, w), animLerp(a.y, b.y, w), animLerp(a.z, b.z, w));
+  P0.pelvis = L3(P0.pelvis, R.pelvis);
+  P0.torsoPitch = animLerp(P0.torsoPitch, R.torsoPitch, w); P0.torsoRoll = animLerp(P0.torsoRoll, R.torsoRoll, w); P0.torsoYaw = animLerp(P0.torsoYaw, R.torsoYaw, w); P0.hipYaw = animLerp(P0.hipYaw, 0, w);
+  P0.headPitch = R.headPitch * w;
+  for (const s of ['L', 'R']) {
+    P0['foot' + s] = L3(P0['foot' + s], R['foot' + s]); P0['knee' + s] = L3(P0['knee' + s], R['knee' + s]);
+    P0['hand' + s] = L3(P0['hand' + s], R['hand' + s]); P0['handW' + s] = 1;
+    P0['pole' + s] = P0['pole' + s] ? L3(P0['pole' + s], R['pole' + s]) : R['pole' + s];
+    P0['wflex' + s] = P0['wflex' + s] != null ? animLerp(P0['wflex' + s], R['wflex' + s], w) : R['wflex' + s] * w;
+    if (w >= 0.5) P0['whand' + s] = R['whand' + s];   // the capture's hand direction (the blend-in and out use the hinge above)
+  }
 }
 
 /* ============================================================
