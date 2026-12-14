@@ -102,9 +102,17 @@ function animDrive(who, a) {
   let raised = null;
   if (up) { const arm = defArmAt(o.x, o.y, o.z, yaw), L = Math.hypot(arm.b.x - arm.a.x, arm.b.y - arm.a.y, arm.b.z - arm.a.z) || 1, k = 0.1 / L;
     raised = v3(arm.b.x - (arm.b.x - arm.a.x) * k, arm.b.y - (arm.b.y - arm.a.y) * k, arm.b.z - (arm.b.z - arm.a.z) * k); }   // wrist a hand-length below the fingertips
-  return { o, yaw, vx: def.vx, vz: def.vz, vy: def.vy, grounded: def.grounded, H: P.defHeight, crouch: def.stance === 'open' ? 0 : 1, slideMax: defSlideShare() * P.defSpeed + 0.3, open: def.stance === 'open',
+  return { o, yaw, vx: def.vx, vz: def.vz, vy: def.vy, grounded: def.grounded, H: P.defHeight, crouch: def.stance === 'open' ? 0 : defCrouch(o), slideMax: defSlideShare() * P.defSpeed + 0.3, open: def.stance === 'open',
     sprint: def.stance === 'open' && Math.hypot(def.vx, def.vz) > P.jogSpeed, planted: (def.plantT || 0) > 0, shotDip: false, ball: null, hand: 1,
     ballHand: null, raised, defending: true };
+}
+
+// How deep the on-ball defender sits. Guarding a handler close by, the full stance; in 2v2, with the handler more than a few
+// metres off (the other team has swung the ball away), an upright athletic stance. Visual only.
+function defCrouch(o) {
+  if (typeof twoOn !== 'function' || !twoOn()) return 1;
+  const a = playerBody.translation(), d = Math.hypot(a.x - o.x, a.z - o.z);
+  return animLerp(1, 0.4, animSmooth(P.stanceRange + 0.5, P.stanceRange + 2.5, d));
 }
 
 function animStep(who, d, dt) {
