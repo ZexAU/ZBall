@@ -136,16 +136,18 @@ function rulesShotEnd(t, made, why) {
   rulesSay((r.tip ? 'Basket (ball went in off ' + (r.who || 'a loose ball') + ')' : (r.three ? 'Three-pointer' : 'Two-pointer')) + ' for ' + TEAM_NAME[scorer].toLowerCase() + ': +' + pts + '. ' + scoreText(), '+' + pts + '  ' + rules.box.home.pts + ' : ' + rules.box.away.pts);
   if (andOne) { b.andOne++; return rulesShootingFts(1, 'an and-one'); }
   // after a make the other team takes it out: under that basket in full court, a check at the top in half court
-  rulesDead(other(scorer), 'the made basket', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 });
+  rulesDead(other(scorer), 'the made basket', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 }, true);
 }
 
-// The ball becomes dead: possession goes to `team`, and play restarts at `spot` after P.deadBall seconds.
+// The ball becomes dead: possession goes to `team`, and play restarts at `spot` after P.deadBall seconds (after a made
+// basket P.makePause if longer, so the moment can land; both clocks stay stopped while the ball is dead).
 // spot: 'check' (half court: top of the key), or a floor point to inbound from.
-function rulesDead(team, why, spot) {
+function rulesDead(team, why, spot, made) {
+  const pause = made ? Math.max(P.deadBall, P.makePause) : P.deadBall;
   if (rules.phase === 'over') return;
   rules.phase = 'dead'; rules.horn = false; rules.foulShot = null; rules.closeT = 0;
-  rules.restart = { at: simTime + P.deadBall, team, why, spot };
-  ctl.cooldown = Math.max(ctl.cooldown, P.deadBall + 0.2); mate.cooldown = Math.max(mate.cooldown, P.deadBall + 0.2);   // nobody picks up a dead ball
+  rules.restart = { at: simTime + pause, team, why, spot };
+  ctl.cooldown = Math.max(ctl.cooldown, pause + 0.2); mate.cooldown = Math.max(mate.cooldown, pause + 0.2);   // nobody picks up a dead ball
 }
 // TRAVELLING (src/player.js): came down from a jump still holding a ball held at the take-off
 function rulesTravel(why) { if (rules.on && rules.phase === 'live' && P.deadDribble) rulesViolation('travelling', why); }
@@ -418,7 +420,7 @@ function rulesFtEnd(t, made) {
   if (F.left > 0) { rules.phase = 'ft'; rules.restart = { at: simTime + P.deadBall, ft: true }; ctl.cooldown = Math.max(ctl.cooldown, P.deadBall + 0.2); return; }
   rules.ft = null;
   const H = attacks(F.team);
-  if (made) { rules.phase = 'live'; return rulesDead(other(F.team), 'the made free throw', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 }); }
+  if (made) { rules.phase = 'live'; return rulesDead(other(F.team), 'the made free throw', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 }, true); }
   if (!F.live) { rules.phase = 'live'; return rulesDead(other(F.team), 'a last free throw that missed the rim', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 }); }
   // missed off the rim: already live, a rebound like any missed shot
 }

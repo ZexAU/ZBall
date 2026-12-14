@@ -129,12 +129,12 @@ const SKEL_JOINTS = ['shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL
 /* DRAWING: one set of meshes per figure. Bones are a unit cylinder stretched between two joints. */
 const SKEL_BONE_GEO = new THREE.CylinderGeometry(1, 1, 1, 8), SKEL_JOINT_GEO = new THREE.SphereGeometry(1, 12, 8);
 const _up = new THREE.Vector3(0, 1, 0), _dir = new THREE.Vector3();
-function skelRig(color) {
+function skelRig(color, headColor) {
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.5 }), jmat = new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 });
   const g = new THREE.Group(); scene.add(g);
   const bones = SKEL_BONES.map(() => { const m = new THREE.Mesh(SKEL_BONE_GEO, mat); m.castShadow = true; g.add(m); return m; });
   const joints = SKEL_JOINTS.map(() => { const m = new THREE.Mesh(SKEL_JOINT_GEO, jmat); m.castShadow = true; g.add(m); return m; });
-  const head = new THREE.Mesh(SKEL_JOINT_GEO, mat); head.castShadow = true; g.add(head);
+  const head = new THREE.Mesh(SKEL_JOINT_GEO, new THREE.MeshStandardMaterial({ color: headColor || color, roughness: 0.5 })); head.castShadow = true; g.add(head);
   const nose = new THREE.Mesh(SKEL_JOINT_GEO, jmat); g.add(nose);
   return { g, bones, joints, head, nose, gait: 0, last: null };
 }
@@ -156,7 +156,7 @@ function skelGait(rig, x, z, H) {
   rig.last = { x, z };
 }
 
-let skel = { you: skelRig('#2f5bd3'), mate: skelRig('#3fb0e0'), def: skelRig('#d8432e') };   // src/players.js binds this to the players of the current matchup
+let skel = { you: skelRig(TEAM_BODY.home, HEAD_SHADE.home[0]), mate: skelRig(TEAM_BODY.home, HEAD_SHADE.home[1]), def: skelRig(TEAM_BODY.away, HEAD_SHADE.away[0]) };   // src/players.js binds this to the players of the current matchup
 // every capsule: each player's for offence, for defence and off the ball (src/players.js)
 const SKEL_CAPSULES = () => [
   ...(typeof players !== 'undefined' ? players.flatMap(p => [p.o.mesh, p.d.mesh].filter(Boolean)) : [{ body, nose }, { defMat, defBodyMesh, defNose }])

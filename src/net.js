@@ -13,7 +13,7 @@
 // WHO HAS THE BALL. The full ball handler is the player body (pl: dribble, shoot, pass, finish); the teammate body
 // only moves, catches and passes. So when the teammate catches the ball online, the two bodies swap places (netSwap):
 // whoever caught it is put on the player body with the ball, and the other human takes the teammate body where the
-// passer stood. Colours swap with them, so each of you keeps your colour (host dark blue, friend light blue).
+// passer stood. Colours swap with them, so each of you keeps your colour (host dark head, friend light head, both blue).
 // net.handler says who is on the player body; the host routes the two pads to match (netPad).
 //
 // TEAMMATES OR OPPONENTS (net.mode, the host's pick in the online panel). 'team': the friend is your teammate, as
@@ -57,7 +57,7 @@ function netRemote() {
   const r = net.remote; if (!r) return null;
   return performance.now() - net.remoteAt > NET_STALE ? { ...r, x: 0, z: 0, m: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } } : r;
 }
-const NET_COL = { host: '#2f5bd3', guest: '#3fb0e0' };
+const NET_COL = { host: HEAD_SHADE.home[0], guest: HEAD_SHADE.home[1] };   // both on the blue team: told apart by the head shade only
 // The guest plays only their own player: no tuning panel, game menu, mouse throws or admin keys (drop test, test poke,
 // arrows). Camera keys, the log and the online panel stay. The host keeps everything.
 const netIsGuest = () => net.role === 'guest';
@@ -197,8 +197,8 @@ function netSwap() {
 // colours follow the humans: the host's colour on whichever body the host plays
 function netColours() {
   const a = NET_COL[net.handler], b = NET_COL[net.handler === 'host' ? 'guest' : 'host'];
-  body.material.color.set(a); skel.you.bones[0].material.color.set(a);
-  mateGroup.children[0].material.color.set(b); skel.mate.bones[0].material.color.set(b);
+  player.userData.headMat.color.set(a); skel.you.head.material.color.set(a);
+  mateGroup.userData.headMat.color.set(b); skel.mate.head.material.color.set(b);
 }
 // back to the normal game (you on the player body) when the friend leaves
 function netSwapHome() { if (net.handler === 'guest') { if (net.role === 'host') netSwap(); else { net.handler = 'host'; netColours(); } } }

@@ -19,7 +19,7 @@
 
 // A player. o: their state while on offence (the names ctxBind points at), d: while defending.
 function makePlayer(o) {
-  const p = Object.assign({ id: 'p', team: 'home', name: 'Player', colour: '#888888', ctrl: 'ai', bot: null, botDefends: false, kit: { off: {}, def: {} }, role: null, reach: null }, o);
+  const p = Object.assign({ id: 'p', team: 'home', name: 'Player', colour: '#888888', head: null, ctrl: 'ai', bot: null, botDefends: false, kit: { off: {}, def: {} }, role: null, reach: null }, o);
   p.o = Object.assign({ pl: newPl(), ctl: newCtl(), stance: newStance(), stickShot: newStickShot(), handleInput: {}, frameInput: { x: 0, y: 0, sprint: false, protect: false },
     pdef: newPdef(), lastPassTap: -1e9, ...newInterp() }, o.o || {});
   p.d = Object.assign({ def: newDef(), fouls: newFouls() }, o.d || {});
@@ -28,32 +28,32 @@ function makePlayer(o) {
 
 // HOME 1 is you: the body, meshes and state the files above made first. AWAY 1 is the defender's team's player: the
 // defender's body and meshes, plus a ball handler's set in its colour.
-const H1 = makePlayer({ id: 'home1', team: 'home', name: 'You', colour: '#2f5bd3', ctrl: 'pad',
+const H1 = makePlayer({ id: 'home1', team: 'home', name: 'You', ...kitOf('home', 1), ctrl: 'pad',
   body: playerBody, col: playerCol, cc, ph: plPH, feet: PLFEET, skel: skel.you, anim: ANIM.player,
   o: { pl, ctl, stance, stickShot, handleInput, frameInput, pdef, lastPassTap, prev, cur, mesh: { player, body, nose, ring, pointer, handMesh, plArm } } });
-H1.d.mesh = defMeshes(H1.colour, handMesh.material);
+H1.d.mesh = defMeshes(H1.colour, handMesh.material, H1.head);
 H1.d.def.on = true;
-const A1 = makePlayer({ id: 'away1', team: 'away', name: 'Defender', colour: '#d8432e', ctrl: 'bot', bot: oppBot,
+const A1 = makePlayer({ id: 'away1', team: 'away', name: 'Defender', ...kitOf('away', 1), ctrl: 'bot', bot: oppBot,
   body: defBody, col: defCol, cc: defCC, ph: PH, feet: FEET, skel: skel.def, anim: ANIM.def,
   d: { def, fouls, mesh: { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } } });
 // A ball handler's mesh set in a player's colour (hidden until they attack).
-function attMeshes(colour) {
-  const m = plMeshes(colour, handMesh.material), plArm = makePlArm(m.body.material);
+function attMeshes(colour, head) {
+  const m = plMeshes(colour, handMesh.material, head), plArm = makePlArm(m.body.material);
   plArm.castShadow = true; plArm.visible = false; scene.add(plArm);
   m.player.visible = m.ring.visible = m.pointer.visible = m.handMesh.visible = false;
   return { ...m, plArm };
 }
-A1.o.mesh = attMeshes(A1.colour);
+A1.o.mesh = attMeshes(A1.colour, A1.head);
 // HOME 2 is the teammate: the off-ball body, meshes and state teammate.js made first (role 'off', src/teammate.js runs
 // it while their team has the ball and someone else is on it).
-const H2 = makePlayer({ id: 'home2', team: 'home', name: 'Teammate', colour: '#3fb0e0', ctrl: 'ai',
+const H2 = makePlayer({ id: 'home2', team: 'home', name: 'Teammate', ...kitOf('home', 2), ctrl: 'ai',
   body: mateBody, col: mateCol, cc: mateCC, ph: PH, feet: FEET, skel: skel.mate, anim: ANIM.mate, role: 'off' });
 H2.f = { mate, mesh: { mateGroup, mateRing, mateHand } };
 // 2v2 (P.teamSize 2): the teammate is a full player too, and AWAY 2 joins red. Every player can then play any role:
 // 'att' (on the ball), 'dfn' (guarding the ball), 'off' (their team has it, someone else is on it: teammate.js runs
 // them) and 'help' (guarding the off-ball attacker: src/help.js). Meshes for every role, made now and hidden.
 function hideMeshes(o) { for (const k in o) if (o[k] && o[k].isObject3D) o[k].visible = false; }
-function offMeshes(colour) { const m = mateMeshes(colour, handMesh.material); hideMeshes(m); return m; }
+function offMeshes(colour, head) { const m = mateMeshes(colour, handMesh.material, head); hideMeshes(m); return m; }
 // The collider comes the first time the player steps on the floor (playerShow): even a disabled collider in the world
 // changes the order Rapier meets the others in, and 1v1 must play exactly as it did before 2v2 existed.
 function playerBodyAt(x, z) {
@@ -64,17 +64,17 @@ function playerColMake(p) {
   if (!p.col) p.col = world.createCollider(RAPIER.ColliderDesc.capsule(p.ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), p.body);
   return p.col;
 }
-H2.o.mesh = attMeshes(H2.colour);
-H2.d.mesh = defMeshes(H2.colour, handMesh.material); hideMeshes(H2.d.mesh);
+H2.o.mesh = attMeshes(H2.colour, H2.head);
+H2.d.mesh = defMeshes(H2.colour, handMesh.material, H2.head); hideMeshes(H2.d.mesh);
 H2.bot = new Bot({ name: 'Teammate bot' }); H2.botDefends = true; H2.d.def.on = true;
-const A2 = makePlayer({ id: 'away2', team: 'away', name: 'Defender 2', colour: '#f08c3a', ctrl: 'bot', bot: new Bot({ name: 'Away bot 2' }), botDefends: true,
-  ...playerBodyAt(8, -4), skel: skelRig('#f08c3a'), anim: animNewState(), role: 'help' });
+const A2 = makePlayer({ id: 'away2', team: 'away', name: 'Defender 2', ...kitOf('away', 2), ctrl: 'bot', bot: new Bot({ name: 'Away bot 2' }), botDefends: true,
+  ...playerBodyAt(8, -4), skel: skelRig(TEAM_BODY.away, HEAD_SHADE.away[1]), anim: animNewState(), role: 'help' });
 A2.skel.g.visible = false;
-A2.o.mesh = attMeshes(A2.colour);
-A2.d.mesh = defMeshes(A2.colour, handMesh.material); hideMeshes(A2.d.mesh);
-A2.f = { mate: newMate(8, -4), mesh: offMeshes(A2.colour) }; A2.d.def.on = true;
-H1.f = { mate: newMate(), mesh: offMeshes(H1.colour) };
-A1.f = { mate: newMate(), mesh: offMeshes(A1.colour) };
+A2.o.mesh = attMeshes(A2.colour, A2.head);
+A2.d.mesh = defMeshes(A2.colour, handMesh.material, A2.head); hideMeshes(A2.d.mesh);
+A2.f = { mate: newMate(8, -4), mesh: offMeshes(A2.colour, A2.head) }; A2.d.def.on = true;
+H1.f = { mate: newMate(), mesh: offMeshes(H1.colour, H1.head) };
+A1.f = { mate: newMate(), mesh: offMeshes(A1.colour, A1.head) };
 const players = [H1, A1, H2, A2];
 for (const p of players) p.h = { x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, yaw: 0, pyaw: 0 };   // their state while helping (src/help.js)
 // The opponent each player guards, and their teammate.

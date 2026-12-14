@@ -92,6 +92,11 @@ function animDrive(who, a) {
       crouch: 0, sprint: false, planted: false, shotDip: false, ball: has ? 'held' : null, hand: 1,
       ballHand: has || mate.receiving ? v3(mateHand.position.x, mateHand.position.y, mateHand.position.z) : null };
   }
+  if (who === 'help') {   // 2v2: the help defender, guarding the off-ball attacker. A light athletic stance, not the on-ball defender's deep one.
+    const h = CTX.help.h;
+    return { o: v3(h.x, 0, h.z), yaw: h.yaw, vx: h.vx, vz: h.vz, vy: 0, grounded: true, H: PL_REF.h, slideMax: 0, open: true,
+      crouch: 0.4, sprint: false, planted: false, shotDip: false, ball: null, hand: 1, ballHand: null, defending: false };
+  }
   // defender
   const up = defArmUp(), o = v3(defGroup.position.x, defGroup.position.y, defGroup.position.z), yaw = defGroup.rotation.y;
   let raised = null;
@@ -326,6 +331,7 @@ function updateAnim(dt) {
     animStep(who, d, dt);
     animDrawPreview(who, d);
   }
+  if (typeof twoOn === 'function' && twoOn() && CTX.help) { ANIM.help = CTX.help.anim; animStep('help', animDrive('help'), dt); }
 }
 
 // Tuning panel: its own folder, saved under its own key (see the note at the top).
