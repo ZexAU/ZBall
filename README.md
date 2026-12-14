@@ -93,9 +93,9 @@ costCurve`, so the first 25 points are free and every point costs more than the 
 rating is worth in play, measured by `node tools/rating-value.js` (points per possession and margin per possession
 in half-court bot games when one rating moves), so a three-point point costs more than a free-throw point. Height
 and wingspan are priced on the same scale (1.75 m free, 2.25 m at 99; wingspan by how much longer than your height
-it is), and the taller you are the more athleticism costs (`costBodyTrade`). With the **Build cap** on (99 overall,
-`buildCap`), the menu refuses a change that would take the overall past the cap; lowering always works. A preset over
-the cap is a special (Unicorn): you can pick it and lower it, not raise it. Build cap: No cap lifts it for practice.
+it is), and the taller you are the more athleticism costs (`costBodyTrade`). The **build cap** (99 overall,
+`buildCap`) is soft for your own player: the menu lets you raise ratings past it and shows the overall as over the cap.
+A preset over the cap is a special (Unicorn). Bots and presets are still built to the cap.
 Every price is a slider in the panel's Build budget folder. To add a rating, add it to `RATINGS` and a category in
 `RATING_CATS`, a weight in `DEFAULTS`, and a row through `ratingRow()` in `src/menu.js`.
 

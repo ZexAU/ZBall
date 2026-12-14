@@ -10,9 +10,9 @@
 // so points under `costFree` are free and each point costs more than the one before. The weights come from what each
 // rating is worth in play: points per possession gained, measured in the headless sim (tools/rating-value.js), so a
 // three-point point costs more than a free-throw point. Taller bodies pay more for athleticism (costBodyTrade).
-// All of it is tunable in the panel (Build budget). With the cap on (buildCap), the game menu will not raise a rating
-// past the cap; lowering is always allowed. A preset over the cap (Unicorn) is a special: you can pick it, but not
-// raise anything on it.
+// All of it is tunable in the panel (Build budget). buildCap is a soft cap for your own player: the game menu lets you raise
+// ratings past it (the overall shows as over the cap), and a preset over it (Unicorn) is a special. Nothing else gets that
+// freedom: bots and presets are built to the cap. buildCap 0 = no cap line at all.
 //
 // ADDING A RATING: add it to RATINGS (key or get/set, a weight key in DEFAULTS), list it in a category's subs, and give
 // it a row in the game menu's Player tab through ratingRow() (src/menu.js). It is priced from then on.
@@ -71,17 +71,10 @@ function buildOverall() {
 }
 const buildCapOn = () => P.buildCap > 0;
 const buildOverCap = () => buildCapOn() && buildOverall().exact > P.buildCap + 0.5;
-// Change a build value through fn (any change: a rating, height, a preset). With the cap on, a change that raises the
-// overall above the cap is undone and refused; returns false then. Lowering is always allowed, even over the cap.
+// Change a build value through fn (any change: a rating, height, a preset). The cap is soft for the player's own build:
+// the change always goes through, and the overall shows as over the cap (buildOverCap).
 function buildTry(fn) {
-  const before = pickBuild(), was = buildOverall().exact;
   fn();
-  const now = buildOverall().exact;
-  if (buildCapOn() && now > was + 1e-9 && now > P.buildCap + 0.5) {
-    Object.assign(P, before);
-    if (typeof applyPlayerSize === 'function') applyPlayerSize();
-    return false;
-  }
   return true;
 }
 const pickBuild = () => Object.fromEntries(BUILD_KEYS.map(k => [k, P[k]]));

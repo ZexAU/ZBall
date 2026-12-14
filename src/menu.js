@@ -44,8 +44,8 @@ const bodyPushText = (kg, s) => 'Most push when set: ' + Math.round(kg * P.gravi
 const jumpCm = v => Math.round(v * v / (2 * P.gravity) * 100);
 const ratingDesc = (range, k) => 'Your shooting rating ' + range + '. 75 is competent: an open green goes in ' + Math.round(P.greenOpen * 100) + '%. Higher also widens your green. Now ' + P[k] + '.';
 
-// RATINGS IN THE MENU: one row per rating, priced against the cap. Each change goes through buildTry (src/ratings.js),
-// which refuses one that would take the overall over the cap.
+// RATINGS IN THE MENU: one row per rating, priced against the cap. The cap is soft for your own player (buildTry in src/ratings.js
+// never refuses), so an over-cap overall just shows as over.
 const RATING_DESC = {
   three: () => ratingDesc('behind the three-point line', 'rateThree'),
   mid: () => ratingDesc('from ' + P.closeRange + ' m to the three-point line', 'rateMid'),
@@ -65,9 +65,10 @@ const RATING_DESC = {
   vertical: () => 'How high you jump: ' + jumpCm(P.jumpSpeed) + ' cm. Jump shots rise with it, so a higher release is harder to block.',
 };
 function buildChange(id, fn) {
-  if (buildTry(fn)) { if (id === 'height' || id === 'wingspan') applyPlayerSize(); if (id === 'block' || id === 'perim') syncBlock(); menuSync(); return; }
-  toast('Over the ' + P.buildCap + ' overall cap: lower another rating first');
-  log('MENU', RATINGS[id].label + ': not raised, the build would go over the ' + P.buildCap + ' overall cap (now ' + buildOverall().overall + ')');
+  buildTry(fn);
+  if (id === 'height' || id === 'wingspan') applyPlayerSize();
+  if (id === 'block' || id === 'perim') syncBlock();
+  menuSync();
 }
 // what a rating costs now, and what one more step of it (a point, a cm, a kg) would add to the overall (height also
 // changes what athleticism costs, so the step is priced on the whole build)
@@ -119,12 +120,10 @@ const MENU_ROWS = [
   { tab: 'Player' },
   { section: 'Build' },
   { label: 'Player build', get: playerPresetNow, opts: Object.entries(PLAYER_PRESETS).map(([k, b]) => [k, b.label + (presetOverall(k) > DEFAULTS.buildCap ? ' (special)' : '')]), set: applyPlayerPreset, logs: true,
-    desc: () => { const k = playerPresetNow(), o = buildOverall().overall, special = buildCapOn() && o > P.buildCap ? ' A special: over the ' + P.buildCap + ' cap, so you can lower ratings on it but not raise them.' : '';
+    desc: () => { const k = playerPresetNow(), o = buildOverall().overall, special = buildCapOn() && o > P.buildCap ? ' A special: over the ' + P.buildCap + ' cap.' : '';
       return (({ balanced: 'Competent everywhere, average athlete.', shooter: 'Elite from three and mid-range, ordinary at the rim, light and easy to move.', slasher: 'Fast and bouncy, finishes at the rim, shaky from deep.', big: 'Heavy and strong: wins box-outs, backs defenders down and protects the rim. Slower, little range.', unicorn: 'Big-man finishing with a guard\'s shooting touch and speed.' })[k] || 'Custom: your own mix from the ratings below.') + ' Overall ' + o + '.' + special; } },
   { label: 'Overall', show: () => overallText(), fill: () => Math.min(1, buildOverall().exact / (P.buildCap || 99)), warn: () => buildOverCap(),
-    desc: () => 'What your ratings cost. Each rating costs more the higher it goes, and ratings that win more games cost more (a three-point point costs more than a free-throw point). ' + (buildCapOn() ? (buildOverCap() ? 'Over the cap: a special. Lower ratings to get under it.' : Math.max(0, Math.floor(buildRoom())) + ' left to spend.') : 'No cap: anything goes.') },
-  { label: 'Build cap', get: () => buildCapOn(), opts: [[true, DEFAULTS.buildCap + ' overall'], [false, 'No cap']], set: v => { P.buildCap = v ? DEFAULTS.buildCap : 0; menuSync(); },
-    desc: () => buildCapOn() ? 'Ratings stop rising once the build costs ' + P.buildCap + ' overall. Presets over it (like Unicorn) are specials.' : 'No cap: raise anything, for practice and testing.' },
+    desc: () => 'What your ratings cost. Each rating costs more the higher it goes, and ratings that win more games cost more (a three-point point costs more than a free-throw point). ' + (buildCapOn() ? (buildOverCap() ? 'Over the ' + P.buildCap + ' cap: fine for your own player (a special), but bots and fair play stay under it.' : Math.max(0, Math.floor(buildRoom())) + ' left to spend.') : 'No cap: anything goes.') },
   { section: 'Ratings' },
   ...categoryRows(),
   { tab: 'Opponent' },
