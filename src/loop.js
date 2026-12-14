@@ -16,6 +16,7 @@ function stepPhysics(dt) {
   defBallContact();
   mateBallContact();
   ballFloorEffects(dt);
+  stepFouls();
   stepRules(dt);
 }
 

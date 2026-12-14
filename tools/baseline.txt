@@ -57,34 +57,42 @@ controller walk ball 11.504785,0.816769,-1.419816 player 11.010559,0.969743,-1.2
 controller stick shot ball 11.330951,1.199255,-1.021221 player 11.024905,0.969451,-1.309002 ctl held score 10/14 mate 5.50508,-1.70050
 controller chest pass ball 8.332234,0.367598,8.665560 player 11.024905,0.969451,-1.309002 ctl free score 10/14 mate 2.04684,-4.58821
 controller double tap recall ball 11.331545,1.199450,-1.022000 player 11.024905,0.969451,-1.309002 ctl held score 10/14 mate 2.14759,-2.60205
-half court check ball ball 5.243500,1.199451,0.000000 player 4.823500,0.969451,0.000000 ctl held score 10/14 mate 0.00000,-8.90000 def 6.123500,0.970000,0.000000 rules half live poss home shot 24.000 game 120.000 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
-rules: shot from the top ball 11.023992,1.199430,-0.810146 player 4.823500,0.969992,0.000000 ctl free score 10/15 mate 0.00000,-8.90000 def 11.440439,0.969430,-0.864655 rules half dead poss home shot 22.067 game 116.392 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
-rules: restart ball 5.243500,1.199992,0.000000 player 4.823500,0.969992,0.000000 ctl held score 10/15 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules half live poss home shot 23.125 game 115.517 pts 0-0 box {"poss":2,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
-rules: early shot and the rebound ball 5.243500,1.199992,0.000000 player 4.823500,0.969992,0.000000 ctl held score 10/16 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules half live poss home shot 21.867 game 111.017 pts 0-0 box {"poss":3,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":2,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
-rules: over the half-court line ball -1.493979,0.696109,-0.389128 player -1.102441,0.969993,0.000059 ctl dribble score 10/16 mate 0.00000,-8.90000 def 0.626355,0.969335,0.000054 rules half dead poss home shot 19.208 game 108.358 pts 0-0 box {"poss":3,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":2,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":1,"tovSteal":0,"tovClock":0,"noBasket":0}
-rules: shot clock violation ball 5.243500,1.198716,0.000000 player 4.823500,0.968716,0.000000 ctl held score 10/16 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules half dead poss home shot 0.000 game 106.017 pts 0-0 box {"poss":4,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":2,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":2,"tovOut":1,"tovSteal":0,"tovClock":1,"noBasket":0}
-full court inbound ball -11.104027,1.198716,1.178980 player -11.523500,0.968716,1.200000 ctl held score 10/16 mate 0.00000,-8.90000 def -10.225129,0.970000,1.134938 rules full live poss home shot 24.000 game 120.000 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
-rules: final horn ball -11.104027,1.198716,1.178980 player -11.523500,0.968716,1.200000 ctl held score 10/16 mate 0.00000,-8.90000 def -10.225129,0.969986,1.134938 rules full over poss home shot 23.500 game 0.000 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0}
-pass to a sprint (stick 0,1): caught after 212 steps ball -15.142936,1.592866,-8.731622 player -15.679852,0.969941,-9.179916 ctl held score 10/16 mate 0.00000,4.00000
-pass to a sprint (stick 1,0): caught after 128 steps ball 1.282870,1.908827,-5.640757 player 0.589084,0.969682,-6.589608 ctl held score 10/16 mate 0.00000,4.00000
-pass to a sprint (stick -0.7,-0.7): caught after 87 steps ball -5.353207,1.346985,7.013350 player -5.999167,0.969896,6.866127 ctl held score 10/16 mate 0.00000,4.00000
-pass to a jog (stick 0,1): caught after 160 steps ball -10.549539,1.918644,-4.755459 player -11.283504,0.970504,-5.283486 ctl held score 10/16 mate 0.00000,4.00000
-pass to a sprint (stick -1,0.3): caught after 173 steps ball -14.878695,1.603601,6.025978 player -15.679815,0.970161,5.869147 ctl held score 10/16 mate 0.00000,4.00000
-ball onto your head, standing: caught 2.55 m high after 65 steps ball -15.579506,2.545518,5.975079 player -15.679506,0.969923,5.975079 ctl held score 10/16 mate 0.00000,-8.90000
-ball onto your head, jumping: caught 3.32 m high after 48 steps ball -15.579506,3.323129,5.975079 player -15.679506,1.785744,5.975079 ctl held score 10/16 mate 0.00000,-8.90000
-ball onto the teammate's head: caught after 65 steps ball 3.100000,2.545518,3.000000 player -15.679506,0.969974,5.975079 ctl mate score 10/16 mate 3.00000,3.00000
-auto: jogging ball 5.186957,0.766725,0.419935 player 4.860419,0.968170,-0.000044 ctl dribble score 10/16 mate 0.00000,-8.90000 hand 1 move - stance jog
-auto: turn around in the open ball 2.299641,0.318833,-0.547249 player 2.715968,0.969490,-0.834276 ctl dribble score 10/16 mate 0.00000,-8.90000 hand -1 move - stance jog
-auto: after the turn ball 0.402280,0.114945,-1.344146 player 0.877157,0.969620,-1.569038 ctl dribble score 10/16 mate 0.00000,-8.90000 hand -1 move - stance jog
-auto: sprint cut ball -2.123939,0.618822,6.729399 player -2.473937,0.970497,6.615176 ctl dribble score 10/16 mate 0.00000,-8.90000 hand 1 move behind stance sprint
-auto: guarded ball -4.198741,0.234946,0.553457 player -4.000000,0.969751,1.000000 ctl dribble score 10/16 mate 0.00000,-8.90000 hand 1 move - stance square
-auto: turn your back on the defender ball -2.230737,0.644126,1.568995 player -2.343619,0.969737,1.835617 ctl dribble score 10/16 mate 0.00000,-8.90000 hand -1 move pivot stance jog
-auto: crossover at handling 30 ball -3.399845,0.440113,-0.906464 player -3.772729,0.969751,-0.913139 ctl free score 10/16 mate 0.00000,-8.90000 hand 1 move - stance jog
-auto: crossover at handling 99 ball -4.450596,0.620009,2.035933 player -4.171503,0.969986,2.444828 ctl dribble score 10/16 mate 0.00000,-8.90000 hand 1 move cross stance square
-auto: crossover at handling 75 ball -4.235920,0.461092,-0.616524 player -3.838315,0.969728,-0.361415 ctl dribble score 10/16 mate 0.00000,-8.90000 hand 1 move cross stance square
+half court check ball ball 5.243500,1.199451,0.000000 player 4.823500,0.969451,0.000000 ctl held score 10/14 mate 0.00000,-8.90000 def 6.123500,0.970000,0.000000 rules half live poss home shot 24.000 game 120.000 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+rules: shot from the top ball 11.023992,1.199430,-0.810146 player 4.823500,0.969992,0.000000 ctl free score 10/15 mate 0.00000,-8.90000 def 11.440439,0.969430,-0.864655 rules half dead poss home shot 22.067 game 116.392 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+rules: restart ball 5.243500,1.199992,0.000000 player 4.823500,0.969992,0.000000 ctl held score 10/15 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules half live poss home shot 23.125 game 115.517 pts 0-0 box {"poss":2,"skipped":0,"pts":0,"fga":1,"fgm":0,"tpa":1,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+rules: early shot and the rebound ball 5.243500,1.199992,0.000000 player 4.823500,0.969992,0.000000 ctl held score 10/16 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules half live poss home shot 21.867 game 111.017 pts 0-0 box {"poss":3,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":2,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+rules: over the half-court line ball -1.493979,0.696109,-0.389128 player -1.102441,0.969993,0.000059 ctl dribble score 10/16 mate 0.00000,-8.90000 def 0.626355,0.969335,0.000054 rules half dead poss home shot 19.208 game 108.358 pts 0-0 box {"poss":3,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":2,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":1,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+rules: shot clock violation ball 5.243500,1.198716,0.000000 player 4.823500,0.968716,0.000000 ctl held score 10/16 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules half dead poss home shot 0.000 game 106.017 pts 0-0 box {"poss":4,"skipped":0,"pts":0,"fga":2,"fgm":0,"tpa":2,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":2,"tovOut":1,"tovSteal":0,"tovClock":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+full court inbound ball -11.104027,1.198716,1.178980 player -11.523500,0.968716,1.200000 ctl held score 10/16 mate 0.00000,-8.90000 def -10.225129,0.970000,1.134938 rules full live poss home shot 24.000 game 120.000 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+rules: final horn ball -11.104027,1.198716,1.178980 player -11.523500,0.968716,1.200000 ctl held score 10/16 mate 0.00000,-8.90000 def -10.225129,0.969986,1.134938 rules full over poss home shot 23.500 game 0.000 pts 0-0 box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+fouls: slow dribbles into pokes, reach-ins into the bonus ball 6.008980,0.734493,0.595412 player 5.747458,0.969355,0.182360 ctl dribble score 10/16 mate 0.00000,-8.90000 def 6.538573,0.969369,0.067097 rules ft pts 0-0 pf {"def":5} box {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":0,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":5,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+fouls: bonus free throw 1 (green) ball 8.618500,1.199989,0.000000 player 8.198500,0.969989,0.000000 ctl held score 11/17 mate 0.00000,-8.90000 def 10.423500,0.970000,1.950000 rules ft pts 1-0 pf {"def":5} box {"poss":1,"skipped":0,"pts":1,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":1,"ftm":1,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":0,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":5,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+fouls: bonus free throw 2 (early) ball 5.243500,1.199359,0.000000 player 4.823500,0.969358,0.000000 ctl held score 11/18 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules live pts 1-0 pf {"def":5} box {"poss":2,"skipped":0,"pts":1,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":2,"ftm":1,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":1,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":5,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+fouls: sixth foul, the defender fouls out ball 6.008980,0.734493,0.595412 player 5.747458,0.969355,0.182360 ctl dribble score 11/18 mate 0.00000,-8.90000 def 6.538573,0.969369,0.067097 rules ft pts 1-0 pf {"def":0} box {"poss":2,"skipped":0,"pts":1,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":2,"ftm":1,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":1,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":6,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":1}
+fouls: two more free throws ball 5.243500,1.199359,0.000000 player 4.823500,0.969358,0.000000 ctl held score 13/20 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules live pts 3-0 pf {"def":0} box {"poss":3,"skipped":0,"pts":3,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":0,"pfOff":0,"fta":4,"ftm":3,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":2,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":6,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":1}
+fouls: sprint into the set defender (charge) ball 5.283076,1.199598,0.000000 player 4.863083,0.969358,0.000000 ctl held score 13/20 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules live pts 3-0 pf {"def":0,"you":1} box {"poss":4,"skipped":0,"pts":3,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":1,"pfOff":1,"fta":4,"ftm":3,"andOne":0,"tovFoul":1,"foulOuts":0} away {"poss":3,"skipped":3,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":6,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":1}
+fouls: dunk on a defender in the restricted area (shooting foul) ball 12.521317,1.775553,-0.005336 player 11.052032,0.969673,-0.359633 ctl free score 14/21 mate 0.00000,-8.90000 def 11.523500,0.969376,0.250000 rules ft pts 5-0 pf {"def":1,"you":1} box {"poss":4,"skipped":0,"pts":5,"fga":1,"fgm":1,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":1,"pfOff":1,"fta":4,"ftm":3,"andOne":1,"tovFoul":1,"foulOuts":0} away {"poss":3,"skipped":3,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":7,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":1}
+fouls: and-one or two free throws ball 5.243500,1.199358,0.000000 player 4.823500,0.969358,0.000000 ctl held score 15/22 mate 0.00000,-8.90000 def 6.123500,0.969991,0.000000 rules live pts 6-0 pf {"def":1,"you":1} box {"poss":5,"skipped":0,"pts":6,"fga":1,"fgm":1,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":1,"pfOff":1,"fta":5,"ftm":4,"andOne":1,"tovFoul":1,"foulOuts":0} away {"poss":4,"skipped":4,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"noBasket":0,"pf":7,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":1}
+pass to a sprint (stick 0,1): caught after 212 steps ball -15.142874,1.593196,-8.731546 player -15.680045,0.969996,-9.180075 ctl held score 15/22 mate 0.00000,4.00000
+pass to a sprint (stick 1,0): caught after 128 steps ball 1.283507,1.908908,-5.640896 player 0.590082,0.969691,-6.590079 ctl held score 15/22 mate 0.00000,4.00000
+pass to a sprint (stick -0.7,-0.7): caught after 87 steps ball -5.347699,1.348559,7.022659 player -5.999521,0.969980,6.875406 ctl held score 15/22 mate 0.00000,4.00000
+pass to a jog (stick 0,1): caught after 160 steps ball -10.549567,1.918858,-4.755473 player -11.283794,0.970386,-5.283842 ctl held score 15/22 mate 0.00000,4.00000
+pass to a sprint (stick -1,0.3): caught after 173 steps ball -14.878695,1.603604,6.025978 player -15.679815,0.970161,5.869147 ctl held score 15/22 mate 0.00000,4.00000
+ball onto your head, standing: caught 2.55 m high after 65 steps ball -15.579506,2.545518,5.975079 player -15.679506,0.969923,5.975079 ctl held score 15/22 mate 0.00000,-8.90000
+ball onto your head, jumping: caught 3.32 m high after 48 steps ball -15.579506,3.323129,5.975079 player -15.679506,1.785744,5.975079 ctl held score 15/22 mate 0.00000,-8.90000
+ball onto the teammate's head: caught after 65 steps ball 3.100000,2.545518,3.000000 player -15.679506,0.969974,5.975079 ctl mate score 15/22 mate 3.00000,3.00000
+auto: jogging ball 5.186957,0.766725,0.419935 player 4.860419,0.968170,-0.000044 ctl dribble score 15/22 mate 0.00000,-8.90000 hand 1 move - stance jog
+auto: turn around in the open ball 2.299641,0.318833,-0.547249 player 2.715968,0.969490,-0.834276 ctl dribble score 15/22 mate 0.00000,-8.90000 hand -1 move - stance jog
+auto: after the turn ball 0.402280,0.114945,-1.344146 player 0.877157,0.969620,-1.569038 ctl dribble score 15/22 mate 0.00000,-8.90000 hand -1 move - stance jog
+auto: sprint cut ball -2.123938,0.618822,6.729400 player -2.473937,0.970497,6.615176 ctl dribble score 15/22 mate 0.00000,-8.90000 hand 1 move behind stance sprint
+auto: guarded ball -4.198742,0.234945,0.553457 player -4.000000,0.969751,1.000000 ctl dribble score 15/22 mate 0.00000,-8.90000 hand 1 move - stance square
+auto: turn your back on the defender ball -2.230736,0.644126,1.568995 player -2.343619,0.969737,1.835617 ctl dribble score 15/22 mate 0.00000,-8.90000 hand -1 move pivot stance jog
+auto: crossover at handling 30 ball -3.399846,0.440113,-0.906465 player -3.772729,0.969751,-0.913139 ctl free score 15/22 mate 0.00000,-8.90000 hand 1 move - stance jog
+auto: crossover at handling 99 ball -4.450596,0.620009,2.035933 player -4.171503,0.969986,2.444828 ctl dribble score 15/22 mate 0.00000,-8.90000 hand 1 move cross stance square
+auto: crossover at handling 75 ball -4.235919,0.461092,-0.616525 player -3.838315,0.969728,-0.361415 ctl dribble score 15/22 mate 0.00000,-8.90000 hand 1 move cross stance square
 ---LOG---
 BALL   Placed at height 1.00 m, 1.0 m ahead of player
-SYS    Demo started. Tuning: {"gravity":9.81,"hz":120,"timeScale":1,"ballRadius":0.12,"ballMass":0.62,"restitution":0.8,"ballFriction":0.6,"airDrag":0.0147,"magnus":0.003,"spinDamping":0.05,"rollResistance":0.25,"floorSpinFriction":1.5,"plHeight":1.9,"plWingspan":1.98,"jogSpeed":4.5,"sprintSpeed":7,"sprintAccel":9,"sprintDecel":0.7,"sprintTurn":0.5,"sprintDribbleFwd":0.2,"sprintDribbleUp":0.1,"sprintMinStick":0.5,"protectSpeed":2,"protectAccel":20,"protectAngle":140,"protectTurn":10,"protectSide":0.55,"protectForward":0.05,"protectHeight":0.7,"protectShield":0.1,"protectPokeTime":2.5,"stanceOn":true,"stanceRange":4,"stanceOpenAngle":110,"stanceOpenTime":0.3,"moveSide":0.65,"moveBack":0.7,"hipTurnRate":540,"hipTurnSpeedLoss":0.6,"plantAngle":100,"plantSpeed":2,"plantTime":0.08,"controlDribbleHeight":0.75,"controlDribbleForward":0.25,"offArmShield":0.05,"flickWindow":0.1,"flickMoves":false,"autoHand":true,"handSwitchAngle":35,"handSwitchTime":0.1,"moveLow":0.6,"crossCost":0.1,"legsCost":0.25,"behindCost":0.15,"pivotCost":0.2,"autoMoves":true,"autoLegsAngle":100,"autoPivotAngle":150,"autoTurnAround":110,"autoPivotRange":1.6,"rateHandle":75,"handleCostPerPoint":0.02,"handleExposePerPoint":0.01,"hesiSpeed":0.35,"hesiHold":0.2,"walkFraction":0.45,"accel":38,"decel":50,"airControl":0.3,"turnRate":16,"jumpSpeed":4.6,"fallMultiplier":1.6,"coyoteTime":0.1,"bumpBounce":0.35,"bumpPush":1,"bumpGrip":0.3,"dribbleHeight":0.95,"dribbleSide":0.42,"dribbleForward":0.35,"dribbleReturn":1.08,"dribbleSteer":1,"dribbleReach":1,"airSteer":8,"handContact":0.07,"dribbleSpeedMult":0.9,"autoDribble":true,"pickupRange":0.5,"pickupHeight":1.5,"pickupCooldown":0.6,"shotRange":6,"shotAngleNear":58,"shotAngleFar":49,"shotMinEntry":42,"shotMaxApex":5.6,"shotSpin":19,"followThrough":0.35,"followReach":0.3,"followPush":0.1,"followSnap":0.1,"shotJumpScale":1,"shotReleaseAt":0.85,"shotCarry":1,"shotInherit":0,"passSpeed":13,"passRange":7,"passArc":0.05,"passSpin":14,"passInherit":0,"passWindup":0.07,"bounceSpeed":9,"bounceAt":0.62,"bounceArrive":0.75,"bounceSpin":-20,"bounceGrip":0.5,"lobSpeed":4,"lobLift":6.5,"lobBackspin":18,"shotMode":"stick","meterFill":0.6,"meterGreenAt":0.8,"meterGreenSize":0.12,"meterFalloff":0.3,"meterMiss":0.35,"vertPenalty":0,"inputBuffer":0.25,"driftAway":1.2,"driftSide":1.8,"driftToward":2.5,"gatherWindow":0.12,"driftPenalty":0.06,"shotQuality":0.7,"shotStats":true,"rateClose":75,"rateMid":75,"rateThree":75,"rateDunk":75,"finishOn":true,"dunkRange":3,"layupRange":2.8,"layupMinClosing":1,"dunkJumpScale":0.65,"layupJumpScale":0.55,"dunkRunLift":0.2,"finishDriftMax":5.5,"finishStandCarry":2,"dunkStandoff":0.62,"layupStandoff":0.9,"layupReachFwd":0.3,"dunkClear":0.15,"dunkLayupBand":0,"dunkOpen":0.97,"dunkShortLogit":-18,"dunkContest":0.8,"dunkStuffAt":0.45,"dunkSlamSpeed":7,"dunkSlamTime":0.07,"dunkRimFlex":1.5,"dunkAfterCarry":0.35,"dunkHang":0.3,"layupOpen":0.92,"layupContest":1,"layupSpeedFree":5,"layupSpeedLogit":-0.3,"layupSpin":8,"greenOpen":0.95,"competentRating":75,"greenRatingDrop":0.05,"closeRange":3,"rangeEnd":7.5,"deepScale":3,"twoDistScale":2,"contestLogitMax":-4.1,"contestRatingGrow":0.004,"meterEdgeLogit":-2.2,"meterWorstLogit":-5.5,"driftLogitPerMs":-0.4,"greenSizePerPoint":0.015,"callHigh":0.6,"callLow":0.35,"greenSizeContest":0.5,"shotAimDepth":0.03,"rimBounce":0.76,"rimGrip":1,"boardBounce":0.92,"boardGrip":0.35,"netDrag":5,"rimFlex":1,"mateIntent":"auto","mateSpeed":2.2,"mateCatch":0.65,"mateReaction":0.25,"mateLead":1,"mateFlat":1.3,"passAssist":70,"stealRating":70,"mateSecurity":60,"stealReach":0.9,"stealCentre":0.12,"stealHandTime":0.1,"stealCatchWindow":0.2,"stealPassWindow":0.15,"stealWindowPerPoint":0.002,"stealProtectCut":0.5,"stealCooldown":0.6,"stealRecover":0.3,"stealRecoverSpeed":0.5,"reachOn":true,"reachLead":0.3,"reachHandTime":0.1,"reachSecureSpeed":14,"reachLow":1.5,"reachBehind":0.2,"rulesMode":"off","gameMinutes":10,"oppBot":true,"oppBuild":"balanced","shotClock":24,"shotClockOreb":14,"deadBall":1,"defSecureReach":0.75,"defSecureDelay":0.25,"mateOn":true,"defOn":true,"defGuard":1.3,"defSpeed":5.5,"defSide":0.65,"defBack":0.7,"defOpenDist":1.2,"defSquareDist":0.6,"defAccel":30,"defReaction":0.2,"defPreset":"average","defHeight":1.98,"defWingspan":2.06,"defBlock":50,"defJumps":"auto","defArmLean":0.35,"defVertical":0.7,"defLunge":1,"defBlockRange":2.5,"defBlockWindow":0.6,"defBlockBounce":0.4,"defSwat":2,"defSwatAngle":35,"defContest":0.35,"defContestClose":0.5,"defContestRange":2.6,"defContestLowHand":0.35,"defContestHandFade":0.8,"defContestStand":0.65,"defContestLate":0.3,"defContestAngle":100,"defPokeReach":0.8,"defPokeTime":0.25,"defPokeForce":3.5,"defPokeCooldown":1.5,"shotStick":0.55,"isoZoom":13,"isoPitch":35.26,"followDist":7.5,"followHeight":3.6,"camSmooth":7,"heightBlob":false,"ballBias":0.25}
+SYS    Demo started. Tuning: {"gravity":9.81,"hz":120,"timeScale":1,"ballRadius":0.12,"ballMass":0.62,"restitution":0.8,"ballFriction":0.6,"airDrag":0.0147,"magnus":0.003,"spinDamping":0.05,"rollResistance":0.25,"floorSpinFriction":1.5,"plHeight":1.9,"plWingspan":1.98,"jogSpeed":4.5,"sprintSpeed":7,"sprintAccel":9,"sprintDecel":0.7,"sprintTurn":0.5,"sprintDribbleFwd":0.2,"sprintDribbleUp":0.1,"sprintMinStick":0.5,"protectSpeed":2,"protectAccel":20,"protectAngle":140,"protectTurn":10,"protectSide":0.55,"protectForward":0.05,"protectHeight":0.7,"protectShield":0.1,"protectPokeTime":2.5,"stanceOn":true,"stanceRange":4,"stanceOpenAngle":110,"stanceOpenTime":0.3,"moveSide":0.65,"moveBack":0.7,"hipTurnRate":540,"hipTurnSpeedLoss":0.6,"plantAngle":100,"plantSpeed":2,"plantTime":0.08,"controlDribbleHeight":0.75,"controlDribbleForward":0.25,"offArmShield":0.05,"flickWindow":0.1,"flickMoves":false,"autoHand":true,"handSwitchAngle":35,"handSwitchTime":0.1,"moveLow":0.6,"crossCost":0.1,"legsCost":0.25,"behindCost":0.15,"pivotCost":0.2,"autoMoves":true,"autoLegsAngle":100,"autoPivotAngle":150,"autoTurnAround":110,"autoPivotRange":1.6,"rateHandle":75,"handleCostPerPoint":0.02,"handleExposePerPoint":0.01,"hesiSpeed":0.35,"hesiHold":0.2,"walkFraction":0.45,"accel":38,"decel":50,"airControl":0.3,"turnRate":16,"jumpSpeed":4.6,"fallMultiplier":1.6,"coyoteTime":0.1,"bumpBounce":0.35,"bumpPush":1,"bumpGrip":0.3,"dribbleHeight":0.95,"dribbleSide":0.42,"dribbleForward":0.35,"dribbleReturn":1.08,"dribbleSteer":1,"dribbleReach":1,"airSteer":8,"handContact":0.07,"dribbleSpeedMult":0.9,"autoDribble":true,"pickupRange":0.5,"pickupHeight":1.5,"pickupCooldown":0.6,"shotRange":6,"shotAngleNear":58,"shotAngleFar":49,"shotMinEntry":42,"shotMaxApex":5.6,"shotSpin":19,"followThrough":0.35,"followReach":0.3,"followPush":0.1,"followSnap":0.1,"shotJumpScale":1,"shotReleaseAt":0.85,"shotCarry":1,"shotInherit":0,"passSpeed":13,"passRange":7,"passArc":0.05,"passSpin":14,"passInherit":0,"passWindup":0.07,"bounceSpeed":9,"bounceAt":0.62,"bounceArrive":0.75,"bounceSpin":-20,"bounceGrip":0.5,"lobSpeed":4,"lobLift":6.5,"lobBackspin":18,"shotMode":"stick","meterFill":0.6,"meterGreenAt":0.8,"meterGreenSize":0.12,"meterFalloff":0.3,"meterMiss":0.35,"vertPenalty":0,"inputBuffer":0.25,"driftAway":1.2,"driftSide":1.8,"driftToward":2.5,"gatherWindow":0.12,"driftPenalty":0.06,"shotQuality":0.7,"shotStats":true,"rateClose":75,"rateMid":75,"rateThree":75,"rateDunk":75,"finishOn":true,"dunkRange":3,"layupRange":2.8,"layupMinClosing":1,"dunkJumpScale":0.65,"layupJumpScale":0.55,"dunkRunLift":0.2,"finishDriftMax":5.5,"finishStandCarry":2,"dunkStandoff":0.62,"layupStandoff":0.9,"layupReachFwd":0.3,"dunkClear":0.15,"dunkLayupBand":0,"dunkOpen":0.97,"dunkShortLogit":-18,"dunkContest":0.8,"dunkStuffAt":0.45,"dunkSlamSpeed":7,"dunkSlamTime":0.07,"dunkRimFlex":1.5,"dunkAfterCarry":0.35,"dunkHang":0.3,"layupOpen":0.92,"layupContest":1,"layupSpeedFree":5,"layupSpeedLogit":-0.3,"layupSpin":8,"greenOpen":0.95,"competentRating":75,"greenRatingDrop":0.05,"closeRange":3,"rangeEnd":7.5,"deepScale":3,"twoDistScale":2,"contestLogitMax":-4.1,"contestRatingGrow":0.004,"meterEdgeLogit":-2.2,"meterWorstLogit":-5.5,"driftLogitPerMs":-0.4,"greenSizePerPoint":0.015,"callHigh":0.6,"callLow":0.35,"greenSizeContest":0.5,"shotAimDepth":0.03,"rimBounce":0.76,"rimGrip":1,"boardBounce":0.92,"boardGrip":0.35,"netDrag":5,"rimFlex":1,"mateIntent":"auto","mateSpeed":2.2,"mateCatch":0.65,"mateReaction":0.25,"mateLead":1,"mateFlat":1.3,"passAssist":70,"stealRating":70,"mateSecurity":60,"stealReach":0.9,"stealCentre":0.12,"stealHandTime":0.1,"stealCatchWindow":0.2,"stealPassWindow":0.15,"stealWindowPerPoint":0.002,"stealProtectCut":0.5,"stealCooldown":0.6,"stealRecover":0.3,"stealRecoverSpeed":0.5,"reachOn":true,"reachLead":0.3,"reachHandTime":0.1,"reachSecureSpeed":14,"reachLow":1.5,"reachBehind":0.2,"rulesMode":"off","gameMinutes":10,"oppBot":true,"oppBuild":"balanced","shotClock":24,"shotClockOreb":14,"deadBall":1,"defSecureReach":0.75,"defSecureDelay":0.25,"foulsOn":true,"foulTouch":0.04,"foulMinClose":1.5,"foulSetTime":0.3,"foulSetSpeed":0.5,"foulFaceAngle":90,"defAvoidGap":0.15,"botFoulRoom":0.9,"restrictedArea":1.22,"reachInHand":0.15,"bonusFouls":5,"foulOut":6,"mateOn":true,"defOn":true,"defGuard":1.3,"defSpeed":5.5,"defSide":0.65,"defBack":0.7,"defOpenDist":1.2,"defSquareDist":0.6,"defAccel":30,"defReaction":0.2,"defPreset":"average","defHeight":1.98,"defWingspan":2.06,"defBlock":50,"defJumps":"auto","defArmLean":0.35,"defVertical":0.7,"defLunge":1,"defBlockRange":2.5,"defBlockWindow":0.6,"defBlockBounce":0.4,"defSwat":2,"defSwatAngle":35,"defContest":0.35,"defContestClose":0.5,"defContestRange":2.6,"defContestLowHand":0.35,"defContestHandFade":0.8,"defContestStand":0.65,"defContestLate":0.3,"defContestAngle":100,"defPokeReach":0.8,"defPokeTime":0.25,"defPokeForce":3.5,"defPokeCooldown":1.5,"shotStick":0.55,"isoZoom":13,"isoPitch":35.26,"followDist":7.5,"followHeight":3.6,"camSmooth":7,"heightBlob":false,"ballBias":0.25}
 PLAYER Landed
 BALL   Floor bounce #1: in 4.35 m/s, out 3.48 m/s
 BALL   Bounce peak 0.843 m (top of ball)
@@ -617,7 +625,194 @@ RULES  You: shot clock violation (24 s without a shot that hit the rim). Ball to
 RULES  New game, full court: 2 min, shot clock 24 s, teammate off, defender on. You have the ball first.
 HANDLE free -> held (given the ball: inbound)
 RULES  Inbound for you after the opening possession at -11.5, 1.2. Shot clock 24, game clock 2:00. You 0, Defender 0
-RULES  Final: You 0, Defender 0. You: 0/0 shooting, 0/0 from three, 0 offensive rebounds, 0 turnovers in 1 possessions (0.00 points each).
+RULES  Final: You 0, Defender 0. You: 0/0 shooting, 0/0 from three, 0 offensive rebounds, 0 turnovers in 1 possessions (0.00 points each), 0/0 free throws. Fouls: you 0, defender 0.
+RULES  Free play: no rules, clocks or possessions
+RULES  New game, half court: 4 min, shot clock 24 s, teammate off, defender on. You have the ball first.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after the opening possession at 4.8, 0.0. Shot clock 24, game clock 4:00. You 0, Defender 0
+HANDLE held -> dribble (started moving)
+FOUL   Defender's poke mistimed: it saw the ball 0.61 m from the handler's hand 200 ms ago, but the swipe landed with the ball 0.09 m from the hand (under 0.60): REACH-IN
+RULES  Reach-in foul on the defender (fouled: you): personal foul 1, team fouls 1.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after a reach-in foul at 4.8, 0.0. Shot clock 24, game clock 3:58. You 0, Defender 0
+HANDLE held -> dribble (started moving)
+FOUL   Defender's poke mistimed: it saw the ball 0.61 m from the handler's hand 200 ms ago, but the swipe landed with the ball 0.09 m from the hand (under 0.60): REACH-IN
+RULES  Reach-in foul on the defender (fouled: you): personal foul 2, team fouls 2.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after a reach-in foul at 4.8, 0.0. Shot clock 24, game clock 3:57. You 0, Defender 0
+HANDLE held -> dribble (started moving)
+FOUL   Defender's poke mistimed: it saw the ball 0.61 m from the handler's hand 200 ms ago, but the swipe landed with the ball 0.09 m from the hand (under 0.60): REACH-IN
+RULES  Reach-in foul on the defender (fouled: you): personal foul 3, team fouls 3.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after a reach-in foul at 4.8, 0.0. Shot clock 24, game clock 3:56. You 0, Defender 0
+HANDLE held -> dribble (started moving)
+FOUL   Defender's poke mistimed: it saw the ball 0.61 m from the handler's hand 200 ms ago, but the swipe landed with the ball 0.09 m from the hand (under 0.60): REACH-IN
+RULES  Reach-in foul on the defender (fouled: you): personal foul 4, team fouls 4.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after a reach-in foul at 4.8, 0.0. Shot clock 24, game clock 3:54. You 0, Defender 0
+HANDLE held -> dribble (started moving)
+FOUL   Defender's poke mistimed: it saw the ball 0.61 m from the handler's hand 200 ms ago, but the swipe landed with the ball 0.09 m from the hand (under 0.60): REACH-IN
+RULES  Reach-in foul on the defender (fouled: you): personal foul 5, team fouls 5 (in the bonus).
+RULES  You: 2 free throws for a reach-in foul in the bonus.
+HANDLE free -> held (given the ball: free throw)
+RULES  Free throw 1 of 2 for you after a reach-in foul in the bonus. You 0, Defender 0
+PLAYER Jump shot hop
+SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
+SHOT   Stick mode: Jump shot, released 94 ms before the top of the jump, 0.37 s after take-off
+SHOT   Meter released at 82% (0.49 s), green 74-86%: GREEN, green 100% wide (mid rating 75)
+SHOT   Chance (mid from 4.2 m): open green 95%, two from 4.2 m +0.73 = 98% | roll 0.85: MAKE, aim picked from the 3.5 m 0° / 3.5 m 45° / 4.5 m 0° / 4.5 m 45° maps
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 1.01 m off the floor, drift 0.00 m/s
+SHOT   Shot from 4.0 m, aim -0.01 m long, -0.00 m side
+SHOT   Shot from 3.26 m high: 6.55 m/s at 53.9°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 4.0 m ahead
+PLAYER Landed
+STANCE Jog: no longer guarded, facing where you move
+SHOT   Apex 4.67 m
+SHOT   At 4.0 m out the ball was 3.02 m high, coming down at 58° (rim height 3.05 m)
+MAKE   Swish from 4.0 m, entry angle 58°, 0.01 m off centre at the rim, rim touches 0 | 11/17
+RULES  Free throw 1 of 2 good: +1. You 1, Defender 0
+PASS   Shot first hit the floor 3.78 m away after 1.62 s
+BALL   Floor bounce #1: in 7.87 m/s, out 6.29 m/s
+HANDLE free -> held (given the ball: free throw)
+RULES  Free throw 2 of 2 for you after a reach-in foul in the bonus. You 1, Defender 0
+STANCE Square: guarded from 2.96 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+PLAYER Jump shot hop
+SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
+SHOT   Stick mode: Jump shot, released 327 ms before the top of the jump, 0.14 s after take-off
+SHOT   Meter released at 43% (0.26 s), green 74-86%: EARLY, 186 ms early, green 100% wide (mid rating 75)
+SHOT   Chance (mid from 4.2 m): open green 95%, two from 4.2 m +0.73, meter early (100% of the way to worst) -5.50 = 14% | roll 0.82: MISS, aim picked from the 3.5 m 0° / 3.5 m 45° / 4.5 m 0° / 4.5 m 45° maps
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 0.52 m off the floor, drift 0.00 m/s
+SHOT   Shot from 4.0 m, aim -0.45 m long, -0.06 m side
+SHOT   Shot from 2.77 m high: 6.50 m/s at 54.6°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 3.6 m ahead
+SHOT   Apex 4.18 m
+PLAYER Landed
+STANCE Jog: no longer guarded, facing where you move
+SHOT   At 3.6 m out the ball was 3.03 m high, coming down at 54° (rim height 3.05 m)
+MISS   Airball from 4.0 m, closest 0.36 m from rim centre, rim touches 0 (hit the floor) | 11/18
+RULES  Free throw 2 of 2 missed, it missed the rim
+PASS   Shot first hit the floor 5.09 m away after 1.48 s
+BALL   Floor bounce #1: in 8.34 m/s, out 6.66 m/s
+BALL   Bounce peak 2.238 m (top of ball)
+RULES  Defender ball after a last free throw that missed the rim: skipped, the defender can't carry the ball yet (issue #2). Back to you.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after their skipped possession at 4.8, 0.0. Shot clock 24, game clock 3:53. You 1, Defender 0
+STANCE Square: guarded from 1.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+HANDLE held -> dribble (started moving)
+FOUL   Defender's poke mistimed: it saw the ball 0.61 m from the handler's hand 200 ms ago, but the swipe landed with the ball 0.09 m from the hand (under 0.60): REACH-IN
+RULES  Reach-in foul on the defender (fouled: you): personal foul 6, team fouls 6 (in the bonus).
+RULES  The defender fouled out with 6 fouls. A substitute with the same build comes on.
+RULES  You: 2 free throws for a reach-in foul in the bonus.
+HANDLE free -> held (given the ball: free throw)
+RULES  Free throw 1 of 2 for you after a reach-in foul in the bonus. You 1, Defender 0
+PLAYER Jump shot hop
+SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
+SHOT   Stick mode: Jump shot, released 94 ms before the top of the jump, 0.37 s after take-off
+SHOT   Meter released at 82% (0.49 s), green 74-86%: GREEN, green 100% wide (mid rating 75)
+SHOT   Chance (mid from 4.2 m): open green 95%, two from 4.2 m +0.73 = 98% | roll 0.18: MAKE, aim picked from the 3.5 m 0° / 3.5 m 45° / 4.5 m 0° / 4.5 m 45° maps
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 1.01 m off the floor, drift 0.00 m/s
+SHOT   Shot from 4.0 m, aim +0.00 m long, -0.02 m side
+SHOT   Shot from 3.26 m high: 6.56 m/s at 53.9°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 4.0 m ahead
+PLAYER Landed
+STANCE Jog: no longer guarded, facing where you move
+SHOT   Apex 4.67 m
+SHOT   At 4.0 m out the ball was 3.03 m high, coming down at 58° (rim height 3.05 m)
+MAKE   Swish from 4.0 m, entry angle 58°, 0.03 m off centre at the rim, rim touches 0 | 12/19
+RULES  Free throw 1 of 2 good: +1. You 2, Defender 0
+PASS   Shot first hit the floor 3.85 m away after 1.64 s
+BALL   Floor bounce #1: in 7.84 m/s, out 6.26 m/s
+HANDLE free -> held (given the ball: free throw)
+RULES  Free throw 2 of 2 for you after a reach-in foul in the bonus. You 2, Defender 0
+STANCE Square: guarded from 2.96 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+PLAYER Jump shot hop
+SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
+SHOT   Stick mode: Jump shot, released 94 ms before the top of the jump, 0.37 s after take-off
+SHOT   Meter released at 82% (0.49 s), green 74-86%: GREEN, green 100% wide (mid rating 75)
+SHOT   Chance (mid from 4.2 m): open green 95%, two from 4.2 m +0.73 = 98% | roll 0.01: MAKE, aim picked from the 3.5 m 0° / 3.5 m 45° / 4.5 m 0° / 4.5 m 45° maps
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 1.01 m off the floor, drift 0.00 m/s
+SHOT   Shot from 4.0 m, aim +0.04 m long, +0.03 m side
+SHOT   Shot from 3.26 m high: 6.59 m/s at 53.8°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 4.0 m ahead
+PLAYER Landed
+STANCE Jog: no longer guarded, facing where you move
+SHOT   Apex 4.68 m
+SHOT   At 4.0 m out the ball was 3.05 m high, coming down at 58° (rim height 3.05 m)
+MAKE   Swish from 4.0 m, entry angle 58°, 0.07 m off centre at the rim, rim touches 0 | 13/20
+RULES  Free throw 2 of 2 good: +1. You 3, Defender 0
+PASS   Shot first hit the floor 3.82 m away after 1.63 s
+BALL   Floor bounce #1: in 7.90 m/s, out 6.31 m/s
+RULES  Defender ball after the made free throw: skipped, the defender can't carry the ball yet (issue #2). Back to you.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after their skipped possession at 4.8, 0.0. Shot clock 24, game clock 3:50. You 3, Defender 0
+STANCE Square: guarded from 1.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+HANDLE held -> dribble (started moving)
+FOUL   Contact, you into the defender: closing 5.35 m/s (you 5.35 in, the defender 0.00 in). The defender in a legal guarding position: facing 0°, set 2975 ms: CHARGE
+RULES  Charge on you: personal foul 1, team fouls 1.
+PLAYER Blocked by wall at 3.22 m/s
+DEFEND Poke: the dribble stayed within 0.80 m for 258 ms (closest 0.38 m) -> knocked loose at 3.5 m/s
+HANDLE dribble -> free (knocked loose: defender poke)
+LOOSE  Ball knocked loose (defender poke), impulse 2.27 N·s
+DEFEND Ball loose: the defender stays on you at normal speed and never chases the ball
+BALL   Bounce peak 1.718 m (top of ball)
+RULES  Defender ball after an offensive foul: skipped, the defender can't carry the ball yet (issue #2). Back to you.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after their skipped possession at 4.8, 0.0. Shot clock 24, game clock 3:47. You 3, Defender 0
+STANCE Sprint off after 1.25 s, top 5.35 m/s, now 1.58 m/s
+STANCE Square: guarded from 1.26 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+STANCE Jog: no longer guarded, facing where you move
+FOUL   Defender goes round you instead of through (0.26 m off its line)
+STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed 0.20 m further out)
+HANDLE held -> dribble (started moving)
+FOUL   Defender goes round you instead of through (0.05 m off its line)
+HANDLE dribble -> held (gathered for a dunk)
+FINISH Dunk (R2 held): take-off 2.38 m from the rim at 6.3 m/s (6.3 toward it, 0° off the line), jump 88 cm, carry 4.1 m/s, top in 424 ms; hand tops out at 3.39 m (reach 2.51), a clean dunk needs 3.20: clean, +19 cm to spare
+DEFEND Shot seen 1.48 m away: set to never jump, hand up to contest
+FOUL   Contact, the defender and you: closing 3.92 m/s (you 3.92 in, the defender 0.00 in). The defender not in a legal guarding position (in the restricted area (0.93 m from the rim)): SHOOTING FOUL on the defender
+RULES  Shooting foul on the defender (fouled: you): personal foul 1, team fouls 7 (in the bonus).
+RULES  Fouled in the act of shooting a two: the shot counts if it goes in
+PLAYER Blocked by wall at 3.86 m/s
+DEFEND Contest 0.20: hand 0.58 m from the release 96%, 8° off the line 100%, ball 0.68 m above the hand 45%, staying down 65%, block rating 50 70%
+FINISH Dunk chance: open dunk 97%, contest 0.20 -0.71 = 94% | roll 0.52: MAKE, slammed through, let go 3.08 m high
+FINISH Slam: hand 3.29 m high takes the ball 0.21 m down to the rim in 70 ms
+HANDLE held -> free (shot)
+SHOT   Shot from 0.0 m, aim +0.00 m long, +0.00 m side
+SHOT   Apex 3.02 m
+SHOT   At 0.0 m out the ball was 3.02 m high, coming down at 88° (rim height 3.05 m)
+REACH  The defender reaches for a rebound: the ball is in reach in 83 ms, 2.32 m high
+MAKE   Swish from 2.4 m, entry angle 88°, 0.00 m off centre at the rim, rim touches 0 | 14/21
+RULES  Two-pointer for you: +2. You 5, Defender 0
+RULES  You: 1 free throw for an and-one.
+REACH  The defender reaches came up empty (a rebound)
+PLAYER Landed
+STANCE Sprint off after 1.35 s, top 6.30 m/s, now 0.47 m/s
+PASS   Shot first hit the floor 0.07 m away after 0.42 s
+BALL   Floor bounce #1: in 8.57 m/s, out 6.85 m/s
+HANDLE free -> held (given the ball: free throw)
+RULES  Free throw 1 of 1 for you after an and-one. You 5, Defender 0
+STANCE Square: guarded from 2.96 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
+PLAYER Jump shot hop
+SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
+SHOT   Stick mode: Jump shot, released 94 ms before the top of the jump, 0.37 s after take-off
+SHOT   Meter released at 82% (0.49 s), green 74-86%: GREEN, green 100% wide (mid rating 75)
+SHOT   Chance (mid from 4.2 m): open green 95%, two from 4.2 m +0.73 = 98% | roll 0.60: MAKE, aim picked from the 3.5 m 0° / 3.5 m 45° / 4.5 m 0° / 4.5 m 45° maps
+HANDLE held -> free (shot)
+SHOT   Released 0.00 m from take-off spot, 1.01 m off the floor, drift 0.00 m/s
+SHOT   Shot from 4.0 m, aim +0.02 m long, +0.05 m side
+SHOT   Shot from 3.26 m high: 6.58 m/s at 53.9°, 19 rad/s backspin, player 0.00 m/s (inherited 0.00), aim 4.0 m ahead
+PLAYER Landed
+STANCE Jog: no longer guarded, facing where you move
+SHOT   Apex 4.68 m
+SHOT   At 4.0 m out the ball was 3.05 m high, coming down at 58° (rim height 3.05 m)
+MAKE   Swish from 4.0 m, entry angle 58°, 0.06 m off centre at the rim, rim touches 0 | 15/22
+RULES  Free throw 1 of 1 good: +1. You 6, Defender 0
+PASS   Shot first hit the floor 3.89 m away after 1.64 s
+BALL   Floor bounce #1: in 7.83 m/s, out 6.26 m/s
+RULES  Defender ball after the made free throw: skipped, the defender can't carry the ball yet (issue #2). Back to you.
+HANDLE free -> held (given the ball: check ball at the top)
+RULES  Check ball at the top for you after their skipped possession at 4.8, 0.0. Shot clock 24, game clock 3:44. You 6, Defender 0
+STANCE Square: guarded from 1.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
 RULES  Free play: no rules, clocks or possessions
 STANCE Jog: no longer guarded, facing where you move
 HANDLE held -> mate (test: teammate given the ball)
@@ -625,9 +820,9 @@ STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
 CALL   Called for the ball (teammate passes in 0.25 s)
 HANDLE mate -> free (teammate passed)
 MATE   Passed to you (your intent: continue): 18.3 m/s at 25.5°, 20.1 m, arrives in 1.59 s, leading you by 9.83 m (thrown harder than passSpeed to reach you)
-PLAYER Blocked by wall at 4.86 m/s
-HANDLE free -> held (caught pass, intent continue, moving 0.01 m/s, 0.48 m away, ball 1.64 m high)
-STANCE Sprint off after 2.15 s, top 7.00 m/s, now 0.01 m/s
+PLAYER Blocked by wall at 4.96 m/s
+HANDLE free -> held (caught pass, intent continue, moving 0.02 m/s, 0.48 m away, ball 1.64 m high)
+STANCE Sprint off after 2.15 s, top 7.00 m/s, now 0.02 m/s
 HANDLE held -> mate (test: teammate given the ball)
 STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
 CALL   Called for the ball (teammate passes in 0.25 s)
@@ -641,13 +836,13 @@ STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
 CALL   Called for the ball (teammate passes in 0.25 s)
 HANDLE mate -> free (teammate passed)
 MATE   Passed to you (your intent: continue): 13.0 m/s at 11.4°, 6.5 m, arrives in 0.55 s, leading you by 3.85 m
-HANDLE free -> held (caught pass, intent continue, moving 6.93 m/s, 0.44 m away, ball 1.36 m high)
+HANDLE free -> held (caught pass, intent continue, moving 6.93 m/s, 0.45 m away, ball 1.36 m high)
 STANCE Sprint off after 1.11 s, top 6.93 m/s, now 6.93 m/s
 HANDLE held -> mate (test: teammate given the ball)
 CALL   Called for the ball (teammate passes in 0.25 s)
 HANDLE mate -> free (teammate passed)
 MATE   Passed to you (your intent: continue): 15.7 m/s at 22.5°, 14.9 m, arrives in 1.24 s, leading you by 5.59 m (thrown harder than passSpeed to reach you)
-REACH  You reach for a pass: the ball is in reach in 300 ms, 1.99 m high
+REACH  You reach for a pass: the ball is in reach in 300 ms, 2.00 m high
 HANDLE free -> held (hands secured a pass 1.95 m high, 333 ms after reaching)
 HANDLE held -> mate (test: teammate given the ball)
 STANCE Sprint on at 0.00 m/s (top 7.0, off the ball)
@@ -685,7 +880,7 @@ MOVE   behind the back (moving right, turned 50° for 108 ms, a 50° cut at a sp
 STANCE Sprint off after 1.75 s, top 6.30 m/s, now 5.35 m/s
 MOVE   behind the back done in 1008 ms, ball in the right hand
 STANCE Square: guarded from 1.30 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-DRIBBLE 10 dribbles, 0.36 bounces/s, worst hand miss 0.96 m, near-misses so far 0, push 3.22 m/s
+DRIBBLE 10 dribbles, 0.30 bounces/s, worst hand miss 0.96 m, near-misses so far 0, push 3.22 m/s
 MOVE   body-turn hand change (moving left of your facing for 108 ms, turning your back (160° from your facing) with the defender 1.48 m away) from the right hand, starts when the ball comes back up, speed x0.80
 STANCE Hips open: stick 162° off the basket for 0.30 s, turning to run
 STANCE Jog: hips open, facing where you move
