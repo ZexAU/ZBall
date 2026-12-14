@@ -14,7 +14,7 @@ function startShotTrack(from, aim, kind) {
 }
 function endShot(made, why) {
   const t = track; track = null; if (!t) return;
-  if (t.kind === 'free' && !made && why === 'ball caught') { score.att--; log('SHOT', t.src + ' near the rim was caught: not counted'); updateScore(); return; }
+  if (t.kind === 'free' && !made && why === 'ball caught') { score.att--; log('SHOT', t.src + ' near the rim was caught: not counted'); return; }
   let type;
   if (why === 'blocked') type = 'Blocked';
   else if (why === 'stuffed') type = 'Stuffed';
@@ -25,16 +25,12 @@ function endShot(made, why) {
   log(made ? 'MAKE' : 'MISS', tag + type + ' from ' + t.dist.toFixed(1) + ' m' + (t.crossed ? ', entry angle ' + t.entry.toFixed(0) + '°, ' + t.cross.toFixed(2) + ' m off centre at the rim' : t.closest < 50 ? ', closest ' + t.closest.toFixed(2) + ' m from rim centre' : '') + ', rim touches ' + t.rim + (t.board ? ', hit board' : '') + (why ? ' (' + why + ')' : '') + ' | ' + score.makes + '/' + score.att);
   if (t.planned !== undefined) shotCallResult(made, why);
   if (t.planned !== undefined && t.planned !== made && why !== 'blocked' && why !== 'stuffed' && why !== 'ball caught') log('WARN', 'Shot was rolled as a ' + (t.planned ? 'make' : 'miss') + ' but the physics ' + (made ? 'made' : 'missed') + ' it: the make map is out of date for this spot or tuning (run npm run calibrate)');
-  toast(tag + (made ? type + '!' : type)); updateScore();
+  toast(tag + (made ? type + '!' : type));
   fxShotEnd(t, made, type, why);                 // sound and callouts (src/fx.js); does nothing until frames are drawn
   rulesShotEnd(t, made, why);
   statsShotEnd(made, why);                       // the game's stats (src/stats.js)
 }
 
-function updateScore() {
-  const el = $('score'); el.style.display = score.att ? 'block' : 'none';
-  el.textContent = score.makes + ' / ' + score.att + '  ·  ' + Math.round(100 * score.makes / Math.max(1, score.att)) + '%' + (score.streak > 1 ? '  ·  streak ' + score.streak : '');
-}
 function stepHoop(dt) {
   const b = ballBody.translation(), v = ballBody.linvel(), r = P.ballRadius;
   const RIM = track ? track.h : hoopFor(b.x);

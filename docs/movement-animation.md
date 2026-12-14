@@ -317,9 +317,14 @@ Protect stance (`stance.mode === 'protect'`) turning away from the defender is e
 reverse pivot.
 
 **Built (src/pivot.js for the rules, `animStep` for the drawing).** The sim plants the pivot foot and keeps the
-body within a stride of it; the rig draws that foot at the sim's spot every frame, puts the free foot opposite it
-through the body (at least a stance apart, off the floor while it moves) and opens the hips toward the forward
-foot. Foot yaw and the 45° step threshold below are not built yet.
+body within a stride of it; the rig draws that foot at the sim's spot every frame (its heel rolls up a little
+while the body turns over it). The free foot **steps**: it stays down until the body has moved or turned more than
+0.15 H from where it belongs (opposite the pivot foot through the body, at least a stance apart), then lifts,
+swings on an arc round the planted foot (the short way, so a reverse pivot sweeps it behind) and plants, taking
+0.16 to 0.34 s by distance. While it is in the air the hips lean onto the planted foot; as it lands they dip a
+touch (weight arriving). A pivot sits a little lower with a slight forward lean. The hips open toward the forward
+foot, so the turn of the body is the result of the steps, not a spin. Drawn only: no rules or timings change.
+Foot yaw and the 45° step threshold below are not built yet.
 
 **Rig.**
 - Lock the pivot foot's position; let its yaw follow the pelvis (it spins on the ball of the foot,

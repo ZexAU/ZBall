@@ -59,7 +59,7 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Browse games')) || !r.multiplayer.some(l => l.startsWith('Join with a code'))) fail('Multiplayer lacks Host a game, Browse games or Join with a code');
   if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
   // the pause menus, one per context (spec 7.9)
-  const PAUSE = { quick: 'Resume|Restart game|Game setup|My Player|Stats|Settings|Tools|Quit to main menu', practice: 'Resume|Teammate|Defender|Defender build|Jumps at shots|Reset ball|Reset score|My Player|Stats|Settings|Tools|Quit to main menu',
+  const PAUSE = { quick: 'Resume|Restart game|Game setup|My Player|Stats|Settings|Tools|Quit to main menu', practice: 'Resume|Teammate|Defender|Defender build|Jumps at shots|Reset ball|My Player|Stats|Settings|Tools|Quit to main menu',
     watch: 'Resume|Watch speed|Live stats|Watch setup|Settings|Tools|Back to main menu', host: 'Resume|My Player|Settings|Tools|Leave game', guest: 'Settings|Leave game' };
   for (const [ctx, want] of Object.entries(PAUSE)) {
     const got = (await page.evaluate(c => window.__menu.pause(c), ctx)).join('|');

@@ -14,6 +14,7 @@
 //              box-outs and post-ups apply. Leave it out for free play.
 //   mate       the game's teammate on the floor at that spot, held there (a second bot: it catches, and passes back when called).
 //   mateBall   the same, with the ball in the teammate's hands (alley-oops, catching a pass).
+//   noPoke     the defender never swipes at the dribble (a drive that is there for the block)
 //   def        the defender (a third bot: the game's own, with its guard spot, closeouts, blocks and box-outs); defAt puts it elsewhere.
 // A scenario that needs more only has to ask: it is the real game, so the bots do what they do in a match.
 // The readout (I, or the Options button) shows the ball state, the phase of the move or shot in the air, the time and the
@@ -28,7 +29,7 @@ const AV_NEUTRAL = BOT_NEUTRAL;
 const AV = {
   idx: 0, speed: 0.5, paused: false, loop: true, cam: 'side', zoom: 1, step: 0,
   gen: null, pad: AV_NEUTRAL, endAt: 0, runs: 0, cp: null, hd: 0, orbit: 0, saved: null,
-  registered: [], bot: null, el: null, info: false, pin: false, azOff: 0, elOff: 0, body: null, t0: 0, logT0: 0, frames: 0
+  registered: [], bot: null, el: null, info: false, pin: false, noPoke: false, tries: 1, failed: false, azOff: 0, elOff: 0, body: null, t0: 0, logT0: 0, frames: 0
 };
 const AV_SPEEDS = [0.1, 0.25, 0.5, 1];
 const AV_CAMS = [['game', 'Game'], ['side', 'Side'], ['front', 'Front'], ['back', 'Back'], ['three', '3/4'], ['top', 'Top'], ['orbit', 'Orbit']];
@@ -37,7 +38,7 @@ const AV_CAMS = [['game', 'Game'], ['side', 'Side'], ['front', 'Front'], ['back'
 function animViewRegister(e) { AV.registered = AV.registered.filter(x => x.id !== e.id); AV.registered.push(e); }
 function animViewItems() {
   const out = AV_BUILTIN.slice();
-  if (typeof MOVES !== 'undefined') for (const k in MOVES) out.push({ id: 'move-' + k, group: 'Dribble moves', label: MOVES[k].label[0].toUpperCase() + MOVES[k].label.slice(1), note: 'A jog with the ball, then the move.', run: () => avDribbleMove(k) });
+  if (typeof MOVES !== 'undefined') for (const k in MOVES) out.push({ id: 'move-' + k, group: 'Dribble moves', label: MOVES[k].label[0].toUpperCase() + MOVES[k].label.slice(1), note: 'A jog with the ball, then the move.', want: /MOVE .*\(viewer\)/, run: () => avDribbleMove(k) });
   return out.concat(AV.registered);
 }
 
@@ -67,7 +68,7 @@ function* avStart(sp, o) {
   A1.botDefends = !!o.def;
   if (o.def && o.defAt) avPlace(defBody, def, o.defAt, true);
   placeBall(1.0, 1.0); ballBody.setTranslation({ x: sp.x, y: 1.0, z: sp.z }, true); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
-  AV.pin = false;
+  AV.pin = false; AV.noPoke = !!o.noPoke;
   const mt = o.mateBall || o.mate;
   if (mt) { avMateAt(mt); AV.pin = true; }
   if (typeof snapPrev === 'function') snapPrev();
@@ -104,7 +105,7 @@ function* avJumpShot(from) {
 }
 // a drive at the rim from far out, then the finish (a layup: shot stick tap; a dunk: R2 held as well)
 function* avDrive(dunk, from, at, def) {
-  yield* avStart(from, { def: !!def }); yield* avWait(0.3);
+  yield* avStart(from, { def: !!def, noPoke: !!def }); yield* avWait(0.3);
   const H = HOOPS[0];
   for (;;) {
     const p = playerBody.translation(), dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz);
@@ -163,27 +164,27 @@ const AV_BUILTIN = [
   { id: 'cut', group: 'Movement', label: 'Hard cut', note: 'A sprint, a plant, and a sharp change of direction.', run: function* () {
     yield* avStart(avSpot(10, 25)); yield* avGoTo(avSpot(6, 5), { sprint: true, tol: 0.6 }); yield* avGoTo(avSpot(5, -35), { sprint: true, tol: 0.6 }); yield* avGoTo(avSpot(8, -10), { sprint: true, tol: 0.6 }); yield* avWait(0.6); } },
   { id: 'jump', group: 'Movement', label: 'Jump', note: 'A jump in place with the ball: take-off, air, landing.', run: function* () { yield* avStart(avSpot(7, 20)); yield* avWait(0.4); yield* avJump(); } },
-  { id: 'jumper', group: 'Shots', label: 'Jump shot', note: 'Mid range, released on the green.', run: function* () { yield* avJumpShot(avSpot(5, 20)); } },
-  { id: 'three', group: 'Shots', label: 'Three-pointer', note: 'From behind the arc, released on the green.', run: function* () { yield* avJumpShot(avSpot(7.4, -15)); } },
-  { id: 'layup', group: 'Shots', label: 'Layup', note: 'A drive from the wing, then the shot stick.', run: function* () { yield* avDrive(false, avSpot(9, 30), 2.4); } },
-  { id: 'dunk', group: 'Shots', label: 'Dunk', note: 'A sprint down the lane, R2 held at the finish.', run: function* () { yield* avDrive(true, avSpot(9, 10), 2.2); } },
+  { id: 'jumper', want: /held -> free \(shot\)/, group: 'Shots', label: 'Jump shot', note: 'Mid range, released on the green.', run: function* () { yield* avJumpShot(avSpot(5, 20)); } },
+  { id: 'three', want: /held -> free \(shot\)/, group: 'Shots', label: 'Three-pointer', note: 'From behind the arc, released on the green.', run: function* () { yield* avJumpShot(avSpot(7.4, -15)); } },
+  { id: 'layup', want: /Layup chance/, group: 'Shots', label: 'Layup', note: 'A drive from the wing, then the shot stick.', run: function* () { yield* avDrive(false, avSpot(9, 30), 2.4); } },
+  { id: 'dunk', want: /Dunk chance/, group: 'Shots', label: 'Dunk', note: 'A sprint down the lane, R2 held at the finish.', run: function* () { yield* avDrive(true, avSpot(9, 10), 2.2); } },
   { id: 'guard', group: 'Defence', label: 'Guarding a dribbler', focus: 'def', note: 'The camera is on the defender: stance, slides, closing out.', run: function* () {
     yield* avStart(avSpot(9, 40), { def: true }); const legs = [avSpot(7, -40), avSpot(5, 30), avSpot(4, -20), avSpot(8, 10)];
     for (const sp of legs) { yield* avGoTo(sp, { k: 0.85, tol: 0.7, max: 4 }); if (ctl.state === 'dribble') requestMove('cross', 'viewer'); yield* avWait(0.5); } } },
-  { id: 'contest', group: 'Defence', label: 'Contesting a shot', focus: 'def', note: 'The shooter pulls up with a defender on him.', run: function* () {
-    yield* avStart(avSpot(8, 20), { def: true }); yield* avGoTo(avSpot(5.2, 5), { k: 0.8, tol: 0.5, max: 5 }); yield* avWait(0.25);
+  { id: 'contest', want: /held -> free \(shot\)/, group: 'Defence', label: 'Contesting a shot', focus: 'def', note: 'The shooter rises over a defender at his normal guard spot.', run: function* () {
+    yield* avStart(avSpot(6.2, 5), { def: true }); yield* avWait(0.6);   // standing: a walk into the defender is a dribble he pokes away
     const R = shooterRelease(pl); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(3); } },
-  { id: 'block-jumper', group: 'Defence', label: 'Blocking a jump shot', focus: 'def', note: 'A pull-up right in his face: the defender reads the shot and jumps.', run: function* () {
+  { id: 'block-jumper', want: /held -> free \(shot\)/, group: 'Defence', label: 'Blocking a jump shot', focus: 'def', note: 'A pull-up right in his face: the defender reads the shot and jumps.', run: function* () {
     yield* avStart(avSpot(5.5, 12), { def: true }); yield* avWait(0.4);
     const R = shooterRelease(pl); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(3); } },
-  { id: 'block-layup', group: 'Defence', label: 'Blocking a layup', focus: 'def', note: 'A drive with the defender back in front of the rim.', run: function* () { yield* avDrive(false, avSpot(9, 30), 2.4, true); } },
-  { id: 'boxout', group: 'Defence', label: 'Boxing out on a shot', focus: 'def', note: 'Rules on. The shot goes up, the teammate crashes the glass and the defender seals him off it.', run: function* () {
+  { id: 'block-layup', want: /Layup chance/, group: 'Defence', label: 'Blocking a layup', focus: 'def', note: 'A drive with the defender back in front of the rim.', run: function* () { yield* avDrive(false, avSpot(9, 30), 2.4, true); } },
+  { id: 'boxout', want: /Defender boxes out/, group: 'Defence', label: 'Boxing out on a shot', focus: 'def', note: 'Rules on. The shot goes up, the teammate crashes the glass and the defender seals him off it.', run: function* () {
     yield* avStart(avSpot(5.8, 20), { rules: true, def: true, mate: avSpot(3.6, -12) }); yield* avWait(0.3);
     const R = shooterRelease(pl); avMateGo(avSpot(2.2, -6)); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(4); } },
-  { id: 'postup', group: 'Defence', label: 'Post-up: backing down', note: 'Rules on. L2 and the stick toward the rim: the defender plays chest to back and holds the line.', run: function* () {
+  { id: 'postup', want: /Post-up: the defender/, group: 'Defence', label: 'Post-up: backing down', note: 'Rules on. L2 and the stick toward the rim: the defender plays chest to back and holds the line.', run: function* () {
     yield* avStart(avSpot(4.2, 20), { rules: true, def: true }); yield* avWait(0.4);
     yield avPad({ dribble: true, protect: true }); yield* avPush(HOOPS[0], 3.5, { protect: true }, 0.8); yield* avWait(0.6); } },
-  { id: 'pivot-jumpstop', group: 'Footwork', label: 'Jump stop and pivot', note: 'Rules on. A dribble, a jump stop (both feet down), steps round the planted foot, then the defender comes and L2 turns the back to him (a reverse pivot).', run: function* () {
+  { id: 'pivot-jumpstop', want: /Protect on/, group: 'Footwork', label: 'Jump stop and pivot', note: 'Rules on. A dribble, a jump stop (both feet down), steps round the planted foot, then the defender comes and L2 turns the back to him (a reverse pivot).', run: function* () {
     yield* avStart(avSpot(10, 25), { rules: true });
     const to = avSpot(6, -10), at = () => Math.hypot(to.x - playerBody.translation().x, to.z - playerBody.translation().z);
     yield avPad(Object.assign({ dribble: true }, botStick(to.x - playerBody.translation().x, to.z - playerBody.translation().z, 0.7)));
@@ -193,7 +194,7 @@ const AV_BUILTIN = [
     yield* avPush(avSpot(5, 40), 0.7, {}, 0.6); yield* avWait(0.4);
     defSetOn(true, true); A1.botDefends = true; yield* avWait(1.0);
     yield* avPush(avSpot(5, -40), 1.2, { protect: true }, 0.7); yield* avWait(0.8); } },
-  { id: 'catch-run', group: 'Footwork', label: 'Catch on the run (gather)', note: 'Rules on. Called for the ball on the move: the stick steers the first step, the second stops you, then the pivot foot and Circle to dribble.', run: function* () {
+  { id: 'catch-run', want: /Gather at/, group: 'Footwork', label: 'Catch on the run (gather)', note: 'Rules on. Called for the ball on the move: the stick steers the first step, the second stops you, then the pivot foot and Circle to dribble.', run: function* () {
     yield* avStart(avSpot(10, 42), { rules: true, mateBall: avSpot(7.5, -32) });
     const to = avSpot(5, -15), run = { sprint: true };
     yield* avPush(to, 0.5, run);
@@ -203,29 +204,29 @@ const AV_BUILTIN = [
     yield* avPush(avSpot(4, 30), 0.9, {}, 0.6); yield* avWait(0.3);
     yield avPad(Object.assign({ dribble: true }, botStick(HOOPS[0].x - playerBody.translation().x, HOOPS[0].z - playerBody.translation().z, 0.9)));
     yield* avPush(HOOPS[0], 1.4, {}, 0.9); yield* avWait(0.5); } },
-  { id: 'catch-set', group: 'Footwork', label: 'Catch standing (triple threat)', note: 'Rules on. A standing catch: both feet down, the first step picks the pivot foot, Circle starts the dribble.', run: function* () {
+  { id: 'catch-set', want: /dribble button, pivot foot still down/, group: 'Footwork', label: 'Catch standing (triple threat)', note: 'Rules on. A standing catch: both feet down, the first step picks the pivot foot, Circle starts the dribble.', run: function* () {
     yield* avStart(avSpot(8, 25), { rules: true, mateBall: avSpot(6.5, -22) });
     yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.8);
     yield* avPush(avSpot(7, 5), 0.7, {}, 0.6); yield* avWait(0.4);
     yield* avPush(avSpot(8, 40), 0.7, {}, 0.6); yield* avWait(0.4);
     yield avPad(Object.assign({ dribble: true }, botStick(HOOPS[0].x - playerBody.translation().x, HOOPS[0].z - playerBody.translation().z, 0.9)));
     yield* avPush(HOOPS[0], 1.2, {}, 0.9); yield* avWait(0.5); } },
-  { id: 'pass-chest', group: 'Passing', label: 'Chest pass, and the pass back', note: 'The teammate catches it, then you call for the ball (Square) and he passes it back.', run: function* () {
+  { id: 'pass-chest', want: /mate -> free \(teammate passed\)/, group: 'Passing', label: 'Chest pass, and the pass back', note: 'The teammate catches it, then you call for the ball (Square) and he passes it back.', run: function* () {
     yield* avStart(avSpot(8, 25), { mate: avSpot(6.5, -22) }); yield* avWait(0.3);
     yield* avPassOut('pass'); yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.8); } },
-  { id: 'pass-bounce', group: 'Passing', label: 'Bounce pass', note: 'In off the floor to the teammate, and back.', run: function* () {
+  { id: 'pass-bounce', want: /mate -> free \(teammate passed\)/, group: 'Passing', label: 'Bounce pass', note: 'In off the floor to the teammate, and back.', run: function* () {
     yield* avStart(avSpot(8, 25), { mate: avSpot(6.5, -22) }); yield* avWait(0.3);
     yield* avPassOut('bounce'); yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.8); } },
-  { id: 'pass-lob', group: 'Passing', label: 'Lob pass', note: 'A high pass to the teammate, and back.', run: function* () {
+  { id: 'pass-lob', want: /mate -> free \(teammate passed\)/, group: 'Passing', label: 'Lob pass', note: 'A high pass to the teammate, and back.', run: function* () {
     yield* avStart(avSpot(8, 25), { mate: avSpot(6.5, -22) }); yield* avWait(0.3);
     yield* avPassOut('lob'); yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.8); } },
-  { id: 'catch-shoot', group: 'Passing', label: 'Catch and shoot', note: 'Called for the ball standing, caught, and shot on the green.', run: function* () {
+  { id: 'catch-shoot', want: /held -> free \(shot\)/, group: 'Passing', label: 'Catch and shoot', note: 'Called for the ball standing, caught, and shot on the green.', run: function* () {
     yield* avStart(avSpot(6.5, 25), { mateBall: avSpot(8, -25) }); yield* avWait(0.3);
     yield avPad({ pass: true, noRecall: true }); yield* avUntil(() => ctl.state === 'held', 3); yield* avWait(0.3);
     const R = shooterRelease(pl); yield* avStick(Math.max(0.05, R.fill * R.at)); yield* avWait(3); } },
-  { id: 'oop-dunk', group: 'Alley-oop', label: 'Alley-oop dunk', note: 'R1 calls the lob on the way in, the jump meets the ball, R2 held at the catch.', run: function* () { yield* avOop(true); } },
-  { id: 'oop-layin', group: 'Alley-oop', label: 'Alley-oop lay-in', note: 'The same lob, finished with the shot stick instead of R2.', run: function* () { yield* avOop(false); } },
-  { id: 'freethrows', group: 'Free throws', label: 'Free throws', note: 'Rules on. Two shots from the line: a set shot, feet on the floor, the lane lined up.', run: function* () {
+  { id: 'oop-dunk', want: /Alley-oop dunk/, group: 'Alley-oop', label: 'Alley-oop dunk', note: 'R1 calls the lob on the way in, the jump meets the ball, R2 held at the catch.', run: function* () { yield* avOop(true); } },
+  { id: 'oop-layin', want: /Alley-oop lay-in/, group: 'Alley-oop', label: 'Alley-oop lay-in', note: 'The same lob, finished with the shot stick instead of R2.', run: function* () { yield* avOop(false); } },
+  { id: 'freethrows', want: /Free throw 2 of 2 (good|missed)/, group: 'Free throws', label: 'Free throws', note: 'Rules on. Two shots from the line: a set shot, feet on the floor, the lane lined up.', run: function* () {
     yield* avStart(avSpot(8, 0), { rules: true, def: true, mate: avSpot(6, -30) });
     rulesFreeThrows('home', 'you', 2, 'a viewer foul');
     for (let n = 0; n < 2; n++) {
@@ -238,18 +239,35 @@ const AV_BUILTIN = [
 
 /* ---------------- running a scenario ---------------- */
 function avItem() { const l = animViewItems(); AV.idx = Math.max(0, Math.min(l.length - 1, AV.idx)); return l[AV.idx]; }
-function avBegin() {
+// A scenario is a live attempt, so it can miss (a pass picked off, a drive that never gets a shot up). An entry names the event
+// that proves its move happened as `want`, a pattern for the game's log; if the scenario ends without it, it starts again
+// (up to AV_TRIES times) and the readout says which attempt this is.
+const AV_TRIES = 4;
+function avDone(it) {
+  if (!it || !it.want) return true;
+  return window.__log.lines().some(l => parseFloat(l) >= AV.logT0 - 0.01 && it.want.test(l.slice(10)));
+}
+function avBegin(retry) {
   const it = avItem(); if (!it) return;
-  AV.gen = it.run(); AV.pad = AV_NEUTRAL; AV.endAt = 0; AV.runs++; AV.t0 = simTime; AV.frames = 0; AV.logT0 = window.__log.now();
+  AV.tries = retry ? AV.tries + 1 : 1;
+  AV.gen = it.run(); AV.pad = AV_NEUTRAL; AV.endAt = 0; AV.runs++; AV.t0 = simTime; AV.frames = 0; AV.logT0 = window.__log.now(); AV.failed = false;
   log('ANIMVIEW', 'Playing ' + it.label);
 }
 // the bot the viewer puts in your seat: offence() is the scenario's next frame; the defender is the game's own
 AV.bot = { name: 'Animation viewer', reset() {}, defence() { return AV_NEUTRAL; }, offence() {
   if (!animView.open) return AV_NEUTRAL;
-  AV.frames++; if (AV.pin) avPin();
+  AV.frames++; if (AV.pin) avPin(); if (AV.noPoke && def.on) def.pokeCd = 9;   // a drive to the rim is for the block, not a swipe at the dribble
   if (!AV.gen) { if (AV.endAt && simTime >= AV.endAt) { if (AV.loop) avBegin(); } return AV_NEUTRAL; }
   const r = AV.gen.next();
-  if (r.done) { AV.gen = null; AV.endAt = simTime + 1.0; return AV_NEUTRAL; }
+  if (r.done) {
+    AV.gen = null; AV.endAt = simTime + 1.0;
+    const it = avItem();
+    if (!avDone(it)) {
+      if (AV.tries < AV_TRIES) { log('ANIMVIEW', 'The move did not happen (' + it.want + '): trying again, attempt ' + (AV.tries + 1)); avBegin(true); }
+      else { AV.failed = true; log('ANIMVIEW', 'Gave up after ' + AV.tries + ' attempts: ' + it.label); }
+    }
+    return AV_NEUTRAL;
+  }
   return r.value || AV_NEUTRAL;
 } };
 
@@ -354,6 +372,7 @@ function avBuild() {
 const AV_QUIET = /^(ANIMVIEW|SYS|TUNE|WARN|BOT|BALL|PLAYER|STANCE|SNAP|PERF)$/, AV_CHATTER = /Hips open|Squared up|Plant:|Closely guarded/;
 function avPhase() {
   const out = [], pd = ctl.pending;
+  if (AV.tries > 1 || AV.failed) out.push((AV.failed ? 'gave up after ' : 'attempt ') + AV.tries + ' of ' + AV_TRIES);
   out.push('ball ' + ctl.state + (ctl.dead ? ' (dead)' : ctl.caught ? ' (caught, pivot foot)' : '') + (ctl.state === 'free' && ctl.incoming ? ' (a pass on its way)' : ''));
   if (pd) {
     const t = simTime - (pd.start != null ? pd.start : simTime - (pd.t || 0));

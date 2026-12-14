@@ -226,19 +226,48 @@ function animStep(who, d, dt) {
   let fL = foot(1, 0), fR = foot(-1, 0.5);
   if (S.plant) { const f = animToLocal(S.plant.w, d.o, d.yaw); f.y = 0; if (S.plant.side > 0) fL = f; else fR = f; }
   // PIVOT FOOT (2.8, src/pivot.js): the planted foot is drawn where the sim put it and stays there, whatever the body
-  // does. The free foot lands opposite it through the body (so the hips sit between the feet), at least a stance apart,
-  // and is off the floor while it is moving: a step, never a skate.
+  // does (it only rolls its heel a little while the body turns over it). The free foot STEPS: it stays down until the body
+  // has moved or turned far enough that it is no longer under it, then lifts, swings on an arc round the planted foot (a
+  // reverse pivot sweeps it behind) and plants at the spot opposite the pivot foot through the body. The hips sink and
+  // lean onto the planted foot while it is in the air, and settle as the free foot lands: a weight transfer, not a spin.
   const pv = d.pivot && d.grounded ? d.pivot : null;
-  if (!!pv !== !!S.pvOn) { S.pvOn = !!pv; S.kick = true; S.pvFree = null; S.pvLift = 0; }
+  if (!!pv !== !!S.pvOn) {
+    S.pvOn = !!pv; S.kick = true; S.pvStep = null; S.pvLand = 1; S.pvYaw = d.yaw;
+    S.pvDown = pv && S.lastL ? { x: animToWorld(pv.foot > 0 ? S.lastL : S.lastR, d.o, d.yaw).x, z: animToWorld(pv.foot > 0 ? S.lastL : S.lastR, d.o, d.yaw).z } : null;
+  }
+  S.pvW = animDamp(S.pvW || 0, pv ? 1 : 0, 10, dt);                       // how far into the athletic pivot stance
+  let pvShift = 0, pvDip = 0;
   if (pv) {
     const pf = animToLocal(v3(pv.x, d.o.y, pv.z), d.o, d.yaw); pf.y = 0;
     const fs = pv.foot > 0 ? 1 : -1;                       // the free foot's side in local x: pivot right (+1) leaves the left (+x) free
     const a = -pf.x * fs, gap = 0.22 * H, bias = a >= 0 ? Math.max(0, gap - 2 * a) : gap * Math.max(0, 1 + a / (0.08 * H));
-    const ff = v3(fs * (a + bias), 0, -pf.z);
-    const fw = animToWorld(ff, d.o, d.yaw), moved = S.pvFree ? Math.hypot(fw.x - S.pvFree.x, fw.z - S.pvFree.z) / Math.max(dt, 1e-3) : 0;
-    S.pvFree = fw;
-    S.pvLift = animDamp(S.pvLift || 0, Math.min(0.07 * H, moved * 0.035), moved > 0.2 ? 30 : 14, dt);
-    ff.y = S.pvLift;
+    const fw = animToWorld(v3(fs * (a + bias), 0, -pf.z), d.o, d.yaw);   // where the free foot belongs now
+    if (!S.pvDown) S.pvDown = { x: fw.x, z: fw.z };
+    const turn = Math.abs(animWrap(d.yaw - (S.pvYaw === undefined ? d.yaw : S.pvYaw))) / Math.max(dt, 1e-3); S.pvYaw = d.yaw;
+    S.pvTurn = animDamp(S.pvTurn || 0, animSmooth(0.2, 2.5, turn), 14, dt);
+    if (!S.pvStep && Math.hypot(fw.x - S.pvDown.x, fw.z - S.pvDown.z) > 0.15 * H) {
+      const dist = Math.hypot(fw.x - S.pvDown.x, fw.z - S.pvDown.z);
+      S.pvStep = { t: 0, from: { x: S.pvDown.x, z: S.pvDown.z }, dur: animClamp(0.16 + 0.35 * dist / H, 0.16, 0.34), dist };
+    }
+    let lift = 0, to = S.pvDown;
+    const st = S.pvStep;
+    if (st) {
+      st.t += dt; const u = Math.min(1, st.t / st.dur), e = animSmooth(0, 1, u);
+      const r0 = Math.hypot(st.from.x - pv.x, st.from.z - pv.z), r1 = Math.hypot(fw.x - pv.x, fw.z - pv.z);
+      if (r0 > 0.02 && r1 > 0.02) {                          // an arc round the planted foot, the short way
+        const a0 = Math.atan2(st.from.z - pv.z, st.from.x - pv.x), a1 = Math.atan2(fw.z - pv.z, fw.x - pv.x), r = animLerp(r0, r1, e), an = a0 + animWrap(a1 - a0) * e;
+        to = { x: pv.x + r * Math.cos(an), z: pv.z + r * Math.sin(an) };
+      } else to = { x: animLerp(st.from.x, fw.x, e), z: animLerp(st.from.z, fw.z, e) };
+      lift = (0.045 + 0.07 * Math.min(1, st.dist / (0.4 * H))) * H * Math.pow(Math.sin(Math.PI * u), 0.8);
+      pvShift = Math.sin(Math.PI * u);
+      if (u >= 1) { to = { x: fw.x, z: fw.z }; S.pvStep = null; S.pvLand = 0; }
+      S.pvDown = to;
+    }
+    S.pvLand = Math.min(1, (S.pvLand === undefined ? 1 : S.pvLand) + dt / 0.18);
+    pvDip = Math.sin(Math.PI * S.pvLand) * (1 - S.pvLand);       // the weight arriving on the free foot as it plants
+    const ff = animToLocal(v3(to.x, d.o.y, to.z), d.o, d.yaw); ff.y = lift;
+    pf.y = 0.016 * H * S.pvTurn;                              // the heel rolls up as the body turns on the ball of the foot
+    S.pvPivotX = pf.x;
     if (pv.foot > 0) { fR = pf; fL = ff; } else { fL = pf; fR = ff; }
   }
   // INERTIALIZATION (3.7): at a switch (plant, push-off, first crossover step) keep the jump between the old and new foot
@@ -256,9 +285,9 @@ function animStep(who, d, dt) {
   const bobAmp = (0.012 + 0.008 * Math.min(sp, 7)) * sc * AP.animBob * k * (1 - 0.7 * S.slide);
   const bob = d.grounded ? -bobAmp * Math.cos(4 * Math.PI * (S.phase - duty / 2)) : 0;
   const airRise = S.air ? animSmooth(0, 0.12, S.airT) : 0;   // a jump extends the body out of any crouch
-  const crouchDrop = (0.075 * H * S.crouch + 0.02 * H * k * (1 - S.slide)) * (1 - airRise);   // a running body sits a touch lower too
+  const crouchDrop = (0.075 * H * S.crouch + 0.02 * H * k * (1 - S.slide) + 0.03 * H * S.pvW + 0.02 * H * pvDip) * (1 - airRise);   // a running body sits a touch lower too
   const air = S.air ? 0.015 * H : 0;
-  P0.pelvis = v3(0, hipH - crouchDrop - landDip * sc - shotDip * sc - loadDrop + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
+  P0.pelvis = v3(pv ? 0.45 * (S.pvPivotX || 0) * pvShift : 0, hipH - crouchDrop - landDip * sc - shotDip * sc - loadDrop + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
   // LEG REACH: a planted foot far out in front or behind pulls the hips down so the leg can still touch it
   // (the skeleton's own leg lengths when it is loaded). This is where most of a running body's dip comes from.
   { const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
@@ -287,7 +316,7 @@ function animStep(who, d, dt) {
 
   // TORSO: lean into speed and acceleration, back on a backpedal, upright-ish in a stance, bank into turns
   const leanT = AP.animLean * (0.025 * Math.min(sp, 8) * (1 - S.back) * (1 - S.slide) + animClamp(S.az * 0.018, -0.25, 0.3) - 0.1 * S.back)
-    + 0.18 * S.crouch + (d.planted ? -0.08 : 0) + (S.air && !shotLegs ? 0.05 : 0) + landDip * 1.5;
+    + 0.18 * S.crouch + 0.1 * S.pvW + (d.planted ? -0.08 : 0) + (S.air && !shotLegs ? 0.05 : 0) + landDip * 1.5;
   S.lean = animDamp(S.lean, animClamp(leanT, -0.35, 0.6), 10, dt);
   const rollT = AP.animLean * animClamp(S.ax * 0.02, -0.22, 0.22) - (S.plant ? S.plant.dx * 0.2 * plantW : 0);   // a plant tips the body toward the new way   // sideways acceleration (a turn) tips the body into it
   S.roll = animDamp(S.roll, rollT, 8, dt);
