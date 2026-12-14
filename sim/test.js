@@ -264,5 +264,37 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
     })()`));
     check('look-ahead: chases a ball beside it, lets go a ball skipping out far away, sees it die, predicts a rolling ball to ' + (r.err * 100).toFixed(0) + ' cm', r.near === true && r.far === false && r.dead && r.err < 0.25);
   }
+  // 12. The half-court clear (src/rules.js, src/bot.js): after every kind of change of possession on a live ball (a
+  // defensive rebound, a steal) the new offence has to take the ball behind the arc before scoring. A bot must not shoot
+  // before it is cleared (a dead ball after a forced pick-up used to skip the clear), so no basket is ever wiped out for it.
+  {
+    let reb = 0, stl = 0, early = 0, wiped = 0;
+    for (const mate of [false, true]) for (let seed = 1; seed <= 8; seed++) {
+      const g = await runMatch({ seed, minutes: 3, rules: 'half', teammate: mate, keepLog: true });
+      let pending = false;
+      for (const l of g.log.split('\n')) {
+        if (/RULES  Defensive rebound, /.test(l)) reb++; else if (/RULES  Steal by /.test(l)) stl++;
+        if (/must clear the ball behind the arc/.test(l)) pending = true;
+        else if (/RULES  (Ball cleared|Check ball|Inbound for)/.test(l)) pending = false;
+        if (/No basket: .*never cleared/.test(l)) wiped++;
+        if (pending && /BOT .*(two|three) from .*holding|PLAYER Jump shot hop|BOT .*(layup|dunk)/.test(l)) early++;
+      }
+    }
+    check('half court clear: ' + reb + ' defensive rebounds and ' + stl + ' steals over 16 games, ' + early + ' shots before the clear, ' + wiped + ' baskets wiped for not clearing', reb > 0 && early === 0 && wiped === 0);
+  }
+  // Every way the ball changes hands on a live ball flags the clear: a defensive rebound and a steal, by the defender and by the help defender.
+  {
+    const g = await createContext({ seed: 12, log: false, settings: { rulesMode: 'half', mateOn: true, teamSize: 2 } });
+    const r = JSON.parse(g.run(`(function () {
+      const D = window.__demo; teamSizeSet(2); D.defSetOn(true, true); P.rulesMode = 'half'; rulesStart(); D.sim(30, 0, 0); const out = [];
+      for (const who of ['def', 'help']) for (const reb of [true, false]) {
+        rules.poss = 'home'; rules.cleared = true; rules.reb = reb; rulesGained(who);
+        out.push([who, reb, rules.poss, rules.cleared]);
+        rulesStart(); D.sim(30, 0, 0);
+      }
+      return JSON.stringify(out);
+    })()`));
+    check('half court clear flagged on every change of possession (' + r.map(x => x[0] + (x[1] ? ' rebound' : ' steal')).join(', ') + ')', r.length === 4 && r.every(x => x[2] === 'away' && x[3] === false));
+  }
   if (!ok) process.exitCode = 1;
 })();

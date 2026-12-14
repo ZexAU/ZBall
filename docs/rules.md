@@ -27,6 +27,8 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   code on its player's body and the other team the defender's, so a defensive rebound or a steal keeps the ball live:
   the player who won it has it and attacks from where they are, and the player who lost it defends. In half court
   the new offence first clears the ball behind the arc.
+  Every change of possession on a live ball sets the flag (`rulesGained`). Until the ball is cleared a bot never shoots
+  or drives; with a dead ball (picked-up dribble, can't walk out) it passes or holds on the pivot (`bot.js` `decide`).
 - **A team that can't attack** (the opponent bot switched off with Opponent's ball: Skipped, or 2v1 with the teammate
   on) has its possessions counted as skipped: the ball goes straight back to you with the restart their possession
   would have ended in, a check at the top in half court, an inbound under the basket you defend in full court.
