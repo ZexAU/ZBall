@@ -37,13 +37,14 @@ const plScale = () => P.plHeight / PL_REF.h;                // body proportions:
 const plReachScale = () => (0.5 * P.plHeight + 0.79 * P.plWingspan) / (0.5 * PL_REF.h + 0.79 * PL_REF.w);   // standing reach: release point, catches
 function applyPlayerSize() {
   const ph = Math.max(0.2, P.plHeight / 2 - PR);
+  // the drawn capsule first: scaled, not rebuilt (a new geometry would draw on Math.random, three.js ids, in the browser
+  // only), and every time, because a player's capsule goes back to the reference size while they are off the ball
+  body.scale.y = (ph + PR) / (PH + PR); nose.position.y = ph + PR - 0.5; headCapFit(player, 0, body.scale.y);
   if (Math.abs(ph - plPH) < 1e-9) return;
   const t = playerBody.translation(), y = t.y + (ph - plPH);
   world.removeCollider(playerCol, false);
   playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), playerBody);
   playerBody.setTranslation({ x: t.x, y, z: t.z }, true); playerBody.setNextKinematicTranslation({ x: t.x, y, z: t.z });
-  body.scale.y = (ph + PR) / (PH + PR);   // scaled, not rebuilt: a new geometry would draw on Math.random (three.js ids) in the browser only
-  nose.position.y = ph + PR - 0.5;
   plPH = ph; PLFEET = ph + PR + 0.02;
   if (typeof CTX !== 'undefined' && CTX.att) { CTX.att.col = playerCol; CTX.att.ph = plPH; CTX.att.feet = PLFEET; }   // the player's record keeps their live collider (src/players.js)
   log('PLAYER', 'Size: ' + P.plHeight.toFixed(2) + ' m tall, ' + P.plWingspan.toFixed(2) + ' m wingspan, standing reach ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m');

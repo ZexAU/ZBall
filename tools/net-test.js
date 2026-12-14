@@ -177,7 +177,17 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   if (back2.ctrl === 'remote' || !back2.mate) fail('leaving versus did not restore the game');
   // 10. 2v2 ONLINE: the friend is the teammate (home 2) on their own body, bots play red. They move off the ball, get
   //     it and dribble, and both screens bind the same matchup. Then versus in 2v2: the friend is red, a bot beside each.
-  await H.page.evaluate(() => teamSizeSet(2)); await waitSim(0.6);
+  //     The host plays a tall build (2.21 m): every body must be drawn at its own size in every role, on both screens.
+  await H.page.evaluate(() => { if (CTX.att !== window.__demo.H1) rolesSwap('home', true); Object.assign(P, { plHeight: 2.21, plWingspan: 2.4 }); applyPlayerSize(); teamSizeSet(2); }); await waitSim(0.6);
+  // drawn height of each player's skeleton (the head is 0.062 of it, whatever the pose), and where the ball handler's feet are drawn
+  const sizes = p => p.evaluate(() => players.map(q => q.skel.g.visible ? +(q.skel.head.scale.y / 0.062).toFixed(2) : 0).join(' ') + ' feet ' + (player.position.y - PLFEET).toFixed(2));
+  const sizeCheck = async (label, want) => {
+    const hs = await sizes(H.page), gs = await sizes(G.page);
+    console.log('    Sizes ' + label + ' (you, red 1, teammate, red 2): host ' + hs + '; friend\'s screen ' + gs);
+    if (!hs.startsWith(want)) fail('the host draws the wrong sizes ' + label + ': ' + hs + ', expected ' + want);
+    if (gs !== hs) fail('the friend\'s screen draws other sizes ' + label + ': ' + gs + ' against ' + hs);
+  };
+  await sizeCheck('with you on the ball', '2.21 1.98 1.98 1.98');
   const t2 = await H.page.evaluate(() => ({ h2: window.__demo.H2.ctrl, a1: window.__demo.A1.ctrl, a2: window.__demo.A2.ctrl, two: twoOn() }));
   let gTwo = await G.page.evaluate(() => twoOn());
   for (let i = 0; i < 20 && !gTwo; i++) { await waitSim(0.2); gTwo = await G.page.evaluate(() => twoOn()); }   // the settings reach the friend with a snapshot a second
@@ -201,6 +211,12 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   if (!c2[0].startsWith('home2') || c2[0] !== c2[1]) fail('the two screens bind different 2v2 matchups');
   if (dist(d0, d1) < 0.8) fail('the friend could not dribble as the 2v2 teammate');
   if (dist(d1, gd1) > 0.4) fail('the friend sees themselves somewhere else in 2v2');
+  await sizeCheck('with you off the ball', '2.21 1.98 1.98 1.98');
+  await H.page.evaluate(() => rolesSwap('away', true, window.__demo.A2)); await waitSim(0.4);
+  await sizeCheck('with you helping on defence', '2.21 1.98 1.98 1.98');
+  await H.page.evaluate(() => { bindFor(window.__demo.A1); }); await waitSim(0.4);
+  await sizeCheck('with you guarding the ball', '2.21 1.98 1.98 1.98');
+  await H.page.evaluate(() => rolesSwap('home', true, window.__demo.H1)); await waitSim(0.4);
   await H.page.evaluate(() => window.__net.setMode('versus')); await waitSim(0.6);
   const v2 = await H.page.evaluate(() => ({ h2: window.__demo.H2.ctrl, a1: window.__demo.A1.ctrl, a2: window.__demo.A2.ctrl, two: twoOn() }));
   const ra = await redAt(H.page);
@@ -209,7 +225,7 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   console.log('    2v2 versus: teammate ' + v2.h2 + ', red ' + v2.a1 + ', orange ' + v2.a2 + ', 2v2 ' + v2.two + '; friend moved red ' + dist(ra, rb).toFixed(2) + ' m');
   if (v2.a1 !== 'remote' || v2.h2 !== 'bot' || v2.a2 !== 'bot' || !v2.two) fail('2v2 versus did not give the friend red');
   if (dist(ra, rb) < 0.8) fail('the friend could not move red in 2v2');
-  await H.page.evaluate(() => { window.__net.setMode('team'); teamSizeSet(1); }); await waitSim(0.5);
+  await H.page.evaluate(() => { window.__net.setMode('team'); if (CTX.att !== window.__demo.H1) rolesSwap('home', true); Object.assign(P, { plHeight: 1.9, plWingspan: 1.98 }); applyPlayerSize(); teamSizeSet(1); }); await waitSim(0.5);
   const back3 = await H.page.evaluate(() => ({ h2: window.__demo.H2.ctrl, a1: window.__demo.A1.ctrl, two: twoOn() }));
   console.log('    Back to 1v1 teammates: teammate ' + back3.h2 + ', red ' + back3.a1 + ', 2v2 ' + back3.two);
   if (back3.h2 === 'remote' || back3.a1 === 'remote' || back3.two) fail('leaving 2v2 online did not restore the game');

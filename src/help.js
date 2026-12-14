@@ -116,12 +116,11 @@ function drawHelp(a) {
   if (!on) return;
   const h = p.h, x = h.px + (h.x - h.px) * a, z = h.pz + (h.z - h.pz) * a;
   let dy = h.yaw - h.pyaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const yaw = h.pyaw + dy * a;
-  const H = (p.kit.def && p.kit.def.defHeight) || PL_REF.h, sc = H / (2 * (PH + PR));
+  const { h: H, ws: W } = bodySize(p), sc = H / (2 * (PH + PR));
   m.defGroup.position.set(x, 0, z); m.defGroup.rotation.y = yaw;
-  m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = H / 2; m.defNose.position.set(0, H * 0.737, PR);
+  m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = H / 2; m.defNose.position.set(0, H * 0.737, PR); headCapFit(m.defGroup, H / 2, sc);
   m.defRing.position.set(x, 0.006, z);
   if (p.skel.g.visible) {
-    const W = (p.kit.def && p.kit.def.defWingspan) || PL_REF.w;
     const hands = { L: null, R: null };
     skelDraw(p.skel, skelPose({ x, feetY: 0, z, yaw, H, W, vx: h.vx, vz: h.vz, air: false, crouch: 0.25, gait: p.skel.gait, hands, anim: animPose('help') }));
     skelGait(p.skel, x, z, H);

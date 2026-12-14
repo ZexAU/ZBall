@@ -28,7 +28,7 @@ let reaches = { you: null, mate: null, def: null };   // src/players.js binds th
 // The body a reach comes from: feet, facing, size and speed. Every player answers the same shape.
 function reachBody(who) {
   if (who === 'you') { const p = playerBody.translation(); return { x: p.x, feetY: p.y - PLFEET, z: p.z, yaw: pl.yaw, h: P.plHeight, ws: P.plWingspan, vx: pl.vx, vy: pl.grounded ? 0 : pl.vy, vz: pl.vz }; }
-  if (who === 'mate') return { x: mate.x, feetY: 0, z: mate.z, yaw: mate.yaw, h: PL_REF.h, ws: PL_REF.w, vx: mate.vx, vy: 0, vz: mate.vz };
+  if (who === 'mate') { const s = bodySize(CTX.off); return { x: mate.x, feetY: 0, z: mate.z, yaw: mate.yaw, h: s.h, ws: s.ws, vx: mate.vx, vy: 0, vz: mate.vz }; }   // their own build off the ball too (src/players.js)
   const t = defBody.translation(); return { x: t.x, feetY: t.y - FEET, z: t.z, yaw: def.yaw, h: P.defHeight, ws: P.defWingspan, vx: def.vx, vy: def.grounded ? 0 : def.vy, vz: def.vz };
 }
 const reachArm = b => Math.max(0.3, 0.5 * b.h + 0.79 * b.ws - REACH_SHOULDER_Y * b.h);

@@ -269,7 +269,7 @@ async function netJoin(code, local) {
   peer.on('error', e => netSetStatus(e.type === 'peer-unavailable' ? 'No room ' + code + ' (check the code)' : 'Network error: ' + (e.type || e.message || e)));
 }
 function netConnected() {
-  net.seen = {}; net.cnt = {}; net.remote = null; net.hostIn = null; net.rx = net.rxPrev = null; net.lastP = ''; net.lastDom = {};
+  net.seen = {}; net.cnt = {}; net.remote = null; net.hostIn = null; net.rx = net.rxPrev = null; net.lastP = ''; net.lastC = ''; net.lastDom = {};
   if (net.role === 'host') {
     if (net.mode === 'versus') netVersus(true);
     else if (!P.mateOn) mateSetOn(true);
@@ -346,8 +346,15 @@ function netHostTick(dt) {
   const objs = NET_OBJS(); for (const k in objs) s.o[k] = netPrims(objs[k]);
   s.c = [CTX.att.id, CTX.dfn.id, CTX.off.id, CTX.help ? CTX.help.id : ''];   // who plays which role (2v2 binds by it)
   if (CTX.help) s.hl = netPrims(CTX.help.h);
+  // the settings and every player's build (kit), when they change and with every new matchup: the guest binds the
+  // matchup from this snapshot, and has to draw each body at the host's size from the first frame of it
+  const cs = s.c.join();
+  if (net.snapSeq % 30 === 1 || cs !== net.lastC) {
+    const K = players.map(p => [p.kit.off, p.kit.def]), ps = JSON.stringify([P, K]);
+    if (ps !== net.lastP || cs !== net.lastC) { net.lastP = ps; s.P = P; s.K = K; }
+    net.lastC = cs;
+  }
   s.sc = shotCall ? { ...shotCall, until: shotCall.until === Infinity ? -1 : shotCall.until - performance.now() } : null;   // the make chance call-out
-  if (net.snapSeq % 30 === 1) { const ps = JSON.stringify(P); if (ps !== net.lastP) { net.lastP = ps; s.P = P; } }
   for (const id of NET_DOM) {
     const el = $(id); if (!el) continue;
     const v = el.innerHTML + '|' + el.style.cssText + '|' + el.className;
@@ -392,6 +399,11 @@ function netApply(s) {
     ballBody.setTranslation({ x: s.b[0], y: s.b[1], z: s.b[2] }, false); playerBody.setTranslation({ x: s.p[0], y: s.p[1], z: s.p[2] }, false);
     pl.yaw = s.o.pl.yaw; readCur(); prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
   }
+  // The host's builds and settings go in after the matchup is bound: binding keeps what P said for the pair bound
+  // before and loads this copy's own kits, which are not the host's. Each body is then the host's size at once
+  // (a guest used to draw a player at its own default size, feet off the floor, until the next settings message).
+  if (s.K) s.K.forEach((k, i) => { const p = players[i]; if (p && k) { p.kit.off = { ...k[0] }; p.kit.def = { ...k[1] }; } });
+  if (s.P) { Object.assign(P, s.P); applyPlayerSize(); }
   const mx = mate.x, mz = mate.z, myaw = mate.yaw, dt0 = defBody.translation(), dyaw = def.yaw;
   prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
   const objs = NET_OBJS();

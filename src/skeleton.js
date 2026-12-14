@@ -228,7 +228,7 @@ function drawSkeletons(pp, pyaw) {
   }
   skel.mate.g.visible = P.mateOn;
   if (P.mateOn) {
-    const m = mateGroup.position, yaw = mateGroup.rotation.y, H = PL_REF.h, W = PL_REF.w, r = skel.mate;
+    const m = mateGroup.position, yaw = mateGroup.rotation.y, { h: H, ws: W } = bodySize(CTX.off), r = skel.mate;   // the off-ball player's own build
     const hasBall = ctl.state === 'mate' || mate.receiving;
     const hands = skelHands('mate', m.x, m.z, yaw, hasBall ? mateHand.position : null, 1, null);
     mateHand.visible = hasBall;
