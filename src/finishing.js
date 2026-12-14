@@ -11,6 +11,15 @@
    ============================================================ */
 const finishJumpH = () => P.jumpSpeed * P.jumpSpeed / (2 * P.gravity);   // your regular jump height (m)
 const finishReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan;       // standing reach, the same fit as everywhere
+// HONEST REACH AT THE RIM. Your hand has to be over the middle of the rim, not straight above your head. From the top
+// of the jump (feet at feetTop, body dTop from the rim centre, horizontally) the nearer shoulder is the arm envelope's
+// (src/reach.js): REACH_SHOULDER_Y x height up, REACH_SHOULDER_W x height to the side. The palm gets as high over the
+// rim as the arm allows at that distance. Out of horizontal reach, it comes up short by the gap and more.
+function finishHandOverRim(feetTop, dTop) {
+  const b = { h: P.plHeight, ws: P.plWingspan }, arm = reachArm(b), shY = feetTop + REACH_SHOULDER_Y * b.h;
+  const dh = Math.hypot(dTop, REACH_SHOULDER_W * b.h);
+  return dh <= arm ? shY + Math.sqrt(arm * arm - dh * dh) : shY - (dh - arm);
+}
 const easeIO = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 // Which finish the shot stick asks for right now: 'dunk', 'layup' or null (a jump shot as before).
@@ -34,8 +43,11 @@ function finishPlan(kind) {
   // the body carries toward the rim at what the run allows (a standing take-off still covers finishStandCarry m/s)
   const cap = Math.min(P.finishDriftMax, Math.max(a.speed, P.finishStandCarry)), carry = Math.min(need / tA, cap);
   const gapH = need - carry * tA + Math.max(0, stand - d) * 0.5;   // left short of the spot, or too deep under the rim
-  const feet = p.y - PLFEET, handPeak = feet + vert + finishReach();
-  const short = dunk ? (H.y + P.dunkClear) - handPeak + gapH : 0;
+  const feet = p.y - PLFEET, dTop = Math.max(0, d - carry * tA);
+  // a dunk: how high the palm gets OVER THE RIM from where the body is at the top (src/reach.js arm envelope); a layup:
+  // straight up, since it is let go from the hand wherever it tops out
+  const handPeak = dunk ? finishHandOverRim(feet + vert, dTop) : feet + vert + finishReach();
+  const short = dunk ? (H.y + P.dunkClear) - handPeak + Math.max(0, stand - d) * 0.5 : 0;
   return { kind, takeoff: { x: p.x, z: p.z }, H, d, ux, uz, vert, vy, tA, carry, gapH, handPeak, short, closing: a.closing, speed: a.speed, angle: Math.acos(Math.max(-1, Math.min(1, a.closing / Math.max(0.01, a.speed)))) * 180 / Math.PI,
     apex: { x: p.x + ux * carry * tA, y: p.y + vert, z: p.z + uz * carry * tA, feet: feet + vert } };
 }

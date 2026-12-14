@@ -154,7 +154,7 @@ const DEFAULTS = {
   dunkRunLift: 0.2,     // m extra jump from a full-speed run at the rim (half of it on layups); only speed toward the rim counts
   finishDriftMax: 5.5,  // m/s most a finish carries toward the rim in the air (shots stay under the drift caps)
   finishStandCarry: 2.0,// m/s a finish can carry from a standstill or a slow approach (one step)
-  dunkStandoff: 0.62,   // m from the rim centre your body stops at the top of a dunk (clears the rim)
+  dunkStandoff: 0.45,   // m from the rim centre your body stops at the top of a dunk: chest to the front of the rim, so the hand gets over it (finishHandOverRim)
   layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
   layupReachFwd: 0.3,   // m in front of your body the layup leaves your hand
   dunkClear: 0.15,      // m above the rim your fingertips must reach for a clean dunk
