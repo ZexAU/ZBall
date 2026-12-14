@@ -1,5 +1,36 @@
 {
-  "OR18": {"type": "lab", "authors": "Okazaki and Rodacki", "year": 2018, "title": "Basketball jump shot performed by adults and children", "ref": "Human Movement 19(1) 71-79", "doi": "10.5114/hm.2018.73615", "subject": "adults, mean 1.86 m"},
-  "C22": {"type": "lab", "authors": "Cabarkapa et al.", "year": 2022, "title": "Differences in Biomechanical Characteristics between Made and Missed Jump Shots in Male Basketball Players", "ref": "Biomechanics 2(3) 352-360", "doi": "10.3390/biomechanics2030028", "subject": "male basketball players"},
-  "COACH": {"type": "coaching", "authors": "coaching standard", "year": null, "title": "Coaching standard with no published number: a stand-in until a measured trajectory replaces it", "ref": "none"}
+ "OR18": {
+  "type": "lab",
+  "authors": "Okazaki and Rodacki",
+  "year": 2018,
+  "title": "Basketball jump shot performed by adults and children",
+  "ref": "Human Movement 19(1) 71-79",
+  "doi": "10.5114/hm.2018.73615",
+  "subject": "adults, mean 1.86 m"
+ },
+ "C22": {
+  "type": "lab",
+  "authors": "Cabarkapa et al.",
+  "year": 2022,
+  "title": "Differences in Biomechanical Characteristics between Made and Missed Jump Shots in Male Basketball Players",
+  "ref": "Biomechanics 2(3) 352-360",
+  "doi": "10.3390/biomechanics2030028",
+  "subject": "male basketball players"
+ },
+ "COACH": {
+  "type": "coaching",
+  "authors": "coaching standard",
+  "year": null,
+  "title": "Coaching standard with no published number: a stand-in until a measured trajectory replaces it",
+  "ref": "none"
+ },
+ "cmu124_05": {
+  "type": "capture",
+  "authors": "Carnegie Mellon University Graphics Lab",
+  "year": 2010,
+  "title": "Motion Capture Database, subject 124 trial 05, Basketball Jump Shot (BVH conversion by cgspeed)",
+  "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh)",
+  "doi": null,
+  "subject": "one subject, height not recorded; licence: free for all uses"
+ }
 }

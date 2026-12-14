@@ -101,7 +101,7 @@ function playerHandPos(pp, yaw, bp) {
   if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) { const sh = plShoulder(pp, yaw); if (Math.hypot(lr.hand.x - sh.x, lr.hand.y - sh.y, lr.hand.z - sh.z) <= plArmLen() * 1.1) return lr.hand; }
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.hand && !lr.finish && ANIM.player.jref && simTime - lr.t < P.followThrough) {   // a jump shot: the hand is the capture's (src/shotpose.js)
     const sa = shotAnim(); if (sa) {
-      const J = shotRefJ(shotClockMap(1, sa.rel, shotRem0(lr)), stance.hand < 0), p = shotPalm(J, stance.hand < 0 ? 'L' : 'R'), H = P.plHeight, c = Math.cos(yaw), sn = Math.sin(yaw), fy = pp.y - PLFEET;
+      const J = shotRefJ(shotClockMap(1, sa.rel, shotRem0(lr), shotApex(lr)), stance.hand < 0), p = shotPalm(J, stance.hand < 0 ? 'L' : 'R'), H = P.plHeight, c = Math.cos(yaw), sn = Math.sin(yaw), fy = pp.y - PLFEET;
       return { x: pp.x + p.x * H * c + p.z * H * sn, y: fy + p.y * H, z: pp.z - p.x * H * sn + p.z * H * c };
     }
   }

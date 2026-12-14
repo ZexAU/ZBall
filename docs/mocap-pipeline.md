@@ -20,6 +20,12 @@ the first move through it. Everything below is in `tools/mocap/` unless named.
    body frame and reports RMS and maximum error per joint against the reference at the matching moment, plus the hand's direction in degrees, and the guide hand's
    height above the head. Tolerances: 0.03 RMS / 0.07 max of height (elbows 0.05 / 0.12, hand direction 12 / 30 deg, guide fingertips at most 0.09 above the head centre).
 
+`npm run check:traj` (the numbers-first check, `tools/traj-check.js`) plays the same move and compares the **whole curve** of every channel to `data/reference/jumpshot.json`
+(this pipeline's file, the first 0.2 of phase is null: the game blends into the capture and gathers the ball there) and `jumpshot-lab.json` (published lab bands, widened to include the capture
+where it sits outside a lab average, with the numbers in its `capture_note`), plus generic snap and range rules. Both checks are part of `npm run check`.
+The clock has four marks (take-off, release, apex, landing) so the hop's top lines up too. Blends: legs, hips, torso and head blend into the capture over 0.08 s from the take-off, the arms over 0.2 s,
+and at the end of the clip the last pose is held and let go over 0.35 s, so nothing snaps to the old pose.
+
 `node tools/mocap/shot-strips.js DIR` renders true side, front and top strips at matched moments with the reference skeleton under each, for a reviewer
 (a second pair of eyes that has not seen the code: give it the images and a one-line description of correct form). The strips are only a cross-check:
 reviewers disagree with each other on small stick figures, so **the numbers are the gate**.
@@ -43,6 +49,7 @@ The CMU subject takes a two-handed-looking shot: **both hands go overhead togeth
 | Guide elbow pointed low and out | the capture's elbow was up with the hand |
 | Guide palm within 0.14 H of the midline from the release to just after the landing (capture: 0.38 wider) | it does not fling out while the shooter is in the air |
 | Wrist bend kept when an arm is moved | the hand turns with the forearm, so a moved arm does not get a bent wrist |
+| Guide arm smoothed over 0.14 s from just before the landing | the capture's guide hand drops about 11 m/s in two frames at touchdown; every correction also fades in and out so no frame jumps |
 
 ## Why the off hand rose (the diagnosis)
 

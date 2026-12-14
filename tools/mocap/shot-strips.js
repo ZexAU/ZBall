@@ -18,7 +18,7 @@ const VIEWS = [['side', 90, 5], ['front', 180, 5], ['top', 90, 88]];
       AV.idx = animViewItems().findIndex(i => i.id === 'jumper'); AV.cam = 'set'; AV.speed = 1; AV.loop = false; avBegin(); window.__next = 0; }, { az, el, view });
     for (let i = 0; i < 1400 && true; i++) {
       const k = await page.evaluate(TIMES => { __step(); const shp = shotAnim(), S = ANIM.player; if (!shp || !S.jref) return -1;
-        const tm = shotClockMap(shp.uc, shp.rel, shp.rel >= 0 ? shotRem0(ctl.lastRelease) : 0); if (__next < TIMES.length && tm >= TIMES[__next] - 1e-6) return __next++; return -1; }, TIMES);
+        const tm = shotClockMap(shp.uc, shp.rel, shp.rel >= 0 ? shotRem0(ctl.lastRelease) : 0, shp.rel >= 0 ? shotApex(ctl.lastRelease) : 0); if (__next < TIMES.length && tm >= TIMES[__next] - 1e-6) return __next++; return -1; }, TIMES);
       if (k >= 0) await page.screenshot({ path: `${out}/game_${view}_${k}.png`, clip: { x: 230, y: 0, width: 440, height: 560 } });
       if (k === TIMES.length - 1) break;
     }

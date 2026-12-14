@@ -28,7 +28,7 @@ const HAND = j => /^elbow/.test(j), BALLHAND = j => /R$/.test(j) && /^(elbow|wri
         step();
         const S = ANIM.player, shp = shotAnim();
         if (rec && shp && S.jref) {
-          const tm = shotClockMap(shp.uc, shp.rel, shp.rel >= 0 ? shotRem0(ctl.lastRelease) : 0), lefty = stance.hand < 0, R = shotRefJ(tm, lefty), J = rec.J;
+          const tm = shotClockMap(shp.uc, shp.rel, shp.rel >= 0 ? shotRem0(ctl.lastRelease) : 0, shp.rel >= 0 ? shotApex(ctl.lastRelease) : 0), lefty = stance.hand < 0, R = shotRefJ(tm, lefty), J = rec.J;
           const pp = player.position, o = { x: J.pelvis.x, z: J.pelvis.z }, feetY = pp.y - PLFEET, yaw = pl.yaw, c = Math.cos(yaw), s = Math.sin(yaw);
           const err = {}, loc = {}, hdir = {};
           for (const j of JOINTS) { const dx = J[j].x - o.x, dz = J[j].z - o.z; loc[j] = { x: (dx * c - dz * s) / h, y: (J[j].y - feetY) / h, z: (dx * s + dz * c) / h }; const r = R[j]; err[j] = Math.hypot(loc[j].x - r.x, loc[j].y - r.y, loc[j].z - r.z); }
@@ -41,7 +41,7 @@ const HAND = j => /^elbow/.test(j), BALLHAND = j => /R$/.test(j) && /^(elbow|wri
       return out;
     }, { h, JOINTS });
     if (errors.some(x => !/Failed to load resource/.test(x))) fails.push(name + ': page errors ' + errors.join(' | '));
-    const use0 = data.filter(r => r.airT >= 0.08 && r.tm <= 4.05);       // after the blend-in, before the blend-out (the last 0.2 s of the clip)
+    const use0 = data.filter(r => r.airT >= 0.22 && r.tm <= 4.05);       // after the blend-in (0.2 s), before the blend-out (the last 0.2 s of the clip)
     for (const j of JOINTS) {
       const use = use0.filter(r => !BALLHAND(j) || r.tm >= 3.25), TOL_J = HAND(j) ? TOL_HAND : TOL;
       const e = use.map(r => r.err[j]), rms = Math.sqrt(e.reduce((a, b) => a + b * b, 0) / e.length), mx = Math.max(...e), at = use[e.indexOf(mx)];
