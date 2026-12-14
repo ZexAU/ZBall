@@ -393,6 +393,7 @@ add(fIq, 'iqTiming', 0, 4, 0.05, 'Shot timing spread at IQ 0 (x more)', 'Composu
 add(fIq, 'iqEgo', 0, 40, 1, 'Ego at IQ 0 (rating points)', 'How many rating points a bot with no shot IQ thinks its shooting is better than it is. It shrinks with shot IQ and is gone at 100.');
 add(fIq, 'iqSelfSpread', 0, 30, 1, 'Self-knowledge error at IQ 0', 'Random error (rating points) in what a bot with no shot IQ believes about each of its shooting ratings, drawn once per bot.');
 add(fIq, 'iqForce', 0, 1, 0.05, 'Smart bots don\'t force it', 'A bot gives a small bonus to the kind of shot it went looking for (a three, a pull-up). With full shot IQ it drops that bonus as the defender\'s hand gets up, so it doesn\'t force its planned shot over a contest. 0: every bot forces it.');
+add(fIq, 'iqBlock', 0, 1, 0.05, 'Smart bots read the block', 'Block read: a bot asks the block model whether the ball would meet this defender\'s hand (their height, reach, jump and block rating), and shoots less into a block it expects. Scales down with block-read IQ. 0: no bot looks.');
 add(fIq, 'iqNoise', 0, 1, 0.01, 'Decision noise at IQ 0', 'Spread of the random error a bot with no poise adds to each option\'s score (in expected points). Close calls go wrong more often.');
 add(fIq, 'iqReadLag', 0, 1, 0.01, 'Read delay at IQ 0 (s)', 'How much later than its reaction time a bot with no reads sees the defender move.');
 add(fIq, 'iqDecideLag', 0, 1, 0.01, 'Extra decision time at IQ 0 (s)', 'How much longer than the decision time a bot with no reads takes to switch to a better option.');
