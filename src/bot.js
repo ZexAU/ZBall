@@ -409,8 +409,8 @@ class Bot {
     }
     if (k === 'drive') {
       // finish: inside layup range and closing, lay it up; inside dunk range with a good dunk rating, R2 dunk
-      const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim <= P.dunkRange - 0.4 && V.closing > 1.5;
-      if (P.finishOn && (dunk || (V.dRim <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) return this.startShot(V, dunk);
+      const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim - finishGatherTravel(V) <= P.dunkRange - 0.4 && V.closing > 1.5;
+      if (P.finishOn && (dunk || (V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) return this.startShot(V, dunk);
       if (!P.finishOn && V.dRim < 2.2) return this.startShot(V, false);
       // go round the defender if it is in the lane: aim past its shoulder
       // stonewalled (defender square in front and close): cross over and go the other way

@@ -35,15 +35,44 @@ function finishFor() {
   if (!P.finishOn || !pl.grounded || ctl.pending || (ctl.state !== 'held' && ctl.state !== 'dribble')) return null;
   const a = approach(), p = playerBody.translation(), H = goalFor(p.x);
   if (H.s * p.x > H.s * H.x + 0.3) return null;                    // behind the rim: no finish from under the board
-  if (frameInput.sprint) return a.rimDist <= P.dunkRange ? 'dunk' : null;
-  return a.rimDist <= P.layupRange && a.closing >= P.layupMinClosing ? 'layup' : null;
+  // the range is where you TAKE OFF: the gather before it covers some ground first, so you can start that much further out
+  if (frameInput.sprint) return a.rimDist - finishGatherTravel(a) <= P.dunkRange ? 'dunk' : null;
+  return a.rimDist - finishGatherTravel(a) <= P.layupRange && a.closing >= P.layupMinClosing ? 'layup' : null;
+}
+
+/* THE GATHER (before the take-off). A real finish is not run, run, jump: the last two steps set it up. The ball is secured in
+   both hands (a dribble is picked up), the penultimate step is the longer one and the centre of mass sinks, the plant step
+   brakes the run (the speed goes into the jump instead), then the take-off. Numbers: data/reference/dunk-approach.json
+   (approach 3.8 m/s, pelvis lowers about 9 cm in the plant, a running jump's last two steps about 0.4 s; the shares for a
+   standing start and the penultimate stride are authored). The take-off itself is unchanged: when the gather ends the
+   plan (finishPlan) is made from where the body is then, so the apex, the standoff and the make roll are as before.
+   The body keeps its run during the gather (it brakes by finGatherBrake of its speed), and the finish range counts where you
+   take off, not where you press, so a finish is still taken from the same spot. */
+function finishGatherDur(speed) {                    // seconds: a standing start is two small steps, a run is the full two strides
+  return P.finGatherStand + (P.finGatherRun - P.finGatherStand) * Math.min(1, speed / Math.max(0.1, P.sprintSpeed));
+}
+function finishGatherTravel(a) {                    // metres toward the rim the gather covers from this approach
+  if (!(P.finGather > 0) || a.closing <= 0.05) return 0;
+  return a.closing * (1 - 0.5 * P.finGatherBrake) * finishGatherDur(a.speed);
+}
+function stepFinishGather(dt) {                     // true while the gather owns the turn
+  const g = pl.finGather; if (!g) return false;
+  if (ctl.state !== 'held' && ctl.state !== 'dribble' || !pl.grounded) { pl.finGather = null; pl.facingLock = false; log('FINISH', 'Gather broken (' + (pl.grounded ? 'the ball is gone: ' + ctl.state : 'left the floor') + '): no finish'); return false; }
+  g.t += dt;
+  const u = Math.max(0, Math.min(1, g.t / g.dur)), brake = 1 - P.finGatherBrake * u * u * (3 - 2 * u);
+  pl.vx = g.vx0 * brake; pl.vz = g.vz0 * brake;                       // the plant step takes the speed off (none yet while still running in)
+  pl.yaw += Math.atan2(Math.sin(g.yaw - pl.yaw), Math.cos(g.yaw - pl.yaw)) * Math.min(1, 12 * dt);   // the hips turn square to the rim over the steps
+  if (ctl.state !== 'held') setState('held', 'gathered for a ' + g.kind);
+  springTo(plAnchor('hold', playerBody.translation(), pl.yaw), 30);    // both hands bring the ball in
+  if (u >= 1) { pl.finGather = null; pl.finClosing0 = g.closing0; beginFinish(g.kind); pl.finClosing0 = null; }
+  return true;
 }
 
 // The take-off: how high, how far, and where the hand will be at the top. Pure read of the current state.
 function finishPlan(kind) {
   const p = playerBody.translation(), a = approach(), H = goalFor(p.x), g = P.gravity;
   const d = a.rimDist, ux = (H.x - p.x) / (d || 1), uz = (H.z - p.z) / (d || 1);
-  const dunk = kind === 'dunk', run = Math.min(1, Math.max(0, a.closing / Math.max(0.1, P.sprintSpeed)));
+  const dunk = kind === 'dunk', run = Math.min(1, Math.max(0, Math.max(a.closing, pl.finClosing0 || 0) / Math.max(0.1, P.sprintSpeed)));   // the lift comes from the run INTO the plant (closing0, before the gather's braking), as a real running jump's does
   // approach speed shapes the take-off: only the part of your speed toward the rim (the closing speed) adds lift
   const vert = finishJumpH() * (dunk ? P.dunkJumpScale : P.layupJumpScale) + P.dunkRunLift * run * (dunk ? 1 : 0.5);
   const vy = Math.sqrt(2 * g * Math.max(0.05, vert)), tA = vy / g;
@@ -60,7 +89,28 @@ function finishPlan(kind) {
     apex: { x: p.x + ux * carry * tA, y: p.y + vert, z: p.z + uz * carry * tA, feet: feet + vert } };
 }
 
+// The shot stick near the rim: the gather starts now, the take-off follows when it ends (stepFinishGather).
 function requestFinish(kind) {
+  if (!(P.finGather > 0)) return beginFinish(kind);
+  const p = playerBody.translation(), a = approach(), H = goalFor(p.x), stand = kind === 'dunk' ? P.dunkStandoff : P.layupStandoff;
+  let dur = finishGatherDur(a.speed);
+  const vbar = a.closing * (1 - 0.5 * P.finGatherBrake), dMin = stand + 0.25;   // never gather itself past the take-off spot
+  if (vbar > 0.05 && a.rimDist - vbar * dur < dMin) dur = Math.max(0.14, (a.rimDist - dMin) / vbar);
+  const ux = (H.x - p.x) / (a.rimDist || 1), uz = (H.z - p.z) / (a.rimDist || 1);
+  // RUN IN TO THE TAKE-OFF SPOT. A real player does not jump from where the body cannot get to the rim: they run on until the take-off
+  // is a jump away (the standoff plus what the braked run carries in the air), then gather. So a finish pressed further out runs in
+  // first (pre seconds at the run's own speed, no sink yet), and the gather starts there.
+  let pre = 0;
+  if (a.closing > 1) {
+    const fp = finishPlan(kind), sp1 = a.speed * (1 - P.finGatherBrake), reach = Math.min(P.finishDriftMax, Math.max(sp1, P.finishStandCarry)) * fp.tA;
+    const dT = Math.max(dMin, stand + 0.95 * reach), travel = vbar * dur;
+    pre = Math.min(1, Math.max(0, (a.rimDist - travel - dT) / a.closing));
+  }
+  pl.finGather = { kind, t: -pre, pre, closing0: Math.max(0, a.closing), dur, vx0: pl.vx, vz0: pl.vz, yaw: Math.atan2(ux, uz), depth: P.finGatherDrop * (1 - 0.5 * Math.min(1, a.speed / Math.max(0.1, P.sprintSpeed))) };
+  pl.facingLock = true;
+  log('FINISH', 'Gather for a ' + kind + ': ' + (dur * 1000).toFixed(0) + ' ms (after ' + (pre * 1000).toFixed(0) + ' ms of running in) at ' + a.speed.toFixed(1) + ' m/s, ' + a.rimDist.toFixed(2) + ' m from the rim, the hips sink ' + Math.round(pl.finGather.depth * P.plHeight * 100) + ' cm');
+}
+function beginFinish(kind) {
   let f = finishPlan(kind);
   if (kind === 'dunk' && f.short > 0 && f.short <= P.dunkLayupBand) { log('FINISH', 'Dunk ' + Math.round(f.short * 100) + ' cm short, inside the layup band (' + Math.round(P.dunkLayupBand * 100) + ' cm): laying it up instead'); f = finishPlan('layup'); }
   const p = playerBody.translation(), H = f.H, r = P.ballRadius;
@@ -74,6 +124,7 @@ function requestFinish(kind) {
   if (f.kind === 'dunk') T = { x: H.x, y: Math.max(f.handPeak - 0.1, H.y + 0.04), z: H.z };
   else T = { x: f.apex.x + f.ux * P.layupReachFwd, y: f.handPeak - 0.15, z: f.apex.z + f.uz * P.layupReachFwd };
   ctl.pending = { kind: 'shot', finish: f.kind, shotType: pickShotType({ finish: f.kind }), t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T };
+  { const b0 = ballBody.translation(), h0 = plAnchor('hold', p, pl.yaw); ctl.pending.lag = { x: b0.x - h0.x, y: b0.y - h0.y, z: b0.z - h0.z }; }   // where the ball is in the hands now, against the hold: the carry starts from there
   ctl.pending.move = f.kind === 'dunk' ? dunkMove(f, H) : layupMove(f);   // the finish's timeline (src/moves.js), queryable via finishTimeline(ctl.pending)
   ballBody.setGravityScale(0, true);
   const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
@@ -132,7 +183,8 @@ function finishTimeline(pd) {
 function finishBallPos(pd) {
   const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), T = pd.T;
   // from the hold, or (an alley-oop, src/oop.js) from where the hands caught the ball, riding with the body
-  const h = pd.oop ? { x: p.x + pd.oop.off.x, y: p.y + pd.oop.off.y, z: p.z + pd.oop.off.z } : plAnchor('hold', p, pl.yaw);
+  let h = pd.oop ? { x: p.x + pd.oop.off.x, y: p.y + pd.oop.off.y, z: p.z + pd.oop.off.z } : plAnchor('hold', p, pl.yaw);
+  if (pd.lag) { const k = 1 - easeIO((simTime - pd.start) / 0.1); h = { x: h.x + pd.lag.x * k, y: h.y + pd.lag.y * k, z: h.z + pd.lag.z * k }; }   // the ball was lagging the hold on the run: it closes that gap over 0.1 s, no snap
   const mv = pd.move;                              // dunk and layup both follow their move (an alley-oop layup may have none: the old eased carry)
   const wy = mv ? moveAt(mv, 'wy', s) : easeIO(s / 0.8), wh = mv ? moveAt(mv, 'wh', s) : easeIO((s - 0.45) / 0.55);
   // the hand goes up over the head first (the ball over the body, not out in front of it), then out over the rim at the top

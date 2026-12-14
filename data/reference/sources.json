@@ -48,5 +48,23 @@
   "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh)",
   "doi": null,
   "subject": "one subject, height not recorded; licence: free for all uses"
+ },
+ "kipp2021": {
+  "type": "lab",
+  "authors": "Kipp, Krzyszkowski, Smith, Geiser and Kim",
+  "year": 2021,
+  "title": "Comparison of Countermovement and Preferred-Style Jump Biomechanics in Male Basketball Players",
+  "ref": "Applied Sciences 11(13) 6092 (8 male basketball players, 1.84 m, preferred-style jump = short approach run, double-leg take-off)",
+  "url": "https://mdpi-res.com/d_attachment/applsci/applsci-11-06092/article_deploy/applsci-11-06092.pdf",
+  "subject": "male basketball players"
+ },
+ "frontiers2025": {
+  "type": "lab",
+  "authors": "Frontiers in Sports and Active Living (authors not read; table 1 only)",
+  "year": 2025,
+  "title": "Two-foot running jumps with and without a basketball (21 basketball players, 1.81 m)",
+  "ref": "Front. Sports Act. Living, doi 10.3389/fspor.2025.1597058",
+  "url": "https://www.frontiersin.org/articles/10.3389/fspor.2025.1597058/full",
+  "subject": "15 male and 6 female basketball players"
  }
 }
