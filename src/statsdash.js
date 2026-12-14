@@ -437,6 +437,23 @@ body.sd-open .lil-gui.root,body.sd-open #logp{display:none!important}
         + card('When shots go up', 'Share of shots by time left on the shot clock.', hbars(byClock, 'pct', { unit: 'shots' }));
     }
 
+    // Who a player is, in words: their slot on the team and who drives them.
+    const playerName = (p, side) => (side === 'home' ? 'Blue ' : 'Red ') + (/2$/.test(p.id) ? '2' : '1') + ' (' + (p.ctrl === 'pad' ? 'you' : p.ctrl === 'remote' ? 'online friend' : p.ctrl === 'bot' ? 'bot' + (p.profile && p.profile !== 'hand' ? ' ' + p.profile : p.style ? ' ' + p.style : '') : p.ctrl) + ')';
+    // Per-player box scores summed over the filtered team-games.
+    function playersCard(rows) {
+      const m = new Map();
+      for (const r of rows) for (const p of r.t.players || []) {
+        if (!p.box) continue;
+        const k = playerName(p, r.side), s = m.get(k) || { n: 0, shots: 0, teamShots: 0 }; m.set(k, s); s.n++;
+        for (const key in p.box) s[key] = (s[key] || 0) + p.box[key];
+        s.teamShots += (r.t.box.fga || 0); s.shots += p.box.fga || 0;
+      }
+      if (!m.size) return '';
+      const list = [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])), g = (s, k) => fmt(div(s[k] || 0, s.n), 'f1');
+      return card('Players', 'Each player\'s own box score, per game, over the filtered games. In 2v2 a team has two. Shot share is the part of the team\'s field goal attempts that player took.',
+        `<table><thead><tr><th>Player</th><th>Games</th><th>Pts</th><th>FG %</th><th>3P %</th><th>FT %</th><th>FGA</th><th>Shot share</th><th>OREB</th><th>DREB</th><th>STL</th><th>TOV</th><th>PF</th></tr></thead><tbody>${list.map(([k, s]) => `<tr><td>${esc(k)}</td><td>${s.n}</td><td>${g(s, 'pts')}</td><td>${fmt(div(s.fgm, s.fga), 'pct')}</td><td>${fmt(div(s.tpm, s.tpa), 'pct')}</td><td>${fmt(div(s.ftm, s.fta), 'pct')}</td><td>${g(s, 'fga')}</td><td>${fmt(div(s.shots, s.teamShots), 'pct')}</td><td>${g(s, 'oreb')}</td><td>${g(s, 'dreb')}</td><td>${g(s, 'stl')}</td><td>${g(s, 'tov')}</td><td>${g(s, 'pf')}</td></tr>`).join('')}</tbody></table>`, true);
+    }
+
     /* ---- Compare ---- */
     function groupRows(rows, gk) {
       const fn = GROUPS[gk][1], m = new Map();
@@ -458,6 +475,7 @@ body.sd-open .lil-gui.root,body.sd-open #logp{display:none!important}
       const shade = v => v == null || !(hi > lo) ? 'transparent' : `color-mix(in oklab, var(--s1) ${Math.round(15 + 70 * (v - lo) / (hi - lo))}%, var(--panel))`;
       const grid = `<table><thead><tr><th>${esc(GROUPS[gk][0])} \\ ${esc(GROUPS[g2][0])}</th>${colsG.map(([ck]) => `<th>${esc(GROUPS[g2][2](ck))}</th>`).join('')}</tr></thead><tbody>${rowsG.map(([rk], i) => `<tr><td>${esc(name(rk))}</td>${cells[i].map((c, j) => { const v = c ? measure(M, c.s) : null; return `<td style="background:${shade(v)}"${c ? tipAttr(name(rk) + ' against ' + GROUPS[g2][2](colsG[j][0]) + '\n' + MEASURES[M][0] + ': ' + fmt(v, f) + '\n' + c.n + ' team-games') : ''}>${c ? fmt(v, f) + ' <span class="sd-note">(' + c.n + ')</span>' : '·'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
       return card('Compare', 'Pick what to group the teams by. Every bar counts team-games (n). Few games means a shaky number: look at n.', `<div class="sd-row">${sel('cmpBy', gopts, 'Group by')}</div>` + table, true)
+        + playersCard(rows)
         + small
         + card('Two-way grid', 'One measure, split two ways: for example your build against the opponent\'s difficulty. Darker is higher; (n) is team-games.', `<div class="sd-row">${sel('cmpBy', gopts, 'Rows')}${sel('cmpBy2', gopts, 'Columns')}${sel('cmpM', measureOpts, 'Measure')}</div>` + grid, true);
     }
@@ -547,7 +565,8 @@ body.sd-open .lil-gui.root,body.sd-open #logp{display:none!important}
     function gameDetail(g) {
       const B = [['pts', 'Pts'], ['fgm', 'FGM'], ['fga', 'FGA'], ['tpm', '3PM'], ['tpa', '3PA'], ['ftm', 'FTM'], ['fta', 'FTA'], ['oreb', 'OREB'], ['dreb', 'DREB'], ['stl', 'STL'], ['tov', 'TOV'], ['pf', 'PF'], ['poss', 'Poss']];
       const teamLine = side => { const t = g.teams[side]; return `${side === 'home' ? 'Home (blue)' : 'Away (red)'}: ${t.ctrl === 'pad' ? 'You' : t.ctrl === 'remote' ? 'Online friend' : t.ctrl === 'bot' ? 'Bot' : t.ctrl}, ${BUILD_NAME[t.build] || t.build}${t.overall ? ' (' + t.overall + ' overall)' : ''}${t.iq != null ? ', IQ ' + t.iq + ' (' + (IQ_NAME[t.iqLevel] || 'custom') + ')' : ''}${t.profile ? ', style ' + (t.profile === 'hand' ? 'hand-tuned ' + t.style : t.profile) : ''}${t.defBuild ? ', defends as ' + t.defBuild : ''}`; };
-      const box = g.mode === 'drill' ? '<p class="sd-note">A shooting drill: no box score.</p>' : `<table><thead><tr><th>Team</th>${B.map(b => `<th>${b[1]}</th>`).join('')}</tr></thead><tbody>${['home', 'away'].map(s => `<tr><td>${s === 'home' ? 'Home' : 'Away'}</td>${B.map(b => `<td>${g.teams[s].box[b[0]] ?? '-'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      const pl = s => (g.teams[s].players || []).filter(p => p.box).map(p => `<tr><td>&nbsp;&nbsp;${esc(playerName(p, s))}</td>${B.map(b => `<td>${p.box[b[0]] ?? ''}</td>`).join('')}</tr>`).join('');
+      const box = g.mode === 'drill' ? '<p class="sd-note">A shooting drill: no box score.</p>' : `<table><thead><tr><th>Team</th>${B.map(b => `<th>${b[1]}</th>`).join('')}</tr></thead><tbody>${['home', 'away'].map(s => `<tr><td><b>${s === 'home' ? 'Home' : 'Away'}</b></td>${B.map(b => `<td><b>${g.teams[s].box[b[0]] ?? '-'}</b></td>`).join('')}</tr>` + pl(s)).join('')}</tbody></table>`;
       // score flow: margin (home minus away) through the game
       const flow = []; let last = [0, 0];
       for (const p of g._poss) { flow.push([p.t, p.home - p.away]); last = [p.home, p.away]; }

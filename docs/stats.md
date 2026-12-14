@@ -56,8 +56,9 @@ random number and never logs, so recording changes nothing about a game (`npm ru
   the shot and game clocks;
 - per possession: who got the ball, when, after what, and the score then.
 
-In 1v1 a team is one player. Shots and possessions carry player ids, so per-player box scores for 2v2 can be summed
-from the same records.
+- per player (two a team in 2v2): who drives them, their bot's style and choices, and their own box score (points
+  and shooting from their shots; rebounds, steals, turnovers and fouls counted on the player in that role when it
+  happened). Compare has a Players table, and a game's box score lists each player under their team.
 
 ## Adding to it
 

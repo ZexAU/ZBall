@@ -52,7 +52,10 @@ function teamMeta(sim, c, ctrl) {
 function gameRecord(sim, opts, home, away) {
   const meta = { seed: opts.seed ?? 1, source: opts.source || (opts.rules ? 'sim' : 'drill'), run: opts.run || null, at: new Date().toISOString(), id: (opts.run || 'sim') + ':' + (opts.seed ?? 1) + (opts.idSuffix || ''),
     tags: opts.tags || {}, teams: { home, away } };
-  return JSON.parse(JSON.stringify(sim.run('statsRecord')(meta)));
+  const rec = JSON.parse(JSON.stringify(sim.run('statsRecord')(meta)));
+  // the team's first player is driven by the sim's controller, not the pad the browser would use
+  for (const [side, m] of [['home', home], ['away', away]]) { const p = rec.teams[side].players && rec.teams[side].players[0]; if (p) Object.assign(p, { ctrl: m.ctrl, iq: m.iq, style: m.style, profile: m.profile, decisions: m.decisions }); }
+  return rec;
 }
 
 /**
