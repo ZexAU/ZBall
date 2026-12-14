@@ -52,6 +52,7 @@ and cannot), **C** untidy.
 | 18 | C | **Leftover wording:** "Stats: Soon" on the main menu for a feature that exists; "Versus bots" game type that also means "versus friend"; "Speed" under Rules; "Game" used for the game type and as a section name. | `TITLE_ROOT`, `playersStep` |
 | 19 | C | **`Opponent` row disabled in Free play** with "set on the Builds screen" — the defender is not an opponent in the flow's vocabulary. Practice has no concept of what it is practising against. | `playersStep` |
 | 20 | C | **Shot mode and Camera under "Controls and camera"** while Callouts/Shake sit in "Display": a gameplay setting (shot mode) is filed with presentation. | `SETTINGS_SUBS` |
+| 21 | A | **Watching bots is inside the Play flow and the pause menu.** Play's first row is "Game: Versus / Free play / Watch bots", Watch's Speed hides under Rules, its bot settings share the Builds step with your own player, and the pause menu has Watch bots and Watch speed rows next to Players. Play is meant for playing; every watch setting is a switch that reshuffles the other screens. | `playersStep`, `rulesRows`, `livePlayersRows` |
 
 ## 3. Research: how other games structure menus
 
@@ -113,18 +114,27 @@ order, and the same order everywhere a list appears.
 path side by side, and the lobby/party carries ready state and shows who is in. ZBall's equivalent is Host / Join (and
 later a browser).
 
+**R11. An idle game behind the title is a long-standing arcade pattern.** *Attract mode* is a looping gameplay demo that
+plays while a game sits idle on the title screen, to draw players in
+([Giant Bomb, Attract Mode](https://giantbomb.com/wiki/Concepts/Attract_Mode)). CJ's requirement goes one step further, as in
+the Guitar Hero / Band Hero main menus he remembers: the demo is a real game you can *step into* from the menu with one
+button. The page above does not describe that step-in; I could not verify Band Hero's menu from a source, so the
+step-in behaviour here is CJ's spec, not a cited pattern.
+
 ### 3.2 What I could not verify
 - NBA 2K's pause menu structure and NBA Jam's 2-on-2 setup: pages I fetched did not describe them. I use no claim about
   them below.
+- Band Hero's "play the background song" shortcut (searched, no source opened). The spec follows CJ's description.
 - Screenshots or controller-hint behaviour of any game: I did not open the games. Patterns R6 is inferred.
 
 ### 3.3 Patterns we adopt (and where they land)
 | Pattern | Adopted as |
 |---|---|
 | R1, R4 intent-first, offline and online as siblings | Main menu: **Play** (offline) and **Multiplayer** (online) are separate; no online option inside Play |
-| R2, R5 quick path, details last | Play → pick game type → one Setup screen with defaults and a big Start; rules and bot detail below the fold |
+| R2, R5 quick path, details last | Play → pick game type → one Setup screen with defaults and a big Start; rules and bot detail below the fold (Watch is separate, §7.0) |
 | R3, R6 one slot model everywhere | Slots (§5) are the single source for Play setup, the Multiplayer lobby, the pause summary and the Ready line |
 | R7, R8 one-input navigation, visible focus | §10 |
+| R11 attract mode, with step-in | A bot game runs behind the main menu; one shortcut jumps into watching it (§7.0) |
 | R9 predictable order | Blue before Red, slot 1 before slot 2, everywhere |
 
 ## 4. Principles
@@ -151,13 +161,18 @@ M6. **Defaults make Start valid.** From a clean install, Play → Quick Game →
 M7. **Respect principle 9 and the sliders-can-be-0 rule.** Menus describe physical options and ratings; they never offer a
 hidden probability override. (docs/design-principles.md.)
 
+M9. **Play is for playing; watching is its own mode.** Nothing in Play, Quick Game setup, Practice setup or their pause menus
+mentions watching bots. Watch has its own entry, its own settings, and its own pause menu. A bot game also runs *behind*
+the main menu (§7.0), as a backdrop and a shortcut, and is never part of a setup flow.
+
 M8. **Every screen can be left.** Circle/Esc goes back one level, always; the footer shows what each button does *right
 now*; a screen never has a state with no way out (a closed lobby, a failed connection).
 
 ## 5. Vocabulary (use these words in the UI and the code)
 
-- **Game type**: *Quick Game* (a real game vs bots), *Practice* (free play, no score), *Watch Bots*, or *Multiplayer game*
-  (a Quick Game with at least one human who is not the host).
+- **Game type**: *Quick Game* (a real game vs bots) and *Practice* (free play, no score) are the two things under **Play**.
+  *Watch Bots* is its own mode, not under Play. *Multiplayer game* is a Quick Game with at least one human who is not the host.
+- **Background game**: the bot game that runs behind the main menu (§7.0). It is a Watch game that nobody started.
 - **Team size**: 1v1 or 2v2.
 - **Slot**: one of up to four seats, named by team and number in a fixed order: **Blue 1, Blue 2, Red 1, Red 2**. 1v1 has
   Blue 1 and Red 1. Blue is the host's team; Blue 1 is the host or the local player.
@@ -185,10 +200,11 @@ Online 2v2 with Friend in Red 2 and bot teammates needs the engine to drive any 
 
 ```
 Main menu
-├─ Play                          (offline only)
+├─ [Watch live ▸]                (shortcut: jump into the background bot game)
+├─ Play                          (offline, to play)
 │   ├─ Quick Game  → Setup → Game
-│   ├─ Practice    → Setup → Game
-│   └─ Watch Bots  → Setup → Game
+│   └─ Practice    → Setup → Game
+├─ Watch Bots                    (own settings, own start)  → Watch Setup → Game
 ├─ Multiplayer                   (online only)
 │   ├─ Host a game  → Lobby (host) → Game
 │   ├─ Join a game  → Code entry → Lobby (guest) → Game
@@ -205,14 +221,39 @@ Pause menu (one per context, §7.9)
 Game over (§7.10)
 ```
 
-Main menu order is fixed: Play, Multiplayer, My Player, Stats, Settings, Tools. Default focus: **Play**.
+Main menu order is fixed: Watch live (shortcut), Play, Multiplayer, Watch Bots, My Player, Stats, Settings, Tools. Default focus: **Play**.
 
 ## 7. Screens
 
 Each screen lists rows in on-screen order. Format: **Row** (control) default. Notes. "Needs" = engine/dependency tag.
 
+### 7.0 Main menu and the background game
+**Background game.** When the game loads, a bot game starts behind the main menu (the existing Watch mode, started quietly):
+1v1, half court, the default difficulty, 1x, camera following the ball. The menu is drawn over it with a dim panel so rows
+stay readable. It keeps running while you move through Play, Multiplayer, My Player, Settings and Stats, and stops the
+moment a real game starts (Quick Game, Practice, Multiplayer, or a fresh Watch game).
+
+**Watch live shortcut.** One small button on the main menu, always first on the top row, labelled with the live score and
+clock ("▸ Watch live · Blue 12 – 10 Red · 3:41"). Pad: **Triangle/Y** from anywhere on the main menu root; keyboard: **W**
+is taken, so **Tab**; mouse/touch: click the button. It closes the menu and you are watching *that* game, not a new one.
+The watch pause menu's **Back to main menu** puts the game behind the menu again, still running.
+If the background game has ended, the button reads "▸ Watch live · new game" and starts the next one.
+
+**Watch Bots (own entry).** Opens the Watch setup (§7.4). Start there begins a *fresh* game with those settings and
+replaces the background game. The background game itself is not configurable per run; it uses the saved Watch settings.
+
+**Rules for the background game**
+- Not in the stats record or the bug log recordings as a real game (docs/stats.md: a flag says "backdrop"); a game you
+  *step into* is recorded from the moment you step in. (Q9.)
+- Never started in headless sim, in `npm run check`, online (Multiplayer screens and lobbies show no backdrop game), or when
+  `prefers-reduced-motion` is set. On touch/low-power devices it is Off by default. **Settings › Display › Menu background
+  game** (On | Off, default On) turns it off everywhere; Off shows a still court.
+- Muted: no crowd or game sounds behind the menu (menu sounds only). Sound starts when you step in.
+- Paused when the tab is hidden; the menu itself never reads game input.
+- Camera and scoreboard are the arcade ones, so the backdrop is also the best advert for the game's look.
+
 ### 7.1 Play (game type)
-Three big choices: **Quick Game**, **Practice**, **Watch Bots**. Each shows a one-line description and last-used summary
+Two big choices: **Quick Game** and **Practice**. Each shows a one-line description and last-used summary
 ("1v1 · half court · Average"). Default focus: Quick Game. Back returns to Main.
 
 ### 7.2 Setup: Quick Game (offline)
@@ -250,11 +291,12 @@ Footer actions: Start (Triangle/Y shortcut or the top row), Reset to defaults (S
 default: check)*, **Defender build** and **Jumps at shots** shown only when Defender is On. **Rules** are not offered
 (Practice has no clock or score). Start button "Start practice". Live in the pause menu (§7.9). **[now]**
 
-### 7.4 Setup: Watch Bots (offline)
+### 7.4 Watch Bots (own entry on the main menu)
+Not part of Play. A separate screen from the main menu with its own settings, remembered separately from Quick Game's.
 **Team size** (1v1 | 2v2). **Blue difficulty** and **Red difficulty**, **Blue style / Red style**
 (both default to the current IQ default). **[engine]** for separate Blue/Red; until then one "Bot difficulty" row.
 **Rules** as Quick Game. **Speed** (1x | 2x | 4x) default 1x. **Live stats** (Off | On) default On while watching.
-Start button "Start watching". **[now]**
+Start button "Start watching" (a fresh game, replacing the background game). **[now]**
 
 ### 7.5 Multiplayer
 Hub with: **Host a game**, **Join a game**, **Browse games** *[later, lobby browser thread]*. Disabled with the reason when
@@ -286,7 +328,7 @@ Applies live (it is *your* settings).
 
 ### 7.8 Settings and Tools
 Settings (live, same in every context, available to guests): Controls (Shot mode, Camera, Controls help), Sound (Sound,
-Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Player bodies, Stats box).
+Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Player bodies, Stats box, Menu background game).
 Tools: Export bug log, Live stats mode, Tuning panel (hidden for guests), Stats shortcut removed (Stats is on Main and in the pause
 menu only), Practice items (Reset ball, Reset score) move to the Practice pause menu.
 
@@ -296,7 +338,7 @@ menu only), Practice items (Reset ball, Reset score) move to the Practice pause 
 |---|---|
 | **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · My Player › · Settings › · Tools › · Quit to main menu (confirm: "Leave this game?") |
 | **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · Reset score · My Player › · Settings › · Tools › · Quit to main menu |
-| **Watch Bots** | Resume (or **Stop watching**) · Speed · Live stats · Settings › · Tools › · Quit to main menu |
+| **Watch Bots** (including a stepped-into background game) | Resume · Speed · Live stats · Watch setup › (Apply and restart) · Settings › · Tools › · Back to main menu (the game keeps running behind it) |
 | **Online, host** | Resume (the game keeps running for everyone; menu does not pause it, Q6) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Settings › · Tools › · Leave game |
 | **Online, guest** | Resume · Settings › · Leave game. (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
 
@@ -329,6 +371,8 @@ The one table every row must match. **Y** = shown and usable, **R** = shown read
 | Tuning panel | Y | Y | Y | Y | Y | **-** | Y | **-** |
 | Leave game / room | - | - | - | - | Y | Y | Quit | **Y** |
 
+Watch is not under Play. Its settings are reached from the Watch Bots entry, and no Play screen or pause menu has a Watch row.
+
 Rules of thumb that fall out of the table:
 1. **Friend, Open, Host, room code and invite link exist only in Multiplayer** (the lobby columns and online game).
 2. **Teammate and "1v1 + teammate" exist only in Practice** (as Passing teammate). Quick Game 1v1 has no teammate.
@@ -340,10 +384,10 @@ Rules of thumb that fall out of the table:
 
 Clean install: Play → Quick Game → Start works. Default game type Quick Game; team size 1v1; court Half; length, shot
 clock, fouls and pause after make from `DEFAULTS` in the current code (do not restate numbers here; they change in
-tuning); opponent difficulty from the current default; Practice defender Off, teammate None; Watch speed 1x.
+tuning); opponent difficulty from the current default; Practice defender Off, teammate None; Watch speed 1x, Menu background game On (Off on touch/low-power).
 
-Remembered between sessions (localStorage, like the HUD choice today): last game type, team size, rules, bot
-difficulty/style, watch speed, and all Settings. **Not remembered:** online occupants, room codes, anything in a lobby.
+Remembered between sessions (localStorage, like the HUD choice today): last Quick Game team size, rules, bot
+difficulty/style; the Watch settings (separately); and all Settings. **Not remembered:** online occupants, room codes, anything in a lobby.
 **Reset to defaults** on every Setup screen. Draft changes are discarded on Back (M4).
 
 ## 10. Navigation
@@ -351,8 +395,7 @@ difficulty/style, watch speed, and all Settings. **Not remembered:** online occu
 **Pad (primary).** D-pad or left stick move focus; hold to repeat (sliders run). **Cross/A** select or activate.
 **Circle/B** back one screen, always. **Options/Menu** opens the pause menu in a game, does nothing on the main menu.
 **L1/R1** switch between sibling sections on screens that have them (Settings tabs, Setup sections) *[new]*.
-**Square/X** secondary action shown in the footer ("Reset to defaults", "Kick"). **Triangle/Y** quick **Start** on a
-Setup screen *[new]*. **Left/Right** change a choice or slider; no hold-then-move combinations (XAG 107).
+**Triangle/Y** on the main menu also jumps to the background game (Watch live). **Square/X** secondary action shown in the footer ("Reset to defaults", "Kick"). On a Setup screen **Triangle/Y** is quick **Start** *[new]*. **Left/Right** change a choice or slider; no hold-then-move combinations (XAG 107).
 The first press from a freshly seen pad only wakes it (already so).
 
 **Keyboard.** Arrows or WASD move, Enter/Space select, Esc/Backspace back, O opens the pause menu, Tab is not required.
@@ -407,14 +450,20 @@ This is the part that stops the next thread from drifting.
 - **Q7. Second controller on one PC** (local 2v2 or 1v1): wanted? It adds the **Pad 2** occupant offline.
 - **Q8. Game over / rematch:** confirm what you want at the final horn.
 
+- **Q9. Background game details:** does a game you step into count in your stats (spec: yes, from the moment you step in)?
+  Should it use your saved Watch settings or always run a default 1v1? Should it also play with sound at a low level once you
+  have used the menu once (spec: muted)?
+
 ## 13. Rollout (after approval)
 
 Not part of this PR. Suggested order so the rework is one coherent thread, not fragments:
 1. Data model: `slots`, `slotOptions`, `MENU_RULES`, `check:menu` (no visible change except fixes #1–#4).
-2. Setup page (Quick, Practice, Watch) replacing the stepped flow; per-slot rows (#2, #5, #16, #19).
+2. Setup page (Quick and Practice) replacing the stepped flow, with Watch moved to its own entry; per-slot rows (#2, #5, #16, #19).
 3. Pause menus per context incl. guest (#7, #9, #10).
 4. Multiplayer hub and Lobby, with the lobby thread (depends on `slots`; #6, #12). That thread must adopt §5–§8.
 5. Navigation (L1/R1, glyphs, touch button) and Game over.
+6. Background game and Watch live shortcut (small; Watch mode exists today, and this moves it out of Play first).
 
 ## Change log
+- 2026-12-14 (later): Watch Bots moved out of Play into its own entry; background bot game behind the main menu with a Watch live shortcut (§7.0, M9, R11, audit #21, Q9).
 - 2026-12-14: first draft (audit, research, model, screens, validity matrix).
