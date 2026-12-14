@@ -157,13 +157,13 @@ function skelGait(rig, x, z, H) {
 }
 
 let skel = { you: skelRig('#2f5bd3'), mate: skelRig('#3fb0e0'), def: skelRig('#d8432e') };   // src/players.js binds this to the players of the current matchup
-// every capsule: each player's for offence and for defence (src/players.js), and the teammate's
+// every capsule: each player's for offence, for defence and off the ball (src/players.js)
 const SKEL_CAPSULES = () => [
   ...(typeof players !== 'undefined' ? players.flatMap(p => [p.o.mesh, p.d.mesh].filter(Boolean)) : [{ body, nose }, { defMat, defBodyMesh, defNose }])
     .map(m => m.body ? { mats: [m.body.material, m.nose.material], meshes: [m.body, m.nose] } : { mats: [m.defMat, m.defNose.material], meshes: [m.defBodyMesh, m.defNose] }),
-  { mats: mateGroup.children.map(m => m.material), meshes: mateGroup.children }
+  ...(typeof players !== 'undefined' ? players.filter(p => p.f).map(p => p.f.mesh.mateGroup) : [mateGroup]).map(g => ({ mats: g.children.map(m => m.material), meshes: g.children }))
 ];
-const SKEL_RIGS = () => typeof players !== 'undefined' ? [...players.map(p => p.skel), MATE_SKEL] : Object.values(skel);
+const SKEL_RIGS = () => typeof players !== 'undefined' ? players.map(p => p.skel) : Object.values(skel);
 // A display choice, kept out of the tuning values P (and so out of the logged tuning and the regression baseline).
 const VIEW = { body: 'ghost' };
 try { const v = localStorage.getItem('zball.bodyView'); if (v === 'capsule' || v === 'ghost' || v === 'stick') VIEW.body = v; } catch (e) {}

@@ -7,6 +7,9 @@ are **profiles** (play styles) the game loads from `src/botprofiles.js`, and you
 
 ## Leave it running overnight (Windows)
 
+The easy way: the **ZBall launcher** ([launcher.md](launcher.md)), Tune the bots overnight, Start. It updates ZBall
+first, shows progress, and keeps the PC awake. By hand:
+
 Once, if you haven't already: install Node.js 22+ and Git, clone the repo and run `npm install` (the first section of
 [headless-sim.md](headless-sim.md)). Then, in the ZBall folder:
 

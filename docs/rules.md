@@ -11,7 +11,8 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
 | Half court | One basket (east). Check ball at the top of the key after every make, turnover and violation. After a defensive rebound or a steal, the new offence has to take the ball behind the arc before a basket counts. The half-court line is out of bounds. |
 | Full court | Both baskets. You attack east. After a make, the other team inbounds under that basket; after a turnover, from where the ball went out. |
 
-**Teammate** (menu or panel) puts the teammate on the floor or takes it off for 1v1.
+**Players** (game menu) picks 1v1, 1v1 with the teammate, or 2v2. In 2v2 home is you and the teammate, away is red and
+orange, and every player can carry, pass and shoot; a catch by either player on a team keeps the possession going.
 
 ## Teams and possessions
 
@@ -43,7 +44,10 @@ Pick the rules in the game menu (Options, then **Game**) or the **Rules** folder
 ## Out of bounds
 
 - The ball is out when it touches the floor on or past a line (the lines are out), or hits a wall.
-- The ball handler is out when their feet touch a line: the centre of their body within 0.12 m of it.
+- The ball handler is out when their feet touch a line: the centre of their body within 0.12 m of it. The lines are
+  on the floor, not walls in the air: a player in the air is where they last touched the floor (their take-off spot)
+  until they land. A jump from inbounds can catch a ball over the line and save it by letting it go (a shot or a
+  pass) before landing; coming down out of bounds with it is out. A jump from out of bounds is out.
 - It goes against the team that touched the ball last (hands, body, a deflection, a poke). A missed shot that goes
   out is a team rebound for the other side, not a turnover.
 

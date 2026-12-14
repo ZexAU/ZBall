@@ -8,6 +8,7 @@ function stepPhysics(dt) {
   stepBallControl(dt);
   stepMate(dt);
   stepDefender(dt);
+  stepHelp(dt);                  // 2v2: the off-ball defender (src/help.js)
   stepPdef(dt);
   stepMouse();
   ballAirForces(dt);
@@ -16,6 +17,7 @@ function stepPhysics(dt) {
   if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag) ballPlayerContact(); // the hand owns the ball while handling it
   defBallContact();
   mateBallContact();
+  helpBallContact();
   ballFloorEffects(dt);
   stepFouls();
   stepRules(dt);
@@ -52,7 +54,7 @@ function handleKeysOnce() {
   if (pressed.has('KeyL')) toggleLog();
   if (pressed.has('KeyK') && !netIsGuest()) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)'); }
   if (pressed.has('KeyV') && !netIsGuest()) { velArrow.visible = spinArrow.visible = !velArrow.visible; }
-  if (pressed.has('KeyH') && !netIsGuest()) { gui.show(gui._hidden); }
+  if (pressed.has('KeyH') && !netIsGuest()) { setPanel(gui._hidden); }
 }
 
 function frame(now) {
@@ -101,6 +103,7 @@ function frame(now) {
     const mr = reachHandMarker('mate', mh); mateHand.position.set(mr.x, mr.y, mr.z);
   }
   drawDefender(a);
+  drawHelp(a);
   updateAnim(gameMenu.open ? 0 : dt);                               // locomotion poses for the skeleton (visual only, src/anim.js)
   ring.position.set(pp.x, 0.006, pp.z);
   {

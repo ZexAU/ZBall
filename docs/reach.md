@@ -39,6 +39,22 @@ weight `w` from 0 to 1. `null` means the default pose. `kind` is `loose`, `rebou
 - Poke (yours): the hand travels to the ball for `stealHandTime`, stays out while you recover, and eases back.
   The defender's poke on your dribble: the near hand goes to the ball as its poke clock runs.
 
+## Rebound jump assist
+
+A jump for a loose ball or a rebound takes off toward where the hands can meet it (`reboundAssist()` in
+`src/reach.js`). It is shared: your jumps, a bot's jumps (bots press the same Cross) and a controller-driven defender's
+jump all use it, each with their own rebounding rating (`rateRebound`, the defender's `defRebound`).
+
+- At take-off the ball's flight is looked ahead over the jump's own air time. The take-off is pushed toward the point
+  where the ball comes into the hands' reach with the least change of speed, aiming well inside the reach.
+- Plausible only: at most `reboundAssistMax` (2 m/s) of push, the ball must meet the jump within `reboundRange`
+  (2.5 m) of the take-off, and an assisted jump does not steer in the air. With the stick let go it keeps its
+  take-off line instead of braking in the air.
+- Your input decides: a stick pushed more than `reboundRespect` (90°) away from the ball's direction gets no assist.
+- The rating scales it: rebounding 0 gets 25% of the push, 99 all of it, times `reboundAssist`.
+- A defender's jump at a loose ball no longer lunges at the shooter; block jumps at shots are unchanged.
+- Rebounding is in the game menu under Defence. It is not priced in the build budget yet (`costRebound` 0).
+
 ## How pokes reach (unchanged rules)
 
 Right stick left or right off the ball picks the hand on that side. The hand lands `stealHandTime` (0.1 s) later, and

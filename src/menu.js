@@ -30,7 +30,7 @@ const DECEL_PER_ACCEL = DEFAULTS.decel / DEFAULTS.accel;   // quickness moves sp
 const setQuick = a => { P.accel = a; P.decel = Math.round(a * DECEL_PER_ACCEL); };
 const playerPresetNow = () => Object.keys(PLAYER_PRESETS).find(k => PLAYER_KEYS.every(n => Math.abs(P[n] - PLAYER_PRESETS[k][n]) < 1e-6)) || 'custom';
 // your block and perimeter ratings defend for you from the next possession you defend (rules.js keeps it in your defending kit)
-const syncBlock = () => { const d = H1.kit && H1.kit.def; if (d && 'defBlock' in d) { d.defBlock = P.rateBlock; d.defPerim = P.ratePerim; } };
+const syncBlock = () => { const d = H1.kit && H1.kit.def; if (d && 'defBlock' in d) { d.defBlock = P.rateBlock; d.defPerim = P.ratePerim; d.defRebound = P.rateRebound; } };
 // what a preset would cost, without keeping it
 function presetOverall(k) { const was = pickBuild(); for (const n of PLAYER_KEYS) P[n] = PLAYER_PRESETS[k][n]; setQuick(P.accel); const o = buildOverall().overall; Object.assign(P, was); return o; }
 function applyPlayerPreset(k) {
@@ -53,6 +53,7 @@ const RATING_DESC = {
   close: () => ratingDesc('under ' + P.closeRange + ' m', 'rateClose') + ' Layups use it too.',
   dunk: () => 'Your dunk rating. R2 + the shot stick near the rim always tries a dunk. 75 is competent: a clean, open dunk goes in ' + Math.round(P.dunkOpen * 100) + '%. Coming up short on reach lowers it. Now ' + P.rateDunk + '.',
   handle: () => 'Your ball handling. The ball changes hands by itself as you move (crossover, through the legs, behind the back, a body turn). 75 is competent; higher keeps more speed through each one and leaves a poke less time while the ball crosses in front of you. Now ' + P.rateHandle + '.',
+  rebound: () => 'Your rebounding: when you jump for a loose ball or a rebound, how much the take-off leans toward where your hands can meet it (75 is competent; 0 still gets a quarter of it). A stick pushed away from the ball always wins. Not priced in the build yet. Now ' + P.rateRebound + '.',
   perim: () => 'Your perimeter defence when you defend in a game: how strongly L2 keeps a driver in front of you, and the closeout part of your contest (50 is an average wing). Now ' + P.ratePerim + '.',
   strength: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average. ' + bodyPushText(P.plWeight, P.rateStrength),
   weight: () => 'Body weight. Heavier carries more into a collision and pushes harder (with strength): better box-outs, backdowns and drives through contact, but no faster. Changing height keeps your build (BMI). ' + bodyPushText(P.plWeight, P.rateStrength),
@@ -99,8 +100,9 @@ const MENU_ROWS = [
   { section: 'Game' },
   { label: 'Rules', get: () => P.rulesMode, opts: Object.entries(RULE_MODES).map(([k, v]) => [k, v]), set: v => { P.rulesMode = v; menuSync(); rulesStart(); }, logs: true,
     desc: () => ({ off: 'No rules: practise anything, anywhere.', half: 'One basket. Check the ball at the top after every make and turnover. Take it back behind the arc after a rebound or steal.', full: 'Both baskets. Inbound under the basket after a make, from the sideline or baseline after a turnover.' })[P.rulesMode] },
-  { label: 'Teammate', get: () => P.mateOn, opts: [[true, 'On'], [false, 'Off (1v1)']], set: v => { mateSetOn(v); menuSync(); },
-    desc: () => P.mateOn ? 'Your teammate is on the floor to pass to.' : 'Just you against the defender.' },
+  { label: 'Players', get: () => twoOn() ? '2v2' : P.mateOn ? 'mate' : '1v1', opts: [['1v1', '1v1'], ['mate', '1v1 + teammate'], ['2v2', '2v2']], logs: true,
+    set: v => { if (v === '2v2') teamSizeSet(2); else { if (twoOn()) { P.teamSize = 1; teamSizeSet(1); } mateSetOn(v === 'mate'); } menuSync(); },
+    desc: () => twoOn() ? 'Two a side. Your teammate and red\'s second player are full players (bots): they dribble, shoot and pass, and the off-ball defenders guard and help. Square off the ball calls for it.' : P.mateOn ? 'You and the defender, with a teammate to pass to who passes back.' : 'Just you against the defender.' },
   { label: 'Game length', num: [1, 48, 1], get: () => P.gameMinutes, set: v => { P.gameMinutes = v; menuSync(); }, fmt: v => v + ' min', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Game clock, one period. Starts with the next new game.' },
   { label: 'Shot clock', num: [0, 35, 1], get: () => P.shotClock, set: v => { P.shotClock = v; menuSync(); }, fmt: v => v ? v + ' s' : 'Off', off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => P.shotClock ? 'Get off a shot that hits the rim within ' + P.shotClock + ' s.' : 'No shot clock.' },
   { label: 'Fouls', get: () => P.foulsOn, opts: [[true, 'On'], [false, 'Off']], set: v => { P.foulsOn = v; menuSync(); },
@@ -165,7 +167,7 @@ const MENU_ROWS = [
   { label: 'Stats box', get: () => $('hud').style.display !== 'none', opts: [[true, 'Shown'], [false, 'Hidden']],
     set: v => setHud(v), desc: () => 'Ball and player numbers in the top corner.' },
   { label: 'Tuning panel', get: () => !gui._hidden, opts: [[true, 'Shown'], [false, 'Hidden']],
-    set: v => gui.show(v), desc: () => 'The developer sliders. H also hides and shows it.' },
+    set: v => setPanel(v), desc: () => 'The developer sliders. H also hides and shows it.' },
 ];
 
 /* ============================================================
