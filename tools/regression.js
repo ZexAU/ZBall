@@ -242,6 +242,21 @@ const SCRIPT = async () => {
     let m = 0; while (m < 240 && D.ctl.state === 'free') { D.sim(1, 0, 0); m++; }
     snap('ball onto the teammate\'s head: ' + (D.ctl.state === 'mate' ? 'caught after ' + m + ' steps' : 'NOT CAUGHT'));
     D.recallBall(); D.sim(60, 0, 0);
+    // REBOUND JUMP ASSIST: a ball coming down 2 m to your side. Jumping with the stick let go leans the take-off toward
+    // it and catches it; with the assist off, or the stick pushed the other way, the jump goes straight up and misses.
+    if (D.P.reboundAssist !== undefined) {
+      D.mateSetOn(false, true);
+      const A0 = D.P.reboundAssist;
+      for (const [assist, sx, tag] of [[1, 0, 'stick let go'], [0, 0, 'assist off'], [1, -1, 'stick away']]) {
+        D.P.reboundAssist = assist; D.recallBall(); D.sim(60, 0, 0); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: rebound jump'); D.ctl.cooldown = 0;
+        const p = pos(), yaw = D.camYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx;
+        D.ballBody.setTranslation({ x: p.x + rx * 2, y: 4, z: p.z + rz * 2 }, true); D.ballBody.setLinvel({ x: -rx * 0.4, y: 0.5, z: -rz * 0.4 }, true); D.ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+        D.sim(28, 0, 0); D.pl.jumpBuf = 0.12;
+        let n = 0, air = false; while (n < 200 && D.ctl.state === 'free') { D.sim(1, sx, 0); n++; air = !D.pl.grounded; }
+        snap('rebound jump to the side, ' + tag + ': ' + (D.ctl.state === 'held' && air ? 'caught in the air ' + D.ballBody.translation().y.toFixed(2) + ' m high' : D.ctl.state === 'held' ? 'picked up off the floor' : 'missed, still loose'));
+      }
+      D.P.reboundAssist = A0; D.mateSetOn(true, true); D.recallBall(); D.sim(240, 0, 0);
+    }
   }
   // AUTOMATIC HAND CHANGES: how you move picks how the ball changes hands (autoMoves). Turning around in the open goes
   // through the legs, a sprint cut goes behind the back, turning your back square to a close defender is a body turn,

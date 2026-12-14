@@ -30,6 +30,7 @@ const RATINGS = {
   handle:   { label: 'Ball handling',   w: 'costHandle',   key: 'rateHandle' },
   block:    { label: 'Block',           w: 'costBlock',    key: 'rateBlock' },
   perim:    { label: 'Perimeter defence', w: 'costPerim', key: 'ratePerim' },
+  rebound:  { label: 'Rebounding',      w: 'costRebound',  key: 'rateRebound' },
   strength: { label: 'Strength',        w: 'costStrength', key: 'rateStrength' },
   // body: the price scale runs from 1.75 m (free) to 2.25 m (99); wingspan is priced by how much longer than you are tall it is
   height:   { label: 'Height',          w: 'costHeight',   body: true, get: () => 25 + (P.plHeight - 1.75) / 0.5 * 74 },
@@ -48,11 +49,11 @@ const RATING_CATS = [
   { key: 'shooting',   label: 'Shooting',   desc: 'Jump shots by range, and free throws.', subs: [{ ids: ['three', 'mid', 'free'] }] },
   { key: 'finishing',  label: 'Finishing',  desc: 'Scoring at the rim: layups, close shots and dunks.', subs: [{ ids: ['close', 'dunk'] }] },
   { key: 'playmaking', label: 'Playmaking', desc: 'Running the offence with the ball in your hands.', subs: [{ ids: ['handle'] }] },
-  { key: 'defence',    label: 'Defence',    desc: 'Guarding the other team. Your height and wingspan defend too.', subs: [{ ids: ['perim', 'block'] }] },
+  { key: 'defence',    label: 'Defence',    desc: 'Guarding the other team. Your height and wingspan defend too.', subs: [{ ids: ['perim', 'block', 'rebound'] }] },
   { key: 'physicals',  label: 'Physicals',  desc: 'Your body and your athleticism. The taller you are, the more athleticism costs.', subs: [{ label: 'Body', ids: ['height', 'wingspan', 'weight'] }, { label: 'Athleticism', ids: ['speed', 'quick', 'vertical', 'strength'] }] },
 ];
 // The P keys a build is made of (to undo a refused change, and to match presets)
-const BUILD_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateFree', 'rateDunk', 'rateHandle', 'rateBlock', 'ratePerim', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
+const BUILD_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateFree', 'rateDunk', 'rateHandle', 'rateBlock', 'ratePerim', 'rateRebound', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
 
 const ratingOf = id => { const R = RATINGS[id]; return R.get ? R.get() : P[R.key]; };
 function ratingSetRaw(id, r) { const R = RATINGS[id]; if (R.set) R.set(r); else P[R.key] = r; }

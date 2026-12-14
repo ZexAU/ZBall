@@ -95,7 +95,7 @@ function stepPlayer(dt) {
   const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
   const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;
   let rate = S.rate(braking, sp0);
-  if (!pl.grounded) rate *= shooting ? 0 : P.airControl;
+  if (!pl.grounded) rate *= shooting || (pl.reboundJump && Math.hypot(frameInput.x, frameInput.y) < 0.2) ? 0 : P.airControl;   // an assisted rebound jump keeps its take-off line unless you steer
   if (pl.grounded && stance.mode !== 'protect' && sp0 > P.jogSpeed + 0.05 && dl > 0) {
     // faster than a jog: speeding up along your line builds at sprintAccel, while slowing down and cutting sideways
     // both use the reduced sprint braking, so a cut from a sprint is a smooth wide arc at any angle
@@ -113,6 +113,12 @@ function stepPlayer(dt) {
   if (pl.jumpBuf > 0 && (shotBlocksJump() || pl.recoverT > 0)) pl.jumpBuf = 0;   // and no jumping out of a jump shot's landing   // a free throw (or any shot type that stays down): Cross does nothing
   if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed; pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
     { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
+    pl.reboundJump = false;
+    if (ctl.state === 'free' && !(ctl.incoming && ctl.incoming.oop)) {   // a jump for a loose ball or a rebound takes off toward it (src/reach.js)
+      const m = Math.min(1, Math.hypot(frameInput.x, frameInput.y)), sl = Math.hypot(wx, wz) || 1;
+      const A = reboundAssist('you', { ...reachBody('you'), vy: 0 }, pl.vy, { x: wx / sl, z: wz / sl, m: pl.plantT > 0 ? 0 : m }, P.rateRebound);
+      if (A) { pl.vx = A.vx; pl.vz = A.vz; pl.reboundJump = true; }
+    }
     pl.jumpHeld = ctl.state === 'held' && !ctl.pending;   // up holding the ball: it has to be let go before the landing
     if (ctl.state === 'held' || ctl.state === 'dribble') { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot
     if (ctl.pending && ctl.pending.kind === 'shot') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; ctl.pending.gather = 'gathered'; log('PLAYER', 'Shot gather at take-off: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); } }
@@ -130,6 +136,7 @@ function stepPlayer(dt) {
   pl.grounded = cc.computedGrounded();
   if (pl.vy > 0 && pl.grounded && !wasG) pl.grounded = false; // still rising: not a landing
   if (wasG !== pl.grounded) log('PLAYER', pl.grounded ? 'Landed' : 'Left ground');
+  if (pl.grounded && !wasG) pl.reboundJump = false;
   if (pl.grounded && !wasG) { if (pl.jumpHeld && ctl.state === 'held' && !ctl.pending) rulesTravel('jumped holding the ball and came down with it'); pl.jumpHeld = false; }
   const wantH = Math.hypot(pl.vx, pl.vz);
   // what actually happened becomes the velocity (walls stop you dead, no stored speed)

@@ -118,6 +118,10 @@ add(fRc, 'reachLead', 0, 0.8, 0.01, 'Reach lead (s)', 'How far ahead a ball comi
 add(fRc, 'reachHandTime', 0, 0.4, 0.01, 'Hands up time (s)', 'How long the hands take to get to the ball. A ball that arrives sooner hits the body.');
 add(fRc, 'reachSecureSpeed', 3, 30, 0.5, 'Hold limit (m/s)', 'A ball coming at the hands faster than this is too hot to hold and bounces off.');
 add(fRc, 'reachLow', 0.5, 2.5, 0.01, 'Reach above (m)', 'The hands go up for balls higher than this (for a 1.9 m player, scaled to each player\'s height). Lower balls are taken by the waist-high pickup and catch zones as before.');
+add(fRc, 'reboundAssist', 0, 1, 0.01, 'Rebound jump assist', 'Share of the take-off correction toward the ball a 99 rebounder gets (a 0 gets a quarter of that). 0 turns it off.');
+add(fRc, 'reboundAssistMax', 0, 5, 0.1, 'Most take-off push (m/s)', 'The most a rebound jump\'s take-off can be pushed toward the ball. More than that and there is no assist.');
+add(fRc, 'reboundRange', 0.5, 5, 0.1, 'Rebound range (m)', 'A ball meeting the jump further than this from where you take off gets no assist.');
+add(fRc, 'reboundRespect', 30, 180, 1, 'Stick wins past (°)', 'A stick pushed more than this away from the ball\'s direction turns the assist off: your input decides.');
 add(fRc, 'reachBehind', 0, 0.6, 0.01, 'Reach behind (m)', 'How far behind the body the hands can reach below head height. Overhead they reach all round.');
 const fX = gui.addFolder('Player bumps ball').close();
 add(fX, 'bumpBounce', 0, 1, 0.01, 'Bounce off body', 'How much the ball rebounds off the player.');
@@ -198,6 +202,7 @@ add(fST, 'rateMid', 0, 99, 1, 'Your mid-range rating', 'Your shooting rating fro
 add(fST, 'rateThree', 0, 99, 1, 'Your three rating', 'Your shooting rating behind the three-point line.');
 add(fST, 'rateDunk', 0, 99, 1, 'Your dunk rating', '75 is competent: a clean, open dunk goes in 97%. Below that each point costs a little. Layups use your close rating.');
 add(fST, 'rateFree', 0, 99, 1, 'Your free-throw rating', 'Stands in for your mid-range rating at the free-throw line.');
+add(fST, 'rateRebound', 0, 99, 1, 'Your rebounding', 'How much your jump for a loose ball or rebound leans toward where your hands can meet it. 75 is competent.');
 add(fST, 'ratePerim', 0, 99, 1, 'Your perimeter defence', 'Your perimeter defence when you defend in a game (from the next game; the game menu changes it at once). 50 is an average wing.');
 add(fST, 'rateBlock', 0, 99, 1, 'Your block rating', 'Your block rating when you defend in a game (from the next game; the game menu changes it at once). 50 is an average wing.');
 const fBud = gui.addFolder('Build budget');
@@ -291,16 +296,16 @@ add(fDef, 'defSquareDist', 0.1, 3, 0.05, 'Squares up within (m)', 'Back this clo
 add(fDef, 'defReaction', 0, 1, 0.01, 'Reaction time (s)', 'The defender moves to where you were this long ago, and jumps this long after your shot starts.');
 // Defender builds: one pick sets height, wingspan, jump and block rating together. Each stays a slider afterwards.
 const DEF_PRESETS = {
-  small:   { label: 'Small guard', defHeight: 1.85, defWingspan: 1.93, defWeight: 86, defStrength: 50, defVertical: 0.75, defBlock: 50, defPerim: 65 },
-  average: { label: 'Average wing', defHeight: 1.98, defWingspan: 2.06, defWeight: 98, defStrength: 60, defVertical: 0.70, defBlock: 50, defPerim: 50 },
-  big:     { label: 'Big', defHeight: 2.11, defWingspan: 2.24, defWeight: 113, defStrength: 80, defVertical: 0.65, defBlock: 85, defPerim: 40 },
-  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defWeight: 116, defStrength: 85, defVertical: 0.75, defBlock: 99, defPerim: 50 },
+  small:   { label: 'Small guard', defHeight: 1.85, defWingspan: 1.93, defWeight: 86, defStrength: 50, defVertical: 0.75, defBlock: 50, defPerim: 65, defRebound: 60 },
+  average: { label: 'Average wing', defHeight: 1.98, defWingspan: 2.06, defWeight: 98, defStrength: 60, defVertical: 0.70, defBlock: 50, defPerim: 50, defRebound: 75 },
+  big:     { label: 'Big', defHeight: 2.11, defWingspan: 2.24, defWeight: 113, defStrength: 80, defVertical: 0.65, defBlock: 85, defPerim: 40, defRebound: 88 },
+  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defWeight: 116, defStrength: 85, defVertical: 0.75, defBlock: 99, defPerim: 50, defRebound: 92 },
 };
 // Also used by the game menu (menu.js), so both pick a build the same way.
 function applyDefPreset(v, src = 'TUNE') {
   const b = DEF_PRESETS[v]; if (!b) return;
   P.defPreset = v;
-  for (const k of ['defHeight', 'defWingspan', 'defWeight', 'defStrength', 'defVertical', 'defBlock', 'defPerim']) P[k] = b[k];
+  for (const k of ['defHeight', 'defWingspan', 'defWeight', 'defStrength', 'defVertical', 'defBlock', 'defPerim', 'defRebound']) P[k] = b[k];
   for (const c of gui.controllersRecursive()) c.updateDisplay();
   log(src, 'Defender build: ' + b.label + ' (height ' + b.defHeight + ' m, wingspan ' + b.defWingspan + ' m, ' + b.defWeight + ' kg, strength ' + b.defStrength + ', jump ' + b.defVertical + ' m, block ' + b.defBlock + ')'); save();
 }
@@ -310,6 +315,7 @@ add(fDef, 'defWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip
 add(fDef, 'defWeight', 60, 150, 1, 'Weight (kg)', 'Defender body weight: momentum in a collision and, with strength, how hard it pushes (box-outs, post defence, absorbing a drive).');
 add(fDef, 'defStrength', 0, 99, 1, 'Strength', 'How hard the defender\'s legs drive into a body it leans on. 60 is average.');
 add(fDef, 'defBlock', 0, 99, 1, 'Block rating', 'Bigger blocking hand (6 cm at 0 up to 12 cm at 99) and a stronger contest (half at 0, full at 99).');
+add(fDef, 'defRebound', 0, 99, 1, 'Rebounding', 'How much this defender\'s jump for a loose ball or rebound leans toward it, when a controller drives it.');
 add(fDef, 'defPerim', 0, 99, 1, 'Perimeter defence', 'How well this defender stays in front. When you defend, it sets how strongly holding L2 keeps you between the ball handler and the basket (0.4x the assist at 0, full at 99).');
 add(fDef, 'defAssist', 0, 1, 0.01, 'L2 stay-in-front assist', 'When you defend and hold L2, your stick is bent this much toward the spot between the ball handler and the basket (at full pull, times the perimeter defence share). It only steers: your speed is unchanged, so a quick move still beats you. 0 = off.');
 add(fDef, 'defAssistFull', 0.1, 2, 0.05, 'L2 assist full pull at (m)', 'How far from the guard spot the L2 assist pulls fully. Closer it fades out, so it never fights your stick on the spot.');

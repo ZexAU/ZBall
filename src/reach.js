@@ -202,3 +202,55 @@ function reachHandMarker(who, rest) {
   if (!h || !t.kind || t.kind === 'block') return rest;
   return { x: rest.x + (h.x - rest.x) * h.w, y: rest.y + (h.y - rest.y) * h.w, z: rest.z + (h.z - rest.z) * h.w };
 }
+
+/* ============================================================
+   REBOUND JUMP ASSIST. A jump for a loose ball or a rebound takes off toward where the hands can meet it, the way a
+   player reads the ball before leaving the floor. Shared by every jumper: you, a bot (it presses the same Cross) and
+   a controlled defender.
+   - Outcome first: the ball's flight is looked ahead over the jump's own air time, and the take-off is nudged toward
+     the point where the ball comes into the hands' reach (src/reach.js envelope) with the least change of speed.
+   - Physically plausible: the push adds at most reboundAssistMax m/s to the take-off, the ball has to be within
+     reboundRange of the take-off, and nothing steers in the air (an assisted jump keeps its line with the stick let go).
+   - Your input decides (principle 6): a clear stick away from the ball (more than reboundRespect degrees off the
+     correction) gets no assist at all. Assist, not override.
+   - The rating scales it: rebounding 0 gets 25% of the correction, 99 all of it (times reboundAssist).
+   who: 'you' | 'def'; b: reachBody(who); vy: the take-off speed; stick: { x, z, m } world direction and tilt 0..1;
+   rating: 0..99. Returns { vx, vz } to take off with, or null (no assist: the jump goes where it would have).
+   ============================================================ */
+function reboundAssist(who, b, vy, stick, rating) {
+  if (!P.reboundAssist || !reachFreeBall(who)) return null;
+  const g = P.gravity, r = P.ballRadius, p = ballBody.translation(), v = ballBody.linvel();
+  const tUp = vy / g, hop = vy * vy / (2 * g), T = tUp + Math.sqrt(2 * hop / (g * P.fallMultiplier));
+  const arm = reachArm(b) + r, shW = REACH_SHOULDER_W * b.h;
+  let best = null;
+  for (let t = 1 / 15; t <= T + 1e-9; t += 1 / 60) {
+    const q = { x: p.x + v.x * t, y: p.y + v.y * t - 0.5 * g * t * t, z: p.z + v.z * t };
+    if (q.y < r) break;                                        // on the floor by then: a jump is not how to get it
+    const feet = b.feetY + (t <= tUp ? vy * t - 0.5 * g * t * t : hop - 0.5 * g * P.fallMultiplier * (t - tUp) ** 2);
+    if (q.y - feet < P.reachLow * b.h / PL_REF.h) continue;    // low ball: the waist-high pickup's, not the jump's
+    const dy = q.y - (feet + REACH_SHOULDER_Y * b.h);
+    if (Math.abs(dy) >= arm) continue;
+    // how far out the hands get at that height: the edge decides whether the jump can get there at all, and the push
+    // aims well inside it, so a partial assist (a lower rating) still gets the hands there
+    const side = Math.sqrt(arm * arm - dy * dy), rEdge = side * 0.8 + shW, rAim = side * 0.4 + shW;
+    const ex = q.x - (b.x + b.vx * t), ez = q.z - (b.z + b.vz * t), el = Math.hypot(ex, ez) || 1e-6;
+    const dv = Math.max(0, el - rEdge) / t, aim = Math.max(0, el - rAim) / t;
+    if (!best || dv < best.dv - 1e-9) best = { t, q, ux: ex / el, uz: ez / el, dv, aim, far: Math.hypot(q.x - b.x, q.z - b.z) };
+  }
+  const name = reachName(who);
+  if (!best) return null;                                      // never in reach on this jump
+  if (best.far > P.reboundRange) { log('REACH', name + ' jump: the ball meets the jump ' + best.far.toFixed(2) + ' m away, past the ' + P.reboundRange.toFixed(1) + ' m rebound range, no assist'); return null; }
+  if (best.aim < 0.05) return null;                            // already on its line
+  if (stick && stick.m > 0.5) {
+    const ang = Math.acos(Math.max(-1, Math.min(1, stick.x * best.ux + stick.z * best.uz))) * 180 / Math.PI;
+    if (ang > P.reboundRespect) { log('REACH', name + ' jump: the stick points ' + Math.round(ang) + '° away from the ball, no assist (your input decides)'); return null; }
+  }
+  if (best.dv > P.reboundAssistMax) { log('REACH', name + ' jump: the ball needs ' + best.dv.toFixed(1) + ' m/s more toward it than a take-off can add (' + P.reboundAssistMax.toFixed(1) + '), no assist'); return null; }
+  const k = P.reboundAssist * (0.25 + 0.75 * Math.max(0, Math.min(99, rating)) / 99);
+  const push = Math.min(P.reboundAssistMax, best.aim * k), out = { vx: b.vx + best.ux * push, vz: b.vz + best.uz * push };
+  // never faster than the body can run (principle 9): the take-off stays within its top speed
+  const top = Math.max(Math.hypot(b.vx, b.vz), who === 'def' ? P.defSpeed : P.sprintSpeed), os = Math.hypot(out.vx, out.vz);
+  if (os > top) { out.vx *= top / os; out.vz *= top / os; }
+  log('REACH', name + ' jump toward the ball: take-off ' + Math.hypot(b.vx, b.vz).toFixed(2) + ' -> ' + Math.hypot(out.vx, out.vz).toFixed(2) + ' m/s, pushed ' + push.toFixed(2) + ' m/s toward it (' + Math.round(k * 100) + '% at rebounding ' + rating + '; ' + best.dv.toFixed(2) + ' m/s gets the fingertips there), the ball ' + best.q.y.toFixed(2) + ' m high ' + Math.round(best.t * 1000) + ' ms after take-off');
+  return out;
+}
