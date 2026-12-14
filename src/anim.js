@@ -35,6 +35,8 @@ const ANIM_DEFAULTS = {
   animSwing: 1,          // arm swing
   animCrouch: 1,         // how low the defensive and protect stances sit
   animLandDip: 1,        // knee bend on landing
+  animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
+  animPlantDrop: 1,      // how far the hips sink while a foot is planted for a cut
   animPreview: false     // draw the pose as a thin stick figure (for tuning without the skeleton)
 };
 const AP = { ...ANIM_DEFAULTS };
@@ -51,7 +53,7 @@ const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z });
 
 function animNewState() {
   return {
-    phase: 0, vx: 0, vz: 0, ax: 0, az: 0, sp: 0, k: 0, air: false, airT: 0, takeoffVy: 0, lastVy: 0,
+    phase: 0, hipBase: 0, cross: 0, zone: 'run', plant: null, kick: false, vx: 0, vz: 0, ax: 0, az: 0, sp: 0, k: 0, air: false, airT: 0, takeoffVy: 0, lastVy: 0,
     landT: 9, landDepth: 0, crouch: 0, width: 0, lean: 0, roll: 0, back: 0, slide: 0, headYaw: 0, lastYaw: null,
     pose: { pelvis: v3(), hipYaw: 0, torsoPitch: 0, torsoRoll: 0, torsoYaw: 0, headYaw: 0, footL: v3(), footR: v3(), kneeL: v3(), kneeR: v3(),
       handL: v3(), handR: v3(), handWL: 1, handWR: 1, elbowL: v3(), elbowR: v3(), gait: 'idle' }
@@ -76,6 +78,7 @@ function animDrive(who, a) {
     const pp = player.position, pend = ctl.pending;
     return {
       o: v3(pp.x, pp.y - PLFEET, pp.z), yaw: player.rotation.y, vx: pl.vx, vz: pl.vz, vy: pl.vy, grounded: pl.grounded, H: P.plHeight,
+      slideMax: P.moveSide * P.jogSpeed * P.dribbleSpeedMult + 0.3, open: !!stance.open,
       crouch: stance.mode === 'protect' ? 0.8 : (stance.mode === 'square' || stance.mode === 'defend') && !stance.open ? 1 : 0,
       sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: !!(pend && pend.kind === 'shot') && pl.grounded,
       ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand,
@@ -85,7 +88,7 @@ function animDrive(who, a) {
   }
   if (who === 'mate') {
     const has = ctl.state === 'mate';
-    return { o: v3(mateGroup.position.x, 0, mateGroup.position.z), yaw: mateGroup.rotation.y, vx: mate.vx, vz: mate.vz, vy: 0, grounded: true, H: PL_REF.h,
+    return { o: v3(mateGroup.position.x, 0, mateGroup.position.z), yaw: mateGroup.rotation.y, vx: mate.vx, vz: mate.vz, vy: 0, grounded: true, H: PL_REF.h, slideMax: 0, open: false,
       crouch: 0, sprint: false, planted: false, shotDip: false, ball: has ? 'held' : null, hand: 1,
       ballHand: has || mate.receiving ? v3(mateHand.position.x, mateHand.position.y, mateHand.position.z) : null };
   }
@@ -94,7 +97,7 @@ function animDrive(who, a) {
   let raised = null;
   if (up) { const arm = defArmAt(o.x, o.y, o.z, yaw), L = Math.hypot(arm.b.x - arm.a.x, arm.b.y - arm.a.y, arm.b.z - arm.a.z) || 1, k = 0.1 / L;
     raised = v3(arm.b.x - (arm.b.x - arm.a.x) * k, arm.b.y - (arm.b.y - arm.a.y) * k, arm.b.z - (arm.b.z - arm.a.z) * k); }   // wrist a hand-length below the fingertips
-  return { o, yaw, vx: def.vx, vz: def.vz, vy: def.vy, grounded: def.grounded, H: P.defHeight, crouch: def.stance === 'open' ? 0 : 1,
+  return { o, yaw, vx: def.vx, vz: def.vz, vy: def.vy, grounded: def.grounded, H: P.defHeight, crouch: def.stance === 'open' ? 0 : 1, slideMax: P.defSide * P.defSpeed + 0.3, open: def.stance === 'open',
     sprint: def.stance === 'open' && Math.hypot(def.vx, def.vz) > P.jogSpeed, planted: (def.plantT || 0) > 0, shotDip: false, ball: null, hand: 1,
     ballHand: null, raised, defending: true };
 }
@@ -117,9 +120,21 @@ function animStep(who, d, dt) {
 
   // STANCE SHAPE: the defensive and protect stances sit lower with wider feet; a slide is travel mostly sideways in it
   S.crouch = animDamp(S.crouch, d.crouch * AP.animCrouch, 10, dt);
-  const lateral = Math.abs(dirx) > 0.6 && d.crouch > 0.5;
-  S.slide = animDamp(S.slide, lateral ? 1 : 0, 12, dt);
-  S.back = animDamp(S.back, dirz < -0.5 && !lateral ? 1 : 0, 10, dt);
+  // GAIT CHOICE by the angle between facing and travel (docs/movement-animation.md 3.2), with 10° of hysteresis:
+  // under 60° run, 60 to 120° slide (in a stance, up to slide speed) or crossover (faster, or hips open), over 120° backpedal
+  const ang = Math.atan2(Math.abs(dirx), dirz) * 180 / Math.PI, trav = Math.atan2(dirx, dirz);
+  const band = (on, lo, hi) => on ? ang > lo - 10 && ang < hi + 10 : ang > lo && ang < hi;
+  const sideZ = sp > 0.15 && band(S.zone === 'side', 60, 120), backZ = sp > 0.15 && !sideZ && band(S.zone === 'back', 120, 999);
+  S.zone = sideZ ? 'side' : backZ ? 'back' : 'run';
+  const slideOn = sideZ && d.crouch > 0.5 && !d.open && sp <= d.slideMax, crossOn = sideZ && !slideOn;
+  const wasCross = S.cross > 0.5;
+  S.slide = animDamp(S.slide, slideOn ? 1 : 0, 12, dt);
+  S.cross = animDamp(S.cross, crossOn ? 1 : 0, 12, dt);
+  S.back = animDamp(S.back, backZ ? 1 : 0, 10, dt);
+  // HIPS FOLLOW TRAVEL, SHOULDERS FOLLOW FACING (3.5): a crossover opens the hips toward travel up to animCrossHip, and the
+  // chest twists back so the shoulders stay square; a run at an angle opens them part of the way
+  const hipT = k * (S.cross * animClamp(trav, -AP.animCrossHip, AP.animCrossHip) + (1 - S.cross) * (1 - S.slide) * (1 - S.back) * 0.4 * animClamp(trav, -1, 1));
+  S.hipBase = animDamp(S.hipBase, hipT, 12, dt);
 
   // AIR AND LANDING
   if (!d.grounded && !S.air) { S.air = true; S.airT = 0; S.takeoffVy = d.vy; }
@@ -133,19 +148,51 @@ function animStep(who, d, dt) {
   const stepLen = Math.max(0.25, (0.45 + 0.24 * sp) * (1 - 0.45 * S.slide) * sc * AP.animStride);
   if (d.grounded) S.phase = (S.phase + sp * dt / (2 * stepLen)) % 1;
   const duty = animLerp(animLerp(0.62, 0.24, animSmooth(1.8, 6.5, sp)), 0.5, S.slide);   // share of a cycle each foot is down
-  const A = Math.min(stepLen * duty, (S.slide > 0.5 ? 0.11 : 0.19) * H) * k;   // half the planted foot's travel
+  const A = Math.min(stepLen * duty, (S.slide > 0.5 ? 0.11 : 0.15) * H) * k;   // half the planted foot's travel
   const lift = (0.04 + 0.035 * Math.min(sp, 7)) * sc * (1 - 0.6 * S.slide) * k;
   const width = animLerp(0.07, 0.16, Math.max(S.crouch, S.slide)) * H * (1 - 0.25 * k * (1 - S.slide));   // feet narrow when running
   const ankle = 0;
+  const hbc = Math.cos(S.hipBase), hbs = Math.sin(S.hipBase);   // the feet sit either side of the hips, which may be turned
   const foot = (side, off) => {   // side +1 left, -1 right
     const ph = (S.phase + off) % 1;
     let along, up;
     if (ph < duty) { const t = ph / duty; along = A * (1 - 2 * t); up = 0; }
     else { const t = (ph - duty) / (1 - duty); along = -A + 2 * A * animSmooth(0, 1, t); up = lift * Math.sin(Math.PI * Math.pow(t, 0.75)); }
-    return v3(side * width + dirx * along, ankle + up, dirz * along + 0.02 * H);
+    return v3(side * width * hbc + dirx * along, ankle + up, -side * width * hbs + dirz * along + 0.02 * H);
   };
+  // SLIDE TO CROSSOVER (4.1): the first step out of a slide is the trail leg crossing in front, so it becomes the next swing foot
+  if (!wasCross && S.cross > 0.5 && S.slide > 0.05) { const trail = dirx > 0 ? -1 : 1; S.phase = trail > 0 ? duty : (duty + 0.5) % 1; S.kick = true; }
+  // PLANT AND CUT (2.6) and SLIDE REVERSAL (4.3): when the sim plants the feet (plantT), or a slide changes direction, the
+  // foot on the side of the old travel lands wide and stays fixed on the floor while the body brakes over it. When the body
+  // is heading the new way, that foot pushes off: the cycle restarts with it as the next swing foot (never a double step).
+  const latNow = Math.abs(S.vx) > 0.4 ? Math.sign(S.vx) : 0;
+  const reversal = S.slide > 0.5 && latNow && S.latSign && latNow !== S.latSign;
+  if (latNow) S.latSign = latNow;
+  if (d.grounded && !S.plant && sp > 0.8 && ((d.planted && !S.wasPlanted) || reversal)) {
+    const side = Math.abs(dirx) > 0.3 ? Math.sign(dirx) : ((S.phase % 1) >= duty ? 1 : -1);
+    const loc = v3(side * width * 1.35 + dirx * 0.12 * H, 0, dirz * 0.12 * H + 0.02 * H);
+    S.plant = { side, w: animToWorld(loc, d.o, d.yaw), t: 0, dx: dirx, dz: dirz };
+    S.kick = true;
+  }
+  S.wasPlanted = d.planted;
+  let plantW = 0;
+  if (S.plant) {
+    const pt = S.plant; pt.t += dt;
+    const heading = S.vx * pt.dx + S.vz * pt.dz;            // still moving the old way (+), or the new way (-)
+    if (!d.grounded || pt.t > 0.45 || (pt.t > 0.06 && (heading < -0.3 || sp < 0.3))) {
+      S.phase = pt.side > 0 ? duty : (duty + 0.5) % 1;      // the plant foot pushes off: it is the next swing foot
+      S.plant = null; S.kick = true;
+    } else plantW = animSmooth(0, 0.05, pt.t);
+  }
   let fL = foot(1, 0), fR = foot(-1, 0.5);
-  let gait = sp < 0.15 ? 'idle' : S.slide > 0.5 ? 'slide' : S.back > 0.5 ? 'backpedal' : d.sprint || sp > P.jogSpeed + 0.3 ? 'sprint' : sp > 2.2 ? 'jog' : 'walk';
+  if (S.plant) { const f = animToLocal(S.plant.w, d.o, d.yaw); f.y = 0; if (S.plant.side > 0) fL = f; else fR = f; }
+  // INERTIALIZATION (3.7): at a switch (plant, push-off, first crossover step) keep the jump between the old and new foot
+  // positions as an offset and let it decay, so nothing pops
+  if (S.kick && S.lastL) { S.offL = v3(S.lastL.x - fL.x, S.lastL.y - fL.y, S.lastL.z - fL.z); S.offR = v3(S.lastR.x - fR.x, S.lastR.y - fR.y, S.lastR.z - fR.z); }
+  S.kick = false;
+  if (S.offL) { const kd = Math.exp(-dt * 16); for (const o of [S.offL, S.offR]) { o.x *= kd; o.y *= kd; o.z *= kd; }
+    fL = v3(fL.x + S.offL.x, Math.max(0, fL.y + S.offL.y), fL.z + S.offL.z); fR = v3(fR.x + S.offR.x, Math.max(0, fR.y + S.offR.y), fR.z + S.offR.z); }
+  let gait = S.plant ? 'plant' : sp < 0.15 ? 'idle' : S.slide > 0.5 ? 'slide' : S.cross > 0.5 ? 'crossover' : S.back > 0.5 ? 'backpedal' : d.sprint || sp > P.jogSpeed + 0.3 ? 'sprint' : sp > 2.2 ? 'jog' : 'walk';
 
   // IN THE AIR: legs gather under the body on the way up, reach for the floor on the way down
   if (S.air) {
@@ -155,6 +202,7 @@ function animStep(who, d, dt) {
     fR = v3(animLerp(fR.x, -0.08 * H, 0.6), animLerp(fR.y, ankle + 0.12 * H * tuck, rise), animLerp(fR.z, -fz * 0.5, rise));
     gait = 'air';
   } else if (S.landT < 0.25) gait = 'land';
+  S.lastL = fL; S.lastR = fR;
 
   // HIPS: height, bounce per step, twist with the stride
   const hipH = 0.52 * H;
@@ -162,7 +210,7 @@ function animStep(who, d, dt) {
   const bob = d.grounded ? -bobAmp * Math.cos(4 * Math.PI * (S.phase - duty / 2)) : 0;
   const crouchDrop = 0.075 * H * S.crouch + 0.02 * H * k * (1 - S.slide);   // a running body sits a touch lower too
   const air = S.air ? 0.015 * H : 0;
-  P0.pelvis = v3(0, hipH - crouchDrop - landDip * sc - shotDip * sc + bob + air, 0.01 * H);
+  P0.pelvis = v3(0, hipH - crouchDrop - landDip * sc - shotDip * sc + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
   // LEG REACH: a planted foot far out in front or behind pulls the hips down so the leg can still touch it
   // (the skeleton's own leg lengths when it is loaded). This is where most of a running body's dip comes from.
   { const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
@@ -172,15 +220,16 @@ function animStep(who, d, dt) {
       const hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz;
       P0.pelvis.y = Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2)));
     } }
-  P0.hipYaw = -0.16 * k * (1 - S.slide) * Math.cos(2 * Math.PI * S.phase);   // the hip of the leading leg swings forward with it
+  P0.hipYaw = S.hipBase - 0.16 * k * (1 - S.slide) * Math.cos(2 * Math.PI * S.phase);   // the hip of the leading leg swings forward with it
 
   // TORSO: lean into speed and acceleration, back on a backpedal, upright-ish in a stance, bank into turns
   const leanT = AP.animLean * (0.025 * Math.min(sp, 8) * (1 - S.back) * (1 - S.slide) + animClamp(S.az * 0.018, -0.25, 0.3) - 0.1 * S.back)
     + 0.18 * S.crouch + (d.planted ? -0.08 : 0) + (S.air ? 0.05 : 0) + landDip * 1.5;
   S.lean = animDamp(S.lean, animClamp(leanT, -0.35, 0.6), 10, dt);
-  const rollT = AP.animLean * animClamp(S.ax * 0.02, -0.22, 0.22);   // sideways acceleration (a turn) tips the body into it
+  const rollT = AP.animLean * animClamp(S.ax * 0.02, -0.22, 0.22) - (S.plant ? S.plant.dx * 0.2 * plantW : 0);   // a plant tips the body toward the new way   // sideways acceleration (a turn) tips the body into it
   S.roll = animDamp(S.roll, rollT, 8, dt);
-  P0.torsoPitch = S.lean; P0.torsoRoll = -S.roll;   // S.roll is + to the left; the pose's roll is + to the right P0.torsoYaw = -0.7 * P0.hipYaw;
+  P0.torsoPitch = S.lean; P0.torsoRoll = -S.roll;   // S.roll is + to the left; the pose's roll is + to the right
+  P0.torsoYaw = -S.hipBase * 0.9 - 0.7 * (P0.hipYaw - S.hipBase);   // shoulders stay on facing; the stride twist is countered
 
   // ARMS: shoulders at 0.82 H, a swing that counters the legs, elbows bent more the faster you go
   const sh = 0.82 * H, swing = AP.animSwing * k * (0.1 + 0.035 * Math.min(sp, 8)) * sc * (1 - 0.8 * S.slide);
@@ -286,5 +335,7 @@ function updateAnim(dt) {
   addA('animLean', 0, 2, 0.01, 'Lean', 'Leaning forward with speed and acceleration, back when braking or backpedalling, and banking into turns.');
   addA('animSwing', 0, 2, 0.01, 'Arm swing', 'How far the free arms swing against the legs.');
   addA('animCrouch', 0, 1.6, 0.01, 'Stance depth', 'How low the defensive and protect stances sit.');
+  addA('animCrossHip', 0, 1.6, 0.01, 'Crossover hip turn', 'How far the hips open toward travel in a crossover step (radians, 1.57 = fully sideways). The shoulders stay square to facing.');
+  addA('animPlantDrop', 0, 3, 0.01, 'Plant dip', 'How far the hips sink while a foot is planted for a sharp cut or a slide reversal.');
   addA('animLandDip', 0, 2, 0.01, 'Landing dip', 'How deep the knees bend on landing, scaled by how fast you came down.');
 }
