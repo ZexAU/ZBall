@@ -79,7 +79,7 @@ const FAKE = () => {
   if (!/away2:remote/.test(st.ctl) || !/home2:remote/.test(st.ctl) || !/away1:bot/.test(st.ctl)) fail('controllers wrong: ' + st.ctl);
   if (st.g.some(x => /none/.test(x))) fail('a guest sends no input');
   if (!await wait(A, () => !LV.show || LV.L.state === 'playing')) fail('guest overlay did not close at start');
-  const t1 = await A.page.evaluate(() => simTime); await A.page.waitForTimeout(800); const t2 = await A.page.evaluate(() => simTime);
+  const t1 = await A.page.evaluate(() => simTime); await wait(A, new Function("return simTime > " + (t1 + 0.05)), 6000); const t2 = await A.page.evaluate(() => simTime);
   console.log('5. Guest A game clock', t1.toFixed(2), '->', t2.toFixed(2));
   if (!(t2 > t1)) fail('guest A sees a frozen game');
   // the host removes a player
