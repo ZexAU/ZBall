@@ -83,14 +83,10 @@ function stepPlayer(dt) {
     if (turn > P.plantAngle) { pl.plantT = P.plantTime; log('STANCE', 'Plant: ' + turn.toFixed(0) + '° change of direction at ' + sp0.toFixed(2) + ' m/s, feet down ' + (P.plantTime * 1000).toFixed(0) + ' ms, then braking ' + (sp0 / P.decel * 1000).toFixed(0) + ' ms'); }
   }
   if (pl.plantT > 0 || rulesFtLock()) { wx = 0; wz = 0; }   // free throws: feet stay on the line
-  // DEAD BALL (src/handling.js): the feet first come to a stop (the gather), then the pivot foot goes down where they
-  // stopped and the stick moves the other foot a pivot step at most (clamped after the move below)
-  const dead = deadBall() && !ctl.pending && pl.grounded;
-  if (dead && !ctl.pivot) {
-    wx = 0; wz = 0;
-    if (sp0 < 0.4) { const tp = playerBody.translation(); ctl.pivot = { x: tp.x, z: tp.z }; log('RULES', 'Pivot foot down at ' + tp.x.toFixed(2) + ', ' + tp.z.toFixed(2) + ': the stick pivots within ' + P.pivotRadius.toFixed(2) + ' m'); }
-  }
-  pl.cap = top;                                         // this step's top speed, for the bug log (src/buglog.js)
+  // DEAD BALL (src/pivot.js): the gather steps bring the feet to a stop, then the pivot foot stays down and the stick
+  // steps with the other foot (the body is kept within a stride of the planted foot, below)
+  const landed = stepFootfall(dt, sp0), dead = deadBall() && pl.grounded;
+  if (dead) { const f = pivotStep(sp0, wx, wz, top, landed); wx = f.wx; wz = f.wz; top = f.top; }
   pl.cap = top;                                         // this step's top speed, for the bug log (src/buglog.js)
   const tx = shooting ? 0 : wx * top;
   const tz = shooting ? 0 : wz * top;
