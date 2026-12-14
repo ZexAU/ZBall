@@ -161,7 +161,8 @@ function updateShotCall(pp) {
 function updateMeter(pp) {
   updateShotCall(pp);
   const pd = ctl.pending, live = pd && pd.kind === 'shot' && pd.meter !== undefined && pd.held;
-  const show = live ? { m: Math.min(1, pd.meter), result: null } : meterShow && performance.now() < meterShow.until ? meterShow : null;
+  const lm = netGuestMeter();                    // online friend shooting: the meter runs on their own clock (net.js)
+  const show = lm != null ? { m: Math.min(1, lm), result: null } : live ? { m: Math.min(1, pd.meter), result: null } : meterShow && performance.now() < meterShow.until ? meterShow : null;
   if (!show) { meterEl.style.display = 'none'; return; }
   _mv.set(pp.x, 0, pp.z).project(activeCam);   // floor point under the player: the meter never rises with the jump
   meterEl.style.display = 'block';
