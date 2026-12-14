@@ -29,10 +29,14 @@
 //   --out FILE         write the summary: .json (summary and every match's totals) or .csv (one row per zone)
 //   --shots FILE.csv   write every shot, one row each
 //   --replay SEED      play one match with that seed and print its session log
+//   --label TEXT       a name for this batch on the stats dashboard (npm run stats)
+//   --no-stats         don't save the games to stats/ (by default every game is saved there for the dashboard)
+//   --stats-dir DIR    save them somewhere else (default stats/, or ZBALL_STATS_DIR)
 'use strict';
 const fs = require('fs'), os = require('os');
 const { runInWorkers } = require('./pool');
 const { runMatch, readout, mergeSums, mergeBox, boxText, ZONES } = require('./match');
+const { openRun } = require('../tools/stats/store');
 
 // An IQ spec from the command line: 60, allstar, or overall=60,shotIQ=95
 function parseIq(v) {
@@ -42,7 +46,7 @@ function parseIq(v) {
   return o;
 }
 function parse(argv) {
-  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null, rules: null, teammate: false, home: 'bot', away: null, homeStyle: null, awayStyle: null, homeIq: undefined, awayIq: undefined };
+  const o = { matches: 100, seed: 1, minutes: 10, threads: 0, defender: 'average', timingMs: 45, zones: null, set: {}, out: null, shots: null, replay: null, label: null, noStats: false, statsDir: null, rules: null, teammate: false, home: 'bot', away: null, homeStyle: null, awayStyle: null, homeIq: undefined, awayIq: undefined };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = argv[i + 1];
     const num = () => { const n = Number(v); if (!Number.isFinite(n)) throw new Error(k + ' needs a number'); i++; return n; };
@@ -68,6 +72,9 @@ function parse(argv) {
       case '--out': o.out = v; i++; break;
       case '--shots': o.shots = v; i++; break;
       case '--replay': o.replay = num(); break;
+      case '--label': o.label = v; i++; break;
+      case '--no-stats': o.noStats = true; break;
+      case '--stats-dir': o.statsDir = v; i++; break;
       case '--help': case '-h': console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n')); process.exit(0);
       default: throw new Error('Unknown option ' + k + ' (try --help)');
     }
@@ -100,7 +107,11 @@ function table(rows) {
   }
 
   const threads = o.threads || (os.availableParallelism ? os.availableParallelism() : os.cpus().length);
-  const jobs = []; for (let i = 0; i < o.matches; i++) jobs.push(jobFor(o, o.seed + i, { log: false }));
+  const kind = o.rules ? o.rules + ' court' + (o.teammate ? ' with teammate' : ' 1v1') : 'drill';
+  const run = openRun({ source: o.rules ? 'sim' : 'drill', dir: o.statsDir, off: o.noStats,
+    label: o.label || kind + ' ' + o.matches + 'x' + o.minutes + 'min' + (o.homeIq !== undefined ? ' home IQ ' + JSON.stringify(o.homeIq) : '') + (o.awayIq !== undefined ? ' away IQ ' + JSON.stringify(o.awayIq) : '') + (o.homeProfile || o.homeStyle ? ' home ' + (o.homeProfile || o.homeStyle) : '') + (o.awayProfile || o.awayStyle ? ' away ' + (o.awayProfile || o.awayStyle) : ''),
+    config: { matches: o.matches, seed: o.seed, minutes: o.minutes, defender: o.defender, timingMs: o.timingMs, rules: o.rules || 'drill', teammate: o.teammate, home: o.home, away: o.away, homeStyle: o.homeStyle, awayStyle: o.awayStyle, homeProfile: o.homeProfile, awayProfile: o.awayProfile, homeIq: o.homeIq, awayIq: o.awayIq, set: o.set } });
+  const jobs = []; for (let i = 0; i < o.matches; i++) jobs.push(jobFor(o, o.seed + i, { log: false, run: run.id, record: !o.noStats, tags: { label: o.label || undefined, set: Object.keys(o.set).length ? o.set : undefined } }));
   console.error('Playing ' + o.matches + (o.rules ? ' ' + o.rules + ' court games (' + (o.teammate ? 'with the teammate' : '1v1') + ')' : ' matches') + ' of ' + o.minutes + ' min (seeds ' + o.seed + ' to ' + (o.seed + o.matches - 1) + ') on ' + Math.min(threads, o.matches) + ' threads, defender ' + o.defender + ', timing spread ' + o.timingMs + ' ms');
   const t0 = Date.now();
   let sum = {}, simSec = 0, lastShown = 0, box = null;
@@ -111,7 +122,7 @@ function table(rows) {
   await runInWorkers(jobs, {
     threads, strip: o.shots ? [] : ['shots'],
     onResult: (r, i, done, total) => {
-      sum = mergeSums(sum, r.zones); simSec += r.simTime;
+      sum = mergeSums(sum, r.zones); simSec += r.simTime; run.add(r.record);
       if (r.box) box = mergeBox(box || {}, r.box);
       const tot = r.zones.total || { att: 0, made: 0 }, t3 = r.zones.all3 || { att: 0, made: 0 };
       perMatch.push({ seed: r.seed, shots: tot.att, made: tot.made, threes: t3.att, threesMade: t3.made, wallMs: r.wallMs, ...(r.box ? { points: r.box.home.pts, possessions: r.box.home.poss } : {}) });
@@ -125,6 +136,7 @@ function table(rows) {
     },
   });
   if (shotsOut) shotsOut.end();
+  run.close();
   const wall = (Date.now() - t0) / 1000, rows = readout(sum);
   perMatch.sort((a, b) => a.seed - b.seed);
   const pct3 = perMatch.filter(m => m.threes).map(m => m.threesMade / m.threes).sort((a, b) => a - b);
@@ -150,4 +162,5 @@ function table(rows) {
     console.log('Summary written to ' + o.out);
   }
   if (o.shots) console.log('Every shot written to ' + o.shots);
+  if (run.file) console.log('Games saved for the stats dashboard (npm run stats): ' + run.file);
 })().catch(e => { console.error(e); process.exit(1); });

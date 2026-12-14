@@ -29,6 +29,13 @@ Or double-click **`tools\tune-overnight.cmd`**, which does the last line and sho
 Each generation is 96 games of 4 minutes. On a 16-thread PC that is roughly 25 to 40 seconds, so a night is about
 1000 generations: over 300 per profile, well past where the search settles (it stops a profile at 200 by default).
 
+## Watch it learn
+
+`npm run stats` opens the dashboard; its Bots tab shows each style's search (scores by generation), how every decision
+value has moved from where it started, and how the tuned bot plays generation by generation: shot mix, choices per
+possession, points per possession for and against, turnovers and forced pick-ups. It reads `tune-runs/` and the
+validation games the tuner saves in `stats/`, so it works while the tuner is still running. See [stats.md](stats.md).
+
 ## What it learns
 
 **The values.** Every number the bot decides with now has a name: the style weights (`BOT_STYLES`: shoot, drive,
@@ -88,6 +95,7 @@ explicit options (`w`, `k`, `crash`, `crashRate`, `sag`, `timingSd`, `react`) ov
 |---|---|
 | `--profile P` | `balanced`, `gunner`, `slasher` or `all` (default: takes turns, 5 generations each) |
 | `--hours H` | Stop after H hours (`tune:overnight` uses 9) |
+| `--stats S` | Games saved for the stats dashboard ([stats.md](stats.md)): `validation` (default), `all` or `off` |
 | `--generations G` | Stop a profile at G generations (default 200) |
 | `--threads T` | Worker threads (default: every core but one) |
 | `--court C` | `half`, `full` or `mixed` (default: every other pair of games full court, so it learns transition and range too) |

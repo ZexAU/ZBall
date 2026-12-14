@@ -67,7 +67,7 @@ function frame(now) {
   if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
   else {
     controlFrame(netPad(gameMenu.filter(input.sample())), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
-    acc += gameMenu.open ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
+    acc += gameMenu.open || statsView.open ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
     const nMax = 10 * (watch.on ? watch.speed : 1);
     while (acc >= h && n < nMax) {
       prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;

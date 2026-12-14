@@ -26,6 +26,9 @@
 //   --seed S             the run's seed (default 1); only used when a run starts
 //   --fresh              start the profile(s) again, throwing away saved progress
 //   --status             print where each profile is, then exit
+//   --stats S            which games to save for the stats dashboard (npm run stats): validation (default: the fixed
+//                        validation games, so generations compare), all (every game: big files overnight) or off
+//   --stats-dir DIR      where (default stats/, or ZBALL_STATS_DIR)
 //   --export             write the best of each profile into src/botprofiles.js, after confirming each against the
 //                        hand-tuned bots in fresh games (--confirm-games, default 96), then exit
 'use strict';
@@ -34,10 +37,11 @@ const { Worker } = require('worker_threads');
 const CMAES = require('./tune/cmaes');
 const { PARAMS, PROFILES, targetsFor } = require('./tune/specs');
 const profilesFile = require('./tune/profiles-file');
+const { openRun } = require('./stats/store');
 const ROOT = path.join(__dirname, '..');
 
 function parse(argv) {
-  const o = { profile: 'all', hours: 0, generations: 200, games: 8, minutes: 4, lambda: 12, validateEvery: 5, validateGames: 48, court: 'mixed', threads: 0, dir: 'tune-runs', seed: 1, fresh: false, status: false, export: false, confirmGames: 96, chunk: 5 };
+  const o = { profile: 'all', hours: 0, generations: 200, games: 8, minutes: 4, lambda: 12, validateEvery: 5, validateGames: 48, court: 'mixed', threads: 0, dir: 'tune-runs', seed: 1, fresh: false, status: false, export: false, confirmGames: 96, chunk: 5, stats: 'validation', statsDir: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = argv[i + 1];
     const num = () => { const n = Number(v); if (!Number.isFinite(n)) throw new Error(k + ' needs a number'); i++; return n; };
@@ -59,6 +63,8 @@ function parse(argv) {
       case '--fresh': o.fresh = true; break;
       case '--status': o.status = true; break;
       case '--export': o.export = true; break;
+      case '--stats': o.stats = v; i++; if (!['validation', 'all', 'off'].includes(v)) throw new Error('--stats is validation, all or off'); break;
+      case '--stats-dir': o.statsDir = v; i++; break;
       case '--help': case '-h': console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n')); process.exit(0);
       default: throw new Error('Unknown option ' + k + ' (try --help)');
     }
@@ -175,12 +181,19 @@ function partial(dir, tag) {
   if (fs.existsSync(f)) for (const line of fs.readFileSync(f, 'utf8').split('\n')) { if (!line) continue; try { const r = JSON.parse(line); if (r.tag === tag) done.set(r.i, r.s); } catch (_) { /* a half-written last line */ } }
   return { done, add: (i, s) => fs.appendFileSync(f, JSON.stringify({ tag, i, s }) + '\n') };
 }
+// The stats dashboard's run (tools/stats/store.js): games saved as they finish, tagged with profile and generation.
+let STATS_RUN = null;
+const statsWants = tag => STATS_RUN && (STATS_RUN.mode === 'all' || !/^g\d/.test(tag));   // validation, baseline and confirm games; 'all' adds the search's own
 async function playAll(pool, dir, tag, jobs, onGame) {
-  const P = partial(dir, tag), out = new Array(jobs.length);
+  const P = partial(dir, tag), out = new Array(jobs.length), keep = statsWants(tag);
   await Promise.all(jobs.map(async (j, i) => {
     if (P.done.has(i)) { out[i] = P.done.get(i); return; }
-    const r = await pool.run(j.job);
+    const r = await pool.run(keep ? j.job : { ...j.job, record: false });
     out[i] = gameStats(r, j.side); P.add(i, out[i]); if (onGame) onGame();
+    if (keep && r.record) {
+      const gen = /\d+/.exec(tag), tuned = j.side, opp = (tuned === 'home' ? j.job.awayBot : j.job.homeBot) || {};
+      STATS_RUN.add(r.record, { profile: path.basename(dir), tag, phase: tag[0] === 'v' ? 'validation' : tag[0] === 'g' ? 'search' : tag.startsWith('confirm') ? 'confirm' : 'baseline', gen: gen ? +gen[0] : 0, candidate: j.c, tunedSide: tuned, opponent: opp.name || null });
+    }
   }));
   return out;
 }
@@ -217,7 +230,8 @@ async function generation(o, pool, run, log) {
   const scores = cands.map((_, c) => score(rates(sumStats(res.filter((_, i) => jobs[i].c === c))), targetsFor(st.profile), xs[c]));
   const top = CMAES.tell(es, xs, scores.map(s => s.fitness));
   st.gamesPlayed += total;
-  const h = { gen: es.gen, sigma: round(es.sigma), topFitness: round(scores[top].fitness, 2), meanFitness: round(scores.reduce((a, s) => a + s.fitness, 0) / scores.length, 2), secs: Math.round((Date.now() - t0) / 1000) };
+  const h = { gen: es.gen, sigma: round(es.sigma), topFitness: round(scores[top].fitness, 2), meanFitness: round(scores.reduce((a, s) => a + s.fitness, 0) / scores.length, 2), secs: Math.round((Date.now() - t0) / 1000),
+    vals: fromUnit(es.m).map(v => round(v, 3)) };   // the search's current best guess, so the stats dashboard can show each value drift
   // validate the search's mean (its best guess under the noise) every few generations
   if (es.gen % S.validateEvery === 0) {
     const vals = fromUnit(es.m), v = await validate(S, pool, dir, st, vals, 'v' + es.gen, S.validateGames);
@@ -285,6 +299,7 @@ async function main() {
   const threads = o.threads || Math.max(1, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 1);
   await loadDefaults();
   const pool = new Pool(threads);
+  if (o.stats !== 'off') { STATS_RUN = openRun({ source: 'tune', label: (o.export ? 'export ' : '') + o.profile, dir: o.statsDir, config: { profile: o.profile, hours: o.hours, games: o.games, minutes: o.minutes, court: o.court, lambda: o.lambda } }); STATS_RUN.mode = o.stats; }
   try {
     if (o.export) return await exportProfiles(o, pool);
     const names = o.profile === 'all' ? Object.keys(PROFILES) : [o.profile];
@@ -302,7 +317,7 @@ async function main() {
       }
     }
     console.log('Done. npm run tune -- --status shows where each profile is; npm run tune:export writes the results into the game.');
-  } finally { pool.close(); }
+  } finally { pool.close(); if (STATS_RUN) { STATS_RUN.close(); if (STATS_RUN.count) console.log(STATS_RUN.count + ' games saved for the stats dashboard (npm run stats): ' + STATS_RUN.file); } }
 }
 
 if (require.main === module) main().catch(e => { console.error(e.stack || e); process.exit(1); });

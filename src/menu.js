@@ -109,6 +109,7 @@ const MENU_ROWS = [
     desc: () => watch.on ? 'A bot plays every player, both teams, and the camera follows the ball. Games run back to back. Turn this off to play again.' : 'Sit back: a bot plays every player and you watch.' },
   { label: 'Watch speed', get: () => watch.speed, opts: [[1, '1x'], [2, '2x'], [4, '4x']], set: v => { watch.speed = v; }, off: () => !watch.on, offWhy: 'Turn on Watch bots to use this. ', desc: () => 'How fast the game runs while you watch.' },
   { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
+  { label: 'Stats', action: () => { gameMenu.close(); statsOpen({ onClose: () => gameMenu.toggle() }); }, desc: () => 'Every game you finish is kept: shot charts, box scores, comparisons by build and difficulty, trends. Circle or Esc comes back here.' },
   { section: 'Practice' },
   { label: 'Reset ball', action: () => { placeBall(1.0, 1.0); toast('Ball reset'); log('BALL', 'Reset requested (menu)'); }, desc: () => 'Puts the ball back in front of you.' },
   { label: 'Reset score', action: () => { score.makes = score.att = score.streak = 0; updateScore(); log('SHOT', 'Score reset (menu)'); toast('Score reset'); }, desc: () => 'Clears the makes and attempts counter.' },
@@ -263,6 +264,7 @@ const gameMenu = (() => {
   // Keyboard: O opens and closes; with the menu open, arrows or WASD move, Q / E or Tab switch tabs, Enter or Space selects, Escape closes.
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('.lil-gui, #logp')) return;
+    if (typeof statsView !== 'undefined' && statsView.open) return;   // the Stats screen has the keys (src/statsdash.js)
     if (e.code === 'KeyO' && !e.repeat) { setOpen(!open); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!open) return;
     const k = e.code;
@@ -301,6 +303,8 @@ const gameMenu = (() => {
     }
   }
   const step = dir => Math.abs(dir) === 2 ? move(dir / 2) : change(dir);
+  // the buttons as they are, without acting on them (so the button that closes the Stats screen doesn't also act here)
+  function syncPad() { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g || !g.connected) continue; for (const n in MENU_PAD) { const b = g.buttons[MENU_PAD[n]]; prevBtn[n] = !!(b && b.pressed); } return; } }
   const NEUTRAL = { x: 0, y: 0, sprint: false, protect: false, jump: false, reset: false, shoot: false, pass: false, bounce: false, lob: false };
 
   return {
@@ -310,6 +314,7 @@ const gameMenu = (() => {
     // called by the frame loop with the sampled input: polls the menu buttons, and swallows game input while open
     filter(inp) {
       const was = open;
+      if (typeof statsView !== 'undefined' && statsView.open) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
       pollPad();
       if (!was) return inp;               // the button that closes the menu (Cross on Resume) does not reach the game
       return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined });

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZBall Stats</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&display=swap">
+<style>html,body{margin:0}</style>
+</head>
+<body>
+<div id="app" class="sd-page"></div>
+<script src="src/statsdash.js"></script>
+<script>
+// The stats dashboard on its own page. Served by npm run stats (tools/stats-server.js), it shows every game saved in
+// stats/ and the tuner's history. Opened anywhere else (GitHub Pages: /stats.html), it shows the games this browser
+// played, the same as the game menu's Stats screen.
+'use strict';
+const KEY = 'zball.stats.v1';
+const browserGames = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+const fromServer = () => fetch('api/data', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+let served = false;
+const load = () => fromServer().then(d => { served = true; return d; }).catch(() => ({ games: browserGames(), runs: [], gens: [], note: 'Showing the games this browser played. Run npm run stats in the ZBall folder to see the sim and tuner too.' }));
+const dash = StatsDash.create(document.getElementById('app'), {
+  reload: load,
+  emptyText: 'Play some: <code>npm run sim -- --rules half --matches 50</code>, <code>npm run tune</code> or <code>npm run iq-study</code> save their games in the stats/ folder, and finished browser games can be exported from the game\'s Stats screen and dropped in there.',
+  dataText: 'Games live in the stats/ folder of the ZBall code: one .jsonl file per run (delete one to forget it). Browser exports (.json) dropped in there, or imported here, show up too. The tuner\'s generation history comes from tune-runs/.',
+  importFile: txt => {
+    const j = JSON.parse(txt);
+    if (!served) { const have = browserGames(), ids = new Set(have.map(g => g.id)); localStorage.setItem(KEY, JSON.stringify([...have, ...(j.games || []).filter(g => !ids.has(g.id))])); return load(); }
+    return fetch('api/import', { method: 'POST', body: txt }).then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error); return load(); });
+  },
+});
+load().then(d => dash.setData(d));
+</script>
+</body>
+</html>
