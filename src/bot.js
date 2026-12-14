@@ -74,6 +74,7 @@ class Bot {
     this.name = opts.name || 'Bot';
     this.iqSpec = opts.iq ?? 100;      // basketball IQ (src/botiq.js): a number, a level name, { overall, ...traits }, or 'opp' (the menu's P.oppIQ, read live)
     this.iqForce = opts.iqForce;       // override of P.iqForce for this bot (tests and tuning)
+    this.tally = {};                   // how often it chose each option (shoot, drive, attack, pass, reset) and each attack plan, for the stats (src/stats.js)
     this.configure(opts);
     this.reset();
   }
@@ -344,7 +345,8 @@ class Bot {
     this.pend = null;
     if (!this.choice || best.k !== this.choice.k) {
       this.since = simTime; this.spot = null;
-      if (best.k === 'attack') this.plan = this.pickPlan();
+      this.tally[best.k] = (this.tally[best.k] || 0) + 1;
+      if (best.k === 'attack') { this.plan = this.pickPlan(); if (this.plan) this.tally['plan ' + this.plan] = (this.tally['plan ' + this.plan] || 0) + 1; }
       if (best.k === 'drive') this.cutSide = V.side >= 0 ? -1 : 1;
       if (best.k === 'shoot' || best.k === 'reset') this.plan = null;
       const f = Object.entries(best.f).map(([k, v]) => k + ' ' + (+v).toFixed(2)).join(', ');

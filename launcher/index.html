@@ -130,6 +130,7 @@
             <button class="primary" id="btn-tune">Start training</button>
             <button class="stop" id="btn-tune-stop" disabled>Stop</button>
           </div>
+          <button id="btn-watch" title="Opens Stats: scores by generation, what each bot is choosing, shot mix">Watch the bots learn</button>
           <button id="btn-export" title="Tests the trained bots against the originals and puts the ones that win into your game">Use the new bots now</button>
           <div class="hint" id="st-tune-export">Puts the trained bots that beat the originals into your game, if you stopped early.</div>
         </div>
@@ -253,7 +254,7 @@ function render() {
     : S.botsLocal ? 'Your game on this PC has the new bots. To keep them for good, send src\\botprofiles.js to Claude (Developer tools).'
     : 'Puts the trained bots that beat the originals into your game, if you stopped early.';
   // Stats
-  $('btn-stats').disabled = !S.has.stats || isRunning('stats');
+  $('btn-stats').disabled = !S.has.stats; $('btn-watch').disabled = !S.has.stats;
   $('btn-stats-stop').disabled = !isRunning('stats');
   jobStatus('st-stats', 'stats', S.has.stats ? '' : 'Coming soon: Update will bring it.');
   if (isRunning('stats')) $('st-stats').textContent = 'Open in your browser.';
@@ -313,7 +314,10 @@ $('btn-export').onclick = () => run('tune-export', {}, 'tune-export');
 $('btn-src').onclick = () => run('open-folder', { folder: 'src' });
 $('btn-runs').onclick = () => run('open-folder', { folder: 'tune-runs' });
 $('btn-status').onclick = () => run('tune-status', {}, 'tune-status');
-$('btn-stats').onclick = () => run('stats', {}, 'stats');
+// The dashboard opens its own tab when it starts; once it is running, the button just opens it again.
+const openStats = () => isRunning('stats') ? window.open(S.links.stats, '_blank') : run('stats', {});
+$('btn-stats').onclick = openStats;
+$('btn-watch').onclick = openStats;
 $('btn-stats-stop').onclick = () => stop('stats');
 $('btn-sim').onclick = () => run('sim', { kind: $('sim-kind').value, matches: $('sim-matches').value, minutes: $('sim-minutes').value, defender: $('sim-defender').value }, 'sim');
 $('btn-sim-stop').onclick = () => stop('sim');

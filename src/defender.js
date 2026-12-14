@@ -12,11 +12,11 @@ const DEF_ARM_R = 0.06;                // arm and hand thickness (m) for block c
 const DEF_GAP = 2 * PR + 0.05;         // closest the defender's centre ever gets to the shooter's in a jump
 // MESHES: every player has a set of these for when they defend (src/players.js binds the names below to the set of
 // the player defending in the current matchup).
-function defMeshes(colour, handMat) {
+function defMeshes(colour, handMat, head) {
   const defMat = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55 });
   const defGroup = new THREE.Group(); scene.add(defGroup);
   const defBodyMesh = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), defMat);
-  defBodyMesh.castShadow = true; defGroup.add(defBodyMesh);
+  defBodyMesh.castShadow = true; defGroup.add(defBodyMesh); headCap(defGroup, head || colour);
   const defNose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
   defNose.castShadow = true; defGroup.add(defNose);
   const defRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: '#ff8a70', transparent: true, opacity: 0.75, depthWrite: false }));
@@ -29,7 +29,7 @@ function defMeshes(colour, handMat) {
   defReachRing.rotation.x = -Math.PI / 2; defReachRing.renderOrder = 1; scene.add(defReachRing);
   return { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing };
 }
-let { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } = defMeshes('#d8432e', handMesh.material);
+let { defMat, defGroup, defBodyMesh, defNose, defRing, defArm, defHand, defReachRing } = defMeshes(TEAM_BODY.away, handMesh.material, HEAD_SHADE.away[0]);
 
 let defBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(-4.3, FEET, 2));
 let defCol = world.createCollider(RAPIER.ColliderDesc.capsule(PH, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), defBody);

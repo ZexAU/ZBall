@@ -21,6 +21,7 @@ const LINKS = {
   online: 'https://zexau.github.io/ZBall/',
   board: 'https://github.com/zexau/zball/issues/82',
   repo: 'https://github.com/zexau/zball',
+  stats: 'http://localhost:8790/', // npm run stats (tools/stats)
 };
 
 function parseArgs(argv) {

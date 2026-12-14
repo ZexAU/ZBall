@@ -36,28 +36,27 @@ function zoneOf(rec) {
   return rec.d < 3 ? 'close' : rec.d < 5 ? 'mid' : 'long2';
 }
 
-// Records every shot from inside the game: wraps the shot tracker's start and end and the meter grade.
-const HOOK_SRC = `(() => {
-  const shots = [], start0 = startShotTrack, end0 = endShot, grade0 = gradeMeter;
-  let meter = null, cur = null;
-  gradeMeter = function (m, how) { grade0(m, how); meter = nextShot && nextShot.meter ? { result: nextShot.meter.result, bad: nextShot.meter.bad, m } : null; };
-  startShotTrack = function (from, aim, kind) {
-    start0(from, aim, kind);
-    if (kind !== 'shot') { cur = null; return; }
-    const feet = shotFeet(), H = goalFor(feet.x), rr = shotRangeRating(pl, feet, H);
-    const d = defBody.translation();
-    cur = { t: simTime, team: typeof CTX !== 'undefined' && CTX.att ? CTX.att.team : 'home', ft: !!(rules.on && rules.phase === 'ft'), d: rr.d, dz: Math.abs(feet.z - H.z), three: rr.three, range: rr.range, rating: rr.rating, release: from.y,
-            contest: shotContest, defDist: def.on ? Math.hypot(d.x - feet.x, d.z - feet.z) : null,
-            meter: meter ? meter.result : 'none', meterAt: meter ? meter.m : null, chance: aim && aim.chance, planned: aim && aim.planned };
-    meter = null;
-  };
-  endShot = function (made, why) {
-    const c = cur; cur = null;
-    end0(made, why);
-    if (c) { c.made = !!made; c.how = why || (made ? 'make' : 'miss'); c.blocked = why === 'blocked'; c.flight = simTime - c.t; shots.push(c); }
-  };
-  return shots;
-})()`;
+// Every shot is recorded inside the game by src/stats.js (the same record the browser keeps): STATS.all is every shot
+// since the game loaded, as { t, team, ft, d, dz, three, range, rating, release, contest, defDist, meter, meterAt,
+// chance, planned, made, how, blocked, flight, ... }.
+const SHOTS_SRC = '(STATS.persist = false, STATS.keepAll = true, STATS.all)';
+
+// Who played each team, for the game record (src/stats.js statsRecord): the sim's controllers, not the browser's.
+function teamMeta(sim, c, ctrl) {
+  const b = c && c.bot;
+  if (!b) return { ctrl, iq: null, iqLevel: null, style: null, profile: null, decisions: null };
+  const spec = b.iqSpec === 'opp' ? sim.P.oppIQ : b.iqSpec, iq = b._iq ? b._iq.overall : sim.run('iqTraits')(spec).overall;
+  return { ctrl, iq, iqLevel: sim.run('iqLevelOf')(iq), style: b.style, profile: b.profile || 'hand', decisions: { ...(b.tally || {}) } };
+}
+// The game record (src/stats.js), with what the sim knows: seed, source, run, tags and who played.
+function gameRecord(sim, opts, home, away) {
+  const meta = { seed: opts.seed ?? 1, source: opts.source || (opts.rules ? 'sim' : 'drill'), run: opts.run || null, at: new Date().toISOString(), id: (opts.run || 'sim') + ':' + (opts.seed ?? 1) + (opts.idSuffix || ''),
+    tags: opts.tags || {}, teams: { home, away } };
+  const rec = JSON.parse(JSON.stringify(sim.run('statsRecord')(meta)));
+  // the team's first player is driven by the sim's controller, not the pad the browser would use
+  for (const [side, m] of [['home', home], ['away', away]]) { const p = rec.teams[side].players && rec.teams[side].players[0]; if (p) Object.assign(p, { ctrl: m.ctrl, iq: m.iq, style: m.style, profile: m.profile, decisions: m.decisions }); }
+  return rec;
+}
 
 /**
  * seed        the match seed: the game's randomness, the shooter's timing and the spots all follow from it
@@ -83,7 +82,7 @@ async function runMatch(opts = {}) {
   if (opts.rules) Object.assign(settings, { rulesMode: opts.rules, gameMinutes: minutes, mateOn: !!opts.teammate });
   const sim = await Sim.create({ seed, settings, log: opts.log !== false, logMax: opts.logMax });
   if (opts.defBuild && opts.defBuild !== 'average') sim.run(`applyDefPreset(${JSON.stringify(opts.defBuild)}, 'SIM')`);
-  const shots = sim.run(HOOK_SRC);
+  const shots = sim.run(SHOTS_SRC);
   if (opts.rules) return playGame(sim, shots, opts, { seed, minutes, zones, t0 });
   const shooter = new ScriptedShooter({ seed, timingSd: opts.timingSd });
   sim.setController('you', shooter);
@@ -102,22 +101,26 @@ async function runMatch(opts = {}) {
     sim.step(24);   // a beat before the next pass
   }
   const recs = shots.map(r => ({ ...r, zone: zoneOf(r) }));
-  return { seed, minutes, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed, shots: recs, zones: summarise(recs), log: opts.keepLog ? sim.logText() : undefined };
+  const record = opts.record === false ? undefined : gameRecord(sim, opts, { ...teamMeta(sim, null, 'script'), name: 'Shooter' }, { ...teamMeta(sim, null, a.def.on ? 'ai' : 'off'), name: 'Defender' });
+  return { seed, minutes, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed, shots: recs, zones: summarise(recs), record, log: opts.keepLog ? sim.logText() : undefined };
 }
 
 // A real game with the rules on: the scripted scorer plays every possession until the final horn.
 async function playGame(sim, shots, opts, { seed, minutes, zones, t0 }) {
   const a = sim.api;
   const home = opts.home || 'bot', away = opts.away || (opts.teammate ? 'off' : 'bot');
-  sim.setController('home', home === 'script' ? new ScriptedPlayer({ seed, timingSd: opts.timingSd, zones }) : new BotController({ name: 'Home bot', timingSd: opts.botTimingSd, ...(opts.homeBot || {}) }));
-  if (away === 'bot') sim.setController('away', new BotController({ name: 'Away bot', timingSd: opts.botTimingSd, ...(opts.awayBot || {}) }));
+  const hc = home === 'script' ? new ScriptedPlayer({ seed, timingSd: opts.timingSd, zones }) : new BotController({ name: 'Home bot', timingSd: opts.botTimingSd, ...(opts.homeBot || {}) });
+  const ac = away === 'bot' ? new BotController({ name: 'Away bot', timingSd: opts.botTimingSd, ...(opts.awayBot || {}) }) : null;
+  sim.setController('home', hc);
+  if (ac) sim.setController('away', ac);
   sim.log('SIM', 'Game: ' + opts.rules + ' court, seed ' + seed + ', ' + minutes + ' min, defender ' + (a.def.on ? a.P.defPreset : 'off') + ', teammate ' + (a.P.mateOn ? 'on' : 'off') + ', home ' + home + ', away ' + away);
   const cap = minutes * 60 * 4 + 120;               // the game clock stops on dead balls; this only guards against a stuck game
   while (a.rules.phase !== 'over' && a.time() < cap) sim.step(12);
   if (a.rules.phase !== 'over') sim.log('WARN', 'Game did not finish within ' + cap + ' s of sim time');
   const recs = shots.map(r => ({ ...r, zone: zoneOf(r) }));
   const box = JSON.parse(JSON.stringify(a.rules.box));
-  return { seed, minutes, rules: opts.rules, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed: 0, shots: recs, zones: summarise(recs), box, log: opts.keepLog ? sim.logText() : undefined };
+  const record = opts.record === false ? undefined : gameRecord(sim, opts, { ...teamMeta(sim, hc, home === 'script' ? 'script' : 'bot'), name: 'Home' }, { ...teamMeta(sim, ac, ac ? 'bot' : 'off'), name: 'Away' });
+  return { seed, minutes, rules: opts.rules, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed: 0, shots: recs, zones: summarise(recs), box, record, log: opts.keepLog ? sim.logText() : undefined };
 }
 
 // Box score totals summed over many games, and the readout lines.

@@ -30,10 +30,10 @@ function matePlanAt(t) {                          // where the plan puts the rec
 const newMate = (x = 4, z = -2) => ({ x, z, vx: 0, vz: 0, yaw: Math.PI, px: x, pz: z, pyaw: Math.PI, wx: x, wz: z, wait: 1, cooldown: 0, callT: -1, receiving: false });
 let mate = newMate();
 // An off-ball body's meshes: a capsule with a nose, the ring under it, and the hand that catches.
-function mateMeshes(colour, handMat) {
+function mateMeshes(colour, handMat, head) {
   const mateGroup = new THREE.Group(); scene.add(mateGroup);
   const mb = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55 }));
-  mb.castShadow = true; mateGroup.add(mb);
+  mb.castShadow = true; mateGroup.add(mb); headCap(mateGroup, head || colour);
   const mn = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
   mn.position.set(0, 0.45, PR); mateGroup.add(mn);
   const mateRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: '#bfeaff', transparent: true, opacity: 0.7, depthWrite: false }));
@@ -41,7 +41,7 @@ function mateMeshes(colour, handMat) {
   const mateHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), handMat); mateHand.castShadow = true; scene.add(mateHand);
   return { mateGroup, mateRing, mateHand };
 }
-let { mateGroup, mateRing, mateHand } = mateMeshes('#3fb0e0', handMesh.material);
+let { mateGroup, mateRing, mateHand } = mateMeshes(TEAM_BODY.home, handMesh.material, HEAD_SHADE.home[1]);
 const matePos = () => ({ x: mate.x, y: FEET, z: mate.z });     // same body as the player: centre sits FEET above the floor
 // BODY: a kinematic capsule with its own character controller, in the player group, so you, the defender and the
 // teammate cannot walk through each other. mate.x / mate.z stay the source of truth (a teleport just moves the body).
