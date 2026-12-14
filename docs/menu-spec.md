@@ -339,11 +339,26 @@ menu only), Practice items (Reset ball, Reset score) move to the Practice pause 
 | **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · My Player › · Settings › · Tools › · Quit to main menu (confirm: "Leave this game?") |
 | **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · Reset score · My Player › · Settings › · Tools › · Quit to main menu |
 | **Watch Bots** (including a stepped-into background game) | Resume · Speed · Live stats · Watch setup › (Apply and restart) · Settings › · Tools › · Back to main menu (the game keeps running behind it) |
-| **Online, host** | Resume (the game keeps running for everyone; menu does not pause it, Q6) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Settings › · Tools › · Leave game |
-| **Online, guest** | Resume · Settings › · Leave game. (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
+| **Online, host** | Resume (starts the countdown, §7.11) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Settings › · Tools › · Leave game |
+| **Online, guest** | Resume · Settings › · Leave game. A guest has no pause button: the host's pause opens this menu for them (§7.11). (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
 
 Pause-menu rule (M4): anything that changes team size, slots or rules needs a restart, so it lives behind **Game setup**
 with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose.
+
+### 7.11 Online pause (decided by CJ, 14 Dec)
+- **Only the host can pause.** The host's Options press pauses the game **for everyone**. Guests have no pause button.
+- **A paused guest sees the pause screen, not a frozen game.** The guest's screen greys out with "Paused by host" and opens
+  the guest pause menu (Resume is absent: Settings, Leave game). Guests browse it like normal while paused, and a guest's
+  menu choices apply live as always (sound, display), because they are local.
+- **Unpause is a countdown, for everyone.** When the host resumes, every screen (host included) shows the greyed court
+  with a **2-second countdown** ("Resuming in 2... 1...") over the game. The game resumes at zero.
+- **Nobody is yanked out of a menu.** If a guest is deep in Settings when the host unpauses, the guest's menu closes only
+  when the countdown ends, and their screen shows the countdown over their menu first: they always land on the greyed
+  countdown, never straight back into live play (no jumpscare, no stuck menu).
+- A guest who Leaves while paused leaves normally. If the host leaves or drops while paused, guests are returned to the main
+  menu with the usual "host left" message.
+- The countdown is a host-authoritative state in the snapshot (`pause`, `resumeAt`) so every screen counts the same two
+  seconds. **[engine]** (online code; the full online test applies).
 
 ### 7.10 Game over (after the final horn)
 Result (score, winner), **Rematch** (online: both humans press), **Change setup** (back to Setup or Lobby), **Stats**,
@@ -414,8 +429,7 @@ focusable so their reason can be read. A screen never traps focus; Circle always
 **Footer legend.** Always shows the buttons that act *on the focused row right now*, with the real button names for the
 device last used (pad glyphs vs keys).
 
-**Online.** The pause menu overlays the game and does not freeze other players (Q6). Menu input from a human never
-reaches another human's game.
+**Online.** Pause works as in §7.11. Menu input from a human never reaches another human's game.
 
 ## 11. Keeping code and spec in step
 
@@ -445,8 +459,7 @@ This is the part that stops the next thread from drifting.
 - **Q3. Per-slot builds and difficulty (Blue 2, Red 1, Red 2).** Wanted now or later? It needs engine work.
 - **Q4. "Their possessions: Skip"**: keep in Quick Game 1v1 (a drill with a score) or move it to Practice.
 - **Q5. Online panel:** replace entirely with the Lobby (spec) or keep it as an in-game overlay for room code and RTT.
-- **Q6. Online pause:** the spec says the menu does not pause the game for others. Alternative: pause for all with a
-  "Friend is in the menu" banner. *Recommended:* does not pause.
+- **Q6. Online pause:** decided by CJ (§7.11): the host's pause pauses everyone; guests browse their menu; a 2-second countdown on unpause.
 - **Q7. Second controller on one PC** (local 2v2 or 1v1): wanted? It adds the **Pad 2** occupant offline.
 - **Q8. Game over / rematch:** confirm what you want at the final horn.
 
