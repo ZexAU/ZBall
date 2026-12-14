@@ -21,8 +21,9 @@ $('logcopy30').addEventListener('click', async () => {
 $('logclear').addEventListener('click', () => { window.__log.clear(); refreshLog(); });
 $('logclose').addEventListener('click', () => { toggleLog(); canvas.focus(); });
 $('logtxt').addEventListener('keydown', e => e.stopPropagation());
-const setHelp = min => { $('help').classList.toggle('min', min); $('helpbtn').textContent = min ? 'Show' : 'Hide'; $('helpbtn').setAttribute('aria-expanded', String(!min)); try { localStorage.setItem('courtPhysics.helpMin', min ? '1' : ''); } catch (e) {} };
-try { if (localStorage.getItem('courtPhysics.helpMin')) setHelp(true); } catch (e) {}
+const setHelp = (min, nosave) => { $('help').classList.toggle('min', min); $('helpbtn').textContent = min ? 'Show' : 'Hide'; $('helpbtn').setAttribute('aria-expanded', String(!min)); if (!nosave) try { localStorage.setItem('courtPhysics.helpMin', min ? '1' : ''); } catch (e) {} };
+// Phones start with the Controls box folded (it covers the court); an explicit choice is remembered.
+try { const hm = localStorage.getItem('courtPhysics.helpMin'); if (hm ? true : hm === null && Math.min(innerWidth, innerHeight) < 600) setHelp(true, hm === null); } catch (e) {}
 $('helpbtn').addEventListener('click', () => {
   setHelp(!$('help').classList.contains('min'));
 });

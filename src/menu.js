@@ -12,7 +12,8 @@
 const MENU_PAD = { open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15, tabL: 4, tabR: 5 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad, 4 / 5 L1 / R1
 const STORE_HUD = 'courtPhysics.hudHidden';
 const setHud = show => { $('hud').style.display = show ? '' : 'none'; try { localStorage.setItem(STORE_HUD, show ? '' : '1'); } catch (e) {} };
-try { if (localStorage.getItem(STORE_HUD)) setHud(false); } catch (e) {}
+// Hidden until the player turns it on: only the Controls box shows by default. '' saved = chosen on, unset = never chosen.
+try { if (localStorage.getItem(STORE_HUD) !== '') setHud(false); } catch (e) { setHud(false); }
 const menuSync = () => { for (const c of gui.controllersRecursive()) c.updateDisplay(); save(); };
 const buildText = k => { const b = DEF_PRESETS[k]; return b.defHeight.toFixed(2) + ' m tall, ' + b.defWingspan.toFixed(2) + ' m wingspan, ' + b.defWeight + ' kg, strength ' + b.defStrength + ', ' + Math.round(b.defVertical * 100) + ' cm jump, block ' + b.defBlock + ', perimeter defence ' + b.defPerim + '.'; };
 

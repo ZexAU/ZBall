@@ -447,4 +447,5 @@ if (innerWidth < 700) gui.close();
 // Shown or hidden is remembered between visits. H and the menu's 'Tuning panel' row both go through setPanel; an online guest's hide (net.js) is not saved.
 const STORE_PANEL = 'courtPhysics.panelHidden';
 const setPanel = show => { gui.show(show); try { localStorage.setItem(STORE_PANEL, show ? '' : '1'); } catch (e) {} };
-try { if (localStorage.getItem(STORE_PANEL)) gui.hide(); } catch (e) {}
+// Hidden until the player turns it on ('' saved = chosen on, unset = never chosen), so only the Controls box shows by default.
+try { if (localStorage.getItem(STORE_PANEL) !== '') gui.hide(); } catch (e) { gui.hide(); }
