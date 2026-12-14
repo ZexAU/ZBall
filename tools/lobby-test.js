@@ -64,6 +64,7 @@ const FAKE = () => {
   const a = await join(A), b = await join(B);
   console.log('2. Guests seated on', a, 'and', b);
   if (a !== 'away1' || b !== 'home2') fail('unexpected seats ' + a + ' ' + b);
+  await H.page.evaluate(() => { lobbySeatToggle('away2'); lobbySeatToggle('away2'); });   // closed to joiners and open again
   // A clicks the open red 2 box
   await A.page.evaluate(() => net.link.send({ k: 'take', pid: 'away2' }));
   if (!await wait(A, () => net.me === 'away2')) fail('take did not move the guest');

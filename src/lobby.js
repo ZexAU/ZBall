@@ -24,10 +24,11 @@ const seatName = pid => (seatTeam(pid) === 'home' ? 'Blue ' : 'Red ') + pid.slic
 
 /* ---------------- host ---------------- */
 const lobbyGuestAt = pid => net.guests.find(g => g.pid === pid) || null;
-function lobbyOpenSeats() { if (!LB) return []; return LOBBY_SEATS[LB.fmt].filter(pid => pid !== 'home1' && !lobbyGuestAt(pid)); }
+// A seat is Blue 1, Blue 2, Red 1, Red 2 (the menu spec's slots), filled by Host, Friend, Open (a human may take it) or Bot (closed by the host).
+function lobbyOpenSeats() { if (!LB) return []; return LOBBY_SEATS[LB.fmt].filter(pid => pid !== 'home1' && !lobbyGuestAt(pid) && !LB.bots.has(pid)); }
 function lobbyState() {
   return { name: 'Lobby', fmt: LB.fmt, court: RULE_MODES[P.rulesMode] || '', state: LB.state, id: net.lobbyId, code: net.lobbyId ? '' : net.code,
-    seats: LOBBY_SEATS[LB.fmt].map(pid => { const g = lobbyGuestAt(pid); return { pid, who: pid === 'home1' ? 'host' : g ? 'guest' : 'open', name: pid === 'home1' ? 'Host' : g ? g.name : '' }; }) };
+    seats: LOBBY_SEATS[LB.fmt].map(pid => { const g = lobbyGuestAt(pid); return { pid, who: pid === 'home1' ? 'host' : g ? 'guest' : LB.bots.has(pid) ? 'bot' : 'open', label: seatName(pid), name: pid === 'home1' ? 'Host' : g ? g.name : '' }; }) };
 }
 const lobbyInfo = () => LB ? Object.assign(lobbyState(), { open: lobbyOpenSeats().length }) : { fmt: '', seats: [], open: 0 };
 function lobbyBroadcast() {
@@ -42,8 +43,10 @@ function lobbyGuestJoined(g) {   // seated the moment they connect (first open s
   log('NET', 'Lobby: ' + g.name + ' takes ' + (pid ? seatName(pid) : 'no seat'));
 }
 function lobbyGuestHello(g) { lobbyBroadcast(); }
+// HOST: an empty seat is Open (a friend may take it) or Bot (closed). A click on it switches.
+function lobbySeatToggle(pid) { if (!LB || pid === 'home1' || lobbyGuestAt(pid) || !LOBBY_SEATS[LB.fmt].includes(pid)) return; LB.bots.has(pid) ? LB.bots.delete(pid) : LB.bots.add(pid); lobbyBroadcast(); }
 function lobbyTake(g, pid) {
-  if (!LB || !LOBBY_SEATS[LB.fmt].includes(pid) || pid === 'home1' || lobbyGuestAt(pid)) return;
+  if (!LB || !LOBBY_SEATS[LB.fmt].includes(pid) || pid === 'home1' || lobbyGuestAt(pid) || LB.bots.has(pid)) return;
   g.pid = pid; netSlotApply(); log('NET', 'Lobby: ' + g.name + ' moves to ' + seatName(pid)); lobbyBroadcast();
 }
 function lobbyKick(pid) {
@@ -57,7 +60,7 @@ function lobbyOnOpen() { lobbyRender(); }   // the broker took our id
 function lobbyHost(fmt, pub) {
   netHost(false, !!pub);
   net.lobby = true; net.mode = fmt === '2v2' ? 'team' : 'versus';
-  LB = { fmt, state: 'lobby', n: 1 };
+  LB = { fmt, state: 'lobby', n: 1, bots: new Set() };   // bots: seats the host closed to joiners
   LV.show = true; LV.mode = 'room'; LV.L = lobbyState(); lobbyRender();
   log('NET', 'Lobby opened: ' + fmt + (pub ? ', public' : ', private'));
 }
@@ -160,10 +163,14 @@ function lobbyRender() {
     for (const team of ['home', 'away']) {
       const col = lobbyMk('div', 'team ' + team); col.appendChild(lobbyMk('h3', '', team === 'home' ? 'Blue team' : 'Red team'));
       for (const s of L.seats.filter(s => seatTeam(s.pid) === team)) {
-        const el = lobbyMk('div', 'seat' + (s.pid === me ? ' me' : '') + (s.who === 'open' ? ' open' : ''));
-        if (s.who === 'open') {
-          el.appendChild(lobbyMk('span', '', host ? 'Open' : 'Click to join')); el.appendChild(lobbyMk('small', '', 'A bot plays it until someone takes it'));
-          if (!host) { el.classList.add('can'); el.addEventListener('click', () => net.link && net.link.send({ k: 'take', pid: s.pid })); }
+        const el = lobbyMk('div', 'seat' + (s.pid === me ? ' me' : '') + (s.who === 'open' || s.who === 'bot' ? ' open' : ''));
+        if (s.who === 'bot') {
+          el.appendChild(lobbyMk('span', '', s.label + ': Bot')); el.appendChild(lobbyMk('small', '', host ? 'Closed to joiners. Click to open it' : 'A bot plays it'));
+          if (host) { el.classList.add('can'); el.addEventListener('click', () => lobbySeatToggle(s.pid)); }
+        } else if (s.who === 'open') {
+          el.appendChild(lobbyMk('span', '', host ? s.label + ': Open' : s.label + ': click to join')); el.appendChild(lobbyMk('small', '', host ? 'A bot plays it until someone joins. Click to make it a Bot' : 'A bot plays it until someone takes it'));
+          if (host) { el.classList.add('can'); el.addEventListener('click', () => lobbySeatToggle(s.pid)); }
+          else { el.classList.add('can'); el.addEventListener('click', () => net.link && net.link.send({ k: 'take', pid: s.pid })); }
         } else {
           el.appendChild(lobbyMk('span', '', (s.who === 'host' ? 'Host' : s.name) + (s.pid === me ? ' (you)' : '')));
           el.appendChild(lobbyMk('small', '', s.who === 'host' ? 'Controls the settings' : 'Online player'));
