@@ -51,9 +51,9 @@ weights, forces and who gave ground.
 
 | | main before | with contact |
 |---|---|---|
-| Offensive rebound rate (both teams) | 27.0% | 22.9% |
-| Fouls per game (both teams) | 18.7 | 9.9 |
-| Possessions per game (both teams) | 164 | 146 |
+| Offensive rebound rate (both teams) | 28.1% | 24.1% |
+| Fouls per game (both teams) | 41.9 | 21.8 |
+| Possessions per game (both teams) | 153 | 129 |
 
 Box-outs stop most crash-in loose ball fouls, which is most of the drop in fouls. Possessions run a little longer,
 mostly because a bot that protects the ball near the rim is now played chest to back.

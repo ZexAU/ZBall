@@ -9,10 +9,10 @@
 // Same seed, same settings and same controllers give the same match, bit for bit.
 //
 // Teams take controllers: 'home' (alias 'you') and 'away' (the defender's team). Each step the team with the ball
-// drives the ball handler's body (input(sim, 'offence') -> applyControl), and the other team drives the defender's
-// body (input(sim, 'defence') -> def.input) if its controller says it defends (c.defends); otherwise the built-in
-// defender guards. In 1v1 rules games the teams swap bodies whenever the ball changes hands (src/rules.js roles), so
-// a team without an away controller can't attack: P.oppBot is off until one is set. The teammate still runs its own logic.
+// drives its player on offence (input(sim, 'offence') -> applyControl), and the other team drives its player on defence
+// (input(sim, 'defence') -> def.input) if its controller says it defends (c.defends); otherwise the built-in guarding.
+// Every player keeps their own body (src/players.js); a team without an away controller can't attack, so P.oppBot is
+// off until one is set. The teammate still runs its own logic.
 'use strict';
 const { createContext } = require('./context');
 
@@ -21,13 +21,15 @@ const NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump:
 
 // Handles into the game's own scope. Everything here reads or calls the src files directly.
 const API_SRC = `({
-  P, ctl, pl, def, mate, roles,
+  P, mate, roles,
+  get ctl() { return ctl; }, get pl() { return pl; }, get def() { return def; }, get stickShot() { return stickShot; },
+  get playerBody() { return playerBody; }, get defBody() { return defBody; },
   makeBot: o => new Bot(o),
-  setDefInput(inp) { def.input = inp; }, score, stickShot, HOOPS, rules, rulesStart,
+  setDefInput(inp) { def.input = inp; }, score, HOOPS, rules, rulesStart,
   track: () => track,
   time: () => simTime,
   camYaw: () => camYaw,
-  hoopFor, playerBody, ballBody, defBody,
+  hoopFor, ballBody,
   step(inp) { applyControl(inp, simTime * 1000); stepPhysics(1 / P.hz); },
   log: (tag, msg) => log(tag, msg),
   logText: () => window.__log.text(),

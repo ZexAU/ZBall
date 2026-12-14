@@ -23,7 +23,7 @@ const REACH_KINDS = {
   poke:    'a poke'
 };
 // who is reaching right now: { kind, t0, w, hands: 'both' | 'L' | 'R', target, logged }
-const reaches = { you: null, mate: null, def: null };
+let reaches = { you: null, mate: null, def: null };   // src/players.js binds this to the players of the current matchup
 
 // The body a reach comes from: feet, facing, size and speed. Every player answers the same shape.
 function reachBody(who) {

@@ -26,6 +26,10 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
   const g1 = await runMatch({ seed: 7, minutes: 1, rules: 'half', keepLog: true }), g2 = await runMatch({ seed: 7, minutes: 1, rules: 'half', keepLog: true });
   check('rules game: same seed, same game (' + g1.box.home.pts + ' points in ' + g1.box.home.poss + ' possessions)', same(g1, g2) && JSON.stringify(g1.box) === JSON.stringify(g2.box));
   check('rules game reaches the final horn', /RULES  Final: /.test(g1.log));
+  // A full-court game played after others in this process equals the same game alone in a fresh worker (#89: a lookup
+  // cached by V8 across copies once sent the defender to the wrong basket in every game after a worker's first).
+  const f1 = await runMatch({ seed: 7, minutes: 1, rules: 'full', keepLog: true }), [f2] = await runInWorkers([{ seed: 7, minutes: 1, rules: 'full', keepLog: true }], { threads: 1 });
+  check('full-court game after others in a process equals the same game alone (' + f1.box.home.pts + '-' + f1.box.away.pts + ')', same(f1, f2) && JSON.stringify(f1.box) === JSON.stringify(f2.box));
   // 5. Call for the ball on the run from 40 random spots and directions (seeded), half of them sprinting: every pass is caught.
   let caught = 0, tries = 0; const missed = [];
   for (let i = 0; i < 40; i++) {

@@ -77,7 +77,11 @@ const BOARD = { hw: 0.9, y0: 2.9, y1: 3.95, t: 0.03 };
 const RIM = HOOPS[0];                    // kept for the test hooks: the east hoop
 const hoopFor = x => x >= 0 ? HOOPS[0] : HOOPS[1];   // the basket on the half you're standing on
 // The basket you attack: the one on your half in free play; with the rules on, always yours (src/rules.js), wherever you are.
-const goalFor = x => typeof rules !== 'undefined' && rules.on ? attacks('home') : hoopFor(x);   // rules.js loads later
+// The basket the team with the ball attacks. rules.js loads later and sets goalRule; until then (and in free play) it
+// is the basket on your half. A hook, not a typeof check on a later file's const: V8 caches that lookup in the
+// compiled script, and the headless sim's second copy of the game in one process then read the wrong answer (#89).
+let goalRule = null;
+const goalFor = x => goalRule ? goalRule(x) : hoopFor(x);
 for (const h of HOOPS) {
   const s = h.s, BX = h.boardX;
   h.rimCols = []; h.boardCols = [];

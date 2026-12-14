@@ -25,8 +25,11 @@ function stepPhysics(dt) {
    INTERPOLATION: physics runs at a fixed rate, frames blend the
    last two physics states so motion is smooth at any refresh rate.
    ============================================================ */
-const prev = { b: new THREE.Vector3(), bq: new THREE.Quaternion(), p: new THREE.Vector3(), yaw: 0 };
-const cur = { b: new THREE.Vector3(), bq: new THREE.Quaternion(), p: new THREE.Vector3(), yaw: 0 };
+// The ball's two states (b, bq) are one pair for everyone; each player on offence has their own body pair (p, yaw).
+// src/players.js binds prev and cur to the player on offence in the current matchup.
+const INTERP_BALL = { pb: new THREE.Vector3(), pbq: new THREE.Quaternion(), cb: new THREE.Vector3(), cbq: new THREE.Quaternion() };
+const newInterp = () => ({ prev: { b: INTERP_BALL.pb, bq: INTERP_BALL.pbq, p: new THREE.Vector3(), yaw: 0 }, cur: { b: INTERP_BALL.cb, bq: INTERP_BALL.cbq, p: new THREE.Vector3(), yaw: 0 } });
+let { prev, cur } = newInterp();
 function readCur() {
   const b = ballBody.translation(), q = ballBody.rotation(), p = playerBody.translation();
   cur.b.set(b.x, b.y, b.z); cur.bq.set(q.x, q.y, q.z, q.w); cur.p.set(p.x, p.y, p.z); cur.yaw = pl.yaw;
@@ -63,7 +66,7 @@ function frame(now) {
   let n = 0, a;
   if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
   else {
-    applyControl(routeControl(netPad(gameMenu.filter(input.sample()))), performance.now());   // routeControl: the opponent bot's possessions (bot.js). While the game menu is open: neutral input, and the game is paused
+    controlFrame(netPad(gameMenu.filter(input.sample())), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
     acc += gameMenu.open ? 0 : dt * P.timeScale;
     while (acc >= h && n < 10) {
       prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
