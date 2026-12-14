@@ -134,7 +134,7 @@ ball your teammate cuts and spaces (`src/teammate.js`), and the second defender 
 Each defender guards their own player. The bots pass more in 2v2, and more still to a player who just called.
 Bots off the ball pick an open spot twice a second (spaced from the ball, a clear passing lane, their defender not on
 it) and cut to the rim when their defender loses them; the help defender steps into the lane when the ball handler gets
-past their man, which leaves the pass open. Off the ball the camera sits between you and the ball. Online, 2v2 gives
+past their man, which leaves the pass open. Off the ball the camera sits between you and the ball. Cross jumps in every role: off the ball you jump your build's height, helping you jump a defender's (the hands go up with the body, so rebounds and loose balls above the reach are yours); there is no block check for a helper yet. Online, 2v2 gives
 your friend the teammate (or red, in Against you) on their own body, with bots as the other two players.
 
 **Shot modes** (game menu, or the Shooting folder in the panel): *Stick* means the right stick jumps and

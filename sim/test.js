@@ -114,6 +114,33 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
     check('2v2 help defence on a pad: runs at ' + r.run.sp.toFixed(2) + ' m/s (past 4 m/s in ' + r.run.at.toFixed(2) + ' s) upright, R2 ' + r.r2.sp.toFixed(2) + ' m/s, L2 stance ' + r.l2.sp.toFixed(2) + ' m/s',
       Math.abs(r.run.sp - r.def) < 0.05 && r.run.at > 0 && r.run.at < 0.2 && r.run.crouch === 0 && Math.abs(r.r2.sp - r.sprint) < 0.05 && r.l2.sp < r.def && r.l2.sp > 3 && r.l2.crouch > 0);
   }
+  // 8b. 2v2: a person off the ball or on help defence can jump (Cross). They once had no jump at all, so Cross did nothing
+  // whenever the other player had the ball (CJ's "I can't jump", bug log 14 Dec). Up to the build's own height, back down, again.
+  {
+    const g = await createContext({ seed: 5, log: false, settings: { rulesMode: 'half', mateOn: true, teamSize: 2 } });
+    const r = JSON.parse(g.run(`(function () {
+      teamSizeSet(2); window.__demo.play(240, { x: 0, y: 0, rs: { x: 0, y: 0, m: 0 } });
+      const out = {}, dt = 1 / P.hz, none = { x: 0, y: 0 };
+      const hop = (st, step, press, mid) => {   // press Cross for one step, then watch the flight; true height of the feet and the floor again after
+        let apex = 0, air = 0;
+        for (let i = 0; i < 4 * P.hz; i++) { press(i === 0); step(); const y = st.jy || 0; if (y > 0) air++; apex = Math.max(apex, y); if (i > 5 && y === 0) break; }
+        return { apex, air: air * dt, end: st.jy || 0, vy: st.jvy || 0 };
+      };
+      { const p = CTX.help, h = p.h, was = p.ctrl; p.ctrl = 'pad'; h.x = 2; h.z = 0; h.vx = h.vz = 0;
+        const run = () => hop(h, () => stepHelp(dt), on => { CTX.helpIn = { ...none, jump: on }; });
+        out.help = run(); out.help2 = run();
+        // the seat flips to a bot mid-jump (an online friend dropping): gravity still runs and the body lands
+        CTX.helpIn = { ...none, jump: true }; stepHelp(dt); p.ctrl = 'bot'; for (let i = 0; i < 2 * P.hz; i++) stepHelp(dt); out.helpBot = h.jy; p.ctrl = 'pad'; out.helpWant = defTakeoff() ** 2 / (2 * P.gravity); p.ctrl = was; }
+      { const p = CTX.off, was = p.ctrl; p.ctrl = 'pad'; Object.assign(mate, { x: -3, z: 2, vx: 0, vz: 0, wait: 50 }); P.mateOn = true;
+        const run = () => hop(mate, () => stepMate(dt), on => { CTX.offIn = { ...none, jump: on }; });
+        out.off = run(); out.off2 = run(); out.offWant = P.jumpSpeed ** 2 / (2 * P.gravity); p.ctrl = was; }
+      return JSON.stringify(out);
+    })()`));
+    const f = x => x.toFixed(2), up = (q, want) => Math.abs(q.apex - want) < 0.12 && q.air > 0.3 && q.end === 0 && q.vy === 0;
+    check('2v2 help defence on a pad: Cross jumps ' + f(r.help.apex) + ' m (build ' + f(r.helpWant) + ' m), lands, and jumps again (' + f(r.help2.apex) + ' m)', up(r.help, r.helpWant) && up(r.help2, r.helpWant));
+    check('2v2 help defence: a jump in the air when the seat flips to a bot still lands (' + f(r.helpBot) + ' m after 2 s)', r.helpBot === 0);
+    check('2v2 off the ball on a pad: Cross jumps ' + f(r.off.apex) + ' m (build ' + f(r.offWant) + ' m), lands, and jumps again (' + f(r.off2.apex) + ' m)', up(r.off, r.offWant) && up(r.off2, r.offWant));
+  }
   // 9. The pivot foot (src/pivot.js): half court against a defender standing still, no pokes, no 5-second count.
   {
     const g = await createContext({ seed: 5, log: false });

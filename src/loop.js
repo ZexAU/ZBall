@@ -100,14 +100,14 @@ function frame(now) {
   {
     const mx = mate.px + (mate.x - mate.px) * a, mz = mate.pz + (mate.z - mate.pz) * a;
     let my = mate.yaw - mate.pyaw; my = Math.atan2(Math.sin(my), Math.cos(my)); const myaw = mate.pyaw + my * a;
-    mateGroup.position.set(mx, FEET, mz); mateGroup.rotation.y = myaw;
+    mateGroup.position.set(mx, FEET + mate.jy, mz); mateGroup.rotation.y = myaw;
     { // the capsule is as tall as the off-ball player's build, feet on the floor (children: capsule, head cap, nose)
       const H = bodySize(CTX.off).h, sc = H / PL_REF.h, up = (H - PL_REF.h) / 2, [mb, , mn] = mateGroup.children;
       mb.scale.y = sc; mb.position.y = up; mn.position.y = 0.45 + 0.737 * (H - PL_REF.h); headCapFit(mateGroup, up, sc);
     }
     mateRing.position.set(mx, 0.006, mz);
     mateRing.material.color.set(mate.callT >= 0 ? '#ffd23f' : mate.receiving ? '#7dffb2' : '#bfeaff');
-    const mh = anchorWorld(ctl.state === 'mate' || mate.receiving ? 'hold' : 'dribble', { x: mx, y: FEET, z: mz }, myaw);
+    const mh = anchorWorld(ctl.state === 'mate' || mate.receiving ? 'hold' : 'dribble', { x: mx, y: FEET + mate.jy, z: mz }, myaw);
     const mr = reachHandMarker('mate', mh); mateHand.position.set(mr.x, mr.y, mr.z);
   }
   drawDefender(a);

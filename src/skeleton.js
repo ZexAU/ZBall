@@ -248,7 +248,7 @@ function drawSkeletons(pp, pyaw) {
     const hands = skelHands('mate', m.x, m.z, yaw, hasBall ? mateHand.position : null, 1, null);
     mateHand.visible = hasBall;
     skelGait(r, m.x, m.z, H);
-    const pose = skelPose({ x: m.x, feetY: m.y - FEET, z: m.z, yaw, H, W, vx: mate.vx, vz: mate.vz, air: false, crouch: 0, gait: r.gait, hands, anim: skelAnim('mate') });
+    const pose = skelPose({ x: m.x, feetY: m.y - FEET, z: m.z, yaw, H, W, vx: mate.vx, vz: mate.vz, air: mate.jy > 0, crouch: 0, gait: r.gait, hands, anim: skelAnim('mate') });
     skelDraw(r, pose); skelMarkAtPalm(mateHand, pose, hands.mark);
   }
   skel.def.g.visible = def.on;
