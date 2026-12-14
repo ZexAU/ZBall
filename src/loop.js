@@ -57,20 +57,23 @@ function frame(now) {
   // follow cam: hold Q/E to orbit
   if (camMode === 'follow') camYaw += ((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0)) * 2.2 * dt;
   handleKeysOnce();
-  applyControl(routeControl(gameMenu.filter(input.sample())), performance.now());   // routeControl: the opponent bot's possessions (bot.js)   // while the game menu is open: neutral input, and the game is paused
-
   const h = 1 / P.hz;
-  acc += gameMenu.open ? 0 : dt * P.timeScale;
-  let n = 0;
-  while (acc >= h && n < 10) {
-    prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
-    stepPhysics(h);
-    readCur();
-    acc -= h; n++;
+  let n = 0, a;
+  if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
+  else {
+    applyControl(routeControl(gameMenu.filter(input.sample())), performance.now());   // routeControl: the opponent bot's possessions (bot.js). While the game menu is open: neutral input, and the game is paused
+    acc += gameMenu.open ? 0 : dt * P.timeScale;
+    while (acc >= h && n < 10) {
+      prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
+      stepPhysics(h);
+      readCur();
+      acc -= h; n++;
+    }
+    if (n === 10) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
+    a = acc / h;
+    netHostTick(dt);
   }
-  if (n === 10) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
   steps += n;
-  const a = acc / h;
 
   // render interpolated state
   const bp = vTmp.copy(prev.b).lerp(cur.b, a);
@@ -118,7 +121,7 @@ function frame(now) {
     if (wl > 0.2) { spinArrow.setDirection(new THREE.Vector3(bw.x, bw.y, bw.z).normalize()); spinArrow.setLength(0.2 + wl * 0.02, 0.15, 0.1); }
   }
 
-  const cam = updateCamera(dt, pp, bp);
+  const cam = updateCamera(dt, net.role === 'guest' ? mateGroup.position : pp, bp);   // online, the teammate's camera follows the teammate
   activeCam = cam;
   if (flickMark.material.opacity > 0) flickMark.material.opacity = Math.max(0, flickMark.material.opacity - dt * 1.2);
   updateWallVisibility();

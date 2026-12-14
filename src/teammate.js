@@ -13,7 +13,7 @@ const CATCH_INTENTS = {
   ease:     { label: 'Ease',     speed: 0.6, decel: 0.3,  face: 'move' },  // slow slightly into the catch
   set:      { label: 'Set',      speed: 0,   decel: 0.15, face: 'ball' }   // plant and square up (catch-and-shoot)
 };
-function mateChooseIntent() { return P.mateIntent === 'auto' ? 'continue' : P.mateIntent; } // AI hook: later from the play
+function mateChooseIntent() { return netDrivesMate() ? netMateIntent() : P.mateIntent === 'auto' ? 'continue' : P.mateIntent; } // AI hook: later from the play
 // Commit the receiver to a motion plan: linear change from current velocity to intent speed over decel time.
 function mateCommit(intent) {
   const it = CATCH_INTENTS[intent], sp = Math.hypot(mate.vx, mate.vz);
@@ -55,6 +55,8 @@ function stepMate(dt) {
     mate.vx = (q.x - mate.x) / dt; mate.vz = (q.z - mate.z) / dt;
     if (it.face === 'ball') { const b = ballBody.translation(); mateFace(b.x, b.z); }
     else if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
+  } else if (netDrivesMate()) {                    // a friend online plays the teammate (net.js)
+    netMateStep(dt, hasBall);
   } else if (hasBall && mate.holdIntent === 'set') { // planted: stand and face you
     mate.vx = mate.vz = 0; mateFace(pp.x, pp.z);
   } else {

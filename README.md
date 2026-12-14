@@ -11,6 +11,7 @@ The standing design rules are in [docs/design-principles.md](docs/design-princip
 The plan for bots is in [docs/ai-architecture.md](docs/ai-architecture.md).
 The stance and lateral movement proposal is in [docs/stance-and-movement.md](docs/stance-and-movement.md).
 How real basketball movement maps onto the procedural animation rig is in [docs/movement-animation.md](docs/movement-animation.md).
+The real-world numbers behind the ball, rim and board (FIBA equipment tests, drag, spin) are in [docs/ball-physics.md](docs/ball-physics.md); `npm run bench` checks them.
 How every player reaches for the ball (rebounds, catches, blocks, pokes) is in [docs/reach.md](docs/reach.md).
 Read them before changing how anything plays.
 
@@ -24,6 +25,8 @@ Read them before changing how anything plays.
   ```
   Opening `index.html` straight from disk does not work, because browsers block scripts
   loaded that way.
+- **Online with a friend:** `npm run build:online` makes `dist/zball.html`, one file you both open from
+  disk. One hosts, the other joins with a room code and plays your teammate. See [docs/online.md](docs/online.md).
 
 ## Controls
 
