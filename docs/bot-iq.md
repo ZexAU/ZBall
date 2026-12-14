@@ -5,12 +5,12 @@ their tendencies (`src/botiq.js`). Ratings say how well a player does something.
 do. IQ says how well they judge what to do. A smart poor shooter knows not to shoot. A low-IQ star takes bad shots,
 misreads the defence and notices the shot clock late.
 
-IQ never changes what the body can do. It changes what the bot believes and how it chooses. The shot still goes
+IQ never changes what the body can do. It changes what the bot believes and how it chooses, plus one execution trait, composure, which sets how steady its shot release is. The shot still goes
 through the meter and the shot model like anyone's, so principle 1 (predictable outcomes) holds for bots too.
 
 ## The traits
 
-IQ is six named traits, each 0 to 100. A spec can be one number (every trait that value), a level name, or a
+IQ is seven named traits, each 0 to 100. A spec can be one number (every trait that value), a level name, or a
 profile: `{ overall: 70, vision: 95, shotIQ: 30 }` is a sharp passer who has no idea of his own range.
 
 | Trait | What a low value does |
@@ -20,6 +20,7 @@ profile: `{ overall: 70, vision: 95, shotIQ: 30 }` is a sharp passer who has no 
 | `poise` | Adds random error (spread up to `iqNoise` expected points) to every option's score, so close calls go wrong more often. |
 | `clock` | Feels the shot clock late: at 0 it acts as if twice the time were left. |
 | `vision` | Passes into lanes up to half as open as a smart bot needs, and values the pass less. |
+| `composure` | Releases its shot further from the green's centre: its timing spread is up to `1 + iqTiming` (2.8x) its rating's at 0. The one trait that touches execution, so a low difficulty misses more, not only chooses worse. |
 | `defense` | Sees the handler up to `iqDefLag` later, so it slides and jumps at shots late. A smart defender scouts: it sags off a poor three-point shooter out past 6 m (up to `iqScout` m) and crowds a great one. |
 
 IQ 100 judges everything it can see exactly. That is how the bot played before IQ existed, with one change: it no
@@ -43,7 +44,7 @@ Every strength is a slider in the tuning panel's Bot IQ folder (design principle
 
 Difficulty is the opponent's IQ (`P.oppIQ`), not its ratings. The game menu's Opponent tab has a Difficulty row
 (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100) and a Basketball IQ slider for anything in between.
-The opponent's build and ratings stay what you picked. The default is Hall of Fame: the opponent you already played
+The opponent's build and ratings stay what you picked, but a low IQ's composure widens its shot timing, so it hits the green less often: in 12 bot games each, the home bot shot 23% on Rookie, 29% on Pro and 42% on Hall of Fame against the same defender. The default is Hall of Fame: the opponent you already played
 against.
 
 ## The proof: `npm run iq-study`
