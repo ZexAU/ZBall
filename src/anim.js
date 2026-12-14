@@ -80,9 +80,9 @@ function animDrive(who, a) {
       o: v3(pp.x, pp.y - PLFEET, pp.z), yaw: player.rotation.y, vx: pl.vx, vz: pl.vz, vy: pl.vy, grounded: pl.grounded, H: P.plHeight,
       slideMax: P.moveSide * P.jogSpeed * P.dribbleSpeedMult + 0.3, open: !!stance.open,
       crouch: stance.mode === 'protect' ? 0.8 : (stance.mode === 'square' || stance.mode === 'defend') && !stance.open ? 1 : 0,
-      sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: shotPose().dip,
+      sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: shotPose().dip, shotMax: shotPose().max, shot: shotAnim(),
       ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand,
-      ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
+      ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend || (shotAnim() && ctl.lastRelease && simTime - ctl.lastRelease.t < P.followThrough) ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
       guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp,
       pivot: animPivot()
     };
@@ -166,12 +166,22 @@ function animStep(who, d, dt) {
   S.hipBase = animDamp(S.hipBase, pvHip !== null ? pvHip : hipT, 12, dt);
 
   // AIR AND LANDING
-  if (!d.grounded && !S.air) { S.air = true; S.airT = 0; S.takeoffVy = d.vy; }
-  if (d.grounded && S.air) { S.air = false; S.landT = 0; S.landDepth = animClamp(Math.abs(Math.min(S.lastVy, 0)) * 0.025 + 0.02, 0, 0.16) * AP.animLandDip; }
+  if (!d.grounded && !S.air) { S.air = true; S.airT = 0; S.takeoffVy = d.vy; S.shotAir = !!(d.shot && d.shot.rel < 0); }   // a jump shot's take-off: the legs load and drive
+  if (d.grounded && S.air) { S.air = false; S.landT = 0; S.landDepth = animClamp(Math.abs(Math.min(S.lastVy, 0)) * 0.025 + 0.02, 0, 0.16) * AP.animLandDip * (S.shotAir ? 1.7 : 1); S.landShot = S.shotAir; S.shotAir = false; }   // a shooter's knees bend deeper to absorb the landing
   if (S.air) S.airT += dt; else S.landT += dt;
   S.lastVy = d.vy;
   const landDip = S.landT < 0.35 ? S.landDepth * Math.sin(Math.PI * Math.min(1, S.landT / 0.35)) ** 0.6 : 0;   // quick drop, slower rise
-  const shotDip = d.shotDip || 0;   // metres the hips sink for a shot, from the shot type's pose (shotPose in shooting.js)
+  let shotDip = d.shotDip || 0;   // metres the hips sink for a shot, from the shot type's pose (shotPose in shooting.js)
+  const shp = d.shot;              // { u, rel } the shot's clock (shotAnim in shooting.js): u 0 to 1 up to the release, rel seconds since it
+  // A SHOT ON THE FLOOR (free throw, set shot): the knees and hips sink, then extend into the release (legs, then arm), and the
+  // shooter rises on the toes and holds the follow-through. A jump shot does the same chain off the floor, below.
+  if (shp && d.grounded && !(S.landT < 0.35 && S.landShot)) {
+    const u = shp.u, mx = d.shotMax || 0.05;
+    const k = shp.rel >= 0 ? 0.2 * (1 - animSmooth(0, 0.15, shp.rel)) : u < 0.55 ? animSmooth(0, 0.55, u) : 1 - 0.8 * animSmooth(0.55, 1, u);
+    shotDip = mx * k - (shp.rel >= 0 ? 0.012 * H / 1.9 * animSmooth(0.02, 0.14, shp.rel) * (1 - animSmooth(0.5, 0.9, shp.rel)) : 0);
+  }
+  const shotLegs = S.air && !!(S.shotAir || shp);   // in the air for a shot: legs drive to straight, the body stays vertical
+  const loadDrop = S.air && S.shotAir ? 0.14 * H * (1 - animSmooth(0, 0.14, S.airT)) : 0;   // the dip: hips start low and the legs extend as the body leaves the floor
 
   // GAIT: the stride wheel advances with distance travelled (a minimum rate gets a start off the mark, a settle rate finishes a
   // step when the body has stopped). Each foot is then LOCKED in the world while it is in stance and swings to a landing spot
@@ -308,7 +318,7 @@ function animStep(who, d, dt) {
   const airRise = S.air ? animSmooth(0, 0.12, S.airT) : 0;   // a jump extends the body out of any crouch
   const crouchDrop = (0.075 * H * S.crouch + 0.02 * H * k * (1 - S.slide) + 0.03 * H * S.pvW + 0.02 * H * pvDip) * (1 - airRise);   // a running body sits a touch lower too
   const air = S.air ? 0.015 * H : 0;
-  P0.pelvis = v3(pv ? 0.45 * (S.pvPivotX || 0) * pvShift : 0, hipH - crouchDrop - landDip * sc - shotDip * sc + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
+  P0.pelvis = v3(pv ? 0.45 * (S.pvPivotX || 0) * pvShift : 0, hipH - crouchDrop - landDip * sc - shotDip * sc - loadDrop + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
   // LEG REACH: a planted foot far out in front or behind pulls the hips down so the leg can still touch it
   // (the skeleton's own leg lengths when it is loaded). This is where most of a running body's dip comes from.
   { const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
@@ -327,13 +337,17 @@ function animStep(who, d, dt) {
     const aL = leg(1, animLerp(0.9, 0.96, falling), 0.06 * H), aR = leg(-1, animLerp(0.76, 0.92, falling), -0.07 * H);
     const lerp3 = (a, b, t) => v3(animLerp(a.x, b.x, t), animLerp(a.y, b.y, t), animLerp(a.z, b.z, t));
     fL = lerp3(fL, aL, airRise); fR = lerp3(fR, aR, airRise);
+    if (shotLegs) {   // a shot's jump: ankles, knees and hips extend to straight and stay there (a hair short of locked) while the feet are still on the floor, then the toes leave it
+      const ext = d.vy > 0 ? 0.985 : animLerp(0.985, 0.95, falling), leg2 = (side, z) => { const r = L * ext, dz = z - P0.pelvis.z; return v3(side * kb.hipHalf * 1.1, Math.max(-d.o.y, P0.pelvis.y - kb.ankleY - Math.sqrt(Math.max(0, r * r - dz * dz))), z); };
+      fL = leg2(1, 0.03 * H); fR = leg2(-1, -0.03 * H);
+    }
   }
   S.lastL = fL; S.lastR = fR;
   P0.hipYaw = S.hipBase - 0.16 * k * (1 - S.slide) * Math.cos(2 * Math.PI * S.phase);   // the hip of the leading leg swings forward with it
 
   // TORSO: lean into speed and acceleration, back on a backpedal, upright-ish in a stance, bank into turns
   const leanT = AP.animLean * (0.025 * Math.min(sp, 8) * (1 - S.back) * (1 - S.slide) + animClamp(S.az * 0.018, -0.25, 0.3) - 0.1 * S.back)
-    + 0.18 * S.crouch + 0.1 * S.pvW + (d.planted ? -0.08 : 0) + (S.air ? 0.05 : 0) + landDip * 1.5;
+    + 0.18 * S.crouch + 0.1 * S.pvW + (d.planted ? -0.08 : 0) + (S.air && !shotLegs ? 0.05 : 0) + landDip * 1.5;
   S.lean = animDamp(S.lean, animClamp(leanT, -0.35, 0.6), 10, dt);
   const rollT = AP.animLean * animClamp(S.ax * 0.02, -0.22, 0.22) - (S.plant ? S.plant.dx * 0.2 * plantW : 0);   // a plant tips the body toward the new way   // sideways acceleration (a turn) tips the body into it
   S.roll = animDamp(S.roll, rollT, 8, dt);
@@ -369,6 +383,24 @@ function animStep(who, d, dt) {
       const r = P.ballRadius + 0.02, guide = v3(bh.x - ballSide * r * 1.1, bh.y + r * 0.6, bh.z + r * 0.3);
       if (ballSide > 0) { hL = bh; hR = guide; } else { hR = bh; hL = guide; }
     }
+  }
+  // THE SHOOTING ARM (a shot, before and after the release): the elbow sits under the ball and points at the basket, then extends
+  // and the wrist snaps; the guide hand stays on the side of the ball until it leaves, then relaxes. The follow-through hand
+  // is held until the shooter lands (the gooseneck).
+  P0.poleL = P0.poleR = null;
+  if (shp) {
+    const bs = d.hand > 0 ? -1 : 1, r = P.ballRadius + 0.02;
+    if (shp.rel >= 0) {
+      if (d.ballHand) S.ftHand = animToLocal(d.ballHand, d.o, d.yaw);
+      const ft = S.ftHand;
+      if (ft && (S.air || shp.rel < 0.8)) {
+        const g0 = v3(ft.x - bs * r * 1.1, ft.y + r * 0.6, ft.z + r * 0.3), g1 = v3(bs * 0.26 * H, 0.6 * H, 0.1 * H), f = animSmooth(0, 0.3, shp.rel);
+        const gd = v3(animLerp(g0.x, g1.x, f), animLerp(g0.y, g1.y, f), animLerp(g0.z, g1.z, f));
+        if (bs > 0) { hL = ft; hR = gd; } else { hR = ft; hL = gd; }
+      }
+    } else S.ftHand = null;
+    const pole = v3(bs * 0.1, -0.7, 0.7);
+    if (bs > 0) P0.poleL = pole; else P0.poleR = pole;
   }
   P0.handL = hL; P0.handR = hR; P0.handWL = wL; P0.handWR = wR;
   P0.elbowL = v3(0.35 * H, sh - 0.25 * H, -0.25 * H); P0.elbowR = v3(-0.35 * H, sh - 0.25 * H, -0.25 * H);
