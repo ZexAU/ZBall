@@ -5,10 +5,10 @@ const PR = 0.3, PH = 0.65;            // player capsule radius and half height (
 // MESHES: every player has a set of these for when they have the ball or are on offence (the capsule, its nose,
 // the ring under the feet and the hand marker); src/players.js makes one per player and binds the names below to
 // the set of the player on offence in the current matchup.
-function plMeshes(colour, handMat) {
+function plMeshes(colour, handMat, head) {
   const player = new THREE.Group(); scene.add(player);
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(PR, PH * 2, 8, 20), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55 }));
-  body.castShadow = true; player.add(body);
+  body.castShadow = true; player.add(body); headCap(player, head || colour);
   const nose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }));
   nose.position.set(0, 0.45, PR); nose.castShadow = true; player.add(nose);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 40), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.9, depthWrite: false }));
@@ -20,7 +20,7 @@ function plMeshes(colour, handMat) {
   handMesh.castShadow = true; scene.add(handMesh);
   return { player, body, nose, ring, pointer, handMesh };
 }
-let { player, body, nose, ring, pointer, handMesh } = plMeshes('#2f5bd3');
+let { player, body, nose, ring, pointer, handMesh } = plMeshes(TEAM_BODY.home, undefined, HEAD_SHADE.home[0]);
 
 const velArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0xffd23f, 0.15, 0.1);
 const spinArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 1, 0x3fe0ff, 0.15, 0.1);
