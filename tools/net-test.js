@@ -29,6 +29,21 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
   const st = p => p.evaluate(() => { const D = window.__demo, b = D.playerBody.translation(); return { mate: [D.mate.x, D.mate.z], pl: [b.x, b.z], ctl: D.ctl.state, handler: window.__net.net.handler }; });
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   await G.page.focus('#c');
+  // 0b. text chat: Enter opens the box, typing does not drive the game (W, M), Enter sends, the other side shows it
+  await G.page.focus('#c'); await G.page.keyboard.press('Enter');
+  const chatOpen = await G.page.evaluate(() => document.activeElement && document.activeElement.placeholder && /Message/.test(document.activeElement.placeholder));
+  const soundBefore = await G.page.evaluate(() => FX.sound), pos0 = await H.page.evaluate(() => { const t = window.__demo.playerBody.translation(); return [t.x, t.z]; });
+  await G.page.keyboard.type('wm hi'); await G.page.keyboard.press('Enter'); await waitSim(0.5);
+  const hostChat = await H.page.evaluate(() => document.getElementById('netchat').textContent), guestChat = await G.page.evaluate(() => document.getElementById('netchat').textContent);
+  const soundAfter = await G.page.evaluate(() => FX.sound);
+  console.log('0b. Chat: box opened ' + chatOpen + '; host sees "' + hostChat + '"; guest sees "' + guestChat + '"');
+  if (!chatOpen) fail('Enter did not open the chat box');
+  if (!/Friend: wm hi/.test(hostChat) || !/You: wm hi/.test(guestChat)) fail('the chat message did not reach the other side');
+  if (soundBefore !== soundAfter) fail('typing in chat toggled game keys (M)');
+  await H.page.focus('#c'); await H.page.keyboard.press('Enter'); await H.page.keyboard.type('x'); await H.page.keyboard.press('Escape');
+  const escOk = await H.page.evaluate(() => document.getElementById('netchat').querySelector('input').style.display === 'none' && !/Friend: x|You: x/.test(document.getElementById('netchat').textContent));
+  if (!escOk) fail('Escape did not cancel the chat box');
+  await G.page.focus('#c');
   // 1. the friend walks the teammate
   let h0 = await st(H.page);
   await G.page.keyboard.down('KeyD'); await waitSim(1.5); await G.page.keyboard.up('KeyD'); await waitSim(0.5);

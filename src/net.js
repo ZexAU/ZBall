@@ -289,6 +289,7 @@ function netOnData(d) {
   if (d.k === 'full') { netSetStatus('That room already has a friend in it'); netLeave(true); return; }
   if (d.k === 'ping') { if (net.link) net.link.send({ k: 'pong', t: d.t }); return; }
   if (d.k === 'pong') { net.rtt = performance.now() - d.t; return; }
+  if (d.k === 'chat') { netChatShow(d.t, false); return; }
   if (net.role === 'host') {
     if (d.k === 'hello' && !net.link && net.local) { net.link = net.local; netConnected(); return; }
     if (d.k === 'in') { net.remote = d; net.remoteAt = performance.now(); }
@@ -416,6 +417,52 @@ if (typeof window.RTCPeerConnection === 'function' && document.body && document.
   netEls.inp.addEventListener('keyup', e => e.stopPropagation());
   setInterval(() => { netEls.rtt.textContent = net.link && net.rtt != null ? 'Round trip ' + Math.round(net.rtt) + ' ms' : ''; btn.textContent = net.link ? (net.role === 'host' ? 'Online: hosting' : 'Online: joined') : 'Play online'; }, 500);
   addEventListener('beforeunload', () => netLeave(true));
+}
+/* ---------------- text chat ----------------
+   Enter opens a small box while a friend is linked, Enter sends, Escape cancels. The box is a real input: it keeps its
+   keys to itself (as the room code box does), and opening it releases any held game key. Messages show bottom left
+   for a few seconds and fade. They ride the same link as everything else ({ k: 'chat', t }). */
+const NET_CHAT_MAX = 120, NET_CHAT_SHOW_MS = 7000;
+let netChatEls = null;
+function netChatShow(text, mine) {
+  if (!netChatEls || typeof text !== 'string') return;
+  const line = document.createElement('div'); line.className = mine ? 'me' : 'them';
+  line.textContent = (mine ? 'You: ' : 'Friend: ') + text.slice(0, NET_CHAT_MAX);
+  netChatEls.log.appendChild(line);
+  while (netChatEls.log.children.length > 4) netChatEls.log.firstChild.remove();
+  setTimeout(() => line.classList.add('old'), NET_CHAT_SHOW_MS);
+  setTimeout(() => line.remove(), NET_CHAT_SHOW_MS + 800);
+}
+function netChatOpen(open) {
+  if (!netChatEls) return;
+  netChatEls.inp.style.display = open ? 'block' : 'none';
+  if (open) { keys.clear(); netChatEls.inp.value = ''; netChatEls.inp.focus(); } else { netChatEls.inp.blur(); canvas.focus(); }
+}
+if (typeof window.RTCPeerConnection === 'function' && document.body && document.body.appendChild) {
+  const css = document.createElement('style');
+  css.textContent = '#netchat{position:fixed;left:12px;bottom:12px;z-index:25;width:min(300px,calc(100vw - 24px));font:600 15px/1.3 "Barlow Condensed",system-ui,sans-serif;pointer-events:none}' +
+    '#netchat div.me,#netchat div.them{margin-top:3px;padding:2px 8px;border-radius:4px;background:rgba(10,20,22,.72);color:#f3efe6;transition:opacity .8s;word-break:break-word}' +
+    '#netchat div.them{color:#ffd23f}#netchat div.old{opacity:0}' +
+    '#netchat input{display:none;box-sizing:border-box;width:100%;margin-top:4px;font:600 15px "Barlow Condensed",system-ui,sans-serif;background:rgba(10,20,22,.9);color:#fff;border:1px solid #3c5b5d;border-radius:4px;padding:3px 8px;pointer-events:auto}';
+  document.head.appendChild(css);
+  const box = document.createElement('div'); box.id = 'netchat';
+  const log = document.createElement('div'), inp = document.createElement('input');
+  inp.maxLength = NET_CHAT_MAX; inp.placeholder = 'Message to your friend (Enter sends, Esc cancels)'; inp.setAttribute('aria-label', 'Chat message'); inp.autocomplete = 'off'; inp.spellcheck = false;
+  box.appendChild(log); box.appendChild(inp); document.body.appendChild(box);
+  netChatEls = { log, inp };
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { const t = inp.value.trim(); if (t && net.link) { net.link.send({ k: 'chat', t }); netChatShow(t, true); } netChatOpen(false); }
+    else if (e.key === 'Escape') netChatOpen(false);
+  });
+  inp.addEventListener('keyup', e => e.stopPropagation());
+  inp.addEventListener('blur', () => { inp.style.display = 'none'; });
+  addEventListener('keydown', e => {
+    if (e.code !== 'Enter' || e.repeat || !net.link || e.target === inp) return;
+    if (e.target.closest && e.target.closest('input, textarea, .lil-gui, #logp')) return;
+    if ((typeof gameMenu !== 'undefined' && gameMenu.open) || (typeof statsView !== 'undefined' && statsView.open)) return;
+    e.preventDefault(); netChatOpen(true);
+  });
 }
 // test hooks (tools/net-test.js): two tabs of one browser over a BroadcastChannel
 window.__net = { net, simTime: () => simTime, hostLocal: () => netHost(true), joinLocal: code => netJoin(code, true), leave: () => netLeave(), setMode: netSetMode };

@@ -103,7 +103,7 @@ function fxAudioStart() {
 // The first key, click or touch starts the sound (browsers block audio until the page is used).
 for (const ev of ['keydown', 'pointerdown', 'touchstart']) addEventListener(ev, () => { if (FX.sound) fxAudioStart(); }, true);
 addEventListener('keydown', e => {
-  if (e.code !== 'KeyM' || e.repeat || (e.target.closest && e.target.closest('.lil-gui, #logp'))) return;
+  if (e.code !== 'KeyM' || e.repeat || (e.target.closest && e.target.closest('.lil-gui, #logp, input'))) return;
   fxSet('sound', !FX.sound); toast(FX.sound ? 'Sound on' : 'Sound off');
 }, true);
 
