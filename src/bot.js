@@ -458,7 +458,25 @@ class Bot {
     if (!this.spot) this.spot = this.pickSpot(V, k);
     const dx = this.spot.x - V.p.x, dz = this.spot.z - V.p.z, d = Math.hypot(dx, dz);
     if (d < 0.4) { this.spot = null; this.thinkT = 0; if (k === 'reset') this.choice = null; return { ...BOT_NEUTRAL, protect }; }
-    return { ...BOT_NEUTRAL, ...botStick(dx, dz, Math.min(1, d / 0.8 + 0.25)), protect, sprint: !protect && d > 3 };
+    const w = this.steerRound(V, this.spot.x, this.spot.z);   // walk round the defenders, not into them (issue #246)
+    return { ...BOT_NEUTRAL, ...botStick(w.x - V.p.x, w.z - V.p.z, Math.min(1, d / 0.8 + 0.25)), protect, sprint: !protect && d > 3 };
+  }
+  // The point to head for on the way to (gx, gz): when a defender (the guard as the bot reads it, or the 2v2 help
+  // defender) stands near the straight line, aim past its shoulder, on the side it already leans to, so a dribble out
+  // to the arc does not bounce into a body and get force-picked-up (issue #246).
+  steerRound(V, gx, gz) {
+    const ax = gx - V.p.x, az = gz - V.p.z, L = Math.hypot(ax, az); if (L < 1e-6) return { x: gx, z: gz };
+    const ux = ax / L, uz = az / L, R = 1.3;
+    const ds = []; if (V.q) ds.push(V.q); if (twoOn() && CTX.help) ds.push(CTX.help.h);
+    let best = null;
+    for (const o of ds) {
+      const ox = o.x - V.p.x, oz = o.z - V.p.z, al = ox * ux + oz * uz, sd = ox * uz - oz * ux;
+      if (al <= 0 || al >= L + R || Math.abs(sd) >= R) continue;
+      if (!best || al < best.al) best = { o, al, sd };
+    }
+    if (!best) return { x: gx, z: gz };
+    const s = best.sd >= 0 ? -1 : 1;
+    return { x: best.o.x + uz * s * R * 1.1, z: best.o.z - ux * s * R * 1.1 };
   }
   // SHOT PROFILE: which kind of shot an attack goes looking for, weighted by its ratings and tendencies (roughly a
   // league's mix: about four in ten threes, three in ten at the rim, the rest mid-range). 'rim' becomes a drive.
@@ -470,7 +488,13 @@ class Bot {
   pickSpot(V, k) {
     const H = V.H, s = H.s || 1, rnd = Math.random();
     let d, a;
-    if (k === 'reset') { d = 7.4; a = (rnd - 0.5) * 60; }
+    if (k === 'reset') {
+      d = 7.4; a = (rnd - 0.5) * 60;
+      if (V.q) {   // clear on the side away from the defender (issue #246)
+        const cur = Math.atan2(V.p.z - H.z, -(V.p.x - H.x) * s) * 180 / Math.PI, dc = Math.atan2(V.q.z - H.z, -(V.q.x - H.x) * s) * 180 / Math.PI;
+        a = Math.max(-35, Math.min(35, (cur + (cur >= dc ? 1 : -1) * 10) + (rnd - 0.5) * 20));
+      }
+    }
     else if (this.plan === 'three') {
       if (rnd < 0.3) { const side = V.p.z >= H.z ? 1 : -1; return { x: H.x - s * (0.3 + Math.random() * 1.4), z: H.z + side * 6.95 }; }   // the corner
       d = 7.05 + Math.random() * 0.4;
