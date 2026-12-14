@@ -81,6 +81,13 @@ function stepPlayer(dt) {
     if (turn > P.plantAngle) { pl.plantT = P.plantTime; log('STANCE', 'Plant: ' + turn.toFixed(0) + '° change of direction at ' + sp0.toFixed(2) + ' m/s, feet down ' + (P.plantTime * 1000).toFixed(0) + ' ms, then braking ' + (sp0 / P.decel * 1000).toFixed(0) + ' ms'); }
   }
   if (pl.plantT > 0 || rulesFtLock()) { wx = 0; wz = 0; }   // free throws: feet stay on the line
+  // DEAD BALL (src/handling.js): the feet first come to a stop (the gather), then the pivot foot goes down where they
+  // stopped and the stick moves the other foot a pivot step at most (clamped after the move below)
+  const dead = deadBall() && !ctl.pending && pl.grounded;
+  if (dead && !ctl.pivot) {
+    wx = 0; wz = 0;
+    if (sp0 < 0.4) { const tp = playerBody.translation(); ctl.pivot = { x: tp.x, z: tp.z }; log('RULES', 'Pivot foot down at ' + tp.x.toFixed(2) + ', ' + tp.z.toFixed(2) + ': the stick pivots within ' + P.pivotRadius.toFixed(2) + ' m'); }
+  }
   const tx = shooting ? 0 : wx * top;
   const tz = shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
@@ -105,6 +112,7 @@ function stepPlayer(dt) {
   if (pl.jumpBuf > 0 && shotBlocksJump()) pl.jumpBuf = 0;   // a free throw (or any shot type that stays down): Cross does nothing
   if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed; pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
     { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
+    pl.jumpHeld = ctl.state === 'held' && !ctl.pending;   // up holding the ball: it has to be let go before the landing
     if (ctl.state === 'held' || ctl.state === 'dribble') { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot
     if (ctl.pending && ctl.pending.kind === 'shot') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; ctl.pending.gather = 'gathered'; log('PLAYER', 'Shot gather at take-off: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); } }
   else if (pl.grounded && pl.vy <= 0) pl.vy = 0;    // snap-to-ground keeps us on the floor; pushing down makes Rapier stall for a step
@@ -112,11 +120,16 @@ function stepPlayer(dt) {
 
   if (pl.capJump) { if (pl.grounded && pl.vy <= 0) pl.capJump = false; else capShotDrift('air', true); }   // the cap holds for the whole jump
   cc.computeColliderMovement(playerCol, { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));   // bodies block bodies: you can't run through the defender
-  const m = cc.computedMovement();
+  const m0 = cc.computedMovement(), m = { x: m0.x, y: m0.y, z: m0.z };
+  if (dead && ctl.pivot) {   // a pivot step, no further (that would be a travel)
+    const tp = playerBody.translation(), nx = tp.x + m.x - ctl.pivot.x, nz = tp.z + m.z - ctl.pivot.z, nd = Math.hypot(nx, nz);
+    if (nd > P.pivotRadius) { const k = P.pivotRadius / nd; m.x = ctl.pivot.x + nx * k - tp.x; m.z = ctl.pivot.z + nz * k - tp.z; }
+  }
   const wasG = pl.grounded;
   pl.grounded = cc.computedGrounded();
   if (pl.vy > 0 && pl.grounded && !wasG) pl.grounded = false; // still rising: not a landing
   if (wasG !== pl.grounded) log('PLAYER', pl.grounded ? 'Landed' : 'Left ground');
+  if (pl.grounded && !wasG) { if (pl.jumpHeld && ctl.state === 'held' && !ctl.pending) rulesTravel('jumped holding the ball and came down with it'); pl.jumpHeld = false; }
   const wantH = Math.hypot(pl.vx, pl.vz);
   // what actually happened becomes the velocity (walls stop you dead, no stored speed)
   { const got = Math.hypot(m.x, m.z) / dt, k = got > wantH + 1e-6 ? wantH / got : 1; pl.vx = m.x / dt * k; pl.vz = m.z / dt * k; }   // a push out of an overlap never becomes speed

@@ -132,14 +132,14 @@ function boxText(sum) {
   const playable = h.poss;
   const aw = sum.away, played = aw.poss - aw.skipped;
   const awayLines = played > 0 ? [
-    'Away: ' + (aw.pts / g).toFixed(1) + ' points a game in ' + (played / g).toFixed(1) + ' possessions, ' + (aw.pts / Math.max(1, played)).toFixed(3) + ' points per possession. Shooting ' + aw.fgm + '/' + aw.fga + ' (' + pct(aw.fgm, aw.fga) + '), threes ' + aw.tpm + '/' + aw.tpa + ' (' + pct(aw.tpm, aw.tpa) + '). Turnovers ' + aw.tov + ' (' + aw.tovSteal + ' steals, ' + aw.tovOut + ' out, ' + aw.tovClock + ' shot clock).',
+    'Away: ' + (aw.pts / g).toFixed(1) + ' points a game in ' + (played / g).toFixed(1) + ' possessions, ' + (aw.pts / Math.max(1, played)).toFixed(3) + ' points per possession. Shooting ' + aw.fgm + '/' + aw.fga + ' (' + pct(aw.fgm, aw.fga) + '), threes ' + aw.tpm + '/' + aw.tpa + ' (' + pct(aw.tpm, aw.tpa) + '). Turnovers ' + aw.tov + ' (' + aw.tovSteal + ' steals, ' + aw.tovOut + ' out, ' + aw.tovClock + ' shot clock, ' + aw.tovViol + ' violations). Forced pick-ups: ' + aw.forced + '.',
     'Wins: home ' + (sum.homeWins || 0) + ', away ' + (sum.awayWins || 0) + ', tied ' + (sum.ties || 0) + '. Average margin (home minus away) ' + ((h.pts - aw.pts) / g).toFixed(1) + '.',
   ] : [];
   return [
     'Games ' + g + '. You: ' + (h.pts / g).toFixed(1) + ' points a game in ' + (playable / g).toFixed(1) + ' possessions, ' + (h.pts / Math.max(1, playable)).toFixed(3) + ' points per possession.',
     'Shooting ' + h.fgm + '/' + h.fga + ' (' + pct(h.fgm, h.fga) + '), threes ' + h.tpm + '/' + h.tpa + ' (' + pct(h.tpm, h.tpa) + ').',
     'Offensive rebounds ' + h.oreb + ' (' + pct(h.oreb, h.oreb + sum.away.dreb) + ' of your misses that someone grabbed). Defender: ' + sum.away.dreb + ' defensive rebounds, ' + sum.away.stl + ' steals.',
-    'Turnovers ' + h.tov + ' (' + pct(h.tov, playable) + ' of possessions): ' + h.tovSteal + ' steals, ' + h.tovOut + ' out of bounds, ' + h.tovClock + ' shot clock.' + (h.noBasket ? ' Baskets not counted (not cleared): ' + h.noBasket + '.' : ''),
+    'Turnovers ' + h.tov + ' (' + pct(h.tov, playable) + ' of possessions): ' + h.tovSteal + ' steals, ' + h.tovOut + ' out of bounds, ' + h.tovClock + ' shot clock, ' + h.tovViol + ' violations (travelling, 5 seconds). Forced pick-ups: ' + h.forced + '.' + (h.noBasket ? ' Baskets not counted (not cleared): ' + h.noBasket + '.' : ''),
     'Free throws: home ' + (h.ftm || 0) + '/' + (h.fta || 0) + ' (' + pct(h.ftm, h.fta) + '), away ' + (aw.ftm || 0) + '/' + (aw.fta || 0) + ' (' + pct(aw.ftm, aw.fta) + '). And-ones: home ' + (h.andOne || 0) + ', away ' + (aw.andOne || 0) + '. Fouls a game: home ' + ((h.pf || 0) / g).toFixed(1) + ' (' + (h.pfOff || 0) + ' offensive in all), away ' + ((aw.pf || 0) / g).toFixed(1) + ' (' + (aw.pfOff || 0) + ' offensive in all). Foul-outs: home ' + (h.foulOuts || 0) + ', away ' + (aw.foulOuts || 0) + '.',
     ...awayLines,
     ...(sum.away.skipped ? ['Defender possessions skipped (no away bot): ' + sum.away.skipped + '.'] : []),

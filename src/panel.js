@@ -332,6 +332,11 @@ add(fRu, 'gameMinutes', 1, 48, 1, 'Game length (min)', 'Game clock for one perio
 add(fRu, 'shotClock', 0, 35, 1, 'Shot clock (s)', 'Seconds to get off a shot that hits the rim. 0 switches the shot clock off.');
 add(fRu, 'shotClockOreb', 0, 35, 1, 'Shot clock after offensive rebound (s)', 'After a shot hits the rim and the offence gets it back, the shot clock goes up to this if it shows less (14 in the NBA and FIBA).');
 add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays dead after a make, a turnover or a violation before play restarts.');
+fRu.add(P, 'deadDribble').name('Dead dribble').onFinishChange(v => { log('TUNE', 'Dead dribble: ' + v); save(); }).domElement.title = 'With rules on, a dribble you pick up is dead: you cannot dribble again (a double dribble), so you pass, shoot or pivot. The stick only moves your feet a pivot step.';
+add(fRu, 'pivotRadius', 0.2, 1, 0.01, 'Pivot step (m)', 'With a dead ball the feet stay this close to the pivot spot. Further would be a travel, so the step stops there.');
+add(fRu, 'pickupCrowd', -0.01, 0.5, 0.01, 'Forced pick-up crowd (m)', 'A dribble that bounces this close to the defender\'s body (past its edge) has no room to come back up: you pick it up. Shield it with the body (L2) or keep it on your far side. Below 0 switches it off.');
+add(fRu, 'closeGuard', 0, 10, 0.5, 'Closely guarded count (s)', 'Holding the ball (not dribbling) with the defender within the distance below for this long is a violation. 0 switches it off.');
+add(fRu, 'closeGuardDist', 0.8, 3, 0.05, 'Closely guarded within (m)', 'The defender this close, centre to centre, is guarding you closely and the count runs.');
 add(fRu, 'defSecureReach', 0.3, 1.5, 0.01, 'Defender grabs within (m)', 'With rules on, the defender goes after loose balls and grabs one this close to its centre: a defensive rebound or a steal.');
 add(fRu, 'defPassGrace', 0, 1, 0.01, 'Pass grace (s)', 'After a pass leaves the passer\'s hands, the defender cannot take it for this long: it can intercept a pass in its path, not snatch it at the release.');
 add(fRu, 'botTiming', 0, 0.12, 0.005, 'Bot shot timing spread (s)', 'How far the bots\' shot release lands from the green\'s centre, on average. Smaller makes them better shooters, so they take more threes.');
