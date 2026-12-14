@@ -46,13 +46,21 @@ class Bot {
     this.crash = opts.crash ?? 1.8;    // m from the rim it follows its own shot in to
     this.crashRate = opts.crashRate ?? 0.35;   // share of its shots it follows in (the rest it watches from where it shot)        // m of extra cushion against a drive at 4 m/s toward the rim
     this.style = opts.style || 'balanced';
+    this.iqSpec = opts.iq ?? 100;
+    this.iqForce = opts.iqForce;       // override of P.iqForce for this bot (tests and tuning)      // basketball IQ (src/botiq.js): a number, a level name, { overall, ...traits }, or 'opp' (the menu's P.oppIQ, read live)
     this.w = BOT_STYLES[this.style] || BOT_STYLES.balanced;
     this.reset();
   }
   get timingSd() { return this._sd ?? P.botTiming; }
+  // Its IQ (src/botiq.js), rebuilt when the spec changes (the menu's difficulty, live).
+  get iq() {
+    const spec = this.iqSpec === 'opp' ? P.oppIQ : this.iqSpec;
+    if (!this._iq || this._iq.spec !== spec) { this._iq = new BotIQ(spec); this._iqSaid = false; if (Object.values(this._iq.g).some(v => v > 0)) log('BOT', this.name + ': ' + this._iq.text()); }
+    return this._iq;
+  }
   reset() {
     this.choice = null; this.plan = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
-    this.seenShot = -1; this.jumped = -1; this.hist = []; this.lastLog = '';
+    this.seenShot = -1; this.jumped = -1; this.hist = []; this.lastLog = ''; this.pend = null;
   }
 
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
@@ -156,13 +164,14 @@ class Bot {
     const p = playerBody.translation(), H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x);
     const hx = H.x - p.x, hz = H.z - p.z, dRim = Math.hypot(hx, hz) || 1e-6, ux = hx / dRim, uz = hz / dRim;
     const t = defBody.translation();
-    this.hist.push({ t: simTime, x: t.x, z: t.z }); while (this.hist.length > 2 && this.hist[1].t < simTime - this.react) this.hist.shift();
+    const lag = this.react + this.iq.readLag();
+    this.hist.push({ t: simTime, x: t.x, z: t.z }); while (this.hist.length > 2 && this.hist[1].t < simTime - lag) this.hist.shift();
     const q = def.on ? this.hist[0] : null;
     let dDef = 99, along = 0, side = 0;
     if (q) { const dx = q.x - p.x, dz = q.z - p.z; dDef = Math.hypot(dx, dz); along = dx * ux + dz * uz; side = -dx * uz + dz * ux; }
     // the lane: shut when the defender is ahead of you toward the rim and close to the line
     const inLane = q && along > -0.2 && along < dRim + 0.5 && Math.abs(side) < 0.9 + 0.25 * Math.max(0, along);
-    const lane = !q ? 1 : !inLane ? 1 : Math.min(1, Math.max(0, (Math.abs(side) - 0.2) / 0.9 + (along > 2.5 ? 0.25 : 0)));
+    const lane = this.iq.lane(!q ? 1 : !inLane ? 1 : Math.min(1, Math.max(0, (Math.abs(side) - 0.2) / 0.9 + (along > 2.5 ? 0.25 : 0))));   // as it reads it
     const feet = { x: p.x, z: p.z }, three = isThreeSpot(feet, H);
     return { p, H, dRim, ux, uz, q, dDef, along, side, lane, three, speed: Math.hypot(pl.vx, pl.vz), closing: pl.vx * ux + pl.vz * uz };
   }
@@ -183,9 +192,10 @@ class Bot {
   }
   // Expected points of a shot from `dist` m with contest c, and the factors behind it.
   shotValue(dist, three, c) {
-    const R = shooterRelease(pl), rt = shooterRatings(pl);
+    // what it believes about its own shooting (IQ: low shot IQ overrates itself)
+    const R = shooterRelease(pl), rt = this.iq.ratings(shooterRatings(pl));
     const ch = makeChance({ dist, three, ratings: rt, contest: c, meter: { result: 'green' } }, P).p;
-    const sd = Math.max(0.005, this.timingSd), half = (R.size * R.fill) / 2, pGreen = botErf(half / (sd * Math.SQRT2));
+    const sd = Math.max(0.005, this.iq.timingSd(this.timingSd)), half = (R.size * R.fill) / 2, pGreen = botErf(half / (sd * Math.SQRT2));
     // off the green: how far off on average (a normal's tail beyond the green's edge), as the meter grades it
     const bad = Math.min(1, Math.max(0.02, (0.8 * sd + 0.4 * sd - half * 0.5) / (P.meterFalloff * R.fill)));
     const off = makeChance({ dist, three, ratings: rt, contest: c, meter: { result: 'late', bad } }, P).p;
@@ -195,20 +205,22 @@ class Bot {
 
   // DECIDE: score every option, keep the best (hysteresis: the current one gets +0.06).
   decide(V) {
-    const w = this.w, clock = rules.on && P.shotClock > 0 ? rules.shot : 24, cleared = !rules.on || rules.mode !== 'half' || rules.cleared;
+    const w = this.w, iq = this.iq, clock = rules.on && P.shotClock > 0 ? rules.shot : 24, cleared = !rules.on || rules.mode !== 'half' || rules.cleared;
     const opts = [];
-    const c = this.contestHere(V, this.closeout(V)), sv = this.shotValue(V.dRim, V.three, c);
-    const urgency = clock < 2.5 ? 1.5 : clock < 5 ? 0.4 : 0;
+    if (!this._iqSaid) { this._iqSaid = true; if (iq.g.shotIQ > 0) log('BOT', this.name + ': ' + iq.selfText(shooterRatings(pl))); }
+    const c = iq.contest(this.contestHere(V, this.closeout(V))), sv = this.shotValue(V.dRim, V.three, c);
+    const feel = clock / iq.clockScale(), urgency = feel < 2.5 ? 1.5 : feel < 5 ? 0.4 : 0;   // low clock IQ feels the clock late
     const settled = V.speed < 2.5 || V.dRim < P.layupRange ? 1 : 0.6;             // a shot on the move is harder to set up
     // discipline: a shot of the kind the plan went looking for counts a little more, another kind a little less
     // a defender right on you blocks a jumper (its hand is over the release): read off the body in front of you, now
     // and one closing out fast will be on you by the release: where it will be after the shot's hold time
     const tn = defBody.translation(), rx = V.p.x - tn.x, rz = V.p.z - tn.z, dNow = def.on ? Math.hypot(rx, rz) : 99;
     const toward = def.on && dNow > 0.01 ? Math.max(0, (def.vx * rx + def.vz * rz) / dNow) : 0, dRel = dNow - toward * 0.45;
-    const smother = dRel < 0.75 && V.dRim > P.layupRange ? 0.35 : 1;
-    const kind = V.three ? 'three' : V.dRim < P.closeRange ? 'rim' : 'mid', fits = !this.plan || this.plan === kind ? 1.2 : 0.8;
+    const smother = iq.smother(dRel < 0.75 && V.dRim > P.layupRange ? 0.35 : 1);
+    // shot IQ: a smart shooter doesn't force the shot it planned over a hand: the bonus fades with the contest it sees
+    const kind = V.three ? 'three' : V.dRim < P.closeRange ? 'rim' : 'mid', fits = !this.plan || this.plan === kind ? 1 + 0.2 * iq.planBonus(c, this.iqForce) : 0.8;
     // a long two (a step inside the arc) is the worst shot on the floor: worth stepping back for while the clock allows
-    const longTwo = !V.three && V.dRim > 5.2 && clock > 6 ? 0.8 : 1;
+    const longTwo = iq.longTwo(!V.three && V.dRim > 5.2 && clock > 6 ? 0.8 : 1);
     if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled * fits * smother * longTwo + urgency * smother, f: { ep: sv.ep, make: sv.p, green: sv.pGreen, contest: c, plan: fits, smothered: smother, clock: urgency } });
     if (cleared) {
       // drive: a finish at the rim, worth more the more open the lane; long drives cost a little
@@ -226,20 +238,33 @@ class Bot {
     }
     // pass (teammate on the floor): when the defender is tight and the teammate is open, give it up and cut
     if (P.mateOn && ctl.state !== 'mate') {
-      const mx = mate.x - V.p.x, mz = mate.z - V.p.z, md = Math.hypot(mx, mz), tn2 = defBody.translation(), mOpen = !def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5;
+      const lm = iq.laneMargin(), mx = mate.x - V.p.x, mz = mate.z - V.p.z, md = Math.hypot(mx, mz), tn2 = defBody.translation(), mOpen = !def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5 * lm;
       // the passing lane: the defender's body must be well off the line to the teammate (it grabs anything in reach)
       const lx = tn2.x - V.p.x, lz = tn2.z - V.p.z, along = Math.max(0, Math.min(md, (lx * mx + lz * mz) / (md || 1))), off = Math.hypot(lx - mx / (md || 1) * along, lz - mz / (md || 1) * along);
-      if (md > 2 && md < P.passRange && mOpen && (!def.on || off > 1.2)) {
+      if (md > 2 && md < P.passRange && mOpen && (!def.on || off > 1.2 * lm)) {
         const tight = V.dDef < 1.2 ? 0.35 : 0, late = clock < 12 ? -0.6 : 0;
-        opts.push({ k: 'pass', s: (0.75 + tight + late) * (this.w.pass ?? 1), f: { open: 1, tight, late } });
+        opts.push({ k: 'pass', s: (0.75 + tight + late) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late } });
       }
     }
     if (V.dRim < 4.5 && V.lane < 0.4 && V.speed < 1) opts.push({ k: 'reset', s: 0.75 * w.patience * (clock > 8 ? 1 : 0.4), f: { stuck: 1 } });
-    if (!cleared) opts.push({ k: 'reset', s: 2, f: { clear: 1 } });
+    if (!cleared) opts.push({ k: 'reset', s: 2, f: { clear: 1 }, rule: true });
+    // IQ: decision noise on every judgement call (none at full poise)
+    for (const o of opts) if (!o.rule) { const n = iq.noise(); if (n) { o.s += n; o.f.noise = n; } }
     opts.sort((a, b) => b.s - a.s);
     let best = opts[0];
     const cur = this.choice && opts.find(o => o.k === this.choice.k);
     if (cur && cur !== best && cur.s + 0.06 >= best.s && cur.k !== 'shoot') best = cur;
+    // A person needs a moment to see that something else is now better and act on it: the bot keeps doing what it was
+    // doing for its decision time (P.botDecide, a little different each time, plus more for lower IQ) after the
+    // current choice stops being the best, then switches to whatever is best by then. Rule-forced choices don't wait.
+    if (this.choice && best.k !== this.choice.k && !best.rule) {
+      if (!this.pend) {
+        const wait = P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag();
+        if (wait > 0) { this.pend = simTime + wait; this.thinkT = Math.min(this.thinkT, this.pend); }
+      }
+      if (this.pend && simTime < this.pend - 1e-9) { if (cur) this.choice = cur; return; }
+    }
+    this.pend = null;
     if (!this.choice || best.k !== this.choice.k) {
       this.since = simTime; this.spot = null;
       if (best.k === 'attack') this.plan = this.pickPlan();
@@ -265,7 +290,7 @@ class Bot {
     }
     if (k === 'drive') {
       // finish: inside layup range and closing, lay it up; inside dunk range with a good dunk rating, R2 dunk
-      const dunk = P.finishOn && P.rateDunk >= 70 && V.dRim <= P.dunkRange - 0.4 && V.closing > 1.5;
+      const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= 70 && V.dRim <= P.dunkRange - 0.4 && V.closing > 1.5;
       if (P.finishOn && (dunk || (V.dRim <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) return this.startShot(V, dunk);
       if (!P.finishOn && V.dRim < 2.2) return this.startShot(V, false);
       // go round the defender if it is in the lane: aim past its shoulder
@@ -284,7 +309,7 @@ class Bot {
   // SHOT PROFILE: which kind of shot an attack goes looking for, weighted by its ratings and tendencies (roughly a
   // league's mix: about four in ten threes, three in ten at the rim, the rest mid-range). 'rim' becomes a drive.
   pickPlan() {
-    const w = this.w, r3 = 0.42 * w.three * P.rateThree / 75, rm = 0.25 * P.rateMid / 75, rr = 0.33 * w.drive * (P.rateClose + P.rateDunk) / 150;
+    const w = this.w, rt = this.iq.ratings(shooterRatings(pl)), r3 = 0.42 * w.three * rt.three / 75, rm = 0.25 * rt.mid / 75, rr = 0.33 * w.drive * (rt.close + this.iq.dunk(P.rateDunk)) / 150;
     const x = Math.random() * (r3 + rm + rr);
     return x < r3 ? 'three' : x < r3 + rm ? 'mid' : 'rim';
   }
@@ -343,7 +368,8 @@ class Bot {
   defence() {
     if (!def.on) return BOT_NEUTRAL;
     const t = defBody.translation(), p = playerBody.translation();
-    this.hist.push({ t: simTime, x: p.x, z: p.z, vx: pl.vx, vz: pl.vz }); while (this.hist.length > 2 && this.hist[1].t < simTime - this.react) this.hist.shift();
+    const lag = this.react + this.iq.defLag();   // low defensive IQ sees the handler's moves late
+    this.hist.push({ t: simTime, x: p.x, z: p.z, vx: pl.vx, vz: pl.vz }); while (this.hist.length > 2 && this.hist[1].t < simTime - lag) this.hist.shift();
     const seen = this.hist[0];
     if (rules.on && rules.phase === 'over') return BOT_NEUTRAL;
     // a loose ball (a miss off the rim, a poke): go and get it; a shot on its way up: stay
@@ -356,7 +382,8 @@ class Bot {
     let g = seal ? null : rulesDefChase();
     if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
     else if (!g) {
-      const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4);
+      // scouting (defensive IQ): sag off a poor shooter out past 6 m, crowd a great one
+      const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4 + (hd > 6 ? this.iq.scout(shooterRatings(pl).three) : 0));
       g = gd > DEF_GAP ? { x: lead.x + hx / hd * gd, z: lead.z + hz / hd * gd } : defGuardPoint(lead);
     }
     if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
@@ -374,7 +401,7 @@ class Bot {
     // a shot: jump once the reaction time has passed, if it started within block range
     const pd = ctl.pending;
     if (pd && pd.kind === 'shot') {
-      if (this.seenShot !== pd.start) { this.seenShot = pd.start; this.jumpAt = Math.hypot(p.x - t.x, p.z - t.z) <= P.defBlockRange && P.defJumps !== 'never' ? pd.start + this.react : -1; }
+      if (this.seenShot !== pd.start) { this.seenShot = pd.start; this.jumpAt = Math.hypot(p.x - t.x, p.z - t.z) <= P.defBlockRange && P.defJumps !== 'never' ? pd.start + lag : -1; }
       if (this.jumpAt >= 0 && simTime >= this.jumpAt) { this.jumpAt = -1; out.jump = true; }
     }
     return out;
@@ -382,4 +409,4 @@ class Bot {
 }
 
 // The opponent in the browser: attacks with the ball when the rules give its team the ball (src/players.js controlFrame).
-const oppBot = new Bot({ name: 'Opponent' });
+const oppBot = new Bot({ name: 'Opponent', iq: 'opp' });   // its IQ is the menu's difficulty

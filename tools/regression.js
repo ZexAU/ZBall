@@ -297,6 +297,15 @@ const SCRIPT = async () => {
     for (let s = 1; s <= 8; s++) { D.play(600, N); snapP('both teams: ' + (s * 5) + ' s'); }
     H1.ctrl = ctrl0; H1.bot = null; H1.botDefends = false; D.A1.botDefends = false;
     D.P.rulesMode = 'off'; D.P.gameMinutes = 10; D.P.oppBot = false; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+    // ONE BUILD ON BOTH ENDS: change your build mid-game (as the game menu does) and you defend at that size and jump
+    if (D.rolesSwap) {
+      const B = { plHeight: D.P.plHeight, plWingspan: D.P.plWingspan, jumpSpeed: D.P.jumpSpeed };
+      D.P.rulesMode = 'half'; D.P.oppBot = true; D.mateSetOn(false, true); D.defSetOn(true, true); D.rulesStart();
+      Object.assign(D.P, { plHeight: 2.21, plWingspan: 2.4, jumpSpeed: 5 });
+      D.rolesSwap('away', true); const dh = [D.P.defHeight, D.P.defWingspan, D.P.defVertical];
+      D.rolesSwap('home', true); out.push('build on defence: ' + dh.join(' ') + ', back on offence ' + D.P.plHeight + ' ' + D.P.plWingspan + ' ' + D.P.jumpSpeed);
+      Object.assign(D.P, B); D.P.rulesMode = 'off'; D.P.oppBot = false; D.rulesStart(); D.mateSetOn(true, true); D.defSetOn(false, true);
+    }
   }
   return out.join('\n') + '\n---LOG---\n' + window.__log.text();
 };

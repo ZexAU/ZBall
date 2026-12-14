@@ -67,16 +67,18 @@ function frame(now) {
   if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
   else {
     controlFrame(netPad(gameMenu.filter(input.sample())), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
-    acc += gameMenu.open ? 0 : dt * P.timeScale;
-    while (acc >= h && n < 10) {
+    acc += gameMenu.open ? 0 : dt * P.timeScale * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
+    const nMax = 10 * (watch.on ? watch.speed : 1);
+    while (acc >= h && n < nMax) {
       prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
       stepPhysics(h);
       readCur();
       acc -= h; n++;
     }
-    if (n === 10) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
+    if (n === nMax) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
     a = acc / h;
     netHostTick(dt);
+    watchFrame(now);
   }
   steps += n;
 
@@ -126,7 +128,7 @@ function frame(now) {
     if (wl > 0.2) { spinArrow.setDirection(new THREE.Vector3(bw.x, bw.y, bw.z).normalize()); spinArrow.setLength(0.2 + wl * 0.02, 0.15, 0.1); }
   }
 
-  const cam = updateCamera(dt, netSelfPos() || pp, bp);   // online: each screen follows the body its own human plays (net.js)
+  const cam = updateCamera(dt, watch.on ? bp : netSelfPos() || pp, bp);   // watching bots: the camera follows the ball. Online: each screen follows the body its own human plays (net.js)
   fxFrame(dt, cam);                                       // presentation: sound, callouts, arena, camera shake (src/fx.js); reads the game, never changes it
   activeCam = cam;
   if (flickMark.material.opacity > 0) flickMark.material.opacity = Math.max(0, flickMark.material.opacity - dt * 1.2);

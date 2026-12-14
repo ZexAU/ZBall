@@ -5,6 +5,7 @@
 //   3. A match played in a worker thread is the same as one played on the main thread.
 //   4. A game with the rules on (src/rules.js) is repeatable too and reaches the final horn.
 //   5. The teammate's pass reaches you on the run: jogging or sprinting, away from them, across or toward them.
+//   6. A bot with a low basketball IQ plays a repeatable game of its own.
 'use strict';
 const { runMatch } = require('./match');
 const { runInWorkers } = require('./pool');
@@ -30,6 +31,9 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
   // cached by V8 across copies once sent the defender to the wrong basket in every game after a worker's first).
   const f1 = await runMatch({ seed: 7, minutes: 1, rules: 'full', keepLog: true }), [f2] = await runInWorkers([{ seed: 7, minutes: 1, rules: 'full', keepLog: true }], { threads: 1 });
   check('full-court game after others in a process equals the same game alone (' + f1.box.home.pts + '-' + f1.box.away.pts + ')', same(f1, f2) && JSON.stringify(f1.box) === JSON.stringify(f2.box));
+  // 6. Basketball IQ (src/botiq.js): a low-IQ game is repeatable too, and differs from the same seed at full IQ.
+  const q1 = await runMatch({ seed: 7, minutes: 1, rules: 'half', keepLog: true, homeBot: { iq: 30 } }), q2 = await runMatch({ seed: 7, minutes: 1, rules: 'half', keepLog: true, homeBot: { iq: 30 } });
+  check('IQ 30 bot: same seed, same game, and not the IQ 100 game', same(q1, q2) && !same(q1, g1) && /BOT    Home bot: IQ 30/.test(q1.log));
   // 5. Call for the ball on the run from 40 random spots and directions (seeded), half of them sprinting: every pass is caught.
   let caught = 0, tries = 0; const missed = [];
   for (let i = 0; i < 40; i++) {

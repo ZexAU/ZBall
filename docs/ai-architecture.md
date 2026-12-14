@@ -215,7 +215,8 @@ Two kinds of numbers, kept apart:
   accuracy, reaction time, vertical. Ratings plug into the existing systems (for example
   `shooterRelease` already takes a per-shooter fill time and green zone).
 - **Basketball IQ: how well they read the game.** A rating of its own, separate from both.
-  It limits how refined a bot's decisions can be (section 6 has the details).
+  It limits how refined a bot's decisions can be (section 6 has the details). Built: [bot-iq.md](bot-iq.md)
+  has the traits, the difficulty levels and the sim study.
 - **Tendencies: what they like to do.** Shoot vs pass vs drive, three vs mid vs rim, iso
   vs play discipline, risk on passes, gambling for steals, crashing the glass. Tendencies are
   the weights in section 3's scores.
