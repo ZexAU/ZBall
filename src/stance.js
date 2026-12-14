@@ -192,10 +192,11 @@ function approach() {
    ============================================================ */
 const MOVES = {
   //            carry: where the hand takes the ball before the push    catch: where the hand meets it after the bounce (s = old ball hand)
-  cross:  { label: 'crossover',        swap: true,  cost: () => P.crossCost,  carry: s => ({ side: 0.3 * s, up: P.moveLow, fwd: 0.4 }),   catch: s => ({ side: -P.dribbleSide * s, up: P.moveLow, fwd: 0.4 }) },
+  cross:  { label: 'crossover',        swap: true,  exposed: true, cost: () => P.crossCost,  carry: s => ({ side: 0.3 * s, up: P.moveLow, fwd: 0.4 }),   catch: s => ({ side: -P.dribbleSide * s, up: P.moveLow, fwd: 0.4 }) },
   legs:   { label: 'between the legs', swap: true,  cost: () => P.legsCost,   carry: s => ({ side: 0.3 * s, up: P.moveLow, fwd: 0.05 }),  catch: s => ({ side: -0.35 * s, up: P.moveLow, fwd: -0.05 }) },
   behind: { label: 'behind the back',  swap: true,  cost: () => P.behindCost, carry: s => ({ side: 0.35 * s, up: 0.65, fwd: -0.4 }),     catch: s => ({ side: -0.42 * s, up: 0.75, fwd: -0.25 }) },
-  inout:  { label: 'in-and-out',       swap: false, cost: () => P.crossCost,  carry: s => ({ side: 0.05 * s, up: P.moveLow, fwd: 0.4 }),  catch: s => ({ side: P.dribbleSide * s, up: P.dribbleHeight, fwd: P.dribbleForward }) },
+  inout:  { label: 'in-and-out',       swap: false, exposed: true, cost: () => P.crossCost,  carry: s => ({ side: 0.05 * s, up: P.moveLow, fwd: 0.4 }),  catch: s => ({ side: P.dribbleSide * s, up: P.dribbleHeight, fwd: P.dribbleForward }) },
+  pivot:  { label: 'body-turn hand change', swap: true, cost: () => P.pivotCost, carry: s => ({ side: 0.38 * s, up: 0.8, fwd: -0.25 }),  catch: s => ({ side: -P.dribbleSide * s, up: P.dribbleHeight, fwd: 0.1 }) },
   hesi:   { label: 'hesitation',       swap: false, cost: () => 1 - P.hesiSpeed, carry: s => ({ side: P.dribbleSide * s, up: P.dribbleHeight + 0.1, fwd: P.dribbleForward }), catch: s => ({ side: P.dribbleSide * s, up: P.dribbleHeight, fwd: P.dribbleForward }) }
 };
 ANCHORS.dribbleMove = () => { const m = ctl.move, M = MOVES[m.type]; return m.phase === 'cross' ? M.catch(m.from) : M.carry(m.from); };
@@ -216,7 +217,7 @@ function requestMove(type, why) {
   if (ctl.move) { log('MOVE', 'Flick ignored: ' + MOVES[ctl.move.type].label + ' still going'); return false; }
   ctl.move = { type, from: stance.hand, at: simTime, phase: ctl.phase === 'hand' ? 'carry' : 'wait' };
   if (ctl.move.phase === 'carry') ctl.t = 0;
-  log('MOVE', MOVES[type].label + ' (' + why + ') from the ' + (stance.hand > 0 ? 'right' : 'left') + ' hand' + (ctl.move.phase === 'wait' ? ', starts when the ball comes back up' : '') + ', speed x' + (1 - MOVES[type].cost()).toFixed(2));
+  log('MOVE', MOVES[type].label + ' (' + why + ') from the ' + (stance.hand > 0 ? 'right' : 'left') + ' hand' + (ctl.move.phase === 'wait' ? ', starts when the ball comes back up' : '') + ', speed x' + (1 - moveCost(type)).toFixed(2) + (P.rateHandle !== 75 ? ' (handling ' + P.rateHandle + ')' : ''));
   return true;
 }
 // called by stepBallControl: the hand has the ball again (catch), and by dribblePush: the ball is leaving the hand
@@ -234,7 +235,15 @@ function movePushed() {
 const moveHold = () => ctl.move && ctl.move.phase === 'carry' && ctl.move.type === 'hesi' ? P.hesiHold : P.handContact;
 // share of top speed while a move is on. A hesitation is a near stop only while the hand holds the ball; once it is
 // pushed, the burst is just the normal acceleration back to full speed.
-const moveSpeedMult = () => !ctl.move || ctl.move.phase === 'wait' || (ctl.move.type === 'hesi' && ctl.move.phase !== 'carry') ? 1 : Math.max(0, 1 - MOVES[ctl.move.type].cost());
+const moveSpeedMult = () => !ctl.move || ctl.move.phase === 'wait' || (ctl.move.type === 'hesi' && ctl.move.phase !== 'carry') ? 1 : Math.max(0, 1 - moveCost(ctl.move.type));
+// BALL HANDLING (rateHandle, 0-99, 75 = competent and the tuned default): a better handler keeps more speed through a move
+// (handleCostPerPoint of the loss per point) and gives a poke less time while the ball crosses in front of them
+// (handleExposePerPoint of the poke time per point). At 75 both are exactly the slider values.
+const handleOver = () => P.rateHandle - 75;
+const moveCost = type => { const c = MOVES[type].cost(); return type === 'hesi' ? c : Math.max(0, Math.min(1, c * (1 - handleOver() * P.handleCostPerPoint))); };
+// Poke time multiplier while a move has the ball crossing in front of the body (front crossover, in-and-out): under 1
+// for a handler under 75, so a poke lands sooner. 1 when no exposed move is on.
+const moveExposeMult = () => ctl.move && ctl.move.phase !== 'wait' && MOVES[ctl.move.type].exposed ? Math.max(0.2, 1 + handleOver() * P.handleExposePerPoint) : 1;
 
 /* AUTO HAND: the ball goes to the hand on the side you are moving to. Square (or defending), that is the stick's side
    of your facing. Jogging or sprinting, where facing follows movement, it is the way you turn: a turn of more than
@@ -249,8 +258,35 @@ function autoHand(dt, w, withBall) {
   const side = w.x * rx + w.z * rz;                                       // + right, - left of it
   const lim = Math.sin(P.handSwitchAngle * Math.PI / 180);
   if (!sq && side * stance.hand > 0) { stance.ref = heading; stance.switchT = 0; return; }   // turning toward the ball side: follow it
-  if (side * stance.hand < -lim) {
+  // past 90° the sideways share shrinks again, so a turn-around counts by its angle (autoMoves): any turn past 90° toward
+  // the empty hand side changes hands
+  if (side * stance.hand < -lim || (P.autoMoves && side * stance.hand < 0 && angDeg(heading - ref) > 90)) {
     stance.switchT = (stance.switchT || 0) + dt;
-    if (stance.switchT >= P.handSwitchTime && requestMove('cross', 'moving ' + (side > 0 ? 'right' : 'left') + (sq ? ' of your facing' : ', turned ' + angDeg(heading - ref).toFixed(0) + '°') + ' for ' + (stance.switchT * 1000).toFixed(0) + ' ms')) { stance.switchT = 0; stance.ref = heading; }
+    if (stance.switchT >= P.handSwitchTime) {
+      const pick = autoMoveType(sq, heading, angDeg(heading - ref));
+      if (requestMove(pick.type, 'moving ' + (side > 0 ? 'right' : 'left') + (sq ? ' of your facing' : ', turned ' + angDeg(heading - ref).toFixed(0) + '°') + ' for ' + (stance.switchT * 1000).toFixed(0) + ' ms' + pick.why)) { stance.switchT = 0; stance.ref = heading; }
+    }
   } else stance.switchT = 0;
+}
+
+/* WHICH HAND CHANGE (autoMoves): the way you move with the left stick picks how the ball changes hands. No button.
+   Square to the basket: going across in front of you is a front crossover; going across and back (the stick more than
+   autoLegsAngle from your facing) takes the ball through the legs, which keeps it behind your front foot; turning your
+   back (past autoPivotAngle) with the defender within autoPivotRange is a body-turn hand change.
+   Jogging or sprinting: a turn of autoTurnAround or more from the line you were on when the hand was last set (turning around) takes the ball
+   through the legs as you plant, or with the defender within autoPivotRange, turns your back to them and brings the
+   ball round your hip into the other hand (body-turn hand change). A smaller turn at a sprint goes behind the back, which
+   keeps your speed; at a jog it is a front crossover. Off: every hand change is a front crossover. */
+function autoMoveType(sq, heading, turn) {
+  if (!P.autoMoves) return { type: 'cross', why: '' };
+  if (sq) {
+    const a = angDeg(heading - pl.yaw), d = protectFrom(), p = playerBody.translation(), dd = d ? Math.hypot(d.x - p.x, d.z - p.z) : Infinity;
+    if (a > P.autoPivotAngle && dd <= P.autoPivotRange) return { type: 'pivot', why: ', turning your back (' + a.toFixed(0) + '° from your facing) with the defender ' + dd.toFixed(2) + ' m away' };
+    return a > P.autoLegsAngle ? { type: 'legs', why: ', going back across (' + a.toFixed(0) + '° from your facing)' } : { type: 'cross', why: ', across in front (' + a.toFixed(0) + '° from your facing)' };
+  }
+  if (turn >= P.autoTurnAround) {
+    const d = protectFrom(), p = playerBody.translation(), dd = d ? Math.hypot(d.x - p.x, d.z - p.z) : Infinity;
+    return dd <= P.autoPivotRange ? { type: 'pivot', why: ', turning around ' + turn.toFixed(0) + '° with the defender ' + dd.toFixed(2) + ' m away' } : { type: 'legs', why: ', turning around ' + turn.toFixed(0) + '°' };
+  }
+  return stance.mode === 'sprint' ? { type: 'behind', why: ', a ' + turn.toFixed(0) + '° cut at a sprint' } : { type: 'cross', why: ', a ' + turn.toFixed(0) + '° turn' };
 }

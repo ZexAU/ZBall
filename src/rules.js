@@ -206,12 +206,15 @@ function rulesGained(who) {
 
 // The defender secures a loose ball within its reach (rules on only). It cannot carry it yet, so this ends the play.
 function rulesDefSecure() {
+  if (reachCanSecure('def')) { log('REACH', 'The defender ' + reachSecured('def')); return true; }   // the hands went up and got it (src/reach.js)
   if (!def.on || !def.grounded || def.ghost || ctl.state !== 'free' || mouse.drag) return false;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return false;   // a shot on its way up: only a block can touch it
   if (simTime - (def.touchT ?? -1e9) < P.defSecureDelay) return false;            // just deflected it: not in its hands yet
   const t = defBody.translation(), b = ballBody.translation();
   const d = Math.hypot(b.x - t.x, b.z - t.z), hgt = b.y - (t.y - FEET);
-  return d <= P.defSecureReach && hgt > 0 && hgt < defReach();
+  const got = d <= P.defSecureReach && hgt > 0 && hgt < defReach();
+  if (got) reaches.def = null;
+  return got;
 }
 // Where the defender goes for a loose ball (rules on): a missed shot off the rim or board, a poke, a stray pass.
 function rulesDefChase() {

@@ -175,14 +175,14 @@ function stepDefender(dt) {
   if (P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && def.grounded && def.pokeCd <= 0) {
     const b = ballBody.translation(), dx = b.x - t.x, dz = b.z - t.z, d = Math.hypot(dx, dz);
     // the protect stance (L2) can shield the ball with the body (poke clock stops) or just make the poke slower
-    const guard = pokeGuard(t.x, t.z, b), need = P.defPokeTime * guard.timeMult;
+    const guard = pokeGuard(t.x, t.z, b), expose = moveExposeMult(), need = P.defPokeTime * guard.timeMult * expose;
     if (guard.shielded !== !!def.shieldLogged && d <= P.defPokeReach) { def.shieldLogged = guard.shielded; log('DEFEND', guard.shielded ? 'Poke shielded: your body is between the defender and the ball (' + guard.gap.toFixed(2) + ' m from the line), the poke clock stops' : 'Ball no longer shielded by the body'); }
     if (d <= P.defPokeReach && b.y < 1.6 && !guard.shielded) {
       if (def.pokeT === 0) def.pokeMin = d;
       def.pokeT += dt; def.pokeMin = Math.min(def.pokeMin, d);
       if (def.pokeT >= need) {
         const s = P.defPokeForce * P.ballMass, l = d || 1;
-        log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m' + (guard.timeMult !== 1 ? ', protect stance: ' + guard.timeMult + 'x poke time' : '') + ') -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
+        log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m' + (guard.timeMult !== 1 ? ', protect stance: ' + guard.timeMult + 'x poke time' : '') + (expose !== 1 ? ', mid ' + MOVES[ctl.move.type].label + ' with handling ' + P.rateHandle + ': ' + expose.toFixed(2) + 'x poke time' : '') + ') -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
         knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke'); rulesTouch('def');
         def.pokeT = 0; def.pokeCd = P.defPokeCooldown;
         log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
@@ -323,7 +323,7 @@ function defBallContact() {
   }
   // body: a capsule from the feet to defHeight
   const y0 = feetY + PR, y1 = Math.max(y0, feetY + P.defHeight - PR), c = { x: t.x, y: Math.min(Math.max(b.y, y0), y1), z: t.z };
-  if (Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z) < r + PR) defDeflect(b, c, P.bumpBounce, 0, false, r + PR);
+  if (Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z) < r + PR && !reachCanSecure('def')) defDeflect(b, c, P.bumpBounce, 0, false, r + PR);
 }
 // Bounce the ball off the defender: reflect its speed relative to the moving defender along a normal (e = bounciness),
 // plus swat m/s along that normal. The body's normal is the real contact normal from point c (minD pushes an
@@ -366,6 +366,6 @@ function drawDefender(a) {
     defArm.position.set((arm.a.x + arm.b.x) / 2, (arm.a.y + arm.b.y) / 2, (arm.a.z + arm.b.z) / 2);
     defArm.scale.set(1, L, 1); defArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ax / L, ay / L, az / L));
     defHand.position.set(arm.b.x, arm.b.y, arm.b.z);
-  } else { const h = anchorWorld('dribble', { x, y, z }, yaw); defHand.position.set(h.x, h.y, h.z); }
+  } else { const h = reachHandMarker('def', anchorWorld('dribble', { x, y, z }, yaw)); defHand.position.set(h.x, h.y, h.z); }
 }
 defSetOn(P.defOn, true);
