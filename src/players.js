@@ -84,8 +84,8 @@ function playerShow(p) {
   if (m) { m.player.visible = att; m.ring.visible = m.pointer.visible = att; if (!att) { m.handMesh.visible = false; m.plArm.visible = false; } }
   if (dm) { const on = !att && p.d.def.on; dm.defGroup.visible = dm.defRing.visible = dm.defHand.visible = dm.defReachRing.visible = on; if (!on) dm.defArm.visible = false; }
 }
-// ONE BODY PER PLAYER: a player is as tall, as long-armed and as bouncy on defence as on offence. Their size lives in both halves
-// of their kit (plHeight and plWingspan to attack, defHeight and defWingspan to defend), so whichever half was just
+// ONE BODY PER PLAYER: a player is as tall, long-armed, heavy, strong and bouncy on defence as on offence. Their body
+// lives in both halves of their kit (plHeight, plWingspan, plWeight, rateStrength to attack; the def... keys to defend), so whichever half was just
 // changed (a menu build, a slider) is copied to the other. Mirror builds (P.oppBuild 'mirror', for even bot tests)
 // keep their two halves apart on purpose.
 // Your jump on defence follows your jump height: an average defender's vertical at the balanced build's jump, scaled by
@@ -96,9 +96,9 @@ function kitSize(p, from) {
   const o = p.kit.off, d = p.kit.def;
   if (from === 'off') {
     const v = p.kit.jumpFromOff ? kitVertical(o) : d.defVertical;   // only a player whose defending build comes from their own (you)
-    if (d.defHeight === o.plHeight && d.defWingspan === o.plWingspan && d.defVertical === v) return;
-    d.defHeight = o.plHeight; d.defWingspan = o.plWingspan; d.defVertical = v; d.defPreset = 'custom';
-  } else { o.plHeight = d.defHeight; o.plWingspan = d.defWingspan; }
+    if (d.defHeight === o.plHeight && d.defWingspan === o.plWingspan && d.defWeight === o.plWeight && d.defStrength === o.rateStrength && d.defVertical === v) return;
+    Object.assign(d, { defHeight: o.plHeight, defWingspan: o.plWingspan, defWeight: o.plWeight, defStrength: o.rateStrength, defVertical: v, defPreset: 'custom' });
+  } else Object.assign(o, { plHeight: d.defHeight, plWingspan: d.defWingspan, plWeight: d.defWeight, rateStrength: d.defStrength });
 }
 // Bind the game's ball handler names to att and its defender names to dfn.
 function ctxBind(att, dfn) {
