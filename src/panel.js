@@ -182,7 +182,7 @@ const fH = gui.addFolder('Hoop and shot quality');
 add(fH, 'shotQuality', 0, 1, 0.01, 'Shot quality', '1 sends every shot exactly where aimed (swishes). Lower spreads the aim so you see rim rattles, banks and misses.');
 add(fH, 'shotAimDepth', -0.2, 0.3, 0.005, 'Aim past centre (m)', 'Where the perfect shot aims, measured past the rim centre.');
 add(fH, 'rimBounce', 0, 1.2, 0.01, 'Rim bounciness', 'Multiplied with the ball bounciness. Lower is a soft, friendly rim.', applyHoopMaterials);
-add(fH, 'rimGrip', 0, 1.5, 0.01, 'Rim grip', 'Friction on the rim. Higher makes rim rolls and spin bite more.', applyHoopMaterials);
+add(fH, 'rimGrip', 0.6, 1.5, 0.01, 'Rim grip', 'Friction on the rim (never less than the ball\'s own grip). Higher makes rim rolls and spin bite more.', applyHoopMaterials);
 add(fH, 'boardBounce', 0, 1.2, 0.01, 'Board bounciness', 'Multiplied with the ball bounciness.', applyHoopMaterials);
 add(fH, 'boardGrip', 0, 1.5, 0.01, 'Board grip', 'Friction on the glass. Higher lets backspin bite on bank shots.', applyHoopMaterials);
 add(fH, 'netDrag', 0, 20, 0.1, 'Net drag', 'How much the net slows a ball dropping through.');
