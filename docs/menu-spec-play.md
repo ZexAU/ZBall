@@ -174,5 +174,6 @@ Adopted by default (CJ approved the spec without objecting):
 7. **Rematch shortcut:** a "Play again" row at the top of Play that starts the last valid setup. *Recommended:* yes.
 
 ## Change log
+- 2026-12-14 (build, PR 2): side select built in `src/menuplay.js`. Blue 1 is the only seat a human can take for now; the bot level, style and build edits are a draft applied on Start; the Rules pill still writes the rule values live (not yet a draft); Blue-side bots show no level (only red bots use the difficulty).
 - 2026-12-14 (later): CJ's answers: L1/R1 cycles level in place, either side seatable, five levels, local play parked.
 - 2026-12-14: first draft from CJ's Play direction.

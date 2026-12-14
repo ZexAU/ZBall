@@ -192,3 +192,30 @@ body.live-watch #netbtn{display:none}
 @media(max-width:1000px){#livegraphs figure:nth-child(3){display:none}}
 @media(max-width:760px),(max-height:520px){#livegraphs,#live .lv-think{display:none}#live{width:280px}}
 @media(prefers-reduced-motion:reduce){#live .lv-feed.flash li:first-child{animation:none}}
+
+/* Play: the side-select screen (src/menuplay.js) */
+#menu .side{display:flex;flex-direction:column;gap:14px;padding:6px 0}
+#menu .stage{display:grid;grid-template-columns:1fr 92px 1fr;gap:8px;align-items:start}
+#menu .scol h5{margin:0 0 6px;font-size:14px;letter-spacing:.1em;color:#9fb1ae;text-align:center}
+#menu .scol.blue h5{color:#6fb4ff}#menu .scol.red h5{color:#ff7a6b}
+#menu .sbox{display:flex;align-items:center;gap:8px;min-height:64px;margin-bottom:8px;padding:6px 8px;border:2px solid rgba(255,255,255,.14);border-radius:6px;background:rgba(255,255,255,.04);cursor:pointer;position:relative}
+#menu .sbox.sel,#menu .sbox.hover{border-color:#ff7a2f;background:#1d3537}
+#menu .sbox .port{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#223;color:#9fb1ae}
+#menu .scol.blue .port{background:#1b3a63;color:#8cc4ff}#menu .scol.red .port{background:#5e2320;color:#ff9a8e}
+#menu .sbox.you .port{color:#ffd23f}
+#menu .sbox .who{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+#menu .sbox .who b{font-size:18px}#menu .sbox .who small{font-size:13px;color:#9fb1ae}
+#menu .sbox .ov{position:absolute;top:2px;right:6px;font-weight:700;color:#ffb27f}
+#menu .lane{align-self:stretch;position:relative;display:grid;place-items:center;color:#9fb1ae;font-size:13px}
+#menu .tok{display:flex;flex-direction:column;align-items:center;font-size:30px;color:#ffd23f;transition:transform .15s;cursor:pointer}
+#menu .tok small{font-size:12px;color:#ffb27f}
+#menu .tok.b{transform:translateX(-48px)}#menu .tok.r{transform:translateX(48px)}#menu .tok.gone{display:none}
+#menu .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#menu .pill{font:600 17px "Barlow Condensed",system-ui,sans-serif;color:#f3efe6;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:20px;min-height:44px;padding:0 16px;cursor:pointer}
+#menu .pill b{color:#ffb27f;margin-left:4px}
+#menu .pill.go{background:#ff7a2f;color:#1a0e06;border-color:#ff7a2f;font-weight:700;padding:0 26px}
+#menu .pill.sel{border-color:#ffd23f;box-shadow:0 0 0 2px rgba(255,210,63,.35)}
+#menu .pill.off{opacity:.45}
+#menu .bpanel{border:2px solid #ff7a2f;border-radius:6px;padding:4px}
+#menu .prow{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:0 10px;border-radius:4px;font-size:18px;cursor:pointer}
+#menu .prow.sel{background:#1d3537}#menu .prow b{color:#ffb27f}
