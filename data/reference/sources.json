@@ -39,5 +39,14 @@
   "year": 2026,
   "title": "FIBA Basketball Equipment, 2.4 (ball)",
   "ref": "A 1.80 m drop (bottom of the ball) must bounce 1.035-1.085 m (bottom); see docs/ball-physics.md"
+ },
+ "cmu124_05": {
+  "type": "capture",
+  "authors": "Carnegie Mellon University Graphics Lab",
+  "year": 2010,
+  "title": "Motion Capture Database, subject 124 trial 05, Basketball Jump Shot (BVH conversion by cgspeed)",
+  "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh)",
+  "doi": null,
+  "subject": "one subject, height not recorded; licence: free for all uses"
  }
 }
