@@ -323,7 +323,7 @@ function watchSet(on, quiet) {
   if (on === watch.on) return;
   watch.on = on;
   if (on) {
-    watch.saved = { rulesMode: P.rulesMode, mateOn: P.mateOn, defOn: P.defOn, oppBot: P.oppBot, ctrl: players.map(p => [p.ctrl, p.bot, p.botDefends]) };
+    watch.saved = { rulesMode: P.rulesMode, mateOn: P.mateOn, defOn: P.defOn, oppBot: P.oppBot, build: pickBuild(), ctrl: players.map(p => [p.ctrl, p.bot, p.botDefends]) };
     if (P.mateOn && !twoOn()) mateSetOn(false, true);   // 1v1 with the passing teammate: they have no bot, so 1v1; 2v2 stays 2v2
     if (!P.defOn) defSetOn(true, true);
     P.oppBot = true; if (P.rulesMode === 'off') P.rulesMode = 'half';
@@ -337,6 +337,7 @@ function watchSet(on, quiet) {
     const s = watch.saved; watch.saved = null;
     players.forEach((p, i) => { [p.ctrl, p.bot, p.botDefends] = s.ctrl[i]; });
     P.oppBot = s.oppBot; P.rulesMode = s.rulesMode;
+    if (SLOT_CFG.home1 && s.build) { Object.assign(P, s.build); applyPlayerSize(); syncBlock(); }   // watching Blue 1 with a build of its own borrowed your values: give them back
     if (!s.defOn) defSetOn(false, true);
     if (s.mateOn) mateSetOn(true, true);
     Object.assign(TEAM_NAME, { home: 'You', away: 'Defender' });

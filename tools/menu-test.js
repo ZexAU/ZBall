@@ -176,6 +176,49 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   });
   for (const f of padRun.fails) fail('pad: ' + f);
   if (!padRun.fails.length) console.log('ok   gamepad only: every pause menu row reachable, ' + padRun.notes.length + ' values changed, Watch setup, lobby, no gameplay leak');
+
+  // Each bot seat on its own (CJ, 15 Dec): a 2v2 where all four seats get a different style, difficulty and build, set with the pad only;
+  // after Apply and restart every player has exactly theirs. One of the builds is a saved My Player build.
+  const seats = await page.evaluate(() => {
+    const out = { fails: [], rows: [] }, fail = m => out.fails.push(m);
+    const pad = navigator.getGamepads()[0], BTN = { cross: 0, circle: 1, options: 9, up: 12, down: 13, left: 14, right: 15 };
+    const frame = () => gameMenu.filter(input.sample());
+    const tap = (n, k = 1) => { for (let i = 0; i < k; i++) { pad.buttons[BTN[n]].pressed = true; frame(); pad.buttons[BTN[n]].pressed = false; frame(); } };
+    const q = s => document.querySelector(s), selSlot = () => { const e = q('#menu .sbox.sel, #menu .pill.sel'); return e ? e.dataset.slot || (e.dataset.start ? 'start' : e.dataset.pill) : null; };
+    GP.mine.push({ id: 'ztest', name: 'Test', colour: '#ffffff', b: gpFull({ ...PLAYER_PRESETS.big, plHeight: 2.14 }) }); gpSave();
+    if (!BUILD_CHOICES().includes('ztest')) fail('a build saved in My Player is not in the build list');
+    watchSet(false, true); watchSet(true, true); teamSizeSet(2);
+    gameMenu.showTitle(true); gameMenu.close(); tap('options');
+    let g = 0; while (q('#menu li.sel .name').textContent !== 'Watch setup' && g++ < 12) tap('down');
+    tap('cross');
+    const seed = Object.fromEntries(SLOT_IDS.map(s => [s, seedBot(s)]));
+    const STY = ['hand', ...Object.keys(BOT_PROFILES)], LV = Object.keys(IQ_LEVELS), BC = BUILD_CHOICES();
+    const plan = { b1: [1, 1, BC.length - 1], r1: [2, 2, 0], r2: [3, 3, BC.indexOf('ztest')], b2: [0, 4, 5] };   // style steps, difficulty steps, build steps
+    const want = {};
+    const edit = (slot, [a, b, c]) => {
+      if (selSlot() !== slot) fail('the pad did not reach ' + slot + ' (on ' + selSlot() + ')');
+      tap('cross'); tap('right', a); tap('down'); tap('right', b); tap('down'); tap('right', c); tap('circle');
+      want[slot] = { style: STY[(STY.indexOf(seed[slot].style) + a) % STY.length], level: LV[(LV.indexOf(seed[slot].level) + b) % LV.length], build: BC[(BC.indexOf(seed[slot].build) + c) % BC.length] };
+    };
+    edit('b1', plan.b1); tap('right'); edit('r1', plan.r1); tap('down'); edit('r2', plan.r2); tap('left'); edit('b2', plan.b2);
+    tap('down'); for (let i = 0; i < 4 && selSlot() !== 'start'; i++) tap('right');
+    if (selSlot() !== 'start') fail('the pad did not reach Apply and restart'); else tap('cross');
+    const at = { b1: H1, b2: H2, r1: A1, r2: A2 };
+    for (const s of ['b1', 'b2', 'r1', 'r2']) {
+      const p = at[s], w = want[s], bot = p.bot, g = w.build ? gpGet(w.build) : null;
+      const got = { style: bot.profile || 'hand', iq: bot.iqSpec, height: p.kit.off.plHeight, vertical: p.kit.off.jumpSpeed };
+      out.rows.push(s + ': ' + w.style + ', ' + w.level + ', ' + (w.build || 'Standard') + ' -> ' + got.style + ', iq ' + got.iq + ', ' + got.height);
+      if (got.style !== w.style) fail(s + ' style is ' + got.style + ', wanted ' + w.style);
+      if (got.iq !== IQ_LEVELS[w.level].iq) fail(s + ' difficulty is iq ' + got.iq + ', wanted ' + w.level);
+      if (g && (Math.abs(p.kit.off.plHeight - g.b.plHeight) > 1e-9 || Math.abs(p.kit.off.jumpSpeed - g.b.jumpSpeed) > 1e-9 || Math.abs(p.kit.def.defBlock - g.b.rateBlock) > 1e-9)) fail(s + ' does not play with its build ' + g.name);
+    }
+    if (new Set(SLOT_IDS.map(s => at[s].bot.iqSpec)).size < 4) fail('the four seats do not all have a different difficulty');
+    if (!(at.r2.kit.off.plHeight > 2.13 && at.r2.kit.off.plHeight < 2.15)) fail('the saved build did not reach Red 2 (' + at.r2.kit.off.plHeight + ')');
+    watchSet(false, true); GP.mine = GP.mine.filter(p => p.id !== 'ztest'); gpSave(); for (const k in SLOT_CFG) delete SLOT_CFG[k];
+    return out;
+  });
+  for (const f of seats.fails) fail('seats: ' + f);
+  if (!seats.fails.length) console.log('ok   each bot seat on its own, pad only (' + seats.rows.join(' | ') + ')');
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
   console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');

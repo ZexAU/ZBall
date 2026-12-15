@@ -209,3 +209,17 @@ Pass lines:
 Results: Menus found: pause menu in quick, practice, watch (and host, guest: same rows), every sub-screen of Settings, Tools and My Player; the Watch setup and Game setup side-select screen; the Rules pill screen; Stats, My Player gallery and the Animations viewer (already had pad); the online lobby (had none, now has); the legacy "Play online" corner panel (mouse-only popover that does not pause the game: not covered, see PR). Causes: (a) the side-select screen compared boxes by object identity, so no box was ever highlighted and the first focus was invisible; (b) the lobby had no pad code; (c) Settings > Display listed a removed row ("Player bodies"), which crashed that screen for everyone.
 Verdict: -
 CJ's game: -
+
+## T9: Set up each bot individually in game setup
+Label: Backlog        Status: done, waiting on CJ's game        Opened: 15 Dec 2026
+Issue: none (UI)
+Why: CJ, 15 Dec: "in the menu you select a type for the game, not individual players. it should be select a bot, adjust their settings, select the next, adjust their settings. etcetc. should also include the player build to use, not just our old "big" "average wing"". Evidence from his game: changing one bot slot changed every bot.
+Spec: In Watch setup, Game setup and anywhere else bot seats are configured, each seat is its own selection: its style, difficulty and build. No game-wide bot type overrides the seats. The build list includes every saved My Player / gallery build; ratings come from the chosen build under the height ceilings. Works with the pad (PR 263 navigation) and the mouse; docs/menu-spec.md updated. Must not change: bot AI, rating maths, how human seats work.
+Pass lines:
+1. In a 2v2 all four seats take a different style, difficulty and build, and the game that starts uses exactly those (test reads each player's style, difficulty and build after Apply and restart).
+2. A build saved in My Player appears in every seat's build list.
+3. Every seat setting can be reached and changed with a fake pad only.
+4. `npm run check` passes.
+Results: Cause: the side-select screen kept one draft (level, style, build) for every box and wrote it to the game-wide P.oppIQ / P.oppProfile / P.defPreset on Start. Now each seat has its own draft, applied per player (`SLOT_CFG`, `slotCfgApply` in src/rules.js). Not covered: Practice's pause-menu defender rows (single defender, not a seat screen).
+Verdict: -
+CJ's game: -
