@@ -90,14 +90,14 @@ function bugSummarize(d) {
     for (let i = 1; i < n; i++) {
       if (on[i] !== 1 || on[i - 1] !== 1) continue;
       const jump = Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]);
-      if (jump > 0.8) { const reset = phase[i] !== phase[i - 1] || poss[i] !== poss[i - 1]; add(i, i, 'teleport', id, id + ' moved ' + jump.toFixed(2) + ' m in one step', reset ? 'a rules reset (phase or possession changed)' : ''); }
+      if (jump > 0.8) { const reset = phase[i] !== phase[i - 1] || poss[i] !== poss[i - 1]; if (reset) out.resets = (out.resets || 0) + 1; else add(i, i, 'teleport', id, id + ' moved ' + jump.toFixed(2) + ' m in one step', ''); }   // a rules reset (a new possession, a dead ball) puts people back on purpose: counted, not listed
       const sp = Math.hypot(vx[i], vz[i]); if (sp > 12) add(i, i, 'speed', id, id + ' at ' + sp.toFixed(1) + ' m/s', '');
     }
   }
   const bx = D.col('bx'), by = D.col('by'), bz = D.col('bz');
   for (let i = 1; i < n; i++) {
     const j = Math.hypot(bx[i] - bx[i - 1], by[i] - by[i - 1], bz[i] - bz[i - 1]);
-    if (j > 1.2) add(i, i, 'ball_jump', '', 'the ball moved ' + j.toFixed(2) + ' m in one step', phase[i] !== phase[i - 1] || bstate[i] !== bstate[i - 1] ? 'the phase or the ball state changed' : '');
+    if (j > 1.2) { if (phase[i] !== phase[i - 1] || bstate[i] !== bstate[i - 1]) out.resets = (out.resets || 0) + 1; else add(i, i, 'ball_jump', '', 'the ball moved ' + j.toFixed(2) + ' m in one step', ''); }
     if (!Number.isFinite(bx[i]) || Math.abs(bx[i]) > 40) add(i, i, 'ball_out', '', 'the ball is at ' + bx[i].toFixed(1) + ' m', '');
   }
   for (const e of ev) if (e[2] === 'hitch') anomalies.push({ tick: e[0], t: e[1], secs: 0, kind: 'hitch', who: '', text: 'frame hitch: ' + e[4], why: 'the browser, not the game' });

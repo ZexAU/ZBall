@@ -226,7 +226,7 @@ function bugDerive(r, o) {
       const s = cur.shot, lr = ctl.lastRelease;
       bugEvent('shot', s.player || who(CTX.att), JSON.stringify({ kind: s.kind, d: bugFmt(s.d), x: bugFmt(s.x), y: bugFmt(s.y), zone: s.zone, three: !!s.three, contest: bugFmt(s.contest), defDist: bugFmt(s.defDist), meter: s.meter, meterAt: bugFmt(s.meterAt), chance: bugFmt(s.chance), shotClock: bugFmt(s.clock), release: lr && lr.v ? { vx: bugFmt(lr.v.x), vy: bugFmt(lr.v.y), vz: bugFmt(lr.v.z), x: bugFmt(lr.x), z: bugFmt(lr.z), finish: lr.finish || null } : null }));
     }
-    if (cur.nShots > P0.nShots) { const s = STATS.shots[STATS.shots.length - 1]; if (s) { const made = !!s[STATS_SHOT_COLS.indexOf('made')], how = s[STATS_SHOT_COLS.indexOf('how')]; bugEvent(how === 'blocked' ? 'block' : 'shot_result', s[STATS_SHOT_COLS.indexOf('player')] || '', (made ? 'made' : 'missed') + (how ? ' (' + how + ')' : '')); } }
+    if (cur.nShots > P0.nShots) { const s = STATS.shots[STATS.shots.length - 1]; if (s) { const made = !!s.made, how = s.how; bugEvent(how === 'blocked' ? 'block' : 'shot_result', s.player || '', (made ? 'made' : 'missed') + (how ? ' (' + how + ')' : '')); } }
   }
   bug.prev = cur;
 }

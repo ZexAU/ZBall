@@ -16,7 +16,7 @@ const { open, launch, ROOT } = require('./page');
 const { replay, replayGuest } = require('./buglog-replay');
 const { bugDecode } = require('../src/bugsummary');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const quick = process.argv.includes('--quick'), SECS = +arg('secs', quick ? 30 : 130), keep = arg('keep', null);
+const quick = process.argv.includes('--quick'), SECS = +arg('secs', quick ? 30 : 130), keep = arg('keep', null), only = arg('only', null);
 let failed = 0;
 const fail = m => { console.log('FAIL: ' + m); failed++; process.exitCode = 1; };
 const ok = (c, m) => { if (!c) fail(m); return c; };
@@ -76,7 +76,7 @@ const ok = (c, m) => { if (!c) fail(m); return c; };
 
   /* ---- 1. 1v1 against a bot; planted fault; N and Shift+N ---- */
   console.log('1. 1v1 against a bot (' + SECS + ' s)');
-  {
+  if (!only || only === '1') {
     const { page, errors } = await mk(); page.on('console', () => {});
     await page.evaluate(() => { const D = window.__demo; D.P.timeScale = 2; D.P.rulesMode = 'half'; D.P.gameMinutes = 10; D.mateSetOn(false, true); D.defSetOn(true, true); D.P.oppBot = true; D.rulesStart(); });
     await page.focus('#c');
@@ -107,7 +107,7 @@ const ok = (c, m) => { if (!c) fail(m); return c; };
 
   /* ---- 2. 2v2, the pause menu's row, L3 + R3 ---- */
   console.log('2. 2v2 with bots (' + SECS + ' s)');
-  {
+  if (!only || only === '2') {
     const { page, errors } = await mk();
     await page.evaluate(() => { const D = window.__demo; D.P.timeScale = 2; D.P.rulesMode = 'half'; D.P.gameMinutes = 10; D.teamSizeSet(2); D.P.oppBot = true; D.rulesStart(); });
     await page.focus('#c');
@@ -129,7 +129,7 @@ const ok = (c, m) => { if (!c) fail(m); return c; };
 
   /* ---- 3. online: host and guest ---- */
   console.log('3. 2v2 online, host and guest (' + SECS + ' s)');
-  {
+  if (!only || only === '3') {
     const H = await mk(), G = await mk();
     await H.page.evaluate(() => { const D = window.__demo; D.P.timeScale = 1; D.teamSizeSet(2); D.P.rulesMode = 'half'; D.P.oppBot = true; D.rulesStart(); });
     const code = await H.page.evaluate(() => window.__net.hostLocal());
