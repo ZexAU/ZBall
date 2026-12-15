@@ -91,6 +91,7 @@ function animDrive(who, a) {
       ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand, shootHand: P.shootHand < 0 ? -1 : 1,
       ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend || (shotAnim() && ctl.lastRelease && simTime - ctl.lastRelease.t < P.followThrough) ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
       guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp,
+      wish: (() => { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), x = frameInput.x || 0, y = frameInput.y || 0, wx = -fz * x + fx * y, wz = fx * x + fz * y, m = Math.hypot(wx, wz); return m > 0.2 ? { x: wx / m, z: wz / m } : null; })(),   // where the stick steers, in the world (as stepPlayer reads it)
       pivot: animPivot(), gather: pl.finGather ? { u: Math.max(0, Math.min(1, pl.finGather.t / pl.finGather.dur)), depth: pl.finGather.depth } : null   // the two steps before a finish (src/finishing.js)
     };
   }
@@ -769,7 +770,19 @@ function animStep(who, d, dt) {
   P0.elbowL = v3(0.35 * H, sh - 0.25 * H, -0.25 * H); P0.elbowR = v3(-0.35 * H, sh - 0.25 * H, -0.25 * H);
 
   // HEAD: watch the ball, within what a neck can turn
-  const bl = animToLocal(ballMesh.position, d.o, d.yaw), want = animClamp(Math.atan2(bl.x, bl.z) - P0.torsoYaw - P0.hipYaw, -1.1, 1.1);
+  const bl = animToLocal(ballMesh.position, d.o, d.yaw);
+  let want = animClamp(Math.atan2(bl.x, bl.z) - P0.torsoYaw - P0.hipYaw, -1.1, 1.1);
+  if (PL && !S.air) {
+    // T30 step 8, the sandbox's head lead: running, the head looks where the body is going, toward the steering direction about a step before
+    // the body turns (Authie 2015, Grasso 1998), within 0.7 rad of the chest. With the ball or running hard it leads; a defender, and anyone
+    // standing, keeps watching the ball.
+    const dir = d.wish || (Math.hypot(d.vx, d.vz) > 0.5 ? { x: d.vx, z: d.vz } : null);
+    if (dir) {
+      const lw = animToLocal(v3(d.o.x + dir.x, d.o.y, d.o.z + dir.z), d.o, d.yaw), lead = animClamp(Math.atan2(lw.x, lw.z) - P0.torsoYaw - P0.hipYaw, -0.7, 0.7);
+      const w = animSmooth(1.2, 3.5, sp) * (d.defending ? 0 : d.ball ? 1 : 0.7);
+      want = animLerp(want, lead, w);
+    }
+  }
   S.headYaw = animDamp(S.headYaw, want, 8, dt);
   P0.headYaw = S.headYaw;
 
