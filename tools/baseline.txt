@@ -477,7 +477,7 @@ STANCE Sprint on at 0.00 m/s (top 7.0, with the ball: speed dribble, ball pushed
 HANDLE held -> dribble (started moving)
 FINISH Gather for a layup: 225 ms (after 0 ms of running in) at 6.3 m/s, 2.35 m from the rim, the hips sink 10 cm
 HANDLE dribble -> held (gathered for a layup)
-FINISH Layup (R2 held, but this body cannot dunk from anywhere: laid up): take-off 1.12 m from the rim at 4.4 m/s (4.4 toward it, 0° off the line), jump 41 cm, carry 0.8 m/s, top in 291 ms
+FINISH Layup (R2 held, but this body cannot dunk from here: laid up): take-off 1.12 m from the rim at 4.4 m/s (4.4 toward it, 0° off the line), jump 41 cm, carry 0.8 m/s, top in 291 ms
 WARN   No measured aim point for a layup make from 0.60 m, 2.78 m high: aiming at the rim
 FINISH Layup chance: open layup 92% = 92% | roll 0.03: MAKE, laid up, let go 2.78 m high
 HANDLE held -> free (shot)
