@@ -39,6 +39,7 @@ const ANIM_DEFAULTS = {
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
   animClassic: true,     // the gait in play: feet swung under the body on a stride wheel. false runs the shelved world-planted stride gait (PR 215), which has no UI (its arm swing looked like karate chops; see docs/movement-animation.md)
   animPlantDrop: 1,      // how far the hips sink while a foot is planted for a cut
+  animTurnRate: 800,     // deg/s: the fastest the drawn body turns with the planted gait (a fast spin move is about 360 deg in 0.45 s [est.]); the game's facing can turn faster
   animGait: 'classic',   // the gait in play: 'classic' (feet swung under the body) or 'planted' (feet fixed on the floor while down, from the motion sandbox, T30)
   animStartAccel: 7.4,   // m/s² of speeding up at which the planted gait's steps are fully the quick, short steps of a hard start (sandbox: top speed / 1.15 s)
   animPreview: false     // draw the pose as a thin stick figure (for tuning without the skeleton)
@@ -313,6 +314,16 @@ function animPGFeet(S, d, dt, g) {
       if (F.t >= 1) { F.st = 'plant'; F.x = tg.x; F.z = tg.z; F.y = 0; F.yaw = tg.yaw; F.tdT = S.pgT; F.tgFix = null; if (!F.idle && S.pgMove) S.pgTD = true; }   // a step's touchdown restarts the running bounce
     } else F.pitch = animDamp(F.pitch, 0, 25, dt);         // landed heel first: the foot comes flat over the first instant of contact
   });
+  // T30 step 9: A PLANTED FOOT PIVOTS ON ITS BALL. When the hips turn more than about 50 deg away from a planted foot, the foot turns on the
+  // ball of the foot to follow (the heel swings, the toe stays), at up to 8 rad/s [est.], instead of the leg twisting round backwards.
+  for (const F of S.pf) {
+    if (F.st !== 'plant') continue;
+    const want = yaw + F.side * 0.12, e = animWrap(want - F.yaw), lim = 0.87;
+    if (Math.abs(e) > lim) {
+      const turn = animClamp(e - Math.sign(e) * lim, -8 * dt, 8 * dt), bx = F.x + Math.sin(F.yaw) * Lf, bz = F.z + Math.cos(F.yaw) * Lf;
+      F.yaw += turn; F.x = bx - Math.sin(F.yaw) * Lf; F.z = bz - Math.cos(F.yaw) * Lf;
+    }
+  }
   // push-off: a planted foot rolls onto the ball late in its stance (brief 1: 0.45 to 0.7 rad at toe-off)
   const roll = S.pf.map((F, i) => {
     if (!S.pgMove || F.st !== 'plant') return 0;
@@ -412,6 +423,13 @@ function animStep(who, d, dt) {
   // pivoting: the hips open toward whichever foot is forward (the feet were set last frame; the shoulders stay on facing)
   const pvHip = d.pivot && d.grounded && S.lastL && S.pvOn ? animClamp(-0.6 * Math.atan2(S.lastL.z - S.lastR.z, Math.max(0.05, S.lastL.x - S.lastR.x)), -0.6, 0.6) : null;
   S.hipBase = animDamp(S.hipBase, pvHip !== null ? pvHip : hipT, 12, dt);
+  // T30 step 9: A BODY TURNS ONLY SO FAST. The game may turn its facing faster than any body can (up to 96 deg in one drawn frame when the stick
+  // is circled); the drawn body follows the facing at up to AP.animTurnRate (a fast spin move: 360 deg in about 0.45 s [est.]) and carries
+  // the rest as an offset that it makes up. The capsule, and so the game, keep the game's facing. Planted gait only; a shot, a pivot, the air
+  // and a stopped game let it go at once.
+  { const PLg = AP.animGait === 'planted';
+    if (!PLg || !d.grounded || d.shot || d.pivot || S.pgVisYaw === undefined) { S.pgVisYaw = d.yaw; S.pgYawOff = 0; }
+    else { const diff = animWrap(d.yaw - S.pgVisYaw), mx = AP.animTurnRate * Math.PI / 180 * dt; S.pgVisYaw += animClamp(diff, -mx, mx); S.pgYawOff = animClamp(animWrap(S.pgVisYaw - d.yaw), -1.6, 1.6); S.pgVisYaw = d.yaw + S.pgYawOff; } }
 
   // AIR AND LANDING
   if (!d.grounded && !S.air) { S.finDepth = S.gDepth || 0; S.gDepth = 0; S.air = true; S.airT = 0; S.takeoffVy = d.vy; S.shotAir = !!(d.shot && d.shot.rel < 0); }   // a jump shot's take-off: the legs load and drive
@@ -529,7 +547,7 @@ function animStep(who, d, dt) {
     const vsW = Math.hypot(d.vx, d.vz), aRaw = S.pgVs === undefined ? 0 : (vsW - S.pgVs) / Math.max(dt, 1e-3); S.pgVs = vsW;
     S.pgAF = animDamp(S.pgAF || 0, aRaw, 8, dt);
     const kb = typeof skelBuild === 'function' ? animKB(H) : { thigh: 0.245 * H, shin: 0.24 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H, footLen: 0.15 * H };
-    const r = animPGFeet(S, d, dt, { sp, aF: S.pgAF, slide: S.slide, back: S.back, k, width, hipYaw: S.hipBase, kb, H, pv: !!(d.pivot && d.grounded) });
+    const r = animPGFeet(S, d, dt, { sp, aF: S.pgAF, slide: S.slide, back: S.back, k, width, hipYaw: S.hipBase + (S.pgYawOff || 0), kb, H, pv: !!(d.pivot && d.grounded) });
     fL = r.feet[0]; fR = r.feet[1]; duty = r.duty; S.pgYaw = r.yaw; S.pgPitch = r.pitch; S.pgGP = r.gp; S.pgKB = kb;
   } else { fL = C ? foot(1, 0) : footAt(feet[0]); fR = C ? foot(-1, 0.5) : footAt(feet[1]); }
   if (S.plant && !(PL && S.pf && S.pf[S.plant.side > 0 ? 0 : 1].st !== 'plant')) { const f = animToLocal(S.plant.w, d.o, d.yaw); f.y = 0; if (S.plant.side > 0) fL = f; else fR = f; }   // planted gait: only once the plant foot is down
@@ -618,6 +636,7 @@ function animStep(who, d, dt) {
     hipY = pY;
   }
   P0.pelvis = v3((pv ? 0.45 * (S.pvPivotX || 0) * pvShift : 0) + sway, hipY - crouchDrop - landDip * sc - shotDip * sc - loadDrop - S.gDepth * H + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
+  const pgHY = S.hipBase + (S.pgYawOff || 0);   // the planted gait's hips' turn, for the reach rule below (the stride's small twist left out)
   // LEG REACH: a planted foot far out in front or behind pulls the hips down so the leg can still touch it
   // (the skeleton's own leg lengths when it is loaded). This is where most of a running body's dip comes from.
   { const kb = typeof skelBuild === 'function' ? animKB(H) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
@@ -625,13 +644,14 @@ function animStep(who, d, dt) {
     const floorY = P0.pelvis.y - 0.14 * H;   // the hips never drop more than this to reach a foot: a stretched stance foot is pulled in instead
     for (const [f, side] of [[fL, 1], [fR, -1]]) {
       if (S.air) continue;
-      let hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz;
+      const hpx = P0.pelvis.x + side * kb.hipHalf * (PL ? Math.cos(pgHY) : 1), hpz = P0.pelvis.z - (PL ? side * kb.hipHalf * Math.sin(pgHY) : 0);   // the hip joint (the planted gait's hips may be turned)
+      let hx = f.x - hpx, hz = f.z - hpz, h2 = hx * hx + hz * hz;
       // planted gait: a foot on the floor holds the hips down, and so does a swinging foot reaching forward late in its swing (the hips are lowest
       // as the front leg reaches for the floor); a foot trailing behind after toe-off does not (it dragged the hips down 25 cm): out of reach, it comes in
       const Fs = PL && S.pf ? S.pf[side > 0 ? 0 : 1] : null, swinging = !!Fs && Fs.st === 'swing' && Fs.t >= 0.12 && (Fs.t < 0.6 || f.z < P0.pelvis.z);   // just after toe-off the leg is still at full stretch: it holds the hips a moment longer
       if (!swinging) P0.pelvis.y = Math.max(floorY, Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2))));
       const up = P0.pelvis.y - f.y - kb.ankleY, hmax = Math.sqrt(Math.max(0, L * L - up * up));   // still out of reach: the foot comes in
-      if (h2 > hmax * hmax && h2 > 1e-6) { const q = hmax / Math.sqrt(h2); f.x = side * kb.hipHalf + hx * q; f.z = P0.pelvis.z + hz * q; }
+      if (h2 > hmax * hmax && h2 > 1e-6) { const q = hmax / Math.sqrt(h2); f.x = hpx + hx * q; f.z = hpz + hz * q; }
     } }
   // THE HIPS MOVE AT A BODY'S SPEED. The reach clamp above is a step function when a stance foot runs out of leg (a hard stop from a sprint
   // leaves the planted foot trailing, and the hips would drop 14 cm in one frame, then come back up in three). Down or up, the hips move at most
@@ -641,8 +661,9 @@ function animStep(who, d, dt) {
     const lim = AP.animPelvisRate * dt, y0 = P0.pelvis.y;
     P0.pelvis.y = Math.max(S.lastPelY - lim, Math.min(S.lastPelY + lim, y0));
     if (P0.pelvis.y !== y0) for (const [f, side] of [[fL, 1], [fR, -1]]) {
-      const hx = f.x - side * kb.hipHalf, hz = f.z - P0.pelvis.z, h2 = hx * hx + hz * hz, up = P0.pelvis.y - f.y - kb.ankleY, hmax = Math.sqrt(Math.max(0, L * L - up * up));
-      if (h2 > hmax * hmax && h2 > 1e-6) { const q = hmax / Math.sqrt(h2); f.x = side * kb.hipHalf + hx * q; f.z = P0.pelvis.z + hz * q; }
+      const hpx = P0.pelvis.x + side * kb.hipHalf * (PL ? Math.cos(pgHY) : 1), hpz = P0.pelvis.z - (PL ? side * kb.hipHalf * Math.sin(pgHY) : 0);
+      const hx = f.x - hpx, hz = f.z - hpz, h2 = hx * hx + hz * hz, up = P0.pelvis.y - f.y - kb.ankleY, hmax = Math.sqrt(Math.max(0, L * L - up * up));
+      if (h2 > hmax * hmax && h2 > 1e-6) { const q = hmax / Math.sqrt(h2); f.x = hpx + hx * q; f.z = hpz + hz * q; }
     }
   }
   S.lastPelY = P0.pelvis.y; S.pelGround = d.grounded && !S.air;
@@ -689,7 +710,7 @@ function animStep(who, d, dt) {
     const lagW = animClamp(20 + 80 * sp, 20, 150) * Math.PI / 180, aTw = Math.max(0.05, 0.10 - 0.03 * sp), aTr = Math.min(0.30, 0.20 + 0.03 * (sp - 3));
     const chW = osc * mw * ((1 - run) * -aTw * Math.cos(2 * Math.PI * ph - lagW) + run * -aTr * Math.cos(2 * Math.PI * (ph + 0.04)));
     const extra = 0.18 * S.crouch + 0.1 * S.pvW + (d.planted ? -0.08 : 0) + landDip * 1.5;   // the game's stance, pivot, plant and landing leans stay on top
-    P0.hipYaw = S.hipBase + twist;
+    P0.hipYaw = S.hipBase + twist + (S.pgYawOff || 0);   // the turn the body has not made yet rides on the hips
     // T30 step 6: the pelvis rolls (brief 1 section 5: walk +-0.035, run +-0.13 easing to +-0.09 at a sprint; the swing side drops, the stance
     // hip rises) and tilts (running: +-0.075 twice a stride, most forward just after toe-off), on top of 0.4 of the trunk lean. The chest
     // takes back 0.8 of the roll, so the shoulders stay nearly level.
@@ -698,7 +719,7 @@ function animStep(who, d, dt) {
     P0.hipRoll = proll + 0.5 * lr; P0.hipPitch = 0.4 * lp + ptilt;
     P0.torsoPitch = animSOStep(S.pgCp, dt, lp + extra + (S.pgMove ? 0 : 0.015 * Math.sin(S.pgT * 1.7)));
     P0.torsoRoll = animSOStep(S.pgCr, dt, lr) + 0.2 * proll + (S.plant ? S.plant.dx * 0.2 * plantW : 0);
-    P0.torsoYaw = -S.hipBase * 0.9 + chW - twist;
+    P0.torsoYaw = -S.hipBase * 0.9 + chW - twist;   // relative to the hips, so the whole upper body carries the offset too
     S.lean = P0.torsoPitch; S.roll = -P0.torsoRoll;   // so a switch back to the game's own lean starts from here
   }
 
@@ -936,6 +957,7 @@ function updateAnim(dt) {
   const addA = (key, min, max, step, name, tip) => { const c = fA.add(AP, key, min, max, step).name(name); c.domElement.title = tip; c.onFinishChange(animSave); return c; };
   fA.add(AP, 'animOn').name('Animate bodies').onFinishChange(animSave).domElement.title = 'Build running, sliding, jumping and arm poses from the physics. Off: the skeleton uses its own simple stride.';
   fA.add(AP, 'animGait', { 'Classic': 'classic', 'Planted (new, T30)': 'planted' }).name('Gait').onFinishChange(v => { animSave(); log('ANIM', 'Gait: ' + v); }).domElement.title = 'Classic: the feet swing back and forth under the body and slide while down. Planted (new): each foot stays fixed on the floor while it is down and steps to a spot predicted from your movement, with cadence from measured walking and running. The game moves the body the same either way.';
+  addA('animTurnRate', 200, 3000, 10, 'Body turn speed (deg/s)', 'Planted gait: the fastest the drawn body turns to follow your facing. The game itself can turn faster; the body catches up at this rate.');
   addA('animStartAccel', 2, 20, 0.1, 'Hard-start steps (m/s²)', 'Planted gait: speeding up at this rate or more, the steps are the quick, short steps of a sprint start. Lower: more starts use them.');
   fA.add(AP, 'animPreview').name('Pose preview lines').onFinishChange(animSave).domElement.title = 'Draw the animation pose as thin lines over each player, for tuning these sliders.';
   addA('animStride', 0.5, 1.6, 0.01, 'Step length', 'Longer steps mean a slower cadence at the same speed. Feet never skate: cadence follows the real ground speed.');
