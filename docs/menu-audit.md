@@ -35,7 +35,7 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Main menu | Shot clock | Play > Quick Game > 1v1 |
 | Main menu | Fouls | Play > Quick Game > 1v1 |
 | Main menu | Pause after a make | Play > Quick Game > 1v1 |
-| Main menu | Opponent's ball | Play > Quick Game > 1v1 |
+| Main menu |  | Play > Quick Game > 1v1 |
 | Main menu | 2v2 | Play > Quick Game |
 | Main menu | Practice | Play |
 | Main menu | Multiplayer | (top level) |
@@ -43,8 +43,7 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Main menu | Team size | Multiplayer > Host a game |
 | Main menu | Who can find it | Multiplayer > Host a game |
 | Main menu | Open the lobby | Multiplayer > Host a game |
-| Main menu | Browse games | Multiplayer |
-| Main menu | Join with a code | Multiplayer |
+| Main menu | Join a game | Multiplayer |
 | Main menu | My player | (top level) |
 | Main menu | Stats | (top level) |
 | Main menu | Settings | (top level) |
@@ -61,7 +60,7 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Main menu | Arena | Settings > Display |
 | Main menu | Scoreboard | Settings > Display |
 | Main menu | Controls help | Settings > Display |
-| Main menu | Stats box | Settings > Display |
+| Main menu | Shot stats box | Settings > Display |
 | Main menu | Menu background game | Settings > Display |
 | Main menu | Tools | (top level) |
 | Main menu | Export bug log | Tools |
@@ -80,32 +79,32 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause: Quick Game | Shot clock | Game setup |
 | Pause: Quick Game | Fouls | Game setup |
 | Pause: Quick Game | Pause after a make | Game setup |
-| Pause: Quick Game | Opponent's ball | Game setup |
-| Pause: Quick Game | My Player | (top level) |
-| Pause: Quick Game | Player build | My Player |
-| Pause: Quick Game | Overall | My Player |
-| Pause: Quick Game | Shooting | My Player |
-| Pause: Quick Game | Three-pointers | My Player > Shooting |
-| Pause: Quick Game | Mid-range | My Player > Shooting |
-| Pause: Quick Game | Free throws | My Player > Shooting |
-| Pause: Quick Game | Finishing | My Player |
-| Pause: Quick Game | Close shots and layups | My Player > Finishing |
-| Pause: Quick Game | Dunking | My Player > Finishing |
-| Pause: Quick Game | Ball handling | My Player |
-| Pause: Quick Game | Defence | My Player |
-| Pause: Quick Game | Perimeter defence | My Player > Defence |
-| Pause: Quick Game | Block | My Player > Defence |
-| Pause: Quick Game | Rebounding | My Player > Defence |
-| Pause: Quick Game | Physicals | My Player |
-| Pause: Quick Game | Height | My Player > Physicals |
-| Pause: Quick Game | Wingspan | My Player > Physicals |
-| Pause: Quick Game | Weight | My Player > Physicals |
-| Pause: Quick Game | Speed | My Player > Physicals |
-| Pause: Quick Game | Quickness | My Player > Physicals |
-| Pause: Quick Game | Vertical | My Player > Physicals |
-| Pause: Quick Game | Strength | My Player > Physicals |
-| Pause: Quick Game | Stats | (top level) |
+| Pause: Quick Game |  | Game setup |
 | Pause: Quick Game | Live stats | (top level) |
+| Pause: Quick Game | My ratings | (top level) |
+| Pause: Quick Game | Player build | My ratings |
+| Pause: Quick Game | Overall | My ratings |
+| Pause: Quick Game | Shooting | My ratings |
+| Pause: Quick Game | Three-pointers | My ratings > Shooting |
+| Pause: Quick Game | Mid-range | My ratings > Shooting |
+| Pause: Quick Game | Free throws | My ratings > Shooting |
+| Pause: Quick Game | Finishing | My ratings |
+| Pause: Quick Game | Close shots and layups | My ratings > Finishing |
+| Pause: Quick Game | Dunking | My ratings > Finishing |
+| Pause: Quick Game | Ball handling | My ratings |
+| Pause: Quick Game | Defence | My ratings |
+| Pause: Quick Game | Perimeter defence | My ratings > Defence |
+| Pause: Quick Game | Block | My ratings > Defence |
+| Pause: Quick Game | Rebounding | My ratings > Defence |
+| Pause: Quick Game | Physicals | My ratings |
+| Pause: Quick Game | Height | My ratings > Physicals |
+| Pause: Quick Game | Wingspan | My ratings > Physicals |
+| Pause: Quick Game | Weight | My ratings > Physicals |
+| Pause: Quick Game | Speed | My ratings > Physicals |
+| Pause: Quick Game | Quickness | My ratings > Physicals |
+| Pause: Quick Game | Vertical | My ratings > Physicals |
+| Pause: Quick Game | Strength | My ratings > Physicals |
+| Pause: Quick Game | Stats | (top level) |
 | Pause: Quick Game | Settings | (top level) |
 | Pause: Quick Game | Controls and camera | Settings |
 | Pause: Quick Game | Shot mode | Settings > Controls and camera |
@@ -120,41 +119,42 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause: Quick Game | Arena | Settings > Display |
 | Pause: Quick Game | Scoreboard | Settings > Display |
 | Pause: Quick Game | Controls help | Settings > Display |
-| Pause: Quick Game | Stats box | Settings > Display |
+| Pause: Quick Game | Shot stats box | Settings > Display |
 | Pause: Quick Game | Menu background game | Settings > Display |
 | Pause: Quick Game | Export bug log | (top level) |
 | Pause: Quick Game | Quit to main menu | (top level) |
 | Pause: Quick Game | Yes, leave | Quit to main menu |
-| Pause: Quick Game | No, keep playing | Quit to main menu |
+| Pause: Quick Game | No, go back | Quit to main menu |
 | Pause: Practice | Resume | (top level) |
-| Pause: Practice | Teammate | (top level) |
-| Pause: Practice | Defender | (top level) |
-| Pause: Practice | Defender build | (top level) |
-| Pause: Practice | Jumps at shots | (top level) |
 | Pause: Practice | Reset ball | (top level) |
-| Pause: Practice | My Player | (top level) |
-| Pause: Practice | Player build | My Player |
-| Pause: Practice | Overall | My Player |
-| Pause: Practice | Shooting | My Player |
-| Pause: Practice | Three-pointers | My Player > Shooting |
-| Pause: Practice | Mid-range | My Player > Shooting |
-| Pause: Practice | Free throws | My Player > Shooting |
-| Pause: Practice | Finishing | My Player |
-| Pause: Practice | Close shots and layups | My Player > Finishing |
-| Pause: Practice | Dunking | My Player > Finishing |
-| Pause: Practice | Ball handling | My Player |
-| Pause: Practice | Defence | My Player |
-| Pause: Practice | Perimeter defence | My Player > Defence |
-| Pause: Practice | Block | My Player > Defence |
-| Pause: Practice | Rebounding | My Player > Defence |
-| Pause: Practice | Physicals | My Player |
-| Pause: Practice | Height | My Player > Physicals |
-| Pause: Practice | Wingspan | My Player > Physicals |
-| Pause: Practice | Weight | My Player > Physicals |
-| Pause: Practice | Speed | My Player > Physicals |
-| Pause: Practice | Quickness | My Player > Physicals |
-| Pause: Practice | Vertical | My Player > Physicals |
-| Pause: Practice | Strength | My Player > Physicals |
+| Pause: Practice | Practice setup | (top level) |
+| Pause: Practice | Teammate | Practice setup |
+| Pause: Practice | Defender | Practice setup |
+| Pause: Practice | Defender build | Practice setup |
+| Pause: Practice | Jumps at shots | Practice setup |
+| Pause: Practice | My ratings | (top level) |
+| Pause: Practice | Player build | My ratings |
+| Pause: Practice | Overall | My ratings |
+| Pause: Practice | Shooting | My ratings |
+| Pause: Practice | Three-pointers | My ratings > Shooting |
+| Pause: Practice | Mid-range | My ratings > Shooting |
+| Pause: Practice | Free throws | My ratings > Shooting |
+| Pause: Practice | Finishing | My ratings |
+| Pause: Practice | Close shots and layups | My ratings > Finishing |
+| Pause: Practice | Dunking | My ratings > Finishing |
+| Pause: Practice | Ball handling | My ratings |
+| Pause: Practice | Defence | My ratings |
+| Pause: Practice | Perimeter defence | My ratings > Defence |
+| Pause: Practice | Block | My ratings > Defence |
+| Pause: Practice | Rebounding | My ratings > Defence |
+| Pause: Practice | Physicals | My ratings |
+| Pause: Practice | Height | My ratings > Physicals |
+| Pause: Practice | Wingspan | My ratings > Physicals |
+| Pause: Practice | Weight | My ratings > Physicals |
+| Pause: Practice | Speed | My ratings > Physicals |
+| Pause: Practice | Quickness | My ratings > Physicals |
+| Pause: Practice | Vertical | My ratings > Physicals |
+| Pause: Practice | Strength | My ratings > Physicals |
 | Pause: Practice | Stats | (top level) |
 | Pause: Practice | Settings | (top level) |
 | Pause: Practice | Controls and camera | Settings |
@@ -170,15 +170,14 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause: Practice | Arena | Settings > Display |
 | Pause: Practice | Scoreboard | Settings > Display |
 | Pause: Practice | Controls help | Settings > Display |
-| Pause: Practice | Stats box | Settings > Display |
+| Pause: Practice | Shot stats box | Settings > Display |
 | Pause: Practice | Menu background game | Settings > Display |
 | Pause: Practice | Export bug log | (top level) |
 | Pause: Practice | Quit to main menu | (top level) |
 | Pause: Practice | Yes, leave | Quit to main menu |
-| Pause: Practice | No, keep playing | Quit to main menu |
+| Pause: Practice | No, go back | Quit to main menu |
 | Pause: Watch bots | Resume | (top level) |
 | Pause: Watch bots | Watch speed | (top level) |
-| Pause: Watch bots | Live stats | (top level) |
 | Pause: Watch bots | Watch setup | (top level) |
 | Pause: Watch bots | Team size | Watch setup |
 | Pause: Watch bots | Apply and restart | Watch setup |
@@ -190,7 +189,9 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause: Watch bots | Shot clock | Watch setup |
 | Pause: Watch bots | Fouls | Watch setup |
 | Pause: Watch bots | Pause after a make | Watch setup |
-| Pause: Watch bots | Opponent's ball | Watch setup |
+| Pause: Watch bots |  | Watch setup |
+| Pause: Watch bots | Live stats | (top level) |
+| Pause: Watch bots | Stats | (top level) |
 | Pause: Watch bots | Settings | (top level) |
 | Pause: Watch bots | Controls and camera | Settings |
 | Pause: Watch bots | Shot mode | Settings > Controls and camera |
@@ -205,35 +206,37 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause: Watch bots | Arena | Settings > Display |
 | Pause: Watch bots | Scoreboard | Settings > Display |
 | Pause: Watch bots | Controls help | Settings > Display |
-| Pause: Watch bots | Stats box | Settings > Display |
+| Pause: Watch bots | Shot stats box | Settings > Display |
 | Pause: Watch bots | Menu background game | Settings > Display |
 | Pause: Watch bots | Export bug log | (top level) |
-| Pause: Watch bots | Back to main menu | (top level) |
+| Pause: Watch bots | Quit to main menu | (top level) |
+| Pause: Watch bots | Yes, leave | Quit to main menu |
+| Pause: Watch bots | No, go back | Quit to main menu |
 | Pause: online host | Resume | (top level) |
-| Pause: online host | My Player | (top level) |
-| Pause: online host | Player build | My Player |
-| Pause: online host | Overall | My Player |
-| Pause: online host | Shooting | My Player |
-| Pause: online host | Three-pointers | My Player > Shooting |
-| Pause: online host | Mid-range | My Player > Shooting |
-| Pause: online host | Free throws | My Player > Shooting |
-| Pause: online host | Finishing | My Player |
-| Pause: online host | Close shots and layups | My Player > Finishing |
-| Pause: online host | Dunking | My Player > Finishing |
-| Pause: online host | Ball handling | My Player |
-| Pause: online host | Defence | My Player |
-| Pause: online host | Perimeter defence | My Player > Defence |
-| Pause: online host | Block | My Player > Defence |
-| Pause: online host | Rebounding | My Player > Defence |
-| Pause: online host | Physicals | My Player |
-| Pause: online host | Height | My Player > Physicals |
-| Pause: online host | Wingspan | My Player > Physicals |
-| Pause: online host | Weight | My Player > Physicals |
-| Pause: online host | Speed | My Player > Physicals |
-| Pause: online host | Quickness | My Player > Physicals |
-| Pause: online host | Vertical | My Player > Physicals |
-| Pause: online host | Strength | My Player > Physicals |
 | Pause: online host | Live stats | (top level) |
+| Pause: online host | My ratings | (top level) |
+| Pause: online host | Player build | My ratings |
+| Pause: online host | Overall | My ratings |
+| Pause: online host | Shooting | My ratings |
+| Pause: online host | Three-pointers | My ratings > Shooting |
+| Pause: online host | Mid-range | My ratings > Shooting |
+| Pause: online host | Free throws | My ratings > Shooting |
+| Pause: online host | Finishing | My ratings |
+| Pause: online host | Close shots and layups | My ratings > Finishing |
+| Pause: online host | Dunking | My ratings > Finishing |
+| Pause: online host | Ball handling | My ratings |
+| Pause: online host | Defence | My ratings |
+| Pause: online host | Perimeter defence | My ratings > Defence |
+| Pause: online host | Block | My ratings > Defence |
+| Pause: online host | Rebounding | My ratings > Defence |
+| Pause: online host | Physicals | My ratings |
+| Pause: online host | Height | My ratings > Physicals |
+| Pause: online host | Wingspan | My ratings > Physicals |
+| Pause: online host | Weight | My ratings > Physicals |
+| Pause: online host | Speed | My ratings > Physicals |
+| Pause: online host | Quickness | My ratings > Physicals |
+| Pause: online host | Vertical | My ratings > Physicals |
+| Pause: online host | Strength | My ratings > Physicals |
 | Pause: online host | Settings | (top level) |
 | Pause: online host | Controls and camera | Settings |
 | Pause: online host | Shot mode | Settings > Controls and camera |
@@ -248,12 +251,12 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause: online host | Arena | Settings > Display |
 | Pause: online host | Scoreboard | Settings > Display |
 | Pause: online host | Controls help | Settings > Display |
-| Pause: online host | Stats box | Settings > Display |
+| Pause: online host | Shot stats box | Settings > Display |
 | Pause: online host | Menu background game | Settings > Display |
 | Pause: online host | Export bug log | (top level) |
 | Pause: online host | Leave game | (top level) |
 | Pause: online host | Yes, leave | Leave game |
-| Pause: online host | No, keep playing | Leave game |
+| Pause: online host | No, go back | Leave game |
 | Pause: online guest | Settings | (top level) |
 | Pause: online guest | Controls and camera | Settings |
 | Pause: online guest | Shot mode | Settings > Controls and camera |
@@ -268,12 +271,12 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause: online guest | Arena | Settings > Display |
 | Pause: online guest | Scoreboard | Settings > Display |
 | Pause: online guest | Controls help | Settings > Display |
-| Pause: online guest | Stats box | Settings > Display |
+| Pause: online guest | Shot stats box | Settings > Display |
 | Pause: online guest | Menu background game | Settings > Display |
 | Pause: online guest | Export bug log | (top level) |
 | Pause: online guest | Leave game | (top level) |
 | Pause: online guest | Yes, leave | Leave game |
-| Pause: online guest | No, keep playing | Leave game |
+| Pause: online guest | No, go back | Leave game |
 
 ## Every control
 
@@ -289,8 +292,7 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Main menu | Multiplayer > Host a game > Team size | selector (2 values) |
 | Main menu | Multiplayer > Host a game > Who can find it | selector (2 values) |
 | Main menu | Multiplayer > Host a game > Open the lobby | button |
-| Main menu | Multiplayer > Browse games | button |
-| Main menu | Multiplayer > Join with a code | button |
+| Main menu | Multiplayer > Join a game | button |
 | Main menu | My player | button |
 | Main menu | Stats | button |
 | Main menu | Settings | sub-menu |
@@ -307,7 +309,7 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Main menu | Settings > Display > Arena | selector (2 values) |
 | Main menu | Settings > Display > Scoreboard | selector (2 values) |
 | Main menu | Settings > Display > Controls help | selector (2 values) |
-| Main menu | Settings > Display > Stats box | selector (2 values) |
+| Main menu | Settings > Display > Shot stats box | selector (2 values) |
 | Main menu | Settings > Display > Menu background game | selector (2 values) |
 | Main menu | Tools | sub-menu |
 | Main menu | Tools > Export bug log | button |
@@ -317,31 +319,31 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause menu (quick) | Resume | button |
 | Pause menu (quick) | Restart game | button |
 | Pause menu (quick) | Game setup | screen |
-| Pause menu (quick) | My Player | sub-menu |
-| Pause menu (quick) | My Player > Player build | selector (5 values) |
-| Pause menu (quick) | My Player > Overall | read-out |
-| Pause menu (quick) | My Player > Shooting | sub-menu |
-| Pause menu (quick) | My Player > Shooting > Three-pointers | slider |
-| Pause menu (quick) | My Player > Shooting > Mid-range | slider |
-| Pause menu (quick) | My Player > Shooting > Free throws | slider |
-| Pause menu (quick) | My Player > Finishing | sub-menu |
-| Pause menu (quick) | My Player > Finishing > Close shots and layups | slider |
-| Pause menu (quick) | My Player > Finishing > Dunking | slider |
-| Pause menu (quick) | My Player > Ball handling | slider |
-| Pause menu (quick) | My Player > Defence | sub-menu |
-| Pause menu (quick) | My Player > Defence > Perimeter defence | slider |
-| Pause menu (quick) | My Player > Defence > Block | slider |
-| Pause menu (quick) | My Player > Defence > Rebounding | slider |
-| Pause menu (quick) | My Player > Physicals | sub-menu |
-| Pause menu (quick) | My Player > Physicals > Height | slider |
-| Pause menu (quick) | My Player > Physicals > Wingspan | slider |
-| Pause menu (quick) | My Player > Physicals > Weight | slider |
-| Pause menu (quick) | My Player > Physicals > Speed | slider |
-| Pause menu (quick) | My Player > Physicals > Quickness | slider |
-| Pause menu (quick) | My Player > Physicals > Vertical | slider |
-| Pause menu (quick) | My Player > Physicals > Strength | slider |
-| Pause menu (quick) | Stats | button |
 | Pause menu (quick) | Live stats | selector (3 values) |
+| Pause menu (quick) | My ratings | sub-menu |
+| Pause menu (quick) | My ratings > Player build | selector (5 values) |
+| Pause menu (quick) | My ratings > Overall | read-out |
+| Pause menu (quick) | My ratings > Shooting | sub-menu |
+| Pause menu (quick) | My ratings > Shooting > Three-pointers | slider |
+| Pause menu (quick) | My ratings > Shooting > Mid-range | slider |
+| Pause menu (quick) | My ratings > Shooting > Free throws | slider |
+| Pause menu (quick) | My ratings > Finishing | sub-menu |
+| Pause menu (quick) | My ratings > Finishing > Close shots and layups | slider |
+| Pause menu (quick) | My ratings > Finishing > Dunking | slider |
+| Pause menu (quick) | My ratings > Ball handling | slider |
+| Pause menu (quick) | My ratings > Defence | sub-menu |
+| Pause menu (quick) | My ratings > Defence > Perimeter defence | slider |
+| Pause menu (quick) | My ratings > Defence > Block | slider |
+| Pause menu (quick) | My ratings > Defence > Rebounding | slider |
+| Pause menu (quick) | My ratings > Physicals | sub-menu |
+| Pause menu (quick) | My ratings > Physicals > Height | slider |
+| Pause menu (quick) | My ratings > Physicals > Wingspan | slider |
+| Pause menu (quick) | My ratings > Physicals > Weight | slider |
+| Pause menu (quick) | My ratings > Physicals > Speed | slider |
+| Pause menu (quick) | My ratings > Physicals > Quickness | slider |
+| Pause menu (quick) | My ratings > Physicals > Vertical | slider |
+| Pause menu (quick) | My ratings > Physicals > Strength | slider |
+| Pause menu (quick) | Stats | button |
 | Pause menu (quick) | Settings | sub-menu |
 | Pause menu (quick) | Settings > Controls and camera | sub-menu |
 | Pause menu (quick) | Settings > Controls and camera > Shot mode | selector (2 values) |
@@ -356,41 +358,42 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause menu (quick) | Settings > Display > Arena | selector (2 values) |
 | Pause menu (quick) | Settings > Display > Scoreboard | selector (2 values) |
 | Pause menu (quick) | Settings > Display > Controls help | selector (2 values) |
-| Pause menu (quick) | Settings > Display > Stats box | selector (2 values) |
+| Pause menu (quick) | Settings > Display > Shot stats box | selector (2 values) |
 | Pause menu (quick) | Settings > Display > Menu background game | selector (2 values) |
 | Pause menu (quick) | Export bug log | button |
 | Pause menu (quick) | Quit to main menu | sub-menu |
 | Pause menu (quick) | Quit to main menu > Yes, leave | button |
-| Pause menu (quick) | Quit to main menu > No, keep playing | button |
+| Pause menu (quick) | Quit to main menu > No, go back | button |
 | Pause menu (practice) | Resume | button |
-| Pause menu (practice) | Teammate | selector (2 values) |
-| Pause menu (practice) | Defender | selector (2 values) |
-| Pause menu (practice) | Defender build | selector (4 values) |
-| Pause menu (practice) | Jumps at shots | selector (3 values) |
 | Pause menu (practice) | Reset ball | button |
-| Pause menu (practice) | My Player | sub-menu |
-| Pause menu (practice) | My Player > Player build | selector (5 values) |
-| Pause menu (practice) | My Player > Overall | read-out |
-| Pause menu (practice) | My Player > Shooting | sub-menu |
-| Pause menu (practice) | My Player > Shooting > Three-pointers | slider |
-| Pause menu (practice) | My Player > Shooting > Mid-range | slider |
-| Pause menu (practice) | My Player > Shooting > Free throws | slider |
-| Pause menu (practice) | My Player > Finishing | sub-menu |
-| Pause menu (practice) | My Player > Finishing > Close shots and layups | slider |
-| Pause menu (practice) | My Player > Finishing > Dunking | slider |
-| Pause menu (practice) | My Player > Ball handling | slider |
-| Pause menu (practice) | My Player > Defence | sub-menu |
-| Pause menu (practice) | My Player > Defence > Perimeter defence | slider |
-| Pause menu (practice) | My Player > Defence > Block | slider |
-| Pause menu (practice) | My Player > Defence > Rebounding | slider |
-| Pause menu (practice) | My Player > Physicals | sub-menu |
-| Pause menu (practice) | My Player > Physicals > Height | slider |
-| Pause menu (practice) | My Player > Physicals > Wingspan | slider |
-| Pause menu (practice) | My Player > Physicals > Weight | slider |
-| Pause menu (practice) | My Player > Physicals > Speed | slider |
-| Pause menu (practice) | My Player > Physicals > Quickness | slider |
-| Pause menu (practice) | My Player > Physicals > Vertical | slider |
-| Pause menu (practice) | My Player > Physicals > Strength | slider |
+| Pause menu (practice) | Practice setup | sub-menu |
+| Pause menu (practice) | Practice setup > Teammate | selector (2 values) |
+| Pause menu (practice) | Practice setup > Defender | selector (2 values) |
+| Pause menu (practice) | Practice setup > Defender build | selector (4 values) |
+| Pause menu (practice) | Practice setup > Jumps at shots | selector (3 values) |
+| Pause menu (practice) | My ratings | sub-menu |
+| Pause menu (practice) | My ratings > Player build | selector (5 values) |
+| Pause menu (practice) | My ratings > Overall | read-out |
+| Pause menu (practice) | My ratings > Shooting | sub-menu |
+| Pause menu (practice) | My ratings > Shooting > Three-pointers | slider |
+| Pause menu (practice) | My ratings > Shooting > Mid-range | slider |
+| Pause menu (practice) | My ratings > Shooting > Free throws | slider |
+| Pause menu (practice) | My ratings > Finishing | sub-menu |
+| Pause menu (practice) | My ratings > Finishing > Close shots and layups | slider |
+| Pause menu (practice) | My ratings > Finishing > Dunking | slider |
+| Pause menu (practice) | My ratings > Ball handling | slider |
+| Pause menu (practice) | My ratings > Defence | sub-menu |
+| Pause menu (practice) | My ratings > Defence > Perimeter defence | slider |
+| Pause menu (practice) | My ratings > Defence > Block | slider |
+| Pause menu (practice) | My ratings > Defence > Rebounding | slider |
+| Pause menu (practice) | My ratings > Physicals | sub-menu |
+| Pause menu (practice) | My ratings > Physicals > Height | slider |
+| Pause menu (practice) | My ratings > Physicals > Wingspan | slider |
+| Pause menu (practice) | My ratings > Physicals > Weight | slider |
+| Pause menu (practice) | My ratings > Physicals > Speed | slider |
+| Pause menu (practice) | My ratings > Physicals > Quickness | slider |
+| Pause menu (practice) | My ratings > Physicals > Vertical | slider |
+| Pause menu (practice) | My ratings > Physicals > Strength | slider |
 | Pause menu (practice) | Stats | button |
 | Pause menu (practice) | Settings | sub-menu |
 | Pause menu (practice) | Settings > Controls and camera | sub-menu |
@@ -406,16 +409,17 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause menu (practice) | Settings > Display > Arena | selector (2 values) |
 | Pause menu (practice) | Settings > Display > Scoreboard | selector (2 values) |
 | Pause menu (practice) | Settings > Display > Controls help | selector (2 values) |
-| Pause menu (practice) | Settings > Display > Stats box | selector (2 values) |
+| Pause menu (practice) | Settings > Display > Shot stats box | selector (2 values) |
 | Pause menu (practice) | Settings > Display > Menu background game | selector (2 values) |
 | Pause menu (practice) | Export bug log | button |
 | Pause menu (practice) | Quit to main menu | sub-menu |
 | Pause menu (practice) | Quit to main menu > Yes, leave | button |
-| Pause menu (practice) | Quit to main menu > No, keep playing | button |
+| Pause menu (practice) | Quit to main menu > No, go back | button |
 | Pause menu (watch) | Resume | button |
 | Pause menu (watch) | Watch speed | selector (3 values) |
-| Pause menu (watch) | Live stats | selector (3 values) |
 | Pause menu (watch) | Watch setup | screen |
+| Pause menu (watch) | Live stats | selector (3 values) |
+| Pause menu (watch) | Stats | button |
 | Pause menu (watch) | Settings | sub-menu |
 | Pause menu (watch) | Settings > Controls and camera | sub-menu |
 | Pause menu (watch) | Settings > Controls and camera > Shot mode | selector (2 values) |
@@ -430,35 +434,37 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause menu (watch) | Settings > Display > Arena | selector (2 values) |
 | Pause menu (watch) | Settings > Display > Scoreboard | selector (2 values) |
 | Pause menu (watch) | Settings > Display > Controls help | selector (2 values) |
-| Pause menu (watch) | Settings > Display > Stats box | selector (2 values) |
+| Pause menu (watch) | Settings > Display > Shot stats box | selector (2 values) |
 | Pause menu (watch) | Settings > Display > Menu background game | selector (2 values) |
 | Pause menu (watch) | Export bug log | button |
-| Pause menu (watch) | Back to main menu | button |
+| Pause menu (watch) | Quit to main menu | sub-menu |
+| Pause menu (watch) | Quit to main menu > Yes, leave | button |
+| Pause menu (watch) | Quit to main menu > No, go back | button |
 | Pause menu (host) | Resume | button |
-| Pause menu (host) | My Player | sub-menu |
-| Pause menu (host) | My Player > Player build | selector (5 values) |
-| Pause menu (host) | My Player > Overall | read-out |
-| Pause menu (host) | My Player > Shooting | sub-menu |
-| Pause menu (host) | My Player > Shooting > Three-pointers | slider |
-| Pause menu (host) | My Player > Shooting > Mid-range | slider |
-| Pause menu (host) | My Player > Shooting > Free throws | slider |
-| Pause menu (host) | My Player > Finishing | sub-menu |
-| Pause menu (host) | My Player > Finishing > Close shots and layups | slider |
-| Pause menu (host) | My Player > Finishing > Dunking | slider |
-| Pause menu (host) | My Player > Ball handling | slider |
-| Pause menu (host) | My Player > Defence | sub-menu |
-| Pause menu (host) | My Player > Defence > Perimeter defence | slider |
-| Pause menu (host) | My Player > Defence > Block | slider |
-| Pause menu (host) | My Player > Defence > Rebounding | slider |
-| Pause menu (host) | My Player > Physicals | sub-menu |
-| Pause menu (host) | My Player > Physicals > Height | slider |
-| Pause menu (host) | My Player > Physicals > Wingspan | slider |
-| Pause menu (host) | My Player > Physicals > Weight | slider |
-| Pause menu (host) | My Player > Physicals > Speed | slider |
-| Pause menu (host) | My Player > Physicals > Quickness | slider |
-| Pause menu (host) | My Player > Physicals > Vertical | slider |
-| Pause menu (host) | My Player > Physicals > Strength | slider |
 | Pause menu (host) | Live stats | selector (3 values) |
+| Pause menu (host) | My ratings | sub-menu |
+| Pause menu (host) | My ratings > Player build | selector (5 values) |
+| Pause menu (host) | My ratings > Overall | read-out |
+| Pause menu (host) | My ratings > Shooting | sub-menu |
+| Pause menu (host) | My ratings > Shooting > Three-pointers | slider |
+| Pause menu (host) | My ratings > Shooting > Mid-range | slider |
+| Pause menu (host) | My ratings > Shooting > Free throws | slider |
+| Pause menu (host) | My ratings > Finishing | sub-menu |
+| Pause menu (host) | My ratings > Finishing > Close shots and layups | slider |
+| Pause menu (host) | My ratings > Finishing > Dunking | slider |
+| Pause menu (host) | My ratings > Ball handling | slider |
+| Pause menu (host) | My ratings > Defence | sub-menu |
+| Pause menu (host) | My ratings > Defence > Perimeter defence | slider |
+| Pause menu (host) | My ratings > Defence > Block | slider |
+| Pause menu (host) | My ratings > Defence > Rebounding | slider |
+| Pause menu (host) | My ratings > Physicals | sub-menu |
+| Pause menu (host) | My ratings > Physicals > Height | slider |
+| Pause menu (host) | My ratings > Physicals > Wingspan | slider |
+| Pause menu (host) | My ratings > Physicals > Weight | slider |
+| Pause menu (host) | My ratings > Physicals > Speed | slider |
+| Pause menu (host) | My ratings > Physicals > Quickness | slider |
+| Pause menu (host) | My ratings > Physicals > Vertical | slider |
+| Pause menu (host) | My ratings > Physicals > Strength | slider |
 | Pause menu (host) | Settings | sub-menu |
 | Pause menu (host) | Settings > Controls and camera | sub-menu |
 | Pause menu (host) | Settings > Controls and camera > Shot mode | selector (2 values) |
@@ -473,12 +479,12 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause menu (host) | Settings > Display > Arena | selector (2 values) |
 | Pause menu (host) | Settings > Display > Scoreboard | selector (2 values) |
 | Pause menu (host) | Settings > Display > Controls help | selector (2 values) |
-| Pause menu (host) | Settings > Display > Stats box | selector (2 values) |
+| Pause menu (host) | Settings > Display > Shot stats box | selector (2 values) |
 | Pause menu (host) | Settings > Display > Menu background game | selector (2 values) |
 | Pause menu (host) | Export bug log | button |
 | Pause menu (host) | Leave game | sub-menu |
 | Pause menu (host) | Leave game > Yes, leave | button |
-| Pause menu (host) | Leave game > No, keep playing | button |
+| Pause menu (host) | Leave game > No, go back | button |
 | Pause menu (guest) | Settings | sub-menu |
 | Pause menu (guest) | Settings > Controls and camera | sub-menu |
 | Pause menu (guest) | Settings > Controls and camera > Shot mode | selector (2 values) |
@@ -493,15 +499,15 @@ Exceptions, on purpose: the bot and player seats are seats, not selectors (Cross
 | Pause menu (guest) | Settings > Display > Arena | selector (2 values) |
 | Pause menu (guest) | Settings > Display > Scoreboard | selector (2 values) |
 | Pause menu (guest) | Settings > Display > Controls help | selector (2 values) |
-| Pause menu (guest) | Settings > Display > Stats box | selector (2 values) |
+| Pause menu (guest) | Settings > Display > Shot stats box | selector (2 values) |
 | Pause menu (guest) | Settings > Display > Menu background game | selector (2 values) |
 | Pause menu (guest) | Export bug log | button |
 | Pause menu (guest) | Leave game | sub-menu |
 | Pause menu (guest) | Leave game > Yes, leave | button |
-| Pause menu (guest) | Leave game > No, keep playing | button |
+| Pause menu (guest) | Leave game > No, go back | button |
 | Rules screen | Court | selector (2 values) |
 | Rules screen | Game length | slider |
 | Rules screen | Shot clock | slider |
 | Rules screen | Fouls | selector (2 values) |
 | Rules screen | Pause after a make | slider |
-| Rules screen | Opponent's ball | selector (2 values) |
+| Rules screen |  | other |

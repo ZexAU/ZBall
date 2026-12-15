@@ -310,11 +310,13 @@ menu only), Practice items (Reset ball) move to the Practice pause menu.
 
 | Context | Rows (in order) |
 |---|---|
-| **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · My Player › · Stats › · Live stats · Settings › · Export bug log · Quit to main menu (confirm: "Leave this game?") |
-| **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · My Player › · Stats › · Settings › · Export bug log · Quit to main menu |
-| **Watch Bots** (including a stepped-into background game) | Resume · Watch speed · Live stats · Watch setup › (Team size, seats, Rules; Apply and restart) · Settings › · Export bug log · Back to main menu (the game keeps running behind it) |
-| **Online, host** | Resume (starts the countdown, §7.11) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Live stats · Settings › · Export bug log · Leave game |
-| **Online, guest** | Settings › · Export bug log · Leave game (no Resume: the host resumes for everyone). A guest has no pause button: the host's pause opens this menu for them (§7.11). (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
+| **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · Live stats · My ratings › · Stats › · Settings › · Export bug log · Quit to main menu (confirm) |
+| **Practice** | Resume · Reset ball · Practice setup › (Your side: Teammate; Their side: Defender, Defender build, Jumps at shots; all live) · My ratings › · Stats › · Settings › · Export bug log · Quit to main menu (confirm) |
+| **Watch Bots** (including a stepped-into background game) | Resume · Watch speed · Watch setup › (Team size, seats, Rules; Apply and restart) · Live stats · Stats › · Settings › · Export bug log · Quit to main menu (confirm; the game keeps running behind the main menu, §7.0) |
+| **Online, host** | Resume (starts the countdown, §7.11) · Live stats · My ratings › · Settings › · Export bug log · Leave game (confirm). (Back to lobby and Lobby / players wait for the lobby; no Stats page over a live online game.) |
+| **Online, guest** | Settings › · Export bug log · Leave game (no Resume: the host resumes for everyone). A guest has no pause button: the host's pause opens this menu for them (§7.11). |
+
+**One skeleton (CJ left the call to the spec, 16 Dec; built in T33):** Resume · the mode's actions · the mode's one setup sub-screen · Live stats · My ratings · Stats · Settings · Export bug log · the one exit. A mode lacking a row omits it; the order never changes. The header names the mode (Quick game, Practice, Watch bots, Online game). Every row has a description. The exit is always a row that opens "Leave this game?" with **Yes, leave** and **No, go back** (back one screen, like Circle). The pause's rating editor is **My ratings**; **My player** is the gallery under the main menu. Practice has no Live stats (no game to scout); the online menus have no Stats page.
 
 Pause-menu rule (M4): anything that changes team size, slots or rules needs a restart, so it lives behind **Game setup**
 with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose.
@@ -507,7 +509,7 @@ spatial on the side-select screens, the first press from a new pad only wakes it
 | **F. Overlay panels** (not menus, but they hold options) | Tuning panel (H, lil-gui), Play online panel, controls help, "Move your token" banner |
 Contact sheets: sheet 1 (main, Play, Multiplayer), 2 (pause quick, practice), 3 (pause watch, host, guest), 4 (E and F).
 
-### 14.3 What does not match (findings)
+### 14.3 What did not match (findings; all 13 fixed in T33, 16 Dec; the rule each fix follows is in 14.6)
 1. **Practice pause is layout A with ten rows, five of them live game settings** (Teammate, Defender, Defender build, Jumps at shots) mixed with actions and links. Quick has Game setup, Watch has Watch setup; Practice has no setup screen, so its setup is loose in the root. (CJ's complaint.)
 2. **Row order differs in every pause menu.** Live stats sits after Stats in Quick, before Watch setup in Watch, after My Player in Host; Reset ball sits between settings in Practice. There is no rule for what comes first.
 3. **"My player" and "My Player" are two different things.** Main menu: the gallery of players (layout E). Pause: the rating editor for the current player (layout C). Same word, different screen, different capitalisation.
@@ -560,6 +562,16 @@ tune them. A player-facing option must have its home in the menus above; the pan
 - **My Player (pause), gallery, Stats, Lobby, Animations:** keep their own pages; rename so the pause's rating editor and the gallery differ (proposal: pause "My ratings").
 - **Do not change in the rebuild:** controller rules (14.1), "one place per context" (10.2), the guest lockout, no hotkey bar (M10), and row width (CJ: full-width setting rows look bad, a later UX pass; do not make it worse).
 
+### 14.6 The rules the rebuild follows (T33)
+- **A chevron `›` means "opens another screen or page"** (a list, a setup screen, a confirm, Stats, the gallery). A row that does something now has none (Practice, Open the lobby, Play again, Resume). A summary may sit left of the chevron (`Half court ›`).
+- **One exit:** a last row opening "Leave this game?" (Yes, leave / No, go back) in every pause menu and in Tools > Animations' "This ends the current game.".
+- **One scale:** pause and main sub-screens both use 19 px rows, 38 px high; section headers and breadcrumbs are 14 px everywhere. Only the main menu's root is larger.
+- **Every screen has a heading:** list screens a breadcrumb, setup screens (layout D) a heading line (`GAME SETUP`), the pause header names the mode.
+- **Names:** one word, one thing: My ratings (pause), My player (gallery), Stats (dashboard), Live stats (panel), Shot stats box (the on-screen box under Settings > Display).
+- **One list of games:** Multiplayer > Join a game opens the lobby list, which has the room-code box.
+- **The controls help is hidden while a menu, the lobby or the animation viewer is open.**
+- **No dead rows:** `MENU_ROWS` holds only rows a screen uses; `npm run check:menu` fails on a pause menu that breaks the skeleton or the exit pattern.
+
 ## Change log
 - 2026-12-16 (stocktake, no code change): section 14 added: design language, layouts, findings, home map, keep and change per menu. Request: CJ, 16 Dec. `tools/menu-sheet.js` and `tools/menu-sheet.py` draw the screens.
 - 2026-12-14 (build, PR 5): online pause built as 7.11 says (host pauses everyone, guest menu Settings and Leave, 2 s countdown in the snapshot as `ps` and `ra`). The lobby rows of the host pause menu (Back to lobby, Lobby / players) wait for the lobby.
@@ -568,3 +580,4 @@ tune them. A player-facing option must have its home in the menus above; the pan
 - 2026-12-14 (CJ): style rule M10: no footer legend, no Back row, no redundant headers.
 - 2026-12-14 (later): Watch Bots moved out of Play into its own entry; background bot game behind the main menu with a Watch live shortcut (§7.0, M9, R11, audit #21, Q9).
 - 2026-12-14: first draft (audit, research, model, screens, validity matrix).
+- 2026-12-16 (build, T33): every finding of 14.3 fixed; pause skeleton, Practice setup, My ratings, one exit, chevron rule, one type scale, Join a game, dead rows removed, help hidden behind menus.

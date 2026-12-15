@@ -105,6 +105,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | Level toggle in place with L1/R1; every human starts in the centre and can seat on either side; local multiplayer on one PC is parked. [CJ] | `docs/menu-spec-play.md` section 10, 14 Dec |
 | Q1 answered: neither one page nor four steps; the Play flow follows `menu-spec-play.md`. [CJ] | `docs/menu-spec.md` Q1 |
 | Online pause: the host's pause pauses everyone; guests browse their menu; a 2-second countdown on unpause. [CJ] | `docs/menu-spec.md` 7.11, 14 Dec |
+| Menu rebuild (CJ, 16 Dec): the spec call is Claude's ("I'll let you spec it"), menu fixes come one at a time and every request is tracked on a QA list. Pause menus share one skeleton; the pause rating editor is "My ratings" and "My player" is the gallery; a chevron means "opens another screen". [CJ] | `docs/menu-spec.md` 7.9, 14.6; T33 |
 | My Player is a gallery of players side by side, outside Play; name-list view for long rosters is backlog. [CJ] | `docs/menu-spec-players.md`, 14 Dec |
 | Guest lockout: a guest has no tuning panel, game menu, mouse throws or admin keys; only the host changes settings. Online options exist only in multiplayer. | `CLAUDE.md` modes |
 | CJ plays mostly on PC with a controller (PlayStation pad names; keyboard keys are admin and test tools), sometimes on mobile. [CJ] | `CLAUDE.md` header |

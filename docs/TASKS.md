@@ -660,3 +660,17 @@ Pass lines:
 4. CJ has the contact sheets and the section before any menu is changed.
 Results: -
 CJ's game: nothing changes in the game; read section 14 of the menu spec and the contact sheets.
+
+
+## T33: Rebuild every menu to the stocktake (spec section 14)
+Label: Blocking (UI, CJ: menu requests keep getting missed)        Status: started        Opened: 16 Dec 2026
+Why: CJ, 16 Dec: "the menu pass was essentially not even done. in the practice mode this is what we have. just a line of options, no cohesiveness with the other menus"; "no, do EVERY menu"; "I'll let you spec it".
+Spec: The 13 findings of menu-spec 14.3, by the rules in 14.6 and the pause skeleton in 7.9. Menu structure and wording only: no game logic, sliders, defaults or controller rules change.
+Pass lines:
+1. `npm run check` passes, including the pause-skeleton and exit-pattern checks in `check:menu`.
+2. Every pause menu follows the skeleton, with a mode-named header and a description on every row.
+3. Practice setup is its own sub-screen holding Teammate, Defender, Defender build and Jumps at shots; none is on the Practice root.
+4. A screenshot of every changed screen, and a QA list of all 13 findings plus CJ's earlier menu asks, each marked fixed.
+Results: -
+CJ's game: open the pause menu in Practice, Quick Game, Watch and online: the same order everywhere, Practice's setup behind Practice setup.
+
