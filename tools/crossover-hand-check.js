@@ -53,6 +53,10 @@ const REF = JSON.parse(fs.readFileSync(ROOT + '/data/reference/dribble-crossover
         for (const sd of ['L', 'R']) for (const [p, q] of [[J('elbow' + sd), J('wrist' + sd)], [J('wrist' + sd), palmOf(sd)]]) {
           hit = Math.max(hit, P.ballRadius - 0.03 - segD(p, q, bc), torR - segSeg(p, q, J('pelvis'), J('chest')));
         }
+        { const kb = skelBuild(P.plHeight, P.plWingspan), armLen = kb.upper + kb.fore + kb.hand * 0.5, sh = sd => J('sh' + sd);   // every frame of the run, both arms: the drawn palm and the point the hand is sent to stay within the arm's length of its own shoulder
+          for (const sd of ['L', 'R']) rec.reachDrawn = Math.max(rec.reachDrawn || -9, d3(sh(sd), palmOf(sd)) - armLen);
+          const tg = []; if (ctl.state === 'dribble') { if (ctl.recv) tg.push([ctl.recv.hand > 0 ? 'R' : 'L', ctl.recv.p]); tg.push([skelMarkerSide(playerBody.translation().x, playerBody.translation().z, pl.yaw, handMesh.position, stance.hand), handMesh.position]); }
+          for (const [sd, q] of tg) rec.reachTarget = Math.max(rec.reachTarget || -9, d3(sh(sd), q) - armLen); }
         rec.fr0 = rec.fr0 || []; rec.fr0.push({ st: prevRel ? d3(relPalm, prevRel) : 0, hit, m: !!m, ph: m ? m.phase : null }); prevRel = relPalm; rec.nTotal = (rec.nTotal || 0) + 1;
         if (m && m.phase === 'cross') {
           const pp = playerBody.translation();
@@ -85,13 +89,14 @@ const REF = JSON.parse(fs.readFileSync(ROOT + '/data/reference/dribble-crossover
   const mm = (s, k, sc = 100, d = 0) => (Math.min(...s.map(r => r[k])) * sc).toFixed(d) + '..' + (Math.max(...s.map(r => r[k])) * sc).toFixed(d);
   for (const h of HEIGHTS) for (const mode of ['stand', 'move']) {
     const s = ok.filter(r => r.h === h && r.mode === mode); if (!s.length) continue;
-    console.log(h.toFixed(2) + ' m ' + mode.padEnd(5) + ' n=' + String(s.length).padStart(2) + '  hang push/bounce ' + mm(s, 'hangPush') + '/' + mm(s, 'hangBounce') + ' cm below shoulder, ' + mm(s, 'dPush') + '/' + mm(s, 'dBounce') + ' cm from the contact palm  lead ' + mm(s, 'leadMs', 1) + ' ms  contact palm-ball ' + mm(s, 'contactD') + ' cm, angle ' + mm(s, 'contactAng', 1) + ' deg (palm from shoulder fwd/out/up ' + mm(s, 'cFwd') + '/' + mm(s, 'cOut') + '/' + mm(s, 'cUp') + ' cm), surface gap ' + mm(s, 'contactGap') + ' cm  max step/frame ' + mm(s, 'maxStep') + ' (call frame ' + mm(s, 'callStep') + ')  deepest hit ' + f(Math.max(...s.map(r => r.maxHit))) + ' cm');
+    console.log(h.toFixed(2) + ' m ' + mode.padEnd(5) + ' n=' + String(s.length).padStart(2) + '  hang push/bounce ' + mm(s, 'hangPush') + '/' + mm(s, 'hangBounce') + ' cm below shoulder, ' + mm(s, 'dPush') + '/' + mm(s, 'dBounce') + ' cm from the contact palm  lead ' + mm(s, 'leadMs', 1) + ' ms  contact palm-ball ' + mm(s, 'contactD') + ' cm, angle ' + mm(s, 'contactAng', 1) + ' deg (palm from shoulder fwd/out/up ' + mm(s, 'cFwd') + '/' + mm(s, 'cOut') + '/' + mm(s, 'cUp') + ' cm), surface gap ' + mm(s, 'contactGap') + ' cm  arm reach (excess over arm length, drawn palm/target) ' + mm(s, 'reachDrawn', 100, 1) + '/' + mm(s, 'reachTarget', 100, 1) + ' cm  max step/frame ' + mm(s, 'maxStep') + ' (call frame ' + mm(s, 'callStep') + ')  deepest hit ' + f(Math.max(...s.map(r => r.maxHit))) + ' cm');
     for (const r of s) {
       if (r.maxHit > 0) fails.push(h + ' m ' + mode + ' a forearm or hand goes ' + f(r.maxHit) + ' cm into the ball or torso');
       if (r.contactD < 0.15 || r.contactD > 0.18) fails.push(h + ' m ' + mode + ' palm to ball centre ' + f(r.contactD) + ' cm at contact (reference 15 to 18)');
       if (r.contactAng < -58 || r.contactAng > -16) fails.push(h + ' m ' + mode + ' palm angle ' + r.contactAng.toFixed(0) + ' deg at contact (reference -58 to -16)');
       if (r.leadMs > 150) fails.push(h + ' m ' + mode + ' palm within 10 cm of its catch point ' + r.leadMs.toFixed(0) + ' ms before contact (reference 50 to 83, limit 150)');
       if (r.hangPush > -0.40 * h / 1.77 || r.hangBounce > -0.40 * h / 1.77) fails.push(h + ' m ' + mode + ' the receiving palm is only ' + f(-Math.max(r.hangPush, r.hangBounce)) + ' cm below its shoulder at the push or bounce (reference 51 to 54 on 1.77 m)');
+      if (r.reachDrawn > 0.001 || r.reachTarget > 0.001) fails.push(h + ' m ' + mode + ' the hand reaches ' + f(Math.max(r.reachDrawn, r.reachTarget)) + ' cm past the length of its arm (drawn palm ' + f(r.reachDrawn) + ', target ' + f(r.reachTarget) + ')');
       if (r.maxStep > REF.stepMax * h / REF.subjectHeight) fails.push(h + ' m ' + mode + ' palm moved ' + f(r.maxStep) + ' cm in one frame (max ' + f(REF.stepMax * h / REF.subjectHeight) + ')');
     }
   }

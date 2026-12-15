@@ -159,6 +159,19 @@ Results (builder):
 Verdict (checker, fresh context, head aff679a): 1 Done (own measurement reproduces 0.0519 m/frame body frame, 0.0545 world; loader checked by free fall 9.57 m/s2; window choice moves it 0.0455 to 0.0519; layups would give 0.0695 and are rightly excluded). 2 Done (stepMax 0.052, scaled by h/1.77: 5.1, 5.7, 6.3 cm). 3 Done (no check code changed; 60 of 60 pass, max step 2 to 4 cm; with the old motion the same check fails 60 of 60 at 6 to 9 cm; motion changes fix real causes). 4 Nothing blocks the merge. Noted: a committed .pyc (removed), a stale comment (fixed), and nothing now checks the approach target against arm length.
 CJ's game: -
 
+## T1e: The hand never reaches past its arm [Backlog]
+
+Why: T1c checker note, 15 Dec: with the arm cap gone from the approach target nothing checks the palm target against arm length. Coordinator, 15 Dec: an arm can't be longer than the arm; a physical fact, not a tuning value.
+Spec: a check that the shoulder-to-palm distance never exceeds the build's arm length (from the skeleton, scaled by height and wingspan) in any frame of the 60 live crossovers and of normal dribbling, for the drawn palm and for the point the hand is sent to. If anything exceeds it, fix the target that is out of reach, not the check.
+Pass lines:
+1. The check exists, is sensitive (fails when the arm is made shorter), and measures every frame of the run, both arms, drawn palm and target.
+2. 60 of 60 live crossovers (and the normal dribbling around them): no excess; the numbers are reported.
+3. No other check changed.
+4. A fresh checker writes Done or Not done per line.
+Results (builder): `tools/crossover-hand-check.js` now measures, every frame of each run (about 1 s of normal dribble, the crossover, 1.4 s after; standing and moving; both hands), both arms' shoulder-to-palm distance and the distance from the shoulder to the point the hand is sent to (`ctl.recv.p` and the marker), against `upper + fore + hand/2` from `skelBuild(height, wingspan)`; it fails over 1 mm. 60 of 60: the drawn palm and the target stay 3.8 to 8.0 cm inside the arm's length (never within 3.8 cm of fully straight), at 1.75, 1.95 and 2.15 m. Sensitivity: with the arm made 10 percent shorter the same check fails. No fix to a target was needed. Check code changed only in `tools/crossover-hand-check.js` (this check); `npm run check:crossover` passes.
+Verdict (checker): -
+CJ's game: -
+
 ## T2: Tuning-extreme and odd-position rule bugs sweep
 Label: Backlog        Status: draft
 Issue: #187        Opened: 15 Dec 2026
