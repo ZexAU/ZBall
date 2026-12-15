@@ -482,3 +482,22 @@ Verdict: separate checker, 15 Dec: lines 1, 2, 3, 5 Done; line 4 re-run by the b
 CJ's game: expect to catch the ball, push the stick, and be dribbling straight away. A light touch turns you on your pivot. After
 you pick up the dribble you can only pivot.
 
+
+## T21: Diagnose low 3P% and dead dribbles
+Label: Backlog (diagnosis only)        Status: started        Opened: 15 Dec 2026
+Issue: none yet (T5 is the older fix task; this diagnosis feeds it)
+Why: Bot 3P% is 13 to 19% and forced pick-ups are 30 to 40% of possessions for every bot profile (tuning run, PR 253, 15 Dec). The research (`research-briefs/brief-3-result.md`) gives real benchmarks: about 27% is the floor for any real level, about 39% wide open, and at most about 10% of drives end in a dead dribble. CJ, 15 Dec: "all decisions about brief 3 can be their own session, nothing for me to answer immediately". Nothing changes until he has discussed realism against arcade.
+Spec: Diagnosis only. Change no game code, tuning or bot values. A PR may add measurement tools and a report only.
+- Shots: from bot sims and seeded scenes, log every three's release speed, angle, aim error, release height and outcome (swish, rim in, rim out short, long, left, right, airball). Compare the spread to the brief's model (lab sigma-v about 0.09 m/s, sigma-angle about 0.8 deg, in-game about 2x; release 46 to 53 deg, speed at least 8.6 to 8.9 m/s). Find which applies: too much noise, a short or one-sided bias, release speed too low, rim and backboard physics, or shot selection (contest levels). Also test an uncontested stationary rated-75 shooter to separate noise from defence.
+- Dead dribbles: classify every forced pick-up: why the dribble ended, what the bot did in the 2 s after (pass, shot, hold, violation), and the game state. Say whether it is bot decision, handling physics or rules.
+Pass lines:
+1. A report (`docs/research/shooting-diagnosis.md`) with outcome breakdown tables before any recommendation.
+2. Measured spread and bias compared with the brief's numbers, per cause, with the code line responsible.
+3. Uncontested stationary 3P% for a rated-75 shooter, at least 500 shots.
+4. Dead-dribble classification over at least 200 possessions.
+5. A list of fixes, each marked as bug (a fix with no feel change) or design choice (needs CJ, realism against arcade).
+6. No game behaviour changed: the regression baseline is identical.
+7. A fresh separate checker writes Done or Not done per line.
+Results (builder): Report `docs/research/shooting-diagnosis.md`; tools `tools/diagnose/`; raw data `/mnt/project-files/shooting-diagnosis/`. Probes change nothing (`tools/diagnose/identity.js` identical, `node tools/regression.js --node` same as baseline, no change under `src/` or `sim/`). 1. Outcome tables are section 1. 2. No release noise (the shot model rolls first and aims to deliver it: rolled makes 100% in, aim speed sd 0.021 m/s against the brief's 0.09); speed 8.78 and angle 49.2 are in range; the cause is contest (defender at 0.6 to 1.2 m on 98% of threes, model 84% open against 26% contested) plus a stale-defender bug in the bot (`src/bot.js:263,581`), a +12.5 ms meter reading offset (`src/handling.js:181-186`) and a design height of 3.26 m. 3. Stationary uncontested rated 75: 83.8% ±1.5 over 2253 threes. 4. Dead dribbles: 1663 to 3085 possessions per scenario; 10.8 to 32.6% of possessions; cause is the bot's dribble into a defender placed 1.3 m in the lane at restarts, the 0.3 m crowd margin is the third factor, handling physics is not. 5. Fix list F1 to F8 in section 6, each marked bug or design; none applied. 6. Done (see above). 7. Pending.
+Verdict (separate checker, 15 Dec): 1 Done. 2 Done, with caveats (bias row lacked a code line, now added). 3 Done (stat75: 2253 threes, 83.75%, recomputed from raw). 4 Done (every scenario over 200 possessions; top-line rates recomputed). 5 Done, weakly (F1, F2 tagged bug but are feel changes; F8 unclassified; wording fixed in the report, not the fixes). 6 Done (git diff of src and sim empty; identity.js identical; regression.js same as baseline). 7 Done. Report statements fixed after the check: first-second share definition, stale-history wording, 92% contest figure, contest bucket numbers.
+CJ's game: -
