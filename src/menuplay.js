@@ -226,12 +226,12 @@ function playAgain() {
   setup.type = l.type === 'watch' ? 'watch' : 'versus'; setup.format = l.format; setup.seated = true; setupFix(); setupStart();
 }
 const playHubRows = () => [
-  ...(setup.last && setup.last.type !== 'watch' && (setup.last.type === 'free' || setup.seated) ? [{ label: 'Play again', val: () => lastText() + '  ›', action: playAgain }] : []),
+  ...(setup.last && setup.last.type !== 'watch' && (setup.last.type === 'free' || setup.seated) ? [{ label: 'Play again', val: () => lastText(), action: playAgain }] : []),
   { label: 'Quick Game', val: () => '›', name: 'Quick Game', head: 'Play  ›  Quick Game', sub: () => [
     { label: '1v1', val: () => 'You vs a bot  ›', focus: setup.format === '1v1', custom: sideScreen('quick'), pre: () => { setup.format = '1v1'; }, name: '1v1', head: 'Play  ›  1v1' },
     { label: '2v2', val: () => 'You, a teammate and two bots  ›', focus: setup.format === '2v2', custom: sideScreen('quick'), pre: () => { setup.format = '2v2'; }, name: '2v2', head: 'Play  ›  2v2' },
   ] },
-  { label: 'Practice', val: () => '›', action: practiceStart },
+  { label: 'Practice', action: practiceStart },
 ];
 
 // Test hook for `npm run check:menu` (tools/menu-test.js): the model of each screen as plain data.

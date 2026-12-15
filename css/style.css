@@ -114,8 +114,13 @@ body.fx-board body.fx-board #toast{top:118px}
 #menu.title header span{color:#ffb27f}
 #menu.title.deep header{margin:0 0 4px}
 #menu.title.deep header b{font-size:40px}
-#menu.title.deep li{min-height:42px;font-size:21px}
+#menu.title.deep li{min-height:38px;font-size:19px}
 #menu.title.deep header span:empty{display:none}
+/* one scale for every sub-screen, pause or main menu (spec 14): section headers and the breadcrumb stay small whatever the row size */
+#menu.title li.sec,#menu.title.deep li.sec{min-height:0;font-size:14px}
+#menu .crumb{padding:12px 0 4px;font-size:14px;font-weight:600;color:#9fb1ae;text-transform:uppercase;letter-spacing:.08em}
+/* the controls help is not part of any menu or full screen: hide it behind them */
+body:has(#menu.open) #help,body:has(#lobby.open) #help,body.av-on #help{visibility:hidden}
 #menu.title ul{flex:0 1 auto}
 #menu.title li{min-height:48px;font-size:24px}
 #menu.title li.sel{background:linear-gradient(90deg,#1d3537,rgba(29,53,55,.35));border-left-color:#ff7a2f}
