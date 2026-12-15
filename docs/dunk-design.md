@@ -105,7 +105,7 @@ designed to be perfectly vertical").
 | Arm reach envelope | Built | `src/reach.js`, `docs/reach.md` |
 | Body numbers, vertical | Built | `src/limits.js`, `docs/physical-limits.md` |
 | Approach speed, gather | Built | `data/reference/dunk-approach.json` |
-| Take-off distance of real running dunks by body | **Need** | to find (cited) |
+| Speed a running jump keeps into the air through the plant (take-off distance itself is computed, CJ 15 Dec) | **Check** | `data/reference/dunk-approach.json`, else find (cited) |
 | Hand speed holding a ball overhead; time to switch hands in the air | **Need** | to find (cited) |
 | Block rate by defender reach, vertical, timing, separation | **Pending** | research brief 2 |
 

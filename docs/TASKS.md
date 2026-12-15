@@ -377,11 +377,11 @@ Spec (draft):
 - The jump height is the one whose hand path reaches the dunk point from the actual take-off spot (`dunkClear` over the rim).
 - No window: as today (layup band or no dunk).
 - Must not change: the gather (except where it ends), layups, jump shots, vertical and speed ceilings.
-- Real take-off distances of running dunks by body need a cited source in `data/reference/` before the pass lines are fixed.
+- The take-off distance is computed, not looked up (CJ, 15 Dec: "take off distances should just be our calculations right? speed with ball at time of take off, vertical and wingspan. should cleanly calculate max dunk distance"). The only inputs that need a cited source are the ones the calculation uses: how much of the run's speed a running jump keeps into the air through the plant (`data/reference/dunk-approach.json` or a new cited file).
 Pass lines (draft):
 1. Over a sweep of builds (1.80 to 2.25 m, wingspans to +0.25 m, vertical 40 to 99) and approach speeds, a dunk held from outside the window takes off within 0.15 m of the window's far edge as solved for that build and speed (log).
 2. Longer reach gives a further take-off at the same speed and vertical: monotonic over the sweep.
-3. Take-off distance at a run sits inside the cited real range for comparable bodies (source id in `data/reference/`).
+3. The horizontal speed in the air after the plant is the cited share of the closing speed at take-off (source id in `data/reference/`), and the logged take-off distance equals the solved one (speed x time to the dunk point + standoff) within 0.05 m.
 4. The hand's highest point over the rim at the slam is no more than `dunkClear` + 0.15 m when the take-off is at the window's near edge; from the far edge the slam comes after the body's apex.
 5. No dunk from a spot where the hand path misses the dunk point (0 in the sweep).
 6. `npm run check`, `npm run check:dunk`, `npm run check:gather`, `npm run check:pose`, `npm run sim:test` pass; contact sheets attached.
