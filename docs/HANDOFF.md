@@ -1,6 +1,6 @@
 # ZBall handoff (16 Dec 2026)
 
-Cold-start record for a new project with no coordinator and no chat history. Everything the old project knew is meant to be
+Cold-start record for a new chat (ZBall works one on one since 16 Dec: one chat with CJ, no coordinator; `CLAUDE.md` "How we work"). Everything the old project knew is meant to be
 here or in the docs this file points to. Read this, then `CLAUDE.md`, `docs/DECISIONS.md`, `docs/TASKS.md` (start at its
 "Status index at handoff") and the spec for the area you touch.
 
@@ -29,14 +29,14 @@ Multiplayer (host-authoritative PeerJS, one friend, lobby up to 4 humans is not 
 
 GitHub Pages deploys from `main` on every merge (`.github/workflows/pages.yml`). The same workflow builds the `Animation` branch
 under `/test/` (on a push to `Animation`, plus a 30-minute schedule). CJ has standing permission for you to merge your own PR once
-`npm run check` and the required checks pass (and, for gameplay, physics, AI or animation, a separate checker's verdict is Done).
+`npm run check` and the required checks pass (the `Animation` branch waits for CJ's live check).
 Open PRs with the attribution lines the platform gives you, assigned to and reviewed by `ZexAU`. Branch names are per task.
 
 ## Branches
 
 - `main`: the game. Everything below is merged here unless noted.
 - `Animation` (PR 284 open, issue #283): task T30, CJ's planted gait and new character, built from his local animation chat in
-  `C:\Games\Claude\ZBall`. **Do not merge to main until CJ has checked it in live games.** It must merge `main` once so pushes
+  `C:\Games\Claude\ZBall`; since 16 Dec it continues in the one main chat. **Do not merge to main until CJ has checked it in live games.** It must merge `main` once so pushes
   redeploy /test/. Its `docs/TASKS.md` holds the full T30 text.
 - Many old `claude/project-thread-*` and `claude/*` branches are finished threads; they are safe to ignore or delete.
 
@@ -71,12 +71,11 @@ Open PRs with the attribution lines the platform gives you, assigned to and revi
 - His descriptions ("dunk at the peak or slightly after") are direction, not literal specs.
 - Read `docs/DECISIONS.md` before asking him anything. Ask only about what the game should feel like, goals and what cannot be
   undone. Technical choices and bug fixes are yours.
-- Animation work is checked in live games (builds, hands, approach angles, transitions), not only in the viewer, by a separate
-  fresh checker, and attached with contact sheets (`npm run sheet`).
-- Models: Fable is off (usage limits). Use Sonnet 5.5 (`claude-sonnet-5-5`) by default, including for hard work, and prefer a
-  fresh thread per topic over reopening a long one.
-- Every non-trivial job starts as a task in `docs/TASKS.md` (Why in his words, Spec, checkable Pass lines, Blocking or Backlog);
-  the builder never edits Spec or Pass lines afterwards.
+- Animation work is checked in live games (builds, hands, approach angles, transitions), not only in the viewer, with contact
+  sheets (`npm run sheet`). A separate checker only when CJ asks for one.
+- Models: Fable is off (usage limits); CJ picks the model. One long-running chat, not a fresh thread per topic.
+- Propose first and wait for his go; small steps, one push each. Larger jobs get a task in `docs/TASKS.md` (Why in his words,
+  what to build, pass lines) that the working chat writes and may revise openly.
 
 ## Prioritised open list
 
