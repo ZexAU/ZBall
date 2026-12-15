@@ -13,7 +13,7 @@ reproduce asks CJ for a bug log first, and does not ship a guessed fix without o
    session log (L). **Shift+N** works everywhere. The browser saves `zball-buglog-DATE-TIME.json.gz` (plain `.json` on the
    claude.ai play link). Drop the file in the chat and say what you saw.
 
-Online, a file from **both** of you is best. Marking is optional: the file always holds the last 120 s of real time (a slow computer plays less game time in it).
+Online, a file from **both** of you is best. Marking is optional: the file always holds the last 120 s of **game time** (physics steps), however slow the computer ran.
 
 ## For a thread: reading a file
 
@@ -37,7 +37,7 @@ one are the ones to look at.
   `randomness`, `net`, and per player (`h1`, `a1`, `h2`, `a2`) the build, ratings, bot profile and IQ.
 - `schema`: every column with its **unit** and its quantum (`step`). `ticks`: the per-physics-step table (columnar, delta
   coded, so it gzips well): for each player position, velocity, yaw, role, controller, state, in-air, the raw stick,
-  sprint, protect, button bits and right stick; the ball position, velocity, spin and state (live, caught, dead,
+  sprint, protect, button bits and right stick, **both drawn feet** (`fLx/fLy/fLz` and `fRx/fRy/fRz`: world position of the ankle the renderer draws, `fLc/fRc` planted flag, `fLs/fRs` metres slid since the foot was planted: with the classic gait a planted foot slides 40 to 70 cm per step by design); the ball position, velocity, spin and state (live, caught, dead,
   held, flight, loose); owner, hold, pivot foot and its position; sim time, shot clock, game clock, score, possession, phase.
 - `events`: `[tick, t, type, who, data]` for catch, dribble start/end, pass, release and shot (release parameters),
   shot_result, block, steal, foul, violation, turnover, possession, rebound counts, button presses, marks, session log lines.
@@ -54,7 +54,7 @@ one are the ones to look at.
 faster but not the same numbers: Chrome and Node round `Math.sin`, `exp` and friends differently in the last bit, and a
 knife-edge in the game, such as a velocity of 1e-8 against the stick, can send a Node replay another way after a minute
 or so; a 1v1 file did exactly that at 73 s). The file records its `userAgent`; the same Chromium replays it bit for bit. Checks run in `npm run check:buglog` (1v1, 2v2, online host and guest; planted fault; N and Shift+N).
-Limits: a change made outside the frames starts a new checkpoint rather than being replayed; mouse drags are not
+The feet come from the pose code (`src/anim.js`, `S.feetW`), which runs only where things are drawn, so replay re-runs the frame's drawing (`renderState` in `src/loop.js`, with the recorded blend and pose time) in Chromium; the Node replay has no feet. Limits: a change made outside the frames starts a new checkpoint rather than being replayed; mouse drags are not
 replayed (their end starts a checkpoint); the headless sim has no rendering. **When you add a new top-level
 variable or object to the game, run `node tools/gen-bugroots.js`** (it lists what a checkpoint copies; `--check` is part
 of `npm run check`). The recorder is off in the headless sim, so sims and the regression baseline are untouched.

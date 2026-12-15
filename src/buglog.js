@@ -41,6 +41,9 @@ const BUG_P = [
   ['state', 'the role\'s state machine', 'w'], ['air', '1 off the ground', 1],
   ['ix', 'stick x, -1..1', 1e-2], ['iy', 'stick y, -1..1 (up is forward)', 1e-2], ['sprint', '1 held', 1], ['protect', '1 held (L2)', 1],
   ['btn', 'bits: 1 jump, 2 shoot, 4 pass, 8 lob, 16 bounce, 32 dribble (Circle), 64 reset', 1], ['rsx', 'right stick x', 1e-2], ['rsy', 'right stick y', 1e-2], ['rsm', 'right stick length', 1e-2],
+  // the drawn feet (src/anim.js, the pose the renderer draws; known only where the poses run: a browser, not the headless sim). L = the left foot.
+  ['fLx', 'm, world x of the left ankle', 1e-3], ['fLy', 'm above the floor', 1e-3], ['fLz', 'm, world z', 1e-3], ['fLc', '1 planted (on the floor, body grounded)', 1], ['fLs', 'm slid since planted (0 while off the floor)', 1e-3],
+  ['fRx', 'm, world x of the right ankle', 1e-3], ['fRy', 'm above the floor', 1e-3], ['fRz', 'm, world z', 1e-3], ['fRc', '1 planted', 1], ['fRs', 'm slid since planted', 1e-3],
 ];
 const BUG_BTN = ['jump', 'shoot', 'pass', 'lob', 'bounce', 'dribble', 'reset'];
 const BUG_COLS = BUG_G.map(c => c[0]).concat(...BUG_IDS.map(id => BUG_P.map(c => id + '.' + c[0])));
@@ -58,7 +61,7 @@ const bug = {
   T: null, tickN: 0,              // the tick ring (made on the first row) and the number of ticks so far
   words: [''], wordIx: new Map([['', 0]]),
   frames: [], frameN: 0, fr: null,    // frame records, and the one being filled
-  events: [], marks: [], cks: [], lastCk: -1e9, dirty: false, mouseDown: false,
+  events: [], marks: [], cks: [], lastCk: -1e9, lastCkTick: -1e9, dirty: false, mouseDown: false,
   rec: false, rnd: null,          // recording Math.random draws (only between a frame's input and its last step)
   pad: null, prevBtn: 0, padWas: false, gapOn: false,
   prev: null, hostRows: [], hostEvents: [], hostRowT: 0,
@@ -113,7 +116,7 @@ function bugInput(pad, now) {
   const c0 = performance.now(), t = bugNow();
   if (typeof mouse !== 'undefined') { if (mouse.drag) bug.mouseDown = true; else if (bug.mouseDown) { bug.mouseDown = false; bug.dirty = true; } }
   if (bug.fp && !bug.dirty && !bugSame(bug.fp, bugFingerprint())) bug.dirty = true;   // the state moved between frames without a log line (a script, a hook): start the replay again from here
-  if (bug.dirty || t - bug.lastCk >= BUG.ckEvery) bugCheckpoint(bug.dirty ? 'external' : 'periodic');
+  if (bug.dirty || bug.tickN - bug.lastCkTick >= BUG.ckEvery * BUG.hz) bugCheckpoint(bug.dirty ? 'external' : 'periodic');
   const a = bugPack(pad), btn = bugBtns(a);
   for (let k = 0; k < BUG_BTN.length; k++) if ((btn & 1 << k) && !(bug.prevBtn & 1 << k)) bugEvent('press', (typeof localPlayer === 'function' && localPlayer() || {}).id || '', BUG_BTN[k]);
   bug.prevBtn = btn;
@@ -133,15 +136,17 @@ function bugNetIn() {
 function bugRemote(p, pad) { if (bug.fr) bug.fr.rem[p.id] = bugPack(pad); return pad; }
 // right after the last physics step of the frame (src/loop.js)
 function bugStepsEnd() { bug.rec = false; }
+// how far between the last two steps the frame was drawn, and the time the poses moved on (the feet columns need them to replay)
+function bugRenderArgs(a, ad) { if (bug.mode === 'rec' && bug.fr) { bug.fr.al = a; bug.fr.ad = ad; } }
 
 /* ---------------- checkpoints ---------------- */
 function bugCheckpoint(why) {
   const t0 = performance.now(), t = bugNow();
   bug.cks.push({ why, tick: bug.tickN, frame: bug.frameN, t: +t.toFixed(3), snap: bugCapture() });
-  bug.lastCk = t; bug.dirty = false; bug.fp = null;
+  bug.lastCk = t; bug.lastCkTick = bug.tickN; bug.dirty = false; bug.fp = null;
   if (why !== 'periodic') bugPrimePrev();   // replay starts again here: what changed outside the frames is not an event
-  // keep the newest checkpoint that is at least BUG.secs old, and everything after it
-  let keep = 0; for (let i = 0; i < bug.cks.length; i++) if (t - bug.cks[i].t >= BUG.secs) keep = i;
+  // keep the newest checkpoint that is at least BUG.secs of GAME time old (steps, not the clock: a slow page plays less in a second), and everything after it
+  let keep = 0; for (let i = 0; i < bug.cks.length; i++) if (bug.tickN - bug.cks[i].tick >= BUG.secs * BUG.hz) keep = i;
   if (keep > 0) bug.cks.splice(0, keep);
   const c0 = bug.cks[0], f0 = c0.frame;
   while (bug.frames.length && bug.frames[0].i < f0) bug.frames.shift();
@@ -168,7 +173,12 @@ function bugPlayer(p, r, o) {
     r[o + 16] = (inp.jump ? 1 : 0) | (inp.shoot ? 2 : 0) | (inp.pass ? 4 : 0) | (inp.lob ? 8 : 0) | (inp.bounce ? 16 : 0) | (inp.dribble ? 32 : 0) | (inp.reset ? 64 : 0);
     const rs = inp.rs; r[o + 17] = rs ? bugNum(rs.x) : 0; r[o + 18] = rs ? bugNum(rs.y) : 0; r[o + 19] = rs ? bugNum(rs.m) : 0;
   } else for (let k = 12; k < 20; k++) r[o + k] = NaN;
+  const S = bugAnimOf(p), W = S && S.feetW;
+  if (W) { for (let f = 0; f < 2; f++) { const q = o + 20 + 5 * f, w = W[f]; r[q] = w.x; r[q + 1] = w.y; r[q + 2] = w.z; r[q + 3] = S.ftOn[f]; r[q + 4] = S.ftSlip[f]; } }
+  else for (let k = 20; k < 30; k++) r[o + k] = NaN;
 }
+// the pose state (src/anim.js) of one player: you, the teammate, the defender, the help defender
+function bugAnimOf(p) { return p.anim || null; }
 // the row for the state the game is in now, into r at o
 function bugFill(r, o) {
   const b = ballBody.translation(), v = ballBody.linvel(), w = ballBody.angvel(), fr = bug.fr;
@@ -354,7 +364,7 @@ function bugData() {
     words: null,
     marks: bug.marks.slice(), hostRole: guest ? 'guest' : net.role === 'host' ? 'host' : 'solo',
     ticks: guest ? bugGuestTable() : bugTable(),
-    frames: bug.frames.map(f => [f.i, f.tick, f.n, f.now, f.t, f.pad, f.rem, f.rnd, f.cam, f.ng]),
+    frames: bug.frames.map(f => [f.i, f.tick, f.n, f.now, f.t, f.pad, f.rem, f.rnd, f.cam, f.ng, f.al, f.ad]),
     events: (guest ? bug.hostEvents.concat(bug.events).sort((a, b) => a[1] - b[1]) : bug.events).map(e => e.slice()),
     checkpoints: guest ? [] : bug.cks.map((c, k) => ({ tick: c.tick, frame: c.frame, t: c.t, why: k === 0 ? 'start' : c.why, snap: c.snap })),
     log: window.__log.lines ? window.__log.lines().filter(l => { const tt = parseFloat(l); return tt >= t1 - BUG.secs - BUG.ckEvery - 1; }) : [],

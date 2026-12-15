@@ -51,7 +51,7 @@ const ok = (c, m) => { if (!c) fail(m); return c; };
     ok(d.zballBugLog === 2 && d.header && d.schema && d.hz && d.header.commit !== undefined, 'the header lacks the version, schema or build');
     ok(d.schema.columns.every(c => c.unit && c.step !== undefined), 'a column has no unit or step');
     // spec: per tick, raw input for every human (all buttons and stick axes), every player's position, velocity, facing, state, pivot foot, foot contact, ball ownership; the ball; the clocks, score and possession
-    for (const id of d.schema.ids) ok(has(id + '.ix', id + '.iy', id + '.sprint', id + '.protect', id + '.btn', id + '.rsx', id + '.rsy', id + '.rsm', id + '.x', id + '.y', id + '.z', id + '.vx', id + '.vy', id + '.vz', id + '.yaw', id + '.state', id + '.role', id + '.ctrl', id + '.air'), id + ' lacks a spec column');
+    for (const id of d.schema.ids) ok(has(id + '.ix', id + '.iy', id + '.sprint', id + '.protect', id + '.btn', id + '.rsx', id + '.rsy', id + '.rsm', id + '.x', id + '.y', id + '.z', id + '.vx', id + '.vy', id + '.vz', id + '.yaw', id + '.state', id + '.role', id + '.ctrl', id + '.air', id + '.fLx', id + '.fLy', id + '.fLz', id + '.fLc', id + '.fLs', id + '.fRx', id + '.fRy', id + '.fRz', id + '.fRc', id + '.fRs'), id + ' lacks a spec column');
     ok(has('bx', 'by', 'bz', 'bvx', 'bvy', 'bvz', 'bwx', 'bwy', 'bwz', 'bstate', 'hold', 'owner', 'pivot', 'pivotX', 'pivotZ', 'sim', 'shotClock', 'gameClock', 'scoreHome', 'scoreAway', 'poss', 'phase'), 'the ball, pivot, clock or score columns are missing');
     const h = d.header; ok(h.game && h.settings && Object.keys(h.settings).length > 100 && h.players.length === 4 && h.players.every(p => p.ratings && p.ratings.off && 'bot' in p) && 'seed' in h && h.randomness, 'the header lacks the mode, rules, settings, builds, ratings, bot profile or seed');
     ok(d.checkpoints.length && d.checkpoints[0].snap && d.checkpoints[0].snap.world && d.checkpoints[0].snap.objs.length > 500, 'there is no starting snapshot');
@@ -68,8 +68,10 @@ const ok = (c, m) => { if (!c) fail(m); return c; };
     console.log('  ' + label + ' replay: ' + r.frames + ' frames, ' + r.ticks + ' steps = ' + (r.ticks / d.hz).toFixed(1) + ' s in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s; largest difference ' + (r.maxDev * 100).toFixed(3) + ' cm, rms ' + (r.rms * 100).toFixed(3) + ' cm; restarts ' + r.restores + '; events ' + r.events.replay + '/' + r.events.file + '.');
     ok(r.ok, label + ': the replay does not match the file' + (r.first ? ' (first over 1 cm: tick ' + r.first.tick + ', ' + r.first.col + ', file ' + r.first.file + ', replay ' + r.first.replay + ')' : ' (random draws ' + r.rndMismatch + ', step mismatches ' + r.stepMismatch + ')'));
     ok(r.events.missing === 0, label + ': ' + r.events.missing + ' events in the file are not in the replay');
-    const wall = d.frames[d.frames.length - 1][4] - d.frames[0][4];   // the window is 120 s of the session clock (real time); a slow page plays less game time in it
-    ok(Math.max(wall, decodeInfo(d).secs) >= Math.min(SECS, 120) - 3, label + ': the window is only ' + wall.toFixed(1) + ' s of the session clock and ' + decodeInfo(d).secs.toFixed(1) + ' s of game');
+    ok(r.feet.values > 1000 && r.feet.maxPos <= 0.01 && r.feet.maxSlip <= 0.01 && r.feet.flagMismatch === 0, label + ': the drawn feet in the replay do not match the file (' + r.feet.values + ' values, largest ' + (r.feet.maxPos * 100).toFixed(3) + ' cm, planted flags differing ' + r.feet.flagMismatch + ')');
+    console.log('  ' + label + ' feet: ' + r.feet.values + ' values, largest position difference ' + (r.feet.maxPos * 100).toFixed(3) + ' cm, slip ' + (r.feet.maxSlip * 100).toFixed(3) + ' cm, planted flags differing ' + r.feet.flagMismatch + ' of ' + r.feet.flags);
+    const gs = decodeInfo(d).secs;   // the window is 120 s of GAME time, however slow the page ran
+    ok(gs >= Math.min(SECS, 120) - (SECS < 60 ? 3 : 1), label + ': the window holds only ' + gs.toFixed(1) + ' s of game');
     return r;
   };
   const files = {};
@@ -147,6 +149,7 @@ const ok = (c, m) => { if (!c) fail(m); return c; };
     ok(hc.msPerFrame < 0.5, 'host: the recorder costs ' + hc.msPerFrame + ' ms a frame (limit 0.5)');
     ok(gf.d.ticks.n > 20 * Math.min(SECS, 60) * 0.5 && gf.d.frames.length > 100, 'the guest file has too few rows (' + gf.d.ticks.n + ') or frames (' + gf.d.frames.length + ')');
     ok(gf.d.frames.some(f => f[5][0] !== 0 || f[5][1] !== 0), 'the guest\'s own pad is not in its frames');
+    ok(decodeInfo(gf.d).secs >= Math.min(SECS, 120) - (SECS < 60 ? 3 : 1), 'the guest file holds only ' + decodeInfo(gf.d).secs.toFixed(1) + ' s of game');
     ok(hf.d.frames.some(f => Object.keys(f[6]).length), 'the host\'s frames never hold the friend\'s pad');
     await checkReplay('host', hf.d);
     const r = await replayGuest(gf.d, hf.d);

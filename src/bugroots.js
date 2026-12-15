@@ -36,7 +36,7 @@ const BUG_ROOTS = [
   ['VIEW', 'const', 1], ['SKEL_SLEW', 'const', 1], ['SKEL_SWAP_T', 'const', 1], ['logOpen', 'let', 1], ['persp', 'const'], ['ortho', 'const'],
   ['camMode', 'let', 1], ['isoYawTarget', 'let', 1], ['camTarget', 'const'], ['activeCam', 'let'], ['ray', 'const'], ['mouse', 'const', 1],
   ['dragging', 'let', 1], ['lastX', 'let', 1], ['flickMark', 'const'], ['apply', 'const', 1], ['DEF_PRESETS', 'const', 1], ['actions', 'const', 1],
-  ['ANIM_DEFAULTS', 'const', 1], ['AP', 'const', 1], ['ANIM_STORE', 'const', 1], ['ANIM', 'let', 1], ['pivotMark', 'const'], ['SHOT_HOLD', 'const', 1],
+  ['ANIM_DEFAULTS', 'const', 1], ['AP', 'const', 1], ['ANIM_STORE', 'const', 1], ['ANIM', 'let'], ['pivotMark', 'const'], ['SHOT_HOLD', 'const', 1],
   ['SHOT_EXIT', 'const', 1], ['animPrev', 'const', 1], ['FX_SWISH_MP3', 'const', 1], ['FX_STORE', 'const', 1], ['FX_DEFAULTS', 'const', 1],
   ['FX', 'const', 1], ['fxSeed', 'let', 1], ['fxLive', 'let', 1], ['fxQ', 'const', 1], ['fxA', 'const', 1], ['SND', 'const', 1], ['fxNet', 'const', 1],
   ['fxCall', 'const', 1], ['fxW', 'const', 1], ['fxT', 'let', 1], ['fxS', 'const', 1], ['fxCam', 'const', 1], ['SLOT_IDS', 'const', 1],

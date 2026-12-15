@@ -34,15 +34,16 @@ async function replay(d, opts = {}) {
   const byFrame = new Map(cks.map(c => [c.frame, c]));
   const colIx = d.schema.columns.map(c => c.name);
   const watch = [...WATCH]; for (const id of ids) watch.push(id + '.x', id + '.y', id + '.z');
-  const rec = {}; for (const c of watch) rec[c] = D.col(c);
+  const FOOT = []; for (const id of ids) for (const f of ['fL', 'fR']) FOOT.push(id + '.' + f + 'x', id + '.' + f + 'y', id + '.' + f + 'z', id + '.' + f + 'c', id + '.' + f + 's');
+  const rec = {}; for (const c of watch.concat(FOOT)) rec[c] = D.col(c);
   const onC = {}; for (const id of ids) onC[id] = D.col(id + '.on');
-  const res = { ok: true, engine: eng.name, fellBack: eng.fellBack, frames: 0, ticks: 0, maxDev: 0, sumSq: 0, nSq: 0, first: null, worst: null, rndMismatch: 0, stepMismatch: 0, restores: 0, perPlayer: {}, perSecond: [], tol };
+  const res = { ok: true, engine: eng.name, fellBack: eng.fellBack, frames: 0, ticks: 0, maxDev: 0, sumSq: 0, nSq: 0, first: null, worst: null, rndMismatch: 0, stepMismatch: 0, restores: 0, feet: { values: 0, maxPos: 0, maxSlip: 0, flagMismatch: 0, flags: 0, worst: null }, perPlayer: {}, perSecond: [], tol };
   const restore = async ck => { await run('bugRestore(' + JSON.stringify(ck.snap) + '); bug.tickN = ' + ck.tick + '; bugPrimePrev();'); res.restores++; };
   await restore(ck0);
   const frames = d.frames.filter(f => f[0] >= ck0.frame);
-  const colOf = {}; for (const c of watch) colOf[c] = colIx.indexOf(c);
+  const colOf = {}; for (const c of watch.concat(FOOT)) colOf[c] = colIx.indexOf(c);
   for (const f of frames) {
-    const [i, tick, n, now, t, pad, rem, rnd, cam, ng] = f;
+    const [i, tick, n, now, t, pad, rem, rnd, cam, ng, al, ad] = f;
     if (byFrame.has(i) && byFrame.get(i) !== ck0 && (byFrame.get(i).why === 'external' || opts.restoreAll || (opts.restoreEvery && i % opts.restoreEvery === 0))) await restore(byFrame.get(i));   // something outside the frames changed the game here: start again from its checkpoint
     // one call a frame: the inputs, controlFrame, the recorded number of steps, then this frame's rows
     const out = await run(`(() => {
@@ -50,10 +51,12 @@ async function replay(d, opts = {}) {
       __fnow = ${now}; __rk = 0; bug.tickN = ${tick}; bug.fr = { i: ${i}, t: ${t}, n: 0, rem: {} }; camYaw = ${cam}; if (__ng) net.hostIn = __ng[2];
       controlFrame(bugUnpack(__pad), __fnow);
       const probes = [];
-      for (let s = 0; s < ${n}; s++) { stepPhysics(1 / P.hz); ${opts.probeStep ? 'probes.push(' + opts.probeStep + ');' : ''} }
+      for (let s = 0; s < ${n}; s++) { ${eng.step}(1 / P.hz); ${opts.probeStep ? 'probes.push(' + opts.probeStep + ');' : ''} }
       bugStepsEnd(); watchFrame(__fnow);
       const rows = []; for (let k = ${tick}; k < ${tick + n}; k++) rows.push(Array.from(bug.T.subarray((k % BUG_CAP) * BUG_NC, (k % BUG_CAP) * BUG_NC + BUG_NC)));
       const bad = __bad; __bad = 0;
+      ${eng.poses && al !== undefined && al !== null ? `renderState(${al}, ${ad});` : ''}   // the poses the renderer drew from this frame: the feet columns of the next rows
+      __bad = 0;   // the drawing may use Math.random: not part of the game
       return { bad, tickN: bug.tickN, rk: __rk, rows, probes${opts.probe ? ', probe: ' + opts.probe : ''} };
     })()`);
     if (out.bad) res.rndMismatch += out.bad;
@@ -76,6 +79,13 @@ async function replay(d, opts = {}) {
         const key = ids.includes(who) ? who : 'ball'; res.perPlayer[key] = Math.max(res.perPlayer[key] || 0, dev);
         const sec = Math.floor((tick + k - D.tick0) / hz); res.perSecond[sec] = Math.max(res.perSecond[sec] || 0, dev);
       }
+      // the drawn feet: world position and slip within tolerance, the planted flags equal (only where the poses ran in both)
+      for (const c of FOOT) {
+        const who = c.slice(0, 2), b = rec[c][ix], a = rows[k][colOf[c]]; if (!Number.isFinite(b) || !Number.isFinite(a) || onC[who][ix] !== 1) continue;
+        const kind = c[c.length - 1], F = res.feet;
+        if (kind === 'c') { F.flags++; if (a !== b) F.flagMismatch++; }
+        else { const dev = Math.abs(a - b); F.values++; if (kind === 's') F.maxSlip = Math.max(F.maxSlip, dev); else { if (dev > F.maxPos) { F.maxPos = dev; F.worst = { tick: tick + k, col: c, replay: a, file: b }; } } }
+      }
       res.ticks++;
     }
     if (opts.onFrame) opts.onFrame(res);
@@ -85,7 +95,7 @@ async function replay(d, opts = {}) {
   const key = e => e[0] + '|' + e[2] + '|' + e[3], typed = e => e[2] !== 'log' && e[2] !== 'press' && e[2] !== 'mark' && e[2] !== 'hitch' && e[2] !== 'net';
   const evR = (await run('bug.events.map(e => e.slice(0, 5))')).filter(typed).map(key), evF = d.events.filter(e => typed(e) && e[0] >= ck0.tick && !cks.some(c => c.tick === e[0] && e[1] <= c.t && (c === ck0 || c.why === 'external'))).map(key);   // not the ones an outside action caused just before a checkpoint
   const setR = new Set(evR); res.events = { file: evF.length, replay: evR.length, missing: evF.filter(e => !setR.has(e)).length }; res.missingList = evF.filter(e => !setR.has(e));
-  res.ok = res.maxDev <= tol && !res.rndMismatch && !res.stepMismatch;
+  res.ok = res.maxDev <= tol && !res.rndMismatch && !res.stepMismatch && res.feet.maxPos <= tol;
   await eng.close();
   return res;
 }
@@ -94,7 +104,7 @@ async function replay(d, opts = {}) {
 async function nodeEngine() {
   const { createContext } = require('../sim/context');
   const g = await createContext({ seed: 1, log: false });
-  return { name: 'node ' + process.version, run: async code => g.run(code), clock: '__nowMs = function () { return __fnow; };', close: async () => {} };
+  return { name: 'node ' + process.version, run: async code => g.run(code), clock: '__nowMs = function () { return __fnow; };', step: 'stepPhysics', poses: false, close: async () => {} };
 }
 // the real game page in headless Chromium, its frame loop stopped (tools/page.js)
 async function chromiumEngine() {
@@ -104,6 +114,7 @@ async function chromiumEngine() {
   return {
     name: 'Chromium ' + ver,
     run: async code => page.evaluate(code),
+    step: 'stepOnce', poses: true,
     clock: "Object.defineProperty(performance, 'now', { value: function () { return __fnow; }, configurable: true });",
     close: async () => { await browser.close(); }
   };
