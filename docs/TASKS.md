@@ -143,6 +143,22 @@ Results (builder):
 Verdict (checker, fresh context, head 2dc557b): 1 Done (dribble-scale-check identical to main, passes). 2 Done (pin gone; palm x/z and ball share `ANCHORS.dribbleSettle`; caveat: palm height reads the ball and PALM_OUT/PALM_UP are fitted constants, so a prescribed ball-relative offset). 3 Done (60 of 60: 16 to 17 cm, -40 to -44 degrees, no intersection; check reacts to PALM_OUT and RECV_LEAD; spread is small, so the result is close-fitted to the window). 4 Done (hang 57 to 86 cm below shoulder; lead 50 to 67 ms, quantised to 3 frames; hang test loose). 5 Done on the letter, flagged: `stepMax` 0.07 to 0.085 was changed by the builder after the fact and the 5.1 m/s source is the ball leaving the pushing hand, not a receiving palm; treat as open until sourced. 6 Done with a wording caveat: "ball and hand share a scripted path" is fairer than "root cause". 7 Nothing blocks the merge. New: a 6.4 to 6.6 cm palm step in the catch frame (settle engaging); snapshot-check does not exercise crossovers; sims home steals 152 to 133 (60 games, likely noise).
 CJ's game: -
 
+## T1d: Measure the receiving palm's peak speed and set stepMax from it [Blocking for the dribble work]
+
+Why: coordinator, 15 Dec: "a check limit loosened by the builder is exactly what the rules forbid" (T1c moved `stepMax` 0.07 to 0.085 by hand; the checker flagged it).
+Spec: measure the receiving palm's peak speed in the BallPlay-M hand switches (the same clips as the brief) and set `stepMax` from that value per frame at the game's frame rate. If the measured value does not support 0.085 m, put the limit back to the measured value and fix the motion that exceeds it (the call-frame and catch-frame steps), not the check.
+Pass lines:
+1. Measured receiving palm peak speed, with clip IDs.
+2. stepMax derived from it, with the arithmetic shown.
+3. The dribble checks pass at that limit, with no other check changed.
+4. A fresh checker writes Done or Not done per line.
+Results (builder):
+1. Measured with `tools/mocap/ballplay-palm-speed.py` on the SkillMimic repo's BallPlay-M subset (60 fps; palm = mean of wrist, index1, middle1, pinky1; window 6 frames before the other hand's release to the first frame after the catch). 12 dribble hand switches, receiving palm's largest step per frame in the body frame: back/041_018pickle_pick2back_7 0.0304 0.0313 0.0338; legturn/043_018pickle_llegturn_35 0.0519 0.0385; lleg_style1/044_006pickle_lleg_2 0.0366 0.0295 0.0296; lleg_style2/045_017pickle_lleg_008 0.0344 0.0419 0.0333; turn/042_018pickle_rturnover_30 0.0279 m. Peak 0.0519 m per frame (3.11 m/s), mean 0.0349, median 0.0335; world frame peak 0.0545. (Excluded: turnhook and turnlayup, layups; rturn2lhand, the same clip as turn.)
+2. stepMax = 0.0519 m per 60 Hz frame at 1.77 m, written as 0.052 (data/reference/dribble-crossover-hand.json, with the 12 values); the check scales it by build height / 1.77: 5.1 cm at 1.75 m, 5.7 at 1.95 m, 6.3 at 2.15 m. 0.085 is not supported (the measured peak is 0.052), so the limit went back to the measurement and the motion was fixed.
+3. Motion that exceeded it (6.3 to 8.5 cm per frame): (a) the first frame after the catch: the approach target was arm-capped but the hand-phase target was not, and the approach aimed at the catch height while the ball is caught 4 cm under it; both now use one uncapped palm target at the ball's catch point (`CATCH_BELOW`); (b) the frame after the call while moving: the arm was yanked toward the hang at rate 14, now eased at rate 6. After: max step 2 to 4 cm in all 60 live crossovers (call frame 0 to 4 cm), contact 16 to 17 cm, palm angle -32 to -33 degrees, lead 67 ms, deepest hit 0. No check code changed (the diff vs main is src/handling.js, the reference JSON, docs and the new mocap script); `npm run check` exit 0 alone. Ball path unchanged (hand-only), so the baseline and sims stand.
+Verdict (checker): -
+CJ's game: -
+
 ## T2: Tuning-extreme and odd-position rule bugs sweep
 Label: Backlog        Status: draft
 Issue: #187        Opened: 15 Dec 2026
