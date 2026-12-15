@@ -647,3 +647,16 @@ Pass lines:
 3. `/test/` loads, shows the TEST BUILD label, and the Gait dropdown reads Planted by default.
 Results: -
 CJ's game: bookmark /test/; it always shows the latest Animation branch, labelled, with the planted gait already on.
+
+
+## T32: Take stock of every menu, then one design language
+Label: Backlog (UI)        Status: started        Opened: 16 Dec 2026
+Why: CJ, 16 Dec: "the menu pass was essentially not even done. in the practice mode this is what we have. just a line of options, no cohesiveness with the other menus", then "no, do EVERY menu. get a thread to take stock of every menu we have, write down design language and layouts, what needs to be kept, what has it's own home".
+Spec: Documentation and screenshots only. Change no menu, row, label or game behaviour; the rebuild waits for CJ's review of the design language. Extend `docs/menu-spec.md` (new section 14), no second source of truth. Cover: (1) design language, (2) the standard layouts, (3) a home map giving every option one home with duplicates and misplaced items flagged, (4) keep and change per menu. Add tools that draw every screen.
+Pass lines:
+1. A screenshot of every screen the menus can reach (main menu and sub-screens, Play flow, Multiplayer, all five pause menus and their sub-screens, setup screens, Rules, My Player gallery, Stats, lobby, tuning panel, online panel, Animations), on contact sheets.
+2. `docs/menu-spec.md` section 14 has the four parts above, each finding naming the screen and the code or screenshot it comes from.
+3. No file under `src/` changed (`git diff main -- src` is empty).
+4. CJ has the contact sheets and the section before any menu is changed.
+Results: -
+CJ's game: nothing changes in the game; read section 14 of the menu spec and the contact sheets.
