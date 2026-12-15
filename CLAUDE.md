@@ -1,6 +1,6 @@
 # ZBall: context for every thread
 
-Read this whole file first, then the spec for the area you touch (index at the bottom). Build to the whole picture,
+New to this repo (or a new project)? Read `docs/HANDOFF.md` first: how to run it, deploy, the branches, CJ's working preferences and the prioritised open list. Read this whole file first, then the spec for the area you touch (index at the bottom). Build to the whole picture,
 not just the brief. Keep this file short: long detail belongs in `docs/`.
 
 ## What ZBall is
@@ -17,7 +17,7 @@ action, your input decides what you attempt, every feel value a slider, inputs r
 
 Everything starts from the main menu (`src/menu.js`). **`docs/menu-spec.md` and `docs/menu-spec-play.md` are the approved source of truth for
 every menu** (approved by CJ, 14 Dec): where this list and the spec differ, the spec wins; update the spec in the same PR as any
-menu change (or say "no spec change" in the PR body). Short version: Play (Quick Game, Practice) is offline only and never offers a
+menu change (or say "no spec change" in the PR body). Short version (pause menus: one skeleton, `menu-spec` 7.9 and 14.6; a chevron means "opens another screen"): Play (Quick Game, Practice) is offline only and never offers a
 friend; there is no Watch Bots menu entry (a bot game plays behind the main menu, Select/Tab steps into it, watch settings live in the watch pause menu); online lives in Multiplayer; every slot (Blue 1/2, Red 1/2) is a row.
 - **Free play:** sandbox, no rules; you, an optional teammate bot, an optional defender. Tuning sliders live here.
 - **Versus bots:** **1v1** or **2v2** with the rules on (half or full court, score, shot clock, fouls). In 1v1 there is
@@ -67,6 +67,11 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 
 ## Working rules
 
+- **How we work (16 Dec): one on one.** One chat works with CJ directly; no director and no hand-offs to other threads unless he
+  asks (`docs/DECISIONS.md` Part B). Propose first, say what CJ will see in the game, and wait for his go. Small steps, one push
+  per step. Animation work goes on the `Animation` branch (TEST build at /test/), everything else on `main` through PRs; commit
+  and push through GitHub, not CJ's local folder. CJ's game is the final check: before he plays, say what to expect, and say
+  plainly what is still wrong. Before a long session ends, update `docs/HANDOFF.md` and the project's handoff doc.
 - **Inputs are respected (principle 9):** prefer physical, visible counters (position, reach, timing) to hidden
   probability overrides. Each side keeps real options; no tool hard-locks the other side out. Assists bend an input
   a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0.
@@ -86,7 +91,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Gameplay, physics or AI:** run the full regression sims (`npm run check`, `npm run sim:test`; see "Checking a change" in the README).
 - **Networking or online code:** also `npm run check:online`.
 - **Docs-only:** no sims or tests.
-- Merging: CJ gave standing permission to merge your own PR once required checks pass. Then republish the play link.
+- Merging: CJ gave standing permission to merge your own PR to `main` once required checks pass, except the `Animation` branch, which waits for CJ's live check. Then republish the play link.
 
 ## Republishing the play link
 
@@ -98,11 +103,12 @@ GitHub Pages deploys from main automatically and needs no republish. The same de
 
 ## Spec and doc index
 
+- `docs/HANDOFF.md`: cold-start record (run, deploy, branches, doc map, CJ's preferences, open list).
 - `README.md`: controls, menus, ratings, how everything plays today (long).
 - `CONTRIBUTING.md`: the board and PR checklist.
 - `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow and `docs/menu-spec-players.md` for the My Player gallery).
 - `docs/design-principles.md`: the standing design rules.
-- `docs/TASKS.md`: every non-trivial job starts as a written task (Why, Spec, checkable Pass lines, Blocking or Backlog); builders never edit Spec or Pass lines after starting; a separate checker gives the verdict.
+- `docs/TASKS.md`: the record of larger jobs (Why, what to build, checkable pass lines, results); the working chat writes and revises it; a checker only when asked.
 - `docs/DECISIONS.md`: CJ's current answer to each question; read it before asking him anything.
 - `docs/dunk-design.md`: the dunk rework (CJ 15 Dec): decide at take-off, take-off window (T13, built), hand in the air, blocks by contact (T24, T25, drafts).
 - `docs/rules.md`: possessions, fouls, pivot, dead ball.

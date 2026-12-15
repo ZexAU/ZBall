@@ -339,7 +339,7 @@ function animViewRow() {
   const base = { label: 'Animations', val: () => '›', off: () => net.role !== 'off', offWhy: 'Not while playing online. ',
     desc: () => 'Watch any move play out live: pick a camera and slow it down.' };
   if (gameMenu.title) return Object.assign(base, { action: go });
-  return Object.assign(base, { head: 'This ends the current game.', sub: () => [{ label: 'Yes, open the animations', action: go }, { label: 'No, keep playing', action: () => gameMenu.close() }] });
+  return Object.assign(base, { head: 'This ends the current game.', sub: () => [{ label: 'Yes, open the animations', action: go }, { label: 'No, go back', action: () => gameMenu.back() }] });
 }
 
 /* ---------------- hooks for the frame loop ---------------- */

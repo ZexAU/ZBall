@@ -56,17 +56,25 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   if (r.title.some(l => l.startsWith('Watch Bots'))) fail('Watch Bots must not be a main menu entry: the background game is the way in');
   for (const need of ['Play', 'Multiplayer']) if (!r.title.some(l => l.startsWith(need))) fail('the main menu has no ' + need);
   if (/join a friend/i.test(t)) fail('the main menu still has "Join a friend\'s game"');
-  if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Browse games')) || !r.multiplayer.some(l => l.startsWith('Join with a code'))) fail('Multiplayer lacks Host a game, Browse games or Join with a code');
+  if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Join a game'))) fail('Multiplayer lacks Host a game or Join a game');
+  if (r.multiplayer.some(l => /Browse games|Join with a code/.test(l))) fail('Multiplayer still has two rows for one lobby list (spec 14.3 #9)');
+  if (r.hub.some(l => /^Practice.*›/.test(l))) fail('Practice starts a game: a chevron means "opens another screen" and it opens none (spec 14.1)');
   if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
   // the pause menus, one per context (spec 7.9)
-  const PAUSE = { quick: 'Resume|Restart game|Game setup|My Player|Stats|Live stats|Settings|Export bug log|Quit to main menu', practice: 'Resume|Teammate|Defender|Defender build|Jumps at shots|Reset ball|My Player|Stats|Settings|Export bug log|Quit to main menu',
-    watch: 'Resume|Watch speed|Live stats|Watch setup|Settings|Export bug log|Back to main menu', host: 'Resume|My Player|Live stats|Settings|Export bug log|Leave game', guest: 'Settings|Export bug log|Leave game' };
+  const PAUSE = { quick: 'Resume|Restart game|Game setup|Live stats|My ratings|Stats|Settings|Export bug log|Quit to main menu', practice: 'Resume|Reset ball|Practice setup|My ratings|Stats|Settings|Export bug log|Quit to main menu',
+    watch: 'Resume|Watch speed|Watch setup|Live stats|Stats|Settings|Export bug log|Quit to main menu', host: 'Resume|Live stats|My ratings|Settings|Export bug log|Leave game', guest: 'Settings|Export bug log|Leave game' };
   for (const [ctx, want] of Object.entries(PAUSE)) {
     const got = (await page.evaluate(c => window.__menu.pause(c), ctx)).join('|');
     if (got !== want) fail('pause menu ' + ctx + ': ' + got + ' (expected ' + want + ')');
     if (ctx !== 'host' && ctx !== 'guest' && /friend|online|lobby/i.test(got)) fail('pause menu ' + ctx + ' mentions online');
     if ((ctx === 'quick' || ctx === 'practice') && /watch/i.test(got)) fail('pause menu ' + ctx + ' mentions watching');
   }
+  // one exit pattern (spec 14.3 #5): every pause menu ends in a row that opens "Leave this game?", and its No goes back one screen, not out of the menu
+  const exits = await page.evaluate(() => { const o = [];
+    for (const c of ['quick', 'practice', 'watch', 'host', 'guest']) { const rows = PAUSE_ROWS[c](), last = rows[rows.length - 1], sub = last.sub ? last.sub() : [];
+      o.push([c, last.label, typeof last.head === 'string' ? last.head : '', sub.map(r => r.label).join('/')]); }
+    return o; });
+  for (const [c, label, ask, subs] of exits) { if (!/^(Quit to main menu|Leave game)$/.test(label) || ask !== 'Leave this game?' || subs !== 'Yes, leave/No, go back') fail('pause menu ' + c + ' does not end in the one exit pattern: ' + [label, ask, subs].join(' | ')); }
   console.log('ok   pause menus: ' + Object.keys(PAUSE).join(', '));
   // the background game: starts behind the main menu, Tab steps in, Quick Game replaces it, Multiplayer and the Display switch stop it
   const bd = await page.evaluate(() => {
@@ -146,7 +154,7 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
           if (snap() !== s0 || rules.box !== box0) fail(tag + ' > ' + name + ': left or right acted on a row that is not a selector');
           out.notes.push('no-confirm ' + tag + ' > ' + name);
         }
-        if (row && !val && /›/.test((row.querySelector('.val.ro em') || {}).textContent || '') && depth < 3 && !/Animation|Stats$|Quit|Leave|Main menu|Export|Resume|restart|New game|Reset ball|setup|online|My player|Multiplayer|Practice|Join|Host|Browse|Start/i.test(name)) {
+        if (row && !val && /›/.test((row.querySelector('.val.ro em') || {}).textContent || '') && depth < 3 && !/Animation|Stats$|Quit|Leave|Main menu|Export|Resume|restart|New game|Reset ball|setup|online|My player|Multiplayer|Practice|Join|Host|Start/i.test(name)) {
           const h = head(); tap('cross');
           if (head() !== h) { walk(tag + ' > ' + name, depth + 1); for (let k = 0; k < 3 && head() !== h; k++) tap('circle'); if (head() !== h) fail(tag + ' > ' + name + ': Circle did not come back'); }
         }
