@@ -1,15 +1,14 @@
 // crossover-hand-check.js (npm run check:crossover): the hand that takes the ball on a hand change meets the ball (docs/crossover-hand.md).
 // Live game frame loop (the real handling, skeleton and ball), drawn palm against the ball, every crossover of a sweep: build heights, both ball
 // hands, standing and on the move, several phases of the dribble when the move is called. Per move it reads, in metres on the horizontal floor plane:
-//   push      the ball leaves the releasing hand: receiving palm to its catch point (the ball's landing point)
-//   bounce    the ball at the floor: receiving palm to the ball
-//   mid       half way up the rise: receiving palm to the ball
-//   pre       the last frame before the hand has the ball again: receiving palm to the ball
-//   contact   the first frame the hand has it (palm to ball, 3D surface gap)
+//   hang      the receiving palm below its own shoulder at the push and at the bounce (reference: the arm hangs straight down, -0.51 to -0.54 m on a 1.77 m skeleton)
+//   lead      how long before contact the palm is, and stays, within 10 cm of where it is at contact (reference 50 to 83 ms; fails if earlier than 150 ms)
+//   contact   the first frame the hand has it: palm centre to ball centre (reference 0.15 to 0.18 m) and the palm angle (-90 = on top; reference -58 to -16)
 //   step      the most either drawn palm moves in one frame, from 12 frames before the call to the first frame after the catch (the pose never snaps)
 //   hit       every frame from 12 before the call to the catch: no forearm or hand segment of either arm goes into the ball (more than 3 cm) or the torso capsule
 //             (radius 0.17 m at 1.9 m, data/reference/dribble-control.json minClearance note, less 2 cm), the call frame included
-// Reference: data/reference/dribble-crossover-hand.json (CMU Mocap subject 06 trials 12 and 14, tools/mocap/crossover-ref.js), scaled by build height.
+// Reference: BallPlay-M (ball and hands tracked together, 12 hand switches, one performer) as measured in docs/crossover-hand.md; the step limit is CMU subject 06's palm speed
+// (data/reference/dribble-crossover-hand.json). Single-subject in both cases.
 // Usage: node tools/crossover-hand-check.js [--move cross] [--reps 4] [--json out.json] [--heights 1.75,1.95,2.15] [--no-fail]
 const fs = require('fs');
 const { open, launch, ROOT } = require('./page.js');
@@ -58,16 +57,19 @@ const REF = JSON.parse(fs.readFileSync(ROOT + '/data/reference/dribble-crossover
         if (m && m.phase === 'cross') {
           const pp = playerBody.translation();
           if (!on) { on = true; rec.call = m.at; rec.pushAt = simTime; const a = plAnchor(playerDribbleAnchor(), pp, pl.yaw); catchPt = a; rec.push = hd(palm, a); rec.pushY = palm.y - a.y; rec.lead = simTime - m.at; rec.fr = []; }
-          rec.fr.push({ t: simTime - rec.pushAt, hd: hd(palm, b), g: d3(palm, b) - P.ballRadius, by: b.y - (pp.y - PLFEET), step: prevPalm ? d3(palm, prevPalm) : 0 });
+          rec.fr.push({ t: simTime, palm: relPalm, by: b.y - (pp.y - PLFEET), up: palm.y - J('sh' + recvSide).y });
         } else if (on) {                                                // the first frame after the catch
-          rec.contactHd = hd(palm, b); rec.contactGap = d3(palm, b) - P.ballRadius; rec.contactStep = 0; rec.dur = simTime - rec.pushAt; on = false; rec.done = true; break;
+          rec.contactHd = hd(palm, b); rec.contactGap = d3(palm, b) - P.ballRadius; { const v = ballBody.linvel(), pv = playerBody.linvel(); rec.contactV = Math.hypot(v.x - pv.x, v.y - pv.y, v.z - pv.z) / 60; }
+          rec.cpalm = relPalm; rec.contactD = d3(palm, b); { const sh = J('sh' + recvSide), dx = palm.x - sh.x, dz = palm.z - sh.z, hs = recvSide === 'R' ? 1 : -1; rec.cOut = (-Math.cos(pl.yaw) * dx + Math.sin(pl.yaw) * dz) * hs; rec.cFwd = Math.sin(pl.yaw) * dx + Math.cos(pl.yaw) * dz; rec.cUp = palm.y - sh.y; } rec.contactAng = Math.atan2(b.y - palm.y, hd(palm, b)) * 180 / Math.PI;
+          { const fr = rec.fr; let i = fr.length; while (i > 0 && d3(fr[i - 1].palm, relPalm) <= 0.10) i--; rec.leadMs = (simTime - fr[i].t) * 1000; rec.near = i; }   // the palm is within 10 cm of where it is at contact from here on
+          rec.dur = simTime - rec.pushAt; on = false; rec.done = true; break;
         }
         prevPalm = palm;
       }
-      if (rec.done) { const k0 = rec.fr0.findIndex(q => q.m), win = rec.fr0.slice(Math.max(1, k0 - 12), rec.fr0.findIndex((q, i) => i > k0 && !q.m) + 1); rec.maxStep = Math.max(...win.map(q => q.st)); rec.maxHit = Math.max(...win.map(q => q.hit)); rec.callStep = rec.fr0[k0].st; rec.winLen = win.length; }
+      if (rec.done) { const k0 = rec.fr0.findIndex(q => q.m), win = rec.fr0.slice(Math.max(1, k0 - 12), rec.fr0.findIndex((q, i) => i > k0 && !q.m) + 1); rec.maxStep = Math.max(...win.map(q => q.st)); rec.maxHit = Math.max(...win.map(q => q.hit)); rec.callStep = rec.fr0[k0].st; { const mi = win.findIndex(q => q.st === rec.maxStep); rec.stepAt = mi - (k0 - Math.max(1, k0 - 12)); rec.stepPh = win[mi].ph; } rec.winLen = win.length; }
       if (rec.done) {
-        const fr = rec.fr, bi = fr.reduce((a, q, i) => q.by < fr[a].by ? i : a, 0), mi = Math.floor((bi + fr.length - 1) / 2);
-        rec.bounce = fr[bi].hd; rec.mid = fr[mi].hd; rec.pre = fr[fr.length - 1].hd; rec.preGap = fr[fr.length - 1].g; rec.nf = fr.length;
+        const fr = rec.fr, bi = fr.reduce((a, q, i) => q.by < fr[a].by ? i : a, 0);
+        rec.hangPush = fr[0].up; rec.dPush = d3(fr[0].palm, rec.cpalm); rec.dBounce = d3(fr[bi].palm, rec.cpalm); rec.hangBounce = fr[bi].up; rec.nf = fr.length;
       } else rec.failed = true;
       delete rec.fr; delete rec.fr0; out.push(rec);
     }
@@ -78,16 +80,20 @@ const REF = JSON.parse(fs.readFileSync(ROOT + '/data/reference/dribble-crossover
   if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify(res, null, 1));
   const slider = res.slider || []; console.log('catch point sideways (m) at dribbleSide / height: ' + slider.map(q => q.ds + ' / ' + q.h + ' m: ' + q.side.toFixed(3)).join(';  ')); const sliderBad = slider.some(q => Math.abs(q.side - (0.27/0.42) * q.ds * q.h / 1.9) > 0.01);
   const ok = res.filter(r => !r.failed), f = x => (x * 100).toFixed(0), rng = (s, k) => f(Math.min(...s.map(r => r[k]))) + '..' + f(Math.max(...s.map(r => r[k])));
-  console.log(MOVE + ': ' + ok.length + ' of ' + res.length + ' moves measured; horizontal palm-to-ball (cm), reference range in [brackets] scaled to each height');
+  console.log(MOVE + ': ' + ok.length + ' of ' + res.length + ' moves measured');
   const fails = []; if (sliderBad) fails.push('the catch point does not follow dribbleSide and the body scale');
+  const mm = (s, k, sc = 100, d = 0) => (Math.min(...s.map(r => r[k])) * sc).toFixed(d) + '..' + (Math.max(...s.map(r => r[k])) * sc).toFixed(d);
   for (const h of HEIGHTS) for (const mode of ['stand', 'move']) {
     const s = ok.filter(r => r.h === h && r.mode === mode); if (!s.length) continue;
-    const sc = h / REF.subjectHeight, R = k => '[' + f(REF[k][0] * sc) + '..' + f(REF[k][1] * sc) + ']';
-    console.log(h.toFixed(2) + ' m ' + mode.padEnd(5) + ' n=' + String(s.length).padStart(2) + '  push->catch pt ' + rng(s, 'push') + ' ' + R('push') + '  bounce ' + rng(s, 'bounce') + ' ' + R('bounce') + '  mid ' + rng(s, 'mid') + ' ' + R('mid') + '  pre ' + rng(s, 'pre') + '  contact ' + rng(s, 'contactHd') + ' gap ' + rng(s, 'contactGap') + '  max step/frame ' + rng(s, 'maxStep') + ' (call frame ' + rng(s, 'callStep') + ')  deepest hit ' + f(Math.max(...s.map(r => r.maxHit))) + ' cm');
-    for (const r of s) for (const [k, ref] of [['push', 'push'], ['bounce', 'bounce'], ['mid', 'mid']]) if (r[k] > REF[ref][1] * sc * REF.slack) fails.push(h + ' m ' + mode + ' ' + k + ' ' + f(r[k]) + ' cm over ' + f(REF[ref][1] * sc * REF.slack) + ' cm');
-    for (const r of s) if (r.maxHit > 0) fails.push(h + ' m ' + mode + ' a forearm or hand goes ' + f(r.maxHit) + ' cm into the ball or torso');
-    for (const r of s) if (r.contactHd > REF.contactMax * sc) fails.push(h + ' m ' + mode + ' contact ' + f(r.contactHd) + ' cm over ' + f(REF.contactMax * sc));
-    for (const r of s) if (r.maxStep > REF.stepMax * h / REF.subjectHeight) fails.push(h + ' m ' + mode + ' palm moved ' + f(r.maxStep) + ' cm in one frame (max ' + f(REF.stepMax * h / REF.subjectHeight) + ')');
+    console.log(h.toFixed(2) + ' m ' + mode.padEnd(5) + ' n=' + String(s.length).padStart(2) + '  hang push/bounce ' + mm(s, 'hangPush') + '/' + mm(s, 'hangBounce') + ' cm below shoulder, ' + mm(s, 'dPush') + '/' + mm(s, 'dBounce') + ' cm from the contact palm  lead ' + mm(s, 'leadMs', 1) + ' ms  contact palm-ball ' + mm(s, 'contactD') + ' cm, angle ' + mm(s, 'contactAng', 1) + ' deg (palm from shoulder fwd/out/up ' + mm(s, 'cFwd') + '/' + mm(s, 'cOut') + '/' + mm(s, 'cUp') + ' cm), surface gap ' + mm(s, 'contactGap') + ' cm  max step/frame ' + mm(s, 'maxStep') + ' (call frame ' + mm(s, 'callStep') + ')  deepest hit ' + f(Math.max(...s.map(r => r.maxHit))) + ' cm');
+    for (const r of s) {
+      if (r.maxHit > 0) fails.push(h + ' m ' + mode + ' a forearm or hand goes ' + f(r.maxHit) + ' cm into the ball or torso');
+      if (r.contactD < 0.15 || r.contactD > 0.18) fails.push(h + ' m ' + mode + ' palm to ball centre ' + f(r.contactD) + ' cm at contact (reference 15 to 18)');
+      if (r.contactAng < -58 || r.contactAng > -16) fails.push(h + ' m ' + mode + ' palm angle ' + r.contactAng.toFixed(0) + ' deg at contact (reference -58 to -16)');
+      if (r.leadMs > 150) fails.push(h + ' m ' + mode + ' palm within 10 cm of its catch point ' + r.leadMs.toFixed(0) + ' ms before contact (reference 50 to 83, limit 150)');
+      if (r.hangPush > -0.40 * h / 1.77 || r.hangBounce > -0.40 * h / 1.77) fails.push(h + ' m ' + mode + ' the receiving palm is only ' + f(-Math.max(r.hangPush, r.hangBounce)) + ' cm below its shoulder at the push or bounce (reference 51 to 54 on 1.77 m)');
+      if (r.maxStep > REF.stepMax * h / REF.subjectHeight) fails.push(h + ' m ' + mode + ' palm moved ' + f(r.maxStep) + ' cm in one frame (max ' + f(REF.stepMax * h / REF.subjectHeight) + ')');
+    }
   }
   if (errors.length) console.log('page errors:', errors.slice(0, 3));
   if (MOVE !== 'cross' && fails.length) { console.log('(information only: the reference is the front crossover; ' + fails.length + ' values outside it for ' + MOVE + ')'); fails.length = 0; }

@@ -120,7 +120,10 @@ function playerHandPos(pp, yaw, bp) {
   // height is a share of the player's own height (P.dribbleRelease), so a tall player's hand travels as far as the body does.
   if (ctl.state === 'dribble') {
     dribbleHandTarget(hp, pp, yaw, bp, stance.hand, ctl.phase);
-    if (ctl.phase === 'hand') { hp.x = bp.x; hp.z = bp.z; }   // the hand has the ball: it rides it, wherever the catch left it (after a hand change the ball is still on its way to the dribble anchor)
+    if (ctl.phase === 'hand' && ctl.settle && simTime - ctl.settle.at < P.handContact) {   // just caught after a hand change: the palm is on the ball's upper outer side and comes round to the top as the ball is carried out
+      const e = (q => q * q * (3 - 2 * q))(Math.min(1, (simTime - ctl.settle.at) / Math.max(1e-3, P.handContact))), o = PALM_OUT * (1 - e) * stance.hand;
+      hp.x += -Math.cos(yaw) * o; hp.z += Math.sin(yaw) * o; hp.y = bp.y + PALM_UP + (P.ballRadius + 0.02 - PALM_UP) * e;
+    }
   }
   // the hand is a body part: it moves smoothly (no pops where the arm-length limit or the catch switches), a little behind its target in flight
   if (ctl.state === 'dribble' && !(ctl.pending && ctl.pending.kind === 'shot')) {   // (not in a shot's gather: the ball hand goes where the shot's path puts it)
@@ -128,42 +131,61 @@ function playerHandPos(pp, yaw, bp) {
     // A hand change has two hands: the one that lets go and the one that takes the ball. The marker is the hand that has the ball; the other one
     // (ctl.recv) starts for its catch point when the move is called (recvHand), so when the ball is pushed it is already there and the marker
     // carries on from it, where the old marker would have had to cross the whole body in the time the ball takes to bounce.
-    if (cross && ctl.recv) { ctl.hsm = { t: simTime, l: { ...ctl.rsm.l } }; ctl.recv = null; }
-    else if (m && !cross && MOVES[m.type].swap) recvHand(pp, yaw, m);
+    if (m && MOVES[m.type].swap) recvHand(pp, yaw, m);                    // wait, carry and cross: the receiving hand stays at its catch point until the ball is in it
     else ctl.recv = null;
+    if (cross && ctl.recv) { hp.x = ctl.recv.p.x; hp.y = ctl.recv.p.y; hp.z = ctl.recv.p.z; }   // the marker follows the ball to the hand that will have it, at a hand's speed (glideHand), not in one jump
     glideHand('hsm', hp, ctl.phase === 'hand' ? 60 : 30, pp, yaw);
   } else { ctl.hsm = null; ctl.recv = null; }
   return hp;
 }
-// THE RECEIVING HAND of a hand change (wait and carry, before the ball is pushed): it goes to the point where it will take the ball, from the moment the
-// move is called, at a hand's speed. Real crossovers (CMU subject 06, docs/crossover-hand.md): the receiving palm is already within 4 to 28 cm of its
-// catch point when the ball is pushed and stays there while the ball comes to it. ctl.recv.p is that hand; the skeleton draws it (drawSkeletons).
+// THE RECEIVING HAND of a hand change. Measured with the ball and hands tracked together (BallPlay-M, 12 hand switches; docs/crossover-hand.md): the
+// receiving hand hangs straight down by the hip through the push and the bounce, and only about 70 ms (50 to 83) before the ball arrives does it come out
+// to meet it, the palm landing on the ball's upper outer side (palm to ball centre 0.15 to 0.18 m, palm angle -16 to -58 degrees). So the hand hangs
+// until the ball is RECV_LEAD from its catch point (the same flight estimate as the guided catch, stepBallControl), then goes to the catch palm point.
+// ctl.recv.p is that hand; the skeleton draws it (drawSkeletons).
+const PALM_OUT = 0.14, PALM_UP = 0.105, RECV_LEAD = 0.19;   // m out and up from the ball centre to the palm at the catch (0.175 m away on paper; about 0.16 m drawn, the arm bends a little, 37 degrees above the horizontal): BallPlay-M 0.15 to 0.18 m, -16 to -58 degrees
+function catchTime(hy) {                                         // seconds until the pushed ball rises to height hy
+  const g = P.gravity, e = Math.max(0.2, P.restitution), r = P.ballRadius, b = ballBody.translation(), v = ballBody.linvel(), rise = Math.max(0.05, hy - r);
+  if (!(ctl.bounced || (v.y > 0 && b.y - r < 0.25))) { const vimp = Math.sqrt(Math.max(0, v.y * v.y + 2 * g * Math.max(0, b.y - r))), vu = e * vimp; return (vimp + v.y) / g + (vu - Math.sqrt(Math.max(0, vu * vu - 2 * g * rise))) / g; }
+  const vu = Math.max(0, v.y), left = Math.max(0, hy - b.y);
+  return (vu - Math.sqrt(Math.max(0, vu * vu - 2 * g * left))) / g;
+}
 function recvHand(pp, yaw, m) {
   const M = MOVES[m.type], hand = -m.from, a = M.catch(m.from), s = plScale(), fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
-  const tgt = { x: pp.x + (rx * a.side + fx * a.fwd) * s, y: pp.y - PLFEET + a.up * s, z: pp.z + (rz * a.side + fz * a.fwd) * s };
-  dribbleHandTarget(tgt, pp, yaw, { y: 9 }, hand, 'flight');          // waits over the catch point, at the catch height, the arm bent
-  if (!ctl.recv) {                                                      // starts from where the off hand hangs: under its shoulder, by the hip
-    const H = P.plHeight, k = skelBuild(H, P.plWingspan), sy = pp.y - PLFEET + REACH_SHOULDER_Y * H, side = (REACH_SHOULDER_W + 0.06) * H * hand;
-    ctl.recv = { hand, p: null };
-    const drawn = typeof SKEL_SLEW !== 'undefined' && SKEL_SLEW.you && SKEL_SLEW.you[hand > 0 ? 'R' : 'L'];   // where that arm is drawn now (src/skeleton.js), else where it hangs standing
-    ctl.rsm = { t: simTime, l: handLocal(drawn || { x: pp.x + rx * side + fx * 0.03 * H, y: sy - (k.upper + k.fore + k.hand * 0.5) * 0.97, z: pp.z + rz * side + fz * 0.03 * H }, pp, yaw) };
+  const H = P.plHeight, k = skelBuild(H, P.plWingspan), sy = pp.y - PLFEET + REACH_SHOULDER_Y * H, side = REACH_SHOULDER_W * H * hand + 0.03 * H / 1.77 * hand, back = -0.04 * H / 1.77;
+  let tgt = { x: pp.x + rx * side + fx * back, y: sy - (k.upper + k.fore + k.hand * 0.5) * 0.97, z: pp.z + rz * side + fz * back }, rate = 14;   // hanging by the hip, 0.03 m out of its shoulder and 0.04 m behind it (BallPlay-M: the arm hangs straight down, 0 to 0.15 out, scaled by height)
+  if (m.phase === 'cross') {
+    const hy = pp.y - PLFEET + a.up * s, u = Math.max(0, Math.min(1, 1 - catchTime(hy) / RECV_LEAD));
+    if (u > 0) {                                                // the ball is on its way up to the catch: out to meet it, palm on its upper outer side, arriving as it does
+      const c = { x: pp.x + (rx * a.side + fx * a.fwd) * s + rx * hand * PALM_OUT, y: hy + PALM_UP, z: pp.z + (rz * a.side + fz * a.fwd) * s + rz * hand * PALM_OUT }, e = u * u * (3 - 2 * u);
+      armCap(c, pp, yaw, hand);
+      tgt = { x: tgt.x + (c.x - tgt.x) * e, y: tgt.y + (c.y - tgt.y) * e, z: tgt.z + (c.z - tgt.z) * e }; rate = 40;
+    }
   }
-  glideHand('rsm', tgt, 14, pp, yaw); ctl.recv.p = { x: tgt.x, y: tgt.y, z: tgt.z };
+  if (!ctl.recv) {                                                      // starts from where that arm is drawn now (src/skeleton.js), else where it hangs standing
+    ctl.recv = { hand, p: null };
+    const drawn = typeof SKEL_SLEW !== 'undefined' && SKEL_SLEW.you && SKEL_SLEW.you[hand > 0 ? 'R' : 'L'];
+    ctl.rsm = { t: simTime, l: handLocal(drawn || tgt, pp, yaw) };
+  }
+  glideHand('rsm', tgt, rate, pp, yaw); ctl.recv.p = { x: tgt.x, y: tgt.y, z: tgt.z };
 }
 // The dribble hand's target, in place: on top of the ball while it has it, else waiting at the release height over its catch point, with the arm
 // kept bent (the hand tucks in toward the shoulder of its own side, hand: +1 right, -1 left, instead of reaching out straight).
 function dribbleHandTarget(hp, pp, yaw, bp, hand, phase) {
   const r = P.ballRadius, top = bp.y + r + 0.02, hi = hp.y + r + 0.02, lo = Math.min(hi, pp.y - PLFEET + P.dribbleRelease * P.plHeight + r + 0.02);
   hp.y = phase === 'hand' ? top : Math.max(lo, Math.min(hi, top));
-  if (phase !== 'hand') {
-    const H = P.plHeight, sx = -Math.cos(yaw) * REACH_SHOULDER_W * H * hand, sz = Math.sin(yaw) * REACH_SHOULDER_W * H * hand;
-    const shx = pp.x + sx, shy = pp.y - PLFEET + REACH_SHOULDER_Y * H, shz = pp.z + sz;
-    const cap = P.dribbleArmMax * (reachArm({ h: H, ws: P.plWingspan }) - SKEL_SHRUG * H), dy0 = hp.y - shy, dy = Math.max(-cap * 0.98, dy0), dh = Math.hypot(hp.x - shx, hp.z - shz);
-    hp.y = shy + dy;
-    if (dh * dh + dy * dy > cap * cap) {
-      const room = Math.sqrt(Math.max(0, cap * cap - dy * dy)), k = dh > 1e-6 ? room / dh : 0;
-      hp.x = shx + (hp.x - shx) * k; hp.z = shz + (hp.z - shz) * k;
-    }
+  if (phase !== 'hand') armCap(hp, pp, yaw, hand);
+  return hp;
+}
+// The arm's length with the elbow kept bent: a hand target further than that from its own shoulder is pulled back toward it.
+function armCap(hp, pp, yaw, hand) {
+  const H = P.plHeight, sx = -Math.cos(yaw) * REACH_SHOULDER_W * H * hand, sz = Math.sin(yaw) * REACH_SHOULDER_W * H * hand;
+  const shx = pp.x + sx, shy = pp.y - PLFEET + REACH_SHOULDER_Y * H, shz = pp.z + sz;
+  const cap = P.dribbleArmMax * (reachArm({ h: H, ws: P.plWingspan }) - SKEL_SHRUG * H), dy0 = hp.y - shy, dy = Math.max(-cap * 0.98, dy0), dh = Math.hypot(hp.x - shx, hp.z - shz);
+  hp.y = shy + dy;
+  if (dh * dh + dy * dy > cap * cap) {
+    const room = Math.sqrt(Math.max(0, cap * cap - dy * dy)), k = dh > 1e-6 ? room / dh : 0;
+    hp.x = shx + (hp.x - shx) * k; hp.z = shz + (hp.z - shz) * k;
   }
   return hp;
 }

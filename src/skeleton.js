@@ -244,7 +244,7 @@ function skelHands(who, x, z, yaw, marker, prefer, extra) {
     const sl = SKEL_SLEW.you || (SKEL_SLEW.you = { t: -1, L: null, R: null, dt: 0, on: false }), dt = simTime - sl.t;
     if (dt < 0 || dt > 0.1) { sl.L = sl.R = null; sl.dt = 0; } else sl.dt = dt;
     if (dt > 0 || sl.t < 0) sl.t = simTime;
-    sl.on = ctl.state === 'dribble' && !!marker && !shotAnim();   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
+    sl.on = ctl.state === 'dribble' && (!!marker || !!ctl.recv) && !shotAnim();   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
     h.slew = sl;
   }
   return h;
@@ -265,9 +265,12 @@ function skelMarkAtPalm(mesh, pose, side) { if (side) { const p = pose.J['palm' 
 // The ball changes hands in a shot from a dribble (the dribbling hand to the shooting hand, as the ball crosses the body): the hand that holds the game's marker
 // is whichever side the ball is on, so for a moment the roles swap. The swap is eased over SKEL_SWAP_T so neither hand steps across the ball in one frame.
 const SKEL_SWAP_T = 0.14;
-function skelHandSwap(r, hands) {
+function skelHandSwap(r, hands, inFlight) {
   const st = r.swap || (r.swap = { mark: null, t0: -9, last: { L: null, R: null } });
-  if (hands.mark && st.mark && hands.mark !== st.mark) st.t0 = simTime;
+  const wasFlight = st.fl;
+  if (inFlight && !st.fl) st.t0 = simTime;   // the ball has left the marker's hand for the other: it relaxes, the other eases onto its own target
+  st.fl = !!inFlight;
+  if (hands.mark && st.mark && hands.mark !== st.mark && !wasFlight) st.t0 = simTime;   // (after a hand change in flight the catching arm was already on its own target: no second ease)
   if (hands.mark) st.mark = hands.mark;
   const k = (simTime - st.t0) / SKEL_SWAP_T;
   for (const sd of ['L', 'R']) {
@@ -289,8 +292,9 @@ function drawSkeletons(pp, pyaw) {
     else if (ctl.recv) extra = { side: ctl.recv.hand > 0 ? 'R' : 'L', p: _v(ctl.recv.p.x, ctl.recv.p.y, ctl.recv.p.z) };   // the hand that will take the ball on a hand change is already on its way (src/handling.js recvHand)
     if (!pdef.armUp) armRaiseK('you', false);
     const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkHang));
-    const hands = skelHands('you', pp.x, pp.z, pyaw, busy ? handMesh.position : null, stance.hand, extra);
-    skelHandSwap(r, hands);
+    const inFlight = !!(ctl.recv && ctl.move && ctl.move.phase === 'cross' && ctl.state === 'dribble');   // the ball is between the hands: neither palm has it, so the marker is not drawn on one (it sweeps across on its own, src/handling.js) and the two arms keep their own targets
+    const hands = skelHands('you', pp.x, pp.z, pyaw, busy && !inFlight ? handMesh.position : null, stance.hand, extra);
+    skelHandSwap(r, hands, inFlight);
     handMesh.visible = !!busy;
     skelGait(r, pp.x, pp.z, H);
     const crouch = stance.mode === 'defend' ? 0.05 : stance.mode === 'square' || stance.mode === 'protect' ? 0.03 : 0;

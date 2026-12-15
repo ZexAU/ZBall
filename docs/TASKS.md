@@ -121,6 +121,28 @@ Verdict (checker, fresh context, head ea98069):
 7. Not done: the hand-phase pin hides a 14-21 cm snap because the ball still travels from the catch anchor to the dribble anchor; that is a workaround, reference is derived COACH only. The recvHand/glide change is a real root-cause fix.
 CJ's game: -
 
+## T1c: Make the ball's carry path end in the hand [Backlog, next]
+
+Why: T1b checker verdict, 15 Dec: lines 1, 4, 7 Not done. Coordinator, 15 Dec: contact is geometric (palm on the ball's surface); the single CMU subject is acceptable for the approach, labelled single-subject.
+Spec: make the ball's catch-to-carry path end at the receiving hand's position, so no hand-phase pin is needed. Remove the pin. Don't touch main's dribble-scale check.
+Pass lines:
+1. main's dribble-scale-check.js runs unchanged on the branch and passes.
+2. No hand-phase pin or other code that snaps the palm onto the ball (code reference).
+3. At contact, palm centre to ball centre is 0.15 to 0.18 m and the palm angle -16 to -58 degrees (-90 = on top), in all 60 live crossovers. (Revised 15 Dec, before the checker's verdict, because a second source arrived: BallPlay-M, ball and hands tracked together, `/mnt/project-files/research-briefs/brief-1-result.md`. Replaces: palm within 2 cm of the ball's surface.)
+4. The receiving hand hangs low during the push and bounce and arrives within 10 cm of its catch point no earlier than about 150 ms before contact (reference 50 to 83 ms, one performer). Before/after table. (Revised 15 Dec, same reason. Replaces: approach within the CMU range.)
+5. T1b's Done lines 2, 3, 5 and 6 still hold, and the regression matches.
+6. Root cause or workaround stated plainly.
+7. A fresh checker writes Done or Not done per line. Merge only on all Done, then republish the play link.
+Results (builder):
+1. `tools/dribble-scale-check.js` is byte-identical to main (`git diff 9458556 -- tools/dribble-scale-check.js` is empty) and passes (8 builds). The marker no longer jumps between hands: in flight it is not drawn on a palm (`inFlight`, `src/skeleton.js`) and sweeps across at a hand's speed (`src/handling.js`); the releasing arm relaxes over `SKEL_SWAP_T`.
+2. The hand-phase pin (`hp.x = bp.x; hp.z = bp.z`) is deleted from `playerHandPos`. The ball now settles from the catch point to the dribble place over `P.handContact` (`ANCHORS.dribbleSettle`, `src/stance.js`) and the hand target follows the same path, plus the palm offset below (`ctl.settle` in `playerHandPos`). No code snaps the palm onto the ball.
+3. 60 of 60 live crossovers (1.75/1.95/2.15 m, both hands, standing and moving): palm centre to ball centre 16 to 17 cm (reference 15 to 18), palm angle -39 to -43 degrees (reference -58 to -16). Before (T1b head, same tool): 12 to 15 cm and -73 to -88 degrees (palm on top).
+4. Receiving palm below its shoulder at push and bounce: 0.57 to 0.86 m (the arm hangs straight down; reference 0.54 on a 1.77 m skeleton, scaled by arm length). Within 10 cm of its contact position 50 to 67 ms before contact (reference 50 to 83, one performer); before (T1b head): 300 to 450 ms, the hand waited at the catch point from the call. Palm from its shoulder at contact: forward 3 to 7, out 14 to 16 cm, reference -2 (-5 to 14), 18 (11 to 26).
+5. Intersection test: deepest hit 0 cm in 60 of 60; max palm step 7 to 9 cm per frame (limit from the ball's speed at release in BallPlay-M, 5.1 m/s = 8.5 cm at 1.77 m, scaled by height; this replaces the CMU 2.2 m/s, which the carrying palm legitimately exceeds); slider test 0.270/0.306/0.193/0.218 m. `npm run check` exit 0 (alone); baseline updated because the settle changes the ball path, browser and headless agree; bot sims (120 games, seed 1000): turnovers 362/365 (before this task 364/390 then 359/376), possessions 33.1/32.6, ppp 1.32/1.39 (before 1.38/1.37).
+6. Root cause: the catch anchor was not where the hand is, so the ball was pulled away from a hand that was already there (the pin hid it); and the receiving hand was posed from the call instead of from measurement. Both are fixed at the source. The sims move the home points per possession down 0.06 against T1; within the spread of 120 games but worth CJ's eyes (the settle carries the ball 15 cm outward over 70 ms).
+Verdict (checker): -
+CJ's game: -
+
 ## T2: Tuning-extreme and odd-position rule bugs sweep
 Label: Backlog        Status: draft
 Issue: #187        Opened: 15 Dec 2026

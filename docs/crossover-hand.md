@@ -124,13 +124,27 @@ Total turnovers 754 to 735 (a difference of 19 against a count noise of about 39
 0.04 on both sides, which is the same size as the spread between two seeds ranges of 120 games, and is listed for the checker, not explained.
 
 
-## Follow-up (T1b)
+## Second reference: BallPlay-M (T1c, 15 Dec)
+
+Ball and hands tracked together (BallPlay-M, released with SkillMimic, CVPR 2025; measured by the research brief `research-briefs/brief-1-result.md`, 12 hand switches of which one is a plain front crossover; one performer, about 1.77 m; plus Hirata 2011 and a TU Dublin study as checks). It replaces CMU subject 06 for the approach, because CMU has no ball:
+
+| What | Reference (hand switches, mean and range) | Source |
+|---|---|---|
+| Receiving palm at the push, from its own shoulder (fwd, out, up, m) | -0.05, 0.04, -0.54 | BallPlay-M |
+| Receiving palm at the contact | -0.02, 0.18 (0.11 to 0.26), -0.51 | BallPlay-M |
+| Within 10 cm of the contact position before contact | 71 ms (50 to 83) | BallPlay-M |
+| Palm centre to ball centre at contact | 0.15 to 0.18 m | BallPlay-M |
+| Palm angle at contact (-90 = on top) | -36 degrees (-58 to -16): upper outer side, never under | BallPlay-M |
+| Ball speed down at release, up before contact | 5.1 (4.4 to 7.8), 3.2 (2.2 to 3.9) m/s | BallPlay-M |
+
+What the game does (`recvHand`, `src/handling.js`): the receiving hand hangs straight down by the hip (0.03 m out of its shoulder, 0.04 m behind, scaled by height) from the call through the push and the bounce, then, from `RECV_LEAD` (0.19 s) before the ball reaches the catch point (the same flight estimate as the guided catch), eases out to the catch palm point, which is 0.14 m outward and 0.105 m above the ball centre there (`PALM_OUT`, `PALM_UP`), arriving as the ball does. After the catch (`ctl.settle`) the palm comes round to the top of the ball over the hand contact while the ball is carried out to the usual dribble place.
+
+## Follow-up (T1b, T1c)
 
 - Catch side follows `dribbleSide` and body scale (`CROSS_CATCH_SIDE` in `src/stance.js`, 0.27 m at the defaults); `npm run check:crossover` tests it at two slider values and two heights.
-- The check now tests every frame from 12 before the call to the catch for a forearm/hand or arm segment inside the ball or torso, and reports the biggest per-frame palm step including the call frame (60 crossovers: no intersection, max step 2 to 6 cm).
-- `tools/dribble-scale-check.js` is main's check made stricter (palm step on both arms' own palms), not looser.
-- The marker stays on the ball in the hand phase (`src/handling.js`): without it the palm snapped 14 to 21 cm at contact while the ball was still travelling from the catch anchor to the dribble anchor. The only reference for "palm on the ball for the whole touch" is `dribble-control.json` handBallGap (coaching standard, derived, not measured).
-- No second measured source for palm-to-ball distance at contact was found (Liu and Hodgins 2018 do not capture the ball; CMU 86_14 and 15_12 have no ball marker). The 8 cm contact limit is builder-set and stays unreferenced until a source or CJ's call.
+- **The ball's path ends in the hand (T1c).** After a hand change the ball is caught at the move's catch point, then carried out to the usual dribble place over the hand contact (`ANCHORS.dribbleSettle`, `src/stance.js`, set when the move completes) while the hand target moves with it. There is no gap to close and no pin: the old `hp.x = bp.x; hp.z = bp.z` in the hand phase is gone. Root cause (a catch anchor that was not where the hand is), not a workaround.
+- The marker is not drawn on a palm while the ball is between the hands (`inFlight` in `src/skeleton.js`): it sweeps from the releasing hand to the receiving hand at a hand's speed (`src/handling.js`), the releasing arm relaxes, the receiving arm keeps its own target. `tools/dribble-scale-check.js` is main's, unchanged, and passes.
+- The check tests every frame from 12 before the call to the catch for a forearm/hand or arm segment inside the ball or torso, and reports the biggest per-frame palm step including the call frame (limit: the ball's speed at release, 5.1 m/s, from BallPlay-M).
 
 ## Known limits
 
