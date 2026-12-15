@@ -637,7 +637,7 @@ Verdict (separate checker, 15 Dec): 1 Done. 2 Done, with caveats (bias row lacke
 CJ's game: -
 
 ## T30: Planted-foot body motion from the motion sandbox, in the game
-Label: Backlog        Status: draft (step 1 done: the sandbox moved in, no game change)
+Label: Backlog        Status: built (steps 1 and 2; step 3, the sandbox on the game's code with a pad, not started)
 Issue: #283        Opened: 16 Dec 2026
 Why: CJ, 16 Dec: "next we're working on taking our new run animations and integrating them into basketball. they've been designed
 and tested only in straight running tests, next we need to fit it into every other movement type, specifically in a live sim
@@ -672,6 +672,52 @@ Pass lines:
 5. `npm run sheet` contact sheets for the new gait attached to the report.
 6. `tools/anim-sandbox/` loads the gait from `src/anim.js` (no copy of the motion in the sandbox page) and runs from a pad.
 7. A fresh separate checker writes Done or Not done per line.
-Results (builder): -
+Results (builder, 16 Dec): Step 1: the sandbox moved in unchanged (commit e4c3ce4). Step 2: `src/anim.js` gains the planted gait
+(`animPGParams`, `animRunLeg`, `animPGFeet`, `animPGSync`; `AP.animGait` 'classic' default or 'planted'; Animation panel > Gait, plus a
+"Hard-start steps" slider), `src/skeleton.js` takes two optional pose fields for the foot (`footYawL/R`, `footPitchL/R`; unset, it draws
+exactly as before), `tools/page.js` reads `ZBALL_GAIT=planted` so every tool can run on it. Docs: `docs/movement-animation.md`, `CLAUDE.md`.
+What it does: each foot is fixed on the floor while down (place, direction, angle) and swings to a spot predicted from the game's
+velocity; cadence and duty from the walking and running laws; running swing on the measured thigh and knee curves; heel-first strike and
+a roll onto the ball at push-off; a foot lifts at toe-off when the leg is at full stretch with the hips as low as the existing reach rule
+lets them go this frame; the game's cut plant lands the swinging foot on the plant spot (0.08 s) instead of moving it there.
+1. Classic selected: `npm run check`: regression "Browser: same as baseline", "Headless sim: same as baseline"; menu, pose, ref, dribble,
+   traj, shot-compare pass. `tools/mocap/shot-live.js` fails on one shot (1.75 m, left-hand dribble, sideways: elbow 0.097 to 0.101 against
+   0.06): the same failure on the untouched branch (0.097), the flake T15 is open for. The checks after it, run one by one: dunk-path,
+   dunk-window, dunk-choice, gather, dribble-scale, crossover-hand, snapshot, limits, bugroots: all pass.
+2. `npm run check:pose` passes on classic and on planted (`ZBALL_GAIT=planted`).
+3. and 4. `npm run check:footskate`, net skate per planted stance in cm for a 1.9 m body, median / p90 (n stances), classic then planted.
+   Real capture in `docs/research/foot-skate.md`: run and jog up to 6.7, walk up to 14.1.
+| Situation | Classic | Planted |
+|---|---|---|
+| walk-line / cruise | 45.3 / 47.2 (n 19) | 4.4 / 7.3 (n 25) |
+| jog-line / cruise | 57.5 / 69.3 (n 33) | 2.1 / 3.2 (n 22) |
+| sprint-line / cruise | 36.3 / 40.8 (n 19) | 0.2 / 0.5 (n 7) |
+| jog-line / start | 42.5 / 92.8 (n 16) | 0.0 / 0.1 (n 12) |
+| jog-line / stop | 25.6 / 87.3 (n 12) | 0.3 / 0.3 (n 17) |
+| sprint-line / stop | 24.1 / 56.9 (n 12) | 0.2 / 0.3 (n 18) |
+| cut-sprint / turn90 | 49.3 / 79.2 (n 16) | 0.7 / 1.0 (n 4) |
+| cut-sprint / turn180 | 37.4 / 80.1 (n 17) | 0.9 / 0.9 (n 1) |
+| reverse-jog / turn180 | 53.4 / 79.2 (n 25) | 1.3 / 3.2 (n 9) |
+| slide-guarded / slide | 32.0 / 94.3 (n 35) | 1.1 / 62.6 (n 31) |
+| slide-guarded / slide-rev | 27.0 / 90.3 (n 75) | 1.0 / 20.4 (n 106) |
+| layup-jog / gather | 49.2 / 76.8 (n 12) | 0.3 / 2.4 (n 8) |
+| layup-sprint / gather | 51.0 / 61.4 (n 6) | 0.3 / 16.9 (n 5) |
+| dunk-sprint / gather | 45.9 / 68.5 (n 7) | 17.6 / 32.9 (n 5) |
+| dunk-angle / gather | 38.2 / 44.0 (n 9) | 17.6 / 32.9 (n 4) |
+| watch-1v1 / play (150 s, every figure) | 46.5 / 112.1 (n 424) | 0.3 / 37.9 (n 419) |
+| watch-2v2 / play (150 s, every figure) | 51.5 / 100.0 (n 1046) | 0.6 / 19.0 (n 896) |
+   Over the capture's range, with causes: the dunk gathers (median 17.6): a few planted feet pulled in by the hips' reach rule while the
+   gather sinks the hips before take-off (one frame of 21 cm in dunk-sprint); not settled. The slide tails (p90 20 to 63) and the play
+   tails: most of the movement in the guarded slides is drawn by the pivot layer (ball picked up, `ctl.pivot`; 110 of 114 frames where
+   another layer moved a planted foot), which is shared with classic and unchanged; the rest not yet broken down.
+   Fewer stances at a sprint and in cuts (n 7 against 19): contacts are shorter than before and some fall under the tool's 0.1 s minimum.
+   Contact times measured (jog 4.05 m/s: 0.10 to 0.22 s; sprint 6.3 m/s: 0.07 to 0.15 s) against the law the gait uses (0.22 s and
+   0.16 s): the stance ends at full leg stretch before the law's time on some steps, because the skeleton's hips stand at 0.52 H on
+   nearly straight legs and the reach rule lets them sink at most 2.5 m/s. Not settled: whether the running hips should sit lower.
+5. Contact sheets (`ZBALL_GAIT=planted node tools/pose-sheet.js`), 6 sheets, sent with the report.
+6. Not built (step 3).
+Root cause or workaround: root cause for the skate T18 found (the classic gait never fixes a foot to the floor); the planted gait fixes the
+foot in the world and steps it. The toe lifting at full leg stretch is how a stance ends in running, not a threshold for the check. The cut
+plant's foot now finishes its swing onto the spot instead of being moved there.
 Verdict (checker): -
 CJ's game: -

@@ -35,6 +35,14 @@ body is, the rig only draws it (see "Ground rules" below).
   capture). Measurements, cause and proposed fixes: `docs/research/foot-skate.md`. Stride length grows
   with speed first, then cadence takes over near sprint speed.
 - **Classic gait is the only gait in play (CJ, 14 Dec).** `AP.animClassic` is forced true (a saved value is ignored) and has no UI. The world-planted stride gait of PR 215 (and the `Built` notes below on stance/swing feet) stays in `anim.js`, unused, because a later mocap-driven rework may reuse it. It was shelved because the arm swing looked like karate chops; a stride gait must get its arms from capture data, not from the stride wheel.
+- **The planted gait (T30, 16 Dec), selectable beside classic.** Animation panel > Gait: Classic (the default) or Planted.
+  It is the motion sandbox's foot model (`tools/anim-sandbox/`) in `anim.js` (`animPGParams`, `animRunLeg`, `animPGFeet`,
+  `animPGSync`): each foot is fixed on the floor while it is down (place, direction and angle) and swings to a spot predicted
+  from the game's velocity; cadence and duty come from measured walking and running laws, not from distance; running feet follow
+  the measured thigh and knee curves, land heel first and roll onto the ball at push-off; a foot lifts at toe-off when the leg is
+  at full stretch. Hips, torso, arms, pivot, cut plant, air, shots and the gather are the same layers as classic, on top. The
+  skeleton takes two optional pose fields for it, `footYawL/R` and `footPitchL/R` (classic leaves them unset and draws as
+  before). `ZBALL_GAIT=planted` runs any tool in `tools/` on it. Measured: `docs/TASKS.md` T30 Results.
 - **Built (anim.js):** each foot is `stance` (locked at a world point, heel rolls up when far behind the hips) or `swing` (eased from its liftoff point to a landing spot predicted from velocity). The stride wheel decides when; a start has a minimum cadence, a stop or turn on the spot finishes the step then steps any foot left out of place back under the hips. Duty drops with speed (flight phase at sprint) and a stance never covers more than 0.58 H.
 - **Feet are planted in world space and solved with IK.** Each foot is either locked to the
   floor or swinging toward a predicted landing spot. The landing spot comes from the velocity at

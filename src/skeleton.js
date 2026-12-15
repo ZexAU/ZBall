@@ -101,7 +101,10 @@ function skelPose(f) {
     const pole = A['knee' + n] ? vsub(loc(A['knee' + n]), hip) : hipFwd;
     const leg = ik2(hip, ank, k.thigh, k.shin, pole);
     J['hip' + n] = hip; J['knee' + n] = leg.mid; J['ankle' + n] = leg.end;
-    J['toe' + n] = vadd(vadd(leg.end, vmul(hipFwd, k.footLen * 0.75)), _v(0, -k.ankleY * 0.6, 0));
+    // the foot: along the hips unless the pose gives it its own direction (footYaw, local, + turns it left) and angle (footPitch, + toes
+    // up). The planted gait (T30) sets both, so a planted foot keeps its direction on the floor and rolls onto the ball of the foot.
+    { const fyw = A['footYaw' + n], fp = A['footPitch' + n] || 0, fd = fyw != null ? turn(fyw, 0, 0, 1) : hipFwd, lf = k.footLen * 0.75, dn = k.ankleY * 0.6, cp = Math.cos(fp), sp2 = Math.sin(fp);
+      J['toe' + n] = vadd(vadd(leg.end, vmul(fd, lf * cp + dn * sp2)), _v(0, lf * sp2 - dn * cp, 0)); }
   }
 
   // ARMS: shoulder to a palm target. The chain is upper arm, then forearm plus half the hand (palm centre); the hand
