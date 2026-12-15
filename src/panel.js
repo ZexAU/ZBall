@@ -221,7 +221,7 @@ for (const [k, n] of [['costThree', 'Three-pointers'], ['costMid', 'Mid-range'],
 fBud.close();
 const fFin = gui.addFolder('Dunks and layups');
 fFin.add(P, 'finishOn').name('Finishes on').onFinishChange(v => { log('TUNE', 'Finishes: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: near the rim, R2 + the shot stick dunks and the shot stick while driving lays it up. Off: the shot stick is always a jump shot.';
-add(fFin, 'dunkRange', 0.5, 5, 0.1, 'Dunk range (m)', 'Alley-oops: a catch in the air within this distance of the rim can be dunked. Ground dunks use the take-off window (your reach, vertical and speed); this range is only for a build that cannot get over the rim from anywhere.');
+add(fFin, 'dunkRange', 0.5, 5, 0.1, 'Dunk range (m)', 'Alley-oops: a catch in the air within this distance of the rim can be dunked. Ground dunks use the take-off window (your reach, vertical and speed) instead.');
 add(fFin, 'layupRange', 0.5, 5, 0.1, 'Layup range (m)', 'The shot stick without R2 within this distance of the rim, while driving, is a layup.');
 add(fFin, 'layupMinClosing', 0, 5, 0.1, 'Layup: driving speed', 'Speed toward the rim (m/s) that counts as driving. Slower than this the shot stick is a jump shot.');
 add(fFin, 'dunkLayupBand', 0, 0.5, 0.01, 'Short dunk becomes layup (m)', 'A dunk attempt short of a clean dunk by less than this is laid up instead. 0 = never: a short dunk stays a dunk, just a worse one.');

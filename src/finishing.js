@@ -4,9 +4,10 @@
 'use strict';
 
 /* ============================================================
-   INTENT FIRST. A dunk attempt stays a dunk. If your reach comes up short, the dunk goes in less often and misses
-   look like it (rimmed out, or stuffed when contested); the game does not swap it for a layup. The one exception is a
-   slider, dunkLayupBand (0 = off): a dunk short by less than that becomes a layup.
+   INTENT FIRST. R2 asks for a dunk, and you get one whenever your own body could dunk (the take-off window below; a
+   defender never counts, CJ 15 Dec, T22). A body that cannot get over the rim from anywhere gets what the shot stick
+   gives without R2 (a layup driving in, else a jump shot). A dunk short of its window still goes in less often and
+   misses look like it; dunkLayupBand (0 = off) turns a dunk short by less than that into a layup.
    Outcome first, physics after, as for shots: the make is rolled at release and the release is built to deliver it.
    ============================================================ */
 const finishJumpH = () => P.jumpSpeed * P.jumpSpeed / (2 * P.gravity);   // your regular jump height (m)
@@ -36,13 +37,16 @@ function finishFor() {
   const a = approach(), p = playerBody.translation(), H = goalFor(p.x);
   if (H.s * p.x > H.s * H.x + 0.3) return null;                    // behind the rim: no finish from under the board
   // the range is where you TAKE OFF: the gather before it covers some ground first, so you can start that much further out
-  // a dunk is read when its take-off window (dunkWindow) can be reached: the far edge, after the run-in (at most finRunIn s
-  // at the run's speed) and the gather. A build that cannot get over the rim from anywhere keeps the fixed dunkRange.
+  // R2: a dunk when your own body could dunk from here (T22, CJ 15 Dec): the take-off window (dunkWindow) exists and its
+  // far edge is no more than a run-in (at most finRunIn s at the run's speed) and the gather away. No defender counts.
+  // Otherwise (the body cannot get over the rim at all, or not from this far out) the stick gives what it gives without
+  // R2: a layup driving in, else a jump shot.
+  const left = a.rimDist - finishGatherTravel(a);
   if (frameInput.sprint) {
-    const w = dunkWindowFor(a), left = a.rimDist - finishGatherTravel(a);
-    return (w.ok ? left - w.far <= Math.max(0, a.closing) * P.finRunIn : left <= P.dunkRange) ? 'dunk' : null;
+    const w = dunkWindowFor(a);
+    if (w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn) return 'dunk';
   }
-  return a.rimDist - finishGatherTravel(a) <= P.layupRange && a.closing >= P.layupMinClosing ? 'layup' : null;
+  return left <= P.layupRange && a.closing >= P.layupMinClosing ? 'layup' : null;
 }
 
 /* THE GATHER (before the take-off). A real finish is not run, run, jump: the last two steps set it up. The ball is secured in
@@ -188,7 +192,7 @@ function beginFinish(kind) {
   ctl.pending.move = f.kind === 'dunk' ? dunkMove(f, H) : layupMove(f);   // the finish's timeline (src/moves.js), queryable via finishTimeline(ctl.pending)
   ballBody.setGravityScale(0, true);
   const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
-  log('FINISH', (f.kind === 'dunk' ? 'Dunk' : 'Layup') + ' (' + (f.kind === 'dunk' ? 'R2 held' : 'no R2, driving') + '): take-off ' + f.d.toFixed(2) + ' m from the rim at ' + f.speed.toFixed(1) + ' m/s (' + f.closing.toFixed(1) + ' toward it, ' + f.angle.toFixed(0) + '° off the line), jump ' + Math.round(f.vert * 100) + ' cm, carry ' + f.carry.toFixed(1) + ' m/s, top in ' + (f.tA * 1000).toFixed(0) + ' ms' +
+  log('FINISH', (f.kind === 'dunk' ? 'Dunk' : 'Layup') + ' (' + (f.kind === 'dunk' ? 'R2 held' : frameInput.sprint ? 'R2 held, but this body cannot dunk from anywhere: laid up' : 'no R2, driving') + '): take-off ' + f.d.toFixed(2) + ' m from the rim at ' + f.speed.toFixed(1) + ' m/s (' + f.closing.toFixed(1) + ' toward it, ' + f.angle.toFixed(0) + '° off the line), jump ' + Math.round(f.vert * 100) + ' cm, carry ' + f.carry.toFixed(1) + ' m/s, top in ' + (f.tA * 1000).toFixed(0) + ' ms' +
     (f.kind === 'dunk' && f.window && f.window.ok ? '; window ' + f.window.near.toFixed(2) + ' to ' + f.window.far.toFixed(2) + ' m (rise ' + Math.round(f.window.R * 100) + ' of ' + Math.round(f.window.vMax * 100) + ' cm), ' + ({ near: 'least jump, the top is the dunk', between: 'dunks on the way down', past: 'past the far edge' })[f.edge] + ', palm at the rim ' + (f.tA * 1000).toFixed(0) + ' ms after take-off, ' + Math.round((f.tA - f.tUp) * 1000) + ' ms after the top' : '') +
     (f.kind === 'dunk' ? '; hand at the dunk point ' + f.handPeak.toFixed(2) + ' m (reach ' + finishReach().toFixed(2) + '), a clean dunk needs ' + (H.y + P.dunkClear).toFixed(2) + (f.gapH > 0.005 ? ', ' + Math.round(f.gapH * 100) + ' cm too far out' : '') + ': ' + (f.short <= 0 ? 'clean, ' + fmt(-f.short) + ' to spare' : fmt(-f.short) + ', a poor dunk') : ''));
 }

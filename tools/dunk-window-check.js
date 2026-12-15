@@ -81,6 +81,7 @@ const RUN = `(function (body, sets) {
     if (r.tSlam !== null && r.tApex !== null && r.edge !== 'near' && r.tSlam < r.tApex - 0.02) add('4 PEAK far: slam after the top', r, 'slam ' + Math.round(r.tSlam * 1000) + ' ms, top ' + Math.round(r.tApex * 1000) + ' ms');
     if (r.lastGroundSpeed && Math.abs(r.airSpeed - r.lastGroundSpeed) > LIM.gate * r.lastGroundSpeed) add('7 GATE no wall, no speed gate', r, 'ground ' + r.lastGroundSpeed.toFixed(2) + ' m/s, air ' + r.airSpeed.toFixed(2) + ' m/s');
   }
+  for (const r of rows.filter(r => !r.none && !r.ok)) add('5 MISS no dunk from a missing spot', r, 'a dunk with no window (T22: it should be a layup or a jump shot), palm short by ' + Math.round(r.short * 100) + ' cm');
   for (const r of stands) {
     if (r.short > LIM.short) add('5 MISS no dunk from a missing spot', r, 'palm short by ' + Math.round(r.short * 100) + ' cm');
     if (r.edge === 'near' && r.palmSlam !== null && r.palmSlam > 0.18 + LIM.peakNear) add('4 PEAK near: palm not far over the rim', r, 'palm ' + Math.round(r.palmSlam * 100) + ' cm over the rim at the slam');

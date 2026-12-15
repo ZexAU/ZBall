@@ -400,6 +400,30 @@ Before/after (main 851a091 vs this branch, sprint 7.7 unless said): 1.90/2.00 ta
 Found: (a) rim scrape is worse: dunk-path-check notes 110 clean dunks scrape the front rim by up to 4.8 cm (main: 40 dunks, up to 2.6 cm); the big's sheet shows the ball sitting on the front rim before the slam. (b) The slam is a speed gate in the air: horizontal speed drops 4.85 to 1.70 m/s in one frame when the hand reaches the rim (`dunkAfterCarry`), now from a longer flight, and the body then passes under the rim and lands at or past its centre. (c) A big standing 1.5 m out now gets a jump shot for R2 + the stick (5 of 40 in dunk-sweep): the standing window ends short of it and the standing gather covers no ground; that changes which shot the input gives. (d) Long bodies at the far edge slam with the feet low (2.21: 21 cm, big: 46 cm), mostly on the way down; per the spec, but CJ should look. (e) `dunk-approach.json` note (7 to 4.9 m/s) and the `finGatherBrake` comment (5.5 to 3.8 m/s) disagree. (f) Results say dunk-path-check 135 dunks; it reports 130. (g) The check's line 2 sorts by standing reach, while the window depends on arm length at the standoff, and compares neighbours only with 5 cm slack. (h) shot-live failed once under load: likely flaky.
 CJ's game: -
 
+## T22: A player who cannot dunk lays it up, or shoots from further out
+Label: Blocking (for T13)        Status: built, waiting on the checker        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Issue: #280 (with T13)
+Why: CJ, 15 Dec: "this one depends on player capabilities. if they could technically dunk, it should attempt it. if it's impossible due to stats/height, it should become a layup attempt, or a regular FG if starting far out enough (this doesn't apply to where a defender would block a dunk, because the offensive player independently wants to dunk if physically possible in isolation)"
+Spec:
+- R2 + the shot stick asks the player's own capability in isolation: the T13 take-off window (reach, vertical, speed), never the defenders. A window exists: a dunk as T13 builds it. No window: the shot stick reads as it does without R2: a layup inside `layupRange` while driving (`layupMinClosing`), a jump shot otherwise. No new threshold.
+- Bots: unchanged, except that a bot's stick goes through the same input path.
+- Must not change: T13's window solve, layups and jump shots taken without R2, alley-oops.
+Pass lines:
+1. Over the T13 sweep (90 bodies, run and stand), every approach with a window starts a dunk, and every approach without one starts exactly what the shot stick without R2 starts from the same spot (layup or jump shot): 0 exceptions.
+2. A defender standing at the rim does not change which finish is chosen (same sweep, defender on vs off: 0 differences).
+3. The checker re-judges T13 lines 3 and 5 against this rule.
+4. `npm run check` and `npm run sim:test` pass.
+Results (builder, 15 Dec):
+- Files: `src/finishing.js` (`finishFor`: R2 is a dunk only when the window exists and its far edge is reachable from here; otherwise the no-R2 rule), `src/tuning.js`, `src/panel.js` (`dunkRange` is now alley-oops only), `tools/dunk-choice-check.js` (new, in `npm run check` and `check:dunk`), `tools/dunk-window-check.js` (line 5 now also fails any dunk with no window), `tools/baseline.txt`, `README.md`.
+- Reading taken: "a window" means one this body can reach from this spot (CJ: "if they could technically dunk"). A body with a window that is pressed from too far out, or standing beyond its standing far edge, gets the no-R2 result (a jump shot), as "a regular FG if starting far out enough".
+- `node tools/dunk-choice-check.js`: 720 presses over 90 bodies, defender off and on: 456 with a reachable window, all dunks; 264 without: layup 112, jump shot 152, each equal to the stick without R2 from the same step; line 1 ok, line 2 ok (0 differences with a defender at the rim). Far presses (6.5 m out): 180 jump shots.
+- `node tools/dunk-window-check.js`: 0 dunks started with no window (was 102); lines 1, 2, 4, 5, 7 ok.
+- `npm run check` passes (regression baseline updated: the "short dunk" scenario, jump speed 3.4, is now a layup); `npm run sim:test` passes.
+- `node tools/dunk-sweep.js`: Build        Dunks  Clean   Open makes   Short (cm, median / worst)   Running clean   Standing clean; balanced       20   100%          90%                        0 / 0            100%                -; shooter         0      -            -                    NaN / NaN               -                -; slasher        40   100%          95%                        0 / 0            100%             100%; big            35   100%          94%                        0 / 0            100%             100%; unicorn        40   100%          95%                        0 / 0            100%             100%.
+- Root cause or workaround: root cause. The choice now asks the same physical model T13 built (can this body get over the rim from here); no new threshold.
+Verdict: -
+CJ's game: a short or low-vertical player who presses R2 + the stick lays it up instead of clanging off the front rim; from range they shoot; anyone physically able still goes up for the dunk, even into a shot-blocker.
+
 ## T20: Source the speed a running dunk keeps through the plant
 Label: Backlog        Status: draft        Owner: CJ's dunk thread        Opened: 15 Dec 2026
 Why: T13 line 3 Not done (checker, 15 Dec): the air speed is 1 - `finGatherBrake` (0.3, authored); no file in `data/reference/` gives the share with a source id, and the game's air speeds (4.1 to 4.9 m/s) sit above the cited 3.7 to 3.9 m/s of frontiers2025. The `dunk-approach.json` note and the `finGatherBrake` comment disagree.

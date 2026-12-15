@@ -170,7 +170,7 @@ const DEFAULTS = {
   costHeight: 16.5, costWingspan: 11.5, costWeight: 5.5, costSpeed: 8, costQuick: 12.5, costVertical: 12.5, costStrength: 5,
   // FINISHES (src/finishing.js): near the rim, R2 + the shot stick dunks, the shot stick while driving lays it up
   finishOn: true,       // off = the shot stick is always a jump shot
-  dunkRange: 3.0,       // m from the rim: R2 + the shot stick inside this is a dunk
+  dunkRange: 3.0,       // m from the rim: an alley-oop caught in the air inside this can be dunked (ground dunks use the take-off window, finishing.js)
   layupRange: 2.8,      // m from the rim: the shot stick inside this, without R2, is a layup if you are driving
   layupMinClosing: 1.0, // m/s toward the rim that counts as driving (slower = a jump shot as before)
   dunkJumpScale: 0.65,  // dunk jump height as a share of your regular jump (the regular jump is arcade high)
