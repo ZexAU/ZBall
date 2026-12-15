@@ -156,5 +156,14 @@
   "title": "NBA combine bench press, reps at 185 lb",
   "ref": "brief 4 sources S4, S10, S11; heights marked DS come from a copy of the NBA.com table",
   "url": "https://thebarbell.com/nba-combine-bench-press/"
+ },
+ "cmu06": {
+  "type": "capture",
+  "authors": "Carnegie Mellon University Graphics Lab",
+  "year": 2010,
+  "title": "Motion Capture Database, subject 06 trials 12 and 14, basketball crossover dribble (BVH conversion by cgspeed)",
+  "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh, Sequence-001-009/06/Data/06_12.zip and 06_14.zip)",
+  "doi": null,
+  "subject": "one subject, about 1.8 m assumed (stature taken from the capture and scaled to 1.8 m); licence: free for all uses"
  }
 }

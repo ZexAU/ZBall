@@ -244,7 +244,7 @@ function skelHands(who, x, z, yaw, marker, prefer, extra) {
     const sl = SKEL_SLEW.you || (SKEL_SLEW.you = { t: -1, L: null, R: null, dt: 0, on: false }), dt = simTime - sl.t;
     if (dt < 0 || dt > 0.1) { sl.L = sl.R = null; sl.dt = 0; } else sl.dt = dt;
     if (dt > 0 || sl.t < 0) sl.t = simTime;
-    sl.on = ctl.state === 'dribble' && !!marker && !shotAnim();   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
+    sl.on = ctl.state === 'dribble' && (!!marker || !!ctl.recv) && !shotAnim();   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
     h.slew = sl;
   }
   return h;
@@ -265,15 +265,19 @@ function skelMarkAtPalm(mesh, pose, side) { if (side) { const p = pose.J['palm' 
 // The ball changes hands in a shot from a dribble (the dribbling hand to the shooting hand, as the ball crosses the body): the hand that holds the game's marker
 // is whichever side the ball is on, so for a moment the roles swap. The swap is eased over SKEL_SWAP_T so neither hand steps across the ball in one frame.
 const SKEL_SWAP_T = 0.14;
-function skelHandSwap(r, hands) {
+function skelHandSwap(r, hands, inFlight) {
   const st = r.swap || (r.swap = { mark: null, t0: -9, last: { L: null, R: null } });
-  if (hands.mark && st.mark && hands.mark !== st.mark) st.t0 = simTime;
+  const wasFlight = st.fl;
+  if (inFlight && !st.fl) st.t0 = simTime;   // the ball has left the marker's hand for the other: it relaxes, the other eases onto its own target
+  st.fl = !!inFlight;
+  if (hands.mark && st.mark && hands.mark !== st.mark && !wasFlight) st.t0 = simTime;   // (after a hand change in flight the catching arm was already on its own target: no second ease)
   if (hands.mark) st.mark = hands.mark;
   const k = (simTime - st.t0) / SKEL_SWAP_T;
   for (const sd of ['L', 'R']) {
     const t = hands[sd], l = st.last[sd];
     if (t && l && k < 1 && k >= 0) hands[sd] = Object.assign({}, t, { x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k, z: l.z + (t.z - l.z) * k });
-    st.last[sd] = hands[sd] ? { x: hands[sd].x, y: hands[sd].y, z: hands[sd].z } : null;
+    else if (!t && l && l.held && k < 1 && k >= 0 && ctl.state === 'dribble' && !ctl.pending && !shotAnim()) hands[sd] = { x: l.x, y: l.y, z: l.z, w: 1 - k, fade: true };   // the hand that let go: it relaxes from the ball to its rest pose over the swap, not in one frame
+    st.last[sd] = hands[sd] ? { x: hands[sd].x, y: hands[sd].y, z: hands[sd].z, held: !!hands[sd].fade || sd === hands.mark } : null;
   }
 }
 function drawSkeletons(pp, pyaw) {
@@ -285,10 +289,12 @@ function drawSkeletons(pp, pyaw) {
     if (pdef.armUp) { const a = plArmAt(pp.x, feetY, pp.z, pyaw); extra = { side: 'R', p: skelPalmFromTip(a.a, armRaiseTip(a.a, a.b, armRaiseK('you', true)), H, W) }; }
     else if (pdef.recoverT > 0) { const s = pdef.pokeSide, fx = Math.sin(pyaw), fz = Math.cos(pyaw), rx = -Math.cos(pyaw), rz = Math.sin(pyaw);
       extra = { side: s > 0 ? 'R' : 'L', p: _v(pp.x + rx * 0.35 * s + fx * 0.55, feetY + 0.95, pp.z + rz * 0.35 * s + fz * 0.55) }; }
+    else if (ctl.recv) extra = { side: ctl.recv.hand > 0 ? 'R' : 'L', p: _v(ctl.recv.p.x, ctl.recv.p.y, ctl.recv.p.z) };   // the hand that will take the ball on a hand change is already on its way (src/handling.js recvHand)
     if (!pdef.armUp) armRaiseK('you', false);
     const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkHang));
-    const hands = skelHands('you', pp.x, pp.z, pyaw, busy ? handMesh.position : null, stance.hand, extra);
-    skelHandSwap(r, hands);
+    const inFlight = !!(ctl.recv && ctl.move && ctl.move.phase === 'cross' && ctl.state === 'dribble');   // the ball is between the hands: neither palm has it, so the marker is not drawn on one (it sweeps across on its own, src/handling.js) and the two arms keep their own targets
+    const hands = skelHands('you', pp.x, pp.z, pyaw, busy && !inFlight ? handMesh.position : null, stance.hand, extra);
+    skelHandSwap(r, hands, inFlight);
     handMesh.visible = !!busy;
     skelGait(r, pp.x, pp.z, H);
     const crouch = stance.mode === 'defend' ? 0.05 : stance.mode === 'square' || stance.mode === 'protect' ? 0.03 : 0;

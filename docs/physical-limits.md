@@ -1,6 +1,6 @@
 # Physical limits by height (proposal, for CJ to approve)
 
-Status: **direction chosen by CJ (14 Dec, section 4a). Built (#238): the speed and vertical restretch and height ceilings, `src/limits.js`, `npm run check:limits`; and (T10, section 4b) the quickness and strength ceilings and the body formulas from research brief 4. Not built: the advanced view, the Real limits indicator, the re-price, fatigue.** Issue: tied to #187 (tuning extremes). Numbers come from
+Status: **direction chosen by CJ (14 Dec, section 4a). Built (#238): the speed and vertical restretch and height ceilings, `src/limits.js`, `npm run check:limits`; and (T14, section 4b) the quickness and strength ceilings and the body formulas from research brief 4. Not built: the advanced view, the Real limits indicator, the re-price, fatigue.** Issue: tied to #187 (tuning extremes). Numbers come from
 `data/reference/physical-limits.json` (each with a source id in `sources.json`); every table below is printed by
 `node tools/physical-limits.js`, which reads that file and the presets in `src/menu.js` and `src/panel.js`, so a change to
 either shows up by re-running it. Anything I made up is marked **authored**.
@@ -221,7 +221,7 @@ the earlier recommendations in this document where they differ.
   under its ceiling). Slasher's speed (rating 91 at 7.8 m/s, accel 44) comes down to the 90 ceiling. Gameplay change for
   Slasher and for any stored build over a ceiling, so it needs the full regression sims.
 
-## 4b. Quickness and strength ceilings, and the body formulas (research brief 4, T10)
+## 4b. Quickness and strength ceilings, and the body formulas (research brief 4, T14)
 
 Source: `research-briefs/brief-4-result.md` (the project files; it cites its own S1 to S48). Every number is in `data/reference/physical-limits.json`
 under `brief4`, one entry per ceiling, each with `source`, the brief's section and a mark; `src/limits.js` is generated from it and its header names the
@@ -295,7 +295,7 @@ Only the elite rim protector defender changed: strength 85 to 82, because a 2.16
 
 1. **Cap rule**: the all-time record moved along the height trend (section 2). *Default taken.* Alternative: mean + 3 sd.
 2. **Restretch the scales so 99 is reachable** for speed and vertical (the 99 principle above). *Decided by CJ.* Quickness
-   and strength: built in section 4b (T10).
+   and strength: built in section 4b (T14).
 3. **Presets**: Slasher moves inside its ceiling (speed 7.8 to 7.7 m/s at quickness 44; regular jump at or under the record).
    Unicorn stays a labelled special. *Default taken.*
 4. **Free play and the tuning panel** stay raw, with a "Real limits" indicator that turns red outside the envelope. The

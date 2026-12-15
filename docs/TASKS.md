@@ -47,26 +47,116 @@ CJ's game: <what he should see before he tests; what he saw; theory right or wro
 These were open work found in the issues, specs and docs on 15 Dec. They are drafts: the coordinator may sharpen them before a
 thread starts. Numbers quoted come from the cited doc or issue.
 
-## T1: Crossover catching hand reaches the ball
-Label: Backlog        Status: draft
+## T1: Make the crossover catching hand meet the ball
+Label: Backlog        Status: started
 Issue: #249        Opened: 15 Dec 2026
-Why: Found by the independent reviewer of #247 (14 Dec): in a crossover, between-the-legs, behind-the-back or pivot move the
-dribble hand stays near the hip while the ball crosses; the catch happens with the palm 0.4 to 0.7 m from the ball (normal
-catch 0.12 to 0.14 m). Fix is a design change, so CJ decides the design (see Spec).
-Spec: The catching hand starts toward the ball's predicted catch point (from `dribblePush`) when the ball is pushed and arrives
-at the catch; the release hand follows the ball early in the flight, then relaxes. Per move (cross, legs, behind, pivot) the
-carry and catch anchors and elbow bend are authored as data in `MOVES` (`src/stance.js`). Animation only: ball physics anchors,
-`dribbleHandSpeed` (11 m/s scaled) as ceiling, and the dribble height per state (0.5 H) do not change.
+Why: After PR 247 (14 Dec) the receiving hand trails 0.4 to 0.9 m behind the ball on crossovers in live games (issue #249). CJ, 14 Dec,
+on the arm work: "worm arms is a bug". The #249 redesign sketch is not a question for CJ: it is real-world accuracy, decided from reference.
+Spec:
+- Find the fact that makes the hand lag. Fix that fact so the hand gets to where a real player's hand is when the ball rises. Do not pin,
+  clamp or lerp the hand onto the ball to hide the gap.
+- Use real crossover reference (mocap or measured video, cited) for where the receiving hand is, and when, relative to the ball.
+- Must not change: dribble height (normal height in every state, CJ 14 Dec), ball physics, steal or turnover behaviour, other dribble
+  moves except where they share the cause.
 Pass lines:
-1. `check:dribblescale` reports palm-to-ball distance at the catch of at most 0.15 m for cross, legs, behind and pivot moves at
-   1.65, 1.9 and 2.25 m (today 0.4 to 0.7 m).
-2. During the flight the palm-to-ball distance is inside a reach-ahead band stated in the check (the hand moves toward the catch
-   point; never further from it than at the push).
-3. Palm speed stays at or under the 11 m/s (scaled) ceiling and no joint exceeds 1800 deg/s (wrist 3000) in `check:pose`.
-4. `check:pose`, `check:shotlive` and `npm run check` pass; ball path and make/steal rates in `sim:test` unchanged within noise.
-5. Contact sheets (`npm run sheet`) of each move at the three heights attached, and live-game samples across builds and hands.
-Results: -
-Verdict: -
+1. A cited reference table: the real receiving hand's position relative to the ball at bounce, at the top of the rise and at contact.
+2. Live-game sample, at least 40 crossovers across 1.75, 1.95 and 2.15 m builds, both hands, standing and on the move. A before/after
+   table of hand-to-ball distance at contact, with the after values inside the reference range.
+3. Contact sheets of the same samples, including the transition into and out of the crossover, show no hand passing through the ball
+   or body and no snap of more than one frame.
+4. The cause, with the code line, and a plain statement of whether the fix is root cause or workaround, and why.
+5. Bot regression sims: turnovers and pace are within the sim's noise of before.
+6. `npm run check` passes.
+7. A separate checker (fresh context, not the builder) checks lines 1 to 6 from the raw evidence and writes Done or Not done per line
+   under the task. Merge only on all Done, then republish the play link.
+Expect to see (CJ's next game): on a crossover the receiving hand is already in place as the ball comes up, with no reaching or snapping.
+Results (builder): full numbers, reference tables and code lines in `docs/crossover-hand.md`. Cause: (1) one hand marker served both hands, so
+the receiving hand only existed at the push and had to cross the body (`playerHandPos`/`glideHand`, `src/handling.js`); (2) the crossover's catch
+point (`MOVES.cross.catch`, `src/stance.js`) was 0.44 m horizontally and 0.8 m below the receiving shoulder, out of an arm kept bent, so
+`dribbleHandTarget` tucked the hand back; (3) the hand glide ran in world space and trailed a moving player by speed/rate. Fix: `recvHand` (the
+receiving hand goes to its catch point from the move call), carry and catch points from CMU subject 06, body-frame glide, marker rides the ball
+at contact, the releasing arm relaxes over the swap. Root cause, not a workaround: no clamp, pin or timer was added; the facts that were wrong
+(which hand, where the catch point is, what the glide is relative to) were corrected. Live check (60 crossovers): palm to ball just before the
+catch 26 to 38 cm before, 3 to 4 cm after; palm step per frame 14 to 21 cm before, 1 to 6 cm after. Not done here: behind the back still ends 14 to
+18 cm from the ball (its own capture is needed), filed. Browser vs headless sim disagree in one regression scene for carry forward 0.27 m or less
+(filed). Sheets: `/mnt/project-files/crossover-hand/`.
+Verdict (checker, 15 Dec, fresh context, from the raw evidence): 1 Done (four crossovers from CMU 06_12 and 06_14 reproduced; contact is 0 by construction because the ball was not captured; one subject); 2 Not done ("after inside the reference range" at contact rests on a builder-set contactMax, the reference has no measured contact range; sample itself sound: 60 of 60, contact 11 to 22 cm before, 0 to 8 cm after, pre-catch 26 to 39 cm before, 3 to 4 cm after); 3 Not done (sheets looked at, nothing through the ball or body, but the step number skips the move-call frame and stops at the first frame after the catch, and there is no intersection test); 4 Not done (cause stated; "root cause, no pin" overstated: `hp.x = bp.x` in the hand phase pins the marker to the ball, the cross anchors changed the ball path, the catch side is hard-coded 0.27 instead of following `dribbleSide`, and baseline.txt moved in plain dribble scenes without a stated mechanism); 5 Done (turnovers 754 to 735, possessions 33.1/32.6 to 33.2/32.8); 6 Done (builder's full run exit 0; checker saw a load-only flake in shot-live that passes alone). Also: `dribble-scale-check.js` was loosened (skips the frame where the marker changes arm).
+Builder follow-up (not merged): fix lines 2 to 4 in a new task, not by editing these pass lines.
+CJ's game: -
+
+## T1b: Close the crossover checker's Not done lines
+Label: Backlog        Status: started
+Issue: #249 (PR 262)        Opened: 15 Dec 2026
+Why: Checker verdict on T1, 15 Dec: lines 2, 3 and 4 Not done (see T1).
+Spec:
+- Revert the loosening of `dribble-scale-check.js`. If the arm-change frame needs different handling, fix the marker so it does not jump, not the check.
+- The catch side follows the `dribbleSide` slider (and body scale), not a hard-coded 0.27 m.
+- The marker stops riding the ball in the hand phase unless the reference shows the palm in contact then; say which.
+- Explain the `tools/baseline.txt` movement in plain dribble scenes by mechanism, or remove the cause if it is an unintended side effect.
+- Get a measured contact reference: at least one more source beyond the single CMU subject (another mocap subject or frame-measured video), giving palm-to-ball distance at contact. The builder does not set the limit.
+Pass lines:
+1. `dribble-scale-check.js` is identical to main, or stricter, and passes.
+2. A new check fails if any palm or forearm segment intersects the ball or torso in any frame of the live crossover samples, including the call frame; it passes.
+3. Per-frame palm step measured including the call frame, across the same 60 live crossovers; max reported.
+4. Contact distance within the cited multi-source reference range, table before and after.
+5. Changing `dribbleSide` moves the catch point accordingly (shown on two slider values).
+6. Baseline movement explained with a code line, or gone.
+7. Root cause or workaround stated plainly.
+8. A fresh separate checker writes Done or Not done per line. Merge only on all Done, then republish the play link.
+Results (builder):
+1. dribble-scale-check restored to main, then made stricter: palm step is now measured on both arms' own palms (wrist + half hand along the forearm), same 14 m/s threshold. Passes (8 builds).
+2. `tools/crossover-hand-check.js` now tests every frame from 12 before the call to the catch, both arms: forearm/hand segment vs ball (3 cm margin) and arm segment vs torso capsule. 60 crossovers: deepest intersection 0 cm in all. Sensitivity checked (inflating the margin reports ~12 cm hits).
+3. Max palm step per frame incl. call frame: 2-6 cm (limit 7 cm at 1.9 m); call frame 0-4 cm. Same 60 crossovers (1.75/1.95/2.15 m, both hands, standing and moving).
+4. NOT DONE by the builder: no second measured source found. Searched: Liu & Hodgins 2018 (ball not captured; 5 cm and 1 cm are optimiser thresholds, not measurements), CMU 86_14 and 15_12 (dribbles, no ball marker), Sensors 2023 coregistration (juggling), tudublin crossover study (no hand-ball distance). The 8 cm contact limit is still builder-set and unreferenced; it needs a source or CJ's call. Table before/after in docs/crossover-hand.md.
+5. Catch side = -0.64 x dribbleSide x body scale (`CROSS_CATCH_SIDE`, `src/stance.js`). Live: dribbleSide 0.42/0.30 at 1.9 m -> 0.269/0.192 m; 2.15 m -> 0.304/0.217 m; check fails if off by >1 cm.
+6. Baseline movement: plain slide/backpedal scenes (`tools/regression.js` ~72-79) push the stick across the body, `autoMoves` (`src/stance.js`) calls `requestMove('cross')`, so they contain real crossovers using `MOVES.cross` anchors; the baseline log shows `MOVE crossover` lines. Not a hidden change to dribbling.
+7. Hand-phase pin kept (`src/handling.js`, `hp.x = bp.x; hp.z = bp.z`): removing it was tried and the palm snaps 14-21 cm at contact (the ball is still travelling from the catch anchor to the dribble anchor). Justified by the existing reference `dribble-control.json` handBallGap 0..0.002 m for the whole touch (source COACH, derived, not measured): palm is on the ball while it is touched. Root cause fix for the lag (one marker for two hands, catch point outside arm cap, world-space glide); the pin is a statement of contact, not a patch of the gap, but its evidence is the derived COACH number only.
+Verdict (checker, fresh context, head ea98069):
+1. Not done: dribble-scale-check is not identical to main; main's own check run on this branch FAILS (marker still jumps at the hand change: 1.75 m guard 35.7 m/s, cut 19.9, 2.25 m guard 46.3). Per-arm palm metric is fair but not a superset.
+2. Done (reacts to ball margin and torso radius; 60 of 60 deepest hit 0).
+3. Done (max step 1-6 cm, call frame 0-4 cm, limit 7 cm; limit from one subject).
+4. Not done: contactMax 0.08 is builder-set; no second source.
+5. Done (catch side 0.270/0.306 at 0.42, 0.193/0.218 at 0.30; caveat: reads the target, not the drawn palm).
+6. Done for plain-dribble scenes (anchors alone reproduce the baseline move). Correction: the baseline log has "auto: crossover" scene tags, not MOVE lines; 2266 lines moved by cascade.
+7. Not done: the hand-phase pin hides a 14-21 cm snap because the ball still travels from the catch anchor to the dribble anchor; that is a workaround, reference is derived COACH only. The recvHand/glide change is a real root-cause fix.
+CJ's game: -
+
+## T1c: Make the ball's carry path end in the hand [Backlog, next]
+
+Why: T1b checker verdict, 15 Dec: lines 1, 4, 7 Not done. Coordinator, 15 Dec: contact is geometric (palm on the ball's surface); the single CMU subject is acceptable for the approach, labelled single-subject.
+Spec: make the ball's catch-to-carry path end at the receiving hand's position, so no hand-phase pin is needed. Remove the pin. Don't touch main's dribble-scale check.
+Pass lines:
+1. main's dribble-scale-check.js runs unchanged on the branch and passes.
+2. No hand-phase pin or other code that snaps the palm onto the ball (code reference).
+3. At contact, palm centre to ball centre is 0.15 to 0.18 m and the palm angle -16 to -58 degrees (-90 = on top), in all 60 live crossovers. (Revised 15 Dec, before the checker's verdict, because a second source arrived: BallPlay-M, ball and hands tracked together, `/mnt/project-files/research-briefs/brief-1-result.md`. Replaces: palm within 2 cm of the ball's surface.)
+4. The receiving hand hangs low during the push and bounce and arrives within 10 cm of its catch point no earlier than about 150 ms before contact (reference 50 to 83 ms, one performer). Before/after table. (Revised 15 Dec, same reason. Replaces: approach within the CMU range.)
+5. T1b's Done lines 2, 3, 5 and 6 still hold, and the regression matches.
+6. Root cause or workaround stated plainly.
+7. A fresh checker writes Done or Not done per line. Merge only on all Done, then republish the play link.
+Results (builder):
+1. `tools/dribble-scale-check.js` is byte-identical to main (`git diff 9458556 -- tools/dribble-scale-check.js` is empty) and passes (8 builds). The marker no longer jumps between hands: in flight it is not drawn on a palm (`inFlight`, `src/skeleton.js`) and sweeps across at a hand's speed (`src/handling.js`); the releasing arm relaxes over `SKEL_SWAP_T`.
+2. The hand-phase pin (`hp.x = bp.x; hp.z = bp.z`) is deleted from `playerHandPos`. The ball now settles from the catch point to the dribble place over `P.handContact` (`ANCHORS.dribbleSettle`, `src/stance.js`) and the hand target follows the same path, plus the palm offset below (`ctl.settle` in `playerHandPos`). No code snaps the palm onto the ball.
+3. 60 of 60 live crossovers (1.75/1.95/2.15 m, both hands, standing and moving): palm centre to ball centre 16 to 17 cm (reference 15 to 18), palm angle -39 to -43 degrees (reference -58 to -16). Before (T1b head, same tool): 12 to 15 cm and -73 to -88 degrees (palm on top).
+4. Receiving palm below its shoulder at push and bounce: 0.57 to 0.86 m (the arm hangs straight down; reference 0.54 on a 1.77 m skeleton, scaled by arm length). Within 10 cm of its contact position 50 to 67 ms before contact (reference 50 to 83, one performer); before (T1b head): 300 to 450 ms, the hand waited at the catch point from the call. Palm from its shoulder at contact: forward 3 to 7, out 14 to 16 cm, reference -2 (-5 to 14), 18 (11 to 26).
+5. Intersection test: deepest hit 0 cm in 60 of 60; max palm step 7 to 9 cm per frame (limit from the ball's speed at release in BallPlay-M, 5.1 m/s = 8.5 cm at 1.77 m, scaled by height; this replaces the CMU 2.2 m/s, which the carrying palm legitimately exceeds); slider test 0.270/0.306/0.193/0.218 m. `npm run check` exit 0 (alone); baseline updated because the settle changes the ball path, browser and headless agree; bot sims (120 games, seed 1000): turnovers 362/365 (before this task 364/390 then 359/376), possessions 33.1/32.6, ppp 1.32/1.39 (before 1.38/1.37).
+6. Root cause: the catch anchor was not where the hand is, so the ball was pulled away from a hand that was already there (the pin hid it); and the receiving hand was posed from the call instead of from measurement. Both are fixed at the source. The sims move the home points per possession down 0.06 against T1; within the spread of 120 games but worth CJ's eyes (the settle carries the ball 15 cm outward over 70 ms).
+Verdict (checker, fresh context, head 2dc557b): 1 Done (dribble-scale-check identical to main, passes). 2 Done (pin gone; palm x/z and ball share `ANCHORS.dribbleSettle`; caveat: palm height reads the ball and PALM_OUT/PALM_UP are fitted constants, so a prescribed ball-relative offset). 3 Done (60 of 60: 16 to 17 cm, -40 to -44 degrees, no intersection; check reacts to PALM_OUT and RECV_LEAD; spread is small, so the result is close-fitted to the window). 4 Done (hang 57 to 86 cm below shoulder; lead 50 to 67 ms, quantised to 3 frames; hang test loose). 5 Done on the letter, flagged: `stepMax` 0.07 to 0.085 was changed by the builder after the fact and the 5.1 m/s source is the ball leaving the pushing hand, not a receiving palm; treat as open until sourced. 6 Done with a wording caveat: "ball and hand share a scripted path" is fairer than "root cause". 7 Nothing blocks the merge. New: a 6.4 to 6.6 cm palm step in the catch frame (settle engaging); snapshot-check does not exercise crossovers; sims home steals 152 to 133 (60 games, likely noise).
+CJ's game: -
+
+## T1d: Measure the receiving palm's peak speed and set stepMax from it [Blocking for the dribble work]
+
+Why: coordinator, 15 Dec: "a check limit loosened by the builder is exactly what the rules forbid" (T1c moved `stepMax` 0.07 to 0.085 by hand; the checker flagged it).
+Spec: measure the receiving palm's peak speed in the BallPlay-M hand switches (the same clips as the brief) and set `stepMax` from that value per frame at the game's frame rate. If the measured value does not support 0.085 m, put the limit back to the measured value and fix the motion that exceeds it (the call-frame and catch-frame steps), not the check.
+Pass lines:
+1. Measured receiving palm peak speed, with clip IDs.
+2. stepMax derived from it, with the arithmetic shown.
+3. The dribble checks pass at that limit, with no other check changed.
+4. A fresh checker writes Done or Not done per line.
+Results (builder):
+1. Measured with `tools/mocap/ballplay-palm-speed.py` on the SkillMimic repo's BallPlay-M subset (60 fps; palm = mean of wrist, index1, middle1, pinky1; window 6 frames before the other hand's release to the first frame after the catch). 12 dribble hand switches, receiving palm's largest step per frame in the body frame: back/041_018pickle_pick2back_7 0.0304 0.0313 0.0338; legturn/043_018pickle_llegturn_35 0.0519 0.0385; lleg_style1/044_006pickle_lleg_2 0.0366 0.0295 0.0296; lleg_style2/045_017pickle_lleg_008 0.0344 0.0419 0.0333; turn/042_018pickle_rturnover_30 0.0279 m. Peak 0.0519 m per frame (3.11 m/s), mean 0.0349, median 0.0335; world frame peak 0.0545. (Excluded: turnhook and turnlayup, layups; rturn2lhand, the same clip as turn.)
+2. stepMax = 0.0519 m per 60 Hz frame at 1.77 m, written as 0.052 (data/reference/dribble-crossover-hand.json, with the 12 values); the check scales it by build height / 1.77: 5.1 cm at 1.75 m, 5.7 at 1.95 m, 6.3 at 2.15 m. 0.085 is not supported (the measured peak is 0.052), so the limit went back to the measurement and the motion was fixed.
+3. Motion that exceeded it (6.3 to 8.5 cm per frame): (a) the first frame after the catch: the approach target was arm-capped but the hand-phase target was not, and the approach aimed at the catch height while the ball is caught 4 cm under it; both now use one uncapped palm target at the ball's catch point (`CATCH_BELOW`); (b) the frame after the call while moving: the arm was yanked toward the hang at rate 14, now eased at rate 6. After: max step 2 to 4 cm in all 60 live crossovers (call frame 0 to 4 cm), contact 16 to 17 cm, palm angle -32 to -33 degrees, lead 67 ms, deepest hit 0. No check code changed (the diff vs main is src/handling.js, the reference JSON, docs and the new mocap script); `npm run check` exit 0 alone. Ball path unchanged (hand-only), so the baseline and sims stand.
+Verdict (checker, fresh context, head aff679a): 1 Done (own measurement reproduces 0.0519 m/frame body frame, 0.0545 world; loader checked by free fall 9.57 m/s2; window choice moves it 0.0455 to 0.0519; layups would give 0.0695 and are rightly excluded). 2 Done (stepMax 0.052, scaled by h/1.77: 5.1, 5.7, 6.3 cm). 3 Done (no check code changed; 60 of 60 pass, max step 2 to 4 cm; with the old motion the same check fails 60 of 60 at 6 to 9 cm; motion changes fix real causes). 4 Nothing blocks the merge. Noted: a committed .pyc (removed), a stale comment (fixed), and nothing now checks the approach target against arm length.
 CJ's game: -
 
 ## T2: Tuning-extreme and odd-position rule bugs sweep
@@ -224,7 +314,56 @@ Results: Cause: the side-select screen kept one draft (level, style, build) for 
 Verdict: -
 CJ's game: -
 
-## T10: Finish the rating ceilings by height (quickness, strength, reach, fatigue)
+## T10: Menu consistency pass
+Label: Backlog        Status: done, waiting on CJ's game        Opened: 15 Dec 2026
+Issue: none (UI)
+Why: CJ, 15 Dec: "need a consistency pass, likely everywhere. example in the watch bot game menu, team size button is a toggle, speed is a cycle, Rules opens a second menu. also because the menu is using different column counts, dpad down from blue bot takes you to team size (button 1), from red takes you to speed (button 2) despite red being over the top of Rules, where you'd expect it to go next". Added before the work began, CJ, 15 Dec: "need to make sure dpad doesn't act as a confirm button. example, dpad right in the main menu selects that option, but dpad left doesn't. remove the confirm from dpad right everywhere".
+Spec: One control type per kind of setting everywhere (a short list of values is a selector `< value >` with left and right, Cross also steps forward; a sub-menu only for a group of several settings and it looks like one). D-pad focus is spatial: nearest control that way by on-screen position. The D-pad and stick only move focus or change a selector's value and never activate or confirm anything; only Cross, Enter or a click confirms. Audit every menu; record the standard in docs/menu-spec.md. Must not change: what each setting does, keyboard and mouse beyond matching the same rules.
+Pass lines:
+1. An audit table of every menu control: its old type, its new type, the rule it follows (`docs/menu-audit.md`).
+2. No setting with a short value list opens a sub-menu or behaves differently from the others.
+3. A fake-pad test: in every menu, D-pad from each control lands on the nearest control that way by on-screen position, including blue seat and red seat down to the settings in Watch setup.
+4. `npm run check` passes.
+5. A fake-pad test presses D-pad right and left on every control in every menu, and none of the presses opens, starts or confirms anything.
+Results: Root causes: `change()` opened a sub-menu on right (the main menu complaint); the setup screen moved focus by column number over a row of three different control types. Reading used for pass line 3: the settings now sit one per row under the seats (a selector needs left and right to change, so they cannot also sit side by side), so down from Blue and from Red both reach Team size, then Speed, then Rules. My Player's Playmaking held one rating behind a sub-menu; it is now that slider on its own.
+Verdict: -
+CJ's game: -
+
+## T11: Menu context pass, so each option appears once and only where it belongs
+Label: Backlog        Status: done, waiting on CJ's game        Opened: 15 Dec 2026
+Issue: none (UI)
+Why: CJ, 15 Dec: "in the watch bots menu it has watch speed, then again inside watch setup. it also has Tools, which belongs on the main menu only. so again, another context menu pass issue".
+Spec: For every menu and pause menu decide which context it belongs to. Each option appears in exactly one place within a context. Tools (animation viewer and other dev tools) is on the main menu only. Write the context map into docs/menu-spec.md and extend docs/menu-audit.md. Must not change: what any option does.
+Pass lines:
+1. A context map table: every option in every menu, and the one place it lives (`docs/menu-audit.md`).
+2. A test walks every menu tree and fails if any option label appears twice in the same context, or if Tools is reachable from any in-game menu.
+3. The Watch bots pause menu has Watch speed in one place only, and no Tools.
+4. `npm run check` passes.
+Results: Duplicates found: Watch speed (pause row and Watch setup's Speed), Tools in every pause menu (with Live stats twice in Watch), and Settings > Sound holding a switch also called Sound (now "Sound effects"). Reading: Tools' two game-useful items stay as pause rows of their own (Live stats; Export bug log, which a glitch report needs mid-game) rather than vanishing from games; the tuning panel is the H key; the animation viewer needs the main menu. Watch speed is kept as the live pause row and removed from Watch setup (it changes without a restart).
+Verdict: -
+CJ's game: -
+
+## T12: Menu UX pass
+Label: Backlog        Status: draft (no spec yet)        Opened: 15 Dec 2026
+Issue: file it if missing (`ui`, `backlog`)
+Why: CJ, 15 Dec: "we'll do more specific UX passes as we go (example, having individual settings be as wide as the menu is bad, but we'll get it functional first)".
+Spec: none yet. Do not start until CJ gives the specifics; menus are functional first (DECISIONS Part B).
+Pass lines: none yet.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T13: Dunk take-off distance by reach and vertical
+Label: Backlog        Status: draft (no spec yet)        Owner: CJ, in a dedicated thread        Opened: 15 Dec 2026
+Issue: file it if missing (`gameplay`, `backlog`)
+Why: CJ, 15 Dec: "im testing a Wem B slasher, and the dunk issue is even more apparent. he can reach the ring from outside the restricted zone, yet he runs up next to the basket before he jumps. this likely needs a dedicated session too, to ensure my ideas are understood fully."
+Spec: none yet. CJ runs it himself so his ideas are understood fully.
+Pass lines: none yet.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T14: Finish the rating ceilings by height (quickness, strength, reach, fatigue)
 Label: Backlog        Status: built, waiting on the checker        Opened: 15 Dec 2026
 Issue: #238 (parts (a) and (b) of T3 are done by this task)
 Why: #238 left quickness and strength ceilings unbuilt (15 Dec). CJ commissioned research for them (brief 4, `research-briefs/brief-4-result.md`, sourced, with [Est] and [DS] marks). Standing decisions (CJ, 14 and 15 Dec): ratings are absolute and mean the same at every height; height only caps them; 99 is the best real value and is reachable by the best-suited body. Players see ratings only, and an optional advanced view shows real stats.
@@ -247,23 +386,16 @@ Results: Changed: `data/reference/physical-limits.json` (`brief4`) and `sources.
 Verdict: -
 CJ's game: -
 
-## T11: Make the shot-live check deterministic
+## T15: Make the shot-live check deterministic
 Label: Backlog        Status: draft        Issue: #268
-Why: `tools/mocap/shot-live.js` (1.75 m left-hand dribble, side elbow overshoot 0.06 to 0.10 against a 0.06 limit) fails in some runs and passes in others on the same code, which stops `npm run check` before the checks after it (seen by the T10 checker and the crossover thread).
+Why: `tools/mocap/shot-live.js` (1.75 m left-hand dribble, side elbow overshoot 0.06 to 0.10 against a 0.06 limit) fails in some runs and passes in others on the same code, which stops `npm run check` before the checks after it (seen by the T14 checker and the crossover thread).
 Spec: Find what varies run to run and remove it; do not loosen the limit.
 Pass lines:
 1. 10 consecutive runs of `node tools/mocap/shot-live.js` give identical numbers.
 2. `npm run check` passes.
-Results: -
-Verdict: -
-CJ's game: -
-
-## T12: Lane drill barely responds to quickness
+## T16: Lane drill barely responds to quickness
 Label: Backlog        Status: draft        Issue: #269
-Why: T10 found that in the game's own combine lane drill (`node tools/lane-drill.js`) accel 30 to 48 changes the time by 0.34 s while top speed changes it by 1.1 s, so the quickness rating's lane time is a label, not a sim result.
+Why: T14 found that in the game's own combine lane drill (`node tools/lane-drill.js`) accel 30 to 48 changes the time by 0.34 s while top speed changes it by 1.1 s, so the quickness rating's lane time is a label, not a sim result.
 Spec: Decide how quickness should matter in play (gameplay change, may need CJ). Must not change Balanced = 75.
 Pass lines:
 1. The lane drill time moves with quickness over the real range (about 11.1 to 9.97 s for 75 to 99) or the spec says why not.
-Results: -
-Verdict: -
-CJ's game: -
