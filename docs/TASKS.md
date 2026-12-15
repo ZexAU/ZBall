@@ -787,6 +787,13 @@ leg lost its reach); now a foot on the floor, or a swinging foot reaching forwar
 sprint 0.3 / 0.5, starts 0.0, stops 0.3 to 0.4, cuts 0.3 to 0.4, layup and dunk gathers 0.3 to 0.4 (dunk-angle p90 13.8), guarded slide
 reversals 1.2 / 13.3, watched 1v1 0.3 / 34.3, 2v2 0.4 / 6.8. Hip travel: walk about 4 to 12 cm once going (the first stride after a start
 is still stretched), jog 9.9, sprint 11.3. Step rhythm unchanged (jog 4%, sprint 8%). check:pose passes on both bodies.
+Results, step 5b, the trunk (16 Dec): the sandbox's trunk layer on the planted gait: forward lean from running speed (steady jog 7 deg =
+0.12 rad, the brief's figure) plus 1.25 atan(a/g) while speeding up (0.3 atan braking), the game's acceleration read up to 0.85 g (shoe
+grip) only; side lean into turns (about 26 deg in a sprint cut); hip twist with the stride (about 7 deg) and the chest counter-rotating
+(about 10 deg at a sprint); springs on all of it. Seen: the game reaches jog speed in 0.1 s, so the start lean (33 deg at a jog) peaks just
+after the body is at speed and eases back over about 1 s. CJ to judge. Pelvis roll and tilt need a skeleton field: next step.
+CJ, 16 Dec, on step 5a: "seems fine, lots of ragdolling because there's nothing preventing you from spinning him in a circle, but that is
+expected." To do with the turning work: circling the stick on the spot whips the body round.
 Verdict (checker): -
 CJ's game: -
 

@@ -346,7 +346,7 @@ function animStep(who, d, dt) {
   // the last frames left in the world would stay where it was and the legs would stretch across the court. Start the gait again
   // from both feet under the hips, with no step, plant or pivot in progress.
   if (S.lastO && Math.hypot(d.o.x - S.lastO.x, d.o.z - S.lastO.z) > 0.35 + 2 * Math.hypot(d.vx, d.vz) * dt) {   // further than the body's own speed carried it (and a little over)
-    S.lastPelY = undefined; S.ftC = null; S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null; S.pf = null; S.pgMove = false; S.pgMW = null;
+    S.lastPelY = undefined; S.ftC = null; S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null; S.pf = null; S.pgMove = false; S.pgMW = null; S.pgLp = null;
   }
   S.lastO = { x: d.o.x, z: d.o.z };
   const pvx = S.vx, pvz = S.vz;
@@ -635,6 +635,29 @@ function animStep(who, d, dt) {
   S.roll = animDamp(S.roll, rollT, 8, dt);
   P0.torsoPitch = S.lean; P0.torsoRoll = -S.roll;   // S.roll is + to the left; the pose's roll is + to the right
   P0.torsoYaw = -S.hipBase * 0.9 - 0.7 * (P0.hipYaw - S.hipBase);   // shoulders stay on facing; the stride twist is countered
+  if (PL && S.pgGP && S.pgMW && !S.air) {
+    // THE PLANTED GAIT'S TRUNK (T30 step 5b, the sandbox's trunk layer; brief 1 section 5, brief 2). Forward lean grows with running speed
+    // (0.05 walking, 0.10 + 0.017 (v - 3) running, at most 0.17 rad), plus 1.25 atan(a / g) while speeding up; braking keeps the trunk near
+    // upright (0.3 atan) so the legs carry the tilt. Sideways acceleration leans the body into a turn. The hips twist with the stride
+    // (walk 0.045 + 0.035 v, run 0.13 rad) and the shoulders counter-rotate against them (walk 0.05 to 0.10, lagging the legs; run 0.20 to
+    // 0.30). Springs smooth the lean. The game's accelerations are faster than a body's (38 m/s2 starts): the lean reads them only up to what
+    // shoe grip allows (0.85 g, the sandbox's friction circle), or every start would tip the body over.
+    const gp = S.pgGP, run = gp.run, mw = S.pgMW.y, ph = S.phase, g = 9.81, grip = 0.85 * g, osc = 1 - S.slide;
+    if (!S.pgLp) { S.pgLp = animSO(0.8, 1, 0, 0); S.pgLr = animSO(2.4, 0.8, 0, 0); S.pgCp = animSO(3.4, 0.65, 0, 0); S.pgCr = animSO(3.4, 0.7, 0, 0); }
+    const aF = animClamp(S.az, -grip, grip), aL = animClamp(S.ax, -grip, grip);
+    const lss = animLerp(0.05, animClamp(0.10 + 0.017 * (sp - 3), 0.08, 0.17), run) * mw * (1 - S.back) * (1 - S.slide);
+    const lp = animSOStep(S.pgLp, dt, AP.animLean * (lss + (aF > 0 ? 1.25 * Math.atan(aF / g) : 0.3 * Math.atan(aF / g))));
+    const lr = animSOStep(S.pgLr, dt, AP.animLean * -animClamp(aL / g * 0.9, -0.45, 0.45));   // + tips the top to the right (pose convention)
+    const twist = -osc * mw * animLerp(0.045 + 0.035 * Math.min(sp, 2.2), 0.13, run) * Math.cos(2 * Math.PI * ph);
+    const lagW = animClamp(20 + 80 * sp, 20, 150) * Math.PI / 180, aTw = Math.max(0.05, 0.10 - 0.03 * sp), aTr = Math.min(0.30, 0.20 + 0.03 * (sp - 3));
+    const chW = osc * mw * ((1 - run) * -aTw * Math.cos(2 * Math.PI * ph - lagW) + run * -aTr * Math.cos(2 * Math.PI * (ph + 0.04)));
+    const extra = 0.18 * S.crouch + 0.1 * S.pvW + (d.planted ? -0.08 : 0) + landDip * 1.5;   // the game's stance, pivot, plant and landing leans stay on top
+    P0.hipYaw = S.hipBase + twist;
+    P0.torsoPitch = animSOStep(S.pgCp, dt, lp + extra + (S.pgMove ? 0 : 0.015 * Math.sin(S.pgT * 1.7)));
+    P0.torsoRoll = animSOStep(S.pgCr, dt, lr) + (S.plant ? S.plant.dx * 0.2 * plantW : 0);
+    P0.torsoYaw = -S.hipBase * 0.9 + chW - twist;
+    S.lean = P0.torsoPitch; S.roll = -P0.torsoRoll;   // so a switch back to the game's own lean starts from here
+  }
 
   // ARMS: shoulders at 0.82 H, a swing that counters the legs, elbows bent more the faster you go
   const sh = 0.82 * H, swing = AP.animSwing * k * (0.1 + 0.035 * Math.min(sp, 8)) * sc * (1 - 0.8 * S.slide);
