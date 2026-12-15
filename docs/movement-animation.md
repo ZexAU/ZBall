@@ -28,9 +28,12 @@ body is, the rig only draws it (see "Ground rules" below).
 - **Gait is chosen from the angle between facing and travel, and from speed.** Under about 60°
   it is a run, from about 60° to 120° a slide (push step), over 120° a backpedal. A sideways
   move above slide speed, or with the hips open, is a crossover step. Part 3.2 has the table.
-- **Stride phase advances with distance, not time** (the "stride wheel"). Feet never skate
-  because the phase only moves when the body moves. Stride length grows with speed first, then
-  cadence takes over near sprint speed.
+- **Stride phase advances with distance, not time** (the "stride wheel"). This keeps the
+  cadence tied to the ground the body covers, but it does **not** stop feet skating: the classic gait
+  in play draws feet relative to the hips and caps the stance sweep at 0.15 of height, so a planted
+  foot glides at 40 to 55% of body speed (36 to 69 cm per stance against 3 to 5 cm in real running
+  capture). Measurements, cause and proposed fixes: `docs/research/foot-skate.md`. Stride length grows
+  with speed first, then cadence takes over near sprint speed.
 - **Classic gait is the only gait in play (CJ, 14 Dec).** `AP.animClassic` is forced true (a saved value is ignored) and has no UI. The world-planted stride gait of PR 215 (and the `Built` notes below on stance/swing feet) stays in `anim.js`, unused, because a later mocap-driven rework may reuse it. It was shelved because the arm swing looked like karate chops; a stride gait must get its arms from capture data, not from the stride wheel.
 - **Built (anim.js):** each foot is `stance` (locked at a world point, heel rolls up when far behind the hips) or `swing` (eased from its liftoff point to a landing spot predicted from velocity). The stride wheel decides when; a start has a minimum cadence, a stop or turn on the spot finishes the step then steps any foot left out of place back under the hips. Duty drops with speed (flight phase at sprint) and a stance never covers more than 0.58 H.
 - **Feet are planted in world space and solved with IK.** Each foot is either locked to the

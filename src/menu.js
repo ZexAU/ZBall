@@ -95,13 +95,13 @@ const RATING_DESC = {
   handle: () => 'Your ball handling. The ball changes hands by itself as you move (crossover, through the legs, behind the back, a body turn). 75 is competent; higher keeps more speed through each one and leaves a poke less time while the ball crosses in front of you. Now ' + P.rateHandle + '.',
   rebound: () => 'Your rebounding: when you jump for a loose ball or a rebound, how much the take-off leans toward where your hands can meet it (75 is competent; 0 still gets a quarter of it). A stick pushed away from the ball always wins. Not priced in the build yet. Now ' + P.rateRebound + '.',
   perim: () => 'Your perimeter defence when you defend in a game: how quick your slide is in the L2 stance, how strongly L2 keeps a driver in front of you, and the closeout part of your contest (50 is an average wing). Now ' + P.ratePerim + '.',
-  strength: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average. ' + bodyPushText(P.plWeight, P.rateStrength),
+  strength: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average, 99 the best bench press tested. ' + bodyPushText(P.plWeight, P.rateStrength) + ceilText('strength'),
   weight: () => 'Body weight. Heavier carries more into a collision and pushes harder (with strength): better box-outs, backdowns and drives through contact, but no faster. Changing height keeps your build (BMI). ' + bodyPushText(P.plWeight, P.rateStrength),
   block: () => 'Your block rating when you defend in a game: a bigger blocking hand and a stronger contest (50 is an average wing, 99 an elite rim protector). Now ' + P.rateBlock + '.',
   height: () => 'Taller means a bigger body, higher hands, a higher release that is harder to block, and longer reach on defence. It also makes athleticism cost more. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.',
   wingspan: () => 'Longer arms raise your release point, let you catch wider and higher, and reach further on defence. Priced by how much longer than your height it is. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.',
   speed: () => 'Top speed: ' + P.sprintSpeed.toFixed(1) + ' m/s with R2 held, ' + P.jogSpeed.toFixed(1) + ' m/s jogging. 99 is the fastest anyone has been timed, a guard.' + ceilText('speed'),
-  quick: () => 'How fast you speed up, stop and change direction: ' + Math.round(P.accel) + ' m/s² to speed up, ' + P.decel + ' to stop.',
+  quick: () => 'How fast you speed up, stop and change direction: ' + Math.round(P.accel) + ' m/s² to speed up, ' + P.decel + ' to stop. 99 is the best lane-agility time ever tested.' + ceilText('quick'),
   vertical: () => 'How high you jump: ' + jumpCm(P.jumpSpeed) + ' cm. Jump shots rise with it, so a higher release is harder to block. 99 is the best vertical ever tested.' + ceilText('vertical'),
 };
 function buildChange(id, fn) {
@@ -116,17 +116,18 @@ function buildChange(id, fn) {
 const BODY_STEP = { height: ['plHeight', 0.01, 'cm'], wingspan: ['plWingspan', 0.01, 'cm'], weight: ['plWeight', 1, 'kg'] };
 function costText(id) {
   const o = buildOverall(), c = o.cost[id], r = ratingOf(id), was = pickBuild(), b = BODY_STEP[id];
-  if (b) { if (id === 'height') P.plWeight = P.plWeight * ((P.plHeight + b[1]) / P.plHeight) ** 2; P[b[0]] += b[1]; } else ratingSetRaw(id, r + 1);
+  if (b) { if (id === 'height') P.plWeight = weightAtHeight(P.plWeight, P.plHeight, P.plHeight + b[1]); P[b[0]] += b[1]; } else ratingSetRaw(id, r + 1);
   const next = buildOverall().exact - o.exact; Object.assign(P, was);
   return ' Costs ' + c.toFixed(1) + ' of your ' + o.overall + ' overall' + (!b && r >= 99 ? ' (maxed).' : '; the next ' + (b ? b[2] : 'point') + ' adds ' + next.toFixed(2) + '.');
 }
 function ratingRow(id) {
   const R = RATINGS[id], desc = () => RATING_DESC[id]() + costText(id);
-  if (id === 'height') return { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => buildChange(id, () => { P.plWeight = Math.round(P.plWeight * (v / P.plHeight) ** 2); P.plHeight = v; }), fmt: v => v.toFixed(2) + ' m', desc };
+  if (id === 'height') return { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => buildChange(id, () => { P.plWeight = Math.round(weightAtHeight(P.plWeight, P.plHeight, v)); P.plHeight = v; }), fmt: v => v.toFixed(2) + ' m', desc };
   if (id === 'wingspan') return { label: 'Wingspan', num: [1.6, 2.5, 0.01], get: () => P.plWingspan, set: v => buildChange(id, () => { P.plWingspan = v; }), fmt: v => v.toFixed(2) + ' m', desc };
   if (id === 'weight') return { label: 'Weight', num: [65, 150, 1], get: () => P.plWeight, set: v => buildChange(id, () => { P.plWeight = v; }), fmt: v => v + ' kg', desc };
-  if (R.set) return { label: R.label, num: [0, 99, 1], get: () => Math.round(ratingOf(id)), set: v => buildChange(id, () => R.set(v)), fmt: v => v + '  ·  ' + R.face(), desc };
-  return { label: R.label, num: [0, 99, 1], get: () => P[R.key], set: v => buildChange(id, () => { P[R.key] = v; }), fmt: v => v, desc };
+  const put = v => buildChange(id, () => ratingSetRaw(id, v)), capNote = v => { if (R.capped && v > Math.floor(ratingCeiling(id) + 1e-6)) toast(R.label + ' tops out at ' + Math.floor(ratingCeiling(id) + 1e-6) + ' at ' + P.plHeight.toFixed(2) + ' m'); };
+  if (R.set) return { label: R.label, num: [0, 99, 1], get: () => Math.round(ratingOf(id)), set: v => { capNote(v); put(v); }, fmt: v => v + '  ·  ' + R.face(), desc };
+  return { label: R.label, num: [0, 99, 1], get: () => P[R.key], set: v => { capNote(v); put(v); }, fmt: v => v, desc };
 }
 const overallText = () => { const o = buildOverall().overall; return buildCapOn() ? o + ' / ' + P.buildCap : String(o); };
 // A sub-menu per category: Cross (or right) opens it, Circle comes back.
@@ -198,7 +199,7 @@ const MENU_ROWS = [
   { label: 'Camera', get: () => camMode, opts: [['iso', 'Isometric'], ['follow', 'Follow']],
     set: v => setCamMode(v), logs: true, desc: () => camMode === 'iso' ? 'Arcade view from above at a fixed angle.' : 'Behind the player, turning with them.' },
   { section: 'Presentation' },
-  { label: 'Sound', get: () => FX.sound, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('sound', v), desc: () => 'Ball, rim, net, sneakers, whistle, horn and crowd, all synthesized. M toggles it. A key press or click starts it (browsers keep pages quiet until you use them).' },
+  { label: 'Sound effects', get: () => FX.sound, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('sound', v), desc: () => 'Ball, rim, net, sneakers, whistle, horn and crowd, all synthesized. M toggles it. A key press or click starts it (browsers keep pages quiet until you use them).' },
   { label: 'Volume', num: [0, 10, 1], get: () => FX.volume, set: v => fxSet('volume', v), fmt: v => v ? v * 10 + '%' : 'Muted', off: () => !FX.sound, offWhy: 'Turn the sound on to use this. ', desc: () => 'Master volume.' },
   { label: 'Crowd', get: () => FX.crowd, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('crowd', v), off: () => !FX.sound, offWhy: 'Turn the sound on to use this. ', desc: () => 'The crowd murmurs, cheers your buckets and groans at theirs. Louder in a game than in free play.' },
   { label: 'Callouts', get: () => FX.callouts, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('callouts', v), desc: () => 'Big words on screen for dunks, threes, swishes, blocks, steals and and-ones.' },
@@ -279,8 +280,8 @@ function setupStart() {
   else { if (has2v2() && twoOn()) { P.teamSize = 1; teamSizeSet(1); } mateSetOn(t === 'free' && s.b2 === 'bot', true); }
   if (t === 'free') { P.rulesMode = 'off'; defSetOn(s.r1 === 'bot', true); }
   else if (t === 'versus') { P.rulesMode = setup.court; if (!P.defOn) defSetOn(true, true); }   // 1v1: "Their possessions" is the player's pick (P.oppBot); 2v2 forced it above
-  else { const was = P.rulesMode; P.rulesMode = setup.court; watch.speed = setup.speed; if (watch.on) rulesStart(); else { watchSet(true); watch.saved.rulesMode = was; } }
-  log('MENU', 'Play: ' + courtName() + ', ' + (t === 'watch' ? 'watch bots, ' + setup.format + ', ' + setup.speed + 'x' : t === 'free' ? 'free play' : setup.format + ' vs bots, ' + diffName()));
+  else { const was = P.rulesMode; P.rulesMode = setup.court; if (watch.on) rulesStart(); else { watchSet(true); watch.saved.rulesMode = was; } }
+  log('MENU', 'Play: ' + courtName() + ', ' + (t === 'watch' ? 'watch bots, ' + setup.format + ', ' + watch.speed + 'x' : t === 'free' ? 'free play' : setup.format + ' vs bots, ' + diffName()));
   if (t !== 'watch' && !two) rulesStart();   // teamSizeSet and watchSet start their own game
   menuSync(); gameMenu.close();
 }
@@ -310,10 +311,11 @@ const multiplayerRows = () => [
 // SETTINGS and TOOLS: the same in both menus
 const SETTINGS_SUBS = [
   { label: 'Controls and camera', rows: ['Shot mode', 'Camera'], desc: 'How you shoot, and the view.' },
-  { label: 'Sound', rows: ['Sound', 'Volume', 'Crowd'], desc: 'Volume and the crowd.' },
+  { label: 'Sound', rows: ['Sound effects', 'Volume', 'Crowd'], desc: 'Volume and the crowd.' },
   { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Controls help', 'Stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
+// TOOLS are the main menu's alone (menu-spec 10.2). The two a game needs stay in its pause menu as rows of their own: Live stats and Export bug log.
 const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel'), animViewRow()];
 
 // the two roots
@@ -335,13 +337,13 @@ const confirmRow = (label, ask, yes, action) => ({ label, val: () => '›', head
 const quitRows = label => confirmRow(label, 'Leave this game?', 'Yes, leave', () => gameMenu.toTitle());
 const setupRow = (label, mode) => ({ label, val: () => '›', head: label, custom: sideScreen(mode, true), pre: () => { setup.format = twoOn() ? '2v2' : '1v1'; setup.seated = true; } });
 const PAUSE_ROWS = {
-  quick: () => [menuRow('Resume'), Object.assign({}, menuRow('New game'), { label: 'Restart game' }), setupRow('Game setup', 'quick'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
+  quick: () => [menuRow('Resume'), Object.assign({}, menuRow('New game'), { label: 'Restart game' }), setupRow('Game setup', 'quick'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, menuRow('Live stats'), { label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), quitRows('Quit to main menu')],
   practice: () => [menuRow('Resume'), { label: 'Teammate', get: () => P.mateOn, opts: [[false, 'None'], [true, 'On']], set: v => { mateSetOn(v); menuSync(); } },
     menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots'), menuRow('Reset ball'),
-    { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
-  watch: () => [menuRow('Resume'), menuRow('Watch speed'), menuRow('Live stats'), setupRow('Watch setup', 'watch'), { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, { label: 'Back to main menu', action: () => gameMenu.toTitle() }],
-  host: () => [menuRow('Resume'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
-  guest: () => [{ label: 'Settings', val: () => '›', sub: settingsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.guestPause(false); gameMenu.toTitle(); })],   // opens only when the host pauses (spec 7.11)
+    { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), quitRows('Quit to main menu')],
+  watch: () => [menuRow('Resume'), menuRow('Watch speed'), menuRow('Live stats'), setupRow('Watch setup', 'watch'), { label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), { label: 'Back to main menu', action: () => gameMenu.toTitle() }],
+  host: () => [menuRow('Resume'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, menuRow('Live stats'), { label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
+  guest: () => [{ label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.guestPause(false); gameMenu.toTitle(); })],   // opens only when the host pauses (spec 7.11)
 };
 const PAUSE_ROOT = () => PAUSE_ROWS[pauseCtx()]();
 

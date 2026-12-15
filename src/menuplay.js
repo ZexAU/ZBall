@@ -53,7 +53,6 @@ function sideModel(watching, d, applying) {
   });
   const pills = [];
   if (watching && menuOn('teamSize')) pills.push({ id: 'size', label: 'Team size', val: setup.format });
-  if (menuOn('speed')) pills.push({ id: 'speed', label: 'Speed', val: setup.speed + 'x' });
   if (menuOn('rules')) pills.push({ id: 'rules', label: 'Rules', val: courtName() });
   return { ctx, size: setupSize(), boxes, pills, roster: !watching && menuOn('myPlayer'), start: applying ? 'Apply and restart' : watching ? 'Start watching' : 'Start game', token: !watching };
 }
@@ -99,7 +98,6 @@ function sideScreen(mode, applying) {
       if (it.pill) {
         const id = it.pill.id;
         if (id === 'size') { setup.format = setup.format === '2v2' ? '1v1' : '2v2'; setupFix(); S.r = grid().findIndex(r => r[0].pill && r[0].pill.id === 'size'); }   // the row count changes: stay on Team size
-        else if (id === 'speed') setup.speed = cycle([1, 2, 4], setup.speed, dir);
         else if (id === 'rules') return openRules();
         menuRemember(); return;
       }
@@ -177,7 +175,7 @@ function sideScreen(mode, applying) {
         if (S.panel !== null) return SLOT_NAMES[S.slot] + ': ' + PANEL[S.panel].desc();
         if (!sel) { const t = S.tok; return t.side === 'c' ? 'You are in the middle. Move left for Blue. ' : t.side === 'r' ? seatable('r1') : 'Press Cross to sit in this box. '; }
         if (sel.start) return startWhy() || 'Tip off. Options or O opens the pause menu in the game.';
-        if (sel.pill) return ({ size: 'One on one or two a side.', speed: 'How fast the game runs while you watch.', rules: 'Court, game length, shot clock, fouls and the pause after a make.' })[sel.pill.id];
+        if (sel.pill) return ({ size: 'One on one or two a side.', rules: 'Court, game length, shot clock, fouls and the pause after a make.' })[sel.pill.id];
         const b = sel.box;
         return b.kind === 'you' ? 'You. Left and right pick your player; Cross stands you up. ' : (IQ_LEVELS[b.level] ? IQ_LEVELS[b.level].label + ': ' + IQ_LEVELS[b.level].desc + ' ' : '') + 'L1 / R1 changes its difficulty, Cross sets its style, difficulty and build. Only this bot.';
       },

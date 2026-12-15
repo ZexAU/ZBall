@@ -76,7 +76,9 @@ setInterval(() => { if (LB && net.guests.length) lobbyBroadcast(); }, 3000);   /
 const lobbyPaused = () => !!LB && net.role === 'host' && LB.state === 'lobby' && LV.show;
 
 /* ---------------- guest ---------------- */
-function lobbyOnJoined() { LV.show = true; LV.mode = 'room'; LV.L = null; lobbyRender(); }
+// A guest sees the lobby only once the host sends a lobby state (lobbyOnState). A room opened without a lobby (the online panel) never does,
+// and showing the screen at the join would leave the guest behind it with the pad swallowed (src/menu.js filter).
+function lobbyOnJoined() { LV.show = false; LV.mode = 'room'; LV.L = null; lobbyRender(); }
 function lobbyOnState(L) { LV.L = L; if (L.state === 'playing') { if (LV.show && LV.mode === 'room') LV.show = false; } else if (!LV.show) LV.show = true; lobbyRender(); }
 function lobbyOnLeft(why, wasLobby) {
   if (net.role === 'guest') return;

@@ -1,4 +1,4 @@
-# Shooting and dead-dribble diagnosis (task T11, 15 Dec 2026)
+# Shooting and dead-dribble diagnosis (task T21, 15 Dec 2026)
 
 Diagnosis only. No game code, tuning or bot value was changed. The probes in `tools/diagnose/` wrap functions in the headless sim's scope, read state and call the original; `node tools/diagnose/identity.js` plays seeded matches with and without them and shows identical results, and `node tools/regression.js --node` says "same as baseline: behaviour unchanged".
 

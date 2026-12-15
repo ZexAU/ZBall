@@ -1,0 +1,131 @@
+{
+ "move": "dribble-crossover-hand",
+ "entry": "move-cross",
+ "samples": 101,
+ "marks": {},
+ "sources": [
+  "cmu06"
+ ],
+ "subjectHeight": 1.77,
+ "note": "Receiving hand of a real front crossover against the ball, horizontal distances in metres for the 1.8 m subject (scale by build height). Produced by tools/mocap/crossover-ref.js --write from CMU subject 06 trials 12 and 14 (docs/crossover-hand.md); the ball was not captured, its path is modelled between the two palms (flight() in the tool).",
+ "events": [
+  {
+   "trial": "06_12",
+   "t": 1.32,
+   "hand": "R->L",
+   "flight": 0.55,
+   "bounceAt": 0.26,
+   "lateral": 0.47
+  },
+  {
+   "trial": "06_12",
+   "t": 2.18,
+   "hand": "L->R",
+   "flight": 0.37,
+   "bounceAt": 0.37,
+   "lateral": 0.5
+  },
+  {
+   "trial": "06_14",
+   "t": 0.36,
+   "hand": "R->L",
+   "flight": 0.33,
+   "bounceAt": 0.35,
+   "lateral": 0.47
+  },
+  {
+   "trial": "06_14",
+   "t": 0.43,
+   "hand": "L->R",
+   "flight": 0.27,
+   "bounceAt": 0.4,
+   "lateral": 0.5
+  }
+ ],
+ "push": [
+  0.036,
+  0.279
+ ],
+ "bounce": [
+  0.184,
+  0.319
+ ],
+ "mid": [
+  0.088,
+  0.195
+ ],
+ "ballBounce": [
+  0.184,
+  0.319
+ ],
+ "ballMid": [
+  0.088,
+  0.195
+ ],
+ "pushBall": [
+  0.387,
+  0.501
+ ],
+ "bounceCatch": [
+  0.054,
+  0.229
+ ],
+ "midCatch": [
+  0.016,
+  0.124
+ ],
+ "scalars": {
+  "palmToCatchPointAtPush": {
+   "unit": "m",
+   "min": 0.036,
+   "max": 0.279,
+   "source": "cmu06",
+   "kind": "measured",
+   "note": "Receiving palm to the point where it takes the ball, horizontal, when the other hand pushes the ball (1.8 m subject, 4 crossovers). The hand is already there."
+  },
+  "palmToBallAtBounce": {
+   "unit": "m",
+   "min": 0.184,
+   "max": 0.319,
+   "source": "cmu06",
+   "kind": "derived",
+   "note": "Receiving palm to the ball when it hits the floor, horizontal. Ball path modelled between the two palms (ball not captured)."
+  },
+  "palmToBallHalfRise": {
+   "unit": "m",
+   "min": 0.088,
+   "max": 0.195,
+   "source": "cmu06",
+   "kind": "derived",
+   "note": "Receiving palm to the ball half way up the rise, horizontal."
+  },
+  "palmOutsideShoulderAtCatch": {
+   "unit": "H",
+   "min": -0.02,
+   "max": 0.06,
+   "source": "cmu06",
+   "kind": "measured",
+   "note": "Receiving palm, sideways from its own shoulder, in body heights: it hangs under the shoulder."
+  },
+  "palmForwardOfShoulderAtCatch": {
+   "unit": "H",
+   "min": -0.05,
+   "max": 0.16,
+   "source": "cmu06",
+   "kind": "measured",
+   "note": "Receiving palm, forward of its own shoulder, in body heights."
+  },
+  "palmSpeed": {
+   "unit": "m/s",
+   "min": 0,
+   "max": 2.2,
+   "source": "cmu06",
+   "kind": "measured",
+   "note": "Fastest the receiving palm moves over the flight (1.8 m subject)."
+  }
+ },
+ "slack": 1.25,
+ "stepMax": 0.052,
+ "stepMaxNote": "m per 60 Hz frame at 1.77 m (3.1 m/s): the largest receiving-palm step, in the body frame, over the 12 dribble hand switches of BallPlay-M (back 3, legturn 2, lleg_style1 3, lleg_style2 3, turn 1; window 6 frames before the other hand's release to the first frame after the catch): 0.030 0.031 0.034 | 0.052 0.039 | 0.037 0.030 0.030 | 0.034 0.042 0.033 | 0.028, max 0.0519, mean 0.035, median 0.034 (world frame max 0.0545). tools/mocap/ballplay-palm-speed.py. One performer; set from the measured peak, not tuned (T1d, 15 Dec).",
+ "palmSpeed": 2.2
+}

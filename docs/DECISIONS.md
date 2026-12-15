@@ -17,7 +17,6 @@ files in this repo (path, section), PR numbers, or issue numbers.
 
 | # | Question | Asked | Notes |
 |---|---|---|---|
-| A1 | Crossover catch (T1 in `docs/TASKS.md`): is the catching hand reaching toward the predicted catch point the design you want, with per-move catch anchors authored in `MOVES`? | 15 Dec | Issue #249 says the fix is a design change, so CJ decides. Not blocking. |
 | A2 | Strength ceiling by weight: flatten the weight term to `weight^0.67`, or keep the formula until a better source exists? | 14 Dec | `docs/physical-limits.md` section 5 item 5, "Not decided". |
 | A3 | Footwork / IQ build order: re-split the IQ traits first (recommended)? | 14 Dec | `docs/iq-spec.md` open questions: build order still open. |
 | A4 | Does basketball IQ cost rating budget points? Rating budget for opponent builds? | 14 Dec | Issues #101, #121 (ponder). |
@@ -31,6 +30,8 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | Decision | Source |
 |---|---|
 | Each bot seat is set on its own (style, difficulty, build); no game-wide bot type overriding the seats. The build list is every My Player / gallery build, not only the old presets. [CJ: "in the menu you select a type for the game, not individual players. it should be select a bot, adjust their settings, select the next, adjust their settings. ... should also include the player build to use, not just our old 'big' 'average wing'"] | CJ, 15 Dec; `docs/menu-spec.md` 7.4 |
+| Menus are made functional first; visual and UX polish (for example, individual settings being as wide as the menu) comes in later, specific UX passes. [CJ: "we'll do more specific UX passes as we go (example, having individual settings be as wide as the menu is bad, but we'll get it functional first)"] | CJ, 15 Dec; T12 |
+| Tools belong to the main menu only; a game's pause menu holds no Tools (Live stats and Export bug log are rows of their own). Each option appears once per context. [CJ: "it also has Tools, which belongs on the main menu only"] | CJ, 15 Dec; `docs/menu-spec.md` 10.2 |
 | Every thread reads `CLAUDE.md`, this file and the spec for its area first, and builds to the whole picture, not only the brief. [CJ] | Project instructions, 14 Dec |
 | When a change alters how the game works, update `CLAUDE.md` and the relevant spec in the same PR; keep `CLAUDE.md` short. [CJ] | Project instructions, 14 Dec; `CLAUDE.md` working rules |
 | Work starts from a written task with Why, Spec and numbered, checkable Pass lines, labelled Blocking or Backlog; the builder never edits Spec or Pass lines after work starts. Adopted from the LeagueZ playbook. [CJ] | CJ 15 Dec ("go for it"); `docs/TASKS.md` |
@@ -59,11 +60,13 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | Learning is limited but outliers are possible: ratings limit what works, an IQ rating limits how refined decisions are, archetypes are soft bounds that cost fitness. [CJ] | `docs/ai-architecture.md` Decided, 13 Dec |
 | Classic walk is the only gait in play; the stride gait (PR 215) is shelved and has no UI. [CJ] | `docs/movement-animation.md` (14 Dec); PR 234 |
 | Dribble at normal height in every state (`controlDribbleHeight` 0.9, `protectHeight` 0.9, `moveLow` 0.75 m, about 0.46 H at 1.9 m, scaled with the body); a lower guarded or protect dribble with its own stance is parked. [CJ] | `docs/movement-animation.md` "Dribble height per state", 14 Dec |
+| The receiving hand of a hand change is its own hand, already at its catch point from the push, with catch and carry points taken from motion capture (CMU subject 06); a technical, real-world-accuracy choice, not a question for CJ (was A1). | T1, `docs/crossover-hand.md`, 15 Dec |
+| Hand-ball contact at the catch is geometric: the palm is on the ball's surface at the contact frame (physics, no mocap source needed). Where the hand waits before contact (the approach) uses the single CMU subject, labelled single-subject. Coordinator decision (real-world accuracy), not CJ's. | T1b/T1c, 15 Dec |
 | Dribble hand scales with height and keeps the elbow bent (apex 0.42 to 0.56 H, palm on ball at contact). | `docs/review-lessons.md` Dribble row; PR 236 |
 | A finish (dunk, layup) has a gather before the take-off. | `docs/review-lessons.md` Dunk, layup row; PR 237 |
 | A dunk's hand goes up over the head first, then over the rim; the ball is not steered along the rim. "At the peak or slightly after" is intent, not a threshold. [CJ] | `docs/review-lessons.md` Dunk row; PR 233; project instructions 15 Dec |
 | The jump shot is driven by CMU motion capture; every deviation from the capture is a listed correction; every primary jump shot uses `P.shootHand`. | `docs/mocap-pipeline.md`; PR 224, 252 |
-| Circle starts a dribble on a caught ball; the stick and R2 alone never do. | `docs/rules.md` catching the ball; `docs/review-lessons.md` Pivot, catch row |
+| Movement starts the dribble always: on a caught ball a stick push (or R2 with a move) starts it, a light touch pivots, no button is ever needed. CJ, 15 Dec: "movement starts the dribble always. maybe make small movements rotate the pivot to keep the input in the game? but god no button to start dribbling is gross". After a pick-up the stick only pivots. | `docs/rules.md` catching the ball; T19 |
 
 ### Ratings and real limits
 
@@ -71,6 +74,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 |---|---|
 | Ratings stay absolute and mean the same at every height; height only caps how high each rating can go. Scaling a rating to height "just confuses the system". [CJ] | `docs/physical-limits.md` 4a, 14 Dec; PR 254 |
 | 99 must be reachable by the best-suited body ("What else would 99 be if no one could reach it."); scales restretched so 99 equals the best any height allows, Balanced stays at 75. [CJ] | `docs/physical-limits.md` 4a, 14 Dec (CJ's 15 Dec confirmation per the task brief); PR 255, 256 |
+| 99 is reachable by the best-suited body in each rating, not by a guard in every rating: strength 99 is at 1.95 to 2.05 m (bench record heights), 92 at 1.90 m. [coordinator decision applying CJ's 99 principle, 15 Dec] | `docs/TASKS.md` T14 line 2; `docs/physical-limits.md` 4b |
 | The player sees ratings only; an optional advanced view (off by default) shows the real statistics, ceiling and can-dunk line. Not built yet (T3). [CJ] | `docs/physical-limits.md` 4a, 14 Dec |
 | A build's overall is the sum of rating prices against a soft cap of 99; presets Balanced, Sharpshooter, Slasher, Big, Unicorn (over the cap on purpose, a labelled special). | `docs/rating-budget.md`; `docs/physical-limits.md` section 5 item 3 [inferred: preset detail is a default taken] |
 | Free play and the tuning panel stay raw, with a Real limits indicator planned. [inferred: default taken, section 5 item 4] | `docs/physical-limits.md` section 5 |
@@ -111,5 +115,6 @@ files in this repo (path, section), PR numbers, or issue numbers.
 |---|---|---|
 | Option B, rating relative to height (physical-limits first recommendation C, CJ's B direction) | Ratings absolute, height caps (Part B) | 14 Dec |
 | Stride gait as a gait option (PR 215) | Classic walk only (Part B) | 14 Dec |
+| Circle starts a dribble on a caught ball; the stick and R2 alone never do (PR 191) | Movement starts the dribble (Part B) | 15 Dec |
 | Watch Bots as a main menu entry | No entry; background game behind the menu (Part B) | 14 Dec |
 | Control, protect and move dribbles lower than the jog dribble | Normal height in every state (Part B) | 14 Dec |

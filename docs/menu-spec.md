@@ -261,7 +261,7 @@ host edits with a quick level toggle; prebuilt players only, no build making) �
 behind a pill, never on the path. The online lobby is the same screen.
 
 ### 7.4 Watch setup (watch pause menu only)
-Reached from the watch pause menu's **Watch setup** row, never from the main menu. Team size (1v1 | 2v2), Rules, Speed.
+Reached from the watch pause menu's **Watch setup** row, never from the main menu. Team size (1v1 | 2v2), Rules. (Speed is the pause menu's **Watch speed** row, not repeated here.)
 **Each bot seat is its own selection** (CJ, 15 Dec): pick a seat, then set that bot's **Style** (Balanced, Gunner, Slasher...), **Difficulty**
 and **Build**, then move to the next seat. There is no game-wide bot type that overrides the seats. The build list is every
 MyZBall player and every ZBall default from the My Player gallery (plus **Standard**, the game's own bot), so a build saved in My Player
@@ -303,18 +303,18 @@ collections (Play Now, MyZBall, defaults, ranked later), a Details menu and a cr
 ### 7.8 Settings and Tools
 Settings (live, same in every context, available to guests): Controls (Shot mode, Camera, Controls help), Sound (Sound,
 Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Stats box, Menu background game).
-Tools: Export bug log, Live stats mode, Tuning panel (hidden for guests), **Animations** (the animation viewer, `src/animview.js`: a list of every move down the left, a scripted bot performs the picked one live, in free play or, for pivots, free throws, box-outs and post-ups, with the rules on and the game's own teammate and defender staged; camera (each entry has its own fixed camera that frames the whole move and does not chase the players; the right stick or right-click drag orbits it from there, the wheel over the scene or L2/R2 zoom, Reset camera or R3 puts it back; Follow, Top and the game's own Game camera are the other choices), every player the standard 1.9 m body whatever My Player is, 0.1x to 1x speed, pause, step, loop, restart and a Readout toggle (a scenario that misses its move restarts itself, up to 4 tries) (I, or Options on the pad; off by default) along the bottom; from a game it asks first because it replaces the game; offline only; never remembered across reloads), Stats shortcut removed (Stats is on Main and in the pause
+**Tools are the main menu's alone** (10.2). In a game, Live stats and Export bug log are rows of the pause menu itself, and the tuning panel is the H key. Tools: Export bug log, Live stats mode, Tuning panel (hidden for guests), **Animations** (the animation viewer, `src/animview.js`: a list of every move down the left, a scripted bot performs the picked one live, in free play or, for pivots, free throws, box-outs and post-ups, with the rules on and the game's own teammate and defender staged; camera (each entry has its own fixed camera that frames the whole move and does not chase the players; the right stick or right-click drag orbits it from there, the wheel over the scene or L2/R2 zoom, Reset camera or R3 puts it back; Follow, Top and the game's own Game camera are the other choices), every player the standard 1.9 m body whatever My Player is, 0.1x to 1x speed, pause, step, loop, restart and a Readout toggle (a scenario that misses its move restarts itself, up to 4 tries) (I, or Options on the pad; off by default) along the bottom; from a game it asks first because it replaces the game; offline only; never remembered across reloads), Stats shortcut removed (Stats is on Main and in the pause
 menu only), Practice items (Reset ball) move to the Practice pause menu.
 
 ### 7.9 Pause menus (one per context)
 
 | Context | Rows (in order) |
 |---|---|
-| **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · My Player › · Settings › · Tools › · Quit to main menu (confirm: "Leave this game?") |
-| **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · My Player › · Settings › · Tools › · Quit to main menu |
-| **Watch Bots** (including a stepped-into background game) | Resume · Speed · Live stats · Watch setup › (Apply and restart) · Settings › · Tools › · Back to main menu (the game keeps running behind it) |
-| **Online, host** | Resume (starts the countdown, §7.11) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Settings › · Tools › · Leave game |
-| **Online, guest** | Settings › · Leave game (no Resume: the host resumes for everyone). A guest has no pause button: the host's pause opens this menu for them (§7.11). (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
+| **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · My Player › · Stats › · Live stats · Settings › · Export bug log · Quit to main menu (confirm: "Leave this game?") |
+| **Practice** | Resume · Teammate (None/On) · Defender (Off/On) and its build/jumps (live) · Reset ball · My Player › · Stats › · Settings › · Export bug log · Quit to main menu |
+| **Watch Bots** (including a stepped-into background game) | Resume · Watch speed · Live stats · Watch setup › (Team size, seats, Rules; Apply and restart) · Settings › · Export bug log · Back to main menu (the game keeps running behind it) |
+| **Online, host** | Resume (starts the countdown, §7.11) · Back to lobby (ends this game, confirm) · Lobby / players › (read-only) · My Player › · Live stats · Settings › · Export bug log · Leave game |
+| **Online, guest** | Settings › · Export bug log · Leave game (no Resume: the host resumes for everyone). A guest has no pause button: the host's pause opens this menu for them (§7.11). (No Game setup, no tuning panel. Fixes audit #9 and #10.) |
 
 Pause-menu rule (M4): anything that changes team size, slots or rules needs a restart, so it lives behind **Game setup**
 with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose.
@@ -354,7 +354,7 @@ The one table every row must match. **Y** = shown and usable, **R** = shown read
 | Opponent difficulty/style | Y | Y | Defender build | Y (both teams) | Y | R | via setup | - |
 | Court, length, shot clock, fouls, pause after make | Y | Y | - | Y | Y | R | via setup | - |
 | Their possessions (skip) | Y | **-** | - | - | Y (1v1) | R | - | - |
-| Speed (1x/2x/4x) | - | - | - | Y | - | - | Watch only | - |
+| Watch speed (1x/2x/4x) | - | - | - | - | - | - | Watch pause menu only (not in Watch setup) | - |
 | My Player (your build) | Y | Y | Y | - (bots) | Y | Y (own) | Y | Y (own) |
 | Settings (controls, sound, display) | Y | Y | Y | Y | Y | **Y** | Y | **Y** |
 | Tuning panel | Y | Y | Y | Y | Y | **-** | Y | **-** |
@@ -393,6 +393,12 @@ Every menu follows these; `docs/menu-audit.md` lists every control against them 
 - **Directions move or adjust, Cross confirms, Circle goes back.** The D-pad and stick never open, start or confirm anything, in any menu: left and right on a button or a sub-menu row do nothing at all.
 - **Focus is spatial.** The D-pad goes to the nearest control in that direction by where it is on screen (within about 63 degrees of it), not by list position or column number. A selector uses left and right to change, so settings are stacked one per row, and the seats above them are reached by up and down.
 - Seats (Blue 1 to Red 2) are not selectors: Cross opens the seat's panel. Your own seat's left and right pick your player.
+
+### 10.2 Which menu holds which option (the context map; CJ, 15 Dec: "another context menu pass issue")
+- **Contexts:** the main menu; one pause menu per game (quick, practice, watch, host, guest); the setup screens inside them; Settings, My Player and Stats, which are the same in every context.
+- **One place per context.** In any one context an option appears exactly once, at the top level or inside one sub-screen, never both (a group and a setting do not share a name either: the sound switch is "Sound effects" inside Sound). Watch speed is the Watch pause menu's row, not Watch setup's.
+- **Tools belong to the main menu only:** Export bug log, Live stats mode, Tuning panel and Animations are in the main menu's Tools. A game keeps what it needs as rows of its own (Live stats, Export bug log); the tuning panel is the H key and the animation viewer needs the main menu because it replaces the game.
+- The full map, option by option, is generated into `docs/menu-audit.md` (`node tools/menu-audit.js`), and `npm run check:menu` fails on a duplicate in one context or on Tools reachable from a game.
 
 **Keyboard.** Arrows or WASD move, Enter/Space select, Esc/Backspace back, O opens the pause menu, Tab is not required.
 Every screen is keyboard-complete (host, join, type a room code, leave).

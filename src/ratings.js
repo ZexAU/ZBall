@@ -21,6 +21,10 @@
 // THE 99 PRINCIPLE AND HEIGHT CEILINGS (docs/physical-limits.md, src/limits.js). 75 is Balanced (7.0 m/s sprint, 4.6 m/s take-off) and 99 is
 // the best any body can be: the fastest guard ever timed (SPEED99) and the record vertical (TAKEOFF99, as a dunk jump, 0.65 x the jump + the run-up lift).
 // A rating means the same at every height; height only lowers how high a rating can go (ratingCeiling), so a tall body cannot reach 99 speed.
+// Quickness (brief 4): 75 is the typical drafted lane agility (Balanced, 11.12 s at 1.90 m) and 99 the modern record (9.97 s); the rating is linear in lane time.
+// Strength (brief 4): 60 (average) is the typical 10 bench reps at 185 lb and 99 is 26.5 reps, linear in the Epley one-rep max. Reaction time is not height dependent, so it is not capped.
+const LANE75 = limitLaneTypical(1.90), LANE_PER_PT = (LANE75 - limitLaneBest(1.90)) / 24;   // s per quickness point
+const RM60 = limitOneRM(LIMIT_BENCH.bar.repsAtStrength60), RM_PER_PT = (limitOneRM(LIMIT_BENCH.bar.repsAtStrength99) - RM60) / 39;   // kg of one-rep max per strength point
 const SPEED99 = limitSpeedFor(LIMIT_REC_S, 38), TAKEOFF99 = Math.sqrt(2 * DEFAULTS.gravity * (LIMIT_REC_V - DEFAULTS.dunkRunLift) / DEFAULTS.dunkJumpScale);
 const SPEED_PTS = 24 / (SPEED99 - 7.0), VERT_PTS = 24 / (TAKEOFF99 - 4.6);   // rating points per m/s
 const JOG_SHARE = 4.5 / 7.0;   // jog speed as a share of sprint speed (Balanced's), so speed moves both together
@@ -36,7 +40,7 @@ const RATINGS = {
   block:    { label: 'Block',           w: 'costBlock',    key: 'rateBlock' },
   perim:    { label: 'Perimeter defence', w: 'costPerim', key: 'ratePerim' },
   rebound:  { label: 'Rebounding',      w: 'costRebound',  key: 'rateRebound' },
-  strength: { label: 'Strength',        w: 'costStrength', key: 'rateStrength' },
+  strength: { label: 'Strength',        w: 'costStrength', key: 'rateStrength', capped: true },
   // body: the price scale runs from 1.75 m (free) to 2.25 m (99); wingspan is priced by how much longer than you are tall it is
   height:   { label: 'Height',          w: 'costHeight',   body: true, get: () => 25 + (P.plHeight - 1.75) / 0.5 * 74 },
   wingspan: { label: 'Wingspan',        w: 'costWingspan', body: true, get: () => 25 + (P.plWingspan - P.plHeight + 0.05) / 0.25 * 74 },
@@ -44,7 +48,7 @@ const RATINGS = {
   // athleticism: Balanced is 75 on each (7.0 m/s sprint, 38 m/s² acceleration, 4.6 m/s take-off)
   speed:    { label: 'Speed',           w: 'costSpeed',    athletic: true, get: () => 75 + (P.sprintSpeed - 7.0) * SPEED_PTS, capped: true,
     set: r => { P.sprintSpeed = +(7.0 + (r - 75) / SPEED_PTS).toFixed(2); P.jogSpeed = +(P.sprintSpeed * JOG_SHARE).toFixed(1); }, face: () => P.sprintSpeed.toFixed(1) + ' m/s' },
-  quick:    { label: 'Quickness',       w: 'costQuick',    athletic: true, get: () => 75 + (P.accel - 38) * 2.4,
+  quick:    { label: 'Quickness',       w: 'costQuick',    athletic: true, get: () => 75 + (P.accel - 38) * 2.4, capped: true,
     set: r => { P.accel = +(38 + (r - 75) / 2.4).toFixed(2); P.decel = Math.round(P.accel * DEFAULTS.decel / DEFAULTS.accel); }, face: () => Math.round(P.accel) + ' m/s²' },
   vertical: { label: 'Vertical',        w: 'costVertical', athletic: true, get: () => 75 + (P.jumpSpeed - 4.6) * VERT_PTS, capped: true,
     set: r => { P.jumpSpeed = +(4.6 + (r - 75) / VERT_PTS).toFixed(3); }, face: () => Math.round(P.jumpSpeed ** 2 / (2 * P.gravity) * 100) + ' cm' },
@@ -63,16 +67,22 @@ const BUILD_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateC
 const ratingOf = id => { const R = RATINGS[id]; return R.get ? R.get() : P[R.key]; };
 // The highest rating a body of height h can have (99 for a rating with no height limit). Speed: the 3/4 court record moved along the height trend;
 // vertical: the record dunk jump the same way. Both read at the standard quickness (38), so a rating is the same number at every build.
+// Quickness: the lane agility record by height (limitLaneBest); strength: the best bench reps by height (limitRepsCeiling).
 function ratingCeiling(id, h = P.plHeight) {
   if (id === 'speed') return Math.min(99, 75 + (limitSpeedFor(limitCapSprint(h), 38) - 7.0) * SPEED_PTS);
   if (id === 'vertical') return Math.min(99, 75 + (Math.sqrt(2 * DEFAULTS.gravity * (limitCapVertical(h) - DEFAULTS.dunkRunLift) / DEFAULTS.dunkJumpScale) - 4.6) * VERT_PTS);
+  if (id === 'quick') return Math.min(99, 75 + (LANE75 - limitLaneBest(h)) / LANE_PER_PT);
+  if (id === 'strength') return Math.min(99, 60 + (limitOneRM(limitRepsCeiling(h)) - RM60) / RM_PER_PT);
   return 99;
 }
-function ratingSetRaw(id, r) { const R = RATINGS[id]; if (R.capped) r = Math.min(r, Math.floor(ratingCeiling(id) + 1e-6)); if (R.set) R.set(r); else P[R.key] = r; }
+const ratingWrite = (id, r) => { const R = RATINGS[id]; if (R.set) R.set(r); else P[R.key] = r; };
+function ratingSetRaw(id, r) { const R = RATINGS[id]; if (R.capped) r = Math.min(r, Math.floor(ratingCeiling(id) + 1e-6)); ratingWrite(id, r); }
+// A body's weight after a change of height: the typical mass for the height (BMI 24.5 up to 1.95 m, rising to 26 at 2.25 m; brief 4) scales it, so a build keeps its own build.
+const weightAtHeight = (w, h0, h1) => w * limitMassTypical(h1) / limitMassTypical(h0);
 // A new height can lower the ceilings: bring any rating that is now over one down to it. Returns what it changed, as text (empty when nothing).
 function ratingsClampToBody() {
   const out = [];
-  for (const id of Object.keys(RATINGS)) if (RATINGS[id].capped) { const c = Math.floor(ratingCeiling(id) + 1e-6); if (Math.round(ratingOf(id)) > c) { out.push(RATINGS[id].label + ' ' + Math.round(ratingOf(id)) + ' to ' + c); RATINGS[id].set(c); } }
+  for (const id of Object.keys(RATINGS)) if (RATINGS[id].capped) { const c = Math.floor(ratingCeiling(id) + 1e-6); if (Math.round(ratingOf(id)) > c) { out.push(RATINGS[id].label + ' ' + Math.round(ratingOf(id)) + ' to ' + c); ratingWrite(id, c); } }
   return out.join(', ');
 }
 // What a rating costs at r (the body multiplier included for athleticism).

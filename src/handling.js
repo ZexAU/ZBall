@@ -35,8 +35,8 @@ let ctl = newCtl();
 const deadDribbleOn = () => rules.on && P.deadDribble;
 const deadBall = () => ctl.dead && ctl.state === 'held' && rules.on;
 // CAUGHT BALL (rules on, P.catchPivot): a catch, a rebound or a restart is a live ball in a triple threat. The same footwork
-// as a dead ball (the gather steps, the pivot foot, src/pivot.js) but the handler may still start a dribble: with the dribble
-// button (Circle), while the pivot foot is still down. The stick alone only steps the free foot.
+// as a dead ball (the gather steps, the pivot foot, src/pivot.js) but the handler may still start a dribble: a push of the stick
+// past P.catchDribbleStick (or R2 with any move) does it, before the pivot foot lifts. A light touch only steps the free foot.
 const catchOn = () => rules.on && P.deadDribble && P.catchPivot;
 const caughtBall = () => ctl.caught && ctl.state === 'held' && rules.on;
 const footBound = () => (ctl.dead || ctl.caught) && ctl.state === 'held' && rules.on;   // the pivot rules apply (src/player.js, src/anim.js)
@@ -57,7 +57,7 @@ function setState(st, why) {
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
   // picked up from a dribble: dead. Any other way into held (a catch, a rebound, a restart) is a live ball again.
   ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.caught = st === 'held' && ctl.state !== 'dribble' && catchOn(); ctl.pivot = null; ctl.gather = null;
-  if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. Dribble (Circle) before the pivot foot lifts, or pass, shoot or pivot');
+  if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. push the stick to dribble, a light touch pivots, or pass or shoot');
   if (ctl.dead) log('RULES', 'Dribble picked up (' + why + '): a dead ball, pass, shoot or pivot');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
   if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)
@@ -118,32 +118,94 @@ function playerHandPos(pp, yaw, bp) {
   // during dribbling the hand rides on top of the ball while touching it, and follows it a little down
   // The hand follows the ball down to the release height and waits there, then comes up with the ball to the catch. The release
   // height is a share of the player's own height (P.dribbleRelease), so a tall player's hand travels as far as the body does.
-  if (ctl.state === 'dribble') { const top = bp.y + r + 0.02, hi = hp.y + r + 0.02, lo = Math.min(hi, pp.y - PLFEET + P.dribbleRelease * P.plHeight + r + 0.02); hp.y = ctl.phase === 'hand' ? top : Math.max(lo, Math.min(hi, top));
-    if (ctl.phase !== 'hand') {   // the arm stays bent: a hand that goes down tucks in toward the body instead of reaching out straight
-      const H = P.plHeight, sx = -Math.cos(yaw) * REACH_SHOULDER_W * H * stance.hand, sz = Math.sin(yaw) * REACH_SHOULDER_W * H * stance.hand;
-      const shx = pp.x + sx, shy = pp.y - PLFEET + REACH_SHOULDER_Y * H, shz = pp.z + sz;
-      const cap = P.dribbleArmMax * (reachArm({ h: H, ws: P.plWingspan }) - SKEL_SHRUG * H), dy0 = hp.y - shy, dy = Math.max(-cap * 0.98, dy0), dh = Math.hypot(hp.x - shx, hp.z - shz);
-      hp.y = shy + dy;
-      if (dh * dh + dy * dy > cap * cap) {
-        const room = Math.sqrt(Math.max(0, cap * cap - dy * dy)), k = dh > 1e-6 ? room / dh : 0;
-        hp.x = shx + (hp.x - shx) * k; hp.z = shz + (hp.z - shz) * k;
-      }
-    } }
+  if (ctl.state === 'dribble') {
+    dribbleHandTarget(hp, pp, yaw, bp, stance.hand, ctl.phase);
+    if (ctl.phase === 'hand' && ctl.settle && simTime - ctl.settle.at < P.handContact) {   // just caught after a hand change: the palm is on the ball's upper outer side and comes round to the top as the ball is carried out
+      const e = (q => q * q * (3 - 2 * q))(Math.min(1, (simTime - ctl.settle.at) / Math.max(1e-3, P.handContact))), o = PALM_OUT * (1 - e) * stance.hand;
+      hp.x += -Math.cos(yaw) * o; hp.z += Math.sin(yaw) * o; hp.y = bp.y + PALM_UP + (P.ballRadius + 0.02 - PALM_UP) * e;
+    }
+  }
   // the hand is a body part: it moves smoothly (no pops where the arm-length limit or the catch switches), a little behind its target in flight
   if (ctl.state === 'dribble' && !(ctl.pending && ctl.pending.kind === 'shot')) {   // (not in a shot's gather: the ball hand goes where the shot's path puts it)
-    const sm = ctl.hsm;
-    if (!sm || simTime - sm.t > 0.1) ctl.hsm = { t: simTime, p: { x: hp.x, y: hp.y, z: hp.z } };
-    else if (sm.t !== simTime) {
-      // glide, and never faster than a hand can go (P.dribbleHandSpeed, for a 1.9 m player): a crossover's hand change sweeps across instead of jumping
-      const dt = simTime - sm.t, k = 1 - Math.exp(-dt * (ctl.phase === 'hand' ? 60 : 30)), q = sm.p;
-      let dx = (hp.x - q.x) * k, dy = (hp.y - q.y) * k, dz = (hp.z - q.z) * k;
-      const lim = P.dribbleHandSpeed * P.plHeight / 1.9 * dt, l = Math.hypot(dx, dy, dz);
-      if (P.dribbleHandSpeed > 0 && l > lim) { dx *= lim / l; dy *= lim / l; dz *= lim / l; }
-      q.x += dx; q.y += dy; q.z += dz; sm.t = simTime;
-    }
-    if (ctl.hsm) { const q = ctl.hsm.p; hp.x = q.x; hp.y = q.y; hp.z = q.z; }
-  } else ctl.hsm = null;
+    const m = ctl.move, cross = m && m.phase === 'cross';
+    // A hand change has two hands: the one that lets go and the one that takes the ball. The marker is the hand that has the ball; the other one
+    // (ctl.recv) starts for its catch point when the move is called (recvHand), so when the ball is pushed it is already there and the marker
+    // carries on from it, where the old marker would have had to cross the whole body in the time the ball takes to bounce.
+    if (m && MOVES[m.type].swap) recvHand(pp, yaw, m);                    // wait, carry and cross: the receiving hand stays at its catch point until the ball is in it
+    else ctl.recv = null;
+    if (cross && ctl.recv) { hp.x = ctl.recv.p.x; hp.y = ctl.recv.p.y; hp.z = ctl.recv.p.z; }   // the marker follows the ball to the hand that will have it, at a hand's speed (glideHand), not in one jump
+    glideHand('hsm', hp, ctl.phase === 'hand' ? 60 : 30, pp, yaw);
+  } else { ctl.hsm = null; ctl.recv = null; }
   return hp;
+}
+// THE RECEIVING HAND of a hand change. Measured with the ball and hands tracked together (BallPlay-M, 12 hand switches; docs/crossover-hand.md): the
+// receiving hand hangs straight down by the hip through the push and the bounce, and only about 70 ms (50 to 83) before the ball arrives does it come out
+// to meet it, the palm landing on the ball's upper outer side (palm to ball centre 0.15 to 0.18 m, palm angle -16 to -58 degrees). So the hand hangs
+// until the ball is RECV_LEAD from its catch point (the same flight estimate as the guided catch, stepBallControl), then goes to the catch palm point.
+// ctl.recv.p is that hand; the skeleton draws it (drawSkeletons).
+const PALM_OUT = 0.14, PALM_UP = 0.105, RECV_LEAD = 0.19;   // m out and up from the ball centre to the palm at the catch (0.175 m away on paper; about 0.16 m drawn, the arm bends a little, 37 degrees above the horizontal): BallPlay-M 0.15 to 0.18 m, -16 to -58 degrees
+const CATCH_BELOW = 0.04;   // the ball is caught when its centre is this far under the catch height (stepBallControl: b.y >= hand.y - 0.04)
+function catchTime(hy) {                                         // seconds until the pushed ball rises to height hy
+  const g = P.gravity, e = Math.max(0.2, P.restitution), r = P.ballRadius, b = ballBody.translation(), v = ballBody.linvel(), rise = Math.max(0.05, hy - r);
+  if (!(ctl.bounced || (v.y > 0 && b.y - r < 0.25))) { const vimp = Math.sqrt(Math.max(0, v.y * v.y + 2 * g * Math.max(0, b.y - r))), vu = e * vimp; return (vimp + v.y) / g + (vu - Math.sqrt(Math.max(0, vu * vu - 2 * g * rise))) / g; }
+  const vu = Math.max(0, v.y), left = Math.max(0, hy - b.y);
+  return (vu - Math.sqrt(Math.max(0, vu * vu - 2 * g * left))) / g;
+}
+function recvHand(pp, yaw, m) {
+  const M = MOVES[m.type], hand = -m.from, a = M.catch(m.from), s = plScale(), fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
+  const H = P.plHeight, k = skelBuild(H, P.plWingspan), sy = pp.y - PLFEET + REACH_SHOULDER_Y * H, side = REACH_SHOULDER_W * H * hand + 0.03 * H / 1.77 * hand, back = -0.04 * H / 1.77;
+  let tgt = { x: pp.x + rx * side + fx * back, y: sy - (k.upper + k.fore + k.hand * 0.5) * 0.97, z: pp.z + rz * side + fz * back }, rate = 6;   // hanging by the hip, 0.03 m out of its shoulder and 0.04 m behind it (BallPlay-M: the arm hangs straight down, 0 to 0.15 out, scaled by height)
+  if (m.phase === 'cross') {
+    const hy = pp.y - PLFEET + a.up * s, u = Math.max(0, Math.min(1, 1 - catchTime(hy) / RECV_LEAD));
+    if (u > 0) {                                                // the ball is on its way up to the catch: out to meet it, palm on its upper outer side, arriving as it does
+      const c = { x: pp.x + (rx * a.side + fx * a.fwd) * s + rx * hand * PALM_OUT, y: hy - CATCH_BELOW + PALM_UP, z: pp.z + (rz * a.side + fz * a.fwd) * s + rz * hand * PALM_OUT }, e = u * u * (3 - 2 * u);
+      tgt = { x: tgt.x + (c.x - tgt.x) * e, y: tgt.y + (c.y - tgt.y) * e, z: tgt.z + (c.z - tgt.z) * e }; rate = 40;
+    }
+  }
+  if (!ctl.recv) {                                                      // starts from where that arm is drawn now (src/skeleton.js), else where it hangs standing
+    ctl.recv = { hand, p: null };
+    const drawn = typeof SKEL_SLEW !== 'undefined' && SKEL_SLEW.you && SKEL_SLEW.you[hand > 0 ? 'R' : 'L'];
+    ctl.rsm = { t: simTime, l: handLocal(drawn || tgt, pp, yaw) };
+  }
+  glideHand('rsm', tgt, rate, pp, yaw); ctl.recv.p = { x: tgt.x, y: tgt.y, z: tgt.z };
+}
+// The dribble hand's target, in place: on top of the ball while it has it, else waiting at the release height over its catch point, with the arm
+// kept bent (the hand tucks in toward the shoulder of its own side, hand: +1 right, -1 left, instead of reaching out straight).
+function dribbleHandTarget(hp, pp, yaw, bp, hand, phase) {
+  const r = P.ballRadius, top = bp.y + r + 0.02, hi = hp.y + r + 0.02, lo = Math.min(hi, pp.y - PLFEET + P.dribbleRelease * P.plHeight + r + 0.02);
+  hp.y = phase === 'hand' ? top : Math.max(lo, Math.min(hi, top));
+  if (phase !== 'hand') armCap(hp, pp, yaw, hand);
+  return hp;
+}
+// The arm's length with the elbow kept bent: a hand target further than that from its own shoulder is pulled back toward it.
+function armCap(hp, pp, yaw, hand) {
+  const H = P.plHeight, sx = -Math.cos(yaw) * REACH_SHOULDER_W * H * hand, sz = Math.sin(yaw) * REACH_SHOULDER_W * H * hand;
+  const shx = pp.x + sx, shy = pp.y - PLFEET + REACH_SHOULDER_Y * H, shz = pp.z + sz;
+  const cap = P.dribbleArmMax * (reachArm({ h: H, ws: P.plWingspan }) - SKEL_SHRUG * H), dy0 = hp.y - shy, dy = Math.max(-cap * 0.98, dy0), dh = Math.hypot(hp.x - shx, hp.z - shz);
+  hp.y = shy + dy;
+  if (dh * dh + dy * dy > cap * cap) {
+    const room = Math.sqrt(Math.max(0, cap * cap - dy * dy)), k = dh > 1e-6 ? room / dh : 0;
+    hp.x = shx + (hp.x - shx) * k; hp.z = shz + (hp.z - shz) * k;
+  }
+  return hp;
+}
+// A hand's glide to its target: smooth, and never faster than a hand can go (P.dribbleHandSpeed, for a 1.9 m player), so a hand change sweeps across instead of jumping.
+// The glide runs in the body's frame (side, forward, height from the body centre): the arm is on the body, so a hand that is done moving travels with the player
+// instead of trailing behind a runner by speed / rate (0.1 m at 3 m/s). `key` names the smoothed point on ctl (hsm: the marker, rsm: the receiving hand); the point
+// is rebuilt if it has not been updated for 0.1 s.
+const handLocal = (q, pp, yaw) => { const dx = q.x - pp.x, dz = q.z - pp.z; return { s: -dx * Math.cos(yaw) + dz * Math.sin(yaw), f: dx * Math.sin(yaw) + dz * Math.cos(yaw), y: q.y - pp.y }; };
+const handWorld = (l, pp, yaw) => ({ x: pp.x - l.s * Math.cos(yaw) + l.f * Math.sin(yaw), y: pp.y + l.y, z: pp.z + l.s * Math.sin(yaw) + l.f * Math.cos(yaw) });
+function glideHand(key, hp, rate, pp, yaw) {
+  const sm = ctl[key], g = handLocal(hp, pp, yaw);
+  if (!sm || simTime - sm.t > 0.1) ctl[key] = { t: simTime, l: g };
+  else if (sm.t !== simTime) {
+    const dt = simTime - sm.t, k = 1 - Math.exp(-dt * rate), q = sm.l;
+    let ds = (g.s - q.s) * k, df = (g.f - q.f) * k, dy = (g.y - q.y) * k;
+    const lim = P.dribbleHandSpeed * P.plHeight / 1.9 * dt, l = Math.hypot(ds, df, dy);
+    if (P.dribbleHandSpeed > 0 && l > lim) { ds *= lim / l; df *= lim / l; dy *= lim / l; }
+    q.s += ds; q.f += df; q.y += dy; sm.t = simTime;
+  }
+  const w = handWorld(ctl[key].l, pp, yaw); hp.x = w.x; hp.y = w.y; hp.z = w.z;
 }
 let handleInput = {};
 const newStickShot = () => ({ held: false, x: 0, y: 0, t0: null, flick: null });
@@ -224,9 +286,12 @@ function stepBallControl(dt) {
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
   if (ctl.state === 'held') {
     springTo(plAnchor(playerHoldAnchor(), p, pl.yaw), 30);
-    // a dead ball stays dead (the stick pivots); a caught ball dribbles only on the button, never from the stick alone
-    if (ctl.caught ? inp.dribble && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {
-      setState('dribble', ctl.caught ? 'dribble button, pivot foot still down' : 'started moving');
+    // a dead ball stays dead (the stick only pivots). A caught ball is live: a push of the stick past catchDribbleStick (or
+    // any move with R2 held) starts the dribble at once, first dribble before the pivot foot lifts; a lighter touch
+    // pivots. Circle still works but is never needed.
+    const push = Math.hypot(frameInput.x, frameInput.y), want = ctl.caught && P.autoDribble && (push >= P.catchDribbleStick || (moving && frameInput.sprint));
+    if (ctl.caught ? (want || inp.dribble) && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {
+      setState('dribble', ctl.caught ? (inp.dribble && !want ? 'dribble button, pivot foot still down' : 'stick pushed, pivot foot still down') : 'started moving');
       // carry the ball to the dribble hand, then push
       ctl.phase = 'hand'; ctl.t = 0;
     }
