@@ -309,7 +309,7 @@ const DEF_PRESETS = {
   small:   { label: 'Small guard', defHeight: 1.85, defWingspan: 1.93, defWeight: 86, defStrength: 50, defVertical: 0.75, defBlock: 50, defPerim: 65, defRebound: 60 },
   average: { label: 'Average wing', defHeight: 1.98, defWingspan: 2.06, defWeight: 98, defStrength: 60, defVertical: 0.70, defBlock: 50, defPerim: 50, defRebound: 75 },
   big:     { label: 'Big', defHeight: 2.11, defWingspan: 2.24, defWeight: 113, defStrength: 80, defVertical: 0.65, defBlock: 85, defPerim: 40, defRebound: 88 },
-  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defWeight: 116, defStrength: 85, defVertical: 0.75, defBlock: 99, defPerim: 50, defRebound: 92 },
+  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defWeight: 116, defStrength: 82, defVertical: 0.75, defBlock: 99, defPerim: 50, defRebound: 92 },
 };
 // Also used by the game menu (menu.js), so both pick a build the same way.
 function applyDefPreset(v, src = 'TUNE') {

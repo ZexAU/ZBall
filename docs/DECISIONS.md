@@ -17,7 +17,6 @@ files in this repo (path, section), PR numbers, or issue numbers.
 
 | # | Question | Asked | Notes |
 |---|---|---|---|
-| A1 | Crossover catch (T1 in `docs/TASKS.md`): is the catching hand reaching toward the predicted catch point the design you want, with per-move catch anchors authored in `MOVES`? | 15 Dec | Issue #249 says the fix is a design change, so CJ decides. Not blocking. |
 | A2 | Strength ceiling by weight: flatten the weight term to `weight^0.67`, or keep the formula until a better source exists? | 14 Dec | `docs/physical-limits.md` section 5 item 5, "Not decided". |
 | A3 | Footwork / IQ build order: re-split the IQ traits first (recommended)? | 14 Dec | `docs/iq-spec.md` open questions: build order still open. |
 | A4 | Does basketball IQ cost rating budget points? Rating budget for opponent builds? | 14 Dec | Issues #101, #121 (ponder). |
@@ -61,6 +60,8 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | Learning is limited but outliers are possible: ratings limit what works, an IQ rating limits how refined decisions are, archetypes are soft bounds that cost fitness. [CJ] | `docs/ai-architecture.md` Decided, 13 Dec |
 | Classic walk is the only gait in play; the stride gait (PR 215) is shelved and has no UI. [CJ] | `docs/movement-animation.md` (14 Dec); PR 234 |
 | Dribble at normal height in every state (`controlDribbleHeight` 0.9, `protectHeight` 0.9, `moveLow` 0.75 m, about 0.46 H at 1.9 m, scaled with the body); a lower guarded or protect dribble with its own stance is parked. [CJ] | `docs/movement-animation.md` "Dribble height per state", 14 Dec |
+| The receiving hand of a hand change is its own hand, already at its catch point from the push, with catch and carry points taken from motion capture (CMU subject 06); a technical, real-world-accuracy choice, not a question for CJ (was A1). | T1, `docs/crossover-hand.md`, 15 Dec |
+| Hand-ball contact at the catch is geometric: the palm is on the ball's surface at the contact frame (physics, no mocap source needed). Where the hand waits before contact (the approach) uses the single CMU subject, labelled single-subject. Coordinator decision (real-world accuracy), not CJ's. | T1b/T1c, 15 Dec |
 | Dribble hand scales with height and keeps the elbow bent (apex 0.42 to 0.56 H, palm on ball at contact). | `docs/review-lessons.md` Dribble row; PR 236 |
 | A finish (dunk, layup) has a gather before the take-off. | `docs/review-lessons.md` Dunk, layup row; PR 237 |
 | A dunk's hand goes up over the head first, then over the rim; the ball is not steered along the rim. "At the peak or slightly after" is intent, not a threshold. [CJ] | `docs/review-lessons.md` Dunk row; PR 233; project instructions 15 Dec |
@@ -73,6 +74,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 |---|---|
 | Ratings stay absolute and mean the same at every height; height only caps how high each rating can go. Scaling a rating to height "just confuses the system". [CJ] | `docs/physical-limits.md` 4a, 14 Dec; PR 254 |
 | 99 must be reachable by the best-suited body ("What else would 99 be if no one could reach it."); scales restretched so 99 equals the best any height allows, Balanced stays at 75. [CJ] | `docs/physical-limits.md` 4a, 14 Dec (CJ's 15 Dec confirmation per the task brief); PR 255, 256 |
+| 99 is reachable by the best-suited body in each rating, not by a guard in every rating: strength 99 is at 1.95 to 2.05 m (bench record heights), 92 at 1.90 m. [coordinator decision applying CJ's 99 principle, 15 Dec] | `docs/TASKS.md` T14 line 2; `docs/physical-limits.md` 4b |
 | The player sees ratings only; an optional advanced view (off by default) shows the real statistics, ceiling and can-dunk line. Not built yet (T3). [CJ] | `docs/physical-limits.md` 4a, 14 Dec |
 | A build's overall is the sum of rating prices against a soft cap of 99; presets Balanced, Sharpshooter, Slasher, Big, Unicorn (over the cap on purpose, a labelled special). | `docs/rating-budget.md`; `docs/physical-limits.md` section 5 item 3 [inferred: preset detail is a default taken] |
 | Free play and the tuning panel stay raw, with a Real limits indicator planned. [inferred: default taken, section 5 item 4] | `docs/physical-limits.md` section 5 |

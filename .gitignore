@@ -4,3 +4,4 @@ dist
 tune-runs
 /stats/
 launcher-backups
+__pycache__/

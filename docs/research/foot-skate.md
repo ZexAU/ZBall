@@ -1,6 +1,6 @@
 # Foot skate: where the feet slide and why
 
-Diagnosis for CJ's report (15 Dec): "players seem to slide around a lot ... a new gather step when they go to dunk, where they hold the ball but kinda just slide for a little." Task T14 in `docs/TASKS.md`, issue #271.
+Diagnosis for CJ's report (15 Dec): "players seem to slide around a lot ... a new gather step when they go to dunk, where they hold the ball but kinda just slide for a little." Task T18 in `docs/TASKS.md`, issue #271.
 **No game code, animation or tuning changed.** The PR adds measurement tools (`tools/footskate.js`, `tools/footskate/`) and this report.
 
 ## 1. The short answer
