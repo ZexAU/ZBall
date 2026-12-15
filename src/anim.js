@@ -670,6 +670,7 @@ function animStep(who, d, dt) {
   S.roll = animDamp(S.roll, rollT, 8, dt);
   P0.torsoPitch = S.lean; P0.torsoRoll = -S.roll;   // S.roll is + to the left; the pose's roll is + to the right
   P0.torsoYaw = -S.hipBase * 0.9 - 0.7 * (P0.hipYaw - S.hipBase);   // shoulders stay on facing; the stride twist is countered
+  P0.hipRoll = P0.hipPitch = 0;   // the planted gait's pelvis roll and tilt (below); none otherwise
   if (PL && S.pgGP && S.pgMW && !S.air) {
     // THE PLANTED GAIT'S TRUNK (T30 step 5b, the sandbox's trunk layer; brief 1 section 5, brief 2). Forward lean grows with running speed
     // (0.05 walking, 0.10 + 0.017 (v - 3) running, at most 0.17 rad), plus 1.25 atan(a / g) while speeding up; braking keeps the trunk near
@@ -688,8 +689,14 @@ function animStep(who, d, dt) {
     const chW = osc * mw * ((1 - run) * -aTw * Math.cos(2 * Math.PI * ph - lagW) + run * -aTr * Math.cos(2 * Math.PI * (ph + 0.04)));
     const extra = 0.18 * S.crouch + 0.1 * S.pvW + (d.planted ? -0.08 : 0) + landDip * 1.5;   // the game's stance, pivot, plant and landing leans stay on top
     P0.hipYaw = S.hipBase + twist;
+    // T30 step 6: the pelvis rolls (brief 1 section 5: walk +-0.035, run +-0.13 easing to +-0.09 at a sprint; the swing side drops, the stance
+    // hip rises) and tilts (running: +-0.075 twice a stride, most forward just after toe-off), on top of 0.4 of the trunk lean. The chest
+    // takes back 0.8 of the roll, so the shoulders stay nearly level.
+    const proll = osc * mw * animLerp(0.035, animLerp(0.13, 0.09, animSmooth(5, 8, sp)), run) * Math.cos(2 * Math.PI * (ph - gp.d / 2));
+    const ptilt = osc * mw * run * 0.075 * Math.cos(4 * Math.PI * (ph - 0.28));
+    P0.hipRoll = proll + 0.5 * lr; P0.hipPitch = 0.4 * lp + ptilt;
     P0.torsoPitch = animSOStep(S.pgCp, dt, lp + extra + (S.pgMove ? 0 : 0.015 * Math.sin(S.pgT * 1.7)));
-    P0.torsoRoll = animSOStep(S.pgCr, dt, lr) + (S.plant ? S.plant.dx * 0.2 * plantW : 0);
+    P0.torsoRoll = animSOStep(S.pgCr, dt, lr) + 0.2 * proll + (S.plant ? S.plant.dx * 0.2 * plantW : 0);
     P0.torsoYaw = -S.hipBase * 0.9 + chW - twist;
     S.lean = P0.torsoPitch; S.roll = -P0.torsoRoll;   // so a switch back to the game's own lean starts from here
   }
@@ -811,7 +818,7 @@ function animShotRef(S, P0, d, H, dt) {
   if (w <= 0) return;
   const L3 = (a, b) => v3(animLerp(a.x, b.x, w), animLerp(a.y, b.y, w), animLerp(a.z, b.z, w)), B3 = (a, b) => v3(animLerp(a.x, b.x, wb), animLerp(a.y, b.y, wb), animLerp(a.z, b.z, wb));   // arms blend in over 0.2 s, the body (legs, hips, torso, head) over 0.08 s
   P0.pelvis = B3(P0.pelvis, R.pelvis);
-  P0.torsoPitch = animLerp(P0.torsoPitch, R.torsoPitch, wb); P0.torsoRoll = animLerp(P0.torsoRoll, R.torsoRoll, wb); P0.torsoYaw = animLerp(P0.torsoYaw, R.torsoYaw, wb); P0.hipYaw = animLerp(P0.hipYaw, 0, wb);
+  P0.torsoPitch = animLerp(P0.torsoPitch, R.torsoPitch, wb); P0.torsoRoll = animLerp(P0.torsoRoll, R.torsoRoll, wb); P0.torsoYaw = animLerp(P0.torsoYaw, R.torsoYaw, wb); P0.hipYaw = animLerp(P0.hipYaw, 0, wb); P0.hipRoll = animLerp(P0.hipRoll || 0, 0, wb); P0.hipPitch = animLerp(P0.hipPitch || 0, 0, wb);
   P0.headPitch = R.headPitch * wb;
   for (const s of ['L', 'R']) {
     P0['foot' + s] = B3(P0['foot' + s], R['foot' + s]); P0['knee' + s] = B3(P0['knee' + s], R['knee' + s]);

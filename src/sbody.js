@@ -51,7 +51,7 @@ function sbJointsFrom(G, k) {
   const J = { hip: {}, knee: {}, ank: {}, heel: {}, ball: {}, toeA: {}, tip: {}, fl: {}, sh: {}, el: {}, wr: {}, hd: {}, side: {} };
   J.P0 = _SV(G.pelvis);
   const hipL = _SV(X.hipLeft), up = _SUP.clone();
-  const pq = sbFrame(hipL, up); J.PL = new THREE.Vector3(1, 0, 0).applyQuaternion(pq); J.PU = new THREE.Vector3(0, 1, 0).applyQuaternion(pq);
+  const pq = sbFrame(hipL, X.hipUp ? _SV(X.hipUp) : up); J.PL = new THREE.Vector3(1, 0, 0).applyQuaternion(pq); J.PU = new THREE.Vector3(0, 1, 0).applyQuaternion(pq);   // the pelvis rolls and tilts with the gait
   const cq = sbFrame(_SV(X.tLeft), _SV(X.tUp)); J.cq = cq; J.CL = new THREE.Vector3(1, 0, 0).applyQuaternion(cq); J.CU = new THREE.Vector3(0, 1, 0).applyQuaternion(cq);
   const CF = new THREE.Vector3(0, 0, 1).applyQuaternion(cq);
   J.qL = pq.clone().slerp(cq, 0.5);

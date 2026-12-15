@@ -88,8 +88,11 @@ function skelPose(f) {
   J._x.hFwd = hFwd;
 
   // LEGS: feet stride along the direction of travel (phase from distance covered), knees bend forward.
-  const hipRight = turn(A.hipYaw || 0, 1, 0, 0), hipFwd = turn(A.hipYaw || 0, 0, 0, 1);
+  const hipRight0 = turn(A.hipYaw || 0, 1, 0, 0), hipFwd = turn(A.hipYaw || 0, 0, 0, 1);
+  // the pelvis may also roll (hipRoll, + raises the left hip) and tilt (hipPitch, + tips it forward): set by the planted gait (T30); 0 otherwise
+  const hr = A.hipRoll || 0, hpt = A.hipPitch || 0, hipRight = hr ? vsub(vmul(hipRight0, Math.cos(hr)), _v(0, Math.sin(hr), 0)) : hipRight0;
   J._x.hipLeft = vmul(hipRight, -1);
+  { const u1 = vadd(_v(0, Math.cos(hr), 0), vmul(hipRight0, Math.sin(hr))); J._x.hipUp = vadd(vmul(u1, Math.cos(hpt)), vmul(hipFwd, Math.sin(hpt))); }
   for (const s of [-1, 1]) {
     const n = s > 0 ? 'R' : 'L', hip = vadd(pelvis, vmul(hipRight, s * k.hipHalf));
     let ank;
