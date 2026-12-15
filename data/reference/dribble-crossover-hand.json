@@ -125,7 +125,7 @@
   }
  },
  "slack": 1.25,
- "stepMax": 0.085,
- "stepMaxNote": "m per 60 Hz frame at 1.77 m: 5.1 m/s, the ball speed at release in BallPlay-M (4.4 to 7.8, 11 bounces); a palm that pushes or rides the ball moves at its speed (brief 1, 15 Dec). One performer.",
+ "stepMax": 0.052,
+ "stepMaxNote": "m per 60 Hz frame at 1.77 m (3.1 m/s): the largest receiving-palm step, in the body frame, over the 12 dribble hand switches of BallPlay-M (back 3, legturn 2, lleg_style1 3, lleg_style2 3, turn 1; window 6 frames before the other hand's release to the first frame after the catch): 0.030 0.031 0.034 | 0.052 0.039 | 0.037 0.030 0.030 | 0.034 0.042 0.033 | 0.028, max 0.0519, mean 0.035, median 0.034 (world frame max 0.0545). tools/mocap/ballplay-palm-speed.py. One performer; set from the measured peak, not tuned (T1d, 15 Dec).",
  "palmSpeed": 2.2
 }

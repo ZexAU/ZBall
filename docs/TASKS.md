@@ -143,6 +143,35 @@ Results (builder):
 Verdict (checker, fresh context, head 2dc557b): 1 Done (dribble-scale-check identical to main, passes). 2 Done (pin gone; palm x/z and ball share `ANCHORS.dribbleSettle`; caveat: palm height reads the ball and PALM_OUT/PALM_UP are fitted constants, so a prescribed ball-relative offset). 3 Done (60 of 60: 16 to 17 cm, -40 to -44 degrees, no intersection; check reacts to PALM_OUT and RECV_LEAD; spread is small, so the result is close-fitted to the window). 4 Done (hang 57 to 86 cm below shoulder; lead 50 to 67 ms, quantised to 3 frames; hang test loose). 5 Done on the letter, flagged: `stepMax` 0.07 to 0.085 was changed by the builder after the fact and the 5.1 m/s source is the ball leaving the pushing hand, not a receiving palm; treat as open until sourced. 6 Done with a wording caveat: "ball and hand share a scripted path" is fairer than "root cause". 7 Nothing blocks the merge. New: a 6.4 to 6.6 cm palm step in the catch frame (settle engaging); snapshot-check does not exercise crossovers; sims home steals 152 to 133 (60 games, likely noise).
 CJ's game: -
 
+## T1d: Measure the receiving palm's peak speed and set stepMax from it [Blocking for the dribble work]
+
+Why: coordinator, 15 Dec: "a check limit loosened by the builder is exactly what the rules forbid" (T1c moved `stepMax` 0.07 to 0.085 by hand; the checker flagged it).
+Spec: measure the receiving palm's peak speed in the BallPlay-M hand switches (the same clips as the brief) and set `stepMax` from that value per frame at the game's frame rate. If the measured value does not support 0.085 m, put the limit back to the measured value and fix the motion that exceeds it (the call-frame and catch-frame steps), not the check.
+Pass lines:
+1. Measured receiving palm peak speed, with clip IDs.
+2. stepMax derived from it, with the arithmetic shown.
+3. The dribble checks pass at that limit, with no other check changed.
+4. A fresh checker writes Done or Not done per line.
+Results (builder):
+1. Measured with `tools/mocap/ballplay-palm-speed.py` on the SkillMimic repo's BallPlay-M subset (60 fps; palm = mean of wrist, index1, middle1, pinky1; window 6 frames before the other hand's release to the first frame after the catch). 12 dribble hand switches, receiving palm's largest step per frame in the body frame: back/041_018pickle_pick2back_7 0.0304 0.0313 0.0338; legturn/043_018pickle_llegturn_35 0.0519 0.0385; lleg_style1/044_006pickle_lleg_2 0.0366 0.0295 0.0296; lleg_style2/045_017pickle_lleg_008 0.0344 0.0419 0.0333; turn/042_018pickle_rturnover_30 0.0279 m. Peak 0.0519 m per frame (3.11 m/s), mean 0.0349, median 0.0335; world frame peak 0.0545. (Excluded: turnhook and turnlayup, layups; rturn2lhand, the same clip as turn.)
+2. stepMax = 0.0519 m per 60 Hz frame at 1.77 m, written as 0.052 (data/reference/dribble-crossover-hand.json, with the 12 values); the check scales it by build height / 1.77: 5.1 cm at 1.75 m, 5.7 at 1.95 m, 6.3 at 2.15 m. 0.085 is not supported (the measured peak is 0.052), so the limit went back to the measurement and the motion was fixed.
+3. Motion that exceeded it (6.3 to 8.5 cm per frame): (a) the first frame after the catch: the approach target was arm-capped but the hand-phase target was not, and the approach aimed at the catch height while the ball is caught 4 cm under it; both now use one uncapped palm target at the ball's catch point (`CATCH_BELOW`); (b) the frame after the call while moving: the arm was yanked toward the hang at rate 14, now eased at rate 6. After: max step 2 to 4 cm in all 60 live crossovers (call frame 0 to 4 cm), contact 16 to 17 cm, palm angle -32 to -33 degrees, lead 67 ms, deepest hit 0. No check code changed (the diff vs main is src/handling.js, the reference JSON, docs and the new mocap script); `npm run check` exit 0 alone. Ball path unchanged (hand-only), so the baseline and sims stand.
+Verdict (checker, fresh context, head aff679a): 1 Done (own measurement reproduces 0.0519 m/frame body frame, 0.0545 world; loader checked by free fall 9.57 m/s2; window choice moves it 0.0455 to 0.0519; layups would give 0.0695 and are rightly excluded). 2 Done (stepMax 0.052, scaled by h/1.77: 5.1, 5.7, 6.3 cm). 3 Done (no check code changed; 60 of 60 pass, max step 2 to 4 cm; with the old motion the same check fails 60 of 60 at 6 to 9 cm; motion changes fix real causes). 4 Nothing blocks the merge. Noted: a committed .pyc (removed), a stale comment (fixed), and nothing now checks the approach target against arm length.
+CJ's game: -
+
+## T1e: The hand never reaches past its arm [Backlog]
+
+Why: T1c checker note, 15 Dec: with the arm cap gone from the approach target nothing checks the palm target against arm length. Coordinator, 15 Dec: an arm can't be longer than the arm; a physical fact, not a tuning value.
+Spec: a check that the shoulder-to-palm distance never exceeds the build's arm length (from the skeleton, scaled by height and wingspan) in any frame of the 60 live crossovers and of normal dribbling, for the drawn palm and for the point the hand is sent to. If anything exceeds it, fix the target that is out of reach, not the check.
+Pass lines:
+1. The check exists, is sensitive (fails when the arm is made shorter), and measures every frame of the run, both arms, drawn palm and target.
+2. 60 of 60 live crossovers (and the normal dribbling around them): no excess; the numbers are reported.
+3. No other check changed.
+4. A fresh checker writes Done or Not done per line.
+Results (builder): `tools/crossover-hand-check.js` now measures, every frame of each run (about 1 s of normal dribble, the crossover, 1.4 s after; standing and moving; both hands), both arms' shoulder-to-palm distance and the distance from the shoulder to the point the hand is sent to (`ctl.recv.p` and the marker), against `upper + fore + hand/2` from `skelBuild(height, wingspan)`; it fails over 1 mm. 60 of 60: the drawn palm and the target stay 3.8 to 8.0 cm inside the arm's length (never within 3.8 cm of fully straight), at 1.75, 1.95 and 2.15 m. Sensitivity: with the arm made 10 percent shorter the same check fails. No fix to a target was needed. Check code changed only in `tools/crossover-hand-check.js` (this check); `npm run check:crossover` passes.
+Verdict (checker, fresh context, head 2f1c114): 1 Done (arm length and shoulder match the IK chain; both arms, drawn palm and targets, every frame; fails with a 10 percent shorter arm and with a target pushed 0.10 m). 2 Done (60 of 60, 3.8 to 8.0 cm inside). 3 Done (diff is the check, TASKS, docs only; no src). 4 Nothing blocks the merge. Caveats: the shoulder is the drawn one after the shrug (up to 0.06 H), so the target test can hide a small excess and the drawn-palm test is nearly tautological; sprint, protect and guard stances are not played by this scenario (jog and stand dribble only).
+CJ's game: -
+
 ## T2: Tuning-extreme and odd-position rule bugs sweep
 Label: Backlog        Status: draft
 Issue: #187        Opened: 15 Dec 2026
@@ -252,7 +281,7 @@ Verdict: -
 CJ's game: -
 
 ## T7: Pivot foot blocks the dribble on a caught ball (waiting on CJ's next log)
-Label: Backlog        Status: superseded by T14 (the design that caused it is gone)
+Label: Backlog        Status: superseded by T19 (the design that caused it is gone)
 Issue: file it if missing (`gameplay`, `backlog`); see `docs/review-lessons.md` Pivot, catch row and #167        Opened: 15 Dec 2026
 Why: CJ, 15 Dec: in 2v2 the person on the ball held the stick and R2 on a caught ball for seconds and never dribbled. The bug log
 could not say whether Circle was pressed. #244 added the log columns (`padBtn` dribble bit, `hCaught`, `hDead`, `hPivot`) and a
@@ -347,9 +376,85 @@ Results: -
 Verdict: -
 CJ's game: -
 
-## T14: Moving after a catch starts the dribble
+## T18: Diagnose foot sliding (gait and the dunk/layup gather)
+Label: Backlog (diagnosis only)        Status: built        Issue: #271        Opened: 15 Dec 2026
+Why: CJ, 15 Dec: "a check but no changes yet: players seem to slide around a lot. they've been doing a new gather step when they go to dunk (very loosely speaking), where they hold the ball but kinda just slide for a little." The gather was added in PR 237 (14 Dec).
+Spec: Diagnosis only. No change to game code, animation or tuning; a PR may add measurement tools and a report. Measure foot skate (how far a planted foot moves along the floor) in live games: the dunk and layup gather, running and jogging, starts, stops, direction changes, defensive slides, several heights and speed ratings. Compare with real motion (the project's mocap). Find the cause per situation with code lines, root cause or symptom.
+Pass lines:
+1. A report (`docs/research/foot-skate.md`) with a table of skate distance per planted step, per situation, before any recommendation.
+2. The gather case broken down frame by frame for at least 3 live examples, with contact sheets.
+3. The cause per situation, with code lines, and whether each is a root cause or a symptom.
+4. Proposed fixes, each stating what it changes in feel. Implement none.
+5. Regression baseline identical (no game change).
+6. A fresh separate checker writes Done or Not done per line.
+Results (builder): Checker (fresh agent) found 5.3 had misread the shelved branch; corrected. Tools: `tools/footskate.js` (npm run check:footskate), `tools/footskate/` (lib, inpage, mocap, model, report, gather-sheet). Report and four gather sheets with CSVs in `docs/research/foot-skate*`. Finding: the gait in play (classic) never plants a foot; its stance sweep is capped at 0.15 H, about half of what the body covers in a stance, so a planted foot glides at 40 to 55% of body speed (36 to 69 cm per stance against 3 to 5 cm in real running capture). The gather has no foot logic and inherits it. Closed-form model matches measured foot speeds within 0.03 m/s for jog and sprint. Regression: same as baseline. Not settled: no layup or dunk capture was available (subject 124 has none), standing finishes cannot be provoked.
+Verdict (checker): 1 Done; 2 Done; 3 Done (flagged: 5.3 and fix 2 rested on the shelved gait's cadence code, corrected in the report; the stop mechanism is stated as not isolated); 4 Done; 5 Done (regression same as baseline, no file under src/ changed); 6 Done.
+CJ's game: no game change.
+
+## T14: Finish the rating ceilings by height (quickness, strength, reach, fatigue)
+Label: Backlog        Status: built, waiting on the checker        Opened: 15 Dec 2026
+Issue: #238 (parts (a) and (b) of T3 are done by this task)
+Why: #238 left quickness and strength ceilings unbuilt (15 Dec). CJ commissioned research for them (brief 4, `research-briefs/brief-4-result.md`, sourced, with [Est] and [DS] marks). Standing decisions (CJ, 14 and 15 Dec): ratings are absolute and mean the same at every height; height only caps them; 99 is the best real value and is reachable by the best-suited body. Players see ratings only, and an optional advanced view shows real stats.
+Spec:
+- Add height ceilings for quickness (lane agility and shuttle, 99 = 9.97 s modern record, per the brief's section 6 curve) and strength (bench reps to 1RM via Epley, 99 = about 26-27 reps at 1.95-2.05 m, falling either side), in the same generated `src/limits.js` from sourced data as speed and vertical.
+- Body mass by height and wingspan/reach from the brief's formulas, wherever the game derives them, so builds stay physically consistent. Do not change a stored build's chosen values except to cap them.
+- Treat Brewer's 9.65 as an outlier above 99. Values marked [DS] or [Est] are used as given, but listed in the spec as unverified.
+- Reaction time is not height-dependent: do not cap it by height.
+- Stamina/fatigue: write the brief's numbers into the spec as a future task only. Do not build it.
+- Must not change: the speed and vertical ceilings already merged; Balanced = 75 everywhere.
+Pass lines:
+1. `src/limits.js` and the spec cite a brief section for every new ceiling.
+2. `npm run check:limits` covers the new ceilings, including Balanced is 75 and the best-suited height can reach 99 in each rating. (Coordinator correction, 15 Dec, not a builder edit: the line said "a guard-height body"; CJ's rule is that 99 is reachable by the best-suited body, and strength 99 belongs to 1.95 to 2.05 m.)
+3. A table of every preset's ratings before and after, with any capped rating called out.
+4. My Player caps quickness and strength by height and says so when height changes (fake-pad and mouse).
+5. Bot regression sims: game stats within noise, or any change explained by a capped preset.
+6. `npm run check` passes.
+7. A fresh separate checker writes Done or Not done per line.
+Results: Changed: `data/reference/physical-limits.json` (`brief4`) and `sources.json`; `tools/gen-limits.js` and so `src/limits.js`; `src/ratings.js` (`ratingCeiling` for quickness and strength, `weightAtHeight`); `src/menu.js` (the My Player rows now set through `ratingSetRaw`, which the speed and vertical rows did not, so a pad step or a click could pass the ceiling before this; a toast says where a rating tops out; height changes use `weightAtHeight`); `src/panel.js` (elite defender strength 85 to 82); `tools/limits-check.js`, `tools/menu-test.js`, `tools/lane-drill.js`; `docs/physical-limits.md` section 4b, CLAUDE.md, README. Numbers: ceilings by height and the before/after preset table are in section 4b; the only preset that moved is the elite defender (strength 85 to 82, ceiling 82). Sim A/B, 60 half-court 1v1 games with the elite defender, seed 1, before then after: points 99.8 to 100.8 a game, shooting 59.0 to 59.2%, steals 491 to 535, wins 39-20-1 to 42-18 (all the same order as the spread of 60 games; the only input that differs is that defender's strength). `npm run check` and `npm run sim:test` pass. Open: (1) strength 99 is reachable only at 1.95 to 2.05 m (the brief's own curve), so a guard cannot max it (92 at 1.90 m); pass line 2 is met for speed, vertical and quickness at guard height and for strength at the best-suited height. (2) The brief's Fall check (309 cm) is not what its formula gives (304.5). (3) The game's lane drill (`node tools/lane-drill.js`) barely responds to quickness (accel 30 to 48 moves it 0.34 s, top speed moves it 1.1 s), so the lane time is a face on the rating, not a sim result. (4) Reach: the game's formula stays (1 to 5 cm above the brief's). Root cause or workaround: the ceilings are new sourced data on the existing rating scale, not a patch; the menu fix removes a real hole (rows bypassed the cap).
+Verdict: -
+CJ's game: -
+
+## T15: Make the shot-live check deterministic
+Label: Backlog        Status: draft        Issue: #268
+Why: `tools/mocap/shot-live.js` (1.75 m left-hand dribble, side elbow overshoot 0.06 to 0.10 against a 0.06 limit) fails in some runs and passes in others on the same code, which stops `npm run check` before the checks after it (seen by the T14 checker and the crossover thread).
+Spec: Find what varies run to run and remove it; do not loosen the limit.
+Pass lines:
+1. 10 consecutive runs of `node tools/mocap/shot-live.js` give identical numbers.
+2. `npm run check` passes.
+## T16: Lane drill barely responds to quickness
+Label: Backlog        Status: draft        Issue: #269
+Why: T14 found that in the game's own combine lane drill (`node tools/lane-drill.js`) accel 30 to 48 changes the time by 0.34 s while top speed changes it by 1.1 s, so the quickness rating's lane time is a label, not a sim result.
+Spec: Decide how quickness should matter in play (gameplay change, may need CJ). Must not change Balanced = 75.
+Pass lines:
+1. The lane drill time moves with quickness over the real range (about 11.1 to 9.97 s for 75 to 99) or the spec says why not.
+
+## T17: A height change rescales mass and reach for every build
+Label: Backlog        Status: draft        Issue: #274
+Why: T14 (brief 4) asked body mass, wingspan and reach to follow the brief's formulas wherever the game derives them. The menu now scales weight by the BMI curve on a height change (`weightAtHeight`), but the My Player gallery height step does not rescale weight at all, and reach stays the game's own formula (1 to 5 cm above the brief's regression).
+Spec: Every place a build's height changes (menu row, gallery, any new editor) rescales weight by `weightAtHeight` and keeps the build's own deviations; reach and its effect on play are decided from wingspan (brief section 3b) or the game formula is kept with the gap documented. Stored builds are never rewritten except to cap. Must not change: Balanced, preset values, the speed, vertical, quickness and strength ceilings.
+Pass lines:
+1. A height step in the gallery and in the menu gives the same weight for the same build (a check calls both paths).
+2. A build with a chosen weight 10 kg above typical is still 10 kg above typical (same ratio) after a height change.
+3. Stored builds are unchanged after load (a check compares before and after).
+4. `npm run check` passes.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T20: A guest in a room without a lobby cannot move (check:online red since PR 263)
 Label: Blocking        Status: in progress
-Issue: none filed; the PR says `Task T14`        Opened: 15 Dec 2026
+Why: `npm run check:online` failed in the T14 thread's container on main ("the friend did not move the teammate"). Found: PR 263 made the lobby screen swallow the pad, and `lobbyOnJoined` shows that screen for every guest, but a room opened from the online panel (`netHost` without `lobbyHost`) never sends a lobby state to hide it, so that guest is stuck behind it.
+Spec: a guest sees the lobby only when the host sends a lobby state (`lobbyOnState`). Must not change: lobby rooms, the pad in the lobby, anything in play.
+Pass lines:
+1. `npm run check:online` passes the guest steps 1 to 8 on this branch (it failed at step 1 before).
+2. `node tools/lobby-test.js` and `npm run check:menu` pass.
+Results: one line in `src/lobby.js`. Line 1: steps 1 to 10 pass; the 9 step "friend moves red on defence" moved 0.32 m on main (the 0.8 m bar) and 5.00 m on the T14 branch: it is timing-dependent and fails at 0db683c (PR 252) too, so not from this fix. Line 2: both pass.
+Verdict: -
+CJ's game: a friend joining a room from the online panel can move.
+
+## T19: Moving after a catch starts the dribble
+Label: Blocking        Status: in progress
+Issue: none filed; the PR says `Task T19`        Opened: 15 Dec 2026
 Why: CJ, 15 Dec: "the pivot foot bug is still there ... there are periods of time where i can't move my character. as soon as i get the
 ball, i'm locked into pivot foot". Then: "oh god no, movement starts the dribble always. maybe make small movements rotate the pivot
 to keep the input in the game? but god no button to start dribbling is gross". The cause is the PR 191 design: a caught ball needed

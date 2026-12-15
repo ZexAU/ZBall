@@ -124,6 +124,39 @@
   "title": "Poundage chart (one-rep max estimated from reps: 1RM = load x (1 + reps/30))",
   "ref": "Boyd Epley, Lincoln, Nebraska, University of Nebraska; not fetched, formula from memory"
  },
+ "brief4": {
+  "type": "research",
+  "authors": "ZBall research brief 4",
+  "year": 2026,
+  "title": "Athletic limits by height: quickness, strength, wingspan and reach spread, fatigue",
+  "ref": "research-briefs/brief-4-result.md in the project files; it cites its own sources S1 to S48; combine values read from a Hugging Face copy of the NBA.com table are marked DS and are unverified"
+ },
+ "monson2018": {
+  "type": "lab",
+  "authors": "Monson et al.",
+  "year": 2018,
+  "title": "Wingspan and height in NBA prospects and ANSUR II men",
+  "ref": "brief 4 source S16; 2,990 NBA-scouted men",
+  "url": "https://core.ac.uk/download/232707358.pdf",
+  "subject": "NBA prospects"
+ },
+ "sportemind-reach": {
+  "type": "reference",
+  "authors": "Sportemind",
+  "year": 2014,
+  "title": "Standing reach regression from the 2014 combine",
+  "ref": "brief 4 source S18; about 60 players",
+  "url": "https://sportemind.wordpress.com/2014/05/22/standing-reach/",
+  "subject": "combine players"
+ },
+ "thebarbell-bench": {
+  "type": "database",
+  "authors": "The Barbell and Topend Sports, NBA combine bench press",
+  "year": 2025,
+  "title": "NBA combine bench press, reps at 185 lb",
+  "ref": "brief 4 sources S4, S10, S11; heights marked DS come from a copy of the NBA.com table",
+  "url": "https://thebarbell.com/nba-combine-bench-press/"
+ },
  "cmu06": {
   "type": "capture",
   "authors": "Carnegie Mellon University Graphics Lab",
