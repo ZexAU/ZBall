@@ -41,6 +41,33 @@ function rolesInit() {
   // 2v2: the teammate and red's second player play the opponent's build at both ends
   H2.kit = { off: { ...A1.kit.off }, def: { ...A1.kit.def } }; A2.kit = { off: { ...A1.kit.off }, def: { ...A1.kit.def } };
 }
+// PER-SLOT SETTINGS (the setup screens, src/menuplay.js): each bot seat has its own difficulty, style and build, kept here by player id
+// ({ iq, profile, build: a gallery player id }, any of them missing = as the game-wide settings say). Applied after every new game's
+// kits are made (rulesStart), so Restart game keeps the lineup. Nothing here changes how a bot plays or what a rating does.
+const SLOT_CFG = {};
+const SLOT_PLAYER = () => ({ b1: H1, b2: H2, r1: A1, r2: A2 });
+// the kit a gallery build makes: the same two halves rolesInit makes for you (one body at both ends, your vertical from your jump)
+function kitFromBuild(b) {
+  const keys = [...OFF_KEYS, ...DEF_KEYS, ...BUILD_KEYS], was = pickKeys(keys);
+  for (const k of BUILD_KEYS) if (b[k] !== undefined) P[k] = b[k];
+  const off = pickKeys(OFF_KEYS), def = { defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defWeight: P.plWeight, defStrength: P.rateStrength, defVertical: kitVertical(P), defBlock: P.rateBlock, defPerim: P.ratePerim, defRebound: P.rateRebound };
+  Object.assign(P, was);
+  return { off, def };
+}
+function slotCfgApply() {
+  const at = SLOT_PLAYER();
+  for (const s in at) {
+    const p = at[s], c = SLOT_CFG[p.id]; if (!c || (s === 'b1' && !watch.on)) continue;   // Blue 1 is you unless you are watching
+    const bot = s === 'b1' && typeof homeBot !== 'undefined' && watch.on ? homeBot : p.bot;
+    if (bot) {
+      if (c.iq != null) bot.iqSpec = c.iq;
+      if (c.profile !== undefined) bot.configure({ profile: c.profile === 'hand' || !c.profile ? undefined : c.profile });
+    }
+    const g = c.build && typeof gpGet === 'function' ? gpGet(c.build) : null;
+    if (g) { const k = kitFromBuild(g.b); p.kit.off = k.off; p.kit.def = k.def; if (s === 'b1') p.kit.jumpFromOff = true; }
+  }
+  if (CTX.att && CTX.dfn) { Object.assign(P, CTX.att.kit.off, CTX.dfn.kit.def); if (typeof applyPlayerSize === 'function') applyPlayerSize(); }   // the bound pair's values live in P
+}
 // Give `team` the ball: its player runs the ball handler's code, the other team's the defender's.
 // by: the player who has it (2v2: whoever won the ball), else the team's first player.
 function rolesSwap(team, quiet, by) {
@@ -79,7 +106,7 @@ function rulesStart() {
   rules.mode = RULE_MODES[P.rulesMode] ? P.rulesMode : 'off';
   rules.on = rules.mode !== 'off';
   if (roles.pl !== 'home') rolesSwap('home');
-  if (rules.on) rolesInit();
+  if (rules.on) { rolesInit(); slotCfgApply(); }
   rules.box = { home: blankBox(), away: blankBox() }; statsNewGame();
   rules.events = []; rules.restart = null; rules.pf = {}; rules.ft = null; rules.foulShot = null; rules.horn = false; rules.gameHorn = false; rules.reb = false; rules.lastTouch = null; rules.holder = null;
   rulesHud(true);

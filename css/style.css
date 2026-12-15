@@ -299,3 +299,4 @@ body.av-on #animview{display:block}
 #animview .info hr{border:0;border-top:1px solid #355;margin:5px 0}
 #animview .info .ev{color:#9fb1ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.av-on #help,body.av-on #hud,body.av-on #board,body.av-on #netbtn{display:none!important}
+#menu .phead{padding:2px 10px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#9fb1ae}

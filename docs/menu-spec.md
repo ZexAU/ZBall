@@ -261,8 +261,12 @@ host edits with a quick level toggle; prebuilt players only, no build making) â†
 behind a pill, never on the path. The online lobby is the same screen.
 
 ### 7.4 Watch setup (watch pause menu only)
-Reached from the watch pause menu's **Watch setup** row, never from the main menu. Team size (1v1 | 2v2), bot level and style
-(one shared level until the engine allows Blue and Red separately), Rules, Speed. **Apply and restart** begins a fresh game.
+Reached from the watch pause menu's **Watch setup** row, never from the main menu. Team size (1v1 | 2v2), Rules, Speed.
+**Each bot seat is its own selection** (CJ, 15 Dec): pick a seat, then set that bot's **Style** (Balanced, Gunner, Slasher...), **Difficulty**
+and **Build**, then move to the next seat. There is no game-wide bot type that overrides the seats. The build list is every
+MyZBall player and every ZBall default from the My Player gallery (plus **Standard**, the game's own bot), so a build saved in My Player
+shows in every seat's list; its ratings are the build's, already held under the height ceilings. The same panel serves the Game setup screen
+in a Quick Game (Blue 2, Red 1 and Red 2). The settings are kept per player (`SLOT_CFG`, src/rules.js) and applied on **Apply and restart**.
 **[now]**
 
 ### 7.5 Multiplayer

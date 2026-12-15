@@ -30,6 +30,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 
 | Decision | Source |
 |---|---|
+| Each bot seat is set on its own (style, difficulty, build); no game-wide bot type overriding the seats. The build list is every My Player / gallery build, not only the old presets. [CJ: "in the menu you select a type for the game, not individual players. it should be select a bot, adjust their settings, select the next, adjust their settings. ... should also include the player build to use, not just our old 'big' 'average wing'"] | CJ, 15 Dec; `docs/menu-spec.md` 7.4 |
 | Every thread reads `CLAUDE.md`, this file and the spec for its area first, and builds to the whole picture, not only the brief. [CJ] | Project instructions, 14 Dec |
 | When a change alters how the game works, update `CLAUDE.md` and the relevant spec in the same PR; keep `CLAUDE.md` short. [CJ] | Project instructions, 14 Dec; `CLAUDE.md` working rules |
 | Work starts from a written task with Why, Spec and numbered, checkable Pass lines, labelled Blocking or Backlog; the builder never edits Spec or Pass lines after work starts. Adopted from the LeagueZ playbook. [CJ] | CJ 15 Dec ("go for it"); `docs/TASKS.md` |
