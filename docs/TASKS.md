@@ -412,3 +412,16 @@ Why: T14 found that in the game's own combine lane drill (`node tools/lane-drill
 Spec: Decide how quickness should matter in play (gameplay change, may need CJ). Must not change Balanced = 75.
 Pass lines:
 1. The lane drill time moves with quickness over the real range (about 11.1 to 9.97 s for 75 to 99) or the spec says why not.
+
+## T17: A height change rescales mass and reach for every build
+Label: Backlog        Status: draft        Issue: #274
+Why: T14 (brief 4) asked body mass, wingspan and reach to follow the brief's formulas wherever the game derives them. The menu now scales weight by the BMI curve on a height change (`weightAtHeight`), but the My Player gallery height step does not rescale weight at all, and reach stays the game's own formula (1 to 5 cm above the brief's regression).
+Spec: Every place a build's height changes (menu row, gallery, any new editor) rescales weight by `weightAtHeight` and keeps the build's own deviations; reach and its effect on play are decided from wingspan (brief section 3b) or the game formula is kept with the gap documented. Stored builds are never rewritten except to cap. Must not change: Balanced, preset values, the speed, vertical, quickness and strength ceilings.
+Pass lines:
+1. A height step in the gallery and in the menu gives the same weight for the same build (a check calls both paths).
+2. A build with a chosen weight 10 kg above typical is still 10 kg above typical (same ratio) after a height change.
+3. Stored builds are unchanged after load (a check compares before and after).
+4. `npm run check` passes.
+Results: -
+Verdict: -
+CJ's game: -
