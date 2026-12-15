@@ -425,3 +425,14 @@ Pass lines:
 Results: -
 Verdict: -
 CJ's game: -
+
+## T15: A guest in a room without a lobby cannot move (check:online red since PR 263)
+Label: Blocking        Status: in progress
+Why: `npm run check:online` failed in the T14 thread's container on main ("the friend did not move the teammate"). Found: PR 263 made the lobby screen swallow the pad, and `lobbyOnJoined` shows that screen for every guest, but a room opened from the online panel (`netHost` without `lobbyHost`) never sends a lobby state to hide it, so that guest is stuck behind it.
+Spec: a guest sees the lobby only when the host sends a lobby state (`lobbyOnState`). Must not change: lobby rooms, the pad in the lobby, anything in play.
+Pass lines:
+1. `npm run check:online` passes the guest steps 1 to 8 on this branch (it failed at step 1 before).
+2. `node tools/lobby-test.js` and `npm run check:menu` pass.
+Results: one line in `src/lobby.js`. Line 1: steps 1 to 10 pass; the 9 step "friend moves red on defence" moved 0.32 m on main (the 0.8 m bar) and 5.00 m on the T14 branch: it is timing-dependent and fails at 0db683c (PR 252) too, so not from this fix. Line 2: both pass.
+Verdict: -
+CJ's game: a friend joining a room from the online panel can move.
