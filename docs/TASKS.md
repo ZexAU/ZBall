@@ -1,8 +1,9 @@
 # Tasks
 
-Every piece of ZBall work that is more than a quick fix starts as a task here, written **before** the work. Process adopted
-from the LeagueZ playbook (CJ, 15 Dec 2026). The coordinator turns CJ's words into the task; a builder thread does the work;
-a separate checker gives the verdict.
+The record of ZBall's larger jobs: why (CJ's words), what to build, checkable pass lines, and what happened. Since 16 Dec ZBall
+works one on one (`docs/DECISIONS.md` Part B): the chat working with CJ writes the task, may revise it as it learns (saying what
+changed and why), and records the results. A task is a record, not a gate: CJ's go starts the work, and his game is the final check.
+Tasks written before 16 Dec followed the old process (coordinator, builder, checker); their verdicts stay as history.
 
 ## Status index at handoff (16 Dec 2026)
 
@@ -41,27 +42,24 @@ T20 (guest without a lobby cannot move, PR 279) merged.
 T13 and T28 (dunk take-off window, PR 277; line 3 follow-up is T26), T14 bug log (PR 282), T14 rating ceilings (PR 267), T17
 (PR 275), T18 foot-skate diagnosis (PR 272), T1 to T1e, T20, T21 diagnosis (PR 281), T31 (PR 285), T32 (PR 286).
 
-## How it works
+## How it works (one on one, 16 Dec)
 
-1. **Written first.** A task has Why (CJ's words and date), Spec, numbered Pass lines, and a label: **Blocking** (would make the
-   next main step wrong, so it jumps the queue) or **Backlog** (everything else; waits, or is bundled into a later task).
-2. **Never edited after work starts.** The builder does not change a task's Spec or Pass lines. If a line turns out to be
-   wrong, say so under Results and the coordinator writes a new task. A draft task (status `draft`) can still be edited.
-3. **One larger task with several pass lines beats several small ones.** Fewer handoffs, fewer lost details.
-4. **Pass lines are checkable** from a log, a number, a contact sheet or a named file: a count, a limit, a yes/no. "Looks good"
+1. **Write it when the job is bigger than a quick fix.** Why (CJ's words and date), what to build, numbered pass lines, and a
+   label: **Blocking** (would make the next main step wrong) or **Backlog**.
+2. **Revise it openly.** The chat doing the work may change the spec or a pass line as it learns; it says what changed and why
+   under the task, never silently.
+3. **Pass lines are checkable** from a log, a number, a contact sheet or a named file: a count, a limit, a yes/no. "Looks good"
    is not a pass line. They are judged against real-world reference (sourced, `data/reference/`), never tuned to.
-5. **Builder writes Results** under the task: what changed (files), the raw numbers, what could not be settled, and whether the
-   fix addresses the root cause or is a workaround, and why. It does not give a verdict.
-6. **A separate checker gives the verdict** (fresh context, no stake in the design) for gameplay, physics, AI and animation
-   work: it re-checks each pass line from the raw evidence itself and writes **Done** or **Not done** per line under the task.
-   A Not done is not softened; anything to fix becomes a new task. UI, menu, text and docs tasks skip the checker (quick tier in
-   `CLAUDE.md`).
-7. **CJ's games are the final pass.** Before CJ tests, the report says what he should expect to see. If his game disagrees, the
+4. **Results under the task**: what changed (files), the raw numbers, what could not be settled, and whether the fix is the root
+   cause or a workaround, and why.
+5. **A separate checker only when asked** (by CJ, or when the chat wants an outside look at a result it is unsure of): a fresh
+   agent that sees only the evidence and writes Done or Not done per line. It is not a merge gate.
+6. **CJ's games are the final pass.** Before CJ tests, the report says what he should expect to see. If his game disagrees, the
    theory was wrong: record it under the task and in `docs/DECISIONS.md`.
-8. **Fix the fact, not the behaviour.** No thresholds, timers or special cases to make a check or a bot behave. Find the fact
+7. **Fix the fact, not the behaviour.** No thresholds, timers or special cases to make a check or a bot behave. Find the fact
    the system got wrong (a number, a missing counter, a wrong anchor) and fix that.
-9. Questions for CJ: read `docs/DECISIONS.md` first. Technical choices and real-world accuracy are not questions for CJ.
-10. Link the GitHub issue (board, `CONTRIBUTING.md`); the PR says `Closes #N` and the task id.
+8. Questions for CJ: read `docs/DECISIONS.md` first. Technical choices and real-world accuracy are not questions for CJ.
+9. Link the GitHub issue (board, `CONTRIBUTING.md`); the PR says `Closes #N` and the task id.
 
 ## Template
 
@@ -74,8 +72,9 @@ Spec: <what to build or measure; files; what must not change>
 Pass lines:
 1. <checkable line>
 2. ...
-Results (builder): <what was done, files, raw numbers, open questions, root cause or workaround and why>
-Verdict (checker): 1 Done|Not done <evidence checked>; 2 ...
+Changes: <any revision to the spec or pass lines after work started: what and why, dated>
+Results: <what was done, files, raw numbers, open questions, root cause or workaround and why>
+Verdict (checker, only if one was asked for): 1 Done|Not done <evidence checked>; 2 ...
 CJ's game: <what he should see before he tests; what he saw; theory right or wrong>
 ```
 
