@@ -372,8 +372,8 @@ Pass lines:
 4. The online host-guest check passes.
 5. `npm run check` passes.
 6. A fresh separate checker writes Done or Not done per line.
-Results: -
-Verdict: -
+Results: `handling.js` (a push >= `catchDribbleStick` 0.5, or R2 with a move, starts the dribble on a caught ball; Circle still works), `bot.js` (no dribble-button press), `tuning.js`/`panel.js` (slider), `sim/test.js` 9b/9c rewritten, `tools/buglog-replay-catch.js`. Line 1: sim:test 9c, 1v1 and 2v2, 16 runs each, 0 bad. Line 2: 27 of 27 catch spans in the four 14 Dec logs dribble within one row of the first push. Line 3 (24 games, half court, seed 7): before 47 turnovers (37 steals, 7 violations, 131 forced pick-ups), after 49 (40, 6, 139). Line 4: `check:online` fails in this container on main too (the guest's keys never move anything), so it could not be run; the guest path sets `frameInput` (net.js 505), which the new code reads. Line 5: passes (baseline updated for the new tuning key). Root cause fix, not a workaround: the design needed a button to leave a state the stick put you in.
+Verdict: separate checker, 15 Dec: lines 1, 2, 3, 5 Done; line 4 Not done (could not run here).
 CJ's game: expect to catch the ball, push the stick, and be dribbling straight away. A light touch turns you on your pivot. After
 you pick up the dribble you can only pivot.
 
