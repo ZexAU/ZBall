@@ -801,6 +801,31 @@ jumps and the block arm still take the hand. check:pose passes on both bodies.
 CJ, 16 Dec, on step 5b: "it looks like it's working ... giving lateral inputs makes him lean over like he's about to blow away". To do in
 the troubleshooting pass: the trunk reads the game's sideways acceleration (a slide reaches full speed in a few frames) as a shove, up to the
 0.85 g cap; a real slide keeps the trunk near upright. Also the start lean, and the spin-in-a-circle whip.
+Results, overnight 16 Dec (CJ: "you've got the green from me"; each a push to Animation and /test/, check:pose passing on both bodies):
+- Step 6, pelvis roll and tilt (aee4121): new pose fields hipRoll, hipPitch (skeleton.js hips and the new body's pelvis). Walk roll +-2 deg,
+  run +-7 deg (brief 1: 0.035 and 0.13 rad); run tilt peaks just after toe-off; the chest takes back most of the roll.
+- Step 7, knee aim (0185225): pelvis forward + 0.3 foot direction; defensive stance knees out. Running knees median 0 to 1 deg off the hips'
+  forward (was 6 out); guarded slides p10 -2 deg (was -46, caving in).
+- Step 8, head lead (b07ec84): running, the head looks toward the stick's direction (player) or travel (bots), within 0.7 rad of the chest;
+  defenders and anyone standing watch the ball. Sprint cut: head half way round 0.07 s before the hips. animDrive gains 'wish' (read only).
+- Step 9, turning (df9e5d7): CJ's spin-in-a-circle ragdoll. The game turns its facing up to 96 deg in a drawn frame; the drawn body follows
+  at up to animTurnRate 800 deg/s [est.] and carries the rest on the hips; planted feet pivot on the ball when the hips turn over 50 deg away
+  (worst leg twist circling the stick 105 deg, was 180); the hips' reach rule uses the hips' real turn.
+- Arm swing (a5514b1): CJ "the arms swing WAY too much". Swing spring damping 0.5 -> 0.8 (it overshot about 20%), slider animPGSwing 0.6.
+  Upper-arm range jog 88 -> 58 deg, sprint 128 -> 79.
+- Cut plants and landings (ea5f794): the game's cut-plant foot lifts at full stretch and ends the plant; a landing restarts stepping like a
+  start. Watched 1v1 planted-foot skate p90 50.6 -> 22.4 cm, 2v2 13.2 -> 6.7.
+- Side lean (41d7e72): CJ "lateral inputs ... lean over like he's about to blow away". Bank from the curve of the path, atan(v w / g), plus a
+  quarter of the raw sideways acceleration, 70% less in slides and backpedals. Stick zig-zag side lean median 9 -> 5 deg, p90 24 -> 13.
+- Shot landings (a2889d6): once landed, the jump shot's capture no longer moves the planted feet (it slid them 20 to 45 cm). Watched 1v1 p90
+  22.4 -> 2.6 cm, 2v2 -> 5.3. Listed deviation from the capture: on the planted gait, tools/mocap/shot-compare.js differs at the ankles and
+  knees after landing (19 joints out of tolerance; 8 before this change, from the new body's proportions). Classic passes, unchanged.
+- Step 5 (defence arms, landing absorption): not ported; the game's own layers for both already run on the new body.
+- Contact sheets of every viewer entry on the new body: nothing collapsed or missing.
+Open: the start lean (the game reaches jog speed in 0.1 s; the lean peaks about 33 deg just after and eases back over about 1 s; a faster
+spring made it peak higher, so it is as CJ saw it); the sandbox's sharp-turn sequence (braking steps, side-on plant, pelvis turned on the
+plant foot, low push-off) is not ported (the game's 180s take about 0.3 s, too short for the sandbox's script as it is); the first stride
+after a start is stretched (hips dip about 20 cm in a walk start); idle-stance tail in watched games (defenders turning in place).
 Verdict (checker): -
 CJ's game: -
 

@@ -48,7 +48,10 @@ body is, the rig only draws it (see "Ground rules" below).
   game's pose on those proportions and `sbJointsFrom` (`src/sbody.js`) turns it into the sandbox's joint object, which drives the body;
   the stick joints are still placed (hidden) so the tools that read them check what the body follows. Built the first time it is drawn,
   never at load (a mesh made at load would move the seeded headless sim). The pose layers are still the game's (`anim.js`): the
-  sandbox's springs, pelvis and spine, anticipation and arm layers are not ported yet.
+  sandbox's layers then followed (T30 steps 5a to 9, 16 Dec): hips (height, walk vault, spring-mass run bounce, sway), trunk (lean from
+  speed and acceleration, bank from the path's curve, hip twist, chest counter-rotation), pelvis roll and tilt (pose fields hipRoll,
+  hipPitch), knee aim, head lead, arms (animPGArms; slider animPGSwing), a body turn-rate limit (animTurnRate) and planted feet that pivot
+  on the ball. Each is on top of the game's own layers (stance, pivot, cut plant, landing, shots, ball hand), which still take over.
 - **Built (anim.js):** each foot is `stance` (locked at a world point, heel rolls up when far behind the hips) or `swing` (eased from its liftoff point to a landing spot predicted from velocity). The stride wheel decides when; a start has a minimum cadence, a stop or turn on the spot finishes the step then steps any foot left out of place back under the hips. Duty drops with speed (flight phase at sprint) and a stance never covers more than 0.58 H.
 - **Feet are planted in world space and solved with IK.** Each foot is either locked to the
   floor or swinging toward a predicted landing spot. The landing spot comes from the velocity at
