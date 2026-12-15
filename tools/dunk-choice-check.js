@@ -1,4 +1,4 @@
-// dunk-choice-check.js: T22 (docs/TASKS.md). R2 + the shot stick is a dunk only when the player's own body could dunk (the
+// dunk-choice-check.js: T28 (docs/TASKS.md). R2 + the shot stick is a dunk only when the player's own body could dunk (the
 // T13 take-off window exists; defenders never count). A body with no window gets what the shot stick gives without R2:
 // a layup driving in, a jump shot otherwise. Over the T13 sweep of bodies (height 1.80 to 2.25 m, wingspan +0 to +0.25 m,
 // vertical 40 to 99 capped by the height's ceiling, two sprint speeds) it presses R2 + the stick from several spots (a run

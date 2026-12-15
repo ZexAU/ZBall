@@ -1,7 +1,7 @@
 # Dunk design (rework)
 
-Status: agreed with CJ in his dunk thread, item by item (15 Dec 2026). Section 2 is built (T13: `dunkWindow`, `dunkJump` in `src/finishing.js`); sections 3 and 4 are drafts (T18, T19).
-Tasks: T13 (take-off window and jump), T18 (hand in the air, slam, blocks by contact), T19 (defender side). Related, not
+Status: agreed with CJ in his dunk thread, item by item (15 Dec 2026). Section 2 is built (T13: `dunkWindow`, `dunkJump` in `src/finishing.js`); sections 3 and 4 are drafts (T24, T25).
+Tasks: T13 (take-off window and jump), T24 (hand in the air, slam, blocks by contact), T25 (defender side). Related, not
 duplicated here: the gather's foot slide (`docs/research/foot-skate.md`, PR 272): the gather's last two steps will need to be
 real plant steps; this design assumes that and does not change the gait.
 
@@ -98,7 +98,7 @@ designed to be perfectly vertical").
 - The extra height a contest needs comes from measured block data (research brief 2, contested actions; pending), not invented
   numbers.
 - The make roll: with this design most dunks succeed or fail visibly from the arc, the slam timing and the contest. Whether any
-  chance remains (for hand-rim contact only) is to be settled when T18 is written.
+  chance remains (for hand-rim contact only) is to be settled when T24 is written.
 
 ## 5. Data needed
 

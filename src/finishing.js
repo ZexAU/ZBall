@@ -5,7 +5,7 @@
 
 /* ============================================================
    INTENT FIRST. R2 asks for a dunk, and you get one whenever your own body could dunk (the take-off window below; a
-   defender never counts, CJ 15 Dec, T22). A body that cannot get over the rim from anywhere gets what the shot stick
+   defender never counts, CJ 15 Dec, T28). A body that cannot get over the rim from anywhere gets what the shot stick
    gives without R2 (a layup driving in, else a jump shot). A dunk short of its window still goes in less often and
    misses look like it; dunkLayupBand (0 = off) turns a dunk short by less than that into a layup.
    Outcome first, physics after, as for shots: the make is rolled at release and the release is built to deliver it.
@@ -37,7 +37,7 @@ function finishFor() {
   const a = approach(), p = playerBody.translation(), H = goalFor(p.x);
   if (H.s * p.x > H.s * H.x + 0.3) return null;                    // behind the rim: no finish from under the board
   // the range is where you TAKE OFF: the gather before it covers some ground first, so you can start that much further out
-  // R2: a dunk when your own body could dunk from here (T22, CJ 15 Dec): the take-off window (dunkWindow) exists and its
+  // R2: a dunk when your own body could dunk from here (T28, CJ 15 Dec): the take-off window (dunkWindow) exists and its
   // far edge is no more than a run-in (at most finRunIn s at the run's speed) and the gather away. No defender counts.
   // Otherwise (the body cannot get over the rim at all, or not from this far out) the stick gives what it gives without
   // R2: a layup driving in, else a jump shot.

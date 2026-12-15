@@ -354,7 +354,7 @@ defence folder; the log tag is `PDEF`.
 Every number is a slider in the Dunks and layups folder (and your dunk rating in Shot stats and the game menu). The log
 tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
 
-- **Your input decides, never the game.** R2 + the shot stick is a dunk attempt once the far edge of your take-off window (below) is a short run-in away (`finRunIn`, 0.3 s at your speed, plus the gather). A player who cannot dunk from where they are (no window at all, or not from this far out) gets what the stick gives without R2: a layup driving in, a jump shot otherwise (CJ, 15 Dec, T22). Defenders never count in that choice. `node tools/dunk-choice-check.js` checks it over 90 bodies, with and without a defender at the rim.
+- **Your input decides, never the game.** R2 + the shot stick is a dunk attempt once the far edge of your take-off window (below) is a short run-in away (`finRunIn`, 0.3 s at your speed, plus the gather). A player who cannot dunk from where they are (no window at all, or not from this far out) gets what the stick gives without R2: a layup driving in, a jump shot otherwise (CJ, 15 Dec, T28). Defenders never count in that choice. `node tools/dunk-choice-check.js` checks it over 90 bodies, with and without a defender at the rim.
   Within `layupRange` (2.8 m), the shot stick without R2 while moving toward the rim at `layupMinClosing` (1 m/s) or more
   is a layup. Anything else is a jump shot as before. A dunk short on reach stays a dunk: it goes in less often and misses
   look like it. `dunkLayupBand` (0, off) turns a dunk short by less than that into a layup, if that is ever wanted.
