@@ -144,7 +144,7 @@ What the game does (`recvHand`, `src/handling.js`): the receiving hand hangs str
 - Catch side follows `dribbleSide` and body scale (`CROSS_CATCH_SIDE` in `src/stance.js`, 0.27 m at the defaults); `npm run check:crossover` tests it at two slider values and two heights.
 - **The ball's path ends in the hand (T1c).** After a hand change the ball is caught at the move's catch point, then carried out to the usual dribble place over the hand contact (`ANCHORS.dribbleSettle`, `src/stance.js`, set when the move completes) while the hand target moves with it. There is no gap to close and no pin: the old `hp.x = bp.x; hp.z = bp.z` in the hand phase is gone. Root cause (a catch anchor that was not where the hand is), not a workaround.
 - The marker is not drawn on a palm while the ball is between the hands (`inFlight` in `src/skeleton.js`): it sweeps from the releasing hand to the receiving hand at a hand's speed (`src/handling.js`), the releasing arm relaxes, the receiving arm keeps its own target. `tools/dribble-scale-check.js` is main's, unchanged, and passes.
-- The check tests every frame from 12 before the call to the catch for a forearm/hand or arm segment inside the ball or torso, and reports the biggest per-frame palm step including the call frame (limit: the ball's speed at release, 5.1 m/s, from BallPlay-M).
+- The check tests every frame from 12 before the call to the catch for a forearm/hand or arm segment inside the ball or torso, and reports the biggest per-frame palm step including the call frame (limit: the largest receiving-palm step measured in the 12 BallPlay-M hand switches, 0.052 m per frame at 1.77 m, scaled by height; `tools/mocap/ballplay-palm-speed.py`; one performer).
 
 ## Known limits
 
