@@ -114,4 +114,5 @@ GitHub Pages deploys from main automatically and needs no republish. The play li
 - `docs/review-lessons.md`: what CJ sent back and the check that stops it; add a row per rejection, read it before reporting.
 - `data/reference/README.md`: sourced reference trajectories (no number without a source id); `npm run check:traj` plays a move against them, `npm run traj:why` explains a deviation.
 - `docs/tooling-review.md`: ranked recommendations on checks, reference data and process (items 1, 3, 4 built; the rest CJ picks).
+- `docs/research/foot-skate.md`: why planted feet slide (gait in play, gather), measured against motion capture; `npm run check:footskate`, `sheet:footskate`. Diagnosis only, fixes proposed not built.
 - `docs/stats.md`, `bug-log.md`, `headless-sim.md`, `launcher.md`: stats dashboard, bug log, Node sim, Windows launcher.
