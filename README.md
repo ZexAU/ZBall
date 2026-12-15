@@ -54,7 +54,7 @@ admin and test tools only.
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
 | L1 / R1 | Bounce pass / lob |
 | Cross | Jump (gathers the ball) |
-| Circle | Start a dribble from a catch (rules on): a caught ball has a pivot foot, so the stick only steps until you dribble. Free play: the stick dribbles as before |
+| Circle | Optional: starts a dribble from a catch (rules on). Pushing the stick does it too: a caught ball has a pivot foot, a push (or R2 with a move) dribbles, a light touch pivots |
 
 | Off ball | |
 |---|---|

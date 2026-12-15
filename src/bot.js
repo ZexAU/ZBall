@@ -116,10 +116,7 @@ class Bot {
   // part of its stick that points into the defender's body out, and slides by instead.
   offence() { const o = this.offenceFouls(); this.meter('off', o); return o; }
   offenceFouls() {
-    let o = this.offenceMove();
-    // a caught ball (src/handling.js): the stick alone only pivots, so a bot that means to move presses the dribble
-    // button first, like a person does. Passing and shooting keep the ball in the pivot.
-    if (caughtBall() && !ctl.pending && (o.x || o.y) && !o.pass && !o.bounce && !o.lob && !o.shoot && !(o.rs && o.rs.m) && !(this.choice && this.choice.k === 'hold')) o = { ...o, dribble: true };
+    const o = this.offenceMove();
     if (!foulsOn() || !(o.x || o.y)) return o;
     const p = playerBody.translation(), t = defBody.translation(), hx = t.x - p.x, hz = t.z - p.z, hd = Math.hypot(hx, hz);
     if (hd >= this.iq.foulRoom(P.botFoulRoom) || hd < 1e-6) return o;

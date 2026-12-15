@@ -281,7 +281,7 @@ Verdict: -
 CJ's game: -
 
 ## T7: Pivot foot blocks the dribble on a caught ball (waiting on CJ's next log)
-Label: Backlog        Status: draft (waiting on evidence)
+Label: Backlog        Status: superseded by T19 (the design that caused it is gone)
 Issue: file it if missing (`gameplay`, `backlog`); see `docs/review-lessons.md` Pivot, catch row and #167        Opened: 15 Dec 2026
 Why: CJ, 15 Dec: in 2v2 the person on the ball held the stick and R2 on a caught ball for seconds and never dribbled. The bug log
 could not say whether Circle was pressed. #244 added the log columns (`padBtn` dribble bit, `hCaught`, `hDead`, `hPivot`) and a
@@ -441,7 +441,7 @@ Results: -
 Verdict: -
 CJ's game: -
 
-## T15: A guest in a room without a lobby cannot move (check:online red since PR 263)
+## T20: A guest in a room without a lobby cannot move (check:online red since PR 263)
 Label: Blocking        Status: in progress
 Why: `npm run check:online` failed in the T14 thread's container on main ("the friend did not move the teammate"). Found: PR 263 made the lobby screen swallow the pad, and `lobbyOnJoined` shows that screen for every guest, but a room opened from the online panel (`netHost` without `lobbyHost`) never sends a lobby state to hide it, so that guest is stuck behind it.
 Spec: a guest sees the lobby only when the host sends a lobby state (`lobbyOnState`). Must not change: lobby rooms, the pad in the lobby, anything in play.
@@ -451,3 +451,34 @@ Pass lines:
 Results: one line in `src/lobby.js`. Line 1: steps 1 to 10 pass; the 9 step "friend moves red on defence" moved 0.32 m on main (the 0.8 m bar) and 5.00 m on the T14 branch: it is timing-dependent and fails at 0db683c (PR 252) too, so not from this fix. Line 2: both pass.
 Verdict: -
 CJ's game: a friend joining a room from the online panel can move.
+
+## T19: Moving after a catch starts the dribble
+Label: Blocking        Status: in progress
+Issue: none filed; the PR says `Task T19`        Opened: 15 Dec 2026
+Why: CJ, 15 Dec: "the pivot foot bug is still there ... there are periods of time where i can't move my character. as soon as i get the
+ball, i'm locked into pivot foot". Then: "oh god no, movement starts the dribble always. maybe make small movements rotate the pivot
+to keep the input in the game? but god no button to start dribbling is gross". The cause is the PR 191 design: a caught ball needed
+Circle to dribble, and the stick and R2 never did (T7 / PR 244 could not find a second cause).
+Spec:
+- On a live caught ball (no dribble used yet), a stick push past `catchDribbleStick` (0.5, a slider) starts the dribble in that
+  direction, the first dribble before the pivot foot lifts (legal in real ball). R2 held with any move does the same.
+- A deflection below that pivots round the pivot foot (the free foot steps, the hips turn), so light input still does something.
+- No button is needed. Circle keeps working but is never required.
+- After a dribble is picked up (dead ball) movement never restarts it (a double dribble): the stick only pivots.
+- Bots use the same rules (they no longer press a dribble button). Online: same for host and guest (the guest's stick reaches the host).
+- Must not change: shooting, passing, the travel rule itself, jump.
+Pass lines:
+1. Fake-pad tests in 1v1 and 2v2, at frames 1 to 60 after a catch, at one and two steps a frame: a full push, or R2 with a move, starts
+   a dribble every time with no Circle; a small deflection pivots with the pivot foot fixed (under 1 cm); after a pick-up a full
+   push pivots and never dribbles.
+2. CJ's earlier bug logs (14 Dec, in `uploads/hearth`) replayed through the new code: no catch in them stays locked once the stick
+   is pushed.
+3. Bot regression sims: forced pick-ups and turnovers reported before and after.
+4. The online host-guest check passes.
+5. `npm run check` passes.
+6. A fresh separate checker writes Done or Not done per line.
+Results: `handling.js` (a push >= `catchDribbleStick` 0.5, or R2 with a move, starts the dribble on a caught ball; Circle still works), `bot.js` (no dribble-button press), `tuning.js`/`panel.js` (slider), `sim/test.js` 9b/9c rewritten, `tools/buglog-replay-catch.js`. Line 1: sim:test 9c, 1v1 and 2v2, 16 runs each, 0 bad. Line 2: 27 of 27 catch spans in the four 14 Dec logs dribble within one row of the first push. Line 3 (24 games, half court, seed 7): before 47 turnovers (37 steals, 7 violations, 131 forced pick-ups), after 49 (40, 6, 139). Line 4: `check:online` passes on this branch with main merged in (friend dribbled 4.06 m, ran 2.95 m/s; it first failed here because of the lobby bug fixed in T20 / PR 279). Line 5: passes (baseline updated for the new tuning key). Root cause fix, not a workaround: the design needed a button to leave a state the stick put you in.
+Verdict: separate checker, 15 Dec: lines 1, 2, 3, 5 Done; line 4 re-run by the builder after PR 279 and passes (check_online output above).
+CJ's game: expect to catch the ball, push the stick, and be dribbling straight away. A light touch turns you on your pivot. After
+you pick up the dribble you can only pivot.
+
