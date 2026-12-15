@@ -221,7 +221,7 @@ for (const [k, n] of [['costThree', 'Three-pointers'], ['costMid', 'Mid-range'],
 fBud.close();
 const fFin = gui.addFolder('Dunks and layups');
 fFin.add(P, 'finishOn').name('Finishes on').onFinishChange(v => { log('TUNE', 'Finishes: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: near the rim, R2 + the shot stick dunks and the shot stick while driving lays it up. Off: the shot stick is always a jump shot.';
-add(fFin, 'dunkRange', 0.5, 5, 0.1, 'Dunk range (m)', 'R2 + the shot stick within this distance of the rim is a dunk attempt, whatever your reach.');
+add(fFin, 'dunkRange', 0.5, 5, 0.1, 'Dunk range (m)', 'Alley-oops: a catch in the air within this distance of the rim can be dunked. Ground dunks use the take-off window (your reach, vertical and speed); this range is only for a build that cannot get over the rim from anywhere.');
 add(fFin, 'layupRange', 0.5, 5, 0.1, 'Layup range (m)', 'The shot stick without R2 within this distance of the rim, while driving, is a layup.');
 add(fFin, 'layupMinClosing', 0, 5, 0.1, 'Layup: driving speed', 'Speed toward the rim (m/s) that counts as driving. Slower than this the shot stick is a jump shot.');
 add(fFin, 'dunkLayupBand', 0, 0.5, 0.01, 'Short dunk becomes layup (m)', 'A dunk attempt short of a clean dunk by less than this is laid up instead. 0 = never: a short dunk stays a dunk, just a worse one.');
@@ -234,6 +234,7 @@ add(fFin, 'finGather', 0, 1, 1, 'Gather before the jump', '1: a finish starts wi
 add(fFin, 'finGatherRun', 0.1, 0.9, 0.01, 'Gather time, running (s)', 'How long the gather lasts from a full sprint.');
 add(fFin, 'finGatherStand', 0.1, 0.9, 0.01, 'Gather time, standing (s)', 'How long the gather lasts from a standstill.');
 add(fFin, 'finGatherBrake', 0, 0.8, 0.01, 'Gather braking', 'Share of the run speed the plant step takes off before the jump.');
+add(fFin, 'finRunIn', 0, 2, 0.05, 'Run-in before a finish (s)', 'Most a finish runs on at your speed before its gather starts. A dunk runs in to the far edge of its take-off window: the earliest spot your reach, vertical and speed can dunk from.');
 add(fFin, 'finGatherDrop', 0, 0.15, 0.005, 'Gather sink (height)', 'How far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again).');
 add(fFin, 'dunkStandoff', 0.4, 1.2, 0.01, 'Dunk body spot (m)', 'How far from the rim centre your body stops at the top of a dunk.');
 add(fFin, 'layupStandoff', 0.4, 1.8, 0.01, 'Layup body spot (m)', 'How far from the rim centre your body stops at the top of a layup.');

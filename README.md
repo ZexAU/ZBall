@@ -49,7 +49,7 @@ admin and test tools only.
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower. Near the rim, backed in to the defender, it is a post-up: back them down (weight and strength decide) |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
-| R2 + right stick near the rim | Dunk (always a dunk attempt, whatever your reach) |
+| R2 + right stick near the rim | Dunk (always a dunk attempt; where you take off comes from your reach, vertical and speed) |
 | Right stick near the rim, driving, no R2 | Layup |
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
 | L1 / R1 | Bounce pass / lob |
@@ -354,12 +354,13 @@ defence folder; the log tag is `PDEF`.
 Every number is a slider in the Dunks and layups folder (and your dunk rating in Shot stats and the game menu). The log
 tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
 
-- **Your input decides, never the game.** Within `dunkRange` (3 m) of the rim, R2 + the shot stick is a dunk attempt.
+- **Your input decides, never the game.** R2 + the shot stick is a dunk attempt once the far edge of your take-off window (below) is a short run-in away (`finRunIn`, 0.3 s at your speed, plus the gather); a build that cannot get over the rim from anywhere keeps `dunkRange` (3 m).
   Within `layupRange` (2.8 m), the shot stick without R2 while moving toward the rim at `layupMinClosing` (1 m/s) or more
   is a layup. Anything else is a jump shot as before. A dunk short on reach stays a dunk: it goes in less often and misses
   look like it. `dunkLayupBand` (0, off) turns a dunk short by less than that into a layup, if that is ever wanted.
 - **The gather (`finGather`, on).** A finish does not jump from the run: the shot stick starts two steps first. The ball is secured in both hands (a dribble is picked up), the hips sink, the plant step takes `finGatherBrake` (30%) of the speed off, then the take-off. A finish pressed further out runs in to its take-off spot first, so the take-off is where the body can reach the rim. `dunkRange` and `layupRange` count where you take off (the gather covers about 1.5 m of a sprint), and the run-up lift reads the speed going into the plant. Sources and the authored shares: `data/reference/dunk-approach.json`. The penultimate stride is not drawn longer (it broke the gait's foot lock); that is an open follow-up.
-- **Take-off.** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
+- **Dunk take-off window (T13, `docs/dunk-design.md`).** A dunk jumps only as high as it needs from where it leaves the floor. From your reach (height, wingspan, the arm envelope), your full dunk jump and the speed the plant leaves you, `dunkWindow` solves the window: the near edge is the least jump (the top of the jump is the dunk); the far edge is the full jump, which peaks before the rim and puts the ball down onto it on the way down (timed with `fallMultiplier`). Coming in from outside you run in to the far edge and leave there with your momentum: a 2.21 m, 2.43 m wingspan big leaves about 3.7 m out, a 1.85 m guard about 2.5 m. Pressed inside the window you leave from there with the jump that spot needs. `node tools/dunk-window-check.js` (in `npm run check`) sweeps 90 bodies; `npm run sheet:dunkwindow` draws four.
+- **Take-off (layups, and a dunk with no window).** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
   `dunkRunLift` (0.2 m) from a full sprint, counting only speed toward the rim (half on layups). The body carries toward the
   rim so it is `dunkStandoff` (0.45 m; further out for a jumper whose head comes up level with the rim, so the head passes in front of it, `finishStandoff`) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
   than your run allows (`finishStandCarry` from a standstill). Finishes are not under the jump-shot drift caps.

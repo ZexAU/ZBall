@@ -124,12 +124,15 @@ function* avJumpShot(from) {
   yield* avWait(3);
 }
 // a drive at the rim from far out, then the finish (a layup: shot stick tap; a dunk: R2 held as well)
+// at: how far out (rim distance less the gather's travel) the shot stick goes in; 'early' pushes it on the first step the
+// game reads R2 + the stick as a dunk (finishFor), which is the earliest a stick held from outside can start one (T13)
 function* avDrive(dunk, from, at, def) {
   yield* avStart(from, { def: !!def, noPoke: !!def }); yield* avWait(0.3);
   const H = HOOPS[0];
   for (;;) {
     const p = playerBody.translation(), dx = H.x - p.x, dz = H.z - p.z, d = Math.hypot(dx, dz);
-    if (d - finishGatherTravel(approach()) <= at || ctl.state === 'free') break;
+    if (at === 'early' ? pl.grounded && frameInput.sprint && finishFor() === 'dunk' : d - finishGatherTravel(approach()) <= at) break;
+    if (ctl.state === 'free' || d < 0.8) break;
     yield avPad(Object.assign(botStick(dx, dz), { sprint: dunk }));
   }
   const t1 = simTime + P.flickWindow + 0.05, p = playerBody.translation(), mv = botStick(H.x - p.x, H.z - p.z);
@@ -189,6 +192,7 @@ const AV_BUILTIN = [
   { id: 'three', want: /held -> free \(shot\)/, group: 'Shots', label: 'Three-pointer', note: 'From behind the arc, released on the green.', run: function* () { yield* avJumpShot(avSpot(7.4, -15)); } },
   { id: 'layup', want: /Layup chance/, group: 'Shots', label: 'Layup', note: 'A drive from the wing, then the shot stick.', run: function* () { yield* avDrive(false, avSpot(9, 30), 2.4); } },
   { id: 'dunk', want: /Dunk chance/, group: 'Shots', label: 'Dunk', note: 'A sprint down the lane, R2 held at the finish.', run: function* () { yield* avDrive(true, avSpot(9, 10), 2.2); } },
+  { id: 'dunk-far', want: /Dunk chance/, group: 'Shots', label: 'Dunk from outside', note: 'A sprint down the lane with R2 and the stick pushed as early as the game reads a dunk: the take-off is the far edge of this build\'s window (its reach, vertical and speed), and the ball goes down onto the rim after the top.', run: function* () { yield* avDrive(true, avSpot(11, 10), 'early'); } },
   { id: 'guard', group: 'Defence', label: 'Guarding a dribbler', focus: 'def', note: 'The camera is on the defender: stance, slides, closing out.', run: function* () {
     yield* avStart(avSpot(9, 40), { def: true }); const legs = [avSpot(7, -40), avSpot(5, 30), avSpot(4, -20), avSpot(8, 10)];
     for (const sp of legs) { yield* avGoTo(sp, { k: 0.85, tol: 0.7, max: 4 }); if (ctl.state === 'dribble') requestMove('cross', 'viewer'); yield* avWait(0.5); } } },

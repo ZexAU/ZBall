@@ -367,8 +367,8 @@ Verdict: -
 CJ's game: -
 
 ## T13: Dunk take-off window: jump only as high as the dunk needs, leave as early as you can
-Label: Backlog        Status: draft (CJ to review `docs/dunk-design.md` first)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
-Issue: file it if missing (`gameplay`, `backlog`)
+Label: Backlog        Status: built, waiting on the checker        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Issue: #280
 Design: `docs/dunk-design.md` sections 1 and 2.
 Why: CJ, 15 Dec: "im testing a Wem B slasher, and the dunk issue is even more apparent. he can reach the ring from outside the restricted zone, yet he runs up next to the basket before he jumps." CJ, 15 Dec: "extremely tall players still walk right up to the basket before they initiate their dunk, so their arms end up a foot above the basket, then it comes straight down vertically ... they take off where their peak height is the point where they dunk, they dont jump 3 feet above it then slam down immediately." CJ, 15 Dec: "if you're coming in from outside, it needs to be the earliest point it possibly can. with momentum, michael jordan style."
 Spec (draft):
@@ -376,6 +376,8 @@ Spec (draft):
 - The take-off decision is made once, when the gather ends, from the real state. Holding the stick from outside the window takes off at the far edge; pushing it inside the window takes off from there. The run is never steered.
 - The jump height is the one whose hand path reaches the dunk point from the actual take-off spot (`dunkClear` over the rim).
 - No window: as today (layup band or no dunk).
+- When R2 + the shot stick reads as a dunk: when the window's far edge can be reached by the run-in before the gather (today's run-in, at most 1 s at the run's speed), replacing the fixed `dunkRange` gate for ground dunks (it stays for alley-oops). A build with no window keeps `dunkRange`.
+- The take-off must look continuous: CJ, 15 Dec: "we can approximate i'd say, shouldn't be too much of a concern as long as the take off looks right and not like you're hitting a wall or a sonic speed gate."
 - Must not change: the gather (except where it ends), layups, jump shots, vertical and speed ceilings.
 - The take-off distance is computed, not looked up (CJ, 15 Dec: "take off distances should just be our calculations right? speed with ball at time of take off, vertical and wingspan. should cleanly calculate max dunk distance"). The only inputs that need a cited source are the ones the calculation uses: how much of the run's speed a running jump keeps into the air through the plant (`data/reference/dunk-approach.json` or a new cited file).
 Pass lines (draft):
@@ -385,7 +387,14 @@ Pass lines (draft):
 4. The hand's highest point over the rim at the slam is no more than `dunkClear` + 0.15 m when the take-off is at the window's near edge; from the far edge the slam comes after the body's apex.
 5. No dunk from a spot where the hand path misses the dunk point (0 in the sweep).
 6. `npm run check`, `npm run check:dunk`, `npm run check:gather`, `npm run check:pose`, `npm run sim:test` pass; contact sheets attached.
-Results: -
+7. No wall, no speed gate: for dunks held from outside the window, the horizontal speed in the air is within 10% of the speed on the last step of the gather (over the sweep in line 1).
+Results (builder, 15 Dec):
+- Files: `src/finishing.js` (`dunkWindow`, `dunkWindowFor`, `dunkJump`, `dunkVertMax`, `dunkCarrySpeed`; `finishPlan` solves the dunk's jump from the window; `requestFinish` runs in to the far edge; `finishFor` reads a dunk by the window; `finishTimeline` falls with `fallMultiplier`), `src/tuning.js` + `src/panel.js` (`finRunIn` 0.3 s, `dunkRange` text), `src/animview.js` (entry `dunk-far`), `tools/dunk-window-check.js` (new, in `npm run check` and `check:dunk`), `tools/dunk-window-sheet.js` (`npm run sheet:dunkwindow`), `tools/baseline.txt` (regression baseline: the dunks take off from new spots).
+- Raw output: `node tools/dunk-window-check.js` (copy in `/mnt/project-files/dunk-window/window-check.txt`, every approach in `window-sweep.csv`): 270 approaches over 90 bodies, 124 running dunks in a window, 44 standing, 102 with no window (vertical 40 bodies, short ones): lines 1, 2, 4, 5, 7 ok. Line 3: air speed is 0.70 of the run speed at the press in every run (1 - `finGatherBrake`, `data/reference/dunk-approach.json`), take-off vs the solved far edge median 4.2 cm, max 7.2 cm.
+- Line 6: `npm run check` passes (dunk-path-check 135 dunks ok, pose-check ok, snapshot ok); `npm run sim:test` passes; contact sheets `/mnt/project-files/dunk-window/dunk-far-*.png` (guard 1.85, slasher, big, 2.21 m / 2.43) and `npm run sheet` (pose sheets, in /tmp, unchanged look).
+- `node tools/dunk-sweep.js`: clean dunks slasher 88 to 100%, big 88 to 100%, unicorn 100%, balanced 50% (unchanged), shooter 0% (unchanged). The big has 35 dunks instead of 40: five standing presses from 1.5 m are outside a standing big's window (standing carry 2 m/s), so they are jump shots now.
+- How far out R2 + the stick reads as a dunk: 5.9 to 8.7 m from the rim at a sprint (was 3 m + the gather's travel, about 5.7 m). The press inside that distance runs on at most 0.3 s before the gather.
+- Root cause or workaround: root cause. The take-off spot and the jump were fixed numbers (`dunkStandoff` + 95% carry, the full dunk jump) that ignored the body; they are now solved from the body, the speed and the arc. Not changed: `dunkAfterCarry` (the hand on the rim takes 65% of the forward speed at the slam) still applies, so the far dunks visibly slow at the rim; the `dunkClear` palm target (0.18 m) is unchanged, so a window dunk lands its palm exactly there and scrapes the front rim by up to 4.8 cm as before (dunk-path-check note).
 Verdict: -
 CJ's game: -
 

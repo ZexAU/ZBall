@@ -1,6 +1,6 @@
 # Dunk design (rework)
 
-Status: **draft for CJ's review** (15 Dec 2026). Agreed with CJ in his dunk thread, item by item. Nothing here is built yet.
+Status: agreed with CJ in his dunk thread, item by item (15 Dec 2026). Section 2 is built (T13: `dunkWindow`, `dunkJump` in `src/finishing.js`); sections 3 and 4 are drafts (T18, T19).
 Tasks: T13 (take-off window and jump), T18 (hand in the air, slam, blocks by contact), T19 (defender side). Related, not
 duplicated here: the gather's foot slide (`docs/research/foot-skate.md`, PR 272): the gather's last two steps will need to be
 real plant steps; this design assumes that and does not change the gait.
@@ -54,7 +54,9 @@ peaks well over a long player's rim and comes straight down.
   off at the **far edge** of the window. Pushing the stick when already inside the window takes off from there (the gather
   covers its own ground first, as today).
 
-Rough sketch of the window (game reach model: hand straight up at `0.5 h + 0.79 ws`; rim 3.05 m; hand 0.18 m over; 4 m/s carry
+Built numbers (T13, `node tools/dunk-window-check.js`, vertical 75, run straight in): 1.90 m / 2.00 wingspan 2.15 to 2.48 m at 6.5 m/s sprint, 2.46 to 2.85 m at 7.7; 2.10 / 2.20 1.85 to 2.99 m, 2.11 to 3.46 m; 2.25 / 2.50 1.37 to 3.35 m, 1.54 to 3.89 m. A run-in from outside takes off within 8 cm of the far edge.
+
+The first sketch of the window, from the discussion (game reach model: hand straight up at `0.5 h + 0.79 ws`; rim 3.05 m; hand 0.18 m over; 4 m/s carry
 in the air; 0.45 m standoff; full jump 0.8 m). Illustration only, not targets:
 
 | Player | Standing reach | Rise needed | Nearest take-off | Furthest |

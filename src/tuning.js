@@ -182,6 +182,7 @@ const DEFAULTS = {
   finGatherRun: 0.42,   // s the gather lasts from a full sprint (authored from the two-step approach, data/reference/dunk-approach.json)
   finGatherStand: 0.22, // s the gather lasts from a standstill (a gather step and a plant)
   finGatherBrake: 0.3,  // share of the run's speed the plant step takes off before the take-off (a 5.5 m/s sprint arrives at about the 3.8 m/s of a real running jump)
+  finRunIn: 0.3,        // s most a finish runs on at the run's speed before its gather (a dunk runs in to the far edge of its take-off window); also how early R2 + the shot stick reads as a dunk
   finGatherDrop: 0.05,  // how far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again); 0.05 of 1.9 m is the 9 cm the pelvis lowers in a running plant (Kipp 2021)
   dunkStandoff: 0.45,   // m from the rim centre your body stops at the top of a dunk: chest to the front of the rim, so the hand gets over it (finishHandOverRim)
   layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
