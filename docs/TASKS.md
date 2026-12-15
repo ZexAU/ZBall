@@ -80,7 +80,8 @@ at contact, the releasing arm relaxes over the swap. Root cause, not a workaroun
 catch 26 to 38 cm before, 3 to 4 cm after; palm step per frame 14 to 21 cm before, 1 to 6 cm after. Not done here: behind the back still ends 14 to
 18 cm from the ball (its own capture is needed), filed. Browser vs headless sim disagree in one regression scene for carry forward 0.27 m or less
 (filed). Sheets: `/mnt/project-files/crossover-hand/`.
-Verdict (checker): -
+Verdict (checker, 15 Dec, fresh context, from the raw evidence): 1 Done (four crossovers from CMU 06_12 and 06_14 reproduced; contact is 0 by construction because the ball was not captured; one subject); 2 Not done ("after inside the reference range" at contact rests on a builder-set contactMax, the reference has no measured contact range; sample itself sound: 60 of 60, contact 11 to 22 cm before, 0 to 8 cm after, pre-catch 26 to 39 cm before, 3 to 4 cm after); 3 Not done (sheets looked at, nothing through the ball or body, but the step number skips the move-call frame and stops at the first frame after the catch, and there is no intersection test); 4 Not done (cause stated; "root cause, no pin" overstated: `hp.x = bp.x` in the hand phase pins the marker to the ball, the cross anchors changed the ball path, the catch side is hard-coded 0.27 instead of following `dribbleSide`, and baseline.txt moved in plain dribble scenes without a stated mechanism); 5 Done (turnovers 754 to 735, possessions 33.1/32.6 to 33.2/32.8); 6 Done (builder's full run exit 0; checker saw a load-only flake in shot-live that passes alone). Also: `dribble-scale-check.js` was loosened (skips the frame where the marker changes arm).
+Builder follow-up (not merged): fix lines 2 to 4 in a new task, not by editing these pass lines.
 CJ's game: -
 
 ## T2: Tuning-extreme and odd-position rule bugs sweep
