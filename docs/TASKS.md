@@ -635,3 +635,15 @@ Pass lines:
 Results (builder): Report `docs/research/shooting-diagnosis.md`; tools `tools/diagnose/`; raw data `/mnt/project-files/shooting-diagnosis/`. Probes change nothing (`tools/diagnose/identity.js` identical, `node tools/regression.js --node` same as baseline, no change under `src/` or `sim/`). 1. Outcome tables are section 1. 2. No release noise (the shot model rolls first and aims to deliver it: rolled makes 100% in, aim speed sd 0.021 m/s against the brief's 0.09); speed 8.78 and angle 49.2 are in range; the cause is contest (defender at 0.6 to 1.2 m on 98% of threes, model 84% open against 26% contested) plus a stale-defender bug in the bot (`src/bot.js:263,581`), a +12.5 ms meter reading offset (`src/handling.js:181-186`) and a design height of 3.26 m. 3. Stationary uncontested rated 75: 83.8% ±1.5 over 2253 threes. 4. Dead dribbles: 1663 to 3085 possessions per scenario; 10.8 to 32.6% of possessions; cause is the bot's dribble into a defender placed 1.3 m in the lane at restarts, the 0.3 m crowd margin is the third factor, handling physics is not. 5. Fix list F1 to F8 in section 6, each marked bug or design; none applied. 6. Done (see above). 7. Pending.
 Verdict (separate checker, 15 Dec): 1 Done. 2 Done, with caveats (bias row lacked a code line, now added). 3 Done (stat75: 2253 threes, 83.75%, recomputed from raw). 4 Done (every scenario over 200 possessions; top-line rates recomputed). 5 Done, weakly (F1, F2 tagged bug but are feel changes; F8 unclassified; wording fixed in the report, not the fixes). 6 Done (git diff of src and sim empty; identity.js identical; regression.js same as baseline). 7 Done. Report statements fixed after the check: first-second share definition, stale-history wording, 92% contest figure, contest bucket numbers.
 CJ's game: -
+
+
+## T31: A fixed /test/ link for the Animation branch
+Label: Backlog (tooling)        Status: started        Opened: 15 Dec 2026
+Why: CJ, 16 Dec: "that's a really length and shit way to test stuff. open a new preview, have to manually jump to it in the tuning. surely there's a cleaner solution".
+Spec: The Pages workflow builds main at the root (unchanged link) and the `Animation` branch under `/test/`, on a push to either branch (plus a 30-minute schedule until Animation has merged main). The /test/ page shows a "TEST BUILD" label and tab title, and the planted gait is the default there by a deploy-time edit of the `animGait` default; main's source and defaults do not change. Nothing is pushed to `Animation`.
+Pass lines:
+1. `npm run check` passes.
+2. The main link loads and is unchanged after the deploy.
+3. `/test/` loads, shows the TEST BUILD label, and the Gait dropdown reads Planted by default.
+Results: -
+CJ's game: bookmark /test/; it always shows the latest Animation branch, labelled, with the planted gait already on.
