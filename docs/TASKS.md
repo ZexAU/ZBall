@@ -794,6 +794,13 @@ grip) only; side lean into turns (about 26 deg in a sprint cut); hip twist with 
 after the body is at speed and eases back over about 1 s. CJ to judge. Pelvis roll and tilt need a skeleton field: next step.
 CJ, 16 Dec, on step 5a: "seems fine, lots of ragdolling because there's nothing preventing you from spinning him in a circle, but that is
 expected." To do with the turning work: circling the stick on the spot whips the body round.
+Results, step 5c, the arms (16 Dec): the sandbox's armTarget on the planted gait (`animPGArms`): shoulder swing against the opposite leg
+(walk 0.20 + 0.03 v, run 0.5 to 1.05 rad), elbow 0.3 rad walking, 1.35 to 1.55 running, bending more on the forward swing, slight
+abduction and twist, springs (4.4 Hz). Turned into a palm target and elbow direction on the game's chest, so the ball hand, defence, shots,
+jumps and the block arm still take the hand. check:pose passes on both bodies.
+CJ, 16 Dec, on step 5b: "it looks like it's working ... giving lateral inputs makes him lean over like he's about to blow away". To do in
+the troubleshooting pass: the trunk reads the game's sideways acceleration (a slide reaches full speed in a few frames) as a shove, up to the
+0.85 g cap; a real slide keeps the trunk near upright. Also the start lean, and the spin-in-a-circle whip.
 Verdict (checker): -
 CJ's game: -
 

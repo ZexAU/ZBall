@@ -321,6 +321,41 @@ function animPGFeet(S, d, dt, g) {
   S.pf.forEach((F, i) => { if (roll[i] > 0) F.pitch = -roll[i]; });   // lift-off starts from the rolled angle
   return out(roll);
 }
+// THE PLANTED GAIT'S ARMS (T30 step 5c, the sandbox's armTarget; brief 1). Each arm: shoulder swing p (forward +) against the opposite leg,
+// abduction a, elbow bend e, twist w. Swing amplitude walking 0.20 + 0.03 v, running 0.5 to 1.05 rad with speed; elbow about 0.3 rad
+// walking, 1.35 to 1.55 rad running, bending more on the forward swing. Springs (4.4 Hz) smooth them. The angles become a palm target and an
+// elbow direction on the game's chest (the same frame skelPose builds), so the ball hand, defence, shots and jumps still take the hand over.
+// Returns { 1: left, -1: right } each { hand, pole } in the character's local frame.
+const _pgE = new THREE.Euler(), _pgQ = new THREE.Quaternion(), _pgQa = new THREE.Quaternion(), _pgM = new THREE.Matrix4(), _pgV = new THREE.Vector3();
+function animPGArms(S, P0, H, sp, dt) {
+  const gp = S.pgGP, kb = S.pgKB, mw = S.pgMW.y, run = gp.run * mw, c = Math.cos(2 * Math.PI * S.phase);
+  if (!S.pgAS) { S.pgAS = {}; for (const sd of [1, -1]) S.pgAS[sd] = { p: animSO(4.4, 0.5, 0, 0.05), a: animSO(4.4, 0.55, 0, 0.1), e: animSO(4.4, 0.5, 0, 0.3), w: animSO(4.4, 0.7, 0, -0.15) }; }
+  // the chest frame, as skelPose builds it: forward and right turned by the hips' and chest's yaw, up tipped by pitch and roll
+  const ty = (P0.hipYaw || 0) + (P0.torsoYaw || 0), tp = P0.torsoPitch || 0, tr = P0.torsoRoll || 0;
+  const F = v3(Math.sin(ty), 0, Math.cos(ty)), R = v3(-Math.cos(ty), 0, Math.sin(ty));   // local: +x is the left
+  const U = v3(F.x * Math.sin(tp) + R.x * Math.sin(tr), Math.cos(tp) * Math.cos(tr), F.z * Math.sin(tp) + R.z * Math.sin(tr));
+  const ul = Math.hypot(U.x, U.y, U.z); U.x /= ul; U.y /= ul; U.z /= ul;
+  const L = new THREE.Vector3(-R.x, 0, -R.z), Uv = new THREE.Vector3(U.x, U.y, U.z); L.addScaledVector(Uv, -L.dot(Uv)).normalize();
+  const Fv = new THREE.Vector3().crossVectors(L, Uv);
+  _pgQ.setFromRotationMatrix(_pgM.makeBasis(L, Uv, Fv));
+  const spine = kb.shY - kb.hipY, chest = v3(P0.pelvis.x + U.x * spine, P0.pelvis.y + U.y * spine, P0.pelvis.z + U.z * spine);
+  const out = {};
+  for (const sd of [1, -1]) {
+    const fw = sd > 0 ? -c : c;   // the left arm swings forward with the right leg
+    const amp = animLerp(0.20 + 0.03 * Math.min(sp, 2.2), animLerp(0.5, 1.05, animSmooth(3, 8, sp)), gp.run) * mw * AP.animSwing;
+    const eR = animLerp(0.07, animLerp(0.17, 0.33, animSmooth(4, 9, sp)), run);
+    const t = { p: 0.05 + amp * fw + (S.pgMove ? 0 : 0.025 * Math.sin(S.pgT * 1.7)), a: 0.1 + 0.06 * run, e: animLerp(0.3, animLerp(1.35, 1.55, animSmooth(4, 9, sp)), run) + eR * fw, w: -0.15 - 0.15 * run };
+    const A = S.pgAS[sd], p = animSOStep(A.p, dt, t.p), a = animSOStep(A.a, dt, t.a), e = animSOStep(A.e, dt, t.e), w = animSOStep(A.w, dt, t.w);
+    _pgQa.copy(_pgQ).multiply(new THREE.Quaternion().setFromEuler(_pgE.set(-p, sd * w, sd * a, 'XZY')));
+    const ud = new THREE.Vector3(0, -1, 0).applyQuaternion(_pgQa), fd = new THREE.Vector3(0, -Math.cos(e), Math.sin(e)).applyQuaternion(_pgQa);
+    const sh = new THREE.Vector3(chest.x + L.x * sd * kb.shHalf, chest.y + L.y * sd * kb.shHalf, chest.z + L.z * sd * kb.shHalf);
+    const el = sh.clone().addScaledVector(ud, kb.upper), palm = el.clone().addScaledVector(fd, kb.fore + kb.hand * 0.5);
+    const mid = sh.clone().lerp(palm, 0.5), pole = el.clone().sub(mid);
+    out[sd] = { hand: v3(palm.x, palm.y, palm.z), pole: v3(pole.x, pole.y, pole.z) };
+  }
+  return out;
+}
+
 // After every layer has drawn the feet (pivot, cut plant, air, reach limits): a planted foot is wherever it was drawn, so the next
 // frame starts from what is on screen and nothing pops.
 function animPGSync(S, d, fL, fR) {
@@ -346,7 +381,7 @@ function animStep(who, d, dt) {
   // the last frames left in the world would stay where it was and the legs would stretch across the court. Start the gait again
   // from both feet under the hips, with no step, plant or pivot in progress.
   if (S.lastO && Math.hypot(d.o.x - S.lastO.x, d.o.z - S.lastO.z) > 0.35 + 2 * Math.hypot(d.vx, d.vz) * dt) {   // further than the body's own speed carried it (and a little over)
-    S.lastPelY = undefined; S.ftC = null; S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null; S.pf = null; S.pgMove = false; S.pgMW = null; S.pgLp = null;
+    S.lastPelY = undefined; S.ftC = null; S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null; S.pf = null; S.pgMove = false; S.pgMW = null; S.pgLp = null; S.pgAS = null;
   }
   S.lastO = { x: d.o.x, z: d.o.z };
   const pvx = S.vx, pvz = S.vz;
@@ -667,6 +702,9 @@ function animStep(who, d, dt) {
     return v3(side * animLerp(0.14, 0.11, bend) * H, animLerp(0.47 * H, 0.6 * H, bend) + Math.max(0, z) * 0.6, 0.03 * H + z);
   };
   let hL = runArm(1), hR = runArm(-1), wL = 1, wR = 1;
+  let pgArm = null;   // the planted gait's own arms (below): where each hand and elbow go, until another layer takes the hand
+  if (PL && S.pgGP && S.pgMW && !S.air) { pgArm = animPGArms(S, P0, H, sp, dt); hL = pgArm[1].hand; hR = pgArm[-1].hand; }
+  const pgHL = hL, pgHR = hR;
   const ready = side => v3(side * 0.28 * H, 0.5 * H - 0.02 * H * S.slide, 0.16 * H);   // defensive hands: wide, low, active
   if (d.defending || S.crouch > 0.5) {
     const kk = animSmooth(0.3, 0.9, S.crouch / Math.max(0.01, AP.animCrouch));
@@ -692,7 +730,9 @@ function animStep(who, d, dt) {
   // THE SHOOTING ARM (a shot, before and after the release): the elbow sits under the ball and points at the basket, then extends
   // and the wrist snaps; the guide hand stays on the side of the ball until it leaves, then relaxes. The follow-through hand
   // is held until the shooter lands (the gooseneck).
-  P0.poleL = P0.poleR = null; P0.wflexL = P0.wflexR = null; P0.whandL = P0.whandR = null; P0.whandWL = P0.whandWR = null; P0.headPitch = 0;
+  P0.poleL = P0.poleR = null;
+  if (pgArm) { if (hL === pgHL) P0.poleL = pgArm[1].pole; if (hR === pgHR) P0.poleR = pgArm[-1].pole; }   // the gait's elbow direction, while its own hand target is used
+  P0.wflexL = P0.wflexR = null; P0.whandL = P0.whandR = null; P0.whandWL = P0.whandWR = null; P0.headPitch = 0;
   if (shp) {
     const bs = (d.shootHand || d.hand) > 0 ? -1 : 1, r = P.ballRadius + 0.02;   // the shooting hand, not the dribbling one
     // the guide hand: on the inner side of the ball until it leaves; after the release it stays where it was, comes off to its own side and
