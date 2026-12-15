@@ -66,13 +66,14 @@ src/player.js, src/rules.js).
   live ball with a pivot foot, a triple threat: pass, shoot or dribble. It uses the same footwork as a dead ball (the
   gather and pivot foot below, `src/pivot.js`), so there is no second set of rules. Standing, either foot can be the
   pivot: the first step with the stick picks it. Caught on the move, the gather applies: the stick steers one more step,
-  the first foot down is the pivot, the second stops you. **The stick alone never starts a dribble from a catch.**
-  The dribble button does: Circle on the pad (M on the keyboard), pressed while the pivot foot is still down (before it
-  lifts, which stepping with the stick never does), and at any point of the gather. A dribble started at the catch on
-  the run carries on at speed. Pressed up to `inputBuffer` before the catch, it starts at the catch. Once started it
-  frees the feet; a later pick-up is dead. Bots and the teammate press the same button before they drive; the online
-  friend's Circle is sent like the other buttons. Off (or rules off, as in Free play) the stick starts the dribble from
-  a catch, and `autoDribble` still decides whether it does.
+  the first foot down is the pivot, the second stops you. **Movement starts the dribble** (CJ, 15 Dec): a push of the left
+  stick past `catchDribbleStick` (0.5) starts it at once, in that direction, with the first dribble before the pivot foot lifts
+  (legal), and so does R2 held with any move; the dribble starts at the catch on the run and carries on at speed. A lighter
+  touch pivots (the free foot steps, the hips turn, the pivot foot stays). No button is needed; Circle (M) still works. A
+  stick pushed before the catch dribbles at the catch (the push is read every frame, `inputBuffer` covers Circle). Once the
+  dribble starts it frees the feet; a later pick-up is dead and only pivots. Bots drive with the stick, the online friend's
+  stick is sent like the rest. Off (or rules off, as in Free play) the stick starts the dribble from a catch, and
+  `autoDribble` (off: nothing starts it but Circle) decides whether it does.
 - **The gather.** A dribble picked up on the move gets two steps to stop, as in the rules. The stick still steers
   the first step, and the foot it lands on is the pivot foot. The second is the stopping step: the feet brake. The
   footfalls are the sim's own (a step every stride length of floor covered, `stepFootfall` in src/pivot.js), so which

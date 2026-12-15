@@ -66,7 +66,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | A finish (dunk, layup) has a gather before the take-off. | `docs/review-lessons.md` Dunk, layup row; PR 237 |
 | A dunk's hand goes up over the head first, then over the rim; the ball is not steered along the rim. "At the peak or slightly after" is intent, not a threshold. [CJ] | `docs/review-lessons.md` Dunk row; PR 233; project instructions 15 Dec |
 | The jump shot is driven by CMU motion capture; every deviation from the capture is a listed correction; every primary jump shot uses `P.shootHand`. | `docs/mocap-pipeline.md`; PR 224, 252 |
-| Circle starts a dribble on a caught ball; the stick and R2 alone never do. | `docs/rules.md` catching the ball; `docs/review-lessons.md` Pivot, catch row |
+| Movement starts the dribble always: on a caught ball a stick push (or R2 with a move) starts it, a light touch pivots, no button is ever needed. CJ, 15 Dec: "movement starts the dribble always. maybe make small movements rotate the pivot to keep the input in the game? but god no button to start dribbling is gross". After a pick-up the stick only pivots. | `docs/rules.md` catching the ball; T14 |
 
 ### Ratings and real limits
 
@@ -114,5 +114,6 @@ files in this repo (path, section), PR numbers, or issue numbers.
 |---|---|---|
 | Option B, rating relative to height (physical-limits first recommendation C, CJ's B direction) | Ratings absolute, height caps (Part B) | 14 Dec |
 | Stride gait as a gait option (PR 215) | Classic walk only (Part B) | 14 Dec |
+| Circle starts a dribble on a caught ball; the stick and R2 alone never do (PR 191) | Movement starts the dribble (Part B) | 15 Dec |
 | Watch Bots as a main menu entry | No entry; background game behind the menu (Part B) | 14 Dec |
 | Control, protect and move dribbles lower than the jog dribble | Normal height in every state (Part B) | 14 Dec |

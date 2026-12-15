@@ -35,8 +35,8 @@ let ctl = newCtl();
 const deadDribbleOn = () => rules.on && P.deadDribble;
 const deadBall = () => ctl.dead && ctl.state === 'held' && rules.on;
 // CAUGHT BALL (rules on, P.catchPivot): a catch, a rebound or a restart is a live ball in a triple threat. The same footwork
-// as a dead ball (the gather steps, the pivot foot, src/pivot.js) but the handler may still start a dribble: with the dribble
-// button (Circle), while the pivot foot is still down. The stick alone only steps the free foot.
+// as a dead ball (the gather steps, the pivot foot, src/pivot.js) but the handler may still start a dribble: a push of the stick
+// past P.catchDribbleStick (or R2 with any move) does it, before the pivot foot lifts. A light touch only steps the free foot.
 const catchOn = () => rules.on && P.deadDribble && P.catchPivot;
 const caughtBall = () => ctl.caught && ctl.state === 'held' && rules.on;
 const footBound = () => (ctl.dead || ctl.caught) && ctl.state === 'held' && rules.on;   // the pivot rules apply (src/player.js, src/anim.js)
@@ -57,7 +57,7 @@ function setState(st, why) {
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
   // picked up from a dribble: dead. Any other way into held (a catch, a rebound, a restart) is a live ball again.
   ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.caught = st === 'held' && ctl.state !== 'dribble' && catchOn(); ctl.pivot = null; ctl.gather = null;
-  if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. Dribble (Circle) before the pivot foot lifts, or pass, shoot or pivot');
+  if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. push the stick to dribble, a light touch pivots, or pass or shoot');
   if (ctl.dead) log('RULES', 'Dribble picked up (' + why + '): a dead ball, pass, shoot or pivot');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
   if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)
@@ -286,9 +286,12 @@ function stepBallControl(dt) {
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
   if (ctl.state === 'held') {
     springTo(plAnchor(playerHoldAnchor(), p, pl.yaw), 30);
-    // a dead ball stays dead (the stick pivots); a caught ball dribbles only on the button, never from the stick alone
-    if (ctl.caught ? inp.dribble && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {
-      setState('dribble', ctl.caught ? 'dribble button, pivot foot still down' : 'started moving');
+    // a dead ball stays dead (the stick only pivots). A caught ball is live: a push of the stick past catchDribbleStick (or
+    // any move with R2 held) starts the dribble at once, first dribble before the pivot foot lifts; a lighter touch
+    // pivots. Circle still works but is never needed.
+    const push = Math.hypot(frameInput.x, frameInput.y), want = ctl.caught && P.autoDribble && (push >= P.catchDribbleStick || (moving && frameInput.sprint));
+    if (ctl.caught ? (want || inp.dribble) && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {
+      setState('dribble', ctl.caught ? (inp.dribble && !want ? 'dribble button, pivot foot still down' : 'stick pushed, pivot foot still down') : 'started moving');
       // carry the ball to the dribble hand, then push
       ctl.phase = 'hand'; ctl.t = 0;
     }
