@@ -1,0 +1,114 @@
+# Decisions
+
+CJ's current answer to each question. **Read this before asking CJ anything.** If the answer is here, don't ask. Technical
+choices, bug fixes and real-world accuracy are not questions for CJ.
+
+- **Part A:** questions waiting on CJ. Ask in chat where he sees them **and** record the question here at the same moment.
+- **Part B:** decisions that stand, one line each: his words (quoted where we have them) or the rule, the date, and the source.
+  A new answer **replaces** the old line; the old one moves to Part D with its date.
+- **Part C:** two written rules disagree; each points at the question that settles it.
+- **Part D:** archive of replaced answers.
+
+Marks: **[CJ]** CJ's own words or an explicit answer is in the source. **[inferred]** the source records the rule as the
+project's standing practice or as a default taken, not as a quoted answer from CJ; confirm when it comes up. Sources are
+files in this repo (path, section), PR numbers, or issue numbers.
+
+## Part A: waiting on CJ
+
+| # | Question | Asked | Notes |
+|---|---|---|---|
+| A1 | Crossover catch (T1 in `docs/TASKS.md`): is the catching hand reaching toward the predicted catch point the design you want, with per-move catch anchors authored in `MOVES`? | 15 Dec | Issue #249 says the fix is a design change, so CJ decides. Not blocking. |
+| A2 | Strength ceiling by weight: flatten the weight term to `weight^0.67`, or keep the formula until a better source exists? | 14 Dec | `docs/physical-limits.md` section 5 item 5, "Not decided". |
+| A3 | Footwork / IQ build order: re-split the IQ traits first (recommended)? | 14 Dec | `docs/iq-spec.md` open questions: build order still open. |
+| A4 | Does basketball IQ cost rating budget points? Rating budget for opponent builds? | 14 Dec | Issues #101, #121 (ponder). |
+| A5 | Menu spec open questions Q2 to Q5, Q7 to Q9 (1v1 plus passing teammate, per-slot builds, Skip possessions, online panel vs lobby, second controller, game over, background game stats). | 14 Dec | `docs/menu-spec.md` section 12. Q1 and Q6 are answered (below). |
+| A6 | Bot learning: where does training run (Node on a laptop CPU, or in a browser tab)? | 13 Dec | `docs/ai-architecture.md` open questions. |
+
+## Part B: current decisions
+
+### How we work
+
+| Decision | Source |
+|---|---|
+| Every thread reads `CLAUDE.md`, this file and the spec for its area first, and builds to the whole picture, not only the brief. [CJ] | Project instructions, 14 Dec |
+| When a change alters how the game works, update `CLAUDE.md` and the relevant spec in the same PR; keep `CLAUDE.md` short. [CJ] | Project instructions, 14 Dec; `CLAUDE.md` working rules |
+| Work starts from a written task with Why, Spec and numbered, checkable Pass lines, labelled Blocking or Backlog; the builder never edits Spec or Pass lines after work starts. Adopted from the LeagueZ playbook. [CJ] | CJ 15 Dec ("go for it"); `docs/TASKS.md` |
+| A separate checker (fresh context, no stake in the design) checks each pass line from raw evidence before gameplay, physics, AI or animation work merges, and writes Done or Not done per line. [CJ] | Project instructions, 15 Dec; `docs/TASKS.md` |
+| Pass lines are judged against real-world reference, never tuned to. [CJ] | Project instructions, 15 Dec |
+| Fix the real thing, not the check: no clamps, thresholds, timers or steering to pass a check; every final report says whether the fix is the root cause or a workaround, and why. [CJ] | Project instructions, 15 Dec; `docs/review-lessons.md` dunk row (PR 231 reverted) |
+| CJ's games decide: before he tests, the report says what he should expect to see; a mismatch means the theory was wrong, and is recorded. [CJ] | Project instructions, 15 Dec |
+| CJ's descriptions ("dunk at the peak or slightly after", "straight legs") are direction and intent, not literal specs or checks, unless he is clearly stating an objective rule. [CJ] | Project instructions, 15 Dec; `docs/review-lessons.md` dunk row |
+| Animation and movement changes are verified in live games (builds, hands, approach angles, transitions in and out), not only in the animation viewer; the checker looks for anything obviously wrong. [CJ] | Project instructions, 15 Dec; `docs/review-lessons.md` jump shot live row |
+| Numbers over pictures: a check that needs a person to look at a frame is a last resort. [CJ] | `docs/review-lessons.md` header, 14 Dec ("from the freeze frames I couldn't tell a whole lot except the very obvious"); `docs/tooling-review.md` item 2 dropped |
+| Standing permission to merge your own PR once required checks pass (and, for gameplay, physics, AI, animation, the checker's verdict is Done); no need to ask CJ. Then republish the play link from up-to-date main. [CJ] | Project instructions, 14 and 15 Dec; `CLAUDE.md` |
+| Testing tiers. UI, menus, HUD, layout, text, colours, settings: `npm run check` plus at most one quick pass of the changed screen, no bot sims, no checker, no two-tab online test; merge and let CJ test. Gameplay, physics, AI: full regression sims (`npm run check`, `npm run sim:test`). Networking: also `npm run check:online`. Docs only: no sims or tests. [CJ] | Project instructions, 14 Dec; `CLAUDE.md` Testing |
+| Fable is off (usage limits). Threads start on Sonnet 5.5 (`claude-sonnet-5-5`), including hard work; prefer a fresh thread for a new topic over reopening a long one. [CJ] | Project instructions, 14 Dec |
+| Glitches you cannot reproduce: ask CJ for a bug log (touchpad click, L3 + R3 or N; Export bug log or Shift+N); do not ship a guessed fix without one. If the log lacks what you need, add a column. | `docs/bug-log.md` header; `CLAUDE.md` working rules |
+| Every backlog item, ponder and follow-up is a GitHub issue with a status label; the PR that finishes it says `Closes #N`. | `CONTRIBUTING.md`; issue #82 |
+| Every CJ rejection gets a row in `docs/review-lessons.md` with a measurable rule and the check that enforces it. [inferred: standing practice, written 14 Dec] | `docs/review-lessons.md`; `docs/tooling-review.md` item 1 (built) |
+| Play link: https://zexau.github.io/ZBall/ (GitHub Pages, deploys from main) is the main one; the claude.ai link is secondary and cannot do online. [CJ] | `CLAUDE.md` header |
+
+### Design and feel
+
+| Decision | Source |
+|---|---|
+| Design principles hold: outcomes predictable, the ball is lost only through another player's action, shot drift capped by direction, meter green depends on hold time only, every feel value a slider, inputs respected. | `docs/design-principles.md` ("standing decisions from the game's director") |
+| Inputs are respected: prefer visible counters (position, reach, timing) to hidden probability overrides; assists bend an input a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0. | `docs/design-principles.md` principle 9; `CLAUDE.md` |
+| Bots go through the shot meter: a bot's shot is graded from a hold time with an error drawn from its rating, no direct make chance. [CJ] | `docs/ai-architecture.md` Decided, 13 Dec |
+| Learning is limited but outliers are possible: ratings limit what works, an IQ rating limits how refined decisions are, archetypes are soft bounds that cost fitness. [CJ] | `docs/ai-architecture.md` Decided, 13 Dec |
+| Classic walk is the only gait in play; the stride gait (PR 215) is shelved and has no UI. [CJ] | `docs/movement-animation.md` (14 Dec); PR 234 |
+| Dribble at normal height in every state (`controlDribbleHeight` 0.9, `protectHeight` 0.9, `moveLow` 0.75 m, about 0.46 H at 1.9 m, scaled with the body); a lower guarded or protect dribble with its own stance is parked. [CJ] | `docs/movement-animation.md` "Dribble height per state", 14 Dec |
+| Dribble hand scales with height and keeps the elbow bent (apex 0.42 to 0.56 H, palm on ball at contact). | `docs/review-lessons.md` Dribble row; PR 236 |
+| A finish (dunk, layup) has a gather before the take-off. | `docs/review-lessons.md` Dunk, layup row; PR 237 |
+| A dunk's hand goes up over the head first, then over the rim; the ball is not steered along the rim. "At the peak or slightly after" is intent, not a threshold. [CJ] | `docs/review-lessons.md` Dunk row; PR 233; project instructions 15 Dec |
+| The jump shot is driven by CMU motion capture; every deviation from the capture is a listed correction; every primary jump shot uses `P.shootHand`. | `docs/mocap-pipeline.md`; PR 224, 252 |
+| Circle starts a dribble on a caught ball; the stick and R2 alone never do. | `docs/rules.md` catching the ball; `docs/review-lessons.md` Pivot, catch row |
+
+### Ratings and real limits
+
+| Decision | Source |
+|---|---|
+| Ratings stay absolute and mean the same at every height; height only caps how high each rating can go. Scaling a rating to height "just confuses the system". [CJ] | `docs/physical-limits.md` 4a, 14 Dec; PR 254 |
+| 99 must be reachable by the best-suited body ("What else would 99 be if no one could reach it."); scales restretched so 99 equals the best any height allows, Balanced stays at 75. [CJ] | `docs/physical-limits.md` 4a, 14 Dec (CJ's 15 Dec confirmation per the task brief); PR 255, 256 |
+| The player sees ratings only; an optional advanced view (off by default) shows the real statistics, ceiling and can-dunk line. Not built yet (T3). [CJ] | `docs/physical-limits.md` 4a, 14 Dec |
+| A build's overall is the sum of rating prices against a soft cap of 99; presets Balanced, Sharpshooter, Slasher, Big, Unicorn (over the cap on purpose, a labelled special). | `docs/rating-budget.md`; `docs/physical-limits.md` section 5 item 3 [inferred: preset detail is a default taken] |
+| Free play and the tuning panel stay raw, with a Real limits indicator planned. [inferred: default taken, section 5 item 4] | `docs/physical-limits.md` section 5 |
+
+### Bots and IQ
+
+| Decision | Source |
+|---|---|
+| Split basketball IQ into as many components as possible without muddying the data; split offence and defence read lag; Footwork is last ("not important"); Difficulty stays one slider (`oppIQ`) and per-component control lives in the tuning panel and sim. [CJ] | `docs/iq-spec.md`, 14 Dec |
+| Bots' default player is Balanced, level is IQ only; five levels are enough for now. [CJ] | `docs/menu-spec-play.md` section 10, 14 Dec |
+
+### Menus and modes
+
+| Decision | Source |
+|---|---|
+| `docs/menu-spec.md` and `docs/menu-spec-play.md` are the approved source of truth for every menu; the spec wins over `CLAUDE.md` where they differ; a menu PR updates the spec or says "no spec change". [CJ] | `CLAUDE.md`; `docs/menu-spec.md`, approved 14 Dec |
+| Menus are plain: no hotkey hint bar, no Back row, no repeated header, no helper text; Circle/Esc always goes back; mobile does not drive menu design until virtual buttons exist. [CJ] | `docs/menu-spec.md` M10, 14 Dec |
+| There is no Watch Bots menu entry. A bot game plays behind the main menu; Select, Tab or click on "Select to view game in progress" steps in; watch settings live in the watch pause menu only. [CJ] | `docs/menu-spec.md` change log, 14 Dec (later) |
+| Main menu order is fixed: Play, Multiplayer, My Player, Stats, Settings, Tools, then the greyed in-progress line; default focus Play. | `docs/menu-spec.md` 7.0 |
+| Play is "the quickest and simplest way to start a game"; offline only, never offers a friend; Quick Game and Practice; Practice goes straight in with all options in the pause menu; a "Play again" row starts the last valid setup. [CJ; items 5 to 7 adopted by default] | `docs/menu-spec-play.md` section 10, 14 Dec |
+| Level toggle in place with L1/R1; every human starts in the centre and can seat on either side; local multiplayer on one PC is parked. [CJ] | `docs/menu-spec-play.md` section 10, 14 Dec |
+| Q1 answered: neither one page nor four steps; the Play flow follows `menu-spec-play.md`. [CJ] | `docs/menu-spec.md` Q1 |
+| Online pause: the host's pause pauses everyone; guests browse their menu; a 2-second countdown on unpause. [CJ] | `docs/menu-spec.md` 7.11, 14 Dec |
+| My Player is a gallery of players side by side, outside Play; name-list view for long rosters is backlog. [CJ] | `docs/menu-spec-players.md`, 14 Dec |
+| Guest lockout: a guest has no tuning panel, game menu, mouse throws or admin keys; only the host changes settings. Online options exist only in multiplayer. | `CLAUDE.md` modes |
+| CJ plays mostly on PC with a controller (PlayStation pad names; keyboard keys are admin and test tools), sometimes on mobile. [CJ] | `CLAUDE.md` header |
+
+## Part C: where two written rules disagree
+
+| Rules | Settled by |
+|---|---|
+| Testing tiers say UI changes skip the checker, but the animation review gate (15 Dec) says animation changes need live-game verification and a checker. | Animation changes follow the gate; only pure UI, text and menu changes use the quick tier. Confirm if a case straddles both. |
+| `docs/physical-limits.md` section 5 still says "review when CJ is back" over defaults that 4a already decided. | 4a (CJ, 14 Dec) wins; section 5 item 5 and 6 are open (A2, T3). |
+
+## Part D: archive (replaced answers)
+
+| Old answer | Replaced by | Date |
+|---|---|---|
+| Option B, rating relative to height (physical-limits first recommendation C, CJ's B direction) | Ratings absolute, height caps (Part B) | 14 Dec |
+| Stride gait as a gait option (PR 215) | Classic walk only (Part B) | 14 Dec |
+| Watch Bots as a main menu entry | No entry; background game behind the menu (Part B) | 14 Dec |
+| Control, protect and move dribbles lower than the jog dribble | Normal height in every state (Part B) | 14 Dec |
