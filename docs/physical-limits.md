@@ -1,6 +1,6 @@
 # Physical limits by height (proposal, for CJ to approve)
 
-Status: **direction chosen by CJ (14 Dec, section 4a). Built (#238, first step): the speed and vertical restretch, the height ceilings for both, `src/limits.js`, `npm run check:limits`. Not built: the advanced view, the Real limits indicator, quickness and strength ceilings, the re-price.** Issue: tied to #187 (tuning extremes). Numbers come from
+Status: **direction chosen by CJ (14 Dec, section 4a). Built (#238): the speed and vertical restretch and height ceilings, `src/limits.js`, `npm run check:limits`; and (T14, section 4b) the quickness and strength ceilings and the body formulas from research brief 4. Not built: the advanced view, the Real limits indicator, the re-price, fatigue.** Issue: tied to #187 (tuning extremes). Numbers come from
 `data/reference/physical-limits.json` (each with a source id in `sources.json`); every table below is printed by
 `node tools/physical-limits.js`, which reads that file and the presets in `src/menu.js` and `src/panel.js`, so a change to
 either shows up by re-running it. Anything I made up is marked **authored**.
@@ -221,11 +221,81 @@ the earlier recommendations in this document where they differ.
   under its ceiling). Slasher's speed (rating 91 at 7.8 m/s, accel 44) comes down to the 90 ceiling. Gameplay change for
   Slasher and for any stored build over a ceiling, so it needs the full regression sims.
 
+## 4b. Quickness and strength ceilings, and the body formulas (research brief 4, T14)
+
+Source: `research-briefs/brief-4-result.md` (the project files; it cites its own S1 to S48). Every number is in `data/reference/physical-limits.json`
+under `brief4`, one entry per ceiling, each with `source`, the brief's section and a mark; `src/limits.js` is generated from it and its header names the
+sections; `npm run check:limits` fails if an entry loses its source, section or mark or is missing from this list. Marks: **data** a measured value,
+**DS** read from a copy of the NBA.com table by a language model (unverified), **Est** the brief's own estimate.
+
+| Entry | What it gives | Brief section | Mark |
+|---|---|---|---|
+| `laneTypical` | typical drafted lane agility: 11.1 s to 1.86 m, 11.1 + 0.0015 (h - 186)^2 to 2.08 m, then +0.05 s per cm | 6 Lane agility | Est |
+| `laneBest` | the quickness ceiling: 9.97 s (modern record, Bone 2019) from 1.80 to 2.08 m, +0.08 s per cm above, eased to 10.2 s at 1.65 m | 6 Lane agility; S4 | data (record), Est (the slopes) |
+| `laneOutlier` | Brewer 2001, 9.65 s: deliberately above 99, not used | 1a | data |
+| `shuttleBest` | band bests 2.88 (1.75 m), 2.64 (1.95), 2.58 (2.05), 2.69 (2.15), 3.01 s (2.25). Recorded, not used for a ceiling (below) | 1b, 6 | data, one DS |
+| `reaction` | reaction time is not height dependent: **not capped** | 1c, 6 | Est |
+| `benchReps` | 60 strength = the typical 10 reps at 185 lb (84 kg), 99 = 26.5 reps; Epley 1RM = 84 x (1 + reps / 30) | 2a, 6 | data |
+| `benchCeiling` | best reps by height: 13 at 1.65 and 1.75 m, 21 at 1.85, 26.5 from 1.95 to 2.05, 19.5 at 2.15 and 2.25 m, straight lines between | 2a, 6 | Est (1.65 and 2.25 m: no data, held at the neighbour); DS (1.75, 1.85, 2.15 heights) |
+| `bmi` | mass = BMI x h^2, BMI 24.5 to 1.95 m, 25.3 at 2.05, 25.8 at 2.15, 26 at 2.25 | 2b, 6 | Est |
+| `wingspan` | W = h + 10.8 cm + 5.8 cm z, z clamped to -2.7 to 4.3 | 3b, 6; S16 | data (fit), Est (spread) |
+| `reach` | R = 0.656 h + 0.590 W + 8.47 cm, +-3 cm | 3b, 6; S18 | data |
+
+How the ceilings read (`ratingCeiling`, `src/ratings.js`):
+
+- **Quickness** is linear in lane time: 75 is the typical drafted time at 1.90 m (Balanced, 11.12 s) and 99 is 9.97 s, 0.048 s per point. The ceiling is
+  `75 + (11.12 - laneBest(h)) / 0.048`: 99 from 1.80 to 2.08 m, **87 at 2.15 m, 70 at 2.25 m**, 94 at 1.65 m. Accel per point is unchanged (38 + 1 per 2.4 points).
+- **Strength** is linear in the Epley one-rep max: 60 (average, Balanced) is 10 reps, 99 is 26.5. The ceiling is **99 from 1.95 to 2.05 m, 94 at 2.08 m,
+  82 at 2.15 m and above, 92 at 1.90 m, 86 at 1.85 m and 67 at 1.75 m and below**. The brief's "20 reps at 2.15 m" is 19.5 here, from the one measured 19 (Leonard).
+  Strength is the one rating a **guard-height body cannot max**: the record lifters were 1.95 to 2.05 m, and a 1.85 m best of 21 reps is a rating of 86. 99 stays reachable by a 1.95 to 2.05 m body.
+- **Weight on a height change** keeps the build: the weight is scaled by the typical mass at the new height over the typical mass at the old (`weightAtHeight`), which
+  is the old height-squared rule up to 1.95 m and a heavier build above it (BMI rises to 26). A stored build's weight is never touched.
+- **Wingspan and reach**: `limitWingspan` and `limitReach` are in `src/limits.js` for the advanced view and for the checks. The game keeps its own reach (0.5 h + 0.79 W):
+  at the presets it is 1 to 5 cm above the brief's regression (Balanced +1.5, Slasher +2, Big +3, Unicorn +5), inside the regression's own 3 cm residual plus the 4 cm the brief's two reach fits
+  disagree by, and it is nearer the one tall record the brief names (Fall: game 310 cm, regression 304.5, measured 311). Changing it would move every block and rebound for no gain, so it stays.
+- **Shuttle** is recorded but does not cap. Only the 1.75 and 2.25 m bands have more than one or two players, and the 2.58 s record (a 2.05 m player, unofficial) would
+  put every guard at about 85 of 99, against the standing decision that 99 is reachable by a guard in lane agility. The lane curve is the brief's own ceiling (its section 6).
+- **Reaction time** is not capped by height (brief 1c: no study measures it against height; skill moves it far more).
+
+**Unverified inputs (used as given).** DS: Burrell's 21 reps and 187 cm (1.85 m bench best), Robinson, Barrett and Thomas's 13 (1.75 m), Leonard's 19 at 213 cm (2.15 m),
+Graham's and Duncan's heights (26 reps at 1.95 and 2.05 m), Lucas's 10.44 (not used). Est: every typical curve, the lane slopes above 2.08 m and below 1.80 m, the bench
+ceiling at 1.65 and 2.25 m (held), the BMI curve, the wingspan spread. Keep's 27 reps has no verified height; 26.5 is half a rep over the verified 26. Brewer's 9.65 is hand-timed
+early-2000s and 0.32 s clear of anyone since. **Brief errors found:** its check line "Tacko Fall gives 309 cm" is not what its formula gives (0.656 x 226.7 + 0.590 x 249.6 + 8.47 = 304.5 cm, 6.5 cm under
+the measured 311); the check keeps the formula, not the line. Its 2.15 m lane ceiling is "about 10.6 s"; the formula it states gives 10.53.
+
+**What the game's own lane drill says (`node tools/lane-drill.js`).** The combine drill played with the game's movement rules takes 13.4 s at Balanced (the real typical is 11.1 s) and quickness
+barely moves it: accel 30 to 48 (rating 56 to 99) changes the time by only 0.34 s, where top speed 7.0 to 7.76 m/s changes it by 1.1 s. Cause: from a jog the game builds speed at `sprintAccel` (9 m/s^2) and
+the slides and backpedals run at the jog speed, so accel only decides the first metre of each leg. So the quickness rating's lane time is **a face, defined by the anchor (Balanced 75 = typical, 99 = the record), not
+something the sim reproduces**; the ceilings by height hold because they are on the rating. Making quickness move the game as much as the real drill does is a gameplay change (issue filed), not part of this task.
+
+**Presets, before and after** (rating / the ceiling at that height; "cap" marks a rating over its ceiling; nothing else in the table changed):
+
+| Build | Height | Speed | Vertical | Quickness | Strength |
+|---|---|---|---|---|---|
+| Balanced | 1.90 | 75 / 99 | 75 / 99 | 75 / 99 | 60 / 92 |
+| Sharpshooter | 1.93 | 69 / 99 | 70 / 99 | 75 / 99 | 45 / 96 |
+| Slasher | 1.96 | 97 / 98 | 85 / 98 | 89 / 99 | 65 / 99 |
+| Big | 2.08 | 50 / 90 | 67 / 95 | 56 / 99 | 85 / 94 |
+| Unicorn (special) | 2.21 | 84 (cap 81, from #256) / 81 | 85 / 91 | 75 / 77 | 70 / 82 |
+| Defender: small guard | 1.85 | n/a | n/a | n/a | 50 / 86 |
+| Defender: average wing | 1.98 | n/a | n/a | n/a | 60 / 99 |
+| Defender: big | 2.11 | n/a | n/a | n/a | 80 / 89 |
+| Defender: elite rim protector | 2.16 | n/a | n/a | n/a | **85 (cap 82) before, 82 now** / 82 |
+
+Only the elite rim protector defender changed: strength 85 to 82, because a 2.16 m body's best bench is 19.5 reps. Balanced is 75 in speed, vertical and quickness and 60 in strength, as before.
+
+**Fatigue: future task, not built.** From brief 4 section 4 and 6 (sources S38 to S48). Fatigue should mainly cut how often and how long players run hard, not their single best effort:
+- high-speed running falls 10 to 25% from Q1 to Q4 at full minutes (elite U19: high-intensity share of live time 17.6, 16.5, 16.7, 13.6%, about -22%; peak one-minute high-speed running -21%; distance per playing minute about -13%);
+- per-effort caps at end-of-game fatigue: sprint speed about -2 to -3%, vertical 0 to -2%; repeated hard efforts without rest (dense 1v1) can take vertical down 6 to 12%, recovering to about -3% within 15 minutes (pros after repeated sprints 43.2 to 37.6 cm; recreational -5.8% at 2 min, -3.4% at 15);
+- centres start lower (high-intensity share 15 to 16% of live time against 18 to 19% for guards) and lose a similar share;
+- real games move jump height 0 to -2% (pros pre and post game: no significant change; 3x3 tournament 44.4 to 43.5 cm), so an in-game vertical drop must be small; no NBA quarter-by-quarter speed data exists (these are junior, semi-pro and lab numbers);
+- one NBA study found in-game exertion explained under 1% of performance variation, so any fatigue slider should default small.
+
 ## 5. Questions, with defaults taken (review when CJ is back)
 
 1. **Cap rule**: the all-time record moved along the height trend (section 2). *Default taken.* Alternative: mean + 3 sd.
 2. **Restretch the scales so 99 is reachable** for speed and vertical (the 99 principle above). *Decided by CJ.* Quickness
-   and strength wait on data.
+   and strength: built in section 4b (T14).
 3. **Presets**: Slasher moves inside its ceiling (speed 7.8 to 7.7 m/s at quickness 44; regular jump at or under the record).
    Unicorn stays a labelled special. *Default taken.*
 4. **Free play and the tuning panel** stay raw, with a "Real limits" indicator that turns red outside the envelope. The

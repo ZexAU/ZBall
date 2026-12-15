@@ -35,8 +35,8 @@ let ctl = newCtl();
 const deadDribbleOn = () => rules.on && P.deadDribble;
 const deadBall = () => ctl.dead && ctl.state === 'held' && rules.on;
 // CAUGHT BALL (rules on, P.catchPivot): a catch, a rebound or a restart is a live ball in a triple threat. The same footwork
-// as a dead ball (the gather steps, the pivot foot, src/pivot.js) but the handler may still start a dribble: with the dribble
-// button (Circle), while the pivot foot is still down. The stick alone only steps the free foot.
+// as a dead ball (the gather steps, the pivot foot, src/pivot.js) but the handler may still start a dribble: a push of the stick
+// past P.catchDribbleStick (or R2 with any move) does it, before the pivot foot lifts. A light touch only steps the free foot.
 const catchOn = () => rules.on && P.deadDribble && P.catchPivot;
 const caughtBall = () => ctl.caught && ctl.state === 'held' && rules.on;
 const footBound = () => (ctl.dead || ctl.caught) && ctl.state === 'held' && rules.on;   // the pivot rules apply (src/player.js, src/anim.js)
@@ -57,7 +57,7 @@ function setState(st, why) {
   if (st === 'free') setLoose(SOURCE_NAMES[why] || 'Loose ball');
   // picked up from a dribble: dead. Any other way into held (a catch, a rebound, a restart) is a live ball again.
   ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.caught = st === 'held' && ctl.state !== 'dribble' && catchOn(); ctl.pivot = null; ctl.gather = null;
-  if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. Dribble (Circle) before the pivot foot lifts, or pass, shoot or pivot');
+  if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. push the stick to dribble, a light touch pivots, or pass or shoot');
   if (ctl.dead) log('RULES', 'Dribble picked up (' + why + '): a dead ball, pass, shoot or pivot');
   ctl.state = st; ctl.t = 0; ctl.pending = null;
   if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)
@@ -144,6 +144,7 @@ function playerHandPos(pp, yaw, bp) {
 // until the ball is RECV_LEAD from its catch point (the same flight estimate as the guided catch, stepBallControl), then goes to the catch palm point.
 // ctl.recv.p is that hand; the skeleton draws it (drawSkeletons).
 const PALM_OUT = 0.14, PALM_UP = 0.105, RECV_LEAD = 0.19;   // m out and up from the ball centre to the palm at the catch (0.175 m away on paper; about 0.16 m drawn, the arm bends a little, 37 degrees above the horizontal): BallPlay-M 0.15 to 0.18 m, -16 to -58 degrees
+const CATCH_BELOW = 0.04;   // the ball is caught when its centre is this far under the catch height (stepBallControl: b.y >= hand.y - 0.04)
 function catchTime(hy) {                                         // seconds until the pushed ball rises to height hy
   const g = P.gravity, e = Math.max(0.2, P.restitution), r = P.ballRadius, b = ballBody.translation(), v = ballBody.linvel(), rise = Math.max(0.05, hy - r);
   if (!(ctl.bounced || (v.y > 0 && b.y - r < 0.25))) { const vimp = Math.sqrt(Math.max(0, v.y * v.y + 2 * g * Math.max(0, b.y - r))), vu = e * vimp; return (vimp + v.y) / g + (vu - Math.sqrt(Math.max(0, vu * vu - 2 * g * rise))) / g; }
@@ -153,12 +154,11 @@ function catchTime(hy) {                                         // seconds unti
 function recvHand(pp, yaw, m) {
   const M = MOVES[m.type], hand = -m.from, a = M.catch(m.from), s = plScale(), fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
   const H = P.plHeight, k = skelBuild(H, P.plWingspan), sy = pp.y - PLFEET + REACH_SHOULDER_Y * H, side = REACH_SHOULDER_W * H * hand + 0.03 * H / 1.77 * hand, back = -0.04 * H / 1.77;
-  let tgt = { x: pp.x + rx * side + fx * back, y: sy - (k.upper + k.fore + k.hand * 0.5) * 0.97, z: pp.z + rz * side + fz * back }, rate = 14;   // hanging by the hip, 0.03 m out of its shoulder and 0.04 m behind it (BallPlay-M: the arm hangs straight down, 0 to 0.15 out, scaled by height)
+  let tgt = { x: pp.x + rx * side + fx * back, y: sy - (k.upper + k.fore + k.hand * 0.5) * 0.97, z: pp.z + rz * side + fz * back }, rate = 6;   // hanging by the hip, 0.03 m out of its shoulder and 0.04 m behind it (BallPlay-M: the arm hangs straight down, 0 to 0.15 out, scaled by height)
   if (m.phase === 'cross') {
     const hy = pp.y - PLFEET + a.up * s, u = Math.max(0, Math.min(1, 1 - catchTime(hy) / RECV_LEAD));
     if (u > 0) {                                                // the ball is on its way up to the catch: out to meet it, palm on its upper outer side, arriving as it does
-      const c = { x: pp.x + (rx * a.side + fx * a.fwd) * s + rx * hand * PALM_OUT, y: hy + PALM_UP, z: pp.z + (rz * a.side + fz * a.fwd) * s + rz * hand * PALM_OUT }, e = u * u * (3 - 2 * u);
-      armCap(c, pp, yaw, hand);
+      const c = { x: pp.x + (rx * a.side + fx * a.fwd) * s + rx * hand * PALM_OUT, y: hy - CATCH_BELOW + PALM_UP, z: pp.z + (rz * a.side + fz * a.fwd) * s + rz * hand * PALM_OUT }, e = u * u * (3 - 2 * u);
       tgt = { x: tgt.x + (c.x - tgt.x) * e, y: tgt.y + (c.y - tgt.y) * e, z: tgt.z + (c.z - tgt.z) * e }; rate = 40;
     }
   }
@@ -286,9 +286,12 @@ function stepBallControl(dt) {
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
   if (ctl.state === 'held') {
     springTo(plAnchor(playerHoldAnchor(), p, pl.yaw), 30);
-    // a dead ball stays dead (the stick pivots); a caught ball dribbles only on the button, never from the stick alone
-    if (ctl.caught ? inp.dribble && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {
-      setState('dribble', ctl.caught ? 'dribble button, pivot foot still down' : 'started moving');
+    // a dead ball stays dead (the stick only pivots). A caught ball is live: a push of the stick past catchDribbleStick (or
+    // any move with R2 held) starts the dribble at once, first dribble before the pivot foot lifts; a lighter touch
+    // pivots. Circle still works but is never needed.
+    const push = Math.hypot(frameInput.x, frameInput.y), want = ctl.caught && P.autoDribble && (push >= P.catchDribbleStick || (moving && frameInput.sprint));
+    if (ctl.caught ? (want || inp.dribble) && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {
+      setState('dribble', ctl.caught ? (inp.dribble && !want ? 'dribble button, pivot foot still down' : 'stick pushed, pivot foot still down') : 'started moving');
       // carry the ball to the dribble hand, then push
       ctl.phase = 'hand'; ctl.t = 0;
     }

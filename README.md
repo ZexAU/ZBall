@@ -49,12 +49,12 @@ admin and test tools only.
 | R2 (hold) | Sprint: a speed dribble with the ball pushed further out in front |
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower. Near the rim, backed in to the defender, it is a post-up: back them down (weight and strength decide) |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
-| R2 + right stick near the rim | Dunk (always a dunk attempt, whatever your reach) |
+| R2 + right stick near the rim | Dunk, if your body can dunk from there (where you take off comes from your reach, vertical and speed); otherwise a layup or a jump shot |
 | Right stick near the rim, driving, no R2 | Layup |
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
 | L1 / R1 | Bounce pass / lob |
 | Cross | Jump (gathers the ball) |
-| Circle | Start a dribble from a catch (rules on): a caught ball has a pivot foot, so the stick only steps until you dribble. Free play: the stick dribbles as before |
+| Circle | Optional: starts a dribble from a catch (rules on). Pushing the stick does it too: a caught ball has a pivot foot, a push (or R2 with a move) dribbles, a light touch pivots |
 
 | Off ball | |
 |---|---|
@@ -95,7 +95,7 @@ place for raw sliders.
 **Ratings and the build budget** (`src/ratings.js`, issue #96). Every rating is 0 to 99, 75 is competent. They are
 grouped into Shooting (three-pointers, mid-range, free throws), Finishing (close shots and layups, dunking),
 Playmaking (ball handling), Defence (block) and Physicals (Body: height and wingspan in metres; Athleticism: speed,
-quickness and vertical, each a 0-99 face on sprint and jog speed, acceleration and take-off speed). **Real limits** (`src/limits.js`, `docs/physical-limits.md`): 99 speed is the fastest anyone has been timed (a guard, 7.76 m/s) and 99 vertical the best ever tested; a rating means the same at every height, but height caps how high speed and vertical can go (speed 99 at 1.90 m, 79 at 2.25 m), and the menu will not go above your ceiling. A build's
+quickness and vertical, each a 0-99 face on sprint and jog speed, acceleration and take-off speed). **Real limits** (`src/limits.js`, `docs/physical-limits.md`): 99 speed is the fastest anyone has been timed (a guard, 7.76 m/s) and 99 vertical the best ever tested; a rating means the same at every height, but height caps how high speed, vertical, quickness and strength can go (speed 99 at 1.90 m, 78 at 2.25 m; quickness 99 at 1.9 m, 70 at 2.25 m; strength 99 only at 1.95 to 2.05 m, 82 at 2.15 m and above, 67 at 1.75 m and below), and the menu will not go above your ceiling. A build's
 **overall** is what its ratings cost: each costs `weight x ((rating - costFreeBelow) / (99 - costFreeBelow)) ^
 costCurve`, so the first 25 points are free and every point costs more than the one before. The weights are what each
 rating is worth in play, measured by `node tools/rating-value.js` (points per possession and margin per possession
@@ -354,12 +354,13 @@ defence folder; the log tag is `PDEF`.
 Every number is a slider in the Dunks and layups folder (and your dunk rating in Shot stats and the game menu). The log
 tag is `FINISH`; the contest is logged under `DEFEND` as for shots.
 
-- **Your input decides, never the game.** Within `dunkRange` (3 m) of the rim, R2 + the shot stick is a dunk attempt.
+- **Your input decides, never the game.** R2 + the shot stick is a dunk attempt once the far edge of your take-off window (below) is a short run-in away (`finRunIn`, 0.3 s at your speed, plus the gather). A player who cannot dunk from where they are (no window at all, or not from this far out) gets what the stick gives without R2: a layup driving in, a jump shot otherwise (CJ, 15 Dec, T28). Defenders never count in that choice. `node tools/dunk-choice-check.js` checks it over 90 bodies, with and without a defender at the rim.
   Within `layupRange` (2.8 m), the shot stick without R2 while moving toward the rim at `layupMinClosing` (1 m/s) or more
   is a layup. Anything else is a jump shot as before. A dunk short on reach stays a dunk: it goes in less often and misses
   look like it. `dunkLayupBand` (0, off) turns a dunk short by less than that into a layup, if that is ever wanted.
 - **The gather (`finGather`, on).** A finish does not jump from the run: the shot stick starts two steps first. The ball is secured in both hands (a dribble is picked up), the hips sink, the plant step takes `finGatherBrake` (30%) of the speed off, then the take-off. A finish pressed further out runs in to its take-off spot first, so the take-off is where the body can reach the rim. `dunkRange` and `layupRange` count where you take off (the gather covers about 1.5 m of a sprint), and the run-up lift reads the speed going into the plant. Sources and the authored shares: `data/reference/dunk-approach.json`. The penultimate stride is not drawn longer (it broke the gait's foot lock); that is an open follow-up.
-- **Take-off.** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
+- **Dunk take-off window (T13, `docs/dunk-design.md`).** A dunk jumps only as high as it needs from where it leaves the floor. From your reach (height, wingspan, the arm envelope), your full dunk jump and the speed the plant leaves you, `dunkWindow` solves the window: the near edge is the least jump (the top of the jump is the dunk); the far edge is the full jump, which peaks before the rim and puts the ball down onto it on the way down (timed with `fallMultiplier`). Coming in from outside you run in to the far edge and leave there with your momentum: a 2.21 m, 2.43 m wingspan big leaves about 3.7 m out, a 1.85 m guard about 2.5 m. Pressed inside the window you leave from there with the jump that spot needs. `node tools/dunk-window-check.js` (in `npm run check`) sweeps 90 bodies; `npm run sheet:dunkwindow` draws four.
+- **Take-off (layups, and a dunk with no window).** The jump is your regular jump times `dunkJumpScale` (0.65) or `layupJumpScale` (0.55), plus up to
   `dunkRunLift` (0.2 m) from a full sprint, counting only speed toward the rim (half on layups). The body carries toward the
   rim so it is `dunkStandoff` (0.45 m; further out for a jumper whose head comes up level with the rim, so the head passes in front of it, `finishStandoff`) or `layupStandoff` (0.9 m) from it at the top, at up to `finishDriftMax` and no faster
   than your run allows (`finishStandCarry` from a standstill). Finishes are not under the jump-shot drift caps.

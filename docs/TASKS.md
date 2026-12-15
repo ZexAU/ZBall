@@ -143,6 +143,35 @@ Results (builder):
 Verdict (checker, fresh context, head 2dc557b): 1 Done (dribble-scale-check identical to main, passes). 2 Done (pin gone; palm x/z and ball share `ANCHORS.dribbleSettle`; caveat: palm height reads the ball and PALM_OUT/PALM_UP are fitted constants, so a prescribed ball-relative offset). 3 Done (60 of 60: 16 to 17 cm, -40 to -44 degrees, no intersection; check reacts to PALM_OUT and RECV_LEAD; spread is small, so the result is close-fitted to the window). 4 Done (hang 57 to 86 cm below shoulder; lead 50 to 67 ms, quantised to 3 frames; hang test loose). 5 Done on the letter, flagged: `stepMax` 0.07 to 0.085 was changed by the builder after the fact and the 5.1 m/s source is the ball leaving the pushing hand, not a receiving palm; treat as open until sourced. 6 Done with a wording caveat: "ball and hand share a scripted path" is fairer than "root cause". 7 Nothing blocks the merge. New: a 6.4 to 6.6 cm palm step in the catch frame (settle engaging); snapshot-check does not exercise crossovers; sims home steals 152 to 133 (60 games, likely noise).
 CJ's game: -
 
+## T1d: Measure the receiving palm's peak speed and set stepMax from it [Blocking for the dribble work]
+
+Why: coordinator, 15 Dec: "a check limit loosened by the builder is exactly what the rules forbid" (T1c moved `stepMax` 0.07 to 0.085 by hand; the checker flagged it).
+Spec: measure the receiving palm's peak speed in the BallPlay-M hand switches (the same clips as the brief) and set `stepMax` from that value per frame at the game's frame rate. If the measured value does not support 0.085 m, put the limit back to the measured value and fix the motion that exceeds it (the call-frame and catch-frame steps), not the check.
+Pass lines:
+1. Measured receiving palm peak speed, with clip IDs.
+2. stepMax derived from it, with the arithmetic shown.
+3. The dribble checks pass at that limit, with no other check changed.
+4. A fresh checker writes Done or Not done per line.
+Results (builder):
+1. Measured with `tools/mocap/ballplay-palm-speed.py` on the SkillMimic repo's BallPlay-M subset (60 fps; palm = mean of wrist, index1, middle1, pinky1; window 6 frames before the other hand's release to the first frame after the catch). 12 dribble hand switches, receiving palm's largest step per frame in the body frame: back/041_018pickle_pick2back_7 0.0304 0.0313 0.0338; legturn/043_018pickle_llegturn_35 0.0519 0.0385; lleg_style1/044_006pickle_lleg_2 0.0366 0.0295 0.0296; lleg_style2/045_017pickle_lleg_008 0.0344 0.0419 0.0333; turn/042_018pickle_rturnover_30 0.0279 m. Peak 0.0519 m per frame (3.11 m/s), mean 0.0349, median 0.0335; world frame peak 0.0545. (Excluded: turnhook and turnlayup, layups; rturn2lhand, the same clip as turn.)
+2. stepMax = 0.0519 m per 60 Hz frame at 1.77 m, written as 0.052 (data/reference/dribble-crossover-hand.json, with the 12 values); the check scales it by build height / 1.77: 5.1 cm at 1.75 m, 5.7 at 1.95 m, 6.3 at 2.15 m. 0.085 is not supported (the measured peak is 0.052), so the limit went back to the measurement and the motion was fixed.
+3. Motion that exceeded it (6.3 to 8.5 cm per frame): (a) the first frame after the catch: the approach target was arm-capped but the hand-phase target was not, and the approach aimed at the catch height while the ball is caught 4 cm under it; both now use one uncapped palm target at the ball's catch point (`CATCH_BELOW`); (b) the frame after the call while moving: the arm was yanked toward the hang at rate 14, now eased at rate 6. After: max step 2 to 4 cm in all 60 live crossovers (call frame 0 to 4 cm), contact 16 to 17 cm, palm angle -32 to -33 degrees, lead 67 ms, deepest hit 0. No check code changed (the diff vs main is src/handling.js, the reference JSON, docs and the new mocap script); `npm run check` exit 0 alone. Ball path unchanged (hand-only), so the baseline and sims stand.
+Verdict (checker, fresh context, head aff679a): 1 Done (own measurement reproduces 0.0519 m/frame body frame, 0.0545 world; loader checked by free fall 9.57 m/s2; window choice moves it 0.0455 to 0.0519; layups would give 0.0695 and are rightly excluded). 2 Done (stepMax 0.052, scaled by h/1.77: 5.1, 5.7, 6.3 cm). 3 Done (no check code changed; 60 of 60 pass, max step 2 to 4 cm; with the old motion the same check fails 60 of 60 at 6 to 9 cm; motion changes fix real causes). 4 Nothing blocks the merge. Noted: a committed .pyc (removed), a stale comment (fixed), and nothing now checks the approach target against arm length.
+CJ's game: -
+
+## T1e: The hand never reaches past its arm [Backlog]
+
+Why: T1c checker note, 15 Dec: with the arm cap gone from the approach target nothing checks the palm target against arm length. Coordinator, 15 Dec: an arm can't be longer than the arm; a physical fact, not a tuning value.
+Spec: a check that the shoulder-to-palm distance never exceeds the build's arm length (from the skeleton, scaled by height and wingspan) in any frame of the 60 live crossovers and of normal dribbling, for the drawn palm and for the point the hand is sent to. If anything exceeds it, fix the target that is out of reach, not the check.
+Pass lines:
+1. The check exists, is sensitive (fails when the arm is made shorter), and measures every frame of the run, both arms, drawn palm and target.
+2. 60 of 60 live crossovers (and the normal dribbling around them): no excess; the numbers are reported.
+3. No other check changed.
+4. A fresh checker writes Done or Not done per line.
+Results (builder): `tools/crossover-hand-check.js` now measures, every frame of each run (about 1 s of normal dribble, the crossover, 1.4 s after; standing and moving; both hands), both arms' shoulder-to-palm distance and the distance from the shoulder to the point the hand is sent to (`ctl.recv.p` and the marker), against `upper + fore + hand/2` from `skelBuild(height, wingspan)`; it fails over 1 mm. 60 of 60: the drawn palm and the target stay 3.8 to 8.0 cm inside the arm's length (never within 3.8 cm of fully straight), at 1.75, 1.95 and 2.15 m. Sensitivity: with the arm made 10 percent shorter the same check fails. No fix to a target was needed. Check code changed only in `tools/crossover-hand-check.js` (this check); `npm run check:crossover` passes.
+Verdict (checker, fresh context, head 2f1c114): 1 Done (arm length and shoulder match the IK chain; both arms, drawn palm and targets, every frame; fails with a 10 percent shorter arm and with a target pushed 0.10 m). 2 Done (60 of 60, 3.8 to 8.0 cm inside). 3 Done (diff is the check, TASKS, docs only; no src). 4 Nothing blocks the merge. Caveats: the shoulder is the drawn one after the shrug (up to 0.06 H), so the target test can hide a small excess and the drawn-palm test is nearly tautological; sprint, protect and guard stances are not played by this scenario (jog and stand dribble only).
+CJ's game: -
+
 ## T2: Tuning-extreme and odd-position rule bugs sweep
 Label: Backlog        Status: draft
 Issue: #187        Opened: 15 Dec 2026
@@ -252,7 +281,7 @@ Verdict: -
 CJ's game: -
 
 ## T7: Pivot foot blocks the dribble on a caught ball (waiting on CJ's next log)
-Label: Backlog        Status: draft (waiting on evidence)
+Label: Backlog        Status: superseded by T19 (the design that caused it is gone)
 Issue: file it if missing (`gameplay`, `backlog`); see `docs/review-lessons.md` Pivot, catch row and #167        Opened: 15 Dec 2026
 Why: CJ, 15 Dec: in 2v2 the person on the ball held the stick and R2 on a caught ball for seconds and never dribbled. The bug log
 could not say whether Circle was pressed. #244 added the log columns (`padBtn` dribble bit, `hCaught`, `hDead`, `hPivot`) and a
@@ -337,12 +366,71 @@ Results: -
 Verdict: -
 CJ's game: -
 
-## T13: Dunk take-off distance by reach and vertical
-Label: Backlog        Status: draft (no spec yet)        Owner: CJ, in a dedicated thread        Opened: 15 Dec 2026
-Issue: file it if missing (`gameplay`, `backlog`)
-Why: CJ, 15 Dec: "im testing a Wem B slasher, and the dunk issue is even more apparent. he can reach the ring from outside the restricted zone, yet he runs up next to the basket before he jumps. this likely needs a dedicated session too, to ensure my ideas are understood fully."
-Spec: none yet. CJ runs it himself so his ideas are understood fully.
-Pass lines: none yet.
+## T13: Dunk take-off window: jump only as high as the dunk needs, leave as early as you can
+Label: Backlog        Status: checked (line 3 Not done, follow-up T26)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Issue: #280
+Design: `docs/dunk-design.md` sections 1 and 2.
+Why: CJ, 15 Dec: "im testing a Wem B slasher, and the dunk issue is even more apparent. he can reach the ring from outside the restricted zone, yet he runs up next to the basket before he jumps." CJ, 15 Dec: "extremely tall players still walk right up to the basket before they initiate their dunk, so their arms end up a foot above the basket, then it comes straight down vertically ... they take off where their peak height is the point where they dunk, they dont jump 3 feet above it then slam down immediately." CJ, 15 Dec: "if you're coming in from outside, it needs to be the earliest point it possibly can. with momentum, michael jordan style."
+Spec (draft):
+- Replace the fixed dunk jump (`finishJumpH() * dunkJumpScale` + `dunkRunLift`) and the fixed run-in spot (`dunkStandoff` + 95% carry in `requestFinish`) with a solve: from the body (height, wingspan through `reach.js`, vertical from ratings and `limits.js`) and the closing speed, the take-off window (nearest: the least jump whose hand path reaches the dunk point; furthest: the full jump, dunking on the way down).
+- The take-off decision is made once, when the gather ends, from the real state. Holding the stick from outside the window takes off at the far edge; pushing it inside the window takes off from there. The run is never steered.
+- The jump height is the one whose hand path reaches the dunk point from the actual take-off spot (`dunkClear` over the rim).
+- No window: as today (layup band or no dunk).
+- When R2 + the shot stick reads as a dunk: when the window's far edge can be reached by the run-in before the gather (today's run-in, at most 1 s at the run's speed), replacing the fixed `dunkRange` gate for ground dunks (it stays for alley-oops). A build with no window keeps `dunkRange`.
+- The take-off must look continuous: CJ, 15 Dec: "we can approximate i'd say, shouldn't be too much of a concern as long as the take off looks right and not like you're hitting a wall or a sonic speed gate."
+- Must not change: the gather (except where it ends), layups, jump shots, vertical and speed ceilings.
+- The take-off distance is computed, not looked up (CJ, 15 Dec: "take off distances should just be our calculations right? speed with ball at time of take off, vertical and wingspan. should cleanly calculate max dunk distance"). The only inputs that need a cited source are the ones the calculation uses: how much of the run's speed a running jump keeps into the air through the plant (`data/reference/dunk-approach.json` or a new cited file).
+Pass lines (draft):
+1. Over a sweep of builds (1.80 to 2.25 m, wingspans to +0.25 m, vertical 40 to 99) and approach speeds, a dunk held from outside the window takes off within 0.15 m of the window's far edge as solved for that build and speed (log).
+2. Longer reach gives a further take-off at the same speed and vertical: monotonic over the sweep.
+3. The horizontal speed in the air after the plant is the cited share of the closing speed at take-off (source id in `data/reference/`), and the logged take-off distance equals the solved one (speed x time to the dunk point + standoff) within 0.05 m.
+4. The hand's highest point over the rim at the slam is no more than `dunkClear` + 0.15 m when the take-off is at the window's near edge; from the far edge the slam comes after the body's apex.
+5. No dunk from a spot where the hand path misses the dunk point (0 in the sweep).
+6. `npm run check`, `npm run check:dunk`, `npm run check:gather`, `npm run check:pose`, `npm run sim:test` pass; contact sheets attached.
+7. No wall, no speed gate: for dunks held from outside the window, the horizontal speed in the air is within 10% of the speed on the last step of the gather (over the sweep in line 1).
+Results (builder, 15 Dec):
+- Files: `src/finishing.js` (`dunkWindow`, `dunkWindowFor`, `dunkJump`, `dunkVertMax`, `dunkCarrySpeed`; `finishPlan` solves the dunk's jump from the window; `requestFinish` runs in to the far edge; `finishFor` reads a dunk by the window; `finishTimeline` falls with `fallMultiplier`), `src/tuning.js` + `src/panel.js` (`finRunIn` 0.3 s, `dunkRange` text), `src/animview.js` (entry `dunk-far`), `tools/dunk-window-check.js` (new, in `npm run check` and `check:dunk`), `tools/dunk-window-sheet.js` (`npm run sheet:dunkwindow`), `tools/baseline.txt` (regression baseline: the dunks take off from new spots).
+- Raw output: `node tools/dunk-window-check.js` (copy in `/mnt/project-files/dunk-window/window-check.txt`, every approach in `window-sweep.csv`): 270 approaches over 90 bodies, 124 running dunks in a window, 44 standing, 102 with no window (vertical 40 bodies, short ones): lines 1, 2, 4, 5, 7 ok. Line 3: air speed is 0.70 of the run speed at the press in every run (1 - `finGatherBrake`, `data/reference/dunk-approach.json`), take-off vs the solved far edge median 4.2 cm, max 7.2 cm.
+- Line 6: `npm run check` passes (dunk-path-check 135 dunks ok, pose-check ok, snapshot ok); `npm run sim:test` passes; contact sheets `/mnt/project-files/dunk-window/dunk-far-*.png` (guard 1.85, slasher, big, 2.21 m / 2.43) and `npm run sheet` (pose sheets, in /tmp, unchanged look).
+- `node tools/dunk-sweep.js`: clean dunks slasher 88 to 100%, big 88 to 100%, unicorn 100%, balanced 50% (unchanged), shooter 0% (unchanged). The big has 35 dunks instead of 40: five standing presses from 1.5 m are outside a standing big's window (standing carry 2 m/s), so they are jump shots now.
+- How far out R2 + the stick reads as a dunk: 5.9 to 8.7 m from the rim at a sprint (was 3 m + the gather's travel, about 5.7 m). The press inside that distance runs on at most 0.3 s before the gather.
+- Root cause or workaround: root cause. The take-off spot and the jump were fixed numbers (`dunkStandoff` + 95% carry, the full dunk jump) that ignored the body; they are now solved from the body, the speed and the arc. Not changed: `dunkAfterCarry` (the hand on the rim takes 65% of the forward speed at the slam) still applies, so the far dunks visibly slow at the rim; the `dunkClear` palm target (0.18 m) is unchanged, so a window dunk lands its palm exactly there and scrapes the front rim by up to 4.8 cm as before (dunk-path-check note).
+Verdict (checker, 15 Dec): 1 Done: `node tools/dunk-window-check.js --csv` 124 running dunks in a window (vertical 75 and 99 bodies, and 18 at vertical 40; the other vertical-40 bodies have no window), take-off 2.4 to 7.2 cm inside the solved far edge, always short of it; an independent hand solve (own script from reachArm, REACH_SHOULDER_Y/W, g 9.81, fallMultiplier 1.6, carry 0.7 of the press speed) gives the same edges within 1 cm for 1.90/2.00, 2.10/2.20, 2.25/2.50, 1.96/2.06 and 2.21/2.43 (e.g. 1.90/2.00 at 7.7 m/s: mine 2.46 to 2.85, game 2.46 to 2.85, took off 2.81). 2 Done: grouped by the played vertical, sprint and angle, the only inversions (14 pairs, 0.1 to 3.6 cm) are between bodies whose standing reach differs by 1 cm or less (e.g. 1.80/2.05 vs 1.90/2.00, where the shorter body has the longer arm); every larger reach step leaves further out. 3 Not done: the air speed is 0.70 of the press speed in every run, but 0.70 is 1 - `finGatherBrake`, an authored value; no file in `data/reference/` gives a share with a source id (`dunk-approach.json` cites frontiers2025 for an absolute 3.7 to 3.9 m/s, and the game's air speeds are 4.09 to 4.85 m/s, outside it). The distance half holds: logged take-off = 0.45 + carry x tA within 0.3 cm (and the measured flight agrees), though it is up to 7.2 cm from the solved far edge. 4 Done: 44 standing dunks (least jump) palm 0.164 over the rim at the slam; my traces: standing 2.25/2.50, 2.10/2.20, 1.96/2.06 palm envelope max 0.163 to 0.167, a running take-off at the near edge (2.25/2.50 from 1.55 m) 0.182; from the far edge the slam is 59 ms (1.90 guard) to 290 ms (2.21/2.43) after the top in every run. 5 Not done: the check counts only bodies with a window; 102 of the 270 sweep approaches have no window and all of them still start a dunk, 98 with the palm 1 to 75 cm short of the dunk point (e.g. 1.80/1.80 vertical 75 at a sprint: hand at the dunk point 3.04 m, "19 cm short, a poor dunk", slammed through with the hand at 3.01 m, under the rim); `dunk-sweep` shooter 40 dunks 0% clean, balanced standing 0% clean. 6 Done: `npm run check` passes (first run failed once in shot-live, 1.75 m L-dribble ELBOW 0.105, while other tools ran beside it; it passes alone on this branch and on main, and the second full run passed), `npm run sim:test` passes, check:dunk (dunk-path 130 dunks, window, gather) and pose-check pass; the four contact sheets are attached. 7 Done: air speed / last gather step 0.999 to 1.000 over the 124 runs; my trace of the gather is smooth (6.93 to 4.85 m/s over 0.39 s, no step); on main the same run lost 7 to 14% at take-off (1.90 guard 4.85 to 4.49, 2.25 m 4.85 to 4.31).
+Before/after (main 851a091 vs this branch, sprint 7.7 unless said): 1.90/2.00 take-off 2.35 to 2.81 m, ball top 3.17 to 3.14, slam at the top to 67 ms after it; 2.25/2.50 2.35 to 3.85 m, ball top 3.73 to 3.14 (68 cm over the rim to 9), slam 284 ms after the top; 2.21/2.43 (7.3, jump 5.0) 2.39 to 3.86 m, ball top 3.75 to 3.14; 1.96/2.06 (jump 5.0) 2.48 to 3.45 m; 2.10/2.20 at 6.5 2.07 to 2.95 m. dunk-sweep clean: slasher 88 to 100%, big 88 to 100% (40 to 35 dunks), unicorn 100%, balanced 50%, shooter 0% both.
+Found: (a) rim scrape is worse: dunk-path-check notes 110 clean dunks scrape the front rim by up to 4.8 cm (main: 40 dunks, up to 2.6 cm); the big's sheet shows the ball sitting on the front rim before the slam. (b) The slam is a speed gate in the air: horizontal speed drops 4.85 to 1.70 m/s in one frame when the hand reaches the rim (`dunkAfterCarry`), now from a longer flight, and the body then passes under the rim and lands at or past its centre. (c) A big standing 1.5 m out now gets a jump shot for R2 + the stick (5 of 40 in dunk-sweep): the standing window ends short of it and the standing gather covers no ground; that changes which shot the input gives. (d) Long bodies at the far edge slam with the feet low (2.21: 21 cm, big: 46 cm), mostly on the way down; per the spec, but CJ should look. (e) `dunk-approach.json` note (7 to 4.9 m/s) and the `finGatherBrake` comment (5.5 to 3.8 m/s) disagree. (f) Results say dunk-path-check 135 dunks; it reports 130. (g) The check's line 2 sorts by standing reach, while the window depends on arm length at the standoff, and compares neighbours only with 5 cm slack. (h) shot-live failed once under load: likely flaky.
+Re-check (checker, 15 Dec, after T28): 3 Not done: T28 changes nothing here; `node tools/dunk-window-check.js` still prints air speed / run speed 0.70 (range 0.70 to 0.70), which is 1 - `finGatherBrake` (authored, 0.3), and no file in `data/reference/` gives that share with a source id (T28's commit touches no reference data); the distance half holds as before (take-off vs far edge median 4.2 cm, max 7.0 cm). T26 is the follow-up. 5 Done: under T28's rule a dunk starts only with a reachable window: `dunk-window-check` 270 approaches, 0 dunks with no window (was 102), 124 running and 44 standing dunks all in a window with the palm at the dunk point, line 5 ok; `dunk-choice-check` 456 dunks, all with a window; my own sweep (45 bodies, run at 0 and 40 degrees, jog, stand, defender in the lane) 423 dunks, every one with a window at take-off and short <= 1 cm, 0 from a spot the hand path misses; `dunk-sweep` short 0 / 0 cm for every build, shooter 0 dunks (was 40 at 0% clean), balanced 20 dunks 100% clean.
+CJ's game (expected): a long player sprinting in with R2 + the stick leaves well outside the restricted area (a 2.21 m, 2.43 m wingspan big about 3.7 m out) and puts the ball down onto the rim on the way down, not from a foot above it; a short guard leaves about 2.5 m out with a full jump; speed in the air matches the last gather step. Still there (T27): the forward speed drops at the moment the hand reaches the rim.
+
+## T28: A player who cannot dunk lays it up, or shoots from further out
+Label: Blocking (for T13)        Status: checked (all Done)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Issue: #280 (with T13)
+Why: CJ, 15 Dec: "this one depends on player capabilities. if they could technically dunk, it should attempt it. if it's impossible due to stats/height, it should become a layup attempt, or a regular FG if starting far out enough (this doesn't apply to where a defender would block a dunk, because the offensive player independently wants to dunk if physically possible in isolation)"
+Spec:
+- R2 + the shot stick asks the player's own capability in isolation: the T13 take-off window (reach, vertical, speed), never the defenders. A window exists: a dunk as T13 builds it. No window: the shot stick reads as it does without R2: a layup inside `layupRange` while driving (`layupMinClosing`), a jump shot otherwise. No new threshold.
+- Bots: unchanged, except that a bot's stick goes through the same input path.
+- Must not change: T13's window solve, layups and jump shots taken without R2, alley-oops.
+Pass lines:
+1. Over the T13 sweep (90 bodies, run and stand), every approach with a window starts a dunk, and every approach without one starts exactly what the shot stick without R2 starts from the same spot (layup or jump shot): 0 exceptions.
+2. A defender standing at the rim does not change which finish is chosen (same sweep, defender on vs off: 0 differences).
+3. The checker re-judges T13 lines 3 and 5 against this rule.
+4. `npm run check` and `npm run sim:test` pass.
+Results (builder, 15 Dec):
+- Files: `src/finishing.js` (`finishFor`: R2 is a dunk only when the window exists and its far edge is reachable from here; otherwise the no-R2 rule), `src/tuning.js`, `src/panel.js` (`dunkRange` is now alley-oops only), `tools/dunk-choice-check.js` (new, in `npm run check` and `check:dunk`), `tools/dunk-window-check.js` (line 5 now also fails any dunk with no window), `tools/baseline.txt`, `README.md`.
+- Reading taken: "a window" means one this body can reach from this spot (CJ: "if they could technically dunk"). A body with a window that is pressed from too far out, or standing beyond its standing far edge, gets the no-R2 result (a jump shot), as "a regular FG if starting far out enough".
+- `node tools/dunk-choice-check.js`: 720 presses over 90 bodies, defender off and on: 456 with a reachable window, all dunks; 264 without: layup 112, jump shot 152, each equal to the stick without R2 from the same step; line 1 ok, line 2 ok (0 differences with a defender at the rim). Far presses (6.5 m out): 180 jump shots.
+- `node tools/dunk-window-check.js`: 0 dunks started with no window (was 102); lines 1, 2, 4, 5, 7 ok.
+- `npm run check` passes (regression baseline updated: the "short dunk" scenario, jump speed 3.4, is now a layup); `npm run sim:test` passes.
+- `node tools/dunk-sweep.js`: Build        Dunks  Clean   Open makes   Short (cm, median / worst)   Running clean   Standing clean; balanced       20   100%          90%                        0 / 0            100%                -; shooter         0      -            -                    NaN / NaN               -                -; slasher        40   100%          95%                        0 / 0            100%             100%; big            35   100%          94%                        0 / 0            100%             100%; unicorn        40   100%          95%                        0 / 0            100%             100%.
+- Root cause or workaround: root cause. The choice now asks the same physical model T13 built (can this body get over the rim from here); no new threshold.
+Verdict (checker, 15 Dec): 1 Done: `node tools/dunk-choice-check.js --verbose` 720 presses over 90 bodies, 456 reachable-window presses all dunks, 264 without (layup 112, jump shot 152), 0 exceptions, vertical-40 and short bodies included. The tool's "no R2" answer is `finishFor()` asked with R2 off on the press step, not a played press, so I played it: my own sweep (45 bodies at 7.7 m/s; run at 0 and 40 degrees pressed 1.2/2.2/3.2/4.5 m out, a half-stick jog without R2 pressed 1.0/2.0/2.6 m out, standing 0.75/1.2/1.6/2.2 m) pressed each case once with R2 and once with the stick alone in separate runs: all 387 R2 presses that were not dunks started exactly what the real no-R2 press started (layup or jump shot); 320 presses on bodies with no window: 319 laid up or shot, 1 dunk (1.80/1.80 v99 jogging at 40 degrees: R2's speed-up on the press step gave it a window, plan clean, short 0); all 423 R2 dunks took off with a window and the palm at the dunk point (short <= 1 cm). The 18 cases where my pre-step prediction disagreed were all jogs whose speed R2 raises on the press step; a wrapper on `finishFor` showed its answer equals the rule on the state it reads in every one. Line 1 holds under the reading "a window" = one reachable from this spot (T13's own run-in gate), which is what the Spec's "a dunk as T13 builds it" says; see Found (a) on how that reading sits with CJ's words. 2 Done: `finishFor` and `dunkWindowFor` take no defender input (code); the tool: 0 differences over 360 pairs, with `def.on` true and the defender teleported 0.4 m in front of the rim on the press step. My own test with the defender standing in the lane 1.0 m in front of the shooter on the line to the rim: 804 of 810 choices equal to no defender; the 6 differences are jog presses within 0.13 m of the run-in edge and flip the same way with no defender when the same cases are replayed in a different order (frame phase of R2's speed-up), not the defender. A defender left on through the whole approach (bot AI) stopped every run before a press, so that case is untested. 3 Done: see the T13 re-check line. 4 Done: `npm run check` exit 0 (dunk-path 110 dunks, dunk window 0 with no window, dunk choice ok, gather, pose, snapshot, shot-live all ok; regression: same as baseline, browser and headless); `npm run sim:test` exit 0. `node tools/dunk-sweep.js`: balanced 20 dunks 100% clean, shooter 0 dunks, slasher 40 100%, big 35 100%, unicorn 40 100%, short 0 cm everywhere.
+Found: (a) Reading of CJ's rule: faithful for what CJ described (a body that cannot get over the rim lays it up or shoots; a defender never counts), but narrower for bodies that can dunk: "from this spot" allows only finRunIn (0.3 s) at the closing speed, so a standing player gets no step at all and a jogger about 0.7 m. In my sweep a dunk-capable body standing 1.6 m out got a jump shot in 8 of 45 bodies, 2.2 m out in 22 of 45 (e.g. 2.25/2.50 v99, standing far edge 1.88 m), and 38 jog presses 2.0 to 2.6 m out by bodies with a window (far edge 1.40 to 1.9 m) got layups. CJ's words give a layup only when a dunk is "impossible due to stats/height" and a jump shot when "starting far out enough"; 1.6 to 2.6 m is not far out. This gate predates T28 (T13), but T28 makes it the answer to "could technically dunk"; CJ should say whether one step in counts. (b) `beginFinish` logs "R2 held, but this body cannot dunk from anywhere: laid up" for those dunk-capable jog layups too; untrue for them. (c) The `dunkRange` panel and tuning text now say alley-oops only, but bots still decide to dunk by it (`bot.js:447`, dRim - gather travel <= dunkRange - 0.4): bots never press from a far edge beyond 2.6 m, and a bot "dunk" on a no-window body becomes a layup by the input path (fine), so only the text is wrong. (d) `npm run check`'s dunk-path-check now covers 110 dunks (130 on b353db4, the commit before T28, run on a worktree): 20 presses beyond the reachable window are now silently skipped as non-dunks; not in Results. (e) The R2 press at a jog: whether R2's speed-up is in the closing speed `finishFor` reads depends on the frame (2.02 vs 2.34 m/s at the call), which flips dunk/layup within about 0.1 m of the run-in edge. (f) dunk-choice-check's line 2 holds by construction (no defender input) and only covers the press step with the defender at the rim; it cannot catch a defender reaching the choice through another path.
+CJ's game: a short or low-vertical player who presses R2 + the stick lays it up instead of clanging off the front rim; from range they shoot; anyone physically able still goes up for the dunk, even into a shot-blocker.
+
+## T29: A dunk-capable player standing or jogging just outside reach takes a step in
+Label: Backlog        Status: draft        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Why: T28 checker, 15 Dec: standing 1.6 m out, 8 of 45 dunk-capable bodies get a jump shot for R2 + the stick (22 of 45 at 2.2 m), and 38 jog presses 2.0 to 2.6 m out get layups, because the run-in before the gather is finRunIn (0.3 s) at the current speed, so a standing player gets no step. A real player takes a step (or two) into a dunk.
+Spec (draft): the run-in before a finish covers what a real gather step does from a standstill or a jog (cited step length and time), not only the current speed; then T28's choice reads "could dunk from here" with that step. Must not change: T13's window, T28's rule for bodies that cannot dunk.
+Pass lines: to be written with the source.
 Results: -
 Verdict: -
 CJ's game: -
@@ -380,4 +468,170 @@ Separate checker (fresh context, 15 Dec): 3 Done, 4 Done, 5 Done, 7 Done; 1 Not 
 Builder after the check: 6 online-only quick runs in a row passed (host 0.050 cm, guest 0.055 cm); the one-off 52 cm failure was not reproduced and is not explained. Foot contacts and a full-120 s online game are still open.
 Second round (builder, 15 Dec, after the coordinator's two fixes): (a) the window is now 120 s of game time (steps), not wall clock: the final 130 s online run holds 131.1 s of game on the host and 131.1 s in the guest file. (b) Per-player foot columns for both feet (`fLx fLy fLz fLc fLs`, `fRx ...`: world ankle position, planted flag, metres slid since planted) are read from the pose the renderer draws (`S.feetW` in src/anim.js); replay re-runs the frame's drawing (`renderState`, `stepOnce` in src/loop.js, with the recorded blend and pose time) in Chromium. Final 130 s runs: 1v1, 2v2, online host replay 0.050 cm and the feet 0.050 cm, slip 0.050 cm, planted flags 0 differing of 62,000 to 126,000; guest rows vs host replay 0.055 cm. Slip per planted foot in a 2v2 game (classic gait): standing 26 cm median, walk 52, jog 71, sprint 43 cm (these are the 36 to 69 cm per step the coordinator quotes; the foot-slide investigation's own file is not in the repo, so I compared to the number given, not to its data). File size grew to 0.9 to 1.4 MB gzipped for 130 s. Recorder 0.14 to 0.16 ms a frame. (c) 12 more online replays (30 s each, host + guest): 11 completed and every one was 0.050 cm host, 0.055 cm guest; the 52 cm outlier from one early quick run did not recur and stays unexplained (about 20 online replays since, none off). `npm run check` passes, baseline unchanged. Checker's other findings fixed (shot_result made flag, resets counted not listed).
 Verdict (separate checker, fresh context, 15 Dec, HEAD 4852583): 1 Done (1v1 0.050 cm, 2v2 0.050 cm, host 0.050 cm over 131.1 s, guest vs host 0.055 cm over 131.1 s; 12 more online runs all 0.050 and 0.055 cm). 2 Done (feet columns present with units; drawn feet match replay 0.050 cm, planted flags 0 differing; slip is 0 off the floor). 3 Done. 4 Done (0.12 to 0.14 ms a frame; 0.4 to 1.4 MB). 5 Done. 7 Done. Notes: replay needs Chromium (falls back to the Node sim, which drifts, and says so); header windowSecs says 120 while files hold up to 131 s.
+CJ's game: -
+
+## T26: Source the speed a running dunk keeps through the plant
+Label: Backlog        Status: draft        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Why: T13 line 3 Not done (checker, 15 Dec): the air speed is 1 - `finGatherBrake` (0.3, authored); no file in `data/reference/` gives the share with a source id, and the game's air speeds (4.1 to 4.9 m/s) sit above the cited 3.7 to 3.9 m/s of frontiers2025. The `dunk-approach.json` note and the `finGatherBrake` comment disagree.
+Spec (draft): find cited measurements of horizontal centre-of-mass speed at the last step and at take-off for running jumps and dunks across approach speeds (elite and recreational); put them in `data/reference/` with source ids; set the plant's speed loss from them (a share, or a function of approach speed if the data says so); fix the two comments. Must not change: the gather timing, T13's window solve.
+Pass lines: to be written with the source in hand.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T27: No wall at the rim: the dunk's flight after the hand reaches it
+Label: Backlog        Status: draft        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Why: T13 checker, Found (b), 15 Dec: horizontal speed drops 4.85 to 1.70 m/s in one frame when the hand reaches the rim (`dunkAfterCarry`), now from a longer flight, then the body passes under the rim. CJ, 15 Dec, on the take-off: "not like you're hitting a wall or a sonic speed gate."
+Spec (draft): replace the one-frame cut with what the hand on the rim physically does (the arm takes load over the contact time; the body swings under or hangs), from cited data or a physical model; the head never goes into the rim. Must not change: the take-off window (T13).
+Pass lines: to be written.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T24: Dunk in the air: stick picks the hand, stick down slams, blocks by contact
+Label: Backlog        Status: draft (after T13)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Issue: file it if missing (`gameplay`, `backlog`)
+Design: `docs/dunk-design.md` sections 3 and 4.
+Why: CJ, 15 Dec: "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". CJ, 15 Dec: "R2, run towards the basket, right stick up to pick hand location, (which can change in mid air, accounting for physics and semi realism) and right stick down to actually throw the ball down." CJ, 15 Dec: "the arm follows the arc at the latest possible moment. like giannis where he holds the ball straight up statue of liberty style, then slams it down last moment."
+Spec (draft): stick angle at take-off picks two hands (straight up) or a hand (to a side); in the air the stick moves the ball inside the arm's reach envelope at a real (cited) hand speed; a hand switch passes the ball across in real (cited) time; stick down slams from where the hand is; no stick down holds the ball up and slams at the latest moment it can still go in. A dunk block is contact only (defender hand meets the ball, every frame), replacing the stuffed roll. New state goes in the online snapshot. Pass lines to be written once T13 is done and the hand-speed and block data are in.
+Pass lines: to be written.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T25: Defending a dunk: bots read the finisher's reachable ball
+Label: Backlog        Status: draft (after T24)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Issue: file it if missing (`ai`, `backlog`)
+Design: `docs/dunk-design.md` section 4.
+Why: CJ, 15 Dec: "the maths can also calculate the requirement to get over a defender. so jumping from one position uncontested could use the minimum, contested could change to get over the defenders height/block stats."
+Spec (draft): the take-off solve raises the height needed for a defender in the line, from measured block data (research brief 2); a bot defender times its jump and hand at where the finisher's ball can get to along the known arc, walling up or reaching. Pass lines to be written once research brief 2 is in.
+Pass lines: to be written.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T18: Diagnose foot sliding (gait and the dunk/layup gather)
+Label: Backlog (diagnosis only)        Status: built        Issue: #271        Opened: 15 Dec 2026
+Why: CJ, 15 Dec: "a check but no changes yet: players seem to slide around a lot. they've been doing a new gather step when they go to dunk (very loosely speaking), where they hold the ball but kinda just slide for a little." The gather was added in PR 237 (14 Dec).
+Spec: Diagnosis only. No change to game code, animation or tuning; a PR may add measurement tools and a report. Measure foot skate (how far a planted foot moves along the floor) in live games: the dunk and layup gather, running and jogging, starts, stops, direction changes, defensive slides, several heights and speed ratings. Compare with real motion (the project's mocap). Find the cause per situation with code lines, root cause or symptom.
+Pass lines:
+1. A report (`docs/research/foot-skate.md`) with a table of skate distance per planted step, per situation, before any recommendation.
+2. The gather case broken down frame by frame for at least 3 live examples, with contact sheets.
+3. The cause per situation, with code lines, and whether each is a root cause or a symptom.
+4. Proposed fixes, each stating what it changes in feel. Implement none.
+5. Regression baseline identical (no game change).
+6. A fresh separate checker writes Done or Not done per line.
+Results (builder): Checker (fresh agent) found 5.3 had misread the shelved branch; corrected. Tools: `tools/footskate.js` (npm run check:footskate), `tools/footskate/` (lib, inpage, mocap, model, report, gather-sheet). Report and four gather sheets with CSVs in `docs/research/foot-skate*`. Finding: the gait in play (classic) never plants a foot; its stance sweep is capped at 0.15 H, about half of what the body covers in a stance, so a planted foot glides at 40 to 55% of body speed (36 to 69 cm per stance against 3 to 5 cm in real running capture). The gather has no foot logic and inherits it. Closed-form model matches measured foot speeds within 0.03 m/s for jog and sprint. Regression: same as baseline. Not settled: no layup or dunk capture was available (subject 124 has none), standing finishes cannot be provoked.
+Verdict (checker): 1 Done; 2 Done; 3 Done (flagged: 5.3 and fix 2 rested on the shelved gait's cadence code, corrected in the report; the stop mechanism is stated as not isolated); 4 Done; 5 Done (regression same as baseline, no file under src/ changed); 6 Done.
+CJ's game: no game change.
+
+## T14: Finish the rating ceilings by height (quickness, strength, reach, fatigue)
+Label: Backlog        Status: built, waiting on the checker        Opened: 15 Dec 2026
+Issue: #238 (parts (a) and (b) of T3 are done by this task)
+Why: #238 left quickness and strength ceilings unbuilt (15 Dec). CJ commissioned research for them (brief 4, `research-briefs/brief-4-result.md`, sourced, with [Est] and [DS] marks). Standing decisions (CJ, 14 and 15 Dec): ratings are absolute and mean the same at every height; height only caps them; 99 is the best real value and is reachable by the best-suited body. Players see ratings only, and an optional advanced view shows real stats.
+Spec:
+- Add height ceilings for quickness (lane agility and shuttle, 99 = 9.97 s modern record, per the brief's section 6 curve) and strength (bench reps to 1RM via Epley, 99 = about 26-27 reps at 1.95-2.05 m, falling either side), in the same generated `src/limits.js` from sourced data as speed and vertical.
+- Body mass by height and wingspan/reach from the brief's formulas, wherever the game derives them, so builds stay physically consistent. Do not change a stored build's chosen values except to cap them.
+- Treat Brewer's 9.65 as an outlier above 99. Values marked [DS] or [Est] are used as given, but listed in the spec as unverified.
+- Reaction time is not height-dependent: do not cap it by height.
+- Stamina/fatigue: write the brief's numbers into the spec as a future task only. Do not build it.
+- Must not change: the speed and vertical ceilings already merged; Balanced = 75 everywhere.
+Pass lines:
+1. `src/limits.js` and the spec cite a brief section for every new ceiling.
+2. `npm run check:limits` covers the new ceilings, including Balanced is 75 and the best-suited height can reach 99 in each rating. (Coordinator correction, 15 Dec, not a builder edit: the line said "a guard-height body"; CJ's rule is that 99 is reachable by the best-suited body, and strength 99 belongs to 1.95 to 2.05 m.)
+3. A table of every preset's ratings before and after, with any capped rating called out.
+4. My Player caps quickness and strength by height and says so when height changes (fake-pad and mouse).
+5. Bot regression sims: game stats within noise, or any change explained by a capped preset.
+6. `npm run check` passes.
+7. A fresh separate checker writes Done or Not done per line.
+Results: Changed: `data/reference/physical-limits.json` (`brief4`) and `sources.json`; `tools/gen-limits.js` and so `src/limits.js`; `src/ratings.js` (`ratingCeiling` for quickness and strength, `weightAtHeight`); `src/menu.js` (the My Player rows now set through `ratingSetRaw`, which the speed and vertical rows did not, so a pad step or a click could pass the ceiling before this; a toast says where a rating tops out; height changes use `weightAtHeight`); `src/panel.js` (elite defender strength 85 to 82); `tools/limits-check.js`, `tools/menu-test.js`, `tools/lane-drill.js`; `docs/physical-limits.md` section 4b, CLAUDE.md, README. Numbers: ceilings by height and the before/after preset table are in section 4b; the only preset that moved is the elite defender (strength 85 to 82, ceiling 82). Sim A/B, 60 half-court 1v1 games with the elite defender, seed 1, before then after: points 99.8 to 100.8 a game, shooting 59.0 to 59.2%, steals 491 to 535, wins 39-20-1 to 42-18 (all the same order as the spread of 60 games; the only input that differs is that defender's strength). `npm run check` and `npm run sim:test` pass. Open: (1) strength 99 is reachable only at 1.95 to 2.05 m (the brief's own curve), so a guard cannot max it (92 at 1.90 m); pass line 2 is met for speed, vertical and quickness at guard height and for strength at the best-suited height. (2) The brief's Fall check (309 cm) is not what its formula gives (304.5). (3) The game's lane drill (`node tools/lane-drill.js`) barely responds to quickness (accel 30 to 48 moves it 0.34 s, top speed moves it 1.1 s), so the lane time is a face on the rating, not a sim result. (4) Reach: the game's formula stays (1 to 5 cm above the brief's). Root cause or workaround: the ceilings are new sourced data on the existing rating scale, not a patch; the menu fix removes a real hole (rows bypassed the cap).
+Verdict: -
+CJ's game: -
+
+## T15: Make the shot-live check deterministic
+Label: Backlog        Status: draft        Issue: #268
+Why: `tools/mocap/shot-live.js` (1.75 m left-hand dribble, side elbow overshoot 0.06 to 0.10 against a 0.06 limit) fails in some runs and passes in others on the same code, which stops `npm run check` before the checks after it (seen by the T14 checker and the crossover thread).
+Spec: Find what varies run to run and remove it; do not loosen the limit.
+Pass lines:
+1. 10 consecutive runs of `node tools/mocap/shot-live.js` give identical numbers.
+2. `npm run check` passes.
+## T16: Lane drill barely responds to quickness
+Label: Backlog        Status: draft        Issue: #269
+Why: T14 found that in the game's own combine lane drill (`node tools/lane-drill.js`) accel 30 to 48 changes the time by 0.34 s while top speed changes it by 1.1 s, so the quickness rating's lane time is a label, not a sim result.
+Spec: Decide how quickness should matter in play (gameplay change, may need CJ). Must not change Balanced = 75.
+Pass lines:
+1. The lane drill time moves with quickness over the real range (about 11.1 to 9.97 s for 75 to 99) or the spec says why not.
+
+## T17: A height change rescales mass and reach for every build
+Label: Backlog        Status: draft        Issue: #274
+Why: T14 (brief 4) asked body mass, wingspan and reach to follow the brief's formulas wherever the game derives them. The menu now scales weight by the BMI curve on a height change (`weightAtHeight`), but the My Player gallery height step does not rescale weight at all, and reach stays the game's own formula (1 to 5 cm above the brief's regression).
+Spec: Every place a build's height changes (menu row, gallery, any new editor) rescales weight by `weightAtHeight` and keeps the build's own deviations; reach and its effect on play are decided from wingspan (brief section 3b) or the game formula is kept with the gap documented. Stored builds are never rewritten except to cap. Must not change: Balanced, preset values, the speed, vertical, quickness and strength ceilings.
+Pass lines:
+1. A height step in the gallery and in the menu gives the same weight for the same build (a check calls both paths).
+2. A build with a chosen weight 10 kg above typical is still 10 kg above typical (same ratio) after a height change.
+3. Stored builds are unchanged after load (a check compares before and after).
+4. `npm run check` passes.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T20: A guest in a room without a lobby cannot move (check:online red since PR 263)
+Label: Blocking        Status: in progress
+Why: `npm run check:online` failed in the T14 thread's container on main ("the friend did not move the teammate"). Found: PR 263 made the lobby screen swallow the pad, and `lobbyOnJoined` shows that screen for every guest, but a room opened from the online panel (`netHost` without `lobbyHost`) never sends a lobby state to hide it, so that guest is stuck behind it.
+Spec: a guest sees the lobby only when the host sends a lobby state (`lobbyOnState`). Must not change: lobby rooms, the pad in the lobby, anything in play.
+Pass lines:
+1. `npm run check:online` passes the guest steps 1 to 8 on this branch (it failed at step 1 before).
+2. `node tools/lobby-test.js` and `npm run check:menu` pass.
+Results: one line in `src/lobby.js`. Line 1: steps 1 to 10 pass; the 9 step "friend moves red on defence" moved 0.32 m on main (the 0.8 m bar) and 5.00 m on the T14 branch: it is timing-dependent and fails at 0db683c (PR 252) too, so not from this fix. Line 2: both pass.
+Verdict: -
+CJ's game: a friend joining a room from the online panel can move.
+
+## T19: Moving after a catch starts the dribble
+Label: Blocking        Status: in progress
+Issue: none filed; the PR says `Task T19`        Opened: 15 Dec 2026
+Why: CJ, 15 Dec: "the pivot foot bug is still there ... there are periods of time where i can't move my character. as soon as i get the
+ball, i'm locked into pivot foot". Then: "oh god no, movement starts the dribble always. maybe make small movements rotate the pivot
+to keep the input in the game? but god no button to start dribbling is gross". The cause is the PR 191 design: a caught ball needed
+Circle to dribble, and the stick and R2 never did (T7 / PR 244 could not find a second cause).
+Spec:
+- On a live caught ball (no dribble used yet), a stick push past `catchDribbleStick` (0.5, a slider) starts the dribble in that
+  direction, the first dribble before the pivot foot lifts (legal in real ball). R2 held with any move does the same.
+- A deflection below that pivots round the pivot foot (the free foot steps, the hips turn), so light input still does something.
+- No button is needed. Circle keeps working but is never required.
+- After a dribble is picked up (dead ball) movement never restarts it (a double dribble): the stick only pivots.
+- Bots use the same rules (they no longer press a dribble button). Online: same for host and guest (the guest's stick reaches the host).
+- Must not change: shooting, passing, the travel rule itself, jump.
+Pass lines:
+1. Fake-pad tests in 1v1 and 2v2, at frames 1 to 60 after a catch, at one and two steps a frame: a full push, or R2 with a move, starts
+   a dribble every time with no Circle; a small deflection pivots with the pivot foot fixed (under 1 cm); after a pick-up a full
+   push pivots and never dribbles.
+2. CJ's earlier bug logs (14 Dec, in `uploads/hearth`) replayed through the new code: no catch in them stays locked once the stick
+   is pushed.
+3. Bot regression sims: forced pick-ups and turnovers reported before and after.
+4. The online host-guest check passes.
+5. `npm run check` passes.
+6. A fresh separate checker writes Done or Not done per line.
+Results: `handling.js` (a push >= `catchDribbleStick` 0.5, or R2 with a move, starts the dribble on a caught ball; Circle still works), `bot.js` (no dribble-button press), `tuning.js`/`panel.js` (slider), `sim/test.js` 9b/9c rewritten, `tools/buglog-replay-catch.js`. Line 1: sim:test 9c, 1v1 and 2v2, 16 runs each, 0 bad. Line 2: 27 of 27 catch spans in the four 14 Dec logs dribble within one row of the first push. Line 3 (24 games, half court, seed 7): before 47 turnovers (37 steals, 7 violations, 131 forced pick-ups), after 49 (40, 6, 139). Line 4: `check:online` passes on this branch with main merged in (friend dribbled 4.06 m, ran 2.95 m/s; it first failed here because of the lobby bug fixed in T20 / PR 279). Line 5: passes (baseline updated for the new tuning key). Root cause fix, not a workaround: the design needed a button to leave a state the stick put you in.
+Verdict: separate checker, 15 Dec: lines 1, 2, 3, 5 Done; line 4 re-run by the builder after PR 279 and passes (check_online output above).
+CJ's game: expect to catch the ball, push the stick, and be dribbling straight away. A light touch turns you on your pivot. After
+you pick up the dribble you can only pivot.
+
+
+## T21: Diagnose low 3P% and dead dribbles
+Label: Backlog (diagnosis only)        Status: started        Opened: 15 Dec 2026
+Issue: none yet (T5 is the older fix task; this diagnosis feeds it)
+Why: Bot 3P% is 13 to 19% and forced pick-ups are 30 to 40% of possessions for every bot profile (tuning run, PR 253, 15 Dec). The research (`research-briefs/brief-3-result.md`) gives real benchmarks: about 27% is the floor for any real level, about 39% wide open, and at most about 10% of drives end in a dead dribble. CJ, 15 Dec: "all decisions about brief 3 can be their own session, nothing for me to answer immediately". Nothing changes until he has discussed realism against arcade.
+Spec: Diagnosis only. Change no game code, tuning or bot values. A PR may add measurement tools and a report only.
+- Shots: from bot sims and seeded scenes, log every three's release speed, angle, aim error, release height and outcome (swish, rim in, rim out short, long, left, right, airball). Compare the spread to the brief's model (lab sigma-v about 0.09 m/s, sigma-angle about 0.8 deg, in-game about 2x; release 46 to 53 deg, speed at least 8.6 to 8.9 m/s). Find which applies: too much noise, a short or one-sided bias, release speed too low, rim and backboard physics, or shot selection (contest levels). Also test an uncontested stationary rated-75 shooter to separate noise from defence.
+- Dead dribbles: classify every forced pick-up: why the dribble ended, what the bot did in the 2 s after (pass, shot, hold, violation), and the game state. Say whether it is bot decision, handling physics or rules.
+Pass lines:
+1. A report (`docs/research/shooting-diagnosis.md`) with outcome breakdown tables before any recommendation.
+2. Measured spread and bias compared with the brief's numbers, per cause, with the code line responsible.
+3. Uncontested stationary 3P% for a rated-75 shooter, at least 500 shots.
+4. Dead-dribble classification over at least 200 possessions.
+5. A list of fixes, each marked as bug (a fix with no feel change) or design choice (needs CJ, realism against arcade).
+6. No game behaviour changed: the regression baseline is identical.
+7. A fresh separate checker writes Done or Not done per line.
+Results (builder): Report `docs/research/shooting-diagnosis.md`; tools `tools/diagnose/`; raw data `/mnt/project-files/shooting-diagnosis/`. Probes change nothing (`tools/diagnose/identity.js` identical, `node tools/regression.js --node` same as baseline, no change under `src/` or `sim/`). 1. Outcome tables are section 1. 2. No release noise (the shot model rolls first and aims to deliver it: rolled makes 100% in, aim speed sd 0.021 m/s against the brief's 0.09); speed 8.78 and angle 49.2 are in range; the cause is contest (defender at 0.6 to 1.2 m on 98% of threes, model 84% open against 26% contested) plus a stale-defender bug in the bot (`src/bot.js:263,581`), a +12.5 ms meter reading offset (`src/handling.js:181-186`) and a design height of 3.26 m. 3. Stationary uncontested rated 75: 83.8% ±1.5 over 2253 threes. 4. Dead dribbles: 1663 to 3085 possessions per scenario; 10.8 to 32.6% of possessions; cause is the bot's dribble into a defender placed 1.3 m in the lane at restarts, the 0.3 m crowd margin is the third factor, handling physics is not. 5. Fix list F1 to F8 in section 6, each marked bug or design; none applied. 6. Done (see above). 7. Pending.
+Verdict (separate checker, 15 Dec): 1 Done. 2 Done, with caveats (bias row lacked a code line, now added). 3 Done (stat75: 2253 threes, 83.75%, recomputed from raw). 4 Done (every scenario over 200 possessions; top-line rates recomputed). 5 Done, weakly (F1, F2 tagged bug but are feel changes; F8 unclassified; wording fixed in the report, not the fixes). 6 Done (git diff of src and sim empty; identity.js identical; regression.js same as baseline). 7 Done. Report statements fixed after the check: first-second share definition, stale-history wording, 92% contest figure, contest bucket numbers.
 CJ's game: -

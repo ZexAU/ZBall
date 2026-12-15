@@ -66,8 +66,14 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | Dribble hand scales with height and keeps the elbow bent (apex 0.42 to 0.56 H, palm on ball at contact). | `docs/review-lessons.md` Dribble row; PR 236 |
 | A finish (dunk, layup) has a gather before the take-off. | `docs/review-lessons.md` Dunk, layup row; PR 237 |
 | A dunk's hand goes up over the head first, then over the rim; the ball is not steered along the rim. "At the peak or slightly after" is intent, not a threshold. [CJ] | `docs/review-lessons.md` Dunk row; PR 233; project instructions 15 Dec |
+| Dunks follow one rule: the game decides once, at take-off, from the real state (bodies, positions, speed, defenders), and the move is built from that decision, never picked from canned animations. [CJ: "agree"; on 2K: "it locks you into predetermined animations that make you go 'wait, i didn't do that'"] | CJ, 15 Dec; `docs/dunk-design.md` 1 |
+| A dunk jumps only as high as it needs from its take-off spot; height and wingspan set how far out a player can leave. A far take-off may use the full vertical and dunk on the way down. [CJ: "they take off where their peak height is the point where they dunk"; "a jump from far out might be the players max vert ... a lot of distance they can cover"] | CJ, 15 Dec; `docs/dunk-design.md` 2; T13 |
+| Coming in from outside, the dunk takes off at the earliest point it can, with momentum. [CJ: "it needs to be the earliest point it possibly can. with momentum, michael jordan style"] | CJ, 15 Dec; `docs/dunk-design.md` 2; T13 |
+| Dunk controls: R2 toward the basket with the right stick held locks in the dunk; stick straight up is two hands, to a side picks that hand, and the hand can change in the air within real limits; stick down slams. With no stick down the ball is held up (statue of liberty) and slammed at the last moment. [CJ] | CJ, 15 Dec; `docs/dunk-design.md` 3; T24 |
+| A dunk is blocked only by contact (the defender's hand meets the ball); both sides have real variables, so walling up no longer always beats a two-hand dunk. [CJ] | CJ, 15 Dec; `docs/dunk-design.md` 4; T24, T25 |
+| R2 + the shot stick is a dunk only if the player could physically dunk in isolation (reach, vertical, speed; defenders never count). If not, it is a layup, or a jump shot from further out. [CJ: "if they could technically dunk, it should attempt it. if it's impossible due to stats/height, it should become a layup attempt, or a regular FG if starting far out enough (this doesn't apply to where a defender would block a dunk ...)"] | CJ, 15 Dec; T28 |
 | The jump shot is driven by CMU motion capture; every deviation from the capture is a listed correction; every primary jump shot uses `P.shootHand`. | `docs/mocap-pipeline.md`; PR 224, 252 |
-| Circle starts a dribble on a caught ball; the stick and R2 alone never do. | `docs/rules.md` catching the ball; `docs/review-lessons.md` Pivot, catch row |
+| Movement starts the dribble always: on a caught ball a stick push (or R2 with a move) starts it, a light touch pivots, no button is ever needed. CJ, 15 Dec: "movement starts the dribble always. maybe make small movements rotate the pivot to keep the input in the game? but god no button to start dribbling is gross". After a pick-up the stick only pivots. | `docs/rules.md` catching the ball; T19 |
 
 ### Ratings and real limits
 
@@ -75,6 +81,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 |---|---|
 | Ratings stay absolute and mean the same at every height; height only caps how high each rating can go. Scaling a rating to height "just confuses the system". [CJ] | `docs/physical-limits.md` 4a, 14 Dec; PR 254 |
 | 99 must be reachable by the best-suited body ("What else would 99 be if no one could reach it."); scales restretched so 99 equals the best any height allows, Balanced stays at 75. [CJ] | `docs/physical-limits.md` 4a, 14 Dec (CJ's 15 Dec confirmation per the task brief); PR 255, 256 |
+| 99 is reachable by the best-suited body in each rating, not by a guard in every rating: strength 99 is at 1.95 to 2.05 m (bench record heights), 92 at 1.90 m. [coordinator decision applying CJ's 99 principle, 15 Dec] | `docs/TASKS.md` T14 line 2; `docs/physical-limits.md` 4b |
 | The player sees ratings only; an optional advanced view (off by default) shows the real statistics, ceiling and can-dunk line. Not built yet (T3). [CJ] | `docs/physical-limits.md` 4a, 14 Dec |
 | A build's overall is the sum of rating prices against a soft cap of 99; presets Balanced, Sharpshooter, Slasher, Big, Unicorn (over the cap on purpose, a labelled special). | `docs/rating-budget.md`; `docs/physical-limits.md` section 5 item 3 [inferred: preset detail is a default taken] |
 | Free play and the tuning panel stay raw, with a Real limits indicator planned. [inferred: default taken, section 5 item 4] | `docs/physical-limits.md` section 5 |
@@ -115,5 +122,6 @@ files in this repo (path, section), PR numbers, or issue numbers.
 |---|---|---|
 | Option B, rating relative to height (physical-limits first recommendation C, CJ's B direction) | Ratings absolute, height caps (Part B) | 14 Dec |
 | Stride gait as a gait option (PR 215) | Classic walk only (Part B) | 14 Dec |
+| Circle starts a dribble on a caught ball; the stick and R2 alone never do (PR 191) | Movement starts the dribble (Part B) | 15 Dec |
 | Watch Bots as a main menu entry | No entry; background game behind the menu (Part B) | 14 Dec |
 | Control, protect and move dribbles lower than the jog dribble | Normal height in every state (Part B) | 14 Dec |

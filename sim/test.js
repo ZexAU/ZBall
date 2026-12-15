@@ -221,63 +221,67 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       const pos = () => playerBody.translation();
       const start = () => { D.mateSetOn(false, true); D.defSetOn(true, true); P.defSpeed = 0; P.defJumps = 'never'; P.defPokeReach = 0; P.pickupCrowd = -0.01; P.oppBot = false; P.rulesMode = 'half'; P.gameMinutes = 4; P.closeGuard = 0;
         D.rulesStart(); D.sim(30, 0, 0); putDef(12, 6); D.sim(10, 0, 0); };
-      const st = stick(0, 1);
-      // A. standing catch: the stick steps round the pivot foot and never dribbles; Circle dribbles
+      const st = stick(0, 1), lt = st.map(v => v * 0.3);   // lt: a light touch, under catchDribbleStick
+      // A. standing catch: a light touch steps round the pivot foot and never dribbles; a push dribbles
       P.catchPivot = true; start();
       out.aCaught = ctl.caught && ctl.state === 'held';
-      { const p0 = { x: pos().x, z: pos().z }; D.sim(200, st[0], st[1]); const p = pos();
+      { const p0 = { x: pos().x, z: pos().z }; D.sim(200, lt[0], lt[1]); const p = pos();
         out.aStick = { state: ctl.state, foot: ctl.pivot ? ctl.pivot.foot : null, dead: ctl.dead, far: Math.hypot(p.x - p0.x, p.z - p0.z), max: pivotMax() }; }
-      D.sim(1, 0, 0, { dribble: true }); D.sim(30, st[0], st[1]); out.aDribble = { state: ctl.state, pivot: ctl.pivot, moved: 0 };
+      D.sim(30, st[0], st[1]); out.aDribble = { state: ctl.state, pivot: ctl.pivot, moved: 0 };
       // B. caught on the run: two steps to stop, the first foot down is the pivot; the stick does not dribble
       start(); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: drop'); D.ctl.cooldown = 99; D.sim(120, st[0], st[1]);
       { const p0 = { x: pos().x, z: pos().z }, v0 = Math.hypot(pl.vx, pl.vz); ctl.cooldown = 0; setState('held', 'test: caught on the move');
-        let first = 0; for (let i = 0; i < 240 && !ctl.pivot; i++) { D.sim(1, st[0], st[1]); if (ctl.gather && ctl.gather.first) first = ctl.gather.first; }
-        D.sim(60, st[0], st[1]); const p = pos();
+        let first = 0; for (let i = 0; i < 240 && !ctl.pivot; i++) { D.sim(1, 0, 0); if (ctl.gather && ctl.gather.first) first = ctl.gather.first; }
+        D.sim(60, 0, 0); const p = pos();
         out.bStop = { v0, state: ctl.state, first, foot: ctl.pivot ? ctl.pivot.foot : null, ran: Math.hypot(p.x - p0.x, p.z - p0.z), caught: ctl.caught }; }
       // C. Circle straight after a catch on the run: the dribble goes on at speed
       start(); D.knockLoose({ x: 0, y: 0, z: 0 }, 'test: drop'); D.ctl.cooldown = 99; D.sim(120, st[0], st[1]);
-      { const v0 = Math.hypot(pl.vx, pl.vz); ctl.cooldown = 0; setState('held', 'test: caught on the move'); D.sim(1, st[0], st[1], { dribble: true }); D.sim(60, st[0], st[1]);
+      { const v0 = Math.hypot(pl.vx, pl.vz); ctl.cooldown = 0; setState('held', 'test: caught on the move'); D.sim(61, st[0], st[1]);
         out.cRun = { v0, state: ctl.state, v: Math.hypot(pl.vx, pl.vz) }; }
       // D. a caught ball is never a dead one: with Catch pivot off the stick starts the dribble as before
       P.catchPivot = false; start(); D.sim(60, st[0], st[1]); out.dOff = ctl.state;
       return JSON.stringify(out);
     })()`));
     const f = x => x.toFixed(2);
-    check('catch: a ball given on the court is a live caught ball; the stick steps ' + f(r.aStick.far) + ' m round the pivot foot (stride ' + f(r.aStick.max) + ' m) and does not start a dribble',
+    check('catch: a ball given on the court is a live caught ball; a light touch steps ' + f(r.aStick.far) + ' m round the pivot foot (stride ' + f(r.aStick.max) + ' m) and does not start a dribble',
       r.aCaught && r.aStick.state === 'held' && !r.aStick.dead && r.aStick.foot !== 0 && r.aStick.far <= r.aStick.max + 1e-3);
-    check('catch: Circle starts the dribble and frees the pivot foot', r.aDribble.state === 'dribble' && !r.aDribble.pivot);
+    check('catch: a stick push starts the dribble and frees the pivot foot', r.aDribble.state === 'dribble' && !r.aDribble.pivot);
     check('catch: on the run (' + f(r.bStop.v0) + ' m/s) the gather stops it in ' + f(r.bStop.ran) + ' m, first foot down is the pivot, still holding the live ball',
       r.bStop.state === 'held' && r.bStop.first !== 0 && r.bStop.foot === r.bStop.first && r.bStop.caught && r.bStop.ran < 2.5);
-    check('catch: Circle at the catch on the run keeps the dribble going (' + f(r.cRun.v) + ' of ' + f(r.cRun.v0) + ' m/s)', r.cRun.state === 'dribble' && r.cRun.v > 3);
+    check('catch: a push at the catch on the run keeps the dribble going (' + f(r.cRun.v) + ' of ' + f(r.cRun.v0) + ' m/s)', r.cRun.state === 'dribble' && r.cRun.v > 3);
     check('catch: Catch pivot off, the stick starts the dribble from a restart as before', r.dOff === 'dribble');
   }
-  // 9c. The bug log of 15 Dec: a person on the ball in 2v2 held the stick and R2 for seconds on a caught ball and never
-  // dribbled (the log did not record Circle). Through the pad path (controlFrame, as the browser does it): the stick and
-  // sprint alone never start a dribble and never lift the pivot foot, and Circle starts it at any moment (the first frame,
-  // mid push, after five seconds), at one or two physics steps a frame.
-  {
-    const g = await createContext({ seed: 5, log: false, settings: { rulesMode: 'half', mateOn: true, teamSize: 2 } });
+  // 9c. Movement starts the dribble (CJ, 15 Dec: "movement starts the dribble always", after a bug log where a person on
+  // the ball in 2v2 was locked in the pivot). Through the pad path (controlFrame, as the browser does it), one and two
+  // physics steps a frame, in 1v1 and 2v2: a light touch pivots with the foot fixed; a push, or R2 with a move, starts the
+  // dribble within two frames at any moment (frame 1 to 60); no Circle is ever needed; after a pick-up the push only pivots.
+  for (const team of [1, 2]) {
+    const g = await createContext({ seed: 5, log: false, settings: { rulesMode: 'half', mateOn: team === 2, teamSize: team } });
     const r = JSON.parse(g.run(`(function () {
-      teamSizeSet(2); const D = window.__demo, out = { runs: [] };
+      teamSizeSet(${team}); const D = window.__demo, out = { runs: [] };
       const pad = o => Object.assign({ x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, dribble: false, rs: { x: 0, y: 0, m: 0 } }, o);
-      const start = () => { D.mateSetOn(true, true); D.defSetOn(true, true); P.defSpeed = 0; P.defJumps = 'never'; P.defPokeReach = 0; P.oppBot = false; P.closeGuard = 0; P.pickupCrowd = -0.01; P.rulesMode = 'half'; P.gameMinutes = 4; D.rulesStart(); for (let i = 0; i < 20; i++) D.play(1, pad({})); };
-      for (const spf of [1, 2]) for (const pressAt of [1, 40, 300, 600]) {
-        start(); const pv0 = () => ctl.pivot && ctl.pivot.foot ? { x: ctl.pivot.x, z: ctl.pivot.z } : null; let foot = null, moved = 0, early = ctl.state;
-        for (let f = 0; f < 700; f++) {
-          const push = f < pressAt;   // the stick and R2 held, a full push, until the press
-          controlFrame(pad({ x: push ? 0.7 : 0, y: push ? 0.7 : 0, sprint: push, dribble: f === pressAt }), simTime * 1000);
-          for (let s = 0; s < spf; s++) { stepPhysics(1 / P.hz); readCur(); }
-          if (f < pressAt && ctl.state === 'dribble') { early = 'dribble before the press'; break; }
-          const pv = pv0(); if (pv) { if (!foot) foot = pv; else moved = Math.max(moved, Math.hypot(pv.x - foot.x, pv.z - foot.z)); }
-          if (f >= pressAt) break;
+      const start = () => { D.mateSetOn(${team === 2}, true); D.defSetOn(true, true); P.defSpeed = 0; P.defJumps = 'never'; P.defPokeReach = 0; P.oppBot = false; P.closeGuard = 0; P.pickupCrowd = -0.01; P.rulesMode = 'half'; P.gameMinutes = 4; D.rulesStart(); for (let i = 0; i < 20; i++) D.play(1, pad({})); };
+      const frame = (spf, o) => { controlFrame(pad(o), simTime * 1000); for (let s = 0; s < spf; s++) { stepPhysics(1 / P.hz); readCur(); } };
+      for (const spf of [1, 2]) for (const pushAt of [1, 10, 40, 60]) for (const how of ['push', 'sprint']) {
+        start(); let foot = null, moved = 0, early = ctl.state, yaw0 = pl.yaw, yawTurn = 0;
+        for (let f = 0; f < pushAt; f++) {   // a light touch toward the side until the push
+          frame(spf, { x: 0.3, y: 0.1 }); const pv = ctl.pivot && ctl.pivot.foot ? { x: ctl.pivot.x, z: ctl.pivot.z } : null;
+          if (pv) { if (!foot) foot = pv; else moved = Math.max(moved, Math.hypot(pv.x - foot.x, pv.z - foot.z)); }
+          if (ctl.state !== 'held') { early = ctl.state; break; }
         }
-        for (let s = 0; s < 4 && ctl.state !== 'dribble'; s++) { stepPhysics(1 / P.hz); readCur(); }
-        out.runs.push({ spf, pressAt, early, state: ctl.state, att: CTX.att.id + ' ' + CTX.att.ctrl, moved });
+        yawTurn = Math.abs(Math.atan2(Math.sin(pl.yaw - yaw0), Math.cos(pl.yaw - yaw0)));
+        let n = 0; for (; n < 4 && ctl.state !== 'dribble'; n++) frame(spf, how === 'push' ? { x: 0.7, y: 0.7 } : { x: 0.3, y: 0.1, sprint: true });
+        const pushed = ctl.state;
+        // after the dribble is picked up the same push only pivots
+        for (let f = 0; f < 5; f++) frame(spf, { x: 0.7, y: 0.7 });
+        setState('held', 'test: picked up'); let foot2 = null, moved2 = 0, dribbled = false;
+        for (let f = 0; f < 120; f++) { frame(spf, { x: 0.7, y: 0.7 }); if (ctl.state === 'dribble') dribbled = true; const pv = ctl.pivot && ctl.pivot.foot ? { x: ctl.pivot.x, z: ctl.pivot.z } : null; if (pv) { if (!foot2) foot2 = pv; else moved2 = Math.max(moved2, Math.hypot(pv.x - foot2.x, pv.z - foot2.z)); } }
+        out.runs.push({ spf, pushAt, how, early, pushed, frames: n, moved, yawTurn, dead: ctl.dead, dribbled, moved2, att: CTX.att.id + ' ' + CTX.att.ctrl });
       }
       return JSON.stringify(out);
     })()`));
-    const bad = r.runs.filter(q => q.early !== 'held' || q.state !== 'dribble' || q.moved > 1e-6 || q.att !== 'home1 pad');
-    check('2v2 on the pad: stick and R2 on a caught ball never dribble nor move the pivot foot, and Circle dribbles at any moment (' + r.runs.length + ' runs, ' + bad.length + ' bad)', bad.length === 0);
+    const bad = r.runs.filter(q => q.early !== 'held' || q.pushed !== 'dribble' || q.frames > 2 || q.moved > 0.01 || q.dribbled || !q.dead || q.moved2 > 0.01 || q.att !== 'home1 pad');
+    check(team + 'v' + team + ' on the pad: no Circle needed: a light touch pivots (foot moved under 1 cm), a push or R2 with a move dribbles within 2 frames at frames 1 to 60, after a pick-up it only pivots (' + r.runs.length + ' runs, ' + bad.length + ' bad)', bad.length === 0);
     if (bad.length) console.log(JSON.stringify(bad.slice(0, 3)));
   }
   // 10. Bots obey the same footwork: over bot games, a body with a planted pivot foot is never further than a stride from

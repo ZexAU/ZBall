@@ -140,7 +140,7 @@ add(fD, 'dribbleHandSpeed', 0, 30, 0.5, 'Dribble hand speed limit (m/s)', 'The f
 add(fD, 'dribbleSide', 0, 0.8, 0.01, 'Hand to side (m)', 'Dribble hand distance to the side of the body.');
 add(fD, 'dribbleForward', -0.2, 0.8, 0.01, 'Hand in front (m)', 'Dribble hand distance in front of the body.');
 add(fD, 'dribbleSpeedMult', 0.3, 1, 0.01, 'Speed with ball', 'Top speed while holding or dribbling, as a share of normal.');
-fD.add(P, 'autoDribble').name('Auto dribble on move').onFinishChange(v => { log('TUNE', 'Auto dribble: ' + v); save(); }).domElement.title = 'Start dribbling automatically when you move while holding (not after a catch with rules on and Catch pivot: Circle does that).';
+fD.add(P, 'autoDribble').name('Auto dribble on move').onFinishChange(v => { log('TUNE', 'Auto dribble: ' + v); save(); }).domElement.title = 'Start dribbling automatically when you move while holding (after a catch with rules on, the Catch dribble stick slider decides how hard the stick has to be pushed).';
 add(fD, 'pickupRange', 0, 1.5, 0.01, 'Auto pickup reach (m)', 'How close a loose ball must be to your body to be picked up automatically.');
 add(fD, 'pickupHeight', 0.3, 2.5, 0.01, 'Auto pickup height (m)', 'Balls above this height are not grabbed, so high balls fly past.');
 add(fD, 'pickupCooldown', 0, 2, 0.01, 'Pickup cooldown (s)', 'After a shot, pass or poke, how long before auto pickup works again.');
@@ -221,7 +221,7 @@ for (const [k, n] of [['costThree', 'Three-pointers'], ['costMid', 'Mid-range'],
 fBud.close();
 const fFin = gui.addFolder('Dunks and layups');
 fFin.add(P, 'finishOn').name('Finishes on').onFinishChange(v => { log('TUNE', 'Finishes: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: near the rim, R2 + the shot stick dunks and the shot stick while driving lays it up. Off: the shot stick is always a jump shot.';
-add(fFin, 'dunkRange', 0.5, 5, 0.1, 'Dunk range (m)', 'R2 + the shot stick within this distance of the rim is a dunk attempt, whatever your reach.');
+add(fFin, 'dunkRange', 0.5, 5, 0.1, 'Dunk range (m)', 'Alley-oops: a catch in the air within this distance of the rim can be dunked. Ground dunks use the take-off window (your reach, vertical and speed) instead.');
 add(fFin, 'layupRange', 0.5, 5, 0.1, 'Layup range (m)', 'The shot stick without R2 within this distance of the rim, while driving, is a layup.');
 add(fFin, 'layupMinClosing', 0, 5, 0.1, 'Layup: driving speed', 'Speed toward the rim (m/s) that counts as driving. Slower than this the shot stick is a jump shot.');
 add(fFin, 'dunkLayupBand', 0, 0.5, 0.01, 'Short dunk becomes layup (m)', 'A dunk attempt short of a clean dunk by less than this is laid up instead. 0 = never: a short dunk stays a dunk, just a worse one.');
@@ -234,6 +234,7 @@ add(fFin, 'finGather', 0, 1, 1, 'Gather before the jump', '1: a finish starts wi
 add(fFin, 'finGatherRun', 0.1, 0.9, 0.01, 'Gather time, running (s)', 'How long the gather lasts from a full sprint.');
 add(fFin, 'finGatherStand', 0.1, 0.9, 0.01, 'Gather time, standing (s)', 'How long the gather lasts from a standstill.');
 add(fFin, 'finGatherBrake', 0, 0.8, 0.01, 'Gather braking', 'Share of the run speed the plant step takes off before the jump.');
+add(fFin, 'finRunIn', 0, 2, 0.05, 'Run-in before a finish (s)', 'Most a finish runs on at your speed before its gather starts. A dunk runs in to the far edge of its take-off window: the earliest spot your reach, vertical and speed can dunk from.');
 add(fFin, 'finGatherDrop', 0, 0.15, 0.005, 'Gather sink (height)', 'How far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again).');
 add(fFin, 'dunkStandoff', 0.4, 1.2, 0.01, 'Dunk body spot (m)', 'How far from the rim centre your body stops at the top of a dunk.');
 add(fFin, 'layupStandoff', 0.4, 1.8, 0.01, 'Layup body spot (m)', 'How far from the rim centre your body stops at the top of a layup.');
@@ -309,7 +310,7 @@ const DEF_PRESETS = {
   small:   { label: 'Small guard', defHeight: 1.85, defWingspan: 1.93, defWeight: 86, defStrength: 50, defVertical: 0.75, defBlock: 50, defPerim: 65, defRebound: 60 },
   average: { label: 'Average wing', defHeight: 1.98, defWingspan: 2.06, defWeight: 98, defStrength: 60, defVertical: 0.70, defBlock: 50, defPerim: 50, defRebound: 75 },
   big:     { label: 'Big', defHeight: 2.11, defWingspan: 2.24, defWeight: 113, defStrength: 80, defVertical: 0.65, defBlock: 85, defPerim: 40, defRebound: 88 },
-  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defWeight: 116, defStrength: 85, defVertical: 0.75, defBlock: 99, defPerim: 50, defRebound: 92 },
+  elite:   { label: 'Elite rim protector', defHeight: 2.16, defWingspan: 2.34, defWeight: 116, defStrength: 82, defVertical: 0.75, defBlock: 99, defPerim: 50, defRebound: 92 },
 };
 // Also used by the game menu (menu.js), so both pick a build the same way.
 function applyDefPreset(v, src = 'TUNE') {
@@ -373,7 +374,8 @@ add(fRu, 'shotClockOreb', 0, 35, 1, 'Shot clock after offensive rebound (s)', 'A
 add(fRu, 'deadBall', 0, 4, 0.1, 'Dead ball pause (s)', 'How long the ball stays dead after a make, a turnover or a violation before play restarts.');
 add(fRu, 'makePause', 0, 5, 0.1, 'Pause after a make (s)', 'How long play stops after a made basket before the next possession starts (the game and shot clocks stay stopped). 0 uses the dead ball pause.');
 fRu.add(P, 'deadDribble').name('Dead dribble').onFinishChange(v => { log('TUNE', 'Dead dribble: ' + v); save(); }).domElement.title = 'With rules on, a dribble you pick up is dead: you cannot dribble again (a double dribble), so you pass, shoot or pivot. The stick only moves your feet a pivot step.';
-fRu.add(P, 'catchPivot').name('Catch pivot').onFinishChange(v => { log('TUNE', 'Catch pivot: ' + v); save(); }).domElement.title = 'With rules on, a ball you catch has a pivot foot like a picked-up dribble. The stick only steps with the free foot; Circle (M on the keyboard) starts a dribble before the pivot foot lifts. Off: the stick starts a dribble from a catch.';
+add(fRu, 'catchDribbleStick', 0.1, 1, 0.05, 'Catch dribble stick', 'How far the stick has to be pushed (0 to 1) to start a dribble from a caught ball. Lighter only pivots. R2 held with any move always dribbles.');
+fRu.add(P, 'catchPivot').name('Catch pivot').onFinishChange(v => { log('TUNE', 'Catch pivot: ' + v); save(); }).domElement.title = 'With rules on, a ball you catch has a pivot foot like a picked-up dribble. A push of the stick starts the dribble before the pivot foot lifts; a light touch only steps with the free foot. Off: the stick starts a dribble from a catch.';
 add(fRu, 'pivotRadius', 0.2, 1, 0.01, 'Pivot stride (m)', 'With a dead ball one foot is planted. The stick steps with the other foot, and your body stays within this of the planted foot (a full stride, scaled by height). Further would lift the pivot foot, a travel, so the step stops there.');
 add(fRu, 'pivotCross', 0, 1, 0.01, 'Pivot crossover (m)', 'How far your body can lean across its own pivot foot (a crossover step) before your hips have to turn. Small: the planted foot decides which side you can step to, and L2 pivots you round it. At the stride or more, you can step any way.');
 add(fRu, 'pivotStepSpeed', 0.5, 5, 0.05, 'Pivot step speed (m/s)', 'How fast a step of the free foot moves your body round the pivot foot.');

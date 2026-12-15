@@ -170,7 +170,7 @@ const DEFAULTS = {
   costHeight: 16.5, costWingspan: 11.5, costWeight: 5.5, costSpeed: 8, costQuick: 12.5, costVertical: 12.5, costStrength: 5,
   // FINISHES (src/finishing.js): near the rim, R2 + the shot stick dunks, the shot stick while driving lays it up
   finishOn: true,       // off = the shot stick is always a jump shot
-  dunkRange: 3.0,       // m from the rim: R2 + the shot stick inside this is a dunk
+  dunkRange: 3.0,       // m from the rim: an alley-oop caught in the air inside this can be dunked (ground dunks use the take-off window, finishing.js)
   layupRange: 2.8,      // m from the rim: the shot stick inside this, without R2, is a layup if you are driving
   layupMinClosing: 1.0, // m/s toward the rim that counts as driving (slower = a jump shot as before)
   dunkJumpScale: 0.65,  // dunk jump height as a share of your regular jump (the regular jump is arcade high)
@@ -182,6 +182,7 @@ const DEFAULTS = {
   finGatherRun: 0.42,   // s the gather lasts from a full sprint (authored from the two-step approach, data/reference/dunk-approach.json)
   finGatherStand: 0.22, // s the gather lasts from a standstill (a gather step and a plant)
   finGatherBrake: 0.3,  // share of the run's speed the plant step takes off before the take-off (a 5.5 m/s sprint arrives at about the 3.8 m/s of a real running jump)
+  finRunIn: 0.3,        // s most a finish runs on at the run's speed before its gather (a dunk runs in to the far edge of its take-off window); also how early R2 + the shot stick reads as a dunk
   finGatherDrop: 0.05,  // how far the hips sink in the gather from a run, as a share of height (a standing start sinks half as much again); 0.05 of 1.9 m is the 9 cm the pelvis lowers in a running plant (Kipp 2021)
   dunkStandoff: 0.45,   // m from the rim centre your body stops at the top of a dunk: chest to the front of the rim, so the hand gets over it (finishHandOverRim)
   layupStandoff: 0.9,   // m from the rim centre your body stops at the top of a layup
@@ -279,6 +280,7 @@ const DEFAULTS = {
   shotClockOreb: 14,    // s the shot clock resets to after an offensive rebound off the rim (if it shows less)
   deadBall: 1.0,        // s the ball is dead after a make, a turnover or a violation before play restarts
   makePause: 2.0,       // s the ball is dead after a made basket or last free throw (at least deadBall): the moment lands before the next possession; clocks stay stopped
+  catchDribbleStick: 0.5, // a caught ball: a stick push this far (0 to 1) starts the dribble; lighter only pivots (src/handling.js)
   catchPivot: true,     // rules on: a caught ball has a pivot foot too; the stick only steps, Circle starts the dribble (src/handling.js)
   deadDribble: true,    // rules on: a picked-up dribble is dead (no dribbling again: pass, shoot or pivot; src/handling.js)
   pivotRadius: 0.45,    // m: with a dead ball the body stays within this of its planted pivot foot, a full stride of the free foot (scaled by height; more would lift the pivot foot, a travel)
