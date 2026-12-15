@@ -272,3 +272,18 @@ Pass lines: none yet.
 Results: -
 Verdict: -
 CJ's game: -
+
+## T14: Diagnose foot sliding (gait and the dunk/layup gather)
+Label: Backlog (diagnosis only)        Status: built        Issue: #271        Opened: 15 Dec 2026
+Why: CJ, 15 Dec: "a check but no changes yet: players seem to slide around a lot. they've been doing a new gather step when they go to dunk (very loosely speaking), where they hold the ball but kinda just slide for a little." The gather was added in PR 237 (14 Dec).
+Spec: Diagnosis only. No change to game code, animation or tuning; a PR may add measurement tools and a report. Measure foot skate (how far a planted foot moves along the floor) in live games: the dunk and layup gather, running and jogging, starts, stops, direction changes, defensive slides, several heights and speed ratings. Compare with real motion (the project's mocap). Find the cause per situation with code lines, root cause or symptom.
+Pass lines:
+1. A report (`docs/research/foot-skate.md`) with a table of skate distance per planted step, per situation, before any recommendation.
+2. The gather case broken down frame by frame for at least 3 live examples, with contact sheets.
+3. The cause per situation, with code lines, and whether each is a root cause or a symptom.
+4. Proposed fixes, each stating what it changes in feel. Implement none.
+5. Regression baseline identical (no game change).
+6. A fresh separate checker writes Done or Not done per line.
+Results (builder): Tools: `tools/footskate.js` (npm run check:footskate), `tools/footskate/` (lib, inpage, mocap, model, report, gather-sheet). Report and four gather sheets with CSVs in `docs/research/foot-skate*`. Finding: the gait in play (classic) never plants a foot; its stance sweep is capped at 0.15 H, about half of what the body covers in a stance, so a planted foot glides at 40 to 55% of body speed (36 to 69 cm per stance against 3 to 5 cm in real running capture). The gather has no foot logic and inherits it. Closed-form model matches measured foot speeds within 0.03 m/s for jog and sprint. Regression: same as baseline. Not settled: no layup or dunk capture was available (subject 124 has none), standing finishes cannot be provoked.
+Verdict (checker): -
+CJ's game: no game change.
