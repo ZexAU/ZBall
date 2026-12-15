@@ -120,9 +120,16 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
           const was = em();
           tap('right'); let now = em(); if (now === was) { tap('left'); now = em(); }
           if (now === was) fail(tag + ' > ' + name + ': left and right do not change "' + was + '"'); else { out.notes.push(tag + ' > ' + name); tap(now === em() && was !== now ? 'left' : 'left'); if (em() !== was) tap('right'); }
-        } else if (row && /›/.test((row.querySelector('.val.ro em') || {}).textContent || '') && depth < 3 && !/Animation|Stats$|Quit|Leave|Main menu|Export|Resume|restart|New game|Reset ball|setup|online/i.test(name)) {
+        }
+        if (row && !val) {   // directions never confirm: left and right on a button or a sub-menu change nothing
+          const snap = () => head() + '|' + names().join() + '|' + selName() + '|' + P.rulesMode + '|' + watch.on + '|' + twoOn() + '|' + (q('#menu .side') ? 1 : 0) + '|' + gameMenu.open + '|' + gameMenu.title;
+          const s0 = snap(), box0 = rules.box; tap('right'); tap('left');
+          if (snap() !== s0 || rules.box !== box0) fail(tag + ' > ' + name + ': left or right acted on a row that is not a selector');
+          out.notes.push('no-confirm ' + tag + ' > ' + name);
+        }
+        if (row && !val && /›/.test((row.querySelector('.val.ro em') || {}).textContent || '') && depth < 3 && !/Animation|Stats$|Quit|Leave|Main menu|Export|Resume|restart|New game|Reset ball|setup|online|My player|Multiplayer|Practice|Join|Host|Browse|Start/i.test(name)) {
           const h = head(); tap('cross');
-          if (head() !== h) { walk(tag + ' > ' + name, depth + 1); tap('circle'); if (head() !== h) fail(tag + ' > ' + name + ': Circle did not come back'); }
+          if (head() !== h) { walk(tag + ' > ' + name, depth + 1); for (let k = 0; k < 3 && head() !== h; k++) tap('circle'); if (head() !== h) fail(tag + ' > ' + name + ': Circle did not come back'); }
         }
         tap('down');
       }
@@ -135,6 +142,8 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
       // Circle at the top closes it, and does not fire a gameplay action
       gameMenu.close();
     }
+    // the main menu, walked the same way (right and left never open or confirm anything there either)
+    gameMenu.showTitle(true); walk('main menu', 1); gameMenu.close();
     // Watch setup: the screenshot case. Focus is visible from the first frame and every control is reachable
     watchSet(true, true); openPause();
     let g = 0; while (selName() !== 'Watch setup' && g++ < 12) tap('down');
@@ -143,11 +152,11 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
     if (sel().join() !== 'b1') fail('Watch setup: the first box is not highlighted (' + sel().join() + ')');
     tap('right'); if (sel().join() !== 'r1') fail('Watch setup: right did not reach the red box (' + sel().join() + ')');
     if (setupSize() === 2) { tap('down'); if (sel().join() !== 'r2') fail('Watch setup: down did not reach red 2 (' + sel().join() + ')'); }
-    tap('down'); tap('left'); tap('left'); tap('left'); if (sel().join() !== 'size') fail('Watch setup: the pills row did not reach Team size (' + sel().join() + ')');
-    const fmt = setup.format; tap('cross'); if (setup.format === fmt) fail('Watch setup: Cross did not change Team size');
-    tap('right'); if (sel().join() !== 'speed') fail('Watch setup: right did not reach Speed (' + sel().join() + ' ' + setup.format + ')'); const sp = setup.speed; tap('cross'); if (setup.speed === sp) fail('Watch setup: Cross did not change Speed');
-    tap('right'); if (sel().join() !== 'rules') fail('Watch setup: right did not reach Rules'); tap('cross'); if (!/Rules/.test(head())) fail('Watch setup: Cross on Rules did not open it'); tap('circle');
-    tap('right'); if (sel().join() !== 'start') fail('Watch setup: right did not reach Apply and restart');
+    tap('down'); if (sel().join() !== 'size') fail('Watch setup: down from Red did not reach Team size (' + sel().join() + ')');
+    const fmt = setup.format; tap('right'); if (setup.format === fmt) fail('Watch setup: right did not change Team size'); tap('cross'); if (setup.format !== fmt) fail('Watch setup: Cross did not step Team size forward');
+    tap('down'); if (sel().join() !== 'speed') fail('Watch setup: down did not reach Speed (' + sel().join() + ')'); const sp = setup.speed; tap('left'); if (setup.speed === sp) fail('Watch setup: left did not change Speed'); tap('cross'); tap('cross');
+    tap('down'); if (sel().join() !== 'rules') fail('Watch setup: down did not reach Rules (' + sel().join() + ')'); const box0 = rules.box; tap('cross'); if (!/Rules/.test(head())) fail('Watch setup: Cross on Rules did not open it'); tap('circle');
+    tap('down'); if (sel().join() !== 'start') fail('Watch setup: down did not reach Apply and restart');
     tap('up'); tap('up'); if (!sel().length) fail('Watch setup: up from the pills lost the focus');
     tap('circle'); if (!gameMenu.open || !names().includes('Watch setup')) fail('Watch setup: Circle should come back to the pause menu');
     gameMenu.close();
@@ -201,7 +210,7 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
       want[slot] = { style: STY[(STY.indexOf(seed[slot].style) + a) % STY.length], level: LV[(LV.indexOf(seed[slot].level) + b) % LV.length], build: BC[(BC.indexOf(seed[slot].build) + c) % BC.length] };
     };
     edit('b1', plan.b1); tap('right'); edit('r1', plan.r1); tap('down'); edit('r2', plan.r2); tap('left'); edit('b2', plan.b2);
-    tap('down'); for (let i = 0; i < 4 && selSlot() !== 'start'; i++) tap('right');
+    for (let i = 0; i < 5 && selSlot() !== 'start'; i++) tap('down');
     if (selSlot() !== 'start') fail('the pad did not reach Apply and restart'); else tap('cross');
     const at = { b1: H1, b2: H2, r1: A1, r2: A2 };
     for (const s of ['b1', 'b2', 'r1', 'r2']) {
@@ -219,6 +228,65 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   });
   for (const f of seats.fails) fail('seats: ' + f);
   if (!seats.fails.length) console.log('ok   each bot seat on its own, pad only (' + seats.rows.join(' | ') + ')');
+
+  // The side-select screens: the D-pad goes to the nearest control that way by where it is on screen, never lands nowhere it should not, and
+  // left and right never confirm a button or a seat (CJ, 15 Dec).
+  const spatial = await page.evaluate(() => {
+    const out = { fails: [], n: 0 }, fail = m => out.fails.push(m);
+    const pad = navigator.getGamepads()[0], BTN = { cross: 0, circle: 1, options: 9, up: 12, down: 13, left: 14, right: 15 };
+    const frame = () => gameMenu.filter(input.sample());
+    const tap = n => { pad.buttons[BTN[n]].pressed = true; frame(); pad.buttons[BTN[n]].pressed = false; frame(); };
+    const nodes = () => [...document.querySelectorAll('#menu [data-r]')];
+    const id = n => n.dataset.slot || (n.dataset.start ? 'start' : n.dataset.pill);
+    const selId = () => { const n = document.querySelector('#menu .sbox.sel, #menu .pill.sel'); return n ? id(n) : null; };
+    const ctr = n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const V = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    for (const [type, format, mode, seated] of [['watch', '1v1', 'watch'], ['watch', '2v2', 'watch'], ['versus', '2v2', 'quick', true], ['versus', '1v1', 'quick', true]]) {
+      watchSet(false, true); if (type === 'watch') watchSet(true, true); else { P.rulesMode = 'half'; }
+      if (format === '2v2') teamSizeSet(2); else teamSizeSet(1);
+      gameMenu.showTitle(true); gameMenu.close(); tap('options');
+      let g = 0; while (document.querySelector('#menu li.sel .name').textContent !== (type === 'watch' ? 'Watch setup' : 'Game setup') && g++ < 12) tap('down');
+      tap('cross'); const cust = gameMenu.cust; if (!cust) { fail(type + ' ' + format + ': the setup screen did not open'); continue; }
+      const total = nodes().length;
+      for (let i = 0; i < total; i++) {
+        const here = nodes()[i], me = id(here), pos = ctr(here);
+        for (const dir of ['up', 'down', 'left', 'right']) {
+          cust.focus(+here.dataset.r, +here.dataset.c);
+          const isSel = here.classList.contains('pill') && !here.classList.contains('go') && here.dataset.pill !== 'rules', you = here.classList.contains('you');
+          if ((dir === 'left' || dir === 'right') && (isSel || you)) continue;   // a selector: left and right change it
+          const before = rules.box, fmt = setup.format, spd = setup.speed;
+          tap(dir); const at = selId(); out.n++;
+          if (document.querySelector('#menu .bpanel') || rules.box !== before || setup.format !== fmt || setup.speed !== spd || /^Rules/.test((document.querySelector('#menu li.sec') || {}).textContent || '')) fail(type + ' ' + format + ': ' + dir + ' on ' + me + ' opened or changed something');
+          const to = nodes().find(n => id(n) === at);
+          if (!to) { fail(type + ' ' + format + ': ' + dir + ' on ' + me + ' lost the focus'); continue; }
+          if (at === me) { const any = nodes().some(n => { if (id(n) === me) return false; const k = ctr(n), al = (k[0] - pos[0]) * V[dir][0] + (k[1] - pos[1]) * V[dir][1], cr = Math.abs((k[0] - pos[0]) * V[dir][1]) + Math.abs((k[1] - pos[1]) * V[dir][0]); return al > 1 && cr <= 2 * al; }); if (any) fail(type + ' ' + format + ': ' + dir + ' on ' + me + ' stayed although something is that way'); continue; }
+          const c = ctr(to), along = (c[0] - pos[0]) * V[dir][0] + (c[1] - pos[1]) * V[dir][1], across = Math.abs((c[0] - pos[0]) * V[dir][1]) + Math.abs((c[1] - pos[1]) * V[dir][0]);
+          if (along <= 0) fail(type + ' ' + format + ': ' + dir + ' on ' + me + ' went to ' + at + ', which is not that way');
+          for (const n of nodes()) { if (id(n) === me || n === to) continue; const k = ctr(n), a2 = (k[0] - pos[0]) * V[dir][0] + (k[1] - pos[1]) * V[dir][1], x2 = Math.abs((k[0] - pos[0]) * V[dir][1]) + Math.abs((k[1] - pos[1]) * V[dir][0]);
+            if (a2 > 0 && a2 < along && x2 < across) fail(type + ' ' + format + ': ' + dir + ' on ' + me + ' skipped ' + id(n) + ' for ' + at); }
+        }
+      }
+      // the two the screenshot was about: down from either side lands on the first setting under it
+      if (type === 'watch') for (const s of ['b1', 'r1', ...(format === '2v2' ? ['b2', 'r2'] : [])]) {
+        const n = nodes().find(x => x.dataset.slot === s); const last = s === 'b1' || s === 'r1' ? (format === '2v2' ? null : 'size') : 'size';
+        if (!last) continue; cust.focus(+n.dataset.r, +n.dataset.c); tap('down'); if (selId() !== 'size') fail('Watch setup ' + format + ': down from ' + s + ' did not reach Team size (' + selId() + ')');
+      }
+      gameMenu.close();
+    }
+    watchSet(false, true);
+    return out;
+  });
+  for (const f of spatial.fails) fail('spatial: ' + f);
+  if (!spatial.fails.length) console.log('ok   setup screens: ' + spatial.n + ' D-pad presses land on the nearest control that way and none confirms anything');
+
+  // Standard (menu-spec 10.1): a sub-menu is a group of several controls, never one setting
+  const lone = await page.evaluate(() => {
+    const bad = [], seen = (rows, at) => { for (const r of rows) { if (!r || 'section' in r || !r.sub || r.custom) continue; const sub = (typeof r.sub === 'function' ? r.sub() : r.sub).filter(x => x && !('section' in x)); if (sub.length < 2) bad.push(at + ' > ' + r.label); seen(sub, at + ' > ' + r.label); } };
+    seen(TITLE_ROOT(), 'main'); for (const c of ['quick', 'practice', 'watch', 'host', 'guest']) seen(PAUSE_ROWS[c](), c);
+    return bad;
+  });
+  for (const b of lone) fail('a sub-menu holds one control: ' + b);
+  if (!lone.length) console.log('ok   every sub-menu is a group of several controls');
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
   console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');
