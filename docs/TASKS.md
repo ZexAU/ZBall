@@ -4,6 +4,43 @@ Every piece of ZBall work that is more than a quick fix starts as a task here, w
 from the LeagueZ playbook (CJ, 15 Dec 2026). The coordinator turns CJ's words into the task; a builder thread does the work;
 a separate checker gives the verdict.
 
+## Status index at handoff (16 Dec 2026)
+
+The project's coordinator was retired on 16 Dec and ZBall moved to a new project with no coordinator and no chat history. This
+index is the cold-start record: one line per task, with its real state and the next step. Read `docs/HANDOFF.md` first. Task
+numbers are not unique in the headings below (T14 is used twice: the bug log, and the rating ceilings; PR titles for the diagnosis
+say T11 and T15 where this file says T21 and T20), so search by title, issue or PR number. Status lines under each task are
+current; Spec and Pass lines are untouched.
+
+### Open, in priority order
+
+| Task | Why it matters | State | Next step |
+|---|---|---|---|
+| **T30** Planted gait and new character port (issue #283, PR 284 open, branch `Animation`) | CJ, 16 Dec: "next we're working on taking our new run animations and integrating them into basketball ... fit it into every other movement type, specifically in a live sim controlled by my controller". Then: "where is the new player skeletons and run animations". Root fix for foot sliding (T18, `docs/research/foot-skate.md`). Built by CJ's local animation chat in `C:\Games\Claude\ZBall`. Full task text, with results, is in `docs/TASKS.md` **on the `Animation` branch** (not on main yet; it would conflict). | Steps 1 and 2 built: planted gait selectable beside classic (head 932ac5d), then a later commit draws the sandbox's skinned body (head 5194cda, `src/charrig.js`, `src/sbody.js`). Checker on 932ac5d: pass lines 1 and 2 Done, 3 partly Done, 4 Not done. Live games: 9% of stances skate more than 30 cm, up to 1.9 m, tagged land/plant, not pivot. Dunk gather median skate 17.6 cm; slide p90 48 to 71 cm. Scope widened (CJ, 16 Dec): port the sandbox's whole character (skinned body from `buildRig`, all locomotion layers) behind the same Gait switch; unported moves (ball handling, shooting, dunks, layups, pivot, spin) keep their old poses. | Finish step 4 on `Animation`, fix the skate causes above, get a fresh checker on the head, send contact sheets, let CJ compare on the /test/ link. Do not merge to main before CJ has checked it in live games. |
+| **T31** `/test/` link (PR 285 merged) | CJ, 16 Dec: "that's a really length and shit way to test stuff." https://zexau.github.io/ZBall/test/ serves the `Animation` branch with a TEST BUILD label and the planted gait on. | Built and merged. The Pages workflow redeploys /test/ only on a push to `Animation` (plus a 30-minute schedule). | `Animation` must merge main once (done at 72c386a for #285; repeat after any later main change that touches the workflow) so pushes redeploy it. |
+| **T33** Menus rebuilt (PR 287; T32 stocktake PR 286, both merged) | CJ, 16 Dec: "the menu pass was essentially not even done ... no, do EVERY menu ... I'll let you spec it." | Merged. **CJ has not QA'd them yet.** QA list: `docs/handoff-assets/menu-rebuild/QA-list.md` (13 findings, all fixed; screenshots lived in the old project's shared folder and are not kept; regenerate with the menu screenshot tools in `tools/`). | CJ plays every menu; each miss goes on the QA list as a new row and is fixed one at a time. Later UX pass wanted by CJ (T12): setting rows at full menu width look bad; no spec yet, ask him for specifics first. |
+| **T21 / Brief 3** Shooting realism and dead dribbles (PR 281 merged: diagnosis only, no game change) | Bot 3P% is 13 to 19% and 30 to 40% of possessions end in a forced pick-up, for every profile. Report: `docs/research/shooting-diagnosis.md` (tables in `docs/handoff-assets/shooting-diagnosis/tables.md`; benchmarks in `docs/handoff-assets/research-briefs/brief-3-result.md`). | Diagnosis found an "open after restart" **bot bug**: the bot reads the defender from a history array that is not reset when roles swap, so after a restart it expects almost no contest and takes a contested three. Fixing it (an experiment, not applied) lifts half-court released 3P% from 26.4% to 41.0%. Not applied because it waits on CJ's realism-versus-arcade session. | Ask CJ three questions together (the report's list): (1) shooting level: real (about 39% open, 29% contested, half the threes open) or arcade; (2) scoring pace; (3) cost of a contest (F4/F5/F6 in the report, including a restart with the defender further back). Then apply the bot fix as a root-cause fix and build T5 on it. |
+| **T24 to T29** Dunk follow-ups (`docs/dunk-design.md`) | CJ, 15 Dec: dunks decided at take-off from real state, hand picked in the air, blocks by contact. T13 and T28 are merged (PR 277). | **T26** (source the speed a running dunk keeps through the plant; air speed is authored, 4.1 to 4.9 m/s against a cited 3.7 to 3.9). **T27** (no wall at the rim: horizontal speed drops 4.85 to 1.70 m/s in one frame when the hand reaches the rim). **T29** (a dunk-capable player standing or jogging 1.6 to 2.6 m out gets a jump shot or layup because the run-in is 0.3 s at current speed: no step-in). **T24** (stick picks the hand in the air, stick down slams, statue of liberty). **T25** (bots defend a dunk by reading the finisher's reachable ball; needs research brief 2, which is not in the repo). All drafts, Pass lines unwritten for T24 to T27. | Order: T29 and T27 (they affect every dunk CJ sees), T26 (needs sourced data), then T24, then T25. Write Pass lines with sources before building. |
+| **T17** Weight and reach rescale with height (PR 275 merged) | Brief 4: mass, wingspan and reach should follow the brief's formulas. | Merged: a height change in the menu and the gallery rescales weight by `weightAtHeight` and keeps the build's own deviation. Reach stays the game's formula (1 to 5 cm above the brief's regression), gap documented. | Only the reach decision is open (wingspan-based reach per brief section 3b, or keep and document). Low priority. |
+| **T1 to T1e** Crossover hand (PRs 247, 262, 270, 273 merged) | CJ, 14 Dec: "worm arms is a bug". | Merged and checked Done. The hand-limit loosening noted earlier was fixed by T1d: `stepMax` is 0.052 m per frame at 1.77 m, measured on 12 BallPlay-M hand switches (`data/reference/dribble-crossover-hand.json`), scaled by height. Open issues: #260 (behind the back: the receiving hand ends 14 to 18 cm from the ball before the catch), #261 (headless vs browser disagree in one scene when the carry forward is 0.27 m or less). The crossover thread was blocked only waiting for CJ's game. | CJ's game: receiving arm hangs low, comes out late, takes the ball on the upper outer side of the palm. If he says a crossover looks wrong, send him through `docs/crossover-hand.md`. Then #260 and #261. |
+| **Animation viewer** moves ("Add the missing moves to the animation viewer" thread, blocked) | Viewer lists a demo for every move (`animViewRegister`). | Last known (14 Dec): floor-sit fixed and merged (PR 222), `check:pose` and `npm run sheet` added. That thread's open items were a dunk slam-timing report (superseded by the dunk rework, T13) and the missing moves themselves. **Status of the missing-moves list unknown, check** the viewer's entry list against the moves in `moves.js`, `finishing.js` and `MOVES`. | Compare and add any missing entry, one PR. |
+| **T15** Flaky `tools/mocap/shot-live.js` (issue #268) | Fails in some runs (1.75 m, left-hand dribble, elbow overshoot 0.06 to 0.10 against 0.06) and stops `npm run check` before the checks after it. | Draft. | Find what varies run to run, remove it, never loosen the limit. Pass: 10 identical runs. |
+| **T3 / T16** Real limits leftovers, lane drill | Quickness and strength ceilings are built (PR 267); the advanced view, a lane-agility drill and the price re-run are not. T16: lane drill barely moves with quickness (issue #269). | Drafts. | Decision A2 in `docs/DECISIONS.md` (strength weight term) comes first. |
+| **T2, T4, T5, T6, T12** | Rule-bug sweep at tuning extremes (#187); balanced bot collapses in mirror play; pick-ups and 3P% for every bot (T5 waits on T21); 2v2 passing-lane steals and an IQ gamble trait; menu UX pass. | Drafts, Backlog. | Pick up after the items above. |
+| Board | Backlog and ponders are GitHub issues; index is issue #82. | Open issues include #207, #162, #161, #154, #152, #147, #140, #125, #121, #120, #106, #78, #77, #76, #75, #74 to #62. | Follow `CONTRIBUTING.md`. |
+
+### Done, waiting only on CJ's game
+
+T8 (pad navigation in every in-game menu), T9 (each bot seat on its own), T10 (menu consistency), T11 (each option once per
+context): merged and then superseded in layout by T33, still enforced by `npm run check:menu`. T19 (movement starts the dribble
+on a caught ball, PR 276): CJ should no longer be locked in a pivot after a catch; send a bug log if he is. T7 is superseded by T19.
+T20 (guest without a lobby cannot move, PR 279) merged.
+
+### Done and closed
+
+T13 and T28 (dunk take-off window, PR 277; line 3 follow-up is T26), T14 bug log (PR 282), T14 rating ceilings (PR 267), T17
+(PR 275), T18 foot-skate diagnosis (PR 272), T1 to T1e, T20, T21 diagnosis (PR 281), T31 (PR 285), T32 (PR 286).
+
 ## How it works
 
 1. **Written first.** A task has Why (CJ's words and date), Spec, numbered Pass lines, and a label: **Blocking** (would make the
@@ -48,7 +85,7 @@ These were open work found in the issues, specs and docs on 15 Dec. They are dra
 thread starts. Numbers quoted come from the cited doc or issue.
 
 ## T1: Make the crossover catching hand meet the ball
-Label: Backlog        Status: started
+Label: Backlog        Status: merged (PR 262), waiting on CJ's game
 Issue: #249        Opened: 15 Dec 2026
 Why: After PR 247 (14 Dec) the receiving hand trails 0.4 to 0.9 m behind the ball on crossovers in live games (issue #249). CJ, 14 Dec,
 on the arm work: "worm arms is a bug". The #249 redesign sketch is not a question for CJ: it is real-world accuracy, decided from reference.
@@ -85,7 +122,7 @@ Builder follow-up (not merged): fix lines 2 to 4 in a new task, not by editing t
 CJ's game: -
 
 ## T1b: Close the crossover checker's Not done lines
-Label: Backlog        Status: started
+Label: Backlog        Status: merged (PR 262)
 Issue: #249 (PR 262)        Opened: 15 Dec 2026
 Why: Checker verdict on T1, 15 Dec: lines 2, 3 and 4 Not done (see T1).
 Spec:
@@ -357,7 +394,7 @@ Verdict: -
 CJ's game: -
 
 ## T12: Menu UX pass
-Label: Backlog        Status: draft (no spec yet)        Opened: 15 Dec 2026
+Label: Backlog        Status: draft (no spec yet; the rebuild T33 covered the structure, CJ's later UX pass is still unwritten)        Opened: 15 Dec 2026
 Issue: file it if missing (`ui`, `backlog`)
 Why: CJ, 15 Dec: "we'll do more specific UX passes as we go (example, having individual settings be as wide as the menu is bad, but we'll get it functional first)".
 Spec: none yet. Do not start until CJ gives the specifics; menus are functional first (DECISIONS Part B).
@@ -367,7 +404,7 @@ Verdict: -
 CJ's game: -
 
 ## T13: Dunk take-off window: jump only as high as the dunk needs, leave as early as you can
-Label: Backlog        Status: checked (line 3 Not done, follow-up T26)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Label: Backlog        Status: merged (PR 277; line 3 Not done, follow-up T26)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
 Issue: #280
 Design: `docs/dunk-design.md` sections 1 and 2.
 Why: CJ, 15 Dec: "im testing a Wem B slasher, and the dunk issue is even more apparent. he can reach the ring from outside the restricted zone, yet he runs up next to the basket before he jumps." CJ, 15 Dec: "extremely tall players still walk right up to the basket before they initiate their dunk, so their arms end up a foot above the basket, then it comes straight down vertically ... they take off where their peak height is the point where they dunk, they dont jump 3 feet above it then slam down immediately." CJ, 15 Dec: "if you're coming in from outside, it needs to be the earliest point it possibly can. with momentum, michael jordan style."
@@ -402,7 +439,7 @@ Re-check (checker, 15 Dec, after T28): 3 Not done: T28 changes nothing here; `no
 CJ's game (expected): a long player sprinting in with R2 + the stick leaves well outside the restricted area (a 2.21 m, 2.43 m wingspan big about 3.7 m out) and puts the ball down onto the rim on the way down, not from a foot above it; a short guard leaves about 2.5 m out with a full jump; speed in the air matches the last gather step. Still there (T27): the forward speed drops at the moment the hand reaches the rim.
 
 ## T28: A player who cannot dunk lays it up, or shoots from further out
-Label: Blocking (for T13)        Status: checked (all Done)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Label: Blocking (for T13)        Status: merged (PR 277)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
 Issue: #280 (with T13)
 Why: CJ, 15 Dec: "this one depends on player capabilities. if they could technically dunk, it should attempt it. if it's impossible due to stats/height, it should become a layup attempt, or a regular FG if starting far out enough (this doesn't apply to where a defender would block a dunk, because the offensive player independently wants to dunk if physically possible in isolation)"
 Spec:
@@ -436,7 +473,7 @@ Verdict: -
 CJ's game: -
 
 ## T14: A complete, replayable bug log
-Label: Backlog (tooling, high value)        Status: started        Owner: builder thread        Opened: 15 Dec 2026
+Label: Backlog (tooling, high value)        Status: merged (PR 282)        Owner: builder thread        Opened: 15 Dec 2026
 Issue: #278
 Why: CJ, 15 Dec: "ideally the log catches everything important, player positions, ball position, speed telemetry, game state etcetc. logs are designed i hope to be read once then deleted, so it should be as cohesive as possible." The current log missed Circle presses, so the pivot bug could not be diagnosed (PR 244).
 Spec:
@@ -511,7 +548,7 @@ Verdict: -
 CJ's game: -
 
 ## T18: Diagnose foot sliding (gait and the dunk/layup gather)
-Label: Backlog (diagnosis only)        Status: built        Issue: #271        Opened: 15 Dec 2026
+Label: Backlog (diagnosis only)        Status: done (PR 272)        Issue: #271        Opened: 15 Dec 2026
 Why: CJ, 15 Dec: "a check but no changes yet: players seem to slide around a lot. they've been doing a new gather step when they go to dunk (very loosely speaking), where they hold the ball but kinda just slide for a little." The gather was added in PR 237 (14 Dec).
 Spec: Diagnosis only. No change to game code, animation or tuning; a PR may add measurement tools and a report. Measure foot skate (how far a planted foot moves along the floor) in live games: the dunk and layup gather, running and jogging, starts, stops, direction changes, defensive slides, several heights and speed ratings. Compare with real motion (the project's mocap). Find the cause per situation with code lines, root cause or symptom.
 Pass lines:
@@ -526,7 +563,7 @@ Verdict (checker): 1 Done; 2 Done; 3 Done (flagged: 5.3 and fix 2 rested on the 
 CJ's game: no game change.
 
 ## T14: Finish the rating ceilings by height (quickness, strength, reach, fatigue)
-Label: Backlog        Status: built, waiting on the checker        Opened: 15 Dec 2026
+Label: Backlog        Status: merged (PR 267)        Opened: 15 Dec 2026
 Issue: #238 (parts (a) and (b) of T3 are done by this task)
 Why: #238 left quickness and strength ceilings unbuilt (15 Dec). CJ commissioned research for them (brief 4, `research-briefs/brief-4-result.md`, sourced, with [Est] and [DS] marks). Standing decisions (CJ, 14 and 15 Dec): ratings are absolute and mean the same at every height; height only caps them; 99 is the best real value and is reachable by the best-suited body. Players see ratings only, and an optional advanced view shows real stats.
 Spec:
@@ -563,7 +600,7 @@ Pass lines:
 1. The lane drill time moves with quickness over the real range (about 11.1 to 9.97 s for 75 to 99) or the spec says why not.
 
 ## T17: A height change rescales mass and reach for every build
-Label: Backlog        Status: draft        Issue: #274
+Label: Backlog        Status: merged (PR 275)        Issue: #274
 Why: T14 (brief 4) asked body mass, wingspan and reach to follow the brief's formulas wherever the game derives them. The menu now scales weight by the BMI curve on a height change (`weightAtHeight`), but the My Player gallery height step does not rescale weight at all, and reach stays the game's own formula (1 to 5 cm above the brief's regression).
 Spec: Every place a build's height changes (menu row, gallery, any new editor) rescales weight by `weightAtHeight` and keeps the build's own deviations; reach and its effect on play are decided from wingspan (brief section 3b) or the game formula is kept with the gap documented. Stored builds are never rewritten except to cap. Must not change: Balanced, preset values, the speed, vertical, quickness and strength ceilings.
 Pass lines:
@@ -576,7 +613,7 @@ Verdict: -
 CJ's game: -
 
 ## T20: A guest in a room without a lobby cannot move (check:online red since PR 263)
-Label: Blocking        Status: in progress
+Label: Blocking        Status: merged (PR 279)
 Why: `npm run check:online` failed in the T14 thread's container on main ("the friend did not move the teammate"). Found: PR 263 made the lobby screen swallow the pad, and `lobbyOnJoined` shows that screen for every guest, but a room opened from the online panel (`netHost` without `lobbyHost`) never sends a lobby state to hide it, so that guest is stuck behind it.
 Spec: a guest sees the lobby only when the host sends a lobby state (`lobbyOnState`). Must not change: lobby rooms, the pad in the lobby, anything in play.
 Pass lines:
@@ -587,7 +624,7 @@ Verdict: -
 CJ's game: a friend joining a room from the online panel can move.
 
 ## T19: Moving after a catch starts the dribble
-Label: Blocking        Status: in progress
+Label: Blocking        Status: merged (PR 276), waiting on CJ's game
 Issue: none filed; the PR says `Task T19`        Opened: 15 Dec 2026
 Why: CJ, 15 Dec: "the pivot foot bug is still there ... there are periods of time where i can't move my character. as soon as i get the
 ball, i'm locked into pivot foot". Then: "oh god no, movement starts the dribble always. maybe make small movements rotate the pivot
@@ -618,7 +655,7 @@ you pick up the dribble you can only pivot.
 
 
 ## T21: Diagnose low 3P% and dead dribbles
-Label: Backlog (diagnosis only)        Status: started        Opened: 15 Dec 2026
+Label: Backlog (diagnosis only)        Status: diagnosis merged (PR 281); fix waits on CJ (see T21 handoff line)        Opened: 15 Dec 2026
 Issue: none yet (T5 is the older fix task; this diagnosis feeds it)
 Why: Bot 3P% is 13 to 19% and forced pick-ups are 30 to 40% of possessions for every bot profile (tuning run, PR 253, 15 Dec). The research (`research-briefs/brief-3-result.md`) gives real benchmarks: about 27% is the floor for any real level, about 39% wide open, and at most about 10% of drives end in a dead dribble. CJ, 15 Dec: "all decisions about brief 3 can be their own session, nothing for me to answer immediately". Nothing changes until he has discussed realism against arcade.
 Spec: Diagnosis only. Change no game code, tuning or bot values. A PR may add measurement tools and a report only.
@@ -638,7 +675,7 @@ CJ's game: -
 
 
 ## T31: A fixed /test/ link for the Animation branch
-Label: Backlog (tooling)        Status: started        Opened: 15 Dec 2026
+Label: Backlog (tooling)        Status: merged (PR 285)        Opened: 15 Dec 2026
 Why: CJ, 16 Dec: "that's a really length and shit way to test stuff. open a new preview, have to manually jump to it in the tuning. surely there's a cleaner solution".
 Spec: The Pages workflow builds main at the root (unchanged link) and the `Animation` branch under `/test/`, on a push to either branch (plus a 30-minute schedule until Animation has merged main). The /test/ page shows a "TEST BUILD" label and tab title, and the planted gait is the default there by a deploy-time edit of the `animGait` default; main's source and defaults do not change. Nothing is pushed to `Animation`.
 Pass lines:
@@ -650,7 +687,7 @@ CJ's game: bookmark /test/; it always shows the latest Animation branch, labelle
 
 
 ## T32: Take stock of every menu, then one design language
-Label: Backlog (UI)        Status: started        Opened: 16 Dec 2026
+Label: Backlog (UI)        Status: merged (PR 286)        Opened: 16 Dec 2026
 Why: CJ, 16 Dec: "the menu pass was essentially not even done. in the practice mode this is what we have. just a line of options, no cohesiveness with the other menus", then "no, do EVERY menu. get a thread to take stock of every menu we have, write down design language and layouts, what needs to be kept, what has it's own home".
 Spec: Documentation and screenshots only. Change no menu, row, label or game behaviour; the rebuild waits for CJ's review of the design language. Extend `docs/menu-spec.md` (new section 14), no second source of truth. Cover: (1) design language, (2) the standard layouts, (3) a home map giving every option one home with duplicates and misplaced items flagged, (4) keep and change per menu. Add tools that draw every screen.
 Pass lines:
@@ -663,7 +700,7 @@ CJ's game: nothing changes in the game; read section 14 of the menu spec and the
 
 
 ## T33: Rebuild every menu to the stocktake (spec section 14)
-Label: Blocking (UI, CJ: menu requests keep getting missed)        Status: started        Opened: 16 Dec 2026
+Label: Blocking (UI, CJ: menu requests keep getting missed)        Status: merged (PR 287), waiting on CJ's QA        Opened: 16 Dec 2026
 Why: CJ, 16 Dec: "the menu pass was essentially not even done. in the practice mode this is what we have. just a line of options, no cohesiveness with the other menus"; "no, do EVERY menu"; "I'll let you spec it".
 Spec: The 13 findings of menu-spec 14.3, by the rules in 14.6 and the pause skeleton in 7.9. Menu structure and wording only: no game logic, sliders, defaults or controller rules change.
 Pass lines:
