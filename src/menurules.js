@@ -25,7 +25,7 @@ const MENU_RULES = {
   botLevel:   'YYYYYR',   // opponent difficulty and style (Practice: the defender's build); Watch: both teams
   rules:      'YY-YYR',   // court, length, shot clock, fouls, pause after a make
   skip:       'Y---YR',  // their possessions skipped: a 1v1 option (see menuState)
-  speed:      '---Y--',
+  speed:      '------',   // Watch's speed is the pause menu's Watch speed row only (menu-spec 10.2)
   myPlayer:   'YYY-YY',   // your build (bots have theirs)
   settings:   'YYYYYY',
   tuning:     'YYYYY-',
