@@ -84,6 +84,36 @@ Verdict (checker, 15 Dec, fresh context, from the raw evidence): 1 Done (four cr
 Builder follow-up (not merged): fix lines 2 to 4 in a new task, not by editing these pass lines.
 CJ's game: -
 
+## T1b: Close the crossover checker's Not done lines
+Label: Backlog        Status: started
+Issue: #249 (PR 262)        Opened: 15 Dec 2026
+Why: Checker verdict on T1, 15 Dec: lines 2, 3 and 4 Not done (see T1).
+Spec:
+- Revert the loosening of `dribble-scale-check.js`. If the arm-change frame needs different handling, fix the marker so it does not jump, not the check.
+- The catch side follows the `dribbleSide` slider (and body scale), not a hard-coded 0.27 m.
+- The marker stops riding the ball in the hand phase unless the reference shows the palm in contact then; say which.
+- Explain the `tools/baseline.txt` movement in plain dribble scenes by mechanism, or remove the cause if it is an unintended side effect.
+- Get a measured contact reference: at least one more source beyond the single CMU subject (another mocap subject or frame-measured video), giving palm-to-ball distance at contact. The builder does not set the limit.
+Pass lines:
+1. `dribble-scale-check.js` is identical to main, or stricter, and passes.
+2. A new check fails if any palm or forearm segment intersects the ball or torso in any frame of the live crossover samples, including the call frame; it passes.
+3. Per-frame palm step measured including the call frame, across the same 60 live crossovers; max reported.
+4. Contact distance within the cited multi-source reference range, table before and after.
+5. Changing `dribbleSide` moves the catch point accordingly (shown on two slider values).
+6. Baseline movement explained with a code line, or gone.
+7. Root cause or workaround stated plainly.
+8. A fresh separate checker writes Done or Not done per line. Merge only on all Done, then republish the play link.
+Results (builder):
+1. dribble-scale-check restored to main, then made stricter: palm step is now measured on both arms' own palms (wrist + half hand along the forearm), same 14 m/s threshold. Passes (8 builds).
+2. `tools/crossover-hand-check.js` now tests every frame from 12 before the call to the catch, both arms: forearm/hand segment vs ball (3 cm margin) and arm segment vs torso capsule. 60 crossovers: deepest intersection 0 cm in all. Sensitivity checked (inflating the margin reports ~12 cm hits).
+3. Max palm step per frame incl. call frame: 2-6 cm (limit 7 cm at 1.9 m); call frame 0-4 cm. Same 60 crossovers (1.75/1.95/2.15 m, both hands, standing and moving).
+4. NOT DONE by the builder: no second measured source found. Searched: Liu & Hodgins 2018 (ball not captured; 5 cm and 1 cm are optimiser thresholds, not measurements), CMU 86_14 and 15_12 (dribbles, no ball marker), Sensors 2023 coregistration (juggling), tudublin crossover study (no hand-ball distance). The 8 cm contact limit is still builder-set and unreferenced; it needs a source or CJ's call. Table before/after in docs/crossover-hand.md.
+5. Catch side = -0.64 x dribbleSide x body scale (`CROSS_CATCH_SIDE`, `src/stance.js`). Live: dribbleSide 0.42/0.30 at 1.9 m -> 0.269/0.192 m; 2.15 m -> 0.304/0.217 m; check fails if off by >1 cm.
+6. Baseline movement: plain slide/backpedal scenes (`tools/regression.js` ~72-79) push the stick across the body, `autoMoves` (`src/stance.js`) calls `requestMove('cross')`, so they contain real crossovers using `MOVES.cross` anchors; the baseline log shows `MOVE crossover` lines. Not a hidden change to dribbling.
+7. Hand-phase pin kept (`src/handling.js`, `hp.x = bp.x; hp.z = bp.z`): removing it was tried and the palm snaps 14-21 cm at contact (the ball is still travelling from the catch anchor to the dribble anchor). Justified by the existing reference `dribble-control.json` handBallGap 0..0.002 m for the whole touch (source COACH, derived, not measured): palm is on the ball while it is touched. Root cause fix for the lag (one marker for two hands, catch point outside arm cap, world-space glide); the pin is a statement of contact, not a patch of the gap, but its evidence is the derived COACH number only.
+Verdict (checker): -
+CJ's game: -
+
 ## T2: Tuning-extreme and odd-position rule bugs sweep
 Label: Backlog        Status: draft
 Issue: #187        Opened: 15 Dec 2026

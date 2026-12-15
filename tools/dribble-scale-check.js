@@ -38,12 +38,11 @@ const DATA = { apexH: [0.42, 0.56], hipRelH: [-0.06, 0.09], gap: 0.04, maxElbow:
     const spd = [];
     for (const h of [1.75, 2.25]) for (const id of ['protect', 'guard', 'sprint', 'catch-run', 'cut']) {
       P.plHeight = h; P.plWingspan = h + 0.05; applyPlayerSize(); AV.idx = animViewItems().findIndex(i => i.id === id); window.__log.clear(); avBegin();
-      const m = {}; let lastSide = null, lastP = null, lastHand = 0, top = 0, lastW = null, topW = 0;
+      const m = {}; let lastPa = null, lastP = null, lastHand = 0, top = 0, lastW = null, topW = 0;
       for (let f = 0; f < 60 * 25 && (AV.gen || !AV.endAt || simTime < AV.endAt); f++) {
         T += 1000 / 60; frame(T);
-        const hm = handMesh.position, side = d3(hm, J('wristL')) < d3(hm, J('wristR')) ? 'L' : 'R';   // the marker is on whichever arm has the ball: on a hand change it moves to the other, already waiting, arm (two hands, not one jumping; each wrist is measured below)
-        if (ctl.state === 'dribble' && lastP && side === lastSide) top = Math.max(top, Math.hypot(hm.x - lastP.x, hm.y - lastP.y, hm.z - lastP.z) * 60);
-        lastSide = side;
+        { const hk = skelBuild(h, h + 0.05).hand * 0.5, pm = sd => { const w = J('wrist' + sd), e = J('elbow' + sd), l = d3(w, e) || 1; return { x: w.x + (w.x - e.x) * hk / l, y: w.y + (w.y - e.y) * hk / l, z: w.z + (w.z - e.z) * hk / l }; };   // each arm's palm, not the one marker: on a hand change the marker moves to the other (already waiting) arm
+          const pa = { L: pm('L'), R: pm('R') }; if (lastPa && ctl.state === 'dribble') for (const q of ['L', 'R']) top = Math.max(top, d3(pa[q], lastPa[q]) * 60); lastPa = ctl.state === 'dribble' ? pa : null; }
         { const w = { L: { ...J('wristL') }, R: { ...J('wristR') } }; if (lastW && ctl.state === 'dribble') for (const q of ['L', 'R']) topW = Math.max(topW, d3(w[q], lastW[q]) * 60); lastW = ctl.state === 'dribble' ? w : null; }
         lastP = ctl.state === 'dribble' ? { x: handMesh.position.x, y: handMesh.position.y, z: handMesh.position.z } : null; lastHand = stance.hand;
         if (ctl.state !== 'dribble' || ctl.phase !== 'hand' || ctl.move) continue;

@@ -192,9 +192,11 @@ function approach() {
    is dribblePush()'s usual ballistic solve, aimed at that anchor.
    Where the ball travels decides how exposed it is to a poke.
    ============================================================ */
+// The crossover's catch point sits under the receiving shoulder (CMU 06: palm 0.14 H out from the hips, docs/crossover-hand.md), 0.643 of the dribble hand's side distance (0.27 m of 0.42 m), so it follows the dribbleSide slider and the body scale.
+const CROSS_CATCH_SIDE = 0.27 / 0.42;
 const MOVES = {
   //            carry: where the hand takes the ball before the push    catch: where the hand meets it after the bounce (s = old ball hand)
-  cross:  { label: 'crossover',        swap: true,  exposed: true, cost: () => P.crossCost,  carry: s => ({ side: 0.22 * s, up: P.moveLow, fwd: 0.3 }),   catch: s => ({ side: -0.27 * s, up: P.moveLow, fwd: 0.11 }) },
+  cross:  { label: 'crossover',        swap: true,  exposed: true, cost: () => P.crossCost,  carry: s => ({ side: 0.22 * s, up: P.moveLow, fwd: 0.3 }),   catch: s => ({ side: -CROSS_CATCH_SIDE * P.dribbleSide * s, up: P.moveLow, fwd: 0.11 }) },
   legs:   { label: 'between the legs', swap: true,  cost: () => P.legsCost,   carry: s => ({ side: 0.3 * s, up: P.moveLow, fwd: 0.05 }),  catch: s => ({ side: -0.35 * s, up: P.moveLow, fwd: -0.05 }) },
   behind: { label: 'behind the back',  swap: true,  cost: () => P.behindCost, carry: s => ({ side: 0.35 * s, up: 0.65, fwd: -0.4 }),     catch: s => ({ side: -0.42 * s, up: 0.75, fwd: -0.25 }) },
   inout:  { label: 'in-and-out',       swap: false, exposed: true, cost: () => P.crossCost,  carry: s => ({ side: 0.05 * s, up: P.moveLow, fwd: 0.4 }),  catch: s => ({ side: P.dribbleSide * s, up: P.dribbleHeight, fwd: P.dribbleForward }) },

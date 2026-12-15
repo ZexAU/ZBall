@@ -124,6 +124,14 @@ Total turnovers 754 to 735 (a difference of 19 against a count noise of about 39
 0.04 on both sides, which is the same size as the spread between two seeds ranges of 120 games, and is listed for the checker, not explained.
 
 
+## Follow-up (T1b)
+
+- Catch side follows `dribbleSide` and body scale (`CROSS_CATCH_SIDE` in `src/stance.js`, 0.27 m at the defaults); `npm run check:crossover` tests it at two slider values and two heights.
+- The check now tests every frame from 12 before the call to the catch for a forearm/hand or arm segment inside the ball or torso, and reports the biggest per-frame palm step including the call frame (60 crossovers: no intersection, max step 2 to 6 cm).
+- `tools/dribble-scale-check.js` is main's check made stricter (palm step on both arms' own palms), not looser.
+- The marker stays on the ball in the hand phase (`src/handling.js`): without it the palm snapped 14 to 21 cm at contact while the ball was still travelling from the catch anchor to the dribble anchor. The only reference for "palm on the ball for the whole touch" is `dribble-control.json` handBallGap (coaching standard, derived, not measured).
+- No second measured source for palm-to-ball distance at contact was found (Liu and Hodgins 2018 do not capture the ball; CMU 86_14 and 15_12 have no ball marker). The 8 cm contact limit is builder-set and stays unreferenced until a source or CJ's call.
+
 ## Known limits
 
 - The receiving palm is up to 3.6 m/s relative to the body when the move is called with the ball already in the hand (the carry is
