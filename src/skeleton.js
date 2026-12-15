@@ -273,7 +273,8 @@ function skelHandSwap(r, hands) {
   for (const sd of ['L', 'R']) {
     const t = hands[sd], l = st.last[sd];
     if (t && l && k < 1 && k >= 0) hands[sd] = Object.assign({}, t, { x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k, z: l.z + (t.z - l.z) * k });
-    st.last[sd] = hands[sd] ? { x: hands[sd].x, y: hands[sd].y, z: hands[sd].z } : null;
+    else if (!t && l && l.held && k < 1 && k >= 0 && ctl.state === 'dribble' && !ctl.pending && !shotAnim()) hands[sd] = { x: l.x, y: l.y, z: l.z, w: 1 - k, fade: true };   // the hand that let go: it relaxes from the ball to its rest pose over the swap, not in one frame
+    st.last[sd] = hands[sd] ? { x: hands[sd].x, y: hands[sd].y, z: hands[sd].z, held: !!hands[sd].fade || sd === hands.mark } : null;
   }
 }
 function drawSkeletons(pp, pyaw) {
@@ -285,6 +286,7 @@ function drawSkeletons(pp, pyaw) {
     if (pdef.armUp) { const a = plArmAt(pp.x, feetY, pp.z, pyaw); extra = { side: 'R', p: skelPalmFromTip(a.a, armRaiseTip(a.a, a.b, armRaiseK('you', true)), H, W) }; }
     else if (pdef.recoverT > 0) { const s = pdef.pokeSide, fx = Math.sin(pyaw), fz = Math.cos(pyaw), rx = -Math.cos(pyaw), rz = Math.sin(pyaw);
       extra = { side: s > 0 ? 'R' : 'L', p: _v(pp.x + rx * 0.35 * s + fx * 0.55, feetY + 0.95, pp.z + rz * 0.35 * s + fz * 0.55) }; }
+    else if (ctl.recv) extra = { side: ctl.recv.hand > 0 ? 'R' : 'L', p: _v(ctl.recv.p.x, ctl.recv.p.y, ctl.recv.p.z) };   // the hand that will take the ball on a hand change is already on its way (src/handling.js recvHand)
     if (!pdef.armUp) armRaiseK('you', false);
     const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkHang));
     const hands = skelHands('you', pp.x, pp.z, pyaw, busy ? handMesh.position : null, stance.hand, extra);
