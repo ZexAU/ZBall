@@ -659,6 +659,13 @@ Spec:
 - Must not change: gameplay, physics, movement, AI or tuning (`P`). Animation stays visual only: it never writes game state and the
   headless sim does not need it. Where the game's path asks more than a body can do (for example its 38 and 50 m/s2 starts and
   stops), the gait does not change the path: it reports the gap, and changing movement is a separate question for CJ.
+4. (Added 16 Dec, scope change, CJ: "where is the new player skeletons and run animations"; `docs/DECISIONS.md` Part B.) Port the
+   sandbox's whole character, not only the feet: the skinned body and proportions from `buildRig()` (`character-rig.js`, `dims()`), and
+   every locomotion layer (springs, pelvis and spine, foot planting, stride model, anticipation, arms). In `src/`, replacing what
+   `skeleton.js` draws and extending `anim.js`, chosen with the same Gait switch, so the TEST build (/test/, T31) shows it by default.
+   The game still moves the body. Moves the sandbox doesn't have (ball handling, shooting, dunks, layups, pivot, spin) keep their
+   current poses on the new body; a pose that can't be mapped onto the new skeleton is listed, not guessed. Pass lines 1 and 2 apply;
+   also run `check:footskate` and send contact sheets of the new body running, cutting and stopping. Merge main into Animation first.
 Pass lines:
 1. With the classic gait selected, the regression baseline is identical (`node tools/regression.js --node`) and `npm run check`
    passes.
@@ -721,3 +728,15 @@ foot in the world and steps it. The toe lifting at full leg stretch is how a sta
 plant's foot now finishes its swing onto the spot instead of being moved there.
 Verdict (checker): -
 CJ's game: -
+
+
+## T31: A fixed /test/ link for the Animation branch
+Label: Backlog (tooling)        Status: started        Opened: 15 Dec 2026
+Why: CJ, 16 Dec: "that's a really length and shit way to test stuff. open a new preview, have to manually jump to it in the tuning. surely there's a cleaner solution".
+Spec: The Pages workflow builds main at the root (unchanged link) and the `Animation` branch under `/test/`, on a push to either branch (plus a 30-minute schedule until Animation has merged main). The /test/ page shows a "TEST BUILD" label and tab title, and the planted gait is the default there by a deploy-time edit of the `animGait` default; main's source and defaults do not change. Nothing is pushed to `Animation`.
+Pass lines:
+1. `npm run check` passes.
+2. The main link loads and is unchanged after the deploy.
+3. `/test/` loads, shows the TEST BUILD label, and the Gait dropdown reads Planted by default.
+Results: -
+CJ's game: bookmark /test/; it always shows the latest Animation branch, labelled, with the planted gait already on.

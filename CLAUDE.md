@@ -93,7 +93,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA: republish with `publish_files` from up-to-date main
 (`git fetch origin main` first), sending `index.html`, `css/style.css` and every `src/*.js` at their repo paths, in
 `replace` mode. Never publish the single-file online build (`dist/zball.html`) as `index.html`: that shipped stale builds.
-GitHub Pages deploys from main automatically and needs no republish. The play link declares the `downloads` capability
+GitHub Pages deploys from main automatically and needs no republish. The same deploy serves the `Animation` branch at https://zexau.github.io/ZBall/test/ (TEST BUILD label, planted gait on by default; deploy-time only). The play link declares the `downloads` capability
 (Export bug log saves through it); a republish keeps it.
 
 ## Spec and doc index
