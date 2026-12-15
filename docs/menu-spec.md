@@ -12,7 +12,7 @@ Play flow detail: [menu-spec-play.md](menu-spec-play.md).
 
 Contents: 1 Why this exists · 2 Audit of today's menus · 3 Research · 4 Principles · 5 Vocabulary · 6 Screen tree ·
 7 Screens · 8 Validity matrix · 9 Defaults and memory · 10 Navigation · 11 Keeping code and spec in step ·
-12 Open questions · 13 Rollout
+12 Open questions · 13 Rollout · 14 Stocktake and design language (16 Dec)
 
 ---
 
@@ -463,7 +463,105 @@ Not part of this PR. Suggested order so the rework is one coherent thread, not f
 5. Navigation (L1/R1, glyphs, touch button) and Game over.
 6. Background game and Watch live shortcut (small; Watch mode exists today, and this moves it out of Play first).
 
+## 14. Stocktake and design language (16 Dec, read-only: nothing in the game was changed)
+
+Why: CJ, 16 Dec: "the menu pass was essentially not even done. in the practice mode this is what we have. just a line of options, no
+cohesiveness with the other menus", then "do EVERY menu. take stock of every menu we have, write down design language and layouts, what
+needs to be kept, what has its own home". This section describes the menus **as built at `aaa7aa2`**; it is the base for the rebuild.
+Screens: `node tools/menu-sheet.js OUT` walks every screen with a fake pad and saves one PNG each (65 screens) and
+`python3 tools/menu-sheet.py OUT SHEETS` lays them on contact sheets (copies in the project files, `menu-stocktake/`). Controls
+list: `docs/menu-audit.md` (`node tools/menu-audit.js`).
+
+### 14.1 Design language (as built)
+**One frame.** Every list menu is one dark panel (`#menu .box`, `rgba(10,20,22,.96)`) with an orange top rule (`#ff7a2f`, 4 px, 5 px on the
+main menu) centred over a dimmed game. Pause panel 500 px wide and a fixed 720 px high (the list scrolls); main menu 560 px wide, height
+to fit. Header: pause says **Game menu** with a grey caps tag (**PAUSED**, **PAUSED BY HOST** for a guest); the main menu says the
+ZBall wordmark (smaller once you are in a sub-screen). Under the header a grey caps **breadcrumb** (`PAUSE › SETTINGS › SOUND`, or `MAIN MENU › ...`),
+then the rows, then a **description line** for the focused row at the bottom (15 px, two lines reserved). No footer legend, no Back row (M10).
+
+**Row types** (all 38 px high, 4 px left bar on the focused row, focused row `#1d3537` with an orange left bar):
+| Type | Looks like | Pad | Used for |
+|---|---|---|---|
+| Action | bold label, nothing on the right | Cross does it | Resume, Restart game, Reset ball, Export bug log |
+| Sub-menu | label, `›` on the right | Cross opens, Circle returns | Settings, Sound, Game setup, My Player, Quit (a confirm screen) |
+| Selector | label, `‹ value ›` (value orange `#ffb27f`, min 150 px wide) | left/right change, Cross steps | any short list, toggles |
+| Slider | selector plus a thin orange bar under the value | left/right run | Volume, ratings |
+| Read-out | label, value, optional bar, `›` for a group total (`25 pts ›`) | none, or opens the group | Overall, category totals |
+| Section header | small grey caps, no focus | skipped | Body / Athleticism, Online |
+| Disabled | 45 % opacity, reason in the description | skipped for changes | Live stats with rules off |
+| Seat box / pill | boxed (`.sbox`, `.pill`), yellow focus ring | spatial focus | side-select screens only |
+Colours: accent orange `#ff7a2f` (rule, bars, primary button), values `#ffb27f`, grey `#9fb1ae` (secondary text), blue `#6fb4ff` and red `#ff7a6b`
+for team headings, yellow `#ffd23f` for the title menu's focused label and "You". Type sizes: pause rows 19 px; main menu root 24 px;
+main sub-screens 21 px (so the **same Settings list is 19 px in a pause and 21 px under the main menu**).
+**Pad rules** (10.1): directions move or adjust, Cross confirms, Circle goes back one screen, Options opens the pause menu, focus is
+spatial on the side-select screens, the first press from a new pad only wakes it, opening a menu never leaks input to the game.
+
+### 14.2 The layouts that exist (and which screens use them)
+| Layout | Screens |
+|---|---|
+| **A. Action list** (bold rows, a few chevrons) | Pause roots (all five), main menu root, Play hub, Quick Game (1v1 / 2v2), Multiplayer, confirm screens |
+| **B. Settings list** (breadcrumb, selectors and sliders, description) | Settings, Controls and camera, Sound, Display, Rules (the five rule settings), Host a game, Tools |
+| **C. Grouped ratings list** (breadcrumb with overall, section headers, sliders) | My Player in a pause (Player build, Overall, five categories, each its own list) |
+| **D. Side-select screen** (two team columns of seat boxes, token, boxed Team size / Rules rows, one big button) | Quick 1v1 / 2v2 setup, Game setup (pause), Watch setup |
+| **E. Full-screen page** (own chrome, not `#menu`) | My Player gallery, Stats dashboard, Lobby browser, Animations viewer |
+| **F. Overlay panels** (not menus, but they hold options) | Tuning panel (H, lil-gui), Play online panel, controls help, "Move your token" banner |
+Contact sheets: sheet 1 (main, Play, Multiplayer), 2 (pause quick, practice), 3 (pause watch, host, guest), 4 (E and F).
+
+### 14.3 What does not match (findings)
+1. **Practice pause is layout A with ten rows, five of them live game settings** (Teammate, Defender, Defender build, Jumps at shots) mixed with actions and links. Quick has Game setup, Watch has Watch setup; Practice has no setup screen, so its setup is loose in the root. (CJ's complaint.)
+2. **Row order differs in every pause menu.** Live stats sits after Stats in Quick, before Watch setup in Watch, after My Player in Host; Reset ball sits between settings in Practice. There is no rule for what comes first.
+3. **"My player" and "My Player" are two different things.** Main menu: the gallery of players (layout E). Pause: the rating editor for the current player (layout C). Same word, different screen, different capitalisation.
+4. **A chevron means three things:** opens a list (Settings), opens a full-screen page (Stats, My player), or starts something (Practice, Open the lobby, Quit). The value on the right varies too: `›`, `You vs a bot ›`, `Half court ›`, `25 pts ›`.
+5. **Three ways out of a game:** `Quit to main menu` (confirm, Quick and Practice), `Back to main menu` (no confirm, the game keeps running, Watch), `Leave game` (confirm, online). The confirm screen's "No, keep playing" closes the whole menu instead of going back one screen, so it is not what Circle does.
+6. **Setup screens (layout D) have no breadcrumb or heading and use different controls** from every list: boxed Team size / Rules rows and a big button (`Start game`, `Apply and restart`), where list screens use selectors.
+7. **Two type scales for the same screen** (14.1): Settings looks different under the main menu and under a pause. Section headers and the breadcrumb are 14 px in a pause but take the row size under the main menu (21 px, 24 px at the root), because `#menu.title li` outranks `li.sec`.
+8. **Stats has three names:** Stats (the dashboard), Live stats (the panel), Stats box (a Display setting). Live stats is a selector row among action rows in three pause menus.
+9. **Multiplayer: Browse games and Join with a code do the same thing** (both call `lobbyBrowse()`).
+10. **The pause menu has no description on its root** and does not say which mode it is (Practice, Quick, Watch, Online look alike); the heading is always "Game menu".
+11. **The controls-help overlay shows through the main menu and behind the Lobby, Tuning, Online and Animations screens** (sheet 4); it is the busiest thing on the page behind the lobby list.
+12. **Dead code:** `MENU_ROWS` still holds rows no screen uses: Main menu, Players, Opponent's ball, Watch bots, Stats, Bot style, Difficulty, Basketball IQ (now seat settings in the side-select screens).
+13. **Stats is missing from the Watch and online pauses** while 7.9 lists it for the offline ones only; Live stats is missing from Practice. Decide, then write it down once.
+
+### 14.4 Home map: every option and where it lives
+"Keep" = leave where it is. Flags: **DUP** two homes, **MOVE** wrong home, **NAME** confusing name.
+| Option | Home today | Verdict |
+|---|---|---|
+| Resume | top of every pause (not guest) | Keep, always first |
+| Restart game / New game | Quick pause; Game setup has Apply and restart | Keep. Practice has no restart (nothing to lose) |
+| Reset ball | Practice pause root | Keep as an action; Practice only |
+| Teammate, Defender, Defender build, Jumps at shots | Practice pause root **and** the tuning panel (Teammate on, Defender on/build/jumps) | **MOVE** to a Practice setup sub-screen; panel copies are admin (DUP, keep, note below) |
+| Game setup / Watch setup | Quick / Watch pause | Keep (layout D, restarts the game) |
+| Rules, court, length, clock, fouls, pause after make, opponent's ball | Quick setup (side-select, then Rules); Game setup; tuning panel has Rules, Call fouls, New game | Keep; panel copies are admin (DUP) |
+| Seat style, difficulty, build | per seat in the side-select screens | Keep. One place |
+| Watch speed | Watch pause root | Keep |
+| Live stats | Tools (main), Quick / Watch / Host pause | Keep as a game's own row; **NAME** (see 14.3 #8); Practice lacks it |
+| My player (gallery) | main menu | Keep; **NAME** against the pause's My Player |
+| My Player (ratings of the current player) | pause: Quick, Practice, Host | Keep; **NAME** |
+| Stats dashboard | main menu, Quick and Practice pause | Keep; decide Watch and online (14.3 #13) |
+| Settings (Controls and camera, Sound, Display) | main menu and every pause, identical | Keep. Shot mode and Camera are also in the tuning panel (DUP, admin) |
+| Export bug log | Tools (main), every pause, online panel button, tuning panel (Session log, L) | Keep the first two as the player-facing homes; the panel buttons are admin |
+| Tuning panel, Animations | Tools (main only), H key | Keep |
+| Quit / Leave | Quick and Practice, Watch, online pauses | **Unify** the three exits (14.3 #5) |
+| Host a game, Browse games, Join with a code | Multiplayer; the Play online panel repeats host, join, leave | **DUP** Browse vs Join (14.3 #9); panel is Q5 in section 12 |
+| Menu background game, Controls help, Stats box, Callouts and others | Settings > Display | Keep |
+The tuning panel (layout F, `src/panel.js`) is the admin and tuning surface (H); it intentionally repeats some game settings next to the sliders that
+tune them. A player-facing option must have its home in the menus above; the panel never is the only home of one.
+
+### 14.5 Keep and change, per menu
+- **Main menu root:** keep (Play, Multiplayer, My player, Stats, Settings, Tools; order fixed). Change: one type scale shared with the pause menu.
+- **Play hub, Quick Game (1v1, 2v2), side-select:** keep the flow in `menu-spec-play.md`. Change: give layout D a breadcrumb; mark Practice as an action, not a sub-menu.
+- **Multiplayer, Host a game:** keep. Change: merge or differentiate Browse games and Join with a code.
+- **Settings, Sound, Display, Controls and camera:** keep as is (the one menu already identical everywhere).
+- **Tools:** keep (main menu only).
+- **Pause roots:** keep the five contexts. Change to one skeleton (a proposal, not yet built, for CJ to review):
+  **Resume · the mode's actions (Restart game / Reset ball / Watch speed) · the mode's setup, one sub-screen (Game setup / Practice setup / Watch setup) · Live stats · My Player · Stats · Settings · Export bug log · Quit**, where a mode that lacks a row simply omits it,
+  one exit pattern, the mode's name in the header (`Practice`, `Versus 2v2`, `Watch`, `Online`).
+- **Practice setup (new sub-screen, layout B with section headers):** Teammate; Defender, Defender build, Jumps at shots (and later per-seat builds). Applies live (nothing to restart), as 7.9 says.
+- **My Player (pause), gallery, Stats, Lobby, Animations:** keep their own pages; rename so the pause's rating editor and the gallery differ (proposal: pause "My ratings").
+- **Do not change in the rebuild:** controller rules (14.1), "one place per context" (10.2), the guest lockout, no hotkey bar (M10), and row width (CJ: full-width setting rows look bad, a later UX pass; do not make it worse).
+
 ## Change log
+- 2026-12-16 (stocktake, no code change): section 14 added: design language, layouts, findings, home map, keep and change per menu. Request: CJ, 16 Dec. `tools/menu-sheet.js` and `tools/menu-sheet.py` draw the screens.
 - 2026-12-14 (build, PR 5): online pause built as 7.11 says (host pauses everyone, guest menu Settings and Leave, 2 s countdown in the snapshot as `ps` and `ra`). The lobby rows of the host pause menu (Back to lobby, Lobby / players) wait for the lobby.
 - 2026-12-14 (CJ, later): Watch Bots is not a menu entry. The background bot game plays behind the main menu; a greyed "Select to view game in progress" line (Select, Tab or click) steps in; watch settings live in the watch pause menu only.
 - 2026-12-14 (build, PR 3): pause menus per context built. Deviations: Stats row added to the offline pause menus (spec 7.8 says Stats is on Main and in the pause menu); the online host has no Back to lobby or Lobby rows until the lobby exists; the guest menu waits for the online pause PR.
