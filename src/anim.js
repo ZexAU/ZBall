@@ -705,7 +705,15 @@ function animStep(who, d, dt) {
     const aF = animClamp(S.az, -grip, grip), aL = animClamp(S.ax, -grip, grip);
     const lss = animLerp(0.05, animClamp(0.10 + 0.017 * (sp - 3), 0.08, 0.17), run) * mw * (1 - S.back) * (1 - S.slide);
     const lp = animSOStep(S.pgLp, dt, AP.animLean * (lss + (aF > 0 ? 1.25 * Math.atan(aF / g) : 0.3 * Math.atan(aF / g))));
-    const lr = animSOStep(S.pgLr, dt, AP.animLean * -animClamp(aL / g * 0.9, -0.45, 0.45));   // + tips the top to the right (pose convention)
+    // SIDE LEAN (CJ, 16 Dec: "giving lateral inputs makes him lean over like he's about to blow away"): a body banks into a curve, by
+    // atan(v w / g) with w how fast the direction of travel turns; shuffling sideways it stays nearly upright. The game's raw sideways
+    // acceleration (a slide reaches full speed in a few frames) counts only a quarter, and slides and backpedals lean less.
+    const vdir = Math.atan2(d.vx, d.vz), vs2 = Math.hypot(d.vx, d.vz);
+    const wT = S.pgVdir !== undefined && vs2 > 1 ? animWrap(vdir - S.pgVdir) / Math.max(dt, 1e-3) : 0; S.pgVdir = vs2 > 0.3 ? vdir : undefined;
+    S.pgWT = animDamp(S.pgWT || 0, animClamp(wT, -8, 8), 10, dt);
+    const aCent = animClamp(vs2 * S.pgWT, -grip, grip);   // + turning left (the curve's centre on the left)
+    const bank = (Math.atan(aCent / g) + 0.25 * Math.atan(aL / g)) * (1 - 0.7 * Math.max(S.slide, S.back));
+    const lr = animSOStep(S.pgLr, dt, AP.animLean * -animClamp(bank * 0.9, -0.45, 0.45));   // + tips the top to the right (pose convention)
     const twist = -osc * mw * animLerp(0.045 + 0.035 * Math.min(sp, 2.2), 0.13, run) * Math.cos(2 * Math.PI * ph);
     const lagW = animClamp(20 + 80 * sp, 20, 150) * Math.PI / 180, aTw = Math.max(0.05, 0.10 - 0.03 * sp), aTr = Math.min(0.30, 0.20 + 0.03 * (sp - 3));
     const chW = osc * mw * ((1 - run) * -aTw * Math.cos(2 * Math.PI * ph - lagW) + run * -aTr * Math.cos(2 * Math.PI * (ph + 0.04)));
