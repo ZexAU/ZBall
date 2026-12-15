@@ -1,6 +1,6 @@
 # ZBall: context for every thread
 
-Read this whole file first, then the spec for the area you touch (index at the bottom). Build to the whole picture,
+New to this repo (or a new project)? Read `docs/HANDOFF.md` first: how to run it, deploy, the branches, CJ's working preferences and the prioritised open list. Read this whole file first, then the spec for the area you touch (index at the bottom). Build to the whole picture,
 not just the brief. Keep this file short: long detail belongs in `docs/`.
 
 ## What ZBall is
@@ -97,6 +97,7 @@ GitHub Pages deploys from main automatically and needs no republish. The same de
 
 ## Spec and doc index
 
+- `docs/HANDOFF.md`: cold-start record (run, deploy, branches, doc map, CJ's preferences, open list).
 - `README.md`: controls, menus, ratings, how everything plays today (long).
 - `CONTRIBUTING.md`: the board and PR checklist.
 - `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow and `docs/menu-spec-players.md` for the My Player gallery).
