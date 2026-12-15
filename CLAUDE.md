@@ -101,6 +101,8 @@ GitHub Pages deploys from main automatically and needs no republish. The play li
 - `CONTRIBUTING.md`: the board and PR checklist.
 - `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow and `docs/menu-spec-players.md` for the My Player gallery).
 - `docs/design-principles.md`: the standing design rules.
+- `docs/TASKS.md`: every non-trivial job starts as a written task (Why, Spec, checkable Pass lines, Blocking or Backlog); builders never edit Spec or Pass lines after starting; a separate checker gives the verdict.
+- `docs/DECISIONS.md`: CJ's current answer to each question; read it before asking him anything.
 - `docs/rules.md`: possessions, fouls, pivot, dead ball.
 - `docs/online.md`: online play, netcode, guest limits.
 - `docs/ball-physics.md`, `reach.md`, `contact.md`: ball numbers, reaching for the ball, body pushes.
