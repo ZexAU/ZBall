@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion sandbox</title>
+<meta name="claude:search" content="A Three.js sandbox with a procedurally animated, low-poly skinned 3D athlete on a night-lit hardwood court. Buttons make the figure perform, or a demo reel runs it through walking, jogging, sprinting, a defensive stance, jumps, spin moves, jukes and backflips. Layer switches turn spring smoothing, pelvis and spine motion, foot planting, the stride model and anticipation on or off, so you can compare smooth and robotic motion side by side. A physics test tracks center of mass, balance and grip, logs moves that break physics, and drops him as a ragdoll when he would fall. A procedural animation playground, like a character locomotion test scene.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:rgba(13,17,23,.9);--ink:#eef1f5;--dim:#9aa6b4;--line:rgba(255,255,255,.1);--acc:#ff7a1a;--l:#38d6c4;--r:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#scene{position:fixed;inset:0;display:block;outline:none;touch-action:none}
+#panel{position:fixed;top:12px;left:12px;width:292px;max-height:calc(100% - 100px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);padding:14px 14px 10px}
+#panel.folded{width:auto;padding:8px 10px}
+#panel.folded .body{display:none}
+.top{display:flex;align-items:center;gap:10px}
+h1{font:700 26px/1.05 'Barlow Condensed',sans-serif;margin:0;flex:1;letter-spacing:.2px}
+h1 span{color:var(--acc)}
+h2{font:600 15px/1.2 'Barlow Condensed',sans-serif;color:var(--dim);margin:16px 0 8px;letter-spacing:.3px}
+.lede{color:var(--dim);font-size:13.5px;margin:6px 0 0}
+.tog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:start;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.tog input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--acc)}
+.tog b{font-weight:600}
+.tog small{grid-column:2;color:var(--dim);font-size:13px;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.btn{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:600}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn:focus-visible,.tog input:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#1a0d03}
+.btn kbd{font:600 12px Barlow,sans-serif;opacity:.65;margin-left:4px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;margin:6px 0}
+.sl label{font-size:13.5px}
+.sl output{font-size:13.5px;color:var(--acc);font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:22px}
+#fold{min-height:36px;min-width:36px;padding:0}
+.counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0}
+.counts div{background:rgba(255,255,255,.05);border-radius:8px;padding:5px 6px;text-align:center}
+.counts b{display:block;font:700 20px/1 'Barlow Condensed',sans-serif}
+.counts b.hot{color:#ff6b5e}
+.counts span{font-size:11.5px;color:var(--dim);line-height:1.2;display:block}
+.log{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto;font-size:13px}
+.log li{padding:6px 0 6px 14px;border-top:1px solid var(--line);position:relative;line-height:1.35}
+.log li::before{content:'';position:absolute;left:0;top:11px;width:7px;height:7px;border-radius:50%;background:#ffb02e}
+.log li.fatal::before{background:#ff4d4d}
+.log li.empty{padding-left:0;color:var(--dim)}.log li.empty::before{display:none}
+.log em{font-style:normal;color:var(--dim)}
+select{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 8px;flex:1}
+select option{background:#151b23}
+.flab{font-size:13.5px;color:var(--dim)}
+.status{font-size:13.5px;margin:8px 0 0;color:var(--dim);line-height:1.4}
+.status.run{color:var(--acc)}.status.bad{color:#ff8a80}.status.ok{color:#5be39a}
+.gf{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:var(--dim)}.gf code{font-size:12px;color:var(--ink)}
+#copyBox{width:100%;height:120px;margin-top:6px;background:#0b0f14;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12.5px/1.4 ui-monospace,monospace}
+</style>
+<canvas id="scene" tabindex="0" aria-label="3D scene: click, then use the keyboard to move the figure"></canvas>
+
+<aside id="panel">
+  <div class="top"><h1>Motion <span>sandbox</span></h1><button class="btn" id="fold" aria-label="Collapse panel">–</button></div>
+  <div class="body">
+    <p class="lede">Pick a movement or an action below. Turn layers off to see what each one adds; "Robotic" switches them all off. Drag to orbit, scroll to zoom.</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="allOn">All layers</button><button class="btn" id="robot">Robotic</button></div>
+    <h2>Physics test</h2>
+    <div id="phys"></div>
+    <div class="sl"><label for="sl-mu">Shoe grip (friction)</label><output id="o-mu">1.00×</output><input type="range" id="sl-mu" min=".5" max="1.5" step=".05" value="1"></div>
+    <div class="row" style="margin-top:8px"><select id="testSel" aria-label="Move to test"></select><button class="btn" id="runTest">Run test</button></div>
+    <p class="status" id="testStatus"></p>
+    <div class="counts" id="counts"></div>
+    <div class="row" style="align-items:center"><label for="logFilter" class="flab">Show</label><select id="logFilter"></select></div>
+    <ol class="log" id="log"></ol>
+    <div class="row" style="margin-top:6px"><button class="btn" id="copyLog">Copy</button><button class="btn" id="clearLog">Clear log</button></div>
+    <textarea id="copyBox" readonly hidden aria-label="Report text to copy"></textarea>
+    <h2>Layers</h2>
+    <div id="layers"></div>
+    <h2>Body and time</h2>
+    <div id="sliders"></div>
+    <h2>Game feel</h2>
+    <p class="gf">Direction changes are slowed down on purpose so nobody, player or AI, can change direction instantly. Each change runs: look the new way, brake, a low braking step, a plant, then push off. Tune it here or in <code>TUNE</code> in the code.</p>
+    <div id="sliders2"></div>
+    <h2>Debug</h2>
+    <div id="debug"></div>
+  </div>
+</aside>
+
+<style>
+#hud{position:fixed;right:12px;top:12px;display:grid;gap:8px;justify-items:end;pointer-events:none}
+#stats{display:grid;grid-template-columns:auto auto;gap:2px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;font-variant-numeric:tabular-nums}
+#stats span:nth-child(odd){color:var(--dim)}
+#stats span:nth-child(even){text-align:right;font-weight:600}
+#graphBox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px 6px}
+#graph{display:block;width:300px;height:120px}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--dim);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;backdrop-filter:blur(8px)}
+#bar .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#bar .grp>span{font:600 14px 'Barlow Condensed',sans-serif;color:var(--dim);margin-right:2px}
+#bar .btn{min-height:44px}
+#bar .act{background:rgba(255,122,26,.14);border-color:rgba(255,122,26,.45)}
+#bar .act:active{background:var(--acc);color:#1a0d03}
+@media (max-width:640px){#graphBox{display:none}#panel{width:min(292px,calc(100% - 24px))}#hud{display:none}#bar .grp>span,#bar kbd{display:none}}
+</style>
+<div id="hud">
+  <div id="graphBox"><canvas id="graph" width="600" height="240"></canvas>
+    <div class="legend"><span><i style="background:var(--acc)"></i>Pelvis</span><span><i style="background:var(--l)"></i>Left ankle</span><span><i style="background:var(--r)"></i>Right ankle</span><span>last 3 s</span></div>
+  </div>
+  <div id="stats"></div>
+</div>
+<div id="bar">
+  <div class="grp" id="modes"><span>Move</span></div>
+  <div class="grp" id="acts"><span>Action</span></div>
+  <div class="grp"><button class="btn on" id="demo">Demo reel</button><button class="btn" id="pause">Pause<kbd>P</kbd></button></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const UP=V(0,1,0), XA=V(1,0,0);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const TAU=Math.PI*2, G=9.81;
+const eT=new THREE.Euler();
+const qE=(x,y,z,o='YXZ')=>new THREE.Quaternion().setFromEuler(eT.set(x,y,z,o));
+const qA=(ax,a)=>new THREE.Quaternion().setFromAxisAngle(ax,a);
+const fwdV=y=>V(Math.sin(y),0,Math.cos(y));
+const leftV=y=>V(Math.cos(y),0,-Math.sin(y)); // character's left (+x local)
+
+// ---------- settings ----------
+const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1};  // W: body mass in kg, appearance only for now (physics works per kg)
+const LY={spring:true,body:true,plant:true,stride:true,antic:true};
+const DBG={plants:true,trail:true,graph:true};
+
+// Second-order dynamics: f = speed (Hz), z = damping (below 1 overshoots), r = initial response.
+class SO{
+  constructor(f,z,r=0,x=0){this.f=f;this.z=z;this.r=r;this.reset(x)}
+  reset(x){this.y=x;this.yd=0;this.xp=x}
+  step(dt,x){
+    if(!LY.spring){this.y=x;this.yd=0;this.xp=x;return x}
+    const f=this.f*P.resp,z=this.z,w=TAU*f;
+    const k1=z/(Math.PI*f),k2=1/(w*w),k3=this.r*z/w;
+    const xd=(x-this.xp)/dt;this.xp=x;
+    const k2s=Math.max(k2,dt*dt/2+dt*k1/2,dt*k1);
+    this.y+=dt*this.yd;this.yd+=dt*(x+k3*xd-this.y-k1*this.yd)/k2s;return this.y;
+  }
+}
+
+// ---------- proportions ----------
+let D;
+// Body built from height H and wingspan ratio A (motion brief 6: de Leva joint-centre lengths, ANSUR II, Saco-Ledo 2021).
+function dims(){const H=P.H,d=(H-1.75)/.1,hs=Math.pow(H/1.75,.3);
+  D={H,ankle:.040*H,shin:(.246+.0038*d)*H,thigh:(.245+.0011*d)*H,heel:.030*H,ball:.079*H,toe:.043*H};
+  D.leg=D.thigh+D.shin;D.stand=D.ankle+D.leg*.975;
+  D.hipW=.008+.086*(D.ankle+D.leg);                       // Hara 2016: half-width from leg length
+  // head: ellipsoid that grows with H^0.3, not H; the trunk and neck take what is left so height stays exact
+  D.headT=.065*1.75*hs;D.headD=.057*1.75*hs;D.headWd=.044*1.75*hs;D.headR=(D.headT+D.headD+D.headWd)/3;
+  D.headTop=.075*1.75*hs;                                  // skull pivot (ear level) to top of head
+  const shoulderY=.80*H,S=shoulderY-D.stand,nbY=.864*H,pivotY=H-D.headTop;
+  D.spineB=.28*S;D.lumbar=.41*S;D.shY=.31*S;D.thor=nbY-(D.stand+D.spineB+D.lumbar);
+  D.neck=pivotY-nbY;D.headCY=D.headTop-D.headT;D.headCZ=.004*H;
+  // arms from wingspan: shoulder joints 0.095 H from the midline, the rest split 0.384 / 0.362 / 0.254
+  D.shW=.095*H;const arm=P.A*H/2-D.shW;D.ua=.384*arm;D.fa=.362*arm;D.hand=.254*arm;
+}
+dims();
+
+// ---------- scene ----------
+const canvas=$('scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0d1117);scene.fog=new THREE.Fog(0x0d1117,18,42);
+const camera=new THREE.PerspectiveCamera(42,1,.05,100);
+camera.position.set(5.2,2.3,5.6);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.minDistance=2;controls.maxDistance=22;controls.maxPolarAngle=1.52;controls.target.set(0,1,0);
+scene.add(new THREE.HemisphereLight(0xc4d8ff,0x2a1d12,.75));
+const sun=new THREE.DirectionalLight(0xfff0dc,2.1);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-3.5,right:3.5,top:3.5,bottom:-3.5,near:.5,far:25});
+sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun,sun.target);
+const rim=new THREE.DirectionalLight(0x7fb4ff,.8);rim.position.set(-6,4,-6);scene.add(rim);
+
+// court floor
+{
+  const W=40,Hm=24,px=51.2,cv=document.createElement('canvas');cv.width=W*px;cv.height=Math.round(Hm*px);
+  const g=cv.getContext('2d'),cx=cv.width/2,cy=cv.height/2,m=v=>v*px;
+  g.fillStyle='#14100c';g.fillRect(0,0,cv.width,cv.height);
+  const x0=cx-m(15),y0=cy-m(8.5);
+  for(let y=y0,i=0;y<y0+m(17);y+=m(.075),i++){const r=Math.sin(i*12.9898)*43758.5453%1;g.fillStyle=`hsl(${27+r*4},${48+r*10}%,${50+r*7}%)`;g.fillRect(x0,y,m(30),m(.075)+1)}
+  g.fillStyle='rgba(190,60,18,.5)';
+  for(const s of[-1,1]){const bx=s<0?cx-m(14):cx+m(14)-m(5.8);g.fillRect(bx,cy-m(2.45),m(5.8),m(4.9))}
+  g.strokeStyle='#f6f0e6';g.lineWidth=m(.05);
+  g.strokeRect(cx-m(14),cy-m(7.5),m(28),m(15));
+  g.beginPath();g.moveTo(cx,cy-m(7.5));g.lineTo(cx,cy+m(7.5));g.stroke();
+  g.beginPath();g.arc(cx,cy,m(1.8),0,TAU);g.stroke();
+  for(const s of[-1,1]){
+    const base=cx+s*m(14),hoop=base-s*m(1.575),ft=base-s*m(5.8);
+    g.strokeRect(Math.min(base,ft),cy-m(2.45),m(5.8),m(4.9));
+    g.beginPath();g.arc(ft,cy,m(1.8),0,TAU);g.stroke();
+    const a=Math.asin(6.6/6.75),dx=Math.cos(a)*m(6.75);
+    g.beginPath();g.moveTo(base,cy-m(6.6));g.lineTo(hoop-s*dx,cy-m(6.6));g.moveTo(base,cy+m(6.6));g.lineTo(hoop-s*dx,cy+m(6.6));g.stroke();
+    g.beginPath();s>0?g.arc(hoop,cy,m(6.75),Math.PI-a,Math.PI+a):g.arc(hoop,cy,m(6.75),-a,a);g.stroke();
+  }
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,Hm),new THREE.MeshStandardMaterial({map:tex,roughness:.68,metalness:0}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+}
+
+// ---------- rig meshes ----------
+// ============================================================================
+// CHARACTER RIG: low-poly skinned body ("Hybrid" style) for the motion sandbox
+// From the character style lab, 15 Dec 2026.
+//
+// Paste this block inside the sandbox's module scope, after dims() and the
+// helpers ($, V, TAU, clamp). It needs only THREE plus those helpers.
+// It reads dims() fields and the joint object J. It never writes either.
+//
+// Replaces the appearance side only (Part B): buildRig() and drawJ().
+// Nothing in the motion, IK, joint limits, masses, footPts() or physics changes.
+// ============================================================================
+const CharacterRig=(()=>{
+// ================= LOW-POLY SKINNED BODY =================
+// Bones follow common humanoid naming so the rig maps onto glTF / Unity / Godot humanoids. _l is the figure's left (+X).
+const BONES=[['pelvis',null],['spine_01','pelvis'],['spine_02','spine_01'],['neck_01','spine_02'],['head','neck_01']];
+for(const k of['l','r'])BONES.push(['thigh_'+k,'pelvis'],['calf_'+k,'thigh_'+k],['foot_'+k,'calf_'+k],['ball_'+k,'foot_'+k],
+  ['upperarm_'+k,'spine_02'],['lowerarm_'+k,'upperarm_'+k],['hand_'+k,'lowerarm_'+k]);
+const SK=s=>s>0?'l':'r';
+const _mb=new THREE.Matrix4(),_bx=V(),_by=V(),_bz=V();
+// Frame with +Y along dir and +X as close to ref as possible (same rule as the sandbox's place()).
+function bQ(dir,ref){_by.copy(dir).normalize();_bx.copy(ref).addScaledVector(_by,-ref.dot(_by));
+  if(_bx.lengthSq()<1e-8)_bx.set(_by.y,-_by.x,0);_bx.normalize();_bz.crossVectors(_bx,_by);
+  return new THREE.Quaternion().setFromRotationMatrix(_mb.makeBasis(_bx,_by,_bz))}
+// The adapter: joint positions from computeJ() or ragdollJ() -> a world position and rotation for every bone.
+function boneFrames(J){const F={},sub=(a,b)=>V().subVectors(a,b);
+  F.pelvis=[J.P0,bQ(J.PU,J.PL)];F.spine_01=[J.sb,J.qL];F.spine_02=[J.mid,J.cq];F.neck_01=[J.nb,J.hq];F.head=[J.nt,J.hq];
+  for(const s of[1,-1]){const k=SK(s);
+    F['thigh_'+k]=[J.hip[s],bQ(sub(J.knee[s],J.hip[s]),J.fl[s])];
+    F['calf_'+k]=[J.knee[s],bQ(sub(J.ank[s],J.knee[s]),J.fl[s])];
+    F['foot_'+k]=[J.ank[s],bQ(sub(J.ball[s],J.heel[s]),J.fl[s])];
+    F['ball_'+k]=[J.toeA[s],bQ(sub(J.tip[s],J.toeA[s]),J.fl[s])];
+    F['upperarm_'+k]=[J.sh[s],bQ(sub(J.el[s],J.sh[s]),J.side[s])];
+    F['lowerarm_'+k]=[J.el[s],bQ(sub(J.wr[s],J.el[s]),J.side[s])];
+    F['hand_'+k]=[J.wr[s],bQ(sub(J.hd[s],J.wr[s]),J.side[s])];
+  }
+  return F;
+}
+const _qi=new THREE.Quaternion();
+function applyFrames(bones,F){
+  for(let i=0;i<BONES.length;i++){const[n,par]=BONES[i],b=bones[i],[p,q]=F[n];
+    if(!par){b.position.copy(p);b.quaternion.copy(q);continue}
+    const[pp,pq]=F[par];_qi.copy(pq).invert();
+    b.position.subVectors(p,pp).applyQuaternion(_qi);b.quaternion.copy(_qi).multiply(q)}
+}
+// Rest pose: straight legs, arms hanging, everything facing +Z.
+function bindJ(D){const H=D.H,h=D.ankle,y0=D.ankle+D.leg,I=new THREE.Quaternion();
+  const J={P0:V(0,y0,0),PL:V(1,0,0),PU:V(0,1,0),qL:I,cq:I,hq:I,hip:{},knee:{},ank:{},heel:{},ball:{},toeA:{},tip:{},fl:{},sh:{},el:{},wr:{},hd:{},side:{}};
+  J.sb=V(0,y0+D.spineB,0);J.mid=J.sb.clone().add(V(0,D.lumbar,0));J.nb=J.mid.clone().add(V(0,D.thor,0));
+  J.nt=J.nb.clone().add(V(0,D.neck,0));J.head=J.nt.clone().add(V(0,D.headCY,D.headCZ));
+  for(const s of[1,-1]){const x=s*D.hipW;
+    J.hip[s]=V(x,y0,0);J.knee[s]=V(x,y0-D.thigh,0);J.ank[s]=V(x,D.ankle,0);J.fl[s]=V(1,0,0);
+    J.heel[s]=V(x,D.ankle-h*.55,-D.heel);J.ball[s]=V(x,D.ankle-h*.62,D.ball);J.toeA[s]=J.ball[s].clone().add(V(0,-.004*H,0));J.tip[s]=J.toeA[s].clone().add(V(0,0,D.toe));
+    J.sh[s]=V(s*D.shW,J.mid.y+D.shY,-.01*H);J.el[s]=J.sh[s].clone().add(V(0,-D.ua,0));J.wr[s]=J.el[s].clone().add(V(0,-D.fa,0));J.hd[s]=J.wr[s].clone().add(V(0,-D.hand,0));J.side[s]=V(1,0,0);
+  }
+  return J;
+}
+// Girth from weight: mass ~ length x girth^2, so at a fixed height girth goes with sqrt(weight). Reference: 1.98 m, 98 kg.
+const girth=B=>Math.sqrt((B.W/B.H**3)/(98/1.98**3));
+// Each region takes a different share: k > 1 gains faster than average (waist), k < 1 barely changes (hands, head).
+const gk=(g,k)=>Math.pow(g,g>=1?k:Math.max(.5,k*.75));
+// Style prototypes: appearance multipliers only. Bone lengths and joint positions never change.
+const STYLES={
+  measured:{label:'Measured',head:1,headW:1.06,hand:1,foot:1,arm:1,leg:1,torso:1,delt:1,lat:1,waist:1,neck:1},
+  hybrid:{label:'Hybrid',head:1.06,headW:1.08,hand:1.1,foot:1.06,arm:1.06,leg:1,torso:1,delt:1.14,lat:1.04,waist:1,neck:1.1,ln:2.15},
+  athletic:{label:'Athletic',head:1.12,headW:1.08,hand:1.2,foot:1.12,arm:1.12,leg:1,torso:1,delt:1.25,lat:1.08,waist:1,neck:1.15,ln:2.3},
+  toy:{label:'Toy',head:1.4,headW:1.12,hand:1.4,foot:1.3,arm:1.45,leg:1.38,torso:1.15,delt:1.15,waist:1.06,neck:1.35,tn:2.05,sides:{limb:7,torso:10,head:9,hand:5}},
+  blocky:{label:'Blocky',head:1.28,headW:1.3,hand:1.35,foot:1.2,arm:1.3,leg:1.22,torso:1.06,delt:1.1,waist:1,neck:1.15,ln:20,tn:20,hn:20,sides:{limb:4,torso:4,head:4,hand:4}},
+};
+const DETAIL=[{limb:6,torso:8,head:7,hand:4},{limb:8,torso:12,head:10,hand:6},{limb:12,torso:16,head:14,hand:8}];
+
+function makeBody(D,B,det,feat,st){
+  const H=D.H,g=girth(B),J=bindJ(D),DT=st.sides||DETAIL[det],LN=st.ln||2;
+  const pos=[],si=[],sw=[],idx=[],bi={};BONES.forEach(([n],i)=>bi[n]=i);
+  const vert=(p,wt)=>{pos.push(p.x,p.y,p.z);const e=Object.entries(wt).slice(0,4);let t=0;for(const[,w]of e)t+=w;
+    for(let i=0;i<4;i++){si.push(e[i]?bi[e[i][0]]:0);sw.push(e[i]?e[i][1]/t:0)}return pos.length/3-1};
+  const AX=V(1,0,0),AY=V(0,1,0),AZ=V(0,0,1);
+  // A tube through rings. Each ring: centre c, axes ax/az, half-width w (along ax), front df / back db (along az), squareness n, bone weights.
+  function loft(R,sides,cap0=0,cap1=0){
+    const A=R[R.length-1].c.clone().sub(R[0].c).normalize(),flip=V().crossVectors(R[0].ax,R[0].az).dot(A)<0;
+    const base=pos.length/3;
+    for(const r of R){const e=2/(r.n||2);
+      for(let i=0;i<sides;i++){const th=(i+.5)/sides*TAU,c=Math.cos(th),s=Math.sin(th);
+        const x=Math.sign(c)*Math.pow(Math.abs(c),e)*r.w,z=s>=0?r.df*Math.pow(s,e):-r.db*Math.pow(-s,e);
+        vert(r.c.clone().addScaledVector(r.ax,x).addScaledVector(r.az,z),r.wt)}}
+    const v=(k,i)=>base+k*sides+(i%sides);
+    for(let k=0;k<R.length-1;k++)for(let i=0;i<sides;i++){const a=v(k,i),b=v(k,i+1),c=v(k+1,i+1),d=v(k+1,i);
+      flip?idx.push(a,d,b,b,d,c):idx.push(a,b,d,b,c,d)}
+    const cap=(k,len,start)=>{const r=R[k],p=r.c.clone().addScaledVector(r.az,(r.df-r.db)/2).addScaledVector(A,start?-len:len),pi=vert(p,r.wt);
+      for(let i=0;i<sides;i++){const a=v(k,i),b=v(k,i+1);(start===flip)?idx.push(pi,a,b):idx.push(pi,b,a)}};
+    cap(0,cap0,true);cap(R.length-1,cap1,false);
+  }
+  const ring=(c,w,df,db,n,wt,ax=AX,az=AZ)=>({c,w,df,db,n,wt,ax,az});
+
+  // ---- torso: crotch to neck base. [y, half-width, front, back, z offset, girth k, belly k, weights] (sizes x H)
+  const T=[
+    [J.P0.y-.07*H,.05,.036,.044,-.004,1.1,1.1,{pelvis:1}],
+    [J.P0.y-.036*H,.085,.05,.066,-.006,1.25,1.25,{pelvis:1}],
+    [J.P0.y+.012*H,.09,.054,.062,-.004,1.25,1.4,{pelvis:1}],
+    [J.sb.y,.084,.057,.054,0,1.5,1.9,{pelvis:.55,spine_01:.45}],
+    [J.sb.y+.5*D.lumbar,.081,.059,.053,.003,1.7,2.3,{spine_01:1}],
+    [J.mid.y,.088,.063,.057,.004,1.25,1.6,{spine_01:.5,spine_02:.5}],
+    [J.mid.y+.035*H,.096,.067,.06,.004,1.0,1.1,{spine_02:1}],
+    [J.mid.y+.062*H,.1,.064,.06,.002,.9,.95,{spine_02:1}],
+    [J.sh[1].y+.006*H,.106,.06,.058,-.002,.8,.8,{spine_02:1}],
+    [J.sh[1].y+.021*H,.097,.05,.054,-.006,.8,.8,{spine_02:1}],
+    [J.sh[1].y+.036*H,.072,.042,.052,-.01,.85,.85,{spine_02:1}],
+    [J.sh[1].y+.052*H,.05,.036,.046,-.01,.9,.9,{spine_02:.8,neck_01:.2}],
+  ];
+  const tn=st.tn||2.4-.5*clamp(g-1,0,1); // heavier torsos round off instead of staying boxy
+  loft(T.map(([y,w,df,db,zo,k,kb,wt],i)=>{const m=st.torso*(i>=8?1+(st.delt-1)*.3:1)*(i>=5&&i<=7?st.lat||1:1)*(i===3||i===4?st.waist:1),s=gk(g,k)*H*m;return ring(V(0,y,zo*H),w*s,df*gk(g,kb)*H*m,db*s,tn,wt)}),DT.torso,0,.006*H);
+  // ---- neck
+  const nk=gk(g,.9)*H*1.14*st.neck;
+  loft([ring(V(0,J.nb.y-.03*H,-.004*H),.034*nk,.03*nk,.035*nk,2,{spine_02:.5,neck_01:.5}),
+        ring(V(0,J.nb.y+.5*D.neck,-.002*H),.031*nk,.029*nk,.032*nk,2,{neck_01:1}),
+        ring(V(0,J.nt.y+.005*H,0),.03*nk,.03*nk,.03*nk,2,{neck_01:.3,head:.7})],Math.max(6,DT.limb));
+  // ---- head: faceted egg with a jaw. [y, width, front, back, z] as fractions of the head ellipsoid
+  const HS=st.head,hc=J.nt.clone().lerp(J.head,HS),hk=gk(g,.12),hw=D.headWd*hk*HS*st.headW,ht=D.headT*HS,hd=D.headD*hk*HS;
+  const HR=[[-.93,.46,.3,.22,.36],[-.68,.8,.64,.5,.2],[-.36,.97,.9,.8,.06],[0,1,1,1,0],[.42,.96,.93,.98,-.02],[.78,.7,.64,.74,-.05]];
+  loft(HR.map(([y,w,df,db,z])=>ring(V(0,hc.y+y*ht,hc.z+z*hd),w*hw,df*hd,db*hd,st.hn||2.2,{head:1})),DT.head,.06*ht,.22*ht);
+  if(feat){ // nose and ears: just enough to show which way he faces from far away
+    loft([ring(V(0,hc.y-.2*ht,hc.z+.86*hd),.12*hw,.2*ht,.04*ht,2,{head:1},AX,AY),ring(V(0,hc.y-.24*ht,hc.z+1.02*hd),.07*hw,.07*ht,.03*ht,2,{head:1},AX,AY)],4,0,.03*hd);
+    for(const s of[1,-1])loft([ring(V(s*.9*hw,hc.y-.08*ht,hc.z-.08*hd),.14*hd,.24*ht,.2*ht,2,{head:1},AZ,AY),ring(V(s*1.06*hw,hc.y-.08*ht,hc.z-.1*hd),.1*hd,.2*ht,.16*ht,2,{head:1},AZ,AY)],4);
+  }
+  for(const s of[1,-1]){const k=SK(s),th='thigh_'+k,ca='calf_'+k,fo='foot_'+k,ba='ball_'+k,ua='upperarm_'+k,la='lowerarm_'+k,ha='hand_'+k;
+    // ---- leg: hip to ankle, one tube so the knee bends smoothly. [y, w, front, back, z, k, weights]
+    const x=s*D.hipW,kn=J.knee[s].y,an=J.ank[s].y;
+    const L=[[J.P0.y+.025*H,.044,.044,.044,0,1.2,{[th]:1}],
+      [J.P0.y-.045*H,.05,.048,.053,0,1.25,{[th]:1}],
+      [J.P0.y-.45*D.thigh,.044,.047,.042,.002,1.15,{[th]:1}],
+      [kn+.14*D.thigh,.037,.036,.032,.002,1.0,{[th]:.85,[ca]:.15}],
+      [kn,.034,.033,.029,.002,.9,{[th]:.5,[ca]:.5}],
+      [kn-.1*D.shin,.031,.028,.031,-.002,.8,{[th]:.15,[ca]:.85}],
+      [kn-.3*D.shin,.033,.025,.041,-.006,.85,{[ca]:1}],
+      [kn-.62*D.shin,.025,.021,.027,-.002,.7,{[ca]:1}],
+      [an+.02*H,.019,.017,.018,0,.4,{[ca]:1}],
+      [an-.006*H,.018,.017,.017,0,.3,{[ca]:.5,[fo]:.5}]];
+    loft(L.map(([y,w,df,db,z,kk,wt])=>{const q=gk(g,kk)*H*st.leg;return ring(V(x,y,z*H),w*q,df*q,db*q,LN,wt)}),DT.limb,.02*H,0);
+    // ---- foot: heel to toe, a slightly boxy shoe-like block. [z, half-width, top, bottom(-), weights] (bottom sits on the sole)
+    const h=D.ankle,fk=gk(g,.2)*H*st.foot,F=[[-D.heel-.004*H,.016,.15*h,.85*h,{[fo]:1}],[-D.heel*.45,.021,.55*h,h,{[fo]:1}],[.1*D.ball,.024,.5*h,h,{[fo]:1}],
+      [.55*D.ball,.027,.1*h,h,{[fo]:1}],[D.ball,.028,-.32*h,h,{[fo]:.5,[ba]:.5}],[D.ball+.55*D.toe,.026,-.48*h,h,{[ba]:1}],[D.ball+D.toe,.017,-.6*h,.96*h,{[ba]:1}]];
+    loft(F.map(([z,w,top,bot,wt])=>{const c=V(x,an,z),mid=(top-bot)/2;c.y+=mid;return ring(c,w*fk,top-mid,bot+mid,Math.max(3,LN),wt,AX,AY)}),DT.limb,.004*H*st.foot,.006*H*st.foot);
+    // ---- arm: shoulder ball to wrist, forearm wider in the plane of the hand
+    const sh=J.sh[s],el=J.el[s].y,wr=J.wr[s].y;
+    const AR=[[sh.y+.016*H,.024,.024,.024,1.0,{[ua]:1}],
+      [sh.y,.038,.037,.037,1.0,{[ua]:1}],
+      [sh.y-.2*D.ua,.031,.031,.03,1.05,{[ua]:1}],
+      [sh.y-.5*D.ua,.025,.028,.026,1.25,{[ua]:1}],
+      [el+.12*D.ua,.022,.022,.022,1.0,{[ua]:.85,[la]:.15}],
+      [el,.021,.02,.023,.9,{[ua]:.5,[la]:.5}],
+      [el-.22*D.fa,.023,.023,.022,.85,{[ua]:.1,[la]:.9}],
+      [el-.6*D.fa,.017,.02,.019,.6,{[la]:1}],
+      [wr+.01*H,.012,.016,.016,.4,{[la]:1}],
+      [wr-.004*H,.011,.015,.015,.3,{[la]:.5,[ha]:.5}]];
+    loft(AR.map(([y,w,df,db,kk,wt],i)=>{const q=gk(g,kk)*H*st.arm*(i<3?st.delt/st.arm*Math.max(1,st.arm*.9):1);return ring(V(sh.x,y,sh.z),w*q,df*q,db*q,LN,wt)}),DT.limb,.008*H,0);
+    // ---- hand: mitten, palm facing the body, plus a thumb
+    const hq=gk(g,.3)*H*st.hand,hy=J.wr[s].y,hl=D.hand;
+    const HA=[[hy+.004*H,.01,.015,{[la]:.3,[ha]:.7}],[hy-.25*hl,.011,.022,{[ha]:1}],[hy-.5*hl,.0095,.023,{[ha]:1}],[hy-.78*hl,.008,.02,{[ha]:1}],[hy-.96*hl,.006,.013,{[ha]:1}]];
+    loft(HA.map(([y,w,d,wt])=>ring(V(sh.x,y,sh.z),w*hq,d*hq,d*hq,Math.max(2.6,LN),wt)),DT.hand,0,.004*H*st.hand);
+    const t0=V(sh.x-s*.002*H,hy-.12*hl,sh.z+.016*hq),t1=V(sh.x-s*.004*H,hy-.46*hl,sh.z+.03*hq),tA=t1.clone().sub(t0).normalize(),tz=V().crossVectors(tA,AX).normalize();
+    loft([ring(t0,.0065*hq,.007*hq,.007*hq,2,{[ha]:1},AX,tz),ring(t1,.005*hq,.005*hq,.005*hq,2,{[ha]:1},AX,tz)],4,0,.004*H);
+  }
+
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));
+  geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  const bones=BONES.map(([n])=>{const b=new THREE.Bone();b.name=n;return b});
+  BONES.forEach(([,p],i)=>{if(p)bones[BONES.findIndex(([n])=>n===p)].add(bones[i])});
+  const mat=new THREE.MeshStandardMaterial({color:0xc99a75,roughness:.78,metalness:0,flatShading:true});
+  const mesh=new THREE.SkinnedMesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+  mesh.add(bones[0]);applyFrames(bones,boneFrames(J));mesh.updateMatrixWorld(true);
+  mesh.bind(new THREE.Skeleton(bones));
+  const F0=boneFrames(J);
+  return{mesh,bones,tris:idx.length/3,update(Jn){applyFrames(bones,boneFrames(Jn))},
+    // Puts the skeleton back in its rest pose for export; the next update() restores the live pose.
+    restPose(){applyFrames(bones,F0);mesh.updateMatrixWorld(true)},
+    dispose(){mesh.geometry.dispose();mesh.material.dispose()}};
+}
+
+
+return{makeBody,STYLES,BONES,girth};
+})();
+
+// ---------- appearance: skinned body from the character style lab (appearance only, reads D and J) ----------
+let body=null;
+function buildRig(){
+  if(body){scene.remove(body.mesh);body.dispose()}
+  body=CharacterRig.makeBody(D,{H:P.H,W:P.W??98,A:P.A},1,true,CharacterRig.STYLES.hybrid);
+  body.mesh.material.color.set(0x9a6845);   // skin tone, any colour
+  scene.add(body.mesh);
+}
+buildRig();
+
+const _m=new THREE.Matrix4(),_x=V(),_y=V(),_z=V();
+function place(mesh,a,b,ref){
+  _y.subVectors(b,a);const len=_y.length();_y.divideScalar(len||1);
+  _x.copy(ref).addScaledVector(_y,-ref.dot(_y));if(_x.lengthSq()<1e-8)_x.set(_y.y,-_y.x,0);_x.normalize();
+  _z.crossVectors(_x,_y);_m.makeBasis(_x,_y,_z);mesh.quaternion.setFromRotationMatrix(_m);
+  mesh.position.addVectors(a,b).multiplyScalar(.5);
+}
+function ik(a,t,pole,l1,l2){
+  const d=V().subVectors(t,a);let dist=d.length();const dir=d.divideScalar(dist||1);
+  const L=l1+l2,ds=L*.97;
+  if(dist>ds){const s=L-ds;dist=ds+s*(1-Math.exp(-(dist-ds)/s))}
+  dist=Math.max(dist,Math.abs(l1-l2)+1e-3);
+  const ca=(l1*l1-l2*l2+dist*dist)/(2*dist),hh=Math.sqrt(Math.max(0,l1*l1-ca*ca));
+  const bd=V().subVectors(pole,a);bd.addScaledVector(dir,-bd.dot(dir));if(bd.lengthSq()<1e-8)bd.set(0,0,1);bd.normalize();
+  return[a.clone().addScaledVector(dir,ca).addScaledVector(bd,hh),a.clone().addScaledVector(dir,dist)];
+}
+
+// ---------- character state ----------
+const mkFoot=(s,o)=>({s,o,state:'plant',plant:V(),yaw:0,alpha:0,pitch:0,ankle:V(),t:0,dur:.3,from:V(),fromYaw:0,fromPitch:0,lift:.05,prevP:0,idle:false,target:null,air:[new SO(7,.85),new SO(7,.85),new SO(7,.85)]});
+const feet=[mkFoot(1,0),mkFoot(-1,.5)];
+const C={gait:'walk',runW:0,comOff:V(),pos:V(),vel:V(),accF:V(),yaw:0,yawRate:0,phase:0,moving:false,air:null,jump:null,land:null,cut:null,move:null,def:false,flipAng:0,landT:9,idleCool:0,lastJuke:1,lastSpin:1,
+  ppos:V(),pq:new THREE.Quaternion(),ch:{y:0,p:0,r:0},hd:{y:0,p:0},arms:{},gp:{f:0,d:.6,T:1,run:0,s:0}};
+const S={pelY:new SO(3.2,.5),mw:new SO(2.2,1),ppitch:new SO(4,.75),lp:new SO(.8,1),lr:new SO(2.4,.8),
+  cy:new SO(3.6,.6),cp:new SO(3.4,.65),cr:new SO(3.4,.7),hy:new SO(4.2,.62),hp:new SO(4,.8),con:new SO(6,1)};
+const AS={};for(const s of[1,-1])AS[s]={p:new SO(4.4,.5),a:new SO(4.4,.55),e:new SO(4.4,.5),w:new SO(4.4,.7)};
+function resetFeet(){for(const ft of feet){ft.state='plant';ft.plant.copy(C.pos).addScaledVector(leftV(C.yaw),ft.s*D.hipW*1.15);ft.plant.y=0;ft.yaw=C.yaw+ft.s*.12;ft.alpha=0;ft.ankle.copy(ft.plant).setY(D.ankle)}
+  S.pelY.reset(D.stand);S.con.reset(D.stand+.1)}
+resetFeet();
+
+// ---------- markers & trail ----------
+const markers=[];{const geo=new THREE.RingGeometry(.045,.07,24);geo.rotateX(-Math.PI/2);
+  for(let i=0;i<36;i++){const mm=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));mm.position.y=.004;scene.add(mm);markers.push({m:mm,age:99})}}
+let mk=0;
+function mark(p,s){if(!DBG.plants)return;const o=markers[mk++%markers.length];o.m.position.set(p.x,.004,p.z);o.m.material.color.set(s>0?0x38d6c4:0xff5c8a);o.age=0}
+const TRN=240,trailPos=new Float32Array(TRN*3);
+const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPos,3));
+const trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0xff7a1a,transparent:true,opacity:.75}));trail.frustumCulled=false;scene.add(trail);
+let trailInit=false;
+
+// ---------- commands (buttons, no steering) ----------
+let paused=false,stepOnce=false;
+const CMD={mode:'idle',demo:true,goal:1,wi:0,defT:0,t:0,i:0,mt:1.2,done:false};
+const LANE=9;
+const COURSE=[[-9,-4],[-1,-4],[3,0],[-3,0],[-3,4],[9,4],[1,4]];
+const REEL=[['idle',2.5],['walk',7],['jog',6],['cuts',10],['sprint',6],['def',4.5],['idle',4],['jog',5]];
+function readInput(dt){
+  if(CMD.demo)demoTick(dt);
+  const m=CMD.mode;
+  if(m==='idle')return{dir:V(),mode:'jog',def:false,cap:9};
+  if(m==='def'){CMD.defT+=dt;return{dir:leftV(C.yaw).multiplyScalar(Math.sin(CMD.defT*2.1)>0?1:-1),mode:'jog',def:true,cap:9}}
+  const hs=Math.hypot(C.vel.x,C.vel.z);
+  if(m==='cuts'){   // a fixed course of 45°, 90°, 135° and 180° turns at jogging pace
+    let to=V(COURSE[CMD.wi][0],0,COURSE[CMD.wi][1]).sub(C.pos);to.y=0;
+    if(to.length()<1.3){CMD.wi=(CMD.wi+1)%COURSE.length;to=V(COURSE[CMD.wi][0],0,COURSE[CMD.wi][1]).sub(C.pos);to.y=0}
+    return{dir:to.normalize(),mode:'jog',def:false,cap:9};
+  }
+  // shuttle between the two ends of the court; each end is a running 180° direction change, approached at ≈4 m/s
+  let to=V(CMD.goal*LANE,0,0).sub(C.pos);to.y=0;
+  if(to.length()<1.5){CMD.goal*=-1;to=V(CMD.goal*LANE,0,0).sub(C.pos);to.y=0}
+  const dist=to.length();let cap=Math.sqrt((m==="walk"?0:3.98**2)+2*brakeRate(Math.max(hs,4))*.8*Math.max(0,dist-1.5));
+  if(!C.moving&&Math.abs(wrap(Math.atan2(to.x,to.z)-C.yaw))>.7&&hs<1.5)cap=Math.min(cap,.25);   // from standing: turn first, then go
+  return{dir:to.normalize(),mode:m,def:false,cap};
+}
+function demoTick(dt){
+  CMD.t+=dt;let[m,d]=REEL[CMD.i];
+  if(CMD.t>d){CMD.t=0;CMD.i=(CMD.i+1)%REEL.length;m=REEL[CMD.i][0];CMD.mt=m==='idle'?.8:1.4+Math.random();CMD.done=false}
+  if(CMD.mode!==m)setMode(m,true);
+  CMD.mt-=dt;
+  if(CMD.mt<=0){CMD.mt=1.8+Math.random()*1.4;const r=Math.random(),hs=Math.hypot(C.vel.x,C.vel.z);
+    if((m==='jog'||m==='walk')&&hs>1)r<.5?spin():juke();
+    else if(m==='sprint'&&!CMD.done&&hs>6){jump();CMD.done=true}
+    else if(m==='idle')r<.4?flip():r<.7?spin():jump();
+    else if(m==='def')juke();}
+}
+const latSign=()=>0;
+
+// ---------- moves ----------
+const busy=()=>C.air||C.jump||C.move;
+function jump(){if(busy())return;startJump(false)}
+function flip(){if(busy())return;startJump(true)}
+// Jump (motion brief 3). The centre of mass follows a planned path the whole way:
+//  dip: eases down d = k·H over t_dip (k 0.17, 0.45 s standing; running plants are a quick 0.05·H collapse);
+//  push-off: accelerates upward with the feet still down, reaching takeoff speed v0 = √(2gh) exactly at takeoff,
+//    t_push = 2(d + 0.06H)/v0 (the 0.06·H is heel lift and raised arms);
+//  flight: pure gravity arc; landing: planned absorption (see startLanding).
+function startJump(fl){
+  if(!LY.antic){launch(fl);return}
+  const hs=Math.hypot(C.vel.x,C.vel.z),run=hs>2.5&&!fl;
+  const h=fl?Math.max(P.vert,.7):P.vert*(run?1.15:1),v0=Math.sqrt(2*G*h);
+  const k=run?.05:.17,d=k*D.H,td=run?.07:.45,tp=2*(d+.06*D.H)/v0;
+  C.jump={phase:'dip',t:0,td,tp,d,v0,flip:fl,run};
+}
+// Landing (brief 3): deepest knee bend θ ≈ 32° + 0.65·h(cm) + 28°·s (s = 0.2, a natural landing), reached 0.2 s after
+// touchdown; pelvis drop from θ by leg geometry; the centre of mass decelerates hardest at contact
+// (velocity ∝ (1 − t/T)^n, which matches both the depth and the time), then recovers to standing over 0.5 s.
+function startLanding(v,cy){
+  if(!LY.antic){C.land=null;S.pelY.y=D.stand;return}
+  const hcm=v*v/(2*G)*100,th=(32+.65*hcm+28*.2)*DEG;
+  const dy=Math.max(.02*D.H,.245*D.H*((1-Math.cos(.4*th))+(1-Math.cos(.6*th)))-.008*D.H);
+  let T=.2,n=v*T/dy-1;if(n<.3){n=.3;T=dy*(n+1)/Math.max(v,.1)}
+  C.land={t:0,T,R:.5,dy,n,y0:cy-neutralComY()};
+}
+function landPlanY(){const L=C.land;
+  if(L.t<L.T)return L.y0-L.dy*(1-Math.pow(1-L.t/L.T,L.n+1));
+  const u=Math.min(1,(L.t-L.T)/L.R),lo=L.y0-L.dy;return lo+(D.stand-lo)*(1-Math.cos(Math.PI*u))/2;
+}
+function jumpPlanY(){const J=C.jump;
+  if(J.phase==='dip')return D.stand-J.d*(1-Math.cos(Math.PI*Math.min(1,J.t/J.td)))/2;
+  const a=J.v0/J.tp;return D.stand-J.d+.5*a*J.t*J.t;
+}
+function launch(fl,v0in){
+  const hs=Math.hypot(C.vel.x,C.vel.z);
+  const v0=v0in||Math.sqrt(2*G*(fl?Math.max(P.vert,.7):P.vert));
+  // cy: centre-of-mass height, which follows a pure gravity arc from here on
+  if(C.comRaw)C.comOff.copy(C.comRaw);   // leave the ground on the measured offset, not the predicted one
+  C.air={y:0,vy:v0,cy:PH.init?PH.com.y:C.ppos.y+C.comOff.y,t:0,T:2*v0/G,flip:fl,run:hs>2.5};PH.fmax=0;if(fl)C.vel.multiplyScalar(.25);
+  const inv=baseQ().invert();
+  for(const ft of feet){const l=ft.ankle.clone().sub(C.ppos).applyQuaternion(inv);ft.air[0].reset(l.x);ft.air[1].reset(l.y);ft.air[2].reset(l.z);ft.state='air'}
+  C.moving=false;
+}
+function spin(){if(busy())return;const ls=latSign();const dir=ls||(C.lastSpin=-C.lastSpin);
+  const pv=feet[dir>0?0:1];
+  const local=C.pos.clone().sub(pv.plant).applyAxisAngle(UP,-C.yaw);
+  C.move={type:'spin',t:0,dur:.62,dir,base:C.yaw,look:C.yaw,pv,local}}
+function juke(){if(busy())return;const ls=latSign();const dir=ls||(C.lastJuke=-C.lastJuke);
+  const hs=Math.hypot(C.vel.x,C.vel.z);
+  if(hs>1.2)C.move={type:'juke',t:0,dur:.5,dir,nv:C.vel.clone().applyAxisAngle(UP,dir*.95).multiplyScalar(1.05),plant:LY.antic?.12:0,moving:true};
+  else C.move={type:'juke',t:0,dur:.45,dir,nv:leftV(C.yaw).multiplyScalar(dir*3.4),plant:LY.antic?.1:0,moving:false,lock:true};
+}
+const baseQ=()=>new THREE.Quaternion().setFromAxisAngle(UP,C.yaw).multiply(qA(XA,C.flipAng));
+
+// ---------- gait model ----------
+// Gait clock (motion brief 1). Walking and running are separate gaits with their own laws; the switch happens at
+// Froude number 0.45 (v = 0.67·√(gL), ≈ 2.2 m/s for this leg) and back 0.08 m/s lower, and the two pose sets
+// cross-fade over about one step instead of blending across a band of speeds.
+function gaitParams(s,dt){
+  const L=D.ankle+D.leg,w0=Math.sqrt(G/L),vs=s/Math.sqrt(G*L),vT=.67*Math.sqrt(G*L);
+  if(dt){
+    if(!C.moving||C.air)C.gait=s>vT?'run':C.gait==='run'&&s>vT-.08?'run':'walk';
+    else if(C.gait==='walk'&&s>vT)C.gait='run';
+    else if(C.gait==='run'&&s<vT-.08)C.gait='walk';
+  }
+  // walking: f* = 0.82·v*^0.43, DF = 0.67 − 0.13·Fr.  running: f* = 0.744 + 0.068v* + 0.0407v*², DF = Tc·f/2, Tc = 0.626·v^−0.775·√(L/0.93)
+  const fW=Math.max(1.2,.82*Math.pow(Math.max(vs,1e-3),.43)*w0),dW=clamp(.67-.13*vs*vs,.55,.75);
+  const fR=(.744+.068*vs+.0407*vs*vs)*w0,Tc=.626*Math.pow(Math.max(s,1),-.775)*Math.sqrt(L/.93),dR=clamp(Tc*fR/2,.2,.45);
+  // hard starts run from the first step, with quick short steps (≈4.5 steps/s, contact ≈0.17 s; Standing & Maulder 2017),
+  // fading to the steady laws as the acceleration fades. w = how hard he is accelerating, 0–1.
+  const w=Math.pow(clamp((C.aT||0)/(P.top/TAU_V),0,1),1.5);
+  if(dt&&C.moving&&!C.def&&w>.3)C.gait='run';
+  if(dt){const tgt=C.gait==='run'?1:0,stepRate=lerp(fW,fR,C.runW);C.runW=tgt>C.runW?Math.min(tgt,C.runW+dt*stepRate):Math.max(tgt,C.runW-dt*stepRate)}
+  let run=C.runW,f,d;
+  if(LY.stride){
+    f=lerp(fW,fR,run);d=lerp(dW,dR,run);
+    const fS=4.6*Math.sqrt(.972/L);f=lerp(f,fS,w*run);d=lerp(d,clamp(.17*f/2,.25,.45),w*run);
+    if(C.def){f=2.6+.55*s;d=.55}
+  }else{run=sstep(1.9,3.2,s);f=Math.max(1.7,s/(1.3*D.H/1.98));d=.38}
+  const spread=C.def?D.hipW*2.6:lerp(D.hipW,D.hipW*.45,sstep(3,8,s));
+  const lift=C.def?.04*D.H:(lerp(.045,.15,run)+.09*sstep(5,9,s))*D.H;
+  return{f,d,T:2/f,run,s,spread,lift};
+}
+// Running leg curves (brief 1 §11). Thigh angle from vertical: back 0.020v + 0.367 at toe-off, forward peak
+// 0.102v + 0.273, touchdown 0.033v + 0.335 (Clark 2020). Knee: ≈0.5 rad at toe-off, peak P(v) = 140° − 72°·e^(−(v−1.5)/2.2)
+// early in swing (brings the heel up under the hips), ≈0.3 rad at touchdown.
+function runLeg(v,t){
+  const ce=(a,b,u)=>a+(b-a)*(1-Math.cos(Math.PI*clamp(u,0,1)))/2;
+  const thB=-(.020*v+.367),thF=.102*v+.273,thTD=.033*v+.335,P=(140-72*Math.exp(-(v-1.5)/2.2))*DEG;
+  return{th:t<.7?ce(thB,thF,t/.7):ce(thF,thTD,(t-.7)/.3),kn:t<.35?ce(.5,P,t/.35):ce(P,.3,(t-.35)/.65),thTD,knTD:.3};
+}
+const legReach=(th,kn)=>D.thigh*Math.sin(th)+D.shin*Math.sin(th-kn);   // ankle ahead of the hip for a thigh / knee pose
+function landTarget(ft,rem,gp){
+  const yawF=C.yaw+clamp((C.yawRateS||0)*rem*.5,-.6,.6);   // smoothed turn rate: a sudden change in it would move the landing spot at once
+  const c=C.pos.clone().addScaledVector(C.vel,rem+gp.d*gp.T*.5);
+  const L=leftV(yawF),tg=c.addScaledVector(L,ft.s*gp.spread);
+  if(C.cut&&C.cut.phase!=='brake'&&ft.s===-C.cut.side)tg.addScaledVector(L,-C.cut.side*.12*D.H*(C.cut.w||0)*(C.cut.deg<=90?1:lerp(1,.75,(C.cut.deg-90)/90)));   // outside foot plants wide (less when side-on, where 'wide' points along the run)
+  // …and never short of the balance point: the plant foot must land at least 4 cm beyond where momentum carries the body
+  // sideways (XcoM = position + velocity·time-to-land + velocity/ω0), or that foot can't catch him
+  if(C.cut&&C.cut.phase!=='brake'&&ft.s===-C.cut.side){const sd=L.clone().multiplyScalar(-C.cut.side),
+    xc=C.pos.clone().addScaledVector(C.vel,rem+1/Math.sqrt(G/D.leg)),d=xc.sub(tg).setY(0).dot(sd);if(d>-.04)tg.addScaledVector(sd,d+.04)}
+  // running: land where the measured touchdown thigh and knee angles put the foot, about 0.3 m ahead of the hip
+  if(gp.run>0&&!C.def){const F=fwdV(yawF),rl=runLeg(gp.s,1),hipTd=C.ppos.clone().addScaledVector(C.vel,rem);
+    const want=hipTd.dot(F)+legReach(rl.thTD,rl.knTD);tg.addScaledVector(F,(want-tg.dot(F))*gp.run)}
+  const o=feet[ft.s>0?1:0],op=o.ankle;   // the other foot where it is now, so the no-crossing rule never jumps
+  const lat=tg.clone().sub(op).dot(L)*ft.s,gap=D.hipW*.55;
+  if(lat<gap)tg.addScaledVector(L,ft.s*(gap-lat));
+  // accelerating: the foot lands nearer to (or behind) the centre of mass so the legs push from behind and the whole body tilts
+  // forward; 0.35 of the force-line offset (COM height × a/g), at most 0.25 m [est.: no direct data on foot placement in starts]
+  if((C.aT||0)>.5&&C.vel.lengthSq()>.01&&!C.def){const dv=C.vel.clone().normalize();tg.addScaledVector(dv,-Math.min(.25,.35*(PH.com.y||1)*C.aT/G))}
+  // stopping: put the landing foot at least where momentum will carry the centre of mass (the capture point)
+  if(C.stopping&&!C.def&&C.vel.lengthSq()>.01){const sp=C.vel.length(),dv=C.vel.clone().divideScalar(sp),br=Math.max(0,-C.aT||0),
+    vl=Math.max(0,sp-br*rem),w0=Math.sqrt(G/Math.max(.5,PH.com.y||1)),
+    cp=C.pos.clone().addScaledVector(dv,Math.max(0,sp*rem-.5*br*rem*rem)+vl/w0+.03),gap=cp.clone().sub(tg).dot(dv);
+    if(gap>0)tg.addScaledVector(dv,gap)}
+  tg.y=0;return{p:tg,yaw:yawF+ft.s*.12};
+}
+function idleTarget(ft){
+  const L=leftV(C.yaw),sp=C.def?D.hipW*2.6:D.hipW*1.15;
+  const p=C.pos.clone().addScaledVector(L,ft.s*sp).addScaledVector(fwdV(C.yaw),C.def?ft.s*.03*D.H:0);p.y=0;
+  return{p,yaw:C.yaw+ft.s*(C.def?.3:.12)};
+}
+function lift(ft,dur,h,idle){C.lastLift=perfT;ft.script=null;ft.state='swing';ft.t=0;ft.dur=dur;ft.lift=h;ft.idle=idle;ft.from.copy(ft.ankle);ft.fromYaw=ft.yaw;ft.fromPitch=-ft.alpha;ft.target=null}
+const crossed=(a,b,t)=>b>=a?(a<t&&b>=t):(a<t||b>=t);
+function plantedAnkle(ft){const f=fwdV(ft.yaw),a=ft.alpha,b=D.ball,h=D.ankle;
+  return ft.plant.clone().addScaledVector(f,b-b*Math.cos(a)+h*Math.sin(a)).add(V(0,b*Math.sin(a)+h*Math.cos(a),0))}
+
+function updateFeet(dt,gp){
+  const {d,T,run,s}=gp;
+  if(C.air)return;
+  if(!LY.plant){ // sliding: feet animated relative to the body, not locked to the floor
+    const L=leftV(C.yaw),F=fwdV(C.yaw);
+    for(const ft of feet){let lz=0,ly=D.ankle;
+      if(C.moving){const p=(C.phase+ft.o)%1;lz=(s/gp.f)*.5*Math.cos(TAU*p);ly+=gp.lift*Math.max(0,-Math.sin(TAU*p))}
+      ft.ankle.copy(C.pos).addScaledVector(L,ft.s*(C.moving?gp.spread:D.hipW*1.15)).addScaledVector(F,lz).setY(ly);
+      ft.state='plant';ft.plant.copy(ft.ankle).setY(0);ft.yaw=C.yaw+ft.s*.12;ft.alpha=0;ft.pitch=0}
+    return;
+  }
+  const mv=C.move,spinPivot=mv&&mv.type==='spin'&&!C.moving?mv.pv:null;
+  if(C.jump){}
+  else if(C.moving){if(!scriptOn()){
+    for(const ft of feet){const p=(C.phase+ft.o)%1;
+      if(ft.state==='plant'&&crossed(ft.prevP,p,d))lift(ft,(1-d)*T,gp.lift,false);
+      // the lift point d moves earlier as walking turns into running; if it jumps past a planted foot's phase there is
+      // no crossing to catch, and the foot would stay down a whole extra stride. A planted foot past d lifts now.
+      else if(ft.state==='plant'&&p>d&&p<.97&&perfT-(ft.tdT||0)>.1&&!C.cut)lift(ft,Math.max(.12,(1-p)*T),gp.lift,false);
+      else if(ft.state==='plant'){ // a foot left planted while the body runs on: lift it before the leg overstretches
+        const hp=C.ppos.clone().addScaledVector(leftV(C.yaw),ft.s*D.hipW),off=ft.ankle.clone().sub(hp).setY(0);
+        // …or before the hip over-extends: after a sharp cut the body turns away from a foot still planted behind it
+        const behind=-off.dot(fwdV(C.yaw)),hy=Math.max(.3,hp.y-ft.ankle.y),other=feet.find(f=>f!==ft);
+        if((off.length()>.85*D.leg&&off.dot(C.vel)<0)||((C.cut||perfT-(C.cutEnd||-9)<.6)&&other.state==='plant'&&Math.atan2(behind,hy)>.33))lift(ft,Math.max(.12,(1-d)*T*.7),gp.lift,false)}
+      ft.prevP=p}
+    // both feet down for longer than a step takes while moving means a step was missed: lift the rear foot now
+    if(feet.every(f=>f.state==='plant')&&perfT-(C.lastLift||0)>T/2+.08){
+      let rear=feet[0],rd=1e9;for(const ft of feet){const v=ft.plant.clone().sub(C.pos).dot(C.vel);if(v<rd){rd=v;rear=ft}}
+      lift(rear,(1-d)*T,gp.lift,false)}
+  }}else{
+    C.idleCool-=dt;
+    if(feet.every(f=>f.state==='plant')&&C.idleCool<=0){
+      let best=null,be=0;
+      for(const ft of feet){if(ft===spinPivot)continue;const t=idleTarget(ft);
+        const e=t.p.distanceTo(ft.plant)/(.06*D.H)+Math.abs(wrap(t.yaw-ft.yaw))/.6;if(e>be){be=e;best=ft}}
+      if(best&&be>(spinPivot?.35:1)){lift(best,spinPivot?.17:.3,D.H*(spinPivot?.03:.04),true);C.idleCool=.05}
+    }
+  }
+  for(const ft of feet){
+    if(ft.state==='swing'){
+      ft.t+=dt/ft.dur;const t=Math.min(ft.t,1),e=t*t*(3-2*t);
+      const tg=ft.script&&C.cut&&C.cut.T0!=null?sharpTarget(ft):ft.idle?idleTarget(ft):landTarget(ft,(1-t)*ft.dur,gp);ft.target=tg.p;
+      ft.ankle.x=lerp(ft.from.x,tg.p.x,e);ft.ankle.z=lerp(ft.from.z,tg.p.z,e);
+      ft.ankle.y=lerp(ft.from.y,D.ankle,t)+ft.lift*Math.sin(Math.PI*Math.pow(t,.75));
+      // running: the foot follows the thigh and knee curves (forward kinematics from the hip), easing in from lift-off and
+      // back onto the landing spot at the end, so the heel folds up behind and the foot lands under the body
+      if(!ft.idle&&!ft.script&&gp.run>0&&!C.def){
+        const rl=runLeg(gp.s,t),F=fwdV(C.yaw),hip=C.ppos.clone().addScaledVector(leftV(C.yaw),ft.s*D.hipW);
+        const fk=hip.addScaledVector(F,legReach(rl.th,rl.kn)).add(V(0,-(D.thigh*Math.cos(rl.th)+D.shin*Math.cos(rl.th-rl.kn)),0));
+        const lat=tg.p.clone().sub(C.ppos).dot(leftV(C.yaw))-ft.s*D.hipW;fk.addScaledVector(leftV(C.yaw),lat);
+        fk.y=Math.max(fk.y,D.ankle);
+        const w=gp.run*sstep(0,.18,t)*(1-sstep(.82,1,t));ft.ankle.lerp(fk,w);
+        // foot hangs in line with the shin, a little pointed, then sets up the strike angle (brief 1 §9: 0.35–0.40 rad heel-first
+        // to 5 m/s, flat by 6.5, −0.09 forefoot from 7); it settles flat over the first instant of contact
+        const strike=gp.s<5?.37:gp.s<6.5?lerp(.37,0,(gp.s-5)/1.5):gp.s<7?lerp(0,-.09,(gp.s-6.5)/.5):-.09;
+        const hang=(rl.th-rl.kn)-.2,pEnd=lerp(strike,0,sstep(.97,1,t));
+        ft.runPitch=lerp(hang,pEnd,sstep(.7,.95,t));ft.runW=gp.run*sstep(0,.15,t);
+      }else ft.runW=0;
+      let dy=wrap(tg.yaw-ft.fromYaw);if(ft.script&&C.cut&&Math.abs(dy)>2.4&&Math.sign(dy)!==C.cut.side)dy+=C.cut.side*TAU;
+      ft.yaw=ft.fromYaw+dy*e;
+      ft.pitch=lerp(lerp(ft.fromPitch,0,e)+(ft.idle?0:.28*(1-run)*Math.sin(Math.PI*t))-(ft.idle?0:.5*run*Math.sin(Math.PI*t)),ft.runPitch||0,ft.runW||0);
+      if(ft.t>=1){ft.state='plant';ft.script=null;ft.plant.copy(tg.p);ft.yaw=tg.yaw;ft.alpha=0;ft.target=null;mark(ft.plant,ft.s);ft.tdT=perfT;if(!ft.idle)PH.land.push(ft);
+        // a running touchdown restarts the bounce at the start of stance (see runBob): an early landing would jump the
+        // height, so the difference is kept as an offset that fades out over ~0.08 s
+        if(!ft.idle&&C.moving){C.bobOff=(C.bobOff||0)+(C.bobNow||0);C.lastTD=perfT}}
+    }
+    if(ft.state==='plant'){
+      let a=0;
+      if(ft===spinPivot){ft.yaw=C.yaw+ft.s*.12;a=.35}
+      else if(scriptOn()&&C.cut.phase==='plant'&&ft===C.cut.out){const c=C.cut,tau=sharpTau(),t0=c.tP2-TURN.drive-TURN.lead;
+        if(tau>t0){const ball=ft.plant.clone().addScaledVector(fwdV(ft.yaw),D.ball);
+          ft.yaw=c.yawL+TURN.pivotFoot*(sharpYaw(c,tau)-sharpYaw(c,t0));ft.plant.copy(ball).addScaledVector(fwdV(ft.yaw),-D.ball);a=.25*sstep(t0,t0+.08,tau)}}
+      else if(C.jump&&C.jump.phase==='push')a=.75*sstep(.3,1,C.jump.t/C.jump.tp)
+      else if(C.moving){const p=(C.phase+ft.o)%1;if(p<d)a=lerp(.45,.7,run)*sstep(.55,1,p/d)}
+      // the heel rises on its own once the shin tips forward past what the ankle can bend (limit from brief 6)
+      if(PH.J){const sk=PH.J.knee[ft.s].clone().sub(PH.J.ank[ft.s]).normalize(),tilt=Math.atan2(sk.dot(fwdV(ft.yaw)),sk.y);
+        const th=PH.J.knee[ft.s].clone().sub(PH.J.hip[ft.s]).normalize(),kf=Math.acos(clamp(th.dot(sk.clone().negate()),-1,1))/DEG;
+        a=Math.max(a,tilt-(15+20*Math.min(1,kf/45)-2)*DEG)}
+      ft.alpha=LY.spring?lerp(ft.alpha,a,1-Math.exp(-dt*25)):a;
+      ft.pitch=-ft.alpha;ft.ankle.copy(plantedAnkle(ft));
+    }
+  }
+}
+
+// ---------- arm targets ----------
+function armTarget(s,gp,mw){
+  const run=gp.run*mw,c=Math.cos(TAU*C.phase),fw=s>0?-c:c;
+  const amp=lerp(.20+.03*Math.min(gp.s,2.2),lerp(.5,1.05,sstep(3,8,gp.s)),gp.run)*mw;
+  const eR=lerp(.07,lerp(.17,.33,sstep(4,9,gp.s)),run);
+  let t={p:.05+amp*fw,a:.1+.06*run,e:lerp(.3,lerp(1.35,1.55,sstep(4,9,gp.s)),run)+eR*fw,w:-.15-.15*run};
+  if(!C.moving&&LY.body)t.p+=.025*Math.sin(perfT*1.7);
+  if(C.osc!=null&&C.osc<1){const b=1-C.osc;t.p=lerp(t.p,.4,b);t.a=lerp(t.a,.15,b);t.e=lerp(t.e,1.5,b)   // sharp turn: elbows in, loaded
+    // drive: sprint-start arms. The arm on the new-direction side drives back past the hip, the other punches forward and across [est.]
+    const dw=C.driveW||0;if(dw>0){const back=s===C.cut.side;t.p=lerp(t.p,back?-.9:1.3,dw);t.a=lerp(t.a,back?.25:.05,dw);t.e=lerp(t.e,back?.6:1.4,dw);t.w=lerp(t.w,back?0:-.4,dw)}}
+  const mv=C.move;
+  if(C.def)t={p:.35,a:1.0,e:1.0,w:.25};
+  if(mv&&mv.type==='spin')t={p:.45,a:.25,e:2.0,w:-.4};
+  if(mv&&mv.type==='juke'&&mv.t<mv.dur*.8){t.a=s===mv.dir?.35:.8;t.p=.25;t.e=.7}
+  if(C.jump){const J=C.jump;
+    if(J.phase==='dip')t={p:-1.15*(1-Math.cos(Math.PI*Math.min(1,J.t/J.td)))/2,a:.15,e:.25,w:-.1};
+    else{const u=clamp((J.t-.08)/Math.max(.05,J.tp-.08),0,1);t={p:-1.15+2.95*u*u,a:.2,e:.3,w:0}}}
+  if(C.air){const u=C.air.t/C.air.T;
+    if(C.air.flip){const tuck=sstep(.12,.25,u)*(1-sstep(.72,.86,u));t=u<.13?{p:2.7,a:.2,e:.3,w:0}:tuck>.5?{p:.9,a:.3,e:2.0,w:-.4}:{p:.8,a:1.2,e:.5,w:0}}
+    else if(C.air.run&&s<0&&C.air.vy>0)t={p:1.0,a:.5,e:.6,w:0};
+    else{const A=C.air;t={p:A.t<.1?lerp(1.8,2.5,A.t/.1):lerp(2.5,1.2,sstep(.1,A.T*.9,A.t)),a:lerp(.2,.5,sstep(.1,A.T,A.t)),e:.3,w:0}}}
+  if(!C.air&&C.landT<.35&&LY.antic){t.p=Math.max(t.p,.5);t.a=Math.max(t.a,.45);t.e=.6}
+  // heavier builds carry the arms a little wider so they clear the torso: up to +0.15 rad at 30% extra girth
+  t.a+=.15*clamp((CharacterRig.girth({H:P.H,W:P.W})-1)/.3,0,1);
+  return t;
+}
+
+// ---------- joint limits (motion brief 6) ----------
+// Angle-driven joints (arms, neck, trunk) get soft ceilings that stiffen over the last 0.2 rad.
+// Leg joints come out of IK, so they are checked and logged rather than forced (forcing them would drag planted feet).
+// Only overshoots above 5° are logged: smaller ones are within normal person-to-person variation.
+const DEG=Math.PI/180;
+const LIM={shFlex:[-70,175],   // backward 70°, not brief 6's 60°: brief 3 measures −67 ± 26° in real jump backswings
+  shAbd:[-20,180],elbow:[-5,150],shTw:[-65,90],neckYaw:[-80,80],neckPitch:[-70,50],trunkYaw:[-45,45],trunkPitch:[-30,90],trunkRoll:[-30,30]};
+const LNAME={shFlex:'Shoulder swing',shAbd:'Shoulder raise',elbow:'Elbow',shTw:'Shoulder twist',neckYaw:'Neck turn',neckPitch:'Neck bend',trunkYaw:'Trunk twist',trunkPitch:'Trunk bend',trunkRoll:'Trunk side bend'};
+function soft(x,lo,hi){const w=.2;if(x>hi-w)return hi-w+w*Math.tanh((x-hi+w)/w);if(x<lo+w)return lo+w-w*Math.tanh((lo+w-x)/w);return x}
+function lim(key,x,side){const[a,b]=LIM[key],lo=a*DEG,hi=b*DEG,over=Math.max(x-hi,lo-x);
+  if(over>5*DEG)jointHit(LNAME[key]+(side?side>0?', left':', right':''),over/DEG,'its limit');
+  return soft(x,lo,hi)}
+function jointHit(name,deg,what){fail('joint',`${name} asked to go ${deg.toFixed(0)}° past ${what}.`,false,deg,'joint:'+name)}
+function legLimits(J){
+  const PF=V().crossVectors(J.PL,J.PU);
+  for(const s of[1,-1]){const side=s>0?', left':', right';
+    const t=J.knee[s].clone().sub(J.hip[s]).normalize(),sh=J.ank[s].clone().sub(J.knee[s]).normalize();
+    const knee=Math.acos(clamp(t.dot(sh),-1,1))/DEG,hip=Math.atan2(t.dot(PF),-t.dot(J.PU))/DEG;
+    const hipMax=75+50*Math.min(1,knee/60),kneeMax=155-Math.max(0,-hip);
+    if(hip>hipMax+5)jointHit('Hip bend'+side,hip-hipMax,knee<60?`its ${hipMax.toFixed(0)}° limit (hamstrings stop a straight leg early)`:'its limit');
+    if(-hip>25)jointHit('Hip extension'+side,-hip-20,'its 20° limit');
+    if(knee>kneeMax+5)jointHit('Knee'+side,knee-kneeMax,`its ${kneeMax.toFixed(0)}° limit`);
+    const u=J.knee[s].clone().sub(J.ank[s]).normalize(),f=J.ball[s].clone().sub(J.heel[s]).normalize();
+    const dorsi=90-Math.acos(clamp(u.dot(f),-1,1))/DEG,dMax=15+20*Math.min(1,knee/45);
+    if(dorsi>dMax+5)jointHit('Ankle, toes up'+side,dorsi-dMax,`its ${dMax.toFixed(0)}° limit`);
+    if(-dorsi>60)jointHit('Ankle, toes down'+side,-dorsi-55,'its 55° limit');
+  }
+}
+
+// Centre of mass above the pelvis when standing upright, arms down (same segment masses as comOf()).
+function neutralComY(){
+  const sh=D.spineB+D.lumbar+D.shY,arm=.028*(sh-.436*D.ua)+.016*(sh-D.ua-.43*D.fa)+.006*(sh-D.ua-D.fa-.5*D.hand);
+  const leg=.1*(-.433*D.thigh)+.0465*(-D.thigh-.433*D.shin)+.0145*(-D.leg*.975-.5*D.ankle);
+  return .081*(D.spineB+D.lumbar+D.thor+D.neck+D.headCY)+.142*D.spineB/2+.139*(D.spineB+D.lumbar/2)+.216*(D.spineB+D.lumbar+D.thor/2)+2*arm+2*leg;
+}
+
+// Spring-mass running bounce for one step. psi: 0 at touchdown → 1 at the next touchdown; Ts: step time; sf: share of the step
+// on the ground. On the ground the push is a half-sine big enough to average out to body weight over the step;
+// off the ground it is a pure gravity arc. Returns the height offset from touchdown height.
+function slipY(psi,Ts,sf){
+  const Tc=Math.min(sf,.98)*Ts,Tf=Ts-Tc,v0=G*Tf/2,A=Math.PI*G*Ts/(2*Tc),t=psi*Ts;
+  if(t<Tc)return -v0*t+A*(Tc/Math.PI)*(t-(Tc/Math.PI)*Math.sin(Math.PI*t/Tc))-G*t*t/2;
+  const u=t-Tc;return v0*u-G*u*u/2;
+}
+
+// ---------- direction changes (motion brief 2 §4–5) ----------
+// GAME FEEL: this slows direction changes down ON PURPOSE, so nobody (player or AI) can change direction instantly.
+// A change of more than cutMinDeg while moving runs:  intention (the head turns to the new heading at once; cosmetic only)
+//   → preparation: brake to the approach speed for that angle (v = 5.6 − 0.009·θ° m/s), then for 60°+ a penultimate
+//     braking step (0.20 s at 60° to 0.40 s at 180°), sinking and pre-rotating the pelvis, outside foot planted wide
+//   → plant: 0.10 + 0.0023·θ° s (0.20 s at 45°, 0.30 at 90°, 0.51 at 180°), velocity redirected within grip
+//   → re-acceleration, exiting at 100% (45°), 72% (90°) and 55% (180°) of the approach speed.
+// Tune with TUNE below or the "Agility rating" and "Turn preparation" sliders. Agility (25–99) scales the braking step and plant
+// times from 1.2× to 0.8× (the spread between slow and fast athletes); Turn preparation multiplies them on top.
+// Once the plant starts the new direction is locked (commitment); before that the player can re-aim for free.
+const TUNE={cutMinDeg:30,cutMinSpeed:1.1,pivotRate:5};
+const agiK=()=>lerp(1.2,.8,clamp((P.agi-25)/74,0,1))*P.prep;
+// SHARP TURNS (135°+ from a run, motion brief 2 §5): scripted footfalls with the running gait clock paused.
+//   braking step (outside foot, ≈0.15 s contact) → penultimate step on the inside foot (tPen, deep knee bend, does much of the
+//   braking; pelvis turns to side-on) → final plant on the outside foot (tPlant; he stops side-on, then the pelvis and the
+//   plant foot pivot round over it) → the inside foot steps out the new way and the running gait restarts from it.
+// Values marked [est.] are not in the research (the reviewer's estimates or ours); the rest are brief 2 figures.
+const TURN={minDeg:135,minSpeed:2.5,
+  sideOn:1.4,      // pelvis yaw reached by the end of the penultimate step, rad (80°) [est.: reviewer 70–90°]
+  aPre:1.0,        // braking during the last braking step, m/s² (the approach has already slowed him to ≈4 m/s) [est.]
+  penLoss:.38,     // share of approach speed lost on the penultimate step [brief 2: 1.4–1.6 of 3.9 m/s]
+  penAhead:.30,    // penultimate foot lands this far ahead of the centre of mass, × height [est.]
+  penDrop:.12,     // pelvis drop for the penultimate step, × height [est.: sized for a ≈100° knee]; held into the plant
+  rise:.7,         // after the step out he rises out of the crouch over this long, s [est.]: rising quickly while a foot
+                   // is down takes weight off the floor just when it needs grip
+  plantA:.84,      // push on the plant foot at agility 99, × shoe grip × g; kept just under the grip limit [brief 2: 2.68 → −2.2 m/s
+                   // in a 0.51 s plant ≈ 1 g]
+  plantLow:.68,    // the same at agility 25 [est.]: a less agile player pushes softer, so stops later and leaves slower
+  drive:.25,       // launch: the last part of the plant, on the plant foot alone. He drives OUT of the squat toward the new
+                   // direction, staying low, and the drive turns him; no turning while both feet are down, no flight [est.:
+                   // 2nd review; 0.25 s because 0 → 2.2 m/s in less would need more grip than the shoes give]
+  driveRise:.025,  // how much he rises during the drive, × height (under 5 cm) [est.]
+  lead:.12,        // the turn and the drive pose start building this long before he stops, so the stop flows into the drive [est.]
+  pivotFoot:.8};   // how much of the drive's turn the plant foot follows on its ball [est.]
+// push on the plant foot through the stop and the drive, m/s²: scales with the Agility rating and the shoe grip setting
+const plantAcc=()=>G*PH.mu*lerp(TURN.plantLow,TURN.plantA,clamp((P.agi-25)/74,0,1));
+const scriptOn=()=>!!(C.cut&&C.cut.script&&C.cut.T0!=null&&C.cut.phase!=='exit');
+const sharpTau=()=>perfT-C.cut.T0;
+// planned yaw: side-on through the braking and penultimate steps, held through the plant, then turned by the drive out of it
+// (most of it during the drive, the last 20° or so on the first step out)
+function sharpYaw(c,tau){return c.yaw0+c.side*(c.on*sstep(0,c.tPre+.8*c.tPen,tau)+(Math.abs(c.total)-c.on)*sstep(c.tP2-TURN.drive-TURN.lead,c.tP2+.1,tau))}
+// planned pelvis drop, × height
+// held low through the plant and the drive (he launches out, not up), then recovers gently once he is running. The small rise
+// in the drive is still speeding up at toe-off: slowing it while the plant foot pushes would take weight off it
+function sharpDrop(c,tau){
+  return TURN.penDrop*sstep(0,c.tPre+.12,tau)-TURN.driveRise*sstep(c.tP2-TURN.drive,c.tP2+TURN.drive,tau)-(TURN.penDrop-TURN.driveRise)*sstep(c.tP2,c.tP2+TURN.rise,tau)}
+// 0–1: how much of the drive pose (lean into the new direction, arms driving) to show
+// it builds from halfway through the stop, so the weight visibly shifts into the new direction before the inside foot lifts
+const sharpDriveW=(c,tau)=>c.tD==null?0:sstep(lerp(c.tP1,c.tD,.4),c.tD+.08,tau)*(1-sstep(c.tP2,c.tP2+.25,tau));
+// planned acceleration of the centre of mass at time tau with velocity v
+function sharpAcc(c,tau,v){
+  if(tau<c.tPre)return c.old.clone().multiplyScalar(-TURN.aPre);
+  if(tau<c.tP1)return c.old.clone().multiplyScalar(-c.aPen);
+  const want=c.dir.clone().multiplyScalar(c.vOut).sub(v),gap=want.length(),u=tau-c.tP1;
+  const A=plantAcc()*sstep(0,.06,u)*(c.tD!=null?lerp(1,.6,sstep(c.tP2-.05,c.tP2,tau)):1);   // the push eases at toe-off
+  return gap<1e-4?V():want.multiplyScalar(Math.min(A,gap/PHYS_DT)/gap);
+}
+// where the centre of mass will be at time tau2, following the plan
+function sharpPredict(c,tau2){const p=C.pos.clone(),v=C.vel.clone();let tau=sharpTau();
+  while(tau<tau2-1e-6){const h=Math.min(PHYS_DT*2,tau2-tau);v.addScaledVector(sharpAcc(c,tau,v),h);p.addScaledVector(v,h);tau+=h}
+  return{p,v}}
+// landing spot and foot yaw for a scripted swing
+function sharpTarget(ft){const c=C.cut,Lo=leftV(Math.atan2(c.old.x,c.old.z));
+  if(ft.script==='pen'){const{p}=sharpPredict(c,c.tPre);
+    p.addScaledVector(c.old,TURN.penAhead*D.H).addScaledVector(Lo,ft.s*D.hipW*1.3);p.y=0;return{p,yaw:c.yaw0+c.side*.35}}
+  if(ft.script==='plant'){const{p,v}=sharpPredict(c,c.tP1),w0=Math.sqrt(G/(.43*D.H));
+    // far enough ahead that the balance point (centre of mass + momentum) lands inside this foot
+    p.addScaledVector(c.old,Math.max(.33*D.H,v.dot(c.old)/w0+.1)).addScaledVector(Lo,-c.side*D.hipW*.5);p.y=0;
+    return{p,yaw:sharpYaw(c,c.tP1)+ft.s*.12}}
+  const{p}=sharpPredict(c,c.tP2),y1=c.yaw0+c.total;   // step out: out toward the new direction, just behind the centre of mass
+  p.addScaledVector(c.dir,-.03*D.H).addScaledVector(leftV(y1),ft.s*D.hipW);p.y=0;return{p,yaw:y1+ft.s*.12}
+}
+function sharpTick(c,inp,s,dt){
+  const ins=c.ins,out=c.out;
+  if(c.phase==='brake'){
+    if(inp.dir.lengthSq()>0)c.dir.copy(inp.dir).normalize();
+    if(s<=c.vApp+.15||c.t>1.5)c.ready=true;
+    if(c.ready){
+      // take over at a touchdown: the foot that just landed is the braking step (outside foot); the one in the air becomes
+      // the penultimate step. Near 180° either side works, so the turn goes toward the foot in the air.
+      for(const f of feet){const o=feet.find(g=>g!==f);
+        if(f.state==='plant'&&(f.tdT||0)>=c.seen&&o.state==='swing'&&!o.idle&&(c.deg>=170||o.s===c.side)){
+          if(c.deg>=170)c.side=o.s;
+          c.ins=o;c.out=f;c.phase='pre';c.T0=perfT;c.t=0;c.yaw0=C.yaw;
+          const y1=Math.atan2(c.dir.x,c.dir.z),dw=wrap(y1-c.yaw0);
+          c.total=c.side*(dw*c.side>0?Math.abs(dw):TAU-Math.abs(dw));c.on=Math.min(TURN.sideOn,.6*Math.abs(c.total));
+          c.tPre=clamp((1-o.t)*o.dur,.14,.3);c.tOL=Math.min(.15,c.tPre-.03);
+          c.tP1=c.tPre+c.tPen-.05;c.tP2=c.tP1+c.tPlant+9;c.aPen=TURN.penLoss*c.vApp/c.tPen;   // tP2, the end of the drive, is set once he has stopped (see sharpTick)
+          // restart the inside foot's swing from where it is, aimed at the penultimate spot
+          o.from.copy(o.ankle);o.fromYaw=o.yaw;o.fromPitch=o.pitch;o.t=0;o.dur=c.tPre;o.lift=.03*D.H;o.script='pen';o.runW=0;
+          return}}
+      c.seen=perfT;
+      if(c.t>2.2)c.script=false;   // no clean takeover (should not happen while running): fall back to the plain cut
+    }
+    return;
+  }
+  const tau=sharpTau();
+  if(c.phase==='pre'){
+    if(tau>=c.tOL&&!c.outUp&&out.state==='plant'){lift(out,c.tP1-tau,.02*D.H,false);out.script='plant';c.outUp=true}   // low, skimming swing
+    if(ins.state==='plant'&&ins.tdT>c.T0){c.phase='pen';c.t=0}
+  }
+  if(c.phase==='pen'&&c.outUp&&out.state==='plant'){c.phase='plant';c.t=0;c.yawL=out.yaw;
+    // the push is planned, so when he stops is known now: the drive starts then, and its pose can build up ahead of it
+    const vin=Math.max(0,-C.vel.dot(c.dir));c.tD=tau+.03+vin/plantAcc();c.tP2=c.tD+TURN.drive}
+  if(c.phase==='plant'){
+    // both feet stay down, wide, while he brakes to a stop (the 'dual contact' pattern); then the inside foot comes up and swings
+    // low out toward the new direction, landing as the plant foot finishes the drive (no flight)
+    if(tau>=c.tD&&!c.insUp&&ins.state==='plant'){lift(ins,c.tP2-tau,.02*D.H,false);ins.script='out';c.insUp=true}
+    if((c.insUp&&ins.state==='plant')||tau>c.tP2+.3){   // stepped out: hand back to the running gait from that foot
+      c.phase='exit';c.t=0;C.cutEnd=perfT;const g=C.gp;
+      C.phase=(1.005-ins.o)%1;for(const f of feet)f.prevP=(C.phase+f.o)%1;
+      if(out.state==='plant')lift(out,Math.max(.15,(1-g.d)*g.T),g.lift,false);
+      C.lastTD=perfT;
+    }
+  }
+  if(tau>c.tP2+.6&&c.phase!=='exit'){c.phase='exit';c.t=0;C.cutEnd=perfT}   // safety net
+}
+function cutTick(inp,want,s,dt){
+  if(C.air||C.jump||C.move||C.def||!C.moving){C.cut=null;return want}
+  const vd=s>.1?C.vel.clone().divideScalar(s):null;
+  if(C.cut&&C.cut.phase==='exit'&&perfT-C.cutEnd>(C.cut.script?TURN.rise:.25))C.cut=null;
+  if(!C.cut&&vd&&s>TUNE.cutMinSpeed&&perfT-(C.cutEnd||-9)>.25&&inp.dir.lengthSq()>0){
+    const ang=Math.atan2(vd.z*inp.dir.x-vd.x*inp.dir.z,vd.dot(inp.dir)),deg=Math.abs(ang)/DEG;
+    if(deg>TUNE.cutMinDeg){const k=agiK(),vApp=Math.min(s,5.6-.009*deg);
+      C.cut={phase:'brake',t:0,deg,side:Math.sign(ang)||1,old:vd.clone(),dir:inp.dir.clone().normalize(),yaw0:C.yaw,vApp,
+        tPen:deg>=60?lerp(.2,.4,clamp((deg-60)/120,0,1))*k:0,tPlant:(.10+.0023*deg)*k,vOut:vApp*lerp(1,.55,clamp((deg-45)/135,0,1)),
+        script:deg>=TURN.minDeg&&s>=TURN.minSpeed&&LY.plant,seen:perfT}}
+  }
+  const c=C.cut;if(!c)return want;
+  c.t+=dt;
+  if(c.phase==='exit'){c.w=Math.max(0,c.w-dt/(c.script?TURN.rise:.2));if(c.w<=0&&!c.script)C.cut=null;return want}   // the cut pose fades out over 0.2 s as he re-accelerates
+  if(c.phase!=='brake')c.w=Math.min(1,(c.w||0)+dt/.15);
+  if(c.script){sharpTick(c,inp,s,dt);return c.phase==='brake'?c.old.clone().multiplyScalar(c.vApp):want}
+  if(c.phase!=='plant'&&inp.dir.lengthSq()>0)c.dir.copy(inp.dir).normalize();   // free to re-aim until the plant
+  if(c.phase==='brake'){if(s<=c.vApp+.15||c.t>1.5){c.phase=c.tPen>0?'pen':'plant';c.t=0}return c.old.clone().multiplyScalar(c.vApp)}
+  if(c.phase==='pen'){if(c.t>=c.tPen){c.phase='plant';c.t=0}return c.old.clone().multiplyScalar(c.vApp*.85)}
+  // the plant lasts its designed time, and on hard cuts until he is really moving the new way at push-off pace (≤ 0.6 s extra)
+  const along=s>.3?C.vel.dot(c.dir)/s:0;
+  if(c.t>=c.tPlant&&(along>.64&&s>.6*c.vOut||c.t>c.tPlant+.6)){c.phase='exit';c.t=0;C.cutEnd=perfT;
+    // re-sync the gait clock to the foot that is really planted, so the bounce and push-off follow actual contact
+    const pl=feet.filter(f=>f.state==='plant');
+    if(pl.length===1){C.phase=(1.03-pl[0].o)%1;for(const f of feet)f.prevP=(C.phase+f.o)%1}}
+  // the push swings round from the old heading to the new one over the first 60% of the plant, so the redirect stays within grip
+  const u=sstep(0,.6*c.tPlant,c.t),h=c.old.clone().multiplyScalar(1-u).addScaledVector(c.dir,u);
+  if(h.lengthSq()<1e-4)h.copy(c.dir);   // 180°: pass through a stop
+  return h.normalize().multiplyScalar(lerp(c.vApp*.85*Math.max(0,1-2*u),c.vOut,u));
+}
+
+// ---------- locomotion dynamics (motion brief 2) ----------
+// Speeding up: first-order curve v(t) = v_target(1 − e^(−t/τ)), τ = 1.15 s, so a sprint start opens at v_max/τ ≈ 7.4 m/s²
+// and a walk start at about 1.4 m/s². Braking: averages ≈4.5 m/s² (less from a walk) and ramps from 0.85× to 1.3× through the stop.
+// Turning: the velocity bends toward the wanted heading with sideways acceleration capped by grip,
+// ≈0.9 g at walking speed falling to ≈0.4 g at a sprint (Chang & Kram 2007). All of it stays inside a 0.85 g friction circle.
+const TAU_V=1.15;
+const brakeRate=v0=>Math.min(4.5,1.5+1.2*v0);
+function locomote(want,s0,dt){
+  const v=C.vel,dirV=s0>.05?v.clone().divideScalar(s0):want.lengthSq()>1e-6?want.clone().normalize():fwdV(C.yaw);
+  const wAlong=want.dot(dirV),wNorm=want.clone().addScaledVector(dirV,-wAlong);
+  let at;
+  // a cut's plant and push-off drive hard (up to 4 m/s²) instead of the gentle first-order pick-up; the friction circle still applies
+  const pa=C.cut&&(C.cut.phase==='plant'||C.cut.phase==='exit')?(C.cut.script?4*sstep(0,1,(C.cut.w||0)*3-2):4):0;   // after a sharp turn's drive the hard push fades out over ≈0.25 s
+  if(wAlong>s0){at=Math.max((wAlong-s0)/TAU_V,Math.min(pa,(wAlong-s0)/dt));C.brk=null}
+  else{if(!C.brk||s0>C.brk.v0)C.brk={v0:Math.max(s0,.1)};
+    const prog=clamp(1-s0/C.brk.v0,0,1);at=-Math.min(brakeRate(C.brk.v0)*lerp(.85,1.3,prog),(s0-wAlong)/dt)}
+  const latMax=G*clamp(1.25-.11*s0,.38,.9),nl=wNorm.length();
+  let an=Math.min(latMax,nl/.3);
+  const tot=Math.hypot(at,an),cap=.85*G;if(tot>cap){at*=cap/tot;an*=cap/tot}
+  v.addScaledVector(dirV,at*dt);if(nl>1e-6)v.addScaledVector(wNorm,an*dt/nl);
+  C.aT=at;C.stopping=at<0&&wAlong<.25*s0&&!C.cut;   // a direction change is not a stop: inside a cut the wanted direction can be far off
+                                                  // the velocity for a moment, which used to throw the landing foot to the stop's catch point
+}
+
+// ---------- simulation step ----------
+let perfT=0;
+function step(dt){
+  perfT+=dt;C.landT+=dt;testTick(dt);
+  const inp=readInput(dt);
+  C.def=inp.def&&!C.air;
+  const mv=C.move;if(mv)mv.t+=dt;
+  const hs0=Math.hypot(C.vel.x,C.vel.z);
+  let spd=Math.min(inp.cap,{walk:1.6,jog:Math.min(4.2,P.top*.6),sprint:P.top}[inp.mode]);if(C.def)spd=Math.min(spd,3);
+  let want=inp.dir.clone().multiplyScalar(spd),maxA=Math.min(3+P.top*.4,1.2+1.25*spd);
+  if(mv&&mv.type==='spin')want.multiplyScalar(.55);
+  if(mv&&mv.type==='juke'){
+    if(mv.t<mv.plant)want=C.vel.clone().multiplyScalar(mv.moving?.45:0);
+    else if(mv.t<mv.plant+.18){want=mv.nv;maxA=LY.antic?38:1e3}
+    else if(!mv.moving)want=V();
+  }
+  if(C.jump)want=C.jump.run?C.vel.clone().multiplyScalar(.55):V();   // standing jumps stop; running plants shed speed within grip
+  want=cutTick(inp,want,hs0,dt);
+  const prevV=C.vel.clone();
+  C.aT=0;
+  if(!C.air&&mv&&mv.type==='juke'){   // the juke keeps its own (deliberately unrealistic) push until step 8
+    const dv=want.clone().sub(C.vel),lim=(want.lengthSq()>C.vel.lengthSq()?maxA:Math.max(maxA,Math.min(6.5,1.5+1.2*hs0)))*dt;
+    if(dv.length()>lim)dv.setLength(lim);C.vel.add(dv);C.brk=null;
+  }else if(!C.air&&scriptOn()){const a=sharpAcc(C.cut,sharpTau(),C.vel);C.vel.addScaledVector(a,dt);C.brk=null;
+    const sp=C.vel.length();C.aT=sp>.05?a.dot(C.vel)/sp:0;C.stopping=false}
+  else if(!C.air)locomote(want,hs0,dt);
+  C.pos.addScaledVector(C.vel,dt);
+  const a=prevV.sub(C.vel).multiplyScalar(-1/dt);C.accF.lerp(a,1-Math.exp(-dt*10));
+  const s=Math.hypot(C.vel.x,C.vel.z);
+
+  // facing
+  if(mv&&mv.type==='spin'){
+    const u=Math.min(mv.t/mv.dur,1);
+    const ang=LY.antic?mv.dir*(TAU*sstep(.1,1,u)-.3*Math.sin(Math.PI*clamp(u/.22,0,1))):mv.dir*TAU*u;
+    const ny=mv.base+ang;C.yawRate=(ny-C.yaw)/dt;C.yaw=ny;
+    if(!C.moving&&LY.plant&&mv.pv.state==='plant'){C.pos.copy(mv.pv.plant).add(mv.local.clone().applyAxisAngle(UP,C.yaw));C.pos.y=0}
+  }else if(!C.air&&C.cut&&C.cut.script&&C.cut.T0!=null&&sharpTau()<=C.cut.tP2+.1){
+    const ny=sharpYaw(C.cut,sharpTau());C.yawRate=wrap(ny-C.yaw)/dt;C.yaw=wrap(ny);
+  }else if(!C.air){
+    let tgt=null;
+    if(!C.def&&!(mv&&mv.lock)){if(s>.3)tgt=Math.atan2(C.vel.x,C.vel.z);else if(inp.dir.lengthSq()>0)tgt=Math.atan2(inp.dir.x,inp.dir.z)}
+    // cut: the pelvis is already turned toward the new direction at the plant (0.2 rad at 45° to 0.45 at 90°+; brief 2 §4 gives 0.7 at 90°, cut back because the trailing hip ran past its extension limit)
+    // cut facing, "there then here": the hips turn partway in the braking step and are held through the plant. Sharp turns
+    // plant side-on (≈75° at 180°), so he stops and starts back while still side-on, then squares up as he pushes off.
+    if(C.cut&&C.cut.phase!=='brake'&&C.cut.phase!=='exit'){const c=C.cut,full=c.deg<=90?lerp(.2,.45,clamp((c.deg-45)/45,0,1)):lerp(.45,1.3,clamp((c.deg-90)/90,0,1));
+      // the hips finish turning over the first 0.15 s of the plant (a step from 60% to 100% here made the foot in the air jump)
+      tgt=c.yaw0+c.side*(c.w||0)*full*(c.phase==='pen'?.6:lerp(.6,1,sstep(0,.15,c.t)))}
+    if(tgt!==null){let mr=s<1?lerp(TUNE.pivotRate,5.5,s):lerp(5.5,4.5,clamp(s/P.top,0,1));   // squares up over the first push-off steps, not in one spin
+      // after a cut's plant he squares up with the first push-off step: quickly while a foot is in the air, barely while both are down
+      if(C.cut&&C.cut.phase==='plant')mr=Math.min(mr,3.5);
+      else if(C.cut||perfT-(C.cutEnd||-9)<.35)mr=feet.some(f=>f.state==='swing')?9:1.5;
+      C.yawRate=clamp(wrap(tgt-C.yaw)*8,-mr,mr)}else C.yawRate=0;
+    C.yaw=wrap(C.yaw+C.yawRate*dt);
+  }else C.yawRate=0;
+  if(mv&&mv.t>=mv.dur){if(mv.type==='spin'){C.yaw=wrap(mv.base);C.yawRate=0}C.move=null;C.recent=mv.type==='spin'?'Spin':'Juke';C.recentUntil=perfT+.6}
+
+  C.yawRateS=lerp(C.yawRateS||0,C.yawRate,1-Math.exp(-dt/.08));
+  // load / air
+  if(C.jump){const J=C.jump;J.t+=dt;
+    if(J.phase==='dip'&&J.t>=J.td){J.phase='push';J.t-=J.td}
+    if(J.phase==='push'&&J.t>=J.tp){C.jump=null;launch(J.flip,J.v0)}}
+  if(C.land){C.land.t+=dt;if(C.land.t>=C.land.T+C.land.R){S.pelY.y=D.stand;S.pelY.yd=0;C.land=null}}
+  if(C.air){const A=C.air;A.t+=dt;A.vy-=G*dt;A.cy+=A.vy*dt;A.y=(A.cy-C.comOff.y)-D.stand;  // A.y: pelvis height above standing
+    if(A.flip){const u=A.t/A.T;C.flipAng=LY.antic?-TAU*sstep(.08,.84,u):-TAU*clamp(u/.9,0,1)}
+    if(A.y<=.015*D.leg&&A.vy<0){const vy=A.vy;C.air=null;onLanded(A.flip);C.flipAng=0;C.landT=0;startLanding(-vy,A.cy);
+      for(const ft of feet){ft.state='plant';ft.plant.set(ft.ankle.x,0,ft.ankle.z);ft.yaw=C.yaw+ft.s*.12;ft.alpha=LY.antic?.4:0;mark(ft.plant,ft.s)}   // toes first, heel settles
+      S.pelY.y=A.cy-neutralComY();S.pelY.yd=0;C.idleCool=.12}}
+
+  // gait clock
+  const gp=gaitParams(s,dt);C.gp=gp;
+  if(!C.air){
+    if(!C.moving&&s>.35){C.moving=true;const vd=C.vel.clone().normalize();
+      let bf=feet[0],bd=1e9;for(const ft of feet){if(ft.state!=='plant')continue;const v=ft.plant.clone().sub(C.pos).dot(vd);if(v<bd){bd=v;bf=ft}}
+      C.phase=((gp.d-.001-bf.o)%1+1)%1;for(const ft of feet)ft.prevP=(C.phase+ft.o)%1;
+    }else if(C.moving&&s<.12&&!C.cut)C.moving=false;   // a 180° cut passes through zero speed without stopping the gait
+    if(C.moving&&!scriptOn())C.phase=(C.phase+dt*gp.f/2)%1;
+  }
+  updateFeet(dt,gp);
+
+  // pelvis and spine targets
+  const body=LY.body?1:0,run=gp.run,d=gp.d,mw=S.mw.step(dt,C.moving?1:0);
+  let base=D.stand-D.H*(.014*run+.012*sstep(5,9,s))*mw;
+  if(C.def)base-=.13*D.H;
+  if(C.moving&&C.brk&&C.aT<0)base-=.04*D.H*clamp(-C.aT/4.5,0,1);
+  if(C.cut&&C.cut.script&&C.cut.T0!=null)base-=sharpDrop(C.cut,sharpTau())*D.H;
+  else if(C.cut&&C.cut.phase!=='brake')base-=(C.cut.phase==='pen'?.05:.03)*D.H*(C.cut.w||0);   // deep penultimate step, shallower plant
+  if(mv&&mv.type==='juke'&&mv.t<mv.plant+.1)base-=.05*D.H;
+  if(mv&&mv.type==='spin')base-=.035*D.H;
+  if(C.air&&C.air.flip)base+=.02*D.H;
+  let pY=S.pelY.step(dt,base);
+  // a sharp turn's height is planned (crouch, launch, flight), like a jump's: followed exactly, not through the spring,
+  // so the push up out of the squat happens while the plant foot is down
+  if(C.cut&&C.cut.script&&C.cut.T0!=null){pY=base;S.pelY.y=base;S.pelY.yd=0}
+  // vertical bounce: walking vaults over the stance leg (peak at mid-stance); running is a spring-mass bounce that follows
+  // a pure gravity arc between steps (slipY). The run bounce is part of the physics, so it stays on even with body motion off.
+  const walkBob=body*.011*D.H*Math.cos(TAU*(2*C.phase-d));
+  // running bounce timed from the last real touchdown, not the gait clock: the support half of the bounce always
+  // coincides with a planted foot, even after a cut or a guard lift shifts the steps
+  const psiC=C.lastTD!=null?Math.min(1,(perfT-C.lastTD)*gp.f):(2*C.phase)%1;
+  C.bobNow=slipY(psiC,1/gp.f,2*d);C.bobOff=(C.bobOff||0)*Math.exp(-dt/.08);
+  const runBob=C.bobNow+C.bobOff;
+  // a cut is run flat and low: the bounce fades out, so the sideways push is not made while the body is dropping
+  const cutFlat=C.cut&&C.cut.phase!=='brake'?1-(C.cut.script?1:.85)*(C.cut.w||0):1;
+  const osc=C.osc=C.cut&&C.cut.script?1-(C.cut.w||0):1;   // pelvis twist, roll and arm swing follow the gait clock, so they fade while it is paused
+  pY+=mw*cutFlat*((1-run)*walkBob+run*runBob)+(C.moving?0:body*.003*D.H*Math.sin(perfT*1.7));
+  const L=leftV(C.yaw),F=fwdV(C.yaw);
+  if(C.jump||C.land){pY=C.jump?jumpPlanY():landPlanY();S.pelY.y=pY;S.pelY.yd=0}
+  let con=base+.15;const conFloor=base-.12*D.H,useCon=run<.5&&!C.jump&&!C.land;   // running: the soft leg reach handles overreach   // the leg-reach limit may lower the pelvis, but not collapse it
+  if(!C.air&&useCon)for(const ft of feet)if(ft.state==='plant'){
+    const hip=C.ppos.clone().addScaledVector(L,ft.s*D.hipW);const hz=Math.hypot(hip.x-ft.ankle.x,hip.z-ft.ankle.z);
+    if(hz<D.leg*.99)con=Math.min(con,ft.ankle.y+Math.sqrt((D.leg*.99)**2-hz*hz))}
+  // hold the centre of mass at its planned height: when the trunk leans and the body's mass sinks relative to the pelvis,
+  // the pelvis rises to make up for it, as far as the legs reach
+  if(!C.air)pY+=neutralComY()-C.comOff.y;
+  pY=Math.min(pY,S.con.step(dt,Math.max(con,conFloor)));
+  const sway=body*(mw*lerp(.016,.006,run)*D.H*Math.cos(TAU*(C.phase-d/2))+(C.moving?0:.006*D.H*Math.sin(perfT*.6)));
+  // The planned path (C.pos) is the centre of mass's path. The pelvis goes wherever puts the centre of mass there:
+  // lean the trunk forward and the hips sit back; tuck the legs in the air and the hips drop. comOff is the pose's
+  // centre of mass relative to the pelvis, from the previous step.
+  C.ppos.set(C.pos.x-C.comOff.x,C.air?C.air.cy-C.comOff.y:pY,C.pos.z-C.comOff.z).addScaledVector(L,C.air?0:sway);
+
+  const aF=C.accF.dot(F),aL=C.accF.dot(L);
+  // trunk lean (brief 1 §5): steady λss = 0.05 walking, 0.10 + 0.017(v − 3) running (max 0.17), plus 1.25·atan(a/g) while
+  // speeding up, smoothed over ≈0.2 s; braking keeps the trunk close to upright (brief 2) so the legs carry the tilt.
+  const lss=lerp(.05,clamp(.10+.017*(s-3),.08,.17),run)*mw;
+  const lp=S.lp.step(dt,body*(lss+(aF>0?1.25*Math.atan(aF/G):.3*Math.atan(aF/G))));
+  const cutLean=C.cut&&C.cut.phase!=='brake'&&!C.cut.script?-C.cut.side*lerp(.16,.27,clamp((C.cut.deg-45)/45,0,1))*(C.cut.phase==='pen'?.5:1):0;
+  const lr=S.lr.step(dt,body*(-clamp(aL/G*.9,-.45,.45)+cutLean));
+  // pelvis (brief 1 §5): twist walk ±(0.045 + 0.035v), run ±0.13; roll walk ±0.035, run ±0.13 easing to ±0.09 at a sprint;
+  // running tilt rocks ±0.075 twice per stride (most forward just after toe-off)
+  const twist=-osc*body*mw*lerp(.045+.035*Math.min(s,2.2),.13,run)*Math.cos(TAU*C.phase);
+  const proll=osc*body*mw*lerp(.035,lerp(.13,.09,sstep(5,8,s)),run)*Math.cos(TAU*(C.phase-d/2));
+  const ptilt=osc*body*mw*run*.075*Math.cos(2*TAU*(C.phase-.28));
+  let pExtra=0,cExtra=0,cyExtra=0;
+  if(C.def){pExtra+=.3;cExtra+=.22}
+  if(C.cut&&C.cut.script&&C.cut.T0!=null){const dd=sharpDrop(C.cut,sharpTau())/TURN.penDrop;pExtra+=.15*dd;cExtra+=.2*dd;
+    const dw=C.driveW=sharpDriveW(C.cut,sharpTau());pExtra+=.2*dw;cExtra+=.3*dw}   // leans over the deep knee bend, then 25–35° into the drive [est.]
+  else C.driveW=0;
+  if(C.jump){const J=C.jump,e=J.phase==='dip'?(1-Math.cos(Math.PI*Math.min(1,J.t/J.td)))/2:1-sstep(0,1,J.t/J.tp);pExtra+=.45*e;cExtra+=.35*e}
+  if(C.air){const u=C.air.t/C.air.T;if(C.air.flip)cExtra+=.55*sstep(.12,.25,u)*(1-sstep(.72,.86,u));else if(C.air.vy>0)cExtra-=.15}
+  if(C.land){const L=C.land,dd=(L.y0-landPlanY())/Math.max(L.dy,1e-3);pExtra+=.3*dd;cExtra+=.2*dd}
+  if(mv&&mv.type==='spin')cyExtra+=mv.dir*.45*Math.sin(Math.PI*Math.min(mv.t/mv.dur,1));
+  const pp=S.ppitch.step(dt,.4*lp+pExtra)+ptilt;
+  C.pq.copy(baseQ()).multiply(qE(pp,twist,proll+.5*lr));
+  const lagW=clamp(20+80*s,20,150)*DEG,aTw=Math.max(.05,.10-.03*s),aTr=Math.min(.30,.20+.03*(s-3));
+  const chW=osc*body*mw*((1-run)*-aTw*Math.cos(TAU*C.phase-lagW)+run*-aTr*Math.cos(TAU*(C.phase+.04)));
+  C.ch.y=lim('trunkYaw',S.cy.step(dt,cyExtra)+chW-twist);
+  C.ch.p=lim('trunkPitch',S.cp.step(dt,.6*lp+cExtra+(C.moving?0:body*.015*Math.sin(perfT*1.7))));
+  C.ch.r=lim('trunkRoll',S.cr.step(dt,.5*lr)-proll*.8);
+  // head: keeps eyes on the travel direction, then whips round (spotting)
+  // head leads turns: it looks toward the wanted heading, about one step ahead of the body (Authié 2015, Grasso 1998)
+  const look=mv&&mv.type==='spin'?mv.look:C.def?C.yaw:inp.dir.lengthSq()>0?Math.atan2(inp.dir.x,inp.dir.z):s>.5?Math.atan2(C.vel.x,C.vel.z):C.yaw;
+  const chestYaw=C.yaw+twist+C.ch.y;
+  C.hd.y=lim('neckYaw',S.hy.step(dt,C.air&&C.air.flip?0:clamp(wrap(look-chestYaw),mv&&mv.type==='spin'?-1.2:-.7,mv&&mv.type==='spin'?1.2:.7)));
+  C.hd.p=lim('neckPitch',S.hp.step(dt,-(pp+C.ch.p)*.8));
+  for(const sd of[1,-1]){const t=armTarget(sd,gp,mw),a=AS[sd];C.arms[sd]={p:lim('shFlex',a.p.step(dt,t.p),sd),a:lim('shAbd',a.a.step(dt,t.a),sd),e:lim('elbow',a.e.step(dt,t.e),sd),w:lim('shTw',a.w.step(dt,t.w),sd)}}
+
+  // airborne feet follow the pelvis
+  if(C.air){const A=C.air,u=A.t/A.T,qB=baseQ();
+    const tl=(A.vy+Math.sqrt(Math.max(0,A.vy*A.vy+2*G*A.y)))/G,ext=sstep(.25,.08,tl);
+    for(const ft of feet){
+      const tk=sstep(.05,.3,A.t)*(1-ext);   // tuck near the apex is a guess (brief 3: unmeasured)
+      let x=ft.s*D.hipW*1.05,y=-D.leg*lerp(lerp(.995,.86,tk),.99,ext),z=-.03*D.H*tk;
+      if(A.run&&A.vy>0&&ft.s<0){y=-D.leg*.62;z=.12*D.H}
+      if(A.flip){const tk=sstep(.12,.25,u)*(1-sstep(.72,.86,u));x=lerp(x,ft.s*.07*D.H,tk);y=lerp(y,-.25*D.H,tk);z=lerp(z,.16*D.H,tk)}
+      const l=V(ft.air[0].step(dt,x),ft.air[1].step(dt,y),ft.air[2].step(dt,z));
+      ft.ankle.copy(C.ppos).add(l.applyQuaternion(qB));ft.pitch=-lerp(.75,.4,ext)}}
+  stepGraph();
+  const J=computeJ();PH.Jprev=PH.J;PH.J=J;PH.dt=dt;
+  // the pelvis is placed next step from this offset; predicting it one step ahead (linear) removes the one-step lag,
+  // which at the game's 120 Hz step showed up as false sideways force whenever the pose changed quickly
+  {const raw=comOf(J).sub(J.P0);if(!C.air&&C.comRaw&&raw.distanceTo(C.comRaw)<.05)C.comOff.copy(raw).multiplyScalar(2).sub(C.comRaw);else C.comOff.copy(raw);C.comRaw=raw}
+  if(!C.air){const h=Math.hypot(C.comOff.x,C.comOff.z),mx=.25;if(h>mx){C.comOff.x*=mx/h;C.comOff.z*=mx/h}   // the hips never shift more than this to balance
+   const ny=neutralComY();C.comOff.y=clamp(C.comOff.y,ny-.08*D.H,ny+.08*D.H)}
+  physCheck(dt,J);
+}
+
+// ---------- pose: joint positions from the procedural state ----------
+function computeJ(){
+  const Pq=C.pq,P0=C.ppos.clone(),H=D.H;
+  const PL=V(1,0,0).applyQuaternion(Pq),PU=V(0,1,0).applyQuaternion(Pq),PF=V(0,0,1).applyQuaternion(Pq);
+  const J={P0,PL,PU,hip:{},knee:{},ank:{},heel:{},ball:{},toeA:{},tip:{},fl:{},sh:{},el:{},wr:{},hd:{},side:{}};
+  for(const s of[1,-1])J.hip[s]=P0.clone().addScaledVector(PL,s*D.hipW);
+  J.sb=P0.clone().addScaledVector(PU,D.spineB);
+  const qL=Pq.clone().multiply(qE(C.ch.p*.5,C.ch.y*.2,C.ch.r*.5));
+  J.mid=J.sb.clone().add(V(0,D.lumbar,0).applyQuaternion(qL));
+  const cq=qL.clone().multiply(qE(C.ch.p*.5,C.ch.y*.8,C.ch.r*.5));
+  J.CL=V(1,0,0).applyQuaternion(cq);J.CU=V(0,1,0).applyQuaternion(cq);J.qL=qL;J.cq=cq;
+  J.nb=J.mid.clone().addScaledVector(J.CU,D.thor);
+  J.hq=cq.clone().multiply(qE(C.hd.p,C.hd.y,0));
+  J.nt=J.nb.clone().add(V(0,D.neck,0).applyQuaternion(J.hq));
+  J.head=J.nt.clone().add(V(0,D.headCY,D.headCZ).applyQuaternion(J.hq));
+  for(const s of[1,-1])J.sh[s]=J.mid.clone().add(V(s*D.shW,D.shY,-.01*H).applyQuaternion(cq));
+  const qB=baseQ();
+  for(const ft of feet){const s=ft.s,air=ft.state==='air';
+    const ff=air?V(Math.sin(s*.12),0,Math.cos(s*.12)).applyQuaternion(qB):fwdV(ft.yaw);
+    const fu=air?V(0,1,0).applyQuaternion(qB):UP.clone();
+    const fl=V().crossVectors(fu,ff).normalize();J.fl[s]=fl;
+    // knee aim: straight ahead of the pelvis, with a little of the foot's direction. The outward tilt is for the wide defensive
+    // stance only; in walking and running it bowed the knees outward, worst mid-swing where the foot tucks in toward the midline
+    const kd=ff.clone().multiplyScalar(C.def?1:.3).add(PF).normalize().addScaledVector(fl,s*(C.def?.5:0));
+    const [knee,ank]=ik(J.hip[s],ft.ankle,J.hip[s].clone().add(kd),D.thigh,D.shin);
+    J.knee[s]=knee;J.ank[s]=ank;
+    const b=-ft.pitch,fp=ff.clone().applyAxisAngle(fl,b),up=fu.clone().applyAxisAngle(fl,b),h=D.ankle;
+    J.heel[s]=ank.clone().addScaledVector(fp,-D.heel).addScaledVector(up,-h*.55);
+    J.ball[s]=ank.clone().addScaledVector(fp,D.ball).addScaledVector(up,-h*.62);
+    // toes stay flat while planted and peel off over the first quarter of the swing
+    const td=ft.state==='plant'?ff:ft.state==='swing'?ff.clone().lerp(fp,sstep(0,.25,ft.t)).normalize():fp;
+    J.toeA[s]=J.ball[s].clone().addScaledVector(up,-.004*H);J.tip[s]=J.toeA[s].clone().addScaledVector(td,D.toe);
+  }
+  for(const s of[1,-1]){const A=C.arms[s]||{p:0,a:.1,e:.3,w:0};
+    const qa=cq.clone().multiply(qE(-A.p,s*A.w,s*A.a,'XZY'));
+    const ud=V(0,-1,0).applyQuaternion(qa),fd=V(0,-Math.cos(A.e),Math.sin(A.e)).applyQuaternion(qa);
+    J.side[s]=V(1,0,0).applyQuaternion(qa);
+    J.el[s]=J.sh[s].clone().addScaledVector(ud,D.ua);J.wr[s]=J.el[s].clone().addScaledVector(fd,D.fa);
+    J.hd[s]=J.wr[s].clone().addScaledVector(fd,D.hand);
+  }
+  return J;
+}
+function drawJ(J){body.update(J)}
+
+// ---------- physics test: gravity, balance and grip ----------
+// Segment masses as fractions of body mass (Winter / Dempster tables).
+function comOf(J){const c=V(),add=(p,m)=>c.addScaledVector(p,m),mix=(a,b,t)=>a.clone().lerp(b,t);
+  add(J.head,.081);add(mix(J.P0,J.sb,.5),.142);add(mix(J.sb,J.mid,.5),.139);add(mix(J.mid,J.nb,.5),.216);
+  for(const s of[1,-1]){add(mix(J.sh[s],J.el[s],.436),.028);add(mix(J.el[s],J.wr[s],.43),.016);add(mix(J.wr[s],J.hd[s],.5),.006);
+    add(mix(J.hip[s],J.knee[s],.433),.1);add(mix(J.knee[s],J.ank[s],.433),.0465);add(mix(J.heel[s],J.tip[s],.5),.0145)}
+  return c;
+}
+function footPts(ft){const f=fwdV(ft.yaw),l=leftV(ft.yaw),w=.026*D.H;
+  const back=ft.plant.clone().addScaledVector(f,ft.alpha>.15?D.ball:-D.heel),front=ft.plant.clone().addScaledVector(f,D.ball+D.toe);
+  return[back,front].flatMap(p=>[1,-1].map(k=>p.clone().addScaledVector(l,k*w).setY(0)));
+}
+function hull(pts){if(pts.length<3)return pts.slice();
+  const P=pts.slice().sort((a,b)=>a.x-b.x||a.z-b.z),cr=(o,a,b)=>(a.x-o.x)*(b.z-o.z)-(a.z-o.z)*(b.x-o.x),lo=[],up=[];
+  for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  up.pop();lo.pop();return lo.concat(up);
+}
+// Positive: distance outside the support area. Negative: margin inside it.
+function hullOut(h,p){if(h.length<3)return 1;let out=-1e9,inMin=1e9,outside=false;
+  for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],len=Math.hypot(b.x-a.x,b.z-a.z)||1;
+    const d=((b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x))/len;if(d<0){outside=true;out=Math.max(out,-d)}inMin=Math.min(inMin,d)}
+  return outside?out:-inMin;
+}
+const PH={show:true,fall:true,mu:1.0,init:false,com:V(),v:V(),vF:V(),aF:V(),xcom:V(),hull:[],out:-1,need:0,tipT:0,slipT:0,status:'OK',land:[],fmax:0,
+  log:[],n:{slip:0,tip:0,step:0,air:0,joint:0},cool:{},J:null,Jprev:null,dt:1/240};
+function fail(type,msg,fatal,val,key=type){
+  if((PH.cool[key]||0)>perfT)return;
+  const act=stateName();
+  if(TEST.on&&!testAccepts(act))return;
+  PH.cool[key]=perfT+1.2;
+  PH.n[type]++;PH.log.unshift({t:perfT,act,type,val,msg,fatal:fatal&&PH.fall,rep:TEST.on?TEST.i:null,test:TEST.on?TEST.name:null});if(PH.log.length>80)PH.log.length=80;
+  renderLog();if(fatal&&PH.fall)startRagdoll(msg);
+}
+function physCheck(dt,J){
+  if(perfT<(PH.grace||0)){PH.init=false;PH.status='Settling';return}   // just after a teleport (test start, recovery, resize)
+  legLimits(J);
+  const c=comOf(J);
+  if(!PH.init){PH.com.copy(c);PH.v.set(C.vel.x,0,C.vel.z);PH.vF.copy(PH.v);PH.aF.set(0,0,0);PH.init=true;return}   // restart from the current velocity, not from rest
+  const v=c.clone().sub(PH.com).divideScalar(dt),a=v.clone().sub(PH.v).divideScalar(dt);
+  PH.com.copy(c);PH.v.copy(v);PH.vF.lerp(v,1-Math.exp(-dt*40));PH.aF.lerp(a,1-Math.exp(-dt*25));
+  const w0=Math.sqrt(G/Math.max(.5,c.y));
+  PH.xcom.set(c.x+PH.vF.x/w0,0,c.z+PH.vF.z/w0);
+  const planted=feet.filter(f=>f.state==='plant');
+  PH.hull=hull(planted.flatMap(footPts));PH.out=hullOut(PH.hull,PH.xcom);PH.need=0;
+  if(C.air){if(C.air.t>.08&&C.air.T-C.air.t>.08)PH.fmax=Math.max(PH.fmax,Math.hypot(PH.aF.x,PH.aF.y+G,PH.aF.z));PH.status='Airborne';PH.land.length=0;return}
+  if(!planted.length){PH.status='Between steps';return}
+  // grip: horizontal push needed vs what the floor can give
+  const support=G+PH.aF.y,ah=Math.hypot(PH.aF.x,PH.aF.z);
+  if(support>.3*G){PH.need=ah/support;
+    if(PH.need>PH.mu){PH.slipT+=dt;if(PH.slipT>.05){PH.slipT=0;fail('slip',`Slipped: needed ${PH.need.toFixed(1)}× body weight of sideways grip; shoes give about ${PH.mu.toFixed(1)}×.`,true,PH.need);return}}
+    else PH.slipT=Math.max(0,PH.slipT-dt)}
+  // each landing foot must catch the body: the balance point can't be beyond its outside edge
+  const hs=Math.hypot(C.vel.x,C.vel.z);
+  for(const ft of PH.land){if(hs<1.5)continue;const L=leftV(C.yaw),s=ft.s;
+    const outer=Math.max(...footPts(ft).map(p=>p.clone().sub(c).dot(L)*s)),xl=PH.xcom.clone().sub(c).dot(L)*s,over=xl-outer;
+    if(over>.05){fail('step',`Bad foot placement: balance point landed ${(over*100).toFixed(0)} cm outside the new foot.`,true,over*100);PH.land.length=0;return}}
+  PH.land.length=0;
+  // standing: balance point must stay over the feet
+  const swinging=feet.some(f=>f.state==='swing');
+  if(!swinging&&planted.length===2&&hs<1){
+    if(PH.out>.03){PH.tipT+=dt;if(PH.tipT>.25){PH.tipT=0;fail('tip',`Tipped over: balance point ${(PH.out*100).toFixed(0)} cm outside his feet.`,true,PH.out*100);return}}else PH.tipT=0;
+  }else PH.tipT=0;
+  PH.status=PH.need>PH.mu?'Slipping':PH.out>.03&&!swinging&&planted.length===2?'Off balance':'Stable';
+}
+function onLanded(wasFlip){
+  C.recent=wasFlip?'Backflip':'Jump';C.recentUntil=perfT+.7;
+  if(PH.fmax>4)fail('air',`Mid-air cheat: body accelerated ${PH.fmax.toFixed(0)} m/s² with nothing to push against. In flight the center of mass must follow a pure gravity arc.`,false,PH.fmax);
+  if(wasFlip)PH.cool.air=0,fail('air','Flip spin started after takeoff. A real flip has to leave the ground already rotating; spin can\'t be created in the air.',false,null);
+  PH.fmax=0;
+}
+
+// ---------- isolated move tests ----------
+const ACTS=['Jump','Backflip','Spin','Juke'];
+const TESTS={Walk:{mode:'walk',dur:16},Cuts:{mode:'cuts',dur:24},Jog:{mode:'jog',dur:16},Sprint:{mode:'sprint',dur:18},Defense:{mode:'def',dur:10},
+  Jump:{mode:'idle',act:()=>jump()},Backflip:{mode:'idle',act:()=>flip()},Spin:{mode:'idle',act:()=>spin()},Juke:{mode:'jog',act:()=>juke(),speed:3}};
+const REPS=5;
+const TEST={on:false,name:'',i:0,t:0,cool:0,fall:true,result:null};
+// Locomotion tests keep everything that isn't an action (starts, stops and turns included); action tests keep only that action and the moment after it.
+const testAccepts=act=>TESTS[TEST.name].dur?!ACTS.includes(act)&&act!=='Fallen':act===TEST.name;
+function startTest(name){
+  if(RG.on)recover();setDemo(false);
+  PH.log.length=0;for(const k in PH.n)PH.n[k]=0;PH.cool={};
+  Object.assign(TEST,{on:true,name,i:0,t:0,cool:1.2,fall:PH.fall,result:null});
+  PH.fall=false;$('ph-fall').checked=false;
+  C.pos.set(0,0,0);C.vel.set(0,0,0);C.yaw=Math.PI/2;C.move=null;C.air=null;C.jump=null;C.land=null;C.moving=false;resetFeet();PH.init=false;PH.grace=perfT+.4;
+  setMode(TESTS[name].mode,true);for(const b of document.querySelectorAll('[data-mode]'))b.classList.remove('on');
+  PH.filter=name;renderLog();testStatus();
+}
+function testTick(dt){
+  if(!TEST.on)return;const T=TESTS[TEST.name];TEST.t+=dt;
+  if(T.dur){if(TEST.t>=T.dur)endTest();return}
+  if(busy()||RG.on)return;
+  TEST.cool-=dt;if(TEST.cool>0)return;
+  if(TEST.i>=REPS){endTest();return}
+  if(T.speed&&Math.hypot(C.vel.x,C.vel.z)<T.speed)return;
+  TEST.i++;T.act();TEST.cool=1.6;testStatus();
+}
+function endTest(){
+  TEST.on=false;PH.fall=TEST.fall;$('ph-fall').checked=TEST.fall;
+  const T=TESTS[TEST.name],e=PH.log.slice();
+  const byType={};for(const x of e){const b=byType[x.type]||(byType[x.type]={n:0,worst:null});b.n++;if(x.val!=null)b.worst=Math.max(b.worst??-1e9,x.val)}
+  TEST.result={name:TEST.name,loco:!!T.dur,reps:T.dur?null:REPS,dur:T.dur,failedReps:new Set(e.map(x=>x.rep)).size,entries:e.length,byType,
+    settings:settingsLine(),at:new Date()};
+  setMode('idle',true);testStatus();renderLog();
+}
+const TYPE={slip:['Slips','× body weight of grip needed'],tip:['Tip-overs','cm outside his feet'],step:['Bad steps','cm outside the landing foot'],air:['Mid-air cheats','m/s² of mid-air acceleration'],joint:['Joint limits','° past a joint limit']};
+function settingsLine(){
+  const on=Object.entries(LY).filter(([,v])=>v).map(([k])=>({spring:'springs',body:'pelvis/spine',plant:'foot planting',stride:'stride model',antic:'anticipation'}[k]));
+  return `Layers on: ${on.length?on.join(', '):'none'}. Height ${P.H.toFixed(2)} m, wingspan ${P.A.toFixed(2)}× height, body mass ${P.W} kg, top speed ${P.top.toFixed(1)} m/s, vertical ${Math.round(P.vert*100)} cm, agility ${P.agi}, turn preparation ${P.prep.toFixed(2)}×, spring response ${P.resp.toFixed(2)}×, shoe grip ${PH.mu.toFixed(2)}×.`;
+}
+function resultLine(r){
+  if(!r.entries)return r.loco?`${r.name}: no physics failures in ${r.dur} s.`:`${r.name}: all ${r.reps} reps passed.`;
+  const parts=Object.entries(r.byType).map(([k,b])=>`${b.n} ${TYPE[k][0].toLowerCase()}${b.worst!=null?` (worst ${b.worst.toFixed(k==='slip'?2:0)}${k==='slip'?'':' '}${TYPE[k][1]})`:''}`);
+  return (r.loco?`${r.name}, ${r.dur} s run: `:`${r.name}: ${r.failedReps} of ${r.reps} reps broke physics. `)+parts.join('; ')+'.';
+}
+function testStatus(){const el=$('testStatus');
+  if(TEST.on){const T=TESTS[TEST.name];el.textContent=T.dur?`Testing ${TEST.name}… ${Math.max(0,T.dur-TEST.t).toFixed(0)} s left`:`Testing ${TEST.name}: rep ${TEST.i} of ${REPS}…`;el.className='status run';return}
+  if(TEST.result){el.textContent=resultLine(TEST.result);el.className='status '+(TEST.result.entries?'bad':'ok')}else{el.textContent='Runs one move on its own from a clean start and logs only its failures.';el.className='status'}
+}
+
+// ---------- ragdoll (verlet) for when physics says he falls ----------
+const RGN=['head','nt','nb','mid','sb','P0',...[1,-1].flatMap(s=>['hip','knee','ank','heel','ball','tip','sh','el','wr','hd'].map(n=>n+s))];
+const RGL=[['head','nt'],['nt','nb'],['nb','mid'],['mid','sb'],['sb','P0'],['P0','hip1'],['P0','hip-1'],['hip1','hip-1'],['head','nb'],['head','sh1'],['head','sh-1'],
+  ['nb','sh1'],['nb','sh-1'],['sh1','sh-1'],['mid','sh1'],['mid','sh-1'],['sh1','hip1'],['sh-1','hip-1'],['sh1','hip-1'],['sh-1','hip1'],['mid','hip1'],['mid','hip-1'],['nb','P0'],['sb','nb'],
+  ...[1,-1].flatMap(s=>[['hip','knee'],['knee','ank'],['ank','heel'],['ank','ball'],['heel','ball'],['ball','tip'],['ank','tip'],['heel','tip'],['sh','el'],['el','wr'],['wr','hd'],['hip','ank']].map(([a,b])=>[a+s,b+s]))];
+const RG={on:false,t:0,P:[],Q:[],Vv:[],r:[],L:[],idx:{},first:true,msg:''};
+RGN.forEach((n,i)=>RG.idx[n]=i);
+function jPts(J){const o={head:J.head,nt:J.nt,nb:J.nb,mid:J.mid,sb:J.sb,P0:J.P0};
+  for(const s of[1,-1])for(const n of['hip','knee','ank','heel','ball','tip','sh','el','wr','hd'])o[n+s]=J[n][s];return o}
+function startRagdoll(msg){
+  if(RG.on||!PH.J)return;const a=jPts(PH.J),b=jPts(PH.Jprev||PH.J);
+  RG.P=RGN.map(n=>a[n].clone());RG.Vv=RGN.map(n=>a[n].clone().sub(b[n]).divideScalar(PH.dt));
+  RG.r=RGN.map(n=>n==='head'?D.headR:/heel|ball|tip/.test(n)?.012*D.H:/hd|wr/.test(n)?.015*D.H:.025*D.H);
+  RG.L=RGL.map(([x,y])=>[RG.idx[x],RG.idx[y],RG.P[RG.idx[x]].distanceTo(RG.P[RG.idx[y]])]);
+  // the knee-to-ankle shortcut only stops the leg folding flat; let it compress
+  RG.side={1:PH.J.side[1].clone(),'-1':PH.J.side[-1].clone()};RG.fl={1:PH.J.fl[1].clone(),'-1':PH.J.fl[-1].clone()};
+  RG.first=true;RG.on=true;RG.t=0;RG.msg=msg;
+}
+function ragdollStep(h){
+  if(RG.first){RG.Q=RG.P.map((p,i)=>p.clone().addScaledVector(RG.Vv[i],-h));RG.first=false}
+  RG.t+=h;
+  for(let i=0;i<RG.P.length;i++){const p=RG.P[i],q=RG.Q[i],vx=p.x-q.x,vy=p.y-q.y,vz=p.z-q.z;q.copy(p);p.x+=vx*.998;p.y+=vy*.998-G*h*h;p.z+=vz*.998}
+  for(let it=0;it<14;it++){
+    for(const[i,j,rest]of RG.L){const a=RG.P[i],b=RG.P[j],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,len=Math.hypot(dx,dy,dz)||1e-6;
+      let k=(len-rest)/len*.5;if(RG.L.length&&rest>D.leg*.8&&len<rest)k*=.15;
+      a.x+=dx*k;a.y+=dy*k;a.z+=dz*k;b.x-=dx*k;b.y-=dy*k;b.z-=dz*k}
+    for(let i=0;i<RG.P.length;i++){const p=RG.P[i];if(p.y<RG.r[i]){p.y=RG.r[i];const q=RG.Q[i];q.x=p.x-(p.x-q.x)*.6;q.z=p.z-(p.z-q.z)*.6;if(q.y<p.y)q.y=p.y}}
+  }
+  if(RG.t>2.8)recover();
+}
+function ragdollJ(){const g=n=>RG.P[RG.idx[n]],nrm=v=>v.normalize();
+  const J={P0:g('P0'),sb:g('sb'),mid:g('mid'),nb:g('nb'),nt:g('nt'),head:g('head'),hip:{},knee:{},ank:{},heel:{},ball:{},toeA:{},tip:{},fl:{},sh:{},el:{},wr:{},hd:{},side:{}};
+  for(const s of[1,-1])for(const n of['hip','knee','ank','heel','ball','tip','sh','el','wr','hd'])J[n][s]=g(n+s);
+  J.PU=nrm(J.sb.clone().sub(J.P0));J.PL=nrm(J.hip[1].clone().sub(J.hip[-1]));J.CU=nrm(J.nb.clone().sub(J.mid));J.CL=nrm(J.sh[1].clone().sub(J.sh[-1]));
+  const bq=(x,y)=>{const yy=y.clone(),xx=x.clone().addScaledVector(yy,-x.dot(yy)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx,yy,V().crossVectors(xx,yy)))};
+  J.cq=bq(J.CL,J.CU);J.qL=bq(J.PL,J.PU);
+  // Per-limb twist axes, so a skinned mesh keeps each limb's twist when he falls.
+  // Arm: elbow hinge axis from the shoulder-elbow-wrist plane (same axis the animation uses); when the arm is nearly
+  // straight the plane is undefined, so keep the last good axis. Foot: left axis from heel→ball and the ankle's height above the sole.
+  for(const s of[1,-1]){J.toeA[s]=J.ball[s];
+    const ud=nrm(J.el[s].clone().sub(J.sh[s])),fd=nrm(J.wr[s].clone().sub(J.el[s])),n=V().crossVectors(fd,ud);
+    const prev=RG.side[s],ax=n.length()>.15?n.normalize():prev.clone();
+    ax.addScaledVector(ud,-ax.dot(ud));if(ax.lengthSq()<1e-6)ax.copy(J.CL);ax.normalize();
+    if(ax.dot(prev)<0)ax.negate();   // an axis can't turn 180° in one frame: a sign flip means the elbow passed through straight
+    RG.side[s].copy(ax);J.side[s]=ax;
+    const ff=nrm(J.ball[s].clone().sub(J.heel[s])),fu=J.ank[s].clone().sub(J.heel[s].clone().lerp(J.ball[s],.5));
+    fu.addScaledVector(ff,-fu.dot(ff));
+    const fl=fu.lengthSq()>1e-8?V().crossVectors(fu.normalize(),ff).normalize():RG.fl[s].clone();
+    if(fl.dot(RG.fl[s])<0)fl.negate();
+    RG.fl[s].copy(fl);J.fl[s]=fl}
+  const y=nrm(J.head.clone().sub(J.nt)),x=J.CL.clone().addScaledVector(y,-J.CL.dot(y)).normalize(),z=V().crossVectors(x,y);
+  J.hq=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+  return J;
+}
+function recover(){
+  const p=RG.P[RG.idx.P0];RG.on=false;
+  C.pos.set(p.x,0,p.z);C.vel.set(0,0,0);C.accF.set(0,0,0);C.air=null;C.jump=null;C.land=null;C.move=null;C.flipAng=0;C.moving=false;C.landT=9;
+  resetFeet();PH.init=false;PH.grace=perfT+.4;PH.land.length=0;PH.fmax=0;
+}
+
+// ---------- balance overlay ----------
+const OV=new THREE.Group();scene.add(OV);
+const ovMat=c=>new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true});
+const comBall=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),ovMat(0xffffff));comBall.renderOrder=5;OV.add(comBall);
+const ring=(c,r)=>{const g=new THREE.RingGeometry(r*.6,r,28);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,ovMat(c));m.renderOrder=5;OV.add(m);return m};
+const comDot=ring(0xffffff,.045),xDot=ring(0xffd23f,.06);
+const comLineG=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+const comLine=new THREE.Line(comLineG,new THREE.LineDashedMaterial({color:0xffffff,dashSize:.05,gapSize:.04,depthTest:false,transparent:true,opacity:.8}));comLine.renderOrder=5;comLine.frustumCulled=false;OV.add(comLine);
+const hullG=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(17*3),3));
+const hullL=new THREE.Line(hullG,new THREE.LineBasicMaterial({color:0x3ddc84,depthTest:false,transparent:true}));hullL.renderOrder=5;hullL.frustumCulled=false;OV.add(hullL);
+function drawOverlay(){
+  OV.visible=PH.show&&!RG.on&&PH.init;if(!OV.visible)return;
+  const c=PH.com;comBall.position.copy(c);comDot.position.set(c.x,.006,c.z);xDot.position.set(PH.xcom.x,.007,PH.xcom.z);
+  const lp=comLineG.attributes.position;lp.setXYZ(0,c.x,c.y,c.z);lp.setXYZ(1,c.x,.006,c.z);lp.needsUpdate=true;comLine.computeLineDistances();
+  const hp=hullG.attributes.position,h=PH.hull;
+  for(let i=0;i<17;i++){const p=h.length?h[Math.min(i,h.length)%h.length]:c;hp.setXYZ(i,p.x,.008,p.z)}
+  hp.needsUpdate=true;hullG.setDrawRange(0,h.length?h.length+1:0);
+  hullL.material.color.set(PH.status==='Stable'?0x3ddc84:PH.status==='Slipping'||PH.status==='Off balance'?0xff4d4d:0x8fa3b8);
+}
+
+// ---------- graph ----------
+const GN=360,gHist={p:new Float32Array(GN).fill(NaN),l:new Float32Array(GN).fill(NaN),r:new Float32Array(GN).fill(NaN)};let gi=0,gAcc=0;
+function stepGraph(){gAcc+=1;if(gAcc<3)return;gAcc=0;gHist.p[gi]=C.ppos.y;gHist.l[gi]=feet[0].ankle.y;gHist.r[gi]=feet[1].ankle.y;gi=(gi+1)%GN}
+const gc=$('graph').getContext('2d');
+function drawGraph(){
+  const w=600,h=240;gc.clearRect(0,0,w,h);
+  gc.strokeStyle='rgba(255,255,255,.08)';gc.lineWidth=1;
+  for(let y=0;y<=1.5;y+=.5){const yy=h-8-y/1.6*(h-16);gc.beginPath();gc.moveTo(0,yy);gc.lineTo(w,yy);gc.stroke()}
+  gc.fillStyle='rgba(255,255,255,.35)';gc.font='20px Barlow';gc.fillText('1 m',6,h-8-1/1.6*(h-16)-6);
+  for(const[k,col]of[['l','#38d6c4'],['r','#ff5c8a'],['p','#ff7a1a']]){
+    gc.strokeStyle=col;gc.lineWidth=3;gc.beginPath();
+    for(let i=0;i<GN;i++){const v=gHist[k][(gi+i)%GN];if(v!==v)continue;const x=i/(GN-1)*w,y=h-8-v/1.6*(h-16);gc.lineTo(x,y)}gc.stroke()}
+}
+
+// ---------- UI ----------
+const layerDefs=[
+  ['spring','Spring smoothing','Every joint chases its target through a damped spring, so motion eases in, overshoots a little and settles.'],
+  ['body','Pelvis and spine motion','Hip bob, sway and twist, shoulders counter-rotating, and lean from acceleration and turns.'],
+  ['plant','Foot planting','Feet lock to the floor while loaded, roll heel to toe and swing to a predicted landing spot. Off: feet slide.'],
+  ['stride','Real stride model','Faster means longer strides and quicker cadence, with less ground contact. Off: one stride length, played faster.'],
+  ['antic','Anticipation and follow-through','Crouch before a jump, wind up a spin, dip into a cut, absorb a landing.'],
+];
+$('layers').innerHTML=layerDefs.map(([k,t,d])=>`<label class="tog"><input type="checkbox" id="ly-${k}" checked><b>${t}</b><small>${d}</small></label>`).join('');
+for(const[k]of layerDefs)$('ly-'+k).onchange=e=>{LY[k]=e.target.checked;if(k==='plant'&&!C.air)for(const ft of feet){ft.state='plant';ft.plant.copy(ft.ankle).setY(0)}};
+const setAll=v=>{for(const[k]of layerDefs){LY[k]=v;$('ly-'+k).checked=v}};
+$('allOn').onclick=()=>setAll(true);$('robot').onclick=()=>setAll(false);
+const modeDefs=[['idle','Stand','1'],['walk','Walk','2'],['jog','Jog','3'],['sprint','Sprint','4'],['def','Defense','5'],['cuts','Cuts','6']];
+$('modes').insertAdjacentHTML('beforeend',modeDefs.map(([m,n,k])=>`<button class="btn" data-mode="${m}">${n}<kbd>${k}</kbd></button>`).join(''));
+function setMode(m,fromDemo){CMD.mode=m;CMD.defT=0;if(m==='cuts')CMD.wi=0;if(!fromDemo)setDemo(false);
+  for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m)}
+$('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)};
+const actDefs=[['Jump','Space',jump],['Spin','E',spin],['Juke','Q',juke],['Backflip','F',flip]];
+$('acts').insertAdjacentHTML('beforeend',actDefs.map(([n,k],i)=>`<button class="btn act" data-a="${i}">${n}<kbd>${k}</kbd></button>`).join(''));
+$('acts').onclick=e=>{const b=e.target.closest('[data-a]');if(b)actDefs[+b.dataset.a][2]()};
+function setDemo(v){CMD.demo=v;$('demo').classList.toggle('on',v);if(v){CMD.t=0;CMD.i=0}}
+$('demo').onclick=()=>setDemo(!CMD.demo);
+setMode('idle',true);
+const setPause=v=>{paused=v;$('pause').classList.toggle('on',v)};
+$('pause').onclick=()=>setPause(!paused);
+$('fold').onclick=()=>{const f=$('panel').classList.toggle('folded');$('fold').textContent=f?'+':'–'};
+if(innerWidth<640)$('fold').click();
+const sliderDefs=[
+  ['H','Height',1.75,2.18,.01,v=>v.toFixed(2)+' m'],
+  ['A','Wingspan',1.00,1.12,.01,v=>`${v.toFixed(2)}× height (${(v*P.H).toFixed(2)} m)`],
+  ['W','Body mass',65,155,1,v=>`${v} kg`],
+  ['top','Top sprint speed',6,9.8,.1,v=>v.toFixed(1)+' m/s'],
+  ['vert','Vertical jump',.4,1.05,.01,v=>Math.round(v*100)+' cm'],
+  ['resp','Spring response',.4,2.2,.05,v=>v.toFixed(2)+'×'],
+  ['ts','Time scale',.05,1,.05,v=>v===1?'real time':v.toFixed(2)+'×'],
+];
+const gameDefs=[
+  ['agi','Agility rating (braking step and plant 1.2× to 0.8×)',25,99,1,v=>v.toFixed(0)],
+  ['prep','Turn preparation (intentional slow-down)',.5,2,.05,v=>v.toFixed(2)+'×'],
+];
+const slHTML=([k,l,a,b,st,f])=>`<div class="sl"><label for="sl-${k}">${l}</label><output id="o-${k}">${f(P[k])}</output><input type="range" id="sl-${k}" min="${a}" max="${b}" step="${st}" value="${P[k]}"></div>`;
+$('sliders2').innerHTML=gameDefs.map(slHTML).join('');
+for(const[k,,,,,f]of gameDefs)$('sl-'+k).oninput=e=>{P[k]=+e.target.value;$('o-'+k).textContent=f(P[k])};
+$('sliders').innerHTML=sliderDefs.map(([k,l,a,b,st,f])=>`<div class="sl"><label for="sl-${k}">${l}</label><output id="o-${k}">${f(P[k])}</output><input type="range" id="sl-${k}" min="${a}" max="${b}" step="${st}" value="${P[k]}"></div>`).join('');
+for(const[k,,,,,f]of sliderDefs)$('sl-'+k).oninput=e=>{P[k]=+e.target.value;$('o-'+k).textContent=f(P[k]);if(k==='H'||k==='A'||k==='W'){dims();buildRig();if(k==='H'){resetFeet();PH.init=false;PH.grace=perfT+.4;RG.on=false}$('o-A').textContent=sliderDefs[1][5](P.A)}};
+const physDefs=[['show','Show balance','White ball: center of mass. Yellow ring: balance point (center of mass plus where momentum carries it). Outline: area under the planted feet, red when he can\'t hold it.'],
+  ['fall','Fall over when physics breaks','He goes limp and drops under gravity on a slip, a tip-over or a step that can\'t catch him.']];
+$('phys').innerHTML=physDefs.map(([k,t,d])=>`<label class="tog"><input type="checkbox" id="ph-${k}" checked><b>${t}</b><small>${d}</small></label>`).join('');
+for(const[k]of physDefs)$('ph-'+k).onchange=e=>{PH[k]=e.target.checked};
+$('sl-mu').oninput=e=>{PH.mu=+e.target.value;$('o-mu').textContent=PH.mu.toFixed(2)+'×'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+PH.filter='All';
+const grp=e=>e.test||e.act,shown=()=>PH.filter==='All'?PH.log:PH.log.filter(e=>grp(e)===PH.filter);
+function renderLog(){
+  const acts=[...new Set(PH.log.map(grp))];if(TEST.result&&!acts.includes(TEST.result.name))acts.unshift(TEST.result.name);
+  if(PH.filter!=='All'&&!acts.includes(PH.filter))acts.unshift(PH.filter);
+  $('logFilter').innerHTML=['All',...acts].map(a=>`<option ${a===PH.filter?'selected':''}>${esc(a)}</option>`).join('');
+  const list=shown(),cnt={slip:0,tip:0,step:0,air:0,joint:0};for(const e of list)cnt[e.type]++;
+  $('counts').innerHTML=Object.entries(TYPE).map(([k,[n]])=>`<div><b class="${cnt[k]?'hot':''}">${cnt[k]}</b><span>${n}</span></div>`).join('');
+  $('log').innerHTML=list.length?list.map(e=>`<li class="${e.fatal?'fatal':''}"><b>${esc(e.act)}</b> <em>${e.rep?`rep ${e.rep}, `:''}at ${e.t.toFixed(1)} s</em><br>${esc(e.msg)}</li>`).join(''):'<li class="empty">No failures yet. Try Juke, Spin or Backflip.</li>';
+}
+$('logFilter').onchange=e=>{PH.filter=e.target.value;renderLog()};
+$('clearLog').onclick=()=>{PH.log.length=0;for(const k in PH.n)PH.n[k]=0;TEST.result=null;PH.filter='All';testStatus();renderLog()};
+$('testSel').innerHTML=Object.keys(TESTS).map(n=>`<option>${n}</option>`).join('');
+$('runTest').onclick=()=>startTest($('testSel').value);
+function reportText(){
+  const list=shown(),r=TEST.result&&TEST.result.name===PH.filter?TEST.result:null,L=[];
+  L.push(`Motion sandbox physics log: ${PH.filter==='All'?'all moves':PH.filter}`);
+  if(r){L.push(r.loco?`Isolated test: ${r.dur} s run`:`Isolated test: ${r.reps} reps from a clean start`);L.push('Result: '+resultLine(r))}
+  L.push(r?r.settings:settingsLine());
+  L.push('');
+  if(!list.length)L.push('No failures logged.');
+  list.slice().reverse().forEach((e,i)=>L.push(`${i+1}. [${e.act}${e.rep?` rep ${e.rep}`:''}, ${e.t.toFixed(1)} s] ${e.msg}`));
+  return L.join('\n');
+}
+$('copyLog').onclick=async()=>{const t=reportText(),box=$('copyBox');
+  try{await navigator.clipboard.writeText(t);box.hidden=true;$('copyLog').textContent='Copied';setTimeout(()=>$('copyLog').textContent='Copy',1500)}
+  catch{box.value=t;box.hidden=false;box.focus();box.select();$('copyLog').textContent='Select and copy below'}};
+renderLog();testStatus();
+const dbgDefs=[['plants','Footprints','Rings where each foot plants. Spacing shows stride; smearing means sliding.'],['trail','Pelvis path','Orange line through the hips: a smooth wave means a smooth gait.'],['graph','Height graph','Pelvis and ankle heights over the last 3 seconds.']];
+$('debug').innerHTML=dbgDefs.map(([k,t,d])=>`<label class="tog"><input type="checkbox" id="db-${k}" checked><b>${t}</b><small>${d}</small></label>`).join('');
+for(const[k]of dbgDefs)$('db-'+k).onchange=e=>{DBG[k]=e.target.checked;if(k==='graph')$('graphBox').style.display=e.target.checked?'':'none';if(k==='trail')trail.visible=e.target.checked};
+
+const moveKeys={Space:jump,KeyE:spin,KeyQ:juke,KeyF:flip};
+addEventListener('keydown',e=>{
+  if(e.repeat||(e.target.tagName==='INPUT'&&e.target.type==='range'))return;
+  if(e.code==='Space')e.preventDefault();
+  if(moveKeys[e.code])moveKeys[e.code]();
+  const n=+e.key;if(n>=1&&n<=6)setMode(modeDefs[n-1][0]);
+  if(e.code==='KeyP')setPause(!paused);
+  if(e.code==='Period'&&paused)stepOnce=true;
+});
+canvas.addEventListener('pointerdown',()=>canvas.focus());
+
+// ---------- stats ----------
+function stateName(){const s=Math.hypot(C.vel.x,C.vel.z);
+  return RG.on?'Fallen':perfT<(C.recentUntil||0)&&!C.air&&!C.jump&&!C.move?C.recent:C.air?(C.air.flip?'Backflip':'Jump'):C.jump?(C.jump.flip?'Backflip':'Jump'):C.land?'Jump':C.move?{spin:'Spin',juke:'Juke'}[C.move.type]:C.def?'Defense':s<.3?'Standing':C.gait==='walk'?'Walk':s<6?'Jog':'Sprint'}
+const statsEl=$('stats');let statT=0;
+function stats(){
+  const g=C.gp,s=g.s,mv=C.moving&&!C.air;
+  const rows=[['State',stateName()],['Balance',RG.on?'Fallen':PH.status],['Grip needed',RG.on||C.air?'–':PH.need.toFixed(2)+'× weight'],['Direction change',C.cut?`${C.cut.deg.toFixed(0)}°, ${{brake:'braking',pre:'braking step',pen:C.cut.script?'penultimate step':'braking step',plant:C.cut.script&&C.cut.T0!=null&&sharpTau()>C.cut.tP2-TURN.drive?'drive':'plant',exit:'pushing off'}[C.cut.phase]}`:'–'],['Speed',s.toFixed(1)+' m/s'],['Cadence',mv?g.f.toFixed(2)+' steps/s':'–'],['Step length',mv?(s/g.f).toFixed(2)+' m':'–'],
+    ['Ground contact',mv?Math.round(g.d*100)+'% of stride':'–'],['Flight per step',mv?Math.round(Math.max(0,1-2*g.d)*100)+'%':'–']];
+  statsEl.innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+}
+
+// ---------- loop ----------
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let last=performance.now();
+const camT=V(0,1,0);
+const PHYS_DT=1/120;let simAcc=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  // fixed 120 Hz physics, the same rate as the game; leftover time carries to the next frame
+  if(!paused||stepOnce){simAcc+=(stepOnce?PHYS_DT:dt*P.ts);let n=0;
+    while(simAcc>=PHYS_DT&&n<12){RG.on?ragdollStep(PHYS_DT):step(PHYS_DT);simAcc-=PHYS_DT;n++}
+    if(n===12)simAcc=0;stepOnce=false}
+  if(RG.on){const J=ragdollJ();drawJ(J);C.ppos.copy(J.P0)}else if(PH.J)drawJ(PH.J);
+  drawOverlay();
+  // follow camera
+  const tgt=V(C.ppos.x,Math.max(.8,C.ppos.y*.85),C.ppos.z);
+  const nt=camT.clone().lerp(tgt,1-Math.exp(-dt*6)),dl=nt.clone().sub(camT);camT.copy(nt);
+  controls.target.add(dl);camera.position.add(dl);controls.update();
+  sun.position.copy(C.ppos).add(V(3.5,8,2.5));sun.target.position.copy(C.ppos);
+  // footprints fade
+  for(const o of markers){o.age+=dt*P.ts;o.m.material.opacity=DBG.plants?Math.max(0,.9-o.age/4):0}
+  // pelvis trail
+  if(DBG.trail&&!paused){if(!trailInit){for(let i=0;i<TRN;i++)trailPos.set([C.ppos.x,C.ppos.y,C.ppos.z],i*3);trailInit=true}
+    trailPos.copyWithin(0,3);trailPos.set([C.ppos.x,C.ppos.y,C.ppos.z],(TRN-1)*3);trailGeo.attributes.position.needsUpdate=true}
+  if(DBG.graph)drawGraph();
+  statT-=dt;if(statT<=0){stats();if(TEST.on)testStatus();statT=.12}
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+// test hook for headless checks (scripts step the sim directly)
+window.SB={C,feet,P,PH,TEST,LY,D:()=>D,step,startTest,setPause,drawJ,drawOverlay,renderer,scene,camera,controls,sun,markers,get perfT(){return perfT}};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

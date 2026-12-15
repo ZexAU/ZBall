@@ -635,3 +635,43 @@ Pass lines:
 Results (builder): Report `docs/research/shooting-diagnosis.md`; tools `tools/diagnose/`; raw data `/mnt/project-files/shooting-diagnosis/`. Probes change nothing (`tools/diagnose/identity.js` identical, `node tools/regression.js --node` same as baseline, no change under `src/` or `sim/`). 1. Outcome tables are section 1. 2. No release noise (the shot model rolls first and aims to deliver it: rolled makes 100% in, aim speed sd 0.021 m/s against the brief's 0.09); speed 8.78 and angle 49.2 are in range; the cause is contest (defender at 0.6 to 1.2 m on 98% of threes, model 84% open against 26% contested) plus a stale-defender bug in the bot (`src/bot.js:263,581`), a +12.5 ms meter reading offset (`src/handling.js:181-186`) and a design height of 3.26 m. 3. Stationary uncontested rated 75: 83.8% ±1.5 over 2253 threes. 4. Dead dribbles: 1663 to 3085 possessions per scenario; 10.8 to 32.6% of possessions; cause is the bot's dribble into a defender placed 1.3 m in the lane at restarts, the 0.3 m crowd margin is the third factor, handling physics is not. 5. Fix list F1 to F8 in section 6, each marked bug or design; none applied. 6. Done (see above). 7. Pending.
 Verdict (separate checker, 15 Dec): 1 Done. 2 Done, with caveats (bias row lacked a code line, now added). 3 Done (stat75: 2253 threes, 83.75%, recomputed from raw). 4 Done (every scenario over 200 possessions; top-line rates recomputed). 5 Done, weakly (F1, F2 tagged bug but are feel changes; F8 unclassified; wording fixed in the report, not the fixes). 6 Done (git diff of src and sim empty; identity.js identical; regression.js same as baseline). 7 Done. Report statements fixed after the check: first-second share definition, stale-history wording, 92% contest figure, contest bucket numbers.
 CJ's game: -
+
+## T30: Planted-foot body motion from the motion sandbox, in the game
+Label: Backlog        Status: draft (step 1 done: the sandbox moved in, no game change)
+Issue: #283        Opened: 16 Dec 2026
+Why: CJ, 16 Dec: "next we're working on taking our new run animations and integrating them into basketball. they've been designed
+and tested only in straight running tests, next we need to fit it into every other movement type, specifically in a live sim
+controlled by my controller, like the main basketball game does." The main game chat, 16 Dec: move the standalone sandbox into
+`tools/anim-sandbox/` so it can load the game's code from `src/`; code the game runs goes in `src/`, replacing or extending
+`anim.js`, `skeleton.js`, `moves.js` and `stance.js`, not a second system beside them; keep the classic walk selectable until CJ
+has compared the two. Evidence: T18 (`docs/research/foot-skate.md`): the classic gait never plants a foot, so every planted foot
+glides 36 to 69 cm per stance against 3 to 5 cm in real running capture. This task builds that report's fixes 1, 2 and 4.
+Spec:
+1. Move the motion sandbox (built outside the repo, 13 to 16 Dec; `tools/anim-sandbox/HANDOFF-motion-sandbox.md`) into
+   `tools/anim-sandbox/` unchanged. No game change.
+2. Port its motion into `src/anim.js` as a second gait beside the classic one, chosen in the Animation panel (classic stays the
+   default until CJ has compared them). It reads the same per-player drive record as the classic gait (`animDrive`) and writes the
+   same pose format, so `skeleton.js` draws it and the shot, dunk, layup, pivot and dribble-hand poses keep working on top. It runs
+   for every figure (you, teammate, defenders, help defender). Stance feet are locked in the world and step from the game's real
+   velocity; plants, stops and cuts are footfalls chosen from the game's path. Feel values are sliders in the Animation folder.
+3. The sandbox page loads that motion from `src/` (no second copy of it) and is steered live by a pad through `src/input.js` and the
+   game's own movement code, so it plays like the game. Its physics test (grip, balance, mid-air) runs on the game's path.
+- Must not change: gameplay, physics, movement, AI or tuning (`P`). Animation stays visual only: it never writes game state and the
+  headless sim does not need it. Where the game's path asks more than a body can do (for example its 38 and 50 m/s2 starts and
+  stops), the gait does not change the path: it reports the gap, and changing movement is a separate question for CJ.
+Pass lines:
+1. With the classic gait selected, the regression baseline is identical (`node tools/regression.js --node`) and `npm run check`
+   passes.
+2. With either gait selected, `npm run check:pose` passes on every entry.
+3. With the new gait, `npm run check:footskate`: in straight running, jogging and walking, the median net skate per planted stance
+   is within the capture's range in the same report (run and jog up to 6.7 cm, walk up to 14.1 cm, a 1.9 m body). Starts, stops,
+   cuts, slides and the gather are reported per situation with their numbers, and each value over the capture's range has its cause
+   stated (gait code, or game acceleration above the body's grip).
+4. Live games, new gait: a 1v1 and a 2v2 bot game of at least 150 s each through the footskate tool, every figure measured, the same
+   table as line 3.
+5. `npm run sheet` contact sheets for the new gait attached to the report.
+6. `tools/anim-sandbox/` loads the gait from `src/anim.js` (no copy of the motion in the sandbox page) and runs from a pad.
+7. A fresh separate checker writes Done or Not done per line.
+Results (builder): -
+Verdict (checker): -
+CJ's game: -
