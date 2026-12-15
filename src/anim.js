@@ -875,7 +875,7 @@ function animShotRef(S, P0, d, H, dt) {
   P0.torsoPitch = animLerp(P0.torsoPitch, R.torsoPitch, wb); P0.torsoRoll = animLerp(P0.torsoRoll, R.torsoRoll, wb); P0.torsoYaw = animLerp(P0.torsoYaw, R.torsoYaw, wb); P0.hipYaw = animLerp(P0.hipYaw, 0, wb); P0.hipRoll = animLerp(P0.hipRoll || 0, 0, wb); P0.hipPitch = animLerp(P0.hipPitch || 0, 0, wb);
   P0.headPitch = R.headPitch * wb;
   for (const s of ['L', 'R']) {
-    P0['foot' + s] = B3(P0['foot' + s], R['foot' + s]); P0['knee' + s] = B3(P0['knee' + s], R['knee' + s]);
+    if (S.air || AP.animGait !== 'planted') { P0['foot' + s] = B3(P0['foot' + s], R['foot' + s]); P0['knee' + s] = B3(P0['knee' + s], R['knee' + s]); }   // planted gait: once landed, the feet stay where they came down (the capture's feet moved in the body's frame and slid them)
     P0['hand' + s] = L3(P0['hand' + s], R['hand' + s]); P0['handW' + s] = 1;
     { const a = P0['pole' + s] || animDefPole(s), b = R['pole' + s], wp = w * w * w; P0['pole' + s] = v3(animLerp(a.x, b.x, wp), animLerp(a.y, b.y, wp), animLerp(a.z, b.z, wp)); }   // no pole under the reference = the skeleton's default bend (never the reference's at full strength: that stepped when the shot's own code ended)
     P0['wflex' + s] = P0['wflex' + s] != null ? animLerp(P0['wflex' + s], R['wflex' + s], w) : R['wflex' + s] * w;
