@@ -387,6 +387,13 @@ difficulty/style; the Watch settings (separately); and all Settings. **Not remem
 **Triangle/Y** on the main menu also jumps to the background game (Watch live). **Square/X** secondary action shown in the footer ("Reset to defaults", "Kick"). On a Setup screen **Triangle/Y** is quick **Start** *[new]*. **Left/Right** change a choice or slider; no hold-then-move combinations (XAG 107).
 The first press from a freshly seen pad only wakes it (already so). Every screen reachable in a game has pad focus: the pause menus, the side-select screen, Stats, My Player, Animations, and the online lobby (d-pad or stick moves to the nearest control, Cross presses, Circle goes back); `npm run check:menu` drives them with a fake pad.
 
+### 10.1 The standard for controls and focus (CJ, 15 Dec: "need a consistency pass")
+Every menu follows these; `docs/menu-audit.md` lists every control against them (`node tools/menu-audit.js`), and `npm run check:menu` tests them with a fake pad.
+- **One control type per kind of setting.** A setting with a short list of values (including a toggle, which is two values) is a **selector** shown `‹ value ›`: left and right change it, Cross (Enter, a click) steps it forward. A number is a **slider** with the same left and right. An action is a **button**. A **sub-menu** only holds a group of several settings (Rules, Settings > Sound), shows a chevron `›`, and a single setting is never put behind one.
+- **Directions move or adjust, Cross confirms, Circle goes back.** The D-pad and stick never open, start or confirm anything, in any menu: left and right on a button or a sub-menu row do nothing at all.
+- **Focus is spatial.** The D-pad goes to the nearest control in that direction by where it is on screen (within about 63 degrees of it), not by list position or column number. A selector uses left and right to change, so settings are stacked one per row, and the seats above them are reached by up and down.
+- Seats (Blue 1 to Red 2) are not selectors: Cross opens the seat's panel. Your own seat's left and right pick your player.
+
 **Keyboard.** Arrows or WASD move, Enter/Space select, Esc/Backspace back, O opens the pause menu, Tab is not required.
 Every screen is keyboard-complete (host, join, type a room code, leave).
 

@@ -12,6 +12,15 @@
    ============================================================ */
 const MENU_PAD = { view: 8, open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad
 
+// The control closest to list[from] in a direction, by where they are on screen (the cross-axis counts double, and it must lie within a cone of about 63 degrees that way). -1: nothing that way.
+const padCentre = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function padNearest(list, from, dir) {
+  const [fx, fy] = padCentre(list[from]), v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir]; let best = -1, bs = 1e9;
+  list.forEach((e, i) => { if (i === from) return; const [x, y] = padCentre(e), dx = x - fx, dy = y - fy, along = dx * v[0] + dy * v[1], across = Math.abs(dx * v[1]) + Math.abs(dy * v[0]);
+    if (along > 1 && across <= 2 * along && along + 2 * across < bs) { bs = along + 2 * across; best = i; } });
+  return best;
+}
+
 // PAD FOCUS FOR A PLAIN HTML SCREEN (the online lobby): d-pad or left stick moves a highlight to the nearest control in that direction,
 // Cross presses it (a text box takes focus), Circle runs `back`. The highlight shows once the pad is used. Same buttons as the menu.
 function padOverlay(rootEl, selector, back) {
@@ -19,13 +28,6 @@ function padOverlay(rootEl, selector, back) {
   const pad = () => { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) return g; return null; };
   const down = (g, n) => { const b = g.buttons[MENU_PAD[n]]; return !!(b && b.pressed); };
   const items = () => [...rootEl.querySelectorAll(selector)].filter(e => !e.disabled && e.offsetParent !== null);
-  const centre = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-  function nearest(list, from, dir) {   // the closest control that lies that way; the cross-axis counts double
-    const [fx, fy] = centre(list[from]), v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir]; let best = -1, bs = 1e9;
-    list.forEach((e, i) => { if (i === from) return; const [x, y] = centre(e), dx = x - fx, dy = y - fy, along = dx * v[0] + dy * v[1], across = Math.abs(dx * v[1]) + Math.abs(dy * v[0]);
-      if (along > 1 && along + 2 * across < bs) { bs = along + 2 * across; best = i; } });
-    return best;
-  }
   return { get used() { return used; },
     poll(shown) {
       const g = pad();
@@ -39,7 +41,7 @@ function padOverlay(rootEl, selector, back) {
       let dir = e.up ? 'up' : e.down ? 'down' : e.left ? 'left' : e.right ? 'right' : '';
       const sd = Math.abs(y) > 0.55 && Math.abs(y) >= Math.abs(x) ? (y > 0 ? 'down' : 'up') : Math.abs(x) > 0.55 ? (x > 0 ? 'right' : 'left') : '';
       if (!dir && sd) { if (sd !== hold.dir) { hold.dir = sd; hold.next = now + 380; dir = sd; } else if (now >= hold.next) { hold.next = now + 160; dir = sd; } } else if (!sd) hold.dir = '';
-      if (dir) { used = true; const k = nearest(list, idx, dir); if (k >= 0) idx = k; }
+      if (dir) { used = true; const k = padNearest(list, idx, dir); if (k >= 0) idx = k; }
       if (e.select) { used = true; const t = list[idx]; if (t.tagName === 'INPUT') t.focus(); else t.click(); }
       if (e.back) { used = true; back(); }
       const now2 = items(); idx = Math.min(idx, now2.length - 1);
@@ -128,7 +130,7 @@ function ratingRow(id) {
 }
 const overallText = () => { const o = buildOverall().overall; return buildCapOn() ? o + ' / ' + P.buildCap : String(o); };
 // A sub-menu per category: Cross (or right) opens it, Circle comes back.
-const categoryRows = () => RATING_CATS.map(c => ({ label: c.label, val: () => Math.round(buildOverall().cats[c.key]) + ' pts  ›',
+const categoryRows = () => RATING_CATS.map(c => c.subs.reduce((n, x) => n + x.ids.length, 0) === 1 ? ratingRow(c.subs[0].ids[0]) : ({ label: c.label, val: () => Math.round(buildOverall().cats[c.key]) + ' pts  ›',
   desc: () => c.desc + ' Costs ' + buildOverall().cats[c.key].toFixed(1) + ' of your ' + overallText() + ' overall.',
   crumb: () => 'overall ' + overallText(), sub: [].concat(...c.subs.map(s => (s.label ? [{ section: s.label }] : []).concat(s.ids.map(ratingRow)))) }));
 
@@ -446,7 +448,7 @@ const gameMenu = (() => {
   const numLog = {};
   function change(d) {
     const r = items[sel]; if (!r) return;
-    if (r.sub || r.custom) { if (d > 0) enterSub(r); return; }
+    if (r.sub || r.custom) return;   // left and right only change a value: they never open or confirm (menu-spec 10.1)
     if (r.num) {
       const [lo, hi, st] = r.num, v = Math.round(Math.min(hi, Math.max(lo, r.get() + d * st)) / st) * st, nv = +v.toFixed(3);
       if (nv === r.get()) return;
@@ -557,6 +559,7 @@ const gameMenu = (() => {
   return {
     get open() { return open; },
     get title() { return title; },
+    get cust() { return cust; },
     close: () => title ? leaveTitle() : setOpen(false),
     toggle: () => { if (!title) setOpen(!open); },
     toTitle: () => showTitle(),

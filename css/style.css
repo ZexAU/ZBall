@@ -300,3 +300,6 @@ body.av-on #animview{display:block}
 #animview .info .ev{color:#9fb1ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.av-on #help,body.av-on #hud,body.av-on #board,body.av-on #netbtn{display:none!important}
 #menu .phead{padding:2px 10px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#9fb1ae}
+#menu .pills.col{flex-direction:column;flex-wrap:nowrap;align-items:stretch;width:min(340px,100%);margin:0 auto}
+#menu .pills.col .pill{display:flex;justify-content:space-between;align-items:center;border-radius:8px;text-align:left}
+#menu .pills.col .pill.go{justify-content:center;margin-top:4px}

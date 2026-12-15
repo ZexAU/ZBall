@@ -223,3 +223,18 @@ Pass lines:
 Results: Cause: the side-select screen kept one draft (level, style, build) for every box and wrote it to the game-wide P.oppIQ / P.oppProfile / P.defPreset on Start. Now each seat has its own draft, applied per player (`SLOT_CFG`, `slotCfgApply` in src/rules.js). Not covered: Practice's pause-menu defender rows (single defender, not a seat screen).
 Verdict: -
 CJ's game: -
+
+## T10: Menu consistency pass
+Label: Backlog        Status: done, waiting on CJ's game        Opened: 15 Dec 2026
+Issue: none (UI)
+Why: CJ, 15 Dec: "need a consistency pass, likely everywhere. example in the watch bot game menu, team size button is a toggle, speed is a cycle, Rules opens a second menu. also because the menu is using different column counts, dpad down from blue bot takes you to team size (button 1), from red takes you to speed (button 2) despite red being over the top of Rules, where you'd expect it to go next". Added before the work began, CJ, 15 Dec: "need to make sure dpad doesn't act as a confirm button. example, dpad right in the main menu selects that option, but dpad left doesn't. remove the confirm from dpad right everywhere".
+Spec: One control type per kind of setting everywhere (a short list of values is a selector `< value >` with left and right, Cross also steps forward; a sub-menu only for a group of several settings and it looks like one). D-pad focus is spatial: nearest control that way by on-screen position. The D-pad and stick only move focus or change a selector's value and never activate or confirm anything; only Cross, Enter or a click confirms. Audit every menu; record the standard in docs/menu-spec.md. Must not change: what each setting does, keyboard and mouse beyond matching the same rules.
+Pass lines:
+1. An audit table of every menu control: its old type, its new type, the rule it follows (`docs/menu-audit.md`).
+2. No setting with a short value list opens a sub-menu or behaves differently from the others.
+3. A fake-pad test: in every menu, D-pad from each control lands on the nearest control that way by on-screen position, including blue seat and red seat down to the settings in Watch setup.
+4. `npm run check` passes.
+5. A fake-pad test presses D-pad right and left on every control in every menu, and none of the presses opens, starts or confirms anything.
+Results: Root causes: `change()` opened a sub-menu on right (the main menu complaint); the setup screen moved focus by column number over a row of three different control types. Reading used for pass line 3: the settings now sit one per row under the seats (a selector needs left and right to change, so they cannot also sit side by side), so down from Blue and from Red both reach Team size, then Speed, then Rules. My Player's Playmaking held one rating behind a sub-menu; it is now that slider on its own.
+Verdict: -
+CJ's game: -

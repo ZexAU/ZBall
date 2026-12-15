@@ -70,7 +70,8 @@ function sideScreen(mode, applying) {
     let redraw = () => {};
     const model = () => sideModel(watching, d, applying);
     const grid = () => { const m = model(), rows = []; for (let i = 0; i < (m.size === 2 ? 2 : 1); i++) rows.push([m.boxes.find(b => b.slot === 'b' + (i + 1)), m.boxes.find(b => b.slot === 'r' + (i + 1))].filter(Boolean).map(b => ({ box: b })));
-      rows.push([...m.pills.map(p => ({ pill: p })), { start: true }]); return rows; };
+      for (const p of m.pills) rows.push([{ pill: p }]);
+      rows.push([{ start: true }]); return rows; };
     const clamp = () => { const g = grid(); S.r = Math.max(0, Math.min(g.length - 1, S.r)); S.c = Math.max(0, Math.min(g[S.r].length - 1, S.c)); return g[S.r][S.c]; };
     const startWhy = () => watching || setup.seated ? '' : 'Pick a side first: move your token to Blue and press Cross. ';
     const toast2 = m => toast(m.trim());
@@ -93,12 +94,12 @@ function sideScreen(mode, applying) {
       setup.last = { type: setup.type, format: setup.format }; menuRemember();
       setupStart();
     };
-    const press = it => {
+    const press = (it, dir = 1) => {
       if (it.start) return start();
       if (it.pill) {
         const id = it.pill.id;
-        if (id === 'size') { setup.format = setup.format === '2v2' ? '1v1' : '2v2'; setupFix(); S.r = grid().length - 1; }   // the row count changes: stay on the pills
-        else if (id === 'speed') setup.speed = cycle([1, 2, 4], setup.speed, 1);
+        if (id === 'size') { setup.format = setup.format === '2v2' ? '1v1' : '2v2'; setupFix(); S.r = grid().findIndex(r => r[0].pill && r[0].pill.id === 'size'); }   // the row count changes: stay on Team size
+        else if (id === 'speed') setup.speed = cycle([1, 2, 4], setup.speed, dir);
         else if (id === 'rules') return openRules();
         menuRemember(); return;
       }
@@ -120,15 +121,26 @@ function sideScreen(mode, applying) {
         setup.seated = true; menuRemember(); S.r = 0; S.c = 0; log('MENU', 'Seated at ' + SLOT_NAMES[slot]);
       } else if (k === 'tri') toast2(startWhy());
     };
+    // Where the D-pad goes is decided by where the controls are on screen (the nearest one that way), not by list position. A selector
+    // (Team size, Speed, your player) uses left and right to change; a button (Rules, Apply) and the bot seats do not (menu-spec 10.1).
+    const spatial = k => {
+      const nodes = S.host ? [...S.host.querySelectorAll('[data-r]')] : [];
+      const at = nodes.findIndex(n => +n.dataset.r === S.r && +n.dataset.c === S.c);
+      if (at < 0) return;
+      const to = padNearest(nodes, at, k); if (to >= 0) { S.r = +nodes[to].dataset.r; S.c = +nodes[to].dataset.c; }
+    };
     const seatedKey = k => {
-      const g = grid(), it = clamp();
-      if (k === 'left') { if (it.box && it.box.kind === 'you') { d.player = cycle(ROSTER(), d.player, -1); return; } S.c--; }
-      else if (k === 'right') { if (it.box && it.box.kind === 'you') { d.player = cycle(ROSTER(), d.player, 1); return; } S.c++; }
-      else if (k === 'up') S.r--; else if (k === 'down') S.r++;
+      const it = clamp();
+      if (k === 'left' || k === 'right') {
+        if (it.box && it.box.kind === 'you') { d.player = cycle(ROSTER(), d.player, k === 'right' ? 1 : -1); return; }
+        if (it.pill && it.pill.id !== 'rules') { press(it, k === 'right' ? 1 : -1); return; }
+        spatial(k);
+      }
+      else if (k === 'up' || k === 'down') spatial(k);
       else if (k === 'select') press(it);
       else if (k === 'l1' || k === 'r1') { if (it.box && it.box.kind === 'bot') { S.slot = it.box.slot; setLevel(k === 'r1' ? 1 : -1); } }
       else if (k === 'tri') start();
-      const n = clamp();
+      clamp();
     };
     const panelKey = k => {
       const row = PANEL[S.panel];
@@ -141,6 +153,8 @@ function sideScreen(mode, applying) {
 
     return {
       setOpenRules(fn) { openRules = fn; },
+      focus(r, c) { S.r = r; S.c = c; redraw(); },   // for the pad test: put the focus on a control
+
       key(k) {
         if (S.panel !== null) panelKey(k);
         else if (!watching && !setup.seated) unseatedKey(k);
@@ -168,7 +182,7 @@ function sideScreen(mode, applying) {
         return b.kind === 'you' ? 'You. Left and right pick your player; Cross stands you up. ' : (IQ_LEVELS[b.level] ? IQ_LEVELS[b.level].label + ': ' + IQ_LEVELS[b.level].desc + ' ' : '') + 'L1 / R1 changes its difficulty, Cross sets its style, difficulty and build. Only this bot.';
       },
       render(host, redrawFn) {
-        redraw = redrawFn;
+        redraw = redrawFn; S.host = host;
         const m = model(), sel = watching || setup.seated ? clamp() : null;
         const el = document.createElement('div'); el.className = 'side';
         const boxHtml = b => {
@@ -179,10 +193,11 @@ function sideScreen(mode, applying) {
         const col = (name, cls, side) => '<div class="scol ' + cls + '"><h5>' + name + '</h5>' + m.boxes.filter(b => b.slot[0] === side).map(boxHtml).join('') + '</div>';
         const tokenSide = !watching && !setup.seated ? S.tok.side : null;
         el.innerHTML = '<div class="stage">' + col('BLUE', 'blue', 'b') + '<div class="lane">' + (m.token ? '<div class="tok ' + (tokenSide || 'gone') + '">●<small>You</small></div>' : '<small>Bots only</small>') + '</div>' + col('RED', 'red', 'r') + '</div>' +
-          '<div class="pills">' + m.pills.map(p => '<button type="button" class="pill' + (sel && sel.pill && sel.pill.id === p.id ? ' sel' : '') + '" data-pill="' + p.id + '"><span>' + p.label + '</span> <b>' + p.val + '</b></button>').join('') +
+          '<div class="pills col">' + m.pills.map(p => '<button type="button" class="pill' + (sel && sel.pill && sel.pill.id === p.id ? ' sel' : '') + '" data-pill="' + p.id + '"><span>' + p.label + '</span> <b>' + (p.id === 'rules' ? p.val + ' ›' : '‹ ' + p.val + ' ›') + '</b></button>').join('') +
           '<button type="button" class="pill go' + (sel && sel.start ? ' sel' : '') + (startWhy() ? ' off' : '') + '" data-start="1">' + m.start + '</button></div>' +
           (S.panel !== null ? '<div class="bpanel"><div class="phead"><span>' + SLOT_NAMES[S.slot] + '</span></div>' + PANEL.map((r, i) => '<div class="prow' + (i === S.panel ? ' sel' : '') + '" data-prow="' + i + '"><span>' + r.label + '</span><b>‹ ' + r.val() + ' ›</b></div>').join('') + '</div>' : '');
         host.appendChild(el);
+        grid().forEach((row, r) => row.forEach((it, c) => { const n = it.box ? el.querySelector('.sbox[data-slot="' + it.box.slot + '"]') : it.pill ? el.querySelector('.pill[data-pill="' + it.pill.id + '"]') : el.querySelector('.pill.go'); if (n) { n.dataset.r = r; n.dataset.c = c; } }));   // where each control sits in the grid, for the D-pad
         const go = (r, c) => { S.r = r; S.c = c; };
         el.querySelectorAll('.sbox').forEach(n => n.addEventListener('click', () => {
           const slot = n.dataset.slot, b = m.boxes.find(x => x.slot === slot);
