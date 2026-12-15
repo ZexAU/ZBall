@@ -1,100 +1,97 @@
-// buglog.js: reads a bug log exported from the game (Export bug log; src/buglog.js) and prints what a thread needs
-// to see around a glitch: who was playing what, the events and session log lines, a table of each player's state over
-// time, and things that look wrong (a drawn height that is not the build's, a guest that disagrees with the host).
-// docs/bug-log.md explains the columns.
+// buglog.js: reads a bug log exported from the game (Export bug log; src/buglog.js, docs/bug-log.md).
 //
-//   node tools/buglog.js FILE                 summary, then the first marked moment (or the last 8 s if none)
-//   node tools/buglog.js FILE --part 2        pick a part by number (parts are listed in the summary)
-//   node tools/buglog.js FILE --at 123.4      centre on a time (the t column, the session log's clock)
-//   node tools/buglog.js FILE --host          a guest's file: the tables from the host's rows (what the host's game said)
-//   node tools/buglog.js FILE --before 10 --after 3 --hz 20 --players a1,h2 --cols role,speed,cap,crouch
-const fs = require('fs');
-const args = process.argv.slice(2), file = args[0] && !args[0].startsWith('--') ? args[0] : null;   // any name: an upload may have lost its extension
-const opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
-if (!file) { console.log('Usage: node tools/buglog.js FILE.json.gz [--part N] [--at T] [--before S] [--after S] [--hz N] [--players h1,a1] [--cols a,b]'); process.exit(1); }
-const raw = fs.readFileSync(file), D = JSON.parse((raw[0] === 0x1f && raw[1] === 0x8b ? require('zlib').gunzipSync(raw) : raw).toString('utf8'));   // gzipped or plain
-if (!D.zballBugLog) { console.log('Not a ZBall bug log.'); process.exit(1); }
-const C = {}; D.cols.forEach((c, i) => { C[c] = i; });
-const f = (v, d = 2) => v == null ? '-' : typeof v === 'number' ? v.toFixed(d) : String(v);
+//   node tools/buglog.js FILE                         the summary, what to look at, the marks, and the events around the first mark
+//   node tools/buglog.js FILE --timeline [--from S --to S] [--types shot,foul]   every event in order (S = game seconds, the sim column)
+//   node tools/buglog.js FILE --table --from S --to S [--hz 10] [--players h1,a1] [--cols x,z,vx,vz,state,ix,iy,btn]   the tick table
+//   node tools/buglog.js FILE --replay [--tol 0.01] [--node]   play the window again (headless Chromium, or --node: the headless sim) and compare with the file
+//   node tools/buglog.js FILE --sheet --from S --to S --out sheet.png [--panels 12]   a contact sheet (top-down) of a time range
+//   node tools/buglog.js GUESTFILE --vs HOSTFILE      a guest's rows against the host's replay (within 1 cm)
+// FILE may be gzipped or plain JSON, with any name (an upload may have lost its extension).
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib');
+const { bugDecode } = require('../src/bugsummary');
+
+const args = process.argv.slice(2), file = args[0] && !args[0].startsWith('--') ? args[0] : null;
+const flag = k => args.includes('--' + k), opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 || args[i + 1] === undefined || args[i + 1].startsWith('--') ? d : args[i + 1]; };
+function load(f) {
+  const raw = fs.readFileSync(f), d = JSON.parse((raw[0] === 0x1f && raw[1] === 0x8b ? zlib.gunzipSync(raw) : raw).toString('utf8'));
+  if (d.zballBugLog !== 2) { console.log(d.zballBugLog ? 'This is a format ' + d.zballBugLog + ' bug log (before 15 Dec). Read it with the tools/buglog.js of that time (git log -- tools/buglog.js).' : 'Not a ZBall bug log.'); process.exit(1); }
+  return { d, bytes: raw.length };
+}
+const f2 = (v, n = 2) => v == null || !Number.isFinite(v) ? '-' : v.toFixed(n);
 const pad = (s, n) => String(s).padEnd(n);
 
-console.log('ZBall bug log, exported ' + D.exported + ' from ' + D.page);
-console.log('Online: ' + (D.net.role === 'off' ? 'no' : D.net.role + ' (' + D.net.mode + '), ' + (D.net.linked ? 'linked, round trip ' + f(D.net.rttMs, 0) + ' ms' : 'not linked')) +
-  ' | ' + (D.game.teamSize === 2 ? '2v2' : '1v1') + ', rules ' + D.game.rules + (D.game.watchBots ? ', watching bots' : '') + ', this screen plays ' + D.game.localPlayer);
-for (const p of D.players) console.log('  ' + p.col + ' = ' + pad(p.id, 6) + pad(p.team, 5) + pad(p.name, 12) + ' ctrl ' + pad(p.ctrl, 7) + ' role ' + pad(p.role, 5) + (p.on ? '' : ' (off the floor)') +
-  (p.kit.off.plHeight || p.kit.def.defHeight ? ' height ' + f(p.kit.off.plHeight) + ' attacking, ' + f(p.kit.def.defHeight) + ' defending' : ''));
-console.log('Parts:');
-D.segments.forEach((s, i) => console.log('  ' + (i + 1) + '. ' + pad(s.name, 10) + ' t ' + f(s.from, 1) + ' to ' + f(s.to, 1) + ', ' + s.rows.length + ' rows' + (s.hostRows.length ? ', ' + s.hostRows.length + ' host rows' : '') +
-  ', ' + s.events.length + ' events' + (s.marks.length ? ', marked at ' + s.marks.map(m => f(m.t, 2) + ' by ' + m.by).join(', ') : '')));
-
-const partN = +opt('part', 0) || (D.segments.findIndex(s => s.marks.length) + 1) || D.segments.length;
-const S = D.segments[partN - 1];
-if (!S || !S.rows.length) { console.log('\nPart ' + partN + ' has no rows.'); process.exit(0); }
-const mark = S.marks.length ? S.marks[0].t : null;
-const at = +opt('at', mark == null ? S.to - 2 : mark), before = +opt('before', 6), after = +opt('after', 2), hz = +opt('hz', 10);
-const t0 = at - before, t1 = at + after, rel = t => (t - at >= 0 ? '+' : '') + (t - at).toFixed(2);
-console.log('\nPART ' + partN + ' (' + S.name + '), from ' + before + ' s before to ' + after + ' s after t = ' + f(at) + (mark != null && at === mark ? ' (the mark)' : '') + '. Times below are relative to it.');
-
-console.log('\nEVENTS');
-for (const e of S.events) if (e.t >= t0 && e.t <= t1) console.log('  ' + pad(rel(e.t), 7) + pad(e.type, 9) + e.msg);
-console.log('\nSESSION LOG (without the 1 s snapshots)');
-for (const l of S.log) { const t = parseFloat(l); if (t >= t0 && t <= t1 && !/^\s*[\d.]+s SNAP /.test(l)) console.log('  ' + pad(rel(t), 7) + l.replace(/^\s*[\d.]+s /, '').slice(0, 230)); }
-
-// the table: one block per player on the floor, a line every 1 / hz seconds
-const want = opt('players', '').split(',').filter(Boolean), ids = ['h1', 'a1', 'h2', 'a2'].filter(id => want.length ? want.includes(id) : S.rows.some(r => r[C[id + '.on']]));
-const cols = opt('cols', 'role,ctrl,stance,l2,crouch,speed,moved,cap,kitH,drawnH,inX,inY,inL2,inR2').split(',');
-const useHost = args.includes('--host') && S.hostRows.length;   // host rows carry their arrival time in front
-const rows = (useHost ? S.hostRows.map(h => [h[0]].concat(h.slice(2))) : S.rows).filter(r => r[0] >= t0 && r[0] <= t1);
-if (S.hostRows.length) console.log('\n' + (useHost ? 'Tables below are the HOST\'s rows as they reached this guest.' : 'This is a guest\'s file: the tables below are what this screen had. Add --host for what the host\'s game said (controllers and inputs of the other players are only there).'));
-// the ball handler's hold (logs from 15 Dec on): caught = a live ball, Circle starts a dribble; dead = a picked-up dribble; pivot = the planted foot
-const holdText = r => C.hCaught === undefined || r[C.hCaught] == null ? '-' : (r[C.hDead] ? 'dead' : r[C.hCaught] ? 'caught' : '') + (r[C.hPivot] != null ? ' ' + ({ '-1': 'L', 0: 'both', 1: 'R' }[r[C.hPivot]]) : '');
-const BTN = D.padBtnBits || [];
-console.log('\nGLOBAL (ball: who has it as the ball handler sees it; pad: this screen\'s own pad)');
-console.log('  ' + pad('t', 8) + ['poss', 'ball', 'phase', 'frameMs', 'snapN', 'snapAgeMs', 'padX', 'padY', 'padL2', 'padR2'].map(c => pad(c, 10)).join('') + pad('hold', 12));
-let next = -1e9;
-for (const r of rows) { if (r[0] < next) continue; next = r[0] + 1 / hz - 1e-3; console.log('  ' + pad(rel(r[0]), 8) + ['poss', 'ball', 'phase', 'frameMs', 'snapN', 'snapAgeMs', 'padX', 'padY', 'padL2', 'padR2'].map(c => pad(f(r[C[c]], c === 'frameMs' || c === 'snapAgeMs' || c === 'snapN' ? 0 : 2), 10)).join('') + pad(holdText(r), 12)); }
-console.log('\nBUTTON PRESSES (every row with a press, none skipped; hold = the ball handler\'s hold)');
-{ let any = false; for (const r of rows) { const b = r[C.padBtn]; if (!b) continue; any = true; console.log('  ' + pad(rel(r[0]), 8) + pad(BTN.filter((k, n) => b & (1 << n)).join('+'), 20) + pad(r[C.ball], 9) + holdText(r)); }
-  if (!any) console.log('  none' + (BTN.includes('dribble') ? '' : ' (this log predates the Circle bit: a dribble press is not in it)')); }
-for (const id of ids) {
-  console.log('\nPLAYER ' + id + ' (moved: speed measured from positions over game time, m/s)');
-  console.log('  ' + pad('t', 8) + cols.map(c => pad(c, 8)).join(''));
-  let prev = null; next = -1e9;
-  for (const r of rows) {
-    if (r[0] < next) continue; next = r[0] + 1 / hz - 1e-3;
-    const g = c => r[C[id + '.' + c]];
-    const moved = prev && r[C.sim] > prev[C.sim] ? Math.hypot(g('x') - prev[C[id + '.x']], g('z') - prev[C[id + '.z']]) / (r[C.sim] - prev[C.sim]) : null;
-    console.log('  ' + pad(rel(r[0]), 8) + cols.map(c => pad(f(c === 'moved' ? moved : g(c), /^(l2|inL2|inR2|air|on)$/.test(c) ? 0 : 2), 8)).join(''));
-    prev = r;
+function header(d, bytes) {
+  const h = d.header, g = h.game, n = h.net;
+  console.log('ZBall bug log (format 2), exported ' + d.exported + ' from ' + h.page + (h.commit ? ', commit ' + h.commit : ', commit unknown (not the GitHub Pages build)') + ', ' + Math.round(bytes / 1024) + ' KB on disk.');
+  console.log('Window: ' + d.summary.seconds + ' s, ' + d.ticks.n + (d.hostRole === 'guest' ? ' rows of the host\'s game, as received, ' : ' physics steps at ' + d.hz + ' Hz, ') + d.frames.length + ' frames, ' + d.events.length + ' events, ' + d.checkpoints.length + ' state checkpoints (' + d.checkpoints.filter(c => c.why === 'external').length + ' after a menu/setting/key).');
+  console.log((g.teamSize === 2 ? '2v2' : '1v1') + ', rules ' + g.rules + (g.watchBots ? ', watching bots' : '') + ', ' + (n.role === 'off' ? 'offline' : n.role + ' (' + n.mode + ')' + (n.linked ? ', round trip ' + n.rttMs + ' ms' : ', not linked')) + ', this screen plays ' + g.localPlayer + '.');
+  for (const p of h.players) {
+    const o = p.ratings && p.ratings.off || {}, df = p.ratings && p.ratings.def || {};
+    console.log('  ' + p.col + ' = ' + pad(p.id, 5) + pad(p.team, 6) + pad(p.name, 12) + ' ctrl ' + pad(p.ctrl, 7) + (p.bot ? 'bot ' + [p.bot.style, p.bot.profile, p.bot.iq != null ? 'iq ' + p.bot.iq : ''].filter(Boolean).join(' ') + '  ' : '') + (p.on ? '' : '(off the floor) ') + (o.plHeight ? 'height ' + f2(o.plHeight) + ' m' : ''));
   }
 }
-
-// things that look wrong, over the whole part
-console.log('\nCHECKS over the whole part');
-const flags = [];
-const span = (label, test) => {   // runs of rows where test is true
-  let from = null, n = 0, last = null;
-  const end = () => { if (from != null && n >= 3) flags.push(rel(from) + ' to ' + rel(last) + ': ' + label); from = null; n = 0; };
-  for (const r of S.rows) { if (test(r)) { if (from == null) from = r[0]; last = r[0]; n++; } else end(); }
-  end();
-};
-for (const id of ['h1', 'a1', 'h2', 'a2']) {
-  const g = (r, c) => r[C[id + '.' + c]];
-  for (const role of ['att', 'dfn', 'off', 'help']) {
-    span(id + ' as ' + role + ' is drawn at a height that is not the one the game uses (drawnH against kitH)', r => g(r, 'on') && g(r, 'role') === role && g(r, 'drawnH') != null && g(r, 'kitH') != null && Math.abs(g(r, 'drawnH') - g(r, 'kitH')) > 0.02);
-    span(id + ' as ' + role + ' moves faster than the cap (speed against cap)', r => g(r, 'on') && g(r, 'role') === role && g(r, 'cap') != null && !g(r, 'air') && g(r, 'speed') > g(r, 'cap') + 0.5);
+function summary(d) {
+  console.log('\nWHAT HAPPENED');
+  for (const l of d.summary.lines) console.log('  ' + l);
+  const A = d.summary.anomalies;
+  if (A.length) {
+    console.log('\nTO LOOK AT (' + A.filter(a => !a.why).length + ' without an obvious reason, ' + A.filter(a => a.why).length + ' with one)');
+    for (const a of A.slice(0, 40)) console.log('  ' + pad('t ' + f2(a.t), 10) + pad(a.kind, 16) + (a.who ? a.who + ': ' : '') + a.text + (a.why ? '   [maybe fine: ' + a.why + ']' : ''));
+    if (A.length > 40) console.log('  ... and ' + (A.length - 40) + ' more (--timeline shows every event; the anomaly list is in summary.anomalies)');
   }
 }
-if (S.hostRows.length) {   // guest file: compare each host row with the guest's own row at the moment it arrived
-  let k = 0; const bad = {};
-  for (const h of S.hostRows) {
-    while (k < S.rows.length - 1 && S.rows[k][0] < h[0]) k++;
-    const r = S.rows[k]; if (!r || Math.abs(r[0] - h[0]) > 0.1) continue;
-    for (const id of ['h1', 'a1', 'h2', 'a2']) for (const c of ['on', 'role', 'kitH', 'capsuleH']) {
-      const a = r[C[id + '.' + c]], b = h[C[id + '.' + c] + 1], same = typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 0.02 : a === b;
-      if (!same) { const key = id + '.' + c; (bad[key] = bad[key] || { n: 0, first: h[0], ex: 'guest ' + f(a) + ', host ' + f(b) }).n++; }
+function timeAt(D, tick) { const i = tick - D.tick0; return i >= 0 && i < D.n ? D.col('sim')[i] : NaN; }
+function events(d, D, from, to, types) {
+  return d.events.filter(e => { const t = timeAt(D, e[0]); return (!Number.isFinite(from) || t >= from) && (!Number.isFinite(to) || t <= to) && (!types || types.includes(e[2])); });
+}
+function printEvents(d, D, list) {
+  for (const e of list) console.log('  ' + pad(f2(timeAt(D, e[0])), 8) + pad(e[2], 14) + pad(e[3], 8) + e[4]);
+}
+
+(async () => {
+  if (!file) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 12).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(1); }
+  const { d, bytes } = load(file), D = bugDecode(d);
+  const from = +opt('from', NaN), to = +opt('to', NaN);
+  if (flag('replay')) {
+    if (d.hostRole === 'guest') { console.log('A guest file has no simulation to replay. Give the host\'s file with --vs, or read it as it is.'); process.exit(1); }
+    const { replay } = require('./buglog-replay');
+    const t0 = Date.now(), r = await replay(d, { tol: +opt('tol', 0.01), engine: flag('node') ? 'node' : 'auto' });
+    console.log('REPLAY of ' + file + ' in ' + r.engine + (r.fellBack ? ' (Chromium would not start: ' + r.fellBack + ')' : '') + ': ' + r.frames + ' frames, ' + r.ticks + ' steps (' + (r.ticks / d.hz).toFixed(1) + ' s of game) in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s.');
+    console.log('Largest difference from the file: ' + (r.maxDev * 100).toFixed(3) + ' cm (limit ' + (r.tol * 100) + ' cm), rms ' + (r.rms * 100).toFixed(3) + ' cm. The file stores positions to 1 mm.');
+    console.log('By who: ' + Object.entries(r.perPlayer).map(([k, v]) => k + ' ' + (v * 100).toFixed(3) + ' cm').join(', ') + '. Restarts from a checkpoint: ' + r.restores + ' (1 = the start only).');
+    if (r.feet.values) console.log('Drawn feet (' + r.feet.values + ' values): largest position difference ' + (r.feet.maxPos * 100).toFixed(3) + ' cm, slip difference ' + (r.feet.maxSlip * 100).toFixed(3) + ' cm, planted flags differing ' + r.feet.flagMismatch + ' of ' + r.feet.flags + '.');
+    console.log('Random draws not in the file: ' + r.rndMismatch + ', frames with the wrong number of steps: ' + r.stepMismatch + '. Events in the file (after the start) ' + r.events.file + ', in the replay ' + r.events.replay + ', missing from the replay ' + r.events.missing + '.');
+    if (r.first) console.log('FIRST OVER THE LIMIT: tick ' + r.first.tick + ' (game second ' + r.first.t + '), ' + r.first.col + ': file ' + f2(r.first.file, 3) + ', replay ' + f2(r.first.replay, 3) + '.');
+    console.log(r.ok ? 'REPLAY MATCHES.' : 'REPLAY DOES NOT MATCH.');
+    process.exit(r.ok ? 0 : 2);
+  }
+  if (opt('vs', null)) {
+    const { replayGuest } = require('./buglog-replay'), r = await replayGuest(d, load(opt('vs')).d);
+    console.log('GUEST vs HOST REPLAY: the host\'s file ' + (r.host.ok ? 'replays to its own file' : 'DOES NOT replay to its own file') + ' (max ' + (r.host.maxDev * 100).toFixed(3) + ' cm). The guest has ' + r.guestRows + ' rows; ' + r.rowsInWindow + ' fall inside the host window (' + r.outside + ' outside); ' + r.values + ' values compared.');
+    console.log('Largest difference, a guest row against the host\'s replayed state at the same step: ' + (r.maxDev * 100).toFixed(3) + ' cm' + (r.worst ? ' (' + r.worst.col + ' at tick ' + r.worst.tick + ')' : '') + '.');
+    console.log(r.ok ? 'GUEST REPLAY MATCHES.' : 'GUEST REPLAY DOES NOT MATCH.'); process.exit(r.ok ? 0 : 2);
+  }
+  if (flag('sheet')) { await require('./buglog-sheet').sheet(d, D, { from, to, out: opt('out', 'buglog-sheet.png'), panels: +opt('panels', 12) }); return; }
+  header(d, bytes);
+  if (flag('timeline')) { console.log('\nEVENTS (game seconds)'); printEvents(d, D, events(d, D, from, to, opt('types', '') ? opt('types').split(',') : null).filter(e => e[2] !== 'log' || flag('log'))); return; }
+  if (flag('table')) {
+    const hz = +opt('hz', 10), ids = opt('players', 'h1,a1,h2,a2').split(','), cols = opt('cols', 'x,z,vx,vz,state,ix,iy,btn').split(',');
+    const t0 = Number.isFinite(from) ? from : D.col('sim')[Math.max(0, D.n - 5 * d.hz)], t1 = Number.isFinite(to) ? to : t0 + 5;
+    const gl = ['hold', 'bstate', 'phase', 'owner', 'bx', 'bz', 'by', 'shotClock', 'scoreHome', 'scoreAway'];
+    console.log('\nTICKS ' + f2(t0) + ' to ' + f2(t1) + ' s, a row every ' + (1 / hz).toFixed(2) + ' s');
+    console.log('  ' + pad('sim', 8) + gl.map(c => pad(c, 9)).join('') + ids.map(id => pad(id + ': ' + cols.join(' '), 10 + cols.length * 7)).join(''));
+    const sim = D.col('sim'); let next = -1e9;
+    const W = {}; for (const c of [...gl, ...ids.flatMap(id => cols.map(c => id + '.' + c))]) W[c] = d.schema.columns.find(x => x.name === c).step === 'w' ? D.word(c) : D.col(c);
+    for (let i = 0; i < D.n; i++) {
+      if (sim[i] < t0 || sim[i] > t1 || sim[i] < next) continue; next = sim[i] + 1 / hz - 1e-6;
+      console.log('  ' + pad(f2(sim[i], 3), 8) + gl.map(c => pad(typeof W[c][i] === 'string' ? W[c][i] : f2(W[c][i]), 9)).join('') + ids.map(id => pad(cols.map(c => { const v = W[id + '.' + c][i]; return typeof v === 'string' ? v : f2(v); }).join(' '), 10 + cols.length * 7)).join(''));
     }
+    return;
   }
-  for (const key in bad) if (bad[key].n >= 3) flags.push('guest and host disagree on ' + key + ' in ' + bad[key].n + ' of ' + S.hostRows.length + ' snapshots, first at ' + rel(bad[key].first) + ' (' + bad[key].ex + ')');
-}
-console.log(flags.length ? flags.map(x => '  ' + x).join('\n') : '  nothing flagged');
+  summary(d);
+  const m = d.marks[0], tm = m ? timeAt(D, m.tick) : NaN;
+  if (m) { const t = Number.isFinite(tm) ? tm : D.col('sim')[D.n - 1]; console.log('\nEVENTS around the first mark (game second ' + f2(t) + (m.note ? ', "' + m.note + '"' : '') + '): 8 s before, 2 s after'); printEvents(d, D, events(d, D, t - 8, t + 2, null).filter(e => e[2] !== 'log')); }
+  else console.log('\nNo mark. The last 8 s of events:'), printEvents(d, D, events(d, D, D.col('sim')[Math.max(0, D.n - 1)] - 8, NaN, null).filter(e => e[2] !== 'log'));
+  console.log('\nNext: --timeline (all events; --log adds the session log lines), --table --from S --to S (every player and the ball), --replay, --sheet --from S --to S --out sheet.png.');
+})().catch(e => { console.error(e); process.exit(1); });

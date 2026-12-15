@@ -144,7 +144,7 @@ function animStep(who, d, dt) {
   // the last frames left in the world would stay where it was and the legs would stretch across the court. Start the gait again
   // from both feet under the hips, with no step, plant or pivot in progress.
   if (S.lastO && Math.hypot(d.o.x - S.lastO.x, d.o.z - S.lastO.z) > 0.35 + 2 * Math.hypot(d.vx, d.vz) * dt) {   // further than the body's own speed carried it (and a little over)
-    S.lastPelY = undefined; S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null;
+    S.lastPelY = undefined; S.ftC = null; S.fw = null; S.plant = null; S.pvStep = null; S.pvDown = null; S.pvOn = false; S.pvLand = 1; S.pvW = 0; S.kick = false; S.vx = S.vz = 0; S.air = false; S.landT = 9; S.lastL = S.lastR = null;
   }
   S.lastO = { x: d.o.x, z: d.o.z };
   const pvx = S.vx, pvz = S.vz;
@@ -464,6 +464,16 @@ function animStep(who, d, dt) {
   P0.headYaw = S.headYaw;
 
   P0.footL = fL; P0.footR = fR;
+  // The drawn feet in the world, whether each is planted (on the floor, body grounded) and how far it has slid since it was planted: for the bug log (src/buglog.js).
+  S.feetW = [animToWorld(fL, d.o, d.yaw), animToWorld(fR, d.o, d.yaw)];
+  if (!S.ftC) S.ftC = [null, null];
+  S.ftOn = [0, 0]; S.ftSlip = [0, 0];
+  for (let i = 0; i < 2; i++) {
+    const w = S.feetW[i], on = d.grounded && (i ? fR : fL).y < 0.02;
+    if (!on) { S.ftC[i] = null; continue; }
+    if (!S.ftC[i]) S.ftC[i] = { x: w.x, z: w.z };
+    S.ftOn[i] = 1; S.ftSlip[i] = Math.hypot(w.x - S.ftC[i].x, w.z - S.ftC[i].z);
+  }
   const knee = (f, side) => v3(f.x + side * 0.02 * H, 0.28 * H, f.z + 0.3 * H);   // knees point forward, a little out
   P0.kneeL = knee(fL, 1); P0.kneeR = knee(fR, -1);
   animShotRef(S, P0, d, H, dt);

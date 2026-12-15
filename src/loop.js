@@ -21,6 +21,7 @@ function stepPhysics(dt) {
   ballFloorEffects(dt);
   stepFouls();
   stepRules(dt);
+  bugTick();                     // the bug log's row for this step (src/buglog.js); reads the game, never changes it
 }
 
 /* ============================================================
@@ -58,37 +59,15 @@ function handleKeysOnce() {
   if (pressed.has('KeyH') && !netIsGuest()) { setPanel(gui._hidden); }
 }
 
-function frame(now) {
-  const rawDt = (now - last) / 1000;
-  if (rawDt > 0.25 && !document.hidden) log('PERF', 'Frame hitch: ' + Math.round(rawDt * 1000) + ' ms between frames (physics time capped)');
-  let dt = Math.min(rawDt, 0.1); last = now;
-  const avs = animViewScale(dt);   // the animation viewer's time scale (src/animview.js); 1 when it is closed
-  // follow cam: hold Q/E to orbit
-  if (camMode === 'follow') camYaw += ((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0)) * 2.2 * dt;
-  handleKeysOnce();
-  const h = 1 / P.hz;
-  let n = 0, a;
-  if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
-  else {
-    gameMenu.tick();   // the main menu's background bot game starts and stops here (src/menu.js)
-    controlFrame(netPad(bugPad(gameMenu.filter(input.sample()))), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
-    acc += gameMenu.paused || statsView.open || lobbyPaused() || netCounting() ? 0 : dt * P.timeScale * avs * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
-    const nMax = 10 * (watch.on ? watch.speed : 1);
-    while (acc >= h && n < nMax) {
-      prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
-      stepPhysics(h);
-      readCur();
-      acc -= h; n++;
-    }
-    if (n === nMax) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
-    a = acc / h;
-    netHostTick(dt);
-    watchFrame(now);
-  }
-  steps += n;
-  netPauseUi();
-
-  // render interpolated state
+// one physics step and the state it leaves for the frame to blend (the bug log's replay runs it too)
+function stepOnce(h) {
+  prev.b.copy(cur.b); prev.bq.copy(cur.bq); prev.p.copy(cur.p); prev.yaw = cur.yaw;
+  stepPhysics(h);
+  readCur();
+}
+// the frame's blend of the last two physics states into the meshes, and the locomotion poses drawn from them (src/anim.js).
+// a is how far the frame is between them, animDt the time the poses move on. The bug log's replay runs it too, so the feet it records are the drawn ones.
+function renderState(a, animDt) {
   const bp = vTmp.copy(prev.b).lerp(cur.b, a);
   ballMesh.position.copy(bp);
   ballMesh.quaternion.copy(tmpQ.slerpQuaternions(prev.bq, cur.bq, a));
@@ -112,7 +91,43 @@ function frame(now) {
   }
   drawDefender(a);
   drawHelp(a);
-  updateAnim(gameMenu.paused ? 0 : dt * avs);                               // locomotion poses for the skeleton (visual only, src/anim.js)
+  updateAnim(animDt);                                       // locomotion poses for the skeleton (visual only, src/anim.js)
+  return { bp, pp };
+}
+
+function frame(now) {
+  const rawDt = (now - last) / 1000;
+  if (rawDt > 0.25 && !document.hidden) log('PERF', 'Frame hitch: ' + Math.round(rawDt * 1000) + ' ms between frames (physics time capped)');
+  let dt = Math.min(rawDt, 0.1); last = now;
+  const avs = animViewScale(dt);   // the animation viewer's time scale (src/animview.js); 1 when it is closed
+  // follow cam: hold Q/E to orbit
+  if (camMode === 'follow') camYaw += ((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0)) * 2.2 * dt;
+  handleKeysOnce();
+  const h = 1 / P.hz;
+  let n = 0, a;
+  if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
+  else {
+    gameMenu.tick();   // the main menu's background bot game starts and stops here (src/menu.js)
+    controlFrame(netPad(bugPad(gameMenu.filter(input.sample()))), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
+    acc += gameMenu.paused || statsView.open || lobbyPaused() || netCounting() ? 0 : dt * P.timeScale * avs * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
+    const nMax = 10 * (watch.on ? watch.speed : 1);
+    while (acc >= h && n < nMax) {
+      stepOnce(h);
+      acc -= h; n++;
+    }
+    bugStepsEnd();
+    if (n === nMax) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
+    a = acc / h;
+    netHostTick(dt);
+    watchFrame(now);
+  }
+  steps += n;
+  netPauseUi();
+
+  // render interpolated state
+  const animDt = gameMenu.paused ? 0 : dt * avs;
+  bugRenderArgs(a, animDt);                                   // the bug log keeps what the poses were drawn with (src/buglog.js)
+  const { bp, pp } = renderState(a, animDt);
   ring.position.set(pp.x, 0.006, pp.z);
   {
     let hp = playerHandPos(pp, player.rotation.y, bp);

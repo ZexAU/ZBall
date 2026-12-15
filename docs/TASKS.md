@@ -435,6 +435,41 @@ Results: -
 Verdict: -
 CJ's game: -
 
+## T14: A complete, replayable bug log
+Label: Backlog (tooling, high value)        Status: started        Owner: builder thread        Opened: 15 Dec 2026
+Issue: #278
+Why: CJ, 15 Dec: "ideally the log catches everything important, player positions, ball position, speed telemetry, game state etcetc. logs are designed i hope to be read once then deleted, so it should be as cohesive as possible." The current log missed Circle presses, so the pivot bug could not be diagnosed (PR 244).
+Spec:
+- A rolling buffer of the last 120 s at the sim tick, exported as one compressed, self-describing file, with a version, schema and units in its header.
+- The header has game version/commit, mode, rules, settings, every player's build, ratings and bot profile, the seed, and a starting snapshot so the window can be replayed.
+- Per tick: raw input for every human (all buttons and stick axes), every player's position, velocity, facing, state-machine state, pivot foot, foot contacts and ball ownership, the ball's position, velocity, spin and state (live, caught, dead, in flight), and the clock, shot clock, score and possession.
+- Events: catch, dribble start and end, pick-up, pass, shot (with release parameters), block, steal, foul, violation, rebound, plus CJ's mark (N or L3+R3) with a note.
+- At the top, a short auto-summary: what happened in the window and any anomalies (a player not moving while input is held, a foot sliding, an input with no effect).
+- `tools/buglog.js` reads it and can (a) print a timeline, (b) replay the window in the headless sim from the snapshot plus inputs, and (c) write a contact sheet for any time range.
+- Must not change gameplay, and must not cost noticeable frame time (measure it).
+- Keep the existing shortcuts exactly as they are: N to mark, Shift+N to export and save, L3+R3 on the pad, and the pause menu's Export bug log row (coordinator, 15 Dec).
+Pass lines:
+1. Export, then replay in the headless sim, reproduces player and ball positions within 1 cm over the full 120 s for three recorded test games (1v1, 2v2, online guest).
+2. Every item in the Spec appears in the schema, with units.
+3. The anomaly summary flags a planted test case: stick held for 1 s with no movement.
+4. Frame time cost under 0.5 ms per frame, and file size reported.
+5. `npm run check` passes.
+6. A fresh separate checker writes Done or Not done per line. Merge on all Done, then republish the play link.
+7. A test that N marks and Shift+N writes the new file (coordinator, 15 Dec).
+Results (builder, 15 Dec; numbers from `npm run check:buglog`, three games of 130 s played for real in headless Chromium with keys, bots and a second tab):
+1. 1v1 vs bot: 129.8 s, 15,576 steps, 580 KB gzipped; replay 0.050 cm largest difference (the file keeps 1 mm), rms 0.030 cm, 271/271 events. 2v2 with bots: 128.4 s, 652 KB, 0.050 cm, 253/253 events. Online host: 0.050 cm, 79/79 events (the test page ran slowly, so 120 s of real time held 39 s of game); online guest: 261 KB, its 751 rows in the window match the host's replay within 0.055 cm. Replay runs in headless Chromium by default: the headless Node sim rounds Math.sin/exp differently from Chrome and a 1v1 file drifted by 48 cm at 73 s there (a velocity of 1e-8 against the stick took another branch), so `--node` is kept only as a fast, approximate option (docs/bug-log.md).
+2. The test checks every Spec item against the schema (columns with unit and step); the header carries commit (Pages build only), mode, rules, all settings, builds, ratings, bot profile, seed, randomness, net.
+3. A planted fault (speeds 0, stick held 2 s) is flagged as `no_move` with its cause.
+4. Recorder 0.10 to 0.16 ms per frame (worst frame 8 to 22 ms = one 4 to 6 ms checkpoint every 10 s); sizes above.
+5. `npm run check` passes (regression baseline unchanged: the recorder is off in the headless sim). `npm run sim:test` passes. `npm run check:online` fails in this cloud container on untouched main as well (the friend's tab is unfocused here), so it is not a result of this change; `check:buglog` runs its own host + guest game.
+7. The test presses N and Shift+N and reads the saved `.json.gz` (mark present), exports through the pause-menu row and with a fake pad L3+R3.
+Root cause or workaround: a new recorder plus a state checkpoint and replay, not a workaround for a game bug. Known limits: a menu, tuning or script change between frames starts a new checkpoint instead of being replayed; mouse drags are not replayed; a new top-level game variable needs `node tools/gen-bugroots.js` (checked by `npm run check`).
+Separate checker (fresh context, 15 Dec): 3 Done, 4 Done, 5 Done, 7 Done; 1 Not done (the online host file held 39 s of game, not 120 s, because the test page ran slowly: the window is 120 s of real time; and one of two quick runs had an online replay 52 cm off at tick 1106); 2 Not done (no per-player foot-contact columns: only `air` and the ball handler's pivot foot with its position; the drawn feet exist only in the render phase). It also found `shot_result` always "missed" (fixed: it read the stats record as an array) and a noisy anomaly list (fixed: rules resets are counted, not listed).
+Builder after the check: 6 online-only quick runs in a row passed (host 0.050 cm, guest 0.055 cm); the one-off 52 cm failure was not reproduced and is not explained. Foot contacts and a full-120 s online game are still open.
+Second round (builder, 15 Dec, after the coordinator's two fixes): (a) the window is now 120 s of game time (steps), not wall clock: the final 130 s online run holds 131.1 s of game on the host and 131.1 s in the guest file. (b) Per-player foot columns for both feet (`fLx fLy fLz fLc fLs`, `fRx ...`: world ankle position, planted flag, metres slid since planted) are read from the pose the renderer draws (`S.feetW` in src/anim.js); replay re-runs the frame's drawing (`renderState`, `stepOnce` in src/loop.js, with the recorded blend and pose time) in Chromium. Final 130 s runs: 1v1, 2v2, online host replay 0.050 cm and the feet 0.050 cm, slip 0.050 cm, planted flags 0 differing of 62,000 to 126,000; guest rows vs host replay 0.055 cm. Slip per planted foot in a 2v2 game (classic gait): standing 26 cm median, walk 52, jog 71, sprint 43 cm (these are the 36 to 69 cm per step the coordinator quotes; the foot-slide investigation's own file is not in the repo, so I compared to the number given, not to its data). File size grew to 0.9 to 1.4 MB gzipped for 130 s. Recorder 0.14 to 0.16 ms a frame. (c) 12 more online replays (30 s each, host + guest): 11 completed and every one was 0.050 cm host, 0.055 cm guest; the 52 cm outlier from one early quick run did not recur and stays unexplained (about 20 online replays since, none off). `npm run check` passes, baseline unchanged. Checker's other findings fixed (shot_result made flag, resets counted not listed).
+Verdict (separate checker, fresh context, 15 Dec, HEAD 4852583): 1 Done (1v1 0.050 cm, 2v2 0.050 cm, host 0.050 cm over 131.1 s, guest vs host 0.055 cm over 131.1 s; 12 more online runs all 0.050 and 0.055 cm). 2 Done (feet columns present with units; drawn feet match replay 0.050 cm, planted flags 0 differing; slip is 0 off the floor). 3 Done. 4 Done (0.12 to 0.14 ms a frame; 0.4 to 1.4 MB). 5 Done. 7 Done. Notes: replay needs Chromium (falls back to the Node sim, which drifts, and says so); header windowSecs says 120 while files hold up to 131 s.
+CJ's game: -
+
 ## T26: Source the speed a running dunk keeps through the plant
 Label: Backlog        Status: draft        Owner: CJ's dunk thread        Opened: 15 Dec 2026
 Why: T13 line 3 Not done (checker, 15 Dec): the air speed is 1 - `finGatherBrake` (0.3, authored); no file in `data/reference/` gives the share with a source id, and the game's air speeds (4.1 to 4.9 m/s) sit above the cited 3.7 to 3.9 m/s of frontiers2025. The `dunk-approach.json` note and the `finGatherBrake` comment disagree.

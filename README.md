@@ -197,7 +197,7 @@ src/
   mouse.js        mouse test tools
   panel.js        tuning panel: one slider per feel value
   fx.js           presentation only: synthesized sound, callouts, camera shake, the arena dressing and arcade scoreboard
-  buglog.js       the bug log: an always-on record of the last 60 s (every player's role, stance, speed, heights, inputs), marks and Export bug log (docs/bug-log.md)
+  buglog.js       the bug log: an always-on, replayable record of the last 120 s (every input, player and ball state, events, anomaly summary), marks and Export bug log (docs/bug-log.md)
   live.js         the live stats panel while a game runs: box score, shot quality, what the bot is thinking, graphs (docs/stats.md)
   menurules.js    the menu's slot model (Blue 1, Blue 2, Red 1, Red 2) and the validity table of which options exist where (docs/menu-spec.md); pure data, also read by `npm run check:menu`
   menuplay.js     the Play hub, the 1v1 / 2v2 choice and the side-select screen (also Watch Bots)

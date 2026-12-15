@@ -1,89 +1,60 @@
-# The bug log: read a glitch instead of guessing at it
+# The bug log: replay a glitch instead of guessing at it
 
-The game records itself all the time (`src/buglog.js`). When something looks wrong, CJ marks the moment and exports
-a file; a thread reads the file and sees what every player was doing. **A thread chasing a glitch it cannot
-reproduce asks CJ for a bug log first, and does not ship a guessed fix without one.**
+The game records itself all the time (`src/buglog.js`, `bugstate.js`, `bugsummary.js`). When something looks wrong, CJ
+marks the moment and exports **one file**; a thread reads it, sees every player's position, speed and input, and can
+**replay the same 120 s in the headless sim** and get the same game. **A thread chasing a glitch it cannot
+reproduce asks CJ for a bug log first, and does not ship a guessed fix without one.** (Task T14, issue #278.)
 
-## For CJ: two steps
+## For CJ: two steps (unchanged)
 
 1. **Mark it** the instant it happens: **touchpad click**, or **both sticks clicked in** (L3 + R3). On the keyboard,
    **N**. A toast says "Marked for the bug log". Keep playing. Online, a mark on either screen marks both.
-2. **Export it** whenever you like: game menu, **Tools**, **Export bug log**. A guest has no game menu, so the same button is
-   also in the online panel (Play online, bottom middle) and the session log (L). **Shift+N** works everywhere.
-   The browser saves `zball-buglog-DATE-TIME.json.gz` (`.json` on the claude.ai play link). Drop that file in the chat and say what you saw.
+2. **Export it** whenever you like: game menu, **Tools**, **Export bug log**, the online panel (Play online) or the
+   session log (L). **Shift+N** works everywhere. The browser saves `zball-buglog-DATE-TIME.json.gz` (plain `.json` on the
+   claude.ai play link). Drop the file in the chat and say what you saw.
 
-Online, a file from **both** of you is best, and the guest's matters most for things only the guest sees.
-
-Marking is optional: the file always holds the last 60 s. A mark keeps its moment (25 s before, 5 s after) however
-long you play on, for the last four marks. Nothing is recorded while the game is paused in a menu. On the claude.ai
-play link the file is plain `.json` and claude.ai asks you to confirm the save.
+Online, a file from **both** of you is best. Marking is optional: the file always holds the last 120 s of **game time** (physics steps), however slow the computer ran.
 
 ## For a thread: reading a file
 
 ```
-node tools/buglog.js FILE                 summary, then the first marked moment (the last 8 s if there is no mark)
-node tools/buglog.js FILE --part 2        another part
-node tools/buglog.js FILE --host          a guest's file: the tables from the host's rows
-node tools/buglog.js FILE --before 12 --after 3 --hz 20 --players a1,h2 --cols role,stance,speed,cap,crouch
+node tools/buglog.js FILE                          summary: who played, what happened, the anomalies (what to look at)
+node tools/buglog.js FILE --timeline [--from S --to S --types shot,foul --log]   every event in order (S = game seconds)
+node tools/buglog.js FILE --table --from S --to S [--hz 10 --players h1,a1 --cols x,z,vx,vz,state,ix,iy,btn]
+node tools/buglog.js FILE --replay [--tol 0.01]    play the window again in the headless sim and compare with the file
+node tools/buglog.js FILE --sheet --from S --to S --out sheet.png [--panels 12]   contact sheet (top-down court)
+node tools/buglog.js GUESTFILE --vs HOSTFILE       a guest's rows against the host's replay
 ```
 
-Uploads land in `/mnt/project-files/uploads/hearth/` without an extension; the tool reads gzipped or plain JSON by
-content. It prints who was playing what, the events and session log lines around the mark, a table per player, and
-**CHECKS**: a model drawn at a height that is not its build's, a player moving faster than their cap, and (guest
-files) where the guest's copy of the game disagrees with the host's.
+Uploads land in `/mnt/project-files/uploads/hearth/` without an extension; the tool reads gzipped or plain JSON by content.
+Start from the marks and CJ's words, find the player and column that is wrong, then the event just before it went wrong.
+The summary's anomalies each carry a "why" when the cause is obvious (dead ball, pivot rules, boundary); the ones without
+one are the ones to look at.
 
-Start from the mark and CJ's words, find the player and the column that is wrong, then find the event just before it
-went wrong (a role change, a change of possession, a settings line). That event names the code path.
+### What is in the file (`zballBugLog: 2`)
 
-### What is in the file
+- `header`: commit (known only on the GitHub Pages build), page, mode, rules, `settings` (all of `P`), `seed`,
+  `randomness`, `net`, and per player (`h1`, `a1`, `h2`, `a2`) the build, ratings, bot profile and IQ.
+- `schema`: every column with its **unit** and its quantum (`step`). `ticks`: the per-physics-step table (columnar, delta
+  coded, so it gzips well): for each player position, velocity, yaw, role, controller, state, in-air, the raw stick,
+  sprint, protect, button bits and right stick, **both drawn feet** (`fLx/fLy/fLz` and `fRx/fRy/fRz`: world position of the ankle the renderer draws, `fLc/fRc` planted flag, `fLs/fRs` metres slid since the foot was planted: with the classic gait a planted foot slides 40 to 70 cm per step by design); the ball position, velocity, spin and state (live, caught, dead,
+  held, flight, loose); owner, hold, pivot foot and its position; sim time, shot clock, game clock, score, possession, phase.
+- `events`: `[tick, t, type, who, data]` for catch, dribble start/end, pass, release and shot (release parameters),
+  shot_result, block, steal, foul, violation, turnover, possession, rebound counts, button presses, marks, session log lines.
+- `frames`: one per rendered frame: the pad as the game read it, the friend's pad, the random draws, the clock and the
+  camera. `checkpoints`: a full copy of the game state every 10 s and after anything outside the frames changed it
+  (a menu or tuning change, a mouse drag, a script). `summary`: the readable report. `cost`: what recording cost.
+- A **guest's** file has no simulation: its rows are the host's rows as they arrived, its frames are the guest's own pad.
 
-- `segments`: one part per marked moment (`mark 1`...), then `last 60 s`. Each has `rows`, `events`, `log` (session
-  log lines in that span), `marks`, and on a guest `hostRows`.
-- `rows`: about 60 a second, each an array in the order of `cols`. `t` is the session log's clock (seconds), so rows,
-  events and log lines line up. `sim` is game time; it stands still while paused.
-- `hostRows` (guest only): the host's newest row as it arrived with each snapshot (30 a second), with the arrival
-  time `rxT` in front (`hostRowCols`). The host's game is the real one, so this is the truth; `rows` is what the
-  guest's screen had. A difference between the two is a syncing bug.
-- `events`: `change` (a word column or a height changed, `a1.role: dfn → att`), `settings` (which tuning values
-  changed; they also change with each possession, when the new matchup's ratings are loaded into `P`), `net` (the
-  guest got settings from the host; snapshots stopped or came back), `mark`.
-- `players` (with each one's `kit`, their own ratings), `settings` (all of `P` at export), `net`, `game`.
+### Replay, and its limits
 
-### Columns
-
-Global:
-
-| Column | Meaning |
-|---|---|
-| `t`, `sim`, `frameMs`, `steps` | log clock, game clock, time since the last frame, physics steps that frame |
-| `poss`, `ball`, `phase` | team with the ball (`roles.pl`), the handler's hold on it (`free`, `held`, `dribble`, `mate`), rules phase |
-| `ballX/Y/Z`, `ballSpeed` | the ball (speed is blank on a guest) |
-| `netRole`, `netMode`, `netHandler` | `off`, `host`, `guest`; `team` or `versus`; who is on the player body in 1v1 team play |
-| `snapN`, `snapAgeMs`, `rttMs` | snapshot number (sent on the host, last received on the guest), its age on the guest, round trip |
-| `padX`, `padY`, `padL2`, `padR2`, `padRsX`, `padRsY`, `padBtn` | this screen's own pad as read that frame; `padBtn` bits are in `padBtnBits` (jump, pass, shoot, lob, bounce, dribble = Circle); a press between two rows is kept for the next row |
-| `hCaught`, `hDead`, `hPivot` | the ball handler's hold: a caught ball (Circle starts a dribble), a dead one (picked-up dribble, no dribbling again), and the pivot foot (-1 left, 1 right, 0 both feet down, empty none) |
-
-Per player, prefixed `h1.` (home 1, the host or solo player), `a1.` (away 1), `h2.` (home 2, the teammate), `a2.`:
-
-| Column | Meaning |
-|---|---|
-| `on` | on the floor |
-| `role` | `att` on the ball, `dfn` guarding it, `off` off the ball, `help` guarding the off-ball player |
-| `ctrl` | `pad` (this screen), `remote` (the online friend), `bot`, `ai`. A guest does not know the others' controllers: use `hostRows` |
-| `x`, `y`, `z`, `yaw` | body position and facing |
-| `speed`, `cap` | speed in the role's state, and the top speed that step allowed (blank off the ball) |
-| `stance`, `l2` | `jog`, `sprint`, `square`, `defend`, `protect` on the ball; `square` or `open` guarding it; `stance` or `open` helping. `l2`: the L2 stance is in effect |
-| `crouch` | how deep the drawn body sits, 0 upright to 1 (`src/anim.js`) |
-| `air` | off the ground |
-| `kitH` | the height they are meant to be drawn at in this role |
-| `offH`, `defH` | the height in their own attacking and defending ratings (blank until first saved) |
-| `capsuleH`, `drawnH`, `meshScale` | the capsule the ball hits, the skeleton as last drawn, the capsule mesh's stretch |
-| `inX`, `inY`, `inL2`, `inR2` | the input driving them (blank: the built-in AI, or not known on this screen) |
-
-### Adding to it
-
-A new column goes in `BUG_G` or `BUG_P` in `src/buglog.js` and is written in `bugSample` or `bugPlayer` in the same
-order; add its name to `BUG_STR` if it holds a word, or `BUG_WATCH` if a change should be an event. The recorder
-only reads the game: no `Math.random`, no `log` from the frame, nothing called from the physics step. A value that
-only exists inside a step is stashed on its state object there (`pl.cap`, `def.cap`). `npm run check:buglog` plays
-2v2 online in two tabs, marks, exports on both and reads the files back.
+`--replay` restores the oldest checkpoint into a fresh copy of the game and re-runs every frame (`controlFrame`,
+`stepPhysics`) with the recorded pads and random draws; it passes when every player and the ball stay within 1 cm
+(the file keeps 1 mm). **It runs in headless Chromium by default** (`--node` uses the headless sim instead, which is
+faster but not the same numbers: Chrome and Node round `Math.sin`, `exp` and friends differently in the last bit, and a
+knife-edge in the game, such as a velocity of 1e-8 against the stick, can send a Node replay another way after a minute
+or so; a 1v1 file did exactly that at 73 s). The file records its `userAgent`; the same Chromium replays it bit for bit. Checks run in `npm run check:buglog` (1v1, 2v2, online host and guest; planted fault; N and Shift+N).
+The feet come from the pose code (`src/anim.js`, `S.feetW`), which runs only where things are drawn, so replay re-runs the frame's drawing (`renderState` in `src/loop.js`, with the recorded blend and pose time) in Chromium; the Node replay has no feet. Limits: a change made outside the frames starts a new checkpoint rather than being replayed; mouse drags are not
+replayed (their end starts a checkpoint); the headless sim has no rendering. **When you add a new top-level
+variable or object to the game, run `node tools/gen-bugroots.js`** (it lists what a checkpoint copies; `--check` is part
+of `npm run check`). The recorder is off in the headless sim, so sims and the regression baseline are untouched.
