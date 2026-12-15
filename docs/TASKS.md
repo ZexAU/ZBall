@@ -111,7 +111,14 @@ Results (builder):
 5. Catch side = -0.64 x dribbleSide x body scale (`CROSS_CATCH_SIDE`, `src/stance.js`). Live: dribbleSide 0.42/0.30 at 1.9 m -> 0.269/0.192 m; 2.15 m -> 0.304/0.217 m; check fails if off by >1 cm.
 6. Baseline movement: plain slide/backpedal scenes (`tools/regression.js` ~72-79) push the stick across the body, `autoMoves` (`src/stance.js`) calls `requestMove('cross')`, so they contain real crossovers using `MOVES.cross` anchors; the baseline log shows `MOVE crossover` lines. Not a hidden change to dribbling.
 7. Hand-phase pin kept (`src/handling.js`, `hp.x = bp.x; hp.z = bp.z`): removing it was tried and the palm snaps 14-21 cm at contact (the ball is still travelling from the catch anchor to the dribble anchor). Justified by the existing reference `dribble-control.json` handBallGap 0..0.002 m for the whole touch (source COACH, derived, not measured): palm is on the ball while it is touched. Root cause fix for the lag (one marker for two hands, catch point outside arm cap, world-space glide); the pin is a statement of contact, not a patch of the gap, but its evidence is the derived COACH number only.
-Verdict (checker): -
+Verdict (checker, fresh context, head ea98069):
+1. Not done: dribble-scale-check is not identical to main; main's own check run on this branch FAILS (marker still jumps at the hand change: 1.75 m guard 35.7 m/s, cut 19.9, 2.25 m guard 46.3). Per-arm palm metric is fair but not a superset.
+2. Done (reacts to ball margin and torso radius; 60 of 60 deepest hit 0).
+3. Done (max step 1-6 cm, call frame 0-4 cm, limit 7 cm; limit from one subject).
+4. Not done: contactMax 0.08 is builder-set; no second source.
+5. Done (catch side 0.270/0.306 at 0.42, 0.193/0.218 at 0.30; caveat: reads the target, not the drawn palm).
+6. Done for plain-dribble scenes (anchors alone reproduce the baseline move). Correction: the baseline log has "auto: crossover" scene tags, not MOVE lines; 2266 lines moved by cascade.
+7. Not done: the hand-phase pin hides a 14-21 cm snap because the ball still travels from the catch anchor to the dribble anchor; that is a workaround, reference is derived COACH only. The recvHand/glide change is a real root-cause fix.
 CJ's game: -
 
 ## T2: Tuning-extreme and odd-position rule bugs sweep
