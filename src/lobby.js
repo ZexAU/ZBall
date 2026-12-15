@@ -126,9 +126,17 @@ document.body.appendChild(lobbyEl);
     '#lobby button.b{font:700 20px "Barlow Condensed",system-ui,sans-serif;color:#0f1d1f;background:#ffb27f;border:0;border-radius:6px;padding:8px 16px;min-height:42px;cursor:pointer}#lobby button.b.go{background:#ffd23f}#lobby button.b.q{background:#2b4a4c;color:#f3efe6}#lobby button.b:disabled{opacity:.45;cursor:default}' +
     '#lobby footer{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;margin-top:6px;border-top:1px solid rgba(255,255,255,.12)}#lobby .st{min-height:1.3em;margin:8px 2px 0;font-size:15px;color:#c9d6d3}' +
     '#lobby input{font:700 20px "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;width:120px;padding:6px 8px;border-radius:5px;border:1px solid #2b4a4c;background:#0a1416;color:#f3efe6}' +
+    '#lobby .padsel{outline:3px solid #ffd23f;outline-offset:2px}' +
     '@media(max-width:520px){#lobby .teams{grid-template-columns:1fr}}';
   document.head.appendChild(css);
 }
+// The pad drives the lobby screen: d-pad or stick to a seat or button, Cross presses it, Circle goes back (src/menu.js padOverlay).
+const lobbyPad = padOverlay(lobbyEl, '.seat.can, .seat .x, button.b, input', () => {
+  if (LV.mode === 'browse') lobbyBack();
+  else if (net.role === 'host' && LB && LB.state === 'playing') { LV.show = false; lobbyRender(); }
+});
+const lobbyPadActive = () => LV.show;
+const lobbyPadPoll = () => lobbyPad.poll(LV.show);
 const lobbyQ = s => lobbyEl.querySelector(s);
 const lobbyMk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const lobbyBtn = (text, cls, fn) => { const b = lobbyMk('button', 'b ' + (cls || ''), text); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };

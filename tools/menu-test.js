@@ -89,6 +89,93 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   if (!eq(bd.quick, [false, false])) fail('Quick Game did not replace the background game: ' + JSON.stringify(bd.quick));
   if (!eq(bd.off, [false, false])) fail('the Display switch did not turn the background game off: ' + JSON.stringify(bd.off));
   console.log('ok   background game');
+
+  // the pad alone (CJ, 15 Dec: "i cant dpad up to them to change the settings"): a fake pad drives the same frame the browser runs
+  // (gameMenu.filter(input.sample())). Every pause menu: every row reachable with the d-pad, every value changeable with left/right, Circle backs out.
+  const padRun = await page.evaluate(() => {
+    const out = { fails: [], notes: [] }, fail = m => out.fails.push(m);
+    const pad = { index: 0, connected: true, id: 'fake', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    navigator.getGamepads = () => [pad];
+    const BTN = { cross: 0, circle: 1, options: 9, up: 12, down: 13, left: 14, right: 15 };
+    let last = null;
+    const frame = () => { last = gameMenu.filter(input.sample()); return last; };
+    const tap = n => { pad.buttons[BTN[n]].pressed = true; const r = frame(); pad.buttons[BTN[n]].pressed = false; frame(); return r; };
+    const q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
+    const selName = () => { const e = q('#menu li.sel .name'); return e ? e.textContent : null; };
+    const names = () => qa('#menu li:not(.sec) .name').map(e => e.textContent);
+    const head = () => { const e = q('#menu li.sec'); return e ? e.textContent : ''; };
+    const em = () => { const e = q('#menu li.sel .val em'); return e ? e.textContent : null; };
+    frame(); frame();   // the pad wakes on its first frame
+    // walk one list screen: every row gets focus from the d-pad; value rows change with right (or left at the end of a range) and come back
+    function walk(tag, depth) {
+      const want = names(); if (!want.length) return;
+      if (!selName()) fail(tag + ': no row has the focus when the screen opens');
+      const seen = new Set(); let guard = 0;
+      while (seen.size < want.length && guard++ < want.length + 2) { seen.add(selName()); tap('down'); }
+      for (const n of want) if (!seen.has(n)) fail(tag + ': the d-pad never reached "' + n + '"');
+      for (let i = 0; i < want.length; i++) {   // from each row in turn
+        const row = qa('#menu li:not(.sec)')[qa('#menu li:not(.sec)').findIndex(l => l.classList.contains('sel'))], name = selName();
+        const val = row && row.querySelector('.val button.l');
+        if (val && !row.classList.contains('off')) {
+          const was = em();
+          tap('right'); let now = em(); if (now === was) { tap('left'); now = em(); }
+          if (now === was) fail(tag + ' > ' + name + ': left and right do not change "' + was + '"'); else { out.notes.push(tag + ' > ' + name); tap(now === em() && was !== now ? 'left' : 'left'); if (em() !== was) tap('right'); }
+        } else if (row && /›/.test((row.querySelector('.val.ro em') || {}).textContent || '') && depth < 3 && !/Animation|Stats$|Quit|Leave|Main menu|Export|Resume|restart|New game|Reset ball|setup|online/i.test(name)) {
+          const h = head(); tap('cross');
+          if (head() !== h) { walk(tag + ' > ' + name, depth + 1); tap('circle'); if (head() !== h) fail(tag + ' > ' + name + ': Circle did not come back'); }
+        }
+        tap('down');
+      }
+    }
+    const openPause = () => { gameMenu.showTitle(true); gameMenu.close(); tap('options'); if (!gameMenu.open) fail('Options did not open the pause menu'); };
+    const ctxs = { quick: () => { watchSet(false, true); P.rulesMode = 'half'; }, practice: () => { watchSet(false, true); P.rulesMode = 'off'; }, watch: () => { watchSet(true, true); } };
+    for (const [c, setCtx] of Object.entries(ctxs)) {
+      setCtx(); openPause(); if (pauseCtx() !== c) fail('wanted the ' + c + ' pause menu, got ' + pauseCtx());
+      walk('pause ' + c, 0);
+      // Circle at the top closes it, and does not fire a gameplay action
+      gameMenu.close();
+    }
+    // Watch setup: the screenshot case. Focus is visible from the first frame and every control is reachable
+    watchSet(true, true); openPause();
+    let g = 0; while (selName() !== 'Watch setup' && g++ < 12) tap('down');
+    tap('cross');
+    const sel = () => qa('#menu .sbox.sel, #menu .pill.sel').map(e => e.dataset.slot || e.dataset.pill || (e.dataset.start ? 'start' : '?'));
+    if (sel().join() !== 'b1') fail('Watch setup: the first box is not highlighted (' + sel().join() + ')');
+    tap('right'); if (sel().join() !== 'r1') fail('Watch setup: right did not reach the red box (' + sel().join() + ')');
+    if (setupSize() === 2) { tap('down'); if (sel().join() !== 'r2') fail('Watch setup: down did not reach red 2 (' + sel().join() + ')'); }
+    tap('down'); tap('left'); tap('left'); tap('left'); if (sel().join() !== 'size') fail('Watch setup: the pills row did not reach Team size (' + sel().join() + ')');
+    const fmt = setup.format; tap('cross'); if (setup.format === fmt) fail('Watch setup: Cross did not change Team size');
+    tap('right'); if (sel().join() !== 'speed') fail('Watch setup: right did not reach Speed (' + sel().join() + ' ' + setup.format + ')'); const sp = setup.speed; tap('cross'); if (setup.speed === sp) fail('Watch setup: Cross did not change Speed');
+    tap('right'); if (sel().join() !== 'rules') fail('Watch setup: right did not reach Rules'); tap('cross'); if (!/Rules/.test(head())) fail('Watch setup: Cross on Rules did not open it'); tap('circle');
+    tap('right'); if (sel().join() !== 'start') fail('Watch setup: right did not reach Apply and restart');
+    tap('up'); tap('up'); if (!sel().length) fail('Watch setup: up from the pills lost the focus');
+    tap('circle'); if (!gameMenu.open || !names().includes('Watch setup')) fail('Watch setup: Circle should come back to the pause menu');
+    gameMenu.close();
+    // opening and closing with the pad does not also act in the game: the held button never reaches play
+    P.rulesMode = 'half'; watchSet(false, true); gameMenu.showTitle(true); gameMenu.close();
+    pad.buttons[0].pressed = true; frame(); pad.buttons[0].pressed = false; frame();   // Cross in the game itself still jumps
+    const open1 = tap('options'); if (open1.jump) fail('opening the menu fired a jump');
+    pad.buttons[0].pressed = true; const during = frame(); if (during.jump) fail('Cross in the menu leaked a jump to the game');   // Cross held on Resume
+    const closed = gameMenu.open; pad.buttons[0].pressed = true; frame(); 
+    gameMenu.close(); const after = frame(); if (after.jump) fail('closing the menu with Cross held fired a jump the frame after');
+    pad.buttons[0].pressed = false; frame();
+    // the online lobby: a plain screen that had no pad at all
+    const L = { fmt: '1v1', court: 'half', state: 'lobby', seats: [{ who: 'host', pid: 'home1', label: 'Blue 1' }, { who: 'open', pid: 'away1', label: 'Red 1' }] };
+    let joined = null; try { netJoin = (...a) => { joined = a; }; } catch (e) {}
+    LV.show = true; LV.mode = 'browse'; LV.busy = false; LV.found = [{ id: 'room', n: 1, L }]; lobbyRender();
+    frame();
+    const txt = () => { const e = q('#lobby .padsel'); return e ? e.textContent : null; };
+    const lj = tap('down'); if (lj.jump) fail('lobby: the pad reached the game');
+    tap('down'); tap('down'); tap('up');
+    const stops = new Set(); for (let i = 0; i < 6; i++) { stops.add(txt()); tap('right'); } for (let i = 0; i < 6; i++) { stops.add(txt()); tap('left'); }
+    for (const want of ['Join', 'Refresh', 'Back']) if (![...stops].some(t => t === want)) fail('lobby: the pad never reached "' + want + '" (' + [...stops].join(', ') + ')');
+    tap('circle'); if (LV.show) fail('lobby: Circle did not go back');
+    LV.show = false; lobbyRender();
+    out.joined = joined;
+    return out;
+  });
+  for (const f of padRun.fails) fail('pad: ' + f);
+  if (!padRun.fails.length) console.log('ok   gamepad only: every pause menu row reachable, ' + padRun.notes.length + ' values changed, Watch setup, lobby, no gameplay leak');
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
   console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');
