@@ -777,6 +777,16 @@ Checks: regression same as baseline (browser and headless); `check:pose` passes 
 0.3 to 0.4, jog 180 2.0 / 6.4, sprint cut 90 5.2 / 67, layup gathers 0.4 to 1.2, sprint layup gather 69.5, dunk gathers 59.3, watched
 1v1 1.5 / 44, 2v2 1.4 / 18. Open: sprinting and the sprint gathers (the new foot is shorter to the ball, so the roll at push-off buys less
 reach and the hips' reach rule drags the planted foot); the sprint gathers had regressed already with the clock fix (0.3 -> 41 cm).
+Results, step 5a, the hips (16 Dec): the sandbox's pelvis layer on the planted gait (`anim.js`, `animSO`, `animSlipY`): standing height from
+the body's proportions, lower running and at a sprint; walking vaults over the stance leg, running is a spring-mass bounce timed from each
+touchdown; sway toward the stance foot; a spring on the height. Found and fixed on the way (root causes): (1) the hips' reach rule pulled
+the hips down to reach a swinging foot trailing behind after toe-off (25 cm dips in a walk, and the cause of the sprint skate: the stance
+leg lost its reach); now a foot on the floor, or a swinging foot reaching forward late in its swing, holds the hips; a trailing foot comes in.
+(2) a swing started from the foot's flat position, not from where it was drawn rolled onto its ball (a 10 cm toe jump at lift-off).
+(3) a walking foot's toes skimmed the floor at lift-off; the toes now clear it. Footskate, median / p90 cm: walk 0.3 / 0.4, jog 0.4 / 0.4,
+sprint 0.3 / 0.5, starts 0.0, stops 0.3 to 0.4, cuts 0.3 to 0.4, layup and dunk gathers 0.3 to 0.4 (dunk-angle p90 13.8), guarded slide
+reversals 1.2 / 13.3, watched 1v1 0.3 / 34.3, 2v2 0.4 / 6.8. Hip travel: walk about 4 to 12 cm once going (the first stride after a start
+is still stretched), jog 9.9, sprint 11.3. Step rhythm unchanged (jog 4%, sprint 8%). check:pose passes on both bodies.
 Verdict (checker): -
 CJ's game: -
 
