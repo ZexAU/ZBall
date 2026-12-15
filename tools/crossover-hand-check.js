@@ -4,6 +4,7 @@
 //   hang      the receiving palm below its own shoulder at the push and at the bounce (reference: the arm hangs straight down, -0.51 to -0.54 m on a 1.77 m skeleton)
 //   lead      how long before contact the palm is, and stays, within 10 cm of where it is at contact (reference 50 to 83 ms; fails if earlier than 150 ms)
 //   contact   the first frame the hand has it: palm centre to ball centre (reference 0.15 to 0.18 m) and the palm angle (-90 = on top; reference -58 to -16)
+//   reach     every frame of the run, both arms: the drawn palm and the point the hand is sent to stay within the arm's length (upper + fore + half a hand) of the shoulder
 //   step      the most either drawn palm moves in one frame, from 12 frames before the call to the first frame after the catch (the pose never snaps)
 //   hit       every frame from 12 before the call to the catch: no forearm or hand segment of either arm goes into the ball (more than 3 cm) or the torso capsule
 //             (radius 0.17 m at 1.9 m, data/reference/dribble-control.json minClearance note, less 2 cm), the call frame included

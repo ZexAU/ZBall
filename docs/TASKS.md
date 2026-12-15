@@ -169,7 +169,7 @@ Pass lines:
 3. No other check changed.
 4. A fresh checker writes Done or Not done per line.
 Results (builder): `tools/crossover-hand-check.js` now measures, every frame of each run (about 1 s of normal dribble, the crossover, 1.4 s after; standing and moving; both hands), both arms' shoulder-to-palm distance and the distance from the shoulder to the point the hand is sent to (`ctl.recv.p` and the marker), against `upper + fore + hand/2` from `skelBuild(height, wingspan)`; it fails over 1 mm. 60 of 60: the drawn palm and the target stay 3.8 to 8.0 cm inside the arm's length (never within 3.8 cm of fully straight), at 1.75, 1.95 and 2.15 m. Sensitivity: with the arm made 10 percent shorter the same check fails. No fix to a target was needed. Check code changed only in `tools/crossover-hand-check.js` (this check); `npm run check:crossover` passes.
-Verdict (checker): -
+Verdict (checker, fresh context, head 2f1c114): 1 Done (arm length and shoulder match the IK chain; both arms, drawn palm and targets, every frame; fails with a 10 percent shorter arm and with a target pushed 0.10 m). 2 Done (60 of 60, 3.8 to 8.0 cm inside). 3 Done (diff is the check, TASKS, docs only; no src). 4 Nothing blocks the merge. Caveats: the shoulder is the drawn one after the shrug (up to 0.06 H), so the target test can hide a small excess and the drawn-palm test is nearly tautological; sprint, protect and guard stances are not played by this scenario (jog and stand dribble only).
 CJ's game: -
 
 ## T2: Tuning-extreme and odd-position rule bugs sweep
