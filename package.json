@@ -45,7 +45,9 @@
     "check:dribble": "node tools/dribble-check.js",
     "sheet:dribble": "node tools/dribble-sheet.js",
     "export:dribble": "node tools/dribble-export.js",
-    "check:shotlive": "node tools/mocap/shot-live.js"
+    "check:shotlive": "node tools/mocap/shot-live.js",
+    "check:footskate": "node tools/footskate.js",
+    "sheet:footskate": "node tools/footskate/gather-sheet.js"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

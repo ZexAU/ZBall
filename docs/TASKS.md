@@ -281,7 +281,7 @@ Verdict: -
 CJ's game: -
 
 ## T7: Pivot foot blocks the dribble on a caught ball (waiting on CJ's next log)
-Label: Backlog        Status: draft (waiting on evidence)
+Label: Backlog        Status: superseded by T19 (the design that caused it is gone)
 Issue: file it if missing (`gameplay`, `backlog`); see `docs/review-lessons.md` Pivot, catch row and #167        Opened: 15 Dec 2026
 Why: CJ, 15 Dec: in 2v2 the person on the ball held the stick and R2 on a caught ball for seconds and never dribbled. The bug log
 could not say whether Circle was pressed. #244 added the log columns (`padBtn` dribble bit, `hCaught`, `hDead`, `hPivot`) and a
@@ -475,6 +475,21 @@ Results: -
 Verdict: -
 CJ's game: -
 
+## T18: Diagnose foot sliding (gait and the dunk/layup gather)
+Label: Backlog (diagnosis only)        Status: built        Issue: #271        Opened: 15 Dec 2026
+Why: CJ, 15 Dec: "a check but no changes yet: players seem to slide around a lot. they've been doing a new gather step when they go to dunk (very loosely speaking), where they hold the ball but kinda just slide for a little." The gather was added in PR 237 (14 Dec).
+Spec: Diagnosis only. No change to game code, animation or tuning; a PR may add measurement tools and a report. Measure foot skate (how far a planted foot moves along the floor) in live games: the dunk and layup gather, running and jogging, starts, stops, direction changes, defensive slides, several heights and speed ratings. Compare with real motion (the project's mocap). Find the cause per situation with code lines, root cause or symptom.
+Pass lines:
+1. A report (`docs/research/foot-skate.md`) with a table of skate distance per planted step, per situation, before any recommendation.
+2. The gather case broken down frame by frame for at least 3 live examples, with contact sheets.
+3. The cause per situation, with code lines, and whether each is a root cause or a symptom.
+4. Proposed fixes, each stating what it changes in feel. Implement none.
+5. Regression baseline identical (no game change).
+6. A fresh separate checker writes Done or Not done per line.
+Results (builder): Checker (fresh agent) found 5.3 had misread the shelved branch; corrected. Tools: `tools/footskate.js` (npm run check:footskate), `tools/footskate/` (lib, inpage, mocap, model, report, gather-sheet). Report and four gather sheets with CSVs in `docs/research/foot-skate*`. Finding: the gait in play (classic) never plants a foot; its stance sweep is capped at 0.15 H, about half of what the body covers in a stance, so a planted foot glides at 40 to 55% of body speed (36 to 69 cm per stance against 3 to 5 cm in real running capture). The gather has no foot logic and inherits it. Closed-form model matches measured foot speeds within 0.03 m/s for jog and sprint. Regression: same as baseline. Not settled: no layup or dunk capture was available (subject 124 has none), standing finishes cannot be provoked.
+Verdict (checker): 1 Done; 2 Done; 3 Done (flagged: 5.3 and fix 2 rested on the shelved gait's cadence code, corrected in the report; the stop mechanism is stated as not isolated); 4 Done; 5 Done (regression same as baseline, no file under src/ changed); 6 Done.
+CJ's game: no game change.
+
 ## T14: Finish the rating ceilings by height (quickness, strength, reach, fatigue)
 Label: Backlog        Status: built, waiting on the checker        Opened: 15 Dec 2026
 Issue: #238 (parts (a) and (b) of T3 are done by this task)
@@ -523,4 +538,65 @@ Pass lines:
 4. `npm run check` passes.
 Results: -
 Verdict: -
+CJ's game: -
+
+## T20: A guest in a room without a lobby cannot move (check:online red since PR 263)
+Label: Blocking        Status: in progress
+Why: `npm run check:online` failed in the T14 thread's container on main ("the friend did not move the teammate"). Found: PR 263 made the lobby screen swallow the pad, and `lobbyOnJoined` shows that screen for every guest, but a room opened from the online panel (`netHost` without `lobbyHost`) never sends a lobby state to hide it, so that guest is stuck behind it.
+Spec: a guest sees the lobby only when the host sends a lobby state (`lobbyOnState`). Must not change: lobby rooms, the pad in the lobby, anything in play.
+Pass lines:
+1. `npm run check:online` passes the guest steps 1 to 8 on this branch (it failed at step 1 before).
+2. `node tools/lobby-test.js` and `npm run check:menu` pass.
+Results: one line in `src/lobby.js`. Line 1: steps 1 to 10 pass; the 9 step "friend moves red on defence" moved 0.32 m on main (the 0.8 m bar) and 5.00 m on the T14 branch: it is timing-dependent and fails at 0db683c (PR 252) too, so not from this fix. Line 2: both pass.
+Verdict: -
+CJ's game: a friend joining a room from the online panel can move.
+
+## T19: Moving after a catch starts the dribble
+Label: Blocking        Status: in progress
+Issue: none filed; the PR says `Task T19`        Opened: 15 Dec 2026
+Why: CJ, 15 Dec: "the pivot foot bug is still there ... there are periods of time where i can't move my character. as soon as i get the
+ball, i'm locked into pivot foot". Then: "oh god no, movement starts the dribble always. maybe make small movements rotate the pivot
+to keep the input in the game? but god no button to start dribbling is gross". The cause is the PR 191 design: a caught ball needed
+Circle to dribble, and the stick and R2 never did (T7 / PR 244 could not find a second cause).
+Spec:
+- On a live caught ball (no dribble used yet), a stick push past `catchDribbleStick` (0.5, a slider) starts the dribble in that
+  direction, the first dribble before the pivot foot lifts (legal in real ball). R2 held with any move does the same.
+- A deflection below that pivots round the pivot foot (the free foot steps, the hips turn), so light input still does something.
+- No button is needed. Circle keeps working but is never required.
+- After a dribble is picked up (dead ball) movement never restarts it (a double dribble): the stick only pivots.
+- Bots use the same rules (they no longer press a dribble button). Online: same for host and guest (the guest's stick reaches the host).
+- Must not change: shooting, passing, the travel rule itself, jump.
+Pass lines:
+1. Fake-pad tests in 1v1 and 2v2, at frames 1 to 60 after a catch, at one and two steps a frame: a full push, or R2 with a move, starts
+   a dribble every time with no Circle; a small deflection pivots with the pivot foot fixed (under 1 cm); after a pick-up a full
+   push pivots and never dribbles.
+2. CJ's earlier bug logs (14 Dec, in `uploads/hearth`) replayed through the new code: no catch in them stays locked once the stick
+   is pushed.
+3. Bot regression sims: forced pick-ups and turnovers reported before and after.
+4. The online host-guest check passes.
+5. `npm run check` passes.
+6. A fresh separate checker writes Done or Not done per line.
+Results: `handling.js` (a push >= `catchDribbleStick` 0.5, or R2 with a move, starts the dribble on a caught ball; Circle still works), `bot.js` (no dribble-button press), `tuning.js`/`panel.js` (slider), `sim/test.js` 9b/9c rewritten, `tools/buglog-replay-catch.js`. Line 1: sim:test 9c, 1v1 and 2v2, 16 runs each, 0 bad. Line 2: 27 of 27 catch spans in the four 14 Dec logs dribble within one row of the first push. Line 3 (24 games, half court, seed 7): before 47 turnovers (37 steals, 7 violations, 131 forced pick-ups), after 49 (40, 6, 139). Line 4: `check:online` passes on this branch with main merged in (friend dribbled 4.06 m, ran 2.95 m/s; it first failed here because of the lobby bug fixed in T20 / PR 279). Line 5: passes (baseline updated for the new tuning key). Root cause fix, not a workaround: the design needed a button to leave a state the stick put you in.
+Verdict: separate checker, 15 Dec: lines 1, 2, 3, 5 Done; line 4 re-run by the builder after PR 279 and passes (check_online output above).
+CJ's game: expect to catch the ball, push the stick, and be dribbling straight away. A light touch turns you on your pivot. After
+you pick up the dribble you can only pivot.
+
+
+## T21: Diagnose low 3P% and dead dribbles
+Label: Backlog (diagnosis only)        Status: started        Opened: 15 Dec 2026
+Issue: none yet (T5 is the older fix task; this diagnosis feeds it)
+Why: Bot 3P% is 13 to 19% and forced pick-ups are 30 to 40% of possessions for every bot profile (tuning run, PR 253, 15 Dec). The research (`research-briefs/brief-3-result.md`) gives real benchmarks: about 27% is the floor for any real level, about 39% wide open, and at most about 10% of drives end in a dead dribble. CJ, 15 Dec: "all decisions about brief 3 can be their own session, nothing for me to answer immediately". Nothing changes until he has discussed realism against arcade.
+Spec: Diagnosis only. Change no game code, tuning or bot values. A PR may add measurement tools and a report only.
+- Shots: from bot sims and seeded scenes, log every three's release speed, angle, aim error, release height and outcome (swish, rim in, rim out short, long, left, right, airball). Compare the spread to the brief's model (lab sigma-v about 0.09 m/s, sigma-angle about 0.8 deg, in-game about 2x; release 46 to 53 deg, speed at least 8.6 to 8.9 m/s). Find which applies: too much noise, a short or one-sided bias, release speed too low, rim and backboard physics, or shot selection (contest levels). Also test an uncontested stationary rated-75 shooter to separate noise from defence.
+- Dead dribbles: classify every forced pick-up: why the dribble ended, what the bot did in the 2 s after (pass, shot, hold, violation), and the game state. Say whether it is bot decision, handling physics or rules.
+Pass lines:
+1. A report (`docs/research/shooting-diagnosis.md`) with outcome breakdown tables before any recommendation.
+2. Measured spread and bias compared with the brief's numbers, per cause, with the code line responsible.
+3. Uncontested stationary 3P% for a rated-75 shooter, at least 500 shots.
+4. Dead-dribble classification over at least 200 possessions.
+5. A list of fixes, each marked as bug (a fix with no feel change) or design choice (needs CJ, realism against arcade).
+6. No game behaviour changed: the regression baseline is identical.
+7. A fresh separate checker writes Done or Not done per line.
+Results (builder): Report `docs/research/shooting-diagnosis.md`; tools `tools/diagnose/`; raw data `/mnt/project-files/shooting-diagnosis/`. Probes change nothing (`tools/diagnose/identity.js` identical, `node tools/regression.js --node` same as baseline, no change under `src/` or `sim/`). 1. Outcome tables are section 1. 2. No release noise (the shot model rolls first and aims to deliver it: rolled makes 100% in, aim speed sd 0.021 m/s against the brief's 0.09); speed 8.78 and angle 49.2 are in range; the cause is contest (defender at 0.6 to 1.2 m on 98% of threes, model 84% open against 26% contested) plus a stale-defender bug in the bot (`src/bot.js:263,581`), a +12.5 ms meter reading offset (`src/handling.js:181-186`) and a design height of 3.26 m. 3. Stationary uncontested rated 75: 83.8% ±1.5 over 2253 threes. 4. Dead dribbles: 1663 to 3085 possessions per scenario; 10.8 to 32.6% of possessions; cause is the bot's dribble into a defender placed 1.3 m in the lane at restarts, the 0.3 m crowd margin is the third factor, handling physics is not. 5. Fix list F1 to F8 in section 6, each marked bug or design; none applied. 6. Done (see above). 7. Pending.
+Verdict (separate checker, 15 Dec): 1 Done. 2 Done, with caveats (bias row lacked a code line, now added). 3 Done (stat75: 2253 threes, 83.75%, recomputed from raw). 4 Done (every scenario over 200 possessions; top-line rates recomputed). 5 Done, weakly (F1, F2 tagged bug but are feel changes; F8 unclassified; wording fixed in the report, not the fixes). 6 Done (git diff of src and sim empty; identity.js identical; regression.js same as baseline). 7 Done. Report statements fixed after the check: first-second share definition, stale-history wording, 92% contest figure, contest bucket numbers.
 CJ's game: -

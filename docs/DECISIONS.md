@@ -72,7 +72,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | A dunk is blocked only by contact (the defender's hand meets the ball); both sides have real variables, so walling up no longer always beats a two-hand dunk. [CJ] | CJ, 15 Dec; `docs/dunk-design.md` 4; T18, T19 |
 | R2 + the shot stick is a dunk only if the player could physically dunk in isolation (reach, vertical, speed; defenders never count). If not, it is a layup, or a jump shot from further out. [CJ: "if they could technically dunk, it should attempt it. if it's impossible due to stats/height, it should become a layup attempt, or a regular FG if starting far out enough (this doesn't apply to where a defender would block a dunk ...)"] | CJ, 15 Dec; T22 |
 | The jump shot is driven by CMU motion capture; every deviation from the capture is a listed correction; every primary jump shot uses `P.shootHand`. | `docs/mocap-pipeline.md`; PR 224, 252 |
-| Circle starts a dribble on a caught ball; the stick and R2 alone never do. | `docs/rules.md` catching the ball; `docs/review-lessons.md` Pivot, catch row |
+| Movement starts the dribble always: on a caught ball a stick push (or R2 with a move) starts it, a light touch pivots, no button is ever needed. CJ, 15 Dec: "movement starts the dribble always. maybe make small movements rotate the pivot to keep the input in the game? but god no button to start dribbling is gross". After a pick-up the stick only pivots. | `docs/rules.md` catching the ball; T19 |
 
 ### Ratings and real limits
 
@@ -121,5 +121,6 @@ files in this repo (path, section), PR numbers, or issue numbers.
 |---|---|---|
 | Option B, rating relative to height (physical-limits first recommendation C, CJ's B direction) | Ratings absolute, height caps (Part B) | 14 Dec |
 | Stride gait as a gait option (PR 215) | Classic walk only (Part B) | 14 Dec |
+| Circle starts a dribble on a caught ball; the stick and R2 alone never do (PR 191) | Movement starts the dribble (Part B) | 15 Dec |
 | Watch Bots as a main menu entry | No entry; background game behind the menu (Part B) | 14 Dec |
 | Control, protect and move dribbles lower than the jog dribble | Normal height in every state (Part B) | 14 Dec |
