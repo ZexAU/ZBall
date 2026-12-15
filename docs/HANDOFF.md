@@ -81,8 +81,11 @@ Open PRs with the attribution lines the platform gives you, assigned to and revi
 
 Details, state and next step for each are in the `docs/TASKS.md` index.
 
-1. **T30**: finish the planted gait and new character on `Animation` (checker: lines 1 and 2 Done, 3 partly, 4 Not done; 9% of
-   stances still skate over 30 cm). CJ asked where the new skeleton and run animations were; this is his current focus.
+1. **T30**: the planted gait and the sandbox's character on `Animation` (/test/). As of 16 Dec, 04:10: feet, body, hips, trunk,
+   arms, pelvis roll, knees, head and a turn-rate limit are ported, and CJ's night reports (gallop, arm swing, sideways lean, spin
+   whip) are fixed; planted-foot skate is under 1 cm median everywhere, about 3 to 5 cm at p90 in watched games. Open items and
+   numbers: `docs/TASKS.md` T30 on the `Animation` branch. Push to `Animation`, then dispatch the Pages workflow on `main` so /test/
+   updates (a push to `Animation` alone does not deploy).
 2. **Menus, redone from scratch (T34, issue #290)**: next after T30, as one session. CJ, 16 Dec: "there's no cohesiveness between
    menus and it needs to be redone from scratch". T33 fixed structure only; T34 redesigns every screen to one look (mockups first).
 3. **Shooting realism (T21, Brief 3)**: three questions for CJ (shooting level, scoring pace, contest cost), then fix the "open
