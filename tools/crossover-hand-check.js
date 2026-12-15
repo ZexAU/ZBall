@@ -7,7 +7,7 @@
 //   step      the most either drawn palm moves in one frame, from 12 frames before the call to the first frame after the catch (the pose never snaps)
 //   hit       every frame from 12 before the call to the catch: no forearm or hand segment of either arm goes into the ball (more than 3 cm) or the torso capsule
 //             (radius 0.17 m at 1.9 m, data/reference/dribble-control.json minClearance note, less 2 cm), the call frame included
-// Reference: BallPlay-M (ball and hands tracked together, 12 hand switches, one performer) as measured in docs/crossover-hand.md; the step limit is CMU subject 06's palm speed
+// Reference: BallPlay-M (ball and hands tracked together, 12 hand switches, one performer) as measured in docs/crossover-hand.md; the step limit is the largest receiving-palm step in the 12 BallPlay-M hand switches (tools/mocap/ballplay-palm-speed.py)
 // (data/reference/dribble-crossover-hand.json). Single-subject in both cases.
 // Usage: node tools/crossover-hand-check.js [--move cross] [--reps 4] [--json out.json] [--heights 1.75,1.95,2.15] [--no-fail]
 const fs = require('fs');
