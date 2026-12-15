@@ -43,6 +43,12 @@ body is, the rig only draws it (see "Ground rules" below).
   at full stretch. Hips, torso, arms, pivot, cut plant, air, shots and the gather are the same layers as classic, on top. The
   skeleton takes two optional pose fields for it, `footYawL/R` and `footPitchL/R` (classic leaves them unset and draws as
   before). `ZBALL_GAIT=planted` runs any tool in `tools/` on it. Measured: `docs/TASKS.md` T30 Results.
+- **The new body (T30 step 4, 16 Dec).** With Gait on Planted every figure is drawn as the sandbox's character: its proportions
+  (`sbDims`, the sandbox's `dims()`) and the design chat's skinned low-poly body (`src/charrig.js`, 19 bones). `skelPose` solves the
+  game's pose on those proportions and `sbJointsFrom` (`src/sbody.js`) turns it into the sandbox's joint object, which drives the body;
+  the stick joints are still placed (hidden) so the tools that read them check what the body follows. Built the first time it is drawn,
+  never at load (a mesh made at load would move the seeded headless sim). The pose layers are still the game's (`anim.js`): the
+  sandbox's springs, pelvis and spine, anticipation and arm layers are not ported yet.
 - **Built (anim.js):** each foot is `stance` (locked at a world point, heel rolls up when far behind the hips) or `swing` (eased from its liftoff point to a landing spot predicted from velocity). The stride wheel decides when; a start has a minimum cadence, a stop or turn on the spot finishes the step then steps any foot left out of place back under the hips. Duty drops with speed (flight phase at sprint) and a stance never covers more than 0.58 H.
 - **Feet are planted in world space and solved with IK.** Each foot is either locked to the
   floor or swinging toward a predicted landing spot. The landing spot comes from the velocity at

@@ -65,6 +65,8 @@ function animNewState() {
   };
 }
 let ANIM = { player: animNewState(), mate: animNewState(), def: animNewState() };   // src/players.js binds this to the players of the current matchup
+// leg and foot lengths: the new body's when the planted gait draws it (src/sbody.js), the stick skeleton's otherwise
+const animKB = H => typeof sbOn === 'function' && sbOn() ? sbSkel(H, H * 1.06) : skelBuild(H, H * 1.04);
 function animPose(who) { return AP.animOn && ANIM[who] ? ANIM[who].pose : null; }
 
 // World point to a character's local frame (x left, z forward), feet at y = 0.
@@ -474,7 +476,7 @@ function animStep(who, d, dt) {
     // the speed along travel changing: + speeding up, - braking (eased, like the lean)
     const vsW = Math.hypot(d.vx, d.vz), aRaw = S.pgVs === undefined ? 0 : (vsW - S.pgVs) / Math.max(dt, 1e-3); S.pgVs = vsW;
     S.pgAF = animDamp(S.pgAF || 0, aRaw, 8, dt);
-    const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.24 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H, footLen: 0.15 * H };
+    const kb = typeof skelBuild === 'function' ? animKB(H) : { thigh: 0.245 * H, shin: 0.24 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H, footLen: 0.15 * H };
     const r = animPGFeet(S, d, dt, { sp, aF: S.pgAF, slide: S.slide, back: S.back, k, width, hipYaw: S.hipBase, kb, H, pv: !!(d.pivot && d.grounded) });
     fL = r.feet[0]; fR = r.feet[1]; duty = r.duty; S.pgYaw = r.yaw; S.pgPitch = r.pitch;
   } else { fL = C ? foot(1, 0) : footAt(feet[0]); fR = C ? foot(-1, 0.5) : footAt(feet[1]); }
@@ -548,7 +550,7 @@ function animStep(who, d, dt) {
   P0.pelvis = v3(pv ? 0.45 * (S.pvPivotX || 0) * pvShift : 0, hipH - crouchDrop - landDip * sc - shotDip * sc - loadDrop - S.gDepth * H + bob + air - 0.035 * H * AP.animPlantDrop * plantW, 0.01 * H);
   // LEG REACH: a planted foot far out in front or behind pulls the hips down so the leg can still touch it
   // (the skeleton's own leg lengths when it is loaded). This is where most of a running body's dip comes from.
-  { const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
+  { const kb = typeof skelBuild === 'function' ? animKB(H) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
     const L = (kb.thigh + kb.shin) * 0.97;
     const floorY = P0.pelvis.y - 0.14 * H;   // the hips never drop more than this to reach a foot: a stretched stance foot is pulled in instead
     for (const [f, side] of [[fL, 1], [fR, -1]]) {
@@ -562,7 +564,7 @@ function animStep(who, d, dt) {
   // leaves the planted foot trailing, and the hips would drop 14 cm in one frame, then come back up in three). Down or up, the hips move at most
   // pelvisRate m/s while grounded, and the foot that is then out of reach is pulled in under them, as above. Not in the air, not on the frame after a landing or a teleport.
   if (d.grounded && !S.air && S.lastPelY !== undefined && S.landT > 0.02 && S.pelGround) {
-    const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H }, L = (kb.thigh + kb.shin) * 0.97;
+    const kb = typeof skelBuild === 'function' ? animKB(H) : { thigh: 0.245 * H, shin: 0.245 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H }, L = (kb.thigh + kb.shin) * 0.97;
     const lim = AP.animPelvisRate * dt, y0 = P0.pelvis.y;
     P0.pelvis.y = Math.max(S.lastPelY - lim, Math.min(S.lastPelY + lim, y0));
     if (P0.pelvis.y !== y0) for (const [f, side] of [[fL, 1], [fR, -1]]) {
@@ -574,7 +576,7 @@ function animStep(who, d, dt) {
   // IN THE AIR: the legs hang under the hips, measured from them so they never fold up. The lead leg is nearly straight
   // and a touch forward, the trail leg bent more and behind; on the way down both reach for the floor.
   if (S.air) {
-    const kb = typeof skelBuild === 'function' ? skelBuild(H, H * 1.04) : { thigh: 0.245 * H, shin: 0.24 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
+    const kb = typeof skelBuild === 'function' ? animKB(H) : { thigh: 0.245 * H, shin: 0.24 * H, hipHalf: 0.085 * H, ankleY: 0.04 * H };
     const L = kb.thigh + kb.shin, falling = d.vy < 0 ? animSmooth(0, 3, -d.vy) : 0;
     const leg = (side, ext, z) => { const r = L * ext, dz = z - P0.pelvis.z; return v3(side * kb.hipHalf * 1.1, Math.max(0, P0.pelvis.y - kb.ankleY - Math.sqrt(Math.max(0, r * r - dz * dz))), z); };
     const aL = leg(1, animLerp(0.9, 0.96, falling), 0.06 * H), aR = leg(-1, animLerp(0.76, 0.92, falling), -0.07 * H);

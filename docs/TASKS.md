@@ -726,6 +726,21 @@ lets them go this frame; the game's cut plant lands the swinging foot on the pla
 Root cause or workaround: root cause for the skate T18 found (the classic gait never fixes a foot to the floor); the planted gait fixes the
 foot in the world and steps it. The toe lifting at full leg stretch is how a stance ends in running, not a threshold for the check. The cut
 plant's foot now finishes its swing onto the spot instead of being moved there.
+Results, step 2 follow-up (16 Dec): CJ: "when you change direction they gallop a lot". Cause: each swing ran on its own timer and drifted
+off the beat in every change of speed or direction; fallback rules then fired extra steps, so feet landed in pairs. Fix (root cause):
+swings run on the step clock (a foot lands when its phase comes round), the missed-step rule is gone, a reversal passing through zero
+speed is not a stop, a foot stays down at least 0.08 s. Step-interval variation before -> after: jog 0.49 -> 0.03, sprint 0.64 -> 0.07,
+sprint cuts 0.52 -> 0.20 (paired touchdowns 3 -> 0), jog 180 0.56 -> 0.31 (2 -> 1, the stop at the reversal).
+Results, step 4, first part (16 Dec): the new body is drawn: `src/charrig.js` (the design chat's skinned body, unchanged), `src/sbody.js`
+(sandbox proportions `sbDims`/`sbSkel`, the adapter `sbJointsFrom`, `sbDraw`), `skeleton.js` (draws it when Gait is Planted; the stick
+joints are still placed, hidden), `anim.js` (leg lengths from the new proportions). Not ported yet: the sandbox's springs, pelvis and
+spine, anticipation and arm layers (the pose is still anim.js's). Poses that could not be mapped: none found so far; every move keeps its
+current pose on the new body. Seen on both bodies, not new: in a sprint cut the dribbling arm reaches up behind the head for the ball.
+Checks: regression same as baseline (browser and headless); `check:pose` passes on classic and on the new body; snapshot, menu, bugroots pass.
+`check:footskate` on the new body, median / p90 cm: walk 1.2 / 3.9, jog 2.1 / 6.5, sprint cruise 36.4 / 65.5, starts 0.0 to 0.4, stops
+0.3 to 0.4, jog 180 2.0 / 6.4, sprint cut 90 5.2 / 67, layup gathers 0.4 to 1.2, sprint layup gather 69.5, dunk gathers 59.3, watched
+1v1 1.5 / 44, 2v2 1.4 / 18. Open: sprinting and the sprint gathers (the new foot is shorter to the ball, so the roll at push-off buys less
+reach and the hips' reach rule drags the planted foot); the sprint gathers had regressed already with the clock fix (0.3 -> 41 cm).
 Verdict (checker): -
 CJ's game: -
 

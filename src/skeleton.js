@@ -66,7 +66,7 @@ function ik2(S, T, a, b, pole) {
    Every field is optional: what is missing comes from the built-in pose (stand, a stride from distance covered,
    knees tucked in the air). */
 function skelPose(f) {
-  const k = skelBuild(f.H, f.W), A = f.anim || {};
+  const k = (typeof sbOn === 'function' && sbOn() ? sbSkel : skelBuild)(f.H, f.W), A = f.anim || {};   // the new body (src/sbody.js) is drawn on its own proportions
   const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), rx = -fz, rz = fx;          // forward, right (as the hand anchors)
   const dirW = (side, up, fwd) => _v(rx * side + fx * fwd, up, rz * side + fz * fwd);
   const at = (side, up, fwd) => vadd(_v(f.x, f.feetY, f.z), dirW(side, up, fwd));
@@ -82,11 +82,14 @@ function skelPose(f) {
   const chest = vadd(pelvis, vmul(tUp, spine)), neck = vadd(pelvis, vmul(tUp, k.neckY - k.hipY));
   const hp = A.headPitch || 0, head = vadd(neck, vmul(hp ? vadd(vmul(tUp, Math.cos(hp)), vmul(tFwd, Math.sin(hp))) : tUp, k.headY - k.neckY));   // headPitch (a shot's reference): the head tilts from the torso's up toward the front
   const J = { pelvis, chest, neck, head };
+  J._x = { tLeft: vmul(tRight, -1), tUp, floor: f.feetY };   // frames for the new body's adapter (src/sbody.js)
   const hFwd = turn(tYaw + (A.headYaw || 0), 0, 0, 1);
   J.nose = vadd(head, vadd(vmul(hFwd, k.headR * 0.95), _v(0, -0.15 * k.headR, 0)));
+  J._x.hFwd = hFwd;
 
   // LEGS: feet stride along the direction of travel (phase from distance covered), knees bend forward.
   const hipRight = turn(A.hipYaw || 0, 1, 0, 0), hipFwd = turn(A.hipYaw || 0, 0, 0, 1);
+  J._x.hipLeft = vmul(hipRight, -1);
   for (const s of [-1, 1]) {
     const n = s > 0 ? 'R' : 'L', hip = vadd(pelvis, vmul(hipRight, s * k.hipHalf));
     let ank;
@@ -104,7 +107,7 @@ function skelPose(f) {
     // the foot: along the hips unless the pose gives it its own direction (footYaw, local, + turns it left) and angle (footPitch, + toes
     // up). The planted gait (T30) sets both, so a planted foot keeps its direction on the floor and rolls onto the ball of the foot.
     { const fyw = A['footYaw' + n], fp = A['footPitch' + n] || 0, fd = fyw != null ? turn(fyw, 0, 0, 1) : hipFwd, lf = k.footLen * 0.75, dn = k.ankleY * 0.6, cp = Math.cos(fp), sp2 = Math.sin(fp);
-      J['toe' + n] = vadd(vadd(leg.end, vmul(fd, lf * cp + dn * sp2)), _v(0, lf * sp2 - dn * cp, 0)); }
+      J['toe' + n] = vadd(vadd(leg.end, vmul(fd, lf * cp + dn * sp2)), _v(0, lf * sp2 - dn * cp, 0)); J._x['fdir' + n] = fd; J._x['fpitch' + n] = fp; }
   }
 
   // ARMS: shoulder to a palm target. The chain is upper arm, then forearm plus half the hand (palm centre); the hand
@@ -182,7 +185,7 @@ function skelRig(color, headColor) {
   const joints = SKEL_JOINTS.map(() => { const m = new THREE.Mesh(SKEL_JOINT_GEO, jmat); m.castShadow = true; g.add(m); return m; });
   const head = new THREE.Mesh(SKEL_JOINT_GEO, new THREE.MeshStandardMaterial({ color: headColor || color, roughness: 0.5 })); head.castShadow = true; g.add(head);
   const nose = new THREE.Mesh(SKEL_JOINT_GEO, jmat); g.add(nose);
-  return { g, bones, joints, head, nose, gait: 0, last: null };
+  return { g, bones, joints, head, nose, gait: 0, last: null, color };
 }
 function skelDraw(rig, pose) {
   const { J, k } = pose, br = 0.018 * k.H, jr = 0.026 * k.H;
@@ -196,6 +199,8 @@ function skelDraw(rig, pose) {
   SKEL_JOINTS.forEach((n, i) => { rig.joints[i].position.set(J[n].x, J[n].y, J[n].z); rig.joints[i].scale.setScalar(jr); });
   rig.head.position.set(J.head.x, J.head.y, J.head.z); rig.head.scale.setScalar(k.headR);
   rig.nose.position.set(J.nose.x, J.nose.y, J.nose.z); rig.nose.scale.setScalar(k.headR * 0.35);
+  // the new body (T30, src/sbody.js) is drawn from the same joints; the stick figure is still placed (hidden), so the tools that read its joints check what the body follows
+  if (typeof sbOn === 'function') { if (!(sbOn() && sbDraw(rig, pose)) && rig.sb) sbShow(rig, false); }
 }
 // Stride phase from how far the figure moved since the last frame (one full cycle per two strides).
 function skelGait(rig, x, z, H) {
@@ -298,7 +303,7 @@ function drawSkeletons(pp, pyaw) {
     const inFlight = !!(ctl.recv && ctl.move && ctl.move.phase === 'cross' && ctl.state === 'dribble');   // the ball is between the hands: neither palm has it, so the marker is not drawn on one (it sweeps across on its own, src/handling.js) and the two arms keep their own targets
     const hands = skelHands('you', pp.x, pp.z, pyaw, busy && !inFlight ? handMesh.position : null, stance.hand, extra);
     skelHandSwap(r, hands, inFlight);
-    handMesh.visible = !!busy;
+    handMesh.visible = !!busy && !(typeof sbOn === 'function' && sbOn());   // the new body has its own hands
     skelGait(r, pp.x, pp.z, H);
     const crouch = stance.mode === 'defend' ? 0.05 : stance.mode === 'square' || stance.mode === 'protect' ? 0.03 : 0;
     const pose = skelPose({ x: pp.x, feetY, z: pp.z, yaw: pyaw, H, W, vx: pl.vx, vz: pl.vz, air: !pl.grounded, crouch, gait: r.gait, hands, anim: skelAnim('player'), swv: r.swv || (r.swv = {}) });
@@ -309,7 +314,7 @@ function drawSkeletons(pp, pyaw) {
     const m = mateGroup.position, yaw = mateGroup.rotation.y, { h: H, ws: W } = bodySize(CTX.off), r = skel.mate;   // the off-ball player's own build
     const hasBall = ctl.state === 'mate' || mate.receiving;
     const hands = skelHands('mate', m.x, m.z, yaw, hasBall ? mateHand.position : null, 1, null);
-    mateHand.visible = hasBall;
+    mateHand.visible = hasBall && !(typeof sbOn === 'function' && sbOn());
     skelGait(r, m.x, m.z, H);
     const pose = skelPose({ x: m.x, feetY: m.y - FEET, z: m.z, yaw, H, W, vx: mate.vx, vz: mate.vz, air: mate.jy > 0, crouch: 0, gait: r.gait, hands, anim: skelAnim('mate'), swv: r.swv || (r.swv = {}) });
     skelDraw(r, pose); skelMarkAtPalm(mateHand, pose, hands.mark);
