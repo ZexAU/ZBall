@@ -238,3 +238,37 @@ Pass lines:
 Results: Root causes: `change()` opened a sub-menu on right (the main menu complaint); the setup screen moved focus by column number over a row of three different control types. Reading used for pass line 3: the settings now sit one per row under the seats (a selector needs left and right to change, so they cannot also sit side by side), so down from Blue and from Red both reach Team size, then Speed, then Rules. My Player's Playmaking held one rating behind a sub-menu; it is now that slider on its own.
 Verdict: -
 CJ's game: -
+
+## T11: Menu context pass, so each option appears once and only where it belongs
+Label: Backlog        Status: done, waiting on CJ's game        Opened: 15 Dec 2026
+Issue: none (UI)
+Why: CJ, 15 Dec: "in the watch bots menu it has watch speed, then again inside watch setup. it also has Tools, which belongs on the main menu only. so again, another context menu pass issue".
+Spec: For every menu and pause menu decide which context it belongs to. Each option appears in exactly one place within a context. Tools (animation viewer and other dev tools) is on the main menu only. Write the context map into docs/menu-spec.md and extend docs/menu-audit.md. Must not change: what any option does.
+Pass lines:
+1. A context map table: every option in every menu, and the one place it lives (`docs/menu-audit.md`).
+2. A test walks every menu tree and fails if any option label appears twice in the same context, or if Tools is reachable from any in-game menu.
+3. The Watch bots pause menu has Watch speed in one place only, and no Tools.
+4. `npm run check` passes.
+Results: Duplicates found: Watch speed (pause row and Watch setup's Speed), Tools in every pause menu (with Live stats twice in Watch), and Settings > Sound holding a switch also called Sound (now "Sound effects"). Reading: Tools' two game-useful items stay as pause rows of their own (Live stats; Export bug log, which a glitch report needs mid-game) rather than vanishing from games; the tuning panel is the H key; the animation viewer needs the main menu. Watch speed is kept as the live pause row and removed from Watch setup (it changes without a restart).
+Verdict: -
+CJ's game: -
+
+## T12: Menu UX pass
+Label: Backlog        Status: draft (no spec yet)        Opened: 15 Dec 2026
+Issue: file it if missing (`ui`, `backlog`)
+Why: CJ, 15 Dec: "we'll do more specific UX passes as we go (example, having individual settings be as wide as the menu is bad, but we'll get it functional first)".
+Spec: none yet. Do not start until CJ gives the specifics; menus are functional first (DECISIONS Part B).
+Pass lines: none yet.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T13: Dunk take-off distance by reach and vertical
+Label: Backlog        Status: draft (no spec yet)        Owner: CJ, in a dedicated thread        Opened: 15 Dec 2026
+Issue: file it if missing (`gameplay`, `backlog`)
+Why: CJ, 15 Dec: "im testing a Wem B slasher, and the dunk issue is even more apparent. he can reach the ring from outside the restricted zone, yet he runs up next to the basket before he jumps. this likely needs a dedicated session too, to ensure my ideas are understood fully."
+Spec: none yet. CJ runs it himself so his ideas are understood fully.
+Pass lines: none yet.
+Results: -
+Verdict: -
+CJ's game: -

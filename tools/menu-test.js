@@ -59,8 +59,8 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   if (!r.multiplayer.some(l => l.startsWith('Host a game')) || !r.multiplayer.some(l => l.startsWith('Browse games')) || !r.multiplayer.some(l => l.startsWith('Join with a code'))) fail('Multiplayer lacks Host a game, Browse games or Join with a code');
   if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
   // the pause menus, one per context (spec 7.9)
-  const PAUSE = { quick: 'Resume|Restart game|Game setup|My Player|Stats|Settings|Tools|Quit to main menu', practice: 'Resume|Teammate|Defender|Defender build|Jumps at shots|Reset ball|My Player|Stats|Settings|Tools|Quit to main menu',
-    watch: 'Resume|Watch speed|Live stats|Watch setup|Settings|Tools|Back to main menu', host: 'Resume|My Player|Settings|Tools|Leave game', guest: 'Settings|Leave game' };
+  const PAUSE = { quick: 'Resume|Restart game|Game setup|My Player|Stats|Live stats|Settings|Export bug log|Quit to main menu', practice: 'Resume|Teammate|Defender|Defender build|Jumps at shots|Reset ball|My Player|Stats|Settings|Export bug log|Quit to main menu',
+    watch: 'Resume|Watch speed|Live stats|Watch setup|Settings|Export bug log|Back to main menu', host: 'Resume|My Player|Live stats|Settings|Export bug log|Leave game', guest: 'Settings|Export bug log|Leave game' };
   for (const [ctx, want] of Object.entries(PAUSE)) {
     const got = (await page.evaluate(c => window.__menu.pause(c), ctx)).join('|');
     if (got !== want) fail('pause menu ' + ctx + ': ' + got + ' (expected ' + want + ')');
@@ -154,8 +154,7 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
     if (setupSize() === 2) { tap('down'); if (sel().join() !== 'r2') fail('Watch setup: down did not reach red 2 (' + sel().join() + ')'); }
     tap('down'); if (sel().join() !== 'size') fail('Watch setup: down from Red did not reach Team size (' + sel().join() + ')');
     const fmt = setup.format; tap('right'); if (setup.format === fmt) fail('Watch setup: right did not change Team size'); tap('cross'); if (setup.format !== fmt) fail('Watch setup: Cross did not step Team size forward');
-    tap('down'); if (sel().join() !== 'speed') fail('Watch setup: down did not reach Speed (' + sel().join() + ')'); const sp = setup.speed; tap('left'); if (setup.speed === sp) fail('Watch setup: left did not change Speed'); tap('cross'); tap('cross');
-    tap('down'); if (sel().join() !== 'rules') fail('Watch setup: down did not reach Rules (' + sel().join() + ')'); const box0 = rules.box; tap('cross'); if (!/Rules/.test(head())) fail('Watch setup: Cross on Rules did not open it'); tap('circle');
+    tap('down'); if (sel().join() !== 'rules') fail('Watch setup: down from Team size did not reach Rules (' + sel().join() + ')'); const box0 = rules.box; tap('cross'); if (!/Rules/.test(head())) fail('Watch setup: Cross on Rules did not open it'); tap('circle');
     tap('down'); if (sel().join() !== 'start') fail('Watch setup: down did not reach Apply and restart');
     tap('up'); tap('up'); if (!sel().length) fail('Watch setup: up from the pills lost the focus');
     tap('circle'); if (!gameMenu.open || !names().includes('Watch setup')) fail('Watch setup: Circle should come back to the pause menu');
@@ -287,6 +286,31 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   });
   for (const b of lone) fail('a sub-menu holds one control: ' + b);
   if (!lone.length) console.log('ok   every sub-menu is a group of several controls');
+
+  // Context map (menu-spec 10.2): in one context (the main menu, or one pause menu) an option appears in exactly one place, and Tools is the main menu's alone
+  const ctxs = await page.evaluate(() => {
+    const out = { dups: [], tools: [], maps: {} };
+    const extras = r => [...(r.label === 'Watch setup' ? ['Team size', 'Apply and restart'] : r.label === 'Game setup' ? ['Apply and restart'] : ['Start game']), 'Style', 'Difficulty', 'Build', ...rulesPillRows(true).filter(r => !('section' in r)).map(r => r.label)];   // what the setup screens hold (src/menuplay.js)
+    function collect(rows, acc, trail, st) {
+      for (const r of rows) {
+        if (!r || 'section' in r) continue;
+        acc.push({ label: r.label, at: trail.join(' > ') || '(top)' });
+        if (r.custom && !st.extras) { st.extras = true; for (const l of extras(r)) acc.push({ label: l, at: trail.concat(r.label).join(' > ') }); }
+        if (r.sub && !r.custom) collect(typeof r.sub === 'function' ? r.sub() : r.sub, acc, trail.concat(r.label), st);
+      }
+    }
+    const roots = { 'main menu': TITLE_ROOT, 'pause quick': PAUSE_ROWS.quick, 'pause practice': PAUSE_ROWS.practice, 'pause watch': PAUSE_ROWS.watch, 'pause host': PAUSE_ROWS.host, 'pause guest': PAUSE_ROWS.guest };
+    for (const [name, fn] of Object.entries(roots)) {
+      const acc = []; collect(fn(), acc, [], {});
+      out.maps[name] = acc.map(a => a.at + ' > ' + a.label);
+      const seen = {}; for (const a of acc) { if (seen[a.label]) out.dups.push(name + ': "' + a.label + '" is in ' + seen[a.label] + ' and in ' + a.at); else seen[a.label] = a.at; }
+      if (name !== 'main menu' && acc.some(a => /^Tools$/.test(a.label) || /Animations|Tuning panel/.test(a.label))) out.tools.push(name);
+    }
+    return out;
+  });
+  for (const d of ctxs.dups) fail('duplicate option: ' + d);
+  for (const t of ctxs.tools) fail('Tools (or the animation viewer or tuning panel) is reachable from ' + t);
+  if (!ctxs.dups.length && !ctxs.tools.length) console.log('ok   every option once per menu, and Tools only on the main menu (' + Object.entries(ctxs.maps).map(([k, v]) => k + ' ' + v.length).join(', ') + ')');
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
   console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');

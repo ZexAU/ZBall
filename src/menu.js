@@ -198,7 +198,7 @@ const MENU_ROWS = [
   { label: 'Camera', get: () => camMode, opts: [['iso', 'Isometric'], ['follow', 'Follow']],
     set: v => setCamMode(v), logs: true, desc: () => camMode === 'iso' ? 'Arcade view from above at a fixed angle.' : 'Behind the player, turning with them.' },
   { section: 'Presentation' },
-  { label: 'Sound', get: () => FX.sound, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('sound', v), desc: () => 'Ball, rim, net, sneakers, whistle, horn and crowd, all synthesized. M toggles it. A key press or click starts it (browsers keep pages quiet until you use them).' },
+  { label: 'Sound effects', get: () => FX.sound, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('sound', v), desc: () => 'Ball, rim, net, sneakers, whistle, horn and crowd, all synthesized. M toggles it. A key press or click starts it (browsers keep pages quiet until you use them).' },
   { label: 'Volume', num: [0, 10, 1], get: () => FX.volume, set: v => fxSet('volume', v), fmt: v => v ? v * 10 + '%' : 'Muted', off: () => !FX.sound, offWhy: 'Turn the sound on to use this. ', desc: () => 'Master volume.' },
   { label: 'Crowd', get: () => FX.crowd, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('crowd', v), off: () => !FX.sound, offWhy: 'Turn the sound on to use this. ', desc: () => 'The crowd murmurs, cheers your buckets and groans at theirs. Louder in a game than in free play.' },
   { label: 'Callouts', get: () => FX.callouts, opts: [[true, 'On'], [false, 'Off']], set: v => fxSet('callouts', v), desc: () => 'Big words on screen for dunks, threes, swishes, blocks, steals and and-ones.' },
@@ -279,8 +279,8 @@ function setupStart() {
   else { if (has2v2() && twoOn()) { P.teamSize = 1; teamSizeSet(1); } mateSetOn(t === 'free' && s.b2 === 'bot', true); }
   if (t === 'free') { P.rulesMode = 'off'; defSetOn(s.r1 === 'bot', true); }
   else if (t === 'versus') { P.rulesMode = setup.court; if (!P.defOn) defSetOn(true, true); }   // 1v1: "Their possessions" is the player's pick (P.oppBot); 2v2 forced it above
-  else { const was = P.rulesMode; P.rulesMode = setup.court; watch.speed = setup.speed; if (watch.on) rulesStart(); else { watchSet(true); watch.saved.rulesMode = was; } }
-  log('MENU', 'Play: ' + courtName() + ', ' + (t === 'watch' ? 'watch bots, ' + setup.format + ', ' + setup.speed + 'x' : t === 'free' ? 'free play' : setup.format + ' vs bots, ' + diffName()));
+  else { const was = P.rulesMode; P.rulesMode = setup.court; if (watch.on) rulesStart(); else { watchSet(true); watch.saved.rulesMode = was; } }
+  log('MENU', 'Play: ' + courtName() + ', ' + (t === 'watch' ? 'watch bots, ' + setup.format + ', ' + watch.speed + 'x' : t === 'free' ? 'free play' : setup.format + ' vs bots, ' + diffName()));
   if (t !== 'watch' && !two) rulesStart();   // teamSizeSet and watchSet start their own game
   menuSync(); gameMenu.close();
 }
@@ -310,10 +310,11 @@ const multiplayerRows = () => [
 // SETTINGS and TOOLS: the same in both menus
 const SETTINGS_SUBS = [
   { label: 'Controls and camera', rows: ['Shot mode', 'Camera'], desc: 'How you shoot, and the view.' },
-  { label: 'Sound', rows: ['Sound', 'Volume', 'Crowd'], desc: 'Volume and the crowd.' },
+  { label: 'Sound', rows: ['Sound effects', 'Volume', 'Crowd'], desc: 'Volume and the crowd.' },
   { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Controls help', 'Stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
+// TOOLS are the main menu's alone (menu-spec 10.2). The two a game needs stay in its pause menu as rows of their own: Live stats and Export bug log.
 const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel'), animViewRow()];
 
 // the two roots
@@ -335,13 +336,13 @@ const confirmRow = (label, ask, yes, action) => ({ label, val: () => '›', head
 const quitRows = label => confirmRow(label, 'Leave this game?', 'Yes, leave', () => gameMenu.toTitle());
 const setupRow = (label, mode) => ({ label, val: () => '›', head: label, custom: sideScreen(mode, true), pre: () => { setup.format = twoOn() ? '2v2' : '1v1'; setup.seated = true; } });
 const PAUSE_ROWS = {
-  quick: () => [menuRow('Resume'), Object.assign({}, menuRow('New game'), { label: 'Restart game' }), setupRow('Game setup', 'quick'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
+  quick: () => [menuRow('Resume'), Object.assign({}, menuRow('New game'), { label: 'Restart game' }), setupRow('Game setup', 'quick'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, menuRow('Live stats'), { label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), quitRows('Quit to main menu')],
   practice: () => [menuRow('Resume'), { label: 'Teammate', get: () => P.mateOn, opts: [[false, 'None'], [true, 'On']], set: v => { mateSetOn(v); menuSync(); } },
     menuRow('Defender'), menuRow('Defender build'), menuRow('Jumps at shots'), menuRow('Reset ball'),
-    { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, quitRows('Quit to main menu')],
-  watch: () => [menuRow('Resume'), menuRow('Watch speed'), menuRow('Live stats'), setupRow('Watch setup', 'watch'), { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, { label: 'Back to main menu', action: () => gameMenu.toTitle() }],
-  host: () => [menuRow('Resume'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Settings', val: () => '›', sub: settingsRows }, { label: 'Tools', val: () => '›', sub: toolsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
-  guest: () => [{ label: 'Settings', val: () => '›', sub: settingsRows }, confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.guestPause(false); gameMenu.toTitle(); })],   // opens only when the host pauses (spec 7.11)
+    { label: 'My Player', val: () => '›', sub: myPlayerRows }, { label: 'Stats', val: () => '›', action: () => gameMenu.viaStats() }, { label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), quitRows('Quit to main menu')],
+  watch: () => [menuRow('Resume'), menuRow('Watch speed'), menuRow('Live stats'), setupRow('Watch setup', 'watch'), { label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), { label: 'Back to main menu', action: () => gameMenu.toTitle() }],
+  host: () => [menuRow('Resume'), { label: 'My Player', val: () => '›', sub: myPlayerRows }, menuRow('Live stats'), { label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
+  guest: () => [{ label: 'Settings', val: () => '›', sub: settingsRows }, menuRow('Export bug log'), confirmRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.guestPause(false); gameMenu.toTitle(); })],   // opens only when the host pauses (spec 7.11)
 };
 const PAUSE_ROOT = () => PAUSE_ROWS[pauseCtx()]();
 
