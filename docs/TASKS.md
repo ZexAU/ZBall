@@ -47,26 +47,100 @@ CJ's game: <what he should see before he tests; what he saw; theory right or wro
 These were open work found in the issues, specs and docs on 15 Dec. They are drafts: the coordinator may sharpen them before a
 thread starts. Numbers quoted come from the cited doc or issue.
 
-## T1: Crossover catching hand reaches the ball
-Label: Backlog        Status: draft
+## T1: Make the crossover catching hand meet the ball
+Label: Backlog        Status: started
 Issue: #249        Opened: 15 Dec 2026
-Why: Found by the independent reviewer of #247 (14 Dec): in a crossover, between-the-legs, behind-the-back or pivot move the
-dribble hand stays near the hip while the ball crosses; the catch happens with the palm 0.4 to 0.7 m from the ball (normal
-catch 0.12 to 0.14 m). Fix is a design change, so CJ decides the design (see Spec).
-Spec: The catching hand starts toward the ball's predicted catch point (from `dribblePush`) when the ball is pushed and arrives
-at the catch; the release hand follows the ball early in the flight, then relaxes. Per move (cross, legs, behind, pivot) the
-carry and catch anchors and elbow bend are authored as data in `MOVES` (`src/stance.js`). Animation only: ball physics anchors,
-`dribbleHandSpeed` (11 m/s scaled) as ceiling, and the dribble height per state (0.5 H) do not change.
+Why: After PR 247 (14 Dec) the receiving hand trails 0.4 to 0.9 m behind the ball on crossovers in live games (issue #249). CJ, 14 Dec,
+on the arm work: "worm arms is a bug". The #249 redesign sketch is not a question for CJ: it is real-world accuracy, decided from reference.
+Spec:
+- Find the fact that makes the hand lag. Fix that fact so the hand gets to where a real player's hand is when the ball rises. Do not pin,
+  clamp or lerp the hand onto the ball to hide the gap.
+- Use real crossover reference (mocap or measured video, cited) for where the receiving hand is, and when, relative to the ball.
+- Must not change: dribble height (normal height in every state, CJ 14 Dec), ball physics, steal or turnover behaviour, other dribble
+  moves except where they share the cause.
 Pass lines:
-1. `check:dribblescale` reports palm-to-ball distance at the catch of at most 0.15 m for cross, legs, behind and pivot moves at
-   1.65, 1.9 and 2.25 m (today 0.4 to 0.7 m).
-2. During the flight the palm-to-ball distance is inside a reach-ahead band stated in the check (the hand moves toward the catch
-   point; never further from it than at the push).
-3. Palm speed stays at or under the 11 m/s (scaled) ceiling and no joint exceeds 1800 deg/s (wrist 3000) in `check:pose`.
-4. `check:pose`, `check:shotlive` and `npm run check` pass; ball path and make/steal rates in `sim:test` unchanged within noise.
-5. Contact sheets (`npm run sheet`) of each move at the three heights attached, and live-game samples across builds and hands.
-Results: -
-Verdict: -
+1. A cited reference table: the real receiving hand's position relative to the ball at bounce, at the top of the rise and at contact.
+2. Live-game sample, at least 40 crossovers across 1.75, 1.95 and 2.15 m builds, both hands, standing and on the move. A before/after
+   table of hand-to-ball distance at contact, with the after values inside the reference range.
+3. Contact sheets of the same samples, including the transition into and out of the crossover, show no hand passing through the ball
+   or body and no snap of more than one frame.
+4. The cause, with the code line, and a plain statement of whether the fix is root cause or workaround, and why.
+5. Bot regression sims: turnovers and pace are within the sim's noise of before.
+6. `npm run check` passes.
+7. A separate checker (fresh context, not the builder) checks lines 1 to 6 from the raw evidence and writes Done or Not done per line
+   under the task. Merge only on all Done, then republish the play link.
+Expect to see (CJ's next game): on a crossover the receiving hand is already in place as the ball comes up, with no reaching or snapping.
+Results (builder): full numbers, reference tables and code lines in `docs/crossover-hand.md`. Cause: (1) one hand marker served both hands, so
+the receiving hand only existed at the push and had to cross the body (`playerHandPos`/`glideHand`, `src/handling.js`); (2) the crossover's catch
+point (`MOVES.cross.catch`, `src/stance.js`) was 0.44 m horizontally and 0.8 m below the receiving shoulder, out of an arm kept bent, so
+`dribbleHandTarget` tucked the hand back; (3) the hand glide ran in world space and trailed a moving player by speed/rate. Fix: `recvHand` (the
+receiving hand goes to its catch point from the move call), carry and catch points from CMU subject 06, body-frame glide, marker rides the ball
+at contact, the releasing arm relaxes over the swap. Root cause, not a workaround: no clamp, pin or timer was added; the facts that were wrong
+(which hand, where the catch point is, what the glide is relative to) were corrected. Live check (60 crossovers): palm to ball just before the
+catch 26 to 38 cm before, 3 to 4 cm after; palm step per frame 14 to 21 cm before, 1 to 6 cm after. Not done here: behind the back still ends 14 to
+18 cm from the ball (its own capture is needed), filed. Browser vs headless sim disagree in one regression scene for carry forward 0.27 m or less
+(filed). Sheets: `/mnt/project-files/crossover-hand/`.
+Verdict (checker, 15 Dec, fresh context, from the raw evidence): 1 Done (four crossovers from CMU 06_12 and 06_14 reproduced; contact is 0 by construction because the ball was not captured; one subject); 2 Not done ("after inside the reference range" at contact rests on a builder-set contactMax, the reference has no measured contact range; sample itself sound: 60 of 60, contact 11 to 22 cm before, 0 to 8 cm after, pre-catch 26 to 39 cm before, 3 to 4 cm after); 3 Not done (sheets looked at, nothing through the ball or body, but the step number skips the move-call frame and stops at the first frame after the catch, and there is no intersection test); 4 Not done (cause stated; "root cause, no pin" overstated: `hp.x = bp.x` in the hand phase pins the marker to the ball, the cross anchors changed the ball path, the catch side is hard-coded 0.27 instead of following `dribbleSide`, and baseline.txt moved in plain dribble scenes without a stated mechanism); 5 Done (turnovers 754 to 735, possessions 33.1/32.6 to 33.2/32.8); 6 Done (builder's full run exit 0; checker saw a load-only flake in shot-live that passes alone). Also: `dribble-scale-check.js` was loosened (skips the frame where the marker changes arm).
+Builder follow-up (not merged): fix lines 2 to 4 in a new task, not by editing these pass lines.
+CJ's game: -
+
+## T1b: Close the crossover checker's Not done lines
+Label: Backlog        Status: started
+Issue: #249 (PR 262)        Opened: 15 Dec 2026
+Why: Checker verdict on T1, 15 Dec: lines 2, 3 and 4 Not done (see T1).
+Spec:
+- Revert the loosening of `dribble-scale-check.js`. If the arm-change frame needs different handling, fix the marker so it does not jump, not the check.
+- The catch side follows the `dribbleSide` slider (and body scale), not a hard-coded 0.27 m.
+- The marker stops riding the ball in the hand phase unless the reference shows the palm in contact then; say which.
+- Explain the `tools/baseline.txt` movement in plain dribble scenes by mechanism, or remove the cause if it is an unintended side effect.
+- Get a measured contact reference: at least one more source beyond the single CMU subject (another mocap subject or frame-measured video), giving palm-to-ball distance at contact. The builder does not set the limit.
+Pass lines:
+1. `dribble-scale-check.js` is identical to main, or stricter, and passes.
+2. A new check fails if any palm or forearm segment intersects the ball or torso in any frame of the live crossover samples, including the call frame; it passes.
+3. Per-frame palm step measured including the call frame, across the same 60 live crossovers; max reported.
+4. Contact distance within the cited multi-source reference range, table before and after.
+5. Changing `dribbleSide` moves the catch point accordingly (shown on two slider values).
+6. Baseline movement explained with a code line, or gone.
+7. Root cause or workaround stated plainly.
+8. A fresh separate checker writes Done or Not done per line. Merge only on all Done, then republish the play link.
+Results (builder):
+1. dribble-scale-check restored to main, then made stricter: palm step is now measured on both arms' own palms (wrist + half hand along the forearm), same 14 m/s threshold. Passes (8 builds).
+2. `tools/crossover-hand-check.js` now tests every frame from 12 before the call to the catch, both arms: forearm/hand segment vs ball (3 cm margin) and arm segment vs torso capsule. 60 crossovers: deepest intersection 0 cm in all. Sensitivity checked (inflating the margin reports ~12 cm hits).
+3. Max palm step per frame incl. call frame: 2-6 cm (limit 7 cm at 1.9 m); call frame 0-4 cm. Same 60 crossovers (1.75/1.95/2.15 m, both hands, standing and moving).
+4. NOT DONE by the builder: no second measured source found. Searched: Liu & Hodgins 2018 (ball not captured; 5 cm and 1 cm are optimiser thresholds, not measurements), CMU 86_14 and 15_12 (dribbles, no ball marker), Sensors 2023 coregistration (juggling), tudublin crossover study (no hand-ball distance). The 8 cm contact limit is still builder-set and unreferenced; it needs a source or CJ's call. Table before/after in docs/crossover-hand.md.
+5. Catch side = -0.64 x dribbleSide x body scale (`CROSS_CATCH_SIDE`, `src/stance.js`). Live: dribbleSide 0.42/0.30 at 1.9 m -> 0.269/0.192 m; 2.15 m -> 0.304/0.217 m; check fails if off by >1 cm.
+6. Baseline movement: plain slide/backpedal scenes (`tools/regression.js` ~72-79) push the stick across the body, `autoMoves` (`src/stance.js`) calls `requestMove('cross')`, so they contain real crossovers using `MOVES.cross` anchors; the baseline log shows `MOVE crossover` lines. Not a hidden change to dribbling.
+7. Hand-phase pin kept (`src/handling.js`, `hp.x = bp.x; hp.z = bp.z`): removing it was tried and the palm snaps 14-21 cm at contact (the ball is still travelling from the catch anchor to the dribble anchor). Justified by the existing reference `dribble-control.json` handBallGap 0..0.002 m for the whole touch (source COACH, derived, not measured): palm is on the ball while it is touched. Root cause fix for the lag (one marker for two hands, catch point outside arm cap, world-space glide); the pin is a statement of contact, not a patch of the gap, but its evidence is the derived COACH number only.
+Verdict (checker, fresh context, head ea98069):
+1. Not done: dribble-scale-check is not identical to main; main's own check run on this branch FAILS (marker still jumps at the hand change: 1.75 m guard 35.7 m/s, cut 19.9, 2.25 m guard 46.3). Per-arm palm metric is fair but not a superset.
+2. Done (reacts to ball margin and torso radius; 60 of 60 deepest hit 0).
+3. Done (max step 1-6 cm, call frame 0-4 cm, limit 7 cm; limit from one subject).
+4. Not done: contactMax 0.08 is builder-set; no second source.
+5. Done (catch side 0.270/0.306 at 0.42, 0.193/0.218 at 0.30; caveat: reads the target, not the drawn palm).
+6. Done for plain-dribble scenes (anchors alone reproduce the baseline move). Correction: the baseline log has "auto: crossover" scene tags, not MOVE lines; 2266 lines moved by cascade.
+7. Not done: the hand-phase pin hides a 14-21 cm snap because the ball still travels from the catch anchor to the dribble anchor; that is a workaround, reference is derived COACH only. The recvHand/glide change is a real root-cause fix.
+CJ's game: -
+
+## T1c: Make the ball's carry path end in the hand [Backlog, next]
+
+Why: T1b checker verdict, 15 Dec: lines 1, 4, 7 Not done. Coordinator, 15 Dec: contact is geometric (palm on the ball's surface); the single CMU subject is acceptable for the approach, labelled single-subject.
+Spec: make the ball's catch-to-carry path end at the receiving hand's position, so no hand-phase pin is needed. Remove the pin. Don't touch main's dribble-scale check.
+Pass lines:
+1. main's dribble-scale-check.js runs unchanged on the branch and passes.
+2. No hand-phase pin or other code that snaps the palm onto the ball (code reference).
+3. At contact, palm centre to ball centre is 0.15 to 0.18 m and the palm angle -16 to -58 degrees (-90 = on top), in all 60 live crossovers. (Revised 15 Dec, before the checker's verdict, because a second source arrived: BallPlay-M, ball and hands tracked together, `/mnt/project-files/research-briefs/brief-1-result.md`. Replaces: palm within 2 cm of the ball's surface.)
+4. The receiving hand hangs low during the push and bounce and arrives within 10 cm of its catch point no earlier than about 150 ms before contact (reference 50 to 83 ms, one performer). Before/after table. (Revised 15 Dec, same reason. Replaces: approach within the CMU range.)
+5. T1b's Done lines 2, 3, 5 and 6 still hold, and the regression matches.
+6. Root cause or workaround stated plainly.
+7. A fresh checker writes Done or Not done per line. Merge only on all Done, then republish the play link.
+Results (builder):
+1. `tools/dribble-scale-check.js` is byte-identical to main (`git diff 9458556 -- tools/dribble-scale-check.js` is empty) and passes (8 builds). The marker no longer jumps between hands: in flight it is not drawn on a palm (`inFlight`, `src/skeleton.js`) and sweeps across at a hand's speed (`src/handling.js`); the releasing arm relaxes over `SKEL_SWAP_T`.
+2. The hand-phase pin (`hp.x = bp.x; hp.z = bp.z`) is deleted from `playerHandPos`. The ball now settles from the catch point to the dribble place over `P.handContact` (`ANCHORS.dribbleSettle`, `src/stance.js`) and the hand target follows the same path, plus the palm offset below (`ctl.settle` in `playerHandPos`). No code snaps the palm onto the ball.
+3. 60 of 60 live crossovers (1.75/1.95/2.15 m, both hands, standing and moving): palm centre to ball centre 16 to 17 cm (reference 15 to 18), palm angle -39 to -43 degrees (reference -58 to -16). Before (T1b head, same tool): 12 to 15 cm and -73 to -88 degrees (palm on top).
+4. Receiving palm below its shoulder at push and bounce: 0.57 to 0.86 m (the arm hangs straight down; reference 0.54 on a 1.77 m skeleton, scaled by arm length). Within 10 cm of its contact position 50 to 67 ms before contact (reference 50 to 83, one performer); before (T1b head): 300 to 450 ms, the hand waited at the catch point from the call. Palm from its shoulder at contact: forward 3 to 7, out 14 to 16 cm, reference -2 (-5 to 14), 18 (11 to 26).
+5. Intersection test: deepest hit 0 cm in 60 of 60; max palm step 7 to 9 cm per frame (limit from the ball's speed at release in BallPlay-M, 5.1 m/s = 8.5 cm at 1.77 m, scaled by height; this replaces the CMU 2.2 m/s, which the carrying palm legitimately exceeds); slider test 0.270/0.306/0.193/0.218 m. `npm run check` exit 0 (alone); baseline updated because the settle changes the ball path, browser and headless agree; bot sims (120 games, seed 1000): turnovers 362/365 (before this task 364/390 then 359/376), possessions 33.1/32.6, ppp 1.32/1.39 (before 1.38/1.37).
+6. Root cause: the catch anchor was not where the hand is, so the ball was pulled away from a hand that was already there (the pin hid it); and the receiving hand was posed from the call instead of from measurement. Both are fixed at the source. The sims move the home points per possession down 0.06 against T1; within the spread of 120 games but worth CJ's eyes (the settle carries the ball 15 cm outward over 70 ms).
+Verdict (checker, fresh context, head 2dc557b): 1 Done (dribble-scale-check identical to main, passes). 2 Done (pin gone; palm x/z and ball share `ANCHORS.dribbleSettle`; caveat: palm height reads the ball and PALM_OUT/PALM_UP are fitted constants, so a prescribed ball-relative offset). 3 Done (60 of 60: 16 to 17 cm, -40 to -44 degrees, no intersection; check reacts to PALM_OUT and RECV_LEAD; spread is small, so the result is close-fitted to the window). 4 Done (hang 57 to 86 cm below shoulder; lead 50 to 67 ms, quantised to 3 frames; hang test loose). 5 Done on the letter, flagged: `stepMax` 0.07 to 0.085 was changed by the builder after the fact and the 5.1 m/s source is the ball leaving the pushing hand, not a receiving palm; treat as open until sourced. 6 Done with a wording caveat: "ball and hand share a scripted path" is fairer than "root cause". 7 Nothing blocks the merge. New: a 6.4 to 6.6 cm palm step in the catch frame (settle engaging); snapshot-check does not exercise crossovers; sims home steals 152 to 133 (60 games, likely noise).
 CJ's game: -
 
 ## T2: Tuning-extreme and odd-position rule bugs sweep

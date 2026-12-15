@@ -123,5 +123,14 @@
   "year": 1985,
   "title": "Poundage chart (one-rep max estimated from reps: 1RM = load x (1 + reps/30))",
   "ref": "Boyd Epley, Lincoln, Nebraska, University of Nebraska; not fetched, formula from memory"
+ },
+ "cmu06": {
+  "type": "capture",
+  "authors": "Carnegie Mellon University Graphics Lab",
+  "year": 2010,
+  "title": "Motion Capture Database, subject 06 trials 12 and 14, basketball crossover dribble (BVH conversion by cgspeed)",
+  "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh, Sequence-001-009/06/Data/06_12.zip and 06_14.zip)",
+  "doi": null,
+  "subject": "one subject, about 1.8 m assumed (stature taken from the capture and scaled to 1.8 m); licence: free for all uses"
  }
 }
