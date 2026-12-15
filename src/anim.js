@@ -790,6 +790,18 @@ function animStep(who, d, dt) {
   }
   const knee = (f, side) => v3(f.x + side * 0.02 * H, 0.28 * H, f.z + 0.3 * H);   // knees point forward, a little out
   P0.kneeL = knee(fL, 1); P0.kneeR = knee(fR, -1);
+  if (PL && !S.air && S.pgYaw && S.pgKB) {
+    // T30 step 7, the sandbox's knee aim: each knee points along the pelvis's forward direction plus 0.3 of its foot's direction (it bowed
+    // the knees out in walking and running when it leaned on the foot more); in a defensive stance the whole foot direction and a tilt outward.
+    const hy = P0.hipYaw || 0, df = animSmooth(0.3, 0.9, S.crouch), kb = S.pgKB;
+    for (const [side, f, key] of [[1, fL, 'kneeL'], [-1, fR, 'kneeR']]) {
+      const fy = S.pgYaw[side > 0 ? 0 : 1], wf = animLerp(0.3, 1, df);
+      let kx = Math.sin(hy) + wf * Math.sin(fy), kz = Math.cos(hy) + wf * Math.cos(fy); const kl = Math.hypot(kx, kz) || 1; kx /= kl; kz /= kl;
+      kx += side * 0.5 * df * Math.cos(hy); kz -= side * 0.5 * df * Math.sin(hy);   // the stance's knees out, along the hips' left
+      const hx = P0.pelvis.x + side * kb.hipHalf * Math.cos(hy), hz = P0.pelvis.z - side * kb.hipHalf * Math.sin(hy);
+      P0[key] = v3(hx + kx * 0.3 * H, Math.max(0.2 * H, (P0.pelvis.y + f.y) / 2), hz + kz * 0.3 * H);
+    }
+  }
   animShotRef(S, P0, d, H, dt);
   animShotExit(S, P0, dt, H);
   P0.gait = gait;
