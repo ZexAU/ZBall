@@ -221,7 +221,7 @@ function animPGFeet(S, d, dt, g) {
     return { feet, yaw: fyaw, pitch: fpitch, duty: gp.d, gp };
   };
   if (!d.grounded || S.air) { S.pgAir = true; return out(); }   // in the air the jump's legs take over (animStep)
-  if (S.pgAir) { S.pgAir = false; for (const F of S.pf) { F.st = 'plant'; F.y = 0; F.pitch = 0; F.tdT = S.pgT; } S.kick = true; }   // landed: both feet down where they reached
+  if (S.pgAir) { S.pgAir = false; for (const F of S.pf) { F.st = 'plant'; F.y = 0; F.pitch = 0; F.tdT = S.pgT; } S.kick = true; S.pgMove = false; }   // landed: both feet down where they reached, and stepping restarts like a start (the rear foot first)
   const moveWas = S.pgMove;
   // a stop is the body staying still, not passing through zero: a reversal touches zero speed for a few frames and keeps stepping
   S.pgStill = g.sp < 0.2 ? (S.pgStill || 0) + dt : 0;
@@ -261,18 +261,17 @@ function animPGFeet(S, d, dt, g) {
     }
     S.phase = (S.phase + dt / T) % 1;
     S.pf.forEach((F, i) => {
-      const p = (S.phase + (i ? 0.5 : 0)) % 1, held = S.plant && S.plant.side === F.side;   // the game's cut plant holds its foot down
-      if (F.st === 'plant' && !held) {
-        if (animPGCrossed(F.prevP, p, gp.d)) liftF(F, (1 - p) * T, hgt, false, 'clock', p);
-        else if (p > gp.d && p < 0.97 && S.pgT - F.tdT > 0.1) liftF(F, (1 - p) * T, hgt, false, 'late', p);   // the lift point moved past this foot (the duty factor changed)
-        else {                                            // the leg has reached full stretch behind the hips: that is toe-off, lift it (before the hips' reach limit drags it)
-          const hx = d.o.x + lx * F.side * kb.hipHalf, hz = d.o.z + lz * F.side * kb.hipHalf, ox = F.x - hx, oz = F.z - hz, hd = Math.hypot(ox, oz);
-          // the foot's roll onto its ball at this moment (as drawn below) raises the ankle and brings it forward: reach the leg has left
-          const a = p < gp.d ? animLerp(0.45, 0.7, gp.run) * animSmooth(0.55, 1, p / gp.d) * g.k : 0, rise = Lf * Math.sin(a) + hb * Math.cos(a) - hb, fwd = Lf - (Lf * Math.cos(a) - hb * Math.sin(a));
-          const up = Math.max(0, Math.max(hipY0 - AP.animPelvisRate * dt, 0.38 * H) - kb.ankleY - rise), legL = (kb.thigh + kb.shin) * 0.97, behind = Math.max(0, hd - fwd);
-          if (S.pgT - F.tdT > 0.08 && ox * vx + oz * vz < 0 && Math.hypot(behind + vs * dt, up) > legL)   // a foot that has just landed stays down at least a sprinter's shortest contact (about 0.08 s; Weyand 2000)
-            liftF(F, (1 - p) * T, hgt, false, 'reach', p);   // it still lands when the step clock says
-        }
+      const p = (S.phase + (i ? 0.5 : 0)) % 1, held = S.plant && S.plant.side === F.side;   // the game's cut plant holds its foot down, until the leg is at full stretch
+      if (F.st === 'plant') {
+        // the leg has reached full stretch behind the hips: that is toe-off, lift it (before the hips' reach limit drags it). The foot's roll
+        // onto its ball at this moment (as drawn below) raises the ankle and brings it forward: reach the leg has left.
+        const hx = d.o.x + lx * F.side * kb.hipHalf, hz = d.o.z + lz * F.side * kb.hipHalf, ox = F.x - hx, oz = F.z - hz, hd = Math.hypot(ox, oz);
+        const a = p < gp.d ? animLerp(0.45, 0.7, gp.run) * animSmooth(0.55, 1, p / gp.d) * g.k : 0, rise = Lf * Math.sin(a) + hb * Math.cos(a) - hb, fwd = Lf - (Lf * Math.cos(a) - hb * Math.sin(a));
+        const up = Math.max(0, Math.max(hipY0 - AP.animPelvisRate * dt, 0.38 * H) - kb.ankleY - rise), legL = (kb.thigh + kb.shin) * 0.97, behind = Math.max(0, hd - fwd);
+        const stretched = S.pgT - F.tdT > 0.08 && ox * vx + oz * vz < 0 && Math.hypot(behind + vs * dt, up) > legL;   // a foot that has just landed stays down at least a sprinter's shortest contact (about 0.08 s; Weyand 2000)
+        if (stretched) { liftF(F, (1 - p) * T, hgt, false, held ? 'plant-reach' : 'reach', p); if (held) S.plant = null; }   // it still lands when the step clock says; a cut plant's foot pushes off here and the plant is over
+        else if (!held && animPGCrossed(F.prevP, p, gp.d)) liftF(F, (1 - p) * T, hgt, false, 'clock', p);
+        else if (!held && p > gp.d && p < 0.97 && S.pgT - F.tdT > 0.1) liftF(F, (1 - p) * T, hgt, false, 'late', p);   // the lift point moved past this foot (the duty factor changed)
       }
       F.prevP = p;
     });
