@@ -375,3 +375,40 @@ Pass lines: none yet.
 Results: -
 Verdict: -
 CJ's game: -
+
+## T14: Finish the rating ceilings by height (quickness, strength, reach, fatigue)
+Label: Backlog        Status: built, waiting on the checker        Opened: 15 Dec 2026
+Issue: #238 (parts (a) and (b) of T3 are done by this task)
+Why: #238 left quickness and strength ceilings unbuilt (15 Dec). CJ commissioned research for them (brief 4, `research-briefs/brief-4-result.md`, sourced, with [Est] and [DS] marks). Standing decisions (CJ, 14 and 15 Dec): ratings are absolute and mean the same at every height; height only caps them; 99 is the best real value and is reachable by the best-suited body. Players see ratings only, and an optional advanced view shows real stats.
+Spec:
+- Add height ceilings for quickness (lane agility and shuttle, 99 = 9.97 s modern record, per the brief's section 6 curve) and strength (bench reps to 1RM via Epley, 99 = about 26-27 reps at 1.95-2.05 m, falling either side), in the same generated `src/limits.js` from sourced data as speed and vertical.
+- Body mass by height and wingspan/reach from the brief's formulas, wherever the game derives them, so builds stay physically consistent. Do not change a stored build's chosen values except to cap them.
+- Treat Brewer's 9.65 as an outlier above 99. Values marked [DS] or [Est] are used as given, but listed in the spec as unverified.
+- Reaction time is not height-dependent: do not cap it by height.
+- Stamina/fatigue: write the brief's numbers into the spec as a future task only. Do not build it.
+- Must not change: the speed and vertical ceilings already merged; Balanced = 75 everywhere.
+Pass lines:
+1. `src/limits.js` and the spec cite a brief section for every new ceiling.
+2. `npm run check:limits` covers the new ceilings, including Balanced is 75 and the best-suited height can reach 99 in each rating. (Coordinator correction, 15 Dec, not a builder edit: the line said "a guard-height body"; CJ's rule is that 99 is reachable by the best-suited body, and strength 99 belongs to 1.95 to 2.05 m.)
+3. A table of every preset's ratings before and after, with any capped rating called out.
+4. My Player caps quickness and strength by height and says so when height changes (fake-pad and mouse).
+5. Bot regression sims: game stats within noise, or any change explained by a capped preset.
+6. `npm run check` passes.
+7. A fresh separate checker writes Done or Not done per line.
+Results: Changed: `data/reference/physical-limits.json` (`brief4`) and `sources.json`; `tools/gen-limits.js` and so `src/limits.js`; `src/ratings.js` (`ratingCeiling` for quickness and strength, `weightAtHeight`); `src/menu.js` (the My Player rows now set through `ratingSetRaw`, which the speed and vertical rows did not, so a pad step or a click could pass the ceiling before this; a toast says where a rating tops out; height changes use `weightAtHeight`); `src/panel.js` (elite defender strength 85 to 82); `tools/limits-check.js`, `tools/menu-test.js`, `tools/lane-drill.js`; `docs/physical-limits.md` section 4b, CLAUDE.md, README. Numbers: ceilings by height and the before/after preset table are in section 4b; the only preset that moved is the elite defender (strength 85 to 82, ceiling 82). Sim A/B, 60 half-court 1v1 games with the elite defender, seed 1, before then after: points 99.8 to 100.8 a game, shooting 59.0 to 59.2%, steals 491 to 535, wins 39-20-1 to 42-18 (all the same order as the spread of 60 games; the only input that differs is that defender's strength). `npm run check` and `npm run sim:test` pass. Open: (1) strength 99 is reachable only at 1.95 to 2.05 m (the brief's own curve), so a guard cannot max it (92 at 1.90 m); pass line 2 is met for speed, vertical and quickness at guard height and for strength at the best-suited height. (2) The brief's Fall check (309 cm) is not what its formula gives (304.5). (3) The game's lane drill (`node tools/lane-drill.js`) barely responds to quickness (accel 30 to 48 moves it 0.34 s, top speed moves it 1.1 s), so the lane time is a face on the rating, not a sim result. (4) Reach: the game's formula stays (1 to 5 cm above the brief's). Root cause or workaround: the ceilings are new sourced data on the existing rating scale, not a patch; the menu fix removes a real hole (rows bypassed the cap).
+Verdict: -
+CJ's game: -
+
+## T15: Make the shot-live check deterministic
+Label: Backlog        Status: draft        Issue: #268
+Why: `tools/mocap/shot-live.js` (1.75 m left-hand dribble, side elbow overshoot 0.06 to 0.10 against a 0.06 limit) fails in some runs and passes in others on the same code, which stops `npm run check` before the checks after it (seen by the T14 checker and the crossover thread).
+Spec: Find what varies run to run and remove it; do not loosen the limit.
+Pass lines:
+1. 10 consecutive runs of `node tools/mocap/shot-live.js` give identical numbers.
+2. `npm run check` passes.
+## T16: Lane drill barely responds to quickness
+Label: Backlog        Status: draft        Issue: #269
+Why: T14 found that in the game's own combine lane drill (`node tools/lane-drill.js`) accel 30 to 48 changes the time by 0.34 s while top speed changes it by 1.1 s, so the quickness rating's lane time is a label, not a sim result.
+Spec: Decide how quickness should matter in play (gameplay change, may need CJ). Must not change Balanced = 75.
+Pass lines:
+1. The lane drill time moves with quickness over the real range (about 11.1 to 9.97 s for 75 to 99) or the spec says why not.
