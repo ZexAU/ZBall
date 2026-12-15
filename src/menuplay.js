@@ -83,7 +83,7 @@ function sideScreen(mode, applying) {
       if (it.start) return start();
       if (it.pill) {
         const id = it.pill.id;
-        if (id === 'size') { setup.format = setup.format === '2v2' ? '1v1' : '2v2'; setupFix(); }
+        if (id === 'size') { setup.format = setup.format === '2v2' ? '1v1' : '2v2'; setupFix(); S.r = grid().length - 1; }   // the row count changes: stay on the pills
         else if (id === 'speed') setup.speed = cycle([1, 2, 4], setup.speed, 1);
         else if (id === 'rules') return openRules();
         menuRemember(); return;
@@ -158,7 +158,7 @@ function sideScreen(mode, applying) {
         const m = model(), sel = watching || setup.seated ? clamp() : null;
         const el = document.createElement('div'); el.className = 'side';
         const boxHtml = b => {
-          const isSel = sel && sel.box === m.boxes.find(x => x.slot === b.slot), hover = !sel && S.tok.side === b.slot[0] && S.tok.idx === +b.slot[1] - 1 && S.tok.side !== 'c';
+          const isSel = sel && sel.box && sel.box.slot === b.slot, hover = !sel && S.tok.side === b.slot[0] && S.tok.idx === +b.slot[1] - 1 && S.tok.side !== 'c';
           const lock = !b.seatable && !watching && b.kind === 'bot', lvl = b.level ? (IQ_LEVELS[b.level] || {}).label + ' ' + pips(b.level) : '';
           return '<div class="sbox ' + b.kind + (isSel ? ' sel' : '') + (hover ? ' hover' : '') + '" data-slot="' + b.slot + '"><div class="port">' + (b.kind === 'you' ? '●' : '▪') + '</div><div class="who"><b>' + b.occupant + '</b><small>' + b.player + (lvl ? ' · ' + lvl : '') + '</small></div>' + (b.kind === 'you' ? '<small class="ov">' + rosterOverall(d.player) + '</small>' : '') + '</div>';
         };

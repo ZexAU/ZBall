@@ -11,6 +11,41 @@
    MENU SCREENS section below.
    ============================================================ */
 const MENU_PAD = { view: 8, open: 9, select: 0, back: 1, up: 12, down: 13, left: 14, right: 15 };   // 9 Options, 0 Cross, 1 Circle, 12-15 d-pad
+
+// PAD FOCUS FOR A PLAIN HTML SCREEN (the online lobby): d-pad or left stick moves a highlight to the nearest control in that direction,
+// Cross presses it (a text box takes focus), Circle runs `back`. The highlight shows once the pad is used. Same buttons as the menu.
+function padOverlay(rootEl, selector, back) {
+  const prev = {}, hold = { dir: '', next: 0 }; let idx = 0, was = false, used = false;
+  const pad = () => { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) return g; return null; };
+  const down = (g, n) => { const b = g.buttons[MENU_PAD[n]]; return !!(b && b.pressed); };
+  const items = () => [...rootEl.querySelectorAll(selector)].filter(e => !e.disabled && e.offsetParent !== null);
+  const centre = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  function nearest(list, from, dir) {   // the closest control that lies that way; the cross-axis counts double
+    const [fx, fy] = centre(list[from]), v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir]; let best = -1, bs = 1e9;
+    list.forEach((e, i) => { if (i === from) return; const [x, y] = centre(e), dx = x - fx, dy = y - fy, along = dx * v[0] + dy * v[1], across = Math.abs(dx * v[1]) + Math.abs(dy * v[0]);
+      if (along > 1 && along + 2 * across < bs) { bs = along + 2 * across; best = i; } });
+    return best;
+  }
+  return { get used() { return used; },
+    poll(shown) {
+      const g = pad();
+      if (!shown || !g) { was = false; used = false; for (const e of rootEl.querySelectorAll('.padsel')) e.classList.remove('padsel'); return; }
+      if (!was) { was = true; idx = 0; for (const n in MENU_PAD) prev[n] = down(g, n); }   // the press that opened it does not act here
+      const edge = n => { const d = down(g, n), e = d && !prev[n]; prev[n] = d; return e; };
+      const e = {}; for (const n of ['select', 'back', 'up', 'down', 'left', 'right']) e[n] = edge(n);
+      const list = items(); if (!list.length) return;
+      idx = Math.min(idx, list.length - 1);
+      const x = g.axes[0] || 0, y = g.axes[1] || 0, now = performance.now();
+      let dir = e.up ? 'up' : e.down ? 'down' : e.left ? 'left' : e.right ? 'right' : '';
+      const sd = Math.abs(y) > 0.55 && Math.abs(y) >= Math.abs(x) ? (y > 0 ? 'down' : 'up') : Math.abs(x) > 0.55 ? (x > 0 ? 'right' : 'left') : '';
+      if (!dir && sd) { if (sd !== hold.dir) { hold.dir = sd; hold.next = now + 380; dir = sd; } else if (now >= hold.next) { hold.next = now + 160; dir = sd; } } else if (!sd) hold.dir = '';
+      if (dir) { used = true; const k = nearest(list, idx, dir); if (k >= 0) idx = k; }
+      if (e.select) { used = true; const t = list[idx]; if (t.tagName === 'INPUT') t.focus(); else t.click(); }
+      if (e.back) { used = true; back(); }
+      const now2 = items(); idx = Math.min(idx, now2.length - 1);
+      now2.forEach((el, i) => el.classList.toggle('padsel', used && i === idx));
+    } };
+}
 const STORE_HUD = 'courtPhysics.hudHidden';
 const setHud = show => { $('hud').style.display = show ? '' : 'none'; try { localStorage.setItem(STORE_HUD, show ? '' : '1'); } catch (e) {} };
 // Hidden until the player turns it on: only the Controls box shows by default. '' saved = chosen on, unset = never chosen.
@@ -274,7 +309,7 @@ const multiplayerRows = () => [
 const SETTINGS_SUBS = [
   { label: 'Controls and camera', rows: ['Shot mode', 'Camera'], desc: 'How you shoot, and the view.' },
   { label: 'Sound', rows: ['Sound', 'Volume', 'Crowd'], desc: 'Volume and the crowd.' },
-  { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Player bodies', 'Controls help', 'Stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
+  { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Controls help', 'Stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
 const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel'), animViewRow()];
@@ -533,6 +568,7 @@ const gameMenu = (() => {
     // called by the frame loop with the sampled input: polls the menu buttons, and swallows game input while open
     filter(inp) {
       const was = open;
+      if (typeof lobbyPadActive === 'function' && lobbyPadActive()) { syncPad(); lobbyPadPoll(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the lobby screen has the pad (src/lobby.js)
       if ((typeof statsView !== 'undefined' && statsView.open) || (typeof galleryView !== 'undefined' && galleryView.open) || animView.open) { syncPad(); return Object.assign({}, NEUTRAL, { rs: frozenRs || undefined }); }   // the Stats screen has the pad
       pollPad();
       if (!was) return inp;               // the button that closes the menu (Cross on Resume) does not reach the game

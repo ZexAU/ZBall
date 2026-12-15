@@ -195,3 +195,17 @@ Pass lines:
 Results: -
 Verdict: -
 CJ's game: -
+
+## T8: Controller navigation in every in-game menu
+Label: Backlog        Status: done, waiting on CJ's game        Opened: 15 Dec 2026
+Issue: none (UI fix)
+Why: CJ, 15 Dec: "watch bot, and i presume other in game menus, dont have controller support. i cant dpad up to them to change the settings" (screenshot: the paused Game menu in Watch bots, with player slots, Team size, Speed, Rules and Apply and restart).
+Spec: Every overlay reachable in a game works on the pad as the main menu does: d-pad or left stick moves focus, the focus is visible, Cross activates, left and right change a value, Circle goes back. Reuse the main menu's code. Must not change: keyboard and mouse behaviour, gameplay controls with a menu closed, layout.
+Pass lines:
+1. A list of every in-game menu found, each marked covered.
+2. In each menu, with a gamepad only, every control can be reached and changed (fake-pad test in `tools/menu-test.js`).
+3. Opening a menu with the pad does not also fire a gameplay action, and closing it does not either.
+4. `npm run check` passes.
+Results: Menus found: pause menu in quick, practice, watch (and host, guest: same rows), every sub-screen of Settings, Tools and My Player; the Watch setup and Game setup side-select screen; the Rules pill screen; Stats, My Player gallery and the Animations viewer (already had pad); the online lobby (had none, now has); the legacy "Play online" corner panel (mouse-only popover that does not pause the game: not covered, see PR). Causes: (a) the side-select screen compared boxes by object identity, so no box was ever highlighted and the first focus was invisible; (b) the lobby had no pad code; (c) Settings > Display listed a removed row ("Player bodies"), which crashed that screen for everyone.
+Verdict: -
+CJ's game: -

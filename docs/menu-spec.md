@@ -381,7 +381,7 @@ difficulty/style; the Watch settings (separately); and all Settings. **Not remem
 **Circle/B** back one screen, always. **Options/Menu** opens the pause menu in a game, does nothing on the main menu.
 **L1/R1** switch between sibling sections on screens that have them (Settings tabs, Setup sections) *[new]*.
 **Triangle/Y** on the main menu also jumps to the background game (Watch live). **Square/X** secondary action shown in the footer ("Reset to defaults", "Kick"). On a Setup screen **Triangle/Y** is quick **Start** *[new]*. **Left/Right** change a choice or slider; no hold-then-move combinations (XAG 107).
-The first press from a freshly seen pad only wakes it (already so).
+The first press from a freshly seen pad only wakes it (already so). Every screen reachable in a game has pad focus: the pause menus, the side-select screen, Stats, My Player, Animations, and the online lobby (d-pad or stick moves to the nearest control, Cross presses, Circle goes back); `npm run check:menu` drives them with a fake pad.
 
 **Keyboard.** Arrows or WASD move, Enter/Space select, Esc/Backspace back, O opens the pause menu, Tab is not required.
 Every screen is keyboard-complete (host, join, type a room code, leave).
