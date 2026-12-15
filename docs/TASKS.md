@@ -366,12 +366,47 @@ Results: -
 Verdict: -
 CJ's game: -
 
-## T13: Dunk take-off distance by reach and vertical
-Label: Backlog        Status: draft (no spec yet)        Owner: CJ, in a dedicated thread        Opened: 15 Dec 2026
+## T13: Dunk take-off window: jump only as high as the dunk needs, leave as early as you can
+Label: Backlog        Status: draft (CJ to review `docs/dunk-design.md` first)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
 Issue: file it if missing (`gameplay`, `backlog`)
-Why: CJ, 15 Dec: "im testing a Wem B slasher, and the dunk issue is even more apparent. he can reach the ring from outside the restricted zone, yet he runs up next to the basket before he jumps. this likely needs a dedicated session too, to ensure my ideas are understood fully."
-Spec: none yet. CJ runs it himself so his ideas are understood fully.
-Pass lines: none yet.
+Design: `docs/dunk-design.md` sections 1 and 2.
+Why: CJ, 15 Dec: "im testing a Wem B slasher, and the dunk issue is even more apparent. he can reach the ring from outside the restricted zone, yet he runs up next to the basket before he jumps." CJ, 15 Dec: "extremely tall players still walk right up to the basket before they initiate their dunk, so their arms end up a foot above the basket, then it comes straight down vertically ... they take off where their peak height is the point where they dunk, they dont jump 3 feet above it then slam down immediately." CJ, 15 Dec: "if you're coming in from outside, it needs to be the earliest point it possibly can. with momentum, michael jordan style."
+Spec (draft):
+- Replace the fixed dunk jump (`finishJumpH() * dunkJumpScale` + `dunkRunLift`) and the fixed run-in spot (`dunkStandoff` + 95% carry in `requestFinish`) with a solve: from the body (height, wingspan through `reach.js`, vertical from ratings and `limits.js`) and the closing speed, the take-off window (nearest: the least jump whose hand path reaches the dunk point; furthest: the full jump, dunking on the way down).
+- The take-off decision is made once, when the gather ends, from the real state. Holding the stick from outside the window takes off at the far edge; pushing it inside the window takes off from there. The run is never steered.
+- The jump height is the one whose hand path reaches the dunk point from the actual take-off spot (`dunkClear` over the rim).
+- No window: as today (layup band or no dunk).
+- Must not change: the gather (except where it ends), layups, jump shots, vertical and speed ceilings.
+- Real take-off distances of running dunks by body need a cited source in `data/reference/` before the pass lines are fixed.
+Pass lines (draft):
+1. Over a sweep of builds (1.80 to 2.25 m, wingspans to +0.25 m, vertical 40 to 99) and approach speeds, a dunk held from outside the window takes off within 0.15 m of the window's far edge as solved for that build and speed (log).
+2. Longer reach gives a further take-off at the same speed and vertical: monotonic over the sweep.
+3. Take-off distance at a run sits inside the cited real range for comparable bodies (source id in `data/reference/`).
+4. The hand's highest point over the rim at the slam is no more than `dunkClear` + 0.15 m when the take-off is at the window's near edge; from the far edge the slam comes after the body's apex.
+5. No dunk from a spot where the hand path misses the dunk point (0 in the sweep).
+6. `npm run check`, `npm run check:dunk`, `npm run check:gather`, `npm run check:pose`, `npm run sim:test` pass; contact sheets attached.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T18: Dunk in the air: stick picks the hand, stick down slams, blocks by contact
+Label: Backlog        Status: draft (after T13)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Issue: file it if missing (`gameplay`, `backlog`)
+Design: `docs/dunk-design.md` sections 3 and 4.
+Why: CJ, 15 Dec: "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". CJ, 15 Dec: "R2, run towards the basket, right stick up to pick hand location, (which can change in mid air, accounting for physics and semi realism) and right stick down to actually throw the ball down." CJ, 15 Dec: "the arm follows the arc at the latest possible moment. like giannis where he holds the ball straight up statue of liberty style, then slams it down last moment."
+Spec (draft): stick angle at take-off picks two hands (straight up) or a hand (to a side); in the air the stick moves the ball inside the arm's reach envelope at a real (cited) hand speed; a hand switch passes the ball across in real (cited) time; stick down slams from where the hand is; no stick down holds the ball up and slams at the latest moment it can still go in. A dunk block is contact only (defender hand meets the ball, every frame), replacing the stuffed roll. New state goes in the online snapshot. Pass lines to be written once T13 is done and the hand-speed and block data are in.
+Pass lines: to be written.
+Results: -
+Verdict: -
+CJ's game: -
+
+## T19: Defending a dunk: bots read the finisher's reachable ball
+Label: Backlog        Status: draft (after T18)        Owner: CJ's dunk thread        Opened: 15 Dec 2026
+Issue: file it if missing (`ai`, `backlog`)
+Design: `docs/dunk-design.md` section 4.
+Why: CJ, 15 Dec: "the maths can also calculate the requirement to get over a defender. so jumping from one position uncontested could use the minimum, contested could change to get over the defenders height/block stats."
+Spec (draft): the take-off solve raises the height needed for a defender in the line, from measured block data (research brief 2); a bot defender times its jump and hand at where the finisher's ball can get to along the known arc, walling up or reaching. Pass lines to be written once research brief 2 is in.
+Pass lines: to be written.
 Results: -
 Verdict: -
 CJ's game: -
