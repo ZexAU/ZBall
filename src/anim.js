@@ -39,6 +39,7 @@ const ANIM_DEFAULTS = {
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
   animClassic: true,     // the gait in play: feet swung under the body on a stride wheel. false runs the shelved world-planted stride gait (PR 215), which has no UI (its arm swing looked like karate chops; see docs/movement-animation.md)
   animPlantDrop: 1,      // how far the hips sink while a foot is planted for a cut
+  animPGSwing: 0.6,      // planted gait: share of the sandbox's arm swing (CJ, 16 Dec: "the arms swing WAY too much"; 1 = the sandbox's)
   animTurnRate: 800,     // deg/s: the fastest the drawn body turns with the planted gait (a fast spin move is about 360 deg in 0.45 s [est.]); the game's facing can turn faster
   animGait: 'classic',   // the gait in play: 'classic' (feet swung under the body) or 'planted' (feet fixed on the floor while down, from the motion sandbox, T30)
   animStartAccel: 7.4,   // m/s² of speeding up at which the planted gait's steps are fully the quick, short steps of a hard start (sandbox: top speed / 1.15 s)
@@ -341,7 +342,7 @@ function animPGFeet(S, d, dt, g) {
 const _pgE = new THREE.Euler(), _pgQ = new THREE.Quaternion(), _pgQa = new THREE.Quaternion(), _pgM = new THREE.Matrix4(), _pgV = new THREE.Vector3();
 function animPGArms(S, P0, H, sp, dt) {
   const gp = S.pgGP, kb = S.pgKB, mw = S.pgMW.y, run = gp.run * mw, c = Math.cos(2 * Math.PI * S.phase);
-  if (!S.pgAS) { S.pgAS = {}; for (const sd of [1, -1]) S.pgAS[sd] = { p: animSO(4.4, 0.5, 0, 0.05), a: animSO(4.4, 0.55, 0, 0.1), e: animSO(4.4, 0.5, 0, 0.3), w: animSO(4.4, 0.7, 0, -0.15) }; }
+  if (!S.pgAS) { S.pgAS = {}; for (const sd of [1, -1]) S.pgAS[sd] = { p: animSO(4.4, 0.8, 0, 0.05), a: animSO(4.4, 0.55, 0, 0.1), e: animSO(4.4, 0.5, 0, 0.3), w: animSO(4.4, 0.7, 0, -0.15) }; }
   // the chest frame, as skelPose builds it: forward and right turned by the hips' and chest's yaw, up tipped by pitch and roll
   const ty = (P0.hipYaw || 0) + (P0.torsoYaw || 0), tp = P0.torsoPitch || 0, tr = P0.torsoRoll || 0;
   const F = v3(Math.sin(ty), 0, Math.cos(ty)), R = v3(-Math.cos(ty), 0, Math.sin(ty));   // local: +x is the left
@@ -354,7 +355,7 @@ function animPGArms(S, P0, H, sp, dt) {
   const out = {};
   for (const sd of [1, -1]) {
     const fw = sd > 0 ? -c : c;   // the left arm swings forward with the right leg
-    const amp = animLerp(0.20 + 0.03 * Math.min(sp, 2.2), animLerp(0.5, 1.05, animSmooth(3, 8, sp)), gp.run) * mw * AP.animSwing;
+    const amp = animLerp(0.20 + 0.03 * Math.min(sp, 2.2), animLerp(0.5, 1.05, animSmooth(3, 8, sp)), gp.run) * mw * AP.animSwing * AP.animPGSwing;   // CJ, 16 Dec: "the arms swing WAY too much" (a jog's hand reached 51 cm ahead of the shoulder): animPGSwing
     const eR = animLerp(0.07, animLerp(0.17, 0.33, animSmooth(4, 9, sp)), run);
     const t = { p: 0.05 + amp * fw + (S.pgMove ? 0 : 0.025 * Math.sin(S.pgT * 1.7)), a: 0.1 + 0.06 * run, e: animLerp(0.3, animLerp(1.35, 1.55, animSmooth(4, 9, sp)), run) + eR * fw, w: -0.15 - 0.15 * run };
     const A = S.pgAS[sd], p = animSOStep(A.p, dt, t.p), a = animSOStep(A.a, dt, t.a), e = animSOStep(A.e, dt, t.e), w = animSOStep(A.w, dt, t.w);
@@ -957,6 +958,7 @@ function updateAnim(dt) {
   const addA = (key, min, max, step, name, tip) => { const c = fA.add(AP, key, min, max, step).name(name); c.domElement.title = tip; c.onFinishChange(animSave); return c; };
   fA.add(AP, 'animOn').name('Animate bodies').onFinishChange(animSave).domElement.title = 'Build running, sliding, jumping and arm poses from the physics. Off: the skeleton uses its own simple stride.';
   fA.add(AP, 'animGait', { 'Classic': 'classic', 'Planted (new, T30)': 'planted' }).name('Gait').onFinishChange(v => { animSave(); log('ANIM', 'Gait: ' + v); }).domElement.title = 'Classic: the feet swing back and forth under the body and slide while down. Planted (new): each foot stays fixed on the floor while it is down and steps to a spot predicted from your movement, with cadence from measured walking and running. The game moves the body the same either way.';
+  addA('animPGSwing', 0, 1.5, 0.01, 'Arm swing (planted)', 'Planted gait: how big the arm swing is, as a share of the sandbox\'s (1). Started at 0.6 because the full swing read far too big in the game.');
   addA('animTurnRate', 200, 3000, 10, 'Body turn speed (deg/s)', 'Planted gait: the fastest the drawn body turns to follow your facing. The game itself can turn faster; the body catches up at this rate.');
   addA('animStartAccel', 2, 20, 0.1, 'Hard-start steps (m/s²)', 'Planted gait: speeding up at this rate or more, the steps are the quick, short steps of a sprint start. Lower: more starts use them.');
   fA.add(AP, 'animPreview').name('Pose preview lines').onFinishChange(animSave).domElement.title = 'Draw the animation pose as thin lines over each player, for tuning these sliders.';
