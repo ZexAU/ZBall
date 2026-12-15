@@ -93,13 +93,13 @@ const RATING_DESC = {
   handle: () => 'Your ball handling. The ball changes hands by itself as you move (crossover, through the legs, behind the back, a body turn). 75 is competent; higher keeps more speed through each one and leaves a poke less time while the ball crosses in front of you. Now ' + P.rateHandle + '.',
   rebound: () => 'Your rebounding: when you jump for a loose ball or a rebound, how much the take-off leans toward where your hands can meet it (75 is competent; 0 still gets a quarter of it). A stick pushed away from the ball always wins. Not priced in the build yet. Now ' + P.rateRebound + '.',
   perim: () => 'Your perimeter defence when you defend in a game: how quick your slide is in the L2 stance, how strongly L2 keeps a driver in front of you, and the closeout part of your contest (50 is an average wing). Now ' + P.ratePerim + '.',
-  strength: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average. ' + bodyPushText(P.plWeight, P.rateStrength),
+  strength: () => 'How hard your legs drive into a body you lean on: holding a box-out, backing a defender down in the post (L2 near the rim), or staying on your line through a bump. 60 is average, 99 the best bench press tested. ' + bodyPushText(P.plWeight, P.rateStrength) + ceilText('strength'),
   weight: () => 'Body weight. Heavier carries more into a collision and pushes harder (with strength): better box-outs, backdowns and drives through contact, but no faster. Changing height keeps your build (BMI). ' + bodyPushText(P.plWeight, P.rateStrength),
   block: () => 'Your block rating when you defend in a game: a bigger blocking hand and a stronger contest (50 is an average wing, 99 an elite rim protector). Now ' + P.rateBlock + '.',
   height: () => 'Taller means a bigger body, higher hands, a higher release that is harder to block, and longer reach on defence. It also makes athleticism cost more. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.',
   wingspan: () => 'Longer arms raise your release point, let you catch wider and higher, and reach further on defence. Priced by how much longer than your height it is. Standing reach now ' + (0.5 * P.plHeight + 0.79 * P.plWingspan).toFixed(2) + ' m.',
   speed: () => 'Top speed: ' + P.sprintSpeed.toFixed(1) + ' m/s with R2 held, ' + P.jogSpeed.toFixed(1) + ' m/s jogging. 99 is the fastest anyone has been timed, a guard.' + ceilText('speed'),
-  quick: () => 'How fast you speed up, stop and change direction: ' + Math.round(P.accel) + ' m/s² to speed up, ' + P.decel + ' to stop.',
+  quick: () => 'How fast you speed up, stop and change direction: ' + Math.round(P.accel) + ' m/s² to speed up, ' + P.decel + ' to stop. 99 is the best lane-agility time ever tested.' + ceilText('quick'),
   vertical: () => 'How high you jump: ' + jumpCm(P.jumpSpeed) + ' cm. Jump shots rise with it, so a higher release is harder to block. 99 is the best vertical ever tested.' + ceilText('vertical'),
 };
 function buildChange(id, fn) {
@@ -114,17 +114,18 @@ function buildChange(id, fn) {
 const BODY_STEP = { height: ['plHeight', 0.01, 'cm'], wingspan: ['plWingspan', 0.01, 'cm'], weight: ['plWeight', 1, 'kg'] };
 function costText(id) {
   const o = buildOverall(), c = o.cost[id], r = ratingOf(id), was = pickBuild(), b = BODY_STEP[id];
-  if (b) { if (id === 'height') P.plWeight = P.plWeight * ((P.plHeight + b[1]) / P.plHeight) ** 2; P[b[0]] += b[1]; } else ratingSetRaw(id, r + 1);
+  if (b) { if (id === 'height') P.plWeight = weightAtHeight(P.plWeight, P.plHeight, P.plHeight + b[1]); P[b[0]] += b[1]; } else ratingSetRaw(id, r + 1);
   const next = buildOverall().exact - o.exact; Object.assign(P, was);
   return ' Costs ' + c.toFixed(1) + ' of your ' + o.overall + ' overall' + (!b && r >= 99 ? ' (maxed).' : '; the next ' + (b ? b[2] : 'point') + ' adds ' + next.toFixed(2) + '.');
 }
 function ratingRow(id) {
   const R = RATINGS[id], desc = () => RATING_DESC[id]() + costText(id);
-  if (id === 'height') return { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => buildChange(id, () => { P.plWeight = Math.round(P.plWeight * (v / P.plHeight) ** 2); P.plHeight = v; }), fmt: v => v.toFixed(2) + ' m', desc };
+  if (id === 'height') return { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => buildChange(id, () => { P.plWeight = Math.round(weightAtHeight(P.plWeight, P.plHeight, v)); P.plHeight = v; }), fmt: v => v.toFixed(2) + ' m', desc };
   if (id === 'wingspan') return { label: 'Wingspan', num: [1.6, 2.5, 0.01], get: () => P.plWingspan, set: v => buildChange(id, () => { P.plWingspan = v; }), fmt: v => v.toFixed(2) + ' m', desc };
   if (id === 'weight') return { label: 'Weight', num: [65, 150, 1], get: () => P.plWeight, set: v => buildChange(id, () => { P.plWeight = v; }), fmt: v => v + ' kg', desc };
-  if (R.set) return { label: R.label, num: [0, 99, 1], get: () => Math.round(ratingOf(id)), set: v => buildChange(id, () => R.set(v)), fmt: v => v + '  ·  ' + R.face(), desc };
-  return { label: R.label, num: [0, 99, 1], get: () => P[R.key], set: v => buildChange(id, () => { P[R.key] = v; }), fmt: v => v, desc };
+  const put = v => buildChange(id, () => ratingSetRaw(id, v)), capNote = v => { if (R.capped && v > Math.floor(ratingCeiling(id) + 1e-6)) toast(R.label + ' tops out at ' + Math.floor(ratingCeiling(id) + 1e-6) + ' at ' + P.plHeight.toFixed(2) + ' m'); };
+  if (R.set) return { label: R.label, num: [0, 99, 1], get: () => Math.round(ratingOf(id)), set: v => { capNote(v); put(v); }, fmt: v => v + '  ·  ' + R.face(), desc };
+  return { label: R.label, num: [0, 99, 1], get: () => P[R.key], set: v => { capNote(v); put(v); }, fmt: v => v, desc };
 }
 const overallText = () => { const o = buildOverall().overall; return buildCapOn() ? o + ' / ' + P.buildCap : String(o); };
 // A sub-menu per category: Cross (or right) opens it, Circle comes back.

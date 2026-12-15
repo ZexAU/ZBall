@@ -223,3 +223,26 @@ Pass lines:
 Results: Cause: the side-select screen kept one draft (level, style, build) for every box and wrote it to the game-wide P.oppIQ / P.oppProfile / P.defPreset on Start. Now each seat has its own draft, applied per player (`SLOT_CFG`, `slotCfgApply` in src/rules.js). Not covered: Practice's pause-menu defender rows (single defender, not a seat screen).
 Verdict: -
 CJ's game: -
+
+## T10: Finish the rating ceilings by height (quickness, strength, reach, fatigue)
+Label: Backlog        Status: built, waiting on the checker        Opened: 15 Dec 2026
+Issue: #238 (parts (a) and (b) of T3 are done by this task)
+Why: #238 left quickness and strength ceilings unbuilt (15 Dec). CJ commissioned research for them (brief 4, `research-briefs/brief-4-result.md`, sourced, with [Est] and [DS] marks). Standing decisions (CJ, 14 and 15 Dec): ratings are absolute and mean the same at every height; height only caps them; 99 is the best real value and is reachable by the best-suited body. Players see ratings only, and an optional advanced view shows real stats.
+Spec:
+- Add height ceilings for quickness (lane agility and shuttle, 99 = 9.97 s modern record, per the brief's section 6 curve) and strength (bench reps to 1RM via Epley, 99 = about 26-27 reps at 1.95-2.05 m, falling either side), in the same generated `src/limits.js` from sourced data as speed and vertical.
+- Body mass by height and wingspan/reach from the brief's formulas, wherever the game derives them, so builds stay physically consistent. Do not change a stored build's chosen values except to cap them.
+- Treat Brewer's 9.65 as an outlier above 99. Values marked [DS] or [Est] are used as given, but listed in the spec as unverified.
+- Reaction time is not height-dependent: do not cap it by height.
+- Stamina/fatigue: write the brief's numbers into the spec as a future task only. Do not build it.
+- Must not change: the speed and vertical ceilings already merged; Balanced = 75 everywhere.
+Pass lines:
+1. `src/limits.js` and the spec cite a brief section for every new ceiling.
+2. `npm run check:limits` covers the new ceilings, including Balanced is 75 and a guard-height body can reach 99 in each rating.
+3. A table of every preset's ratings before and after, with any capped rating called out.
+4. My Player caps quickness and strength by height and says so when height changes (fake-pad and mouse).
+5. Bot regression sims: game stats within noise, or any change explained by a capped preset.
+6. `npm run check` passes.
+7. A fresh separate checker writes Done or Not done per line.
+Results: Changed: `data/reference/physical-limits.json` (`brief4`) and `sources.json`; `tools/gen-limits.js` and so `src/limits.js`; `src/ratings.js` (`ratingCeiling` for quickness and strength, `weightAtHeight`); `src/menu.js` (the My Player rows now set through `ratingSetRaw`, which the speed and vertical rows did not, so a pad step or a click could pass the ceiling before this; a toast says where a rating tops out; height changes use `weightAtHeight`); `src/panel.js` (elite defender strength 85 to 82); `tools/limits-check.js`, `tools/menu-test.js`, `tools/lane-drill.js`; `docs/physical-limits.md` section 4b, CLAUDE.md, README. Numbers: ceilings by height and the before/after preset table are in section 4b; the only preset that moved is the elite defender (strength 85 to 82, ceiling 82). Sim A/B, 60 half-court 1v1 games with the elite defender, seed 1, before then after: points 99.8 to 100.8 a game, shooting 59.0 to 59.2%, steals 491 to 535, wins 39-20-1 to 42-18 (all the same order as the spread of 60 games; the only input that differs is that defender's strength). `npm run check` and `npm run sim:test` pass. Open: (1) strength 99 is reachable only at 1.95 to 2.05 m (the brief's own curve), so a guard cannot max it (92 at 1.90 m); pass line 2 is met for speed, vertical and quickness at guard height and for strength at the best-suited height. (2) The brief's Fall check (309 cm) is not what its formula gives (304.5). (3) The game's lane drill (`node tools/lane-drill.js`) barely responds to quickness (accel 30 to 48 moves it 0.34 s, top speed moves it 1.1 s), so the lane time is a face on the rating, not a sim result. (4) Reach: the game's formula stays (1 to 5 cm above the brief's). Root cause or workaround: the ceilings are new sourced data on the existing rating scale, not a patch; the menu fix removes a real hole (rows bypassed the cap).
+Verdict: -
+CJ's game: -

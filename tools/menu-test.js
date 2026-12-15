@@ -90,6 +90,25 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   if (!eq(bd.off, [false, false])) fail('the Display switch did not turn the background game off: ' + JSON.stringify(bd.off));
   console.log('ok   background game');
 
+  // My Player ceilings (docs/physical-limits.md, brief 4): the rows a pad or a mouse steps go through the same set, so a rating never passes its height's ceiling,
+  // and a new height pulls it down (speed, vertical, quickness, strength).
+  const caps = await page.evaluate(() => {
+    const out = [], was = pickBuild();
+    for (const [id, h] of [['speed', 2.25], ['vertical', 2.25], ['quick', 2.25], ['strength', 1.75]]) {
+      P.plHeight = h; const r = ratingRow(id), c = Math.floor(ratingCeiling(id) + 1e-6);
+      r.set(99); const top = Math.round(ratingOf(id)); r.set(Math.max(0, c - 1)); r.set(c); r.set(c + 1);   // one step past the ceiling changes nothing
+      out.push({ id, h, c, top, after: Math.round(ratingOf(id)) });
+    }
+    P.plHeight = 1.95; ratingSetRaw('quick', 95); ratingSetRaw('strength', 95); const hr = ratingRow('height'); hr.set(2.25);
+    out.push({ id: 'height 2.25 pulls down', quick: Math.round(ratingOf('quick')), strength: Math.round(ratingOf('strength')), cq: Math.floor(ratingCeiling('quick') + 1e-6), cs: Math.floor(ratingCeiling('strength') + 1e-6) });
+    Object.assign(P, was); return out;
+  });
+  for (const c of caps) {
+    if (c.id.startsWith('height')) { if (c.quick > c.cq || c.strength > c.cs || c.quick >= 95) fail('My Player: a new height did not pull quickness and strength down to the ceiling: ' + JSON.stringify(c)); }
+    else if (c.top > c.c || c.after !== c.c) fail('My Player: ' + c.id + ' at ' + c.h + ' m went past its ceiling ' + c.c + ': ' + JSON.stringify(c));
+  }
+  console.log('ok   My Player ceilings: ' + caps.filter(c => !c.id.startsWith('height')).map(c => c.id + ' ' + c.c + ' at ' + c.h + ' m').join(', '));
+
   // the pad alone (CJ, 15 Dec: "i cant dpad up to them to change the settings"): a fake pad drives the same frame the browser runs
   // (gameMenu.filter(input.sample())). Every pause menu: every row reachable with the d-pad, every value changeable with left/right, Circle backs out.
   const padRun = await page.evaluate(() => {
