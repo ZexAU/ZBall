@@ -11,7 +11,7 @@ import GUI from 'lil-gui';
 export const FILES = [
   'core', 'tuning', 'limits', 'ratings', 'shotmodel', 'shotmap', 'input', 'scene', 'kit', 'physics', 'hoop', 'ball', 'player',
   'handling', 'stance', 'pivot', 'dribble', 'passing', 'shooting', 'teammate', 'defender', 'pdefense', 'reach', 'scoring', 'moves', 'shotref', 'shotpose', 'finishing', 'oop', 'rules', 'fouls', 'contact', 'botiq', 'intercept', 'botprofiles', 'bot', 'skeleton',
-  'ui', 'camera', 'mouse', 'panel', 'anim', 'swishdata', 'fx', 'menurules', 'menu', 'menuplay', 'gallery', 'net', 'lobby', 'control', 'loop', 'players', 'help', 'stats', 'statsdash', 'live', 'animview', 'buglog', 'main'
+  'ui', 'camera', 'mouse', 'panel', 'anim', 'swishdata', 'fx', 'menurules', 'menu', 'menuplay', 'gallery', 'net', 'lobby', 'control', 'loop', 'players', 'help', 'stats', 'statsdash', 'live', 'animview', 'bugroots', 'bugstate', 'bugsummary', 'buglog', 'main'
 ];
 
 Object.assign(window, { THREE, RAPIER, GUI });

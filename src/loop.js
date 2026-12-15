@@ -21,6 +21,7 @@ function stepPhysics(dt) {
   ballFloorEffects(dt);
   stepFouls();
   stepRules(dt);
+  bugTick();                     // the bug log's row for this step (src/buglog.js); reads the game, never changes it
 }
 
 /* ============================================================
@@ -80,6 +81,7 @@ function frame(now) {
       readCur();
       acc -= h; n++;
     }
+    bugStepsEnd();
     if (n === nMax) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
     a = acc / h;
     netHostTick(dt);

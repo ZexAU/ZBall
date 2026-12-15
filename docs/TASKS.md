@@ -346,3 +346,35 @@ Pass lines: none yet.
 Results: -
 Verdict: -
 CJ's game: -
+
+## T14: A complete, replayable bug log
+Label: Backlog (tooling, high value)        Status: started        Owner: builder thread        Opened: 15 Dec 2026
+Issue: #278
+Why: CJ, 15 Dec: "ideally the log catches everything important, player positions, ball position, speed telemetry, game state etcetc. logs are designed i hope to be read once then deleted, so it should be as cohesive as possible." The current log missed Circle presses, so the pivot bug could not be diagnosed (PR 244).
+Spec:
+- A rolling buffer of the last 120 s at the sim tick, exported as one compressed, self-describing file, with a version, schema and units in its header.
+- The header has game version/commit, mode, rules, settings, every player's build, ratings and bot profile, the seed, and a starting snapshot so the window can be replayed.
+- Per tick: raw input for every human (all buttons and stick axes), every player's position, velocity, facing, state-machine state, pivot foot, foot contacts and ball ownership, the ball's position, velocity, spin and state (live, caught, dead, in flight), and the clock, shot clock, score and possession.
+- Events: catch, dribble start and end, pick-up, pass, shot (with release parameters), block, steal, foul, violation, rebound, plus CJ's mark (N or L3+R3) with a note.
+- At the top, a short auto-summary: what happened in the window and any anomalies (a player not moving while input is held, a foot sliding, an input with no effect).
+- `tools/buglog.js` reads it and can (a) print a timeline, (b) replay the window in the headless sim from the snapshot plus inputs, and (c) write a contact sheet for any time range.
+- Must not change gameplay, and must not cost noticeable frame time (measure it).
+- Keep the existing shortcuts exactly as they are: N to mark, Shift+N to export and save, L3+R3 on the pad, and the pause menu's Export bug log row (coordinator, 15 Dec).
+Pass lines:
+1. Export, then replay in the headless sim, reproduces player and ball positions within 1 cm over the full 120 s for three recorded test games (1v1, 2v2, online guest).
+2. Every item in the Spec appears in the schema, with units.
+3. The anomaly summary flags a planted test case: stick held for 1 s with no movement.
+4. Frame time cost under 0.5 ms per frame, and file size reported.
+5. `npm run check` passes.
+6. A fresh separate checker writes Done or Not done per line. Merge on all Done, then republish the play link.
+7. A test that N marks and Shift+N writes the new file (coordinator, 15 Dec).
+Results (builder, 15 Dec; numbers from `npm run check:buglog`, three games of 130 s played for real in headless Chromium with keys, bots and a second tab):
+1. 1v1 vs bot: 129.8 s, 15,576 steps, 580 KB gzipped; replay 0.050 cm largest difference (the file keeps 1 mm), rms 0.030 cm, 271/271 events. 2v2 with bots: 128.4 s, 652 KB, 0.050 cm, 253/253 events. Online host: 0.050 cm, 79/79 events (the test page ran slowly, so 120 s of real time held 39 s of game); online guest: 261 KB, its 751 rows in the window match the host's replay within 0.055 cm. Replay runs in headless Chromium by default: the headless Node sim rounds Math.sin/exp differently from Chrome and a 1v1 file drifted by 48 cm at 73 s there (a velocity of 1e-8 against the stick took another branch), so `--node` is kept only as a fast, approximate option (docs/bug-log.md).
+2. The test checks every Spec item against the schema (columns with unit and step); the header carries commit (Pages build only), mode, rules, all settings, builds, ratings, bot profile, seed, randomness, net.
+3. A planted fault (speeds 0, stick held 2 s) is flagged as `no_move` with its cause.
+4. Recorder 0.10 to 0.16 ms per frame (worst frame 8 to 22 ms = one 4 to 6 ms checkpoint every 10 s); sizes above.
+5. `npm run check` passes (regression baseline unchanged: the recorder is off in the headless sim). `npm run sim:test` passes. `npm run check:online` fails in this cloud container on untouched main as well (the friend's tab is unfocused here), so it is not a result of this change; `check:buglog` runs its own host + guest game.
+7. The test presses N and Shift+N and reads the saved `.json.gz` (mark present), exports through the pause-menu row and with a fake pad L3+R3.
+Root cause or workaround: a new recorder plus a state checkpoint and replay, not a workaround for a game bug. Known limits: a menu, tuning or script change between frames starts a new checkpoint instead of being replayed; mouse drags are not replayed; a new top-level game variable needs `node tools/gen-bugroots.js` (checked by `npm run check`).
+Verdict: -
+CJ's game: -

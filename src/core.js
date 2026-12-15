@@ -2,4 +2,4 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const log = window.__log.add;
+const log = (tag, msg) => { if (typeof bugLogTap === 'function') bugLogTap(tag, msg); return window.__log.add(tag, msg); };   // the bug log reads every line (bugLogTap, src/buglog.js); it only reads
