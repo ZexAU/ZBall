@@ -172,8 +172,15 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 21:22 | M4 finding: `check:gather` and `check:crossover` do not repeat exactly between runs | Not yet a task; a check that does not repeat cannot judge a pass |
 | 16 Dec, 21:48 | From M5: starts far too upright (trunk 0.22 rad against about 0.8 rad in real starts), matching CJ's start concern ("his entire body remains stiff, one leg pushes") | Not yet a task; sandbox, after M6 |
 | 16 Dec, 21:48 | From M5: in the 180 the trunk leans back 19% of the time and the weight sits over or ahead of the feet while braking (real players keep it behind) | Not yet a task; sandbox, after M6 |
-| 16 Dec, 22:00 | Found by the Mediator checking M7: in the 1v1 sim setup (`runMatch`, `defender: true`), the side on the ball attacks with the home build's body (log: "1.50 m attacking ... 1.98 m defending" on both sides' possessions; the away side never dunks in the 1.50 m runs). Against `CLAUDE.md`: "each player keeps their own body and colour all game" | Diagnosis task proposed to CJ: does the browser game do the same, and since when |
-| 16 Dec, 22:00 | M7 follow-ups (Agent): the bot asks the body again up to the press (decision-to-press gap: 2 of 605 dunk decisions laid up, and dunk decisions turning into jump shots); `pickPlan`'s rim plan asks the body too; fix the counting tool's away-row labels | Gap: M8 proposed. Others later |
+| 16 Dec, 22:00 | Found by the Mediator checking M7: in the 1v1 sim setup (`runMatch`, `defender: true`), the side on the ball attacks with the home build's body (log: "1.50 m attacking ... 1.98 m defending" on both sides' possessions; the away side never dunks in the 1.50 m runs). Against `CLAUDE.md`: "each player keeps their own body and colour all game" | Confirmed by CJ in his games, 16 Dec 22:07: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build dictated". M8 (diagnosis) |
+| 16 Dec, 22:00 | M7 follow-ups (Agent): the bot asks the body again up to the press (decision-to-press gap: 2 of 605 dunk decisions laid up, and dunk decisions turning into jump shots); `pickPlan`'s rim plan asks the body too; fix the counting tool's away-row labels | Gap: M9. Others later |
+| 16 Dec, 22:08 | From M6: on tight circles (r 4 and 2 m) the drawn centre sits behind the feet a little more often and further than on a straight sprint (p10 -25 and -31 cm against -19); cause unknown; no real-world reference for forward-back balance on a curve | Next sandbox task, after CJ says how he wants it judged |
+| 16 Dec, 22:08 | From M6: with Curves on, the sandbox's Cuts test is worse (slips 2 to 3, worst joint 11 to 25 deg); the 90 deg stick-jump cut slips and falls (also before M6) | Not yet a task |
+| 16 Dec, 22:15 | Sandbox, CJ's pad: sharp turns short of 180 are a jumble of legs; "anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version" | M10 |
+| 16 Dec, 22:15 | Sandbox: "i then did a large arc where he stayed quite acceptable, but body leans way too much" (measured: planned lean median 21 deg, up to 36 deg at r 1 m and 2.7 m/s, which is tan(lean) = v^2/(g r); trunk roll median 17 deg) | Paused by CJ, 16 Dec 22:19: "let's pause the lean concern until we get everything else smooth". Open question for then: the amount (less grip, wider or slower arcs) or the way he leans (stiff pole, head tilted) |
+| 16 Dec, 22:15 | Sandbox: "he also still sits futher back than his feet although only after running around for a time" (measured: standing root 5.3 cm behind the ankles after running, 0.0 at the start) | M11 (diagnosis) |
+| 16 Dec, 22:20 | M8 causes still without a task: (1) the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45) makes both sides attack with the home build in every headless measurement since 14 Dec; (3) starting a game from the background game can save your build into the away kit (`src/menuplay.js` 92, `src/players.js` 215). The skewed measurements need re-running | After M12 and M9 |
+| 16 Dec, 22:20 | CJ's exact symptom (drawn body shrinking and growing with possession) is not reproduced by M8 | Mediator asked CJ for a bug log and how he started the game |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -181,122 +188,204 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M6: Running a curve in the sandbox (a banked stride, not a chain of cuts)
-Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours
-Why: CJ, 16 Dec: "straight line mimicking the sandbox functions perfectly as it did. the second you try and run in a circle, it gets
-comical"; "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "use the below 2k approximation
-for inspiration" (his note: on a wide arc a banked stride, the body tilting into the circle; tightening the stick shifts to an
-outside-foot plant and push; ratings decide how tight an arc a player can hold at speed, with a wider radius or a slower speed when
-the stick asks for more). Mediator's measurement of CJ's recording (requests list): with the stick 50 to 100 deg ahead of the run,
-`cutTick` (`tools/anim-sandbox/index.html` 977 to 986: over 30 deg at over 1.1 m/s) fires a full cut about every 1.75 s; speed swings
-7.1 to 2.0 m/s; with falls on he falls at 12.1 s.
+## M10: Every sharp change of direction is a planned brake, plant and launch (sandbox)
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner generalised by angle, a checking script on two recordings and a stick-jump sweep)        For: the main Agent chat
+Why: CJ, 16 Dec, with his pad in the sandbox (Curves on): "the brake change thing only works when near perfectly 180 degrees. i propose
+anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version. this should cover the
+worst issue where a turn but not quite 180 becomes a jumbled mess of legs"; "i did a bunch of sharp turns that i think should initiate a
+stop pivot, but instead the legs go wild". Mediator's measurement of his recording (`mediator/evidence/stick-2026-12-16-sharp-turns-arc.json`,
+replayed on de21387): six turns of 61, 63, 68, 93, 94 and 117 deg ran as plain cuts (`cutTick`); the planned sharp turn (`sharpTick`,
+brake, penultimate step, plant, drive) starts only at `TURN.minDeg` 135 (`tools/anim-sandbox/index.html` 900); 16 of the recording's
+lifts were catches (9 overstretch, 7 past the lift point). Real cuts at 45 and 90 deg are also planned plants, shorter and with less pivot
+(Brief 2 and motion brief 9: plant contact about 0.10 + 0.0023 x angle s, 0.20 s at 45 deg, 0.30 at 90, 0.51 at 180; a penultimate braking
+step from about 60 deg, 0.19 s at 90 and 0.38 to 0.46 s at 180, knee to 1.8 rad at 90 and 2.0 to 2.1 at 180; pelvis pre-rotated about
+0.45 x the angle; exit at 100%, 72 to 77% and 55% of approach at 45, 90 and 180 deg).
 Spec: in the sandbox only.
-1. **Steer, curve or cut, decided by the stick.** A stick that sweeps round steadily is a curve: the body follows it at the turn rate
-   its speed and grip allow. A stick that jumps to a new angle (a fast change, as motion brief 10 reads a flick: the stick's angle
-   changing faster than a set rate) is a cut or, past the reversal angle, the sharp turn, as now. Every threshold a slider with a
-   plain tooltip, starting from motion brief 10's values where it has them.
-2. **The curve is the real one** (Brief 2, "Turning while running"): sideways acceleration capped by radius (about 0.9 g at 1 m,
-   0.7 g at 2 to 3 m, 0.5 g at 6 m, 0.4 g at 17 m); when the stick asks for a tighter turn than that at the current speed, he slows
-   along the curve to the speed that radius allows (v_max(r) = V0 x min(1, 0.746 (r g / V0^2)^0.363)), never cutting because of it.
-   The agility slider widens or tightens what he can hold. The whole body leans in by tan(lean) = v^2 / (g r) about the centre-of-mass
-   path, with the per-step sway and the inside leg's longer contact from the same section.
-3. **Feet on a curve:** the foot planner places each step on the curve (outside foot wider), so planted feet do not cross or overstretch.
-Must not change: straight running, starts, the 180 sharp turn and a stick-jump cut (the sandbox's tests for them give the same results
-as before, apart from what a curve now replaces, which Results lists).
-Switch: a sandbox setting "Curves" (on by default in the sandbox; off gives today's behaviour exactly: the nine tests and M2's
-`stick-check.py` identical with it off).
+1. One planner for every direction change the flick read (M6) calls a cut: the sharp turn's phases (brake, penultimate step, plant,
+   drive out), each scaled by the angle from Brief 2 and motion brief 9 as above, from the cut threshold up to 180 deg; the launch turns
+   the body toward the new direction by the angle asked (a slight pivot at 60 deg, the full turn at 180). The 180 itself stays as it is.
+2. Every value a slider with a plain tooltip; values read from the briefs are marked with the brief, estimates marked [est.].
+3. The visible response stays within motion brief 10's 100 ms: the body starts its brake (pelvis drop or turn) within 100 ms of the flick.
+Must not change: the 180 (stick jump of 180 deg plays exactly as before), curves (a sweeping stick still runs a curve), straight running.
+Switch: a sandbox layer "Planted cuts" (on by default in the sandbox); off gives today's behaviour exactly.
 Pass lines:
-1. CJ's recording (`tools/anim-sandbox/recordings/`, from M5) replayed: no cut starts while the stick sweeps round (6.7 to 14.0 s);
-   the 180 at 3.5 s still runs the sharp turn.
-2. On that circle, sideways acceleration never exceeds Brief 2's cap for the radius run (per step, worst case under Results), and
-   the speed on each lap is within Brief 2's v_max for that radius (radius and speed table under Results).
-3. A scripted steady circle at fixed stick sweep (three radii: about 2, 4 and 8 m) settles to one speed within 10% (no swings), and
-   that speed is within 15% of Brief 2's v_max(r) for the body's top speed.
-4. The lean on those circles is within 3 deg of tan(lean) = v^2 / (g r) on the mean (sway excluded), as Brief 2 reports for real
-   runners on wide bends.
-5. With falls on, the recording and the three circles run with zero falls and zero slips; joint-limit hits per second on the curve
-   are no more than on the straight sprint; M5's tool shows the drawn centre of mass on the curve no further behind the feet than on
-   the straight sprint.
-6. A scripted stick jump of 90 deg at speed still gives a cut, and a 180 the sharp turn (the cut log shows them).
-7. With Curves off, the nine tests and `stick-check.py` are identical to before (exact).
-8. Files: `tools/anim-sandbox/` only (on `Animation`), and `mediator/TASKS.md` (Results).
-Reading rule: deterministic (exact repeats). Stop condition: if a steady curve cannot be told apart from a cut by the stick alone
-without a delay CJ would feel (over about 100 ms, motion brief 10), stop and report the measured trade-off; the Mediator takes it to CJ.
-Expected in CJ's game: in the sandbox (/test/sandbox/), sweeping the stick round runs a smooth circle, leaning in like a runner on a
-bend, slowing only as much as the bend needs; flicking the stick still plants and cuts, and a reversal still does the 180. No
-stutter-cuts, no falls on a circle.
-Results (Agent, 16 Dec 2026):
-- **Files and commit.** `Animation` fc99f05 (one commit on e6082cc): `tools/anim-sandbox/index.html` (the Curves layer and four
-  sliders), `harness/curve-check.py` (new: the checks below), `harness/run.py` and `harness/stick-check.py` (an `--off LAYER` option
-  only), `recordings/m6-*.json` (six generated stick scripts: circles r2, r4, r8, a straight sprint, stick jumps of 90 and 180
-  deg). Nothing outside `tools/anim-sandbox/` (`git diff --stat e6082cc fc99f05`: 10 files, all there). Pages dispatched on `main`.
-- **What was built (all behind the layer "Curves", `LY.curves`, on by default in the sandbox).**
-  1. Flick or sweep (`flickTick`, before `cutTick`): a cut or the sharp turn may start only within `flickHold` (0.2 s) after the
-     stick direction jumped more than `flickDeg` (35 deg) within `flickMs` (33 ms, Melee's 2-frame window in motion brief 10), or
-     came back from neutral in a new direction. Otherwise `cutTick` starts nothing. Measured on CJ's recording before choosing
-     35 deg: his circling moves the stick at most 22.9 deg in 33 ms; his reversal at 3.5 s moves it 165 deg in 33 ms.
-  2. The curve (`curveStep`, replacing `locomote` on a curve): turn rate aimed for = stick angle ahead of the run / `curveResp`
-     (0.25 s); radius limited by Brief 2 (sideways grip 0.9 g at 1 m, 0.7 at 2 to 3 m, 0.5 at 6 m, 0.4 at 17 m, log-interpolated)
-     and by v_max(r) = V0 x min(1, 0.746 (r g / V0^2)^0.363), V0 = the top-speed slider; he slows along the curve to the speed the
-     asked radius allows (braking at the sandbox's own `brakeRate`), never cuts for it. Agility scales both limits: 0.85x at 25,
-     1x at the default 70, 1.1x at 99 [est.]. The facing turns with the run (turn rate fed forward).
-  3. Lean and feet: landing spots on the arc (chord, not tangent), laid out across the path; both feet outside the centre of
-     mass's path by COM height x tan(lean), tan(lean) = v^2 / (g r); the outside foot half a stance width wider again at 0.5 rad
-     lean [est.]; hips lower by leg x (1 - cos lean); the inside foot's contact 10% longer at 0.5 rad lean (Brief 2: 7 to 13%).
-     The lean and layout follow the turn rate eased over 0.1 s. Per-step sway: the sandbox's existing pelvis roll and sway.
-  4. **Three of the sandbox's own rules needed the curve's facts, each changed on a curve only** (I changed the judge in one; the
-     Mediator should weigh it): (a) the step check (`physCheck`, "balance point outside the new foot") now takes the balance point
-     back from the centre by height x the planned sideways acceleration / g; without it every leaning step on a circle was a
-     "bad step" and a fall (8 to 9 per circle at r 2 and 4); (b) the overstretch catch measures the stretch along the leaning leg
-     (it had lifted feet placed outward on purpose); (c) the no-crossing rule measures across the curve from its centre and against
-     where a swinging foot will land (across the facing, a planted foot behind on a bend looked crossed and pulled the inside foot
-     under the body, which halved the lean).
-- **Pass 1 (CJ's recording, Curves on).** Cuts: one, at 3.64 s, 173.3 deg, the sharp turn (script). None from 6.7 to 14.0 s.
-  Before (Curves off, the same file): 11 cuts, 9 of them between 6.7 and 14.0 s.
-- **Pass 2 (sideways acceleration and lap speed).** Worst step on any curve against Brief 2's cap at the radius run: recording
-  0.9995 of the cap (12.31 s, 0.6885 g at r 3.12 m, 4.59 m/s); circles 0.9998, 0.9998, 0.9993. Never over. Laps of the recording
-  from 6.7 s: lap 1 6.70 to 10.91 s, r 2.304 m, 3.450 m/s against v_max 4.159; lap 2 (partial, 4.55 rad to 14.0 s) r 2.267 m,
-  3.332 against 4.134. Both within v_max.
-- **Pass 3 (steady circles; full stick and R2, stick sweeping steadily; judged 8 to 14 s).**
-  | Asked | Sweep, rad/s | Speed min / mean / max, m/s | Spread | Radius run, m | v_max(r) Brief 2 | Mean vs v_max |
-  |---|---|---|---|---|---|---|
-  | r 2 | 1.853 | 3.685 / 3.700 / 3.705 | 0.56% | 1.997 | 3.948 | -6.3% |
-  | r 4 | 1.230 | 4.888 / 4.912 / 4.920 | 0.65% | 3.993 | 5.078 | -3.3% |
-  | r 8 | 0.761 | 6.009 / 6.064 / 6.085 | 1.26% | 7.968 | 6.525 | -7.1% |
-  (Below v_max because the grip cap is the tighter of the two limits at these radii for an 8.5 m/s body: 3.70, 4.92, 6.08 m/s.)
-- **Pass 4 (lean; the line from each planted foot to the drawn centre of mass, de Leva as M5, mean over 8 to 14 s).** r 2:
-  35.02 deg against 34.95 predicted (+0.07; 494 samples); r 4: 32.34 against 31.63 (+0.70; 432); r 8: 25.60 against 25.20 (+0.40;
-  400). Brief 2 warns the formula overpredicts on tight real turns (r 3.5 m and under); the sandbox follows the formula, as the
-  pass line asks.
-- **Pass 5 (falls on).** Falls and slips: recording 0 and 0, circles 0 and 0 each (before, Curves off: recording 3 falls; circles
-  10, 7, 1). Joint-limit hits per second on the curve: recording 1.42 (over 11.23 s of curve), circles 1.30, 1.45, 1.59; the
-  straight sprint 2.00. **Balance (M5's tool, `balance.py` on the scripts): medians equal, the tail is not.** Drawn centre
-  against the feet's midpoint along travel, p10 / median / p90 in cm: straight sprint -19 / +17 / +43, behind the rear heel
-  22.5% of steps; circle r 8 -21 / +18 / +46, 23.0%; r 4 -25 / +18 / +48, 24.9%; r 2 -31 / +16 / +53, 27.1%. So on r 4 and r 2
-  the centre is behind the feet a little more often and further at the 10th percentile: **this part of line 5 is not met.**
-  The same comparison against a straight run at each circle's own speed (r 2: 3.64 m/s, -22 / +17 / +39, 22.7%; r 4: 4.87 m/s,
-  -19 / +18 / +41, 22.7%) shows it is the curve, not the speed. Not the inside foot's longer contact (with it removed: r 2
-  -31 / +16, 28.5%). Cause not found.
-- **Pass 6.** Stick jump of 90 deg at sprint speed: a plain cut (90.0 deg, at 3.00 s). Stick jump of 180 deg: the sharp turn
-  (180 deg, script). The 90 cut has one slip and fall, also with Curves off (old behaviour, not a curve).
-- **Pass 7 (Curves off).** The nine tests (`run.py ... tests Walk,...,Juke --off curves`): byte-identical to before (the same file
-  as M2's and M5's baseline, md5 87976851bdb8740efe90b2b0fd5dd76d). `stick-check.py --off curves`: exit 0 (every difference 0).
-  The old page (e6082cc) against the new one with Curves off, every recording in `recordings/` played: the path's largest
-  difference 0 in all seven.
-- **With Curves on, the nine tests:** Defense, Jump, Backflip, Spin the same. Walk, Jog, Sprint: the same counts, the worst values
-  differ in the 13th digit (small heading corrections now go through the curve). Cuts (its course sweeps between waypoints, now
-  curves): slips 2 to 3 (worst 1.87 to 2.60), joint hits 22 to 24 (worst 11.2 to 24.6 deg, a hip extension at 9.29 s). Juke:
-  slips 4 to 2, joint hits 13 to 13 (worst 12.3 to 10.4), steps 1 to 1. The Cuts test is worse; not looked into.
-- **Determinism:** `curve-check.py` run twice: identical output (md5 60a948e37b1130f6de69dbe4942b6131). Command (repo root,
-  `Animation`): `python3 tools/anim-sandbox/harness/curve-check.py tools/anim-sandbox/index.html` (add `--off curves` for the
-  before numbers; `--write-scripts` rewrites `recordings/m6-*.json`).
-- **Stop condition:** not hit. The flick read adds no wait: the decision is made on the step the stick arrives (the 33 ms
-  window looks back). The trade-off: a stick moved fast but under 35 deg per 33 ms is read as a curve (a fast curve, not a cut).
-- **Not done:** the head leading the turn, the inside leg's extra hip adduction (Brief 2), and the curve's tail of the balance
-  numbers above. Not checked with a real controller or by eye (no contact sheets made).
-- **What CJ should expect (for the Mediator to confirm):** at /test/sandbox/, sweeping the stick round runs a circle without the
-  stutter-cuts, leaning in and slowing to what the bend allows; a flick still cuts, a reversal still does the 180. "Curves" in
-  the layers panel turns it off.
+1. CJ's two recordings (`mediator/evidence/stick-2026-12-16-sharp-turns-arc.json` and `...-stand-after-running.json`, copied to
+   `tools/anim-sandbox/recordings/`) replayed: every cut is the planned plant (the cut log lists angle and planner); catch lifts
+   (overstretch, past the lift point, missed step) during cuts: 0; with falls on, 0 falls and 0 slips.
+2. A scripted stick-jump sweep (45, 60, 90, 120, 150, 180 deg, each at 3, 4.5 and 6 m/s): plant contact time within 15% of 0.10 +
+   0.0023 x angle s (agility at the default); exit speed share within 0.08 of the briefs' value at that angle (interpolated between 45,
+   90 and 180); the run after the launch within 5 deg of the asked direction; catch lifts 0; falls and slips 0 with falls on.
+3. Pelvis pre-rotation at the plant: within 0.1 rad of 0.45 x the angle (motion brief 9's fit) at 45, 90 and 135 deg.
+4. Time from the flick to the first visible brake (pelvis height or yaw change over 1 cm or 2 deg): 100 ms or less in every sweep case.
+5. The 180 stick jump: the path is identical to before (exact). M6's three circles: still no cuts.
+6. M5's tool on the two recordings: in the cut phase, the drawn centre is behind the rear heel no more often than before (numbers before
+   and after under Results).
+7. With "Planted cuts" off: the nine tests, `stick-check.py` and `curve-check.py` identical to before (exact).
+8. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if one planner cannot cover 45 to 180 deg without breaking the 180 as it is,
+stop and say where; the Mediator takes the choice to CJ.
+Expected in CJ's game: at /test/sandbox/, any sharp turn (not only a near 180) brakes, plants the outside foot and launches the new way,
+pivoting a little for a 60 deg turn and fully for a 180; no jumble of legs. The 180 and curves feel as now.
+Results (Agent, 16 Dec 2026): **stopped before building (rule 1); a question on the Spec.** Nothing in the sandbox changed.
+- **Files and commit.** `Animation` 07937dc: `tools/anim-sandbox/harness/cut-check.py` (new, measure only) and CJ's two recordings
+  copied unchanged to `tools/anim-sandbox/recordings/`. The sandbox page is untouched (on de21387 + this commit).
+- **Why stopped.** Line 5 says the 180 must play exactly as before, but measured before any change, today's 180 already misses
+  lines 2 and 4 in some sweep cases, so no build can pass all lines without changing the 180:
+  | Stick jump | Plant contact, s (line 2: 0.514 +/- 15% = 0.437 to 0.591) | Flick to first visible brake, ms (line 4: 100 or less) |
+  |---|---|---|
+  | 180 at 3 m/s | 0.500 | **316.7** |
+  | 180 at 4.5 m/s | **0.608** | 33.3 |
+  | 180 at 6 m/s | **0.642** | 33.3 |
+  | 150 at 3 / 4.5 / 6 m/s (today also the planned turn) | 0.475 / 0.575 / 0.583 | **708.3** / **283.3** / 33.3 |
+  Plant contact here is the plant foot's touchdown to its lift (for the planned turn: the stop plus the 0.25 s drive). At 3 m/s
+  the planned turn waits for the next touchdown of a foot before anything shows (the speed is already under its approach speed,
+  so there is no braking to see).
+- **What the 180 does on the other lines today (for the choice):** exit share, taking the briefs' approach speed as the plan's
+  own approach (min(entry speed, 5.6 - 0.009 x angle) = 3.98 m/s): 0.52 at 3 m/s, 0.47 at 4.5 and at 6 m/s, against 0.55 +/- 0.08
+  (inside, at the edge); run after the launch 0.0 deg off; pelvis turn at the plant 1.40 rad (0.45 x 180 deg = 1.41).
+  (Corrected definition: the tool's `exit_share` field divides by the speed at the plant foot's touchdown, 0.72 to 0.99 for the
+  180; the briefs mean the approach speed, so the numbers in this sentence are worked from its `exit_speed` field.)
+- **Today's plain cuts, for reference (sweep, falls on):** 45 to 120 deg run `cutTick`; first visible brake 33 to 58 ms
+  everywhere; plant contact 0.23 to 0.41 s; pelvis turn at the plant 0 to 0.33 rad (0.45 x angle asks 0.35 to 0.94); run after
+  the launch 3.8 to 8.7 deg off; one fall with one slip at 90 deg (3 and 4.5 m/s) and at 120 deg (3 m/s); catch lifts in 6 of
+  the 12 cases.
+  CJ's arc recording: 6 cuts (61 to 117 deg), all plain, 7 catches in cuts, 4 falls, 1 slip; the stand-after-running recording:
+  1 cut (79 deg), 3 catches, 7 falls (3 tip-overs, 2 slips, 2 steps). Command (repo root, `Animation`):
+  `python3 tools/anim-sandbox/harness/cut-check.py tools/anim-sandbox/index.html` (two runs identical, md5
+  9089f3706bf62a5d08652eef084bd924).
+- **Options (for the Mediator; recommendation first):**
+  1. **Judge lines 2 and 4 below 170 deg only, and keep the 180 exact** (line 5 as written). The one planner scales every phase from
+     the cut threshold to 170 deg and hands over to today's 180 from there. Quickest, and keeps the turn CJ already likes.
+  2. Let the 180 change too, so every angle meets lines 2 and 4 (the 180's drive starts earlier and something shows within 100 ms
+     at 3 m/s). Line 5's "identical" goes; the 180 then needs CJ to look at it again.
+  3. Keep the 180's path exact but add a visible brake pose at the flick (pelvis and facing only). The path may still move,
+     because the feet react to the pelvis; it would need measuring first.
+- **Also unclear, for whichever option:** which speed the exit share is taken of. I would use the plan's approach speed (as
+  above) and the speed when the plant ends.
+- **Not done:** everything in the Spec's parts 1 to 3.
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M11: Why he stands further back after running (sandbox, measure only)
+Status: Open (after M10)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
+Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
+and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
+Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
+(median 0.0 cm); standing from 15.8 s, after the running, it sits 5.3 cm behind it (median; 11 cm at the 10th percentile), with both
+feet down only 79% of the time (idle re-steps). Something from the running is not reset when he stands.
+Spec: measure and report; no change to the sandbox's movement, foot or pose code (test hooks to read values are allowed, listed).
+1. Replay the recording and log, every step of each standing stretch, every state that sets the standing pose and the feet (for example
+   `C.comOff`, the pose springs `S`, foot plants and yaw, `idleTarget`, `neutralComY`, the curve and cut state), and find which one keeps
+   a value from the running that it does not have at the start.
+2. Name the cause with file and line, and show it: holding that state at its start value in a test copy (not committed) puts the
+   standing root back over the ankles.
+3. Report in `docs/movement-animation.md` ("Standing after running, M11").
+Pass lines:
+1. A table of the standing stretches (start, after running): root against the ankles' midpoint, drawn centre (M5's tool) against the
+   feet, both-feet-down share, idle re-steps, and the values of the logged states, side by side.
+2. The cause is named with file and line, and the test-copy demonstration brings the standing root after running to within 1 cm of the
+   start's (numbers under Results).
+3. Two runs give identical numbers; the command is under Results and the Mediator re-runs it.
+4. No change to the sandbox page apart from listed read hooks; the nine tests byte-identical.
+Reading rule: deterministic. Stop condition: if no logged state differs between the two stretches, say so and list what else could.
+Expected in CJ's game: nothing changes; CJ gets the cause in a sentence, and the fix is the next task.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M12: Every player keeps their own physics body on defence and off the ball
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one call site, a switch, the M8 tool and the regression runs)        For: the Agent project's second chat
+Why: CJ, 16 Dec: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build
+dictated". `CLAUDE.md`: "each player keeps their own body and colour all game". M8 (archive), cause 2: `roleEnter` (`src/players.js` 125)
+resizes every defender and off-ball player to the reference capsule (`bodyResize(p, PH)`, 1.90 m), so a player's physics body changes
+with possession (0d8561f, PR 87, 14 Dec).
+Spec: with the switch on, `roleEnter` gives each player their own body (their `bodySize`) in every role, attacking, defending and off
+the ball, in 1v1 and 2v2, offline and online (the guest gets it through the existing snapshot or settings; say which). Reach and the
+defender build's other values are unchanged.
+Must not change: anything with the switch off.
+Switch: `ownCapsule` in `src/tuning.js` (tuning panel, plain tooltip), off by default on `main`, on at /test/'s deploy (as the planted
+gait is); regression with it off identical except the settings dump line.
+Pass lines:
+1. `node tools/body-per-possession.js --browser` for 1v1 and `--two` (you 1.70 m against 2.20 m, and you 2.20 m against 1.70 m), switch
+   on: every player's capsule equals their own height on every possession ("one size" for every player).
+2. The same on the `Animation` branch build (planted gait on), 1v1.
+3. Switch on, `npm run sim:test` passes; a 20-game 1v1 comparison (seeds 1 to 20, two different bodies, the sim's mirror default turned
+   off with `--set oppBuild=balanced`) reports contact outcomes (box-outs, post-ups, blocks, rebounds) before and after, with the
+   seed-to-seed spread.
+4. Switch off: regression identical except the settings dump; `npm run check` passes; `npm run check:online` passes with it on.
+5. Files: `src/players.js`, `src/tuning.js`, `src/panel.js`, the deploy step for /test/ if needed, `docs/STATE.md` switch register,
+   `mediator/TASKS.md` (Results).
+Reading rule: line 1 and 2 exact; line 3 reports, it does not pass or fail on a number. Stop condition: if a player's own capsule makes
+the guest's snapshot or a rule (pivot, box-out) break, stop and say which.
+Expected in CJ's game (/test/, or the tuning panel on the main link): a big build stays big when it loses the ball: it boxes out, blocks
+and bumps with its own size on defence, and a small build defends with its own small body.
+Results (Agent, 16 Dec, second Agent chat): **stopped at the stop condition; nothing in `src/` changed on `main`.**
+**What I tried (local only, reverted).** The one call site, behind a switch: `src/players.js` 125 `bodyResize(p, PH)` ->
+`bodyResize(p, P.ownCapsule > 0 ? Math.max(0.2, bodySize(p).h / 2 - PR) : PH)`, with `ownCapsule: 0` in `src/tuning.js`. Measured with
+`node tools/body-per-possession.js --browser --you 1.70 --poss 4 --set ownCapsule=1 --set defHeight=2.2 --set defWingspan=2.28` (the
+switch line above applied locally first) and the same with `--set ownCapsule=0`; the probe now also prints each capsule's bottom above the
+floor and the drawn rig's lowest joint (PR 316, `e7e79fe`, tools only).
+**What it showed.**
+- The capsules are right with it on: home1 1.70 m on every possession ("one size"), away1 2.20 m from its first role change on; every
+  capsule's bottom stays 0.02 m above the floor (`roleEnter` re-reads the position after the resize, so the physics body is grounded).
+- **The drawn defender leaves the floor** by exactly the capsule difference: the lowest drawn joint of a 1.70 m player defending went from
+  0.07 m (switch off) to -0.03 m (10 cm into the floor), and of a 2.20 m player defending from 0.09 m to 0.24 m (15 cm in the air), at
+  every possession; attackers unchanged (0.07, 0.09). 0.10 and 0.15 are PH - ph for those heights (0.65 - 0.55, 0.80 - 0.65).
+- Cause: the defender's and off-ball players' code takes the feet as the body centre minus the reference constant `FEET`
+  (`src/handling.js` 16, `PH + PR + 0.02`), not the player's own: drawing (`src/defender.js` 527, `src/help.js` 141, `src/skeleton.js`
+  311), reach and blocks (`src/reach.js` 35, `src/defender.js` 396, 456, 467), contact and fouls (`src/contact.js` 36, `src/fouls.js` 55),
+  rebounds (`src/rules.js` 279), and placement (`src/defender.js` 81, `src/help.js` 93 and 99, `src/teammate.js` 45, 135, 146, 331,
+  `src/fouls.js` 181, `src/rules.js` 226, `src/net.js` 201): about 25 sites in 12 files (`grep -n "\bFEET\b" src/*.js`). With an own
+  capsule the centre moves (it is re-placed so the feet stay on the floor), so every one of these reads the feet 10 to 15 cm wrong: hands,
+  block reach, contests and contact heights with it. That is the stop condition ("a rule ... break"): I did not run the comparison games,
+  `sim:test`, `check:online` or the `Animation` build.
+- A second gap the Spec's one site does not cover: a player who starts the game in a role it keeps (the bot starts defending) never goes
+  through `roleEnter`, so its first possession keeps the 1.90 m capsule (seen: away1 "capsules 1.9, 2.2").
+**State left:** `src/` as on `main` (`node tools/regression.js`: "same as baseline" in browser and sim after the revert); no switch added,
+no switch register row. Files changed: `tools/body-per-possession.js` (PR 316), `mediator/TASKS.md` (this).
+**Question for the Mediator (two ways, my recommendation first):**
+1. **Offset collider (recommended):** keep every body's origin where the code expects it (`FEET` above the floor for defenders and
+   off-ball players) and give the collider its own size with an offset inside the body (`ColliderDesc.capsule(ph, PR).setTranslation(0,
+   ph - PH, 0)`), so its bottom is on the floor and its top at the player's own height. One place (`bodyResize` in `src/players.js`), no
+   change to the 25 `FEET` sites; the attacker's own capsule (`applyPlayerSize`) and the switch between the two need care at the role
+   change; plus one call at game start for players whose role does not change.
+2. **Own feet everywhere:** replace `FEET` with each player's `p.feet` at the ~25 sites (12 files), so the body centre can follow the own
+   capsule. Larger, touches drawing, reach, contact, fouls, rules and net; more to check.
+Either needs the task's file list widened (option 1: still `src/players.js`, but the game-start call may land in `src/rules.js`).
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M9: The bot keeps asking its body until the press
+Status: Open (after M12; count with `--set oppBuild=balanced`, M8 cause 1)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
+Why: CJ, 16 Dec: "it should only action things it can do. if a player build can't dunk, the bot shouldn't assume it can". M7 (archive,
+Not done on line 2): the bot asks its body when it decides, but the finish is judged 110 to 120 ms later at the press; a bump or a
+hand change in between left 2 of 605 dunk decisions laid up, and dunk decisions also end as jump shots (with the switch on: Slasher
+41 of 143, Big 15 of 77, Balanced 10 of 56).
+Spec: with `botDunkAsk` on, the bot's dunk decision is re-checked by the same body test (`botBodyCanDunk`) on every step until the
+press; if the body can no longer dunk, the bot lets go of R2 before the press and takes the finish its existing rules give from there
+(layup or drive), as a human would by releasing R2. Measure first why dunk decisions end as jump shots (the finish judged at the press
+gives none, `finishFor` returns null: from the log, which condition: range, closing speed or the gather), and say whether the re-check
+covers it.
+Must not change: `finishFor`, `dunkWindow`, make chances, the human's controls; with the switch off, nothing.
+Switch: `botDunkAsk` (M7), off by default on `main`.
+Pass lines:
+1. Before (switch on, M7's code): the counting run (`tools/bot-dunk-count.js --set botDunkAsk=1`, its five builds, seeds 1 to 5)
+   gives M7's numbers, and Results names, from the logs, the cause of each dunk decision that ends as a jump shot (counts by cause).
+2. After: dunk decisions that end "cannot dunk from here: laid up": 0 in every build and on the away side, over seeds 1 to 10.
+3. After: dunk decisions that end as a jump shot: counted by cause; any left are explained from the logs (none of them because the
+   body could not dunk at the press).
+4. Dunks per game for builds that can dunk: within the before spread over seeds 1 to 5, or explained.
+5. With the switch off, the regression is identical except the settings dump; `npm run check` and `npm run sim:test` pass.
+6. Files: `src/bot.js`, the counting tool if extended, `mediator/TASKS.md` (Results).
+Reading rule: lines 2 is exact (0); noise for line 4 is the seed spread, before. If M8 changes the bodies the bots use, run the before
+count again on top of M8's fix and say so. Stop condition: if letting go of R2 before the press is not possible in the bot's input
+without a new control path, stop and describe it.
+Expected in CJ's game (switch on): a bot never ends a dunk attempt with a layup it did not choose; if it gets bumped out of a dunk, it
+takes the layup or drive it would have chosen.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
