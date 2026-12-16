@@ -1195,11 +1195,11 @@ the lift point, missed step), a planted leg past 0.97 of its length from hip to 
 
 **What it says, in short.**
 - **The drawn body's pushes are mostly a measuring artefact of the drawn pose, not a real push.** The plan never goes past 1.8 body
-  weights; the drawn centre of mass jumps from frame to frame. Raw peaks are 10 to 33 body weights horizontal; even at 20 Hz they are
-  2.5 to 4.3 horizontal and up to 17.9 vertical, grip use is over 1.0 on 14 to 33% of the frames with a foot down, and a third of
-  the spikes come in the plain run before the cut starts. The spikes sit on frames where a planted leg is at its reach limit (127),
-  on touchdowns and lifts (136), or on no event (117). The drawn centre of mass rides 2.7 to 3.6 cm under the height the plan aims at
-  (medians), and 0.6 to 1.9 cm off the planned path horizontally.
+  weights; the drawn centre of mass jumps from frame to frame. Raw peaks are 10 to 33 body weights horizontal in the sweep; even at
+  20 Hz they are 2.5 to 4.3 horizontal and 2.5 to 17.9 vertical (CJ's arc recording: 13.3 and 21.8), grip use is over 1.0 on 7 to
+  33% of the frames with a foot down, and 171 of the 435 spikes over 1.9 come in plain running, outside any cut. The spikes sit on
+  frames where a planted leg is at its reach limit (204), on touchdowns and lifts (186), or on no event (164). The drawn centre of
+  mass rides 2.6 to 3.8 cm under the height the plan aims at (medians by phase), and 0.5 to 1.9 cm off the planned path horizontally.
 - **A real-speed exit from one plant at 6 m/s:** with the floor push-back the drawn body shows (a generous bound, since it includes the
   spikes), one plant allows the reference exit at 120 to 180 deg, not at 90 deg (0.62 of the approach against 0.745), and at 45 and 60
   deg one plant cannot turn the run fully (Brief 2: the next steps finish the turn).
