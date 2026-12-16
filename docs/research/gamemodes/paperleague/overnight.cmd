@@ -4,10 +4,10 @@ rem window to stop; each run writes its files when it finishes. Results: runs\  
 cd /d "%~dp0"
 rem How many threads to use. 23 = every thread but one, flat out. 12 = about three quarters of the games, cooler and quieter.
 set THREADS=23
-node pool.js --threads %THREADS% --mode pickup --players 3000 --minutes 240 --batch 200 --out runs\pickup-3000
-node analyze.js runs\pickup-3000
-node pool.js --threads %THREADS% --mode teams --players 3000 --minutes 180 --batch 200 --out runs\teams-3000
-node analyze.js runs\teams-3000
-node pool.js --threads %THREADS% --mode pickup --players 3000 --minutes 60 --batch 200 --base game --out runs\pickup-3000-gamerates
-node analyze.js runs\pickup-3000-gamerates
+node pool.js --threads %THREADS% --mode pickup --players 30000 --minutes 240 --batch 200 --out runs\pickup-30k
+node analyze.js runs\pickup-30k
+node pool.js --threads %THREADS% --mode teams --players 30000 --minutes 180 --batch 200 --out runs\teams-30k
+node analyze.js runs\teams-30k
+node pool.js --threads %THREADS% --mode pickup --players 30000 --minutes 60 --batch 200 --base game --out runs\pickup-30k-gamerates
+node analyze.js runs\pickup-30k-gamerates
 pause
