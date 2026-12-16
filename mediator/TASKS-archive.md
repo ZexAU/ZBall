@@ -1604,3 +1604,126 @@ the 180 the trunk leans back 19% of the time and the weight is over or ahead of 
 runs of catch steps (3.4 a second circling; 16 of 27 joint-limit hits in cuts). (c) is M6's; (a) and (b) are in the requests list.
 Outside review (after two misses): -
 CJ's game: -
+
+## M7: The bot asks its body before it goes for a dunk
+Status: Not done        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one decision line, a switch, a counting run)        For: the Agent project's second chat
+Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
+do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything". M4 (archive, Pass 3): the bot
+chooses a dunk from its dunk rating and a fixed distance (`src/bot.js` 444: `iq.dunk(P.rateDunk) >= k.dunkRating`,
+`dRim - finishGatherTravel <= P.dunkRange - 0.4`, `closing > 1.5`), while a human's R2 dunk asks the body (`finishFor`,
+`src/finishing.js` 40 to 47: `dunkWindowFor(a)` and the run-in limit). When the bot's body cannot, the game lays it up and logs
+"R2 held, but this body cannot dunk from here: laid up" (`src/finishing.js` 195).
+Spec:
+1. With the switch on, the bot's dunk choice uses the same body test as the human's R2 (the dunk branch of `finishFor`: the take-off
+   window exists and its far edge is within the run-in), for the body the bot controls. The dunk rating stays as the bot's
+   willingness (whether it wants to dunk), applied only among dunks its body can do. Where the body cannot dunk, the bot takes the
+   layup or shot choice it would take without the dunk, by its existing rules.
+2. A counting run (a `tools/` script or `sim/cli.js` options): bot games that report, per build, the bot's dunk decisions and what
+   each became (dunk; "cannot dunk from here: laid up"; other).
+Must not change: the human's finishing, `dunkWindow`, make chances, any other bot choice.
+Switch: `botDunkAsk` in `src/tuning.js` (tuning panel, bots folder, plain tooltip), off by default on `main`; the regression run
+with it off is identical except the settings dump line (as M3).
+Pass lines:
+1. Before (switch off): the counting run over Balanced, Slasher and Big at 1.90 m, and Balanced at 1.50 and 2.40 m (5 seeds each,
+   1v1 half court, 1 game per seed; commands under Results) shows the number of bot dunk decisions and how many were laid up
+   because the body could not. If that number is 0 in every case, say so and stop: there is nothing to fix.
+2. After (switch on, same seeds): bot dunk decisions that end in "cannot dunk from here: laid up": 0 in every case.
+3. Dunks made per game by builds that can dunk (Slasher, Big, Balanced at 2.40 m if it can): the mean over the 5 seeds is within the
+   seed-to-seed spread (largest minus smallest of the 5, before) of the before mean, or Results explains the difference from the logs.
+4. `npm run check` and `npm run sim:test` pass with the switch off; regression identical except the settings dump line.
+5. Files: `src/bot.js`, `src/tuning.js`, `src/panel.js`, `src/bugroots.js` if regenerated, the counting script, `docs/STATE.md`
+   switch register, `mediator/TASKS.md` (Results).
+Reading rule: noise margin is the seed-to-seed spread of the 5 seeds, measured before; line 2 is exact (0). Stop condition: if the
+human's test cannot be called for the bot's body without changing `finishFor` or `dunkWindowFor`, stop and say why under Results.
+Expected in CJ's game (switch on in the tuning panel): a bot that cannot dunk from where it is no longer charges in holding R2 and
+gets laid up; it drives to the layup or shoots, as its other rules say. A bot that can dunk still does, about as often as before.
+Short bots stop "going for dunks" they cannot reach.
+Results (Agent, 16 Dec, second Agent chat):
+**Commits.** `95d4363` (branch `m7-bot-dunk-ask`), merged by PR 312 as `f2396ba`. Status In progress in `676827c`. Play link
+republished from `f2396ba` (version 1797420552-661a).
+**Files changed** (against Pass 5): `src/bot.js`, `src/tuning.js`, `src/panel.js`, `tools/bot-dunk-count.js` (new, the counting run),
+`tools/baseline.txt` (the settings line only, Pass 4), `docs/STATE.md` (switch register row, a line in "Now", one proposal),
+`mediator/TASKS.md` (this). `src/bugroots.js`: regenerated, no change (`npm run gen:bugroots`, still 341 bindings; "bugroots.js is
+current"). `src/finishing.js` untouched: `finishFor`, `dunkWindow`, `dunkWindowFor` unchanged (stop condition not triggered).
+**What was built.**
+- `botBodyCanDunk()` (`src/bot.js`, above `BOT_STYLES`): `a = approach(); w = dunkWindowFor(a); left = a.rimDist -
+  finishGatherTravel(a); return w.ok && left - w.far <= max(0, a.closing) x P.finRunIn`: the dunk branch of `finishFor`
+  (`src/finishing.js` 44 to 47), on `playerBody`/`pl`, which is the body the attacking bot drives. `dunkWindow` is pure (no log, no
+  random, no state written), so asking changes nothing else.
+- The decision line (`src/bot.js`, `k === 'drive'`): the old conditions unchanged, plus `&& (!(P.botDunkAsk > 0) || botBodyCanDunk())`.
+  So the dunk rating (and the existing distance and closing gates) stay the bot's willingness; the body test removes only dunks the
+  body cannot do; when it says no, the next line (the existing layup rule) or the drive goes on as before. Choice stated: the old
+  distance gate (`dunkRange - 0.4`, closing over 1.5 m/s) is kept rather than replaced by the body test's own run-in reach, so a
+  bot does not start dunks from further out than before (Spec 1 asks for the body test; "any other bot choice" must not change).
+  `pickPlan` (`src/bot.js` 481, the rim plan weighted by the dunk rating) is not changed: not in the Spec.
+- `botDunkAsk` in `src/tuning.js` (0, before `botDecide`) and in the panel's Bot IQ folder, 0/1 like `botSteal`: "Bots dunk only
+  when they can (0/1)", with a plain tooltip. Host only: the whole panel is hidden for a guest (`src/net.js` 69). It applies to every
+  bot (both sides in a bot game).
+**The counting run.** `node tools/bot-dunk-count.js` (switch off) and `node tools/bot-dunk-count.js --set botDunkAsk=1` (on): 1v1 half
+court, 10 min, seeds 1 to 5, home builds Balanced, Slasher, Big (presets, 1.90, 1.96, 2.08 m) and Balanced at 1.50 and 2.40 m
+(wingspan + 0.08, weight by `weightAtHeight`, ratings pulled to the ceilings). The away side is the game's default opponent in every
+run (Balanced ratings on the defender's 1.98 m body, `rolesInit`). Each "<side> bot: dunk" decision in the log is paired with the
+first finish line after it: "Dunk (R2 held)", "Layup (R2 held, but this body cannot dunk from here: laid up)", or "Stick mode:
+Jump shot" (no finish at the press: neither a dunk nor a layup from there), else other (a foul, the gather stopped, a turnover).
+About 17 s a game, 25 games, 6.5 min a run. Repeatable: Slasher seed 1 gave the same counts in a trial run and in the full run.
+| Build (home) | Height, dunk rating | Before: decisions / dunk / laid up / jump shot / other | After: decisions / dunk / laid up / jump shot / other |
+|---|---|---|---|
+| balanced | 1.9 m, 75 | 119 / 56 / 42 / 20 / 1 | 56 / 45 / 0 / 10 / 1 |
+| slasher | 1.96 m, 90 | 137 / 101 / 0 / 28 / 8 | 143 / 100 / 0 / 41 / 2 |
+| big | 2.08 m, 85 | 100 / 90 / 0 / 10 / 0 | 77 / 59 / 1 / 15 / 2 |
+| balanced@1.50 | 1.5 m, 75 | 140 / 0 / 124 / 14 / 2 | 0 / 0 / 0 / 0 / 0 |
+| balanced@2.40 | 2.4 m, 75 | 49 / 44 / 0 / 3 / 2 | 40 / 38 / 0 / 2 / 0 |
+| Away (default opponent, all 25 games) | 1.98 m, 75 | 623 / 374 / 179 / 49 / 21 | 289 / 244 / 1 / 40 / 4 |
+
+| Build | Dunks per game before (seeds 1 to 5) | mean | spread | After | mean | difference |
+|---|---|---|---|---|---|---|
+| balanced | 12 13 13 6 12 | 11.2 | 7 | 9 11 8 5 12 | 9.0 | -2.2 |
+| slasher | 15 21 28 9 28 | 20.2 | 19 | 13 26 27 20 14 | 20.0 | -0.2 |
+| big | 22 11 15 21 21 | 18.0 | 11 | 5 11 12 16 15 | 11.8 | -6.2 |
+| balanced@1.50 | 0 0 0 0 0 | 0.0 | 0 | 0 0 0 0 0 | 0.0 | 0.0 |
+| balanced@2.40 | 6 9 8 11 10 | 8.8 | 5 | 7 8 11 7 5 | 7.6 | -1.2 |
+
+**Pass 1 (before).** Laid up because the body could not: Balanced 1.90 m **42** of 119 decisions, Balanced 1.50 m **124** of 140
+(0 dunks), the default opponent **179** of 623; Slasher, Big and Balanced 2.40 m 0. Not 0 everywhere, so the task went on.
+**Pass 2 (after): not met as written.** Laid up after a dunk decision: 0 for Balanced, Slasher, Balanced 1.50 m and 2.40 m, but **1
+for Big (seed 2) and 1 for the away side (Balanced build run, seed 4)**: 2 of 605 decisions. Both traced in the log: the bot decides
+in its input, the game judges the finish when the shot starts, about 110 to 120 ms later (the shot stick's flick window). Big seed 2,
+452.51 s: decision; 452.62 s "Contact ... a legal bump" and "Blocked by wall at 2.57 m/s"; the gather starts at 1.2 m/s and the
+finish is laid up. Away seed 4, 913.23 s: decision; 913.35 s gather at 5.1 m/s 4.07 m out during a hand change, laid up. So in both
+the body passed the test when the bot asked, and the state changed before the press. The same gap shows as dunk decisions that become
+jump shots (after: Balanced 10, Slasher 41, Big 15, Balanced 2.40 m 2, away 40). I did not add a rule to hide it (Agent rules):
+proposed follow-up below.
+**Pass 3 (dunks per game, builds that can dunk).** Differences against the before spread: Slasher -0.2 (spread 19), Big -6.2 (spread
+11), Balanced 2.40 m -1.2 (spread 5), Balanced 1.90 m -2.2 (spread 7): all within. Big's -6.2 is the largest: its decisions fell
+from 100 to 77 (the games diverge once any choice changes; Big had 0 lay-ups before, so the body test removed none of its own dunks
+in the before games, and these are different games, not the same possessions).
+**Pass 4 (switch off).** `node tools/regression.js` before the baseline update: different only at line 129 (the `Tuning: {...}`
+settings dump), browser and headless sim. The new baseline with `,"botDunkAsk":0` removed is byte-identical to the old one (`diff`
+empty; the two baselines differ in 2 lines, that line out and in). Then `npm run check`: exit 0 ("same as baseline" browser and sim,
+"bugroots.js is current"); `npm run sim:test`: exit 0 (2 min 39 s; last lines "half court clear ... ok").
+**Not done or not checked.** No browser play with the switch on (the counting run is headless). `pickPlan` still weights the rim plan
+by the dunk rating. The JSON from `--json` labels the away rows with the home build's height and dunk rating (`h`, `dunkRating`): a
+labelling slip in the tool, the counts are right; the away side is always the default opponent (1.98 m, dunk 75).
+**Proposed follow-ups (for the Mediator):** (1) close the decision-to-press gap: the bot asks again while the shot stick is held and
+lets go of R2 (taking the layup or the shot its rules give) when the body no longer can, or judges the state the press will see; (2)
+the rim plan in `pickPlan` could ask the body too (a Balanced 1.50 m bot still plans for the rim by its dunk rating); (3) fix the
+away-row labels in `tools/bot-dunk-count.js --json`.
+Verdict (Mediator, 16 Dec 2026): **Not done** (line 2); lines 1, 3, 4, 5 Done.
+1. Done. The Mediator re-ran Balanced at 1.50 m, seeds 1 and 2, switch off: 50 dunk decisions, 43 laid up because the body could not.
+2. Not done, as the Agent reported: 1 of 77 (Big, seed 2; the Mediator's re-run of Big seeds 1 to 5 with the switch on gives 77 / 59 /
+   1 / 15 / 2, the Agent's numbers exactly) and 1 of the away side's. The code asks the body at the decision (the condition is in the
+   same line, `src/bot.js`); the state changes in the 110 to 120 ms before the press (a bump, a hand change). The line measured the
+   outcome at the press, which is what CJ sees; the Mediator wrote it without allowing for that gap. A fix is a new task (M8). The
+   same gap turns dunk decisions into jump shots (Slasher 41 of 143 with the switch on), which M8 also counts.
+3. Done. Big with the switch on: 11.8 dunks a game (reproduced), against 18.0 before with a spread of 11: within. Every other build within.
+4. Done. The Mediator ran `node tools/regression.js` on f2396ba: "same as baseline" in the browser and the headless sim; the baseline
+   differs from the old only by `"botDunkAsk":0` in the settings dump.
+5. Done. `src/bot.js`, `src/tuning.js`, `src/panel.js`, the counting tool, `tools/baseline.txt` (settings line), `docs/STATE.md` (switch
+   register): within the list or the accepted extras.
+**Found in the check (not this task):** the Results say the away side is "the default opponent, 1.98 m" in every run. The Mediator's
+run of the same setup (Balanced at 1.50 m, `runMatch`, `defender: true`) logs "1.50 m attacking ... 1.98 m defending" on every
+possession, whichever side has the ball, and the away side made 0 dunks in the 1.50 m runs against hundreds in the 1.90 m runs: the
+side on the ball attacks with the home build's body. If the browser game does the same, it breaks "each player keeps their own body
+and colour all game" (`CLAUDE.md`). Recorded in the requests list for a diagnosis task.
+Outside review (after two misses): -
+CJ's game: -
