@@ -264,7 +264,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M4: Find every place a body size is assumed instead of measured
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 2 hours        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 2 hours        For: the Agent project's second chat
 Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
 do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything"; "sounds more like an
 implementation and auditing issue if we used fixed distance before in the dribble". History: the dribble hand used a fixed 12 cm,
@@ -293,7 +293,59 @@ Reading rule: the checks are deterministic (a difference between runs of the sam
 averaged). Stop condition: if a check cannot be run at another height without changing it, say which and why, and go on with the rest.
 Expected in CJ's game: nothing changes. CJ gets a short list from the Mediator: what breaks for small and tall players, and where
 the game assumes instead of measuring. Fixes become their own tasks.
-Results (Agent): -
+Results (Agent, 16 Dec, second Agent chat):
+**Commits.** `31c3474` (branch `m4-fixed-sizes`), merged by PR 309 as `9a1196f`. Status In progress in `f4300b5`.
+**Files changed:** `docs/physical-limits.md` (new section 8, "Fixed sizes in the code, M4"), `docs/STATE.md` ("Now"),
+`tools/fixed-sizes.js` (new: the literal list), `tools/at-height.js` (new: runs a browser check at another height),
+`mediator/TASKS.md` (this). **No file under `src/` changed** (`git diff 699837e 9a1196f --stat -- src`: empty).
+**Pass 1 (the audit).** `node tools/fixed-sizes.js` prints every numeric literal over 0.01 in the 18 files, one row each (file, line,
+value, category, unit from its comment, code); `--summary` counts; `--file stance` one file. 2,540 literals; a full parser (acorn,
+outside the repo) finds the same 2,540 at the same file, line and text (0 missing, 0 extra). Categories by rules written at the top of
+the tool: derived 296, angle 209, share/prob 267, text 247, index 6, colour 2, **candidate 1,513**. To compare three files:
+`node tools/fixed-sizes.js --file stance` (and any two others) against your own grep.
+**Not done:** a written "what it controls, and a problem at 1.50 / 2.40 m?" for each of the 1,513 candidates (told CJ during the
+run that it would not fit the 2-hour size). Done instead: section 8.2, 27 judged rows covering the fixed sizes that place, size or
+judge a body, and two traps for readers of the list (anchors are scaled in `plAnchor`, `handling.js` 19; `anchorWorld`,
+`handling.js` 23, is not, and draws the teammate's and the defender's hands from fixed 1.90 m anchors). By the Pass line as
+written, Pass 1 is not met: the per-row judgment exists for the body-sizing rows only.
+**Pass 2 (checks at the ends).** Body: wingspan = height + 0.08 m, weight by `weightAtHeight`, ratings pulled to the ceilings.
+Full table in section 8.3. In short:
+- `check:pose`: 1.50 FAIL (2, first: postup loop 1 frame 322, pelvis-chest bone 0.57 m, was 0.45); 2.40 FAIL (4, first: pivot-jumpstop
+  loop 1 frame 57, pelvis 0.53 m off the floor; postup frame 336 bone 0.57, was 0.72); 1.20 pass.
+- `check:gather`: pass at all three. Re-run at 2.40: pass, but layup hip sink 6.0% then 5.6%: **not deterministic**.
+- `check:crossover` (`--heights`): 1.50 pass, 2.40 pass, 1.20 FAIL ("1.2 m move palm moved 4 cm in one frame", 10), the same on a
+  re-run, but one measured range in its stand line differed between the runs: **not fully deterministic**.
+- `check:dunk`: `dunk-path-check` 1.50 and 1.20 "pass" with **0 dunks** (no body can dunk; nothing tested); 2.40 FAIL, re-run
+  identical: "APEX slam not at the top" 5 of 135 (big, run-up 3 m), "BALL teleports" 5 of 135 (slasher, run-up 1.4 m, 15 cm in one
+  step). `dunk-window-check` and `dunk-choice-check` cannot run at another height without changing them (they sweep their own bodies,
+  1.80 to 2.25 m).
+- `check:dribblescale` and `check:limits` cannot be pointed at another height (own sweeps); both pass; dribblescale's own builds
+  reach 2.35/2.40 m, not 1.50 m.
+- 1v1 headless game, one each, seed 1 (1.90 m for comparison: 91 to 73, close shots 22/52): 1.50 m 36 to 34, **close shots 0/48**;
+  2.40 m 123 to 110, re-run identical, **16 and 19 steals** (2 and 4 at 1.90 m); 1.20 m 20 to 21, close shots 1/57.
+**Correction (same chat):** my first browser runs set the height before the animation viewer opened, and the viewer resets every
+player to the 1.90 m body (`src/animview.js` 302), so those pose and gather runs were at 1.90 m. I told CJ "pose at 1.50 m passed";
+that was wrong. The preload now re-applies the height after the reset and reports the body at the end of the run
+("viewerResets":1, height as set); every number above is from the corrected runs.
+Commands (from the repo root; `CHROMIUM_PATH` only where Playwright's own browser is missing):
+`M4_H=1.50 node --require ./tools/at-height.js tools/pose-check.js` (and `gather-check.js`, with `M4_H=2.40` or `1.20`);
+`node tools/crossover-hand-check.js --heights 1.20`;
+`node tools/dunk-path-check.js --set plHeight=2.4 --set plWingspan=2.48`;
+`node sim/cli.js --rules half --matches 1 --seed 1 --threads 1 --set plHeight=1.5 --set plWingspan=1.58`.
+**Pass 3 (bots).** Section 8.4, one row per action: shot (asks: contest and block read from both bodies), dunk (**assumes**:
+dunk rating >= 70 and a fixed distance, `bot.js` 444; the game then turns an impossible dunk into a layup, `finishing.js` 40 to 46),
+layup (assumes a fixed range, `bot.js` 445), drive (assumes, `bot.js` 355 to 360), block (**assumes**: distance only, `bot.js` 614,
+`defender.js` 143), steal (**assumes**: fixed range 1.3 m and ball under 1.4 m, `bot.js` 566), offensive rebound crash (assumes,
+`bot.js` 179 to 216), loose ball and rebound chase (asks: reach plus jump, `bot.js` 218 to 233, `intercept.js` 137 to 146),
+defender's rebound jump (partly: fixed `defVertical` 0.7 m, `defender.js` 154 to 160).
+**Pass 4.** No `src/` change (above). `npm run check`: exit 0, "same as baseline" in the browser and the headless sim, "bugroots.js
+is current". A first run failed at `tools/mocap/shot-live.js` ("Page did not start", 60 s timeout) while another check was using the
+browser on this two-core machine; the run on its own passed.
+**Proposed follow-ups (for the Mediator):** the body's width (`PR` 0.30 m for every height, `player.js` 4) and everything built on
+it; the defender's fixed reaches and jump (`defPokeReach`, `botStealRange`, the 1.4 and 1.6 m ball heights, `defBlockRange`,
+`defVertical`); the bot's dunk choice to ask `dunkWindow`; the post-up and jump-stop trunk at both ends (pose fails); why a 1.50 m
+player makes 0/48 near the rim; steals at 2.40 m; the two checks that do not repeat exactly (gather, crossover); the per-row
+judgment of the remaining literal candidates, if wanted.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
