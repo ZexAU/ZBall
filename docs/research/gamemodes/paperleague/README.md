@@ -175,6 +175,42 @@ match what CJ sees. This is a reading, not a measurement. The headless sim canno
 teammate (control "ai", random spots), not the 2v2 bot. The way to measure it is from CJ's own 2v2 play: a bug log
 replayed with `tools/buglog.js`, counting spot changes and cuts per possession. Proposed for the Mediator.
 
+## 5v5 full court (17 Dec 2026)
+
+CJ: "i think it's worth building the 5v5 court now. half court has so many things it covers up". The court is now a
+choice (hub: Court, top right; `run.js ... --full`; `pool.js --court full`, the default for the pool runner): full
+court, 5 against 5, 12-minute quarters, drawn on a full court with each team attacking its own basket. Half court
+stays for comparison.
+
+- **The ball comes from the other end.** After a make or a dead ball the offence walks it up and sets (8 s). After a
+  defensive rebound or a steal it may push: attackers who beat their men down the floor (speed, `leak_out`,
+  `transition_push`) against defenders who got back (speed, `transition_defence`; anyone who crashed the offensive
+  glass is late) gives the advantage. The handler pushes by his `transition_push` and reads the advantage by his
+  `transition_read`. Pushed with an advantage, it ends at the rim, finished by the best finisher among the runners (a
+  break); pushed without one, it becomes early offence against defenders still finding their men; otherwise the
+  offence sets up (6 s).
+- **The shot clock counts from the other end**: a set offence has about 16 seconds left.
+- **Crashing the glass now costs something**: crashers are late back, so the other team breaks more.
+- New keys from the report: tendencies `transition_push`, `leak_out`; IQ `transition_read`, `transition_defence`.
+
+One league, one season on real numbers (`node run.js calib real --full`):
+
+| Measure | Full court | Real |
+|---|---|---|
+| Transition (pushed before the defence is set): share of possessions | 18.0% | 18.5% (Synergy play type) |
+| Breaks (more attackers than defenders back) | 7.7% | no source yet |
+| Points per possession | 1.193 | 1.145 |
+| Seconds per possession | 14.3 | 14.9 |
+| Three-point attempt rate | 48.8% | 42.1% |
+| Assists per made FG | about 45% | 63.6% |
+
+Speed: about 15 games a second per thread for 48-minute full-court games on the cloud machine (a 20-minute half-court
+game was about 50), so a 24-thread PC should manage several hundred full-court games a second. `overnight.cmd` now
+plays full court.
+
+Not done: transition tendencies do not grow yet; no fouls to stop a break; no rim protector waiting back (a defender
+back is placed, not chosen); points per possession run about 0.05 high.
+
 ## The pool runner (first piece of the overnight run, 17 Dec 2026)
 
 CJ: "can we compare winners and losers against their own data sets. like, a player who does more assists won more
