@@ -22,6 +22,12 @@
 const BOT_NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, dribble: false, rs: { x: 0, y: 0, m: 0 } });
 // Tendencies: the weights on each option's factors. 'balanced' is the default; more can come with issue #10.
 // A tuned profile (src/botprofiles.js, docs/bot-tuning.md) can replace them and the decision values below.
+// M7: could the body the bot drives dunk from here? The same test as a human's R2 in finishFor (src/finishing.js 44 to 47): the take-off
+// window exists and its far edge is no more than a run-in and the gather away. No defender counts. Read-only (dunkWindow is pure).
+function botBodyCanDunk() {
+  const a = approach(), w = dunkWindowFor(a), left = a.rimDist - finishGatherTravel(a);
+  return w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn;
+}
 const BOT_STYLES = {
   balanced: { shoot: 1, drive: 1, three: 1, attack: 1, patience: 1 },
   gunner:   { shoot: 1.25, drive: 0.85, three: 1.2, attack: 1, patience: 0.7 },
@@ -441,7 +447,8 @@ class Bot {
     }
     if (k === 'drive') {
       // finish: inside layup range and closing, lay it up; inside dunk range with a good dunk rating, R2 dunk
-      const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim - finishGatherTravel(V) <= P.dunkRange - 0.4 && V.closing > 1.5;
+      // M7 (botDunkAsk on): only a dunk this body could do from here, by the same test as a human's R2 (botBodyCanDunk); the rating stays its willingness
+      const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim - finishGatherTravel(V) <= P.dunkRange - 0.4 && V.closing > 1.5 && (!(P.botDunkAsk > 0) || botBodyCanDunk());
       if (P.finishOn && (dunk || (V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) return this.startShot(V, dunk);
       if (!P.finishOn && V.dRim < 2.2) return this.startShot(V, false);
       // go round the defender if it is in the lane: aim past its shoulder

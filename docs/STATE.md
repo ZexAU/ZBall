@@ -16,6 +16,11 @@ feet, by phase; report in `docs/movement-animation.md` ("The sandbox's drawn bal
 movement root; stops match the reference; starts are far too upright; 180s lean back a fifth of the time; cuts and circles are
 a run of catch steps (23 of 48 moving lifts in CJ's 16 s recording).
 
+**M7 in one line (Agent's second chat; Ready for review):** `botDunkAsk` (Bot IQ folder, off on `main`) makes a bot go for a dunk
+only when its body passes the human R2 test (`botBodyCanDunk`, `src/bot.js`); counted with `node tools/bot-dunk-count.js`: lay-ups
+after a dunk decision fell from 42 (Balanced 1.90 m) and 124 (1.50 m) to 0, with 1 left for Big and 1 for the away side (the body
+changed in the ~120 ms between the decision and the press). With the switch off nothing changes but the settings dump line.
+
 **What exists:**
 - `main`: the game as it was (instant movement, classic gait), plus docs (M1's sandbox inventory and M5's balance report in
   `docs/movement-animation.md`, the research results in `docs/handoff-assets/research-briefs/`, M4's `docs/physical-limits.md`
@@ -31,6 +36,8 @@ identical; Realistic passes checks and sims; `tools/buglog-test.js` not proven; 
 to `Animation` fail, a dispatch on `main` deploys both).
 
 **Proposals for the Mediator** (not tasks):
+- M7: the bot decides a dunk about 120 ms before the game judges it (the shot stick's flick window); contact or a slowing run in
+  between still laid up 2 of 605 dunk decisions in the M7 count (M7 Results). Asking again at the press, or judging the state the press will see, would close it.
 - M5: the sandbox's balance check does not look at a centre behind the feet while moving (standing check below 1 m/s only,
   step check sideways only); the extrapolated centre and sideways lean in curves were not measured (M5 Results).
 - M4: the follow-ups listed under its Results (body width, the defender's fixed reaches, the bot's dunk choice, the post-up and jump-stop trunk, the near-rim misses at 1.50 m, steals at 2.40 m, the two non-repeating checks).
@@ -56,6 +63,7 @@ Every switch that changes behaviour, what it changes and its status (`CLAUDE.md`
 | `animGait` (Animation > Gait) | classic, planted | classic | planted (deploy time) | testing (T30) |
 | `moveModel` (Movement) | arcade, real | not on main yet | real (branch default) | testing (T36); Arcade is today's movement |
 | `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | 1 | testing (M3); at 1 the ceilings are exactly the old ones |
+| `botDunkAsk` (Bot IQ > Bots dunk only when they can) | 0, 1 | 0 | 0 | testing (M7); 0 is the old dunk choice |
 
 ## What ZBall is
 
