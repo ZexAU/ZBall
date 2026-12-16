@@ -221,9 +221,15 @@ Two kinds of numbers, kept apart:
   vs play discipline, risk on passes, gambling for steals, crashing the glass. Tendencies are
   the weights in section 3's scores.
 
-An **archetype** is a preset of tendencies with a range around each one: gunner, pass-first
-guard, slasher, stretch big, rim protector, 3-and-D wing. Each bot is an archetype plus its
-own variation, so two gunners are not clones.
+Tendencies belong to **each player, measured from that player alone**: what he actually does
+(his shot locations, how often he passes, drives, gambles, crashes). There are **no archetype or
+role presets** as fixed settings, and no set roles once the ranked ladder exists (CJ, 16 Dec,
+game-mode research Q4; `docs/DECISIONS.md` Part B; `docs/research/gamemodes/player-model-decisions.md`
+sections 1 and 2). Labels such as gunner, slasher or rim protector describe what a player turns
+out to do; they are never a box he is put in. Archetypes **may act as influences where
+applicable**: an optional, adjustable nudge where it helps (for example a starting point for a
+brand-new player before he has played, which is still to define), not everywhere and never set
+in stone (CJ, 17 Dec). Their main use is as test builds: section 7.
 
 Every tendency is a slider in a bot card (principle 7), and the decision log names the
 tendency that tipped a choice, so a person can see a personality, not just feel it.
@@ -238,7 +244,7 @@ ratings. A trained bot is the same readable bot with better numbers.
 
 ### What limits it
 
-Learning is limited in three ways. None of them are hard walls, so outliers can happen.
+Learning is limited in two ways. Neither is a hard wall, so outliers can happen.
 
 1. **Ratings limit what works.** Learning never changes ratings. A poor shooter that learns
    to gun keeps missing, loses matches, and is pushed back by the search itself. The bot's
@@ -253,22 +259,22 @@ Learning is limited in three ways. None of them are hard walls, so outliers can 
 
    A smart bot with poor shooting learns to make the right pass. A dumb bot with great
    shooting stays streaky and predictable. Both are real player types.
-3. **Archetypes are soft bounds.** Each archetype has a centre and a spread for each
-   tendency. Drifting outside the spread costs fitness, growing with the distance, so a
-   gunner can become a pickier gunner without the search sliding it into a pass-first guard.
-   Rare, large mutations still let a candidate jump outside; it survives only if it wins
-   enough to pay the cost. That is how a genuine outlier, like a big who loves threes and
-   can shoot them, comes about. The report flags any bot that ended up outside its
-   archetype, so a person can keep it or reset it.
+There is **no archetype bound** on what a player learns. (An earlier version of this section
+made archetypes soft bounds that cost fitness; that was never CJ's decision and was removed on
+17 Dec.) A player's personality is his own measured tendencies, and it changes as he plays.
+Where an archetype is used as an influence (section 5), it is optional and adjustable, applied
+only where it helps, and can be changed or dropped; it never keeps a player in a role. Outliers,
+like a big who loves threes and can shoot them, come from his ratings and his own choices.
 
 ### How
 
 **Evolutionary search** (CMA-ES or a simple genetic algorithm):
 
-1. Start from hand-set weights for an archetype.
+1. Start from the player's own measured tendencies (for a brand-new player, starting weights
+   that are still to define; an archetype may be one optional influence there, section 5).
 2. Make a population of variations.
 3. Each plays a batch of headless matches against an opponent pool: past champions and fixed
-   archetypes, so bots don't overfit one opponent.
+   test builds (section 7), so bots don't overfit one opponent.
 4. Keep the winners (score by point margin, not just wins, for a smoother signal), mutate
    them, repeat.
 5. Save the best set as a versioned weights file in the repo, with a short report: win rate
@@ -280,8 +286,8 @@ Why this before deep reinforcement learning:
   That matches the predictability rule.
 - **Cheap.** Tens of weights, not millions. It runs on a laptop CPU over a few hours, in
   Node with worker threads, with no GPU.
-- **Keeps personality.** The soft archetype bounds above mean a gunner usually becomes a
-  smarter gunner, not a pass-first guard, while outliers stay possible.
+- **Keeps personality.** A player's tendencies stay his own named numbers; the search refines
+  them from his own games rather than pulling him toward a preset, and outliers stay possible.
 
 Deep reinforcement learning stays a later option (#14). If it comes, it fits best as one
 learned factor inside the utility score (still logged as a number) rather than as a black
@@ -296,7 +302,30 @@ box that replaces the brain.
 - Plausibility checks after training: box scores that look like basketball (shot mix,
   pace, assist rate). These come from the stats work.
 
-## 7. Order of work
+## 7. Build testing, tournaments and randomised builds
+
+Its own section so it is not missed (CJ, 17 Dec: "im VERY excited for that, so ensure it gets
+it's own section to not be missed"). From `docs/DECISIONS.md` Part B, "Build testing, tournaments
+and randomised builds". Plans only: nothing here is built yet.
+
+- **Archetypes as test instruments, not player presets.** Known builds (the archetypes) are
+  pitted against each other to find which are strongest and to show where the game breaks.
+- **Reading the results is diagnosis.** A build's result points at a system, not only at the
+  build: passing builds scoring extremely low means a **teamwork problem**; three-point builds
+  scoring extremely high means a **defence or shooting-rate problem**. (CJ, 17 Dec: "this also
+  helps us determine where things are breaking".)
+- **Training data.** Training (bots learning, section 6) is a big part, and the data it produces
+  is wanted for its own sake.
+- **Tournaments.** Tournaments of archetypes to find the best ones, the best **combinations**
+  (which builds work together) and the best **team compositions**.
+- **Randomised build tests, once the game is stable enough.** Random builds, to find which builds
+  are truly the strongest, and which **combinations of stats or tendencies** are strongest.
+
+What these runs need from the sim: each side keeps its own build all game (M20 made this the
+headless default), the same seeds for every build, and results read as rates with their spread,
+not single games.
+
+## 8. Order of work
 
 1. #1 Headless sim core and #2 generalised players (engine; starts after the defender lands)
 2. #3 Rules: possessions, out of bounds, clocks
@@ -311,8 +340,13 @@ box that replaces the brain.
 - **Bots go through the shot meter** (CJ, 2026-12-13). A bot's shot is graded from a hold
   time with an error drawn from its rating, the same as a person's. No direct make chance.
 - **Learning is limited, but outliers are possible** (CJ, 2026-12-13). Ratings limit what
-  works, a basketball IQ rating limits how refined decisions can be, and archetypes are
-  soft bounds that cost fitness rather than hard walls (section 6).
+  works, and a basketball IQ rating limits how refined decisions can be (section 6). (The clause
+  "archetypes are soft bounds that cost fitness" was removed on 17 Dec: it was never CJ's.)
+- **No archetype or role presets for players** (CJ, 16 and 17 Dec). Tendencies are per player,
+  measured from that player alone; no set roles once the ranked ladder exists; archetypes may be
+  influences where applicable, not everywhere and never set in stone (section 5). Their place is
+  build testing (section 7). Sources: `docs/DECISIONS.md` Part B;
+  `docs/research/gamemodes/player-model-decisions.md` sections 1 and 2.
 
 ## Open questions for CJ
 
