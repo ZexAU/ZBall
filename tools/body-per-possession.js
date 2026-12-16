@@ -12,6 +12,7 @@
 //                                                            build (a gallery player at --you) through rosterApply, the default bot
 //                                                            opponent, setupStart(); you stand still (possessions change through the
 //                                                            bot's scores and steals and the shot clock)
+//   --browser --set ownCapsule=1                             any tuning value, set before the game starts (sim and browser)
 //   --browser --watch-first away                              first the bot game behind the main menu runs until the away side has the
 //                                                            ball (or home), then Quick Game starts from there, as from the menu
 //   --stub-capsule                                           (sim) wraps bodyResize at run time so the reference-capsule resize keeps the
@@ -29,9 +30,10 @@ const STUB_CAPSULE = process.argv.includes('--stub-capsule');   // probe only: r
 const YOU = +arg('--you', 1.70), OPP = +arg('--opp', 2.20), SEED = +arg('--seed', 1), POSS = +arg('--poss', 8), TWO = process.argv.includes('--two');
 
 const PROBE = `(function () {
-  const sz = p => { const b = bodySize(p), cap = 2 * ((p === CTX.att ? playerCol.halfHeight() : p === CTX.dfn ? defCol.halfHeight() : (p.col ? p.col.halfHeight() : p.ph)) + PR);
+  const sz = p => { const b = bodySize(p), col = p === CTX.att ? playerCol : p === CTX.dfn ? defCol : p.col, hh = col ? col.halfHeight() : p.ph, cap = 2 * (hh + PR);
+    const by = (p === CTX.att ? playerBody : p === CTX.dfn ? defBody : p.body).translation().y, bottom = +(by - hh - PR).toFixed(3);
     return { id: p.id, team: p.team, role: p.role, h: +b.h.toFixed(3), ws: +b.ws.toFixed(3), cap: +cap.toFixed(3),
-      kitOffH: p.kit && p.kit.off ? p.kit.off.plHeight : null, kitDefH: p.kit && p.kit.def ? p.kit.def.defHeight : null }; };
+      kitOffH: p.kit && p.kit.off ? p.kit.off.plHeight : null, kitDefH: p.kit && p.kit.def ? p.kit.def.defHeight : null, bottom }; };
   return JSON.stringify({ t: +simTime.toFixed(2), poss: roles.pl, att: CTX.att.id, dfn: CTX.dfn.id,
     P: { plHeight: P.plHeight, plWingspan: P.plWingspan, plWeight: P.plWeight, defHeight: P.defHeight, defWingspan: P.defWingspan, defWeight: P.defWeight },
     players: players.filter(p => p.on !== false && (twoOn() || p === H1 || p === A1)).map(sz) });
@@ -39,9 +41,9 @@ const PROBE = `(function () {
 
 function print(rows, where) {
   console.log('M8 body per possession (' + where + '): ' + (TWO ? '2v2' : '1v1') + ' half court, seed ' + SEED + ', you (home) ' + YOU + ' m, opponent ' + (BROWSER ? 'default bot' : OPP + ' m') + (Object.keys(sets).length ? ', ' + JSON.stringify(sets) : '') + (STUB_CAPSULE ? ', capsule stub on' : ''));
-  console.log('time    ball  bound att/dfn   P.plHeight P.defHeight | per player: id role  bodySize h  capsule  kit.off.plHeight kit.def.defHeight');
+  console.log('time    ball  bound att/dfn   P.plHeight P.defHeight | per player: id role  bodySize h  capsule  kit.off.plHeight kit.def.defHeight  capsule bottom above the floor');
   for (const r of rows) console.log(String(r.t).padStart(6) + '  ' + r.poss.padEnd(5) + ' ' + (r.att + '/' + r.dfn).padEnd(14) + ' ' + String(r.P.plHeight).padStart(10) + ' ' + String(r.P.defHeight).padStart(11) + ' | ' +
-    r.players.map(p => p.id + ' ' + (p.role || '-').padEnd(4) + ' ' + p.h.toFixed(2) + ' ' + p.cap.toFixed(2) + ' ' + p.kitOffH + ' ' + p.kitDefH + (p.drawn != null ? ' drawn-top ' + p.drawn.toFixed(2) : '')).join(' | '));
+    r.players.map(p => p.id + ' ' + (p.role || '-').padEnd(4) + ' ' + p.h.toFixed(2) + ' ' + p.cap.toFixed(2) + ' ' + p.kitOffH + ' ' + p.kitDefH + ' bottom ' + p.bottom.toFixed(2) + (p.drawn != null ? ' drawn-top ' + p.drawn.toFixed(2) + ' lowest-joint ' + p.low.toFixed(2) : '')).join(' | '));
   const ids = [...new Set(rows.flatMap(r => r.players.map(p => p.id)))];
   for (const id of ids) { const hs = rows.map(r => (r.players.find(p => p.id === id) || {}).h).filter(x => x != null), caps = rows.map(r => (r.players.find(p => p.id === id) || {}).cap).filter(x => x != null);
     console.log(id + ': bodySize heights ' + [...new Set(hs)].join(', ') + '; capsules ' + [...new Set(caps)].join(', ') + (new Set(hs).size > 1 || new Set(caps).size > 1 ? '  <- CHANGES' : '  (one size)')); }
@@ -58,6 +60,7 @@ async function browser() {
       for (let i = 0; i < 120 * 120 && !(roles.pl === K.watchFirst && simTime > 2); i++) window.__demo.control(1, N0);
       window.__m8watch = { pl: roles.pl, att: CTX.att.id, P: [P.plHeight, P.defHeight] };
     }
+    Object.assign(P, K.sets);
     setup.type = 'versus'; setup.format = K.two ? '2v2' : '1v1'; setup.court = 'half';
     for (const k in SLOT_CFG) delete SLOT_CFG[k];
     rosterApply(g.id); setupStart();
@@ -71,12 +74,13 @@ async function browser() {
         const r = JSON.parse(probe());
         for (const q of r.players) { const p = players.find(x => x.id === q.id), rig = p && p.skel;
           if (rig && rig.joints) { const feet = (p === CTX.att ? playerBody.translation().y - PLFEET : p === CTX.dfn ? defBody.translation().y - FEET : p.body.translation().y - p.feet);
-            q.drawn = +(Math.max(...rig.joints.map(j => { const v = new THREE.Vector3(); j.getWorldPosition(v); return v.y; })) - feet).toFixed(3); } }
+            const ys = rig.joints.map(j => { const v = new THREE.Vector3(); j.getWorldPosition(v); return v.y; });
+            q.drawn = +(Math.max(...ys) - feet).toFixed(3); q.low = +Math.min(...ys).toFixed(3); } }
         out.push(r);
       }
     }
     return { out, watch: window.__m8watch || null };
-  }, { you: YOU, two: TWO, poss: POSS, PROBE, watchFirst: WATCH_FIRST });
+  }, { you: YOU, two: TWO, poss: POSS, PROBE, watchFirst: WATCH_FIRST, sets });
   if (rows.watch) console.log('background bot game when Quick Game started: ' + JSON.stringify(rows.watch));
   print(rows.out, 'browser game, Quick Game start' + (WATCH_FIRST ? ' from the bot game behind the menu (' + WATCH_FIRST + ' on the ball)' : ''));
   if (errors.length) console.log('page errors:', errors);
