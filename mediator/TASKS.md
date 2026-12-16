@@ -285,7 +285,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M25: Why `npm run check:online` does not repeat (measure, then fix the cause)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one two-tab test, repeated runs)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one two-tab test, repeated runs)        For: the Agent project's second chat
 Why: Mediator rule 7 (a judge is trusted only when it repeats); `CLAUDE.md` Testing: networking changes run `npm run check:online`. M13
 (archive): the online check failed and passed on the same code, on different steps ("no countdown on both screens: host RESUMING IN 2...,
 guest PAUSED BY HOST"; "the host did not grade the friend's shot with their own hold time"), with and without the change. M21 (archive)
