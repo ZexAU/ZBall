@@ -146,7 +146,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M1: What the sandbox's movement is, and what the game would need to run it
-Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: main (docs only)        Size: 2 hours
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main (docs only)        Size: 2 hours
 Why: CJ, 16 Dec: "phase 2 is what i was hoping for all along. i wanted the sandbox to become the movement, or at least ensure our
 game can map the systems to match, rather than haphazardly approximating." And: "i feel our current system misses heavily, so the
 tasks miss heavily." Plan: movement, phase 0. Decisions Part B (movement plan; sandbox is the target).
