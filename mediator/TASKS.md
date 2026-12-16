@@ -174,7 +174,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 20:53 | "he also falls back under his own weight, i raised it as an issue that his legs sit in front of the centre of gravity" | Measured: the sandbox's balance point is its movement root (`PH.com` equals `C.pos`), and against it the planted feet sit 19 to 31 cm behind while running (median) and level when standing, as a runner's should. No number tracks the drawn body's own centre of mass, so what CJ sees (mass behind the legs) is not measured anywhere yet |
 | 16 Dec, 21:00 | Agent's proposal in M3: one range for wingspan and the defender's height too (they still use their own ranges) | Not yet a task; small; after M4 shows what breaks at the ends |
 | 16 Dec, 21:22 | M4 findings (the body is not asked): bots choose a dunk from a rating and a fixed distance (`bot.js` 444, not `dunkWindow`), steals and blocks from fixed ranges (`bot.js` 566, 614; `defender.js` 143), the defender's jump is a fixed 0.7 m; at 1.50 m a player makes 0 of 48 close shots; at 2.40 m 16 to 19 steals a game against 2 to 4 at 1.90 m; post-up and jump-stop pivot poses break at both ends; the player's body width is 0.30 m at every height (`player.js` 4) | Bot dunk choice: M7. The rest not yet tasks |
-| 16 Dec, 21:22 | M4 finding: `check:gather` and `check:crossover` do not repeat exactly between runs | Not yet a task; a check that does not repeat cannot judge a pass |
+| 16 Dec, 21:22 | M4 finding: `check:gather` and `check:crossover` do not repeat exactly between runs | M25 |
 | 16 Dec, 21:48 | From M5: starts far too upright (trunk 0.22 rad against about 0.8 rad in real starts), matching CJ's start concern ("his entire body remains stiff, one leg pushes") | Not yet a task; sandbox, after M6 |
 | 16 Dec, 21:48 | From M5: in the 180 the trunk leans back 19% of the time and the weight sits over or ahead of the feet while braking (real players keep it behind) | Not yet a task; sandbox, after M6 |
 | 16 Dec, 22:00 | Found by the Mediator checking M7: in the 1v1 sim setup (`runMatch`, `defender: true`), the side on the ball attacks with the home build's body (log: "1.50 m attacking ... 1.98 m defending" on both sides' possessions; the away side never dunks in the 1.50 m runs). Against `CLAUDE.md`: "each player keeps their own body and colour all game" | Confirmed by CJ in his games, 16 Dec 22:07: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build dictated". M8 (diagnosis) |
@@ -253,6 +253,27 @@ Pass lines:
 4. No change to the sandbox page apart from listed read hooks; the nine tests byte-identical.
 Reading rule: deterministic. Stop condition: if no logged state differs between the two stretches, say so and list what else could.
 Expected in CJ's game: nothing changes; CJ gets the cause in a sentence, and the fix is the next task.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M25: Why `npm run check:online` does not repeat (measure, then fix the cause)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one two-tab test, repeated runs)        For: the Agent project's second chat
+Why: Mediator rule 7 (a judge is trusted only when it repeats); `CLAUDE.md` Testing: networking changes run `npm run check:online`. M13
+(archive): the online check failed and passed on the same code, on different steps ("no countdown on both screens: host RESUMING IN 2...,
+guest PAUSED BY HOST"; "the host did not grade the friend's shot with their own hold time"), with and without the change. M21 (archive)
+found a similar cause in another browser check (software GPU backlog from drawn frames).
+Spec: find what varies between runs of `tools/net-test.js` (timing against wall clock, the GPU backlog as in M21, the order the two tabs
+start, the PeerJS connection), name the cause with file and line, and fix the cause in the test (not by longer waits or retries). Nothing
+in `src/`, unless the cause is a real fault in the game's online code: then stop and report it.
+Pass lines:
+1. Results show the failing runs' own logs and the cause, with the evidence.
+2. After the fix, `npm run check:online` passes ten times in a row (times under Results).
+3. No wait made longer and no retry added (`git diff` of the test).
+4. Files: `tools/` only, `mediator/TASKS.md` (Results).
+Reading rule: ten of ten. Stop condition: a real fault in the game's online code (report it; it becomes its own task).
+Expected in CJ's game: nothing changes.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
