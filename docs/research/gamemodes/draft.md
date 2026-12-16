@@ -12,6 +12,15 @@ not sure how to expand it enough to be interesting. the draw online is that you 
 amounts to drum up interactions, but that doesn't fit with made up players. perhaps if you could research and propose other draft
 style matches"
 
+## Status: paused (CJ, 16 Dec 2026, 23:51)
+
+"the online concept is the right direction, but falls flat in practice. it would need to be interesting enough drafting against a
+bot, which at the current point in the design, it does and cannot. cool idea to sit on, can write it down and pause it for now"
+
+So: written down, not pursued. What would reopen it is a draft against a bot that is interesting on its own, which needs at least
+a bot that drafts with a plan (fit, counter-picks, the pundit's errors) and players distinct enough to be worth arguing over.
+Sections 2 to 4 below are kept as they were written.
+
 ## Summary
 
 The online "$15 starting five" works because people argue about whether real players are priced right. With invented players there
