@@ -129,7 +129,8 @@ CJ's answers in `player-model-report.md` (16 Dec) change two parts of the propos
 - **Q12:** "Shot location should come only from how the bot chooses to play, based on its AI training, not from role data." This is
   the body-swap idea of 4.1 and 4.2: a slasher's shot map comes from his body and his training, not from a target.
 
-Both replace the "archetypes as soft bounds" design in `docs/ai-architecture.md` section 6 (CJ, 13 Dec). Recording the newer answers
+Both replace the "archetypes as soft bounds" design in `docs/ai-architecture.md` section 6. That line is logged as CJ's
+(13 Dec), but CJ says he never asked for it (17 Dec; see `player-model-decisions.md` section 2). Recording the newer answers
 in `docs/DECISIONS.md` is outside this folder, so it is left to the Mediator.
 
 ## 5. Suggested order
