@@ -25,8 +25,8 @@ changed in the ~120 ms between the decision and the press). With the switch off 
   `docs/movement-animation.md`, the research results in `docs/handoff-assets/research-briefs/`, M4's `docs/physical-limits.md`
   section 8), and M3: player height **1.50 to 2.40 m** (`heightMin`/`heightMax`) and a "Height limit" slider per capped
   rating (`ceilScale*`, default 1 = unchanged). The Pages workflow also serves the sandbox at /test/sandbox/.
-- `Animation` branch, head 6a04889 (now **with M3**, `main` merged in; regression same as baseline in browser and sim), live on
-  /test/: the sandbox with a controller and stick scripts (M2), the lift-reason hook (M5) and Curves (M6, fc99f05); T30 (CJ has not judged the
+- `Animation` branch, head fc99f05 (with M3 since 6a04889; regression same as baseline in browser and sim there), live on
+  /test/: the sandbox with a controller and stick scripts (M2), the lift-reason hook (M5) and Curves (M6); T30 (CJ has not judged the
   afternoon fixes); T36 step 1 (Realistic movement, **rejected by CJ**, 16 Dec).
 
 **How far it is trusted:** M4 is a report: no game code changed; its checks at the ends were each run once, a few twice (the gather and crossover checks do not repeat exactly, see 8.3); the literal list's per-row judgments cover the body-sizing rows, not all 1,513 candidates. M3: regression identical to the old baseline apart from the settings line (six new keys), `npm run
