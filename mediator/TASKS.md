@@ -265,7 +265,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M21: Why the live jump-shot check no longer starts inside `npm run check` (measure, then fix the cause)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one browser start path, repeated runs)        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one browser start path, repeated runs)        For: the Agent project's second chat
 Why: CJ's rules: every change is judged by checks that repeat (Mediator rule 7: a judge is trusted only when it is repeatable).
 M9 and M20 (archive): `tools/mocap/shot-live.js` stops `npm run check` with "Page did not start" (`tools/page.js` 35, 60 s) in three of
 three chained runs, also on `main` without M9; run on its own it passes; it passed in the chain on 16 Dec 23:10 with no `src/` change since.
@@ -279,7 +279,33 @@ Pass lines:
 4. Files: `tools/` only, `mediator/TASKS.md` (Results).
 Reading rule: five of five. Stop condition: if the failure cannot be reproduced at all in five chained runs, say so with the five logs.
 Expected in CJ's game: nothing changes.
-Results (Agent): -
+Results (Agent, 17 Dec, second Agent chat):
+**Commits.** `e6ee011` (branch `m21-shot-live-start`), merged by PR 345 as `f14e096`. Files (Pass 4): `tools/mocap/shot-live.js` (4 lines),
+`mediator/TASKS.md`. Nothing in `src/`; `tools/page.js` untouched.
+**Pass 1 (cause, with evidence).** Reproduced with the chain run as `npm run check` runs it, up to `shot-live`, with the machine's state
+written after each check (`/home/claude/m21/chain.sh`, scratch): failed in runs 1, 2 and 3 (after 139, 101, 186 s). The failing page's own
+log: "0.24s SYS Physics engine ready", then nothing until "61.12s BALL Placed at height 1.00 m" and "Demo started": **the page did start,
+about a second after `tools/page.js` 34 gave up at 60 s.** Errors: only the font request the test page always blocks ("Failed to load
+resource: net::ERR_FAILED", in passing runs too). Left over from earlier checks: nothing running (memory 461 MB used of 8 GB, `/dev/shm`
+20 KB, 4 files; only defunct Chrome processes, no CPU) — not the cause.
+Timing every request and every `getContext` of `shot-live`'s pages (a preload, scratch): all 140 files of each page done by 664 ms, but the
+**WebGL context took 36 ms on page 1 and 53.6, 59.4, 59.5 s on pages 2, 3, 4** (one browser, a new page per scenario). Run alone, without
+the chain: 8 ms, then **56.9 s**, 9.3 s, 10.3 s (it passed, under 60 s by 3 s). So the wait is in `shot-live` itself, alone or chained;
+the chain only adds CPU load and pushes it past 60 s (why it passed on 16 Dec 23:10 and fails now: the margin was about 3 s).
+Mechanism, from a two-page experiment (scratch `gpu-exp2.js`): on the game page with 120 frames drawn, closing it and opening a new page,
+the next context took 16.6 s while the browser's GPU process ran from 1 to 17 s of CPU time; blank pages: 8 ms. The software GPU process
+(swiftshader, `tools/page.js` launch flags) works through every frame the page drew; a new page's context waits behind that backlog.
+**Cause, file and line:** `tools/mocap/shot-live.js` 32 to 34 stepped `frame()` for every frame of every scenario with the renderer on,
+drawing the whole scene in software though the check reads only the poses (`skelDraw`, called by the frame's animation step,
+`src/skeleton.js` 302 to 322), never pixels. The other numeric checks already switch the drawing off (`renderer.render = () => {}`:
+`pose-check`, `gather-check`, `crossover-hand-check`, `dribble-scale-check` and the sheets).
+**Fix:** the same line in `shot-live.js`, with a comment saying why. After it, alone: 9 s (was 92 s), contexts 22, 8, 16, 13 ms; the check's
+output identical to before the fix, apart from log timestamps ("4 live shots checked ... Live shot check passed", same numbers).
+**Pass 2.** `npm run check` five times in a row, nothing else running: run 1 exit 0, 191 s; run 2 exit 0, 176 s; run 3 exit 0, 182 s;
+run 4 exit 0, 186 s; run 5 exit 0, 179 s (each with "Live shot check passed" and both "same as baseline" lines).
+**Pass 3.** `tools/page.js` unchanged (the 60 s timeout at line 34 as it was); no retry anywhere.
+**Not done:** `tools/mocap/shot-compare.js` also draws its frames (it opens one page, so it does not hit this); it could take the same line.
+The scratch scripts (chain with state, request and context timing, the GPU experiments) are not in the repo.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
