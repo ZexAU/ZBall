@@ -63,6 +63,7 @@ to `Animation` fail, a dispatch on `main` deploys both).
   driving the game with the same script and comparing paths is the next piece of that tool.
 - The Doc exported as "Brief 2" is not the "Contested actions" Brief 2 in `research-briefs.md` (M1).
 - The research chat's findings: its own doc under `docs/research/` and bullets here (the Mediator decides).
+- Research chat (game modes): a roguelike mode brief, research only, no task asked for (16 Dec): https://claude.ai/artifact/Wm3Lyg1vTauypF2ZLCX5Fq (Claude doc: genre survey, balance patterns, 39 traits mapped to `src/tuning.js` sliders, run structure, open questions for CJ). It is not in the repo; where it should live is the Mediator's call (bullet above). Its finding for the game itself is T37 (issue #295): with shot stats on, a rim change does not move makes, and limbs have no colliders.
 - The scripts that replay CJ's bug logs and film the drawn body live outside the repo and should be in `tools/`.
 
 **Open work** (full text in `mediator/TASKS-archive.md`, re-written by the Mediator before building): T30, T36, T34 (menus),
