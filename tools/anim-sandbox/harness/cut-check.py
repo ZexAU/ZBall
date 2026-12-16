@@ -48,7 +48,7 @@ JS = r"""
     const pre=SB.feet.map(f=>f.state);SB.step(1/120);const C=SB.C;
     for(const e of SB.PH.log){if(e===seen)break;log.push({k,type:e.type,fatal:!!e.fatal})}if(SB.PH.log.length)seen=SB.PH.log[0];
     const c=C.cut;
-    out.push({k,v:[C.vel.x,C.vel.z],yaw:C.yaw,py:C.ppos.y,cut:c?{deg:c.deg,script:!!c.script,ph:c.phase,id:c.seen0||null}:null,
+    out.push({k,v:[C.vel.x,C.vel.z],yaw:C.yaw,py:C.ppos.y,cut:c?{deg:c.deg,script:!!c.script,pc:!!c.pc,ph:c.phase}:null,
       feet:SB.feet.map((f,i)=>({s:f.s,st:f.state,lift:pre[i]==='plant'&&f.state==='swing'?(f.why||'?'):null,land:pre[i]!=='plant'&&f.state==='plant'}))})}
   return{out,log}}"""
 
@@ -58,7 +58,7 @@ def cuts_of(out):
     """Each cut: the steps from C.cut appearing to it going away."""
     res = []; cur = None
     for i, o in enumerate(out):
-        if o['cut'] and cur is None: cur = {'i0': i, 'deg': o['cut']['deg'], 'script': o['cut']['script']}
+        if o['cut'] and cur is None: cur = {'i0': i, 'deg': o['cut']['deg'], 'script': o['cut']['script'], 'pc': o['cut'].get('pc', False)}
         if cur is not None and o['cut']: cur['script'] = cur['script'] or o['cut']['script']; cur['i1'] = i
         if cur is not None and not o['cut']: res.append(cur); cur = None
     if cur is not None: res.append(cur)
@@ -67,7 +67,8 @@ def cuts_of(out):
 CATCH = ('overstretch', 'past-lift-point', 'missed-step')
 def analyse_cut(out, c, ctrl=None, asked=None):
     i0, i1 = c['i0'], c['i1']
-    r = {'t': round(i0/120, 3), 'deg': round(c['deg'], 1), 'planned': c['script']}
+    r = {'t': round(i0/120, 3), 'deg': round(c['deg'], 1), 'planned': c['script'], 'planner': 'planted cut' if c.get('pc') else ('180 script' if c['script'] else 'plain cut')}
+    ent = math.hypot(*out[max(0, i0-1)]['v']); r['plan_approach'] = round(min(ent, 5.6 - .009*c['deg']), 3)
     lifts = [f['lift'] for o in out[i0:i1+1] for f in o['feet'] if f['lift']]
     r['catches'] = sum(1 for w in lifts if w in CATCH); r['lifts'] = {w: lifts.count(w) for w in sorted(set(lifts))}
     # the plant: the first step in the cut whose phase is 'plant'; its plant foot is the foot that landed at that step or the latest
@@ -86,7 +87,8 @@ def analyse_cut(out, c, ctrl=None, asked=None):
             r['plant_contact_s'] = None if t1 is None else round((t1 - t0)/120, 4)
             r['plant_foot'] = out[ip]['feet'][j]['s']
             r['approach_speed'] = round(math.hypot(*out[t0]['v']), 3)
-            r['pelvis_turn_at_plant_rad'] = round(abs(math.radians(ang(out[t0]['yaw'], out[i0]['yaw']))), 4)
+            r['pelvis_turn_at_plant_rad'] = round(abs(math.radians(ang(out[t0]['yaw'], out[max(0, i0-1)]['yaw']))), 4)
+            if t1 is not None: r['speed_at_plant_end'] = round(math.hypot(*out[t1]['v']), 3); r['exit_share_m14'] = round(r['speed_at_plant_end']/r['plan_approach'], 4)
     # exit speed: the speed when the cut ends (phase exit begins); heading 0.5 s after it
     ie = next((i for i in range(i0, i1+1) if out[i]['cut'] and out[i]['cut']['ph'] == 'exit'), i1)
     r['exit_speed'] = round(math.hypot(*out[ie]['v']), 3)
@@ -118,7 +120,7 @@ def main():
             sw = {}
             for v in (3, 4.5, 6):
                 ctrl = run(sweep_script(0, v, jump=False))['out']
-                for deg in (45, 60, 90, 120, 150, 180):
+                for deg in (45, 60, 90, 120, 135, 150, 180):
                     r = run(sweep_script(deg, v))
                     cs = cuts_of(r['out'])
                     key = f'{deg}@{v}'

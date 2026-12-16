@@ -140,8 +140,10 @@ const fwdV=y=>V(Math.sin(y),0,Math.cos(y));
 const leftV=y=>V(Math.cos(y),0,-Math.sin(y)); // character's left (+x local)
 
 // ---------- settings ----------
-const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1,flickDeg:35,flickMs:33,flickHold:.2,curveResp:.25};  // W: body mass in kg, appearance only for now (physics works per kg)
-const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true};
+const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1,flickDeg:35,flickMs:33,flickHold:.2,curveResp:.25,
+  pcT0:.10,pcTdeg:.0023,pcPen45:.15,pcPen90:.19,pcPen180:.42,pcDrop45:.04,pcDrop90:.10,pcDrop180:.12,pcExit45:1,pcExit90:.745,pcExit180:.55,
+  pcPelvis:.45,pcPreTurn:.3,pcBrakeMax:.6,pcPlantEff:.85,pcDriveMin:.12};  // W: body mass in kg, appearance only for now (physics works per kg)
+const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true,pcuts:false};   // pcuts (Planted cuts, M14): off by default until M14 is settled
 const DBG={plants:true,trail:true,graph:true};
 
 // Second-order dynamics: f = speed (Hz), z = damping (below 1 overshoots), r = initial response.
@@ -793,7 +795,7 @@ function updateFeet(dt,gp){
     if(ft.state==='plant'){
       let a=0;
       if(ft===spinPivot){ft.yaw=C.yaw+ft.s*.12;a=.35}
-      else if(scriptOn()&&C.cut.phase==='plant'&&ft===C.cut.out){const c=C.cut,tau=sharpTau(),t0=c.tP2-TURN.drive-TURN.lead;
+      else if(scriptOn()&&C.cut.phase==='plant'&&ft===C.cut.out){const c=C.cut,tau=sharpTau(),t0=c.tP2-(c.drive??TURN.drive)-TURN.lead;
         if(tau>t0){const ball=ft.plant.clone().addScaledVector(fwdV(ft.yaw),D.ball);
           ft.yaw=c.yawL+TURN.pivotFoot*(sharpYaw(c,tau)-sharpYaw(c,t0));ft.plant.copy(ball).addScaledVector(fwdV(ft.yaw),-D.ball);a=.25*sstep(t0,t0+.08,tau)}}
       else if(C.jump&&C.jump.phase==='push')a=.75*sstep(.3,1,C.jump.t/C.jump.tp)
@@ -920,20 +922,45 @@ const scriptOn=()=>!!(C.cut&&C.cut.script&&C.cut.T0!=null&&C.cut.phase!=='exit')
 const sharpTau=()=>perfT-C.cut.T0;
 // planned yaw: side-on through the braking and penultimate steps, held through the plant, then turned by the drive out of it
 // (most of it during the drive, the last 20° or so on the first step out)
-function sharpYaw(c,tau){return c.yaw0+c.side*(c.on*sstep(0,c.tPre+.8*c.tPen,tau)+(Math.abs(c.total)-c.on)*sstep(c.tP2-TURN.drive-TURN.lead,c.tP2+.1,tau))}
+function sharpYaw(c,tau){return c.yaw0+c.side*(c.on*sstep(0,c.tPre+.8*c.tPen,tau)+(Math.abs(c.total)-c.on)*sstep(c.tP2-(c.drive??TURN.drive)-TURN.lead,c.tP2+.1,tau))}
 // planned pelvis drop, × height
 // held low through the plant and the drive (he launches out, not up), then recovers gently once he is running. The small rise
 // in the drive is still speeding up at toe-off: slowing it while the plant foot pushes would take weight off it
 function sharpDrop(c,tau){
-  return TURN.penDrop*sstep(0,c.tPre+.12,tau)-TURN.driveRise*sstep(c.tP2-TURN.drive,c.tP2+TURN.drive,tau)-(TURN.penDrop-TURN.driveRise)*sstep(c.tP2,c.tP2+TURN.rise,tau)}
+  const pd=c.penDrop??TURN.penDrop,dr=c.drive??TURN.drive,d0=c.drop0||0;
+  return d0+(pd-d0)*sstep(0,c.tPre+.12,tau)-TURN.driveRise*sstep(c.tP2-dr,c.tP2+dr,tau)-(pd-TURN.driveRise)*sstep(c.tP2,c.tP2+TURN.rise,tau)}
 // 0–1: how much of the drive pose (lean into the new direction, arms driving) to show
 // it builds from halfway through the stop, so the weight visibly shifts into the new direction before the inside foot lifts
 const sharpDriveW=(c,tau)=>c.tD==null?0:sstep(lerp(c.tP1,c.tD,.4),c.tD+.08,tau)*(1-sstep(c.tP2,c.tP2+.25,tau));
+// ---------- planted cuts (M14): one planner for every cut, the 180 included ----------
+// Every direction change the flick read calls a cut runs the sharp turn's phases (brake, penultimate step, plant, drive out),
+// each scaled by the angle: plant contact 0.10 + 0.0023 × angle s (Brief 2); penultimate step 0.19 s at 90° (Brief 2) and
+// 0.38 to 0.46 s at 180° (motion brief 9), a normal step at 45° [est.]; pelvis drop for a knee of about 1.8 rad at 90° and
+// 2.0 at 180° [est.]; exit at 100%, 72 to 77% and 55% of the approach speed at 45, 90 and 180° (Brief 2, motion brief 9); the
+// pelvis turned 0.45 × the angle by the plant (motion brief 9), part of it shown from the flick on [est.]. The plan sets how
+// fast he must be going when the plant foot lands so the plant can turn him in its contact time within the shoe's grip.
+const pcByAngle=(deg,a45,a90,a180)=>deg<=90?lerp(a45,a90,clamp((deg-45)/45,0,1)):lerp(a90,a180,clamp((deg-90)/90,0,1));
+function pcutPlan(c,s,k){const deg=c.deg,th=deg*DEG;
+  c.pc=true;c.script=true;c.yawStart=C.yaw;c.entry=s;
+  c.tPen=pcByAngle(deg,P.pcPen45,P.pcPen90,P.pcPen180)*k;c.penDrop=pcByAngle(deg,P.pcDrop45,P.pcDrop90,P.pcDrop180);
+  c.vOut=c.vApp*pcByAngle(deg,P.pcExit45,P.pcExit90,P.pcExit180);c.tPlant=(P.pcT0+P.pcTdeg*deg)*k;
+  // plant entry speed: |vOut·dir − vin·old| = A·T, the velocity change the plant foot can make in its contact time
+  const A=plantAcc()*P.pcPlantEff,AT=A*c.tPlant,cs=Math.cos(th),dsc=AT*AT-c.vOut*c.vOut*Math.sin(th)**2;
+  // when no entry speed lets the plant make that change in time: under 90° he keeps his speed and the plant turns him as far
+  // as it can (the next steps finish the turn, Brief 2: "about 0.7 × the requested angle per cut"); from 90° he arrives as
+  // slow as the braking steps allow
+  c.turnTo=null;
+  if(dsc>=0)c.vin=clamp(c.vOut*cs+Math.sqrt(dsc),0,c.vApp);
+  else if(deg<90){c.vin=c.vApp;c.turnTo=2*Math.asin(Math.min(1,AT/(2*Math.max(c.vOut,1e-3))))}
+  else c.vin=0;
+  c.aPenPlan=Math.min(P.pcBrakeMax*G,Math.max(0,c.vApp-c.vin)/c.tPen);
+  c.preTurn=P.pcPreTurn*P.pcPelvis*th}
 // planned acceleration of the centre of mass at time tau with velocity v
 function sharpAcc(c,tau,v){
   if(tau<c.tPre)return c.old.clone().multiplyScalar(-TURN.aPre);
   if(tau<c.tP1)return c.old.clone().multiplyScalar(-c.aPen);
-  const want=c.dir.clone().multiplyScalar(c.vOut).sub(v),gap=want.length(),u=tau-c.tP1;
+  const tgt=c.turnTo!=null?c.old.clone().applyAxisAngle(UP,c.side*c.turnTo):c.dir;   // a partial turn aims part of the way
+  const want=tgt.clone().multiplyScalar(c.vOut).sub(v),gap=want.length(),u=tau-c.tP1;
   const A=plantAcc()*sstep(0,.06,u)*(c.tD!=null?lerp(1,.6,sstep(c.tP2-.05,c.tP2,tau)):1);   // the push eases at toe-off
   return gap<1e-4?V():want.multiplyScalar(Math.min(A,gap/PHYS_DT)/gap);
 }
@@ -945,6 +972,12 @@ function sharpPredict(c,tau2){const p=C.pos.clone(),v=C.vel.clone();let tau=shar
 function sharpTarget(ft){const c=C.cut,Lo=leftV(Math.atan2(c.old.x,c.old.z));
   if(ft.script==='pen'){const{p}=sharpPredict(c,c.tPre);
     p.addScaledVector(c.old,TURN.penAhead*D.H).addScaledVector(Lo,ft.s*D.hipW*1.3);p.y=0;return{p,yaw:c.yaw0+c.side*.35}}
+  if(ft.script==='plant'&&c.pc){const{p,v}=sharpPredict(c,c.tP1),w0=Math.sqrt(G/(.43*D.H));
+    // the plant foot goes where the push it has to make points from: opposite the planned change of velocity (ahead for a 180,
+    // ahead and outside for a 90), far enough that the balance point lands inside it
+    const dP=c.old.clone().multiplyScalar(c.vin).addScaledVector(c.dir,-c.vOut);if(dP.lengthSq()<1e-6)dP.copy(c.old);dP.setY(0).normalize();
+    p.addScaledVector(dP,Math.max(.33*D.H,v.dot(dP)/w0+.1)).addScaledVector(Lo,-c.side*D.hipW*.5);p.y=0;
+    return{p,yaw:sharpYaw(c,c.tP1)+ft.s*.12}}
   if(ft.script==='plant'){const{p,v}=sharpPredict(c,c.tP1),w0=Math.sqrt(G/(.43*D.H));
     // far enough ahead that the balance point (centre of mass + momentum) lands inside this foot
     p.addScaledVector(c.old,Math.max(.33*D.H,v.dot(c.old)/w0+.1)).addScaledVector(Lo,-c.side*D.hipW*.5);p.y=0;
@@ -966,8 +999,9 @@ function sharpTick(c,inp,s,dt){
           c.ins=o;c.out=f;c.phase='pre';c.T0=perfT;c.t=0;c.yaw0=C.yaw;
           const y1=Math.atan2(c.dir.x,c.dir.z),dw=wrap(y1-c.yaw0);
           c.total=c.side*(dw*c.side>0?Math.abs(dw):TAU-Math.abs(dw));c.on=Math.min(TURN.sideOn,.6*Math.abs(c.total));
+          if(c.pc){const done=wrap(C.yaw-c.yawStart)*c.side;c.on=clamp(P.pcPelvis*c.deg*DEG-done,0,Math.abs(c.total))}
           c.tPre=clamp((1-o.t)*o.dur,.14,.3);c.tOL=Math.min(.15,c.tPre-.03);
-          c.tP1=c.tPre+c.tPen-.05;c.tP2=c.tP1+c.tPlant+9;c.aPen=TURN.penLoss*c.vApp/c.tPen;   // tP2, the end of the drive, is set once he has stopped (see sharpTick)
+          c.tP1=c.tPre+c.tPen-.05;c.tP2=c.tP1+c.tPlant+9;c.aPen=c.pc?c.aPenPlan:TURN.penLoss*c.vApp/c.tPen;   // tP2, the end of the drive, is set once he has stopped (see sharpTick)
           // restart the inside foot's swing from where it is, aimed at the penultimate spot
           o.from.copy(o.ankle);o.fromYaw=o.yaw;o.fromPitch=o.pitch;o.t=0;o.dur=c.tPre;o.lift=.03*D.H;o.script='pen';o.runW=0;
           return}}
@@ -983,7 +1017,8 @@ function sharpTick(c,inp,s,dt){
   }
   if(c.phase==='pen'&&c.outUp&&out.state==='plant'){c.phase='plant';c.t=0;c.yawL=out.yaw;
     // the push is planned, so when he stops is known now: the drive starts then, and its pose can build up ahead of it
-    const vin=Math.max(0,-C.vel.dot(c.dir));c.tD=tau+.03+vin/plantAcc();c.tP2=c.tD+TURN.drive}
+    const vin=Math.max(0,-C.vel.dot(c.dir));c.tD=tau+.03+vin/plantAcc();
+    if(c.pc)c.drive=Math.max(P.pcDriveMin,c.tPlant-(c.tD-tau));c.tP2=c.tD+(c.drive??TURN.drive)}
   if(c.phase==='plant'){
     // both feet stay down, wide, while he brakes to a stop (the 'dual contact' pattern); then the inside foot comes up and swings
     // low out toward the new direction, landing as the plant foot finishes the drive (no flight)
@@ -1034,7 +1069,8 @@ function cutTick(inp,want,s,dt){
     if(deg>TUNE.cutMinDeg){const k=agiK(),vApp=Math.min(s,5.6-.009*deg);
       C.cut={phase:'brake',t:0,deg,side:Math.sign(ang)||1,old:vd.clone(),dir:inp.dir.clone().normalize(),yaw0:C.yaw,vApp,
         tPen:deg>=60?lerp(.2,.4,clamp((deg-60)/120,0,1))*k:0,tPlant:(.10+.0023*deg)*k,vOut:vApp*lerp(1,.55,clamp((deg-45)/135,0,1)),
-        script:deg>=TURN.minDeg&&s>=TURN.minSpeed&&LY.plant,seen:perfT}}
+        script:deg>=TURN.minDeg&&s>=TURN.minSpeed&&LY.plant,seen:perfT};
+      if(LY.pcuts&&LY.plant)pcutPlan(C.cut,s,k)}
   }
   const c=C.cut;if(!c)return want;
   c.t+=dt;
@@ -1143,7 +1179,8 @@ function step(dt){
     // cut: the pelvis is already turned toward the new direction at the plant (0.2 rad at 45° to 0.45 at 90°+; brief 2 §4 gives 0.7 at 90°, cut back because the trailing hip ran past its extension limit)
     // cut facing, "there then here": the hips turn partway in the braking step and are held through the plant. Sharp turns
     // plant side-on (≈75° at 180°), so he stops and starts back while still side-on, then squares up as he pushes off.
-    if(C.cut&&C.cut.phase!=='brake'&&C.cut.phase!=='exit'){const c=C.cut,full=c.deg<=90?lerp(.2,.45,clamp((c.deg-45)/45,0,1)):lerp(.45,1.3,clamp((c.deg-90)/90,0,1));
+    if(C.cut&&C.cut.pc&&C.cut.T0==null&&C.cut.phase==='brake')tgt=C.cut.yawStart+C.cut.side*C.cut.preTurn*sstep(0,.15,C.cut.t);   // planted cut: the hips start turning at the flick [est.]
+    else if(C.cut&&C.cut.phase!=='brake'&&C.cut.phase!=='exit'){const c=C.cut,full=c.deg<=90?lerp(.2,.45,clamp((c.deg-45)/45,0,1)):lerp(.45,1.3,clamp((c.deg-90)/90,0,1));
       // the hips finish turning over the first 0.15 s of the plant (a step from 60% to 100% here made the foot in the air jump)
       tgt=c.yaw0+c.side*(c.w||0)*full*(c.phase==='pen'?.6:lerp(.6,1,sstep(0,.15,c.t)))}
     if(tgt!==null){let mr=s<1?lerp(TUNE.pivotRate,5.5,s):lerp(5.5,4.5,clamp(s/P.top,0,1));   // squares up over the first push-off steps, not in one spin
@@ -1188,6 +1225,7 @@ function step(dt){
   if(curveNow()&&!C.air){const ln=Math.atan(Math.abs(s*C.cw)/G);C.curveLean=ln;base-=D.leg*(1-Math.cos(ln))}else C.curveLean=0;
   if(C.moving&&C.brk&&C.aT<0)base-=.04*D.H*clamp(-C.aT/4.5,0,1);
   if(C.cut&&C.cut.script&&C.cut.T0!=null)base-=sharpDrop(C.cut,sharpTau())*D.H;
+  else if(C.cut&&C.cut.pc&&C.cut.phase==='brake'){C.cut.drop0=.5*C.cut.penDrop*sstep(0,.1,C.cut.t);base-=C.cut.drop0*D.H}   // planted cut: the hips start sinking at the flick [est.]
   else if(C.cut&&C.cut.phase!=='brake')base-=(C.cut.phase==='pen'?.05:.03)*D.H*(C.cut.w||0);   // deep penultimate step, shallower plant
   if(mv&&mv.type==='juke'&&mv.t<mv.plant+.1)base-=.05*D.H;
   if(mv&&mv.type==='spin')base-=.035*D.H;
@@ -1238,7 +1276,7 @@ function step(dt){
   const ptilt=osc*body*mw*run*.075*Math.cos(2*TAU*(C.phase-.28));
   let pExtra=0,cExtra=0,cyExtra=0;
   if(C.def){pExtra+=.3;cExtra+=.22}
-  if(C.cut&&C.cut.script&&C.cut.T0!=null){const dd=sharpDrop(C.cut,sharpTau())/TURN.penDrop;pExtra+=.15*dd;cExtra+=.2*dd;
+  if(C.cut&&C.cut.script&&C.cut.T0!=null){const dd=sharpDrop(C.cut,sharpTau())/(C.cut.penDrop??TURN.penDrop);pExtra+=.15*dd;cExtra+=.2*dd;
     const dw=C.driveW=sharpDriveW(C.cut,sharpTau());pExtra+=.2*dw;cExtra+=.3*dw}   // leans over the deep knee bend, then 25–35° into the drive [est.]
   else C.driveW=0;
   if(C.jump){const J=C.jump,e=J.phase==='dip'?(1-Math.cos(Math.PI*Math.min(1,J.t/J.td)))/2:1-sstep(0,1,J.t/J.tp);pExtra+=.45*e;cExtra+=.35*e}
@@ -1437,7 +1475,7 @@ function endTest(){
 }
 const TYPE={slip:['Slips','× body weight of grip needed'],tip:['Tip-overs','cm outside his feet'],step:['Bad steps','cm outside the landing foot'],air:['Mid-air cheats','m/s² of mid-air acceleration'],joint:['Joint limits','° past a joint limit']};
 function settingsLine(){
-  const on=Object.entries(LY).filter(([,v])=>v).map(([k])=>({spring:'springs',body:'pelvis/spine',plant:'foot planting',stride:'stride model',antic:'anticipation',curves:'curves'}[k]));
+  const on=Object.entries(LY).filter(([,v])=>v).map(([k])=>({spring:'springs',body:'pelvis/spine',plant:'foot planting',stride:'stride model',antic:'anticipation',curves:'curves',pcuts:'planted cuts'}[k]));
   return `Layers on: ${on.length?on.join(', '):'none'}. Height ${P.H.toFixed(2)} m, wingspan ${P.A.toFixed(2)}× height, body mass ${P.W} kg, top speed ${P.top.toFixed(1)} m/s, vertical ${Math.round(P.vert*100)} cm, agility ${P.agi}, turn preparation ${P.prep.toFixed(2)}×, spring response ${P.resp.toFixed(2)}×, shoe grip ${PH.mu.toFixed(2)}×.`;
 }
 function resultLine(r){
@@ -1551,9 +1589,10 @@ const layerDefs=[
   ['plant','Foot planting','Feet lock to the floor while loaded, roll heel to toe and swing to a predicted landing spot. Off: feet slide.'],
   ['stride','Real stride model','Faster means longer strides and quicker cadence, with less ground contact. Off: one stride length, played faster.'],
   ['antic','Anticipation and follow-through','Crouch before a jump, wind up a spin, dip into a cut, absorb a landing.'],
+  ['pcuts','Planted cuts','Every sharp change of direction, not only a near 180, brakes, plants the outside foot and drives out the new way, scaled by the angle. Off: turns under 135° are plain cuts.'],
   ['curves','Curves','Sweeping the stick round runs a curve: he leans in and slows only as much as the bend needs. Flicking the stick still plants and cuts. Off: every turn over 30° is a cut.'],
 ];
-$('layers').innerHTML=layerDefs.map(([k,t,d])=>`<label class="tog"><input type="checkbox" id="ly-${k}" checked><b>${t}</b><small>${d}</small></label>`).join('');
+$('layers').innerHTML=layerDefs.map(([k,t,d])=>`<label class="tog"><input type="checkbox" id="ly-${k}" ${LY[k]?"checked":""}><b>${t}</b><small>${d}</small></label>`).join('');
 for(const[k]of layerDefs)$('ly-'+k).onchange=e=>{LY[k]=e.target.checked;if(k==='plant'&&!C.air)for(const ft of feet){ft.state='plant';ft.plant.copy(ft.ankle).setY(0)}};
 const setAll=v=>{for(const[k]of layerDefs){LY[k]=v;$('ly-'+k).checked=v}};
 $('allOn').onclick=()=>setAll(true);$('robot').onclick=()=>setAll(false);
@@ -1588,6 +1627,22 @@ const gameDefs=[
   ['flickMs','Flick time (Curves)',17,100,1,v=>v.toFixed(0)+' ms','The time the flick angle is measured over. Longer: slower stick moves count as flicks.'],
   ['flickHold','Flick memory (Curves)',.05,.5,.01,v=>(v*1000).toFixed(0)+' ms','How long after a flick a cut may still start.'],
   ['curveResp','Curve response (Curves)',.1,.6,.01,v=>v.toFixed(2)+' s','How quickly the run bends toward the stick on a curve: the stick angle ahead of the run divided by this is the turn rate he aims for.'],
+  ['pcT0','Plant time base (Planted cuts)',.05,.2,.005,v=>v.toFixed(3)+' s','Plant contact = this + per-degree × angle. Brief 2: 0.10 s.'],
+  ['pcTdeg','Plant time per degree (Planted cuts)',.001,.004,.0001,v=>(v*1000).toFixed(1)+' ms/°','Brief 2: 2.3 ms per degree (0.20 s at 45°, 0.30 at 90°, 0.51 at 180°).'],
+  ['pcPen45','Penultimate step at 45° (Planted cuts)',.08,.3,.01,v=>v.toFixed(2)+' s','The step before the plant at 45°: an ordinary step [est.].'],
+  ['pcPen90','Penultimate step at 90° (Planted cuts)',.1,.4,.01,v=>v.toFixed(2)+' s','Brief 2: 0.19 to 0.20 s at 90°.'],
+  ['pcPen180','Penultimate step at 180° (Planted cuts)',.2,.6,.01,v=>v.toFixed(2)+' s','Motion brief 9: 0.38 to 0.46 s at 180°.'],
+  ['pcDrop45','Hip drop at 45° (Planted cuts)',0,.15,.005,v=>v.toFixed(3)+'× height','How far the hips sink for a 45° cut [est.].'],
+  ['pcDrop90','Hip drop at 90° (Planted cuts)',0,.15,.005,v=>v.toFixed(3)+'× height','For a knee of about 1.8 rad (Brief 2) [est.].'],
+  ['pcDrop180','Hip drop at 180° (Planted cuts)',0,.2,.005,v=>v.toFixed(3)+'× height','For a knee of 2.0 to 2.1 rad (motion brief 9) [est.].'],
+  ['pcExit45','Exit speed at 45° (Planted cuts)',.4,1.1,.01,v=>Math.round(v*100)+'% of approach','Brief 2: about 100%.'],
+  ['pcExit90','Exit speed at 90° (Planted cuts)',.4,1.1,.01,v=>Math.round(v*100)+'% of approach','Brief 2 and motion brief 9: 72 to 77%.'],
+  ['pcExit180','Exit speed at 180° (Planted cuts)',.3,1,.01,v=>Math.round(v*100)+'% of approach','Brief 2: about 55%.'],
+  ['pcPelvis','Hip turn at the plant (Planted cuts)',.2,.7,.01,v=>v.toFixed(2)+'× angle','How far the hips have turned by the plant, as a share of the cut angle. Motion brief 9: 0.45.'],
+  ['pcPreTurn','Hip turn at the flick (Planted cuts)',0,1,.05,v=>Math.round(v*100)+'%','The share of that hip turn shown at once from the flick, so the body reacts within 100 ms [est.].'],
+  ['pcBrakeMax','Hardest penultimate braking (Planted cuts)',.2,1,.05,v=>v.toFixed(2)+' g','The most the steps before the plant may brake [est.].'],
+  ['pcPlantEff','Plant push used in the plan (Planted cuts)',.5,1,.05,v=>Math.round(v*100)+'%','The share of the plant foot\'s push the plan counts on when it sets the entry speed [est.].'],
+  ['pcDriveMin','Shortest drive out (Planted cuts)',.05,.3,.01,v=>v.toFixed(2)+' s','The shortest the push out of the plant may be [est.].'],
 ];
 const slHTML=([k,l,a,b,st,f,tip])=>`<div class="sl"${tip?` title="${tip}"`:''}><label for="sl-${k}">${l}</label><output id="o-${k}">${f(P[k])}</output><input type="range" id="sl-${k}" min="${a}" max="${b}" step="${st}" value="${P[k]}"></div>`;
 $('sliders2').innerHTML=gameDefs.map(slHTML).join('');
