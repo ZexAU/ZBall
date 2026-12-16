@@ -200,100 +200,84 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M24: After a planted cut, the hips never rise above what the legs can reach (sandbox)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the plant's vertical plan, the sweep, the recordings)        For: the main Agent chat
-Why: CJ, 16 Dec: "movements flow from actual body parts, not faking them to match the movement". M22 (archive, Not done), blocker 2: after
-cuts of 60 deg and more the planned pelvis height is above any leg's reach for 0.4 to 0.8 s (sweep 1,154 frames, up to 70 cm at 180 deg,
-pelvis to 1.77 m; arc recording 284 frames, 26 cm), from M15's loaded plant: the planned drive up out of the plant (`pcutLoadDrop`'s rise,
-`V2`, decelerated at `P.pcRiseDec` 4 m/s2) and the exit fade. With M22's feet the body then floats with both feet up; without them the
-planted leg is stretched (M19's 97 cm).
-Spec: in the sandbox, inside "Planted cuts". The plant's vertical plan keeps the hips within reach of a foot on the floor at every moment:
-the drive up out of the plant ends in a running height the legs can reach (Brief 1's running pelvis height for that speed), with the
-vertical speed it leaves the plant at caught by the next steps, not carried as a rise. The plant's push-back (M15) stays what M15 planned
-during the plant itself. No judge changes.
-Must not change: the plant's horizontal push, contact time, exit share and pelvis turn (M15, M18); straight running; curves.
-Switch: inside "Planted cuts" (on in the sandbox).
-Pass lines (with "Reach-aware feet" on and off, both reported):
-1. Over the 21-case sweep and CJ's two recordings: frames where the lower hip is above a flat-footed ankle plus the leg's length: 0.
-2. Frames with both feet in the air outside the running gait's own flight phase (M22's count): no more than the page before M15's
-   loading (the M14 page), case by case.
-3. Everything M18 passed still passes (contact, pelvis, direction, visible brake, exit share, braking phase under 0.6 s).
-4. With "Reach-aware feet" on: falls and slips 0 in the sweep; catches 0.
-5. With "Planted cuts" off: nine tests and the checks identical (exact).
-6. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
-Reading rule: deterministic. Stop condition: if the exit share (M18's pass) cannot hold with the rise kept within reach, stop and show the
-numbers.
-Expected in CJ's game: at /test/sandbox/, after a sharp turn he drives out low and runs on: no float with both feet off the floor, no leg
-stretched out behind.
-Results (Agent, 17 Dec 2026): **stopped: the Spec cannot be met as written.** With M15's push-back kept during the plant, the
-plant sends the hips up at V2 (0.6 to 2.15 m/s) at toe-off, and nothing on the floor can brake a rise faster than gravity (a foot can
-only push up), so after toe-off the hips rise at least V2²/2g. In the 135 to 180 deg cuts at 4.5 and 6 m/s that rise does not fit under
-the legs' reach: short by 4 to 21 cm. Line 1 is then impossible without changing what the Spec holds fixed. No page change is
-committed; the question for the Mediator (and CJ) is below.
-- What I tried first, and why it is not kept: the rise out of the plant braked as hard as needed so the hips stop at the running
-  height (a search per cut over `pcRiseDec`). Line 1 went to 0 in every case, reach on and off (hip-out frames 0 everywhere), but the
-  braking it needed was 70 to 256 m/s² (7 to 26 g) in all 21 cases: the vertical speed is simply deleted in about 10 ms. That hides the
-  rise instead of planning it (the rule against fixes by threshold), so I reverted it. Its numbers, for the record (`--part 22`, reach
-  on / off): planted legs past their length 0 / 21 to 137 per case; both-feet-up frames, see line 2.
-- Measure (temporary copy of the page with the pelvis plan's pose part and `pcutLoadDrop` exposed, not committed; the page's
-  behaviour unchanged): for each sweep case, the hips' planned height against the running height (the plan's zero, Brief 1's running
-  pelvis height in the sandbox, `base` 1.02 m for this body) at the plant's touchdown and toe-off; the least rise after toe-off,
-  V2²/2g; the room to the reach limit (the lower hip joint over a flat-footed ankle plus thigh and shin: the pelvis may sit at most
-  about 6 cm above the running height; measured in straight running, pelvis to hip joint 0.1 to 1.2 cm, ankle + leg 1.074 m).
-  | Case | V2, m/s | Below running height at plant touchdown, cm | Rise during the plant, cm | Below at toe-off, cm | Least rise after toe-off, V2²/2g, cm | Room to the reach limit, cm | Short by, cm |
-  |---|---|---|---|---|---|---|---|
-  | 45@3 | 0.61 | 9.4 | 5.7 | 3.8 | 1.9 | 9.8 | 0 |
-  | 60@3 | 0.88 | 14.1 | 8.1 | 6 | 3.9 | 12 | 0 |
-  | 90@3 | 1.16 | 22.8 | 12.2 | 10.6 | 6.8 | 16.6 | 0 |
-  | 120@3 | 1.25 | 24.3 | 15.3 | 9 | 8 | 15 | 0 |
-  | 135@3 | 1.19 | 24.8 | 15.7 | 9.1 | 7.2 | 15.1 | 0 |
-  | 150@3 | 1.05 | 25.2 | 15.2 | 9.9 | 5.7 | 15.9 | 0 |
-  | 180@3 | 0.57 | 25.2 | 10.4 | 14.9 | 1.6 | 20.9 | 0 |
-  | 45@4.5 | 0.85 | 10.1 | 7.1 | 3 | 3.7 | 9 | 0 |
-  | 60@4.5 | 1 | 14.4 | 8.9 | 5.5 | 5.1 | 11.5 | 0 |
-  | 90@4.5 | 1.28 | 23.1 | 13.2 | 9.9 | 8.4 | 15.9 | 0 |
-  | 120@4.5 | 1.57 | 25.2 | 18.6 | 6.6 | 12.6 | 12.6 | 0 |
-  | 135@4.5 | 1.72 | 26.2 | 21.6 | 4.6 | 15 | 10.6 | 4.4 |
-  | 150@4.5 | 1.86 | 27.2 | 25.1 | 2.2 | 17.7 | 8.2 | 9.5 |
-  | 180@4.5 | 2.15 | 29.3 | 32.6 | -3.3 | 23.6 | 2.7 | 20.9 |
-  | 45@6 | 0.85 | 10.1 | 7 | 3 | 3.7 | 9 | 0 |
-  | 60@6 | 1 | 14.4 | 8.9 | 5.5 | 5.1 | 11.5 | 0 |
-  | 90@6 | 1.28 | 23.1 | 13.2 | 9.9 | 8.4 | 15.9 | 0 |
-  | 120@6 | 1.57 | 25.2 | 18.5 | 6.7 | 12.6 | 12.7 | 0 |
-  | 135@6 | 1.72 | 26.2 | 21.7 | 4.5 | 15 | 10.5 | 4.5 |
-  | 150@6 | 1.86 | 27.2 | 25.1 | 2.1 | 17.7 | 8.1 | 9.6 |
-  | 180@6 | 2.15 | 29.3 | 32.5 | -3.2 | 23.6 | 2.8 | 20.8 |
+## M28: A simple touch layout for testing on a phone: joystick, Shoot, Jump, Pass
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 2.5 hours (a touch input source, four controls, menus by touch, one headless touch test, screenshots)        For: the Agent project's second chat
+Why: CJ, 17 Dec: "can you write a task for a simple mobile touch layout. A joystick, shoot, jump, pass button. Just to mimic right stick,
+South and West button. Shoot button can be enter, jump button can be cancel/back. Stick at max can be auto sprint. ... It's not meant to
+replace the game or cover every control, just act as sufficient inputs to test on phone." Defaults the Mediator chose while CJ was away
+are listed under Spec (marked "default") for CJ to change.
+Spec:
+- A new input source in `src/input.js` (beside the keyboard and the pad, the same shape), shown only on a touch screen (the first touch
+  shows it; a key press or pad input hides it again), drawn as a plain HTML/CSS overlay over the game, no new library.
+- Joystick (left part of the screen, default: it appears where the thumb lands): the left stick, analog, same dead zone as the pad.
+  At full tilt (default: 95% of its radius or more) it also holds sprint (R2); a slider `touchSprintAt` (0.8 to 1.0), and 1.0 turns it off.
+- Shoot (right side): holding it is the right stick held at full tilt toward the basket (forward), letting go is the stick's release,
+  so the shot meter, green window, layups and dunks work as with the right stick (shot mode as set; R2 from a full joystick tilt still
+  makes a drive into a dunk). In menus, Shoot is confirm (Enter / Cross).
+- Jump: Cross (South) in play. In menus, Jump is back (Esc / Circle).
+- Pass: Square (West): a chest pass with the ball, a call for it without.
+- Menu button: the touch **Menu** button `docs/menu-spec.md` already describes (corner, during a game) opens the pause menu (Options);
+  in menus the joystick moves the focus (up, down, and left/right on a choice), Shoot confirms, Jump goes back.
+- Several fingers at once: joystick and a button together, and Shoot held while the joystick moves.
+- Buttons at least 64 px, thumb-reach on a phone held sideways (default: landscape first; portrait must still work). The page does not
+  scroll, zoom or select text under the controls (`touch-action: none` on them).
+- Online: a guest on a phone sends the same input as a pad (the input shape is the same; no netcode change).
+Must not change: keyboard and pad input; anything when the switch is off or no touch screen is used.
+Switch: `touchControls` (Settings > Controls, Off / Auto): Off on main, Auto (shown on a touch screen) on /test/.
+Pass lines:
+1. Switch off: `npm run check` passes and `node tools/regression.js` equals the baseline exactly (Results show it).
+2. A headless touch test (Playwright, a phone viewport with touch, landscape and portrait), each a yes from the game's state or log:
+   a drag on the joystick moves the player that way; full tilt sets sprint; under 95% it does not; Shoot held 0.5 s then released makes a
+   shot with a meter reading; Jump makes a jump; Pass with a teammate makes a pass; joystick held plus Shoot pressed works (two touches);
+   the Menu button opens the pause menu, the joystick moves its focus, Shoot opens a row, Jump goes back and closes it.
+3. On a desktop browser with no touch, nothing is drawn and no input changes (the test checks it).
+4. Screenshots attached: a game on a phone viewport, landscape and portrait, with the controls; the pause menu open by touch.
+5. `docs/menu-spec.md` (Touch) and `README.md` (controls) updated in the same PR; `CLAUDE.md` Menus line if the input files change.
+6. Files: `src/input.js`, a touch file if needed, `src/menu.js` (Menu button and the setting), `src/tuning.js`, `css/style.css`,
+   `index.html`, a test under `tools/`, the docs above, `mediator/TASKS.md` (Results).
+Reading rule: yes or no per item. Stop condition: if the right stick's shot cannot be driven by a button press without changing the
+shot code, stop and say what is missing (no shot code changes in this task).
+Expected in CJ's game: at /test/ on his phone, a thumb stick on the left moves him (pushed all the way he sprints); on the right, Shoot
+(hold and let go, like the right stick), Jump and Pass; a Menu button in the corner, and in menus Shoot picks and Jump goes back.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
-  Reading: up to 120 deg at any speed, and every 3 m/s cut, the rise fits (a plan that lets gravity catch it, holding the crouch a
-  little longer, could meet line 1). At 135, 150 and 180 deg at 4.5 and 6 m/s it cannot: the plant's own push lifts the hips 22 to 33
-  cm while the foot is down, and the hips leave the plant already near (or 3 cm above) the running height still rising at 1.7 to
-  2.15 m/s.
-- Why V2 is that big: M15 sets the vertical push from the grip the horizontal change needs (dvh / (mu_eff x plant share x tPlant)):
-  in 180@6 the plant reverses 3.85 m/s in to 2.19 m/s out in 0.49 s, which needs a vertical push averaging 1.64 body weights, so the
-  floor's push beyond body weight over the plant is 3.07 m/s of vertical speed; `pcFall` 0.3 takes 0.92 of it falling in and leaves
-  2.15 rising out. A fall of more than about 1.2 m/s cannot be reached in `pcFallT` 0.12 s (it would need more than g).
-- The ways out (each changes something the Spec holds fixed; the Agent does not choose):
-  (a) a deeper crouch into the big cuts: the hips would have to be 31 to 56 cm below the running height at the plant's touchdown
-      (now 25 to 29 cm), a 1.98 m player's pelvis down to about 0.46 m at 180 deg: a full squat;
-  (b) a longer fall into the plant (start the fall earlier than `pcFallT`), so more of the vertical speed is taken falling in;
-      at 180 deg it means falling about 3 m/s, from about 48 cm;
-  (c) less vertical push in the big cuts: a longer plant (contact time, held fixed), a lower entry speed (the plan's `vin`, which
-      moves the exit share), or more steps to turn (Brief 2: the next steps finish the turn);
-  (d) accept a short flight after the big cuts (the hips up to 21 cm past reach for a moment) and judge line 1 on the rest.
-- Line 2 baseline, measured for the Mediator (M22's count, both feet up, includes the running gait's own flight): the M14 page
-  (f519938^, Planted cuts on) against today's page (2501116 = 8758c36's page): reach off, today's counts are above M14's in 13 of the
-  21 sweep cases (e.g. 120@4.5 216 against 159), from M15 to M18's changes, not from the rise (the rise fix above did not move them);
-  reach on, every case is above M14's, straight running too (jog 275 against 123), from M22's shorter contacts. So line 2 cannot hold
-  with "Reach-aware feet" on whatever the plant does.
-- Files and commits: `tools/anim-sandbox/harness/plan-vs-body.py` (`--on LAYER` for `--part 22`), Animation 2501116. The page is
-  unchanged (byte-identical to 8758c36's); lines 3 to 5 not run.
-- What CJ would see: nothing changed.
+## M27: How the sandbox's big cuts compare with a real 180 deg turn, contact by contact (measure only)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 1.5 hours (one harness part, 9 sweep cases, CJ's two recordings)        For: the main Agent chat
+Why: CJ, 16 Dec: "i did a bunch of sharp turns that i think should initiate a stop pivot, but instead the legs go wild"; "movements flow
+from actual body parts". M24 (archive, Not done): at 135, 150 and 180 deg and 4.5 and 6 m/s the plant leaves the hips rising at 1.7 to
+2.15 m/s, so they rise 4 to 21 cm past the legs' reach; the four ways out each change what M15 set. Brief 2 (section 5, sourced) describes
+the real running 180 deg turn: braking steps, a deep penultimate contact (0.35 to 0.44 s, knee to 100 to 122 deg) that does much of the
+braking (1.4 to 1.6 m/s lost), then a shallower turning plant (0.38 to 0.57 s, knee 64 to 69 deg; from 4.00 m/s, 2.68 at contact, 2.20
+exit). The sourced numbers choose the route; nobody picks one.
+Spec: measure only, no page change. For 135, 150 and 180 deg at 3, 4.5 and 6 m/s (`cut-check.py`) and the sharp cuts in CJ's two
+recordings, per contact from the flick to the exit: touchdown and toe-off time, contact time, horizontal speed at touchdown and toe-off
+(speed lost per contact), peak knee flexion, lowest and toe-off pelvis height against the running height, and, for the plant, the
+vertical-to-horizontal push ratio the plan uses (from `mu_eff`, plant share and `tPlant`, M15) and the vertical speed at toe-off (V2).
+Beside them, Brief 2's values, and a sourced plant force ratio (horizontal to vertical, mean, final contact of a 180 deg turn) added to
+`data/reference/` with its source id, or "no source found".
+Must not change: anything on the page.
+Pass lines:
+1. A table per case under Results, each Brief 2 value beside the sandbox's, with the Brief's row named.
+2. One answer per finding, yes or no, each from the table: (a) does the sandbox's plant take a larger share of the braking than the real
+   turn (speed at plant touchdown over approach speed, against Brief 2's 2.68 / 4.00 = 0.67)? (b) is the sandbox's crouch deepest at the
+   plant where the real turn is deepest at the penultimate contact? (c) is the plant's vertical push per unit of horizontal change higher
+   than the sourced ratio (if one is found)?
+3. For each yes: the size of V2 and the rise past reach if that one number matched the source, worked out from the plan's own equations
+   (no page change), so the next task's route is the one the data supports.
+4. Files: `tools/anim-sandbox/harness/` only, `data/reference/` (only with a source id), and `mediator/TASKS.md` (Results).
+Reading rule: deterministic; Brief 2's ranges are the bands (an answer counts as yes only outside the band). Stop condition: if no
+Brief 2 value applies to the sandbox's speeds (they were measured near 4 m/s), report the 3 and 4.5 m/s cases against them and say so for 6.
+Expected in CJ's game: nothing changes (measure only).
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M26: Straight running: the back foot rolls onto its toes at push-off, so the leg reaches (sandbox)
-Status: Open (after M24)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (foot roll in the gait, the straight checks, the sweep)        For: the main Agent chat
+Status: Open (after M27)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (foot roll in the gait, the straight checks, the sweep)        For: the main Agent chat
 Why: CJ, 16 Dec: straight running "functions perfectly"; "movements flow from actual body parts". CJ, 17 Dec (A13): "your decision, your
 recommendation"; the Mediator chose option 1. M22 (archive): at Brief 1's contact times the last 30 to 40 ms of each step asks the drawn
 leg past its length (jog 21 frames up to 1.13, sprint 46 frames up to 1.105).
@@ -319,7 +303,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M11: Why he stands further back after running (sandbox, measure only)
-Status: Open (after M24)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
+Status: Open (after M26)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
 Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
 and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
 Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
@@ -341,27 +325,6 @@ Pass lines:
 4. No change to the sandbox page apart from listed read hooks; the nine tests byte-identical.
 Reading rule: deterministic. Stop condition: if no logged state differs between the two stretches, say so and list what else could.
 Expected in CJ's game: nothing changes; CJ gets the cause in a sentence, and the fix is the next task.
-Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M25: Why `npm run check:online` does not repeat (measure, then fix the cause)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one two-tab test, repeated runs)        For: the Agent project's second chat
-Why: Mediator rule 7 (a judge is trusted only when it repeats); `CLAUDE.md` Testing: networking changes run `npm run check:online`. M13
-(archive): the online check failed and passed on the same code, on different steps ("no countdown on both screens: host RESUMING IN 2...,
-guest PAUSED BY HOST"; "the host did not grade the friend's shot with their own hold time"), with and without the change. M21 (archive)
-found a similar cause in another browser check (software GPU backlog from drawn frames).
-Spec: find what varies between runs of `tools/net-test.js` (timing against wall clock, the GPU backlog as in M21, the order the two tabs
-start, the PeerJS connection), name the cause with file and line, and fix the cause in the test (not by longer waits or retries). Nothing
-in `src/`, unless the cause is a real fault in the game's online code: then stop and report it.
-Pass lines:
-1. Results show the failing runs' own logs and the cause, with the evidence.
-2. After the fix, `npm run check:online` passes ten times in a row (times under Results).
-3. No wait made longer and no retry added (`git diff` of the test).
-4. Files: `tools/` only, `mediator/TASKS.md` (Results).
-Reading rule: ten of ten. Stop condition: a real fault in the game's online code (report it; it becomes its own task).
-Expected in CJ's game: nothing changes.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -

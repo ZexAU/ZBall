@@ -1,0 +1,183 @@
+{
+ "source": "ZBall headless sim (sim/cli.js), bot against bot, rules on",
+ "games": 24,
+ "runs": [
+  "2026-12-16_164204-sim-pl-1v1"
+ ],
+ "mode": "half",
+ "players_per_side": 1,
+ "shots": 3325,
+ "zone_share": {
+  "rim": 0.285,
+  "paint": 0.05,
+  "short_mid": 0.124,
+  "long_mid": 0.11,
+  "corner3": 0.01,
+  "above3": 0.421
+ },
+ "zone_fg": {
+  "rim": 0.606,
+  "paint": 0.311,
+  "short_mid": 0.388,
+  "long_mid": 0.403,
+  "corner3": 0.303,
+  "above3": 0.316
+ },
+ "zone_n": {
+  "rim": 947,
+  "paint": 167,
+  "short_mid": 412,
+  "long_mid": 365,
+  "corner3": 33,
+  "above3": 1401
+ },
+ "band_share": {
+  "very_tight": 0.015,
+  "tight": 0.723,
+  "open": 0.204,
+  "wide_open": 0.058
+ },
+ "band_fg": {
+  "very_tight": 0.816,
+  "tight": 0.435,
+  "open": 0.415,
+  "wide_open": 0.093
+ },
+ "band_share_jumpers": {
+  "very_tight": 0.003,
+  "tight": 0.79,
+  "open": 0.131,
+  "wide_open": 0.077
+ },
+ "band_fg_jumpers": {
+  "very_tight": 0.286,
+  "tight": 0.337,
+  "open": 0.484,
+  "wide_open": 0.08
+ },
+ "zone_band_fg": {
+  "rim": {
+   "very_tight": 0.886,
+   "tight": 0.763,
+   "open": 0.354,
+   "wide_open": null
+  },
+  "paint": {
+   "very_tight": null,
+   "tight": 0.398,
+   "open": null,
+   "wide_open": 0.054
+  },
+  "short_mid": {
+   "very_tight": null,
+   "tight": 0.404,
+   "open": 0.514,
+   "wide_open": 0.076
+  },
+  "long_mid": {
+   "very_tight": null,
+   "tight": 0.469,
+   "open": 0.479,
+   "wide_open": 0.101
+  },
+  "corner3": {
+   "very_tight": null,
+   "tight": 0.321,
+   "open": null,
+   "wide_open": null
+  },
+  "above3": {
+   "very_tight": null,
+   "tight": 0.312,
+   "open": 0.463,
+   "wide_open": null
+  }
+ },
+ "three_rate": 0.428,
+ "three_pct": 0.373,
+ "efg": 0.567,
+ "ft_rate": 0.504,
+ "ft_pct": 0.916,
+ "tov_rate": 0.095,
+ "steal_share_of_tov": 0.816,
+ "oreb_rate": 0.288,
+ "pts_per_poss": 1.399,
+ "secs_per_poss": 7.07,
+ "finish_share": 0.263,
+ "shot_clock_used_median": 2.4,
+ "jumper_meter": {
+  "green": {
+   "share": 0.491,
+   "fg": 0.444,
+   "wide_open_shots": 7
+  },
+  "late": {
+   "share": 0.308,
+   "fg": 0.281,
+   "wide_open_shots": 2
+  },
+  "early": {
+   "share": 0.201,
+   "fg": 0.158,
+   "wide_open_shots": 179
+  }
+ },
+ "box_fga": 2844,
+ "shot_fga": 3325,
+ "three_pct_shots": 0.316,
+ "uncounted_hint": {
+  "ball caught": 402,
+  "blocked": 71,
+  "stuffed": 84,
+  "timed out": 1,
+  "out of bounds": 2
+ },
+ "shot_ends": {
+  "make": 1386,
+  "rebounded by the defender": 977,
+  "stuffed": 84,
+  "hit the floor": 402,
+  "ball caught": 402,
+  "blocked": 71,
+  "timed out": 1,
+  "out of bounds": 2
+ },
+ "decisions": {
+  "shoot": 2289,
+  "reset": 1207,
+  "attack": 1979,
+  "plan rim": 639,
+  "drive": 2645,
+  "plan three": 820,
+  "plan mid": 520,
+  "hold": 68
+ },
+ "per_game_ppp": [
+  1.304,
+  1.396,
+  1.198,
+  1.479,
+  1.391,
+  1.371,
+  1.451,
+  1.28,
+  1.281,
+  1.38,
+  1.369,
+  1.44,
+  1.355,
+  1.539,
+  1.415,
+  1.422,
+  1.511,
+  1.63,
+  1.234,
+  1.312,
+  1.394,
+  1.292,
+  1.5,
+  1.593
+ ],
+ "ppp_spread_sd": 0.109,
+ "measured": "2026-12-16"
+}
