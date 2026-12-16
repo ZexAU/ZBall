@@ -69,7 +69,8 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **How we work (16 Dec, evening): two chats.** The **Mediator** (project "ZBall Mediator") writes the tasks in
   `mediator/TASKS.md` and owns whether they pass; the **Agent** (project "ZBall Agent") builds them. They never talk directly:
   everything passes through the repo. Section owners and both sets of rules are at the top of `mediator/TASKS.md`. The Agent
-  builds only what a task's Spec says, writes evidence under Results, and never sets Done; the Mediator checks the evidence
+  builds only what a task's Spec says, writes evidence under Results, never sets Done, and suggests rather than decides (its
+  proposals go to the Mediator under Results or in the proposals list of `docs/HANDOFF.md` "Now"); the Mediator checks the evidence
   itself and only Done work goes to CJ, with what he should expect. CJ's game is the final check. Each chat starts cold:
   read this file, `docs/DECISIONS.md`, the "Now" section of `docs/HANDOFF.md` (the state), then the task. Nothing important
   lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.

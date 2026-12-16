@@ -36,6 +36,8 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 - The target for movement is the sandbox CJ approved, not research ranges the builder picks (`docs/review-lessons.md`).
   A comparison tool (the same stick script through the sandbox and the game; path, speed, plant timing, feet, hips; film
   side by side) would be the judge: zero against itself, failing on today's game.
+- Where the research chat (Agent project, game-mode research) puts its findings and questions: suggested its own doc under
+  `docs/research/` and bullets in this list; the Mediator decides.
 - The scripts that replay CJ's bug logs and film or measure the drawn body live outside the repo (scratch space) and should
   be in `tools/` so either chat can use them.
 
