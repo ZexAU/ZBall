@@ -144,7 +144,7 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 
 | Brief | Question | Feeds | State |
 |---|---|---|---|
-| Motion 9 | Stopping to stand still, stopping to go again, small adjustments that are not a stop | Plan phase 1 (stop into idle, stop into launch, small shifts) | Sent to CJ 16 Dec (first sent as "Brief 6", renumbered and trimmed of overlap with motion briefs 4 and 5 the same evening) |
+| Motion 9 | Stopping to stand still, stopping to go again, small adjustments that are not a stop | Plan phase 1 (stop into idle, stop into launch, small shifts) | With Duet 16 Dec: started as "Brief 6", correction sent (now motion brief 9, overlap with motion briefs 4 and 5 trimmed) |
 | Motion 10 | How sports games read what the player wants from a stick (release, reversal, adjustment, commitment, latency) | Plan phase 1 (intent) | Sent to CJ 16 Dec (was "Brief 7"; general techniques left to motion brief 7) |
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Sent to CJ 16 Dec (was "Brief 8"; motion brief 8 is dunks) |
 
