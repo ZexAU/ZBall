@@ -126,6 +126,17 @@ Claude Doc https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, to be committed by
 into stillness against a stop into a re-launch, or reading intent from the stick: those are the new briefs.
 Agreed by CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match".
 
+## Research briefs for Claude Duet (Mediator)
+
+Written by the Mediator; CJ hands each to Claude Duet; the result comes back to the repo as
+`docs/handoff-assets/research-briefs/brief-N-result.md` (committed by the Agent as part of a task). Full text at the end of this file.
+
+| Brief | Question | Feeds | State |
+|---|---|---|---|
+| 6 | Stopping to stand still, stopping to go again, small adjustments that are not a stop | Plan phase 1 (stop into idle, stop into launch, small shifts) | Sent to CJ 16 Dec |
+| 7 | How games read what the player wants from a stick (release, reversal, adjustment, commitment, latency) | Plan phase 1 (intent) | Sent to CJ 16 Dec |
+| 8 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion (M2 and later) | Sent to CJ 16 Dec |
+
 ## Asked for, not yet a task (Mediator)
 
 CJ's requests, in his words, until each becomes a task or he drops it. Older history is in `mediator/TASKS-archive.md`.
@@ -192,3 +203,123 @@ Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
+
+## Research brief texts
+
+<details><summary>Briefs 6, 7 and 8 as sent (16 Dec)</summary>
+
+### Brief 6: Stopping to stand still, stopping to go again, and small adjustments
+
+**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. An earlier brief (Brief 2: starting, stopping, turning and cutting) already covers maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, and running 180° turns; do not repeat it, build on it.
+
+**For every answer:**
+- Numbers in tables, with units, sample size and a source for every row (paper, dataset, talk or frame-measured video with a link and timestamp).
+- Mark anything estimated or inferred, and say how.
+- Where sources disagree, show both side by side; do not average them silently.
+- Prefer relationships (as a function of speed, angle, height or leg length) over single values.
+- Say plainly where no good source exists. A gap stated is more useful than a guess.
+- End with "What this means for a procedural model": the formulas, curves, ranges or rules you would use, and which of our placeholders to keep, change or drop.
+
+**Why this brief.** In the game, releasing the stick means "stop". Reversing the stick means "stop and go the other way". Small stick movements while nearly still mean "adjust", not "stop". Each needs a different body: a brake and plant that settles into standing, a brake and plant that loads into a launch, and small steps with no brake at all. Brief 2 gave us maximal stops and running 180° turns. We need how real players do the first and third cases, how they differ from the second, and how early the body shows which one is coming.
+
+#### 1. Stopping to stand still (from a walk, a jog, a run and a sprint)
+
+1. Steps, time and distance from each speed to standing still, for a **deliberate (not maximal) stop** as a player would make in a game, alongside the maximal stop from Brief 2.
+2. The **last two steps**: one-foot (stride) stop against two-foot (jump or "1-2") stop as taught in basketball. Contact times, foot placement relative to the centre of mass, stance width and stagger at the end, knee and hip angles, trunk angle.
+3. **Settling**: what the centre of mass does after the feet are set (overshoot forward, sway back, height recovery), how long until the player is still, and how this changes with speed.
+4. The **ready stance** a basketball player settles into after a stop (feet width relative to shoulders, knee bend, weight distribution), against an ordinary standing posture.
+
+#### 2. Stopping to go again (the stop that loads a launch)
+
+1. What is **different in the braking steps** when the player will re-accelerate (a cut, a 180°, a jab and go) compared with a stop to stand still: foot placement, how low the hips go, trunk and pelvis rotation, which foot plants last.
+2. **When the body commits**: the latest point at which a player can still choose between stopping and re-launching, and what in the movement shows the choice (pelvis rotation, head turn, foot angle at contact). Sources from anticipation and deception research (defenders reading attackers, side-step and fake studies) are welcome.
+3. **Launch out of the plant**: time from plant to first step in the new direction, and speed at the end of the first step, for 90° and 180° changes, by approach speed.
+
+#### 3. Small adjustments that are not a stop
+
+1. Basketball **footwork at low speed**: shuffle steps, jab steps, small repositioning steps in a defensive or ready stance. Step length, step rate, contact time, whether the feet ever come together, how much the centre of mass rises and falls.
+2. The **speed or step size below which** players adjust without a visible brake, if any study shows it.
+3. Defensive slide versus shuffle: when a player switches from small adjustments into a slide or a run.
+
+#### Our placeholders (from the motion sandbox; confirm, correct or replace)
+
+| Quantity | Current value |
+|---|---|
+| Braking rate in a stop | 1.5 + 1.2 × v0 m/s², capped at 4.5; ramps from 0.85× early to 1.3× late in the stop |
+| Stop foot placement | the landing foot goes at least where momentum will carry the centre of mass (the capture point) |
+| What counts as a stop | braking, with the wanted speed below 25% of the current speed, and not inside a cut |
+| A stop from standing | under 0.12 m/s the player counts as stopped |
+| Turn on the spot from standing | turn first, then go, when the new direction is more than 40° off and speed is under 1.5 m/s |
+| 180° turn | penultimate step loses 38% of approach speed; plant push 0.84 g (agility 99) to 0.68 g (agility 25); drive out of the plant 0.25 s, rising under 5 cm |
+
+There is no separate "stop to stand still" movement and no "small adjustment" movement in the model yet: sections 1 and 3 are where we have nothing.
+
+
+---
+
+### Brief 7: How games read what the player wants from a stick
+
+**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. An earlier brief (Brief 2: starting, stopping, turning and cutting) already covers maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, and running 180° turns; do not repeat it, build on it.
+
+**For every answer:**
+- Numbers in tables, with units, sample size and a source for every row (paper, dataset, talk or frame-measured video with a link and timestamp).
+- Mark anything estimated or inferred, and say how.
+- Where sources disagree, show both side by side; do not average them silently.
+- Prefer relationships (as a function of speed, angle, height or leg length) over single values.
+- Say plainly where no good source exists. A gap stated is more useful than a guess.
+- End with "What this means for a procedural model": the formulas, curves, ranges or rules you would use, and which of our placeholders to keep, change or drop.
+
+**Why this brief.** A realistic body cannot change direction instantly, so the game has to decide from the stick what the player is trying to do (stop, reverse, cut, adjust, keep running) early enough to start the right body movement, without the player feeling ignored or locked in. This brief is about game design and engineering, not biomechanics: how shipped games and published research solve it, with numbers where they exist.
+
+1. **Techniques used in shipped games** for intent-driven locomotion: motion matching and trajectory prediction (for example Ubisoft's For Honor and EA's work), physics-based or procedural locomotion, root motion against capsule-driven movement, and how sports games (NBA 2K, EA Sports FC / FIFA, Madden, other basketball games) handle starts, stops and plants. For each: how the stick becomes a predicted path, how a plant or stop is chosen, and how much of the stick is trusted at once. Sources: GDC talks, papers, developer blogs, credible teardown videos.
+2. **Stick release against small deflections**: dead zones, filtering and smoothing, how long or how far a stick must move before the game treats it as a new intent (a reversal, a stop), and how games stop small corrections from triggering a full brake.
+3. **Commitment and cancelling**: once a plant or stop has started, what input can still change it, in which games, and how players react (examples of praise and complaints, such as "2K movement feels heavy" or "locked into animations").
+4. **Latency budgets**: the delay between stick input and visible movement in games praised for realistic movement and in games praised for responsiveness (measured milliseconds or frames where available), and research on how much delay players notice or tolerate when the body visibly explains the delay.
+5. **Ratings and intent**: how games make a better-rated player change direction faster without making the controls feel different between players.
+
+#### Our current design (to compare against; we do not want these confirmed for their own sake)
+
+| Point | Current rule |
+|---|---|
+| Release | releasing the stick is the intention to stop |
+| Reversal | a stick pointed far from the current run is a brake, plant and launch the other way |
+| Commitment | a plant on the floor is committed; braking steps are cancelled if the stick goes back or is released |
+| Principles | the player's input decides what is attempted; no canned animations that lock the player in; every feel value adjustable |
+
+End with what you would recommend for reading release, reversal, cut and small adjustment from one stick, and the risks of each approach.
+
+
+---
+
+### Brief 8: Motion-capture recordings of stops, cuts, starts and basketball footwork
+
+**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. An earlier brief (Brief 2: starting, stopping, turning and cutting) already covers maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, and running 180° turns; do not repeat it, build on it.
+
+**For every answer:**
+- Numbers in tables, with units, sample size and a source for every row (paper, dataset, talk or frame-measured video with a link and timestamp).
+- Mark anything estimated or inferred, and say how.
+- Where sources disagree, show both side by side; do not average them silently.
+- Prefer relationships (as a function of speed, angle, height or leg length) over single values.
+- Say plainly where no good source exists. A gap stated is more useful than a guess.
+- End with "What this means for a procedural model": the formulas, curves, ranges or rules you would use, and which of our placeholders to keep, change or drop.
+
+**Why this brief.** We check our procedural movement against motion capture (we already use the CMU Graphics Lab database for the jump shot and crossover). We need recordings of real people doing the movements below, so the game's movement can be measured against them joint by joint. This brief is a search and catalogue, not a summary of findings.
+
+**Movements wanted** (in priority order):
+1. A run or jog brought to a stop, then standing still (several speeds).
+2. A run into a 180° turn and away again.
+3. A run into 45° and 90° cuts.
+4. A start from standing into a run.
+5. Small adjustment steps, shuffles and defensive slides.
+6. Basketball footwork: jump stops, jab steps, pivots, closeouts.
+
+**For each source, a table with:** name and link; licence (in particular whether use in a game, including a commercial one, is allowed, and any attribution needed; say "unclear" where it is); file format (BVH, C3D, FBX, other) and frame rate; marker set or skeleton; number of subjects and their heights if given; whether it is free to download now.
+
+**Then, for each movement above, a list of specific recordings:** source, subject, trial or file id, frame range if the movement is part of a longer take, approach speed if known, and one line saying what happens in it. Check each clip id against the source's own index; mark any you could not check.
+
+Known starting points (check them, do not stop at them): CMU Graphics Lab Motion Capture Database, AMASS, Ubisoft LaFAN1, KIT Whole-Body Human Motion Database, HDM05, SFU Motion Capture Database, Bandai Namco Research Motion dataset, and sports-science datasets with open data (cutting and change-of-direction studies).
+
+End with the five best clips for each of movements 1 to 3, and any licence problems we should know about.
+
+
+</details>
