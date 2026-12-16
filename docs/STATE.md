@@ -27,6 +27,10 @@ changed in the ~120 ms between the decision and the press). With the switch off 
 headless sim's mirror builds (sizes follow the role, sim only), the reference capsule for every defender and off-ball player (physics
 only, browser and sim), and Quick Game started while the background game's away side has the ball (your build goes to the opponent).
 
+**M13 in one line (Agent's second chat; Ready for review):** `ownCapsule` (Player folder, off on `main`) gives every defender and
+off-ball player a collision body of their own height inside the reference origin (`ownColFit`, `src/players.js`), so no `FEET` reader
+moves; /test/ turns it on at deploy once `main` is merged into `Animation` (until then the deploy warns and it stays off).
+
 **What exists:**
 - `main`: the game as it was (instant movement, classic gait), plus docs (M1's sandbox inventory and M5's balance report in
   `docs/movement-animation.md`, the research results in `docs/handoff-assets/research-briefs/`, M4's `docs/physical-limits.md`
@@ -74,6 +78,7 @@ Every switch that changes behaviour, what it changes and its status (`CLAUDE.md`
 | `moveModel` (Movement) | arcade, real | not on main yet | real (branch default) | testing (T36); Arcade is today's movement |
 | `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | 1 | testing (M3); at 1 the ceilings are exactly the old ones |
 | `botDunkAsk` (Bot IQ > Bots dunk only when they can) | 0, 1 | 0 | 0 | testing (M7); 0 is the old dunk choice |
+| `ownCapsule` (Player > Own body on defence) | 0, 1 | 0 | 1 (deploy time, once `Animation` has `main`'s M13) | testing (M13); 0 is the 1.90 m reference collision body on defence and off the ball |
 
 ## What ZBall is
 
