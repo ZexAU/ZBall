@@ -118,6 +118,20 @@ a clearly better one).
 | **Spread** | The spread of shot mixes across players stays wide over many generations instead of shrinking to one point. |
 | **The two Johns** | Same judgement, different team contexts, and the season loop makes them diverge (`growth.md`). |
 
+## 4.7 Update after the player-model report (17 Dec 2026)
+
+CJ's answers in `player-model-report.md` (16 Dec) change two parts of the proposal above:
+
+- **Q4:** "tendencies are per player, measured from that player alone, with no presets. There will be no set roles once the true
+  ranked ladder exists." So 4.4's style map is a **measurement** (where players end up), never a seed or a label, and 4.5's identity
+  pull anchors to the player's **own past tendencies** (his history), not to an archetype. How a brand-new player's tendencies start
+  is still to define; the report proposes that personality sets them (its G.4 #17).
+- **Q12:** "Shot location should come only from how the bot chooses to play, based on its AI training, not from role data." This is
+  the body-swap idea of 4.1 and 4.2: a slasher's shot map comes from his body and his training, not from a target.
+
+Both replace the "archetypes as soft bounds" design in `docs/ai-architecture.md` section 6 (CJ, 13 Dec). Recording the newer answers
+in `docs/DECISIONS.md` is outside this folder, so it is left to the Mediator.
+
 ## 5. Suggested order
 
 1. Body swap test on today's tuner: tune once on several builds and see whether the slasher build drives without a slasher target.
