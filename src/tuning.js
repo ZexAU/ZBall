@@ -161,6 +161,13 @@ const DEFAULTS = {
   ratePerim: 50,        // your perimeter defence rating when you defend, 0-99 (as the defender's defPerim)
   // BUILD BUDGET (src/ratings.js): a build's overall is what its ratings cost; the game menu keeps it under the cap
   buildCap: 99,         // the most overall a build may cost in the game menu (0 = no cap)
+  // BODY RANGE AND RATING CEILINGS (M3, CJ 16 Dec: thin real-world values are approximations shaped for game feel)
+  heightMin: 1.50,      // m the shortest player a build can be (gallery, game menu and tuning panel all read this)
+  heightMax: 2.40,      // m the tallest
+  // how strongly height limits each capped rating (src/ratings.js ratingCeiling): 1 = the real data; the gap between 99 and the
+  // ceiling at a height is multiplied by this, so 0 = no height limit (99 at every height) and 2 = twice as far below 99.
+  // The best-suited body still reaches 99 at any value.
+  ceilScaleSpeed: 1, ceilScaleQuick: 1, ceilScaleVertical: 1, ceilScaleStrength: 1,
   costFreeBelow: 25,    // rating points under this cost nothing
   costCurve: 1.5,       // how steeply each point costs more than the last (1 = every point the same)
   costBodyTrade: 0.5,   // athleticism costs this much more per 30 cm over 1.90 m (and less under it)

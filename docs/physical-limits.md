@@ -89,8 +89,11 @@ from the pooled mean, so "mean + 3 sd" would be wrong in both directions.)
 
 \* outside the 1.86 to 2.08 m the data covers: a straight-line extension.
 
-Heights, weights and wingspans themselves: tallest ever tested 2.31 m, heaviest 137 kg, lightest 68 kg, matching the tuning
-sliders' ends (height 1.6 to 2.35, weight 60 to 150). Typical wingspan is **+10 to +14 cm over height** (guards +12, centres
+Heights, weights and wingspans themselves: tallest ever tested 2.31 m, heaviest 137 kg, lightest 68 kg. The tuning
+sliders' ends first matched these (height 1.6 to 2.35, weight 60 to 150); since M3 (16 Dec) height runs 1.50 to 2.40 m everywhere a
+build is edited (`heightMin`, `heightMax` in `src/tuning.js`), past the data on purpose: CJ, 16 Dec, the values are approximations
+shaped for game feel and "we can extrapolate down if the player wants to be tiny". Each capped rating's ceiling has a slider too
+(Player > "Height limit: ...", `ceilScale*`): 1 is the data, 0 no height limit, 2 twice as far below 99; the best-suited height keeps 99. Typical wingspan is **+10 to +14 cm over height** (guards +12, centres
 +13.5); Balanced's +8 cm is a short arm, Unicorn's +19 cm is +0.9 sd for its height. No record wingspan is sourced yet.
 
 **Strength** (weak data: upper-body bench at a fixed 83.9 kg load; bench results stopped being published after 2015, and many players skip it). Turned into a

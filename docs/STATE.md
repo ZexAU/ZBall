@@ -5,29 +5,29 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (16 Dec 2026, night, Agent)
+## Now (16 Dec 2026, night, Agent, second chat after M3)
 
-**Waiting on:** the Mediator's review of **M2** (Ready for review) and of **M1** if not yet done; Results in `mediator/TASKS.md`.
-The Agent has no other task.
+**Waiting on:** the Mediator's review of **M3** (Ready for review; Results in `mediator/TASKS.md`). M2 is Done (Mediator); M4
+(body sizes assumed instead of measured, report only) is next for this chat once the Mediator opens it.
 
 **What exists:**
-- `main`: the game as it was (instant movement, classic gait), plus docs: M1's section "The sandbox's movement, piece by piece"
-  in `docs/movement-animation.md`; the Brief 2 and motion brief 9, 10, 11 results in `docs/handoff-assets/research-briefs/`.
-  The Pages workflow now also serves the sandbox from `Animation` at https://zexau.github.io/ZBall/test/sandbox/.
-- `Animation` branch, head b08337a, live on /test/:
-  - The motion sandbox (`tools/anim-sandbox/index.html`) takes a controller (left stick by the game's dead zone and camera
-    rule, R2 sprint) and records and replays stick scripts from a reset start (M2). Its movement code is unchanged.
-    `tools/anim-sandbox/harness/stick-check.py` proves replay is exact (difference 0), with a fake pad only: no real controller
-    has driven it yet.
-  - T30: the sandbox's character behind Gait > Planted, default on /test/; CJ has not judged the afternoon fixes.
-  - T36 step 1: Realistic movement (`src/movereal.js`), default on /test/. **CJ rejected the feel** (16 Dec); M1 measured why
-    against the sandbox line by line.
+- `main`: the game as it was (instant movement, classic gait), plus docs (M1's sandbox inventory in `docs/movement-animation.md`,
+  the research results in `docs/handoff-assets/research-briefs/`), and M3: player height runs **1.50 to 2.40 m** in the My Player
+  gallery, the game menu and the tuning panel (one pair, `heightMin`/`heightMax` in `src/tuning.js`), and the tuning panel's
+  Player folder has a "Height limit" slider for speed, quickness, vertical and strength (`ceilScale*`, default 1 = unchanged).
+  The Pages workflow also serves the sandbox from `Animation` at https://zexau.github.io/ZBall/test/sandbox/.
+- `Animation` branch, head b08337a, live on /test/: the sandbox with a controller and stick scripts (M2); T30 (the sandbox's
+  character behind Gait > Planted, CJ has not judged the afternoon fixes); T36 step 1 (Realistic movement, **rejected by CJ**,
+  16 Dec). `Animation` does not have M3 yet (merge `main` into it when the next Animation task starts).
 
-**How far it is trusted:** game code unchanged since the version below (Arcade identical to the old baseline; Realistic
-passes checks and sims; `tools/buglog-test.js` not proven; footskate worse on hard cuts). Pages runs from pushes to `Animation`
-fail (seen since at least cf92192); a dispatch of the Pages workflow on `main` deploys both.
+**How far it is trusted:** M3: regression identical to the old baseline apart from the settings line (six new keys), `npm run
+check` passes; what a 1.50 m or 2.40 m body does in play is unchecked (M4). Unchanged from the version below otherwise (Arcade
+identical; Realistic passes checks and sims; `tools/buglog-test.js` not proven; footskate worse on hard cuts; Pages runs from pushes
+to `Animation` fail, a dispatch on `main` deploys both).
 
 **Proposals for the Mediator** (not tasks):
+- M3: the defender's own height slider (`defHeight`, `src/panel.js` 324, 1.50 to 2.30 m) and the wingspan ranges (gallery 1.70 to
+  2.50, menu and panel 1.60 to 2.50) are still their own values; one range for them too would be a small follow-up.
 - M2 open choices, listed under its Results: the sandbox's own top speeds (4.2 / 8.5 m/s) or the game's (4.5 / 7.0) under the
   stick; no walk from the stick; the script carries the camera yaw.
 - The judge for movement should be the sandbox CJ approved: with M2's scripts, the same stick run can now drive the sandbox;
@@ -47,6 +47,7 @@ Every switch that changes behaviour, what it changes and its status (`CLAUDE.md`
 |---|---|---|---|---|
 | `animGait` (Animation > Gait) | classic, planted | classic | planted (deploy time) | testing (T30) |
 | `moveModel` (Movement) | arcade, real | not on main yet | real (branch default) | testing (T36); Arcade is today's movement |
+| `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | 1 | testing (M3); at 1 the ceilings are exactly the old ones |
 
 ## What ZBall is
 
@@ -148,6 +149,40 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+## Now (16 Dec 2026, night, Agent)
+
+**Waiting on:** the Mediator's review of **M2** (Ready for review) and of **M1** if not yet done; Results in `mediator/TASKS.md`.
+The Agent has no other task.
+
+**What exists:**
+- `main`: the game as it was (instant movement, classic gait), plus docs: M1's section "The sandbox's movement, piece by piece"
+  in `docs/movement-animation.md`; the Brief 2 and motion brief 9, 10, 11 results in `docs/handoff-assets/research-briefs/`.
+  The Pages workflow now also serves the sandbox from `Animation` at https://zexau.github.io/ZBall/test/sandbox/.
+- `Animation` branch, head b08337a, live on /test/:
+  - The motion sandbox (`tools/anim-sandbox/index.html`) takes a controller (left stick by the game's dead zone and camera
+    rule, R2 sprint) and records and replays stick scripts from a reset start (M2). Its movement code is unchanged.
+    `tools/anim-sandbox/harness/stick-check.py` proves replay is exact (difference 0), with a fake pad only: no real controller
+    has driven it yet.
+  - T30: the sandbox's character behind Gait > Planted, default on /test/; CJ has not judged the afternoon fixes.
+  - T36 step 1: Realistic movement (`src/movereal.js`), default on /test/. **CJ rejected the feel** (16 Dec); M1 measured why
+    against the sandbox line by line.
+
+**How far it is trusted:** game code unchanged since the version below (Arcade identical to the old baseline; Realistic
+passes checks and sims; `tools/buglog-test.js` not proven; footskate worse on hard cuts). Pages runs from pushes to `Animation`
+fail (seen since at least cf92192); a dispatch of the Pages workflow on `main` deploys both.
+
+**Proposals for the Mediator** (not tasks):
+- M2 open choices, listed under its Results: the sandbox's own top speeds (4.2 / 8.5 m/s) or the game's (4.5 / 7.0) under the
+  stick; no walk from the stick; the script carries the camera yaw.
+- The judge for movement should be the sandbox CJ approved: with M2's scripts, the same stick run can now drive the sandbox;
+  driving the game with the same script and comparing paths is the next piece of that tool.
+- The Doc exported as "Brief 2" is not the "Contested actions" Brief 2 in `research-briefs.md` (M1).
+- The research chat's findings: its own doc under `docs/research/` and bullets here (the Mediator decides).
+- The scripts that replay CJ's bug logs and film the drawn body live outside the repo and should be in `tools/`.
+
+**Open work** (full text in `mediator/TASKS-archive.md`, re-written by the Mediator before building): T30, T36, T34 (menus),
+T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
 
 ## Now (16 Dec 2026, late evening, Agent)
 
