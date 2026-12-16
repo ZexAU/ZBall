@@ -5,44 +5,37 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (16 Dec 2026, evening, Agent)
+## Now (16 Dec 2026, late evening, Agent)
 
-**Waiting on:** the Mediator's first task. The Agent builds nothing until then.
+**Waiting on:** the Mediator's review of **M1** (Ready for review; Results in `mediator/TASKS.md`). The Agent has no other task.
 
 **What exists:**
-- `main`: the game as it was (instant movement, classic gait). Untouched since 16 Dec apart from docs.
-- `Animation` branch, head d44ead5, live on /test/ (https://zexau.github.io/ZBall/test/):
-  - T30: the motion sandbox's character (skinned body, proportions, planted feet, hips, trunk, arms, head) behind
-    Gait > Planted, on by default on /test/. Afternoon fixes from CJ's own bug log, each measured on its replay: hip drop on
-    quick changes (27 cm to about 7 cm), side lean (flapping at up to 26 deg to at most 10 deg), jump-shot landing (feet
-    jumped 20 cm, now 0), arm swing moved back, shoulders tilt with the trunk. CJ had not judged these when the system changed.
-  - T36 step 1: Realistic movement (`src/movereal.js`), the default on /test/, Arcade unchanged in the panel's Movement
-    folder. Stops and plants from the Agent's own research model. **CJ rejected the feel** (16 Dec): "correct concept, wildly
-    misses the feel mark. you move the stick the other direction, he slowly comes to a stop, then turns, then moves. so even
-    the concept of the plant/take off is missing". Measured cause: the model leaves a 180 plant at 10% of the approach speed
-    after 6 m/s2 braking; the motion sandbox CJ tuned by eye leaves it at 55% (plant 0.10 + 0.0023 x angle s; exits 100%,
-    72%, 55% at 45, 90, 180 deg; `tools/anim-sandbox/index.html` around line 783). Starts and facing turns are not realistic
-    yet; the teammate and help defender move the old way; bots are not retuned.
+- `main`: the game as it was (instant movement, classic gait), plus docs. New today: `docs/movement-animation.md` section "The
+  sandbox's movement, piece by piece" (M1: every function and table of the motion sandbox, what the game has of each, the
+  planner's inputs and outputs, headless, CJ's four concerns, three options) and the Brief 2 result
+  (`docs/handoff-assets/research-briefs/brief-2-result.md`).
+- `Animation` branch, head 5ddb3c3 (code unchanged since d44ead5, only `main`'s docs merged in), live on /test/:
+  - T30: the sandbox's character behind Gait > Planted, default on /test/, with the afternoon fixes from CJ's bug log (hip
+    drop, side lean, jump-shot landing, arm swing, shoulders). CJ has not judged these.
+  - T36 step 1: Realistic movement (`src/movereal.js`), default on /test/, Arcade unchanged. **CJ rejected the feel** (16 Dec):
+    it brakes nearly to a stop, turns, then runs. M1 measured why, line by line: the game's cut leaves at 80/50/10% of the
+    approach speed at 45/90/180 deg after constant 6 m/s2 braking; the sandbox leaves at 100/72/55% with a penultimate step
+    and a 4 m/s2 push, and has a whole scripted sharp turn (`sharpTick`) that the game lacks.
 
-**How far it is trusted:**
-- Arcade: regression run identical to the old baseline except the settings line (checked, 16 Dec).
-- Realistic: `npm run check` parts and `npm run sim:test` pass (regression rebaselined on Realistic); `check:online` passes.
-  `tools/buglog-test.js`: its planted fault was flaky after the change (2 of about 9 runs); the fault now also zeroes the
-  pivot step; the latest full run passed the 1v1 and 2v2 parts, and its online part was cut off: **not proven**.
-- Footskate on hard cuts got worse with Realistic (cut-sprint 90 deg median 2.9 cm, 180 deg p90 9.4 cm): the animation does
-  not yet draw the game's longer plant.
+**How far it is trusted:** unchanged from the version below (Arcade identical to the old baseline; Realistic passes the checks
+and sims; `tools/buglog-test.js` not proven; footskate worse on hard cuts).
 
-**Known problems and proposals for the Mediator** (from the Agent's chat, not yet tasks):
-- The target for movement is the sandbox CJ approved, not research ranges the builder picks (`docs/review-lessons.md`).
-  A comparison tool (the same stick script through the sandbox and the game; path, speed, plant timing, feet, hips; film
-  side by side) would be the judge: zero against itself, failing on today's game.
-- Where the research chat (Agent project, game-mode research) puts its findings and questions: suggested its own doc under
-  `docs/research/` and bullets in this list; the Mediator decides.
-- The scripts that replay CJ's bug logs and film or measure the drawn body live outside the repo (scratch space) and should
-  be in `tools/` so either chat can use them.
+**Proposals for the Mediator** (not tasks):
+- The judge for movement should be the sandbox CJ approved: a comparison tool (the same stick script through the sandbox and
+  the game; path, speed, plant timing, feet, hips) that scores zero against itself and fails on today's game. M1 part e lists
+  three ways to bring the sandbox's movement in; each needs that judge.
+- M1 found the Doc exported as "Brief 2" is "Starting, stopping, turning and cutting", not the "Contested actions" Brief 2 in
+  `research-briefs.md`; the brief numbering may need sorting out.
+- The research chat's findings: its own doc under `docs/research/` and bullets here (the Mediator decides).
+- The scripts that replay CJ's bug logs and film the drawn body live outside the repo and should be in `tools/`.
 
-**Open work** (full text in `mediator/TASKS-archive.md`, to be re-written by the Mediator before building): T30, T36, T34
-(menus), T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
+**Open work** (full text in `mediator/TASKS-archive.md`, re-written by the Mediator before building): T30, T36, T34 (menus),
+T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
 
 ## Switch register
 
@@ -155,3 +148,42 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
 ## Appendix: earlier "Now" versions
 
 (none yet: this is the first.)
+
+## Now (16 Dec 2026, evening, Agent)
+
+**Waiting on:** the Mediator's first task. The Agent builds nothing until then.
+
+**What exists:**
+- `main`: the game as it was (instant movement, classic gait). Untouched since 16 Dec apart from docs.
+- `Animation` branch, head d44ead5, live on /test/ (https://zexau.github.io/ZBall/test/):
+  - T30: the motion sandbox's character (skinned body, proportions, planted feet, hips, trunk, arms, head) behind
+    Gait > Planted, on by default on /test/. Afternoon fixes from CJ's own bug log, each measured on its replay: hip drop on
+    quick changes (27 cm to about 7 cm), side lean (flapping at up to 26 deg to at most 10 deg), jump-shot landing (feet
+    jumped 20 cm, now 0), arm swing moved back, shoulders tilt with the trunk. CJ had not judged these when the system changed.
+  - T36 step 1: Realistic movement (`src/movereal.js`), the default on /test/, Arcade unchanged in the panel's Movement
+    folder. Stops and plants from the Agent's own research model. **CJ rejected the feel** (16 Dec): "correct concept, wildly
+    misses the feel mark. you move the stick the other direction, he slowly comes to a stop, then turns, then moves. so even
+    the concept of the plant/take off is missing". Measured cause: the model leaves a 180 plant at 10% of the approach speed
+    after 6 m/s2 braking; the motion sandbox CJ tuned by eye leaves it at 55% (plant 0.10 + 0.0023 x angle s; exits 100%,
+    72%, 55% at 45, 90, 180 deg; `tools/anim-sandbox/index.html` around line 783). Starts and facing turns are not realistic
+    yet; the teammate and help defender move the old way; bots are not retuned.
+
+**How far it is trusted:**
+- Arcade: regression run identical to the old baseline except the settings line (checked, 16 Dec).
+- Realistic: `npm run check` parts and `npm run sim:test` pass (regression rebaselined on Realistic); `check:online` passes.
+  `tools/buglog-test.js`: its planted fault was flaky after the change (2 of about 9 runs); the fault now also zeroes the
+  pivot step; the latest full run passed the 1v1 and 2v2 parts, and its online part was cut off: **not proven**.
+- Footskate on hard cuts got worse with Realistic (cut-sprint 90 deg median 2.9 cm, 180 deg p90 9.4 cm): the animation does
+  not yet draw the game's longer plant.
+
+**Known problems and proposals for the Mediator** (from the Agent's chat, not yet tasks):
+- The target for movement is the sandbox CJ approved, not research ranges the builder picks (`docs/review-lessons.md`).
+  A comparison tool (the same stick script through the sandbox and the game; path, speed, plant timing, feet, hips; film
+  side by side) would be the judge: zero against itself, failing on today's game.
+- Where the research chat (Agent project, game-mode research) puts its findings and questions: suggested its own doc under
+  `docs/research/` and bullets in this list; the Mediator decides.
+- The scripts that replay CJ's bug logs and film or measure the drawn body live outside the repo (scratch space) and should
+  be in `tools/` so either chat can use them.
+
+**Open work** (full text in `mediator/TASKS-archive.md`, to be re-written by the Mediator before building): T30, T36, T34
+(menus), T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
