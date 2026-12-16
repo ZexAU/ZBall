@@ -181,6 +181,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 22:15 | Sandbox: "he also still sits futher back than his feet although only after running around for a time" (measured: standing root 5.3 cm behind the ankles after running, 0.0 at the start) | M11 (diagnosis) |
 | 16 Dec, 22:20 | M8 causes still without a task: (1) the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45) makes both sides attack with the home build in every headless measurement since 14 Dec; (3) starting a game from the background game can save your build into the away kit (`src/menuplay.js` 92, `src/players.js` 215). The skewed measurements need re-running | After M12 and M9 |
 | 16 Dec, 22:20 | CJ's exact symptom (drawn body shrinking and growing with possession) is not reproduced by M8 | Mediator asked CJ for a bug log and how he started the game |
+| 16 Dec, 22:28 | From M12: two body conventions (defenders and off-ball players: origin at the reference `FEET`; the attacker: own origin), `FEET` used 36 times in 16 files | Debt; M13 works around it without changing them. A cleanup task later, when it blocks something |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -295,71 +296,43 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M12: Every player keeps their own physics body on defence and off the ball
-Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one call site, a switch, the M8 tool and the regression runs)        For: the Agent project's second chat
+## M13: Own-size collision body for defenders and off-ball players (offset collider)
+Status: Open (before M9)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 2 hours (one function, a game-start call, the probe, the regression runs, the 20-game comparison)        For: the Agent project's second chat
 Why: CJ, 16 Dec: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build
-dictated". `CLAUDE.md`: "each player keeps their own body and colour all game". M8 (archive), cause 2: `roleEnter` (`src/players.js` 125)
-resizes every defender and off-ball player to the reference capsule (`bodyResize(p, PH)`, 1.90 m), so a player's physics body changes
-with possession (0d8561f, PR 87, 14 Dec).
-Spec: with the switch on, `roleEnter` gives each player their own body (their `bodySize`) in every role, attacking, defending and off
-the ball, in 1v1 and 2v2, offline and online (the guest gets it through the existing snapshot or settings; say which). Reach and the
-defender build's other values are unchanged.
-Must not change: anything with the switch off.
-Switch: `ownCapsule` in `src/tuning.js` (tuning panel, plain tooltip), off by default on `main`, on at /test/'s deploy (as the planted
-gait is); regression with it off identical except the settings dump line.
+dictated". `CLAUDE.md`: "each player keeps their own body and colour all game". M8 cause 2 and M12 (archive): defenders and off-ball
+players get the 1.90 m reference capsule (`src/players.js` 125); giving them their own capsule moves the body's origin, which 36 uses of
+`FEET` (16 files) read as the reference, so the drawn feet and every reach left the floor. Mediator's decision: keep the origin, size the
+collider.
+Spec: with the switch on, `bodyResize` for a defender or off-ball player keeps the body's origin where the reference puts it and gives
+its collider the player's own size, offset inside the body so the collider's bottom is on the floor and its top at the player's own
+height. The attacker's own capsule (`applyPlayerSize`) and the change between the two at a role change stay consistent; players who start
+the game in a role they keep get their own collider at game start. No `FEET` site changes. Online: say how the guest gets it.
+Must not change: drawing, reach, blocks, contact heights (they read `FEET`, which stays right); anything with the switch off.
+Switch: `ownCapsule` in `src/tuning.js` (tuning panel, plain tooltip), off by default on `main`, on at /test/'s deploy; regression with it
+off identical except the settings dump line.
 Pass lines:
-1. `node tools/body-per-possession.js --browser` for 1v1 and `--two` (you 1.70 m against 2.20 m, and you 2.20 m against 1.70 m), switch
-   on: every player's capsule equals their own height on every possession ("one size" for every player).
-2. The same on the `Animation` branch build (planted gait on), 1v1.
-3. Switch on, `npm run sim:test` passes; a 20-game 1v1 comparison (seeds 1 to 20, two different bodies, the sim's mirror default turned
-   off with `--set oppBuild=balanced`) reports contact outcomes (box-outs, post-ups, blocks, rebounds) before and after, with the
-   seed-to-seed spread.
-4. Switch off: regression identical except the settings dump; `npm run check` passes; `npm run check:online` passes with it on.
-5. Files: `src/players.js`, `src/tuning.js`, `src/panel.js`, the deploy step for /test/ if needed, `docs/STATE.md` switch register,
-   `mediator/TASKS.md` (Results).
-Reading rule: line 1 and 2 exact; line 3 reports, it does not pass or fail on a number. Stop condition: if a player's own capsule makes
-the guest's snapshot or a rule (pivot, box-out) break, stop and say which.
-Expected in CJ's game (/test/, or the tuning panel on the main link): a big build stays big when it loses the ball: it boxes out, blocks
-and bumps with its own size on defence, and a small build defends with its own small body.
-Results (Agent, 16 Dec, second Agent chat): **stopped at the stop condition; nothing in `src/` changed on `main`.**
-**What I tried (local only, reverted).** The one call site, behind a switch: `src/players.js` 125 `bodyResize(p, PH)` ->
-`bodyResize(p, P.ownCapsule > 0 ? Math.max(0.2, bodySize(p).h / 2 - PR) : PH)`, with `ownCapsule: 0` in `src/tuning.js`. Measured with
-`node tools/body-per-possession.js --browser --you 1.70 --poss 4 --set ownCapsule=1 --set defHeight=2.2 --set defWingspan=2.28` (the
-switch line above applied locally first) and the same with `--set ownCapsule=0`; the probe now also prints each capsule's bottom above the
-floor and the drawn rig's lowest joint (PR 316, `e7e79fe`, tools only).
-**What it showed.**
-- The capsules are right with it on: home1 1.70 m on every possession ("one size"), away1 2.20 m from its first role change on; every
-  capsule's bottom stays 0.02 m above the floor (`roleEnter` re-reads the position after the resize, so the physics body is grounded).
-- **The drawn defender leaves the floor** by exactly the capsule difference: the lowest drawn joint of a 1.70 m player defending went from
-  0.07 m (switch off) to -0.03 m (10 cm into the floor), and of a 2.20 m player defending from 0.09 m to 0.24 m (15 cm in the air), at
-  every possession; attackers unchanged (0.07, 0.09). 0.10 and 0.15 are PH - ph for those heights (0.65 - 0.55, 0.80 - 0.65).
-- Cause: the defender's and off-ball players' code takes the feet as the body centre minus the reference constant `FEET`
-  (`src/handling.js` 16, `PH + PR + 0.02`), not the player's own: drawing (`src/defender.js` 527, `src/help.js` 141, `src/skeleton.js`
-  311), reach and blocks (`src/reach.js` 35, `src/defender.js` 396, 456, 467), contact and fouls (`src/contact.js` 36, `src/fouls.js` 55),
-  rebounds (`src/rules.js` 279), and placement (`src/defender.js` 81, `src/help.js` 93 and 99, `src/teammate.js` 45, 135, 146, 331,
-  `src/fouls.js` 181, `src/rules.js` 226, `src/net.js` 201): about 25 sites in 12 files (`grep -n "\bFEET\b" src/*.js`). With an own
-  capsule the centre moves (it is re-placed so the feet stay on the floor), so every one of these reads the feet 10 to 15 cm wrong: hands,
-  block reach, contests and contact heights with it. That is the stop condition ("a rule ... break"): I did not run the comparison games,
-  `sim:test`, `check:online` or the `Animation` build.
-- A second gap the Spec's one site does not cover: a player who starts the game in a role it keeps (the bot starts defending) never goes
-  through `roleEnter`, so its first possession keeps the 1.90 m capsule (seen: away1 "capsules 1.9, 2.2").
-**State left:** `src/` as on `main` (`node tools/regression.js`: "same as baseline" in browser and sim after the revert); no switch added,
-no switch register row. Files changed: `tools/body-per-possession.js` (PR 316), `mediator/TASKS.md` (this).
-**Question for the Mediator (two ways, my recommendation first):**
-1. **Offset collider (recommended):** keep every body's origin where the code expects it (`FEET` above the floor for defenders and
-   off-ball players) and give the collider its own size with an offset inside the body (`ColliderDesc.capsule(ph, PR).setTranslation(0,
-   ph - PH, 0)`), so its bottom is on the floor and its top at the player's own height. One place (`bodyResize` in `src/players.js`), no
-   change to the 25 `FEET` sites; the attacker's own capsule (`applyPlayerSize`) and the switch between the two need care at the role
-   change; plus one call at game start for players whose role does not change.
-2. **Own feet everywhere:** replace `FEET` with each player's `p.feet` at the ~25 sites (12 files), so the body centre can follow the own
-   capsule. Larger, touches drawing, reach, contact, fouls, rules and net; more to check.
-Either needs the task's file list widened (option 1: still `src/players.js`, but the game-start call may land in `src/rules.js`).
+1. `node tools/body-per-possession.js --browser`, 1v1 and `--two`, you 1.70 m against 2.20 m and the reverse, switch on: every player's
+   collider is their own height on every possession, from the first ("one size"); every collider's bottom within 0.03 m of the floor.
+2. The same run: the drawn rig's lowest joint per player equals its value with the switch off, within 0.01 m, on every possession (no
+   sinking, no floating).
+3. The same on the `Animation` build (planted gait on), 1v1.
+4. Switch on: `npm run sim:test` and `npm run check:online` pass; a 20-game 1v1 comparison (seeds 1 to 20, you 1.70 m against 2.20 m,
+   `--set oppBuild=balanced`) reports box-outs, post-ups, blocks and rebounds before and after with the seed-to-seed spread (reported,
+   not passed on a number).
+5. Switch off: `node tools/regression.js` identical except the settings dump; `npm run check` passes.
+6. Files: `src/players.js`, `src/tuning.js`, `src/panel.js`, `src/rules.js` only if the game-start call lands there, the deploy step for
+   /test/, `src/bugroots.js` if regenerated, `docs/STATE.md` switch register, `mediator/TASKS.md` (Results).
+Reading rule: lines 1 to 3 exact within the stated tolerance. Stop condition: if the offset collider breaks the guest's snapshot, a rule
+(pivot, box-out, out of bounds) or the physics step, stop and say which.
+Expected in CJ's game (/test/): a big build stays big when it loses the ball; it boxes out, blocks and bumps with its own size on defence;
+a small build defends with its own small body. Nothing is drawn differently.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M9: The bot keeps asking its body until the press
-Status: Open (after M12; count with `--set oppBuild=balanced`, M8 cause 1)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
+Status: Open (after M13; count with `--set oppBuild=balanced`, M8 cause 1)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
 Why: CJ, 16 Dec: "it should only action things it can do. if a player build can't dunk, the bot shouldn't assume it can". M7 (archive,
 Not done on line 2): the bot asks its body when it decides, but the finish is judged 110 to 120 ms later at the press; a bump or a
 hand change in between left 2 of 605 dunk decisions laid up, and dunk decisions also end as jump shots (with the switch on: Slasher
