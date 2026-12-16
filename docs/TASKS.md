@@ -19,6 +19,7 @@ current; Spec and Pass lines are untouched.
 |---|---|---|---|
 | **T30** Planted gait and new character port (issue #283, PR 284 open, branch `Animation`) | CJ, 16 Dec: "next we're working on taking our new run animations and integrating them into basketball ... fit it into every other movement type, specifically in a live sim controlled by my controller". Then: "where is the new player skeletons and run animations". Root fix for foot sliding (T18, `docs/research/foot-skate.md`). Built by CJ's local animation chat in `C:\Games\Claude\ZBall`. Full task text, with results, is in `docs/TASKS.md` **on the `Animation` branch** (not on main yet; it would conflict). | Steps 1 and 2 built: planted gait selectable beside classic (head 932ac5d), then a later commit draws the sandbox's skinned body (head 5194cda, `src/charrig.js`, `src/sbody.js`). Checker on 932ac5d: pass lines 1 and 2 Done, 3 partly Done, 4 Not done. Live games: 9% of stances skate more than 30 cm, up to 1.9 m, tagged land/plant, not pivot. Dunk gather median skate 17.6 cm; slide p90 48 to 71 cm. Scope widened (CJ, 16 Dec): port the sandbox's whole character (skinned body from `buildRig`, all locomotion layers) behind the same Gait switch; unported moves (ball handling, shooting, dunks, layups, pivot, spin) keep their old poses. | Finish step 4 on `Animation`, fix the skate causes above, get a fresh checker on the head, send contact sheets, let CJ compare on the /test/ link. Do not merge to main before CJ has checked it in live games. |
 | **T34** Redo every menu from scratch (issue #290) | CJ, 16 Dec: "essentially i asked for menu sweeps about 3 times and they were never done. there's no cohesiveness between menus and it needs to be redone from scratch essentially." | Not started. Planned as one session, **next after T30**. T32 (stocktake) and T33 (structure) are merged but neither changed how the menus look. | Screenshot every screen as it is, design one look (mockups of the main menu, a pause menu, a settings screen, a setup screen, the gallery) for CJ to approve, then rebuild every menu to it. |
+| **T36** Realistic movement, arcade kept as an option (issue #298, branch `Animation`) | CJ, 16 Dec: "the actual game needs to follow realism, with hard stops and as a result, slightly delayed input feel, like 2K". | Step 0 (research and proposed model) in progress. | CJ approves the model, then step 1 (braking and plants). |
 | **T35** Air catch then shot kills momentum (issue #292) | CJ, 16 Dec: "catching the ball mid jump and initiating a shot completely kills your momentum. tells me our shot momentum is fixed and not relative" | Not started. Likely cause: `capShotDrift` (fixed caps) runs when the shot starts, mid-flight after an air catch. | Reproduce with a bug log or a scripted air catch, then decide with CJ how the cap should work in the air (principle 3), fix, `npm run check` and `sim:test`. |
 | **T31** `/test/` link (PR 285 merged) | CJ, 16 Dec: "that's a really length and shit way to test stuff." https://zexau.github.io/ZBall/test/ serves the `Animation` branch with a TEST BUILD label and the planted gait on. | Built and merged. The Pages workflow redeploys /test/ only on a push to `Animation` (plus a 30-minute schedule). | `Animation` must merge main once (done at 72c386a for #285; repeat after any later main change that touches the workflow) so pushes redeploy it. |
 | **T33** Menus rebuilt (PR 287; T32 stocktake PR 286, both merged) | CJ, 16 Dec: "the menu pass was essentially not even done ... no, do EVERY menu ... I'll let you spec it." | Merged. **CJ has not QA'd them yet.** QA list: `docs/handoff-assets/menu-rebuild/QA-list.md` (13 findings, all fixed; screenshots lived in the old project's shared folder and are not kept; regenerate with the menu screenshot tools in `tools/`). | CJ plays every menu; each miss goes on the QA list as a new row and is fixed one at a time. Later UX pass wanted by CJ (T12): setting rows at full menu width look bad; no spec yet, ask him for specifics first. |
@@ -733,6 +734,27 @@ Changes: -
 Results: -
 CJ's game: every menu looks and behaves like one set of screens.
 
+
+## T36: Realistic movement (momentum, hard stops, plant steps); arcade movement kept as an option
+Label: Blocking (for the turn animations in T30)        Status: step 0 in progress        Issue: #298        Opened: 16 Dec 2026
+Why: CJ, 16 Dec, asking for turn animations: "this one might have big big gameplay implications ... that is the end goal. the currently
+super smooth arcadey feel is to be kept in the code, but only for a specific goofy game mode if i end up keeping it in. the actual game
+needs to follow realism, with hard stops and as a result, slightly delayed input feel, like 2K". Today the game reaches full speed in
+about 0.1 s, reverses at about 3 g and can snap facing about 96 deg in a frame, which no body can do, so the animation has to cover for it.
+Spec: a Movement setting, Realistic (the default) or Arcade (today's values, unchanged). Realistic: the stick sets where the player wants
+to go; the body gets there through its feet: acceleration and braking within sourced human limits, a plant step for a stop or a sharp
+change of direction whose length depends on speed, angle and ratings (speed, quickness, strength), facing turning at a body's rate.
+Every value a slider (principle 7). No canned turn animations: the plant is game state, and the animation draws it (T30).
+Steps: 0 research with sources and a proposed model (`docs/research/movement-realism.md`) for CJ to approve; 1 braking and plants;
+2 the turn animations from that state (T30); 3 starts and turning; 4 bots, passes, dunk window, shot drift, sims and online in line.
+Pass lines (draft, revised after step 0):
+1. With Arcade selected, a headless sim and `npm run check` match the current baseline exactly.
+2. Realistic: starts, stops and cuts measured in a scripted run fall inside the sourced ranges for the build's ratings (numbers in the doc).
+3. Every new feel value has a slider with a plain-language tooltip; the guest gets the plant state in the snapshot (`check:snapshot`).
+4. `npm run check`, `npm run sim:test`, `npm run check:online` pass; bot and shooting numbers reported before and after.
+Changes: -
+Results: -
+CJ's game: hard stops and cuts that cost a beat, decided by your stick and your ratings, with the body showing the plant.
 
 ## T35: Catching in the air then shooting kills your momentum
 Label: Backlog (gameplay)        Status: draft        Issue: #292        Opened: 16 Dec 2026
