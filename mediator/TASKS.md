@@ -190,7 +190,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 23:19 | From M13's check: the drawn height of a 2.20 m player swings with the role (top 1.70 m defending, up to 1.89 m attacking); a defensive crouch may be the "shrinking" CJ saw | Waiting on CJ's bug log |
 | 16 Dec, 23:19 | `npm run check:online` does not repeat in the Agent's workspace (fails on different steps with and without a change) | Not yet a task; a check that does not repeat cannot judge a pass |
 | 17 Dec, 00:47 | `tools/mocap/shot-live.js` no longer starts reliably inside `npm run check` (fails on `main` too; passed 16 Dec 23:10) | Not yet a task; with `check:online`, the second check that does not repeat |
-| 17 Dec, 00:47 | Bot dunk choice: two misses (M7, M9); the remainder is about 0.8% of dunk choices where the body changes in the one physics step between the bot's input and the press, the same exposure a person's R2 has | Waiting on CJ (A12): close it, or outside review |
+| 17 Dec, 00:47 | Bot dunk choice: two misses (M7, M9); the remainder is about 0.8% of dunk choices where the body changes in the one physics step between the bot's input and the press, the same exposure a person's R2 has | Closed by CJ, 17 Dec 01:25 ("Happy to close it"): parity with a person |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -285,6 +285,37 @@ Pass lines:
 4. No change to the sandbox page apart from listed read hooks; the nine tests byte-identical.
 Reading rule: deterministic. Stop condition: if no logged state differs between the two stretches, say so and list what else could.
 Expected in CJ's game: nothing changes; CJ gets the cause in a sentence, and the fix is the next task.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M20: The headless sim gives each side its own build (no mirror by default)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one default, the regression and sim baselines, the M8 tool, a re-run list)        For: the Agent project's second chat
+Why: CJ, 16 Dec: "they were constantly growing/shrinking ... when i lost the ball i would shrink to a default build"; `CLAUDE.md`: "each
+player keeps their own body and colour all game". M8 cause 1 (archive): the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45, 84ec2ae,
+PR 46) makes both sides attack with the home build in every headless rules game since 14 Dec, so the sim stats, rating prices, bot
+tendencies and M4's end-height games were measured with swapped bodies (list in `docs/rules.md`, "Body per player, M8").
+Spec: the sim's default opponent build becomes the game's own default opponent (as the browser game sets it), so each side keeps its own
+build; `mirror` stays available as an explicit setting for the even bot-against-bot tests that want it (`src/rules.js` 40 says why it
+exists). Every tool that relied on the mirror on purpose says so and passes `oppBuild: 'mirror'` itself; the rest take the new default.
+Must not change: the browser game; `src/`; any tool's result where both sides already had the same build.
+Switch: the setting itself (`oppBuild`); the browser regression is untouched. The headless baselines that change are updated in this task,
+with the diff explained.
+Pass lines:
+1. `node tools/body-per-possession.js` (sim, 1v1 and `--two`, you 1.70 m against 2.20 m) with no `--set`: every player "(one size)" in
+   `bodySize`.
+2. `grep` lists every caller of `Sim.create` or `runMatch` in `tools/` and `sim/`, each marked: takes the new default, or passes `mirror`
+   on purpose (with the reason).
+3. `node tools/regression.js`: browser "same as baseline"; the headless part either the same or updated with the changed lines explained
+   (which possessions, why); `npm run sim:test` passes (its expectations updated only where the swap explains them, each listed).
+4. A list, in `docs/rules.md`'s M8 section, of the measurements to re-run, with which are now stale.
+5. Files: `sim/sim.js`, the tools that need `mirror` on purpose, `tools/baseline.txt` and sim test expectations if changed, `docs/rules.md`,
+   `mediator/TASKS.md` (Results). Nothing in `src/`.
+Reading rule: deterministic. Stop condition: if `sim:test` depends on the mirror in a way that cannot be told apart from a real fault, stop
+and list the tests.
+Expected in CJ's game: nothing changes in the game. Stats from the headless sim (the dashboard's sim games, any rating or bot tuning re-run
+after this) come from players with their own bodies.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
