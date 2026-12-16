@@ -312,7 +312,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M23: `docs/ai-architecture.md`: no archetype presets for players; a section for build testing and tournaments (docs only)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (docs only)        Size: 30 minutes        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main (docs only)        Size: 30 minutes        For: the Agent project's second chat
 Why: CJ, 17 Dec: "archetypes was a passing mention from a chat that made its way into a decision log no doubt, cause i didnt ask for it";
 16 Dec (game-mode research Q4): no presets, tendencies per player, no set roles once the ranked ladder exists. Decisions Part B (corrected
 17 Dec). `docs/ai-architecture.md` section 6 still plans the bots around archetype presets with ranges.
@@ -332,7 +332,39 @@ Pass lines:
    carries every point of Decisions Part B's section of that name.
 3. `git diff` touches `docs/ai-architecture.md` and `mediator/TASKS.md` only.
 Expected in CJ's game: nothing changes.
-Results (Agent): -
+Results (Agent, 17 Dec, second Agent chat):
+**Commits.** `542f3bc` (branch `m23-no-archetype-presets`), merged by PR 347 as `7a0a1bb`. **Pass 3:** the merge touches
+`docs/ai-architecture.md` only (1 file); plus this `mediator/TASKS.md` commit. No code, no other doc; `docs/research/gamemodes/` untouched.
+**What changed in `docs/ai-architecture.md`:**
+- Section 5: the paragraph "An archetype is a preset of tendencies with a range around each one ... Each bot is an archetype plus its own
+  variation" is replaced: tendencies are each player's own, measured from that player alone; no archetype or role presets; no set roles
+  once the ranked ladder exists; labels describe what a player turns out to do, never a box; archetypes may act as influences where
+  applicable (optional, adjustable, not everywhere, never set in stone); their main use is test builds (section 7). Cites Decisions Part B
+  and `docs/research/gamemodes/player-model-decisions.md` sections 1 and 2, with CJ's 16 and 17 Dec words.
+- Section 6, "What limits it": "three ways" becomes two (ratings, IQ); item 3 "Archetypes are soft bounds" (centre, spread, fitness cost,
+  the report flagging bots outside their archetype) is removed and replaced by "no archetype bound", with the note that it was never CJ's
+  and was removed on 17 Dec.
+- Section 6, "How": step 1 starts from the player's own measured tendencies (a brand-new player's start is still to define, an archetype
+  may be one optional influence there); step 3's opponent pool is past champions and fixed **test builds** (was "fixed archetypes"); the
+  "Keeps personality" bullet no longer rests on archetype bounds.
+- **New section 7, "Build testing, tournaments and randomised builds"**, with every point of Decisions Part B's section of that name:
+  archetypes as test instruments, not player presets (strongest builds, where the game breaks); reading as diagnosis (passing builds very
+  low: teamwork problem; three-point builds very high: defence or shooting-rate problem); training data wanted; tournaments for the best
+  archetypes, combinations and team compositions; randomised build tests once the game is stable (builds, and combinations of stats or
+  tendencies). Plans only. "Order of work" is now section 8 (nothing outside the file refers to the old number: `grep` of `docs/`,
+  `CLAUDE.md`, `README.md`, `mediator/TASKS.md`).
+- "Decided": the 13 Dec line loses the clause "archetypes are soft bounds that cost fitness" (note: removed 17 Dec, never CJ's); a line for
+  "No archetype or role presets for players" with both sources.
+**Pass 1.** `grep -n -i "archetype" docs/ai-architecture.md`, every line:
+225, 229 (section 5): the rule itself (no presets) and archetypes as optional influences where applicable, never set in stone;
+262, 263, 265 (section 6): "no archetype bound", the note that soft bounds were removed, and an influence as optional and adjustable;
+274 (section 6, How): an archetype as one optional influence for a brand-new player's start;
+311, 319 (section 7): archetypes as test builds and tournaments of them;
+344, 345, 346 (Decided): the removed clause, and the no-presets decision.
+None makes archetypes fixed presets or labels for players. Left as it was: line 42 "Team context (role in the play, matchup)", a player's
+part in a called play, not a role preset.
+**Pass 2.** Section 5 and Decided cite `docs/DECISIONS.md` Part B and `docs/research/gamemodes/player-model-decisions.md` sections 1 and 2;
+section 7 cites Decisions Part B's section of the same name.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
