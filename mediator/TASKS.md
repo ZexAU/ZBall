@@ -166,6 +166,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 20:45 | Found by the Agent in M2: Pages runs started by a push to `Animation` fail (since at least cf92192), so /test/ updates only when a run on `main` is dispatched | Not yet a task; small. The Agent dispatches a run on `main` after each `Animation` push meanwhile |
 | 16 Dec, 20:51 | Sandbox with his pad (M2): "straight line mimicking the sandbox functions perfectly as it did. the second you try and run in a circle, it gets comical" | Measured by the Mediator from CJ's recording (16 s, jog, 180, sprint, then circles; replayed in the sandbox at 51b7f3a): on the circle the stick stays 50 to 100 deg ahead of the run, so `cutTick` (over 30 deg at over 1.1 m/s) fires a full brake-penultimate-plant cut about every 1.75 s; speed swings 7.1, 3.4, 5.3, 2.0, 4.7, 2.5 m/s; no steady curve is ever run. With falls on, he falls at 12.1 s ("balance point landed 9 cm outside the new foot"), a slip at 12.7 s (1.3 body weights of sideways grip needed) and again at 13.7 s; hip extension asked 15 to 18 deg past its limit at 10.0, 11.7 and 13.6 s |
 | 16 Dec, 20:53 | "he also falls back under his own weight, i raised it as an issue that his legs sit in front of the centre of gravity" | Measured: the sandbox's balance point is its movement root (`PH.com` equals `C.pos`), and against it the planted feet sit 19 to 31 cm behind while running (median) and level when standing, as a runner's should. No number tracks the drawn body's own centre of mass, so what CJ sees (mass behind the legs) is not measured anywhere yet |
+| 16 Dec, 21:00 | Agent's proposal in M3: one range for wingspan and the defender's height too (they still use their own ranges) | Not yet a task; small; after M4 shows what breaks at the ends |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -258,120 +259,6 @@ Expected in CJ's game: in the sandbox (/test/sandbox/), sweeping the stick round
 bend, slowing only as much as the bend needs; flicking the stick still plants and cuts, and a reversal still does the 180. No
 stutter-cuts, no falls on a circle.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M3: Rating ceilings you can move, and one height range of 1.50 to 2.40 m
-Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1 hour        For: the Agent project's second chat (runs beside M2; no shared files)
-Why: CJ, 16 Dec: "we have our values which are acting as approximates and we can shape them to how it makes sense in a video game.
-we can extrapolate down if the player wants to be tiny ... i dont think anything in the data prevents us from just moving the
-slider"; "sounds like a simple task for a secondary agent". Decisions Part B (thin real-world values are approximations shaped for
-game feel). Range 1.50 to 2.40 m: the Mediator's call, CJ can change it in a word.
-Spec:
-1. **One height range.** Today it is set in three places that disagree: `src/gallery.js` 56 (1.70 to 2.30), `src/menu.js` 125 and
-   `src/panel.js` 38 (1.60 to 2.35). Make it one pair of values in `src/tuning.js` (min 1.50, max 2.40 m) that all three read.
-2. **Ceiling sliders.** For each capped rating (`RATINGS` with `capped`, `src/ratings.js`; `ratingCeiling` at 71), a scale in
-   `src/tuning.js`, default 1, that multiplies how far that rating's ceiling sits above or below 99 (or an equivalent that keeps
-   99 reachable by the best-suited body at scale 1: say which under Results), shown in the tuning panel's player folder with a
-   plain tooltip. Host only (guest lockout, `CLAUDE.md`). The formulas in `src/limits.js` are not changed.
-Must not change: any default build, any rating at the default scales, `tools/gen-limits.js` and `data/reference/`.
-Switch: the sliders at their default (1) are the switch; the regression run at defaults equals the baseline exactly.
-Pass lines:
-1. `node tools/regression.js` at defaults equals the baseline exactly (output under Results).
-2. `npm run check` passes, including `check:menu` and `check:limits`.
-3. `grep` for the old range values in `src/gallery.js`, `src/menu.js` and `src/panel.js` finds none; all three read the tuning
-   values (file and line under Results).
-4. With the height set to 1.50 m and to 2.40 m from each of the three places, the build saves and `ratingCeiling` returns a
-   number from 0 to 99 for every capped rating (a table under Results; any NaN, negative or above 99 is a fail).
-5. Each ceiling slider at 0.5, 1 and 1.5 moves its rating's ceiling the way its tooltip says, at 1.75 m and 2.10 m (table).
-6. Files changed: `src/tuning.js`, `src/ratings.js`, `src/gallery.js`, `src/menu.js`, `src/panel.js` (and `README.md` or a spec only
-   if they state the range), `mediator/TASKS.md` (Results).
-Reading rule: no noise (the regression is exact). Stop condition: if a single scale cannot move a ceiling without breaking "99 is
-reachable by the best-suited body" (Decisions Part B), stop and describe the choice under Results.
-Expected in CJ's game: player heights from 1.50 m to 2.40 m everywhere he edits a build; in the tuning panel's player folder, one
-slider per capped rating that raises or lowers how high that rating can go at a height. Nothing else changes until he moves them.
-What a 1.50 m or 2.40 m body then does in play is M4's question, not this task's.
-Results (Agent, 16 Dec, second Agent chat):
-**Commits.** `37f6dc2` (the change, branch `m3-height-range`), merged to `main` by PR 308 as `31761ec`. Status set In progress in `4b4cae1`.
-**Files changed** (against Pass line 6): `src/tuning.js`, `src/ratings.js`, `src/gallery.js`, `src/menu.js`, `src/panel.js` as listed.
-Also, outside the list, each for a stated reason: `tools/baseline.txt` (the settings line only, see Pass 1); `src/bugroots.js`
-(regenerated by `npm run gen:bugroots`, required by `CLAUDE.md` for the two new top-level names, `CEIL_SCALE` and
-`ratingCeilingData`; `npm run check` fails without it); `docs/physical-limits.md` 92 to 97 (it said the sliders' ends match the
-data, no longer true); `docs/STATE.md` ("Now", the switch register row). `README.md` and the menu specs do not state the range:
-no change. `src/limits.js`, `tools/gen-limits.js`, `data/reference/` untouched.
-**What was built.**
-- Range: `heightMin: 1.50`, `heightMax: 2.40` in `DEFAULTS` (`src/tuning.js` 165 to 166). Read by `src/gallery.js` 56
-  (`Math.max(P.heightMin, Math.min(P.heightMax, ...))`), `src/menu.js` 125 (`num: [P.heightMin, P.heightMax, 0.01]`),
-  `src/panel.js` 38 (`add(fP, 'plHeight', P.heightMin, P.heightMax, ...)`).
-- Ceilings: the "equivalent" form, stated as asked. `ratingCeilingData(id, h)` (`src/ratings.js` 74) is the old formula,
-  unchanged; `ratingCeiling` (81) returns `min(99, data)` exactly at scale 1, otherwise `max(0, 99 - k x (99 - min(99, data)))`:
-  the scale multiplies the gap between 99 and the ceiling. So 1 = the data, 0 = no height limit (99 at every height), 2 = twice
-  as far below 99. A height whose data ceiling is 99 or more keeps 99 at any scale, so 99 stays reachable by the best-suited body
-  (table below); the stop condition did not trigger. Sliders `ceilScaleSpeed/Quick/Vertical/Strength` (`src/tuning.js` 170),
-  0 to 2 step 0.05, in the tuning panel's Player folder as "Height limit: Speed" (and Quickness, Vertical, Strength), with a
-  plain tooltip (`src/panel.js` 42 to 43). Moving one brings a rating over its new ceiling down to it (`ratingsClampToBody`, as a
-  height change already does) and logs it ("TUNE Ceilings moved: Strength 67 to 35").
-- Host only: the whole tuning panel is hidden for a guest (`src/net.js` 69, `gui.hide()`), so the sliders are too.
-**Pass 1 (regression).** Before the change, on `4b4cae1`: `node tools/regression.js` "Browser: same as baseline", "Headless sim:
-same as baseline". After: "different from baseline", one line only, line 129, the `SYS Demo started. Tuning: {...}` dump of `P`,
-which now lists the six new keys. Proof: the new baseline with the substring
-`,"heightMin":1.5,"heightMax":2.4,"ceilScaleSpeed":1,"ceilScaleQuick":1,"ceilScaleVertical":1,"ceilScaleStrength":1` removed is
-byte-identical to the old baseline (`diff` empty, 2398 lines each; `diff` of old and new baselines: 2 lines, the one line out and in).
-Every position, score and log line is identical. **Not "exactly" as Pass 1 is written:** any new setting changes that dump line;
-I accepted the new baseline with `node tools/regression.js --update` so `npm run check` passes. Re-run: `node tools/regression.js`
-on `main` gives "same as baseline" in the browser and the headless sim (run again after merging the Mediator's newer `main`).
-**Pass 2.** `npm run check` exit 0 (4 min 56 s), including "Menu check passed" (with "My Player ceilings: speed 78 at 2.25 m,
-vertical 89 at 2.25 m, quick 70 at 2.25 m, strength 67 at 1.75 m"), "limits check passed (speed ceiling 99 at 1.90 m, 79 at 2.25 m;
-vertical 90 at 2.25 m; quickness 99 / 71; strength 93 at 1.90 m, 99 at 2.00 m, 67 at 1.75 m)" (the same numbers as before), pose,
-reference, snapshot (687 guest frames) and "bugroots.js is current".
-**Pass 3.** `grep -n "1\.70, Math.min(2\.30\|1\.6, 2\.35" src/gallery.js src/menu.js src/panel.js`: nothing. The reads are at the
-three lines named above. Left alone (not height of your build, not in the Spec): wingspan ranges (gallery 57: 1.70 to 2.50;
-menu 126, panel 39: 1.6 to 2.5) and the defender's own height slider `defHeight` (`src/panel.js` 324, 1.5 to 2.3).
-**Pass 4** (headless Chromium, the real code paths: gallery = the row handler `gpAdjust` + `gpSave` pressed 200 times each way;
-menu = `ratingRow('height').set(h)`; panel = the lil-gui Height slider `setValue` + finish; "saved" read back from localStorage):
-
-| Where | Height | Saved | Slider range | Ceiling speed / quick / vertical / strength |
-|---|---|---|---|---|
-| Gallery (My Player) | 1.50 | 1.5 | steps stop at 1.50 / 2.40 | 99 / 94.22 / 99 / 67.09 |
-| Gallery (My Player) | 2.40 | 2.4 | | 69.55 / 45.76 / 85.08 / 82.45 |
-| Game menu (Height row) | 1.50 | 1.5 | 1.5 to 2.4 | 99 / 94.22 / 99 / 67.09 |
-| Game menu (Height row) | 2.40 | 2.4 | | 69.55 / 45.76 / 85.08 / 82.45 |
-| Tuning panel (Height) | 1.50 | 1.5 | 1.5 to 2.4 | 99 / 94.22 / 99 / 67.09 |
-| Tuning panel (Height) | 2.40 | 2.4 | | 69.55 / 45.76 / 85.08 / 82.45 |
-
-No NaN, nothing negative or over 99. The page logs one "Failed to load resource: net::ERR_FAILED" at load; the same appears on
-`main` before M3 (the test page blocks outside requests), so it is not from this change. The script for this table is not in
-the repo (it lived in the session's scratch folder); say if it should become a `tools/` check.
-**Pass 5** (plain Node, the `limits-check.js` loader; ceiling at scale 0 / 0.5 / 1 / 1.5 / 2, other scales at 1):
-
-| Height | Rating | 0 | 0.5 | 1 | 1.5 | 2 |
-|---|---|---|---|---|---|---|
-| 1.75 | speed | 99 | 99 | 99 | 99 | 99 |
-| 1.75 | quick | 99 | 98.20 | 97.41 | 96.61 | 95.81 |
-| 1.75 | vertical | 99 | 99 | 99 | 99 | 99 |
-| 1.75 | strength | 99 | 83.05 | 67.09 | 51.14 | 35.18 |
-| 2.10 | speed | 99 | 93.87 | 88.73 | 83.60 | 78.46 |
-| 2.10 | quick | 99 | 97.34 | 95.67 | 94.01 | 92.34 |
-| 2.10 | vertical | 99 | 96.86 | 94.71 | 92.57 | 90.43 |
-| 2.10 | strength | 99 | 94.86 | 90.73 | 86.59 | 82.45 |
-
-As the tooltip says: below 1 raises the ceiling, 0 is 99, above 1 lowers it. Where the data ceiling is already 99 (speed and
-vertical at 1.75 m) no scale moves it: there is no gap to scale. 99 reachable at every scale, highest ceiling over 1.50 to 2.40 m
-by 0.01: speed 99 at 1.50 m, quick 99 at 1.80 m, vertical 99 at 1.50 m, strength 99 at 1.95 m, at 0, 0.5, 1, 1.5 and 2 alike.
-Re-run (from the repo root): `node -e "const fs=require('fs'),vm=require('vm');const s={console,localStorage:{getItem:()=>null,setItem(){}}};vm.createContext(s);for(const f of ['tuning','limits','ratings'])vm.runInContext(fs.readFileSync('src/'+f+'.js','utf8'),s);for(const h of [1.75,2.1])for(const [id,k] of [['speed','ceilScaleSpeed'],['quick','ceilScaleQuick'],['vertical','ceilScaleVertical'],['strength','ceilScaleStrength']])console.log(h,id,[0,0.5,1,1.5,2].map(v=>{s.P[k]=v;const c=vm.runInContext('ratingCeiling(\''+id+'\','+h+')',s);s.P[k]=1;return c.toFixed(2)}).join(' '))"`
-**Correction (Agent, same evening):** the re-run command above fails ("Cannot set properties of undefined": `P` is a `const` inside
-the sandbox, not a property of it). The working command, checked to print the table above exactly:
-`node -e "const fs=require('fs'),vm=require('vm');const s={console,localStorage:{getItem:()=>null,setItem(){}}};vm.createContext(s);for(const f of ['tuning','limits','ratings'])vm.runInContext(fs.readFileSync('src/'+f+'.js','utf8'),s);const r=c=>vm.runInContext(c,s);for(const h of [1.75,2.1])for(const [id,k] of [['speed','ceilScaleSpeed'],['quick','ceilScaleQuick'],['vertical','ceilScaleVertical'],['strength','ceilScaleStrength']])console.log(h,id,[0,0.5,1,1.5,2].map(v=>{r('P.'+k+'='+v);const c=r('ratingCeiling(\"'+id+'\",'+h+')');r('P.'+k+'=1');return c.toFixed(2)}).join(' '))"`
-Browser check of the sliders: four controllers in folder "Player", labels "Height limit: ...", range 0 to 2 step 0.05; at 1.75 m
-with strength 67, setting Strength's limit to 2 gave ceiling 35.18 and strength 35, saved; setting it to 0 gave ceiling 99 and
-strength could be set to 99.
-**Not done or not checked.** No live play at 1.50 or 2.40 m (M4's question): some data ceilings at the ends are extrapolations
-(at 1.50 m the speed and vertical data pass 99 and are held at 99; at 2.40 m quickness is 45.76). The test of "the build saves"
-covers localStorage, not a reload. No sims (`npm run sim:test`) were run: at default settings behaviour is byte-identical (Pass 1).
-The play link (claude.ai copy) is republished from this `main`; GitHub Pages deploys by itself.
-**Proposed follow-up (for the Mediator):** one range for wingspan and the defender's height too (above, Pass 3); and, if the
-Mediator wants Pass 4 re-runnable, a small `tools/` check for it.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
