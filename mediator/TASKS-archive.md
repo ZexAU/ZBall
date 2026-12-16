@@ -2312,3 +2312,185 @@ Seen in the check: the drawn height of the 2.20 m player varies with the role (d
 defensive crouch could be what CJ saw as shrinking. To confirm with his bug log.
 Outside review (after two misses): -
 CJ's game: -
+
+## M15: The plant loads the floor, so it can push as hard as a real plant (sandbox)
+Status: Not done        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the plant's vertical plan and push limit, then M14's sweep re-run)        For: the main Agent chat
+Why: CJ, 16 Dec: "i propose anything that changes direction uses that animation ... this should cover the worst issue where a turn but
+not quite 180 becomes a jumbled mess of legs"; "the actual game needs to follow realism, with hard stops"; "looking good is secondary as long
+as the movements flow from actual body parts". M14 (archive, Not done): the planned cut works on contact time, pelvis and response, but from
+90 deg at speed it cannot leave at the real exit speed, because the plant's push is a fixed share of body weight (`plantAcc`, 918) while the
+slip judge (1375 to 1376) correctly allows horizontal push up to mu x (g + vertical acceleration). Real plants load the floor: Brief 2,
+first braking step 3.97 body weights vertical with 1.84 horizontal; motion brief 9, jump stop 1.85 vertical with 1.26 backward, 90 and 180
+deg plants about 0.87 to 0.90 horizontal on average; plant knee to 1.1 to 1.2 rad and penultimate to 1.8 to 2.1 rad.
+Spec: in the sandbox only, inside the "Planted cuts" layer (M14).
+1. The planned cut gives the centre of mass a vertical plan through the penultimate step and the plant: it arrives falling into the plant
+   and drives up out of it, so the floor's push-back (g + vertical acceleration) rises; the plant's horizontal push is limited by mu times
+   that push-back, not by a share of body weight. Knee bends within the references above. Values as sliders with their source or [est.].
+2. With that limit, plan the entry speed, contact time and exit as M14 does, aiming at the references (contact 0.10 + 0.0023 x angle s;
+   exit share 100 / 72 to 77 / 55% at 45 / 90 / 180 deg).
+Must not change: the slip judge (`physCheck`, `PH.need`, mu) and every other judge; curves; straight running; anything with "Planted cuts" off.
+Switch: "Planted cuts" (sandbox layer), **on by default in the sandbox from now on**, finished or not, so CJ can test it (CJ, 16 Dec: "i mentioned it should default on for testing purposes"); off gives the page before M14 exactly. Turn it on in this task's first commit, and merge `main` into `Animation` in that commit so /test/ gets M13's `ownCapsule` on (rule 13).
+Pass lines (with `cut-check.py`, falls on, agility at the default):
+1. The sweep (45, 60, 90, 120, 135, 150, 180 deg at 3, 4.5 and 6 m/s): plant contact within 15% of 0.10 + 0.0023 x angle s; exit share
+   within 0.08 of the reference at that angle (interpolated between 45, 90 and 180); run after the launch within 5 deg; flick to first
+   visible brake 100 ms or less; catch lifts 0; falls 0; slips 0.
+2. In every sweep case, the peak vertical push at the plant is no more than 4.0 body weights (Brief 2's measured 3.97) and the peak
+   horizontal push no more than 1.9 (1.84 measured); the plant's knee bend stays within the references above (table under Results).
+3. CJ's two recordings: every cut planted; catches during cuts 0; falls and slips during cuts 0; M5's tool, cut phase: drawn centre
+   behind the rear heel no more often than with the layer off (both numbers).
+4. `git diff` shows no change to `physCheck` or any other judge (the Mediator reads it).
+5. With "Planted cuts" off: the nine tests, `stick-check.py`, `curve-check.py` and `cut-check.py` identical to the page before M14 (exact).
+6. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if the vertical loading needed at some angle and speed goes past line 2's
+limits, stop and show the table: then the references themselves disagree there, and the Mediator takes it to an outside review (rule 11).
+Expected in CJ's game: at /test/sandbox/ with Planted cuts on, a sharp turn at speed drops into the plant and drives up and out the new
+way at the real speed for that angle, without slipping or falling; a 60 deg turn pivots slightly, a 180 turns fully; the body reacts at once.
+Results (Agent, 17 Dec 2026, about 00:20): **built; most of line 1 passes, lines 2 and 3 do not; the layer stays off by default.**
+Stopped at the size (rule 8), not at the stop condition: the planned loading stayed inside line 2's limits everywhere.
+- **Files and commit.** `Animation` f519938: `tools/anim-sandbox/index.html` (inside "Planted cuts": the plant's vertical plan and
+  push limit, 6 new sliders; `pcPreTurn` default now 0, see below), `harness/cut-check.py` (peak pushes, knee bends, falls inside
+  cuts). `main` merged into `Animation` first (7d67437: M13's `ownCapsule` added to the baseline's settings line; regression
+  "same as baseline" in browser and sim). No change to `physCheck` or any judge: the diff touches `pcutPlan`, `sharpAcc`,
+  `sharpDrop`, the plant phase's stop time and the sliders only.
+- **What it does.** The plant's push-back follows a half sine over the planned contact (g at touchdown and toe-off, peak in the
+  middle); the horizontal push is 0.9 x that push-back (`pcMuEff`), so the slip judge's limit (1.0 x (g + vertical acceleration))
+  is kept with a margin. Peaks are planned at most 1.8 body weights horizontal (`pcHpk`, Brief 2: 1.84) and so 2.0 vertical. The
+  centre of mass falls into the plant (30% of the vertical speed change, over 0.12 s), is driven up out of it, and the rise is
+  caught at 4 m/s2 on the next step [est.]. While it drops in, the braking eases to what the floor carries. The plan sets the
+  entry speed from this larger push.
+- **Line 1, sweep (21 cases, layer on, falls on):** plant contact -1 to +2% everywhere. Visible brake 25 to 83 ms everywhere. Pelvis
+  at the plant within 0.01 rad of 0.45 x angle everywhere. Run after the launch 0.0 to 3.4 deg everywhere. Exit share within 0.08 in
+  19 of 21; **out at 90 deg from 6 m/s (0.607 against 0.745) and 120 deg from 6 m/s (0.595 against 0.680).** Falls 1 (90 at 6 m/s,
+  a bad step), slips 0. **Catch lifts 4** (one overstretch each at 180 at 3 m/s, 45 at 6, 60 at 6, 180 at 6).
+  Before (M14's final code, same sweep): exit out of range in 10 cases, falls 10, slips 2.
+- **Line 2:** the planned push (the centre-of-mass path) peaks at 1.80 body weights horizontal and about 2.0 vertical in every case.
+  **Measured on the drawn body (`PH.aF`, what the slip judge reads), horizontal peaks are 1.79 to 4.32** (vertical 1.59 to 2.37):
+  short spikes at the plant from the drawn body (no slip, because the judge needs 0.05 s over its limit). Not traced.
+  **Knees outside the references at speed:** plant knee up to 1.25 to 1.49 rad (references 1.1 to 1.2); penultimate up to 2.08 to
+  2.34 rad at 4.5 and 6 m/s (1.8 to 2.1).
+  | Case | Plant knee, rad | Penultimate knee, rad | Peak vertical (drawn) | Peak horizontal, planned / drawn |
+  |---|---|---|---|---|
+  | 45 at 3 / 4.5 / 6 | 0.31 / 0.47 / 0.49 | 1.84 / 2.22 / 2.28 | 1.79 / 2.00 / 1.97 | 1.55 / 1.80 / 1.80 ; 2.98 / 3.99 / 3.88 |
+  | 90 at 3 / 4.5 / 6 | 1.25 / 1.41 / 1.25 | 1.95 / 2.29 / 2.34 | 2.04 / 2.01 / 2.05 | 1.71 / 1.80 / 1.80 ; 3.47 / 3.95 / 4.08 |
+  | 135 at 3 / 4.5 / 6 | 1.37 / 1.43 / 1.39 | 1.97 / 2.30 / 2.32 | 1.93 / 1.97 / 2.05 | 1.52 / 1.80 / 1.80 ; 2.12 / 2.92 / 2.56 |
+  | 180 at 3 / 4.5 / 6 | 1.45 / 1.49 / 1.49 | 1.89 / 2.08 / 1.65 | 1.59 / 2.37 / 2.04 | 1.14 / 1.80 / 1.80 ; 1.93 / 2.20 / 4.32 |
+  (All 21 cases are in `cut-check.py`'s output.)
+- **Line 3, CJ's recordings (layer on, against off):** arc recording: 5 cuts, all planted (off: 6, all plain); catches in cuts 0
+  (off: 7); falls in cuts 2, both slips, at 6.08 and 9.35 s (off: 4). Stand-after-running: 1 cut (79 deg), planted; **8 catches**
+  in it (overstretch; off: 3); falls in cuts 0 (off: 2). **M5's tool, cut phase, drawn centre behind the rear heel: arc 22.7% on
+  against 15.1% off; stand-after-running 17.8% against 12.9%: more often, so not met.** (The planned cuts also last longer in
+  that phase: 9.36 s against 5.88 s on the arc.)
+- **The hip turn at the flick:** with `pcPreTurn` 0.3 (M14's) the braking step at 4.5 and 6 m/s fell as a "bad step" in 8 cases
+  (the facing turned before the velocity did); at 0 those falls are gone and the hip drop alone shows the brake within 100 ms.
+- **Line 5 (layer off, the default):** the nine tests identical to the page before M14 (`run.py`, same file as M14's check, md5
+  2f930c6a82037b7a4838d8a5cc6f8969); `curve-check.py` identical (60a948e37b1130f6de69dbe4942b6131); `cut-check.py` identical
+  between this page and the page before M14 (both e1b83d9c885bcd4d171365f384643ed2); `stick-check.py` exit 0 with the same
+  determinism block; every recording played on both pages: path difference 0. With the layer on, two runs of `cut-check.py` are
+  identical.
+- **Left to do (for a next task, the Mediator decides):** the drawn body's push spikes at the plant (line 2 as measured on the
+  drawn body); the knee depths at speed; the exit at 90 and 120 deg from 6 m/s; the 4 catches; the stand-after-running cut's 8
+  catches; the drawn centre behind the heel more often in cuts.
+- **What CJ should expect (for the Mediator to confirm):** nothing changes by default. With "Planted cuts" switched on at
+  /test/sandbox/, sharp turns at speed drop into the plant and drive out at close to the real speed for the angle; most of the
+  sweep runs without slips or falls, but some legs still stretch and some knees bend deeper than real.
+Verdict (Mediator, 16 Dec 2026): **Not done** (lines 2 and 3; the switch left off against the Spec and rule 13). The second miss on the
+planted cut (M14 was the first), so rule 11 applies: no third build; outside review.
+1. Mostly met, and confirmed: the Mediator ran `cut-check.py --only sweep` on f519938 with the layer switched on in a scratch copy: every
+   cut planted, falls 1 (90 deg at 6 m/s), slips 0, catches 4, first visible brake 25 to 83 ms, direction 0.0 to 3.4 deg, as reported.
+   Exit share out at 90 and 120 deg from 6 m/s (Agent's numbers, M14's definition).
+2. Not met: the drawn body's horizontal push peaks at 1.79 to 4.32 body weights against 1.9; plant knee to 1.49 rad and penultimate to
+   2.34 rad against 1.1 to 1.2 and 1.8 to 2.1.
+3. Not met: 8 catches in the stand-after-running cut; 2 falls (slips) in the arc recording; drawn centre behind the rear heel more often
+   in cuts (22.7% against 15.1%; 17.8% against 12.9%).
+4. Done: the diff touches `pcutPlan`, `sharpAcc`, `sharpDrop`, the plant's stop time and sliders; no judge.
+5. Accepted on the Agent's md5s (layer off identical everywhere).
+Switch: the Spec said turn "Planted cuts" on in the first commit (rule 13, CJ's "it should default on for testing purposes"); it was
+left off. To be turned on in the sandbox now (a one-line task, M16).
+Outside review (after two misses): brief written 16 Dec (the text below); CJ gives it to two fresh chats, one for, one against. Answers (16 Dec, 23:40): `mediator/evidence/review-planted-cut-FOR.md` and `mediator/evidence/review-planted-cut-AGAINST.md`. **Agreed by both:** the claim is not met; the drawn body and the plan diverge and must be measured frame by frame (drift, force-plate-filtered forces, grip ratio every frame without the 0.05 s grace, spikes against foot switches and reach limits); an impulse budget per step decides whether the 6 m/s exits are reachable from one plant (both estimate not); pass lines 1, 2, 5, 6 and 7 are wrongly defined (contact time is an input and the studies disagree by more than 15%; exit share should use the speed into the plant; forces must be filtered, with a per-frame grip ratio and lower limits; knee references per angle; catches split into adjustment and overstretch; COM behind the heel is normal in braking); knee depth: plan or fitting, measure; recording 2's 8 catches: trace the stick and the cut detector; the planner must know the legs (reach, footholds). **Disagreed:** whether planning the centre of mass first is the right structure (FOR: yes, it is a ground-force plan, add reach feedback; AGAINST: not as built, plan footholds and centre of mass together with feedback). Next: M17 (measure), then the pass lines are rewritten before any build.
+<details><summary>Blind brief as sent</summary>
+
+### Review brief: can this approach make a procedurally animated runner cut like a real one?
+
+You are reviewing a design question for a basketball game in development. You get only this document. Please read all of it before answering.
+
+**Your role** (the person who gave you this will tell you which): argue **FOR** the claim below, or argue **AGAINST** it. Argue your side as strongly as the evidence honestly allows, say where the evidence is weak for your own side, and end with: (1) the two or three things you would measure next to settle it, and (2) which of the test targets in section 4 you think are unrealistic or wrongly defined, and why.
+
+#### 1. The claim
+
+> A procedural planner that, for each sharp change of direction, plans the body's centre of mass through a braking phase, a penultimate step, a planted foot that loads the floor (the centre of mass drops into the plant and drives up out of it, so the floor pushes back harder and the foot can push sideways harder) and an exit, and then fits a drawn body to that plan (feet placed by a foot planner, legs by two-bone inverse kinematics, pelvis and trunk by springs), can reproduce real cutting mechanics at 45° to 180° and 3 to 6 m/s: contact time, exit speed, ground forces and knee angles, without the drawn body exceeding real forces, slipping, falling or overstretching its legs.
+
+#### 2. How the system works (facts, not opinions)
+
+- One figure, about 1.98 m tall, 98 kg. Physics step 120 Hz. Deterministic: the same input gives the same result to the last digit.
+- The **planner** owns the centre of mass: its position, velocity and planned vertical motion. A sharp turn is detected from a fast stick movement (more than 35° of stick direction within 33 ms); a slow, sweeping stick runs a curve instead.
+- The **drawn body** is fitted afterwards: a foot planner places and lifts feet (a foot is lifted early as a "catch" when the leg would overstretch or falls too far behind), two-bone inverse kinematics poses each leg, and damped springs move the pelvis, trunk and arms.
+- A separate **judge** runs on the drawn body every step and logs failures: a **slip** when the horizontal push needed is more than the shoe grip times the floor's push-back (horizontal acceleration / (g + vertical acceleration) > μ, μ = 1.0, for longer than 0.05 s), a **bad step** when the balance point lands outside the new foot, **joint limits**, and **tip-overs**. With "falls" on, a fatal failure ends in a ragdoll fall.
+- The plant's horizontal push is planned at 0.9 × μ × (the planned floor push-back), with the planned peak capped at 1.8 body weights horizontal (about 2.0 vertical).
+
+#### 3. Reference data used (sources as given by the research)
+
+| Quantity | Value | Source |
+|---|---|---|
+| Final plant contact time | about 0.10 + 0.0023 × angle(°) s: 0.20 s at 45°, 0.30 at 90°, 0.51 at 180° (an estimated fit) | Brief 2, from several studies |
+| Plant contact by angle (another study) | 0.15 / 0.18 / 0.21–0.23 / 0.30–0.33 s at 45 / 90 / 135 / 180°; run-up length had no effect | Falch 2020, soccer men (23) |
+| Penultimate braking step | from about 60°; 0.19 s at 90°, 0.38–0.46 s at 180°; knee to 1.8 rad at 90°, 2.0–2.1 rad at 180° | Dos'Santos, Jones (via research summaries) |
+| Plant knee | 1.1–1.2 rad | same |
+| Exit speed, share of approach speed | 100% at 45°, 72–77% at 90°, 55% at 180° | research summaries |
+| Approach speed used for the share | min(entry speed, 5.6 − 0.009 × angle) m/s (the game's estimate of the braking target, not measured) | sandbox design estimate |
+| Real 180° | arrives at 2.68 m/s, leaves at 2.2 m/s the other way, plant 0.51 s (about 1 g average horizontal) | Brief 2 |
+| Ground forces | first braking step peak 3.97 body weights vertical, 1.84 horizontal; jump stop 1.85 vertical, 1.26 backward; 90° and 180° plants average horizontal braking 0.87 and 0.90 body weights | Brief 2 (Harper 2022 review); Jones 2016 |
+| Pelvis turned toward the new direction by the plant | about 0.45 × the turn angle (a fit through 7°, 37°, 80°) | research summary |
+
+#### 4. Test targets set for the build ("pass lines")
+
+A sweep of 21 cases (45, 60, 90, 120, 135, 150, 180° at 3, 4.5, 6 m/s), each judged on:
+
+1. plant contact within 15% of 0.10 + 0.0023 × angle s;
+2. exit share within 0.08 of the reference (interpolated between 45, 90 and 180°), exit share = speed when the plant ends / min(entry, 5.6 − 0.009 × angle);
+3. direction after the launch within 5°;
+4. first visible brake within 100 ms of the stick flick;
+5. zero catch steps, zero falls, zero slips;
+6. peak vertical push at most 4.0 body weights and peak horizontal at most 1.9, **measured on the drawn body**; knee angles within the references;
+7. on two recordings of real play: no catches, falls or slips in cuts, and the drawn centre of mass behind the rear heel no more often than without the planner.
+
+#### 5. Results
+
+**First version (no floor loading; plant push a fixed 0.78 g):** contact within 2% everywhere; pelvis on target; visible brake 25–92 ms; but exit share out of range in 10 of 21 cases (0.24 to 0.57 where 0.55 to 0.745 was asked, from 90° at 4.5 and 6 m/s), 10 falls, 2 slips. Raising the plant push to 1.0 g or 1.2 g without loading the floor gave falls in 14 and 19 of 21 cases.
+
+**Second version (floor loading as in section 2):**
+
+| Measure | Result |
+|---|---|
+| Plant contact | −1% to +2% of target in all 21 |
+| Visible brake | 25 to 83 ms in all 21 |
+| Pelvis at the plant | within 0.01 rad of 0.45 × angle in all 21 |
+| Direction after launch | 0.0 to 3.4° off in all 21 |
+| Exit share | in range 19 of 21; out at 90° from 6 m/s (0.607 against 0.745) and 120° from 6 m/s (0.595 against 0.680) |
+| Falls / slips / catches | 1 / 0 / 4 (fall: 90° at 6 m/s, a bad step; catches: overstretch at 180° at 3 and 6 m/s, 45° and 60° at 6 m/s) |
+| Planned peak push | 1.80 body weights horizontal, about 2.0 vertical, everywhere |
+| **Drawn body's peak push** | horizontal **1.79 to 4.32** body weights (vertical 1.59 to 2.37): short spikes at the plant; no slip logged because they last under 0.05 s |
+| Knees at speed | plant knee up to 1.25–1.49 rad (reference 1.1–1.2); penultimate up to 2.08–2.34 rad (reference 1.8–2.1) |
+| Real-play recording 1 (sharp turns and an arc) | 5 cuts, all planned; catches 0; 2 falls (both slips) |
+| Real-play recording 2 (one 79° cut) | 8 catch steps in that cut (overstretch) |
+| Drawn centre of mass behind the rear heel in cuts | 22.7% with the planner against 15.1% without (recording 1); 17.8% against 12.9% (recording 2) |
+
+Per-case knee and force table (drawn body):
+
+| Case | Plant knee, rad | Penultimate knee, rad | Peak vertical | Peak horizontal, planned ; drawn |
+|---|---|---|---|---|
+| 45° at 3 / 4.5 / 6 m/s | 0.31 / 0.47 / 0.49 | 1.84 / 2.22 / 2.28 | 1.79 / 2.00 / 1.97 | 1.55 / 1.80 / 1.80 ; 2.98 / 3.99 / 3.88 |
+| 90° at 3 / 4.5 / 6 | 1.25 / 1.41 / 1.25 | 1.95 / 2.29 / 2.34 | 2.04 / 2.01 / 2.05 | 1.71 / 1.80 / 1.80 ; 3.47 / 3.95 / 4.08 |
+| 135° at 3 / 4.5 / 6 | 1.37 / 1.43 / 1.39 | 1.97 / 2.30 / 2.32 | 1.93 / 1.97 / 2.05 | 1.52 / 1.80 / 1.80 ; 2.12 / 2.92 / 2.56 |
+| 180° at 3 / 4.5 / 6 | 1.45 / 1.49 / 1.49 | 1.89 / 2.08 / 1.65 | 1.59 / 2.37 / 2.04 | 1.14 / 1.80 / 1.80 ; 1.93 / 2.20 / 4.32 |
+
+Also observed: turning the pelvis toward the new direction at the moment of the flick (before the velocity turns) caused "bad step" falls in 8 cases, so the early pelvis turn was set to zero; the hip drop alone shows the brake within 100 ms.
+
+#### 6. Concerns of the person who wrote this brief (not conclusions)
+
+- The planned push and the drawn body's push differ by up to 2.4×. Is the drawn body following the plan, or are two models running side by side?
+- Knees bend deeper than the references at speed. Is that a sign of the plan asking too much, or of the leg fitting?
+- The exit targets combine numbers from different studies, populations and approach speeds, and the approach speed in the exit share is a design estimate. Can they all be met together?
+- Is "plan the centre of mass, then fit a body" the right structure at all for the goal "movement must come from what the body parts actually do", or should the feet and forces drive the centre of mass?
+
+</details>
+CJ's game: -

@@ -181,7 +181,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 22:00 | M7 follow-ups (Agent): the bot asks the body again up to the press (decision-to-press gap: 2 of 605 dunk decisions laid up, and dunk decisions turning into jump shots); `pickPlan`'s rim plan asks the body too; fix the counting tool's away-row labels | Gap: M9. Others later |
 | 16 Dec, 22:08 | From M6: on tight circles (r 4 and 2 m) the drawn centre sits behind the feet a little more often and further than on a straight sprint (p10 -25 and -31 cm against -19); cause unknown; no real-world reference for forward-back balance on a curve | Next sandbox task, after CJ says how he wants it judged |
 | 16 Dec, 22:08 | From M6: with Curves on, the sandbox's Cuts test is worse (slips 2 to 3, worst joint 11 to 25 deg); the 90 deg stick-jump cut slips and falls (also before M6) | Not yet a task |
-| 16 Dec, 22:15 | Sandbox, CJ's pad: sharp turns short of 180 are a jumble of legs; "anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version" | M15 (M10 stopped on a Spec contradiction; M14 built, stopped on the plant's push) |
+| 16 Dec, 22:15 | Sandbox, CJ's pad: sharp turns short of 180 are a jumble of legs; "anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version" | Two misses (M14, M15); outside review answered 16 Dec 23:40; M17 measures what both reviewers agreed on; pass lines rewritten after it |
 | 16 Dec, 22:15 | Sandbox: "i then did a large arc where he stayed quite acceptable, but body leans way too much" (measured: planned lean median 21 deg, up to 36 deg at r 1 m and 2.7 m/s, which is tan(lean) = v^2/(g r); trunk roll median 17 deg) | Paused by CJ, 16 Dec 22:19: "let's pause the lean concern until we get everything else smooth". Open question for then: the amount (less grip, wider or slower arcs) or the way he leans (stiff pole, head tilted) |
 | 16 Dec, 22:15 | Sandbox: "he also still sits futher back than his feet although only after running around for a time" (measured: standing root 5.3 cm behind the ankles after running, 0.0 at the start) | M11 (diagnosis) |
 | 16 Dec, 22:20 | M8 causes still without a task: (1) the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45) makes both sides attack with the home build in every headless measurement since 14 Dec; (3) starting a game from the background game can save your build into the away kit (`src/menuplay.js` 92, `src/players.js` 215). The skewed measurements need re-running | After M12 and M9 |
@@ -196,92 +196,78 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M15: The plant loads the floor, so it can push as hard as a real plant (sandbox)
-Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the plant's vertical plan and push limit, then M14's sweep re-run)        For: the main Agent chat
-Why: CJ, 16 Dec: "i propose anything that changes direction uses that animation ... this should cover the worst issue where a turn but
-not quite 180 becomes a jumbled mess of legs"; "the actual game needs to follow realism, with hard stops"; "looking good is secondary as long
-as the movements flow from actual body parts". M14 (archive, Not done): the planned cut works on contact time, pelvis and response, but from
-90 deg at speed it cannot leave at the real exit speed, because the plant's push is a fixed share of body weight (`plantAcc`, 918) while the
-slip judge (1375 to 1376) correctly allows horizontal push up to mu x (g + vertical acceleration). Real plants load the floor: Brief 2,
-first braking step 3.97 body weights vertical with 1.84 horizontal; motion brief 9, jump stop 1.85 vertical with 1.26 backward, 90 and 180
-deg plants about 0.87 to 0.90 horizontal on average; plant knee to 1.1 to 1.2 rad and penultimate to 1.8 to 2.1 rad.
-Spec: in the sandbox only, inside the "Planted cuts" layer (M14).
-1. The planned cut gives the centre of mass a vertical plan through the penultimate step and the plant: it arrives falling into the plant
-   and drives up out of it, so the floor's push-back (g + vertical acceleration) rises; the plant's horizontal push is limited by mu times
-   that push-back, not by a share of body weight. Knee bends within the references above. Values as sliders with their source or [est.].
-2. With that limit, plan the entry speed, contact time and exit as M14 does, aiming at the references (contact 0.10 + 0.0023 x angle s;
-   exit share 100 / 72 to 77 / 55% at 45 / 90 / 180 deg).
-Must not change: the slip judge (`physCheck`, `PH.need`, mu) and every other judge; curves; straight running; anything with "Planted cuts" off.
-Switch: "Planted cuts" (sandbox layer), **on by default in the sandbox from now on**, finished or not, so CJ can test it (CJ, 16 Dec: "i mentioned it should default on for testing purposes"); off gives the page before M14 exactly. Turn it on in this task's first commit, and merge `main` into `Animation` in that commit so /test/ gets M13's `ownCapsule` on (rule 13).
-Pass lines (with `cut-check.py`, falls on, agility at the default):
-1. The sweep (45, 60, 90, 120, 135, 150, 180 deg at 3, 4.5 and 6 m/s): plant contact within 15% of 0.10 + 0.0023 x angle s; exit share
-   within 0.08 of the reference at that angle (interpolated between 45, 90 and 180); run after the launch within 5 deg; flick to first
-   visible brake 100 ms or less; catch lifts 0; falls 0; slips 0.
-2. In every sweep case, the peak vertical push at the plant is no more than 4.0 body weights (Brief 2's measured 3.97) and the peak
-   horizontal push no more than 1.9 (1.84 measured); the plant's knee bend stays within the references above (table under Results).
-3. CJ's two recordings: every cut planted; catches during cuts 0; falls and slips during cuts 0; M5's tool, cut phase: drawn centre
-   behind the rear heel no more often than with the layer off (both numbers).
-4. `git diff` shows no change to `physCheck` or any other judge (the Mediator reads it).
-5. With "Planted cuts" off: the nine tests, `stick-check.py`, `curve-check.py` and `cut-check.py` identical to the page before M14 (exact).
-6. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
-Reading rule: deterministic (exact repeats). Stop condition: if the vertical loading needed at some angle and speed goes past line 2's
-limits, stop and show the table: then the references themselves disagree there, and the Mediator takes it to an outside review (rule 11).
-Expected in CJ's game: at /test/sandbox/ with Planted cuts on, a sharp turn at speed drops into the plant and drives up and out the new
-way at the real speed for that angle, without slipping or falling; a 60 deg turn pivots slightly, a 180 turns fully; the body reacts at once.
-Results (Agent, 17 Dec 2026, about 00:20): **built; most of line 1 passes, lines 2 and 3 do not; the layer stays off by default.**
-Stopped at the size (rule 8), not at the stop condition: the planned loading stayed inside line 2's limits everywhere.
-- **Files and commit.** `Animation` f519938: `tools/anim-sandbox/index.html` (inside "Planted cuts": the plant's vertical plan and
-  push limit, 6 new sliders; `pcPreTurn` default now 0, see below), `harness/cut-check.py` (peak pushes, knee bends, falls inside
-  cuts). `main` merged into `Animation` first (7d67437: M13's `ownCapsule` added to the baseline's settings line; regression
-  "same as baseline" in browser and sim). No change to `physCheck` or any judge: the diff touches `pcutPlan`, `sharpAcc`,
-  `sharpDrop`, the plant phase's stop time and the sliders only.
-- **What it does.** The plant's push-back follows a half sine over the planned contact (g at touchdown and toe-off, peak in the
-  middle); the horizontal push is 0.9 x that push-back (`pcMuEff`), so the slip judge's limit (1.0 x (g + vertical acceleration))
-  is kept with a margin. Peaks are planned at most 1.8 body weights horizontal (`pcHpk`, Brief 2: 1.84) and so 2.0 vertical. The
-  centre of mass falls into the plant (30% of the vertical speed change, over 0.12 s), is driven up out of it, and the rise is
-  caught at 4 m/s2 on the next step [est.]. While it drops in, the braking eases to what the floor carries. The plan sets the
-  entry speed from this larger push.
-- **Line 1, sweep (21 cases, layer on, falls on):** plant contact -1 to +2% everywhere. Visible brake 25 to 83 ms everywhere. Pelvis
-  at the plant within 0.01 rad of 0.45 x angle everywhere. Run after the launch 0.0 to 3.4 deg everywhere. Exit share within 0.08 in
-  19 of 21; **out at 90 deg from 6 m/s (0.607 against 0.745) and 120 deg from 6 m/s (0.595 against 0.680).** Falls 1 (90 at 6 m/s,
-  a bad step), slips 0. **Catch lifts 4** (one overstretch each at 180 at 3 m/s, 45 at 6, 60 at 6, 180 at 6).
-  Before (M14's final code, same sweep): exit out of range in 10 cases, falls 10, slips 2.
-- **Line 2:** the planned push (the centre-of-mass path) peaks at 1.80 body weights horizontal and about 2.0 vertical in every case.
-  **Measured on the drawn body (`PH.aF`, what the slip judge reads), horizontal peaks are 1.79 to 4.32** (vertical 1.59 to 2.37):
-  short spikes at the plant from the drawn body (no slip, because the judge needs 0.05 s over its limit). Not traced.
-  **Knees outside the references at speed:** plant knee up to 1.25 to 1.49 rad (references 1.1 to 1.2); penultimate up to 2.08 to
-  2.34 rad at 4.5 and 6 m/s (1.8 to 2.1).
-  | Case | Plant knee, rad | Penultimate knee, rad | Peak vertical (drawn) | Peak horizontal, planned / drawn |
-  |---|---|---|---|---|
-  | 45 at 3 / 4.5 / 6 | 0.31 / 0.47 / 0.49 | 1.84 / 2.22 / 2.28 | 1.79 / 2.00 / 1.97 | 1.55 / 1.80 / 1.80 ; 2.98 / 3.99 / 3.88 |
-  | 90 at 3 / 4.5 / 6 | 1.25 / 1.41 / 1.25 | 1.95 / 2.29 / 2.34 | 2.04 / 2.01 / 2.05 | 1.71 / 1.80 / 1.80 ; 3.47 / 3.95 / 4.08 |
-  | 135 at 3 / 4.5 / 6 | 1.37 / 1.43 / 1.39 | 1.97 / 2.30 / 2.32 | 1.93 / 1.97 / 2.05 | 1.52 / 1.80 / 1.80 ; 2.12 / 2.92 / 2.56 |
-  | 180 at 3 / 4.5 / 6 | 1.45 / 1.49 / 1.49 | 1.89 / 2.08 / 1.65 | 1.59 / 2.37 / 2.04 | 1.14 / 1.80 / 1.80 ; 1.93 / 2.20 / 4.32 |
-  (All 21 cases are in `cut-check.py`'s output.)
-- **Line 3, CJ's recordings (layer on, against off):** arc recording: 5 cuts, all planted (off: 6, all plain); catches in cuts 0
-  (off: 7); falls in cuts 2, both slips, at 6.08 and 9.35 s (off: 4). Stand-after-running: 1 cut (79 deg), planted; **8 catches**
-  in it (overstretch; off: 3); falls in cuts 0 (off: 2). **M5's tool, cut phase, drawn centre behind the rear heel: arc 22.7% on
-  against 15.1% off; stand-after-running 17.8% against 12.9%: more often, so not met.** (The planned cuts also last longer in
-  that phase: 9.36 s against 5.88 s on the arc.)
-- **The hip turn at the flick:** with `pcPreTurn` 0.3 (M14's) the braking step at 4.5 and 6 m/s fell as a "bad step" in 8 cases
-  (the facing turned before the velocity did); at 0 those falls are gone and the hip drop alone shows the brake within 100 ms.
-- **Line 5 (layer off, the default):** the nine tests identical to the page before M14 (`run.py`, same file as M14's check, md5
-  2f930c6a82037b7a4838d8a5cc6f8969); `curve-check.py` identical (60a948e37b1130f6de69dbe4942b6131); `cut-check.py` identical
-  between this page and the page before M14 (both e1b83d9c885bcd4d171365f384643ed2); `stick-check.py` exit 0 with the same
-  determinism block; every recording played on both pages: path difference 0. With the layer on, two runs of `cut-check.py` are
-  identical.
-- **Left to do (for a next task, the Mediator decides):** the drawn body's push spikes at the plant (line 2 as measured on the
-  drawn body); the knee depths at speed; the exit at 90 and 120 deg from 6 m/s; the 4 catches; the stand-after-running cut's 8
-  catches; the drawn centre behind the heel more often in cuts.
-- **What CJ should expect (for the Mediator to confirm):** nothing changes by default. With "Planted cuts" switched on at
-  /test/sandbox/, sharp turns at speed drop into the plant and drive out at close to the real speed for the angle; most of the
-  sweep runs without slips or falls, but some legs still stretch and some knees bend deeper than real.
+## M16: "Planted cuts" on by default in the sandbox (rule 13)
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 15 minutes        For: the main Agent chat
+Why: CJ, 16 Dec: "why is it default off? i mentioned it should default on for testing purposes". Rule 13. M15 left `LY.pcuts` false
+(`tools/anim-sandbox/index.html` 147).
+Spec: set `pcuts` on by default in the sandbox; nothing else. The sandbox's own tests and checks will change with it on: that is expected.
+Switch: the layer itself (off still gives the page before M14).
+Pass lines:
+1. `git diff` is the one default (and its comment).
+2. https://zexau.github.io/ZBall/test/sandbox/ serves it with "Planted cuts" ticked (the Mediator opens it).
+3. With the layer unticked, `cut-check.py --off pcuts` is identical to M15's off run (md5 e1b83d9c...).
+Expected in CJ's game: /test/sandbox/ opens with Planted cuts on: sharp turns plant and drive out (M15's state, not finished).
+Results (Agent, 17 Dec 2026):
+- **Commit.** `Animation` 0cc8a29: `tools/anim-sandbox/index.html`, one line (147): `pcuts:false` to `pcuts:true` and its comment
+  ("on by default in the sandbox for testing (M16)"). `git diff f519938 0cc8a29 -- tools/anim-sandbox src` is that line only (the rest of that range is `main`'s docs, merged in at bf472c3). Pages dispatched on `main`
+  (run 49804922216, success).
+- **Line 2.** Opened https://zexau.github.io/ZBall/test/sandbox/ in the built-in browser after the deploy: `SB.LY.pcuts` true, the
+  "Planted cuts" box ticked, the new comment in the page.
+- **Line 3, with a correction to M15's Results.** `cut-check.py --off pcuts` on 0cc8a29 is identical, apart from the output's own
+  `"off"` field, to `cut-check.py` on M15's page f519938 (where the layer was off by default) run with the same tool: both runs
+  give the same output in every field. Its md5 is 511b8206d3de29f0bb9d9d896046a95e, not M15's e1b83d9c...: the `"off"` field differs
+  (`["pcuts"]` against `[]`). **Correction to M15's Results:** e1b83d9c... came from a `cut-check.py` run before I added the
+  "falls in cuts" fields; the tool committed in f519938 gives 7666b37e758bd8dd69723e9ad47afad5 on M15's page (layer off). The
+  comparison M15 reported (this page against the page before M14, same tool) was made with that earlier tool version, so it
+  still holds, but those md5 values cannot be reproduced from the committed tool.
+- **Not done:** nothing else changed. The sandbox's own tests and checks now run with the layer on (expected, per the Spec).
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M17: Plan against drawn body, frame by frame, and what one plant can physically do (sandbox, measure only)
+Status: Open (after M16)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 3 hours (one logging pass over the 21-case sweep and two recordings, a filter, three tables)        For: the main Agent chat
+Why: CJ, 16 Dec: "looking good is secondary as long as the movements flow from actual body parts, not faking them to match the movement".
+M15 (archive, Not done, second miss) went to outside review (rule 11); both reviewers agree (`mediator/evidence/review-planted-cut-FOR.md`,
+`...-AGAINST.md`): the drawn body's push peaks at up to 4.32 body weights where the plan stays at 1.80; whether that is real or a
+measurement artefact, whether the 6 m/s exits are reachable from one plant, and where the deep knees and the catch steps come from must be
+measured before anything else is built. This task measures only; the Mediator rewrites the pass lines from it.
+Spec: no change to the sandbox's movement, foot or pose code (read hooks allowed, listed). "Planted cuts" on. Over the 21-case sweep
+(`cut-check.py`) and CJ's two recordings:
+1. **Plan against drawn body, every frame:** drawn centre of mass (M5's de Leva tool) minus planned centre of mass, by phase; the drawn
+   body's acceleration and implied ground force both raw and low-pass filtered (a 4th-order Butterworth, zero-lag, at 20 Hz, and once at
+   50 Hz, as force plates are filtered: name the filter); grip use (horizontal / vertical) every frame with no grace time; the angle between
+   the implied force and the line from the stance foot to the centre of mass. Mark every frame that is a foot touchdown or lift, a catch,
+   or a leg at its reach limit in the IK, and say which spikes fall on them.
+2. **Impulse budget per case:** speed at entry to the penultimate step and to the plant, and the speed change in the penultimate step, the
+   plant and the first exit step, each against what friction allows (mu x the floor's push-back, summed over that contact); from it, the
+   best exit speed one plant allows, against the reference exit.
+3. **Knee depth:** for 90 and 135 deg at 4.5 and 6 m/s, sweep the planned drop of the centre of mass and the planted foot's distance from
+   it separately (three values each), and report which one the knee depth follows.
+4. **Recording 2's 79 deg cut:** a trace of the raw stick, the flick read, the cut detector and every lift (reason) through that cut:
+   whether the cut is triggered more than once.
+Report in `docs/movement-animation.md` ("Plan against body, M17").
+Pass lines:
+1. Part 1's tables exist for all 21 cases and both recordings: drift by phase; peak horizontal and vertical, raw and filtered (20 and 50
+   Hz); peak and share of frames with grip use over 1.0, raw and filtered; force-line angle; each spike over 1.9 body weights (filtered)
+   tied to the frame events or "none".
+2. The filter is named and checked: a known signal (a step of 1 mm for one frame in the centre of mass) through the same pipeline gives
+   the raw and filtered peak the Mediator can work out by hand (both numbers under Results).
+3. Part 2's table for all 21 cases, with the friction bound and the reference exit side by side.
+4. Part 3 says which of the two the knee follows, with the numbers.
+5. Part 4's trace exists and answers "triggered more than once" yes or no, with the frames.
+6. Two runs give identical numbers; the commands are under Results; the sandbox page differs from M16's only by listed read hooks, and
+   the nine tests with "Planted cuts" off are byte-identical.
+Reading rule: deterministic. Stop condition: if the drawn centre of mass cannot be computed per frame for the sweep, stop and say why.
+Expected in CJ's game: nothing changes. CJ gets a plain summary: whether the drawn body really pushes that hard or it is a measuring
+artefact, whether a real-speed exit is possible from one plant at 6 m/s, and why the knees bend so deep.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M11: Why he stands further back after running (sandbox, measure only)
-Status: Open (after M15)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
+Status: Open (after M16)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
 Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
 and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
 Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
