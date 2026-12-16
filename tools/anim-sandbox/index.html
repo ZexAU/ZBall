@@ -495,9 +495,9 @@ const latSign=()=>0;
 
 // ---------- stick input: a controller, a recorded stick script (M2) ----------
 // Input only: this block decides the direction, mode and speed cap that readInput hands to step(); nothing below it moves.
-// The game's rules, copied: radial dead zone 0.15 then rescaled (src/input.js 48 to 50), R2 is button 7 held at 0.35 or more
-// (src/input.js 37 and 39), the stick is relative to the camera (src/player.js 63 to 64 and 70) and the target speed is the
-// stick's length times the stance's top speed, jog without R2 and sprint with it (src/player.js 66 and 91 to 92; tops from
+// The game's rules, copied: radial dead zone 0.15 then rescaled (src/input.js 49 to 52), R2 is button 7 held at 0.35 or more
+// (src/input.js 39, 40 and 56), the stick is relative to the camera (src/player.js 63, 64 and 70) and the target speed is the
+// stick's length times the stance's top speed, jog without R2 and sprint with it (src/player.js 67, 92 and 93; tops from
 // src/stance.js 32 and 50). The tops here are the sandbox's own jog and sprint speeds (step(), the table in its 4th line).
 const STICK={dead:.15,trig:.35,src:'keys',was:false,rec:null,play:null,path:null,last:null,start:null,msg:''};
 const stickTop=r2=>r2?P.top:Math.min(4.2,P.top*.6);
