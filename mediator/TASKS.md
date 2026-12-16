@@ -173,6 +173,95 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M5: Where the drawn body's weight really is, against its feet (sandbox, measure only)
+Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2 hours
+Why: CJ, 16 Dec, driving the sandbox with his pad: "he also falls back under his own weight, i raised it as an issue that his legs
+sit in front of the centre of gravity"; "he literally leans back and has to catch himself every few seconds. the legs lose their mind
+any time he's not in a direct straight line sprint or 180 brake". Mediator's measurement (requests list): the sandbox judges balance
+from its movement root (`PH.com` equals `C.pos`), not from the drawn body, so nothing measures what CJ sees.
+Spec: measure and report; no change to the sandbox's movement, foot or pose code.
+1. A headless tool (`tools/anim-sandbox/harness/`) that steps the sandbox at 120 Hz from a stick script and, each step, computes the
+   **drawn body's centre of mass** from the drawn joints (`computeJ`) with segment masses from a published table (name it: for
+   example de Leva 1996), and records: that centre against the feet along the direction of travel (and against the support area
+   when both feet are down), its offset from the movement root, the trunk's pitch, every foot lift with its reason (gait clock,
+   overstretch, idle step, the cut script; `updateFeet` 622 to 706), and the sandbox's own failure log (`PH.log`).
+2. **Judge the judge:** a standing pose gives a centre inside the support; moving the drawn pelvis back by a known amount moves the
+   computed centre by that amount times the share of mass that moved (a hand calculation under Results).
+3. Run it on CJ's recording (`mediator/evidence/stick-2026-12-16-circle.json`: stand, jog, a 180, sprint, then circles; copy it
+   to `tools/anim-sandbox/recordings/`) and on the sandbox's nine tests. Report by phase (standing, start, jog straight, sprint
+   straight, 180, circle, stop): drawn centre ahead of or behind the feet (median, 10th and 90th percentile), share of time it sits
+   behind the rear foot, trunk pitch, lifts that are not gait-clock steps (count and reason, the "catches"), joint-limit hits.
+4. Compare with the reference: Brief 2 and motion brief 9 (the centre of mass sits behind the feet in a stop, about 30 cm in a
+   13 m stop; leans forward into acceleration, the trunk 0.72 to 0.86 rad over the first steps; upright to slightly forward at a
+   steady run), and say where the sandbox's drawn body differs, by how much, and in which phase.
+Write the report as a section of `docs/movement-animation.md` ("The sandbox's drawn balance, M5").
+Pass lines:
+1. The segment-mass table is named with its source; the judge-the-judge result (standing inside the support; the pelvis shift
+   moving the centre by the expected amount within 5 mm) is under Results.
+2. Two runs of the tool on the recording give identical numbers (exact).
+3. Every phase in part 3 has every number, for the recording and the nine tests; the command is under Results and the Mediator
+   re-runs it on the recording and gets the same numbers.
+4. Part 4 names, per phase, whether the drawn centre is where the reference puts it, with the numbers side by side.
+5. `git diff` shows no change to the sandbox page's code outside test hooks it needs to read values (each hook listed); the
+   sandbox's own tests give byte-identical results before and after (as in M2).
+Reading rule: deterministic (exact repeats). Stop condition: if the drawn joints cannot be computed headless step by step, say why
+under Results and stop; the Mediator writes the next task around it.
+Expected in CJ's game: nothing changes. CJ gets a short answer: whether the legs really are ahead of the body's weight, by how much,
+in which moves, and how often a "catch" step happens.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M6: Running a curve in the sandbox (a banked stride, not a chain of cuts)
+Status: Open (after M5: its tool judges line 5)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours
+Why: CJ, 16 Dec: "straight line mimicking the sandbox functions perfectly as it did. the second you try and run in a circle, it gets
+comical"; "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "use the below 2k approximation
+for inspiration" (his note: on a wide arc a banked stride, the body tilting into the circle; tightening the stick shifts to an
+outside-foot plant and push; ratings decide how tight an arc a player can hold at speed, with a wider radius or a slower speed when
+the stick asks for more). Mediator's measurement of CJ's recording (requests list): with the stick 50 to 100 deg ahead of the run,
+`cutTick` (`tools/anim-sandbox/index.html` 977 to 986: over 30 deg at over 1.1 m/s) fires a full cut about every 1.75 s; speed swings
+7.1 to 2.0 m/s; with falls on he falls at 12.1 s.
+Spec: in the sandbox only.
+1. **Steer, curve or cut, decided by the stick.** A stick that sweeps round steadily is a curve: the body follows it at the turn rate
+   its speed and grip allow. A stick that jumps to a new angle (a fast change, as motion brief 10 reads a flick: the stick's angle
+   changing faster than a set rate) is a cut or, past the reversal angle, the sharp turn, as now. Every threshold a slider with a
+   plain tooltip, starting from motion brief 10's values where it has them.
+2. **The curve is the real one** (Brief 2, "Turning while running"): sideways acceleration capped by radius (about 0.9 g at 1 m,
+   0.7 g at 2 to 3 m, 0.5 g at 6 m, 0.4 g at 17 m); when the stick asks for a tighter turn than that at the current speed, he slows
+   along the curve to the speed that radius allows (v_max(r) = V0 x min(1, 0.746 (r g / V0^2)^0.363)), never cutting because of it.
+   The agility slider widens or tightens what he can hold. The whole body leans in by tan(lean) = v^2 / (g r) about the centre-of-mass
+   path, with the per-step sway and the inside leg's longer contact from the same section.
+3. **Feet on a curve:** the foot planner places each step on the curve (outside foot wider), so planted feet do not cross or overstretch.
+Must not change: straight running, starts, the 180 sharp turn and a stick-jump cut (the sandbox's tests for them give the same results
+as before, apart from what a curve now replaces, which Results lists).
+Switch: a sandbox setting "Curves" (on by default in the sandbox; off gives today's behaviour exactly: the nine tests and M2's
+`stick-check.py` identical with it off).
+Pass lines:
+1. CJ's recording (`tools/anim-sandbox/recordings/`, from M5) replayed: no cut starts while the stick sweeps round (6.7 to 14.0 s);
+   the 180 at 3.5 s still runs the sharp turn.
+2. On that circle, sideways acceleration never exceeds Brief 2's cap for the radius run (per step, worst case under Results), and
+   the speed on each lap is within Brief 2's v_max for that radius (radius and speed table under Results).
+3. A scripted steady circle at fixed stick sweep (three radii: about 2, 4 and 8 m) settles to one speed within 10% (no swings), and
+   that speed is within 15% of Brief 2's v_max(r) for the body's top speed.
+4. The lean on those circles is within 3 deg of tan(lean) = v^2 / (g r) on the mean (sway excluded), as Brief 2 reports for real
+   runners on wide bends.
+5. With falls on, the recording and the three circles run with zero falls and zero slips; joint-limit hits per second on the curve
+   are no more than on the straight sprint; M5's tool shows the drawn centre of mass on the curve no further behind the feet than on
+   the straight sprint.
+6. A scripted stick jump of 90 deg at speed still gives a cut, and a 180 the sharp turn (the cut log shows them).
+7. With Curves off, the nine tests and `stick-check.py` are identical to before (exact).
+8. Files: `tools/anim-sandbox/` only (on `Animation`), and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if a steady curve cannot be told apart from a cut by the stick alone
+without a delay CJ would feel (over about 100 ms, motion brief 10), stop and report the measured trade-off; the Mediator takes it to CJ.
+Expected in CJ's game: in the sandbox (/test/sandbox/), sweeping the stick round runs a smooth circle, leaning in like a runner on a
+bend, slowing only as much as the bend needs; flicking the stick still plants and cuts, and a reversal still does the 180. No
+stutter-cuts, no falls on a circle.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M3: Rating ceilings you can move, and one height range of 1.50 to 2.40 m
 Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1 hour        For: the Agent project's second chat (runs beside M2; no shared files)
 Why: CJ, 16 Dec: "we have our values which are acting as approximates and we can shape them to how it makes sense in a video game.
