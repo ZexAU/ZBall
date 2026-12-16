@@ -199,7 +199,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M18: A cut's braking phase brakes, and lets go when the stick does (sandbox)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the braking phase's speed and its takeover, one recording, the sweep)        For: the main Agent chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the braking phase's speed and its takeover, one recording, the sweep)        For: the main Agent chat
 Why: CJ, 16 Dec: "the release of the stick is the intention to stop"; "i did a bunch of sharp turns that i think should initiate a stop
 pivot, but instead the legs go wild"; standing decision: a visible response within about 100 ms of a stick change. M17 (archive, part 4):
 in CJ's stand-after-running recording, the 79 deg cut sits in its braking phase from 13.98 to 16.19 s at a constant 2.823 m/s, through
@@ -229,7 +229,49 @@ Reading rule: deterministic. Stop condition: if the takeover cannot start on eit
 roles, stop and say why.
 Expected in CJ's game: at /test/sandbox/, a sharp turn never hangs in a slow jog for seconds: it brakes, plants and goes; and letting go of
 the stick in the middle of a turn's brake stops him instead.
-Results (Agent): -
+Results (Agent, 17 Dec 2026): **built; lines 3, 4 and 5 pass; lines 1 and 2 pass in part** (one timing in line 1, slips and
+catches in line 2). Layer stays on in the sandbox (it was).
+- **Files and commit.** `Animation` 77dd10e: `tools/anim-sandbox/index.html` (`pcutTakeover`, new; the planted-cut branch in
+  `cutTick`; the brake-phase takeover in `sharpTick` routed to it for planted cuts, the plain/180 path unchanged apart from a
+  `fellBack` flag the tool reads) and `harness/cut-check.py` (brake-phase time, fallbacks, `--only m18`). Nothing else.
+- **What changed (planted cuts only).** (1) The braking phase brakes: above the plan's approach speed at the run's own braking, below
+  it at the plan's penultimate rate (at least the braking step's 1 m/s2); it never holds speed. (2) The takeover comes at the next
+  touchdown of either foot, whatever the other foot is doing (if the other foot is down it is lifted by the script, so an overstretch
+  lift no longer comes first): the outside foot landing is the braking step, as before; the inside foot landing is the penultimate step
+  itself, and the outside foot (lifted if down) swings straight to the plant. **One exception, a deviation from Spec 2 for the
+  Mediator:** the inside foot is used only if one step can still brake him to the plan's entry speed (speed - entry <= 0.6 g x the
+  penultimate time + 0.3 m/s); otherwise it is one more braking step and the outside foot's touchdown, the next one, takes over. Without
+  it the 90 deg cut at 6 m/s reached the plant at 4.04 m/s against a planned 0.53 and fell (a bad step at the plant, then a slip), and
+  the exits at 90 and 120 deg from 6 m/s were 0.60 and 0.57. (3) Letting go of the stick in the braking phase ends the cut; the plain
+  braking carries on to standing. Re-aiming while the stick is held is unchanged.
+- **Line 1 (recording 2, `cut-check.py --only m18`):** the 79 deg cut starts at 13.983 s and leaves its braking phase after **0.167 s**
+  (pass, 0.4); speed falls through it, 2.815 to 2.657 m/s, longest stretch at constant speed 0 s (pass); exit starts after 0.617 s, but
+  **the cut is over (the exit's 0.7 s fade, `TURN.rise`, ended) after 1.325 s, over 1.2 s**: the exit is "after the plant has started",
+  which the Spec says must not change, so I left it; if "exit done" means the exit starting, it passes. At the stick's release (15.19 s)
+  the cut is in its exit and the speed starts falling 8.3 ms later (pass, 100). Overstretch lifts in the cut: 0 (pass; before: 7 in
+  2.3 s of braking phase). Falls inside cuts in this recording: 1 (a slip at 14.72 s); before M18: 0.
+- **Line 2 (sweep, 21 cases):** longest braking phase 0.483 s (pass, 0.6); fallback never (pass). Plant contact -1 to +2%, pelvis within
+  0.01 rad of 0.45 x angle, run after the launch 0.0 to 3.4 deg, visible brake 25 to 58 ms: all pass, as in M15. Exit share now within
+  0.08 in all 21 (M15: 19; 90 at 6 m/s 0.682, 120 at 6 m/s 0.687). **Falls 2, slips 2, catches 6 against M15's 1, 0, 4: not met.** The
+  two slips are at 45 and 60 deg from 6 m/s, in the exit (3.6 s, after the hand-back), on drawn-body spikes of 18 to 39 m/s2 that the
+  plan does not make (M17, M19's subject); the catches are one overstretch lift each in 150 and 180 at 3 m/s and 45, 60, 90 and 180 at 6
+  m/s (M15: 180 at 3, 45, 60, 180 at 6). The 90 at 6 m/s fall of M15 is gone. A variant that also kept the inside foot out under 90 deg
+  moved the slips to 45 and 60 deg at 3 m/s and broke recording 2's cut (0.51 s brake, 2 overstretch catches); not kept.
+- **Line 3 (scripted: 4.5 m/s, flick 90 deg, let go 0.15 s later):** no cut after the release, no plant; stopped (under 0.1 m/s) 0.717 s
+  after it from 3.578 m/s: average braking 4.908 m/s2 against motion brief 9's maximal min(1.7 v0, 5.6 - 0.25 (v0 - 4.5)) = 5.831:
+  **k = 0.842** (pass, 0.65 to 1.0). No fall, no slip.
+- **Line 4 ("Planted cuts" off), page before M18 (af82e6e) against 77dd10e:** nine tests byte-identical (md5
+  2f930c6a82037b7a4838d8a5cc6f8969); `cut-check.py --off pcuts --only sweep` identical (c0aee3affb53bec69fe9298ee6edf292);
+  `curve-check.py --off pcuts` identical (cc80f508fa9e643459aff4bc88899d4d); `stick-check.py --off pcuts` exit 0 on both, same
+  determinism block. With the layer on, `cut-check.py` twice: identical (b1099e5ae90c09f43c93c63402cfc218).
+- **Also seen:** CJ's arc recording's 117 deg cut now spends 0.70 s in its braking phase (the inside-foot exception at that speed) and
+  has 1 overstretch catch; its other cuts 0.03 to 0.42 s and 0 catches.
+- **Correction on the way, recorded:** my first version wrote a `//` comment in the middle of a line and swallowed `c.tP2=...`, which
+  turned the drawn body into NaN in the direct takeover; my first sweep numbers (0 falls) came from that broken build. Fixed before
+  this commit; every number above is from 77dd10e.
+- **What CJ should expect (for the Mediator to confirm):** at /test/sandbox/, a sharp turn no longer hangs at a jog: it slows, plants
+  and goes within about half a second; letting go of the stick during the slow-down stops him. Some fast turns still show a stray
+  stretched step or a slip on the way out.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
