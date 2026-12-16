@@ -266,6 +266,44 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M7: The bot asks its body before it goes for a dunk
+Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one decision line, a switch, a counting run)        For: the Agent project's second chat
+Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
+do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything". M4 (archive, Pass 3): the bot
+chooses a dunk from its dunk rating and a fixed distance (`src/bot.js` 444: `iq.dunk(P.rateDunk) >= k.dunkRating`,
+`dRim - finishGatherTravel <= P.dunkRange - 0.4`, `closing > 1.5`), while a human's R2 dunk asks the body (`finishFor`,
+`src/finishing.js` 40 to 47: `dunkWindowFor(a)` and the run-in limit). When the bot's body cannot, the game lays it up and logs
+"R2 held, but this body cannot dunk from here: laid up" (`src/finishing.js` 195).
+Spec:
+1. With the switch on, the bot's dunk choice uses the same body test as the human's R2 (the dunk branch of `finishFor`: the take-off
+   window exists and its far edge is within the run-in), for the body the bot controls. The dunk rating stays as the bot's
+   willingness (whether it wants to dunk), applied only among dunks its body can do. Where the body cannot dunk, the bot takes the
+   layup or shot choice it would take without the dunk, by its existing rules.
+2. A counting run (a `tools/` script or `sim/cli.js` options): bot games that report, per build, the bot's dunk decisions and what
+   each became (dunk; "cannot dunk from here: laid up"; other).
+Must not change: the human's finishing, `dunkWindow`, make chances, any other bot choice.
+Switch: `botDunkAsk` in `src/tuning.js` (tuning panel, bots folder, plain tooltip), off by default on `main`; the regression run
+with it off is identical except the settings dump line (as M3).
+Pass lines:
+1. Before (switch off): the counting run over Balanced, Slasher and Big at 1.90 m, and Balanced at 1.50 and 2.40 m (5 seeds each,
+   1v1 half court, 1 game per seed; commands under Results) shows the number of bot dunk decisions and how many were laid up
+   because the body could not. If that number is 0 in every case, say so and stop: there is nothing to fix.
+2. After (switch on, same seeds): bot dunk decisions that end in "cannot dunk from here: laid up": 0 in every case.
+3. Dunks made per game by builds that can dunk (Slasher, Big, Balanced at 2.40 m if it can): the mean over the 5 seeds is within the
+   seed-to-seed spread (largest minus smallest of the 5, before) of the before mean, or Results explains the difference from the logs.
+4. `npm run check` and `npm run sim:test` pass with the switch off; regression identical except the settings dump line.
+5. Files: `src/bot.js`, `src/tuning.js`, `src/panel.js`, `src/bugroots.js` if regenerated, the counting script, `docs/STATE.md`
+   switch register, `mediator/TASKS.md` (Results).
+Reading rule: noise margin is the seed-to-seed spread of the 5 seeds, measured before; line 2 is exact (0). Stop condition: if the
+human's test cannot be called for the bot's body without changing `finishFor` or `dunkWindowFor`, stop and say why under Results.
+Expected in CJ's game (switch on in the tuning panel): a bot that cannot dunk from where it is no longer charges in holding R2 and
+gets laid up; it drives to the layup or shoots, as its other rules say. A bot that can dunk still does, about as often as before.
+Short bots stop "going for dunks" they cannot reach.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## Research brief texts
 
 <details><summary>Motion briefs 9, 10 and 11 as sent (16 Dec, revised the same evening)</summary>
