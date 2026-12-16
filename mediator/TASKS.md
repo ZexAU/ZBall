@@ -265,7 +265,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M23: `docs/ai-architecture.md`: no archetype presets for players; a section for build testing and tournaments (docs only)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (docs only)        Size: 30 minutes        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (docs only)        Size: 30 minutes        For: the Agent project's second chat
 Why: CJ, 17 Dec: "archetypes was a passing mention from a chat that made its way into a decision log no doubt, cause i didnt ask for it";
 16 Dec (game-mode research Q4): no presets, tendencies per player, no set roles once the ranked ladder exists. Decisions Part B (corrected
 17 Dec). `docs/ai-architecture.md` section 6 still plans the bots around archetype presets with ranges.
