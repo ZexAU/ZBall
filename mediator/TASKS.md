@@ -146,7 +146,7 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 |---|---|---|---|
 | Motion 9 | Stopping to stand still, stopping to go again, small adjustments that are not a stop | Plan phase 1 (stop into idle, stop into launch, small shifts) | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/WRk4oPkDE9ZUxq3KdMctqA (Mediator read it: answers every section, sources per row, estimates marked, gaps listed). To commit in M2 |
 | Motion 10 | How sports games read what the player wants from a stick (release, reversal, adjustment, commitment, latency) | Plan phase 1 (intent) | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq (Mediator read it: as above; its stick thresholds come from non-sports games and are marked as playtest values). To commit in M2 |
-| Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Sent to CJ 16 Dec (was "Brief 8"; motion brief 8 is dunks) |
+| Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
 
@@ -188,7 +188,8 @@ from.
    workflow on `main`, `.github/workflows/pages.yml`, which today copies only the game).
 4. **Research results.** Commit CJ's two Claude Docs, exported as markdown and unedited, as
    `docs/handoff-assets/research-briefs/motion-brief-9-result.md` (https://claude.ai/artifact/WRk4oPkDE9ZUxq3KdMctqA) and
-   `motion-brief-10-result.md` (https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq), and list them in that folder's list.
+   `motion-brief-10-result.md` (https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq) and `motion-brief-11-result.md`
+   (https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B), and list them in that folder's list (added before M2 started).
 Switch: none in the game (no `src/` change). In the sandbox the pad is used only once it is touched; keys and demo are the default.
 Pass lines:
 1. The sandbox's movement code is untouched: `git diff` of the sandbox file shows changes only inside `readInput`, new input,
@@ -203,7 +204,7 @@ Pass lines:
 5. The dead zone, sprint button and stick-to-speed rule in the sandbox are the game's: each named with the game's file and line
    and the sandbox's line.
 6. https://zexau.github.io/ZBall/test/sandbox/ opens the sandbox (the Mediator opens it), and the game at /test/ and / is unchanged.
-7. The two result files match the Docs' exports (the Mediator diffs them).
+7. The three result files match the Docs' exports (the Mediator diffs them).
 8. Files changed: `tools/anim-sandbox/` (on `Animation`), `.github/workflows/pages.yml` and `docs/handoff-assets/research-briefs/`
    (on `main`), `mediator/TASKS.md` (Results). Nothing in `src/`.
 Reading rule: line 3 and 4 demand exactly 0; any difference is a fail, not noise. Stop condition: if the sandbox cannot run at a
