@@ -77,6 +77,8 @@
     decayRating: 0.004,      // per game a rating goes unused (slow) [report F]
     growTend: 0.08,          // tendencies move this share toward this game's measured rate (fastest layer) [report G]
     growIq: 0.02, decayIq: 0.003,
+    decide: 'band',          // 'band': the report's model (IQ narrows the options to a band, tendencies choose inside it); 'score': ZBall's bots (each option's score includes the tendency, IQ adds noise, the best score wins)
+    tendScore: 0.4,          // 'score' mode: points of option value one full step of tendency (0 to 1) is worth
     offBall: 1,              // 1: off-ball players move every beat (space, relocate, cut) and defenders take time to follow; 0: the first version (they move only when the handler holds, defenders snap)
     offBallStay: 0.05,       // how much a player prefers the spot he is on (no dithering)
     offBallStayW: 0.35,      // weight of staying against relocating (0.2 + relocate_rate x 1.2) and cutting (0.2 + cut_rate x 1.6) inside the band
@@ -460,9 +462,23 @@
           if (o.a === 'shoot') { if (o.contested) w *= t.contested_shot_willingness * 2 + tilt; w *= 1 + hot; }
           return Math.max(0.001, w);
         };
-        const tw = cand.reduce((a, o) => a + wOf(o), 0);
-        let x = R() * tw, ch = cand[0];
-        for (const o of cand) { x -= wOf(o); if (x <= 0) { ch = o; break; } }
+        let ch = cand[0];
+        if (knobs.decide === 'score') {
+          // ZBall's way (src/bot.js: "score every option, keep the best"): the tendency is part of each option's score,
+          // IQ adds noise to it, and the highest score wins. No band. [design, mirrors the game]
+          const tOf = o => {
+            let v = o.a === 'shoot' ? ((o.zone === 'corner3' || o.zone === 'above3') ? t.three_point_rate : o.zone === 'rim' ? t.zone_rim : t.zone_mid) : o.a === 'drive' ? t.zone_rim : o.a === 'pass' ? t.pass_first * (0.6 + 0.8 * P.team_first / 100) : t.hold_time;
+            let extra = 0;
+            if (o.a === 'shoot') { if (o.contested) extra += t.contested_shot_willingness - 0.5 + tilt; extra += hot; }
+            return v - 0.5 + extra;
+          };
+          const pool = late ? cand : opts;
+          let bs = -1e9; for (const o of pool) { const sc = o.pv + knobs.tendScore * tOf(o); if (sc > bs) { bs = sc; ch = o; } }
+        } else {
+          const tw = cand.reduce((a, o) => a + wOf(o), 0);
+          let x = R() * tw;
+          for (const o of cand) { x -= wOf(o); if (x <= 0) { ch = o; break; } }
+        }
         b.dec[ch.a] = (b.dec[ch.a] || 0) + 1; b.n++; b.best += bestTrue; b.chose += ch.v;
         for (const k of ['shot_selection', 'advantage_recognition', 'decision_speed']) b.iqreps[k] = (b.iqreps[k] || 0) + 1;
         const cutOpt = opts.filter(o => o.a === 'pass' && lostCut[o.to.id]).sort((x, y) => y.v - x.v)[0];

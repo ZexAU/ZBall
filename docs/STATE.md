@@ -85,6 +85,7 @@ Every switch that changes behaviour, what it changes and its status (`CLAUDE.md`
 | `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | 1 | testing (M3); at 1 the ceilings are exactly the old ones |
 | `botDunkAsk` (Bot IQ > Bots dunk only when they can) | 0, 1 | 0 | 0 | testing (M7); 0 is the old dunk choice |
 | `ownCapsule` (Player > Own body on defence) | 0, 1 | 0 | 1 (deploy time, once `Animation` has `main`'s M13) | testing (M13); 0 is the 1.90 m reference collision body on defence and off the ball |
+| `touchControls` (Settings > Controls and camera > Touch controls) | 'off', 'auto' | 'off' | 'auto' (deploy time, PR #358) | testing (M28); a touch layout for phone testing, shown from the first touch on a touch screen. Its slider `touchSprintAt` (0.95) is a feel value, not a switch |
 | Sandbox layer "Reach-aware feet" (`LY.reach`, `tools/anim-sandbox/`) | on, off | not in the game | on (sandbox only) | testing (M22, stopped); off is the sandbox before M22 exactly |
 
 ## What ZBall is
