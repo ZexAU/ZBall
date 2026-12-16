@@ -35,6 +35,7 @@ const ANIM_DEFAULTS = {
   animSwing: 1,          // arm swing
   animCrouch: 1,         // how low the defensive and protect stances sit
   animLandDip: 1,        // knee bend on landing
+  animPGFarDrop: 0.06,  // planted gait: a planted foot needing the hips more than this share of height lower to reach is stepped instead
   animPelvisRate: 2.5,   // m/s the hips may rise or sink while grounded (a hard stop's trailing foot would otherwise drop them 14 cm in a frame)
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
   animClassic: true,     // the gait in play: feet swung under the body on a stride wheel. false runs the shelved world-planted stride gait (PR 215), which has no UI (its arm swing looked like karate chops; see docs/movement-animation.md)
@@ -246,7 +247,8 @@ function animPGFeet(S, d, dt, g) {
     if (g.aF < -0.5 && vs > 0.1) {                       // braking: at least where momentum carries the centre of mass (the capture point)
       const br = -g.aF, vl = Math.max(0, vs - br * rem), w0 = Math.sqrt(9.81 / (0.55 * H));
       const cp = Math.min(0.35 * H, Math.max(0, vs * rem - 0.5 * br * rem * rem) + vl / w0 + 0.03), cur = (x - d.o.x) * ux + (z - d.o.z) * uz;
-      if (cur < cp) { x += ux * (cp - cur); z += uz * (cp - cur); }
+      const cpm = Math.min(cp, 0.2 * H);               // no further out than the leg reaches with the hips a few cm down (0.35H dropped them 27 cm, CJ's bug log)
+      if (cur < cpm) { x += ux * (cpm - cur); z += uz * (cpm - cur); }
     }
     const O = S.pf[F.side > 0 ? 1 : 0], lat = ((x - O.x) * lx + (z - O.z) * lz) * F.side, gap = 0.03 * H;   // never across the other foot
     if (lat < gap) { x += lx * F.side * (gap - lat); z += lz * F.side * (gap - lat); }
@@ -269,7 +271,10 @@ function animPGFeet(S, d, dt, g) {
         const a = p < gp.d ? animLerp(0.45, 0.7, gp.run) * animSmooth(0.55, 1, p / gp.d) * g.k : 0, rise = Lf * Math.sin(a) + hb * Math.cos(a) - hb, fwd = Lf - (Lf * Math.cos(a) - hb * Math.sin(a));
         const up = Math.max(0, Math.max(hipY0 - AP.animPelvisRate * dt, 0.38 * H) - kb.ankleY - rise), legL = (kb.thigh + kb.shin) * 0.97, behind = Math.max(0, hd - fwd);
         const stretched = S.pgT - F.tdT > 0.08 && ox * vx + oz * vz < 0 && Math.hypot(behind + vs * dt, up) > legL;   // a foot that has just landed stays down at least a sprinter's shortest contact (about 0.08 s; Weyand 2000)
-        if (stretched) { liftF(F, (1 - p) * T, hgt, false, held ? 'plant-reach' : 'reach', p); if (held) S.plant = null; }   // it still lands when the step clock says; a cut plant's foot pushes off here and the plant is over
+        // any direction (a reversal leaves the planted foot ahead, a side flick leaves it out to the side): a foot the leg could only reach with the
+        // hips dropped more than animPGFarDrop is stepped, not reached for (CJ's bug log: the hips dropped 27 cm on quick changes, the flurry)
+        const upFar = Math.max(0, (kb.D ? kb.D.stand : hipY0) - AP.animPGFarDrop * H - kb.ankleY), far = S.pgT - F.tdT > 0.08 && hd * hd + upFar * upFar > legL * legL;
+        if (stretched || far) { liftF(F, (1 - p) * T, hgt, false, held ? 'plant-reach' : stretched ? 'reach' : 'far', p); if (held) S.plant = null; }   // it still lands when the step clock says; a cut plant's foot pushes off here and the plant is over
         else if (!held && animPGCrossed(F.prevP, p, gp.d)) liftF(F, (1 - p) * T, hgt, false, 'clock', p);
         else if (!held && p > gp.d && p < 0.97 && S.pgT - F.tdT > 0.1) liftF(F, (1 - p) * T, hgt, false, 'late', p);   // the lift point moved past this foot (the duty factor changed)
       }
@@ -648,8 +653,8 @@ function animStep(who, d, dt) {
       let hx = f.x - hpx, hz = f.z - hpz, h2 = hx * hx + hz * hz;
       // planted gait: a foot on the floor holds the hips down, and so does a swinging foot reaching forward late in its swing (the hips are lowest
       // as the front leg reaches for the floor); a foot trailing behind after toe-off does not (it dragged the hips down 25 cm): out of reach, it comes in
-      const Fs = PL && S.pf ? S.pf[side > 0 ? 0 : 1] : null, swinging = !!Fs && Fs.st === 'swing' && Fs.t >= 0.12 && (Fs.t < 0.6 || f.z < P0.pelvis.z);   // just after toe-off the leg is still at full stretch: it holds the hips a moment longer
-      if (!swinging) P0.pelvis.y = Math.max(floorY, Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2))));
+      const Fs = PL && S.pf ? S.pf[side > 0 ? 0 : 1] : null, swinging = !!Fs && Fs.st === 'swing' && (S.pgGP && S.pgGP.run > 0.5 ? true : Fs.t >= 0.12 && (Fs.t < 0.6 || f.z < P0.pelvis.z));   // running, a swinging foot never holds the hips (a trailing foot just after toe-off dragged them down, CJ's bug log); walking, it may a little (below)
+      if (!swinging) P0.pelvis.y = Math.max(Fs && Fs.st === 'swing' ? Math.max(floorY, P0.pelvis.y - AP.animPGFarDrop * H) : floorY, Math.min(P0.pelvis.y, f.y + kb.ankleY + Math.sqrt(Math.max(0, L * L - h2))));   // a walking swing foot holds the hips down only a little (a far one dropped them 27 cm, CJ's bug log)
       const up = P0.pelvis.y - f.y - kb.ankleY, hmax = Math.sqrt(Math.max(0, L * L - up * up));   // still out of reach: the foot comes in
       if (h2 > hmax * hmax && h2 > 1e-6) { const q = hmax / Math.sqrt(h2); f.x = hpx + hx * q; f.z = hpz + hz * q; }
     } }
@@ -965,6 +970,7 @@ function updateAnim(dt) {
   const addA = (key, min, max, step, name, tip) => { const c = fA.add(AP, key, min, max, step).name(name); c.domElement.title = tip; c.onFinishChange(animSave); return c; };
   fA.add(AP, 'animOn').name('Animate bodies').onFinishChange(animSave).domElement.title = 'Build running, sliding, jumping and arm poses from the physics. Off: the skeleton uses its own simple stride.';
   fA.add(AP, 'animGait', { 'Classic': 'classic', 'Planted (new, T30)': 'planted' }).name('Gait').onFinishChange(v => { animSave(); log('ANIM', 'Gait: ' + v); }).domElement.title = 'Classic: the feet swing back and forth under the body and slide while down. Planted (new): each foot stays fixed on the floor while it is down and steps to a spot predicted from your movement, with cadence from measured walking and running. The game moves the body the same either way.';
+  addA('animPGFarDrop', 0, 0.14, 0.005, 'Step instead of dip (planted)', 'Planted gait: a planted foot the leg could only reach with the hips this share of height lower is stepped instead; a walking swing foot holds the hips down at most this much. CJ\'s bug log: they dropped 27 cm on quick changes.');
   addA('animPGSwing', 0, 1.5, 0.01, 'Arm swing (planted)', 'Planted gait: how big the arm swing is, as a share of the sandbox\'s (1). Started at 0.6 because the full swing read far too big in the game.');
   addA('animTurnRate', 200, 3000, 10, 'Body turn speed (deg/s)', 'Planted gait: the fastest the drawn body turns to follow your facing. The game itself can turn faster; the body catches up at this rate.');
   addA('animStartAccel', 2, 20, 0.1, 'Hard-start steps (m/s²)', 'Planted gait: speeding up at this rate or more, the steps are the quick, short steps of a sprint start. Lower: more starts use them.');
