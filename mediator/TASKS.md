@@ -333,7 +333,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M20: The headless sim gives each side its own build (no mirror by default)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one default, the regression and sim baselines, the M8 tool, a re-run list)        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one default, the regression and sim baselines, the M8 tool, a re-run list)        For: the Agent project's second chat
 Why: CJ, 16 Dec: "they were constantly growing/shrinking ... when i lost the ball i would shrink to a default build"; `CLAUDE.md`: "each
 player keeps their own body and colour all game". M8 cause 1 (archive): the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45, 84ec2ae,
 PR 46) makes both sides attack with the home build in every headless rules game since 14 Dec, so the sim stats, rating prices, bot
@@ -358,7 +358,36 @@ Reading rule: deterministic. Stop condition: if `sim:test` depends on the mirror
 and list the tests.
 Expected in CJ's game: nothing changes in the game. Stats from the headless sim (the dashboard's sim games, any rating or bot tuning re-run
 after this) come from players with their own bodies.
-Results (Agent): -
+Results (Agent, 17 Dec, second Agent chat):
+**Commits.** `2ff03f2` (branch `m20-sim-own-builds`), merged by PR 338 as `cd61292`. Files changed (Pass 5): `sim/sim.js`, `docs/rules.md`,
+`tools/body-per-possession.js` (a comment that said the sim mirrors), `mediator/TASKS.md`. **Nothing in `src/`** (`git diff` of the merge
+`-- src`: empty); `tools/baseline.txt` and the sim test expectations unchanged. No play-link republish (nothing it serves changed).
+**What changed.** `sim/sim.js` `Sim.create`: `settings: { oppBot: false, oppBuild: 'mirror', ... }` became `settings: { oppBot: false, ... }`,
+so the game's own default applies (`DEFAULTS.oppBuild: 'balanced'`, `src/tuning.js` 285, the same as the browser game), with a comment
+saying what it was and that `oppBuild: 'mirror'` passed by a caller still gives the even test.
+**Pass 1.** `node tools/body-per-possession.js` (1v1) and `--two`, no `--set`: `bodySize` one size for every player ("home1: bodySize heights
+1.7", "away1: ... 2.2"; in 2v2 home2 and away2 2.2, the opponent's build, as `rolesInit` sets a 2v2). The tool still prints "CHANGES"
+for home1 and away1 because of the capsule (1.70 / 1.90, 2.20 / 1.90): M8's cause 2, which M13's `ownCapsule` handles and which is off by
+default; not this task.
+**Pass 2.** `grep -rln "Sim\.create\|runMatch\|playGame(\|sim/pool\|sim/match\|sim/sim" tools sim --include=*.js`, each marked in
+`docs/rules.md` ("Re-run list after M20"): every caller through `Sim.create` takes the new default; **none passes or needs `mirror` on
+purpose** (no tool's own description asks for even builds; `tune-bots.js` gets its fairness by playing both ends of the floor;
+`rating-value.js` and `iq-study.js` have passed `oppBuild: 'balanced'` themselves since written). The `createContext` users never had the
+mirror and are listed as not affected.
+**Pass 3.** `node tools/regression.js`: "Browser: same as baseline", "Headless sim: same as baseline" (it builds its context directly, never
+`Sim.create`), so nothing to update. `npm run sim:test`: exit 0, 35 "ok", no expectation edited; against the run from M9 (same code apart
+from this change) four printed numbers moved, all rules games where the away side now attacks with its own build: "rules game: same
+seed, same game" 14 to 4 points in 8 possessions; "full-court game after others ... equals the same game alone" 14-5 to 4-16; "bots: 29
+pivots over 5 games" to 15 (2 violations to 1); "half court clear: 203 defensive rebounds" to 174. Stop condition not met: no test failed.
+`npm run check`: exit 1 at `tools/mocap/shot-live.js` "Page did not start" (the known flake the Mediator recorded); every check after it,
+run one by one: all exit 0, `shot-live` itself included ("Live shot check passed"), `snapshot-check` (a `Sim.create` user) "Snapshot check
+passed".
+**Pass 4.** `docs/rules.md`, "Re-run list after M20": stale: `npm run sim` rules games and the dashboard's sim games, `tune-bots` (the bot
+tendencies), the block, block-aware, loose-ball and stance studies, `diagnose/collect.js` data, M7's counts, M4's 1v1 games at 1.50, 2.40,
+1.20 m. Not stale from the mirror: the rating prices (`rating-value`), `iq-study`, M9's and M13's counts (they passed `balanced`), the
+regression, the dunk checks. **Correction of my M8 text:** it listed the rating prices as skewed by the mirror; they were not (they still
+carry M8 cause 2). The M8 sentence is left as written, with the correction in the new table.
+**Not done:** no stale measurement was re-run (the task asks for the list). Expected in the game: nothing changes.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
