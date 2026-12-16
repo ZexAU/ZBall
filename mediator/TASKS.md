@@ -197,7 +197,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M17: Plan against drawn body, frame by frame, and what one plant can physically do (sandbox, measure only)
-Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 3 hours (one logging pass over the 21-case sweep and two recordings, a filter, three tables)        For: the main Agent chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 3 hours (one logging pass over the 21-case sweep and two recordings, a filter, three tables)        For: the main Agent chat
 Why: CJ, 16 Dec: "looking good is secondary as long as the movements flow from actual body parts, not faking them to match the movement".
 M15 (archive, Not done, second miss) went to outside review (rule 11); both reviewers agree (`mediator/evidence/review-planted-cut-FOR.md`,
 `...-AGAINST.md`): the drawn body's push peaks at up to 4.32 body weights where the plan stays at 1.80; whether that is real or a
