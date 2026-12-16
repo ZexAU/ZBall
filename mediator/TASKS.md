@@ -199,7 +199,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M18: A cut's braking phase brakes, and lets go when the stick does (sandbox)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the braking phase's speed and its takeover, one recording, the sweep)        For: the main Agent chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the braking phase's speed and its takeover, one recording, the sweep)        For: the main Agent chat
 Why: CJ, 16 Dec: "the release of the stick is the intention to stop"; "i did a bunch of sharp turns that i think should initiate a stop
 pivot, but instead the legs go wild"; standing decision: a visible response within about 100 ms of a stick change. M17 (archive, part 4):
 in CJ's stand-after-running recording, the 79 deg cut sits in its braking phase from 13.98 to 16.19 s at a constant 2.823 m/s, through
