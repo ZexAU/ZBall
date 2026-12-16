@@ -197,7 +197,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M16: "Planted cuts" on by default in the sandbox (rule 13)
-Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 15 minutes        For: the main Agent chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 15 minutes        For: the main Agent chat
 Why: CJ, 16 Dec: "why is it default off? i mentioned it should default on for testing purposes". Rule 13. M15 left `LY.pcuts` false
 (`tools/anim-sandbox/index.html` 147).
 Spec: set `pcuts` on by default in the sandbox; nothing else. The sandbox's own tests and checks will change with it on: that is expected.
