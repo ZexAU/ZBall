@@ -237,3 +237,163 @@ clock, violations, offensive foul), forced pick-ups, personal fouls (and offensi
 - Arm contact (a hand on the shooter's arm) and lane violations on free throws are not judged yet.
 - The backcourt rule and the 8 (or 10) second rule are not in.
 - Inbounds are simplified: the ball is given to you on the court at the inbound spot, with no inbound pass.
+
+## Body per player, M8 (16 Dec, measure only)
+
+CJ, 16 Dec, playing 1v1 against a bot: "they were constantly growing/shrinking. i observed already that when i lost the ball i would
+shrink to a default build, when i gained it again i would become large again as my build dictated". The rule is one body per player
+all game (`CLAUDE.md`; `src/players.js` 183 to 198). Nothing in `src/` was changed for this section.
+
+**Tool.** `node tools/body-per-possession.js` plays a bot game with the rules on and, half a second into every possession, records
+each player's body as the game uses it: `bodySize(p)` (the game's own answer, used for drawing and reach), the live physics capsule
+(the collider's own half height), the values the bound pair are read from (`P.plHeight`, `P.defHeight`: `dunkWindow`, shots, blocks,
+the stick and skinned figures, `skeleton.js` 287 and 316), each player's kit halves, and in the browser the drawn rig's top joint
+above its feet (a relative number: it is taken in a crouched stance, so it reads below standing height). `--two` is 2v2, `--browser`
+runs the browser game started the way Quick Game starts it (your My Player build through `rosterApply`, then `setupStart`; you stand
+still, so possessions change through the bot and the shot clock), `--watch-first away` starts it from the bot game behind the main
+menu with the away side on the ball. The sim run repeats exactly (two runs, `diff` empty).
+
+### What was measured
+
+**1. The headless sim, 1v1 and 2v2** (`node tools/body-per-possession.js`, `--two`; you 1.70 m, the opponent 2.20 m):
+
+```
+M8 body per possession (headless sim): 1v1 half court, seed 1, you (home) 1.7 m, opponent 2.2 m
+time    ball  bound att/dfn   P.plHeight P.defHeight | per player: id role  bodySize h  capsule  kit.off.plHeight kit.def.defHeight
+  0.51  home  home1/away1           1.7         2.2 | home1 att  1.70 1.70 1.7 2.2 | away1 dfn  2.20 1.90 1.7 2.2
+  5.11  away  away1/home1           1.7         2.2 | home1 dfn  2.20 1.90 1.7 2.2 | away1 att  1.70 1.70 1.7 2.2
+ 15.14  home  home1/away1           1.7         2.2 | home1 att  1.70 1.70 1.7 2.2 | away1 dfn  2.20 1.90 1.7 2.2
+ 17.33  away  away1/home1           1.7         2.2 | home1 dfn  2.20 1.90 1.7 2.2 | away1 att  1.70 1.70 1.7 2.2
+ 20.51  home  home1/away1           1.7         2.2 | home1 att  1.70 1.70 1.7 2.2 | away1 dfn  2.20 1.90 1.7 2.2
+ 38.37  away  away1/home1           1.7         2.2 | home1 dfn  2.20 1.90 1.7 2.2 | away1 att  1.70 1.70 1.7 2.2
+ 42.43  home  home1/away1           1.7         2.2 | home1 att  1.70 1.70 1.7 2.2 | away1 dfn  2.20 1.90 1.7 2.2
+ 47.12  away  away1/home1           1.7         2.2 | home1 dfn  2.20 1.90 1.7 2.2 | away1 att  1.70 1.70 1.7 2.2
+home1: bodySize heights 1.7, 2.2; capsules 1.7, 1.9  <- CHANGES
+away1: bodySize heights 2.2, 1.7; capsules 1.9, 1.7  <- CHANGES
+
+  0.51  home  home1/away1           1.7         2.2 | home1 att  1.70 1.70 1.7 2.2 | away1 dfn  2.20 1.90 1.7 2.2 | home2 off  1.70 1.90 1.7 2.2 | away2 help 2.20 1.90 1.7 2.2
+  5.11  away  away1/home1           1.7         2.2 | home1 dfn  2.20 1.90 1.7 2.2 | away1 att  1.70 1.70 1.7 2.2 | home2 help 2.20 1.90 1.7 2.2 | away2 off  1.70 1.90 1.7 2.2
+ 10.13  home  home1/away1           1.7         2.2 | home1 att  1.70 1.70 1.7 2.2 | away1 dfn  2.20 1.90 1.7 2.2 | home2 off  1.70 1.90 1.7 2.2 | away2 help 2.20 1.90 1.7 2.2
+ 21.44  away  away2/home2           1.7         2.2 | home1 help 2.20 1.90 1.7 2.2 | away1 off  1.70 1.90 1.7 2.2 | home2 dfn  2.20 1.90 1.7 2.2 | away2 att  1.70 1.70 1.7 2.2
+ 23.24  home  home1/away1           1.7         2.2 | home1 att  1.70 1.70 1.7 2.2 | away1 dfn  2.20 1.90 1.7 2.2 | home2 off  1.70 1.90 1.7 2.2 | away2 help 2.20 1.90 1.7 2.2
+ 25.97  away  away2/home2           1.7         2.2 | home1 help 2.20 1.90 1.7 2.2 | away1 off  1.70 1.90 1.7 2.2 | home2 dfn  2.20 1.90 1.7 2.2 | away2 att  1.70 1.70 1.7 2.2
+ 29.47  home  home1/away1           1.7         2.2 | home1 att  1.70 1.70 1.7 2.2 | away1 dfn  2.20 1.90 1.7 2.2 | home2 off  1.70 1.90 1.7 2.2 | away2 help 2.20 1.90 1.7 2.2
+ 41.44  away  away1/home1           1.7         2.2 | home1 dfn  2.20 1.90 1.7 2.2 | away1 att  1.70 1.70 1.7 2.2 | home2 help 2.20 1.90 1.7 2.2 | away2 off  1.70 1.90 1.7 2.2
+home1: bodySize heights 1.7, 2.2; capsules 1.7, 1.9  <- CHANGES
+away1: bodySize heights 2.2, 1.7; capsules 1.9, 1.7  <- CHANGES
+home2: bodySize heights 1.7, 2.2; capsules 1.9  <- CHANGES
+away2: bodySize heights 2.2, 1.7; capsules 1.9, 1.7  <- CHANGES
+```
+
+Every size follows the role, not the player: the attacker is 1.70 m and the defender 2.20 m on every possession, whoever they are.
+
+**2. The browser game, 1v1 and 2v2** (`node tools/body-per-possession.js --browser --you 2.20`, `--two`; you 2.20 m, the default bot):
+
+```
+M8 body per possession (browser game, Quick Game start): 1v1 half court, seed 1, you (home) 2.2 m, opponent default bot
+time    ball  bound att/dfn   P.plHeight P.defHeight | per player: id role  bodySize h  capsule  kit.off.plHeight kit.def.defHeight
+  0.58  home  home1/away1           2.2        1.98 | home1 att  2.20 2.20 2.2 2.2 drawn-top 1.72 | away1 dfn  1.98 1.90 1.98 1.98 drawn-top 1.55
+  6.54  away  away1/home1          1.98         2.2 | home1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.70 | away1 att  1.98 1.98 1.98 1.98 drawn-top 1.55
+ 31.57  home  home1/away1           2.2        1.98 | home1 att  2.20 2.20 2.2 2.2 drawn-top 1.68 | away1 dfn  1.98 1.90 1.98 1.98 drawn-top 1.54
+  37.7  away  away1/home1          1.98         2.2 | home1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.67 | away1 att  1.98 1.98 1.98 1.98 drawn-top 1.55
+ 62.72  home  home1/away1           2.2        1.98 | home1 att  2.20 2.20 2.2 2.2 drawn-top 1.66 | away1 dfn  1.98 1.90 1.98 1.98 drawn-top 1.54
+ 68.83  away  away1/home1          1.98         2.2 | home1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.65 | away1 att  1.98 1.98 1.98 1.98 drawn-top 1.54
+home1: bodySize heights 2.2; capsules 2.2, 1.9  <- CHANGES
+away1: bodySize heights 1.98; capsules 1.9, 1.98  <- CHANGES
+
+M8 body per possession (browser game, Quick Game start): 2v2 half court, seed 1, you (home) 2.2 m, opponent default bot
+time    ball  bound att/dfn   P.plHeight P.defHeight | per player: id role  bodySize h  capsule  kit.off.plHeight kit.def.defHeight
+  0.58  home  home1/away1           2.2        1.98 | home1 att  2.20 2.20 2.2 2.2 drawn-top 1.72 | away1 dfn  1.98 1.90 1.98 1.98 drawn-top 1.55 | home2 off  1.98 1.90 1.98 1.98 drawn-top 1.60 | away2 help 1.98 1.90 1.98 1.98 drawn-top 1.54
+  6.54  away  away1/home1          1.98         2.2 | home1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.70 | away1 att  1.98 1.98 1.98 1.98 drawn-top 1.55 | home2 help 1.98 1.90 1.98 1.98 drawn-top 1.57 | away2 off  1.98 1.90 1.98 1.98 drawn-top 1.60
+ 31.57  home  home1/away1           2.2        1.98 | home1 att  2.20 2.20 2.2 2.2 drawn-top 1.68 | away1 dfn  1.98 1.90 1.98 1.98 drawn-top 1.54 | home2 off  1.98 1.90 1.98 1.98 drawn-top 1.60 | away2 help 1.98 1.90 1.98 1.98 drawn-top 1.57
+  37.7  away  away1/home1          1.98         2.2 | home1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.67 | away1 att  1.98 1.98 1.98 1.98 drawn-top 1.55 | home2 help 1.98 1.90 1.98 1.98 drawn-top 1.57 | away2 off  1.98 1.90 1.98 1.98 drawn-top 1.60
+ 62.72  home  home1/away1           2.2        1.98 | home1 att  2.20 2.20 2.2 2.2 drawn-top 1.66 | away1 dfn  1.98 1.90 1.98 1.98 drawn-top 1.54 | home2 off  1.98 1.90 1.98 1.98 drawn-top 1.60 | away2 help 1.98 1.90 1.98 1.98 drawn-top 1.57
+ 68.83  away  away1/home1          1.98         2.2 | home1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.65 | away1 att  1.98 1.98 1.98 1.98 drawn-top 1.54 | home2 help 1.98 1.90 1.98 1.98 drawn-top 1.57 | away2 off  1.98 1.90 1.98 1.98 drawn-top 1.60
+home1: bodySize heights 2.2; capsules 2.2, 1.9  <- CHANGES
+away1: bodySize heights 1.98; capsules 1.9, 1.98  <- CHANGES
+home2: bodySize heights 1.98; capsules 1.9  (one size)
+away2: bodySize heights 1.98; capsules 1.9  (one size)
+```
+
+Each player keeps their own size in every value the game reads and in what is drawn (the drawn top stays with the player across
+possessions, in the ratio of the two heights). **Only the physics capsule changes**: whoever defends, or is off the ball, has the 1.90 m
+reference capsule. The `Animation` branch with the planted gait on (as /test/ deploys it) gave the same table.
+
+**3. The browser game started from the bot game behind the menu with the away side on the ball** (`--watch-first away`):
+
+```
+background bot game when Quick Game started: {"pl":"away","att":"away1","P":[1.98,1.9]}
+M8 body per possession (browser game, Quick Game start from the bot game behind the menu (away on the ball)): 1v1 half court, seed 1, you (home) 2.2 m, opponent default bot
+time    ball  bound att/dfn   P.plHeight P.defHeight | per player: id role  bodySize h  capsule  kit.off.plHeight kit.def.defHeight
+  6.62  home  home1/away1           1.9         2.2 | home1 att  1.90 1.90 1.9 1.9 drawn-top 1.46 | away1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.69
+ 12.56  away  away1/home1           2.2         1.9 | home1 dfn  1.90 1.90 1.9 1.9 drawn-top 1.45 | away1 att  2.20 2.20 2.2 2.2 drawn-top 1.70
+ 37.57  home  home1/away1           1.9         2.2 | home1 att  1.90 1.90 1.9 1.9 drawn-top 1.44 | away1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.70
+ 43.58  away  away1/home1           2.2         1.9 | home1 dfn  1.90 1.90 1.9 1.9 drawn-top 1.43 | away1 att  2.20 2.20 2.2 2.2 drawn-top 1.71
+ 68.58  home  home1/away1           1.9         2.2 | home1 att  1.90 1.90 1.9 1.9 drawn-top 1.42 | away1 dfn  2.20 1.90 2.2 2.2 drawn-top 1.70
+ 74.58  away  away1/home1           2.2         1.9 | home1 dfn  1.90 1.90 1.9 1.9 drawn-top 1.42 | away1 att  2.20 2.20 2.2 2.2 drawn-top 1.89
+home1: bodySize heights 1.9; capsules 1.9  (one size)
+away1: bodySize heights 2.2; capsules 1.9, 2.2  <- CHANGES
+```
+
+Your 2.20 m build went to the **opponent** for the whole game, and you played at the 1.90 m default. Started with the home side on the
+ball (`--watch-first home`), every size was right. Each player keeps one size here too; the bodies are swapped, not flipping with
+possession.
+
+### Causes (file and line)
+
+| # | Where | What it does | Where it shows |
+|---|---|---|---|
+| 1 | `sim/sim.js` 45: `settings: { oppBot: false, oppBuild: 'mirror', ...}` | every headless game starts with mirror builds; `rolesInit` (`src/rules.js` 40) then gives the opponent your attacking half and you the defender's defending half, and `kitSize` (`src/players.js` 191) keeps the halves apart: sizes follow the role. Meant "for fair bot-vs-bot tests" (the `src/rules.js` 39 comment). | Headless sim only (the browser default is `oppBuild: 'balanced'`; `mirror` is never set by the game) |
+| 2 | `src/players.js` 125, `roleEnter`: `bodyResize(p, PH)` | "off the ball and on defence the body is the reference capsule (reach comes from the build)": the defender's and every off-ball player's physics capsule is 1.90 m whatever their build | Browser and sim, every mode with a defender; not drawn (the drawn body and reach come from the build) |
+| 3 | `src/menuplay.js` 92 (`rosterApply(d.player)`) runs before `setupStart()`, which leaves the background bot game (`src/players.js` 339 to 349, `watchSet(false)`) and starts the new one | `rosterApply` writes your build into `P` (`src/menuplay.js` 25). While the background game's away side has the ball, `P`'s attacking half is the away player's, so your build lands in their kit when the swap back saves it (`ctxBind`, `src/players.js` 215 and 216), and `rolesInit` then builds your kit from the old home values | Browser, Quick Game started from the main menu while the background game's away side has the ball |
+
+**Demonstrations (sim, run once; nothing in `src/` changed).** With `--set oppBuild=balanced` (cause 1 off) every player's `bodySize`
+stays the same across possessions, 1v1 and 2v2; the capsule still changes (cause 2). With `--stub-capsule` as well (a run-time
+wrapper around `bodyResize` that keeps the player's own height, in the tool only), home1's capsule also stays at 1.70 m on every
+possession; the others still read 1.90 m at the first possession, because every capsule is created at the reference size and only
+resized at its next role change:
+
+```
+M8 body per possession (headless sim): 1v1 half court, seed 1, you (home) 1.7 m, opponent 2.2 m, {"oppBuild":"balanced"}
+home1: bodySize heights 1.7; capsules 1.7, 1.9  <- CHANGES
+away1: bodySize heights 2.2; capsules 1.9, 2.2  <- CHANGES
+M8 body per possession (headless sim): 1v1 half court, seed 1, you (home) 1.7 m, opponent 2.2 m, {"oppBuild":"balanced"}, capsule stub on
+home1: bodySize heights 1.7; capsules 1.7  (one size)
+away1: bodySize heights 2.2; capsules 1.9, 2.2  <- CHANGES
+```
+
+### Since when
+
+Found with `git log -S` on each cause's line over the whole history (the clone reaches the repo's first commit, 13 Dec):
+
+| Cause | Commit | PR | Date |
+|---|---|---|---|
+| 1, the sim's mirror default | `84ec2ae` "1v1 bots: the defender's team plays its own possessions, bots on offence and defence" | 46 | 14 Dec |
+| 2, the reference capsule off the ball and on defence (and the mirror branch in `rolesInit`) | `0d8561f` "Players: every player has their own body, ratings and controller; no body swap" | 87 | 14 Dec |
+| 3, your build applied before the background game is left | `c241183` "Menu: Play hub, side-select screen, Watch Bots entry" (`rosterApply(d.player)` in the start) with `9903806` "Menus: background bot game behind the main menu" | 179, 183 | 14 Dec |
+
+Cause 3 needs both: the start order from PR 179 and the background game from PR 183. Not confirmed by running the old commits: the
+tool needs the My Player gallery, which those commits do not have (tried at `9903806`: it stops at the gallery call).
+
+**Modes.** Cause 1: every headless sim game (1v1 and 2v2; not the browser). Cause 2: every mode with a defender, 1v1 and 2v2, online
+included (the host's game is the real one), Practice with a defender, the bot game behind the menu. Cause 3: Quick Game (1v1 and 2v2)
+started from the main menu while the background game runs with the away side on the ball; not checked: Practice, Multiplayer, Play
+again.
+
+### What it has skewed
+
+- **M4** (`docs/physical-limits.md` 8.3): the 1v1 headless games at 1.50, 2.40 and 1.20 m (`sim/cli.js`) ran with mirror builds, so
+  **both** sides attacked at the set height and both defended at 1.98 m. "A 1.50 m player made 0 of 48 near the rim" is attackers of
+  1.50 m against a 1.98 m defender, on both sides; the steals at 2.40 m likewise. The browser checks (pose, gather, crossover) and the
+  dunk path check did not go through `Sim.create` and are not affected by cause 1.
+- **M7** (`mediator/TASKS-archive.md`): `tools/bot-dunk-count.js` uses `runMatch`: the "away side, the default opponent at 1.98 m" was
+  in fact attacking with the home build each run. The home-side counts per build are attacking bodies of that build (right); their
+  defenders were 1.98 m (the defender's body), not the opponent's own.
+- **Every headless rules game since 14 Dec** with two different bodies: `npm run sim -- --rules ...` (and the games it saved for the
+  stats dashboard), `tools/rating-value.js` (the rating prices in `docs/rating-budget.md`), `tools/tune-bots.js` and the bot tendencies
+  in `docs/bot-tuning.md`, `tools/iq-study.js`, `block-study.js`, `block-aware-study.js`, `stance-study.js`, `loose-study.js`,
+  `tools/diagnose/`. With the default builds (1.90 m against the defender's 1.98 m) the difference is 8 cm per side; with any other
+  build it is that build on both sides when attacking. `tools/regression.js`, `npm run sim:test`'s determinism checks and the dunk
+  checks do not take the mirror default (they build their context directly) or do not depend on it.
+- **Cause 2, everywhere since 14 Dec**: contact, box-outs, post-ups, screens and anything else that touches the defender's or an
+  off-ball player's physics body used a 1.90 m capsule (reach, blocks and drawing use the build).

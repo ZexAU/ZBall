@@ -20,6 +20,11 @@ only when its body passes the human R2 test (`botBodyCanDunk`, `src/bot.js`); co
 after a dunk decision fell from 42 (Balanced 1.90 m) and 124 (1.50 m) to 0, with 1 left for Big and 1 for the away side (the body
 changed in the ~120 ms between the decision and the press). With the switch off nothing changes but the settings dump line.
 
+**M8 in one line (Agent's second chat; Ready for review):** why players change size with possession, measured with
+`node tools/body-per-possession.js` (sim and browser, 1v1 and 2v2): three causes in `docs/rules.md` "Body per player, M8": the
+headless sim's mirror builds (sizes follow the role, sim only), the reference capsule for every defender and off-ball player (physics
+only, browser and sim), and Quick Game started while the background game's away side has the ball (your build goes to the opponent).
+
 **What exists:**
 - `main`: the game as it was (instant movement, classic gait), plus docs (M1's sandbox inventory and M5's balance report in
   `docs/movement-animation.md`, the research results in `docs/handoff-assets/research-briefs/`, M4's `docs/physical-limits.md`
@@ -35,6 +40,7 @@ identical; Realistic passes checks and sims; `tools/buglog-test.js` not proven; 
 to `Animation` fail, a dispatch on `main` deploys both).
 
 **Proposals for the Mediator** (not tasks):
+- M8: fixes for its three causes (sim mirror default, the reference capsule in `roleEnter`, the Quick Game start order); and re-running the measurements it lists as skewed (M4's games, M7's away counts, sim-tuned values).
 - M6: the sandbox's step check now allows for the curve's planned sideways acceleration (a judge change, listed in M6 Results);
   the Cuts test got worse with Curves on (slips 2 to 3); the curve's balance tail on tight circles is unexplained.
 - M7: the bot decides a dunk about 120 ms before the game judges it (the shot stick's flick window); contact or a slowing run in
