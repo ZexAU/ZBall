@@ -148,13 +148,17 @@ Steps 0 to 3 are the core and are a few tasks each. Steps 4 and 5 are the resear
 - **Opacity:** growth that changes without visible reasons feels broken (EA FC). Every change needs its reason line.
 - **Sim speed:** a league week is 45 games; the box-score model handles bots' games, the full sim only the player's.
 
-## 6. Questions for CJ
+## 6. CJ's answers (17 Dec 2026, 00:32)
 
-1. Should the human player's growth use the same experience economy as the bots (you choose where to spend, bots spend by
-   personality)? (Recommended: yes, one economy.)
-2. Personality traits: are work ethic, ego, team-first, adaptability and ambition the right five, or are there others you picture?
-3. How visible should a bot's growth be: a full history with reasons, or only on request?
-4. Decline: should players age and retire across seasons in the first version, or is one season enough to start?
+| # | Question | CJ's answer | What it means |
+|---|---|---|---|
+| 1 | One growth economy for the human and the bots? | "when you say economy, you mean we have the same systems in place that we grow by? if so, yes" | Yes: the same systems decide how everyone grows; the human chooses where to spend, bots spend by personality. |
+| 2 | The five personality traits | "there's probably room for 20 personalities, so dont lock in any specific amounts" | The five traits in section 2 are examples, not a fixed list; up to about 20 personalities, and the package must allow any number. |
+| 3 | How visible is growth? | "ideally, we see everything. i love stats, as long as they're presented in a nice way" | Full history with reasons, presented well. |
+| 4 | Ageing and retirement in the first version? | "one season is enough for the concept" | One season first; ageing across seasons later. |
+
+CJ added: "another data point is to finish up the stats, tendencies and IQ. we have very limited amounts at the moment, and i feel
+this part deserves its own research brief". That brief is `brief-ratings-tendencies-iq.md`, written for an outside research run.
 
 ## Sources
 
