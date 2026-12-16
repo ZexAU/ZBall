@@ -106,6 +106,14 @@ property (planted feet) and then had to imitate the rest. Same root as T37 (the 
 The sandbox has no controller input (scripted demo and keys), so CJ has never felt its movement with a stick, and there is no
 tool that drives the sandbox and the game with the same stick moves.
 
+**How the game takes the planner (Mediator, 16 Dec, after M1).** M1 part e's option 1: the sandbox's planner owns the
+player's position and the physics capsule follows it. It is CJ's wish as stated ("the sandbox to become the movement"); option 3
+(rewrite its rules into the game's code) is how T36 step 1 drifted into imitation, and option 2 (two positions kept in sync)
+makes a new bug at every resync. Option 1 is the largest; its risks (online snapshot, the pivot's foot rules, the headless sim,
+bots tuned on instant movement) become tasks of their own in phase 2.
+Order inside phase 0 after M1: the sandbox gets a stick input first (a controller for CJ, and a scripted stick for the judge,
+both at `readInput`, line 463), then the side-by-side judge is built on it.
+
 **Phases** (each a series of small tasks; a phase starts when the one before is Done):
 0. **Know what we have** (measure only, no game change). M1: inventory of the sandbox's movement planner, each piece marked in the
    game / imitated / missing, with file and line. M2: the side-by-side judge: one stick script drives the sandbox and the game;
