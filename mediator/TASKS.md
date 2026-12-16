@@ -267,7 +267,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M7: The bot asks its body before it goes for a dunk
-Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one decision line, a switch, a counting run)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one decision line, a switch, a counting run)        For: the Agent project's second chat
 Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
 do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything". M4 (archive, Pass 3): the bot
 chooses a dunk from its dunk rating and a fixed distance (`src/bot.js` 444: `iq.dunk(P.rateDunk) >= k.dunkRating`,
