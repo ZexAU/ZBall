@@ -200,6 +200,50 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M28: A simple touch layout for testing on a phone: joystick, Shoot, Jump, Pass
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 2.5 hours (a touch input source, four controls, menus by touch, one headless touch test, screenshots)        For: the Agent project's second chat
+Why: CJ, 17 Dec: "can you write a task for a simple mobile touch layout. A joystick, shoot, jump, pass button. Just to mimic right stick,
+South and West button. Shoot button can be enter, jump button can be cancel/back. Stick at max can be auto sprint. ... It's not meant to
+replace the game or cover every control, just act as sufficient inputs to test on phone." Defaults the Mediator chose while CJ was away
+are listed under Spec (marked "default") for CJ to change.
+Spec:
+- A new input source in `src/input.js` (beside the keyboard and the pad, the same shape), shown only on a touch screen (the first touch
+  shows it; a key press or pad input hides it again), drawn as a plain HTML/CSS overlay over the game, no new library.
+- Joystick (left part of the screen, default: it appears where the thumb lands): the left stick, analog, same dead zone as the pad.
+  At full tilt (default: 95% of its radius or more) it also holds sprint (R2); a slider `touchSprintAt` (0.8 to 1.0), and 1.0 turns it off.
+- Shoot (right side): holding it is the right stick held at full tilt toward the basket (forward), letting go is the stick's release,
+  so the shot meter, green window, layups and dunks work as with the right stick (shot mode as set; R2 from a full joystick tilt still
+  makes a drive into a dunk). In menus, Shoot is confirm (Enter / Cross).
+- Jump: Cross (South) in play. In menus, Jump is back (Esc / Circle).
+- Pass: Square (West): a chest pass with the ball, a call for it without.
+- Menu button: the touch **Menu** button `docs/menu-spec.md` already describes (corner, during a game) opens the pause menu (Options);
+  in menus the joystick moves the focus (up, down, and left/right on a choice), Shoot confirms, Jump goes back.
+- Several fingers at once: joystick and a button together, and Shoot held while the joystick moves.
+- Buttons at least 64 px, thumb-reach on a phone held sideways (default: landscape first; portrait must still work). The page does not
+  scroll, zoom or select text under the controls (`touch-action: none` on them).
+- Online: a guest on a phone sends the same input as a pad (the input shape is the same; no netcode change).
+Must not change: keyboard and pad input; anything when the switch is off or no touch screen is used.
+Switch: `touchControls` (Settings > Controls, Off / Auto): Off on main, Auto (shown on a touch screen) on /test/.
+Pass lines:
+1. Switch off: `npm run check` passes and `node tools/regression.js` equals the baseline exactly (Results show it).
+2. A headless touch test (Playwright, a phone viewport with touch, landscape and portrait), each a yes from the game's state or log:
+   a drag on the joystick moves the player that way; full tilt sets sprint; under 95% it does not; Shoot held 0.5 s then released makes a
+   shot with a meter reading; Jump makes a jump; Pass with a teammate makes a pass; joystick held plus Shoot pressed works (two touches);
+   the Menu button opens the pause menu, the joystick moves its focus, Shoot opens a row, Jump goes back and closes it.
+3. On a desktop browser with no touch, nothing is drawn and no input changes (the test checks it).
+4. Screenshots attached: a game on a phone viewport, landscape and portrait, with the controls; the pause menu open by touch.
+5. `docs/menu-spec.md` (Touch) and `README.md` (controls) updated in the same PR; `CLAUDE.md` Menus line if the input files change.
+6. Files: `src/input.js`, a touch file if needed, `src/menu.js` (Menu button and the setting), `src/tuning.js`, `css/style.css`,
+   `index.html`, a test under `tools/`, the docs above, `mediator/TASKS.md` (Results).
+Reading rule: yes or no per item. Stop condition: if the right stick's shot cannot be driven by a button press without changing the
+shot code, stop and say what is missing (no shot code changes in this task).
+Expected in CJ's game: at /test/ on his phone, a thumb stick on the left moves him (pushed all the way he sprints); on the right, Shoot
+(hold and let go, like the right stick), Jump and Pass; a Menu button in the corner, and in menus Shoot picks and Jump goes back.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M27: How the sandbox's big cuts compare with a real 180 deg turn, contact by contact (measure only)
 Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 1.5 hours (one harness part, 9 sweep cases, CJ's two recordings)        For: the main Agent chat
 Why: CJ, 16 Dec: "i did a bunch of sharp turns that i think should initiate a stop pivot, but instead the legs go wild"; "movements flow
