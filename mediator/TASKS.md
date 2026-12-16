@@ -218,6 +218,76 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M3: Rating ceilings you can move, and one height range of 1.50 to 2.40 m
+Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1 hour        For: the Agent project's second chat (runs beside M2; no shared files)
+Why: CJ, 16 Dec: "we have our values which are acting as approximates and we can shape them to how it makes sense in a video game.
+we can extrapolate down if the player wants to be tiny ... i dont think anything in the data prevents us from just moving the
+slider"; "sounds like a simple task for a secondary agent". Decisions Part B (thin real-world values are approximations shaped for
+game feel). Range 1.50 to 2.40 m: the Mediator's call, CJ can change it in a word.
+Spec:
+1. **One height range.** Today it is set in three places that disagree: `src/gallery.js` 56 (1.70 to 2.30), `src/menu.js` 125 and
+   `src/panel.js` 38 (1.60 to 2.35). Make it one pair of values in `src/tuning.js` (min 1.50, max 2.40 m) that all three read.
+2. **Ceiling sliders.** For each capped rating (`RATINGS` with `capped`, `src/ratings.js`; `ratingCeiling` at 71), a scale in
+   `src/tuning.js`, default 1, that multiplies how far that rating's ceiling sits above or below 99 (or an equivalent that keeps
+   99 reachable by the best-suited body at scale 1: say which under Results), shown in the tuning panel's player folder with a
+   plain tooltip. Host only (guest lockout, `CLAUDE.md`). The formulas in `src/limits.js` are not changed.
+Must not change: any default build, any rating at the default scales, `tools/gen-limits.js` and `data/reference/`.
+Switch: the sliders at their default (1) are the switch; the regression run at defaults equals the baseline exactly.
+Pass lines:
+1. `node tools/regression.js` at defaults equals the baseline exactly (output under Results).
+2. `npm run check` passes, including `check:menu` and `check:limits`.
+3. `grep` for the old range values in `src/gallery.js`, `src/menu.js` and `src/panel.js` finds none; all three read the tuning
+   values (file and line under Results).
+4. With the height set to 1.50 m and to 2.40 m from each of the three places, the build saves and `ratingCeiling` returns a
+   number from 0 to 99 for every capped rating (a table under Results; any NaN, negative or above 99 is a fail).
+5. Each ceiling slider at 0.5, 1 and 1.5 moves its rating's ceiling the way its tooltip says, at 1.75 m and 2.10 m (table).
+6. Files changed: `src/tuning.js`, `src/ratings.js`, `src/gallery.js`, `src/menu.js`, `src/panel.js` (and `README.md` or a spec only
+   if they state the range), `mediator/TASKS.md` (Results).
+Reading rule: no noise (the regression is exact). Stop condition: if a single scale cannot move a ceiling without breaking "99 is
+reachable by the best-suited body" (Decisions Part B), stop and describe the choice under Results.
+Expected in CJ's game: player heights from 1.50 m to 2.40 m everywhere he edits a build; in the tuning panel's player folder, one
+slider per capped rating that raises or lowers how high that rating can go at a height. Nothing else changes until he moves them.
+What a 1.50 m or 2.40 m body then does in play is M4's question, not this task's.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M4: Find every place a body size is assumed instead of measured
+Status: Open (after M3)        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 2 hours        For: the Agent project's second chat
+Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
+do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything"; "sounds more like an
+implementation and auditing issue if we used fixed distance before in the dribble". History: the dribble hand used a fixed 12 cm,
+so tall players dribbled to their knees (`docs/review-lessons.md`, Dribble row). Diagnose before building: this task measures and
+lists; every fix is a later task.
+Spec: no change to `src/`. Write the findings as a new section of `docs/physical-limits.md` ("Fixed sizes in the code, M4").
+1. **Code audit.** In the files that place, pose or judge a body (`src/anim.js`, `skeleton.js`, `stance.js`, `dribble.js`,
+   `handling.js`, `pivot.js`, `finishing.js`, `shooting.js`, `reach.js`, `contact.js`, `defender.js`, `pdefense.js`, `player.js`,
+   `teammate.js`, `bot.js`, `botiq.js`, `intercept.js`, `moves.js`), every numeric literal that is a length (m), a height, a time of
+   a body movement or a speed, and is not derived from the body's height, leg, arm or wingspan, or a rating. One row each: file and
+   line, the value, what it controls, and why it is or is not a problem at 1.50 m and 2.40 m. Tuning values in `src/tuning.js` that
+   are sized for one height (for example "the hand sliders are for a 1.9 m player", `src/panel.js` 38) count too.
+2. **Measured at the ends.** Run the existing checks with the player at 1.50 m and at 2.40 m (after M3): `check:pose`,
+   `check:dribblescale`, `check:dunk`, `check:gather`, `check:limits`, `check:crossover`, and a 1v1 headless game each way. Report
+   every failure and its first frame. Then once at 1.20 m (a probe only; outside the range), the same list, reported the same way.
+3. **Bots assuming outcomes.** Every place a bot picks an action (shot, dunk, layup, drive, block, steal, rebound) and whether it
+   asks the body model (as `dunkWindow` and the block read do) or assumes (file and line, one row each).
+Pass lines:
+1. The audit lists every numeric literal over 0.01 with a length or time meaning in the listed files that is not built from body
+   size or a rating; the Mediator greps three of the files itself and compares (zero missing in those three).
+2. Each check in part 2 is reported at 1.50, 2.40 and 1.20 m with pass or fail and, for a fail, the first failing frame or case;
+   the commands are under Results so the Mediator can re-run two of them.
+3. Part 3 has one row for each action named, with file and line; the Mediator opens five and they say what the row claims.
+4. No file under `src/` changes; `npm run check` passes.
+Reading rule: the checks are deterministic (a difference between runs of the same check means a flaky check, which is reported, not
+averaged). Stop condition: if a check cannot be run at another height without changing it, say which and why, and go on with the rest.
+Expected in CJ's game: nothing changes. CJ gets a short list from the Mediator: what breaks for small and tall players, and where
+the game assumes instead of measuring. Fixes become their own tasks.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## Research brief texts
 
 <details><summary>Motion briefs 9, 10 and 11 as sent (16 Dec, revised the same evening)</summary>
