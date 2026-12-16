@@ -245,7 +245,7 @@ Stopped at the size (rule 8), not at the stop condition: the planned loading sta
   at the plant within 0.01 rad of 0.45 x angle everywhere. Run after the launch 0.0 to 3.4 deg everywhere. Exit share within 0.08 in
   19 of 21; **out at 90 deg from 6 m/s (0.607 against 0.745) and 120 deg from 6 m/s (0.595 against 0.680).** Falls 1 (90 at 6 m/s,
   a bad step), slips 0. **Catch lifts 4** (one overstretch each at 180 at 3 m/s, 45 at 6, 60 at 6, 180 at 6).
-  Before (M14, same sweep): exit out of range in 9 cases, falls 9, slips 3.
+  Before (M14's final code, same sweep): exit out of range in 10 cases, falls 10, slips 2.
 - **Line 2:** the planned push (the centre-of-mass path) peaks at 1.80 body weights horizontal and about 2.0 vertical in every case.
   **Measured on the drawn body (`PH.aF`, what the slip judge reads), horizontal peaks are 1.79 to 4.32** (vertical 1.59 to 2.37):
   short spikes at the plant from the drawn body (no slip, because the judge needs 0.05 s over its limit). Not traced.
