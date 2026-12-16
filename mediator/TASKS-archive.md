@@ -3004,3 +3004,155 @@ Verdict (Mediator, 17 Dec 2026): **Done.**
 Root cause, not a workaround: the check no longer does work it never used. `shot-compare.js` could take the same line (one page, not hit).
 Outside review (after two misses): -
 CJ's game: -
+
+## M22: A planted foot never slides and a leg is never asked past its length (sandbox)
+Status: Not done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the lift decision against reach, then the sweep, the recordings and the gait numbers)        For: the main Agent chat
+Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
+body parts, not faking them to match the movement"; and, keep: "straight line mimicking the sandbox functions perfectly as it did".
+M19 (archive): in the 21-case sweep and CJ's two recordings, 185 of 220 planted legs are asked to reach past their length (up to 1.98
+times) and the drawn ankle leaves its plant spot (median 7.8 cm, 90th percentile 37 cm, up to 97 cm), because the foot is kept planted
+while the body travels on: the gait clock (119) or the turn script's hand-back (65) lets it go too late. M18 (archive, Not done): its
+remaining falls, slips and catches land on these frames.
+Spec: in the sandbox. A planted foot is lifted, or the step is re-planned, before its leg would have to stretch past its length; the lift
+is decided against reach (the foot's distance from the hip over the next steps' planned body motion), not only by the clock or the turn
+script. A planted foot does not move on the floor while planted. The turn script's foot roles still hold (if a role foot must lift
+early, the plan takes the next step instead, as M18's takeover does).
+Must not change: straight-line running (CJ: "functions perfectly"): straight jog and sprint keep their cadence and step length; curves
+(M6) and planted cuts (M14 to M18) keep passing what they passed.
+Switch: a sandbox layer "Reach-aware feet" (on by default in the sandbox, rule 13); off gives today's page exactly.
+Pass lines:
+1. Over the 21-case sweep and CJ's two recordings: frames where a planted leg's needed length exceeds its real length: 0; drawn ankle's
+   movement while planted: at most 1 cm (the M19 tool's measure) in every case.
+2. Straight running (a scripted 6 s jog and 6 s sprint, and the straight parts of CJ's recordings): cadence and step length within 3% of
+   the page before, and both within Brief 1's ranges for that speed.
+3. The sweep: everything M18 passed still passes (contact, pelvis, direction, visible brake, exit share, braking phase under 0.6 s); falls 0,
+   slips 0, catches 0 (catches split by reason: an early lift for reach is a step, not a catch).
+4. CJ's two recordings: falls and slips 0 in cuts and curves; M6's three circles: no cuts, no falls.
+5. The drawn body's push (20 Hz, M17's filter): vertical peaks within real ranges (running at most 3.0 body weights, Cavanagh and
+   Lafortune 1980 as the Agent cited; a plant at most 4.0, Brief 2); horizontal at most 1.9 (Brief 2: 1.84); counts before and after.
+6. With the layer off: nine tests, `stick-check.py`, `curve-check.py`, `cut-check.py` identical to the page before (exact).
+7. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic. Stop condition: if line 2 cannot hold while line 1 does (the straight gait itself overstretches), stop and
+show where: then the straight gait needs its own task and CJ's word.
+Expected in CJ's game: at /test/sandbox/, feet stay where they land and step again before a leg stretches; turns, cuts and circles no
+longer throw a leg out or slide a foot; straight running looks exactly as before.
+Results (Agent, 17 Dec 2026): **stopped at the stop condition** (the straight gait itself overstretches), plus a second blocker
+the Spec does not cover (the planned pelvis is above any leg's reach after cuts). Built and measured as far as that; details below.
+- Files and commit: `tools/anim-sandbox/index.html` (layer "Reach-aware feet", `LY.reach`, on in the sandbox per rule 13;
+  `reachGuard`, `reachLand`, `reachPred`, a touchdown wait; `P.reachLook` 2 frames, `P.reachLand` 0.97, `P.reachWait` 1.5 s) and
+  `tools/anim-sandbox/harness/plan-vs-body.py` (`--part 22`, `--off LAYER`), Animation 8758c36. No other files.
+- What the layer does: a planted foot whose drawn hip, predicted 2 frames on, would be past the leg's length (thigh + shin) steps off
+  now, keeping the touchdown the gait clock or turn script planned (lift reason `reach`); the turn script's braking step and inside
+  foot are lifted early the same way; the plant foot only after the drive starts (`tD`); a foot the script needs down is held. A
+  swinging foot's landing spot is pulled in toward the hip's place at touchdown (0.97 of the leg), and a foot does not touch down
+  while the hip is out of its reach (waits, at most 1.5 s).
+- Command: `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 22 --out p22.json` (twice:
+  md5 50f1a53d… both). Before = the same tool on a copy of the page at f817eb1 (M18, before M19's read hook; the page body is the same
+  as 8b8c665's, M19 showed).
+- Line 1 (before -> after), sweep 21 cases: planted frames past the leg's length 1843 -> 1 (180@4.5, ratio 1.0004 at a
+  touchdown); worst ratio 1.97 -> 1.001; drawn ankle off its plant max 96.9 -> 1.15 cm. Recordings: arc 513 -> 2 (1.024, 2.9 cm),
+  stand-after-running 188 -> 0. Planted foot moving on the floor (heel spot or ball, whichever stays): 0.0 before and after. Not met
+  exactly (3 frames left, all at touchdowns), see the blocker below.
+- Line 2, straight 6 s runs (from 2 s): jog speed 2.86, cadence 2.553 -> 2.586 (+1.3%), step length 1.121 -> 1.109 (-1.1%); sprint
+  8.12, cadence 3.554 -> 3.546 (-0.2%), step length 2.284 -> 2.289 (+0.2%). Brief 1 (sandbox motion brief, running law) at those
+  speeds: within its 5 to 10% spread (the page uses the law). **But contact time changes**: jog 0.298 -> 0.266 s, sprint 0.134 ->
+  0.100 s; Brief 1's law Tc = 0.626·v^-0.775·√(L/0.93) gives 0.297 and 0.133 s, which the page before matched. Planted-leg overstretch
+  on the page before, straight: jog 21 frames (landing too far ahead while accelerating, up to 1.13), sprint 46 frames (every step's
+  last 30 to 40 ms, foot 0.5 to 0.7 m behind the hip, up to 1.105). **So at the Brief's contact times the straight gait itself asks the
+  leg past its length; holding line 1 shortens the sprint's contact 25% off the Brief.** That is the stop condition ("the straight
+  gait itself overstretches"): the straight gait needs its own task and CJ's word.
+- Blocker 2 (not in the Spec): after cuts of 60 deg and more the planned pelvis height is above any leg's reach for 0.4 to 0.8 s on the
+  page before: frames where even the lower hip is higher than a flat-footed ankle plus the leg: sweep 1154 frames, up to 70 cm
+  (180@4.5 and 180@6: pelvis to 1.77 m; the loaded plant's planned rise, `pcutLoadDrop`, rising at `P.pcRiseDec` 4 m/s2 until the
+  exit fade), arc recording 284 (26 cm). No foot placement can satisfy line 1 there: on the page before the planted leg is stretched
+  (M19's 97 cm); with the layer the feet stay in the air (frames with both feet up in the sweep 4106 -> 7468; in 90@3 both feet are up
+  0.65 s after the exit). Fixing it means changing the cut's vertical plan, which the Spec does not ask for (and "planted cuts keep
+  passing").
+- Line 3 (cut-check.py, layer on, before -> after): falls 2 -> 3, slips 2 -> 0, catches 6 -> 2 (the 6 were overstretch; the 2 are
+  missed-step, after the floating exit), braking phase max 0.483 -> 0.583 s, fallbacks 0 -> 0. Not met (falls 3: 180@4.5, 90@6, 180@6).
+- Line 4 (cut-check.py recordings): arc falls 2 -> 3, slips 2 -> 1; stand-after-running falls 4 -> 5, slips 2 -> 1. Not met. Circles
+  (curve-check.py with the layer on): not run.
+- Line 5 (push peaks): not run (stopped).
+- Line 6, layer off (`--off reach`) against the page before: nine tests md5 5d037730… both (= M18/M19); `cut-check.py` bddfd4c9… both;
+  `curve-check.py` 5cb86ead… both; `stick-check.py` identical except its live_vs_playback section, which differs between two runs of
+  the same page too (wall clock).
+- Line 7: files as listed. Game regression not run (no game file changed).
+- What CJ would see at /test/sandbox/ (layer on, rule 13; untick "Reach-aware feet" for today's feet): straight running with
+  shorter ground contact (sprint most), no stretched legs or sliding feet in running, and after sharp cuts both feet in the air for a
+  moment while the hips are planned too high.
+- Proposed follow-ups (for the Mediator): (a) the straight gait: contact times from Brief 1 against a drawn leg that cannot reach
+  them (heel rise at toe-off, `ft.alpha` max 0.7 rad, and the hip height are where the length comes from), CJ's word first; (b) the
+  planted cut's vertical plan: the pelvis rises above leg reach for 0.4 to 0.8 s after cuts of 60 deg and more (up to 70 cm at 180),
+  from `pcutLoadDrop`'s rise (`V2`, `pcRiseDec`) and the exit fade; (c) then M22's lines again.
+Verdict (Mediator, 17 Dec 2026): **Not done** (stopped at its stop condition, after building; the first miss on the planted feet).
+Line 1 nearly met (sweep: planted frames past the leg's length 1843 to 1, drawn ankle off its plant 96.9 to 1.15 cm; recordings 513 to 2
+and 188 to 0); line 2 is the stop condition: at Brief 1's contact times the straight gait itself asks the leg past its length (jog 21
+frames up to 1.13, sprint 46 frames up to 1.105, each step's last 30 to 40 ms), so holding line 1 shortened sprint contact 0.134 to 0.100 s
+(25% off the Brief). Blocker 2, outside the Spec: after cuts of 60 deg and more the planned pelvis rises above any leg's reach for 0.4 to
+0.8 s (up to 70 cm at 180 deg; M15's loaded plant rise), so feet float. Lines 3 and 4 not met (falls 3; recordings worse), 5 not run.
+Line 6 met (layer off identical, Agent's md5s). Not re-run by the Mediator: the task stopped; the numbers set the next tasks.
+Next: M24 (the cut's rise within reach, technical); the straight gait waits on CJ (A13); then M22's lines again.
+Outside review (after two misses): -
+CJ's game: -
+
+## M23: `docs/ai-architecture.md`: no archetype presets for players; a section for build testing and tournaments (docs only)
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: main (docs only)        Size: 30 minutes        For: the Agent project's second chat
+Why: CJ, 17 Dec: "archetypes was a passing mention from a chat that made its way into a decision log no doubt, cause i didnt ask for it";
+16 Dec (game-mode research Q4): no presets, tendencies per player, no set roles once the ranked ladder exists. Decisions Part B (corrected
+17 Dec). `docs/ai-architecture.md` section 6 still plans the bots around archetype presets with ranges.
+Spec: rewrite the parts of `docs/ai-architecture.md` (section 6 and anything else that leans on archetypes) to match Decisions Part B and
+`docs/research/gamemodes/player-model-decisions.md` (sections 1 and 2): archetypes are not fixed presets or labels for players; tendencies are measured per
+player; archetypes may act as influences where applicable, not everywhere and never set in stone (CJ, 17 Dec: "i would say not
+never, but rather they should be used as influences where applicable, not everywhere, and not set in stone"). **And add a section of its own, "Build testing, tournaments and randomised builds"** (CJ, 17 Dec: "im VERY excited for that, so
+ensure it gets it's own section to not be missed"), from Decisions Part B's section of the same name: archetypes as test builds and their
+reading as diagnosis (passing builds scoring very low: a teamwork problem; three-point builds scoring very high: a defence or shooting-rate
+problem), training data, tournaments of archetypes, combinations and team compositions, and randomised build tests once the game is stable.
+Plans only, no new tool. Do not edit `docs/research/gamemodes/` (the research chat's folder).
+No code change.
+Pass lines:
+1. `grep -n -i "archetype" docs/ai-architecture.md` shows no line that makes archetypes fixed presets or labels for players; every remaining
+   line is a test build, a research finding or an influence that the text says is optional and adjustable (each listed under Results).
+2. The section cites Decisions Part B and the gamemodes file; the new section "Build testing, tournaments and randomised builds" exists and
+   carries every point of Decisions Part B's section of that name.
+3. `git diff` touches `docs/ai-architecture.md` and `mediator/TASKS.md` only.
+Expected in CJ's game: nothing changes.
+Results (Agent, 17 Dec, second Agent chat):
+**Commits.** `542f3bc` (branch `m23-no-archetype-presets`), merged by PR 347 as `7a0a1bb`. **Pass 3:** the merge touches
+`docs/ai-architecture.md` only (1 file); plus this `mediator/TASKS.md` commit. No code, no other doc; `docs/research/gamemodes/` untouched.
+**What changed in `docs/ai-architecture.md`:**
+- Section 5: the paragraph "An archetype is a preset of tendencies with a range around each one ... Each bot is an archetype plus its own
+  variation" is replaced: tendencies are each player's own, measured from that player alone; no archetype or role presets; no set roles
+  once the ranked ladder exists; labels describe what a player turns out to do, never a box; archetypes may act as influences where
+  applicable (optional, adjustable, not everywhere, never set in stone); their main use is test builds (section 7). Cites Decisions Part B
+  and `docs/research/gamemodes/player-model-decisions.md` sections 1 and 2, with CJ's 16 and 17 Dec words.
+- Section 6, "What limits it": "three ways" becomes two (ratings, IQ); item 3 "Archetypes are soft bounds" (centre, spread, fitness cost,
+  the report flagging bots outside their archetype) is removed and replaced by "no archetype bound", with the note that it was never CJ's
+  and was removed on 17 Dec.
+- Section 6, "How": step 1 starts from the player's own measured tendencies (a brand-new player's start is still to define, an archetype
+  may be one optional influence there); step 3's opponent pool is past champions and fixed **test builds** (was "fixed archetypes"); the
+  "Keeps personality" bullet no longer rests on archetype bounds.
+- **New section 7, "Build testing, tournaments and randomised builds"**, with every point of Decisions Part B's section of that name:
+  archetypes as test instruments, not player presets (strongest builds, where the game breaks); reading as diagnosis (passing builds very
+  low: teamwork problem; three-point builds very high: defence or shooting-rate problem); training data wanted; tournaments for the best
+  archetypes, combinations and team compositions; randomised build tests once the game is stable (builds, and combinations of stats or
+  tendencies). Plans only. "Order of work" is now section 8 (nothing outside the file refers to the old number: `grep` of `docs/`,
+  `CLAUDE.md`, `README.md`, `mediator/TASKS.md`).
+- "Decided": the 13 Dec line loses the clause "archetypes are soft bounds that cost fitness" (note: removed 17 Dec, never CJ's); a line for
+  "No archetype or role presets for players" with both sources.
+**Pass 1.** `grep -n -i "archetype" docs/ai-architecture.md`, every line:
+225, 229 (section 5): the rule itself (no presets) and archetypes as optional influences where applicable, never set in stone;
+262, 263, 265 (section 6): "no archetype bound", the note that soft bounds were removed, and an influence as optional and adjustable;
+274 (section 6, How): an archetype as one optional influence for a brand-new player's start;
+311, 319 (section 7): archetypes as test builds and tournaments of them;
+344, 345, 346 (Decided): the removed clause, and the no-presets decision.
+None makes archetypes fixed presets or labels for players. Left as it was: line 42 "Team context (role in the play, matchup)", a player's
+part in a called play, not a role preset.
+**Pass 2.** Section 5 and Decided cite `docs/DECISIONS.md` Part B and `docs/research/gamemodes/player-model-decisions.md` sections 1 and 2;
+section 7 cites Decisions Part B's section of the same name.
+Verdict (Mediator, 17 Dec 2026): **Done.**
+1. Done. `grep -n -i archetype docs/ai-architecture.md`: every line is a test build, a research note, the withdrawn bound, or an influence
+   the text calls optional and adjustable.
+2. Done. Cites Decisions Part B and the gamemodes file; section 7 "Build testing, tournaments and randomised builds" carries every point.
+3. Done. The merge touches `docs/ai-architecture.md` only.
+Outside review (after two misses): -
+CJ's game: -
