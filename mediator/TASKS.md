@@ -209,7 +209,7 @@ Pass lines:
 Expected in CJ's game: /test/sandbox/ opens with Planted cuts on: sharp turns plant and drive out (M15's state, not finished).
 Results (Agent, 17 Dec 2026):
 - **Commit.** `Animation` 0cc8a29: `tools/anim-sandbox/index.html`, one line (147): `pcuts:false` to `pcuts:true` and its comment
-  ("on by default in the sandbox for testing (M16)"). `git diff f519938 0cc8a29` is that line only. Pages dispatched on `main`
+  ("on by default in the sandbox for testing (M16)"). `git diff f519938 0cc8a29 -- tools/anim-sandbox src` is that line only (the rest of that range is `main`'s docs, merged in at bf472c3). Pages dispatched on `main`
   (run 49804922216, success).
 - **Line 2.** Opened https://zexau.github.io/ZBall/test/sandbox/ in the built-in browser after the deploy: `SB.LY.pcuts` true, the
   "Planted cuts" box ticked, the new comment in the page.
