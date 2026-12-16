@@ -43,7 +43,7 @@
   tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); }
   .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; border: 1px solid var(--line); color: var(--text-2); }
   .flag-bad { color: var(--bad); } .flag-warn { color: var(--warn); } .flag-ok { color: var(--good); }
-  canvas#court { background: var(--court); border-radius: 10px; width: 100%; max-width: 620px; display: block; }
+  canvas#court { background: var(--court); border-radius: 10px; width: 100%; display: block; }
   .feed { height: 120px; overflow: auto; font-size: 12px; color: var(--text-2); margin-top: 8px; }
   .feed div:first-child { color: var(--text); }
   .scoreline { display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
@@ -74,6 +74,9 @@
     <button data-t="about">About</button>
   </nav>
   <div class="spacer"></div>
+  <label class="small muted">Court
+    <select id="courtSel"><option value="full">Full court, 5v5, 12-min quarters</option><option value="half">Half court, 5v5, 5-min quarters</option></select>
+  </label>
   <label class="small muted">Base rates
     <select id="calibSel"><option value="real">Real (NBA 2024-25)</option><option value="game">ZBall game (measured)</option></select>
   </label>
@@ -83,7 +86,7 @@
 
 <section id="watch" class="on">
   <div class="row">
-    <div class="card" style="flex:1 1 560px">
+    <div class="card" style="flex:1 1 760px">
       <div class="row" style="align-items:center;margin-bottom:10px">
         <select id="wHome"></select><span class="muted">vs</span><select id="wAway"></select>
         <button class="b primary" id="wPlay">Play a game</button>
@@ -187,7 +190,7 @@ const $ = id => document.getElementById(id);
 const fmt = (x, d = 1) => x == null || isNaN(x) ? '-' : (+x).toFixed(d);
 const pct = x => x == null ? '-' : (100 * x).toFixed(1) + '%';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const S = { calibWhich: 'real', C: null, L: null, watchGame: null };
+const S = { calibWhich: 'real', court: 'full', C: null, L: null, watchGame: null };
 let busyN = 0;
 function busy(msg) { $('busy').textContent = msg || ''; }
 const tick = () => new Promise(r => setTimeout(r, 0));
@@ -206,16 +209,17 @@ function srcOf(w) { return w === 'game' && window.PL_GAME ? Object.assign({}, PL
 async function calibrate() {
   busy('Calibrating to ' + (S.calibWhich === 'game' ? 'the game' : 'the real world') + '...'); await tick();
   const C = PL.makeCalib(srcOf(S.calibWhich));
-  await new Promise(res => { let i = 0; const step = () => { PL.autoCalibrate(C, { iters: 1, seeds: [4242, 4243] }); i++; if (i < 5) { busy('Calibrating ' + i + '/5'); setTimeout(step, 0); } else res(); }; step(); });
+  await new Promise(res => { let i = 0; const step = () => { PL.autoCalibrate(C, { iters: 1, seeds: [4242, 4243], court: S.court }); i++; if (i < 5) { busy('Calibrating ' + i + '/5'); setTimeout(step, 0); } else res(); }; step(); });
   S.C = C; busy(''); S.calibDone = false;
 }
+$('courtSel').addEventListener('change', async e => { S.court = e.target.value; await calibrate(); newLeague(); drawCourt(); if ($('calib').classList.contains('on')) renderCalib(); });
 $('calibSel').addEventListener('change', async e => { S.calibWhich = e.target.value; await calibrate(); newLeague(); if ($('calib').classList.contains('on')) renderCalib(); });
 
 // ---------- league ----------
 function newLeague() {
   S.L = PL.makeLeague(Math.floor(Math.random() * 1e6)); S.spread = [];
   fillTeamSelects(); renderStandings(); renderLeaders(); $('lNext').disabled = true; $('lSeason').disabled = false;
-  $('lInfo').textContent = 'Season ' + S.L.season + ', not played yet. 10 teams, 18 games, 5-minute quarters.';
+  $('lInfo').textContent = 'Season ' + S.L.season + ', not played yet. 10 teams, 18 games, ' + (S.court === 'full' ? 'full court, 12-minute quarters.' : 'half court, 5-minute quarters.');
   renderSpread();
 }
 function fillTeamSelects() {
@@ -227,7 +231,7 @@ $('lNew').onclick = () => newLeague();
 $('lSeason').onclick = async () => {
   $('lSeason').disabled = true; busy('Playing the season...'); await tick();
   const L = S.L;
-  const run = PL.seasonRunner(L, { calib: S.C });
+  const run = PL.seasonRunner(L, { calib: S.C, court: S.court });
   await new Promise(res => { const step = () => { const more = run.next(6); busy('Playing the season: game ' + run.played + ' of ' + run.total); if (more) setTimeout(step, 0); else res(); }; step(); });
   busy(''); $('lNext').disabled = false;
   S.spread.push({ season: L.season, ...PL.styleSpread(L, L.season) });
@@ -332,28 +336,43 @@ function lineChart(el, series, o = {}) {
 
 // ---------- watch a game ----------
 const cv = $('court'), cx = cv.getContext('2d');
-const CW = 15.24, CTOP = 11.5, CBOT = -1.6;
-function toPx(x, y) { const s = cv.width / CW; return [cv.width / 2 + x * s, (CTOP - y) * s]; }
+// Half court: the attacking half, hoop at 0,0, y out from the baseline. Full court: 28.65 m by 15.24 m, team 0 attacks
+// the right basket, team 1 the left; the engine works in the attacking team's frame, so a point maps by who has the ball.
+const HALF = { w: 15.24, top: 11.5, bot: -1.6 }, FULL = { len: 28.65, wid: 15.24, hoop: 14.325 - 1.575 };
+let isFull = () => S.court === 'full';
+function scale() { return isFull() ? cv.width / FULL.len : cv.width / HALF.w; }
+function toPx(x, y, off) {
+  const s = scale();
+  if (!isFull()) return [cv.width / 2 + x * s, (HALF.top - y) * s];
+  const dir = off === 1 ? -1 : 1;                       // team 0 attacks to the right
+  const X = dir * (FULL.hoop - y), Y = dir * x;
+  return [cv.width / 2 + X * s, cv.height / 2 + Y * s];
+}
 function drawCourt() {
-  const s = cv.width / CW; cv.height = Math.round((CTOP - CBOT) * s);
-  cx.fillStyle = getComputedStyle(document.body).getPropertyValue('--court'); cx.fillRect(0, 0, cv.width, cv.height);
-  cx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--court-line'); cx.lineWidth = 2;
-  const [bx0, by] = toPx(-7.62, -1.22), [bx1] = toPx(7.62, -1.22); cx.beginPath(); cx.moveTo(bx0, by); cx.lineTo(bx1, by); cx.stroke();
-  const [lx, ly] = toPx(-2.45, 4.58), [rx] = toPx(2.45, 4.58); cx.strokeRect(lx, ly, rx - lx, by - ly);
-  const [hx, hy] = toPx(0, 0); cx.beginPath(); cx.arc(hx, hy, 0.23 * s, 0, Math.PI * 2); cx.strokeStyle = '#c97a3a'; cx.stroke();
-  cx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--court-line');
-  cx.beginPath(); const a = Math.asin(PL.CORNER_X / PL.ARC);
-  const [c1x, c1y] = toPx(-PL.CORNER_X, -1.22), [c2x, c2y] = toPx(-PL.CORNER_X, PL.CORNER_Y); cx.moveTo(c1x, c1y); cx.lineTo(c2x, c2y);
-  cx.arc(hx, hy, PL.ARC * s, Math.PI + (Math.PI / 2 - a), 2 * Math.PI - (Math.PI / 2 - a));
-  const [c3x, c3y] = toPx(PL.CORNER_X, -1.22); cx.lineTo(c3x, c3y); cx.stroke();
-  const [fx, fy] = toPx(0, 4.58); cx.beginPath(); cx.arc(fx, fy, 1.8 * s, Math.PI, 2 * Math.PI); cx.stroke();
+  cv.width = isFull() ? 900 : 620;
+  const s = scale(); cv.height = Math.round(isFull() ? FULL.wid * s : (HALF.top - HALF.bot) * s);
+  const css = getComputedStyle(document.body);
+  cx.fillStyle = css.getPropertyValue('--court'); cx.fillRect(0, 0, cv.width, cv.height);
+  cx.strokeStyle = css.getPropertyValue('--court-line'); cx.lineWidth = 2;
+  const ends = isFull() ? [0, 1] : [0];
+  if (isFull()) { cx.strokeRect(1, 1, cv.width - 2, cv.height - 2); cx.beginPath(); cx.moveTo(cv.width / 2, 0); cx.lineTo(cv.width / 2, cv.height); cx.stroke(); cx.beginPath(); cx.arc(cv.width / 2, cv.height / 2, 1.8 * s, 0, Math.PI * 2); cx.stroke(); }
+  for (const o of ends) {
+    const L = (x, y) => toPx(x, y, o);
+    const line = pts => { cx.beginPath(); pts.forEach((p, i) => { const q = L(p[0], p[1]); i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); }); cx.stroke(); };
+    if (!isFull()) line([[-7.62, -1.22], [7.62, -1.22]]);
+    line([[-2.45, -1.575], [-2.45, 4.2], [2.45, 4.2], [2.45, -1.575]]);
+    const arcPts = []; for (let a = -Math.acos(PL.CORNER_Y / PL.ARC) ; a <= Math.acos(PL.CORNER_Y / PL.ARC) + 1e-9; a += 0.05) arcPts.push([PL.ARC * Math.sin(a), PL.ARC * Math.cos(a)]);
+    line([[-PL.CORNER_X, -1.575], [-PL.CORNER_X, PL.CORNER_Y]].concat(arcPts).concat([[PL.CORNER_X, PL.CORNER_Y], [PL.CORNER_X, -1.575]]));
+    const ft = []; for (let a = -Math.PI / 2; a <= Math.PI / 2 + 1e-9; a += 0.1) ft.push([1.8 * Math.sin(a), 4.2 + 1.8 * Math.cos(a)]); line(ft);
+    const h = L(0, 0); cx.beginPath(); cx.arc(h[0], h[1], 0.23 * s, 0, Math.PI * 2); cx.strokeStyle = '#c97a3a'; cx.stroke(); cx.strokeStyle = css.getPropertyValue('--court-line');
+  }
 }
 const W = { frames: null, i: 0, t: 0, playing: false, game: null, last: 0, teams: null };
 $('wPlay').onclick = () => {
   const h = +$('wHome').value, a = +$('wAway').value; if (h === a) { $('sClock').textContent = 'Pick two different teams.'; return; }
   // a watched game is an exhibition: it is played on copies, so nobody grows from it
   const H = JSON.parse(JSON.stringify(S.L.teams[h])), A = JSON.parse(JSON.stringify(S.L.teams[a]));
-  const g = PL.playGame(H, A, { seed: Math.floor(Math.random() * 1e9), calib: S.C, record: true, size: 5, qmin: 5 });
+  const g = PL.playGame(H, A, { seed: Math.floor(Math.random() * 1e9), calib: S.C, record: true, size: 5, court: S.court });
   W.game = g; W.frames = g.frames; W.i = 0; W.t = 0; W.playing = true; W.teams = [H, A]; W.last = performance.now();
   W.who = {}; for (const T of W.teams) for (const p of T.players) W.who[p.id] = { p, T };
   $('sHome').innerHTML = '<span class="dot" style="background:' + H.color + '"></span>' + esc(H.name); $('sAway').innerHTML = esc(A.name) + ' <span class="dot" style="background:' + A.color + '"></span>';
@@ -376,17 +395,17 @@ function render() {
   drawCourt();
   const F = W.frames, a = F[W.i], b = F[Math.min(W.i + 1, F.length - 1)];
   const span = Math.max(0.6, b.t - a.t), k = Math.min(1, W.t / span), e = k * k * (3 - 2 * k);
-  const s = cv.width / CW;
+  const s = scale();
   for (const id in b.pos) {
     const pa = a.pos[id] || b.pos[id], pb = b.pos[id];
-    const x = pa[0] + (pb[0] - pa[0]) * e, y = pa[1] + (pb[1] - pa[1]) * e; const [px, py] = toPx(x, y);
+    const qa = toPx(pa[0], pa[1], a.off), qb = toPx(pb[0], pb[1], b.off); const px = qa[0] + (qb[0] - qa[0]) * e, py = qa[1] + (qb[1] - qa[1]) * e;
     const w = W.who[id]; if (!w) continue;
     cx.beginPath(); cx.arc(px, py, 0.42 * s, 0, Math.PI * 2); cx.fillStyle = w.T.color; cx.fill();
     cx.lineWidth = 2; cx.strokeStyle = '#121315'; cx.stroke();
     cx.fillStyle = '#efefef'; cx.font = '11px system-ui'; cx.textAlign = 'center'; cx.fillText(w.p.name.split(' ')[1] || w.p.name, px, py - 0.55 * s);
   }
   const ba = a.ball || b.ball, bb = b.ball || a.ball;
-  if (ba && bb) { const [px, py] = toPx(ba[0] + (bb[0] - ba[0]) * e, ba[1] + (bb[1] - ba[1]) * e); cx.beginPath(); cx.arc(px, py, 0.17 * s, 0, Math.PI * 2); cx.fillStyle = '#e8873a'; cx.fill(); }
+  if (ba && bb) { const qa = toPx(ba[0], ba[1], a.ball ? a.off : b.off), qb = toPx(bb[0], bb[1], b.ball ? b.off : a.off); const px = qa[0] + (qb[0] - qa[0]) * e, py = qa[1] + (qb[1] - qa[1]) * e; cx.beginPath(); cx.arc(px, py, 0.17 * s, 0, Math.PI * 2); cx.fillStyle = '#e8873a'; cx.fill(); }
   const f = a;
   $('sScore').textContent = f.score[0] + ' - ' + f.score[1];
   $('sClock').textContent = 'Quarter ' + f.q + ', ' + clockStr(f.clock) + ' left. ' + (W.teams[f.off].name) + ' ball. ' + f.txt;
@@ -442,6 +461,7 @@ $('jRun').onclick = async () => {
 
 // ---------- calibration table ----------
 const CROWS = [
+  ['transition_share', 'Transition: share of possessions pushed before the defence is set', pct, 0.05, true],
   ['three_rate', 'Three-point attempt rate (3PA / FGA)', pct, 0.08],
   ['efg', 'Effective FG%', pct, 0.04],
   ['ft_rate', 'Free throws per FGA (FTA / FGA)', v => fmt(v, 3), 0.08],
@@ -459,7 +479,7 @@ const BROWS = [['very_tight', 'Very tight (0-2 ft)'], ['tight', 'Tight (2-4 ft)'
 async function renderCalib() {
   busy('Playing a calibration season...'); await tick();
   const L = PL.makeLeague(1);
-  const res = PL.playSeason(L, { calib: S.C, grow: false, keepLogs: true, keepBox: true, rounds: 1 });
+  const res = PL.playSeason(L, { calib: S.C, grow: false, keepLogs: true, keepBox: true, rounds: 1, court: S.court });
   const n = PL.leagueNumbers(res, L), R = PL_REAL, G = window.PL_GAME || {};
   busy(''); S.calibDone = true;
   const flag = (g, r, tol, nc) => g == null || r == null ? '' : nc ? '<span class="tag">not comparable (1v1)</span>' : Math.abs(g - r) > tol * 2 ? '<span class="flag-bad">far off</span>' : Math.abs(g - r) > tol ? '<span class="flag-warn">off</span>' : '<span class="flag-ok">close</span>';

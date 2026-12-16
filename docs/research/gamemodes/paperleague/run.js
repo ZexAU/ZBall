@@ -6,13 +6,14 @@
 'use strict';
 const PL = require('./engine.js'), REAL = require('./real.js');
 let GAME = null; try { GAME = require('./calib-game.js'); } catch (e) {}
-const calibOf = w => PL.autoCalibrate(PL.makeCalib(w === 'game' ? Object.assign({}, REAL, GAME) : REAL));
+const COURT = process.argv.includes('--full') ? 'full' : 'half';
+const calibOf = w => PL.autoCalibrate(PL.makeCalib(w === 'game' ? Object.assign({}, REAL, GAME) : REAL), { court: COURT });
 const f = (x, d = 3) => x == null ? '-' : (+x).toFixed(d);
-const KEYS = ['three_rate', 'efg', 'ft_rate', 'ft_pct', 'tov_rate', 'oreb_rate', 'pts_per_poss', 'secs_per_poss', 'assist_rate', 'steal_share_of_tov'];
+const KEYS = ['transition_share', 'break_share', 'push_share_of_live', 'three_rate', 'efg', 'ft_rate', 'ft_pct', 'tov_rate', 'oreb_rate', 'pts_per_poss', 'secs_per_poss', 'assist_rate', 'steal_share_of_tov'];
 
 function calibRun(which, seed = 1) {
   const C = calibOf(which), L = PL.makeLeague(seed);
-  const res = PL.playSeason(L, { calib: C, grow: false, keepLogs: true, keepBox: true });
+  const res = PL.playSeason(L, { calib: C, grow: false, keepLogs: true, keepBox: true, court: COURT });
   return { C, n: PL.leagueNumbers(res, L) };
 }
 const cmd = process.argv[2] || 'calib', arg = process.argv[3];

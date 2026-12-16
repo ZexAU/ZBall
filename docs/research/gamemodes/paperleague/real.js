@@ -32,6 +32,8 @@
     secs_per_poss: 14.88,            // average offensive possession (report B.1.4, inpredictable)
     assist_rate: 26.5 / ((89.2 * 0.467) || 1),  // AST per FGM (BBR per game; FG% .467)
     catch_and_shoot_share_of_threes: 0.70,      // report B.1.3 (69.9-71.9%)
+    transition_share: 0.185,         // transition play type, share of possessions (report B.1.2, NBA 2024-25 via Synergy)
+    transition_ppp: 1.13,
     typical_pro_rating: 75,          // CJ, Q2: a typical professional sits about 75
   };
   root.PL_REAL = REAL;

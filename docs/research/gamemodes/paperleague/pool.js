@@ -4,6 +4,7 @@
 //   node pool.js --players 3000 --games 200000 --mode pickup --out runs/pickup1
 //   node pool.js --players 3000 --games 200000 --mode teams  --out runs/teams1
 //   node pool.js --minutes 480 ...            run for a time instead of a game count (minutes of wall clock)
+//   --court full (default: 5v5 full court, 12-minute quarters) or half (5v5 half court, 5-minute quarters)
 //
 // Modes:
 //   pickup  every game draws two random teams of 8 from the pool: teammates and opponents are random, so a player's
@@ -22,7 +23,7 @@ const PL = require('./engine.js'), REAL = require('./real.js');
 let GAME = null; try { GAME = require('./calib-game.js'); } catch (e) {}
 
 function args() {
-  const o = { players: 3000, games: 20000, minutes: 0, mode: 'pickup', out: 'runs/pool', seed: 1, threads: Math.max(1, os.cpus().length - 1), base: 'real', batch: 200, qmin: 5 };
+  const o = { players: 3000, games: 20000, minutes: 0, mode: 'pickup', out: 'runs/pool', seed: 1, threads: Math.max(1, os.cpus().length - 1), base: 'real', batch: 200, qmin: 0, court: 'full' };
   const a = process.argv.slice(2);
   for (let i = 0; i < a.length; i++) { const k = a[i].replace(/^--/, ''); const v = a[i + 1]; if (k in o) { o[k] = typeof o[k] === 'number' ? +v : v; i++; } }
   return o;
@@ -45,7 +46,7 @@ if (isMainThread) {
   fs.mkdirSync(o.out, { recursive: true });
   const t0 = Date.now();
   console.error('Calibrating the base rates (' + o.base + ')...');
-  const C = PL.autoCalibrate(PL.makeCalib(o.base === 'game' && GAME ? Object.assign({}, REAL, GAME) : REAL));
+  const C = PL.autoCalibrate(PL.makeCalib(o.base === 'game' && GAME ? Object.assign({}, REAL, GAME) : REAL), { court: o.court });
   const pool = makePool(o);
   const teams = o.mode === 'teams' ? Array.from({ length: Math.floor(o.players / 8) }, (_, t) => pool.slice(t * 8, t * 8 + 8).map(p => p.id)) : null;
   const tot = {}; for (const p of pool) { tot[p.id] = { dec: {} }; for (const k of TOT) tot[p.id][k] = 0; }
@@ -93,7 +94,7 @@ if (isMainThread) {
       let A, B, ia, ib;
       if (teams) { ia = Math.floor(R() * teams.length); do { ib = Math.floor(R() * teams.length); } while (ib === ia); A = teams[ia].map(id => byId[id]); B = teams[ib].map(id => byId[id]); }
       else { const pick = new Set(); while (pick.size < 16) pick.add(Math.floor(R() * pool.length)); const ids = [...pick]; A = ids.slice(0, 8).map(i => pool[i]); B = ids.slice(8).map(i => pool[i]); }
-      const res = PL.playGame({ id: 'A', players: A }, { id: 'B', players: B }, { seed: o.seed * 7919 + g, calib: C, qmin: o.qmin });
+      const res = PL.playGame({ id: 'A', players: A }, { id: 'B', players: B }, { seed: o.seed * 7919 + g, calib: C, qmin: o.qmin || undefined, court: o.court });
       for (const id in res.box) {
         const b = res.box[id], a = tot[id] || (tot[id] = { dec: {} });
         a.games = (a.games || 0) + (b.min > 0 ? 1 : 0);
