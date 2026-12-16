@@ -197,7 +197,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M15: The plant loads the floor, so it can push as hard as a real plant (sandbox)
-Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the plant's vertical plan and push limit, then M14's sweep re-run)        For: the main Agent chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the plant's vertical plan and push limit, then M14's sweep re-run)        For: the main Agent chat
 Why: CJ, 16 Dec: "i propose anything that changes direction uses that animation ... this should cover the worst issue where a turn but
 not quite 180 becomes a jumbled mess of legs"; "the actual game needs to follow realism, with hard stops"; "looking good is secondary as long
 as the movements flow from actual body parts". M14 (archive, Not done): the planned cut works on contact time, pelvis and response, but from
