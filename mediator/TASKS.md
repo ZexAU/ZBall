@@ -377,7 +377,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M4: Find every place a body size is assumed instead of measured
-Status: Open (after M3)        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 2 hours        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 2 hours        For: the Agent project's second chat
 Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
 do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything"; "sounds more like an
 implementation and auditing issue if we used fixed distance before in the dribble". History: the dribble hand used a fixed 12 cm,
