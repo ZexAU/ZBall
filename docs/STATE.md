@@ -5,15 +5,14 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (17 Dec 2026, Agent, first chat after M22)
+## Now (17 Dec 2026, Agent, first chat after M24)
 
-**Waiting on:** the Mediator, on **M22** (Ready for review; **stopped at its stop condition**). The sandbox layer "Reach-aware
-feet" (on in the sandbox, off = the page before exactly) steps a planted foot off before its leg would stretch and lands a foot only
-within reach: planted legs past their length in the sweep 1843 frames -> 1, the recordings 701 -> 2, with cadence and step length
-within 1.3%. Two things stop it: (1) straight running at Brief 1's contact times already asks the leg past its length (sprint: every
-step's last 30 to 40 ms), so holding the leg in shortens sprint contact 0.134 -> 0.100 s; the straight gait needs its own task and
-CJ's word; (2) after cuts of 60 deg and more the planned pelvis is above any leg's reach for 0.4 to 0.8 s (up to 70 cm at 180), so
-there the feet now stay in the air instead of stretching. M11 and M23 are open.
+**Waiting on:** the Mediator (and likely CJ), on **M24** (Ready for review; **stopped, the Spec cannot be met as written**).
+Keeping M15's plant push, the hips leave the big cuts rising at up to 2.15 m/s, and only gravity can stop a rise, so at 135 to 180 deg
+and 4.5 to 6 m/s they must go 4 to 21 cm past what the legs reach. A version that braked the rise as hard as needed met the reach
+line everywhere but needed 7 to 26 g (a hidden stop), so it was not kept; the page is unchanged. The ways out (deeper crouch, longer
+fall in, less vertical push or more steps in the big cuts, or accept a short flight) are listed in M24's Results for the Mediator.
+Open: M26 (straight running toe roll), M11, M23; M25 is the Agent's second chat.
 
 **M6 in one line:** the sandbox's "Curves" layer (on by default there, off = the old sandbox exactly): a sweeping stick runs a
 curve with Brief 2's grip and speed by radius and a whole-body lean (no stutter-cuts, no falls on CJ's circle recording); a flick
@@ -39,7 +38,7 @@ moves; /test/ turns it on at deploy once `main` is merged into `Animation` (unti
   `docs/movement-animation.md`, the research results in `docs/handoff-assets/research-briefs/`, M4's `docs/physical-limits.md`
   section 8), and M3: player height **1.50 to 2.40 m** (`heightMin`/`heightMax`) and a "Height limit" slider per capped
   rating (`ceilScale*`, default 1 = unchanged). The Pages workflow also serves the sandbox at /test/sandbox/.
-- `Animation` branch, head 8758c36 (with M3, M7 and M13; regression same as baseline in browser and sim there), live on
+- `Animation` branch, head 2501116 (with M3, M7 and M13; regression same as baseline in browser and sim there), live on
   /test/: the sandbox with a controller and stick scripts (M2), the lift-reason hook (M5) and Curves (M6); `harness/cut-check.py`,
   `harness/plan-vs-body.py` (M17, M19, M22; read hooks `pcPlantDistK`, `C.pyParts`), the Planted cuts layer and Reach-aware feet (M22, testing) with its loaded plant, on by default since M16; T30 (CJ has not judged the
   afternoon fixes); T36 step 1 (Realistic movement, **rejected by CJ**, 16 Dec).
@@ -50,6 +49,7 @@ identical; Realistic passes checks and sims; `tools/buglog-test.js` not proven; 
 to `Animation` fail, a dispatch on `main` deploys both).
 
 **Proposals for the Mediator** (not tasks):
+- M24: choose how the big planted cuts get the hips under reach (M24 Results, options a to d); every 3 m/s cut and every cut up to 120 deg can fit with a plan that lets gravity catch the rise.
 - M22: (a) the straight gait's contact times against a drawn leg that cannot reach them (heel rise at toe-off, hip height), CJ's word first; (b) the planted cut's vertical plan (`pcutLoadDrop`'s rise) puts the pelvis above leg reach after cuts of 60 deg and more; (c) then M22's lines again.
 - M19: (a) a planted foot stays down while the body travels past its reach (let go late by the gait clock or the turn hand-back); (b) the hold-the-centre term uses the previous step's pose centre; (c) the pelvis spring lags a moving planned height in cuts. Whether a 2.7 body-weight running bounce counts as a bad spike is a threshold choice (real running is 2 to 3).
 - M8: fixes for its three causes (sim mirror default, the reference capsule in `roleEnter`, the Quick Game start order); and re-running the measurements it lists as skewed (M4's games, M7's away counts, sim-tuned values).
@@ -187,6 +187,75 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (17 Dec 2026, Agent, first chat after M22)
+
+**Waiting on:** the Mediator, on **M22** (Ready for review; **stopped at its stop condition**). The sandbox layer "Reach-aware
+feet" (on in the sandbox, off = the page before exactly) steps a planted foot off before its leg would stretch and lands a foot only
+within reach: planted legs past their length in the sweep 1843 frames -> 1, the recordings 701 -> 2, with cadence and step length
+within 1.3%. Two things stop it: (1) straight running at Brief 1's contact times already asks the leg past its length (sprint: every
+step's last 30 to 40 ms), so holding the leg in shortens sprint contact 0.134 -> 0.100 s; the straight gait needs its own task and
+CJ's word; (2) after cuts of 60 deg and more the planned pelvis is above any leg's reach for 0.4 to 0.8 s (up to 70 cm at 180), so
+there the feet now stay in the air instead of stretching. M11 and M23 are open.
+
+**M6 in one line:** the sandbox's "Curves" layer (on by default there, off = the old sandbox exactly): a sweeping stick runs a
+curve with Brief 2's grip and speed by radius and a whole-body lean (no stutter-cuts, no falls on CJ's circle recording); a flick
+still cuts. One pass line part not met: on tight circles the drawn weight sits behind the feet a little more often than on a
+straight sprint (M6 Results). `harness/curve-check.py` measures it all.
+
+**M7 in one line (Agent's second chat; Ready for review):** `botDunkAsk` (Bot IQ folder, off on `main`) makes a bot go for a dunk
+only when its body passes the human R2 test (`botBodyCanDunk`, `src/bot.js`); counted with `node tools/bot-dunk-count.js`: lay-ups
+after a dunk decision fell from 42 (Balanced 1.90 m) and 124 (1.50 m) to 0, with 1 left for Big and 1 for the away side (the body
+changed in the ~120 ms between the decision and the press). With the switch off nothing changes but the settings dump line.
+
+**M8 in one line (Agent's second chat; Ready for review):** why players change size with possession, measured with
+`node tools/body-per-possession.js` (sim and browser, 1v1 and 2v2): three causes in `docs/rules.md` "Body per player, M8": the
+headless sim's mirror builds (sizes follow the role, sim only), the reference capsule for every defender and off-ball player (physics
+only, browser and sim), and Quick Game started while the background game's away side has the ball (your build goes to the opponent).
+
+**M13 in one line (Agent's second chat; Ready for review):** `ownCapsule` (Player folder, off on `main`) gives every defender and
+off-ball player a collision body of their own height inside the reference origin (`ownColFit`, `src/players.js`), so no `FEET` reader
+moves; /test/ turns it on at deploy once `main` is merged into `Animation` (until then the deploy warns and it stays off).
+
+**What exists:**
+- `main`: the game as it was (instant movement, classic gait), plus docs (M1's sandbox inventory and M5's balance report in
+  `docs/movement-animation.md`, the research results in `docs/handoff-assets/research-briefs/`, M4's `docs/physical-limits.md`
+  section 8), and M3: player height **1.50 to 2.40 m** (`heightMin`/`heightMax`) and a "Height limit" slider per capped
+  rating (`ceilScale*`, default 1 = unchanged). The Pages workflow also serves the sandbox at /test/sandbox/.
+- `Animation` branch, head 8758c36 (with M3, M7 and M13; regression same as baseline in browser and sim there), live on
+  /test/: the sandbox with a controller and stick scripts (M2), the lift-reason hook (M5) and Curves (M6); `harness/cut-check.py`,
+  `harness/plan-vs-body.py` (M17, M19, M22; read hooks `pcPlantDistK`, `C.pyParts`), the Planted cuts layer and Reach-aware feet (M22, testing) with its loaded plant, on by default since M16; T30 (CJ has not judged the
+  afternoon fixes); T36 step 1 (Realistic movement, **rejected by CJ**, 16 Dec).
+
+**How far it is trusted:** M4 is a report: no game code changed; its checks at the ends were each run once, a few twice (the gather and crossover checks do not repeat exactly, see 8.3); the literal list's per-row judgments cover the body-sizing rows, not all 1,513 candidates. M3: regression identical to the old baseline apart from the settings line (six new keys), `npm run
+check` passes; what a 1.50 m or 2.40 m body does in play is unchecked (M4). Unchanged from the version below otherwise (Arcade
+identical; Realistic passes checks and sims; `tools/buglog-test.js` not proven; this workspace needs `CHROMIUM_PATH=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell` for the regression; footskate worse on hard cuts; Pages runs from pushes
+to `Animation` fail, a dispatch on `main` deploys both).
+
+**Proposals for the Mediator** (not tasks):
+- M22: (a) the straight gait's contact times against a drawn leg that cannot reach them (heel rise at toe-off, hip height), CJ's word first; (b) the planted cut's vertical plan (`pcutLoadDrop`'s rise) puts the pelvis above leg reach after cuts of 60 deg and more; (c) then M22's lines again.
+- M19: (a) a planted foot stays down while the body travels past its reach (let go late by the gait clock or the turn hand-back); (b) the hold-the-centre term uses the previous step's pose centre; (c) the pelvis spring lags a moving planned height in cuts. Whether a 2.7 body-weight running bounce counts as a bad spike is a threshold choice (real running is 2 to 3).
+- M8: fixes for its three causes (sim mirror default, the reference capsule in `roleEnter`, the Quick Game start order); and re-running the measurements it lists as skewed (M4's games, M7's away counts, sim-tuned values).
+- M6: the sandbox's step check now allows for the curve's planned sideways acceleration (a judge change, listed in M6 Results);
+  the Cuts test got worse with Curves on (slips 2 to 3); the curve's balance tail on tight circles is unexplained.
+- M7: the bot decides a dunk about 120 ms before the game judges it (the shot stick's flick window); contact or a slowing run in
+  between still laid up 2 of 605 dunk decisions in the M7 count (M7 Results). Asking again at the press, or judging the state the press will see, would close it.
+- M5: the sandbox's balance check does not look at a centre behind the feet while moving (standing check below 1 m/s only,
+  step check sideways only); the extrapolated centre and sideways lean in curves were not measured (M5 Results).
+- M4: the follow-ups listed under its Results (body width, the defender's fixed reaches, the bot's dunk choice, the post-up and jump-stop trunk, the near-rim misses at 1.50 m, steals at 2.40 m, the two non-repeating checks).
+- M3: the defender's own height slider (`defHeight`, `src/panel.js` 324, 1.50 to 2.30 m) and the wingspan ranges (gallery 1.70 to
+  2.50, menu and panel 1.60 to 2.50) are still their own values; one range for them too would be a small follow-up.
+- M2 open choices, listed under its Results: the sandbox's own top speeds (4.2 / 8.5 m/s) or the game's (4.5 / 7.0) under the
+  stick; no walk from the stick; the script carries the camera yaw.
+- The judge for movement should be the sandbox CJ approved: with M2's scripts, the same stick run can now drive the sandbox;
+  driving the game with the same script and comparing paths is the next piece of that tool.
+- The Doc exported as "Brief 2" is not the "Contested actions" Brief 2 in `research-briefs.md` (M1).
+- The research chat's findings: its own doc under `docs/research/` and bullets here (the Mediator decides).
+- Research chat (game modes): a roguelike mode brief, research only, no task asked for (16 Dec): https://claude.ai/artifact/Wm3Lyg1vTauypF2ZLCX5Fq (Claude doc: genre survey, balance patterns, 39 traits mapped to `src/tuning.js` sliders, run structure, open questions for CJ). It is not in the repo; where it should live is the Mediator's call (bullet above). Its finding for the game itself is T37 (issue #295): with shot stats on, a rim change does not move makes, and limbs have no colliders.
+- The scripts that replay CJ's bug logs and film the drawn body live outside the repo and should be in `tools/`.
+
+**Open work** (full text in `mediator/TASKS-archive.md`, re-written by the Mediator before building): T30, T36, T34 (menus),
+T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
 
 ### Now (replaced) (17 Dec 2026, Agent, first chat after M19)
 
