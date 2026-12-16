@@ -83,8 +83,8 @@ Details, state and next step for each are in the `docs/TASKS.md` index.
 
 1. **T30**: finish the planted gait and new character on `Animation` (checker: lines 1 and 2 Done, 3 partly, 4 Not done; 9% of
    stances still skate over 30 cm). CJ asked where the new skeleton and run animations were; this is his current focus.
-2. **Menus (T33)**: CJ has not QA'd the rebuilt menus. Wait for his list, add rows to the QA list, fix one at a time. Later UX
-   pass on full-width setting rows (T12, ask for specifics).
+2. **Menus, redone from scratch (T34, issue #290)**: next after T30, as one session. CJ, 16 Dec: "there's no cohesiveness between
+   menus and it needs to be redone from scratch". T33 fixed structure only; T34 redesigns every screen to one look (mockups first).
 3. **Shooting realism (T21, Brief 3)**: three questions for CJ (shooting level, scoring pace, contest cost), then fix the "open
    after restart" bot bug (3P% 26% to 41%) and build T5.
 4. **Dunks**: T29, T27, T26, then T24 and T25.

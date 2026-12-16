@@ -18,6 +18,8 @@ current; Spec and Pass lines are untouched.
 | Task | Why it matters | State | Next step |
 |---|---|---|---|
 | **T30** Planted gait and new character port (issue #283, PR 284 open, branch `Animation`) | CJ, 16 Dec: "next we're working on taking our new run animations and integrating them into basketball ... fit it into every other movement type, specifically in a live sim controlled by my controller". Then: "where is the new player skeletons and run animations". Root fix for foot sliding (T18, `docs/research/foot-skate.md`). Built by CJ's local animation chat in `C:\Games\Claude\ZBall`. Full task text, with results, is in `docs/TASKS.md` **on the `Animation` branch** (not on main yet; it would conflict). | Steps 1 and 2 built: planted gait selectable beside classic (head 932ac5d), then a later commit draws the sandbox's skinned body (head 5194cda, `src/charrig.js`, `src/sbody.js`). Checker on 932ac5d: pass lines 1 and 2 Done, 3 partly Done, 4 Not done. Live games: 9% of stances skate more than 30 cm, up to 1.9 m, tagged land/plant, not pivot. Dunk gather median skate 17.6 cm; slide p90 48 to 71 cm. Scope widened (CJ, 16 Dec): port the sandbox's whole character (skinned body from `buildRig`, all locomotion layers) behind the same Gait switch; unported moves (ball handling, shooting, dunks, layups, pivot, spin) keep their old poses. | Finish step 4 on `Animation`, fix the skate causes above, get a fresh checker on the head, send contact sheets, let CJ compare on the /test/ link. Do not merge to main before CJ has checked it in live games. |
+| **T34** Redo every menu from scratch (issue #290) | CJ, 16 Dec: "essentially i asked for menu sweeps about 3 times and they were never done. there's no cohesiveness between menus and it needs to be redone from scratch essentially." | Not started. Planned as one session, **next after T30**. T32 (stocktake) and T33 (structure) are merged but neither changed how the menus look. | Screenshot every screen as it is, design one look (mockups of the main menu, a pause menu, a settings screen, a setup screen, the gallery) for CJ to approve, then rebuild every menu to it. |
+| **T35** Air catch then shot kills momentum (issue #292) | CJ, 16 Dec: "catching the ball mid jump and initiating a shot completely kills your momentum. tells me our shot momentum is fixed and not relative" | Not started. Likely cause: `capShotDrift` (fixed caps) runs when the shot starts, mid-flight after an air catch. | Reproduce with a bug log or a scripted air catch, then decide with CJ how the cap should work in the air (principle 3), fix, `npm run check` and `sim:test`. |
 | **T31** `/test/` link (PR 285 merged) | CJ, 16 Dec: "that's a really length and shit way to test stuff." https://zexau.github.io/ZBall/test/ serves the `Animation` branch with a TEST BUILD label and the planted gait on. | Built and merged. The Pages workflow redeploys /test/ only on a push to `Animation` (plus a 30-minute schedule). | `Animation` must merge main once (done at 72c386a for #285; repeat after any later main change that touches the workflow) so pushes redeploy it. |
 | **T33** Menus rebuilt (PR 287; T32 stocktake PR 286, both merged) | CJ, 16 Dec: "the menu pass was essentially not even done ... no, do EVERY menu ... I'll let you spec it." | Merged. **CJ has not QA'd them yet.** QA list: `docs/handoff-assets/menu-rebuild/QA-list.md` (13 findings, all fixed; screenshots lived in the old project's shared folder and are not kept; regenerate with the menu screenshot tools in `tools/`). | CJ plays every menu; each miss goes on the QA list as a new row and is fixed one at a time. Later UX pass wanted by CJ (T12): setting rows at full menu width look bad; no spec yet, ask him for specifics first. |
 | **T21 / Brief 3** Shooting realism and dead dribbles (PR 281 merged: diagnosis only, no game change) | Bot 3P% is 13 to 19% and 30 to 40% of possessions end in a forced pick-up, for every profile. Report: `docs/research/shooting-diagnosis.md` (tables in `docs/handoff-assets/shooting-diagnosis/tables.md`; benchmarks in `docs/handoff-assets/research-briefs/brief-3-result.md`). | Diagnosis found an "open after restart" **bot bug**: the bot reads the defender from a history array that is not reset when roles swap, so after a restart it expects almost no contest and takes a contested three. Fixing it (an experiment, not applied) lifts half-court released 3P% from 26.4% to 41.0%. Not applied because it waits on CJ's realism-versus-arcade session. | Ask CJ three questions together (the report's list): (1) shooting level: real (about 39% open, 29% contested, half the threes open) or arcade; (2) scoring pace; (3) cost of a contest (F4/F5/F6 in the report, including a restart with the defender further back). Then apply the bot fix as a root-cause fix and build T5 on it. |
@@ -886,3 +888,39 @@ Pass lines:
 Results: -
 CJ's game: open the pause menu in Practice, Quick Game, Watch and online: the same order everywhere, Practice's setup behind Practice setup.
 
+
+
+## T34: Redo every menu from scratch, as one design
+Label: Blocking (UI; next after T30)        Status: draft        Issue: #290        Opened: 16 Dec 2026
+Why: CJ, 16 Dec: "essentially i asked for menu sweeps about 3 times and they were never done. there's no cohesiveness between menus and it needs to be redone from scratch essentially." Also: "it's likely one session completely redoing every menu." Earlier asks, in `docs/handoff-assets/menu-rebuild/QA-list.md`: a consistency pass (15 Dec), every row reachable on the d-pad, Tools on the main menu only, each option once per context, full-width setting rows look bad (A8).
+Spec: Every screen the menus reach (main menu and its sub-screens, the Play flow, Multiplayer and the lobby, every pause menu and its sub-screens, setup screens, My Player gallery, Stats, Rules, Settings) is redone to one design: one layout, one row style, one type scale and spacing, one way to show and change each kind of value, one header and footer, one exit pattern. Order:
+1. Screenshot every screen as it is now and send CJ the sheets.
+2. Design the look as mockups of the main menu, a pause menu, a settings screen, a setup screen and the gallery; CJ approves or redirects before any code changes.
+3. Rebuild every screen to it, one family at a time; every ask CJ makes goes on the QA list.
+Keep: `docs/menu-spec.md` structure and CJ's standing menu decisions (DECISIONS Part B, Menus and modes), pad-first navigation, guest lockout. Update the spec in the same PR.
+Pass lines:
+1. CJ has approved the mockups before code changes.
+2. Every screen in the step 1 sheets is rebuilt; a screenshot of each after, on sheets.
+3. `npm run check` passes, including `check:menu`.
+4. Every row on the QA list is marked fixed, or open with why.
+5. CJ plays the menus on the main link and confirms.
+Changes: -
+Results: -
+CJ's game: every menu looks and behaves like one set of screens.
+
+
+## T35: Catching in the air then shooting kills your momentum
+Label: Backlog (gameplay)        Status: draft        Issue: #292        Opened: 16 Dec 2026
+Why: CJ, 16 Dec: "catching the ball mid jump and initiating a shot completely kills your momentum. tells me our shot momentum is fixed and not relative"
+Spec: Likely cause (to confirm): `requestShot` (`src/shooting.js:91`) calls `capShotDrift('shot')`, which clamps horizontal speed to fixed caps
+(`driftToward` 2.5, `driftSide` 1.8, `driftAway` 1.2 m/s). Design principle 3 caps drift at take-off with the ball; after a catch in the air
+the cap runs mid-flight, so speed drops at once. In the air the body has nothing to push against, so it cannot lose horizontal speed.
+Steps: reproduce (scripted air catch and shot, or CJ's bug log); measure speed before and after; propose how the cap should treat a shot that
+starts in the air (CJ decides: principle 3 is his); fix the cause; check the shot-drift rules still hold for ground take-offs.
+Pass lines:
+1. In a scripted air catch then shot, horizontal speed does not change at the shot's start (within 0.05 m/s).
+2. A jump taken with the ball still has its drift capped at take-off, as principle 3 says.
+3. `npm run check` and `npm run sim:test` pass; shooting numbers reported before and after.
+Changes: -
+Results: -
+CJ's game: catch a pass in the air, shoot: you keep travelling the way you were going.
