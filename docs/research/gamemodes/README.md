@@ -1,0 +1,14 @@
+# Game-mode research
+
+Research into possible game modes for ZBall, written by the game-mode research chat in the Agent project. It works separately
+from the builder chat and the Mediator unless CJ says otherwise (`docs/DECISIONS.md`, 16 Dec).
+
+CJ, 16 Dec 2026: "please write the brief in a new folder inside docs/research/gamemodes. nothing in the main documents should be
+written in case they are in use by the main mediator agents which is controlling what goes where."
+
+So this chat writes only inside this folder. Nothing here is a task or a decision: the Mediator decides whether any of it becomes
+work, and CJ's answers to the questions in these briefs are recorded where the Mediator puts them.
+
+| Brief | What it covers | Date |
+|---|---|---|
+| [roguelike.md](roguelike.md) | Roguelike mode: how roguelikes balance upsides and downsides, 39 traits mapped to `src/tuning.js` sliders (boosts, pacts, court rules such as hoop size and gravity, evolutions), a run structure, risks and open questions for CJ | 16 Dec 2026 |
