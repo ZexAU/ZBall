@@ -180,7 +180,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M6: Running a curve in the sandbox (a banked stride, not a chain of cuts)
-Status: Open (M5 Done; its tool, `harness/balance.py`, judges line 5)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours
 Why: CJ, 16 Dec: "straight line mimicking the sandbox functions perfectly as it did. the second you try and run in a circle, it gets
 comical"; "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "use the below 2k approximation
 for inspiration" (his note: on a wide arc a banked stride, the body tilting into the circle; tightening the stick shifts to an
