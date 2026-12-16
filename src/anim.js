@@ -35,6 +35,7 @@ const ANIM_DEFAULTS = {
   animSwing: 1,          // arm swing
   animCrouch: 1,         // how low the defensive and protect stances sit
   animLandDip: 1,        // knee bend on landing
+  animPGBank: 10,       // planted gait: the most the trunk banks into a held turn, degrees
   animPGFarDrop: 0.06,  // planted gait: a planted foot needing the hips more than this share of height lower to reach is stepped instead
   animPelvisRate: 2.5,   // m/s the hips may rise or sink while grounded (a hard stop's trailing foot would otherwise drop them 14 cm in a frame)
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
@@ -706,19 +707,24 @@ function animStep(who, d, dt) {
     // 0.30). Springs smooth the lean. The game's accelerations are faster than a body's (38 m/s2 starts): the lean reads them only up to what
     // shoe grip allows (0.85 g, the sandbox's friction circle), or every start would tip the body over.
     const gp = S.pgGP, run = gp.run, mw = S.pgMW.y, ph = S.phase, g = 9.81, grip = 0.85 * g, osc = 1 - S.slide;
-    if (!S.pgLp) { S.pgLp = animSO(0.8, 1, 0, 0); S.pgLr = animSO(2.4, 0.8, 0, 0); S.pgCp = animSO(3.4, 0.65, 0, 0); S.pgCr = animSO(3.4, 0.7, 0, 0); }
-    const aF = animClamp(S.az, -grip, grip), aL = animClamp(S.ax, -grip, grip);
+    if (!S.pgLp) { S.pgLp = animSO(0.8, 1, 0, 0); S.pgLr = animSO(1.2, 1, 0, 0); S.pgCp = animSO(3.4, 0.65, 0, 0); S.pgCr = animSO(3.4, 0.7, 0, 0); S.pgAW = null; }
+    // the accelerations in the DRAWN body's frame, from the world velocity (CJ's bug log, 16 Dec: with the body lagging its facing on quick flicks, a
+    // forward lean read in the game's frame showed as a side lean; the game's frame also turns under the velocity, which reads as acceleration)
+    if (!S.pgAW) S.pgAW = { vx: d.vx, vz: d.vz, ax: 0, az: 0 };
+    { const W = S.pgAW; W.ax = animDamp(W.ax, (d.vx - W.vx) / Math.max(dt, 1e-3), 8, dt); W.az = animDamp(W.az, (d.vz - W.vz) / Math.max(dt, 1e-3), 8, dt); W.vx = d.vx; W.vz = d.vz; }
+    const bY = d.yaw + (S.pgYawOff || 0), bs = Math.sin(bY), bc = Math.cos(bY);
+    const aF = animClamp(S.pgAW.ax * bs + S.pgAW.az * bc, -grip, grip);
     const lss = animLerp(0.05, animClamp(0.10 + 0.017 * (sp - 3), 0.08, 0.17), run) * mw * (1 - S.back) * (1 - S.slide);
-    const lp = animSOStep(S.pgLp, dt, AP.animLean * (lss + (aF > 0 ? 1.25 * Math.atan(aF / g) : 0.3 * Math.atan(aF / g))));
+    const lp = animSOStep(S.pgLp, dt, AP.animLean * (lss + animClamp(aF > 0 ? 1.25 * Math.atan(aF / g) : 0.3 * Math.atan(aF / g), -0.1, 0.26)));   // at most 15 deg from speeding up (the game's 3 g flicks pinned it at 21)
     // SIDE LEAN (CJ, 16 Dec: "giving lateral inputs makes him lean over like he's about to blow away"): a body banks into a curve, by
     // atan(v w / g) with w how fast the direction of travel turns; shuffling sideways it stays nearly upright. The game's raw sideways
     // acceleration (a slide reaches full speed in a few frames) counts only a quarter, and slides and backpedals lean less.
     const vdir = Math.atan2(d.vx, d.vz), vs2 = Math.hypot(d.vx, d.vz);
     const wT = S.pgVdir !== undefined && vs2 > 1 ? animWrap(vdir - S.pgVdir) / Math.max(dt, 1e-3) : 0; S.pgVdir = vs2 > 0.3 ? vdir : undefined;
-    S.pgWT = animDamp(S.pgWT || 0, animClamp(wT, -8, 8), 10, dt);
+    S.pgWT = animDamp(S.pgWT || 0, animClamp(wT, -8, 8), 3.5, dt);   // a turn held for about 0.3 s, not each frame's flick (it flipped the lean 4 times a second, CJ's bug log)
     const aCent = animClamp(vs2 * S.pgWT, -grip, grip);   // + turning left (the curve's centre on the left)
-    const bank = (Math.atan(aCent / g) + 0.25 * Math.atan(aL / g)) * (1 - 0.7 * Math.max(S.slide, S.back));
-    const lr = animSOStep(S.pgLr, dt, AP.animLean * -animClamp(bank * 0.9, -0.45, 0.45));   // + tips the top to the right (pose convention)
+    const bank = Math.atan(aCent / g) * (1 - 0.7 * Math.max(S.slide, S.back));
+    const lr = animSOStep(S.pgLr, dt, AP.animLean * -animClamp(0.6 * bank, -AP.animPGBank * Math.PI / 180, AP.animPGBank * Math.PI / 180));   // + tips the top to the right (pose convention); at most animPGBank (10 deg: a sprinter on a 200 m bend leans 12 to 15)
     const twist = -osc * mw * animLerp(0.045 + 0.035 * Math.min(sp, 2.2), 0.13, run) * Math.cos(2 * Math.PI * ph);
     const lagW = animClamp(20 + 80 * sp, 20, 150) * Math.PI / 180, aTw = Math.max(0.05, 0.10 - 0.03 * sp), aTr = Math.min(0.30, 0.20 + 0.03 * (sp - 3));
     const chW = osc * mw * ((1 - run) * -aTw * Math.cos(2 * Math.PI * ph - lagW) + run * -aTr * Math.cos(2 * Math.PI * (ph + 0.04)));
@@ -729,7 +735,7 @@ function animStep(who, d, dt) {
     // takes back 0.8 of the roll, so the shoulders stay nearly level.
     const proll = osc * mw * animLerp(0.035, animLerp(0.13, 0.09, animSmooth(5, 8, sp)), run) * Math.cos(2 * Math.PI * (ph - gp.d / 2));
     const ptilt = osc * mw * run * 0.075 * Math.cos(4 * Math.PI * (ph - 0.28));
-    P0.hipRoll = proll + 0.5 * lr; P0.hipPitch = 0.4 * lp + ptilt;
+    P0.hipRoll = animClamp(proll + 0.25 * lr, -0.12, 0.12);   // real running pelvis roll is about 5 to 8 deg (it reached 20, CJ's bug log) P0.hipPitch = 0.4 * lp + ptilt;
     P0.torsoPitch = animSOStep(S.pgCp, dt, lp + extra + (S.pgMove ? 0 : 0.015 * Math.sin(S.pgT * 1.7)));
     P0.torsoRoll = animSOStep(S.pgCr, dt, lr) + 0.2 * proll + (S.plant ? S.plant.dx * 0.2 * plantW : 0);
     P0.torsoYaw = -S.hipBase * 0.9 + chW - twist;   // relative to the hips, so the whole upper body carries the offset too
@@ -970,6 +976,7 @@ function updateAnim(dt) {
   const addA = (key, min, max, step, name, tip) => { const c = fA.add(AP, key, min, max, step).name(name); c.domElement.title = tip; c.onFinishChange(animSave); return c; };
   fA.add(AP, 'animOn').name('Animate bodies').onFinishChange(animSave).domElement.title = 'Build running, sliding, jumping and arm poses from the physics. Off: the skeleton uses its own simple stride.';
   fA.add(AP, 'animGait', { 'Classic': 'classic', 'Planted (new, T30)': 'planted' }).name('Gait').onFinishChange(v => { animSave(); log('ANIM', 'Gait: ' + v); }).domElement.title = 'Classic: the feet swing back and forth under the body and slide while down. Planted (new): each foot stays fixed on the floor while it is down and steps to a spot predicted from your movement, with cadence from measured walking and running. The game moves the body the same either way.';
+  addA('animPGBank', 0, 30, 0.5, 'Bank into turns (planted, deg)', 'Planted gait: the most the body leans into a turn it holds. CJ\'s bug log: it flapped at 26 deg on zig-zags.');
   addA('animPGFarDrop', 0, 0.14, 0.005, 'Step instead of dip (planted)', 'Planted gait: a planted foot the leg could only reach with the hips this share of height lower is stepped instead; a walking swing foot holds the hips down at most this much. CJ\'s bug log: they dropped 27 cm on quick changes.');
   addA('animPGSwing', 0, 1.5, 0.01, 'Arm swing (planted)', 'Planted gait: how big the arm swing is, as a share of the sandbox\'s (1). Started at 0.6 because the full swing read far too big in the game.');
   addA('animTurnRate', 200, 3000, 10, 'Body turn speed (deg/s)', 'Planted gait: the fastest the drawn body turns to follow your facing. The game itself can turn faster; the body catches up at this rate.');
