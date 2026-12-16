@@ -248,7 +248,7 @@ catches in line 2). Layer stays on in the sandbox (it was).
   (pass, 0.4); speed falls through it, 2.815 to 2.657 m/s, longest stretch at constant speed 0 s (pass); exit starts after 0.617 s, but
   **the cut is over (the exit's 0.7 s fade, `TURN.rise`, ended) after 1.325 s, over 1.2 s**: the exit is "after the plant has started",
   which the Spec says must not change, so I left it; if "exit done" means the exit starting, it passes. At the stick's release (15.19 s)
-  the cut is in its exit and the speed starts falling 8.3 ms later (pass, 100). Overstretch lifts in the cut: 0 (pass; before: 7 in
+  the cut is in its exit and the speed starts falling 8.3 ms later (pass, 100). Overstretch lifts in the cut: 0 (pass; before: 8, through
   2.3 s of braking phase). Falls inside cuts in this recording: 1 (a slip at 14.72 s); before M18: 0.
 - **Line 2 (sweep, 21 cases):** longest braking phase 0.483 s (pass, 0.6); fallback never (pass). Plant contact -1 to +2%, pelvis within
   0.01 rad of 0.45 x angle, run after the launch 0.0 to 3.4 deg, visible brake 25 to 58 ms: all pass, as in M15. Exit share now within
