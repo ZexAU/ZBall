@@ -46,7 +46,8 @@ branch: two chats writing it on different branches would conflict). Finished tas
    chats with no other context or files: one argues for the logic, the other against. The Mediator records both answers
    under the task, and the next task is built on what they agree on. [CJ, 16 Dec: "one chat argues for it, the other argues
    against it, and we look further into what they agree on"]
-12. **Every task has a size** (a time budget, written by the Mediator).
+12. **Every task has a size** (a time budget, written by the Mediator), set from a count of the work first (M4: 2,540 literals do
+   not fit 2 hours).
 
 ## The Agent's rules
 
@@ -111,6 +112,8 @@ player's position and the physics capsule follows it. It is CJ's wish as stated 
 (rewrite its rules into the game's code) is how T36 step 1 drifted into imitation, and option 2 (two positions kept in sync)
 makes a new bug at every resync. Option 1 is the largest; its risks (online snapshot, the pivot's foot rules, the headless sim,
 bots tuned on instant movement) become tasks of their own in phase 2.
+Body settings: the sandbox runs its own body (jog 4.2, sprint 8.5 m/s) where the game has 4.5 and 7.0 (M2). The judge runs
+both with one set of body settings and says which; phase 2 decides whose numbers the game keeps (CJ, by feel).
 Order inside phase 0 after M1: the sandbox gets a stick input first (a controller for CJ, and a scripted stick for the judge,
 both at `readInput`, line 463), then the side-by-side judge is built on it.
 
@@ -161,6 +164,12 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 18:57 | 90 degree cut: "technically fine in movement feel, but his legs flail badly" | Movement concern 4 of 4 |
 | 16 Dec, 18:57 | With the ball: "can be ignored for now because basic movement is still very bad". What else differs from the sandbox: "can be investigated after 1 through 4 are done" | Parked until concerns 1 to 4 are done |
 | 16 Dec, 20:28 | Concern passed on from Duet: "Thin sources: many key numbers rest on one dataset or study, are extrapolated (the 1.65 m and 2.25 m bands), or are estimates. Treat them as starting points, not ratings to lock in." | Dropped by CJ, 16 Dec: "we have our values which are acting as approximates and we can shape them to how it makes sense in a video game ... i don't think it's super important beyond game feel". No task |
+| 16 Dec, 20:45 | Found by the Agent in M2: Pages runs started by a push to `Animation` fail (since at least cf92192), so /test/ updates only when a run on `main` is dispatched | Not yet a task; small. The Agent dispatches a run on `main` after each `Animation` push meanwhile |
+| 16 Dec, 20:51 | Sandbox with his pad (M2): "straight line mimicking the sandbox functions perfectly as it did. the second you try and run in a circle, it gets comical" | Measured by the Mediator from CJ's recording (16 s, jog, 180, sprint, then circles; replayed in the sandbox at 51b7f3a): on the circle the stick stays 50 to 100 deg ahead of the run, so `cutTick` (over 30 deg at over 1.1 m/s) fires a full brake-penultimate-plant cut about every 1.75 s; speed swings 7.1, 3.4, 5.3, 2.0, 4.7, 2.5 m/s; no steady curve is ever run. With falls on, he falls at 12.1 s ("balance point landed 9 cm outside the new foot"), a slip at 12.7 s (1.3 body weights of sideways grip needed) and again at 13.7 s; hip extension asked 15 to 18 deg past its limit at 10.0, 11.7 and 13.6 s |
+| 16 Dec, 20:53 | "he also falls back under his own weight, i raised it as an issue that his legs sit in front of the centre of gravity" | Measured: the sandbox's balance point is its movement root (`PH.com` equals `C.pos`), and against it the planted feet sit 19 to 31 cm behind while running (median) and level when standing, as a runner's should. No number tracks the drawn body's own centre of mass, so what CJ sees (mass behind the legs) is not measured anywhere yet |
+| 16 Dec, 21:00 | Agent's proposal in M3: one range for wingspan and the defender's height too (they still use their own ranges) | Not yet a task; small; after M4 shows what breaks at the ends |
+| 16 Dec, 21:22 | M4 findings (the body is not asked): bots choose a dunk from a rating and a fixed distance (`bot.js` 444, not `dunkWindow`), steals and blocks from fixed ranges (`bot.js` 566, 614; `defender.js` 143), the defender's jump is a fixed 0.7 m; at 1.50 m a player makes 0 of 48 close shots; at 2.40 m 16 to 19 steals a game against 2 to 4 at 1.90 m; post-up and jump-stop pivot poses break at both ends; the player's body width is 0.30 m at every height (`player.js` 4) | Bot dunk choice: M7. The rest not yet tasks |
+| 16 Dec, 21:22 | M4 finding: `check:gather` and `check:crossover` do not repeat exactly between runs | Not yet a task; a check that does not repeat cannot judge a pass |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -168,189 +177,128 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M2: Drive the sandbox with a controller and with a recorded stick
-Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox), main (workflow, briefs)        Size: 2 hours
-Why: CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match, rather
-than haphazardly approximating"; plan phase 0 and 1 (Decisions Part B, movement plan). M1 part d: the sandbox takes no stick, only
-mode keys and a demo reel (`readInput`, `tools/anim-sandbox/index.html` 463), so CJ has never felt it with a controller and no tool
-can drive the sandbox and the game with the same stick moves.
-Spec: input only. How the sandbox moves must not change: no edit to its movement, foot or pose code, only to where its input comes
-from.
-1. **Controller.** A connected pad drives `readInput` the way the game reads it: the left stick through the game's radial dead zone
-   (0.15, rescaled; `src/input.js` 49 to 52), R2 sprint (`src/input.js` 39), the stick's direction relative to the camera as in the
-   game. Stick magnitude and R2 become the sandbox's direction, mode and speed cap by the game's own rule for stick to target
-   speed (find it in `src/player.js` or `src/stance.js` and cite it). Walk, jog and sprint only; defence and the move keys stay on
-   the keyboard. With no pad touched, the keys and demo reel work as before.
-2. **Recorded stick.** A stick script format (time step, stick x and y, R2) that drives `readInput` in place of the pad; a Record
-   button that saves the pad's input each 120 Hz step to that format (download), and a Play control that loads a script and
-   steps the sandbox at a fixed 120 Hz, independent of real time, from a reset start. Playback must be deterministic: if anything
-   in the movement path uses `Math.random` or real time, list it under Results and stop before changing it.
-3. **A link CJ can open.** Serve the sandbox from the `Animation` branch at https://zexau.github.io/ZBall/test/sandbox/ (the Pages
-   workflow on `main`, `.github/workflows/pages.yml`, which today copies only the game).
-4. **Research results.** Commit CJ's two Claude Docs, exported as markdown and unedited, as
-   `docs/handoff-assets/research-briefs/motion-brief-9-result.md` (https://claude.ai/artifact/WRk4oPkDE9ZUxq3KdMctqA) and
-   `motion-brief-10-result.md` (https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq) and `motion-brief-11-result.md`
-   (https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B), and list them in that folder's list (added before M2 started).
-Switch: none in the game (no `src/` change). In the sandbox the pad is used only once it is touched; keys and demo are the default.
+## M5: Where the drawn body's weight really is, against its feet (sandbox, measure only)
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2 hours
+Why: CJ, 16 Dec, driving the sandbox with his pad: "he also falls back under his own weight, i raised it as an issue that his legs
+sit in front of the centre of gravity"; "he literally leans back and has to catch himself every few seconds. the legs lose their mind
+any time he's not in a direct straight line sprint or 180 brake". Mediator's measurement (requests list): the sandbox judges balance
+from its movement root (`PH.com` equals `C.pos`), not from the drawn body, so nothing measures what CJ sees.
+Spec: measure and report; no change to the sandbox's movement, foot or pose code.
+1. A headless tool (`tools/anim-sandbox/harness/`) that steps the sandbox at 120 Hz from a stick script and, each step, computes the
+   **drawn body's centre of mass** from the drawn joints (`computeJ`) with segment masses from a published table (name it: for
+   example de Leva 1996), and records: that centre against the feet along the direction of travel (and against the support area
+   when both feet are down), its offset from the movement root, the trunk's pitch, every foot lift with its reason (gait clock,
+   overstretch, idle step, the cut script; `updateFeet` 622 to 706), and the sandbox's own failure log (`PH.log`).
+2. **Judge the judge:** a standing pose gives a centre inside the support; moving the drawn pelvis back by a known amount moves the
+   computed centre by that amount times the share of mass that moved (a hand calculation under Results).
+3. Run it on CJ's recording (`mediator/evidence/stick-2026-12-16-circle.json`: stand, jog, a 180, sprint, then circles; copy it
+   to `tools/anim-sandbox/recordings/`) and on the sandbox's nine tests. Report by phase (standing, start, jog straight, sprint
+   straight, 180, circle, stop): drawn centre ahead of or behind the feet (median, 10th and 90th percentile), share of time it sits
+   behind the rear foot, trunk pitch, lifts that are not gait-clock steps (count and reason, the "catches"), joint-limit hits.
+4. Compare with the reference: Brief 2 and motion brief 9 (the centre of mass sits behind the feet in a stop, about 30 cm in a
+   13 m stop; leans forward into acceleration, the trunk 0.72 to 0.86 rad over the first steps; upright to slightly forward at a
+   steady run), and say where the sandbox's drawn body differs, by how much, and in which phase.
+Write the report as a section of `docs/movement-animation.md` ("The sandbox's drawn balance, M5").
 Pass lines:
-1. The sandbox's movement code is untouched: `git diff` of the sandbox file shows changes only inside `readInput`, new input,
-   record and play code, and UI; the Mediator reads the diff.
-2. The sandbox's own isolated tests (the TEST control, around line 1289) give the same result for every move before and after the
-   change; both results under Results.
-3. Determinism: one stick script (a 180, a stop by release, a 90 cut and a start from standing, about 10 s) played twice gives the
-   same centre-of-mass path, frame for frame (largest difference 0), from a headless run (Node or headless Chromium; the command
-   under Results so the Mediator can re-run it).
-4. A pad session recorded live and then played back gives the same path as the live run (largest difference 0 at each step), or
-   Results says exactly why it cannot and what the difference is.
-5. The dead zone, sprint button and stick-to-speed rule in the sandbox are the game's: each named with the game's file and line
-   and the sandbox's line.
-6. https://zexau.github.io/ZBall/test/sandbox/ opens the sandbox (the Mediator opens it), and the game at /test/ and / is unchanged.
-7. The three result files match the Docs' exports (the Mediator diffs them).
-8. Files changed: `tools/anim-sandbox/` (on `Animation`), `.github/workflows/pages.yml` and `docs/handoff-assets/research-briefs/`
-   (on `main`), `mediator/TASKS.md` (Results). Nothing in `src/`.
-Reading rule: line 3 and 4 demand exactly 0; any difference is a fail, not noise. Stop condition: if the sandbox cannot run at a
-fixed step without real time, stop after step 1, say where under Results, and the Mediator writes a task to separate its clock.
-Expected in CJ's game: the game does not change. At /test/sandbox/, CJ's controller drives the sandbox figure: stick to move, R2 to
-sprint, the same dead zone as the game. It moves exactly as the sandbox always has, including what it does not do yet (no stop
-into stillness, no small-shift handling). He can record a run and play it back.
-Results (Agent, 16 Dec 2026):
-- **Files and commits.** `Animation`: `tools/anim-sandbox/index.html` (+89 / -2) and `tools/anim-sandbox/harness/stick-check.py`
-  (new), commits 7f5fe35 and b08337a (head b08337a; `main` merged in at ca84bd3 between them). `main`: PR 306, squash-merged as
-  4f91329: `.github/workflows/pages.yml` (+6, one new step), `docs/handoff-assets/research-briefs/motion-brief-9-result.md`,
-  `motion-brief-10-result.md`, `motion-brief-11-result.md` (new) and `research-briefs.md` (+5, the list). This Results commit:
-  `mediator/TASKS.md`. Nothing in `src/` on either branch: `git diff --stat 1f9f75d ca84bd3 -- src index.html css` and
-  `git diff --stat d75a7a2 4f91329 -- src index.html css` are both empty.
-- **Pass 1 (the diff).** `git diff -U0 1f9f75d b08337a -- tools/anim-sandbox/index.html` has five hunks: the bar's new "Stick" group
-  (HTML, after line 118); one line at the top of `readInput` (465: `const st=stickInput();if(st)return st;`); the new block after
-  `latSign` (496 to 574: pad read, stick to input, record, play, reset to the start); `setMode` (a key press hands control back
-  to the keys); and five lines at the end of the script before `window.SB` (git labels that hunk "function frame", the nearest
-  header above it; it is outside `frame`) plus `window.SB` gaining the new functions. No line of `step`, `locomote`, `cutTick`,
-  the `sharp*` functions, the foot planner or the pose changed.
-- **Pass 2 (the sandbox's own tests).** All nine TEST entries (Walk, Cuts, Jog, Sprint, Defense, Jump, Backflip, Spin, Juke), each
-  on a fresh page, before (1f9f75d copy) and after (b08337a): `python3 tools/anim-sandbox/harness/run.py <file> tests
-  Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`. The two JSON results are equal object for object, the failure log
-  included (time, type, value, message). Before = after: Walk 6 entries (joint 6, worst 5.69), Cuts 24 (joint 22 worst 11.23,
-  slip 2 worst 1.87), Jog 13 (joint 13, 6.24), Sprint 32 (joint 32, 16.74), Defense 7 (joint 6 5.50, step 1 7.11), Jump 0,
-  Backflip 10 (air 10, 12.62; 5 of 5 reps), Spin 5 (slip 5, 1.97; 5 of 5), Juke 18 (joint 13 12.30, slip 4 1.79, step 1 7.73).
-- **Pass 3 (determinism), exactly 0.** `python3 tools/anim-sandbox/harness/stick-check.py tools/anim-sandbox/index.html` from
-  the repo root on `Animation` (needs Playwright and `node_modules/three`; exit code 0 only if every difference is 0). Script:
-  10.5 s, 1,260 steps: stand 0.5 s, full stick up 2.5 s (start from standing), full down 2.0 s (a 180), let go 1.5 s (stop by
-  release), up with R2 1.5 s (sprint start), full right 2.0 s (a 90 cut), let go 0.5 s; 26.16 m travelled. The path is centre
-  of mass position, velocity and facing at each step. Played twice on one page: max difference 0. Fresh page against the first:
-  0. After 20 s of the random demo reel on the same page, then played: 0 (this checks that the reset to the start is complete).
-  Three runs today, all 0.
-- **Pass 4 (live against playback), exactly 0, with a fake pad.** The same tool drives the page's own frame loop in real time
-  with a scripted pad (`navigator.getGamepads` replaced; small sine noise on the stick; R2 held in one segment) while Record
-  runs, orbits the camera 60 deg halfway (camera yaw -0.299 then 0.748), stops, then plays the recording back on the same page
-  and on a fresh page. Runs: 954 steps (138 with R2) and 509 steps (3 with R2; the headless page runs slower than real time):
-  max difference 0 both times, both pages. **Correction made on the way:** the first version also compared the state after
-  the last recorded step; that differed (3.12, only at that row) because the live run had fallen (ragdoll) at the moment Record
-  was stopped, and the steps after the last row are decided by no row. The path is now the state at the start of each step
-  that took a row; the end state after the last row is not part of it. **Not checked: a real controller.** No pad is
-  connected to the browser pane on CJ's computer, so the pad code ran only with the fake pad.
-- **Pass 5 (the game's rules), with lines.** Dead zone 0.15, radial, rescaled: game `src/input.js:49` to `:52`, sandbox
-  `padRead` (504) and `stickToInput` (511, the first two lines). R2: game `src/input.js:39` (button 7), `:40` (0.35), `:56`;
-  sandbox `padRead` (504) and `STICK.trig` (502). Camera-relative stick: game `src/player.js:63`, `:64`, `:70`; sandbox
-  `camYawNow` (509) and `stickToInput` (511). Stick to target speed: game `src/player.js:67` (top from the stance:
-  `src/stance.js:32` jog, `:50` sprint with R2) then `:92` and `:93` (target = stick vector x top); sandbox `stickToInput` (cap =
-  stick length x `stickTop`, 503). Checked with a fake pad: half stick (0.5) gave 1.73 m/s, expected (0.5 - 0.15) / 0.85 x 4.2 =
-  1.729; a stick at 0.1 (inside the dead zone) left the keys and demo in control.
-- **What differs from the Spec, for the Mediator to accept or send back:**
-  1. **The tops are the sandbox's, not the game's numbers:** jog min(4.2, 0.6 x top) = 4.2 m/s and sprint `P.top` = 8.5 m/s (the
-     sandbox's own table, step 1040), where the game has 4.5 and 7.0 (`src/tuning.js:25` and `:26`). The rule is the game's; the
-     numbers are the sandbox's body settings. Using the game's would change how fast the sandbox runs (7.0 caps its sprint).
-  2. **No walk mode from the stick:** the game has none; a small stick is a slow jog target, and the sandbox's gait walks below
-     its own threshold by speed (638 to 640). Stand, Walk, Defense and Cuts stay on keys 1 to 6.
-  3. **The script has a fourth column, the camera yaw,** besides time step, stick x and y and R2: the stick is relative to the
-     camera, so without it a playback would move differently if the camera had been turned. The file also carries the settings
-     (body, layers, grip, fall on/off), which playback applies.
-- **Determinism notes (nothing changed):** `Math.random` is only in `demoTick` (485, 488), which never runs while the pad or a
-  script drives (the demo is switched off). Real time only decides how many 120 Hz steps a frame runs (frame loop, `PHYS_DT`
-  1/120); each step takes one row, so the result does not depend on it. Three things can still change a playback: the move
-  keys (Space, E, Q, F) are not recorded, so a jump or spin pressed while recording is not in the script; changing a slider
-  during playback; and resizing the window (the resize handler sets a grace time for the balance checks). The harness does none.
-- **Pass 6 (the link).** The new workflow step copies `tools/anim-sandbox/index.html` from `Animation` to `/test/sandbox/`;
-  run 49771313655 (push to main) and run 49771710204 (dispatched after b08337a): every step succeeded. Opened in the built-in
-  browser: https://zexau.github.io/ZBall/test/sandbox/ is "Motion sandbox" with the Stick group ("Touch the pad to drive.") and
-  serves b08337a's text. `/` is "Court physics demo" (boot ?v=eb4a9f45) and `/test/` "TEST BUILD - Court physics demo" (boot
-  ?v=ca84bd36), made by the same unchanged steps. Seen: Pages runs from pushes to `Animation` fail (every one since at least
-  cf92192, before this task); runs on `main` deploy both, which is why each `Animation` push is followed by a dispatch on main.
-- **Pass 7 (the three files).** Exported from the Docs as markdown (revisions 8, 11 and 7) and copied unedited: 46,904, 38,557
-  and 31,591 bytes, as the exports reported. Each keeps the doc's date and mention chips as text ("Dec 16, 2026 · @CJ").
-- **Pass 8:** the files above only.
-- **What CJ should expect (for the Mediator to confirm):** at /test/sandbox/, touch the left stick or R2 and the figure follows
-  the stick relative to the camera, R2 to sprint; pressing a Move key 1 to 6 gives control back to the keys. "Record" starts
-  from a reset and its second press ("Stop") downloads the run as a .json file; "Play..." loads one and replays it from the
-  same start. The movement itself is the sandbox's as before, including what it does not do yet.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M3: Rating ceilings you can move, and one height range of 1.50 to 2.40 m
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1 hour        For: the Agent project's second chat (runs beside M2; no shared files)
-Why: CJ, 16 Dec: "we have our values which are acting as approximates and we can shape them to how it makes sense in a video game.
-we can extrapolate down if the player wants to be tiny ... i dont think anything in the data prevents us from just moving the
-slider"; "sounds like a simple task for a secondary agent". Decisions Part B (thin real-world values are approximations shaped for
-game feel). Range 1.50 to 2.40 m: the Mediator's call, CJ can change it in a word.
-Spec:
-1. **One height range.** Today it is set in three places that disagree: `src/gallery.js` 56 (1.70 to 2.30), `src/menu.js` 125 and
-   `src/panel.js` 38 (1.60 to 2.35). Make it one pair of values in `src/tuning.js` (min 1.50, max 2.40 m) that all three read.
-2. **Ceiling sliders.** For each capped rating (`RATINGS` with `capped`, `src/ratings.js`; `ratingCeiling` at 71), a scale in
-   `src/tuning.js`, default 1, that multiplies how far that rating's ceiling sits above or below 99 (or an equivalent that keeps
-   99 reachable by the best-suited body at scale 1: say which under Results), shown in the tuning panel's player folder with a
-   plain tooltip. Host only (guest lockout, `CLAUDE.md`). The formulas in `src/limits.js` are not changed.
-Must not change: any default build, any rating at the default scales, `tools/gen-limits.js` and `data/reference/`.
-Switch: the sliders at their default (1) are the switch; the regression run at defaults equals the baseline exactly.
-Pass lines:
-1. `node tools/regression.js` at defaults equals the baseline exactly (output under Results).
-2. `npm run check` passes, including `check:menu` and `check:limits`.
-3. `grep` for the old range values in `src/gallery.js`, `src/menu.js` and `src/panel.js` finds none; all three read the tuning
-   values (file and line under Results).
-4. With the height set to 1.50 m and to 2.40 m from each of the three places, the build saves and `ratingCeiling` returns a
-   number from 0 to 99 for every capped rating (a table under Results; any NaN, negative or above 99 is a fail).
-5. Each ceiling slider at 0.5, 1 and 1.5 moves its rating's ceiling the way its tooltip says, at 1.75 m and 2.10 m (table).
-6. Files changed: `src/tuning.js`, `src/ratings.js`, `src/gallery.js`, `src/menu.js`, `src/panel.js` (and `README.md` or a spec only
-   if they state the range), `mediator/TASKS.md` (Results).
-Reading rule: no noise (the regression is exact). Stop condition: if a single scale cannot move a ceiling without breaking "99 is
-reachable by the best-suited body" (Decisions Part B), stop and describe the choice under Results.
-Expected in CJ's game: player heights from 1.50 m to 2.40 m everywhere he edits a build; in the tuning panel's player folder, one
-slider per capped rating that raises or lowers how high that rating can go at a height. Nothing else changes until he moves them.
-What a 1.50 m or 2.40 m body then does in play is M4's question, not this task's.
+1. The segment-mass table is named with its source; the judge-the-judge result (standing inside the support; the pelvis shift
+   moving the centre by the expected amount within 5 mm) is under Results.
+2. Two runs of the tool on the recording give identical numbers (exact).
+3. Every phase in part 3 has every number, for the recording and the nine tests; the command is under Results and the Mediator
+   re-runs it on the recording and gets the same numbers.
+4. Part 4 names, per phase, whether the drawn centre is where the reference puts it, with the numbers side by side.
+5. `git diff` shows no change to the sandbox page's code outside test hooks it needs to read values (each hook listed); the
+   sandbox's own tests give byte-identical results before and after (as in M2).
+Reading rule: deterministic (exact repeats). Stop condition: if the drawn joints cannot be computed headless step by step, say why
+under Results and stop; the Mediator writes the next task around it.
+Expected in CJ's game: nothing changes. CJ gets a short answer: whether the legs really are ahead of the body's weight, by how much,
+in which moves, and how often a "catch" step happens.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M4: Find every place a body size is assumed instead of measured
-Status: Open (after M3)        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 2 hours        For: the Agent project's second chat
-Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
-do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything"; "sounds more like an
-implementation and auditing issue if we used fixed distance before in the dribble". History: the dribble hand used a fixed 12 cm,
-so tall players dribbled to their knees (`docs/review-lessons.md`, Dribble row). Diagnose before building: this task measures and
-lists; every fix is a later task.
-Spec: no change to `src/`. Write the findings as a new section of `docs/physical-limits.md` ("Fixed sizes in the code, M4").
-1. **Code audit.** In the files that place, pose or judge a body (`src/anim.js`, `skeleton.js`, `stance.js`, `dribble.js`,
-   `handling.js`, `pivot.js`, `finishing.js`, `shooting.js`, `reach.js`, `contact.js`, `defender.js`, `pdefense.js`, `player.js`,
-   `teammate.js`, `bot.js`, `botiq.js`, `intercept.js`, `moves.js`), every numeric literal that is a length (m), a height, a time of
-   a body movement or a speed, and is not derived from the body's height, leg, arm or wingspan, or a rating. One row each: file and
-   line, the value, what it controls, and why it is or is not a problem at 1.50 m and 2.40 m. Tuning values in `src/tuning.js` that
-   are sized for one height (for example "the hand sliders are for a 1.9 m player", `src/panel.js` 38) count too.
-2. **Measured at the ends.** Run the existing checks with the player at 1.50 m and at 2.40 m (after M3): `check:pose`,
-   `check:dribblescale`, `check:dunk`, `check:gather`, `check:limits`, `check:crossover`, and a 1v1 headless game each way. Report
-   every failure and its first frame. Then once at 1.20 m (a probe only; outside the range), the same list, reported the same way.
-3. **Bots assuming outcomes.** Every place a bot picks an action (shot, dunk, layup, drive, block, steal, rebound) and whether it
-   asks the body model (as `dunkWindow` and the block read do) or assumes (file and line, one row each).
+## M6: Running a curve in the sandbox (a banked stride, not a chain of cuts)
+Status: Open (after M5: its tool judges line 5)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours
+Why: CJ, 16 Dec: "straight line mimicking the sandbox functions perfectly as it did. the second you try and run in a circle, it gets
+comical"; "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "use the below 2k approximation
+for inspiration" (his note: on a wide arc a banked stride, the body tilting into the circle; tightening the stick shifts to an
+outside-foot plant and push; ratings decide how tight an arc a player can hold at speed, with a wider radius or a slower speed when
+the stick asks for more). Mediator's measurement of CJ's recording (requests list): with the stick 50 to 100 deg ahead of the run,
+`cutTick` (`tools/anim-sandbox/index.html` 977 to 986: over 30 deg at over 1.1 m/s) fires a full cut about every 1.75 s; speed swings
+7.1 to 2.0 m/s; with falls on he falls at 12.1 s.
+Spec: in the sandbox only.
+1. **Steer, curve or cut, decided by the stick.** A stick that sweeps round steadily is a curve: the body follows it at the turn rate
+   its speed and grip allow. A stick that jumps to a new angle (a fast change, as motion brief 10 reads a flick: the stick's angle
+   changing faster than a set rate) is a cut or, past the reversal angle, the sharp turn, as now. Every threshold a slider with a
+   plain tooltip, starting from motion brief 10's values where it has them.
+2. **The curve is the real one** (Brief 2, "Turning while running"): sideways acceleration capped by radius (about 0.9 g at 1 m,
+   0.7 g at 2 to 3 m, 0.5 g at 6 m, 0.4 g at 17 m); when the stick asks for a tighter turn than that at the current speed, he slows
+   along the curve to the speed that radius allows (v_max(r) = V0 x min(1, 0.746 (r g / V0^2)^0.363)), never cutting because of it.
+   The agility slider widens or tightens what he can hold. The whole body leans in by tan(lean) = v^2 / (g r) about the centre-of-mass
+   path, with the per-step sway and the inside leg's longer contact from the same section.
+3. **Feet on a curve:** the foot planner places each step on the curve (outside foot wider), so planted feet do not cross or overstretch.
+Must not change: straight running, starts, the 180 sharp turn and a stick-jump cut (the sandbox's tests for them give the same results
+as before, apart from what a curve now replaces, which Results lists).
+Switch: a sandbox setting "Curves" (on by default in the sandbox; off gives today's behaviour exactly: the nine tests and M2's
+`stick-check.py` identical with it off).
 Pass lines:
-1. The audit lists every numeric literal over 0.01 with a length or time meaning in the listed files that is not built from body
-   size or a rating; the Mediator greps three of the files itself and compares (zero missing in those three).
-2. Each check in part 2 is reported at 1.50, 2.40 and 1.20 m with pass or fail and, for a fail, the first failing frame or case;
-   the commands are under Results so the Mediator can re-run two of them.
-3. Part 3 has one row for each action named, with file and line; the Mediator opens five and they say what the row claims.
-4. No file under `src/` changes; `npm run check` passes.
-Reading rule: the checks are deterministic (a difference between runs of the same check means a flaky check, which is reported, not
-averaged). Stop condition: if a check cannot be run at another height without changing it, say which and why, and go on with the rest.
-Expected in CJ's game: nothing changes. CJ gets a short list from the Mediator: what breaks for small and tall players, and where
-the game assumes instead of measuring. Fixes become their own tasks.
+1. CJ's recording (`tools/anim-sandbox/recordings/`, from M5) replayed: no cut starts while the stick sweeps round (6.7 to 14.0 s);
+   the 180 at 3.5 s still runs the sharp turn.
+2. On that circle, sideways acceleration never exceeds Brief 2's cap for the radius run (per step, worst case under Results), and
+   the speed on each lap is within Brief 2's v_max for that radius (radius and speed table under Results).
+3. A scripted steady circle at fixed stick sweep (three radii: about 2, 4 and 8 m) settles to one speed within 10% (no swings), and
+   that speed is within 15% of Brief 2's v_max(r) for the body's top speed.
+4. The lean on those circles is within 3 deg of tan(lean) = v^2 / (g r) on the mean (sway excluded), as Brief 2 reports for real
+   runners on wide bends.
+5. With falls on, the recording and the three circles run with zero falls and zero slips; joint-limit hits per second on the curve
+   are no more than on the straight sprint; M5's tool shows the drawn centre of mass on the curve no further behind the feet than on
+   the straight sprint.
+6. A scripted stick jump of 90 deg at speed still gives a cut, and a 180 the sharp turn (the cut log shows them).
+7. With Curves off, the nine tests and `stick-check.py` are identical to before (exact).
+8. Files: `tools/anim-sandbox/` only (on `Animation`), and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if a steady curve cannot be told apart from a cut by the stick alone
+without a delay CJ would feel (over about 100 ms, motion brief 10), stop and report the measured trade-off; the Mediator takes it to CJ.
+Expected in CJ's game: in the sandbox (/test/sandbox/), sweeping the stick round runs a smooth circle, leaning in like a runner on a
+bend, slowing only as much as the bend needs; flicking the stick still plants and cuts, and a reversal still does the 180. No
+stutter-cuts, no falls on a circle.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M7: The bot asks its body before it goes for a dunk
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one decision line, a switch, a counting run)        For: the Agent project's second chat
+Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
+do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything". M4 (archive, Pass 3): the bot
+chooses a dunk from its dunk rating and a fixed distance (`src/bot.js` 444: `iq.dunk(P.rateDunk) >= k.dunkRating`,
+`dRim - finishGatherTravel <= P.dunkRange - 0.4`, `closing > 1.5`), while a human's R2 dunk asks the body (`finishFor`,
+`src/finishing.js` 40 to 47: `dunkWindowFor(a)` and the run-in limit). When the bot's body cannot, the game lays it up and logs
+"R2 held, but this body cannot dunk from here: laid up" (`src/finishing.js` 195).
+Spec:
+1. With the switch on, the bot's dunk choice uses the same body test as the human's R2 (the dunk branch of `finishFor`: the take-off
+   window exists and its far edge is within the run-in), for the body the bot controls. The dunk rating stays as the bot's
+   willingness (whether it wants to dunk), applied only among dunks its body can do. Where the body cannot dunk, the bot takes the
+   layup or shot choice it would take without the dunk, by its existing rules.
+2. A counting run (a `tools/` script or `sim/cli.js` options): bot games that report, per build, the bot's dunk decisions and what
+   each became (dunk; "cannot dunk from here: laid up"; other).
+Must not change: the human's finishing, `dunkWindow`, make chances, any other bot choice.
+Switch: `botDunkAsk` in `src/tuning.js` (tuning panel, bots folder, plain tooltip), off by default on `main`; the regression run
+with it off is identical except the settings dump line (as M3).
+Pass lines:
+1. Before (switch off): the counting run over Balanced, Slasher and Big at 1.90 m, and Balanced at 1.50 and 2.40 m (5 seeds each,
+   1v1 half court, 1 game per seed; commands under Results) shows the number of bot dunk decisions and how many were laid up
+   because the body could not. If that number is 0 in every case, say so and stop: there is nothing to fix.
+2. After (switch on, same seeds): bot dunk decisions that end in "cannot dunk from here: laid up": 0 in every case.
+3. Dunks made per game by builds that can dunk (Slasher, Big, Balanced at 2.40 m if it can): the mean over the 5 seeds is within the
+   seed-to-seed spread (largest minus smallest of the 5, before) of the before mean, or Results explains the difference from the logs.
+4. `npm run check` and `npm run sim:test` pass with the switch off; regression identical except the settings dump line.
+5. Files: `src/bot.js`, `src/tuning.js`, `src/panel.js`, `src/bugroots.js` if regenerated, the counting script, `docs/STATE.md`
+   switch register, `mediator/TASKS.md` (Results).
+Reading rule: noise margin is the seed-to-seed spread of the 5 seeds, measured before; line 2 is exact (0). Stop condition: if the
+human's test cannot be called for the bot's body without changing `finishFor` or `dunkWindowFor`, stop and say why under Results.
+Expected in CJ's game (switch on in the tuning panel): a bot that cannot dunk from where it is no longer charges in holding R2 and
+gets laid up; it drives to the layup or shoots, as its other rules say. A bot that can dunk still does, about as often as before.
+Short bots stop "going for dunks" they cannot reach.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -

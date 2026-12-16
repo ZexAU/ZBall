@@ -1015,3 +1015,183 @@ a direction relative to the camera, a mode from the stick's magnitude and R2, an
    the braking ramp, the sharp-turn script). Changes: the smallest structure change. Risks: drifting into imitation again (step 1
    did) unless a side-by-side comparison with the sandbox is the judge; the sharp turn's touchdown takeover needs the foot planner
    in the physics step anyway. Size: medium, plus the comparison tool.
+
+## The sandbox's drawn balance, M5 (16 Dec 2026)
+
+Measured with `tools/anim-sandbox/harness/balance.py` on `Animation` 7e16254 (sandbox `tools/anim-sandbox/index.html`): the
+sandbox stepped headless at 120 Hz; after each step the drawn joints the page has just computed for drawing (`PH.J`, from
+`computeJ`, 1210) give the **drawn body's centre of mass**, with the segment table of de Leva (1996, J Biomech 29(9):1223-1230,
+Table 4, males: head 6.94%, upper / middle / lower trunk 15.96 / 16.33 / 11.17%, upper arm 2.71, forearm 1.62, hand 0.61, thigh
+14.16, shank 4.33, foot 1.37; centres 59.76, 29.99, 45.02, 61.15, 57.72, 45.74, 79.00, 40.95, 44.59, 44.15% from the first
+point). Joints mapped: suprasternale = `nb`, xiphoid = `mid`, omphalion = `sb`, mid-hip = `P0`, the head's centre = `head`, MET3
+= `hd`, heel and toe tip = `heel`, `tip`. Measure only: the page's movement, feet and pose are unchanged.
+
+**What is measured.** Along the direction of travel (the velocity above 0.3 m/s, else the facing): the centre against the
+midpoint of the planted feet (both feet if none is planted), against the rearmost planted heel and the foremost planted toe;
+with both feet down, the distance outside the support area (hull of both drawn feet, the sandbox's own foot width 0.026 H);
+the centre against the movement root `C.pos`; trunk pitch (pelvis `P0` to neck base `nb`, forward positive); every foot lift
+and its reason (`clock`: the gait clock, 719; `past-lift-point`: a planted foot past the clock's lift point, 722;
+`overstretch`: the leg overstretched or the hip over-extended behind, 727; `missed-step`: both feet down too long, 732;
+`idle`: a standing re-step, 739; `turn-script`, `turn-handback`: the scripted sharp turn, 958 to 971). A "catch" is any
+lift that is not a gait-clock step (idle steps included, listed apart). Joint-limit hits are the `joint` entries of the
+sandbox's own failure log. Phases are read from the motion (`label()` in the tool): standing (under 0.3 m/s), start (within
+1.5 s of standing and speeding up), stop (standing again within 2 s and slowing), 180 (a cut of 135 deg or more), cut (30 to
+135 deg, `cutTick`), circle (heading turning faster than 20 deg/s above 1 m/s, outside a cut), straight walk / jog / sprint
+(under 2.0, 2.0 to 4.6, over 4.6 m/s), move (spin, juke), air.
+
+**Two facts behind the numbers.** (1) The drawn centre is the movement root, by construction: each step the pelvis is
+placed so that the drawn centre (the sandbox's own Winter / Dempster table, `comOf`, 1255) lands on `C.pos` (`comOff`, 1203,
+used at 1151). Measured with de Leva, the drawn centre stays within 1 cm of the root in every phase of CJ's recording (medians -0.7 to +0.5 cm).
+In the nine tests the medians stay within 1.5 cm, apart from Defense (up to 3.1 cm, its side shuffle). So "the legs in front of the weight" is where the feet are put and how the trunk is posed around a centre that the movement
+moves; the body is never drawn off its centre. (2) The sandbox's balance check (`physCheck`, 1287) already uses the drawn
+joints (`comOf(J)`, 1290), but its standing check runs only below 1 m/s with both feet down (`hs<1`, 1313), and its step check only
+looks sideways (the foot's outer edge, 1307 to 1309), so a centre behind the feet while moving is never flagged.
+
+### Results by phase
+
+Centre and heel distances in cm, positive = ahead along travel. "Behind rear heel" is the share of steps with a planted foot in
+which the centre is behind the heel of the rearmost planted foot. "Outside support" is the share of both-feet-down steps with
+the centre outside the hull.
+
+**stick-2026-12-16-circle.json** (1921 steps, 16.0 s; lifts {'clock': 22, 'idle': 3, 'overstretch': 15, 'past-lift-point': 8, 'turn-handback': 1, 'turn-script': 2}; failure log {'joint': 27, 'slip': 1, 'step': 2})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 1.73 | -27 / -9 / -9 | 19% | -12 / 6 / 6 | 3% of 133 steps | 0.3 | -0.03 / 0.00 / 0.01 | 0% | 3 (idle 3) | 0 |
+| start | 2.07 | -25 / 4 / 26 | 25% | -17 / 16 / 43 | 0% of 3 steps | -0.1 | 0.06 / 0.22 / 0.48 | 0% | 0 (–) | 3 |
+| jog straight | 0.56 | -16 / 19 / 33 | 21% | -10 / 29 / 56 | – | 0.1 | 0.10 / 0.16 / 0.22 | 0% | 0 (–) | 1 |
+| sprint straight | 0.15 | 25 / 29 / 56 | 0% | 47 / 62 / 73 | – | -0.7 | 0.40 / 0.44 / 0.46 | 0% | 0 (–) | 1 |
+| 180 | 1.98 | -25 / 5 / 54 | 17% | -14 / 29 / 70 | 13% of 39 steps | -0.0 | -0.18 / 0.43 / 0.80 | 19% | 4 (overstretch 1, turn-handback 1, turn-script 2) | 3 |
+| cut | 5.54 | -20 / 14 / 57 | 18% | -8 / 28 / 72 | 26% of 42 steps | -0.0 | 0.11 / 0.24 / 0.40 | 0% | 11 (overstretch 11) | 16 |
+| circle | 3.23 | -12 / 14 / 44 | 11% | -1 / 26 / 60 | 13% of 23 steps | -0.1 | 0.12 / 0.24 / 0.37 | 0% | 11 (overstretch 3, past-lift-point 8) | 3 |
+| stop | 0.76 | -73 / -37 / 31 | 85% | -60 / -29 / 52 | 100% of 15 steps | 0.5 | -0.02 / 0.09 / 0.21 | 0% | 0 (–) | 0 |
+
+**test Walk** (1921 steps, 16.0 s; lifts {'clock': 27, 'idle': 3}; failure log {'joint': 6})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 0.93 | -11 / -7 / 7 | 14% | -3 / 8 / 14 | 0% of 34 steps | 0.5 | -0.02 / -0.01 / 0.01 | 0% | 3 (idle 3) | 0 |
+| start | 2.98 | -20 / -3 / 15 | 14% | -6 / 22 / 46 | 0% of 93 steps | 0.1 | 0.04 / 0.10 / 0.11 | 0% | 0 (–) | 0 |
+| walk straight | 11.69 | -30 / -10 / 12 | 29% | -16 / 18 / 49 | 0% of 398 steps | 0.2 | 0.04 / 0.04 / 0.07 | 0% | 0 (–) | 5 |
+| stop | 0.41 | -33 / -13 / -2 | 45% | -18 / 2 / 13 | 0% of 3 steps | 0.5 | 0.02 / 0.04 / 0.04 | 0% | 0 (–) | 1 |
+
+Not in this run: jog straight, sprint straight, 180, circle.
+
+**test Cuts** (2881 steps, 24.0 s; lifts {'clock': 53, 'idle': 1, 'overstretch': 3, 'past-lift-point': 4, 'turn-handback': 2, 'turn-script': 4}; failure log {'joint': 22, 'slip': 2})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 0.08 | -9 / -9 / -4 | 0% | 7 / 8 / 9 | 0% of 8 steps | 0.3 | 0.00 / 0.00 / 0.00 | 0% | 1 (idle 1) | 0 |
+| start | 2.05 | -26 / 4 / 21 | 28% | -16 / 12 / 37 | 0% of 3 steps | 0.1 | 0.08 / 0.17 / 0.27 | 0% | 0 (–) | 0 |
+| jog straight | 11.24 | -20 / 18 / 41 | 20% | -9 / 27 / 59 | – | 0.1 | 0.05 / 0.14 / 0.23 | 0% | 0 (–) | 8 |
+| 180 | 4.04 | -23 / 10 / 45 | 15% | -10 / 36 / 67 | 8% of 84 steps | -0.2 | -0.20 / 0.18 / 0.81 | 19% | 6 (turn-handback 2, turn-script 4) | 4 |
+| cut | 4.41 | -17 / 18 / 48 | 15% | -5 / 31 / 61 | 100% of 2 steps | 0.2 | -0.03 / 0.14 / 0.35 | 4% | 2 (overstretch 2) | 8 |
+| circle | 2.14 | -23 / 10 / 35 | 23% | -9 / 20 / 50 | 20% of 25 steps | 0.0 | 0.08 / 0.17 / 0.25 | 0% | 5 (overstretch 1, past-lift-point 4) | 2 |
+| stop | 0.04 | 19 / 19 / 20 | – | – | – | -0.0 | 0.10 / 0.12 / 0.14 | 0% | 0 (–) | 0 |
+
+Not in this run: sprint straight.
+
+**test Jog** (1921 steps, 16.0 s; lifts {'clock': 34, 'turn-handback': 2, 'turn-script': 6}; failure log {'joint': 13})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 0.08 | -9 / -8 / -7 | 0% | 6 / 7 / 7 | 0% of 10 steps | 0.3 | 0.00 / 0.00 / 0.00 | 0% | 0 (–) | 0 |
+| start | 2.63 | -25 / 8 / 34 | 22% | -11 / 18 / 53 | 0% of 4 steps | -0.0 | 0.09 / 0.21 / 0.29 | 0% | 0 (–) | 1 |
+| jog straight | 8.07 | -20 / 18 / 42 | 20% | -9 / 28 / 60 | – | 0.1 | 0.04 / 0.13 / 0.21 | 0% | 0 (–) | 6 |
+| 180 | 5.04 | -25 / 7 / 43 | 17% | -16 / 35 / 74 | 4% of 129 steps | 0.4 | -0.23 / 0.16 / 0.78 | 25% | 8 (turn-handback 2, turn-script 6) | 6 |
+| stop | 0.18 | 18 / 19 / 20 | – | – | – | -0.1 | 0.08 / 0.13 / 0.16 | 0% | 0 (–) | 0 |
+
+Not in this run: sprint straight, circle.
+
+**test Sprint** (2161 steps, 18.0 s; lifts {'clock': 38, 'past-lift-point': 5, 'turn-handback': 4, 'turn-script': 8}; failure log {'joint': 32})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 0.04 | -9 / -9 / -8 | 0% | 6 / 6 / 7 | 0% of 5 steps | 0.2 | 0.00 / 0.00 / 0.00 | 0% | 0 (–) | 0 |
+| start | 3.38 | -6 / 22 / 44 | 7% | 1 / 29 / 71 | 0% of 2 steps | -0.5 | 0.16 / 0.40 / 0.52 | 0% | 3 (past-lift-point 3) | 8 |
+| sprint straight | 3.27 | -7 / 21 / 49 | 17% | -7 / 38 / 71 | – | -0.3 | 0.23 / 0.32 / 0.41 | 0% | 2 (past-lift-point 2) | 9 |
+| 180 | 8.39 | -22 / 11 / 48 | 14% | -11 / 35 / 73 | 3% of 175 steps | -0.2 | -0.21 / 0.16 / 0.80 | 21% | 12 (turn-handback 4, turn-script 8) | 5 |
+| stop | 2.93 | -21 / 18 / 54 | 22% | -12 / 29 / 73 | – | 0.1 | 0.01 / 0.14 / 0.24 | 0% | 0 (–) | 10 |
+
+Not in this run: jog straight, circle.
+
+**test Defense** (1200 steps, 10.0 s; lifts {'clock': 34, 'idle': 1}; failure log {'joint': 6, 'step': 1})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 1.26 | -9 / -9 / -9 | 0% | 6 / 6 / 6 | – | 0.0 | 0.46 / 0.47 / 0.48 | 0% | 1 (idle 1) | 0 |
+| start | 6.13 | -36 / -13 / 34 | 56% | -34 / -16 / 35 | 0% of 32 steps | 0.3 | 0.09 / 0.18 / 0.25 | 0% | 0 (–) | 6 |
+| walk straight | 0.05 | -15 / -12 / -11 | 100% | -13 / -10 / -9 | – | 1.5 | 0.13 / 0.14 / 0.14 | 0% | 0 (–) | 0 |
+| jog straight | 0.01 | -24 / -24 / -24 | 100% | -23 / -23 / -23 | – | 3.1 | 0.06 / 0.06 / 0.06 | 0% | 0 (–) | 0 |
+| stop | 2.55 | -14 / 10 / 31 | 20% | -12 / 16 / 36 | 0% of 67 steps | -1.3 | -0.28 / -0.04 / 0.14 | 49% | 0 (–) | 0 |
+
+Not in this run: sprint straight, 180, circle.
+
+**test Jump** (1990 steps, 16.6 s; lifts {}; failure log none)
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 9.25 | -9 / -5 / -5 | 0% | 6 / 10 / 10 | 0% of 1110 steps | 0.2 | -0.01 / 0.01 / 0.38 | 0% | 0 (–) | 0 |
+| air | 7.33 | -8 / -2 / 8 | 0% | 5 / 9 / 10 | 0% of 410 steps | 0.4 | -0.09 / 0.01 / 0.58 | 25% | 0 (–) | 0 |
+
+Not in this run: start, jog straight, sprint straight, 180, circle, stop.
+
+**test Backflip** (1990 steps, 16.6 s; lifts {}; failure log {'air': 10})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 9.25 | -9 / -7 / -7 | 0% | 6 / 8 / 8 | 0% of 1110 steps | 0.3 | -0.01 / 0.01 / 0.38 | 0% | 0 (–) | 0 |
+| air | 7.33 | -48 / -7 / 43 | 0% | 5 / 7 / 8 | 0% of 410 steps | -0.1 | -1.02 / 0.20 / 1.12 | 19% | 0 (–) | 0 |
+
+Not in this run: start, jog straight, sprint straight, 180, circle, stop.
+
+**test Spin** (1480 steps, 12.3 s; lifts {'idle': 20}; failure log {'slip': 5})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 9.25 | -9 / -9 / -9 | 0% | 6 / 6 / 6 | 0% of 1055 steps | 0.3 | -0.01 / 0.00 / 0.01 | 0% | 0 (–) | 0 |
+| move | 3.08 | -10 / -10 / -9 | 0% | 4 / 4 / 5 | 0% of 25 steps | 0.8 | -0.01 / -0.00 / 0.01 | 0% | 20 (idle 20) | 0 |
+
+Not in this run: start, jog straight, sprint straight, 180, circle, stop.
+
+**test Juke** (1434 steps, 11.9 s; lifts {'clock': 27, 'overstretch': 3, 'past-lift-point': 6}; failure log {'joint': 13, 'slip': 4, 'step': 1})
+
+| Phase | s | Centre vs feet midpoint, cm (p10 / 50 / 90) | Behind rear heel | Centre vs rear heel, cm | Outside support (both down) | Centre vs root, cm (fwd, median) | Trunk pitch, rad (p10 / 50 / 90) | Trunk back | Catches (reasons) | Joint-limit hits |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standing | 0.08 | -9 / -8 / -7 | 0% | 6 / 7 / 7 | 0% of 10 steps | 0.3 | 0.00 / 0.00 / 0.00 | 0% | 0 (–) | 0 |
+| start | 1.32 | -33 / 3 / 32 | 24% | -20 / 17 / 52 | 0% of 4 steps | -0.1 | 0.03 / 0.21 / 0.26 | 0% | 0 (–) | 0 |
+| jog straight | 3.33 | -16 / 18 / 43 | 16% | -6 / 29 / 58 | 0% of 25 steps | 0.0 | 0.09 / 0.17 / 0.26 | 0% | 3 (past-lift-point 3) | 0 |
+| 180 | 0.44 | -17 / 18 / 46 | 19% | -8 / 31 / 62 | – | -0.0 | 0.07 / 0.15 / 0.21 | 0% | 0 (–) | 0 |
+| cut | 2.88 | -11 / 19 / 52 | 8% | 2 / 31 / 63 | 50% of 2 steps | 0.2 | 0.01 / 0.19 / 0.34 | 1% | 3 (overstretch 3) | 5 |
+| circle | 1.44 | -22 / 6 / 35 | 32% | -9 / 8 / 36 | 25% of 12 steps | 0.1 | 0.07 / 0.17 / 0.27 | 0% | 3 (past-lift-point 3) | 0 |
+| move | 2.46 | -24 / 8 / 35 | 29% | -12 / 15 / 50 | – | 0.2 | 0.04 / 0.14 / 0.24 | 0% | 0 (–) | 8 |
+
+Not in this run: sprint straight, stop.
+
+### Against the reference (Brief 2, motion brief 9)
+
+| Phase | Reference | Sandbox drawn body (CJ's recording; tests) | Where it differs |
+|---|---|---|---|
+| standing | Centre inside the feet (quiet standing; no distance given in the briefs) | Inside the support by 5.6 to 6.8 cm (p90 / median); 9 cm behind the feet's midpoint, about over the ankles. Outside 3% of both-down steps (idle re-steps). Tests: inside in every both-down step, 5 to 9 cm behind the midpoint | Matches (inside). |
+| start | Trunk 0.86, 0.77, 0.72 rad at toe-off of steps 1 to 3 (Brief 2, start table); fit 0.81 at 0.2 s, 0.73 at 0.55 s, 0.46 at 2.4 s | Trunk median 0.22 rad, p90 0.48 (recording); 0.10 to 0.40 medians in the tests (Sprint start 0.40, Walk 0.10). Centre 4 cm ahead of the feet's midpoint (median), behind the rear heel 25% | **Far too upright:** 0.4 to 0.6 rad less lean than the first steps. |
+| jog straight | Trunk lean_steady about 0.25 rad [est., Brief 2 fit] | Trunk median 0.16 (recording), 0.13 to 0.17 (Jog, Cuts, Juke tests); centre 19 cm ahead of the feet's midpoint | Slightly upright (0.08 to 0.12 rad less). |
+| sprint straight | The same steady lean about 0.25 rad [est.]; foot lands 0.39 to 0.44 m ahead of the centre at braking contact only | Trunk median 0.44 (recording, 0.15 s only), 0.32 (Sprint test); centre 29 / 21 cm ahead of the feet's midpoint | Leans more than the estimate (0.07 to 0.19 rad). Thin evidence: 0.15 s in the recording. |
+| 180 | Penultimate step upright or leaning back; 36 to 42 deg (0.63 to 0.73 rad) trunk inclination at the 180 plant contact (motion brief 9, plant table); centre behind the feet while braking | Trunk p10 / 50 / 90: -0.18 / 0.43 / 0.80; leans back (under -0.05 rad) 19% of the time. Centre 5 cm ahead of the feet's midpoint (median), behind the rear heel only 17%; outside the support in 13% of both-down steps. Tests: trunk median 0.15 to 0.18, behind the rear heel 14 to 19% | Range spans the reference, but the centre is mostly **ahead** of the feet where the reference has it behind them while braking; the back lean (19%) is the "leans back" CJ sees. |
+| circle | Lean into the turn, tan(lean) = v^2 / (g r) (Brief 2); no forward-back number | Not measured sideways (pitch only): trunk median 0.24; **3.4 catches a second** (8 past-lift-point, 3 overstretch in 3.2 s); half the turning time is spent in `cut` instead (5.5 s, 11 overstretch catches, 16 of 27 joint-limit hits) | The circle is run as a chain of cuts with catch steps (M6's subject). The inward lean was not measured here. |
+| stop | Centre behind the feet over 90% of the time, 30 cm behind the foot in a 13 m stop; trunk near upright (motion brief 9 line 277, Brief 2 stopping table) | Centre behind the rear heel 85% of the time, 29 cm behind it (median), 37 cm behind the feet's midpoint; trunk 0.09 rad; outside the support in all 15 both-down steps (17 to 21 cm) | **Matches** (85% against over 90%; 29 against 30 cm). |
+
+Tests not in the recording: Walk (start, walk straight, stop: centre 3 to 13 cm behind the feet's midpoint, trunk 0.04
+to 0.10); Defense (side steps: the tool's "start" label covers its shuffle, centre behind the rear heel 56%); Jump, Backflip
+(standing and air only, centre within 8 cm behind the midpoint); Spin (20 idle re-steps while spinning in place, 5 slips);
+Juke (catches 3 in jog, 3 in cut, 3 in circle).
+
+**Short answer for CJ.** The body's weight is always drawn exactly where the movement puts it; the legs are not drawn in
+front of it in a straight run, and in a stop they are in front by about 30 cm, as in real stops. What differs: (1) on starts
+he stands far too upright (0.22 rad against about 0.8 rad of real lean), so the feet run out ahead of a body that is not
+falling into the run; (2) in a 180 the trunk leans back about a fifth of the time and the weight sits over or ahead of the
+feet where a real player keeps it behind them while braking; (3) turning that is not a straight 180 (cuts and circles) is a
+run of catches: in CJ's 16 s recording 23 of the 48 moving foot lifts were catch steps (15 overstretch, 8 past the lift point),
+about 1.4 a second overall and 3.4 a second while circling, and 16 of the 27 joint-limit hits came in cuts.
+
+**Not measured:** sideways lean in curves; the extrapolated centre (centre plus velocity over the pendulum frequency), which is
+what balance needs in motion; foot-to-centre distance at the moment of touchdown only (the numbers are over the whole phase).

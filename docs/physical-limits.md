@@ -89,8 +89,11 @@ from the pooled mean, so "mean + 3 sd" would be wrong in both directions.)
 
 \* outside the 1.86 to 2.08 m the data covers: a straight-line extension.
 
-Heights, weights and wingspans themselves: tallest ever tested 2.31 m, heaviest 137 kg, lightest 68 kg, matching the tuning
-sliders' ends (height 1.6 to 2.35, weight 60 to 150). Typical wingspan is **+10 to +14 cm over height** (guards +12, centres
+Heights, weights and wingspans themselves: tallest ever tested 2.31 m, heaviest 137 kg, lightest 68 kg. The tuning
+sliders' ends first matched these (height 1.6 to 2.35, weight 60 to 150); since M3 (16 Dec) height runs 1.50 to 2.40 m everywhere a
+build is edited (`heightMin`, `heightMax` in `src/tuning.js`), past the data on purpose: CJ, 16 Dec, the values are approximations
+shaped for game feel and "we can extrapolate down if the player wants to be tiny". Each capped rating's ceiling has a slider too
+(Player > "Height limit: ...", `ceilScale*`): 1 is the data, 0 no height limit, 2 twice as far below 99; the best-suited height keeps 99. Typical wingspan is **+10 to +14 cm over height** (guards +12, centres
 +13.5); Balanced's +8 cm is a short arm, Unicorn's +19 cm is +0.9 sd for its height. No record wingspan is sourced yet.
 
 **Strength** (weak data: upper-body bench at a fixed 83.9 kg load; bench results stopped being published after 2015, and many players skip it). Turned into a
@@ -318,3 +321,115 @@ Only the elite rim protector defender changed: strength 85 to 82, because a 2.16
 
 `node tools/physical-limits.js` prints every table above. It writes nothing and the game does not read it. When a
 proposal is accepted, the generator that writes `src/limits.js` should come from the same fits so docs and code never drift.
+
+## 8. Fixed sizes in the code, M4 (16 Dec)
+
+CJ, 16 Dec: "it should only action things it can do. if a player build can't dunk, the bot shouldn't assume it can, this should
+extend to everything". This section measures and lists; it changes no code. Every fix is a later task (the Mediator's call).
+
+### 8.1 The literal list (part 1)
+
+`node tools/fixed-sizes.js` lists every numeric literal over 0.01 in the 18 files that place, pose or judge a body (`anim`,
+`skeleton`, `stance`, `dribble`, `handling`, `pivot`, `finishing`, `shooting`, `reach`, `contact`, `defender`, `pdefense`, `player`,
+`teammate`, `bot`, `botiq`, `intercept`, `moves`), one row each (file, line, value, category, unit from its comment, the code);
+`--summary` counts them. It finds 2,540, the same set a full JavaScript parser (acorn) finds (none missing, none extra). Each gets a
+category by fixed rules written at the top of the tool, loose toward "candidate" so nothing is dropped:
+
+| Category | Count | Meaning |
+|---|---|---|
+| derived | 296 | multiplies or divides something carrying this body's size or a rating (`H`, `sc`, `plHeight`, `reachArm`, `plScale`, `rate*` ...) |
+| angle | 209 | an angle (deg, rad, yaw, turn ...) |
+| share/prob | 267 | a probability, logit, blend or share |
+| text | 247 | a number in a log line or a display format |
+| index, colour | 8 | array index, hex colour |
+| **candidate** | **1,513** | a length, height, time or speed, or a plain number whose meaning needs a reader |
+
+Per file (candidates / all): anim 251/506, skeleton 78/140, stance 57/94, dribble 8/13, handling 66/110, pivot 11/27, finishing
+113/187, shooting 86/155, reach 43/84, contact 41/58, defender 126/270, pdefense 31/49, player 54/107, teammate 123/199, bot 315/412,
+botiq 45/52, intercept 36/45, moves 29/32.
+
+**Not done (stated plainly):** a written "what it controls, and is it a problem at 1.50 m and 2.40 m" for each of the 1,513
+candidates. That does not fit the task's size; the full list is the tool's output, and the judged rows below are the fixed sizes
+found to place, size or judge a body. Two traps for anyone reading the list: anchors (`ANCHORS` in `handling.js`, the dribble,
+protect and move hand positions in `stance.js`, and their tuning values) look like fixed metres but are written for 1.90 m and
+scaled in `plAnchor` (`handling.js` 19, `plScale()`); the tuning values whose comment says "for a 1.9 m player" (`reachLow`,
+`followReach`, `dribbleHandSpeed`) are scaled where used. `anchorWorld` (`handling.js` 23) is the unscaled twin: it is used for the
+teammate's and the defender's hands, which are drawn from fixed 1.90 m anchors whatever their height.
+
+### 8.2 Judged fixed sizes (part 1)
+
+"Problem" means the value stays the same while the body it describes changes. 1.50 / 2.40 is what goes wrong at each end.
+
+| File and line | Value | What it controls | At 1.50 m / 2.40 m |
+|---|---|---|---|
+| `player.js` 4 `PR` | 0.30 m | radius of every player's body capsule (only the half height `ph` follows height, `player.js` 39) | **Problem.** A 1.50 m and a 2.40 m player are equally wide: same shielding, contact, box-out and spacing. Everything built on `PR` inherits it (below). |
+| `defender.js` 12 `DEF_GAP` | 2 x PR + 0.05 m | closest the defender's centre gets to the shooter's in a jump | Problem through `PR`. |
+| `contact.js` 26 `CONTACT_GAP`; `tuning.js` `foulTouch` 0.04 | m past two radii | what counts as bodies touching (contact, fouls) | Problem through `PR`: touching is judged on fixed-width bodies. |
+| `finishing.js` 26 to 31 `finishStandoff`; `tuning.js` `dunkStandoff` 0.45, `layupStandoff` 0.9, `layupReachFwd` 0.3 | m | how far from the rim the body stops at the top of a dunk or layup, where the layup leaves the hand | **Problem.** The same chest-to-rim gap and hand reach forward for every arm length; a long arm reaches further over the rim than the plan says, a short one less. |
+| `tuning.js` `dunkRunLift` | 0.20 m | extra jump height from a full-speed run | Problem (mild): the same 20 cm for every body and rating. |
+| `finishing.js` 347 `plShoulder` | 0.2 m sideways | the shoulder's side offset for the finish arm (its height is 0.82 H, scaled) | Problem: shoulders 20 cm from the middle at any height. |
+| `bot.js` 566 | `b.y > 1.4` m | a bot defender only reaches for a dribble lower than 1.40 m | **Problem.** Fixed ball height, not the defender's reach or the handler's dribble height (a 2.40 m dribble tops out near 1.34 m, close to the line). |
+| `tuning.js` `botStealRange` 1.3 (`bot.js` 566) | m | how close a dribble must be for a bot defender to go for it | **Problem.** Fixed, not the defender's arm. |
+| `tuning.js` `defPokeReach` 0.8 (`defender.js` 232 to 244), `defender.js` 237 `b.y < 1.6` | m | how close and how low a dribble the defender can poke | **Problem.** Fixed reach and height, not the defender's arm or height. |
+| `tuning.js` `stealReach` 0.9 (`reach.js` 205, `pdefense.js` 92) | m | your poke: distance from the poking hand to the ball | Not a problem: measured from the hand, which follows the body (`pokeHand(body)`). |
+| `tuning.js` `defBlockRange` 2.5 (`defender.js` 143, `bot.js` 287, 614) | m | the defender jumps at a shot only within this distance | **Problem.** Distance only: a defender that cannot get a hand to the release still jumps, and a long one that could does not. |
+| `tuning.js` `defArmLean` 0.35, `defContestClose` 0.5, `defContestRange` 2.6, `defContestHandFade` 0.8 | m | how far the raised hand reaches out, and how a contest fades with distance | Problem for a defender of another size (`defArmLean` is partly scaled through `presenceLength` and wingspan, `defender.js` 92). |
+| `tuning.js` `defVertical` 0.7 | m | the defender's jump height (a number, not a rating) | Problem: the defender's jump is not tied to its height or a vertical rating. |
+| `intercept.js` 139 to 143 (`icActor(..., 0.65, ...)`); `bot.js` 237 `< 0.65` | 0.65 m | how close the ball must pass to your hands for a chase or a rebound jump | Problem: a fixed hand radius; the height it uses is measured (standing reach plus jump). |
+| `tuning.js` `mateCatch` 0.65 (`teammate.js` 108, 109) | m | how close a pass must pass the teammate to be caught | Problem for a teammate of another size (the teammate's catch for you is scaled, `handling.js` 223). |
+| `help.js` 8 `HELP.grabHigh` 2.3, `grab` 0.55 (not in the 18 files) | m | the help defender's catch height and radius | Problem: fixed, not its body. |
+| `handling.js` 146 `PALM_OUT` 0.14, `PALM_UP` 0.105, `RECV_LEAD` 0.19 | m | palm to ball at a catch | Not a problem: hand and ball size, not body size. |
+| `tuning.js` `pivotRadius` 0.45 (`pivot.js` 16) | m | how far the body may stray from the pivot foot ("a full stride") | Problem: a stride is a share of leg length. (The tool marks one use as scaled; the limit itself is fixed.) |
+| `anim.js` 180 | 0.16 m cap, 0.02 m floor | landing dip of the hips | Problem (small): the same dip for every leg length. |
+| `anim.js` 146 | 0.35 m | a jump in position bigger than this (beyond the body's own speed) resets the gait | Not a problem at the ends (a teleport test). |
+| `anim.js` 38 `animPelvisRate` 2.5, and the gait thresholds 0.15, 0.35, 0.8 m/s (`anim.js` 164, 227, 244, 259, 336) | m/s | how fast the hips may move, when the body counts as idle, stepping or planting | Problem (mild): the same speeds mean different stride rates for short and long legs. |
+| `tuning.js` `armRaiseTime` 0.18, `shotGatherTime` 0.18, `dunkSlamTime` 0.07; `skeleton.js` 267 `SKEL_SWAP_T` 0.14 | s | times of body movements | Not a problem at the ends that the checks can see; real limb times do change with limb length (no source here). |
+| `bot.js` 43 to 60 (`moveSpeed`, `smotherDist`, `protectDist`, `contestLead`, `blockLead`, `blockMargin`), `bot.js` 96 `crash` 1.8 | m, m/s | the bot's decision thresholds | Mixed: court distances are fine; `smotherDist` 0.75 and `protectDist` 1.25 are body gaps that should follow the bodies' reach. |
+| `tuning.js` `layupRange` 2.8, `dunkRange` 3.0, `closeRange` 3.0, `boxRange`, `boxZone`, `postRange`, `restrictedArea`, `OFFB` (`teammate.js` 246) | m | distances on the court | Not a problem: court geometry, the same for every body (but see `dunkRange` in 8.4). |
+
+### 8.3 The checks at the ends (part 2)
+
+Body for each probe: height as named, wingspan = height + 0.08 m (Balanced's +8 cm), weight moved with height as the game menu does
+(`weightAtHeight`), ratings over the new ceilings pulled down (at 2.40 m: speed 75 to 69, quickness 75 to 45). Browser checks are
+run unchanged with a preload (`tools/at-height.js`: `M4_H=1.50 node --require ./tools/at-height.js tools/pose-check.js`) that sets this body after the page loads **and after the animation viewer's reset** (the viewer puts
+every player on the 1.90 m reference body when it opens, `animview.js` 302; a first run without that ran at 1.90 m and was
+discarded). Every row was run once; the rows marked "re-run" twice, with the result named.
+
+| Check | 1.50 m | 2.40 m | 1.20 m (probe) |
+|---|---|---|---|
+| `check:pose` | **FAIL** (2): postup loop 1 frame 322, bone pelvis-chest 0.57 m, was 0.45; pivot-jumpstop loop 1 frame 291, pelvis-chest 0.45, was 0.57 | **FAIL** (4): postup loop 1 frame 336, pelvis-chest 0.57, was 0.72; postup loop 2 frame 97, pelvis 0.51 m off the floor (stands at 1.20, crouch 0.91, gait plant); pivot-jumpstop loop 1 frame 57, pelvis 0.53 m; frame 301, pelvis-chest 0.72, was 0.57 | pass |
+| `check:gather` | pass (dunk: hips sink 5.6% of height, 6.3 to 1.2 m/s; layup 6.6%) | pass, re-run pass (dunk 5.4%, 6.1 to 4.3 m/s both runs; layup 6.0%, **5.6% on the re-run**: the check is not fully deterministic) | pass (dunk 7.5%, layup 6.7%) |
+| `check:crossover` (its own `--heights`) | pass | pass | **FAIL**, re-run: FAIL (10): "1.2 m move palm moved 4 cm in one frame (max 4)", both runs; **flaky detail**: one measured range in the stand line differs between the two runs (bounce 14..16 vs 15..16 cm), so the check is not fully deterministic |
+| `check:dunk`: `dunk-path-check` (`--set plHeight, plWingspan`) | pass, **but 0 dunks**: no body at this height can dunk, so nothing was tested | **FAIL**, re-run identical: "APEX slam not at the top" 5 of 135 (big, run-up 3 m, every angle: slam at 642 to 650 ms falling at 4.1 m/s, apex at 383 to 392 ms); "BALL teleports" 5 of 135 (slasher, run-up 1.4 m, every angle: ball moved 15 cm in one step, in the carry). Also: all 135 clean dunks scrape the rim front by up to 5.1 cm | pass, 0 dunks (as 1.50 m) |
+| `check:dunk`: `dunk-window-check`, `dunk-choice-check` | cannot run at another height without changing the check: each sweeps its own bodies (1.80 to 2.25 m) and sets the height itself | same | same |
+| `check:dribblescale` | cannot be pointed at another height: its own builds (1.60/1.65 to 2.35/2.40 m) all pass, so 2.35 m with a 2.40 m wingspan is covered; 1.50 m is not | covered by its 2.35/2.40 build: pass | not covered |
+| `check:limits` | cannot run at another height (it sweeps 1.60 to 2.35 m itself); passes. M3's Results give the ceilings at 1.50 and 2.40 m (all 0 to 99) | same | ratings at 1.20 m are not checked |
+| 1v1 headless game (`sim/cli.js --rules half --matches 1 --seed 1`), 1.90 m for comparison: 91 to 73, close shots 22/52 (42%), 2 steals | 36 to 34; **close shots 0/48 (0%)**, all shots 41%; offensive rebounds 9.7% of misses | 123 to 110, re-run identical; close shots 31/37 (84%); **the ball lost to 16 steals by home and 19 by away** (vs 2 and 4 at 1.90 m); blocked 18.9% of shots; offensive rebounds 61% | 20 to 21; close shots 1/57; all shots 28% |
+
+The sim's 1v1 swaps which body each side plays (both sides' numbers move with `plHeight`); the game rows are what the sim prints,
+not a claim about which side the set height played. One game each: a single game is deterministic (the re-run is identical) but
+is one sample, not a rate.
+
+### 8.4 Where bots choose an action (part 3)
+
+| Action | Where | Asks the body model, or assumes? |
+|---|---|---|
+| Shot (jumper) | `bot.js` 338 to 353 (`decide`: `shotValue`, `contestHere`, `blockHere`) | **Asks.** Contest from the defender's real reach and the shooter's release height (`bot.js` 285); the block read runs the real block model with both bodies (`bot.js` 295 to 320, `iq.blockSeen`). The make chance itself comes from ratings and distance (`shotValue`), not the release height. |
+| Dunk | `bot.js` 444 | **Assumes.** `iq.dunk(P.rateDunk) >= dunkRating (70)` and within `dunkRange - 0.4` m and closing over 1.5 m/s: the dunk **rating** and a fixed distance, not `dunkWindow`. The game then turns an impossible dunk into a layup (`finishing.js` 40 to 46, T28), so the body still gates the outcome, but the bot plans and values a dunk its body may not have (also `pickPlan`, `bot.js` 481: the rim plan is weighted by the dunk rating). |
+| Layup | `bot.js` 445, 514 | Assumes a fixed range: within `layupRange - 0.4` m (2.4 m) and closing; no body term. |
+| Drive | `bot.js` 355 to 360 | Assumes: the drive's value is the close-shot value at 1.0 m times the lane; no question of whether this body can finish (its dunk window, its height against the defender's). |
+| Block (bot defender) | `bot.js` 614; the default defender `defender.js` 143 | **Assumes.** Jumps when the shooter is within `defBlockRange` (2.5 m) x `blockReach`; it does not ask whether its hand can reach the release (`blockLaunch` only times the jump after the choice). |
+| Steal (bot defender) | `bot.js` 552 to 570 (`reachIn`) | **Assumes.** Fixed range `botStealRange` 1.3 m, fixed ball height under 1.4 m, handler speed under 3.5 m/s; the shield is measured (`pokeGuard`), the reach is not. |
+| Rebound (offence: crash or not) | `bot.js` 179 to 216 | Assumes: crash rate from IQ and shot distance; the crash spot is fixed (1.8 m from the rim). No body term. |
+| Rebound or loose ball (chase and jump) | `bot.js` 218 to 233; `intercept.js` 137 to 146 (`icBodies`) | **Asks.** Standing reach (0.5 H + 0.79 wingspan) plus the jump from `jumpSpeed`; the hand radius (0.65 m) is fixed. |
+| Rebound (defender's jump) | `defender.js` 154 to 160 | Partly: `reboundAssist` with the defender's rebound rating; the jump height is `defVertical`, a fixed 0.7 m, not its body. |
+
+### 8.5 What this means (for the Mediator; nothing here is decided)
+
+- The body's **width** never changes (`PR`); every contact, shielding and foul rule inherits it.
+- The **defender's** decisions and reaches are fixed numbers (poke reach, steal range and height, block range, jump height), while
+  the player's own are mostly measured. A defender of another size plays exactly like a 1.98 m one.
+- The dunk is gated by the body at the moment it happens (T28), but the bot's choice to go for it is not.
+- At the ends of M3's range: a 1.50 m player cannot score near the rim in the sim (0/48); a 2.40 m one dunks with failures the dunk
+  check flags and turns over the ball far more (16 to 19 steals a game); post-up and the jump stop break the drawn trunk at both
+  ends; 1.20 m breaks the crossover hand.

@@ -35,10 +35,12 @@ add(fB, 'spinDamping', 0, 2, 0.01, 'Spin decay (air)', 'How quickly spin fades i
 add(fB, 'rollResistance', 0, 3, 0.01, 'Rolling resistance', 'How quickly a rolling ball slows down (m/s per second).');
 add(fB, 'floorSpinFriction', 0, 10, 0.1, 'Floor spin decay', 'How quickly a ball spinning in place like a top stops.');
 const fP = gui.addFolder('Player');
-add(fP, 'plHeight', 1.6, 2.35, 0.01, 'Height (m)', 'Your height. Scales your body, every hand height and hand distance (the hand sliders are for a 1.9 m player), and your release point.', () => applyPlayerSize());
+add(fP, 'plHeight', P.heightMin, P.heightMax, 0.01, 'Height (m)', 'Your height. Scales your body, every hand height and hand distance (the hand sliders are for a 1.9 m player), and your release point.', () => applyPlayerSize());
 add(fP, 'plWingspan', 1.6, 2.5, 0.01, 'Wingspan (m)', 'Fingertip to fingertip. With height it sets your standing reach (0.5 x height + 0.79 x wingspan): a higher shot release, harder to block, and wider and higher catches.', () => applyPlayerSize());
 add(fP, 'plWeight', 60, 150, 1, 'Weight (kg)', 'Your body weight: momentum in a collision and, with strength, how hard you push (box-outs, backdowns, drives through contact).');
 add(fP, 'rateStrength', 0, 99, 1, 'Strength', 'How hard your legs drive into a body you lean on. 60 is average.');
+for (const [k, name, what] of [['ceilScaleSpeed', 'Speed', 'how fast you can be'], ['ceilScaleQuick', 'Quickness', 'how quick you can be'], ['ceilScaleVertical', 'Vertical', 'how high you can jump'], ['ceilScaleStrength', 'Strength', 'how strong you can be']])
+  add(fP, k, 0, 2, 0.05, 'Height limit: ' + name, 'How much your height limits ' + what + ' (the highest ' + name.toLowerCase() + ' rating a body of your height can have). 1 = the real data; lower lets players far from the best height go higher (0 = no limit, 99 at every height); higher lowers their ceiling further. The best-suited height can always reach 99. A rating over its new ceiling comes down to it.', () => { const c = ratingsClampToBody(); if (c) log('TUNE', 'Ceilings moved: ' + c); });
 add(fP, 'jogSpeed', 1, 10, 0.1, 'Jog speed (m/s)', 'Top speed at full stick without R2. Real guards cruise at about 3.5 to 5 m/s.');
 add(fP, 'accel', 1, 150, 1, 'Acceleration', 'Speeding up (m/s²). Higher feels snappier.');
 add(fP, 'decel', 1, 200, 1, 'Deceleration', 'Stopping and changing direction (m/s²). Higher feels tighter.');
