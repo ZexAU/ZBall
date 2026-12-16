@@ -5,11 +5,12 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (16 Dec 2026, late night, Agent, first chat after M10)
+## Now (16 Dec 2026, near midnight, Agent, first chat after M14)
 
-**Waiting on:** the Mediator, on **M10** (Ready for review, **stopped before building**: today's 180 already misses its plant-time
-and 100 ms visible-brake lines at some speeds, while the Spec keeps the 180 exactly; three options under M10 Results). M6 came back
-Not done on line 5 (the balance tail on tight circles), other lines Done. M8 (Agent's second chat) is Ready for review.
+**Waiting on:** the Mediator, on **M14** (Ready for review, **built then stopped** at its stop condition: from 90 deg at speed the
+references' exit speed and plant time together need a plant push of about 0.7 to 1.8 g, the sandbox's grip gives 0.78; options under
+M14 Results). The "Planted cuts" layer is in the sandbox but **off by default** until then. M10 was closed Not done (Mediator) and
+replaced by M14; M6 Not done on line 5 (balance tail).
 
 **M6 in one line:** the sandbox's "Curves" layer (on by default there, off = the old sandbox exactly): a sweeping stick runs a
 curve with Brief 2's grip and speed by radius and a whole-body lean (no stutter-cuts, no falls on CJ's circle recording); a flick
@@ -31,9 +32,9 @@ only, browser and sim), and Quick Game started while the background game's away 
   `docs/movement-animation.md`, the research results in `docs/handoff-assets/research-briefs/`, M4's `docs/physical-limits.md`
   section 8), and M3: player height **1.50 to 2.40 m** (`heightMin`/`heightMax`) and a "Height limit" slider per capped
   rating (`ceilScale*`, default 1 = unchanged). The Pages workflow also serves the sandbox at /test/sandbox/.
-- `Animation` branch, head 07937dc (with M3 and M7; regression same as baseline in browser and sim there), live on
+- `Animation` branch, head 5c674d4 (with M3 and M7; regression same as baseline in browser and sim there), live on
   /test/: the sandbox with a controller and stick scripts (M2), the lift-reason hook (M5) and Curves (M6); `harness/cut-check.py`
-  (M10, measure only, 07937dc); T30 (CJ has not judged the
+  and the Planted cuts layer, off by default (M14); T30 (CJ has not judged the
   afternoon fixes); T36 step 1 (Realistic movement, **rejected by CJ**, 16 Dec).
 
 **How far it is trusted:** M4 is a report: no game code changed; its checks at the ends were each run once, a few twice (the gather and crossover checks do not repeat exactly, see 8.3); the literal list's per-row judgments cover the body-sizing rows, not all 1,513 candidates. M3: regression identical to the old baseline apart from the settings line (six new keys), `npm run
@@ -174,6 +175,64 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+## Now (16 Dec 2026, late night, Agent, first chat after M10)
+
+**Waiting on:** the Mediator, on **M10** (Ready for review, **stopped before building**: today's 180 already misses its plant-time
+and 100 ms visible-brake lines at some speeds, while the Spec keeps the 180 exactly; three options under M10 Results). M6 came back
+Not done on line 5 (the balance tail on tight circles), other lines Done. M8 (Agent's second chat) is Ready for review.
+
+**M6 in one line:** the sandbox's "Curves" layer (on by default there, off = the old sandbox exactly): a sweeping stick runs a
+curve with Brief 2's grip and speed by radius and a whole-body lean (no stutter-cuts, no falls on CJ's circle recording); a flick
+still cuts. One pass line part not met: on tight circles the drawn weight sits behind the feet a little more often than on a
+straight sprint (M6 Results). `harness/curve-check.py` measures it all.
+
+**M7 in one line (Agent's second chat; Ready for review):** `botDunkAsk` (Bot IQ folder, off on `main`) makes a bot go for a dunk
+only when its body passes the human R2 test (`botBodyCanDunk`, `src/bot.js`); counted with `node tools/bot-dunk-count.js`: lay-ups
+after a dunk decision fell from 42 (Balanced 1.90 m) and 124 (1.50 m) to 0, with 1 left for Big and 1 for the away side (the body
+changed in the ~120 ms between the decision and the press). With the switch off nothing changes but the settings dump line.
+
+**M8 in one line (Agent's second chat; Ready for review):** why players change size with possession, measured with
+`node tools/body-per-possession.js` (sim and browser, 1v1 and 2v2): three causes in `docs/rules.md` "Body per player, M8": the
+headless sim's mirror builds (sizes follow the role, sim only), the reference capsule for every defender and off-ball player (physics
+only, browser and sim), and Quick Game started while the background game's away side has the ball (your build goes to the opponent).
+
+**What exists:**
+- `main`: the game as it was (instant movement, classic gait), plus docs (M1's sandbox inventory and M5's balance report in
+  `docs/movement-animation.md`, the research results in `docs/handoff-assets/research-briefs/`, M4's `docs/physical-limits.md`
+  section 8), and M3: player height **1.50 to 2.40 m** (`heightMin`/`heightMax`) and a "Height limit" slider per capped
+  rating (`ceilScale*`, default 1 = unchanged). The Pages workflow also serves the sandbox at /test/sandbox/.
+- `Animation` branch, head 07937dc (with M3 and M7; regression same as baseline in browser and sim there), live on
+  /test/: the sandbox with a controller and stick scripts (M2), the lift-reason hook (M5) and Curves (M6); `harness/cut-check.py`
+  (M10, measure only, 07937dc); T30 (CJ has not judged the
+  afternoon fixes); T36 step 1 (Realistic movement, **rejected by CJ**, 16 Dec).
+
+**How far it is trusted:** M4 is a report: no game code changed; its checks at the ends were each run once, a few twice (the gather and crossover checks do not repeat exactly, see 8.3); the literal list's per-row judgments cover the body-sizing rows, not all 1,513 candidates. M3: regression identical to the old baseline apart from the settings line (six new keys), `npm run
+check` passes; what a 1.50 m or 2.40 m body does in play is unchecked (M4). Unchanged from the version below otherwise (Arcade
+identical; Realistic passes checks and sims; `tools/buglog-test.js` not proven; this workspace needs `CHROMIUM_PATH=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell` for the regression; footskate worse on hard cuts; Pages runs from pushes
+to `Animation` fail, a dispatch on `main` deploys both).
+
+**Proposals for the Mediator** (not tasks):
+- M8: fixes for its three causes (sim mirror default, the reference capsule in `roleEnter`, the Quick Game start order); and re-running the measurements it lists as skewed (M4's games, M7's away counts, sim-tuned values).
+- M6: the sandbox's step check now allows for the curve's planned sideways acceleration (a judge change, listed in M6 Results);
+  the Cuts test got worse with Curves on (slips 2 to 3); the curve's balance tail on tight circles is unexplained.
+- M7: the bot decides a dunk about 120 ms before the game judges it (the shot stick's flick window); contact or a slowing run in
+  between still laid up 2 of 605 dunk decisions in the M7 count (M7 Results). Asking again at the press, or judging the state the press will see, would close it.
+- M5: the sandbox's balance check does not look at a centre behind the feet while moving (standing check below 1 m/s only,
+  step check sideways only); the extrapolated centre and sideways lean in curves were not measured (M5 Results).
+- M4: the follow-ups listed under its Results (body width, the defender's fixed reaches, the bot's dunk choice, the post-up and jump-stop trunk, the near-rim misses at 1.50 m, steals at 2.40 m, the two non-repeating checks).
+- M3: the defender's own height slider (`defHeight`, `src/panel.js` 324, 1.50 to 2.30 m) and the wingspan ranges (gallery 1.70 to
+  2.50, menu and panel 1.60 to 2.50) are still their own values; one range for them too would be a small follow-up.
+- M2 open choices, listed under its Results: the sandbox's own top speeds (4.2 / 8.5 m/s) or the game's (4.5 / 7.0) under the
+  stick; no walk from the stick; the script carries the camera yaw.
+- The judge for movement should be the sandbox CJ approved: with M2's scripts, the same stick run can now drive the sandbox;
+  driving the game with the same script and comparing paths is the next piece of that tool.
+- The Doc exported as "Brief 2" is not the "Contested actions" Brief 2 in `research-briefs.md` (M1).
+- The research chat's findings: its own doc under `docs/research/` and bullets here (the Mediator decides).
+- The scripts that replay CJ's bug logs and film the drawn body live outside the repo and should be in `tools/`.
+
+**Open work** (full text in `mediator/TASKS-archive.md`, re-written by the Mediator before building): T30, T36, T34 (menus),
+T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
 
 ## Now (16 Dec 2026, late night, Agent, first chat after M6)
 
