@@ -106,6 +106,14 @@ property (planted feet) and then had to imitate the rest. Same root as T37 (the 
 The sandbox has no controller input (scripted demo and keys), so CJ has never felt its movement with a stick, and there is no
 tool that drives the sandbox and the game with the same stick moves.
 
+**How the game takes the planner (Mediator, 16 Dec, after M1).** M1 part e's option 1: the sandbox's planner owns the
+player's position and the physics capsule follows it. It is CJ's wish as stated ("the sandbox to become the movement"); option 3
+(rewrite its rules into the game's code) is how T36 step 1 drifted into imitation, and option 2 (two positions kept in sync)
+makes a new bug at every resync. Option 1 is the largest; its risks (online snapshot, the pivot's foot rules, the headless sim,
+bots tuned on instant movement) become tasks of their own in phase 2.
+Order inside phase 0 after M1: the sandbox gets a stick input first (a controller for CJ, and a scripted stick for the judge,
+both at `readInput`, line 463), then the side-by-side judge is built on it.
+
 **Phases** (each a series of small tasks; a phase starts when the one before is Done):
 0. **Know what we have** (measure only, no game change). M1: inventory of the sandbox's movement planner, each piece marked in the
    game / imitated / missing, with file and line. M2: the side-by-side judge: one stick script drives the sandbox and the game;
@@ -129,13 +137,16 @@ Agreed by CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least 
 ## Research briefs for Claude Duet (Mediator)
 
 Written by the Mediator; CJ hands each to Claude Duet; the result comes back to the repo as
-`docs/handoff-assets/research-briefs/brief-N-result.md` (committed by the Agent as part of a task). Full text at the end of this file.
+`docs/handoff-assets/research-briefs/` (committed by the Agent as part of a task). Full text at the end of this file.
+Two numbering series exist: the game's briefs 1 to 5 (`docs/handoff-assets/research-briefs/research-briefs.md`) and the
+sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-all-briefs.md` on `Animation`; motion brief 2 is
+`brief-2-result.md`). New movement briefs continue the motion series. The Mediator reads every existing result before writing one.
 
 | Brief | Question | Feeds | State |
 |---|---|---|---|
-| 6 | Stopping to stand still, stopping to go again, small adjustments that are not a stop | Plan phase 1 (stop into idle, stop into launch, small shifts) | Sent to CJ 16 Dec |
-| 7 | How games read what the player wants from a stick (release, reversal, adjustment, commitment, latency) | Plan phase 1 (intent) | Sent to CJ 16 Dec |
-| 8 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion (M2 and later) | Sent to CJ 16 Dec |
+| Motion 9 | Stopping to stand still, stopping to go again, small adjustments that are not a stop | Plan phase 1 (stop into idle, stop into launch, small shifts) | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/WRk4oPkDE9ZUxq3KdMctqA (Mediator read it: answers every section, sources per row, estimates marked, gaps listed). To commit in M2 |
+| Motion 10 | How sports games read what the player wants from a stick (release, reversal, adjustment, commitment, latency) | Plan phase 1 (intent) | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq (Mediator read it: as above; its stick thresholds come from non-sports games and are marked as playtest values). To commit in M2 |
+| Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
 
@@ -149,6 +160,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 18:57 | Stopping: "slows to a halt very slowly. the release of the stick is the intention to stop so the player should do similar to the 'end of run' turn, where they brace and stop much faster (at least not accounting for minor shifts in movement, like small movements left and right, this part is hard to explain)" | Movement concern 3 of 4 |
 | 16 Dec, 18:57 | 90 degree cut: "technically fine in movement feel, but his legs flail badly" | Movement concern 4 of 4 |
 | 16 Dec, 18:57 | With the ball: "can be ignored for now because basic movement is still very bad". What else differs from the sandbox: "can be investigated after 1 through 4 are done" | Parked until concerns 1 to 4 are done |
+| 16 Dec, 20:28 | Concern passed on from Duet: "Thin sources: many key numbers rest on one dataset or study, are extrapolated (the 1.65 m and 2.25 m bands), or are estimates. Treat them as starting points, not ratings to lock in." | Dropped by CJ, 16 Dec: "we have our values which are acting as approximates and we can shape them to how it makes sense in a video game ... i don't think it's super important beyond game feel". No task |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -156,94 +168,67 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M1: What the sandbox's movement is, and what the game would need to run it
-Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main (docs only)        Size: 2 hours
-Why: CJ, 16 Dec: "phase 2 is what i was hoping for all along. i wanted the sandbox to become the movement, or at least ensure our
-game can map the systems to match, rather than haphazardly approximating." And: "i feel our current system misses heavily, so the
-tasks miss heavily." Plan: movement, phase 0. Decisions Part B (movement plan; sandbox is the target).
-Spec: measure and write only; no change to `src/`, the sandbox or any tool.
-1. Commit CJ's Brief 2 (the Claude Doc https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, exported as markdown, unedited) as
-   `docs/handoff-assets/research-briefs/brief-2-result.md`, and add it to the list in that folder.
-2. In `docs/movement-animation.md`, a new section "The sandbox's movement, piece by piece" (no new document) with:
-   a. **Inventory.** Every function and tuning table in `tools/anim-sandbox/index.html` on `Animation`, one row each, grouped as
-      movement planning (how the body's centre, facing and phase are decided), foot planning, body pose, drawing only, test
-      harness or UI. For each movement-planning and foot-planning row: what it does in one line, its line numbers, and its
-      status in the game on `Animation`: **in the game** (same logic; give the game file and line), **imitated** (the game does
-      something to look like it; file and line, and how it differs) or **missing**.
-   b. **What the planner needs and gives.** Its inputs (stick or command, ratings, body size, time step, floor contact) and
-      outputs (centre position and velocity, facing, phase, foot plants, pelvis drop), with the line where each is read or
-      written. For each, what the game has in its place today (`src/player.js`, `src/movereal.js`, `src/anim.js`, `src/physics.js`),
-      and what differs: units, time step (the sandbox's clock against the game's physics step), coordinate frame, who owns the
-      position (the physics capsule or the planner), ratings (sandbox agility against the game's ratings).
-   c. **Can it run without a browser.** Which parts touch the page or Three.js, and which would run in the headless sim as they
-      are (the game's checks and online snapshot need this).
-   d. **What the sandbox does not have yet** among CJ's four concerns (the requests list in `mediator/TASKS.md`): a stop into
-      stillness on a released stick, small shifts that are not a stop, a body push-off on a start, the legs on a 90 deg cut; and
-      where its input comes from today (keys, demo reel), and where a controller would plug in.
-   e. **Options**, at most three, for how the game could take the planner (for example: the planner owns the player's position
-      and the capsule follows it; the planner runs beside the game and its output steers the capsule; the planner is rewritten
-      into `src/`), each with what it changes, what it risks (online, rules, bots, the headless sim) and a size. A proposal only:
-      the Mediator and CJ decide.
-Switch: none (no behaviour change).
+## M2: Drive the sandbox with a controller and with a recorded stick
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox), main (workflow, briefs)        Size: 2 hours
+Why: CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match, rather
+than haphazardly approximating"; plan phase 0 and 1 (Decisions Part B, movement plan). M1 part d: the sandbox takes no stick, only
+mode keys and a demo reel (`readInput`, `tools/anim-sandbox/index.html` 463), so CJ has never felt it with a controller and no tool
+can drive the sandbox and the game with the same stick moves.
+Spec: input only. How the sandbox moves must not change: no edit to its movement, foot or pose code, only to where its input comes
+from.
+1. **Controller.** A connected pad drives `readInput` the way the game reads it: the left stick through the game's radial dead zone
+   (0.15, rescaled; `src/input.js` 49 to 52), R2 sprint (`src/input.js` 39), the stick's direction relative to the camera as in the
+   game. Stick magnitude and R2 become the sandbox's direction, mode and speed cap by the game's own rule for stick to target
+   speed (find it in `src/player.js` or `src/stance.js` and cite it). Walk, jog and sprint only; defence and the move keys stay on
+   the keyboard. With no pad touched, the keys and demo reel work as before.
+2. **Recorded stick.** A stick script format (time step, stick x and y, R2) that drives `readInput` in place of the pad; a Record
+   button that saves the pad's input each 120 Hz step to that format (download), and a Play control that loads a script and
+   steps the sandbox at a fixed 120 Hz, independent of real time, from a reset start. Playback must be deterministic: if anything
+   in the movement path uses `Math.random` or real time, list it under Results and stop before changing it.
+3. **A link CJ can open.** Serve the sandbox from the `Animation` branch at https://zexau.github.io/ZBall/test/sandbox/ (the Pages
+   workflow on `main`, `.github/workflows/pages.yml`, which today copies only the game).
+4. **Research results.** Commit CJ's two Claude Docs, exported as markdown and unedited, as
+   `docs/handoff-assets/research-briefs/motion-brief-9-result.md` (https://claude.ai/artifact/WRk4oPkDE9ZUxq3KdMctqA) and
+   `motion-brief-10-result.md` (https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq) and `motion-brief-11-result.md`
+   (https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B), and list them in that folder's list (added before M2 started).
+Switch: none in the game (no `src/` change). In the sandbox the pad is used only once it is touched; keys and demo are the default.
 Pass lines:
-1. `docs/handoff-assets/research-briefs/brief-2-result.md` exists and its text matches the Doc's export (the Mediator diffs them).
-2. The inventory has one row for every `function` declaration and every line starting `const NAME = {` or `const NAME = [`
-   in the sandbox file (the Mediator counts both with grep on the same commit and compares; zero missing).
-3. Every row marked in the game or imitated names a game file and line that exists on the `Animation` head the Results name; the
-   Mediator opens at least 10 of them, and every one checked says what the row claims. Any wrong one fails this line.
-4. Parts b, c, d and e are present, and every claim in them names a file and line.
-5. `git diff --stat` for the commits named shows changes only to `docs/movement-animation.md`,
-   `docs/handoff-assets/research-briefs/` and `mediator/TASKS.md` (Results).
-Reading rule: no measurement noise (a written inventory). Stop condition: if the sandbox's planner cannot be read apart from its
-drawing (the two are mixed in the same functions), say where under Results and stop at part a; the Mediator then writes the next
-task to separate them in the sandbox first.
-Expected in CJ's game: nothing changes. CJ gets a short summary from the Mediator after its check: what the game already has,
-what it imitates, what is missing, and the options.
-Results (Agent, 16 Dec 2026):
-- **Files and commits.** PR 304, squash-merged to `main` as f0794d2: `docs/handoff-assets/research-briefs/brief-2-result.md`
-  (new, 320 lines), `docs/handoff-assets/research-briefs/research-briefs.md` (+12: a "Files in this folder" list),
-  `docs/movement-animation.md` (+201: new section "The sandbox's movement, piece by piece", parts a to e). This Results commit
-  touches `mediator/TASKS.md` only. `main` merged into `Animation` afterwards (5ddb3c3; `git diff --stat 51b7f3a 5ddb3c3 -- src
-  tools` is empty, so every game line in the section holds on both heads). PR 304's `git diff --stat`: those three files only.
-- **Pass 1 (brief file).** Exported from the Claude Doc (https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, revision 12) as
-  markdown and copied unedited: `cmp` against the export gives no difference (36,339 bytes). The export keeps the doc's date
-  chip and mention chip as text ("Dec 15, 2026 @CJ"). **Note for the Mediator:** this Doc is titled "Brief 2: Starting,
-  stopping, turning and cutting", which is not the "Brief 2: Contested actions" in `research-briefs.md`; the folder list says so.
-- **Pass 2 (inventory).** Sandbox read: `tools/anim-sandbox/index.html` on `Animation` 51b7f3a (identical to `cmp`). Counts:
-  `grep -oE "function[ *][A-Za-z0-9_]+" | wc -l` = 77 (includes `loft`, 301, declared inside `makeBody`; my earlier note of 75 was
-  wrong); `grep -cE "^const [A-Za-z0-9_]+ *= *[\{\[]"` = 34. Table rows: 77 `function` + 34 `const` = 111, zero missing (generated
-  from the grep, then each name given a group and status by hand). Not counted: 12 indented `const` arrays and objects inside
-  functions (270, 296, 318, 341, 350, 367, 380, 1131, 1272, 1323 and two more), which are local values, not tables; say if they
-  should be rows.
-- **Pass 3 (game lines).** Every "in the game" or "imitated" row's file:line was printed from `origin/Animation` 51b7f3a with
-  `git show ...| sed -n Np` and checked to be the named function or statement (anim.js 77, 164, 174, 193, 201, 205, 207, 215, 240,
-  242, 270, 353, 355, 395, 443, 450, 637, 649, 966; player.js 58, 61, 70, 97, 114, 116, 123, 147, 184; movereal.js 16, 32, 85;
-  stance.js 32, 50, 197, 204; tuning.js 59, 61; ratings.js 51; input.js 81; control.js 12; loop.js 114; pivot.js 34, 44;
-  sbody.js 13; skeleton.js 68; sim/context.js 32). Sandbox line numbers in parts b to d were re-printed the same way and 11 were
-  corrected before the commit.
-- **Findings in short.** Movement and foot planning: 11 rows in the game (the foot planner, drawn only), 17 imitated, 15
-  missing [correction, same day: counted from the table these are 9 in the game, 12 imitated, 13 missing, 34 rows] (the whole sharp turn: `sharpTick`, `sharpAcc`, `sharpYaw`, `sharpDrop`, `sharpPredict`, `sharpTarget`, `TURN`; the jump
-  dip and push; spin, juke, flip; `neutralComY`). The stop condition did not apply: planning and pose share `step` (952 to 1027
-  planning, 1029 to 1126 pose) but are separable by line; the sharp turn depends on foot touchdowns, so the foot planner is part
-  of the movement. Of CJ's four concerns: braced stop missing, small shifts missing, start push-off partly there, 90 deg cut legs
-  present. A controller plugs in at `readInput` (463).
-- **Options (part e, proposal only):** 1 the planner owns the position (large), 2 the planner runs beside the game and steers the
-  capsule (medium), 3 rewrite its rules into `movereal.js` and `anim.js` judged by a side-by-side comparison (medium). No
-  recommendation made; that is for the Mediator and CJ.
-- **Not done or not checked:** docs only, so no sims or checks run (none needed). The descriptions of what each sandbox function
-  does come from reading the code, not from running it. Statuses "imitated" are my judgement of likeness; the "how it differs"
-  text is what the Mediator should check. Nothing for CJ to see in the game: nothing in the game changed.
+1. The sandbox's movement code is untouched: `git diff` of the sandbox file shows changes only inside `readInput`, new input,
+   record and play code, and UI; the Mediator reads the diff.
+2. The sandbox's own isolated tests (the TEST control, around line 1289) give the same result for every move before and after the
+   change; both results under Results.
+3. Determinism: one stick script (a 180, a stop by release, a 90 cut and a start from standing, about 10 s) played twice gives the
+   same centre-of-mass path, frame for frame (largest difference 0), from a headless run (Node or headless Chromium; the command
+   under Results so the Mediator can re-run it).
+4. A pad session recorded live and then played back gives the same path as the live run (largest difference 0 at each step), or
+   Results says exactly why it cannot and what the difference is.
+5. The dead zone, sprint button and stick-to-speed rule in the sandbox are the game's: each named with the game's file and line
+   and the sandbox's line.
+6. https://zexau.github.io/ZBall/test/sandbox/ opens the sandbox (the Mediator opens it), and the game at /test/ and / is unchanged.
+7. The three result files match the Docs' exports (the Mediator diffs them).
+8. Files changed: `tools/anim-sandbox/` (on `Animation`), `.github/workflows/pages.yml` and `docs/handoff-assets/research-briefs/`
+   (on `main`), `mediator/TASKS.md` (Results). Nothing in `src/`.
+Reading rule: line 3 and 4 demand exactly 0; any difference is a fail, not noise. Stop condition: if the sandbox cannot run at a
+fixed step without real time, stop after step 1, say where under Results, and the Mediator writes a task to separate its clock.
+Expected in CJ's game: the game does not change. At /test/sandbox/, CJ's controller drives the sandbox figure: stick to move, R2 to
+sprint, the same dead zone as the game. It moves exactly as the sandbox always has, including what it does not do yet (no stop
+into stillness, no small-shift handling). He can record a run and play it back.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## Research brief texts
 
-<details><summary>Briefs 6, 7 and 8 as sent (16 Dec)</summary>
+<details><summary>Motion briefs 9, 10 and 11 as sent (16 Dec, revised the same evening)</summary>
 
-### Brief 6: Stopping to stand still, stopping to go again, and small adjustments
+### Motion brief 9: Stopping to stand still, stopping to go again, and small adjustments
 
-**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. An earlier brief (Brief 2: starting, stopping, turning and cutting) already covers maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, and running 180° turns; do not repeat it, build on it.
+**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. This is one of a series of motion briefs; earlier ones are answered, so build on them and do not repeat them:
+- **Motion brief 2** (starting, stopping, turning and cutting): maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, running 180° turns.
+- **Motion brief 4** (athletic moves): the juke or jab step, the defensive slide, the spin, including a study of deceptive against genuine sidesteps (head and thorax cues).
+- **Motion brief 5** (standing still): quiet-standing sway, weight shifts, breathing, head motion.
+- **Motion brief 7** (techniques in games and robotics): spring-based movement that follows the stick, motion matching and learned motion matching, physics tracking of a reference pose.
 
 **For every answer:**
 - Numbers in tables, with units, sample size and a source for every row (paper, dataset, talk or frame-measured video with a link and timestamp).
@@ -253,26 +238,26 @@ CJ's game: -
 - Say plainly where no good source exists. A gap stated is more useful than a guess.
 - End with "What this means for a procedural model": the formulas, curves, ranges or rules you would use, and which of our placeholders to keep, change or drop.
 
-**Why this brief.** In the game, releasing the stick means "stop". Reversing the stick means "stop and go the other way". Small stick movements while nearly still mean "adjust", not "stop". Each needs a different body: a brake and plant that settles into standing, a brake and plant that loads into a launch, and small steps with no brake at all. Brief 2 gave us maximal stops and running 180° turns. We need how real players do the first and third cases, how they differ from the second, and how early the body shows which one is coming.
+**Why this brief.** In the game, releasing the stick means "stop". Reversing the stick means "stop and go the other way". Small stick movements while nearly still mean "adjust", not "stop". Each needs a different body: a brake and plant that settles into standing, a brake and plant that loads into a launch, and small steps with no brake at all. Motion brief 2 gave us maximal stops and running 180° turns. We need how real players do the first and third cases, how they differ from the second, and how early the body shows which one is coming.
 
 #### 1. Stopping to stand still (from a walk, a jog, a run and a sprint)
 
-1. Steps, time and distance from each speed to standing still, for a **deliberate (not maximal) stop** as a player would make in a game, alongside the maximal stop from Brief 2.
+1. Steps, time and distance from each speed to standing still, for a **deliberate (not maximal) stop** as a player would make in a game, alongside the maximal stop from motion brief 2.
 2. The **last two steps**: one-foot (stride) stop against two-foot (jump or "1-2") stop as taught in basketball. Contact times, foot placement relative to the centre of mass, stance width and stagger at the end, knee and hip angles, trunk angle.
 3. **Settling**: what the centre of mass does after the feet are set (overshoot forward, sway back, height recovery), how long until the player is still, and how this changes with speed.
-4. The **ready stance** a basketball player settles into after a stop (feet width relative to shoulders, knee bend, weight distribution), against an ordinary standing posture.
+4. The **ready stance** a basketball player settles into after a stop (feet width relative to shoulders, knee bend, weight distribution), against the ordinary quiet standing in motion brief 5.
 
 #### 2. Stopping to go again (the stop that loads a launch)
 
 1. What is **different in the braking steps** when the player will re-accelerate (a cut, a 180°, a jab and go) compared with a stop to stand still: foot placement, how low the hips go, trunk and pelvis rotation, which foot plants last.
-2. **When the body commits**: the latest point at which a player can still choose between stopping and re-launching, and what in the movement shows the choice (pelvis rotation, head turn, foot angle at contact). Sources from anticipation and deception research (defenders reading attackers, side-step and fake studies) are welcome.
+2. **When the body commits**: the latest point at which a player can still choose between stopping and re-launching, and what in the movement shows the choice (pelvis rotation, head turn, foot angle at contact). Motion brief 4 already has deceptive against genuine sidesteps; we need the stop against re-launch case, and timing (how many ms or steps before the plant the choice is fixed).
 3. **Launch out of the plant**: time from plant to first step in the new direction, and speed at the end of the first step, for 90° and 180° changes, by approach speed.
 
 #### 3. Small adjustments that are not a stop
 
-1. Basketball **footwork at low speed**: shuffle steps, jab steps, small repositioning steps in a defensive or ready stance. Step length, step rate, contact time, whether the feet ever come together, how much the centre of mass rises and falls.
+1. Basketball **footwork at low speed**: shuffle steps and small repositioning steps (not the jab step, which is in motion brief 4) in a defensive or ready stance. Step length, step rate, contact time, whether the feet ever come together, how much the centre of mass rises and falls.
 2. The **speed or step size below which** players adjust without a visible brake, if any study shows it.
-3. Defensive slide versus shuffle: when a player switches from small adjustments into a slide or a run.
+3. When a player switches from small adjustments into a slide or a run (the slide itself is in motion brief 4).
 
 #### Our placeholders (from the motion sandbox; confirm, correct or replace)
 
@@ -290,9 +275,13 @@ There is no separate "stop to stand still" movement and no "small adjustment" mo
 
 ---
 
-### Brief 7: How games read what the player wants from a stick
+### Motion brief 10: How games read what the player wants from a stick
 
-**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. An earlier brief (Brief 2: starting, stopping, turning and cutting) already covers maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, and running 180° turns; do not repeat it, build on it.
+**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. This is one of a series of motion briefs; earlier ones are answered, so build on them and do not repeat them:
+- **Motion brief 2** (starting, stopping, turning and cutting): maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, running 180° turns.
+- **Motion brief 4** (athletic moves): the juke or jab step, the defensive slide, the spin, including a study of deceptive against genuine sidesteps (head and thorax cues).
+- **Motion brief 5** (standing still): quiet-standing sway, weight shifts, breathing, head motion.
+- **Motion brief 7** (techniques in games and robotics): spring-based movement that follows the stick, motion matching and learned motion matching, physics tracking of a reference pose.
 
 **For every answer:**
 - Numbers in tables, with units, sample size and a source for every row (paper, dataset, talk or frame-measured video with a link and timestamp).
@@ -304,7 +293,7 @@ There is no separate "stop to stand still" movement and no "small adjustment" mo
 
 **Why this brief.** A realistic body cannot change direction instantly, so the game has to decide from the stick what the player is trying to do (stop, reverse, cut, adjust, keep running) early enough to start the right body movement, without the player feeling ignored or locked in. This brief is about game design and engineering, not biomechanics: how shipped games and published research solve it, with numbers where they exist.
 
-1. **Techniques used in shipped games** for intent-driven locomotion: motion matching and trajectory prediction (for example Ubisoft's For Honor and EA's work), physics-based or procedural locomotion, root motion against capsule-driven movement, and how sports games (NBA 2K, EA Sports FC / FIFA, Madden, other basketball games) handle starts, stops and plants. For each: how the stick becomes a predicted path, how a plant or stop is chosen, and how much of the stick is trusted at once. Sources: GDC talks, papers, developer blogs, credible teardown videos.
+1. **How sports games handle it** (NBA 2K, EA Sports FC / FIFA, Madden, other basketball games): how starts, stops and plants are chosen from the stick, how much of the stick is trusted at once, and whether the player or the animation owns the position. Motion brief 7 already surveyed the general techniques (spring-based stick following, motion matching): do not repeat them, only say how these games use them. Sources: GDC talks, papers, developer blogs, credible teardown videos.
 2. **Stick release against small deflections**: dead zones, filtering and smoothing, how long or how far a stick must move before the game treats it as a new intent (a reversal, a stop), and how games stop small corrections from triggering a full brake.
 3. **Commitment and cancelling**: once a plant or stop has started, what input can still change it, in which games, and how players react (examples of praise and complaints, such as "2K movement feels heavy" or "locked into animations").
 4. **Latency budgets**: the delay between stick input and visible movement in games praised for realistic movement and in games praised for responsiveness (measured milliseconds or frames where available), and research on how much delay players notice or tolerate when the body visibly explains the delay.
@@ -324,9 +313,13 @@ End with what you would recommend for reading release, reversal, cut and small a
 
 ---
 
-### Brief 8: Motion-capture recordings of stops, cuts, starts and basketball footwork
+### Motion brief 11: Motion-capture recordings of stops, cuts, starts and basketball footwork
 
-**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. An earlier brief (Brief 2: starting, stopping, turning and cutting) already covers maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, and running 180° turns; do not repeat it, build on it.
+**Context for the researcher.** ZBall is a basketball game played with a controller (1v1 and 2v2). Players are procedurally animated human figures: no keyframes, every pose comes from formulas (a gait clock, planned foot plants with two-bone IK, springs on the joints), and every value scales with the player's height and ratings. Ratings (25 to 99) map to real physical quantities: 99 is the best real measured value for the best-suited body. The goal is movement that looks and feels like a real basketball player: realistic hard stops and plants, with the slightly delayed input feel that follows from them (as in NBA 2K), never canned animations that lock the player in. This is one of a series of motion briefs; earlier ones are answered, so build on them and do not repeat them:
+- **Motion brief 2** (starting, stopping, turning and cutting): maximal acceleration from standing, maximal stopping distances and braking rates, cut contact times, running 180° turns.
+- **Motion brief 4** (athletic moves): the juke or jab step, the defensive slide, the spin, including a study of deceptive against genuine sidesteps (head and thorax cues).
+- **Motion brief 5** (standing still): quiet-standing sway, weight shifts, breathing, head motion.
+- **Motion brief 7** (techniques in games and robotics): spring-based movement that follows the stick, motion matching and learned motion matching, physics tracking of a reference pose.
 
 **For every answer:**
 - Numbers in tables, with units, sample size and a source for every row (paper, dataset, talk or frame-measured video with a link and timestamp).
@@ -336,7 +329,7 @@ End with what you would recommend for reading release, reversal, cut and small a
 - Say plainly where no good source exists. A gap stated is more useful than a guess.
 - End with "What this means for a procedural model": the formulas, curves, ranges or rules you would use, and which of our placeholders to keep, change or drop.
 
-**Why this brief.** We check our procedural movement against motion capture (we already use the CMU Graphics Lab database for the jump shot and crossover). We need recordings of real people doing the movements below, so the game's movement can be measured against them joint by joint. This brief is a search and catalogue, not a summary of findings.
+**Why this brief.** We check our procedural movement against motion capture. Already in use: the CMU Graphics Lab database (jump shot from subject 124, crossover hand from subject 06, walking and running for foot sliding) and BallPlay-M (dribble hand switches). No earlier brief catalogued sources. We need recordings of real people doing the movements below, so the game's movement can be measured against them joint by joint. This brief is a search and catalogue, not a summary of findings.
 
 **Movements wanted** (in priority order):
 1. A run or jog brought to a stop, then standing still (several speeds).
