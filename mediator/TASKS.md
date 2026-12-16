@@ -180,7 +180,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M6: Running a curve in the sandbox (a banked stride, not a chain of cuts)
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours
 Why: CJ, 16 Dec: "straight line mimicking the sandbox functions perfectly as it did. the second you try and run in a circle, it gets
 comical"; "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "use the below 2k approximation
 for inspiration" (his note: on a wide arc a banked stride, the body tilting into the circle; tightening the stick shifts to an
@@ -223,7 +223,78 @@ without a delay CJ would feel (over about 100 ms, motion brief 10), stop and rep
 Expected in CJ's game: in the sandbox (/test/sandbox/), sweeping the stick round runs a smooth circle, leaning in like a runner on a
 bend, slowing only as much as the bend needs; flicking the stick still plants and cuts, and a reversal still does the 180. No
 stutter-cuts, no falls on a circle.
-Results (Agent): -
+Results (Agent, 16 Dec 2026):
+- **Files and commit.** `Animation` fc99f05 (one commit on e6082cc): `tools/anim-sandbox/index.html` (the Curves layer and four
+  sliders), `harness/curve-check.py` (new: the checks below), `harness/run.py` and `harness/stick-check.py` (an `--off LAYER` option
+  only), `recordings/m6-*.json` (six generated stick scripts: circles r2, r4, r8, a straight sprint, stick jumps of 90 and 180
+  deg). Nothing outside `tools/anim-sandbox/` (`git diff --stat e6082cc fc99f05`: 10 files, all there). Pages dispatched on `main`.
+- **What was built (all behind the layer "Curves", `LY.curves`, on by default in the sandbox).**
+  1. Flick or sweep (`flickTick`, before `cutTick`): a cut or the sharp turn may start only within `flickHold` (0.2 s) after the
+     stick direction jumped more than `flickDeg` (35 deg) within `flickMs` (33 ms, Melee's 2-frame window in motion brief 10), or
+     came back from neutral in a new direction. Otherwise `cutTick` starts nothing. Measured on CJ's recording before choosing
+     35 deg: his circling moves the stick at most 22.9 deg in 33 ms; his reversal at 3.5 s moves it 165 deg in 33 ms.
+  2. The curve (`curveStep`, replacing `locomote` on a curve): turn rate aimed for = stick angle ahead of the run / `curveResp`
+     (0.25 s); radius limited by Brief 2 (sideways grip 0.9 g at 1 m, 0.7 at 2 to 3 m, 0.5 at 6 m, 0.4 at 17 m, log-interpolated)
+     and by v_max(r) = V0 x min(1, 0.746 (r g / V0^2)^0.363), V0 = the top-speed slider; he slows along the curve to the speed the
+     asked radius allows (braking at the sandbox's own `brakeRate`), never cuts for it. Agility scales both limits: 0.85x at 25,
+     1x at the default 70, 1.1x at 99 [est.]. The facing turns with the run (turn rate fed forward).
+  3. Lean and feet: landing spots on the arc (chord, not tangent), laid out across the path; both feet outside the centre of
+     mass's path by COM height x tan(lean), tan(lean) = v^2 / (g r); the outside foot half a stance width wider again at 0.5 rad
+     lean [est.]; hips lower by leg x (1 - cos lean); the inside foot's contact 10% longer at 0.5 rad lean (Brief 2: 7 to 13%).
+     The lean and layout follow the turn rate eased over 0.1 s. Per-step sway: the sandbox's existing pelvis roll and sway.
+  4. **Three of the sandbox's own rules needed the curve's facts, each changed on a curve only** (I changed the judge in one; the
+     Mediator should weigh it): (a) the step check (`physCheck`, "balance point outside the new foot") now takes the balance point
+     back from the centre by height x the planned sideways acceleration / g; without it every leaning step on a circle was a
+     "bad step" and a fall (8 to 9 per circle at r 2 and 4); (b) the overstretch catch measures the stretch along the leaning leg
+     (it had lifted feet placed outward on purpose); (c) the no-crossing rule measures across the curve from its centre and against
+     where a swinging foot will land (across the facing, a planted foot behind on a bend looked crossed and pulled the inside foot
+     under the body, which halved the lean).
+- **Pass 1 (CJ's recording, Curves on).** Cuts: one, at 3.64 s, 173.3 deg, the sharp turn (script). None from 6.7 to 14.0 s.
+  Before (Curves off, the same file): 11 cuts, 9 of them between 6.7 and 14.0 s.
+- **Pass 2 (sideways acceleration and lap speed).** Worst step on any curve against Brief 2's cap at the radius run: recording
+  0.9995 of the cap (12.31 s, 0.6885 g at r 3.12 m, 4.59 m/s); circles 0.9998, 0.9998, 0.9993. Never over. Laps of the recording
+  from 6.7 s: lap 1 6.70 to 10.91 s, r 2.304 m, 3.450 m/s against v_max 4.159; lap 2 (partial, 4.55 rad to 14.0 s) r 2.267 m,
+  3.332 against 4.134. Both within v_max.
+- **Pass 3 (steady circles; full stick and R2, stick sweeping steadily; judged 8 to 14 s).**
+  | Asked | Sweep, rad/s | Speed min / mean / max, m/s | Spread | Radius run, m | v_max(r) Brief 2 | Mean vs v_max |
+  |---|---|---|---|---|---|---|
+  | r 2 | 1.853 | 3.685 / 3.700 / 3.705 | 0.56% | 1.997 | 3.948 | -6.3% |
+  | r 4 | 1.230 | 4.888 / 4.912 / 4.920 | 0.65% | 3.993 | 5.078 | -3.3% |
+  | r 8 | 0.761 | 6.009 / 6.064 / 6.085 | 1.26% | 7.968 | 6.525 | -7.1% |
+  (Below v_max because the grip cap is the tighter of the two limits at these radii for an 8.5 m/s body: 3.70, 4.92, 6.08 m/s.)
+- **Pass 4 (lean; the line from each planted foot to the drawn centre of mass, de Leva as M5, mean over 8 to 14 s).** r 2:
+  35.02 deg against 34.95 predicted (+0.07; 494 samples); r 4: 32.34 against 31.63 (+0.70; 432); r 8: 25.60 against 25.20 (+0.40;
+  400). Brief 2 warns the formula overpredicts on tight real turns (r 3.5 m and under); the sandbox follows the formula, as the
+  pass line asks.
+- **Pass 5 (falls on).** Falls and slips: recording 0 and 0, circles 0 and 0 each (before, Curves off: recording 3 falls; circles
+  10, 7, 1). Joint-limit hits per second on the curve: recording 1.42 (over 11.23 s of curve), circles 1.30, 1.45, 1.59; the
+  straight sprint 2.00. **Balance (M5's tool, `balance.py` on the scripts): medians equal, the tail is not.** Drawn centre
+  against the feet's midpoint along travel, p10 / median / p90 in cm: straight sprint -19 / +17 / +43, behind the rear heel
+  22.5% of steps; circle r 8 -21 / +18 / +46, 23.0%; r 4 -25 / +18 / +48, 24.9%; r 2 -31 / +16 / +53, 27.1%. So on r 4 and r 2
+  the centre is behind the feet a little more often and further at the 10th percentile: **this part of line 5 is not met.**
+  The same comparison against a straight run at each circle's own speed (r 2: 3.64 m/s, -22 / +17 / +39, 22.7%; r 4: 4.87 m/s,
+  -19 / +18 / +41, 22.7%) shows it is the curve, not the speed. Not the inside foot's longer contact (with it removed: r 2
+  -31 / +16, 28.5%). Cause not found.
+- **Pass 6.** Stick jump of 90 deg at sprint speed: a plain cut (90.0 deg, at 3.00 s). Stick jump of 180 deg: the sharp turn
+  (180 deg, script). The 90 cut has one slip and fall, also with Curves off (old behaviour, not a curve).
+- **Pass 7 (Curves off).** The nine tests (`run.py ... tests Walk,...,Juke --off curves`): byte-identical to before (the same file
+  as M2's and M5's baseline, md5 87976851bdb8740efe90b2b0fd5dd76d). `stick-check.py --off curves`: exit 0 (every difference 0).
+  The old page (e6082cc) against the new one with Curves off, every recording in `recordings/` played: the path's largest
+  difference 0 in all seven.
+- **With Curves on, the nine tests:** Defense, Jump, Backflip, Spin the same. Walk, Jog, Sprint: the same counts, the worst values
+  differ in the 13th digit (small heading corrections now go through the curve). Cuts (its course sweeps between waypoints, now
+  curves): slips 2 to 3 (worst 1.87 to 2.60), joint hits 22 to 24 (worst 11.2 to 24.6 deg, a hip extension at 9.29 s). Juke:
+  slips 4 to 2, joint hits 13 to 13 (worst 12.3 to 10.4), steps 1 to 1. The Cuts test is worse; not looked into.
+- **Determinism:** `curve-check.py` run twice: identical output (md5 60a948e37b1130f6de69dbe4942b6131). Command (repo root,
+  `Animation`): `python3 tools/anim-sandbox/harness/curve-check.py tools/anim-sandbox/index.html` (add `--off curves` for the
+  before numbers; `--write-scripts` rewrites `recordings/m6-*.json`).
+- **Stop condition:** not hit. The flick read adds no wait: the decision is made on the step the stick arrives (the 33 ms
+  window looks back). The trade-off: a stick moved fast but under 35 deg per 33 ms is read as a curve (a fast curve, not a cut).
+- **Not done:** the head leading the turn, the inside leg's extra hip adduction (Brief 2), and the curve's tail of the balance
+  numbers above. Not checked with a real controller or by eye (no contact sheets made).
+- **What CJ should expect (for the Mediator to confirm):** at /test/sandbox/, sweeping the stick round runs a circle without the
+  stutter-cuts, leaning in and slowing to what the bend allows; a flick still cuts, a reversal still does the 180. "Curves" in
+  the layers panel turns it off.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
