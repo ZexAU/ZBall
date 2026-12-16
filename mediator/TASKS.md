@@ -256,7 +256,7 @@ Results (Agent, 17 Dec 2026):
   2. From one plant (bounded by the drawn body's push-back, which includes the spikes): at 6 m/s the reference exit is reachable at
      120, 135, 150 and 180 deg, not at 90 deg (best 2.97 m/s, share 0.62, against 3.57, 0.745); at 45 and 60 deg one plant cannot turn
      the run fully. (The plant and penultimate contacts overlap in double support, so their budgets overlap too.)
-  3. Plant knee follows both: drop 0.5x / 1x / 1.5x gives 0.72 to 0.97 / 1.25 to 1.43 / 1.61 to 1.74 rad; foot distance 0.8x / 1.2x
+  3. Plant knee follows both: drop 0.5x / 1x / 1.5x gives 0.72 to 1.02 / 1.25 to 1.43 / 1.61 to 1.74 rad; foot distance 0.8x / 1.2x
      gives 1.53 to 1.73 / 0.80 to 1.06 rad. Penultimate knee follows the drop only (1.29 to 1.38 / 1.63 to 1.78 / 1.90 to 2.08 rad; the
      foot distance moves it under 0.05). (This tool measures the penultimate knee over that foot's own contact: 1.63 to 1.78 rad at the
      built values, where M15's `cut-check.py` took 0.5 s before the plant and got 2.08 to 2.34.)
