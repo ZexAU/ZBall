@@ -1350,3 +1350,783 @@ Spikes over 1.9 body weights (20 Hz), all 435 of them, by phase: run 171, cut:pl
 | 17.417 | 0.014, 0.014, 0 | 14.017 | – | 1:past-lift-point | – | 0.41 |
 
 Filter check (a step of 1 mm in the centre of mass's height for one frame, standing still): {"raw": {"peak_vertical_bw": 2.46789, "min_vertical_bw": -1.93578, "peak_accel_m_s2": 28.8}, "20Hz": {"peak_vertical_bw": 1.11296, "min_vertical_bw": 0.75654, "peak_accel_m_s2": 2.3883}, "50Hz": {"peak_vertical_bw": 1.73874, "min_vertical_bw": -0.9235, "peak_accel_m_s2": 18.8695}}
+
+## Where the drawn body jumps, M19 (17 Dec 2026)
+
+Measured with `tools/anim-sandbox/harness/plan-vs-body.py --part 19` on `Animation` 714795f ("Planted cuts" on, falls on, agility 70),
+over the same runs as M17: `cut-check.py`'s 21-case sweep (the cut from 0.5 s before to 0.5 s after) and CJ's two recordings (from 0.5 s
+on). Same spike rule as M17: the drawn de Leva centre of mass, Butterworth 2nd order forward and backward at 20 Hz, central
+differences, a frame is a spike if horizontal |a_h|/g or vertical 1 + a_y/g is over 1.9, and neighbouring frames merge into one spike
+(the frame with the largest value speaks for it). Measure only. One read hook added to the page: `C.pyParts` (the pelvis height's terms,
+written each step, read by nothing in the page); with it the drawn body is unchanged (the spike list is identical on the page before it).
+
+**Count: 445, not M17's 435.** The page changed in M18 (the planted-cut takeover at the next touchdown). The same tool on the page
+before M18 gives 435, case for case M17's numbers; on the current page 16 sweep cases and the arc recording change (for example 90@6
+13 to 19, 45@3 13 to 10, arc 106 to 110).
+
+**How a spike is split.** The drawn centre is the mass-weighted sum of 16 de Leva segment centres (head; upper, middle and lower trunk;
+each side's upper arm, forearm, hand, thigh, shank, foot), so its acceleration is exactly the mass-weighted sum of the segments'
+accelerations (each filtered the same way). Each spike's acceleration is projected on its own direction (horizontal direction, or up)
+and split into parts: pelvis (lower trunk), trunk (head, upper and middle trunk), arms, and each thigh, shank and foot. The sum matches
+the drawn centre's acceleration to a relative error of at most 7.5e-12 in every spike frame. The largest part then names what set
+its motion:
+- trunk or pelvis, vertical: the pelvis height `pY`, split into its five terms (read hook) plus the pose's centre relative to the pelvis:
+  the planned height `base` (stance height, curve lean, braking dip, the cut's hip drop or the turn script's crouch), the pelvis
+  spring's lag behind it (`S.pelY`), the running bounce (`slipY`), the hold-the-centre term (`neutralComY() - C.comOff.y`, which uses
+  the pose's centre from the previous step) and the leg-reach cap (`S.con`). These six sum to the drawn centre's height; their
+  accelerations sum to the drawn centre's within 7.4e-13 in every vertical spike frame. The largest term is named.
+- trunk or pelvis, horizontal: the pelvis sits at `C.pos - C.comOff` (plus sway); the larger of the planned path's acceleration and the
+  placement offset's (comOff) is named.
+- trunk or pelvis when the pose on the pelvis is larger than what the pelvis carries: the trunk's own lean, twist and spine springs.
+- a leg part: a touchdown or lift of that leg within 2 frames; else the IK at the reach limit if that planted leg is past 0.97 of its
+  length; else the swing path (a swinging foot) or the IK following the hips (a planted foot).
+- arms: the arm springs.
+
+**What it says, in short.**
+- **The jumps are where the pelvis is put, not in the legs.** In 403 of the 445 spikes the head and trunk, carried by the pelvis, are
+  the largest part; a leg part is the largest in 37, the arms in 5.
+- **Vertical spikes (346): the pelvis height.** The running bounce is the largest term in 141 (107 in plain running, nearly all in
+  single support around mid-stance, gait phase 0 to 0.25 and 0.5 to 0.75; peaks 1.91 to 4.26, median 2.71 body weights). The pelvis
+  spring's lag behind a moving planned height in 72. The hold-the-centre term and the pose one step apart in 37 (14 of them in
+  flight in plain running). The planned height in 49 (25 of them the turn script's crouch). The leg-reach cap in 13.
+- **Horizontal spikes (99): the pelvis placement.** The comOff offset (the drawn centre put back on the plan) in 52, mostly at the plant
+  and the exit of cuts; the planned path's own acceleration in 27, nearly all at the plant; the trunk pose in 12; a swinging leg in 8.
+- **The reach limit goes with the spikes, it rarely makes them.** 210 spikes have a planted leg past 0.97 of its length within 2
+  frames (220 legs), but in only 6 is the IK at the reach limit the largest term. In 185 of the 220 legs the leg is too short for what
+  is asked (needed over real length, median 1.05, up to 1.98) and the drawn ankle leaves the planted spot (median 5 cm, 90th
+  percentile 36 cm, up to 97 cm, at 180@6). What asked for the reach: the body travelling on past a planted foot that is not lifted yet
+  in 145, the foot's plant spot (landed within 0.05 s) in 44, the pelvis height in 22, the comOff offset in 9. Those legs were let go
+  by the gait clock in 119, by the turn script's hand-back in 65, by an overstretch catch in 17.
+
+**Not traced further without more read hooks** (the stop condition): which term of the planned height `base` moved (stance height,
+curve lean, braking dip, cut drop), which trunk or arm spring moved, and what in the swing path planner set a swinging leg's motion.
+The page exposes none of these separately; each needs one more read hook like `C.pyParts`.
+
+Spikes over 1.9 body weights, by what moved the drawn centre and what set that motion (445 spikes; run = plain running, cut = any cut phase; vertical = the vertical force was over 1.9):
+
+| What set the motion (largest term) | All | Run | Cut | Vertical | Horizontal |
+|---|---|---|---|---|---|
+| pelvis height: running bounce | 141 | 107 | 34 | 141 | 0 |
+| pelvis height: pelvis spring lag | 72 | 29 | 43 | 72 | 0 |
+| pelvis placement (comOff: the drawn centre put back on the plan) | 52 | 7 | 45 | 0 | 52 |
+| pelvis height: pose and hold-the-centre term (one step apart) | 37 | 16 | 21 | 37 | 0 |
+| planned path (C.pos) | 27 | 1 | 26 | 0 | 27 |
+| pelvis height: planned height (base: the turn script's crouch) | 25 | 0 | 25 | 25 | 0 |
+| pelvis height: planned height (base) | 24 | 1 | 23 | 24 | 0 |
+| swing path (foot planner) | 22 | 9 | 13 | 14 | 8 |
+| pelvis height: leg-reach cap | 13 | 9 | 4 | 13 | 0 |
+| trunk pose on the pelvis (lean, twist and spine springs) | 12 | 1 | 11 | 5 | 7 |
+| IK at the reach limit (drawn ankle pulled off the plant) | 6 | 2 | 4 | 5 | 1 |
+| arm springs | 5 | 0 | 5 | 5 | 0 |
+| IK following the hips (foot planted) | 4 | 0 | 4 | 4 | 0 |
+| foot lift (this leg) | 3 | 1 | 2 | 0 | 3 |
+| foot plant (this leg) | 2 | 2 | 0 | 1 | 1 |
+| **Total** | 445 | 185 | 260 | 346 | 99 |
+
+Part that moved the centre most, in body-mass-weighted acceleration along the spike's direction: trunk 403, thigh L 18, thigh R 10, shank L 8, arms 5, shank R 1.
+
+Plain-running spikes (185) by gait phase (the gait clock `C.phase` mod 1, in quarters) and contact:
+
+| Gait phase | Single support | Flight | Double support |
+|---|---|---|---|
+| 0.00 to 0.25 | 60 | 3 | 3 |
+| 0.25 to 0.50 | 7 | 21 | 2 |
+| 0.50 to 0.75 | 64 | 1 | 1 |
+| 0.75 to 1.00 | 7 | 15 | 1 |
+
+| Plain running: what set the motion | Single support | Flight | Double support |
+|---|---|---|---|
+| pelvis height: running bounce | 93 | 13 | 1 |
+| pelvis height: pelvis spring lag | 26 | 3 | 0 |
+| pelvis height: pose and hold-the-centre term (one step apart) | 2 | 14 | 0 |
+| swing path (foot planner) | 6 | 3 | 0 |
+| pelvis height: leg-reach cap | 5 | 0 | 4 |
+| pelvis placement (comOff: the drawn centre put back on the plan) | 2 | 5 | 0 |
+| foot plant (this leg) | 0 | 1 | 1 |
+| IK at the reach limit (drawn ankle pulled off the plant) | 2 | 0 | 0 |
+| trunk pose on the pelvis (lean, twist and spine springs) | 1 | 0 | 0 |
+| pelvis height: planned height (base) | 0 | 1 | 0 |
+| planned path (C.pos) | 1 | 0 | 0 |
+| foot lift (this leg) | 0 | 0 | 1 |
+
+Reach-limit spikes: 210 (a planted leg past 0.97 of its length within 2 frames), 220 legs. What asked for the reach: body travel 145, the foot's plant spot 44, pelvis height 22, pelvis offset 9. Which joint saturates: knee straight, leg too short: the drawn ankle leaves the plant 185, knee in the IK softening zone (0.97 to 1.0 of the leg) 35. How the leg was let go: clock 119, turn-handback 65, overstretch 17, turn-script 16, past-lift-point 2, idle 1.
+
+<details><summary>Every reach-limit leg (220 rows)</summary>
+
+| Case | t, s | Leg | Needed, m | Real, m | Needed/real | Knee, rad | Drawn ankle off the plant, cm | Asked by | Needed grew, vertical / horizontal, m (last 0.05 s) | Lifted after, ms (why) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 45@3 | 3.417 | L | 1.063 | 0.994 | 1.069 | 0.095 | 6.93 | the foot's plant spot (landed 8 ms before) | 0.0819 / 0.0866 | 200 (turn-handback) |
+| 45@3 | 3.483 | L | 1.038 | 0.994 | 1.044 | 0.143 | 4.63 | pelvis height (hips rose or the foot sank away) | 0.0272 / 0.0034 | 83 (turn-handback) |
+| 60@3 | 3.425 | L | 1.036 | 0.994 | 1.041 | 0.149 | 4.38 | the foot's plant spot (landed 8 ms before) | 0.0738 / 0.1104 | 233 (turn-handback) |
+| 60@3 | 3.492 | L | 0.965 | 0.994 | 0.971 | 0.485 | 0.0 | the foot's plant spot (landed 50 ms before) | -0.0296 / -0.0364 | 192 (turn-handback) |
+| 90@3 | 3.45 | L | 1.001 | 0.994 | 1.006 | 0.268 | 1.51 | the foot's plant spot (landed 8 ms before) | 0.0389 / 0.1024 | 300 (turn-handback) |
+| 90@3 | 3.658 | L | 0.997 | 0.994 | 1.003 | 0.284 | 1.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0519 / 0.0714 | 50 (turn-handback) |
+| 90@3 | 4.425 | L | 0.966 | 0.994 | 0.971 | 0.481 | 0.0 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0378 / 0.0332 | 8 (clock) |
+| 120@3 | 3.783 | L | 0.999 | 0.994 | 1.005 | 0.274 | 1.42 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0519 / 0.0814 | 67 (turn-handback) |
+| 120@3 | 4.558 | L | 1.0 | 0.994 | 1.006 | 0.27 | 1.48 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0519 / 0.025 | 25 (clock) |
+| 120@3 | 4.717 | R | 0.978 | 0.994 | 0.984 | 0.391 | 0.27 | the foot's plant spot (landed 8 ms before) | 0.0044 / -0.0103 | 300 (clock) |
+| 135@3 | 3.85 | L | 0.969 | 0.994 | 0.974 | 0.456 | 0.03 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0473 / 0.074 | 83 (turn-handback) |
+| 135@3 | 4.633 | L | 0.992 | 0.994 | 0.998 | 0.308 | 0.97 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.051 / 0.026 | 42 (clock) |
+| 150@3 | 3.792 | R | 1.003 | 0.994 | 1.008 | 0.26 | 1.64 | pelvis offset (comOff moved the hips) | 0.0084 / 0.0431 | 8 (turn-script) |
+| 180@3 | 4.842 | L | 1.071 | 0.994 | 1.077 | 0.083 | 7.71 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0491 / 0.0801 | 8 (overstretch) |
+| 180@3 | 4.842 | R | 0.971 | 0.994 | 0.976 | 0.442 | 0.06 | the foot's plant spot (landed 0 ms before) | -0.0015 / -0.0683 | 358 (clock) |
+| 180@3 | 5.017 | R | 0.965 | 0.994 | 0.971 | 0.486 | 0.0 | pelvis height (hips rose or the foot sank away) | 0.0548 / -0.022 | 167 (clock) |
+| 45@4.5 | 3.633 | L | 1.041 | 0.994 | 1.046 | 0.137 | 4.85 | the foot's plant spot (landed 8 ms before) | -0.0066 / -0.0129 | 200 (turn-handback) |
+| 45@4.5 | 3.675 | L | 1.067 | 0.994 | 1.073 | 0.089 | 7.32 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0403 / 0.0473 | 67 (turn-handback) |
+| 45@4.5 | 3.8 | L | 1.241 | 0.994 | 1.248 | 0.005 | 24.66 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0358 / 0.1216 | 8 (turn-handback) |
+| 45@4.5 | 3.825 | L | 1.241 | 0.994 | 1.248 | 0.005 | 24.66 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0358 / 0.1216 | 8 (turn-handback) |
+| 60@4.5 | 3.642 | L | 1.053 | 0.994 | 1.059 | 0.112 | 5.98 | the foot's plant spot (landed 8 ms before) | -0.0084 / -0.012 | 233 (turn-handback) |
+| 60@4.5 | 3.717 | L | 1.001 | 0.994 | 1.006 | 0.268 | 1.51 | pelvis height (hips rose or the foot sank away) | 0.04 / 0.0309 | 83 (turn-handback) |
+| 60@4.5 | 3.842 | L | 1.224 | 0.994 | 1.231 | 0.006 | 22.93 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0377 / 0.128 | 8 (turn-handback) |
+| 60@4.5 | 3.867 | L | 1.224 | 0.994 | 1.231 | 0.006 | 22.93 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0377 / 0.128 | 8 (turn-handback) |
+| 60@4.5 | 3.967 | R | 1.09 | 0.994 | 1.096 | 0.06 | 9.57 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0048 / 0.1086 | 58 (clock) |
+| 60@4.5 | 3.983 | R | 1.12 | 0.994 | 1.126 | 0.036 | 12.59 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0033 / 0.1164 | 42 (clock) |
+| 60@4.5 | 4.667 | R | 0.969 | 0.994 | 0.974 | 0.459 | 0.03 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.01 / 0.0884 | 33 (clock) |
+| 90@4.5 | 3.8 | L | 0.979 | 0.994 | 0.984 | 0.386 | 0.29 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0452 / 0.1031 | 83 (turn-handback) |
+| 90@4.5 | 3.933 | L | 1.257 | 0.994 | 1.264 | 0.004 | 26.24 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.046 / 0.145 | 8 (turn-handback) |
+| 90@4.5 | 3.958 | L | 1.257 | 0.994 | 1.264 | 0.004 | 26.24 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.046 / 0.145 | 8 (turn-handback) |
+| 120@4.5 | 3.992 | L | 1.01 | 0.994 | 1.016 | 0.229 | 2.21 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0556 / 0.1253 | 83 (turn-handback) |
+| 120@4.5 | 4.025 | L | 1.136 | 0.994 | 1.142 | 0.028 | 14.18 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0533 / 0.1434 | 50 (turn-handback) |
+| 120@4.5 | 4.075 | L | 1.298 | 0.994 | 1.305 | 0.002 | 30.35 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0555 / 0.14 | 8 (turn-handback) |
+| 120@4.5 | 4.1 | L | 1.298 | 0.994 | 1.305 | 0.002 | 30.35 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0555 / 0.14 | 8 (turn-handback) |
+| 120@4.5 | 4.9 | R | 1.071 | 0.994 | 1.077 | 0.082 | 7.76 | the foot's plant spot (landed 25 ms before) | -0.027 / -0.0175 | 208 (clock) |
+| 135@4.5 | 4.083 | L | 1.133 | 0.994 | 1.139 | 0.029 | 13.81 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0562 / 0.1372 | 67 (turn-handback) |
+| 135@4.5 | 4.15 | L | 1.357 | 0.994 | 1.365 | 0.001 | 36.26 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.057 / 0.1369 | 8 (turn-handback) |
+| 135@4.5 | 4.175 | L | 1.357 | 0.994 | 1.365 | 0.001 | 36.26 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.057 / 0.1369 | 8 (turn-handback) |
+| 135@4.5 | 4.175 | R | 0.972 | 0.994 | 0.977 | 0.434 | 0.08 | the foot's plant spot (landed 33 ms before) | 0.0951 / -0.0042 | 200 (clock) |
+| 135@4.5 | 4.25 | R | 1.118 | 0.994 | 1.124 | 0.038 | 12.32 | pelvis height (hips rose or the foot sank away) | 0.0636 / 0.0412 | 125 (clock) |
+| 135@4.5 | 4.975 | R | 1.118 | 0.994 | 1.124 | 0.038 | 12.32 | the foot's plant spot (landed 33 ms before) | -0.0772 / -0.0153 | 208 (clock) |
+| 150@4.5 | 4.217 | L | 1.377 | 0.994 | 1.385 | 0.0 | 38.25 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0598 / 0.134 | 8 (turn-handback) |
+| 150@4.5 | 4.242 | L | 1.377 | 0.994 | 1.385 | 0.0 | 38.25 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0598 / 0.134 | 8 (turn-handback) |
+| 150@4.5 | 4.242 | R | 0.996 | 0.994 | 1.001 | 0.291 | 1.18 | the foot's plant spot (landed 33 ms before) | 0.1014 / -0.0036 | 208 (clock) |
+| 150@4.5 | 4.317 | R | 1.148 | 0.994 | 1.155 | 0.023 | 15.4 | pelvis height (hips rose or the foot sank away) | 0.0715 / 0.0378 | 133 (clock) |
+| 150@4.5 | 4.95 | R | 1.347 | 0.994 | 1.354 | 0.001 | 35.21 | the foot's plant spot (landed 0 ms before) | 0.217 / -0.0085 | 242 (clock) |
+| 150@4.5 | 5.042 | R | 1.21 | 0.994 | 1.216 | 0.008 | 21.52 | the foot's plant spot (landed 25 ms before) | -0.0789 / -0.0126 | 217 (clock) |
+| 180@4.5 | 3.983 | R | 0.985 | 0.994 | 0.991 | 0.348 | 0.57 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0188 / 0.1215 | 142 (turn-script) |
+| 180@4.5 | 4.075 | R | 1.108 | 0.994 | 1.114 | 0.045 | 11.34 | pelvis offset (comOff moved the hips) | 0.0079 / 0.0491 | 42 (turn-script) |
+| 180@4.5 | 4.125 | L | 1.011 | 0.994 | 1.017 | 0.224 | 2.31 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0642 / 0.1027 | 125 (turn-handback) |
+| 180@4.5 | 4.125 | R | 1.144 | 0.994 | 1.151 | 0.024 | 15.0 | pelvis offset (comOff moved the hips) | 0.0163 / 0.0385 | 8 (turn-script) |
+| 180@4.5 | 4.358 | L | 1.457 | 0.994 | 1.465 | 0.0 | 46.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0671 / 0.1343 | 8 (turn-handback) |
+| 180@4.5 | 4.358 | R | 1.006 | 0.994 | 1.012 | 0.245 | 1.91 | the foot's plant spot (landed 8 ms before) | 0.1437 / -0.007 | 250 (clock) |
+| 180@4.5 | 4.458 | R | 1.229 | 0.994 | 1.236 | 0.006 | 23.47 | pelvis height (hips rose or the foot sank away) | 0.0894 / 0.0278 | 150 (clock) |
+| 180@4.5 | 5.092 | R | 1.605 | 0.994 | 1.614 | 0.0 | 61.01 | the foot's plant spot (landed 0 ms before) | 0.3594 / -0.0077 | 250 (clock) |
+| 180@4.5 | 5.192 | R | 1.395 | 0.994 | 1.403 | 0.0 | 40.09 | the foot's plant spot (landed 25 ms before) | -0.133 / -0.0077 | 225 (clock) |
+| 45@6 | 2.567 | R | 0.995 | 0.994 | 1.001 | 0.295 | 1.13 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0013 / 0.115 | 25 (clock) |
+| 45@6 | 2.892 | L | 0.997 | 0.994 | 1.003 | 0.284 | 1.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0034 / 0.119 | 33 (clock) |
+| 45@6 | 3.308 | L | 1.076 | 0.994 | 1.082 | 0.076 | 8.18 | the foot's plant spot (landed 0 ms before) | 0.181 / 0.0945 | 208 (turn-handback) |
+| 45@6 | 3.35 | L | 1.102 | 0.994 | 1.108 | 0.049 | 10.79 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.023 / 0.0607 | 75 (turn-handback) |
+| 45@6 | 3.583 | R | 1.127 | 0.994 | 1.133 | 0.032 | 13.24 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0182 / 0.1837 | 42 (clock) |
+| 45@6 | 3.608 | R | 1.189 | 0.994 | 1.195 | 0.011 | 19.43 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0169 / 0.1816 | 17 (clock) |
+| 45@6 | 3.625 | R | 1.215 | 0.994 | 1.222 | 0.007 | 22.08 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0199 / 0.1868 | 8 (clock) |
+| 45@6 | 4.083 | L | 1.003 | 0.994 | 1.009 | 0.258 | 1.68 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0242 / 0.1387 | 17 (overstretch) |
+| 45@6 | 4.183 | R | 0.998 | 0.994 | 1.004 | 0.279 | 1.34 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0085 / 0.1255 | 50 (clock) |
+| 45@6 | 4.558 | L | 0.989 | 0.994 | 0.995 | 0.324 | 0.79 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0012 / 0.1275 | 25 (clock) |
+| 60@6 | 2.567 | R | 0.995 | 0.994 | 1.001 | 0.295 | 1.13 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0013 / 0.115 | 25 (clock) |
+| 60@6 | 2.892 | L | 0.997 | 0.994 | 1.003 | 0.284 | 1.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0034 / 0.119 | 33 (clock) |
+| 60@6 | 3.317 | L | 1.239 | 0.994 | 1.245 | 0.005 | 24.41 | the foot's plant spot (landed 8 ms before) | 0.105 / 0.1057 | 233 (turn-handback) |
+| 60@6 | 3.383 | L | 1.139 | 0.994 | 1.145 | 0.026 | 14.46 | the foot's plant spot (landed 42 ms before) | -0.0023 / -0.0963 | 200 (turn-handback) |
+| 60@6 | 3.633 | R | 1.116 | 0.994 | 1.122 | 0.039 | 12.13 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0038 / 0.161 | 42 (clock) |
+| 60@6 | 3.65 | R | 1.169 | 0.994 | 1.175 | 0.016 | 17.4 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0077 / 0.1547 | 17 (clock) |
+| 60@6 | 3.675 | R | 1.192 | 0.994 | 1.199 | 0.011 | 19.75 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0108 / 0.1571 | 8 (clock) |
+| 60@6 | 4.15 | L | 1.061 | 0.994 | 1.067 | 0.098 | 6.74 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0267 / 0.1465 | 17 (overstretch) |
+| 60@6 | 4.3 | R | 1.009 | 0.994 | 1.014 | 0.234 | 2.1 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0058 / 0.1194 | 25 (clock) |
+| 60@6 | 4.625 | L | 0.99 | 0.994 | 0.995 | 0.323 | 0.81 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0047 / 0.1189 | 17 (clock) |
+| 90@6 | 2.567 | R | 0.995 | 0.994 | 1.001 | 0.295 | 1.13 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0013 / 0.115 | 25 (clock) |
+| 90@6 | 2.892 | L | 0.997 | 0.994 | 1.003 | 0.284 | 1.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0034 / 0.119 | 33 (clock) |
+| 90@6 | 4.075 | L | 1.02 | 0.994 | 1.025 | 0.194 | 3.0 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0345 / 0.1228 | 100 (turn-handback) |
+| 90@6 | 4.125 | L | 1.107 | 0.994 | 1.113 | 0.045 | 11.27 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0374 / 0.1382 | 75 (turn-handback) |
+| 90@6 | 4.2 | L | 1.366 | 0.994 | 1.374 | 0.001 | 37.18 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0435 / 0.155 | 8 (turn-handback) |
+| 90@6 | 4.225 | L | 1.366 | 0.994 | 1.374 | 0.001 | 37.18 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0435 / 0.155 | 8 (turn-handback) |
+| 90@6 | 4.292 | R | 1.008 | 0.994 | 1.014 | 0.237 | 2.06 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0464 / 0.0515 | 158 (overstretch) |
+| 90@6 | 4.75 | L | 1.07 | 0.994 | 1.076 | 0.083 | 7.68 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0632 / 0.0137 | 33 (clock) |
+| 90@6 | 4.9 | R | 1.047 | 0.994 | 1.053 | 0.123 | 5.43 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0245 / 0.0873 | 133 (overstretch) |
+| 90@6 | 5.317 | L | 0.999 | 0.994 | 1.005 | 0.275 | 1.41 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.001 / 0.1139 | 42 (clock) |
+| 120@6 | 2.567 | R | 0.995 | 0.994 | 1.001 | 0.295 | 1.13 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0013 / 0.115 | 25 (clock) |
+| 120@6 | 2.892 | L | 0.997 | 0.994 | 1.003 | 0.284 | 1.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0034 / 0.119 | 33 (clock) |
+| 120@6 | 4.25 | L | 1.019 | 0.994 | 1.025 | 0.196 | 2.96 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0586 / 0.1336 | 75 (turn-handback) |
+| 120@6 | 4.342 | L | 1.292 | 0.994 | 1.299 | 0.002 | 29.76 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0572 / 0.1516 | 8 (turn-handback) |
+| 120@6 | 4.367 | L | 1.292 | 0.994 | 1.299 | 0.002 | 29.76 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0572 / 0.1516 | 8 (turn-handback) |
+| 120@6 | 5.158 | R | 1.055 | 0.994 | 1.061 | 0.108 | 6.21 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0832 / -0.004 | 133 (clock) |
+| 120@6 | 5.483 | L | 1.008 | 0.994 | 1.013 | 0.239 | 2.01 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0042 / 0.1086 | 33 (clock) |
+| 135@6 | 2.567 | R | 0.995 | 0.994 | 1.001 | 0.295 | 1.13 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0013 / 0.115 | 25 (clock) |
+| 135@6 | 2.892 | L | 0.997 | 0.994 | 1.003 | 0.284 | 1.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0034 / 0.119 | 33 (clock) |
+| 135@6 | 4.308 | L | 0.983 | 0.994 | 0.988 | 0.363 | 0.44 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0606 / 0.1158 | 100 (turn-handback) |
+| 135@6 | 4.417 | L | 1.352 | 0.994 | 1.359 | 0.001 | 35.71 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0592 / 0.1443 | 8 (turn-handback) |
+| 135@6 | 4.517 | R | 1.122 | 0.994 | 1.128 | 0.035 | 12.75 | pelvis height (hips rose or the foot sank away) | 0.064 / 0.0444 | 108 (clock) |
+| 135@6 | 5.233 | R | 1.127 | 0.994 | 1.133 | 0.032 | 13.22 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.1115 / -0.0052 | 142 (clock) |
+| 135@6 | 5.558 | L | 1.004 | 0.994 | 1.01 | 0.252 | 1.77 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0042 / 0.1049 | 33 (clock) |
+| 150@6 | 2.567 | R | 0.995 | 0.994 | 1.001 | 0.295 | 1.13 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0013 / 0.115 | 25 (clock) |
+| 150@6 | 2.892 | L | 0.997 | 0.994 | 1.003 | 0.284 | 1.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0034 / 0.119 | 33 (clock) |
+| 150@6 | 3.4 | R | 1.05 | 0.994 | 1.056 | 0.117 | 5.74 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0288 / 0.1263 | 417 (turn-script) |
+| 150@6 | 3.717 | R | 1.827 | 0.994 | 1.837 | 0.0 | 83.23 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0059 / 0.1075 | 117 (turn-script) |
+| 150@6 | 3.808 | R | 1.957 | 0.994 | 1.968 | 0.0 | 96.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0073 / 0.0472 | 17 (turn-script) |
+| 150@6 | 3.975 | L | 1.116 | 0.994 | 1.122 | 0.039 | 12.13 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0682 / 0.127 | 67 (turn-handback) |
+| 150@6 | 3.975 | R | 1.964 | 0.994 | 1.975 | 0.0 | 96.93 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0085 / 0.042 | 8 (turn-script) |
+| 150@6 | 4.008 | L | 1.256 | 0.994 | 1.263 | 0.004 | 26.2 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0621 / 0.1401 | 33 (turn-handback) |
+| 150@6 | 4.142 | R | 1.15 | 0.994 | 1.156 | 0.022 | 15.51 | pelvis height (hips rose or the foot sank away) | 0.0745 / 0.0377 | 108 (clock) |
+| 150@6 | 4.775 | R | 1.334 | 0.994 | 1.341 | 0.001 | 33.95 | the foot's plant spot (landed 33 ms before) | -0.018 / -0.0064 | 175 (clock) |
+| 150@6 | 4.867 | R | 1.211 | 0.994 | 1.218 | 0.008 | 21.66 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.142 / -0.0023 | 142 (clock) |
+| 150@6 | 5.183 | L | 1.002 | 0.994 | 1.007 | 0.263 | 1.59 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0043 / 0.1022 | 42 (clock) |
+| 180@6 | 2.567 | R | 0.995 | 0.994 | 1.001 | 0.295 | 1.13 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0013 / 0.115 | 25 (clock) |
+| 180@6 | 2.892 | L | 0.997 | 0.994 | 1.003 | 0.284 | 1.28 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0034 / 0.119 | 33 (clock) |
+| 180@6 | 3.342 | R | 1.017 | 0.994 | 1.023 | 0.203 | 2.78 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0719 / 0.1694 | 100 (turn-script) |
+| 180@6 | 3.375 | R | 1.076 | 0.994 | 1.082 | 0.076 | 8.19 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0484 / 0.1717 | 75 (turn-script) |
+| 180@6 | 3.992 | L | 1.237 | 0.994 | 1.244 | 0.005 | 24.26 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0057 / 0.1053 | 133 (turn-script) |
+| 180@6 | 4.108 | L | 1.377 | 0.994 | 1.385 | 0.0 | 38.28 | pelvis offset (comOff moved the hips) | 0.0174 / 0.0356 | 25 (turn-script) |
+| 180@6 | 4.175 | L | 1.39 | 0.994 | 1.398 | 0.0 | 39.59 | pelvis offset (comOff moved the hips) | 0.0205 / 0.0245 | 8 (turn-script) |
+| 180@6 | 4.217 | R | 1.033 | 0.994 | 1.039 | 0.155 | 4.18 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0778 / 0.0949 | 108 (turn-handback) |
+| 180@6 | 4.275 | R | 1.224 | 0.994 | 1.231 | 0.006 | 22.98 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0684 / 0.1241 | 58 (turn-handback) |
+| 180@6 | 4.342 | L | 1.023 | 0.994 | 1.028 | 0.185 | 3.26 | the foot's plant spot (landed 17 ms before) | 0.1385 / -0.0065 | 283 (overstretch) |
+| 180@6 | 4.342 | R | 1.436 | 0.994 | 1.444 | 0.0 | 44.12 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0716 / 0.1408 | 8 (turn-handback) |
+| 180@6 | 4.367 | L | 1.08 | 0.994 | 1.086 | 0.071 | 8.64 | the foot's plant spot (landed 42 ms before) | 0.1063 / 0.0021 | 258 (overstretch) |
+| 180@6 | 4.367 | R | 1.436 | 0.994 | 1.444 | 0.0 | 44.12 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0716 / 0.1408 | 8 (turn-handback) |
+| 180@6 | 4.442 | L | 1.233 | 0.994 | 1.24 | 0.005 | 23.83 | pelvis height (hips rose or the foot sank away) | 0.0904 / 0.0273 | 192 (overstretch) |
+| 180@6 | 4.917 | R | 1.646 | 0.994 | 1.655 | 0.0 | 65.16 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0498 / 0.0073 | 8 (clock) |
+| 180@6 | 5.042 | L | 1.624 | 0.994 | 1.633 | 0.0 | 62.95 | the foot's plant spot (landed 50 ms before) | -0.0643 / -0.0026 | 217 (clock) |
+| 180@6 | 5.075 | L | 1.589 | 0.994 | 1.598 | 0.0 | 59.49 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0625 / 0.0281 | 175 (clock) |
+| 180@6 | 5.158 | L | 1.435 | 0.994 | 1.443 | 0.0 | 44.04 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.178 / 0.0287 | 142 (clock) |
+| 180@6 | 5.483 | R | 1.004 | 0.994 | 1.009 | 0.255 | 1.73 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0008 / 0.0969 | 33 (clock) |
+| rec:sharp-turns-arc | 0.85 | L | 0.967 | 0.994 | 0.972 | 0.471 | 0.01 | the foot's plant spot (landed 42 ms before) | 0.0014 / -0.0003 | 33 (clock) |
+| rec:sharp-turns-arc | 0.875 | L | 0.967 | 0.994 | 0.972 | 0.474 | 0.01 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0025 / -0.0002 | 8 (clock) |
+| rec:sharp-turns-arc | 1.967 | L | 1.033 | 0.994 | 1.038 | 0.157 | 4.12 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0129 / 0.0975 | 8 (clock) |
+| rec:sharp-turns-arc | 2.283 | R | 0.966 | 0.994 | 0.971 | 0.48 | 0.0 | the foot's plant spot (landed 17 ms before) | -0.0272 / -0.0131 | 208 (clock) |
+| rec:sharp-turns-arc | 2.667 | L | 1.009 | 0.994 | 1.014 | 0.234 | 2.11 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0233 / 0.0807 | 50 (overstretch) |
+| rec:sharp-turns-arc | 2.875 | R | 1.047 | 0.994 | 1.053 | 0.123 | 5.47 | the foot's plant spot (landed 0 ms before) | 0.0081 / 0.0484 | 300 (overstretch) |
+| rec:sharp-turns-arc | 2.95 | R | 1.015 | 0.994 | 1.02 | 0.213 | 2.56 | the foot's plant spot (landed 17 ms before) | 0.0113 / -0.0228 | 283 (overstretch) |
+| rec:sharp-turns-arc | 3.183 | R | 1.095 | 0.994 | 1.101 | 0.055 | 10.11 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0114 / 0.0984 | 8 (overstretch) |
+| rec:sharp-turns-arc | 3.225 | R | 1.095 | 0.994 | 1.101 | 0.055 | 10.11 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0114 / 0.0984 | 8 (overstretch) |
+| rec:sharp-turns-arc | 3.333 | L | 1.031 | 0.994 | 1.036 | 0.162 | 3.94 | the foot's plant spot (landed 0 ms before) | 0.0723 / 0.4106 | 400 (clock) |
+| rec:sharp-turns-arc | 3.483 | L | 0.98 | 0.994 | 0.985 | 0.381 | 0.32 | pelvis height (hips rose or the foot sank away) | 0.017 / -0.0356 | 292 (clock) |
+| rec:sharp-turns-arc | 3.567 | R | 1.051 | 0.994 | 1.057 | 0.116 | 5.79 | the foot's plant spot (landed 8 ms before) | 0.0496 / 0.0479 | 100 (past-lift-point) |
+| rec:sharp-turns-arc | 3.7 | L | 1.022 | 0.994 | 1.027 | 0.189 | 3.15 | pelvis height (hips rose or the foot sank away) | 0.0509 / 0.0132 | 17 (clock) |
+| rec:sharp-turns-arc | 3.75 | L | 1.022 | 0.994 | 1.027 | 0.189 | 3.15 | pelvis height (hips rose or the foot sank away) | 0.0509 / 0.0132 | 17 (clock) |
+| rec:sharp-turns-arc | 4.6 | R | 1.056 | 0.994 | 1.062 | 0.105 | 6.32 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0329 / 0.0374 | 83 (clock) |
+| rec:sharp-turns-arc | 5.783 | R | 1.028 | 0.994 | 1.034 | 0.168 | 3.75 | pelvis height (hips rose or the foot sank away) | 0.0524 / 0.0195 | 58 (turn-handback) |
+| rec:sharp-turns-arc | 5.883 | R | 1.169 | 0.994 | 1.175 | 0.016 | 17.41 | pelvis offset (comOff moved the hips) | 0.0497 / 0.0924 | 8 (turn-handback) |
+| rec:sharp-turns-arc | 5.908 | R | 1.169 | 0.994 | 1.175 | 0.016 | 17.41 | pelvis offset (comOff moved the hips) | 0.0497 / 0.0924 | 8 (turn-handback) |
+| rec:sharp-turns-arc | 6.375 | R | 0.98 | 0.994 | 0.985 | 0.38 | 0.33 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.069 / 0.0131 | 8 (clock) |
+| rec:sharp-turns-arc | 6.517 | L | 0.987 | 0.994 | 0.993 | 0.335 | 0.68 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0272 / 0.0488 | 142 (clock) |
+| rec:sharp-turns-arc | 6.567 | L | 1.001 | 0.994 | 1.007 | 0.265 | 1.56 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0236 / 0.0662 | 125 (clock) |
+| rec:sharp-turns-arc | 7.5 | R | 1.19 | 0.994 | 1.196 | 0.011 | 19.51 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0496 / 0.1332 | 8 (turn-handback) |
+| rec:sharp-turns-arc | 8.2 | L | 1.135 | 0.994 | 1.141 | 0.028 | 14.04 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0079 / 0.1015 | 42 (clock) |
+| rec:sharp-turns-arc | 8.958 | R | 0.997 | 0.994 | 1.002 | 0.286 | 1.25 | pelvis height (hips rose or the foot sank away) | -0.0009 / -0.1066 | 267 (turn-handback) |
+| rec:sharp-turns-arc | 9.0 | R | 0.988 | 0.994 | 0.993 | 0.333 | 0.7 | pelvis height (hips rose or the foot sank away) | 0.0288 / 0.021 | 142 (turn-handback) |
+| rec:sharp-turns-arc | 9.1 | R | 1.085 | 0.994 | 1.091 | 0.066 | 9.08 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0311 / 0.0664 | 92 (turn-handback) |
+| rec:sharp-turns-arc | 9.192 | R | 1.339 | 0.994 | 1.346 | 0.001 | 34.44 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.046 / 0.1223 | 8 (turn-handback) |
+| rec:sharp-turns-arc | 9.9 | L | 1.093 | 0.994 | 1.099 | 0.057 | 9.88 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0071 / 0.0846 | 50 (clock) |
+| rec:sharp-turns-arc | 11.192 | L | 1.009 | 0.994 | 1.015 | 0.232 | 2.15 | pelvis height (hips rose or the foot sank away) | -0.0193 / -0.0325 | 217 (turn-script) |
+| rec:sharp-turns-arc | 11.517 | R | 1.05 | 0.994 | 1.056 | 0.117 | 5.72 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0347 / 0.0876 | 125 (turn-handback) |
+| rec:sharp-turns-arc | 11.542 | R | 1.116 | 0.994 | 1.122 | 0.039 | 12.18 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0124 / 0.1312 | 92 (turn-handback) |
+| rec:sharp-turns-arc | 11.608 | R | 1.364 | 0.994 | 1.372 | 0.001 | 36.95 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0686 / 0.1496 | 17 (turn-handback) |
+| rec:sharp-turns-arc | 11.642 | R | 1.413 | 0.994 | 1.421 | 0.0 | 41.86 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.1005 / 0.1527 | 8 (turn-handback) |
+| rec:sharp-turns-arc | 11.8 | L | 1.201 | 0.994 | 1.208 | 0.009 | 20.69 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0176 / 0.078 | 50 (clock) |
+| rec:sharp-turns-arc | 11.842 | L | 1.222 | 0.994 | 1.229 | 0.007 | 22.8 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0421 / 0.0889 | 8 (clock) |
+| rec:sharp-turns-arc | 12.25 | R | 1.247 | 0.994 | 1.254 | 0.004 | 25.3 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0483 / -0.0042 | 58 (clock) |
+| rec:sharp-turns-arc | 12.375 | L | 1.143 | 0.994 | 1.15 | 0.025 | 14.88 | the foot's plant spot (landed 0 ms before) | 0.1089 / -0.0337 | 242 (clock) |
+| rec:sharp-turns-arc | 12.5 | L | 1.006 | 0.994 | 1.012 | 0.244 | 1.91 | the foot's plant spot (landed 42 ms before) | -0.1305 / -0.0077 | 200 (clock) |
+| rec:sharp-turns-arc | 12.817 | R | 0.997 | 0.994 | 1.003 | 0.284 | 1.27 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0184 / 0.0616 | 67 (clock) |
+| rec:sharp-turns-arc | 12.858 | R | 1.041 | 0.994 | 1.047 | 0.137 | 4.86 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.018 / 0.0745 | 42 (clock) |
+| rec:sharp-turns-arc | 13.492 | R | 1.006 | 0.994 | 1.012 | 0.245 | 1.9 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0198 / 0.1392 | 25 (clock) |
+| rec:sharp-turns-arc | 13.742 | L | 0.966 | 0.994 | 0.971 | 0.48 | 0.0 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0267 / 0.0574 | 117 (overstretch) |
+| rec:sharp-turns-arc | 14.267 | R | 1.037 | 0.994 | 1.043 | 0.145 | 4.54 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0132 / 0.1029 | 42 (clock) |
+| rec:sharp-turns-arc | 14.65 | L | 0.981 | 0.994 | 0.986 | 0.373 | 0.38 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0135 / 0.0509 | 8 (clock) |
+| rec:sharp-turns-arc | 14.95 | R | 1.003 | 0.994 | 1.009 | 0.258 | 1.67 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.002 / 0.0707 | 50 (clock) |
+| rec:sharp-turns-arc | 15.3 | L | 1.006 | 0.994 | 1.012 | 0.244 | 1.92 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0105 / 0.0649 | 58 (clock) |
+| rec:sharp-turns-arc | 15.667 | R | 1.009 | 0.994 | 1.015 | 0.232 | 2.15 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0053 / 0.0827 | 50 (clock) |
+| rec:sharp-turns-arc | 15.7 | R | 1.038 | 0.994 | 1.044 | 0.143 | 4.61 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0001 / 0.0944 | 33 (clock) |
+| rec:sharp-turns-arc | 15.883 | L | 0.965 | 0.994 | 0.971 | 0.487 | 0.0 | the foot's plant spot (landed 0 ms before) | 0.005 / -0.0115 | 200 (clock) |
+| rec:sharp-turns-arc | 15.983 | L | 1.031 | 0.994 | 1.037 | 0.161 | 3.99 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0044 / 0.0903 | 33 (clock) |
+| rec:sharp-turns-arc | 16.4 | R | 1.044 | 0.994 | 1.05 | 0.13 | 5.14 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0167 / 0.1214 | 8 (clock) |
+| rec:sharp-turns-arc | 16.7 | L | 1.036 | 0.994 | 1.042 | 0.148 | 4.45 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0038 / 0.0809 | 75 (clock) |
+| rec:sharp-turns-arc | 16.95 | R | 0.993 | 0.994 | 0.998 | 0.306 | 1.0 | the foot's plant spot (landed 0 ms before) | -0.0132 / -0.0089 | 225 (clock) |
+| rec:sharp-turns-arc | 17.0 | R | 1.006 | 0.994 | 1.012 | 0.244 | 1.92 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0258 / 0.056 | 75 (clock) |
+| rec:sharp-turns-arc | 17.433 | L | 1.021 | 0.994 | 1.026 | 0.192 | 3.08 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0174 / 0.0749 | 58 (clock) |
+| rec:sharp-turns-arc | 17.675 | R | 0.98 | 0.994 | 0.985 | 0.382 | 0.32 | the foot's plant spot (landed 0 ms before) | 0.0215 / -0.0214 | 192 (clock) |
+| rec:sharp-turns-arc | 17.817 | R | 1.025 | 0.994 | 1.031 | 0.178 | 3.45 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0091 / 0.0956 | 17 (clock) |
+| rec:sharp-turns-arc | 18.142 | L | 1.034 | 0.994 | 1.04 | 0.152 | 4.27 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0072 / 0.0858 | 50 (clock) |
+| rec:sharp-turns-arc | 18.458 | R | 1.064 | 0.994 | 1.07 | 0.092 | 7.09 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0166 / 0.1055 | 42 (clock) |
+| rec:sharp-turns-arc | 18.85 | L | 1.049 | 0.994 | 1.055 | 0.12 | 5.6 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0258 / 0.0665 | 58 (clock) |
+| rec:sharp-turns-arc | 19.083 | R | 0.981 | 0.994 | 0.987 | 0.373 | 0.38 | the foot's plant spot (landed 0 ms before) | 0.0207 / -0.0195 | 192 (clock) |
+| rec:sharp-turns-arc | 19.2 | R | 1.007 | 0.994 | 1.012 | 0.242 | 1.95 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0134 / 0.1012 | 33 (clock) |
+| rec:sharp-turns-arc | 19.508 | L | 0.991 | 0.994 | 0.997 | 0.314 | 0.9 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0435 / 0.0552 | 92 (clock) |
+| rec:sharp-turns-arc | 19.667 | L | 1.174 | 0.994 | 1.18 | 0.015 | 17.95 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0228 / 0.0853 | 8 (clock) |
+| rec:sharp-turns-arc | 19.708 | L | 1.174 | 0.994 | 1.18 | 0.015 | 17.95 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0228 / 0.0853 | 8 (clock) |
+| rec:stand-after-running | 9.95 | R | 0.965 | 0.994 | 0.97 | 0.489 | 0.0 | pelvis height (hips rose or the foot sank away) | 0.0056 / -0.0001 | 492 (overstretch) |
+| rec:stand-after-running | 10.642 | L | 1.318 | 0.994 | 1.326 | 0.001 | 32.39 | pelvis height (hips rose or the foot sank away) | 0.0033 / -0.082 | 450 (clock) |
+| rec:stand-after-running | 10.708 | L | 1.221 | 0.994 | 1.228 | 0.007 | 22.66 | pelvis height (hips rose or the foot sank away) | -0.0015 / -0.0808 | 392 (clock) |
+| rec:stand-after-running | 10.708 | R | 1.268 | 0.994 | 1.275 | 0.003 | 27.37 | the foot's plant spot (landed 0 ms before) | 0.0049 / 0.0086 | 108 (past-lift-point) |
+| rec:stand-after-running | 10.967 | R | 1.211 | 0.994 | 1.218 | 0.008 | 21.67 | the foot's plant spot (landed 8 ms before) | 0.0577 / 0.0102 | 692 (clock) |
+| rec:stand-after-running | 11.458 | L | 1.301 | 0.994 | 1.308 | 0.002 | 30.62 | the foot's plant spot (landed 0 ms before) | 0.0228 / -0.0796 | 492 (clock) |
+| rec:stand-after-running | 11.525 | L | 1.225 | 0.994 | 1.232 | 0.006 | 23.05 | the foot's plant spot (landed 33 ms before) | -0.0078 / -0.0949 | 458 (clock) |
+| rec:stand-after-running | 11.525 | R | 0.984 | 0.994 | 0.99 | 0.354 | 0.52 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0137 / 0.0726 | 8 (clock) |
+| rec:stand-after-running | 11.992 | R | 1.05 | 0.994 | 1.056 | 0.117 | 5.72 | the foot's plant spot (landed 17 ms before) | 0.0062 / 0.0067 | 325 (clock) |
+| rec:stand-after-running | 12.342 | L | 1.012 | 0.994 | 1.017 | 0.223 | 2.34 | the foot's plant spot (landed 0 ms before) | 0.0075 / 0.0145 | 275 (clock) |
+| rec:stand-after-running | 12.583 | L | 0.986 | 0.994 | 0.992 | 0.342 | 0.62 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0187 / 0.0542 | 42 (clock) |
+| rec:stand-after-running | 13.25 | L | 0.994 | 0.994 | 1.0 | 0.299 | 1.07 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0119 / 0.0193 | 117 (clock) |
+| rec:stand-after-running | 13.3 | L | 1.038 | 0.994 | 1.044 | 0.143 | 4.6 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0088 / 0.0443 | 75 (clock) |
+| rec:stand-after-running | 13.783 | R | 0.97 | 0.994 | 0.975 | 0.452 | 0.04 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0342 / 0.0819 | 25 (overstretch) |
+| rec:stand-after-running | 13.833 | R | 0.998 | 0.994 | 1.004 | 0.28 | 1.33 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0271 / 0.0975 | 8 (overstretch) |
+| rec:stand-after-running | 14.017 | L | 1.004 | 0.994 | 1.01 | 0.252 | 1.77 | pelvis height (hips rose or the foot sank away) | 0.0177 / 0.0081 | 58 (turn-script) |
+| rec:stand-after-running | 14.133 | L | 1.048 | 0.994 | 1.054 | 0.122 | 5.52 | body travel (C.pos) past the planted foot, which is not lifted yet | 0.0115 / 0.0322 | 8 (turn-script) |
+| rec:stand-after-running | 14.383 | L | 1.027 | 0.994 | 1.033 | 0.173 | 3.6 | the foot's plant spot (landed 50 ms before) | -0.0072 / -0.0903 | 233 (turn-handback) |
+| rec:stand-after-running | 14.525 | L | 0.981 | 0.994 | 0.986 | 0.375 | 0.36 | pelvis height (hips rose or the foot sank away) | 0.0485 / 0.029 | 58 (turn-handback) |
+| rec:stand-after-running | 14.583 | L | 1.113 | 0.994 | 1.12 | 0.04 | 11.92 | pelvis offset (comOff moved the hips) | 0.0544 / 0.0796 | 8 (turn-handback) |
+| rec:stand-after-running | 14.608 | L | 1.113 | 0.994 | 1.12 | 0.04 | 11.92 | pelvis offset (comOff moved the hips) | 0.0544 / 0.0796 | 8 (turn-handback) |
+| rec:stand-after-running | 15.175 | R | 1.003 | 0.994 | 1.009 | 0.256 | 1.7 | the foot's plant spot (landed 0 ms before) | 0.0544 / 0.0053 | 333 (clock) |
+| rec:stand-after-running | 15.433 | R | 0.967 | 0.994 | 0.973 | 0.471 | 0.01 | body travel (C.pos) past the planted foot, which is not lifted yet | -0.0297 / 0.068 | 50 (clock) |
+| rec:stand-after-running | 15.625 | L | 1.027 | 0.994 | 1.033 | 0.171 | 3.66 | pelvis height (hips rose or the foot sank away) | -0.0113 / -0.0822 | 400 (idle) |
+
+</details>
+
+<details><summary>Every spike (445 rows)</summary>
+
+| Case | t, s | Frames | Axis | Peak, BW | Phase | Gait phase | Contact | Part | Part's share | What set it | Pelvis-height terms, g (base / spring lag / bounce / hold-the-centre / reach cap / pose) | Events | Sum error |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 45@3 | 2.6 | 9 | v | 2.06 | run | 0.696 | single | trunk | 0.392 | pelvis height: running bounce | +0.00 / -0.00 / +1.05 / -0.03 / +0.00 / +0.04 | none | 2.3e-12 |
+| 45@3 | 2.967 | 3 | v | 2.02 | run | 0.158 | single | trunk | 0.385 | pelvis height: running bounce | -0.58 / +0.61 / +0.98 / +0.03 / +0.00 / -0.02 | none | 1.4e-12 |
+| 45@3 | 3.233 | 3 | v | 5.44 | cut:brake | 0.491 | flight | trunk | 0.425 | pelvis height: planned height (base) | +4.06 / +1.31 / -0.83 / +0.30 / -0.00 / -0.39 | touchdown | 4.4e-13 |
+| 45@3 | 3.35 | 6 | v | 3.07 | cut:pen | 0.502 | single | trunk | 0.545 | pelvis height: pose and hold-the-centre term (one step apart) | +0.92 / +0.00 / +0.88 / +1.31 / -0.00 / -1.04 | none | 1.8e-12 |
+| 45@3 | 3.417 | 2 | h | 2.51 | cut:plant | 0.502 | double | trunk | 0.391 | planned path (C.pos) |  | lift, reach-limit, touchdown | 2.8e-13 |
+| 45@3 | 3.483 | 7 | v | 2.09 | cut:plant | 0.502 | single | arms | 0.597 | arm springs | +0.90 / +0.00 / -0.00 / +0.17 / +0.00 / +0.02 | lift, reach-limit | 1.0e-12 |
+| 45@3 | 3.992 | 1 | v | 1.96 | cut:exit | 0.033 | flight | trunk | 0.376 | pelvis height: running bounce | -0.03 / +0.00 / +0.80 / +0.18 / -0.00 / +0.01 | none | 1.2e-12 |
+| 45@3 | 4.233 | 3 | v | 2.3 | cut:exit | 0.34 | single | trunk | 0.436 | pelvis height: running bounce | +0.01 / -0.01 / +1.06 / +0.32 / -0.00 / -0.08 | lift | 8.0e-13 |
+| 45@3 | 4.275 | 4 | v | 2.72 | cut:exit | 0.393 | flight | trunk | 0.386 | pelvis height: pelvis spring lag | -1.03 / +1.16 / +0.98 / +0.63 / -0.00 / -0.02 | lift | 1.4e-12 |
+| 45@3 | 4.5 | 11 | v | 2.15 | run | 0.68 | single | trunk | 0.392 | pelvis height: running bounce | +0.00 / +0.02 / +1.12 / -0.00 / +0.00 / +0.01 | none | 5.7e-12 |
+| 60@3 | 2.6 | 9 | v | 2.06 | run | 0.696 | single | trunk | 0.392 | pelvis height: running bounce | +0.00 / -0.00 / +1.05 / -0.03 / +0.00 / +0.04 | none | 2.3e-12 |
+| 60@3 | 2.967 | 3 | v | 2.02 | run | 0.158 | single | trunk | 0.385 | pelvis height: running bounce | -0.55 / +0.57 / +0.98 / +0.03 / +0.00 / -0.02 | none | 1.1e-12 |
+| 60@3 | 3.233 | 3 | v | 6.0 | cut:brake | 0.491 | flight | trunk | 0.423 | pelvis height: planned height (base) | +4.03 / +1.88 / -0.83 / +0.33 / -0.00 / -0.42 | touchdown | 2.6e-13 |
+| 60@3 | 3.358 | 7 | v | 3.44 | cut:pen | 0.502 | single | trunk | 0.592 | pelvis height: pose and hold-the-centre term (one step apart) | +1.46 / +0.00 / +0.85 / +1.56 / +0.00 / -1.43 | none | 1.2e-12 |
+| 60@3 | 3.425 | 1 | h | 2.36 | cut:plant | 0.502 | double | trunk | 0.361 | planned path (C.pos) |  | lift, reach-limit | 2.4e-13 |
+| 60@3 | 3.492 | 8 | v | 2.17 | cut:plant | 0.502 | single | arms | 0.553 | arm springs | +0.95 / -0.00 / +0.00 / +0.40 / +0.00 / -0.18 | reach-limit | 1.7e-12 |
+| 60@3 | 4.25 | 3 | v | 2.09 | cut:exit | 0.325 | single | trunk | 0.286 | pelvis height: running bounce | -0.05 / +0.01 / +0.95 / -0.19 / +0.00 / +0.36 | none | 1.6e-12 |
+| 60@3 | 4.3 | 6 | v | 2.65 | cut:exit | 0.388 | flight | trunk | 0.42 | pelvis height: running bounce | +0.30 / -0.39 / +1.00 / +0.88 / +0.00 / -0.15 | lift | 2.0e-12 |
+| 60@3 | 4.517 | 13 | v | 2.28 | run | 0.664 | single | trunk | 0.395 | pelvis height: running bounce | -0.00 / +0.19 / +1.09 / +0.01 / -0.00 / -0.01 | none | 4.1e-12 |
+| 90@3 | 2.6 | 9 | v | 2.06 | run | 0.696 | single | trunk | 0.392 | pelvis height: running bounce | +0.00 / -0.00 / +1.05 / -0.03 / +0.00 / +0.04 | none | 2.3e-12 |
+| 90@3 | 2.967 | 3 | v | 2.02 | run | 0.158 | single | trunk | 0.385 | pelvis height: running bounce | -0.47 / +0.50 / +0.98 / +0.03 / +0.00 / -0.02 | none | 9.5e-13 |
+| 90@3 | 3.233 | 4 | v | 7.14 | cut:brake | 0.491 | flight | trunk | 0.42 | pelvis height: planned height (base) | +4.00 / +3.04 / -0.83 / +0.39 / -0.00 / -0.45 | touchdown | 1.0e-12 |
+| 90@3 | 3.358 | 7 | v | 4.69 | cut:pen | 0.502 | single | trunk | 0.656 | pelvis height: pose and hold-the-centre term (one step apart) | +2.54 / +0.00 / +0.85 / +2.92 / +0.00 / -2.63 | none | 6.0e-13 |
+| 90@3 | 3.45 | 1 | h | 2.39 | cut:plant | 0.502 | double | trunk | 0.368 | planned path (C.pos) |  | lift, reach-limit | 1.6e-13 |
+| 90@3 | 3.5 | 7 | v | 2.07 | cut:plant | 0.502 | single | thigh R | 0.289 | swing path (foot planner) | +0.90 / -0.00 / +0.00 / +0.89 / -0.00 / -0.71 | none | 1.3e-12 |
+| 90@3 | 3.583 | 4 | h | 2.52 | cut:plant | 0.502 | single | trunk | 0.422 | planned path (C.pos) |  | none | 8.4e-13 |
+| 90@3 | 3.658 | 2 | v | 2.05 | cut:plant | 0.502 | single | trunk | 0.418 | trunk pose on the pelvis (lean, twist and spine springs) | +1.05 / +0.00 / -0.00 / -0.64 / +0.00 / +0.65 | reach-limit | 1.8e-12 |
+| 90@3 | 4.425 | 2 | v | 2.39 | cut:exit | 0.416 | flight | trunk | 0.476 | pelvis height: pelvis spring lag | -8.70 / +9.48 / +0.25 / +0.74 / +0.00 / -0.39 | lift, reach-limit | 1.3e-12 |
+| 90@3 | 4.575 | 18 | v | 2.52 | run | 0.605 | single | trunk | 0.467 | pelvis height: pelvis spring lag | +0.00 / +0.94 / +0.56 / +0.36 / -0.00 / -0.33 | none | 1.9e-12 |
+| 120@3 | 2.6 | 9 | v | 2.06 | run | 0.696 | single | trunk | 0.392 | pelvis height: running bounce | +0.00 / -0.00 / +1.05 / -0.03 / +0.00 / +0.04 | none | 2.3e-12 |
+| 120@3 | 2.967 | 3 | v | 2.02 | run | 0.158 | single | trunk | 0.385 | pelvis height: running bounce | -0.46 / +0.49 / +0.98 / +0.03 / +0.00 / -0.02 | none | 9.7e-13 |
+| 120@3 | 3.142 | 1 | v | 1.95 | cut:brake | 0.377 | single | trunk | 0.239 | pelvis height: pelvis spring lag | +0.00 / +1.29 / -0.61 / -0.06 / +0.00 / +0.33 | none | 1.9e-12 |
+| 120@3 | 3.233 | 4 | v | 7.39 | cut:brake | 0.491 | flight | trunk | 0.411 | pelvis height: planned height (base) | +3.99 / +3.23 / -0.83 / +0.34 / -0.00 / -0.34 | touchdown | 7.8e-13 |
+| 120@3 | 3.358 | 9 | v | 4.8 | cut:pen | 0.502 | single | trunk | 0.552 | pelvis height: planned height (base: the turn script's crouch) | +3.17 / +0.00 / +0.85 / +1.42 / +0.00 / -1.66 | none | 1.7e-12 |
+| 120@3 | 3.683 | 7 | h | 2.77 | cut:plant | 0.502 | single | trunk | 0.482 | planned path (C.pos) |  | lift | 7.1e-13 |
+| 120@3 | 3.783 | 2 | v | 1.98 | cut:plant | 0.502 | single | trunk | 0.595 | trunk pose on the pelvis (lean, twist and spine springs) | +0.99 / -0.00 / +0.00 / -0.40 / +0.00 / +0.39 | reach-limit | 1.1e-12 |
+| 120@3 | 4.558 | 3 | v | 2.57 | cut:exit | 0.4 | flight | trunk | 0.297 | pelvis height: pelvis spring lag | -26.86 / +28.29 / +0.47 / -0.66 / +0.00 / +0.33 | lift, reach-limit | 1.0e-12 |
+| 120@3 | 4.717 | 18 | v | 2.73 | run | 0.599 | single | trunk | 0.485 | pelvis height: pelvis spring lag | +0.00 / +1.32 / +0.37 / +0.49 / +0.00 / -0.44 | reach-limit | 2.1e-12 |
+| 135@3 | 2.6 | 9 | v | 2.06 | run | 0.696 | single | trunk | 0.392 | pelvis height: running bounce | +0.00 / -0.00 / +1.05 / -0.03 / +0.00 / +0.04 | none | 2.3e-12 |
+| 135@3 | 2.967 | 4 | v | 2.02 | run | 0.158 | single | trunk | 0.385 | pelvis height: running bounce | -0.45 / +0.48 / +0.98 / +0.03 / +0.00 / -0.02 | none | 1.6e-12 |
+| 135@3 | 3.142 | 1 | v | 1.98 | cut:brake | 0.377 | single | trunk | 0.246 | pelvis height: pelvis spring lag | +0.00 / +1.32 / -0.61 / -0.06 / +0.00 / +0.33 | none | 7.2e-13 |
+| 135@3 | 3.233 | 4 | v | 7.51 | cut:brake | 0.491 | flight | trunk | 0.409 | pelvis height: planned height (base) | +3.99 / +3.33 / -0.83 / +0.34 / -0.00 / -0.31 | touchdown | 1.5e-12 |
+| 135@3 | 3.358 | 9 | v | 4.95 | cut:pen | 0.502 | single | trunk | 0.406 | pelvis height: planned height (base: the turn script's crouch) | +3.26 / +0.00 / +0.85 / +0.09 / +0.00 / -0.25 | none | 1.2e-12 |
+| 135@3 | 3.742 | 4 | h | 2.9 | cut:plant | 0.502 | single | trunk | 0.543 | planned path (C.pos) |  | lift | 7.6e-13 |
+| 135@3 | 3.85 | 2 | v | 2.08 | cut:plant | 0.502 | single | trunk | 0.637 | trunk pose on the pelvis (lean, twist and spine springs) | +1.05 / -0.00 / +0.00 / -0.18 / +0.00 / +0.21 | reach-limit | 1.4e-12 |
+| 135@3 | 4.633 | 3 | v | 3.0 | cut:exit | 0.39 | single | trunk | 0.303 | pelvis height: pelvis spring lag | -22.82 / +24.21 / +0.52 / -0.30 / -0.00 / +0.41 | lift, reach-limit | 9.5e-13 |
+| 135@3 | 4.8 | 18 | v | 2.42 | run | 0.6 | single | trunk | 0.517 | pelvis height: pelvis spring lag | -0.00 / +1.01 / +0.35 / +0.56 / -0.00 / -0.50 | none | 1.7e-12 |
+| 150@3 | 2.6 | 9 | v | 2.06 | run | 0.696 | single | trunk | 0.392 | pelvis height: running bounce | +0.00 / -0.00 / +1.05 / -0.03 / +0.00 / +0.04 | none | 2.3e-12 |
+| 150@3 | 2.967 | 4 | v | 2.02 | run | 0.158 | single | trunk | 0.385 | pelvis height: running bounce | -0.45 / +0.48 / +0.98 / +0.03 / +0.00 / -0.02 | none | 1.7e-12 |
+| 150@3 | 3.142 | 2 | v | 2.02 | cut:brake | 0.377 | single | trunk | 0.253 | pelvis height: pelvis spring lag | +0.01 / +1.36 / -0.61 / -0.05 / +0.00 / +0.32 | none | 3.1e-12 |
+| 150@3 | 3.233 | 4 | v | 7.62 | cut:brake | 0.491 | flight | trunk | 0.408 | pelvis height: planned height (base) | +3.98 / +3.43 / -0.83 / +0.34 / -0.00 / -0.29 | touchdown | 5.8e-13 |
+| 150@3 | 3.358 | 8 | v | 5.24 | cut:pen | 0.502 | single | trunk | 0.355 | pelvis height: planned height (base: the turn script's crouch) | +3.35 / +0.00 / +0.85 / -0.25 / +0.00 / +0.28 | none | 8.9e-13 |
+| 150@3 | 3.792 | 4 | h | 2.97 | cut:plant | 0.502 | double | trunk | 0.485 | planned path (C.pos) |  | lift, reach-limit | 1.0e-12 |
+| 150@3 | 3.917 | 1 | v | 2.02 | cut:plant | 0.502 | single | trunk | 0.701 | pelvis height: planned height (base: the turn script's crouch) | +0.96 / -0.00 / +0.00 / +0.11 / -0.00 / -0.05 | none | 1.8e-13 |
+| 150@3 | 4.7 | 3 | v | 3.01 | cut:exit | 0.379 | single | trunk | 0.619 | pelvis height: pelvis spring lag | -16.02 / +17.19 / +0.68 / +1.35 / -0.00 / -1.19 | lift | 1.4e-12 |
+| 150@3 | 4.867 | 16 | v | 2.6 | run | 0.588 | single | trunk | 0.489 | pelvis height: running bounce | -0.00 / +0.72 / +0.82 / +0.51 / -0.00 / -0.46 | none | 1.7e-12 |
+| 150@3 | 5.133 | 2 | v | 2.39 | run | 0.923 | flight | trunk | 0.792 | pelvis height: pose and hold-the-centre term (one step apart) | +0.00 / +0.01 / +1.20 / +1.73 / +0.00 / -1.54 | lift | 9.1e-13 |
+| 180@3 | 2.6 | 9 | v | 2.06 | run | 0.696 | single | trunk | 0.392 | pelvis height: running bounce | +0.00 / -0.00 / +1.05 / -0.03 / +0.00 / +0.04 | none | 2.3e-12 |
+| 180@3 | 2.967 | 4 | v | 2.02 | run | 0.158 | single | trunk | 0.385 | pelvis height: running bounce | -0.43 / +0.47 / +0.98 / +0.03 / +0.00 / -0.02 | none | 1.6e-12 |
+| 180@3 | 3.142 | 2 | v | 2.09 | cut:brake | 0.377 | single | trunk | 0.266 | pelvis height: pelvis spring lag | +0.01 / +1.43 / -0.61 / -0.04 / -0.00 / +0.31 | none | 1.2e-12 |
+| 180@3 | 3.233 | 4 | v | 7.88 | cut:brake | 0.491 | flight | trunk | 0.407 | pelvis height: planned height (base) | +4.09 / +3.62 / -0.83 / +0.29 / +0.00 / -0.29 | touchdown | 2.1e-12 |
+| 180@3 | 3.292 | 2 | v | 2.27 | cut:pre | 0.502 | single | trunk | 0.388 | pelvis height: running bounce | -0.03 / +0.27 / +0.84 / +0.34 / +0.00 / -0.14 | none | 5.1e-13 |
+| 180@3 | 4.142 | 3 | h | 3.28 | cut:plant | 0.502 | double | trunk | 0.505 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift | 1.3e-12 |
+| 180@3 | 4.842 | 11 | v | 5.13 | cut:exit | 0.514 | double | trunk | 0.404 | pelvis height: leg-reach cap | -0.08 / +0.00 / +0.21 / -0.54 / +4.66 / -0.12 | catch:overstretch, reach-limit, touchdown | 1.9e-12 |
+| 180@3 | 5.017 | 2 | v | 2.69 | cut:exit | 0.71 | single | trunk | 0.556 | pelvis height: leg-reach cap | -0.14 / +0.00 / -0.17 / +0.88 / +1.83 / -0.73 | reach-limit | 1.0e-12 |
+| 180@3 | 5.1 | 3 | v | 3.17 | cut:exit | 0.809 | single | trunk | 0.497 | pelvis height: pelvis spring lag | -0.74 / +1.39 / +1.04 / +0.96 / -0.04 / -0.44 | touchdown | 1.3e-12 |
+| 180@3 | 5.242 | 12 | h | 15.48 | run | 0.983 | flight | trunk | 0.728 | pelvis placement (comOff: the drawn centre put back on the plan) |  | catch:past-lift-point, lift | 9.9e-13 |
+| 180@3 | 5.317 | 3 | v | 3.05 | run | 0.077 | flight | trunk | 0.97 | pelvis height: pose and hold-the-centre term (one step apart) | -0.00 / +0.09 / +1.29 / +3.75 / +0.00 / -3.09 | touchdown | 1.5e-12 |
+| 180@3 | 5.517 | 2 | v | 1.99 | run | 0.328 | single | trunk | 0.517 | pelvis height: running bounce | -0.00 / -0.01 / +0.84 / +0.37 / -0.00 / -0.21 | none | 1.4e-12 |
+| 45@4.5 | 2.583 | 12 | v | 2.61 | run | 0.155 | single | trunk | 0.385 | pelvis height: running bounce | +0.00 / +0.00 / +1.60 / +0.02 / -0.00 / -0.01 | none | 2.1e-12 |
+| 45@4.5 | 2.825 | 1 | v | 1.9 | run | 0.484 | flight | trunk | 0.504 | pelvis height: pose and hold-the-centre term (one step apart) | +0.00 / -0.00 / +0.51 / +0.75 / -0.00 / -0.35 | touchdown | 1.4e-12 |
+| 45@4.5 | 2.958 | 10 | v | 2.66 | run | 0.665 | single | trunk | 0.383 | pelvis height: running bounce | +0.29 / -0.28 / +1.63 / -0.00 / +0.00 / +0.02 | none | 3.8e-12 |
+| 45@4.5 | 3.2 | 4 | v | 6.22 | cut:brake | 0.992 | flight | trunk | 0.436 | pelvis height: planned height (base) | +4.09 / +1.97 / -0.98 / +0.78 / +0.00 / -0.64 | touchdown | 1.2e-12 |
+| 45@4.5 | 3.25 | 7 | v | 3.13 | cut:pre | 0.003 | single | trunk | 0.461 | pelvis height: running bounce | +0.11 / +0.09 / +1.64 / +0.86 / +0.00 / -0.57 | none | 2.8e-12 |
+| 45@4.5 | 3.633 | 1 | h | 2.47 | cut:plant | 0.003 | double | trunk | 0.399 | planned path (C.pos) |  | lift, reach-limit | 8.3e-13 |
+| 45@4.5 | 3.675 | 9 | v | 2.45 | cut:plant | 0.003 | single | trunk | 0.334 | pelvis height: pose and hold-the-centre term (one step apart) | +1.10 / +0.00 / -0.00 / +1.38 / +0.00 / -1.03 | lift, reach-limit | 2.0e-12 |
+| 45@4.5 | 3.8 | 3 | h | 3.49 | cut:plant | 0.003 | single | trunk | 0.488 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 4.0e-13 |
+| 45@4.5 | 3.825 | 2 | h | 2.85 | cut:exit | 0.533 | single | trunk | 0.252 | trunk pose on the pelvis (lean, twist and spine springs) |  | lift, reach-limit, touchdown | 7.3e-13 |
+| 45@4.5 | 4.183 | 2 | v | 2.19 | cut:exit | 0.044 | flight | trunk | 0.466 | pelvis height: running bounce | -0.08 / +0.00 / +1.15 / +0.33 / -0.00 / -0.21 | none | 1.6e-12 |
+| 45@4.5 | 4.383 | 3 | v | 2.89 | cut:exit | 0.321 | flight | trunk | 0.808 | pelvis height: pose and hold-the-centre term (one step apart) | -0.02 / +0.00 / +0.66 / +3.20 / +0.00 / -1.95 | lift | 9.8e-13 |
+| 45@4.5 | 4.45 | 9 | v | 2.88 | cut:exit | 0.413 | flight | trunk | 0.628 | pelvis height: pose and hold-the-centre term (one step apart) | +0.02 / -0.01 / +1.49 / +1.57 / +0.00 / -1.20 | none | 4.2e-12 |
+| 45@4.5 | 4.625 | 13 | v | 2.93 | run | 0.656 | single | trunk | 0.396 | pelvis height: running bounce | +0.00 / +0.32 / +1.61 / +0.00 / +0.00 / -0.01 | none | 4.1e-12 |
+| 45@4.5 | 4.983 | 9 | v | 2.74 | run | 0.152 | single | trunk | 0.381 | pelvis height: running bounce | -0.00 / +0.01 / +1.72 / +0.00 / +0.00 / +0.01 | none | 3.8e-12 |
+| 60@4.5 | 2.583 | 12 | v | 2.61 | run | 0.155 | single | trunk | 0.385 | pelvis height: running bounce | +0.00 / +0.00 / +1.60 / +0.02 / -0.00 / -0.01 | none | 2.1e-12 |
+| 60@4.5 | 2.825 | 1 | v | 1.9 | run | 0.484 | flight | trunk | 0.504 | pelvis height: pose and hold-the-centre term (one step apart) | +0.00 / -0.00 / +0.51 / +0.75 / -0.00 / -0.35 | touchdown | 2.2e-13 |
+| 60@4.5 | 2.958 | 10 | v | 2.66 | run | 0.665 | single | trunk | 0.383 | pelvis height: running bounce | +0.32 / -0.31 / +1.63 / -0.00 / +0.00 / +0.02 | none | 2.8e-12 |
+| 60@4.5 | 3.2 | 4 | v | 6.99 | cut:brake | 0.992 | flight | trunk | 0.438 | pelvis height: planned height (base) | +4.09 / +2.75 / -0.98 / +0.89 / +0.00 / -0.76 | touchdown | 1.9e-12 |
+| 60@4.5 | 3.25 | 7 | v | 3.11 | cut:pre | 0.003 | single | trunk | 0.462 | pelvis height: running bounce | +0.05 / +0.11 / +1.64 / +0.88 / +0.00 / -0.57 | none | 2.1e-12 |
+| 60@4.5 | 3.642 | 1 | h | 2.59 | cut:plant | 0.003 | double | trunk | 0.344 | planned path (C.pos) |  | lift, reach-limit | 3.5e-13 |
+| 60@4.5 | 3.717 | 11 | v | 2.25 | cut:plant | 0.003 | single | arms | 0.693 | arm springs | +1.09 / -0.00 / +0.00 / +0.12 / +0.00 / +0.04 | lift, reach-limit | 2.2e-12 |
+| 60@4.5 | 3.842 | 2 | h | 3.15 | cut:plant | 0.003 | single | trunk | 0.501 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 9.8e-13 |
+| 60@4.5 | 3.867 | 1 | h | 2.4 | cut:exit | 0.533 | single | shank L | 0.399 | foot lift (this leg) |  | lift, reach-limit, touchdown | 3.9e-13 |
+| 60@4.5 | 3.967 | 1 | h | 1.95 | cut:exit | 0.692 | single | trunk | 0.617 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 3.0e-13 |
+| 60@4.5 | 3.983 | 1 | h | 2.11 | cut:exit | 0.717 | single | trunk | 0.58 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 8.7e-14 |
+| 60@4.5 | 4.225 | 1 | v | 2.08 | cut:exit | 0.05 | flight | trunk | 0.424 | pelvis height: running bounce | -0.14 / +0.00 / +1.20 / +0.13 / -0.00 / -0.12 | none | 1.9e-12 |
+| 60@4.5 | 4.425 | 3 | v | 3.04 | cut:exit | 0.325 | flight | trunk | 0.816 | pelvis height: pose and hold-the-centre term (one step apart) | -0.07 / +0.00 / +0.60 / +3.66 / +0.00 / -2.15 | lift | 3.0e-12 |
+| 60@4.5 | 4.492 | 8 | v | 2.72 | cut:exit | 0.417 | flight | trunk | 0.615 | pelvis height: running bounce | -0.02 / -0.03 / +1.51 / +1.33 / +0.00 / -1.07 | none | 4.1e-12 |
+| 60@4.5 | 4.667 | 13 | v | 3.15 | run | 0.658 | single | trunk | 0.402 | pelvis height: running bounce | +0.00 / +0.61 / +1.53 / +0.02 / +0.00 / -0.01 | reach-limit | 4.0e-12 |
+| 60@4.5 | 5.025 | 9 | v | 2.71 | run | 0.151 | single | trunk | 0.382 | pelvis height: running bounce | -0.00 / +0.01 / +1.69 / +0.00 / +0.00 / +0.00 | none | 3.6e-12 |
+| 90@4.5 | 2.583 | 12 | v | 2.61 | run | 0.155 | single | trunk | 0.385 | pelvis height: running bounce | +0.00 / +0.00 / +1.60 / +0.02 / -0.00 / -0.01 | none | 2.1e-12 |
+| 90@4.5 | 2.825 | 1 | v | 1.9 | run | 0.484 | flight | trunk | 0.504 | pelvis height: pose and hold-the-centre term (one step apart) | +0.00 / -0.00 / +0.51 / +0.75 / -0.00 / -0.35 | touchdown | 1.5e-12 |
+| 90@4.5 | 2.958 | 9 | v | 2.72 | run | 0.665 | single | trunk | 0.384 | pelvis height: running bounce | +1.03 / -0.99 / +1.66 / +0.00 / +0.00 / +0.02 | none | 2.7e-12 |
+| 90@4.5 | 3.142 | 1 | v | 1.97 | cut:brake | 0.911 | flight | trunk | 0.436 | pelvis height: pelvis spring lag | +0.11 / +1.77 / -0.74 / +0.05 / +0.00 / -0.21 | none | 1.7e-12 |
+| 90@4.5 | 3.2 | 4 | v | 21.95 | cut:brake | 0.987 | flight | trunk | 0.446 | pelvis height: planned height (base) | +17.42 / +5.06 / -1.68 / +3.09 / +0.00 / -2.94 | touchdown | 4.1e-13 |
+| 90@4.5 | 3.258 | 8 | v | 4.54 | cut:pre | 0.998 | single | trunk | 0.434 | pelvis height: running bounce | +0.99 / +0.31 / +1.42 / +1.33 / +0.00 / -0.51 | none | 2.0e-12 |
+| 90@4.5 | 3.667 | 2 | h | 2.86 | cut:plant | 0.998 | double | trunk | 0.412 | planned path (C.pos) |  | lift | 1.0e-12 |
+| 90@4.5 | 3.708 | 7 | v | 2.13 | cut:plant | 0.998 | single | trunk | 0.378 | pelvis height: pose and hold-the-centre term (one step apart) | +0.91 / -0.00 / -0.00 / +1.36 / -0.00 / -1.14 | lift | 1.7e-12 |
+| 90@4.5 | 3.8 | 9 | h | 2.54 | cut:plant | 0.998 | single | trunk | 0.414 | planned path (C.pos) |  | reach-limit | 2.0e-12 |
+| 90@4.5 | 3.933 | 3 | h | 3.19 | cut:plant | 0.998 | single | trunk | 0.42 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 9.2e-13 |
+| 90@4.5 | 3.958 | 2 | h | 2.71 | cut:exit | 0.532 | single | trunk | 0.411 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 5.6e-13 |
+| 90@4.5 | 4.55 | 3 | v | 2.93 | cut:exit | 0.353 | flight | trunk | 0.427 | pelvis height: running bounce | -0.19 / -0.01 / +1.19 / +1.11 / +0.00 / -0.17 | lift | 2.2e-12 |
+| 90@4.5 | 4.625 | 6 | v | 2.8 | cut:exit | 0.454 | flight | trunk | 0.443 | pelvis height: pelvis spring lag | -17.93 / +18.67 / +1.17 / +0.20 / +0.00 / -0.30 | none | 2.6e-12 |
+| 90@4.5 | 4.767 | 15 | v | 4.03 | run | 0.646 | single | trunk | 0.413 | pelvis height: pelvis spring lag | -0.00 / +1.58 / +1.47 / +0.07 / -0.00 / -0.09 | none | 2.3e-12 |
+| 90@4.5 | 5.133 | 6 | v | 2.66 | run | 0.144 | single | trunk | 0.385 | pelvis height: running bounce | +0.00 / +0.03 / +1.62 / +0.02 / +0.00 / -0.02 | none | 3.9e-12 |
+| 120@4.5 | 2.583 | 12 | v | 2.61 | run | 0.155 | single | trunk | 0.385 | pelvis height: running bounce | +0.00 / +0.00 / +1.60 / +0.02 / -0.00 / -0.01 | none | 2.1e-12 |
+| 120@4.5 | 2.825 | 1 | v | 1.9 | run | 0.484 | flight | trunk | 0.504 | pelvis height: pose and hold-the-centre term (one step apart) | +0.00 / -0.00 / +0.51 / +0.75 / -0.00 / -0.35 | touchdown | 5.8e-13 |
+| 120@4.5 | 2.958 | 9 | v | 2.72 | run | 0.665 | single | trunk | 0.384 | pelvis height: running bounce | +1.04 / -1.00 / +1.66 / +0.00 / +0.00 / +0.02 | none | 3.1e-12 |
+| 120@4.5 | 3.142 | 2 | v | 2.04 | cut:brake | 0.911 | flight | trunk | 0.436 | pelvis height: pelvis spring lag | +0.11 / +1.84 / -0.74 / +0.06 / +0.00 / -0.22 | none | 1.7e-12 |
+| 120@4.5 | 3.2 | 4 | v | 22.21 | cut:brake | 0.987 | flight | trunk | 0.446 | pelvis height: planned height (base) | +17.42 / +5.32 / -1.68 / +3.13 / +0.00 / -2.98 | touchdown | 6.1e-13 |
+| 120@4.5 | 3.258 | 7 | v | 4.55 | cut:pre | 0.998 | single | trunk | 0.432 | pelvis height: running bounce | +0.97 / +0.32 / +1.42 / +1.33 / +0.00 / -0.50 | none | 3.3e-12 |
+| 120@4.5 | 3.833 | 4 | v | 2.41 | cut:plant | 0.998 | single | trunk | 0.53 | pelvis height: pose and hold-the-centre term (one step apart) | +0.94 / -0.00 / +0.00 / +1.82 / +0.00 / -1.34 | lift | 2.4e-12 |
+| 120@4.5 | 3.883 | 9 | h | 3.15 | cut:plant | 0.998 | single | trunk | 0.412 | planned path (C.pos) |  | none | 1.6e-12 |
+| 120@4.5 | 3.975 | 2 | v | 1.97 | cut:plant | 0.998 | single | thigh L | 0.576 | IK following the hips (foot planted) | +0.84 / +0.00 / -0.00 / -0.69 / +0.00 / +0.82 | none | 2.2e-12 |
+| 120@4.5 | 3.992 | 1 | h | 1.93 | cut:plant | 0.998 | single | trunk | 0.39 | planned path (C.pos) |  | reach-limit | 2.1e-12 |
+| 120@4.5 | 4.025 | 1 | v | 1.99 | cut:plant | 0.998 | single | trunk | 0.738 | pelvis height: planned height (base: the turn script's crouch) | +0.77 / -0.00 / -0.00 / +0.72 / +0.00 / -0.50 | reach-limit | 3.3e-13 |
+| 120@4.5 | 4.075 | 1 | h | 2.73 | cut:plant | 0.998 | single | trunk | 0.394 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 7.1e-13 |
+| 120@4.5 | 4.1 | 1 | h | 2.41 | cut:exit | 0.532 | single | trunk | 0.432 | trunk pose on the pelvis (lean, twist and spine springs) |  | lift, reach-limit, touchdown | 1.7e-12 |
+| 120@4.5 | 4.725 | 3 | v | 2.29 | cut:exit | 0.393 | flight | trunk | 0.496 | pelvis height: running bounce | -0.17 / -0.15 / +1.34 / +0.67 / +0.00 / -0.40 | none | 6.8e-13 |
+| 120@4.5 | 4.775 | 3 | v | 3.77 | cut:exit | 0.461 | flight | trunk | 0.442 | pelvis height: pelvis spring lag | -56.18 / +58.01 / +0.85 / +0.24 / -0.00 / -0.14 | none | 5.0e-13 |
+| 120@4.5 | 4.9 | 18 | v | 5.65 | run | 0.629 | single | trunk | 0.439 | pelvis height: pelvis spring lag | -0.01 / +3.29 / +1.31 / +0.57 / +0.00 / -0.50 | reach-limit | 4.1e-12 |
+| 120@4.5 | 5.275 | 5 | v | 2.62 | run | 0.137 | single | trunk | 0.386 | pelvis height: running bounce | +0.00 / +0.06 / +1.55 / +0.04 / +0.00 / -0.04 | none | 1.3e-12 |
+| 135@4.5 | 2.583 | 12 | v | 2.61 | run | 0.155 | single | trunk | 0.385 | pelvis height: running bounce | +0.00 / +0.00 / +1.60 / +0.02 / -0.00 / -0.01 | none | 2.1e-12 |
+| 135@4.5 | 2.825 | 1 | v | 1.9 | run | 0.484 | flight | trunk | 0.504 | pelvis height: pose and hold-the-centre term (one step apart) | +0.00 / -0.00 / +0.51 / +0.75 / -0.00 / -0.35 | touchdown | 2.0e-12 |
+| 135@4.5 | 2.958 | 9 | v | 2.72 | run | 0.665 | single | trunk | 0.384 | pelvis height: running bounce | +1.05 / -1.00 / +1.66 / +0.00 / +0.00 / +0.02 | none | 2.5e-12 |
+| 135@4.5 | 3.142 | 2 | v | 2.08 | cut:brake | 0.911 | flight | trunk | 0.436 | pelvis height: pelvis spring lag | +0.12 / +1.87 / -0.74 / +0.06 / +0.00 / -0.23 | none | 8.2e-13 |
+| 135@4.5 | 3.2 | 4 | v | 22.34 | cut:brake | 0.987 | flight | trunk | 0.446 | pelvis height: planned height (base) | +17.42 / +5.45 / -1.68 / +3.15 / +0.00 / -3.00 | touchdown | 6.9e-13 |
+| 135@4.5 | 3.258 | 7 | v | 4.56 | cut:pre | 0.998 | single | trunk | 0.432 | pelvis height: running bounce | +0.96 / +0.33 / +1.42 / +1.33 / +0.00 / -0.49 | none | 5.0e-12 |
+| 135@4.5 | 3.925 | 11 | h | 3.5 | cut:plant | 0.998 | single | trunk | 0.424 | planned path (C.pos) |  | none | 2.4e-12 |
+| 135@4.5 | 4.033 | 2 | v | 1.98 | cut:plant | 0.998 | single | thigh L | 0.555 | IK following the hips (foot planted) | +0.85 / -0.00 / +0.00 / -0.64 / +0.00 / +0.77 | none | 9.2e-13 |
+| 135@4.5 | 4.083 | 1 | v | 1.93 | cut:plant | 0.998 | single | trunk | 0.722 | pelvis height: planned height (base: the turn script's crouch) | +0.73 / +0.00 / +0.00 / +0.61 / +0.00 / -0.41 | reach-limit | 5.4e-13 |
+| 135@4.5 | 4.15 | 1 | h | 2.7 | cut:plant | 0.998 | single | trunk | 0.361 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 1.9e-13 |
+| 135@4.5 | 4.175 | 1 | h | 2.32 | cut:exit | 0.532 | single | trunk | 0.449 | trunk pose on the pelvis (lean, twist and spine springs) |  | lift, reach-limit, touchdown | 1.7e-13 |
+| 135@4.5 | 4.25 | 1 | h | 2.0 | cut:exit | 0.649 | single | trunk | 0.721 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 1.1e-12 |
+| 135@4.5 | 4.8 | 2 | v | 2.13 | cut:exit | 0.391 | flight | shank L | 0.343 | swing path (foot planner) | -0.22 / -0.21 / +1.27 / -0.20 / +0.00 / +0.49 | none | 2.8e-12 |
+| 135@4.5 | 4.842 | 3 | v | 3.77 | cut:exit | 0.447 | flight | trunk | 0.506 | pelvis height: pelvis spring lag | -49.69 / +51.07 / +0.87 / +1.24 / +0.00 / -0.72 | none | 1.5e-12 |
+| 135@4.5 | 4.975 | 18 | v | 6.98 | run | 0.627 | single | trunk | 0.437 | pelvis height: pelvis spring lag | -0.02 / +4.39 / +1.35 / +0.92 / +0.00 / -0.66 | reach-limit | 1.0e-12 |
+| 135@4.5 | 5.242 | 1 | v | 2.5 | run | 0.987 | flight | trunk | 0.5 | pelvis height: running bounce | +0.00 / -0.13 / +1.12 / +1.07 / -0.00 / -0.55 | touchdown | 5.4e-13 |
+| 135@4.5 | 5.35 | 4 | v | 2.52 | run | 0.134 | single | trunk | 0.389 | pelvis height: running bounce | +0.00 / +0.08 / +1.43 / +0.07 / -0.00 / -0.06 | none | 2.2e-12 |
+| 150@4.5 | 2.583 | 12 | v | 2.61 | run | 0.155 | single | trunk | 0.385 | pelvis height: running bounce | +0.00 / +0.00 / +1.60 / +0.02 / -0.00 / -0.01 | none | 2.1e-12 |
+| 150@4.5 | 2.825 | 1 | v | 1.9 | run | 0.484 | flight | trunk | 0.504 | pelvis height: pose and hold-the-centre term (one step apart) | +0.00 / -0.00 / +0.51 / +0.75 / -0.00 / -0.35 | touchdown | 2.3e-12 |
+| 150@4.5 | 2.958 | 9 | v | 2.72 | run | 0.665 | single | trunk | 0.384 | pelvis height: running bounce | +1.05 / -1.01 / +1.66 / +0.00 / +0.00 / +0.02 | none | 3.3e-12 |
+| 150@4.5 | 3.142 | 3 | v | 2.14 | cut:brake | 0.911 | flight | trunk | 0.436 | pelvis height: pelvis spring lag | +0.10 / +1.95 / -0.74 / +0.07 / +0.00 / -0.23 | none | 3.3e-12 |
+| 150@4.5 | 3.2 | 4 | v | 22.09 | cut:brake | 0.987 | flight | trunk | 0.446 | pelvis height: planned height (base) | +16.49 / +6.13 / -1.68 / +3.12 / +0.00 / -2.97 | touchdown | 5.9e-13 |
+| 150@4.5 | 3.258 | 7 | v | 4.53 | cut:pre | 0.998 | single | trunk | 0.431 | pelvis height: running bounce | +0.89 / +0.38 / +1.43 / +1.32 / +0.00 / -0.48 | none | 3.6e-12 |
+| 150@4.5 | 3.9 | 1 | v | 1.96 | cut:plant | 0.998 | double | trunk | 0.673 | pelvis height: pose and hold-the-centre term (one step apart) | +0.69 / +0.00 / +0.00 / +1.36 / +0.00 / -1.08 | none | 2.9e-13 |
+| 150@4.5 | 3.967 | 13 | h | 3.55 | cut:plant | 0.998 | single | trunk | 0.428 | planned path (C.pos) |  | lift | 2.8e-12 |
+| 150@4.5 | 4.092 | 2 | v | 1.93 | cut:plant | 0.998 | single | trunk | 0.554 | trunk pose on the pelvis (lean, twist and spine springs) | +0.84 / +0.00 / +0.00 / -0.43 / +0.00 / +0.52 | none | 1.5e-12 |
+| 150@4.5 | 4.217 | 1 | h | 2.53 | cut:plant | 0.998 | single | trunk | 0.349 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 2.3e-13 |
+| 150@4.5 | 4.242 | 1 | h | 2.19 | cut:exit | 0.532 | single | trunk | 0.442 | trunk pose on the pelvis (lean, twist and spine springs) |  | lift, reach-limit, touchdown | 7.6e-13 |
+| 150@4.5 | 4.317 | 1 | h | 2.09 | cut:exit | 0.649 | single | trunk | 0.696 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 8.9e-13 |
+| 150@4.5 | 4.867 | 1 | v | 2.17 | cut:exit | 0.39 | flight | shank L | 0.39 | swing path (foot planner) | -0.30 / -0.27 / +1.21 / +0.50 / +0.00 / +0.03 | none | 1.3e-12 |
+| 150@4.5 | 4.908 | 3 | v | 4.05 | cut:exit | 0.446 | flight | trunk | 0.504 | pelvis height: pelvis spring lag | -66.09 / +67.63 / +0.83 / +1.42 / +0.00 / -0.73 | none | 1.4e-12 |
+| 150@4.5 | 4.95 | 1 | h | 2.31 | run | 0.502 | single | thigh L | 0.391 | swing path (foot planner) |  | reach-limit, touchdown | 1.5e-13 |
+| 150@4.5 | 5.042 | 19 | v | 8.48 | run | 0.625 | single | trunk | 0.445 | pelvis height: pelvis spring lag | -0.02 / +5.81 / +1.27 / +1.45 / +0.00 / -1.03 | reach-limit | 1.3e-12 |
+| 150@4.5 | 5.417 | 5 | v | 2.63 | run | 0.131 | single | trunk | 0.387 | pelvis height: running bounce | +0.00 / +0.11 / +1.51 / +0.06 / -0.00 / -0.05 | none | 1.3e-12 |
+| 180@4.5 | 2.583 | 12 | v | 2.61 | run | 0.155 | single | trunk | 0.385 | pelvis height: running bounce | +0.00 / +0.00 / +1.60 / +0.02 / -0.00 / -0.01 | none | 2.1e-12 |
+| 180@4.5 | 2.825 | 1 | v | 1.9 | run | 0.484 | flight | trunk | 0.504 | pelvis height: pose and hold-the-centre term (one step apart) | +0.00 / -0.00 / +0.51 / +0.75 / -0.00 / -0.35 | touchdown | 1.8e-12 |
+| 180@4.5 | 2.958 | 9 | v | 2.72 | run | 0.665 | single | trunk | 0.384 | pelvis height: running bounce | +1.08 / -1.04 / +1.66 / +0.00 / +0.00 / +0.02 | none | 2.9e-12 |
+| 180@4.5 | 3.2 | 4 | v | 8.1 | cut:brake | 0.99 | flight | trunk | 0.44 | pelvis height: pelvis spring lag | +4.09 / +4.09 / -1.19 / +1.04 / +0.00 / -0.92 | touchdown | 6.2e-13 |
+| 180@4.5 | 3.258 | 7 | v | 3.1 | cut:pre | 0.001 | single | trunk | 0.409 | pelvis height: running bounce | -0.03 / +0.27 / +1.59 / +0.51 / +0.00 / -0.24 | none | 3.8e-12 |
+| 180@4.5 | 3.983 | 2 | v | 1.97 | cut:plant | 0.001 | double | trunk | 0.361 | pelvis height: planned height (base: the turn script's crouch) | +0.95 / +0.00 / +0.00 / +0.06 / -0.00 / -0.04 | reach-limit | 1.7e-12 |
+| 180@4.5 | 4.075 | 4 | v | 1.98 | cut:plant | 0.001 | double | trunk | 0.436 | pelvis height: planned height (base: the turn script's crouch) | +0.99 / +0.00 / -0.00 / +0.37 / +0.00 / -0.37 | reach-limit | 1.8e-12 |
+| 180@4.5 | 4.125 | 15 | h | 3.56 | cut:plant | 0.001 | double | trunk | 0.452 | planned path (C.pos) |  | lift, reach-limit | 2.9e-12 |
+| 180@4.5 | 4.358 | 1 | h | 2.18 | cut:plant | 0.001 | single | trunk | 0.297 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 8.9e-13 |
+| 180@4.5 | 4.458 | 1 | h | 2.19 | cut:exit | 0.647 | single | trunk | 0.683 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 1.0e-12 |
+| 180@4.5 | 5.017 | 2 | h | 2.12 | cut:exit | 0.399 | flight | thigh L | 0.842 | swing path (foot planner) |  | none | 1.6e-12 |
+| 180@4.5 | 5.033 | 1 | h | 3.03 | cut:exit | 0.421 | flight | trunk | 0.879 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 3.6e-13 |
+| 180@4.5 | 5.05 | 2 | v | 3.31 | cut:exit | 0.444 | flight | trunk | 0.502 | pelvis height: pelvis spring lag | -104.86 / +106.54 / +0.28 / +0.81 / -0.00 / -0.45 | none | 2.3e-12 |
+| 180@4.5 | 5.092 | 2 | h | 2.65 | run | 0.5 | single | thigh L | 0.45 | swing path (foot planner) |  | reach-limit, touchdown | 2.7e-13 |
+| 180@4.5 | 5.192 | 20 | v | 11.85 | run | 0.634 | single | trunk | 0.442 | pelvis height: pelvis spring lag | -0.00 / +9.03 / +1.31 / +1.86 / -0.00 / -1.34 | reach-limit | 3.2e-12 |
+| 180@4.5 | 5.558 | 6 | v | 2.64 | run | 0.127 | single | trunk | 0.389 | pelvis height: running bounce | +0.00 / +0.17 / +1.45 / +0.08 / +0.00 / -0.07 | none | 2.9e-12 |
+| 45@6 | 2.567 | 13 | v | 3.01 | run | 0.657 | single | trunk | 0.355 | pelvis height: running bounce | -0.00 / -0.00 / +1.94 / -0.08 / -0.00 / +0.15 | reach-limit | 2.8e-12 |
+| 45@6 | 2.892 | 13 | v | 3.03 | run | 0.139 | single | trunk | 0.372 | pelvis height: running bounce | +0.01 / -0.01 / +2.02 / -0.01 / +0.00 / +0.02 | reach-limit | 2.3e-12 |
+| 45@6 | 3.125 | 5 | v | 13.02 | cut:brake | 0.482 | flight | trunk | 0.463 | pelvis height: pelvis spring lag | +4.34 / +8.98 / -1.48 / +2.49 / +0.00 / -2.31 | touchdown | 6.8e-13 |
+| 45@6 | 3.175 | 10 | v | 3.05 | cut:pen | 0.494 | single | thigh L | 0.632 | swing path (foot planner) | -0.83 / +0.44 / +2.11 / -0.61 / +0.00 / +0.95 | none | 2.3e-12 |
+| 45@6 | 3.308 | 2 | h | 2.93 | cut:plant | 0.494 | double | trunk | 0.387 | planned path (C.pos) |  | lift, reach-limit, touchdown | 6.3e-13 |
+| 45@6 | 3.35 | 9 | v | 2.51 | cut:plant | 0.494 | single | thigh L | 0.29 | IK at the reach limit (drawn ankle pulled off the plant) | +1.09 / +0.00 / -0.01 / +1.08 / +0.00 / -0.66 | lift, reach-limit | 2.9e-12 |
+| 45@6 | 3.583 | 1 | h | 2.43 | cut:exit | 0.675 | single | thigh L | 0.519 | swing path (foot planner) |  | reach-limit | 7.7e-13 |
+| 45@6 | 3.608 | 2 | h | 3.35 | cut:exit | 0.715 | single | trunk | 0.596 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 1.5e-12 |
+| 45@6 | 3.625 | 2 | h | 2.85 | cut:exit | 0.741 | single | trunk | 0.819 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit | 1.7e-13 |
+| 45@6 | 3.825 | 2 | v | 2.05 | cut:exit | 0.042 | flight | trunk | 0.423 | pelvis height: running bounce | -0.09 / +0.00 / +1.23 / -0.08 / +0.00 / -0.01 | none | 2.3e-12 |
+| 45@6 | 4.083 | 6 | v | 3.14 | cut:exit | 0.43 | single | trunk | 0.343 | pelvis height: running bounce | -0.01 / -0.00 / +2.03 / -0.04 / +0.00 / +0.16 | reach-limit | 3.7e-12 |
+| 45@6 | 4.183 | 10 | v | 3.45 | cut:exit | 0.581 | single | trunk | 0.47 | pelvis height: pelvis spring lag | -2.19 / +2.74 / +1.79 / +0.79 / +0.00 / -0.68 | reach-limit | 3.9e-12 |
+| 45@6 | 4.45 | 2 | v | 3.4 | run | 0.983 | flight | trunk | 0.559 | pelvis height: pose and hold-the-centre term (one step apart) | -0.00 / -0.04 / +1.65 / +1.96 / -0.00 / -1.17 | touchdown | 1.8e-12 |
+| 45@6 | 4.558 | 12 | v | 3.05 | run | 0.146 | single | trunk | 0.361 | pelvis height: running bounce | -0.00 / -0.01 / +2.02 / -0.05 / -0.00 / +0.10 | reach-limit | 5.8e-12 |
+| 60@6 | 2.567 | 13 | v | 3.01 | run | 0.657 | single | trunk | 0.355 | pelvis height: running bounce | -0.00 / -0.00 / +1.94 / -0.08 / -0.00 / +0.15 | reach-limit | 2.8e-12 |
+| 60@6 | 2.892 | 13 | v | 3.03 | run | 0.139 | single | trunk | 0.372 | pelvis height: running bounce | +0.01 / -0.01 / +2.02 / -0.01 / +0.00 / +0.02 | reach-limit | 3.9e-12 |
+| 60@6 | 3.125 | 4 | v | 17.16 | cut:brake | 0.482 | flight | trunk | 0.46 | pelvis height: pelvis spring lag | +0.51 / +17.18 / -1.69 / +3.10 / +0.00 / -2.93 | touchdown | 6.8e-13 |
+| 60@6 | 3.225 | 10 | v | 3.23 | cut:pen | 0.494 | single | trunk | 0.717 | pelvis height: pose and hold-the-centre term (one step apart) | +0.61 / -0.02 / +1.03 / +2.67 / -0.00 / -2.07 | none | 2.7e-12 |
+| 60@6 | 3.317 | 1 | h | 2.29 | cut:plant | 0.494 | double | trunk | 0.394 | planned path (C.pos) |  | lift, reach-limit | 9.7e-14 |
+| 60@6 | 3.383 | 11 | v | 2.31 | cut:plant | 0.494 | single | arms | 0.484 | arm springs | +1.06 / -0.00 / +0.00 / -0.09 / -0.00 / +0.34 | lift, reach-limit | 2.7e-12 |
+| 60@6 | 3.633 | 2 | h | 2.33 | cut:exit | 0.685 | single | thigh L | 0.711 | swing path (foot planner) |  | reach-limit | 1.5e-12 |
+| 60@6 | 3.65 | 2 | h | 3.03 | cut:exit | 0.711 | single | trunk | 1.086 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 9.7e-13 |
+| 60@6 | 3.675 | 1 | h | 2.76 | cut:exit | 0.748 | single | trunk | 0.743 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit | 4.1e-13 |
+| 60@6 | 3.875 | 1 | v | 2.0 | cut:exit | 0.041 | flight | trunk | 0.454 | pelvis height: running bounce | -0.14 / -0.00 / +1.22 / +0.02 / -0.00 / -0.10 | none | 3.9e-13 |
+| 60@6 | 4.15 | 8 | v | 3.0 | cut:exit | 0.447 | single | trunk | 0.363 | pelvis height: running bounce | -0.10 / +0.05 / +1.99 / +0.06 / -0.00 / -0.00 | reach-limit | 3.3e-12 |
+| 60@6 | 4.217 | 2 | v | 2.69 | cut:exit | 0.545 | single | trunk | 0.515 | pelvis height: pelvis spring lag | -10.10 / +10.94 / +0.41 / +1.11 / -0.00 / -0.67 | none | 4.2e-12 |
+| 60@6 | 4.3 | 8 | v | 3.1 | run | 0.669 | single | trunk | 0.409 | pelvis height: running bounce | +0.08 / +0.20 / +1.52 / +0.38 / +0.00 / -0.08 | reach-limit | 6.1e-12 |
+| 60@6 | 4.517 | 2 | v | 3.01 | run | 0.991 | flight | trunk | 0.627 | pelvis height: pose and hold-the-centre term (one step apart) | -0.00 / -0.09 / +1.43 / +2.04 / -0.00 / -1.36 | touchdown | 1.4e-12 |
+| 60@6 | 4.625 | 13 | v | 3.0 | run | 0.152 | single | trunk | 0.364 | pelvis height: running bounce | -0.00 / -0.01 / +1.99 / -0.08 / -0.00 / +0.10 | reach-limit | 7.5e-12 |
+| 90@6 | 2.567 | 13 | v | 3.01 | run | 0.657 | single | trunk | 0.355 | pelvis height: running bounce | -0.00 / -0.00 / +1.94 / -0.08 / -0.00 / +0.15 | reach-limit | 2.8e-12 |
+| 90@6 | 2.892 | 13 | v | 3.03 | run | 0.139 | single | trunk | 0.372 | pelvis height: running bounce | +0.01 / -0.01 / +2.02 / -0.01 / +0.00 / +0.02 | reach-limit | 4.8e-12 |
+| 90@6 | 3.117 | 1 | v | 2.0 | cut:brake | 0.47 | flight | trunk | 0.768 | pelvis height: pelvis spring lag | -0.18 / +1.51 / -0.67 / +1.43 / +0.00 / -1.09 | touchdown | 1.1e-12 |
+| 90@6 | 3.192 | 13 | v | 3.85 | cut:brake | 0.576 | single | trunk | 0.417 | pelvis height: pelvis spring lag | -10.22 / +11.91 / +1.23 / +0.18 / +0.00 / -0.24 | none | 2.9e-12 |
+| 90@6 | 3.467 | 4 | v | 16.85 | cut:brake | 0.95 | flight | trunk | 0.445 | pelvis height: planned height (base) | +18.46 / -0.10 / -2.69 / +2.41 / +0.00 / -2.23 | touchdown | 2.5e-12 |
+| 90@6 | 3.525 | 8 | v | 4.36 | cut:pre | 0.961 | single | trunk | 0.445 | pelvis height: running bounce | +1.07 / -0.02 / +1.63 / +1.24 / +0.00 / -0.57 | none | 2.9e-12 |
+| 90@6 | 3.933 | 2 | h | 2.84 | cut:plant | 0.961 | double | trunk | 0.414 | planned path (C.pos) |  | lift | 6.6e-13 |
+| 90@6 | 4.075 | 16 | h | 2.26 | cut:plant | 0.961 | single | trunk | 0.491 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 2.7e-12 |
+| 90@6 | 4.125 | 1 | v | 1.95 | cut:plant | 0.961 | single | trunk | 1.005 | pelvis height: planned height (base: the turn script's crouch) | +0.82 / -0.00 / +0.00 / +0.72 / +0.00 / -0.58 | reach-limit | 1.1e-12 |
+| 90@6 | 4.2 | 3 | h | 3.1 | cut:plant | 0.961 | single | trunk | 0.448 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 1.2e-12 |
+| 90@6 | 4.225 | 1 | h | 2.13 | cut:exit | 0.532 | single | shank L | 0.424 | foot lift (this leg) |  | lift, reach-limit, touchdown | 2.6e-13 |
+| 90@6 | 4.292 | 1 | h | 1.96 | cut:exit | 0.639 | single | trunk | 0.67 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 1.3e-12 |
+| 90@6 | 4.525 | 1 | h | 2.21 | cut:exit | 0.977 | flight | trunk | 0.823 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 1.2e-12 |
+| 90@6 | 4.567 | 1 | v | 2.05 | cut:exit | 0.037 | flight | trunk | 0.605 | pelvis height: pose and hold-the-centre term (one step apart) | -0.32 / -0.00 / +1.02 / +1.07 / -0.00 / -0.73 | none | 9.2e-13 |
+| 90@6 | 4.75 | 5 | v | 2.51 | cut:exit | 0.302 | flight | trunk | 0.356 | pelvis height: running bounce | -0.23 / -0.00 / +1.42 / +0.07 / -0.00 / +0.25 | lift, reach-limit | 4.4e-12 |
+| 90@6 | 4.9 | 5 | v | 4.25 | cut:exit | 0.519 | single | trunk | 0.43 | pelvis height: pelvis spring lag | -26.90 / +28.26 / +1.79 / +0.51 / +0.00 / -0.41 | reach-limit | 4.0e-12 |
+| 90@6 | 5.142 | 4 | v | 3.97 | run | 0.869 | flight | trunk | 0.424 | pelvis height: running bounce | +0.00 / +0.03 / +2.36 / +0.83 / +0.00 / -0.23 | none | 2.7e-12 |
+| 90@6 | 5.267 | 1 | v | 1.93 | run | 0.051 | single | trunk | 0.554 | pelvis height: pose and hold-the-centre term (one step apart) | -0.00 / -0.11 / +0.68 / +0.92 / -0.00 / -0.56 | none | 1.8e-12 |
+| 90@6 | 5.317 | 10 | v | 2.87 | run | 0.124 | single | trunk | 0.289 | pelvis height: running bounce | -0.00 / -0.00 / +1.82 / -0.33 / +0.00 / +0.38 | reach-limit | 3.3e-12 |
+| 120@6 | 2.567 | 13 | v | 3.01 | run | 0.657 | single | trunk | 0.355 | pelvis height: running bounce | -0.00 / -0.00 / +1.94 / -0.08 / -0.00 / +0.15 | reach-limit | 2.8e-12 |
+| 120@6 | 2.892 | 13 | v | 3.03 | run | 0.139 | single | trunk | 0.372 | pelvis height: running bounce | +0.01 / -0.01 / +2.02 / -0.01 / +0.00 / +0.02 | reach-limit | 2.6e-12 |
+| 120@6 | 3.117 | 1 | v | 2.03 | cut:brake | 0.47 | flight | trunk | 0.761 | pelvis height: pelvis spring lag | -0.21 / +1.57 / -0.67 / +1.44 / +0.00 / -1.10 | touchdown | 1.4e-12 |
+| 120@6 | 3.167 | 14 | v | 3.59 | cut:brake | 0.541 | single | trunk | 0.461 | pelvis height: pelvis spring lag | +0.02 / +1.67 / +0.71 / +0.71 / -0.00 / -0.52 | none | 2.0e-12 |
+| 120@6 | 3.467 | 4 | v | 17.0 | cut:brake | 0.95 | flight | trunk | 0.445 | pelvis height: planned height (base) | +18.47 / +0.04 / -2.69 / +2.43 / +0.00 / -2.25 | touchdown | 3.1e-12 |
+| 120@6 | 3.525 | 8 | v | 4.35 | cut:pre | 0.961 | single | trunk | 0.444 | pelvis height: running bounce | +1.05 / -0.01 / +1.64 / +1.24 / +0.00 / -0.56 | none | 3.2e-12 |
+| 120@6 | 4.083 | 2 | v | 2.13 | cut:plant | 0.961 | double | trunk | 0.617 | pelvis height: pose and hold-the-centre term (one step apart) | +0.73 / +0.00 / -0.00 / +1.64 / +0.00 / -1.24 | lift | 3.0e-13 |
+| 120@6 | 4.117 | 3 | v | 2.05 | cut:plant | 0.961 | single | arms | 0.322 | arm springs | +1.00 / -0.00 / -0.00 / +0.60 / +0.00 / -0.55 | lift | 1.1e-12 |
+| 120@6 | 4.167 | 7 | h | 2.93 | cut:plant | 0.961 | single | trunk | 0.411 | planned path (C.pos) |  | none | 2.7e-12 |
+| 120@6 | 4.25 | 4 | v | 2.17 | cut:plant | 0.961 | single | thigh L | 0.563 | IK following the hips (foot planted) | +1.03 / -0.00 / -0.00 / -0.75 / +0.00 / +0.88 | reach-limit | 1.2e-12 |
+| 120@6 | 4.342 | 1 | h | 2.3 | cut:plant | 0.961 | single | trunk | 0.401 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 1.2e-13 |
+| 120@6 | 4.367 | 1 | h | 2.08 | cut:exit | 0.532 | single | trunk | 0.346 | trunk pose on the pelvis (lean, twist and spine springs) |  | lift, reach-limit, touchdown | 7.7e-13 |
+| 120@6 | 4.958 | 7 | v | 2.56 | cut:exit | 0.397 | flight | trunk | 0.614 | pelvis height: running bounce | -0.34 / -0.02 / +1.46 / +1.41 / +0.00 / -0.95 | none | 4.6e-12 |
+| 120@6 | 5.158 | 14 | v | 5.52 | run | 0.687 | single | trunk | 0.413 | pelvis height: pelvis spring lag | -0.03 / +3.24 / +1.29 / -0.17 / -0.00 / +0.19 | lift, reach-limit | 1.7e-12 |
+| 120@6 | 5.483 | 12 | v | 2.96 | run | 0.159 | single | trunk | 0.348 | pelvis height: running bounce | -0.00 / +0.05 / +1.81 / -0.10 / +0.00 / +0.20 | reach-limit | 2.5e-12 |
+| 135@6 | 2.567 | 13 | v | 3.01 | run | 0.657 | single | trunk | 0.355 | pelvis height: running bounce | -0.00 / -0.00 / +1.94 / -0.08 / -0.00 / +0.15 | reach-limit | 2.8e-12 |
+| 135@6 | 2.892 | 13 | v | 3.03 | run | 0.139 | single | trunk | 0.372 | pelvis height: running bounce | +0.01 / -0.01 / +2.02 / -0.01 / +0.00 / +0.02 | reach-limit | 3.2e-12 |
+| 135@6 | 3.117 | 1 | v | 2.05 | cut:brake | 0.47 | flight | trunk | 0.758 | pelvis height: pelvis spring lag | -0.22 / +1.59 / -0.67 / +1.45 / +0.00 / -1.10 | touchdown | 2.2e-12 |
+| 135@6 | 3.167 | 17 | v | 3.63 | cut:brake | 0.541 | single | trunk | 0.46 | pelvis height: pelvis spring lag | -0.00 / +1.72 / +0.71 / +0.71 / -0.00 / -0.52 | none | 4.2e-12 |
+| 135@6 | 3.467 | 4 | v | 16.98 | cut:brake | 0.95 | flight | trunk | 0.445 | pelvis height: planned height (base) | +18.48 / +0.02 / -2.69 / +2.43 / +0.00 / -2.25 | touchdown | 1.3e-12 |
+| 135@6 | 3.525 | 8 | v | 4.33 | cut:pre | 0.961 | single | trunk | 0.443 | pelvis height: running bounce | +1.04 / -0.03 / +1.64 / +1.22 / +0.00 / -0.55 | none | 3.2e-12 |
+| 135@6 | 4.15 | 2 | v | 1.95 | cut:plant | 0.961 | double | trunk | 0.341 | pelvis height: planned height (base: the turn script's crouch) | +0.86 / +0.00 / -0.00 / +0.56 / -0.00 / -0.47 | lift | 1.3e-12 |
+| 135@6 | 4.2 | 10 | h | 3.21 | cut:plant | 0.961 | single | trunk | 0.425 | planned path (C.pos) |  | lift | 1.4e-12 |
+| 135@6 | 4.308 | 3 | v | 2.08 | cut:plant | 0.961 | single | thigh L | 0.575 | IK following the hips (foot planted) | +0.95 / -0.00 / -0.00 / -0.66 / +0.00 / +0.79 | reach-limit | 2.5e-12 |
+| 135@6 | 4.417 | 1 | h | 2.19 | cut:plant | 0.961 | single | trunk | 0.348 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 2.5e-12 |
+| 135@6 | 4.517 | 1 | h | 1.96 | cut:exit | 0.65 | single | trunk | 0.829 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 3.4e-13 |
+| 135@6 | 5.033 | 4 | v | 2.9 | cut:exit | 0.397 | flight | trunk | 0.621 | pelvis height: pose and hold-the-centre term (one step apart) | -0.43 / -0.02 / +1.47 / +2.05 / -0.00 / -1.16 | none | 1.5e-12 |
+| 135@6 | 5.067 | 2 | v | 1.93 | cut:exit | 0.445 | flight | trunk | 0.373 | pelvis height: running bounce | -0.22 / -0.21 / +1.61 / -0.38 / +0.00 / +0.12 | none | 2.0e-12 |
+| 135@6 | 5.233 | 15 | v | 6.82 | run | 0.686 | single | trunk | 0.42 | pelvis height: pelvis spring lag | -0.04 / +4.31 / +1.50 / +0.07 / -0.00 / -0.02 | lift, reach-limit | 2.5e-12 |
+| 135@6 | 5.558 | 11 | v | 2.98 | run | 0.157 | single | trunk | 0.355 | pelvis height: running bounce | +0.00 / +0.06 / +1.83 / -0.07 / +0.00 / +0.16 | reach-limit | 5.4e-12 |
+| 150@6 | 2.567 | 13 | v | 3.01 | run | 0.657 | single | trunk | 0.355 | pelvis height: running bounce | -0.00 / -0.00 / +1.94 / -0.08 / -0.00 / +0.15 | reach-limit | 2.8e-12 |
+| 150@6 | 2.892 | 13 | v | 3.03 | run | 0.139 | single | trunk | 0.372 | pelvis height: running bounce | +0.01 / -0.01 / +2.02 / -0.01 / +0.00 / +0.02 | reach-limit | 1.6e-12 |
+| 150@6 | 3.117 | 1 | v | 2.06 | cut:brake | 0.47 | flight | trunk | 0.755 | pelvis height: pelvis spring lag | -0.23 / +1.61 / -0.67 / +1.45 / +0.00 / -1.11 | touchdown | 6.8e-13 |
+| 150@6 | 3.167 | 10 | v | 3.67 | cut:brake | 0.541 | single | trunk | 0.459 | pelvis height: pelvis spring lag | +0.00 / +1.76 / +0.71 / +0.71 / -0.00 / -0.52 | none | 1.5e-12 |
+| 150@6 | 3.275 | 5 | v | 20.45 | cut:brake | 0.692 | single | trunk | 0.456 | pelvis height: planned height (base) | +17.33 / +0.71 / +1.61 / +2.70 / -0.00 / -2.90 | none | 1.2e-13 |
+| 150@6 | 3.317 | 2 | h | 3.1 | cut:pen | 0.704 | single | trunk | 0.677 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 2.8e-13 |
+| 150@6 | 3.4 | 6 | v | 3.7 | cut:pen | 0.704 | single | trunk | 0.445 | pelvis height: planned height (base: the turn script's crouch) | +3.36 / +0.00 / -0.60 / +0.28 / -0.00 / -0.34 | reach-limit | 3.2e-12 |
+| 150@6 | 3.717 | 1 | v | 1.91 | cut:plant | 0.704 | double | trunk | 0.434 | pelvis height: planned height (base: the turn script's crouch) | +0.93 / -0.00 / -0.00 / +0.14 / +0.00 / -0.15 | reach-limit | 8.0e-13 |
+| 150@6 | 3.808 | 6 | v | 2.03 | cut:plant | 0.704 | double | trunk | 0.345 | pelvis height: planned height (base: the turn script's crouch) | +1.00 / +0.00 / -0.00 / +0.27 / -0.00 / -0.23 | reach-limit | 2.4e-12 |
+| 150@6 | 3.975 | 15 | h | 2.58 | cut:plant | 0.704 | single | trunk | 0.542 | planned path (C.pos) |  | lift, reach-limit | 3.1e-12 |
+| 150@6 | 4.008 | 1 | v | 1.97 | cut:plant | 0.704 | single | trunk | 1.05 | pelvis height: pose and hold-the-centre term (one step apart) | +0.31 / -0.00 / -0.00 / +2.00 / +0.00 / -1.34 | reach-limit | 3.1e-12 |
+| 150@6 | 4.142 | 1 | h | 2.15 | cut:exit | 0.649 | single | trunk | 0.927 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 1.5e-12 |
+| 150@6 | 4.65 | 2 | v | 2.23 | cut:exit | 0.386 | flight | shank L | 0.225 | swing path (foot planner) | -0.57 / -0.05 / +1.42 / -0.06 / +0.00 / +0.49 | none | 2.6e-12 |
+| 150@6 | 4.683 | 3 | v | 2.5 | cut:exit | 0.434 | flight | trunk | 0.548 | pelvis height: running bounce | -1.20 / +0.65 / +1.46 / +1.10 / -0.00 / -0.50 | none | 2.2e-12 |
+| 150@6 | 4.775 | 1 | h | 1.94 | run | 0.566 | single | thigh L | 0.396 | swing path (foot planner) |  | reach-limit | 1.8e-13 |
+| 150@6 | 4.867 | 17 | v | 7.95 | run | 0.699 | single | trunk | 0.42 | pelvis height: pelvis spring lag | -0.02 / +5.83 / +1.18 / -0.19 / -0.00 / +0.16 | lift, reach-limit | 3.3e-12 |
+| 150@6 | 5.183 | 11 | v | 2.96 | run | 0.157 | single | trunk | 0.359 | pelvis height: running bounce | +0.00 / +0.08 / +1.80 / -0.06 / +0.00 / +0.14 | reach-limit | 3.3e-12 |
+| 180@6 | 2.567 | 13 | v | 3.01 | run | 0.657 | single | trunk | 0.355 | pelvis height: running bounce | -0.00 / -0.00 / +1.94 / -0.08 / -0.00 / +0.15 | reach-limit | 2.8e-12 |
+| 180@6 | 2.892 | 13 | v | 3.03 | run | 0.139 | single | trunk | 0.372 | pelvis height: running bounce | +0.01 / -0.01 / +2.02 / -0.01 / +0.00 / +0.02 | reach-limit | 3.2e-12 |
+| 180@6 | 3.117 | 1 | v | 2.09 | cut:brake | 0.47 | flight | trunk | 0.744 | pelvis height: pelvis spring lag | -0.24 / +1.66 / -0.67 / +1.45 / +0.00 / -1.11 | touchdown | 3.6e-13 |
+| 180@6 | 3.167 | 16 | v | 3.74 | cut:brake | 0.541 | single | trunk | 0.458 | pelvis height: pelvis spring lag | +0.00 / +1.84 / +0.71 / +0.71 / -0.00 / -0.52 | none | 3.0e-12 |
+| 180@6 | 3.342 | 5 | v | 17.88 | cut:brake | 0.783 | single | trunk | 0.419 | pelvis height: planned height (base) | +17.84 / -1.27 / -0.09 / +1.51 / -0.00 / -1.12 | reach-limit | 2.7e-12 |
+| 180@6 | 3.375 | 2 | h | 2.64 | cut:pre | 0.794 | single | trunk | 1.006 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 6.6e-14 |
+| 180@6 | 3.575 | 2 | v | 2.29 | cut:pen | 0.794 | single | thigh R | 0.307 | swing path (foot planner) | +0.72 / -0.00 / +0.00 / +0.01 / -0.00 / +0.56 | none | 1.1e-12 |
+| 180@6 | 3.608 | 2 | v | 2.06 | cut:pen | 0.794 | single | thigh R | 1.015 | swing path (foot planner) | +0.83 / +0.00 / -0.00 / -1.41 / +0.00 / +1.63 | none | 1.6e-12 |
+| 180@6 | 3.992 | 4 | v | 2.04 | cut:plant | 0.794 | double | trunk | 0.458 | pelvis height: planned height (base: the turn script's crouch) | +1.07 / -0.00 / -0.00 / +0.22 / -0.00 / -0.25 | reach-limit | 1.8e-12 |
+| 180@6 | 4.108 | 10 | h | 2.82 | cut:plant | 0.794 | double | trunk | 0.472 | planned path (C.pos) |  | reach-limit | 3.0e-12 |
+| 180@6 | 4.175 | 5 | v | 2.14 | cut:plant | 0.794 | single | trunk | 0.608 | pelvis height: planned height (base: the turn script's crouch) | +1.04 / -0.00 / -0.00 / +0.40 / +0.00 / -0.30 | lift, reach-limit | 2.8e-12 |
+| 180@6 | 4.217 | 4 | v | 2.16 | cut:plant | 0.794 | single | thigh R | 0.505 | IK at the reach limit (drawn ankle pulled off the plant) | +0.84 / +0.00 / +0.00 / -0.07 / -0.00 / +0.39 | reach-limit | 2.0e-12 |
+| 180@6 | 4.275 | 2 | v | 1.93 | cut:plant | 0.794 | single | trunk | 1.342 | pelvis height: pose and hold-the-centre term (one step apart) | +0.47 / +0.00 / +0.00 / +2.25 / -0.00 / -1.78 | reach-limit | 8.0e-13 |
+| 180@6 | 4.342 | 3 | h | 4.29 | cut:plant | 0.794 | single | trunk | 0.37 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 6.1e-13 |
+| 180@6 | 4.367 | 2 | h | 3.8 | cut:exit | 0.032 | single | trunk | 0.532 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 8.8e-13 |
+| 180@6 | 4.442 | 1 | h | 2.08 | cut:exit | 0.148 | single | trunk | 0.734 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 1.8e-12 |
+| 180@6 | 4.692 | 1 | h | 2.63 | cut:exit | 0.516 | flight | trunk | 0.466 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 3.1e-13 |
+| 180@6 | 4.708 | 1 | h | 1.98 | cut:exit | 0.54 | flight | trunk | 0.995 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 6.0e-13 |
+| 180@6 | 4.917 | 2 | h | 2.28 | cut:exit | 0.842 | flight | trunk | 0.595 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit | 1.1e-12 |
+| 180@6 | 5.042 | 2 | v | 3.95 | cut:exit | 0.023 | single | trunk | 0.656 | pelvis height: pelvis spring lag | -159.57 / +160.74 / +1.11 / +0.79 / -0.00 / -0.12 | reach-limit | 1.3e-12 |
+| 180@6 | 5.075 | 2 | h | 2.6 | run | 0.071 | single | thigh L | 0.399 | IK at the reach limit (drawn ankle pulled off the plant) |  | reach-limit | 7.0e-14 |
+| 180@6 | 5.158 | 19 | v | 9.3 | run | 0.191 | single | trunk | 0.392 | pelvis height: pelvis spring lag | -0.08 / +8.97 / -0.49 / -0.30 / -0.00 / +0.20 | lift, reach-limit | 1.8e-12 |
+| 180@6 | 5.317 | 1 | v | 2.42 | run | 0.419 | flight | trunk | 0.554 | pelvis height: running bounce | +0.00 / -1.08 / +2.30 / +1.05 / +0.00 / -0.84 | none | 2.3e-12 |
+| 180@6 | 5.483 | 11 | v | 2.95 | run | 0.66 | single | trunk | 0.367 | pelvis height: running bounce | +0.00 / +0.13 / +1.77 / -0.05 / +0.00 / +0.11 | reach-limit | 4.9e-12 |
+| rec:sharp-turns-arc | 0.85 | 1 | h | 1.9 | run | 0 | single | trunk | 0.432 | planned path (C.pos) |  | lift, reach-limit | 6.3e-14 |
+| rec:sharp-turns-arc | 0.875 | 2 | v | 2.21 | run | 0.678 | flight | trunk | 0.547 | pelvis height: running bounce | -0.02 / +0.02 / +1.27 / +0.44 / +0.00 / -0.50 | lift, reach-limit | 4.3e-14 |
+| rec:sharp-turns-arc | 1.508 | 10 | v | 3.4 | run | 0.395 | flight | trunk | 0.499 | pelvis height: pose and hold-the-centre term (one step apart) | -0.00 / +0.00 / +1.38 / +1.58 / -0.00 / -0.56 | lift | 6.5e-13 |
+| rec:sharp-turns-arc | 1.767 | 12 | v | 3.1 | run | 0.826 | flight | trunk | 0.331 | pelvis height: running bounce | +0.03 / -0.04 / +1.48 / -0.19 / -0.00 / +0.82 | lift | 6.0e-13 |
+| rec:sharp-turns-arc | 1.967 | 13 | v | 3.07 | run | 0.154 | single | trunk | 0.339 | pelvis height: running bounce | +0.01 / +0.01 / +1.99 / -0.16 / -0.00 / +0.23 | reach-limit | 7.5e-13 |
+| rec:sharp-turns-arc | 2.283 | 12 | v | 4.83 | run | 0.632 | single | trunk | 0.397 | pelvis height: pelvis spring lag | -29.84 / +31.85 / +1.67 / +0.27 / +0.00 / -0.12 | reach-limit | 9.5e-13 |
+| rec:sharp-turns-arc | 2.667 | 23 | v | 3.5 | run | 0.151 | single | trunk | 0.304 | pelvis height: pelvis spring lag | -16.55 / +18.20 / +1.02 / -0.67 / -0.00 / +0.49 | reach-limit | 1.2e-12 |
+| rec:sharp-turns-arc | 2.875 | 4 | v | 3.36 | run | 0.42 | flight | trunk | 0.566 | pelvis height: running bounce | -0.55 / +1.08 / +1.75 / +1.26 / +0.00 / -1.17 | reach-limit, touchdown | 5.7e-13 |
+| rec:sharp-turns-arc | 2.95 | 3 | v | 2.57 | run | 0.514 | single | trunk | 0.385 | pelvis height: pelvis spring lag | -9.98 / +11.36 / +0.07 / +0.08 / -0.00 / +0.05 | reach-limit | 4.5e-13 |
+| rec:sharp-turns-arc | 2.992 | 2 | v | 1.93 | run | 0.567 | single | trunk | 0.716 | pelvis height: pelvis spring lag | -16.46 / +16.70 / +0.69 / +0.71 / +0.00 / -0.71 | none | 4.0e-13 |
+| rec:sharp-turns-arc | 3.075 | 3 | v | 4.26 | run | 0.67 | single | trunk | 0.504 | pelvis height: running bounce | +0.03 / -0.07 / +2.58 / +1.62 / -0.00 / -0.89 | touchdown | 4.9e-13 |
+| rec:sharp-turns-arc | 3.183 | 2 | h | 3.81 | run | 0.803 | double | shank L | 0.709 | foot lift (this leg) |  | catch:past-lift-point, reach-limit | 2.1e-13 |
+| rec:sharp-turns-arc | 3.225 | 7 | h | 11.89 | run | 0.852 | flight | trunk | 0.9 | pelvis placement (comOff: the drawn centre put back on the plan) |  | catch:overstretch, catch:past-lift-point, reach-limit | 7.5e-13 |
+| rec:sharp-turns-arc | 3.267 | 2 | h | 3.32 | run | 0.901 | flight | thigh L | 0.512 | swing path (foot planner) |  | none | 3.0e-13 |
+| rec:sharp-turns-arc | 3.333 | 4 | v | 3.62 | run | 0.977 | flight | thigh R | 0.326 | swing path (foot planner) | +0.77 / -1.19 / +1.42 / +0.35 / +0.00 / +1.26 | reach-limit, touchdown | 1.2e-12 |
+| rec:sharp-turns-arc | 3.483 | 4 | v | 4.21 | run | 0.144 | single | trunk | 0.362 | pelvis height: leg-reach cap | -0.44 / +0.75 / +0.36 / -0.06 / +2.28 / +0.32 | reach-limit | 4.6e-13 |
+| rec:sharp-turns-arc | 3.567 | 10 | v | 4.19 | run | 0.236 | double | trunk | 0.437 | pelvis height: leg-reach cap | -0.27 / -0.26 / -0.73 / +0.31 / +4.54 / -0.39 | catch:past-lift-point, reach-limit | 1.4e-12 |
+| rec:sharp-turns-arc | 3.633 | 1 | h | 3.16 | run | 0.313 | single | trunk | 0.524 | pelvis placement (comOff: the drawn centre put back on the plan) |  | catch:past-lift-point | 2.6e-13 |
+| rec:sharp-turns-arc | 3.658 | 2 | h | 2.88 | run | 0.344 | single | trunk | 0.857 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 4.5e-13 |
+| rec:sharp-turns-arc | 3.7 | 4 | v | 11.6 | run | 0.397 | single | trunk | 0.418 | pelvis height: leg-reach cap | -0.10 / -0.09 / +1.20 / +1.21 / +9.09 / -0.70 | reach-limit | 2.5e-13 |
+| rec:sharp-turns-arc | 3.75 | 5 | v | 3.96 | run | 0.463 | flight | trunk | 0.514 | pelvis height: running bounce | -0.06 / +0.01 / +1.76 / +1.62 / +0.63 / -1.01 | lift, reach-limit, touchdown | 7.4e-13 |
+| rec:sharp-turns-arc | 3.892 | 6 | v | 3.61 | run | 0.671 | single | trunk | 0.429 | pelvis height: running bounce | +0.24 / -0.32 / +2.65 / +0.29 / +0.00 / -0.26 | none | 2.1e-12 |
+| rec:sharp-turns-arc | 3.983 | 2 | v | 2.56 | run | 0.801 | single | trunk | 0.386 | pelvis height: running bounce | -0.28 / +0.19 / +1.52 / -0.18 / +0.00 / +0.31 | none | 1.1e-12 |
+| rec:sharp-turns-arc | 4.267 | 14 | v | 4.59 | run | 0.172 | single | trunk | 0.311 | pelvis height: pelvis spring lag | -13.76 / +16.50 / +1.21 / -1.16 / -0.00 / +0.80 | none | 1.0e-12 |
+| rec:sharp-turns-arc | 4.6 | 12 | v | 2.44 | run | 0.606 | single | trunk | 0.463 | pelvis height: running bounce | -0.01 / -0.09 / +1.46 / +0.31 / +0.00 / -0.21 | reach-limit | 7.9e-13 |
+| rec:sharp-turns-arc | 4.842 | 3 | v | 2.88 | run | 0.943 | flight | trunk | 0.344 | pelvis height: running bounce | -0.07 / -0.04 / +1.97 / +0.04 / -0.00 / -0.02 | none | 2.4e-13 |
+| rec:sharp-turns-arc | 5.025 | 15 | v | 3.92 | cut:brake | 0.189 | single | trunk | 0.244 | pelvis height: pelvis spring lag | -4.84 / +6.66 / +1.06 / -1.14 / -0.00 / +1.18 | none | 7.5e-13 |
+| rec:sharp-turns-arc | 5.225 | 5 | v | 15.75 | cut:brake | 0.444 | flight | trunk | 0.404 | pelvis height: planned height (base) | +18.16 / -1.00 / -2.60 / +0.91 / +0.00 / -0.72 | touchdown | 2.8e-13 |
+| rec:sharp-turns-arc | 5.258 | 1 | h | 2.79 | cut:pre | 0.454 | single | trunk | 0.888 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 3.6e-14 |
+| rec:sharp-turns-arc | 5.275 | 3 | v | 3.32 | cut:pre | 0.454 | single | trunk | 0.458 | pelvis height: pose and hold-the-centre term (one step apart) | +0.80 / +0.01 / +0.70 / +1.38 / -0.00 / -0.57 | none | 9.6e-13 |
+| rec:sharp-turns-arc | 5.783 | 7 | h | 3.65 | cut:plant | 0.454 | single | trunk | 0.382 | planned path (C.pos) |  | lift, reach-limit | 6.0e-13 |
+| rec:sharp-turns-arc | 5.883 | 3 | h | 2.86 | cut:plant | 0.454 | single | trunk | 0.53 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 3.9e-13 |
+| rec:sharp-turns-arc | 5.908 | 2 | h | 2.45 | cut:exit | 0.035 | single | trunk | 0.35 | trunk pose on the pelvis (lean, twist and spine springs) |  | lift, reach-limit, touchdown | 3.3e-13 |
+| rec:sharp-turns-arc | 6.375 | 3 | v | 2.38 | cut:exit | 0.847 | flight | thigh R | 0.296 | swing path (foot planner) | -0.10 / -0.00 / +1.15 / -0.63 / +0.00 / +0.97 | lift, reach-limit | 9.3e-13 |
+| rec:sharp-turns-arc | 6.408 | 2 | v | 2.16 | cut:exit | 0.902 | flight | trunk | 0.831 | pelvis height: pose and hold-the-centre term (one step apart) | -0.09 / +0.00 / +0.89 / +1.67 / +0.00 / -1.30 | none | 1.3e-12 |
+| rec:sharp-turns-arc | 6.517 | 2 | v | 2.75 | cut:exit | 0.08 | single | thigh R | 0.315 | swing path (foot planner) | +0.77 / +0.05 / +0.96 / -0.27 / -0.00 / +0.24 | reach-limit | 8.2e-13 |
+| rec:sharp-turns-arc | 6.567 | 5 | v | 21.79 | cut:exit | 0.155 | single | trunk | 0.408 | pelvis height: planned height (base: the turn script's crouch) | +13.87 / +1.74 / +3.76 / +2.37 / -0.00 / -0.94 | reach-limit | 3.5e-13 |
+| rec:sharp-turns-arc | 6.758 | 5 | v | 19.0 | cut:brake | 0.418 | flight | trunk | 0.441 | pelvis height: planned height (base) | +17.20 / +4.34 / -3.61 / +2.95 / -0.00 / -2.87 | touchdown | 2.6e-13 |
+| rec:sharp-turns-arc | 6.792 | 1 | h | 2.09 | cut:pre | 0.429 | single | trunk | 0.909 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 5.2e-14 |
+| rec:sharp-turns-arc | 6.817 | 8 | v | 4.5 | cut:pre | 0.429 | single | trunk | 0.478 | pelvis height: running bounce | +0.97 / +0.09 / +1.82 / +1.37 / -0.00 / -0.75 | none | 2.1e-12 |
+| rec:sharp-turns-arc | 7.308 | 10 | v | 2.54 | cut:plant | 0.429 | double | trunk | 0.548 | pelvis height: pose and hold-the-centre term (one step apart) | +1.07 / +0.00 / +0.00 / +1.76 / +0.00 / -1.29 | lift | 8.2e-13 |
+| rec:sharp-turns-arc | 7.417 | 3 | h | 2.16 | cut:plant | 0.429 | single | trunk | 0.481 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 3.7e-13 |
+| rec:sharp-turns-arc | 7.5 | 1 | h | 1.97 | cut:plant | 0.429 | single | trunk | 0.474 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 2.0e-13 |
+| rec:sharp-turns-arc | 8.042 | 5 | v | 2.55 | cut:exit | 0.907 | flight | trunk | 0.539 | pelvis height: running bounce | -0.24 / -0.00 / +1.40 / +1.07 / +0.00 / -0.68 | none | 1.2e-12 |
+| rec:sharp-turns-arc | 8.2 | 9 | v | 3.92 | cut:exit | 0.166 | single | trunk | 0.384 | pelvis height: pelvis spring lag | -28.01 / +29.39 / +1.57 / +0.13 / -0.00 / -0.17 | reach-limit | 8.8e-13 |
+| rec:sharp-turns-arc | 8.3 | 3 | v | 3.22 | run | 0.326 | flight | trunk | 0.628 | pelvis height: pelvis spring lag | -10.59 / +11.92 / +0.51 / +0.83 / -0.00 / -0.46 | none | 6.4e-13 |
+| rec:sharp-turns-arc | 8.442 | 5 | v | 19.15 | cut:brake | 0.531 | single | trunk | 0.441 | pelvis height: planned height (base) | +16.27 / +0.82 / +1.08 / +2.41 / -0.00 / -2.44 | touchdown | 4.0e-13 |
+| rec:sharp-turns-arc | 8.5 | 3 | v | 3.6 | cut:pre | 0.542 | single | trunk | 0.311 | pelvis height: running bounce | +0.86 / -0.30 / +1.56 / -0.01 / -0.00 / +0.49 | none | 5.1e-13 |
+| rec:sharp-turns-arc | 8.633 | 2 | v | 2.23 | cut:pre | 0.542 | flight | trunk | 0.988 | pelvis height: pose and hold-the-centre term (one step apart) | -0.03 / +0.00 / +0.04 / +3.08 / +0.00 / -1.86 | lift | 2.7e-13 |
+| rec:sharp-turns-arc | 8.958 | 1 | h | 1.95 | cut:plant | 0.542 | double | trunk | 0.454 | planned path (C.pos) |  | reach-limit | 2.0e-13 |
+| rec:sharp-turns-arc | 9.0 | 10 | v | 2.32 | cut:plant | 0.542 | double | trunk | 0.4 | pelvis height: planned height (base: the turn script's crouch) | +1.28 / +0.00 / +0.00 / +0.25 / +0.00 / -0.21 | reach-limit | 3.3e-13 |
+| rec:sharp-turns-arc | 9.1 | 2 | v | 2.04 | cut:plant | 0.542 | single | trunk | 0.316 | pelvis height: planned height (base: the turn script's crouch) | +0.93 / -0.00 / +0.00 / -0.26 / +0.00 / +0.36 | lift, reach-limit | 3.0e-13 |
+| rec:sharp-turns-arc | 9.192 | 2 | h | 2.48 | cut:plant | 0.542 | single | trunk | 0.358 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 1.5e-13 |
+| rec:sharp-turns-arc | 9.708 | 2 | v | 2.01 | cut:exit | 0.854 | flight | thigh R | 0.342 | swing path (foot planner) | -0.20 / +0.00 / +1.20 / -0.36 / +0.00 / +0.38 | none | 3.3e-13 |
+| rec:sharp-turns-arc | 9.742 | 3 | v | 2.52 | cut:exit | 0.909 | flight | trunk | 0.624 | pelvis height: running bounce | -0.18 / -0.00 / +1.34 / +1.33 / -0.00 / -0.96 | none | 3.9e-13 |
+| rec:sharp-turns-arc | 9.9 | 8 | v | 4.18 | cut:exit | 0.17 | single | trunk | 0.379 | pelvis height: pelvis spring lag | -19.61 / +21.12 / +1.68 / +0.10 / -0.00 / -0.12 | reach-limit | 3.6e-13 |
+| rec:sharp-turns-arc | 10.067 | 2 | v | 2.32 | run | 0.438 | flight | trunk | 0.657 | pelvis height: pelvis spring lag | -5.83 / +6.29 / +0.82 / +1.11 / +0.00 / -1.07 | none | 6.8e-13 |
+| rec:sharp-turns-arc | 10.267 | 16 | v | 3.24 | cut:brake | 0.723 | single | trunk | 0.463 | pelvis height: pelvis spring lag | -8.02 / +9.64 / +0.43 / +0.11 / -0.00 / +0.07 | none | 7.1e-13 |
+| rec:sharp-turns-arc | 10.5 | 12 | v | 2.08 | cut:brake | 0.038 | single | trunk | 0.439 | pelvis height: running bounce | -0.01 / -0.11 / +1.13 / +0.37 / -0.00 / -0.30 | none | 1.4e-12 |
+| rec:sharp-turns-arc | 10.825 | 5 | v | 18.68 | cut:brake | 0.447 | flight | trunk | 0.39 | pelvis height: planned height (base) | +18.49 / +0.48 / -0.27 / -0.99 / +0.00 / -0.03 | catch:overstretch, touchdown | 3.9e-13 |
+| rec:sharp-turns-arc | 10.858 | 1 | h | 2.71 | cut:pre | 0.457 | single | trunk | 0.884 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 8.9e-14 |
+| rec:sharp-turns-arc | 10.883 | 2 | v | 2.91 | cut:pre | 0.457 | single | trunk | 0.329 | pelvis height: planned height (base: the turn script's crouch) | +1.00 / +0.02 / +0.43 / +0.26 / +0.00 / +0.21 | none | 6.0e-13 |
+| rec:sharp-turns-arc | 11.192 | 5 | v | 3.92 | cut:pen | 0.457 | single | trunk | 0.481 | pelvis height: leg-reach cap | -0.14 / +0.00 / -0.00 / +0.82 / +2.91 / -0.67 | reach-limit | 7.7e-13 |
+| rec:sharp-turns-arc | 11.517 | 16 | v | 2.3 | cut:plant | 0.457 | single | trunk | 0.663 | pelvis height: planned height (base: the turn script's crouch) | +0.96 / -0.00 / +0.00 / -0.34 / +0.49 / +0.18 | lift, reach-limit | 1.0e-12 |
+| rec:sharp-turns-arc | 11.542 | 3 | h | 2.46 | cut:plant | 0.457 | single | trunk | 0.416 | pelvis placement (comOff: the drawn centre put back on the plan) |  | reach-limit | 2.2e-13 |
+| rec:sharp-turns-arc | 11.608 | 6 | v | 26.2 | cut:plant | 0.457 | single | trunk | 0.461 | pelvis height: leg-reach cap | +0.39 / -0.00 / +0.00 / +4.41 / +24.48 / -4.08 | reach-limit | 2.6e-13 |
+| rec:sharp-turns-arc | 11.642 | 2 | h | 2.42 | cut:plant | 0.457 | single | trunk | 0.389 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 1.6e-13 |
+| rec:sharp-turns-arc | 11.8 | 3 | v | 21.99 | cut:exit | 0.241 | single | trunk | 0.415 | pelvis height: planned height (base: the turn script's crouch) | +19.48 / +0.00 / +0.98 / +1.87 / +0.00 / -1.35 | reach-limit | 1.1e-13 |
+| rec:sharp-turns-arc | 11.842 | 3 | v | 13.14 | cut:exit | 0.297 | single | trunk | 0.397 | pelvis height: planned height (base: the turn script's crouch) | +10.53 / -0.00 / +0.47 / +1.69 / +0.00 / -0.56 | lift, reach-limit | 9.3e-14 |
+| rec:sharp-turns-arc | 12.067 | 4 | v | 16.4 | cut:exit | 0.586 | flight | trunk | 0.403 | pelvis height: planned height (base: the turn script's crouch) | +14.46 / -0.00 / +0.61 / +0.62 / -0.00 / -0.30 | none | 2.4e-13 |
+| rec:sharp-turns-arc | 12.25 | 7 | v | 2.24 | cut:exit | 0.832 | single | trunk | 0.256 | pelvis height: running bounce | -0.33 / -0.01 / +1.48 / -0.32 / +0.00 / +0.41 | lift, reach-limit | 9.2e-13 |
+| rec:sharp-turns-arc | 12.375 | 2 | h | 2.79 | run | 0.016 | flight | thigh L | 0.55 | foot plant (this leg) |  | reach-limit, touchdown | 7.3e-14 |
+| rec:sharp-turns-arc | 12.5 | 18 | v | 5.48 | run | 0.18 | single | trunk | 0.427 | pelvis height: pelvis spring lag | +0.56 / +2.41 / +1.54 / +0.35 / +0.00 / -0.39 | reach-limit | 6.0e-13 |
+| rec:sharp-turns-arc | 12.817 | 10 | v | 3.28 | run | 0.627 | single | trunk | 0.372 | pelvis height: running bounce | -0.04 / -0.03 / +2.27 / +0.07 / -0.00 / +0.00 | reach-limit | 5.3e-13 |
+| rec:sharp-turns-arc | 12.858 | 2 | v | 2.03 | run | 0.69 | single | trunk | 0.324 | pelvis height: running bounce | -0.06 / +0.03 / +1.13 / -0.30 / +0.00 / +0.23 | reach-limit | 9.7e-13 |
+| rec:sharp-turns-arc | 13.017 | 4 | v | 2.93 | run | 0.944 | flight | thigh L | 0.302 | swing path (foot planner) | -0.04 / +0.00 / +2.11 / -0.83 / +0.00 / +0.68 | none | 9.7e-13 |
+| rec:sharp-turns-arc | 13.183 | 9 | v | 3.06 | run | 0.216 | single | trunk | 0.383 | pelvis height: running bounce | -0.20 / +0.18 / +2.11 / -0.33 / -0.00 / +0.29 | none | 8.8e-13 |
+| rec:sharp-turns-arc | 13.233 | 3 | v | 2.28 | run | 0.296 | flight | trunk | 0.377 | pelvis height: running bounce | -0.56 / +0.45 / +1.19 / -0.24 / -0.00 / +0.44 | lift | 7.5e-13 |
+| rec:sharp-turns-arc | 13.492 | 14 | v | 3.54 | run | 0.672 | single | trunk | 0.337 | pelvis height: running bounce | +0.07 / +0.81 / +1.41 / -0.23 / +0.00 / +0.48 | reach-limit | 9.5e-13 |
+| rec:sharp-turns-arc | 13.742 | 15 | v | 3.92 | run | 0.016 | single | trunk | 0.449 | pelvis height: pelvis spring lag | -10.95 / +13.05 / +0.78 / +0.63 / +0.00 / -0.59 | reach-limit | 1.6e-12 |
+| rec:sharp-turns-arc | 14.058 | 3 | v | 3.96 | run | 0.445 | flight | trunk | 0.722 | pelvis height: pose and hold-the-centre term (one step apart) | -0.34 / +0.41 / +2.71 / +2.75 / -0.00 / -2.57 | none | 5.9e-13 |
+| rec:sharp-turns-arc | 14.158 | 2 | v | 2.1 | run | 0.582 | single | shank L | 0.374 | swing path (foot planner) | -10.96 / +10.74 / +1.03 / -0.45 / +0.00 / +0.74 | none | 1.0e-12 |
+| rec:sharp-turns-arc | 14.267 | 8 | v | 3.6 | run | 0.728 | single | trunk | 0.584 | pelvis height: pelvis spring lag | -5.74 / +7.25 / +1.14 / +1.02 / +0.00 / -1.06 | reach-limit | 1.1e-12 |
+| rec:sharp-turns-arc | 14.433 | 18 | h | 13.87 | run | 0.953 | flight | trunk | 0.502 | pelvis placement (comOff: the drawn centre put back on the plan) |  | catch:past-lift-point, lift | 1.4e-12 |
+| rec:sharp-turns-arc | 14.65 | 14 | v | 3.24 | run | 0.246 | single | trunk | 0.45 | pelvis height: running bounce | +0.28 / +0.17 / +1.60 / +0.41 / -0.00 / -0.22 | reach-limit | 1.3e-12 |
+| rec:sharp-turns-arc | 14.95 | 10 | v | 2.67 | run | 0.663 | single | trunk | 0.356 | pelvis height: running bounce | +0.14 / -0.46 / +1.91 / -0.04 / -0.00 / +0.12 | reach-limit | 2.6e-12 |
+| rec:sharp-turns-arc | 15.3 | 15 | v | 2.96 | run | 0.151 | single | trunk | 0.376 | pelvis height: running bounce | +0.29 / -0.20 / +1.84 / +0.06 / -0.00 / -0.02 | reach-limit | 3.6e-12 |
+| rec:sharp-turns-arc | 15.592 | 1 | v | 1.92 | run | 0.564 | single | trunk | 0.582 | pelvis height: running bounce | +0.07 / -0.08 / +0.80 / +0.63 / -0.00 / -0.49 | none | 2.1e-12 |
+| rec:sharp-turns-arc | 15.667 | 10 | v | 2.84 | run | 0.671 | single | trunk | 0.305 | pelvis height: running bounce | +0.01 / -0.05 / +1.85 / -0.42 / -0.00 / +0.46 | reach-limit | 1.5e-12 |
+| rec:sharp-turns-arc | 15.7 | 1 | v | 1.97 | run | 0.718 | single | trunk | 0.37 | pelvis height: running bounce | -0.03 / -0.03 / +1.07 / -0.30 / +0.00 / +0.26 | reach-limit | 2.4e-12 |
+| rec:sharp-turns-arc | 15.883 | 1 | v | 2.19 | run | 0.982 | flight | trunk | 0.706 | pelvis height: pose and hold-the-centre term (one step apart) | -0.30 / +0.36 / +0.76 / +1.50 / -0.00 / -1.14 | reach-limit, touchdown | 1.6e-12 |
+| rec:sharp-turns-arc | 15.933 | 1 | v | 1.92 | run | 0.054 | single | trunk | 0.651 | pelvis height: pose and hold-the-centre term (one step apart) | -0.05 / +0.01 / +0.61 / +1.14 / +0.00 / -0.78 | none | 3.1e-13 |
+| rec:sharp-turns-arc | 15.983 | 12 | v | 2.86 | run | 0.127 | single | trunk | 0.379 | pelvis height: running bounce | +0.19 / -0.27 / +1.93 / +0.12 / +0.00 / -0.10 | reach-limit | 2.3e-12 |
+| rec:sharp-turns-arc | 16.4 | 19 | v | 5.25 | run | 0.719 | single | trunk | 0.419 | pelvis height: pelvis spring lag | -12.36 / +14.76 / +1.48 / +0.38 / +0.00 / -0.01 | reach-limit | 1.7e-12 |
+| rec:sharp-turns-arc | 16.7 | 12 | v | 2.69 | run | 0.133 | single | trunk | 0.378 | pelvis height: running bounce | +0.36 / -0.48 / +1.76 / +0.12 / +0.00 / -0.08 | reach-limit | 2.3e-12 |
+| rec:sharp-turns-arc | 16.95 | 2 | v | 2.72 | run | 0.477 | flight | trunk | 0.494 | pelvis height: planned height (base) | +8.60 / -8.52 / +1.10 / +1.03 / +0.00 / -0.50 | reach-limit, touchdown | 1.3e-12 |
+| rec:sharp-turns-arc | 17.0 | 15 | v | 3.76 | run | 0.544 | single | trunk | 0.496 | pelvis height: pelvis spring lag | -3.73 / +5.89 / +0.26 / +1.05 / +0.00 / -0.71 | reach-limit, touchdown | 1.9e-12 |
+| rec:sharp-turns-arc | 17.433 | 11 | v | 2.71 | run | 0.141 | single | trunk | 0.377 | pelvis height: running bounce | +0.23 / -0.52 / +1.93 / +0.17 / -0.00 / -0.10 | reach-limit | 1.2e-12 |
+| rec:sharp-turns-arc | 17.675 | 3 | v | 3.4 | run | 0.483 | flight | trunk | 0.512 | pelvis height: running bounce | -0.13 / -0.04 / +2.17 / +1.23 / -0.00 / -0.83 | reach-limit, touchdown | 6.0e-13 |
+| rec:sharp-turns-arc | 17.817 | 13 | v | 2.95 | run | 0.683 | single | trunk | 0.331 | pelvis height: running bounce | +0.24 / -0.15 / +1.84 / -0.36 / +0.00 / +0.39 | reach-limit | 2.9e-12 |
+| rec:sharp-turns-arc | 18.142 | 14 | v | 3.29 | run | 0.147 | single | trunk | 0.37 | pelvis height: running bounce | +0.61 / -0.37 / +1.98 / +0.06 / -0.00 / +0.00 | reach-limit | 1.4e-12 |
+| rec:sharp-turns-arc | 18.458 | 16 | v | 5.05 | run | 0.595 | single | trunk | 0.423 | pelvis height: pelvis spring lag | -12.25 / +14.75 / +1.53 / +0.33 / +0.00 / -0.30 | reach-limit | 7.7e-13 |
+| rec:sharp-turns-arc | 18.85 | 15 | v | 3.11 | run | 0.143 | single | trunk | 0.361 | pelvis height: running bounce | -0.02 / +0.19 / +1.86 / +0.03 / -0.00 / +0.05 | reach-limit | 4.0e-13 |
+| rec:sharp-turns-arc | 19.083 | 3 | v | 4.06 | run | 0.479 | flight | trunk | 0.514 | pelvis height: running bounce | -0.82 / +0.63 / +2.88 / +1.39 / -0.00 / -1.02 | reach-limit, touchdown | 2.7e-13 |
+| rec:sharp-turns-arc | 19.2 | 11 | v | 2.73 | run | 0.646 | single | trunk | 0.372 | pelvis height: running bounce | +0.78 / -1.03 / +1.92 / +0.06 / -0.00 / +0.01 | reach-limit | 8.1e-13 |
+| rec:sharp-turns-arc | 19.508 | 15 | v | 5.76 | cut:brake | 0.082 | single | trunk | 0.395 | pelvis height: pelvis spring lag | -18.00 / +21.40 / +1.30 / +0.20 / -0.00 / -0.13 | reach-limit | 1.3e-12 |
+| rec:sharp-turns-arc | 19.667 | 1 | h | 2.1 | run | 0.297 | single | shank R | 0.846 | swing path (foot planner) |  | reach-limit | 2.0e-13 |
+| rec:sharp-turns-arc | 19.708 | 4 | h | 5.7 | run | 0.352 | flight | trunk | 0.626 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit | 2.5e-13 |
+| rec:sharp-turns-arc | 19.725 | 2 | h | 2.82 | run | 0.374 | flight | trunk | 0.858 | pelvis placement (comOff: the drawn centre put back on the plan) |  | none | 4.9e-13 |
+| rec:sharp-turns-arc | 20.433 | 5 | v | 4.18 | run | 0.137 | single | trunk | 0.477 | pelvis height: pelvis spring lag | -11.85 / +14.06 / +0.84 / +0.82 / +0.00 / -0.69 | none | 8.8e-13 |
+| rec:stand-after-running | 9.95 | 1 | v | 2.38 | run | 0 | double | trunk | 0.366 | pelvis height: running bounce | +0.00 / -0.00 / +1.30 / -0.01 / -0.00 / +0.09 | lift, reach-limit | 1.1e-13 |
+| rec:stand-after-running | 10.092 | 1 | v | 1.98 | run | 0.773 | single | trunk | 0.474 | pelvis height: running bounce | +0.03 / -0.04 / +0.99 / +0.26 / +0.00 / -0.26 | none | 3.3e-13 |
+| rec:stand-after-running | 10.642 | 1 | v | 2.0 | run | 0.245 | single | trunk | 0.532 | pelvis height: leg-reach cap | +0.34 / -0.12 / -0.15 / +0.27 / +0.96 / -0.31 | reach-limit | 2.5e-13 |
+| rec:stand-after-running | 10.708 | 15 | v | 8.16 | run | 0.304 | double | trunk | 0.414 | pelvis height: leg-reach cap | -0.15 / +0.43 / -0.28 / +0.57 / +6.90 / -0.33 | catch:past-lift-point, reach-limit, touchdown | 2.3e-13 |
+| rec:stand-after-running | 10.967 | 19 | v | 5.62 | run | 0.537 | double | trunk | 0.441 | pelvis height: leg-reach cap | -0.12 / +0.27 / +0.28 / +0.84 / +3.92 / -0.56 | lift, reach-limit | 2.7e-13 |
+| rec:stand-after-running | 11.458 | 2 | v | 2.28 | run | 0.001 | single | trunk | 0.344 | pelvis height: leg-reach cap | -0.59 / +0.73 / +0.24 / -0.22 / +0.92 / +0.20 | reach-limit, touchdown | 9.9e-14 |
+| rec:stand-after-running | 11.525 | 16 | v | 6.5 | run | 0.066 | double | trunk | 0.407 | pelvis height: leg-reach cap | -0.41 / +0.23 / +0.36 / +0.42 / +5.10 / -0.20 | lift, reach-limit | 1.7e-13 |
+| rec:stand-after-running | 11.992 | 3 | v | 10.75 | run | 0.564 | single | trunk | 0.414 | pelvis height: leg-reach cap | +0.50 / -0.63 / -0.26 / +1.18 / +9.61 / -0.64 | reach-limit | 3.9e-14 |
+| rec:stand-after-running | 12.175 | 10 | v | 3.14 | run | 0.789 | single | trunk | 0.402 | pelvis height: running bounce | +0.30 / -0.47 / +2.17 / +0.01 / +0.00 / +0.14 | none | 5.4e-13 |
+| rec:stand-after-running | 12.342 | 3 | v | 2.67 | run | 0.001 | flight | trunk | 0.514 | pelvis height: running bounce | +0.05 / +0.30 / +1.30 / +0.61 / +0.00 / -0.60 | reach-limit, touchdown | 4.7e-13 |
+| rec:stand-after-running | 12.533 | 7 | v | 2.42 | run | 0.246 | single | trunk | 0.241 | pelvis height: running bounce | -0.24 / +0.28 / +1.26 / -0.71 / +0.00 / +0.83 | none | 3.7e-13 |
+| rec:stand-after-running | 12.583 | 1 | v | 1.91 | run | 0.31 | single | trunk | 0.47 | pelvis height: running bounce | -0.12 / +0.20 / +0.77 / -0.01 / +0.00 / +0.08 | reach-limit | 3.4e-13 |
+| rec:stand-after-running | 12.875 | 5 | v | 2.06 | run | 0.683 | single | trunk | 0.418 | pelvis height: running bounce | +0.41 / -0.65 / +1.25 / +0.14 / +0.00 / -0.09 | none | 7.0e-13 |
+| rec:stand-after-running | 12.933 | 1 | v | 1.98 | run | 0.757 | single | trunk | 0.417 | pelvis height: pelvis spring lag | +0.95 / -1.16 / +1.06 / +0.03 / +0.00 / +0.11 | none | 3.1e-13 |
+| rec:stand-after-running | 13.25 | 4 | v | 2.19 | run | 0.164 | single | trunk | 0.396 | pelvis height: running bounce | +0.32 / -0.58 / +1.41 / -0.00 / -0.00 / +0.05 | reach-limit | 4.7e-13 |
+| rec:stand-after-running | 13.3 | 3 | v | 2.16 | run | 0.229 | single | trunk | 0.317 | pelvis height: running bounce | +0.20 / -0.37 / +1.20 / -0.34 / +0.00 / +0.47 | reach-limit | 1.0e-12 |
+| rec:stand-after-running | 13.5 | 2 | v | 2.54 | run | 0.49 | flight | trunk | 0.357 | pelvis height: running bounce | -0.08 / +0.20 / +0.93 / +0.53 / -0.00 / -0.04 | touchdown | 4.1e-13 |
+| rec:stand-after-running | 13.783 | 1 | v | 1.91 | run | 0.858 | single | thigh R | 0.505 | IK at the reach limit (drawn ankle pulled off the plant) | -0.59 / +1.68 / -0.41 / -0.35 / -0.00 / +0.59 | reach-limit | 1.2e-13 |
+| rec:stand-after-running | 13.833 | 4 | v | 4.17 | run | 0.921 | flight | trunk | 0.725 | pelvis height: pelvis spring lag | -13.31 / +15.80 / -0.78 / +4.29 / +0.00 / -2.84 | catch:overstretch, reach-limit | 3.9e-13 |
+| rec:stand-after-running | 14.017 | 10 | v | 3.29 | cut:brake | 0.153 | single | trunk | 0.422 | pelvis height: pelvis spring lag | -4.43 / +5.50 / +0.94 / +0.39 / -0.00 / -0.10 | reach-limit | 6.3e-13 |
+| rec:stand-after-running | 14.133 | 3 | v | 6.85 | cut:brake | 0.299 | single | trunk | 0.467 | pelvis height: planned height (base) | +3.58 / +3.31 / -1.53 / +1.65 / -0.00 / -1.16 | lift, reach-limit, touchdown | 2.8e-13 |
+| rec:stand-after-running | 14.258 | 6 | v | 4.06 | cut:pen | 0.31 | single | trunk | 0.396 | pelvis height: planned height (base: the turn script's crouch) | +2.07 / +0.00 / +0.64 / +0.46 / +0.00 / -0.12 | none | 3.2e-13 |
+| rec:stand-after-running | 14.383 | 1 | v | 1.91 | cut:plant | 0.31 | double | thigh L | 0.26 | IK at the reach limit (drawn ankle pulled off the plant) | +0.90 / +0.00 / -0.00 / -0.32 / +0.00 / +0.33 | reach-limit | 2.3e-13 |
+| rec:stand-after-running | 14.492 | 11 | h | 2.75 | cut:plant | 0.31 | single | trunk | 0.595 | planned path (C.pos) |  | lift | 3.4e-13 |
+| rec:stand-after-running | 14.525 | 1 | v | 1.93 | cut:plant | 0.31 | single | thigh L | 0.431 | IK at the reach limit (drawn ankle pulled off the plant) | +0.94 / -0.00 / +0.00 / -0.24 / -0.00 / +0.22 | reach-limit | 3.7e-13 |
+| rec:stand-after-running | 14.583 | 3 | h | 4.11 | cut:plant | 0.31 | single | trunk | 0.39 | pelvis placement (comOff: the drawn centre put back on the plan) |  | lift, reach-limit, touchdown | 1.5e-13 |
+| rec:stand-after-running | 14.608 | 1 | h | 2.53 | cut:exit | 0.53 | single | trunk | 0.482 | trunk pose on the pelvis (lean, twist and spine springs) |  | lift, reach-limit, touchdown | 1.8e-13 |
+| rec:stand-after-running | 15.125 | 5 | v | 2.9 | cut:exit | 0.401 | flight | trunk | 0.61 | pelvis height: pose and hold-the-centre term (one step apart) | +0.72 / -0.00 / +1.13 / +1.23 / -0.00 / -1.18 | lift | 2.8e-13 |
+| rec:stand-after-running | 15.175 | 5 | v | 14.33 | cut:exit | 0.479 | single | trunk | 0.421 | pelvis height: planned height (base: the turn script's crouch) | +15.40 / +0.00 / -3.08 / +2.18 / -0.00 / -1.18 | reach-limit, touchdown | 1.1e-13 |
+| rec:stand-after-running | 15.292 | 5 | v | 3.59 | cut:exit | 0.633 | single | trunk | 0.393 | pelvis height: pelvis spring lag | -16.57 / +17.83 / +1.39 / +0.18 / -0.00 / -0.24 | none | 6.3e-13 |
+| rec:stand-after-running | 15.383 | 2 | v | 2.03 | run | 0.752 | single | trunk | 0.537 | trunk pose on the pelvis (lean, twist and spine springs) | +0.08 / +0.55 / +0.11 / -0.10 / +0.00 / +0.39 | none | 5.1e-13 |
+| rec:stand-after-running | 15.433 | 2 | v | 2.51 | run | 0.816 | single | shank L | 0.267 | swing path (foot planner) | -0.00 / +0.94 / -0.35 / -0.10 / -0.00 / +1.01 | reach-limit | 1.4e-13 |
+| rec:stand-after-running | 15.625 | 2 | v | 2.12 | run | 0.054 | single | trunk | 0.431 | pelvis height: running bounce | +0.21 / -0.29 / +1.14 / +0.30 / +0.00 / -0.25 | reach-limit | 9.6e-13 |
+| rec:stand-after-running | 15.983 | 3 | v | 2.94 | run | 0.407 | double | thigh R | 0.21 | foot plant (this leg) | +18.42 / -18.16 / +1.83 / -1.12 / +0.00 / +0.98 | lift, touchdown | 4.2e-13 |
+| rec:stand-after-running | 16.025 | 2 | v | 2.25 | run | 0.413 | single | trunk | 0.608 | pelvis height: pelvis spring lag | -2.94 / +4.57 / -0.64 / +0.94 / -0.00 / -0.69 | lift | 4.5e-13 |
+
+</details>
+

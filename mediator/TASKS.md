@@ -198,86 +198,8 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M18: A cut's braking phase brakes, and lets go when the stick does (sandbox)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the braking phase's speed and its takeover, one recording, the sweep)        For: the main Agent chat
-Why: CJ, 16 Dec: "the release of the stick is the intention to stop"; "i did a bunch of sharp turns that i think should initiate a stop
-pivot, but instead the legs go wild"; standing decision: a visible response within about 100 ms of a stick change. M17 (archive, part 4):
-in CJ's stand-after-running recording, the 79 deg cut sits in its braking phase from 13.98 to 16.19 s at a constant 2.823 m/s, through
-the stick's release at 15.19 s; it leaves that phase only when a foot touches down while the other is in the air on the turn side, and each
-touchdown is followed one frame later by an overstretch lift of the other foot, so it waits for the 2.2 s fallback (`sharpTick`,
-`tools/anim-sandbox/index.html`, the brake phase and its takeover).
-Spec: in the sandbox, inside "Planted cuts".
-1. The braking phase brakes: speed falls toward the plan's approach speed at the planned rate from the flick (it never holds speed).
-2. The takeover into the penultimate step and the plant does not wait on a foot pattern that the overstretch rule can prevent: it starts
-   on the next touchdown of either foot, with that foot taking the role the plan needs (or the plan swapping sides), and an overstretch lift
-   never blocks it.
-3. Letting go of the stick during the braking phase ends the cut into a stop (the brake continues to standing, no plant, no launch);
-   reversing the stick again re-aims, as before the plant.
-Must not change: the cut after the plant has started; curves; straight running; "Planted cuts" off.
-Switch: inside "Planted cuts" (on in the sandbox).
-Pass lines:
-1. CJ's stand-after-running recording: the 79 deg cut leaves its braking phase within 0.4 s of the flick (two steps at that speed) and is
-   over (exit done) within 1.2 s; speed falls during the braking phase (no 0.25 s stretch at constant speed); after the stick's release at
-   15.19 s, the body is braking to a stop within 100 ms; overstretch lifts during that cut: 0.
-2. The 21-case sweep (`cut-check.py`): no braking phase lasts more than 0.6 s; the fallback never fires; every M15 result that passed still
-   passes (contact, pelvis, direction, visible brake), and falls, slips and catches are no more than M15's (1, 0, 4).
-3. A scripted case: run at 4.5 m/s, flick 90 deg, let go 0.15 s later: no plant, a stop; the stop's braking within motion brief 9's
-   deliberate-stop range (k 0.65 to 1.0 of the maximal braking for that speed).
-4. With "Planted cuts" off: the nine tests and the checks identical to before (exact).
-5. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
-Reading rule: deterministic. Stop condition: if the takeover cannot start on either foot without breaking the sharp turn's planned foot
-roles, stop and say why.
-Expected in CJ's game: at /test/sandbox/, a sharp turn never hangs in a slow jog for seconds: it brakes, plants and goes; and letting go of
-the stick in the middle of a turn's brake stops him instead.
-Results (Agent, 17 Dec 2026): **built; lines 3, 4 and 5 pass; lines 1 and 2 pass in part** (one timing in line 1, slips and
-catches in line 2). Layer stays on in the sandbox (it was).
-- **Files and commit.** `Animation` 77dd10e: `tools/anim-sandbox/index.html` (`pcutTakeover`, new; the planted-cut branch in
-  `cutTick`; the brake-phase takeover in `sharpTick` routed to it for planted cuts, the plain/180 path unchanged apart from a
-  `fellBack` flag the tool reads) and `harness/cut-check.py` (brake-phase time, fallbacks, `--only m18`). Nothing else.
-- **What changed (planted cuts only).** (1) The braking phase brakes: above the plan's approach speed at the run's own braking, below
-  it at the plan's penultimate rate (at least the braking step's 1 m/s2); it never holds speed. (2) The takeover comes at the next
-  touchdown of either foot, whatever the other foot is doing (if the other foot is down it is lifted by the script, so an overstretch
-  lift no longer comes first): the outside foot landing is the braking step, as before; the inside foot landing is the penultimate step
-  itself, and the outside foot (lifted if down) swings straight to the plant. **One exception, a deviation from Spec 2 for the
-  Mediator:** the inside foot is used only if one step can still brake him to the plan's entry speed (speed - entry <= 0.6 g x the
-  penultimate time + 0.3 m/s); otherwise it is one more braking step and the outside foot's touchdown, the next one, takes over. Without
-  it the 90 deg cut at 6 m/s reached the plant at 4.04 m/s against a planned 0.53 and fell (a bad step at the plant, then a slip), and
-  the exits at 90 and 120 deg from 6 m/s were 0.60 and 0.57. (3) Letting go of the stick in the braking phase ends the cut; the plain
-  braking carries on to standing. Re-aiming while the stick is held is unchanged.
-- **Line 1 (recording 2, `cut-check.py --only m18`):** the 79 deg cut starts at 13.983 s and leaves its braking phase after **0.167 s**
-  (pass, 0.4); speed falls through it, 2.815 to 2.657 m/s, longest stretch at constant speed 0 s (pass); exit starts after 0.617 s, but
-  **the cut is over (the exit's 0.7 s fade, `TURN.rise`, ended) after 1.325 s, over 1.2 s**: the exit is "after the plant has started",
-  which the Spec says must not change, so I left it; if "exit done" means the exit starting, it passes. At the stick's release (15.19 s)
-  the cut is in its exit and the speed starts falling 8.3 ms later (pass, 100). Overstretch lifts in the cut: 0 (pass; before: 8, through
-  2.3 s of braking phase). Falls inside cuts in this recording: 1 (a slip at 14.72 s); before M18: 0.
-- **Line 2 (sweep, 21 cases):** longest braking phase 0.483 s (pass, 0.6); fallback never (pass). Plant contact -1 to +2%, pelvis within
-  0.01 rad of 0.45 x angle, run after the launch 0.0 to 3.4 deg, visible brake 25 to 58 ms: all pass, as in M15. Exit share now within
-  0.08 in all 21 (M15: 19; 90 at 6 m/s 0.682, 120 at 6 m/s 0.687). **Falls 2, slips 2, catches 6 against M15's 1, 0, 4: not met.** The
-  two slips are at 45 and 60 deg from 6 m/s, in the exit (3.6 s, after the hand-back), on drawn-body spikes of 18 to 39 m/s2 that the
-  plan does not make (M17, M19's subject); the catches are one overstretch lift each in 150 and 180 at 3 m/s and 45, 60, 90 and 180 at 6
-  m/s (M15: 180 at 3, 45, 60, 180 at 6). The 90 at 6 m/s fall of M15 is gone. A variant that also kept the inside foot out under 90 deg
-  moved the slips to 45 and 60 deg at 3 m/s and broke recording 2's cut (0.51 s brake, 2 overstretch catches); not kept.
-- **Line 3 (scripted: 4.5 m/s, flick 90 deg, let go 0.15 s later):** no cut after the release, no plant; stopped (under 0.1 m/s) 0.717 s
-  after it from 3.578 m/s: average braking 4.908 m/s2 against motion brief 9's maximal min(1.7 v0, 5.6 - 0.25 (v0 - 4.5)) = 5.831:
-  **k = 0.842** (pass, 0.65 to 1.0). No fall, no slip.
-- **Line 4 ("Planted cuts" off), page before M18 (af82e6e) against 77dd10e:** nine tests byte-identical (md5
-  2f930c6a82037b7a4838d8a5cc6f8969); `cut-check.py --off pcuts --only sweep` identical (c0aee3affb53bec69fe9298ee6edf292);
-  `curve-check.py --off pcuts` identical (cc80f508fa9e643459aff4bc88899d4d); `stick-check.py --off pcuts` exit 0 on both, same
-  determinism block. With the layer on, `cut-check.py` twice: identical (b1099e5ae90c09f43c93c63402cfc218).
-- **Also seen:** CJ's arc recording's 117 deg cut now spends 0.70 s in its braking phase (the inside-foot exception at that speed) and
-  has 1 overstretch catch; its other cuts 0.03 to 0.42 s and 0 catches.
-- **Correction on the way, recorded:** my first version wrote a `//` comment in the middle of a line and swallowed `c.tP2=...`, which
-  turned the drawn body into NaN in the direct takeover; my first sweep numbers (0 falls) came from that broken build. Fixed before
-  this commit; every number above is from 77dd10e.
-- **What CJ should expect (for the Mediator to confirm):** at /test/sandbox/, a sharp turn no longer hangs at a jog: it slows, plants
-  and goes within about half a second; letting go of the stick during the slow-down stops him. Some fast turns still show a stray
-  stretched step or a slip on the way out.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M19: Where the drawn body jumps: legs at their reach limit, in all running (sandbox, measure only)
-Status: Open (after M18)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
 Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
 body parts, not faking them". M17 (archive): 435 spikes over 1.9 body weights in the drawn body's implied push (20 Hz filtered), 171 of them
 in plain running outside any cut, 204 at a leg's reach limit, vertical peaks up to 21.8 body weights: the drawn body jumps where the plan
@@ -299,7 +221,43 @@ Pass lines:
 4. Two runs identical; command under Results; no change to the page apart from listed read hooks; nine tests identical with "Planted cuts" off.
 Reading rule: deterministic. Stop condition: if a part's motion cannot be traced to its setter without changing the page, list which.
 Expected in CJ's game: nothing changes; CJ gets a sentence on what makes the legs jump, and the fix becomes the next task.
-Results (Agent): -
+Results (Agent, 17 Dec 2026):
+- Files and commits: `tools/anim-sandbox/harness/plan-vs-body.py` (new `--part 19`: per-spike split by de Leva segment, pelvis-height
+  terms, reach detail) and `tools/anim-sandbox/index.html` (read hook only: `C.pyParts`, the pelvis height's five terms, written each
+  step and read by nothing in the page), Animation 714795f. Report "Where the drawn body jumps, M19" in `docs/movement-animation.md`,
+  main c63a657 (PR #340), with the full per-spike table (445 rows) and per-leg reach table (220 rows) in collapsed blocks.
+- Command (repo root, Animation 714795f): `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 19 --out p19.json`
+  (about 42 s). Two runs: md5 78fcdb4bf419cd42c9bff1da35bbd4f5 both.
+- Pass 1: 445 spikes, every one with part, mechanism, events in the table. Why not 435: the page changed in M18. The same tool on the
+  page before M18 (a copy of af82e6e, the page M17 measured) finds 435, case for case M17's; on 714795f 16 sweep cases and the arc
+  recording differ (e.g. 90@6 13 to 19, 45@3 13 to 10, arc 106 to 110).
+- Pass 2: mass-share sum against the drawn centre's acceleration: largest relative error 7.5e-12 over every spike frame (exact by
+  linearity; the de Leva masses sum to 1). The pelvis-height split (five terms plus the pose relative to the pelvis) sums to the drawn
+  centre's vertical acceleration within 7.4e-13 in all 346 vertical spikes.
+- Pass 3: 210 reach-limit spikes, 220 legs, each with needed and real length, knee angle, which joint saturates, drawn ankle's distance
+  off the plant, the requesting term and its growth over the last 0.05 s, and when and why the leg was let go.
+- Pass 4: only read hook `C.pyParts`; the spike list (case, time, peak, part, share) is identical on the page before the hook (before-m19
+  copy). Nine tests (`run.py ... tests Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`): with `--off pcuts` md5 2f930c6a… before
+  and after (same as M18), with the layer on 5d037730… before and after.
+- Findings (numbers in the report):
+  - The jumps are where the pelvis is put, not in the legs: head and trunk carried by the pelvis are the largest part in 403 of 445;
+    a leg part in 37; arms in 5.
+  - Vertical (346): running bounce largest term in 141 (107 in plain running, single support around mid-stance, peaks median 2.71
+    body weights); pelvis spring lag 72; hold-the-centre term and pose one step apart 37; planned height 49 (25 the turn script's
+    crouch); leg-reach cap 13.
+  - Horizontal (99): comOff placement 52 (mostly cut plant and exit), planned path 27 (cut plant), trunk pose 12, swinging leg 8.
+  - Reach limit: in only 6 of 210 is the IK at the reach limit the largest term. But in 185 of 220 legs the leg is too short for what is
+    asked (median 1.05 of its length, up to 1.98) and the drawn ankle leaves its planted spot (median 5 cm, 90th pct 36 cm, max 97 cm at
+    180@6): the planted foot is kept down while the body travels on (145), it was planted too far (44), the pelvis rose (22) or moved
+    (9). Those legs were let go by the gait clock (119) or the turn script's hand-back (65).
+- Not done / stop condition: not traced further without more read hooks: which term of the planned height `base` moved, which trunk
+  or arm spring moved, and what in the swing planner set a swinging leg. Not judged: whether a 2.7 body-weight running bounce is wrong
+  (real running reaches 2 to 3 body weights vertically, e.g. Cavanagh and Lafortune 1980), so how many spikes are "bad" depends on the
+  threshold the Mediator wants.
+- Proposed follow-ups (for the Mediator): (a) a planted foot stays down while the body travels past its reach (the clock and the turn
+  hand-back let it go late): lift timing against reach; (b) the hold-the-centre term uses the pose's centre from the previous step;
+  (c) the pelvis spring's lag behind a moving planned height in cuts.
+- What CJ should expect: nothing changes in play (measure only).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -332,32 +290,21 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M20: The headless sim gives each side its own build (no mirror by default)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one default, the regression and sim baselines, the M8 tool, a re-run list)        For: the Agent project's second chat
-Why: CJ, 16 Dec: "they were constantly growing/shrinking ... when i lost the ball i would shrink to a default build"; `CLAUDE.md`: "each
-player keeps their own body and colour all game". M8 cause 1 (archive): the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45, 84ec2ae,
-PR 46) makes both sides attack with the home build in every headless rules game since 14 Dec, so the sim stats, rating prices, bot
-tendencies and M4's end-height games were measured with swapped bodies (list in `docs/rules.md`, "Body per player, M8").
-Spec: the sim's default opponent build becomes the game's own default opponent (as the browser game sets it), so each side keeps its own
-build; `mirror` stays available as an explicit setting for the even bot-against-bot tests that want it (`src/rules.js` 40 says why it
-exists). Every tool that relied on the mirror on purpose says so and passes `oppBuild: 'mirror'` itself; the rest take the new default.
-Must not change: the browser game; `src/`; any tool's result where both sides already had the same build.
-Switch: the setting itself (`oppBuild`); the browser regression is untouched. The headless baselines that change are updated in this task,
-with the diff explained.
+## M21: Why the live jump-shot check no longer starts inside `npm run check` (measure, then fix the cause)
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one browser start path, repeated runs)        For: the Agent project's second chat
+Why: CJ's rules: every change is judged by checks that repeat (Mediator rule 7: a judge is trusted only when it is repeatable).
+M9 and M20 (archive): `tools/mocap/shot-live.js` stops `npm run check` with "Page did not start" (`tools/page.js` 35, 60 s) in three of
+three chained runs, also on `main` without M9; run on its own it passes; it passed in the chain on 16 Dec 23:10 with no `src/` change since.
+Spec: find what differs between the check run alone and in the chain (stray browsers, ports, a shared server, memory, timing), name the
+cause with file and line, and fix the cause in the tools (not by raising the 60 s timeout or retrying). Nothing in `src/`.
 Pass lines:
-1. `node tools/body-per-possession.js` (sim, 1v1 and `--two`, you 1.70 m against 2.20 m) with no `--set`: every player "(one size)" in
-   `bodySize`.
-2. `grep` lists every caller of `Sim.create` or `runMatch` in `tools/` and `sim/`, each marked: takes the new default, or passes `mirror`
-   on purpose (with the reason).
-3. `node tools/regression.js`: browser "same as baseline"; the headless part either the same or updated with the changed lines explained
-   (which possessions, why); `npm run sim:test` passes (its expectations updated only where the swap explains them, each listed).
-4. A list, in `docs/rules.md`'s M8 section, of the measurements to re-run, with which are now stale.
-5. Files: `sim/sim.js`, the tools that need `mirror` on purpose, `tools/baseline.txt` and sim test expectations if changed, `docs/rules.md`,
-   `mediator/TASKS.md` (Results). Nothing in `src/`.
-Reading rule: deterministic. Stop condition: if `sim:test` depends on the mirror in a way that cannot be told apart from a real fault, stop
-and list the tests.
-Expected in CJ's game: nothing changes in the game. Stats from the headless sim (the dashboard's sim games, any rating or bot tuning re-run
-after this) come from players with their own bodies.
+1. Results show the cause, with the evidence (what the page's log and errors say when it fails, and what is left running from the checks
+   before it).
+2. After the fix, `npm run check` runs whole, exit 0, five times in a row (times under Results).
+3. The timeout in `tools/page.js` is unchanged, and no retry is added.
+4. Files: `tools/` only, `mediator/TASKS.md` (Results).
+Reading rule: five of five. Stop condition: if the failure cannot be reproduced at all in five chained runs, say so with the five logs.
+Expected in CJ's game: nothing changes.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -

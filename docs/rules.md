@@ -397,3 +397,28 @@ again.
   checks do not take the mirror default (they build their context directly) or do not depend on it.
 - **Cause 2, everywhere since 14 Dec**: contact, box-outs, post-ups, screens and anything else that touches the defender's or an
   off-ball player's physics body used a 1.90 m capsule (reach, blocks and drawing use the build).
+
+### Re-run list after M20 (17 Dec): the sim no longer mirrors
+
+Since M20 the headless sim (`sim/sim.js` `Sim.create`) plays the game's own default opponent (`oppBuild: 'balanced'` from `DEFAULTS`, as
+the browser does), so each side keeps its own build (cause 1 above is gone; `--set oppBuild=mirror` still gives the old even test). No
+tool in `tools/` or `sim/` passed `mirror` on purpose, so none was changed to keep it. Callers of `Sim.create` / `runMatch` (directly or
+through `sim/pool.js`):
+
+| Caller | Before M20 | Now | Results from before M20 |
+|---|---|---|---|
+| `sim/cli.js` (`npm run sim`, the dashboard's sim games in `stats/`) | mirror | the new default | **stale** for rules games with two different bodies |
+| `sim/match.js`, `sim/pool.js` | mirror (through `Sim.create`) | the new default | (runners only) |
+| `sim/test.js` (`npm run sim:test`) | mirror | the new default | passes unchanged; four printed numbers moved (rules game 14 to 4 points; full court 14-5 to 4-16; bot pivots 29 to 15; half-court clear 203 to 174 defensive rebounds): rules games where the away side now attacks with its own build; no expectation edited |
+| `tools/snapshot-check.js` | mirror | the new default | a check, passes |
+| `tools/tune-bots.js` (the learned tendencies, `docs/bot-tuning.md`) | mirror | the new default | **stale** |
+| `tools/block-study.js`, `block-aware-study.js`, `loose-study.js`, `stance-study.js` | mirror | the new default | **stale** (the away side attacked with the home build) |
+| `tools/diagnose/collect.js`, `identity.js` | mirror | the new default | `identity.js` compares runs of the same setup (not stale); `collect.js` scenario data **stale** |
+| `tools/rating-value.js` (the rating prices, `docs/rating-budget.md`) | `oppBuild: 'balanced'` passed by the tool since it was written (`f6fb357`, 14 Dec) | unchanged | **not stale** from cause 1. Correction: the M8 list above named the rating prices as skewed by the mirror; they were not (cause 2, the reference capsule, still applies to them) |
+| `tools/iq-study.js` | `oppBuild: 'balanced'` passed since written (`d773389`, 14 Dec) | unchanged | not stale from cause 1 |
+| `tools/bot-dunk-count.js` (M7, M9) | mirror unless `--set oppBuild=balanced` | the new default | M7's counts **stale**; M9's counts were run with `--set oppBuild=balanced` (not stale) |
+| `tools/body-per-possession.js` (M8, M12, M13) | mirror in the sim unless `--set` | the new default | M8's sim tables show the mirror on purpose (they are the evidence); M13's comparison used `oppBuild: 'balanced'` (not stale) |
+| M4's 1v1 games at 1.50, 2.40, 1.20 m (`docs/physical-limits.md` 8.3, `sim/cli.js`) | mirror | the new default | **stale** |
+
+Not affected at all (they build their own context with `createContext`, never `Sim.create`): `tools/regression.js` (both baselines
+unchanged by M20), the dunk checks, `buglog-replay*.js`, `gen-bugroots.js`, `physics-bench.js`, `tune/cmaes.js`.
