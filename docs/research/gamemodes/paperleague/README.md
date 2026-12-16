@@ -175,6 +175,32 @@ match what CJ sees. This is a reading, not a measurement. The headless sim canno
 teammate (control "ai", random spots), not the 2v2 bot. The way to measure it is from CJ's own 2v2 play: a bug log
 replayed with `tools/buglog.js`, counting spot changes and cuts per possession. Proposed for the Mediator.
 
+## The pool runner (first piece of the overnight run, 17 Dec 2026)
+
+CJ: "can we compare winners and losers against their own data sets. like, a player who does more assists won more
+relative to it's projected OVR rating?" and "do we run a test with random teams that stay together rather than players
+that play vs 9 randoms".
+
+- `pool.js` plays a pool of random players on every core, keeping per-player totals only (no game logs), growth off.
+  `--mode pickup`: every game draws two random teams of 8, so a player's plus-minus is his own. `--mode teams`: fixed
+  teams of 8 for the whole run, so fit shows up. `--minutes N` runs for a time; `--base game` uses the game's numbers.
+- The engine now tracks plus-minus: every player on the floor gets each possession's points for and against.
+- `analyze.js` turns a run into: each player's value (net points per 100 possessions on the floor), what his overall
+  rating predicts, who beat that prediction, which fields and box-score habits go with beating it, a joint price for
+  every stored field (ridge regression), what the top 5% share, and in teams mode which team traits win beyond talent.
+  It prints the noise beside the numbers (a player's standard error, and the spread between players).
+- `overnight.cmd`: 4 hours pickup, 3 hours teams, 1 hour pickup on the game's numbers, 3,000 players. Output in
+  `runs/` (not in git).
+
+Trial in the cloud (2 threads, about 100 games a second): 600 players, 6,000 pickup games. Overall rating explains
+r = 0.84 of value (1.13 net per 100 an overall point). Spread between players 9.7, noise per player 2.8. In this
+engine the joint prices put on-ball defence first (2.3 net per 100 per standard deviation), then top speed, the two
+rebounding ratings and rim contest; a mid-range tendency costs (-0.5). The noise floor shows in fields that do nothing
+in the engine (personality `belonging`, 0.34), so prices under about 0.4 mean nothing at this size. Fixed teams (75
+teams, 5,000 games): the best five's overall explains r = 0.92 of margin; beyond talent, ball handlers (0.19) and a
+spread of shooting styles (0.15) go with winning, at the edge of noise. These are trial numbers for checking the tool,
+not findings.
+
 ## Proposal: the overnight run (17 Dec 2026, waiting for CJ's go-ahead)
 
 CJ: "can we extend it to a pool of a few thousand randomised seed players and see who comes out on top? see how
