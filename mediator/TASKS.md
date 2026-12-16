@@ -200,7 +200,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M22: A planted foot never slides and a leg is never asked past its length (sandbox)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the lift decision against reach, then the sweep, the recordings and the gait numbers)        For: the main Agent chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the lift decision against reach, then the sweep, the recordings and the gait numbers)        For: the main Agent chat
 Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
 body parts, not faking them to match the movement"; and, keep: "straight line mimicking the sandbox functions perfectly as it did".
 M19 (archive): in the 21-case sweep and CJ's two recordings, 185 of 220 planted legs are asked to reach past their length (up to 1.98
