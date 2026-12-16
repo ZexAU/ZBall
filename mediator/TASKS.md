@@ -247,7 +247,8 @@ Results (Agent, 16 Dec 2026): **stopped before building (rule 1); a question on 
   180; the briefs mean the approach speed, so the numbers in this sentence are worked from its `exit_speed` field.)
 - **Today's plain cuts, for reference (sweep, falls on):** 45 to 120 deg run `cutTick`; first visible brake 33 to 58 ms
   everywhere; plant contact 0.23 to 0.41 s; pelvis turn at the plant 0 to 0.33 rad (0.45 x angle asks 0.35 to 0.94); run after
-  the launch 3.8 to 8.7 deg off; falls at 90 deg at 3 and 4.5 m/s (1 slip each); catch lifts in 7 of the 12 cases.
+  the launch 3.8 to 8.7 deg off; one fall with one slip at 90 deg (3 and 4.5 m/s) and at 120 deg (3 m/s); catch lifts in 6 of
+  the 12 cases.
   CJ's arc recording: 6 cuts (61 to 117 deg), all plain, 7 catches in cuts, 4 falls, 1 slip; the stand-after-running recording:
   1 cut (79 deg), 3 catches, 7 falls (3 tip-overs, 2 slips, 2 steps). Command (repo root, `Animation`):
   `python3 tools/anim-sandbox/harness/cut-check.py tools/anim-sandbox/index.html` (two runs identical, md5
