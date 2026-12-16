@@ -1,4 +1,5 @@
 # Publishes the game to GitHub Pages: main at the root (the link CJ plays), and the `Animation` branch under /test/
+# (with its motion sandbox, tools/anim-sandbox/index.html, at /test/sandbox/)
 # (a fixed link to unmerged animation work, with a TEST BUILD label and the planted gait on by default).
 # Runs on a push to either branch. A push to Animation only runs this file once Animation has merged main (a workflow
 # runs from the pushed commit), so a 30-minute schedule is the fallback until then.
@@ -50,6 +51,11 @@ jobs:
           # Visible label and tab title so you always know which build this is.
           sed -i -e "s#<title>#<title>TEST BUILD \xe2\x80\x93 #" -e "s#</body>#<div style=\"position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99999;background:\#d9381e;color:\#fff;font:700 12px/1 sans-serif;letter-spacing:.08em;padding:4px 10px;border-radius:4px;pointer-events:none;opacity:.92\">TEST BUILD \xe2\x80\x93 Animation branch ($V)</div></body>#" index.html
           grep -c "TEST BUILD" index.html
+      - name: Collect the motion sandbox (Animation, under /test/sandbox/)
+        if: steps.animation.outcome == 'success'
+        run: |
+          # One self-contained page (three.js from jsDelivr); copied as it is. Warns, does not fail, if it is missing.
+          if [ -f _anim/tools/anim-sandbox/index.html ]; then mkdir -p _site/test/sandbox && cp _anim/tools/anim-sandbox/index.html _site/test/sandbox/; else echo "::warning::no tools/anim-sandbox/index.html on Animation"; fi
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
