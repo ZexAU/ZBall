@@ -262,7 +262,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M9: The bot keeps asking its body until the press
-Status: Open (M13 Done; count with `--set oppBuild=balanced`, M8 cause 1)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
 Why: CJ, 16 Dec: "it should only action things it can do. if a player build can't dunk, the bot shouldn't assume it can". M7 (archive,
 Not done on line 2): the bot asks its body when it decides, but the finish is judged 110 to 120 ms later at the press; a bump or a
 hand change in between left 2 of 605 dunk decisions laid up, and dunk decisions also end as jump shots (with the switch on: Slasher
