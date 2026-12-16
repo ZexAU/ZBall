@@ -260,7 +260,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M13: Own-size collision body for defenders and off-ball players (offset collider)
-Status: Open (before M9)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 2 hours (one function, a game-start call, the probe, the regression runs, the 20-game comparison)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 2 hours (one function, a game-start call, the probe, the regression runs, the 20-game comparison)        For: the Agent project's second chat
 Why: CJ, 16 Dec: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build
 dictated". `CLAUDE.md`: "each player keeps their own body and colour all game". M8 cause 2 and M12 (archive): defenders and off-ball
 players get the 1.90 m reference capsule (`src/players.js` 125); giving them their own capsule moves the body's origin, which 36 uses of
