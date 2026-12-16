@@ -347,7 +347,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M25: Why `npm run check:online` does not repeat (measure, then fix the cause)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one two-tab test, repeated runs)        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one two-tab test, repeated runs)        For: the Agent project's second chat
 Why: Mediator rule 7 (a judge is trusted only when it repeats); `CLAUDE.md` Testing: networking changes run `npm run check:online`. M13
 (archive): the online check failed and passed on the same code, on different steps ("no countdown on both screens: host RESUMING IN 2...,
 guest PAUSED BY HOST"; "the host did not grade the friend's shot with their own hold time"), with and without the change. M21 (archive)
@@ -362,7 +362,41 @@ Pass lines:
 4. Files: `tools/` only, `mediator/TASKS.md` (Results).
 Reading rule: ten of ten. Stop condition: a real fault in the game's online code (report it; it becomes its own task).
 Expected in CJ's game: nothing changes.
-Results (Agent): -
+Results (Agent, 17 Dec, second Agent chat):
+**Commits.** `3d3e54c` (branch `m25-online-check`), merged by PR 351 as `6382b45`. Files (Pass 4): `tools/page.js`, `tools/net-test.js`,
+`mediator/TASKS.md`. Nothing in `src/`.
+**Pass 1, the failing runs' own logs** (M13's two failures, kept in its scratch folder): (1) "FAIL: no countdown on both screens: host
+"RESUMING IN 2...", guest "PAUSED BY HOST"", step 8 in the same run "Friend held 525 ms on their clock (aim 480 ms) ... LATE"; (2) "8.
+Friend held 692 ms on their clock (aim 480 ms) ... Host: " (nothing graded), then "FAIL: the host did not grade the friend's shot with their
+own hold time". Today, three runs before the fix all passed (508, 507, 514 s) but already varied in the same place: step 8 "held 585",
+"480", "599 ms" for the same 480 ms aim (LATE, GREEN, LATE).
+**Measured** (scratch scripts `frames.js`, `frames2.js`, `frames3.js`: two pages opened as the test opens them, the local room linked, 8 s of
+frame intervals each):
+| Setup | Host page | Friend's page |
+|---|---|---|
+| As the test was: two pages of one context (tabs of one window), drawing | **median 1,125 ms**, worst 1,184 | median 166 ms, 90% 296 |
+| Same, drawing off | median 17 ms, **90% 501 ms, worst 1,021** | median 17 ms, worst 34 |
+| Chrome's no-throttling flags (`--disable-background-timer-throttling`, `--disable-renderer-backgrounding`, `--disable-backgrounding-occluded-windows`), drawing | median 1,130 ms | median 176 ms |
+| Own context per page, drawing off | 17 ms | 17 ms, but **the room does not link** (a `BroadcastChannel` stays inside one context: the full test then failed at "not connected") |
+| Friend's page as a **popup window** of the host's (same context), drawing | median 324 ms | median 326 ms |
+| Popup window, drawing off (the fix) | **median 17 ms, worst 25** | **median 17 ms, worst 28** |
+`document.hidden` was false for both pages in every setup.
+**Cause, file and line:** `tools/net-test.js` 10 to 11 opened both pages with `open(ctx, ...)` in one context, which makes them two tabs of
+one headless window: the tab behind (the host, which runs the real game) got about one frame a second, the other a frame every 170 to 300
+ms, because both drew the whole scene through the software GPU. The test's fixed waits (`waitForTimeout(700)` before reading the pause
+countdown on both screens, line 47 now; `2200` after it) and the friend's shot hold (held by wall clock, `performance.now()`, line 168 now,
+but sampled only on the friend's frames, and graded by the host only on its frames) therefore fell on different frames each run: the guest
+had not yet received the host's countdown, or the hold ran 45 to 210 ms over and the grade came too late. Not a fault in the game's
+online code (stop condition not met): the pages simply were not getting frames.
+**Fix:** `tools/page.js` gets `openPopup(opener, root, opts)`: the second page opened as a popup window of the first (same context, so the
+room links), with the same file serving, seeded random and start-up as `open()` (moved into two shared helpers, `serve` and `initPage`,
+unchanged). `tools/net-test.js` opens the friend's page that way and switches drawing off (`renderer.render = () => {}`) unless `--shots`
+is given (the test reads page state and the menus, never pixels).
+**Pass 2.** `npm run check:online` ten times in a row: runs 1 to 10 all exit 0, 0 FAIL lines; times 50, 49, 50, 50, 50, 49, 50, 49, 49, 50 s
+(was about 508 s). Step 8 in the ten runs: held 487, 495, 483, 483, 483, 486, 482, 482, 484, 483 ms for the 480 ms aim, all GREEN.
+**Pass 3.** `git diff` of the test: no wait changed and no retry; the only timeout in the diff is `openPopup`'s start-up wait, the same
+60 s as `open()`'s (line 34 unchanged).
+**Also:** `tools/page.js` is used by every browser check, so `npm run check` was run once after: exit 0, 167 s, both "same as baseline".
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
