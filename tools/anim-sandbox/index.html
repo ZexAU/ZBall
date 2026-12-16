@@ -142,7 +142,8 @@ const leftV=y=>V(Math.cos(y),0,-Math.sin(y)); // character's left (+x local)
 // ---------- settings ----------
 const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1,flickDeg:35,flickMs:33,flickHold:.2,curveResp:.25,
   pcT0:.10,pcTdeg:.0023,pcPen45:.15,pcPen90:.19,pcPen180:.42,pcDrop45:.04,pcDrop90:.10,pcDrop180:.12,pcExit45:1,pcExit90:.745,pcExit180:.55,
-  pcPelvis:.45,pcPreTurn:.3,pcBrakeMax:.6,pcPlantEff:.85,pcDriveMin:.12};  // W: body mass in kg, appearance only for now (physics works per kg)
+  pcPelvis:.45,pcPreTurn:0,pcBrakeMax:.6,pcPlantEff:.85,pcDriveMin:.12,
+  pcLoad:true,pcMuEff:.9,pcFpk:3.8,pcHpk:1.8,pcFall:.3,pcFallT:.12,pcRiseDec:4};  // W: body mass in kg, appearance only for now (physics works per kg)
 const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true,pcuts:false};   // pcuts (Planted cuts, M14): off by default until M14 is settled
 const DBG={plants:true,trail:true,graph:true};
 
@@ -928,7 +929,7 @@ function sharpYaw(c,tau){return c.yaw0+c.side*(c.on*sstep(0,c.tPre+.8*c.tPen,tau
 // in the drive is still speeding up at toe-off: slowing it while the plant foot pushes would take weight off it
 function sharpDrop(c,tau){
   const pd=c.penDrop??TURN.penDrop,dr=c.drive??TURN.drive,d0=c.drop0||0;
-  return d0+(pd-d0)*sstep(0,c.tPre+.12,tau)-TURN.driveRise*sstep(c.tP2-dr,c.tP2+dr,tau)-(pd-TURN.driveRise)*sstep(c.tP2,c.tP2+TURN.rise,tau)}
+  return d0+(pd-d0)*sstep(0,c.tPre+.12,tau)+(c.pc&&P.pcLoad?pcutLoadDrop(c,tau)/D.H:0)-TURN.driveRise*sstep(c.tP2-dr,c.tP2+dr,tau)-(pd-TURN.driveRise)*sstep(c.tP2,c.tP2+TURN.rise,tau)}
 // 0–1: how much of the drive pose (lean into the new direction, arms driving) to show
 // it builds from halfway through the stop, so the weight visibly shifts into the new direction before the inside foot lifts
 const sharpDriveW=(c,tau)=>c.tD==null?0:sstep(lerp(c.tP1,c.tD,.4),c.tD+.08,tau)*(1-sstep(c.tP2,c.tP2+.25,tau));
@@ -945,7 +946,11 @@ function pcutPlan(c,s,k){const deg=c.deg,th=deg*DEG;
   c.tPen=pcByAngle(deg,P.pcPen45,P.pcPen90,P.pcPen180)*k;c.penDrop=pcByAngle(deg,P.pcDrop45,P.pcDrop90,P.pcDrop180);
   c.vOut=c.vApp*pcByAngle(deg,P.pcExit45,P.pcExit90,P.pcExit180);c.tPlant=(P.pcT0+P.pcTdeg*deg)*k;
   // plant entry speed: |vOut·dir − vin·old| = A·T, the velocity change the plant foot can make in its contact time
-  const A=plantAcc()*P.pcPlantEff,AT=A*c.tPlant,cs=Math.cos(th),dsc=AT*AT-c.vOut*c.vOut*Math.sin(th)**2;
+  // M15: the plant loads the floor. Its push-back follows a half sine over the contact (g at touchdown and toe-off, g + Ay at
+  // the middle), and the horizontal push is P.pcMuEff × that push-back, so the slip judge's limit (grip × (g + vertical
+  // acceleration)) is kept. Peaks: P.pcFpk body weights vertical, P.pcHpk horizontal (Brief 2: 3.97 and 1.84 measured).
+  const AyMax=P.pcLoad?Math.max(0,Math.min(P.pcFpk,P.pcHpk/P.pcMuEff)-1)*G:0;
+  const A=P.pcLoad?P.pcMuEff*(G+2*AyMax/Math.PI)*P.pcPlantEff:plantAcc()*P.pcPlantEff,AT=A*c.tPlant,cs=Math.cos(th),dsc=AT*AT-c.vOut*c.vOut*Math.sin(th)**2;
   // when no entry speed lets the plant make that change in time: under 90° he keeps his speed and the plant turns him as far
   // as it can (the next steps finish the turn, Brief 2: "about 0.7 × the requested angle per cut"); from 90° he arrives as
   // slow as the braking steps allow
@@ -954,14 +959,33 @@ function pcutPlan(c,s,k){const deg=c.deg,th=deg*DEG;
   else if(deg<90){c.vin=c.vApp;c.turnTo=2*Math.asin(Math.min(1,AT/(2*Math.max(c.vOut,1e-3))))}
   else c.vin=0;
   c.aPenPlan=Math.min(P.pcBrakeMax*G,Math.max(0,c.vApp-c.vin)/c.tPen);
+  c.Ay=0;c.V1=0;c.V2=0;
+  if(P.pcLoad){   // the vertical plan: how hard the plant must load the floor for the change it has to make
+    const vinE=Math.max(c.vin,c.vApp-c.aPenPlan*c.tPen),tg=c.turnTo!=null?c.turnTo:th;
+    const dvh=Math.sqrt(c.vOut*c.vOut+vinE*vinE-2*c.vOut*vinE*Math.cos(tg));
+    c.Ay=clamp((dvh/(P.pcMuEff*P.pcPlantEff*c.tPlant)-G)*Math.PI/2,0,AyMax);
+    const dvy=2*c.Ay*c.tPlant/Math.PI;c.V1=P.pcFall*dvy;c.V2=dvy-c.V1}
   c.preTurn=P.pcPreTurn*P.pcPelvis*th}
+// M15 vertical plan, m (down positive): falls into the plant at V1 over P.pcFallT, the half-sine push turns that into rising
+// at V2 by toe-off, the rise is braked at P.pcRiseDec m/s², and what is left fades out with the recovery [est. shape]
+function pcutLoadDrop(c,tau){if(!c.Ay)return 0;
+  const tF=P.pcFallT,T=c.tPlant,V1=c.V1,V2=c.V2,Ay=c.Ay,dTouch=V1*tF/2;
+  if(tau<c.tP1-tF)return 0;
+  if(tau<c.tP1){const t=tau-(c.tP1-tF);return V1*t*t/(2*tF)}
+  const u=tau-c.tP1;
+  if(u<T)return dTouch+V1*u-Ay*T/Math.PI*(u-T/Math.PI*Math.sin(Math.PI*u/T));
+  const yT=dTouch+T*(V1-V2)/2,w=Math.min(u-T,V2/P.pcRiseDec),y=yT-V2*w+.5*P.pcRiseDec*w*w;
+  return y*(1-sstep(c.tP1+T+V2/P.pcRiseDec,c.tP1+T+V2/P.pcRiseDec+TURN.rise,tau))}
 // planned acceleration of the centre of mass at time tau with velocity v
 function sharpAcc(c,tau,v){
   if(tau<c.tPre)return c.old.clone().multiplyScalar(-TURN.aPre);
-  if(tau<c.tP1)return c.old.clone().multiplyScalar(-c.aPen);
+  if(tau<c.tP1){   // M15: while he drops into the plant the floor pushes back less, so the braking eases to what it can carry
+    const fall=c.pc&&P.pcLoad&&c.V1>0&&tau>c.tP1-P.pcFallT?c.V1/P.pcFallT:0;
+    return c.old.clone().multiplyScalar(-(fall?Math.min(c.aPen,P.pcMuEff*Math.max(0,G-fall)):c.aPen))}
   const tgt=c.turnTo!=null?c.old.clone().applyAxisAngle(UP,c.side*c.turnTo):c.dir;   // a partial turn aims part of the way
   const want=tgt.clone().multiplyScalar(c.vOut).sub(v),gap=want.length(),u=tau-c.tP1;
-  const A=plantAcc()*sstep(0,.06,u)*(c.tD!=null?lerp(1,.6,sstep(c.tP2-.05,c.tP2,tau)):1);   // the push eases at toe-off
+  const A=c.pc&&P.pcLoad?P.pcMuEff*(G+c.Ay*Math.sin(Math.PI*clamp(u/c.tPlant,0,1)))*sstep(0,.03,u)*(c.tD!=null?lerp(1,.6,sstep(c.tP2-.05,c.tP2,tau)):1)
+    :plantAcc()*sstep(0,.06,u)*(c.tD!=null?lerp(1,.6,sstep(c.tP2-.05,c.tP2,tau)):1);   // the push eases at toe-off
   return gap<1e-4?V():want.multiplyScalar(Math.min(A,gap/PHYS_DT)/gap);
 }
 // where the centre of mass will be at time tau2, following the plan
@@ -1017,7 +1041,7 @@ function sharpTick(c,inp,s,dt){
   }
   if(c.phase==='pen'&&c.outUp&&out.state==='plant'){c.phase='plant';c.t=0;c.yawL=out.yaw;
     // the push is planned, so when he stops is known now: the drive starts then, and its pose can build up ahead of it
-    const vin=Math.max(0,-C.vel.dot(c.dir));c.tD=tau+.03+vin/plantAcc();
+    const vin=Math.max(0,-C.vel.dot(c.dir));c.tD=tau+.03+vin/(c.pc&&P.pcLoad?P.pcMuEff*(G+2*c.Ay/Math.PI):plantAcc());
     if(c.pc)c.drive=Math.max(P.pcDriveMin,c.tPlant-(c.tD-tau));c.tP2=c.tD+(c.drive??TURN.drive)}
   if(c.phase==='plant'){
     // both feet stay down, wide, while he brakes to a stop (the 'dual contact' pattern); then the inside foot comes up and swings
@@ -1642,6 +1666,12 @@ const gameDefs=[
   ['pcPreTurn','Hip turn at the flick (Planted cuts)',0,1,.05,v=>Math.round(v*100)+'%','The share of that hip turn shown at once from the flick, so the body reacts within 100 ms [est.].'],
   ['pcBrakeMax','Hardest penultimate braking (Planted cuts)',.2,1,.05,v=>v.toFixed(2)+' g','The most the steps before the plant may brake [est.].'],
   ['pcPlantEff','Plant push used in the plan (Planted cuts)',.5,1,.05,v=>Math.round(v*100)+'%','The share of the plant foot\'s push the plan counts on when it sets the entry speed [est.].'],
+  ['pcMuEff','Plant push / floor push-back (Planted cuts)',.5,1,.01,v=>v.toFixed(2),'The plant\'s horizontal push as a share of the floor\'s push-back; under the shoe grip (1.0) to keep a margin [est.].'],
+  ['pcFpk','Plant peak vertical push (Planted cuts)',1,4.5,.05,v=>v.toFixed(2)+'× weight','Brief 2: 3.97 body weights measured on a first braking step.'],
+  ['pcHpk','Plant peak horizontal push (Planted cuts)',.5,2.2,.05,v=>v.toFixed(2)+'× weight','Brief 2: 1.84 body weights measured on a first braking step.'],
+  ['pcFall','Fall into the plant (Planted cuts)',0,.6,.05,v=>Math.round(v*100)+'%','Share of the plant\'s vertical speed change taken falling into it; the rest is the rise out [est.].'],
+  ['pcFallT','Fall-in time (Planted cuts)',.05,.25,.01,v=>v.toFixed(2)+' s','How long before the plant the body starts dropping into it [est.].'],
+  ['pcRiseDec','Rise braking after the plant (Planted cuts)',2,9.8,.1,v=>v.toFixed(1)+' m/s²','How quickly the rise out of the plant is caught on the next step [est.].'],
   ['pcDriveMin','Shortest drive out (Planted cuts)',.05,.3,.01,v=>v.toFixed(2)+' s','The shortest the push out of the plant may be [est.].'],
 ];
 const slHTML=([k,l,a,b,st,f,tip])=>`<div class="sl"${tip?` title="${tip}"`:''}><label for="sl-${k}">${l}</label><output id="o-${k}">${f(P[k])}</output><input type="range" id="sl-${k}" min="${a}" max="${b}" step="${st}" value="${P[k]}"></div>`;

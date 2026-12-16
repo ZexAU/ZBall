@@ -48,7 +48,8 @@ JS = r"""
     const pre=SB.feet.map(f=>f.state);SB.step(1/120);const C=SB.C;
     for(const e of SB.PH.log){if(e===seen)break;log.push({k,type:e.type,fatal:!!e.fatal})}if(SB.PH.log.length)seen=SB.PH.log[0];
     const c=C.cut;
-    out.push({k,v:[C.vel.x,C.vel.z],yaw:C.yaw,py:C.ppos.y,cut:c?{deg:c.deg,script:!!c.script,pc:!!c.pc,ph:c.phase}:null,
+    const J=SB.PH.J,kn=s=>{if(!J)return null;const a=J.hip[s].clone().sub(J.knee[s]),b=J.ank[s].clone().sub(J.knee[s]);return Math.PI-a.angleTo(b)};
+    out.push({k,aF:[SB.PH.aF.x,SB.PH.aF.y,SB.PH.aF.z],knee:SB.feet.map(f=>kn(f.s)),v:[C.vel.x,C.vel.z],yaw:C.yaw,py:C.ppos.y,cut:c?{deg:c.deg,script:!!c.script,pc:!!c.pc,ph:c.phase}:null,
       feet:SB.feet.map((f,i)=>({s:f.s,st:f.state,lift:pre[i]==='plant'&&f.state==='swing'?(f.why||'?'):null,land:pre[i]!=='plant'&&f.state==='plant'}))})}
   return{out,log}}"""
 
@@ -86,6 +87,14 @@ def analyse_cut(out, c, ctrl=None, asked=None):
             t1 = next((i for i in range(ip, len(out)) if out[i]['feet'][j]['lift'] or out[i]['feet'][j]['st'] != 'plant'), None)
             r['plant_contact_s'] = None if t1 is None else round((t1 - t0)/120, 4)
             r['plant_foot'] = out[ip]['feet'][j]['s']
+            seg = out[t0:(t1 if t1 is not None else ip) + 1]
+            r['peak_vertical_bw'] = round(max(1 + o['aF'][1]/9.81 for o in seg), 3)
+            r['peak_horizontal_bw'] = round(max(math.hypot(o['aF'][0], o['aF'][2])/9.81 for o in seg), 3)
+            vs = out[t0-1:(t1 if t1 is not None else ip) + 1]
+            r['peak_horizontal_planned_bw'] = round(max(math.hypot(vs[i]['v'][0]-vs[i-1]['v'][0], vs[i]['v'][1]-vs[i-1]['v'][1])*120/9.81 for i in range(1, len(vs))), 3)
+            kk = [o['knee'][j] for o in seg if o['knee'][j] is not None]; r['plant_knee_max_rad'] = round(max(kk), 3) if kk else None
+            other = 1 - j; pseg = out[max(i0, t0 - 60):t0 + 1]
+            pk = [o['knee'][other] for o in pseg if o['knee'][other] is not None]; r['penultimate_knee_max_rad'] = round(max(pk), 3) if pk else None
             r['approach_speed'] = round(math.hypot(*out[t0]['v']), 3)
             r['pelvis_turn_at_plant_rad'] = round(abs(math.radians(ang(out[t0]['yaw'], out[max(0, i0-1)]['yaw']))), 4)
             if t1 is not None: r['speed_at_plant_end'] = round(math.hypot(*out[t1]['v']), 3); r['exit_share_m14'] = round(r['speed_at_plant_end']/r['plan_approach'], 4)
@@ -113,8 +122,12 @@ def main():
             for f in ('stick-2026-12-16-sharp-turns-arc.json', 'stick-2026-12-16-stand-after-running.json'):
                 r = run(json.load(open(os.path.join(root, 'recordings', f))))
                 cs = [analyse_cut(r['out'], c) for c in cuts_of(r['out'])]
+                spans = [(c['i0'], c['i1']) for c in cuts_of(r['out'])]
+                inc = lambda k: any(a <= k <= b for a, b in spans)
                 out[f] = {'cuts': cs, 'catches_in_cuts': sum(c['catches'] for c in cs),
                           'falls': sum(1 for e in r['log'] if e['fatal']), 'slips': sum(1 for e in r['log'] if e['type'] == 'slip'),
+                          'falls_in_cuts': sum(1 for e in r['log'] if e['fatal'] and inc(e['k'])), 'slips_in_cuts': sum(1 for e in r['log'] if e['type'] == 'slip' and inc(e['k'])),
+                          'fatal': sorted((round(e['k']/120, 2), e['type']) for e in r['log'] if e['fatal']),
                           'log': {t: sum(1 for e in r['log'] if e['type'] == t) for t in sorted({e['type'] for e in r['log']})}}
         if ONLY in (None, 'sweep'):
             sw = {}
@@ -125,6 +138,7 @@ def main():
                     cs = cuts_of(r['out'])
                     key = f'{deg}@{v}'
                     sw[key] = {'cuts': len(cs), 'falls': sum(1 for e in r['log'] if e['fatal']), 'slips': sum(1 for e in r['log'] if e['type'] == 'slip'),
+                               'fatal': sorted((e['k'], e['type']) for e in r['log'] if e['fatal']),
                                'cut': analyse_cut(r['out'], cs[0], ctrl, None) if cs else None,
                                'heading_after_deg': None}
                     if cs:
