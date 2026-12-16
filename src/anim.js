@@ -41,7 +41,7 @@ const ANIM_DEFAULTS = {
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
   animClassic: true,     // the gait in play: feet swung under the body on a stride wheel. false runs the shelved world-planted stride gait (PR 215), which has no UI (its arm swing looked like karate chops; see docs/movement-animation.md)
   animPlantDrop: 1,      // how far the hips sink while a foot is planted for a cut
-  animPGSwing: 0.6,      // planted gait: share of the sandbox's arm swing (CJ, 16 Dec: "the arms swing WAY too much"; 1 = the sandbox's)
+  animPGSwing: 0.85,     // planted gait: share of the sandbox's arm swing (CJ, 16 Dec: "the arms swing WAY too much"; 1 = the sandbox's). With the swing centred back (T30 step D): a jog swings about 20 deg forward and 40 back, so the hand passes the hip
   animTurnRate: 800,     // deg/s: the fastest the drawn body turns with the planted gait (a fast spin move is about 360 deg in 0.45 s [est.]); the game's facing can turn faster
   animGait: 'classic',   // the gait in play: 'classic' (feet swung under the body) or 'planted' (feet fixed on the floor while down, from the motion sandbox, T30)
   animStartAccel: 7.4,   // m/s² of speeding up at which the planted gait's steps are fully the quick, short steps of a hard start (sandbox: top speed / 1.15 s)
@@ -367,7 +367,7 @@ function animPGArms(S, P0, H, sp, dt) {
     const fw = sd > 0 ? -c : c;   // the left arm swings forward with the right leg
     const amp = animLerp(0.20 + 0.03 * Math.min(sp, 2.2), animLerp(0.5, 1.05, animSmooth(3, 8, sp)), gp.run) * mw * AP.animSwing * AP.animPGSwing;   // CJ, 16 Dec: "the arms swing WAY too much" (a jog's hand reached 51 cm ahead of the shoulder): animPGSwing
     const eR = animLerp(0.07, animLerp(0.17, 0.33, animSmooth(4, 9, sp)), run);
-    const t = { p: 0.05 + amp * fw + (S.pgMove ? 0 : 0.025 * Math.sin(S.pgT * 1.7)), a: 0.1 + 0.06 * run, e: animLerp(0.3, animLerp(1.35, 1.55, animSmooth(4, 9, sp)), run) + eR * fw, w: -0.15 - 0.15 * run };
+    const t = { p: animLerp(0.05, -0.26, gp.run) + amp * fw + (S.pgMove ? 0 : 0.025 * Math.sin(S.pgT * 1.7)), a: 0.1 + 0.06 * run, e: animLerp(0.3, animLerp(1.35, 1.55, animSmooth(4, 9, sp)), run) + eR * fw, w: -0.15 - 0.15 * run };
     const A = S.pgAS[sd], p = animSOStep(A.p, dt, t.p), a = animSOStep(A.a, dt, t.a), e = animSOStep(A.e, dt, t.e), w = animSOStep(A.w, dt, t.w);
     _pgQa.copy(_pgQ).multiply(new THREE.Quaternion().setFromEuler(_pgE.set(-p, sd * w, sd * a, 'XZY')));
     const ud = new THREE.Vector3(0, -1, 0).applyQuaternion(_pgQa), fd = new THREE.Vector3(0, -Math.cos(e), Math.sin(e)).applyQuaternion(_pgQa);
