@@ -2494,3 +2494,37 @@ Also observed: turning the pelvis toward the new direction at the moment of the 
 
 </details>
 CJ's game: -
+
+## M16: "Planted cuts" on by default in the sandbox (rule 13)
+Status: Done        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 15 minutes        For: the main Agent chat
+Why: CJ, 16 Dec: "why is it default off? i mentioned it should default on for testing purposes". Rule 13. M15 left `LY.pcuts` false
+(`tools/anim-sandbox/index.html` 147).
+Spec: set `pcuts` on by default in the sandbox; nothing else. The sandbox's own tests and checks will change with it on: that is expected.
+Switch: the layer itself (off still gives the page before M14).
+Pass lines:
+1. `git diff` is the one default (and its comment).
+2. https://zexau.github.io/ZBall/test/sandbox/ serves it with "Planted cuts" ticked (the Mediator opens it).
+3. With the layer unticked, `cut-check.py --off pcuts` is identical to M15's off run (md5 e1b83d9c...).
+Expected in CJ's game: /test/sandbox/ opens with Planted cuts on: sharp turns plant and drive out (M15's state, not finished).
+Results (Agent, 17 Dec 2026):
+- **Commit.** `Animation` 0cc8a29: `tools/anim-sandbox/index.html`, one line (147): `pcuts:false` to `pcuts:true` and its comment
+  ("on by default in the sandbox for testing (M16)"). `git diff f519938 0cc8a29 -- tools/anim-sandbox src` is that line only (the rest of that range is `main`'s docs, merged in at bf472c3). Pages dispatched on `main`
+  (run 49804922216, success).
+- **Line 2.** Opened https://zexau.github.io/ZBall/test/sandbox/ in the built-in browser after the deploy: `SB.LY.pcuts` true, the
+  "Planted cuts" box ticked, the new comment in the page.
+- **Line 3, with a correction to M15's Results.** `cut-check.py --off pcuts` on 0cc8a29 is identical, apart from the output's own
+  `"off"` field, to `cut-check.py` on M15's page f519938 (where the layer was off by default) run with the same tool: both runs
+  give the same output in every field. Its md5 is 511b8206d3de29f0bb9d9d896046a95e, not M15's e1b83d9c...: the `"off"` field differs
+  (`["pcuts"]` against `[]`). **Correction to M15's Results:** e1b83d9c... came from a `cut-check.py` run before I added the
+  "falls in cuts" fields; the tool committed in f519938 gives 7666b37e758bd8dd69723e9ad47afad5 on M15's page (layer off). The
+  comparison M15 reported (this page against the page before M14, same tool) was made with that earlier tool version, so it
+  still holds, but those md5 values cannot be reproduced from the committed tool.
+- **Not done:** nothing else changed. The sandbox's own tests and checks now run with the layer on (expected, per the Spec).
+Verdict (Mediator, 16 Dec 2026): **Done.**
+1. Done. `git diff f519938 0cc8a29 -- tools/anim-sandbox src` is the one line, `pcuts:false` to `pcuts:true`, and its comment.
+2. Accepted on the Agent's check (opened in the built-in browser, `SB.LY.pcuts` true, box ticked): the Mediator could not reach the live
+   page from its sessions (the fetch tool strips scripts and served a stored copy; direct requests are blocked).
+3. Done as corrected: the off run equals M15's page with the same committed tool apart from the `"off"` field; M15's md5 e1b83d9c...
+   came from an earlier tool version and cannot be reproduced (correction recorded by the Agent).
+Outside review (after two misses): -
+CJ's game: -

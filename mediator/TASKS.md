@@ -196,37 +196,8 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M16: "Planted cuts" on by default in the sandbox (rule 13)
-Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 15 minutes        For: the main Agent chat
-Why: CJ, 16 Dec: "why is it default off? i mentioned it should default on for testing purposes". Rule 13. M15 left `LY.pcuts` false
-(`tools/anim-sandbox/index.html` 147).
-Spec: set `pcuts` on by default in the sandbox; nothing else. The sandbox's own tests and checks will change with it on: that is expected.
-Switch: the layer itself (off still gives the page before M14).
-Pass lines:
-1. `git diff` is the one default (and its comment).
-2. https://zexau.github.io/ZBall/test/sandbox/ serves it with "Planted cuts" ticked (the Mediator opens it).
-3. With the layer unticked, `cut-check.py --off pcuts` is identical to M15's off run (md5 e1b83d9c...).
-Expected in CJ's game: /test/sandbox/ opens with Planted cuts on: sharp turns plant and drive out (M15's state, not finished).
-Results (Agent, 17 Dec 2026):
-- **Commit.** `Animation` 0cc8a29: `tools/anim-sandbox/index.html`, one line (147): `pcuts:false` to `pcuts:true` and its comment
-  ("on by default in the sandbox for testing (M16)"). `git diff f519938 0cc8a29 -- tools/anim-sandbox src` is that line only (the rest of that range is `main`'s docs, merged in at bf472c3). Pages dispatched on `main`
-  (run 49804922216, success).
-- **Line 2.** Opened https://zexau.github.io/ZBall/test/sandbox/ in the built-in browser after the deploy: `SB.LY.pcuts` true, the
-  "Planted cuts" box ticked, the new comment in the page.
-- **Line 3, with a correction to M15's Results.** `cut-check.py --off pcuts` on 0cc8a29 is identical, apart from the output's own
-  `"off"` field, to `cut-check.py` on M15's page f519938 (where the layer was off by default) run with the same tool: both runs
-  give the same output in every field. Its md5 is 511b8206d3de29f0bb9d9d896046a95e, not M15's e1b83d9c...: the `"off"` field differs
-  (`["pcuts"]` against `[]`). **Correction to M15's Results:** e1b83d9c... came from a `cut-check.py` run before I added the
-  "falls in cuts" fields; the tool committed in f519938 gives 7666b37e758bd8dd69723e9ad47afad5 on M15's page (layer off). The
-  comparison M15 reported (this page against the page before M14, same tool) was made with that earlier tool version, so it
-  still holds, but those md5 values cannot be reproduced from the committed tool.
-- **Not done:** nothing else changed. The sandbox's own tests and checks now run with the layer on (expected, per the Spec).
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M17: Plan against drawn body, frame by frame, and what one plant can physically do (sandbox, measure only)
-Status: Open (after M16)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 3 hours (one logging pass over the 21-case sweep and two recordings, a filter, three tables)        For: the main Agent chat
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 3 hours (one logging pass over the 21-case sweep and two recordings, a filter, three tables)        For: the main Agent chat
 Why: CJ, 16 Dec: "looking good is secondary as long as the movements flow from actual body parts, not faking them to match the movement".
 M15 (archive, Not done, second miss) went to outside review (rule 11); both reviewers agree (`mediator/evidence/review-planted-cut-FOR.md`,
 `...-AGAINST.md`): the drawn body's push peaks at up to 4.32 body weights where the plan stays at 1.80; whether that is real or a
@@ -261,7 +232,45 @@ Pass lines:
 Reading rule: deterministic. Stop condition: if the drawn centre of mass cannot be computed per frame for the sweep, stop and say why.
 Expected in CJ's game: nothing changes. CJ gets a plain summary: whether the drawn body really pushes that hard or it is a measuring
 artefact, whether a real-speed exit is possible from one plant at 6 m/s, and why the knees bend so deep.
-Results (Agent): -
+Results (Agent, 17 Dec 2026):
+- **Files and commits.** `Animation` af82e6e: `tools/anim-sandbox/harness/plan-vs-body.py` (new) and one read hook in
+  `tools/anim-sandbox/index.html` (`git diff 0cc8a29 af82e6e -- tools/anim-sandbox/index.html`: 2 lines): `pcPlantDistK:1` added to
+  the settings and multiplying the plant foot's distance in `sharpTarget` (`*P.pcPlantDistK`; 1 = as built). It is a sweep hook for
+  part 3, not a pure read: at 1 it changes nothing (`cut-check.py` on af82e6e and on 0cc8a29: identical output). `main`: PR (squash
+  5920f9f) and a summary fix (next PR): section "Plan against body, M17" in `docs/movement-animation.md`, with all tables.
+- **Commands** (repo root, `Animation`; Playwright, numpy, scipy): `python3 tools/anim-sandbox/harness/plan-vs-body.py
+  tools/anim-sandbox/index.html --out out.json` (all parts; `--part 1|2|3|4|filtercheck` for one). Two full runs identical (md5
+  807a1a5c42b90306dacb5ed2625e77a9).
+- **Line 2, filter check:** a 1 mm step in the centre of mass's height for one frame, standing still. Raw (central differences at
+  120 Hz): 0.001 x 120^2 = 14.4 m/s2 up, then -28.8 m/s2, then 14.4: vertical 1 + 14.4/9.81 = **2.468 body weights** peak and
+  1 - 28.8/9.81 = **-1.936** low (measured 2.46789 and -1.93578). Filtered (filter named under Method in the report, coefficients
+  listed there): 20 Hz peak 1.11296 (2.3883 m/s2), low 0.75654; 50 Hz peak 1.73874 (18.8695 m/s2), low -0.9235. The filtered numbers
+  follow from the listed coefficients by running the filter forward and back over the step, then the central difference.
+- **Lines 1, 3, 4, 5:** all tables are in the report (21 cases and both recordings for part 1; 21 cases for part 2; 20 runs for part 3;
+  the trace for part 4). Answers, in short:
+  1. The drawn body's pushes are mostly an artefact of the drawn pose. The plan stays at or under 1.8 body weights. The drawn centre of
+     mass, at 20 Hz, peaks at 2.5 to 4.3 horizontal and 2.5 to 17.9 vertical in the sweep (arc recording 13.3 and 21.8); grip use over
+     1.0 on 7 to 30% of the frames with a foot down at 20 Hz (raw: 11 to 35%). 435 spikes over 1.9 at 20 Hz; 171 in plain running,
+     outside any cut; by event: reach limit 204, lift 102, touchdown 84, catch 11, none 164. Drift: 2.6 to 3.8 cm below the planned
+     height (median by phase), 0.5 to 1.9 cm off the path.
+  2. From one plant (bounded by the drawn body's push-back, which includes the spikes): at 6 m/s the reference exit is reachable at
+     120, 135, 150 and 180 deg, not at 90 deg (best 2.97 m/s, share 0.62, against 3.57, 0.745); at 45 and 60 deg one plant cannot turn
+     the run fully. (The plant and penultimate contacts overlap in double support, so their budgets overlap too.)
+  3. Plant knee follows both: drop 0.5x / 1x / 1.5x gives 0.72 to 1.02 / 1.25 to 1.43 / 1.61 to 1.74 rad; foot distance 0.8x / 1.2x
+     gives 1.53 to 1.73 / 0.80 to 1.06 rad. Penultimate knee follows the drop only (1.29 to 1.38 / 1.63 to 1.78 / 1.90 to 2.08 rad; the
+     foot distance moves it under 0.05). (This tool measures the penultimate knee over that foot's own contact: 1.63 to 1.78 rad at the
+     built values, where M15's `cut-check.py` took 0.5 s before the plant and got 2.08 to 2.34.)
+  4. Recording 2's 79 deg cut: triggered **once** (one cut object, started 13.983 s, active to 17.317 s). It stays in its braking phase
+     from 13.98 to 16.24 s: the takeover needs a touchdown while the other foot is in the air on the turn side, and each touchdown
+     (14.142, 14.492, 14.842, 15.192, 15.542, 15.892 s) is followed one frame later by an overstretch lift of the other foot. The
+     braking phase holds the speed at 2.823 m/s, also after the stick is let go at 15.19 s; the 2.2 s fallback then runs the cut out.
+- **Line 6:** the nine tests with "Planted cuts" off (`run.py ... tests ... --off pcuts`) are byte-identical between af82e6e and
+  0cc8a29 (md5 2f930c6a82037b7a4838d8a5cc6f8969, also the page before M14's).
+- **Correction, same day:** the report's summary first gave the sweep's numbers as if they were all runs (spike counts 294 and
+  "up to 17.9 vertical"); corrected in the report to all 23 runs (435 spikes; recordings up to 21.8) by the second PR.
+- **Not done:** no fixes (measure only). Not separated: how much of each spike comes from the legs' reach limit against the pose's
+  other jumps; that would be the next measurement.
+- **What CJ should expect:** nothing changes in the game or the sandbox.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
