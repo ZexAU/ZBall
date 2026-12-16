@@ -176,8 +176,8 @@ Spec: measure and write only; no change to `src/`, the sandbox or any tool.
 Switch: none (no behaviour change).
 Pass lines:
 1. `docs/handoff-assets/research-briefs/brief-2-result.md` exists and its text matches the Doc's export (the Mediator diffs them).
-2. The inventory has one row for every `function` and every top-level `const` table in the sandbox file (the Mediator counts
-   them with grep and compares; zero missing).
+2. The inventory has one row for every `function` declaration and every line starting `const NAME = {` or `const NAME = [`
+   in the sandbox file (the Mediator counts both with grep on the same commit and compares; zero missing).
 3. Every row marked in the game or imitated names a game file and line that exists on the `Animation` head the Results name; the
    Mediator opens at least 10 of them, and every one checked says what the row claims. Any wrong one fails this line.
 4. Parts b, c, d and e are present, and every claim in them names a file and line.
