@@ -260,7 +260,7 @@ Results (Agent, 16 Dec 2026):
      sandbox's own table, step 1040), where the game has 4.5 and 7.0 (`src/tuning.js:25` and `:26`). The rule is the game's; the
      numbers are the sandbox's body settings. Using the game's would change how fast the sandbox runs (7.0 caps its sprint).
   2. **No walk mode from the stick:** the game has none; a small stick is a slow jog target, and the sandbox's gait walks below
-     its own threshold by speed (636 to 638). Stand, Walk, Defense and Cuts stay on keys 1 to 6.
+     its own threshold by speed (638 to 640). Stand, Walk, Defense and Cuts stay on keys 1 to 6.
   3. **The script has a fourth column, the camera yaw,** besides time step, stick x and y and R2: the stick is relative to the
      camera, so without it a playback would move differently if the camera had been turned. The file also carries the settings
      (body, layers, grip, fall on/off), which playback applies.
