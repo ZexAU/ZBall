@@ -2103,3 +2103,108 @@ too: the Agent's option 2. Exit share is taken of the plan's approach speed (the
 Agent proposed and as the briefs mean. Rewritten as M14. Not counted as a miss of the build: nothing was built.
 Outside review (after two misses): -
 CJ's game: -
+
+## M14: Every sharp change of direction is a planned brake, plant and launch, the 180 included (sandbox)
+Status: Not done        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner by angle, `cut-check.py` already built in M10)        For: the main Agent chat
+Why: CJ, 16 Dec: "the brake change thing only works when near perfectly 180 degrees. i propose anything that changes direction uses that
+animation, and the launch pivots slightly compared to the 180 version. this should cover the worst issue where a turn but not quite 180
+becomes a jumbled mess of legs"; "i did a bunch of sharp turns that i think should initiate a stop pivot, but instead the legs go wild".
+Standing decision (Decisions Part B): a visible body response within about 100 ms of a stick change ("for the input, 100 is very
+reasonable"). M10 (archive): measured before any change, today's 180 shows nothing for 317 ms at 3 m/s (708 ms at 150 deg) and plants
+0.61 to 0.64 s at 4.5 to 6 m/s; turns of 45 to 120 deg are plain cuts with catch steps in 6 of 12 sweep cases and falls at 90 and 120 deg.
+References (Brief 2, motion brief 9): plant contact about 0.10 + 0.0023 x angle s; a penultimate braking step from about 60 deg (0.19 s at
+90, 0.38 to 0.46 s at 180; knee to 1.8 rad at 90, 2.0 to 2.1 at 180); pelvis pre-rotated about 0.45 x the angle; exit at 100%, 72 to 77% and
+55% of the approach speed at 45, 90 and 180 deg.
+Spec: in the sandbox only. One planner (brake, penultimate step, plant, drive out) for every direction change the flick read (M6) calls a
+cut, from the cut threshold to 180 deg, each phase scaled by the angle from the references; the launch turns the body by the angle asked.
+The 180 is part of it and may change. The body shows the brake (pelvis drop, turn or lean) within 100 ms of the flick at every speed, also
+when the speed is already under the approach speed. Every value a slider with a plain tooltip, marked with its brief or [est.].
+Exit share is the speed when the plant ends over the plan's approach speed (min(entry speed, 5.6 - 0.009 x angle)).
+Must not change: curves (a sweeping stick still runs a curve), straight running.
+Switch: a sandbox layer "Planted cuts" (on by default in the sandbox); off gives today's behaviour exactly.
+Pass lines (all measured with `tools/anim-sandbox/harness/cut-check.py`, extended as needed):
+1. CJ's two recordings replayed: every cut is the planned plant (the cut log lists angle and planner); catch lifts (overstretch, past the
+   lift point, missed step) during cuts: 0; with falls on, 0 falls and 0 slips during cuts.
+2. The sweep (45, 60, 90, 120, 150, 180 deg at 3, 4.5 and 6 m/s): plant contact within 15% of 0.10 + 0.0023 x angle s; exit share within
+   0.08 of the reference at that angle (interpolated between 45, 90 and 180); the run after the launch within 5 deg of the asked
+   direction; catch lifts 0; falls and slips 0 with falls on.
+3. Pelvis pre-rotation at the plant within 0.1 rad of 0.45 x the angle at 45, 90, 135 and 180 deg.
+4. Flick to first visible brake (pelvis height or yaw change over 1 cm or 2 deg): 100 ms or less in every sweep case.
+5. M6's three circles: still no cuts; `curve-check.py` otherwise unchanged except where a cut it lists is now planned (listed).
+6. M5's tool on the two recordings: in the cut phase, the drawn centre behind the rear heel no more often than before (numbers both ways).
+7. With "Planted cuts" off: the nine tests, `stick-check.py`, `curve-check.py` and `cut-check.py` identical to before (exact).
+8. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if a line cannot be met at some angle or speed because the references
+disagree with each other there, stop and show the numbers; the Mediator decides. No other stops on the 180's account.
+Expected in CJ's game: at /test/sandbox/, any sharp turn brakes, plants the outside foot and launches the new way: a slight pivot at 60
+deg, more at 90, the full turn at 180. The body reacts at once to the flick, even at a jog. No jumble of legs. The 180 changes a little
+(it reacts sooner, plants a touch shorter at speed): CJ looks at it again.
+Results (Agent, 16 Dec 2026): **built, then stopped at the stop condition** (exit speed against plant time and grip); the
+layer is **off by default** for now, so /test/sandbox/ behaves as before (turn on "Planted cuts" in the layers panel to see it).
+- **Files and commit.** `Animation` 5c674d4: `tools/anim-sandbox/index.html` (the "Planted cuts" layer `LY.pcuts`, `pcutPlan`,
+  16 sliders with their sources in the Game feel group; the layer checkboxes now show each layer's real state),
+  `harness/cut-check.py` (adds the planner per cut, the plan's approach speed, the exit share as M14 defines it, 135 deg in the
+  sweep). Nothing outside `tools/anim-sandbox/`.
+- **What it does (layer on).** Every cut the flick read starts runs the sharp turn's phases, scaled by the angle: plant contact
+  (0.10 + 0.0023 x angle) x agility, penultimate step 0.15 / 0.19 / 0.42 s at 45 / 90 / 180 deg, hip drop 0.04 / 0.10 / 0.12 x H,
+  exit 100 / 74.5 / 55%, pelvis turned 0.45 x angle by the plant (30% of it shown from the flick), the plant foot placed opposite
+  the planned change of velocity, the drive filling the rest of the planned contact. The plan sets the entry speed at the plant
+  so the plant can make the change in its time; under 90 deg, when no entry speed can, he keeps his speed and the plant turns him
+  as far as its push allows, the next steps finishing the turn (Brief 2, "about 0.7 x the requested angle per cut").
+- **Measured with the layer on** (`cut-check.py`, falls on, agility 70; columns: plant contact against 0.10 + 0.0023 x angle;
+  exit share (speed when the plant ends / min(entry, 5.6 - 0.009 x angle)) against the reference; pelvis at the plant against
+  0.45 x angle; flick to first visible brake):
+  | Case | Contact | Exit share (ref) | Pelvis, rad (ref) | Visible, ms | Falls / slips | Catches |
+  |---|---|---|---|---|---|---|
+  | 45 at 3 / 4.5 / 6 | +2% each | 1.01 / 0.99 / 0.99 (1.00) | 0.35 (0.35) | 83 / 92 / 33 | 0 | 0 |
+  | 60 at 3 / 4.5 / 6 | +2% | 0.93 / 0.91 / 0.91 (0.915) | 0.47 (0.47) | 75 / 75 / 33 | 0 / 0 / 1 and 1 | 0 |
+  | 90 at 3 / 4.5 / 6 | 0% | **0.58 / 0.54 / 0.57** (0.745) | 0.70 (0.71) | 67 / 67 / 33 | 0 / 0 / 1 and 0 | 1 / 0 / 0 |
+  | 120 at 3 / 4.5 / 6 | 0% | 0.59 / **0.34 / 0.35** (0.68) | 0.94 (0.94) | 67 / 67 / 33 | 0 / 1 / 1 | 1 / 1 / 1 |
+  | 135 at 3 / 4.5 / 6 | -1% | 0.66 / **0.27 / 0.26** (0.647) | 1.06 (1.06) | 67 / 67 / 33 | 0 / 1 / 2 and 1 | 0 / 1 / 1 |
+  | 150 at 3 / 4.5 / 6 | -1% | 0.63 / **0.26 / 0.24** (0.615) | 1.18 (1.18) | 67 / 67 / 33 | 0 / 1 / 1 | 0 / 1 / 0 |
+  | 180 at 3 / 4.5 / 6 | -1% | 0.56 / 0.49 / **0.43** (0.55) | 1.41 (1.41) | 58 / 25 / 33 | 0 / 1 / 0 | 1 / 0 / 0 |
+  Run after the launch: 0.0 to 7.6 deg off (over 5 deg at 60 at 4.5 and 6, 90 at 6, 45 at 6). CJ's arc recording: 4 cuts (61 to
+  93 deg), all planted; catches in cuts 2; falls 3, slips 3 (not yet split by phase). Stand-after-running: 1 cut (79 deg),
+  planted, 8 catches (overstretch), 6 falls (3 tip-overs, 2 slips, 1 step). M6's circles: still 0 cuts; the jump-90 cut is
+  now planned.
+- **Why stopped: the references together need a plant push the sandbox's grip does not allow.** Taking the best possible entry
+  speed (a stop for 90 deg and over), the least velocity change the plant must make, over the references' contact time:
+  | Angle | Contact, s | Needed, from entry 3 / 4.5 / 6 m/s |
+  |---|---|---|
+  | 45 | 0.204 | 1.06 / 1.59 / 1.84 g |
+  | 60 | 0.238 | 1.02 / 1.53 / 1.72 g |
+  | 90 | 0.307 | 0.74 / 1.11 / 1.18 g |
+  | 120 | 0.376 | 0.55 / 0.83 / 0.83 g |
+  | 135 | 0.410 | 0.48 / 0.71 / 0.71 g |
+  | 180 | 0.514 | 0.33 / 0.43 / 0.43 g |
+  The sandbox's plant push is 0.78 g at agility 70 (0.68 to 0.84 g by agility, "kept just under the grip limit"), and its slip
+  check trips at the shoe grip, 1.0 g. And arriving stopped needs braking the references do not show either: Brief 2's own
+  180 arrives at 2.68 of 4.0 m/s and makes 4.88 m/s in the 0.51 s plant, about 1 g. Under 90 deg the plan already turns only
+  partly (exit shares pass); from 90 deg at speed it cannot both brake that hard before the plant and fit the plant's time.
+  Tried with the plant push at 1.0 g (braking cap 0.8 g) and at 1.2 g (1.0 g): slips and falls in most sweep cases (1.0 g:
+  14 of 21 cases fall; 1.2 g: 19 of 21).
+- **Options (for the Mediator and CJ; recommendation first):**
+  1. **Keep the plant time and grip, let the exit share fall at speed** (judge it at 3 m/s, or against what the grip allows):
+     contact, pelvis, the visible brake and the 45 and 60 deg exits already pass; then fix the falls and catches.
+  2. Keep the exit share and let the plant last longer at speed (as long as the grip needs: about +30 to +60% at 120 to 150 deg).
+  3. Raise the shoe grip and the plant push to what the references imply (about 1.2 g at 90 deg from 6 m/s, more under 90): a
+     change to the sandbox's physics judge, beyond this task.
+- **Not done:** the falls and catches above (looked at only far enough to see they come with the hard pushes); M5's balance
+  numbers for the recordings (line 6).
+- **With the layer off** (today's default): the nine tests identical to the page before M14 (md5 2f930c6a82037b7a4838d8a5cc6f8969);
+  `curve-check.py` identical (md5 60a948e37b1130f6de69dbe4942b6131); `cut-check.py` identical to the page before M14 (md5
+  abd46b473d5ce8aa90ff94a1eae822ea); `stick-check.py` exit 0 with the same determinism block; every recording in `recordings/`
+  played on both pages: path difference 0.
+Verdict (Mediator, 16 Dec 2026): **Not done** (stopped at its stop condition after building; the first miss on the planted cut).
+Passed by its own table: plant contact within 2% at every angle; pelvis at the plant on 0.45 x angle; flick to first visible brake 25 to
+92 ms everywhere; exit shares at 45 and 60 deg; with the layer off, every check identical (md5s listed). Not met: exit share from 90 deg at
+4.5 and 6 m/s (0.24 to 0.57 against 0.55 to 0.745), runs after the launch over 5 deg in four cases, falls and catches in the sweep and the
+recordings, M5's balance numbers not given. The stop condition was right: the planner's plant push is a fixed share of body weight
+(`plantAcc` = g x mu x 0.68 to 0.84, `tools/anim-sandbox/index.html` 918), and from 90 deg at speed the references need 0.7 to 1.8 g.
+Mediator's reading of the cause: the slip judge already measures grip against the floor's push-back (`PH.need` = horizontal / (g +
+vertical acceleration), 1375 to 1376), so it is right; the planner never loads the floor. Real plants do: horizontal forces up to 1.84
+body weights on a braking step with 3.97 vertical (Brief 2), 1.26 / 1.85 in a jump stop and about 0.9 average in 90 and 180 deg plants
+(motion brief 9). The Agent's 1.0 and 1.2 g trials raised the push without the load, so the judge tripped. Decision: the planner loads
+the plant (centre of mass dropping into it and driving up out of it) and pushes up to mu x that support; the judge is not changed. M15.
+Outside review (after two misses): -
+CJ's game: -
