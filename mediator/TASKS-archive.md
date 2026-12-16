@@ -2019,3 +2019,87 @@ Mediator's): the Agent's option 1, an own-size collider offset inside the body s
 a call at game start for players who never change role. The two conventions stay as recorded debt. The fix is M13.
 Outside review (after two misses): -
 CJ's game: -
+
+## M10: Every sharp change of direction is a planned brake, plant and launch (sandbox)
+Status: Not done        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner generalised by angle, a checking script on two recordings and a stick-jump sweep)        For: the main Agent chat
+Why: CJ, 16 Dec, with his pad in the sandbox (Curves on): "the brake change thing only works when near perfectly 180 degrees. i propose
+anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version. this should cover the
+worst issue where a turn but not quite 180 becomes a jumbled mess of legs"; "i did a bunch of sharp turns that i think should initiate a
+stop pivot, but instead the legs go wild". Mediator's measurement of his recording (`mediator/evidence/stick-2026-12-16-sharp-turns-arc.json`,
+replayed on de21387): six turns of 61, 63, 68, 93, 94 and 117 deg ran as plain cuts (`cutTick`); the planned sharp turn (`sharpTick`,
+brake, penultimate step, plant, drive) starts only at `TURN.minDeg` 135 (`tools/anim-sandbox/index.html` 900); 16 of the recording's
+lifts were catches (9 overstretch, 7 past the lift point). Real cuts at 45 and 90 deg are also planned plants, shorter and with less pivot
+(Brief 2 and motion brief 9: plant contact about 0.10 + 0.0023 x angle s, 0.20 s at 45 deg, 0.30 at 90, 0.51 at 180; a penultimate braking
+step from about 60 deg, 0.19 s at 90 and 0.38 to 0.46 s at 180, knee to 1.8 rad at 90 and 2.0 to 2.1 at 180; pelvis pre-rotated about
+0.45 x the angle; exit at 100%, 72 to 77% and 55% of approach at 45, 90 and 180 deg).
+Spec: in the sandbox only.
+1. One planner for every direction change the flick read (M6) calls a cut: the sharp turn's phases (brake, penultimate step, plant,
+   drive out), each scaled by the angle from Brief 2 and motion brief 9 as above, from the cut threshold up to 180 deg; the launch turns
+   the body toward the new direction by the angle asked (a slight pivot at 60 deg, the full turn at 180). The 180 itself stays as it is.
+2. Every value a slider with a plain tooltip; values read from the briefs are marked with the brief, estimates marked [est.].
+3. The visible response stays within motion brief 10's 100 ms: the body starts its brake (pelvis drop or turn) within 100 ms of the flick.
+Must not change: the 180 (stick jump of 180 deg plays exactly as before), curves (a sweeping stick still runs a curve), straight running.
+Switch: a sandbox layer "Planted cuts" (on by default in the sandbox); off gives today's behaviour exactly.
+Pass lines:
+1. CJ's two recordings (`mediator/evidence/stick-2026-12-16-sharp-turns-arc.json` and `...-stand-after-running.json`, copied to
+   `tools/anim-sandbox/recordings/`) replayed: every cut is the planned plant (the cut log lists angle and planner); catch lifts
+   (overstretch, past the lift point, missed step) during cuts: 0; with falls on, 0 falls and 0 slips.
+2. A scripted stick-jump sweep (45, 60, 90, 120, 150, 180 deg, each at 3, 4.5 and 6 m/s): plant contact time within 15% of 0.10 +
+   0.0023 x angle s (agility at the default); exit speed share within 0.08 of the briefs' value at that angle (interpolated between 45,
+   90 and 180); the run after the launch within 5 deg of the asked direction; catch lifts 0; falls and slips 0 with falls on.
+3. Pelvis pre-rotation at the plant: within 0.1 rad of 0.45 x the angle (motion brief 9's fit) at 45, 90 and 135 deg.
+4. Time from the flick to the first visible brake (pelvis height or yaw change over 1 cm or 2 deg): 100 ms or less in every sweep case.
+5. The 180 stick jump: the path is identical to before (exact). M6's three circles: still no cuts.
+6. M5's tool on the two recordings: in the cut phase, the drawn centre is behind the rear heel no more often than before (numbers before
+   and after under Results).
+7. With "Planted cuts" off: the nine tests, `stick-check.py` and `curve-check.py` identical to before (exact).
+8. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if one planner cannot cover 45 to 180 deg without breaking the 180 as it is,
+stop and say where; the Mediator takes the choice to CJ.
+Expected in CJ's game: at /test/sandbox/, any sharp turn (not only a near 180) brakes, plants the outside foot and launches the new way,
+pivoting a little for a 60 deg turn and fully for a 180; no jumble of legs. The 180 and curves feel as now.
+Results (Agent, 16 Dec 2026): **stopped before building (rule 1); a question on the Spec.** Nothing in the sandbox changed.
+- **Files and commit.** `Animation` 07937dc: `tools/anim-sandbox/harness/cut-check.py` (new, measure only) and CJ's two recordings
+  copied unchanged to `tools/anim-sandbox/recordings/`. The sandbox page is untouched (on de21387 + this commit).
+- **Why stopped.** Line 5 says the 180 must play exactly as before, but measured before any change, today's 180 already misses
+  lines 2 and 4 in some sweep cases, so no build can pass all lines without changing the 180:
+  | Stick jump | Plant contact, s (line 2: 0.514 +/- 15% = 0.437 to 0.591) | Flick to first visible brake, ms (line 4: 100 or less) |
+  |---|---|---|
+  | 180 at 3 m/s | 0.500 | **316.7** |
+  | 180 at 4.5 m/s | **0.608** | 33.3 |
+  | 180 at 6 m/s | **0.642** | 33.3 |
+  | 150 at 3 / 4.5 / 6 m/s (today also the planned turn) | 0.475 / 0.575 / 0.583 | **708.3** / **283.3** / 33.3 |
+  Plant contact here is the plant foot's touchdown to its lift (for the planned turn: the stop plus the 0.25 s drive). At 3 m/s
+  the planned turn waits for the next touchdown of a foot before anything shows (the speed is already under its approach speed,
+  so there is no braking to see).
+- **What the 180 does on the other lines today (for the choice):** exit share, taking the briefs' approach speed as the plan's
+  own approach (min(entry speed, 5.6 - 0.009 x angle) = 3.98 m/s): 0.52 at 3 m/s, 0.47 at 4.5 and at 6 m/s, against 0.55 +/- 0.08
+  (inside, at the edge); run after the launch 0.0 deg off; pelvis turn at the plant 1.40 rad (0.45 x 180 deg = 1.41).
+  (Corrected definition: the tool's `exit_share` field divides by the speed at the plant foot's touchdown, 0.72 to 0.99 for the
+  180; the briefs mean the approach speed, so the numbers in this sentence are worked from its `exit_speed` field.)
+- **Today's plain cuts, for reference (sweep, falls on):** 45 to 120 deg run `cutTick`; first visible brake 33 to 58 ms
+  everywhere; plant contact 0.23 to 0.41 s; pelvis turn at the plant 0 to 0.33 rad (0.45 x angle asks 0.35 to 0.94); run after
+  the launch 3.8 to 8.7 deg off; one fall with one slip at 90 deg (3 and 4.5 m/s) and at 120 deg (3 m/s); catch lifts in 6 of
+  the 12 cases.
+  CJ's arc recording: 6 cuts (61 to 117 deg), all plain, 7 catches in cuts, 4 falls, 1 slip; the stand-after-running recording:
+  1 cut (79 deg), 3 catches, 7 falls (3 tip-overs, 2 slips, 2 steps). Command (repo root, `Animation`):
+  `python3 tools/anim-sandbox/harness/cut-check.py tools/anim-sandbox/index.html` (two runs identical, md5
+  9089f3706bf62a5d08652eef084bd924).
+- **Options (for the Mediator; recommendation first):**
+  1. **Judge lines 2 and 4 below 170 deg only, and keep the 180 exact** (line 5 as written). The one planner scales every phase from
+     the cut threshold to 170 deg and hands over to today's 180 from there. Quickest, and keeps the turn CJ already likes.
+  2. Let the 180 change too, so every angle meets lines 2 and 4 (the 180's drive starts earlier and something shows within 100 ms
+     at 3 m/s). Line 5's "identical" goes; the 180 then needs CJ to look at it again.
+  3. Keep the 180's path exact but add a visible brake pose at the flick (pelvis and facing only). The path may still move,
+     because the feet react to the pelvis; it would need measuring first.
+- **Also unclear, for whichever option:** which speed the exit share is taken of. I would use the plan's approach speed (as
+  above) and the speed when the plant ends.
+- **Not done:** everything in the Spec's parts 1 to 3.
+Verdict (Mediator, 16 Dec 2026): **Not done** (stopped before building; the Spec contradicted itself, the Mediator's error).
+Line 5 kept the 180 exactly as it is, while lines 2 and 4 judge every angle up to 180; the Agent measured today's 180 first (`cut-check.py`,
+two runs identical) and it misses them: first visible brake 317 ms at 3 m/s (708 ms at 150 deg), plant contact 0.608 and 0.642 s at 4.5 and
+6 m/s against 0.437 to 0.591. The 100 ms rule is CJ's standing decision (Decisions Part B, 2K-style transitions), so the 180 has to meet it
+too: the Agent's option 2. Exit share is taken of the plan's approach speed (the brake's target, min(entry, 5.6 - 0.009 x angle)), as the
+Agent proposed and as the briefs mean. Rewritten as M14. Not counted as a miss of the build: nothing was built.
+Outside review (after two misses): -
+CJ's game: -
