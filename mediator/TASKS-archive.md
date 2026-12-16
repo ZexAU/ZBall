@@ -1865,3 +1865,88 @@ sideways acceleration needs; it applies on curves only, so straight running and 
 Also seen: with Curves on, the sandbox's Cuts test is worse (slips 2 to 3, worst joint 11.2 to 24.6 deg); not looked into.
 Outside review (after two misses): -
 CJ's game: -
+
+## M8: Find why players change size when possession changes (measure only)
+Status: Done        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 1.5 hours (one log path, a per-possession table, a history search)        For: the Agent project's second chat
+Why: CJ, 16 Dec, playing 1v1 against a bot: "they were constantly growing/shrinking. i observed already that when i lost the ball i
+would shrink to a default build, when i gained it again i would become large again as my build dictated". `CLAUDE.md`: "each player
+keeps their own body and colour all game". Found by the Mediator checking M7: in the sim (`runMatch`, `defender: true`, Balanced at
+1.50 m) every possession logs "1.50 m attacking ... 1.98 m defending", whichever side has the ball. The design is one body per player
+in both halves of the kit, copied by `kitSize` (`src/players.js` 183 to 198); roles swap in `rolesSwap` (`src/rules.js` 73) and kits are
+set in `rolesInit` (`src/rules.js` 31 to 40).
+Spec: no change to `src/`. Report in `docs/rules.md` (a section "Body per player, M8").
+1. **Measure each player's body per possession**, in the headless sim and in the browser game (rules on, 1v1 against a bot, and 2v2),
+   with the human's build clearly different from the bot's (for example 1.70 m against 2.20 m): for every possession, each player's
+   height, wingspan and weight while attacking and while defending, as used by the physics body, the drawn body and `dunkWindow`.
+2. **Find the cause**: the file and line where the wrong size is taken (which kit half, which copy is missing or stale), and every place
+   that reads a size during play (`P.plHeight`, `P.defHeight`, `bodyOf` or `kitSize` callers) with which player it is meant to be.
+3. **Since when**: the first commit where a 1v1 against a bot shows the size change (a scripted search over the history, or the commit
+   that introduced the cause, with its PR), and which modes it affects (1v1, 2v2, online, Practice, a bot game behind the menu).
+4. **What it has skewed**: which measurements since then ran with the wrong sizes (M4's end heights, M7's counts, sim stats), named.
+Pass lines:
+1. The per-possession table exists for the sim and the browser game, 1v1 and 2v2, at least 6 possessions each, and shows whether each
+   player's size changes with possession; the commands are under Results and the Mediator re-runs the sim one.
+2. The cause is named with file and line, and a one-line demonstration (a setting or a stub that holds the right size for one player)
+   shows that player's size then stays the same across possessions in the sim (run once, not committed to `src/`).
+3. The commit or PR that introduced it is named, with how it was found (the search script or the diff), or Results says why it cannot
+   be found.
+4. The list of affected measurements is present.
+5. No file under `src/` changes.
+Reading rule: deterministic (the sim repeats exactly). Stop condition: if the sizes are right in the browser game and wrong only in
+the sim, say so and stop: then it is a sim fault, and CJ's report has another cause, which the Mediator takes back to him.
+Expected in CJ's game: nothing changes. CJ gets a plain answer: why sizes swap, since when, and what it has affected; the fix is the
+next task.
+Results (Agent, 16 Dec, second Agent chat):
+**Commits.** `522977c` (branch `m8-body-per-player`), merged by PR 315 as `b9b9b3b`. Status In progress in `629e706`.
+**Files changed:** `docs/rules.md` (new section "Body per player, M8"), `tools/body-per-possession.js` (new), `docs/STATE.md` ("Now"
+line and one proposal), `mediator/TASKS.md` (this). **No file under `src/` or `sim/` changed** (`git diff 0702515 b9b9b3b --stat --
+src sim`: empty).
+**Pass 1 (tables).** In `docs/rules.md` M8, raw tool output: sim 1v1 (8 possessions), sim 2v2 (8), browser 1v1 (6), browser 2v2 (6),
+plus the browser game started from the background game with the away side on the ball (6). Commands (repo root):
+`node tools/body-per-possession.js` (sim 1v1: you 1.70 m, opponent 2.20 m, seed 1); `--two` (2v2);
+`node tools/body-per-possession.js --browser --you 2.20 --poss 6` (and `--two`, and `--watch-first away` / `home`).
+Re-run of the sim 1v1: identical output (`diff` empty). Results: in the **sim** every size follows the role (attacker 1.70, defender
+2.20 on every possession, whoever they are; `bodySize`, `P`, kits, capsule). In the **browser** each player keeps one size in `P`, the
+kits, `bodySize` and the drawn rig; only the **physics capsule** of the defender and of off-ball players is the 1.90 m reference. The
+`Animation` branch with the planted gait on (a throwaway worktree with /test/'s deploy edit) gave the same 1v1 table.
+**Stop condition, read carefully:** the sizes are not "right in the browser and wrong only in the sim": the browser has its own two
+size faults (causes 2 and 3 below), so I went on. But **neither reproduces exactly what CJ describes** ("shrink to a default build
+when I lost the ball, large again when I gained it"): cause 2 is a physics-only change (nothing drawn changes; drawn top per player
+1.64 to 1.72 for 2.20 m and 1.52 to 1.56 for 1.98 m across possessions), and cause 3 swaps the two players' bodies for the whole game
+rather than flipping each possession. I did not find a path in the browser where the drawn body flips with possession; paths not
+tried: Practice, Multiplayer, Play again, a pause-menu build change mid-game, a bot seat with its own build. A bug log from CJ's game
+would settle it.
+**Pass 2 (cause and demonstration).** Three causes, with file and line, in the section's table: (1) `sim/sim.js` 45, the sim's default
+`oppBuild: 'mirror'`, acting through `src/rules.js` 40 and `src/players.js` 191; (2) `src/players.js` 125, `roleEnter` resizing every
+defender and off-ball player to the reference capsule; (3) `src/menuplay.js` 92 (`rosterApply` writes your build into `P`, line 25)
+before `setupStart` leaves the background game, so with the away side on the ball your build is saved into its kit (`ctxBind`,
+`src/players.js` 215 and 216). Demonstration in the sim, run once, nothing in `src/` changed: `--set oppBuild=balanced` gives every
+player one `bodySize` across possessions (1v1 and 2v2); with `--stub-capsule` too (a run-time wrapper around `bodyResize` in the tool)
+home1's capsule is 1.70 m at every possession ("home1: bodySize heights 1.7; capsules 1.7 (one size)").
+**Pass 3 (since when).** `git log -S` on each cause's line over the full history (back to the first commit, 13 Dec): (1) `84ec2ae`,
+PR 46; (2) `0d8561f`, PR 87; (3) `c241183` (PR 179, the start order) with `9903806` (PR 183, the background game); all 14 Dec. Not
+confirmed by running the old commits: the tool needs the My Player gallery, which they lack (tried at `9903806`, it stops there).
+**Pass 4 (skewed measurements).** Listed in the section: M4's 1v1 games at 1.50, 2.40, 1.20 m (both sides attacked at the set height
+against a 1.98 m defender); M7's away counts (the "default opponent" attacked with the home build); every headless rules game since 14
+Dec with two different bodies (`sim/cli.js` and its saved stats, `rating-value.js` and the rating prices, `tune-bots.js` and the bot
+tendencies, the IQ, block, stance and loose-ball studies, `tools/diagnose/`); cause 2 in every game since 14 Dec (contact, box-outs,
+post-ups against a 1.90 m capsule). Not affected: `tools/regression.js`, the dunk checks and the browser checks (they do not use
+`Sim.create`).
+**Correction to my own earlier work:** M7's Results said the away side was "the default opponent, 1.98 m"; in the sim it attacked with
+the home build (cause 1). The Mediator found it; this task explains it.
+**Proposed follow-ups (for the Mediator):** a fix task per cause (the sim's mirror default, or a sim option to turn it off for size
+measurements; the reference capsule in `roleEnter`; applying your build after the background game is left); re-running the
+measurements listed as skewed; asking CJ for a bug log of the shrinking he saw, since neither browser cause matches it exactly.
+Verdict (Mediator, 16 Dec 2026): **Done.**
+1. Done. The Mediator ran `node tools/body-per-possession.js` twice: identical output, 8 possessions, sizes following the role in the
+   sim (attacker 1.70, defender 2.20, whoever they are). The browser tables are in the report with their commands.
+2. Done. Three causes with file and line. The Mediator ran the demonstration (`--set oppBuild=balanced --stub-capsule`): home1 one size
+   and one capsule across possessions. Read `src/players.js` 125 (`bodyResize(p, PH)` for every defender and off-ball player).
+3. Done. 84ec2ae, 0d8561f, c241183 and 9903806 exist (14 Dec) and add the lines named (`oppBuild: 'mirror'` in `sim/sim.js`;
+   `bodyResize(p, PH)` in `roleEnter`).
+4. Done. The skewed measurements are listed.
+5. Done. `git diff 0702515 b9b9b3b -- src sim` is empty.
+Open: neither browser cause reproduces exactly what CJ saw (his drawn body shrinking when he lost the ball and growing back when he got
+it). Cause 2 changes the physics capsule only; cause 3 swaps bodies for a whole game. A bug log from CJ's game settles it.
+Outside review (after two misses): -
+CJ's game: -
