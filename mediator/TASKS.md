@@ -50,6 +50,9 @@ branch: two chats writing it on different branches would conflict). Finished tas
    against it, and we look further into what they agree on"]
 12. **Every task has a size** (a time budget, written by the Mediator), set from a count of the work first (M4: 2,540 literals do
    not fit 2 hours).
+13. **Test builds default on.** A new switch is on by default in the sandbox and on /test/ from its first push, finished or not, so CJ
+   can test it; only `main` keeps it off. A task that stops does not switch its work off there. (CJ, 16 Dec: "why is it default off? i
+   mentioned it should default on for testing purposes".)
 
 ## The Agent's rules
 
@@ -207,7 +210,7 @@ Spec: in the sandbox only, inside the "Planted cuts" layer (M14).
 2. With that limit, plan the entry speed, contact time and exit as M14 does, aiming at the references (contact 0.10 + 0.0023 x angle s;
    exit share 100 / 72 to 77 / 55% at 45 / 90 / 180 deg).
 Must not change: the slip judge (`physCheck`, `PH.need`, mu) and every other judge; curves; straight running; anything with "Planted cuts" off.
-Switch: "Planted cuts" (sandbox layer), on by default in the sandbox once this passes; off gives the page before M14 exactly.
+Switch: "Planted cuts" (sandbox layer), **on by default in the sandbox from now on**, finished or not, so CJ can test it (CJ, 16 Dec: "i mentioned it should default on for testing purposes"); off gives the page before M14 exactly. Turn it on in this task's first commit.
 Pass lines (with `cut-check.py`, falls on, agility at the default):
 1. The sweep (45, 60, 90, 120, 135, 150, 180 deg at 3, 4.5 and 6 m/s): plant contact within 15% of 0.10 + 0.0023 x angle s; exit share
    within 0.08 of the reference at that angle (interpolated between 45, 90 and 180); run after the launch within 5 deg; flick to first
