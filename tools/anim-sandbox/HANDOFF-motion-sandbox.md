@@ -4,7 +4,7 @@ Written 16 Dec 2026 for a fresh chat with no access to earlier conversations. It
 
 > **16 Dec 2026 update: the sandbox joined the game repo.** It now lives in `tools/anim-sandbox/` on the `Animation`
 > branch (task T30). The isolation rule in sections 1 and 7 no longer holds: read the game code as needed, and follow the
-> repo-root `CLAUDE.md`, `docs/DECISIONS.md` and `docs/TASKS.md`. Section 8 question 1 ("who controls movement") is settled by
+> repo-root `CLAUDE.md`, `docs/DECISIONS.md` and `mediator/TASKS-archive.md`. Section 8 question 1 ("who controls movement") is settled by
 > the game's ground rules: the game moves the body, the animation draws it (`docs/movement-animation.md`). See this folder's
 > `CLAUDE.md` for the current rules.
 

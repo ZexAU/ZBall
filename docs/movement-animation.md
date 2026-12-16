@@ -42,7 +42,7 @@ body is, the rig only draws it (see "Ground rules" below).
   the measured thigh and knee curves, land heel first and roll onto the ball at push-off; a foot lifts at toe-off when the leg is
   at full stretch. Hips, torso, arms, pivot, cut plant, air, shots and the gather are the same layers as classic, on top. The
   skeleton takes two optional pose fields for it, `footYawL/R` and `footPitchL/R` (classic leaves them unset and draws as
-  before). `ZBALL_GAIT=planted` runs any tool in `tools/` on it. Measured: `docs/TASKS.md` T30 Results.
+  before). `ZBALL_GAIT=planted` runs any tool in `tools/` on it. Measured: `mediator/TASKS-archive.md` T30 Results.
 - **The new body (T30 step 4, 16 Dec).** With Gait on Planted every figure is drawn as the sandbox's character: its proportions
   (`sbDims`, the sandbox's `dims()`) and the design chat's skinned low-poly body (`src/charrig.js`, 19 bones). `skelPose` solves the
   game's pose on those proportions and `sbJointsFrom` (`src/sbody.js`) turns it into the sandbox's joint object, which drives the body;

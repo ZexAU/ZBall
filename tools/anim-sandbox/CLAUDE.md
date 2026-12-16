@@ -2,7 +2,7 @@
 
 This folder is the lab for ZBall's new body motion: one procedurally animated player with feet planted on the floor, tested
 against physics (grip, balance, no mid-air cheats). It moved here from an untracked folder on 16 Dec 2026 so it can load the
-game's own code from `src/`. The work is task **T30** in `docs/TASKS.md`.
+game's own code from `src/`. The work is task **T30** in `mediator/TASKS-archive.md`.
 
 ## How this fits the game (main game chat, 16 Dec 2026)
 
@@ -18,7 +18,7 @@ game's own code from `src/`. The work is task **T30** in `docs/TASKS.md`.
   against motion capture (`docs/research/foot-skate.md`).
 - **Git:** commit and push only to the `Animation` branch, never to `main`. Open a pull request when a piece is ready; the
   project lead checks it in live games before it merges.
-- Follow the repo-root `CLAUDE.md`, `docs/DECISIONS.md` and `docs/TASKS.md` like every other game thread.
+- Follow the repo-root `CLAUDE.md`, `docs/DECISIONS.md` and `mediator/TASKS-archive.md` like every other game thread.
 
 ## Working with CJ on motion
 

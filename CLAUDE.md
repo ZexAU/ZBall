@@ -68,11 +68,24 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 
 ## Working rules
 
-- **How we work (16 Dec): one on one.** One chat works with CJ directly; no director and no hand-offs to other threads unless he
-  asks (`docs/DECISIONS.md` Part B). Propose first, say what CJ will see in the game, and wait for his go. Small steps, one push
-  per step. Animation work goes on the `Animation` branch (TEST build at /test/), everything else on `main` through PRs; commit
-  and push through GitHub, not CJ's local folder. CJ's game is the final check: before he plays, say what to expect, and say
-  plainly what is still wrong. Before a long session ends, update `docs/HANDOFF.md` and the project's handoff doc.
+- **How we work (16 Dec, evening): two chats.** The **Mediator** (project "ZBall Mediator") writes the tasks in
+  `mediator/TASKS.md` and owns whether they pass; the **Agent** (project "ZBall Agent") builds them. They never talk directly:
+  everything passes through the repo. Section owners and both sets of rules are at the top of `mediator/TASKS.md`. The Agent
+  builds only what a task's Spec says, writes evidence under Results, and never sets Done; the Mediator checks the evidence
+  itself and only Done work goes to CJ, with what he should expect. CJ's game is the final check. Each chat starts cold:
+  read this file, `docs/DECISIONS.md`, the "Now" section of `docs/HANDOFF.md` (the state), then the task. Nothing important
+  lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.
+  Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. Game and animation work
+  goes on the `Animation` branch (TEST build at /test/), docs and `mediator/TASKS.md` on `main`; commit and push through
+  GitHub (every push is a restore point), not CJ's local folder. Before a long session ends, rewrite `docs/HANDOFF.md` "Now".
+- **Switches.** Every new system or behaviour change goes behind its own setting (`src/tuning.js`, in the tuning panel), off
+  by default on `main`; `/test/` may turn it on at deploy time. With the switch off, the regression run (`node
+  tools/regression.js`) must equal the baseline exactly, shown in the Results. Each switch is listed in the switch register
+  (`docs/HANDOFF.md`) with its status (testing, default, retired); once a new path is the default and stable, the old path
+  is deleted and the switch retired, so defaults stay manageable (test the defaults, plus each switch on alone).
+- **Diagnose before building, one change at a time.** Measure where a problem actually fails (from CJ's real play: his bug
+  logs replayed) before proposing a fix; measure the spread between identical runs before claiming a difference. Don't go
+  quiet: tell CJ within about 30 minutes when something runs long, and push what works.
 - **Inputs are respected (principle 9):** prefer physical, visible counters (position, reach, timing) to hidden
   probability overrides. Each side keeps real options; no tool hard-locks the other side out. Assists bend an input
   a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0.
@@ -109,7 +122,7 @@ GitHub Pages deploys from main automatically and needs no republish. The same de
 - `CONTRIBUTING.md`: the board and PR checklist.
 - `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow and `docs/menu-spec-players.md` for the My Player gallery).
 - `docs/design-principles.md`: the standing design rules.
-- `docs/TASKS.md`: the record of larger jobs (Why, what to build, checkable pass lines, results); the working chat writes and revises it; a checker only when asked.
+- `mediator/TASKS.md`: the work queue between the Mediator and the Agent (section owners and rules at its top); `mediator/TASKS-archive.md`: finished tasks and all tasks from before 16 Dec evening.
 - `docs/DECISIONS.md`: CJ's current answer to each question; read it before asking him anything.
 - `docs/dunk-design.md`: the dunk rework (CJ 15 Dec): decide at take-off, take-off window (T13, built), hand in the air, blocks by contact (T24, T25, drafts).
 - `docs/rules.md`: possessions, fouls, pivot, dead ball.
