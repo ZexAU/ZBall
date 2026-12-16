@@ -219,7 +219,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M3: Rating ceilings you can move, and one height range of 1.50 to 2.40 m
-Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1 hour        For: the Agent project's second chat (runs beside M2; no shared files)
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1 hour        For: the Agent project's second chat (runs beside M2; no shared files)
 Why: CJ, 16 Dec: "we have our values which are acting as approximates and we can shape them to how it makes sense in a video game.
 we can extrapolate down if the player wants to be tiny ... i dont think anything in the data prevents us from just moving the
 slider"; "sounds like a simple task for a secondary agent". Decisions Part B (thin real-world values are approximations shaped for
