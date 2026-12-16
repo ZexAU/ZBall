@@ -1,4 +1,4 @@
-// dunk-window-check.js: T13 (docs/TASKS.md, docs/dunk-design.md 2). The dunk's take-off window over a sweep of bodies
+// dunk-window-check.js: T13 (mediator/TASKS-archive.md, docs/dunk-design.md 2). The dunk's take-off window over a sweep of bodies
 // (height 1.80 to 2.25 m, wingspan +0 to +0.25 m, vertical rating 40 to 99, capped by the height's real ceiling), run
 // speeds and approach angles. Each dunk is held in from well outside: R2 and the stick toward the rim from 11 m out, the
 // shot stick pressed on the first step the game reads it as a dunk (finishFor), which is the earliest an input held from

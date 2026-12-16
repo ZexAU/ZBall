@@ -1,8 +1,55 @@
-# ZBall handoff (16 Dec 2026)
+# ZBall state and handoff
 
-Cold-start record for a new chat (ZBall works one on one since 16 Dec: one chat with CJ, no coordinator; `CLAUDE.md` "How we work"). Everything the old project knew is meant to be
-here or in the docs this file points to. Read this, then `CLAUDE.md`, `docs/DECISIONS.md`, `docs/TASKS.md` (start at its
-"Status index at handoff") and the spec for the area you touch.
+The State file (since 16 Dec 2026, evening). **"Now" is rewritten, never appended to**, by the Agent at the end of every chat;
+the version it replaces moves to the appendix at the end. Below "Now" is the cold-start record: how to run, deploy, the
+branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
+`CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
+
+## Now (16 Dec 2026, evening, Agent)
+
+**Waiting on:** the Mediator's first task. The Agent builds nothing until then.
+
+**What exists:**
+- `main`: the game as it was (instant movement, classic gait). Untouched since 16 Dec apart from docs.
+- `Animation` branch, head d44ead5, live on /test/ (https://zexau.github.io/ZBall/test/):
+  - T30: the motion sandbox's character (skinned body, proportions, planted feet, hips, trunk, arms, head) behind
+    Gait > Planted, on by default on /test/. Afternoon fixes from CJ's own bug log, each measured on its replay: hip drop on
+    quick changes (27 cm to about 7 cm), side lean (flapping at up to 26 deg to at most 10 deg), jump-shot landing (feet
+    jumped 20 cm, now 0), arm swing moved back, shoulders tilt with the trunk. CJ had not judged these when the system changed.
+  - T36 step 1: Realistic movement (`src/movereal.js`), the default on /test/, Arcade unchanged in the panel's Movement
+    folder. Stops and plants from the Agent's own research model. **CJ rejected the feel** (16 Dec): "correct concept, wildly
+    misses the feel mark. you move the stick the other direction, he slowly comes to a stop, then turns, then moves. so even
+    the concept of the plant/take off is missing". Measured cause: the model leaves a 180 plant at 10% of the approach speed
+    after 6 m/s2 braking; the motion sandbox CJ tuned by eye leaves it at 55% (plant 0.10 + 0.0023 x angle s; exits 100%,
+    72%, 55% at 45, 90, 180 deg; `tools/anim-sandbox/index.html` around line 783). Starts and facing turns are not realistic
+    yet; the teammate and help defender move the old way; bots are not retuned.
+
+**How far it is trusted:**
+- Arcade: regression run identical to the old baseline except the settings line (checked, 16 Dec).
+- Realistic: `npm run check` parts and `npm run sim:test` pass (regression rebaselined on Realistic); `check:online` passes.
+  `tools/buglog-test.js`: its planted fault was flaky after the change (2 of about 9 runs); the fault now also zeroes the
+  pivot step; the latest full run passed the 1v1 and 2v2 parts, and its online part was cut off: **not proven**.
+- Footskate on hard cuts got worse with Realistic (cut-sprint 90 deg median 2.9 cm, 180 deg p90 9.4 cm): the animation does
+  not yet draw the game's longer plant.
+
+**Known problems and proposals for the Mediator** (from the Agent's chat, not yet tasks):
+- The target for movement is the sandbox CJ approved, not research ranges the builder picks (`docs/review-lessons.md`).
+  A comparison tool (the same stick script through the sandbox and the game; path, speed, plant timing, feet, hips; film
+  side by side) would be the judge: zero against itself, failing on today's game.
+- The scripts that replay CJ's bug logs and film or measure the drawn body live outside the repo (scratch space) and should
+  be in `tools/` so either chat can use them.
+
+**Open work** (full text in `mediator/TASKS-archive.md`, to be re-written by the Mediator before building): T30, T36, T34
+(menus), T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
+
+## Switch register
+
+Every switch that changes behaviour, what it changes and its status (`CLAUDE.md` "Switches").
+
+| Setting | Values | Default on main | /test/ | Status |
+|---|---|---|---|---|
+| `animGait` (Animation > Gait) | classic, planted | classic | planted (deploy time) | testing (T30) |
+| `moveModel` (Movement) | arcade, real | not on main yet | real (branch default) | testing (T36); Arcade is today's movement |
 
 ## What ZBall is
 
@@ -37,7 +84,7 @@ Open PRs with the attribution lines the platform gives you, assigned to and revi
 - `main`: the game. Everything below is merged here unless noted.
 - `Animation` (PR 284 open, issue #283): task T30, CJ's planted gait and new character, built from his local animation chat in
   `C:\Games\Claude\ZBall`; since 16 Dec it continues in the one main chat. **Do not merge to main until CJ has checked it in live games.** It must merge `main` once so pushes
-  redeploy /test/. Its `docs/TASKS.md` holds the full T30 text.
+  redeploy /test/. Its `mediator/TASKS-archive.md` holds the full T30 text.
 - Many old `claude/project-thread-*` and `claude/*` branches are finished threads; they are safe to ignore or delete.
 
 ## Doc map
@@ -46,7 +93,7 @@ Open PRs with the attribution lines the platform gives you, assigned to and revi
 |---|---|
 | Rules of the project, modes, systems | `CLAUDE.md`, `README.md` (controls, ratings, how it plays) |
 | CJ's current answers | `docs/DECISIONS.md` (read before asking him anything) |
-| Open and finished work | `docs/TASKS.md` (status index at the top) |
+| Open and finished work | `mediator/TASKS-archive.md` (status index at the top) |
 | Lessons from CJ's rejections | `docs/review-lessons.md` (add a row per rejection) |
 | Menus (approved source of truth) | `docs/menu-spec.md`, `menu-spec-play.md`, `menu-spec-players.md`, QA list `docs/handoff-assets/menu-rebuild/QA-list.md` |
 | Design rules | `docs/design-principles.md` |
@@ -72,19 +119,19 @@ Open PRs with the attribution lines the platform gives you, assigned to and revi
 - Read `docs/DECISIONS.md` before asking him anything. Ask only about what the game should feel like, goals and what cannot be
   undone. Technical choices and bug fixes are yours.
 - Animation work is checked in live games (builds, hands, approach angles, transitions), not only in the viewer, with contact
-  sheets (`npm run sheet`). A separate checker only when CJ asks for one.
+  sheets (`npm run sheet`); the Mediator checks the evidence before CJ plays.
 - Models: Fable is off (usage limits); CJ picks the model. One long-running chat, not a fresh thread per topic.
-- Propose first and wait for his go; small steps, one push each. Larger jobs get a task in `docs/TASKS.md` (Why in his words,
-  what to build, pass lines) that the working chat writes and may revise openly.
+- Work comes as tasks the Mediator writes in `mediator/TASKS.md` (Why in his words, Spec, Pass lines); the Agent builds only
+  those, small steps, one push each, and reports evidence. Don't go quiet: say when something runs long.
 
 ## Prioritised open list
 
-Details, state and next step for each are in the `docs/TASKS.md` index.
+Details for each are in the `mediator/TASKS-archive.md` index (history); the current state is "Now" above, and the Mediator re-writes each item as a task before it is built.
 
 1. **T30**: the planted gait and the sandbox's character on `Animation` (/test/). As of 16 Dec, 04:10: feet, body, hips, trunk,
    arms, pelvis roll, knees, head and a turn-rate limit are ported, and CJ's night reports (gallop, arm swing, sideways lean, spin
    whip) are fixed; planted-foot skate is under 1 cm median everywhere, about 3 to 5 cm at p90 in watched games. Open items and
-   numbers: `docs/TASKS.md` T30 on the `Animation` branch. Push to `Animation`, then dispatch the Pages workflow on `main` so /test/
+   numbers: `mediator/TASKS-archive.md` T30 on the `Animation` branch. Push to `Animation`, then dispatch the Pages workflow on `main` so /test/
    updates (a push to `Animation` alone does not deploy).
 2. **Menus, redone from scratch (T34, issue #290)**: next after T30, as one session. CJ, 16 Dec: "there's no cohesiveness between
    menus and it needs to be redone from scratch". T33 fixed structure only; T34 redesigns every screen to one look (mockups first).
@@ -102,3 +149,7 @@ Details, state and next step for each are in the `docs/TASKS.md` index.
 - The `Animation` branch head moves under CJ's local chat; the figures above are as of 5194cda.
 - Research brief 2 (block data, needed by T25) and the crowd/swish comparison files were in the old shared folder and are not in
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
+
+## Appendix: earlier "Now" versions
+
+(none yet: this is the first.)
