@@ -1,11 +1,14 @@
 """Headless runner for the motion sandbox.
-usage: python3 run.py <html> tests Jog,Cuts,...      -> JSON results
+usage: python3 run.py <html> tests Jog,Cuts,... [--off curves]  -> JSON results
        python3 run.py <html> eval '<js>'             -> runs JS after load, prints result
 """
 import sys, json, os, threading, http.server, functools
 from playwright.sync_api import sync_playwright
 
 NM = './node_modules/three'
+# --off LAYER[,LAYER]: switch sandbox layers off before the tests (e.g. --off curves)
+OFF = []
+if '--off' in sys.argv: i = sys.argv.index('--off'); OFF = sys.argv[i+1].split(','); del sys.argv[i:i+2]
 html = os.path.abspath(sys.argv[1]); root = os.path.dirname(html); name = os.path.basename(html)
 
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -22,8 +25,8 @@ def route(r):
     if '127.0.0.1' in u: return r.continue_()
     return r.abort()
 
-RUN_TESTS = r"""async (names)=>{
-  const SB=window.SB;SB.setPause(true);const out={};
+RUN_TESTS = r"""async ([names,off])=>{
+  const SB=window.SB;SB.setPause(true);const out={};for(const k of off)SB.LY[k]=false;
   for(const n of names){
     SB.startTest(n);let k=0;
     while(SB.TEST.on&&k<120*200){SB.step(1/120);k++}
@@ -48,7 +51,7 @@ def main():
         if sys.argv[2] == 'tests':   # each test on a fresh page, so earlier tests can't change the result
             res = {}
             for n in sys.argv[3].split(','):
-                pg = page(); res.update(pg.evaluate(RUN_TESTS, [n])); pg.close()
+                pg = page(); res.update(pg.evaluate(RUN_TESTS, [[n], OFF])); pg.close()
         else:
             res = page().evaluate(sys.argv[3])
         print(json.dumps({'errors': errs, 'res': res}, indent=1))

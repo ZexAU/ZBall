@@ -140,8 +140,8 @@ const fwdV=y=>V(Math.sin(y),0,Math.cos(y));
 const leftV=y=>V(Math.cos(y),0,-Math.sin(y)); // character's left (+x local)
 
 // ---------- settings ----------
-const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1};  // W: body mass in kg, appearance only for now (physics works per kg)
-const LY={spring:true,body:true,plant:true,stride:true,antic:true};
+const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1,flickDeg:35,flickMs:33,flickHold:.2,curveResp:.25};  // W: body mass in kg, appearance only for now (physics works per kg)
+const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true};
 const DBG={plants:true,trail:true,graph:true};
 
 // Second-order dynamics: f = speed (Hz), z = damping (below 1 overshoots), r = initial response.
@@ -667,9 +667,18 @@ function runLeg(v,t){
 }
 const legReach=(th,kn)=>D.thigh*Math.sin(th)+D.shin*Math.sin(th-kn);   // ankle ahead of the hip for a thigh / knee pose
 function landTarget(ft,rem,gp){
-  const yawF=C.yaw+clamp((C.yawRateS||0)*rem*.5,-.6,.6);   // smoothed turn rate: a sudden change in it would move the landing spot at once
-  const c=C.pos.clone().addScaledVector(C.vel,rem+gp.d*gp.T*.5);
+  let yawF=C.yaw+clamp((C.yawRateS||0)*rem*.5,-.6,.6);   // smoothed turn rate: a sudden change in it would move the landing spot at once
+  let c=C.pos.clone().addScaledVector(C.vel,rem+gp.d*gp.T*.5);
+  const cv=curveNow();
+  // on a curve the step is laid out across the path, not across the facing: the heading of the run where the foot lands
+  if(cv)yawF=Math.atan2(C.vel.x,C.vel.z)+cv.w*(rem+gp.d*gp.T*.5);
+  if(cv){const t=rem+gp.d*gp.T*.5,th=cv.w*t,sp=C.vel.length();   // on a curve the step lands on the arc, not on the tangent
+    c=C.pos.clone().add(C.vel.clone().applyAxisAngle(UP,th/2).setLength(2*sp*Math.sin(Math.abs(th)/2)/Math.abs(cv.w)))}
   const L=leftV(yawF),tg=c.addScaledVector(L,ft.s*gp.spread);
+  if(cv){const sp=C.vel.length(),tl=sp*cv.w/G,h=PH.com.y||neutralComY(),out=-Math.sign(cv.w);
+    // the whole body leans in by tan(lean) = v²/(g r): the feet land outside the centre of mass's path by its height × tan(lean);
+    // the outside foot a little wider again [est.: half a stance width at a 0.5 rad lean], so the outside step leans further in
+    tg.addScaledVector(L,-h*tl);if(ft.s===out)tg.addScaledVector(L,out*.5*gp.spread*clamp(Math.abs(Math.atan(tl))/.5,0,1))}
   if(C.cut&&C.cut.phase!=='brake'&&ft.s===-C.cut.side)tg.addScaledVector(L,-C.cut.side*.12*D.H*(C.cut.w||0)*(C.cut.deg<=90?1:lerp(1,.75,(C.cut.deg-90)/90)));   // outside foot plants wide (less when side-on, where 'wide' points along the run)
   // …and never short of the balance point: the plant foot must land at least 4 cm beyond where momentum carries the body
   // sideways (XcoM = position + velocity·time-to-land + velocity/ω0), or that foot can't catch him
@@ -679,8 +688,17 @@ function landTarget(ft,rem,gp){
   if(gp.run>0&&!C.def){const F=fwdV(yawF),rl=runLeg(gp.s,1),hipTd=C.ppos.clone().addScaledVector(C.vel,rem);
     const want=hipTd.dot(F)+legReach(rl.thTD,rl.knTD);tg.addScaledVector(F,(want-tg.dot(F))*gp.run)}
   const o=feet[ft.s>0?1:0],op=o.ankle;   // the other foot where it is now, so the no-crossing rule never jumps
-  const lat=tg.clone().sub(op).dot(L)*ft.s,gap=D.hipW*.55;
-  if(lat<gap)tg.addScaledVector(L,ft.s*(gap-lat));
+  const gap=D.hipW*.55;
+  if(cv&&cv.r<500){
+    // on a curve "side by side" is measured across the curve, from its centre: a planted foot behind on the bend sits
+    // further round, so measured across the current facing it looks crossed when it is not
+    const sg=Math.sign(cv.w),ctr=C.pos.clone().addScaledVector(leftV(Math.atan2(C.vel.x,C.vel.z)),sg*cv.r);ctr.y=0;
+    // …and against where the other foot will land if it is in the air (mid-swing it passes under the body)
+    const oq=o.state==='swing'&&o.target?o.target:op;
+    const rin=p=>cv.r-Math.hypot(p.x-ctr.x,p.z-ctr.z),side=ft.s===sg?1:-1,latR=(rin(tg)-rin(oq))*side;
+    if(latR<gap){const toC=ctr.clone().sub(tg).setY(0).normalize();tg.addScaledVector(toC,side*(gap-latR))}}
+  else{const lat=tg.clone().sub(op).dot(L)*ft.s;
+  if(lat<gap)tg.addScaledVector(L,ft.s*(gap-lat))}
   // accelerating: the foot lands nearer to (or behind) the centre of mass so the legs push from behind and the whole body tilts
   // forward; 0.35 of the force-line offset (COM height × a/g), at most 0.25 m [est.: no direct data on foot placement in starts]
   if((C.aT||0)>.5&&C.vel.lengthSq()>.01&&!C.def){const dv=C.vel.clone().normalize();tg.addScaledVector(dv,-Math.min(.25,.35*(PH.com.y||1)*C.aT/G))}
@@ -701,6 +719,9 @@ const crossed=(a,b,t)=>b>=a?(a<t&&b>=t):(a<t||b>=t);
 function plantedAnkle(ft){const f=fwdV(ft.yaw),a=ft.alpha,b=D.ball,h=D.ankle;
   return ft.plant.clone().addScaledVector(f,b-b*Math.cos(a)+h*Math.sin(a)).add(V(0,b*Math.sin(a)+h*Math.cos(a),0))}
 
+// on a curve the inside foot stays down 10% longer (Brief 2: inside-leg contact 7 to 13% longer), at full lean
+const dFoot=(ft,gp)=>{const cv=curveNow();if(!cv||ft.s!==Math.sign(cv.w))return gp.d;
+  const lean=Math.abs(Math.atan(C.vel.length()*cv.w/G));return Math.min(.95,gp.d*(1+.1*clamp(lean/.5,0,1)))};
 function updateFeet(dt,gp){
   const {d,T,run,s}=gp;
   if(C.air)return;
@@ -715,13 +736,15 @@ function updateFeet(dt,gp){
   const mv=C.move,spinPivot=mv&&mv.type==='spin'&&!C.moving?mv.pv:null;
   if(C.jump){}
   else if(C.moving){if(!scriptOn()){
-    for(const ft of feet){const p=(C.phase+ft.o)%1;
+    for(const ft of feet){const p=(C.phase+ft.o)%1,d=dFoot(ft,gp);
       if(ft.state==='plant'&&crossed(ft.prevP,p,d))lift(ft,(1-d)*T,gp.lift,false,'clock');
       // the lift point d moves earlier as walking turns into running; if it jumps past a planted foot's phase there is
       // no crossing to catch, and the foot would stay down a whole extra stride. A planted foot past d lifts now.
       else if(ft.state==='plant'&&p>d&&p<.97&&perfT-(ft.tdT||0)>.1&&!C.cut)lift(ft,Math.max(.12,(1-p)*T),gp.lift,false,'past-lift-point');
       else if(ft.state==='plant'){ // a foot left planted while the body runs on: lift it before the leg overstretches
         const hp=C.ppos.clone().addScaledVector(leftV(C.yaw),ft.s*D.hipW),off=ft.ankle.clone().sub(hp).setY(0);
+        // on a curve the foot is meant to sit outside the hips by the lean (landTarget): measure the stretch along the leaning leg
+        if(curveNow())off.addScaledVector(leftV(C.yaw),PH.com.y*Math.hypot(C.vel.x,C.vel.z)*C.cw/G);
         // …or before the hip over-extends: after a sharp cut the body turns away from a foot still planted behind it
         const behind=-off.dot(fwdV(C.yaw)),hy=Math.max(.3,hp.y-ft.ankle.y),other=feet.find(f=>f!==ft);
         if((off.length()>.85*D.leg&&off.dot(C.vel)<0)||((C.cut||perfT-(C.cutEnd||-9)<.6)&&other.state==='plant'&&Math.atan2(behind,hy)>.33))lift(ft,Math.max(.12,(1-d)*T*.7),gp.lift,false,'overstretch')}
@@ -974,11 +997,39 @@ function sharpTick(c,inp,s,dt){
   }
   if(tau>c.tP2+.6&&c.phase!=='exit'){c.phase='exit';c.t=0;C.cutEnd=perfT}   // safety net
 }
+// ---------- curves (M6): steer, curve or cut, decided by the stick ----------
+// A stick that jumps to a new direction (more than P.flickDeg within P.flickMs, as motion brief 10 reads a flick; or back from
+// neutral in a new direction) may start a cut or the sharp turn, as before. A stick that sweeps round is a curve: no cut, the
+// velocity bends at the turn rate that speed and grip allow, slowing along the curve when the stick asks for a tighter one.
+// Brief 2, "Turning while running": sideways grip by radius (about 0.9 g at 1 m, 0.7 g at 2 to 3 m, 0.5 g at 6 m, 0.4 g at 17 m)
+// and the speed a radius allows, v_max(r) = V0·min(1, 0.746·(r g / V0²)^0.363) (Chang & Kram 2007). Off (layer "Curves"):
+// none of this runs and every turn over 30° is a cut, as before.
+const CURVE_A=[[1,.9],[2,.7],[3,.7],[6,.5],[17,.4]];
+function curveGrip(r){const a=CURVE_A;if(r<=a[0][0])return a[0][1];if(r>=a[a.length-1][0])return a[a.length-1][1];
+  for(let i=1;i<a.length;i++)if(r<=a[i][0]){const u=Math.log(r/a[i-1][0])/Math.log(a[i][0]/a[i-1][0]);return lerp(a[i-1][1],a[i][1],u)}}
+// agility widens or tightens what he can hold: 0.85× at 25, 1× at the default 70, 1.1× at 99 [est.]
+const curveK=()=>P.agi<=70?lerp(.85,1,clamp((P.agi-25)/45,0,1)):lerp(1,1.1,clamp((P.agi-70)/29,0,1));
+const curveVmax=r=>P.top*Math.min(1,.746*Math.pow(r*G/(P.top*P.top),.363));
+const curveSpeed=r=>curveK()*Math.min(curveVmax(r),Math.sqrt(G*curveGrip(r)*r));   // the fastest he can run a circle of radius r
+function curveRmin(v){let lo=Math.log(.2),hi=Math.log(500);if(curveSpeed(500)<v)return Infinity;   // the tightest radius he can hold at speed v
+  for(let i=0;i<40;i++){const m=(lo+hi)/2;if(curveSpeed(Math.exp(m))>=v)hi=m;else lo=m}return Math.exp(hi)}
+function flickTick(inp){const F=C.fl||(C.fl={h:[],ref:null,t:-9});
+  const n=Math.max(1,Math.round(P.flickMs/1000*120)),d=inp.dir.lengthSq()>0?inp.dir.clone().normalize():null;
+  F.h.push(d);while(F.h.length>n+1){const o=F.h.shift();if(o)F.ref=o}
+  const ref=F.h[0]||F.ref;   // where the stick was a flick-time ago, or the last direction held before a release
+  if(d&&ref&&Math.acos(clamp(d.dot(ref),-1,1))>P.flickDeg*DEG)F.t=perfT}
+const flickRecent=()=>!LY.curves||perfT-(C.fl?C.fl.t:-9)<=P.flickHold;
+// the turn rate the body and feet are laid out for: the curve's, eased over 0.1 s so the lean, the hip drop and the landing
+// spots never jump when a curve starts or ends (a jump in a landing spot jerks the swinging leg)
+function curveSmooth(dt){C.cw=lerp(C.cw||0,C.curve?C.curve.w:0,1-Math.exp(-dt/.1))}
+const curveNow=()=>{if(!LY.curves||Math.abs(C.cw||0)<1e-3)return null;const sp=Math.hypot(C.vel.x,C.vel.z);return sp>.3?{w:C.cw,r:sp/Math.abs(C.cw)}:null};
+const curveOn=()=>LY.curves&&!C.cut&&!C.def&&!C.move&&!C.jump&&!C.air&&C.moving;
 function cutTick(inp,want,s,dt){
+  if(LY.curves)flickTick(inp);
   if(C.air||C.jump||C.move||C.def||!C.moving){C.cut=null;return want}
   const vd=s>.1?C.vel.clone().divideScalar(s):null;
   if(C.cut&&C.cut.phase==='exit'&&perfT-C.cutEnd>(C.cut.script?TURN.rise:.25))C.cut=null;
-  if(!C.cut&&vd&&s>TUNE.cutMinSpeed&&perfT-(C.cutEnd||-9)>.25&&inp.dir.lengthSq()>0){
+  if(!C.cut&&vd&&s>TUNE.cutMinSpeed&&perfT-(C.cutEnd||-9)>.25&&inp.dir.lengthSq()>0&&flickRecent()){
     const ang=Math.atan2(vd.z*inp.dir.x-vd.x*inp.dir.z,vd.dot(inp.dir)),deg=Math.abs(ang)/DEG;
     if(deg>TUNE.cutMinDeg){const k=agiK(),vApp=Math.min(s,5.6-.009*deg);
       C.cut={phase:'brake',t:0,deg,side:Math.sign(ang)||1,old:vd.clone(),dir:inp.dir.clone().normalize(),yaw0:C.yaw,vApp,
@@ -1013,6 +1064,8 @@ function cutTick(inp,want,s,dt){
 const TAU_V=1.15;
 const brakeRate=v0=>Math.min(4.5,1.5+1.2*v0);
 function locomote(want,s0,dt){
+  C.curve=null;
+  if(curveOn()&&s0>TUNE.cutMinSpeed&&want.lengthSq()>1e-6){curveStep(want,s0,dt);return}
   const v=C.vel,dirV=s0>.05?v.clone().divideScalar(s0):want.lengthSq()>1e-6?want.clone().normalize():fwdV(C.yaw);
   const wAlong=want.dot(dirV),wNorm=want.clone().addScaledVector(dirV,-wAlong);
   let at;
@@ -1027,6 +1080,22 @@ function locomote(want,s0,dt){
   v.addScaledVector(dirV,at*dt);if(nl>1e-6)v.addScaledVector(wNorm,an*dt/nl);
   C.aT=at;C.stopping=at<0&&wAlong<.25*s0&&!C.cut;   // a direction change is not a stop: inside a cut the wanted direction can be far off
                                                   // the velocity for a moment, which used to throw the landing foot to the stop's catch point
+}
+
+function curveStep(want,s0,dt){
+  const v=C.vel,dirV=v.clone().divideScalar(s0),wm=want.length(),wd=want.clone().divideScalar(wm);
+  const e=Math.atan2(dirV.z*wd.x-dirV.x*wd.z,dirV.dot(wd));   // + = the stick is to his left
+  const wWant=e/P.curveResp,rWant=Math.abs(wWant)>1e-6?s0/Math.abs(wWant):Infinity;
+  const vt=Math.min(wm,rWant===Infinity?wm:curveSpeed(rWant));   // slow along the curve to what the asked radius allows
+  let at;
+  if(vt>s0){at=(vt-s0)/TAU_V;C.brk=null}
+  else{if(!C.brk||s0>C.brk.v0)C.brk={v0:Math.max(s0,.1)};
+    const prog=clamp(1-s0/C.brk.v0,0,1);at=-Math.min(brakeRate(C.brk.v0)*lerp(.85,1.3,prog),(s0-vt)/dt)}
+  const r=Math.max(rWant,curveRmin(s0));let an=r===Infinity?0:s0*s0/r;
+  const tot=Math.hypot(at,an),cap=.85*G;if(tot>cap){at*=cap/tot;an*=cap/tot}
+  const w=Math.sign(e)*an/s0,s1=Math.max(0,s0+at*dt);
+  v.copy(dirV.applyAxisAngle(UP,w*dt)).multiplyScalar(s1);
+  C.aT=at;C.stopping=false;C.curve={w,r:an>1e-6?s0*s0/an:Infinity,aLat:an};
 }
 
 // ---------- simulation step ----------
@@ -1055,6 +1124,7 @@ function step(dt){
   }else if(!C.air&&scriptOn()){const a=sharpAcc(C.cut,sharpTau(),C.vel);C.vel.addScaledVector(a,dt);C.brk=null;
     const sp=C.vel.length();C.aT=sp>.05?a.dot(C.vel)/sp:0;C.stopping=false}
   else if(!C.air)locomote(want,hs0,dt);
+  if(LY.curves){if(C.air||scriptOn()||(mv&&mv.type==='juke'))C.curve=null;curveSmooth(dt)}
   C.pos.addScaledVector(C.vel,dt);
   const a=prevV.sub(C.vel).multiplyScalar(-1/dt);C.accF.lerp(a,1-Math.exp(-dt*10));
   const s=Math.hypot(C.vel.x,C.vel.z);
@@ -1080,7 +1150,8 @@ function step(dt){
       // after a cut's plant he squares up with the first push-off step: quickly while a foot is in the air, barely while both are down
       if(C.cut&&C.cut.phase==='plant')mr=Math.min(mr,3.5);
       else if(C.cut||perfT-(C.cutEnd||-9)<.35)mr=feet.some(f=>f.state==='swing')?9:1.5;
-      C.yawRate=clamp(wrap(tgt-C.yaw)*8,-mr,mr)}else C.yawRate=0;
+      // on a curve the facing turns with the run (the turn rate fed forward), so it does not trail the path
+      C.yawRate=clamp(wrap(tgt-C.yaw)*8+(curveNow()?C.cw:0),-mr,mr)}else C.yawRate=0;
     C.yaw=wrap(C.yaw+C.yawRate*dt);
   }else C.yawRate=0;
   if(mv&&mv.t>=mv.dur){if(mv.type==='spin'){C.yaw=wrap(mv.base);C.yawRate=0}C.move=null;C.recent=mv.type==='spin'?'Spin':'Juke';C.recentUntil=perfT+.6}
@@ -1112,6 +1183,9 @@ function step(dt){
   const body=LY.body?1:0,run=gp.run,d=gp.d,mw=S.mw.step(dt,C.moving?1:0);
   let base=D.stand-D.H*(.014*run+.012*sstep(5,9,s))*mw;
   if(C.def)base-=.13*D.H;
+  // on a curve the whole body leans in by atan(v²/(g r)) about the centre of mass's path (Brief 2): the legs tilt with it at
+  // their length, so the hips sit lower by leg × (1 − cos lean)
+  if(curveNow()&&!C.air){const ln=Math.atan(Math.abs(s*C.cw)/G);C.curveLean=ln;base-=D.leg*(1-Math.cos(ln))}else C.curveLean=0;
   if(C.moving&&C.brk&&C.aT<0)base-=.04*D.H*clamp(-C.aT/4.5,0,1);
   if(C.cut&&C.cut.script&&C.cut.T0!=null)base-=sharpDrop(C.cut,sharpTau())*D.H;
   else if(C.cut&&C.cut.phase!=='brake')base-=(C.cut.phase==='pen'?.05:.03)*D.H*(C.cut.w||0);   // deep penultimate step, shallower plant
@@ -1305,7 +1379,12 @@ function physCheck(dt,J){
   // each landing foot must catch the body: the balance point can't be beyond its outside edge
   const hs=Math.hypot(C.vel.x,C.vel.z);
   for(const ft of PH.land){if(hs<1.5)continue;const L=leftV(C.yaw),s=ft.s;
-    const outer=Math.max(...footPts(ft).map(p=>p.clone().sub(c).dot(L)*s)),xl=PH.xcom.clone().sub(c).dot(L)*s,over=xl-outer;
+    // on a curve (Curves) the body is meant to accelerate toward the centre (the planned sideways acceleration, v·ω), so the
+    // foot that catches it is the one under the leaning body line: the balance point is taken back from the centre by
+    // height × that acceleration / g, the offset of a pendulum leaning against a steady sideways acceleration; on the straight
+    // and in cuts nothing changes
+    const xc=curveNow()?PH.xcom.clone().addScaledVector(leftV(Math.atan2(C.vel.x,C.vel.z)),-hs*C.cw*c.y/G):PH.xcom;
+    const outer=Math.max(...footPts(ft).map(p=>p.clone().sub(c).dot(L)*s)),xl=xc.clone().sub(c).dot(L)*s,over=xl-outer;
     if(over>.05){fail('step',`Bad foot placement: balance point landed ${(over*100).toFixed(0)} cm outside the new foot.`,true,over*100);PH.land.length=0;return}}
   PH.land.length=0;
   // standing: balance point must stay over the feet
@@ -1358,7 +1437,7 @@ function endTest(){
 }
 const TYPE={slip:['Slips','× body weight of grip needed'],tip:['Tip-overs','cm outside his feet'],step:['Bad steps','cm outside the landing foot'],air:['Mid-air cheats','m/s² of mid-air acceleration'],joint:['Joint limits','° past a joint limit']};
 function settingsLine(){
-  const on=Object.entries(LY).filter(([,v])=>v).map(([k])=>({spring:'springs',body:'pelvis/spine',plant:'foot planting',stride:'stride model',antic:'anticipation'}[k]));
+  const on=Object.entries(LY).filter(([,v])=>v).map(([k])=>({spring:'springs',body:'pelvis/spine',plant:'foot planting',stride:'stride model',antic:'anticipation',curves:'curves'}[k]));
   return `Layers on: ${on.length?on.join(', '):'none'}. Height ${P.H.toFixed(2)} m, wingspan ${P.A.toFixed(2)}× height, body mass ${P.W} kg, top speed ${P.top.toFixed(1)} m/s, vertical ${Math.round(P.vert*100)} cm, agility ${P.agi}, turn preparation ${P.prep.toFixed(2)}×, spring response ${P.resp.toFixed(2)}×, shoe grip ${PH.mu.toFixed(2)}×.`;
 }
 function resultLine(r){
@@ -1472,6 +1551,7 @@ const layerDefs=[
   ['plant','Foot planting','Feet lock to the floor while loaded, roll heel to toe and swing to a predicted landing spot. Off: feet slide.'],
   ['stride','Real stride model','Faster means longer strides and quicker cadence, with less ground contact. Off: one stride length, played faster.'],
   ['antic','Anticipation and follow-through','Crouch before a jump, wind up a spin, dip into a cut, absorb a landing.'],
+  ['curves','Curves','Sweeping the stick round runs a curve: he leans in and slows only as much as the bend needs. Flicking the stick still plants and cuts. Off: every turn over 30° is a cut.'],
 ];
 $('layers').innerHTML=layerDefs.map(([k,t,d])=>`<label class="tog"><input type="checkbox" id="ly-${k}" checked><b>${t}</b><small>${d}</small></label>`).join('');
 for(const[k]of layerDefs)$('ly-'+k).onchange=e=>{LY[k]=e.target.checked;if(k==='plant'&&!C.air)for(const ft of feet){ft.state='plant';ft.plant.copy(ft.ankle).setY(0)}};
@@ -1504,8 +1584,12 @@ const sliderDefs=[
 const gameDefs=[
   ['agi','Agility rating (braking step and plant 1.2× to 0.8×)',25,99,1,v=>v.toFixed(0)],
   ['prep','Turn preparation (intentional slow-down)',.5,2,.05,v=>v.toFixed(2)+'×'],
+  ['flickDeg','Flick angle (Curves)',15,90,1,v=>v.toFixed(0)+'°','How far the stick must jump within the flick time to count as a cut instead of a curve. Lower: more cuts.'],
+  ['flickMs','Flick time (Curves)',17,100,1,v=>v.toFixed(0)+' ms','The time the flick angle is measured over. Longer: slower stick moves count as flicks.'],
+  ['flickHold','Flick memory (Curves)',.05,.5,.01,v=>(v*1000).toFixed(0)+' ms','How long after a flick a cut may still start.'],
+  ['curveResp','Curve response (Curves)',.1,.6,.01,v=>v.toFixed(2)+' s','How quickly the run bends toward the stick on a curve: the stick angle ahead of the run divided by this is the turn rate he aims for.'],
 ];
-const slHTML=([k,l,a,b,st,f])=>`<div class="sl"><label for="sl-${k}">${l}</label><output id="o-${k}">${f(P[k])}</output><input type="range" id="sl-${k}" min="${a}" max="${b}" step="${st}" value="${P[k]}"></div>`;
+const slHTML=([k,l,a,b,st,f,tip])=>`<div class="sl"${tip?` title="${tip}"`:''}><label for="sl-${k}">${l}</label><output id="o-${k}">${f(P[k])}</output><input type="range" id="sl-${k}" min="${a}" max="${b}" step="${st}" value="${P[k]}"></div>`;
 $('sliders2').innerHTML=gameDefs.map(slHTML).join('');
 for(const[k,,,,,f]of gameDefs)$('sl-'+k).oninput=e=>{P[k]=+e.target.value;$('o-'+k).textContent=f(P[k])};
 $('sliders').innerHTML=sliderDefs.map(([k,l,a,b,st,f])=>`<div class="sl"><label for="sl-${k}">${l}</label><output id="o-${k}">${f(P[k])}</output><input type="range" id="sl-${k}" min="${a}" max="${b}" step="${st}" value="${P[k]}"></div>`).join('');

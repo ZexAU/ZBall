@@ -12,6 +12,9 @@ import sys, json, os, threading, http.server, functools
 from playwright.sync_api import sync_playwright
 
 NM = './node_modules/three'
+# --off LAYER[,LAYER]: switch sandbox layers off on every page first (e.g. --off curves, task M6)
+OFF = []
+if '--off' in sys.argv: i = sys.argv.index('--off'); OFF = sys.argv[i+1].split(','); del sys.argv[i:i+2]
 html = os.path.abspath(sys.argv[1]); root = os.path.dirname(html); name = os.path.basename(html)
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -46,6 +49,7 @@ def main():
             if not raf: pg.add_init_script('window.requestAnimationFrame=()=>0;')
             if init: pg.add_init_script(init)
             pg.goto(url); pg.wait_for_function('window.SB', timeout=30000)
+            if OFF: pg.evaluate('(off)=>{for(const k of off)SB.LY[k]=false}', OFF)
             return pg
         sc = script()
         # 1. determinism
