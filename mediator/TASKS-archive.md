@@ -1133,3 +1133,143 @@ is present. The sandbox locks the new direction once the plant starts. Brief num
 the sandbox's motion briefs 1 to 8, results in `tools/anim-sandbox/zball-research-all-briefs.md`); the Doc is motion brief 2.
 Outside review (after two misses): -
 CJ's game: -
+
+## M2: Drive the sandbox with a controller and with a recorded stick
+Status: Done        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox), main (workflow, briefs)        Size: 2 hours
+Why: CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match, rather
+than haphazardly approximating"; plan phase 0 and 1 (Decisions Part B, movement plan). M1 part d: the sandbox takes no stick, only
+mode keys and a demo reel (`readInput`, `tools/anim-sandbox/index.html` 463), so CJ has never felt it with a controller and no tool
+can drive the sandbox and the game with the same stick moves.
+Spec: input only. How the sandbox moves must not change: no edit to its movement, foot or pose code, only to where its input comes
+from.
+1. **Controller.** A connected pad drives `readInput` the way the game reads it: the left stick through the game's radial dead zone
+   (0.15, rescaled; `src/input.js` 49 to 52), R2 sprint (`src/input.js` 39), the stick's direction relative to the camera as in the
+   game. Stick magnitude and R2 become the sandbox's direction, mode and speed cap by the game's own rule for stick to target
+   speed (find it in `src/player.js` or `src/stance.js` and cite it). Walk, jog and sprint only; defence and the move keys stay on
+   the keyboard. With no pad touched, the keys and demo reel work as before.
+2. **Recorded stick.** A stick script format (time step, stick x and y, R2) that drives `readInput` in place of the pad; a Record
+   button that saves the pad's input each 120 Hz step to that format (download), and a Play control that loads a script and
+   steps the sandbox at a fixed 120 Hz, independent of real time, from a reset start. Playback must be deterministic: if anything
+   in the movement path uses `Math.random` or real time, list it under Results and stop before changing it.
+3. **A link CJ can open.** Serve the sandbox from the `Animation` branch at https://zexau.github.io/ZBall/test/sandbox/ (the Pages
+   workflow on `main`, `.github/workflows/pages.yml`, which today copies only the game).
+4. **Research results.** Commit CJ's two Claude Docs, exported as markdown and unedited, as
+   `docs/handoff-assets/research-briefs/motion-brief-9-result.md` (https://claude.ai/artifact/WRk4oPkDE9ZUxq3KdMctqA) and
+   `motion-brief-10-result.md` (https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq) and `motion-brief-11-result.md`
+   (https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B), and list them in that folder's list (added before M2 started).
+Switch: none in the game (no `src/` change). In the sandbox the pad is used only once it is touched; keys and demo are the default.
+Pass lines:
+1. The sandbox's movement code is untouched: `git diff` of the sandbox file shows changes only inside `readInput`, new input,
+   record and play code, and UI; the Mediator reads the diff.
+2. The sandbox's own isolated tests (the TEST control, around line 1289) give the same result for every move before and after the
+   change; both results under Results.
+3. Determinism: one stick script (a 180, a stop by release, a 90 cut and a start from standing, about 10 s) played twice gives the
+   same centre-of-mass path, frame for frame (largest difference 0), from a headless run (Node or headless Chromium; the command
+   under Results so the Mediator can re-run it).
+4. A pad session recorded live and then played back gives the same path as the live run (largest difference 0 at each step), or
+   Results says exactly why it cannot and what the difference is.
+5. The dead zone, sprint button and stick-to-speed rule in the sandbox are the game's: each named with the game's file and line
+   and the sandbox's line.
+6. https://zexau.github.io/ZBall/test/sandbox/ opens the sandbox (the Mediator opens it), and the game at /test/ and / is unchanged.
+7. The three result files match the Docs' exports (the Mediator diffs them).
+8. Files changed: `tools/anim-sandbox/` (on `Animation`), `.github/workflows/pages.yml` and `docs/handoff-assets/research-briefs/`
+   (on `main`), `mediator/TASKS.md` (Results). Nothing in `src/`.
+Reading rule: line 3 and 4 demand exactly 0; any difference is a fail, not noise. Stop condition: if the sandbox cannot run at a
+fixed step without real time, stop after step 1, say where under Results, and the Mediator writes a task to separate its clock.
+Expected in CJ's game: the game does not change. At /test/sandbox/, CJ's controller drives the sandbox figure: stick to move, R2 to
+sprint, the same dead zone as the game. It moves exactly as the sandbox always has, including what it does not do yet (no stop
+into stillness, no small-shift handling). He can record a run and play it back.
+Results (Agent, 16 Dec 2026):
+- **Files and commits.** `Animation`: `tools/anim-sandbox/index.html` (+89 / -2) and `tools/anim-sandbox/harness/stick-check.py`
+  (new), commits 7f5fe35 and b08337a (head b08337a; `main` merged in at ca84bd3 between them). `main`: PR 306, squash-merged as
+  4f91329: `.github/workflows/pages.yml` (+6, one new step), `docs/handoff-assets/research-briefs/motion-brief-9-result.md`,
+  `motion-brief-10-result.md`, `motion-brief-11-result.md` (new) and `research-briefs.md` (+5, the list). This Results commit:
+  `mediator/TASKS.md`. Nothing in `src/` on either branch: `git diff --stat 1f9f75d ca84bd3 -- src index.html css` and
+  `git diff --stat d75a7a2 4f91329 -- src index.html css` are both empty.
+- **Pass 1 (the diff).** `git diff -U0 1f9f75d b08337a -- tools/anim-sandbox/index.html` has five hunks: the bar's new "Stick" group
+  (HTML, after line 118); one line at the top of `readInput` (465: `const st=stickInput();if(st)return st;`); the new block after
+  `latSign` (496 to 574: pad read, stick to input, record, play, reset to the start); `setMode` (a key press hands control back
+  to the keys); and five lines at the end of the script before `window.SB` (git labels that hunk "function frame", the nearest
+  header above it; it is outside `frame`) plus `window.SB` gaining the new functions. No line of `step`, `locomote`, `cutTick`,
+  the `sharp*` functions, the foot planner or the pose changed.
+- **Pass 2 (the sandbox's own tests).** All nine TEST entries (Walk, Cuts, Jog, Sprint, Defense, Jump, Backflip, Spin, Juke), each
+  on a fresh page, before (1f9f75d copy) and after (b08337a): `python3 tools/anim-sandbox/harness/run.py <file> tests
+  Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`. The two JSON results are equal object for object, the failure log
+  included (time, type, value, message). Before = after: Walk 6 entries (joint 6, worst 5.69), Cuts 24 (joint 22 worst 11.23,
+  slip 2 worst 1.87), Jog 13 (joint 13, 6.24), Sprint 32 (joint 32, 16.74), Defense 7 (joint 6 5.50, step 1 7.11), Jump 0,
+  Backflip 10 (air 10, 12.62; 5 of 5 reps), Spin 5 (slip 5, 1.97; 5 of 5), Juke 18 (joint 13 12.30, slip 4 1.79, step 1 7.73).
+- **Pass 3 (determinism), exactly 0.** `python3 tools/anim-sandbox/harness/stick-check.py tools/anim-sandbox/index.html` from
+  the repo root on `Animation` (needs Playwright and `node_modules/three`; exit code 0 only if every difference is 0). Script:
+  10.5 s, 1,260 steps: stand 0.5 s, full stick up 2.5 s (start from standing), full down 2.0 s (a 180), let go 1.5 s (stop by
+  release), up with R2 1.5 s (sprint start), full right 2.0 s (a 90 cut), let go 0.5 s; 26.16 m travelled. The path is centre
+  of mass position, velocity and facing at each step. Played twice on one page: max difference 0. Fresh page against the first:
+  0. After 20 s of the random demo reel on the same page, then played: 0 (this checks that the reset to the start is complete).
+  Three runs today, all 0.
+- **Pass 4 (live against playback), exactly 0, with a fake pad.** The same tool drives the page's own frame loop in real time
+  with a scripted pad (`navigator.getGamepads` replaced; small sine noise on the stick; R2 held in one segment) while Record
+  runs, orbits the camera 60 deg halfway (camera yaw -0.299 then 0.748), stops, then plays the recording back on the same page
+  and on a fresh page. Runs: 954 steps (138 with R2) and 509 steps (3 with R2; the headless page runs slower than real time):
+  max difference 0 both times, both pages. **Correction made on the way:** the first version also compared the state after
+  the last recorded step; that differed (3.12, only at that row) because the live run had fallen (ragdoll) at the moment Record
+  was stopped, and the steps after the last row are decided by no row. The path is now the state at the start of each step
+  that took a row; the end state after the last row is not part of it. **Not checked: a real controller.** No pad is
+  connected to the browser pane on CJ's computer, so the pad code ran only with the fake pad.
+- **Pass 5 (the game's rules), with lines.** Dead zone 0.15, radial, rescaled: game `src/input.js:49` to `:52`, sandbox
+  `padRead` (504) and `stickToInput` (511, the first two lines). R2: game `src/input.js:39` (button 7), `:40` (0.35), `:56`;
+  sandbox `padRead` (504) and `STICK.trig` (502). Camera-relative stick: game `src/player.js:63`, `:64`, `:70`; sandbox
+  `camYawNow` (509) and `stickToInput` (511). Stick to target speed: game `src/player.js:67` (top from the stance:
+  `src/stance.js:32` jog, `:50` sprint with R2) then `:92` and `:93` (target = stick vector x top); sandbox `stickToInput` (cap =
+  stick length x `stickTop`, 503). Checked with a fake pad: half stick (0.5) gave 1.73 m/s, expected (0.5 - 0.15) / 0.85 x 4.2 =
+  1.729; a stick at 0.1 (inside the dead zone) left the keys and demo in control.
+- **What differs from the Spec, for the Mediator to accept or send back:**
+  1. **The tops are the sandbox's, not the game's numbers:** jog min(4.2, 0.6 x top) = 4.2 m/s and sprint `P.top` = 8.5 m/s (the
+     sandbox's own table, step 1040), where the game has 4.5 and 7.0 (`src/tuning.js:25` and `:26`). The rule is the game's; the
+     numbers are the sandbox's body settings. Using the game's would change how fast the sandbox runs (7.0 caps its sprint).
+  2. **No walk mode from the stick:** the game has none; a small stick is a slow jog target, and the sandbox's gait walks below
+     its own threshold by speed (638 to 640). Stand, Walk, Defense and Cuts stay on keys 1 to 6.
+  3. **The script has a fourth column, the camera yaw,** besides time step, stick x and y and R2: the stick is relative to the
+     camera, so without it a playback would move differently if the camera had been turned. The file also carries the settings
+     (body, layers, grip, fall on/off), which playback applies.
+- **Determinism notes (nothing changed):** `Math.random` is only in `demoTick` (485, 488), which never runs while the pad or a
+  script drives (the demo is switched off). Real time only decides how many 120 Hz steps a frame runs (frame loop, `PHYS_DT`
+  1/120); each step takes one row, so the result does not depend on it. Three things can still change a playback: the move
+  keys (Space, E, Q, F) are not recorded, so a jump or spin pressed while recording is not in the script; changing a slider
+  during playback; and resizing the window (the resize handler sets a grace time for the balance checks). The harness does none.
+- **Pass 6 (the link).** The new workflow step copies `tools/anim-sandbox/index.html` from `Animation` to `/test/sandbox/`;
+  run 49771313655 (push to main) and run 49771710204 (dispatched after b08337a): every step succeeded. Opened in the built-in
+  browser: https://zexau.github.io/ZBall/test/sandbox/ is "Motion sandbox" with the Stick group ("Touch the pad to drive.") and
+  serves b08337a's text. `/` is "Court physics demo" (boot ?v=eb4a9f45) and `/test/` "TEST BUILD - Court physics demo" (boot
+  ?v=ca84bd36), made by the same unchanged steps. Seen: Pages runs from pushes to `Animation` fail (every one since at least
+  cf92192, before this task); runs on `main` deploy both, which is why each `Animation` push is followed by a dispatch on main.
+- **Pass 7 (the three files).** Exported from the Docs as markdown (revisions 8, 11 and 7) and copied unedited: 46,904, 38,557
+  and 31,591 bytes, as the exports reported. Each keeps the doc's date and mention chips as text ("Dec 16, 2026 · @CJ").
+- **Pass 8:** the files above only.
+- **What CJ should expect (for the Mediator to confirm):** at /test/sandbox/, touch the left stick or R2 and the figure follows
+  the stick relative to the camera, R2 to sprint; pressing a Move key 1 to 6 gives control back to the keys. "Record" starts
+  from a reset and its second press ("Stop") downloads the run as a .json file; "Play..." loads one and replays it from the
+  same start. The movement itself is the sandbox's as before, including what it does not do yet.
+Verdict (Mediator, 16 Dec 2026): **Done.**
+1. Done. `git diff -U0 1f9f75d b08337a -- tools/anim-sandbox/index.html` read in full: one line at the top of `readInput`, the new
+   input/record/play block (496 to 574), `setMode` handing control back to the keys, start-up wiring, and `window.SB`. Nothing in
+   `step`, `locomote`, `cutTick`, the `sharp*` functions, the foot planner or the pose.
+2. Done. The Mediator ran `harness/run.py` (Walk, Cuts, Jog, Sprint, Defense, Jump, Backflip, Spin, Juke) on 1f9f75d and on the
+   `Animation` head: the two JSON files are byte-identical, and match the Agent's figures.
+3. Done. The Mediator ran `harness/stick-check.py` on the head: twice on one page, a fresh page, and after the demo reel, all 0;
+   26.16 m travelled, as reported. **The judge was tested on a known-bad case:** with a random nudge of 1e-7 m/s added in
+   `locomote` the same check fails (exit 1, differences up to 6.28, a facing that wraps once the paths split).
+4. Done, with a fake pad (the Mediator's run: 960 live steps, camera turned, 137 with R2: 0 against playback on the same and a
+   fresh page). A real controller is not checked: CJ's play is that check.
+5. Done. Game lines opened: `src/input.js` 39, 40, 56; `src/player.js` 63, 64, 67, 70, 92, 93; `src/stance.js` 32, 50: each is what
+   the row says. The sandbox's code (504 to 511) uses the same dead zone, R2 threshold, camera convention and stick x top rule.
+6. Done. https://zexau.github.io/ZBall/test/sandbox/ serves "Motion sandbox" with the Stick group, Record and Play. The workflow
+   change is one added step after the test build's steps; the root and /test/ steps are unchanged.
+7. Done. `cmp` of the three result files against the Mediator's own exports: identical.
+8. Done. PR 306 (4f91329): the workflow and the research-briefs folder only. `Animation` 1f9f75d to b08337a: the two sandbox files
+   only; nothing in `src/`, `index.html` or `css/`.
+Deviations accepted: (1) the jog and sprint tops are the sandbox's (4.2 and 8.5 m/s), not the game's (4.5 and 7.0): the sandbox is
+the approved reference and its body is part of it; the judge (next task) must run both with one set of body settings and say which.
+(2) No walk mode from the stick: the game has none either. (3) The camera yaw as a fourth script column: needed for a faithful replay.
+Found on the way (not this task): Pages runs started by a push to `Animation` fail (since at least cf92192); /test/ updates only
+from runs on `main`. Recorded in the requests list.
+Outside review (after two misses): -
+CJ's game: -
