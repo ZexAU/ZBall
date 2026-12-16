@@ -201,7 +201,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M24: After a planted cut, the hips never rise above what the legs can reach (sandbox)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the plant's vertical plan, the sweep, the recordings)        For: the main Agent chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the plant's vertical plan, the sweep, the recordings)        For: the main Agent chat
 Why: CJ, 16 Dec: "movements flow from actual body parts, not faking them to match the movement". M22 (archive, Not done), blocker 2: after
 cuts of 60 deg and more the planned pelvis height is above any leg's reach for 0.4 to 0.8 s (sweep 1,154 frames, up to 70 cm at 180 deg,
 pelvis to 1.77 m; arc recording 284 frames, 26 cm), from M15's loaded plant: the planned drive up out of the plant (`pcutLoadDrop`'s rise,
