@@ -779,6 +779,15 @@ What reading the code shows so far (to confirm with numbers):
   (`finishing.js`); the hand on the rim (`dunkHang`) is animation only.
 - The rim, neck, board, pole and pad are real Rapier colliders (`src/hoop.js`). Hoop size and height are hard-coded (`HOOPS`: `y` 3.05,
   `R` 0.2345).
+The new body (T30, `Animation` branch, not on main yet) does not change this: `src/charrig.js` and `src/sbody.js` are appearance
+only, built the first time a figure is drawn so the headless sim is untouched, and every player is still one capsule (checked on the
+`Animation` head, 16 Dec). The game decides on the capsule and the reach checks; the new skeleton is drawn to fit afterwards. CJ, 16 Dec:
+"didnt know we were still capsule gated ... that would explain the funky".
+Owner and scope (CJ, 16 Dec): the main working chat investigates this and applies it to the project as it sees fit. It picks the order,
+may split the work into smaller tasks, and builds what the findings support, following the usual one-on-one rules (propose, say what CJ
+will see, his go, small steps). Options A and B are built on the new skeleton's proportions (`sbDims`: real arm, forearm and hand
+lengths), not the old stick skeleton, so what is judged and what is drawn share one body. Until T30 merges, read the new body from the
+`Animation` branch; do not merge animation code to main for this.
 Steps: list every decide-first site; measure how far drawn arms stretch past their length and where; measure the shot model's
 dependence on the rim; measure limbs passing through the rim, the board and other bodies; write options.
 Options to cover at least: (A) arm-length gate on every judgement: a reach, block, poke, catch or rebound only counts if the drawn hand
