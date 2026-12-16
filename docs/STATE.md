@@ -1,6 +1,6 @@
-# ZBall state and handoff
+# ZBall state
 
-The State file (since 16 Dec 2026, evening). **"Now" is rewritten, never appended to**, by the Agent at the end of every chat;
+The State file (since 16 Dec 2026, evening; `docs/HANDOFF.md` until then). **"Now" is rewritten, never appended to**, by the Agent at the end of every chat;
 the version it replaces moves to the appendix at the end. Below "Now" is the cold-start record: how to run, deploy, the
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
