@@ -192,6 +192,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 00:47 | `tools/mocap/shot-live.js` no longer starts reliably inside `npm run check` (fails on `main` too; passed 16 Dec 23:10) | Not yet a task; with `check:online`, the second check that does not repeat |
 | 17 Dec, 00:47 | Bot dunk choice: two misses (M7, M9); the remainder is about 0.8% of dunk choices where the body changes in the one physics step between the bot's input and the press, the same exposure a person's R2 has | Closed by CJ, 17 Dec 01:25 ("Happy to close it"): parity with a person |
 | 17 Dec, 02:12 | From M19: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts | Not yet tasks; after M22 |
+| 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -283,18 +284,23 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M23: `docs/ai-architecture.md` without archetype presets (docs only)
+## M23: `docs/ai-architecture.md`: no archetype presets for players; a section for build testing and tournaments (docs only)
 Status: Open (after M21)        Issue: -        Opened: 17 Dec 2026        Branch: main (docs only)        Size: 30 minutes        For: the Agent project's second chat
 Why: CJ, 17 Dec: "archetypes was a passing mention from a chat that made its way into a decision log no doubt, cause i didnt ask for it";
 16 Dec (game-mode research Q4): no presets, tendencies per player, no set roles once the ranked ladder exists. Decisions Part B (corrected
 17 Dec). `docs/ai-architecture.md` section 6 still plans the bots around archetype presets with ranges.
 Spec: rewrite the parts of `docs/ai-architecture.md` (section 6 and anything else that leans on archetypes) to match Decisions Part B and
-`docs/research/gamemodes/player-model-decisions.md` (sections 1 and 2): no presets as seeds or labels; tendencies measured per player; the
-eight archetypes kept only as research findings if mentioned at all. Do not edit `docs/research/gamemodes/` (the research chat's folder).
+`docs/research/gamemodes/player-model-decisions.md` (sections 1 and 2): no presets as seeds or labels for players; tendencies measured per
+player. **And add a section of its own, "Build testing, tournaments and randomised builds"** (CJ, 17 Dec: "im VERY excited for that, so
+ensure it gets it's own section to not be missed"), from Decisions Part B's section of the same name: archetypes as test builds and their
+reading as diagnosis (passing builds scoring very low: a teamwork problem; three-point builds scoring very high: a defence or shooting-rate
+problem), training data, tournaments of archetypes, combinations and team compositions, and randomised build tests once the game is stable.
+Plans only, no new tool. Do not edit `docs/research/gamemodes/` (the research chat's folder).
 No code change.
 Pass lines:
 1. `grep -n -i "archetype" docs/ai-architecture.md` shows no line that plans presets, seeds or labels from archetypes (each remaining line listed under Results).
-2. The section cites Decisions Part B and the gamemodes file.
+2. The section cites Decisions Part B and the gamemodes file; the new section "Build testing, tournaments and randomised builds" exists and
+   carries every point of Decisions Part B's section of that name.
 3. `git diff` touches `docs/ai-architecture.md` and `mediator/TASKS.md` only.
 Expected in CJ's game: nothing changes.
 Results (Agent): -

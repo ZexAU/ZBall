@@ -102,6 +102,14 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | The jump shot is driven by CMU motion capture; every deviation from the capture is a listed correction; every primary jump shot uses `P.shootHand`. | `docs/mocap-pipeline.md`; PR 224, 252 |
 | Movement starts the dribble always: on a caught ball a stick push (or R2 with a move) starts it, a light touch pivots, no button is ever needed. CJ, 15 Dec: "movement starts the dribble always. maybe make small movements rotate the pivot to keep the input in the game? but god no button to start dribbling is gross". After a pick-up the stick only pivots. | `docs/rules.md` catching the ball; T19 |
 
+### Build testing, tournaments and randomised builds (CJ: "im VERY excited for that")
+
+| Decision | Source |
+|---|---|
+| Archetypes are **test instruments**, not player presets: known builds are pitted against each other to find the strongest and to show where the game breaks. Reading them is diagnosis: passing builds scoring extremely low means a teamwork problem; three-point builds scoring extremely high means a defence or shooting-rate problem. [CJ, 17 Dec: "the archetypes will still be used for things like testing, where we start testing which \"builds\" are the strongest, but this also helps us determine where things are breaking. ie. if passing builds score extremely low, it means we have a team work problem. if 3 points are scoring extremely high, there's a defence or shooting rate problem"] | Mediator chat, 17 Dec |
+| Training (bots learning) is a big part, and its data is wanted: tournaments to find the best archetypes, in which combinations, and the best team compositions. [CJ, 17 Dec: "training will be a big part and im very excited for the data that it spits out. we can do tournaments to determine the best archetypes in what combination, best team compositions"] | Mediator chat, 17 Dec |
+| Once the game is stable enough: randomised build tests to find which builds, and which combinations of stats or tendencies, are truly the strongest. This programme has its own section here and in the plan so it is not missed. [CJ, 17 Dec: "once we determine our game is stable enough, we can start doing randomised build tests to see which builds are the strongest truly, whcih combinations of stats or tendencies are the strongest. im VERY excited for that, so ensure it gets it's own section to not be missed"] | `mediator/TASKS.md` requests list; `docs/ai-architecture.md` (M23) |
+
 ### Ratings and real limits
 
 | Decision | Source |
