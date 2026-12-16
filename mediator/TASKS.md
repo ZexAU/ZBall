@@ -222,7 +222,7 @@ Results (Agent, 16 Dec 2026):
   `git diff --stat d75a7a2 4f91329 -- src index.html css` are both empty.
 - **Pass 1 (the diff).** `git diff -U0 1f9f75d b08337a -- tools/anim-sandbox/index.html` has five hunks: the bar's new "Stick" group
   (HTML, after line 118); one line at the top of `readInput` (465: `const st=stickInput();if(st)return st;`); the new block after
-  `latSign` (496 to 575: pad read, stick to input, record, play, reset to the start); `setMode` (a key press hands control back
+  `latSign` (496 to 574: pad read, stick to input, record, play, reset to the start); `setMode` (a key press hands control back
   to the keys); and five lines at the end of the script before `window.SB` (git labels that hunk "function frame", the nearest
   header above it; it is outside `frame`) plus `window.SB` gaining the new functions. No line of `step`, `locomote`, `cutTick`,
   the `sharp*` functions, the foot planner or the pose changed.
@@ -260,11 +260,11 @@ Results (Agent, 16 Dec 2026):
      sandbox's own table, step 1040), where the game has 4.5 and 7.0 (`src/tuning.js:25` and `:26`). The rule is the game's; the
      numbers are the sandbox's body settings. Using the game's would change how fast the sandbox runs (7.0 caps its sprint).
   2. **No walk mode from the stick:** the game has none; a small stick is a slow jog target, and the sandbox's gait walks below
-     its own threshold by speed (556 to 558). Stand, Walk, Defense and Cuts stay on keys 1 to 6.
+     its own threshold by speed (636 to 638). Stand, Walk, Defense and Cuts stay on keys 1 to 6.
   3. **The script has a fourth column, the camera yaw,** besides time step, stick x and y and R2: the stick is relative to the
      camera, so without it a playback would move differently if the camera had been turned. The file also carries the settings
      (body, layers, grip, fall on/off), which playback applies.
-- **Determinism notes (nothing changed):** `Math.random` is only in `demoTick` (483, 486), which never runs while the pad or a
+- **Determinism notes (nothing changed):** `Math.random` is only in `demoTick` (485, 488), which never runs while the pad or a
   script drives (the demo is switched off). Real time only decides how many 120 Hz steps a frame runs (frame loop, `PHYS_DT`
   1/120); each step takes one row, so the result does not depend on it. Three things can still change a playback: the move
   keys (Space, E, Q, F) are not recorded, so a jump or spin pressed while recording is not in the script; changing a slider
