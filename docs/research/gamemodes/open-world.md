@@ -79,13 +79,17 @@ someone qualified before it ships. This note is not legal advice.
 
 Steps 1 and 2 already give the spark: meeting the people you play in the league, off the clock.
 
-## Questions for CJ
+## CJ's answers (17 Dec 2026, 00:23)
 
-1. Camera: the same isometric court camera in the city, or a closer follow camera off court?
-2. Time: a day clock in the city (morning, afternoon, night), or only the week's day slots?
-3. Money: an in-game currency earned by playing, for clothes and accessories, with no real-money purchases at all? (Recommended.)
-4. How much should bots talk: short lines, or a small story for some of them?
-5. Is step 1 (the courts with whoever is there) worth building before the season exists, as a place to play pick-up games?
+| # | Question | CJ's answer | What it means |
+|---|---|---|---|
+| 1 | Camera in the city | "i like in 2K how they do over the shoulder to give a break from the broadcast style camera of a real game" | An over-the-shoulder follow camera off court; the isometric camera stays for games. |
+| 2 | Day clock | "short day/night cycle, approximately long enough for 2-3 street games, and one further at night. enough to give the player a semblence that sometimes when they pop out of a career game, it's different, and long enough that a player can be playing from sun up to sun down without wasting hours at a time." | A short day: roughly three street games of daylight plus one at night. Coming out of a league game, the city may be at a different time of day. |
+| 3 | Money | "agree, no purchases ever. in game sponsors can give credits, salary based on performance, bonuses for specific missions etcetc" | No real-money purchases ever. In-game credits from sponsors, a performance salary and mission bonuses. |
+| 4 | Bot talk | "talking is cool but a hard concept to lock down" | Open. Start with no dialogue, or very short lines; show personality through behaviour first. |
+| 5 | Courts before seasons | "probably not, but the concept is good to have" | The courts wait for the season layer; the concept is kept. |
+
+Next research step CJ asked for: how each bot becomes "their own package" whose stats, tendencies and IQ grow from what they did in the season. See `growth.md`.
 
 ## Sources
 
