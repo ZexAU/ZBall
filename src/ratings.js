@@ -68,12 +68,19 @@ const ratingOf = id => { const R = RATINGS[id]; return R.get ? R.get() : P[R.key
 // The highest rating a body of height h can have (99 for a rating with no height limit). Speed: the 3/4 court record moved along the height trend;
 // vertical: the record dunk jump the same way. Both read at the standard quickness (38), so a rating is the same number at every build.
 // Quickness: the lane agility record by height (limitLaneBest); strength: the best bench reps by height (limitRepsCeiling).
-function ratingCeiling(id, h = P.plHeight) {
-  if (id === 'speed') return Math.min(99, 75 + (limitSpeedFor(limitCapSprint(h), 38) - 7.0) * SPEED_PTS);
-  if (id === 'vertical') return Math.min(99, 75 + (Math.sqrt(2 * DEFAULTS.gravity * (limitCapVertical(h) - DEFAULTS.dunkRunLift) / DEFAULTS.dunkJumpScale) - 4.6) * VERT_PTS);
-  if (id === 'quick') return Math.min(99, 75 + (LANE75 - limitLaneBest(h)) / LANE_PER_PT);
-  if (id === 'strength') return Math.min(99, 60 + (limitOneRM(limitRepsCeiling(h)) - RM60) / RM_PER_PT);
+// The ceiling sliders (ceilScale*, M3) multiply how far the data's ceiling sits below 99 at this height: 1 is the data, 0 is no limit,
+// 2 twice as strict. A body whose data ceiling is 99 or more (the best-suited heights) keeps 99 at any scale. The result stays in 0..99.
+const CEIL_SCALE = { speed: 'ceilScaleSpeed', quick: 'ceilScaleQuick', vertical: 'ceilScaleVertical', strength: 'ceilScaleStrength' };
+function ratingCeilingData(id, h) {
+  if (id === 'speed') return 75 + (limitSpeedFor(limitCapSprint(h), 38) - 7.0) * SPEED_PTS;
+  if (id === 'vertical') return 75 + (Math.sqrt(2 * DEFAULTS.gravity * (limitCapVertical(h) - DEFAULTS.dunkRunLift) / DEFAULTS.dunkJumpScale) - 4.6) * VERT_PTS;
+  if (id === 'quick') return 75 + (LANE75 - limitLaneBest(h)) / LANE_PER_PT;
+  if (id === 'strength') return 60 + (limitOneRM(limitRepsCeiling(h)) - RM60) / RM_PER_PT;
   return 99;
+}
+function ratingCeiling(id, h = P.plHeight) {
+  const c = Math.min(99, ratingCeilingData(id, h)), k = CEIL_SCALE[id] ? P[CEIL_SCALE[id]] : 1;
+  return k === 1 ? c : Math.max(0, 99 - k * (99 - c));
 }
 const ratingWrite = (id, r) => { const R = RATINGS[id]; if (R.set) R.set(r); else P[R.key] = r; };
 function ratingSetRaw(id, r) { const R = RATINGS[id]; if (R.capped) r = Math.min(r, Math.floor(ratingCeiling(id) + 1e-6)); ratingWrite(id, r); }

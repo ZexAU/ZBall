@@ -122,7 +122,7 @@ function costText(id) {
 }
 function ratingRow(id) {
   const R = RATINGS[id], desc = () => RATING_DESC[id]() + costText(id);
-  if (id === 'height') return { label: 'Height', num: [1.6, 2.35, 0.01], get: () => P.plHeight, set: v => buildChange(id, () => { P.plWeight = Math.round(weightAtHeight(P.plWeight, P.plHeight, v)); P.plHeight = v; }), fmt: v => v.toFixed(2) + ' m', desc };
+  if (id === 'height') return { label: 'Height', num: [P.heightMin, P.heightMax, 0.01], get: () => P.plHeight, set: v => buildChange(id, () => { P.plWeight = Math.round(weightAtHeight(P.plWeight, P.plHeight, v)); P.plHeight = v; }), fmt: v => v.toFixed(2) + ' m', desc };
   if (id === 'wingspan') return { label: 'Wingspan', num: [1.6, 2.5, 0.01], get: () => P.plWingspan, set: v => buildChange(id, () => { P.plWingspan = v; }), fmt: v => v.toFixed(2) + ' m', desc };
   if (id === 'weight') return { label: 'Weight', num: [65, 150, 1], get: () => P.plWeight, set: v => buildChange(id, () => { P.plWeight = v; }), fmt: v => v + ' kg', desc };
   const put = v => buildChange(id, () => ratingSetRaw(id, v)), capNote = v => { if (R.capped && v > Math.floor(ratingCeiling(id) + 1e-6)) toast(R.label + ' tops out at ' + Math.floor(ratingCeiling(id) + 1e-6) + ' at ' + P.plHeight.toFixed(2) + ' m'); };
