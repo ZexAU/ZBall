@@ -143,8 +143,8 @@ const leftV=y=>V(Math.cos(y),0,-Math.sin(y)); // character's left (+x local)
 const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1,flickDeg:35,flickMs:33,flickHold:.2,curveResp:.25,
   pcT0:.10,pcTdeg:.0023,pcPen45:.15,pcPen90:.19,pcPen180:.42,pcDrop45:.04,pcDrop90:.10,pcDrop180:.12,pcExit45:1,pcExit90:.745,pcExit180:.55,
   pcPelvis:.45,pcPreTurn:0,pcBrakeMax:.6,pcPlantEff:.85,pcDriveMin:.12,
-  pcLoad:true,pcPlantDistK:1,pcMuEff:.9,pcFpk:3.8,pcHpk:1.8,pcFall:.3,pcFallT:.12,pcRiseDec:4};  // W: body mass in kg, appearance only for now (physics works per kg)
-const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true,pcuts:true};   // pcuts (Planted cuts, M14/M15): on by default in the sandbox for testing (M16)
+  pcLoad:true,pcPlantDistK:1,reachLook:2,reachLand:.97,reachWait:1.5,pcMuEff:.9,pcFpk:3.8,pcHpk:1.8,pcFall:.3,pcFallT:.12,pcRiseDec:4};  // W: body mass in kg, appearance only for now (physics works per kg)
+const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true,pcuts:true,reach:true};   // pcuts (Planted cuts, M14/M15): on by default in the sandbox for testing (M16)
 const DBG={plants:true,trail:true,graph:true};
 
 // Second-order dynamics: f = speed (Hz), z = damping (below 1 overshoots), r = initial response.
@@ -725,6 +725,41 @@ function plantedAnkle(ft){const f=fwdV(ft.yaw),a=ft.alpha,b=D.ball,h=D.ankle;
 // on a curve the inside foot stays down 10% longer (Brief 2: inside-leg contact 7 to 13% longer), at full lean
 const dFoot=(ft,gp)=>{const cv=curveNow();if(!cv||ft.s!==Math.sign(cv.w))return gp.d;
   const lean=Math.abs(Math.atan(C.vel.length()*cv.w/G));return Math.min(.95,gp.d*(1+.1*clamp(lean/.5,0,1)))};
+// ---------- reach-aware feet (M22) ----------
+// A leg is never asked past its length (thigh + shin, hip to ankle). The drawn hip one frame on is predicted from its last two
+// frames (P.reachLook frames ahead); a planted foot it would out-reach steps off now, keeping the touchdown the gait clock or the
+// turn script planned, so the cadence and the turn's timing stay as they were. A foot the turn script needs down (the penultimate
+// step while the plant foot is in the air, the plant foot itself) is held, and counted in C.reachHeld.
+function reachGuard(gp){
+  if(!LY.reach||!LY.plant||!PH.J||C.jump)return;
+  const L=D.thigh+D.shin;
+  for(const ft of feet){
+    const h=PH.J.hip[ft.s].clone(),hp=ft.hipPrev||h;ft.hipPrev=h;
+    if(ft.state!=='plant')continue;
+    const pred=h.clone().addScaledVector(h.clone().sub(hp),P.reachLook);   // the hip P.reachLook frames on
+    if(pred.distanceTo(ft.ankle)<=L*.995)continue;
+    if(scriptOn()){const c=C.cut,tau=sharpTau();
+      if(c.phase==='pre'&&ft===c.out&&!c.outUp){lift(ft,Math.max(.05,c.tP1-tau),.02*D.H,false,'reach');ft.script='plant';c.outUp=true}
+      else if(c.phase==='plant'&&ft===c.ins&&!c.insUp){lift(ft,Math.max(.05,c.tP2-tau),.02*D.H,false,'reach');ft.script='out';c.insUp=true}
+      // the plant foot, once the inside foot is up and swinging out: the drive ends here and the plant foot steps off as the
+      // hand-back would have lifted it (the next step takes over); the exit still begins when the inside foot lands
+      else if(c.phase==='plant'&&ft===c.out&&c.insUp&&c.tD!=null&&tau>=c.tD){const g=C.gp;lift(ft,Math.max(.15,(1-g.d)*g.T),g.lift,false,'reach')}
+      else C.reachHeld=(C.reachHeld||0)+1;
+      continue}
+    if(C.moving){const p=(C.phase+ft.o)%1;lift(ft,Math.max(.1,(1-p)*gp.T),gp.lift,false,'reach')}
+    else lift(ft,.3,.04*D.H,true,'reach');
+  }
+}
+// a swinging foot lands where its leg can reach it: the hip's place at touchdown (now plus the body's travel) at most
+// P.reachLand of the leg's length from the landing ankle; the spot is pulled in toward the hip along the floor
+const reachPred=ft=>{const h=PH.J.hip[ft.s],hp=ft.hipPrev||h;return h.clone().addScaledVector(h.clone().sub(hp),P.reachLook)};
+function reachLand(ft,tg,rem){
+  if(!PH.J||ft.idle)return tg;
+  const L=(D.thigh+D.shin)*P.reachLand,hip=PH.J.hip[ft.s].clone().addScaledVector(V(C.vel.x,0,C.vel.z),rem);
+  const dx=hip.x-tg.p.x,dz=hip.z-tg.p.z,dy=Math.max(0,hip.y-D.ankle),hmax=Math.sqrt(Math.max(0,L*L-dy*dy)),hd=Math.hypot(dx,dz);
+  if(hd<=hmax)return tg;
+  const k=(hd-hmax)/hd,p=tg.p.clone();p.x+=dx*k;p.z+=dz*k;return{p,yaw:tg.yaw}
+}
 function updateFeet(dt,gp){
   const {d,T,run,s}=gp;
   if(C.air)return;
@@ -765,10 +800,13 @@ function updateFeet(dt,gp){
       if(best&&be>(spinPivot?.35:1)){lift(best,spinPivot?.17:.3,D.H*(spinPivot?.03:.04),true,'idle');C.idleCool=.05}
     }
   }
+  reachGuard(gp);
   for(const ft of feet){
     if(ft.state==='swing'){
       ft.t+=dt/ft.dur;const t=Math.min(ft.t,1),e=t*t*(3-2*t);
-      const tg=ft.script&&C.cut&&C.cut.T0!=null?sharpTarget(ft):ft.idle?idleTarget(ft):landTarget(ft,(1-t)*ft.dur,gp);ft.target=tg.p;
+      let tg=ft.script&&C.cut&&C.cut.T0!=null?sharpTarget(ft):ft.idle?idleTarget(ft):landTarget(ft,(1-t)*ft.dur,gp);
+      if(LY.reach)tg=reachLand(ft,tg,(1-t)*ft.dur);
+      ft.target=tg.p;
       ft.ankle.x=lerp(ft.from.x,tg.p.x,e);ft.ankle.z=lerp(ft.from.z,tg.p.z,e);
       ft.ankle.y=lerp(ft.from.y,D.ankle,t)+ft.lift*Math.sin(Math.PI*Math.pow(t,.75));
       // running: the foot follows the thigh and knee curves (forward kinematics from the hip), easing in from lift-off and
@@ -788,7 +826,8 @@ function updateFeet(dt,gp){
       let dy=wrap(tg.yaw-ft.fromYaw);if(ft.script&&C.cut&&Math.abs(dy)>2.4&&Math.sign(dy)!==C.cut.side)dy+=C.cut.side*TAU;
       ft.yaw=ft.fromYaw+dy*e;
       ft.pitch=lerp(lerp(ft.fromPitch,0,e)+(ft.idle?0:.28*(1-run)*Math.sin(Math.PI*t))-(ft.idle?0:.5*run*Math.sin(Math.PI*t)),ft.runPitch||0,ft.runW||0);
-      if(ft.t>=1){ft.state='plant';ft.script=null;ft.plant.copy(tg.p);ft.yaw=tg.yaw;ft.alpha=0;ft.target=null;mark(ft.plant,ft.s);ft.tdT=perfT;if(!ft.idle)PH.land.push(ft);
+      if(ft.t>=1&&LY.reach&&PH.J&&!ft.idle&&(ft.wait||0)<P.reachWait&&reachPred(ft).distanceTo(V(ft.ankle.x,D.ankle,ft.ankle.z))>(D.thigh+D.shin)*.99){ft.wait=(ft.wait||0)+dt;ft.t=1-1e-9}
+      else if(ft.t>=1){ft.wait=0;ft.state='plant';ft.script=null;ft.plant.copy(tg.p);ft.yaw=tg.yaw;ft.alpha=0;ft.target=null;mark(ft.plant,ft.s);ft.tdT=perfT;if(!ft.idle)PH.land.push(ft);
         // a running touchdown restarts the bounce at the start of stance (see runBob): an early landing would jump the
         // height, so the difference is kept as an offset that fades out over ~0.08 s
         if(!ft.idle&&C.moving){C.bobOff=(C.bobOff||0)+(C.bobNow||0);C.lastTD=perfT}}
@@ -1655,6 +1694,7 @@ const layerDefs=[
   ['stride','Real stride model','Faster means longer strides and quicker cadence, with less ground contact. Off: one stride length, played faster.'],
   ['antic','Anticipation and follow-through','Crouch before a jump, wind up a spin, dip into a cut, absorb a landing.'],
   ['pcuts','Planted cuts','Every sharp change of direction, not only a near 180, brakes, plants the outside foot and drives out the new way, scaled by the angle. Off: turns under 135° are plain cuts.'],
+  ['reach','Reach-aware feet','A planted foot steps off before its leg would have to stretch past its length, and a swinging foot lands where the leg can reach it. Off: feet lift by the gait clock and the turn script only.'],
   ['curves','Curves','Sweeping the stick round runs a curve: he leans in and slows only as much as the bend needs. Flicking the stick still plants and cuts. Off: every turn over 30° is a cut.'],
 ];
 $('layers').innerHTML=layerDefs.map(([k,t,d])=>`<label class="tog"><input type="checkbox" id="ly-${k}" ${LY[k]?"checked":""}><b>${t}</b><small>${d}</small></label>`).join('');

@@ -22,6 +22,8 @@ args = sys.argv[1:]
 PART = None
 if '--part' in args: i = args.index('--part'); PART = args[i+1]; del args[i:i+2]
 OUT = None
+OFF22 = []
+if '--off' in args: i = args.index('--off'); OFF22 = args[i+1].split(','); del args[i:i+2]
 if '--out' in args: i = args.index('--out'); OUT = args[i+1]; del args[i:i+2]
 html = os.path.abspath(args[0]); root = os.path.dirname(html); name = os.path.basename(html)
 NM = './node_modules/three'
@@ -60,7 +62,7 @@ function segsDL(J){const o=[[J.head.x,J.head.y,J.head.z],at(J.nb,J.mid,DL.upT[1]
     at(J.hip[s],J.knee[s],DL.thigh[1]),at(J.knee[s],J.ank[s],DL.shank[1]),at(J.heel[s],J.tip[s],DL.foot[1]));
   return o}
 ([sc,opt])=>{SB.setPause(true);Object.assign(SB.P,opt.P||{});
-  sc=JSON.parse(JSON.stringify(sc));sc.settings=Object.assign(sc.settings||{},{fall:true});if(sc.settings.P)Object.assign(sc.settings.P,opt.P||{});
+  sc=JSON.parse(JSON.stringify(sc));sc.settings=Object.assign(sc.settings||{},{fall:true});if(sc.settings.P)Object.assign(sc.settings.P,opt.P||{});if(opt.LY)sc.settings.LY=Object.assign(sc.settings.LY||{},opt.LY);
   if(!SB.startPlay(sc))return null;const out=[];let seen=SB.PH.log[0],cid=0;const D=SB.D(),L=D.thigh+D.shin;
   while(SB.STICK.play){const pl=SB.STICK.play;if(pl.i>=pl.sc.rows.length){SB.step(1/120);break}const k=pl.i,row=pl.sc.rows[k];
     const pre=SB.feet.map(f=>f.state),cut0=SB.C.cut;SB.step(1/120);const C=SB.C,J=SB.PH.J;
@@ -68,9 +70,9 @@ function segsDL(J){const o=[[J.head.x,J.head.y,J.head.z],at(J.nb,J.mid,DL.upT[1]
     if(C.cut&&C.cut.__m17==null)C.cut.__m17=++cid;   // the tool's own tag on each new cut object (nothing in the page reads it)
     const kn=s=>{const a=J.hip[s].clone().sub(J.knee[s]),b=J.ank[s].clone().sub(J.knee[s]);return Math.PI-a.angleTo(b)};
     out.push({k,row,dl:comDL(J),seg:segsDL(J),cofs:[C.comOff.x,C.comOff.y,C.comOff.z],py:C.pyParts?{...C.pyParts}:null,air:!!C.air,pp:[C.ppos.x,C.ppos.y,C.ppos.z],gph:C.phase,
-      hip:[1,-1].map(s=>[J.hip[s].x,J.hip[s].y,J.hip[s].z]),dank:[1,-1].map(s=>[J.ank[s].x,J.ank[s].y,J.ank[s].z]),pos:[C.pos.x,C.pos.z],vel:[C.vel.x,C.vel.z],aim:C.ppos.y+C.comOff.y,
+      hip:[1,-1].map(s=>[J.hip[s].x,J.hip[s].y,J.hip[s].z]),dank:[1,-1].map(s=>[J.ank[s].x,J.ank[s].y,J.ank[s].z]),Lg:L,aH:D.ankle,pos:[C.pos.x,C.pos.z],vel:[C.vel.x,C.vel.z],aim:C.ppos.y+C.comOff.y,
       feet:SB.feet.map((f,i)=>({s:f.s,st:f.state,land:pre[i]!=='plant'&&f.state==='plant',lift:pre[i]==='plant'&&f.state==='swing'?(f.why||'?'):null,
-        ank:[f.ankle.x,f.ankle.y,f.ankle.z],reach:J.hip[f.s].distanceTo(f.ankle)/L,knee:kn(f.s)})),
+        ank:[f.ankle.x,f.ankle.y,f.ankle.z],pl:[f.plant.x,f.plant.z],ball:[f.plant.x+Math.sin(f.yaw)*D.ball,f.plant.z+Math.cos(f.yaw)*D.ball],reach:J.hip[f.s].distanceTo(f.ankle)/L,knee:kn(f.s)})),
       cut:C.cut?{id:C.cut.__m17,deg:C.cut.deg,ph:C.cut.phase,pc:!!C.cut.pc,script:!!C.cut.script}:null,flickT:C.fl?C.fl.t:null,log})}
   return out}"""
 
@@ -280,6 +282,56 @@ def reach_detail(out, idx):
                     'drawn_ankle_off_plant_cm': round(100*off, 2), 'asked_by': why, 'needed_growth_vertical_m': round(dv, 4), 'needed_growth_horizontal_m': round(dh, 4)})
     return res
 
+DUMP = {}
+def part22(out, name, straight=False):
+    """M22: planted legs asked past their length, drawn ankles leaving their spot, planted feet moving on the floor, lifts by reason,
+    falls and slips from the page's log, and (straight runs) cadence and step length from 2 s to the end."""
+    n = len(out); W = range(60, n); anchor = {}; hipout = 0; hipex = 0.0; hover = 0
+    over = 0; worst = 0.0; off = 0.0; slide = 0.0; lifts = {}; logc = {}; frames_over = []
+    for i in W:
+        o = out[i]
+        for j, f in enumerate(o['feet']):
+            if f['lift']: lifts[f['lift']] = lifts.get(f['lift'], 0) + 1
+            if f['st'] != 'plant': continue
+            worst = max(worst, f['reach'])
+            if f['reach'] > 1: over += 1; frames_over.append(round(i/FS, 3))
+            off = max(off, float(np.linalg.norm(np.array(o['dank'][j]) - np.array(f['ank']))))
+            if f['land'] or j not in anchor: anchor[j] = (f['pl'], f['ball'])
+            h0, b0 = anchor[j]   # the floor contact that stays put: heel spot or ball of the foot (a pivot on the ball moves the heel)
+            slide = max(slide, min(math.hypot(f['pl'][0]-h0[0], f['pl'][1]-h0[1]), math.hypot(f['ball'][0]-b0[0], f['ball'][1]-b0[1])))
+        for j, f in enumerate(o['feet']):
+            if f['st'] != 'plant': anchor.pop(j, None)
+        for e in o['log']: logc[e[0]] = logc.get(e[0], 0) + 1
+        ex = min(o['hip'][q][1] for q in range(2)) - o['aH'] - o['Lg']   # the lower hip's height over a flat-footed ankle, past the leg
+        if ex > 0 and not o['air']: hipout += 1; hipex = max(hipex, ex)
+        if not o['air'] and all(f['st'] == 'swing' for f in o['feet']): hover += 1
+    if os.environ.get('M22_DUMP'):
+        last = [None, None]; rows = []
+        for i, o in enumerate(out):
+            for j, f in enumerate(o['feet']):
+                if f['land']: last[j] = i
+                if i >= 60 and f['st'] == 'plant' and f['reach'] > 1:
+                    hip = o['hip'][j]; v = o['vel']; sp = max(1e-6, math.hypot(*v)); fwd = ((f['ank'][0]-hip[0])*v[0]+(f['ank'][2]-hip[2])*v[1])/sp
+                    rows.append((phase_of(o), 'front' if fwd > 0.15 else 'behind' if fwd < -0.15 else 'under', 'TD<=17ms' if last[j] is not None and i-last[j] <= 2 else 'later'))
+        from collections import Counter
+        DUMP.setdefault('rows', []).extend(rows)
+    r = {'planted_frames_over_length': over, 'worst_ratio': round(worst, 4), 'drawn_ankle_off_plant_max_cm': round(100*off, 2),
+         'planted_foot_floor_move_max_cm': round(100*slide, 3), 'lifts': dict(sorted(lifts.items())), 'log': dict(sorted(logc.items())),
+         'first_over_s': frames_over[:5], 'hip_out_of_reach_frames': hipout, 'hip_out_of_reach_max_cm': round(100*hipex, 2), 'both_feet_up_frames': hover}
+    if straight:
+        a = 240; td = [i for i in range(a, n) if any(f['land'] for f in out[i]['feet'])]
+        if len(td) > 2:
+            T = (td[-1] - td[0]) / FS; steps = len(td) - 1
+            dist = math.hypot(out[td[-1]]['pos'][0]-out[td[0]]['pos'][0], out[td[-1]]['pos'][1]-out[td[0]]['pos'][1])
+            sp = dist / T; L = 1.0
+            ct = []; t0 = {}
+            for i in range(a, n):
+                for j, f in enumerate(out[i]['feet']):
+                    if f['land']: t0[j] = i
+                    if f['lift'] and j in t0: ct.append((i - t0.pop(j)) / FS)
+            r.update({'speed': round(sp, 3), 'cadence': round(steps/T, 4), 'step_length': round(dist/steps, 4), 'contact_s_mean': round(float(np.mean(ct)), 4) if ct else None})
+    return r
+
 def contacts(out):
     """Each foot's planted spans: [(foot, i_land, i_lift)]."""
     res = []
@@ -383,6 +435,29 @@ def main():
                     allsp[f'{deg}@{v}'] = part19(run(sweep_script(deg, v)), f'{deg}@{v}')
             for f, s_ in recs.items(): allsp['rec:' + f.replace('stick-2026-12-16-', '').replace('.json', '')] = part19(run(s_), 'rec:' + f)
             out_all['part19'] = allsp
+        if PART == '22':
+            opt = {'LY': {k: False for k in OFF22}} if OFF22 else {}
+            res = {}
+            for lab, m in (('jog', 0.15 + 0.85*3.0/TOP), ('sprint', 1.0)):
+                res['straight ' + lab] = part22(run(sc([[0.0, round(m, 6), 1, 0.0]] * 720), opt), lab, True)
+            for v in (3, 4.5, 6):
+                for deg in (45, 60, 90, 120, 135, 150, 180):
+                    res[f'{deg}@{v}'] = part22(run(sweep_script(deg, v), opt), f'{deg}@{v}')
+            for f, s_ in recs.items(): res['rec:' + f.replace('stick-2026-12-16-', '').replace('.json', '')] = part22(run(s_, opt), f)
+            out_all['part22'] = res; out_all['off'] = OFF22
+            if DUMP: from collections import Counter; out_all['dump'] = [[list(k), v] for k, v in Counter(DUMP['rows']).most_common()]
+            if os.environ.get('M22_DUMP'):
+                for lab, m in (('jog', 0.15 + 0.85*3.0/TOP), ('sprint', 1.0)):
+                    o = run(sc([[0.0, round(m, 6), 1, 0.0]] * 720), opt); rows = []
+                    last = [None, None]
+                    for i, x in enumerate(o):
+                        for j, f in enumerate(x['feet']):
+                            if f['land']: last[j] = i
+                            if f['st'] == 'plant' and f['reach'] > 1 and i >= 60:
+                                hip = x['hip'][j]; fwd = (f['ank'][0]-hip[0])*x['vel'][0]+(f['ank'][2]-hip[2])*x['vel'][1]
+                                rows.append([round(i/FS, 3), j, round(f['reach'], 3), round((i-last[j])/FS*1000) if last[j] is not None else None,
+                                             round(fwd/max(1e-6, math.hypot(*x['vel'])), 3), round(hip[1]-f['ank'][1], 3), round(x['gph'] % 1, 3)])
+                    out_all['dump_' + lab] = rows
         if PART in (None, '4'):
             o = run(recs['stick-2026-12-16-stand-after-running.json'])
             ids = [x['cut']['id'] for x in o if x['cut']]
