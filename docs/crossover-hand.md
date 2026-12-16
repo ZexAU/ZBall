@@ -1,6 +1,6 @@
 # The hand that takes the ball on a hand change
 
-Task T1 in `docs/TASKS.md`, issue #249. Animation of the receiving hand in a crossover, between the legs, behind the back and the
+Task T1 in `mediator/TASKS-archive.md`, issue #249. Animation of the receiving hand in a crossover, between the legs, behind the back and the
 body-turn hand change. Checked with `npm run check:crossover` (part of `npm run check`), looked at with `npm run sheet:crossover`.
 
 ## What was wrong (live games, 14 Dec, after PR 247)

@@ -1,3 +1,13 @@
+# Task archive (history)
+
+Every task from before the two-chat system (16 Dec 2026, evening), copied whole from `mediator/TASKS-archive.md` as it stood on the
+`Animation` branch (the most complete copy: it holds T30's results and T36 step 1). Read it for history: what was tried,
+decided and ruled out. Tasks here were written by the working chat (or, before 16 Dec, by a coordinator), not by the
+Mediator: **any task still open here has to be re-written by the Mediator in `mediator/TASKS.md`, from CJ's own words,
+before the Agent builds on it.** Done tasks from `mediator/TASKS.md` are moved here, at the end, by the Mediator.
+
+---
+
 # Tasks
 
 The record of ZBall's larger jobs: why (CJ's words), what to build, checkable pass lines, and what happened. Since 16 Dec ZBall
@@ -17,7 +27,7 @@ current; Spec and Pass lines are untouched.
 
 | Task | Why it matters | State | Next step |
 |---|---|---|---|
-| **T30** Planted gait and new character port (issue #283, PR 284 open, branch `Animation`) | CJ, 16 Dec: "next we're working on taking our new run animations and integrating them into basketball ... fit it into every other movement type, specifically in a live sim controlled by my controller". Then: "where is the new player skeletons and run animations". Root fix for foot sliding (T18, `docs/research/foot-skate.md`). Built by CJ's local animation chat in `C:\Games\Claude\ZBall`. Full task text, with results, is in `docs/TASKS.md` **on the `Animation` branch** (not on main yet; it would conflict). | Steps 1 and 2 built: planted gait selectable beside classic (head 932ac5d), then a later commit draws the sandbox's skinned body (head 5194cda, `src/charrig.js`, `src/sbody.js`). Checker on 932ac5d: pass lines 1 and 2 Done, 3 partly Done, 4 Not done. Live games: 9% of stances skate more than 30 cm, up to 1.9 m, tagged land/plant, not pivot. Dunk gather median skate 17.6 cm; slide p90 48 to 71 cm. Scope widened (CJ, 16 Dec): port the sandbox's whole character (skinned body from `buildRig`, all locomotion layers) behind the same Gait switch; unported moves (ball handling, shooting, dunks, layups, pivot, spin) keep their old poses. | Finish step 4 on `Animation`, fix the skate causes above, get a fresh checker on the head, send contact sheets, let CJ compare on the /test/ link. Do not merge to main before CJ has checked it in live games. |
+| **T30** Planted gait and new character port (issue #283, PR 284 open, branch `Animation`) | CJ, 16 Dec: "next we're working on taking our new run animations and integrating them into basketball ... fit it into every other movement type, specifically in a live sim controlled by my controller". Then: "where is the new player skeletons and run animations". Root fix for foot sliding (T18, `docs/research/foot-skate.md`). Built by CJ's local animation chat in `C:\Games\Claude\ZBall`. Full task text, with results, is in `mediator/TASKS-archive.md` **on the `Animation` branch** (not on main yet; it would conflict). | Steps 1 and 2 built: planted gait selectable beside classic (head 932ac5d), then a later commit draws the sandbox's skinned body (head 5194cda, `src/charrig.js`, `src/sbody.js`). Checker on 932ac5d: pass lines 1 and 2 Done, 3 partly Done, 4 Not done. Live games: 9% of stances skate more than 30 cm, up to 1.9 m, tagged land/plant, not pivot. Dunk gather median skate 17.6 cm; slide p90 48 to 71 cm. Scope widened (CJ, 16 Dec): port the sandbox's whole character (skinned body from `buildRig`, all locomotion layers) behind the same Gait switch; unported moves (ball handling, shooting, dunks, layups, pivot, spin) keep their old poses. | Finish step 4 on `Animation`, fix the skate causes above, get a fresh checker on the head, send contact sheets, let CJ compare on the /test/ link. Do not merge to main before CJ has checked it in live games. |
 | **T34** Redo every menu from scratch (issue #290) | CJ, 16 Dec: "essentially i asked for menu sweeps about 3 times and they were never done. there's no cohesiveness between menus and it needs to be redone from scratch essentially." | Not started. Planned as one session, **next after T30**. T32 (stocktake) and T33 (structure) are merged but neither changed how the menus look. | Screenshot every screen as it is, design one look (mockups of the main menu, a pause menu, a settings screen, a setup screen, the gallery) for CJ to approve, then rebuild every menu to it. |
 | **T36** Realistic movement, arcade kept as an option (issue #298, branch `Animation`) | CJ, 16 Dec: "the actual game needs to follow realism, with hard stops and as a result, slightly delayed input feel, like 2K". | Step 0 (research and proposed model) in progress. | CJ approves the model, then step 1 (braking and plants). |
 | **T35** Air catch then shot kills momentum (issue #292) | CJ, 16 Dec: "catching the ball mid jump and initiating a shot completely kills your momentum. tells me our shot momentum is fixed and not relative" | Not started. Likely cause: `capShotDrift` (fixed caps) runs when the shot starts, mid-flight after an air catch. | Reproduce with a bug log or a scripted air catch, then decide with CJ how the cap should work in the air (principle 3), fix, `npm run check` and `sim:test`. |
@@ -31,7 +41,7 @@ current; Spec and Pass lines are untouched.
 | **T15** Flaky `tools/mocap/shot-live.js` (issue #268) | Fails in some runs (1.75 m, left-hand dribble, elbow overshoot 0.06 to 0.10 against 0.06) and stops `npm run check` before the checks after it. | Draft. | Find what varies run to run, remove it, never loosen the limit. Pass: 10 identical runs. |
 | **T3 / T16** Real limits leftovers, lane drill | Quickness and strength ceilings are built (PR 267); the advanced view, a lane-agility drill and the price re-run are not. T16: lane drill barely moves with quickness (issue #269). | Drafts. | Decision A2 in `docs/DECISIONS.md` (strength weight term) comes first. |
 | **T2, T4, T5, T6, T12** | Rule-bug sweep at tuning extremes (#187); balanced bot collapses in mirror play; pick-ups and 3P% for every bot (T5 waits on T21); 2v2 passing-lane steals and an IQ gamble trait; menu UX pass. | Drafts, Backlog. | Pick up after the items above. |
-| **T36** The body gates everything, investigation (issue #295) | CJ, 16 Dec: "the game creates a scenario, makes a decision, then plays it out ... my guys arms just teleport off my body to make the decision happen". Priority: stats and defensive impact. | Draft, not started. Proposed principle 10 waits on CJ. | Write `docs/research/body-gates.md` to the T36 pass lines (no game change), then CJ picks options. |
+| **T37** The body gates everything, investigation (issue #295; numbered T36 before 16 Dec afternoon, renumbered: T36 is realistic movement) | CJ, 16 Dec: "the game creates a scenario, makes a decision, then plays it out ... my guys arms just teleport off my body to make the decision happen". Priority: stats and defensive impact. | Draft, not started. Proposed principle 10 waits on CJ. | Write `docs/research/body-gates.md` to the T37 pass lines (no game change), then CJ picks options. |
 | Board | Backlog and ponders are GitHub issues; index is issue #82. | Open issues include #207, #162, #161, #154, #152, #147, #140, #125, #121, #120, #106, #78, #77, #76, #75, #74 to #62. | Follow `CONTRIBUTING.md`. |
 
 ### Done, waiting only on CJ's game
@@ -676,6 +686,182 @@ Results (builder): Report `docs/research/shooting-diagnosis.md`; tools `tools/di
 Verdict (separate checker, 15 Dec): 1 Done. 2 Done, with caveats (bias row lacked a code line, now added). 3 Done (stat75: 2253 threes, 83.75%, recomputed from raw). 4 Done (every scenario over 200 possessions; top-line rates recomputed). 5 Done, weakly (F1, F2 tagged bug but are feel changes; F8 unclassified; wording fixed in the report, not the fixes). 6 Done (git diff of src and sim empty; identity.js identical; regression.js same as baseline). 7 Done. Report statements fixed after the check: first-second share definition, stale-history wording, 92% contest figure, contest bucket numbers.
 CJ's game: -
 
+## T30: Planted-foot body motion from the motion sandbox, in the game
+Label: Backlog        Status: built (steps 1 and 2; step 3, the sandbox on the game's code with a pad, not started)
+Issue: #283        Opened: 16 Dec 2026
+Why: CJ, 16 Dec: "next we're working on taking our new run animations and integrating them into basketball. they've been designed
+and tested only in straight running tests, next we need to fit it into every other movement type, specifically in a live sim
+controlled by my controller, like the main basketball game does." The main game chat, 16 Dec: move the standalone sandbox into
+`tools/anim-sandbox/` so it can load the game's code from `src/`; code the game runs goes in `src/`, replacing or extending
+`anim.js`, `skeleton.js`, `moves.js` and `stance.js`, not a second system beside them; keep the classic walk selectable until CJ
+has compared the two. Evidence: T18 (`docs/research/foot-skate.md`): the classic gait never plants a foot, so every planted foot
+glides 36 to 69 cm per stance against 3 to 5 cm in real running capture. This task builds that report's fixes 1, 2 and 4.
+Spec:
+1. Move the motion sandbox (built outside the repo, 13 to 16 Dec; `tools/anim-sandbox/HANDOFF-motion-sandbox.md`) into
+   `tools/anim-sandbox/` unchanged. No game change.
+2. Port its motion into `src/anim.js` as a second gait beside the classic one, chosen in the Animation panel (classic stays the
+   default until CJ has compared them). It reads the same per-player drive record as the classic gait (`animDrive`) and writes the
+   same pose format, so `skeleton.js` draws it and the shot, dunk, layup, pivot and dribble-hand poses keep working on top. It runs
+   for every figure (you, teammate, defenders, help defender). Stance feet are locked in the world and step from the game's real
+   velocity; plants, stops and cuts are footfalls chosen from the game's path. Feel values are sliders in the Animation folder.
+3. The sandbox page loads that motion from `src/` (no second copy of it) and is steered live by a pad through `src/input.js` and the
+   game's own movement code, so it plays like the game. Its physics test (grip, balance, mid-air) runs on the game's path.
+- Must not change: gameplay, physics, movement, AI or tuning (`P`). Animation stays visual only: it never writes game state and the
+  headless sim does not need it. Where the game's path asks more than a body can do (for example its 38 and 50 m/s2 starts and
+  stops), the gait does not change the path: it reports the gap, and changing movement is a separate question for CJ.
+4. (Added 16 Dec, scope change, CJ: "where is the new player skeletons and run animations"; `docs/DECISIONS.md` Part B.) Port the
+   sandbox's whole character, not only the feet: the skinned body and proportions from `buildRig()` (`character-rig.js`, `dims()`), and
+   every locomotion layer (springs, pelvis and spine, foot planting, stride model, anticipation, arms). In `src/`, replacing what
+   `skeleton.js` draws and extending `anim.js`, chosen with the same Gait switch, so the TEST build (/test/, T31) shows it by default.
+   The game still moves the body. Moves the sandbox doesn't have (ball handling, shooting, dunks, layups, pivot, spin) keep their
+   current poses on the new body; a pose that can't be mapped onto the new skeleton is listed, not guessed. Pass lines 1 and 2 apply;
+   also run `check:footskate` and send contact sheets of the new body running, cutting and stopping. Merge main into Animation first.
+Pass lines:
+1. With the classic gait selected, the regression baseline is identical (`node tools/regression.js --node`) and `npm run check`
+   passes.
+2. With either gait selected, `npm run check:pose` passes on every entry.
+3. With the new gait, `npm run check:footskate`: in straight running, jogging and walking, the median net skate per planted stance
+   is within the capture's range in the same report (run and jog up to 6.7 cm, walk up to 14.1 cm, a 1.9 m body). Starts, stops,
+   cuts, slides and the gather are reported per situation with their numbers, and each value over the capture's range has its cause
+   stated (gait code, or game acceleration above the body's grip).
+4. Live games, new gait: a 1v1 and a 2v2 bot game of at least 150 s each through the footskate tool, every figure measured, the same
+   table as line 3.
+5. `npm run sheet` contact sheets for the new gait attached to the report.
+6. `tools/anim-sandbox/` loads the gait from `src/anim.js` (no copy of the motion in the sandbox page) and runs from a pad.
+7. A fresh separate checker writes Done or Not done per line.
+Results (builder, 16 Dec): Step 1: the sandbox moved in unchanged (commit e4c3ce4). Step 2: `src/anim.js` gains the planted gait
+(`animPGParams`, `animRunLeg`, `animPGFeet`, `animPGSync`; `AP.animGait` 'classic' default or 'planted'; Animation panel > Gait, plus a
+"Hard-start steps" slider), `src/skeleton.js` takes two optional pose fields for the foot (`footYawL/R`, `footPitchL/R`; unset, it draws
+exactly as before), `tools/page.js` reads `ZBALL_GAIT=planted` so every tool can run on it. Docs: `docs/movement-animation.md`, `CLAUDE.md`.
+What it does: each foot is fixed on the floor while down (place, direction, angle) and swings to a spot predicted from the game's
+velocity; cadence and duty from the walking and running laws; running swing on the measured thigh and knee curves; heel-first strike and
+a roll onto the ball at push-off; a foot lifts at toe-off when the leg is at full stretch with the hips as low as the existing reach rule
+lets them go this frame; the game's cut plant lands the swinging foot on the plant spot (0.08 s) instead of moving it there.
+1. Classic selected: `npm run check`: regression "Browser: same as baseline", "Headless sim: same as baseline"; menu, pose, ref, dribble,
+   traj, shot-compare pass. `tools/mocap/shot-live.js` fails on one shot (1.75 m, left-hand dribble, sideways: elbow 0.097 to 0.101 against
+   0.06): the same failure on the untouched branch (0.097), the flake T15 is open for. The checks after it, run one by one: dunk-path,
+   dunk-window, dunk-choice, gather, dribble-scale, crossover-hand, snapshot, limits, bugroots: all pass.
+2. `npm run check:pose` passes on classic and on planted (`ZBALL_GAIT=planted`).
+3. and 4. `npm run check:footskate`, net skate per planted stance in cm for a 1.9 m body, median / p90 (n stances), classic then planted.
+   Real capture in `docs/research/foot-skate.md`: run and jog up to 6.7, walk up to 14.1.
+| Situation | Classic | Planted |
+|---|---|---|
+| walk-line / cruise | 45.3 / 47.2 (n 19) | 4.4 / 7.3 (n 25) |
+| jog-line / cruise | 57.5 / 69.3 (n 33) | 2.1 / 3.2 (n 22) |
+| sprint-line / cruise | 36.3 / 40.8 (n 19) | 0.2 / 0.5 (n 7) |
+| jog-line / start | 42.5 / 92.8 (n 16) | 0.0 / 0.1 (n 12) |
+| jog-line / stop | 25.6 / 87.3 (n 12) | 0.3 / 0.3 (n 17) |
+| sprint-line / stop | 24.1 / 56.9 (n 12) | 0.2 / 0.3 (n 18) |
+| cut-sprint / turn90 | 49.3 / 79.2 (n 16) | 0.7 / 1.0 (n 4) |
+| cut-sprint / turn180 | 37.4 / 80.1 (n 17) | 0.9 / 0.9 (n 1) |
+| reverse-jog / turn180 | 53.4 / 79.2 (n 25) | 1.3 / 3.2 (n 9) |
+| slide-guarded / slide | 32.0 / 94.3 (n 35) | 1.1 / 62.6 (n 31) |
+| slide-guarded / slide-rev | 27.0 / 90.3 (n 75) | 1.0 / 20.4 (n 106) |
+| layup-jog / gather | 49.2 / 76.8 (n 12) | 0.3 / 2.4 (n 8) |
+| layup-sprint / gather | 51.0 / 61.4 (n 6) | 0.3 / 16.9 (n 5) |
+| dunk-sprint / gather | 45.9 / 68.5 (n 7) | 17.6 / 32.9 (n 5) |
+| dunk-angle / gather | 38.2 / 44.0 (n 9) | 17.6 / 32.9 (n 4) |
+| watch-1v1 / play (150 s, every figure) | 46.5 / 112.1 (n 424) | 0.3 / 37.9 (n 419) |
+| watch-2v2 / play (150 s, every figure) | 51.5 / 100.0 (n 1046) | 0.6 / 19.0 (n 896) |
+   Over the capture's range, with causes: the dunk gathers (median 17.6): a few planted feet pulled in by the hips' reach rule while the
+   gather sinks the hips before take-off (one frame of 21 cm in dunk-sprint); not settled. The slide tails (p90 20 to 63) and the play
+   tails: most of the movement in the guarded slides is drawn by the pivot layer (ball picked up, `ctl.pivot`; 110 of 114 frames where
+   another layer moved a planted foot), which is shared with classic and unchanged; the rest not yet broken down.
+   Fewer stances at a sprint and in cuts (n 7 against 19): contacts are shorter than before and some fall under the tool's 0.1 s minimum.
+   Contact times measured (jog 4.05 m/s: 0.10 to 0.22 s; sprint 6.3 m/s: 0.07 to 0.15 s) against the law the gait uses (0.22 s and
+   0.16 s): the stance ends at full leg stretch before the law's time on some steps, because the skeleton's hips stand at 0.52 H on
+   nearly straight legs and the reach rule lets them sink at most 2.5 m/s. Not settled: whether the running hips should sit lower.
+5. Contact sheets (`ZBALL_GAIT=planted node tools/pose-sheet.js`), 6 sheets, sent with the report.
+6. Not built (step 3).
+Root cause or workaround: root cause for the skate T18 found (the classic gait never fixes a foot to the floor); the planted gait fixes the
+foot in the world and steps it. The toe lifting at full leg stretch is how a stance ends in running, not a threshold for the check. The cut
+plant's foot now finishes its swing onto the spot instead of being moved there.
+Results, step 2 follow-up (16 Dec): CJ: "when you change direction they gallop a lot". Cause: each swing ran on its own timer and drifted
+off the beat in every change of speed or direction; fallback rules then fired extra steps, so feet landed in pairs. Fix (root cause):
+swings run on the step clock (a foot lands when its phase comes round), the missed-step rule is gone, a reversal passing through zero
+speed is not a stop, a foot stays down at least 0.08 s. Step-interval variation before -> after: jog 0.49 -> 0.03, sprint 0.64 -> 0.07,
+sprint cuts 0.52 -> 0.20 (paired touchdowns 3 -> 0), jog 180 0.56 -> 0.31 (2 -> 1, the stop at the reversal).
+Results, step 4, first part (16 Dec): the new body is drawn: `src/charrig.js` (the design chat's skinned body, unchanged), `src/sbody.js`
+(sandbox proportions `sbDims`/`sbSkel`, the adapter `sbJointsFrom`, `sbDraw`), `skeleton.js` (draws it when Gait is Planted; the stick
+joints are still placed, hidden), `anim.js` (leg lengths from the new proportions). Not ported yet: the sandbox's springs, pelvis and
+spine, anticipation and arm layers (the pose is still anim.js's). Poses that could not be mapped: none found so far; every move keeps its
+current pose on the new body. Seen on both bodies, not new: in a sprint cut the dribbling arm reaches up behind the head for the ball.
+Checks: regression same as baseline (browser and headless); `check:pose` passes on classic and on the new body; snapshot, menu, bugroots pass.
+`check:footskate` on the new body, median / p90 cm: walk 1.2 / 3.9, jog 2.1 / 6.5, sprint cruise 36.4 / 65.5, starts 0.0 to 0.4, stops
+0.3 to 0.4, jog 180 2.0 / 6.4, sprint cut 90 5.2 / 67, layup gathers 0.4 to 1.2, sprint layup gather 69.5, dunk gathers 59.3, watched
+1v1 1.5 / 44, 2v2 1.4 / 18. Open: sprinting and the sprint gathers (the new foot is shorter to the ball, so the roll at push-off buys less
+reach and the hips' reach rule drags the planted foot); the sprint gathers had regressed already with the clock fix (0.3 -> 41 cm).
+Results, step 5a, the hips (16 Dec): the sandbox's pelvis layer on the planted gait (`anim.js`, `animSO`, `animSlipY`): standing height from
+the body's proportions, lower running and at a sprint; walking vaults over the stance leg, running is a spring-mass bounce timed from each
+touchdown; sway toward the stance foot; a spring on the height. Found and fixed on the way (root causes): (1) the hips' reach rule pulled
+the hips down to reach a swinging foot trailing behind after toe-off (25 cm dips in a walk, and the cause of the sprint skate: the stance
+leg lost its reach); now a foot on the floor, or a swinging foot reaching forward late in its swing, holds the hips; a trailing foot comes in.
+(2) a swing started from the foot's flat position, not from where it was drawn rolled onto its ball (a 10 cm toe jump at lift-off).
+(3) a walking foot's toes skimmed the floor at lift-off; the toes now clear it. Footskate, median / p90 cm: walk 0.3 / 0.4, jog 0.4 / 0.4,
+sprint 0.3 / 0.5, starts 0.0, stops 0.3 to 0.4, cuts 0.3 to 0.4, layup and dunk gathers 0.3 to 0.4 (dunk-angle p90 13.8), guarded slide
+reversals 1.2 / 13.3, watched 1v1 0.3 / 34.3, 2v2 0.4 / 6.8. Hip travel: walk about 4 to 12 cm once going (the first stride after a start
+is still stretched), jog 9.9, sprint 11.3. Step rhythm unchanged (jog 4%, sprint 8%). check:pose passes on both bodies.
+Results, step 5b, the trunk (16 Dec): the sandbox's trunk layer on the planted gait: forward lean from running speed (steady jog 7 deg =
+0.12 rad, the brief's figure) plus 1.25 atan(a/g) while speeding up (0.3 atan braking), the game's acceleration read up to 0.85 g (shoe
+grip) only; side lean into turns (about 26 deg in a sprint cut); hip twist with the stride (about 7 deg) and the chest counter-rotating
+(about 10 deg at a sprint); springs on all of it. Seen: the game reaches jog speed in 0.1 s, so the start lean (33 deg at a jog) peaks just
+after the body is at speed and eases back over about 1 s. CJ to judge. Pelvis roll and tilt need a skeleton field: next step.
+CJ, 16 Dec, on step 5a: "seems fine, lots of ragdolling because there's nothing preventing you from spinning him in a circle, but that is
+expected." To do with the turning work: circling the stick on the spot whips the body round.
+Results, step 5c, the arms (16 Dec): the sandbox's armTarget on the planted gait (`animPGArms`): shoulder swing against the opposite leg
+(walk 0.20 + 0.03 v, run 0.5 to 1.05 rad), elbow 0.3 rad walking, 1.35 to 1.55 running, bending more on the forward swing, slight
+abduction and twist, springs (4.4 Hz). Turned into a palm target and elbow direction on the game's chest, so the ball hand, defence, shots,
+jumps and the block arm still take the hand. check:pose passes on both bodies.
+CJ, 16 Dec, on step 5b: "it looks like it's working ... giving lateral inputs makes him lean over like he's about to blow away". To do in
+the troubleshooting pass: the trunk reads the game's sideways acceleration (a slide reaches full speed in a few frames) as a shove, up to the
+0.85 g cap; a real slide keeps the trunk near upright. Also the start lean, and the spin-in-a-circle whip.
+Results, overnight 16 Dec (CJ: "you've got the green from me"; each a push to Animation and /test/, check:pose passing on both bodies):
+- Step 6, pelvis roll and tilt (aee4121): new pose fields hipRoll, hipPitch (skeleton.js hips and the new body's pelvis). Walk roll +-2 deg,
+  run +-7 deg (brief 1: 0.035 and 0.13 rad); run tilt peaks just after toe-off; the chest takes back most of the roll.
+- Step 7, knee aim (0185225): pelvis forward + 0.3 foot direction; defensive stance knees out. Running knees median 0 to 1 deg off the hips'
+  forward (was 6 out); guarded slides p10 -2 deg (was -46, caving in).
+- Step 8, head lead (b07ec84): running, the head looks toward the stick's direction (player) or travel (bots), within 0.7 rad of the chest;
+  defenders and anyone standing watch the ball. Sprint cut: head half way round 0.07 s before the hips. animDrive gains 'wish' (read only).
+- Step 9, turning (df9e5d7): CJ's spin-in-a-circle ragdoll. The game turns its facing up to 96 deg in a drawn frame; the drawn body follows
+  at up to animTurnRate 800 deg/s [est.] and carries the rest on the hips; planted feet pivot on the ball when the hips turn over 50 deg away
+  (worst leg twist circling the stick 105 deg, was 180); the hips' reach rule uses the hips' real turn.
+- Arm swing (a5514b1): CJ "the arms swing WAY too much". Swing spring damping 0.5 -> 0.8 (it overshot about 20%), slider animPGSwing 0.6.
+  Upper-arm range jog 88 -> 58 deg, sprint 128 -> 79.
+- Cut plants and landings (ea5f794): the game's cut-plant foot lifts at full stretch and ends the plant; a landing restarts stepping like a
+  start. Watched 1v1 planted-foot skate p90 50.6 -> 22.4 cm, 2v2 13.2 -> 6.7.
+- Side lean (41d7e72): CJ "lateral inputs ... lean over like he's about to blow away". Bank from the curve of the path, atan(v w / g), plus a
+  quarter of the raw sideways acceleration, 70% less in slides and backpedals. Stick zig-zag side lean median 9 -> 5 deg, p90 24 -> 13.
+- Shot landings (a2889d6): once landed, the jump shot's capture no longer moves the planted feet (it slid them 20 to 45 cm). Watched 1v1 p90
+  22.4 -> 2.6 cm, 2v2 -> 5.3. Listed deviation from the capture: on the planted gait, tools/mocap/shot-compare.js differs at the ankles and
+  knees after landing (19 joints out of tolerance; 8 before this change, from the new body's proportions). Classic passes, unchanged.
+- Step 5 (defence arms, landing absorption): not ported; the game's own layers for both already run on the new body.
+- Contact sheets of every viewer entry on the new body: nothing collapsed or missing.
+Open: the start lean (the game reaches jog speed in 0.1 s; the lean peaks about 33 deg just after and eases back over about 1 s; a faster
+spring made it peak higher, so it is as CJ saw it); the sandbox's sharp-turn sequence (braking steps, side-on plant, pelvis turned on the
+plant foot, low push-off) is not ported (the game's 180s take about 0.3 s, too short for the sandbox's script as it is); the first stride
+after a start is stretched (hips dip about 20 cm in a walk start); idle-stance tail in watched games (defenders turning in place).
+Results, 16 Dec afternoon (CJ tested the overnight build: arms looked identical, jelly lean, jump-shot feet kicked forward, a flurry on
+quick moves; the overnight numbers came from scripted runs and pose fields, so they missed all four). From here each change is judged on
+CJ's own bug log, replayed in the real page, by the drawn joints and contact sheets (`docs/review-lessons.md`). Second opinion by an
+independent agent before the fixes. Numbers are CJ's log segments (jog, curving sprint, stick zig-zag, flicks), before -> after:
+- C, hip drop (ebf826f): a planted foot the leg could only reach with the hips more than 6% of height lower is stepped (any direction);
+  running, a swing foot never holds the hips; a walking one at most 6%; braking steps within 0.2 H. Lowest pelvis 0.73 -> 0.88 m
+  (running height about 0.95). Holding the hips up alone made the feet drag 10-20 cm; with the step rule, skate is at baseline.
+  Slider: Step instead of dip (planted).
+- B, lean (a886bc9): bank only into a turn held about 0.3 s, at most 10 deg (slider Bank into turns), no raw sideways push, slower
+  spring; accelerations read in the drawn body's frame; speeding-up lean at most 15 deg; pelvis roll at most 7 deg. Side lean in the
+  chest frame median/p90: sprint 17/25 -> 7/10, zig-zag 14/24 -> 5/10, flicks 23/27 -> 9/11; pelvis roll max 20 -> 7.
+- A, landing (728ecea): the feet land where they were drawn in the air (the capture's) and stay; no squaring step for 0.45 s. The
+  landing smoothing measured from the gait's air legs and the sync folded the offset in every frame. Touchdown jump 20-26 cm -> 0.
+- D, arms (2f83293): swing centred 0.26 rad further back when running, Arm swing (planted) 0.6 -> 0.85. Wrist vs pelvis along travel:
+  jog 16..46 cm in front -> 7 behind..40 in front; sprint 8..48 -> 16 behind..45.
+- E, shoulders (2910732): on the new body the shoulder line tilts with the trunk (it stayed level, shearing the chest); classic level.
+- check:pose passes on both bodies after each; footskate watched 1v1/2v2 planted p90 2.5/3.1 cm (were 9.8/5.3).
+Open: flicks are upright but busy (legs sometimes cross, the hips twist while the body catches up to its facing at 800 deg/s); the arm's
+forearm still points forward at the front of the swing; the start lean, the sharp-turn sequence and the walk-start stride, as above.
+Verdict (checker): -
+CJ's game: -
+
 
 ## T31: A fixed /test/ link for the Animation branch
 Label: Backlog (tooling)        Status: merged (PR 285)        Opened: 15 Dec 2026
@@ -752,8 +938,13 @@ Pass lines (draft, revised after step 0):
 2. Realistic: starts, stops and cuts measured in a scripted run fall inside the sourced ranges for the build's ratings (numbers in the doc).
 3. Every new feel value has a slider with a plain-language tooltip; the guest gets the plant state in the snapshot (`check:snapshot`).
 4. `npm run check`, `npm run sim:test`, `npm run check:online` pass; bot and shooting numbers reported before and after.
-Changes: -
-Results: -
+Changes: step 0 doc (ac48664); step 1: `src/movereal.js` (new), `src/player.js`, `src/defender.js`, `src/tuning.js` (moveModel and real* values),
+`src/panel.js` (Movement folder), `src/buglog.js` (columns mv, plantT), `tools/move-drill.js`, baseline updated (Realistic is the default).
+Results: step 1 (16 Dec): stops, curves and plants for the player and the defender; numbers in `docs/research/movement-realism.md` section 6.
+Arcade selected: browser and headless regression identical to the old baseline except the settings line (pass line 1). `npm run check` parts
+all pass on Realistic (regression rebaselined; browser and headless agree); `sim:test` passes after raising curve grip to 1 g (at 0.7 g the
+defender's L2 orbit drifted 0.2 m out); `check:online` passes. Not yet: starts (old acceleration), facing turns, the teammate and help
+defender (old movement), bots not retuned.
 CJ's game: hard stops and cuts that cost a beat, decided by your stick and your ratings, with the body showing the plant.
 
 ## T35: Catching in the air then shooting kills your momentum
@@ -772,7 +963,7 @@ Changes: -
 Results: -
 CJ's game: catch a pass in the air, shoot: you keep travelling the way you were going.
 
-## T36: The body gates everything: find where the game decides first and makes the bodies fit after
+## T37: The body gates everything: find where the game decides first and makes the bodies fit after
 Label: Backlog (physics, gameplay)        Status: draft        Issue: #295        Opened: 16 Dec 2026
 Why: CJ, 16 Dec: "i want the rim to have a real impact, and as you say, the animations don't interact with it properly, which likely
 means limbs dont interact properly with the rest of the world too". Then: "the priority is the stats, the defensive impact and such.
