@@ -296,7 +296,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M12: Every player keeps their own physics body on defence and off the ball
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one call site, a switch, the M8 tool and the regression runs)        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one call site, a switch, the M8 tool and the regression runs)        For: the Agent project's second chat
 Why: CJ, 16 Dec: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build
 dictated". `CLAUDE.md`: "each player keeps their own body and colour all game". M8 (archive), cause 2: `roleEnter` (`src/players.js` 125)
 resizes every defender and off-ball player to the reference capsule (`bodyResize(p, PH)`, 1.90 m), so a player's physics body changes
@@ -321,7 +321,39 @@ Reading rule: line 1 and 2 exact; line 3 reports, it does not pass or fail on a 
 the guest's snapshot or a rule (pivot, box-out) break, stop and say which.
 Expected in CJ's game (/test/, or the tuning panel on the main link): a big build stays big when it loses the ball: it boxes out, blocks
 and bumps with its own size on defence, and a small build defends with its own small body.
-Results (Agent): -
+Results (Agent, 16 Dec, second Agent chat): **stopped at the stop condition; nothing in `src/` changed on `main`.**
+**What I tried (local only, reverted).** The one call site, behind a switch: `src/players.js` 125 `bodyResize(p, PH)` ->
+`bodyResize(p, P.ownCapsule > 0 ? Math.max(0.2, bodySize(p).h / 2 - PR) : PH)`, with `ownCapsule: 0` in `src/tuning.js`. Measured with
+`node tools/body-per-possession.js --browser --you 1.70 --poss 4 --set ownCapsule=1 --set defHeight=2.2 --set defWingspan=2.28` (the
+switch line above applied locally first) and the same with `--set ownCapsule=0`; the probe now also prints each capsule's bottom above the
+floor and the drawn rig's lowest joint (PR 316, `e7e79fe`, tools only).
+**What it showed.**
+- The capsules are right with it on: home1 1.70 m on every possession ("one size"), away1 2.20 m from its first role change on; every
+  capsule's bottom stays 0.02 m above the floor (`roleEnter` re-reads the position after the resize, so the physics body is grounded).
+- **The drawn defender leaves the floor** by exactly the capsule difference: the lowest drawn joint of a 1.70 m player defending went from
+  0.07 m (switch off) to -0.03 m (10 cm into the floor), and of a 2.20 m player defending from 0.09 m to 0.24 m (15 cm in the air), at
+  every possession; attackers unchanged (0.07, 0.09). 0.10 and 0.15 are PH - ph for those heights (0.65 - 0.55, 0.80 - 0.65).
+- Cause: the defender's and off-ball players' code takes the feet as the body centre minus the reference constant `FEET`
+  (`src/handling.js` 16, `PH + PR + 0.02`), not the player's own: drawing (`src/defender.js` 527, `src/help.js` 141, `src/skeleton.js`
+  311), reach and blocks (`src/reach.js` 35, `src/defender.js` 396, 456, 467), contact and fouls (`src/contact.js` 36, `src/fouls.js` 55),
+  rebounds (`src/rules.js` 279), and placement (`src/defender.js` 81, `src/help.js` 93 and 99, `src/teammate.js` 45, 135, 146, 331,
+  `src/fouls.js` 181, `src/rules.js` 226, `src/net.js` 201): about 25 sites in 12 files (`grep -n "\bFEET\b" src/*.js`). With an own
+  capsule the centre moves (it is re-placed so the feet stay on the floor), so every one of these reads the feet 10 to 15 cm wrong: hands,
+  block reach, contests and contact heights with it. That is the stop condition ("a rule ... break"): I did not run the comparison games,
+  `sim:test`, `check:online` or the `Animation` build.
+- A second gap the Spec's one site does not cover: a player who starts the game in a role it keeps (the bot starts defending) never goes
+  through `roleEnter`, so its first possession keeps the 1.90 m capsule (seen: away1 "capsules 1.9, 2.2").
+**State left:** `src/` as on `main` (`node tools/regression.js`: "same as baseline" in browser and sim after the revert); no switch added,
+no switch register row. Files changed: `tools/body-per-possession.js` (PR 316), `mediator/TASKS.md` (this).
+**Question for the Mediator (two ways, my recommendation first):**
+1. **Offset collider (recommended):** keep every body's origin where the code expects it (`FEET` above the floor for defenders and
+   off-ball players) and give the collider its own size with an offset inside the body (`ColliderDesc.capsule(ph, PR).setTranslation(0,
+   ph - PH, 0)`), so its bottom is on the floor and its top at the player's own height. One place (`bodyResize` in `src/players.js`), no
+   change to the 25 `FEET` sites; the attacker's own capsule (`applyPlayerSize`) and the switch between the two need care at the role
+   change; plus one call at game start for players whose role does not change.
+2. **Own feet everywhere:** replace `FEET` with each player's `p.feet` at the ~25 sites (12 files), so the body centre can follow the own
+   capsule. Larger, touches drawing, reach, contact, fouls, rules and net; more to check.
+Either needs the task's file list widened (option 1: still `src/players.js`, but the game-start call may land in `src/rules.js`).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
