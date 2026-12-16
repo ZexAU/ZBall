@@ -83,7 +83,9 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | Design principles hold: outcomes predictable, the ball is lost only through another player's action, shot drift capped by direction, meter green depends on hold time only, every feel value a slider, inputs respected. | `docs/design-principles.md` ("standing decisions from the game's director") |
 | Inputs are respected: prefer visible counters (position, reach, timing) to hidden probability overrides; assists bend an input a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0. | `docs/design-principles.md` principle 9; `CLAUDE.md` |
 | Bots go through the shot meter: a bot's shot is graded from a hold time with an error drawn from its rating, no direct make chance. [CJ] | `docs/ai-architecture.md` Decided, 13 Dec |
-| Learning is limited but outliers are possible: ratings limit what works, an IQ rating limits how refined decisions are, archetypes are soft bounds that cost fitness. [CJ] | `docs/ai-architecture.md` Decided, 13 Dec |
+| Learning is limited but outliers are possible: ratings limit what works, an IQ rating limits how refined decisions are. [CJ] (The clause "archetypes are soft bounds that cost fitness" was removed on 17 Dec: CJ never made it, see the next row.) | `docs/ai-architecture.md` Decided, 13 Dec |
+| No archetype or role presets: tendencies are per player, measured from that player alone, with no set roles once the ranked ladder exists. The "archetypes are soft bounds" line logged on 13 Dec was never CJ's. [CJ, 16 Dec, answer to the game-mode research's Q4; 17 Dec: "archetypes was a passing mention from a chat that made its way into a decision log no doubt, cause i didnt ask for it"] | `docs/research/gamemodes/player-model-decisions.md` sections 1 and 2 |
+| The player model's 13 answers (16 Dec) to the game-mode research stand as recorded in `docs/research/gamemodes/player-model-decisions.md` section 1 (with what is still to define); they are CJ's, written down by the research chat. [CJ, 16 Dec] | that file |
 | Classic walk is the only gait in play; the stride gait (PR 215) is shelved and has no UI. [CJ] | `docs/movement-animation.md` (14 Dec); PR 234 |
 | Dribble at normal height in every state (`controlDribbleHeight` 0.9, `protectHeight` 0.9, `moveLow` 0.75 m, about 0.46 H at 1.9 m, scaled with the body); a lower guarded or protect dribble with its own stance is parked. [CJ] | `docs/movement-animation.md` "Dribble height per state", 14 Dec |
 | The receiving hand of a hand change is its own hand, already at its catch point from the push, with catch and carry points taken from motion capture (CMU subject 06); a technical, real-world-accuracy choice, not a question for CJ (was A1). | T1, `docs/crossover-hand.md`, 15 Dec |
@@ -145,6 +147,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 
 | Old answer | Replaced by | Date |
 |---|---|---|
+| "Archetypes are soft bounds that cost fitness" (logged as CJ's, 13 Dec) | Withdrawn: never CJ's; no presets, per-player tendencies (Part B) | 17 Dec |
 | Option B, rating relative to height (physical-limits first recommendation C, CJ's B direction) | Ratings absolute, height caps (Part B) | 14 Dec |
 | Stride gait as a gait option (PR 215) | Classic walk only (Part B) | 14 Dec |
 | Circle starts a dribble on a caught ball; the stick and R2 alone never do (PR 191) | Movement starts the dribble (Part B) | 15 Dec |

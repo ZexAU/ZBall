@@ -283,6 +283,25 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M23: `docs/ai-architecture.md` without archetype presets (docs only)
+Status: Open (after M21)        Issue: -        Opened: 17 Dec 2026        Branch: main (docs only)        Size: 30 minutes        For: the Agent project's second chat
+Why: CJ, 17 Dec: "archetypes was a passing mention from a chat that made its way into a decision log no doubt, cause i didnt ask for it";
+16 Dec (game-mode research Q4): no presets, tendencies per player, no set roles once the ranked ladder exists. Decisions Part B (corrected
+17 Dec). `docs/ai-architecture.md` section 6 still plans the bots around archetype presets with ranges.
+Spec: rewrite the parts of `docs/ai-architecture.md` (section 6 and anything else that leans on archetypes) to match Decisions Part B and
+`docs/research/gamemodes/player-model-decisions.md` (sections 1 and 2): no presets as seeds or labels; tendencies measured per player; the
+eight archetypes kept only as research findings if mentioned at all. Do not edit `docs/research/gamemodes/` (the research chat's folder).
+No code change.
+Pass lines:
+1. `grep -n -i "archetype" docs/ai-architecture.md` shows no line that plans presets, seeds or labels from archetypes (each remaining line listed under Results).
+2. The section cites Decisions Part B and the gamemodes file.
+3. `git diff` touches `docs/ai-architecture.md` and `mediator/TASKS.md` only.
+Expected in CJ's game: nothing changes.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## Research brief texts
 
 <details><summary>Motion briefs 9, 10 and 11 as sent (16 Dec, revised the same evening)</summary>
