@@ -115,8 +115,11 @@ function skelPose(f) {
 
   // ARMS: shoulder to a palm target. The chain is upper arm, then forearm plus half the hand (palm centre); the hand
   // carries on straight to the fingertips. Elbows point back, out and a little down.
+  // the new body (T30): the shoulder line tilts with the trunk's roll, as its chest mesh does (level shoulders on a leaning spine sheared the
+  // chest and the arms came off the mesh's shoulders); the classic stick figure keeps them level
+  const shRight = typeof sbOn === 'function' && sbOn() ? (() => { const d = vdot(tRight, tUp), r = vsub(tRight, vmul(tUp, d)), l = vlen(r) || 1; return vmul(r, 1 / l); })() : tRight;
   for (const s of [-1, 1]) {
-    const n = s > 0 ? 'R' : 'L'; let S = vadd(chest, vmul(tRight, s * k.shHalf));
+    const n = s > 0 ? 'R' : 'L'; let S = vadd(chest, vmul(shRight, s * k.shHalf));
     let rest = vadd(S, vadd(vmul(tRight, s * 0.06 * f.H), vadd(_v(0, -(k.upper + k.fore + k.hand * 0.5) * 0.97, 0), vmul(tFwd, 0.03 * f.H))));
     if (A['hand' + n]) { const w = A['handW' + n] == null ? 1 : A['handW' + n]; rest = vlerp(rest, loc(A['hand' + n]), Math.max(0, Math.min(1, w))); }
     const t = f.hands[n];
