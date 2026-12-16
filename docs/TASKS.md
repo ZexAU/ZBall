@@ -30,6 +30,7 @@ current; Spec and Pass lines are untouched.
 | **T15** Flaky `tools/mocap/shot-live.js` (issue #268) | Fails in some runs (1.75 m, left-hand dribble, elbow overshoot 0.06 to 0.10 against 0.06) and stops `npm run check` before the checks after it. | Draft. | Find what varies run to run, remove it, never loosen the limit. Pass: 10 identical runs. |
 | **T3 / T16** Real limits leftovers, lane drill | Quickness and strength ceilings are built (PR 267); the advanced view, a lane-agility drill and the price re-run are not. T16: lane drill barely moves with quickness (issue #269). | Drafts. | Decision A2 in `docs/DECISIONS.md` (strength weight term) comes first. |
 | **T2, T4, T5, T6, T12** | Rule-bug sweep at tuning extremes (#187); balanced bot collapses in mirror play; pick-ups and 3P% for every bot (T5 waits on T21); 2v2 passing-lane steals and an IQ gamble trait; menu UX pass. | Drafts, Backlog. | Pick up after the items above. |
+| **T36** The body gates everything, investigation (issue #295) | CJ, 16 Dec: "the game creates a scenario, makes a decision, then plays it out ... my guys arms just teleport off my body to make the decision happen". Priority: stats and defensive impact. | Draft, not started. Proposed principle 10 waits on CJ. | Write `docs/research/body-gates.md` to the T36 pass lines (no game change), then CJ picks options. |
 | Board | Backlog and ponders are GitHub issues; index is issue #82. | Open issues include #207, #162, #161, #154, #152, #147, #140, #125, #121, #120, #106, #78, #77, #76, #75, #74 to #62. | Follow `CONTRIBUTING.md`. |
 
 ### Done, waiting only on CJ's game
@@ -748,3 +749,65 @@ Pass lines:
 Changes: -
 Results: -
 CJ's game: catch a pass in the air, shoot: you keep travelling the way you were going.
+
+## T36: The body gates everything: find where the game decides first and makes the bodies fit after
+Label: Backlog (physics, gameplay)        Status: draft        Issue: #295        Opened: 16 Dec 2026
+Why: CJ, 16 Dec: "i want the rim to have a real impact, and as you say, the animations don't interact with it properly, which likely
+means limbs dont interact properly with the rest of the world too". Then: "the priority is the stats, the defensive impact and such.
+but im noticing that the game creates a scenario, makes a decision, then plays it out. like if im too far away from the ring, my guys
+arms just teleport off my body to make the decision happen. there needs to be that sense of realism that everything is gated by."
+The problem in one line: in several places the game decides an outcome first and then bends the bodies, the ball or the arms to
+deliver it, when the outcome should come from what the bodies can really do from where they are.
+Proposed design principle (wording for CJ to approve; not in `docs/design-principles.md` until he does):
+> **10. The body gates everything.** Nothing happens that the players on the floor could not physically do from where they are, in
+> the time they have. The game may predict and plan, but a plan must fit inside what each body can reach in time. When it does not
+> fit, the play fails the way it would in real life: the hand falls short, the ball goes past, the shot is contested late. It never
+> fails or succeeds by stretching an arm, moving the ball, or rolling dice to make the plan fit. What is drawn is what was judged:
+> if a hand touched the ball, it was there on screen, on an arm no longer than the player's arm.
+Spec: an investigation only, with no game change. Write `docs/research/body-gates.md`: every place an outcome is decided before the
+bodies can deliver it, how the drawn bodies are bent to fit, what that costs in play, and options for CJ. Priority order (CJ): the
+stats and defensive impact first (contests, blocks, steals, rebounds, catches), then the rim, then everything else.
+What reading the code shows so far (to confirm with numbers):
+- Each player is one capsule in the physics world (`player.js`, `players.js`, `defender.js`, `teammate.js`). Hands, arms, feet and the
+  head have no colliders. A block is a geometric check of the ball against a hand sphere (`DEF_ARM_R`, `defHandR` in `defender.js`); a
+  catch, rebound, loose ball or poke is a check against the reach envelope (`reach.js`); a poke is judged `stealHandTime` after the
+  stick, and the drawn hand is sent to the ball. T1e checks arm length only for dribble crossovers, not for any reach, block, poke,
+  dunk or layup.
+- With `shotStats` on, a shot's make is rolled first (`makeChance` in `src/shotmodel.js`), and `planAim` then picks an aim from a make
+  map measured on the regulation rim (`tools/calibrate.js`). A change to the rim (size, height, bounce) therefore does not move the
+  make chance until the map is measured again. A dunk's make is decided at take-off and the ball is placed and slammed
+  (`finishing.js`); the hand on the rim (`dunkHang`) is animation only.
+- The rim, neck, board, pole and pad are real Rapier colliders (`src/hoop.js`). Hoop size and height are hard-coded (`HOOPS`: `y` 3.05,
+  `R` 0.2345).
+Steps: list every decide-first site; measure how far drawn arms stretch past their length and where; measure the shot model's
+dependence on the rim; measure limbs passing through the rim, the board and other bodies; write options.
+Options to cover at least: (A) arm-length gate on every judgement: a reach, block, poke, catch or rebound only counts if the drawn hand
+can get there on an arm of real length in the time it has (a miss when it can't); (B) kinematic hand and forearm colliders driven by
+the animation, which the ball, the rim and other bodies collide with; (C) a make map for each rim size and height, so the shot model
+follows the rim; (D) physics first for shots: the model sets only the aim spread and the rim decides (check against the 95% open-green
+anchor); (E) a hand-to-rim contact for the dunk hang, rim grabs and goaltending or basket interference; (F) leave a site as it is and
+say what that rules out.
+Pass lines:
+1. The report lists every place an outcome is decided before the bodies deliver it (shot make, dunk and layup make, block, poke and
+   steal, catch, rebound and loose ball, alley-oop, box-out, foul), each with file and line, what is decided, when, and what is moved or
+   bent afterwards to fit (an arm stretched, the ball placed, the aim chosen).
+2. A table of every hoop interaction (ball and rim, ball and board, ball and net, hand and rim in a dunk, hand and ball at a block, body
+   and rim, body and pole, hanging on the rim, goaltending and basket interference) and of every limb (hands, forearms, upper arms,
+   feet, head against the ball, another player, the rim and board, the floor), each marked physics collider, geometric check,
+   animation only or not present, with file and line.
+3. Measured in sim games with the drawn skeleton (at least 20 games with rebounds, blocks, pokes, catches, dunks and layups), the
+   shoulder-to-palm distance against the build's arm length (`skelBuild`, as T1e): the count of frames over it, the largest excess in
+   cm, and which move and judgement it came from. CJ's report predicts excesses at a reach from too far away; the report says whether
+   that held.
+4. Measured with the same shots (calibration spots, fixed seed, at least 2,000 shots a case), the make rate at rim radius 0.2345, 0.26
+   and 0.28 m, once with `shotStats` off and once on. Expected: the make rate follows the radius with it off and stays flat with it on;
+   the report says whether that held.
+5. Measured in the same sim games, the count and the deepest overlap of a drawn hand or forearm into the rim, the board or another
+   player's capsule by more than 2 cm, by move.
+6. Each option (A to F) has: what CJ would see in a game, the effect on the stats he cares about (points per possession, three-point
+   and rim make rates, blocks, steals, rebounds), the files it touches, a size (small, medium, large), the risks, and which design
+   principles it touches (1, 2, 6, 9 and the proposed 10).
+7. No file under `src/` changes; `npm run check` passes.
+Changes: -
+Results: -
+CJ's game: nothing changes. He reads the report, approves or edits principle 10, and picks which options to build, in which order.
