@@ -302,7 +302,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M8: Find why players change size when possession changes (measure only)
-Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 1.5 hours (one log path, a per-possession table, a history search)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 1.5 hours (one log path, a per-possession table, a history search)        For: the Agent project's second chat
 Why: CJ, 16 Dec, playing 1v1 against a bot: "they were constantly growing/shrinking. i observed already that when i lost the ball i
 would shrink to a default build, when i gained it again i would become large again as my build dictated". `CLAUDE.md`: "each player
 keeps their own body and colour all game". Found by the Mediator checking M7: in the sim (`runMatch`, `defender: true`, Balanced at
