@@ -269,7 +269,7 @@ committed; the question for the Mediator (and CJ) is below.
   cm while the foot is down, and the hips leave the plant already near (or 3 cm above) the running height still rising at 1.7 to
   2.15 m/s.
 - Why V2 is that big: M15 sets the vertical push from the grip the horizontal change needs (dvh / (mu_eff x plant share x tPlant)):
-  in 180@6 the plant reverses 3.85 m/s in to 2.19 m/s out in 0.49 s, which needs a vertical push averaging 1.4 body weights, so the
+  in 180@6 the plant reverses 3.85 m/s in to 2.19 m/s out in 0.49 s, which needs a vertical push averaging 1.64 body weights, so the
   floor's push beyond body weight over the plant is 3.07 m/s of vertical speed; `pcFall` 0.3 takes 0.92 of it falling in and leaves
   2.15 rising out. A fall of more than about 1.2 m/s cannot be reached in `pcFallT` 0.12 s (it would need more than g).
 - The ways out (each changes something the Spec holds fixed; the Agent does not choose):
