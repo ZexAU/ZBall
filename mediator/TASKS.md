@@ -189,7 +189,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M10: Every sharp change of direction is a planned brake, plant and launch (sandbox)
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner generalised by angle, a checking script on two recordings and a stick-jump sweep)        For: the main Agent chat
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner generalised by angle, a checking script on two recordings and a stick-jump sweep)        For: the main Agent chat
 Why: CJ, 16 Dec, with his pad in the sandbox (Curves on): "the brake change thing only works when near perfectly 180 degrees. i propose
 anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version. this should cover the
 worst issue where a turn but not quite 180 becomes a jumbled mess of legs"; "i did a bunch of sharp turns that i think should initiate a
@@ -226,7 +226,42 @@ Reading rule: deterministic (exact repeats). Stop condition: if one planner cann
 stop and say where; the Mediator takes the choice to CJ.
 Expected in CJ's game: at /test/sandbox/, any sharp turn (not only a near 180) brakes, plants the outside foot and launches the new way,
 pivoting a little for a 60 deg turn and fully for a 180; no jumble of legs. The 180 and curves feel as now.
-Results (Agent): -
+Results (Agent, 16 Dec 2026): **stopped before building (rule 1); a question on the Spec.** Nothing in the sandbox changed.
+- **Files and commit.** `Animation` 07937dc: `tools/anim-sandbox/harness/cut-check.py` (new, measure only) and CJ's two recordings
+  copied unchanged to `tools/anim-sandbox/recordings/`. The sandbox page is untouched (on de21387 + this commit).
+- **Why stopped.** Line 5 says the 180 must play exactly as before, but measured before any change, today's 180 already misses
+  lines 2 and 4 in some sweep cases, so no build can pass all lines without changing the 180:
+  | Stick jump | Plant contact, s (line 2: 0.514 +/- 15% = 0.437 to 0.591) | Flick to first visible brake, ms (line 4: 100 or less) |
+  |---|---|---|
+  | 180 at 3 m/s | 0.500 | **316.7** |
+  | 180 at 4.5 m/s | **0.608** | 33.3 |
+  | 180 at 6 m/s | **0.642** | 33.3 |
+  | 150 at 3 / 4.5 / 6 m/s (today also the planned turn) | 0.475 / 0.575 / 0.583 | **708.3** / **283.3** / 33.3 |
+  Plant contact here is the plant foot's touchdown to its lift (for the planned turn: the stop plus the 0.25 s drive). At 3 m/s
+  the planned turn waits for the next touchdown of a foot before anything shows (the speed is already under its approach speed,
+  so there is no braking to see).
+- **What the 180 does on the other lines today (for the choice):** exit share, taking the briefs' approach speed as the plan's
+  own approach (min(entry speed, 5.6 - 0.009 x angle) = 3.98 m/s): 0.52 at 3 m/s, 0.47 at 4.5 and at 6 m/s, against 0.55 +/- 0.08
+  (inside, at the edge); run after the launch 0.0 deg off; pelvis turn at the plant 1.40 rad (0.45 x 180 deg = 1.41).
+  (Corrected definition: the tool's `exit_share` field divides by the speed at the plant foot's touchdown, 0.72 to 0.99 for the
+  180; the briefs mean the approach speed, so the numbers in this sentence are worked from its `exit_speed` field.)
+- **Today's plain cuts, for reference (sweep, falls on):** 45 to 120 deg run `cutTick`; first visible brake 33 to 58 ms
+  everywhere; plant contact 0.23 to 0.41 s; pelvis turn at the plant 0 to 0.33 rad (0.45 x angle asks 0.35 to 0.94); run after
+  the launch 3.8 to 8.7 deg off; falls at 90 deg at 3 and 4.5 m/s (1 slip each); catch lifts in 7 of the 12 cases.
+  CJ's arc recording: 6 cuts (61 to 117 deg), all plain, 7 catches in cuts, 4 falls, 1 slip; the stand-after-running recording:
+  1 cut (79 deg), 3 catches, 7 falls (3 tip-overs, 2 slips, 2 steps). Command (repo root, `Animation`):
+  `python3 tools/anim-sandbox/harness/cut-check.py tools/anim-sandbox/index.html` (two runs identical, md5
+  9089f3706bf62a5d08652eef084bd924).
+- **Options (for the Mediator; recommendation first):**
+  1. **Judge lines 2 and 4 below 170 deg only, and keep the 180 exact** (line 5 as written). The one planner scales every phase from
+     the cut threshold to 170 deg and hands over to today's 180 from there. Quickest, and keeps the turn CJ already likes.
+  2. Let the 180 change too, so every angle meets lines 2 and 4 (the 180's drive starts earlier and something shows within 100 ms
+     at 3 m/s). Line 5's "identical" goes; the 180 then needs CJ to look at it again.
+  3. Keep the 180's path exact but add a visible brake pose at the flick (pelvis and facing only). The path may still move,
+     because the feet react to the pelvis; it would need measuring first.
+- **Also unclear, for whichever option:** which speed the exit share is taken of. I would use the plan's approach speed (as
+  above) and the speed when the plant ends.
+- **Not done:** everything in the Spec's parts 1 to 3.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
