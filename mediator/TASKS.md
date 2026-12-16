@@ -201,7 +201,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M24: After a planted cut, the hips never rise above what the legs can reach (sandbox)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the plant's vertical plan, the sweep, the recordings)        For: the main Agent chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the plant's vertical plan, the sweep, the recordings)        For: the main Agent chat
 Why: CJ, 16 Dec: "movements flow from actual body parts, not faking them to match the movement". M22 (archive, Not done), blocker 2: after
 cuts of 60 deg and more the planned pelvis height is above any leg's reach for 0.4 to 0.8 s (sweep 1,154 frames, up to 70 cm at 180 deg,
 pelvis to 1.77 m; arc recording 284 frames, 26 cm), from M15's loaded plant: the planned drive up out of the plant (`pcutLoadDrop`'s rise,
@@ -225,7 +225,69 @@ Reading rule: deterministic. Stop condition: if the exit share (M18's pass) cann
 numbers.
 Expected in CJ's game: at /test/sandbox/, after a sharp turn he drives out low and runs on: no float with both feet off the floor, no leg
 stretched out behind.
-Results (Agent): -
+Results (Agent, 17 Dec 2026): **stopped: the Spec cannot be met as written.** With M15's push-back kept during the plant, the
+plant sends the hips up at V2 (0.6 to 2.15 m/s) at toe-off, and nothing on the floor can brake a rise faster than gravity (a foot can
+only push up), so after toe-off the hips rise at least V2²/2g. In the 135 to 180 deg cuts at 4.5 and 6 m/s that rise does not fit under
+the legs' reach: short by 4 to 21 cm. Line 1 is then impossible without changing what the Spec holds fixed. No page change is
+committed; the question for the Mediator (and CJ) is below.
+- What I tried first, and why it is not kept: the rise out of the plant braked as hard as needed so the hips stop at the running
+  height (a search per cut over `pcRiseDec`). Line 1 went to 0 in every case, reach on and off (hip-out frames 0 everywhere), but the
+  braking it needed was 70 to 256 m/s² (7 to 26 g) in all 21 cases: the vertical speed is simply deleted in about 10 ms. That hides the
+  rise instead of planning it (the rule against fixes by threshold), so I reverted it. Its numbers, for the record (`--part 22`, reach
+  on / off): planted legs past their length 0 / 21 to 137 per case; both-feet-up frames, see line 2.
+- Measure (temporary copy of the page with the pelvis plan's pose part and `pcutLoadDrop` exposed, not committed; the page's
+  behaviour unchanged): for each sweep case, the hips' planned height against the running height (the plan's zero, Brief 1's running
+  pelvis height in the sandbox, `base` 1.02 m for this body) at the plant's touchdown and toe-off; the least rise after toe-off,
+  V2²/2g; the room to the reach limit (the lower hip joint over a flat-footed ankle plus thigh and shin: the pelvis may sit at most
+  about 6 cm above the running height; measured in straight running, pelvis to hip joint 0.1 to 1.2 cm, ankle + leg 1.074 m).
+  | Case | V2, m/s | Below running height at plant touchdown, cm | Rise during the plant, cm | Below at toe-off, cm | Least rise after toe-off, V2²/2g, cm | Room to the reach limit, cm | Short by, cm |
+  |---|---|---|---|---|---|---|---|
+  | 45@3 | 0.61 | 9.4 | 5.7 | 3.8 | 1.9 | 9.8 | 0 |
+  | 60@3 | 0.88 | 14.1 | 8.1 | 6 | 3.9 | 12 | 0 |
+  | 90@3 | 1.16 | 22.8 | 12.2 | 10.6 | 6.8 | 16.6 | 0 |
+  | 120@3 | 1.25 | 24.3 | 15.3 | 9 | 8 | 15 | 0 |
+  | 135@3 | 1.19 | 24.8 | 15.7 | 9.1 | 7.2 | 15.1 | 0 |
+  | 150@3 | 1.05 | 25.2 | 15.2 | 9.9 | 5.7 | 15.9 | 0 |
+  | 180@3 | 0.57 | 25.2 | 10.4 | 14.9 | 1.6 | 20.9 | 0 |
+  | 45@4.5 | 0.85 | 10.1 | 7.1 | 3 | 3.7 | 9 | 0 |
+  | 60@4.5 | 1 | 14.4 | 8.9 | 5.5 | 5.1 | 11.5 | 0 |
+  | 90@4.5 | 1.28 | 23.1 | 13.2 | 9.9 | 8.4 | 15.9 | 0 |
+  | 120@4.5 | 1.57 | 25.2 | 18.6 | 6.6 | 12.6 | 12.6 | 0 |
+  | 135@4.5 | 1.72 | 26.2 | 21.6 | 4.6 | 15 | 10.6 | 4.4 |
+  | 150@4.5 | 1.86 | 27.2 | 25.1 | 2.2 | 17.7 | 8.2 | 9.5 |
+  | 180@4.5 | 2.15 | 29.3 | 32.6 | -3.3 | 23.6 | 2.7 | 20.9 |
+  | 45@6 | 0.85 | 10.1 | 7 | 3 | 3.7 | 9 | 0 |
+  | 60@6 | 1 | 14.4 | 8.9 | 5.5 | 5.1 | 11.5 | 0 |
+  | 90@6 | 1.28 | 23.1 | 13.2 | 9.9 | 8.4 | 15.9 | 0 |
+  | 120@6 | 1.57 | 25.2 | 18.5 | 6.7 | 12.6 | 12.7 | 0 |
+  | 135@6 | 1.72 | 26.2 | 21.7 | 4.5 | 15 | 10.5 | 4.5 |
+  | 150@6 | 1.86 | 27.2 | 25.1 | 2.1 | 17.7 | 8.1 | 9.6 |
+  | 180@6 | 2.15 | 29.3 | 32.5 | -3.2 | 23.6 | 2.8 | 20.8 |
+
+  Reading: up to 120 deg at any speed, and every 3 m/s cut, the rise fits (a plan that lets gravity catch it, holding the crouch a
+  little longer, could meet line 1). At 135, 150 and 180 deg at 4.5 and 6 m/s it cannot: the plant's own push lifts the hips 22 to 33
+  cm while the foot is down, and the hips leave the plant already near (or 3 cm above) the running height still rising at 1.7 to
+  2.15 m/s.
+- Why V2 is that big: M15 sets the vertical push from the grip the horizontal change needs (dvh / (mu_eff x plant share x tPlant)):
+  in 180@6 the plant reverses 3.85 m/s in to 2.19 m/s out in 0.49 s, which needs a vertical push averaging 1.4 body weights, so the
+  floor's push beyond body weight over the plant is 3.07 m/s of vertical speed; `pcFall` 0.3 takes 0.92 of it falling in and leaves
+  2.15 rising out. A fall of more than about 1.2 m/s cannot be reached in `pcFallT` 0.12 s (it would need more than g).
+- The ways out (each changes something the Spec holds fixed; the Agent does not choose):
+  (a) a deeper crouch into the big cuts: the hips would have to be 31 to 56 cm below the running height at the plant's touchdown
+      (now 25 to 29 cm), a 1.98 m player's pelvis down to about 0.46 m at 180 deg: a full squat;
+  (b) a longer fall into the plant (start the fall earlier than `pcFallT`), so more of the vertical speed is taken falling in;
+      at 180 deg it means falling about 3 m/s, from about 48 cm;
+  (c) less vertical push in the big cuts: a longer plant (contact time, held fixed), a lower entry speed (the plan's `vin`, which
+      moves the exit share), or more steps to turn (Brief 2: the next steps finish the turn);
+  (d) accept a short flight after the big cuts (the hips up to 21 cm past reach for a moment) and judge line 1 on the rest.
+- Line 2 baseline, measured for the Mediator (M22's count, both feet up, includes the running gait's own flight): the M14 page
+  (f519938^, Planted cuts on) against today's page (2501116 = 8758c36's page): reach off, today's counts are above M14's in 13 of the
+  21 sweep cases (e.g. 120@4.5 216 against 159), from M15 to M18's changes, not from the rise (the rise fix above did not move them);
+  reach on, every case is above M14's, straight running too (jog 275 against 123), from M22's shorter contacts. So line 2 cannot hold
+  with "Reach-aware feet" on whatever the plant does.
+- Files and commits: `tools/anim-sandbox/harness/plan-vs-body.py` (`--on LAYER` for `--part 22`), Animation 2501116. The page is
+  unchanged (byte-identical to 8758c36's); lines 3 to 5 not run.
+- What CJ would see: nothing changed.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
