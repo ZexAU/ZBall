@@ -24,6 +24,8 @@ if '--part' in args: i = args.index('--part'); PART = args[i+1]; del args[i:i+2]
 OUT = None
 OFF22 = []
 if '--off' in args: i = args.index('--off'); OFF22 = args[i+1].split(','); del args[i:i+2]
+ON22 = []
+if '--on' in args: i = args.index('--on'); ON22 = args[i+1].split(','); del args[i:i+2]
 if '--out' in args: i = args.index('--out'); OUT = args[i+1]; del args[i:i+2]
 html = os.path.abspath(args[0]); root = os.path.dirname(html); name = os.path.basename(html)
 NM = './node_modules/three'
@@ -436,7 +438,7 @@ def main():
             for f, s_ in recs.items(): allsp['rec:' + f.replace('stick-2026-12-16-', '').replace('.json', '')] = part19(run(s_), 'rec:' + f)
             out_all['part19'] = allsp
         if PART == '22':
-            opt = {'LY': {k: False for k in OFF22}} if OFF22 else {}
+            opt = {'LY': dict({k: False for k in OFF22}, **{k: True for k in ON22})} if (OFF22 or ON22) else {}
             res = {}
             for lab, m in (('jog', 0.15 + 0.85*3.0/TOP), ('sprint', 1.0)):
                 res['straight ' + lab] = part22(run(sc([[0.0, round(m, 6), 1, 0.0]] * 720), opt), lab, True)
@@ -444,7 +446,7 @@ def main():
                 for deg in (45, 60, 90, 120, 135, 150, 180):
                     res[f'{deg}@{v}'] = part22(run(sweep_script(deg, v), opt), f'{deg}@{v}')
             for f, s_ in recs.items(): res['rec:' + f.replace('stick-2026-12-16-', '').replace('.json', '')] = part22(run(s_, opt), f)
-            out_all['part22'] = res; out_all['off'] = OFF22
+            out_all['part22'] = res; out_all['off'] = OFF22; out_all['on'] = ON22
             if DUMP: from collections import Counter; out_all['dump'] = [[list(k), v] for k, v in Counter(DUMP['rows']).most_common()]
             if os.environ.get('M22_DUMP'):
                 for lab, m in (('jog', 0.15 + 0.85*3.0/TOP), ('sprint', 1.0)):
