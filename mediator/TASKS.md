@@ -48,8 +48,17 @@ branch: two chats writing it on different branches would conflict). Finished tas
 5. Write Results here on `main` (a small commit straight to this file), whatever branch the code is on.
 6. A finding that needs more work goes under Results as a proposed follow-up; the Mediator decides whether it becomes a task.
 7. **The Agent suggests, it does not decide.** Proposals (new tasks, rules, process, which reference to judge by) reach the
-   Mediator through these channels only: under a task's Results, or as a bullet in the proposals list of `docs/HANDOFF.md`
+   Mediator through these channels only: under a task's Results, or as a bullet in the proposals list of `docs/STATE.md`
    "Now" (each Agent chat edits only its own bullets). The Agent records only CJ's own answers in `docs/DECISIONS.md`.
+
+## Rules for both
+
+- Re-read `docs/STATE.md` "Now" (and this file) before telling CJ the state or the next step; never answer from chat memory.
+- Talk to CJ in plain words: non-technical questions, the options laid out with a recommendation, written as if he has been
+  away for days.
+- When the Agent sets Ready for review, it tells CJ in one line ("M3 is ready for the Mediator's review"), with no claim
+  about what he will see. The Mediator tells him what to expect, after its own check.
+- All state lives in the repo: no handoff or state copies in the claude.ai projects' files (at most a one-line pointer).
 
 ## Task template (the Mediator copies it)
 
@@ -73,4 +82,4 @@ CJ's game: -
 None yet. The Mediator writes the first task. Open work carried over from before (re-write here before the Agent builds on it):
 T30 (planted gait and new body, `Animation`), T36 (realistic movement: step 1 built, rejected by CJ on feel; the sandbox's
 movement planner is the likely target), T34 (menus), T35 (air-catch shot momentum), T37 (the body gates everything). Their full
-text and results are in `mediator/TASKS-archive.md`; the current state is in `docs/HANDOFF.md` "Now".
+text and results are in `mediator/TASKS-archive.md`; the current state is in `docs/STATE.md` "Now".
