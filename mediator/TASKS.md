@@ -176,12 +176,86 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 22:00 | M7 follow-ups (Agent): the bot asks the body again up to the press (decision-to-press gap: 2 of 605 dunk decisions laid up, and dunk decisions turning into jump shots); `pickPlan`'s rim plan asks the body too; fix the counting tool's away-row labels | Gap: M9. Others later |
 | 16 Dec, 22:08 | From M6: on tight circles (r 4 and 2 m) the drawn centre sits behind the feet a little more often and further than on a straight sprint (p10 -25 and -31 cm against -19); cause unknown; no real-world reference for forward-back balance on a curve | Next sandbox task, after CJ says how he wants it judged |
 | 16 Dec, 22:08 | From M6: with Curves on, the sandbox's Cuts test is worse (slips 2 to 3, worst joint 11 to 25 deg); the 90 deg stick-jump cut slips and falls (also before M6) | Not yet a task |
+| 16 Dec, 22:15 | Sandbox, CJ's pad: sharp turns short of 180 are a jumble of legs; "anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version" | M10 |
+| 16 Dec, 22:15 | Sandbox: "i then did a large arc where he stayed quite acceptable, but body leans way too much" (measured: planned lean median 21 deg, up to 36 deg at r 1 m and 2.7 m/s, which is tan(lean) = v^2/(g r); trunk roll median 17 deg) | Mediator asking CJ whether it is the amount or the way he leans |
+| 16 Dec, 22:15 | Sandbox: "he also still sits futher back than his feet although only after running around for a time" (measured: standing root 5.3 cm behind the ankles after running, 0.0 at the start) | M11 (diagnosis) |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
+
+## M10: Every sharp change of direction is a planned brake, plant and launch (sandbox)
+Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner generalised by angle, a checking script on two recordings and a stick-jump sweep)        For: the main Agent chat
+Why: CJ, 16 Dec, with his pad in the sandbox (Curves on): "the brake change thing only works when near perfectly 180 degrees. i propose
+anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version. this should cover the
+worst issue where a turn but not quite 180 becomes a jumbled mess of legs"; "i did a bunch of sharp turns that i think should initiate a
+stop pivot, but instead the legs go wild". Mediator's measurement of his recording (`mediator/evidence/stick-2026-12-16-sharp-turns-arc.json`,
+replayed on de21387): six turns of 61, 63, 68, 93, 94 and 117 deg ran as plain cuts (`cutTick`); the planned sharp turn (`sharpTick`,
+brake, penultimate step, plant, drive) starts only at `TURN.minDeg` 135 (`tools/anim-sandbox/index.html` 900); 16 of the recording's
+lifts were catches (9 overstretch, 7 past the lift point). Real cuts at 45 and 90 deg are also planned plants, shorter and with less pivot
+(Brief 2 and motion brief 9: plant contact about 0.10 + 0.0023 x angle s, 0.20 s at 45 deg, 0.30 at 90, 0.51 at 180; a penultimate braking
+step from about 60 deg, 0.19 s at 90 and 0.38 to 0.46 s at 180, knee to 1.8 rad at 90 and 2.0 to 2.1 at 180; pelvis pre-rotated about
+0.45 x the angle; exit at 100%, 72 to 77% and 55% of approach at 45, 90 and 180 deg).
+Spec: in the sandbox only.
+1. One planner for every direction change the flick read (M6) calls a cut: the sharp turn's phases (brake, penultimate step, plant,
+   drive out), each scaled by the angle from Brief 2 and motion brief 9 as above, from the cut threshold up to 180 deg; the launch turns
+   the body toward the new direction by the angle asked (a slight pivot at 60 deg, the full turn at 180). The 180 itself stays as it is.
+2. Every value a slider with a plain tooltip; values read from the briefs are marked with the brief, estimates marked [est.].
+3. The visible response stays within motion brief 10's 100 ms: the body starts its brake (pelvis drop or turn) within 100 ms of the flick.
+Must not change: the 180 (stick jump of 180 deg plays exactly as before), curves (a sweeping stick still runs a curve), straight running.
+Switch: a sandbox layer "Planted cuts" (on by default in the sandbox); off gives today's behaviour exactly.
+Pass lines:
+1. CJ's two recordings (`mediator/evidence/stick-2026-12-16-sharp-turns-arc.json` and `...-stand-after-running.json`, copied to
+   `tools/anim-sandbox/recordings/`) replayed: every cut is the planned plant (the cut log lists angle and planner); catch lifts
+   (overstretch, past the lift point, missed step) during cuts: 0; with falls on, 0 falls and 0 slips.
+2. A scripted stick-jump sweep (45, 60, 90, 120, 150, 180 deg, each at 3, 4.5 and 6 m/s): plant contact time within 15% of 0.10 +
+   0.0023 x angle s (agility at the default); exit speed share within 0.08 of the briefs' value at that angle (interpolated between 45,
+   90 and 180); the run after the launch within 5 deg of the asked direction; catch lifts 0; falls and slips 0 with falls on.
+3. Pelvis pre-rotation at the plant: within 0.1 rad of 0.45 x the angle (motion brief 9's fit) at 45, 90 and 135 deg.
+4. Time from the flick to the first visible brake (pelvis height or yaw change over 1 cm or 2 deg): 100 ms or less in every sweep case.
+5. The 180 stick jump: the path is identical to before (exact). M6's three circles: still no cuts.
+6. M5's tool on the two recordings: in the cut phase, the drawn centre is behind the rear heel no more often than before (numbers before
+   and after under Results).
+7. With "Planted cuts" off: the nine tests, `stick-check.py` and `curve-check.py` identical to before (exact).
+8. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if one planner cannot cover 45 to 180 deg without breaking the 180 as it is,
+stop and say where; the Mediator takes the choice to CJ.
+Expected in CJ's game: at /test/sandbox/, any sharp turn (not only a near 180) brakes, plants the outside foot and launches the new way,
+pivoting a little for a 60 deg turn and fully for a 180; no jumble of legs. The 180 and curves feel as now.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M11: Why he stands further back after running (sandbox, measure only)
+Status: Open (after M10)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
+Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
+and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
+Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
+(median 0.0 cm); standing from 15.8 s, after the running, it sits 5.3 cm behind it (median; 11 cm at the 10th percentile), with both
+feet down only 79% of the time (idle re-steps). Something from the running is not reset when he stands.
+Spec: measure and report; no change to the sandbox's movement, foot or pose code (test hooks to read values are allowed, listed).
+1. Replay the recording and log, every step of each standing stretch, every state that sets the standing pose and the feet (for example
+   `C.comOff`, the pose springs `S`, foot plants and yaw, `idleTarget`, `neutralComY`, the curve and cut state), and find which one keeps
+   a value from the running that it does not have at the start.
+2. Name the cause with file and line, and show it: holding that state at its start value in a test copy (not committed) puts the
+   standing root back over the ankles.
+3. Report in `docs/movement-animation.md` ("Standing after running, M11").
+Pass lines:
+1. A table of the standing stretches (start, after running): root against the ankles' midpoint, drawn centre (M5's tool) against the
+   feet, both-feet-down share, idle re-steps, and the values of the logged states, side by side.
+2. The cause is named with file and line, and the test-copy demonstration brings the standing root after running to within 1 cm of the
+   start's (numbers under Results).
+3. Two runs give identical numbers; the command is under Results and the Mediator re-runs it.
+4. No change to the sandbox page apart from listed read hooks; the nine tests byte-identical.
+Reading rule: deterministic. Stop condition: if no logged state differs between the two stretches, say so and list what else could.
+Expected in CJ's game: nothing changes; CJ gets the cause in a sentence, and the fix is the next task.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M8: Find why players change size when possession changes (measure only)
 Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 1.5 hours (one log path, a per-possession table, a history search)        For: the Agent project's second chat
