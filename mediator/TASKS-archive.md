@@ -1500,3 +1500,230 @@ Verdict (Mediator, 16 Dec 2026): **Not done** (line 1); lines 2 to 4 Done.
 4. Done. `git diff 699837e 9a1196f -- src` is empty; the Mediator's `npm run check` on the same `src/` passed (M3 verdict).
 Outside review (after two misses): -
 CJ's game: -
+
+## M5: Where the drawn body's weight really is, against its feet (sandbox, measure only)
+Status: Done        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2 hours
+Why: CJ, 16 Dec, driving the sandbox with his pad: "he also falls back under his own weight, i raised it as an issue that his legs
+sit in front of the centre of gravity"; "he literally leans back and has to catch himself every few seconds. the legs lose their mind
+any time he's not in a direct straight line sprint or 180 brake". Mediator's measurement (requests list): the sandbox judges balance
+from its movement root (`PH.com` equals `C.pos`), not from the drawn body, so nothing measures what CJ sees.
+Spec: measure and report; no change to the sandbox's movement, foot or pose code.
+1. A headless tool (`tools/anim-sandbox/harness/`) that steps the sandbox at 120 Hz from a stick script and, each step, computes the
+   **drawn body's centre of mass** from the drawn joints (`computeJ`) with segment masses from a published table (name it: for
+   example de Leva 1996), and records: that centre against the feet along the direction of travel (and against the support area
+   when both feet are down), its offset from the movement root, the trunk's pitch, every foot lift with its reason (gait clock,
+   overstretch, idle step, the cut script; `updateFeet` 622 to 706), and the sandbox's own failure log (`PH.log`).
+2. **Judge the judge:** a standing pose gives a centre inside the support; moving the drawn pelvis back by a known amount moves the
+   computed centre by that amount times the share of mass that moved (a hand calculation under Results).
+3. Run it on CJ's recording (`mediator/evidence/stick-2026-12-16-circle.json`: stand, jog, a 180, sprint, then circles; copy it
+   to `tools/anim-sandbox/recordings/`) and on the sandbox's nine tests. Report by phase (standing, start, jog straight, sprint
+   straight, 180, circle, stop): drawn centre ahead of or behind the feet (median, 10th and 90th percentile), share of time it sits
+   behind the rear foot, trunk pitch, lifts that are not gait-clock steps (count and reason, the "catches"), joint-limit hits.
+4. Compare with the reference: Brief 2 and motion brief 9 (the centre of mass sits behind the feet in a stop, about 30 cm in a
+   13 m stop; leans forward into acceleration, the trunk 0.72 to 0.86 rad over the first steps; upright to slightly forward at a
+   steady run), and say where the sandbox's drawn body differs, by how much, and in which phase.
+Write the report as a section of `docs/movement-animation.md` ("The sandbox's drawn balance, M5").
+Pass lines:
+1. The segment-mass table is named with its source; the judge-the-judge result (standing inside the support; the pelvis shift
+   moving the centre by the expected amount within 5 mm) is under Results.
+2. Two runs of the tool on the recording give identical numbers (exact).
+3. Every phase in part 3 has every number, for the recording and the nine tests; the command is under Results and the Mediator
+   re-runs it on the recording and gets the same numbers.
+4. Part 4 names, per phase, whether the drawn centre is where the reference puts it, with the numbers side by side.
+5. `git diff` shows no change to the sandbox page's code outside test hooks it needs to read values (each hook listed); the
+   sandbox's own tests give byte-identical results before and after (as in M2).
+Reading rule: deterministic (exact repeats). Stop condition: if the drawn joints cannot be computed headless step by step, say why
+under Results and stop; the Mediator writes the next task around it.
+Expected in CJ's game: nothing changes. CJ gets a short answer: whether the legs really are ahead of the body's weight, by how much,
+in which moves, and how often a "catch" step happens.
+Results (Agent, 16 Dec 2026):
+- **Files and commits.** `Animation` 7e16254: `tools/anim-sandbox/harness/balance.py` (new, the tool),
+  `tools/anim-sandbox/recordings/stick-2026-12-16-circle.json` (CJ's recording, copied unchanged from `mediator/evidence/`),
+  `tools/anim-sandbox/index.html` (the hook below). `main`: PR 310, squash-merged as ea6c4ca: `docs/movement-animation.md`
+  (+180: "The sandbox's drawn balance, M5"). Then `main` merged into `Animation` as 6a04889 (see the merge note below). This
+  Results commit: `mediator/TASKS.md`.
+- **Pass 5 (the page's code).** `git diff -U0 1831769 7e16254 -- tools/anim-sandbox/index.html`: 9 changed lines, all one hook,
+  a reason label on each foot lift so the tool can read why a foot left the floor: `lift()` (699) takes a fifth argument `why`
+  and stores it as `ft.why`; its eight calls pass a fixed string: 719 `clock`, 722 `past-lift-point`, 727 `overstretch`, 732
+  `missed-step`, 739 `idle`, 958 and 967 `turn-script`, 971 `turn-handback`. Nothing reads `ft.why` inside the page. Every
+  other value the tool reads was already exposed on `window.SB` (`PH.J`, `feet`, `C`, `D()`, `PH.log`, `step`, `startPlay`,
+  `startTest`). The sandbox's nine tests (`harness/run.py ... tests Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`)
+  before (1831769 copy) and after: **byte-identical** JSON (md5 87976851bdb8740efe90b2b0fd5dd76d both, and equal to M2's baseline).
+- **Pass 1 (table and judge).** Segment table: de Leva P. (1996), "Adjustments to Zatsiorsky-Seluyanov's segment inertia
+  parameters", J Biomech 29(9):1223-1230, Table 4, males (values and joint mapping in the report and in `balance.py`; the table
+  read from the paper's PDF; the masses add to exactly 1.0000). One source disagreement found: a secondary page lists the shank
+  centre at 43.95%, the paper's table 44.59%; 44.59 is used. Judge: after 0.5 s of standing from the reset start, both feet
+  down, the centre is **inside the support by 6.78 cm** (and 8.77 cm behind the feet's midpoint, about over the ankles). Moving
+  the drawn pelvis and everything above it (head, trunk points, hips, arms) back 0.10 m with knees, ankles and feet kept:
+  by hand, the share of mass that moves is head 0.0694 + trunk 0.4346 + arms 2 x (0.0271 + 0.0162 + 0.0061) = 0.6028, plus the
+  thighs, whose centres sit 40.95% from the hip, so they move 59.05% of the shift: 2 x 0.1416 x 0.5905 = 0.16723; total
+  0.77003, expected shift 7.7003 cm. Measured 7.700296 cm; **difference 0.0 mm**.
+- **Pass 2 and 3 (repeats, command).** From the repo root on `Animation` (Playwright and `node_modules/three` needed):
+  `python3 tools/anim-sandbox/harness/balance.py tools/anim-sandbox/index.html tools/anim-sandbox/recordings/stick-2026-12-16-circle.json --tests --out out.json`
+  (leave out `--tests` for the recording alone). Runs: 3 full runs (recording and nine tests) give the same file, md5
+  af350f104cdf0232edf581898f7a5505 (two on 7e16254, one on 6a04889); the recording alone: cd42c039d88faff1978e117aca93373b. The
+  three.js here is `node_modules/three` 0.170 standing in for the page's 0.160 (the harness serves it in place of the CDN, as
+  `run.py` always has); a re-run with another three.js version may differ in the last digits.
+- **Pass 3 and 4 (the numbers):** all tables, per phase, for the recording and the nine tests, are in the report section, with
+  the reference side by side. The phases are read from the motion by fixed rules (in the report and `label()`); the tool's
+  phases do not fit every test (the Sprint shuttle's slowing before each turn is labelled stop, the Defense shuffle start).
+  Phases a run does not contain are listed as missing under its table (for example no circle in Walk).
+- **Findings in short.** (1) The drawn centre is always within 1 cm of the movement root in CJ's recording (medians -0.7 to
+  +0.5 cm; up to 3.1 cm in the Defense test): the pelvis is placed each step so that the drawn centre lands on `C.pos`
+  (`comOff`, 1203). The Mediator's reading that balance is judged at the root is right in effect; `physCheck` does compute
+  from the drawn joints (1290), but its standing check only runs below 1 m/s with both feet down (1313) and its step check only
+  looks sideways (1307 to 1309). (2) Stop: matches the reference (behind the rear heel 85% against over 90%; 29 cm behind it
+  against 30 cm). (3) Start: far too upright (trunk median 0.22 rad against 0.72 to 0.86). (4) 180: the trunk leans back 19% of
+  the time (p10 -0.18 rad) and the centre is mostly over or ahead of the feet while braking, where the reference has it behind.
+  (5) Turning that is not a 180: 23 of the 48 moving foot lifts in CJ's 16 s are catch steps (15 overstretch, 8 past the lift
+  point), 3.4 a second while circling; 16 of the 27 joint-limit hits are in cuts.
+- **Not done or not measured:** sideways lean in curves; the extrapolated centre (what balance needs when moving); distances
+  at touchdown only. No change to the sandbox's movement, feet or pose.
+- **Merge note (`Animation`, not M5's code):** merging `main` (with M3) into `Animation` gave conflicts in `tools/baseline.txt`
+  and `src/bugroots.js`. My first resolution took `main`'s baseline whole, which holds Arcade positions, and the regression
+  failed on 40 lines; corrected the same turn: `Animation`'s baseline with only M3's new settings (`heightMin`, `heightMax`,
+  `ceilScale*`) added to its settings line, and the bug roots regenerated (`node tools/gen-bugroots.js`, 345 bindings).
+  `node tools/regression.js` on 6a04889: browser and headless sim "same as baseline". (Needed `CHROMIUM_PATH` set to
+  `/opt/pw-browsers/chromium_headless_shell-1243/...`: Playwright's own browser was missing in this workspace.)
+- **What CJ should expect:** nothing changes in the game or the sandbox. The short answer for him is the report's last
+  paragraph (for the Mediator to pass on after its check).
+Verdict (Mediator, 16 Dec 2026): **Done.**
+1. Done. de Leva 1996 Table 4 (males) named; masses sum to 1 (Mediator's sum: 6.94 + 43.46 + 2 x (2.71 + 1.62 + 0.61 + 14.16 + 4.33 +
+   1.37) = 100.0%). Judge: standing centre inside the support by 6.78 cm; the hand calculation (0.6028 + 2 x 0.1416 x 0.5905 = 0.77003
+   of the 10 cm shift) checked by the Mediator and matches the measured 7.7003 cm (0.0 mm apart).
+2. Done. The Mediator ran `balance.py` on the recording twice: md5 cd42c039... both times, the same as the Agent's run (with
+   three.js 0.160, so the version note did not bite).
+3. Done. Every phase has every number for the recording and the nine tests (missing phases are named per run).
+4. Done. "Against the reference" gives reference, sandbox and difference per phase.
+5. Done. `git diff 1831769 7e16254 -- tools/anim-sandbox/index.html` is the `why` label on `lift()` and its eight calls; nothing in
+   the page reads it. The Mediator's run of the nine tests is byte-identical to M2's result file.
+Findings carried forward: the drawn centre is where the movement root is (within 1 cm), so the sandbox's balance model and its
+drawing agree; the stop matches the reference. Three gaps: (a) starts far too upright (trunk 0.22 rad against about 0.8), which is
+CJ's "his entire body remains stiff, one leg pushes" and his feet running ahead of a body that is not falling into the run; (b) in
+the 180 the trunk leans back 19% of the time and the weight is over or ahead of the feet while braking; (c) cuts and circles are
+runs of catch steps (3.4 a second circling; 16 of 27 joint-limit hits in cuts). (c) is M6's; (a) and (b) are in the requests list.
+Outside review (after two misses): -
+CJ's game: -
+
+## M7: The bot asks its body before it goes for a dunk
+Status: Not done        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one decision line, a switch, a counting run)        For: the Agent project's second chat
+Why: CJ, 16 Dec: "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
+do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything". M4 (archive, Pass 3): the bot
+chooses a dunk from its dunk rating and a fixed distance (`src/bot.js` 444: `iq.dunk(P.rateDunk) >= k.dunkRating`,
+`dRim - finishGatherTravel <= P.dunkRange - 0.4`, `closing > 1.5`), while a human's R2 dunk asks the body (`finishFor`,
+`src/finishing.js` 40 to 47: `dunkWindowFor(a)` and the run-in limit). When the bot's body cannot, the game lays it up and logs
+"R2 held, but this body cannot dunk from here: laid up" (`src/finishing.js` 195).
+Spec:
+1. With the switch on, the bot's dunk choice uses the same body test as the human's R2 (the dunk branch of `finishFor`: the take-off
+   window exists and its far edge is within the run-in), for the body the bot controls. The dunk rating stays as the bot's
+   willingness (whether it wants to dunk), applied only among dunks its body can do. Where the body cannot dunk, the bot takes the
+   layup or shot choice it would take without the dunk, by its existing rules.
+2. A counting run (a `tools/` script or `sim/cli.js` options): bot games that report, per build, the bot's dunk decisions and what
+   each became (dunk; "cannot dunk from here: laid up"; other).
+Must not change: the human's finishing, `dunkWindow`, make chances, any other bot choice.
+Switch: `botDunkAsk` in `src/tuning.js` (tuning panel, bots folder, plain tooltip), off by default on `main`; the regression run
+with it off is identical except the settings dump line (as M3).
+Pass lines:
+1. Before (switch off): the counting run over Balanced, Slasher and Big at 1.90 m, and Balanced at 1.50 and 2.40 m (5 seeds each,
+   1v1 half court, 1 game per seed; commands under Results) shows the number of bot dunk decisions and how many were laid up
+   because the body could not. If that number is 0 in every case, say so and stop: there is nothing to fix.
+2. After (switch on, same seeds): bot dunk decisions that end in "cannot dunk from here: laid up": 0 in every case.
+3. Dunks made per game by builds that can dunk (Slasher, Big, Balanced at 2.40 m if it can): the mean over the 5 seeds is within the
+   seed-to-seed spread (largest minus smallest of the 5, before) of the before mean, or Results explains the difference from the logs.
+4. `npm run check` and `npm run sim:test` pass with the switch off; regression identical except the settings dump line.
+5. Files: `src/bot.js`, `src/tuning.js`, `src/panel.js`, `src/bugroots.js` if regenerated, the counting script, `docs/STATE.md`
+   switch register, `mediator/TASKS.md` (Results).
+Reading rule: noise margin is the seed-to-seed spread of the 5 seeds, measured before; line 2 is exact (0). Stop condition: if the
+human's test cannot be called for the bot's body without changing `finishFor` or `dunkWindowFor`, stop and say why under Results.
+Expected in CJ's game (switch on in the tuning panel): a bot that cannot dunk from where it is no longer charges in holding R2 and
+gets laid up; it drives to the layup or shoots, as its other rules say. A bot that can dunk still does, about as often as before.
+Short bots stop "going for dunks" they cannot reach.
+Results (Agent, 16 Dec, second Agent chat):
+**Commits.** `95d4363` (branch `m7-bot-dunk-ask`), merged by PR 312 as `f2396ba`. Status In progress in `676827c`. Play link
+republished from `f2396ba` (version 1797420552-661a).
+**Files changed** (against Pass 5): `src/bot.js`, `src/tuning.js`, `src/panel.js`, `tools/bot-dunk-count.js` (new, the counting run),
+`tools/baseline.txt` (the settings line only, Pass 4), `docs/STATE.md` (switch register row, a line in "Now", one proposal),
+`mediator/TASKS.md` (this). `src/bugroots.js`: regenerated, no change (`npm run gen:bugroots`, still 341 bindings; "bugroots.js is
+current"). `src/finishing.js` untouched: `finishFor`, `dunkWindow`, `dunkWindowFor` unchanged (stop condition not triggered).
+**What was built.**
+- `botBodyCanDunk()` (`src/bot.js`, above `BOT_STYLES`): `a = approach(); w = dunkWindowFor(a); left = a.rimDist -
+  finishGatherTravel(a); return w.ok && left - w.far <= max(0, a.closing) x P.finRunIn`: the dunk branch of `finishFor`
+  (`src/finishing.js` 44 to 47), on `playerBody`/`pl`, which is the body the attacking bot drives. `dunkWindow` is pure (no log, no
+  random, no state written), so asking changes nothing else.
+- The decision line (`src/bot.js`, `k === 'drive'`): the old conditions unchanged, plus `&& (!(P.botDunkAsk > 0) || botBodyCanDunk())`.
+  So the dunk rating (and the existing distance and closing gates) stay the bot's willingness; the body test removes only dunks the
+  body cannot do; when it says no, the next line (the existing layup rule) or the drive goes on as before. Choice stated: the old
+  distance gate (`dunkRange - 0.4`, closing over 1.5 m/s) is kept rather than replaced by the body test's own run-in reach, so a
+  bot does not start dunks from further out than before (Spec 1 asks for the body test; "any other bot choice" must not change).
+  `pickPlan` (`src/bot.js` 481, the rim plan weighted by the dunk rating) is not changed: not in the Spec.
+- `botDunkAsk` in `src/tuning.js` (0, before `botDecide`) and in the panel's Bot IQ folder, 0/1 like `botSteal`: "Bots dunk only
+  when they can (0/1)", with a plain tooltip. Host only: the whole panel is hidden for a guest (`src/net.js` 69). It applies to every
+  bot (both sides in a bot game).
+**The counting run.** `node tools/bot-dunk-count.js` (switch off) and `node tools/bot-dunk-count.js --set botDunkAsk=1` (on): 1v1 half
+court, 10 min, seeds 1 to 5, home builds Balanced, Slasher, Big (presets, 1.90, 1.96, 2.08 m) and Balanced at 1.50 and 2.40 m
+(wingspan + 0.08, weight by `weightAtHeight`, ratings pulled to the ceilings). The away side is the game's default opponent in every
+run (Balanced ratings on the defender's 1.98 m body, `rolesInit`). Each "<side> bot: dunk" decision in the log is paired with the
+first finish line after it: "Dunk (R2 held)", "Layup (R2 held, but this body cannot dunk from here: laid up)", or "Stick mode:
+Jump shot" (no finish at the press: neither a dunk nor a layup from there), else other (a foul, the gather stopped, a turnover).
+About 17 s a game, 25 games, 6.5 min a run. Repeatable: Slasher seed 1 gave the same counts in a trial run and in the full run.
+| Build (home) | Height, dunk rating | Before: decisions / dunk / laid up / jump shot / other | After: decisions / dunk / laid up / jump shot / other |
+|---|---|---|---|
+| balanced | 1.9 m, 75 | 119 / 56 / 42 / 20 / 1 | 56 / 45 / 0 / 10 / 1 |
+| slasher | 1.96 m, 90 | 137 / 101 / 0 / 28 / 8 | 143 / 100 / 0 / 41 / 2 |
+| big | 2.08 m, 85 | 100 / 90 / 0 / 10 / 0 | 77 / 59 / 1 / 15 / 2 |
+| balanced@1.50 | 1.5 m, 75 | 140 / 0 / 124 / 14 / 2 | 0 / 0 / 0 / 0 / 0 |
+| balanced@2.40 | 2.4 m, 75 | 49 / 44 / 0 / 3 / 2 | 40 / 38 / 0 / 2 / 0 |
+| Away (default opponent, all 25 games) | 1.98 m, 75 | 623 / 374 / 179 / 49 / 21 | 289 / 244 / 1 / 40 / 4 |
+
+| Build | Dunks per game before (seeds 1 to 5) | mean | spread | After | mean | difference |
+|---|---|---|---|---|---|---|
+| balanced | 12 13 13 6 12 | 11.2 | 7 | 9 11 8 5 12 | 9.0 | -2.2 |
+| slasher | 15 21 28 9 28 | 20.2 | 19 | 13 26 27 20 14 | 20.0 | -0.2 |
+| big | 22 11 15 21 21 | 18.0 | 11 | 5 11 12 16 15 | 11.8 | -6.2 |
+| balanced@1.50 | 0 0 0 0 0 | 0.0 | 0 | 0 0 0 0 0 | 0.0 | 0.0 |
+| balanced@2.40 | 6 9 8 11 10 | 8.8 | 5 | 7 8 11 7 5 | 7.6 | -1.2 |
+
+**Pass 1 (before).** Laid up because the body could not: Balanced 1.90 m **42** of 119 decisions, Balanced 1.50 m **124** of 140
+(0 dunks), the default opponent **179** of 623; Slasher, Big and Balanced 2.40 m 0. Not 0 everywhere, so the task went on.
+**Pass 2 (after): not met as written.** Laid up after a dunk decision: 0 for Balanced, Slasher, Balanced 1.50 m and 2.40 m, but **1
+for Big (seed 2) and 1 for the away side (Balanced build run, seed 4)**: 2 of 605 decisions. Both traced in the log: the bot decides
+in its input, the game judges the finish when the shot starts, about 110 to 120 ms later (the shot stick's flick window). Big seed 2,
+452.51 s: decision; 452.62 s "Contact ... a legal bump" and "Blocked by wall at 2.57 m/s"; the gather starts at 1.2 m/s and the
+finish is laid up. Away seed 4, 913.23 s: decision; 913.35 s gather at 5.1 m/s 4.07 m out during a hand change, laid up. So in both
+the body passed the test when the bot asked, and the state changed before the press. The same gap shows as dunk decisions that become
+jump shots (after: Balanced 10, Slasher 41, Big 15, Balanced 2.40 m 2, away 40). I did not add a rule to hide it (Agent rules):
+proposed follow-up below.
+**Pass 3 (dunks per game, builds that can dunk).** Differences against the before spread: Slasher -0.2 (spread 19), Big -6.2 (spread
+11), Balanced 2.40 m -1.2 (spread 5), Balanced 1.90 m -2.2 (spread 7): all within. Big's -6.2 is the largest: its decisions fell
+from 100 to 77 (the games diverge once any choice changes; Big had 0 lay-ups before, so the body test removed none of its own dunks
+in the before games, and these are different games, not the same possessions).
+**Pass 4 (switch off).** `node tools/regression.js` before the baseline update: different only at line 129 (the `Tuning: {...}`
+settings dump), browser and headless sim. The new baseline with `,"botDunkAsk":0` removed is byte-identical to the old one (`diff`
+empty; the two baselines differ in 2 lines, that line out and in). Then `npm run check`: exit 0 ("same as baseline" browser and sim,
+"bugroots.js is current"); `npm run sim:test`: exit 0 (2 min 39 s; last lines "half court clear ... ok").
+**Not done or not checked.** No browser play with the switch on (the counting run is headless). `pickPlan` still weights the rim plan
+by the dunk rating. The JSON from `--json` labels the away rows with the home build's height and dunk rating (`h`, `dunkRating`): a
+labelling slip in the tool, the counts are right; the away side is always the default opponent (1.98 m, dunk 75).
+**Proposed follow-ups (for the Mediator):** (1) close the decision-to-press gap: the bot asks again while the shot stick is held and
+lets go of R2 (taking the layup or the shot its rules give) when the body no longer can, or judges the state the press will see; (2)
+the rim plan in `pickPlan` could ask the body too (a Balanced 1.50 m bot still plans for the rim by its dunk rating); (3) fix the
+away-row labels in `tools/bot-dunk-count.js --json`.
+Verdict (Mediator, 16 Dec 2026): **Not done** (line 2); lines 1, 3, 4, 5 Done.
+1. Done. The Mediator re-ran Balanced at 1.50 m, seeds 1 and 2, switch off: 50 dunk decisions, 43 laid up because the body could not.
+2. Not done, as the Agent reported: 1 of 77 (Big, seed 2; the Mediator's re-run of Big seeds 1 to 5 with the switch on gives 77 / 59 /
+   1 / 15 / 2, the Agent's numbers exactly) and 1 of the away side's. The code asks the body at the decision (the condition is in the
+   same line, `src/bot.js`); the state changes in the 110 to 120 ms before the press (a bump, a hand change). The line measured the
+   outcome at the press, which is what CJ sees; the Mediator wrote it without allowing for that gap. A fix is a new task (M8). The
+   same gap turns dunk decisions into jump shots (Slasher 41 of 143 with the switch on), which M8 also counts.
+3. Done. Big with the switch on: 11.8 dunks a game (reproduced), against 18.0 before with a spread of 11: within. Every other build within.
+4. Done. The Mediator ran `node tools/regression.js` on f2396ba: "same as baseline" in the browser and the headless sim; the baseline
+   differs from the old only by `"botDunkAsk":0` in the settings dump.
+5. Done. `src/bot.js`, `src/tuning.js`, `src/panel.js`, the counting tool, `tools/baseline.txt` (settings line), `docs/STATE.md` (switch
+   register): within the list or the accepted extras.
+**Found in the check (not this task):** the Results say the away side is "the default opponent, 1.98 m" in every run. The Mediator's
+run of the same setup (Balanced at 1.50 m, `runMatch`, `defender: true`) logs "1.50 m attacking ... 1.98 m defending" on every
+possession, whichever side has the ball, and the away side made 0 dunks in the 1.50 m runs against hundreds in the 1.90 m runs: the
+side on the ball attacks with the home build's body. If the browser game does the same, it breaks "each player keeps their own body
+and colour all game" (`CLAUDE.md`). Recorded in the requests list for a diagnosis task.
+Outside review (after two misses): -
+CJ's game: -

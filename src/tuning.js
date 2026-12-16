@@ -325,6 +325,7 @@ const DEFAULTS = {
   botStealRecover: 0.4, // s a reach that got nothing leaves the bot defender slowed
   botStealRecoverSpeed: 0.5, // share of top speed while it recovers
   botStealMaxSpeed: 3.5,// m/s: a handler faster than this is driving past: no reach
+  botDunkAsk: 0,        // 1: a bot goes for a dunk only if its body could dunk from there (the human R2 test, M7); 0 = from its dunk rating and distance, as before
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
