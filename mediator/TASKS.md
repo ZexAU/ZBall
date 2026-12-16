@@ -230,6 +230,32 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M26: Straight running: the back foot rolls onto its toes at push-off, so the leg reaches (sandbox)
+Status: Open (after M24)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (foot roll in the gait, the straight checks, the sweep)        For: the main Agent chat
+Why: CJ, 16 Dec: straight running "functions perfectly"; "movements flow from actual body parts". CJ, 17 Dec (A13): "your decision, your
+recommendation"; the Mediator chose option 1. M22 (archive): at Brief 1's contact times the last 30 to 40 ms of each step asks the drawn
+leg past its length (jog 21 frames up to 1.13, sprint 46 frames up to 1.105).
+Spec: in the sandbox, in the running gait. In the last part of ground contact the stance foot rolls from flat onto the ball of the foot and
+toes (heel lifts, ankle extends), so the hip-to-ankle distance needed falls within the leg's length; the toes stay planted on the floor
+until the foot leaves. Contact time, cadence, step length and the pelvis plan stay as Brief 1 and today's page. No judge changes.
+Must not change: the planned path, contact times, cadence, step length; cuts and curves beyond the foot's roll.
+Switch: inside "Reach-aware feet" (on in the sandbox).
+Pass lines (straight jog and sprint, and the 21-case sweep):
+1. Frames where a planted leg is asked past its length (M22's count): 0.
+2. Contact time, cadence and step length each within 3% of Brief 1 and of the page with the layer off (sprint contact 0.134 s stays).
+3. Planted toes slide no more than 1 cm while on the floor; nothing through the floor (`check:pose` rules).
+4. Contact sheet of a sprint stride, layer on beside off, attached: the heel visibly lifts before the foot leaves.
+5. Layer off: nine tests and the checks identical (exact).
+6. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic. Stop condition: if the toe roll alone cannot bring line 1 to 0 within a real ankle range (plantar flexion up
+to 50 deg, data/reference or a sourced value), stop and show the frames left.
+Expected in CJ's game: at /test/sandbox/, straight running looks and feels as now; looking closely, the back heel lifts and the foot
+pushes off its toes.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M11: Why he stands further back after running (sandbox, measure only)
 Status: Open (after M24)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
 Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
