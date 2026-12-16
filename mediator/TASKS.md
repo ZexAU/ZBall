@@ -144,8 +144,8 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 
 | Brief | Question | Feeds | State |
 |---|---|---|---|
-| Motion 9 | Stopping to stand still, stopping to go again, small adjustments that are not a stop | Plan phase 1 (stop into idle, stop into launch, small shifts) | With Duet 16 Dec: started as "Brief 6", correction sent (now motion brief 9, overlap with motion briefs 4 and 5 trimmed) |
-| Motion 10 | How sports games read what the player wants from a stick (release, reversal, adjustment, commitment, latency) | Plan phase 1 (intent) | Sent to CJ 16 Dec (was "Brief 7"; general techniques left to motion brief 7) |
+| Motion 9 | Stopping to stand still, stopping to go again, small adjustments that are not a stop | Plan phase 1 (stop into idle, stop into launch, small shifts) | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/WRk4oPkDE9ZUxq3KdMctqA (Mediator read it: answers every section, sources per row, estimates marked, gaps listed). To commit in M2 |
+| Motion 10 | How sports games read what the player wants from a stick (release, reversal, adjustment, commitment, latency) | Plan phase 1 (intent) | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq (Mediator read it: as above; its stick thresholds come from non-sports games and are marked as playtest values). To commit in M2 |
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Sent to CJ 16 Dec (was "Brief 8"; motion brief 8 is dunks) |
 
 ## Asked for, not yet a task (Mediator)
@@ -167,7 +167,54 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-(none: M1 Done, moved to `mediator/TASKS-archive.md`)
+## M2: Drive the sandbox with a controller and with a recorded stick
+Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox), main (workflow, briefs)        Size: 2 hours
+Why: CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match, rather
+than haphazardly approximating"; plan phase 0 and 1 (Decisions Part B, movement plan). M1 part d: the sandbox takes no stick, only
+mode keys and a demo reel (`readInput`, `tools/anim-sandbox/index.html` 463), so CJ has never felt it with a controller and no tool
+can drive the sandbox and the game with the same stick moves.
+Spec: input only. How the sandbox moves must not change: no edit to its movement, foot or pose code, only to where its input comes
+from.
+1. **Controller.** A connected pad drives `readInput` the way the game reads it: the left stick through the game's radial dead zone
+   (0.15, rescaled; `src/input.js` 49 to 52), R2 sprint (`src/input.js` 39), the stick's direction relative to the camera as in the
+   game. Stick magnitude and R2 become the sandbox's direction, mode and speed cap by the game's own rule for stick to target
+   speed (find it in `src/player.js` or `src/stance.js` and cite it). Walk, jog and sprint only; defence and the move keys stay on
+   the keyboard. With no pad touched, the keys and demo reel work as before.
+2. **Recorded stick.** A stick script format (time step, stick x and y, R2) that drives `readInput` in place of the pad; a Record
+   button that saves the pad's input each 120 Hz step to that format (download), and a Play control that loads a script and
+   steps the sandbox at a fixed 120 Hz, independent of real time, from a reset start. Playback must be deterministic: if anything
+   in the movement path uses `Math.random` or real time, list it under Results and stop before changing it.
+3. **A link CJ can open.** Serve the sandbox from the `Animation` branch at https://zexau.github.io/ZBall/test/sandbox/ (the Pages
+   workflow on `main`, `.github/workflows/pages.yml`, which today copies only the game).
+4. **Research results.** Commit CJ's two Claude Docs, exported as markdown and unedited, as
+   `docs/handoff-assets/research-briefs/motion-brief-9-result.md` (https://claude.ai/artifact/WRk4oPkDE9ZUxq3KdMctqA) and
+   `motion-brief-10-result.md` (https://claude.ai/artifact/N9BKwghWA68vHGrTKn6gsq), and list them in that folder's list.
+Switch: none in the game (no `src/` change). In the sandbox the pad is used only once it is touched; keys and demo are the default.
+Pass lines:
+1. The sandbox's movement code is untouched: `git diff` of the sandbox file shows changes only inside `readInput`, new input,
+   record and play code, and UI; the Mediator reads the diff.
+2. The sandbox's own isolated tests (the TEST control, around line 1289) give the same result for every move before and after the
+   change; both results under Results.
+3. Determinism: one stick script (a 180, a stop by release, a 90 cut and a start from standing, about 10 s) played twice gives the
+   same centre-of-mass path, frame for frame (largest difference 0), from a headless run (Node or headless Chromium; the command
+   under Results so the Mediator can re-run it).
+4. A pad session recorded live and then played back gives the same path as the live run (largest difference 0 at each step), or
+   Results says exactly why it cannot and what the difference is.
+5. The dead zone, sprint button and stick-to-speed rule in the sandbox are the game's: each named with the game's file and line
+   and the sandbox's line.
+6. https://zexau.github.io/ZBall/test/sandbox/ opens the sandbox (the Mediator opens it), and the game at /test/ and / is unchanged.
+7. The two result files match the Docs' exports (the Mediator diffs them).
+8. Files changed: `tools/anim-sandbox/` (on `Animation`), `.github/workflows/pages.yml` and `docs/handoff-assets/research-briefs/`
+   (on `main`), `mediator/TASKS.md` (Results). Nothing in `src/`.
+Reading rule: line 3 and 4 demand exactly 0; any difference is a fail, not noise. Stop condition: if the sandbox cannot run at a
+fixed step without real time, stop after step 1, say where under Results, and the Mediator writes a task to separate its clock.
+Expected in CJ's game: the game does not change. At /test/sandbox/, CJ's controller drives the sandbox figure: stick to move, R2 to
+sprint, the same dead zone as the game. It moves exactly as the sandbox always has, including what it does not do yet (no stop
+into stillness, no small-shift handling). He can record a run and play it back.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## Research brief texts
 
