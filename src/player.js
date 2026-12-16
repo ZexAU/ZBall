@@ -78,12 +78,12 @@ function stepPlayer(dt) {
   top *= moveSpeedMult() * pdefSpeedMult() * shotLandMult();   // shotLandMult: the landing of a jump shot (src/shooting.js)   // a dribble move, or the reach after a poke, costs speed                               // a dribble move in progress costs speed (hesitation: a near stop)
   // PLANT: a sharp change of direction at speed has to stop first. The feet are down for plantTime and the body only
   // brakes; then it goes the new way. A defender who has to reverse pays the same, which is what a crossover wins.
-  pl.plantT = Math.max(0, (pl.plantT || 0) - dt);
-  if (pl.grounded && !shooting && stance.mode !== 'protect' && pl.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && Math.hypot(wx, wz) > 0.5) {
+  if (!moveReal()) pl.plantT = Math.max(0, (pl.plantT || 0) - dt);   // Realistic movement keeps its own plant (src/movereal.js, below)
+  if (!moveReal() && pl.grounded && !shooting && stance.mode !== 'protect' && pl.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && Math.hypot(wx, wz) > 0.5) {
     const turn = angDeg(Math.atan2(wx, wz) - Math.atan2(pl.vx, pl.vz));
     if (turn > P.plantAngle) { pl.plantT = P.plantTime; log('STANCE', 'Plant: ' + turn.toFixed(0) + '° change of direction at ' + sp0.toFixed(2) + ' m/s, feet down ' + (P.plantTime * 1000).toFixed(0) + ' ms, then braking ' + (sp0 / P.decel * 1000).toFixed(0) + ' ms'); }
   }
-  if (pl.plantT > 0 || rulesFtLock()) { wx = 0; wz = 0; }   // free throws: feet stay on the line
+  if ((!moveReal() && pl.plantT > 0) || rulesFtLock()) { wx = 0; wz = 0; }   // free throws: feet stay on the line
   // DEAD BALL (src/pivot.js): the gather steps bring the feet to a stop, then the pivot foot stays down and the stick
   // steps with the other foot (the body is kept within a stride of the planted foot, below)
   const landed = stepFootfall(dt, sp0), dead = footBound() && pl.grounded && !pl.finGather;   // a gather's two steps are the finish's own (src/finishing.js)
@@ -95,8 +95,15 @@ function stepPlayer(dt) {
   const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
   const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;
   let rate = S.rate(braking, sp0);
+  // REALISTIC MOVEMENT (src/movereal.js): braking steps and a plant foot hold the body; otherwise the speed change below is
+  // kept within what a body can brake and curve. Not while shooting, gathering, pivoting, protecting or in the air.
+  const vx0 = pl.vx, vz0 = pl.vz, who = (CTX.att && CTX.att.id) || 'you';
+  const realOn = moveReal() && pl.grounded && !shooting && !dead && !pl.finGather && stance.mode !== 'protect' && !rulesFtLock();
+  if (moveReal() && !realOn) { if (pl.rp) log('MOVE', who + ': plant dropped (' + (!pl.grounded ? 'in the air' : shooting ? 'shooting' : dead ? 'dead ball' : pl.finGather ? 'gather' : 'protect') + ')'); pl.rp = null; pl.plantT = 0; pl.mvPh = !pl.grounded ? 'air' : 'other'; }
+  const realHeld = realOn && realStep(pl, who, tx, tz, dt, realRateYou(), true);
   if (!pl.grounded) rate *= shooting || (pl.reboundJump && Math.hypot(frameInput.x, frameInput.y) < 0.2) ? 0 : P.airControl;   // an assisted rebound jump keeps its take-off line unless you steer
-  if (pl.grounded && stance.mode !== 'protect' && sp0 > P.jogSpeed + 0.05 && dl > 0) {
+  if (realHeld) { /* the plant or its braking steps set the velocity (src/movereal.js) */ }
+  else if (pl.grounded && stance.mode !== 'protect' && sp0 > P.jogSpeed + 0.05 && dl > 0) {
     // faster than a jog: speeding up along your line builds at sprintAccel, while slowing down and cutting sideways
     // both use the reduced sprint braking, so a cut from a sprint is a smooth wide arc at any angle
     const ux = pl.vx / sp0, uz = pl.vz / sp0, par = dx * ux + dz * uz, qx = dx - par * ux, qz = dz - par * uz, ql = Math.hypot(qx, qz);
@@ -104,6 +111,7 @@ function stepPlayer(dt) {
     const dp = Math.max(-pr, Math.min(pr, par)), kq = ql > cr ? cr / ql : 1;
     pl.vx += ux * dp + qx * kq; pl.vz += uz * dp + qz * kq;
   } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
+  if (realOn && !realHeld) realLimit(pl, vx0, vz0, dt, realRateYou(), who);
   // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
   contactWant('you', tx, tz); { const c = contactVel('you', pl.vx, pl.vz); pl.vx = c.vx; pl.vz = c.vz; }
   if (pl.finGather) { const g = pl.finGather, u = Math.max(0, Math.min(1, g.t / g.dur)), br = 1 - P.finGatherBrake * u * u * (3 - 2 * u); pl.vx = g.vx0 * br; pl.vz = g.vz0 * br; }   // the gather keeps its own run (src/finishing.js)

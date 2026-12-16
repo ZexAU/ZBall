@@ -76,6 +76,24 @@ add(fSq, 'hipTurnSpeedLoss', 0, 0.9, 0.01, 'Turn loss at speed', 'Share of the h
 add(fSq, 'plantAngle', 45, 180, 1, 'Plant past (°)', 'A change of direction sharper than this at speed has to stop first.');
 add(fSq, 'plantSpeed', 0, 6, 0.1, 'Plant above (m/s)', 'Below this speed, changes of direction need no plant.');
 add(fSq, 'plantTime', 0, 0.3, 0.01, 'Plant time (s)', 'Feet down, braking only, before going the new way. Applies to the defender too: it is what a crossover wins.');
+{ const fMv = gui.addFolder('Movement (realistic, T36)');
+  fMv.add(P, 'moveModel', { 'Realistic': 'real', 'Arcade (as before)': 'arcade' }).name('Movement').onFinishChange(v => { log('TUNE', 'Movement: ' + v); save(); }).domElement.title = 'Realistic: stops, cuts and reversals take the time a body needs (braking steps, a plant foot), set by your quickness. Arcade: the old instant movement.';
+  const am = (k, a, b, st, n, t) => add(fMv, k, a, b, st, n, t);
+  am('realDecel', 2, 12, 0.1, 'Braking (m/s²)', 'The hardest a 75-quickness body brakes. Real maximal stops average about 4.4 and reach 6 to 8.5.');
+  am('realGrip', 3, 12, 0.1, 'Curve grip (m/s²)', 'The sideways push in a curve. Lower: faster runs curve wider.');
+  am('realCutMin', 15, 90, 1, 'Plant past (°)', 'A change of direction sharper than this at speed puts a plant foot down.');
+  am('realRevAngle', 90, 170, 1, 'Reversal past (°)', 'Sharper than this is a reversal: braking steps, a plant, then a fresh start.');
+  am('realPlantSpeed', 0, 5, 0.1, 'Plant above (m/s)', 'Below this speed a change of direction needs no plant.');
+  am('realCut45', 0.05, 0.6, 0.01, 'Plant time 45° (s)', 'Plant foot down in a 45° cut (measured 0.16 to 0.26 s).');
+  am('realCut90', 0.05, 0.6, 0.01, 'Plant time 90° (s)', 'In a 90° cut (measured 0.25 to 0.31 s).');
+  am('realTurn180', 0.1, 0.9, 0.01, 'Plant time 180° (s)', 'In a 180° turn (measured 0.42 to 0.52 s).');
+  am('realKeep45', 0, 1, 0.01, 'Speed kept 45°', 'Share of speed carried out of a 45° cut.');
+  am('realKeep90', 0, 1, 0.01, 'Speed kept 90°', 'Share of speed carried out of a 90° cut.');
+  am('realKeep180', 0, 1, 0.01, 'Speed kept 180°', 'Share of speed carried out of a 180° turn.');
+  am('realEntry90', 1, 9, 0.1, 'Fastest 90° approach (m/s)', 'Faster than this into a 90° cut takes braking steps first.');
+  am('realTurnSpeed', 0.5, 6, 0.1, 'Reversal speed (m/s)', 'A reversal brakes to this before the plant.');
+  am('realQuickPer', 0, 0.03, 0.001, 'Quickness effect', 'How much each quickness point over 75 sharpens braking and plants (and under 75 dulls them).');
+}
 add(fSq, 'controlDribbleHeight', 0.4, 1.2, 0.01, 'Control dribble height (m)', 'Hand height of the low dribble while square to a defender.');
 add(fSq, 'controlDribbleForward', -0.2, 0.6, 0.01, 'Control dribble in front (m)', 'How far in front of the body the control dribble sits.');
 add(fSq, 'offArmShield', -1, 0.4, 0.01, 'Body and off arm shield (m)', 'The ball cannot be poked when the line from the defender to it passes this close to your body edge, so the hand away from the defender is safe. -1 turns it off.');

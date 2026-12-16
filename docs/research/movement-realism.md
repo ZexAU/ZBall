@@ -2,7 +2,7 @@
 
 CJ, 16 Dec: "the actual game needs to follow realism, with hard stops and as a result, slightly delayed input feel, like 2K".
 Today's movement stays as the Arcade option, unchanged. This doc gives the real numbers, the model that would produce them,
-and the checks that would prove it. Nothing here is built yet; CJ approves the model first.
+and the checks that would prove it. CJ approved the model on 16 Dec ("build the realism to maybe 75 stat line ... top top stat players genuinely fast ... approximate and ensure everything gets logged"). Step 1 (stops, curves, plants: section 3 items 2 to 5) is built in `src/movereal.js`; section 6 has its numbers.
 
 ## 1. What the game does today (src/tuning.js)
 
@@ -75,7 +75,7 @@ how fast the body can get there. No canned turn animations: everything below is 
 2. **Stopping**: braking up to Dmax, about 6 m/s² average for an average build (8 at the top), more than A0, as measured.
    Letting go of the stick at a sprint (7 m/s) stops in about 1.2 s and about 4 m. A hard stop is a visible two or three
    braking steps, then the feet set.
-3. **Gentle direction changes (under about 45°)**: the body curves. The sideways push is limited by grip (about 0.6 to 0.85 g),
+3. **Gentle direction changes (under about 40°)**: the body curves. The sideways push is limited by grip (about 1 g, court shoes; 0.7 g let a defender's L2 orbit drift out),
    so the faster you go, the wider the curve (radius = v² / a). No plant.
 4. **Cuts (about 45° to 120°)**: a plant. The game picks the plant foot (outside foot, or a crossover step for small angles),
    holds the body on it for a contact time from the table above (0.2 s at 45° to 0.3 s at 90°, shorter with quickness, longer
@@ -114,6 +114,22 @@ Scripted drills in the headless game, for an average build (all ratings 75) and 
 Bots (defending, closeouts, drives: tuned on instant movement), pass leads (the receiver's planned path), the dunk take-off
 window (it depends on speed), shot drift caps (principle 3 starts from the movement), sims and stats baselines, and online (the
 plant state goes in the snapshot). Each gets numbers before and after.
+
+## 6. Step 1 as built (16 Dec): `node tools/move-drill.js`
+
+Sprinting with the ball (6.3 m/s), all ratings 75 unless said:
+
+| Drill | Quickness 50 | 75 | 99 |
+|---|---|---|---|
+| Let go of the stick: stop | 1.43 s, 4.7 m | 1.00 s, 3.3 m | 0.78 s, 2.5 m |
+| 45° cut: plant | 0.23 s | 0.20 s | 0.17 s |
+| 90° cut: braking steps + plant | 0.67 + 0.32 s (before softening entries) | 0.22 + 0.27 s | 0 + 0.23 s |
+| 135° reversal: braking + plant | 1.00 + 0.42 s | 0.55 + 0.37 s | 0.32 + 0.30 s |
+| 180° reversal: braking + plant | 1.00 + 0.53 s | 0.55 + 0.45 s | 0.32 + 0.38 s |
+
+After the 50-quickness run, the entry speeds were softened (quickness scales them by half as much), so slow players
+brake less before a cut. Speeding up out of a plant still uses the old acceleration (step 3), so the time to get back to
+speed is shorter than real for now. Arcade: the regression run is identical to the old baseline apart from the settings line.
 
 ## Sources
 

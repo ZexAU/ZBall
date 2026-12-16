@@ -51,6 +51,23 @@ const DEFAULTS = {
   plantAngle: 100,      // °: a change of direction sharper than this at speed must stop first
   plantSpeed: 2,        // m/s: below this, changes of direction need no plant
   plantTime: 0.08,      // s the feet are down braking before going the new way
+  // REALISTIC MOVEMENT (T36, src/movereal.js, docs/research/movement-realism.md). 'real': braking, curves and plants within what a
+  // body can do; 'arcade': the movement above as it always was (none of the real* values apply). Values are for a 75-quickness body.
+  moveModel: 'real',
+  realDecel: 6.0,       // m/s² the hardest a body brakes (maximal stops average -4.4 and reach -6 late in the stop, peaks -8.5; Harper 2022)
+  realGrip: 10.0,       // m/s² the sideways push in a curve (court shoes grip about 1 g): faster means a wider curve
+  realCutMin: 40,       // ° a change of direction sharper than this at speed is a plant
+  realRevAngle: 120,    // ° sharper than this is a reversal: brake to realTurnSpeed, plant, start again
+  realPlantSpeed: 2.0,  // m/s below this no plant is needed
+  realCut45: 0.20,      // s plant foot down in a 45° cut (measured 0.16 to 0.26)
+  realCut90: 0.27,      // s in a 90° cut (0.25 to 0.31)
+  realTurn180: 0.45,    // s in a 180° turn (0.42 to 0.52)
+  realKeep45: 0.8,      // share of speed kept out of a 45° cut (it redirects the run)
+  realKeep90: 0.5,      // ... a 90° cut (it absorbs it)
+  realKeep180: 0.1,     // ... a 180° turn (a fresh start)
+  realEntry90: 5.0,     // m/s the fastest approach into a 90° cut: faster takes braking steps first (45°: 2.5x this)
+  realTurnSpeed: 3.0,   // m/s a reversal brakes down to before its plant
+  realQuickPer: 0.012,  // share better per quickness point over 75 (braking harder, plants shorter, entries faster)
   controlDribbleHeight: 0.9, // m hand height of the low control dribble while square
   controlDribbleForward: 0.25,// m in front of the body for the control dribble
   offArmShield: 0.05,   // m: the ball is shielded from a poke when the line from the defender to it passes this close to your body edge (-1 = off)

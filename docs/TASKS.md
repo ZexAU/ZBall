@@ -31,7 +31,7 @@ current; Spec and Pass lines are untouched.
 | **T15** Flaky `tools/mocap/shot-live.js` (issue #268) | Fails in some runs (1.75 m, left-hand dribble, elbow overshoot 0.06 to 0.10 against 0.06) and stops `npm run check` before the checks after it. | Draft. | Find what varies run to run, remove it, never loosen the limit. Pass: 10 identical runs. |
 | **T3 / T16** Real limits leftovers, lane drill | Quickness and strength ceilings are built (PR 267); the advanced view, a lane-agility drill and the price re-run are not. T16: lane drill barely moves with quickness (issue #269). | Drafts. | Decision A2 in `docs/DECISIONS.md` (strength weight term) comes first. |
 | **T2, T4, T5, T6, T12** | Rule-bug sweep at tuning extremes (#187); balanced bot collapses in mirror play; pick-ups and 3P% for every bot (T5 waits on T21); 2v2 passing-lane steals and an IQ gamble trait; menu UX pass. | Drafts, Backlog. | Pick up after the items above. |
-| **T36** The body gates everything, investigation (issue #295) | CJ, 16 Dec: "the game creates a scenario, makes a decision, then plays it out ... my guys arms just teleport off my body to make the decision happen". Priority: stats and defensive impact. | Draft, not started. Proposed principle 10 waits on CJ. | Write `docs/research/body-gates.md` to the T36 pass lines (no game change), then CJ picks options. |
+| **T37** The body gates everything, investigation (issue #295; numbered T36 before 16 Dec afternoon, renumbered: T36 is realistic movement) | CJ, 16 Dec: "the game creates a scenario, makes a decision, then plays it out ... my guys arms just teleport off my body to make the decision happen". Priority: stats and defensive impact. | Draft, not started. Proposed principle 10 waits on CJ. | Write `docs/research/body-gates.md` to the T37 pass lines (no game change), then CJ picks options. |
 | Board | Backlog and ponders are GitHub issues; index is issue #82. | Open issues include #207, #162, #161, #154, #152, #147, #140, #125, #121, #120, #106, #78, #77, #76, #75, #74 to #62. | Follow `CONTRIBUTING.md`. |
 
 ### Done, waiting only on CJ's game
@@ -928,8 +928,13 @@ Pass lines (draft, revised after step 0):
 2. Realistic: starts, stops and cuts measured in a scripted run fall inside the sourced ranges for the build's ratings (numbers in the doc).
 3. Every new feel value has a slider with a plain-language tooltip; the guest gets the plant state in the snapshot (`check:snapshot`).
 4. `npm run check`, `npm run sim:test`, `npm run check:online` pass; bot and shooting numbers reported before and after.
-Changes: -
-Results: -
+Changes: step 0 doc (ac48664); step 1: `src/movereal.js` (new), `src/player.js`, `src/defender.js`, `src/tuning.js` (moveModel and real* values),
+`src/panel.js` (Movement folder), `src/buglog.js` (columns mv, plantT), `tools/move-drill.js`, baseline updated (Realistic is the default).
+Results: step 1 (16 Dec): stops, curves and plants for the player and the defender; numbers in `docs/research/movement-realism.md` section 6.
+Arcade selected: browser and headless regression identical to the old baseline except the settings line (pass line 1). `npm run check` parts
+all pass on Realistic (regression rebaselined; browser and headless agree); `sim:test` passes after raising curve grip to 1 g (at 0.7 g the
+defender's L2 orbit drifted 0.2 m out); `check:online` passes. Not yet: starts (old acceleration), facing turns, the teammate and help
+defender (old movement), bots not retuned.
 CJ's game: hard stops and cuts that cost a beat, decided by your stick and your ratings, with the body showing the plant.
 
 ## T35: Catching in the air then shooting kills your momentum
@@ -948,7 +953,7 @@ Changes: -
 Results: -
 CJ's game: catch a pass in the air, shoot: you keep travelling the way you were going.
 
-## T36: The body gates everything: find where the game decides first and makes the bodies fit after
+## T37: The body gates everything: find where the game decides first and makes the bodies fit after
 Label: Backlog (physics, gameplay)        Status: draft        Issue: #295        Opened: 16 Dec 2026
 Why: CJ, 16 Dec: "i want the rim to have a real impact, and as you say, the animations don't interact with it properly, which likely
 means limbs dont interact properly with the rest of the world too". Then: "the priority is the stats, the defensive impact and such.
