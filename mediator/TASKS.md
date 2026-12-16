@@ -199,7 +199,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M19: Where the drawn body jumps: legs at their reach limit, in all running (sandbox, measure only)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
 Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
 body parts, not faking them". M17 (archive): 435 spikes over 1.9 body weights in the drawn body's implied push (20 Hz filtered), 171 of them
 in plain running outside any cut, 204 at a leg's reach limit, vertical peaks up to 21.8 body weights: the drawn body jumps where the plan
@@ -221,7 +221,43 @@ Pass lines:
 4. Two runs identical; command under Results; no change to the page apart from listed read hooks; nine tests identical with "Planted cuts" off.
 Reading rule: deterministic. Stop condition: if a part's motion cannot be traced to its setter without changing the page, list which.
 Expected in CJ's game: nothing changes; CJ gets a sentence on what makes the legs jump, and the fix becomes the next task.
-Results (Agent): -
+Results (Agent, 17 Dec 2026):
+- Files and commits: `tools/anim-sandbox/harness/plan-vs-body.py` (new `--part 19`: per-spike split by de Leva segment, pelvis-height
+  terms, reach detail) and `tools/anim-sandbox/index.html` (read hook only: `C.pyParts`, the pelvis height's five terms, written each
+  step and read by nothing in the page), Animation 714795f. Report "Where the drawn body jumps, M19" in `docs/movement-animation.md`,
+  main c63a657 (PR #340), with the full per-spike table (445 rows) and per-leg reach table (220 rows) in collapsed blocks.
+- Command (repo root, Animation 714795f): `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 19 --out p19.json`
+  (about 42 s). Two runs: md5 78fcdb4bf419cd42c9bff1da35bbd4f5 both.
+- Pass 1: 445 spikes, every one with part, mechanism, events in the table. Why not 435: the page changed in M18. The same tool on the
+  page before M18 (a copy of af82e6e, the page M17 measured) finds 435, case for case M17's; on 714795f 16 sweep cases and the arc
+  recording differ (e.g. 90@6 13 to 19, 45@3 13 to 10, arc 106 to 110).
+- Pass 2: mass-share sum against the drawn centre's acceleration: largest relative error 7.5e-12 over every spike frame (exact by
+  linearity; the de Leva masses sum to 1). The pelvis-height split (five terms plus the pose relative to the pelvis) sums to the drawn
+  centre's vertical acceleration within 7.4e-13 in all 346 vertical spikes.
+- Pass 3: 210 reach-limit spikes, 220 legs, each with needed and real length, knee angle, which joint saturates, drawn ankle's distance
+  off the plant, the requesting term and its growth over the last 0.05 s, and when and why the leg was let go.
+- Pass 4: only read hook `C.pyParts`; the spike list (case, time, peak, part, share) is identical on the page before the hook (before-m19
+  copy). Nine tests (`run.py ... tests Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`): with `--off pcuts` md5 2f930c6a… before
+  and after (same as M18), with the layer on 5d037730… before and after.
+- Findings (numbers in the report):
+  - The jumps are where the pelvis is put, not in the legs: head and trunk carried by the pelvis are the largest part in 403 of 445;
+    a leg part in 37; arms in 5.
+  - Vertical (346): running bounce largest term in 141 (107 in plain running, single support around mid-stance, peaks median 2.71
+    body weights); pelvis spring lag 72; hold-the-centre term and pose one step apart 37; planned height 49 (25 the turn script's
+    crouch); leg-reach cap 13.
+  - Horizontal (99): comOff placement 52 (mostly cut plant and exit), planned path 27 (cut plant), trunk pose 12, swinging leg 8.
+  - Reach limit: in only 6 of 210 is the IK at the reach limit the largest term. But in 185 of 220 legs the leg is too short for what is
+    asked (median 1.05 of its length, up to 1.98) and the drawn ankle leaves its planted spot (median 5 cm, 90th pct 36 cm, max 97 cm at
+    180@6): the planted foot is kept down while the body travels on (145), it was planted too far (44), the pelvis rose (22) or moved
+    (9). Those legs were let go by the gait clock (119) or the turn script's hand-back (65).
+- Not done / stop condition: not traced further without more read hooks: which term of the planned height `base` moved, which trunk
+  or arm spring moved, and what in the swing planner set a swinging leg. Not judged: whether a 2.7 body-weight running bounce is wrong
+  (real running reaches 2 to 3 body weights vertically, e.g. Cavanagh and Lafortune 1980), so how many spikes are "bad" depends on the
+  threshold the Mediator wants.
+- Proposed follow-ups (for the Mediator): (a) a planted foot stays down while the body travels past its reach (the clock and the turn
+  hand-back let it go late): lift timing against reach; (b) the hold-the-centre term uses the pose's centre from the previous step;
+  (c) the pelvis spring's lag behind a moving planned height in cuts.
+- What CJ should expect: nothing changes in play (measure only).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
