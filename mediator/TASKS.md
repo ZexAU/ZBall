@@ -191,6 +191,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 23:19 | `npm run check:online` does not repeat in the Agent's workspace (fails on different steps with and without a change) | Not yet a task; a check that does not repeat cannot judge a pass |
 | 17 Dec, 00:47 | `tools/mocap/shot-live.js` no longer starts reliably inside `npm run check` (fails on `main` too; passed 16 Dec 23:10) | Not yet a task; with `check:online`, the second check that does not repeat |
 | 17 Dec, 00:47 | Bot dunk choice: two misses (M7, M9); the remainder is about 0.8% of dunk choices where the body changes in the one physics step between the bot's input and the press, the same exposure a person's R2 has | Closed by CJ, 17 Dec 01:25 ("Happy to close it"): parity with a person |
+| 17 Dec, 02:12 | From M19: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts | Not yet tasks; after M22 |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -198,72 +199,44 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M19: Where the drawn body jumps: legs at their reach limit, in all running (sandbox, measure only)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
+## M22: A planted foot never slides and a leg is never asked past its length (sandbox)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the lift decision against reach, then the sweep, the recordings and the gait numbers)        For: the main Agent chat
 Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
-body parts, not faking them". M17 (archive): 435 spikes over 1.9 body weights in the drawn body's implied push (20 Hz filtered), 171 of them
-in plain running outside any cut, 204 at a leg's reach limit, vertical peaks up to 21.8 body weights: the drawn body jumps where the plan
-does not. Both outside reviewers asked for this split (`mediator/evidence/review-planted-cut-*.md`).
-Spec: no change to the sandbox's movement, foot or pose code (read hooks allowed, listed). Over the M17 runs (sweep and both recordings,
-"Planted cuts" on), for every spike over 1.9 body weights at 20 Hz:
-1. Which part of the drawn body moves the centre of mass in that frame (pelvis, trunk, each thigh, shank, foot, arms; de Leva shares),
-   and what set that part's motion (a spring, the IK, a foot plant or lift, the pelvis placement that puts the drawn centre on the plan).
-2. For each spike at a reach limit: the leg's needed length against its real length, which joint saturates, and what asked for the reach
-   (the foot's plant spot, the pelvis height, the pelvis offset).
-3. The same split for the plain-running spikes, by gait phase.
-Report in `docs/movement-animation.md` ("Where the drawn body jumps, M19").
+body parts, not faking them to match the movement"; and, keep: "straight line mimicking the sandbox functions perfectly as it did".
+M19 (archive): in the 21-case sweep and CJ's two recordings, 185 of 220 planted legs are asked to reach past their length (up to 1.98
+times) and the drawn ankle leaves its plant spot (median 7.8 cm, 90th percentile 37 cm, up to 97 cm), because the foot is kept planted
+while the body travels on: the gait clock (119) or the turn script's hand-back (65) lets it go too late. M18 (archive, Not done): its
+remaining falls, slips and catches land on these frames.
+Spec: in the sandbox. A planted foot is lifted, or the step is re-planned, before its leg would have to stretch past its length; the lift
+is decided against reach (the foot's distance from the hip over the next steps' planned body motion), not only by the clock or the turn
+script. A planted foot does not move on the floor while planted. The turn script's foot roles still hold (if a role foot must lift
+early, the plan takes the next step instead, as M18's takeover does).
+Must not change: straight-line running (CJ: "functions perfectly"): straight jog and sprint keep their cadence and step length; curves
+(M6) and planted cuts (M14 to M18) keep passing what they passed.
+Switch: a sandbox layer "Reach-aware feet" (on by default in the sandbox, rule 13); off gives today's page exactly.
 Pass lines:
-1. Every spike from M17 is accounted for: part, mechanism and event, in a table; the counts add up to 435 (or the number this run finds,
-   with why it differs).
-2. A check of the decomposition: summing each part's mass share times its acceleration gives the drawn centre's acceleration within 1%
-   in every spike frame.
-3. For the reach-limit spikes, the needed and real leg length and the requesting term, per spike.
-4. Two runs identical; command under Results; no change to the page apart from listed read hooks; nine tests identical with "Planted cuts" off.
-Reading rule: deterministic. Stop condition: if a part's motion cannot be traced to its setter without changing the page, list which.
-Expected in CJ's game: nothing changes; CJ gets a sentence on what makes the legs jump, and the fix becomes the next task.
-Results (Agent, 17 Dec 2026):
-- Files and commits: `tools/anim-sandbox/harness/plan-vs-body.py` (new `--part 19`: per-spike split by de Leva segment, pelvis-height
-  terms, reach detail) and `tools/anim-sandbox/index.html` (read hook only: `C.pyParts`, the pelvis height's five terms, written each
-  step and read by nothing in the page), Animation 714795f. Report "Where the drawn body jumps, M19" in `docs/movement-animation.md`,
-  main c63a657 (PR #340), with the full per-spike table (445 rows) and per-leg reach table (220 rows) in collapsed blocks.
-- Command (repo root, Animation 714795f): `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 19 --out p19.json`
-  (about 42 s). Two runs: md5 78fcdb4bf419cd42c9bff1da35bbd4f5 both.
-- Pass 1: 445 spikes, every one with part, mechanism, events in the table. Why not 435: the page changed in M18. The same tool on the
-  page before M18 (a copy of af82e6e, the page M17 measured) finds 435, case for case M17's; on 714795f 16 sweep cases and the arc
-  recording differ (e.g. 90@6 13 to 19, 45@3 13 to 10, arc 106 to 110).
-- Pass 2: mass-share sum against the drawn centre's acceleration: largest relative error 7.5e-12 over every spike frame (exact by
-  linearity; the de Leva masses sum to 1). The pelvis-height split (five terms plus the pose relative to the pelvis) sums to the drawn
-  centre's vertical acceleration within 7.4e-13 in all 346 vertical spikes.
-- Pass 3: 210 reach-limit spikes, 220 legs, each with needed and real length, knee angle, which joint saturates, drawn ankle's distance
-  off the plant, the requesting term and its growth over the last 0.05 s, and when and why the leg was let go.
-- Pass 4: only read hook `C.pyParts`; the spike list (case, time, peak, part, share) is identical on the page before the hook (before-m19
-  copy). Nine tests (`run.py ... tests Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`): with `--off pcuts` md5 2f930c6a… before
-  and after (same as M18), with the layer on 5d037730… before and after.
-- Findings (numbers in the report):
-  - The jumps are where the pelvis is put, not in the legs: head and trunk carried by the pelvis are the largest part in 403 of 445;
-    a leg part in 37; arms in 5.
-  - Vertical (346): running bounce largest term in 141 (107 in plain running, single support around mid-stance, peaks median 2.71
-    body weights); pelvis spring lag 72; hold-the-centre term and pose one step apart 37; planned height 49 (25 the turn script's
-    crouch); leg-reach cap 13.
-  - Horizontal (99): comOff placement 52 (mostly cut plant and exit), planned path 27 (cut plant), trunk pose 12, swinging leg 8.
-  - Reach limit: in only 6 of 210 is the IK at the reach limit the largest term. But in 185 of 220 legs the leg is too short for what is
-    asked (median 1.05 of its length, up to 1.98) and the drawn ankle leaves its planted spot (median 5 cm, 90th pct 36 cm, max 97 cm at
-    180@6): the planted foot is kept down while the body travels on (145), it was planted too far (44), the pelvis rose (22) or moved
-    (9). Those legs were let go by the gait clock (119) or the turn script's hand-back (65).
-- Not done / stop condition: not traced further without more read hooks: which term of the planned height `base` moved, which trunk
-  or arm spring moved, and what in the swing planner set a swinging leg. Not judged: whether a 2.7 body-weight running bounce is wrong
-  (real running reaches 2 to 3 body weights vertically, e.g. Cavanagh and Lafortune 1980), so how many spikes are "bad" depends on the
-  threshold the Mediator wants.
-- Proposed follow-ups (for the Mediator): (a) a planted foot stays down while the body travels past its reach (the clock and the turn
-  hand-back let it go late): lift timing against reach; (b) the hold-the-centre term uses the pose's centre from the previous step;
-  (c) the pelvis spring's lag behind a moving planned height in cuts.
-- What CJ should expect: nothing changes in play (measure only).
+1. Over the 21-case sweep and CJ's two recordings: frames where a planted leg's needed length exceeds its real length: 0; drawn ankle's
+   movement while planted: at most 1 cm (the M19 tool's measure) in every case.
+2. Straight running (a scripted 6 s jog and 6 s sprint, and the straight parts of CJ's recordings): cadence and step length within 3% of
+   the page before, and both within Brief 1's ranges for that speed.
+3. The sweep: everything M18 passed still passes (contact, pelvis, direction, visible brake, exit share, braking phase under 0.6 s); falls 0,
+   slips 0, catches 0 (catches split by reason: an early lift for reach is a step, not a catch).
+4. CJ's two recordings: falls and slips 0 in cuts and curves; M6's three circles: no cuts, no falls.
+5. The drawn body's push (20 Hz, M17's filter): vertical peaks within real ranges (running at most 3.0 body weights, Cavanagh and
+   Lafortune 1980 as the Agent cited; a plant at most 4.0, Brief 2); horizontal at most 1.9 (Brief 2: 1.84); counts before and after.
+6. With the layer off: nine tests, `stick-check.py`, `curve-check.py`, `cut-check.py` identical to the page before (exact).
+7. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic. Stop condition: if line 2 cannot hold while line 1 does (the straight gait itself overstretches), stop and
+show where: then the straight gait needs its own task and CJ's word.
+Expected in CJ's game: at /test/sandbox/, feet stay where they land and step again before a leg stretches; turns, cuts and circles no
+longer throw a leg out or slide a foot; straight running looks exactly as before.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M11: Why he stands further back after running (sandbox, measure only)
-Status: Open (after M19)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
+Status: Open (after M22)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
 Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
 and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
 Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
