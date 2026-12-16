@@ -1178,3 +1178,158 @@ about 1.4 a second overall and 3.4 a second while circling, and 16 of the 27 joi
 
 **Not measured:** sideways lean in curves; the extrapolated centre (centre plus velocity over the pendulum frequency), which is
 what balance needs in motion; foot-to-centre distance at the moment of touchdown only (the numbers are over the whole phase).
+
+## Plan against body, M17 (17 Dec 2026)
+
+Measured with `tools/anim-sandbox/harness/plan-vs-body.py` on `Animation` af82e6e ("Planted cuts" on, falls on, agility 70), over
+`cut-check.py`'s 21-case sweep and CJ's two recordings. Measure only; the one hook added to the page, `pcPlantDistK` (the plant
+foot's distance multiplier, 1 = as built), changes nothing at 1 (`cut-check.py` output identical with and without it).
+
+**Method.** Each frame (120 Hz): the plan is the movement root `C.pos` (horizontal) and the height the pelvis placement aims the centre
+of mass at (`C.ppos.y + C.comOff.y`); the drawn centre of mass is M5's de Leva computation on the drawn joints. Filter: Butterworth, 2nd
+order run forward and backward (`scipy.signal.butter(2, fc / 60)` + `filtfilt`: 4th-order zero-lag), fc 20 Hz and 50 Hz, fs 120 Hz, on
+each coordinate of the drawn centre of mass; acceleration by central differences; implied force per body weight: vertical
+1 + a_y / g, horizontal |a_h| / g. Coefficients: 20 Hz b = [0.155051, 0.310102, 0.155051], a = [1, -0.620204, 0.240408]; 50 Hz
+b = [0.689306, 1.378612, 0.689306], a = [1, 1.279632, 0.477592]. Frame events: a foot's touchdown or lift, a catch (overstretch, past
+the lift point, missed step), a planted leg past 0.97 of its length from hip to ankle (where `ik` starts softening).
+
+**What it says, in short.**
+- **The drawn body's pushes are mostly a measuring artefact of the drawn pose, not a real push.** The plan never goes past 1.8 body
+  weights; the drawn centre of mass jumps from frame to frame. Raw peaks are 10 to 33 body weights horizontal; even at 20 Hz they are
+  2.5 to 4.3 horizontal and up to 17.9 vertical, grip use is over 1.0 on 14 to 33% of the frames with a foot down, and a third of
+  the spikes come in the plain run before the cut starts. The spikes sit on frames where a planted leg is at its reach limit (127),
+  on touchdowns and lifts (136), or on no event (117). The drawn centre of mass rides 2.7 to 3.6 cm under the height the plan aims at
+  (medians), and 0.6 to 1.9 cm off the planned path horizontally.
+- **A real-speed exit from one plant at 6 m/s:** with the floor push-back the drawn body shows (a generous bound, since it includes the
+  spikes), one plant allows the reference exit at 120 to 180 deg, not at 90 deg (0.62 of the approach against 0.745), and at 45 and 60
+  deg one plant cannot turn the run fully (Brief 2: the next steps finish the turn).
+- **Knees:** the plant knee follows both the planned hip drop and the plant foot's distance (0.5x to 1.5x the drop: 0.72 to 1.74 rad;
+  0.8x to 1.2x the distance: 1.73 down to 0.80 rad); the penultimate knee follows the drop only (1.29 to 2.08 rad; the distance moves it
+  under 0.05).
+- **Recording 2's 79 deg cut is triggered once**, at 13.983 s, and then sits in its braking phase for 2.6 s: the planned turn takes over
+  only at a touchdown while the other foot is in the air on the turn side, and in this cut every touchdown is followed one frame later
+  by an overstretch lift of the other foot, so the takeover never comes. Meanwhile the braking phase holds the speed at 2.82 m/s, also
+  after the stick is let go (15.19 s), and every step is an overstretch catch, until the 2.2 s fallback lets the cut run its plain end.
+
+**Part 1, sweep and recordings** (window: the cut from 0.5 s before to 0.5 s after; the recordings from 0.5 s on). Peaks in body weights; grip = horizontal / vertical on frames with a foot down; angle = implied force against the stance-foot-to-centre line, median / 90th percentile, 20 Hz.
+
+| Case | Window, s | Horizontal peak raw / 20 / 50 Hz | Vertical peak raw / 20 / 50 Hz | Grip peak raw / 20 Hz | Grip over 1.0, share raw / 20 Hz | Force-line angle, deg | Spikes over 1.9 (20 Hz) / with no event |
+|---|---|---|---|---|---|---|---|
+| 45@3 | 2.5 to 5.433 | 17.8 / 2.63 / 10.9 | 7.3 / 2.72 / 5.4 | 32.2 / 12.9 | 21% / 16% | 16 / 66 | 13 / 7 |
+| 60@3 | 2.5 to 5.475 | 21.9 / 2.53 / 13.6 | 7.3 / 2.65 / 5.4 | 26.8 / 10.2 | 20% / 17% | 15 / 62 | 12 / 7 |
+| 90@3 | 2.5 to 5.567 | 26.6 / 2.74 / 16.8 | 8.0 / 2.52 / 7.8 | 30.2 / 5.6 | 21% / 18% | 16 / 65 | 12 / 8 |
+| 120@3 | 2.5 to 5.708 | 11.6 / 2.71 / 7.7 | 7.6 / 2.75 / 5.6 | 24.2 / 6.4 | 20% / 14% | 16 / 59 | 9 / 5 |
+| 135@3 | 2.5 to 5.783 | 10.0 / 2.89 / 7.3 | 8.6 / 3.01 / 7.3 | 24.2 / 9.4 | 20% / 15% | 17 / 61 | 10 / 7 |
+| 150@3 | 2.5 to 5.85 | 15.7 / 3.03 / 12.9 | 7.6 / 2.87 / 5.7 | 24.2 / 7.4 | 18% / 14% | 16 / 62 | 11 / 8 |
+| 180@3 | 2.5 to 5.6 | 11.7 / 3.23 / 8.9 | 21.2 / 6.16 / 16.9 | 24.2 / 9.1 | 26% / 18% | 20 / 84 | 12 / 5 |
+| 45@4.5 | 2.5 to 5.008 | 21.0 / 3.43 / 15.0 | 10.3 / 2.93 / 8.8 | 8.4 / 12.7 | 25% / 22% | 19 / 108 | 14 / 7 |
+| 60@4.5 | 2.5 to 5.05 | 25.5 / 3.10 / 16.3 | 10.3 / 3.15 / 9.7 | 29.2 / 10.8 | 28% / 24% | 19 / 111 | 16 / 6 |
+| 90@4.5 | 2.5 to 5.142 | 31.7 / 3.20 / 19.9 | 10.3 / 4.37 / 11.7 | 131.6 / 3.9 | 24% / 22% | 21 / 100 | 12 / 4 |
+| 120@4.5 | 2.5 to 5.283 | 17.3 / 3.58 / 12.4 | 10.4 / 5.94 / 12.0 | 38.9 / 5.2 | 30% / 22% | 18 / 101 | 14 / 7 |
+| 135@4.5 | 2.5 to 5.358 | 15.4 / 3.02 / 10.7 | 12.3 / 6.98 / 12.1 | 9.7 / 9.2 | 32% / 25% | 17 / 108 | 15 / 7 |
+| 150@4.5 | 2.5 to 5.425 | 15.4 / 3.28 / 10.3 | 13.5 / 8.47 / 12.3 | 50.1 / 9.1 | 33% / 24% | 16 / 79 | 15 / 7 |
+| 180@4.5 | 2.5 to 5.567 | 18.0 / 3.57 / 17.6 | 15.3 / 11.85 / 14.8 | 12.3 / 5.0 | 25% / 19% | 18 / 81 | 18 / 7 |
+| 45@6 | 2.5 to 5.275 | 31.2 / 3.30 / 26.2 | 9.3 / 3.80 / 8.7 | 11.0 / 9.0 | 27% / 22% | 19 / 87 | 17 / 3 |
+| 60@6 | 2.5 to 5.317 | 26.8 / 3.05 / 16.3 | 9.3 / 3.81 / 7.3 | 33.9 / 16.9 | 26% / 24% | 19 / 96 | 17 / 3 |
+| 90@6 | 2.5 to 5.408 | 33.0 / 3.01 / 20.8 | 8.8 / 5.72 / 8.1 | 26.2 / 3.4 | 24% / 24% | 24 / 101 | 13 / 3 |
+| 120@6 | 2.5 to 5.55 | 13.0 / 2.75 / 9.1 | 11.3 / 5.70 / 10.5 | 12.2 / 13.7 | 31% / 22% | 20 / 82 | 11 / 2 |
+| 135@6 | 2.5 to 5.625 | 12.6 / 3.06 / 10.5 | 13.8 / 6.81 / 12.5 | 41.9 / 7.8 | 33% / 24% | 19 / 79 | 14 / 4 |
+| 150@6 | 2.5 to 5.692 | 13.3 / 3.26 / 11.1 | 14.0 / 7.93 / 12.3 | 100.6 / 7.3 | 30% / 22% | 19 / 73 | 15 / 4 |
+| 180@6 | 2.5 to 5.55 | 33.0 / 4.29 / 25.0 | 97.2 / 17.88 / 71.8 | 15.9 / 9.7 | 28% / 23% | 23 / 130 | 24 / 6 |
+| sharp-turns-arc | 0.5 to 20.7 | 93.9 / 13.29 / 78.2 | 169.9 / 21.78 / 137.4 | 41.5 / 27.6 | 35% / 30% | 27 / 116 | 106 / 31 |
+| stand-after-running | 0.5 to 26.225 | 39.0 / 3.40 / 25.1 | 37.1 / 13.10 / 35.0 | 47.5 / 18.5 | 11% / 7% | 7 / 41 | 35 / 16 |
+
+Spikes over 1.9 body weights (20 Hz), all 435 of them, by phase: run 171, cut:plant 91, cut:exit 91, cut:brake 46, cut:pre 33, cut:pen 3. Events within 2 frames (a spike can have several): reach-limit 204, none 164, lift 102, touchdown 84, catch:past-lift-point 7, catch:overstretch 4.
+
+**Drift, drawn centre of mass minus the plan** (horizontal: against `C.pos`; vertical: against the height the pelvis placement aims at, `C.ppos.y + C.comOff.y`), cm, range over all 23 runs:
+
+| Phase | Horizontal median | Horizontal max | Vertical median | Vertical max (abs) |
+|---|---|---|---|---|
+| cut:brake | 0.6 to 1.1 | 1.3 to 2.7 | -3.7 to -3.5 | 3.8 to 4.1 |
+| cut:exit | 0.9 to 1.9 | 1.4 to 2.4 | -3.6 to -3.3 | 3.6 to 4.2 |
+| cut:pen | 0.6 to 1.0 | 0.6 to 1.5 | -3.6 to -3.1 | 3.2 to 3.8 |
+| cut:plant | 0.9 to 1.9 | 1.7 to 2.4 | -3.5 to -2.6 | 3.1 to 3.6 |
+| cut:pre | 0.5 to 0.9 | 0.7 to 1.6 | -3.5 to -3.4 | 3.7 to 3.9 |
+| run | 1.0 to 1.2 | 1.4 to 4.3 | -3.8 to -3.4 | 3.9 to 4.2 |
+
+**Part 2, impulse budget** (speeds in m/s; each contact from its foot's touchdown to its lift, so the penultimate and the plant overlap in double support; friction allows mu (1.0) x the floor's push-back summed over the contact, the push-back taken from the drawn body at 20 Hz):
+
+| Case | Penultimate: in, out, change / allowed | Plant: in, out, change / allowed | First exit step: change / allowed | Best exit from one plant (share) | Reference exit (share) |
+|---|---|---|---|---|---|
+| 45@3 | 2.48, 2.41, 0.34 / 1.35 | 2.47, 2.81, 2.05 / 3.08 | 0.22 / 2.11 | 4.28 (1.54) | 2.78 (1.000) |
+| 60@3 | 2.48, 2.35, 0.29 / 1.36 | 2.47, 2.58, 2.53 / 3.76 | 0.46 / 1.80 | 4.33 (1.55) | 2.54 (0.915) |
+| 90@3 | 2.48, 2.28, 0.27 / 1.55 | 2.47, 2.10, 3.25 / 4.68 | 0.52 / 2.12 | 3.97 (1.43) | 2.07 (0.745) |
+| 120@3 | 2.48, 1.29, 1.52 / 3.67 | 2.47, 1.93, 3.82 / 5.49 | 0.54 / 2.25 | 3.82 (1.37) | 1.89 (0.680) |
+| 135@3 | 2.48, 0.80, 2.23 / 4.88 | 2.47, 1.83, 3.99 / 5.75 | 0.56 / 2.37 | 3.73 (1.34) | 1.80 (0.647) |
+| 150@3 | 2.48, 0.53, 2.49 / 5.55 | 2.47, 1.74, 4.08 / 5.89 | 0.58 / 2.56 | 3.62 (1.30) | 1.71 (0.615) |
+| 180@3 | 2.48, 0.37, 2.85 / 6.85 | 2.47, 1.56, 4.04 / 5.87 | 0.69 / 4.42 | 3.39 (1.22) | 1.53 (0.550) |
+| 45@4.5 | 3.87, 3.82, 0.37 / 1.29 | 3.86, 4.21, 2.36 / 3.46 | 0.53 / 1.23 | 4.86 (1.16) | 4.17 (1.000) |
+| 60@4.5 | 3.87, 3.76, 0.30 / 1.30 | 3.86, 3.85, 2.86 / 3.92 | 0.77 / 1.26 | 3.98 (0.95) | 3.82 (0.915) |
+| 90@4.5 | 3.87, 3.08, 0.82 / 1.48 | 3.27, 2.83, 4.05 / 4.90 | 0.59 / 1.79 | 3.66 (0.88) | 3.11 (0.745) |
+| 120@4.5 | 3.87, 1.64, 2.63 / 3.79 | 2.93, 2.87, 5.03 / 5.97 | 0.53 / 1.77 | 3.93 (0.94) | 2.84 (0.680) |
+| 135@4.5 | 3.87, 1.07, 3.42 / 4.79 | 2.79, 2.73, 5.10 / 6.51 | 0.54 / 1.75 | 4.23 (1.01) | 2.70 (0.647) |
+| 150@4.5 | 3.87, 0.73, 3.97 / 5.71 | 2.89, 2.60, 5.30 / 7.05 | 0.56 / 1.83 | 4.39 (1.05) | 2.57 (0.615) |
+| 180@4.5 | 3.68, 0.70, 4.38 / 7.65 | 3.56, 2.22, 5.78 / 8.10 | 0.61 / 1.98 | 4.54 (1.14) | 2.19 (0.550) |
+| 45@6 | 4.89, 4.86, 0.37 / 1.28 | 4.89, 5.23, 2.40 / 3.44 | 0.89 / 0.79 | no full turn | 5.20 (1.000) |
+| 60@6 | 4.76, 4.66, 0.30 / 1.29 | 4.75, 4.66, 2.90 / 3.93 | 1.12 / 0.99 | no full turn | 4.63 (0.915) |
+| 90@6 | 4.49, 3.69, 0.82 / 1.47 | 3.88, 2.91, 4.08 / 4.89 | 0.99 / 1.76 | 2.97 (0.62) | 3.57 (0.745) |
+| 120@6 | 4.22, 1.78, 2.92 / 4.13 | 3.28, 2.69, 5.04 / 5.98 | 0.68 / 1.63 | 3.62 (0.80) | 3.07 (0.680) |
+| 135@6 | 4.08, 1.11, 3.73 / 5.12 | 2.98, 2.87, 5.40 / 6.52 | 0.62 / 1.63 | 4.07 (0.93) | 2.84 (0.647) |
+| 150@6 | 3.95, 0.74, 4.03 / 5.71 | 2.91, 2.65, 5.37 / 7.05 | 0.64 / 1.65 | 4.38 (1.03) | 2.61 (0.615) |
+| 180@6 | 3.96, 0.72, 4.68 / 8.47 | 3.84, 2.22, 6.07 / 8.12 | 0.91 / 2.05 | 4.28 (1.07) | 2.19 (0.550) |
+
+**Part 3, knee depth** (rad; the plant knee's deepest bend in the plant contact, the penultimate knee's in its contact; drop = the planned hip drop, foot = the plant foot's distance from the centre of mass, each scaled alone):
+
+| Case | Setting | Plant knee | Penultimate knee | Lowest centre of mass, m | Plant foot to centre at touchdown, m |
+|---|---|---|---|---|---|
+| 90@4.5 | drop x0.5 | 0.94 | 1.29 | 0.929 | 0.698 |
+| 90@4.5 | drop x1 | 1.41 | 1.63 | 0.831 | 0.698 |
+| 90@4.5 | drop x1.5 | 1.74 | 1.90 | 0.733 | 0.699 |
+| 90@4.5 | foot x0.8 | 1.63 | 1.62 | 0.831 | 0.569 |
+| 90@4.5 | foot x1.2 | 1.06 | 1.64 | 0.831 | 0.828 |
+| 90@6 | drop x0.5 | 0.72 | 1.36 | 0.929 | 0.698 |
+| 90@6 | drop x1 | 1.25 | 1.69 | 0.829 | 0.699 |
+| 90@6 | drop x1.5 | 1.61 | 1.97 | 0.731 | 0.698 |
+| 90@6 | foot x0.8 | 1.53 | 1.68 | 0.829 | 0.569 |
+| 90@6 | foot x1.2 | 0.80 | 1.70 | 0.830 | 0.828 |
+| 135@4.5 | drop x0.5 | 1.02 | 1.38 | 0.879 | 0.863 |
+| 135@4.5 | drop x1 | 1.43 | 1.78 | 0.771 | 0.863 |
+| 135@4.5 | drop x1.5 | 1.74 | 2.08 | 0.663 | 0.863 |
+| 135@4.5 | foot x0.8 | 1.73 | 1.76 | 0.771 | 0.694 |
+| 135@4.5 | foot x1.2 | 0.95 | 1.81 | 0.771 | 1.033 |
+| 135@6 | drop x0.5 | 0.97 | 1.36 | 0.878 | 0.909 |
+| 135@6 | drop x1 | 1.39 | 1.75 | 0.770 | 0.909 |
+| 135@6 | drop x1.5 | 1.71 | 2.05 | 0.662 | 0.908 |
+| 135@6 | foot x0.8 | 1.73 | 1.73 | 0.770 | 0.731 |
+| 135@6 | foot x1.2 | 0.85 | 1.78 | 0.770 | 1.087 |
+
+**Part 4, recording 2's 79 deg cut:** cut objects [1], started at [13.983] s, active 13.983 to 17.317 s; triggered more than once: **no**. Frames with a lift or touchdown:
+
+| t, s | Stick x, y, R2 | Flick read at, s | Cut | Lifts | Touchdowns | Speed, m/s |
+|---|---|---|---|---|---|---|
+| 13.825 | 0.993, -0.612, 1 | -9 | – | -1:overstretch | – | 2.798 |
+| 13.892 | 0.972, -0.647, 1 | -9 | – | – | 1 | 2.808 |
+| 13.983 | 0.001, -1.0, 1 | 13.992 | #1 brake 78.9 planted | – | – | 2.823 |
+| 14.142 | -0.887, -0.769, 1 | 14.017 | #1 brake 78.9 planted | – | -1 | 2.823 |
+| 14.15 | -0.887, -0.769, 1 | 14.017 | #1 brake 78.9 planted | 1:overstretch | – | 2.823 |
+| 14.492 | -1.0, -0.142, 1 | 14.017 | #1 brake 78.9 planted | – | 1 | 2.823 |
+| 14.5 | -1.0, -0.138, 1 | 14.017 | #1 brake 78.9 planted | -1:overstretch | – | 2.823 |
+| 14.842 | -1.0, -0.019, 1 | 14.017 | #1 brake 78.9 planted | – | -1 | 2.823 |
+| 14.85 | -1.0, -0.019, 1 | 14.017 | #1 brake 78.9 planted | 1:overstretch | – | 2.823 |
+| 15.192 | 0.059, 0.013, 0 | 14.017 | #1 brake 78.9 planted | – | 1 | 2.823 |
+| 15.2 | 0.059, 0.013, 0 | 14.017 | #1 brake 78.9 planted | -1:overstretch | – | 2.823 |
+| 15.542 | 0.011, 0.013, 0 | 14.017 | #1 brake 78.9 planted | – | -1 | 2.823 |
+| 15.55 | 0.011, 0.013, 0 | 14.017 | #1 brake 78.9 planted | 1:overstretch | – | 2.823 |
+| 15.892 | 0.012, 0.011, 0 | 14.017 | #1 brake 78.9 planted | – | 1 | 2.823 |
+| 15.9 | 0.012, 0.011, 0 | 14.017 | #1 brake 78.9 planted | -1:overstretch | – | 2.823 |
+| 16.242 | 0.012, 0.012, 0 | 14.017 | #1 pen 78.9 planted | – | -1 | 2.629 |
+| 16.25 | 0.012, 0.012, 0 | 14.017 | #1 pen 78.9 planted | 1:overstretch | – | 2.596 |
+| 16.583 | 0.014, 0.013, 0 | 14.017 | #1 plant 78.9 planted | – | 1 | 1.436 |
+| 16.592 | 0.014, 0.013, 0 | 14.017 | #1 plant 78.9 planted | -1:overstretch | – | 1.395 |
+| 16.833 | 0.013, 0.012, 0 | 14.017 | #1 plant 78.9 planted | 1:clock | – | 0.26 |
+| 16.9 | 0.012, 0.012, 0 | 14.017 | #1 plant 78.9 planted | – | -1 | 0.543 |
+| 17.308 | 0.012, 0.013, 0 | 14.017 | #1 exit 78.9 planted | – | 1 | 0.785 |
+| 17.392 | 0.014, 0.012, 0 | 14.017 | – | -1:overstretch | – | 0.5 |
+| 17.417 | 0.014, 0.014, 0 | 14.017 | – | 1:past-lift-point | – | 0.41 |
+
+Filter check (a step of 1 mm in the centre of mass's height for one frame, standing still): {"raw": {"peak_vertical_bw": 2.46789, "min_vertical_bw": -1.93578, "peak_accel_m_s2": 28.8}, "20Hz": {"peak_vertical_bw": 1.11296, "min_vertical_bw": 0.75654, "peak_accel_m_s2": 2.3883}, "50Hz": {"peak_vertical_bw": 1.73874, "min_vertical_bw": -0.9235, "peak_accel_m_s2": 18.8695}}
