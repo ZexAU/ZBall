@@ -477,9 +477,13 @@
         possCount[off]++;
         gameT += knobs.bringUp; clock -= knobs.bringUp;       // bring it up [design]
         for (const p of on[0].concat(on[1])) box[p.id].min += knobs.bringUp / 60;
+        const before = score.slice(), onNow = [on[0].slice(), on[1].slice()];
         let r = possession(null);
         let guard = 0;
         while (typeof r === 'string' && r.startsWith('oreb:') && guard++ < 6) { const who = on[off].find(p => p.id === r.slice(5)); r = possession(who); }
+        // on-floor tracking: every player on the floor gets this possession's points for and against (plus-minus)
+        const dd = [score[0] - before[0], score[1] - before[1]];
+        for (let s2 = 0; s2 < 2; s2++) for (const p of onNow[s2]) { const b = box[p.id]; b.onPoss = (b.onPoss || 0) + 1; b.onFor = (b.onFor || 0) + dd[s2]; b.onAg = (b.onAg || 0) + dd[1 - s2]; }
         off = 1 - off;
         for (const p of on[0].concat(on[1])) p.energy = clamp(p.energy + 0.002, 0.2, 1);
         for (const T of teams) for (const p of T.players) if (!on[0].includes(p) && !on[1].includes(p)) p.energy = clamp(p.energy + 0.02, 0.2, 1);
