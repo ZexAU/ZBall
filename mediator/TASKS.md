@@ -291,7 +291,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M20: The headless sim gives each side its own build (no mirror by default)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one default, the regression and sim baselines, the M8 tool, a re-run list)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one default, the regression and sim baselines, the M8 tool, a re-run list)        For: the Agent project's second chat
 Why: CJ, 16 Dec: "they were constantly growing/shrinking ... when i lost the ball i would shrink to a default build"; `CLAUDE.md`: "each
 player keeps their own body and colour all game". M8 cause 1 (archive): the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45, 84ec2ae,
 PR 46) makes both sides attack with the home build in every headless rules game since 14 Dec, so the sim stats, rating prices, bot
