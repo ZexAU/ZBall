@@ -47,6 +47,9 @@ branch: two chats writing it on different branches would conflict). Finished tas
 4. Report failures plainly, the first time; correct mistakes in Results with the wrong text left visible.
 5. Write Results here on `main` (a small commit straight to this file), whatever branch the code is on.
 6. A finding that needs more work goes under Results as a proposed follow-up; the Mediator decides whether it becomes a task.
+7. **The Agent suggests, it does not decide.** Proposals (new tasks, rules, process, which reference to judge by) reach the
+   Mediator through these channels only: under a task's Results, or as a bullet in the proposals list of `docs/HANDOFF.md`
+   "Now" (each Agent chat edits only its own bullets). The Agent records only CJ's own answers in `docs/DECISIONS.md`.
 
 ## Task template (the Mediator copies it)
 
