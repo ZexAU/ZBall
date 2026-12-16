@@ -116,6 +116,7 @@ select option{background:#151b23}
   <div class="grp" id="modes"><span>Move</span></div>
   <div class="grp" id="acts"><span>Action</span></div>
   <div class="grp"><button class="btn on" id="demo">Demo reel</button><button class="btn" id="pause">Pause<kbd>P</kbd></button></div>
+  <div class="grp" id="stickGrp"><span>Stick</span><button class="btn" id="recBtn">Record</button><button class="btn" id="playBtn">Play…</button><input type="file" id="playFile" accept=".json,application/json" hidden><small id="stickStatus" style="max-width:220px;color:var(--dim)"></small></div>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -461,6 +462,7 @@ const LANE=9;
 const COURSE=[[-9,-4],[-1,-4],[3,0],[-3,0],[-3,4],[9,4],[1,4]];
 const REEL=[['idle',2.5],['walk',7],['jog',6],['cuts',10],['sprint',6],['def',4.5],['idle',4],['jog',5]];
 function readInput(dt){
+  const st=stickInput();if(st)return st;   // a pad that was touched, or a recorded stick script (below)
   if(CMD.demo)demoTick(dt);
   const m=CMD.mode;
   if(m==='idle')return{dir:V(),mode:'jog',def:false,cap:9};
@@ -490,6 +492,86 @@ function demoTick(dt){
     else if(m==='def')juke();}
 }
 const latSign=()=>0;
+
+// ---------- stick input: a controller, a recorded stick script (M2) ----------
+// Input only: this block decides the direction, mode and speed cap that readInput hands to step(); nothing below it moves.
+// The game's rules, copied: radial dead zone 0.15 then rescaled (src/input.js 48 to 50), R2 is button 7 held at 0.35 or more
+// (src/input.js 37 and 39), the stick is relative to the camera (src/player.js 63 to 64 and 70) and the target speed is the
+// stick's length times the stance's top speed, jog without R2 and sprint with it (src/player.js 66 and 91 to 92; tops from
+// src/stance.js 32 and 50). The tops here are the sandbox's own jog and sprint speeds (step(), the table in its 4th line).
+const STICK={dead:.15,trig:.35,src:'keys',was:false,rec:null,play:null,path:null,last:null,start:null,msg:''};
+const stickTop=r2=>r2?P.top:Math.min(4.2,P.top*.6);
+function padRead(){   // the first connected pad: raw left stick (game convention, up is +y), R2; null with none
+  const pads=navigator.getGamepads?navigator.getGamepads():[];
+  for(const g of pads){if(!g||!g.connected)continue;const b=g.buttons[7];
+    return{x:g.axes[0]||0,y:-(g.axes[1]||0),r2:!!b&&(b.value>=STICK.trig||(b.pressed&&b.value===undefined))}}
+  return null}
+function camYawNow(){   // the camera's yaw on the floor, in the game's convention: forward is (-sin yaw, -cos yaw)
+  const fx=controls.target.x-camera.position.x,fz=controls.target.z-camera.position.z;return Math.atan2(-fx,-fz)}
+function stickToInput(x,y,r2,cam){   // one row (raw stick, R2, camera yaw) to the sandbox's {dir, mode, def, cap}
+  const m=Math.hypot(x,y);let k=0;if(m>=STICK.dead)k=Math.min(1,(m-STICK.dead)/(1-STICK.dead))/m;
+  const sx=x*k,sy=y*k,mag=Math.hypot(sx,sy),mode=r2?'sprint':'jog';
+  if(mag===0)return{dir:V(),mode,def:false,cap:9};   // let go: the same as the Stand command
+  const fx=-Math.sin(cam),fz=-Math.cos(cam),rx=-fz,rz=fx;
+  const dir=V(rx*sx+fx*sy,0,rz*sx+fz*sy).normalize();
+  return{dir,mode,def:false,cap:mag*stickTop(r2)}}
+// the path: the state at the start of each step that took a row (after the last row the page may be in a fall, which no row
+// decides, so the state after it is not part of the path)
+const pathRow=()=>[C.pos.x,C.pos.y,C.pos.z,C.vel.x,C.vel.y,C.vel.z,C.yaw];
+function stickInput(){   // called once per 120 Hz step from readInput
+  if(STICK.play){const pl=STICK.play;
+    if(pl.i>=pl.sc.rows.length){stickEnd();return null}
+    pl.path.push(pathRow());
+    const[x,y,r2,cam]=pl.sc.rows[pl.i++];return stickToInput(x,y,!!r2,cam)}
+  const pad=padRead();if(!pad){STICK.was=false;if(STICK.rec)STICK.rec.path.push(pathRow()),STICK.rec.rows.push([0,0,0,camYawNow()]);return STICK.rec?stickToInput(0,0,false,camYawNow()):null}
+  const on=Math.hypot(pad.x,pad.y)>=STICK.dead||pad.r2;
+  if(on&&!STICK.was&&STICK.src!=='pad'){STICK.src='pad';setDemo(false);for(const b of document.querySelectorAll('[data-mode]'))b.classList.remove('on');stickUI()}
+  STICK.was=on;
+  if(STICK.src!=='pad'&&!STICK.rec)return null;
+  const cam=camYawNow();
+  if(STICK.rec){STICK.rec.path.push(pathRow());STICK.rec.rows.push([pad.x,pad.y,pad.r2?1:0,cam])}
+  return stickToInput(pad.x,pad.y,pad.r2,cam)}
+// The start every recording and playback begins from: the state as the page loaded (taken at the end of this script),
+// restored in place, then the feet re-placed for the current body (as a test start does).
+const KEEP={PH:['show','fall','mu','log','n','filter']};
+function deepCopy(o,seen=new Map()){
+  if(o===null||typeof o!=='object')return o;if(seen.has(o))return seen.get(o);
+  const c=Array.isArray(o)?[]:Object.create(Object.getPrototypeOf(o));seen.set(o,c);
+  for(const k of Object.keys(o))c[k]=deepCopy(o[k],seen);return c}
+function stateObjs(){return{C,feet,S,AS,PH,RG}}
+function snapState(){const o=stateObjs(),out={};for(const n in o)out[n]=deepCopy(o[n]);return out}
+function restoreState(sn){const o=stateObjs();
+  for(const n in o){const t=o[n],src=deepCopy(sn[n]),keep=KEEP[n]||[];
+    if(Array.isArray(t)){t.length=0;t.push(...src);continue}
+    for(const k of Object.keys(t))if(!keep.includes(k)&&!(k in src))delete t[k];
+    for(const k of Object.keys(src))if(!keep.includes(k))t[k]=src[k]}}
+function resetStart(){
+  if(TEST.on)TEST.on=false;setDemo(false);restoreState(STICK.start);perfT=0;
+  resetFeet();PH.init=false;PH.grace=perfT+.4;
+  for(const b of document.querySelectorAll('[data-mode]'))b.classList.remove('on')}
+const SETTINGS=()=>({P:{...P},LY:{...LY},mu:PH.mu,fall:PH.fall});
+function applySettings(st){if(!st)return;const body=st.P&&(st.P.H!==P.H||st.P.A!==P.A||st.P.W!==P.W);
+  if(st.P)Object.assign(P,st.P);if(st.LY)Object.assign(LY,st.LY);if(st.mu!=null)PH.mu=st.mu;if(st.fall!=null)PH.fall=st.fall;
+  if(body){dims();buildRig()}}
+function startRecord(){resetStart();STICK.src='pad';STICK.rec={rows:[],path:[],settings:SETTINGS()};STICK.msg='Recording: move with the pad, press Stop to save.';stickUI()}
+function stopRecord(save=true){const r=STICK.rec;if(!r)return null;STICK.rec=null;
+  const sc={format:'zball-stick',version:1,dt:1/120,cols:['x','y','r2','cam'],
+    note:'One row per 120 Hz step: raw left stick x and y (up is +y, before the dead zone), R2 held (1 or 0), camera yaw (rad).',
+    settings:r.settings,rows:r.rows};
+  STICK.last={script:sc,path:r.path,kind:'live'};STICK.msg=`Recorded ${r.rows.length} steps (${(r.rows.length/120).toFixed(1)} s).`;
+  if(save){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(sc)],{type:'application/json'}));
+    a.download='stick-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  stickUI();return sc}
+function startPlay(sc){
+  if(!sc||sc.format!=='zball-stick'||!Array.isArray(sc.rows)){STICK.msg='Not a stick script.';stickUI();return false}
+  if(STICK.rec)stopRecord(false);applySettings(sc.settings);resetStart();STICK.play={sc,i:0,path:[]};STICK.msg=`Playing ${sc.rows.length} steps…`;stickUI();return true}
+function stickEnd(){const pl=STICK.play;STICK.play=null;STICK.src='keys';STICK.last={script:pl.sc,path:pl.path,kind:'play'};
+  STICK.msg=`Played ${pl.sc.rows.length} steps.`;setMode('idle',true);stickUI()}
+function playNow(sc){   // headless: play a whole script at once, stepping as the page loop does; returns the path
+  if(!startPlay(sc))return null;let n=0;while(STICK.play&&n<1e7){RG.on?ragdollStep(PHYS_DT):step(PHYS_DT);n++}return STICK.last.path}
+function stickUI(){const el=document.getElementById('stickStatus');if(!el)return;
+  el.textContent=STICK.msg||(STICK.src==='pad'?'Pad driving (stick, R2 sprint). Press a Move key to go back.':'Touch the pad to drive.');
+  const r=document.getElementById('recBtn');if(r){r.textContent=STICK.rec?'Stop':'Record';r.classList.toggle('on',!!STICK.rec)}}
 
 // ---------- moves ----------
 const busy=()=>C.air||C.jump||C.move;
@@ -1397,7 +1479,7 @@ const setAll=v=>{for(const[k]of layerDefs){LY[k]=v;$('ly-'+k).checked=v}};
 $('allOn').onclick=()=>setAll(true);$('robot').onclick=()=>setAll(false);
 const modeDefs=[['idle','Stand','1'],['walk','Walk','2'],['jog','Jog','3'],['sprint','Sprint','4'],['def','Defense','5'],['cuts','Cuts','6']];
 $('modes').insertAdjacentHTML('beforeend',modeDefs.map(([m,n,k])=>`<button class="btn" data-mode="${m}">${n}<kbd>${k}</kbd></button>`).join(''));
-function setMode(m,fromDemo){CMD.mode=m;CMD.defT=0;if(m==='cuts')CMD.wi=0;if(!fromDemo)setDemo(false);
+function setMode(m,fromDemo){CMD.mode=m;CMD.defT=0;if(m==='cuts')CMD.wi=0;if(!fromDemo){setDemo(false);if(STICK.src==='pad'){STICK.src='keys';STICK.msg='';stickUI()}}
   for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m)}
 $('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)};
 const actDefs=[['Jump','Space',jump],['Spin','E',spin],['Juke','Q',juke],['Backflip','F',flip]];
@@ -1517,8 +1599,13 @@ function frame(now){
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
+STICK.start=snapState();
+$('recBtn').onclick=()=>STICK.rec?stopRecord():startRecord();
+$('playBtn').onclick=()=>$('playFile').click();
+$('playFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{startPlay(JSON.parse(await f.text()))}catch(err){STICK.msg='Could not read that file.';stickUI()}};
+stickUI();
 // test hook for headless checks (scripts step the sim directly)
-window.SB={C,feet,P,PH,TEST,LY,D:()=>D,step,startTest,setPause,drawJ,drawOverlay,renderer,scene,camera,controls,sun,markers,get perfT(){return perfT}};
+window.SB={STICK,startRecord,stopRecord,startPlay,playNow,resetStart,stickToInput,C,feet,P,PH,TEST,LY,D:()=>D,step,startTest,setPause,drawJ,drawOverlay,renderer,scene,camera,controls,sun,markers,get perfT(){return perfT}};
 requestAnimationFrame(frame);
 }
 </script>
