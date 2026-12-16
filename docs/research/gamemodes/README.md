@@ -12,3 +12,4 @@ work, and CJ's answers to the questions in these briefs are recorded where the M
 | Brief | What it covers | Date |
 |---|---|---|
 | [roguelike.md](roguelike.md) | Roguelike mode: how roguelikes balance upsides and downsides, 39 traits mapped to `src/tuning.js` sliders (boosts, pacts, court rules such as hoop size and gravity, evolutions), a run structure, risks and open questions for CJ | 16 Dec 2026 |
+| [seasons.md](seasons.md) | Seasons as a weekly timetable that grows into the career mode: real league shapes (NBA, NBL, EuroLeague, NCAA), how career games handle a season, a recommended 10-team, 18-game, 13-week season, the week's activity slots, simulating unplayed games, the data model for expansion, what the game needs first (5v5), questions for CJ | 16 Dec 2026 |
