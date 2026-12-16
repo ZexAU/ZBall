@@ -49,7 +49,7 @@ JS = r"""
     for(const e of SB.PH.log){if(e===seen)break;log.push({k,type:e.type,fatal:!!e.fatal})}if(SB.PH.log.length)seen=SB.PH.log[0];
     const c=C.cut;
     const J=SB.PH.J,kn=s=>{if(!J)return null;const a=J.hip[s].clone().sub(J.knee[s]),b=J.ank[s].clone().sub(J.knee[s]);return Math.PI-a.angleTo(b)};
-    out.push({k,aF:[SB.PH.aF.x,SB.PH.aF.y,SB.PH.aF.z],knee:SB.feet.map(f=>kn(f.s)),v:[C.vel.x,C.vel.z],yaw:C.yaw,py:C.ppos.y,cut:c?{deg:c.deg,script:!!c.script,pc:!!c.pc,ph:c.phase}:null,
+    out.push({k,aF:[SB.PH.aF.x,SB.PH.aF.y,SB.PH.aF.z],knee:SB.feet.map(f=>kn(f.s)),v:[C.vel.x,C.vel.z],yaw:C.yaw,py:C.ppos.y,cut:c?{deg:c.deg,script:!!c.script,pc:!!c.pc,ph:c.phase,fb:!!c.fellBack}:null,
       feet:SB.feet.map((f,i)=>({s:f.s,st:f.state,lift:pre[i]==='plant'&&f.state==='swing'?(f.why||'?'):null,land:pre[i]!=='plant'&&f.state==='plant'}))})}
   return{out,log}}"""
 
@@ -72,6 +72,10 @@ def analyse_cut(out, c, ctrl=None, asked=None):
     ent = math.hypot(*out[max(0, i0-1)]['v']); r['plan_approach'] = round(min(ent, 5.6 - .009*c['deg']), 3)
     lifts = [f['lift'] for o in out[i0:i1+1] for f in o['feet'] if f['lift']]
     r['catches'] = sum(1 for w in lifts if w in CATCH); r['lifts'] = {w: lifts.count(w) for w in sorted(set(lifts))}
+    r['brake_phase_s'] = round(sum(1 for o in out[i0:i1+1] if o['cut'] and o['cut']['ph'] == 'brake')/120, 4)
+    r['fallback'] = any(o['cut'] and o['cut'].get('fb') for o in out[i0:i1+1])
+    ie0 = next((i for i in range(i0, i1+1) if out[i]['cut'] and out[i]['cut']['ph'] == 'exit'), None)
+    r['to_exit_s'] = None if ie0 is None else round((ie0 - i0)/120, 4)
     # the plant: the first step in the cut whose phase is 'plant'; its plant foot is the foot that landed at that step or the latest
     # to have landed before it
     ip = next((i for i in range(i0, i1+1) if out[i]['cut'] and out[i]['cut']['ph'] == 'plant'), None)
@@ -129,6 +133,36 @@ def main():
                           'falls_in_cuts': sum(1 for e in r['log'] if e['fatal'] and inc(e['k'])), 'slips_in_cuts': sum(1 for e in r['log'] if e['type'] == 'slip' and inc(e['k'])),
                           'fatal': sorted((round(e['k']/120, 2), e['type']) for e in r['log'] if e['fatal']),
                           'log': {t: sum(1 for e in r['log'] if e['type'] == t) for t in sorted({e['type'] for e in r['log']})}}
+        if ONLY in (None, 'm18'):
+            # M18: recording 2's 79 deg cut, frame by frame; and a flick of 90 deg at 4.5 m/s let go 0.15 s later
+            r = run(json.load(open(os.path.join(root, 'recordings', 'stick-2026-12-16-stand-after-running.json'))))['out']
+            ci = [i for i, o in enumerate(r) if o['cut']]; i0 = ci[0]
+            seq = [i for i in ci if i < i0 + 300]; i1 = max(seq)
+            ib = [i for i in seq if r[i]['cut']['ph'] == 'brake']
+            sp = [math.hypot(*r[i]['v']) for i in range(len(r))]
+            flat = 0; run_ = 0
+            for i in ib[1:]:
+                run_ = run_ + 1 if abs(sp[i] - sp[i-1]) < 1e-9 else 0; flat = max(flat, run_)
+            ie = next((i for i in seq if r[i]['cut']['ph'] == 'exit'), None)
+            rel = round(15.19*120); first_brake = next((i for i in range(rel, rel + 60) if sp[i] < sp[i-1] - 1e-9), None)
+            lifts = [f['lift'] for i in seq for f in r[i]['feet'] if f['lift']]
+            out['m18_recording'] = {'cut_start_s': round(i0/120, 3), 'brake_phase_s': round(len(ib)/120, 4), 'brake_speed_first_last': [round(sp[ib[0]], 3), round(sp[ib[-1]], 3)] if ib else None,
+                                    'longest_constant_speed_in_brake_s': round(flat/120, 4), 'exit_starts_after_s': None if ie is None else round((ie - i0)/120, 4),
+                                    'cut_over_after_s': round((i1 + 1 - i0)/120, 4), 'stick_release_s': 15.19, 'speed_at_release': round(sp[rel], 3),
+                                    'first_speed_drop_after_release_ms': None if first_brake is None else round((first_brake - rel + 1)*1000/120, 1),
+                                    'cut_phase_at_release': r[rel]['cut']['ph'] if r[rel]['cut'] else None,
+                                    'overstretch_lifts_in_cut': lifts.count('overstretch'), 'lifts_in_cut': {w: lifts.count(w) for w in sorted(set(lifts))}}
+            m = 0.15 + 0.85*4.5/TOP; a = math.radians(90)
+            rows = [[0.0, round(m, 6), 1, 0.0]]*360 + [[round(m*math.sin(a), 6), round(m*math.cos(a), 6), 1, 0.0]]*18 + [[0.0, 0.0, 0, 0.0]]*360
+            rr = run(sc(rows)); r2 = rr['out']; sp2 = [math.hypot(*o['v']) for o in r2]
+            rel2 = 378; stop = next((i for i in range(rel2, len(r2)) if sp2[i] < 0.1), None)
+            plant = any(o['cut'] and o['cut']['ph'] in ('pen', 'plant') for o in r2[rel2:])
+            v0 = sp2[rel2 - 1]; amax = min(1.7*v0, 5.6 - .25*(v0 - 4.5))
+            avg = None if stop is None else (v0 - sp2[stop])/((stop - rel2 + 1)/120)
+            out['m18_release'] = {'speed_at_release': round(v0, 3), 'cut_after_release': any(o['cut'] for o in r2[rel2+1:]), 'plant_after_release': plant,
+                                  'stop_s': None if stop is None else round((stop - rel2 + 1)/120, 4), 'avg_braking': None if avg is None else round(avg, 3),
+                                  'max_braking_brief9': round(amax, 3), 'k': None if avg is None else round(avg/amax, 3),
+                                  'falls': sum(1 for e in rr['log'] if e['fatal']), 'slips': sum(1 for e in rr['log'] if e['type'] == 'slip')}
         if ONLY in (None, 'sweep'):
             sw = {}
             for v in (3, 4.5, 6):

@@ -1009,12 +1009,43 @@ function sharpTarget(ft){const c=C.cut,Lo=leftV(Math.atan2(c.old.x,c.old.z));
   const{p}=sharpPredict(c,c.tP2),y1=c.yaw0+c.total;   // step out: out toward the new direction, just behind the centre of mass
   p.addScaledVector(c.dir,-.03*D.H).addScaledVector(leftV(y1),ft.s*D.hipW);p.y=0;return{p,yaw:y1+ft.s*.12}
 }
+// M18: a planted cut takes over at the next touchdown of either foot, whatever the other foot is doing (an overstretch lift
+// of the other foot one frame later, or both feet down, no longer blocks it). The plant foot is always the outside foot:
+// if the foot that just landed is the outside one it is the braking step and the inside foot (lifted now if it is down)
+// swings to the penultimate step; if it is the inside foot it is the penultimate step itself, and the outside foot (lifted
+// now if it is down) swings straight to the plant.
+function pcutTakeover(c){
+  const f=feet.find(g=>g.state==='plant'&&(g.tdT||0)>=c.seen);if(!f)return false;
+  const o=feet.find(g=>g!==f);
+  // the inside foot can be the penultimate step only if one step can still brake him to the plan's entry speed; if not,
+  // it is one more braking step and the outside foot's touchdown (the next one) takes over
+  if(c.deg<170&&f.s===c.side&&Math.hypot(C.vel.x,C.vel.z)-c.vin>P.pcBrakeMax*G*c.tPen+.3){c.seen=perfT;return false}
+  if(c.deg>=170)c.side=o.s===f.s?c.side:o.s;   // near 180 either side works: turn toward the other foot, as before
+  const k=agiK();c.T0=perfT;c.t=0;c.yaw0=C.yaw;
+  const y1=Math.atan2(c.dir.x,c.dir.z),dw=wrap(y1-c.yaw0);
+  c.total=c.side*(dw*c.side>0?Math.abs(dw):TAU-Math.abs(dw));
+  const done=wrap(C.yaw-c.yawStart)*c.side;c.on=clamp(P.pcPelvis*c.deg*DEG-done,0,Math.abs(c.total));
+  c.aPen=c.aPenPlan;
+  if(f.s===-c.side){   // the outside foot landed: braking step now, the inside foot to the penultimate spot
+    c.out=f;c.ins=o;c.phase='pre';
+    c.tPre=clamp(o.state==='swing'?(1-o.t)*o.dur:.2,.14,.3);c.tOL=Math.min(.15,c.tPre-.03);
+    c.tP1=c.tPre+c.tPen-.05;c.tP2=c.tP1+c.tPlant+9;
+    if(o.state==='plant')lift(o,c.tPre,.03*D.H,false,'turn-script');
+    o.from.copy(o.ankle);o.fromYaw=o.yaw;o.fromPitch=o.pitch;o.t=0;o.dur=c.tPre;o.lift=.03*D.H;o.script='pen';o.runW=0;o.idle=false}
+  else{   // the inside foot landed: it is the penultimate step; the outside foot goes straight to the plant
+    c.ins=f;c.out=o;c.phase='pen';c.tPre=.001;c.tOL=0;c.outUp=true;c.direct=true;
+    // the penultimate foot is already down: it gets its whole planned step
+    c.tP1=c.tPre+c.tPen;c.tP2=c.tP1+c.tPlant+9;
+    if(o.state==='plant')lift(o,c.tP1,.02*D.H,false,'turn-script');
+    o.from.copy(o.ankle);o.fromYaw=o.yaw;o.fromPitch=o.pitch;o.t=0;o.dur=c.tP1;o.lift=.02*D.H;o.script='plant';o.runW=0;o.idle=false}
+  return true}
 function sharpTick(c,inp,s,dt){
   const ins=c.ins,out=c.out;
   if(c.phase==='brake'){
     if(inp.dir.lengthSq()>0)c.dir.copy(inp.dir).normalize();
     if(s<=c.vApp+.15||c.t>1.5)c.ready=true;
-    if(c.ready){
+    if(c.ready&&c.pc&&pcutTakeover(c))return;
+    if(c.ready&&!c.pc){
       // take over at a touchdown: the foot that just landed is the braking step (outside foot); the one in the air becomes
       // the penultimate step. Near 180° either side works, so the turn goes toward the foot in the air.
       for(const f of feet){const o=feet.find(g=>g!==f);
@@ -1029,9 +1060,9 @@ function sharpTick(c,inp,s,dt){
           // restart the inside foot's swing from where it is, aimed at the penultimate spot
           o.from.copy(o.ankle);o.fromYaw=o.yaw;o.fromPitch=o.pitch;o.t=0;o.dur=c.tPre;o.lift=.03*D.H;o.script='pen';o.runW=0;
           return}}
-      c.seen=perfT;
-      if(c.t>2.2)c.script=false;   // no clean takeover (should not happen while running): fall back to the plain cut
     }
+    if(c.ready){c.seen=perfT;
+      if(c.t>2.2){c.script=false;c.fellBack=true}}   // no clean takeover (should not happen while running): fall back to the plain cut
     return;
   }
   const tau=sharpTau();
@@ -1100,6 +1131,14 @@ function cutTick(inp,want,s,dt){
   c.t+=dt;
   if(c.phase==='exit'){c.w=Math.max(0,c.w-dt/(c.script?TURN.rise:.2));if(c.w<=0&&!c.script)C.cut=null;return want}   // the cut pose fades out over 0.2 s as he re-accelerates
   if(c.phase!=='brake')c.w=Math.min(1,(c.w||0)+dt/.15);
+  if(c.script&&c.pc&&c.phase==='brake'){
+    // M18: letting go of the stick in the braking phase is a stop: the cut ends and the plain braking carries on to standing
+    if(inp.dir.lengthSq()===0){C.cut=null;return want}
+    sharpTick(c,inp,s,dt);
+    // the braking phase brakes: down to the approach speed at the run's own braking, and below it at the plan's
+    // penultimate rate (at least the braking step's 1 m/s²), so it never holds speed while it waits for a foot
+    if(c.phase==='brake')return c.old.clone().multiplyScalar(s>c.vApp?c.vApp:Math.max(0,s-Math.max(TURN.aPre,c.aPenPlan||0)*dt));
+    return want}
   if(c.script){sharpTick(c,inp,s,dt);return c.phase==='brake'?c.old.clone().multiplyScalar(c.vApp):want}
   if(c.phase!=='plant'&&inp.dir.lengthSq()>0)c.dir.copy(inp.dir).normalize();   // free to re-aim until the plant
   if(c.phase==='brake'){if(s<=c.vApp+.15||c.t>1.5){c.phase=c.tPen>0?'pen':'plant';c.t=0}return c.old.clone().multiplyScalar(c.vApp)}
