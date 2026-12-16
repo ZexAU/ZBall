@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZBall Paper League</title>
+<meta name="claude:search" content="A basketball season simulator and research hub. Players appear as dots on a 2D half court with a live box score, and you can play seasons, inspect each player's ratings, tendencies, IQ and personality as they grow, and compare base rates. Dark charts and tables, like a sports analytics dashboard or a text-sim league manager.">
 <style>
   :root {
     color-scheme: dark;
@@ -348,7 +349,7 @@ function drawCourt() {
 }
 const W = { frames: null, i: 0, t: 0, playing: false, game: null, last: 0, teams: null };
 $('wPlay').onclick = () => {
-  const h = +$('wHome').value, a = +$('wAway').value; if (h === a) { alert('Pick two different teams.'); return; }
+  const h = +$('wHome').value, a = +$('wAway').value; if (h === a) { $('sClock').textContent = 'Pick two different teams.'; return; }
   // a watched game is an exhibition: it is played on copies, so nobody grows from it
   const H = JSON.parse(JSON.stringify(S.L.teams[h])), A = JSON.parse(JSON.stringify(S.L.teams[a]));
   const g = PL.playGame(H, A, { seed: Math.floor(Math.random() * 1e9), calib: S.C, record: true, size: 5, qmin: 5 });

@@ -10,7 +10,7 @@ records that the game's own headless sim has already saved.
 
 ## Open it
 
-Open `index.html` in a browser, from a clone of the repo or from the claude.ai copy. It has six tabs:
+Open `index.html` in a browser, from a clone of the repo, or the claude.ai copy (https://claude.ai/artifact/8DRKcS9ZPN7ZSsLqbJd1Et, private to CJ until he shares it). It has six tabs:
 
 - **Watch a game:** two teams play 20 minutes as dots on a half court, with a play-by-play and a box score that is
   counted from the event log as it plays.
