@@ -178,7 +178,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M5: Where the drawn body's weight really is, against its feet (sandbox, measure only)
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2 hours
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2 hours
 Why: CJ, 16 Dec, driving the sandbox with his pad: "he also falls back under his own weight, i raised it as an issue that his legs
 sit in front of the centre of gravity"; "he literally leans back and has to catch himself every few seconds. the legs lose their mind
 any time he's not in a direct straight line sprint or 180 brake". Mediator's measurement (requests list): the sandbox judges balance
@@ -212,7 +212,57 @@ Reading rule: deterministic (exact repeats). Stop condition: if the drawn joints
 under Results and stop; the Mediator writes the next task around it.
 Expected in CJ's game: nothing changes. CJ gets a short answer: whether the legs really are ahead of the body's weight, by how much,
 in which moves, and how often a "catch" step happens.
-Results (Agent): -
+Results (Agent, 16 Dec 2026):
+- **Files and commits.** `Animation` 7e16254: `tools/anim-sandbox/harness/balance.py` (new, the tool),
+  `tools/anim-sandbox/recordings/stick-2026-12-16-circle.json` (CJ's recording, copied unchanged from `mediator/evidence/`),
+  `tools/anim-sandbox/index.html` (the hook below). `main`: PR 310, squash-merged as ea6c4ca: `docs/movement-animation.md`
+  (+180: "The sandbox's drawn balance, M5"). Then `main` merged into `Animation` as 6a04889 (see the merge note below). This
+  Results commit: `mediator/TASKS.md`.
+- **Pass 5 (the page's code).** `git diff -U0 1831769 7e16254 -- tools/anim-sandbox/index.html`: 9 changed lines, all one hook,
+  a reason label on each foot lift so the tool can read why a foot left the floor: `lift()` (699) takes a fifth argument `why`
+  and stores it as `ft.why`; its eight calls pass a fixed string: 719 `clock`, 722 `past-lift-point`, 727 `overstretch`, 732
+  `missed-step`, 739 `idle`, 958 and 967 `turn-script`, 971 `turn-handback`. Nothing reads `ft.why` inside the page. Every
+  other value the tool reads was already exposed on `window.SB` (`PH.J`, `feet`, `C`, `D()`, `PH.log`, `step`, `startPlay`,
+  `startTest`). The sandbox's nine tests (`harness/run.py ... tests Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`)
+  before (1831769 copy) and after: **byte-identical** JSON (md5 87976851bdb8740efe90b2b0fd5dd76d both, and equal to M2's baseline).
+- **Pass 1 (table and judge).** Segment table: de Leva P. (1996), "Adjustments to Zatsiorsky-Seluyanov's segment inertia
+  parameters", J Biomech 29(9):1223-1230, Table 4, males (values and joint mapping in the report and in `balance.py`; the table
+  read from the paper's PDF; the masses add to exactly 1.0000). One source disagreement found: a secondary page lists the shank
+  centre at 43.95%, the paper's table 44.59%; 44.59 is used. Judge: after 0.5 s of standing from the reset start, both feet
+  down, the centre is **inside the support by 6.78 cm** (and 8.77 cm behind the feet's midpoint, about over the ankles). Moving
+  the drawn pelvis and everything above it (head, trunk points, hips, arms) back 0.10 m with knees, ankles and feet kept:
+  by hand, the share of mass that moves is head 0.0694 + trunk 0.4346 + arms 2 x (0.0271 + 0.0162 + 0.0061) = 0.6028, plus the
+  thighs, whose centres sit 40.95% from the hip, so they move 59.05% of the shift: 2 x 0.1416 x 0.5905 = 0.16723; total
+  0.77003, expected shift 7.7003 cm. Measured 7.700296 cm; **difference 0.0 mm**.
+- **Pass 2 and 3 (repeats, command).** From the repo root on `Animation` (Playwright and `node_modules/three` needed):
+  `python3 tools/anim-sandbox/harness/balance.py tools/anim-sandbox/index.html tools/anim-sandbox/recordings/stick-2026-12-16-circle.json --tests --out out.json`
+  (leave out `--tests` for the recording alone). Runs: 3 full runs (recording and nine tests) give the same file, md5
+  af350f104cdf0232edf581898f7a5505 (two on 7e16254, one on 6a04889); the recording alone: cd42c039d88faff1978e117aca93373b. The
+  three.js here is `node_modules/three` 0.170 standing in for the page's 0.160 (the harness serves it in place of the CDN, as
+  `run.py` always has); a re-run with another three.js version may differ in the last digits.
+- **Pass 3 and 4 (the numbers):** all tables, per phase, for the recording and the nine tests, are in the report section, with
+  the reference side by side. The phases are read from the motion by fixed rules (in the report and `label()`); the tool's
+  phases do not fit every test (the Sprint shuttle's slowing before each turn is labelled stop, the Defense shuffle start).
+  Phases a run does not contain are listed as missing under its table (for example no circle in Walk).
+- **Findings in short.** (1) The drawn centre is always within 1 cm of the movement root in CJ's recording (medians -0.7 to
+  +0.5 cm; up to 3.1 cm in the Defense test): the pelvis is placed each step so that the drawn centre lands on `C.pos`
+  (`comOff`, 1203). The Mediator's reading that balance is judged at the root is right in effect; `physCheck` does compute
+  from the drawn joints (1290), but its standing check only runs below 1 m/s with both feet down (1313) and its step check only
+  looks sideways (1307 to 1309). (2) Stop: matches the reference (behind the rear heel 85% against over 90%; 29 cm behind it
+  against 30 cm). (3) Start: far too upright (trunk median 0.22 rad against 0.72 to 0.86). (4) 180: the trunk leans back 19% of
+  the time (p10 -0.18 rad) and the centre is mostly over or ahead of the feet while braking, where the reference has it behind.
+  (5) Turning that is not a 180: 23 of the 48 moving foot lifts in CJ's 16 s are catch steps (15 overstretch, 8 past the lift
+  point), 3.4 a second while circling; 16 of the 27 joint-limit hits are in cuts.
+- **Not done or not measured:** sideways lean in curves; the extrapolated centre (what balance needs when moving); distances
+  at touchdown only. No change to the sandbox's movement, feet or pose.
+- **Merge note (`Animation`, not M5's code):** merging `main` (with M3) into `Animation` gave conflicts in `tools/baseline.txt`
+  and `src/bugroots.js`. My first resolution took `main`'s baseline whole, which holds Arcade positions, and the regression
+  failed on 40 lines; corrected the same turn: `Animation`'s baseline with only M3's new settings (`heightMin`, `heightMax`,
+  `ceilScale*`) added to its settings line, and the bug roots regenerated (`node tools/gen-bugroots.js`, 345 bindings).
+  `node tools/regression.js` on 6a04889: browser and headless sim "same as baseline". (Needed `CHROMIUM_PATH` set to
+  `/opt/pw-browsers/chromium_headless_shell-1243/...`: Playwright's own browser was missing in this workspace.)
+- **What CJ should expect:** nothing changes in the game or the sandbox. The short answer for him is the report's last
+  paragraph (for the Mediator to pass on after its check).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
