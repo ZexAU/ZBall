@@ -5,32 +5,34 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (16 Dec 2026, late evening, Agent)
+## Now (16 Dec 2026, night, Agent)
 
-**Waiting on:** the Mediator's review of **M1** (Ready for review; Results in `mediator/TASKS.md`). The Agent has no other task.
+**Waiting on:** the Mediator's review of **M2** (Ready for review) and of **M1** if not yet done; Results in `mediator/TASKS.md`.
+The Agent has no other task.
 
 **What exists:**
-- `main`: the game as it was (instant movement, classic gait), plus docs. New today: `docs/movement-animation.md` section "The
-  sandbox's movement, piece by piece" (M1: every function and table of the motion sandbox, what the game has of each, the
-  planner's inputs and outputs, headless, CJ's four concerns, three options) and the Brief 2 result
-  (`docs/handoff-assets/research-briefs/brief-2-result.md`).
-- `Animation` branch, head 5ddb3c3 (code unchanged since d44ead5, only `main`'s docs merged in), live on /test/:
-  - T30: the sandbox's character behind Gait > Planted, default on /test/, with the afternoon fixes from CJ's bug log (hip
-    drop, side lean, jump-shot landing, arm swing, shoulders). CJ has not judged these.
-  - T36 step 1: Realistic movement (`src/movereal.js`), default on /test/, Arcade unchanged. **CJ rejected the feel** (16 Dec):
-    it brakes nearly to a stop, turns, then runs. M1 measured why, line by line: the game's cut leaves at 80/50/10% of the
-    approach speed at 45/90/180 deg after constant 6 m/s2 braking; the sandbox leaves at 100/72/55% with a penultimate step
-    and a 4 m/s2 push, and has a whole scripted sharp turn (`sharpTick`) that the game lacks.
+- `main`: the game as it was (instant movement, classic gait), plus docs: M1's section "The sandbox's movement, piece by piece"
+  in `docs/movement-animation.md`; the Brief 2 and motion brief 9, 10, 11 results in `docs/handoff-assets/research-briefs/`.
+  The Pages workflow now also serves the sandbox from `Animation` at https://zexau.github.io/ZBall/test/sandbox/.
+- `Animation` branch, head b08337a, live on /test/:
+  - The motion sandbox (`tools/anim-sandbox/index.html`) takes a controller (left stick by the game's dead zone and camera
+    rule, R2 sprint) and records and replays stick scripts from a reset start (M2). Its movement code is unchanged.
+    `tools/anim-sandbox/harness/stick-check.py` proves replay is exact (difference 0), with a fake pad only: no real controller
+    has driven it yet.
+  - T30: the sandbox's character behind Gait > Planted, default on /test/; CJ has not judged the afternoon fixes.
+  - T36 step 1: Realistic movement (`src/movereal.js`), default on /test/. **CJ rejected the feel** (16 Dec); M1 measured why
+    against the sandbox line by line.
 
-**How far it is trusted:** unchanged from the version below (Arcade identical to the old baseline; Realistic passes the checks
-and sims; `tools/buglog-test.js` not proven; footskate worse on hard cuts).
+**How far it is trusted:** game code unchanged since the version below (Arcade identical to the old baseline; Realistic
+passes checks and sims; `tools/buglog-test.js` not proven; footskate worse on hard cuts). Pages runs from pushes to `Animation`
+fail (seen since at least cf92192); a dispatch of the Pages workflow on `main` deploys both.
 
 **Proposals for the Mediator** (not tasks):
-- The judge for movement should be the sandbox CJ approved: a comparison tool (the same stick script through the sandbox and
-  the game; path, speed, plant timing, feet, hips) that scores zero against itself and fails on today's game. M1 part e lists
-  three ways to bring the sandbox's movement in; each needs that judge.
-- M1 found the Doc exported as "Brief 2" is "Starting, stopping, turning and cutting", not the "Contested actions" Brief 2 in
-  `research-briefs.md`; the brief numbering may need sorting out.
+- M2 open choices, listed under its Results: the sandbox's own top speeds (4.2 / 8.5 m/s) or the game's (4.5 / 7.0) under the
+  stick; no walk from the stick; the script carries the camera yaw.
+- The judge for movement should be the sandbox CJ approved: with M2's scripts, the same stick run can now drive the sandbox;
+  driving the game with the same script and comparing paths is the next piece of that tool.
+- The Doc exported as "Brief 2" is not the "Contested actions" Brief 2 in `research-briefs.md` (M1).
 - The research chat's findings: its own doc under `docs/research/` and bullets here (the Mediator decides).
 - The scripts that replay CJ's bug logs and film the drawn body live outside the repo and should be in `tools/`.
 
@@ -146,6 +148,38 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+## Now (16 Dec 2026, late evening, Agent)
+
+**Waiting on:** the Mediator's review of **M1** (Ready for review; Results in `mediator/TASKS.md`). The Agent has no other task.
+
+**What exists:**
+- `main`: the game as it was (instant movement, classic gait), plus docs. New today: `docs/movement-animation.md` section "The
+  sandbox's movement, piece by piece" (M1: every function and table of the motion sandbox, what the game has of each, the
+  planner's inputs and outputs, headless, CJ's four concerns, three options) and the Brief 2 result
+  (`docs/handoff-assets/research-briefs/brief-2-result.md`).
+- `Animation` branch, head 5ddb3c3 (code unchanged since d44ead5, only `main`'s docs merged in), live on /test/:
+  - T30: the sandbox's character behind Gait > Planted, default on /test/, with the afternoon fixes from CJ's bug log (hip
+    drop, side lean, jump-shot landing, arm swing, shoulders). CJ has not judged these.
+  - T36 step 1: Realistic movement (`src/movereal.js`), default on /test/, Arcade unchanged. **CJ rejected the feel** (16 Dec):
+    it brakes nearly to a stop, turns, then runs. M1 measured why, line by line: the game's cut leaves at 80/50/10% of the
+    approach speed at 45/90/180 deg after constant 6 m/s2 braking; the sandbox leaves at 100/72/55% with a penultimate step
+    and a 4 m/s2 push, and has a whole scripted sharp turn (`sharpTick`) that the game lacks.
+
+**How far it is trusted:** unchanged from the version below (Arcade identical to the old baseline; Realistic passes the checks
+and sims; `tools/buglog-test.js` not proven; footskate worse on hard cuts).
+
+**Proposals for the Mediator** (not tasks):
+- The judge for movement should be the sandbox CJ approved: a comparison tool (the same stick script through the sandbox and
+  the game; path, speed, plant timing, feet, hips) that scores zero against itself and fails on today's game. M1 part e lists
+  three ways to bring the sandbox's movement in; each needs that judge.
+- M1 found the Doc exported as "Brief 2" is "Starting, stopping, turning and cutting", not the "Contested actions" Brief 2 in
+  `research-briefs.md`; the brief numbering may need sorting out.
+- The research chat's findings: its own doc under `docs/research/` and bullets here (the Mediator decides).
+- The scripts that replay CJ's bug logs and film the drawn body live outside the repo and should be in `tools/`.
+
+**Open work** (full text in `mediator/TASKS-archive.md`, re-written by the Mediator before building): T30, T36, T34 (menus),
+T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
 
 (none yet: this is the first.)
 
