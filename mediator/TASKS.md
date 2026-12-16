@@ -201,7 +201,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M22: A planted foot never slides and a leg is never asked past its length (sandbox)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the lift decision against reach, then the sweep, the recordings and the gait numbers)        For: the main Agent chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the lift decision against reach, then the sweep, the recordings and the gait numbers)        For: the main Agent chat
 Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
 body parts, not faking them to match the movement"; and, keep: "straight line mimicking the sandbox functions perfectly as it did".
 M19 (archive): in the 21-case sweep and CJ's two recordings, 185 of 220 planted legs are asked to reach past their length (up to 1.98
@@ -231,7 +231,54 @@ Reading rule: deterministic. Stop condition: if line 2 cannot hold while line 1 
 show where: then the straight gait needs its own task and CJ's word.
 Expected in CJ's game: at /test/sandbox/, feet stay where they land and step again before a leg stretches; turns, cuts and circles no
 longer throw a leg out or slide a foot; straight running looks exactly as before.
-Results (Agent): -
+Results (Agent, 17 Dec 2026): **stopped at the stop condition** (the straight gait itself overstretches), plus a second blocker
+the Spec does not cover (the planned pelvis is above any leg's reach after cuts). Built and measured as far as that; details below.
+- Files and commit: `tools/anim-sandbox/index.html` (layer "Reach-aware feet", `LY.reach`, on in the sandbox per rule 13;
+  `reachGuard`, `reachLand`, `reachPred`, a touchdown wait; `P.reachLook` 2 frames, `P.reachLand` 0.97, `P.reachWait` 1.5 s) and
+  `tools/anim-sandbox/harness/plan-vs-body.py` (`--part 22`, `--off LAYER`), Animation 8758c36. No other files.
+- What the layer does: a planted foot whose drawn hip, predicted 2 frames on, would be past the leg's length (thigh + shin) steps off
+  now, keeping the touchdown the gait clock or turn script planned (lift reason `reach`); the turn script's braking step and inside
+  foot are lifted early the same way; the plant foot only after the drive starts (`tD`); a foot the script needs down is held. A
+  swinging foot's landing spot is pulled in toward the hip's place at touchdown (0.97 of the leg), and a foot does not touch down
+  while the hip is out of its reach (waits, at most 1.5 s).
+- Command: `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 22 --out p22.json` (twice:
+  md5 50f1a53d… both). Before = the same tool on a copy of the page before M22 (the before-m19 copy, = af82e6e plus M18 and M19's
+  read hook).
+- Line 1 (before -> after), sweep 21 cases: planted frames past the leg's length 1843 -> 1 (180@4.5, ratio 1.0004 at a
+  touchdown); worst ratio 1.97 -> 1.001; drawn ankle off its plant max 96.9 -> 1.15 cm. Recordings: arc 513 -> 2 (1.024, 2.9 cm),
+  stand-after-running 188 -> 0. Planted foot moving on the floor (heel spot or ball, whichever stays): 0.0 before and after. Not met
+  exactly (3 frames left, all at touchdowns), see the blocker below.
+- Line 2, straight 6 s runs (from 2 s): jog speed 2.86, cadence 2.553 -> 2.586 (+1.3%), step length 1.121 -> 1.109 (-1.1%); sprint
+  8.12, cadence 3.554 -> 3.546 (-0.2%), step length 2.284 -> 2.289 (+0.2%). Brief 1 (sandbox motion brief, running law) at those
+  speeds: within its 5 to 10% spread (the page uses the law). **But contact time changes**: jog 0.298 -> 0.266 s, sprint 0.134 ->
+  0.100 s; Brief 1's law Tc = 0.626·v^-0.775·√(L/0.93) gives 0.297 and 0.133 s, which the page before matched. Planted-leg overstretch
+  on the page before, straight: jog 21 frames (landing too far ahead while accelerating, up to 1.13), sprint 46 frames (every step's
+  last 30 to 40 ms, foot 0.5 to 0.7 m behind the hip, up to 1.105). **So at the Brief's contact times the straight gait itself asks the
+  leg past its length; holding line 1 shortens the sprint's contact 25% off the Brief.** That is the stop condition ("the straight
+  gait itself overstretches"): the straight gait needs its own task and CJ's word.
+- Blocker 2 (not in the Spec): after cuts of 60 deg and more the planned pelvis height is above any leg's reach for 0.4 to 0.8 s on the
+  page before: frames where even the lower hip is higher than a flat-footed ankle plus the leg: sweep 1154 frames, up to 70 cm
+  (180@4.5 and 180@6: pelvis to 1.77 m; the loaded plant's planned rise, `pcutLoadDrop`, rising at `P.pcRiseDec` 4 m/s2 until the
+  exit fade), arc recording 284 (26 cm). No foot placement can satisfy line 1 there: on the page before the planted leg is stretched
+  (M19's 97 cm); with the layer the feet stay in the air (frames with both feet up in the sweep 4106 -> 7468; in 90@3 both feet are up
+  0.65 s after the exit). Fixing it means changing the cut's vertical plan, which the Spec does not ask for (and "planted cuts keep
+  passing").
+- Line 3 (cut-check.py, layer on, before -> after): falls 2 -> 3, slips 2 -> 0, catches 6 -> 2 (the 6 were overstretch; the 2 are
+  missed-step, after the floating exit), braking phase max 0.483 -> 0.583 s, fallbacks 0 -> 0. Not met (falls 3: 180@4.5, 90@6, 180@6).
+- Line 4 (cut-check.py recordings): arc falls 2 -> 3, slips 2 -> 1; stand-after-running falls 4 -> 5, slips 2 -> 1. Not met. Circles
+  (curve-check.py with the layer on): not run.
+- Line 5 (push peaks): not run (stopped).
+- Line 6, layer off (`--off reach`) against the page before: nine tests md5 5d037730… both (= M18/M19); `cut-check.py` bddfd4c9… both;
+  `curve-check.py` 5cb86ead… both; `stick-check.py` identical except its live_vs_playback section, which differs between two runs of
+  the same page too (wall clock).
+- Line 7: files as listed. Game regression not run (no game file changed).
+- What CJ would see at /test/sandbox/ (layer on, rule 13; untick "Reach-aware feet" for today's feet): straight running with
+  shorter ground contact (sprint most), no stretched legs or sliding feet in running, and after sharp cuts both feet in the air for a
+  moment while the hips are planned too high.
+- Proposed follow-ups (for the Mediator): (a) the straight gait: contact times from Brief 1 against a drawn leg that cannot reach
+  them (heel rise at toe-off, `ft.alpha` max 0.7 rad, and the hip height are where the length comes from), CJ's word first; (b) the
+  planted cut's vertical plan: the pelvis rises above leg reach for 0.4 to 0.8 s after cuts of 60 deg and more (up to 70 cm at 180),
+  from `pcutLoadDrop`'s rise (`V2`, `pcRiseDec`) and the exit fade; (c) then M22's lines again.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
