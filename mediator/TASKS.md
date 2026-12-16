@@ -157,7 +157,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M1: What the sandbox's movement is, and what the game would need to run it
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main (docs only)        Size: 2 hours
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main (docs only)        Size: 2 hours
 Why: CJ, 16 Dec: "phase 2 is what i was hoping for all along. i wanted the sandbox to become the movement, or at least ensure our
 game can map the systems to match, rather than haphazardly approximating." And: "i feel our current system misses heavily, so the
 tasks miss heavily." Plan: movement, phase 0. Decisions Part B (movement plan; sandbox is the target).
@@ -199,7 +199,40 @@ drawing (the two are mixed in the same functions), say where under Results and s
 task to separate them in the sandbox first.
 Expected in CJ's game: nothing changes. CJ gets a short summary from the Mediator after its check: what the game already has,
 what it imitates, what is missing, and the options.
-Results (Agent): -
+Results (Agent, 16 Dec 2026):
+- **Files and commits.** PR 304, squash-merged to `main` as f0794d2: `docs/handoff-assets/research-briefs/brief-2-result.md`
+  (new, 320 lines), `docs/handoff-assets/research-briefs/research-briefs.md` (+12: a "Files in this folder" list),
+  `docs/movement-animation.md` (+201: new section "The sandbox's movement, piece by piece", parts a to e). This Results commit
+  touches `mediator/TASKS.md` only. `main` merged into `Animation` afterwards (5ddb3c3; `git diff --stat 51b7f3a 5ddb3c3 -- src
+  tools` is empty, so every game line in the section holds on both heads). PR 304's `git diff --stat`: those three files only.
+- **Pass 1 (brief file).** Exported from the Claude Doc (https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, revision 12) as
+  markdown and copied unedited: `cmp` against the export gives no difference (36,339 bytes). The export keeps the doc's date
+  chip and mention chip as text ("Dec 15, 2026 @CJ"). **Note for the Mediator:** this Doc is titled "Brief 2: Starting,
+  stopping, turning and cutting", which is not the "Brief 2: Contested actions" in `research-briefs.md`; the folder list says so.
+- **Pass 2 (inventory).** Sandbox read: `tools/anim-sandbox/index.html` on `Animation` 51b7f3a (identical to `cmp`). Counts:
+  `grep -oE "function[ *][A-Za-z0-9_]+" | wc -l` = 77 (includes `loft`, 301, declared inside `makeBody`; my earlier note of 75 was
+  wrong); `grep -cE "^const [A-Za-z0-9_]+ *= *[\{\[]"` = 34. Table rows: 77 `function` + 34 `const` = 111, zero missing (generated
+  from the grep, then each name given a group and status by hand). Not counted: 12 indented `const` arrays and objects inside
+  functions (270, 296, 318, 341, 350, 367, 380, 1131, 1272, 1323 and two more), which are local values, not tables; say if they
+  should be rows.
+- **Pass 3 (game lines).** Every "in the game" or "imitated" row's file:line was printed from `origin/Animation` 51b7f3a with
+  `git show ...| sed -n Np` and checked to be the named function or statement (anim.js 77, 164, 174, 193, 201, 205, 207, 215, 240,
+  242, 270, 353, 355, 395, 443, 450, 637, 649, 966; player.js 58, 61, 70, 97, 114, 116, 123, 147, 184; movereal.js 16, 32, 85;
+  stance.js 32, 50, 197, 204; tuning.js 59, 61; ratings.js 51; input.js 81; control.js 12; loop.js 114; pivot.js 34, 44;
+  sbody.js 13; skeleton.js 68; sim/context.js 32). Sandbox line numbers in parts b to d were re-printed the same way and 11 were
+  corrected before the commit.
+- **Findings in short.** Movement and foot planning: 11 rows in the game (the foot planner, drawn only), 17 imitated, 15
+  missing [correction, same day: counted from the table these are 9 in the game, 12 imitated, 13 missing, 34 rows] (the whole sharp turn: `sharpTick`, `sharpAcc`, `sharpYaw`, `sharpDrop`, `sharpPredict`, `sharpTarget`, `TURN`; the jump
+  dip and push; spin, juke, flip; `neutralComY`). The stop condition did not apply: planning and pose share `step` (952 to 1027
+  planning, 1029 to 1126 pose) but are separable by line; the sharp turn depends on foot touchdowns, so the foot planner is part
+  of the movement. Of CJ's four concerns: braced stop missing, small shifts missing, start push-off partly there, 90 deg cut legs
+  present. A controller plugs in at `readInput` (463).
+- **Options (part e, proposal only):** 1 the planner owns the position (large), 2 the planner runs beside the game and steers the
+  capsule (medium), 3 rewrite its rules into `movereal.js` and `anim.js` judged by a side-by-side comparison (medium). No
+  recommendation made; that is for the Mediator and CJ.
+- **Not done or not checked:** docs only, so no sims or checks run (none needed). The descriptions of what each sandbox function
+  does come from reading the code, not from running it. Statuses "imitated" are my judgement of likeness; the "how it differs"
+  text is what the Mediator should check. Nothing for CJ to see in the game: nothing in the game changed.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
