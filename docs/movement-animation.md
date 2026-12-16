@@ -814,3 +814,204 @@ the shooting hand (the reference is mirrored for a left-hander).
 - Dunks: either hand, by the side of approach; two-handed dunks later.
 - Catch-and-shoot: the ball comes into the shooting hand's pocket (the gather above), with no dribble.
 - Each needs a capture of that hand and a `LOCK` row in `shot-live.js`; until then `finishing.js` keeps `stance.hand` for layups and dunks.
+
+## The sandbox's movement, piece by piece (M1, 16 Dec 2026)
+
+Read from `tools/anim-sandbox/index.html` on `Animation` at 51b7f3a (1,526 lines; 77 `function` declarations and 34
+`const NAME = {` / `const NAME = [` tables), against the game on the same commit. Line numbers are the sandbox file's unless
+a game file is named. Measure and write only: nothing in the game, the sandbox or the tools changed.
+
+### a. Inventory
+
+Groups: **movement planning** decides where the body's centre goes, how fast, and which way it faces; **foot planning**
+decides where and when the feet step; **body pose**, **drawing only**, **test harness** and **UI** are the rest. Status (for
+the first two groups): **in the game** (same logic), **imitated** (the game does something to look like it; how it differs),
+**missing**.
+
+| Line | Kind | Name | Group | What it does | Status in the game (`Animation` 51b7f3a) |
+|---|---|---|---|---|---|
+| 142 | const | `P` | movement planning | Settings: height, wingspan, mass, top sprint 8.5 m/s, vertical, agility 25-99, turn preparation, spring response, time scale | imitated: the game's builds and ratings (`src/ratings.js:51` quickness from `accel`, `src/stance.js:50` sprint top `P.sprintSpeed` 7.0); different scales (sandbox top is peak speed, game sprintSpeed is a 3/4-court average; agility vs quickness) |
+| 143 | const | `LY` | UI | Layer switches (spring, body, plant, stride, antic) | - |
+| 144 | const | `DBG` | drawing only | Debug view switches | - |
+| 163 | function | `dims` | body pose | Body dimensions from height and wingspan | in the game: `src/sbody.js:13` sbDims (T30 port) |
+| 238 | const | `BONES` | drawing only | Bone list of the skinned body | - |
+| 244 | function | `bQ` | drawing only | Bone orientation helper | - |
+| 248 | function | `boneFrames` | drawing only | Bone frames from joints | - |
+| 262 | function | `applyFrames` | drawing only | Apply bone frames to the mesh | - |
+| 269 | function | `bindJ` | drawing only | Bind pose | - |
+| 285 | const | `STYLES` | drawing only | Body mesh styles | - |
+| 292 | const | `DETAIL` | drawing only | Mesh detail levels | - |
+| 294 | function | `makeBody` | drawing only | Builds the skinned mesh | - |
+| 301 | function | `loft` | drawing only | Mesh lofting (inside makeBody) | - |
+| 410 | function | `buildRig` | drawing only | Builds the rig | - |
+| 419 | function | `place` | drawing only | Places a limb mesh | - |
+| 425 | function | `ik` | body pose | Two-bone IK | - |
+| 437 | const | `feet` | foot planning | The two feet (state, plant spot, yaw, swing) | in the game: `src/anim.js`:207 (`S.pf`), animation only: the game's body is the physics capsule |
+| 438 | const | `C` | movement planning | Character state: COM position and velocity, facing, gait phase, jump, landing, cut, move | imitated: the game splits it: body state `pl` (`src/player.js`:58, capsule velocity and facing) and the pose state per player in `src/anim.js` (`ANIM[who]`, phase and feet); cut state `pl.rp` (`src/movereal.js`:32) |
+| 440 | const | `S` | body pose | Pose springs (pelvis height, trunk, head) | in the game: `src/anim.js` `S.pg*` springs (e.g. `src/anim.js`:637) |
+| 442 | const | `AS` | body pose | Arm springs | in the game: `src/anim.js`:355 (`S.pgAS`) |
+| 443 | function | `resetFeet` | foot planning | Puts both feet planted under the body | in the game: `src/anim.js`:207 (`S.pf` set up from `home`) |
+| 448 | const | `markers` | drawing only | Footprint meshes | - |
+| 451 | function | `mark` | drawing only | Footprint markers (touches meshes) | - |
+| 459 | const | `CMD` | test harness | Command state: mode, demo reel, shuttle goal, course index | - |
+| 461 | const | `COURSE` | test harness | Cut course waypoints | - |
+| 462 | const | `REEL` | test harness | Demo reel playlist | - |
+| 463 | function | `readInput` | movement planning | The input: a unit direction, a mode (walk, jog, sprint, def) and a speed cap, from the command buttons, the shuttle and the course (no stick) | imitated: the game reads the pad (`src/input.js:81` frameInput, set at `src/control.js:12`); the wish direction from the stick is built at `src/player.js`:70; top speed per stance at `src/stance.js:32` and `:50`. The game's stick is analog with R2 for sprint; the sandbox has no analog magnitude |
+| 481 | function | `demoTick` | test harness | Demo reel: changes mode and fires moves at random (Math.random) | - |
+| 496 | function | `jump` | movement planning | Jump command | imitated: `src/player.js`:123 (the game's jump takes off at once at P.jumpSpeed) |
+| 497 | function | `flip` | movement planning | Backflip command | missing |
+| 503 | function | `startJump` | movement planning | Plans the dip and push-off before take-off | missing: the game takes off on the press (`src/player.js`:123), no planned dip |
+| 513 | function | `startLanding` | movement planning | Plans the landing absorption (knee bend, COM path) | imitated: `src/anim.js`:450 landDip, a pose-only dip; it does not move the body |
+| 520 | function | `landPlanY` | movement planning | COM height through the landing | imitated: `src/anim.js`:450 (pose only) |
+| 524 | function | `jumpPlanY` | movement planning | COM height through the dip and push-off | missing |
+| 528 | function | `launch` | movement planning | Take-off: velocity, feet to air state | imitated: `src/player.js`:123 |
+| 538 | function | `spin` | movement planning | Spin move around a planted foot | missing: the game's dribble moves (`src/stance.js:197` MOVES) have no spin |
+| 542 | function | `juke` | movement planning | Juke side-step (sideways push) | missing: closest is the hesitation, `src/stance.js:204`, which is a speed cut, not a side-step |
+| 553 | function | `gaitParams` | foot planning | Gait clock: walk or run, step frequency and duty from speed, hard-start steps | in the game: `src/anim.js`:174 animPGParams (animation only) |
+| 581 | function | `runLeg` | foot planning | Running thigh and knee angle curves | in the game: `src/anim.js`:193 animRunLeg |
+| 587 | function | `landTarget` | foot planning | Where a swinging foot lands: half a stance ahead, running leg angles, accelerating and capture-point braking spots | in the game: `src/anim.js`:242 `land` (T36 capped the braking spot at 0.2 H) |
+| 612 | function | `idleTarget` | foot planning | Standing: the home spot under each hip | in the game: `src/anim.js`:205 `home` |
+| 617 | function | `lift` | foot planning | Starts a foot's swing | in the game: `src/anim.js`:240 `liftF` |
+| 619 | function | `plantedAnkle` | foot planning | Ankle position of a planted foot rolling onto its ball | in the game: `src/anim.js`:215 (roll inside `out`) |
+| 622 | function | `updateFeet` | foot planning | The foot planner each step: lift on the clock, at full stretch, idle steps; swing and land; touchdowns | in the game: `src/anim.js`:201 animPGFeet, but as drawing only (it runs in the render frame, not the physics step, and moves no body) |
+| 707 | function | `armTarget` | body pose | Arm swing targets | in the game: `src/anim.js`:353 animPGArms |
+| 738 | const | `LIM` | body pose | Joint limit table | - |
+| 740 | const | `LNAME` | UI | Joint names for the log | - |
+| 741 | function | `soft` | body pose | Soft joint-limit curve | - |
+| 742 | function | `lim` | body pose | Clamps an angle-driven joint to its limit | - |
+| 745 | function | `jointHit` | test harness | Logs a joint-limit overshoot | - |
+| 746 | function | `legLimits` | test harness | Checks leg joints against limits | - |
+| 763 | function | `neutralComY` | movement planning | Height of the standing pose's centre of mass | missing: the game's root is the physics capsule (`src/player.js`:147), not a centre of mass |
+| 772 | function | `slipY` | body pose | Spring-mass running bounce of the pelvis | in the game: `src/anim.js`:164 animSlipY (pose only) |
+| 788 | const | `TUNE` | movement planning | Cut thresholds: 30 deg, 1.1 m/s, pivot rate | imitated: `src/tuning.js:59` realCutMin 40 deg, `:61` realPlantSpeed 2.0 m/s |
+| 795 | const | `TURN` | movement planning | Sharp-turn script values (side-on angle, braking, penultimate step, plant push, drive) | missing |
+| 818 | function | `sharpYaw` | movement planning | Facing through a sharp turn (side-on, held, turned by the drive) | missing |
+| 822 | function | `sharpDrop` | movement planning | Pelvis drop through a sharp turn | missing |
+| 828 | function | `sharpAcc` | movement planning | COM acceleration through a sharp turn (braking step, penultimate step, plant push toward vOut) | missing |
+| 836 | function | `sharpPredict` | movement planning | Predicts the COM along the sharp-turn plan | missing |
+| 840 | function | `sharpTarget` | foot planning | Landing spots for the sharp turn's scripted steps | missing |
+| 850 | function | `sharpTick` | movement planning | Runs the sharp turn (135 deg+ at 2.5 m/s+): takes over at a touchdown, scripts the steps, hands back to the gait | missing |
+| 895 | function | `cutTick` | movement planning | Direction changes over 30 deg: brake to approach speed 5.6 - 0.009 x angle, penultimate step (60 deg+), plant 0.10 + 0.0023 x angle s, exit 100% / 72% / 55% at 45 / 90 / 180 deg; free to re-aim until the plant | imitated: `src/movereal.js`:32 realStep (different: braking at realDecel to a fixed entry, plant times from a table, exits 80% / 50% / 10%, no penultimate step, no re-sync to the planted foot) |
+| 933 | function | `locomote` | movement planning | Speeding up first-order (tau 1.15 s), braking ramp (brakeRate up to 4.5 m/s2, 0.85x to 1.3x), sideways grip falling 0.9 g to 0.4 g with speed, 0.85 g friction circle, 4 m/s2 push in a cut | imitated: `src/player.js`:97 to :114 (rate from `src/stance.js`; speeding up at accel 38 m/s2) plus `src/movereal.js`:85 realLimit (braking at 6 m/s2, constant grip 10 m/s2) |
+| 952 | function | `step` | movement planning | The 120 Hz tick: reads input, moves, cuts, facing, jump/land/air, gait clock, then the pose targets and the joints | imitated: split in the game between `src/player.js`:61 stepPlayer (movement, in the physics step) and `src/anim.js`:395 animStep (pose, in the render frame) |
+| 1128 | function | `computeJ` | body pose | Joint positions from the pose state | imitated: `src/skeleton.js:68` skelPose (the game's IK), drawn by `src/sbody.js` |
+| 1169 | function | `drawJ` | drawing only | Updates the mesh from joints | - |
+| 1173 | function | `comOf` | body pose | Centre of mass of a pose | missing |
+| 1179 | function | `footPts` | test harness | Foot outline points (balance check) | - |
+| 1183 | function | `hull` | test harness | Convex hull of the support | - |
+| 1190 | function | `hullOut` | test harness | Distance outside the support | - |
+| 1195 | const | `PH` | test harness | Physics check state | - |
+| 1197 | function | `fail` | test harness | Records a failed check (writes the log in the page) | - |
+| 1205 | function | `physCheck` | test harness | Balance, slip, step and mid-air checks | - |
+| 1236 | function | `onLanded` | test harness | Landing checks | - |
+| 1244 | const | `ACTS` | UI | Action names | - |
+| 1245 | const | `TESTS` | test harness | Test definitions | - |
+| 1248 | const | `TEST` | test harness | Test state | - |
+| 1251 | function | `startTest` | test harness | Starts a test | - |
+| 1260 | function | `testTick` | test harness | Advances a test | - |
+| 1269 | function | `endTest` | test harness | Ends a test | - |
+| 1277 | const | `TYPE` | test harness | Failure type names | - |
+| 1278 | function | `settingsLine` | test harness | Settings summary for a result | - |
+| 1282 | function | `resultLine` | test harness | Result summary | - |
+| 1287 | function | `testStatus` | UI | Test status in the page | - |
+| 1293 | const | `RGN` | test harness | Ragdoll node names | - |
+| 1294 | const | `RGL` | test harness | Ragdoll links | - |
+| 1297 | const | `RG` | test harness | Ragdoll state | - |
+| 1299 | function | `jPts` | test harness | Joint points for the ragdoll | - |
+| 1301 | function | `startRagdoll` | test harness | Starts the ragdoll on a fall | - |
+| 1310 | function | `ragdollStep` | test harness | Ragdoll step | - |
+| 1322 | function | `ragdollJ` | test harness | Joints from the ragdoll | - |
+| 1346 | function | `recover` | test harness | Recovers from the ragdoll | - |
+| 1362 | function | `drawOverlay` | drawing only | Debug overlay | - |
+| 1374 | function | `stepGraph` | drawing only | Height graph data | - |
+| 1376 | function | `drawGraph` | drawing only | Height graph | - |
+| 1387 | const | `layerDefs` | UI | Layer switch definitions | - |
+| 1398 | const | `modeDefs` | UI | Mode buttons and keys 1 to 6 | - |
+| 1400 | function | `setMode` | UI | Sets the movement mode | - |
+| 1403 | const | `actDefs` | UI | Action buttons and keys | - |
+| 1406 | function | `setDemo` | UI | Demo reel on or off | - |
+| 1413 | const | `sliderDefs` | UI | Body sliders | - |
+| 1422 | const | `gameDefs` | UI | Game-feel sliders (agility, turn preparation) | - |
+| 1431 | const | `physDefs` | UI | Physics view switches | - |
+| 1439 | function | `renderLog` | UI | Writes the log in the page | - |
+| 1451 | function | `reportText` | UI | Copyable report | - |
+| 1465 | const | `dbgDefs` | UI | Debug view switches | - |
+| 1469 | const | `moveKeys` | UI | Keys for moves (Space, E, Q, F) | - |
+| 1481 | function | `stateName` | UI | Current activity name | - |
+| 1484 | function | `stats` | UI | Stats readout | - |
+| 1492 | function | `resize` | drawing only | Window resize | - |
+| 1497 | function | `frame` | movement planning | The page loop: fixed 120 Hz steps from real time | imitated: `src/loop.js:114` (the game's fixed physics step, same 120 Hz) |
+
+Can the planner be read apart from its drawing? Yes, by function: the planning functions (`readInput`, `cutTick`, the
+`sharp*` family, `locomote`, `startJump`, `launch`) and the foot planner (`gaitParams` to `updateFeet`) write only `C` and
+`feet`. Two catches: `step` (952 to 1126) does the planning (952 to 1027) and the pose (1029 to 1126) in one function, and
+the sharp turn reads foot touchdowns (`sharpTick`, 856 to 866: it takes over "at a touchdown"), so the foot planner is part of
+the movement, not only of the drawing. The stop condition does not apply.
+
+### b. What the planner needs and gives
+
+| | Sandbox (line) | The game today | What differs |
+|---|---|---|---|
+| Input: direction | `readInput` 463: a unit direction from the shuttle, course or idle; read at `step` 954 | the pad: `src/input.js:81` frameInput, set at `src/control.js:12`; wish direction at `src/player.js:70` | the game's stick is analog (magnitude matters); the sandbox's direction is always unit length or zero |
+| Input: mode and speed | `inp.mode` and `inp.cap`, turned into a speed at 958 (walk 1.6, jog min(4.2, 0.6 top), sprint top) | stance top speeds: `src/stance.js:32` jog `P.jogSpeed` 4.5, `:50` sprint `P.sprintSpeed` 7.0 with R2 | the sandbox's top 8.5 m/s is a peak speed; the game's 7.0 is a 3/4-court average (`docs/physical-limits.md`) |
+| Ratings | `P.agi` 25 to 99 (142) through `agiK` 789 (plant and step times 1.2x to 0.8x) and `plantAcc` 813; `P.top`, `P.vert` | quickness as `P.accel` (`src/ratings.js:51`, 38 at 75); `realQ` in `src/movereal.js:16`; speed as `P.sprintSpeed`; vertical as `P.jumpSpeed` | a mapping from quickness (and speed) to agility is needed; there is none today |
+| Body size | `P.H`, `P.A` through `dims` 163 | `P.plHeight`, `P.plWingspan`; `src/sbody.js:13` sbDims (same formulas, T30) | the same |
+| Time step | fixed 1/120 s (`PHYS_DT` 1496) on its own clock `perfT` (951, 953) | fixed physics step at `P.hz` 120 (`src/loop.js:114`), `simTime` | same rate; but the game's foot planner runs in the render frame (`src/anim.js:966` updateAnim), not the physics step |
+| Floor contact | its own: `C.air` (1012 to 1017), feet `state` | `pl.grounded` from the character controller (`src/player.js:147`) | the game's contact comes from physics collisions |
+| Output: centre position | `C.pos += C.vel * dt` (976), the centre of mass's path | the kinematic capsule moved by the character controller (`src/player.js:147`), which also blocks against bodies and walls | **who owns the position**: the sandbox integrates it; the game asks the controller, and contact (`src/player.js:116`), the pivot (`src/pivot.js:44`) and the rules can change it |
+| Output: velocity | `locomote` 933 (called at 975) / `sharpAcc` 828 (called at 973) | `pl.vx`, `pl.vz`: `src/player.js:97` to `:114`, `src/movereal.js:32` and `:85` | different laws (part a: `locomote`, `cutTick`) |
+| Output: facing | `C.yaw`, 980 to 1003 (cut and sharp-turn facing, rate limits) | `pl.yaw` at `src/player.js:184` (stance turn rate); the drawn body's turn limit at `src/anim.js:443` | the game's facing can snap about 96 deg in a frame; the sandbox plans facing through cuts |
+| Output: gait phase | `C.phase` (1018 to 1025) | `S.phase` in `src/anim.js:270` (drawing only) | in the sandbox the sharp turn pauses the clock (1025); the game's clock is never paused |
+| Output: foot plants | `feet[].plant` (683) | `S.pf` in `src/anim.js:201` animPGFeet (drawing only); the rules' footfalls are separate: `src/pivot.js:34` stepFootfall | two foot systems in the game (drawn feet, rules footfalls) against one in the sandbox |
+| Output: pelvis drop | `base` and `pY` (1031 to 1064), `C.ppos` (1069) | `P0.pelvis` at `src/anim.js:649` (drawing only) | the same idea; the sandbox places the pelvis from the centre of mass (`comOff`, 1121 to 1123), the game from the capsule |
+| Coordinates | world x, z; `fwdV(y) = (sin y, 0, cos y)`, `leftV` = +x local left (138, 139) | the same convention (`src/anim.js:77` animToLocal, +x left) | none |
+
+### c. Can it run without a browser?
+
+The planning and foot-planning functions use only `THREE.Vector3` and `Quaternion` arithmetic (`V`, 128) and plain numbers.
+The headless sim loads real three.js math (`sim/context.js:32`), so they would run there as they are. What would not:
+- `mark` (451) touches meshes; it is called from `updateFeet` (683) and `step` (1015).
+- `demoTick` (481) calls `Math.random` (483, 486); the game's random draws are recorded by the bug log and must not change.
+- `step` calls the harness: `testTick` (953) and `physCheck` (1124), which reaches `fail` and `renderLog` (page DOM, 1197 to
+  1204).
+- Everything in the drawing, harness and UI groups.
+So: the planner runs headless once those four calls are left out. The game's online snapshot and replay would also need the
+planner's state (`C.cut`, `C.jump`, `feet`) as data: it is plain objects and vectors, which the snapshot can carry.
+
+### d. What the sandbox does not have yet (CJ's four concerns, `mediator/TASKS.md` requests list)
+
+1. **Stop into stillness on a released stick** ("brace and stop much faster"): **missing.** A stop is `locomote`'s braking
+   (933 to 948: `brakeRate` at most 4.5 m/s2, ramping 0.85x to 1.3x through the stop) with the landing foot at the capture
+   point (`landTarget`, 587 to 611). There is no braced stop. The sandbox's input never lets go of the stick while running:
+   the shuttle lowers its speed cap near the end (476 to 477) and turns 180 deg; only Stand gives a zero direction (466).
+2. **Small shifts that are not a stop**: **missing.** Below `TUNE.cutMinDeg` 30 deg or `cutMinSpeed` 1.1 m/s (788) a change is
+   only steered by `locomote`'s grip limit; standing, `idleTarget` (612) re-steps the feet. Nothing tells a small shift apart.
+3. **A body push-off on a start**: **partly.** A start has hard-start steps (`gaitParams` 553, quick short steps), the foot
+   landing behind the centre of mass (`landTarget`, accelerating branch), and the trunk lean 1.25 atan(a/g) (1075), with
+   first-order speed-up (tau 1.15 s, 933). There is no planned push-off of the body from standing like the sharp turn's drive
+   (`TURN.drive`, 795).
+4. **The legs on a 90 deg cut**: **present.** `cutTick` (895) gives a penultimate step from 60 deg, a plant 0.10 + 0.0023 x
+   angle s, the hips pre-turned (994), a cut lean (1076) and a flat run through it (1052); the feet follow
+   `landTarget` and `updateFeet`.
+
+**Where its input comes from:** `readInput` (463), fed by the mode buttons and keys 1 to 6 (`modeDefs` 1398, `setMode` 1400),
+the demo reel (`demoTick` 481) and move keys (`moveKeys` 1469). A controller would plug in at `readInput`: return the stick as
+a direction relative to the camera, a mode from the stick's magnitude and R2, and a cap.
+
+### e. Options (a proposal for the Mediator and CJ)
+
+1. **The planner owns the position.** Port `C`, `locomote`, `cutTick`, the `sharp*` family and the foot planner into `src/`,
+   run them in the physics step, and set the capsule's velocity from the planner each step (the capsule follows; collisions
+   still stop it). Changes: `src/player.js` and `src/defender.js` movement blocks; the foot planner moves out of the render
+   frame (`src/anim.js:201`) into game state. Risks: online (the planner's state and feet go in the snapshot), the rules'
+   footfalls (`src/pivot.js:34`) would have two foot systems to reconcile, the headless sim and regression baseline change,
+   bots are tuned on instant movement. Size: large (several tasks).
+2. **The planner runs beside the game and steers the capsule.** The planner keeps its own centre position and velocity; the
+   game drives the capsule toward it each step and pulls the planner back when contact, the pivot or a wall stops the capsule.
+   Changes: fewer game files. Risks: the two positions drift apart under contact, and every resync rule is a new place for bugs;
+   online and headless as in 1. Size: medium.
+3. **Rewrite the planner's rules into the game's own code** (`src/movereal.js`, `src/anim.js`), as T36 step 1 did, but with the
+   sandbox's numbers and phases (approach speed, penultimate step, plant times, exits, the 4 m/s2 push, first-order starts,
+   the braking ramp, the sharp-turn script). Changes: the smallest structure change. Risks: drifting into imitation again (step 1
+   did) unless a side-by-side comparison with the sandbox is the judge; the sharp turn's touchdown takeover needs the foot planner
+   in the physics step anyway. Size: medium, plus the comparison tool.

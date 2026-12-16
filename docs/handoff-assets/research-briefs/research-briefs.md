@@ -58,3 +58,15 @@ We already have sprint speed and vertical by height from the NBA combine. We sti
 4. **Endurance or stamina:** any measured drop in sprint speed or vertical across a game.
 
 For each, give the best ever measured at each height band (1.65, 1.75, 1.85, 1.95, 2.05, 2.15, 2.25 m) and the typical value.
+
+---
+
+## Files in this folder
+
+- `research-briefs.md`: this file, the brief texts.
+- `brief-1-result.md`: Brief 1 result (hand and ball positions in dribble moves).
+- `brief-2-result.md`: CJ's "Brief 2: Starting, stopping, turning and cutting" (Claude Doc, 15 Dec 2026, exported as markdown
+  unedited on 16 Dec for M1). It is a different brief from "Brief 2: Contested actions" above, which has no result yet.
+- `brief-3-result.md`: Brief 3 result (real shooting and possession stats).
+- `brief-4-result.md`: Brief 4 result (athletic limits by height).
+- `brief-5-rig-sandbox.md`: Brief 5 (the rig sandbox).
