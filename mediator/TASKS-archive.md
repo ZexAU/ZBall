@@ -2719,3 +2719,160 @@ The second miss on the bot's dunk choice (M7 was the first), so rule 11 applies 
    `tools/mocap/shot-live.js` ("Page did not start") also on `main` without M9: a flake of that check (the archive's T15), recorded.
 Outside review (after two misses): -
 CJ's game: -
+
+## M18: A cut's braking phase brakes, and lets go when the stick does (sandbox)
+Status: Not done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (the braking phase's speed and its takeover, one recording, the sweep)        For: the main Agent chat
+Why: CJ, 16 Dec: "the release of the stick is the intention to stop"; "i did a bunch of sharp turns that i think should initiate a stop
+pivot, but instead the legs go wild"; standing decision: a visible response within about 100 ms of a stick change. M17 (archive, part 4):
+in CJ's stand-after-running recording, the 79 deg cut sits in its braking phase from 13.98 to 16.19 s at a constant 2.823 m/s, through
+the stick's release at 15.19 s; it leaves that phase only when a foot touches down while the other is in the air on the turn side, and each
+touchdown is followed one frame later by an overstretch lift of the other foot, so it waits for the 2.2 s fallback (`sharpTick`,
+`tools/anim-sandbox/index.html`, the brake phase and its takeover).
+Spec: in the sandbox, inside "Planted cuts".
+1. The braking phase brakes: speed falls toward the plan's approach speed at the planned rate from the flick (it never holds speed).
+2. The takeover into the penultimate step and the plant does not wait on a foot pattern that the overstretch rule can prevent: it starts
+   on the next touchdown of either foot, with that foot taking the role the plan needs (or the plan swapping sides), and an overstretch lift
+   never blocks it.
+3. Letting go of the stick during the braking phase ends the cut into a stop (the brake continues to standing, no plant, no launch);
+   reversing the stick again re-aims, as before the plant.
+Must not change: the cut after the plant has started; curves; straight running; "Planted cuts" off.
+Switch: inside "Planted cuts" (on in the sandbox).
+Pass lines:
+1. CJ's stand-after-running recording: the 79 deg cut leaves its braking phase within 0.4 s of the flick (two steps at that speed) and is
+   over (exit done) within 1.2 s; speed falls during the braking phase (no 0.25 s stretch at constant speed); after the stick's release at
+   15.19 s, the body is braking to a stop within 100 ms; overstretch lifts during that cut: 0.
+2. The 21-case sweep (`cut-check.py`): no braking phase lasts more than 0.6 s; the fallback never fires; every M15 result that passed still
+   passes (contact, pelvis, direction, visible brake), and falls, slips and catches are no more than M15's (1, 0, 4).
+3. A scripted case: run at 4.5 m/s, flick 90 deg, let go 0.15 s later: no plant, a stop; the stop's braking within motion brief 9's
+   deliberate-stop range (k 0.65 to 1.0 of the maximal braking for that speed).
+4. With "Planted cuts" off: the nine tests and the checks identical to before (exact).
+5. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic. Stop condition: if the takeover cannot start on either foot without breaking the sharp turn's planned foot
+roles, stop and say why.
+Expected in CJ's game: at /test/sandbox/, a sharp turn never hangs in a slow jog for seconds: it brakes, plants and goes; and letting go of
+the stick in the middle of a turn's brake stops him instead.
+Results (Agent, 17 Dec 2026): **built; lines 3, 4 and 5 pass; lines 1 and 2 pass in part** (one timing in line 1, slips and
+catches in line 2). Layer stays on in the sandbox (it was).
+- **Files and commit.** `Animation` 77dd10e: `tools/anim-sandbox/index.html` (`pcutTakeover`, new; the planted-cut branch in
+  `cutTick`; the brake-phase takeover in `sharpTick` routed to it for planted cuts, the plain/180 path unchanged apart from a
+  `fellBack` flag the tool reads) and `harness/cut-check.py` (brake-phase time, fallbacks, `--only m18`). Nothing else.
+- **What changed (planted cuts only).** (1) The braking phase brakes: above the plan's approach speed at the run's own braking, below
+  it at the plan's penultimate rate (at least the braking step's 1 m/s2); it never holds speed. (2) The takeover comes at the next
+  touchdown of either foot, whatever the other foot is doing (if the other foot is down it is lifted by the script, so an overstretch
+  lift no longer comes first): the outside foot landing is the braking step, as before; the inside foot landing is the penultimate step
+  itself, and the outside foot (lifted if down) swings straight to the plant. **One exception, a deviation from Spec 2 for the
+  Mediator:** the inside foot is used only if one step can still brake him to the plan's entry speed (speed - entry <= 0.6 g x the
+  penultimate time + 0.3 m/s); otherwise it is one more braking step and the outside foot's touchdown, the next one, takes over. Without
+  it the 90 deg cut at 6 m/s reached the plant at 4.04 m/s against a planned 0.53 and fell (a bad step at the plant, then a slip), and
+  the exits at 90 and 120 deg from 6 m/s were 0.60 and 0.57. (3) Letting go of the stick in the braking phase ends the cut; the plain
+  braking carries on to standing. Re-aiming while the stick is held is unchanged.
+- **Line 1 (recording 2, `cut-check.py --only m18`):** the 79 deg cut starts at 13.983 s and leaves its braking phase after **0.167 s**
+  (pass, 0.4); speed falls through it, 2.815 to 2.657 m/s, longest stretch at constant speed 0 s (pass); exit starts after 0.617 s, but
+  **the cut is over (the exit's 0.7 s fade, `TURN.rise`, ended) after 1.325 s, over 1.2 s**: the exit is "after the plant has started",
+  which the Spec says must not change, so I left it; if "exit done" means the exit starting, it passes. At the stick's release (15.19 s)
+  the cut is in its exit and the speed starts falling 8.3 ms later (pass, 100). Overstretch lifts in the cut: 0 (pass; before: 8, through
+  2.3 s of braking phase). Falls inside cuts in this recording: 1 (a slip at 14.72 s); before M18: 0.
+- **Line 2 (sweep, 21 cases):** longest braking phase 0.483 s (pass, 0.6); fallback never (pass). Plant contact -1 to +2%, pelvis within
+  0.01 rad of 0.45 x angle, run after the launch 0.0 to 3.4 deg, visible brake 25 to 58 ms: all pass, as in M15. Exit share now within
+  0.08 in all 21 (M15: 19; 90 at 6 m/s 0.682, 120 at 6 m/s 0.687). **Falls 2, slips 2, catches 6 against M15's 1, 0, 4: not met.** The
+  two slips are at 45 and 60 deg from 6 m/s, in the exit (3.6 s, after the hand-back), on drawn-body spikes of 18 to 39 m/s2 that the
+  plan does not make (M17, M19's subject); the catches are one overstretch lift each in 150 and 180 at 3 m/s and 45, 60, 90 and 180 at 6
+  m/s (M15: 180 at 3, 45, 60, 180 at 6). The 90 at 6 m/s fall of M15 is gone. A variant that also kept the inside foot out under 90 deg
+  moved the slips to 45 and 60 deg at 3 m/s and broke recording 2's cut (0.51 s brake, 2 overstretch catches); not kept.
+- **Line 3 (scripted: 4.5 m/s, flick 90 deg, let go 0.15 s later):** no cut after the release, no plant; stopped (under 0.1 m/s) 0.717 s
+  after it from 3.578 m/s: average braking 4.908 m/s2 against motion brief 9's maximal min(1.7 v0, 5.6 - 0.25 (v0 - 4.5)) = 5.831:
+  **k = 0.842** (pass, 0.65 to 1.0). No fall, no slip.
+- **Line 4 ("Planted cuts" off), page before M18 (af82e6e) against 77dd10e:** nine tests byte-identical (md5
+  2f930c6a82037b7a4838d8a5cc6f8969); `cut-check.py --off pcuts --only sweep` identical (c0aee3affb53bec69fe9298ee6edf292);
+  `curve-check.py --off pcuts` identical (cc80f508fa9e643459aff4bc88899d4d); `stick-check.py --off pcuts` exit 0 on both, same
+  determinism block. With the layer on, `cut-check.py` twice: identical (b1099e5ae90c09f43c93c63402cfc218).
+- **Also seen:** CJ's arc recording's 117 deg cut now spends 0.70 s in its braking phase (the inside-foot exception at that speed) and
+  has 1 overstretch catch; its other cuts 0.03 to 0.42 s and 0 catches.
+- **Correction on the way, recorded:** my first version wrote a `//` comment in the middle of a line and swallowed `c.tP2=...`, which
+  turned the drawn body into NaN in the direct takeover; my first sweep numbers (0 falls) came from that broken build. Fixed before
+  this commit; every number above is from 77dd10e.
+- **What CJ should expect (for the Mediator to confirm):** at /test/sandbox/, a sharp turn no longer hangs at a jog: it slows, plants
+  and goes within about half a second; letting go of the stick during the slow-down stops him. Some fast turns still show a stray
+  stretched step or a slip on the way out.
+Verdict (Mediator, 17 Dec 2026): **Not done** (line 2); lines 1, 3, 4 Done; the first miss on the braking phase.
+1. Done, read as the Spec allows: the 79 deg cut leaves its braking phase after 0.167 s, speed falls through it, overstretch lifts 0, the
+   release is followed by braking within 8 ms. "Over (exit done) within 1.2 s": the exit starts at 0.617 s; its 0.7 s fade (`TURN.rise`)
+   ends at 1.325 s, and the Spec also said the cut after the plant must not change, so the Mediator reads "exit done" as the exit starting
+   (its own wording was ambiguous, rule 4). A slip at 14.72 s inside this cut is new (none before M18).
+2. Not met. The Mediator's run of `cut-check.py --only sweep` on 77dd10e: falls 2, slips 2, catches 6 (45 and 60 deg at 6 m/s fall on a
+   slip in the exit; one overstretch catch each at 150 and 180 at 3 m/s and 45, 60, 90, 180 at 6), against M15's 1, 0, 4. Longest braking
+   phase 0.483 s, no fallback, exit share in range in all 21 (Agent's numbers). The slips land on drawn-body spikes (M17), M19's subject.
+3. Done (Agent: k = 0.842 for the scripted release, within 0.65 to 1.0).
+4. Done (Agent's md5s, layer off identical).
+Deviation accepted: the inside foot takes over only if one step can still brake him to the plan's entry speed (without it the 90 deg cut
+from 6 m/s reached the plant at 4.04 m/s and fell).
+The remaining falls and catches are judged again after M19's fix, not in a new round of this task.
+Outside review (after two misses): -
+CJ's game: -
+
+## M20: The headless sim gives each side its own build (no mirror by default)
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one default, the regression and sim baselines, the M8 tool, a re-run list)        For: the Agent project's second chat
+Why: CJ, 16 Dec: "they were constantly growing/shrinking ... when i lost the ball i would shrink to a default build"; `CLAUDE.md`: "each
+player keeps their own body and colour all game". M8 cause 1 (archive): the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45, 84ec2ae,
+PR 46) makes both sides attack with the home build in every headless rules game since 14 Dec, so the sim stats, rating prices, bot
+tendencies and M4's end-height games were measured with swapped bodies (list in `docs/rules.md`, "Body per player, M8").
+Spec: the sim's default opponent build becomes the game's own default opponent (as the browser game sets it), so each side keeps its own
+build; `mirror` stays available as an explicit setting for the even bot-against-bot tests that want it (`src/rules.js` 40 says why it
+exists). Every tool that relied on the mirror on purpose says so and passes `oppBuild: 'mirror'` itself; the rest take the new default.
+Must not change: the browser game; `src/`; any tool's result where both sides already had the same build.
+Switch: the setting itself (`oppBuild`); the browser regression is untouched. The headless baselines that change are updated in this task,
+with the diff explained.
+Pass lines:
+1. `node tools/body-per-possession.js` (sim, 1v1 and `--two`, you 1.70 m against 2.20 m) with no `--set`: every player "(one size)" in
+   `bodySize`.
+2. `grep` lists every caller of `Sim.create` or `runMatch` in `tools/` and `sim/`, each marked: takes the new default, or passes `mirror`
+   on purpose (with the reason).
+3. `node tools/regression.js`: browser "same as baseline"; the headless part either the same or updated with the changed lines explained
+   (which possessions, why); `npm run sim:test` passes (its expectations updated only where the swap explains them, each listed).
+4. A list, in `docs/rules.md`'s M8 section, of the measurements to re-run, with which are now stale.
+5. Files: `sim/sim.js`, the tools that need `mirror` on purpose, `tools/baseline.txt` and sim test expectations if changed, `docs/rules.md`,
+   `mediator/TASKS.md` (Results). Nothing in `src/`.
+Reading rule: deterministic. Stop condition: if `sim:test` depends on the mirror in a way that cannot be told apart from a real fault, stop
+and list the tests.
+Expected in CJ's game: nothing changes in the game. Stats from the headless sim (the dashboard's sim games, any rating or bot tuning re-run
+after this) come from players with their own bodies.
+Results (Agent, 17 Dec, second Agent chat):
+**Commits.** `2ff03f2` (branch `m20-sim-own-builds`), merged by PR 338 as `cd61292`. Files changed (Pass 5): `sim/sim.js`, `docs/rules.md`,
+`tools/body-per-possession.js` (a comment that said the sim mirrors), `mediator/TASKS.md`. **Nothing in `src/`** (`git diff` of the merge
+`-- src`: empty); `tools/baseline.txt` and the sim test expectations unchanged. No play-link republish (nothing it serves changed).
+**What changed.** `sim/sim.js` `Sim.create`: `settings: { oppBot: false, oppBuild: 'mirror', ... }` became `settings: { oppBot: false, ... }`,
+so the game's own default applies (`DEFAULTS.oppBuild: 'balanced'`, `src/tuning.js` 285, the same as the browser game), with a comment
+saying what it was and that `oppBuild: 'mirror'` passed by a caller still gives the even test.
+**Pass 1.** `node tools/body-per-possession.js` (1v1) and `--two`, no `--set`: `bodySize` one size for every player ("home1: bodySize heights
+1.7", "away1: ... 2.2"; in 2v2 home2 and away2 2.2, the opponent's build, as `rolesInit` sets a 2v2). The tool still prints "CHANGES"
+for home1 and away1 because of the capsule (1.70 / 1.90, 2.20 / 1.90): M8's cause 2, which M13's `ownCapsule` handles and which is off by
+default; not this task.
+**Pass 2.** `grep -rln "Sim\.create\|runMatch\|playGame(\|sim/pool\|sim/match\|sim/sim" tools sim --include=*.js`, each marked in
+`docs/rules.md` ("Re-run list after M20"): every caller through `Sim.create` takes the new default; **none passes or needs `mirror` on
+purpose** (no tool's own description asks for even builds; `tune-bots.js` gets its fairness by playing both ends of the floor;
+`rating-value.js` and `iq-study.js` have passed `oppBuild: 'balanced'` themselves since written). The `createContext` users never had the
+mirror and are listed as not affected.
+**Pass 3.** `node tools/regression.js`: "Browser: same as baseline", "Headless sim: same as baseline" (it builds its context directly, never
+`Sim.create`), so nothing to update. `npm run sim:test`: exit 0, 35 "ok", no expectation edited; against the run from M9 (same code apart
+from this change) four printed numbers moved, all rules games where the away side now attacks with its own build: "rules game: same
+seed, same game" 14 to 4 points in 8 possessions; "full-court game after others ... equals the same game alone" 14-5 to 4-16; "bots: 29
+pivots over 5 games" to 15 (2 violations to 1); "half court clear: 203 defensive rebounds" to 174. Stop condition not met: no test failed.
+`npm run check`: exit 1 at `tools/mocap/shot-live.js` "Page did not start" (the known flake the Mediator recorded); every check after it,
+run one by one: all exit 0, `shot-live` itself included ("Live shot check passed"), `snapshot-check` (a `Sim.create` user) "Snapshot check
+passed".
+**Pass 4.** `docs/rules.md`, "Re-run list after M20": stale: `npm run sim` rules games and the dashboard's sim games, `tune-bots` (the bot
+tendencies), the block, block-aware, loose-ball and stance studies, `diagnose/collect.js` data, M7's counts, M4's 1v1 games at 1.50, 2.40,
+1.20 m. Not stale from the mirror: the rating prices (`rating-value`), `iq-study`, M9's and M13's counts (they passed `balanced`), the
+regression, the dunk checks. **Correction of my M8 text:** it listed the rating prices as skewed by the mirror; they were not (they still
+carry M8 cause 2). The M8 sentence is left as written, with the correction in the new table.
+**Not done:** no stale measurement was re-run (the task asks for the list). Expected in the game: nothing changes.
+Verdict (Mediator, 17 Dec 2026): **Done.**
+1. Done. The Mediator ran `body-per-possession.js` (1v1, `--two`) with no `--set`: every player one `bodySize`; the capsule change still
+   printed is M8 cause 2 (M13's `ownCapsule`, off by default), not this task.
+2. Done (caller list in `docs/rules.md`; none needs `mirror`).
+3. Done. `git show 2ff03f2 -- sim/sim.js` is the one default and its comment; nothing in `src/`; `node tools/regression.js` builds its own
+   context, so it is untouched (the Mediator's run on the previous head: same as baseline); `sim:test` exit 0 (Agent), four printed rules-
+   game numbers moved as the away side now attacks with its own build. `npm run check`'s chain stops at the `shot-live` flake (recorded).
+4. Done. The re-run list is in `docs/rules.md`, with the Agent's correction (rating prices were not skewed by the mirror).
+Outside review (after two misses): -
+CJ's game: -
