@@ -175,6 +175,48 @@ match what CJ sees. This is a reading, not a measurement. The headless sim canno
 teammate (control "ai", random spots), not the 2v2 bot. The way to measure it is from CJ's own 2v2 play: a bug log
 replayed with `tools/buglog.js`, counting spot changes and cuts per possession. Proposed for the Mediator.
 
+## Proposal: the overnight run (17 Dec 2026, waiting for CJ's go-ahead)
+
+CJ: "can we extend it to a pool of a few thousand randomised seed players and see who comes out on top? see how
+tendencies change, have a few players where their tendencies are fixed and see if that has a positive or negative impact
+on their progression?" and "an extension to 5v5 full court".
+
+**Speed, measured:** 68 half-court games a second on one core of the cloud machine (20-minute games, 74 possessions,
+26 MB). A desktop core is likely faster; a 16-thread PC should manage roughly 1,000 games a second, about 30 million
+games in an 8-hour night (an estimate until it is measured on CJ's PC). Full court with transition and 48-minute games
+would cost about 3 times as much a game.
+
+**Experiments, in the order they pay off:**
+
+1. **Pickup pool, the price of every attribute.** 3,000 random players; every game draws random teams from the pool.
+   Because teammates and opponents are random, each player's real value (net points per 100 possessions on the floor,
+   adjusted for who he played with and against) comes out clean, and a regression of that value on his ratings,
+   tendencies, IQ and personality gives the worth of each field, and which ones only pay together (a three-point rating
+   with a three-point tendency). Who comes out on top, and what the top 1% have in common. For the game: a measured
+   price list for the rating budget (`docs/rating-budget.md`).
+2. **Fixed against free tendencies.** Thousands of matched pairs: the same player twice, one with his tendencies frozen
+   and one free to drift, on the same team in alternate worlds. The difference in rating growth, value and minutes is
+   the effect of letting tendencies move. Also frozen at a good fit against frozen at a bad fit.
+3. **Careers.** The pool in leagues for 30 to 50 seasons, with a draft of new random players and retirements: how
+   tendencies drift, whether styles collapse (the crab problem) or polarise, whether ratings inflate, who has the best
+   careers and why.
+4. **Style map.** Keep the best player found for each style (shot mix by pass share by drive share): does one style win
+   everywhere, and how far behind the others are (training-diversity.md, section 4.4).
+5. **Robustness.** Repeat 1 to 3 under several knob settings and both base-rate sets (real and game). Only conclusions
+   that survive every setting go to the Mediator as proposals.
+
+**To build:** a Node runner on every core with resume (like `npm run tune:overnight`), writing small summaries rather
+than game logs; random lineups and on-floor tracking; draft and retirement; a freeze switch per player; the adjusted
+value regression; a Results tab in the hub that opens the run's files; a launcher line for Windows.
+
+**5v5 full court:** a transition phase (outlet, push or set up by `transition_push` and `transition_read`, early
+offence), backcourt time and 12-minute quarters, drawn on a full court in the hub. Calibrated against NBA transition:
+18.5% of possessions at 1.13 points (report B.1.2).
+
+**The limit:** the simulator answers questions about its own rules. Its gaps (too few assists, too few wide-open shots,
+no screens, no shared touches for role players) go into the results. So every run first checks the league against the
+real numbers and reports the gaps beside its findings, and findings are proposals for the game, not facts about it.
+
 ## Not done, not checked, or still wrong
 
 - Only 18 of the report's 38 ratings, 10 of 54 tendencies, 9 of 35 IQ fields; all 7 traits and 3 motives.
