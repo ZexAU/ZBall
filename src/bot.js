@@ -22,9 +22,10 @@
 const BOT_NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, jump: false, shoot: false, pass: false, lob: false, bounce: false, reset: false, dribble: false, rs: { x: 0, y: 0, m: 0 } });
 // Tendencies: the weights on each option's factors. 'balanced' is the default; more can come with issue #10.
 // A tuned profile (src/botprofiles.js, docs/bot-tuning.md) can replace them and the decision values below.
-// M7: could the body the bot drives dunk from here? The same test as a human's R2 in finishFor (src/finishing.js 44 to 47): the take-off
+// M7: could the body the bot drives dunk from here? The same test as a human's R2 in finishFor (src/finishing.js 36 and 44 to 47): the take-off
 // window exists and its far edge is no more than a run-in and the gather away. No defender counts. Read-only (dunkWindow is pure).
 function botBodyCanDunk() {
+  if (!P.finishOn || !pl.grounded || ctl.pending || (ctl.state !== 'held' && ctl.state !== 'dribble')) return false;   // finishFor's own first line (M9): no finish at all from here
   const a = approach(), w = dunkWindowFor(a), left = a.rimDist - finishGatherTravel(a);
   return w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn;
 }
@@ -140,6 +141,9 @@ class Bot {
     // a shot or finish under way: keep the right stick up for the planned hold, then let go
     if (this.shot) {
       const s = this.shot, held = now - s.t0;
+      // M9 (botDunkAsk on): until the press, a dunk is asked again every step; a body that can no longer dunk from here lets go
+      // of R2, as a person would, and the shot stick then gives what it gives without R2 (a layup driving in, else a jump shot)
+      if (s.sprint && P.botDunkAsk > 0 && !ctl.pending && held + 1e-9 < s.hold && !botBodyCanDunk()) { s.sprint = false; log('BOT', this.name + ': lets go of R2 before the press: this body can no longer dunk from here'); }
       if (held + 1e-9 < s.hold) return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 }, sprint: s.sprint, x: s.x || 0, y: s.y || 0 };
       if (inHand && !ctl.pending && held > s.hold + 0.6) this.shot = null;   // it never started (lost the ball first): think again
       else if (!inHand && !ctl.pending) this.shot = null;
