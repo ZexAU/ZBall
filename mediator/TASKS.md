@@ -192,7 +192,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M14: Every sharp change of direction is a planned brake, plant and launch, the 180 included (sandbox)
-Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner by angle, `cut-check.py` already built in M10)        For: the main Agent chat
+Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner by angle, `cut-check.py` already built in M10)        For: the main Agent chat
 Why: CJ, 16 Dec: "the brake change thing only works when near perfectly 180 degrees. i propose anything that changes direction uses that
 animation, and the launch pivots slightly compared to the 180 version. this should cover the worst issue where a turn but not quite 180
 becomes a jumbled mess of legs"; "i did a bunch of sharp turns that i think should initiate a stop pivot, but instead the legs go wild".
