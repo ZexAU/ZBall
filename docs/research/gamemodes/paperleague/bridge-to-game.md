@@ -1,0 +1,124 @@
+# Paper League to ZBall: a brief for the Mediator
+
+Written 17 Dec 2026 by the game-mode research room (an Agent chat that, by CJ's rule, writes only in
+`docs/research/gamemodes/`). This is a proposal for the Mediator, not a task: the Mediator decides what becomes a task,
+writes its Spec and Pass lines, and judges the result. Everything below is traceable to CJ's words (quoted) or to
+numbers in `README.md` in this folder.
+
+## 1. What CJ wants, in his words
+
+- "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth."
+- "todays work will be tying the sim into the game directly"
+- "this bit is numbers and the actual implementation exceeds me, but i hope you two can work something out"
+- On the first overnight results: "the biggest one for me is height not mattering, which tells us there is no concept of
+  it and anything that goes with it, including shooting bonuses, shooting limitations due to height, and blocking isn't
+  even on the list. so it's a good theory pass, the data is so tainted it's almost useless"
+- Earlier, on the risk: "im worried that the things we draw from the simulator though wont be able to be matched in
+  game, so we'll be chasing data we can't achieve."
+
+So the goal is not a better simulator for its own sake. It is numbers that hold in ZBall, used for the game itself and
+for player growth, and CJ is trusting the Mediator and the Agent to design how.
+
+## 2. What the Paper League is today
+
+A research simulator in `docs/research/gamemodes/paperleague/` (code, but nothing in the game loads it). It plays
+basketball as decisions and dice on a 2D court, 5v5 half or full court, from the player model in
+`../player-model-report.md` (ratings, tendencies, IQ, personality, growth). It runs about 500 full-court games a second
+on CJ's PC. A hub page (`index.html`, also hosted on claude.ai) shows games as dots with a box score, seasons, players,
+growth experiments, calibration against the NBA and the game, and overnight results.
+
+Base rates come from a switch: the NBA (2024-25, sourced in `real.js`) or **ZBall's own numbers**, measured from the
+game's headless sim (`measure.js` reads the `.jsonl` records that `sim/cli.js` already saves; `calib-game.json`).
+
+**How far to trust it:** its own league matches the NBA on pace, turnovers and offensive rebounds; it is off on
+assists (39 to 45% of baskets against 64%), shooting (eFG 57 to 61% against 54%) and three-point rate. Findings about
+its structure are trustworthy; its prices are not, for the reasons in section 3.
+
+## 3. What we know (evidence, with numbers)
+
+### 3a. About the Paper League (from overnight run 1: 7.4 million full-court games, 30,000 players, 17 Dec)
+
+- **No body.** Height is worth -0.12 net points per 100 per standard deviation, strength 0.06: the engine has no reach,
+  release height, block rating or dunk gate. Every price is skewed toward what it does model. (CJ's point above.)
+- **Hero ball.** Usage climbs with overall: 70-74, 19%; 80-84, 51%; 90-94, 91% (NBA highest about 35%). The defence
+  never shades toward the biggest threat.
+- **Tendencies squeezed.** Every tendency is worth under 0.25 net per 100 per standard deviation, personality about 0.
+  In the report's decision model IQ narrows the options to a band and tendencies choose inside it; with good IQ the
+  band is too narrow for tendencies to matter.
+
+### 3b. About ZBall (measured from 24 of the game's headless games, 1v1, 17 Dec; `README.md` section "Results 1")
+
+These are measured, not diagnosed. Each needs the game's own process (bug logs, `docs/bug-log.md`) before any fix.
+
+| Finding | Game | NBA |
+|---|---|---|
+| Wide-open jump shots made (179 of 188 were early meter releases, median make chance 4.5%) | 8.0% | 41.6 to 55.9% |
+| Field-goal attempts in the rules box score against the shot record | 2,844 against 3,325 (14% missing; box score 3P% 37.3%, shot record 31.6%) | |
+| Free throws per field-goal attempt | 0.504 | 0.243 |
+| Free-throw % | 91.6% | 77.8% |
+| Shots from 3 to 10 ft: share, make | 5.0%, 31.1% | 21.4%, 46.1% |
+| Steals as a share of turnovers | 81.6% | 57.3% |
+
+Also: `sim/cli.js --teammate` plays the older random-spot teammate (control "ai"), not the 2v2 bot, and skips the other
+side's possessions, so **the game cannot be measured headless as a real 2v2 game today.** And, read from code only:
+the 2v2 off-ball bot (`offBotStep`, `src/teammate.js`) gives the spot it holds a bonus of 0.45 (`OFFB.stay`) against
+spot values of about 0.1 to 0.9, which may explain CJ seeing almost no off-ball movement.
+
+### 3c. Why the numbers do not transfer yet
+
+The two engines differ in kind: the game is physics, bodies and a shot meter, mostly 1v1; the Paper League is dice,
+5v5. Their bots also decide differently: ZBall's bots score every option with the tendencies inside the score, add IQ
+noise and take the best (`src/bot.js`: "score every option, keep the best"); the Paper League follows the report (IQ
+narrows to a band, tendencies choose inside). A switch for ZBall's way now exists in the Paper League
+(`knobs.decide = 'score'`, `pool.js --decide score`), not yet run at scale.
+
+## 4. Ways to tie the simulator to the game (the Agent's proposals, best first)
+
+1. **Use the simulator's method on the game itself (no simulator needed).** Random builds through the game's headless
+   sim, then the same analysis (`analyze.js`: value per player, what his overall predicts, a price per rating with its
+   noise). It answers for real which of ZBall's ratings change outcomes and which do nothing, and gives a measured
+   price list for `docs/rating-budget.md`. Cheapest and most direct; 1v1 first.
+2. **Make the game measurable the way the simulator needs.** Headless 2v2 with the 2v2 bots on both sides (today it is
+   not possible), and richer records: make chance by distance, contest and the two bodies' heights and reach; drive
+   outcomes; turnover kinds; off-ball movement per possession. Then `measure.js` turns the game's physics into the
+   simulator's dice, so "game numbers" means the game, not a few shot rates.
+3. **One player record for both.** The report's schema (`../player-model-report.md`, its schema sketch) as one module
+   both engines read, with a mapping from today's ZBall build (five rating categories, body, `limits.js`) to it. A
+   player made in the game can then be played a million times in the simulator, and back.
+4. **A transfer check, before any simulator finding is used.** The same builds through both engines (1v1 and 2v2), and
+   the agreement of their results (rank correlation of player value, win rates of matchups), per area: shooting,
+   finishing, defence, rebounding. A simulator finding counts for the game only in an area whose transfer check passes.
+5. **The simulator gets a body** (this room can do it in its own folder): height, wingspan, standing reach and vertical
+   from `data/reference/physical-limits.json` (wingspan W = h + 10.8 cm; reach R = 0.656 h + 0.590 W + 8.47 cm; vertical
+   by height); contest by the defender's reach against the shooter's release height; a block rating and blocks; dunks
+   only when reach plus jump clears the rim; rebounds by reach; ratings capped by height. Then help defence by threat,
+   to end hero ball. Without these the simulator's prices stay tainted, as CJ says.
+6. **Use the simulator where the game cannot go yet:** whole seasons (the season box-score model in `../seasons.md`),
+   growth rules (`../growth.md`: John A and John B, fixed against free tendencies), league balance over decades
+   (`../training-diversity.md`). Each finding then returns to the game through 4.
+
+Suggested order: 1 and 5 now (independent; 1 is game work, 5 is research work), then 2 (it unlocks 4), then 3 and 4.
+
+## 5. Things only CJ can decide (to ask him in plain words)
+
+- **How tendencies should work.** Should two equal players with different habits really play and produce differently,
+  even if the "wrong" habit costs a little (tendencies inside each choice, ZBall's way, or a wider band)? Or should IQ
+  rule and habits show only at the margins (the report's way)? The Agent leans to more room: otherwise identity cannot
+  come from tendencies, which is what CJ's Q4 asked for. An overnight run of both on the same pool can inform it.
+- **Whether a game flaw found by measurement (section 3b) is a bug or a choice** (for example, the free-throw rate).
+
+## 6. Rules this work must keep (from CLAUDE.md and the project's instructions)
+
+- The Paper League stays in `docs/research/gamemodes/paperleague/`; nothing in `src/` depends on it. Anything that
+  touches the game is a Mediator task: behind its own switch, off by default on main, the regression run equal to the
+  baseline with it off, on the `Animation` branch for game work.
+- Diagnose before building: the game's flaws in 3b are measurements from bot games; CJ's own bug logs come first.
+- Measure the spread between identical runs before claiming a difference (the analysis prints each player's noise).
+- The guest lockout and online snapshot are untouched by all of this (the simulator is offline research).
+
+## 7. Files
+
+- `README.md` (this folder): everything built, every number, what is not done.
+- `engine.js`, `real.js`, `measure.js`, `calib-game.json`, `pool.js`, `analyze.js`, `bundle.js`, `run.js`,
+  `overnight.cmd`, `index.html`, `results/`.
+- Hosted hub: https://claude.ai/artifact/8DRKcS9ZPN7ZSsLqbJd1Et (private to CJ until he shares it).

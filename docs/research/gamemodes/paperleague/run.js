@@ -7,6 +7,7 @@
 const PL = require('./engine.js'), REAL = require('./real.js');
 let GAME = null; try { GAME = require('./calib-game.js'); } catch (e) {}
 const COURT = process.argv.includes('--full') ? 'full' : 'half';
+if (process.argv.includes('--score')) PL.knobs.decide = 'score';
 const calibOf = w => PL.autoCalibrate(PL.makeCalib(w === 'game' ? Object.assign({}, REAL, GAME) : REAL), { court: COURT });
 const f = (x, d = 3) => x == null ? '-' : (+x).toFixed(d);
 const KEYS = ['transition_share', 'break_share', 'push_share_of_live', 'three_rate', 'efg', 'ft_rate', 'ft_pct', 'tov_rate', 'oreb_rate', 'pts_per_poss', 'secs_per_poss', 'assist_rate', 'steal_share_of_tov'];

@@ -263,6 +263,14 @@ between players, so the numbers below are measured, not noise. Mostly they are f
 4. **For the game:** the same price check run on ZBall's own headless games with random builds would show which of the
    game's ratings change outcomes and which do nothing. Proposed for the Mediator.
 
+## The decision switch (17 Dec 2026)
+
+`knobs.decide`: `'band'` (default, the report's model: IQ narrows the options to a band, tendencies choose inside it) or
+`'score'` (ZBall's bots, `src/bot.js`: each option's score includes the tendency, `tendScore` 0.4 points for a full
+step, IQ adds noise, the best score wins). `pool.js --decide score`, `run.js ... --score`. `overnight.cmd` now runs the
+score mode on the same pool as run 1, to compare. A trial of 1,500 games each: tendency prices average 0.27 (band)
+against 0.35 (score), inside the noise at that size. Not yet run with a body (see `bridge-to-game.md`, route 5).
+
 ## Proposal: the overnight run (17 Dec 2026, waiting for CJ's go-ahead)
 
 CJ: "can we extend it to a pool of a few thousand randomised seed players and see who comes out on top? see how
