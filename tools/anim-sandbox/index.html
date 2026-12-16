@@ -696,7 +696,7 @@ function idleTarget(ft){
   const p=C.pos.clone().addScaledVector(L,ft.s*sp).addScaledVector(fwdV(C.yaw),C.def?ft.s*.03*D.H:0);p.y=0;
   return{p,yaw:C.yaw+ft.s*(C.def?.3:.12)};
 }
-function lift(ft,dur,h,idle){C.lastLift=perfT;ft.script=null;ft.state='swing';ft.t=0;ft.dur=dur;ft.lift=h;ft.idle=idle;ft.from.copy(ft.ankle);ft.fromYaw=ft.yaw;ft.fromPitch=-ft.alpha;ft.target=null}
+function lift(ft,dur,h,idle,why){ft.why=why;C.lastLift=perfT;ft.script=null;ft.state='swing';ft.t=0;ft.dur=dur;ft.lift=h;ft.idle=idle;ft.from.copy(ft.ankle);ft.fromYaw=ft.yaw;ft.fromPitch=-ft.alpha;ft.target=null}
 const crossed=(a,b,t)=>b>=a?(a<t&&b>=t):(a<t||b>=t);
 function plantedAnkle(ft){const f=fwdV(ft.yaw),a=ft.alpha,b=D.ball,h=D.ankle;
   return ft.plant.clone().addScaledVector(f,b-b*Math.cos(a)+h*Math.sin(a)).add(V(0,b*Math.sin(a)+h*Math.cos(a),0))}
@@ -716,27 +716,27 @@ function updateFeet(dt,gp){
   if(C.jump){}
   else if(C.moving){if(!scriptOn()){
     for(const ft of feet){const p=(C.phase+ft.o)%1;
-      if(ft.state==='plant'&&crossed(ft.prevP,p,d))lift(ft,(1-d)*T,gp.lift,false);
+      if(ft.state==='plant'&&crossed(ft.prevP,p,d))lift(ft,(1-d)*T,gp.lift,false,'clock');
       // the lift point d moves earlier as walking turns into running; if it jumps past a planted foot's phase there is
       // no crossing to catch, and the foot would stay down a whole extra stride. A planted foot past d lifts now.
-      else if(ft.state==='plant'&&p>d&&p<.97&&perfT-(ft.tdT||0)>.1&&!C.cut)lift(ft,Math.max(.12,(1-p)*T),gp.lift,false);
+      else if(ft.state==='plant'&&p>d&&p<.97&&perfT-(ft.tdT||0)>.1&&!C.cut)lift(ft,Math.max(.12,(1-p)*T),gp.lift,false,'past-lift-point');
       else if(ft.state==='plant'){ // a foot left planted while the body runs on: lift it before the leg overstretches
         const hp=C.ppos.clone().addScaledVector(leftV(C.yaw),ft.s*D.hipW),off=ft.ankle.clone().sub(hp).setY(0);
         // …or before the hip over-extends: after a sharp cut the body turns away from a foot still planted behind it
         const behind=-off.dot(fwdV(C.yaw)),hy=Math.max(.3,hp.y-ft.ankle.y),other=feet.find(f=>f!==ft);
-        if((off.length()>.85*D.leg&&off.dot(C.vel)<0)||((C.cut||perfT-(C.cutEnd||-9)<.6)&&other.state==='plant'&&Math.atan2(behind,hy)>.33))lift(ft,Math.max(.12,(1-d)*T*.7),gp.lift,false)}
+        if((off.length()>.85*D.leg&&off.dot(C.vel)<0)||((C.cut||perfT-(C.cutEnd||-9)<.6)&&other.state==='plant'&&Math.atan2(behind,hy)>.33))lift(ft,Math.max(.12,(1-d)*T*.7),gp.lift,false,'overstretch')}
       ft.prevP=p}
     // both feet down for longer than a step takes while moving means a step was missed: lift the rear foot now
     if(feet.every(f=>f.state==='plant')&&perfT-(C.lastLift||0)>T/2+.08){
       let rear=feet[0],rd=1e9;for(const ft of feet){const v=ft.plant.clone().sub(C.pos).dot(C.vel);if(v<rd){rd=v;rear=ft}}
-      lift(rear,(1-d)*T,gp.lift,false)}
+      lift(rear,(1-d)*T,gp.lift,false,'missed-step')}
   }}else{
     C.idleCool-=dt;
     if(feet.every(f=>f.state==='plant')&&C.idleCool<=0){
       let best=null,be=0;
       for(const ft of feet){if(ft===spinPivot)continue;const t=idleTarget(ft);
         const e=t.p.distanceTo(ft.plant)/(.06*D.H)+Math.abs(wrap(t.yaw-ft.yaw))/.6;if(e>be){be=e;best=ft}}
-      if(best&&be>(spinPivot?.35:1)){lift(best,spinPivot?.17:.3,D.H*(spinPivot?.03:.04),true);C.idleCool=.05}
+      if(best&&be>(spinPivot?.35:1)){lift(best,spinPivot?.17:.3,D.H*(spinPivot?.03:.04),true,'idle');C.idleCool=.05}
     }
   }
   for(const ft of feet){
@@ -955,7 +955,7 @@ function sharpTick(c,inp,s,dt){
   }
   const tau=sharpTau();
   if(c.phase==='pre'){
-    if(tau>=c.tOL&&!c.outUp&&out.state==='plant'){lift(out,c.tP1-tau,.02*D.H,false);out.script='plant';c.outUp=true}   // low, skimming swing
+    if(tau>=c.tOL&&!c.outUp&&out.state==='plant'){lift(out,c.tP1-tau,.02*D.H,false,'turn-script');out.script='plant';c.outUp=true}   // low, skimming swing
     if(ins.state==='plant'&&ins.tdT>c.T0){c.phase='pen';c.t=0}
   }
   if(c.phase==='pen'&&c.outUp&&out.state==='plant'){c.phase='plant';c.t=0;c.yawL=out.yaw;
@@ -964,11 +964,11 @@ function sharpTick(c,inp,s,dt){
   if(c.phase==='plant'){
     // both feet stay down, wide, while he brakes to a stop (the 'dual contact' pattern); then the inside foot comes up and swings
     // low out toward the new direction, landing as the plant foot finishes the drive (no flight)
-    if(tau>=c.tD&&!c.insUp&&ins.state==='plant'){lift(ins,c.tP2-tau,.02*D.H,false);ins.script='out';c.insUp=true}
+    if(tau>=c.tD&&!c.insUp&&ins.state==='plant'){lift(ins,c.tP2-tau,.02*D.H,false,'turn-script');ins.script='out';c.insUp=true}
     if((c.insUp&&ins.state==='plant')||tau>c.tP2+.3){   // stepped out: hand back to the running gait from that foot
       c.phase='exit';c.t=0;C.cutEnd=perfT;const g=C.gp;
       C.phase=(1.005-ins.o)%1;for(const f of feet)f.prevP=(C.phase+f.o)%1;
-      if(out.state==='plant')lift(out,Math.max(.15,(1-g.d)*g.T),g.lift,false);
+      if(out.state==='plant')lift(out,Math.max(.15,(1-g.d)*g.T),g.lift,false,'turn-handback');
       C.lastTD=perfT;
     }
   }
