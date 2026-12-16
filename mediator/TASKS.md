@@ -172,8 +172,8 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 21:22 | M4 finding: `check:gather` and `check:crossover` do not repeat exactly between runs | Not yet a task; a check that does not repeat cannot judge a pass |
 | 16 Dec, 21:48 | From M5: starts far too upright (trunk 0.22 rad against about 0.8 rad in real starts), matching CJ's start concern ("his entire body remains stiff, one leg pushes") | Not yet a task; sandbox, after M6 |
 | 16 Dec, 21:48 | From M5: in the 180 the trunk leans back 19% of the time and the weight sits over or ahead of the feet while braking (real players keep it behind) | Not yet a task; sandbox, after M6 |
-| 16 Dec, 22:00 | Found by the Mediator checking M7: in the 1v1 sim setup (`runMatch`, `defender: true`), the side on the ball attacks with the home build's body (log: "1.50 m attacking ... 1.98 m defending" on both sides' possessions; the away side never dunks in the 1.50 m runs). Against `CLAUDE.md`: "each player keeps their own body and colour all game" | Diagnosis task proposed to CJ: does the browser game do the same, and since when |
-| 16 Dec, 22:00 | M7 follow-ups (Agent): the bot asks the body again up to the press (decision-to-press gap: 2 of 605 dunk decisions laid up, and dunk decisions turning into jump shots); `pickPlan`'s rim plan asks the body too; fix the counting tool's away-row labels | Gap: M8 proposed. Others later |
+| 16 Dec, 22:00 | Found by the Mediator checking M7: in the 1v1 sim setup (`runMatch`, `defender: true`), the side on the ball attacks with the home build's body (log: "1.50 m attacking ... 1.98 m defending" on both sides' possessions; the away side never dunks in the 1.50 m runs). Against `CLAUDE.md`: "each player keeps their own body and colour all game" | Confirmed by CJ in his games, 16 Dec 22:07: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build dictated". M8 (diagnosis) |
+| 16 Dec, 22:00 | M7 follow-ups (Agent): the bot asks the body again up to the press (decision-to-press gap: 2 of 605 dunk decisions laid up, and dunk decisions turning into jump shots); `pickPlan`'s rim plan asks the body too; fix the counting tool's away-row labels | Gap: M9. Others later |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -297,6 +297,73 @@ Results (Agent, 16 Dec 2026):
 - **What CJ should expect (for the Mediator to confirm):** at /test/sandbox/, sweeping the stick round runs a circle without the
   stutter-cuts, leaning in and slowing to what the bend allows; a flick still cuts, a reversal still does the 180. "Curves" in
   the layers panel turns it off.
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M8: Find why players change size when possession changes (measure only)
+Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: main (report only)        Size: 1.5 hours (one log path, a per-possession table, a history search)        For: the Agent project's second chat
+Why: CJ, 16 Dec, playing 1v1 against a bot: "they were constantly growing/shrinking. i observed already that when i lost the ball i
+would shrink to a default build, when i gained it again i would become large again as my build dictated". `CLAUDE.md`: "each player
+keeps their own body and colour all game". Found by the Mediator checking M7: in the sim (`runMatch`, `defender: true`, Balanced at
+1.50 m) every possession logs "1.50 m attacking ... 1.98 m defending", whichever side has the ball. The design is one body per player
+in both halves of the kit, copied by `kitSize` (`src/players.js` 183 to 198); roles swap in `rolesSwap` (`src/rules.js` 73) and kits are
+set in `rolesInit` (`src/rules.js` 31 to 40).
+Spec: no change to `src/`. Report in `docs/rules.md` (a section "Body per player, M8").
+1. **Measure each player's body per possession**, in the headless sim and in the browser game (rules on, 1v1 against a bot, and 2v2),
+   with the human's build clearly different from the bot's (for example 1.70 m against 2.20 m): for every possession, each player's
+   height, wingspan and weight while attacking and while defending, as used by the physics body, the drawn body and `dunkWindow`.
+2. **Find the cause**: the file and line where the wrong size is taken (which kit half, which copy is missing or stale), and every place
+   that reads a size during play (`P.plHeight`, `P.defHeight`, `bodyOf` or `kitSize` callers) with which player it is meant to be.
+3. **Since when**: the first commit where a 1v1 against a bot shows the size change (a scripted search over the history, or the commit
+   that introduced the cause, with its PR), and which modes it affects (1v1, 2v2, online, Practice, a bot game behind the menu).
+4. **What it has skewed**: which measurements since then ran with the wrong sizes (M4's end heights, M7's counts, sim stats), named.
+Pass lines:
+1. The per-possession table exists for the sim and the browser game, 1v1 and 2v2, at least 6 possessions each, and shows whether each
+   player's size changes with possession; the commands are under Results and the Mediator re-runs the sim one.
+2. The cause is named with file and line, and a one-line demonstration (a setting or a stub that holds the right size for one player)
+   shows that player's size then stays the same across possessions in the sim (run once, not committed to `src/`).
+3. The commit or PR that introduced it is named, with how it was found (the search script or the diff), or Results says why it cannot
+   be found.
+4. The list of affected measurements is present.
+5. No file under `src/` changes.
+Reading rule: deterministic (the sim repeats exactly). Stop condition: if the sizes are right in the browser game and wrong only in
+the sim, say so and stop: then it is a sim fault, and CJ's report has another cause, which the Mediator takes back to him.
+Expected in CJ's game: nothing changes. CJ gets a plain answer: why sizes swap, since when, and what it has affected; the fix is the
+next task.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M9: The bot keeps asking its body until the press
+Status: Open (after M8)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
+Why: CJ, 16 Dec: "it should only action things it can do. if a player build can't dunk, the bot shouldn't assume it can". M7 (archive,
+Not done on line 2): the bot asks its body when it decides, but the finish is judged 110 to 120 ms later at the press; a bump or a
+hand change in between left 2 of 605 dunk decisions laid up, and dunk decisions also end as jump shots (with the switch on: Slasher
+41 of 143, Big 15 of 77, Balanced 10 of 56).
+Spec: with `botDunkAsk` on, the bot's dunk decision is re-checked by the same body test (`botBodyCanDunk`) on every step until the
+press; if the body can no longer dunk, the bot lets go of R2 before the press and takes the finish its existing rules give from there
+(layup or drive), as a human would by releasing R2. Measure first why dunk decisions end as jump shots (the finish judged at the press
+gives none, `finishFor` returns null: from the log, which condition: range, closing speed or the gather), and say whether the re-check
+covers it.
+Must not change: `finishFor`, `dunkWindow`, make chances, the human's controls; with the switch off, nothing.
+Switch: `botDunkAsk` (M7), off by default on `main`.
+Pass lines:
+1. Before (switch on, M7's code): the counting run (`tools/bot-dunk-count.js --set botDunkAsk=1`, its five builds, seeds 1 to 5)
+   gives M7's numbers, and Results names, from the logs, the cause of each dunk decision that ends as a jump shot (counts by cause).
+2. After: dunk decisions that end "cannot dunk from here: laid up": 0 in every build and on the away side, over seeds 1 to 10.
+3. After: dunk decisions that end as a jump shot: counted by cause; any left are explained from the logs (none of them because the
+   body could not dunk at the press).
+4. Dunks per game for builds that can dunk: within the before spread over seeds 1 to 5, or explained.
+5. With the switch off, the regression is identical except the settings dump; `npm run check` and `npm run sim:test` pass.
+6. Files: `src/bot.js`, the counting tool if extended, `mediator/TASKS.md` (Results).
+Reading rule: lines 2 is exact (0); noise for line 4 is the seed spread, before. If M8 changes the bodies the bots use, run the before
+count again on top of M8's fix and say so. Stop condition: if letting go of R2 before the press is not possible in the bot's input
+without a new control path, stop and describe it.
+Expected in CJ's game (switch on): a bot never ends a dunk attempt with a layup it did not choose; if it gets bumped out of a dunk, it
+takes the layup or drive it would have chosen.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
