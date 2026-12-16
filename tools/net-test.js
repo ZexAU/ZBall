@@ -4,11 +4,18 @@
 // are compared along the way.
 //   npm run check:online [-- --shots DIR]
 const path = require('path');
-const { open, launch, ROOT } = require('./page');
+const { open, openPopup, launch, ROOT } = require('./page');
 const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
 (async () => {
+  // The friend's page is a popup window of the host's, and no drawing unless screenshots are asked for (M25). As two tabs of one window
+  // the pages did not get frames alike (the host, which runs the real game, drew about one frame a second while the guest ran), and
+  // drawing both through the software GPU took 170 to 300 ms a frame, so the fixed waits below (the pause countdown) and the friend's
+  // shot hold (held on their clock, sampled on their frames) landed on different frames from run to run. Measured this way: both pages
+  // 17 ms a frame. They stay in one context, so the local room (a BroadcastChannel) links. The test reads page state and the menus,
+  // never pixels, apart from --shots.
   const browser = await launch(), ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const H = await open(ctx, ROOT, { freeze: false }), G = await open(ctx, ROOT, { freeze: false });
+  const H = await open(ctx, ROOT, { freeze: false }), G = await openPopup(H.page, ROOT, { freeze: false });
+  if (!shots) for (const T of [H, G]) await T.page.evaluate(() => { renderer.render = () => {}; });
   const fail = m => { console.log('FAIL: ' + m); process.exitCode = 1; };
   const code = await H.page.evaluate(() => window.__net.hostLocal());
   await G.page.evaluate(c => window.__net.joinLocal(c), code);
