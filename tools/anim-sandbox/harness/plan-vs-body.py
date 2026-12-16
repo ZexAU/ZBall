@@ -54,6 +54,11 @@ function comDL(J){let c=[0,0,0];const add=(p,m)=>{c[0]+=p[0]*m;c[1]+=p[1]*m;c[2]
   for(const s of[1,-1]){add(at(J.sh[s],J.el[s],DL.ua[1]),DL.ua[0]);add(at(J.el[s],J.wr[s],DL.fa[1]),DL.fa[0]);add(at(J.wr[s],J.hd[s],DL.hand[1]),DL.hand[0]);
     add(at(J.hip[s],J.knee[s],DL.thigh[1]),DL.thigh[0]);add(at(J.knee[s],J.ank[s],DL.shank[1]),DL.shank[0]);add(at(J.heel[s],J.tip[s],DL.foot[1]),DL.foot[0])}
   return c}
+// M19: each segment's own centre, in a fixed order (SEGS in the Python), so the drawn centre can be split by part
+function segsDL(J){const o=[[J.head.x,J.head.y,J.head.z],at(J.nb,J.mid,DL.upT[1]),at(J.mid,J.sb,DL.midT[1]),at(J.sb,J.P0,DL.lowT[1])];
+  for(const s of[1,-1])o.push(at(J.sh[s],J.el[s],DL.ua[1]),at(J.el[s],J.wr[s],DL.fa[1]),at(J.wr[s],J.hd[s],DL.hand[1]),
+    at(J.hip[s],J.knee[s],DL.thigh[1]),at(J.knee[s],J.ank[s],DL.shank[1]),at(J.heel[s],J.tip[s],DL.foot[1]));
+  return o}
 ([sc,opt])=>{SB.setPause(true);Object.assign(SB.P,opt.P||{});
   sc=JSON.parse(JSON.stringify(sc));sc.settings=Object.assign(sc.settings||{},{fall:true});if(sc.settings.P)Object.assign(sc.settings.P,opt.P||{});
   if(!SB.startPlay(sc))return null;const out=[];let seen=SB.PH.log[0],cid=0;const D=SB.D(),L=D.thigh+D.shin;
@@ -62,12 +67,19 @@ function comDL(J){let c=[0,0,0];const add=(p,m)=>{c[0]+=p[0]*m;c[1]+=p[1]*m;c[2]
     const log=[];for(const e of SB.PH.log){if(e===seen)break;log.push([e.type,!!e.fatal])}if(SB.PH.log.length)seen=SB.PH.log[0];
     if(C.cut&&C.cut.__m17==null)C.cut.__m17=++cid;   // the tool's own tag on each new cut object (nothing in the page reads it)
     const kn=s=>{const a=J.hip[s].clone().sub(J.knee[s]),b=J.ank[s].clone().sub(J.knee[s]);return Math.PI-a.angleTo(b)};
-    out.push({k,row,dl:comDL(J),pos:[C.pos.x,C.pos.z],vel:[C.vel.x,C.vel.z],aim:C.ppos.y+C.comOff.y,
+    out.push({k,row,dl:comDL(J),seg:segsDL(J),cofs:[C.comOff.x,C.comOff.y,C.comOff.z],py:C.pyParts?{...C.pyParts}:null,air:!!C.air,pp:[C.ppos.x,C.ppos.y,C.ppos.z],gph:C.phase,
+      hip:[1,-1].map(s=>[J.hip[s].x,J.hip[s].y,J.hip[s].z]),dank:[1,-1].map(s=>[J.ank[s].x,J.ank[s].y,J.ank[s].z]),pos:[C.pos.x,C.pos.z],vel:[C.vel.x,C.vel.z],aim:C.ppos.y+C.comOff.y,
       feet:SB.feet.map((f,i)=>({s:f.s,st:f.state,land:pre[i]!=='plant'&&f.state==='plant',lift:pre[i]==='plant'&&f.state==='swing'?(f.why||'?'):null,
         ank:[f.ankle.x,f.ankle.y,f.ankle.z],reach:J.hip[f.s].distanceTo(f.ankle)/L,knee:kn(f.s)})),
       cut:C.cut?{id:C.cut.__m17,deg:C.cut.deg,ph:C.cut.phase,pc:!!C.cut.pc,script:!!C.cut.script}:null,flickT:C.fl?C.fl.t:null,log})}
   return out}"""
 
+SEGS = ['head', 'upper trunk', 'middle trunk', 'lower trunk (pelvis)'] + [f'{p} {"L" if s == 1 else "R"}' for s in (1, -1) for p in ('upper arm', 'forearm', 'hand', 'thigh', 'shank', 'foot')]
+MASS = [.0694, .1596, .1633, .1117] + [.0271, .0162, .0061, .1416, .0433, .0137] * 2
+GROUP = {'head': 'trunk', 'upper trunk': 'trunk', 'middle trunk': 'trunk', 'lower trunk (pelvis)': 'pelvis'}
+for nm in SEGS[4:]:
+    part, side = nm.rsplit(' ', 1)
+    GROUP[nm] = 'arms' if part in ('upper arm', 'forearm', 'hand') else f'{part} {side}'
 def bw(fc): return butter(2, fc/(FS/2))
 def filt(x, fc):
     b, a = bw(fc); return filtfilt(b, a, x, axis=0)
@@ -156,6 +168,116 @@ def part1(out, whole=False):
             r['spikes_over_1.9'] = merged
             r['spikes_with_no_event'] = sum(1 for m in merged if m['events'] == 'none')
         res[tag] = r
+    return res
+
+def part19(out, name):
+    """Every spike over 1.9 body weights at 20 Hz in the window part1 uses: which part moved the centre, what set it, the events."""
+    n = len(out); W = window(out, name.startswith('rec:'))
+    seg = np.array([o['seg'] for o in out])            # n x 16 x 3
+    dl = np.array([o['dl'] for o in out])
+    segf = filt(seg.reshape(n, -1), 20).reshape(seg.shape); aseg = accel(segf.reshape(n, -1)).reshape(seg.shape)
+    dlf = filt(dl, 20); adl = accel(dlf)
+    m = np.array(MASS); asum = (aseg * m[None, :, None]).sum(axis=1)
+    cof = filt(np.array([o['cofs'] for o in out]), 20); acof = accel(cof)
+    pos = filt(np.array([[o['pos'][0], 0, o['pos'][1]] for o in out]), 20); apos = accel(pos)
+    pp = filt(np.array([o['pp'] for o in out]), 20); app = accel(pp)
+    ev = events(out)
+    # the pelvis height's terms (read hook C.pyParts): planned height, its spring's lag, the running bounce, the hold-the-centre
+    # term, the leg-reach cap; plus the pose's centre relative to the pelvis. Their sum is the drawn centre's height.
+    PYT = ['base', 'spring', 'bob', 'comp', 'cap']
+    pyv = np.array([[(o['py'] or {}).get(k, 0) or 0 for k in PYT] for o in out])
+    rel = np.array([o['dl'][1] - o['pp'][1] for o in out])
+    yt = np.column_stack([pyv, rel]); aty = accel(filt(yt, 20))
+    scr = [(o['py'] or {}).get('set') == 'turn script' for o in out]
+    setby = [('air' if o['air'] else None) or ((o['py'] or {}).get('set') if (o['py'] or {}).get('set') != 'turn script' else None) for o in out]
+    spikes = []
+    for i in W:
+        ah = math.hypot(adl[i, 0], adl[i, 2]) / G; av = 1 + adl[i, 1] / G
+        if ah <= 1.9 and av <= 1.9: continue
+        axis = 'horizontal' if ah > 1.9 else 'vertical'
+        u = np.array([adl[i, 0], 0, adl[i, 2]]) / (ah*G) if axis == 'horizontal' else np.array([0, 1.0, 0])
+        tot = float(adl[i] @ u); contrib = {}
+        for k, nm in enumerate(SEGS): contrib[GROUP[nm]] = contrib.get(GROUP[nm], 0) + float(m[k] * aseg[i, k] @ u)
+        dom = max(contrib, key=lambda g: contrib[g])
+        err = float(np.linalg.norm(asum[i] - adl[i]) / max(1e-9, np.linalg.norm(adl[i])))
+        near = sorted({e for d in range(-2, 3) for e in ev.get(i+d, [])})
+        o = out[i]
+        mt = sum(m[k] for k, nm in enumerate(SEGS) if GROUP[nm] == dom); carried = float(mt * app[i] @ u); own = contrib[dom] - carried
+        if dom in ('pelvis', 'trunk') and abs(own) > abs(carried):
+            mech = 'trunk pose on the pelvis (lean, twist and spine springs)' if dom == 'trunk' else 'pelvis segment pose (pelvis roll and tilt)'
+        elif dom in ('pelvis', 'trunk'):
+            if axis == 'vertical': mech = 'pelvis height (pY: plan and pelvis spring)'
+            else:
+                c_cof = float(-acof[i] @ u); c_pos = float(apos[i] @ u)
+                mech = 'pelvis placement (comOff: the drawn centre put back on the plan)' if abs(c_cof) > abs(c_pos) else 'planned path (C.pos)'
+        elif dom == 'arms': mech = 'arm springs'
+        else:
+            side = 1 if dom.endswith('L') else -1; j = 0 if side == 1 else 1; f = o['feet'][j]
+            evf = [e for d in range(-2, 3) for fe in [out[min(n-1, max(0, i+d))]['feet'][j]] for e in (['touchdown'] if fe['land'] else []) + (['lift'] if fe['lift'] else [])]
+            reach = any(out[min(n-1, max(0, i+d))]['feet'][j]['reach'] > .97 and out[min(n-1, max(0, i+d))]['feet'][j]['st'] == 'plant' for d in range(-2, 3))
+            if evf: mech = 'foot ' + ('plant' if 'touchdown' in evf else 'lift') + ' (this leg)'
+            elif reach: mech = 'IK at the reach limit (drawn ankle pulled off the plant)'
+            elif f['st'] == 'swing': mech = 'swing path (foot planner)'
+            else: mech = 'IK following the hips (foot planted)'
+        nplant = sum(1 for f in o['feet'] if f['st'] == 'plant')
+        ysplit = None
+        if axis == 'vertical':
+            names = ['planned height (base)', 'pelvis spring lag', 'running bounce', 'hold-the-centre term', 'leg-reach cap', 'pose relative to pelvis']
+            cs = {nm: float(aty[i, q]) for q, nm in enumerate(names)}
+            ok = all(setby[q] is None for q in range(max(0, i-3), min(n, i+4)))
+            ysplit = {'terms_g': {k: round(v/G, 3) for k, v in cs.items()}, 'sum_rel_err': float(abs(sum(cs.values()) - adl[i, 1]) / max(1e-9, abs(adl[i, 1]))) if ok else None,
+                      'largest': max(cs, key=lambda k: abs(cs[k])) if ok else 'set by ' + next(x for x in setby[max(0, i-3):i+4] if x),
+                      'pair_comp_pose_g': round((cs['hold-the-centre term'] + cs['pose relative to pelvis'])/G, 3)}
+            if dom in ('pelvis', 'trunk') and mech.startswith('pelvis height'):
+                lg = ysplit['largest']
+                if lg in ('hold-the-centre term', 'pose relative to pelvis'): lg = 'pose and hold-the-centre term (one step apart)'
+                if lg == 'planned height (base)' and scr[i]: lg = 'planned height (base: the turn script\'s crouch)'
+                if scr[i]: ysplit['turn_script'] = True
+                mech = 'pelvis height: ' + lg
+        spikes.append({'carried_by_pelvis': round(carried/tot, 3) if tot and dom in ('pelvis', 'trunk') else None, 't': round(i/FS, 3), 'axis': axis, 'bw': round(ah if axis == 'horizontal' else av, 2), 'phase': phase_of(o),
+                       'gait_phase': round(o['gph'] % 1, 3), 'contact': {0: 'flight', 1: 'single', 2: 'double'}[nplant],
+                       'part': dom, 'part_share': round(contrib[dom]/tot, 3) if tot else None, 'mechanism': mech, 'events': near or ['none'],
+                       'sum_check_rel_err': err, 'i': i, 'height_split': ysplit})
+    # merge neighbouring frames into one spike (as M17): the frame with the largest push speaks for the run
+    merged = []
+    for sp in spikes:
+        if merged and sp['i'] - merged[-1][-1]['i'] <= 1: merged[-1].append(sp)
+        else: merged.append([sp])
+    res = []
+    for grp in merged:
+        top = max(grp, key=lambda x: x['bw']); top = dict(top); top['frames'] = len(grp); top['t_end'] = grp[-1]['t']
+        top['events'] = sorted({e for x in grp for e in x['events'] if e != 'none'}) or ['none']
+        top['sum_check_max_rel_err'] = max(x['sum_check_rel_err'] for x in grp); del top['sum_check_rel_err']
+        if any(e == 'reach-limit' for e in top['events']): top['reach'] = reach_detail(out, [x['i'] for x in grp])
+        del top['i']; res.append(top)
+    return res
+
+def reach_detail(out, idx):
+    """At a reach-limit spike: each planted leg past 0.97 of its length within 2 frames: needed against real length, the knee,
+    how far the drawn ankle sits off the plant, and which term grew the needed length over the last 0.05 s."""
+    n = len(out); res = []
+    for j in range(2):
+        cand = sorted({min(n-1, max(0, i+d)) for i in idx for d in range(-2, 3)})
+        k = max(cand, key=lambda q: out[q]['feet'][j]['reach'] if out[q]['feet'][j]['st'] == 'plant' else -1)
+        f = out[k]['feet'][j]
+        if f['st'] != 'plant' or f['reach'] <= .97: continue
+        hip = np.array(out[k]['hip'][j]); ank = np.array(f['ank']); need = float(np.linalg.norm(hip - ank)); real = need / f['reach']
+        off = float(np.linalg.norm(np.array(out[k]['dank'][j]) - ank))
+        k0 = max(0, k - 6); hip0 = np.array(out[k0]['hip'][j]); ank0 = np.array(out[k0]['feet'][j]['ank'])
+        d1 = hip - ank; d0 = hip0 - ank0
+        landed = next((q for q in range(k0, k+1) if out[q]['feet'][j]['land']), None)
+        dv = (abs(d1[1]) - abs(d0[1])) * abs(d1[1]) / need; dh = (math.hypot(d1[0], d1[2]) - math.hypot(d0[0], d0[2])) * math.hypot(d1[0], d1[2]) / need
+        if landed is not None: why = 'the foot\'s plant spot (landed ' + str(round((k - landed)/FS*1000)) + ' ms before)'
+        elif dv > dh: why = 'pelvis height (hips rose or the foot sank away)'
+        else:
+            dpos = math.hypot(out[k]['pos'][0]-out[k0]['pos'][0], out[k]['pos'][1]-out[k0]['pos'][1])
+            dcof = math.hypot(out[k]['cofs'][0]-out[k0]['cofs'][0], out[k]['cofs'][2]-out[k0]['cofs'][2])
+            why = 'pelvis offset (comOff moved the hips)' if dcof > dpos else 'body travel (C.pos) past the planted foot, which is not lifted yet'
+        lq = next((q for q in range(k, n) if out[q]['feet'][j]['lift']), None)
+        res.append({'lifts_after_ms': round((lq - k)/FS*1000) if lq is not None else None, 'lift_why': out[lq]['feet'][j]['lift'] if lq is not None else None,
+                    'leg': 'L' if j == 0 else 'R', 'needed_m': round(need, 3), 'real_m': round(real, 3), 'ratio': round(f['reach'], 3),
+                    'knee_rad': round(f['knee'], 3), 'saturates': 'knee straight, leg too short: the drawn ankle leaves the plant' if f['reach'] >= 1 else 'knee in the IK softening zone (0.97 to 1.0 of the leg)',
+                    'drawn_ankle_off_plant_cm': round(100*off, 2), 'asked_by': why, 'needed_growth_vertical_m': round(dv, 4), 'needed_growth_horizontal_m': round(dh, 4)})
     return res
 
 def contacts(out):
@@ -254,6 +376,13 @@ def main():
                                      ('foot x0.8', {'pcPlantDistK': .8}), ('foot x1.2', {'pcPlantDistK': 1.2})):
                         k3[f'{deg}@{v} {lab}'] = knee_depth(run(sweep_script(deg, v), {'P': opt}))
             out_all['part3'] = k3
+        if PART == '19':
+            allsp = {}
+            for v in (3, 4.5, 6):
+                for deg in (45, 60, 90, 120, 135, 150, 180):
+                    allsp[f'{deg}@{v}'] = part19(run(sweep_script(deg, v)), f'{deg}@{v}')
+            for f, s_ in recs.items(): allsp['rec:' + f.replace('stick-2026-12-16-', '').replace('.json', '')] = part19(run(s_), 'rec:' + f)
+            out_all['part19'] = allsp
         if PART in (None, '4'):
             o = run(recs['stick-2026-12-16-stand-after-running.json'])
             ids = [x['cut']['id'] for x in o if x['cut']]

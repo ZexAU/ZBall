@@ -1294,9 +1294,10 @@ function step(dt){
   if(mv&&mv.type==='spin')base-=.035*D.H;
   if(C.air&&C.air.flip)base+=.02*D.H;
   let pY=S.pelY.step(dt,base);
+  const PYR=C.pyParts={base,spring:pY-base,bob:0,comp:0,cap:0,set:null};   /* M19 read hook: the pelvis height's terms, read by the harness only */
   // a sharp turn's height is planned (crouch, launch, flight), like a jump's: followed exactly, not through the spring,
   // so the push up out of the squat happens while the plant foot is down
-  if(C.cut&&C.cut.script&&C.cut.T0!=null){pY=base;S.pelY.y=base;S.pelY.yd=0}
+  if(C.cut&&C.cut.script&&C.cut.T0!=null){pY=base;S.pelY.y=base;S.pelY.yd=0;PYR.spring=0;PYR.set='turn script'}
   // vertical bounce: walking vaults over the stance leg (peak at mid-stance); running is a spring-mass bounce that follows
   // a pure gravity arc between steps (slipY). The run bounce is part of the physics, so it stays on even with body motion off.
   const walkBob=body*.011*D.H*Math.cos(TAU*(2*C.phase-d));
@@ -1309,8 +1310,9 @@ function step(dt){
   const cutFlat=C.cut&&C.cut.phase!=='brake'?1-(C.cut.script?1:.85)*(C.cut.w||0):1;
   const osc=C.osc=C.cut&&C.cut.script?1-(C.cut.w||0):1;   // pelvis twist, roll and arm swing follow the gait clock, so they fade while it is paused
   pY+=mw*cutFlat*((1-run)*walkBob+run*runBob)+(C.moving?0:body*.003*D.H*Math.sin(perfT*1.7));
+  PYR.bob=pY-PYR.base-PYR.spring;
   const L=leftV(C.yaw),F=fwdV(C.yaw);
-  if(C.jump||C.land){pY=C.jump?jumpPlanY():landPlanY();S.pelY.y=pY;S.pelY.yd=0}
+  if(C.jump||C.land){pY=C.jump?jumpPlanY():landPlanY();S.pelY.y=pY;S.pelY.yd=0;PYR.set=C.jump?'jump plan':'landing plan'}
   let con=base+.15;const conFloor=base-.12*D.H,useCon=run<.5&&!C.jump&&!C.land;   // running: the soft leg reach handles overreach   // the leg-reach limit may lower the pelvis, but not collapse it
   if(!C.air&&useCon)for(const ft of feet)if(ft.state==='plant'){
     const hip=C.ppos.clone().addScaledVector(L,ft.s*D.hipW);const hz=Math.hypot(hip.x-ft.ankle.x,hip.z-ft.ankle.z);
@@ -1318,7 +1320,7 @@ function step(dt){
   // hold the centre of mass at its planned height: when the trunk leans and the body's mass sinks relative to the pelvis,
   // the pelvis rises to make up for it, as far as the legs reach
   if(!C.air)pY+=neutralComY()-C.comOff.y;
-  pY=Math.min(pY,S.con.step(dt,Math.max(con,conFloor)));
+  {const pre=pY;pY=Math.min(pY,S.con.step(dt,Math.max(con,conFloor)));PYR.comp=C.air?0:neutralComY()-C.comOff.y;PYR.cap=pY-pre;PYR.y=pY}
   const sway=body*(mw*lerp(.016,.006,run)*D.H*Math.cos(TAU*(C.phase-d/2))+(C.moving?0:.006*D.H*Math.sin(perfT*.6)));
   // The planned path (C.pos) is the centre of mass's path. The pelvis goes wherever puts the centre of mass there:
   // lean the trunk forward and the hips sit back; tuck the legs in the air and the hips drop. comOff is the pose's
