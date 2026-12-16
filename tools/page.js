@@ -21,7 +21,7 @@ const serve = root => route => {
 const initPage = ({ freeze, noTitle, gait, apx }) => {
     let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     window.__reseed = () => { s = 12345; };   // the script restarts the sequence, so objects created at load (three.js ids use Math.random) don't shift it
-    try { localStorage.clear(); if (gait) localStorage.setItem('zball.anim.v1', JSON.stringify(Object.assign({ animGait: gait }, JSON.parse(apx || '{}')))); } catch (e) {}   // ZBALL_GAIT=planted (and ZBALL_AP='{...}') runs a tool on another gait
+    try { localStorage.clear(); if (gait) localStorage.setItem('zball.anim.v1', JSON.stringify(Object.assign({ animGait: gait }, JSON.parse(apx || '{}')))); } catch (e) {}   // ZBALL_GAIT=planted runs any tool on the planted gait (T30)
     if (freeze) window.requestAnimationFrame = () => 0;
     if (!freeze || noTitle) window.__noTitle = true;   // tools that run the frame loop start in the game, not on the main menu (src/main.js)
   };
