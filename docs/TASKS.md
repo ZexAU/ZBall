@@ -30,6 +30,7 @@ current; Spec and Pass lines are untouched.
 | **T15** Flaky `tools/mocap/shot-live.js` (issue #268) | Fails in some runs (1.75 m, left-hand dribble, elbow overshoot 0.06 to 0.10 against 0.06) and stops `npm run check` before the checks after it. | Draft. | Find what varies run to run, remove it, never loosen the limit. Pass: 10 identical runs. |
 | **T3 / T16** Real limits leftovers, lane drill | Quickness and strength ceilings are built (PR 267); the advanced view, a lane-agility drill and the price re-run are not. T16: lane drill barely moves with quickness (issue #269). | Drafts. | Decision A2 in `docs/DECISIONS.md` (strength weight term) comes first. |
 | **T2, T4, T5, T6, T12** | Rule-bug sweep at tuning extremes (#187); balanced bot collapses in mirror play; pick-ups and 3P% for every bot (T5 waits on T21); 2v2 passing-lane steals and an IQ gamble trait; menu UX pass. | Drafts, Backlog. | Pick up after the items above. |
+| **T36** Rim and limbs physical, investigation (issue #295) | CJ, 16 Dec: "i want the rim to have a real impact ... limbs dont interact properly with the rest of the world too". A rim change does not move makes under shot stats, and limbs have no colliders. | Draft, not started. | Write `docs/research/rim-and-limbs.md` to the T36 pass lines (no game change), then CJ picks an option. |
 | Board | Backlog and ponders are GitHub issues; index is issue #82. | Open issues include #207, #162, #161, #154, #152, #147, #140, #125, #121, #120, #106, #78, #77, #76, #75, #74 to #62. | Follow `CONTRIBUTING.md`. |
 
 ### Done, waiting only on CJ's game
@@ -748,3 +749,44 @@ Pass lines:
 Changes: -
 Results: -
 CJ's game: catch a pass in the air, shoot: you keep travelling the way you were going.
+
+## T36: Investigate making the rim and limbs physical
+Label: Backlog (physics)        Status: draft        Issue: #295        Opened: 16 Dec 2026
+Why: CJ, 16 Dec: "i want the rim to have a real impact, and as you say, the animations don't interact with it properly, which likely
+means limbs dont interact properly with the rest of the world too". It came up while researching a roguelike mode, where traits such
+as a bigger hoop or a smaller enemy hoop only mean something if the rim decides the shot.
+Spec: an investigation only, with no game change. Write `docs/research/rim-and-limbs.md`: what is physical today, what is faked, what
+that costs in play, and options for CJ to pick from. What reading the code shows so far (to confirm with numbers):
+- The rim (a ring of capsules), neck, board, pole and pad are Rapier colliders that collide with everything (`src/hoop.js`), and the
+  ball bounces off them with `rimBounce`, `rimGrip`, `boardBounce`.
+- With `shotStats` on, the make is rolled first (`makeChance` in `src/shotmodel.js`), and `planAim` then picks an aim from a make map
+  measured on the regulation rim (`tools/calibrate.js`). A change to the rim (size, height, bounce) therefore does not move the make
+  chance until the map is measured again. With `shotStats` off, the meter only spreads the aim and the rim decides.
+- Hoop size and height are hard-coded (`HOOPS` in `src/hoop.js`: `y` 3.05, `R` 0.2345); `RIM` in `hoop.js` is the east hoop only, kept
+  for test hooks; `scoring.js` reads each hoop's own `R`.
+- Each player is one capsule in the physics world (`player.js`, `players.js`, `defender.js`, `teammate.js`). Hands, arms, feet and the
+  head have no colliders. A block is a geometric check of the ball against a hand sphere (`DEF_ARM_R`, `defHandR` in `defender.js`); a
+  catch, rebound or poke is a check against the reach envelope (`reach.js`). A dunk's hand on the rim (`dunkHang`) is animation only.
+Steps: list every hoop and limb interaction with how it is done today; measure the shot model's dependence on the rim; measure how
+often drawn limbs pass through the rim, the board or another body; write options with what CJ would see and which design principles
+each touches. Options to cover at least: (A) a make map for each rim size or height, so the model follows the rim; (B) physics first:
+the model sets only the aim spread and the rim decides (check against the 95% open-green anchor); (C) kinematic hand and forearm
+colliders driven by the animation, which the ball and the rim collide with; (D) a hand-to-rim contact for the dunk hang, rim grabs and
+goaltending or basket interference; (E) leave it as it is and say what that rules out.
+Pass lines:
+1. The report has a table of every hoop interaction (ball and rim, ball and board, ball and net, hand and rim in a dunk, hand and ball at
+   a block, body and rim, body and pole, hanging on the rim, goaltending and basket interference), each marked as physics collider,
+   geometric check, animation only or not present, with file and line.
+2. The same table for limbs: hands, forearms, upper arms, feet, head, each against the ball, another player, the rim and board, and the
+   floor.
+3. Measured with the same shots (calibration spots, fixed seed, at least 2,000 shots a case), the make rate at rim radius 0.2345, 0.26
+   and 0.28 m, once with `shotStats` off and once on. Expected: the make rate follows the radius with it off and stays flat with it on;
+   the report says whether that held.
+4. Measured in sim games with the drawn skeleton (at least 20 games, dunks, blocks and rebounds included), the count and the deepest
+   overlap of a drawn hand or forearm into the rim, the board or another player's capsule by more than 2 cm, by move.
+5. Each option (A to E) has: what CJ would see in a game, the files it touches, a size (small, medium, large), the risks, and which
+   design principles it touches (1, 2, 6 and 9 at least).
+6. No file under `src/` changes; `npm run check` passes.
+Changes: -
+Results: -
+CJ's game: nothing changes. He reads the report and picks which option, if any, to build.
