@@ -34,6 +34,8 @@ From the command line (Node 22, no install): `node run.js calib real`, `node run
 | `measure.js` | Reads the game's saved records and writes `calib-game.json` and `calib-game.js` (the game's base rates) |
 | `calib-game.json`, `calib-game.js` | The game's numbers, measured 17 Dec 2026 (generated, do not edit) |
 | `run.js` | The checks, in numbers |
+| `pool.js`, `analyze.js`, `bundle.js`, `overnight.cmd` | The batch runner, its analysis, the packer for the hub, the overnight launcher |
+| `results/` | Bundled runs the hub charts (small; the full player files stay in `runs/`, not in git) |
 | `index.html` | The hub |
 
 ## How a decision works (the report's section G, built small)
@@ -236,6 +238,30 @@ in the engine (personality `belonging`, 0.34), so prices under about 0.4 mean no
 teams, 5,000 games): the best five's overall explains r = 0.92 of margin; beyond talent, ball handlers (0.19) and a
 spread of shooting styles (0.15) go with winning, at the edge of noise. These are trial numbers for checking the tool,
 not findings.
+
+## Overnight run 1: pickup, 30,000 players (CJ's PC, 17 Dec 2026)
+
+`pool.js --mode pickup --players 30000 --minutes 240`, full court, real base rates, 23 threads on a Ryzen 7900X:
+7,391,400 games in 4.0 hours (513 a second). Bundled for the hub with `node bundle.js runs/pickup-30k`
+(`results/pickup-30k.js`; the hub's Overnight results tab). Noise per player ±0.36 net per 100 against a spread of 9.7
+between players, so the numbers below are measured, not noise. Mostly they are findings about the engine.
+
+1. **Stars end nearly every possession.** Usage by overall: 60-64, 5%; 70-74, 19%; 80-84, 51%; 90-94, 91% (NBA highest
+   about 35%). Stars average 2 to 5 assists per 100 possessions and play 43 to 45 minutes. So overall predicts value
+   with r = 0.91 (1.21 net per 100 an overall point, and rising faster at the top), and the league runs far off the real
+   one: 1.268 points per possession (1.145), eFG 61.0% (54.3%), assists 38.8% of made baskets (63.6%). The fact the
+   engine gets wrong: the defence never shades toward the biggest threat (no help toward him, no doubles), so his option
+   stays the best one every time. Proposed fix: help and rotations by threat, not a cap on his shots.
+2. **Tendencies and personality barely matter.** Every tendency is worth under 0.25 net per 100 for a standard deviation;
+   personality is within ±0.05. In the report's model IQ narrows the choice to a band around the best option and
+   tendencies choose inside it; with good IQ the band is too narrow for tendencies to show. This collides with CJ's Q4
+   (identity from per-player tendencies): asked CJ whether tendencies should have more room (17 Dec).
+3. **Some ratings do nothing in the engine.** Strength 0.06, height -0.12, hands defence 0.15, pass accuracy 0.16 per
+   standard deviation. On-ball defence (2.06), top speed (1.63), the two rebounding ratings (1.08, 1.02) and three-point
+   (0.95) lead; advantage recognition (0.67) and rebound position (0.61) lead the IQ fields. The price list is partly a
+   map of what the engine wires up.
+4. **For the game:** the same price check run on ZBall's own headless games with random builds would show which of the
+   game's ratings change outcomes and which do nothing. Proposed for the Mediator.
 
 ## Proposal: the overnight run (17 Dec 2026, waiting for CJ's go-ahead)
 

@@ -70,6 +70,7 @@
     <button data-t="league">League</button>
     <button data-t="players">Players</button>
     <button data-t="john">John A / John B</button>
+    <button data-t="results">Overnight results</button>
     <button data-t="calib">Calibration</button>
     <button data-t="about">About</button>
   </nav>
@@ -153,6 +154,25 @@
   <div class="card" style="margin-top:16px"><h2>End of season, change from the start, every seed</h2><div id="jTable"></div></div>
 </section>
 
+<section id="results">
+  <div class="card">
+    <div class="row" style="align-items:center"><h2 style="margin:0">Overnight results</h2><select id="rSel"></select><span class="small muted" id="rInfo"></span></div>
+    <p class="small muted" id="rNone" style="display:none">No results bundled yet. After a run: <code>node bundle.js runs/NAME</code>, then reload.</p>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <div class="card" style="flex:1 1 560px"><h2>Value against overall rating</h2><p class="small muted">Each dot is a player (a sample of the pool): net points per 100 possessions with him on the floor, against his overall. The line is what his overall predicts; dots above it beat it.</p><div class="chart" id="rScatter"></div></div>
+    <div class="card" style="flex:1 1 420px"><h2>Who ends the possessions</h2><p class="small muted">Usage: the share of his team's possessions a player ends (shot, free throws or turnover) while on the floor, by overall rating. The line marks the NBA's highest, about 35%.</p><div id="rUsage"></div></div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <div class="card" style="flex:1 1 560px"><h2>What each field is worth</h2><p class="small muted">Net points per 100 possessions for one standard deviation more of the field, all fields measured at once. Near zero means the field changes nothing in this engine.</p><div class="legend" id="rPriceLegend"></div><div id="rPrices"></div></div>
+    <div class="card" style="flex:1 1 420px"><h2>What goes with beating your overall</h2><p class="small muted">Correlation with how far a player beat (or missed) what his overall predicts. Box-score habits are results, so they show what winners do, not what makes them win.</p><div id="rResid"></div></div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <div class="card" style="flex:1 1 560px"><h2>The league against the real one</h2><p class="small muted">The weakness gates: where the run's league is far from the NBA, findings that lean on it are suspect.</p><div id="rGates"></div></div>
+    <div class="card" style="flex:1 1 420px"><h2>Top players</h2><div id="rTop" style="max-height:520px;overflow:auto"></div></div>
+  </div>
+</section>
+
 <section id="calib">
   <div class="card">
     <h2>Calibration: the real world, the ZBall game and the paper league</h2>
@@ -184,6 +204,8 @@
 <script src="real.js"></script>
 <script src="calib-game.js"></script>
 <script src="engine.js"></script>
+<script src="results/index.js"></script>
+<script>(window.PL_RESULT_NAMES || []).forEach(n => document.write('<script src="results/' + encodeURIComponent(n) + '.js"><\/script>'));</script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -202,6 +224,7 @@ $('nav').addEventListener('click', e => {
   for (const s of document.querySelectorAll('section')) s.classList.toggle('on', s.id === t);
   if (t === 'players') renderPlayers();
   if (t === 'calib' && !S.calibDone) renderCalib();
+  if (t === 'results') renderResults();
 });
 
 // ---------- calibration ----------
@@ -508,6 +531,61 @@ function renderKnobs() {
   $('knobs').querySelectorAll('input').forEach(i => i.oninput = () => { PL.knobs[i.dataset.k] = +i.value; $('kv_' + i.dataset.k).textContent = (+i.value).toFixed(3); });
 }
 $('kApply').onclick = async () => { await calibrate(); renderCalib(); };
+
+// ---------- overnight results ----------
+const LAYER = { rating: ['Rating', 'var(--s1)'], tendency: ['Tendency', 'var(--s2)'], iq: ['IQ', 'var(--s3)'], personality: ['Personality', 'var(--text-3)'], body: ['Body', 'var(--text-3)'], stat: ['Habit (box score)', 'var(--text-3)'] };
+function renderResults() {
+  const R = window.PL_RESULTS || {}, names = Object.keys(R);
+  $('rNone').style.display = names.length ? 'none' : '';
+  if (!names.length) return;
+  if (!$('rSel').options.length) { $('rSel').innerHTML = names.map(n => '<option>' + esc(n) + '</option>').join(''); $('rSel').onchange = renderResults; }
+  const D = R[$('rSel').value], A = D.analysis, m = D.meta;
+  $('rInfo').textContent = (+m.played).toLocaleString() + ' games, ' + m.players.toLocaleString() + ' players, ' + m.mode + ', ' + m.court + ' court, ' + Math.round(m.gamesPerSec) + ' games a second for ' + (m.secs / 3600).toFixed(1) + ' hours. Noise per player ±' + A.meanSe.toFixed(2) + ' against a spread of ' + A.netSd.toFixed(1) + '.';
+  // scatter
+  const el = $('rScatter'), W = Math.max(320, el.clientWidth || 560), H = 320, mg = { l: 44, r: 12, t: 10, b: 34 };
+  const xs = D.sample.map(p => p.ovr), ys = D.sample.map(p => p.net);
+  const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 2, y1 = Math.max(...ys) + 2;
+  const X = x => mg.l + (x - x0) / (x1 - x0) * (W - mg.l - mg.r), Y = y => H - mg.b - (y - y0) / (y1 - y0) * (H - mg.t - mg.b);
+  let svg = '<svg width="' + W + '" height="' + H + '" style="display:block">';
+  for (let v = Math.ceil(y0 / 10) * 10; v <= y1; v += 10) svg += '<line x1="' + mg.l + '" x2="' + (W - mg.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text x="' + (mg.l - 6) + '" y="' + (Y(v) + 4) + '" fill="var(--text-3)" font-size="11" text-anchor="end">' + v + '</text>';
+  for (let v = Math.ceil(x0 / 10) * 10; v <= x1; v += 10) svg += '<text x="' + X(v) + '" y="' + (H - mg.b + 15) + '" fill="var(--text-3)" font-size="11" text-anchor="middle">' + v + '</text>';
+  svg += '<text x="' + ((mg.l + W - mg.r) / 2) + '" y="' + (H - 3) + '" fill="var(--text-2)" font-size="11" text-anchor="middle">Overall rating</text>';
+  for (const p of D.sample) svg += '<circle cx="' + X(p.ovr).toFixed(1) + '" cy="' + Y(p.net).toFixed(1) + '" r="2.6" fill="var(--s1)" fill-opacity="0.45"/>';
+  svg += '<line x1="' + X(x0) + '" y1="' + Y(A.ovrFit.a + A.ovrFit.b * x0) + '" x2="' + X(x1) + '" y2="' + Y(A.ovrFit.a + A.ovrFit.b * x1) + '" stroke="var(--s2)" stroke-width="2"/>';
+  svg += '<circle id="rHi" r="5" fill="none" stroke="var(--text)" stroke-width="2" style="display:none"/></svg>';
+  el.innerHTML = '<div class="small muted">Net points per 100 possessions on the floor</div>' + svg + '<div class="tip"></div><div class="small muted">Overall predicts value with r = ' + A.ovrR.toFixed(2) + '; each overall point is worth ' + A.ovrFit.b.toFixed(2) + ' points per 100.</div>';
+  const sv = el.querySelector('svg'), tip = el.querySelector('.tip'), hi = sv.querySelector('#rHi');
+  sv.onmousemove = e => { const r = sv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; let best = null, bd = 400;
+    for (const p of D.sample) { const d = (X(p.ovr) - px) ** 2 + (Y(p.net) - py) ** 2; if (d < bd) { bd = d; best = p; } }
+    if (!best) { tip.style.display = 'none'; hi.style.display = 'none'; return; }
+    hi.style.display = ''; hi.setAttribute('cx', X(best.ovr)); hi.setAttribute('cy', Y(best.net));
+    tip.style.display = 'block'; tip.innerHTML = '<b>' + esc(best.name) + '</b> (' + esc(best.label) + ')<br>Overall ' + best.ovr + ', IQ ' + best.iq + ', ' + best.h.toFixed(2) + ' m<br>Net ' + best.net.toFixed(1) + ' (overall predicts ' + (A.ovrFit.a + A.ovrFit.b * best.ovr).toFixed(1) + ')<br>Usage ' + best.use.toFixed(0) + '%, ' + best.pts.toFixed(0) + ' pts and ' + best.ast.toFixed(1) + ' ast per 100, ' + best.min.toFixed(0) + ' min';
+    tip.style.left = Math.min(X(best.ovr) + 12, W - 230) + 'px'; tip.style.top = Math.max(0, Y(best.net) - 20) + 'px'; };
+  sv.onmouseleave = () => { tip.style.display = 'none'; hi.style.display = 'none'; };
+  // usage by overall
+  const um = 100;
+  $('rUsage').innerHTML = '<table><tr><th class="l">Overall</th><th>Players</th><th class="l" style="width:45%">Usage</th><th>Min</th><th>Ast/100</th></tr>' + D.byOvr.map(b =>
+    '<tr><td>' + b.band + '-' + (b.band + 4) + '</td><td>' + b.n.toLocaleString() + '</td><td class="l"><div class="bar" style="height:12px"><i style="width:' + Math.min(100, b.use / um * 100) + '%"></i><b style="left:35%" title="NBA highest, about 35%"></b></div></td><td>' + b.min.toFixed(0) + '</td><td>' + b.ast.toFixed(1) + '</td></tr>').join('') + '</table><p class="small muted">Bar: 0 to 100%. Marker: 35%.</p>';
+  // prices
+  const pf = A.fields.filter(f => f.price != null).sort((a, b) => Math.abs(b.price) - Math.abs(a.price));
+  const pm = Math.max(...pf.map(f => Math.abs(f.price)));
+  $('rPriceLegend').innerHTML = ['rating', 'tendency', 'iq', 'personality'].map(k => '<span><span class="dot" style="background:' + LAYER[k][1] + '"></span>' + LAYER[k][0] + '</span>').join('');
+  $('rPrices').innerHTML = '<div style="display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 52px;gap:3px 10px;align-items:center;font-size:12px">' + pf.map(f => {
+    const w = Math.abs(f.price) / pm * 50, left = f.price >= 0 ? 50 : 50 - w;
+    return '<span>' + esc(f.key.replace(/_/g, ' ')) + ' <span class="muted">' + LAYER[f.layer][0].toLowerCase() + '</span></span><div style="position:relative;height:10px;background:var(--surface-2);border-radius:3px"><i style="position:absolute;top:0;bottom:0;left:' + left + '%;width:' + w + '%;background:' + LAYER[f.layer][1] + ';border-radius:3px"></i><b style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--text-3)"></b></div><span style="text-align:right">' + f.price.toFixed(2) + '</span>'; }).join('') + '</div>';
+  // residual correlates
+  const rf = A.fields.slice().sort((a, b) => Math.abs(b.r_resid) - Math.abs(a.r_resid)).slice(0, 18);
+  $('rResid').innerHTML = '<div style="display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 44px;gap:3px 10px;align-items:center;font-size:12px">' + rf.map(f => {
+    const w = Math.abs(f.r_resid) * 100, left = f.r_resid >= 0 ? 50 : 50 - w / 2 * 1;
+    return '<span>' + esc(f.key.replace(/_/g, ' ')) + ' <span class="muted">' + LAYER[f.layer][0].toLowerCase() + '</span></span><div style="position:relative;height:10px;background:var(--surface-2);border-radius:3px"><i style="position:absolute;top:0;bottom:0;left:' + (f.r_resid >= 0 ? 50 : 50 - w / 2) + '%;width:' + (w / 2) + '%;background:' + LAYER[f.layer][1] + ';border-radius:3px"></i><b style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--text-3)"></b></div><span style="text-align:right">' + f.r_resid.toFixed(2) + '</span>'; }).join('') + '</div><p class="small muted">Bars run from -1 to +1. Habits that are part of scoring (points, usage) are expected here.</p>';
+  // gates
+  const Lr = D.league, Rr = D.real;
+  const G = [['Points per possession', 'pts_per_poss', v => v.toFixed(3), 0.05], ['Effective FG%', 'efg', pct, 0.03], ['Three-point attempt rate', 'three_rate', pct, 0.05], ['Assists per made FG', 'assist_rate', pct, 0.1], ['Turnovers per possession', 'tov_rate', pct, 0.02], ['Offensive rebound rate', 'oreb_rate', pct, 0.03], ['Free throws per FGA', 'ft_rate', v => v.toFixed(3), 0.05], ['Transition share', 'transition_share', pct, 0.04], ['Seconds per possession', 'secs_per_poss', v => v.toFixed(1), 1.5]];
+  $('rGates').innerHTML = '<table><tr><th class="l">Measure</th><th>This run</th><th>NBA</th><th class="l">Gate</th></tr>' + G.map(([lab, k, f, tol]) => { const a = Lr[k], b = Rr[k]; const d = a == null || b == null ? null : Math.abs(a - b);
+    return '<tr><td>' + lab + '</td><td>' + (a == null ? '-' : f(a)) + '</td><td>' + (b == null ? '-' : f(b)) + '</td><td class="l">' + (d == null ? '' : d > 2 * tol ? '<span class="flag-bad">far off</span>' : d > tol ? '<span class="flag-warn">off</span>' : '<span class="flag-ok">close</span>') + '</td></tr>'; }).join('') + '</table>';
+  // top players
+  $('rTop').innerHTML = '<table><tr><th class="l">Player</th><th>Ovr</th><th>Net</th><th>Beat ovr by</th><th>Usage</th><th>3PA rate</th></tr>' + A.top.map(p => '<tr><td>' + esc(p.name) + ' <span class="tag">' + esc(p.label) + '</span></td><td>' + p.ovr + '</td><td>' + p.net.toFixed(1) + '</td><td>' + (p.net - p.exp).toFixed(1) + '</td><td>' + p.stats.usage_100.toFixed(0) + '%</td><td>' + pct(p.stats.three_rate) + '</td></tr>').join('') + '</table>';
+}
 
 // ---------- start ----------
 $('modelled').textContent = 'Ratings: ' + PL.RATINGS.join(', ') + '. Tendencies: ' + PL.TENDENCIES.join(', ') + '. IQ: ' + PL.IQ.join(', ') + '. Personality: ' + PL.TRAITS.concat(PL.MOTIVES).join(', ') + '. Keys follow the report (T.1).';
