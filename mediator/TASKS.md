@@ -255,7 +255,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M21: Why the live jump-shot check no longer starts inside `npm run check` (measure, then fix the cause)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one browser start path, repeated runs)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one browser start path, repeated runs)        For: the Agent project's second chat
 Why: CJ's rules: every change is judged by checks that repeat (Mediator rule 7: a judge is trusted only when it is repeatable).
 M9 and M20 (archive): `tools/mocap/shot-live.js` stops `npm run check` with "Page did not start" (`tools/page.js` 35, 60 s) in three of
 three chained runs, also on `main` without M9; run on its own it passes; it passed in the chain on 16 Dec 23:10 with no `src/` change since.
