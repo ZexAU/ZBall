@@ -121,8 +121,10 @@ tool that drives the sandbox and the game with the same stick moves.
 **Research (Claude Duet, no repo files)**, written as briefs before phase 1 needs them: real mechanics of stopping into stillness
 vs stopping into a re-launch; first-step mechanics (trunk, shin, step length and rate over the first three steps); how games read
 intent from a stick (release vs small adjustments, motion matching, input delay); free motion-capture sources with stops, cuts
-and starts. Not repeating briefs 1, 3, 4 and 5 (`docs/handoff-assets/research-briefs/`); brief 2 (cuts), which the sandbox cites,
-is not in the repo.
+and starts. Not repeating briefs 1 to 5. Brief 2 (starting, stopping, turning, cutting; the source of the sandbox's turn numbers) is CJ's
+Claude Doc https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, to be committed by the Agent in M1. It does not cover a stop
+into stillness against a stop into a re-launch, or reading intent from the stick: those are the new briefs.
+Agreed by CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match".
 
 ## Asked for, not yet a task (Mediator)
 
@@ -143,7 +145,50 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-None yet. The Mediator writes the first task. Open work carried over from before (re-write here before the Agent builds on it):
-T30 (planted gait and new body, `Animation`), T36 (realistic movement: step 1 built, rejected by CJ on feel; the sandbox's
-movement planner is the likely target), T34 (menus), T35 (air-catch shot momentum), T37 (the body gates everything). Their full
-text and results are in `mediator/TASKS-archive.md`; the current state is in `docs/STATE.md` "Now".
+## M1: What the sandbox's movement is, and what the game would need to run it
+Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: main (docs only)        Size: 2 hours
+Why: CJ, 16 Dec: "phase 2 is what i was hoping for all along. i wanted the sandbox to become the movement, or at least ensure our
+game can map the systems to match, rather than haphazardly approximating." And: "i feel our current system misses heavily, so the
+tasks miss heavily." Plan: movement, phase 0. Decisions Part B (movement plan; sandbox is the target).
+Spec: measure and write only; no change to `src/`, the sandbox or any tool.
+1. Commit CJ's Brief 2 (the Claude Doc https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, exported as markdown, unedited) as
+   `docs/handoff-assets/research-briefs/brief-2-result.md`, and add it to the list in that folder.
+2. In `docs/movement-animation.md`, a new section "The sandbox's movement, piece by piece" (no new document) with:
+   a. **Inventory.** Every function and tuning table in `tools/anim-sandbox/index.html` on `Animation`, one row each, grouped as
+      movement planning (how the body's centre, facing and phase are decided), foot planning, body pose, drawing only, test
+      harness or UI. For each movement-planning and foot-planning row: what it does in one line, its line numbers, and its
+      status in the game on `Animation`: **in the game** (same logic; give the game file and line), **imitated** (the game does
+      something to look like it; file and line, and how it differs) or **missing**.
+   b. **What the planner needs and gives.** Its inputs (stick or command, ratings, body size, time step, floor contact) and
+      outputs (centre position and velocity, facing, phase, foot plants, pelvis drop), with the line where each is read or
+      written. For each, what the game has in its place today (`src/player.js`, `src/movereal.js`, `src/anim.js`, `src/physics.js`),
+      and what differs: units, time step (the sandbox's clock against the game's physics step), coordinate frame, who owns the
+      position (the physics capsule or the planner), ratings (sandbox agility against the game's ratings).
+   c. **Can it run without a browser.** Which parts touch the page or Three.js, and which would run in the headless sim as they
+      are (the game's checks and online snapshot need this).
+   d. **What the sandbox does not have yet** among CJ's four concerns (the requests list in `mediator/TASKS.md`): a stop into
+      stillness on a released stick, small shifts that are not a stop, a body push-off on a start, the legs on a 90 deg cut; and
+      where its input comes from today (keys, demo reel), and where a controller would plug in.
+   e. **Options**, at most three, for how the game could take the planner (for example: the planner owns the player's position
+      and the capsule follows it; the planner runs beside the game and its output steers the capsule; the planner is rewritten
+      into `src/`), each with what it changes, what it risks (online, rules, bots, the headless sim) and a size. A proposal only:
+      the Mediator and CJ decide.
+Switch: none (no behaviour change).
+Pass lines:
+1. `docs/handoff-assets/research-briefs/brief-2-result.md` exists and its text matches the Doc's export (the Mediator diffs them).
+2. The inventory has one row for every `function` and every top-level `const` table in the sandbox file (the Mediator counts
+   them with grep and compares; zero missing).
+3. Every row marked in the game or imitated names a game file and line that exists on the `Animation` head the Results name; the
+   Mediator opens at least 10 of them, and every one checked says what the row claims. Any wrong one fails this line.
+4. Parts b, c, d and e are present, and every claim in them names a file and line.
+5. `git diff --stat` for the commits named shows changes only to `docs/movement-animation.md`,
+   `docs/handoff-assets/research-briefs/` and `mediator/TASKS.md` (Results).
+Reading rule: no measurement noise (a written inventory). Stop condition: if the sandbox's planner cannot be read apart from its
+drawing (the two are mixed in the same functions), say where under Results and stop at part a; the Mediator then writes the next
+task to separate them in the sandbox first.
+Expected in CJ's game: nothing changes. CJ gets a short summary from the Mediator after its check: what the game already has,
+what it imitates, what is missing, and the options.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
