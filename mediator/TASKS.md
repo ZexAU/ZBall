@@ -222,7 +222,7 @@ Results (Agent, 16 Dec 2026):
   sbody.js 13; skeleton.js 68; sim/context.js 32). Sandbox line numbers in parts b to d were re-printed the same way and 11 were
   corrected before the commit.
 - **Findings in short.** Movement and foot planning: 11 rows in the game (the foot planner, drawn only), 17 imitated, 15
-  missing (the whole sharp turn: `sharpTick`, `sharpAcc`, `sharpYaw`, `sharpDrop`, `sharpPredict`, `sharpTarget`, `TURN`; the jump
+  missing [correction, same day: counted from the table these are 9 in the game, 12 imitated, 13 missing, 34 rows] (the whole sharp turn: `sharpTick`, `sharpAcc`, `sharpYaw`, `sharpDrop`, `sharpPredict`, `sharpTarget`, `TURN`; the jump
   dip and push; spin, juke, flip; `neutralComY`). The stop condition did not apply: planning and pose share `step` (952 to 1027
   planning, 1029 to 1126 pose) but are separable by line; the sharp turn depends on foot touchdowns, so the foot planner is part
   of the movement. Of CJ's four concerns: braced stop missing, small shifts missing, start push-off partly there, 90 deg cut legs
