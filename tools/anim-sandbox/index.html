@@ -144,7 +144,7 @@ const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1,flickDeg:
   pcT0:.10,pcTdeg:.0023,pcPen45:.15,pcPen90:.19,pcPen180:.42,pcDrop45:.04,pcDrop90:.10,pcDrop180:.12,pcExit45:1,pcExit90:.745,pcExit180:.55,
   pcPelvis:.45,pcPreTurn:0,pcBrakeMax:.6,pcPlantEff:.85,pcDriveMin:.12,
   pcLoad:true,pcMuEff:.9,pcFpk:3.8,pcHpk:1.8,pcFall:.3,pcFallT:.12,pcRiseDec:4};  // W: body mass in kg, appearance only for now (physics works per kg)
-const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true,pcuts:false};   // pcuts (Planted cuts, M14): off by default until M14 is settled
+const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true,pcuts:true};   // pcuts (Planted cuts, M14/M15): on by default in the sandbox for testing (M16)
 const DBG={plants:true,trail:true,graph:true};
 
 // Second-order dynamics: f = speed (Hz), z = damping (below 1 overshoots), r = initial response.
