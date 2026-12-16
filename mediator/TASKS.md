@@ -50,6 +50,9 @@ branch: two chats writing it on different branches would conflict). Finished tas
    against it, and we look further into what they agree on"]
 12. **Every task has a size** (a time budget, written by the Mediator), set from a count of the work first (M4: 2,540 literals do
    not fit 2 hours).
+13. **Test builds default on.** A new switch is on by default in the sandbox and on /test/ from its first push, finished or not, so CJ
+   can test it; only `main` keeps it off. A task that stops does not switch its work off there. (CJ, 16 Dec: "why is it default off? i
+   mentioned it should default on for testing purposes".)
 
 ## The Agent's rules
 
@@ -178,12 +181,14 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 22:00 | M7 follow-ups (Agent): the bot asks the body again up to the press (decision-to-press gap: 2 of 605 dunk decisions laid up, and dunk decisions turning into jump shots); `pickPlan`'s rim plan asks the body too; fix the counting tool's away-row labels | Gap: M9. Others later |
 | 16 Dec, 22:08 | From M6: on tight circles (r 4 and 2 m) the drawn centre sits behind the feet a little more often and further than on a straight sprint (p10 -25 and -31 cm against -19); cause unknown; no real-world reference for forward-back balance on a curve | Next sandbox task, after CJ says how he wants it judged |
 | 16 Dec, 22:08 | From M6: with Curves on, the sandbox's Cuts test is worse (slips 2 to 3, worst joint 11 to 25 deg); the 90 deg stick-jump cut slips and falls (also before M6) | Not yet a task |
-| 16 Dec, 22:15 | Sandbox, CJ's pad: sharp turns short of 180 are a jumble of legs; "anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version" | M14 (M10 stopped on a Spec contradiction) |
+| 16 Dec, 22:15 | Sandbox, CJ's pad: sharp turns short of 180 are a jumble of legs; "anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version" | M15 (M10 stopped on a Spec contradiction; M14 built, stopped on the plant's push) |
 | 16 Dec, 22:15 | Sandbox: "i then did a large arc where he stayed quite acceptable, but body leans way too much" (measured: planned lean median 21 deg, up to 36 deg at r 1 m and 2.7 m/s, which is tan(lean) = v^2/(g r); trunk roll median 17 deg) | Paused by CJ, 16 Dec 22:19: "let's pause the lean concern until we get everything else smooth". Open question for then: the amount (less grip, wider or slower arcs) or the way he leans (stiff pole, head tilted) |
 | 16 Dec, 22:15 | Sandbox: "he also still sits futher back than his feet although only after running around for a time" (measured: standing root 5.3 cm behind the ankles after running, 0.0 at the start) | M11 (diagnosis) |
 | 16 Dec, 22:20 | M8 causes still without a task: (1) the sim's default `oppBuild: 'mirror'` (`sim/sim.js` 45) makes both sides attack with the home build in every headless measurement since 14 Dec; (3) starting a game from the background game can save your build into the away kit (`src/menuplay.js` 92, `src/players.js` 215). The skewed measurements need re-running | After M12 and M9 |
 | 16 Dec, 22:20 | CJ's exact symptom (drawn body shrinking and growing with possession) is not reproduced by M8 | Mediator asked CJ for a bug log and how he started the game |
 | 16 Dec, 22:28 | From M12: two body conventions (defenders and off-ball players: origin at the reference `FEET`; the attacker: own origin), `FEET` used 36 times in 16 files | Debt; M13 works around it without changing them. A cleanup task later, when it blocks something |
+| 16 Dec, 23:19 | From M13's check: the drawn height of a 2.20 m player swings with the role (top 1.70 m defending, up to 1.89 m attacking); a defensive crouch may be the "shrinking" CJ saw | Waiting on CJ's bug log |
+| 16 Dec, 23:19 | `npm run check:online` does not repeat in the Agent's workspace (fails on different steps with and without a change) | Not yet a task; a check that does not repeat cannot judge a pass |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -191,103 +196,45 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M14: Every sharp change of direction is a planned brake, plant and launch, the 180 included (sandbox)
-Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner by angle, `cut-check.py` already built in M10)        For: the main Agent chat
-Why: CJ, 16 Dec: "the brake change thing only works when near perfectly 180 degrees. i propose anything that changes direction uses that
-animation, and the launch pivots slightly compared to the 180 version. this should cover the worst issue where a turn but not quite 180
-becomes a jumbled mess of legs"; "i did a bunch of sharp turns that i think should initiate a stop pivot, but instead the legs go wild".
-Standing decision (Decisions Part B): a visible body response within about 100 ms of a stick change ("for the input, 100 is very
-reasonable"). M10 (archive): measured before any change, today's 180 shows nothing for 317 ms at 3 m/s (708 ms at 150 deg) and plants
-0.61 to 0.64 s at 4.5 to 6 m/s; turns of 45 to 120 deg are plain cuts with catch steps in 6 of 12 sweep cases and falls at 90 and 120 deg.
-References (Brief 2, motion brief 9): plant contact about 0.10 + 0.0023 x angle s; a penultimate braking step from about 60 deg (0.19 s at
-90, 0.38 to 0.46 s at 180; knee to 1.8 rad at 90, 2.0 to 2.1 at 180); pelvis pre-rotated about 0.45 x the angle; exit at 100%, 72 to 77% and
-55% of the approach speed at 45, 90 and 180 deg.
-Spec: in the sandbox only. One planner (brake, penultimate step, plant, drive out) for every direction change the flick read (M6) calls a
-cut, from the cut threshold to 180 deg, each phase scaled by the angle from the references; the launch turns the body by the angle asked.
-The 180 is part of it and may change. The body shows the brake (pelvis drop, turn or lean) within 100 ms of the flick at every speed, also
-when the speed is already under the approach speed. Every value a slider with a plain tooltip, marked with its brief or [est.].
-Exit share is the speed when the plant ends over the plan's approach speed (min(entry speed, 5.6 - 0.009 x angle)).
-Must not change: curves (a sweeping stick still runs a curve), straight running.
-Switch: a sandbox layer "Planted cuts" (on by default in the sandbox); off gives today's behaviour exactly.
-Pass lines (all measured with `tools/anim-sandbox/harness/cut-check.py`, extended as needed):
-1. CJ's two recordings replayed: every cut is the planned plant (the cut log lists angle and planner); catch lifts (overstretch, past the
-   lift point, missed step) during cuts: 0; with falls on, 0 falls and 0 slips during cuts.
-2. The sweep (45, 60, 90, 120, 150, 180 deg at 3, 4.5 and 6 m/s): plant contact within 15% of 0.10 + 0.0023 x angle s; exit share within
-   0.08 of the reference at that angle (interpolated between 45, 90 and 180); the run after the launch within 5 deg of the asked
-   direction; catch lifts 0; falls and slips 0 with falls on.
-3. Pelvis pre-rotation at the plant within 0.1 rad of 0.45 x the angle at 45, 90, 135 and 180 deg.
-4. Flick to first visible brake (pelvis height or yaw change over 1 cm or 2 deg): 100 ms or less in every sweep case.
-5. M6's three circles: still no cuts; `curve-check.py` otherwise unchanged except where a cut it lists is now planned (listed).
-6. M5's tool on the two recordings: in the cut phase, the drawn centre behind the rear heel no more often than before (numbers both ways).
-7. With "Planted cuts" off: the nine tests, `stick-check.py`, `curve-check.py` and `cut-check.py` identical to before (exact).
-8. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
-Reading rule: deterministic (exact repeats). Stop condition: if a line cannot be met at some angle or speed because the references
-disagree with each other there, stop and show the numbers; the Mediator decides. No other stops on the 180's account.
-Expected in CJ's game: at /test/sandbox/, any sharp turn brakes, plants the outside foot and launches the new way: a slight pivot at 60
-deg, more at 90, the full turn at 180. The body reacts at once to the flick, even at a jog. No jumble of legs. The 180 changes a little
-(it reacts sooner, plants a touch shorter at speed): CJ looks at it again.
-Results (Agent, 16 Dec 2026): **built, then stopped at the stop condition** (exit speed against plant time and grip); the
-layer is **off by default** for now, so /test/sandbox/ behaves as before (turn on "Planted cuts" in the layers panel to see it).
-- **Files and commit.** `Animation` 5c674d4: `tools/anim-sandbox/index.html` (the "Planted cuts" layer `LY.pcuts`, `pcutPlan`,
-  16 sliders with their sources in the Game feel group; the layer checkboxes now show each layer's real state),
-  `harness/cut-check.py` (adds the planner per cut, the plan's approach speed, the exit share as M14 defines it, 135 deg in the
-  sweep). Nothing outside `tools/anim-sandbox/`.
-- **What it does (layer on).** Every cut the flick read starts runs the sharp turn's phases, scaled by the angle: plant contact
-  (0.10 + 0.0023 x angle) x agility, penultimate step 0.15 / 0.19 / 0.42 s at 45 / 90 / 180 deg, hip drop 0.04 / 0.10 / 0.12 x H,
-  exit 100 / 74.5 / 55%, pelvis turned 0.45 x angle by the plant (30% of it shown from the flick), the plant foot placed opposite
-  the planned change of velocity, the drive filling the rest of the planned contact. The plan sets the entry speed at the plant
-  so the plant can make the change in its time; under 90 deg, when no entry speed can, he keeps his speed and the plant turns him
-  as far as its push allows, the next steps finishing the turn (Brief 2, "about 0.7 x the requested angle per cut").
-- **Measured with the layer on** (`cut-check.py`, falls on, agility 70; columns: plant contact against 0.10 + 0.0023 x angle;
-  exit share (speed when the plant ends / min(entry, 5.6 - 0.009 x angle)) against the reference; pelvis at the plant against
-  0.45 x angle; flick to first visible brake):
-  | Case | Contact | Exit share (ref) | Pelvis, rad (ref) | Visible, ms | Falls / slips | Catches |
-  |---|---|---|---|---|---|---|
-  | 45 at 3 / 4.5 / 6 | +2% each | 1.01 / 0.99 / 0.99 (1.00) | 0.35 (0.35) | 83 / 92 / 33 | 0 | 0 |
-  | 60 at 3 / 4.5 / 6 | +2% | 0.93 / 0.91 / 0.91 (0.915) | 0.47 (0.47) | 75 / 75 / 33 | 0 / 0 / 1 and 1 | 0 |
-  | 90 at 3 / 4.5 / 6 | 0% | **0.58 / 0.54 / 0.57** (0.745) | 0.70 (0.71) | 67 / 67 / 33 | 0 / 0 / 1 and 0 | 1 / 0 / 0 |
-  | 120 at 3 / 4.5 / 6 | 0% | 0.59 / **0.34 / 0.35** (0.68) | 0.94 (0.94) | 67 / 67 / 33 | 0 / 1 / 1 | 1 / 1 / 1 |
-  | 135 at 3 / 4.5 / 6 | -1% | 0.66 / **0.27 / 0.26** (0.647) | 1.06 (1.06) | 67 / 67 / 33 | 0 / 1 / 2 and 1 | 0 / 1 / 1 |
-  | 150 at 3 / 4.5 / 6 | -1% | 0.63 / **0.26 / 0.24** (0.615) | 1.18 (1.18) | 67 / 67 / 33 | 0 / 1 / 1 | 0 / 1 / 0 |
-  | 180 at 3 / 4.5 / 6 | -1% | 0.56 / 0.49 / **0.43** (0.55) | 1.41 (1.41) | 58 / 25 / 33 | 0 / 1 / 0 | 1 / 0 / 0 |
-  Run after the launch: 0.0 to 7.6 deg off (over 5 deg at 60 at 4.5 and 6, 90 at 6, 45 at 6). CJ's arc recording: 4 cuts (61 to
-  93 deg), all planted; catches in cuts 2; falls 3, slips 3 (not yet split by phase). Stand-after-running: 1 cut (79 deg),
-  planted, 8 catches (overstretch), 6 falls (3 tip-overs, 2 slips, 1 step). M6's circles: still 0 cuts; the jump-90 cut is
-  now planned.
-- **Why stopped: the references together need a plant push the sandbox's grip does not allow.** Taking the best possible entry
-  speed (a stop for 90 deg and over), the least velocity change the plant must make, over the references' contact time:
-  | Angle | Contact, s | Needed, from entry 3 / 4.5 / 6 m/s |
-  |---|---|---|
-  | 45 | 0.204 | 1.06 / 1.59 / 1.84 g |
-  | 60 | 0.238 | 1.02 / 1.53 / 1.72 g |
-  | 90 | 0.307 | 0.74 / 1.11 / 1.18 g |
-  | 120 | 0.376 | 0.55 / 0.83 / 0.83 g |
-  | 135 | 0.410 | 0.48 / 0.71 / 0.71 g |
-  | 180 | 0.514 | 0.33 / 0.43 / 0.43 g |
-  The sandbox's plant push is 0.78 g at agility 70 (0.68 to 0.84 g by agility, "kept just under the grip limit"), and its slip
-  check trips at the shoe grip, 1.0 g. And arriving stopped needs braking the references do not show either: Brief 2's own
-  180 arrives at 2.68 of 4.0 m/s and makes 4.88 m/s in the 0.51 s plant, about 1 g. Under 90 deg the plan already turns only
-  partly (exit shares pass); from 90 deg at speed it cannot both brake that hard before the plant and fit the plant's time.
-  Tried with the plant push at 1.0 g (braking cap 0.8 g) and at 1.2 g (1.0 g): slips and falls in most sweep cases (1.0 g:
-  14 of 21 cases fall; 1.2 g: 19 of 21).
-- **Options (for the Mediator and CJ; recommendation first):**
-  1. **Keep the plant time and grip, let the exit share fall at speed** (judge it at 3 m/s, or against what the grip allows):
-     contact, pelvis, the visible brake and the 45 and 60 deg exits already pass; then fix the falls and catches.
-  2. Keep the exit share and let the plant last longer at speed (as long as the grip needs: about +30 to +60% at 120 to 150 deg).
-  3. Raise the shoe grip and the plant push to what the references imply (about 1.2 g at 90 deg from 6 m/s, more under 90): a
-     change to the sandbox's physics judge, beyond this task.
-- **Not done:** the falls and catches above (looked at only far enough to see they come with the hard pushes); M5's balance
-  numbers for the recordings (line 6).
-- **With the layer off** (today's default): the nine tests identical to the page before M14 (md5 2f930c6a82037b7a4838d8a5cc6f8969);
-  `curve-check.py` identical (md5 60a948e37b1130f6de69dbe4942b6131); `cut-check.py` identical to the page before M14 (md5
-  abd46b473d5ce8aa90ff94a1eae822ea); `stick-check.py` exit 0 with the same determinism block; every recording in `recordings/`
-  played on both pages: path difference 0.
+## M15: The plant loads the floor, so it can push as hard as a real plant (sandbox)
+Status: Open        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the plant's vertical plan and push limit, then M14's sweep re-run)        For: the main Agent chat
+Why: CJ, 16 Dec: "i propose anything that changes direction uses that animation ... this should cover the worst issue where a turn but
+not quite 180 becomes a jumbled mess of legs"; "the actual game needs to follow realism, with hard stops"; "looking good is secondary as long
+as the movements flow from actual body parts". M14 (archive, Not done): the planned cut works on contact time, pelvis and response, but from
+90 deg at speed it cannot leave at the real exit speed, because the plant's push is a fixed share of body weight (`plantAcc`, 918) while the
+slip judge (1375 to 1376) correctly allows horizontal push up to mu x (g + vertical acceleration). Real plants load the floor: Brief 2,
+first braking step 3.97 body weights vertical with 1.84 horizontal; motion brief 9, jump stop 1.85 vertical with 1.26 backward, 90 and 180
+deg plants about 0.87 to 0.90 horizontal on average; plant knee to 1.1 to 1.2 rad and penultimate to 1.8 to 2.1 rad.
+Spec: in the sandbox only, inside the "Planted cuts" layer (M14).
+1. The planned cut gives the centre of mass a vertical plan through the penultimate step and the plant: it arrives falling into the plant
+   and drives up out of it, so the floor's push-back (g + vertical acceleration) rises; the plant's horizontal push is limited by mu times
+   that push-back, not by a share of body weight. Knee bends within the references above. Values as sliders with their source or [est.].
+2. With that limit, plan the entry speed, contact time and exit as M14 does, aiming at the references (contact 0.10 + 0.0023 x angle s;
+   exit share 100 / 72 to 77 / 55% at 45 / 90 / 180 deg).
+Must not change: the slip judge (`physCheck`, `PH.need`, mu) and every other judge; curves; straight running; anything with "Planted cuts" off.
+Switch: "Planted cuts" (sandbox layer), **on by default in the sandbox from now on**, finished or not, so CJ can test it (CJ, 16 Dec: "i mentioned it should default on for testing purposes"); off gives the page before M14 exactly. Turn it on in this task's first commit, and merge `main` into `Animation` in that commit so /test/ gets M13's `ownCapsule` on (rule 13).
+Pass lines (with `cut-check.py`, falls on, agility at the default):
+1. The sweep (45, 60, 90, 120, 135, 150, 180 deg at 3, 4.5 and 6 m/s): plant contact within 15% of 0.10 + 0.0023 x angle s; exit share
+   within 0.08 of the reference at that angle (interpolated between 45, 90 and 180); run after the launch within 5 deg; flick to first
+   visible brake 100 ms or less; catch lifts 0; falls 0; slips 0.
+2. In every sweep case, the peak vertical push at the plant is no more than 4.0 body weights (Brief 2's measured 3.97) and the peak
+   horizontal push no more than 1.9 (1.84 measured); the plant's knee bend stays within the references above (table under Results).
+3. CJ's two recordings: every cut planted; catches during cuts 0; falls and slips during cuts 0; M5's tool, cut phase: drawn centre
+   behind the rear heel no more often than with the layer off (both numbers).
+4. `git diff` shows no change to `physCheck` or any other judge (the Mediator reads it).
+5. With "Planted cuts" off: the nine tests, `stick-check.py`, `curve-check.py` and `cut-check.py` identical to the page before M14 (exact).
+6. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if the vertical loading needed at some angle and speed goes past line 2's
+limits, stop and show the table: then the references themselves disagree there, and the Mediator takes it to an outside review (rule 11).
+Expected in CJ's game: at /test/sandbox/ with Planted cuts on, a sharp turn at speed drops into the plant and drives up and out the new
+way at the real speed for that angle, without slipping or falling; a 60 deg turn pivots slightly, a 180 turns fully; the body reacts at once.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M11: Why he stands further back after running (sandbox, measure only)
-Status: Open (after M14)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
+Status: Open (after M15)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
 Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
 and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
 Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
@@ -314,43 +261,8 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M13: Own-size collision body for defenders and off-ball players (offset collider)
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 2 hours (one function, a game-start call, the probe, the regression runs, the 20-game comparison)        For: the Agent project's second chat
-Why: CJ, 16 Dec: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build
-dictated". `CLAUDE.md`: "each player keeps their own body and colour all game". M8 cause 2 and M12 (archive): defenders and off-ball
-players get the 1.90 m reference capsule (`src/players.js` 125); giving them their own capsule moves the body's origin, which 36 uses of
-`FEET` (16 files) read as the reference, so the drawn feet and every reach left the floor. Mediator's decision: keep the origin, size the
-collider.
-Spec: with the switch on, `bodyResize` for a defender or off-ball player keeps the body's origin where the reference puts it and gives
-its collider the player's own size, offset inside the body so the collider's bottom is on the floor and its top at the player's own
-height. The attacker's own capsule (`applyPlayerSize`) and the change between the two at a role change stay consistent; players who start
-the game in a role they keep get their own collider at game start. No `FEET` site changes. Online: say how the guest gets it.
-Must not change: drawing, reach, blocks, contact heights (they read `FEET`, which stays right); anything with the switch off.
-Switch: `ownCapsule` in `src/tuning.js` (tuning panel, plain tooltip), off by default on `main`, on at /test/'s deploy; regression with it
-off identical except the settings dump line.
-Pass lines:
-1. `node tools/body-per-possession.js --browser`, 1v1 and `--two`, you 1.70 m against 2.20 m and the reverse, switch on: every player's
-   collider is their own height on every possession, from the first ("one size"); every collider's bottom within 0.03 m of the floor.
-2. The same run: the drawn rig's lowest joint per player equals its value with the switch off, within 0.01 m, on every possession (no
-   sinking, no floating).
-3. The same on the `Animation` build (planted gait on), 1v1.
-4. Switch on: `npm run sim:test` and `npm run check:online` pass; a 20-game 1v1 comparison (seeds 1 to 20, you 1.70 m against 2.20 m,
-   `--set oppBuild=balanced`) reports box-outs, post-ups, blocks and rebounds before and after with the seed-to-seed spread (reported,
-   not passed on a number).
-5. Switch off: `node tools/regression.js` identical except the settings dump; `npm run check` passes.
-6. Files: `src/players.js`, `src/tuning.js`, `src/panel.js`, `src/rules.js` only if the game-start call lands there, the deploy step for
-   /test/, `src/bugroots.js` if regenerated, `docs/STATE.md` switch register, `mediator/TASKS.md` (Results).
-Reading rule: lines 1 to 3 exact within the stated tolerance. Stop condition: if the offset collider breaks the guest's snapshot, a rule
-(pivot, box-out, out of bounds) or the physics step, stop and say which.
-Expected in CJ's game (/test/): a big build stays big when it loses the ball; it boxes out, blocks and bumps with its own size on defence;
-a small build defends with its own small body. Nothing is drawn differently.
-Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M9: The bot keeps asking its body until the press
-Status: Open (after M13; count with `--set oppBuild=balanced`, M8 cause 1)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
+Status: Open (M13 Done; count with `--set oppBuild=balanced`, M8 cause 1)        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
 Why: CJ, 16 Dec: "it should only action things it can do. if a player build can't dunk, the bot shouldn't assume it can". M7 (archive,
 Not done on line 2): the bot asks its body when it decides, but the finish is judged 110 to 120 ms later at the press; a bump or a
 hand change in between left 2 of 605 dunk decisions laid up, and dunk decisions also end as jump shots (with the switch on: Slasher

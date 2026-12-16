@@ -107,6 +107,7 @@ function rulesStart() {
   rules.on = rules.mode !== 'off';
   if (roles.pl !== 'home') rolesSwap('home');
   if (rules.on) { rolesInit(); slotCfgApply(); }
+  if (typeof ownColAll === 'function') ownColAll();   // M13: players who start the game in a role they keep get their own collider too (nothing with ownCapsule off)
   rules.box = { home: blankBox(), away: blankBox() }; statsNewGame();
   rules.events = []; rules.restart = null; rules.pf = {}; rules.ft = null; rules.foulShot = null; rules.horn = false; rules.gameHorn = false; rules.reb = false; rules.lastTouch = null; rules.holder = null;
   rulesHud(true);
