@@ -89,52 +89,97 @@ about the game, for the Mediator to judge. They are measured, not diagnosed.
 Things the game's headless sim cannot measure yet: passing, assists, help defence and team play. `--teammate` plays
 only one side (the other side's possessions are skipped), so it cannot be used for a real 2-a-side game.
 
-### 2. The paper league on real base rates (`node run.js spread 5`, five leagues, one season each, growth off)
+### 2. The paper league on real base rates (`node run.js spread 5`, five leagues, one season each, growth off; off-ball movement on, see section 5)
 
 | Measure | Paper league, mean (sd over 5 leagues) | Real |
 |---|---|---|
-| Points per possession | 1.150 (0.026) | 1.145 |
-| Seconds per possession | 15.3 (0.3) | 14.9 |
-| Turnovers per possession | 12.0% (0.3) | 12.6% |
-| Offensive rebound rate | 25.7% (1.1) | 25.2% |
-| Effective FG% | 57.3% (1.4) | 54.3% |
-| Free throws per FGA | 0.198 (0.021) | 0.243 |
-| Three-point attempt rate | 50.9% (5.0) | 42.1% |
-| Assists per made FG | 39.0% (3.9) | 63.6% |
-| Wide-open share of shots | about 1% | 24.8% |
+| Points per possession | 1.176 (0.027) | 1.145 |
+| Seconds per possession | 15.1 (0.3) | 14.9 |
+| Turnovers per possession | 11.3% (0.6) | 12.6% |
+| Offensive rebound rate | 25.0% (0.8) | 25.2% |
+| Effective FG% | 58.2% (1.6) | 54.3% |
+| Free throws per FGA | 0.209 (0.024) | 0.243 |
+| Three-point attempt rate | 45.2% (7.0) | 42.1% |
+| Assists per made FG | 38.2% (6.4) | 63.6% |
+| Wide-open share of shots | about 10% | 24.8% |
 
-Still wrong in the paper league: too many threes, too few assists, almost no wide-open shots or short mid-range shots,
-and too many very tight shots at the rim. These come from the engine's defence and passing (no screens, cuts or
+Still wrong in the paper league: points and shooting a little high, too few assists, too few wide-open shots and short
+mid-range shots, too many very tight shots at the rim. These come from the engine's defence and passing (no screens or
 rotations yet), not from the player model.
 
-### 3. John A and John B (`node run.js john 6`, six seeds, one season)
+### 3. John A and John B (`node run.js john 6`, six seeds, one season, off-ball movement on)
 
 Same 19-year-old (ratings about 62), John A starting on a strong team (about 80), John B on a weak one (about 58).
 
-- **John B gets the ball and grows across the board.** He takes 24 to 34% of his decisions as shots (league about
-  22%), scores 2 to 20 points a game (seeds differ a lot), and his passing reads (pass choice IQ) rise 1.3 to 6.1,
-  his passing skill 0.3 to 1.4.
-- **John A barely touches the ball.** 0 to 0.2 points a game in every seed; his passing reads drift down 0.1 to 0.2.
+- **John B gets the ball and grows across the board.** He takes 19 to 32% of his decisions as shots (league about
+  22%), scores 2 to 15 points a game (seeds differ a lot), and his passing reads (pass choice IQ) rise 1.3 to 7.4,
+  his passing skill 0.4 to 1.6.
+- **John A barely touches the ball.** 0 to 0.2 points a game in every seed; his passing reads drift by -0.3 to +0.1.
 - **This does not reproduce growth.md's story** ("on the bad team his shooting tendencies rise first, his passing
   reads fade next, his passing skill barely moves"). In this engine growth comes from reps, so the John who gets the
   touches improves at everything, passing included, and the John on the strong team stalls. Which story is right is a
   design question for CJ: should passing reads fade when a player passes less often, or only when he stops passing
   altogether?
-- A real role player on a strong team still takes open catch-and-shoot shots. John A does not, because the engine has
-  no off-ball movement that frees him; that is an engine gap, not a finding about growth.
+- A real role player on a strong team still takes open catch-and-shoot shots. John A does not: even with
+  off-ball movement (section 5) his better teammates' options always rate higher. That is an engine gap (no set roles
+  or touches to share out), not a finding about growth.
 
 ### 4. The crab check (`node run.js crab 6`, one league, six seasons with growth)
 
-The spread across players of shot, pass and drive shares and three-point rate **rises** every season (shot share 0.13
-to 0.24, three-point rate 0.30 to 0.38). There is no collapse into one style; the opposite risk shows instead: styles
+The spread across players of shot, pass and drive shares and three-point rate **rises** every season (shot share 0.12
+to 0.25, three-point rate 0.29 to 0.40, with off-ball movement on). There is no collapse into one style; the opposite risk shows instead: styles
 polarise, because a tendency follows what a player did, and what he did follows his tendency. training-diversity.md
-should list both risks. (No draft or retirements yet, so the league ages; 71 players had enough decisions in season 1,
-58 in season 6.)
+should list both risks. (No draft or retirements yet, so the league ages; 67 players had enough decisions in season 1,
+54 in season 6.)
+
+### 5. Off-ball movement (second pass, 17 Dec 2026)
+
+CJ, watching the first version: "there's almost zero offball movement, and it looks like only when it's forced to do so".
+He was right. In the first version an off-ball player moved only when the ball handler chose to hold, one random
+player at a time, and defenders snapped to their spots every beat, so moving could never get anyone open.
+
+Now (knob `offBall`, 1; 0 plays the first version for comparison):
+
+- **Every beat each off-ball player decides** where to be: hold his spot (shifting up to 0.8 m away from his defender
+  to stay in the passer's sight), relocate to an open spot, or cut to the rim. A spot is worth more the further it is
+  from the ball and his teammates and from the nearest defender. A cut is worth its chance of losing his man (his
+  off-ball read and burst against the defender's off-ball read and speed), less when a defender already stands at the
+  rim. His IQ (`spacing`, `off_ball_offence`) adds noise and a band; his tendencies (`cut_rate`, `relocate_rate`)
+  choose inside it. A cutter left in the lane clears out the next beat.
+- **Defenders take time to follow.** An off-ball defender covers part of the way to his spot each beat (`defReact`, by
+  his `off_ball_defence` and speed); a cutter who lost his man is still ahead of him this beat and when he catches.
+- New keys from the report: tendencies `cut_rate`, `relocate_rate`; IQ `off_ball_offence`, `spacing`,
+  `off_ball_defence`.
+
+Five leagues each way (mean and spread between leagues):
+
+| Measure | First version | With off-ball movement |
+|---|---|---|
+| Metres an off-ball player moves per beat (about 3 s) | 0 (except holds) | 2.65 (0.05) |
+| Off-ball beats spent holding a spot | not measured | 60% (1%) |
+| Cuts per possession, share that lose the defender | 0 | 0.17 (0.03), 62% |
+| Shots after a cut: share, points per shot | 0 | 5.3%, 1.57 (real cut play type: 6.8% of possessions, 1.29 points) |
+| Assists per made FG | 33.8% (5.4) | 38.4% (6.6) |
+| Wide-open share of shots | 2% | 10% |
+| Points per possession | 1.155 (0.028) | 1.189 (0.027) |
+
+Three bugs found on the way and fixed: the cut finished 1.2 m from the rim, so it counted as a paint shot (46%) and
+nobody passed to it; the pass to an open cutter was valued as if his defender had already closed out; and an off-ball
+player could drift past the sideline.
+
+**About the game's own off-ball bot (read from the code, not measured):** the 2v2 bot off the ball
+(`offBotStep` in `src/teammate.js`) does move: twice a second it scores spots for spacing, openness and a cut when the
+help defender is out of position. But the spot it already holds gets a bonus of 0.45 (`OFFB.stay`) against values of
+about 0.1 to 0.9, and every metre to walk costs 0.1, so it may well stay put unless something forces it, which would
+match what CJ sees. This is a reading, not a measurement. The headless sim cannot check it: `--teammate` plays the older
+teammate (control "ai", random spots), not the 2v2 bot. The way to measure it is from CJ's own 2v2 play: a bug log
+replayed with `tools/buglog.js`, counting spot changes and cuts per possession. Proposed for the Mediator.
 
 ## Not done, not checked, or still wrong
 
-- Only 18 of the report's 38 ratings, 8 of 54 tendencies, 6 of 35 IQ fields; all 7 traits and 3 motives.
-- No screens, cuts, post play, transition, full court, badges, scouting, draft, retirements, contracts.
+- Only 18 of the report's 38 ratings, 10 of 54 tendencies, 9 of 35 IQ fields; all 7 traits and 3 motives.
+- No screens, post play, transition, full court, badges, scouting, draft, retirements, contracts. Cuts and relocation are
+  in (section 5); screens are the next thing off-ball movement needs.
 - Real make rates by closest defender come from an unverified page (marked weak in `real.js`); they set only the
   direction of the contest effect.
 - The corner three % and the column mapping of basketball-reference's distance row were read from a page excerpt

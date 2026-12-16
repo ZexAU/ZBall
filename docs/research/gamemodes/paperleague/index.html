@@ -39,6 +39,7 @@
   th { color: var(--text-2); font-weight: 600; font-size: 12px; }
   th:first-child, td:first-child { text-align: left; }
   td.l, th.l { text-align: left; }
+  td.w { white-space: normal; }
   tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); }
   .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; border: 1px solid var(--line); color: var(--text-2); }
   .flag-bad { color: var(--bad); } .flag-warn { color: var(--warn); } .flag-ok { color: var(--good); }
@@ -464,6 +465,13 @@ async function renderCalib() {
   const flag = (g, r, tol, nc) => g == null || r == null ? '' : nc ? '<span class="tag">not comparable (1v1)</span>' : Math.abs(g - r) > tol * 2 ? '<span class="flag-bad">far off</span>' : Math.abs(g - r) > tol ? '<span class="flag-warn">off</span>' : '<span class="flag-ok">close</span>';
   let h = '<h3>Whole game</h3><table><tr><th class="l">Measure</th><th>Real (NBA)</th><th>ZBall game</th><th class="l">Game vs real</th><th>Paper league</th></tr>';
   for (const [k, lab, f, tol, nc] of CROWS) h += '<tr><td>' + lab + '</td><td>' + f(R[k]) + '</td><td>' + (G[k] != null ? f(G[k]) : '<span class="muted">-</span>') + '</td><td class="l">' + flag(G[k], R[k], tol, nc) + '</td><td>' + f(n[k]) + '</td></tr>';
+  h += '</table><h3>Off the ball (paper league only; the game cannot measure this yet)</h3><table><tr><th class="l">Measure</th><th>Paper league</th><th class="l">Real reference</th></tr>' +
+    '<tr><td>Metres an off-ball player moves per beat (about 3 s)</td><td>' + fmt(n.offball_m_per_beat, 2) + '</td><td class="l w muted">no source yet</td></tr>' +
+    '<tr><td>Share of off-ball beats spent holding his spot (with a small shift)</td><td>' + pct(n.offball_still_share) + '</td><td class="l w muted">no source yet</td></tr>' +
+    '<tr><td>Cuts per possession</td><td>' + fmt(n.cuts_per_poss, 2) + '</td><td class="l w muted">no source yet</td></tr>' +
+    '<tr><td>Cuts that lose the defender</td><td>' + pct(n.cut_lost_share) + '</td><td class="l w muted">no source yet</td></tr>' +
+    '<tr><td>Shots after a cut: share of shots, points per shot</td><td>' + pct((n.play_share || {}).cut) + ', ' + fmt((n.play_pts_per_shot || {}).cut, 2) + '</td><td class="l w">Cut play type: 6.8% of possessions, 1.29 points per possession (NBA 2024-25, report B.1.2; a different base)</td></tr>' +
+    '<tr><td>Catch-and-shoot after a pass: share of shots, points per shot</td><td>' + pct((n.play_share || {}).spot_up) + ', ' + fmt((n.play_pts_per_shot || {}).spot_up, 2) + '</td><td class="l w">Spot-up play type: 23.2% of possessions, 1.05 points per possession</td></tr>';
   h += '</table><h3>Shots by zone: share of attempts, then make rate</h3><table><tr><th class="l">Zone</th><th>Real share</th><th>Game share</th><th>League share</th><th>Real FG%</th><th>Game FG%</th><th class="l">Game vs real</th><th>League FG%</th></tr>';
   for (const z of ZROWS) h += '<tr><td>' + ZNAMES[z] + '</td><td>' + pct(R.zone_share[z]) + '</td><td>' + (G.zone_share ? pct(G.zone_share[z]) : '-') + '</td><td>' + pct(n.zone_share[z]) + '</td><td>' + pct(R.zone_fg[z]) + '</td><td>' + (G.zone_fg ? pct(G.zone_fg[z]) + ' <span class="muted small">(' + G.zone_n[z] + ')</span>' : '-') + '</td><td class="l">' + (G.zone_fg ? flag(G.zone_fg[z], R.zone_fg[z], 0.06) : '') + '</td><td>' + pct(n.zone_fg[z]) + '</td></tr>';
   h += '</table><h3>Jump shots by closest defender: share, then make rate</h3><p class="small muted">Real make rates by band come from an unverified page (marked weak in real.js); use them for direction only.</p><table><tr><th class="l">Band</th><th>Real share (all FGA)</th><th>Game share (jumpers)</th><th>League share</th><th>Real 2P FG%</th><th>Real 3P FG%</th><th>Game FG% (jumpers)</th></tr>';
