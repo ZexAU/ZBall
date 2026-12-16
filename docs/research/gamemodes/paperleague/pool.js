@@ -4,6 +4,7 @@
 //   node pool.js --players 3000 --games 200000 --mode pickup --out runs/pickup1
 //   node pool.js --players 3000 --games 200000 --mode teams  --out runs/teams1
 //   node pool.js --minutes 480 ...            run for a time instead of a game count (minutes of wall clock)
+//   --decide band (the report's model, default) or score (ZBall's bots: tendencies inside each option's score)
 //   --court full (default: 5v5 full court, 12-minute quarters) or half (5v5 half court, 5-minute quarters)
 //
 // Modes:
@@ -23,7 +24,7 @@ const PL = require('./engine.js'), REAL = require('./real.js');
 let GAME = null; try { GAME = require('./calib-game.js'); } catch (e) {}
 
 function args() {
-  const o = { players: 3000, games: 20000, minutes: 0, mode: 'pickup', out: 'runs/pool', seed: 1, threads: Math.max(1, os.cpus().length - 1), base: 'real', batch: 200, qmin: 0, court: 'full' };
+  const o = { players: 3000, games: 20000, minutes: 0, mode: 'pickup', out: 'runs/pool', seed: 1, threads: Math.max(1, os.cpus().length - 1), base: 'real', batch: 200, qmin: 0, court: 'full', decide: 'band' };
   const a = process.argv.slice(2);
   for (let i = 0; i < a.length; i++) { const k = a[i].replace(/^--/, ''); const v = a[i + 1]; if (k in o) { o[k] = typeof o[k] === 'number' ? +v : v; i++; } }
   return o;
@@ -45,6 +46,7 @@ if (isMainThread) {
   const o = args();
   fs.mkdirSync(o.out, { recursive: true });
   const t0 = Date.now();
+  PL.knobs.decide = o.decide;
   console.error('Calibrating the base rates (' + o.base + ')...');
   const C = PL.autoCalibrate(PL.makeCalib(o.base === 'game' && GAME ? Object.assign({}, REAL, GAME) : REAL), { court: o.court });
   const pool = makePool(o);
