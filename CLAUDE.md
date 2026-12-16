@@ -123,4 +123,5 @@ GitHub Pages deploys from main automatically and needs no republish. The same de
 - `data/reference/README.md`: sourced reference trajectories (no number without a source id); `npm run check:traj` plays a move against them, `npm run traj:why` explains a deviation.
 - `docs/tooling-review.md`: ranked recommendations on checks, reference data and process (items 1, 3, 4 built; the rest CJ picks).
 - `docs/research/foot-skate.md`: why planted feet slide (gait in play, gather), measured against motion capture; `npm run check:footskate`, `sheet:footskate`. Diagnosis only, fixes proposed not built.
+- `docs/research/movement-realism.md`: T36, sourced real movement numbers (starts, stops, plant times by cut angle, 505, shuffle) and the proposed Realistic movement model (Arcade keeps today's values); proposal, not built.
 - `docs/stats.md`, `bug-log.md`, `headless-sim.md`, `launcher.md`: stats dashboard, bug log, Node sim, Windows launcher.
