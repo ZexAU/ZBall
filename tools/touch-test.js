@@ -46,6 +46,10 @@ async function phone(browser, name, viewport) {
   let b = await st();
   const moved = Math.hypot(b.x - a.x, b.z - a.z);
   ok(moved > 0.3, 'drag moves the player ' + moved.toFixed(2) + ' m in 0.7 s, input ' + JSON.stringify({ x: +b.src.x.toFixed(2), y: +b.src.y.toFixed(2) }));
+  // that way: the world direction the stick asks for (the camera mapping src/bot.js uses) against the way the player went
+  const want = await page.evaluate(i => { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw); return { x: i.x * -fz + i.y * fx, z: i.x * fx + i.y * fz }; }, b.src);
+  const ang = Math.acos(Math.max(-1, Math.min(1, ((b.x - a.x) * want.x + (b.z - a.z) * want.z) / (moved * Math.hypot(want.x, want.z) || 1)))) * 180 / Math.PI;
+  ok(ang < 30, 'the player went the way of the drag: ' + ang.toFixed(0) + ' degrees off the stick direction (up to 30 allowed: turning)');
   ok(!b.sprint, 'joystick at ' + (Math.hypot(25, 25) / 60 * 100).toFixed(0) + '% does not sprint (stance ' + b.mode + ')');
   await move(1, jx + 54, jy - 15); await wait(300);   // 93%: still no sprint
   b = await st(); ok(!b.sprint, 'joystick at ' + (Math.hypot(54, 15) / 60 * 100).toFixed(0) + '% (under 95%) does not sprint');
