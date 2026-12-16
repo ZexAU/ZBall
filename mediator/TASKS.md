@@ -242,8 +242,8 @@ the Spec does not cover (the planned pelvis is above any leg's reach after cuts)
   swinging foot's landing spot is pulled in toward the hip's place at touchdown (0.97 of the leg), and a foot does not touch down
   while the hip is out of its reach (waits, at most 1.5 s).
 - Command: `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 22 --out p22.json` (twice:
-  md5 50f1a53d… both). Before = the same tool on a copy of the page before M22 (the before-m19 copy, = af82e6e plus M18 and M19's
-  read hook).
+  md5 50f1a53d… both). Before = the same tool on a copy of the page at f817eb1 (M18, before M19's read hook; the page body is the same
+  as 8b8c665's, M19 showed).
 - Line 1 (before -> after), sweep 21 cases: planted frames past the leg's length 1843 -> 1 (180@4.5, ratio 1.0004 at a
   touchdown); worst ratio 1.97 -> 1.001; drawn ankle off its plant max 96.9 -> 1.15 cm. Recordings: arc 513 -> 2 (1.024, 2.9 cm),
   stand-after-running 188 -> 0. Planted foot moving on the floor (heel spot or ball, whichever stays): 0.0 before and after. Not met
