@@ -70,3 +70,8 @@ For each, give the best ever measured at each height band (1.65, 1.75, 1.85, 1.9
 - `brief-3-result.md`: Brief 3 result (real shooting and possession stats).
 - `brief-4-result.md`: Brief 4 result (athletic limits by height).
 - `brief-5-rig-sandbox.md`: Brief 5 (the rig sandbox).
+- `motion-brief-9-result.md`: motion brief 9 result, "stops, plants and small adjustments" (Claude Doc, exported as markdown
+  unedited on 16 Dec for M2). Motion briefs 9 to 11 are written in `mediator/TASKS.md` ("Research brief texts"); motion briefs
+  1 to 8 are the sandbox's, in `tools/anim-sandbox/zball-research-all-briefs.md` on `Animation`.
+- `motion-brief-10-result.md`: motion brief 10 result, "reading intent from the stick" (Claude Doc, exported unedited, M2).
+- `motion-brief-11-result.md`: motion brief 11 result, "mocap clip catalogue" (Claude Doc, exported unedited, M2).
