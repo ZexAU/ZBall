@@ -143,7 +143,7 @@ const leftV=y=>V(Math.cos(y),0,-Math.sin(y)); // character's left (+x local)
 const P={H:1.98,A:1.06,W:98,top:8.5,vert:.75,agi:70,prep:1,resp:1,ts:1,flickDeg:35,flickMs:33,flickHold:.2,curveResp:.25,
   pcT0:.10,pcTdeg:.0023,pcPen45:.15,pcPen90:.19,pcPen180:.42,pcDrop45:.04,pcDrop90:.10,pcDrop180:.12,pcExit45:1,pcExit90:.745,pcExit180:.55,
   pcPelvis:.45,pcPreTurn:0,pcBrakeMax:.6,pcPlantEff:.85,pcDriveMin:.12,
-  pcLoad:true,pcMuEff:.9,pcFpk:3.8,pcHpk:1.8,pcFall:.3,pcFallT:.12,pcRiseDec:4};  // W: body mass in kg, appearance only for now (physics works per kg)
+  pcLoad:true,pcPlantDistK:1,pcMuEff:.9,pcFpk:3.8,pcHpk:1.8,pcFall:.3,pcFallT:.12,pcRiseDec:4};  // W: body mass in kg, appearance only for now (physics works per kg)
 const LY={spring:true,body:true,plant:true,stride:true,antic:true,curves:true,pcuts:true};   // pcuts (Planted cuts, M14/M15): on by default in the sandbox for testing (M16)
 const DBG={plants:true,trail:true,graph:true};
 
@@ -1000,7 +1000,7 @@ function sharpTarget(ft){const c=C.cut,Lo=leftV(Math.atan2(c.old.x,c.old.z));
     // the plant foot goes where the push it has to make points from: opposite the planned change of velocity (ahead for a 180,
     // ahead and outside for a 90), far enough that the balance point lands inside it
     const dP=c.old.clone().multiplyScalar(c.vin).addScaledVector(c.dir,-c.vOut);if(dP.lengthSq()<1e-6)dP.copy(c.old);dP.setY(0).normalize();
-    p.addScaledVector(dP,Math.max(.33*D.H,v.dot(dP)/w0+.1)).addScaledVector(Lo,-c.side*D.hipW*.5);p.y=0;
+    p.addScaledVector(dP,Math.max(.33*D.H,v.dot(dP)/w0+.1)*P.pcPlantDistK).addScaledVector(Lo,-c.side*D.hipW*.5);p.y=0;   // pcPlantDistK: M17's measuring hook, 1 = as built
     return{p,yaw:sharpYaw(c,c.tP1)+ft.s*.12}}
   if(ft.script==='plant'){const{p,v}=sharpPredict(c,c.tP1),w0=Math.sqrt(G/(.43*D.H));
     // far enough ahead that the balance point (centre of mass + momentum) lands inside this foot
