@@ -24,6 +24,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | A6 | Bot learning: where does training run (Node on a laptop CPU, or in a browser tab)? | 13 Dec | `docs/ai-architecture.md` open questions. |
 | A7 | Shooting realism versus arcade (T21, F4 to F6 in `docs/research/shooting-diagnosis.md`): (1) shooting level, real (about 39% open, 29% contested, half the threes open) or arcade; (2) scoring pace; (3) what a contest costs, and whether a restart starts with the defender further back. The "open after restart" bot bug (3P% 26% to 41%) is a root-cause fix that waits on this. | 15 Dec | `mediator/TASKS-archive.md` index, T21 and T5. CJ has not answered. |
 | A8 | Menu UX pass specifics: setting rows stretched to the full menu width look bad (CJ, 15 Dec). What should they look like? | 15 Dec | T12. CJ: "we'll do more specific UX passes as we go", after he has QA'd the rebuilt menus (T33, `docs/handoff-assets/menu-rebuild/QA-list.md`). |
+| A12 | The bot's dunk choice has missed twice (M7, M9), so by rule 11 it goes to outside review, unless CJ closes it. What is left: about 0.8% of a bot's dunk choices end as a jump shot because the body changes in the one physics step (1/120 s) between the bot asking and the press; a person pressing R2 has the same one step. Close it as parity with a person (Mediator's recommendation), or send it to review? | 17 Dec | `mediator/TASKS-archive.md` M9 |
 
 ## Part B: current decisions
 

@@ -2626,3 +2626,96 @@ and 60 deg one plant does not turn the run fully; (c) the plant knee follows bot
 penultimate the drop only; (d) the stuck braking phase above.
 Outside review (after two misses): -
 CJ's game: -
+
+## M9: The bot keeps asking its body until the press
+Status: Not done        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours        For: the Agent project's second chat
+Why: CJ, 16 Dec: "it should only action things it can do. if a player build can't dunk, the bot shouldn't assume it can". M7 (archive,
+Not done on line 2): the bot asks its body when it decides, but the finish is judged 110 to 120 ms later at the press; a bump or a
+hand change in between left 2 of 605 dunk decisions laid up, and dunk decisions also end as jump shots (with the switch on: Slasher
+41 of 143, Big 15 of 77, Balanced 10 of 56).
+Spec: with `botDunkAsk` on, the bot's dunk decision is re-checked by the same body test (`botBodyCanDunk`) on every step until the
+press; if the body can no longer dunk, the bot lets go of R2 before the press and takes the finish its existing rules give from there
+(layup or drive), as a human would by releasing R2. Measure first why dunk decisions end as jump shots (the finish judged at the press
+gives none, `finishFor` returns null: from the log, which condition: range, closing speed or the gather), and say whether the re-check
+covers it.
+Must not change: `finishFor`, `dunkWindow`, make chances, the human's controls; with the switch off, nothing.
+Switch: `botDunkAsk` (M7), off by default on `main`.
+Pass lines:
+1. Before (switch on, M7's code): the counting run (`tools/bot-dunk-count.js --set botDunkAsk=1`, its five builds, seeds 1 to 5)
+   gives M7's numbers, and Results names, from the logs, the cause of each dunk decision that ends as a jump shot (counts by cause).
+2. After: dunk decisions that end "cannot dunk from here: laid up": 0 in every build and on the away side, over seeds 1 to 10.
+3. After: dunk decisions that end as a jump shot: counted by cause; any left are explained from the logs (none of them because the
+   body could not dunk at the press).
+4. Dunks per game for builds that can dunk: within the before spread over seeds 1 to 5, or explained.
+5. With the switch off, the regression is identical except the settings dump; `npm run check` and `npm run sim:test` pass.
+6. Files: `src/bot.js`, the counting tool if extended, `mediator/TASKS.md` (Results).
+Reading rule: lines 2 is exact (0); noise for line 4 is the seed spread, before. If M8 changes the bodies the bots use, run the before
+count again on top of M8's fix and say so. Stop condition: if letting go of R2 before the press is not possible in the bot's input
+without a new control path, stop and describe it.
+Expected in CJ's game (switch on): a bot never ends a dunk attempt with a layup it did not choose; if it gets bumped out of a dunk, it
+takes the layup or drive it would have chosen.
+Results (Agent, 17 Dec, second Agent chat):
+**Commits.** `693be3b` (branch `m9-dunk-recheck`), merged by PR 334 as `857f42e`. Play link republished from `857f42e` (version
+1797428957-09cd). Files changed (Pass 6): `src/bot.js`, `tools/bot-dunk-count.js`, `mediator/TASKS.md`. `src/bugroots.js` regenerated:
+no change.
+**Measured first (Pass 1).** `node tools/bot-dunk-count.js --set botDunkAsk=1 --why` (M7's code, five builds, seeds 1 to 5) reproduces
+M7's switch-on table exactly with the sim's mirror default (Balanced 56 / 45 / 0 / 10 / 1, Slasher 143 / 100 / 0 / 41 / 2, Big 77 / 59 / 1
+/ 15 / 2, Balanced 2.40 m 40 / 38 / 0 / 2 / 0, away 289 / 244 / 1 / 40 / 4). As the task's status asks, the before and after counts below
+use `--set oppBuild=balanced` (M8 cause 1); before, seeds 1 to 5: home 291 decisions, 0 laid up, 45 jump shots; away 353, 2 laid up, 60
+jump shots. `--why` wraps `finishFor` inside each game (tool only; it adds a log line, nothing else) and logs at the press why R2 held
+did not give a dunk. **Causes of the dunk decisions that ended as jump shots, before** (all sides, all builds): 67 **the body was in the
+air at the press** (no finish of any kind: the bot decided while already airborne, for example after a jump for a rebound; in the two
+logs read, feet 1.21 and 1.28 m up and rising); 20 too far (the window's far edge more than a run-in away at the press; 18 then out of
+layup range, 2 too slow); 15 no window (this body could not get over the rim from there at the press); 3 R2 not held at the press.
+Why the M7 test missed the first: `botBodyCanDunk` copied only the dunk branch of `finishFor` (`src/finishing.js` 44 to 47), not its first
+line (36: grounded, no shot pending, ball in hand).
+**What was built** (only with `botDunkAsk` on): (1) `botBodyCanDunk` now also asks `finishFor`'s first line, so it is the human's whole R2
+test; (2) while the shot stick is held and before the press (`!ctl.pending`), the bot asks it again every step; when the body can no
+longer dunk it lets go of R2 and logs "lets go of R2 before the press: this body can no longer dunk from here". The shot stick stays
+held: with flick moves off (the default) letting go of the stick inside the flick window still starts a shot (`src/control.js` 26), so
+the press then gives what a person gets after releasing R2: a layup driving in, else a jump shot. No new control path (stop condition
+not met).
+**Pass 2: met.** After, seeds 1 to 10, `--set botDunkAsk=1 --set oppBuild=balanced --why`: "cannot dunk from here: laid up" **0** for every
+build and the away side (home 525 decisions, away 670).
+**Pass 3: mostly; 10 left as stated.** Jump shots after a dunk decision, after (all sides): 73 the bot let go of R2 at the re-check because
+the body could not dunk, then out of layup range (69) or too slow (4): the jump shot a person gets after releasing R2 there. **10 pressed
+with R2 still held while the body could not dunk at the press** (too far 7, no window 3). Logged for four of them (`/home/claude/m9/peek2.js`,
+scratch): at the start of the press step the bot's test said it could dunk (closing 4.73, 2.72, 4.77, 4.75 m/s), and at the press, in the
+same step, it could not (closing 4.81, 2.31, 4.85, 4.88): the press is judged in `stepBallControl`, after that step's `stepContact` and
+`stepPlayer` (`src/loop.js` 5 to 8), one physics step (1/120 s) after the bot's input. A person's R2 has the same one-step exposure. The
+"in the air" cause is gone (0 after, 67 before). Also: 7 decisions where the bot let go of R2 and the body could have dunked again at the
+press (it ended as a layup, a finish the bot's rules give), and 1 with R2 off at the press without the bot letting go.
+**Pass 4: met.** Dunks per game, home side, before (seeds 1 to 5) against after:
+| Build | Before dunks/game, seeds 1-5 | mean | spread | After, seeds 1-5 | mean | difference | After, seeds 1-10 mean |
+|---|---|---|---|---|---|---|---|
+| balanced | 9 6 6 4 9 | 6.8 | 5 | 6 8 8 5 7 | 6.8 | 0.0 | 6.7 |
+| slasher | 17 25 20 21 27 | 22.0 | 10 | 19 32 21 18 10 | 20.0 | -2.0 | 21.4 |
+| big | 7 7 5 8 13 | 8.0 | 8 | 13 14 8 5 8 | 9.6 | 1.6 | 9.1 |
+| balanced@1.50 | 0 0 0 0 0 | 0.0 | 0 | 0 0 0 0 0 | 0.0 | 0.0 | 0.0 |
+| balanced@2.40 | 13 14 14 9 8 | 11.6 | 6 | 9 13 9 12 9 | 10.4 | -1.2 | 10.8 |
+**Pass 5.** Switch off: `node tools/regression.js` "same as baseline" in the browser and the headless sim (no new setting, so not even the
+settings line changes); `npm run sim:test` exit 0. **`npm run check` did not pass as a whole**: `tools/mocap/shot-live.js` timed out at its
+first page's start ("Page did not start", 60 s) in three runs, and **the same happens on `main` without M9** (stashed: exit 1, same message);
+it passed once on its own with M9's code in place ("Live shot check passed"). Seven stray Chrome processes from my earlier timed-out runs
+were stopped; it still failed inside the chain afterwards. Every other part of the chain passed (regression, menu, pose, reference,
+dribble, trajectory, shot compare; and run one by one after it: dunk path, dunk window, dunk choice, gather, dribble scale, crossover,
+snapshot, limits, bug roots).
+**Not done or not checked:** the 10 one-step cases (Pass 3) are not closed; closing them exactly would mean judging R2 for bots at the
+press inside the step, a design choice, not a number to tune. The defence side's held shot (`src/bot.js` 534) is untouched. `pickPlan`
+still weights the rim plan by the dunk rating (M7 proposal).
+**Proposed follow-ups (for the Mediator):** decide whether the one-step case matters (it affects a person's R2 the same way); look at why
+`shot-live` no longer starts reliably inside `npm run check` here (fails on `main`; passed at 23:10 on 16 Dec with no `src/` change since).
+Verdict (Mediator, 17 Dec 2026): **Not done** (line 3 as written); lines 1, 2, 4 Done; line 5 Done with the check chain's known flake.
+The second miss on the bot's dunk choice (M7 was the first), so rule 11 applies unless CJ closes it (asked, Decisions A12).
+1. Done. Causes counted from the logs; the largest (67 of 105, the bot deciding while in the air) came from `botBodyCanDunk` copying only
+   the dunk branch of `finishFor`, not its first line.
+2. Done. The Mediator re-ran Balanced and Big, seeds 1 to 5, switch on, `oppBuild=balanced`: laid up 0 (both sides).
+3. Not met as written: about 10 of 1,195 decisions pressed with R2 held while the body could not dunk at the press (the Mediator's run
+   shows the same kind: 1 no-window, 3 too-far). At the start of that step the bot's test said yes; the press is judged one physics step
+   (1/120 s) later, after `stepContact` and `stepPlayer` (`src/loop.js` 5 to 8). A person's R2 has the same exposure. The Mediator's line
+   asked for none at the press without allowing for that one step.
+4. Done. Dunks per game unchanged within the spread (reproduced: Balanced 6.8, Big 9.6).
+5. `node tools/regression.js` "same as baseline" (the Mediator's run); `sim:test` exit 0 (Agent). `npm run check` as a chain fails at
+   `tools/mocap/shot-live.js` ("Page did not start") also on `main` without M9: a flake of that check (the archive's T15), recorded.
+Outside review (after two misses): -
+CJ's game: -
