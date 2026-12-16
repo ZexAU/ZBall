@@ -29,6 +29,10 @@ const ARMJ = ['elbowL', 'elbowR', 'wristL', 'wristR', 'tipL', 'tipR'];
     const { page, errors } = await open(browser, ROOT, { freeze: true });
     await page.setViewportSize({ width: 320, height: 240 });
     const data = await page.evaluate(async ({ sc, JOINTS }) => {
+      // Numbers only, no pixels: don't draw (M21). Every stepped frame used to render the whole scene through the software GPU, which
+      // never shows it; the GPU process fell tens of seconds behind, and the next scenario's page waited for it to make its WebGL
+      // context ("Page did not start" in npm run check). The poses come from skelDraw, which the frame's animation step calls.
+      renderer.render = () => {};
       let lastNow = performance.now(); const step = () => frame(lastNow += 1000 / 60);
       let rec = null; const orig = skelDraw; skelDraw = (rig, pose) => { if (rig === skel.you) rec = pose; return orig(rig, pose); };
       frame(lastNow); gameMenu.stopBackdrop(); gameMenu.close(); animViewOpen();
