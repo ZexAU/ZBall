@@ -33,8 +33,8 @@
     handle_control: 'finishing', pass_accuracy: 'touch', on_ball_defence: 'athletic', hands_defence: 'finishing',
     rim_contest: 'athletic', box_out: 'finishing', rebound_securing: 'athletic' };
   const PEAK = { athletic: 24, finishing: 26, touch: 28 };
-  const TENDENCIES = ['three_point_rate', 'zone_mid', 'zone_rim', 'pass_first', 'contested_shot_willingness', 'hold_time', 'offensive_crash', 'steal_gamble_rate'];
-  const IQ = ['shot_selection', 'pass_choice', 'advantage_recognition', 'decision_speed', 'help_positioning', 'rebound_position'];
+  const TENDENCIES = ['three_point_rate', 'zone_mid', 'zone_rim', 'pass_first', 'contested_shot_willingness', 'hold_time', 'offensive_crash', 'steal_gamble_rate', 'cut_rate', 'relocate_rate'];
+  const IQ = ['shot_selection', 'pass_choice', 'advantage_recognition', 'decision_speed', 'help_positioning', 'rebound_position', 'off_ball_offence', 'spacing', 'off_ball_defence'];
   const TRAITS = ['discipline', 'composure', 'drive', 'harmony', 'team_first', 'spotlight', 'curiosity'];
   const MOTIVES = ['winning', 'money', 'belonging'];
   // Which ratings, tendencies and IQ reads a decision or action uses: "growth only from play" [report F].
@@ -51,6 +51,8 @@
     contest_rim: { r: ['rim_contest', 'vertical'], iq: ['help_positioning'] },
     rebound: { r: ['box_out', 'rebound_securing'], iq: ['rebound_position'] },
     play: { r: ['stamina', 'strength'], iq: [] },
+    offball: { r: ['acceleration', 'top_speed'], iq: ['off_ball_offence', 'spacing'] },
+    guard_off: { r: ['top_speed'], iq: ['off_ball_defence'] },
   };
 
   // Every [design] number is a knob, so the hub can show and change it (principle 7).
@@ -75,6 +77,11 @@
     decayRating: 0.004,      // per game a rating goes unused (slow) [report F]
     growTend: 0.08,          // tendencies move this share toward this game's measured rate (fastest layer) [report G]
     growIq: 0.02, decayIq: 0.003,
+    offBall: 1,              // 1: off-ball players move every beat (space, relocate, cut) and defenders take time to follow; 0: the first version (they move only when the handler holds, defenders snap)
+    offBallStay: 0.05,       // how much a player prefers the spot he is on (no dithering)
+    offBallStayW: 0.35,      // weight of staying against relocating (0.2 + relocate_rate x 1.2) and cutting (0.2 + cut_rate x 1.6) inside the band
+    cutLose: 0.3,            // an even cutter-against-defender matchup loses the defender sig(-cutLose) of the time
+    defReact: 0.55,          // share of the way an average off-ball defender gets to his spot in one beat
     heatSpotlight: 0.6,      // how much a hot hand raises shot weight, times spotlight
     tiltComposure: 0.5,      // how much missed shots raise contested-shot willingness, times (1 - composure)
   };
@@ -230,7 +237,8 @@
     // A closeout: the defender of a man who just caught the ball starts from where he was helping and covers part of
     // the gap this beat, by his speed and closeout read [design].
     function closeFrac(d) { return clamp(knobs.closeout + (d.r.top_speed + d.r.on_ball_defence - 150) / 250 + (d.iq.help_positioning - 70) / 300, 0.15, 0.95); }
-    function closeSpot(m, d) { const a = guardSpot(pos[m.id], d, false), b2 = guardSpot(pos[m.id], d, true), c = closeFrac(d); return [a[0] + (b2[0] - a[0]) * c, a[1] + (b2[1] - a[1]) * c]; }
+    let lostCut = {};                                    // cutters who lost their man this beat: their defender is still behind
+    function closeSpot(m, d) { const a = lostCut[m.id] ? pos[d.id] : guardSpot(pos[m.id], d, false), b2 = guardSpot(pos[m.id], d, true), c = lostCut[m.id] ? 0.15 : closeFrac(d); return [a[0] + (b2[0] - a[0]) * c, a[1] + (b2[1] - a[1]) * c]; }
     function nearestDef(x, y, except) {
       let best = null, bd = 1e9;
       for (const d of on[1 - off]) { if (d === except) continue; const dd = Math.hypot(pos[d.id][0] - x, pos[d.id][1] - y); if (dd < bd) { bd = dd; best = d; } }
@@ -242,7 +250,7 @@
       const pts = isThree(ox, oy) ? 3 : 2;
       return { v: pr * pts, p: pr, z, pts, dd: nd.dist, def: nd.d };
     }
-    function shootAndResolve(p, kind, ast) {
+    function shootAndResolve(p, kind, ast, play) {
       const b = box[p.id], [x, y] = pos[p.id], sv = shotValue(p, kind, x, y);
       const three = sv.pts === 3, zone = sv.z;
       let fouled = false;
@@ -262,7 +270,7 @@
       }
       b.fga++; if (three) b.tpa++;
       if (zone === 'rim') b.rimA = (b.rimA || 0) + 1; else if (!three) b.midA = (b.midA || 0) + 1;
-      log.push({ t: gameT, type: 'shot', p: p.id, zone, kind, dd: +sv.dd.toFixed(2), chance: +sv.p.toFixed(3), made, x: +x.toFixed(2), y: +y.toFixed(2), ast: ast ? ast.id : null });
+      log.push({ t: gameT, type: 'shot', p: p.id, zone, kind, play: play || 'self', dd: +sv.dd.toFixed(2), chance: +sv.p.toFixed(3), made, x: +x.toFixed(2), y: +y.toFixed(2), ast: ast ? ast.id : null });
       if (made) {
         b.fgm++; b.pts += sv.pts; if (three) b.tpm++; score[off] += sv.pts;
         if (ast) box[ast.id].ast++;
@@ -291,13 +299,76 @@
       box[who.id].dreb++; log.push({ t: gameT, type: 'dreb', p: who.id }); snap(who.name + ' defensive rebound', [0, 1]); return 'end';
     }
 
+    // Off the ball [design; report tendencies cut_rate, relocate_rate and IQ off_ball_offence, spacing, off_ball_defence].
+    // Each player picks, every beat: stay where he is, relocate to an open spot, or cut to the rim. A spot is worth more
+    // the further it is from the ball and his teammates (spacing) and from the nearest defender (open). A cut is worth
+    // its chance of losing his man (his read and burst against the defender's read and speed). IQ adds noise and a
+    // band; tendencies choose inside it, as for the ball handler. A cutter left in the lane clears out the next beat.
+    function moveOffBall(handler, cutNow) {
+      const mates = on[off].filter(p => p !== handler), hp = pos[handler.id];
+      for (const m of mates) {
+        const me = pos[m.id], d = on[1 - off][on[off].indexOf(m)];
+        const others = on[off].filter(p => p !== m).map(p => pos[p.id]);
+        const spacingAt = (x, y) => Math.min(5, ...others.map(o => Math.hypot(o[0] - x, o[1] - y))) / 5;
+        const openAt = (x, y) => { let b = 9; for (const q of on[1 - off]) b = Math.min(b, Math.hypot(pos[q.id][0] - x, pos[q.id][1] - y)); return Math.min(4, b) / 4; };
+        const inLane = Math.hypot(me[0], me[1]) < 2.2;
+        const opts = [];
+        if (!inLane) opts.push({ k: 'stay', x: me[0], y: me[1], v: 0.6 * spacingAt(me[0], me[1]) + 0.4 * openAt(me[0], me[1]) + knobs.offBallStay + (isThree(me[0], me[1]) ? 0.08 : 0) });
+        for (const key in SPOTS) {
+          const [x, y] = SPOTS[key]; if (Math.hypot(x - me[0], y - me[1]) < 1) continue;
+          if (Math.hypot(x - hp[0], y - hp[1]) < 3) continue;
+          opts.push({ k: 'relocate', x, y, v: 0.6 * spacingAt(x, y) + 0.4 * openAt(x, y) + (isThree(x, y) ? 0.08 : 0) - 0.02 * Math.hypot(x - me[0], y - me[1]) });
+        }
+        const laneBusy = others.some(o => Math.hypot(o[0], o[1]) < 2.3);
+        if (!inLane && !laneBusy) {
+          const lose = sig(((m.iq.off_ball_offence + m.r.acceleration / 2) - (d.iq.off_ball_defence + d.r.top_speed / 2)) / 20 - knobs.cutLose);
+          const side = me[0] >= 0 ? 1 : -1;
+          let help = 9; for (const q of on[1 - off]) if (q !== d) help = Math.min(help, Math.hypot(pos[q.id][0] - side * 0.45, pos[q.id][1] - 0.6));
+          const clear = Math.min(1, help / 2.5);                // a defender already standing at the rim spoils the cut
+          opts.push({ k: 'cut', x: side * 0.45, y: 0.6, v: 0.3 + 0.9 * lose * clear, lose });
+        }
+        const noise = 0.25 * (1 - m.iq.spacing / 100), tol = 0.3 - 0.25 * m.iq.off_ball_offence / 99;
+        for (const o of opts) o.pv = o.v + R.n(0, noise);
+        const best = Math.max(...opts.map(o => o.pv));
+        const cand = opts.filter(o => o.pv >= best - tol);
+        const w = o => o.k === 'stay' ? knobs.offBallStayW : o.k === 'cut' ? 0.2 + m.t.cut_rate * 1.6 : 0.2 + m.t.relocate_rate * 1.2;
+        let x = R() * cand.reduce((a, o) => a + w(o), 0), ch = cand[0];
+        for (const o of cand) { x -= w(o); if (x <= 0) { ch = o; break; } }
+        if (ch.k === 'stay') {                                // staying is not standing: shift up to 0.8 m away from his defender to stay in the passer's sight [design]
+          const dp = pos[d.id], ax = me[0] - dp[0], ay = me[1] - dp[1], al = Math.hypot(ax, ay) || 1, st = 0.3 + 0.5 * R();
+          ch.x = clamp(me[0] + ax / al * st, -7.1, 7.1); ch.y = clamp(me[1] + ay / al * st, -0.8, 9.0);
+        }
+        const dist = Math.hypot(ch.x - me[0], ch.y - me[1]);
+        pos[m.id] = [ch.x, ch.y];
+        const b = box[m.id]; b.offm = (b.offm || 0) + dist; b.offBeats = (b.offBeats || 0) + 1; if (ch.k === 'stay') b.still = (b.still || 0) + 1;
+        b.mv = b.mv || {}; b.mv[ch.k] = (b.mv[ch.k] || 0) + 1;
+        if (ch.k !== 'stay') rep(m, 'offball', ch.k === 'cut' ? 1 : 0.5);
+        if (ch.k === 'cut') { const lost = R() < ch.lose; cutNow[m.id] = { lost }; log.push({ t: gameT, type: 'cut', p: m.id, lost }); }
+      }
+    }
+
     function possession(startHandler) {
-      let shot = 24, handler = startHandler || on[off].slice().sort((a, b) => b.r.handle_control - a.r.handle_control)[0], ast = null, catchShot = false;
+      let shot = 24, handler = startHandler || on[off].slice().sort((a, b) => b.r.handle_control - a.r.handle_control)[0], ast = null, catchShot = false, play = startHandler ? 'putback' : 'self', carryLost = false;
       if (!startHandler) setup();
       snap(handler.name + ' brings it up', pos[handler.id]);
       for (let beat = 0; beat < 40; beat++) {
-        // defenders: the man with the ball is guarded close, the rest sag by help IQ
-        on[1 - off].forEach((d, i) => { const m = on[off][i]; pos[d.id] = m === handler && catchShot ? closeSpot(m, d) : guardSpot(pos[m.id], d, m === handler); });
+        // off the ball: every beat each player without the ball picks where to be (stay, relocate, cut) [design, offBall knob]
+        const cutNow = {};
+        if (knobs.offBall && beat > 0) moveOffBall(handler, cutNow);
+        if (carryLost) { cutNow[handler.id] = { lost: true }; carryLost = false; }
+        lostCut = {}; for (const id in cutNow) if (cutNow[id].lost) lostCut[id] = true;
+        // defenders: the man with the ball is guarded close, the rest sag by help IQ; off the ball they take time to
+        // follow (a cutter who lost his man is still ahead of him this beat)
+        on[1 - off].forEach((d, i) => {
+          const m = on[off][i];
+          if (m === handler) { pos[d.id] = catchShot ? closeSpot(m, d) : guardSpot(pos[m.id], d, true); return; }
+          const tgt = guardSpot(pos[m.id], d, false);
+          if (!knobs.offBall || beat === 0) { pos[d.id] = tgt; return; }
+          const k = cutNow[m.id] ? (cutNow[m.id].lost ? 0.2 : 0.9) : clamp(knobs.defReact + (d.iq.off_ball_defence - 70) / 120 + (d.r.top_speed - 70) / 300, 0.15, 0.95);
+          pos[d.id] = [pos[d.id][0] + (tgt[0] - pos[d.id][0]) * k, pos[d.id][1] + (tgt[1] - pos[d.id][1]) * k];
+          rep(d, 'guard_off', 0.3);
+        });
+        const cutIn = Object.keys(cutNow);
         const b = box[handler.id], [hx, hy] = pos[handler.id];
         const late = shot < 4;
         // --- options and their true values
@@ -346,14 +417,15 @@
         for (const o of cand) { x -= wOf(o); if (x <= 0) { ch = o; break; } }
         b.dec[ch.a] = (b.dec[ch.a] || 0) + 1; b.n++; b.best += bestTrue; b.chose += ch.v;
         for (const k of ['shot_selection', 'advantage_recognition', 'decision_speed']) b.iqreps[k] = (b.iqreps[k] || 0) + 1;
-        log.push({ t: gameT, type: 'decide', p: handler.id, a: ch.a, v: +ch.v.toFixed(3), best: +bestTrue.toFixed(3), shot: +shot.toFixed(1), zone: ch.zone || null });
+        const cutOpt = opts.filter(o => o.a === 'pass' && lostCut[o.to.id]).sort((x, y) => y.v - x.v)[0];
+        log.push({ t: gameT, type: 'decide', p: handler.id, a: ch.a, v: +ch.v.toFixed(3), best: +bestTrue.toFixed(3), shot: +shot.toFixed(1), zone: ch.zone || null, cutV: cutOpt ? +cutOpt.v.toFixed(3) : null, toCut: !!(ch.a === 'pass' && lostCut[ch.to.id]) });
         const dt = knobs.beat * (1.4 - handler.iq.decision_speed / 125) * (ch.a === 'hold' ? 1.3 : 1);
         shot -= dt; clock -= dt; gameT += dt;
         for (const p of on[0].concat(on[1])) { p.energy = clamp(p.energy - dt * 0.0009 * (1.6 - p.r.stamina / 100), 0.2, 1); box[p.id].min += dt / 60; rep(p, 'play', dt / 30); }
         if (clock <= 0) return 'end';
         if (R() < knobs.looseTov * (1 + (75 - handler.r.handle_control) / 50) * (ch.a === 'drive' ? 1.6 : ch.a === 'pass' ? 1.3 : 0.6)) { b.tov++; log.push({ t: gameT, type: 'tov', p: handler.id, why: 'loose' }); snap(handler.name + ' turns it over', pos[handler.id]); return 'end'; }
         if (shot <= 0) { b.tov++; log.push({ t: gameT, type: 'tov', p: handler.id, why: 'shot clock' }); snap('shot clock violation'); return 'end'; }
-        if (ch.a === 'shoot') return shootAndResolve(handler, catchShot ? 'catch' : 'pull', ast);
+        if (ch.a === 'shoot') return shootAndResolve(handler, catchShot ? 'catch' : 'pull', ast, play);
         if (ch.a === 'pass') {
           rep(handler, 'pass');
           if (R() < ch.risk) {
@@ -361,7 +433,7 @@
             b.tov++; box[thief.id].stl++; rep(thief, 'defend'); log.push({ t: gameT, type: 'tov', p: handler.id, why: 'steal', by: thief.id });
             snap(thief.name + ' steals the pass', pos[thief.id]); return 'end';
           }
-          ast = handler; handler = ch.to; catchShot = true;
+          ast = handler; handler = ch.to; catchShot = true; play = cutIn.includes(handler.id) ? 'cut' : 'spot_up'; carryLost = !!lostCut[handler.id];
           snap('pass to ' + handler.name, pos[handler.id]); continue;
         }
         if (ch.a === 'drive') {
@@ -373,7 +445,7 @@
             if (helped) { pos[helper.id] = [pos[handler.id][0] * 0.7, pos[handler.id][1] + 0.35]; }
             snap(handler.name + ' beats ' + myDef.name + (helped ? ', ' + helper.name + ' helps' : ', lane open'), pos[handler.id]);
             // a helped drive may kick out: the band decides at the next beat, so re-evaluate from the rim with the helper on him
-            const r = shootAndResolve(handler, 'pull', ast);
+            const r = shootAndResolve(handler, 'pull', ast, 'drive');
             return r;
           }
           if (R() < knobs.driveTovBase * (1 + (myDef.r.hands_defence - 75) / 50 + myDef.t.steal_gamble_rate)) {
@@ -384,11 +456,14 @@
           pos[handler.id] = [hx * 0.8, hy * 0.8]; ast = null; catchShot = false;
           snap(handler.name + ' drives, ' + myDef.name + ' stays in front', pos[handler.id]); continue;
         }
-        // hold: off-ball players relocate to another open spot [design]
-        const free = Object.keys(SPOTS).filter(s => !on[off].some(p => Math.hypot(pos[p.id][0] - SPOTS[s][0], pos[p.id][1] - SPOTS[s][1]) < 0.8));
-        const mover = R.pick(on[off].filter(p => p !== handler));
-        if (mover && free.length) pos[mover.id] = SPOTS[R.pick(free)].slice();
-        catchShot = false; ast = null;
+        // hold: in the first version one off-ball player relocates now; with offBall on, everyone moves at the next beat
+        let mover = null;
+        if (!knobs.offBall) {
+          const free = Object.keys(SPOTS).filter(s => !on[off].some(p => Math.hypot(pos[p.id][0] - SPOTS[s][0], pos[p.id][1] - SPOTS[s][1]) < 0.8));
+          mover = R.pick(on[off].filter(p => p !== handler));
+          if (mover && free.length) pos[mover.id] = SPOTS[R.pick(free)].slice();
+        }
+        catchShot = false; ast = null; play = 'self';
         snap(handler.name + ' holds' + (mover ? ', ' + mover.name + ' relocates' : ''), pos[handler.id]);
       }
       return 'end';
@@ -534,10 +609,11 @@
 
   // ---------- league-wide numbers (for calibration checks and the crab check) ----------
   function leagueNumbers(results, L) {
-    const s = { fga: 0, fgm: 0, tpa: 0, tpm: 0, fta: 0, ftm: 0, oreb: 0, dreb: 0, tov: 0, stl: 0, ast: 0, pts: 0, poss: 0, secs: 0, zone: {}, zoneM: {} };
+    const s = { fga: 0, fgm: 0, tpa: 0, tpm: 0, fta: 0, ftm: 0, oreb: 0, dreb: 0, tov: 0, stl: 0, ast: 0, pts: 0, poss: 0, secs: 0, zone: {}, zoneM: {}, play: {}, playPts: {}, offm: 0, offBeats: 0, still: 0, cuts: 0, cutsLost: 0 };
     for (const r of results) {
       s.poss += r.poss[0] + r.poss[1]; s.secs += r.secs;
-      if (r.box) for (const id in r.box) { const b = r.box[id]; for (const k of ['fga', 'fgm', 'tpa', 'tpm', 'fta', 'ftm', 'oreb', 'dreb', 'tov', 'stl', 'ast', 'pts']) s[k] += b[k]; }
+      if (r.box) for (const id in r.box) { const b = r.box[id]; for (const k of ['fga', 'fgm', 'tpa', 'tpm', 'fta', 'ftm', 'oreb', 'dreb', 'tov', 'stl', 'ast', 'pts']) s[k] += b[k]; s.offm += b.offm || 0; s.offBeats += b.offBeats || 0; s.still += b.still || 0; }
+      if (r.log) for (const e of r.log) { if (e.type === 'shot') { s.play[e.play] = (s.play[e.play] || 0) + 1; s.playPts[e.play] = (s.playPts[e.play] || 0) + (e.made ? (e.zone === 'corner3' || e.zone === 'above3' ? 3 : 2) : 0); } if (e.type === 'cut') { s.cuts++; if (e.lost) s.cutsLost++; } }
       if (r.log) for (const e of r.log) if (e.type === 'shot') { s.zone[e.zone] = (s.zone[e.zone] || 0) + 1; s.zoneM[e.zone] = (s.zoneM[e.zone] || 0) + (e.made ? 1 : 0); const bb = band(e.dd); s.band = s.band || {}; s.band[bb] = (s.band[bb] || 0) + 1; }
     }
     const zt = Object.values(s.zone).reduce((a, b) => a + b, 0) || 1;
@@ -547,6 +623,10 @@
       tov_rate: s.poss ? s.tov / s.poss : null, oreb_rate: (s.fga - s.fgm) ? s.oreb / (s.fga - s.fgm) : null,
       pts_per_poss: s.poss ? s.pts / s.poss : null, secs_per_poss: s.poss ? s.secs / s.poss : null,
       assist_rate: s.fgm ? s.ast / s.fgm : null, steal_share_of_tov: s.tov ? s.stl / s.tov : null,
+      play_share: Object.fromEntries(Object.keys(s.play).map(k => [k, s.play[k] / zt])),
+      play_pts_per_shot: Object.fromEntries(Object.keys(s.play).map(k => [k, s.playPts[k] / s.play[k]])),
+      offball_m_per_beat: s.offBeats ? s.offm / s.offBeats : null, offball_still_share: s.offBeats ? s.still / s.offBeats : null,
+      cuts_per_poss: s.poss ? s.cuts / s.poss : null, cut_lost_share: s.cuts ? s.cutsLost / s.cuts : null,
       band_share: Object.fromEntries(Object.keys(s.band || {}).map(b => [b, s.band[b] / zt])),
       zone_share: Object.fromEntries(Object.keys(s.zone).map(z => [z, s.zone[z] / zt])),
       zone_fg: Object.fromEntries(Object.keys(s.zone).map(z => [z, s.zoneM[z] / s.zone[z]])),
