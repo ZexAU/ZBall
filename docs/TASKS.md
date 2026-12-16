@@ -826,6 +826,25 @@ Open: the start lean (the game reaches jog speed in 0.1 s; the lean peaks about 
 spring made it peak higher, so it is as CJ saw it); the sandbox's sharp-turn sequence (braking steps, side-on plant, pelvis turned on the
 plant foot, low push-off) is not ported (the game's 180s take about 0.3 s, too short for the sandbox's script as it is); the first stride
 after a start is stretched (hips dip about 20 cm in a walk start); idle-stance tail in watched games (defenders turning in place).
+Results, 16 Dec afternoon (CJ tested the overnight build: arms looked identical, jelly lean, jump-shot feet kicked forward, a flurry on
+quick moves; the overnight numbers came from scripted runs and pose fields, so they missed all four). From here each change is judged on
+CJ's own bug log, replayed in the real page, by the drawn joints and contact sheets (`docs/review-lessons.md`). Second opinion by an
+independent agent before the fixes. Numbers are CJ's log segments (jog, curving sprint, stick zig-zag, flicks), before -> after:
+- C, hip drop (ebf826f): a planted foot the leg could only reach with the hips more than 6% of height lower is stepped (any direction);
+  running, a swing foot never holds the hips; a walking one at most 6%; braking steps within 0.2 H. Lowest pelvis 0.73 -> 0.88 m
+  (running height about 0.95). Holding the hips up alone made the feet drag 10-20 cm; with the step rule, skate is at baseline.
+  Slider: Step instead of dip (planted).
+- B, lean (a886bc9): bank only into a turn held about 0.3 s, at most 10 deg (slider Bank into turns), no raw sideways push, slower
+  spring; accelerations read in the drawn body's frame; speeding-up lean at most 15 deg; pelvis roll at most 7 deg. Side lean in the
+  chest frame median/p90: sprint 17/25 -> 7/10, zig-zag 14/24 -> 5/10, flicks 23/27 -> 9/11; pelvis roll max 20 -> 7.
+- A, landing (728ecea): the feet land where they were drawn in the air (the capture's) and stay; no squaring step for 0.45 s. The
+  landing smoothing measured from the gait's air legs and the sync folded the offset in every frame. Touchdown jump 20-26 cm -> 0.
+- D, arms (2f83293): swing centred 0.26 rad further back when running, Arm swing (planted) 0.6 -> 0.85. Wrist vs pelvis along travel:
+  jog 16..46 cm in front -> 7 behind..40 in front; sprint 8..48 -> 16 behind..45.
+- E, shoulders (2910732): on the new body the shoulder line tilts with the trunk (it stayed level, shearing the chest); classic level.
+- check:pose passes on both bodies after each; footskate watched 1v1/2v2 planted p90 2.5/3.1 cm (were 9.8/5.3).
+Open: flicks are upright but busy (legs sometimes cross, the hips twist while the body catches up to its facing at 800 deg/s); the arm's
+forearm still points forward at the front of the swing; the start lean, the sharp-turn sequence and the walk-start stride, as above.
 Verdict (checker): -
 CJ's game: -
 
