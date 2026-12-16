@@ -290,15 +290,17 @@ Why: CJ, 17 Dec: "archetypes was a passing mention from a chat that made its way
 16 Dec (game-mode research Q4): no presets, tendencies per player, no set roles once the ranked ladder exists. Decisions Part B (corrected
 17 Dec). `docs/ai-architecture.md` section 6 still plans the bots around archetype presets with ranges.
 Spec: rewrite the parts of `docs/ai-architecture.md` (section 6 and anything else that leans on archetypes) to match Decisions Part B and
-`docs/research/gamemodes/player-model-decisions.md` (sections 1 and 2): no presets as seeds or labels for players; tendencies measured per
-player. **And add a section of its own, "Build testing, tournaments and randomised builds"** (CJ, 17 Dec: "im VERY excited for that, so
+`docs/research/gamemodes/player-model-decisions.md` (sections 1 and 2): archetypes are not fixed presets or labels for players; tendencies are measured per
+player; archetypes may act as influences where applicable, not everywhere and never set in stone (CJ, 17 Dec: "i would say not
+never, but rather they should be used as influences where applicable, not everywhere, and not set in stone"). **And add a section of its own, "Build testing, tournaments and randomised builds"** (CJ, 17 Dec: "im VERY excited for that, so
 ensure it gets it's own section to not be missed"), from Decisions Part B's section of the same name: archetypes as test builds and their
 reading as diagnosis (passing builds scoring very low: a teamwork problem; three-point builds scoring very high: a defence or shooting-rate
 problem), training data, tournaments of archetypes, combinations and team compositions, and randomised build tests once the game is stable.
 Plans only, no new tool. Do not edit `docs/research/gamemodes/` (the research chat's folder).
 No code change.
 Pass lines:
-1. `grep -n -i "archetype" docs/ai-architecture.md` shows no line that plans presets, seeds or labels from archetypes (each remaining line listed under Results).
+1. `grep -n -i "archetype" docs/ai-architecture.md` shows no line that makes archetypes fixed presets or labels for players; every remaining
+   line is a test build, a research finding or an influence that the text says is optional and adjustable (each listed under Results).
 2. The section cites Decisions Part B and the gamemodes file; the new section "Build testing, tournaments and randomised builds" exists and
    carries every point of Decisions Part B's section of that name.
 3. `git diff` touches `docs/ai-architecture.md` and `mediator/TASKS.md` only.
