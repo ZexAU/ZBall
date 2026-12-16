@@ -42,7 +42,10 @@ class Sim {
    * log       false switches the session log off
    */
   static async create(opts = {}) {
-    const g = await createContext({ seed: opts.seed === undefined ? 1 : opts.seed, settings: { oppBot: false, oppBuild: 'mirror', ...(opts.settings || {}) }, log: opts.log, logMax: opts.logMax });
+    // The opponent plays the game's own default build (DEFAULTS.oppBuild, as in the browser), so each side keeps its own body all game
+    // (M20). Until 17 Dec this said oppBuild: 'mirror' (both teams attacking with your build, defending with the defender's: sizes
+    // followed the role, docs/rules.md "Body per player, M8"); a tool that wants that even test passes oppBuild: 'mirror' itself.
+    const g = await createContext({ seed: opts.seed === undefined ? 1 : opts.seed, settings: { oppBot: false, ...(opts.settings || {}) }, log: opts.log, logMax: opts.logMax });
     return new Sim(g, opts);
   }
   constructor(g, opts) {

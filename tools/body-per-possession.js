@@ -17,7 +17,7 @@
 //                                                            ball (or home), then Quick Game starts from there, as from the menu
 //   --stub-capsule                                           (sim) wraps bodyResize at run time so the reference-capsule resize keeps the
 //                                                            player's own height: a demonstration, nothing in src/ changes
-// The headless sim plays with P.oppBuild 'mirror' unless --set oppBuild=... (sim/sim.js 45): see docs/rules.md "Body per player, M8".
+// Until M20 (17 Dec) the headless sim played with P.oppBuild 'mirror' (docs/rules.md "Body per player, M8"); --set oppBuild=mirror shows it.
 // "you" is the home side's build (P.plHeight etc., as the game menu sets it); "opp" is the opponent's body (P.defHeight etc., as
 // the defender sliders set it). Wingspan = height + 0.08 m and weight by weightAtHeight for both.
 'use strict';
