@@ -2876,3 +2876,131 @@ Verdict (Mediator, 17 Dec 2026): **Done.**
 4. Done. The re-run list is in `docs/rules.md`, with the Agent's correction (rating prices were not skewed by the mirror).
 Outside review (after two misses): -
 CJ's game: -
+
+## M19: Where the drawn body jumps: legs at their reach limit, in all running (sandbox, measure only)
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
+Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
+body parts, not faking them". M17 (archive): 435 spikes over 1.9 body weights in the drawn body's implied push (20 Hz filtered), 171 of them
+in plain running outside any cut, 204 at a leg's reach limit, vertical peaks up to 21.8 body weights: the drawn body jumps where the plan
+does not. Both outside reviewers asked for this split (`mediator/evidence/review-planted-cut-*.md`).
+Spec: no change to the sandbox's movement, foot or pose code (read hooks allowed, listed). Over the M17 runs (sweep and both recordings,
+"Planted cuts" on), for every spike over 1.9 body weights at 20 Hz:
+1. Which part of the drawn body moves the centre of mass in that frame (pelvis, trunk, each thigh, shank, foot, arms; de Leva shares),
+   and what set that part's motion (a spring, the IK, a foot plant or lift, the pelvis placement that puts the drawn centre on the plan).
+2. For each spike at a reach limit: the leg's needed length against its real length, which joint saturates, and what asked for the reach
+   (the foot's plant spot, the pelvis height, the pelvis offset).
+3. The same split for the plain-running spikes, by gait phase.
+Report in `docs/movement-animation.md` ("Where the drawn body jumps, M19").
+Pass lines:
+1. Every spike from M17 is accounted for: part, mechanism and event, in a table; the counts add up to 435 (or the number this run finds,
+   with why it differs).
+2. A check of the decomposition: summing each part's mass share times its acceleration gives the drawn centre's acceleration within 1%
+   in every spike frame.
+3. For the reach-limit spikes, the needed and real leg length and the requesting term, per spike.
+4. Two runs identical; command under Results; no change to the page apart from listed read hooks; nine tests identical with "Planted cuts" off.
+Reading rule: deterministic. Stop condition: if a part's motion cannot be traced to its setter without changing the page, list which.
+Expected in CJ's game: nothing changes; CJ gets a sentence on what makes the legs jump, and the fix becomes the next task.
+Results (Agent, 17 Dec 2026):
+- Files and commits: `tools/anim-sandbox/harness/plan-vs-body.py` (new `--part 19`: per-spike split by de Leva segment, pelvis-height
+  terms, reach detail) and `tools/anim-sandbox/index.html` (read hook only: `C.pyParts`, the pelvis height's five terms, written each
+  step and read by nothing in the page), Animation 714795f. Report "Where the drawn body jumps, M19" in `docs/movement-animation.md`,
+  main c63a657 (PR #340), with the full per-spike table (445 rows) and per-leg reach table (220 rows) in collapsed blocks.
+- Command (repo root, Animation 714795f): `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 19 --out p19.json`
+  (about 42 s). Two runs: md5 78fcdb4bf419cd42c9bff1da35bbd4f5 both.
+- Pass 1: 445 spikes, every one with part, mechanism, events in the table. Why not 435: the page changed in M18. The same tool on the
+  page before M18 (a copy of af82e6e, the page M17 measured) finds 435, case for case M17's; on 714795f 16 sweep cases and the arc
+  recording differ (e.g. 90@6 13 to 19, 45@3 13 to 10, arc 106 to 110).
+- Pass 2: mass-share sum against the drawn centre's acceleration: largest relative error 7.5e-12 over every spike frame (exact by
+  linearity; the de Leva masses sum to 1). The pelvis-height split (five terms plus the pose relative to the pelvis) sums to the drawn
+  centre's vertical acceleration within 7.4e-13 in all 346 vertical spikes.
+- Pass 3: 210 reach-limit spikes, 220 legs, each with needed and real length, knee angle, which joint saturates, drawn ankle's distance
+  off the plant, the requesting term and its growth over the last 0.05 s, and when and why the leg was let go.
+- Pass 4: only read hook `C.pyParts`; the spike list (case, time, peak, part, share) is identical on the page before the hook (before-m19
+  copy). Nine tests (`run.py ... tests Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`): with `--off pcuts` md5 2f930c6a… before
+  and after (same as M18), with the layer on 5d037730… before and after.
+- Findings (numbers in the report):
+  - The jumps are where the pelvis is put, not in the legs: head and trunk carried by the pelvis are the largest part in 403 of 445;
+    a leg part in 37; arms in 5.
+  - Vertical (346): running bounce largest term in 141 (107 in plain running, single support around mid-stance, peaks median 2.71
+    body weights); pelvis spring lag 72; hold-the-centre term and pose one step apart 37; planned height 49 (25 the turn script's
+    crouch); leg-reach cap 13.
+  - Horizontal (99): comOff placement 52 (mostly cut plant and exit), planned path 27 (cut plant), trunk pose 12, swinging leg 8.
+  - Reach limit: in only 6 of 210 is the IK at the reach limit the largest term. But in 185 of 220 legs the leg is too short for what is
+    asked (median 1.05 of its length, up to 1.98) and the drawn ankle leaves its planted spot (median 5 cm, 90th pct 36 cm, max 97 cm at
+    180@6): the planted foot is kept down while the body travels on (145), it was planted too far (44), the pelvis rose (22) or moved
+    (9). Those legs were let go by the gait clock (119) or the turn script's hand-back (65).
+- Not done / stop condition: not traced further without more read hooks: which term of the planned height `base` moved, which trunk
+  or arm spring moved, and what in the swing planner set a swinging leg. Not judged: whether a 2.7 body-weight running bounce is wrong
+  (real running reaches 2 to 3 body weights vertically, e.g. Cavanagh and Lafortune 1980), so how many spikes are "bad" depends on the
+  threshold the Mediator wants.
+- Proposed follow-ups (for the Mediator): (a) a planted foot stays down while the body travels past its reach (the clock and the turn
+  hand-back let it go late): lift timing against reach; (b) the hold-the-centre term uses the pose's centre from the previous step;
+  (c) the pelvis spring's lag behind a moving planned height in cuts.
+- What CJ should expect: nothing changes in play (measure only).
+Verdict (Mediator, 17 Dec 2026): **Done.**
+1. Done. 445 spikes, each with part, mechanism and events (the Mediator's run counts 445; 435 on the page before M18, as M17).
+2. Done. Mass-share sum against the drawn centre's acceleration: error 7.5e-12 (exact by linearity).
+3. Done. 220 legs with needed and real length; the Mediator's tally from its own run: 185 of 220 asked past their length (ratio median
+   1.077, max 1.975), drawn ankle off its plant spot median 7.8 cm, 90th percentile 37.2 cm, max 96.9 cm.
+4. Done. The Mediator ran `--part 19` twice: md5 78fcdb4b... both, the Agent's.
+Mediator's error recorded: M17's spike threshold (1.9 body weights) is a horizontal number from Brief 2; applied to vertical it counts
+ordinary running bounce (real running reaches 2 to 3 body weights) as spikes. Later lines use real ranges per axis.
+Findings that set the next task: the drawn body's jumps come from where the pelvis is put (403 of 445), and the legs fail by being kept
+planted while the body travels past their reach (185 of 220; let go late by the gait clock 119, the turn hand-back 65). Two smaller ones
+for later: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts.
+Outside review (after two misses): -
+CJ's game: -
+
+## M21: Why the live jump-shot check no longer starts inside `npm run check` (measure, then fix the cause)
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one browser start path, repeated runs)        For: the Agent project's second chat
+Why: CJ's rules: every change is judged by checks that repeat (Mediator rule 7: a judge is trusted only when it is repeatable).
+M9 and M20 (archive): `tools/mocap/shot-live.js` stops `npm run check` with "Page did not start" (`tools/page.js` 35, 60 s) in three of
+three chained runs, also on `main` without M9; run on its own it passes; it passed in the chain on 16 Dec 23:10 with no `src/` change since.
+Spec: find what differs between the check run alone and in the chain (stray browsers, ports, a shared server, memory, timing), name the
+cause with file and line, and fix the cause in the tools (not by raising the 60 s timeout or retrying). Nothing in `src/`.
+Pass lines:
+1. Results show the cause, with the evidence (what the page's log and errors say when it fails, and what is left running from the checks
+   before it).
+2. After the fix, `npm run check` runs whole, exit 0, five times in a row (times under Results).
+3. The timeout in `tools/page.js` is unchanged, and no retry is added.
+4. Files: `tools/` only, `mediator/TASKS.md` (Results).
+Reading rule: five of five. Stop condition: if the failure cannot be reproduced at all in five chained runs, say so with the five logs.
+Expected in CJ's game: nothing changes.
+Results (Agent, 17 Dec, second Agent chat):
+**Commits.** `e6ee011` (branch `m21-shot-live-start`), merged by PR 345 as `f14e096`. Files (Pass 4): `tools/mocap/shot-live.js` (4 lines),
+`mediator/TASKS.md`. Nothing in `src/`; `tools/page.js` untouched.
+**Pass 1 (cause, with evidence).** Reproduced with the chain run as `npm run check` runs it, up to `shot-live`, with the machine's state
+written after each check (`/home/claude/m21/chain.sh`, scratch): failed in runs 1, 2 and 3 (after 139, 101, 186 s). The failing page's own
+log: "0.24s SYS Physics engine ready", then nothing until "61.12s BALL Placed at height 1.00 m" and "Demo started": **the page did start,
+about a second after `tools/page.js` 34 gave up at 60 s.** Errors: only the font request the test page always blocks ("Failed to load
+resource: net::ERR_FAILED", in passing runs too). Left over from earlier checks: nothing running (memory 461 MB used of 8 GB, `/dev/shm`
+20 KB, 4 files; only defunct Chrome processes, no CPU) — not the cause.
+Timing every request and every `getContext` of `shot-live`'s pages (a preload, scratch): all 140 files of each page done by 664 ms, but the
+**WebGL context took 36 ms on page 1 and 53.6, 59.4, 59.5 s on pages 2, 3, 4** (one browser, a new page per scenario). Run alone, without
+the chain: 8 ms, then **56.9 s**, 9.3 s, 10.3 s (it passed, under 60 s by 3 s). So the wait is in `shot-live` itself, alone or chained;
+the chain only adds CPU load and pushes it past 60 s (why it passed on 16 Dec 23:10 and fails now: the margin was about 3 s).
+Mechanism, from a two-page experiment (scratch `gpu-exp2.js`): on the game page with 120 frames drawn, closing it and opening a new page,
+the next context took 16.6 s while the browser's GPU process ran from 1 to 17 s of CPU time; blank pages: 8 ms. The software GPU process
+(swiftshader, `tools/page.js` launch flags) works through every frame the page drew; a new page's context waits behind that backlog.
+**Cause, file and line:** `tools/mocap/shot-live.js` 32 to 34 stepped `frame()` for every frame of every scenario with the renderer on,
+drawing the whole scene in software though the check reads only the poses (`skelDraw`, called by the frame's animation step,
+`src/skeleton.js` 302 to 322), never pixels. The other numeric checks already switch the drawing off (`renderer.render = () => {}`:
+`pose-check`, `gather-check`, `crossover-hand-check`, `dribble-scale-check` and the sheets).
+**Fix:** the same line in `shot-live.js`, with a comment saying why. After it, alone: 9 s (was 92 s), contexts 22, 8, 16, 13 ms; the check's
+output identical to before the fix, apart from log timestamps ("4 live shots checked ... Live shot check passed", same numbers).
+**Pass 2.** `npm run check` five times in a row, nothing else running: run 1 exit 0, 191 s; run 2 exit 0, 176 s; run 3 exit 0, 182 s;
+run 4 exit 0, 186 s; run 5 exit 0, 179 s (each with "Live shot check passed" and both "same as baseline" lines).
+**Pass 3.** `tools/page.js` unchanged (the 60 s timeout at line 34 as it was); no retry anywhere.
+**Not done:** `tools/mocap/shot-compare.js` also draws its frames (it opens one page, so it does not hit this); it could take the same line.
+The scratch scripts (chain with state, request and context timing, the GPU experiments) are not in the repo.
+Verdict (Mediator, 17 Dec 2026): **Done.**
+1. Done. Cause shown with the page's own log (it started about a second after the 60 s limit) and timings: the WebGL context of later
+   pages waited 54 to 60 s behind the software GPU's backlog of frames that `shot-live` drew and never read.
+2. Done. The Agent's five chained runs all exit 0 (176 to 191 s); the Mediator ran `npm run check` twice in a row on f14e096: exit 0 both,
+   141 s each, "Live shot check passed" in both.
+3. Done. `git diff e6ee011~1 e6ee011 -- tools/page.js` is empty; no retry; the fix is `renderer.render = () => {}` in `shot-live.js`, as the
+   other numeric checks already do.
+4. Done. `tools/mocap/shot-live.js` only (4 lines, with a comment), and `mediator/TASKS.md`.
+Root cause, not a workaround: the check no longer does work it never used. `shot-compare.js` could take the same line (one page, not hit).
+Outside review (after two misses): -
+CJ's game: -

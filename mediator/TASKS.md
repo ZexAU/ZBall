@@ -189,8 +189,10 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec, 22:28 | From M12: two body conventions (defenders and off-ball players: origin at the reference `FEET`; the attacker: own origin), `FEET` used 36 times in 16 files | Debt; M13 works around it without changing them. A cleanup task later, when it blocks something |
 | 16 Dec, 23:19 | From M13's check: the drawn height of a 2.20 m player swings with the role (top 1.70 m defending, up to 1.89 m attacking); a defensive crouch may be the "shrinking" CJ saw | Waiting on CJ's bug log |
 | 16 Dec, 23:19 | `npm run check:online` does not repeat in the Agent's workspace (fails on different steps with and without a change) | Not yet a task; a check that does not repeat cannot judge a pass |
-| 17 Dec, 00:47 | `tools/mocap/shot-live.js` no longer starts reliably inside `npm run check` (fails on `main` too; passed 16 Dec 23:10) | Not yet a task; with `check:online`, the second check that does not repeat |
+| 17 Dec, 00:47 | `tools/mocap/shot-live.js` no longer starts reliably inside `npm run check` (fails on `main` too; passed 16 Dec 23:10) | Fixed by M21 (17 Dec) |
 | 17 Dec, 00:47 | Bot dunk choice: two misses (M7, M9); the remainder is about 0.8% of dunk choices where the body changes in the one physics step between the bot's input and the press, the same exposure a person's R2 has | Closed by CJ, 17 Dec 01:25 ("Happy to close it"): parity with a person |
+| 17 Dec, 02:12 | From M19: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts | Not yet tasks; after M22 |
+| 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -198,72 +200,91 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M19: Where the drawn body jumps: legs at their reach limit, in all running (sandbox, measure only)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
+## M22: A planted foot never slides and a leg is never asked past its length (sandbox)
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (the lift decision against reach, then the sweep, the recordings and the gait numbers)        For: the main Agent chat
 Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
-body parts, not faking them". M17 (archive): 435 spikes over 1.9 body weights in the drawn body's implied push (20 Hz filtered), 171 of them
-in plain running outside any cut, 204 at a leg's reach limit, vertical peaks up to 21.8 body weights: the drawn body jumps where the plan
-does not. Both outside reviewers asked for this split (`mediator/evidence/review-planted-cut-*.md`).
-Spec: no change to the sandbox's movement, foot or pose code (read hooks allowed, listed). Over the M17 runs (sweep and both recordings,
-"Planted cuts" on), for every spike over 1.9 body weights at 20 Hz:
-1. Which part of the drawn body moves the centre of mass in that frame (pelvis, trunk, each thigh, shank, foot, arms; de Leva shares),
-   and what set that part's motion (a spring, the IK, a foot plant or lift, the pelvis placement that puts the drawn centre on the plan).
-2. For each spike at a reach limit: the leg's needed length against its real length, which joint saturates, and what asked for the reach
-   (the foot's plant spot, the pelvis height, the pelvis offset).
-3. The same split for the plain-running spikes, by gait phase.
-Report in `docs/movement-animation.md` ("Where the drawn body jumps, M19").
+body parts, not faking them to match the movement"; and, keep: "straight line mimicking the sandbox functions perfectly as it did".
+M19 (archive): in the 21-case sweep and CJ's two recordings, 185 of 220 planted legs are asked to reach past their length (up to 1.98
+times) and the drawn ankle leaves its plant spot (median 7.8 cm, 90th percentile 37 cm, up to 97 cm), because the foot is kept planted
+while the body travels on: the gait clock (119) or the turn script's hand-back (65) lets it go too late. M18 (archive, Not done): its
+remaining falls, slips and catches land on these frames.
+Spec: in the sandbox. A planted foot is lifted, or the step is re-planned, before its leg would have to stretch past its length; the lift
+is decided against reach (the foot's distance from the hip over the next steps' planned body motion), not only by the clock or the turn
+script. A planted foot does not move on the floor while planted. The turn script's foot roles still hold (if a role foot must lift
+early, the plan takes the next step instead, as M18's takeover does).
+Must not change: straight-line running (CJ: "functions perfectly"): straight jog and sprint keep their cadence and step length; curves
+(M6) and planted cuts (M14 to M18) keep passing what they passed.
+Switch: a sandbox layer "Reach-aware feet" (on by default in the sandbox, rule 13); off gives today's page exactly.
 Pass lines:
-1. Every spike from M17 is accounted for: part, mechanism and event, in a table; the counts add up to 435 (or the number this run finds,
-   with why it differs).
-2. A check of the decomposition: summing each part's mass share times its acceleration gives the drawn centre's acceleration within 1%
-   in every spike frame.
-3. For the reach-limit spikes, the needed and real leg length and the requesting term, per spike.
-4. Two runs identical; command under Results; no change to the page apart from listed read hooks; nine tests identical with "Planted cuts" off.
-Reading rule: deterministic. Stop condition: if a part's motion cannot be traced to its setter without changing the page, list which.
-Expected in CJ's game: nothing changes; CJ gets a sentence on what makes the legs jump, and the fix becomes the next task.
-Results (Agent, 17 Dec 2026):
-- Files and commits: `tools/anim-sandbox/harness/plan-vs-body.py` (new `--part 19`: per-spike split by de Leva segment, pelvis-height
-  terms, reach detail) and `tools/anim-sandbox/index.html` (read hook only: `C.pyParts`, the pelvis height's five terms, written each
-  step and read by nothing in the page), Animation 714795f. Report "Where the drawn body jumps, M19" in `docs/movement-animation.md`,
-  main c63a657 (PR #340), with the full per-spike table (445 rows) and per-leg reach table (220 rows) in collapsed blocks.
-- Command (repo root, Animation 714795f): `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 19 --out p19.json`
-  (about 42 s). Two runs: md5 78fcdb4bf419cd42c9bff1da35bbd4f5 both.
-- Pass 1: 445 spikes, every one with part, mechanism, events in the table. Why not 435: the page changed in M18. The same tool on the
-  page before M18 (a copy of af82e6e, the page M17 measured) finds 435, case for case M17's; on 714795f 16 sweep cases and the arc
-  recording differ (e.g. 90@6 13 to 19, 45@3 13 to 10, arc 106 to 110).
-- Pass 2: mass-share sum against the drawn centre's acceleration: largest relative error 7.5e-12 over every spike frame (exact by
-  linearity; the de Leva masses sum to 1). The pelvis-height split (five terms plus the pose relative to the pelvis) sums to the drawn
-  centre's vertical acceleration within 7.4e-13 in all 346 vertical spikes.
-- Pass 3: 210 reach-limit spikes, 220 legs, each with needed and real length, knee angle, which joint saturates, drawn ankle's distance
-  off the plant, the requesting term and its growth over the last 0.05 s, and when and why the leg was let go.
-- Pass 4: only read hook `C.pyParts`; the spike list (case, time, peak, part, share) is identical on the page before the hook (before-m19
-  copy). Nine tests (`run.py ... tests Walk,Cuts,Jog,Sprint,Defense,Jump,Backflip,Spin,Juke`): with `--off pcuts` md5 2f930c6a… before
-  and after (same as M18), with the layer on 5d037730… before and after.
-- Findings (numbers in the report):
-  - The jumps are where the pelvis is put, not in the legs: head and trunk carried by the pelvis are the largest part in 403 of 445;
-    a leg part in 37; arms in 5.
-  - Vertical (346): running bounce largest term in 141 (107 in plain running, single support around mid-stance, peaks median 2.71
-    body weights); pelvis spring lag 72; hold-the-centre term and pose one step apart 37; planned height 49 (25 the turn script's
-    crouch); leg-reach cap 13.
-  - Horizontal (99): comOff placement 52 (mostly cut plant and exit), planned path 27 (cut plant), trunk pose 12, swinging leg 8.
-  - Reach limit: in only 6 of 210 is the IK at the reach limit the largest term. But in 185 of 220 legs the leg is too short for what is
-    asked (median 1.05 of its length, up to 1.98) and the drawn ankle leaves its planted spot (median 5 cm, 90th pct 36 cm, max 97 cm at
-    180@6): the planted foot is kept down while the body travels on (145), it was planted too far (44), the pelvis rose (22) or moved
-    (9). Those legs were let go by the gait clock (119) or the turn script's hand-back (65).
-- Not done / stop condition: not traced further without more read hooks: which term of the planned height `base` moved, which trunk
-  or arm spring moved, and what in the swing planner set a swinging leg. Not judged: whether a 2.7 body-weight running bounce is wrong
-  (real running reaches 2 to 3 body weights vertically, e.g. Cavanagh and Lafortune 1980), so how many spikes are "bad" depends on the
-  threshold the Mediator wants.
-- Proposed follow-ups (for the Mediator): (a) a planted foot stays down while the body travels past its reach (the clock and the turn
-  hand-back let it go late): lift timing against reach; (b) the hold-the-centre term uses the pose's centre from the previous step;
-  (c) the pelvis spring's lag behind a moving planned height in cuts.
-- What CJ should expect: nothing changes in play (measure only).
+1. Over the 21-case sweep and CJ's two recordings: frames where a planted leg's needed length exceeds its real length: 0; drawn ankle's
+   movement while planted: at most 1 cm (the M19 tool's measure) in every case.
+2. Straight running (a scripted 6 s jog and 6 s sprint, and the straight parts of CJ's recordings): cadence and step length within 3% of
+   the page before, and both within Brief 1's ranges for that speed.
+3. The sweep: everything M18 passed still passes (contact, pelvis, direction, visible brake, exit share, braking phase under 0.6 s); falls 0,
+   slips 0, catches 0 (catches split by reason: an early lift for reach is a step, not a catch).
+4. CJ's two recordings: falls and slips 0 in cuts and curves; M6's three circles: no cuts, no falls.
+5. The drawn body's push (20 Hz, M17's filter): vertical peaks within real ranges (running at most 3.0 body weights, Cavanagh and
+   Lafortune 1980 as the Agent cited; a plant at most 4.0, Brief 2); horizontal at most 1.9 (Brief 2: 1.84); counts before and after.
+6. With the layer off: nine tests, `stick-check.py`, `curve-check.py`, `cut-check.py` identical to the page before (exact).
+7. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic. Stop condition: if line 2 cannot hold while line 1 does (the straight gait itself overstretches), stop and
+show where: then the straight gait needs its own task and CJ's word.
+Expected in CJ's game: at /test/sandbox/, feet stay where they land and step again before a leg stretches; turns, cuts and circles no
+longer throw a leg out or slide a foot; straight running looks exactly as before.
+Results (Agent, 17 Dec 2026): **stopped at the stop condition** (the straight gait itself overstretches), plus a second blocker
+the Spec does not cover (the planned pelvis is above any leg's reach after cuts). Built and measured as far as that; details below.
+- Files and commit: `tools/anim-sandbox/index.html` (layer "Reach-aware feet", `LY.reach`, on in the sandbox per rule 13;
+  `reachGuard`, `reachLand`, `reachPred`, a touchdown wait; `P.reachLook` 2 frames, `P.reachLand` 0.97, `P.reachWait` 1.5 s) and
+  `tools/anim-sandbox/harness/plan-vs-body.py` (`--part 22`, `--off LAYER`), Animation 8758c36. No other files.
+- What the layer does: a planted foot whose drawn hip, predicted 2 frames on, would be past the leg's length (thigh + shin) steps off
+  now, keeping the touchdown the gait clock or turn script planned (lift reason `reach`); the turn script's braking step and inside
+  foot are lifted early the same way; the plant foot only after the drive starts (`tD`); a foot the script needs down is held. A
+  swinging foot's landing spot is pulled in toward the hip's place at touchdown (0.97 of the leg), and a foot does not touch down
+  while the hip is out of its reach (waits, at most 1.5 s).
+- Command: `python3 tools/anim-sandbox/harness/plan-vs-body.py tools/anim-sandbox/index.html --part 22 --out p22.json` (twice:
+  md5 50f1a53d… both). Before = the same tool on a copy of the page at f817eb1 (M18, before M19's read hook; the page body is the same
+  as 8b8c665's, M19 showed).
+- Line 1 (before -> after), sweep 21 cases: planted frames past the leg's length 1843 -> 1 (180@4.5, ratio 1.0004 at a
+  touchdown); worst ratio 1.97 -> 1.001; drawn ankle off its plant max 96.9 -> 1.15 cm. Recordings: arc 513 -> 2 (1.024, 2.9 cm),
+  stand-after-running 188 -> 0. Planted foot moving on the floor (heel spot or ball, whichever stays): 0.0 before and after. Not met
+  exactly (3 frames left, all at touchdowns), see the blocker below.
+- Line 2, straight 6 s runs (from 2 s): jog speed 2.86, cadence 2.553 -> 2.586 (+1.3%), step length 1.121 -> 1.109 (-1.1%); sprint
+  8.12, cadence 3.554 -> 3.546 (-0.2%), step length 2.284 -> 2.289 (+0.2%). Brief 1 (sandbox motion brief, running law) at those
+  speeds: within its 5 to 10% spread (the page uses the law). **But contact time changes**: jog 0.298 -> 0.266 s, sprint 0.134 ->
+  0.100 s; Brief 1's law Tc = 0.626·v^-0.775·√(L/0.93) gives 0.297 and 0.133 s, which the page before matched. Planted-leg overstretch
+  on the page before, straight: jog 21 frames (landing too far ahead while accelerating, up to 1.13), sprint 46 frames (every step's
+  last 30 to 40 ms, foot 0.5 to 0.7 m behind the hip, up to 1.105). **So at the Brief's contact times the straight gait itself asks the
+  leg past its length; holding line 1 shortens the sprint's contact 25% off the Brief.** That is the stop condition ("the straight
+  gait itself overstretches"): the straight gait needs its own task and CJ's word.
+- Blocker 2 (not in the Spec): after cuts of 60 deg and more the planned pelvis height is above any leg's reach for 0.4 to 0.8 s on the
+  page before: frames where even the lower hip is higher than a flat-footed ankle plus the leg: sweep 1154 frames, up to 70 cm
+  (180@4.5 and 180@6: pelvis to 1.77 m; the loaded plant's planned rise, `pcutLoadDrop`, rising at `P.pcRiseDec` 4 m/s2 until the
+  exit fade), arc recording 284 (26 cm). No foot placement can satisfy line 1 there: on the page before the planted leg is stretched
+  (M19's 97 cm); with the layer the feet stay in the air (frames with both feet up in the sweep 4106 -> 7468; in 90@3 both feet are up
+  0.65 s after the exit). Fixing it means changing the cut's vertical plan, which the Spec does not ask for (and "planted cuts keep
+  passing").
+- Line 3 (cut-check.py, layer on, before -> after): falls 2 -> 3, slips 2 -> 0, catches 6 -> 2 (the 6 were overstretch; the 2 are
+  missed-step, after the floating exit), braking phase max 0.483 -> 0.583 s, fallbacks 0 -> 0. Not met (falls 3: 180@4.5, 90@6, 180@6).
+- Line 4 (cut-check.py recordings): arc falls 2 -> 3, slips 2 -> 1; stand-after-running falls 4 -> 5, slips 2 -> 1. Not met. Circles
+  (curve-check.py with the layer on): not run.
+- Line 5 (push peaks): not run (stopped).
+- Line 6, layer off (`--off reach`) against the page before: nine tests md5 5d037730… both (= M18/M19); `cut-check.py` bddfd4c9… both;
+  `curve-check.py` 5cb86ead… both; `stick-check.py` identical except its live_vs_playback section, which differs between two runs of
+  the same page too (wall clock).
+- Line 7: files as listed. Game regression not run (no game file changed).
+- What CJ would see at /test/sandbox/ (layer on, rule 13; untick "Reach-aware feet" for today's feet): straight running with
+  shorter ground contact (sprint most), no stretched legs or sliding feet in running, and after sharp cuts both feet in the air for a
+  moment while the hips are planned too high.
+- Proposed follow-ups (for the Mediator): (a) the straight gait: contact times from Brief 1 against a drawn leg that cannot reach
+  them (heel rise at toe-off, `ft.alpha` max 0.7 rad, and the hip height are where the length comes from), CJ's word first; (b) the
+  planted cut's vertical plan: the pelvis rises above leg reach for 0.4 to 0.8 s after cuts of 60 deg and more (up to 70 cm at 180),
+  from `pcutLoadDrop`'s rise (`V2`, `pcRiseDec`) and the exit fade; (c) then M22's lines again.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M11: Why he stands further back after running (sandbox, measure only)
-Status: Open (after M19)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
+Status: Open (after M22)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
 Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
 and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
 Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
@@ -290,20 +311,26 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M21: Why the live jump-shot check no longer starts inside `npm run check` (measure, then fix the cause)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main        Size: 1.5 hours (one browser start path, repeated runs)        For: the Agent project's second chat
-Why: CJ's rules: every change is judged by checks that repeat (Mediator rule 7: a judge is trusted only when it is repeatable).
-M9 and M20 (archive): `tools/mocap/shot-live.js` stops `npm run check` with "Page did not start" (`tools/page.js` 35, 60 s) in three of
-three chained runs, also on `main` without M9; run on its own it passes; it passed in the chain on 16 Dec 23:10 with no `src/` change since.
-Spec: find what differs between the check run alone and in the chain (stray browsers, ports, a shared server, memory, timing), name the
-cause with file and line, and fix the cause in the tools (not by raising the 60 s timeout or retrying). Nothing in `src/`.
+## M23: `docs/ai-architecture.md`: no archetype presets for players; a section for build testing and tournaments (docs only)
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (docs only)        Size: 30 minutes        For: the Agent project's second chat
+Why: CJ, 17 Dec: "archetypes was a passing mention from a chat that made its way into a decision log no doubt, cause i didnt ask for it";
+16 Dec (game-mode research Q4): no presets, tendencies per player, no set roles once the ranked ladder exists. Decisions Part B (corrected
+17 Dec). `docs/ai-architecture.md` section 6 still plans the bots around archetype presets with ranges.
+Spec: rewrite the parts of `docs/ai-architecture.md` (section 6 and anything else that leans on archetypes) to match Decisions Part B and
+`docs/research/gamemodes/player-model-decisions.md` (sections 1 and 2): archetypes are not fixed presets or labels for players; tendencies are measured per
+player; archetypes may act as influences where applicable, not everywhere and never set in stone (CJ, 17 Dec: "i would say not
+never, but rather they should be used as influences where applicable, not everywhere, and not set in stone"). **And add a section of its own, "Build testing, tournaments and randomised builds"** (CJ, 17 Dec: "im VERY excited for that, so
+ensure it gets it's own section to not be missed"), from Decisions Part B's section of the same name: archetypes as test builds and their
+reading as diagnosis (passing builds scoring very low: a teamwork problem; three-point builds scoring very high: a defence or shooting-rate
+problem), training data, tournaments of archetypes, combinations and team compositions, and randomised build tests once the game is stable.
+Plans only, no new tool. Do not edit `docs/research/gamemodes/` (the research chat's folder).
+No code change.
 Pass lines:
-1. Results show the cause, with the evidence (what the page's log and errors say when it fails, and what is left running from the checks
-   before it).
-2. After the fix, `npm run check` runs whole, exit 0, five times in a row (times under Results).
-3. The timeout in `tools/page.js` is unchanged, and no retry is added.
-4. Files: `tools/` only, `mediator/TASKS.md` (Results).
-Reading rule: five of five. Stop condition: if the failure cannot be reproduced at all in five chained runs, say so with the five logs.
+1. `grep -n -i "archetype" docs/ai-architecture.md` shows no line that makes archetypes fixed presets or labels for players; every remaining
+   line is a test build, a research finding or an influence that the text says is optional and adjustable (each listed under Results).
+2. The section cites Decisions Part B and the gamemodes file; the new section "Build testing, tournaments and randomised builds" exists and
+   carries every point of Decisions Part B's section of that name.
+3. `git diff` touches `docs/ai-architecture.md` and `mediator/TASKS.md` only.
 Expected in CJ's game: nothing changes.
 Results (Agent): -
 Verdict (Mediator): -

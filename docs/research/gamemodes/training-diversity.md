@@ -10,6 +10,9 @@ to bots and allow the training to still freely run. ie. the training learns that
 heavily how to do that, and nothing else. how do we ensure that when we build a slasher, we have an AI that slashes because it's
 the ideal outcome for that player, and not just let them slide back into the "crab build" of 3&D (everything evolves into crab)"
 
+CJ's reaction (17 Dec 2026): "i like the idea, and it proves there's a lot more concepts that i didn't consider. ensure it makes its
+way into a note"
+
 ## Short answer
 
 Bots collapse into one style when **every bot is trained on the same body against the same opponents**: then there is one best
@@ -114,6 +117,21 @@ a clearly better one).
 | **League realism** | The league as a whole stays inside the existing realism bands. |
 | **Spread** | The spread of shot mixes across players stays wide over many generations instead of shrinking to one point. |
 | **The two Johns** | Same judgement, different team contexts, and the season loop makes them diverge (`growth.md`). |
+
+## 4.7 Update after the player-model report (17 Dec 2026)
+
+CJ's answers in `player-model-report.md` (16 Dec) change two parts of the proposal above:
+
+- **Q4:** "tendencies are per player, measured from that player alone, with no presets. There will be no set roles once the true
+  ranked ladder exists." So 4.4's style map is a **measurement** (where players end up), never a seed or a label, and 4.5's identity
+  pull anchors to the player's **own past tendencies** (his history), not to an archetype. How a brand-new player's tendencies start
+  is still to define; the report proposes that personality sets them (its G.4 #17).
+- **Q12:** "Shot location should come only from how the bot chooses to play, based on its AI training, not from role data." This is
+  the body-swap idea of 4.1 and 4.2: a slasher's shot map comes from his body and his training, not from a target.
+
+Both replace the "archetypes as soft bounds" design in `docs/ai-architecture.md` section 6. That line is logged as CJ's
+(13 Dec), but CJ says he never asked for it (17 Dec; see `player-model-decisions.md` section 2). Recording the newer answers
+in `docs/DECISIONS.md` is outside this folder, so it is left to the Mediator.
 
 ## 5. Suggested order
 

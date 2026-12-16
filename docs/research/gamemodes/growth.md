@@ -146,6 +146,9 @@ Steps 0 to 3 are the core and are a few tasks each. Steps 4 and 5 are the resear
 - **Team context:** "the team needed a passer" means measuring what the team lacked, not only what he did. This needs care in 1v1
   and 2v2, where every player handles the ball; it becomes clearer in 5v5.
 - **Opacity:** growth that changes without visible reasons feels broken (EA FC). Every change needs its reason line.
+- **Training flattening everyone:** the overnight tuner could pull every player toward one best style (CJ's "everything evolves into
+  crab"). The split between training (shared judgement, many bodies, exploiters, best-per-style) and season growth (per-player
+  tendencies) is in `training-diversity.md`.
 - **Sim speed:** a league week is 45 games; the box-score model handles bots' games, the full sim only the player's.
 
 ## 6. CJ's answers (17 Dec 2026, 00:32)
