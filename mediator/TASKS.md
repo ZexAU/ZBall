@@ -36,6 +36,17 @@ branch: two chats writing it on different branches would conflict). Finished tas
 8. **Verdict**: Done or Not done, with reasons per Pass line. A fix is a new task, not new rounds inside the old one. Only Done
    work goes to CJ. When his game disagrees with the expectation, record it under the task and in `docs/review-lessons.md`, and
    fix the Pass lines, not only the code.
+9. **Nothing CJ asks for is lost.** Every request he makes goes under "Asked for, not yet a task" (below) the same turn, in
+   his words with the date. It leaves that list only by becoming a task (its number noted) or by CJ dropping it.
+10. **Feel check before a feel task.** Before a task about feel (movement, animation, anything CJ judges with the controller)
+   goes to the Agent, the Mediator tells CJ in one plain sentence what the Pass lines measure; he confirms or corrects it.
+11. **Two misses, then outsiders.** If the same problem is Not done twice, or CJ rejects it twice, there is no third build.
+   The Mediator writes a blind review brief under the task: the logic stated as a claim to test, the raw evidence (numbers,
+   film, the reference) and its concerns, with no conclusion and nothing the reviewers cannot see. CJ gives it to two fresh
+   chats with no other context or files: one argues for the logic, the other against. The Mediator records both answers
+   under the task, and the next task is built on what they agree on. [CJ, 16 Dec: "one chat argues for it, the other argues
+   against it, and we look further into what they agree on"]
+12. **Every task has a size** (a time budget, written by the Mediator).
 
 ## The Agent's rules
 
@@ -50,6 +61,8 @@ branch: two chats writing it on different branches would conflict). Finished tas
 7. **The Agent suggests, it does not decide.** Proposals (new tasks, rules, process, which reference to judge by) reach the
    Mediator through these channels only: under a task's Results, or as a bullet in the proposals list of `docs/STATE.md`
    "Now" (each Agent chat edits only its own bullets). The Agent records only CJ's own answers in `docs/DECISIONS.md`.
+8. **Keep to the size.** When a task runs well past its size, or about 30 minutes go by with no progress, stop: push what
+   works, write under Results where it is stuck, set Ready for review and tell CJ.
 
 ## Rules for both
 
@@ -64,7 +77,7 @@ branch: two chats writing it on different branches would conflict). Finished tas
 
 ```
 ## M<n>: <title>
-Status: Open        Issue: #<n>        Opened: <date>        Branch: Animation | main
+Status: Open        Issue: #<n>        Opened: <date>        Branch: Animation | main        Size: <time budget>
 Why: CJ, <date>: "<his words>"
 Spec: <what to build or measure; what must not change>
 Switch: <setting, default off on main; /test/ on or off>; regression with it off equals the baseline.
@@ -74,8 +87,21 @@ Reading rule: noise margin <measured how>; stop condition <...>.
 Expected in CJ's game: <what he should see>
 Results (Agent): -
 Verdict (Mediator): -
+Outside review (after two misses): -
 CJ's game: -
 ```
+
+## Asked for, not yet a task (Mediator)
+
+CJ's requests, in his words, until each becomes a task or he drops it. Older history is in `mediator/TASKS-archive.md`.
+
+| Asked | CJ's words | State |
+|---|---|---|
+| 16 Dec | Realistic movement: "the actual game needs to follow realism, with hard stops and as a result, slightly delayed input feel, like 2K". Step 1 rejected: "correct concept, wildly misses the feel mark" | Archive T36. Waiting on A9 (what first) and A10 (is the sandbox the target) |
+| 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
+| 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
+| 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
+| 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
 
