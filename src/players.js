@@ -61,7 +61,7 @@ function playerBodyAt(x, z) {
   return { body, col: null, cc: makeCC(), ph: PH, feet: FEET };
 }
 function playerColMake(p) {
-  if (!p.col) p.col = world.createCollider(RAPIER.ColliderDesc.capsule(p.ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), p.body);
+  if (!p.col) { p.col = world.createCollider(RAPIER.ColliderDesc.capsule(p.ph, PR).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), p.body); ownColFit(p); }
   return p.col;
 }
 H2.o.mesh = attMeshes(H2.colour, H2.head);
@@ -104,6 +104,24 @@ function bodyResize(p, ph) {
   p.body.setTranslation({ x: t.x, y, z: t.z }, true); p.body.setNextKinematicTranslation({ x: t.x, y, z: t.z });
   p.ph = ph; p.feet = ph + PR + 0.02;
 }
+// OWN COLLISION BODY OFF THE BALL AND ON DEFENCE (M13, switch ownCapsule). The defender's and the off-ball players' code reads
+// their feet as the body's origin minus FEET (the reference capsule's), so the origin stays where the reference puts it and only
+// the collider takes the player's own size: a capsule of their own half height, moved inside the body by (own - PH) so its bottom
+// is on the floor and its top at their own height. The attacker's own capsule stays centred (applyPlayerSize moves the origin
+// instead); the fit is keyed on the collider itself, so a collider remade at a role change is fitted again. Off: nothing happens.
+function ownColFit(p) {
+  if (!p.col || p.role === 'att') return;
+  const on = P.ownCapsule > 0, own = on ? Math.max(0.2, bodySize(p).h / 2 - PR) : PH;
+  if (p.colFit === p.col ? p.colOwn === own : !on) return;          // already this size (or the switch is off and it was never fitted)
+  const live = p.col.isEnabled();
+  world.removeCollider(p.col, false);
+  p.col = world.createCollider(RAPIER.ColliderDesc.capsule(own, PR).setTranslation(0, own - PH, 0).setCollisionGroups(groups(G_PLAYER, G_WORLD | G_PLAYER)), p.body);
+  p.col.setEnabled(live); p.colFit = p.col; p.colOwn = own;
+  if (p === CTX.dfn) defCol = p.col;                                // the bound names hold the live collider (ctxSave copies them back)
+  if (p === CTX.off) mateCol = p.col;
+}
+// Every player off the ball or on defence (at a new game, and when the switch changes).
+function ownColAll() { for (const p of players) ownColFit(p); }
 // How p is moving in the role they are playing now.
 function roleMotion(p) {
   if (p.role === 'att') return p.o.pl;
@@ -123,6 +141,7 @@ function roleEnter(p, role) {
     p.o.prev.p.set(t.x, t.y, t.z); p.o.cur.p.set(t.x, t.y, t.z); p.o.prev.yaw = p.o.cur.yaw = P0.yaw;
   } else {
     bodyResize(p, PH);                     // off the ball and on defence the body is the reference capsule (reach comes from the build)
+    ownColFit(p);                          // M13 (ownCapsule): the same origin, a collider of the player's own size inside it
     const u = p.body.translation();
     if (role === 'dfn') {
       const P0 = p.o.pl, D = p.d.def;

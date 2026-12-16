@@ -31,7 +31,7 @@ const YOU = +arg('--you', 1.70), OPP = +arg('--opp', 2.20), SEED = +arg('--seed'
 
 const PROBE = `(function () {
   const sz = p => { const b = bodySize(p), col = p === CTX.att ? playerCol : p === CTX.dfn ? defCol : p.col, hh = col ? col.halfHeight() : p.ph, cap = 2 * (hh + PR);
-    const by = (p === CTX.att ? playerBody : p === CTX.dfn ? defBody : p.body).translation().y, bottom = +(by - hh - PR).toFixed(3);
+    const by = col ? col.translation().y : (p === CTX.att ? playerBody : p === CTX.dfn ? defBody : p.body).translation().y, bottom = +(by - hh - PR).toFixed(3);   // the collider's own centre (it may sit off the body's origin, M13)
     return { id: p.id, team: p.team, role: p.role, h: +b.h.toFixed(3), ws: +b.ws.toFixed(3), cap: +cap.toFixed(3),
       kitOffH: p.kit && p.kit.off ? p.kit.off.plHeight : null, kitDefH: p.kit && p.kit.def ? p.kit.def.defHeight : null, bottom }; };
   return JSON.stringify({ t: +simTime.toFixed(2), poss: roles.pl, att: CTX.att.id, dfn: CTX.dfn.id,
