@@ -223,7 +223,12 @@ function animPGFeet(S, d, dt, g) {
     return { feet, yaw: fyaw, pitch: fpitch, duty: gp.d, gp };
   };
   if (!d.grounded || S.air) { S.pgAir = true; return out(); }   // in the air the jump's legs take over (animStep)
-  if (S.pgAir) { S.pgAir = false; for (const F of S.pf) { F.st = 'plant'; F.y = 0; F.pitch = 0; F.tdT = S.pgT; } S.kick = true; S.pgMove = false; }   // landed: both feet down where they reached, and stepping restarts like a start (the rear foot first)
+  if (S.pgAir) {   // landed: both feet down where they were last drawn in the air (the jump shot's capture feet too: going to the gait's own spots jumped them 20 cm, CJ's bug log), easing onto the floor; stepping restarts like a start (the rear foot first)
+    S.pgAir = false;
+    S.pf.forEach((F, i) => { const w = S.pgDrawn && S.pgDrawn[i]; if (w) { F.x = w.x; F.z = w.z; F.y = Math.max(0, Math.min(0.25 * H, w.y - d.o.y)); } else F.y = 0; F.st = 'plant'; F.pitch = 0; F.tdT = S.pgT; F.dx = F.dz = F.dy = F.dp = undefined; });
+    S.kick = true; S.pgMove = false; S.pgCool = 0.45;   // standing after a landing: the feet stay put a moment before any step to square up (it stepped on the landing frame)
+  }
+  for (const F of S.pf) if (F.st === 'plant' && F.y > 0) F.y = F.y < 0.003 ? 0 : animDamp(F.y, 0, 35, dt);   // a foot that came down above the floor settles in about 0.08 s   // landed: both feet down where they reached, and stepping restarts like a start (the rear foot first)
   const moveWas = S.pgMove;
   // a stop is the body staying still, not passing through zero: a reversal touches zero speed for a few frames and keeps stepping
   S.pgStill = g.sp < 0.2 ? (S.pgStill || 0) + dt : 0;
@@ -606,7 +611,7 @@ function animStep(who, d, dt) {
   // positions as an offset and let it decay, so nothing pops
   if (S.kick && S.lastL) {
     // the planted gait measures the jump from where each foot was drawn in the world, so a foot that stays down gets no offset
-    const lL = PL && S.feetW ? animToLocal(S.feetW[0], d.o, d.yaw) : S.lastL, lR = PL && S.feetW ? animToLocal(S.feetW[1], d.o, d.yaw) : S.lastR;
+    const FW = S.pgDrawn || S.feetW, lL = PL && FW ? animToLocal(FW[0], d.o, d.yaw) : S.lastL, lR = PL && FW ? animToLocal(FW[1], d.o, d.yaw) : S.lastR;   // as last drawn, the jump shot's capture feet included (measured before them, the landing jumped 20 cm)
     S.offL = v3(lL.x - fL.x, lL.y - fL.y, lL.z - fL.z); S.offR = v3(lR.x - fR.x, lR.y - fR.y, lR.z - fR.z);
   }
   S.kick = false;
@@ -857,6 +862,7 @@ function animStep(who, d, dt) {
   }
   animShotRef(S, P0, d, H, dt);
   animShotExit(S, P0, dt, H);
+  if (PL) S.pgDrawn = [animToWorld(P0.footL, d.o, d.yaw), animToWorld(P0.footR, d.o, d.yaw)];   // the feet as finally drawn this frame: a landing plants them there
   P0.gait = gait;
 }
 
