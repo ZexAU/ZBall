@@ -57,7 +57,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   `Math.random`, no `log`). A new stat goes in the record plus a line in `MEASURES` in `statsdash.js`; a new tool that plays
   games saves them with `tools/stats/store.js`.
 - **Bug log** (`buglog.js`, `docs/bug-log.md`): records the last 120 s always, as one replayable file (every input, positions, ball, events, anomaly summary): `node tools/buglog.js FILE`, `--replay` plays it again in headless Chromium (every foot included). Ask, don't guess (below). A new top-level variable needs `node tools/gen-bugroots.js`.
-- **Menus and UI** (`menu.js`, `gallery.js` (My Player gallery, Play Now list), `menurules.js`, `ui.js`, `panel.js`, `help.js`, `input.js`): one menu flow for pad and keyboard.
+- **Menus and UI** (`menu.js`, `gallery.js` (My Player gallery, Play Now list), `menurules.js`, `ui.js`, `panel.js`, `help.js`, `input.js`): one menu flow for pad and keyboard (and, for phone testing, a touch layout in `input.js`, `touchControls` Off / Auto, M28; `node tools/touch-test.js`).
   Who is in a game is four seats (Blue 1, Blue 2, Red 1, Red 2) in `menurules.js`, with a validity table; no loose teammate/opponent
   fields. Friend and Open exist only in an online lobby. `npm run check:menu` guards it (part of `npm run check`).
 - **Animation viewer** (`animview.js`, Tools > Animations): scripted-bot demos of every move, with cameras, slow motion and a debug readout (phase, time, game log). A scenario stages what it needs with `avStart(spot, {rules, mate, mateBall, def})`: rules on, the teammate bot, the defender bot. A move is a generator; `animViewRegister({id, group, label, note, run})` lists a new one, and dribble moves come from `MOVES` by themselves.

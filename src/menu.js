@@ -178,6 +178,9 @@ const MENU_ROWS = [
   { label: 'Shot mode', get: () => P.shotMode, opts: [['stick', 'Stick'], ['split', 'Split']],
     set: v => { P.shotMode = v; menuSync(); },
     desc: () => P.shotMode === 'split' ? 'Cross jumps and the right stick shoots: a set shot on the ground, a jump shot in the air.' : 'The right stick jumps and shoots in one input.' },
+  { label: 'Touch controls', get: () => P.touchControls, opts: [['off', 'Off'], ['auto', 'Auto']],
+    set: v => { P.touchControls = v; menuSync(); if (v === 'off') touchUI.show(false); },
+    desc: () => P.touchControls === 'auto' ? 'On a touch screen: a thumb stick on the left (all the way out sprints), Shoot, Jump and Pass on the right, and a Menu button. A key or a pad hides them.' : 'No on-screen controls.' },
   { label: 'Camera', get: () => camMode, opts: [['iso', 'Isometric'], ['follow', 'Follow']],
     set: v => setCamMode(v), logs: true, desc: () => camMode === 'iso' ? 'Arcade view from above at a fixed angle.' : 'Behind the player, turning with them.' },
   { section: 'Presentation' },
@@ -291,7 +294,7 @@ const multiplayerRows = () => [
 
 // SETTINGS and TOOLS: the same in both menus
 const SETTINGS_SUBS = [
-  { label: 'Controls and camera', rows: ['Shot mode', 'Camera'], desc: 'How you shoot, and the view.' },
+  { label: 'Controls and camera', rows: ['Shot mode', 'Touch controls', 'Camera'], desc: 'How you shoot, the touch controls, and the view.' },
   { label: 'Sound', rows: ['Sound effects', 'Volume', 'Crowd'], desc: 'Volume and the crowd.' },
   { label: 'Display', rows: ['Callouts', 'Camera shake', 'Arena', 'Scoreboard', 'Controls help', 'Shot stats box', 'Menu background game'], desc: 'Effects, the arena and what is on screen.' },
 ];
@@ -558,6 +561,16 @@ const gameMenu = (() => {
     get title() { return title; },
     get cust() { return cust; },
     close: () => title ? leaveTitle() : setOpen(false),
+    // M28 touch layout (src/input.js touchUI): 'open' is the Menu button, 'select' Shoot, 'back' Jump; a number is the joystick's
+    // direction in menus (-2 up, 2 down, -1 left, 1 right), as the pad's stick (step). Screens with their own keys are left alone.
+    touch: cmd => {
+      if ((typeof statsView !== 'undefined' && statsView.open) || (typeof galleryView !== 'undefined' && galleryView.open) || animView.open) return;
+      if (cmd === 'open') { if (!title) setOpen(!open); return; }
+      if (!open) return;
+      if (cmd === 'back') back();
+      else if (cmd === 'select') { if (cust) { cust.key('select'); render(); } else activate(); }
+      else if (typeof cmd === 'number') step(cmd);
+    },
     back,
     toggle: () => { if (!title) setOpen(!open); },
     toTitle: () => showTitle(),

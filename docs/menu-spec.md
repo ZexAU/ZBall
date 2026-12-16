@@ -301,7 +301,7 @@ Applies live (it is *your* settings).
 collections (Play Now, MyZBall, defaults, ranked later), a Details menu and a create/edit menu.
 
 ### 7.8 Settings and Tools
-Settings (live, same in every context, available to guests): Controls (Shot mode, Camera, Controls help), Sound (Sound,
+Settings (live, same in every context, available to guests): Controls (Shot mode, Touch controls, Camera, Controls help), Sound (Sound,
 Volume, Crowd), Display (Callouts, Camera shake, Arena, Scoreboard, Stats box, Menu background game).
 **Tools are the main menu's alone** (10.2). In a game, Live stats and Export bug log are rows of the pause menu itself, and the tuning panel is the H key. Tools: Export bug log, Live stats mode, Tuning panel (hidden for guests), **Animations** (the animation viewer, `src/animview.js`: a list of every move down the left, a scripted bot performs the picked one live, in free play or, for pivots, free throws, box-outs and post-ups, with the rules on and the game's own teammate and defender staged; camera (each entry has its own fixed camera that frames the whole move and does not chase the players; the right stick or right-click drag orbits it from there, the wheel over the scene or L2/R2 zoom, Reset camera or R3 puts it back; Follow, Top and the game's own Game camera are the other choices), every player the standard 1.9 m body whatever My Player is, 0.1x to 1x speed, pause, step, loop, restart and a Readout toggle (a scenario that misses its move restarts itself, up to 4 tries) (I, or Options on the pad; off by default) along the bottom; from a game it asks first because it replaces the game; offline only; never remembered across reloads), Stats shortcut removed (Stats is on Main and in the pause
 menu only), Practice items (Reset ball) move to the Practice pause menu.
@@ -408,14 +408,21 @@ Every screen is keyboard-complete (host, join, type a room code, leave).
 **Mouse.** Hover moves focus; click activates on release; `‹ ›` buttons for choices; click-drag sliders; scroll the list.
 
 **Touch** *[new, only where touch is detected]*. A visible **Menu** button in the corner during a game; rows at least
-44 px tall; `‹ ›` at least 44 px square; tap activates; drag a slider; swipe scrolls. (Game controls on touch are a
-separate topic, not this spec.)
+44 px tall; `‹ ›` at least 44 px square; tap activates; drag a slider; swipe scrolls.
+*Built (M28, setting **Touch controls**, Off / Auto, under Settings > Controls and camera; Off on main, Auto on /test/):* a simple
+layout for testing on a phone (`touchUI` in `src/input.js`), shown from the first touch on a touch screen and hidden by a key
+press or a pad. Left: a joystick that appears where the thumb lands (the left stick, the pad's dead zone; at
+`touchSprintAt`, 0.95, of its reach or more it also holds sprint). Right: **Shoot** (held = the right stick held up at full tilt,
+let go = its release), **Jump** (Cross) and **Pass** (Square). The **Menu** button (64 px, top right) opens and closes the pause
+menu. In menus the joystick keeps a corner and moves the focus (up / down rows, left / right choices, held repeats as the
+pad's stick), **Shoot** picks the row and **Jump** goes back; the rows themselves are not tapped yet (rows at 44 px and tap to
+activate are still to build). Every button is at least 64 px; several fingers work at once. Test: `node tools/touch-test.js`.
 
 **Focus rules.** One strong visible focus ring on every screen (XAG 113). Opening a screen focuses its first useful row
 (the Start button on Setup; Resume on pause). Going back **restores focus to the row you left**. Disabled rows are
 focusable so their reason can be read. A screen never traps focus; Circle always leaves.
 
-**No footer legend, no Back row (CJ, 14 Dec).** Menus show no hotkey bar and no "‹ Back" row: the buttons are system-default inputs and Circle/Esc always goes back. Touch users get a Menu/close control only when virtual buttons exist (not planned).
+**No footer legend, no Back row (CJ, 14 Dec).** Menus show no hotkey bar and no "‹ Back" row: the buttons are system-default inputs and Circle/Esc always goes back. Touch users get a Menu/close control only when virtual buttons exist (built for testing, M28: the touch layout's Menu button and Jump as back).
 
 **Online.** Pause works as in §7.11. Menu input from a human never reaches another human's game.
 

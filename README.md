@@ -68,6 +68,17 @@ admin and test tools only.
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
 
+**Touch (phone testing, M28).** With Settings > Controls and camera > **Touch controls** on Auto (the /test/ build's default),
+the first touch on a touch screen shows a simple layout; a key or a pad hides it again.
+
+| Touch | |
+|---|---|
+| Joystick (left half, appears under your thumb) | Left stick. Pushed all the way out (95% of its reach, slider "Touch stick sprint at") it also holds R2: sprint |
+| Shoot (hold, release) | The right stick held up and let go: the shot meter, layups and dunks as with the stick. In menus: select |
+| Jump | Cross. In menus: back |
+| Pass | Square: chest pass, or call for the ball |
+| Menu (top right) | Opens and closes the game menu; there the joystick moves the focus |
+
 **Main menu.** One menu, one flow (`src/menu.js`, `src/menuplay.js`; spec `docs/menu-spec.md`). The main menu is **Play**,
 **Multiplayer** (Host a game, Join a game: online lives only here), **My player**, **Stats**, **Settings**
 and **Tools**. **Play** has **Play again** (the last game), **Quick Game** (pick 1v1 or 2v2) and **Practice** (straight in).

@@ -26,7 +26,7 @@ const initPage = ({ freeze, noTitle, gait, apx }) => {
     if (!freeze || noTitle) window.__noTitle = true;   // tools that run the frame loop start in the game, not on the main menu (src/main.js)
   };
 async function open(browser, root, opts) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const page = await browser.newPage({ viewport: opts.viewport || { width: 1280, height: 800 }, ...(opts.touch ? { hasTouch: true, isMobile: true } : {}) });   // opts.touch: a phone with a touch screen (M28)
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
