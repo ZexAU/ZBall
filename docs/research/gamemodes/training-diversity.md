@@ -10,6 +10,9 @@ to bots and allow the training to still freely run. ie. the training learns that
 heavily how to do that, and nothing else. how do we ensure that when we build a slasher, we have an AI that slashes because it's
 the ideal outcome for that player, and not just let them slide back into the "crab build" of 3&D (everything evolves into crab)"
 
+CJ's reaction (17 Dec 2026): "i like the idea, and it proves there's a lot more concepts that i didn't consider. ensure it makes its
+way into a note"
+
 ## Short answer
 
 Bots collapse into one style when **every bot is trained on the same body against the same opponents**: then there is one best
