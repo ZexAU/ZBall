@@ -199,7 +199,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M19: Where the drawn body jumps: legs at their reach limit, in all running (sandbox, measure only)
-Status: Open (after M18)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 2.5 hours (one decomposition over the existing M17 run, per spike)        For: the main Agent chat
 Why: CJ, 16 Dec: "the legs lose their mind any time he's not in a direct straight line sprint or 180 brake"; "movements flow from actual
 body parts, not faking them". M17 (archive): 435 spikes over 1.9 body weights in the drawn body's implied push (20 Hz filtered), 171 of them
 in plain running outside any cut, 204 at a leg's reach limit, vertical peaks up to 21.8 body weights: the drawn body jumps where the plan
