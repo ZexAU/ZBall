@@ -91,6 +91,39 @@ Outside review (after two misses): -
 CJ's game: -
 ```
 
+## Plan: movement (Mediator, 16 Dec)
+
+CJ, 16 Dec: "this animation stuff is going to be MASSIVE. so plan accordingly"; "i feel our current system misses heavily, so the
+tasks miss heavily". Tasks are written from this plan one at a time; it changes only here, with the reason.
+
+**Why it has missed (read from the code, 16 Dec).** The sandbox CJ approved is one system: its planner decides how the body's
+centre moves (brake, penultimate step, plant, drive out; stops with the foot placed where momentum carries; hard starts with
+short quick steps) and the feet, pelvis and trunk are planned with it (`tools/anim-sandbox/index.html`, about 1,500 lines, `TURN`,
+`sharpTick`, `sharpAcc`, `C.stopping`, `landTarget`). The game took the sandbox's look (T30: `src/charrig.js`, `src/sbody.js`, the
+planted gait in `src/anim.js`) but not its planner: the game's movement is its own capsule model (Arcade) or the Agent's own
+94-line Realistic model (`src/movereal.js`, T36), and the drawing is fitted to it afterwards. So every port so far copied one
+property (planted feet) and then had to imitate the rest. Same root as T37 (the game decides, the bodies are bent to fit).
+The sandbox has no controller input (scripted demo and keys), so CJ has never felt its movement with a stick, and there is no
+tool that drives the sandbox and the game with the same stick moves.
+
+**Phases** (each a series of small tasks; a phase starts when the one before is Done):
+0. **Know what we have** (measure only, no game change). M1: inventory of the sandbox's movement planner, each piece marked in the
+   game / imitated / missing, with file and line. M2: the side-by-side judge: one stick script drives the sandbox and the game;
+   path, speed, plant timing, feet, pelvis, trunk, and film side by side; zero against itself, fails on today's game.
+1. **Sandbox first** (if CJ agrees, A11). A controller in the sandbox; then the missing behaviours built and approved there by
+   CJ's feel, one at a time: brake-plant into idle (stick released), brake-plant into a launch (stick reversed), small shifts
+   that are not a stop, starts with a body push-off, 90° cuts with clean legs. The sandbox stays the approved reference.
+2. **The game takes the sandbox's planner** behind the movement switch, one behaviour at a time, each judged by M2 against the
+   approved sandbox: reversing, stopping, starting, the 90° cut.
+3. **Everything else follows** (later, CJ: "can be investigated after 1 through 4"): the ball, defence slides, the teammate and
+   bots, dunks and gathers, online snapshot, sims and stats.
+
+**Research (Claude Duet, no repo files)**, written as briefs before phase 1 needs them: real mechanics of stopping into stillness
+vs stopping into a re-launch; first-step mechanics (trunk, shin, step length and rate over the first three steps); how games read
+intent from a stick (release vs small adjustments, motion matching, input delay); free motion-capture sources with stops, cuts
+and starts. Not repeating briefs 1, 3, 4 and 5 (`docs/handoff-assets/research-briefs/`); brief 2 (cuts), which the sandbox cites,
+is not in the repo.
+
 ## Asked for, not yet a task (Mediator)
 
 CJ's requests, in his words, until each becomes a task or he drops it. Older history is in `mediator/TASKS-archive.md`.
@@ -98,7 +131,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | Asked | CJ's words | State |
 |---|---|---|
 | 16 Dec | Realistic movement: "the actual game needs to follow realism, with hard stops and as a result, slightly delayed input feel, like 2K". Step 1 rejected: "correct concept, wildly misses the feel mark" | First job (CJ, 16 Dec). Mediator is asking CJ his specific concerns while he plays; tasks follow from them. Target: the sandbox |
-| 16 Dec, 18:57 | Reversing (playing /test/, Realistic movement): "the character slows down until zero, then spins, then runs the other way like normal. it's missing the launch from the sandbox entirely" | Movement concern 1 of 4, being broken into tasks |
+| 16 Dec, 18:57 | Reversing (playing /test/, Realistic movement): "the character slows down until zero, then spins, then runs the other way like normal. it's missing the launch from the sandbox entirely" | Movement concern 1 of 4; "Plan: movement" above |
 | 16 Dec, 18:57 | Starting: speed "about right, minor interpretation based on stats i'd say. he does push off but only in the literal definition. his entire body remains stiff, one leg pushes, then the run starts, so that part needs major work" | Movement concern 2 of 4 |
 | 16 Dec, 18:57 | Stopping: "slows to a halt very slowly. the release of the stick is the intention to stop so the player should do similar to the 'end of run' turn, where they brace and stop much faster (at least not accounting for minor shifts in movement, like small movements left and right, this part is hard to explain)" | Movement concern 3 of 4 |
 | 16 Dec, 18:57 | 90 degree cut: "technically fine in movement feel, but his legs flail badly" | Movement concern 4 of 4 |
