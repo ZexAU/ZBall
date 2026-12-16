@@ -257,7 +257,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M13: Own-size collision body for defenders and off-ball players (offset collider)
-Status: In progress        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 2 hours (one function, a game-start call, the probe, the regression runs, the 20-game comparison)        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 2 hours (one function, a game-start call, the probe, the regression runs, the 20-game comparison)        For: the Agent project's second chat
 Why: CJ, 16 Dec: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build
 dictated". `CLAUDE.md`: "each player keeps their own body and colour all game". M8 cause 2 and M12 (archive): defenders and off-ball
 players get the 1.90 m reference capsule (`src/players.js` 125); giving them their own capsule moves the body's origin, which 36 uses of
@@ -286,7 +286,62 @@ Reading rule: lines 1 to 3 exact within the stated tolerance. Stop condition: if
 (pivot, box-out, out of bounds) or the physics step, stop and say which.
 Expected in CJ's game (/test/): a big build stays big when it loses the ball; it boxes out, blocks and bumps with its own size on defence;
 a small build defends with its own small body. Nothing is drawn differently.
-Results (Agent): -
+Results (Agent, 16 Dec, second Agent chat):
+**Commits.** `64f081b` (branch `m13-own-collider`), merged by PR 319 as `d3758bd`. Status In progress in an earlier commit on `main`.
+Play link republished from `d3758bd` (version 1797425258-0546).
+**Files changed** (against Pass 6): `src/players.js`, `src/rules.js` (the game-start call), `src/tuning.js`, `src/panel.js`,
+`.github/workflows/pages.yml` (the /test/ deploy step), `docs/STATE.md` (switch register row, a line in "Now"), `tools/baseline.txt`
+(settings line only), `tools/body-per-possession.js` (the collider bottom now read from the collider's own position, needed because
+the collider sits off the body's origin), `mediator/TASKS.md`. `src/bugroots.js`: regenerated, no change. No `FEET` site changed.
+**What was built.** `ownColFit(p)` (`src/players.js`, after `bodyResize`): for a player not attacking, with `ownCapsule` on, the
+collider becomes `capsule(own, PR).setTranslation(0, own - PH, 0)` with `own = max(0.2, bodySize(p).h / 2 - PR)`. The body's origin
+stays where `bodyResize(p, PH)` put it (the reference), so every `FEET` reader (drawing, reach, blocks, contact, fouls, rules) is
+unchanged; the collider's bottom is on the floor and its top at the player's own height. It keeps the collider's enabled state, and
+updates `defCol` / `mateCol` when the player is the bound defender or off-ball teammate (`ctxSave` copies those back). The fit is keyed
+on the collider object, so a collider remade at a role change is fitted again; with the switch off and no fit made, it does nothing
+(no world change). Called from `roleEnter` (after the reference resize), `playerColMake` (colliders made later, 2v2) and `ownColAll()`
+from `rulesStart` (`src/rules.js` 110, guarded) and from the panel slider (turning it off puts the reference collider back). Becoming
+the attacker: `applyPlayerSize` already makes a centred own capsule and moves the origin, because the record's `ph` stays `PH`.
+Setting: `ownCapsule: 0` (`src/tuning.js`), panel Player folder "Own body on defence (0/1)" with a plain tooltip.
+**Online:** the guest steps no physics (`src/net.js` 7: it draws the host's state from snapshots), so colliders exist only in the
+host's game; nothing new is sent. The guest's drawing reads the same size values and `FEET` as before.
+**Pass 1.** `node tools/body-per-possession.js --browser --you 1.70 --set defHeight=2.2 --set defWingspan=2.28 --poss 6 --set
+ownCapsule=1` (and `--you 2.20 --set defHeight=1.7 --set defWingspan=1.78`, and both with `--two`): every player "(one size)" in all
+four runs, collider = own height at every possession from the first (checked per row: |capsule - bodySize h| < 0.005), every collider
+bottom 0.020 m above the floor. With `ownCapsule=0` the same runs show the old "CHANGES" (1.90 m on defence and off the ball).
+**Pass 2.** Lowest drawn joint, switch on against off, same player and possession index: worst difference **0.000 m** in all four runs
+(the on and off games drift apart in time in three of the four, by a few frames; the drawn feet still match exactly).
+**Pass 3.** The `Animation` build (`af7856b`) in a throwaway worktree with the M13 patch applied (clean) and the planted gait set as
+/test/ deploys it, 1v1 you 1.70 m against 2.20 m: on: both players "(one size)", bottom 0.020 m, lowest joint on against off worst
+0.000 m; off: both "CHANGES".
+**Pass 4.** Switch on (default set to 1 locally, run, set back): `npm run sim:test` exit 0. `npm run check:online` **failed on the first
+run** ("no countdown on both screens: host RESUMING IN 2..., guest PAUSED BY HOST") and **passed on the second** ("Online test passed").
+With the switch off it also failed once, on a different step ("the host did not grade the friend's shot with their own hold time"):
+the online check is not repeatable in this two-core workspace (two headless tabs), independent of M13. 20-game comparison
+(`/home/claude/m13/compare.js`, scratch; `runMatch`, seeds 1 to 20, 1v1 half court, you 1.70 m 76 kg against 2.20 m 127 kg,
+`oppBuild: 'balanced'`, counted from the log and the box score):
+| Per game (20 games, seeds 1 to 20) | Off: mean | Off: spread (max - min) | On: mean | On: spread | On - off |
+|---|---|---|---|---|---|
+| boxOuts | 26.85 | 14 (19 to 33) | 28.05 | 20 (18 to 38) | 1.20 |
+| postUps | 51.40 | 33 (41 to 74) | 46.40 | 33 (30 to 63) | -5.00 |
+| blocks | 8.65 | 11 (2 to 13) | 13.95 | 18 (4 to 22) | 5.30 |
+| oreb | 17.40 | 12 (9 to 21) | 18.85 | 20 (8 to 28) | 1.45 |
+| dreb | 41.90 | 16 (34 to 50) | 44.90 | 19 (35 to 54) | 3.00 |
+| contacts | 140.75 | 77 (111 to 188) | 134.20 | 46 (112 to 158) | -6.55 |
+scores off: 75-122 75-121 52-103 52-101 72-118 91-137 85-140 87-125 73-103 73-108 83-144 74-131 64-104 77-111 39-94 66-90 83-104 83-122 76-111 88-108
+scores on:  82-103 90-113 83-96 87-116 75-99 65-111 74-133 104-114 65-117 107-109 114-140 83-104 109-135 67-98 86-113 71-117 79-108 118-138 87-106 74-122
+Reported, not judged: every difference is within the off run's seed-to-seed spread; blocks rose the most (8.65 to 13.95 a game).
+**Pass 5.** Switch off: `node tools/regression.js` "different" only at line 129, the settings dump; the new baseline with
+`"ownCapsule":0,` removed is byte-identical to the old (2 differing lines, that one out and in). `npm run check`: exit 0 ("same as
+baseline" browser and sim, "bugroots.js is current").
+**/test/:** the deploy step turns `ownCapsule` on only when `Animation`'s `tuning.js` has the line, so **/test/ has it after `main` is
+merged into `Animation`**; until then the deploy warns and /test/ runs without it. I did not merge into `Animation` (the first Agent
+chat works on it now).
+**Not done or not checked:** the comparison script is in scratch, not the repo (the M8 probe is the committed tool); `check:online` was
+not run a second time with the switch off; a pause-menu build change mid-game refits only at the next role change (stated, not
+measured); the sim's mirror default (M8 cause 1) is untouched.
+**Proposed follow-ups:** merge `main` into `Animation` so /test/ gets it; why blocks rose with own-size bodies (the hand contact did not
+change; more defenders in reach after contact, or different games); make `check:online` repeatable.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
