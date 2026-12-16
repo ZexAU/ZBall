@@ -1950,3 +1950,156 @@ Open: neither browser cause reproduces exactly what CJ saw (his drawn body shrin
 it). Cause 2 changes the physics capsule only; cause 3 swaps bodies for a whole game. A bug log from CJ's game settles it.
 Outside review (after two misses): -
 CJ's game: -
+
+## M12: Every player keeps their own physics body on defence and off the ball
+Status: Not done        Issue: -        Opened: 16 Dec 2026        Branch: main        Size: 1.5 hours (one call site, a switch, the M8 tool and the regression runs)        For: the Agent project's second chat
+Why: CJ, 16 Dec: "when i lost the ball i would shrink to a default build, when i gained it again i would become large again as my build
+dictated". `CLAUDE.md`: "each player keeps their own body and colour all game". M8 (archive), cause 2: `roleEnter` (`src/players.js` 125)
+resizes every defender and off-ball player to the reference capsule (`bodyResize(p, PH)`, 1.90 m), so a player's physics body changes
+with possession (0d8561f, PR 87, 14 Dec).
+Spec: with the switch on, `roleEnter` gives each player their own body (their `bodySize`) in every role, attacking, defending and off
+the ball, in 1v1 and 2v2, offline and online (the guest gets it through the existing snapshot or settings; say which). Reach and the
+defender build's other values are unchanged.
+Must not change: anything with the switch off.
+Switch: `ownCapsule` in `src/tuning.js` (tuning panel, plain tooltip), off by default on `main`, on at /test/'s deploy (as the planted
+gait is); regression with it off identical except the settings dump line.
+Pass lines:
+1. `node tools/body-per-possession.js --browser` for 1v1 and `--two` (you 1.70 m against 2.20 m, and you 2.20 m against 1.70 m), switch
+   on: every player's capsule equals their own height on every possession ("one size" for every player).
+2. The same on the `Animation` branch build (planted gait on), 1v1.
+3. Switch on, `npm run sim:test` passes; a 20-game 1v1 comparison (seeds 1 to 20, two different bodies, the sim's mirror default turned
+   off with `--set oppBuild=balanced`) reports contact outcomes (box-outs, post-ups, blocks, rebounds) before and after, with the
+   seed-to-seed spread.
+4. Switch off: regression identical except the settings dump; `npm run check` passes; `npm run check:online` passes with it on.
+5. Files: `src/players.js`, `src/tuning.js`, `src/panel.js`, the deploy step for /test/ if needed, `docs/STATE.md` switch register,
+   `mediator/TASKS.md` (Results).
+Reading rule: line 1 and 2 exact; line 3 reports, it does not pass or fail on a number. Stop condition: if a player's own capsule makes
+the guest's snapshot or a rule (pivot, box-out) break, stop and say which.
+Expected in CJ's game (/test/, or the tuning panel on the main link): a big build stays big when it loses the ball: it boxes out, blocks
+and bumps with its own size on defence, and a small build defends with its own small body.
+Results (Agent, 16 Dec, second Agent chat): **stopped at the stop condition; nothing in `src/` changed on `main`.**
+**What I tried (local only, reverted).** The one call site, behind a switch: `src/players.js` 125 `bodyResize(p, PH)` ->
+`bodyResize(p, P.ownCapsule > 0 ? Math.max(0.2, bodySize(p).h / 2 - PR) : PH)`, with `ownCapsule: 0` in `src/tuning.js`. Measured with
+`node tools/body-per-possession.js --browser --you 1.70 --poss 4 --set ownCapsule=1 --set defHeight=2.2 --set defWingspan=2.28` (the
+switch line above applied locally first) and the same with `--set ownCapsule=0`; the probe now also prints each capsule's bottom above the
+floor and the drawn rig's lowest joint (PR 316, `e7e79fe`, tools only).
+**What it showed.**
+- The capsules are right with it on: home1 1.70 m on every possession ("one size"), away1 2.20 m from its first role change on; every
+  capsule's bottom stays 0.02 m above the floor (`roleEnter` re-reads the position after the resize, so the physics body is grounded).
+- **The drawn defender leaves the floor** by exactly the capsule difference: the lowest drawn joint of a 1.70 m player defending went from
+  0.07 m (switch off) to -0.03 m (10 cm into the floor), and of a 2.20 m player defending from 0.09 m to 0.24 m (15 cm in the air), at
+  every possession; attackers unchanged (0.07, 0.09). 0.10 and 0.15 are PH - ph for those heights (0.65 - 0.55, 0.80 - 0.65).
+- Cause: the defender's and off-ball players' code takes the feet as the body centre minus the reference constant `FEET`
+  (`src/handling.js` 16, `PH + PR + 0.02`), not the player's own: drawing (`src/defender.js` 527, `src/help.js` 141, `src/skeleton.js`
+  311), reach and blocks (`src/reach.js` 35, `src/defender.js` 396, 456, 467), contact and fouls (`src/contact.js` 36, `src/fouls.js` 55),
+  rebounds (`src/rules.js` 279), and placement (`src/defender.js` 81, `src/help.js` 93 and 99, `src/teammate.js` 45, 135, 146, 331,
+  `src/fouls.js` 181, `src/rules.js` 226, `src/net.js` 201): about 25 sites in 12 files (`grep -n "\bFEET\b" src/*.js`). With an own
+  capsule the centre moves (it is re-placed so the feet stay on the floor), so every one of these reads the feet 10 to 15 cm wrong: hands,
+  block reach, contests and contact heights with it. That is the stop condition ("a rule ... break"): I did not run the comparison games,
+  `sim:test`, `check:online` or the `Animation` build.
+- A second gap the Spec's one site does not cover: a player who starts the game in a role it keeps (the bot starts defending) never goes
+  through `roleEnter`, so its first possession keeps the 1.90 m capsule (seen: away1 "capsules 1.9, 2.2").
+**State left:** `src/` as on `main` (`node tools/regression.js`: "same as baseline" in browser and sim after the revert); no switch added,
+no switch register row. Files changed: `tools/body-per-possession.js` (PR 316), `mediator/TASKS.md` (this).
+**Question for the Mediator (two ways, my recommendation first):**
+1. **Offset collider (recommended):** keep every body's origin where the code expects it (`FEET` above the floor for defenders and
+   off-ball players) and give the collider its own size with an offset inside the body (`ColliderDesc.capsule(ph, PR).setTranslation(0,
+   ph - PH, 0)`), so its bottom is on the floor and its top at the player's own height. One place (`bodyResize` in `src/players.js`), no
+   change to the 25 `FEET` sites; the attacker's own capsule (`applyPlayerSize`) and the switch between the two need care at the role
+   change; plus one call at game start for players whose role does not change.
+2. **Own feet everywhere:** replace `FEET` with each player's `p.feet` at the ~25 sites (12 files), so the body centre can follow the own
+   capsule. Larger, touches drawing, reach, contact, fouls, rules and net; more to check.
+Either needs the task's file list widened (option 1: still `src/players.js`, but the game-start call may land in `src/rules.js`).
+Verdict (Mediator, 16 Dec 2026): **Not done** (stopped at its stop condition, nothing built; the first miss on this problem).
+The Agent tried the one call site locally and measured the break: with an own capsule, the defender and off-ball code read the feet from
+the reference constant `FEET` (`src/handling.js` 16, `PH + PR + 0.02`), so the drawn defender sank 10 cm (1.70 m) or floated 15 cm (2.20 m).
+The Mediator's grep finds `FEET` 36 times in 16 files under `src/`, and `src/` on `main` unchanged after the revert. The Spec was wrong:
+it treated a two-convention body (reference origin for defenders, own origin for the attacker) as one call site. Decision (technical, the
+Mediator's): the Agent's option 1, an own-size collider offset inside the body so the origin stays where the 36 `FEET` sites expect it, plus
+a call at game start for players who never change role. The two conventions stay as recorded debt. The fix is M13.
+Outside review (after two misses): -
+CJ's game: -
+
+## M10: Every sharp change of direction is a planned brake, plant and launch (sandbox)
+Status: Not done        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox)        Size: 3 hours (one planner generalised by angle, a checking script on two recordings and a stick-jump sweep)        For: the main Agent chat
+Why: CJ, 16 Dec, with his pad in the sandbox (Curves on): "the brake change thing only works when near perfectly 180 degrees. i propose
+anything that changes direction uses that animation, and the launch pivots slightly compared to the 180 version. this should cover the
+worst issue where a turn but not quite 180 becomes a jumbled mess of legs"; "i did a bunch of sharp turns that i think should initiate a
+stop pivot, but instead the legs go wild". Mediator's measurement of his recording (`mediator/evidence/stick-2026-12-16-sharp-turns-arc.json`,
+replayed on de21387): six turns of 61, 63, 68, 93, 94 and 117 deg ran as plain cuts (`cutTick`); the planned sharp turn (`sharpTick`,
+brake, penultimate step, plant, drive) starts only at `TURN.minDeg` 135 (`tools/anim-sandbox/index.html` 900); 16 of the recording's
+lifts were catches (9 overstretch, 7 past the lift point). Real cuts at 45 and 90 deg are also planned plants, shorter and with less pivot
+(Brief 2 and motion brief 9: plant contact about 0.10 + 0.0023 x angle s, 0.20 s at 45 deg, 0.30 at 90, 0.51 at 180; a penultimate braking
+step from about 60 deg, 0.19 s at 90 and 0.38 to 0.46 s at 180, knee to 1.8 rad at 90 and 2.0 to 2.1 at 180; pelvis pre-rotated about
+0.45 x the angle; exit at 100%, 72 to 77% and 55% of approach at 45, 90 and 180 deg).
+Spec: in the sandbox only.
+1. One planner for every direction change the flick read (M6) calls a cut: the sharp turn's phases (brake, penultimate step, plant,
+   drive out), each scaled by the angle from Brief 2 and motion brief 9 as above, from the cut threshold up to 180 deg; the launch turns
+   the body toward the new direction by the angle asked (a slight pivot at 60 deg, the full turn at 180). The 180 itself stays as it is.
+2. Every value a slider with a plain tooltip; values read from the briefs are marked with the brief, estimates marked [est.].
+3. The visible response stays within motion brief 10's 100 ms: the body starts its brake (pelvis drop or turn) within 100 ms of the flick.
+Must not change: the 180 (stick jump of 180 deg plays exactly as before), curves (a sweeping stick still runs a curve), straight running.
+Switch: a sandbox layer "Planted cuts" (on by default in the sandbox); off gives today's behaviour exactly.
+Pass lines:
+1. CJ's two recordings (`mediator/evidence/stick-2026-12-16-sharp-turns-arc.json` and `...-stand-after-running.json`, copied to
+   `tools/anim-sandbox/recordings/`) replayed: every cut is the planned plant (the cut log lists angle and planner); catch lifts
+   (overstretch, past the lift point, missed step) during cuts: 0; with falls on, 0 falls and 0 slips.
+2. A scripted stick-jump sweep (45, 60, 90, 120, 150, 180 deg, each at 3, 4.5 and 6 m/s): plant contact time within 15% of 0.10 +
+   0.0023 x angle s (agility at the default); exit speed share within 0.08 of the briefs' value at that angle (interpolated between 45,
+   90 and 180); the run after the launch within 5 deg of the asked direction; catch lifts 0; falls and slips 0 with falls on.
+3. Pelvis pre-rotation at the plant: within 0.1 rad of 0.45 x the angle (motion brief 9's fit) at 45, 90 and 135 deg.
+4. Time from the flick to the first visible brake (pelvis height or yaw change over 1 cm or 2 deg): 100 ms or less in every sweep case.
+5. The 180 stick jump: the path is identical to before (exact). M6's three circles: still no cuts.
+6. M5's tool on the two recordings: in the cut phase, the drawn centre is behind the rear heel no more often than before (numbers before
+   and after under Results).
+7. With "Planted cuts" off: the nine tests, `stick-check.py` and `curve-check.py` identical to before (exact).
+8. Files: `tools/anim-sandbox/` only, and `mediator/TASKS.md` (Results).
+Reading rule: deterministic (exact repeats). Stop condition: if one planner cannot cover 45 to 180 deg without breaking the 180 as it is,
+stop and say where; the Mediator takes the choice to CJ.
+Expected in CJ's game: at /test/sandbox/, any sharp turn (not only a near 180) brakes, plants the outside foot and launches the new way,
+pivoting a little for a 60 deg turn and fully for a 180; no jumble of legs. The 180 and curves feel as now.
+Results (Agent, 16 Dec 2026): **stopped before building (rule 1); a question on the Spec.** Nothing in the sandbox changed.
+- **Files and commit.** `Animation` 07937dc: `tools/anim-sandbox/harness/cut-check.py` (new, measure only) and CJ's two recordings
+  copied unchanged to `tools/anim-sandbox/recordings/`. The sandbox page is untouched (on de21387 + this commit).
+- **Why stopped.** Line 5 says the 180 must play exactly as before, but measured before any change, today's 180 already misses
+  lines 2 and 4 in some sweep cases, so no build can pass all lines without changing the 180:
+  | Stick jump | Plant contact, s (line 2: 0.514 +/- 15% = 0.437 to 0.591) | Flick to first visible brake, ms (line 4: 100 or less) |
+  |---|---|---|
+  | 180 at 3 m/s | 0.500 | **316.7** |
+  | 180 at 4.5 m/s | **0.608** | 33.3 |
+  | 180 at 6 m/s | **0.642** | 33.3 |
+  | 150 at 3 / 4.5 / 6 m/s (today also the planned turn) | 0.475 / 0.575 / 0.583 | **708.3** / **283.3** / 33.3 |
+  Plant contact here is the plant foot's touchdown to its lift (for the planned turn: the stop plus the 0.25 s drive). At 3 m/s
+  the planned turn waits for the next touchdown of a foot before anything shows (the speed is already under its approach speed,
+  so there is no braking to see).
+- **What the 180 does on the other lines today (for the choice):** exit share, taking the briefs' approach speed as the plan's
+  own approach (min(entry speed, 5.6 - 0.009 x angle) = 3.98 m/s): 0.52 at 3 m/s, 0.47 at 4.5 and at 6 m/s, against 0.55 +/- 0.08
+  (inside, at the edge); run after the launch 0.0 deg off; pelvis turn at the plant 1.40 rad (0.45 x 180 deg = 1.41).
+  (Corrected definition: the tool's `exit_share` field divides by the speed at the plant foot's touchdown, 0.72 to 0.99 for the
+  180; the briefs mean the approach speed, so the numbers in this sentence are worked from its `exit_speed` field.)
+- **Today's plain cuts, for reference (sweep, falls on):** 45 to 120 deg run `cutTick`; first visible brake 33 to 58 ms
+  everywhere; plant contact 0.23 to 0.41 s; pelvis turn at the plant 0 to 0.33 rad (0.45 x angle asks 0.35 to 0.94); run after
+  the launch 3.8 to 8.7 deg off; one fall with one slip at 90 deg (3 and 4.5 m/s) and at 120 deg (3 m/s); catch lifts in 6 of
+  the 12 cases.
+  CJ's arc recording: 6 cuts (61 to 117 deg), all plain, 7 catches in cuts, 4 falls, 1 slip; the stand-after-running recording:
+  1 cut (79 deg), 3 catches, 7 falls (3 tip-overs, 2 slips, 2 steps). Command (repo root, `Animation`):
+  `python3 tools/anim-sandbox/harness/cut-check.py tools/anim-sandbox/index.html` (two runs identical, md5
+  9089f3706bf62a5d08652eef084bd924).
+- **Options (for the Mediator; recommendation first):**
+  1. **Judge lines 2 and 4 below 170 deg only, and keep the 180 exact** (line 5 as written). The one planner scales every phase from
+     the cut threshold to 170 deg and hands over to today's 180 from there. Quickest, and keeps the turn CJ already likes.
+  2. Let the 180 change too, so every angle meets lines 2 and 4 (the 180's drive starts earlier and something shows within 100 ms
+     at 3 m/s). Line 5's "identical" goes; the 180 then needs CJ to look at it again.
+  3. Keep the 180's path exact but add a visible brake pose at the flick (pelvis and facing only). The path may still move,
+     because the feet react to the pelvis; it would need measuring first.
+- **Also unclear, for whichever option:** which speed the exit share is taken of. I would use the plan's approach speed (as
+  above) and the speed when the plant ends.
+- **Not done:** everything in the Spec's parts 1 to 3.
+Verdict (Mediator, 16 Dec 2026): **Not done** (stopped before building; the Spec contradicted itself, the Mediator's error).
+Line 5 kept the 180 exactly as it is, while lines 2 and 4 judge every angle up to 180; the Agent measured today's 180 first (`cut-check.py`,
+two runs identical) and it misses them: first visible brake 317 ms at 3 m/s (708 ms at 150 deg), plant contact 0.608 and 0.642 s at 4.5 and
+6 m/s against 0.437 to 0.591. The 100 ms rule is CJ's standing decision (Decisions Part B, 2K-style transitions), so the 180 has to meet it
+too: the Agent's option 2. Exit share is taken of the plan's approach speed (the brake's target, min(entry, 5.6 - 0.009 x angle)), as the
+Agent proposed and as the briefs mean. Rewritten as M14. Not counted as a miss of the build: nothing was built.
+Outside review (after two misses): -
+CJ's game: -
