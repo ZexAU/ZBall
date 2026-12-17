@@ -297,7 +297,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M40: Every dunk: where the defenders were and what they could have done (measure only)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-dunk log over seeded games, three groups, the reach test)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-dunk log over seeded games, three groups, the reach test)        For: the Agent project's main chat
 Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it". M39 (archive): 73 to 81% of attempts
 are dunks, 97% made, nearest defender 1.8 to 2.8 m away; a dunk is decided by one chance roll (`dunkOpen` 0.97, `dunkContest`,
 `src/shotmodel.js` 142 to 165). The approved design (`docs/dunk-design.md` section 4, CJ 15 Dec, T24 and T25 drafts, not built): "a block
