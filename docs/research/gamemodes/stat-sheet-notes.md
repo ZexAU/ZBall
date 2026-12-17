@@ -109,3 +109,34 @@ out. so much potential for research"
   - *Same player, different personalities* (John A and John B turned round): one player copied with many personalities,
     same team and league. The spread in his careers is what personality can do to one player.
   - Run together, they separate what a personality does from what the player was going to do anyway.
+
+## 4. Does the data hold true, or does it only read back our own rules? (17 Dec)
+
+CJ: "with the amount of games we can play, how likely is it that our data holds true to the player, and where might it
+slip into us pushing it in a random direction just so the data moves. example, a personality player playing like their
+personality and giving them perceives benefits from that. like a career focused three point specialist becomes an all
+star three point specialist because his personality was positive"
+
+Notes:
+
+- **Chance is not the risk; the rules are.** With millions of games the noise is tiny (run 1: ±0.36 net per 100 per
+  player). The risk is circularity: the simulator can only show what its rules allow. If a growth rule says "a driven
+  player grows faster", the data will show driven players growing faster. That is the rule read back, not a finding.
+- **Feedback loops make it worse.** A small built-in advantage compounds: he grows, plays more, gets more reps, grows
+  more. Over ten seasons a 5% edge in a rule can become an all-star against a role player. The crab check already showed
+  one such loop (tendencies follow what a player did, which follows his tendencies, so styles polarise).
+- **Rules to keep it honest:**
+  1. Label every effect as an **input** (a rule we wrote, with its size and its source) or an **output** (something
+     measured that no rule states directly). Only outputs are findings. "Positive personality helps growth" is an input;
+     "teams with one difficult player win less over a season", if no rule says so, would be an output.
+  2. **Switch it off and compare.** Run with the personality effects at zero: the difference is exactly what our rule
+     caused. A conclusion that only appears because of the rule is an assumption, not a discovery.
+  3. **Size inputs from real data** (personality and performance correlate about .15 to .2) and check outputs against
+     real shapes (how often a specialist becomes a star, career lengths, ageing curves). An output far outside the real
+     shape means a rule or a loop is too strong.
+  4. **Measure the amplification:** compare an effect's size going in (per game) with its size coming out (per career).
+     A large gain is a loop to look at.
+  5. **Vary the rule's strength** across a plausible range; keep only conclusions that hold across it.
+- **What the simulator is for:** "if this rule is true, what follows?", and "does it break balance?". Whether the rule is
+  true comes from real data. CJ's example becomes: if a career-focused personality adds this much growth, how many
+  specialists become all-stars, and is that about as often as in the real world?
