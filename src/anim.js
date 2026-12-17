@@ -84,7 +84,7 @@ function animToWorld(p, o, yaw) {
 }
 
 /* What each character is doing, read from the game (never written). o = feet on the floor, world. */
-function animDrive(who, a) {
+function animDrive(who, a, hp) {   // hp: for 'help', the help seat to drive (5v5's extra seats, src/five.js); CTX.help when not given
   if (who === 'player') {
     const pp = player.position, pend = ctl.pending;
     return {
@@ -106,8 +106,8 @@ function animDrive(who, a) {
       ballHand: has || mate.receiving ? v3(mateHand.position.x, mateHand.position.y, mateHand.position.z) : null };
   }
   if (who === 'help') {   // 2v2: the help defender, guarding the off-ball attacker. A light athletic stance, not the on-ball defender's deep one.
-    const h = CTX.help.h;
-    return { o: v3(h.x, h.jy, h.z), yaw: h.yaw, vx: h.vx, vz: h.vz, vy: h.jy > 0 ? h.jvy : 0, grounded: !(h.jy > 0), H: bodySize(CTX.help).h, slideMax: P.defSide * P.defSpeed + 0.3, open: h.open !== false,
+    const hs = hp || CTX.help, h = hs.h;
+    return { o: v3(h.x, h.jy, h.z), yaw: h.yaw, vx: h.vx, vz: h.vz, vy: h.jy > 0 ? h.jvy : 0, grounded: !(h.jy > 0), H: bodySize(hs).h, slideMax: P.defSide * P.defSpeed + 0.3, open: h.open !== false,
       crouch: h.crouch ?? 0.4, sprint: h.open !== false && Math.hypot(h.vx, h.vz) > P.jogSpeed, planted: false, shotDip: false, ball: null, hand: 1, ballHand: null, defending: false };
   }
   // defender
@@ -973,6 +973,8 @@ function updateAnim(dt) {
     animStep(who, d, dt);
     animDrawPreview(who, d);
   }
+  // M52: 5v5's six extra seats on the same layer as the help seat (their stance light, not skelPose's legacy crouch of crouch x height)
+  if (typeof five === 'function' && five() && FIVE.made) for (const p of FIVE.seats) { ANIM.help = p.anim; animStep('help', animDrive('help', 0, p), dt); p.anim.stepped = true; }
   if (typeof twoOn === 'function' && twoOn() && CTX.help) { ANIM.help = CTX.help.anim; animStep('help', animDrive('help'), dt); }
 }
 
