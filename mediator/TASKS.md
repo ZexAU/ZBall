@@ -328,6 +328,49 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M45: In the air within reach of the rim, R2 and the shot stick dunk it (put-backs, catches in the air)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 35 minutes (the air test, the dunk move from a mid-air start, the dunk and pose checks, a contact sheet)        For: whichever Agent chat is free (after M44 if the same chat: both touch the finish choice)
+Why: CJ, 17 Dec 15:45: "for dunks, can we ensure that if the player is already in the air within range while holding R2, right stick
+initiates a dunk. im pretty certain at the moment it does a jump shot animation even with R2 held". Read from the code: `finishFor`
+(`src/finishing.js`, Animation) returns no finish unless `pl.grounded`, so in the air R2 and the stick always give a jump shot. Part B: "R2
++ the shot stick is a dunk only if the player could physically dunk in isolation (reach, vertical, speed; defenders never count)" (T28);
+"the game decides once ... from the real state ... never picked from canned animations"; dunk hand up over the head, then over the rim.
+Spec:
+- First, confirm today: a scripted press in the air (R2 held, the shot stick) within reach of the rim gives a jump shot (log lines). If it
+  already dunks, stop and say so.
+- In the air (after a jump, an offensive rebound or a catch in the air), with R2 held and the ball in hand, the shot stick gives a dunk when
+  this body, from where it is in its flight now, can get the ball over the rim before it lands: the hand's reach above the current
+  height and the horizontal distance to the rim, against the rim and the dunk's clearance, from the same body numbers the take-off window
+  uses (`dunkWindow`'s reach and standoff). The game decides it at the press, from the real state; the dunk move is built from that state
+  (the hand from where it is, up over the head if there is time, then over the rim; `dunkMove`), not a canned clip. If the body cannot
+  get there, the press does what it does today. Without R2 nothing changes. Bots get it through the same test (M44 asks `finishFor`).
+Must not change: grounded finishes; presses without R2; jump shots.
+Switch: `airDunk` (0 on main; 1 on /test/); with 0 the regression equals the baseline.
+Pass lines:
+1. The confirmation of today's behaviour (log lines), or the stop.
+2. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+3. A scripted sweep of air presses with R2 (builds: Balanced, Big, the 1.50 m and 2.40 m ends; heights in the flight: rising, peak,
+   falling; distances from the rim): a dunk exactly where the reach test says it can be, otherwise today's shot; the table of counts, and 0
+   dunks for a body that cannot reach the rim from that point.
+4. `npm run check:dunk` passes with air-started dunks added to its sweep (the ball's path rules: clear of the rim, never up through the
+   ring, not steered along it; no frame moves body or ball further than its speed).
+5. Animation rules (`CLAUDE.md`): `npm run check:pose` passes; `npm run sheet` contact sheet of an air dunk (a put-back) attached under
+   `mediator/evidence/`.
+6. One live game check: a seeded 1v1 game with the switch on, the count of air dunks by bots (through M44's ask if it has landed, else
+   say so) and their make rate; no page errors in the browser (`five-check.js same` still the same game).
+7. Files: `src/finishing.js`, `src/shooting.js` or where the press is read (list), `src/moves.js` if the move needs a mid-air start,
+   `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), the dunk check tool, `pages.yml` on main, `docs/dunk-design.md`,
+   `README.md` (controls), `mediator/TASKS.md` (Results).
+Reading rule: the sweep is deterministic. Stop condition: if a dunk cannot be built from a mid-air state without a canned clip or a body
+moving faster than its speed, stop and show the frames.
+Expected in CJ's game: at /test/, holding R2, grab a rebound or a pass in the air near the rim and flick the right stick: he dunks it on
+the way down if his body can reach the rim from there; too far or too low and it is the shot it is now. A short player who cannot reach
+gets no dunk.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M41: The game clock runs after a made basket, as in the NBA (stops only in the last two minutes)
 Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 15 minutes (one clock rule, a setting, a pace check)        For: whichever Agent chat is free
 Why: CJ, 17 Dec: "using the NBA as our baseline and sounding board is the right decision"; 14:30: "a hilarious points per minute". M39
