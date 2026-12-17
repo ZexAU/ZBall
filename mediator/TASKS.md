@@ -285,6 +285,29 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M76: The brick sound only for real bricks: full for long shots, softer for mid-range, none for dunks
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: whichever chat is free (UI/sound: `npm run check` plus a listen, CJ's testing rule)
+Why: CJ, 18 Dec 03:04: "the brick noise (ball bouncing off the rim after a bad miss) plays on any contact. it should only happen from long
+field goals as is, a less intense version for mid range bricks, and none for dunks, because it will trigger 3-4 times due to minor contacts."
+Today: `src/fx.js` 474-478 plays `fxPlay('rim', 0.15 + lv * 0.85)` on every new rim contact, scaled only by ball speed; a dunk has its own
+cue (fx.js 491) and still sets the rim cue off on each small contact after.
+Spec: behind the switch, the rim cue reads the shot the ball came from (the shot's distance and kind, from the shot track the scorer already
+keeps): a long field goal (a three, or a two from beyond about 6 m: say which line is used) plays it as today; a mid-range shot (about 3 to 6
+m) plays a softer version (lower level, the same sound); a dunk or lay-up, and a ball with no shot behind it (a rebound tap, a loose ball), play
+no brick; the board and net cues unchanged. One brick per shot: later small contacts of the same shot do not repeat it.
+Must not change: the dunk's own cue; the board and net sounds; the switch-off path.
+Switch: `brickByShot` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. From one seeded game's log (or a cue counter): rim cues by shot kind before and after: dunks 0 after; long shots at today's level; mid-range
+   lower; at most one per shot.
+Keep it lean. Report a hitch at once (Agent rule 9).
+Expected in CJ's game: a long miss clanks as now; a mid-range miss clanks more quietly; a dunk no longer rattles off three or four clanks.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M75: Tonight's summary checks itself and warns of an exploit: box score against shot record, play variety, NBA mix and pace
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (per-game numbers in the hunt's line, the summary's "Is it real?" section, a short run)        For: the main chat, after M73 (same files); in before CJ starts the run if it can be
 Why: CJ, 18 Dec 03:00, passing on the research room's read (`docs/research/gamemodes/paperleague/bridge-to-game.md` section 8): "Missing from
