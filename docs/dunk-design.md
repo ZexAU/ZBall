@@ -115,3 +115,39 @@ designed to be perfectly vertical").
 
 The stick input is already sent to the host; the host solves the take-off and runs the contact check. Anything new that changes
 state (the chosen hand, the hand's position, the slam moment) goes in the snapshot.
+
+## 7. Measured, M40: every dunk, where the defenders were
+
+Measure only, no change in `src/`. `node tools/dunk-check.js --sizes 2,5 --seeds 1-5 --out FILE.json` (Animation 975e89b; `--from FILE.json`
+prints the report again from a saved run): /test/ settings (keepAfterMake 1, holdCount held, ownCapsule 1), Watch bots, full court,
+10-minute games, seeds 1 to 5. Each dunk is caught from the game's own log lines (the bug log's `bugLogTap` hook, wrapped by the tool)
+at the gather, the take-off, the roll and the slam; at each it keeps the ball, the rim and every defender. Two runs gave byte-identical
+output for both sizes.
+
+**Reach test** (geometry only): standing reach 0.5 h + 0.79 wingspan (the game's own, `defReach`), shoulder 0.82 h, arm = reach - shoulder;
+with the defender's vertical V, a hand can be at horizontal distance dh <= arm and up to shoulder + V + sqrt(arm^2 - dh^2). Tested at the
+ball's position at the slam (at the roll for the 8 dunks with no slam line). **Tried** = a defender left the floor or reached
+(`reaches.def`) between the gather and the roll.
+
+| | 2v2 | 5v5 |
+|---|---|---|
+| Dunks (10 games) / made | 511 / 97.3% | 395 / 97.0% |
+| (a) no defender could reach the ball | 456 (89.2%), made 98.2% | 313 (79.2%), made 97.4% |
+| (b) one could have, nobody tried | 0 | 0 |
+| (c) a defender jumped or reached | 55 (10.8%), made 89.1%, mean contest 0.14 | 82 (20.8%), made 95.1%, mean contest 0.08 |
+| Nearest defender to the ball at the slam (all dunks), median / 10th percentile | 3.22 / 2.28 m | 3.26 / 1.72 m |
+| NBA 2024-25 (`data/reference/nba-dunks.json`, source `bbr-nba-2025`) | dunks 6.1% of all attempts, about 27% of attempts at 0-3 ft; made about 88% (87.3 to 88.8%, derived: 393 made of 0.061 x 7318 attempts per team-season) | same |
+
+- **(a), how the attacker got there.** In 2v2, 88.2% of (a) start from the inbound after the other team's made basket with no pass, and
+  7.2% the same with a pass; rebounds, steals and turnovers together 4.6%. In 5v5: 71.2% after a make with no pass, 19.5% after a make
+  with a pass, the rest 9.3%. The ball was closer to the rim than every defender at the gather in 99.8% / 99.4% of (a), and the on-ball
+  defender was never between the ball and the rim. The gather comes a median 3.29 s / 3.32 s after the possession starts (quartiles
+  3.28 to 3.32 / 3.28 to 3.72 s): a straight full-court sprint. So (a) is a footrace the defence cannot win, not a beaten man off the
+  dribble: the on-ball defender's top speed is `P.defSpeed` 5.5 m/s (`src/tuning.js:402`, capped at `src/defender.js:183`), a bot help
+  defender's 0.92 of that, 5.06 m/s (`src/help.js:53`; only a person helping may sprint, `src/help.js:63`), and the ball handler's sprint
+  is 7.0 m/s (`src/tuning.js:26`).
+- **(b)** is empty in both sizes, so there is no "could have but did not" to explain. One code fact for when it is not: a bot help
+  defender never jumps (`hopStep` gets a jump only from a person's input, `src/help.js:56`); only the on-ball defender has a jump read.
+- **(c)** is always the on-ball defender jumping (57 jumps in 55 dunks, 84 in 82), and mostly from far away: at the slam only 5 of 55 / 3 of
+  82 had any defender within reach of the ball; the jumpers stood a median of about 2.5 m from it. They jump late, from behind.
+- Groups of 30 or more dunks: all of (a) and (c). (b) has none.
