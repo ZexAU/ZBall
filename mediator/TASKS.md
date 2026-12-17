@@ -209,6 +209,8 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
+- Backlog (CJ, 18 Dec 00:35: "ignoring the gather until later, likely list it as backlog"): the dunk gather is two-handed, then one hand
+  goes up; today the drawing slides the ball between hands in the rise (M50 Results, `skelHandSwap`), so it floats off the palm.
 
 CJ's requests, in his words, until each becomes a task or he drops it. Older history is in `mediator/TASKS-archive.md`.
 
@@ -260,6 +262,92 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
+
+## M53: A ball that goes down through the ring is a basket at that moment; nobody takes it out of the net
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: Animation        Size: 30 minutes (the scorer's crossing, the rebound gate, the counts)        For: whichever Agent chat is free (first of three, CJ 00:35)
+Why: CJ, 18 Dec 00:35: "schedule those three as tasks next". M50 (archive, Not done): with no make roll a dunk that only just gets over the rim
+drops slowly through the ring; a slow ball below the rim counts as loose (`src/reach.js`, "dropped below the rim and can no longer go in")
+and the make is logged only when it leaves the net, so a defender "rebounded" it out of the net 34 (2v2) and 26 (5v5) times.
+Spec: behind the switch, a ball that crosses the ring's plane downward inside the ring is a goal at that step (the rule: a goal is scored when
+a live ball enters the basket from above and stays within or passes through it; source it into `data/reference/` with an id, FIBA Official
+Basketball Rules Art. 16 or NBA Rule 5 Section I). From that step it is a dead ball in the net: nobody can take it, secure it or rebound it
+until it has left the net (then play goes on as M51's make). Every kind of shot, not only dunks.
+Must not change: the switch-off path; shots that do not cross the ring downward.
+Switch: `basketAtCrossing` (0 on main; 1 in `test-settings.json`); with 0 the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. The rule in `data/reference/` with its source id.
+3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` (/test/ list, `dunkPhysics` on) off and on: balls taken out of the net after crossing
+   (off 34 and 26) -> 0; dunks made; jump shots and lay-ups made (they should not move by more than the crossings this adds).
+Keep it lean (CJ, 17 Dec 22:54): each measurement once; `npm run check` and the regression once each, at the end. Report a hitch at once (Agent rule 9).
+Reading rule: seeded; line 3's 0 is a count, no margin. Stop condition: if the scorer cannot see the crossing step (a fast ball passing the
+plane between steps), say so and use the swept path between steps rather than a looser test.
+Expected in CJ's game: at /test/, a dunk or shot that goes through the hoop always counts, however slowly it drops; nobody grabs it out of the net.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M54: A real slam: the hand drives the ball down through the rim and lets go before the dunker lands, the arm never past its length
+Status: Open        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the slam's drive, the release before landing, the arm, the counts)        For: whichever Agent chat is free (after M53)
+Why: CJ, 17 Dec 21:14: "does the hand just carry the ball to the hoop where everything stops and the ball drops from a new position"; 21:15
+(momentum) "very important, means that deflections exist and matter to the outcome"; 18 Dec 00:35: "momentum needs to be done regardless of
+defender ... in isolation it means the dunk still fails". M50 (archive, Not done): with `dunkPhysics` the ball leaves with the hand's speed,
+but the slam eases the hand into a point over the rim, so it leaves at a median 0.6 m/s down; the slam runs on after the body has landed and
+crouched, and the reach's standing shoulder lets the hand past the drawn arm (86 and 72 frames, up to 21 cm; the shoulder up to 47 cm off).
+Spec: inside `dunkPhysics` (on in /test/). The slam is a drive: from the top the hand swings down and forward through the ball toward and over
+the rim, speeding up, not easing in; the ball leaves the hand at the hand's real velocity at that moment, so the release speed comes from the
+swing (and the run-in), not from a set number. The release happens while the dunker is still in the air: if the body would land before the
+hand gets over the rim, the hand lets go where it is (a short dunk can miss). The hand is held to the drawn arm from the drawn shoulder in
+every frame (the reach follows the body, not a standing shoulder). Nothing steers the ball after it leaves the hand.
+Must not change: the switch-off path; lay-ups and jump shots; the body after the release (M55).
+Switch: inside `dunkPhysics`; the regression with it off equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5`: palm past the arm over 1 cm 0 frames (M50: 86, 72); the drawn shoulder off its chest
+   place, max (M50: 46.8, 47.4 cm); releases after the feet are down 0; ball off the palm over 5 cm in the slam 0.
+3. The release, from the log: downward speed and total speed, median and range (M50: 0.6 m/s down), and the hand's speed in the last 0.1 s
+   before it, for open and contested dunks; a sourced figure for a real slam's release speed into `data/reference/` if one exists (else say none).
+4. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` (with M53 on): dunks, made rate against the NBA's 87.3 to 88.8% (a check, not a target),
+   open (group (a)) made rate, misses by cause (short, off the rim, contact).
+Keep it lean: each measurement once; the regression and `npm run check` once each, at the end. Report a hitch at once (Agent rule 9).
+Reading rule: seeded; line 2's counts must be 0, no margin. Stop condition: if open dunks go in less than 70%, stop and report the release
+(height, speed, angle, where it hits) rather than tune the rim or steer the ball.
+Expected in CJ's game: at /test/, the dunk is thrown down through the rim with force; the arm stays on the body; a dunker who is pushed or
+stopped short lets go short and can miss.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M55: The dunker keeps his own momentum after the dunk: no speed cut, no set hang; the rim, the post or a body stops him
+Status: Open        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the after-dunk body, the hand on the rim, collisions, counts)        For: whichever Agent chat is free (after M54)
+Why: CJ, 17 Dec 21:15: "very important, means that deflections exist and matter to the outcome"; 18 Dec 00:35: "momentum needs to be done
+regardless of defender. waiting for that was a mistake". Decision recorded (docs/DECISIONS.md, 17 Dec 21:15). Today (Animation): at the
+dunk the body's speed toward the rim is cut to `dunkAfterCarry` 0.35 (0 for a tall dunker) and the hand hangs on the rim for `dunkHang` 0.3 s
+(`src/finishing.js`), set numbers, nothing physical.
+Spec: inside `dunkPhysics`. After the release the dunker's body keeps the velocity it has and falls under gravity; nothing cuts it. If the
+dunking hand is at the rim when the body would pass under it, the hand may grip the rim (within its reach) and the body swings and slows on
+the arm as a hang would, and lets go; otherwise he flies on. The body collides with what is really there (the post and pad, the board's
+underside, other players through the character controller) and lands where that leaves him. No passing through the rim, board or post.
+Must not change: the switch-off path; the release (M54); lay-ups and jump shots.
+Switch: inside `dunkPhysics`; with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. The diff shows `dunkAfterCarry` and the set `dunkHang` are not used with the switch on (file and line).
+3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`: per dunk, the body's speed at the release and at landing, the landing spot past the
+   rim (m), grips taken (and how long), collisions after the release (with what); frames where the body is inside the rim, board, post or pad:
+   0; horizontal speed changes after the release that no collision or grip explains: 0.
+4. Whether play after a dunk changed (M51's restart-check: the scored-on team's pickup time, the dunker's distance back on defence).
+Keep it lean: each measurement once; the regression and `npm run check` once each, at the end. Report a hitch at once (Agent rule 9).
+Reading rule: seeded; line 3's two 0 counts, no margin. Stop condition: if the rim has no physical part a hand can hold, say what is missing
+and let the body fly on rather than a scripted hang.
+Expected in CJ's game: at /test/, a dunker coming in fast carries on under or past the rim, grabs it if his hand is there, and lands where his
+speed takes him; he can run into the post or a player.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
 Status: Open (paused by CJ, 17 Dec 11:43: "Then we pause and break it down into smaller steps"; after M31 and M32)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: the Agent project's main chat
