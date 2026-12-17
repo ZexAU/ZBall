@@ -166,3 +166,33 @@ ball's position at the slam (at the roll for the 8 dunks with no slam line). **T
 - **(c)** is always the on-ball defender jumping (57 jumps in 55 dunks, 84 in 82), and mostly from far away: at the slam only 5 of 55 / 3 of
   82 had any defender within reach of the ball; the jumpers stood a median of about 2.5 m from it. They jump late, from behind.
 - Groups of 30 or more dunks: all of (a) and (c). (b) has none.
+
+## 8. Decided at take-off, bent after: measured (M49)
+
+Measured with `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5` (Animation 4d1d38e, the /test/ list). It measures the frames as the
+game draws them, 60 a second (renderState, the hand marker, drawSkeletons), over the same games as `tools/dunk-check.js`; scores and
+gathers are identical, so drawing changes nothing. Two runs gave byte-identical results. `--judge` checks the tool itself on a standing open
+dunk, then with the arm bones cut to half. `--sheet FILE DIR` draws contact sheets. 182 dunks in 2v2 and 221 in 5v5.
+
+- **The arm itself never gets longer than the arm.** In the air, the palm stays within the arm's length (`skelBuild` `reach`) of
+  the shoulder's place on the chest: the IK in `src/skeleton.js` (shrug, lines 132-137) and `finishInReach` (`src/finishing.js` 312-320)
+  hold it. It goes over only in the slam: 13 of 182 dunks (2v2, at most 18.2 cm) and 9 of 221 (5v5, at most 13.9 cm), the shoulder
+  "shrug" lifting the shoulder up to 43 cm off the chest while the chest falls.
+- **The ball leaves the hand.** While the move says the hand holds the ball, the ball is more than 5 cm off the drawn palm in 1,581 of
+  9,903 frames (2v2) and 1,429 of 11,809 (5v5). About half of those are the gather's first 0.1 s (the ball still coming up from the
+  dribble). The rest are in the air, mostly the slam: up to 2.57 m (2v2) and 1.47 m (5v5).
+- **The body is stopped in the air and the dunk goes on.** At the top of the jump the dunker's body is more than 30 cm short of the path
+  planned at take-off in 64 of 182 dunks (2v2) and 63 of 221 (5v5); 53 and 43 of those were made. In the six worst cases, a help defender's
+  body is touching the dunker at take-off (0.62 to 0.64 m apart, two body radii) and stops him in the air. The character controller does
+  this (`src/player.js` 147, "bodies block bodies"; then 160 makes what happened the speed). It is not the contact model (`src/contact.js`):
+  a help body is not one of its bodies, so two of the six were stopped with no contact at all. Most of the others also had the defender in
+  contact (`contactKeep`, `src/player.js` 161; an airborne dunker pushes with `pushAir` 0).
+- **Where it is decided and where it is bent.** The roll at the top decides the outcome (`decideFinish`, `src/finishing.js` 344). Its
+  inputs are the take-off plan (`f.short`, `f.speed`) and only the on-ball defender's contest (341, `defContest`). Nothing in it reads
+  where the body actually is. A made dunk then sets the release point to the rim's centre (351). The slam (`stepFinish` 323-328) moves the
+  ball there from wherever the hand topped out, however far that is (up to 1.9 m), and the slam lasts as long as that distance takes
+  (366-372). The hand target follows the ball (`playerHandPos`, `src/handling.js` 95), so the arm points straight at it from a shoulder
+  lifted off the chest. After the release the hand stays on the rim while it is within 1.1 x the arm (`src/handling.js` 101).
+
+The fix is CJ's to pick. Options for the Mediator to frame: decide the outcome from where the body and hand really are when the hand gets
+there, not from the take-off plan; or let a help body enter the contact model (and the contest) instead of stopping the dunker as a wall.
