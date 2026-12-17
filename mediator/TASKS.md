@@ -287,6 +287,24 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M83: 5v5's six extra players choose for themselves: the open off-ball action set (design and first build)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: to be set by the Mediator after step (a) (a count of the work first)        For: the main chat, first task on 18 Dec (day)
+Why: CJ, 17 Dec 11:52 (docs/DECISIONS.md Part B; docs/headless-sim.md "5v5"): "open up the rules to allow them to do anything rather than
+coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the outcomes." 18 Dec 02:32: the
+overnight run "should look for bugs, but primarily be about exploring AI choices and the freedom side of it." 04:17: "im pretty sure i requested
+5v5 players to act tonight". The Mediator never wrote this as a task (docs/headless-sim.md's 5v5 build order, tasks 2 and 3); lesson recorded.
+Spec, step (a) first (measure and propose, no build): the off-ball actions a player has (move to any spot, call for the ball, screen, cut,
+box out, help, guard a man, switch, run back, rest), which exist in the 2v2 bots already (src/teammate.js, src/help.js, src/bot.js) and
+which do not; how six more seats would choose among them with the same weighted, IQ-read decisions as the four bots (no scripted spots); the
+work per action, counted. Step (b), written by the Mediator from (a): the build, behind its switch, so the 5v5 stand-ins (`fivePlaceholderStep`)
+become bots that choose, logged so the hunt's Choices (M64) counts them.
+Pass lines (a): the table of actions (exists or not, file and line), the choice design, the work counted per action.
+Expected in CJ's game: nothing from (a); after (b), in Watch 5v5 all ten players make their own choices, and the overnight hunt records them.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M82: The overnight hunt keeps the raw material: every game's stats record, and the full log of a sample of games
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (two options in the hunt, a disk estimate)        For: the main chat, NOW (before M72; before CJ starts the run)
 Why: CJ, 18 Dec 04:08: "please check to make sure our data collection is ready. we want everything that might be useful." Mediator's check
