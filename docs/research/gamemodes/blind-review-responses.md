@@ -3,32 +3,51 @@
 Replies to `brief-blind-review.md`, each kept as received, with this room's check of it. When several are in, a
 comparison table goes at the top.
 
-## Comparison so far (2 reviews)
+## Comparison (3 reviews: Gemini, Opus, Duet)
 
-| # | Claim (short) | Gemini | Opus |
-|---|---|---|---|
-| 1 | Pickup plus-minus measures own value | Likely false (interaction bias) | Likely true, with limits (lineup context; check benches don't face benches) |
-| 2 | Band model squeezes tendencies | Likely true | Likely true of the model; real defences make options near-equal, so tendencies decide |
-| 3 | Threat, not a cap, fixes hero ball | Likely true (plus spacing, fatigue) | Partly true (plus pass value, usage fatigue, efficiency falling with usage) |
-| 4 | 31% close makes push 70% threes | Likely true | Likely true (a consequence, not a discovery) |
-| 5 | Personality small per game | Likely true (gap: clutch and fouls) | First half true; development claims thinly evidenced |
-| 6 | IQ as chosen minus best | Likely false (needs an oracle) | Sound in principle, circular in the simulator; normalise by situation |
-| 7 | Soft caps balance builds | Likely false | Unknown; a mild cycle is fine |
-| 8 | Growth from reps alone | Likely false | Likely false |
-| 9 | Drift spreads styles | Likely true | Risk true; cause unproven (may be plain random drift) |
-| 10 | 30,000 players enough | Main effects yes, interactions doubtful | Yes |
-| 11 | Calibrating to NBA averages | Likely false | Legitimate as calibration only, by zone and contest |
-| 12 | Hints, full personality, exact badges | Likely true (personality numbers risky) | Partly true (show quirks, not percentiles) |
+| # | Claim (short) | Gemini | Opus | Duet |
+|---|---|---|---|---|
+| 1 | Pickup plus-minus measures own value | Likely false | Likely true, with limits | Partly true (value is not additive at 91% usage) |
+| 2 | Band model squeezes tendencies | Likely true | Likely true of the model | Likely true (suggests softmax choice) |
+| 3 | Threat, not a cap, fixes hero ball | Likely true | Partly true | Partly true (also a usage-efficiency trade-off, fatigue) |
+| 4 | 31% close makes push 70% threes | Likely true | Likely true | Likely true (a diagnostic, not a finding) |
+| 5 | Personality small per game | Likely true | First half true | Partly true (overall r about .07; second half unknown) |
+| 6 | IQ as chosen minus best | Likely false | Sound in principle, circular here | Partly true (needs an independent value model) |
+| 7 | Soft caps balance builds | Likely false | Unknown | Unknown (payoffs decide, not costs) |
+| 8 | Growth from reps alone | Likely false | Likely false | Likely false |
+| 9 | Drift spreads styles | Likely true | Risk true, cause unproven | Likely true |
+| 10 | 30,000 players enough | Main effects only | Yes | Partly (model has about 143 fields, not 50) |
+| 11 | Calibrating to NBA averages | Likely false | Legitimate as calibration only | Partly true (calibrate cells, use the average as a check) |
+| 12 | Hints, full personality, exact badges | Likely true, personality risky | Partly true | Partly true (full personality leaks potential) |
 
-**Both agree:** most results restate the rules (growth, ratings dominating, prices of a body-less engine); fix the real
-game's measurement first (meter release, 14% missing attempts, free throws); growth needs a practice channel and
-diminishing returns; threat is realistic and the right kind of fix; personality as exact percentiles misleads (CJ's
-"depth on demand", observation 5, answers this: a label and quirks first, the numbers one level deeper); the sheet
-needs free-throw rate, assisted share, clutch splits and fatigue cost.
+**All three agree:**
+1. Most of run 1 is the rules read back: prices, the near-zero tendencies and personality, John A and John B, the style
+   spread. None are findings yet.
+2. Fix the real game's measurement first (early meter releases, the 14% missing attempts, free throws). The
+   three-point league result inherits those bugs.
+3. Hero ball must be fixed before any price means anything; threat is the right kind of fix but not the only cause
+   (also: efficiency should fall as usage rises, usage should tire a player, passes should be valued for the advantage
+   they start).
+4. Growth needs a practice channel independent of touches, diminishing returns, damped tendency drift, correlated
+   potential; Opus and Duet add exits (cut, injury) and random breakouts and busts.
+5. Soft caps alone do not guarantee balance; only a tournament of builds measures it, and a mild counter cycle is
+   normal (Opus, Duet).
+6. The sheet should show a sample size or range on every measured number, add shot quality against shot making, and
+   not show personality as exact percentiles up front (CJ's depth on demand, stat-sheet observation 5, fits).
+7. Sizing personality from r = .15 to .2 is the weakest safeguard: a correlation with level, not a per-game growth
+   effect (Duet: the overall effect is nearer .07).
 
-**They differ on:** whether pickup plus-minus is biased (1), whether calibrating to averages is wrong (11), and whether
-a counter cycle must be avoided (7: Opus says a mild one suits "counters, not dice", which tempers CJ's goal in
-stat-sheet observation 2).
+**Method additions across the three:** a dummy field (Gemini); null worlds with personality or tendencies shuffled
+(Duet); held-out real targets never tuned to; predictions written before each run; joint sensitivity analysis (vary all
+rules at once); loop gain and amplification ratio; twin runs to test for chaos (Duet); an input and output ledger
+(Duet); a mark on every sheet number saying measured, setting or derived (Duet).
+
+**New points only one reviewer raised:**
+- Duet: the simulator borrows the real game's base rates and its prices may then tune the real game: a loop across
+  engines. Anchor both to an external reference and never tune one only from the other.
+- Duet: values learned in 5v5 may not carry to 1v1 and 2v2 (on-ball defence and speed matter more with fewer players).
+- Duet: realism and balance pull apart; decide which yardstick each system answers to (a question for CJ).
+- Opus: let potential be partly earned (work rate, training), since hidden potential is a large hidden die.
 
 ## Review 1: Gemini ("Hydrogen"), 17 Dec 2026
 
@@ -565,3 +584,352 @@ Staw & Hoang (1995). Sunk costs in the NBA. Administrative Science Quarterly.
 Vaci et al. (2019). Large data and Bayesian modeling: aging curves of NBA players. Behavior Research Methods.
 
 The meta-analysis of 18 studies and 4,101 athletes is cited in the brief; I cannot identify it.
+
+
+## Review 3: Duet, 17 Dec 2026 (a claude.ai doc, https://claude.ai/artifact/KzwG6GnecqwvmQRQJMWquh)
+
+### This room's check
+
+**Did it engage?** Yes, and it is the best sourced of the three: it opened the personality meta-analysis, Vaci et al.
+2019 (ageing curves, 2,845 players), Bocskocsky et al., Franks et al., Czarnecki et al. and Basketball-Reference, and says
+which figures are from memory. It corrects the brief: the meta-analysis's overall effect is about .07 with 78 to 97%
+heterogeneity, and the model has about 143 fields, not 50 (38 + 54 + 35 + 10 + 6: right).
+
+**Its strongest points:** the loop across engines (simulator borrows the game's rates, then its prices tune the game);
+softmax choice so style shows in near-ties and IQ in big gaps (close to the Paper League's `decide: 'score'` switch, which
+adds tendency to each option's value and takes the best; a softmax would add choice noise scaled by IQ); a shuffled-
+personality null world; John A and John B with touches equalised; twin runs for chaos; the measured / setting / derived
+mark on every sheet number; the 2024-25 usage high of 35.9% (LaMelo Ball, per Basketball-Reference) as a check; the
+format gap between a 5v5 simulator and a 1v1 and 2v2 game.
+
+**Small corrections:** "overall is a weighted sum you defined": it is the plain mean of the 18 ratings, fixed before the
+run (as noted under review 2). Its tests 3 and 4 in the circularity table are already planned in the brief in other words.
+
+### As received (converted from the doc)
+
+# ZBall blind review
+ · 
+
+## Summary
+Most of what the overnight run seems to say is the simulator’s own rules read back, so none of its prices should be treated as findings yet. Five points matter most.
+
+The ratings are priced through usage, not skill. A 90+ player ends 91% of his team’s possessions (the NBA high in 2024-25 was 35.9%). With that allocation, “value” mostly measures who gets to take every shot. Fix hero ball before reading any price.
+
+The near-zero prices for tendencies and personality are built in. The IQ band leaves tendencies only ties to break, and personality has almost no in-game rule. An effect the engine has no way to express cannot show up, so these zeros say nothing about basketball.
+
+John A / John B and the style spread are the growth rules echoed back. Both are positive-feedback loops (usage, then reps, then growth, then more usage; a tendency, then the action, then a stronger tendency). They are the two most likely career runaways.
+
+The real game’s measurements are not ready to be base rates. Open jumpers going in 8% of the time because 179 of 188 were released early, 14% of field-goal attempts missing from the box score, and free throws at twice the NBA rate are bugs or bot habits. The “three-point league” result inherits them.
+
+The personality input is sized from the wrong number. The meta-analysis the brief cites finds r of about .18 for conscientiousness and .15 for extraversion, about zero for the other three traits, an overall effect near .07, and very high heterogeneity. Those are cross-sectional correlations with performance level, not a per-game growth multiplier; compounded over a career they will overstate personality.
+The measuring pipeline itself looks sound, and the plan to move it into the real game’s headless mode is the right one. Sections below follow the brief’s section 10 order. Where a figure is my own estimate or from memory, it says so.
+
+## Verdicts on the twelve claims
+Three claims are likely true, one is likely false, one is unknown, and seven hold only in part. The pattern behind most of the “partly” verdicts is the same: the claim is true of the simulator as built, but the simulator is not yet basketball.
+ | 
+# | 
+Claim | 
+Verdict | 
+Confidence | 
+Reasoning
+ | 
+1 | 
+Random-teammate plus-minus measures a player’s own value with little bias | 
+Partly true | 
+Medium | 
+Random teams remove the main flaw of real plus-minus (teammates who always share the floor), so the estimate is unbiased for “value on a random team in this engine”. It is not portable: at 51 to 91% usage, value is not additive (two stars cannot both use 91%), so a star’s number is inflated by usually being the best player on his random team. Check that minutes are not handed out by rating, or on-floor lineups stop being random.
+ | 
+2 | 
+In the band model, tendencies matter little for good-IQ players | 
+Likely true | 
+High | 
+True by construction: a narrow band holds one option, so there is nothing for a tendency to choose. Real high-IQ players still have strong styles because many options are close in value. My suggestion: choose by a softmax over option values plus tendency weights, with IQ setting the noise, so style shows in near-ties and IQ shows in big gaps.
+ | 
+3 | 
+Hero ball comes from a defence that never leans; threat is the right fix | 
+Partly true | 
+Medium | 
+The missing lean is one cause. Others: no usage-efficiency trade-off (efficiency should fall as a player’s share rises), no fatigue cost of usage, and passes judged only by the handler’s noisy read. Hot NBA shooters do face tighter defence and take harder shots (
+Bocskocsky, Ezekowitz and Stein). Threat is the right kind of fix, a counter rather than dice, but only if help has a cost the offence can see and punish. A shot cap is a patch.
+ | 
+4 | 
+With close shots at 31%, good choosers shoot threes on about 7 shots in 10 | 
+Likely true | 
+High | 
+High on direction, medium on size. It is arithmetic: 0.62 points per attempt from 3 to 10 feet against roughly 1.05 per three. The exact share depends on rim and free-throw rates and on whether defences adapt. It is a property of the base rates, so it is a diagnostic for the real game, not a finding.
+ | 
+5 | 
+Personality matters little in a single game; its weight is in development, burnout, fouls, coachability and team climate | 
+Partly true | 
+Medium | 
+The first half is likely true: in the 
+18-study meta-analysis, only conscientiousness (.18) and extraversion (.15) reach significance, and heterogeneity is 78 to 97%. The second half is unknown: evidence for burnout and team-climate links exists but is mostly self-report and cross-sectional (from memory), and I know of no good causal evidence on coachability or fouls.
+ | 
+6 | 
+IQ as “value chosen minus value of best option” is a sound measure | 
+Partly true | 
+Medium | 
+Sound as a concept: it is chess’s “centipawn loss” applied to an expected-possession-value model. It is only as good as the value model and the list of options. In the simulator the values are the engine’s own truth, so it measures obedience to the engine. Decide whose ratings value each option: the chooser’s or the receiver’s.
+ | 
+7 | 
+Soft body caps give many viable builds and no single dominant build or cycle | 
+Unknown | 
+Low | 
+Soft caps change what a build costs, not what it earns. Dominance comes from payoffs: any stat the engine overpays (on-ball defence priced at 2.1 against strength at 0.06 today) will be stacked whatever the cap. Cycles are not a failure in themselves; real competitive games combine a ranking with cycles (
+Czarnecki et al., 2020). This has to be measured, not argued.
+ | 
+8 | 
+Growth from reps alone gives believable careers; John A / John B is realistic | 
+Likely false | 
+Medium | 
+Real growth also comes from practice, the off-season, coaching and physical maturing, none of which depend on touches. The John A / John B result is the reps rule read back. The real link between minutes and better ageing may just be better players getting minutes (
+Vaci et al., 2019). Some skills should fade with role, but the bigger fix is a practice budget that does not depend on usage.
+ | 
+9 | 
+Drift toward what he did, against the league, spreads styles apart; worth controlling | 
+Likely true | 
+High | 
+Moving a tendency toward what he did relative to the league is positive feedback: a deviation makes more of the same action, which reads as a bigger deviation. Real players specialise but are pulled back by coaches and by what works. Anchor drift to value gained, add a pull toward his own baseline, and check the loop settles.
+ | 
+10 | 
+30,000 players with thousands of games each can price about 50 fields and their interactions | 
+Partly true | 
+Medium | 
+Main effects: easily, at ±0.36 noise. About 1,200 pairwise interactions: estimable with ridge, but only for this population, where fields are drawn independently and real fields are correlated. Team fit rests on 3,750 teams, thin for many team-level effects. Tendencies are outcomes of play, not inputs, which biases their prices. The model also has about 143 fields, not 50.
+ | 
+11 | 
+Calibrating zone make rates so the league average matches the NBA is legitimate | 
+Partly true | 
+Medium | 
+Fine in principle, failing here. It holds only if the simulator’s mix of shooters and contests matches the NBA’s. At 1.27 points a possession (NBA 1.145) and 61% effective FG (54%), it does not: the engine makes too many open or easy shots. Calibrate cells (zone by defender distance by shooter skill) and use the league average as a check, not a target.
+ | 
+12 | 
+Potential as hints, personality in full and exact badge effects is honest and good for play | 
+Partly true | 
+Low | 
+Exact badges fit “counters, not dice”. Hidden potential with scouting hints is a proven management-game pattern (from my knowledge of Football Manager). Full personality is honest about inputs but leaks potential, because personality drives growth, and invites min-maxing. Whether it is good for play needs a player test.
+
+## Circularity
+Nine results read back a rule or a missing rule; the first three are serious enough to change what the run means. Each row names the rule behind the result and the cheapest test that would separate rule from finding.
+ | 
+Rank | 
+Result | 
+What it reads back | 
+Test
+ | 
+1 | 
+Overall explains r = 0.91 of value; prices for on-ball defence, speed and threes | 
+The decision rule that gives the best option to the best player every time, so stars end 51 to 91% of possessions. The prices are mostly “who gets the ball”. If “overall” is a weighted sum you defined, part of the 0.91 is also the definition. | 
+Re-run prices with the threat model on, or with usage held to NBA-like shares, and compare. Prices that move a lot were usage, not skill.
+ | 
+2 | 
+The real game becomes a three-point league (70.5% threes) | 
+Base rates measured from bots that release early (179 of 188 open jumpers) and a box score missing 14% of attempts. The 31% close-range rate may be the same bot habit. | 
+Fix the shot-meter timing and the box-score gap, re-measure, then re-run. Keep a fixed NBA reference set so the two modes can be compared.
+ | 
+3 | 
+John A grows at everything on the weak team; John B stalls | 
+The reps-only growth rule: more touches means more growth, in every skill used. | 
+Re-run with touches equalised between the two teams. Whatever gap remains is the finding; the rest was the rule.
+ | 
+4 | 
+Styles spread apart every season | 
+The drift rule: tendency moves toward what he did, against the league. | 
+Run with drift measured against his own baseline, or anchored to value gained. If spread disappears, it was the rule.
+ | 
+5 | 
+Every tendency priced under 0.25; every personality trait within ±0.05 | 
+The IQ band (tendencies only break ties) and “personality is backstory” (almost no in-game rule). No mechanism means no effect. | 
+Switch to softmax choice and re-price. For personality, read these zeros as “no rule”, never as “no effect”.
+ | 
+6 | 
+IQ measured as value lost per decision | 
+The engine’s own true option values. A player is graded on agreeing with the engine. | 
+In the real game, grade against a value model learned from outcomes, built without the player being graded.
+ | 
+7 | 
+Height −0.12, strength 0.06, rim protectors −0.07 | 
+No body model: no reach, release height, blocks or dunk rule. | 
+Already known. Drop these from any summary until the body exists.
+ | 
+8 | 
+Personality effects over a career | 
+Inputs sized from a correlation with performance level (r about .07 to .18) and applied as a per-game growth multiplier, which compounds. | 
+Calibrate on the career output: the correlation between a trait and peak level across simulated careers should land near the real r, not exceed it.
+ | 
+9 | 
+Tuning the real game from simulator prices | 
+A loop: the simulator borrows the real game’s base rates, then its prices tune the real game. Errors can circulate. | 
+Anchor both to an external reference (NBA shot data) and never tune one only from the other.
+
+## The stat sheet
+The sheet’s biggest problem is that it mixes three kinds of number without saying which is which: measured from play, a model setting, and derived from other settings. Mark each number with its kind, and show a sample size or range on every measured one. Then the cuts below follow naturally.
+
+### Keep
+
+Box score per 100 possessions, true shooting, usage, shots by zone: standard, measurable, and players understand them.
+
+Signature tendencies against league typical: the 5 or 6 that differ most, not all 54. This is what makes a player recognisable.
+
+Badges with exact effects and progress: honest, visible, and they reward doing the thing.
+
+Body table as percentiles for height: cheap, stable, and it explains the soft caps.
+
+Scouting report, threat rank and how he is guarded: directly playable, and it makes the threat model visible.
+
+Potential hints with scout confidence: keeps mystery without lying.
+
+Condition: energy, injury, workload: they change tonight’s decisions.
+
+### Cut or fold away
+
+35 IQ fields: show group averages and the measured judgement figures. Values like “160 ms to see a defender move” are model settings; label them as such or hide them.
+
+All 38 ratings on the front: keep them one tap away, grouped; the overview needs group averages and best and worst.
+
+Morale, form and heat streak as three numbers: they overlap. Keep one visible state, such as heat or tilt, with its trigger.
+
+Derived personality values (coachability, leadership, burnout risk): they are formulas on the traits, so they repeat the traits and look like measurements. Show them only as behaviour (“tilts after misses, seen 6 times”).
+
+Opponent FG% when he guards and single-season on/off: very noisy in the NBA and will be noisier in short game samples. Show them with a range or not at all.
+
+“Value lost per decision”: keep it off the sheet until it is graded against a value model the player did not train.
+
+### Add
+
+Shot quality against shot making: expected effective FG from location and contest, beside actual. It separates good choices from good touch, which is the IQ-against-ratings question in one line.
+
+Sample size or range on every measured stat: without it, a 3-for-4 week reads like a skill.
+
+How he was used: minutes, touches, role on his team. It explains his growth and stops players blaming the rules.
+
+Turnovers and fouls drawn by type: both are central to a physics game where the ball is only lost to another player’s action.
+
+Where he is on each ageing clock: a simple marker, so a decline does not feel random.
+
+A mark on each number for measured, setting or derived.
+
+## Career design
+The shape of the design is believable; the engine that drives it is not yet. Ageing clocks and hidden potential will read well, but growth that comes only from game touches will produce careers decided by which team a player lands on.
+
+### What will look believable
+
+Three ageing clocks. Real NBA value rises to about 28 or 29 on average and then falls, fastest just after the peak, with individual peaks anywhere from 24 to 33 (
+Vaci et al., 2019, 2,845 players over 50 years). Athletic peaks before touch fits common knowledge; the exact 24, 26 and 28 are reasonable but unsourced.
+
+Tendencies moving faster than ratings, personality barely moving. That order matches how coaches describe change (role first, skill slowly).
+
+Hidden potential revealed by scouting. Players accept uncertainty when it is honest about itself.
+
+### What will not
+
+Growth only from game reps. Real players improve in practice and in the off-season regardless of touches; free-throw and three-point shooting keep rising into the late 20s for many players (my estimate from general knowledge). Without a practice channel, bench players never improve and stars improve at everything.
+
+Usage feeding growth feeding usage. John A / John B shows the loop already. In the NBA, a bad team’s minutes are not clearly good for development; the minutes-ageing link may be better players earning minutes (Vaci et al. say so themselves).
+
+Potential drawn independently per rating. Real development is correlated across skills through athleticism and work habits. Fully independent draws will produce strange mixes, such as a player whose left hand develops but right hand never does.
+
+No exits. Real careers end by being cut, injured or outplayed. Without exits, every simulated career runs long and survivor bias disappears from the curves.
+
+No random breakouts or busts. Real development has jumps that no rep count explains. A small random term keeps careers from looking scripted.
+
+### Tests I would run
+
+John A / John B with touches equalised. The remaining gap is what team context does beyond reps.
+
+Growth rule off. Same players, no growth; the difference is exactly what the rule did.
+
+Amplification ratio. For each input effect, its size per game against its size on peak rating at age 27. A ratio far above 1 marks a runaway.
+
+Twin runs. The same league twice with a tiny change to one player. If careers diverge widely, the system is chaotic and single-career stories mean little.
+
+A shuffled-personality world. Randomly reassign personalities after generation. Any personality “effect” that survives is an artefact.
+
+Career shapes against held-out real data. Distribution of peak age, of year-to-year rating change, of career length, and the share of players who ever reach all-star level. Tune on some, check on the rest.
+
+## Answers to the seven questions
+
+### 1. Which stat-sheet numbers to keep, cut and add
+See the stat sheet section above. In short: keep what is measured from play and shown with its sample; cut or hide model settings and formulas on the traits; add shot quality against shot making and a measured-or-setting mark on every number.
+
+### 2. What real careers look like, and where to find the numbers
+
+Peak age: about 28 to 29 on average for overall value, individual peaks 24 to 33, decline fastest right after the peak (
+Vaci et al., 2019). Separate curves by skill (athleticism against shooting) exist in public analytics writing, but I have not checked a source for exact ages.
+
+All-star rate: about 24 to 27 all-stars a season among roughly 450 to 530 players who appear, so about 5% a season (my estimate from roster sizes).
+
+Specialist to all-star: rare. Well-known late risers such as Jimmy Butler (30th pick), Pascal Siakam (27th) and Nikola Jokic (41st) stand out because they are exceptions. My estimate is well under 5% of role players; 
+Basketball-Reference draft and all-star pages would give the real rate.
+
+Career length: an average of about 4 to 5 seasons is widely quoted, with many players lasting under 3 (from memory, not verified). The full distribution, not the average, is the useful target.
+
+Usage ceiling: the 2024-25 NBA high was 35.9% (LaMelo Ball, per 
+Basketball-Reference); the single-season record is about 42% (Russell Westbrook, 2016-17, from memory).
+
+### 3. Where a feedback loop is most likely to run away
+The usage loop: more touches, more growth, a higher rating, more touches. It is already visible in John A / John B and in the 91% usage. Second is tendency drift. Detect both early with three numbers tracked every season: the spread (standard deviation) of ratings and of each tendency, the correlation between a season’s usage and next season’s rating change, and the amplification ratio from the career tests. A spread that keeps growing season after season, rather than levelling off, is the warning.
+
+### 4. The weakest safeguard
+Number 3, sizing inputs from real data, because the number it uses is the wrong kind: a cross-sectional correlation with performance level, not a causal per-game effect. Applied as a growth multiplier it compounds. Number 2, switching an effect off, is also weaker than it looks: it measures how much a rule did, never whether the rule is right, and it misses rules that only act together. Add:
+
+Held-out real targets: tune on some real shapes, check on others never used for tuning.
+
+Written predictions before each run: what you expect and what result would prove the rule wrong.
+
+Null worlds: shuffle personality or tendencies across players and see what “effects” survive.
+
+Joint sensitivity analysis: vary all rule strengths at once and rank which ones move the outputs.
+
+### 5. Is “threat” realistic?
+Yes, as an abstraction. Coaching staffs game-plan exactly this way: whom to help off, whom never to leave, who gets the extra defender (from general coaching knowledge). There is in-game evidence: NBA players who have been shooting well face tighter defence and take harder shots on the next attempts (
+Bocskocsky, Ezekowitz and Stein). Tracking research models how defenders position themselves relative to the ball, the basket and their man (
+Franks et al.). Real attention is spatial and set by scheme, not a single budget, but a budget is a fair simplification if spending it visibly opens someone else.
+
+### 6. How competitive games measure a collapsed or cyclic meta
+
+Pick rate and win rate by build among top players, plus a diversity index (the effective number of builds in use). A collapsing meta shows one build’s share rising while diversity falls.
+
+A payoff matrix between builds and its equilibrium: how many builds a best mix contains. A large support means many viable builds.
+
+Splitting a game into a ranking part and a cyclic part (
+Czarnecki et al., 2020): tells you whether builds form a ladder, a rock-paper-scissors loop, or both.
+
+Restricted play (
+Jaffe et al., 2012): ban a build or option and measure how much a strong player loses; a large loss means that option is too central.
+All four apply: run a tournament of builds in the simulator, with a search that tries to find the strongest build under the budget, and repeat it in the real game’s headless mode.
+
+### 7. What you may not have thought of
+See the last section.
+
+## Anything else
+The order of work matters more than any single fix: measurement first, then hero ball, then prices, then careers.
+
+Fix measurement before measuring. The early shot-meter releases, the 14% of attempts missing from the box score and the free-throw rate are each enough to bend every downstream number.
+
+Prices “per standard deviation” depend on how you drew the pool. Fields drawn independently and uniformly give each field a spread no real league has. Report prices per rating point too, and check them on a pool with realistic correlations (tall players stronger, quick players lighter).
+
+The simulator plays 5 on 5; the real game mostly plays 1 on 1 and 2 on 2. Values learned in one format may not carry over. On-ball defence and speed matter far more with fewer players; spacing and passing matter more with more.
+
+Keep an input and output ledger. One table listing every rule (size, source, switch) and every claimed finding (which rules could produce it). It makes the circularity check routine instead of a review.
+
+Realism and balance pull apart. Soft caps are a balance tool, which is fine, but then the career numbers should be judged against what is fun and fair, not against the NBA. Decide which yardstick each system answers to.
+
+## Sources
+Pages opened for this review:
+
+Relationship between athletes’ Big Five personality and athletic performance: meta-analysis (2024)
+
+Vaci et al., Large data and Bayesian modeling: aging curves of NBA players (2019)
+
+Bocskocsky, Ezekowitz and Stein, Heat Check: New Evidence on the Hot Hand in Basketball
+
+Franks et al., Characterizing the spatial structure of defensive skill in professional basketball
+
+Measuring Spatial Allocative Efficiency in Basketball
+
+Czarnecki et al., Real World Games Look Like Spinning Tops (2020)
+
+Basketball-Reference, NBA 2025 leaders
+Cited from the listing only, not opened: 
+Jaffe et al., Evaluating Competitive Game Balance with Restricted Play (2012). NBA league averages (1.145 points a possession, 54% effective FG, 64% assisted, 42% threes) are taken from the brief and not re-checked. Everything marked “from memory” or “my estimate” is unverified.
