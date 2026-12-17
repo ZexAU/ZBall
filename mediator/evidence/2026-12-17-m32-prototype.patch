@@ -1,0 +1,124 @@
+diff --git a/sim/context.js b/sim/context.js
+index 51b498e..9e983c5 100644
+--- a/sim/context.js
++++ b/sim/context.js
+@@ -34,6 +34,7 @@ async function loadLibs() {
+   // Rapier prints a deprecation note about its init arguments; keep the console clean.
+   const warn = console.warn; console.warn = () => {};
+   try { await RAPIER.init(); } finally { console.warn = warn; }
++  if (!require("worker_threads").isMainThread) { const n0 = performance.now(); Object.defineProperty(performance, "now", { value: () => n0, configurable: true }); }   // M32 PROTOTYPE: Rapier's per-step timers read a fixed clock in a worker
+   // The renderer needs WebGL; everything else in three.js (vectors, meshes, groups) is plain JS.
+   const T = { ...THREE, WebGLRenderer: makeStub('WebGLRenderer') };
+   // Code compiled from the src files is cached here, so making a new copy of the game is cheap.
+diff --git a/src/defender.js b/src/defender.js
+index 9b02219..5095727 100644
+--- a/src/defender.js
++++ b/src/defender.js
+@@ -425,6 +425,7 @@ function defBlockModel(i) {
+   let bx = i.from.x, by = i.from.y, bz = i.from.z, vx = i.v.x, vy = i.v.y, vz = i.v.z;
+   let x = D.x, fy = D.feetY, z = D.z, dvx = D.vx, dvy = D.vy, dvz = D.vz, grounded = D.grounded, jumpIn = D.jumpIn, riseG = D.riseG || 0;
+   const out = { step: -1, clear: 1e9, t: 0, y: 0, peak: fy + reach };
++  const afx = Math.sin(D.yaw), afz = Math.cos(D.yaw), ash = 0.82 * P.defHeight, alean = defLean(), areach = defReach();
+   for (let k = 1; k <= Math.ceil(P.defBlockWindow * P.hz); k++) {
+     const tt = k * dt;
+     if (jumpIn >= 0 && tt >= jumpIn && grounded) { const ddx = pp.x - x, ddz = pp.z - z, dd = Math.hypot(ddx, ddz) || 1; dvy = defTakeoff(); riseG = 0; dvx = ddx / dd * P.defLunge; dvz = ddz / dd * P.defLunge; grounded = false; jumpIn = -1; }
+@@ -438,8 +439,10 @@ function defBlockModel(i) {
+     const sp = Math.hypot(vx, vy, vz), kd = -P.airDrag * sp / P.ballMass;
+     vx += kd * vx * dt; vy += (kd * vy - g) * dt; vz += kd * vz * dt;
+     bx += vx * dt; by += vy * dt; bz += vz * dt;
+-    const arm = defArmAt(x, fy, z, D.yaw), c = closestOnSeg({ x: bx, y: by, z: bz }, arm.a, arm.b);
+-    const clear = Math.hypot(bx - c.x, by - c.y, bz - c.z) - r - hr;
++    // M32 PROTOTYPE: defArmAt and closestOnSeg inlined with scalars (the same arithmetic, constants read once)
++    const ax = x + afx * 0.12, ay = fy + ash, az = z + afz * 0.12, abx = (x + afx * alean) - ax, aby = (fy + areach) - ay, abz = (z + afz * alean) - az;
++    const l2 = abx * abx + aby * aby + abz * abz || 1, st = Math.max(0, Math.min(1, ((bx - ax) * abx + (by - ay) * aby + (bz - az) * abz) / l2));
++    const clear = Math.hypot(bx - (ax + abx * st), by - (ay + aby * st), bz - (az + abz * st)) - r - hr;
+     if (clear < out.clear) { out.clear = clear; out.t = tt; out.y = by; }
+     if (clear <= 0) { out.step = k; break; }
+   }
+diff --git a/src/physics.js b/src/physics.js
+index 438fc43..88ac8cf 100644
+--- a/src/physics.js
++++ b/src/physics.js
+@@ -9,6 +9,7 @@
+ const G_WORLD = 1, G_BALL = 2, G_PLAYER = 4;
+ const groups = (member, filter) => (member << 16) | filter;
+ const world = new RAPIER.World({ x: 0, y: -P.gravity, z: 0 });
++world.mapNewSoftBodies = function () {};   // M32 PROTOTYPE (not committed): skip the post-step remap of every handle
+ world.timestep = 1 / P.hz;
+ 
+ const fixed = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+diff --git a/src/shooting.js b/src/shooting.js
+index 2deeb99..ba3ca92 100644
+--- a/src/shooting.js
++++ b/src/shooting.js
+@@ -317,12 +317,12 @@ function shotVelocity(from, aim, inh) {
+   const tx = aim.x - from.x, tz = aim.z - from.z, TD = Math.hypot(tx, tz) || 1, ux = tx / TD, uz = tz / TD;
+   const bx = -uz * P.shotSpin, bz = ux * P.shotSpin;   // backspin vector, as set on release
+   const heightAt = s => {
+-    let v = make(s), x = 0, y = from.y, z = 0; const dt = 1 / 240, m = P.ballMass;
++    const v0 = make(s); let vx = v0.x, vy = v0.y, vz = v0.z, x = 0, y = from.y, z = 0; const dt = 1 / 240, m = P.ballMass;   // M32 PROTOTYPE: scalars, same arithmetic
+     for (let i = 0; i < 1200; i++) {
+-      const sp = Math.hypot(v.x, v.y, v.z), k = -P.airDrag * sp / m, mg = P.magnus / m;
+-      const ax2 = k * v.x + mg * (0 * v.z - bz * v.y), ay2 = -g + k * v.y + mg * (bz * v.x - bx * v.z), az2 = k * v.z + mg * (bx * v.y - 0 * v.x);
+-      v = { x: v.x + ax2 * dt, y: v.y + ay2 * dt, z: v.z + az2 * dt };
+-      x += v.x * dt; y += v.y * dt; z += v.z * dt;
++      const sp = Math.hypot(vx, vy, vz), k = -P.airDrag * sp / m, mg = P.magnus / m;
++      const ax2 = k * vx + mg * (0 * vz - bz * vy), ay2 = -g + k * vy + mg * (bz * vx - bx * vz), az2 = k * vz + mg * (bx * vy - 0 * vx);
++      vx = vx + ax2 * dt; vy = vy + ay2 * dt; vz = vz + az2 * dt;
++      x += vx * dt; y += vy * dt; z += vz * dt;
+       if (x * ux + z * uz >= TD) return y;
+       if (y < 0) return y - 5;
+     }
+diff --git a/src/shotmodel.js b/src/shotmodel.js
+index c9737f3..e598516 100644
+--- a/src/shotmodel.js
++++ b/src/shotmodel.js
+@@ -263,17 +263,40 @@ function planAim(data, spot, made, meter, mu, rng) {
+   const bad = Math.min(1, Math.max(0, (meter && meter.bad) || 0)), res = meter ? meter.result : 'green';
+   // makes: near the aim centre. misses: near the edge of the make region (rim-outs), farther the worse the release
+   const sl = 0.10, ss = 0.07, edge = 0.05 + 0.3 * bad;
+-  const near = maps[0], makes = [];
+-  if (!made) for (let i = 0; i < L.length; i++) for (let j = 0; j < S.length; j++) if (at(near, i, j)) makes.push([L[i], S[j]]);
+-  const toMake = (lo, si) => { let b = 9; for (const [a, c] of makes) { const q = Math.hypot(lo - a, si - c); if (q < b) b = q; } return b; };
+-  for (let i = 2; i < L.length - 2; i++) for (let j = 2; j < S.length - 2; j++) {
++  const near = maps[0];
++  // M32 PROTOTYPE: the cells whose 5x5 neighbourhood agrees in every map, and (misses) each cell's distance to the nearest make,
++  // depend only on the maps and make/miss: worked out once and kept (same values, same order)
++  const key = maps.map(m => data.maps.indexOf(m)).join(',') + '|' + want;
++  const PC = planAim.cache || (planAim.cache = new Map());
++  let okc = PC.get(key);
++  if (!okc || okc.data !== data) {
++    const makes = [];
++    if (!made) for (let i = 0; i < L.length; i++) for (let j = 0; j < S.length; j++) if (at(near, i, j)) makes.push([L[i], S[j]]);
++    // nearest make by rings around the cell: the same hypot over the same make cells, stopping once no farther ring can be nearer
++    const mk = []; if (!made) for (let i = 0; i < L.length; i++) for (let j = 0; j < S.length; j++) if (at(near, i, j)) mk[i * S.length + j] = 1;
++    const stepMin = Math.min(grid.long.step, grid.side.step), R = Math.max(L.length, S.length);
++    const toMake = (i0, j0) => { const lo = L[i0], si = S[j0]; let b = 9;
++      for (let r = 0; r <= R; r++) {
++        if ((r - 1) * stepMin > b) break;
++        for (let i = i0 - r; i <= i0 + r; i++) { if (i < 0 || i >= L.length) continue;
++          const edgeRow = i === i0 - r || i === i0 + r;
++          for (let j = j0 - r; j <= j0 + r; j += edgeRow ? 1 : 2 * r || 1) { if (j < 0 || j >= S.length || !mk[i * S.length + j]) continue;
++            const q = Math.hypot(lo - L[i], si - S[j]); if (q < b) b = q; } }
++      }
++      return b; };
++    okc = []; okc.data = data;
++    for (let i = 2; i < L.length - 2; i++) for (let j = 2; j < S.length - 2; j++) {
++      let ok = true;
++      for (const m of maps) { for (let di = -2; di <= 2 && ok; di++) for (let dj = -2; dj <= 2 && ok; dj++) if (+at(m, i + di, j + dj) !== want) ok = false; if (!ok) break; }
++      if (ok) okc.push([i, j, made ? 0 : toMake(i, j)]);
++    }
++    PC.set(key, okc);
++  }
++  for (const [i, j, tm] of okc) {
+     if (!made && res === 'early' && L[i] > mu) continue;
+     if (!made && res === 'late' && L[i] < mu) continue;
+     if (!made && (L[i] > mu + 0.33 || Math.abs(S[j]) > 0.35)) continue;   // far-long or far-wide aims can bank in off the glass: misses stay clear
+-    let ok = true;
+-    for (const m of maps) { for (let di = -2; di <= 2 && ok; di++) for (let dj = -2; dj <= 2 && ok; dj++) if (+at(m, i + di, j + dj) !== want) ok = false; if (!ok) break; }
+-    if (!ok) continue;
+-    const wt = made ? gaussW(L[i] - mu, sl) * gaussW(S[j], ss) : gaussW(toMake(L[i], S[j]), edge);
++    const wt = made ? gaussW(L[i] - mu, sl) * gaussW(S[j], ss) : gaussW(tm, edge);
+     if (wt < 1e-6) continue;
+     cand.push([L[i], S[j]]); w.push(wt);
+   }
