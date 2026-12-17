@@ -129,6 +129,14 @@ const GAME = size => `(() => {
     q.logs = logs.filter(l => at(l) >= t0 - 1.5 && at(l) <= t0 + 0.5).slice(-30).map(l => l.replace(/\\s+/g, ' ').trim());
   }
   // kept in the line: every placement in play (no restart in that step) first, then restart ones, 40 in all at most
+  // M71: throw-ins (liveRestarts): each from the log, time from the ball going dead to the pass, intercepted, 5 s violations
+  const TI = []; let ti = null;
+  for (const l of rl) { const x = txt(l);
+    if (/^Throw-in for /.test(x)) { ti = { t: at(l), pass: null, inter: false }; TI.push(ti); }
+    else if (ti && /^Throw-in pass/.test(x)) ti.pass = +(at(l) - ti.t).toFixed(2);
+    else if (ti && /^Throw-in touched in/.test(x)) ti.inter = /intercepted/.test(x);
+    else if (ti && /5 seconds \(throw-in\)/.test(x)) ti.viol = true; }
+  const throwIns = { n: TI.length, passes: TI.filter(q => q.pass != null).map(q => q.pass), inter: TI.filter(q => q.inter).length, viol: TI.filter(q => q.viol).length };
   const placeN = places.length, placeMax = places.reduce((a, q) => Math.max(a, q.d), 0), inPlay = places.filter(q => !q.restart);
   // M64: THE BOTS' CHOICES, read from the game's own log lines (nothing in src/ changes): every decision a bot logs, per seat, and each
   // possession's first choice with the points it brought. The kinds below are the decisions the code logs today (docs/launcher.md).
@@ -192,7 +200,7 @@ const GAME = size => `(() => {
     audit.possLen = { n: L.length, median: L.length ? +L[Math.floor(L.length / 2)].toFixed(2) : null, under5: L.filter(x => x < 5).length }; }
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
-  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax,
+  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns,
     placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit });
 })()`;
 

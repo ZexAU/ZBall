@@ -92,6 +92,9 @@ function botBodiesOther() {
     const t = q === CTX.dfn ? defBody.translation() : (q.role === 'help' || q.role === 'spot') ? q.h : q === CTX.off ? { x: mate.x, z: mate.z } : q.body ? q.body.translation() : null;
     if (t) out.push({ x: t.x, z: t.z });
   }
+  // M71: the basket supports behind the baselines (src/hoop.js: the padded base, 1.0 m square, 1.6 m behind each board), which a
+  // throw-in's inbounder on the baseline has to walk round
+  if (P.liveRestarts > 0) for (const h of HOOPS) out.push({ x: h.boardX + h.s * 1.6, z: 0 });
   return out;
 }
 function botRoundBodies(p, gx, gz, R = 0.8) {
@@ -104,8 +107,12 @@ function botRoundBodies(p, gx, gz, R = 0.8) {
     if (!best || al < best.al) best = { o, al, sd };
   }
   if (!best) return { x: gx, z: gz };
-  const s = best.sd >= 0 ? -1 : 1;
-  return { x: best.o.x + uz * s * R * 1.2, z: best.o.z - ux * s * R * 1.2 };
+  // past its shoulder on the side it already sits, unless another body stands on the way there (two bodies side by side: 5v5's
+  // corner seats); then the other side, and if both are taken the side whose way is less crowded (M71)
+  const B = botBodiesOther(), side = s => ({ x: best.o.x + uz * s * R * 1.2, z: best.o.z - ux * s * R * 1.2 });
+  const crowd = A => { let n = 0; for (const o of B) { if (o === best.o) continue; const vx = A.x - p.x, vz = A.z - p.z, L2 = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((o.x - p.x) * vx + (o.z - p.z) * vz) / L2)), dx = p.x + vx * k - o.x, dz = p.z + vz * k - o.z; if (dx * dx + dz * dz < R * R) n++; } return n; };
+  const s0 = best.sd >= 0 ? -1 : 1, a0 = side(s0), a1 = side(-s0);
+  return !(P.liveRestarts > 0) || crowd(a0) <= crowd(a1) ? a0 : a1;   // (with liveRestarts off: the near side, as M56)
 }
 function botGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function botErf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
@@ -169,6 +176,7 @@ class Bot {
     const now = simTime, st = ctl.state, inHand = st === 'held' || st === 'dribble';
     if (rules.on && rules.phase === 'ft') return this.freeThrow(inHand);
     if (rules.on && rules.phase !== 'live') { this.choice = null; this.shot = null; this.hist = []; this.thinkT = -1; return BOT_NEUTRAL; }
+    if (rules.on && rules.inbound && rules.inbound.stage === 'hold' && inHand) return this.throwIn();   // M71
     // a new possession: size it up for a moment (reads the defender's stance) before the first decision
     if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.tempo = this.iq.tempo(); this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; }
     // a shot or finish under way: keep the right stick up for the planned hold, then let go
@@ -270,7 +278,8 @@ class Bot {
     // LOOK AHEAD (src/intercept.js): chase only a ball it can reach before it is dead and before an opponent can; otherwise get back
     // M51: the free ball after a make is this team's alone (the team that scored may not take it: rules.afterMake), so no opponent can
     // get there first; the look-ahead (which counts every body) said "let it go" under the net and the game stalled (2v2 seed 1)
-    const look = rules.on && rules.afterMake && rules.afterMake.team === roles.pl ? { go: true } : this.look('off');
+    const inb = rules.on && rules.inbound && rules.inbound.stage === 'fetch' && rules.inbound.team === roles.pl;   // M71: the throw-in's ball, outside the line: go and take it
+    const look = (rules.on && rules.afterMake && rules.afterMake.team === roles.pl) || inb ? { go: true } : this.look('off');
     if (!look.go) {
       const H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x);
       const back = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
@@ -283,11 +292,11 @@ class Bot {
     const top = reach + hop * 0.8;
     if (b.y > top && v.y * v.y + 2 * g * (b.y - top) > 0) t = Math.max(0.2, (v.y + Math.sqrt(v.y * v.y + 2 * g * (b.y - top))) / g);
     // chase it only as far as the lines: a ball bouncing out is let go (a body over a line with it is a turnover)
-    const to = botInBounds(b.x + v.x * t, b.z + v.z * t);
+    const to = inb ? { x: b.x, z: b.z } : botInBounds(b.x + v.x * t, b.z + v.z * t);
     let tx = to.x - p.x, tz = to.z - p.z; const l = Math.hypot(tx, tz);
     // M56 (inside liveAfterMake): the free ball after a make is taken by walking round the bodies in the way, not into them (a body
     // standing between the taker and the ball held the taker's stick against it for the rest of the game: M53, 2v2 seed 10; 5v5 seed 10)
-    if (rules.on && rules.afterMake && rules.afterMake.team === roles.pl) { const w = botRoundBodies(p, to.x, to.z); tx = w.x - p.x; tz = w.z - p.z; }
+    if (rules.on && ((rules.afterMake && rules.afterMake.team === roles.pl) || inb)) { const w = botRoundBodies(p, to.x, to.z); tx = w.x - p.x; tz = w.z - p.z; }
     const out = l < 0.2 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz), sprint: l > 1 };
     // jump: 0.3 s from now the ball is over the hands' reach, inside a jump, and close
     const T = 0.3, qy = b.y + v.y * T - 0.5 * g * T * T, qx = b.x + v.x * T - (p.x + pl.vx * T), qz = b.z + v.z * T - (p.z + pl.vz * T);
@@ -484,6 +493,19 @@ class Bot {
     this.choice = best;
   }
 
+  // M71: THE THROW-IN, holding the ball outside the line. 2v2 (and 5v5's four): it looks for the teammate a moment (0.8 to 2 s, never
+  // near the 5 s), then passes. 1v1: it steps onto the court with the ball (the dribble starts as it moves), which puts it in play.
+  throwIn() {
+    const ib = rules.inbound, held = simTime - ib.holdT, p = playerBody.translation();
+    this.choice = null; this.shot = null; this.thinkT = -1;
+    if (!twoOn()) { const m = botStick(-p.x * 0.2, -p.z, 0.8); return { ...BOT_NEUTRAL, ...m }; }
+    if (ctl.pending) return BOT_NEUTRAL;
+    if (this.ibFor !== ib.t) { this.ibFor = ib.t; this.ibWait = 0.8 + Math.random() * 1.2; }
+    if (held < this.ibWait) return BOT_NEUTRAL;
+    if (this.ibSaid !== ib.t) { this.ibSaid = ib.t; log('BOT', this.name + ': passes the throw-in to the teammate after ' + held.toFixed(2) + ' s'); }
+    const m = botStick(mate.x - p.x, mate.z - p.z, 0.25);
+    return { ...BOT_NEUTRAL, ...m, pass: true };
+  }
   // EXECUTE the choice as pad input.
   act(V) {
     const k = this.choice ? this.choice.k : 'attack';

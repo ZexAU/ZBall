@@ -291,7 +291,8 @@ function stepBallControl(dt) {
     // any move with R2 held) starts the dribble at once, first dribble before the pivot foot lifts; a lighter touch
     // pivots. Circle still works but is never needed.
     const push = Math.hypot(frameInput.x, frameInput.y), want = ctl.caught && P.autoDribble && (push >= P.catchDribbleStick || (moving && frameInput.sprint));
-    if (ctl.caught ? (want || inp.dribble) && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead) {
+    const inbHold = rules.on && rules.inbound && rules.inbound.stage === 'hold' && twoOn();   // M71: no dribble on a throw-in (1v1 has nobody to pass to: it steps in)
+    if (!inbHold && (ctl.caught ? (want || inp.dribble) && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead)) {
       setState('dribble', ctl.caught ? (inp.dribble && !want ? 'dribble button, pivot foot still down' : 'stick pushed, pivot foot still down') : 'started moving');
       // carry the ball to the dribble hand, then push
       ctl.phase = 'hand'; ctl.t = 0;

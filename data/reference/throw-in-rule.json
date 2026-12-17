@@ -1,0 +1,49 @@
+{
+  "about": "Where a throw-in is taken and how (M71, liveRestarts). ZBall: on the nearest boundary line, 0.35 m outside it, never directly behind the backboard (|z| < 1.1 m on a baseline moves to 1.1 m).",
+  "sources": [
+    "throwin-fiba17-nba8"
+  ],
+  "rules": [
+    {
+      "id": "oob-spot",
+      "rule": "After the ball goes out of bounds the throw-in is taken where it went out.",
+      "sources": [
+        "throwin-fiba17-nba8"
+      ],
+      "section": "FIBA Art. 17; NBA Rule 8 Section II"
+    },
+    {
+      "id": "stoppage-spot",
+      "rule": "Otherwise (a violation, a foul with no free throws) the throw-in is taken at the place nearest to where the game was stopped, except directly behind the backboard.",
+      "sources": [
+        "throwin-fiba17-nba8"
+      ],
+      "section": "FIBA Art. 17"
+    },
+    {
+      "id": "behind-backboard",
+      "rule": "A ball that passes directly behind the backboard is out of bounds; no throw-in is taken from directly behind it.",
+      "sources": [
+        "throwin-fiba17-nba8"
+      ],
+      "section": "NBA Rule 8 II.2; FIBA Art. 17"
+    },
+    {
+      "id": "five-seconds",
+      "rule": "The thrower must release the ball within 5 seconds of having it; until the pass crosses the boundary plane he may not step onto the court.",
+      "seconds": 5,
+      "sources": [
+        "throwin-fiba17-nba8"
+      ],
+      "section": "NBA Rule 8 III.1; FIBA Art. 17"
+    },
+    {
+      "id": "out-untouched",
+      "rule": "A throw-in that goes out untouched, or touches the floor outside, is a violation: the ball goes to the other team.",
+      "sources": [
+        "throwin-fiba17-nba8"
+      ],
+      "section": "NBA Rule 8 III.6"
+    }
+  ]
+}

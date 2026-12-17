@@ -50,6 +50,14 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   secures it (`ballInNet`, src/scoring.js) until it has left the net (below its bottom, out of its side, or back up over the rim); then
   play goes on as after any make. Every kind of shot. Off: the make is counted when the ball is 0.35 m below the rim, and a slow ball
   still in the net can be taken (then it is a miss).
+- **Throw-ins without placing (M71, `liveRestarts`, full court, on by default).** After the ball goes out, a violation (shot clock, 5
+  seconds, travelling, ...) or a foul with no free throws, nobody is placed and no speed is zeroed. The ball is dead at the throw-in spot
+  (`rulesInboundSpot`): where it went out, or for a violation or foul the place nearest to where play stopped, on the nearest line and
+  0.35 m outside it, never directly behind the backboard (`data/reference/throw-in-rule.json`). A ball in a player's hands is put down there.
+  The team's player nearest the spot goes to it at his own speed and takes it (nobody else may touch it), then has 5 s to pass it in with
+  the game's pass (it can be intercepted; he cannot dribble); a bot looks 0.8 to 2 s, then passes to its teammate. The game and shot clocks
+  start when it is touched inside. A throw-in out untouched goes to the other team; holding it 5 s is a violation, a throw-in the other way.
+  1v1 has nobody to pass to: the ball is in play when the inbounder steps onto the court with it. Off: the pause and the placed inbound.
 - **Play on after a make (M51, `liveAfterMake`, full court; on in /test/, off on main).** After a made basket (or a last made free
   throw), play never stops. There is no dead ball after the make: nobody is placed and no speed is zeroed. Possession and the roles go at
   once to the team scored on (each player on their own body, from where they are), and its player nearest the ball (M37's inbounder) goes

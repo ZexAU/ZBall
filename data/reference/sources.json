@@ -407,5 +407,14 @@
   "doi": "10.5114/biolsport.2020.95638",
   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7433335",
   "subject": "44 professional men, 10 games"
+ },
+ "throwin-fiba17-nba8": {
+  "type": "league",
+  "authors": "FIBA; NBA",
+  "year": 2024,
+  "title": "FIBA Official Basketball Rules 2024, Article 17 Throw-in; NBA Official Rules 2025-26, Rule No. 8 Out-of-Bounds and Throw-In",
+  "ref": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10.pdf ; https://official.nba.com/rule-no-8-out-of-bounds-and-throw-in ; checked 18 Dec 2026 (M71)",
+  "doi": null,
+  "subject": "where a throw-in is taken, and its 5 s"
  }
 }
