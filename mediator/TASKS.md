@@ -445,7 +445,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M69: Bug-log replay works again (it crashes in the help defender's drawing)
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat (after M66)
+Status: Open (reset by the Mediator 18 Dec 04:10: set In progress by mistake in 3b60517, "M80, M81: In progress"; not picked up)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat (after M66)
 Why: CLAUDE.md: "Glitches: ask for a bug log, don't guess"; the replay is how a log is read in motion. Mediator, 18 Dec 03:20 (M65): `node
 tools/buglog.js mediator/buglogs/2026-12-18-0230-gather-skate.json.gz --replay` crashes in Chromium on main and on the log's commit 443c0fd:
 `drawHelp` (src/help.js 291) "Cannot set properties of undefined (setting 'visible')", from renderState (src/loop.js 94), before any frame.
