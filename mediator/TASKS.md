@@ -56,6 +56,9 @@ branch: two chats writing it on different branches would conflict). Finished tas
 13. **Test builds default on.** A new switch is on by default in the sandbox and on /test/ from its first push, finished or not, so CJ
    can test it; only `main` keeps it off. A task that stops does not switch its work off there. (CJ, 16 Dec: "why is it default off? i
    mentioned it should default on for testing purposes".)
+14. **The archive only grows.** A Done task is added to the end of `mediator/TASKS-archive.md`; count the `## M` headings before and
+   after the write (after = before + the tasks moved). From 12:10 to 17:50 on 17 Dec each archive commit replaced the file (four verdicts
+   lost); the Mediator restored it at 18:40 and again at 21:10 after its own script opened the file for writing before reading it.
 
 ## The Agent's rules
 
