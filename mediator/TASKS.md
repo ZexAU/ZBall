@@ -226,6 +226,8 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
   a fix follows); the defence adapts to what is working (threat, `docs/research/gamemodes/threat.md`), else the best play repeats forever;
   wider mirror builds (five different builds, the same five on both teams, or guard, wing and big worlds); held-out NBA measures never
   tuned to (assisted share, usage spread); a floor on play variety; a pool of earlier bot versions to play against (league training).
+- **Every overnight run keeps its raw material** (Mediator, 18 Dec 04:11, after CJ 04:08-04:10): each game's stats record and its log
+  (or as many logs as the disk allows, up to 25 GB), not only the summary line, so new questions can be answered without a re-run.
 - **Fouls stay off until bodies are right** (CJ, 18 Dec 02:58: "fouls are broken ... a random arm glitch causes a foul when nothing really
   happened"). Idea from the research room, not a task yet: shadow fouls (record each would-be foul and the body parts, without calling it).
 - Backlog (CJ, 18 Dec 01:31: "M58 can be backlog, we should focus on the game"): M58, no dunk monkeys: wingspan and weight limited by
@@ -292,9 +294,9 @@ Why: CJ, 18 Dec 04:08: "please check to make sure our data collection is ready. 
 full stats record (`src/stats.js`, the record `tools/stats/store.js` saves) nor its log, so a question the morning summary raises (where were
 the help defenders at each dunk, what was the spacing) cannot be answered without a re-run.
 Spec: tools only. (a) every hunt game's stats record is saved (`tools/stats/store.js`, as CLAUDE.md asks of a tool that plays games, or a
-`.jsonl` beside the games file), so the stats dashboard can read the night; (b) the full game log of 1 game in every N (default: every game
-of seed 1 to 20 plus 1 in 25 after, both sizes) saved gzipped under `stall-runs/<date>/logs/` (stall-find already has `--log FILE`); (c) the
-run file states both, and the run prints an estimate of the disk the night will use (stop and say if over 5 GB).
+`.jsonl` beside the games file), so the stats dashboard can read the night; (b) the full game log of every game if the night's estimate fits (CJ 04:11: "im not fussed about disk space, can be 25 if it has to,
+we'll just delete them after"); else every game of seeds 1 to 20 plus as many after as fit, saved gzipped under `stall-runs/<date>/logs/` (stall-find already has `--log FILE`); (c) the
+run file states both, and the run prints an estimate of the disk the night will use (limit 25 GB, CJ 04:11).
 Must not change: the game; the hunt's other output.
 Pass lines: 1. `node --check` the changed files; `npm run check` passes. 2. A short hunt (2 seeds a size): the stats records and the logs
 written, the dashboard (or `node tools/stats/...`) reads the records, the disk estimate printed.
