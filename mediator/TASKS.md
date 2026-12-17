@@ -289,7 +289,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M54: A real slam: the hand drives the ball down through the rim and lets go before the dunker lands, the arm never past its length
-Status: Open        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the slam's drive, the release before landing, the arm, the counts)        For: whichever Agent chat is free (after M53)
+Status: In progress        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the slam's drive, the release before landing, the arm, the counts)        For: whichever Agent chat is free (after M53)
 Why: CJ, 17 Dec 21:14: "does the hand just carry the ball to the hoop where everything stops and the ball drops from a new position"; 21:15
 (momentum) "very important, means that deflections exist and matter to the outcome"; 18 Dec 00:35: "momentum needs to be done regardless of
 defender ... in isolation it means the dunk still fails". M50 (archive, Not done): with `dunkPhysics` the ball leaves with the hand's speed,
