@@ -382,59 +382,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M73: Tonight's hunt plays ten identical average players (75 overall, same body)
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (one hunt option, its default for tonight, a check)        For: the main chat, right after M64 (same files); must be in before CJ starts the run
-Why: CJ, 18 Dec 02:53: "have we planned for a pool of randomised players? ... or lock everyone to completely average 75OVR identical builds
-to check the strategy"; 02:54: "it's a small addition". Mediator's answer (chat, 02:53): identical average builds tonight, so the choices and
-rules are what is measured, not one body; a random pool later, after the body limits (M58, backlog).
-Spec: tools only. `tools/stall-hunt.js` and `tools/stall-find.js` take `--builds average` (every seat: the same build, overall 75 by the rating
-budget, `docs/rating-budget.md`, the balanced preset's spread scaled to 75, height 1.98 m, wingspan and weight their typical values for that
-height from `data/reference/physical-limits.json`, the same bot profile and IQ); `--builds default` is today's. `tools/stall-hunt.cmd` uses
-average tonight. The run file and the summary say which builds were used, and list the build once.
-Must not change: the game; the hunt's other output.
-Switch: none (a tool option).
-Pass lines:
-1. `npm run check` passes.
-2. A short hunt with `--builds average`: all ten seats' builds printed identical (ratings, height, wingspan, weight, profile, IQ), overall 75.
-Keep it lean. Report a hitch at once (Agent rule 9).
-Reading rule: line 2 exact. Stop condition: if a seat's build cannot be set from the tool without code in `src/`, stop and say where.
-Expected in CJ's game: nothing changes; tonight's summary is ten identical players' choices.
-Results (Agent): Commit 2e16136 (main), tools and docs only, nothing in `src/`: `tools/stall-find.js` (`--builds average|default`, default
-`default`; the record gains `builds`), `tools/stall-hunt.js` (passes `--builds` on, writes "builds X" to the run file), `tools/stall-hunt.cmd`
-(`--builds average`, CRLF kept), `tools/stall-hunt-sum.js` (a "Builds:" line above "Games", the build listed once), `docs/launcher.md`
-("Builds (M73)" bullet).
-How the build is made (in the game context, before the game starts): ratings = 25 + k x (balanced - 25) (25 = costFreeBelow), k found by
-bisection so `buildOverall()` is 75: k 0.93, overall 75 (exact 75.22); body 1.98 m, wingspan `limitWingspan(1.98)` 2.088 m, weight
-`limitMassTypical(1.98)` 97 kg; the defending half from the same values (`kitVertical`); after the start every seat's kit is copied from
-Blue 1's, and every bot gets `iqSpec 100` and no profile (hand-tuned balanced). Today's defaults were already IQ 100 on both sides
-("opp" reads P.oppIQ 100), so the IQ is unchanged; P.oppIQ is set to 100 as well.
-- Pass 1: `npm run check` exit 0, once.
-- Pass 2: short hunt `node tools/stall-hunt.js --procs 2 --sizes 2,5 --from 1 --to 2 --builds average`: 4 games, all to the final horn.
-  Summary: "Builds: average (every seat one build, overall 75 (75.22); 0 games with a seat that differs)" / "1.98 m, wingspan 2.088 m, 97 kg;
-  mid 72, three 72, free 72, close 72, dunk 72, handle 72, block 48, perim 48, rebound 72, strength 58, speed 71.9, quick 72, vertical 72;
-  sprint 6.9 m/s, take-off 4.482 m/s, accel 36.75 m/s²; bots: hand-tuned balanced, IQ 100". Run file ends "builds average".
-  All ten seats of 5v5 seed 1, printed from the record:
-    home1  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | hand-tuned balanced, IQ 100
-    away1  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | hand-tuned balanced, IQ 100
-    home2  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | hand-tuned balanced, IQ 100
-    away2  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | hand-tuned balanced, IQ 100
-    home3  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
-    away3  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
-    home4  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
-    away4  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
-    home5  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
-    away5  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
-    overall 75 75.22 sameKit true
-  Line 2's "profile, IQ" holds for the four bots; the six 5v5 placeholders are not bots (`fivePlaceholderStep`), so they have no profile
-  or IQ to set. Their body is the same. Giving them one would need the off-ball action set (src/), so I did not stop for it; flagged here.
-- Ball handling (rateHandle) and the free-throw rating are read from P, not from each kit; with every seat the same they are 72 for all.
-- Must not change: no `src/` file; `--builds default` (the default) runs today's game as before.
-- What CJ should expect: nothing in the game. Tonight's summary opens with "Builds: average" and the one build, then the Choices of ten
-  identical players.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M71: Every restart is unbroken: no teleports; play starts from the sideline with an inbound pass
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 75 minutes (the restart, the inbounder's walk and pass, the receivers, the checks)        For: the second chat (after M67, before M66)
 Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed, and play starts from the side line." 17 Dec 22:52: "there needs to be a
@@ -556,70 +503,6 @@ Reading rule: seeded; line 2 is a measure, the share's median must rise to 0.9 o
 breaks most dunks (made rate down more than 10 points), stop and report where the ball meets the rim.
 Expected in CJ's game: bots go up high for dunks, clearing the rim by a good margin, instead of skimming it; your own dunks as before.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M64: Tonight's run is also about the bots' choices: record what every bot decides, and how it turns out
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a per-game choice record in the hunt's line, the morning summary's choice section, a short run)        For: the main chat, now (the second chat is on M63): it must be in before CJ starts the run
-Why: CJ, 18 Dec 02:32: "taking a look at the watch 5v5, the game seems cohesive enough for an overnight run for sure. it should look for bugs,
-but primarily be about exploring AI choices and the freedom side of it." (17 Dec, 5v5's placeholders: "rather than coding in specific
-off-ball movements"; the bots choose.) M60 (archive): the hunt (`tools/stall-hunt.js`, `tools/stall-find.js --jsonl`,
-`tools/stall-hunt-sum.js`) records stalls, errors and WARN lines per game; M62 (Duet) adds placements.
-Spec: tools only, nothing in `src/` (read what the game already logs and records: the BOT, DEFEND, MATE, FINISH, SHOT log lines, the stats
-record of `src/stats.js`). Per game, per seat (bot profile, IQ, build): (a) every decision a bot makes, counted by kind and option (for
-example drive, pull-up, three, pass, post, dunk/lay-up choice; on defence guard, help, protect the rim, run back; off the ball cut, spot,
-call for it; loose ball go or let go), with the outcome of possessions by their first choice (points, shot quality where logged);
-(b) how varied each seat is (how many kinds it used, the share of its most used choice) and choices never taken by anyone; (c) the morning
-summary gets a "Choices" section above stalls: by size (2v2, 5v5), by profile and IQ: the choice mix, points per possession by first
-choice, the least and most varied seats, kinds never seen; (d) if a decision is made but not logged anywhere readable, list it as missing
-(a follow-up), do not add logging in `src/`.
-Must not change: the game; the hunt's stall, error and placement output.
-Switch: none (a tool).
-Pass lines:
-1. `npm run check` passes.
-2. A short hunt (2 seeds a size): the summary's Choices section, and one game's record checked by hand against its log (counts match).
-3. The list of decisions not readable from the logs (if any).
-4. `docs/launcher.md` ("Hunt for stalls overnight") says what the Choices section shows, in plain words.
-Keep it lean: each check once. Report a hitch at once (Agent rule 9).
-Reading rule: line 2's hand check is exact (counts equal). Stop condition: none; what the logs do not show is listed (line 3).
-Expected in CJ's game: nothing changes. In the morning the summary opens with what the bots chose all night, how it went, and which
-choices they never make; then stalls, errors and teleports.
-Results (Agent): Commit cc77240 (main), tools and docs only, nothing in `src/`: `tools/stall-find.js` (each game's `.jsonl` line gains `choices`:
-per seat id, team, profile, IQ, height and the count of each kind of choice, and per possession (STATS.poss) the team's first logged offence or
-shot choice, who made it (profile, IQ) and the points the team scored before the next possession; new `--log FILE` writes the game's whole log
-beside it), `tools/stall-hunt-sum.js` (a "Choices" section after "Games", above "Stalls"), `docs/launcher.md` ("Choices (M64)" bullet).
-- Pass 1: `npm run check` exit 0, once, on main at adf6efe plus this change. (Hitch, told plainly: a first run at 3febb73, before the rebase,
-  failed in `tools/mocap/shot-live.js`: "FAIL 1.75 m L-dribble side ELBOW ... outside the shoulder-to-wrist line by 0.101 (limit 0.06)" and
-  "... outside the reference by 0.073 (limit 0.04)". This change touches no file shot-live reads; the run after the rebase passed. Whether
-  that is flaky or was fixed by a commit in between I did not chase.)
-- Pass 2: short hunt `node tools/stall-hunt.js --procs 2 --sizes 2,5 --from 1 --to 2`: 4 games, all to the final horn, 0 stalls, 0 errors.
-  Its Choices section, raw (abridged to the 2v2 line, the rest is in the same shape):
-  "2v2 (8 seats): offence drive 27%, attack 21%, pass 17%, cuts after the pass 17%, shoot 7%, cut back 5%, hold 4%, no finish, keeps driving 0%;
-  shots dunk 40%, three 29%, two 16%, layup 10%, finish dropped before the shot 4%; defence protect the rim 39%, leave the rim (to the ball) 20%,
-  leave the rim (to guarding) 19%, reach in 9%, run back 8%, stay down at a finish 3%, help 1%, go up at a finish 0%; loose ball let go 72%, go 28%"
-  / "points per possession by first choice: attack 0.99 (106), drive 0.92 (84), pass 1.30 (23), shoot 0.63 (19)"; 5v5: drive 1.12 (89),
-  attack 0.99 (94), pass 0.97 (35), shoot 0.85 (13); by IQ: IQ 100 shoot-first 0.95 (19), IQ opp shoot-first 0.38 (13). Least varied seat
-  23 kinds of 28, most varied 25 of 28; most-used choice in every listed seat is "protect the rim" (13 to 25%). Never chosen by any bot:
-  "offence: reset", "off the ball: call for it". Possessions with no logged first choice: 2 of 466.
-  Hand check, 2v2 seed 1, seat home2 (Teammate), counted with grep on the whole log (`--log`, 13,615 lines) against the record: drive 34/34,
-  attack 30/30, pass 26/26, shoot 6/6, hold 5/5, reset 0/0, dunk 11/11, three 5/5, two 1/1, layup 0/0, cuts after the pass 26/26, cut back 5/5,
-  crash the glass 4/4, get back 6/6, reach in 10/10, run back 18/18, protect the rim 84/84, leave the rim to the ball 31/31, to guarding 53/53,
-  help 1/1, go up at a finish 1/1, stay down 8/8, finish dropped 1/1, spins 0/0: all equal. Loose balls (go 16, let go 41) are NOT from the
-  log: the log writes a line only when a bot changes its mind (so its go and let-go lines alternate and always nearly match); the per-ball
-  count is the bot's own counter (`bot.ic.go`, `bot.ic.skip`), read at the end of the game. That one row cannot be checked against the log.
-- Pass 3, decisions not readable from the logs (listed, no logging added): a bot defender's jump at a jump shot ("Jump pressed", "Shot seen"
-  carry no name); who a defender guards ("Now guarding" only for the 1v1 defender, unnamed); off-ball cuts and spot-ups (one cut case is
-  logged by the offence's name, where a bot stands is not); pass type and target (PASS lines carry no name); dunk or layup at take-off
-  (FINISH lines carry no name; the earlier BOT "dunk"/"layup" decision is counted); post-ups (no such bot choice exists); shot quality
-  (not in STATS.poss; only points are used); loose balls per ball (counted from bot counters, above). 5v5's six placeholders log only
-  "runs back". docs/launcher.md says the same.
-- Pass 4: docs/launcher.md "Hunt for stalls overnight", new bullet "Choices (M64)".
-- Must not change: the game (no `src/` file); the stall, error, warning and placement sections read the same fields as before and print
-  as before (the short hunt's summary has them unchanged in form).
-- Not done: M73 (`--builds average`, same files) is not started; with today's builds every bot is "balanced", so "by profile" has one
-  profile and two IQ levels (100 for blue, "opp" for red). Placeholders show as "placeholder, IQ -".
-- What CJ should expect: nothing in the game. In the morning summary, a "Choices" section above the stalls.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
