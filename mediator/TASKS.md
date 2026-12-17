@@ -400,7 +400,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M29: Why the box score and the shot record disagree on field-goal attempts (measure only)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 20 minutes (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 20 minutes (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
 Why: CJ, 17 Dec (in `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to matter for our game"; "im worried
 that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't achieve". The
 research room measured the game (`paperleague/README.md`, Results 1): 24 headless games, 3,325 shots in the shot record (`src/stats.js`)
