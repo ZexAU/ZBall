@@ -88,7 +88,8 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   Mediator's review") and makes no claim about what he will see: that is the Mediator's, after its check. All of ZBall's
   state lives in the repo: no handoff or state copies in the claude.ai projects' files (at most a one-line pointer).
 - **Switches.** Every new system or behaviour change goes behind its own setting (`src/tuning.js`, in the tuning panel), off
-  by default on `main`; `/test/` may turn it on at deploy time. With the switch off, the regression run (`node
+  by default on `main`; `/test/` may turn it on at deploy time, only through `test-settings.json` (repo root, M46: the deploy writes its
+  values as /test/'s defaults, every measurement tool starts from it, `--build main` / `--fouls on`; `npm run check` checks they agree). With the switch off, the regression run (`node
   tools/regression.js`) must equal the baseline exactly, shown in the Results. Each switch is listed in the switch register
   (`docs/STATE.md`) with its status (testing, default, retired); once a new path is the default and stable, the old path
   is deleted and the switch retired, so defaults stay manageable (test the defaults, plus each switch on alone).

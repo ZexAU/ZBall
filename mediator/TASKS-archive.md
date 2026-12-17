@@ -1,77 +1,80 @@
 
 
-## M38: Why the bots release wide-open jump shots early (measure only)
-Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-shot log over seeded games, the cause traced to file and line)        For: the Agent project's second chat
-Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:43, on the missing short shots: "almost definitely because of release timing and the
-rim, which can be a bug". The research room's measurement (`paperleague/README.md`, Results 1, 24 bot games, 1v1): 179 of 188 wide-open
-jump shots were released early on the meter, median make chance 4.5%, 8% made (NBA 41.6 to 55.9%); jump shots overall 49% green, 31%
-late, 20% early. All three blind reviews (`docs/research/gamemodes/blind-review-responses.md`) put this first among the game's flaws.
-The rule it should follow (Part B): "a bot's shot is graded from a hold time with an error drawn from its rating, no direct make chance",
-so early and late should sit around the green, spread by rating, whatever the defender's distance. CJ, 17 Dec: the NBA is the baseline.
-Spec: measure and report; no change in `src/`. On Animation head with the /test/ settings (`holdCount` 'held', `fiveOn`), 1v1 half court
-(`sim/cli.js --rules half --matches 24 --seed 1 --minutes 10`) and Watch 5v5 (seeds 1 to 5): per jump shot by a bot, the defender's
-distance, the bot's planned hold, its drawn timing error, the actual hold, the meter reading at release (green, early, late, by how
-much), the make chance and the result. Group by openness (wide open 6 ft and over, open, contested). Find what makes the open ones early:
-the code that sets the hold or ends it (file and line), against the rule above.
-Must not change: anything in `src/`, `sim/`; the regression run.
+## M44: A bot asks the game's own finish check before it taps for a layup or dunk
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (one question at the decision, a switch, the release probe and pace before and after)        For: the Agent project's second chat
+Why: CJ, 16 Dec (Part B): "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
+do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything". CJ, 17 Dec 11:43: short shots
+"almost definitely because of release timing and the rim, which can be a bug". M38 (archive): the bot decides a finish at `src/bot.js`
+525 without `finishFor` (`src/finishing.js` 35 to 36: on the floor, not behind the rim, in range); where the game will not give one, the
+tap becomes a jump shot let go 280 ms early (1v1: 124 such shots, 3 to 10% made; most in the air after an offensive rebound). The same
+idea as `botDunkAsk` (M7): bots ask the same test a person's input meets, at the same moment.
+Spec: when a bot would choose a layup or dunk, it asks `finishFor` (or the same test it runs) for the state its press will see; if the game
+would not give a finish, the bot does not tap for one: it scores its other options (a real jump shot with a full hold, a pass, holding,
+going back up later), as with any other choice. No change to what a person's input does, or to `finishFor`.
+Must not change: people's shots; `finishFor`; jump-shot decisions.
+Switch: `botFinishAsk` (0 on main; 1 on /test/); with 0 the regression equals the baseline.
 Pass lines:
-1. A table by openness: shots, early / green / late shares, median hold error (ms), make rate; two runs identical.
-2. The timing error's mean and spread by openness against the rule (mean near zero, spread from the rating): yes or no, with numbers.
-3. The cause named with file and line and shown in one replayed shot (`--replay SEED`, the log lines from the decision to the release).
-4. Files: a script under `tools/`, `docs/shooting-stats.md` (a short "Bot release timing" note), `mediator/TASKS.md` (Results).
-Reading rule: seeded, so deterministic; a group with under 30 shots is listed but not used for a conclusion. Stop condition: if the bot's
-hold cannot be read per shot from the log or state, name the field to add (the bug-log rule) and stop.
-Expected in CJ's game: nothing changes; CJ gets why the bots miss open jumpers, in a sentence, and the fix is the next task.
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. `node tools/bot-release.js` (1v1) and `--five`, before and after: finish taps and dunks that came out as jump shots per game (124 in 24
+   games before): 0, or each one left explained (M38's 37 "agreed then a jump shot" cases: traced, with file and line). Two runs identical.
+3. The same runs: wide-open jump-shot share early / green / late and make rate, before and after.
+4. `node tools/pace-check.js --sizes 2,5 --seeds 1-5` before and after: short-mid share of attempts and its make rate against the NBA (real.js).
+5. Files: `src/bot.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), `pages.yml` on main, `docs/bot-iq.md`,
+   `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic. Stop condition: if the state the press will see cannot be judged at the decision (the 117 ms
+flick window, as in M7), ask again at the press instead, and say which was built.
+Expected in CJ's game: at /test/, bots no longer throw up rushed jumpers after grabbing a rebound in the air; they come down and go back up,
+pass or shoot a proper jump shot. Fewer ugly misses near the basket.
 Results (Agent):
-- In a sentence for CJ: the open jumpers the bots "release early" are mostly layups and dunks that never happened: the bot taps the
-  shot stick for a finish where the game will not give one (mostly in the air after an offensive rebound), so the tap becomes a jump
-  shot let go 280 ms early. Real jump shots follow the rule. Fix (next task): the bot asks the game's own finish check before tapping.
-- Commits: 9b8178a on `Animation` (pushed as merge ba67add): `tools/bot-release.js` (new; wraps `Bot.prototype.startShot` and
-  `gradeMeter` in the running game, no file changed), `docs/shooting-stats.md` ("Bot release timing (M38)"). No `src/` or `sim/` change;
-  `node tools/regression.js`: browser and headless sim "same as baseline".
-- Line 1 (`node tools/bot-release.js` = 1v1 half court seeds 1-24, 10 min, holdCount held, fiveOn 1; `--five` = Watch 5v5 seeds 1-5;
-  the probe plays the same jobs as `sim/cli.js`). Two runs each, per-shot files identical (1v1 2,535 bot jump shots; 5v5 322).
-  | 1v1, by openness | shots | early | green | late | median offset from green centre (ms) | made |
-  |---|---|---|---|---|---|---|
-  | contested (< 4 ft) | 1,959 | 12% | 54% | 34% | +12 | 40% |
-  | open (4-6 ft) | 331 | 13% | 61% | 25% | +3 | 59% |
-  | wide open (6 ft +) | 245 | 20% | 61% | 19% | +3 | 69% |
-  | 5v5: contested / open / wide open | 96 / 130 / 96 | 19 / 8 / 19% | 52 / 63 / 64% | 29 / 29 / 18% | +12 / +20 / +3 | 31 / 12 / 33% |
-  By the bot's decision (1v1): jump-shot decisions 2,415: 9% early, 59% green, 33% late, 47% made; finish taps 71 and dunks 49 that
-  came out as jump shots: 100% early, offset -280 ms, 3% and 10% made. Wide open: 34 of the 245 are such taps (all early), 211 are
-  jump-shot decisions (7% early, 71% green, 80% made).
-- The research room's number is the 16 Dec build: the same probe on 099a203 (the build of its run, M29): wide open 188 shots, 95% early
-  (179), 8% made, and only 9 of the 188 were jump-shot decisions; 271 finish taps and dunks came out as jump shots. Today 120.
-- Line 2, the rule (hold around the green's centre, error spread from the rating): drawn timing error, jump-shot decisions, mean / sd:
-  1v1 contested 1.1 / 30.5 ms, open -1.5 / 28.1, wide open -1.9 / 27.7 (sd asked 30.0: rating 75 and IQ); 5v5 3.3 / 29.9, 2.4 / 29.8,
-  -4.5 / 30.3. Yes: mean near zero, spread as asked, whatever the distance. One bias: the actual hold is longer than planned by a
-  median 12.5 ms (the stick is let go on the first physics step past the planned hold and the release lands a step later), so jump
-  shots lean late (33% late against 9% early). Not the reported problem; noted.
-- Line 3, the cause: `src/bot.js` 525 decides a finish (`dunk || finishOn && in layup range && closing`) without the game's other tests,
-  and 526 then holds only `flickWindow + 0.05` s. The game's choice at the press, `finishFor` (`src/finishing.js` 35-36), returns no
-  finish when the player is not on the floor, behind the rim, or out of range; the tap is then a jump shot graded by `gradeMeter`
-  (`src/shooting.js` 131) at 33%. Of the 120 in 1v1: 69 in the air (31 of the 34 wide-open ones), 14 behind the rim, 37 where
-  `finishFor` agreed at the decision and it still came out a jump shot (not traced). One replayed shot,
-  `node sim/cli.js --rules half --minutes 10 --replay 4 --no-stats --set holdCount=held --set fiveOn=1`:
-  "270.14s PLAYER Jump at 6.18 m/s" / "270.39s HANDLE free -> held (hands secured a rebound 2.76 m high in the air ...)" /
-  "270.39s BOT Home bot: shoot 1.94 (...) defender 1.9 m" / "270.39s BOT Home bot: layup" / "270.51s SHOT Right stick held past
-  the flick window: shot starts 117 ms after the tilt" / "270.59s SHOT Stick mode: Jump shot, released 27 ms before the top of the
-  jump" / "270.59s SHOT Meter released at 33% (0.20 s), green 74-86%: EARLY, 246 ms early ..." / "Chance (mid from 3.1 m): ... = 4% |
-  roll 0.90: MISS". (Shot record: 3.37 m to the defender at release, wide open.)
-- Not done: the 37 agreed-then-jump-shot cases; why 5v5 open shots make 12% with 63% green (not timing). Proposed follow-ups.
-- Expected in CJ's game: nothing changes.
-Verdict (Mediator, 17 Dec 2026, 15:50): **Done.** Size 20 minutes; actual 25 (15:03 to 15:28).
-1. Done. Mediator re-ran `node tools/bot-release.js` on Animation b0a382f (with M42): jump-shot decisions by openness 2,216 / 306 / 212,
-   the drawn error -1.9 to 0.9 ms mean and 28 to 30 ms spread, the Agent's numbers (the totals per openness are a little higher because M42
-   now saves the shots that used to be dropped). Two runs identical (Agent).
-2. Done. Yes: the rule holds for jump-shot decisions (mean near zero, spread as asked, whatever the distance). Noted: the actual hold runs
-   about 12.5 ms past the plan (one physics step), so jump shots lean late (33% late, 9% early).
-3. Done. The "early" open jumpers are finishes the game would not give: the bot decides a layup or dunk (`src/bot.js` 525) without the
-   game's own check (`finishFor`, `src/finishing.js` 35 to 36: not on the floor, behind the rim, out of range), taps for a finish, and the
-   tap becomes a jump shot 280 ms early (3 to 10% made). Replayed: seed 4, 270.14 to 270.59 s, a layup decided in the air after a rebound.
-   On the 16 Dec build the research room measured, 179 of 188 wide-open "jumpers" were these.
-4. Done.
-In a sentence for CJ: the bots time real jump shots right; the bad "open jumpers" are layups and dunks they try where the game will not
-let them (mostly in the air after a rebound), which turn into rushed jump shots. M44 fixes it.
+- Commits on `Animation`: 7cadf2d (the change), merged with Animation 355edc3 (M43 came in; baseline conflict: Animation's taken, then the
+  settings line redone) and ac48a76 (baseline); pushed, /test/ redeployed. On main: PR #402 (dc862d3), the `pages.yml` line that turns
+  `botFinishAsk` on in /test/. Files: `src/bot.js`, `src/tuning.js` (`botFinishAsk: 0`), `src/panel.js` (Bot IQ folder, "Bots finish
+  only when they can (0/1)"), `tools/baseline.txt` (settings line: only `{"botFinishAsk":0}` added, checked by parsing), `docs/bot-iq.md`.
+- What was built (both, as the stop condition allows): at the decision, `botFinishFor(sprint)` (`src/bot.js`, new) runs `finishFor`
+  with R2 as the bot would hold it. In `startShot`: no finish and in the air: it waits to land (holds the ball, protect; it decides
+  again each step); no finish on the floor: a jump shot with a full hold; R2 only if the game would give the dunk, else a layup. In the
+  `drive` branch: no finish: it keeps driving. And at the press: until the stick passes the flick window the tap asks `finishFor`
+  again every step; if the finish has gone it becomes a full jump-shot hold from the same tilt (logged). People's input,
+  `finishFor` and jump-shot decisions untouched.
+- Line 1: switch off, on the merged code: `node tools/regression.js` "Browser: same as baseline", "Headless sim: same as baseline";
+  `npm run check` exit 0 (also before the merge); bug roots current.
+- Line 2 (`tools/bot-release.js` with its M38 settings, holdCount held and fiveOn 1, plus `botFinishAsk` 1 for "after" through an
+  uncommitted copy that reads extra settings from an env var; the probe itself is unchanged). Two runs each, per-shot files identical
+  (1v1 before, after; 5v5 before, after). Finish taps and dunks that came out as jump shots:
+  1v1 24 games: before 124 (all still a tap, about 280 ms early); after 55 decisions, of which 39 became full jump-shot holds at the
+  re-ask and 16 are still a tap. 5v5 seeds 1-5: before 28 (all taps); after 10, all turned into full holds, 0 taps.
+  The 16 left (each replayed with `--replay SEED --set holdCount=held --set fiveOn=1 --set botFinishAsk=1`): 14 have contact with the
+  defender during the tap (`src/contact.js` 112, CONTACT/FOUL lines inside the tap; e.g. seed 4 16.29 s, a blocking foul, the handler
+  pushed back, closing -0.29 m/s); 1 (seed 4 121.6 s) a dribble move braking (`src/movereal.js` 91, "braking from 5.02 m/s"). Each
+  drops the approach in the press step itself, after the bot's input for that step, so `finishFor`'s closing test (`src/finishing.js`
+  49, `a.closing >= P.layupMinClosing`) fails at the press though it passed the step before; the bot cannot see it, as a person could
+  not. 1 (seed 18 727.6 s) not traced. In 2 of the 14 the press came before the flick window (58 and 67 ms after the tilt), also in a
+  contact step.
+- Line 3, wide-open (6 ft +) bot jump shots, early / green / late, made: 1v1 before 248 shots, 21 / 61 / 19%, 69%; after 202, 11 / 68 /
+  21%, 79%. 5v5 before 97, 20 / 63 / 18%, 33%; after 75, 13 / 64 / 23%, 25% (but see the stall below: not a fair comparison).
+- 5v5 caveat: with the switch on, 3 of the 5 probe games (seeds 1, 4, 5) end in the known "loose ball nobody takes" stall
+  (`docs/headless-sim.md` M35 note: every chaser lets it go, `src/intercept.js` 124): a rebound at rest on the floor from 122 s, 246 s,
+  377 s to the horn (checked in the game state: ball free, still, shot clock frozen). The same stall appears with the switch off on
+  other seeds (seeds 6-10: off 7, 8, 9 short; on 7, 8 short), so it is the game path changing, not this change. Not fixed here.
+- Line 4 (`node tools/pace-check.js --sizes 2,5 --seeds 1-5`, the pace-check of 355edc3's parent, /test/ settings keepAfterMake,
+  holdCount held, ownCapsule; "after" with botFinishAsk 1; all 20 games reach the horn): short-mid share of attempts and FG%:
+  2v2 before 1.3% (8), 75.0%; after 1.8% (11), 72.7%. 5v5 before 2.2% (12), 66.7%; after 2.1% (11), 72.7%. NBA (real.js) 9.1%, 44.3%.
+  Every short-mid group is under 30 attempts: no conclusion. Rim share 2v2 1.7 -> 3.0%, 5v5 2.2 -> 2.5%; dunks 509 -> 472 (2v2),
+  395 -> 387 (5v5).
+- Not done: seed 18 case; the measurements predate the M43 merge (ownSpeed off by default, so the probe settings are unchanged; /test/
+  now also has ownSpeed on, not measured with this switch).
+- Expected in CJ's game (for the Mediator to confirm): at /test/ a bot that grabs a rebound in the air no longer throws the ball up at
+  once; it lands and goes back up, or shoots a full jump shot.
+Verdict (Mediator, 17 Dec 2026, 17:20): **Done.** Size 20 minutes; actual 55 (15:53 to 16:48; a merge with M43 in between).
+1. Done. Regression "same as baseline" on the merged code (Agent; the Mediator's run on 355edc3 the same day covers the other switches).
+2. Done. Taps that came out as jump shots: 1v1 124 to 16, 5v5 28 to 0. Each of the 16 explained: 14 contact during the tap, 1 a braking
+   dribble move, and the one the Agent left (seed 18, 727.6 s) traced by the Mediator's replay: the layup is decided at 727.37, the
+   defender's poke reaches in at 727.42 ("Poke dodged"), the press at 727.48 is a jump shot: the defender acting inside the tap, the same
+   kind as the 14. A person pressing in that step would get the same.
+3. Done. Wide-open 1v1: early 21 to 11%, made 69 to 79%. 5v5 not comparable (the loose-ball stall in 3 of 5 games).
+4. Done. Short-mid groups under 30 attempts: listed, no conclusion.
+5. Done.
+Expected in CJ's game: at /test/, a bot that grabs a rebound in the air no longer throws it up at once; it lands and goes back up, or
+shoots a full jump shot. Fewer ugly misses at the rim.
 Outside review (after two misses): -
 CJ's game: -

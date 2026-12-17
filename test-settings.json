@@ -1,0 +1,14 @@
+{
+  "note": "The settings the /test/ build changes from main's defaults (M46). The deploy (.github/workflows/pages.yml) writes these values as the defaults of the /test/ copy (node tools/test-settings.js apply), and every measurement tool starts from them (--build main for main's defaults, --fouls on for a sanity run with fouls). One plain value per setting: a number, a string or true/false. Each key is a default line in src/tuning.js or src/anim.js.",
+  "settings": {
+    "animGait": "planted",
+    "ownCapsule": 1,
+    "touchControls": "auto",
+    "holdCount": "held",
+    "fiveOn": 1,
+    "keepAfterMake": 1,
+    "botFinishAsk": 1,
+    "ownSpeed": 1,
+    "foulsOn": false
+  }
+}
