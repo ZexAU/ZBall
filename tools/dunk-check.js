@@ -20,8 +20,9 @@ const { createContext } = require('../sim/context');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SIZES = arg('--sizes', '2,5').split(',').map(Number), [S0, S1] = arg('--seeds', '1-5').split('-').map(Number), OUT = arg('--out', null);
 
+const SET = Object.fromEntries((arg('--set', '') || '').split(',').filter(Boolean).map(kv => { const [k, v] = kv.split('='); return [k, isNaN(Number(v)) ? v : Number(v)]; }));   // --set key=value,...: tuning values for every game (M43: ownSpeed=1)
 const GAME = size => `(() => {
-  Object.assign(P, { keepAfterMake: 1, holdCount: 'held', ownCapsule: 1 });
+  Object.assign(P, { keepAfterMake: 1, holdCount: 'held', ownCapsule: 1 }, ${JSON.stringify(SET)});
   ${size === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
   __reseed();
   const D = window.__demo, pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } };
@@ -54,8 +55,29 @@ const GAME = size => `(() => {
     else if (cur && /^Gather (broken|stopped)/.test(msg)) cur = null;
   };
   const logs = () => window.__log.lines();
+  // M43: transition plays. A possession that starts more than 14 m from the rim it attacks: for its first 3 s each defender's mode (stance
+  // or running upright) and heading (toward their own rim, away, across, still), sampled every 3 steps; then whether a defender reached
+  // the paint before or with the ball (until the ball gets there, the possession ends, or 10 s).
+  const trans = []; let tr = null, nPoss = STATS.poss.length;
+  const inPaint = (x, z, H) => Math.abs(x - H.x) < 4.2 && Math.abs(z - H.z) < 2.45;
+  const modeOf = p => p === CTX.dfn ? (def.stance === 'open' ? 'run' : 'stance') : (p.h && p.h.crouch > 0 ? 'stance' : 'run');
+  const posOf = p => { if (p === CTX.dfn) { const t = defBody.translation(); return { x: t.x, z: t.z, vx: def.vx, vz: def.vz }; } return { x: p.h.x, z: p.h.z, vx: p.h.vx, vz: p.h.vz }; };
+  const sampleTrans = () => {
+    if (STATS.poss.length !== nPoss) { nPoss = STATS.poss.length; if (tr) { trans.push(tr); tr = null; }
+      const H = attacks(roles.pl), b = ballBody.translation();
+      if (rules.phase === 'live' && Math.hypot(b.x - H.x, b.z - H.z) > 14) tr = { t0: simTime, how: (STATS.poss[STATS.poss.length - 1] || {}).how || '', team: roles.pl, modes: {}, heads: {}, tBall: null, tDef: null, H: { x: H.x, z: H.z } }; }
+    if (!tr) return;
+    const H = tr.H, b = ballBody.translation(), dt = simTime - tr.t0;
+    if (roles.pl !== tr.team || dt > 10) { trans.push(tr); tr = null; return; }
+    const defs = players.filter(p => playerOn(p) && p.team !== tr.team && (p === CTX.dfn || p.h));
+    if (dt <= 3) for (const p of defs) { const q = posOf(p), m = modeOf(p), v = Math.hypot(q.vx, q.vz), rx = H.x - q.x, rz = H.z - q.z, rl = Math.hypot(rx, rz) || 1, c = v > 0.5 ? (q.vx * rx + q.vz * rz) / (v * rl) : null;
+      const hd = c === null ? 'still' : c > 0.5 ? 'toward rim' : c < -0.5 ? 'away' : 'across';
+      tr.modes[m] = (tr.modes[m] || 0) + 1; tr.heads[hd] = (tr.heads[hd] || 0) + 1; }
+    if (tr.tDef === null && defs.some(p => { const q = posOf(p); return inPaint(q.x, q.z, H); })) tr.tDef = dt;
+    if (tr.tBall === null && inPaint(b.x, b.z, H)) { tr.tBall = dt; trans.push(tr); tr = null; }
+  };
   while (rules.phase !== 'over' && simTime < 2400) {
-    D.play(cur ? 3 : 12, pad);
+    D.play(3, pad); sampleTrans();
     if (cur) {
       // did a defender jump or reach while the dunk was on (gather to the roll, and the slam)
       if (!def.grounded || def.jumpAt >= 0) cur.tried[CTX.dfn.id] = cur.tried[CTX.dfn.id] || { jump: r3(simTime) };
@@ -69,7 +91,8 @@ const GAME = size => `(() => {
       }
     }
   }
-  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks });
+  if (tr) trans.push(tr);
+  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans });
 })()`;
 
 const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.reach), tried = Object.keys(d.tried).length > 0;
@@ -121,6 +144,14 @@ const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.
     const C = D.filter(d => groupOf(d) === 'c'), triedBy = {};
     for (const d of C) for (const [id, w] of Object.entries(d.tried)) { const k = (w.jump !== undefined ? 'jump' : 'reach ' + w.kind); triedBy[k] = (triedBy[k] || 0) + 1; }
     L.push('', 'Group (c), what they tried: ' + JSON.stringify(triedBy) + '.');
+    // M43: transition plays
+    const T = games.filter(g => g.size === size).flatMap(g => g.trans || []);
+    if (T.length) {
+      const sum = k => { const o = {}; for (const t of T) for (const [a, n] of Object.entries(t[k])) o[a] = (o[a] || 0) + n; const tot = Object.values(o).reduce((x, y) => x + y, 0) || 1; return Object.entries(o).sort((x, y) => y[1] - x[1]).map(([a, n]) => a + ' ' + (100 * n / tot).toFixed(1) + '%').join(', '); };
+      const reached = T.filter(t => t.tBall !== null), first = reached.filter(t => t.tDef !== null && t.tDef <= t.tBall + 1e-6);
+      L.push('', 'Transition plays (a possession starting over 14 m from its rim): ' + T.length + ', dunks per game ' + (D.length / games.filter(g => g.size === size).length).toFixed(1) + '.',
+        'Defenders in the first 3 s (samples): mode ' + sum('modes') + '; heading ' + sum('heads') + '.',
+        'The ball reached the paint in ' + reached.length + '; a defender was in the paint before or with it in ' + first.length + ' (' + (100 * first.length / (reached.length || 1)).toFixed(1) + '%).'); }
   }
   const text = L.join('\n');
   console.log(text);

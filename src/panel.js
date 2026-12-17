@@ -317,6 +317,9 @@ add(fM, 'passAssist', 0, 180, 1, 'Pass assist (°)', 'Your passes within this an
 const fDef = gui.addFolder('Defender');
 fDef.add(P, 'defOn').name('Defender on').onChange(v => defSetOn(v)).onFinishChange(() => save()).domElement.title = 'Turn the defender on or off. Turning it on puts it straight on its guard spot.';
 add(fDef, 'defGuard', 0.65, 4, 0.05, 'Guard distance (m)', 'How far in front of the ball handler the defender stands, on the line to the basket they attack. Centre to centre.');
+add(fDef, 'ownSpeed', 0, 1, 1, 'Own speeds (0/1)', 'M43: 1 = every player moves at their own build\'s speed: upright their sprint, in the stance the slide and backpedal shares of it, with the ball the dribble share; defender bots may stand up and run back. 0 = the fixed caps (Top speed below).');
+add(fDef, 'ownDribbleShare', 0.5, 1, 0.01, 'Speed with the ball (own speeds)', 'With Own speeds on: top speed with the ball as a share of without (sourced: 0.88).');
+add(fDef, 'botRunBack', 0, 4, 0.05, 'Bots: run back weight', 'With Own speeds on: how much a defender bot values running back to the paint when the ball is ahead of it (guarding is worth 1). 0 = never.');
 add(fDef, 'defSpeed', 0, 10, 0.1, 'Top speed (m/s)', 'Defender top speed. Yours is ' + DEFAULTS.jogSpeed + ' jogging and ' + DEFAULTS.sprintSpeed + ' sprinting by default.');
 add(fDef, 'defAccel', 1, 150, 1, 'Acceleration', 'How fast the defender speeds up and stops (m/s²).');
 add(fDef, 'defSag', 0, 2.5, 0.05, 'Cushion against drives (m)', 'Extra room the defender gives for each 4 m/s you drive at the basket, so a sprint drive does not go straight past. 0 = stands on the guard spot.');

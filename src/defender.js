@@ -180,7 +180,8 @@ function stepDefender(dt) {
     if (frame) { if (!sq) { def.stance = 'square'; log('DEFEND', 'L2 stance: squared up to the handler'); } }   // in the stance the hips never open: it slides and backpedals
     else if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
-    const cap = P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
+    const cap = P.ownSpeed > 0 ? ownTop(CTX.dfn) * (def.stance === 'open' ? 1 : stanceMult(a, defSlideShare(), P.defBack))   // M43 (ownSpeed): own top speed upright; crouched, a slide's or backpedal's share of it, forward included
+      : P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
     def.cap = cap;                                      // for the bug log (src/buglog.js)
     let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * (moveReal() ? P.realDecel * (1 + realQ(realRateDef())) : P.defAccel) * d)) : 0;   // arriving: no faster than it can stop (Realistic: a body's braking)
     const sp0 = Math.hypot(def.vx, def.vz);

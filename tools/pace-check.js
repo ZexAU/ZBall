@@ -14,8 +14,9 @@ const REAL = require('../docs/research/gamemodes/paperleague/real.js');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SIZES = arg('--sizes', '2,5').split(',').map(Number), [S0, S1] = arg('--seeds', '1-5').split('-').map(Number), OUT = arg('--out', null);
 
+const SET = Object.fromEntries((arg('--set', '') || '').split(',').filter(Boolean).map(kv => { const [k, v] = kv.split('='); return [k, isNaN(Number(v)) ? v : Number(v)]; }));   // --set key=value,...: tuning values for every game (M43: ownSpeed=1)
 const GAME = size => `(() => {
-  Object.assign(P, { keepAfterMake: 1, holdCount: 'held', ownCapsule: 1 });
+  Object.assign(P, { keepAfterMake: 1, holdCount: 'held', ownCapsule: 1 }, ${JSON.stringify(SET)});
   ${size === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
   __reseed();
   STATS.keepAll = true;

@@ -137,10 +137,10 @@ function icBodies(role) {
   const g = P.gravity, hop = P.jumpSpeed * P.jumpSpeed / (2 * g), standing = 0.5 * P.plHeight + 0.79 * P.plWingspan;
   const p = playerBody.translation(), t = defBody.translation();
   const you = icActor(p.x, p.z, pl.vx, pl.vz, P.sprintSpeed, P.accel, standing + hop * 0.8, 0.65, 0.1);
-  const dfn = icActor(t.x, t.z, def.vx, def.vz, P.defSpeed, P.defAccel, defReach() + P.defVertical * 0.8, P.defSecureReach, 0.1);
+  const dfn = icActor(t.x, t.z, def.vx, def.vz, defTop(), P.defAccel, defReach() + P.defVertical * 0.8, P.defSecureReach, 0.1);
   const two = typeof twoOn === 'function' && twoOn();
-  const help = two && CTX.help ? icActor(CTX.help.h.x, CTX.help.h.z, CTX.help.h.vx, CTX.help.h.vz, P.defSpeed * HELP.speed, P.defAccel, HELP.grabHigh, HELP.grab, 0.1) : null;
-  const mt = two ? icActor(mate.x, mate.z, mate.vx, mate.vz, P.sprintSpeed, P.accel, standing + hop * 0.8, P.mateCatch, 0.1) : null;
+  const help = two && CTX.help ? icActor(CTX.help.h.x, CTX.help.h.z, CTX.help.h.vx, CTX.help.h.vz, ownSpeedOn() ? ownTop(CTX.help) : P.defSpeed * HELP.speed, P.defAccel, HELP.grabHigh, HELP.grab, 0.1) : null;
+  const mt = two ? icActor(mate.x, mate.z, mate.vx, mate.vz, ownSpeedOn() ? ownTop(CTX.off) : P.sprintSpeed, P.accel, standing + hop * 0.8, P.mateCatch, 0.1) : null;
   if (role === 'off') return { me: you, foes: [def.on && !def.ghost ? dfn : null, help].filter(Boolean), mates: [] };
   return { me: dfn, foes: [you, mt].filter(Boolean), mates: [] };
 }

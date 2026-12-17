@@ -59,6 +59,13 @@ function fivePlaceholderStep(dt) {
       const m = p.guard.h, dx = H.x - m.x, dz = H.z - m.z, d = Math.hypot(dx, dz) || 1, off = Math.min(1.2, d * 0.4);
       g = { x: m.x + dx / d * off, z: m.z + dz / d * off };
     }
+    if (ownSpeedOn()) {   // M43: own speed; an attacker runs to their spot upright, a defender guards in their stance or runs back
+      const back = p.team !== atk && runBackScore(p.team, h.x, h.z) > 1;
+      if (back !== !!h.runBack) { h.runBack = back; log('DEFEND', p.name + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
+      ownBodyStep(p, back ? runBackSpot(p.team) : g, dt, back || p.team === atk);
+      helpMove(p, dt);
+      continue;
+    }
     const dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz);
     let tx = 0, tz = 0;
     if (d > 0.15) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }

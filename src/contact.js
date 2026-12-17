@@ -48,7 +48,7 @@ function contactStance(who) {
   }
   if (who === 'def') {
     if (!def.grounded) return P.pushAir;
-    return def.stance === 'open' || Math.hypot(def.vx, def.vz) > 0.8 * Math.max(1, P.defSpeed) ? P.pushJog : 1;
+    return def.stance === 'open' || Math.hypot(def.vx, def.vz) > 0.8 * Math.max(1, defTop()) ? P.pushJog : 1;
   }
   return Math.hypot(mate.vx, mate.vz) > 1 ? P.pushJog : 1;
 }

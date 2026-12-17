@@ -198,5 +198,24 @@
   "title": "NCAA basketball statisticians' manual, Section 1 Field goals, Articles 1 and 4",
   "ref": "https://static.csacsports.com/custompages/SID/Manuals/Basketball.pdf (a conference's copy); Article 4 also quoted at https://forum.officiating.com/559585-post1.html",
   "doi": null
+ },
+ "conte2020": {
+  "type": "lab",
+  "authors": "Conte, Scanlan, Dalbo, Gang, Smith, Bietkis, Matulaitis",
+  "year": 2020,
+  "title": "Dribble Deficit quantifies dribbling speed independently of sprinting speed and differentiates between age categories in pre-adolescent basketball players",
+  "ref": "Biology of Sport 37(3) 261-267, Table 4 (mean +- SD, s): Under-10 (n=32) 20-m linear sprint 3.99 +- 0.29, dominant-hand dribble 4.54 +- 0.62; total (N=81) 4.11 / 4.83",
+  "doi": "10.5114/biolsport.2020.95637",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7433332",
+  "subject": "male basketball players aged 8 to 10 (the nearest sourced value found: the adult studies' tables were not readable)"
+ },
+ "S9": {
+  "type": "lab",
+  "authors": "(national basketball players, change-of-direction testing)",
+  "year": 2025,
+  "title": "Reliability and feasibility of change of direction testing in national basketball players",
+  "ref": "2-2 lateral shuffle (2 m out and back): 1.23 +- 0.05 s faster players, 1.40 +- 0.07 s slower; as cited in docs/research/movement-realism.md [S9]",
+  "url": "https://www.researchgate.net/publication/390669978",
+  "subject": "national-league basketball players"
  }
 }
