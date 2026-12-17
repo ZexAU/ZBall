@@ -357,7 +357,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M63: A jump keeps the player's momentum: nothing in the air brakes the body
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (measure the loss, the air step, one check)        For: the second chat (after M56)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (measure the loss, the air step, one check)        For: the second chat (after M56)
 Why: CJ, 18 Dec 02:23: "small issue to fix, jumping kills player momentum even without shooting." Mediator's read (src/player.js, main
 7503322): in the air the velocity still steers toward the stick's target at `airControl` (0.3) of the ground rate (player.js about line 104,
 `rate *= ... P.airControl`), so a released stick, or a target lower than the take-off speed (a sprint's speed falling to the jog target),
@@ -378,7 +378,44 @@ Reading rule: line 2's 0.05 m/s is the measurement's own resolution, fixed above
 system brakes the body in the air), stop and name it.
 Expected in CJ's game: jumping while running carries you on through the air at the speed you jumped with; letting go of the stick no longer
 stops you mid-air.
-Results (Agent): -
+Results (Agent):
+Time (git): In progress 02:32 (1498afa); code 91b97da at 02:40 (rebased onto main, pushed 02:43); Results 02:44.
+Files: `src/player.js` (115-121 the air rule; 141 `pl.airV0` at take-off), `src/tuning.js` (`airKeep: 1`), `src/panel.js` (Player folder,
+"Keep speed in the air (0/1)"), `tools/jump-momentum.js` (new: the measurement), `src/bugroots.js`, `tools/baseline.txt`, `docs/STATE.md`
+(switch register).
+(a) Where the loss comes from, `node tools/jump-momentum.js --set airKeep=0` (the real page, the viewer's scripted pad: jog = stick 0.6,
+sprint = R2, 1.6 s run, Cross, then 1.2 s with the stick held or let go):
+
+| Ball | Run | Stick in the air | Take-off m/s | Landing, airKeep 0 | Landing, airKeep 1 |
+|---|---|---|---|---|---|
+| no ball | jog | held | 2.70 | 2.70 | 2.70 |
+| no ball | jog | released | 2.70 | **0.00** | **2.70** |
+| no ball | sprint | held | 7.00 | 7.00 | 7.00 |
+| no ball | sprint | released | 7.00 | **0.00** | **7.00** |
+| ball (dribble picked up) | jog | held | 2.38 | 1.20 | 1.20 |
+| ball | jog | released | 2.38 | **0.00** | **1.20** |
+| ball | sprint | held | 6.16 | 2.50 | 2.50 |
+| ball | sprint | released | 6.16 | **0.00** | **2.50** |
+
+Two sources, not one:
+1. **The air step** (`src/player.js` 104, `rate *= ... P.airControl`): the velocity steers toward the stick's target in the air, so a
+   released stick (target 0) brakes the body to a stop before it lands, from any speed. This is what M63 changes.
+2. **The drift cap on a jump with the ball** (`capShotDrift`, `src/shooting.js` 65, called at take-off, `src/player.js` 140, and every
+   air step while `pl.capJump`): jumping while holding or dribbling the ball caps the speed to the jump shot's drift (`driftToward`
+   2.5, `driftAway` 1.2, `driftSide` m/s) in case the jump becomes a shot. With the ball a sprint jump lands at 2.50 m/s whatever the
+   stick does. **Not changed (stop condition: another system); named here.** If CJ's "even without shooting" was with the ball, this is
+   most of it. Proposed follow-up: whether a jump with the ball keeps its run until a shot is actually started.
+(b) Built: with `airKeep` on, in the air (not shooting, finishing, gripping the rim or on an assisted rebound jump) the horizontal speed
+never falls below `pl.airV0`, the speed it left the floor with (after a rebound jump's assist and a jump with the ball's drift cap); the
+stick still bends the line or adds speed at `airControl` (its slider, can be 0); a body contact or a wall can still slow it.
+1. `airKeep` 0: `node tools/regression.js` "same as baseline" against main's baseline (945eb3a, M59's re-record), browser and headless.
+   Then baseline re-recorded with it on (the reason in the commit), bugroots regenerated; `npm run check` exit 0 on the result.
+   (Hitch on the way: main was red for a while after M59, which re-recorded it in 945eb3a while I worked; nothing of mine.)
+2. With the stick released, landing minus take-off: 0.00 in all four no-ball cases and in the ball cases (against the capped speed);
+   with the stick held, never below take-off. MET for the air step. The ball cases still lose speed at take-off (source 2).
+Not done: no check added to `npm run check` (one run of the tool, lean). Rebound jumps, shots and finishes not measured (unchanged code paths).
+Expected (Agent's reading, the Mediator's to confirm): without the ball, a jump carries you on at the speed you left the floor with, stick
+or no stick. With the ball, a jump still slows you to the jump shot's drift (about 2.5 m/s toward the basket) the moment you leave the floor.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
