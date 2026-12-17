@@ -269,6 +269,7 @@ add(fFin, 'dunkSlamTime', 0, 0.3, 0.01, 'Shortest slam (s)', 'The slam takes the
 add(fFin, 'dunkRimFlex', 0, 4, 0.1, 'Rim shake', 'How hard a made dunk shakes the rim.');
 add(fFin, 'dunkAfterCarry', 0, 1, 0.05, 'Carry after the dunk', 'Share of your speed toward the rim kept once your hand reaches the rim. 1 flies on under the basket, lower comes down in front of it.');
 add(fFin, 'dunkHang', 0, 1, 0.05, 'Hand on the rim (s)', 'How long your hand stays on the rim after a dunk.');
+add(fFin, 'dunkPhysics', 0, 1, 1, 'Dunk by physics (0/1)', 'M50. On: no make roll for a dunk. The ball stays on your hand, which reaches only as far as your arm from where your body really is, and leaves where the hand is with its speed: the rim decides. Off: rolled at the top, as before.');
 add(fFin, 'airDunk', 0, 1, 1, 'Dunk from the air (0/1)', 'On: already in the air with the ball (a jump, an offensive rebound, a catch up high), R2 and the shot stick dunk it if this flight can get the ball over the rim before you land. Off: a jump shot, as before.');
 add(fFin, 'airDunkHandSpeed', 2, 10, 0.5, 'Air dunk hand speed (m/s)', 'How fast, on average, the hand carries the ball up over the rim in an air dunk: the dunk needs that long before you land.');
 add(fFin, 'layupOpen', 0.5, 0.99, 0.01, 'Open layup chance', 'Make chance of an open layup by a competent finisher (your close rating).');

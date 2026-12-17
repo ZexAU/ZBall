@@ -32,8 +32,10 @@ function botBodyCanDunk() {
 // M44 (botFinishAsk on): the game's own finish check (src/finishing.js finishFor) for a press now, with R2 held or not: what the shot
 // stick would give a person standing where the bot is. A bot taps for a layup or dunk only when this says it will get one.
 function botFinishFor(sprint) {
-  const was = frameInput.sprint; frameInput.sprint = !!sprint;
-  try { return finishFor(); } finally { frameInput.sprint = was; }
+  // M50: a copy, not a write into frameInput: the pad object can be the frozen BOT_NEUTRAL (returned while ctl.pending or a dead ball), and
+  // writing into it threw (found with dunkPhysics on, 2v2 seed 5); the values finishFor reads are the same as before.
+  const fi = frameInput; frameInput = Object.assign({}, fi, { sprint: !!sprint });
+  try { return finishFor(); } finally { frameInput = fi; }
 }
 const BOT_STYLES = {
   balanced: { shoot: 1, drive: 1, three: 1, attack: 1, patience: 1 },

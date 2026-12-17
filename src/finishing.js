@@ -320,6 +320,7 @@ function finishInReach(pd, q, s) {
 }
 function stepFinish() {
   const pd = ctl.pending;
+  if (pd.slam && pd.slam.phys) { stepDunkPhysSlam(pd); return; }   // M50: the hand pushes the ball as far as the arm goes (dunkPhysics)
   if (pd.slam) {                                    // the last push: the hand takes the ball from over the rim to where it is let go
     // ease-in: the ball starts from wherever your hand topped out and speeds up into the rim, arriving at the release speed
     const u = Math.min(1, (simTime - pd.slam.t0) / pd.slam.dur), k = pd.move ? moveAt(pd.move, 'ws', u) : u * u, a = pd.slam.a, o = pd.out.from;
@@ -336,6 +337,7 @@ function stepFinish() {
 
 // At the top: read the contest, roll the make, and build the release that delivers it.
 function decideFinish(pd, at) {
+  if (pd.finish === 'dunk' && P.dunkPhysics) return decideDunkPhys(pd, at);   // M50: no roll for a dunk; the hand and the rim decide
   const f = pd.plan, H = f.H, r = P.ballRadius, dunk = pd.finish === 'dunk';
   const from = { x: at.x, y: at.y, z: at.z };
   defContest(from, f.takeoff);                      // the contest at the rim, measured along your line in from the take-off (logged by defender.js)
@@ -372,6 +374,53 @@ function decideFinish(pd, at) {
     pd.slam = { a: from, t0: simTime, dur };
     log('FINISH', 'Slam: hand ' + from.y.toFixed(2) + ' m high takes the ball ' + dist.toFixed(2) + ' m down to the rim in ' + (dur * 1000).toFixed(0) + ' ms');
   } else launchFinish(pd);
+}
+
+/* M50 (P.dunkPhysics): A DUNK GOES IN ONLY IF THE REAL HAND GETS THE BALL THERE. No make roll and no placed release point. At the top
+   (where today's dunk rolls) the hand, which has carried the ball up on the arm's own length the whole way (finishBallPos, finishInReach),
+   starts the slam from where it really is: it pushes toward the release point over the rim's centre (the same point a made dunk is let go
+   from today, H.y + 0.03) along the move's slam curve, every step held inside the arm's reach from the shoulder where the body really is
+   (finishInReach: a stopped or pushed body takes its hand with it). At the end of the slam the ball leaves the hand where the hand is, with
+   the hand's own velocity over the last step (the slam's push down included), and the ball, rim, board and net physics decide whether it
+   goes in; it counts as any ball through the hoop counts (src/scoring.js). The contest is still read (defContest: logged and recorded) but
+   decides nothing here; no block check (as today for dunks: def.blockDone). Layups, jump shots, the bot's choice and the R2 body test as today. */
+function decideDunkPhys(pd, at) {
+  const f = pd.plan, H = f.H;
+  const from = { x: at.x, y: at.y, z: at.z };
+  defContest(from, f.takeoff);                      // the contest at the rim: read and logged as today, it no longer rolls anything
+  const to = { x: H.x, y: H.y + 0.03, z: H.z };
+  const off = Math.hypot(from.x - H.x, from.z - H.z), dist = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+  const dur = Math.max(P.dunkSlamTime, 2 * dist / Math.max(0.5, P.dunkSlamSpeed));
+  pd.out = { made: null, phys: true, contest: shotContest, from, how: 'the hand pushes it from where it is' };
+  log('FINISH', 'Dunk release (no roll, the rim decides): hand has the ball ' + off.toFixed(2) + ' m from the rim centre, ' + (from.y - H.y >= 0 ? '+' : '') + (from.y - H.y).toFixed(2) + ' m against the rim, contest ' + shotContest.toFixed(2) + (pl.grounded ? ', already back on the floor' : ''));
+  { const tall = finishStandoff(playerBody.translation().y - PLFEET, H) > P.dunkStandoff + 1e-6;   // as today: the hand on the rim checks your flight
+    const k = tall ? 0 : P.dunkAfterCarry; pl.vx *= k; pl.vz *= k; }
+  pd.slam = { a: from, to, t0: simTime, dur, phys: true, last: { x: from.x, y: from.y, z: from.z } };
+  log('FINISH', 'Slam: hand ' + from.y.toFixed(2) + ' m high pushes the ball toward the rim centre (' + dist.toFixed(2) + ' m) in ' + (dur * 1000).toFixed(0) + ' ms, as far as the arm reaches');
+}
+function stepDunkPhysSlam(pd) {
+  const sl = pd.slam, u = Math.min(1, (simTime - sl.t0) / sl.dur), k = pd.move ? moveAt(pd.move, 'ws', u) : u * u, a = sl.a, o = sl.to;
+  const q = finishInReach(pd, { x: a.x + (o.x - a.x) * k, y: a.y + (o.y - a.y) * k, z: a.z + (o.z - a.z) * k }, 1);   // the arm's reach from where the body is now
+  const dt = 1 / P.hz, v = { x: (q.x - sl.last.x) / dt, y: (q.y - sl.last.y) / dt, z: (q.z - sl.last.z) / dt };
+  { const H = pd.plan.H; if (sl.last.y >= H.y && q.y < H.y && Math.hypot(q.x - H.x, q.z - H.z) < H.R - H.tube) sl.crossed = true; }   // the hand took it down through the ring
+  sl.last = { x: q.x, y: q.y, z: q.z }; sl.v = v;
+  ballBody.setTranslation({ x: q.x, y: q.y, z: q.z }, true);
+  ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  if (u >= 1) launchDunkPhys(pd, q, v);
+}
+function launchDunkPhys(pd, at, v) {
+  const f = pd.plan, H = f.H, r = P.ballRadius;
+  ctl.pending = null;
+  ballBody.setTranslation(at, true); ballBody.setGravityScale(1, true); ballBody.setLinvel(v, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  setState('free', 'shot');
+  ctl.cooldown = P.pickupCooldown;
+  const handAt = { x: at.x + f.ux * -0.08, y: at.y + r * 0.8, z: at.z + f.uz * -0.08 };
+  ctl.lastRelease = { kind: 'shot', finish: 'dunk', x: at.x, z: at.z, t: simTime, v, hand: handAt, aimD: 0, aimY: H.y, apex: false, crossed: false };
+  Object.assign(ballState, { peak: null, bounces: 0, rising: false });
+  startShotTrack(at, { h: H }, 'shot'); if (track) track.dist = f.d;
+  if (track && pd.slam && pd.slam.crossed) track.prevY = H.y;   // it went down through the ring in the hand: the scorer counts the crossing (src/scoring.js) if it is still inside, going down
+  def.releaseT = simTime; def.blockDone = true; def.sinceRel = 0; def.blockStep = -1;
+  log('FINISH', 'Dunk let go ' + Math.hypot(at.x - H.x, at.z - H.z).toFixed(2) + ' m from the rim centre, ' + (at.y - H.y >= 0 ? '+' : '') + (at.y - H.y).toFixed(2) + ' m against the rim, at ' + Math.hypot(v.x, v.y, v.z).toFixed(1) + ' m/s (' + v.y.toFixed(1) + ' down/up)');
 }
 
 function launchFinish(pd) {

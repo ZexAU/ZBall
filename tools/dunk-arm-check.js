@@ -79,11 +79,13 @@ const GAME = (size) => `(() => {
   const orig = bugLogTap;
   bugLogTap = (tag, msg) => {
     orig(tag, msg);
+    { const d = cur || dunks[dunks.length - 1]; if (d && d.phys && !d.result && (tag === 'MAKE' || tag === 'MISS')) d.result = tag; }
     if (cur && tag === 'PLAYER' && /^Blocked by wall/.test(msg)) (cur.blocked = cur.blocked || []).push(r3(simTime));
     if (cur && tag === 'CONTACT') (cur.contactLog = cur.contactLog || []).push(r3(simTime) + ' ' + msg);
     if (tag !== 'FINISH') return;
     if (/^Gather for a dunk/.test(msg)) cur = { t0: r3(simTime), att: CTX.att ? CTX.att.id : '', frames: [], result: null, contactAfter: false, plan: null };
     else if (cur && /^Dunk chance/.test(msg)) { const k = msg.match(/(MAKE|MISS|STUFF\\w*|BLOCK\\w*)/); cur.result = k ? k[1] : '?'; }
+    else if (cur && /^Dunk release/.test(msg)) cur.phys = true;   // M50: the rim decides (the result is the MAKE or MISS line)
     else if (cur && /^Gather (broken|stopped)/.test(msg)) cur = null;
   };
   const youPair = () => { for (const kk in contact.pairs) { const c = contact.pairs[kk]; if (c.on && (c.a === 'you' || c.b === 'you')) return kk; } return null; };
