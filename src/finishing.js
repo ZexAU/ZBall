@@ -33,6 +33,7 @@ const easeIO = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t
 
 // Which finish the shot stick asks for right now: 'dunk', 'layup' or null (a jump shot as before).
 function finishFor() {
+  if (P.airDunk > 0 && P.finishOn && !pl.grounded && frameInput.sprint) return airDunkPlan() ? 'dunk' : null;   // M45: in the air, R2: a dunk if this flight can get the ball over the rim (airDunkPlan)
   if (!P.finishOn || !pl.grounded || ctl.pending || (ctl.state !== 'held' && ctl.state !== 'dribble')) return null;
   const a = approach(), p = playerBody.translation(), H = goalFor(p.x);
   if (H.s * p.x > H.s * H.x + 0.3) return null;                    // behind the rim: no finish from under the board
@@ -149,8 +150,57 @@ function finishPlan(kind) {
     apex: { x: p.x + ux * carry * tUp, y: p.y + vert, z: p.z + uz * carry * tUp, feet: feet + vert } };
 }
 
+/* AIR DUNK (M45, airDunk; CJ 17 Dec: "if the player is already in the air within range while holding R2, right stick initiates a
+   dunk"). In the air (after a jump, an offensive rebound or a catch up high) with the ball in the hands and R2 held, the shot stick
+   dunks when this flight, as it is now (no new jump, no push: the body keeps the speed it has), brings the palm over the rim before
+   the feet are back down. The same body numbers as the take-off window: the palm over the rim from where the body is
+   (finishHandOverRim, the arm envelope of src/reach.js), the chest no nearer the rim than finishStandoff, need dunkClear over the rim.
+   The hand also needs the time to carry the ball from the hold up over the rim at airDunkHandSpeed. Of the moments that work it takes
+   the first at or after the top of the flight (a dunk at the peak or on the way down, as the window does), else the last one before it.
+   Otherwise null, and the press does what it did (a jump shot). Pure read of the state. */
+function airDunkPlan() {
+  if (ctl.pending || ctl.state !== 'held') return null;
+  const p = playerBody.translation(), H = goalFor(p.x);
+  if (H.s * p.x > H.s * H.x + 0.3) return null;                    // behind the rim
+  const g = P.gravity, gf = g * P.fallMultiplier, vy = pl.vy, need = H.y + P.dunkClear, dt = 1 / P.hz, feet0 = p.y - PLFEET;
+  { const h = plAnchor('hold', p, pl.yaw); if (h.y < H.y + P.ballRadius && Math.hypot(h.x - H.x, h.z - H.z) < H.R + H.tube + P.ballRadius) return null; }   // already under the ring
+  const tTop = Math.max(0, vy / g), rise = t => vy > 0 ? (t <= tTop ? vy * t - 0.5 * g * t * t : vy * vy / (2 * g) - 0.5 * gf * (t - tTop) ** 2) : vy * t - 0.5 * gf * t * t;
+  const h0 = plAnchor('hold', p, pl.yaw), r = P.ballRadius, ring = H.R + H.tube + r;
+  let before = null;
+  for (let t = dt; t < 3; t += dt) {
+    const feet = feet0 + rise(t); if (feet <= 0) break;            // back on the floor: too late
+    const x = p.x + pl.vx * t, z = p.z + pl.vz * t, d = Math.hypot(H.x - x, H.z - z);
+    if (H.s * x > H.s * H.x + 0.3) break;                          // the flight takes it under and past the rim
+    // the ball in the hands under the ring (inside it, below the rim) cannot go up over the rim: it would come up through it
+    const hb = { x: h0.x + pl.vx * t, y: h0.y + rise(t), z: h0.z + pl.vz * t };
+    if (hb.y < H.y + r && Math.hypot(hb.x - H.x, hb.z - H.z) < ring) break;
+    if (d < finishStandoff(feet, H)) continue;                     // the chest into the rim
+    const hand = finishHandOverRim(feet, d); if (hand < need) continue;
+    const T = { x: H.x, y: Math.max(hand - 0.1, H.y + 0.04), z: H.z }, carry = Math.hypot(T.x - (h0.x + pl.vx * t), T.y - (h0.y + rise(t)), T.z - (h0.z + pl.vz * t));
+    if (t < carry / Math.max(0.5, P.airDunkHandSpeed)) continue;   // the hand cannot get the ball up there by then
+    const c = { t, feet, d, hand, x, z, T, tTop, vy };
+    if (t + 1e-9 >= tTop) return c;
+    before = c;
+  }
+  return before;
+}
+function beginAirDunk(a) {
+  const p = playerBody.translation(), H = goalFor(p.x), g = P.gravity, d = Math.hypot(H.x - p.x, H.z - p.z), ux = (H.x - p.x) / (d || 1), uz = (H.z - p.z) / (d || 1);
+  const f = finishPlan('dunk'), vert = Math.max(0, a.vy) ** 2 / (2 * g);
+  Object.assign(f, { air: true, takeoff: { x: p.x, z: p.z }, d, ux, uz, vert, vy: a.vy, tUp: a.tTop, tA: a.t, carry: pl.vx * ux + pl.vz * uz, window: null, edge: 'air',
+    handPeak: a.hand, gapH: 0, short: Math.min(0, (H.y + P.dunkClear) - a.hand),
+    apex: { x: p.x + pl.vx * a.tTop, y: p.y + vert, z: p.z + pl.vz * a.tTop, feet: p.y - PLFEET + vert } });
+  pl.yaw = Math.atan2(ux, uz); pl.gathered = true; pl.capJump = false; pl.facingLock = true;
+  ctl.pending = { kind: 'shot', finish: 'dunk', shotType: pickShotType({ finish: 'dunk' }), t: 0, start: simTime, held: false, gather: 'gathered', plan: f, T: a.T };
+  { const b0 = ballBody.translation(), h0 = plAnchor('hold', p, pl.yaw); ctl.pending.lag = { x: b0.x - h0.x, y: b0.y - h0.y, z: b0.z - h0.z }; }
+  ctl.pending.move = dunkMove(f, H);
+  ballBody.setGravityScale(0, true);
+  log('FINISH', 'Dunk in the air (R2 held): ' + d.toFixed(2) + ' m from the rim, feet ' + (p.y - PLFEET).toFixed(2) + ' m up, ' + (a.vy >= 0 ? 'rising ' : 'falling ') + Math.abs(a.vy).toFixed(2) + ' m/s; the palm gets ' + Math.round((a.hand - H.y) * 100) + ' cm over the rim in ' + (a.t * 1000).toFixed(0) + ' ms, ' + a.d.toFixed(2) + ' m out, feet ' + a.feet.toFixed(2) + ' m up');
+}
+
 // The shot stick near the rim: the gather starts now, the take-off follows when it ends (stepFinishGather).
 function requestFinish(kind) {
+  if (P.airDunk > 0 && !pl.grounded && kind === 'dunk') { const a = airDunkPlan(); if (a) return beginAirDunk(a); }   // M45: from the flight it is in
   if (!(P.finGather > 0)) return beginFinish(kind);
   const p = playerBody.translation(), a = approach(), H = goalFor(p.x), stand = kind === 'dunk' ? P.dunkStandoff : P.layupStandoff;
   let dur = finishGatherDur(a.speed);
@@ -237,7 +287,8 @@ function finishTimeline(pd) {
       const u = Math.min(1, (t - top) / Math.max(1e-3, release - top)), k = moveAt(mv, 'ws', u), a = pd.T;
       return { x: a.x + (H.x - a.x) * k, y: a.y + (H.y + 0.03 - a.y) * k, z: a.z + (H.z - a.z) * k };
     }
-    const tU = f.tUp || f.vy / P.gravity, rise = t <= tU ? f.vy * t - 0.5 * P.gravity * t * t : f.vert - 0.5 * P.gravity * P.fallMultiplier * (t - tU) ** 2;   // the body falls faster than it rises (player.js)
+    const tU = f.tUp || f.vy / P.gravity, rise = f.air && f.vy <= 0 ? f.vy * t - 0.5 * P.gravity * P.fallMultiplier * t * t   // an air dunk started on the way down (M45)
+      : t <= tU ? f.vy * t - 0.5 * P.gravity * t * t : f.vert - 0.5 * P.gravity * P.fallMultiplier * (t - tU) ** 2;   // the body falls faster than it rises (player.js)
     const hold = { x: f.takeoff.x + f.ux * f.carry * t, y: f.apex.y - f.vert + rise + P.ballRadius * 0.5, z: f.takeoff.z + f.uz * f.carry * t };
     const wy = moveAt(mv, 'wy', s), wh = moveAt(mv, 'wh', s), T = pd.T;
     return { x: hold.x + (T.x - hold.x) * wh, y: hold.y + (T.y - hold.y) * wy, z: hold.z + (T.z - hold.z) * wh };
