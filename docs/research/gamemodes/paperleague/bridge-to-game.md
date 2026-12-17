@@ -178,3 +178,10 @@ strategy concerns". Tonight's run is observation only. This room's notes, for CJ
   against (`../training-diversity.md`, league training).
 - **Fouls:** a real cost to driving is one of the cheapest counters (the NBA's free-throw rate is 0.243 per attempt); with
   fouls off, nothing charges a driver for contact. CJ's call, as the list says.
+
+CJ on fouls (18 Dec, 02:58): "the problem is fouls are broken. you foul constantly because our bodies aren't properly made,
+so a random arm glitch causes a foul when nothing really happened". So fouls stay off until bodies are right. Two notes:
+fouls can still be **recorded without being called** ("shadow fouls": every contact that would have been a foul, with the
+body parts that touched and whether the arm pose was a valid one), which turns tonight's run into a measurement of the
+glitch rather than a game spoiled by it; and until fouls are on, **fatigue** is the cost on driving that does not depend
+on limbs being right (M70).
