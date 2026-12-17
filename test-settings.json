@@ -14,6 +14,7 @@
     "botRimFirst": 1,
     "clockOnMakes": 1,
     "dunkPhysics": 1,
-    "liveAfterMake": 1
+    "liveAfterMake": 1,
+    "basketAtCrossing": 1
   }
 }
