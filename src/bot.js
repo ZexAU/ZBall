@@ -243,7 +243,9 @@ class Bot {
       return l < 0.3 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.6 + 0.2)), sprint: l > 2 };
     }
     // LOOK AHEAD (src/intercept.js): chase only a ball it can reach before it is dead and before an opponent can; otherwise get back
-    const look = this.look('off');
+    // M51: the free ball after a make is this team's alone (the team that scored may not take it: rules.afterMake), so no opponent can
+    // get there first; the look-ahead (which counts every body) said "let it go" under the net and the game stalled (2v2 seed 1)
+    const look = rules.on && rules.afterMake && rules.afterMake.team === roles.pl ? { go: true } : this.look('off');
     if (!look.go) {
       const H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x);
       const back = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
