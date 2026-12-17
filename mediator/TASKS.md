@@ -306,7 +306,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M82: The overnight hunt keeps the raw material: every game's stats record, and the full log of a sample of games
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (two options in the hunt, a disk estimate)        For: the main chat, NOW (before M72; before CJ starts the run)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (two options in the hunt, a disk estimate)        For: the main chat, NOW (before M72; before CJ starts the run)
 Why: CJ, 18 Dec 04:08: "please check to make sure our data collection is ready. we want everything that might be useful." Mediator's check
 (main, 04:10): each game's line keeps audit, builds, choices, fatShots, frozen, places, score, stalls, throwIns and warns, but not the game's
 full stats record (`src/stats.js`, the record `tools/stats/store.js` saves) nor its log, so a question the morning summary raises (where were
@@ -320,7 +320,20 @@ Pass lines: 1. `node --check` the changed files; `npm run check` passes. 2. A sh
 written, the dashboard (or `node tools/stats/...`) reads the records, the disk estimate printed.
 Keep it lean. Report at once if it takes more than 10 minutes.
 Expected in CJ's game: nothing changes. Tomorrow any new question about tonight's games can be answered from the saved records and logs.
-Results (Agent): -
+Results (Agent): Commit 5d815b1 (main), tools only: `tools/stall-find.js` (`--stats FILE`: appends the game's `statsRecord` as a
+`{ type: 'game' }` line with tags size, seed, builds; `--log FILE.gz` writes the whole log gzipped), `tools/stall-hunt.js` (every game:
+`stats/hunt-N.jsonl` with a run line first, the stats store's format, and `logs/game-<size>v<size>-<seed>.txt.gz`; the run file says both;
+after the seed-1 repeats it prints and writes "disk estimate: X MB a game x Y games an hour x 8 h = Z GB (limit 25 GB)", and keeps logs for
+seeds 1 to 20 only if Z is over 25).
+- Pass 1: `node --check` both OK. `npm run check`: exit 1, NOT from this change: `tools/mocap/shot-live.js` "FAIL 1.75 m L-dribble side
+  ELBOW ... 0.094 (limit 0.06)" (run alone straight after: "Live shot check passed"; it failed the same way once at 3febb73, so it flickers),
+  then the rest of the chain run by hand: `tools/dunk-window-check.js --set ownSpeed=0 --set dunkPhysics=0` FAILS on main: "FAIL 1 FAR
+  take-off at the far edge: 1 (2 m, ws 2, vert 75, sprint 6.5: took off 0.36 m out, far edge 1.74 m)" and "FAIL 7 GATE ... ground 3.16 m/s,
+  air 0.00 m/s". Both are game code; this change touches only the two hunt tools. Not chased (for the Mediator: which recent commit).
+- Pass 2: short hunt (2v2 and 5v5, seeds 1-2, average builds): `stats/hunt-0.jsonl`, `hunt-1.jsonl`, `repeat-a/b.jsonl` written;
+  `require('./tools/stats/store.js').loadAll({ dir: '<night>/stats' })` reads "runs 4 games 8 errors 0"; logs: 4 `.txt.gz` files
+  (51 to 264 KB; one 2v2 log 13,944 lines). Estimate printed (second run, 2v2 seed 1): "disk estimate: 0.27 MB a game x about 257 games an
+  hour x 8 h = 0.56 GB (limit 25 GB)", so every game's log is kept. The dashboard: `node tools/stats-server.js --stats-dir stall-runs/<date>/stats`.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
