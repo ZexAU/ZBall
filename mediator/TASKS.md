@@ -372,7 +372,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M42: The saved shot record agrees with the box score, checked every run
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (stats record; main merged)        Size: 15 minutes (two columns, one ended shot, the check in `npm run check`)        For: whichever Agent chat is free
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (stats record; main merged)        Size: 15 minutes (two columns, one ended shot, the check in `npm run check`)        For: whichever Agent chat is free
 Why: CJ, 17 Dec 11:35: "ensure the overnight run tonight is faithful to the current live state of our game"; "i really wnat the data to
 matter". M29 (archive): the box score is right; the saved shot record keeps fouled misses (470 in 24 games; `fouled` is not a saved column,
 `src/stats.js` 28) and never ends shots dropped in the air by `rulesPlaceYou` (`src/rules.js` 230; 303), and 5 no-basket makes differ.
@@ -393,7 +393,41 @@ Pass lines:
    `package.json` (the check), `docs/stats.md`, `mediator/TASKS.md` (Results).
 Reading rule: exact. Stop condition: if ending a dropped shot changes anything the game does (the regression differs), stop and report.
 Expected in CJ's game: nothing changes in play; the Stats screen's shooting numbers for new games match the scoreboard.
-Results (Agent): -
+Results (Agent):
+- Commit: Animation 549e9f0 (pushed; merged with the other chat's M38 tools at 339cddf). Files: `src/stats.js` (columns `fga`, `fouled`,
+  `noBasket` added to `STATS_SHOT_COLS`; `fga` from the box's own decision (`track.rules`, set by `rulesShotStart` just before), false
+  again after a foul on the miss; `noBasket` when a make leaves the box's FGM unchanged (not cleared, wrong hoop, or the ball already dead);
+  new `statsShotDrop`; `statsPlayerBox` skips `fga` false), `src/rules.js` (one line in `rulesPlaceYou` before `track = null`: the record
+  ends a shot still in the air, `made` false, how "dropped at a restart: ..."), `src/statsdash.js` (`prep`: keeps free throws and rows
+  with `fga` not false, a `noBasket` make counts as a miss), `tools/stats/record-check.js` (new), `tools/stats/fga-match.js` (prints the
+  flag counts beside the box), `package.json` (`check` runs the record check after `ref.js`; `check:record`), `docs/stats.md` ("Counting
+  field goals from the record (M42)", on Animation with the code). Record format change: three shot columns added; `STATS_VERSION` stays 1.
+  No new setting; `node tools/gen-bugroots.js --check`: current.
+- Pass 1: `node tools/regression.js`: "Browser: same as baseline. Headless sim: same as baseline" (run after the src change, and again
+  after the noBasket fix). `npm run check`: exit 0, with "record check passed: 4 games (243 shot rows, box FGA 144; fouled misses 15,
+  dropped at a restart 14, no-basket 0)".
+- Pass 2: `node sim/cli.js --rules half --matches 24 --seed 1 --minutes 10 --threads 2 --stats-dir /tmp/m42`, then
+  `node tools/stats/fga-match.js /tmp/m42/*.jsonl --threads 2`: replay check equal; "Record by its flags (M42): FGA 3563, FGM 2078, 3PA
+  1880, 3PM 840, 3P% 44.7%; box FGA 3563, FGM 2078, 3PA 1880, 3PM 840, 3P% 44.7%: equal"; unaccounted 0 of 4,040; box attempts with no
+  shot in the record 0 (was 303). The record now holds 4,040 field-goal rows (3,731 + 303 dropped, now ended + 6 more dropped shots that
+  had left the hand in a dead ball; those 7 have `fga` false, as the box). `node tools/stats/record-check.js --file` on the same file:
+  "passed: 24 games ... fouled misses 470, dropped at a restart 309, no-basket 5". Same numbers as M29's box, so the box did not move.
+- Correction, in this task: my first version set `noBasket` only through the existing `statsShotFlag('noBasket')` (the uncleared
+  basket); the 24-game check then FAILED in 4 games (FGM record 2,083 vs box 2,078: 5 makes that went in after the ball was dead, near
+  the final horn). Fixed by reading the box's FGM before and after (above); the runs quoted in Pass 1 and 2 are after the fix.
+- Pass 3, known bad: `node tools/stats/record-check.js --drop fga` (a scratch copy of the record without the flag): "record check FAILED:
+  4 of 4 games", e.g. "home fga: record 0, box 6". With the `rulesPlaceYou` line disabled in a scratch edit (the old record): exit 1,
+  "FAILED: 2 of 4 games", e.g. "1v1 half seed 2: home fga: record 29, box 37; home tpa: record 12, box 20". (The noBasket failure above is a
+  third.)
+- Pass 4, old files: they have no `fga`, `fouled`, `noBasket` columns; `prep` reads every field-goal row as an attempt, as before (their
+  fouled misses cannot be told apart). Shown by loading the 24 games through `StatsDash.prep`, `rowsOf`, `tally` in Node, once as saved and
+  once with the three columns stripped: new FG rows 3,563, made 2,078 (= box); old-format 4,040, made 2,083 (the old count), no error.
+- `measure.js` (research room, not changed): should keep rows with `fga` true instead of its `how === 'fouled'` filter, and count a
+  `noBasket` make as a miss; files from before M42 cannot be corrected this way.
+- Seen, not changed (outside the file list): the sim's own zone table (`sim/match.js` `summarise`, from `STATS.all`) still counts every
+  row: "All threes 2200, 844, 38.4%" against the box's 840/1880. Proposed follow-up: let it use the `fga` and `noBasket` flags.
+- Expected in CJ's game: nothing changes in play; the Stats screen's shooting numbers for games played on /test/ from now on match the
+  scoreboard.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
