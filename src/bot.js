@@ -134,7 +134,7 @@ function botRoundBodies(p, gx, gz, R = 0.8) {
   const B = botBodiesOther(), Rb = best.o.r || R, side = s => ({ x: best.o.x + uz * s * Rb * 1.2, z: best.o.z - ux * s * Rb * 1.2 });
   const crowd = A => { let n = 0; for (const o of B) { if (o === best.o) continue; const vx = A.x - p.x, vz = A.z - p.z, L2 = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((o.x - p.x) * vx + (o.z - p.z) * vz) / L2)), dx = p.x + vx * k - o.x, dz = p.z + vz * k - o.z; if (dx * dx + dz * dz < R * R) n++; } return n; };
   const s0 = best.sd >= 0 ? -1 : 1, a0 = side(s0), a1 = side(-s0);
-  return !(P.liveRestarts > 0) || crowd(a0) <= crowd(a1) ? a0 : a1;   // (with liveRestarts off: the near side, as M56)
+  return !(P.liveRestarts > 0) || best.o.r || crowd(a0) <= crowd(a1) ? a0 : a1;   // (with liveRestarts off: the near side, as M56; round a basket support always the near side: the far one is through it, M80)
 }
 function botGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function botErf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
