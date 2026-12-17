@@ -285,6 +285,32 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M80: A throw-in is only a pass in: the inbounder stays at the spot, cannot shoot or step back out
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (the throw-in's limits for a person and a bot, the counts)        For: the second chat, next (a bug in what CJ plays)
+Why: CJ, 18 Dec 04:03: "offside is broken. it allows the player to move around and step out of bounds again to do another turnover, and shoot
+from the side as well." M71 (archive, Not done) built the sideline throw-in (`liveRestarts`, src/rules.js `rulesLiveInbound`, the throw-in
+stages near 487; src/bot.js `throwIn()` 498); the rule's source is in `data/reference/throw-in-rule.json` (`throwin-fiba17-nba8`).
+Spec: inside `liveRestarts`, while a player holds the ball for a throw-in (a person or a bot): his feet stay at the throw-in spot (the movement
+the source allows: FIBA lets him move along the line within about 1 m; say which the source gives and use it), no dribble, no shot (the shot
+input does nothing, or the pass input takes its place), and he cannot step onto the court with the ball; the only way the ball comes in is a
+pass that a player on the court touches (as M71). The 5 s count as M71. If he steps onto the court holding it, it is a throw-in violation (the
+ball to the other team, from the same spot), not a free walk-in. 1v1 (nobody to pass to): as M71's exception, but no shot until he is on the
+court and has dribbled. Stepping out of bounds again after the ball is in play is ordinary out of bounds (as today).
+Must not change: the throw-in's timing and pass (M71); the switch-off path.
+Switch: inside `liveRestarts`; with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline" with liveRestarts 0; `npm run check` passes (re-recorded with it on).
+2. A scripted person's throw-in (pad script): holding the stick away from the spot, pressing shoot, walking onto the court: his position stays
+   within the allowed movement, no shot is released, the walk-on is a violation (log lines); then a pass in works.
+3. `node tools/stall-find.js --sizes 2,5 --seeds 1-5`: throw-ins, all by pass (count), shots from out of bounds 0, turnovers from a throw-in.
+Keep it lean. Report a hitch at once.
+Expected in CJ's game: taking a throw-in you stand at the spot and can only pass it in within 5 s; shooting or walking on does nothing or
+loses the ball, as in a real game.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M79: Only a sprint drains stamina: R2 for a person, the sprint choice for a bot; full-speed running is free
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the drain rule, a sprint choice for help and off-ball bots, the counts)        For: Duet (src allowed; pull before each push)
 Why: CJ, 18 Dec 03:52: "then it's simply an error of how we've implemented movement. moving the stick at full speed without holding R2 is not
