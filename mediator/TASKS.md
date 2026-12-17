@@ -308,6 +308,32 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M52: Off-ball attackers crouch again and show a disc over their heads (an old bug back)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 30 minutes (find what brought each back, fix it, one check each)        For: the Agent project's second chat
+Why: CJ, 17 Dec 22:55: "the offensive off ball players are doing the crouch again, as well as the disks above their head, a repeat of an
+old bug." The disc was fixed on 14 Dec (d91ae3a, `src/kit.js`, `src/skeleton.js`: "Head cap follows the ghost/capsule body view (it showed
+as an opaque disc around the head)"). The crouch: the Mediator found no task record; find the earlier fix in git.
+Spec: for each of the two: the commit that brought it back (git log / bisect on Animation with the /test/ list), why, and the fix. Seen at
+/test/ in Watch 5v5 and full-court games (check both and 2v2). Off-ball attackers stand or run upright as before; no disc over any head
+in any body view. Nothing else changes.
+Must not change: defenders' stance (L2 crouch, M43); the regression with the switches off.
+Switch: the fix goes in the path of whichever switch brought it back (say which); if it is in the switch-off path, the regression shows it
+and the baseline is updated with the reason.
+Pass lines:
+1. `node tools/regression.js` "same as baseline" (or the reason it changed, line above); `npm run check` passes.
+2. For each bug: the commit that brought it back and the line that did it.
+3. A count that is above 0 before the fix and 0 after, on Watch 5v5 and 2v2 full court, seed 1 (for example: off-ball attackers' drawn
+   pelvis height below their standing height by more than the gait's normal dip; head-cap meshes drawn as a disc).
+4. Files: as needed in `src/`, `mediator/TASKS.md` (Results).
+Keep it lean (CJ, 17 Dec 22:54): each measurement once; no extra sweeps, judges or sheets; `npm run check` and the regression once each, at the end.
+Reading rule: seeded; line 3 is a count, 0 after, no margin. Stop condition: if the crouch is the off-ball bot choosing a stance on purpose
+(a role or a placeholder setting), stop and say which, rather than override it.
+Expected in CJ's game: at /test/, off-ball attackers stand and run upright; no discs over heads.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M50: A dunk goes in only if the real hand gets the ball there: no make roll, the rim decides
 Status: Ready for review        Issue: #295 (T37)        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the switch in the finish, the ball on the hand, the release, the checks)        For: whichever Agent chat is free
 Why: CJ, 17 Dec 21:01: "at no point in the calculation does it say 'this is going in'. we only propose using the calculations the result,
