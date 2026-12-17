@@ -54,3 +54,28 @@ Notes:
   everywhere?), (b) the spread of value across kinds (many viable, or few?), and (c) for fixed teams of different kinds,
   whether results form a cycle (A beats B, B beats C, C beats A: the rock-paper-scissors CJ wants to avoid). Turning the
   cost curve up or down and watching those three numbers is how the curve gets tuned.
+
+## 3. Personality barely changes how a player performs, as in the NBA (17 Dec)
+
+CJ: "also one of our observations noticed that personalities don't matter much. i think we can see the same thing in the
+NBA. we have foul baiting hot heads like doncic who are elite players because they're good, their personality does
+nothing but get a few extra fouls a night and get on peoples nerves, i can't imagine he'd be a much different player
+without those traits"
+
+Notes:
+
+- **The research agrees.** The player-model report (section D, findings 1 to 5): in athletes the Big Five predict
+  performance only weakly (a meta-analysis of 18 studies, 4,101 athletes: only conscientiousness, r = .18, and
+  extraversion, r = .15, predict it at all; Yang et al. 2024). Personality matters more for development over years,
+  practice volume, burnout, fouls, coachability and team climate than for a single game.
+- **So the Paper League's near-zero price for personality (run 1) is the right answer for one game,** not a flaw to fix.
+  Personality's job is elsewhere:
+  - **Growth and career:** how fast he improves (drive, discipline, curiosity), how he ages, burnout, how long he lasts.
+    This shows over seasons, not games: the growth runs (John A and John B, fixed against free tendencies) are where to
+    measure it.
+  - **Small, visible moments in a game:** CJ's example, a few extra fouls drawn or given, technicals, reactions, tilt
+    after misses, a hot streak. Real but small, and part of the player's character on screen (the quirks on the sheet).
+  - **Team climate:** the report's finding 5, where the weakest member and the spread matter more than the average
+    (antisocial teammates lower cohesion and raise burnout). A season-level effect too.
+- **Design consequence:** keep personality's in-game effects small and visible (quirks), and give it its real weight in
+  growth, careers and team chemistry. A personality should never make a player much better or worse in one game.
