@@ -245,7 +245,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M37: After a basket, play goes on from where everyone is (full court): only the inbounder is placed
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
 Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
 it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
 in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
