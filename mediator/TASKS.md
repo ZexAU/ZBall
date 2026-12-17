@@ -286,7 +286,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M77: Fatigue: a stamina bar that refills fast, and a maximum that falls when sprints are stacked back to back
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 90 minutes (the two layers, the body penalties, bots reading it, the bar on screen, the counts)        For: Duet (this task allows changes in `src/`; pull before each push, `src/bot.js` may also be touched by M71)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 90 minutes (the two layers, the body penalties, bots reading it, the bar on screen, the counts)        For: Duet (this task allows changes in `src/`; pull before each push, `src/bot.js` may also be touched by M71)
 Why: CJ, 18 Dec 02:51: "a sprinter uses up his bar, sprinting from one side to the other renders him nearly useless for the next play. we can use
 2k's fatigue system as the foundation"; 03:08: "real rates definitely not ... instead of a quick drain quick fill, make it that draining it too
 many times back to back applies a penalty to the maximum stamina unless it's used very sparingly. if a bot spams sprints, he'll hinder
