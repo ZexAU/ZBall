@@ -234,6 +234,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
 | 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly". 11:35: "replicate what the Sim is doing in our headless ... the overnight run tonight is faithful to the current live state of our game, and automatically update as we do our game" | "Plan: the game's numbers" above; M30 (tonight's runner), M29; A16 (bug or choice) open |
 | 17 Dec 11:43 | "Today we implement 5v5, work on things as we go, and we need to find a way to speed up the sim" | M31 (5v5 count), M32 (speed); A17 answered: both at once, CJ watches every step at /test/ |
+| 17 Dec 15:20 | From M29: 303 loose-ball fouls called while a three is still in the air in 24 1v1 games (16% of threes; both players chase the rebound before it lands), and 470 shooting fouls on misses | Fouls are a known bug (CJ, 17 Dec: he plays with them off). Not yet a task; with the fouls work |
 | 17 Dec 13:30 | From M35: a loose ball nobody chases (the off-ball players never chase, every chaser counts them as "there sooner"; about 1 to 2% of game time after M36); a bot fouled on a layup never takes its free throw (once; CJ plays with fouls off) | Not yet tasks. Loose ball: with CJ's open off-ball actions (11:52). Free throw: small, when fouls come back |
 | 17 Dec | Research room's findings about the game (bot games, 1v1, 24 games): free throws 0.50 per shot (real 0.24), FT 91.6%, steals 82% of turnovers (real 57%), 5% of shots from 3 to 10 ft, wide-open jumpers 8% made (179 of 188 early releases); `sim/cli.js --teammate` cannot play a real 2v2; the off-ball bot's `OFFB.stay` 0.45 may explain little off-ball movement | Measured, not diagnosed. Record agreement: M29. Early releases: next task in the plan. FT rate and steals: after A16. 2v2 headless: plan phase 1 |
 | 17 Dec | Found by the Mediator checking M28: `docs/menu-spec.md` (on `Animation`, line 418) still says virtual buttons are "not planned"; in a sideways menu the Jump button covers the menu's bottom right corner; menu rows cannot be tapped (the spec's tap to activate) | Not yet tasks; small; after CJ has tried M28 on his phone |
@@ -296,76 +297,128 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M39: Why full-court games score four to five times the NBA's rate (measure only)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 25 minutes (a pace table over seeded games, the causes ranked)        For: the Agent project's main chat
-Why: CJ, 17 Dec 14:30: "a hilarious points per minute". CJ, 17 Dec: "using the NBA as our baseline and sounding board is the right
-decision". M37 (archive): with M36 and M37 on (/test/), both teams score about 210 points in a 10-minute game (2v2 and 5v5); the Mediator's
-runs: 107-124, 113-114, 105-96 and 91-104. The NBA scores about 4.7 points a minute for both teams together (about 225 in 48 minutes:
-`paperleague/real.js` has 2024-25 pace and points per possession); this is 20 to 23. Before M36 and M37 the stalls hid it.
-Spec: measure and report; no change in `src/`. On /test/ settings, full court, 2v2 and 5v5, seeds 1 to 5 (Watch bots, `stall-find.js`'s
-loop or `sim/cli.js`): per game, possessions per game minute, seconds per possession (from gaining the ball to losing it, and the game
-clock's running share), points per possession, shots per possession, shot mix by zone and make rate by zone and openness, turnovers and
-offensive rebounds per possession, and how possessions end (make, miss and defensive rebound, turnover, violation). Beside each, the NBA
-value from `paperleague/real.js` (its source ids), or "no source". Then rank the causes of the gap by how much of it each explains
-(pace against efficiency), and name the code behind the biggest (file and line).
+## M40: Every dunk: where the defenders were and what they could have done (measure only)
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-dunk log over seeded games, three groups, the reach test)        For: the Agent project's main chat
+Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it". M39 (archive): 73 to 81% of attempts
+are dunks, 97% made, nearest defender 1.8 to 2.8 m away; a dunk is decided by one chance roll (`dunkOpen` 0.97, `dunkContest`,
+`src/shotmodel.js` 142 to 165). The approved design (`docs/dunk-design.md` section 4, CJ 15 Dec, T24 and T25 drafts, not built): "a block
+happens only when the defender's hand and the ball are in the same place at the same time"; Part B: "A dunk is blocked only by contact".
+CJ, 17 Dec: the NBA is the baseline. Before choosing between blocks by contact (T24), defenders who get back and protect the rim (help,
+M31 step 3), or both, count which one the dunks need.
+Spec: measure and report; no change in `src/`. On /test/ settings, full court, 2v2 and 5v5, seeds 1 to 5: for every dunk, at the gather,
+the take-off and the slam: each defender's distance to the ball and to the rim, whether they are between the ball and the rim, whether any
+defender jumped or reached (and when, against the slam), the contest value and the roll. Then, with the defenders' own reach and vertical
+(`limits.js`, their builds), whether any defender could have put a hand where the ball was at the slam if they had jumped at the right
+time from where they stood (a reach test, no new block code). Sort the dunks into: (a) no defender within reach of the ball's path (not
+back, or beaten); (b) a defender who could have reached it but did not try; (c) a defender who tried. Also the NBA's dunk share of attempts
+and dunk make rate, from a source into `data/reference/` with its id, or "no source".
 Must not change: anything in `src/`, `sim/`; the regression run.
 Pass lines:
-1. The table per game size, game against NBA, with sources; two runs identical.
-2. The gap split: points per minute = possessions per minute x points per possession, each factor against the NBA, and its share of the
-   gap.
-3. The biggest cause named with file and line, with one replayed possession showing it (log lines).
-4. Files: a script under `tools/`, `docs/headless-sim.md` ("Pace"), `mediator/TASKS.md` (Results).
-Reading rule: seeded, so deterministic; groups under 30 events are listed, not concluded on. Stop condition: if the game clock does not
-run as a real clock does (stopped on makes in the last minutes only, as the NBA), say how it runs and measure in sim time as well.
-Expected in CJ's game: nothing changes; CJ gets why the scores are so high, in a sentence or two, and the fix is the next task.
-Results (Agent, 17 Dec 2026):
-- Files and commits: `tools/pace-check.js` (Animation 068dda8; needs the 5v5 code); `docs/headless-sim.md` "Pace (M39)" (main dc53a39,
-  PR #392) with both full tables; this Results. Nothing in `src/` or `sim/` changed.
-- Command: `node tools/pace-check.js --sizes 2 --seeds 1-5 --out A.json` and `--sizes 5 ...`: full court, Watch bots, /test/ settings
-  (`keepAfterMake` 1, `holdCount` 'held', `ownCapsule` 1), 10-minute clock. Two runs identical (md5 7e78112a… 2v2, e9dc70db… 5v5).
-- Stop condition, said and handled: the game clock stops whenever the ball is dead, after every made basket included (the NBA's runs on
-  makes except in the last two minutes); so pace is given per game-clock minute and per sim-time minute.
-- Line 1 (game against NBA, real.js; full tables with zones, defender bands, shot types and possession ends in the doc):
-  | Measure | 2v2 | 5v5 | NBA 2024-25 (real.js source) |
-  |---|---|---|---|
-  | Points a minute, both teams | 23.62 | 20.28 | 4.62 (derived: secs_per_poss, pts_per_poss) |
-  | Possessions per team per game minute / per sim minute | 6.63 / 4.58 | 6.31 / 4.40 | 2.02 (secs_per_poss 14.88, report B.1.4) |
-  | Seconds per possession, median, sim / game clock | 6.2 / 4.2 | 6.3 / 4.3 | 14.88 |
-  | Points per possession | 1.781 | 1.607 | 1.145 (ORtg, BBR) |
-  | FGA per possession; FG% | 0.95; 90.5% | 0.86; 85.5% | no source; (eFG .543) |
-  | FTA per FGA | 0.051 | 0.125 | 0.243 (BBR) |
-  | Turnovers per possession | 0.068 | 0.146 | 0.126 (TOV%, BBR) |
-  | Offensive rebound rate | 0.604 | 0.525 | 0.252 (ORB%, BBR) |
-  | Dunks, share of FGA, made | 80.5%, 97.6% | 72.7%, 97.0% | no source in real.js (0-3 ft FG% .696) |
-  | Jump shots, share, made | 19.0%, 63.3% | 25.0%, 58.1% | |
-  | Possession ends: make / miss and defensive rebound / turnover | 88.9% / 2.9% / 7.5% | 77.8% / 4.6% / 14.7% | no source |
-  Groups under 30 attempts (rim, short mid, corner threes, layups, set shots) are listed in the doc, not concluded on.
-- Line 2, the gap split (log shares): 2v2 5.12x the NBA = the clock stopping on dead balls 1.45x (23%) x possessions quicker in real time
-  2.27x (50%) x points per possession 1.56x (27%); 5v5 4.39x = 1.43x (24%) x 2.18x (53%) x 1.40x (23%). Pace (the first two) is about
-  three quarters of the gap, efficiency a quarter.
-- Line 3, the biggest cause: nearly every possession is a dunk about 4 s after it starts (median 4.2 s of sim time from the start of the
-  possession to the shot), made 97% of the time with the nearest defender 1.8 to 2.8 m away. Code: the bot's drive value is `fin.ep` x
-  (driveBase + driveLane x lane) (`src/bot.js` 365 to 370), and `fin.ep` comes from `finishChance` (`src/shotmodel.js` 142 to 165:
-  `dunkOpen` 0.97; a contest moves a dunk only `dunkContest` 0.8 of a jump shot's); at about 1.9 points a drive beats every other
-  option from the inbound on. Both the pace and the efficiency come from that one choice. Replayed possession
-  (`node sim/cli.js --rules full --team-size 5 --set keepAfterMake=1 --set holdCount=held --set ownCapsule=1 --replay 1`):
-  40.47 s "Inbound for red after the made basket at 11.5, 1.2"; 41.28 "Opponent: pass 1.70 ... at 19.6 m", the pass ahead; 41.57
-  "defender 2 caught it at 12.21 m/s"; 42.26 "Away bot 2: drive 1.42 (finish 1.90 ...)"; 44.10 "drive 2.11 (finish 1.91, lane 1.00 ...)";
-  44.52 "Away bot 2: dunk"; 45.48 "Dunk chance: open dunk 97%, contest 0.44 -1.58 = 87% | roll 0.83: MAKE"; 45.61 "Two-pointer for red".
-  Five seconds, inbound to basket.
-- Not done: no fix (measure only). The NBA's pace is derived from real.js's average possession and ORtg; real.js has no direct pace,
-  dunk share or possession-end figures ("no source" in the tables).
-- Proposed follow-ups (for the Mediator): (a) finishes: a dunk's chance against real rim finishing (NBA 0 to 3 ft .696) and what a
-  defender near the rim takes off it; (b) the clock: run on made baskets as the NBA does (stopping only in the last two minutes); (c)
-  then measure again with this tool.
-- What CJ should expect: nothing changes. In a sentence: the bots run the floor and dunk on almost every possession, and a dunk almost
-  never misses; and the clock stops after every basket, which the NBA does not do.
+1. The table per game size: dunks, the three groups (count and share), make rate per group; two runs identical.
+2. For group (b): what the defender was doing instead (from the bot's state and log), with file and line for the most common.
+3. For group (a): how the attacker got there first (fast break after a make or a rebound, a pass ahead, beaten off the dribble), shares.
+4. The NBA dunk share and make rate with a source, or "no source".
+5. Files: a script under `tools/`, `docs/dunk-design.md` ("Measured, M40"), `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic; groups under 30 dunks are listed, not concluded on. Stop condition: if the slam's ball position or a
+defender's reach cannot be read per dunk, name the field to add and stop.
+Expected in CJ's game: nothing changes; CJ gets which it is: defenders not there, defenders there but doing nothing, or defenders trying
+and the dice letting the dunk through, with the share of each; the fix (blocks by contact, rim protection, or both) is chosen from it.
+Results (Agent):
+- Files: `tools/dunk-check.js` (new), `data/reference/nba-dunks.json` (new), `data/reference/sources.json` (id `bbr-nba-2025`): Animation 975e89b.
+  `docs/dunk-design.md` section 7 "Measured, M40": main PR #396 (e64596c). No file in `src/` changed (`git show --stat 975e89b`), so no switch and
+  no regression run was needed; `node tools/ref.js` passes with the new file.
+- Run: `node tools/dunk-check.js --sizes 2 --seeds 1-5 --out r1.json` and `--sizes 5`, twice each (/test/ settings: keepAfterMake 1, holdCount
+  held, ownCapsule 1; Watch bots, full court, 10-minute games). `cmp` run 1 vs run 2: identical for 2v2 and for 5v5.
+- Pass 1, table (reach test at the ball's position at the slam; 8 dunks with no slam line use the roll):
+
+  | | 2v2 | 5v5 |
+  |---|---|---|
+  | Dunks / made | 511 / 97.3% | 395 / 97.0% |
+  | (a) no defender could reach the ball | 456, 89.2%, made 98.2% | 313, 79.2%, made 97.4% |
+  | (b) could have, nobody tried | 0 | 0 |
+  | (c) a defender jumped or reached | 55, 10.8%, made 89.1%, mean contest 0.14 | 82, 20.8%, made 95.1%, mean contest 0.08 |
+  | Nearest defender to the ball at the slam, median / p10 | 3.22 / 2.28 m | 3.26 / 1.72 m |
+
+- Pass 2, (b): empty in both sizes (0 dunks), so nothing to conclude. Code fact for later: a bot help defender never jumps (`src/help.js:56`,
+  `hopStep` gets a jump only from a person's input); only the on-ball defender has a jump read. All (c) tries were the on-ball defender jumping
+  (57 in 55 dunks, 84 in 82); only 5 of 55 / 3 of 82 had any defender within reach at the slam; the jumpers stood a median of about 2.5 m away.
+- Pass 3, (a), how the attacker got there: 2v2: after the other team's make, no pass 88.2%; after a make with a pass 7.2%; rebound, steal,
+  turnover and other 4.6%. 5v5: 71.2% / 19.5% / 9.3%. Ball closer to the rim than every defender at the gather: 99.8% / 99.4%; the on-ball
+  defender was between the ball and the rim in none. Gather a median 3.29 / 3.32 s after the possession starts (quartiles 3.28-3.32 /
+  3.28-3.72 s): a full-court sprint after the inbound, not a man beaten off the dribble. The speeds behind it: ball handler sprint 7.0 m/s
+  (`src/tuning.js:26`), on-ball defender cap `P.defSpeed` 5.5 m/s (`src/tuning.js:402`, `src/defender.js:183`), bot help 5.06 m/s
+  (`src/help.js:53`).
+- Pass 4, NBA: Basketball-Reference 2024-25 League Average (saved as `data/reference/nba-dunks.json`, source id `bbr-nba-2025`): dunks 6.1%
+  of all FGA (about 27% of attempts at 0-3 ft); 393 made per team-season of 0.061 x 7318 FGA = 446 attempts, a derived make rate of about
+  88% (87.3 to 88.8% from the share's rounding). Ours: dunks about 80% / 73% of attempts (M39) at 97% made.
+- Not done / limits: the reach test is a straight-up jump from where the defender stood at the slam, no time to move; "tried" counts any
+  jump in the window, even one that started for something else. Groups under 30: only (b), which is 0.
+- Proposed follow-up (for the Mediator): the transition race. Defenders cannot catch a sprinting ball handler (5.5 and 5.06 vs 7.0 m/s), so
+  after a make the inbounder outruns everyone; a measure of where each defender heads in the first 3 s after the inbound would show whether
+  this is speed or the defenders' target.
+- What CJ would see: most dunks are one player sprinting the length of the floor right after the other team scores, with the defenders
+  2 to 4 m behind.
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M41: The game clock runs after a made basket, as in the NBA (stops only in the last two minutes)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 15 minutes (one clock rule, a setting, a pace check)        For: whichever Agent chat is free
+Why: CJ, 17 Dec: "using the NBA as our baseline and sounding board is the right decision"; 14:30: "a hilarious points per minute". M39
+(archive): the game clock stops whenever the ball is dead, after every made basket too, which is 1.43 to 1.45x of the scoring gap against
+the NBA (23 to 24%). NBA rule (Official Rules, Rule 5 Section II; source into `data/reference/` with its id): the clock stops after a made
+field goal only in the last 2:00 of the fourth period and of overtime; otherwise it runs through the inbound.
+Spec: behind a setting, after a made basket (and a last made free throw, if the source says so) the game clock keeps running during the
+make pause and the inbound, except when the game clock shows 2:00 or less (in ZBall's single period, treat the last 2:00 of the game as
+the NBA's last 2:00). Other dead balls (out of bounds, violations, fouls) stop it as today. The shot clock as today.
+Must not change: half court's check ball; the shot clock; other dead balls.
+Switch: `clockOnMakes` (0 on main = today; 1 on /test/); with 0 the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. The rule from a source in `data/reference/` with its id (minutes, which periods, free throws).
+3. `node tools/pace-check.js --sizes 2,5 --seeds 1-5` with it on: the clock running share and possessions per game minute before and after,
+   and the share of the gap this closes (M39 put it at 1.43 to 1.45x); two runs identical.
+4. A seeded game shows the clock running after a make with more than 2:00 left and stopping after one with less (log lines).
+5. Files: `src/rules.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), `pages.yml` on main, `docs/rules.md`,
+   `data/reference/`, `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic. Stop condition: if the clock is also used by something that must stop on a dead ball (the bug log,
+the stats record), list it and keep it on its own clock, rather than changing what it reads.
+Expected in CJ's game: at /test/, the clock keeps counting down while the team scored on brings the ball in, except in the last two
+minutes. Games feel a little shorter and scores drop by about a third; the dunks are still too many until the dunk tasks.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M42: The saved shot record agrees with the box score, checked every run
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (stats record; main merged)        Size: 15 minutes (two columns, one ended shot, the check in `npm run check`)        For: whichever Agent chat is free
+Why: CJ, 17 Dec 11:35: "ensure the overnight run tonight is faithful to the current live state of our game"; "i really wnat the data to
+matter". M29 (archive): the box score is right; the saved shot record keeps fouled misses (470 in 24 games; `fouled` is not a saved column,
+`src/stats.js` 28) and never ends shots dropped in the air by `rulesPlaceYou` (`src/rules.js` 230; 303), and 5 no-basket makes differ.
+Every number read from saved games rests on this record.
+Spec: save `fouled` and `noBasket` (or one `fga` flag: counted as an attempt or not) as shot columns; when a restart drops a shot that is
+in the air, end it in the record with how it ended (so it is saved, and counted as the box counts it). Readers that count attempts from
+the record (`statsdash.js`, `tools/stats/`, the research room's `measure.js` reads the columns: say what it should filter on) use the flag.
+A check that the record and the box agree goes into `npm run check` (a small seeded batch through `fga-match.js` or its own count), so
+it can never drift again. No change to how the game plays.
+Must not change: the game; the box score; the regression run.
+Switch: none (a record change, no behaviour); the regression run equals the baseline, and the record format change is listed.
+Pass lines:
+1. `node tools/regression.js` "same as baseline"; `npm run check` passes with the new agreement check in it.
+2. M29's command and `fga-match.js` on the result: record attempts = box attempts, record 3P% = box 3P%, unaccounted 0, box-only 0.
+3. The agreement check fails on a known-bad case (the old record, or the flag dropped in a scratch copy), shown.
+4. Old saved files still load in the dashboard (they lack the columns; say how they are read).
+5. Files: `src/stats.js`, `src/rules.js` (only the dropped-shot end), `src/statsdash.js` if it counts attempts, the check under `tools/`,
+   `package.json` (the check), `docs/stats.md`, `mediator/TASKS.md` (Results).
+Reading rule: exact. Stop condition: if ending a dropped shot changes anything the game does (the regression differs), stop and report.
+Expected in CJ's game: nothing changes in play; the Stats screen's shooting numbers for new games match the scoreboard.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M38: Why the bots release wide-open jump shots early (measure only)
-Status: Open (after M29)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-shot log over seeded games, the cause traced to file and line)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-shot log over seeded games, the cause traced to file and line)        For: the Agent project's second chat
 Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:43, on the missing short shots: "almost definitely because of release timing and the
 rim, which can be a bug". The research room's measurement (`paperleague/README.md`, Results 1, 24 bot games, 1v1): 179 of 188 wide-open
 jump shots were released early on the meter, median make chance 4.5%, 8% made (NBA 41.6 to 55.9%); jump shots overall 49% green, 31%
@@ -386,40 +439,6 @@ Pass lines:
 Reading rule: seeded, so deterministic; a group with under 30 shots is listed but not used for a conclusion. Stop condition: if the bot's
 hold cannot be read per shot from the log or state, name the field to add (the bug-log rule) and stop.
 Expected in CJ's game: nothing changes; CJ gets why the bots miss open jumpers, in a sentence, and the fix is the next task.
-Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M29: Why the box score and the shot record disagree on field-goal attempts (measure only)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 20 minutes (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
-Why: CJ, 17 Dec (in `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to matter for our game"; "im worried
-that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't achieve". The
-research room measured the game (`paperleague/README.md`, Results 1): 24 headless games, 3,325 shots in the shot record (`src/stats.js`)
-but 2,844 field-goal attempts in the rules box score; box score 3P% 37.3% against 31.6% from the shot record; the extra shots' ends
-include "ball caught" 402, "stuffed" 84, "blocked" 71 (not traced). Every number taken from the game (the simulator's `measure.js`, a
-rating price list, the build tests) rests on these two records, so which one is right comes first (plan phase 0).
-Spec: measure and report; no change in `src/`. Run on the head of `Animation` (the build CJ plays; main merged in), the brief's command twice: `node sim/cli.js --rules half --matches 24 --seed 1
---minutes 10 --threads 2`. Write a reading script under `tools/stats/` that matches every shot in the shot record to the rules box score
-(by game, shooter and time, or whatever both records share) and puts every unmatched shot into a named kind by how it ended and by the
-code that records it (file and line, both records). Beside each kind, what the official stat rules say: does it count as a field-goal
-attempt (for example a blocked shot counts; a shooter fouled on a miss does not)? The rule text goes into `data/reference/` with its
-source id (the NBA or FIBA statisticians' definitions), or "no source found". Then say, per kind, which record is wrong.
-Must not change: anything in `src/` or `sim/`; the game; the regression run.
-Switch: none (measure only).
-Pass lines:
-1. Determinism: the two runs give identical shot and box-score counts; if not, both tables and the spread are under Results.
-2. A table under Results: every shot in the record is matched to a box-score attempt or counted in a named kind; unaccounted shots: 0.
-   Also every box-score attempt with no shot in the record (if any), by kind.
-3. Per kind: counts as an attempt or not, with the source id, and which record is wrong (shot record, box score, or both right).
-4. The 3P% gap reproduced from the table: the box score's 3P% recomputed from the shot record with the kinds removed equals 37.3%
-   (within 0.1 point), or the difference left is named.
-5. The command for the Mediator to re-run is under Results; the Mediator's run gives the same table.
-6. Files: a script under `tools/stats/`, `data/reference/` (with a source id only), `mediator/TASKS.md` (Results). Nothing else.
-Reading rule: the runs are seeded; a difference between two identical runs is reported, not averaged away. Stop condition: if the two
-records share nothing to match a shot by, stop and name the field one of them needs (the bug-log rule: add a column rather than guess);
-adding it is the next task.
-Expected in CJ's game: nothing changes. CJ gets one sentence: which count of shots is right, and what the fix will be.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -

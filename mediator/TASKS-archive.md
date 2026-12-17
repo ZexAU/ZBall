@@ -1,89 +1,81 @@
 
 
-## M37: After a basket, play goes on from where everyone is (full court): only the inbounder is placed
-Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
-Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
-it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
-in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
-bucket, as well as fix the dead ball and make it if you hold it pivoted for 5 seconds, dead ball. we can fix this eventually when our logic
-gets better"
-Today (Animation 40721b2): after a made basket in full court `rulesDead` gives an inbound spot under the basket (`src/rules.js` 168) and
-`rulesGive` and `rulesPlaceYou` (190 to 232) put the team's first player there with the ball, and also move his teammate to a wing at the
-far end (`H.x - H.s * 5`) and the help defender beside him, so there is nobody near to pass to.
-Spec: in full court, after a made basket (and the last made free throw), keep the game state: nobody is moved but the inbounder. The
-inbounder is the scoring-on team's player nearest the inbound spot when the restart comes (not always the team's first player); they are
-given the ball at the spot as today; every other player keeps their position, facing and speed, and has been free to run during the make
-pause. Other restarts (out of bounds, violations, fouls) are unchanged in this task. Half court is unchanged.
-Must not change: half court; restarts other than after a make; the ball's inbound spot.
-Switch: `keepAfterMake` (0 on main, 1 in /test/); with 0 the regression equals the baseline.
+## M29: Why the box score and the shot record disagree on field-goal attempts (measure only)
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 20 minutes (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
+Why: CJ, 17 Dec (in `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to matter for our game"; "im worried
+that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't achieve". The
+research room measured the game (`paperleague/README.md`, Results 1): 24 headless games, 3,325 shots in the shot record (`src/stats.js`)
+but 2,844 field-goal attempts in the rules box score; box score 3P% 37.3% against 31.6% from the shot record; the extra shots' ends
+include "ball caught" 402, "stuffed" 84, "blocked" 71 (not traced). Every number taken from the game (the simulator's `measure.js`, a
+rating price list, the build tests) rests on these two records, so which one is right comes first (plan phase 0).
+Spec: measure and report; no change in `src/`. Run on the head of `Animation` (the build CJ plays; main merged in), the brief's command twice: `node sim/cli.js --rules half --matches 24 --seed 1
+--minutes 10 --threads 2`. Write a reading script under `tools/stats/` that matches every shot in the shot record to the rules box score
+(by game, shooter and time, or whatever both records share) and puts every unmatched shot into a named kind by how it ended and by the
+code that records it (file and line, both records). Beside each kind, what the official stat rules say: does it count as a field-goal
+attempt (for example a blocked shot counts; a shooter fouled on a miss does not)? The rule text goes into `data/reference/` with its
+source id (the NBA or FIBA statisticians' definitions), or "no source found". Then say, per kind, which record is wrong.
+Must not change: anything in `src/` or `sim/`; the game; the regression run.
+Switch: none (measure only).
 Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. Full court, 2v2 and 5v5, seeds 1 to 10: at every restart after a make, every player but the inbounder is within 0.05 m of where they
-   were the step before the restart (count of restarts, largest jump); the inbounder is the team's nearest player (count where not: 0).
-3. M35's stall finder on the same games, before and after (and with M36's 'held' if it has landed): stalled share of game time per size.
-   The reading rule says what counts as a drop.
-4. A human seat (a scripted pad game, 2v2 full court): after a make against his team, if the nearest player is his teammate, what the
-   human controls and whether he can still play is stated (log lines); nothing locks him out.
-5. `five-check.js same` still gives the same game in the browser and the sim with the switch on.
-6. Files: `src/rules.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), `pages.yml` on main, `docs/rules.md`,
-   `mediator/TASKS.md` (Results).
-Reading rule: line 3's noise: the same games are seeded, so any change is real; the drop counts only if the held-ball stalls after makes
-(M35's kind) go down. Stop condition: if the human's controls are bound to the team's first player in a way that this would break (line 4),
-stop and report how they are bound before changing it.
-Expected in CJ's game: at /test/, after a basket the players stay where they were; the nearest player of the team scored on takes the ball
-under the basket while his teammates are still around him, so he has someone to pass to. No more everyone reset to the same spots.
-Results (Agent, 17 Dec 2026):
-- Files and commits: Animation e9d1efb: `src/rules.js` (`rulesDead` marks a restart after a make; `rulesGive(team, why, spot, made)`: with
-  `keepAfterMake` and a make in full court the inbounder is `rulesInbounder(team, at)`, the team's player nearest the spot among those
-  who can take the ball, and `rulesPlaceYou(..., keep)` places only him and the ball: no teammate wing spot, no help spot, no
-  `defSetOn` reset), `src/tuning.js` (`keepAfterMake` 0), `src/panel.js` (Rules folder slider), `tools/baseline.txt` (settings line only:
-  `"keepAfterMake":0`), `docs/rules.md` (the setting), `tools/keep-check.js` (new: line 2), `tools/stall-find.js` (`--set`),
-  `tools/five-check.js` (`same --set`). Main: `.github/workflows/pages.yml` turns it on in /test/ (PR #390, e358983).
-- Line 1: switch off, `node tools/regression.js`: Browser and Headless sim "same as baseline"; `npm run check`: exit 0, every part passed.
-- Line 2: `node tools/keep-check.js --sizes 2,5 --seeds 1-10 --keep 1 --hold held` (M36 landed, so 'held' as on /test/):
-  2v2: 1035 restarts after a make; 5v5: 996. Inbounder seats (2v2) away1 242, home1 250, away2 270, home2 273; (5v5) away2 243, away1
-  258, home2 248, home1 247: the teammate inbounds about half the time. Inbounder not the team's nearest, measured one step before the
-  restart: 2v2 0, 5v5 2 (seed 5 at 792.04 s, the other was nearer by 1.6 cm; seed 6 at 458.53 s, by 0.4 cm; both still nearer after the
-  step; the code picks at the end of the restart step, after everyone has moved, so near ties can go either way; at the moment of the
-  pick it is the nearest by construction). Every other player in the restart step: largest move 0.130 m (2v2) and 0.093 m (5v5); beyond
-  their own travel of the step before 0.111 m and 0.082 m; the same measure for the step before the restart (no restart in it): 0.099 m
-  and 0.065 m. So the restart moves nobody but the inbounder beyond what players move in any step; the 0.05 m of the pass line is less
-  than one step of a player running at 7 m/s (0.058 m), so a raw 0.05 m cannot hold while players keep their speed, as the Spec asks.
-- Line 3, `node tools/stall-find.js --sizes 2,5 --seeds 1-10 --set ...` (stalled share of sim time; held / loose stalls):
-  | Setting | 2v2 | 5v5 |
-  |---|---|---|
-  | before: keepAfterMake 0, holdCount close | 66.5% (124 held, 3 loose; seed 10 never ends) | 62.1% (120 held, 3 loose) |
-  | M36 only: 0, held | 21.3% (0 held, 6 loose) | 17.4% (0 held, 18 loose) |
-  | M37 only: 1, close | 10.1% (36 held, 0 loose) | 37.3% (27 held, 3 loose; seed 6 never ends) |
-  | M37 and M36 (/test/): 1, held | 5.1% (0 held, 2 loose) | 0.0% (none) |
-  Held-ball stalls after makes (M35's kind) go 124 to 36 (2v2) and 120 to 27 (5v5) with M37 alone, and to 0 with both. The last row run
-  twice: identical (md5 136d6db8…). What remains on /test/: two loose-ball stalls in 2v2 (433 s; M35's loose kind).
-  Points per game (both teams, 10-minute clock): before 63 (2v2) and 62 (5v5); M36 only 107 and 110; M37 and M36 211 and 206. Possessions
-  no longer spend about 25 s frozen, so many more of them fit in the clock (about 100 makes a game now). A pace finding for the Mediator.
-- Line 4, a human seat (scripted pad on Blue 1, 2v2 full court, `keepAfterMake` 1, `holdCount` held, seed 1): at 35.91 s after the
-  red basket the nearest blue player is the teammate (home2, a bot): "Inbound for you after the made basket at -11.5, 1.2", the bot
-  dribbles at 35.92 ("held -> dribble"); the human is off the ball (role 'off', ctrl 'pad'), his stick moved him 6.26 m in 1.5 s, and his
-  Square called for the ball at 37.42 s ("CALL You called for the ball"). His controls go with his own player, not with the team's
-  first seat (`controlFrame`, `src/players.js`), so nothing locks him out; the stop condition did not apply.
-- Line 5: `node tools/five-check.js same --set keepAfterMake=1,holdCount=held`: 10 shots each in the first 60 s of game clock, the
-  same list headless and in the browser page ("Same").
-- Line 6: files as listed.
-- Not done: other restarts (out of bounds, violations, fouls) unchanged, as the Spec says; 5v5's placeholder seats never inbound (they
-  cannot take the ball yet). The rules log still says "Inbound for you" when the person's teammate inbounds (the team name is "You").
-- What CJ should expect: at /test/, after a basket in full court nobody snaps back to fixed spots; the scored-on team's nearest player
-  takes it out under the basket with the others where they were; scoring is much faster than before.
-Verdict (Mediator, 17 Dec 2026, 14:45): **Done.** Size 20 minutes; actual 34 (13:53 to 14:27).
-1. Done. `node tools/regression.js` on Animation 3b5e0e0 (Mediator): browser and headless "same as baseline".
-2. Done in substance; the 0.05 m limit was the Mediator's error (rule 4): a player at 7 m/s moves 0.058 m a step, so 0.05 m cannot hold
-   while players keep their speed, as the Spec asks. The right measure is the restart step against an ordinary step. Mediator's run
-   (`tools/keep-check.js --sizes 2,5 --seeds 1-3 --keep 1 --hold held`): 345 and 296 restarts, inbounder not the nearest 0; largest move of
-   anyone else beyond their own travel 0.077 m (2v2; the ordinary step before, 0.077 m) and 0.074 m (5v5; 0.049 m): centimetres, no
-   placement (the old restart moved players metres).
-3. Done. Stalled share on /test/ settings: 2v2 66.5% to 5.1%, 5v5 62.1% to 0.0%; held stalls 0; run twice identical.
-4. Done. Human seat: when his teammate inbounds he plays off the ball, moves and calls for it; nothing locks him out.
-5. Done. `five-check.js same` with both settings: same game in the browser and the sim.
-6. Done.
-Expected in CJ's game: at /test/, after a basket nobody snaps back to fixed spots; the nearest player of the team scored on takes it out
-under the basket with his teammates around him; games flow. Scoring is now far too fast (M39).
+1. Determinism: the two runs give identical shot and box-score counts; if not, both tables and the spread are under Results.
+2. A table under Results: every shot in the record is matched to a box-score attempt or counted in a named kind; unaccounted shots: 0.
+   Also every box-score attempt with no shot in the record (if any), by kind.
+3. Per kind: counts as an attempt or not, with the source id, and which record is wrong (shot record, box score, or both right).
+4. The 3P% gap reproduced from the table: the box score's 3P% recomputed from the shot record with the kinds removed equals 37.3%
+   (within 0.1 point), or the difference left is named.
+5. The command for the Mediator to re-run is under Results; the Mediator's run gives the same table.
+6. Files: a script under `tools/stats/`, `data/reference/` (with a source id only), `mediator/TASKS.md` (Results). Nothing else.
+Reading rule: the runs are seeded; a difference between two identical runs is reported, not averaged away. Stop condition: if the two
+records share nothing to match a shot by, stop and name the field one of them needs (the bug-log rule: add a column rather than guess);
+adding it is the next task.
+Expected in CJ's game: nothing changes. CJ gets one sentence: which count of shots is right, and what the fix will be.
+Results (Agent):
+- Answer: the rules box score is right in every kind but one small one; the shot record is wrong. On the build the research room used
+  all 481 extra shots are shooting fouls on misses, which the box score correctly takes back and the saved shot record keeps,
+  because the `fouled` flag (set at `src/rules.js` 144 through `statsShotFlag`) is not one of the saved columns (`STATS_SHOT_COLS`,
+  `src/stats.js` 28). The in-game player box (`statsPlayerBox`, `src/stats.js` 87) already skips them; only the saved file loses it, so
+  `measure.js`'s `how === 'fouled'` filter never matches. On today's build two more kinds appear (below). Fix (next task, not built):
+  save `fouled` and `noBasket` as shot columns, and end the shot in the record when a foul drops a shot in the air.
+- Commit: PR #395 (2164818) on main: `tools/stats/fga-match.js` (new), `data/reference/stat-rules-fga.json` (new, the rules with source
+  ids; `node tools/ref.js` passes), `data/reference/sources.json` (3 ids: `fiba-stats2024`, `fiba-stats2018`, `ncaa-stats`). No `src/`
+  or `sim/` change. Stop condition: the saved records share only game and shooter (the box score has no per-shot entries, only totals),
+  so the script replays each saved game in-process with the box hooks `rulesShotStart` and `rulesShotEnd` (and the two places that drop
+  a shot in the air, `rulesPlaceYou` and `placeBall`) wrapped to note each shot; it first proves the replay is the saved game (every
+  shot's time, shooter, kind and end, and every team and player box equal), or it stops. The field the saved record would need for a
+  direct match: a per-attempt box flag on each shot (`fga`: counted or not), or the `fouled` and `noBasket` columns.
+- Line 1: the command twice on Animation 3b5e0e0 + main (merge 501989a): both runs 3,731 shots, box FGA 3,563, FGM 2,078, 3PA 1,880,
+  3PM 840; all 24 games identical by seed (shots and both boxes). The two tables are identical.
+- Line 2, table (`node tools/stats/fga-match.js STATS_FILE.jsonl --threads 2`; today's Animation build):
+  | Kind | Shots | Threes | Records it (file:line) | FGA by the rules? | Wrong record |
+  |---|---|---|---|---|---|
+  | Matched: in both | 3,260 | | box `src/rules.js` 134; record `src/stats.js` 66 | yes | none |
+  | Shooting foul on a miss: box takes it back, record keeps it | 470 | 318 | box `src/rules.js` 144; record `src/stats.js` 66 (flag not saved, col list line 28) | no (`fouled-miss`: fiba-stats2024, fiba-stats2018, ncaa-stats) | shot record |
+  | Shot released in a dead ball (restart), "ball caught" | 1 | 0 | box skips it (`src/rules.js` 130, phase not live); record keeps it | no (`dead-ball`, fiba-stats2024: a live ball only) | shot record |
+  | Box only: a loose-ball foul while the shot is still in the air; `rulesPlaceYou` (`src/rules.js` 230) drops the track, so `endShot` never runs and the record never gets the shot (then free throws, bonus) | 271 | 271 | box `src/rules.js` 134 | yes (`foul-after-release`, ncaa-stats: fouled after the ball is in flight is an FGA) | shot record |
+  | Same, no free throws (side ball) | 32 | 32 | as above | yes | shot record |
+  | Of the matched: made in the record, no basket in the box (half court, not cleared, `src/rules.js` 157) | 5 | 4 | box FGA, no FGM; record a make | no statistician's rule for the clear-the-ball rule (no source found); nearest, `nullified-basket` (fiba-stats2018, ncaa-stats): no FGA | both, a little: the box counts a miss, the record a make |
+  Unaccounted shots: 0 (3,731 of 3,731). Box attempts with no shot in the record: 303 (the two box-only rows). 3,731 - 471 + 303 = 3,563.
+- The research room's build: its numbers come from main 099a203 (16 Dec, the run file's UTC time); on it the command gives exactly
+  3,325 shots, 2,844 FGA, 3P% 37.3%. Its table: matched 2,844; shooting foul on a miss 481 (218 threes); nothing else, box-only 0.
+- Line 4: 3P% on 099a203: box 453/1,216 = 37.3%; record 453/1,434 = 31.6%; record without the fouled misses 453/1,216 = 37.3% (exact).
+  Today's build: box 840/1,880 = 44.7%; record 844/1,895 = 44.5%; record minus the kinds, plus the 303 box-only misses, no-basket makes
+  as misses: 840/1,880 = 44.7% (exact). The 37.3 against 44.7 is the build (what changed since 16 Dec), not the matching.
+- Line 5, for the Mediator: on the head of Animation with main merged: `node sim/cli.js --rules half --matches 24 --seed 1 --minutes 10
+  --threads 2 --stats-dir /tmp/m29` then `node tools/stats/fga-match.js /tmp/m29/*.jsonl --threads 2` (about 4 minutes each).
+- Seen, not this task: 303 loose-ball fouls while a three is still in the air (16% of threes) look like a gameplay bug (both players
+  chase the rebound before it lands); and 470 shooting fouls on misses in 24 games. Proposed follow-ups for the Mediator, not filed.
+- Not done: no `src/` change (spec); no NBA statisticians' text found to cite (FIBA and NCAA only).
+- Expected in CJ's game: nothing changes.
+Verdict (Mediator, 17 Dec 2026, 15:20): **Done.** Size 20 minutes; actual 33 (14:29 to 15:02).
+1. Done. Mediator: the command on Animation 3b5e0e0 with main merged (a184eb3), then `tools/stats/fga-match.js`: 3,731 shots, box FGA
+   3,563, 3PA 1,880, every number the Agent's. The script proves its replay is the saved game first ("Replay check: 24 games ... equal").
+2. Done. Unaccounted 0 of 3,731; box-only attempts 303, by kind.
+3. Done. Per kind: the rules' answer with source ids (`data/reference/stat-rules-fga.json`), and which record is wrong: the shot record
+   (fouled misses kept, because `fouled` is not a saved column, `src/stats.js` 28; shots in the air dropped by `rulesPlaceYou`, never ended).
+4. Done. 3P% reconciled exactly on both builds (37.3% on the research room's 099a203, 44.7% today).
+5. Done (re-run above). 6. Done: `tools/stats/fga-match.js`, `data/reference/` (with ids), this file.
+In a sentence for CJ: the scoreboard's count is right; the saved shot list keeps missed shots that were fouled and loses shots that were in
+the air when a foul was called, so anything read from the saved list (the research room's numbers, the stats dashboard) was off. M42 fixes
+the saved list.
 Outside review (after two misses): -
 CJ's game: -

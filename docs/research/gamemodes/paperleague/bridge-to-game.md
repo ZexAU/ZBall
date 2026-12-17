@@ -87,6 +87,14 @@ chosen minus best), a pool of random builds, the price analysis with its noise, 
 game's own runs, in short bursts, then point at what to investigate: a trend is a hint, never a verdict. Route 1 and
 route 2 below are this plan; routes 3 and 4 (a shared record, a transfer check) matter less now.
 
+**First hint confirmed (17 Dec 2026, afternoon).** CJ had predicted at midday: "if slashers start dominating, it's likely
+cause our movement is currently broken and running in a straight line is OP". The game's own pace check (M39,
+`docs/headless-sim.md` "Pace") found it: 73 to 81% of field-goal attempts are dunks, made 97% of the time, the median shot
+4.2 s into the possession; a drive is worth about 1.9 points from the inbound on, so bots run straight in and dunk.
+Possessions run about 2.2 times faster in real time than the NBA's. Against the NBA baseline (CJ's yardstick), the
+at-rim make rate is 69.6% (0 to 3 ft, basketball-reference). The Paper League showed the same shape for the same kind of
+reason (the best option never gets worse because the defence never adapts), and the three blind reviews agreed on it.
+
 ## 4. Ways to tie the simulator to the game (the Agent's proposals, best first)
 
 1. **Use the simulator's method on the game itself (no simulator needed).** Random builds through the game's headless
