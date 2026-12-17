@@ -52,6 +52,8 @@ jobs:
           grep -q "ownCapsule: 0," src/tuning.js && sed -i "s#ownCapsule: 0,#ownCapsule: 1,#" src/tuning.js || echo "::warning::ownCapsule default not found in Animation's tuning.js (merge main into Animation)"
           # touch layout for phone testing (M28): Auto on /test/, Off on main
           grep -q "touchControls: 'off'," src/tuning.js && sed -i "s#touchControls: 'off',#touchControls: 'auto',#" src/tuning.js || echo "::warning::touchControls default not found in Animation's tuning.js"
+          # the 5-second count runs on any hold, pivots do not reset it (M36): 'held' on /test/, 'close' on main
+          grep -q "holdCount: 'close'," src/tuning.js && sed -i "s#holdCount: 'close',#holdCount: 'held',#" src/tuning.js || echo "::warning::holdCount default not found in Animation's tuning.js"
           # 5v5 first cut (M33): Tools > Watch 5v5 on /test/, off on main
           grep -q "fiveOn: 0," src/tuning.js && sed -i "s#fiveOn: 0,#fiveOn: 1,#" src/tuning.js || echo "::warning::fiveOn default not found in Animation's tuning.js"
           # Visible label and tab title so you always know which build this is.
