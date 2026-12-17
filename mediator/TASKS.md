@@ -212,6 +212,9 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
+- Backlog (CJ, 18 Dec 01:31: "M58 can be backlog, we should focus on the game"): M58, no dunk monkeys: wingspan and weight limited by
+  height from the sourced data (physical-limits.json brief4.wingspan, LIMIT_BMI), every build number audited. The full task text is in git
+  (a261611, mediator/TASKS.md); re-open it as written.
 - Backlog (CJ, 18 Dec 00:35: "ignoring the gather until later, likely list it as backlog"): the dunk gather is two-handed, then one hand
   goes up; today the drawing slides the ball between hands in the rise (M50 Results, `skelHandSwap`), so it floats off the palm.
 
@@ -265,40 +268,6 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
-
-## M58: No dunk monkeys: every body number limited to a real body of that height (wingspan first), and every stat checked for the same
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (a table of every build number, the wingspan and weight limits, the editor, saved builds)        For: whichever Agent chat is free
-Why: CJ, 18 Dec 01:29 (a screenshot of a short player whose hands hang to his knees): "you can currently make a dunk monkey. we limited
-physicals, but not to have a short person with a 190cm vert have 2.5m wingspan ... may end up being a look at every stat". Already sourced,
-not applied: `data/reference/physical-limits.json` brief4.wingspan (monson2018): W = h + 10.8 cm + 5.8 cm x z, z from -2.7 to +4.3 (the most
-extreme real arms measured), so at 1.50 m the longest real wingspan is about 1.86 m; LIMIT_BMI (src/limits.js) for weight by height;
-`docs/physical-limits.md` sections 3b and 6. Speed, vertical, quickness and strength already have height ceilings (`ratingCeiling`).
-Spec: (a) a table of every number a build sets (height, wingspan, weight, standing reach if set, each rating, anything else the editor or
-a saved build holds): its real limit by height if `data/reference/` has one (source id), whether the game applies it today, and where;
-(b) wingspan limited to the sourced band for the build's height (min and max) wherever a build is made or changed (the My Player editor,
-presets, bots' random builds, saved builds on load: clamped, with a log line), and the same for weight by LIMIT_BMI if it is not applied;
-(c) every other number with sourced data and no limit gets one the same way; one with no data is listed, not guessed (a follow-up if it
-matters). The editor shows the limit (the slider cannot go past it; the reason in plain words, for example "longest real arms at this height").
-Must not change: the rating ceilings already built; builds inside the limits.
-Switch: `bodyLimits` (on by default, the new rule since M57); with it off the regression equals the baseline.
-Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (with it on, the baseline re-recorded if a preset or bot
-   build changes, the reason in the commit).
-2. The table (a), every number, with source ids or "no data".
-3. A build of 1.50 m with wingspan 2.50 m (CJ's case): the editor cannot make it; a saved one is clamped on load to the limit (the values in the
-   log); the same for the tallest and shortest heights at both ends of the band.
-4. Every preset and the bots' random builds: how many were outside a limit before (and which), 0 after.
-5. Files: as needed (`src/ratings.js`, `src/limits.js`, the editor (`src/gallery.js` or `src/menu.js`), `src/tuning.js`, `src/panel.js`),
-   `docs/physical-limits.md`, `mediator/TASKS.md` (Results).
-Keep it lean: each check once. Report a hitch at once (Agent rule 9).
-Reading rule: the limits come from the sourced numbers only (no tolerance added); line 3 and 4 counts are exact. Stop condition: if a number
-the game uses has no sourced limit and CJ's case needs one, stop and say which, rather than pick one.
-Expected in CJ's game: in My Player, a short player's wingspan slider stops at what a real person of that height can have (about 1.86 m at
-1.50 m), and weight likewise; an old saved build outside that is brought to the limit when loaded.
-Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
 
 ## M56: Fix the after-make stall, then turn play-on-after-a-make and the new dunk on (on the new main, after M57)
 Status: Open (after M57)        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
