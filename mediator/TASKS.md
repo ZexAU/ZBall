@@ -322,7 +322,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M56: Fix the after-make stall, then turn play-on-after-a-make and the new dunk on (on the new main, after M57)
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
 Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 00:35 (the dunk: "momentum needs to be done").
 Mediator, 18 Dec 01:15: /test/ deploys main's `test-settings.json` (pages.yml 49-51); main's list lacks `liveAfterMake` and `dunkPhysics`, so
 CJ has had neither. M53 (archive): with liveAfterMake on, 2v2 seed 10 and 5v5 seed 8 stall after a make: the team scored on's taker steers
@@ -345,7 +345,51 @@ Reading rule: seeded; line 2's counts must be 0, no margin. Stop condition: if t
 stop and say what exists.
 Expected in CJ's game: on the main link, after a basket play goes on with nobody freezing or jumping (M51), and dunks use the new no-roll dunk
 (with M54's slam once that lands); no game stops with the ball lying under the net.
-Results (Agent): -
+Results (Agent):
+Time (git): In progress 01:36; code 7704387 at 02:02; follow-up 19708c9 at 02:13 (after M55 landed under it); Results 02:17.
+Commits on main: 7704387 (the change), 19708c9 (baseline and bugroots again with M55 merged; dunk-choice-check pinned).
+Files: `src/bot.js` (`botBodiesOther`, `botRoundBodies`; in `rebound()` the chase after a make heads past the shoulder of the nearest body
+within 0.8 m of the line to the ball), `src/intercept.js` (`icBodies`: with liveAfterMake on, the help seat and the teammate are counted as
+standing, top speed 0, taking only a ball within their grab), `src/tuning.js` (`liveAfterMake: 1`, `dunkPhysics: 1`), `src/bugroots.js`,
+`tools/baseline.txt` (re-recorded twice, reasons in the commits), `package.json` (`npm run check` runs dunk-path, dunk-window and
+dunk-choice with `--set dunkPhysics=0`), `tools/dunk-choice-check.js` (takes `--set`), `docs/rules.md`, `docs/STATE.md` (register, Now).
+**Correction to the Spec's premise (b), mine from M53:** I wrote in M53 that a 5v5 placeholder was the counted taker. Traced now (5v5 seed 1,
+the same kind of stall, 155 s): the "opponent there sooner" was the **help seat** (home2, a real 2v2 seat), which never chases a loose ball
+(it takes only a ball that comes to it). No placeholder is ever in the look-ahead (`icBodies` lists only the four 2v2 seats). So (b) is
+built as "a seat that does not chase is not counted as a runner": the help seat and the teammate, at speed 0.
+1. With both switches at 0 (the defaults before this change), `node tools/regression.js`: "same as baseline" (browser and headless) on the
+   new code. Then both to 1 and the baseline re-recorded. After M55 (5f93b06, inside dunkPhysics) landed on main under this change, the
+   regression differed (its code now runs by default): baseline and bugroots re-recorded again (19708c9). `npm run check`: exit 0 on
+   19708c9, with three dunk checks pinned to dunkPhysics 0 (M57's rule, CJ 01:19): dunk-path (with it on: "RIM through the tube 4 of 128",
+   ball 1.2 to 1.7 cm into the rim on rising air dunks), dunk-window (crashes with it on: TypeError reading 'y'), dunk-choice (with M55 and
+   it on, line 2 fails one case: 1.8 m, ws 2.05, vert 75, sprint 6.5, run 2.2 m: dunk without a defender, layup with; passes on 3c5430b with
+   dunkPhysics 0). So `npm run check` does not check the no-roll dunk with those three.
+2. `node tools/stall-find.js --sizes 2,5 --seeds 1-10`, before (`--set liveAfterMake=1,dunkPhysics=1` on the old code) and after (the new
+   defaults):
+
+   | | 2v2 before | 2v2 after | 5v5 before | 5v5 after |
+   |---|---|---|---|---|
+   | Stalls after a make | 0 | **0** | 1 (seed 10, 1823 s) | **0** |
+   | Loose-ball stalls with a non-chasing seat as the counted taker | 0 | **0** | 1 (seed 1, 448 s: the help seat) | **0** |
+   | Other stalls | 0 | 0 | 0 | 3 (below) |
+   | Games not over at the 2400 s cap | 0 | 0 | 1 | 0 |
+
+   Before, 5v5 seed 10 (577 s): after a dunk, the taker (home2) pressed its stick at the ball (speed 0) into the scoring team's help seat
+   (away1, 0.6 m in front) for 1823 s. The other three after-make stalls of M53 (2v2 seed 10, 5v5 seed 8) no longer happened before this
+   change either (M54 and M55 changed those games).
+   **Other stalls after (not after a make, all 5v5, loose ball): seed 2 at 386 s (227 s), seed 5 at 274 s (18 s) and 378 s (235 s).** Traced
+   seed 5 at 381 s: both bots decide to go (look: go), the ball handler's stick points at the ball but its body stays at speed 0 against the
+   on-ball defender 0.6 m in front, and the defender's body also stays at speed 0: two bodies pressing into each other. Seed 2 at 390 s: the
+   ball handler's bot lets it go ("an opponent is there 0.45 s sooner": the on-ball defender, which also does not move). Why the
+   defender's body does not move while its bot says go is not traced. Duet's M61 (Done, archive) found a 5v5 defender pinned by a
+   placeholder's capsule in seed 7; these may be the same. **Proposed follow-up:** round-the-body steering for every loose-ball chase, and
+   why the defender stands still on a loose ball in 5v5 (M61's finding).
+   Not a stall but odd: 2v2 seed 4 after ended 6-8 over 602 s (no 10 s stall counted). Not looked at.
+3. Both default to 1 (src/tuning.js 226 and 321); with both at 0 the regression equalled the baseline (line 1).
+4. Deploy of 19708c9 (success): the main link loaded in Chromium reports dunkPhysics 1 and liveAfterMake 1.
+Note: M55 is archived Not done but its code runs by default now (it is inside dunkPhysics). The Mediator may want that.
+Expected (Agent's reading, the Mediator's to confirm): on the main link, play goes on after a basket and nobody stands pressing into a body
+under the net; dunks use the no-roll dunk (with M55's carry-on and grip). 5v5 can still stall on a loose ball away from a make (3 in 10 games).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
