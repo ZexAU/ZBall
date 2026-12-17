@@ -97,6 +97,7 @@ Every switch that changes behaviour, what it changes and its status (`CLAUDE.md`
 | `touchControls` (Settings > Controls and camera > Touch controls) | 'off', 'auto' | 'off' | 'auto' (deploy time, PR #358) | testing (M28); a touch layout for phone testing, shown from the first touch on a touch screen. Its slider `touchSprintAt` (0.95) is a feel value, not a switch |
 | `holdCount` (Rules > 5-second count) | 'close', 'held' | 'close' | 'held' (deploy time, PR #373) | testing (M36); 'held' counts any hold, pivots do not reset it (CJ's stopgap) |
 | `botFinishAsk` (Bot IQ > Bots finish only when they can) | 0, 1 | 0 | 1 (deploy time, PR #402) | testing (M44); a bot taps for a layup or dunk only when `finishFor` would give one, asks again until the press |
+| `airDunk` (Finishing > Dunk from the air) | 0, 1 | 0 | 1 (test-settings.json, PR #407) | testing (M45); in the air with R2 the shot stick dunks when the flight can get the ball over the rim; slider `airDunkHandSpeed` 4 m/s is a feel value |
 | Sandbox layer "Reach-aware feet" (`LY.reach`, `tools/anim-sandbox/`) | on, off | not in the game | on (sandbox only) | testing (M22, stopped); off is the sandbox before M22 exactly |
 
 ## What ZBall is
