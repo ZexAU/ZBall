@@ -241,7 +241,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M36: Holding the ball 5 seconds without dribbling is a violation, wherever the defender is
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 1 hour (one count, a setting, a seeded check)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 1 hour (one count, a setting, a seeded check)        For: the Agent project's second chat
 Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
 it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
 in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
