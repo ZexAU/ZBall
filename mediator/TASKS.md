@@ -241,7 +241,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M33: 5v5, first cut: a full-court bot game, ten players, headless and watchable at /test/
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 3 hours (seat list and six bodies, a matchup table, placeholders, the sim option, drawing ten, a way in, checks)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 3 hours (seat list and six bodies, a matchup table, placeholders, the sim option, drawing ten, a way in, checks)        For: the Agent project's main chat
 Why: CJ, 17 Dec 11:43: "Today we implement 5v5, work on things as we go"; 11:46: "Headless is faster but can get stuck trying to make
 things work or not observing obvious issues, so it's best if there's a way that I can see it as well"; "The menu plan is kinda useless
 while we develop stuff so that isn't a gate"; 11:52: "open up the rules to allow them to do anything rather than coding in specific
