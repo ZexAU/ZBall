@@ -3318,3 +3318,112 @@ Verdict (Mediator, 17 Dec 2026): **Done.**
 4. Done. Files: `tools/page.js`, `tools/net-test.js` (and `mediator/TASKS.md`); nothing in `src/`.
 Outside review (after two misses): -
 CJ's game: -
+
+## M28: A simple touch layout for testing on a phone: joystick, Shoot, Jump, Pass
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 2.5 hours (a touch input source, four controls, menus by touch, one headless touch test, screenshots)        For: the Agent project's second chat
+Why: CJ, 17 Dec: "can you write a task for a simple mobile touch layout. A joystick, shoot, jump, pass button. Just to mimic right stick,
+South and West button. Shoot button can be enter, jump button can be cancel/back. Stick at max can be auto sprint. ... It's not meant to
+replace the game or cover every control, just act as sufficient inputs to test on phone." Defaults the Mediator chose while CJ was away
+are listed under Spec (marked "default") for CJ to change.
+Spec:
+- A new input source in `src/input.js` (beside the keyboard and the pad, the same shape), shown only on a touch screen (the first touch
+  shows it; a key press or pad input hides it again), drawn as a plain HTML/CSS overlay over the game, no new library.
+- Joystick (left part of the screen, default: it appears where the thumb lands): the left stick, analog, same dead zone as the pad.
+  At full tilt (default: 95% of its radius or more) it also holds sprint (R2); a slider `touchSprintAt` (0.8 to 1.0), and 1.0 turns it off.
+- Shoot (right side): holding it is the right stick held at full tilt toward the basket (forward), letting go is the stick's release,
+  so the shot meter, green window, layups and dunks work as with the right stick (shot mode as set; R2 from a full joystick tilt still
+  makes a drive into a dunk). In menus, Shoot is confirm (Enter / Cross).
+- Jump: Cross (South) in play. In menus, Jump is back (Esc / Circle).
+- Pass: Square (West): a chest pass with the ball, a call for it without.
+- Menu button: the touch **Menu** button `docs/menu-spec.md` already describes (corner, during a game) opens the pause menu (Options);
+  in menus the joystick moves the focus (up, down, and left/right on a choice), Shoot confirms, Jump goes back.
+- Several fingers at once: joystick and a button together, and Shoot held while the joystick moves.
+- Buttons at least 64 px, thumb-reach on a phone held sideways (default: landscape first; portrait must still work). The page does not
+  scroll, zoom or select text under the controls (`touch-action: none` on them).
+- Online: a guest on a phone sends the same input as a pad (the input shape is the same; no netcode change).
+Must not change: keyboard and pad input; anything when the switch is off or no touch screen is used.
+Switch: `touchControls` (Settings > Controls, Off / Auto): Off on main, Auto (shown on a touch screen) on /test/.
+Pass lines:
+1. Switch off: `npm run check` passes and `node tools/regression.js` equals the baseline exactly (Results show it).
+2. A headless touch test (Playwright, a phone viewport with touch, landscape and portrait), each a yes from the game's state or log:
+   a drag on the joystick moves the player that way; full tilt sets sprint; under 95% it does not; Shoot held 0.5 s then released makes a
+   shot with a meter reading; Jump makes a jump; Pass with a teammate makes a pass; joystick held plus Shoot pressed works (two touches);
+   the Menu button opens the pause menu, the joystick moves its focus, Shoot opens a row, Jump goes back and closes it.
+3. On a desktop browser with no touch, nothing is drawn and no input changes (the test checks it).
+4. Screenshots attached: a game on a phone viewport, landscape and portrait, with the controls; the pause menu open by touch.
+5. `docs/menu-spec.md` (Touch) and `README.md` (controls) updated in the same PR; `CLAUDE.md` Menus line if the input files change.
+6. Files: `src/input.js`, a touch file if needed, `src/menu.js` (Menu button and the setting), `src/tuning.js`, `css/style.css`,
+   `index.html`, a test under `tools/`, the docs above, `mediator/TASKS.md` (Results).
+Reading rule: yes or no per item. Stop condition: if the right stick's shot cannot be driven by a button press without changing the
+shot code, stop and say what is missing (no shot code changes in this task).
+Expected in CJ's game: at /test/ on his phone, a thumb stick on the left moves him (pushed all the way he sprints); on the right, Shoot
+(hold and let go, like the right stick), Jump and Pass; a Menu button in the corner, and in menus Shoot picks and Jump goes back.
+Results (Agent):
+- Commits: on `Animation`, 7ff7806 (the build, docs, baseline settings line) and def78ee (the test also checks the direction of the move);
+  the branch was based on Animation 29e3b60 with main merged in (ca959f7, bf12ab6, conflict in `tools/page.js` resolved by keeping
+  both main's popup helpers and Animation's `ZBALL_GAIT` start-up). On `main`, PR #358 (734367e): one deploy-time line in
+  `.github/workflows/pages.yml` that sets `touchControls` to `'auto'` in the /test/ copy, beside the `ownCapsule` line. That file is
+  not in line 6's list; it is how "Auto on /test/" is done without changing main's default. /test/ checked after the deploy: its
+  `src/tuning.js` reads `touchControls: 'auto',`.
+- Files: `src/input.js` (the touch source `touchUI` / `touchSource`; `input.sample()` merges it only while it is shown, otherwise the
+  old code path runs as before, renamed `sample0`; a pad press hides it), `src/menu.js` (`gameMenu.touch(cmd)`: Menu button, select,
+  back, and the joystick's direction through the pad's own `step`; the **Touch controls** row, Off / Auto, under Controls and camera),
+  `src/tuning.js` (`touchControls: 'off'`, `touchSprintAt: 0.95`), `src/panel.js` (slider "Touch stick sprint at", 0.8 to 1),
+  `css/style.css` (the layer, above the pause menu so it works there), `tools/page.js` (`open()` takes `touch` and `viewport`),
+  `tools/touch-test.js` (new), `tools/baseline.txt` (settings line only), `src/bugroots.js` (regenerated), `docs/menu-spec.md`
+  (Touch), `README.md` (a Touch controls table), `CLAUDE.md` (Menus line). No separate touch file; `index.html` unchanged
+  (the layer is made in code). No shot code changed: Shoot drives the right stick as `rs {x:0, y:1, m:1}` held, then `m:0`; the stop
+  condition was not met.
+- Line 1, switch off: `node tools/regression.js` after `npm run check:update`: "Browser: same as baseline", "Headless sim: same as
+  baseline". Before the update it differed only at line 129, the settings line; the only change in that line is the two new keys
+  `{"touchControls":"off","touchSprintAt":0.95}` (no existing value changed, checked by parsing both lines). `npm run check`: exit 0.
+- Line 2, `CHROMIUM_PATH=/usr/bin/google-chrome node tools/touch-test.js` (real touch events through Chrome DevTools, trusted
+  pointer events of type touch; phone 844x390 landscape and 390x844 portrait). Run three times: 43 of 43 PASS each time. Raw lines
+  (landscape; portrait the same within a few cm or ms):
+  drag moves the player 1.02 m in 0.7 s, input {x 0.37, y 0.37}; went the way of the drag: 0 degrees off the stick direction;
+  joystick at 59% does not sprint (stance square); at 93% does not sprint; full tilt sprints (input sprint true, stance sprint);
+  Jump: off the floor, rose 1.09 m; joystick and Shoot together: stick 0.53, right stick m 1;
+  Shoot held 0.5 s and released: "SHOT Meter held too long at 100% (0.60 s), green 75-85%: LATE, 91 ms late";
+  Pass with a teammate: "PASS Passing to teammate: intent continue, they move 1.65 m during the 0.76 s flight";
+  Menu button opens the pause menu (Practice); joystick down moves the focus "Resume" -> "Reset ball", on down to "Settings";
+  Shoot opens it ("PAUSE > SETTINGS"); Jump goes back and closes the menu; no page errors. Buttons: Shoot 96 px, Jump and Pass
+  72 px, Menu 64 px.
+- Line 3: the same test on a desktop page (no touch screen, maxTouchPoints 0, setting on Auto): nothing drawn, two mouse clicks
+  give no input, no page errors. Keyboard and pad paths: with the layer hidden `input.sample()` runs the old code unchanged.
+- Line 4, screenshots: `mediator/evidence/2026-12-17-m28-touch-landscape.png`, `...-portrait.png` (a game with the controls, a
+  finger on the joystick), `...-landscape-menu.png`, `...-portrait-menu.png` (Settings opened by touch). In portrait the buttons sit
+  higher so they clear the "Controls / Play online" notes along the bottom.
+- Line 5: done (menu-spec Touch, README, CLAUDE.md Menus line), on Animation with the code.
+- Not done or not checked: menu rows are not tapped directly (the spec's 44 px rows and tap to activate stay to build; touches in the
+  menu go through the joystick and buttons). In the menu the Jump button sits over the panel's bottom right corner in landscape.
+  Not tried on a real phone or online as a guest (the input shape is the pad's, no netcode change). The joystick is fixed size
+  (60 px reach); its "that way" check only tried one direction. The 0.5 s hold read LATE with the default meter; that is the meter,
+  not the touch.
+- Expected in CJ's game (for the Mediator to confirm): at /test/ on a phone, the first touch shows the controls; the left thumb
+  moves, pushed right out it sprints; Shoot hold and let go shoots; Jump, Pass; Menu top right, and in menus Shoot picks, Jump goes
+  back. Main (GitHub Pages) shows nothing unless Touch controls is set to Auto.
+Verdict (Mediator, 17 Dec 2026): **Done.** Checked on `Animation` d8e003f (contains 7ff7806 and def78ee) and `main` 734367e.
+1. Done. `node tools/regression.js` (Mediator's run): "Browser: same as baseline", "Headless sim: same as baseline". The baseline change in
+   7ff7806 parsed: one settings line, two new keys `touchControls: 'off'`, `touchSprintAt: 0.95`, no existing value changed. Every part of
+   `npm run check` run one by one: all exit 0 (menu, pose, ref, dribble, traj, shot compare, shot live, dunk path, window, choice, gather,
+   dribble scale, crossover, snapshot, limits, bugroots).
+2. Done. `tools/touch-test.js` run three times by the Mediator: 43 of 43 PASS each time, the raw lines as in Results. Judge checked: with
+   sprint forced on and Shoot's stick cut (scratch copy of `src/input.js`, restored) it fails 8 lines (59% and 93% sprint, Shoot with the
+   joystick, the shot) in both orientations. The events are real touch events (DevTools `Input.dispatchTouchEvent`).
+3. Done. The desktop part of the same test: nothing drawn at maxTouchPoints 0, clicks give no input. Read in the diff: with the layer not
+   shown, `input.sample()` returns `sample0()`, the old body; the only line added to it hides the layer on a pad press.
+4. Done. The four screenshots are in `mediator/evidence/` (looked at: landscape and portrait game with the controls, pause menu by touch).
+5. Done, with one stale sentence: `docs/menu-spec.md` Touch is updated, but its "No footer legend" paragraph (line 418 on `Animation`)
+   still says virtual buttons are "not planned". README and the `CLAUDE.md` Menus line are updated. Listed below as a small follow-up.
+6. Done. Files as listed; outside the list and accepted: `src/panel.js` (the slider the Spec asks for), `src/bugroots.js` (regenerated, a
+   `CLAUDE.md` rule), `tools/page.js` (the test's touch viewport), `.github/workflows/pages.yml` on main (how /test/ gets Auto).
+Root cause or workaround: not a fix; a new input source. No shot code changed (Shoot drives the right stick's own path).
+Expected in CJ's game (at https://zexau.github.io/ZBall/test/ on his phone, sideways first): nothing on screen until he touches it; then a
+thumb stick appears wherever his left thumb lands and moves him; pushed right to the edge he sprints. On the right, a big orange Shoot
+(hold, then let go, exactly like the right stick: the meter shows, a release in the green goes in more), Jump and Pass; a Menu button top
+right. In menus the thumb stick moves up and down the rows, Shoot picks, Jump goes back. Not there yet: tapping a menu row directly does
+nothing (use the stick and Shoot); in a sideways menu the Jump button sits over the menu's bottom right corner. The main link shows none of
+it unless Touch controls is set to Auto. If his phone does something else (nothing appears, the page scrolls, two thumbs fight), that is
+a miss to record here.
+Outside review (after two misses): -
+CJ's game: -

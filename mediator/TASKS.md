@@ -142,6 +142,40 @@ Claude Doc https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, to be committed by
 into stillness against a stop into a re-launch, or reading intent from the stick: those are the new briefs.
 Agreed by CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match".
 
+## Plan: the game's numbers, measured in the game itself (Mediator, 17 Dec; replaces the first version of this plan)
+
+CJ, 17 Dec 11:35: "I want to prepare our game first, and ideally replicate what the Sim is doing in our headless, rather than making two
+separate programs run identically. The current Sim data is essential a proof of concept and shouldn't shape our decisions yet. If you and
+the game mode chat can work together today to ensure the overnight run tonight is faithful to the current live state of our game, and
+automatically update as we do our game, that's the goal." Earlier: "i really wnat the data to matter for our game, whether it be the game
+itself, or the best way to handle player growth"; "im worried that the things we draw from the simulator though wont be able to be matched
+in game".
+
+**What it means.** One program: the overnight run plays ZBall's own headless sim (`sim/`, the same code and rules step as the browser),
+never a copy of its logic. The Paper League's method comes across (random builds, a pool runner, value per player, a price per rating
+with its noise: `paperleague/pool.js`, `analyze.js`) as tools in `tools/`; its dice engine does not. Faithful means the build CJ plays:
+the `/test/` build (`Animation` with the switches `pages.yml` turns on at deploy). Updates by itself means the run starts from the branch's
+newest commit, reads the same switch list the deploy uses, and stamps every record with the commit and the settings, so nights on
+different builds are never mixed. The Paper League's numbers do not shape decisions (CJ). The transfer check (old phase 2) is no longer
+needed: there is no second engine to agree with.
+
+**Speed** (Mediator, 17 Dec): 4 ten-minute 1v1 rules games in 30 s on 2 threads in the cloud workspace (127x real time, 64x a thread).
+CJ's PC (Ryzen 7900X, 23 threads, `paperleague/README.md` overnight run 1): about 15,000 games an hour, 100,000 to 150,000 a night.
+Enough for about 2,000 random builds at 50 or more games each, 1v1. Not millions: the run is sized to the noise, not to a target count.
+
+**Order** (rewritten 17 Dec 11:43; CJ: "Then we pause and break it down into smaller steps. Today we implement 5v5, work on things as
+we go, and we need to find a way to speed up the sim"):
+1. Today, side by side: M31 (what in the game assumes two players a side, counted, then 5v5 in small steps) and M32 (where a headless
+   game's time goes, then speed-ups that leave every result identical).
+2. The game's flaws as we go, each measured first: fouls (the headless runs used `foulsOn: true`, CJ plays with fouls off), steals
+   (body capsule, M13's `ownCapsule`, on only in /test/), short shots (release timing and the rim) (A16, CJ 17 Dec).
+3. M29 (the two shot counts) before anything reads attempts from the records.
+4. M30, the overnight runner, once 5v5 and the speed-ups exist; it plays with CJ's settings (fouls off) and the /test/ switch list.
+5. Player growth and seasons in the headless game later.
+**The game-mode chat's part** (CJ, 17 Dec 11:35: "you and the game mode chat can work together today"): through the repo, as with the
+Agent. It writes in its own folder what its analysis needs from a game record and which of its tools come across; it reviews the ported
+analysis there. The Agent builds in `tools/`; nothing in `src/` or `tools/` loads `docs/research/gamemodes/`.
+
 ## Research briefs for Claude Duet (Mediator)
 
 Written by the Mediator; CJ hands each to Claude Duet; the result comes back to the repo as
@@ -193,6 +227,10 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 00:47 | Bot dunk choice: two misses (M7, M9); the remainder is about 0.8% of dunk choices where the body changes in the one physics step between the bot's input and the press, the same exposure a person's R2 has | Closed by CJ, 17 Dec 01:25 ("Happy to close it"): parity with a person |
 | 17 Dec, 02:12 | From M19: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts | Not yet tasks; after M22 |
 | 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
+| 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly". 11:35: "replicate what the Sim is doing in our headless ... the overnight run tonight is faithful to the current live state of our game, and automatically update as we do our game" | "Plan: the game's numbers" above; M30 (tonight's runner), M29; A16 (bug or choice) open |
+| 17 Dec 11:43 | "Today we implement 5v5, work on things as we go, and we need to find a way to speed up the sim" | M31 (5v5 count), M32 (speed); A17 answered: both at once, CJ watches every step at /test/ |
+| 17 Dec | Research room's findings about the game (bot games, 1v1, 24 games): free throws 0.50 per shot (real 0.24), FT 91.6%, steals 82% of turnovers (real 57%), 5% of shots from 3 to 10 ft, wide-open jumpers 8% made (179 of 188 early releases); `sim/cli.js --teammate` cannot play a real 2v2; the off-ball bot's `OFFB.stay` 0.45 may explain little off-ball movement | Measured, not diagnosed. Record agreement: M29. Early releases: next task in the plan. FT rate and steals: after A16. 2v2 headless: plan phase 1 |
+| 17 Dec | Found by the Mediator checking M28: `docs/menu-spec.md` (on `Animation`, line 418) still says virtual buttons are "not planned"; in a sideways menu the Jump button covers the menu's bottom right corner; menu rows cannot be tapped (the spec's tap to activate) | Not yet tasks; small; after CJ has tried M28 on his phone |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -200,89 +238,238 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M28: A simple touch layout for testing on a phone: joystick, Shoot, Jump, Pass
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 2.5 hours (a touch input source, four controls, menus by touch, one headless touch test, screenshots)        For: the Agent project's second chat
-Why: CJ, 17 Dec: "can you write a task for a simple mobile touch layout. A joystick, shoot, jump, pass button. Just to mimic right stick,
-South and West button. Shoot button can be enter, jump button can be cancel/back. Stick at max can be auto sprint. ... It's not meant to
-replace the game or cover every control, just act as sufficient inputs to test on phone." Defaults the Mediator chose while CJ was away
-are listed under Spec (marked "default") for CJ to change.
-Spec:
-- A new input source in `src/input.js` (beside the keyboard and the pad, the same shape), shown only on a touch screen (the first touch
-  shows it; a key press or pad input hides it again), drawn as a plain HTML/CSS overlay over the game, no new library.
-- Joystick (left part of the screen, default: it appears where the thumb lands): the left stick, analog, same dead zone as the pad.
-  At full tilt (default: 95% of its radius or more) it also holds sprint (R2); a slider `touchSprintAt` (0.8 to 1.0), and 1.0 turns it off.
-- Shoot (right side): holding it is the right stick held at full tilt toward the basket (forward), letting go is the stick's release,
-  so the shot meter, green window, layups and dunks work as with the right stick (shot mode as set; R2 from a full joystick tilt still
-  makes a drive into a dunk). In menus, Shoot is confirm (Enter / Cross).
-- Jump: Cross (South) in play. In menus, Jump is back (Esc / Circle).
-- Pass: Square (West): a chest pass with the ball, a call for it without.
-- Menu button: the touch **Menu** button `docs/menu-spec.md` already describes (corner, during a game) opens the pause menu (Options);
-  in menus the joystick moves the focus (up, down, and left/right on a choice), Shoot confirms, Jump goes back.
-- Several fingers at once: joystick and a button together, and Shoot held while the joystick moves.
-- Buttons at least 64 px, thumb-reach on a phone held sideways (default: landscape first; portrait must still work). The page does not
-  scroll, zoom or select text under the controls (`touch-action: none` on them).
-- Online: a guest on a phone sends the same input as a pad (the input shape is the same; no netcode change).
-Must not change: keyboard and pad input; anything when the switch is off or no touch screen is used.
-Switch: `touchControls` (Settings > Controls, Off / Auto): Off on main, Auto (shown on a touch screen) on /test/.
+## M31: 5v5: everything in the game that assumes two players a side, counted (measure only)
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a search of `src/`, `sim/`, `tools/`, a headless spike not committed, one report)        For: the Agent project's main chat
+Why: CJ, 17 Dec 11:43: "Today we implement 5v5, work on things as we go". CJ, 17 Dec 11:35: "replicate what the Sim is doing in our
+headless" (the Paper League plays 5v5 full court). The game today has four seats (Blue 1, 2, Red 1, 2; `src/menurules.js`), a 2v2
+teammate bot (`src/teammate.js`, `offBotStep`) and a defender bot; `CLAUDE.md` asks slots to be "human, bot or empty", not fixed counts.
+Spec: measure and report; no game change. (a) Every place that assumes at most two a side or a fixed list of players (seats, `pl`/`mate`/
+`def` globals, arrays sized 2 or 4, physics bodies made at start, bots, rules (possession, inbound, fouls, out of bounds, shot clock),
+online snapshot, stats records, bug log, camera, HUD, sim and tools), each with file and line and what it would need for five. (b) A
+spike not committed: ten bodies in one headless rules game, full court, five bots a side doing anything, timed per physics step against
+today's 1v1 and 2v2, so M32 and the plan know the cost. (c) The order of the build, as small tasks each under 2 hours, from the count: the
+first ends in a 5v5 bot game that runs in both places from the same code: headless (it finishes) and in the browser on /test/, where CJ
+can watch it (a plain way in is enough, for example a Tools or Practice entry; the menu spec is not a gate during development, CJ 17 Dec).
+Every later step also ends in something CJ can see at /test/, not only a headless number.
+Must not change: anything committed in `src/`, `sim/`; the regression run.
 Pass lines:
-1. Switch off: `npm run check` passes and `node tools/regression.js` equals the baseline exactly (Results show it).
-2. A headless touch test (Playwright, a phone viewport with touch, landscape and portrait), each a yes from the game's state or log:
-   a drag on the joystick moves the player that way; full tilt sets sprint; under 95% it does not; Shoot held 0.5 s then released makes a
-   shot with a meter reading; Jump makes a jump; Pass with a teammate makes a pass; joystick held plus Shoot pressed works (two touches);
-   the Menu button opens the pause menu, the joystick moves its focus, Shoot opens a row, Jump goes back and closes it.
-3. On a desktop browser with no touch, nothing is drawn and no input changes (the test checks it).
-4. Screenshots attached: a game on a phone viewport, landscape and portrait, with the controls; the pause menu open by touch.
-5. `docs/menu-spec.md` (Touch) and `README.md` (controls) updated in the same PR; `CLAUDE.md` Menus line if the input files change.
-6. Files: `src/input.js`, a touch file if needed, `src/menu.js` (Menu button and the setting), `src/tuning.js`, `css/style.css`,
-   `index.html`, a test under `tools/`, the docs above, `mediator/TASKS.md` (Results).
-Reading rule: yes or no per item. Stop condition: if the right stick's shot cannot be driven by a button press without changing the
-shot code, stop and say what is missing (no shot code changes in this task).
-Expected in CJ's game: at /test/ on his phone, a thumb stick on the left moves him (pushed all the way he sprints); on the right, Shoot
-(hold and let go, like the right stick), Jump and Pass; a Menu button in the corner, and in menus Shoot picks and Jump goes back.
-Results (Agent):
-- Commits: on `Animation`, 7ff7806 (the build, docs, baseline settings line) and def78ee (the test also checks the direction of the move);
-  the branch was based on Animation 29e3b60 with main merged in (ca959f7, bf12ab6, conflict in `tools/page.js` resolved by keeping
-  both main's popup helpers and Animation's `ZBALL_GAIT` start-up). On `main`, PR #358 (734367e): one deploy-time line in
-  `.github/workflows/pages.yml` that sets `touchControls` to `'auto'` in the /test/ copy, beside the `ownCapsule` line. That file is
-  not in line 6's list; it is how "Auto on /test/" is done without changing main's default. /test/ checked after the deploy: its
-  `src/tuning.js` reads `touchControls: 'auto',`.
-- Files: `src/input.js` (the touch source `touchUI` / `touchSource`; `input.sample()` merges it only while it is shown, otherwise the
-  old code path runs as before, renamed `sample0`; a pad press hides it), `src/menu.js` (`gameMenu.touch(cmd)`: Menu button, select,
-  back, and the joystick's direction through the pad's own `step`; the **Touch controls** row, Off / Auto, under Controls and camera),
-  `src/tuning.js` (`touchControls: 'off'`, `touchSprintAt: 0.95`), `src/panel.js` (slider "Touch stick sprint at", 0.8 to 1),
-  `css/style.css` (the layer, above the pause menu so it works there), `tools/page.js` (`open()` takes `touch` and `viewport`),
-  `tools/touch-test.js` (new), `tools/baseline.txt` (settings line only), `src/bugroots.js` (regenerated), `docs/menu-spec.md`
-  (Touch), `README.md` (a Touch controls table), `CLAUDE.md` (Menus line). No separate touch file; `index.html` unchanged
-  (the layer is made in code). No shot code changed: Shoot drives the right stick as `rs {x:0, y:1, m:1}` held, then `m:0`; the stop
-  condition was not met.
-- Line 1, switch off: `node tools/regression.js` after `npm run check:update`: "Browser: same as baseline", "Headless sim: same as
-  baseline". Before the update it differed only at line 129, the settings line; the only change in that line is the two new keys
-  `{"touchControls":"off","touchSprintAt":0.95}` (no existing value changed, checked by parsing both lines). `npm run check`: exit 0.
-- Line 2, `CHROMIUM_PATH=/usr/bin/google-chrome node tools/touch-test.js` (real touch events through Chrome DevTools, trusted
-  pointer events of type touch; phone 844x390 landscape and 390x844 portrait). Run three times: 43 of 43 PASS each time. Raw lines
-  (landscape; portrait the same within a few cm or ms):
-  drag moves the player 1.02 m in 0.7 s, input {x 0.37, y 0.37}; went the way of the drag: 0 degrees off the stick direction;
-  joystick at 59% does not sprint (stance square); at 93% does not sprint; full tilt sprints (input sprint true, stance sprint);
-  Jump: off the floor, rose 1.09 m; joystick and Shoot together: stick 0.53, right stick m 1;
-  Shoot held 0.5 s and released: "SHOT Meter held too long at 100% (0.60 s), green 75-85%: LATE, 91 ms late";
-  Pass with a teammate: "PASS Passing to teammate: intent continue, they move 1.65 m during the 0.76 s flight";
-  Menu button opens the pause menu (Practice); joystick down moves the focus "Resume" -> "Reset ball", on down to "Settings";
-  Shoot opens it ("PAUSE > SETTINGS"); Jump goes back and closes the menu; no page errors. Buttons: Shoot 96 px, Jump and Pass
-  72 px, Menu 64 px.
-- Line 3: the same test on a desktop page (no touch screen, maxTouchPoints 0, setting on Auto): nothing drawn, two mouse clicks
-  give no input, no page errors. Keyboard and pad paths: with the layer hidden `input.sample()` runs the old code unchanged.
-- Line 4, screenshots: `mediator/evidence/2026-12-17-m28-touch-landscape.png`, `...-portrait.png` (a game with the controls, a
-  finger on the joystick), `...-landscape-menu.png`, `...-portrait-menu.png` (Settings opened by touch). In portrait the buttons sit
-  higher so they clear the "Controls / Play online" notes along the bottom.
-- Line 5: done (menu-spec Touch, README, CLAUDE.md Menus line), on Animation with the code.
-- Not done or not checked: menu rows are not tapped directly (the spec's 44 px rows and tap to activate stay to build; touches in the
-  menu go through the joystick and buttons). In the menu the Jump button sits over the panel's bottom right corner in landscape.
-  Not tried on a real phone or online as a guest (the input shape is the pad's, no netcode change). The joystick is fixed size
-  (60 px reach); its "that way" check only tried one direction. The 0.5 s hold read LATE with the default meter; that is the meter,
-  not the touch.
-- Expected in CJ's game (for the Mediator to confirm): at /test/ on a phone, the first touch shows the controls; the left thumb
-  moves, pushed right out it sprints; Shoot hold and let go shoots; Jump, Pass; Menu top right, and in menus Shoot picks, Jump goes
-  back. Main (GitHub Pages) shows nothing unless Touch controls is set to Auto.
+1. A table under Results: every assumption found, file and line, kind, what five needs; a `grep` command list the Mediator can re-run,
+   with its counts.
+2. The spike's numbers: ms per physics step and games per hour per thread for 1v1, 2v2 and 5v5 (median of 3 runs each, spread shown).
+3. The proposed task list, each with its size, what it must not change, and what CJ will see at /test/ when it is done; the first one
+   ends in a 5v5 bot game that finishes headless and that CJ can watch in the browser.
+4. Files: `docs/headless-sim.md` (a "5v5" section) and `mediator/TASKS.md` (Results). Nothing else committed.
+Reading rule: timing noise is the spread of the 3 runs; a difference smaller than it is not claimed. Stop condition: if ten bodies cannot
+be made in one game without changing shared code, report which code blocks it and stop there.
+Expected in CJ's game: nothing changes; CJ gets the list of steps to 5v5 and what each costs.
+Results (Agent, 17 Dec 2026):
+- Files and commits: `docs/headless-sim.md`, new section "5v5 (M31)", main 629672c (PR #362); this Results. Nothing else committed (the
+  spike lives in a scratch folder; no `src/`, `sim/` or tools file changed). Stop condition not met: ten bodies were made in one game
+  from outside with the game's own `makePlayer`, `playerBodyAt`, `playerColMake`.
+- In short: the ball handler and their defender are single by nature and stay as they are. What five needs is the off-ball attacker and
+  the help defender as lists (today one each, bound to global names: `mate`, `CTX.off`, `CTX.help`), the roster from seats instead of
+  four named players (`H1`, `A1`, `H2`, `A2`), and every place that names a role ('you', 'mate', 'def', 'help') to name a player.
+- Line 1, every assumption, file and line (the same table is in the doc):
+  | # | Where (file:line) | Kind | What it assumes | What five a side needs |
+  |---|---|---|---|---|
+  | 1 | src/players.js:31-76 (`H1`, `A1`, `H2`, `A2`), :78 `const players = [H1, A1, H2, A2]` | roster | exactly four players, made by hand at load, each with its own special case | players made from a seat list (team, seat, body, kit, controller); `players` as long as the game needs |
+  | 2 | src/player.js:30-31, src/defender.js:34-35, src/teammate.js:48-49 (`playerBody`, `defBody`, `mateBody` and colliders); src/players.js:59-66 `playerBodyAt`, `playerColMake` | bodies | three bodies made at load, a fourth (A2) made lazily | a body per seat from `playerBodyAt` + `playerColMake` (the spike did this for six more without changing code); keep the first four's creation order so 1v1 and 2v2 stay bit-identical |
+  | 3 | src/players.js:81-84 `guardOf`, `mateOf`, `teamLead`, `twoOn` | matchups | one opponent to guard and one teammate per player | a matchup table (who guards whom, settable for switches), `teammates(p)` as a list, `teamLead` = the team's first seat |
+  | 4 | src/players.js:89 `CTX = { att, dfn, off }` + `CTX.help`; :176-201 `offBind`, `bindFor`, `bindOne` | roles | one ball handler, one on-ball defender, one off-ball attacker, one help defender | att and dfn stay single (one ball); `off` and `help` become lists (up to 4 each); `bindFor(att)` binds att/dfn and marks the rest off/help |
+  | 5 | src/players.js:163 `playerOn`; :165-174 `playerShow` (H2 and A2 special-cased) | roster | who is on the floor by identity (H2 with `P.mateOn`, A2 in 2v2) | on the floor by seat filled; one code path for every player |
+  | 6 | src/teammate.js:31 `let mate`, the off-ball bound names (`mate`, `mateBody`, `mateGroup`, `mateCol`, `mateCC`, `skel.mate`, `ANIM.mate`; `\bmate\.` 364 uses in 22 files) | bound globals | the off-ball player is run through one set of global names (`offBind` points them at `CTX.off`) | teammate.js's step and `offBotStep` (teammate.js:277) take the player (`p.f.mate`) and run once per off-ball player; every reader of `mate` asks about a given player |
+  | 7 | src/help.js:50-51, :103, :120, :131-133 | bound role | one help defender (`CTX.help`), guarding `CTX.off` | one help step per off-ball attacker's guard (`guardOf`), each with `p.h` (already per player) |
+  | 8 | src/handling.js:30, :64; src/rules.js:234 `rulesHolder`; src/pdefense.js:19, :110; src/defender.js:48; src/fouls.js:63, :76, :80 | ball state | `ctl.state === 'mate'`: "the teammate has it", meaning `mate` | the state names who holds it (a player id); readers ask that player |
+  | 9 | src/passing.js:27-29, :87 (`passTarget(dir) === 'mate'`) | passing | one pass target | pick the receiver among the teammates (direction, lead, openness); the catch binds that player (`teamCatch`, players.js:388, already does it for `CTX.off`) |
+  | 10 | src/teammate.js:113-116, src/players.js:388 `teamCatch` | possession | the catcher is `CTX.off` | the catcher is whoever caught it |
+  | 11 | src/contact.js:32-39 `contactBodies` | contact | bodies 'you', 'def', 'mate' (not the help defender, not A2's own) | every body on the floor by player id; the pair loop is already n² (45 pairs for ten) |
+  | 12 | src/reach.js:33-34, :73-83, :104 (`['you', 'mate', 'def']`) | reach | three reachers (help reaches in help.js) | every player reaches, by id |
+  | 13 | src/intercept.js:141-142 | loose ball | actors you, mate, def, help | every player an actor |
+  | 14 | src/fouls.js:38, :184, :187 | fouls | bodies you, def, mate; a free-throw setup places `mate` | every body; free-throw line-up for nine others |
+  | 15 | src/rules.js:19 `teamCanPlay` (A1, `P.mateOn`, `twoOn`) | rules | red can play when A1 has a controller and 1v1 or 2v2 | a team can play when every filled seat has a controller |
+  | 16 | src/rules.js:34-42 (kits of H1, A1, H2, A2), :48 `SLOT_PLAYER` b1, b2, r1, r2 | rules / seats | four seats, kits copied from A1 to H2 and A2 | kits per seat (ten); seat ids beyond four |
+  | 17 | src/rules.js:77, :209 (`bindFor(teamLead(team))`), :224-227 (help defender placed between the teammate and the basket) | rules restarts | a restart goes to the team's first player; one help defender placed | restart to the inbounder / first seat; place every defender on their man |
+  | 18 | src/rules.js:244, :252, :259, :363-364, :395 (`who` = 'you', 'mate', 'def', 'help') | rules credit | rebounds, steals, turnovers by role name | by player |
+  | 19 | src/stats.js:79 `statsCredit` (role to player), :145 (`H1`, `A1` for the team record) | stats | four roles map to four players; team meta from the first player | credit by player id (stats.js:118 already lists every player of a team); team meta from the team |
+  | 20 | src/buglog.js:28 `BUG_IDS = ['h1','a1','h2','a2']`, :109 (row has `mate.x`, `mate.z`), :163-164, :189, :344 (`teamSize` 1 or 2) | bug log | four player columns, one off-ball state | ten columns (ids from `players`); a format bump, `tools/buglog.js` reads both |
+  | 21 | src/net.js:390 `NET_OBJS` (one `mate`), :418-419 (`s.c` four roles, one help state `s.hl`), :80, :112-113, :156-187 (friend seated by H2 / A1) | online snapshot | four roles, one off-ball and one help state | every player's role and state in the snapshot (by id); seats by id (`netSeat` already is); size grows about 2.5x |
+  | 22 | src/anim.js:95-101, :130, :591; src/skeleton.js:306; src/loop.js:84 | drawing | one off-ball and one help player drawn from the bound names | draw each player from their own state (`roleMotion` in players.js:126 already does it per player) |
+  | 23 | src/players.js:314-322 `camFocus` | camera | off the ball or helping in 2v2, the midpoint with the ball | unchanged in kind (per local player); full-court framing for ten later |
+  | 24 | src/bot.js:279-280, :382-389, :478; src/teammate.js:66, :260-262 | bots | the ball handler's bot reads one teammate (`mate`) and one help defender | read every teammate and every defender (lists) |
+  | 25 | src/tuning.js:375 `teamSize: 1` (1 or 2); `P.mateOn`, `P.mateWeight`, `P.mateStrength`, `P.mateSecurity` (68 uses in 20 files) | settings | team size 1 or 2; the teammate's body in P | `teamSize` 5 behind its own switch; off-ball players' builds from their kits, not P |
+  | 26 | src/menurules.js:8-9, :19, :34, :49-50 (`SLOT_IDS` b1, b2, r1, r2; `teamSize` 1v1 / 2v2); src/menu.js:216-267, :318; src/menuplay.js:55 | menus | four seats, 1v1 or 2v2 | ten seats; the approved menu spec has four, so CJ first |
+  | 27 | sim/sim.js:22-33 (`API_SRC`: one `mate`), :64-71 `step` (one controller per team drives the bound attacker / defender), :78-92 `state()` (you, mate, def) | sim | one controller per team; the teammate and help defender run their own built-in logic | a controller per player (or per team handing out inputs), `state()` lists every player |
+  | 28 | sim/match.js:11, :23 (`teammate` true/false), :53-57 | sim | 1v1 or 1v1 + passing teammate | `teamSize` option |
+  | 29 | tools/regression.js:365-385, tools/net-test.js, tools/menu-test.js, tools/snapshot-check.js, tools/body-per-possession.js, tools/buglog-*.js (65 uses of H1..A2, 33 of teamSize) | tools | 1v1 and 2v2 | unchanged for 1v1 / 2v2 (they are the "nothing else changed" proof); 5v5 lines added later |
+- Line 1, the grep list and its counts:
+  Re-run from the repo root (main 069b429; `X` leaves out the generated files):
+  ```
+  X='src/bugroots.js|src/shotref.js|src/swishdata.js|src/limits.js'
+  for pat in '\b(H1|H2|A1|A2)\b' '\b(teamSize|twoOn\(\))' 'CTX\.(off|help)\b' '\bmate\.[a-zA-Z]' "'mate'" '\b(guardOf|mateOf|teamLead)\(' \
+    '\b(mateBody|mateGroup|mateCol|mateCC|mateRing|mateHand)\b' "\bwho === '(you|def|help)'" '\bP\.mate[A-Z][a-zA-Z]*\b'; do
+    echo "$pat: src+sim $(grep -rnoE "$pat" src sim --include=*.js | grep -vE "$X" | wc -l) in $(grep -rlE "$pat" src sim --include=*.js | grep -vE "$X" | wc -l) files, tools $(grep -rnoE "$pat" tools --include=*.js | wc -l)"; done
+  ```
+  | Pattern (what it finds) | src + sim | files | tools |
+  |---|---|---|---|
+  | `H1`, `H2`, `A1`, `A2` (the four players by name) | 139 | 7 | 65 |
+  | `teamSize`, `twoOn()` (1v1 or 2v2) | 69 | 17 | 33 |
+  | `CTX.off`, `CTX.help` (the one off-ball and one help player) | 82 | 14 | 4 |
+  | `mate.` (the one off-ball player's state, bound or `p.f.mate`) | 364 | 22 | 20 |
+  | `'mate'` (the role or ball-state name) | 85 | 23 | 7 |
+  | `guardOf(`, `mateOf(`, `teamLead(` | 13 | 3 | 0 |
+  | `mateBody`, `mateGroup`, `mateCol`, `mateCC`, `mateRing`, `mateHand` (bound off-ball body and meshes) | 89 | 8 | 0 |
+  | `who === 'you' / 'def' / 'help'` (roles named, not players) | 42 | 8 | 0 |
+  | `P.mate...` (the teammate's build and switches in P) | 68 | 20 | 2 |
+- Line 2, the spike:
+  Spike (not committed; `/tmp` script on main 069b429, `sim/context.js` as is): a headless rules game, full court, 10-minute clock,
+  watch-bots mode (every player a bot, `__demo.play` = `controlFrame` + `stepPhysics` + `readCur` each step), seed 1; 5 s warm-up, then
+  14 400 steps (120 s of sim time) timed with `process.hrtime`. "5v5" = the 2v2 game plus six more bodies made from outside with the
+  game's own `makePlayer`, `playerBodyAt` and `playerColMake` (no shared code changed) and moved every step through their own character
+  controller towards a spot near the ball: ten bodies in one world, but the six extra run no bot, no rules role, no reach, no contact,
+  no animation. Three runs of each, same seed, one thread (this machine: 2 cores).
+
+  | Game | ms per physics step, 3 runs | Median | Spread | Game clock per sim second | Games per hour per thread (10-min clock) | Sim speed, x real time |
+  |---|---|---|---|---|---|---|
+  | 1v1 | 0.152, 0.177, 0.171 | 0.171 | 0.025 | 0.53 | 156 | 49 |
+  | 2v2 | 0.205, 0.230, 0.232 | 0.230 | 0.027 | 0.63 | 137 | 36 |
+  | 2v2 + 6 bodies ("5v5", bodies only) | 0.290, 0.289, 0.279 | 0.289 | 0.011 | 0.52 | 90 | 29 |
+
+  Games per hour = 3600 / (600 s of clock / clock per sim second x 120 steps x ms per step). Differences bigger than the spread: 2v2
+  costs 0.059 ms a step more than 1v1 (two more players with bots, roles, reach, contact, animation state); the six bare bodies cost
+  0.059 ms more than 2v2. Not measured, an estimate only: five a side with every player doing what the 2v2 players do now, at 2v2's
+  0.03 ms a player: about 0.17 + 8 x 0.03 = 0.41 ms a step, about 65 games per hour per thread at a 10-minute clock (the clock ratio
+  taken as 2v2's). The game clock per sim second differs between the games (0.52 to 0.63) with what happened in each one-seed game (stoppages); it is not a cost.
+- Line 3, the proposed tasks:
+  Proposed order (each its own switch, `teamSize` 5 off by default; with it off, `node tools/regression.js` equals the baseline):
+
+  | # | Task | Size | Ends in | Must not change |
+  |---|---|---|---|---|
+  | 1 | **Headless 5v5, first cut.** Players from a seat list (ten seats, H1..A2 kept as the first four, made in today's order); bodies for the six more from `playerBodyAt`; a matchup table for `guardOf`; `teamSize` 5 puts them on. The ball handler, their guard, one off-ball attacker and their help defender play today's 2v2 code; the other three a side are placed by a simple spacing rule (attackers at five spots, defenders between their man and the basket) as real bodies the others bump into. `sim/match.js` gets a `teamSize` option | 2 h | a headless 5v5 bot game, full court, finishes, with its box score; timed | 1v1, 2v2, the regression, the menus |
+  | 2 | **Every off-ball attacker is a full off-ball player.** teammate.js runs per player (`p.f.mate`, not the bound `mate`), each with `offBotStep`; the ball state names who holds it; passes choose a receiver among the teammates; a catch binds whoever caught it | 2 h | 5v5 games with passes to any teammate; pass and catch counts per player | 1v1, 2v2 (`mate` stays bound for them) |
+  | 3 | **Every defender off the ball helps.** help.js per off-ball attacker's guard (`p.h` is per player already); bots read every teammate and defender (bot.js:279, :382, :478) | 1.5 h | 5v5 games with man-to-man and help; steals and blocks by any defender | 1v1, 2v2 |
+  | 4 | **Bodies meet everyone.** contact, reach, intercept and fouls over every body by player id (contact.js:32, reach.js:104, intercept.js:141, fouls.js:38) | 2 h | box-outs, rebounds and fouls by any of the ten | 1v1, 2v2 |
+  | 5 | **Rules and records for ten.** Restarts and inbounds by seat, credit by player id (rules.js, stats.js:79), bug log columns from `players` (format bump), `tools/buglog.js` reads both | 1.5 h | a 5v5 bug log that replays | 1v1, 2v2 records and old bug logs |
+  | 6 | **The sim and the overnight runner at 5v5.** `sim/sim.js` state of every player, a controller per player, the overnight runner's 5v5 option; then M32's speed work on the measured profile | 1.5 h | 5v5 batches with the stats dashboard | 1v1 / 2v2 batches |
+  | 7 | **Drawing ten in the browser.** anim, skeleton and meshes per player (anim.js:95, :591; skeleton.js:306; loop.js:84), camera framing; Watch bots at 5v5 behind the switch | 2 h | CJ watches a 5v5 bot game at /test/ | 1v1, 2v2 drawing |
+  | 8 | **Menus and seats** (approved menu spec has four seats: CJ first) | after CJ | ten seats, human, bot or empty | the approved spec until CJ changes it |
+  | 9 | **Online with ten** (snapshot per player, lobby seats) | later | | today's online 1v1 / 2v2 |
+- Not done or not checked: the spike's extra six run no bot logic, rules role, reach, contact or animation, so the 5v5 step cost with
+  real players is an estimate (stated as one above). Timing on this 2-core cloud machine; CJ's PC will differ in scale. `sim/` and the
+  online files were read, not run, for 5v5. The browser's per-frame drawing cost for ten is not measured.
+- What CJ should expect: nothing changes in the game; the list of steps to 5v5 and what each costs (doc section "5v5").
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M32: Where a headless game's time goes (measure only), so the sim can be made faster
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a profile of four games, a breakdown, ranked ideas)        For: the Agent project's second chat
+Why: CJ, 17 Dec 11:43: "we need to find a way to speed up the sim". Mediator, 17 Dec: 4 ten-minute 1v1 rules games took 30 s on 2 threads
+(`node sim/cli.js --rules half --matches 4 --seed 1 --minutes 10 --threads 2 --no-stats`: 127x real time, 64x a thread), so a night on
+CJ's PC is about 150,000 games; the Paper League did 7.4 million, and 5v5 will cost more per step (M31).
+Spec: measure and report; no change committed. Profile that command (`node --cpu-prof` or equal) and break the time down by part: physics
+(Rapier step), bots (decisions, look-aheads such as `intercept.js`), rules, poses and animation computed with no screen, logs and the
+session log text, stats recording, anything else over 2%. For each part, say whether a headless game needs it to get the same result.
+Then the ideas, ranked by expected gain, each with the share of time it would save, what it risks, and how to prove the results stay the
+same (every game's record identical for the same seeds); ideas that would change results (for example a longer physics step) are listed
+apart as needing CJ's word.
+Must not change: anything committed in `src/`, `sim/`; the regression run.
+Pass lines:
+1. The breakdown under Results: share of total time per part, summing to within 5% of 100%, from the profile file (named, committed under
+   `mediator/evidence/`).
+2. Each part: needed for the same result, yes or no, with the reason (file and line).
+3. The ranked ideas, each with its expected gain from line 1's shares and its proof of sameness; results-changing ideas apart.
+4. The same command's time measured 3 times (spread shown); the 1v1 numbers match M31's within that spread.
+5. Files: `mediator/evidence/` (profile), `docs/headless-sim.md` ("Speed" section), `mediator/TASKS.md` (Results).
+Reading rule: the noise is the spread of three timed runs. Stop condition: if the profile cannot attribute over 80% of the time to named
+parts, say what is unattributed and stop.
+Expected in CJ's game: nothing changes; CJ gets how much faster the sim can be made without changing a result, and what it would take.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
+Status: Open (paused by CJ, 17 Dec 11:43: "Then we pause and break it down into smaller steps"; after M31 and M32)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: the Agent project's main chat
+Why: CJ, 17 Dec 11:35: "ideally replicate what the Sim is doing in our headless, rather than making two separate programs run
+identically. The current Sim data is essential a proof of concept and shouldn't shape our decisions yet. If you and the game mode chat can
+work together today to ensure the overnight run tonight is faithful to the current live state of our game, and automatically update as we
+do our game, that's the goal." Plan: "the game's numbers, measured in the game itself".
+Spec (defaults marked "default" are the Mediator's, for CJ to change):
+- A pool runner in `tools/pool/` that plays ZBall's headless sim (`sim/`, through the same entry `sim/cli.js` uses), never a copy of game
+  logic. 1v1, rules on, half court (default), 10-minute games (default), bot against bot at one IQ level for every player (default
+  Pro, so builds differ and minds do not). Random builds (default 2,000 players): height and wingspan in the game's ranges, every rating
+  random up to its real ceiling for that height (`limits.js` `ratingCeiling`), overall not capped (so cheap and expensive builds both
+  show; the overall is recorded). Pairings at random, each player in about the same number of games; threads as the PC has; it runs until
+  a time limit (`--hours`) or a game count and can resume after a stop.
+- Records through `tools/stats/store.js` (the game's own record), plus per game: both builds (ratings, body), the commit hash, and a hash
+  of the full settings dump.
+- One switch list: the settings `/test/` turns on at deploy move into one file that both `.github/workflows/pages.yml` and the runner read
+  (today they are `sed` lines in `pages.yml`: `animGait`, `ownCapsule`, `touchControls`). The runner plays with that list by default
+  (`--build main` plays main's defaults).
+- Updates by itself: a launcher for CJ's PC (beside `paperleague/overnight.cmd`'s pattern) that fetches and checks out the newest
+  `Animation` commit, prints the commit and the switch list, then starts the runner. Nothing to edit when the game changes.
+- Analysis: the Paper League's method ported into `tools/pool/` (value per player, what overall predicts, a price per rating with its
+  noise, by repeat pairings), reading the game's records; it groups by the stamp and never mixes two commits or settings in one table.
+- The game-mode chat's needs: if `docs/research/gamemodes/paperleague/` has a note on what its analysis needs from a game record by the
+  time this starts, follow it; list what was and was not taken. Do not edit that folder.
+Must not change: anything in `src/` or `sim/` behaviour; the browser game; the regression run.
+Switch: none (tools only); `node tools/regression.js` equals the baseline exactly (shown).
+Pass lines:
+1. `node tools/regression.js`: browser and headless "same as baseline"; `git diff --stat` shows no file in `src/`.
+2. Same game, same result: one fixed-seed pairing played by the runner gives the same game record as the same pairing through `sim/cli.js`
+   (identical score and shot list), shown.
+3. Faithful to /test/: the runner's settings dump with the switch list equals the settings the deployed /test/ build reports (every key
+   the list touches, and the hash); `pages.yml` reads the list and the next deploy still sets them (deploy log or /test/'s files).
+4. Stamps: every record carries the commit and settings hash; the analysis given records from two commits prints two tables, not one.
+5. The judge: on a short run (default 200 players, 20 games each) the analysis, run twice on the same seed, gives identical tables; a
+   dummy rating added to the record that the game never reads prices at zero within its printed noise; the shot rating's price (a rating
+   the game does read) is above its noise. Raw tables under Results.
+6. Throughput: games per hour per thread measured, and the estimate for 23 threads over 10 hours; the runner prints its own rate.
+7. CJ's instructions: one paragraph in `docs/headless-sim.md` ("Overnight pool"): which file to double-click, how long, where the
+   results land, how to send them (or how they reach the repo).
+8. Files: `tools/pool/`, the launcher, the switch list file, `.github/workflows/pages.yml`, `docs/headless-sim.md`, `mediator/TASKS.md`
+   (Results). Nothing in `src/`, `sim/` or `docs/research/gamemodes/`.
+Reading rule: line 5's noise is the spread between the two identical-seed runs (must be zero) and the printed per-rating noise (a price
+counts only above it). Stop condition: if line 2 fails (the runner's game is not the game's), stop; nothing runs tonight on a copy. If
+throughput gives fewer than 50 games per player for 2,000 players in 10 hours on 23 threads, lower the player count, not the games.
+Expected in CJ's game: nothing changes in play. Tonight CJ double-clicks one file before bed; in the morning there is a results file and a
+table of which of ZBall's ratings change who wins in 1v1, stamped with the build he was playing. It describes the game as it is today,
+including its known flaws; it is for finding where the game breaks, not for setting prices.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M29: Why the box score and the shot record disagree on field-goal attempts (measure only)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 1.5 hours (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
+Why: CJ, 17 Dec (in `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to matter for our game"; "im worried
+that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't achieve". The
+research room measured the game (`paperleague/README.md`, Results 1): 24 headless games, 3,325 shots in the shot record (`src/stats.js`)
+but 2,844 field-goal attempts in the rules box score; box score 3P% 37.3% against 31.6% from the shot record; the extra shots' ends
+include "ball caught" 402, "stuffed" 84, "blocked" 71 (not traced). Every number taken from the game (the simulator's `measure.js`, a
+rating price list, the build tests) rests on these two records, so which one is right comes first (plan phase 0).
+Spec: measure and report; no change in `src/`. Run the brief's command twice: `node sim/cli.js --rules half --matches 24 --seed 1
+--minutes 10 --threads 2`. Write a reading script under `tools/stats/` that matches every shot in the shot record to the rules box score
+(by game, shooter and time, or whatever both records share) and puts every unmatched shot into a named kind by how it ended and by the
+code that records it (file and line, both records). Beside each kind, what the official stat rules say: does it count as a field-goal
+attempt (for example a blocked shot counts; a shooter fouled on a miss does not)? The rule text goes into `data/reference/` with its
+source id (the NBA or FIBA statisticians' definitions), or "no source found". Then say, per kind, which record is wrong.
+Must not change: anything in `src/` or `sim/`; the game; the regression run.
+Switch: none (measure only).
+Pass lines:
+1. Determinism: the two runs give identical shot and box-score counts; if not, both tables and the spread are under Results.
+2. A table under Results: every shot in the record is matched to a box-score attempt or counted in a named kind; unaccounted shots: 0.
+   Also every box-score attempt with no shot in the record (if any), by kind.
+3. Per kind: counts as an attempt or not, with the source id, and which record is wrong (shot record, box score, or both right).
+4. The 3P% gap reproduced from the table: the box score's 3P% recomputed from the shot record with the kinds removed equals 37.3%
+   (within 0.1 point), or the difference left is named.
+5. The command for the Mediator to re-run is under Results; the Mediator's run gives the same table.
+6. Files: a script under `tools/stats/`, `data/reference/` (with a source id only), `mediator/TASKS.md` (Results). Nothing else.
+Reading rule: the runs are seeded; a difference between two identical runs is reported, not averaged away. Stop condition: if the two
+records share nothing to match a shot by, stop and name the field one of them needs (the bug-log rule: add a column rather than guess);
+adding it is the next task.
+Expected in CJ's game: nothing changes. CJ gets one sentence: which count of shots is right, and what the fix will be.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
