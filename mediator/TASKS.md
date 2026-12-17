@@ -511,7 +511,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M64: Tonight's run is also about the bots' choices: record what every bot decides, and how it turns out
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a per-game choice record in the hunt's line, the morning summary's choice section, a short run)        For: the main chat, now (the second chat is on M63): it must be in before CJ starts the run
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a per-game choice record in the hunt's line, the morning summary's choice section, a short run)        For: the main chat, now (the second chat is on M63): it must be in before CJ starts the run
 Why: CJ, 18 Dec 02:32: "taking a look at the watch 5v5, the game seems cohesive enough for an overnight run for sure. it should look for bugs,
 but primarily be about exploring AI choices and the freedom side of it." (17 Dec, 5v5's placeholders: "rather than coding in specific
 off-ball movements"; the bots choose.) M60 (archive): the hunt (`tools/stall-hunt.js`, `tools/stall-find.js --jsonl`,
@@ -535,7 +535,41 @@ Keep it lean: each check once. Report a hitch at once (Agent rule 9).
 Reading rule: line 2's hand check is exact (counts equal). Stop condition: none; what the logs do not show is listed (line 3).
 Expected in CJ's game: nothing changes. In the morning the summary opens with what the bots chose all night, how it went, and which
 choices they never make; then stalls, errors and teleports.
-Results (Agent): -
+Results (Agent): Commit cc77240 (main), tools and docs only, nothing in `src/`: `tools/stall-find.js` (each game's `.jsonl` line gains `choices`:
+per seat id, team, profile, IQ, height and the count of each kind of choice, and per possession (STATS.poss) the team's first logged offence or
+shot choice, who made it (profile, IQ) and the points the team scored before the next possession; new `--log FILE` writes the game's whole log
+beside it), `tools/stall-hunt-sum.js` (a "Choices" section after "Games", above "Stalls"), `docs/launcher.md` ("Choices (M64)" bullet).
+- Pass 1: `npm run check` exit 0, once, on main at adf6efe plus this change. (Hitch, told plainly: a first run at 3febb73, before the rebase,
+  failed in `tools/mocap/shot-live.js`: "FAIL 1.75 m L-dribble side ELBOW ... outside the shoulder-to-wrist line by 0.101 (limit 0.06)" and
+  "... outside the reference by 0.073 (limit 0.04)". This change touches no file shot-live reads; the run after the rebase passed. Whether
+  that is flaky or was fixed by a commit in between I did not chase.)
+- Pass 2: short hunt `node tools/stall-hunt.js --procs 2 --sizes 2,5 --from 1 --to 2`: 4 games, all to the final horn, 0 stalls, 0 errors.
+  Its Choices section, raw (abridged to the 2v2 line, the rest is in the same shape):
+  "2v2 (8 seats): offence drive 27%, attack 21%, pass 17%, cuts after the pass 17%, shoot 7%, cut back 5%, hold 4%, no finish, keeps driving 0%;
+  shots dunk 40%, three 29%, two 16%, layup 10%, finish dropped before the shot 4%; defence protect the rim 39%, leave the rim (to the ball) 20%,
+  leave the rim (to guarding) 19%, reach in 9%, run back 8%, stay down at a finish 3%, help 1%, go up at a finish 0%; loose ball let go 72%, go 28%"
+  / "points per possession by first choice: attack 0.99 (106), drive 0.92 (84), pass 1.30 (23), shoot 0.63 (19)"; 5v5: drive 1.12 (89),
+  attack 0.99 (94), pass 0.97 (35), shoot 0.85 (13); by IQ: IQ 100 shoot-first 0.95 (19), IQ opp shoot-first 0.38 (13). Least varied seat
+  23 kinds of 28, most varied 25 of 28; most-used choice in every listed seat is "protect the rim" (13 to 25%). Never chosen by any bot:
+  "offence: reset", "off the ball: call for it". Possessions with no logged first choice: 2 of 466.
+  Hand check, 2v2 seed 1, seat home2 (Teammate), counted with grep on the whole log (`--log`, 13,615 lines) against the record: drive 34/34,
+  attack 30/30, pass 26/26, shoot 6/6, hold 5/5, reset 0/0, dunk 11/11, three 5/5, two 1/1, layup 0/0, cuts after the pass 26/26, cut back 5/5,
+  crash the glass 4/4, get back 6/6, reach in 10/10, run back 18/18, protect the rim 84/84, leave the rim to the ball 31/31, to guarding 53/53,
+  help 1/1, go up at a finish 1/1, stay down 8/8, finish dropped 1/1, spins 0/0: all equal. Loose balls (go 16, let go 41) are NOT from the
+  log: the log writes a line only when a bot changes its mind (so its go and let-go lines alternate and always nearly match); the per-ball
+  count is the bot's own counter (`bot.ic.go`, `bot.ic.skip`), read at the end of the game. That one row cannot be checked against the log.
+- Pass 3, decisions not readable from the logs (listed, no logging added): a bot defender's jump at a jump shot ("Jump pressed", "Shot seen"
+  carry no name); who a defender guards ("Now guarding" only for the 1v1 defender, unnamed); off-ball cuts and spot-ups (one cut case is
+  logged by the offence's name, where a bot stands is not); pass type and target (PASS lines carry no name); dunk or layup at take-off
+  (FINISH lines carry no name; the earlier BOT "dunk"/"layup" decision is counted); post-ups (no such bot choice exists); shot quality
+  (not in STATS.poss; only points are used); loose balls per ball (counted from bot counters, above). 5v5's six placeholders log only
+  "runs back". docs/launcher.md says the same.
+- Pass 4: docs/launcher.md "Hunt for stalls overnight", new bullet "Choices (M64)".
+- Must not change: the game (no `src/` file); the stall, error, warning and placement sections read the same fields as before and print
+  as before (the short hunt's summary has them unchanged in form).
+- Not done: M73 (`--builds average`, same files) is not started; with today's builds every bot is "balanced", so "by profile" has one
+  profile and two IQ levels (100 for blue, "opp" for red). Placeholders show as "placeholder, IQ -".
+- What CJ should expect: nothing in the game. In the morning summary, a "Choices" section above the stalls.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
