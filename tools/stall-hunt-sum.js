@@ -25,6 +25,48 @@ for (const size of [...new Set(G.map(g => g.size))].sort()) {
   const g = G.filter(x => x.size === size);
   console.log(`${size}v${size}: ${g.length} games, ${g.filter(x => x.over).length} reached the final horn, ${g.filter(x => !x.error && !x.over).length} did not (2400 s cap), ${g.filter(x => x.error).length} threw`);
 }
+// M64: THE BOTS' CHOICES (tools/stall-find.js "choices"): every decision a bot logs, per seat; each possession's first choice and its points.
+const KINDS = ['offence: attack', 'offence: drive', 'offence: shoot', 'offence: pass', 'offence: hold', 'offence: reset', 'offence: cuts after the pass',
+  'offence: no finish, keeps driving', 'offence: cut back', 'shot: dunk', 'shot: layup', 'shot: three', 'shot: two', 'shot: finish dropped before the shot', 'rebound: spins round the box-out', 'off the ball: call for it',
+  'after a shot: crash the glass', 'after a shot: get back', 'loose ball: go', 'loose ball: let go', 'defence: reach in', 'defence: run back',
+  'defence: protect the rim', 'defence: leave the rim (to the ball)', 'defence: leave the rim (to guarding)', 'defence: help',
+  'defence: go up at a finish', 'defence: stay down at a finish'];
+const CG = G.filter(g => g.choices);
+if (CG.length) {
+  console.log(`\n## Choices: ${CG.length} games (what the bots chose, from their log lines; kinds the code does not log are listed in docs/launcher.md)`);
+  const pct = (n, t) => t ? (100 * n / t).toFixed(0) + '%' : '-';
+  const group = (label, keyOf) => {
+    const K = {};
+    for (const g of CG) {
+      for (const st of g.choices.seats) { const k = keyOf(g, st); if (k == null) continue; const e = K[k] = K[k] || { kinds: {}, first: {}, seats: 0 }; e.seats++;
+        for (const [c, n] of Object.entries(st.kinds)) e.kinds[c] = (e.kinds[c] || 0) + n; }
+      for (const p of g.choices.poss) { const k = keyOf(g, null, p); if (k == null) continue; const e = K[k] = K[k] || { kinds: {}, first: {}, seats: 0 };
+        const f = e.first[p.first] = e.first[p.first] || { n: 0, pts: 0 }; f.n++; f.pts += p.pts; }
+    }
+    console.log(`\n### By ${label}`);
+    for (const [k, e] of Object.entries(K).sort()) {
+      const mix = side => { const a = Object.entries(e.kinds).filter(([c]) => c.startsWith(side)), t = a.reduce((s, [, n]) => s + n, 0);
+        return a.sort((x, y) => y[1] - x[1]).map(([c, n]) => c.slice(side.length + 2) + ' ' + pct(n, t)).join(', ') || '-'; };
+      console.log(`- ${k} (${e.seats} seats): offence ${mix('offence')}; shots ${mix('shot')}; defence ${mix('defence')}; loose ball ${mix('loose ball')}; rebound ${mix('rebound')}`);
+      const F = Object.entries(e.first).sort((x, y) => y[1].n - x[1].n);
+      if (F.length) console.log(`  points per possession by first choice: ` + F.map(([c, f]) => `${c.replace(/^offence: |^shot: /, '')} ${(f.pts / f.n).toFixed(2)} (${f.n})`).join(', '));
+    }
+  };
+  group('size', (g) => g.size + 'v' + g.size);
+  group('profile and IQ', (g, st, p) => st ? st.style + ', IQ ' + st.iq : p.by);
+  const S = CG.flatMap(g => g.choices.seats.filter(st => st.style !== 'placeholder').map(st => { const v = Object.values(st.kinds), t = v.reduce((a, n) => a + n, 0);
+    const top = Object.entries(st.kinds).sort((x, y) => y[1] - x[1])[0];
+    return { at: `${g.size}v${g.size} seed ${g.seed} ${st.id} (${st.style}, IQ ${st.iq}, ${st.h} m)`, kinds: v.length, t, top: top ? top[0] + ' ' + pct(top[1], t) : '-' }; })).filter(x => x.t > 0)
+    .sort((a, b) => a.kinds - b.kinds || b.t - a.t);
+  const row = x => `- ${x.at}: ${x.kinds} kinds of ${KINDS.length}, ${x.t} choices, most used ${x.top}`;
+  console.log('\n### Least varied seats'); S.slice(0, 3).forEach(x => console.log(row(x)));
+  console.log('\n### Most varied seats'); S.slice(-3).reverse().forEach(x => console.log(row(x)));
+  const seen = new Set(CG.flatMap(g => g.choices.seats.flatMap(st => Object.keys(st.kinds))));
+  const never = KINDS.filter(k => !seen.has(k));
+  console.log(`\n### Never chosen by any bot: ${never.length ? never.join(', ') : 'none'}`);
+  const none = CG.reduce((a, g) => a + g.choices.poss.filter(p => p.first === '(none logged)').length, 0), all = CG.reduce((a, g) => a + g.choices.poss.length, 0);
+  console.log(`Possessions with no logged first choice (a quick shot, a steal or the clock first): ${none} of ${all}`);
+}
 const S = G.flatMap(g => (g.stalls || []).map(s => ({ g, s })));
 console.log(`\n## Stalls: ${S.length} in ${new Set(S.map(x => x.g.size + '/' + x.g.seed)).size} games, ${S.reduce((a, x) => a + x.s.len, 0).toFixed(0)} s stalled`);
 const by = {};

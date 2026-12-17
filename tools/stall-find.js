@@ -29,6 +29,7 @@ const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k);
 const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
 const [S0, S1] = arg('--seeds', '1-20').split('-').map(Number);
 const OUT = arg('--out', null), JSONL = arg('--jsonl', null);
+const LOGF = arg('--log', null);   // M64: --log FILE writes each game's whole log to FILE-<size>v<size>-<seed>.txt (hand checks)
 // --set key=value,key=value: tuning values for every game (e.g. keepAfterMake=1,holdCount=held)
 const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
 
@@ -99,8 +100,46 @@ const GAME = size => `(() => {
   }
   // kept in the line: every placement in play (no restart in that step) first, then restart ones, 40 in all at most
   const placeN = places.length, placeMax = places.reduce((a, q) => Math.max(a, q.d), 0), inPlay = places.filter(q => !q.restart);
+  // M64: THE BOTS' CHOICES, read from the game's own log lines (nothing in src/ changes): every decision a bot logs, per seat, and each
+  // possession's first choice with the points it brought. The kinds below are the decisions the code logs today (docs/launcher.md).
+  const seats = players.filter(playerOn).map(p => { const al = [p.name]; if (p.bot) al.push(p.bot.name); if (p.id === 'home1' && typeof homeBot !== 'undefined') al.push(homeBot.name);
+    return { id: p.id, team: p.team, names: [...new Set(al)], style: p.bot ? p.bot.style || 'balanced' : (p.seat > 2 ? 'placeholder' : 'none'), iq: p.bot ? String(p.bot.iqSpec != null ? p.bot.iqSpec : 'default') : '-', h: +bodySize(p).h.toFixed(2), kinds: {} }; });
+  const alias = seats.flatMap(st => st.names.map(n => [n, st])).sort((a, b) => b[0].length - a[0].length);
+  const who = text => { for (const [n, st] of alias) if (text.startsWith(n + ':') || text.startsWith(n + ' ')) return st; return null; };
+  const CH = [
+    ['BOT', /: (attack|drive|shoot|pass|hold|reset) [\\d.]+ \\(/, m => 'offence: ' + m[1], true],
+    ['BOT', /: (dunk|layup|three|two)\\b/, m => 'shot: ' + m[1], true],
+    ['BOT', /: passes to the teammate and cuts/, () => 'offence: cuts after the pass', false],
+    ['BOT', /: no finish from here .*keeps driving/, () => 'offence: no finish, keeps driving', false],
+    ['BOT', /: cut back the other way/, () => 'offence: cut back', false],
+    ['BOT', /: (lets go of R2 before the press|the finish is gone before the press|no finish from here \\(not in range or behind the rim\\): a jump shot)/, () => 'shot: finish dropped before the shot', false],
+    ['BOT', /: boxed out, spins/, () => 'rebound: spins round the box-out', false],
+    ['BOT', /: calls for the ball/, () => 'off the ball: call for it', false],
+    ['BOT', /: shot up from .*: (crashes the glass|gets back)/, m => 'after a shot: ' + (m[1] === 'gets back' ? 'get back' : 'crash the glass'), false],
+    ['BOT', /: dribble out on its side .*reaches for the ball/, () => 'defence: reach in', false],
+    ['DEFEND', / runs back: /, () => 'defence: run back', false],
+    ['DEFEND', / protects the rim/, () => 'defence: protect the rim', false],
+    ['DEFEND', / leaves the rim: back to (the ball|guarding)/, m => 'defence: leave the rim (to ' + m[1] + ')', false],
+    ['DEFEND', / helps: steps into the lane/, () => 'defence: help', false],
+    ['DEFEND', / reads the (dunk|layup): (goes up with it|cannot)/, m => 'defence: ' + (m[2] === 'cannot' ? 'stay down at a finish' : 'go up at a finish'), false]];
+  const decisions = [];
+  for (const l of logs) {
+    const m = l.match(/^\\s*([\\d.]+)s (\\w+)\\s+(.*)$/); if (!m || (m[2] !== 'BOT' && m[2] !== 'DEFEND')) continue;
+    for (const [tg, re, kf, first] of CH) { if (tg !== m[2]) continue; const r = m[3].match(re); if (!r) continue; const st = who(m[3]); const k = kf(r);
+      if (st) st.kinds[k] = (st.kinds[k] || 0) + 1; decisions.push({ t: +m[1], st, k, first }); break; }
+  }
+  // loose balls: the log line is written only when the bot changes its mind, so the per-ball count comes from the bot's own counters (bot.ic)
+  for (const st of seats) { const p = players.find(q => q.id === st.id), b = p && (p.bot || (p.id === 'home1' && typeof homeBot !== 'undefined' ? homeBot : null));
+    if (b && b.ic) { if (b.ic.go) st.kinds['loose ball: go'] = b.ic.go; if (b.ic.skip) st.kinds['loose ball: let go'] = b.ic.skip; } }
+  // possessions (STATS.poss): the team's first offence or shot choice, and the points the team scored before the next possession
+  const PS = STATS.poss || [], choices = { seats: seats.map(st => ({ id: st.id, team: st.team, style: st.style, iq: st.iq, h: st.h, kinds: st.kinds })), poss: [] };
+  for (let i = 0; i < PS.length; i++) {
+    const a = PS[i], b = PS[i + 1], t1 = b ? b.t : simTime, end = b || { home: rules.box.home.pts, away: rules.box.away.pts };
+    const d = decisions.find(x => x.first && x.t >= a.t && x.t < t1 && x.st && x.st.team === a.team);
+    choices.poss.push({ team: a.team, first: d ? d.k : '(none logged)', by: d ? d.st.style + ', IQ ' + d.st.iq : null, pts: (end[a.team] || 0) - (a[a.team] || 0) });
+  }
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40) });
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices });
 })()`;
 
 (async () => {
@@ -111,6 +150,7 @@ const GAME = size => `(() => {
     try {
       const g = await createContext({ seed, logMax: 1e6, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: size > 1, defOn: true, rulesMode: 'full', gameMinutes: 10 } });
       r = JSON.parse(g.run(GAME(size)));
+      if (LOGF) fs.writeFileSync(LOGF + '-' + size + 'v' + size + '-' + seed + '.txt', JSON.parse(g.run('JSON.stringify(window.__log.lines())')).join('\n') + '\n');   // M64: the whole log, for hand checks
     } catch (e) { r = { over: false, sim: null, score: [0, 0], stalls: [], warns: {}, error: String(e && e.message || e).split('\n')[0], stack: String(e && e.stack || '').split('\n').slice(0, 6).join('\n') }; }
     if (JSONL) fs.appendFileSync(JSONL, JSON.stringify({ size, seed, t: new Date().toISOString(), ...r }) + '\n');
     if (r.error) { console.error(size + 'v' + size + ' seed ' + seed + ': ERROR ' + r.error); out.games.push({ size, seed, ...r }); continue; }

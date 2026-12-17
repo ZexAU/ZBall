@@ -94,6 +94,20 @@ one game at a time on every core but one, for 8 hours. The window shows one line
   The stderr line for each game adds the count, the largest and how many were in play. On main at 19708c9, 5v5 seeds 1 to 10 gave
   928 placements: 923 at restarts, placing the four 2v2 players, and 5 in play, from the teammate's catch plan (M62 Results).
   A placement listed as "in play, no restart" is the one to look at first.
+- **Choices (M64).** The summary opens, above the stalls, with what the bots chose, read from their own log lines (the game is not
+  changed). For each game size and for each profile and IQ level: how often they drove, attacked, passed, shot, held; which shots
+  (dunk, layup, two, three, or a finish dropped before the shot); on defence how often they protected the rim, left it, helped, ran
+  back, reached in, went up or stayed down at a finish; loose balls chased or let go (counted per ball from the bot's own counters,
+  because the log writes a line only when a bot changes its mind); spins round a box-out. Under each group, **points per possession by
+  first choice**: the team's first logged decision in a possession and the points it scored before the other team got the ball (the
+  count is in brackets). Then the three **least** and **most varied** bots (how many of the kinds they used, and their most-used choice),
+  and the kinds **no bot chose all night**. 5v5's six placeholders only ever "run back"; that is all they do today.
+  **Not readable from the logs, so not counted:** whether a bot defender jumps at a jump shot (the log says "Jump pressed" without a
+  name); who a defender guards (only the 1v1 defender logs it, unnamed); off-the-ball cuts and spot-ups (only one cut case is logged;
+  where a bot stands is not); the pass type and who it goes to (pass lines carry no name); dunk or layup chosen at take-off (finish
+  lines carry no name); a post-up (the bots have no post-up choice); shot quality (not in the possession record). Adding a name to those
+  lines would make them countable; that is a change in `src/` for a later task.
+  `node tools/stall-find.js --sizes 2 --seeds 1-1 --log FILE` writes one game's whole log beside the record, to check the counts by hand.
 - **The results** are in `stall-runs\<date>\` in the ZBall folder (one `games-N.jsonl` file per core, plus `summary.txt`). Send the
   `summary.txt` (or the whole folder) to Claude.
 
