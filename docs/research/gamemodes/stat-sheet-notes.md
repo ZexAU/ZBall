@@ -27,5 +27,30 @@ Notes:
 - **The principle.** It is the "body gates everything" rule (proposed principle 10, waiting for CJ) applied to builds:
   a body sets the ceiling of every rating, so no build is the best at everything. It also gives the build menu the same
   "out of reach" hatching for skills as the sheet shows for athletics.
-- **A design choice to settle later:** a hard ceiling (cannot exceed) or a soft one (costs more past the line, as the
-  rating budget already does with prices). The sheet shows a hard ceiling; the build menu might prefer soft.
+- **Hard or soft ceiling:** settled by CJ (observation 2): soft.
+
+## 2. Soft caps, for gameplay rather than realism (17 Dec)
+
+CJ: "soft cap is a good idea. let's players make a wemby if they want to while sacrificing a lot more to make it happen,
+instead of having an all rounder. but the concept isn't about realism, we know that elite tall shooters exist, brook
+lopez, wemby, dirk, but there needs to be gameplay implications, otherwise a meta becomes, our shooters must be 8 foot
+wingspan 3 point shooters, because you can't outpace that scoring. and that forces the other team to play 8 foot shot
+blockers. which forces another team to have really fast players. and eventually the game becomes rock paper scissors"
+
+Notes:
+
+- **Decided: soft caps.** Past the line his body sets, a rating keeps rising but costs much more of the build budget, so
+  a tall elite shooter is possible and pays for it everywhere else. The rating budget's prices (`docs/rating-budget.md`)
+  are where this lives: the price of a rating point grows with how far past the body's line it is.
+- **The purpose is balance, not realism.** So the soft-cap curve is a design lever (a slider, per principle 7), not a
+  number that needs a real-world source. The body still sets where the line sits; how steep the cost past it is a tuning
+  choice, measured by its effect on play.
+- **What it must prevent:** a dominant build (everyone makes the same 8-foot-wingspan shooter), and the chain of counters
+  CJ describes, where each answer to the last meta becomes the next meta until builds only beat each other in a cycle.
+  The goal is many viable builds, each good at something and paying for it, and no build that every team must have or
+  must answer.
+- **It can be measured.** The Paper League's pool runner, and later the game's headless runs, can test it directly:
+  random builds under the budget with the soft caps on, then (a) value by build kind (does one kind come out on top
+  everywhere?), (b) the spread of value across kinds (many viable, or few?), and (c) for fixed teams of different kinds,
+  whether results form a cycle (A beats B, B beats C, C beats A: the rock-paper-scissors CJ wants to avoid). Turning the
+  cost curve up or down and watching those three numbers is how the curve gets tuned.
