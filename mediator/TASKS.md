@@ -274,6 +274,81 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M70: Fatigue, researched: 2K's stamina system as the foundation, real sprint physiology for the numbers (research only)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a research file and reference data)        Size: 45 minutes (sources, the model, numbers with source ids)        For: Duet (no change in `src/`)
+Why: CJ, 18 Dec 02:51: "let's do a quick fatigue run. i think that'll slow the dunks down more than anything. a sprinter uses up his bar,
+sprinting from one side to the other renders him nearly useless for the next play. we can use 2k's fatigue system as the foundation, which
+duet can research." Decision recorded (docs/DECISIONS.md, 18 Dec 02:51).
+Spec: research and write up, nothing in `src/`: (a) NBA 2K's fatigue: the stamina bar (what drains it: sprinting, dribble moves, contact,
+jumps; how fast), recovery (walking, standing, dead balls, timeouts, the bench), long-term fatigue over a game, and what a low bar does
+(speed, acceleration, vertical, shooting, dunk choice, defence), from public sources (developer notes, official guides, measured community
+tests), each claim with its source; (b) real physiology for the numbers: repeated-sprint ability (how much of top speed and jump height a
+player keeps after 1, 2, 5 full-court sprints; recovery half-times), from sports-science sources; (c) a proposed model for ZBall in our terms:
+one stamina value per player, what drains it at what rate, how it recovers, which body numbers it scales and by how much (each with a source
+id), and how bots see it (they read their own and their man's stamina: a tired man is a target, a tired bot rests); (d) what the overnight
+hunt should record to see it working (stamina at each shot and dunk, sprints a possession). Write to `docs/research/fatigue.md` (new: CJ asked
+for this research) and numbers to `data/reference/fatigue.json` with ids in `sources.json`; no copied passages (paraphrase, cite).
+Pass lines:
+1. Every number in (c) has a source id in `data/reference/sources.json`, or is marked as a proposal with the reason.
+2. 2K's model described in (a) with sources, and where ours departs from it and why.
+3. A worked example: CJ's case, a sprinter running court-length twice in one possession: his stamina, top speed and jump on the next play.
+Reading rule: sources first; a number with no source is marked "proposal". Stop condition: if 2K's drain and recovery rates are not public,
+say so and use the physiology numbers, keeping 2K's structure.
+Expected in CJ's game: nothing yet; the model and its numbers for the build task (written after the Mediator reads this).
+Results (Duet): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M71: Every restart is unbroken: no teleports; play starts from the sideline with an inbound pass
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 75 minutes (the restart, the inbounder's walk and pass, the receivers, the checks)        For: the second chat (after M67, before M66)
+Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed, and play starts from the side line." 17 Dec 22:52: "there needs to be a
+sequence of unbroken play between resets, as it would in real life." M62 (archive, Duet): 5v5 seeds 1 to 10: 923 placements over 0.5 m at
+out-of-bounds and shot-clock restarts, up to 26.9 m (`rulesPlaceYou`, src/rules.js 264, 273, 277, 279; `defSetOn` src/defender.js 81).
+Spec: behind the switch, full court, every restart other than a make (out of bounds, shot clock and other violations; fouls with no free
+throws): nobody is placed and no speed is zeroed. The ball is dead at the spot it went out (or the nearest sideline spot for a violation, as
+the rules say: source the spot rule, FIBA Art. 17 or NBA Rule 8, into `data/reference/`); the inbounding team's nearest player walks or runs
+to that spot outside the line at his own speed, takes the ball, and has 5 s (Rule 10, already sourced) to pass it in to a teammate; the
+others keep playing (bots get open, defenders guard) the whole time; the game and shot clocks start on the touch inside (M41's source). The
+inbound pass is a real pass (the game's pass), so it can be intercepted. A 5 s violation gives the ball to the other team the same way.
+Half court's check ball as today. After a make as M51 (no change).
+Must not change: half court; after a make; free throws; the switch-off path.
+Switch: `liveRestarts` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on, reason in the commit).
+2. `node tools/stall-find.js --sizes 2,5 --seeds 1-10` (M62's placement count): placements over 0.5 m at restarts 0 (M62: 923 in 5v5); stalls
+   0 or each listed with its cause; idle bot steps in a dead ball 0 (M51's restart-check measure, extended to these restarts).
+3. Inbounds: count; time from the ball going out to the inbound pass (median, max); passes intercepted; 5 s violations.
+4. The spot rule in `data/reference/` with its id; a seeded game's log showing an inbound from the sideline spot where the ball went out.
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: line 2's counts are exact (0). Stop condition: if the game's pass cannot start from outside the court line, stop and say what blocks it.
+Expected in CJ's game: when the ball goes out, nobody jumps anywhere: a player jogs to the sideline where it went out, the others move to get
+open or guard, and he passes it in.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M72: The teammate on a catch run never jumps to his plan in one step
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the catch plan's step, the count)        For: whichever chat is free first
+Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed". M62 (archive, Duet): the one in-play teleport: src/teammate.js 59-61 sets
+the off-ball teammate's velocity to (plan point at t+dt minus where he is)/dt on a committed catch, so when he is behind his plan (blocked by
+a body) he jumps to it in one step: 0.5 to 2.4 m, 47 to 290 m/s (5v5 seeds 8, 9, 10).
+Spec: behind the switch, the teammate's speed on a catch run never exceeds his own top speed (his build's, as `ownSpeed`); when he falls
+behind his plan, he re-plans the catch from where he is (or gives it up), never catches up in one step.
+Must not change: the switch-off path.
+Switch: `matePlanCap` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on).
+2. `node tools/stall-find.js --sizes 5 --seeds 8-10`: in-play placements over 0.5 m 0 (M62: 5); catches completed against before.
+Keep it lean. Report a hitch at once (Agent rule 9).
+Reading rule: exact count. Stop condition: none.
+Expected in CJ's game: a teammate cutting for a pass never jumps forward; if he is held up, he adjusts or calls for it again.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the main chat (after M64)
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
