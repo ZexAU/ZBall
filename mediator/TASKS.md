@@ -311,6 +311,32 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M81: After a made basket the ball is inbounded from behind the end line with a pass, as in a real game
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (the end-line throw-in after a make, the run along the line, the counts)        For: the second chat, after M80 (it uses M80's throw-in limits)
+Why: CJ, 18 Dec 04:04: "it appears there is still no side out after a made basket, which has been requested multiple times now." 17 Dec 22:52
+("a sequence of unbroken play between resets, as it would in real life"); 18 Dec 02:51 ("play starts from the side line"). The Mediator
+deferred it twice: M51 ("taking it out of bounds and an inbound pass are a later task") and M71 ("after a make as M51"). Lesson recorded.
+Spec: inside `liveAfterMake` (with `liveRestarts`): after a made basket (and a last made free throw), the ball is dead under the basket; the
+team scored on's nearest player (M51's choice) gets it, steps behind the end line, and throws it in with a pass (M71's throw-in and M80's limits),
+except as the source allows after a made basket: he may move along the end line (NBA Rule 8; FIBA Art. 17: source it into
+`throw-in-rule.json`) and pass to a teammate who is also out of bounds behind the line (if the source allows; else not). 5 s from when he has
+it. Nobody is placed, nobody freezes (M51); the scoring team may defend the throw-in from inside the court. The game clock as M41 (runs except
+the last 2:00), the shot clock from the touch inside (M71).
+Must not change: other restarts (M71, M80); the switch-off path.
+Switch: inside `liveAfterMake`; with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline" with liveAfterMake 0; `npm run check` passes (re-recorded with it on).
+2. `node tools/stall-find.js --sizes 2,5 --seeds 1-5`: every make followed by an end-line throw-in by pass (count equal to makes, less the
+   game's last), time from the make to the pass (median, max), passes intercepted, 5 s violations, placements over 0.5 m 0, stalls listed.
+3. The rule's source id for the run along the end line; a seeded game's log of one end-line throw-in after a make.
+Keep it lean. Report a hitch at once.
+Expected in CJ's game: after a basket, the other team's player takes the ball out behind the end line, can run along it, and passes it in
+within 5 s; you can pressure the pass.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M79: Only a sprint drains stamina: R2 for a person, the sprint choice for a bot; full-speed running is free
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the drain rule, a sprint choice for help and off-ball bots, the counts)        For: Duet (src allowed; pull before each push)
 Why: CJ, 18 Dec 03:52: "then it's simply an error of how we've implemented movement. moving the stick at full speed without holding R2 is not
