@@ -219,6 +219,39 @@ court, `--out` and `--shots` files identical (shots sorted, as the workers finis
 Not a code change: games are independent, so on CJ's PC each thread plays its own; this machine has 2 cores, so the per-thread
 rate (46 to 47x real time, about 0.18 ms a step) is the number to scale by threads.
 
+### Stalls (M35, 17 Dec 2026, measure only)
+
+`node tools/stall-find.js [--sizes 1,2,5] [--seeds 1-20] [--out FILE.json]` plays full-court Watch bots games (every seat a bot, 10-minute
+clock, the frame loop's control and physics, to the final horn or 2400 s) and lists every stretch of more than 10 s of sim time with no
+change of possession, no shot and the ball loose, held or held by the off-ball teammate (a dribble ends it). Sim time, not the game
+clock: the clock stops on some dead balls, and sim time is what a watcher waits. Measured on Animation 40721b2, seeds 1 to 20, twice:
+
+| Game | Games | Not over (2400 s cap) | Sim time, s | Stalls | Time stalled, s (share) | Loose: stalls, s | Held: stalls, s | Teammate holds: stalls, s |
+|---|---|---|---|---|---|---|---|---|
+| 1v1 | 20 | 0 | 19878 | 0 | 0 (0.0%) | 0, 0 | 0, 0 | 0, 0 |
+| 2v2 | 20 | 1 | 16484 | 280 | 9922 (60.2%) | 4, 1114 | 276, 8807 | 0, 0 |
+| 5v5 | 20 | 0 | 14204 | 258 | 8601 (60.6%) | 6, 2418 | 252, 6183 | 0, 0 |
+
+By kind (share of stalled time): **2v2**: held: after a restart (inbound) 268 stalls, 6663 s (67.2%); held: free throw not taken 1 stalls, 1980 s (20.0%); held: other 7 stalls, 165 s (1.7%); loose: let go, opponent "sooner" 4 stalls, 1114 s (11.2%). **5v5**: held: after a restart (inbound) 243 stalls, 5977 s (69.5%); held: other 9 stalls, 206 s (2.4%); loose: let go, opponent "sooner" 6 stalls, 2418 s (28.1%).
+
+Three kinds, in a sentence each:
+- **Held after a restart (the big one, about 95% of stalls).** After a made basket, a made free throw or an out of bounds the inbounder gets the
+  ball on the baseline with everyone else back at the other end; his only pass (the teammate, `mate`) is about 19 m away, past
+  `passRange` 7 m (`src/bot.js` 385), so he dribbles into his defender, the dribble is forced dead (`src/handling.js` 350), and the bot
+  holds it on the pivot, away from the defender (`src/bot.js` 403, 445). Each step past `closeGuardDist` 1.8 m puts the 5-second count
+  back to 0 (`src/rules.js` 383; median 17 restarts a stall), so nothing ends it until the shot clock forces a heave (median 25 s). The
+  inbound spot after a basket is `src/rules.js` 168. Rule: FIBA Art. 27 (2024) counts 5 s with an opponent in an active guarding position
+  no more than 1 m away and says nothing about restarting; the code uses 1.8 m (6 ft, the NCAA/US high-school distance) and restarts at
+  every step away. No source for either in `data/reference/`. M36 (count while held, whatever the distance) and M37 (no reset of positions
+  after a basket) are the fixes CJ named.
+- **Loose ball nobody takes.** A loose ball near the help defender (or, in 2v2, the off-ball attacker): each chasing bot lets it go
+  because "an opponent is there sooner" (`src/intercept.js` 124), but that opponent is a body that never chases (`src/intercept.js`
+  133 to 145: the foes include the help defender and the teammate, who "hold their spots and only take a ball that comes to them",
+  `src/help.js` `helpSpot`, `src/teammate.js`). The ball lies there until the game clock runs out (it runs: the ball is live).
+- **A free throw never taken (seen once, 2v2 seed 10: the game never ends).** A layup fouled in the act leaves the bot's shot plan
+  (`this.shot`) set; at the line `freeThrow` returns nothing while it is set (`src/bot.js` 538 to 542: it clears only once the ball has
+  left the hands), and the clock is stopped for the free throw. Listed, not called a cause (one game).
+
 ## 5v5 (M31, 17 Dec 2026, measure only)
 
 What in the game assumes at most two players a side, what a five-a-side headless game would cost, and the order to build it in.
