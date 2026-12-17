@@ -297,7 +297,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M70: Fatigue, researched: 2K's stamina system as the foundation, real sprint physiology for the numbers (research only)
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (a research file and reference data)        Size: 45 minutes (sources, the model, numbers with source ids)        For: Duet (no change in `src/`)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main (a research file and reference data)        Size: 45 minutes (sources, the model, numbers with source ids)        For: Duet (no change in `src/`)
 Why: CJ, 18 Dec 02:51: "let's do a quick fatigue run. i think that'll slow the dunks down more than anything. a sprinter uses up his bar,
 sprinting from one side to the other renders him nearly useless for the next play. we can use 2k's fatigue system as the foundation, which
 duet can research." Decision recorded (docs/DECISIONS.md, 18 Dec 02:51).
@@ -317,7 +317,28 @@ Pass lines:
 Reading rule: sources first; a number with no source is marked "proposal". Stop condition: if 2K's drain and recovery rates are not public,
 say so and use the physiology numbers, keeping 2K's structure.
 Expected in CJ's game: nothing yet; the model and its numbers for the build task (written after the Mediator reads this).
-Results (Duet): -
+Results (Duet): Duet, 18 Dec. Research only; nothing in `src/`.
+- Files: `docs/research/fatigue.md` (new: (a) 2K, (b) physiology, (c) the model, worked example, (d) what to record),
+  `data/reference/fatigue.json` (new: 58 scalars), `data/reference/sources.json` (+19 ids, additions only). Commit: this one.
+- `node tools/ref.js`: "reference check passed (... fatigue ...)". No sims or tests (docs and data only).
+- Pass 1: every model number in fatigue.json has a source id; the 24 with no published number are kind "authored", source
+  `M70-proposal`, each with its reason in its note (and marked **proposal** in the doc).
+- Pass 2: 2K described from 9 public sources (two Courtside Report write-ups, guides for 2K23, 2K24, 2K26, the sliders page, the Amped
+  badge, Mike Wang on the PS5 trigger, a 2K17 forum thread). **Stop condition hit:** 2K's drain and recovery rates are not public
+  (only "about 5 s of sprinting plus a couple of moves empties the bar" and "a boost is 1 to 2 s of sprint", 2K23). Rates come from
+  physiology; 2K's structure kept (one bar, drains, slider, penalties below half a bar). Departures with reasons: no adrenaline boosts
+  (a rule refilled by the shot clock, not a body), penalties on body numbers not ratings (so `dunkWindow` does the dunk choice), a
+  long-term cap from physiology (2K's is unclear).
+- Pass 3: CJ's case (two 28 m lengths, about 5 s each, 3 s jog, two launches): bar 0.07 after, 0.17 on the next play 10 s later;
+  top speed 7.0 to 5.9 m/s, acceleration -20%, jump -4%, jump-shot makes x0.89; sprinting again empties him in about 2 s (5.25 m/s).
+- Finding for the Mediator and CJ: at real rates the same player is at 0.51 on the next play, with no penalty. Real physiology does
+  not make a sprinter "nearly useless" after two lengths: sprint speed falls about 5% over a whole 10 to 12 sprint set, jump about 6%,
+  three-point makes about 17%. CJ's feel needs the sprint drain at 1.6x real and the speed loss at empty at 25% (real about 10%); both
+  are proposals on sliders with the real value beside them. The jump barely moves, so fatigue slows dunks through approach speed.
+- Not sourced: 2K's rates, dead-ball and free-throw rules, any current 2K long-term fatigue; no study times exactly 1, 2 and 5
+  full-court sprints (the doc gives an estimate, marked). The meta-analysis (rstmeta2023) authors were not read; two studies from abstracts.
+- Proposed follow-ups: a build task from section (c) behind a switch; a line for `docs/research/fatigue.md` in the CLAUDE.md doc index
+  (Duet did not edit CLAUDE.md).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

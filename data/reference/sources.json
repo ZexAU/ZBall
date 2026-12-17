@@ -243,5 +243,169 @@
   "title": "Breaking down 9 slams key to understanding Dunk Scores",
   "ref": "https://www.nba.com/news/breaking-down-9-key-dunk-scores-2025 (api-hub.nba.com mirror)",
   "subject": "NBA games, optical player tracking"
+ },
+ "M70-proposal": {
+  "type": "proposal",
+  "authors": "ZBall (Duet, M70)",
+  "year": 2026,
+  "title": "Proposal in docs/research/fatigue.md, not measured: the reason is in each number's note",
+  "ref": "docs/research/fatigue.md"
+ },
+ "dotesports-2k23": {
+  "type": "game",
+  "authors": "Kiril Stoilov, Dot Esports",
+  "year": 2022,
+  "title": "How does the NBA 2K23 stamina system work?",
+  "ref": "guide, 8 Sep 2022",
+  "url": "https://dotesports.com/general/news/how-does-the-nba-2k23-stamina-system-work"
+ },
+ "dbltap-2k23": {
+  "type": "game",
+  "authors": "Ralston Dacanay, Dbltap",
+  "year": 2022,
+  "title": "NBA 2K23 Stamina Explained",
+  "ref": "guide, 17 Sep 2022; cites the NBA 2K Tutes community tests for the linear Stamina rating",
+  "url": "https://www.dbltap.com/posts/nba-2k23-stamina-explained-01gd4azdpgpw"
+ },
+ "godisageek-2k23": {
+  "type": "game",
+  "authors": "Chris White, GodisaGeek (reporting 2K's Courtside Report)",
+  "year": 2022,
+  "title": "NBA 2K23 gameplay enhancements revealed in latest Courtside Report",
+  "ref": "news, 2 Aug 2022",
+  "url": "https://godisageek.com/2022/08/nba-2k23-gameplay-enhancements-revealed-in-latest-courtside-report/"
+ },
+ "hoopsgamers-2k23-sliders": {
+  "type": "game",
+  "authors": "Hoops Gamers staff",
+  "year": 2022,
+  "title": "NBA 2K23 gameplay sliders explained (Fatigue Rate, Stamina defaults 50)",
+  "ref": "guide, 9 Nov 2022",
+  "url": "https://hoopsgamers.com/nba-2k23-gameplay-sliders-explained-cpu-user-full-list-default-settings-difficulty-level-more"
+ },
+ "ludo-2k24": {
+  "type": "game",
+  "authors": "teroqim, Ludo.guide",
+  "year": 2026,
+  "title": "NBA 2K24: stamina management and fatigue",
+  "ref": "guide, May 2026",
+  "url": "https://www.ludo.guide/guide/nba-2k24/getting-started-core-mechanics/1-10-stamina-management-fatigue"
+ },
+ "magicgw-2k26": {
+  "type": "game",
+  "authors": "Fernando Diaz, Magic Game World",
+  "year": 2025,
+  "title": "NBA 2K26 Stamina and Fatigue Guide",
+  "ref": "guide, 13 Sep 2025",
+  "url": "https://www.magicgameworld.com/nba-2k26-stamina-fatigue-guide-outlast-everyone-on-the-court/"
+ },
+ "2klab-amped": {
+  "type": "game",
+  "authors": "NBA2KLab",
+  "year": null,
+  "title": "Amped badge (2K23): removes the shooting penalty below half stamina, not the slower release",
+  "ref": "badge page, undated",
+  "url": "https://www.nba2klab.com/badges-2k23/amped"
+ },
+ "nerdstash-2k21": {
+  "type": "game",
+  "authors": "The Nerd Stash, quoting Mike Wang (Visual Concepts), Next-Gen Courtside Report 2",
+  "year": 2020,
+  "title": "NBA 2K21 DualSense triggers convey energy and fatigue",
+  "ref": "news, 15 Oct 2020",
+  "url": "https://thenerdstash.com/nba-2k21-ps5s-dualsense-will-simulate-player-fatigue"
+ },
+ "os-forum-2k17": {
+  "type": "game",
+  "authors": "Operation Sports forum posters",
+  "year": 2017,
+  "title": "Stamina/energy/turbo in 2K (2K17 players' opinions, not mechanics)",
+  "ref": "forum thread, Jul 2017",
+  "url": "https://forums.operationsports.com/forums/forum/basketball/nba-2k-basketball/834406-stamina-energy-turbo-in-2k"
+ },
+ "bogdanis1995": {
+  "type": "lab",
+  "authors": "Bogdanis, Nevill, Boobis, Lakomy and Nevill",
+  "year": 1995,
+  "title": "Recovery of power output and muscle metabolites following 30 s of maximal sprint cycling in man",
+  "ref": "J Physiol 482(2) 467-480 (14 men; abstract read)",
+  "doi": "10.1113/jphysiol.1995.sp020533",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/7714837/",
+  "subject": "active men"
+ },
+ "mendez2012": {
+  "type": "lab",
+  "authors": "Mendez-Villanueva, Edge, Suriano, Hamer and Bishop",
+  "year": 2012,
+  "title": "The recovery of repeated-sprint exercise is associated with PCr resynthesis, while muscle pH and EMG amplitude remain depressed",
+  "ref": "PLoS One 7(12) e51977 (8 men, 10 x 6 s cycle sprints, 30 s rest)",
+  "doi": "10.1371/journal.pone.0051977",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3524088",
+  "subject": "active men"
+ },
+ "rstmeta2023": {
+  "type": "review",
+  "authors": "Sports Medicine systematic review and meta-analysis (authors not read)",
+  "year": 2023,
+  "title": "Acute demands of repeated-sprint training in team sport athletes",
+  "ref": "Sports Med, doi 10.1007/s40279-023-01853-w; pooled sprint decrement",
+  "doi": "10.1007/s40279-023-01853-w",
+  "url": "https://link.springer.com/article/10.1007/s40279-023-01853-w",
+  "subject": "team-sport athletes"
+ },
+ "marcelino2016": {
+  "type": "lab",
+  "authors": "Marcelino, Aoki, Arruda, Freitas, Mendez-Villanueva and Moreira",
+  "year": 2016,
+  "title": "Does small-sided-games' court area influence metabolic, perceptual, and physical performance parameters of young elite basketball players?",
+  "ref": "Biol Sport 33(1) 37-42 (12 x 20 m, 20 s rest)",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4786584",
+  "subject": "12 elite under-19 male basketball players"
+ },
+ "philipp2023": {
+  "type": "lab",
+  "authors": "Philipp, Cabarkapa, Eserhaut, Yu and Fry",
+  "year": 2023,
+  "title": "Repeat sprint fatigue and altered neuromuscular performance in recreationally trained basketball players",
+  "ref": "PLoS One 18(7) e0288736 (10 x 30 m shuttles, 30 s rest)",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10351699",
+  "subject": "25 recreational basketball players, 1.83 m"
+ },
+ "brini2021": {
+  "type": "lab",
+  "authors": "Brini, Delextrat and Bouassida",
+  "year": 2021,
+  "title": "Variation in lower limb power and three point shot performance following repeated sprints: one vs. five changes of direction in male basketball players",
+  "ref": "J Hum Kinet 77 169-179",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8008293",
+  "subject": "16 male guards, 1.86 m"
+ },
+ "bourdas2024": {
+  "type": "lab",
+  "authors": "Bourdas, Travlos, Souglis, Gofas, Stavropoulos and Bakirtzoglou",
+  "year": 2024,
+  "title": "Basketball fatigue impact on kinematic parameters and 3-point shooting accuracy",
+  "ref": "Sports (Basel) 12(3) 63 (BEST circuit, about 90% HRmax)",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10974731",
+  "subject": "38 high-level players"
+ },
+ "girard2011": {
+  "type": "review",
+  "authors": "Girard, Mendez-Villanueva and Bishop",
+  "year": 2011,
+  "title": "Repeated-sprint ability, part I: factors contributing to fatigue",
+  "ref": "Sports Med 41(8) 673-694 (abstract read)",
+  "doi": "10.2165/11590550-000000000-00000",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21780851/"
+ },
+ "ferioli2020": {
+  "type": "lab",
+  "authors": "Ferioli, Rampinini, Martin, Rucco, La Torre, Petway and Scanlan",
+  "year": 2020,
+  "title": "Influence of ball possession and playing position on the physical demands encountered during professional basketball games",
+  "ref": "Biol Sport 37(3) 269-276",
+  "doi": "10.5114/biolsport.2020.95638",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7433335",
+  "subject": "44 professional men, 10 games"
  }
 }
