@@ -30,6 +30,7 @@ const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
 const [S0, S1] = arg('--seeds', '1-20').split('-').map(Number);
 const OUT = arg('--out', null), JSONL = arg('--jsonl', null);
 const LOGF = arg('--log', null);
+const FROZEN_S = +arg('--frozen', 120);   // M78: sim seconds in one stall before a game is called frozen and ended (tests can lower it)
 // M73: --builds average puts every seat on one build: the balanced preset's spread scaled to 75 overall by the rating budget (each rating
 // 25 + k x (balanced - 25), 25 being costFreeBelow, k found by bisection), at 1.98 m with the typical wingspan and weight for that height
 // (limitWingspan, limitMassTypical: data/reference/physical-limits.json), every bot the same profile (hand-tuned balanced) and IQ (100).
@@ -94,6 +95,7 @@ const GAME = size => `(() => {
   const fatStep = () => { const c = STATS.cur; if (!c || c === fatCur) return; fatCur = c;
     if (c.ft || typeof fatigueOn !== 'function' || !fatigueOn()) return; const p = players.find(q => q.id === c.player);
     if (p && p.fat) fatShots.push({ t: +simTime.toFixed(2), id: p.id, kind: c.kind, bar: +p.fat.s.toFixed(3), max: +p.fat.c.toFixed(3) }); };
+  const FROZEN = ${FROZEN_S}; let frozen = null;   // M78: sim seconds in one stall before the game is called frozen
   while (rules.phase !== 'over' && simTime < CAP) {
     for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
@@ -108,6 +110,7 @@ const GAME = size => `(() => {
     if (ctl.dead) cur.deadShare++;
     const c = rules.closeT || 0; if (cur.lastClose > 0 && c === 0 && st === 'held') cur.closeRestarts++; cur.lastClose = c;
     cur.gameRun = rules.game;
+    if (cur.len > FROZEN) { cur.frozen = true; frozen = cur.start.sim; break; }   // M78: a game frozen in one stall ends here and is recorded
   }
   if (cur && cur.len > MIN) stalls.push(cur);
   const logs = window.__log.lines();
@@ -207,7 +210,7 @@ const GAME = size => `(() => {
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots });
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, frozen, frozenAfter: FROZEN });
 })()`;
 
 (async () => {
@@ -224,7 +227,7 @@ const GAME = size => `(() => {
     if (r.error) { console.error(size + 'v' + size + ' seed ' + seed + ': ERROR ' + r.error); out.games.push({ size, seed, ...r }); continue; }
     out.games.push({ size, seed, ...r });
     const st = r.stalls.reduce((a, s) => a + s.len, 0);
-    console.error(size + 'v' + size + ' seed ' + seed + ': ' + (r.over ? 'over' : 'NOT OVER') + ' at ' + r.sim + ' s, ' + r.score.join('-') + ', ' + r.stalls.length + ' stalls, ' + st.toFixed(1) + ' s stalled, ' + r.placeN + ' placements over 0.5 m' + (r.placeN ? ' (largest ' + r.placeMax.toFixed(2) + ' m, ' + r.placeInPlay + ' in play)' : ''));
+    console.error(size + 'v' + size + ' seed ' + seed + ': ' + (r.frozen != null ? 'FROZEN from ' + r.frozen + ' s' : r.over ? 'over' : 'NOT OVER') + ' at ' + r.sim + ' s, ' + r.score.join('-') + ', ' + r.stalls.length + ' stalls, ' + st.toFixed(1) + ' s stalled, ' + r.placeN + ' placements over 0.5 m' + (r.placeN ? ' (largest ' + r.placeMax.toFixed(2) + ' m, ' + r.placeInPlay + ' in play)' : ''));
   }
   // the table per game size
   const lines = ['| Game | Games | Not over (2400 s cap) | Sim time, s | Stalls | Time stalled, s (share) | Loose: stalls, s | Held: stalls, s | Teammate holds: stalls, s |', '|---|---|---|---|---|---|---|---|---|'];

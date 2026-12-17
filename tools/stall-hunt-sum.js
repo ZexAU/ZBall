@@ -27,8 +27,8 @@ const list = a => a.slice(0, 8).join('; ') + (a.length > 8 ? '; +' + (a.length -
 // M75: IS IT REAL? First whether the night's own numbers can be trusted (the box against the shot record; two runs of one seed), then the
 // signs of one play or one player taking over, against the NBA where a sourced figure exists (data/reference/nba-dunks.json).
 {
-  const A = G.filter(g => g.audit), sum = f => A.reduce((a, g) => a + f(g), 0), pct = (n, d) => d ? (100 * n / d).toFixed(1) + '%' : '-';
-  console.log(`\n## Is it real? (${A.length} games)`);
+  const A = G.filter(g => g.audit && g.frozen == null), sum = f => A.reduce((a, g) => a + f(g), 0), pct = (n, d) => d ? (100 * n / d).toFixed(1) + '%' : '-';
+  console.log(`\n## Is it real? (${A.length} games` + (G.some(g => g.frozen != null) ? `; ${G.filter(g => g.frozen != null).length} frozen games left out, listed under Stalls)` : ')'));
   const boxN = sum(g => g.audit.box.fga), logN = sum(g => g.audit.logFga), badG = A.filter(g => g.audit.box.fga !== g.audit.logFga);
   const kinds = [...new Set(A.flatMap(g => Object.keys(g.audit.log).concat(Object.keys(g.audit.recFga))))].filter(k => k !== 'ft');
   console.log(`Attempts: box ${boxN}, shot record (every shot the log saw leave the hand, free throws out) ${logN}, difference ${logN - boxN}` +
@@ -62,7 +62,7 @@ const list = a => a.slice(0, 8).join('; ') + (a.length > 8 ? '; +' + (a.length -
 console.log('\n## Games');
 for (const size of [...new Set(G.map(g => g.size))].sort()) {
   const g = G.filter(x => x.size === size);
-  console.log(`${size}v${size}: ${g.length} games, ${g.filter(x => x.over).length} reached the final horn, ${g.filter(x => !x.error && !x.over).length} did not (2400 s cap), ${g.filter(x => x.error).length} threw`);
+  console.log(`${size}v${size}: ${g.length} games, ${g.filter(x => x.over).length} reached the final horn, ${g.filter(x => x.frozen != null).length} frozen, ${g.filter(x => !x.error && !x.over && x.frozen == null).length} did not (2400 s cap), ${g.filter(x => x.error).length} threw`);
 }
 // M64: THE BOTS' CHOICES (tools/stall-find.js "choices"): every decision a bot logs, per seat; each possession's first choice and its points.
 const KINDS = ['offence: attack', 'offence: drive', 'offence: shoot', 'offence: pass', 'offence: hold', 'offence: reset', 'offence: cuts after the pass',
@@ -70,9 +70,9 @@ const KINDS = ['offence: attack', 'offence: drive', 'offence: shoot', 'offence: 
   'after a shot: crash the glass', 'after a shot: get back', 'loose ball: go', 'loose ball: let go', 'defence: reach in', 'defence: run back',
   'defence: protect the rim', 'defence: leave the rim (to the ball)', 'defence: leave the rim (to guarding)', 'defence: help',
   'defence: go up at a finish', 'defence: stay down at a finish'];
-const CG = G.filter(g => g.choices);
+const CG = G.filter(g => g.choices && g.frozen == null);   // M78: frozen games left out (listed under Stalls)
 if (CG.length) {
-  console.log(`\n## Choices: ${CG.length} games (what the bots chose, from their log lines; kinds the code does not log are listed in docs/launcher.md)`);
+  console.log(`\n## Choices: ${CG.length} games` + (G.some(g => g.frozen != null) ? ', frozen games left out' : '') + ` (what the bots chose, from their log lines; kinds the code does not log are listed in docs/launcher.md)`);
   const pct = (n, t) => t ? (100 * n / t).toFixed(0) + '%' : '-';
   const group = (label, keyOf) => {
     const K = {};
@@ -108,6 +108,10 @@ if (CG.length) {
 }
 const S = G.flatMap(g => (g.stalls || []).map(s => ({ g, s })));
 console.log(`\n## Stalls: ${S.length} in ${new Set(S.map(x => x.g.size + '/' + x.g.seed)).size} games, ${S.reduce((a, x) => a + x.s.len, 0).toFixed(0)} s stalled`);
+// M78: frozen games (one stall past 120 s of sim time: the game was ended there), first
+{ const FZ = G.filter(g => g.frozen != null);
+  console.log(`Frozen games (ended after ${FZ.length ? FZ[0].frozenAfter : 120} s in one stall): ${FZ.length}`);
+  for (const g of FZ) { const s = (g.stalls || []).find(x => x.frozen) || {}; console.log(`- ${where(g.size, g.seed, g.frozen)}: ${s.kind || '?'} | ${norm(causeOf(s))}`); } }
 const by = {};
 for (const { g, s } of S) { const k = s.kind + ' | ' + norm(causeOf(s)); (by[k] = by[k] || []).push({ g, s }); }
 for (const [k, L] of Object.entries(by).sort((a, b) => b[1].length - a[1].length)) {
