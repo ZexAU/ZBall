@@ -275,7 +275,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M70: Fatigue, researched: 2K's stamina system as the foundation, real sprint physiology for the numbers (research only)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a research file and reference data)        Size: 45 minutes (sources, the model, numbers with source ids)        For: Duet (no change in `src/`)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (a research file and reference data)        Size: 45 minutes (sources, the model, numbers with source ids)        For: Duet (no change in `src/`)
 Why: CJ, 18 Dec 02:51: "let's do a quick fatigue run. i think that'll slow the dunks down more than anything. a sprinter uses up his bar,
 sprinting from one side to the other renders him nearly useless for the next play. we can use 2k's fatigue system as the foundation, which
 duet can research." Decision recorded (docs/DECISIONS.md, 18 Dec 02:51).
