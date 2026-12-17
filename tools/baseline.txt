@@ -73,10 +73,10 @@ fouls: two more free throws ball 5.243500,1.199992,0.000000 player 4.823500,0.96
 fouls: sprint into the set defender (charge) ball 5.625760,1.199161,2.408153 player 7.215588,0.969402,1.222972 ctl free score 9/21 mate 0.00000,-8.90000 def 5.911468,0.969161,2.100304 rules dead pts 6-0 pf {} box {"poss":7,"skipped":0,"pts":6,"fga":4,"fgm":2,"tpa":4,"tpm":2,"oreb":0,"dreb":0,"stl":0,"tov":3,"tovOut":0,"tovSteal":3,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":6,"skipped":6,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":2,"stl":3,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 fouls: dunk on a defender in the restricted area (shooting foul) ball 5.130093,0.618384,1.110446 player 5.605159,0.969565,0.000000 ctl free score 9/21 mate 0.00000,-8.90000 def 7.081335,0.969327,0.073588 rules live pts 6-0 pf {} box {"poss":9,"skipped":0,"pts":6,"fga":4,"fgm":2,"tpa":4,"tpm":2,"oreb":0,"dreb":0,"stl":0,"tov":4,"tovOut":0,"tovSteal":4,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":8,"skipped":8,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":2,"stl":4,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 fouls: and-one or two free throws ball 5.243500,1.199992,0.000000 player 4.823500,0.969992,0.000000 ctl held score 9/22 mate 0.00000,-8.90000 def 6.123500,0.969325,0.000000 rules live pts 6-0 pf {} box {"poss":11,"skipped":0,"pts":6,"fga":5,"fgm":2,"tpa":5,"tpm":2,"oreb":0,"dreb":0,"stl":0,"tov":5,"tovOut":0,"tovSteal":5,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":10,"skipped":10,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":3,"stl":5,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-dead dribble: jump stop picks it up ball 5.081405,1.199790,3.101982 player 4.694501,0.969790,3.265321 ctl held score 9/22 mate 0.00000,-8.90000 def 5.895523,0.969098,2.736486 rules live dead true pivot either foot 4.6945,3.2653 close 0.417 tov 0 viol 0 forced 0
-dead dribble: the stick only pivots ball 4.240077,1.199988,3.757397 player 4.239392,0.969998,3.337422 ctl held score 9/22 mate 0.00000,-8.90000 def 5.486746,0.967574,2.626322 rules live dead true pivot left foot 4.6322,3.1179 close 1.417 tov 0 viol 0 forced 0
-dead dribble: closely guarded 5 seconds ball 5.243500,1.191202,0.000000 player 4.823500,0.961202,0.000000 ctl held score 9/22 mate 0.00000,-8.90000 def 6.123500,0.969325,0.000000 rules live dead false pivot - close 0.708 tov 1 viol 1 forced 0
-dead dribble: travelling (came down with the ball) ball 5.243500,1.200396,0.000000 player 4.823500,0.969992,0.000000 ctl held score 9/22 mate 0.00000,-8.90000 def 6.109687,0.969325,-0.000000 rules dead dead false pivot - close 0.000 tov 2 viol 2 forced 0
+dead dribble: jump stop picks it up ball 5.197728,1.199760,3.682836 player 4.823500,0.969760,3.873433 ctl held score 9/22 mate 0.00000,-8.90000 def 5.989290,0.968010,3.173755 rules live dead true pivot either foot 4.8235,3.8734 close 0.417 tov 0 viol 0 forced 0
+dead dribble: the stick only pivots ball 4.359132,1.198965,4.320526 player 4.358263,0.969046,3.900555 ctl held score 9/22 mate 0.00000,-8.90000 def 5.583194,0.968711,3.145045 rules live dead true pivot left foot 4.7508,3.7309 close 1.417 tov 0 viol 0 forced 0
+dead dribble: closely guarded 5 seconds ball 5.243500,1.199342,0.000000 player 4.823500,0.969342,0.000000 ctl held score 9/22 mate 0.00000,-8.90000 def 6.123500,0.969325,0.000000 rules live dead false pivot - close 0.708 tov 1 viol 1 forced 0
+dead dribble: travelling (came down with the ball) ball 5.243500,1.200442,0.000000 player 4.823500,0.969992,0.000000 ctl held score 9/22 mate 0.00000,-8.90000 def 6.109687,0.969325,-0.000000 rules dead dead false pivot - close 0.000 tov 2 viol 2 forced 0
 dead dribble: dribble into the defender, forced pick-up ball 10.020762,0.863657,0.419999 player 9.725507,0.969384,-0.000000 ctl dribble score 9/22 mate 0.00000,-8.90000 def 10.890706,0.969345,-0.000000 rules live dead false pivot - close 0.000 tov 2 viol 2 forced 0
 out of bounds: caught in the air over the line, shot before landing (a save): in the air to z 9.01 (the line at 7.5), caught over the line (live), not out ball 10.635538,5.728313,3.073675 player 8.874239,0.969558,9.179834 ctl free score 9/23 mate 0.00000,-8.90000 def 9.693465,0.969480,2.855835 rules live dead false pivot - close 0.000 tov 0 viol 0 forced 0
 out of bounds: caught in the air over the line, came down with it: in the air to z 9.18 (the line at 7.5), caught over the line (live), called out ball 7.969621,1.201234,9.385049 player 7.969580,0.969580,9.175093 ctl held score 9/23 mate 0.00000,-8.90000 def 9.500473,0.969164,2.826092 rules dead dead false pivot - close 0.000 tov 1 viol 0 forced 0
@@ -125,6 +125,7 @@ both teams: 40 s ball 12.52836,0.96633,0.00822 ctl free home1 dfn 11.90565,-0.53
 build on defence: 2.21 2.4 0.827, back on offence 2.21 2.4 5
 size in every role: att 2.21 2.4, off 2.21 2.4 (reach body 2.21 2.4), dfn 2.21 2.4, help 2.21 2.4, att 2.21 2.4; teammate off 1.98 2.06, red dfn 1.98 2.06 and help 1.98 2.06
 ---LOG---
+MISS   Off the rim from 9.9 m, closest 0.22 m from rim centre, rim touches 1 (hit the floor) | 0/1
 PASS   Shot first hit the floor 0.98 m away after 4.11 s
 BALL   Floor bounce #1: in 5.93 m/s, out 4.74 m/s
 HANDLE free -> held (auto pickup 0.48 m away, ball 0.62 m high)
@@ -1233,27 +1234,26 @@ MOVE   home1: braking from 2.83 m/s at 6.0 m/s² (stops in about 472 ms, 0.67 m)
 MOVE   defender away1: braking from 4.84 m/s at 6.0 m/s² (stops in about 806 ms, 1.95 m)
 MOVE   home1: braking from 2.62 m/s at 6.0 m/s² (stops in about 436 ms, 0.57 m)
 PLAYER Jump at 2.57 m/s
-PLAYER Drift capped (jump with the ball): 2.57 -> 1.88 m/s (away 0.55, side 1.80)
 HANDLE dribble -> held (jumped: gathered to chest)
 RULES  Dribble picked up (jumped: gathered to chest): a dead ball, pass, shoot or pivot
 PLAYER Landed
-RULES  Jump stop: landed on both feet with the ball at 1.88 m/s
-RULES  Holding the ball: 5 s count starts, the defender 1.69 m away (dead ball)
-RULES  Both feet down together at 4.69, 3.27 (a jump stop): either foot can be the pivot. The foot you do not step with stays
-MOVE   defender away1: braking from 1.57 m/s at 6.0 m/s² (stops in about 262 ms, 0.21 m)
-RULES  Pivot foot: the left foot at 4.63, 3.12 (stepped). The stick steps with the right foot, up to 0.45 m
-PLAYER Blocked by wall at 2.01 m/s
-STANCE Hips open: stick 115° off the basket for 0.30 s, turning to run
+RULES  Jump stop: landed on both feet with the ball at 2.57 m/s
+RULES  Holding the ball: 5 s count starts, the defender 1.91 m away (dead ball)
+RULES  Both feet down together at 4.82, 3.87 (a jump stop): either foot can be the pivot. The foot you do not step with stays
+MOVE   defender away1: braking from 2.07 m/s at 6.0 m/s² (stops in about 344 ms, 0.36 m)
+RULES  Pivot foot: the left foot at 4.75, 3.73 (stepped). The stick steps with the right foot, up to 0.45 m
+PLAYER Blocked by wall at 2.20 m/s
+STANCE Hips open: stick 119° off the basket for 0.30 s, turning to run
 STANCE Jog: hips open, facing where you move
-MOVE   defender away1: braking from 1.40 m/s at 6.0 m/s² (stops in about 233 ms, 0.16 m)
+MOVE   defender away1: braking from 1.58 m/s at 6.0 m/s² (stops in about 263 ms, 0.21 m)
 STANCE Squared up again: stick let go
 STANCE Square: guarded from 1.20 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
-MOVE   defender away1: braking from 2.82 m/s at 6.0 m/s² (stops in about 470 ms, 0.66 m)
-MOVE   defender away1: braking from 2.54 m/s at 6.0 m/s² (stops in about 423 ms, 0.54 m)
-MOVE   defender away1: cut of 49° at 2.10 m/s (quickness 75): plant 207 ms, out at 77% of the speed
-MOVE   defender away1: plant foot down at 2.10 m/s, 207 ms on the foot, out at 1.62 m/s
-MOVE   defender away1: off the plant foot at 1.62 m/s after 0 ms braking and 207 ms on the foot
-MOVE   defender away1: braking from 1.43 m/s at 6.0 m/s² (stops in about 238 ms, 0.17 m)
+MOVE   defender away1: braking from 2.97 m/s at 6.0 m/s² (stops in about 495 ms, 0.74 m)
+MOVE   defender away1: braking from 2.70 m/s at 6.0 m/s² (stops in about 451 ms, 0.61 m)
+MOVE   defender away1: cut of 45° at 2.22 m/s (quickness 75): plant 200 ms, out at 80% of the speed
+MOVE   defender away1: plant foot down at 2.22 m/s, 200 ms on the foot, out at 1.77 m/s
+MOVE   defender away1: off the plant foot at 1.77 m/s after 0 ms braking and 200 ms on the foot
+MOVE   defender away1: braking from 1.36 m/s at 6.0 m/s² (stops in about 226 ms, 0.15 m)
 RULES  You: 5 seconds violation (held the ball 5.000 s without dribbling, passing or shooting, the defender 1.30 m away). Ball to defender.
 RULES  Defender ball after 5 seconds: skipped, the defender can't carry the ball yet (issue #2). Back to you.
 HANDLE free -> held (given the ball: check ball at the top)

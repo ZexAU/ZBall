@@ -46,6 +46,7 @@ add(fP, 'accel', 1, 150, 1, 'Acceleration', 'Speeding up (m/s²). Higher feels s
 add(fP, 'decel', 1, 200, 1, 'Deceleration', 'Stopping and changing direction (m/s²). Higher feels tighter.');
 add(fP, 'turnRate', 1, 40, 0.5, 'Turn rate', 'How fast the body turns to face where it moves.');
 add(fP, 'airControl', 0, 1, 0.01, 'Air control', 'Share of acceleration you keep in the air.');
+add(fP, 'jumpBallKeep', 0, 1, 1, 'Keep speed in a jump with the ball (0/1)', 'M67. On: jumping with the ball carries you on like any jump; only when you start a shot in the air do you slow to the jump shot\'s drift. Off: a jump with the ball slows to that drift at take-off.');
 add(fP, 'airKeep', 0, 1, 1, 'Keep speed in the air (0/1)', 'M63. On: a jump carries you on at the speed you left the floor with; the stick can bend your line or add a little (Air control), never slow you. Off: letting go of the stick slows you in the air.');
 add(fP, 'jumpSpeed', 0, 12, 0.1, 'Jump speed (m/s)', 'Take-off speed.');
 add(fP, 'fallMultiplier', 1, 4, 0.05, 'Fall gravity ×', 'Extra gravity on the way down. Above 1 feels less floaty.');

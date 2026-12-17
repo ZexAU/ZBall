@@ -137,7 +137,7 @@ function stepPlayer(dt) {
       if (A) { pl.vx = A.vx; pl.vz = A.vz; pl.reboundJump = true; }
     }
     pl.jumpHeld = ctl.state === 'held' && !ctl.pending;   // up holding the ball: it has to be let go before the landing
-    if (ctl.state === 'held' || ctl.state === 'dribble') { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot
+    if ((ctl.state === 'held' || ctl.state === 'dribble') && !(P.jumpBallKeep > 0)) { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot. M67 (jumpBallKeep on): no cap at take-off; a shot started in the air caps its own drift from that moment (src/shooting.js, capShotDrift('shot') and capJump)
     pl.airV0 = Math.hypot(pl.vx, pl.vz);   // M63: the speed it leaves the floor with (after a rebound jump's assist and a jump with the ball's drift cap)
     if (ctl.pending && ctl.pending.kind === 'shot') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; ctl.pending.gather = 'gathered'; log('PLAYER', 'Shot gather at take-off: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); } }
   else if (pl.grounded && pl.vy <= 0) pl.vy = 0;    // snap-to-ground keeps us on the floor; pushing down makes Rapier stall for a step
