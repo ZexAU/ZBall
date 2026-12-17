@@ -317,7 +317,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M73: Tonight's hunt plays ten identical average players (75 overall, same body)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (one hunt option, its default for tonight, a check)        For: the main chat, right after M64 (same files); must be in before CJ starts the run
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (one hunt option, its default for tonight, a check)        For: the main chat, right after M64 (same files); must be in before CJ starts the run
 Why: CJ, 18 Dec 02:53: "have we planned for a pool of randomised players? ... or lock everyone to completely average 75OVR identical builds
 to check the strategy"; 02:54: "it's a small addition". Mediator's answer (chat, 02:53): identical average builds tonight, so the choices and
 rules are what is measured, not one body; a random pool later, after the body limits (M58, backlog).
