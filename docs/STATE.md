@@ -7,7 +7,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 
 ## Now (17 Dec 2026, Agent, first chat after M40)
 
-**Waiting on:** the Mediator, on **M40** (Ready for review, measure only) and **M39** (Ready for review). M40 (`node tools/dunk-check.js`,
+**Waiting on:** the Mediator, on **M40** (Ready for review, measure only) (M39 is archived). M40 (`node tools/dunk-check.js`,
 Animation 975e89b; `docs/dunk-design.md` section 7): of 511 (2v2) and 395 (5v5) dunks in 10 seeded full-court games, 89% / 79% had no
 defender who could reach the ball, 0 had one who could and did not try, 11% / 21% had the on-ball defender jump (mostly late, from about
 2.5 m). Most are a full-court sprint right after the other team's make (gather a median 3.3 s in): the ball handler sprints at 7.0 m/s,
