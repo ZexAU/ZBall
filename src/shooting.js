@@ -317,12 +317,12 @@ function shotVelocity(from, aim, inh) {
   const tx = aim.x - from.x, tz = aim.z - from.z, TD = Math.hypot(tx, tz) || 1, ux = tx / TD, uz = tz / TD;
   const bx = -uz * P.shotSpin, bz = ux * P.shotSpin;   // backspin vector, as set on release
   const heightAt = s => {
-    let v = make(s), x = 0, y = from.y, z = 0; const dt = 1 / 240, m = P.ballMass;
+    const v0 = make(s); let vx = v0.x, vy = v0.y, vz = v0.z, x = 0, y = from.y, z = 0; const dt = 1 / 240, m = P.ballMass;   // plain numbers, no object a step (M34: speed only, the same arithmetic)
     for (let i = 0; i < 1200; i++) {
-      const sp = Math.hypot(v.x, v.y, v.z), k = -P.airDrag * sp / m, mg = P.magnus / m;
-      const ax2 = k * v.x + mg * (0 * v.z - bz * v.y), ay2 = -g + k * v.y + mg * (bz * v.x - bx * v.z), az2 = k * v.z + mg * (bx * v.y - 0 * v.x);
-      v = { x: v.x + ax2 * dt, y: v.y + ay2 * dt, z: v.z + az2 * dt };
-      x += v.x * dt; y += v.y * dt; z += v.z * dt;
+      const sp = Math.hypot(vx, vy, vz), k = -P.airDrag * sp / m, mg = P.magnus / m;
+      const ax2 = k * vx + mg * (0 * vz - bz * vy), ay2 = -g + k * vy + mg * (bz * vx - bx * vz), az2 = k * vz + mg * (bx * vy - 0 * vx);
+      vx = vx + ax2 * dt; vy = vy + ay2 * dt; vz = vz + az2 * dt;
+      x += vx * dt; y += vy * dt; z += vz * dt;
       if (x * ux + z * uz >= TD) return y;
       if (y < 0) return y - 5;
     }

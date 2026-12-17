@@ -429,6 +429,7 @@ function defBlockModel(i) {
   let bx = i.from.x, by = i.from.y, bz = i.from.z, vx = i.v.x, vy = i.v.y, vz = i.v.z;
   let x = D.x, fy = D.feetY, z = D.z, dvx = D.vx, dvy = D.vy, dvz = D.vz, grounded = D.grounded, jumpIn = D.jumpIn, riseG = D.riseG || 0;
   const out = { step: -1, clear: 1e9, t: 0, y: 0, peak: fy + reach };
+  const afx = Math.sin(D.yaw), afz = Math.cos(D.yaw), ash = 0.82 * P.defHeight, alean = defLean(), areach = defReach();   // defArmAt's arm
   for (let k = 1; k <= Math.ceil(P.defBlockWindow * P.hz); k++) {
     const tt = k * dt;
     if (jumpIn >= 0 && tt >= jumpIn && grounded) { const ddx = pp.x - x, ddz = pp.z - z, dd = Math.hypot(ddx, ddz) || 1; dvy = defTakeoff(); riseG = 0; dvx = ddx / dd * P.defLunge; dvz = ddz / dd * P.defLunge; grounded = false; jumpIn = -1; }
@@ -442,8 +443,10 @@ function defBlockModel(i) {
     const sp = Math.hypot(vx, vy, vz), kd = -P.airDrag * sp / P.ballMass;
     vx += kd * vx * dt; vy += (kd * vy - g) * dt; vz += kd * vz * dt;
     bx += vx * dt; by += vy * dt; bz += vz * dt;
-    const arm = defArmAt(x, fy, z, D.yaw), c = closestOnSeg({ x: bx, y: by, z: bz }, arm.a, arm.b);
-    const clear = Math.hypot(bx - c.x, by - c.y, bz - c.z) - r - hr;
+    // defArmAt and closestOnSeg written out in plain numbers, the arm's constants read once (M34: speed only, the same arithmetic)
+    const ax = x + afx * 0.12, ay = fy + ash, az = z + afz * 0.12, abx = (x + afx * alean) - ax, aby = (fy + areach) - ay, abz = (z + afz * alean) - az;
+    const l2 = abx * abx + aby * aby + abz * abz || 1, st = Math.max(0, Math.min(1, ((bx - ax) * abx + (by - ay) * aby + (bz - az) * abz) / l2));
+    const clear = Math.hypot(bx - (ax + abx * st), by - (ay + aby * st), bz - (az + abz * st)) - r - hr;
     if (clear < out.clear) { out.clear = clear; out.t = tt; out.y = by; }
     if (clear <= 0) { out.step = k; break; }
   }
