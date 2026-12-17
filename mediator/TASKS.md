@@ -163,14 +163,15 @@ needed: there is no second engine to agree with.
 CJ's PC (Ryzen 7900X, 23 threads, `paperleague/README.md` overnight run 1): about 15,000 games an hour, 100,000 to 150,000 a night.
 Enough for about 2,000 random builds at 50 or more games each, 1v1. Not millions: the run is sized to the noise, not to a target count.
 
-**Order:**
-1. Tonight: M30, the overnight runner on the game (1v1, what the headless sim can play today). Its results measure the game as it is,
-   flaws included (bots' early releases, M29's record gap): a diagnosis of where the game breaks (Part B, build testing), not prices.
-2. M29 (the two shot counts) before anything reads attempts from the records; it can run beside M30.
-3. Then preparing the game (CJ: "prepare our game first"): the measured flaws one at a time, each measured first (A16).
-4. Headless 2v2 with the 2v2 bots on both sides (today `--teammate` plays one side only), then the runner in 2v2.
-5. Player growth and seasons in the headless game later; the Paper League's research on them (`../growth.md`, `../seasons.md`) is the
-   idea source, re-measured in the game.
+**Order** (rewritten 17 Dec 11:43; CJ: "Then we pause and break it down into smaller steps. Today we implement 5v5, work on things as
+we go, and we need to find a way to speed up the sim"):
+1. Today, side by side: M31 (what in the game assumes two players a side, counted, then 5v5 in small steps) and M32 (where a headless
+   game's time goes, then speed-ups that leave every result identical).
+2. The game's flaws as we go, each measured first: fouls (the headless runs used `foulsOn: true`, CJ plays with fouls off), steals
+   (body capsule, M13's `ownCapsule`, on only in /test/), short shots (release timing and the rim) (A16, CJ 17 Dec).
+3. M29 (the two shot counts) before anything reads attempts from the records.
+4. M30, the overnight runner, once 5v5 and the speed-ups exist; it plays with CJ's settings (fouls off) and the /test/ switch list.
+5. Player growth and seasons in the headless game later.
 **The game-mode chat's part** (CJ, 17 Dec 11:35: "you and the game mode chat can work together today"): through the repo, as with the
 Agent. It writes in its own folder what its analysis needs from a game record and which of its tools come across; it reviews the ported
 analysis there. The Agent builds in `tools/`; nothing in `src/` or `tools/` loads `docs/research/gamemodes/`.
@@ -227,6 +228,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 02:12 | From M19: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts | Not yet tasks; after M22 |
 | 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
 | 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly". 11:35: "replicate what the Sim is doing in our headless ... the overnight run tonight is faithful to the current live state of our game, and automatically update as we do our game" | "Plan: the game's numbers" above; M30 (tonight's runner), M29; A16 (bug or choice) open |
+| 17 Dec 11:43 | "Today we implement 5v5, work on things as we go, and we need to find a way to speed up the sim" | M31 (5v5 count), M32 (speed); A17 (5v5 in the game you play, or headless first) |
 | 17 Dec | Research room's findings about the game (bot games, 1v1, 24 games): free throws 0.50 per shot (real 0.24), FT 91.6%, steals 82% of turnovers (real 57%), 5% of shots from 3 to 10 ft, wide-open jumpers 8% made (179 of 188 early releases); `sim/cli.js --teammate` cannot play a real 2v2; the off-ball bot's `OFFB.stay` 0.45 may explain little off-ball movement | Measured, not diagnosed. Record agreement: M29. Early releases: next task in the plan. FT rate and steals: after A16. 2v2 headless: plan phase 1 |
 | 17 Dec | Found by the Mediator checking M28: `docs/menu-spec.md` (on `Animation`, line 418) still says virtual buttons are "not planned"; in a sideways menu the Jump button covers the menu's bottom right corner; menu rows cannot be tapped (the spec's tap to activate) | Not yet tasks; small; after CJ has tried M28 on his phone |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
@@ -236,8 +238,62 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M31: 5v5: everything in the game that assumes two players a side, counted (measure only)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a search of `src/`, `sim/`, `tools/`, a headless spike not committed, one report)        For: the Agent project's main chat
+Why: CJ, 17 Dec 11:43: "Today we implement 5v5, work on things as we go". CJ, 17 Dec 11:35: "replicate what the Sim is doing in our
+headless" (the Paper League plays 5v5 full court). The game today has four seats (Blue 1, 2, Red 1, 2; `src/menurules.js`), a 2v2
+teammate bot (`src/teammate.js`, `offBotStep`) and a defender bot; `CLAUDE.md` asks slots to be "human, bot or empty", not fixed counts.
+Spec: measure and report; no game change. (a) Every place that assumes at most two a side or a fixed list of players (seats, `pl`/`mate`/
+`def` globals, arrays sized 2 or 4, physics bodies made at start, bots, rules (possession, inbound, fouls, out of bounds, shot clock),
+online snapshot, stats records, bug log, camera, HUD, sim and tools), each with file and line and what it would need for five. (b) A
+spike not committed: ten bodies in one headless rules game, full court, five bots a side doing anything, timed per physics step against
+today's 1v1 and 2v2, so M32 and the plan know the cost. (c) The order of the build, as small tasks each under 2 hours, from the count: the
+first is the one that lets the headless sim play 5v5 with bots; menus and seats come after (the approved menu spec has four seats, so a
+menu change goes to CJ first).
+Must not change: anything committed in `src/`, `sim/`; the regression run.
+Pass lines:
+1. A table under Results: every assumption found, file and line, kind, what five needs; a `grep` command list the Mediator can re-run,
+   with its counts.
+2. The spike's numbers: ms per physics step and games per hour per thread for 1v1, 2v2 and 5v5 (median of 3 runs each, spread shown).
+3. The proposed task list, each with its size and what it must not change; the first one ends in a headless 5v5 bot game that finishes.
+4. Files: `docs/headless-sim.md` (a "5v5" section) and `mediator/TASKS.md` (Results). Nothing else committed.
+Reading rule: timing noise is the spread of the 3 runs; a difference smaller than it is not claimed. Stop condition: if ten bodies cannot
+be made in one game without changing shared code, report which code blocks it and stop there.
+Expected in CJ's game: nothing changes; CJ gets the list of steps to 5v5 and what each costs.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M32: Where a headless game's time goes (measure only), so the sim can be made faster
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a profile of four games, a breakdown, ranked ideas)        For: the Agent project's second chat
+Why: CJ, 17 Dec 11:43: "we need to find a way to speed up the sim". Mediator, 17 Dec: 4 ten-minute 1v1 rules games took 30 s on 2 threads
+(`node sim/cli.js --rules half --matches 4 --seed 1 --minutes 10 --threads 2 --no-stats`: 127x real time, 64x a thread), so a night on
+CJ's PC is about 150,000 games; the Paper League did 7.4 million, and 5v5 will cost more per step (M31).
+Spec: measure and report; no change committed. Profile that command (`node --cpu-prof` or equal) and break the time down by part: physics
+(Rapier step), bots (decisions, look-aheads such as `intercept.js`), rules, poses and animation computed with no screen, logs and the
+session log text, stats recording, anything else over 2%. For each part, say whether a headless game needs it to get the same result.
+Then the ideas, ranked by expected gain, each with the share of time it would save, what it risks, and how to prove the results stay the
+same (every game's record identical for the same seeds); ideas that would change results (for example a longer physics step) are listed
+apart as needing CJ's word.
+Must not change: anything committed in `src/`, `sim/`; the regression run.
+Pass lines:
+1. The breakdown under Results: share of total time per part, summing to within 5% of 100%, from the profile file (named, committed under
+   `mediator/evidence/`).
+2. Each part: needed for the same result, yes or no, with the reason (file and line).
+3. The ranked ideas, each with its expected gain from line 1's shares and its proof of sameness; results-changing ideas apart.
+4. The same command's time measured 3 times (spread shown); the 1v1 numbers match M31's within that spread.
+5. Files: `mediator/evidence/` (profile), `docs/headless-sim.md` ("Speed" section), `mediator/TASKS.md` (Results).
+Reading rule: the noise is the spread of three timed runs. Stop condition: if the profile cannot attribute over 80% of the time to named
+parts, say what is unattributed and stop.
+Expected in CJ's game: nothing changes; CJ gets how much faster the sim can be made without changing a result, and what it would take.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: the Agent project's main chat
+Status: Open (paused by CJ, 17 Dec 11:43: "Then we pause and break it down into smaller steps"; after M31 and M32)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: the Agent project's main chat
 Why: CJ, 17 Dec 11:35: "ideally replicate what the Sim is doing in our headless, rather than making two separate programs run
 identically. The current Sim data is essential a proof of concept and shouldn't shape our decisions yet. If you and the game mode chat can
 work together today to ensure the overnight run tonight is faithful to the current live state of our game, and automatically update as we
