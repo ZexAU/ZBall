@@ -274,6 +274,33 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M63: A jump keeps the player's momentum: nothing in the air brakes the body
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (measure the loss, the air step, one check)        For: the second chat (after M56)
+Why: CJ, 18 Dec 02:23: "small issue to fix, jumping kills player momentum even without shooting." Mediator's read (src/player.js, main
+7503322): in the air the velocity still steers toward the stick's target at `airControl` (0.3) of the ground rate (player.js about line 104,
+`rate *= ... P.airControl`), so a released stick, or a target lower than the take-off speed (a sprint's speed falling to the jog target),
+brakes the body in mid-air. Confirm before changing.
+Spec: (a) measure first: a plain jump (no shot), from a jog and from a sprint, stick held and stick released: horizontal speed at take-off
+and at landing, and where the loss comes from (file and line); (b) then, behind the switch: in the air the horizontal velocity is kept
+(gravity and collisions only); the stick may bend the direction or add a little, never brake it below what the body left the floor with
+(an assist with its own slider that can be 0, principle 9). Jump shots, rebounds and dunks unchanged where they set their own air rules.
+Must not change: shots, finishes and rebound jumps that set their own air movement; the switch-off path.
+Switch: `airKeep` (on by default, the rule since M57); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. The measurement (a), before and after: take-off and landing speed for the four cases; after: landing speed within 0.05 m/s of take-off
+   speed with the stick released, and not below it with the stick held.
+3. Files: as needed (`src/player.js`, `src/tuning.js`, `src/panel.js`), `mediator/TASKS.md` (Results).
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: line 2's 0.05 m/s is the measurement's own resolution, fixed above. Stop condition: if the loss is not the air step (another
+system brakes the body in the air), stop and name it.
+Expected in CJ's game: jumping while running carries you on through the air at the speed you jumped with; letting go of the stick no longer
+stops you mid-air.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M62: The overnight hunt also counts teleports; find the 13.8 m one in 5v5 after a make (tools and a report only)
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a placement column in the stall finder's per-game line, the summary, the 5v5 case)        For: Duet (no change in `src/`)
 Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 01:32 (tonight's overnight run). M55 (archive):
