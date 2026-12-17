@@ -52,12 +52,14 @@ if (!isMainThread) {
 
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
 const five = A.includes('--five'), matches = +opt('--matches', five ? 5 : 24), seed0 = +opt('--seed', 1), minutes = +opt('--minutes', 10), threads = +opt('--threads', 2);
-const settings = { holdCount: 'held', fiveOn: 1 };
+const TS = require('./test-settings'), RUN = TS.fromArgs(A);   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off
+const settings = { ...RUN.settings };   // runMatch's settings go into P (animGait is drawing only and lives in AP: not set here)
 const jobs = Array.from({ length: matches }, (_, i) => five
   ? { seed: seed0 + i, minutes, rules: 'full', teamSize: 5, settings, log: false, record: false }
   : { seed: seed0 + i, minutes, defender: true, defBuild: 'average', timingSd: 0.045, settings, rules: 'half', log: false, record: false });
 
 (async () => {
+  TS.print(RUN);
   const per = Array.from({ length: threads }, (_, i) => jobs.filter((_, k) => k % threads === i)).filter(a => a.length), got = [];
   await Promise.all(per.map(js => new Promise((res, rej) => {
     const w = new Worker(__filename, { workerData: { jobs: js } }); let n = 0;
@@ -93,7 +95,7 @@ const jobs = Array.from({ length: matches }, (_, i) => five
       console.log('| ' + k + (n < 30 ? ' (under 30: not used)' : '') + ' | ' + n + ' | ' + pc(e, n) + ' | ' + pc(gr, n) + ' | ' + pc(l, n) + ' | ' + f(med(g.map(r => r.offMs))) + ' | ' + f(mean(errs), 1) + ' / ' + f(sdv(errs), 1) + ' (n ' + errs.filter(x => x != null).length + ', sd asked ' + f(mean(g.map(r => r.sdMs)), 1) + ') | ' + f(med(g.map(r => r.lagMs)), 1) + ' | ' + pc(g.filter(r => r.made).length, n) + ' |');
     }
   };
-  console.log((five ? 'Watch 5v5' : '1v1 half court') + ', seeds ' + seed0 + '-' + (seed0 + matches - 1) + ', ' + minutes + ' min, holdCount held, fiveOn 1: ' + rows.length + ' jump shots by bots');
+  console.log((five ? 'Watch 5v5' : '1v1 half court') + ', seeds ' + seed0 + '-' + (seed0 + matches - 1) + ', ' + minutes + ' min, settings ' + JSON.stringify(settings) + ': ' + rows.length + ' jump shots by bots');
   table('By openness (the defender\'s distance at the shot, shot record defDist):', r => r.band);
   table('By what the bot decided just before (its last startShot):', r => r.plan);
   table('Openness x decision:', r => r.band + ' / ' + r.plan);
