@@ -18,6 +18,7 @@
 const fs = require('fs');
 const { createContext } = require('../sim/context');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const fatigueOn0 = GS => GS.some(g => (g.fatEnd || []).some(e => e.fat));   // M79: the games ran with fatigue on
 const SIZES = arg('--sizes', '2,5').split(',').map(Number), [S0, S1] = arg('--seeds', '1-5').split('-').map(Number), OUT = arg('--out', null);
 
 const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
@@ -141,9 +142,13 @@ const GAME = size => `(() => {
   };
   // M77: sprints, counted the same way with fatigue on or off: a player's speed going over their own jog speed + 0.15 m/s (src/fatigue.js's
   // sprint), sampled every step this loop takes (3 or 1 physics steps), one sprint per rising edge, every seat on the floor
-  const sprintOn = {}; let sprints = 0;
-  const sprintSample = () => { if (typeof fatMotion !== 'function') return; for (const p of players) { if (!playerOn(p)) { sprintOn[p.id] = false; continue; }
-    const m = fatMotion(p); if (!m) continue; const on = Math.hypot(m.vx, m.vz) > fatJogOf(p) + 0.15; if (on && !sprintOn[p.id]) sprints++; sprintOn[p.id] = on; } };
+  // M79: the same count by seat kind (sprK), and the sprints that drain (drK: the sprint choice on and faster than the jog, src/fatigue.js
+  // F.spr; fatigue on only), rising edges, by the seat the player holds at that moment
+  const sprintOn = {}, drOn = {}, sprK = {}, drK = {}; let sprints = 0;
+  const seatKind = p => p === CTX.att ? 'ball handler' : p === CTX.dfn ? 'on-ball defender' : p === CTX.help ? 'help' : p === CTX.off ? 'off-ball' : 'extra';
+  const sprintSample = () => { if (typeof fatMotion !== 'function') return; for (const p of players) { if (!playerOn(p)) { sprintOn[p.id] = false; drOn[p.id] = false; continue; }
+    const m = fatMotion(p); if (!m) continue; const on = Math.hypot(m.vx, m.vz) > fatJogOf(p) + 0.15, k = seatKind(p); if (on && !sprintOn[p.id]) { sprints++; sprK[k] = (sprK[k] || 0) + 1; } sprintOn[p.id] = on;
+    const dn = fatigueOn() && !!(p.fat && p.fat.spr); if (dn && !drOn[p.id]) drK[k] = (drK[k] || 0) + 1; drOn[p.id] = dn; } };
   const fatNow = p => (typeof fatigueOn === 'function' && fatigueOn() && p && p.fat) ? [r3(p.fat.s), r3(p.fat.c)] : null;
   while (rules.phase !== 'over' && simTime < 2400) {
     if (cur && cur.post && !cur.post.done) { D.play(1, pad); postStep(); } else { D.play(3, pad); netSample(); sampleTrans(); protStep(); }
@@ -167,8 +172,8 @@ const GAME = size => `(() => {
   if (prot) prots.push(prot);
   const byKind = {}; for (const c of STATS.shots) { const k = byKind[c.kind] = byKind[c.kind] || [0, 0]; k[0]++; if (c.made) k[1]++; }
   // M77: every seat at the final horn: its bot's IQ, bar and maximum
-  const fatEnd = players.filter(p => playerOn(p)).map(p => ({ id: p.id, iq: p.bot && p.bot.iq ? p.bot.iq.overall : null, fat: fatNow(p) }));
-  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans, prots, netTakes, byKind, sprints, poss: STATS.poss.length, mins: r3(simTime / 60), clockMin: P.gameMinutes, fatEnd });
+  const fatEnd = players.filter(p => playerOn(p)).map(p => ({ id: p.id, kind: seatKind(p), iq: p.bot && p.bot.iq ? p.bot.iq.overall : null, fat: fatNow(p) }));
+  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans, prots, netTakes, byKind, sprints, sprK, drK, poss: STATS.poss.length, mins: r3(simTime / 60), clockMin: P.gameMinutes, fatEnd });
 })()`;
 
 const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.reach), tried = Object.keys(d.tried).length > 0;
@@ -272,7 +277,12 @@ const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.
       for (const g of GS) for (const e of g.fatEnd || []) if (e.fat) { const k = e.iq == null ? 'seat with no Bot (5v5 extra seats)' : 'IQ ' + (Math.floor(e.iq / 10) * 10) + 's'; (byIq[k] = byIq[k] || []).push(e.fat[1]); }
       L.push('', 'Fatigue (M77): dunks a game ' + (D.length / n).toFixed(1) + '; dunk share of attempts ' + (100 * dk / (att || 1)).toFixed(1) + '% (' + dk + ' of ' + att + ' field-goal attempts); sprints a possession ' + (sp / (po || 1)).toFixed(2) + ' (' + sp + ' sprints, ' + po + ' possessions, every seat); points a clock minute ' + (pts / cm).toFixed(2) + ' (' + pts + ' points, ' + cm + ' clock minutes)' +
         (FD.length ? '; at each dunk (median of ' + FD.length + '): bar ' + med(FD.map(d => d.fat[0])) + ', maximum ' + med(FD.map(d => d.fat[1])) : '; bar and maximum: fatigue off') +
-        (Object.keys(byIq).length ? '; maximum at the final horn by bot IQ (median, seats): ' + Object.entries(byIq).sort().map(([k, v]) => k + ' ' + med(v) + ' (' + v.length + ', lowest ' + Math.min(...v).toFixed(2) + ')').join(', ') : '') + '.'); }
+        (Object.keys(byIq).length ? '; maximum at the final horn by bot IQ (median, seats): ' + Object.entries(byIq).sort().map(([k, v]) => k + ' ' + med(v) + ' (' + v.length + ', lowest ' + Math.min(...v).toFixed(2) + ')').join(', ') : '') + '.');
+      // M79: by seat kind (the seat held at that moment): sprints a possession (faster than the jog, as above), the sprints that drained
+      // (the sprint choice on: R2 or a bot's choice), and the maximum at the final horn (median)
+      const KS = ['ball handler', 'on-ball defender', 'help', 'off-ball', 'extra'], sum = key => { const o = {}; for (const g of GS) for (const [k, v] of Object.entries(g[key] || {})) o[k] = (o[k] || 0) + v; return o; };
+      const SK = sum('sprK'), DK = sum('drK'), byK = {}; for (const g of GS) for (const e of g.fatEnd || []) if (e.fat && e.kind) (byK[e.kind] = byK[e.kind] || []).push(e.fat[1]);
+      L.push('By seat kind (M79): ' + KS.filter(k => SK[k] || DK[k] || byK[k]).map(k => k + ': runs over the jog a possession ' + ((SK[k] || 0) / (po || 1)).toFixed(2) + ', drained sprints a possession ' + (fatigueOn0(GS) ? ((DK[k] || 0) / (po || 1)).toFixed(2) : '-') + ', maximum at the horn ' + (byK[k] ? med(byK[k]) : '-')).join('; ') + '.'); }
   }
   const text = L.join('\n');
   console.log(text);

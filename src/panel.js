@@ -410,8 +410,8 @@ add(fS, 'shotStick', 0.3, 0.95, 0.01, 'Stick tilt to shoot', 'How far you push t
   add(fFa, 'fatMove', 0, 0.2, 0.005, 'Dribble move cost (bar)', 'Each dribble move. Proposal (2K drains chained moves); no real value.');
   add(fFa, 'fatJump', 0, 0.2, 0.005, 'Jump cost (bar)', 'Each jump. Proposal; no real value.');
   add(fFa, 'fatContact', 0, 0.1, 0.005, 'Contact drain (bar/s)', 'In body contact. Proposal; no real value.');
-  add(fFa, 'fatHalf', 5, 180, 1, 'Recovery half-time (s)', 'Not sprinting, the bar moves toward the maximum with this half-time (standing, walking, dead ball). Real 57 s (bogdanis1995, PCr 56.6 s).');
-  add(fFa, 'fatJogSlow', 1, 4, 0.1, 'Jogging recovery x', 'Jogging in live play the half-time is this many times longer. Proposal (real active recovery is slower, no number).');
+  add(fFa, 'fatHalf', 1, 180, 0.5, 'Recovery half-time (s)', 'Not sprinting, the bar moves toward the maximum with this half-time (standing, walking, dead ball). Game 4 s, a 2K-like quick refill (M79). Real 57 s (bogdanis1995, PCr 56.6 s).');
+  add(fFa, 'fatJogSlow', 1, 4, 0.1, 'Jogging recovery x', 'Jogging or running without R2 in live play the half-time is this many times longer (8 s with 4). Proposal (real active recovery is slower, no number).');
   add(fFa, 'fatDeep', 0, 0.6, 0.01, 'Deep drain under', 'A deep drain is the bar falling under this. One costs nothing; stacked ones lower the maximum.');
   add(fFa, 'fatRecover', 0.3, 1, 0.01, 'Clear mark (x maximum)', 'A deep drain stacks until the bar has been back above this share of the maximum.');
   add(fFa, 'fatWindow', 0, 180, 1, 'Stack window (s)', 'A deep drain within this many seconds of the last one stacks too.');

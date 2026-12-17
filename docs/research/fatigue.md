@@ -69,6 +69,11 @@ One value per player, **stamina S**, 0 to 1, with a long-term **cap C** (S can n
 **Recovery.** When not sprinting, S moves toward C with a half-time of **57 s** standing, walking, at a dead ball, a free throw or a
 timeout (bogdanis1995, PCr half-time 56.6 s), and **2x that (113 s) while jogging** (**proposal**: active recovery slows resynthesis; no
 number read). The bench (5v5) and half-time count as standing.
+**Built (M79 (d), CJ 18 Dec 03:58: "stamina recovery appears to be zero in my test"):** the game refills 2K-like quickly, a half-time of
+**4 s** standing or walking and **8 s** jogging or running without R2 (`fatHalf` 4, `fatJogSlow` 2); the real 57 s stays in the slider's note.
+**Sprinting (M79, CJ 18 Dec 03:52):** only the sprint choice drains at the sprint rate: R2 for a person, a bot's sprint. Running at full
+stick without R2 drains at the jog's rate and refills. Help, off-ball and 5v5 extra bots run at most at their jog unless they choose to sprint
+(on in transition or for a loose ball; otherwise when the play is worth it and their bar allows, like the ball handler's rationing).
 
 **Long-term cap.** C starts at 1 and loses **0.13 for each full bar spent** (derived from mendez2012: after a full repeated-sprint set
 and 6 min of rest, power was still 13% down). C recovers with a half-time of **10 min** on the bench or at half-time only (**proposal**:

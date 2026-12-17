@@ -420,8 +420,8 @@ const DEFAULTS = {
   fatMove: 0.02,        // M77: bar for each dribble move (proposal, dbltap-2k23)
   fatJump: 0.03,        // M77: bar for each jump (proposal)
   fatContact: 0.01,     // M77: bar a second in body contact (proposal)
-  fatHalf: 57,          // M77: s, half-time of the bar's recovery toward the maximum, standing, walking or at a dead ball (bogdanis1995, PCr 56.6 s)
-  fatJogSlow: 2,        // M77: x the half-time while jogging in live play (proposal)
+  fatHalf: 4,           // M79 (d): s, half-time of the bar's recovery toward the maximum, standing, walking or at a dead ball; a 2K-like quick refill (CJ 18 Dec 03:58); real 57 s (bogdanis1995, PCr 56.6 s)
+  fatJogSlow: 2,        // M77: x the half-time while jogging or running without R2 in live play (proposal; M79 (d): 8 s with fatHalf 4)
   fatDeep: 0.25,        // M77: a deep drain is the bar falling under this
   fatRecover: 0.8,      // M77: share of the maximum the bar must climb back above before a deep drain is free again
   fatWindow: 40,        // M77: s: a deep drain within this of the last one stacks

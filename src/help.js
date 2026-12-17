@@ -109,8 +109,14 @@ function rimSpot(team) {
 // and backpedals at its stance shares of its top speed (crouched); left more than defOpenDist from g in a direction its hips don't face,
 // it opens up and runs upright at its top speed (as the on-ball defender does, src/defender.js), and squares up again within
 // defSquareDist. A runner (attackers, a defender running back) stays upright and faces where it goes. Sets h.vx, h.vz, h.yaw, h.crouch.
-function ownBodyStep(p, g, dt, run) {
-  const h = p.h, top = ownTop(p), b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
+// M79 (fatigueOn): it runs at most at its own jog unless it chooses to sprint (src/fatigue.js fatBotSprint; worth: the caller's say
+// that this play is worth a sprint), h.sprint. With fatigue off the choice is always on and nothing changes.
+function ownBodyStep(p, g, dt, run, worth) {
+  const h = p.h, b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
+  const spr = fatBotSprint(p, !!worth);
+  if (spr !== !!h.sprint && fatigueOn()) log('BOT', p.name + (spr ? ': sprints (' + (ctl.state === 'free' ? 'a loose ball' : transitionNow() ? 'transition' : 'the play is worth it') + ')' : ': no sprint, runs at its jog'));
+  h.sprint = spr;
+  const top = spr ? ownTop(p) : fatRunCap(p, ownTop(p));
   const dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz) - ballYaw;
   if (run) h.mode = 'run';
   else if (h.mode !== 'stance' && d < P.defSquareDist) h.mode = 'stance';
@@ -208,7 +214,7 @@ function stepHelp(dt) {
     // quickness, upright and facing where they run. R2 sprints. L2 is the stance: square to the ball, sliding and
     // backpedalling at the stance shares. (It used to be a jog at 4.5 m/s with a soft start, in a crouch.)
     const s = helpStick(inp), l2 = !!inp.protect && !inp.sprint;
-    const own = ownSpeedOn(), mine = ownTop(p);          // M43: your own build's top speed (the old caps: the ball handler's sprint, defSpeed)
+    const own = ownSpeedOn(), mine = fatigueOn() && !inp.sprint ? fatRunCap(p, ownTop(p)) : ownTop(p);   // M43: your own build's top speed (the old caps: the ball handler's sprint, defSpeed); M79: without R2 at most your jog
     h.cap = own ? mine : inp.sprint ? P.sprintSpeed : P.defSpeed;    // this step's top speed, for the bug log (src/buglog.js)
     if (s.m > 0.05) {
       const dir = Math.atan2(s.x, s.z), cap = own ? mine * (l2 ? stanceMult(dir - h.yaw, P.defSide, P.defBack) : 1) : inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1), sp = cap * s.m;
@@ -231,7 +237,7 @@ function stepHelp(dt) {
     if (protect !== !!h.rimFirst) { h.rimFirst = protect; log('DEFEND', p.name + (protect ? ' protects the rim (score ' + rim.toFixed(2) + ' over guarding 1)' : ' leaves the rim: back to guarding')); }
     const g = protect ? (rimJumpSpot(p) || rimSpot(p.team)) : back ? runBackSpot(p.team) : helpSpot(p, man);   // M48: stepping in to go up with a finish
     if (!back && !protect && !!g.helping !== !!h.helping) { h.helping = !!g.helping; if (h.helping) log('DEFEND', p.name + ' helps: steps into the lane, leaving their player'); }
-    ownBodyStep(p, g, dt, back || (protect && Math.hypot(g.x - h.x, g.z - h.z) > P.defOpenDist));   // protecting: run there upright, then the stance facing the ball
+    ownBodyStep(p, g, dt, back || (protect && Math.hypot(g.x - h.x, g.z - h.z) > P.defOpenDist), back || protect || !!g.helping);   // protecting: run there upright, then the stance facing the ball; M79: running back, protecting the rim or helping is worth a sprint
     helpMove(p, dt);
     return;
   }

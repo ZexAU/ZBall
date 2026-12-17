@@ -63,7 +63,7 @@ function fivePlaceholderStep(dt) {
     if (ownSpeedOn()) {   // M43: own speed; an attacker runs to their spot upright, a defender guards in their stance or runs back
       const back = p.team !== atk && runBackScore(p.team, h.x, h.z) > 1;
       if (back !== !!h.runBack) { h.runBack = back; log('DEFEND', p.name + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
-      ownBodyStep(p, back ? runBackSpot(p.team) : g, dt, back || p.team === atk);
+      ownBodyStep(p, back ? runBackSpot(p.team) : g, dt, back || p.team === atk, back);   // M79: running back is worth a sprint (src/fatigue.js fatBotSprint)
       helpMove(p, dt);
       continue;
     }

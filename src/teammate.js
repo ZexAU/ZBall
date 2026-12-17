@@ -287,7 +287,13 @@ function offBotStep(dt) {
   const q = mate.spot, k = 1 - Math.exp(-8 * dt);
   let tx = 0, tz = 0;
   if (q) {
-    const dx = q.x - mate.x, dz = q.z - mate.z, d = Math.hypot(dx, dz), jog = ownSpeedOn() ? ownJog(CTX.off) : P.jogSpeed, top = q.kind === 'cut' || d > 3.5 ? jog * 1.25 : jog;   // a cut and a long relocation are run; M43: their own build's jog
+    const dx = q.x - mate.x, dz = q.z - mate.z, d = Math.hypot(dx, dz), jog = ownSpeedOn() ? ownJog(CTX.off) : P.jogSpeed;
+    // M79 (fatigueOn): faster than the jog is a sprint, a choice (src/fatigue.js fatBotSprint): a cut is worth one; a long relocation
+    // sprints only in transition or for a loose ball, otherwise it jogs. With fatigue off the choice is always on: as before.
+    const spr = fatBotSprint(CTX.off, q.kind === 'cut');
+    if (spr !== !!mate.sprint && fatigueOn()) log('MATE', CTX.off.name + (spr ? ': sprints' : ': no sprint, runs at their jog'));
+    mate.sprint = spr;
+    const top = spr && (q.kind === 'cut' || d > 3.5) ? jog * 1.25 : jog;   // a cut and a long relocation are run; M43: their own build's jog
     if (d > 0.25) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
     else if (q.kind === 'cut' && !(mate.calledT > simTime - 1.5)) { mate.calledT = simTime; log('CALL', CTX.off.name + ' is open at the rim and calls for the ball'); }
   }
