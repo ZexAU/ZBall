@@ -175,7 +175,7 @@ function rulesDead(team, why, spot, made) {
   const pause = made ? Math.max(P.deadBall, P.makePause) : P.deadBall;
   if (rules.phase === 'over') return;
   rules.phase = 'dead'; rules.horn = false; rules.foulShot = null; rules.closeT = 0;
-  rules.restart = { at: simTime + pause, team, why, spot };
+  rules.restart = { at: simTime + pause, team, why, spot, made: !!made };
   ctl.cooldown = Math.max(ctl.cooldown, pause + 0.2); mate.cooldown = Math.max(mate.cooldown, pause + 0.2);   // nobody picks up a dead ball
 }
 // TRAVELLING (src/player.js): came down from a jump still holding a ball held at the take-off
@@ -190,7 +190,7 @@ function rulesViolation(kind, detail) {
 // RESTART: give `team` the ball. A team that can't carry the ball yet has its possession counted as skipped and the
 // ball comes back to the other team where that possession would have ended: a check at the top in half court, and in
 // full court an inbound under the basket the other team defends (as after a make there).
-function rulesGive(team, why, spot) {
+function rulesGive(team, why, spot, made) {
   const b = rules.box[team];
   if (!teamCanPlay(team)) {
     b.poss++; b.skipped++; rules.poss = team; rules.defHas = false; statsPoss(team, why, true);
@@ -207,12 +207,23 @@ function rulesGive(team, why, spot) {
   rules.poss = team; rules.reb = false; rules.rimSinceControl = false; rules.cleared = true; rules.horn = false;
   rules.shot = P.shotClock; rules.shotRunning = true; rules.restart = null; rules.phase = 'live'; rules.defHas = false; rules.foulShot = null;
   if (roles.pl !== team) rolesSwap(team);
-  if (twoOn()) bindFor(teamLead(team)); else if (CTX.help) bindOne();   // a restart goes to the team's first player
-  rulesPlaceYou(at, H, kind);
+  // M37 (keepAfterMake): full court, after a make, the inbounder is the team's player nearest the spot and nobody else moves
+  const keep = P.keepAfterMake > 0 && made && !half && spot && typeof spot === 'object';
+  if (keep) { const who = rulesInbounder(team, at); if (twoOn()) bindFor(who); else if (CTX.help) bindOne(); }
+  else if (twoOn()) bindFor(teamLead(team)); else if (CTX.help) bindOne();   // a restart goes to the team's first player
+  rulesPlaceYou(at, H, kind, keep);
   rulesSay(kind + ' for ' + TEAM_NAME[team].toLowerCase() + ' after ' + why + ' at ' + at.x.toFixed(1) + ', ' + at.z.toFixed(1) + '. Shot clock ' + (P.shotClock > 0 ? P.shotClock : 'off') + ', game clock ' + clockText(rules.game) + '. ' + scoreText(), kind);
 }
 // Place the players for a restart: you at `at` with the ball facing basket H, the defender on its guard spot, the teammate on a wing.
-function rulesPlaceYou(at, H, kind) {
+// M37: the inbounder after a make, the team's player nearest the spot among those who can take the ball: the team's first player, and
+// in 2v2 (and the 2v2 four in 5v5's first cut) their teammate. 1v1 has one.
+function rulesInbounder(team, at) {
+  const can = twoOn() ? players.filter(p => p.team === team && playerOn(p) && !(p.seat > 2)) : [teamLead(team)];
+  let best = can[0], bd = Infinity;
+  for (const p of can) { const t = p.body.translation(), d = Math.hypot(t.x - at.x, t.z - at.z); if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+function rulesPlaceYou(at, H, kind, keep) {
   const yaw = Math.atan2(H.x - at.x, H.z - at.z), y = playerBody.translation().y;
   playerBody.setTranslation({ x: at.x, y, z: at.z }, true); playerBody.setNextKinematicTranslation({ x: at.x, y, z: at.z });
   Object.assign(pl, { vx: 0, vz: 0, vy: Math.min(0, pl.vy), yaw });
@@ -221,6 +232,7 @@ function rulesPlaceYou(at, H, kind) {
   ballBody.setTranslation(h, true); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   ctl.state = 'free'; setState('held', 'given the ball: ' + kind.toLowerCase());
   ctl.cooldown = 0; rules.holder = 'you'; rules.lastTouch = 'you';
+  if (keep) { if (typeof snapPrev === 'function') snapPrev(); return; }   // M37: everyone else stays where they are
   if (P.mateOn) { const wx = H.x - H.s * 5, wz = at.z > 0 ? -5 : 5; Object.assign(mate, { x: wx, z: wz, px: wx, pz: wz, wx, wz, vx: 0, vz: 0, wait: 1, receiving: false, plan: null, callT: -1, cooldown: 0.5 }); }
   if (twoOn() && CTX.help) {   // 2v2: the help defender starts between the teammate and the basket
     const hx = mate.x + (H.x - mate.x) * 0.25, hz = mate.z + (H.z - mate.z) * 0.25;
@@ -312,7 +324,7 @@ function stepRules(dt) {
       const t = defBody.translation(), h = anchorWorld('hold', { x: t.x, y: t.y, z: t.z }, def.yaw);
       ballBody.setGravityScale(0, true); ballBody.setTranslation(h, true); ballBody.setLinvel({ x: def.vx, y: 0, z: def.vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
     }
-    if (simTime >= rules.restart.at) { const r = rules.restart; rules.restart = null; if (rules.game <= 0) return rulesFinal(); rulesGive(r.team, r.why, r.spot); }
+    if (simTime >= rules.restart.at) { const r = rules.restart; rules.restart = null; if (rules.game <= 0) return rulesFinal(); rulesGive(r.team, r.why, r.spot, r.made); }
     return;
   }
   // a shooting foul whose shot never got away (lost before the release): the free throws for a missed shot

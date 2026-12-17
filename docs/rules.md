@@ -130,6 +130,13 @@ The box score counts violations (`tovViol`: travelling and 5 seconds) and forced
 - **Pause after a make** `makePause` (2 s): after a made basket (or last free throw) the ball stays dead for this long if
   it is more than the dead ball pause, so the moment lands (callouts, crowd). The game and shot clocks are stopped
   while the ball is dead. The sim and the regression use it too, so they stay deterministic. 0 falls back to `deadBall`.
+- **Keep play after a make** `keepAfterMake` (Rules folder, 0/1; M37; 0 on main, 1 on /test/): full court only, after a made basket
+  or the last made free throw. On: nobody is moved but the inbounder, who is the scored-on team's player nearest the inbound spot when
+  the restart comes (of those who can take the ball: the team's first player, and in 2v2 the teammate; 5v5's placeholder seats not
+  yet). Everyone else keeps where they ran to during the make pause, their facing and their speed, and the defender is not put back on a
+  guard spot. A person whose teammate inbounds is off the ball as in any 2v2 possession (moves, calls for the ball). Off: the team's first
+  player inbounds and the teammate, the help defender and the defender are put on fixed spots (as before). Other restarts and half court
+  are unchanged either way.
 
 ## Fouls and free throws
 

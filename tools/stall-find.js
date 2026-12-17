@@ -20,8 +20,11 @@ const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k);
 const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
 const [S0, S1] = arg('--seeds', '1-20').split('-').map(Number);
 const OUT = arg('--out', null);
+// --set key=value,key=value: tuning values for every game (e.g. keepAfterMake=1,holdCount=held)
+const SET = Object.fromEntries((arg('--set', '') || '').split(',').filter(Boolean).map(kv => { const [k, v] = kv.split('='); return [k, isNaN(Number(v)) ? v : Number(v)]; }));
 
 const GAME = size => `(() => {
+  Object.assign(P, ${JSON.stringify(SET)});
   ${size === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
   __reseed();
   const D = window.__demo, pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } };
@@ -64,7 +67,7 @@ const GAME = size => `(() => {
 })()`;
 
 (async () => {
-  const out = { sizes: SIZES, seeds: [S0, S1], games: [] };
+  const out = { sizes: SIZES, seeds: [S0, S1], set: SET, games: [] };
   for (const size of SIZES) for (let seed = S0; seed <= S1; seed++) {
     const g = await createContext({ seed, logMax: 1e6, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: size > 1, defOn: true, rulesMode: 'full', gameMinutes: 10 } });
     const r = JSON.parse(g.run(GAME(size)));

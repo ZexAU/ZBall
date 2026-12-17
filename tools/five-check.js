@@ -1,6 +1,6 @@
 // five-check.js: the 5v5 first cut (M33, src/five.js) in the browser.
 //
-//   node tools/five-check.js same     one program: the first 60 s of game clock of a Watch 5v5 game, same seed, give the same
+//   node tools/five-check.js same [--set k=v,...]  one program: the first 60 s of game clock of a Watch 5v5 game, same seed, give the same
 //                                     shot list (time, shooter, result) in the headless sim and in the browser page (both stepped
 //                                     by window.__demo.play, the frame loop's control and physics)
 //   node tools/five-check.js watch    the browser's own frame loop: Tools > Watch 5v5 (its menu row's action) with a 2-minute
@@ -11,7 +11,10 @@
 const path = require('path');
 const { open, launch, ROOT } = require('./page');
 
+// --set key=value,...: tuning values set in both before the game (e.g. keepAfterMake=1,holdCount=held)
+const SETARG = (() => { const i = process.argv.indexOf('--set'); return i > 0 ? Object.fromEntries(process.argv[i + 1].split(',').map(kv => { const [k, v] = kv.split('='); return [k, isNaN(Number(v)) ? v : Number(v)]; })) : {}; })();
 const SAME = `(() => {
+  Object.assign(P, ${JSON.stringify(SETARG)});
   P.fiveOn = 1; fiveWatch(); __reseed();
   const D = window.__demo, pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } }, g0 = rules.game;
   let n = 0;
