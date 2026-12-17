@@ -228,7 +228,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 02:12 | From M19: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts | Not yet tasks; after M22 |
 | 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
 | 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly". 11:35: "replicate what the Sim is doing in our headless ... the overnight run tonight is faithful to the current live state of our game, and automatically update as we do our game" | "Plan: the game's numbers" above; M30 (tonight's runner), M29; A16 (bug or choice) open |
-| 17 Dec 11:43 | "Today we implement 5v5, work on things as we go, and we need to find a way to speed up the sim" | M31 (5v5 count), M32 (speed); A17 (5v5 in the game you play, or headless first) |
+| 17 Dec 11:43 | "Today we implement 5v5, work on things as we go, and we need to find a way to speed up the sim" | M31 (5v5 count), M32 (speed); A17 answered: both at once, CJ watches every step at /test/ |
 | 17 Dec | Research room's findings about the game (bot games, 1v1, 24 games): free throws 0.50 per shot (real 0.24), FT 91.6%, steals 82% of turnovers (real 57%), 5% of shots from 3 to 10 ft, wide-open jumpers 8% made (179 of 188 early releases); `sim/cli.js --teammate` cannot play a real 2v2; the off-ball bot's `OFFB.stay` 0.45 may explain little off-ball movement | Measured, not diagnosed. Record agreement: M29. Early releases: next task in the plan. FT rate and steals: after A16. 2v2 headless: plan phase 1 |
 | 17 Dec | Found by the Mediator checking M28: `docs/menu-spec.md` (on `Animation`, line 418) still says virtual buttons are "not planned"; in a sideways menu the Jump button covers the menu's bottom right corner; menu rows cannot be tapped (the spec's tap to activate) | Not yet tasks; small; after CJ has tried M28 on his phone |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
@@ -248,14 +248,16 @@ Spec: measure and report; no game change. (a) Every place that assumes at most t
 online snapshot, stats records, bug log, camera, HUD, sim and tools), each with file and line and what it would need for five. (b) A
 spike not committed: ten bodies in one headless rules game, full court, five bots a side doing anything, timed per physics step against
 today's 1v1 and 2v2, so M32 and the plan know the cost. (c) The order of the build, as small tasks each under 2 hours, from the count: the
-first is the one that lets the headless sim play 5v5 with bots; menus and seats come after (the approved menu spec has four seats, so a
-menu change goes to CJ first).
+first ends in a 5v5 bot game that runs in both places from the same code: headless (it finishes) and in the browser on /test/, where CJ
+can watch it (a plain way in is enough, for example a Tools or Practice entry; the menu spec is not a gate during development, CJ 17 Dec).
+Every later step also ends in something CJ can see at /test/, not only a headless number.
 Must not change: anything committed in `src/`, `sim/`; the regression run.
 Pass lines:
 1. A table under Results: every assumption found, file and line, kind, what five needs; a `grep` command list the Mediator can re-run,
    with its counts.
 2. The spike's numbers: ms per physics step and games per hour per thread for 1v1, 2v2 and 5v5 (median of 3 runs each, spread shown).
-3. The proposed task list, each with its size and what it must not change; the first one ends in a headless 5v5 bot game that finishes.
+3. The proposed task list, each with its size, what it must not change, and what CJ will see at /test/ when it is done; the first one
+   ends in a 5v5 bot game that finishes headless and that CJ can watch in the browser.
 4. Files: `docs/headless-sim.md` (a "5v5" section) and `mediator/TASKS.md` (Results). Nothing else committed.
 Reading rule: timing noise is the spread of the 3 runs; a difference smaller than it is not claimed. Stop condition: if ten bodies cannot
 be made in one game without changing shared code, report which code blocks it and stop there.
