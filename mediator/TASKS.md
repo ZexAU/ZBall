@@ -239,7 +239,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M31: 5v5: everything in the game that assumes two players a side, counted (measure only)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a search of `src/`, `sim/`, `tools/`, a headless spike not committed, one report)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a search of `src/`, `sim/`, `tools/`, a headless spike not committed, one report)        For: the Agent project's main chat
 Why: CJ, 17 Dec 11:43: "Today we implement 5v5, work on things as we go". CJ, 17 Dec 11:35: "replicate what the Sim is doing in our
 headless" (the Paper League plays 5v5 full court). The game today has four seats (Blue 1, 2, Red 1, 2; `src/menurules.js`), a 2v2
 teammate bot (`src/teammate.js`, `offBotStep`) and a defender bot; `CLAUDE.md` asks slots to be "human, bot or empty", not fixed counts.
