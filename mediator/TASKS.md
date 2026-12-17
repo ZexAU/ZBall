@@ -333,15 +333,42 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M38: Why the bots release wide-open jump shots early (measure only)
+Status: Open (after M29)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-shot log over seeded games, the cause traced to file and line)        For: the Agent project's second chat
+Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:43, on the missing short shots: "almost definitely because of release timing and the
+rim, which can be a bug". The research room's measurement (`paperleague/README.md`, Results 1, 24 bot games, 1v1): 179 of 188 wide-open
+jump shots were released early on the meter, median make chance 4.5%, 8% made (NBA 41.6 to 55.9%); jump shots overall 49% green, 31%
+late, 20% early. All three blind reviews (`docs/research/gamemodes/blind-review-responses.md`) put this first among the game's flaws.
+The rule it should follow (Part B): "a bot's shot is graded from a hold time with an error drawn from its rating, no direct make chance",
+so early and late should sit around the green, spread by rating, whatever the defender's distance. CJ, 17 Dec: the NBA is the baseline.
+Spec: measure and report; no change in `src/`. On Animation head with the /test/ settings (`holdCount` 'held', `fiveOn`), 1v1 half court
+(`sim/cli.js --rules half --matches 24 --seed 1 --minutes 10`) and Watch 5v5 (seeds 1 to 5): per jump shot by a bot, the defender's
+distance, the bot's planned hold, its drawn timing error, the actual hold, the meter reading at release (green, early, late, by how
+much), the make chance and the result. Group by openness (wide open 6 ft and over, open, contested). Find what makes the open ones early:
+the code that sets the hold or ends it (file and line), against the rule above.
+Must not change: anything in `src/`, `sim/`; the regression run.
+Pass lines:
+1. A table by openness: shots, early / green / late shares, median hold error (ms), make rate; two runs identical.
+2. The timing error's mean and spread by openness against the rule (mean near zero, spread from the rating): yes or no, with numbers.
+3. The cause named with file and line and shown in one replayed shot (`--replay SEED`, the log lines from the decision to the release).
+4. Files: a script under `tools/`, `docs/shooting-stats.md` (a short "Bot release timing" note), `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic; a group with under 30 shots is listed but not used for a conclusion. Stop condition: if the bot's
+hold cannot be read per shot from the log or state, name the field to add (the bug-log rule) and stop.
+Expected in CJ's game: nothing changes; CJ gets why the bots miss open jumpers, in a sentence, and the fix is the next task.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M29: Why the box score and the shot record disagree on field-goal attempts (measure only)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 1.5 hours (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 20 minutes (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
 Why: CJ, 17 Dec (in `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to matter for our game"; "im worried
 that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't achieve". The
 research room measured the game (`paperleague/README.md`, Results 1): 24 headless games, 3,325 shots in the shot record (`src/stats.js`)
 but 2,844 field-goal attempts in the rules box score; box score 3P% 37.3% against 31.6% from the shot record; the extra shots' ends
 include "ball caught" 402, "stuffed" 84, "blocked" 71 (not traced). Every number taken from the game (the simulator's `measure.js`, a
 rating price list, the build tests) rests on these two records, so which one is right comes first (plan phase 0).
-Spec: measure and report; no change in `src/`. Run the brief's command twice: `node sim/cli.js --rules half --matches 24 --seed 1
+Spec: measure and report; no change in `src/`. Run on the head of `Animation` (the build CJ plays; main merged in), the brief's command twice: `node sim/cli.js --rules half --matches 24 --seed 1
 --minutes 10 --threads 2`. Write a reading script under `tools/stats/` that matches every shot in the shot record to the rules box score
 (by game, shooter and time, or whatever both records share) and puts every unmatched shot into a named kind by how it ended and by the
 code that records it (file and line, both records). Beside each kind, what the official stat rules say: does it count as a field-goal
