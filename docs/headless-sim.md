@@ -219,6 +219,41 @@ court, `--out` and `--shots` files identical (shots sorted, as the workers finis
 Not a code change: games are independent, so on CJ's PC each thread plays its own; this machine has 2 cores, so the per-thread
 rate (46 to 47x real time, about 0.18 ms a step) is the number to scale by threads.
 
+## 5v5, first cut (M33, 17 Dec 2026): built behind `fiveOn`
+
+`P.fiveOn` 1 (off on main, on in /test/) lets 5v5 be played; `P.teamSize` 5 puts it on (src/five.js). Ten seats: the first four are
+today's players (H1, A1, H2, A2, made at load in the same order, so 1v1 and 2v2 are bit-identical), the six more (Blue 3 to 5, Red 3
+to 5) are made the first time 5v5 goes on, each with their own body, kit (the opponent's build, as H2 and A2), rig and head shade
+(src/kit.js). `guardOf` reads a matchup table (`p.guard`: seat n guards the other team's seat n). Full court, rules on.
+
+Who plays what: the ball handler, their guard, one off-ball attacker and their help defender play today's 2v2 code unchanged. The other
+six play a **placeholder** role 'spot', moved by one function, `fivePlaceholderStep` (src/five.js), marked for replacement by the open
+action set (CJ, 17 Dec 11:52): an attacker holds a spot (the two corners and the top of the key at the end their team attacks), a
+defender stays between their man and the basket. They are real bodies: everyone else's character controller runs into them. They
+never touch the ball, reach, foul or box out yet (those are the next tasks), so in this cut only the four 2v2 players score.
+
+- **Headless:** `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1` plays it with every seat a bot, through the game's
+  own Watch bots loop (`window.__demo.play`: the frame loop's control and physics), and prints the box score per player.
+- **Browser:** Tools > Watch 5v5 (only with `fiveOn`): the same game in the frame loop, ten stick players, the iso camera on the ball
+  zoomed to `fiveZoom` (26 m, the full court). Stopping watching goes back to the team size it came from.
+- **One program:** `node tools/five-check.js same` plays the first 60 s of game clock of the same seed headless and in the browser page
+  and compares the shot lists; `node tools/five-check.js watch` runs the browser's own frame loop to the final horn with screenshots.
+- **Not yet:** the bug log records the first four seats only; online, the lobby and the menus have no 5v5.
+- **Seen while checking (not caused by 5v5):** full-court Watch bots games can stall: a loose ball nobody goes for (every bot judges
+  that an opponent gets there first) or a held dead ball the 5-second count keeps restarting on. Headless, seeds 1 to 10, longest stall
+  in game time: 2v2 four games over 150 s (one never ends: the clock stops on the held ball), 5v5 three games over 450 s.
+
+Speed (one thread, this 2-core cloud machine, Watch bots full court, seed 1, 120 s of sim time after a 5 s warm-up, 3 runs):
+
+| Game | ms per physics step | Median | Spread | Game clock per sim second | Games per hour per thread (10-min clock) |
+|---|---|---|---|---|---|
+| 1v1 | 0.139, 0.168, 0.146 | 0.146 | 0.029 | 0.52 | 179 |
+| 2v2 | 0.214, 0.205, 0.226 | 0.214 | 0.021 | 0.78 | 181 |
+| 5v5 (this cut) | 0.342, 0.351, 0.352 | 0.351 | 0.011 | 0.88 | 126 |
+
+The game clock per sim second depends on how often each one-seed game stops; a whole batch says more: `--matches 10` (seeds 1 to 10,
+10-minute clock) played 7089 s of sim time in 260 s on 2 threads, 69 games an hour per thread, stalls included.
+
 ### Stalls (M35, 17 Dec 2026, measure only)
 
 `node tools/stall-find.js [--sizes 1,2,5] [--seeds 1-20] [--out FILE.json]` plays full-court Watch bots games (every seat a bot, 10-minute
