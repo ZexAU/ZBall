@@ -166,17 +166,20 @@ needed: there is no second engine to agree with.
 CJ's PC (Ryzen 7900X, 23 threads, `paperleague/README.md` overnight run 1): about 15,000 games an hour, 100,000 to 150,000 a night.
 Enough for about 2,000 random builds at 50 or more games each, 1v1. Not millions: the run is sized to the noise, not to a target count.
 
-**Order** (rewritten 17 Dec 12:10 from M31's list; CJ 11:43: "Today we implement 5v5, work on things as we go, and we need to find a way
-to speed up the sim"; 11:46: every step watchable, the menu spec is not a gate; 11:52: off-ball players get open actions, not scripted
-movements, and the sim explores what they learn):
-1. M33: a 5v5 bot game, full court, headless and watchable at /test/ (M31 steps 1 and the least of 7). Four players play today's 2v2
-   code; the other six are placeholders.
-2. Every player a real player, each step watchable: off-ball attackers per player with open actions (M31 step 2, with CJ's 11:52 rule
-   in place of scripted spots); help defence per defender (3); bodies meet everyone (4); rules and records for ten (5).
-3. Speed (M32, then its build) and the overnight runner at 5v5 (M31 step 6, M30).
-4. Seats for humans in 5v5 (M31 step 8) when CJ wants to play in it; online later (9).
-Flaws as we go, each measured first: fouls (headless runs used `foulsOn: true`, CJ plays with fouls off), steals (body capsule, M13's
-`ownCapsule`), short shots (release timing and the rim) (CJ, 17 Dec, Part B). M29 before anything reads attempts from the records.
+**Where it stands (Mediator, 17 Dec 18:00, end of the first Mediator chat of the day).** Done today (archive): 5v5 first cut,
+watchable at /test/ (M33); the sim 1.3x faster with identical results (M34); the stalls found and fixed (M35, M36 5-second hold, M37
+state kept after a basket); pace against the NBA (M39); dunks traced to defenders never arriving (M40); defenders at their own speeds and
+running back (M43); the rim protected in transition (M47); bots ask the finish check (M44); air dunks with R2 (M45); the saved shot record
+agrees with the box score, checked every run (M29, M42); one /test/ settings list with fouls off (M46). Points a minute, both teams,
+2v2: 23.6 (M39) to about 13 (M47); NBA 4.6. Dunk share of attempts about 80% to 42%; NBA 6.1%.
+**Next, in order:**
+1. M41 (the clock runs after makes; about 1.4x of the pace gap) and M48 (the rim protector holds through the gather), one per Agent chat.
+2. Then measure again (`pace-check`, `dunk-check` on fresh seeds) and pick the biggest remaining gap against the NBA: candidates are
+   possessions still far too quick, blocks by contact (T24 design, `docs/dunk-design.md` 4; the help bot never jumps), 5v5 open jump
+   shots made 12% (untraced), the loose-ball stall (M35's kind), the 5v5 placeholders' open off-ball actions (CJ 11:52).
+3. M30, the overnight runner on the game (paused by CJ 11:43) once the numbers are worth collecting; it reads `test-settings.json`.
+4. Fouls get their own fix later (CJ plays with them off; A19 answered).
+Training, not tasks: air dunks by bots, rebound positioning (CJ 17:55). Sizes are in minutes, calibrated from git (rule 12).
 **The game-mode chat's part** (CJ, 17 Dec 11:35: "you and the game mode chat can work together today"): through the repo, as with the
 Agent. It writes in its own folder what its analysis needs from a game record and which of its tools come across; it reviews the ported
 analysis there. The Agent builds in `tools/`; nothing in `src/` or `tools/` loads `docs/research/gamemodes/`.
@@ -234,6 +237,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
 | 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly". 11:35: "replicate what the Sim is doing in our headless ... the overnight run tonight is faithful to the current live state of our game, and automatically update as we do our game" | "Plan: the game's numbers" above; M30 (tonight's runner), M29; A16 (bug or choice) open |
 | 17 Dec 11:43 | "Today we implement 5v5, work on things as we go, and we need to find a way to speed up the sim" | M31 (5v5 count), M32 (speed); A17 answered: both at once, CJ watches every step at /test/ |
+| 17 Dec 18:05 | From M45 and M47: (1) bots never air-dunk (no bot holds R2 in the air; a bot that rebounds near the rim could ask the air test); (2) the 5v5 placeholders have no run-back or rim option; (3) the air dunk's hand speed (4 m/s) is a chosen number | (1) and (3): no task; training decides how often bots use it, and rare is fine (CJ 17:55); (2) with the open off-ball actions |
 | 17 Dec 16:45 | From M43: (1) in transition the on-ball defender picks up the ball at his guard spot instead of getting to the rim; defenders reach the paint first in only a quarter of transition plays; (2) a bot help defender never jumps (no block attempts from help); (3) with fouls on, free throws per attempt 0.59 to 0.62 (NBA 0.24), and the free-throw stall (M35) stops a game | (1) next task, framed as a scored choice (stop the ball or protect the rim), not a script; (2) with blocks by contact (T24); (3) A19 |
 | 17 Dec 15:50 | From M38 and M42: (1) a bot's actual hold runs about 12.5 ms past its plan (one physics step), so its jump shots lean late (33% late, 9% early); (2) in 5v5, open jump shots make 12% with 63% green (not timing; untraced); (3) `sim/match.js`'s zone table and the research room's `measure.js` should read the new `fga` and `noBasket` flags | Not yet tasks; (1) small; (2) measure after M43; (3) small (the research room owns `measure.js`) |
 | 17 Dec 15:20 | From M29: 303 loose-ball fouls called while a three is still in the air in 24 1v1 games (16% of threes; both players chase the rebound before it lands), and 470 shooting fouls on misses | Fouls are a known bug (CJ, 17 Dec: he plays with them off). Not yet a task; with the fouls work |
@@ -299,254 +303,51 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M46: One list of the /test/ settings, read by the deploy and every measurement tool; fouls off in it
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main (deploy and tools), merged into Animation        Size: 20 minutes (one file, the deploy reads it, the tools read it, a --fouls flag)        For: the Agent project's main chat
-Why: CJ, 17 Dec 17:07 (A19): "yes please, turn them off, maybe turn them on for a sanity check, but when we're doing things that don't rely
-on them (overly aggressive defence skewing offensive stats) we can run with them off for now". CJ, 11:35: the runs must be "faithful to the
-current live state of our game, and automatically update as we do our game". Today the /test/ settings are `sed` lines in
-`.github/workflows/pages.yml` (`animGait`, `ownCapsule`, `touchControls`, `fiveOn`, `holdCount`, `keepAfterMake`, `ownSpeed`,
-`botFinishAsk`), and each tool repeats its own copy (`--set` lists in `stall-find`, `pace-check`, `dunk-check`, `bot-release`, `keep-check`).
-Spec: one file (for example `test-settings.json` at the repo root) lists the settings /test/ changes, with `foulsOn: false` added. The
-deploy applies it to the /test/ copy (no more hand-written `sed` lines); every measurement tool starts from it by default (`--build main`
-for main's defaults), takes `--fouls on` for a sanity run, and prints the list it used. A check fails if the deploy and the file disagree.
-Must not change: main's defaults; any game code; the regression run.
-Switch: none (settings and tools only).
-Pass lines:
-1. `node tools/regression.js` "same as baseline"; `npm run check` passes with the new agreement check.
-2. After a deploy, /test/'s `src/tuning.js` has every value in the list (Mediator reads the deployed file).
-3. Each measurement tool prints the list; `pace-check.js --sizes 2 --seeds 1-2` with and without `--fouls on`: free throws per attempt
-   shown for both.
-4. Files: the list, `pages.yml`, the tools named above, a small check under `tools/`, `docs/headless-sim.md`, `CLAUDE.md` (Republishing or
-   Switches: where the /test/ settings live), `mediator/TASKS.md` (Results).
-Reading rule: exact. Stop condition: if a setting cannot be set from a list at deploy time (not a plain value), name it and leave its line.
-Expected in CJ's game: at /test/, fouls are off by default (as he plays); nothing else changes.
-Results (Agent):
-- Files and commits. Main, PR #405 (b75dbfa): `test-settings.json` (new, repo root: animGait planted, ownCapsule 1, touchControls auto,
-  holdCount held, fiveOn 1, keepAfterMake 1, botFinishAsk 1, ownSpeed 1, foulsOn false), `tools/test-settings.js` (new: `apply DIR` for the
-  deploy, `check` for `npm run check`, and `fromArgs`/`applyJs`/`print` for the tools), `.github/workflows/pages.yml` (the eight `sed`
-  lines replaced by `node "$GITHUB_WORKSPACE/tools/test-settings.js" apply .`), `package.json` (`check` runs the agreement check after
-  `ref.js`; `check:testsettings`), `docs/headless-sim.md` ("The /test/ settings in every run (M46)"), `CLAUDE.md` (Switches: /test/ only
-  through the list). Animation: merge commit before d197b00 (package.json kept both new check lines), then d197b00: `tools/stall-find.js`,
-  `tools/pace-check.js`, `tools/dunk-check.js`, `tools/bot-release.js`, `tools/keep-check.js` start from the list (`--build main`,
-  `--fouls on|off`, `--set` on top; `keep-check`'s `--keep`/`--hold` on top) and print it first. Stop condition: none hit; every setting is a
-  plain value on a default line (`animGait` in `src/anim.js`, the rest in `src/tuning.js`). `bot-release` runs through `runMatch`, whose
-  settings go into P only, so `animGait` (drawing only, in AP) is not set there; the others set it in the game through `applyJs`.
-- Pass 1: on Animation after the merge, `npm run check`: exit 0, with "Browser: same as baseline", "Headless sim: same as baseline",
-  "test-settings check passed: 9 of 9 settings applied and read back". On main the check reports the 7 keys main's source lacks and passes
-  (the deploy warns for a missing key, as the old sed lines did). Known bad: a `sed -i "s#ownSpeed: 0,#ownSpeed: 1,#"` line added to
-  pages.yml in a scratch edit: "test-settings check FAILED: pages.yml still sets ownSpeed with its own sed line", exit 1.
-- Pass 2: deploy run 49995114233 (dispatched on main, success); its log: "test-settings: set animGait, ownCapsule, touchControls, holdCount,
-  fiveOn, keepAfterMake, botFinishAsk, ownSpeed, foulsOn". The deployed /test/ src/tuning.js is for the Mediator to read (zexau.github.io is
-  blocked from this workspace).
-- Pass 3: every tool prints the list first, e.g. "Settings: /test/ list (test-settings.json): animGait=planted, ownCapsule=1, touchControls=auto,
-  holdCount=held, fiveOn=1, keepAfterMake=1, botFinishAsk=1, ownSpeed=1, foulsOn=false" (stall-find, keep-check, pace-check), "...foulsOn=true"
-  (bot-release --fouls on), "Settings: main's defaults" (dunk-check --build main). `node tools/pace-check.js --sizes 2 --seeds 1-2`:
-  free-throw attempts per FGA 0.000 (fouls off; 220 FGA, 16.00 points a minute); with `--fouls on`: 0.618 (157 FGA, 16.60 points a minute).
-  Seen: with fouls on, 2v2 seed 1 does not finish (2400 s cap: the free-throw stall M35 found, as in M43); fouls off, both finish.
-- What changes for the tools' numbers: they now run every /test/ switch (`ownSpeed`, `botFinishAsk` were not in their old copies) with
-  fouls off, so they are not comparable with M39 to M43's numbers without `--fouls on` (and even then `botFinishAsk` is now on).
-- Expected in CJ's game: at /test/, fouls are off by default; nothing else changes.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M47: In transition, the defenders' choice between stopping the ball and getting to the rim (a scored option, not a script)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 30 minutes (one option in the defender bots' scoring, sliders, the dunk and pace checks)        For: the Agent project's main chat
-Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it"; 15:18: "we've not taught them to sprint
-back on defence"; 11:52: open actions the sim can explore, not scripted movements. M43 (archive): defenders now run at their own speeds,
-but reach the paint before or with the ball in only 24 to 25% of transition plays; the on-ball defender picks up the handler at his guard
-spot instead of getting to the rim, and a defender level with the ball scores 0 for running back by design.
-Spec: in the defender bots' scoring (where M43's run-back option lives), a "protect the rim" option beside "stop the ball" and "guard my
-man": worth more the nearer the ball is to the rim and the faster it comes, the fewer teammates are between it and the rim, and the more
-this body can do at the rim (reach and vertical against the attacker's); worth less when this defender is the only one who can slow the ball.
-Each weight a slider (training tunes them later). Bots and their bodies only: no scripted spots. With fouls off (M46's list).
-Must not change: people's defence; half-court defence when no transition (the ball under 14 m from the rim it attacks at the start).
-Switch: `botRimFirst` (0 on main; 1 on /test/ through M46's list); with 0 the regression equals the baseline.
+## M48: A defender protecting the rim stays through the dunker's gather
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (what the rim score reads during a gather, the dunk check before and after)        For: whichever Agent chat is free
+Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it". M47 (archive): defenders now reach the
+paint first in 48% of 2v2 transition plays, but the dunks no defender could reach rose (33 to 45): in 24 of 45 the protector leaves the rim
+during the handler's gather, because the score's closing-speed term falls as the handler brakes into it (`rimFirstScore`, `src/help.js`).
+A real defender reads the gather as the finish coming, not as the ball stopping.
+Spec: while the ball handler is gathering or rising for a finish (the game's own finish state: `stepFinishGather`, a finish started), the
+rim score reads the threat as coming (for example the speed before the gather, or a finish-on term), so a protector does not leave during
+it; the protector also contests (jumps) at the finish if its body can reach (the help bot has never jumped: M40). No scripted spot, no new
+fixed rule: the same scored choice. Placeholders untouched.
+Must not change: half-court defence; people's defence; the regression with the switch off.
+Switch: inside `botRimFirst` (on in /test/), or its own `botRimHold` if it changes the switch-off path: say which.
 Pass lines:
 1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. `node tools/dunk-check.js --sizes 2,5 --seeds 1-5` (fouls off) before and after: a defender in the paint before or with the ball, share of
-   transition plays; group (a) share; dunks per game; made rate. Two runs identical.
-3. `node tools/pace-check.js --sizes 2,5 --seeds 1-5` before and after: points a minute and dunk share against the NBA (4.62; 6.1%).
-4. What the ball handler does when the rim is protected (pull-up, pass, slow down): shares, from the log.
-5. Files: `src/bot.js` and `src/help.js` (where the options are scored), `src/tuning.js`, `src/panel.js`, `tools/baseline.txt`, the list
-   (M46), `docs/bot-iq.md`, `mediator/TASKS.md` (Results).
-Reading rule: seeded, so deterministic. Working means the paint arrival share rises clearly above 25% and group (a) falls; if not, say
-which option the defenders chose instead (from the log). Stop condition: if the defenders' choice cannot be scored without a fixed spot
-list, stop and say what is missing.
-Expected in CJ's game: at /test/, on a fast break at least one defender sprints to the rim first and turns to face the ball; the handler
-has to pull up, pass or go into a body. Dunks drop further; you can still beat a slow defence with speed.
-Results (Agent):
-- Commits: Animation 3d48732 (the change; measured on this head), then 37b51a3 (merged with the other chat's M45 `airDunk`;
-  `test-settings.json` and the baseline settings line keep both; regression on 37b51a3 "same as baseline" in browser and sim). Main: PR
-  (54376b3) puts `botRimFirst: 1` in `test-settings.json` (M46's list), so /test/ has it on; Pages dispatched.
-- Files: `src/help.js` (new: `transitionNow`, `rimReachOf`, `attRimReach`, `rimFirstScore`, `rimSpot`; the help bot scores protect the rim
-  beside guarding its man and running back), `src/bot.js` (`defenceMove`: the on-ball bot scores it beside stopping the ball and running
-  back), `src/tuning.js` (`botRimFirst` 0, `botRimW` 6, `botRimBody` 1, `botRimOnly` 0.5, `botRimDepth` 1.5), `src/panel.js` (five sliders,
-  Defender folder), `tools/baseline.txt`, `src/bugroots.js` (regenerated: the new `RIM_TR`), `tools/dunk-check.js` (the ball handler's
-  first action once the rim is protected), `docs/bot-iq.md` ("Protecting the rim in transition (M47)"). `src/five.js` is not changed (not
-  in the file list): the six 5v5 placeholders still guard their man or run back; the 2v2 four in 5v5 have the new option.
-- The score (`rimFirstScore`): botRimW x (1 - ball-to-rim / 28 m) x (0.5 + 0.5 x closing speed / 7 m/s) / (1 + teammates between the ball
-  and the rim) x (1 + botRimBody x (own reach + vertical - the attacker's), 0.2 to 2) x botRimOnly when nearest the ball with no teammate within
-  3 m; guarding and stopping the ball are worth 1; transition only (a possession that started over 14 m from its rim). The spot is geometry
-  (in front of the rim on the ball's line, `botRimDepth`), not a list. `botRimW` 6 chosen from one seed (2v2 seed 1: weight 3 gave 7.3% paint
-  arrival and switched near 1 constantly; 6 gave 48.6%); it is a slider for training.
-- Pass 1: switch off, `node tools/regression.js` "same as baseline" (browser and sim), on 3d48732 and again on 37b51a3; `npm run check` exit 0
-  (with "test-settings check passed" and "record check passed").
-- Pass 2 (fouls off, the M46 list; before = the list, after = `--set botRimFirst=1`; after run twice, `cmp` identical for both sizes):
-
-  | | 2v2 before | 2v2 after | 5v5 before | 5v5 after |
-  |---|---|---|---|---|
-  | A defender in the paint before or with the ball (transition plays) | 39 of 425 (9.2%) | 168 of 349 (48.1%) | 35 of 389 (9.0%) | 93 of 346 (26.9%) |
-  | Group (a) share (count) | 9.6% (33) | 23.1% (45) | 21.6% (72) | 22.5% (54) |
-  | Dunks per game | 68.4 | 39.0 | 66.6 | 48.0 |
-  | Dunks made | 83.9% | 82.1% | 86.5% | 83.8% |
-
-  (The before differs from M43's after: fouls are off now and `botFinishAsk` is on, M46.)
-- Pass 3, `node tools/pace-check.js --sizes 2,5 --seeds 1-5` before / `--set botRimFirst=1`: points a minute 15.02 -> 12.96 (2v2; 3.25x ->
-  2.81x the NBA's 4.62) and 14.44 -> 12.94 (5v5; 3.13x -> 2.80x); dunk share of attempts 63.7% -> 42.3% (342/537 -> 195/461) and 65.9% ->
-  54.2% (333/505 -> 240/443); NBA 6.1%. Jumpers 163 -> 221 and 145 -> 167.
-- Pass 4, the ball handler's first action once a defender is in the paint before the ball (after; `dunk-check`'s new line): 2v2, 190
-  plays: pull-up jumper 32.6%, pass 25.3%, dunk 18.4%, layup 12.6%, possession over first 11.1%; slowed under 60% of his speed within 1 s
-  44.7%. 5v5, 98 plays: pull-up 35.7%, pass 32.7%, dunk 16.3%, layup 11.2%, possession over 4.1%; slowed 49.0%.
-- Reading: the paint arrival rises clearly above 25% (48.1%, 26.9%), dunks per game and the dunk share fall, but group (a) does not fall
-  (2v2 33 -> 45 dunks, 9.6 -> 23.1%; 5v5 72 -> 54 dunks, share level). Why, from the (a) dunks' logs (gather to roll): in 2v2, 24 of the 45
-  show the protector leaving the rim during the gather ("leaves the rim: back to guarding" 13 + 6 + 3, "back to the ball" 2): the closing-speed
-  term drops as the handler brakes into his gather, the score falls under 1 and he steps out just as the dunk comes. 16 have no choice line
-  in that window. More (a) dunks also come after a pass (14 of 45 against 3 of 33): the protector left his man. In 5v5 the (a) dunks' logs
-  are the placeholders running back (not given the new option). Proposed follow-ups: what the score reads as "the ball comes" during a
-  gather (the handler's intent to finish rather than his floor speed); the placeholders' option; the help's man left open.
-- What CJ should expect at /test/: on a fast break the help defender (and sometimes the on-ball one) sprints to the rim and squares up; the
-  handler pulls up or passes more often. Dunks drop; a defender can still step out of the rim as the dunker gathers.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M45: In the air within reach of the rim, R2 and the shot stick dunk it (put-backs, catches in the air)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 35 minutes (the air test, the dunk move from a mid-air start, the dunk and pose checks, a contact sheet)        For: whichever Agent chat is free (after M44 if the same chat: both touch the finish choice)
-Why: CJ, 17 Dec 15:45: "for dunks, can we ensure that if the player is already in the air within range while holding R2, right stick
-initiates a dunk. im pretty certain at the moment it does a jump shot animation even with R2 held". Read from the code: `finishFor`
-(`src/finishing.js`, Animation) returns no finish unless `pl.grounded`, so in the air R2 and the stick always give a jump shot. Part B: "R2
-+ the shot stick is a dunk only if the player could physically dunk in isolation (reach, vertical, speed; defenders never count)" (T28);
-"the game decides once ... from the real state ... never picked from canned animations"; dunk hand up over the head, then over the rim.
-Spec:
-- First, confirm today: a scripted press in the air (R2 held, the shot stick) within reach of the rim gives a jump shot (log lines). If it
-  already dunks, stop and say so.
-- In the air (after a jump, an offensive rebound or a catch in the air), with R2 held and the ball in hand, the shot stick gives a dunk when
-  this body, from where it is in its flight now, can get the ball over the rim before it lands: the hand's reach above the current
-  height and the horizontal distance to the rim, against the rim and the dunk's clearance, from the same body numbers the take-off window
-  uses (`dunkWindow`'s reach and standoff). The game decides it at the press, from the real state; the dunk move is built from that state
-  (the hand from where it is, up over the head if there is time, then over the rim; `dunkMove`), not a canned clip. If the body cannot
-  get there, the press does what it does today. Without R2 nothing changes. Bots get it through the same test (M44 asks `finishFor`).
-Must not change: grounded finishes; presses without R2; jump shots.
-Switch: `airDunk` (0 on main; 1 on /test/); with 0 the regression equals the baseline.
-Pass lines:
-1. The confirmation of today's behaviour (log lines), or the stop.
-2. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
-3. A scripted sweep of air presses with R2 (builds: Balanced, Big, the 1.50 m and 2.40 m ends; heights in the flight: rising, peak,
-   falling; distances from the rim): a dunk exactly where the reach test says it can be, otherwise today's shot; the table of counts, and 0
-   dunks for a body that cannot reach the rim from that point.
-4. `npm run check:dunk` passes with air-started dunks added to its sweep (the ball's path rules: clear of the rim, never up through the
-   ring, not steered along it; no frame moves body or ball further than its speed).
-5. Animation rules (`CLAUDE.md`): `npm run check:pose` passes; `npm run sheet` contact sheet of an air dunk (a put-back) attached under
-   `mediator/evidence/`.
-6. One live game check: a seeded 1v1 game with the switch on, the count of air dunks by bots (through M44's ask if it has landed, else
-   say so) and their make rate; no page errors in the browser (`five-check.js same` still the same game).
-7. Files: `src/finishing.js`, `src/shooting.js` or where the press is read (list), `src/moves.js` if the move needs a mid-air start,
-   `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), the dunk check tool, `pages.yml` on main, `docs/dunk-design.md`,
-   `README.md` (controls), `mediator/TASKS.md` (Results).
-Reading rule: the sweep is deterministic. Stop condition: if a dunk cannot be built from a mid-air state without a canned clip or a body
-moving faster than its speed, stop and show the frames.
-Expected in CJ's game: at /test/, holding R2, grab a rebound or a pass in the air near the rim and flick the right stick: he dunks it on
-the way down if his body can reach the rim from there; too far or too low and it is the shot it is now. A short player who cannot reach
-gets no dunk.
-Results (Agent):
-- Commits on `Animation`: 4fdce36 (the change), ea1b288 (merge of Animation with M46), dfaafb9 (`test-settings.json`: `airDunk` 1);
-  pushed, /test/ redeployed. On main: PR #407 (72bfd3e), `airDunk: 1` in `test-settings.json` (since M46 the one /test/ list; it
-  replaces the `pages.yml` line in line 7). Files: `src/finishing.js` (`airDunkPlan`, `beginAirDunk`; `finishFor` asks it in the air
-  with R2; `requestFinish` starts it; `finishTimeline` reads a flight that starts falling), `src/tuning.js` (`airDunk: 0`,
-  `airDunkHandSpeed: 4`), `src/panel.js` (Finishing: "Dunk from the air (0/1)", "Air dunk hand speed"), `tools/baseline.txt` (settings
-  line: only `airDunk` 0 and `airDunkHandSpeed` 4 added, checked by parsing), `tools/dunk-path-check.js` (the air sweep and air dunks in
-  its path rules), `src/animview.js` (not in line 7's list: the "Put-back dunk (from the air)" scene for the sheet, and `avSceneBuild`,
-  a scene's own build set before its first frame, so the Big body draws from frame 0; no other scene has one, so none changes),
-  `docs/dunk-design.md` (3b), `README.md` (controls). `src/shooting.js`, `src/handling.js`, `src/moves.js` unchanged: the press is
-  read where it was (`handling.js` 271 asks `finishFor`), and `dunkMove` works from any top time.
-- Line 1, today (switch 0): a scripted jump with the ball held, Big build, 0.9 m from the rim, R2 held, the shot stick 0.25 s up:
-  "0.26s TEST Press: the shot stick with R2 held, in the air (vy 1.85 m/s, feet 0.76 m)" / "0.35s SHOT Stick mode: Jump shot,
-  released 97 ms before the top of the jump" / "Meter released at 14% (0.08 s) ... EARLY". A jump shot: no stop.
-- Line 2: switch off: `node tools/regression.js` "Browser: same as baseline", "Headless sim: same as baseline" (before and after
-  merging M46); `npm run check` exit 0 (twice; one earlier run failed in `tools/mocap/shot-live.js`, "1.75 m L-dribble side ELBOW ...
-  0.070 (limit 0.06)"; the same check fails the same way on unchanged Animation 1 run in 2: a flake there, not this change).
-- What it does: in the air, ball held, R2: `airDunkPlan` steps the flight as it is (no new jump, no push; the body keeps its speed
-  and falls with `fallMultiplier`) to the landing; it takes the first moment at or after the top (else the last before it) where the
-  palm gets `dunkClear` over the rim from where the body is (`finishHandOverRim`, the window's arm envelope), the chest no nearer than
-  `finishStandoff`, the ball in the hands is never under the ring below the rim on the way (it would come up through it: first sweep
-  had 4 such dunks through the tube), and the hand has time to carry the ball up at `airDunkHandSpeed` (4 m/s on average; at 5 the
-  carry's fastest step was 16 cm, over the check's 15). `beginAirDunk` builds the dunk from that state with `dunkMove` (top at that
-  moment). Else the press is the jump shot it was. No R2: unchanged. The stop condition was not met.
-- Line 3, the sweep (`npm run check:dunk`, first part; 936 presses: balanced, big, balanced at 1.50 m and 2.40 m; rising (0.12 s into
-  the jump), peak, falling (0.12 s after); standing, and 2.5 m/s toward the rim; 0.3 to 2.0 m, or 1.0 to 3.0 m running; in front and
-  at 45 degrees). The test and the reach are read at the game's own press (inside its `finishFor` call). "The flight can reach" is
-  read on its own: any moment of the rest of the flight with the palm `dunkClear` over the rim, ignoring standoff, ring and hand time:
-  | build | phase | presses | the flight can reach | air dunks | dunk where the test said | no dunk where the test said no | dunks with no reach | reach but no time for the hand |
-  |---|---|---|---|---|---|---|---|---|
-  | balanced | rising, standing | 36 | 10 | 0 | 0 | 36 | 0 | 0 |
-  | balanced | peak, standing | 36 | 10 | 0 | 0 | 36 | 0 | 0 |
-  | balanced | falling, standing | 36 | 8 | 0 | 0 | 36 | 0 | 0 |
-  | balanced | rising, 2.5 m/s in | 42 | 4 | 0 | 0 | 42 | 0 | 0 |
-  | balanced | peak, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
-  | balanced | falling, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
-  | big | rising, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
-  | big | peak, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
-  | big | falling, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
-  | big | rising, 2.5 m/s in | 42 | 10 | 4 | 4 | 38 | 0 | 0 |
-  | big | peak, 2.5 m/s in | 42 | 4 | 0 | 0 | 42 | 0 | 2 |
-  | big | falling, 2.5 m/s in | 42 | 2 | 0 | 0 | 42 | 0 | 0 |
-  | balanced 1.5 m | rising, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
-  | balanced 1.5 m | peak, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
-  | balanced 1.5 m | falling, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
-  | balanced 1.5 m | rising, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
-  | balanced 1.5 m | peak, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
-  | balanced 1.5 m | falling, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
-  | balanced 2.4 m | rising, standing | 36 | 18 | 6 | 6 | 30 | 0 | 0 |
-  | balanced 2.4 m | peak, standing | 36 | 18 | 0 | 0 | 36 | 0 | 6 |
-  | balanced 2.4 m | falling, standing | 36 | 18 | 0 | 0 | 36 | 0 | 6 |
-  | balanced 2.4 m | rising, 2.5 m/s in | 42 | 14 | 8 | 8 | 34 | 0 | 4 |
-  | balanced 2.4 m | peak, 2.5 m/s in | 42 | 8 | 0 | 0 | 42 | 0 | 6 |
-  | balanced 2.4 m | falling, 2.5 m/s in | 42 | 8 | 0 | 0 | 42 | 0 | 6 |
-  The game dunked exactly where `airDunkPlan` said (0 mismatches) and 0 dunks where the flight cannot reach; the 1.50 m body gets none.
-  Most reachable presses are refused for the ring (the body so close that the ball in the hands is under the rim) or the standoff;
-  the last column is those refused only for the hand's time. A 1.90 m balanced body never gets one in this sweep.
-- Line 4: `npm run check:dunk` exit 0: "dunk path: 128 dunks (...; 18 of them from the air)", every rule ok (RIM through the tube,
-  steered along the rim, up through the side, enters through the side; APEX; BODY teleports, speed jump; BALL teleports).
-- Line 5: `npm run check:pose` passes (in `npm run check`, every entry with the new scene). Sheets: `npm run sheet` for `dunk-air`:
-  `mediator/evidence/2026-12-17-m45-sheet-dunk-air.png` (its 12 tiles are spread over the whole 11 s scene, so the dunk falls between
-  two tiles); and a close-up of the dunk, every 4th frame from the press, drawn and cropped the same way:
-  `mediator/evidence/2026-12-17-m45-air-dunk-strip.png` (script `...-air-dunk-strip.js`): the ball goes from the chest up over the
-  head, then out over the rim and down through it. Looked at: no stretched or broken figure.
-- Line 6: `node sim/cli.js --rules half --minutes 10 --replay S --set holdCount=held --set fiveOn=1 --set botFinishAsk=1 --set
-  airDunk=1`, seeds 1-5: 0 air dunks by bots (all dunks grounded: 32, 34, 34, 37, 30 "Dunk chance" lines), no errors. Why: bots
-  reach it only through `finishFor` with R2 held, and no bot holds R2 in the air (M44: in the air with no finish it waits to land;
-  its dunk choice in `src/bot.js` needs the floor). So no make rate. `node tools/five-check.js same --set
-  airDunk=1,botFinishAsk=1,holdCount=held`: "Same: the headless sim and the browser page play the same 5v5 game", no page errors.
-- Proposed follow-up (not built): a bot that catches or rebounds in the air near the rim asks `botFinishFor(true)` (R2) before it
-  waits to land, so bots put back dunks too.
-- Not done: no air dunk by a bot; the hand speed is a chosen number (4 m/s), a slider, not from a source.
-- Expected in CJ's game (for the Mediator to confirm): at /test/, R2 held, a jump or a rebound or catch in the air near the rim, the
-  shot stick: a tall body dunks it on the way up or at the top if it can get the ball over the rim from there; too low, too far, or too
-  close under the rim and it is the shot it is now; a 1.90 m or shorter body seldom or never.
+2. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` (seeds not used to set `botRimW`) before and after: group (a) count and share,
+   paint arrival, dunks a game, made rate, help-defender jumps at a dunk; two runs identical.
+3. Of the (a) dunks after: how many still show the protector leaving during the gather (24 of 45 before, on seeds 1 to 5; give both seed sets).
+4. `node tools/pace-check.js --sizes 2,5 --seeds 6-10`: points a minute and dunk share against the NBA.
+5. Files: `src/help.js`, `src/bot.js` if the jump is there, `src/tuning.js` and `src/panel.js` if a slider is added, `tools/baseline.txt`,
+   `test-settings.json` if a new switch, `docs/bot-iq.md`, `mediator/TASKS.md` (Results).
+Reading rule: seeded; seeds 6 to 10 are new, so the before/after is a fair test. Working: group (a) falls below M47's before (33 dunks on
+seeds 1 to 5, or its count on 6 to 10) and protectors leaving during the gather fall to near 0. Stop condition: if the gather cannot be read
+by a defender bot without seeing the handler's input (only what a person could see), stop and say what is missing.
+Expected in CJ's game: at /test/, the defender at the rim holds his ground as you gather and goes up with you when he can reach; you need
+to pull up, pass or go through him.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M41: The game clock runs after a made basket, as in the NBA (stops only in the last two minutes)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 15 minutes (one clock rule, a setting, a pace check)        For: whichever Agent chat is free
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 15 minutes (one clock rule, a setting, a pace check)        For: whichever Agent chat is free
 Why: CJ, 17 Dec: "using the NBA as our baseline and sounding board is the right decision"; 14:30: "a hilarious points per minute". M39
 (archive): the game clock stops whenever the ball is dead, after every made basket too, which is 1.43 to 1.45x of the scoring gap against
 the NBA (23 to 24%). NBA rule (Official Rules, Rule 5 Section II; source into `data/reference/` with its id): the clock stops after a made
 field goal only in the last 2:00 of the fourth period and of overtime; otherwise it runs through the inbound.
+CJ's research brief, 17 Dec 17:55 (the NBA's rule pages): the game clock starts on a throw-in "when the ball is legally touched by any
+player within the playing area" (Rule 5); after a made basket it is not stopped, so it keeps running; after any other stoppage it waits for
+that touch. Made baskets stop the clock in the last minute of quarters 1 to 3 and the last 2 minutes of the 4th and overtime (Rule 5). The
+shot clock starts on a throw-in "when the ball is legally touched on the court by a player" (Rule 7). The inbounder must "release the ball
+within 5 seconds" (Rule 10). The 8-second count is team possession in the backcourt, which begins on the same touch. Record these in
+`data/reference/` with a source id for the NBA Official Rules (Rules 5, 7, 10), from CJ's brief.
 Spec: behind a setting, after a made basket (and a last made free throw, if the source says so) the game clock keeps running during the
 make pause and the inbound, except when the game clock shows 2:00 or less (in ZBall's single period, treat the last 2:00 of the game as
-the NBA's last 2:00). Other dead balls (out of bounds, violations, fouls) stop it as today. The shot clock as today.
+the NBA's last 2:00, the stricter of the brief's two windows). Other dead balls (out of bounds, violations, fouls) stop it as today. The shot clock as today.
 Must not change: half court's check ball; the shot clock; other dead balls.
 Switch: `clockOnMakes` (0 on main = today; 1 on /test/); with 0 the regression equals the baseline.
 Pass lines:
@@ -561,7 +362,60 @@ Reading rule: seeded, so deterministic. Stop condition: if the clock is also use
 the stats record), list it and keep it on its own clock, rather than changing what it reads.
 Expected in CJ's game: at /test/, the clock keeps counting down while the team scored on brings the ball in, except in the last two
 minutes. Games feel a little shorter and scores drop by about a third; the dunks are still too many until the dunk tasks.
-Results (Agent): -
+Results (Agent):
+Time: started 17:58, Ready for review about 18:20 (17 Dec, Adelaide); I did not commit "In progress" at the start (my miss), so git shows only the end.
+Commits: Animation 0bd1edd (code, docs, reference, baseline settings line, test-settings.json there); main 12d4ca2 (PR #410, squash: `clockOnMakes: 1`
+in `test-settings.json`, which the deploy reads from main since M46, in place of the `pages.yml` line the Spec's file list names). Pages dispatched
+on main after the merge (run on 12d4ca2, success; its log: "test-settings: set ... botRimFirst, clockOnMakes"), so /test/ has it on.
+Files: `src/rules.js` (after a made field goal, `rules.restart.clockRuns` = game clock above 2:00 at the make, with a log line; the dead phase
+counts the game clock down while it is set, and ends the game if it reaches 0 there), `src/tuning.js` (`clockOnMakes: 0`), `src/panel.js` (Rules
+folder, "Clock runs after makes (0/1)"), `tools/baseline.txt` (settings line only: `"clockOnMakes":0` added), `docs/rules.md` (Clocks),
+`data/reference/nba-clock-rules.json` (new: 7 rules, source id `nba-rules-5-7-10`), `data/reference/sources.json` (that id), `test-settings.json`.
+1. Switch off: `node tools/regression.js` (CHROMIUM_PATH set as in STATE): before the baseline's settings line was updated, both runs differed
+   only at line 129 (the settings dump, the new key); after: "Browser: same as baseline: behaviour unchanged." and "Headless sim: same as
+   baseline: behaviour unchanged." `npm run check`: exit 0 (2 m 43 s; ends "Snapshot check passed", limits check passed, "bugroots.js is
+   current"; `node tools/test-settings.js check`: 12 of 12 applied and read back). `npm run sim:test`: 35 ok, 0 failed, exit 0.
+2. Source: `data/reference/nba-clock-rules.json`, id `nba-rules-5-7-10` (NBA Official Rules, Rules 5, 7, 10, official.nba.com, from CJ's brief;
+   Rule 5 re-read 17 Dec). Rule 5 Section V(b): after a successful field goal the clock stops only in the last 1 minute of periods 1 to 3 and the
+   last 2 minutes of the fourth and of overtime. Free throws: the made-basket stop names field goals only; free throws follow a whistle (V(a))
+   and the clock restarts on the throw-in touch (VIII), so made free throws are left as today (the Spec's "if the source says so": it does not).
+   ZBall's one period uses the 2:00 window, as the Spec says.
+3. `node tools/pace-check.js --sizes 2,5 --seeds 1-5` on the /test/ list, `--set clockOnMakes=0` (before) and `=1` (after):
+
+   | | 2v2 before | 2v2 after | 5v5 before | 5v5 after | NBA |
+   |---|---|---|---|---|---|
+   | Game clock running share of possession time | 81% | 95% | 80% | 95% | - |
+   | Possessions per team per game minute | 5.82 | 4.98 | 5.05 | 4.41 | 2.02 |
+   | Points per minute, both teams | 12.96 | 10.96 | 12.94 | 11.10 | 4.62 |
+   | Gap (x the NBA) | 2.81 | 2.37 | 2.80 | 2.40 | 1 |
+   | Points per possession | 1.113 | 1.100 | 1.281 | 1.259 | 1.145 |
+   | Sim seconds per 10-minute game, seed 1 | 740 | 634 | 743 | 642 | - |
+
+   Points a minute fall by 1.18x (2v2) and 1.17x (5v5): 16% and 15% of the gap closed (log share). **This is not M39's 1.43 to 1.45x**: on
+   today's /test/ build the clock already ran 80 to 81% of possession time, and what this rule removes is the 2 s make pause (ZBall's inbound
+   is live at once, so there is no throw-in wait to run through); the other 5% stopped is the other dead balls. I did not trace why M39's
+   estimate was larger (it was made on an earlier build). Identical runs: the "after" run twice, `--out` JSON and the printed report
+   byte-identical (`cmp`, `diff`). The 5v5 seed 5 game is low-scoring both ways (25-50 on, 25-50 off): not from this change.
+4. Seeded game (2v2 full court, Watch bots, /test/ list, seed 1; command below): 43 makes say "Game clock runs", 9 say "stops". Lines:
+   `8.40s RULES Game clock runs after the made basket (9:51 left, more than 2:00)` then `10.41s RULES Inbound for blue after the made basket
+   ... game clock 9:49`; `498.07s RULES Game clock stops after the made basket (1:55 left, the last 2:00)` then `500.08s RULES Inbound for blue
+   ... game clock 1:55`. Command (a one-off script, not committed): a `createContext({seed:1, logMax:200000, settings:{mateOn:true, defOn:true,
+   rulesMode:'full', gameMinutes:10}})` game with `TS.applyJs` of the /test/ list, `teamSizeSet(2); watchSet(true,true); __reseed();`, played with
+   `__demo.play(12, pad)` to the horn, then the log filtered for "Game clock (runs|stops)" and "Inbound for". Same final score as pace-check's
+   2v2 seed 1 (53-64).
+5. Files as listed above; `pages.yml` unchanged (M46 moved the /test/ list to `test-settings.json`).
+Stop condition: nothing else needs a stopped clock. `rules.game` is read by the bug log (a column, `src/buglog.js` 111, 194), the stats record
+(`src/stats.js` 59, 81: the clock beside each shot and possession), `src/live.js` 108, `sim/sim.js` 93 and the tools (`stall-find`, `five-check`,
+`regression` sets it): all read it as the game clock and keep time with `simTime`, so none needs its own clock.
+Not done / open questions for the Mediator:
+- Half court: the Spec says "after a made basket" and "Must not change: half court's check ball". I read that as the check-ball restart (place,
+  who, timing) unchanged, which it is; the game clock does run through half court's make pause too. If half court should keep the stopped clock,
+  it is one condition (`rules.mode === 'full'`).
+- The clock decision is taken at the make: a basket at 2:01 runs the clock through the pause into 1:59 (the NBA's rule is also about when the
+  basket is made). Not measured: what CJ sees in a 1v1 half-court game (pace-check is full court only); the two-tab online test (not run: the
+  guest reads `rules.game` from the host's snapshot as before, and `npm run check:snapshot` passed).
+Expected (Agent's reading, the Mediator's to confirm): at /test/ the clock keeps counting about 2 s after each make outside the last 2:00; scores
+drop by about 15%, not the third the task expected.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
