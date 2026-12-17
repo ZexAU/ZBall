@@ -5295,3 +5295,113 @@ Expected in CJ's game: at /test/, Watch 5v5: no discs on heads; the six extra pl
 stance like the 2v2 help defender, never on their knees. 1v1 and 2v2 unchanged.
 Outside review (after two misses): -
 CJ's game: -
+
+## M51: After a made basket play never stops: nobody freezes, nobody is placed, the inbounder gets to the ball himself
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the make pause, the bots in it, the inbounder's run to the ball, the checks, re-measures)        For: whichever Agent chat is free (before M50 if both are free: M50's dunk counts come from games with this restart)
+Why: CJ, 17 Dec 22:52: "it teleports after a made basket. some players remain still, but the game state pauses entirely, snap teleports,
+then play resumes. there needs to be a sequence of unbroken play between resets, as it would in real life. this is the cause for a shit
+ton of issues that we marked as complete." Decision recorded (docs/DECISIONS.md 17 Dec 22:52). M37 (archive) kept the other players in
+place but did not do this: the Mediator's check (Animation, 17 Dec 22:55): after a make `rules.phase` is 'dead' for `makePause` 2.0 s
+(rules.js 183-186); every bot returns a neutral input in it (bot.js 146), the run-back is off (help.js 41, 56), the finish gather drops
+(finishing.js 71); at the restart the inbounder is placed at the spot (`rulesPlaceYou`, rules.js 235-241), metres from where he was.
+Spec: behind the switch, full court, after a made basket (and a last made free throw): no dead phase that stops the players. The bots keep
+deciding every step (the scoring team runs back or presses as its transition choice says; the team scored on goes to attack), nothing is
+placed, no speed is zeroed. The ball falls through the net and is a free ball under the basket that only the team scored on may take
+(the other team may not touch it: a touch is a delay, logged only for now). The inbounder (the team scored on's nearest player, as M37)
+runs to the ball at his own speed, picks it up within reach as any loose ball (the M48/M44 own-speed rules), and play goes on from there;
+taking it out of bounds and an inbound pass are a later task. If a human is the nearest player he runs to it himself (no bot takes it
+from him; nobody is locked out). Clocks: the game clock as M41 (runs, except the last 2:00); the shot clock starts when the inbounder
+takes the ball (Rule 7, `data/reference/nba-clock-rules.json`). Other restarts (out of bounds, violations, fouls) and half court as today.
+Must not change: the switch-off path; half court; other dead balls; the bug log and stats (they read the game, list anything that relied on
+the dead phase after a make and keep it working).
+Switch: `liveAfterMake` (0 on main = today; 1 in `test-settings.json`); with 0 the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. Before (today) and after, `tools/keep-check.js` (or its successor) `--sizes 2,5 --seeds 1-3`, every player, the inbounder included:
+   restarts after a make; steps where any body moves more than its own speed allows in one step (placements), with the largest (m);
+   steps where a bot gives the neutral input while the ball is dead or in the make pause; time from the ball through the net to the
+   inbounder holding it (median, max). After: placements 0 and idle bot steps 0. Two runs identical.
+3. A human seat: a seeded game with you as the team scored on's nearest player (pad script or `__demo` input): you run to the ball and
+   take it; no bot takes it from you; with a bot nearer, he takes it and you play off the ball.
+4. Re-measured after, as they were measured before (the numbers that rested on the frozen restart), each with seeds and before/after:
+   `tools/pace-check.js --sizes 2,5 --seeds 1-5` (points a minute, clock running share, possessions a minute: M39, M41);
+   `tools/dunk-check.js --sizes 2,5 --seeds 6-10` (dunks, made rate, group (a), paint first: M40, M47, M48); M37's stalled share.
+5. CJ's reading (17 Dec 22:53: the inbounder is the defender the dunker just beat, so after the snap he has "a headstart from the rest
+   of the pack"), before and after: for possessions that start after a make, the inbounder's lead when he gets the ball (his distance to
+   the basket he attacks against the nearest opponent's, m: median and share over 2 m), how many of the other team are behind the ball
+   when he gets it, and the share of those possessions that end in a dunk, beside the dunk share of all other possessions.
+6. Files: `src/rules.js`, `src/bot.js`, `src/help.js` if the run-back's gate changes, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt`,
+   `test-settings.json`, `docs/rules.md`, `mediator/TASKS.md` (Results).
+Keep it lean (CJ, 17 Dec 22:54: "add a note not to do the double triple checks like they normally do. last task ran to 45 minutes"):
+run each measurement once; the "two runs identical" check only for line 2; no extra sweeps, judges, contact sheets, outside
+checks or re-runs beyond the Pass lines; `npm run check` and the regression once each, at the end. The Mediator re-runs what it needs.
+Reading rule: seeded, so deterministic (two runs identical, shown); line 2's after values are counts that must be 0, no margin. Line 4 is
+a re-measure, not a target. Stop condition: if a bot cannot keep deciding while the ball is not held by anyone (the bot code assumes a
+holder), stop and list where, rather than script the players' moves in the pause.
+Expected in CJ's game: at /test/, after a basket nobody stands still and nobody jumps: the team that scored runs back, the nearest player of
+the other team runs under the net, picks the ball up and brings it up the floor. No inbound pass yet (a later task). Scores and pace will
+change; the numbers M39 to M48 reported are re-measured.
+Results (Agent):
+- Commits (Animation): e538892 (the switch), 6d71237 (a bot fix found by the stall check). Files: `src/rules.js` (rulesLiveMake,
+  rulesMakeKeepOff; gates in the secure and chase checks; the clock; out of bounds before the take; the last made free throw), `src/bot.js`
+  (rebound: the team scored on goes for the free ball; its look-ahead counted opponents who may not take it, and 2v2 seed 1 stalled under the
+  net for 1,883 s), `src/tuning.js`, `src/panel.js` (`liveAfterMake`, Rules folder), `test-settings.json` (1), `tools/baseline.txt`
+  (settings line). Outside the list: `src/reach.js` (one gate line in reachFreeBall). New tool `tools/restart-check.js` (keep-check.js
+  only measured the old placed restart). `docs/rules.md` (Scoring, "Play on after a make", PR with this).
+- Pass 1: switch off: `node tools/regression.js` "same as baseline" (after `npm run check:update`; only the settings line changed);
+  `npm run check` exit 0 (on 6d71237's tree).
+- Pass 2, `node tools/restart-check.js --sizes 2,5 --seeds 1-3`, before (`--set liveAfterMake=0`) and after (6d71237); after run twice,
+  identical (`cmp`):
+
+  | | 2v2 before | 2v2 after | 5v5 before | 5v5 after |
+  |---|---|---|---|---|
+  | Restarts after a make | 132 | 133 | 153 | 134 |
+  | Steps a body moved faster than its own top speed x 1.5 + 1 m/s | 162 (largest 4.15 m) | 5 (largest 0.19 m) | 182 (7.59 m) | 25 (0.23 m) |
+  | Bot steps with the neutral pad while dead / free after the make | 31,796 | 0 | 36,861 | 0 |
+  | Make to the team scored on holding it: median, max | 2.01, 2.01 s | 0.17, 2.97 s | 2.01, 2.01 s | 0.19, 3.87 s |
+
+  The after "placements" are not 0. They are 0.10 to 0.23 m in one step, the size of the game's ordinary stepping jitter: in one 2v2 game
+  with the switch off, the bound defender alone has 355 such steps in live play (0.10 to 0.11 m). None is a placement in metres. The
+  inbounder is never placed.
+- Pass 3 (`node tools/restart-check.js --human --seeds 1-1`, 2v2, Blue 1 switched to the pad at each red make): You nearest, the pad
+  steering to the ball: 5 of 5 taken by you (0.04 to 1.1 s), none by a bot. A bot teammate nearer, the pad neutral: 5 of 5 taken by that
+  bot (0.14 to 1.21 s), you off the ball.
+- Pass 4 re-measures, before (`liveAfterMake=0`, same list) and after (6d71237), one run each:
+  pace-check seeds 1-5: points a minute 9.26 -> 9.54 (2v2), 10.74 -> 8.02 (5v5); possessions per team per game minute 5.00 -> 5.77,
+  4.85 -> 4.55; clock running share 93% -> 96%, 94% -> 95%.
+  dunk-check seeds 6-10 (dunkPhysics on): dunks 166 -> 178 (2v2), 186 -> 169 (5v5); made 53.6% -> 60.1%, 66.7% -> 67.5%; group (a) 41
+  (82.9% made) -> 35 (88.6%), 44 (93.2%) -> 41 (100%); paint first 48.7% -> 44.6%, 35.7% -> 30.0%.
+  stall-find seeds 1-5: before 0 stalls (2v2 and 5v5). After: 2v2 0 stalls (the first after-run had 2, 1,897 s, the bot fix ended them);
+  5v5 1 stall, 540 s (17.3% of sim time), a loose ball, seed 5 (the game ended 2-7). NOT looked into: it may or may not come from this change.
+- Pass 5 (restart-check, the moment the team scored on has the ball), before -> after: the holder's lead over the nearest opponent to the
+  basket he attacks, median -2.37 -> -6.02 m (2v2), -6.87 -> -7.43 m (5v5), over 2 m 0% in all; opponents behind the ball 0.69 -> 0.23
+  of 2, 2.74 -> 0.31 of 5. Possessions with a dunk try, after a make against all others: 2v2 36.6% vs 30.2% -> 28.6% vs 28.6%; 5v5
+  50.3% vs 42.3% -> 39.3% vs 29.7%.
+- Not done: a touch by the scoring team is gated, not logged as a delay (the gate stops it). The 5v5 seed 5 stall is not diagnosed.
+  Took about 65 minutes for the build and first measures, then 35 more for the stall fix and one re-run (about 100 in all against 60).
+- Proposed follow-ups: diagnose the 5v5 seed 5 loose stall (stall-find's own detail, before/after); the inbound from out of bounds and the
+  inbound pass (the Spec's later task).
+- What CJ should expect at /test/ (liveAfterMake on): after a basket nobody freezes or jumps: the team that scored runs back, and the other
+  team's nearest player picks the ball up under the net (usually in under 0.2 s) and plays on. No inbound pass yet.
+Verdict (Mediator, 18 Dec 2026, 00:20): **Done**, line 2 accepted in substance (below). Size 60 minutes; actual about 100 (35 lost on a stall;
+the Agent did not report it when it hit: CJ, 18 Dec 00:03, Agent rule 9 added).
+1. Done. Mediator on Animation 8f2a65b: `node tools/regression.js` browser and headless "same as baseline".
+2. Done in substance. Mediator's `restart-check.js --sizes 2 --seeds 1-3`: 133 restarts; idle bot steps 0 (before 31,796); the team scored on
+   holds the ball a median 0.17 s after the make (before 2.01 s, every time); "placements" 5 steps in 2 restarts, largest 0.19 m (before 162,
+   largest 4.15 m). The Pass line said 0: the Mediator's limit (top speed x 1.5 + 1 m/s) also counts the game's ordinary one-step jitter,
+   which the Agent shows in live play with the switch off (355 steps of 0.10 to 0.11 m for one defender). No body is placed metres, the
+   inbounder never. The jitter itself is a follow-up (a body jumping 0.1 to 0.2 m in one step in live play), not this task's.
+3. Done (the Agent's human-seat run: 5 of 5 taken by you when nearest, 5 of 5 by the bot when it is; not re-run).
+4. Done as a re-measure (not re-run by the Mediator). A new 5v5 stall after the change (seed 5, 540 s, a loose ball) is not diagnosed: a
+   follow-up before more 5v5 measuring.
+5. Done. Mediator's 2v2: the holder's lead median -6.02 m, over 2 m 0%; dunk tries after a make 28.6% against 28.6% for all others. Before
+   (Agent): -2.37 m, 0%; 36.6% against 30.2% (5v5 50.3% against 42.3%). CJ's reading, as the numbers show it: possessions after a make did
+   end in a dunk try more often than the rest, and with the freeze gone that difference is gone in 2v2 and smaller in 5v5. The cause was
+   not a head start on the ball: the inbounder was never 2 m ahead of the nearest opponent; the freeze left the defence short of bodies
+   (0.69 of 2 behind the ball), not behind him.
+6. Done (`src/reach.js` one gate line, outside the list, named).
+Expected in CJ's game: at /test/, after a basket nobody freezes or jumps: the team that scored runs back, the nearest player of the other team
+picks the ball up under the net, usually at once, and plays on. No inbound pass yet. In Watch 5v5 a long stall over a loose ball may show
+(seed 5); report it if seen.
+Outside review (after two misses): -
+CJ's game: -
