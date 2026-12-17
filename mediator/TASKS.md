@@ -419,7 +419,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M72: The teammate on a catch run never jumps to his plan in one step
-Status: Open (reset by the Mediator 18 Dec 04:15: set In progress by mistake in 187c883, "M80, M81: In progress"; not built: no code on main. On main 63c99a6 5v5 seeds 8-10 show 0 placements, the games having changed since M62)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the catch plan's step, the count)        For: whichever chat is free first
+Status: In progress (the Mediator's 04:15 reset undone at 04:20: CJ gave M72 to the primary chat at 04:08; it paused M72 for the urgent M82)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the catch plan's step, the count)        For: whichever chat is free first
 Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed". M62 (archive, Duet): the one in-play teleport: src/teammate.js 59-61 sets
 the off-ball teammate's velocity to (plan point at t+dt minus where he is)/dt on a committed catch, so when he is behind his plan (blocked by
 a body) he jumps to it in one step: 0.5 to 2.4 m, 47 to 290 m/s (5v5 seeds 8, 9, 10).
