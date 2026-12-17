@@ -248,7 +248,19 @@ function rulesLiveInbound(team, why, from) {
   rulesSay('Throw-in for ' + TEAM_NAME[team].toLowerCase() + ' after ' + why + ' at ' + spot.x.toFixed(1) + ', ' + spot.z.toFixed(1) + ' (the ball ' + moved.toFixed(1) + ' m from there): ' + (who ? who.name : 'their player') + ' (' + Math.hypot(t.x - spot.x, t.z - spot.z).toFixed(1) + ' m away) goes to it, nobody placed. Clocks stopped until it is touched inside. ' + scoreText(), 'Throw-in');
 }
 // M71: true while `who` may not take the ball (the throw-in's ball before the inbounder has it)
-const rulesInboundKeepOff = who => !!(rules.inbound && rules.inbound.stage === 'fetch' && who !== 'you');
+const rulesInboundKeepOff = who => !!(rules.inbound && rules.inbound.stage === 'fetch' && (who !== 'you' || (P.liveRestarts > 0 && !rules.inbound.endLine && !rulesYouOut(-0.15))));   // M80: picked up only with his centre 0.15 m past the line (both feet out)   // M80: the inbounder takes it only from outside the line
+// M80: THE THROW-IN'S LIMITS (FIBA Art. 17.3.1, NBA Rule 8 III.1; data/reference/throw-in-rule.json): the thrower takes the ball from
+// outside the line and keeps it there: along the line no more than 1 m from the spot in all (straight back from the line as far as he likes),
+// no dribble (src/handling.js), no shot or finish (rulesNoShot), and stepping onto the court with it is a violation. After a made basket on
+// the end line he may run along it (M81: ib.endLine).
+const rulesYouOut = (pad = 0.12) => { const p = playerBody.translation(); return isOut(p.x, p.z, pad); };   // pad 0.12: a foot on the line counts as out; -0.15: clearly out
+const rulesNoShot = () => !!(rules.on && rules.inbound && rules.inbound.stage === 'hold' && P.liveRestarts > 0);
+function rulesThrowInLimit(p, vx, vz, dt) {   // src/player.js: the thrower's velocity, held within 1 m of the spot along the line
+  const ib = rules.inbound; if (!rulesNoShot() || ib.endLine || !(P.liveRestarts > 0)) return null;
+  const side = Math.abs(ib.spot.z) > COURT_Z, along = side ? p.x - ib.spot.x : p.z - ib.spot.z, v = side ? vx : vz, next = along + v * dt;
+  if (Math.abs(next) <= 1.0 || Math.abs(next) < Math.abs(along)) return null;
+  return side ? { vx: 0, vz } : { vx, vz: 0 };
+}
 
 // The ball becomes dead: possession goes to `team`, and play restarts at `spot` after P.deadBall seconds (after a made
 // basket P.makePause if longer, so the moment can land; both clocks stay stopped while the ball is dead;
@@ -491,9 +503,11 @@ function stepRules(dt) {
     const ib = rules.inbound;
     if (ib.stage === 'hold') {
       const p = playerBody.translation();
+      if (P.liveRestarts > 0 && holder === 'you' && twoOn() && !rulesYouOut()) { rules.inbound = null; return rulesViolation('throw-in', 'stepped onto the court holding the throw-in at ' + p.x.toFixed(2) + ', ' + p.z.toFixed(2)); }   // M80
       if (holder !== 'you') { ib.stage = 'pass'; ib.passT = simTime; rules.lastTouch = 'you';   // the thrower touched it last: a throw-in out untouched is the other team's ball
         rulesSay('Throw-in pass, ' + (simTime - ib.t).toFixed(2) + ' s after the ball went dead (' + (simTime - ib.holdT).toFixed(2) + ' s held)'); }
-      else if (!twoOn() && !isOut(p.x, p.z, 0.12)) { rules.inbound = null; rules.shotRunning = true; rulesSay('Throw-in: ' + cap(whoName('you')) + ' stepped onto the court with it (1v1). Clocks start.'); }
+      else if (!twoOn() && !isOut(p.x, p.z, 0.12) && (!(P.liveRestarts > 0) || ctl.state === 'dribble')) { rules.inbound = null;   // M80: 1v1, in play once on the court and dribbling
+        rules.shotRunning = true; rulesSay('Throw-in: ' + cap(whoName('you')) + ' stepped onto the court with it (1v1). Clocks start.'); }
       else if (simTime - ib.holdT >= 5) { rules.inbound = null; return rulesViolation('5 seconds (throw-in)', 'held the throw-in 5 s without passing it in'); }
     }
     if (rules.inbound) return;   // no held count while the throw-in is taken

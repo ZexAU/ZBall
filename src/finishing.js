@@ -200,6 +200,7 @@ function beginAirDunk(a) {
 
 // The shot stick near the rim: the gather starts now, the take-off follows when it ends (stepFinishGather).
 function requestFinish(kind) {
+  if (typeof rulesNoShot === 'function' && rulesNoShot()) return;   // M80: no finish on a throw-in
   if (P.airDunk > 0 && !pl.grounded && kind === 'dunk') { const a = airDunkPlan(); if (a) return beginAirDunk(a); }   // M45: from the flight it is in
   if (!(P.finGather > 0)) return beginFinish(kind);
   const p = playerBody.translation(), a = approach(), H = goalFor(p.x), stand = kind === 'dunk' ? P.dunkStandoff : P.layupStandoff;

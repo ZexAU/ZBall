@@ -121,6 +121,7 @@ function stepPlayer(dt) {
     const s = Math.hypot(pl.vx, pl.vz);
     if (s < pl.airV0) { if (s > 1e-6) { pl.vx *= pl.airV0 / s; pl.vz *= pl.airV0 / s; } else { pl.vx = vx0; pl.vz = vz0; } }
   }
+  { const L = typeof rulesThrowInLimit === 'function' && rules.inbound ? rulesThrowInLimit(playerBody.translation(), pl.vx, pl.vz, dt) : null; if (L) { pl.vx = L.vx; pl.vz = L.vz; } }   // M80: a throw-in's thrower stays within 1 m of the spot along the line
   // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
   contactWant('you', tx, tz); { const c = contactVel('you', pl.vx, pl.vz); pl.vx = c.vx; pl.vz = c.vz; }
   if (pl.finGather) { const g = pl.finGather, u = Math.max(0, Math.min(1, g.t / g.dur)), br = 1 - P.finGatherBrake * u * u * (3 - 2 * u); pl.vx = g.vx0 * br; pl.vz = g.vz0 * br; }   // the gather keeps its own run (src/finishing.js)

@@ -116,7 +116,7 @@ function botBodiesOther() {
   }
   // M71: the basket supports behind the baselines (src/hoop.js: the padded base, 1.0 m square, 1.6 m behind each board), which a
   // throw-in's inbounder on the baseline has to walk round
-  if (P.liveRestarts > 0) for (const h of HOOPS) out.push({ x: h.boardX + h.s * 1.6, z: 0 });
+  if (P.liveRestarts > 0) for (const h of HOOPS) out.push({ x: h.boardX + h.s * 1.6, z: 0, r: 1.05 });   // M80: its own size: the base's corner (0.71 m from its centre) plus a body (0.3 m)
   return out;
 }
 function botRoundBodies(p, gx, gz, R = 0.8) {
@@ -125,13 +125,13 @@ function botRoundBodies(p, gx, gz, R = 0.8) {
   let best = null;
   for (const o of botBodiesOther()) {
     const ox = o.x - p.x, oz = o.z - p.z, al = ox * ux + oz * uz, sd = ox * uz - oz * ux;
-    if (al <= 0 || al >= L || Math.abs(sd) >= R) continue;   // behind, past the ball, or off the line
+    if (al <= 0 || al >= L || Math.abs(sd) >= (o.r || R)) continue;   // behind, past the ball, or off the line
     if (!best || al < best.al) best = { o, al, sd };
   }
   if (!best) return { x: gx, z: gz };
   // past its shoulder on the side it already sits, unless another body stands on the way there (two bodies side by side: 5v5's
   // corner seats); then the other side, and if both are taken the side whose way is less crowded (M71)
-  const B = botBodiesOther(), side = s => ({ x: best.o.x + uz * s * R * 1.2, z: best.o.z - ux * s * R * 1.2 });
+  const B = botBodiesOther(), Rb = best.o.r || R, side = s => ({ x: best.o.x + uz * s * Rb * 1.2, z: best.o.z - ux * s * Rb * 1.2 });
   const crowd = A => { let n = 0; for (const o of B) { if (o === best.o) continue; const vx = A.x - p.x, vz = A.z - p.z, L2 = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((o.x - p.x) * vx + (o.z - p.z) * vz) / L2)), dx = p.x + vx * k - o.x, dz = p.z + vz * k - o.z; if (dx * dx + dz * dz < R * R) n++; } return n; };
   const s0 = best.sd >= 0 ? -1 : 1, a0 = side(s0), a1 = side(-s0);
   return !(P.liveRestarts > 0) || crowd(a0) <= crowd(a1) ? a0 : a1;   // (with liveRestarts off: the near side, as M56)
@@ -314,7 +314,9 @@ class Bot {
     const top = reach + hop * 0.8;
     if (b.y > top && v.y * v.y + 2 * g * (b.y - top) > 0) t = Math.max(0.2, (v.y + Math.sqrt(v.y * v.y + 2 * g * (b.y - top))) / g);
     // chase it only as far as the lines: a ball bouncing out is let go (a body over a line with it is a turnover)
-    const to = inb ? { x: b.x, z: b.z } : botInBounds(b.x + v.x * t, b.z + v.z * t);
+    // M80: the inbounder takes the ball from outside the line, so it heads for a point 0.6 m beyond the ball, away from the court
+    const ibOut = inb && P.liveRestarts > 0 ? (Math.abs(rules.inbound.spot.z) > COURT_Z ? { x: 0, z: Math.sign(b.z) * 0.6 } : { x: Math.sign(b.x) * 0.6, z: 0 }) : { x: 0, z: 0 };
+    const to = inb ? { x: b.x + ibOut.x, z: b.z + ibOut.z } : botInBounds(b.x + v.x * t, b.z + v.z * t);
     let tx = to.x - p.x, tz = to.z - p.z; const l = Math.hypot(tx, tz);
     // M56 (inside liveAfterMake): the free ball after a make is taken by walking round the bodies in the way, not into them (a body
     // standing between the taker and the ball held the taker's stick against it for the rest of the game: M53, 2v2 seed 10; 5v5 seed 10)

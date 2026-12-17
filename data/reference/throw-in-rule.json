@@ -1,5 +1,5 @@
 {
-  "about": "Where a throw-in is taken and how (M71, liveRestarts). ZBall: on the nearest boundary line, 0.35 m outside it, never directly behind the backboard (|z| < 1.1 m on a baseline moves to 1.1 m).",
+  "about": "Where a throw-in is taken and how (M71, liveRestarts). ZBall: on the nearest boundary line, 0.35 m outside it, never directly behind the backboard (|z| < 1.1 m on a baseline moves to 1.1 m). M80: the thrower's limits (1 m along the line, straight back as far as he likes, no step onto the court, pass only). M81: the end line after a make (run along it, pass to a team-mate behind it).",
   "sources": [
     "throwin-fiba17-nba8"
   ],
@@ -44,6 +44,24 @@
         "throwin-fiba17-nba8"
       ],
       "section": "NBA Rule 8 III.6"
+    },
+    {
+      "id": "thrower-limits",
+      "rule": "Until he releases the ball the thrower may not step onto the court with it, may not move from the throw-in place along the line by more than 1 m in all (one or both ways), but may move straight back from the line as far as he likes; the ball must be passed in (touched by a player on the court; it may not go straight into the basket).",
+      "metres": 1.0,
+      "sources": [
+        "throwin-fiba17-nba8"
+      ],
+      "section": "FIBA Art. 17.3.1; NBA Rule 8 III.1-2"
+    },
+    {
+      "id": "endline-after-score",
+      "rule": "After a made field goal or a made last free throw any player of the team scored on takes the throw-in from any place behind its end line: he may move along it and back, and the ball may be passed between team-mates behind the end line; the 5 s count starts when the ball is at the disposal of the first player out of bounds.",
+      "seconds": 5,
+      "sources": [
+        "throwin-fiba17-nba8"
+      ],
+      "section": "FIBA Art. 17.2.7 and 17.3.1 (end-line exemption); NBA Rule 8 II.3"
     }
   ]
 }

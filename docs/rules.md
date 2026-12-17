@@ -58,6 +58,12 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   the game's pass (it can be intercepted; he cannot dribble); a bot looks 0.8 to 2 s, then passes to its teammate. The game and shot clocks
   start when it is touched inside. A throw-in out untouched goes to the other team; holding it 5 s is a violation, a throw-in the other way.
   1v1 has nobody to pass to: the ball is in play when the inbounder steps onto the court with it. Off: the pause and the placed inbound.
+  **The thrower's limits (M80, same switch; FIBA 17.3.1, NBA Rule 8 III).** He takes the ball only from outside the line (his centre
+  0.15 m past it; a bot heads for a point 0.6 m beyond the ball). Holding it he may move along the line no more than 1 m from the spot
+  (`rulesThrowInLimit` stops the velocity along the line there; straight back is free), cannot dribble, shoot or start a finish
+  (`rulesNoShot`), and stepping onto the court with the ball is a violation (ball to the other team, a throw-in from the same place).
+  The only way in is a pass touched by a player on the court. 1v1: the throw-in ends when he is on the court and has dribbled, so no
+  shot before that. A bot walks round the basket support at its real size (base corner plus a body, 1.05 m).
 - **Play on after a make (M51, `liveAfterMake`, full court; on in /test/, off on main).** After a made basket (or a last made free
   throw), play never stops. There is no dead ball after the make: nobody is placed and no speed is zeroed. Possession and the roles go at
   once to the team scored on (each player on their own body, from where they are), and its player nearest the ball (M37's inbounder) goes

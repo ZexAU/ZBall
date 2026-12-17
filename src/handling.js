@@ -217,7 +217,7 @@ function stepBallControl(dt) {
   const p = playerBody.translation();
   if (pl.finGather && stepFinishGather(dt)) return;   // the two steps before a dunk or layup (src/finishing.js)
   if (ctl.state === 'free') {
-    if (ctl.cooldown <= 0 && !mouse.drag && !ballInNet()) {         // auto pickup: walk into a loose ball and you have it (not a ball dead in the net, M53)
+    if (ctl.cooldown <= 0 && !mouse.drag && !ballInNet() && !(typeof rulesInboundKeepOff === 'function' && rulesInboundKeepOff('you'))) {         // M80: a throw-in is taken from outside the line. auto pickup: walk into a loose ball and you have it (not a ball dead in the net, M53)
       const b = ballBody.translation();
       const d = Math.hypot(b.x - p.x, b.z - p.z) - PR, hgt = b.y - (p.y - PLFEET), rs = plReachScale();
       const inc = ctl.incoming && simTime - ctl.incoming.t < 3;

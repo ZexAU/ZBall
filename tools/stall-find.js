@@ -144,9 +144,13 @@ const GAME = size => `(() => {
   for (const l of rl) { const x = txt(l);
     if (/^Throw-in for /.test(x)) { ti = { t: at(l), pass: null, inter: false }; TI.push(ti); }
     else if (ti && /^Throw-in pass/.test(x)) ti.pass = +(at(l) - ti.t).toFixed(2);
-    else if (ti && /^Throw-in touched in/.test(x)) ti.inter = /intercepted/.test(x);
-    else if (ti && /5 seconds \(throw-in\)/.test(x)) ti.viol = true; }
-  const throwIns = { n: TI.length, passes: TI.filter(q => q.pass != null).map(q => q.pass), inter: TI.filter(q => q.inter).length, viol: TI.filter(q => q.viol).length };
+    else if (ti && /^Throw-in touched in/.test(x)) { ti.inter = /intercepted/.test(x); ti.touched = true; }
+    else if (ti && /5 seconds \\(throw-in\\)/.test(x)) ti.viol = true;
+    else if (ti && /throw-in violation \\(stepped onto the court/.test(x)) ti.walkOn = true; }
+  // M80: a throw-in passed but never touched inside before the next one (out untouched); shots taken from out of bounds
+  for (let k = 0; k < TI.length - 1; k++) if (TI[k].pass != null && !TI[k].touched) TI[k].maybeOut = true;
+  const outShots = (rules.on ? STATS.shots : []).filter(c => !c.ft && (Math.abs(c.x) > 7.5 || c.y < -1.6)), shotsOut = outShots.length, shotsOutAt = outShots.map(c => c.t.toFixed(2) + ' ' + c.kind + ' ' + c.x.toFixed(2) + ',' + c.y.toFixed(2));
+  const throwIns = { n: TI.length, passes: TI.filter(q => q.pass != null).map(q => q.pass), inter: TI.filter(q => q.inter).length, viol: TI.filter(q => q.viol).length, walkOn: TI.filter(q => q.walkOn).length, outUntouched: TI.filter(q => q.maybeOut).length, shotsOut, shotsOutAt };
   const placeN = places.length, placeMax = places.reduce((a, q) => Math.max(a, q.d), 0), inPlay = places.filter(q => !q.restart);
   // M64: THE BOTS' CHOICES, read from the game's own log lines (nothing in src/ changes): every decision a bot logs, per seat, and each
   // possession's first choice with the points it brought. The kinds below are the decisions the code logs today (docs/launcher.md).
