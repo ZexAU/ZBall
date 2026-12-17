@@ -6814,3 +6814,92 @@ actual about 6. Mediator on main: `node --check` both files OK; `stall-find --si
 `--frozen 15` on the same seed: "FROZEN from 276.4 s at 291.5 s", the game ended 15.1 s into its stall: the rule works; default 120 s.
 Outside review (after two misses): -
 CJ's game: -
+
+## M79: Only a sprint drains stamina: R2 for a person, the sprint choice for a bot; full-speed running is free
+Status: Not done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the drain rule, a sprint choice for help and off-ball bots, the counts)        For: Duet (src allowed; pull before each push)
+Why: CJ, 18 Dec 03:52: "then it's simply an error of how we've implemented movement. moving the stick at full speed without holding R2 is not
+a sprint and drains no stamina." 03:51: "if the bots are always choosing to sprint, [they] should be punished accordingly". M77 (archive, Not
+done): help and off-ball seats count any run above their jog as a sprint (they have no sprint choice), so every seat was empty at the dunks
+(bar 0.00, maximum at its 0.30 floor) and sprints a possession barely fell. Decision recorded (docs/DECISIONS.md, 18 Dec 03:52).
+Spec: inside `fatigueOn`: (a) the sprint drain applies only while sprinting: a person holding R2, a bot whose sprint is on (its R2); running at
+full stick without it (up to the build's run speed, not its sprint speed) drains nothing beyond the jog's rate; (b) help, off-ball and 5v5
+extra seats move at most at run speed unless they choose to sprint; their sprint is a choice that reads the bar and the maximum like the ball
+handler's (M77 (d)), on in transition or for a loose ball, off otherwise unless the play is worth it; (c) the penalties and the maximum as M77
+(the numbers untouched: CJ wants the punishment as it is, for those who choose it).
+Added by the Mediator 18 Dec 04:05 (CJ 03:58: "stamina recovery appears to be zero in my test"): (d) the bar refills FAST, as CJ's design says
+(03:08: "instead of a quick drain quick fill" only for the maximum; the bar itself is the quick one): `fatHalf` 57 s (the real PCr half-time)
+and its doubling while jogging (`fatJogSlow`) gave a bar that looks frozen; and full-stick running counted as sprinting, so it never
+refilled while moving. Default the refill to a 2K-like few seconds (proposal: half-time 4 s standing or walking, 8 s jogging or running
+without R2; the real 57 s in the slider's note), refilling whenever not sprinting. The maximum's slow return (0.05 a minute) is unchanged.
+Pass line 2 adds: after an empty bar, 5 s standing and 10 s of full-stick running without R2: the bar (must be at least 0.5 of the maximum
+after 5 s standing).
+Must not change: M77's numbers other than the refill; the switch-off path.
+Switch: inside `fatigueOn`; with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` (browser and node) with fatigueOn 0 "same as baseline"; `npm run check` passes (the Mediator runs the browser
+   half if this machine cannot).
+2. `node tools/fatigue-case.js`: a run at full stick without R2 for 30 s: bar unchanged beyond the jog rate; M77's sprint cases as before.
+3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`, fatigueOn 0 against on: dunk share, sprints a possession (by seat kind: ball handler,
+   help, off-ball, extra), bar and maximum at each dunk (median), the maximum at the horn by seat kind, points a minute.
+Reading rule (M77's, unchanged): the dunk share must fall, stay above the NBA's 6% and above half its before value. Stop condition: if it
+fails either way, stop and report; do not retune the numbers.
+Keep it lean. Report a hitch at once.
+Expected in CJ's game: running flat out is free; only R2 drains. Bots jog back and run hard for free, and sprint when it matters; a bot that
+sprints every possession still burns out.
+Results (Duet): Ready for review. Commits 04fd9dc (the build, with (d)) and 43877a7 (a slide fix found by sim/test.js, and a test reset).
+Every measurement below ran on 43877a7 (fatHalf 4), except the fatigue-off dunk run, which ran on the snapshot of 04fd9dc without (d):
+with fatigue off nothing in src/fatigue.js runs and the off regression output is byte-identical on both, so it is the same game.
+Files: src/fatigue.js (fatSprintChoice, fatBotSprint, fatRunCap; the sprint drain and a launch need the choice; F.spr), src/help.js
+(ownBodyStep: help bots and 5v5 extras run, and slide, at most at their jog unless they sprint; worth from stepHelp = running back,
+protecting the rim or helping; a person helping: at most the jog without R2), src/five.js (worth = running back), src/teammate.js
+(offBotStep: a cut is worth a sprint at jog x 1.25 as before; otherwise the jog, unless transition or a loose ball), src/tuning.js and
+src/panel.js ((d): fatHalf 57 -> 4, slider from 1 s, the real 57 s in its note; fatJogSlow 2 unchanged = 8 s running without R2), CLAUDE.md,
+docs/research/fatigue.md, tools/baseline.txt (re-recorded), tools/fatigue-case.js (cases D, E), tools/dunk-check.js (by seat kind),
+tools/dunk-window-check.js (fatReset before each approach). M77's other numbers untouched (fatSprint, fatJog, fatLaunch, fatDeep, fatStep,
+fatMaxFloor, fatMaxBack, the penalties, fatBotRation).
+1. Regression: `node tools/regression.js --node --set fatigueOn=0`, against the old baseline: output byte-identical to the code before M79
+   (de438fe) (cmp). With fatigue on the game changes, so the baseline was re-recorded from the headless sim (`--node --update`); the
+   browser half NOT RUN (no Chromium here): the Mediator runs `node tools/regression.js` to confirm the browser agrees.
+   `npm run check`, each part: passed: ref, record-check, test-settings, dribble-check, dunk-path-check, dunk-window-check, dunk-choice-check,
+   snapshot-check, limits-check, gen-bugroots --check, regression --node. NOT RUN (need Chromium): regression (browser), menu-test, pose-check,
+   traj-check, shot-compare, shot-live, gather-check, dribble-scale-check, crossover-hand-check.
+   dunk-window-check first FAILED with fatigue on (FAR 1, GATE 1: one body at 3.16 m/s): its 270 approaches run in one game and the late
+   ones were tired (it passes with fatigueOn=0). Fixed in the tool as M77 did for dunk-choice-check: fatigue reset before each approach; passes.
+   `node sim/test.js`: 3 FAILS, the same 3 as before M79 (de438fe): "L2 stance ... top 4.57", "L2 far ... 7.00 and 4.90", and "2v2 help
+   defence on a pad" (expects the old defSpeed cap; before: runs 7.00, L2 4.61; now: runs 4.50 (the jog, no R2), R2 7.00, L2 4.50).
+   My first build slowed a slide to jog x share (help L2 3.15 m/s); 43877a7 keeps share x top, capped at the jog.
+2. `node tools/fatigue-case.js`: D (30 s full stick, no R2, with the ball): 0 launches, 0 s counted as sprinting, bar 0.90 (jog drain 0.24
+   and 3 dribble moves (auto hand changes at the turns) 0.06 if never refilled; the refill keeps it at 0.90). E: one continuous R2 sprint to
+   0.00 (maximum 1.00), stopped 0.08, after 5 s standing 0.61 (pass: >= 0.5 of the maximum), then 10 s full stick no R2 0.79.
+   M77's sprint cases (A to C) with the 4 s refill: A bar 0.70, 0.42, after 5 s still 0.75, next sprint 0.45 (was 0.67, 0.32, 0.36, 0.01);
+   B after 20 s rest 0.99 (was 0.74); C the spammer still burns out: maximum 0.90, 0.70, 0.51, 0.31, then 0.30 from possession 7
+   (15 stacked deep drains; was 0.30 from possession 9), bar ~0.02, top run 6.16 -> 5.08 m/s. Without (d) (fatHalf 57) A to C differed from
+   M77 only by the stop after each run no longer draining (R2 is released): 0.67 -> 0.69; maxima identical.
+3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10 --set fatigueOn=0|1` (5 full-court games a size, 10-minute clock):
+   | | 2v2 off | 2v2 on | 5v5 off | 5v5 on | (M77 code on, same seeds: 2v2, 5v5) |
+   | dunk share of attempts | 40.8% (178/436) | 36.8% (150/408) | 51.3% (159/310) | 41.4% (143/345) | 22.6%, 26.5% |
+   | points a clock minute | 12.94 | 10.70 | 9.32 | 9.16 | 6.10, 6.58 |
+   | at each dunk, median bar / maximum | - | 0.47 / 1.00 | - | 0.48 / 1.00 | 0.00 / 0.30 both |
+   Sprints a possession by seat kind (runs over the jog, off -> on; and drained sprints, on): ball handler 3.29 -> 4.09, drained 4.55 (5v5
+   3.23 -> 3.95, 4.38); on-ball defender 4.19 -> 4.43, drained 0.00 (5v5 6.15 -> 4.71, 0.00); help 3.14 -> 3.03, drained 3.04 (5v5 2.93 -> 3.27,
+   3.30); off-ball 1.44 -> 1.42, drained 1.36 (5v5 1.68 -> 1.43, 1.39); extra (5v5) 9.51 -> 10.75, drained 10.76. (Drained can exceed runs
+   over the jog: a speed hovering at the line with R2 held counts each crossing.)
+   Maximum at the horn, median by seat kind (on): 2v2 ball handler 0.30, on-ball defender 0.30, help 0.99, off-ball 1.00; 5v5 ball handler
+   1.00, on-ball defender 1.00, help 0.90, off-ball 1.00, extra 0.60 (30 seats, lowest 0.30).
+   Reading rule: the share fell (2v2 40.8 -> 36.8, 5v5 51.3 -> 41.4), above 6% and above half the before value (20.4%, 25.7%): within the
+   rule. Noise between identical runs not measured here: the 2v2 fall (4 points) may be within it.
+Found, for the Mediator (proposals, not built):
+- The on-ball defender never sprints by choice (src/bot.js defenceMove sets no sprint; a person's R2 does nothing to its speed), yet runs
+  open at its top speed (src/defender.js cap = ownTop). Under M79 it now drains only the jog rate at any speed (drained sprints 0.00), and
+  its maximum at the horn comes only from other seats' time in it. The Spec's (b) does not list it, so I left its speed alone.
+- 5v5 extras sprint the whole of a transition possession (transitionNow stays true for the possession), so they drain most (10.76 a
+  possession, maximum 0.60): the punishment for always sprinting, as CJ asked, but driven by the placeholder's rule, not a choice.
+Verdict (Mediator, 18 Dec 2026, 04:35): **Not done** against CJ's words (rule 14): CJ 03:52 "moving the stick at full speed without holding R2
+is not a sprint and drains no stamina"; M79 keeps the jog drain (`fatJog` 0.008/s) and halves the refill while running without R2
+(`fatJogSlow` 2), so jogging barely refills (case E: 0.61 to 0.79 in 10 s), which CJ found in play (04:23: "stamina doesnt regain properly
+while jogging"). The Mediator's Spec ("nothing beyond the jog's rate") did not match CJ's words: the Mediator's error. Otherwise met by Duet's
+own runs: only R2 or a bot's sprint choice drains at the sprint rate; the bar refills in seconds standing (E: 0.61 after 5 s); the spammer still
+burns out (C); dunk share 40.8% to 36.8% (2v2) and 51.3% to 41.4% (5v5), inside the middle-ground lines. The browser half of the checks not run
+by Duet: the Mediator runs it with M84. M84.
+Outside review (after two misses): -
+CJ's game: -
