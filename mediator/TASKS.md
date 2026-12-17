@@ -326,7 +326,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M59: The dunking hand reaches from the drawn shoulder, so the ball stays on the palm in the slam and nothing runs after landing
-Status: In progress        Issue: #295        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (one shoulder for reach and drawing in the dunk, the counts)        For: the main chat (after M55)
+Status: Ready for review        Issue: #295        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (one shoulder for reach and drawing in the dunk, the counts)        For: the main chat (after M55)
 Why: CJ, 17 Dec 19:31 ("the hands extend way off the body to reach the hoop"). M54 (archive, Not done): the arm is now never past its length,
 but the ball is off the drawn palm in 272 and 317 slam frames and one slam ran with the feet down in each size; the game's reach uses a
 standing shoulder (`reachShoulders`, 0.82 x height) while the drawing's shoulder is elsewhere.
@@ -343,7 +343,28 @@ Keep it lean: each check once. Report a hitch at once (Agent rule 9).
 Reading rule: line 2's three counts must be 0, no margin. Stop condition: if the two shoulders cannot be one without changing every reach
 use (rebounds, blocks), stop and list the uses.
 Expected in CJ's game: in a dunk the ball stays in the hand until it is thrown down; nothing floats off the palm.
-Results (Agent): -
+Results (Agent):
+- Commit: main 2827975 (pushed straight to main after the PR merge API kept failing; PR #423 closed). Files: src/skeleton.js (with
+  dunkPhysics, in the air on a dunk, the dunking arm's shoulder is drawn at the game's reach shoulder, reachShoulders, so one shoulder holds
+  the ball and draws the arm), src/finishing.js (the slam keeps the palm on the arm, finishInReach every step; a dunk decided with the
+  feet already down lets go at once, no slam on the floor), tools/dunk-arm-check.js (records the game's shoulder against the drawing's).
+  Inside dunkPhysics (off by default); measured with --set dunkPhysics=1. Not changed: the gather (the ball is on the hold anchor there,
+  not held from the reach shoulder) and every other reach use.
+- Measured first (2v2 seed 1): the game's shoulder against the drawn one in the air, median 8.7 to 10 cm (95th 14 to 20 cm), mostly
+  sideways; in the gather 19 cm (the drawn body crouches, the game's shoulder stays at 0.82 x height).
+- Pass 1: switch off: `node tools/regression.js` "same as baseline"; `npm run check` exit 0.
+- Pass 2, `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5 --set dunkPhysics=1` (with M55), 2v2 / 5v5:
+  palm past the arm: 0 / 0. Slam frames with the feet down: 0 / 0 (M54: 1, 1). MET.
+  Ball off the palm over 5 cm in the slam: 469 / 279 frames (M54: 272, 317). NOT MET. In 34 dunks (2v2); median 7.6 cm, max 1.59 m. In the
+  frames read, the drawn palm stops about 14 cm short of the hand's target while the shoulder's shrug is at its limit (0.06 x height,
+  11.9 cm). So the drawn arm, from the game's shoulder, is shorter than the arm the game allows from that shoulder. Not resolved: the drawn
+  arm's length (bones plus the 0.06 x height shrug, skelBuild/sbSkel) and the game's reach (reachArm) were meant to be equal. Why they
+  are not, here, is not found. The slams are also longer since M55 (1688 against 1098 slam frames), which raises the count.
+  Shoulder off its chest place, max: 19.7 / 17.7 cm (M54: 16.5, 21.1; it is now drawn at the game's shoulder).
+- Pass 3, `node tools/dunk-check.js --sizes 2,5 --seeds 6-10 --set dunkPhysics=1`: made 77.1% / 87.2% (M55: 73.4%, 87.2%); open 94.6%
+  (37) / 100% (53); release down speed median, open 2.4 / 2.4 m/s, contested 2.6 / 2.7 (M54: 2.1).
+- Took about 45 minutes. Proposed follow-up: measure the drawn arm's reach against reachArm for the build in a slam frame (bones,
+  shrug, hand), to find where the 14 cm goes.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
