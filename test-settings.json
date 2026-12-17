@@ -12,6 +12,7 @@
     "airDunk": 1,
     "foulsOn": false,
     "botRimFirst": 1,
-    "clockOnMakes": 1
+    "clockOnMakes": 1,
+    "basketAtCrossing": 1
   }
 }
