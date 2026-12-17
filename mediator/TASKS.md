@@ -244,7 +244,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M36: Holding the ball 5 seconds without dribbling is a violation, wherever the defender is
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 10 minutes (one count, a setting, a seeded check; the calibration test, CJ 12:46)        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 10 minutes (one count, a setting, a seeded check; the calibration test, CJ 12:46)        For: the Agent project's second chat
 Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
 it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
 in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
@@ -273,7 +273,38 @@ choice), report that state: it is the next problem, not a reason to bend the cou
 Expected in CJ's game: at /test/, a player who holds the ball and only pivots loses it after 5 seconds, however far he pivots from the
 defender ("5 seconds" in the log and the callout, ball to the other team). In Watch 5v5 and full-court games, the long backcourt freezes
 end at 5 seconds instead of running until the shot clock.
-Results (Agent): -
+Results (Agent):
+- Commits: 71cfa3e on `Animation` (merged with Animation e02763a as 3d771b7; the merge brought docs and tools only, no `src/` or
+  `sim/`), pushed, /test/ redeployed. On main: PR #373 (228b9b5), the `.github/workflows/pages.yml` line that sets `holdCount` to
+  `'held'` in /test/. Files: `src/rules.js` (the 'held' count beside the closely guarded one; `rules.holdWho`), `src/tuning.js`
+  (`holdCount: 'close'`), `src/panel.js` (Rules folder, "5-second count", two choices), `tools/baseline.txt` (settings line only: the
+  one new key `{"holdCount":"close"}`, no value changed, checked by parsing both lines), `docs/rules.md`. Evidence on main:
+  `mediator/evidence/2026-12-17-m36-hold-check.js`, `-pivot-away.js` (the two scripts), `-hold-runs.json` (all 60 runs).
+- How it counts ('held'): the handler holding (`ctl.state 'held'`) or the teammate holding (`'mate'`); the count is kept per holder
+  (holder and team), set to 0 when the ball is not held (dribble, pass, shot, loose) or a different holder has it; while in the air
+  or winding up (`ctl.pending`) it waits. Free throws are untouched (`stepRules` returns to `stepFreeThrows` before the count). The
+  bots' own clock reading (`src/bot.js` 398, `P.closeGuard - rules.closeT`) works unchanged with either count.
+- Line 1 ('close'): `node tools/regression.js` "Browser: same as baseline", "Headless sim: same as baseline" (after the settings-line
+  update only); `npm run check` exit 0; bug roots current.
+- Line 2 (`node mediator/evidence/2026-12-17-m36-hold-check.js SIZE SEED held|close`: full-court Watch bots in the game's own context,
+  `__demo.play` one step at a time, 10-minute clock, 2400 s cap; longest unbroken hold by one holder, from `ctl.state`, not from the
+  count). 'held': 2v2 seeds 1-10 finished 10/10, longest holds 3.575 to 3.625 s; 5v5 seeds 1-10 finished 10/10, 3.542 to 3.642 s;
+  5-second calls 0 in both (the bots act before the count runs out: they read it). Second run of all 20: 20/20 identical files.
+  For comparison 'close' (today): 2v2 9/10 finished (seed 10 not over at the cap, clock 342 s), longest holds 21.96 to 22.16 s in every
+  game; 5v5 10/10, 21.78 to 22.13 s; 0 calls. So with 'held' no hold passes 5 s plus a step; the call lines (hold time and distance)
+  are shown under line 4, because no game reached a call. (Not by `sim/cli.js --rules full`: its 2v2 has the away side off; Watch bots
+  is the game's own loop, as M33's `playFive`.)
+- Line 3: 2v2 full court seed 10 with 'held': final horn, 600 s of clock in 723.7 s of sim time, 38 to 43.
+- Line 4 (`node mediator/evidence/2026-12-17-m36-pivot-away.js held|close`: half court 1v1, the defender put 1.5 m away when the hold
+  starts and then standing, the holder only pivoting with a light stick away): 'held': "0.02s RULES Holding the ball: 5 s count
+  starts, the defender 1.50 m away" ... "5.01s RULES You: 5 seconds violation (held the ball 5.000 s without dribbling, passing or
+  shooting, the defender 1.96 m away). Ball to defender."; the distance went 1.50, 1.80, 1.95 m in the first second and stayed 1.93
+  to 1.96. 'close': "Closely guarded ... count starts" at 1.50 m, the count back to 0 from 0.5 s on, no call in 14 s.
+- Stop condition: not met; no holder in these 40 'held' games held longer than 3.64 s, so none was stuck.
+- Not done or not checked: the browser by eye (the scoreboard's "held" count reads the same `rules.closeT`); online (the count runs on the
+  host, like every rule). A 5-second call never happened in a bot game, only in the scripted hold.
+- Expected in CJ's game (for the Mediator to confirm): at /test/, holding the ball and only pivoting loses it at 5 s however far from the
+  defender; full-court Watch games no longer sit for 22 s on a held ball.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
