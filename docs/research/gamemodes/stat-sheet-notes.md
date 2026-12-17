@@ -95,3 +95,17 @@ notice if any trends stand out, then we can use that to guide the stats." Agreed
 find a trend on one batch and confirm it on a fresh one (with 7 traits, 3 motives and dozens of outcomes, some trends
 will appear by chance); compare career shapes with real ones (ageing curves, career length); and keep personality's
 effects about as large as the research finds (correlations of about .15 to .2 with performance), not larger.
+
+CJ: "yeah i think we flood it with traits and motives. there's a million personality types, we can at least give it a
+pool to play with. or run specific tests where the players change but the personality stays the same, see how that turns
+out. so much potential for research"
+
+- **A wide pool of traits and motives** for the career sims (it matches his earlier "room for 20 personalities, so dont
+  lock in any specific amounts", growth.md). The more traits, the more chance trends: the confirm-on-a-fresh-batch rule
+  above matters more, not less.
+- **Two controlled designs, the mirror of each other:**
+  - *Same personality, different players:* one personality copied onto many bodies and skill sets. What follows the
+    personality everywhere is the personality's effect.
+  - *Same player, different personalities* (John A and John B turned round): one player copied with many personalities,
+    same team and league. The spread in his careers is what personality can do to one player.
+  - Run together, they separate what a personality does from what the player was going to do anyway.
