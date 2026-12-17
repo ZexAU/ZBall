@@ -179,7 +179,7 @@ agrees with the box score, checked every run (M29, M42); one /test/ settings lis
 1. M41 Done (18:40): the clock runs after makes; it closed about 15% of the pace gap, not the 1.4x expected (the clock already ran 80%).
    M48 Done (19:05): the rim protector holds through the gather; dunks not fewer (only the on-ball hand counts in the dunk roll).
    M49 Done (21:05): confirmed: the dunk is rolled at the top from the take-off plan; the slam bends the arm and carries the ball to the rim;
-   a dunker stopped in the air by a body still dunks. Next: CJ picks the fix (asked 21:05).
+   a dunker stopped in the air by a body still dunks. CJ chose 21:03: no make roll, the rim decides (M50); then defender contact on airborne bodies; a hand wobble only if makes run high.
 2. Then measure again (`pace-check`, `dunk-check` on fresh seeds) and pick the biggest remaining gap against the NBA: candidates are
    possessions still far too quick, blocks by contact (T24 design, `docs/dunk-design.md` 4; the help bot never jumps), 5v5 open jump
    shots made 12% (untraced), the loose-ball stall (M35's kind), the 5v5 placeholders' open off-ball actions (CJ 11:52).
@@ -256,6 +256,43 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
+
+## M50: A dunk goes in only if the real hand gets the ball there: no make roll, the rim decides
+Status: Open        Issue: #295 (T37)        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the switch in the finish, the ball on the hand, the release, the checks)        For: whichever Agent chat is free
+Why: CJ, 17 Dec 21:01: "at no point in the calculation does it say 'this is going in'. we only propose using the calculations the result,
+and if the ball makes it to the rim, it applies." 21:03: "you can miss a wide open green if something stops it ... something shifted the
+hand to the side". Decision recorded (docs/DECISIONS.md, 17 Dec 21:03). M49 (archive): the dunk is rolled at the top from the take-off plan
+(`decideFinish`, finishing.js 341-351); the slam carries the ball up to 1.9 m to the rim and the shoulder shrugs up to 43 cm to follow; a
+dunker stopped in the air still dunks.
+Spec: behind the switch, a dunk has no make roll and no placed release point. From the catch in the gather to the release the ball stays on
+the drawn palm of the dunking hand, and the hand stays on an arm of its own length (the shoulder on its place on the chest); the hand
+follows the dunk move toward the rim as far as the real body and arm reach, wherever contact or a stopped body has put them. The ball leaves
+the hand where the hand is, with the hand's own velocity (the slam's downward push included), and the game's ball, rim, board and net
+physics decide whether it goes in; the basket counts as any ball through the hoop counts. A block stays as today (contact with the ball).
+Nothing new adds a chance: no wobble yet (task 3, only if makes come out too high). Layups, jump shots and everything with the switch off
+as today. The bot's dunk choice and the R2 body test unchanged.
+Switch: `dunkPhysics` (0 on main = today; 1 in `test-settings.json`); with 0 the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. With it on, no dunk code path chooses made or missed: the diff shows where the roll and the placed release are skipped (file and line).
+3. `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5` on and off: palm past the arm over 1 cm 0 frames from the gather's end to the
+   release (off: 105 and 51); the drawn shoulder off its chest place (max and 95th, off: 43.1 and 11.9 cm); ball off the palm over 5 cm while
+   held after the gather's first 0.1 s 0 frames (off: 843 and 558). Two runs identical.
+4. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` on and off: dunks, made rate against the NBA's 87.3 to 88.8%
+   (`data/reference/nba-dunks.json`, a check, not a target to tune to), made rate in group (a) (open), and every miss by cause from the
+   log: short of the rim, off the rim, contact on the way up, blocked. Two runs identical.
+5. M49's worst (b) cases (2v2 seed 3 at 67.62; 5v5 seed 5 at 238.52; dunkers stopped at take-off): what happens now, with a contact sheet.
+6. Files: `src/finishing.js`, `src/handling.js` if the hand needs it, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line),
+   `test-settings.json`, `docs/dunk-design.md`, `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic; the seed sets 1 to 5 and 6 to 10 give the spread for the made rate. Working: lines 3 at 0 and open
+(group (a)) dunks still go in nearly always. Stop condition: if open dunks (group (a)) go in less than 70% of the time, stop and report what
+the ball and rim do (release height, speed and angle, where it hits) rather than tune the rim or steer the ball.
+Expected in CJ's game: at /test/, a dunk looks the same when nobody touches you; the arm no longer stretches off the body. If you are pushed
+or stopped in the air the dunk can come up short or rattle off the rim. Defenders do not yet push airborne dunkers properly (a later task).
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
 Status: Open (paused by CJ, 17 Dec 11:43: "Then we pause and break it down into smaller steps"; after M31 and M32)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: the Agent project's main chat
