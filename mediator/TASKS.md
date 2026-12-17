@@ -275,7 +275,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M62: The overnight hunt also counts teleports; find the 13.8 m one in 5v5 after a make (tools and a report only)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a placement column in the stall finder's per-game line, the summary, the 5v5 case)        For: Duet (no change in `src/`)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a placement column in the stall finder's per-game line, the summary, the 5v5 case)        For: Duet (no change in `src/`)
 Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 01:32 (tonight's overnight run). M55 (archive):
 with dunkPhysics and liveAfterMake on (both default since M56), `restart-check` saw a body placed 13.78 m in one step in 5v5 after a make;
 the overnight hunt (M60: `tools/stall-find.js --jsonl`, `tools/stall-hunt-sum.js`) counts stalls and errors, not placements.
