@@ -42,6 +42,8 @@ comparison table goes at the top.
 rules at once); loop gain and amplification ratio; twin runs to test for chaos (Duet); an input and output ledger
 (Duet); a mark on every sheet number saying measured, setting or derived (Duet).
 
+**Decided by CJ on the yardstick question:** CJ (17 Dec 2026, after the three blind reviews): "i believe using the NBA as our baseline and sounding board is the right decision, then we may concious changes that favour fun and build creativity". The NBA is the baseline for every system; changes for fun and build creativity are deliberate departures, written down as such.
+
 **New points only one reviewer raised:**
 - Duet: the simulator borrows the real game's base rates and its prices may then tune the real game: a loop across
   engines. Anchor both to an external reference and never tune one only from the other.
