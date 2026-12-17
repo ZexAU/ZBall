@@ -357,6 +357,11 @@ Results (Agent, 17 Dec 2026):
   real players is an estimate (stated as one above). Timing on this 2-core cloud machine; CJ's PC will differ in scale. `sim/` and the
   online files were read, not run, for 5v5. The browser's per-frame drawing cost for ten is not measured.
 - What CJ should expect: nothing changes in the game; the list of steps to 5v5 and what each costs (doc section "5v5").
+- Added after Ready for review (CJ, 17 Dec 11:52, in chat, recorded in `docs/DECISIONS.md` Part B): "open up the rules to allow them to do
+  anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the
+  outcomes". So the off-ball players should get an open set of actions, not scripted movements; task 1's spacing rule is only a
+  starting policy so a game can finish. Also out of date in the task list above: "menus wait for CJ" (CJ, 17 Dec 11:46: the menu spec
+  is not a gate while developing; every step watchable at /test/). Note added to the doc section "5v5".
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
