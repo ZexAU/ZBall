@@ -391,7 +391,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M42: The saved shot record agrees with the box score, checked every run
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (stats record; main merged)        Size: 15 minutes (two columns, one ended shot, the check in `npm run check`)        For: whichever Agent chat is free
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (stats record; main merged)        Size: 15 minutes (two columns, one ended shot, the check in `npm run check`)        For: whichever Agent chat is free
 Why: CJ, 17 Dec 11:35: "ensure the overnight run tonight is faithful to the current live state of our game"; "i really wnat the data to
 matter". M29 (archive): the box score is right; the saved shot record keeps fouled misses (470 in 24 games; `fouled` is not a saved column,
 `src/stats.js` 28) and never ends shots dropped in the air by `rulesPlaceYou` (`src/rules.js` 230; 303), and 5 no-basket makes differ.
