@@ -111,6 +111,17 @@ leaves the stance, stands up and runs at its own top speed for the paint between
 with the ball the score is 0 and it guards again, in its stance once near its guard spot. Full court, live ball only. `botRunBack` is a
 slider (Defender folder; 0 = never) for later training. Logged under DEFEND ("runs back", "back to guarding").
 
+## Protecting the rim in transition (M47, `botRimFirst`, needs `ownSpeed`)
+
+In a transition possession (it started with the ball more than 14 m from the rim it attacks, `transitionNow`, `src/help.js`) a defender
+bot scores **protect the rim** beside **stop the ball** (the on-ball defender's guard, worth 1), **guard my man** (the help defender's
+spot, worth 1) and **run back** (M43); the highest wins (`rimFirstScore`). It is `botRimW` (6) x (1 - the ball's distance to the rim /
+28 m) x (0.5 + 0.5 x the ball's closing speed / 7 m/s) / (1 + teammates already between the ball and the rim, within 2 m of its line) x
+(1 + `botRimBody` x (this body's reach plus vertical - the attacker's), 0.2 to 2) x `botRimOnly` (0.5) when this defender is the nearest
+to the ball and no teammate is within 3 m of it. Protecting, it runs upright to the rim's front on the ball's line (`botRimDepth` 1.5 m
+out) and squares up facing the ball. Every weight is a slider (Defender folder). Logged under DEFEND ("protects the rim (score ...)",
+"leaves the rim"). People's defence and half-court defence are untouched.
+
 ## In code
 
 - `src/intercept.js`: `icPath` (the ball's future), `icIntercept(actor, path)` (the earliest meeting; reusable by any AI decision), `icChase` (the chase decision), `icBodies`.

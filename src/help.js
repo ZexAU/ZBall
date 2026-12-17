@@ -49,6 +49,49 @@ function runBackSpot(team) {
   const H = ownRim(team), b = ballBody.translation(), dx = b.x - H.x, dz = b.z - H.z, d = Math.hypot(dx, dz) || 1, r = Math.min(d, 2.5);
   return { x: H.x + dx / d * r, z: H.z + dz / d * r };
 }
+/* ---------------- M47 (P.botRimFirst): in transition, protect the rim ---------------- */
+// TRANSITION: a possession that started with the ball more than 14 m from the rim it attacks (read at the first step of the possession).
+const RIM_TR = { n: -1, far: false };
+function transitionNow() {
+  if (!rules.on || rules.mode !== 'full' || rules.phase !== 'live') return false;
+  const n = rules.box.home.poss + rules.box.away.poss;
+  if (n !== RIM_TR.n) { const H = attacks(roles.pl), b = ballBody.translation(); RIM_TR.n = n; RIM_TR.far = Math.hypot(b.x - H.x, b.z - H.z) > 14; }
+  return RIM_TR.far;
+}
+// What a body can do at the rim: standing reach plus vertical (m). The defender's from their build (the bound one's from P).
+function rimReachOf(p) {
+  if (p === CTX.dfn) return defReach() + P.defVertical;
+  const s = bodySize(p), d = p.kit && p.kit.def, v = d && d.defVertical || P.defVertical;
+  return 0.5 * s.h + 0.79 * s.ws + v;
+}
+const attRimReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan + P.jumpSpeed * P.jumpSpeed / (2 * P.gravity);
+// PROTECT THE RIM, scored beside "stop the ball" (the on-ball defender's guard) and "guard my man" (the help defender's spot), each worth 1,
+// and beside running back (M43). Transition only. Worth more the nearer the ball is to the rim (botRimW x (1 - distance / 28)) and the faster
+// it comes (0.5 + 0.5 x closing speed / 7 m/s), the fewer of this defender's teammates are already between the ball and the rim
+// (/ (1 + n)), and the more this body can do at the rim against the attacker (x (1 + botRimBody x (reach + vertical difference, m)), 0.2
+// to 2); x botRimOnly when this defender is the only one who can slow the ball (nearest to it, no teammate within 3 m of it).
+function rimFirstScore(p, x, z) {
+  if (!(P.botRimFirst > 0) || !ownSpeedOn() || !transitionNow() || !p || p.team === roles.pl) return 0;
+  const H = ownRim(p.team), b = ballBody.translation(), rx = H.x - b.x, rz = H.z - b.z, bRim = Math.hypot(rx, rz) || 1;
+  const hv = ctl.state === 'held' || ctl.state === 'dribble' ? { x: pl.vx, z: pl.vz } : ballBody.linvel();
+  const closing = Math.max(0, (hv.x * rx + hv.z * rz) / bRim);
+  const mates = players.filter(q => q !== p && playerOn(q) && q.team === p.team);
+  const posOf = q => q === CTX.dfn ? defBody.translation() : q.h ? { x: q.h.x, z: q.h.z } : q.body.translation();
+  let between = 0, otherNear = false;
+  for (const q of mates) {
+    const t = posOf(q), qRim = Math.hypot(t.x - H.x, t.z - H.z), lat = Math.abs((t.x - b.x) * rz - (t.z - b.z) * rx) / bRim;
+    if (qRim < bRim && lat < 2) between++;
+    if (Math.hypot(t.x - b.x, t.z - b.z) < 3) otherNear = true;
+  }
+  const meBall = Math.hypot(x - b.x, z - b.z), nearest = mates.every(q => { const t = posOf(q); return Math.hypot(t.x - b.x, t.z - b.z) >= meBall; });
+  const body = Math.max(0.2, Math.min(2, 1 + P.botRimBody * (rimReachOf(p) - attRimReach())));
+  return P.botRimFirst * P.botRimW * Math.max(0, 1 - bRim / 28) * (0.5 + 0.5 * Math.min(1, closing / 7)) / (1 + between) * body * (nearest && !otherNear ? P.botRimOnly : 1);
+}
+// Where protecting the rim stands: in front of the rim on the ball's line (botRimDepth out), facing the ball.
+function rimSpot(team) {
+  const H = ownRim(team), b = ballBody.translation(), dx = b.x - H.x, dz = b.z - H.z, d = Math.hypot(dx, dz) || 1, r = Math.min(d, P.botRimDepth);
+  return { x: H.x + dx / d * r, z: H.z + dz / d * r };
+}
 // A bot body off the ball (help defender, 5v5 placeholder) moving to g at its own speed (P.ownSpeed): squared up to the ball it slides
 // and backpedals at its stance shares of its top speed (crouched); left more than defOpenDist from g in a direction its hips don't face,
 // it opens up and runs upright at its top speed (as the on-ball defender does, src/defender.js), and squares up again within
@@ -125,11 +168,13 @@ function stepHelp(dt) {
     return;
   }
   if (ownSpeedOn()) {   // M43: own speed, stance or upright, and the run-back option (helpSpot is the guard option)
-    const back = runBackScore(p.team, h.x, h.z) > 1;
+    const rb = runBackScore(p.team, h.x, h.z), rim = rimFirstScore(p, h.x, h.z), protect = rim > 1 && rim >= rb;   // M47: guard my man (1), run back, protect the rim
+    const back = !protect && rb > 1;
     if (back !== !!h.runBack) { h.runBack = back; log('DEFEND', p.name + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
-    const g = back ? runBackSpot(p.team) : helpSpot(p, man);
-    if (!back && !!g.helping !== !!h.helping) { h.helping = !!g.helping; if (h.helping) log('DEFEND', p.name + ' helps: steps into the lane, leaving their player'); }
-    ownBodyStep(p, g, dt, back);
+    if (protect !== !!h.rimFirst) { h.rimFirst = protect; log('DEFEND', p.name + (protect ? ' protects the rim (score ' + rim.toFixed(2) + ' over guarding 1)' : ' leaves the rim: back to guarding')); }
+    const g = protect ? rimSpot(p.team) : back ? runBackSpot(p.team) : helpSpot(p, man);
+    if (!back && !protect && !!g.helping !== !!h.helping) { h.helping = !!g.helping; if (h.helping) log('DEFEND', p.name + ' helps: steps into the lane, leaving their player'); }
+    ownBodyStep(p, g, dt, back || (protect && Math.hypot(g.x - h.x, g.z - h.z) > P.defOpenDist));   // protecting: run there upright, then the stance facing the ball
     helpMove(p, dt);
     return;
   }

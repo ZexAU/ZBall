@@ -320,6 +320,11 @@ add(fDef, 'defGuard', 0.65, 4, 0.05, 'Guard distance (m)', 'How far in front of 
 add(fDef, 'ownSpeed', 0, 1, 1, 'Own speeds (0/1)', 'M43: 1 = every player moves at their own build\'s speed: upright their sprint, in the stance the slide and backpedal shares of it, with the ball the dribble share; defender bots may stand up and run back. 0 = the fixed caps (Top speed below).');
 add(fDef, 'ownDribbleShare', 0.5, 1, 0.01, 'Speed with the ball (own speeds)', 'With Own speeds on: top speed with the ball as a share of without (sourced: 0.88).');
 add(fDef, 'botRunBack', 0, 4, 0.05, 'Bots: run back weight', 'With Own speeds on: how much a defender bot values running back to the paint when the ball is ahead of it (guarding is worth 1). 0 = never.');
+add(fDef, 'botRimFirst', 0, 1, 1, 'Bots: protect the rim (0/1)', 'M47, with Own speeds: in transition a defender bot may choose to get to the rim first.');
+add(fDef, 'botRimW', 0, 8, 0.1, 'Bots: rim weight', 'How much protecting the rim is worth (stopping the ball and guarding your man are worth 1).');
+add(fDef, 'botRimBody', 0, 4, 0.05, 'Bots: rim body weight', 'Per metre of reach plus vertical over the attacker\'s: more worth protecting the rim.');
+add(fDef, 'botRimOnly', 0, 1, 0.05, 'Bots: only stopper', 'Multiplier when this defender is the only one who can slow the ball.');
+add(fDef, 'botRimDepth', 0.5, 4, 0.1, 'Bots: rim depth (m)', 'How far in front of the rim, on the ball\'s line, protecting the rim stands.');
 add(fDef, 'defSpeed', 0, 10, 0.1, 'Top speed (m/s)', 'Defender top speed. Yours is ' + DEFAULTS.jogSpeed + ' jogging and ' + DEFAULTS.sprintSpeed + ' sprinting by default.');
 add(fDef, 'defAccel', 1, 150, 1, 'Acceleration', 'How fast the defender speeds up and stops (m/s²).');
 add(fDef, 'defSag', 0, 2.5, 0.05, 'Cushion against drives (m)', 'Extra room the defender gives for each 4 m/s you drive at the basket, so a sprint drive does not go straight past. 0 = stands on the guard spot.');

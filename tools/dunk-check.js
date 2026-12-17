@@ -59,6 +59,19 @@ const GAME = size => `(() => {
   // or running upright) and heading (toward their own rim, away, across, still), sampled every 3 steps; then whether a defender reached
   // the paint before or with the ball (until the ball gets there, the possession ends, or 10 s).
   const trans = []; let tr = null, nPoss = STATS.poss.length;
+  // M47: once a defender is in the paint before the ball (the rim protected), what the ball handler does first: a shot (pull-up: a jumper
+  // or set shot; at the rim: a dunk or layup), a pass (the ball handler changes), or the possession ends; and whether he slowed (speed 1 s
+  // later under 60% of the speed then).
+  const prots = []; let prot = null;
+  const protStep = () => {
+    if (!prot) return;
+    if (prot.v1 === null && simTime - prot.t >= 1) prot.v1 = Math.hypot(pl.vx, pl.vz);
+    if (prot.first) { if (prot.v1 !== null) { prots.push(prot); prot = null; } return; }
+    if (STATS.shots.length > prot.nShots) { const k = STATS.shots[STATS.shots.length - 1].kind; prot.first = k === 'dunk' || k === 'layup' ? 'went at the rim (' + k + ')' : 'pull-up (' + k + ')'; }
+    else if (roles.pl !== prot.team || STATS.poss.length !== prot.nPoss) prot.first = 'possession over first';
+    else if (CTX.att && CTX.att.id !== prot.att) prot.first = 'pass';
+    if (prot.first && prot.v1 === null && roles.pl !== prot.team) { prot.v1 = -1; }
+  };
   const inPaint = (x, z, H) => Math.abs(x - H.x) < 4.2 && Math.abs(z - H.z) < 2.45;
   const modeOf = p => p === CTX.dfn ? (def.stance === 'open' ? 'run' : 'stance') : (p.h && p.h.crouch > 0 ? 'stance' : 'run');
   const posOf = p => { if (p === CTX.dfn) { const t = defBody.translation(); return { x: t.x, z: t.z, vx: def.vx, vz: def.vz }; } return { x: p.h.x, z: p.h.z, vx: p.h.vx, vz: p.h.vz }; };
@@ -73,11 +86,12 @@ const GAME = size => `(() => {
     if (dt <= 3) for (const p of defs) { const q = posOf(p), m = modeOf(p), v = Math.hypot(q.vx, q.vz), rx = H.x - q.x, rz = H.z - q.z, rl = Math.hypot(rx, rz) || 1, c = v > 0.5 ? (q.vx * rx + q.vz * rz) / (v * rl) : null;
       const hd = c === null ? 'still' : c > 0.5 ? 'toward rim' : c < -0.5 ? 'away' : 'across';
       tr.modes[m] = (tr.modes[m] || 0) + 1; tr.heads[hd] = (tr.heads[hd] || 0) + 1; }
-    if (tr.tDef === null && defs.some(p => { const q = posOf(p); return inPaint(q.x, q.z, H); })) tr.tDef = dt;
+    if (tr.tDef === null && defs.some(p => { const q = posOf(p); return inPaint(q.x, q.z, H); })) { tr.tDef = dt;
+      if (tr.tBall === null && !prot) prot = { t: simTime, team: tr.team, att: CTX.att ? CTX.att.id : '', nShots: STATS.shots.length, nPoss: STATS.poss.length, v0: Math.hypot(pl.vx, pl.vz), v1: null, first: null }; }
     if (tr.tBall === null && inPaint(b.x, b.z, H)) { tr.tBall = dt; trans.push(tr); tr = null; }
   };
   while (rules.phase !== 'over' && simTime < 2400) {
-    D.play(3, pad); sampleTrans();
+    D.play(3, pad); sampleTrans(); protStep();
     if (cur) {
       // did a defender jump or reach while the dunk was on (gather to the roll, and the slam)
       if (!def.grounded || def.jumpAt >= 0) cur.tried[CTX.dfn.id] = cur.tried[CTX.dfn.id] || { jump: r3(simTime) };
@@ -92,7 +106,8 @@ const GAME = size => `(() => {
     }
   }
   if (tr) trans.push(tr);
-  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans });
+  if (prot) prots.push(prot);
+  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans, prots });
 })()`;
 
 const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.reach), tried = Object.keys(d.tried).length > 0;
@@ -152,7 +167,11 @@ const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.
       const reached = T.filter(t => t.tBall !== null), first = reached.filter(t => t.tDef !== null && t.tDef <= t.tBall + 1e-6);
       L.push('', 'Transition plays (a possession starting over 14 m from its rim): ' + T.length + ', dunks per game ' + (D.length / games.filter(g => g.size === size).length).toFixed(1) + '.',
         'Defenders in the first 3 s (samples): mode ' + sum('modes') + '; heading ' + sum('heads') + '.',
-        'The ball reached the paint in ' + reached.length + '; a defender was in the paint before or with it in ' + first.length + ' (' + (100 * first.length / (reached.length || 1)).toFixed(1) + '%).'); }
+        'The ball reached the paint in ' + reached.length + '; a defender was in the paint before or with it in ' + first.length + ' (' + (100 * first.length / (reached.length || 1)).toFixed(1) + '%).');
+      const PR = games.filter(g => g.size === size).flatMap(g => g.prots || []);
+      if (PR.length) { const by = {}; for (const q of PR) by[q.first || 'nothing yet'] = (by[q.first || 'nothing yet'] || 0) + 1;
+        const slowed = PR.filter(q => q.v1 !== null && q.v1 >= 0 && q.v0 > 1 && q.v1 < 0.6 * q.v0).length;
+        L.push('Rim protected first (a defender in the paint before the ball): ' + PR.length + '. The ball handler\'s first action: ' + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + n + ' (' + (100 * n / PR.length).toFixed(1) + '%)').join(', ') + '; slowed to under 60% within 1 s: ' + slowed + ' (' + (100 * slowed / PR.length).toFixed(1) + '%).'); } }
   }
   const text = L.join('\n');
   console.log(text);

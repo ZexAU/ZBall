@@ -634,10 +634,14 @@ class Bot {
     }
     // M43 (ownSpeed): RUN BACK, scored beside guarding (src/help.js runBackScore): the ball ahead of it on the way to its rim, it stands
     // up and runs for the paint (no stance, so its hips open and it runs at its own top speed); level with the ball it guards again
-    const dteam = CTX.dfn ? CTX.dfn.team : 'away', back = !seal && !chasing && runBackScore(dteam, t.x, t.z) > 1;
+    const dteam = CTX.dfn ? CTX.dfn.team : 'away', rb = !seal && !chasing ? runBackScore(dteam, t.x, t.z) : 0;
+    // M47 (botRimFirst): PROTECT THE RIM, scored beside stopping the ball (1) and running back (src/help.js rimFirstScore)
+    const rim = !seal && !chasing ? rimFirstScore(CTX.dfn, t.x, t.z) : 0, protect = rim > 1 && rim >= rb, back = !protect && rb > 1;
     if (back !== !!this.runBack) { this.runBack = back; log('DEFEND', (CTX.dfn ? CTX.dfn.name : 'Defender') + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
+    if (protect !== !!this.rimFirst) { this.rimFirst = protect; log('DEFEND', (CTX.dfn ? CTX.dfn.name : 'Defender') + (protect ? ' protects the rim (score ' + rim.toFixed(2) + ' over stopping the ball 1)' : ' leaves the rim: back to the ball')); }
     if (back) g = runBackSpot(dteam);
-    const gb = seal || chasing || back ? null : this.reachIn(t, p);   // a dribble out on its side: step in and take a swipe at it
+    if (protect) g = rimSpot(dteam);
+    const gb = seal || chasing || back || protect ? null : this.reachIn(t, p);   // a dribble out on its side: step in and take a swipe at it
     if (gb) g = gb;
     if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
     const dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
@@ -650,7 +654,7 @@ class Bot {
       const l = Math.hypot(mx, mz) || 1, s = sealLimit(t, box ? box.who : 'you', mx / l * k * defTop(), mz / l * k * defTop());
       mx = s.vx; mz = s.vz; k = Math.min(1, Math.hypot(mx, mz) / defTop());
     }
-    const l2 = this.l2Stance && !back;   // running back: out of the stance
+    const l2 = this.l2Stance && !back && !protect;   // running back or to the rim: out of the stance
     if (l2) { const w = defStanceInput(mx, mz); mx = w.x; mz = w.z; }   // the stick that moves it that way in the stance frame
     const out = { ...BOT_NEUTRAL, ...(d > 0.05 && k > 0.02 ? botStick(mx, mz, k) : {}), protect: l2 };
     // a shot: jump once the reaction time has passed, if it started within block range

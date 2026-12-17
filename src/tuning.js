@@ -402,7 +402,12 @@ const DEFAULTS = {
   defSag: 0.8,          // m of extra cushion for each 4 m/s the handler drives at the basket (so a sprint drive doesn't go straight by)
   ownSpeed: 0,          // M43: 1 = every body at its own build's speed (upright: its sprint; in the stance: the slide and backpedal shares of it; with the ball: ownDribbleShare) and defender bots may run back; 0 = the fixed caps below (defSpeed, help 0.92 of it)
   ownDribbleShare: 0.88,// M43: top speed with the ball as a share of without (Conte et al. 2020, 20-m linear sprint vs dominant-hand dribble: 3.99 / 4.54 s; data/reference/movement-speeds.json)
-  botRunBack: 1,        // M43: weight of a defender bot's run-back option against guarding (worth 1); 0 = never runs back
+  botRunBack: 1,
+  botRimFirst: 0,       // M47: 1 = in transition a defender bot may choose to protect the rim (scored beside stopping the ball and guarding its man); 0 = never (needs ownSpeed)
+  botRimW: 6,           // M47: weight of protecting the rim with the ball at the rim, at full speed, nobody between, an even body
+  botRimBody: 1,        // M47: per metre of reach plus vertical over the attacker's, more (or less) worth protecting the rim
+  botRimOnly: 0.5,      // M47: x this when this defender is the only one who can slow the ball
+  botRimDepth: 1.5,     // M47: m in front of the rim on the ball's line where protecting the rim stands        // M43: weight of a defender bot's run-back option against guarding (worth 1); 0 = never runs back
   defSpeed: 5.5,        // m/s defender top speed
   defSide: 0.65,        // share of defender top speed sliding sideways while square to the ball handler
   defBack: 0.7,         // share of defender top speed backpedalling while square
