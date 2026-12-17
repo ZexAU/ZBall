@@ -352,7 +352,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M75: Tonight's summary checks itself and warns of an exploit: box score against shot record, play variety, NBA mix and pace
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (per-game numbers in the hunt's line, the summary's "Is it real?" section, a short run)        For: the main chat, after M73 (same files); in before CJ starts the run if it can be
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (per-game numbers in the hunt's line, the summary's "Is it real?" section, a short run)        For: the main chat, after M73 (same files); in before CJ starts the run if it can be
 Why: CJ, 18 Dec 03:00, passing on the research room's read (`docs/research/gamemodes/paperleague/bridge-to-game.md` section 8): "Missing from
 the list: the measuring itself. The box score misses 14% of attempts against the shot record (measured 17 Dec) ... Until the box score and
 the shot record reconcile to zero (an automatic check in every run), every rate the hunt reports is biased"; and the exploit signs for
@@ -377,7 +377,49 @@ Reading rule: (a) and (f) are exact. Stop condition: if the shot record cannot b
 "not measurable yet".
 Expected in CJ's game: nothing changes. The morning summary says first whether its own numbers can be trusted, then whether one play is
 dominating.
-Results (Agent): -
+Results (Agent): Commit 980934d (main), tools and docs only, nothing in `src/`: `tools/stall-find.js` (each game's line gains `audit`: box
+attempts, shot-record attempts by kind, the box-counted stats rows by kind, plays in use by team, shot mix, pace, possession lengths, each
+seat's attempts and turnovers), `tools/stall-hunt.js` (seed 1 of each size played twice first, in two processes, into `repeat-a.jsonl` and
+`repeat-b.jsonl`; `--no-repeat` skips them), `tools/stall-hunt-sum.js` ("Is it real?" section, first after the Builds line, before Games and
+Choices), `docs/launcher.md` ("Is it real? (M75)").
+The shot record is read from the log alone: every `SHOT Shot from X m` line (written by `startShotTrack` when a shot leaves the hand), less
+one per `RULES Free throw n of m for` line; its kind from a `FINISH Dunk let go`/`Dunk release` (dunk) or `Layup chance` (layup) line
+within 0.02 s, else a jump shot. No `src/` change was needed.
+- Pass 1: `npm run check` exit 0, once.
+- Pass 2: short hunt `node tools/stall-hunt.js --procs 2 --sizes 2,5 --from 1 --to 2 --builds average` (4 games plus the 2 repeats). The section,
+  raw:
+    ## Is it real? (4 games)
+    Attempts: box 332, shot record (every shot the log saw leave the hand, free throws out) 332, difference 0, the rates below can be trusted on this count
+      by kind, shot record against the box-counted stats rows: jump shot 161 / 161, dunk 155 / 155, layup 16 / 16
+    Identical runs (seed 1 of each size, twice): 2 pairs, no difference (score 2v2 49-34, 5v5 42-51)
+    
+    ### 2v2
+    - Plays in use (exp of the entropy of each team's first-choice mix): median 3.51, lowest 2.97, highest 3.69 (of 4 team-games)
+    - Shot mix of 165 attempts: at the rim (dunks, layups, or within 0.91 m) 51.5% (NBA 22.6%, 0-3 ft, bbr-nba-2025); dunks 44.2% (NBA 6.1%, bbr-nba-2025); threes 30.9%; other twos 17.6%
+    - Pace: 4.13 attempts per team per game minute (NBA 1.86: 7318 FGA a team-season / 82 / 48, bbr-nba-2025); 10.90 possessions and 9.45 points a game minute (both teams)
+    - Possession length (sim seconds): median of games 6.27 s, under 5 s 46.3%
+    - Usage: largest share of a team's attempts 64% (2v2 seed 2 home1); largest share of a team's turnovers 82% (2v2 seed 1 home1); an even split is 50% a seat
+    
+    ### 5v5
+    - Plays in use (exp of the entropy of each team's first-choice mix): median 3.46, lowest 2.86, highest 3.52 (of 4 team-games)
+    - Shot mix of 167 attempts: at the rim (dunks, layups, or within 0.91 m) 55.1% (NBA 22.6%, 0-3 ft, bbr-nba-2025); dunks 49.1% (NBA 6.1%, bbr-nba-2025); threes 29.3%; other twos 15.6%
+    - Pace: 4.17 attempts per team per game minute (NBA 1.86: 7318 FGA a team-season / 82 / 48, bbr-nba-2025); 11.05 possessions and 9.80 points a game minute (both teams)
+    - Possession length (sim seconds): median of games 5.12 s, under 5 s 48.0%
+    - Usage: largest share of a team's attempts 63% (5v5 seed 1 away1); largest share of a team's turnovers 76% (5v5 seed 1 away1); an even split is 20% a seat (the six placeholders never shoot, so 25% among the four bots)
+    No sourced NBA figure in the repo, so not compared: three share, mid-range share, possessions and points a minute, possession length, usage.
+  Hand check (a), 2v2 seed 1, average builds, whole log with `--log`: `grep` counts 81 `Shot from` lines, 0 free-throw lines, 35 `Dunk let go`,
+  4 `Layup chance`; the record: box fga 81, shot record jump shot 42, dunk 35, layup 4 (81), box-counted stats rows 42 / 35 / 4. Equal.
+  Seed-1 repeat: "2 pairs, no difference" (whole game lines compared, only the timestamp left out).
+- Pass 3: NBA figures used, each with its source id: rim share 22.6% (0-3 ft), dunk share 6.1% (`data/reference/nba-dunks.json`,
+  `bbr-nba-2025`); 1.86 attempts a team per game minute, derived from the same file's 7318 FGA a team-season / 82 / 48 (`bbr-nba-2025`).
+  Left out, no sourced figure in the repo: three share, mid-range share, possessions and points a minute, possession length, usage.
+- The research's "box misses 14% of attempts" does not show on main now: 0 difference in all 4 games (332 / 332). I did not find which run
+  the 14% came from; M42's record fix and fouls off (no free throws) may be why. With fouls on, the free-throw lines are taken out as above.
+- "At the rim" counts dunks and layups as well as shots within 0.91 m, because ZBall's shot distance is taken at the feet (a dunk's feet
+  are 1 to 2 m out); the NBA's 0-3 ft is the shot's distance. Possession length is in sim seconds between possession starts.
+- Must not change: no `src/` file; the other sections print as before.
+- What CJ should expect: nothing in the game. The summary opens by saying whether the counts agree and whether two runs of one seed
+  matched, then the signs against the NBA (tonight, dunks at about 44 to 49% of attempts against the NBA's 6.1%, and pace about twice the NBA's).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
