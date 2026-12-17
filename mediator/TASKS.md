@@ -300,7 +300,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M46: One list of the /test/ settings, read by the deploy and every measurement tool; fouls off in it
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (deploy and tools), merged into Animation        Size: 20 minutes (one file, the deploy reads it, the tools read it, a --fouls flag)        For: the Agent project's main chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main (deploy and tools), merged into Animation        Size: 20 minutes (one file, the deploy reads it, the tools read it, a --fouls flag)        For: the Agent project's main chat
 Why: CJ, 17 Dec 17:07 (A19): "yes please, turn them off, maybe turn them on for a sanity check, but when we're doing things that don't rely
 on them (overly aggressive defence skewing offensive stats) we can run with them off for now". CJ, 11:35: the runs must be "faithful to the
 current live state of our game, and automatically update as we do our game". Today the /test/ settings are `sed` lines in
@@ -320,13 +320,38 @@ Pass lines:
    Switches: where the /test/ settings live), `mediator/TASKS.md` (Results).
 Reading rule: exact. Stop condition: if a setting cannot be set from a list at deploy time (not a plain value), name it and leave its line.
 Expected in CJ's game: at /test/, fouls are off by default (as he plays); nothing else changes.
-Results (Agent): -
+Results (Agent):
+- Files and commits. Main, PR #405 (b75dbfa): `test-settings.json` (new, repo root: animGait planted, ownCapsule 1, touchControls auto,
+  holdCount held, fiveOn 1, keepAfterMake 1, botFinishAsk 1, ownSpeed 1, foulsOn false), `tools/test-settings.js` (new: `apply DIR` for the
+  deploy, `check` for `npm run check`, and `fromArgs`/`applyJs`/`print` for the tools), `.github/workflows/pages.yml` (the eight `sed`
+  lines replaced by `node "$GITHUB_WORKSPACE/tools/test-settings.js" apply .`), `package.json` (`check` runs the agreement check after
+  `ref.js`; `check:testsettings`), `docs/headless-sim.md` ("The /test/ settings in every run (M46)"), `CLAUDE.md` (Switches: /test/ only
+  through the list). Animation: merge commit before d197b00 (package.json kept both new check lines), then d197b00: `tools/stall-find.js`,
+  `tools/pace-check.js`, `tools/dunk-check.js`, `tools/bot-release.js`, `tools/keep-check.js` start from the list (`--build main`,
+  `--fouls on|off`, `--set` on top; `keep-check`'s `--keep`/`--hold` on top) and print it first. Stop condition: none hit; every setting is a
+  plain value on a default line (`animGait` in `src/anim.js`, the rest in `src/tuning.js`). `bot-release` runs through `runMatch`, whose
+  settings go into P only, so `animGait` (drawing only, in AP) is not set there; the others set it in the game through `applyJs`.
+- Pass 1: on Animation after the merge, `npm run check`: exit 0, with "Browser: same as baseline", "Headless sim: same as baseline",
+  "test-settings check passed: 9 of 9 settings applied and read back". On main the check reports the 7 keys main's source lacks and passes
+  (the deploy warns for a missing key, as the old sed lines did). Known bad: a `sed -i "s#ownSpeed: 0,#ownSpeed: 1,#"` line added to
+  pages.yml in a scratch edit: "test-settings check FAILED: pages.yml still sets ownSpeed with its own sed line", exit 1.
+- Pass 2: deploy run 49995114233 (dispatched on main, success); its log: "test-settings: set animGait, ownCapsule, touchControls, holdCount,
+  fiveOn, keepAfterMake, botFinishAsk, ownSpeed, foulsOn". The deployed /test/ src/tuning.js is for the Mediator to read (zexau.github.io is
+  blocked from this workspace).
+- Pass 3: every tool prints the list first, e.g. "Settings: /test/ list (test-settings.json): animGait=planted, ownCapsule=1, touchControls=auto,
+  holdCount=held, fiveOn=1, keepAfterMake=1, botFinishAsk=1, ownSpeed=1, foulsOn=false" (stall-find, keep-check, pace-check), "...foulsOn=true"
+  (bot-release --fouls on), "Settings: main's defaults" (dunk-check --build main). `node tools/pace-check.js --sizes 2 --seeds 1-2`:
+  free-throw attempts per FGA 0.000 (fouls off; 220 FGA, 16.00 points a minute); with `--fouls on`: 0.618 (157 FGA, 16.60 points a minute).
+  Seen: with fouls on, 2v2 seed 1 does not finish (2400 s cap: the free-throw stall M35 found, as in M43); fouls off, both finish.
+- What changes for the tools' numbers: they now run every /test/ switch (`ownSpeed`, `botFinishAsk` were not in their old copies) with
+  fouls off, so they are not comparable with M39 to M43's numbers without `--fouls on` (and even then `botFinishAsk` is now on).
+- Expected in CJ's game: at /test/, fouls are off by default; nothing else changes.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M47: In transition, the defenders' choice between stopping the ball and getting to the rim (a scored option, not a script)
-Status: Open (after M46)        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 30 minutes (one option in the defender bots' scoring, sliders, the dunk and pace checks)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 30 minutes (one option in the defender bots' scoring, sliders, the dunk and pace checks)        For: the Agent project's main chat
 Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it"; 15:18: "we've not taught them to sprint
 back on defence"; 11:52: open actions the sim can explore, not scripted movements. M43 (archive): defenders now run at their own speeds,
 but reach the paint before or with the ball in only 24 to 25% of transition plays; the on-ball defender picks up the handler at his guard
