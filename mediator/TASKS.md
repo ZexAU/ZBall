@@ -142,6 +142,36 @@ Claude Doc https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, to be committed by
 into stillness against a stop into a re-launch, or reading intent from the stick: those are the new briefs.
 Agreed by CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match".
 
+## Plan: the Paper League and the game's numbers (Mediator, 17 Dec)
+
+CJ, 17 Dec (quoted in the research room's brief, `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to
+matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the
+game directly"; "this bit is numbers and the actual implementation exceeds me, but i hope you two can work something out"; and the risk:
+"im worried that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't
+achieve". On the first overnight results: "the data is so tainted it's almost useless" (no height, reach or blocks in the simulator).
+
+**What the Mediator takes from the brief (read 17 Dec).** The brief is good and honest about its limits. Its order (its section 4) is
+accepted with one change: before the game's numbers price anything, the game's own records must agree with themselves. Today they do
+not: the rules box score has 2,844 field-goal attempts where the shot record has 3,325 (14% missing, 3P% 37.3 against 31.6), so every
+number measured from the game, by the simulator's `measure.js` or by any price list, rests on an instrument nobody has checked. And the
+game's bots release 179 of 188 wide-open jumpers early on the meter (8% made): a price list measured on that would price a bot habit,
+not a rating. CJ's worry is answered by the brief's own item 4: a simulator finding is used in the game only in an area where the same
+builds give the same answer in both engines.
+
+**Phases** (each a series of small tasks; a phase starts when the one before is Done):
+0. **Trust the game's own numbers** (measure, then fix the cause): M29 the box score against the shot record; then why bots release
+   open jumpers early (bot games, `tools/stats/`), then the free-throw rate (0.50 per shot against 0.24) and steals (82% of turnovers
+   against 57%) if CJ calls them bugs (A16).
+1. **Measure the game the way the simulator needs** (brief items 1 and 2): random builds through the headless sim with the brief's
+   `analyze.js` method, 1v1 first (the start of the build testing programme, which CJ opens when he calls the game stable enough, Part B);
+   a headless 2v2 with the 2v2 bots on both sides (today `--teammate` plays one side only); records by distance, contest, both bodies.
+2. **The transfer check** (brief item 4): the same builds through both engines, agreement per area (shooting, finishing, defence,
+   rebounding). Only an area that passes takes simulator findings into the game.
+3. **One player record for both engines, and the simulator where the game cannot go** (brief items 3 and 6: seasons, growth, decades),
+   each finding back through phase 2.
+The simulator's body (brief item 5) is the research room's own work in its folder, by CJ's word to it; no Mediator task.
+Which picture CJ means by "into the game directly" is A15.
+
 ## Research briefs for Claude Duet (Mediator)
 
 Written by the Mediator; CJ hands each to Claude Duet; the result comes back to the repo as
@@ -193,6 +223,9 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 00:47 | Bot dunk choice: two misses (M7, M9); the remainder is about 0.8% of dunk choices where the body changes in the one physics step between the bot's input and the press, the same exposure a person's R2 has | Closed by CJ, 17 Dec 01:25 ("Happy to close it"): parity with a person |
 | 17 Dec, 02:12 | From M19: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts | Not yet tasks; after M22 |
 | 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
+| 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly" | "Plan: the Paper League and the game's numbers" above; M29 first; A15 (what "directly" means), A16 (bug or choice) |
+| 17 Dec | Research room's findings about the game (bot games, 1v1, 24 games): free throws 0.50 per shot (real 0.24), FT 91.6%, steals 82% of turnovers (real 57%), 5% of shots from 3 to 10 ft, wide-open jumpers 8% made (179 of 188 early releases); `sim/cli.js --teammate` cannot play a real 2v2; the off-ball bot's `OFFB.stay` 0.45 may explain little off-ball movement | Measured, not diagnosed. Record agreement: M29. Early releases: next task in the plan. FT rate and steals: after A16. 2v2 headless: plan phase 1 |
+| 17 Dec | Found by the Mediator checking M28: `docs/menu-spec.md` (on `Animation`, line 418) still says virtual buttons are "not planned"; in a sideways menu the Jump button covers the menu's bottom right corner; menu rows cannot be tapped (the spec's tap to activate) | Not yet tasks; small; after CJ has tried M28 on his phone |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
 | 16 Dec | Menus: "there's no cohesiveness between menus and it needs to be redone from scratch essentially" | Archive T34 |
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
@@ -200,89 +233,36 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M28: A simple touch layout for testing on a phone: joystick, Shoot, Jump, Pass
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 2.5 hours (a touch input source, four controls, menus by touch, one headless touch test, screenshots)        For: the Agent project's second chat
-Why: CJ, 17 Dec: "can you write a task for a simple mobile touch layout. A joystick, shoot, jump, pass button. Just to mimic right stick,
-South and West button. Shoot button can be enter, jump button can be cancel/back. Stick at max can be auto sprint. ... It's not meant to
-replace the game or cover every control, just act as sufficient inputs to test on phone." Defaults the Mediator chose while CJ was away
-are listed under Spec (marked "default") for CJ to change.
-Spec:
-- A new input source in `src/input.js` (beside the keyboard and the pad, the same shape), shown only on a touch screen (the first touch
-  shows it; a key press or pad input hides it again), drawn as a plain HTML/CSS overlay over the game, no new library.
-- Joystick (left part of the screen, default: it appears where the thumb lands): the left stick, analog, same dead zone as the pad.
-  At full tilt (default: 95% of its radius or more) it also holds sprint (R2); a slider `touchSprintAt` (0.8 to 1.0), and 1.0 turns it off.
-- Shoot (right side): holding it is the right stick held at full tilt toward the basket (forward), letting go is the stick's release,
-  so the shot meter, green window, layups and dunks work as with the right stick (shot mode as set; R2 from a full joystick tilt still
-  makes a drive into a dunk). In menus, Shoot is confirm (Enter / Cross).
-- Jump: Cross (South) in play. In menus, Jump is back (Esc / Circle).
-- Pass: Square (West): a chest pass with the ball, a call for it without.
-- Menu button: the touch **Menu** button `docs/menu-spec.md` already describes (corner, during a game) opens the pause menu (Options);
-  in menus the joystick moves the focus (up, down, and left/right on a choice), Shoot confirms, Jump goes back.
-- Several fingers at once: joystick and a button together, and Shoot held while the joystick moves.
-- Buttons at least 64 px, thumb-reach on a phone held sideways (default: landscape first; portrait must still work). The page does not
-  scroll, zoom or select text under the controls (`touch-action: none` on them).
-- Online: a guest on a phone sends the same input as a pad (the input shape is the same; no netcode change).
-Must not change: keyboard and pad input; anything when the switch is off or no touch screen is used.
-Switch: `touchControls` (Settings > Controls, Off / Auto): Off on main, Auto (shown on a touch screen) on /test/.
+## M29: Why the box score and the shot record disagree on field-goal attempts (measure only)
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 1.5 hours (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
+Why: CJ, 17 Dec (in `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to matter for our game"; "im worried
+that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't achieve". The
+research room measured the game (`paperleague/README.md`, Results 1): 24 headless games, 3,325 shots in the shot record (`src/stats.js`)
+but 2,844 field-goal attempts in the rules box score; box score 3P% 37.3% against 31.6% from the shot record; the extra shots' ends
+include "ball caught" 402, "stuffed" 84, "blocked" 71 (not traced). Every number taken from the game (the simulator's `measure.js`, a
+rating price list, the build tests) rests on these two records, so which one is right comes first (plan phase 0).
+Spec: measure and report; no change in `src/`. Run the brief's command twice: `node sim/cli.js --rules half --matches 24 --seed 1
+--minutes 10 --threads 2`. Write a reading script under `tools/stats/` that matches every shot in the shot record to the rules box score
+(by game, shooter and time, or whatever both records share) and puts every unmatched shot into a named kind by how it ended and by the
+code that records it (file and line, both records). Beside each kind, what the official stat rules say: does it count as a field-goal
+attempt (for example a blocked shot counts; a shooter fouled on a miss does not)? The rule text goes into `data/reference/` with its
+source id (the NBA or FIBA statisticians' definitions), or "no source found". Then say, per kind, which record is wrong.
+Must not change: anything in `src/` or `sim/`; the game; the regression run.
+Switch: none (measure only).
 Pass lines:
-1. Switch off: `npm run check` passes and `node tools/regression.js` equals the baseline exactly (Results show it).
-2. A headless touch test (Playwright, a phone viewport with touch, landscape and portrait), each a yes from the game's state or log:
-   a drag on the joystick moves the player that way; full tilt sets sprint; under 95% it does not; Shoot held 0.5 s then released makes a
-   shot with a meter reading; Jump makes a jump; Pass with a teammate makes a pass; joystick held plus Shoot pressed works (two touches);
-   the Menu button opens the pause menu, the joystick moves its focus, Shoot opens a row, Jump goes back and closes it.
-3. On a desktop browser with no touch, nothing is drawn and no input changes (the test checks it).
-4. Screenshots attached: a game on a phone viewport, landscape and portrait, with the controls; the pause menu open by touch.
-5. `docs/menu-spec.md` (Touch) and `README.md` (controls) updated in the same PR; `CLAUDE.md` Menus line if the input files change.
-6. Files: `src/input.js`, a touch file if needed, `src/menu.js` (Menu button and the setting), `src/tuning.js`, `css/style.css`,
-   `index.html`, a test under `tools/`, the docs above, `mediator/TASKS.md` (Results).
-Reading rule: yes or no per item. Stop condition: if the right stick's shot cannot be driven by a button press without changing the
-shot code, stop and say what is missing (no shot code changes in this task).
-Expected in CJ's game: at /test/ on his phone, a thumb stick on the left moves him (pushed all the way he sprints); on the right, Shoot
-(hold and let go, like the right stick), Jump and Pass; a Menu button in the corner, and in menus Shoot picks and Jump goes back.
-Results (Agent):
-- Commits: on `Animation`, 7ff7806 (the build, docs, baseline settings line) and def78ee (the test also checks the direction of the move);
-  the branch was based on Animation 29e3b60 with main merged in (ca959f7, bf12ab6, conflict in `tools/page.js` resolved by keeping
-  both main's popup helpers and Animation's `ZBALL_GAIT` start-up). On `main`, PR #358 (734367e): one deploy-time line in
-  `.github/workflows/pages.yml` that sets `touchControls` to `'auto'` in the /test/ copy, beside the `ownCapsule` line. That file is
-  not in line 6's list; it is how "Auto on /test/" is done without changing main's default. /test/ checked after the deploy: its
-  `src/tuning.js` reads `touchControls: 'auto',`.
-- Files: `src/input.js` (the touch source `touchUI` / `touchSource`; `input.sample()` merges it only while it is shown, otherwise the
-  old code path runs as before, renamed `sample0`; a pad press hides it), `src/menu.js` (`gameMenu.touch(cmd)`: Menu button, select,
-  back, and the joystick's direction through the pad's own `step`; the **Touch controls** row, Off / Auto, under Controls and camera),
-  `src/tuning.js` (`touchControls: 'off'`, `touchSprintAt: 0.95`), `src/panel.js` (slider "Touch stick sprint at", 0.8 to 1),
-  `css/style.css` (the layer, above the pause menu so it works there), `tools/page.js` (`open()` takes `touch` and `viewport`),
-  `tools/touch-test.js` (new), `tools/baseline.txt` (settings line only), `src/bugroots.js` (regenerated), `docs/menu-spec.md`
-  (Touch), `README.md` (a Touch controls table), `CLAUDE.md` (Menus line). No separate touch file; `index.html` unchanged
-  (the layer is made in code). No shot code changed: Shoot drives the right stick as `rs {x:0, y:1, m:1}` held, then `m:0`; the stop
-  condition was not met.
-- Line 1, switch off: `node tools/regression.js` after `npm run check:update`: "Browser: same as baseline", "Headless sim: same as
-  baseline". Before the update it differed only at line 129, the settings line; the only change in that line is the two new keys
-  `{"touchControls":"off","touchSprintAt":0.95}` (no existing value changed, checked by parsing both lines). `npm run check`: exit 0.
-- Line 2, `CHROMIUM_PATH=/usr/bin/google-chrome node tools/touch-test.js` (real touch events through Chrome DevTools, trusted
-  pointer events of type touch; phone 844x390 landscape and 390x844 portrait). Run three times: 43 of 43 PASS each time. Raw lines
-  (landscape; portrait the same within a few cm or ms):
-  drag moves the player 1.02 m in 0.7 s, input {x 0.37, y 0.37}; went the way of the drag: 0 degrees off the stick direction;
-  joystick at 59% does not sprint (stance square); at 93% does not sprint; full tilt sprints (input sprint true, stance sprint);
-  Jump: off the floor, rose 1.09 m; joystick and Shoot together: stick 0.53, right stick m 1;
-  Shoot held 0.5 s and released: "SHOT Meter held too long at 100% (0.60 s), green 75-85%: LATE, 91 ms late";
-  Pass with a teammate: "PASS Passing to teammate: intent continue, they move 1.65 m during the 0.76 s flight";
-  Menu button opens the pause menu (Practice); joystick down moves the focus "Resume" -> "Reset ball", on down to "Settings";
-  Shoot opens it ("PAUSE > SETTINGS"); Jump goes back and closes the menu; no page errors. Buttons: Shoot 96 px, Jump and Pass
-  72 px, Menu 64 px.
-- Line 3: the same test on a desktop page (no touch screen, maxTouchPoints 0, setting on Auto): nothing drawn, two mouse clicks
-  give no input, no page errors. Keyboard and pad paths: with the layer hidden `input.sample()` runs the old code unchanged.
-- Line 4, screenshots: `mediator/evidence/2026-12-17-m28-touch-landscape.png`, `...-portrait.png` (a game with the controls, a
-  finger on the joystick), `...-landscape-menu.png`, `...-portrait-menu.png` (Settings opened by touch). In portrait the buttons sit
-  higher so they clear the "Controls / Play online" notes along the bottom.
-- Line 5: done (menu-spec Touch, README, CLAUDE.md Menus line), on Animation with the code.
-- Not done or not checked: menu rows are not tapped directly (the spec's 44 px rows and tap to activate stay to build; touches in the
-  menu go through the joystick and buttons). In the menu the Jump button sits over the panel's bottom right corner in landscape.
-  Not tried on a real phone or online as a guest (the input shape is the pad's, no netcode change). The joystick is fixed size
-  (60 px reach); its "that way" check only tried one direction. The 0.5 s hold read LATE with the default meter; that is the meter,
-  not the touch.
-- Expected in CJ's game (for the Mediator to confirm): at /test/ on a phone, the first touch shows the controls; the left thumb
-  moves, pushed right out it sprints; Shoot hold and let go shoots; Jump, Pass; Menu top right, and in menus Shoot picks, Jump goes
-  back. Main (GitHub Pages) shows nothing unless Touch controls is set to Auto.
+1. Determinism: the two runs give identical shot and box-score counts; if not, both tables and the spread are under Results.
+2. A table under Results: every shot in the record is matched to a box-score attempt or counted in a named kind; unaccounted shots: 0.
+   Also every box-score attempt with no shot in the record (if any), by kind.
+3. Per kind: counts as an attempt or not, with the source id, and which record is wrong (shot record, box score, or both right).
+4. The 3P% gap reproduced from the table: the box score's 3P% recomputed from the shot record with the kinds removed equals 37.3%
+   (within 0.1 point), or the difference left is named.
+5. The command for the Mediator to re-run is under Results; the Mediator's run gives the same table.
+6. Files: a script under `tools/stats/`, `data/reference/` (with a source id only), `mediator/TASKS.md` (Results). Nothing else.
+Reading rule: the runs are seeded; a difference between two identical runs is reported, not averaged away. Stop condition: if the two
+records share nothing to match a shot by, stop and name the field one of them needs (the bug-log rule: add a column rather than guess);
+adding it is the next task.
+Expected in CJ's game: nothing changes. CJ gets one sentence: which count of shots is right, and what the fix will be.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
