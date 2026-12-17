@@ -388,25 +388,41 @@ function decideDunkPhys(pd, at) {
   const f = pd.plan, H = f.H;
   const from = { x: at.x, y: at.y, z: at.z };
   defContest(from, f.takeoff);                      // the contest at the rim: read and logged as today, it no longer rolls anything
-  const to = { x: H.x, y: H.y + 0.03, z: H.z };
-  const off = Math.hypot(from.x - H.x, from.z - H.z), dist = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
-  const dur = Math.max(P.dunkSlamTime, 2 * dist / Math.max(0.5, P.dunkSlamSpeed));
-  pd.out = { made: null, phys: true, contest: shotContest, from, how: 'the hand pushes it from where it is' };
+  const off = Math.hypot(from.x - H.x, from.z - H.z);
+  pd.out = { made: null, phys: true, contest: shotContest, from, how: 'the hand drives it from where it is' };
   log('FINISH', 'Dunk release (no roll, the rim decides): hand has the ball ' + off.toFixed(2) + ' m from the rim centre, ' + (from.y - H.y >= 0 ? '+' : '') + (from.y - H.y).toFixed(2) + ' m against the rim, contest ' + shotContest.toFixed(2) + (pl.grounded ? ', already back on the floor' : ''));
-  { const tall = finishStandoff(playerBody.translation().y - PLFEET, H) > P.dunkStandoff + 1e-6;   // as today: the hand on the rim checks your flight
+  { const tall = finishStandoff(playerBody.translation().y - PLFEET, H) > P.dunkStandoff + 1e-6;   // as today: the hand on the rim checks your flight (M55)
     const k = tall ? 0 : P.dunkAfterCarry; pl.vx *= k; pl.vz *= k; }
-  pd.slam = { a: from, to, t0: simTime, dur, phys: true, last: { x: from.x, y: from.y, z: from.z } };
-  log('FINISH', 'Slam: hand ' + from.y.toFixed(2) + ' m high pushes the ball toward the rim centre (' + dist.toFixed(2) + ' m) in ' + (dur * 1000).toFixed(0) + ' ms, as far as the arm reaches');
+  // M54: THE SLAM IS A DRIVE. The arm swings the ball about the shoulder (where the body is now, src/reach.js reachShoulders, every step) in
+  // the plane from where the hand is toward the rim's centre, speeding up (angular acceleration set so that a quarter swing reaches
+  // dunkSlamSpeed at the ball: the hand's speed, a feel value), the ball at its own distance from the shoulder (never past the arm). It
+  // lets go when the ball goes down through the rim's plane, when the swing has passed the rim's direction, or when the body is about to
+  // land, whichever comes first, with the hand's velocity (the swing plus the body's own motion). Nothing steers it after that.
+  const b = reachBody('you'), shs = reachShoulders(b), side = Math.hypot(from.x - shs.L.x, from.y - shs.L.y, from.z - shs.L.z) < Math.hypot(from.x - shs.R.x, from.y - shs.R.y, from.z - shs.R.z) ? 'L' : 'R';
+  const S = shs[side], rv = { x: from.x - S.x, y: from.y - S.y, z: from.z - S.z }, r = Math.max(0.2, Math.hypot(rv.x, rv.y, rv.z));
+  const d0 = { x: rv.x / r, y: rv.y / r, z: rv.z / r }, tv = { x: H.x - S.x, y: H.y - S.y, z: H.z - S.z }, tl = Math.hypot(tv.x, tv.y, tv.z) || 1, dT = { x: tv.x / tl, y: tv.y / tl, z: tv.z / tl };
+  let n = { x: d0.y * dT.z - d0.z * dT.y, y: d0.z * dT.x - d0.x * dT.z, z: d0.x * dT.y - d0.y * dT.x }, nl = Math.hypot(n.x, n.y, n.z);
+  if (nl < 1e-4) { const fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw); n = { x: fz, y: 0, z: -fx }; nl = 1; }   // already pointing at it: swing forward and down
+  n = { x: n.x / nl, y: n.y / nl, z: n.z / nl };
+  const w = { x: n.y * d0.z - n.z * d0.y, y: n.z * d0.x - n.x * d0.z, z: n.x * d0.y - n.y * d0.x };   // in the plane, 90 degrees on from d0 toward the rim
+  const thT = Math.acos(Math.max(-1, Math.min(1, d0.x * dT.x + d0.y * dT.y + d0.z * dT.z)));
+  const alpha = P.dunkSlamSpeed * P.dunkSlamSpeed / (Math.PI * r * r);
+  pd.slam = { phys: true, t0: simTime, side, r, d0, w, thT, alpha, last: { x: from.x, y: from.y, z: from.z }, hist: [{ x: from.x, y: from.y, z: from.z, t: simTime }] };
+  log('FINISH', 'Slam: the arm drives the ball from ' + from.y.toFixed(2) + ' m high, ' + r.toFixed(2) + ' m from the shoulder, toward the rim (' + (thT * 180 / Math.PI).toFixed(0) + ' degrees of swing to point at it)');
 }
 function stepDunkPhysSlam(pd) {
-  const sl = pd.slam, u = Math.min(1, (simTime - sl.t0) / sl.dur), k = pd.move ? moveAt(pd.move, 'ws', u) : u * u, a = sl.a, o = sl.to;
-  const q = finishInReach(pd, { x: a.x + (o.x - a.x) * k, y: a.y + (o.y - a.y) * k, z: a.z + (o.z - a.z) * k }, 1);   // the arm's reach from where the body is now
-  const dt = 1 / P.hz, v = { x: (q.x - sl.last.x) / dt, y: (q.y - sl.last.y) / dt, z: (q.z - sl.last.z) / dt };
-  { const H = pd.plan.H; if (sl.last.y >= H.y && q.y < H.y && Math.hypot(q.x - H.x, q.z - H.z) < H.R - H.tube) sl.crossed = true; }   // the hand took it down through the ring
-  sl.last = { x: q.x, y: q.y, z: q.z }; sl.v = v;
+  const sl = pd.slam, H = pd.plan.H, dt = 1 / P.hz, t = simTime - sl.t0 + dt, th = 0.5 * sl.alpha * t * t;
+  const S = reachShoulders(reachBody('you'))[sl.side], c = Math.cos(th), sn = Math.sin(th);
+  const q = { x: S.x + sl.r * (sl.d0.x * c + sl.w.x * sn), y: S.y + sl.r * (sl.d0.y * c + sl.w.y * sn), z: S.z + sl.r * (sl.d0.z * c + sl.w.z * sn) };
+  const v = { x: (q.x - sl.last.x) / dt, y: (q.y - sl.last.y) / dt, z: (q.z - sl.last.z) / dt };
+  const down = sl.last.y >= H.y && q.y < H.y;
+  if (down && Math.hypot(q.x - H.x, q.z - H.z) < H.R - H.tube) sl.crossed = true;   // the hand took it down through the ring
+  sl.last = { x: q.x, y: q.y, z: q.z }; sl.v = v; sl.hist.push({ x: q.x, y: q.y, z: q.z, t: simTime }); if (sl.hist.length > 16) sl.hist.shift();
   ballBody.setTranslation({ x: q.x, y: q.y, z: q.z }, true);
   ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
-  if (u >= 1) launchDunkPhys(pd, q, v);
+  const feet = playerBody.translation().y - PLFEET, landing = pl.grounded || (pl.vy < 0 && feet + pl.vy * dt * 2 <= 0.005);
+  const why = down ? 'down through the rim plane' : th >= sl.thT + 0.6 ? 'swung past the rim' : landing ? 'the body is landing' : t > 0.6 ? 'the swing ran out' : null;
+  if (why) { sl.why = why; launchDunkPhys(pd, q, v); }
 }
 function launchDunkPhys(pd, at, v) {
   const f = pd.plan, H = f.H, r = P.ballRadius;
@@ -420,7 +436,8 @@ function launchDunkPhys(pd, at, v) {
   startShotTrack(at, { h: H }, 'shot'); if (track) track.dist = f.d;
   if (track && pd.slam && pd.slam.crossed) track.prevY = H.y;   // it went down through the ring in the hand: the scorer counts the crossing (src/scoring.js) if it is still inside, going down
   def.releaseT = simTime; def.blockDone = true; def.sinceRel = 0; def.blockStep = -1;
-  log('FINISH', 'Dunk let go ' + Math.hypot(at.x - H.x, at.z - H.z).toFixed(2) + ' m from the rim centre, ' + (at.y - H.y >= 0 ? '+' : '') + (at.y - H.y).toFixed(2) + ' m against the rim, at ' + Math.hypot(v.x, v.y, v.z).toFixed(1) + ' m/s (' + v.y.toFixed(1) + ' down/up)');
+  const hs = pd.slam && pd.slam.hist, h0 = hs && hs.find(p => simTime - p.t <= 0.1 + 1e-9) || at, hv = hs ? Math.hypot(at.x - h0.x, at.y - h0.y, at.z - h0.z) / Math.max(1 / P.hz, simTime - (h0.t || simTime)) : 0;
+  log('FINISH', 'Dunk let go ' + Math.hypot(at.x - H.x, at.z - H.z).toFixed(2) + ' m from the rim centre, ' + (at.y - H.y >= 0 ? '+' : '') + (at.y - H.y).toFixed(2) + ' m against the rim, at ' + Math.hypot(v.x, v.y, v.z).toFixed(1) + ' m/s (' + v.y.toFixed(1) + ' down/up), hand ' + hv.toFixed(1) + ' m/s over the last 0.1 s' + (pd.slam && pd.slam.why ? ' (' + pd.slam.why + ')' : ''));
 }
 
 function launchFinish(pd) {

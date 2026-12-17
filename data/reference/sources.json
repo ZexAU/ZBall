@@ -226,5 +226,13 @@
   "ref": "https://official.nba.com/rule-no-5-scoring-and-timing/ , https://official.nba.com/rule-no-7-24-second-clock/ , https://official.nba.com/rule-no-10-violations-and-penalties/ ; from CJ's research brief of 17 Dec 2026 17:55 (mediator/TASKS.md M41), Rule 5 re-read 17 Dec 2026",
   "doi": null,
   "subject": "NBA games: four 12-minute periods, 5-minute overtimes"
+ },
+ "nba-dunkscore-2025": {
+  "type": "tracking",
+  "authors": "NBA Stats",
+  "year": 2025,
+  "title": "Breaking down 9 slams key to understanding Dunk Scores",
+  "ref": "https://www.nba.com/news/breaking-down-9-key-dunk-scores-2025 (api-hub.nba.com mirror)",
+  "subject": "NBA games, optical player tracking"
  }
 }

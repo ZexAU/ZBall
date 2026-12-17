@@ -133,7 +133,7 @@ const GAME = (size) => `(() => {
     fr.J = Object.fromEntries(['shL', 'shR', 'elbowL', 'elbowR', 'palmL', 'palmR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pelvis', 'chest', 'neck'].filter(n => m.J[n]).map(n => [n, [r3(m.J[n].x), r3(m.J[n].y), r3(m.J[n].z)]]));
     fr.S0 = [r3(m.S0.x), r3(m.S0.y), r3(m.S0.z)]; fr.T = m.T ? [r3(m.T.x), r3(m.T.y), r3(m.T.z)] : null; fr.ball = [r3(m.ball.x), r3(m.ball.y), r3(m.ball.z)];
     fr.k = { reach: r3(m.k.reach), bones: r3(m.k.bones), H: m.k.H };
-    fr.st = r3(simTime);
+    fr.st = r3(simTime); if (pl.grounded) fr.gr = 1;
     if (cur.plan) { const R = cur.plan.rim; fr.br = r3(Math.hypot(m.ball.x - R[0], m.ball.z - R[2])); fr.by = r3(m.ball.y - R[1]); { const b = playerBody.translation(); fr.bodyRim = r3(Math.hypot(b.x - R[0], b.z - R[2])); } }
     cur.frames.push(fr);
   }
@@ -268,6 +268,7 @@ function sheets(file, dir) {
     L.push(`    the drawn shoulder off its place on the chest: max ${cm(Math.max(...shs))} cm, 95th percentile ${cm(pct(shs, 0.95))} cm; frames over 10 cm ${F.filter(f => f.sh > 0.1).length}`);
     L.push(`    the hand's target past the arm's length: ${tx.length} frames, ${new Set(tx.map(f => f.d)).size} dunks, max ${tx.length ? cm(Math.max(...tx.map(f => f.tx))) : '0'} cm` +
       ` (by phase: ${Object.entries(tx.reduce((o, f) => (o[f.ph] = (o[f.ph] || 0) + 1, o), {})).map(([p, n]) => p + ' ' + n).join(', ') || '-'})`);
+    { const g = F.filter(f => f.ph === 'slam' && f.gr); L.push(`(a2) Slam frames with the dunker's feet already down (the ball still in the hand): ${g.length}, in ${new Set(g.map(f => f.d)).size} dunks; ball off the palm over 5 cm in the slam: ${F.filter(f => f.ph === 'slam' && f.bo > 0.05).length} frames`); }
     // (b) the body's distance from the take-off plan, from take-off to the release, less where it was on the first drawn frame of the flight
     const P2 = D.filter(d => d.plan), push = d => Math.max(0, ...d.frames.filter(f => f.dev !== undefined).map(f => f.dev - (d.dev0 || 0)));
     const C = P2.filter(d => d.contactAfter), N = P2.filter(d => !d.contactAfter), allDev = P2.map(push);

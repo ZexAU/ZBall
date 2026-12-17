@@ -4,7 +4,8 @@
  "samples": 101,
  "marks": {},
  "sources": [
-  "bbr-nba-2025"
+  "bbr-nba-2025",
+  "nba-dunkscore-2025"
  ],
  "note": "League-wide NBA dunk numbers for judging the share and the make rate of dunks in bot games (M40). Per team-season, 2024-25 League Average row. The make rate is derived: made dunks over (dunk share x FGA); the share is printed to 3 places (.0605 to .0615), so the make rate is 87.3% to 88.8%.",
  "channels": {},
@@ -52,6 +53,13 @@
    "source": "bbr-nba-2025",
    "kind": "derived",
    "note": "0.061 / 0.226"
+  },
+  "slamBallSpeedPastRim": {
+   "unit": "m/s",
+   "value": 11.2,
+   "source": "nba-dunkscore-2025",
+   "kind": "measured",
+   "note": "One dunk only: Quentin Grimes' poster slam, '25-mph ball speed traveling past the rim', Power subscore 95 of 100 (NBA optical tracking). A high-power example, not a typical or median slam; no study of slam release speed was found (M54)."
   }
  }
 }

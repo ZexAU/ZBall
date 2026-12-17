@@ -54,7 +54,7 @@ const GAME = size => `(() => {
     else if (cur && /^Dunk \\(/.test(msg) && /take-off/.test(msg)) cur.takeoff = snap('takeoff');
     else if (cur && /^Dunk chance/.test(msg)) { cur.roll = snap('roll'); const m = msg.match(/contest ([\\d.]+)/), q = msg.match(/= (\\d+)%/), k = msg.match(/(MAKE|MISS|STUFF\\w*|BLOCK\\w*)/); cur.contest = m ? +m[1] : 0; cur.p = q ? +q[1] / 100 : null; cur.result = k ? k[1] : msg.slice(-40); }
     else if (cur && /^Dunk release/.test(msg)) { cur.roll = snap('roll'); cur.phys = true; const m = msg.match(/contest ([\\d.]+)/), o = msg.match(/ball ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m/); cur.contest = m ? +m[1] : 0; cur.p = null; cur.handOff = o ? [+o[1], +o[2]] : null; }   // M50: no roll
-    else if (cur && /^Dunk let go/.test(msg)) { const o = msg.match(/go ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m against the rim, at ([\\d.]+) m\\/s \\(([-\\d.]+)/); cur.letGo = o ? o.slice(1, 5).map(Number) : null; }
+    else if (cur && /^Dunk let go/.test(msg)) { const o = msg.match(/go ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m against the rim, at ([\\d.]+) m\\/s \\(([-\\d.]+)/); cur.letGo = o ? o.slice(1, 5).map(Number) : null; const hv = msg.match(/hand ([\\d.]+) m\\/s over/), why = msg.match(/\\(([a-z ]+)\\)$/); cur.handV = hv ? +hv[1] : null; cur.letWhy = why ? why[1] : null; }
     else if (cur && /^Slam:/.test(msg)) { cur.slam = snap('slam'); }
     else if (cur && /^Gather (broken|stopped)/.test(msg)) cur = null;
   };
@@ -143,13 +143,15 @@ const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.
     // the dunker began on the way up (take-off to the release).
     const PH = D.filter(d => d.phys);
     if (PH.length) {
-      const miss = PH.filter(d => d.result !== 'MAKE'), shortOf = d => d.letGo && (d.letGo[0] > 0.225 + 0.12 || d.letGo[1] < 0);
+      const miss = PH.filter(d => d.result !== 'MAKE'), shortOf = d => d.letGo && d.letGo[0] > 0.225 + 0.12;   // M54: let go further from the rim's centre than its radius plus the ball's (on the floor)
       L.push('', 'Dunks by physics (no roll): ' + PH.length + ', made ' + (100 * PH.filter(made).length / PH.length).toFixed(1) + '%; misses ' + miss.length + ': hand let it go short of the rim ' + miss.filter(shortOf).length +
         ', off the rim or board ' + miss.filter(d => !shortOf(d) && d.result === 'MISS').length + ', no result in 4 s ' + miss.filter(d => d.result !== 'MISS').length + '; contact on the way up in ' + miss.filter(d => d.contactUp).length + ' of the misses (' + PH.filter(d => d.contactUp).length + ' of all, made ' + PH.filter(d => d.contactUp && made(d)).length + ')' +
         '; misses that went down through the ring first (the scorer saw the crossing) and were then taken out of the net: ' + miss.filter(d => d.crossed).length + ' (' + Object.entries(miss.filter(d => d.crossed).reduce((o, d) => (o[d.why || '?'] = (o[d.why || '?'] || 0) + 1, o), {})).map(([k, v]) => k + ' ' + v).join(', ') + '); made with those counted: ' + (100 * PH.filter(d => made(d) || d.crossed).length / PH.length).toFixed(1) + '%' +
         '; how the misses ended: ' + Object.entries(miss.reduce((o, d) => (o[d.how || '?'] = (o[d.how || '?'] || 0) + 1, o), {})).map(([k, v]) => k + ' ' + v).join(', '));
       const lg = PH.filter(d => d.letGo).map(d => d.letGo);
       if (lg.length) { const q = (a, f) => { a = [...a].sort((x, y) => x - y); return a[Math.floor(f * (a.length - 1))]; };
+        for (const [k, G] of [['open (a)', PH.filter(d => groupOf(d) === 'a')], ['contested (b, c)', PH.filter(d => groupOf(d) !== 'a')]]) { const g = G.filter(d => d.letGo);
+          if (g.length) L.push('Release, ' + k + ', ' + g.length + ' dunks: down speed median ' + (-q(g.map(d => d.letGo[3]), 0.5)).toFixed(1) + ' m/s (range ' + (-Math.max(...g.map(d => d.letGo[3]))).toFixed(1) + ' to ' + (-Math.min(...g.map(d => d.letGo[3]))).toFixed(1) + '), total median ' + q(g.map(d => d.letGo[2]), 0.5).toFixed(1) + ' (' + Math.min(...g.map(d => d.letGo[2])).toFixed(1) + ' to ' + Math.max(...g.map(d => d.letGo[2])).toFixed(1) + '), hand over the last 0.1 s median ' + q(g.filter(d => d.handV != null).map(d => d.handV), 0.5).toFixed(1) + ' m/s; why let go: ' + Object.entries(g.reduce((o, d) => (o[d.letWhy || '?'] = (o[d.letWhy || '?'] || 0) + 1, o), {})).map(([a, b]) => a + ' ' + b).join(', ')); }
         L.push('Let go: from the rim centre median ' + q(lg.map(x => x[0]), 0.5).toFixed(2) + ' m (90th ' + q(lg.map(x => x[0]), 0.9).toFixed(2) + '), height against the rim median ' + q(lg.map(x => x[1]), 0.5).toFixed(2) + ' m, speed median ' + q(lg.map(x => x[2]), 0.5).toFixed(1) + ' m/s, vertical median ' + q(lg.map(x => x[3]), 0.5).toFixed(1) + ' m/s.'); }
     }
     // (a): how the attacker got there
