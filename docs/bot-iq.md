@@ -112,6 +112,15 @@ Read it like this:
   believes about its own shooting, under `BOT` the first time it decides.
 - The headless sim: `npm run sim -- --rules half --home-iq 30 --away-iq overall=80,selfKnowledge=100`, and `homeBot` /
   `awayBot: { iq }` in `runMatch`.
+- Bots ask the game's own tests, not their own copies (CJ, 16 Dec: "it should only action things it can do"). `botDunkAsk` (M7, M9):
+  a dunk only when the body could dunk from there (`botBodyCanDunk`). `botFinishAsk` (M44, Bot IQ folder, 0 on main, 1 on /test/): a
+  layup or dunk tap only when `finishFor` (`src/finishing.js` 35, the shot stick's own test: on the floor, in front of the rim, in
+  range and closing; R2 only for a dunk it would give) says so for a press now (`botFinishFor` in `src/bot.js`). In the air it waits to
+  land; on the floor with no finish a `shoot` choice is a jump shot with a full hold and a `drive` keeps driving. Until the press
+  (the flick window) the tap asks again every step, and if the finish has gone it becomes a full jump-shot hold from the same tilt.
+  Left over: a change in the press step itself (contact with the defender, `src/contact.js`, or braking out of a dribble move,
+  `src/movereal.js`, dropping the closing speed under `layupMinClosing`, `src/finishing.js` 49), which the bot cannot see before it
+  happens, as a person could not.
 
 ## Kept apart from the rating budget
 

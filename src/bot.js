@@ -29,6 +29,12 @@ function botBodyCanDunk() {
   const a = approach(), w = dunkWindowFor(a), left = a.rimDist - finishGatherTravel(a);
   return w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn;
 }
+// M44 (botFinishAsk on): the game's own finish check (src/finishing.js finishFor) for a press now, with R2 held or not: what the shot
+// stick would give a person standing where the bot is. A bot taps for a layup or dunk only when this says it will get one.
+function botFinishFor(sprint) {
+  const was = frameInput.sprint; frameInput.sprint = !!sprint;
+  try { return finishFor(); } finally { frameInput.sprint = was; }
+}
 const BOT_STYLES = {
   balanced: { shoot: 1, drive: 1, three: 1, attack: 1, patience: 1 },
   gunner:   { shoot: 1.25, drive: 0.85, three: 1.2, attack: 1, patience: 0.7 },
@@ -144,6 +150,14 @@ class Bot {
       // M9 (botDunkAsk on): until the press, a dunk is asked again every step; a body that can no longer dunk from here lets go
       // of R2, as a person would, and the shot stick then gives what it gives without R2 (a layup driving in, else a jump shot)
       if (s.sprint && P.botDunkAsk > 0 && !ctl.pending && held + 1e-9 < s.hold && !botBodyCanDunk()) { s.sprint = false; log('BOT', this.name + ': lets go of R2 before the press: this body can no longer dunk from here'); }
+      // M44 (botFinishAsk on): until the press (the stick passes the flick window), a finish tap asks the game again every step; if it
+      // would no longer give a finish, the tap becomes a full jump-shot hold from the same tilt (the meter counts from the tilt), as a
+      // person who sees the layup is gone keeps the stick up and shoots
+      if (s.finish && P.botFinishAsk > 0 && !ctl.pending && held + 1e-9 < P.flickWindow && !botFinishFor(s.sprint)) {
+        const R = shooterRelease(pl), target = R.fill * R.at;
+        s.finish = false; s.sprint = false; s.x = 0; s.y = 0; s.hold = Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));
+        log('BOT', this.name + ': the finish is gone before the press (' + (pl.grounded ? 'not in range or behind the rim' : 'in the air') + '): a jump shot instead, holding ' + (s.hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)');
+      }
       if (held + 1e-9 < s.hold) return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 }, sprint: s.sprint, x: s.x || 0, y: s.y || 0 };
       if (inHand && !ctl.pending && held > s.hold + 0.6) this.shot = null;   // it never started (lost the ball first): think again
       else if (!inHand && !ctl.pending) this.shot = null;
@@ -453,7 +467,11 @@ class Bot {
       // finish: inside layup range and closing, lay it up; inside dunk range with a good dunk rating, R2 dunk
       // M7 (botDunkAsk on): only a dunk this body could do from here, by the same test as a human's R2 (botBodyCanDunk); the rating stays its willingness
       const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim - finishGatherTravel(V) <= P.dunkRange - 0.4 && V.closing > 1.5 && (!(P.botDunkAsk > 0) || botBodyCanDunk());
-      if (P.finishOn && (dunk || (V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) return this.startShot(V, dunk);
+      if (P.finishOn && (dunk || (V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) {
+        // M44 (botFinishAsk on): only when the game would give a finish for a press now; otherwise keep driving (it decides again)
+        if (!(P.botFinishAsk > 0) || botFinishFor(dunk) || (dunk && botFinishFor(false))) return this.startShot(V, dunk);
+        if (this.askLog !== simTime) { this.askLog = simTime; if (!this.askSaid) log('BOT', this.name + ': no finish from here (' + (pl.grounded ? 'not in range or behind the rim' : 'in the air') + '): keeps driving'); this.askSaid = true; }
+      } else this.askSaid = false;
       if (!P.finishOn && V.dRim < 2.2) return this.startShot(V, false);
       // go round the defender if it is in the lane: aim past its shoulder
       // stonewalled (defender square in front and close): cross over and go the other way
@@ -522,10 +540,20 @@ class Bot {
   }
   // The shot: hold the right stick for the green's centre plus the timing error. A finish is a short tap while driving.
   startShot(V, dunk) {
-    const R = shooterRelease(pl), finish = dunk || (P.finishOn && V.dRim - finishGatherTravel(V) <= P.layupRange && V.closing >= P.layupMinClosing);
+    const R = shooterRelease(pl);
+    let finish = dunk || (P.finishOn && V.dRim - finishGatherTravel(V) <= P.layupRange && V.closing >= P.layupMinClosing);
+    if (finish && P.botFinishAsk > 0) {
+      // M44: the tap only if the game gives a finish for a press now. In the air (a rebound caught up high) it waits to land; on the
+      // floor with no finish here it shoots a jump shot with a full hold; R2 only if the game would give the dunk.
+      const g = botFinishFor(dunk) || (dunk ? botFinishFor(false) : null);
+      if (!g && !pl.grounded) { if (!this.waitSaid) log('BOT', this.name + ': no finish in the air: waits to land'); this.waitSaid = true; return { ...BOT_NEUTRAL, protect: true }; }
+      this.waitSaid = false;
+      if (!g) { log('BOT', this.name + ': no finish from here (not in range or behind the rim): a jump shot'); finish = false; dunk = false; }
+      else if (dunk && g !== 'dunk') { dunk = false; finish = true; }
+    }
     const target = R.fill * R.at, hold = finish ? P.flickWindow + 0.05 : Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));   // composure (IQ) widens the spread
     const mv = finish ? botStick(V.ux, V.uz) : { x: 0, y: 0 };
-    this.shot = { t0: simTime, hold, sprint: dunk, x: mv.x, y: mv.y };
+    this.shot = { t0: simTime, hold, sprint: dunk, x: mv.x, y: mv.y, finish };
     log('BOT', this.name + ': ' + (dunk ? 'dunk' : finish ? 'layup' : (V.three ? 'three' : 'two') + ' from ' + V.dRim.toFixed(1) + ' m, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)'));
     if (!finish) log('BOT', this.name + ': block read ' + this.blockHere(V, this.closeout(V)).toFixed(2));
     this.choice = null;

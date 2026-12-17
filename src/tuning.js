@@ -331,6 +331,7 @@ const DEFAULTS = {
   touchSprintAt: 0.95,  // the touch joystick holds sprint (R2) at this share of its reach or more; 1 = never
   ownCapsule: 0,       // 1: every player keeps a collision body of their own size on defence and off the ball (M13); 0 = the 1.90 m reference body there, as before
   botDunkAsk: 0,        // 1: a bot goes for a dunk only if its body could dunk from there (the human R2 test, M7); 0 = from its dunk rating and distance, as before
+  botFinishAsk: 0,      // 1: a bot taps for a layup or dunk only when the game's own finish check (finishFor) would give one for a press now, and asks again until the press (M44); 0 = from its own range test, as before
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
