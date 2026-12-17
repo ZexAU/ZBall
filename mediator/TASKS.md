@@ -285,6 +285,49 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M77: Fatigue: a stamina bar that refills fast, and a maximum that falls when sprints are stacked back to back
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 90 minutes (the two layers, the body penalties, bots reading it, the bar on screen, the counts)        For: Duet (this task allows changes in `src/`; pull before each push, `src/bot.js` may also be touched by M71)
+Why: CJ, 18 Dec 02:51: "a sprinter uses up his bar, sprinting from one side to the other renders him nearly useless for the next play. we can use
+2k's fatigue system as the foundation"; 03:08: "real rates definitely not ... instead of a quick drain quick fill, make it that draining it too
+many times back to back applies a penalty to the maximum stamina unless it's used very sparingly. if a bot spams sprints, he'll hinder
+himself to the point where he is useless, without enforcing it every play immediately"; 03:09: "happy for that design. it just needs to be
+enough to nerf the constant sprints to the basket, while not deleting the play style, and also treading the middle ground enough that we can
+collect data about it. rather than killing the build and seeing no one dunks and pretending we're surprised." Decision recorded
+(docs/DECISIONS.md, 18 Dec 03:09). Research: M70 (archive), `docs/research/fatigue.md`, `data/reference/fatigue.json`.
+Spec: behind the switch, every player (people and bots, the same rules):
+(a) the bar, 0 to the current maximum: sprinting, hard cuts and dribble moves, jumps and contact drain it (fatigue.md (c)'s drains, the drain at
+the proposal's 1.6x real); easing off refills it fast toward the maximum (the proposal's recovery);
+(b) the maximum, starting at 1: a deep drain (the bar under a threshold, default 0.25) costs nothing on its own; another deep drain before the
+bar has been back above a recovery mark (default 0.8) or within a window (default 40 s) of the last one stacks, and each stacked deep drain
+takes a step off the maximum (default 0.10); the maximum comes back slowly (walking, standing, dead balls; default 0.05 a minute, a proposal);
+(c) penalties read the bar against full (1), not against the maximum: below half a bar, top speed, acceleration and the jump fall toward
+their empty values (speed -25% at empty, the proposal; acceleration and jump as fatigue.md (c)); so a spammer whose maximum is 0.5 never
+reaches his top speed again; jump shots as fatigue.md (c);
+(d) bots read their own bar and maximum and their man's: a bot's sprint choice weighs the cost (higher IQ rations: avoids the stacked drain
+unless the play is worth it); a tired man is a target; nothing forces a bot to stop sprinting;
+(e) on screen: the bar under each player as 2K's, the lost part of the maximum shown darkened at its end; the bug log records bar and maximum.
+Every number is a slider (Fatigue folder) with the real value from fatigue.json in its note.
+Must not change: the switch-off path.
+Switch: `fatigueOn` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on, reason in the commit).
+2. CJ's case, scripted: two court-length sprints in one possession, then the next play: bar, maximum, top speed; the same with one sprint and a
+   rest: the maximum untouched. A spammer (sprint held every possession for 10 possessions): his maximum and top speed by possession.
+3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`, before and after: dunks a game and their share of attempts, sprints a possession, the
+   bar and maximum at each dunk (median), points a minute; and by bot IQ: the maximum at the end of the game.
+4. The hunt records bar and maximum at each shot and dunk (one line in the per-game record, M64's files: after M64 and M73 land).
+Reading rule, written before the results (CJ 03:09, "the middle ground"): the dunk share of attempts must fall, but stay above the NBA's 6%
+(`data/reference/nba-dunks.json`) and above half of its before value; sprints a possession must fall. Stop condition: if the dunk share falls
+below either line (the build killed) or by less than 10% of its before value (no effect), stop and report the numbers; do not retune the
+defaults inside this task (the Mediator and CJ pick them from the report).
+Keep it lean: each measurement once. Report a hitch at once (rule 9).
+Expected in CJ's game: one sprint to the rim is free; sprinting every possession wears you down over a few plays, your bar's end goes dark and
+you get slower until you rest. Bots that spam sprints fade; smarter bots ration them. Dunks are fewer but still a big part of the game.
+Results (Duet): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M76: The brick sound only for real bricks: full for long shots, softer for mid-range, none for dunks
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: whichever chat is free (UI/sound: `npm run check` plus a listen, CJ's testing rule)
 Why: CJ, 18 Dec 03:04: "the brick noise (ball bouncing off the rim after a bad miss) plays on any contact. it should only happen from long
