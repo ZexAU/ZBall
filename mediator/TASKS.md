@@ -241,7 +241,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M33: 5v5, first cut: a full-court bot game, ten players, headless and watchable at /test/
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 3 hours (seat list and six bodies, a matchup table, placeholders, the sim option, drawing ten, a way in, checks)        For: the Agent project's main chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 3 hours (seat list and six bodies, a matchup table, placeholders, the sim option, drawing ten, a way in, checks)        For: the Agent project's main chat
 Why: CJ, 17 Dec 11:43: "Today we implement 5v5, work on things as we go"; 11:46: "Headless is faster but can get stuck trying to make
 things work or not observing obvious issues, so it's best if there's a way that I can see it as well"; "The menu plan is kinda useless
 while we develop stuff so that isn't a gate"; 11:52: "open up the rules to allow them to do anything rather than coding in specific
@@ -278,7 +278,50 @@ Expected in CJ's game: at /test/, a "Watch 5v5" way in starts a full-court game,
 teammate and their two defenders play like today's 2v2 (dribbles, passes between those two, shots, help). The other six are placeholders:
 they stand at spots or stay with their man and get bumped, so the game looks stiff off the ball. That is expected. Things to flag: players
 through each other, anyone the wrong size or colour, the camera losing the play, the game freezing or never ending.
-Results (Agent): -
+Results (Agent, 17 Dec 2026):
+- Files and commits: Animation 178592c (code; merged with main and M34 at e006faf). New `src/five.js` (the six more seats, the matchup
+  table, `fivePlaceholderStep`, `fiveDraw`, `fiveWatch`, the Tools row), `tools/five-check.js`. Changed: `src/tuning.js` (`fiveOn` 0,
+  `fiveZoom` 26), `src/panel.js` (both sliders), `src/players.js` (`five()`, `twoOn` includes 5v5, `guardOf` reads `p.guard`, `playerOn`
+  and `playerShow` for the extra seats, `teamSizeSet(5)`, watch restore guarded and goes back from Watch 5v5), `src/kit.js` (head shades
+  for seats 3 to 5), `src/rules.js` (extra seats' kits as H2/A2), `src/loop.js` (two calls), `src/camera.js` (`fiveZoom` in 5v5),
+  `src/menu.js` (Tools row), `src/boot.js` (file list), `src/buglog.js` (records the first four seats only, so the file format is
+  unchanged), `src/bugroots.js` (regenerated), `sim/match.js` (`teamSize` 5: `playFive`), `sim/cli.js` (`--team-size 5`, per-player
+  box), `tools/baseline.txt` (the two new keys added to its settings line, as for every new setting), `docs/headless-sim.md` ("5v5,
+  first cut"), `CLAUDE.md` (Modes). Main: `.github/workflows/pages.yml` turns `fiveOn` on in /test/ (PR #368, 045bf56); screenshots
+  `mediator/evidence/m33-tipoff.png`, `m33-halfcourt.png`, `m33-shot.png`, `m33-final.png` (this commit).
+- Line 1: switch off, `node tools/regression.js` on Animation 178592c and again after the merge (e006faf): "Browser: same as baseline",
+  "Headless sim: same as baseline" (only the settings line gained `"fiveOn":0,"fiveZoom":26`). `npm run check`: exit 0, every part
+  passed (regression, menu, pose, ref, dribble, traj, shot compare and live, dunk, gather, dribble scale, crossover, snapshot, limits,
+  bugroots).
+- Line 2: `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1 --no-stats --out ...` twice: 10 of 10 finished, ten players
+  in every game's record with their box score; the two outputs identical apart from wall time (summary JSON equal; printed text equal
+  apart from timing lines). Scores (Blue to Red) by seed 1..10: 44-33, 46-49, 17-15, 48-24, 5-12, 31-38, 47-34, 47-37, 5-0, 41-49. Per
+  player over the ten: Blue 1 285 pts, Blue 2 49, Red 1 269, Red 2 26; Blue 3 to 5 and Red 3 to 5 all zero (the placeholders never touch
+  the ball, as the Spec says).
+- Line 3: `node tools/five-check.js watch` (the page's own frame loop; the Tools row's own action; `fiveOn` 1, 2-minute clock, 4x):
+  final horn reached (score 2 to 4, 132 s of sim time in 54 s real), players on the floor 10 in all 207 samples, all ten drawn at the
+  end, no page errors. Screenshots at tip-off (sim 1.7 s), a half-court set (15.7 s), a shot in the air (22.3 s), and the final.
+- Line 4: `node tools/five-check.js same`: the first 60 s of game clock of seed 12345, headless and in the browser page (both stepped by
+  `window.__demo.play`): 7 shots each, the same list (time, shooter, made): [3.7833 home1 1], [10.2583 home1 0], [15.9583 away1 1],
+  [24.6667 away1 1], [48.9167 home1 0], [59.6333 home1 1], [65.85 home1 1]; 72.1 s of sim time each. Same on e006faf.
+- Line 5 (one thread, this 2-core cloud machine, measured on 178592c, before M34's speed-ups were merged): ms per physics step, 3 runs:
+  1v1 0.139, 0.168, 0.146 (median 0.146, spread 0.029); 2v2 0.214, 0.205, 0.226 (0.214, 0.021); 5v5 0.342, 0.351, 0.352 (0.351,
+  0.011). Games per hour per thread for a 10-minute 5v5 game: 126 from the step cost and this seed's clock ratio (0.88 game s per sim s);
+  the 10-game batch above gives 69 per thread (7089 s of sim time in 260 s on 2 threads, stalls included). Script `/tmp` (not
+  committed): watch-bots full court, seed 1, 5 s warm-up, 14 400 steps timed.
+- Line 6: `git diff -- src` on the tracked files has no line with `.vx`, `.vz`, `helpMove`, `setNextKinematic` or
+  `computeColliderMovement`; in `src/five.js` the only movement is in `fivePlaceholderStep` (lines 49 to 70: the velocity update and
+  `helpMove`); `fiveDraw` only reads them to draw.
+- Line 7: files above; `docs/headless-sim.md` and `CLAUDE.md` are in the same commit as the code.
+- Found while checking, not caused by 5v5 (2v2 code unchanged): full-court Watch bots games stall. Headless, seeds 1 to 10, longest time
+  with nothing changing: 2v2 four games over 150 s, one never ends (seed 10: the clock stops on a held ball, 2400 s cap); 5v5 three
+  games over 450 s (seeds 3, 5, 9; the clock runs, so they end). Two kinds: a loose ball every bot leaves ("an opponent is there sooner",
+  src/intercept.js) and a dead ball held in the backcourt whose 5-second count keeps restarting (the defender at 1.78 to 1.80 m, right on
+  the 1.8 m line) until the shot clock forces a heave (seen in the screenshots). Proposed follow-up (for the Mediator): measure and fix
+  the full-court stalls before judging 5v5 numbers from the sim.
+- Not done: no menus, online, lobby or bug-log columns for 5v5 (by the Spec); the extra six do not reach, foul, box out or rebound.
+- What CJ should expect: at /test/ after this deploy, Tools > Watch 5v5 (main menu or game menu) starts a full-court game with ten stick
+  players; the camera shows the full court. The four 2v2 players play; the six others stand at the corners and top or shadow their man.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
