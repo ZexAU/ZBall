@@ -416,13 +416,13 @@ const DEFAULTS = {
   fatigueOn: 1,         // M77: 1 = every player has a stamina bar and a maximum (people and bots, the same rules); 0 = no fatigue, as before
   fatRate: 1,           // M77: all drains x this (2K's Fatigue Rate slider)
   fatSprint: 0.085,     // M77: bar a second sprinting (faster than your own jog); real 0.053 (mendez2012 + bogdanis1995), so 1.6x real (proposal)
-  fatJog: 0.008,        // M77: bar a second jogging (proposal, ferioli2020)
+  fatJog: 0,            // M84: bar a second jogging or running without R2: none (CJ 18 Dec 03:52: "drains no stamina"); M77's proposal was 0.008 (ferioli2020)
   fatLaunch: 0.03,      // M77: bar for each launch from under 2 m/s into a sprint (proposal: 2K's anti-spam purpose, no boosts)
   fatMove: 0.02,        // M77: bar for each dribble move (proposal, dbltap-2k23)
   fatJump: 0.03,        // M77: bar for each jump (proposal)
   fatContact: 0.01,     // M77: bar a second in body contact (proposal)
   fatHalf: 4,           // M79 (d): s, half-time of the bar's recovery toward the maximum, standing, walking or at a dead ball; a 2K-like quick refill (CJ 18 Dec 03:58); real 57 s (bogdanis1995, PCr 56.6 s)
-  fatJogSlow: 2,        // M77: x the half-time while jogging or running without R2 in live play (proposal; M79 (d): 8 s with fatHalf 4)
+  fatJogSlow: 1,        // M84: x the half-time while jogging or running without R2 in live play: 1, refills as fast as standing (CJ 18 Dec 04:23); M77 proposed 2
   fatDeep: 0.25,        // M77: a deep drain is the bar falling under this
   fatRecover: 0.8,      // M77: share of the maximum the bar must climb back above before a deep drain is free again
   fatWindow: 40,        // M77: s: a deep drain within this of the last one stacks

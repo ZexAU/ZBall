@@ -406,13 +406,13 @@ add(fS, 'shotStick', 0.3, 0.95, 0.01, 'Stick tilt to shoot', 'How far you push t
   add(fFa, 'fatBar', 0, 1, 1, 'Show the bar (0/1)', 'The bar under each player; the lost part of the maximum is darkened at its end.');
   add(fFa, 'fatRate', 0, 3, 0.05, 'Fatigue rate', 'All drains x this (2K\'s Fatigue Rate slider).');
   add(fFa, 'fatSprint', 0, 0.3, 0.005, 'Sprint drain (bar/s)', 'Sprinting (faster than your own jog). Real 0.053 a second (mendez2012, bogdanis1995); default 1.6x real.');
-  add(fFa, 'fatJog', 0, 0.05, 0.001, 'Jog drain (bar/s)', 'Jogging. Proposal: real players spend about 10% of live time at moderate intensity (ferioli2020).');
+  add(fFa, 'fatJog', 0, 0.05, 0.001, 'Jog drain (bar/s)', 'Jogging or running without R2. Default 0 (M84, CJ: no drain without R2). Research value 0.008: real players spend about 10% of live time at moderate intensity (ferioli2020).');
   add(fFa, 'fatLaunch', 0, 0.2, 0.005, 'Launch cost (bar)', 'Each start from under 2 m/s into a sprint. Proposal (2K\'s anti-spam purpose, no boosts); no real value.');
   add(fFa, 'fatMove', 0, 0.2, 0.005, 'Dribble move cost (bar)', 'Each dribble move. Proposal (2K drains chained moves); no real value.');
   add(fFa, 'fatJump', 0, 0.2, 0.005, 'Jump cost (bar)', 'Each jump. Proposal; no real value.');
   add(fFa, 'fatContact', 0, 0.1, 0.005, 'Contact drain (bar/s)', 'In body contact. Proposal; no real value.');
   add(fFa, 'fatHalf', 1, 180, 0.5, 'Recovery half-time (s)', 'Not sprinting, the bar moves toward the maximum with this half-time (standing, walking, dead ball). Game 4 s, a 2K-like quick refill (M79). Real 57 s (bogdanis1995, PCr 56.6 s).');
-  add(fFa, 'fatJogSlow', 1, 4, 0.1, 'Jogging recovery x', 'Jogging or running without R2 in live play the half-time is this many times longer (8 s with 4). Proposal (real active recovery is slower, no number).');
+  add(fFa, 'fatJogSlow', 1, 4, 0.1, 'Jogging recovery x', 'Jogging or running without R2 in live play the half-time is this many times longer (8 s with 2). Default 1: as fast as standing (M84, CJ). Real active recovery is slower (no number).');
   add(fFa, 'fatDeep', 0, 0.6, 0.01, 'Deep drain under', 'A deep drain is the bar falling under this. One costs nothing; stacked ones lower the maximum.');
   add(fFa, 'fatRecover', 0.3, 1, 0.01, 'Clear mark (x maximum)', 'A deep drain stacks until the bar has been back above this share of the maximum.');
   add(fFa, 'fatWindow', 0, 180, 1, 'Stack window (s)', 'A deep drain within this many seconds of the last one stacks too.');

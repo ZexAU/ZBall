@@ -6,7 +6,8 @@
 // when deep drains are stacked back to back, recovering slowly. Numbers: docs/research/fatigue.md (c), each slider's note
 // gives the real value from data/reference/fatigue.json beside the game's.
 //
-// M79 (d): the refill is quick (fatHalf 4 s, 8 s jogging; the real 57 s is in the slider's note), whenever not sprinting.
+// M79 (d): the refill is quick (fatHalf 4 s; the real 57 s is in the slider's note), whenever not sprinting. M84: running without R2
+// drains nothing (fatJog 0) and refills as fast as standing (fatJogSlow 1).
 // THE BAR. Drains per second (sprinting, jogging, contact) and per event (a launch from under 2 m/s into a sprint, a dribble
 // move, a jump), all times fatRate (2K's Fatigue Rate). Not sprinting it moves toward the maximum with a half-time of fatHalf
 // (standing, walking, a dead ball), fatJogSlow times that while jogging in live play. Sprinting (M79, CJ 18 Dec 03:52: "moving the
