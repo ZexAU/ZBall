@@ -336,9 +336,15 @@ Why: CJ, 17 Dec: "using the NBA as our baseline and sounding board is the right 
 (archive): the game clock stops whenever the ball is dead, after every made basket too, which is 1.43 to 1.45x of the scoring gap against
 the NBA (23 to 24%). NBA rule (Official Rules, Rule 5 Section II; source into `data/reference/` with its id): the clock stops after a made
 field goal only in the last 2:00 of the fourth period and of overtime; otherwise it runs through the inbound.
+CJ's research brief, 17 Dec 17:55 (the NBA's rule pages): the game clock starts on a throw-in "when the ball is legally touched by any
+player within the playing area" (Rule 5); after a made basket it is not stopped, so it keeps running; after any other stoppage it waits for
+that touch. Made baskets stop the clock in the last minute of quarters 1 to 3 and the last 2 minutes of the 4th and overtime (Rule 5). The
+shot clock starts on a throw-in "when the ball is legally touched on the court by a player" (Rule 7). The inbounder must "release the ball
+within 5 seconds" (Rule 10). The 8-second count is team possession in the backcourt, which begins on the same touch. Record these in
+`data/reference/` with a source id for the NBA Official Rules (Rules 5, 7, 10), from CJ's brief.
 Spec: behind a setting, after a made basket (and a last made free throw, if the source says so) the game clock keeps running during the
 make pause and the inbound, except when the game clock shows 2:00 or less (in ZBall's single period, treat the last 2:00 of the game as
-the NBA's last 2:00). Other dead balls (out of bounds, violations, fouls) stop it as today. The shot clock as today.
+the NBA's last 2:00, the stricter of the brief's two windows). Other dead balls (out of bounds, violations, fouls) stop it as today. The shot clock as today.
 Must not change: half court's check ball; the shot clock; other dead balls.
 Switch: `clockOnMakes` (0 on main = today; 1 on /test/); with 0 the regression equals the baseline.
 Pass lines:
