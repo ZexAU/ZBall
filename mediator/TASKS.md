@@ -163,15 +163,17 @@ needed: there is no second engine to agree with.
 CJ's PC (Ryzen 7900X, 23 threads, `paperleague/README.md` overnight run 1): about 15,000 games an hour, 100,000 to 150,000 a night.
 Enough for about 2,000 random builds at 50 or more games each, 1v1. Not millions: the run is sized to the noise, not to a target count.
 
-**Order** (rewritten 17 Dec 11:43; CJ: "Then we pause and break it down into smaller steps. Today we implement 5v5, work on things as
-we go, and we need to find a way to speed up the sim"):
-1. Today, side by side: M31 (what in the game assumes two players a side, counted, then 5v5 in small steps) and M32 (where a headless
-   game's time goes, then speed-ups that leave every result identical).
-2. The game's flaws as we go, each measured first: fouls (the headless runs used `foulsOn: true`, CJ plays with fouls off), steals
-   (body capsule, M13's `ownCapsule`, on only in /test/), short shots (release timing and the rim) (A16, CJ 17 Dec).
-3. M29 (the two shot counts) before anything reads attempts from the records.
-4. M30, the overnight runner, once 5v5 and the speed-ups exist; it plays with CJ's settings (fouls off) and the /test/ switch list.
-5. Player growth and seasons in the headless game later.
+**Order** (rewritten 17 Dec 12:10 from M31's list; CJ 11:43: "Today we implement 5v5, work on things as we go, and we need to find a way
+to speed up the sim"; 11:46: every step watchable, the menu spec is not a gate; 11:52: off-ball players get open actions, not scripted
+movements, and the sim explores what they learn):
+1. M33: a 5v5 bot game, full court, headless and watchable at /test/ (M31 steps 1 and the least of 7). Four players play today's 2v2
+   code; the other six are placeholders.
+2. Every player a real player, each step watchable: off-ball attackers per player with open actions (M31 step 2, with CJ's 11:52 rule
+   in place of scripted spots); help defence per defender (3); bodies meet everyone (4); rules and records for ten (5).
+3. Speed (M32, then its build) and the overnight runner at 5v5 (M31 step 6, M30).
+4. Seats for humans in 5v5 (M31 step 8) when CJ wants to play in it; online later (9).
+Flaws as we go, each measured first: fouls (headless runs used `foulsOn: true`, CJ plays with fouls off), steals (body capsule, M13's
+`ownCapsule`), short shots (release timing and the rim) (CJ, 17 Dec, Part B). M29 before anything reads attempts from the records.
 **The game-mode chat's part** (CJ, 17 Dec 11:35: "you and the game mode chat can work together today"): through the repo, as with the
 Agent. It writes in its own folder what its analysis needs from a game record and which of its tools come across; it reviews the ported
 analysis there. The Agent builds in `tools/`; nothing in `src/` or `tools/` loads `docs/research/gamemodes/`.
@@ -238,136 +240,51 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M31: 5v5: everything in the game that assumes two players a side, counted (measure only)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a search of `src/`, `sim/`, `tools/`, a headless spike not committed, one report)        For: the Agent project's main chat
-Why: CJ, 17 Dec 11:43: "Today we implement 5v5, work on things as we go". CJ, 17 Dec 11:35: "replicate what the Sim is doing in our
-headless" (the Paper League plays 5v5 full court). The game today has four seats (Blue 1, 2, Red 1, 2; `src/menurules.js`), a 2v2
-teammate bot (`src/teammate.js`, `offBotStep`) and a defender bot; `CLAUDE.md` asks slots to be "human, bot or empty", not fixed counts.
-Spec: measure and report; no game change. (a) Every place that assumes at most two a side or a fixed list of players (seats, `pl`/`mate`/
-`def` globals, arrays sized 2 or 4, physics bodies made at start, bots, rules (possession, inbound, fouls, out of bounds, shot clock),
-online snapshot, stats records, bug log, camera, HUD, sim and tools), each with file and line and what it would need for five. (b) A
-spike not committed: ten bodies in one headless rules game, full court, five bots a side doing anything, timed per physics step against
-today's 1v1 and 2v2, so M32 and the plan know the cost. (c) The order of the build, as small tasks each under 2 hours, from the count: the
-first ends in a 5v5 bot game that runs in both places from the same code: headless (it finishes) and in the browser on /test/, where CJ
-can watch it (a plain way in is enough, for example a Tools or Practice entry; the menu spec is not a gate during development, CJ 17 Dec).
-Every later step also ends in something CJ can see at /test/, not only a headless number.
-Must not change: anything committed in `src/`, `sim/`; the regression run.
+## M33: 5v5, first cut: a full-court bot game, ten players, headless and watchable at /test/
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 3 hours (seat list and six bodies, a matchup table, placeholders, the sim option, drawing ten, a way in, checks)        For: the Agent project's main chat
+Why: CJ, 17 Dec 11:43: "Today we implement 5v5, work on things as we go"; 11:46: "Headless is faster but can get stuck trying to make
+things work or not observing obvious issues, so it's best if there's a way that I can see it as well"; "The menu plan is kinda useless
+while we develop stuff so that isn't a gate"; 11:52: "open up the rules to allow them to do anything rather than coding in specific
+off-ball movements". M31 (archive): the table of what five a side needs; its steps 1 and 7.
+Spec:
+- Players from a seat list: ten seats, the first four are today's H1, A1, H2, A2, made in today's order so 1v1 and 2v2 stay bit-identical;
+  six more made from `playerBodyAt` and `playerColMake`, each with its own build and kit (their own size, as `ownCapsule`), the home and
+  away kits as today. A matchup table for `guardOf` (who guards whom). `teamSize` 5 puts them on, full court, rules on.
+- The ball handler, their guard, one off-ball attacker and their help defender play today's 2v2 code unchanged. The other six are
+  **placeholders** until the next tasks: in one function, clearly named and marked for replacement by the open action set (CJ 11:52),
+  attackers hold a spot, defenders stay between their man and the basket. They are real bodies the others bump into. No other new off-ball
+  movement code.
+- Headless: `sim/match.js` and `sim/cli.js` take the team size (`--team-size 5`).
+- Browser: all ten drawn as today's stick players (each from their own state, own body and kit; the extras need no new moves), the camera
+  framing the full court, and a plain way in on /test/ (a Tools entry or a Practice option, "Watch 5v5"; no menu-spec change needed).
+Must not change: 1v1 and 2v2 in browser and sim; the menus apart from the one entry; online.
+Switch: `teamSize` 5 behind its own setting (`fiveOn` or equal, off on main, on in /test/ so the entry shows); with it off the regression run
+equals the baseline exactly.
 Pass lines:
-1. A table under Results: every assumption found, file and line, kind, what five needs; a `grep` command list the Mediator can re-run,
-   with its counts.
-2. The spike's numbers: ms per physics step and games per hour per thread for 1v1, 2v2 and 5v5 (median of 3 runs each, spread shown).
-3. The proposed task list, each with its size, what it must not change, and what CJ will see at /test/ when it is done; the first one
-   ends in a 5v5 bot game that finishes headless and that CJ can watch in the browser.
-4. Files: `docs/headless-sim.md` (a "5v5" section) and `mediator/TASKS.md` (Results). Nothing else committed.
-Reading rule: timing noise is the spread of the 3 runs; a difference smaller than it is not claimed. Stop condition: if ten bodies cannot
-be made in one game without changing shared code, report which code blocks it and stop there.
-Expected in CJ's game: nothing changes; CJ gets the list of steps to 5v5 and what each costs.
-Results (Agent, 17 Dec 2026):
-- Files and commits: `docs/headless-sim.md`, new section "5v5 (M31)", main 629672c (PR #362); this Results. Nothing else committed (the
-  spike lives in a scratch folder; no `src/`, `sim/` or tools file changed). Stop condition not met: ten bodies were made in one game
-  from outside with the game's own `makePlayer`, `playerBodyAt`, `playerColMake`.
-- In short: the ball handler and their defender are single by nature and stay as they are. What five needs is the off-ball attacker and
-  the help defender as lists (today one each, bound to global names: `mate`, `CTX.off`, `CTX.help`), the roster from seats instead of
-  four named players (`H1`, `A1`, `H2`, `A2`), and every place that names a role ('you', 'mate', 'def', 'help') to name a player.
-- Line 1, every assumption, file and line (the same table is in the doc):
-  | # | Where (file:line) | Kind | What it assumes | What five a side needs |
-  |---|---|---|---|---|
-  | 1 | src/players.js:31-76 (`H1`, `A1`, `H2`, `A2`), :78 `const players = [H1, A1, H2, A2]` | roster | exactly four players, made by hand at load, each with its own special case | players made from a seat list (team, seat, body, kit, controller); `players` as long as the game needs |
-  | 2 | src/player.js:30-31, src/defender.js:34-35, src/teammate.js:48-49 (`playerBody`, `defBody`, `mateBody` and colliders); src/players.js:59-66 `playerBodyAt`, `playerColMake` | bodies | three bodies made at load, a fourth (A2) made lazily | a body per seat from `playerBodyAt` + `playerColMake` (the spike did this for six more without changing code); keep the first four's creation order so 1v1 and 2v2 stay bit-identical |
-  | 3 | src/players.js:81-84 `guardOf`, `mateOf`, `teamLead`, `twoOn` | matchups | one opponent to guard and one teammate per player | a matchup table (who guards whom, settable for switches), `teammates(p)` as a list, `teamLead` = the team's first seat |
-  | 4 | src/players.js:89 `CTX = { att, dfn, off }` + `CTX.help`; :176-201 `offBind`, `bindFor`, `bindOne` | roles | one ball handler, one on-ball defender, one off-ball attacker, one help defender | att and dfn stay single (one ball); `off` and `help` become lists (up to 4 each); `bindFor(att)` binds att/dfn and marks the rest off/help |
-  | 5 | src/players.js:163 `playerOn`; :165-174 `playerShow` (H2 and A2 special-cased) | roster | who is on the floor by identity (H2 with `P.mateOn`, A2 in 2v2) | on the floor by seat filled; one code path for every player |
-  | 6 | src/teammate.js:31 `let mate`, the off-ball bound names (`mate`, `mateBody`, `mateGroup`, `mateCol`, `mateCC`, `skel.mate`, `ANIM.mate`; `\bmate\.` 364 uses in 22 files) | bound globals | the off-ball player is run through one set of global names (`offBind` points them at `CTX.off`) | teammate.js's step and `offBotStep` (teammate.js:277) take the player (`p.f.mate`) and run once per off-ball player; every reader of `mate` asks about a given player |
-  | 7 | src/help.js:50-51, :103, :120, :131-133 | bound role | one help defender (`CTX.help`), guarding `CTX.off` | one help step per off-ball attacker's guard (`guardOf`), each with `p.h` (already per player) |
-  | 8 | src/handling.js:30, :64; src/rules.js:234 `rulesHolder`; src/pdefense.js:19, :110; src/defender.js:48; src/fouls.js:63, :76, :80 | ball state | `ctl.state === 'mate'`: "the teammate has it", meaning `mate` | the state names who holds it (a player id); readers ask that player |
-  | 9 | src/passing.js:27-29, :87 (`passTarget(dir) === 'mate'`) | passing | one pass target | pick the receiver among the teammates (direction, lead, openness); the catch binds that player (`teamCatch`, players.js:388, already does it for `CTX.off`) |
-  | 10 | src/teammate.js:113-116, src/players.js:388 `teamCatch` | possession | the catcher is `CTX.off` | the catcher is whoever caught it |
-  | 11 | src/contact.js:32-39 `contactBodies` | contact | bodies 'you', 'def', 'mate' (not the help defender, not A2's own) | every body on the floor by player id; the pair loop is already n² (45 pairs for ten) |
-  | 12 | src/reach.js:33-34, :73-83, :104 (`['you', 'mate', 'def']`) | reach | three reachers (help reaches in help.js) | every player reaches, by id |
-  | 13 | src/intercept.js:141-142 | loose ball | actors you, mate, def, help | every player an actor |
-  | 14 | src/fouls.js:38, :184, :187 | fouls | bodies you, def, mate; a free-throw setup places `mate` | every body; free-throw line-up for nine others |
-  | 15 | src/rules.js:19 `teamCanPlay` (A1, `P.mateOn`, `twoOn`) | rules | red can play when A1 has a controller and 1v1 or 2v2 | a team can play when every filled seat has a controller |
-  | 16 | src/rules.js:34-42 (kits of H1, A1, H2, A2), :48 `SLOT_PLAYER` b1, b2, r1, r2 | rules / seats | four seats, kits copied from A1 to H2 and A2 | kits per seat (ten); seat ids beyond four |
-  | 17 | src/rules.js:77, :209 (`bindFor(teamLead(team))`), :224-227 (help defender placed between the teammate and the basket) | rules restarts | a restart goes to the team's first player; one help defender placed | restart to the inbounder / first seat; place every defender on their man |
-  | 18 | src/rules.js:244, :252, :259, :363-364, :395 (`who` = 'you', 'mate', 'def', 'help') | rules credit | rebounds, steals, turnovers by role name | by player |
-  | 19 | src/stats.js:79 `statsCredit` (role to player), :145 (`H1`, `A1` for the team record) | stats | four roles map to four players; team meta from the first player | credit by player id (stats.js:118 already lists every player of a team); team meta from the team |
-  | 20 | src/buglog.js:28 `BUG_IDS = ['h1','a1','h2','a2']`, :109 (row has `mate.x`, `mate.z`), :163-164, :189, :344 (`teamSize` 1 or 2) | bug log | four player columns, one off-ball state | ten columns (ids from `players`); a format bump, `tools/buglog.js` reads both |
-  | 21 | src/net.js:390 `NET_OBJS` (one `mate`), :418-419 (`s.c` four roles, one help state `s.hl`), :80, :112-113, :156-187 (friend seated by H2 / A1) | online snapshot | four roles, one off-ball and one help state | every player's role and state in the snapshot (by id); seats by id (`netSeat` already is); size grows about 2.5x |
-  | 22 | src/anim.js:95-101, :130, :591; src/skeleton.js:306; src/loop.js:84 | drawing | one off-ball and one help player drawn from the bound names | draw each player from their own state (`roleMotion` in players.js:126 already does it per player) |
-  | 23 | src/players.js:314-322 `camFocus` | camera | off the ball or helping in 2v2, the midpoint with the ball | unchanged in kind (per local player); full-court framing for ten later |
-  | 24 | src/bot.js:279-280, :382-389, :478; src/teammate.js:66, :260-262 | bots | the ball handler's bot reads one teammate (`mate`) and one help defender | read every teammate and every defender (lists) |
-  | 25 | src/tuning.js:375 `teamSize: 1` (1 or 2); `P.mateOn`, `P.mateWeight`, `P.mateStrength`, `P.mateSecurity` (68 uses in 20 files) | settings | team size 1 or 2; the teammate's body in P | `teamSize` 5 behind its own switch; off-ball players' builds from their kits, not P |
-  | 26 | src/menurules.js:8-9, :19, :34, :49-50 (`SLOT_IDS` b1, b2, r1, r2; `teamSize` 1v1 / 2v2); src/menu.js:216-267, :318; src/menuplay.js:55 | menus | four seats, 1v1 or 2v2 | ten seats; the approved menu spec has four, so CJ first |
-  | 27 | sim/sim.js:22-33 (`API_SRC`: one `mate`), :64-71 `step` (one controller per team drives the bound attacker / defender), :78-92 `state()` (you, mate, def) | sim | one controller per team; the teammate and help defender run their own built-in logic | a controller per player (or per team handing out inputs), `state()` lists every player |
-  | 28 | sim/match.js:11, :23 (`teammate` true/false), :53-57 | sim | 1v1 or 1v1 + passing teammate | `teamSize` option |
-  | 29 | tools/regression.js:365-385, tools/net-test.js, tools/menu-test.js, tools/snapshot-check.js, tools/body-per-possession.js, tools/buglog-*.js (65 uses of H1..A2, 33 of teamSize) | tools | 1v1 and 2v2 | unchanged for 1v1 / 2v2 (they are the "nothing else changed" proof); 5v5 lines added later |
-- Line 1, the grep list and its counts:
-  Re-run from the repo root (main 069b429; `X` leaves out the generated files):
-  ```
-  X='src/bugroots.js|src/shotref.js|src/swishdata.js|src/limits.js'
-  for pat in '\b(H1|H2|A1|A2)\b' '\b(teamSize|twoOn\(\))' 'CTX\.(off|help)\b' '\bmate\.[a-zA-Z]' "'mate'" '\b(guardOf|mateOf|teamLead)\(' \
-    '\b(mateBody|mateGroup|mateCol|mateCC|mateRing|mateHand)\b' "\bwho === '(you|def|help)'" '\bP\.mate[A-Z][a-zA-Z]*\b'; do
-    echo "$pat: src+sim $(grep -rnoE "$pat" src sim --include=*.js | grep -vE "$X" | wc -l) in $(grep -rlE "$pat" src sim --include=*.js | grep -vE "$X" | wc -l) files, tools $(grep -rnoE "$pat" tools --include=*.js | wc -l)"; done
-  ```
-  | Pattern (what it finds) | src + sim | files | tools |
-  |---|---|---|---|
-  | `H1`, `H2`, `A1`, `A2` (the four players by name) | 139 | 7 | 65 |
-  | `teamSize`, `twoOn()` (1v1 or 2v2) | 69 | 17 | 33 |
-  | `CTX.off`, `CTX.help` (the one off-ball and one help player) | 82 | 14 | 4 |
-  | `mate.` (the one off-ball player's state, bound or `p.f.mate`) | 364 | 22 | 20 |
-  | `'mate'` (the role or ball-state name) | 85 | 23 | 7 |
-  | `guardOf(`, `mateOf(`, `teamLead(` | 13 | 3 | 0 |
-  | `mateBody`, `mateGroup`, `mateCol`, `mateCC`, `mateRing`, `mateHand` (bound off-ball body and meshes) | 89 | 8 | 0 |
-  | `who === 'you' / 'def' / 'help'` (roles named, not players) | 42 | 8 | 0 |
-  | `P.mate...` (the teammate's build and switches in P) | 68 | 20 | 2 |
-- Line 2, the spike:
-  Spike (not committed; `/tmp` script on main 069b429, `sim/context.js` as is): a headless rules game, full court, 10-minute clock,
-  watch-bots mode (every player a bot, `__demo.play` = `controlFrame` + `stepPhysics` + `readCur` each step), seed 1; 5 s warm-up, then
-  14 400 steps (120 s of sim time) timed with `process.hrtime`. "5v5" = the 2v2 game plus six more bodies made from outside with the
-  game's own `makePlayer`, `playerBodyAt` and `playerColMake` (no shared code changed) and moved every step through their own character
-  controller towards a spot near the ball: ten bodies in one world, but the six extra run no bot, no rules role, no reach, no contact,
-  no animation. Three runs of each, same seed, one thread (this machine: 2 cores).
-
-  | Game | ms per physics step, 3 runs | Median | Spread | Game clock per sim second | Games per hour per thread (10-min clock) | Sim speed, x real time |
-  |---|---|---|---|---|---|---|
-  | 1v1 | 0.152, 0.177, 0.171 | 0.171 | 0.025 | 0.53 | 156 | 49 |
-  | 2v2 | 0.205, 0.230, 0.232 | 0.230 | 0.027 | 0.63 | 137 | 36 |
-  | 2v2 + 6 bodies ("5v5", bodies only) | 0.290, 0.289, 0.279 | 0.289 | 0.011 | 0.52 | 90 | 29 |
-
-  Games per hour = 3600 / (600 s of clock / clock per sim second x 120 steps x ms per step). Differences bigger than the spread: 2v2
-  costs 0.059 ms a step more than 1v1 (two more players with bots, roles, reach, contact, animation state); the six bare bodies cost
-  0.059 ms more than 2v2. Not measured, an estimate only: five a side with every player doing what the 2v2 players do now, at 2v2's
-  0.03 ms a player: about 0.17 + 8 x 0.03 = 0.41 ms a step, about 65 games per hour per thread at a 10-minute clock (the clock ratio
-  taken as 2v2's). The game clock per sim second differs between the games (0.52 to 0.63) with what happened in each one-seed game (stoppages); it is not a cost.
-- Line 3, the proposed tasks:
-  Proposed order (each its own switch, `teamSize` 5 off by default; with it off, `node tools/regression.js` equals the baseline):
-
-  | # | Task | Size | Ends in | Must not change |
-  |---|---|---|---|---|
-  | 1 | **Headless 5v5, first cut.** Players from a seat list (ten seats, H1..A2 kept as the first four, made in today's order); bodies for the six more from `playerBodyAt`; a matchup table for `guardOf`; `teamSize` 5 puts them on. The ball handler, their guard, one off-ball attacker and their help defender play today's 2v2 code; the other three a side are placed by a simple spacing rule (attackers at five spots, defenders between their man and the basket) as real bodies the others bump into. `sim/match.js` gets a `teamSize` option | 2 h | a headless 5v5 bot game, full court, finishes, with its box score; timed | 1v1, 2v2, the regression, the menus |
-  | 2 | **Every off-ball attacker is a full off-ball player.** teammate.js runs per player (`p.f.mate`, not the bound `mate`), each with `offBotStep`; the ball state names who holds it; passes choose a receiver among the teammates; a catch binds whoever caught it | 2 h | 5v5 games with passes to any teammate; pass and catch counts per player | 1v1, 2v2 (`mate` stays bound for them) |
-  | 3 | **Every defender off the ball helps.** help.js per off-ball attacker's guard (`p.h` is per player already); bots read every teammate and defender (bot.js:279, :382, :478) | 1.5 h | 5v5 games with man-to-man and help; steals and blocks by any defender | 1v1, 2v2 |
-  | 4 | **Bodies meet everyone.** contact, reach, intercept and fouls over every body by player id (contact.js:32, reach.js:104, intercept.js:141, fouls.js:38) | 2 h | box-outs, rebounds and fouls by any of the ten | 1v1, 2v2 |
-  | 5 | **Rules and records for ten.** Restarts and inbounds by seat, credit by player id (rules.js, stats.js:79), bug log columns from `players` (format bump), `tools/buglog.js` reads both | 1.5 h | a 5v5 bug log that replays | 1v1, 2v2 records and old bug logs |
-  | 6 | **The sim and the overnight runner at 5v5.** `sim/sim.js` state of every player, a controller per player, the overnight runner's 5v5 option; then M32's speed work on the measured profile | 1.5 h | 5v5 batches with the stats dashboard | 1v1 / 2v2 batches |
-  | 7 | **Drawing ten in the browser.** anim, skeleton and meshes per player (anim.js:95, :591; skeleton.js:306; loop.js:84), camera framing; Watch bots at 5v5 behind the switch | 2 h | CJ watches a 5v5 bot game at /test/ | 1v1, 2v2 drawing |
-  | 8 | **Menus and seats** (approved menu spec has four seats: CJ first) | after CJ | ten seats, human, bot or empty | the approved spec until CJ changes it |
-  | 9 | **Online with ten** (snapshot per player, lobby seats) | later | | today's online 1v1 / 2v2 |
-- Not done or not checked: the spike's extra six run no bot logic, rules role, reach, contact or animation, so the 5v5 step cost with
-  real players is an estimate (stated as one above). Timing on this 2-core cloud machine; CJ's PC will differ in scale. `sim/` and the
-  online files were read, not run, for 5v5. The browser's per-frame drawing cost for ten is not measured.
-- What CJ should expect: nothing changes in the game; the list of steps to 5v5 and what each costs (doc section "5v5").
-- Added after Ready for review (CJ, 17 Dec 11:52, in chat, recorded in `docs/DECISIONS.md` Part B): "open up the rules to allow them to do
-  anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the
-  outcomes". So the off-ball players should get an open set of actions, not scripted movements; task 1's spacing rule is only a
-  starting policy so a game can finish. Also out of date in the task list above: "menus wait for CJ" (CJ, 17 Dec 11:46: the menu spec
-  is not a gate while developing; every step watchable at /test/). Note added to the doc section "5v5".
+1. Switch off: `node tools/regression.js` "same as baseline" (browser and sim) on Animation; `npm run check` passes.
+2. Headless: `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1` finishes all ten games with a box score for all ten players,
+   no errors; run twice, identical.
+3. Browser: a Playwright run of the /test/ build's entry (or the same page locally with the switch on) shows ten players on the floor, the
+   game clock running to the end of a short game (`--minutes 2` or the setting), no page errors. Screenshots at three moments (tip-off, a
+   half-court set, a shot) under `mediator/evidence/`.
+4. One program: the same seed's first 60 s of game clock give the same shot list (time, shooter, result) in the sim and in the browser
+   page; if the browser cannot be stepped to match, say exactly why (no second game logic to work around it).
+5. Speed: ms per physics step for 1v1, 2v2 and this 5v5 (3 runs each, spread), and games per hour per thread for a 10-minute 5v5 game.
+6. The placeholders live in one named function; `grep` shows no other new off-ball movement code.
+7. Files under Results; `docs/headless-sim.md` "5v5" and `CLAUDE.md` (Modes) updated in the same PR.
+Reading rule: lines 1, 2, 4 exact; line 5's noise is the spread of three runs. Stop condition: if line 2 needs changes to shared code that
+break line 1, stop and report which code; if line 4 fails, report it and stop before any work-around.
+Expected in CJ's game: at /test/, a "Watch 5v5" way in starts a full-court game, ten stick players in two kits. The ball handler, one
+teammate and their two defenders play like today's 2v2 (dribbles, passes between those two, shots, help). The other six are placeholders:
+they stand at spots or stay with their man and get bumped, so the game looks stiff off the ball. That is expected. Things to flag: players
+through each other, anyone the wrong size or colour, the camera losing the play, the game freezing or never ending.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M32: Where a headless game's time goes (measure only), so the sim can be made faster
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a profile of four games, a breakdown, ranked ideas)        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a profile of four games, a breakdown, ranked ideas)        For: the Agent project's second chat
 Why: CJ, 17 Dec 11:43: "we need to find a way to speed up the sim". Mediator, 17 Dec: 4 ten-minute 1v1 rules games took 30 s on 2 threads
 (`node sim/cli.js --rules half --matches 4 --seed 1 --minutes 10 --threads 2 --no-stats`: 127x real time, 64x a thread), so a night on
 CJ's PC is about 150,000 games; the Paper League did 7.4 million, and 5v5 will cost more per step (M31).
@@ -383,12 +300,49 @@ Pass lines:
    `mediator/evidence/`).
 2. Each part: needed for the same result, yes or no, with the reason (file and line).
 3. The ranked ideas, each with its expected gain from line 1's shares and its proof of sameness; results-changing ideas apart.
-4. The same command's time measured 3 times (spread shown); the 1v1 numbers match M31's within that spread.
+4. The same command's time measured 3 times (spread shown); the 1v1 numbers match M31's within that spread, or the gap is explained
+   (Mediator, 12:10: M31's spike ran the watch-bots path with `readCur`, 49x real time; `sim/cli.js` ran 127x; say which parts differ).
 5. Files: `mediator/evidence/` (profile), `docs/headless-sim.md` ("Speed" section), `mediator/TASKS.md` (Results).
 Reading rule: the noise is the spread of three timed runs. Stop condition: if the profile cannot attribute over 80% of the time to named
 parts, say what is unattributed and stop.
 Expected in CJ's game: nothing changes; CJ gets how much faster the sim can be made without changing a result, and what it would take.
-Results (Agent): -
+Results (Agent):
+- Nothing committed in `src/` or `sim/`. Commits: PR #366 (1e1b370, `docs/headless-sim.md` "Speed (M32)": the full table, ideas and
+  proofs); this commit on main: Results and `mediator/evidence/2026-12-17-m32-profile-worker1.cpuprofile.gz`, `-worker2...gz` (the two
+  workers' `node --cpu-prof` profiles of the command, main 5d1495e), `2026-12-17-m32-profparts.js` (puts every sample in exactly one
+  part; usage on its first line; re-run from the committed files gives the same table, total 100.0% of 89.23 s CPU), and
+  `2026-12-17-m32-prototype.patch` (the scratch changes behind the ideas, never committed to code).
+- Line 4, timing (`node sim/cli.js --rules half --matches 4 --seed 1 --minutes 10 --threads 2 --no-stats`, this machine, 2 cores): 41.5,
+  40.0, 40.8 s (spread 1.5 s); "3818 s of game time ... 93x real time (46x per thread)". About 0.178 ms CPU per physics step
+  (2 x 40.8 s / 458k steps). M31 has no Results yet; its spike numbers in `docs/headless-sim.md` (1v1, full court, one thread): 0.171 ms
+  a step (0.152 to 0.177), 49x real time per thread: ours is inside that spread. (The Mediator's 30 s was on another machine.)
+  With stats on (default, `--stats-dir /tmp/...`): 42.7, 42.0 s.
+- Line 1, breakdown (share of 89.23 s CPU in both workers; sums to 100.0%): bots' block read for the shot choice (`blockHere`) 13.8;
+  character controllers 12.0; shot aim from the measured map (`planAim`) 10.2; Rapier world step 8.8; Rapier post-step re-listing
+  (`mapNewSoftBodies`) 8.3; other offence decisions 6.9; player movement and stance 5.7; bot defence and loose balls 5.5;
+  `stepPhysics` itself (inlined steps) 5.1; defender body 5.0; ball handling, shots, passes 4.5; contact, hoop, ball 4.0; garbage
+  collection 2.9; reach 2.9; rules and fouls 2.5; input, sim glue 0.9; start-up 0.9. Poses and animation 0, session log 0.05%, stats
+  0.02% (both off in this command). Unattributed: 0 (stop condition not met).
+- Line 2, needed or not, with file and line: in the table in `docs/headless-sim.md` "Speed". Not needed for the same result: Rapier's
+  post-step re-listing (no object is made inside a step), Rapier's own timers (`performance.now`, about 1.1%), the block read that only
+  fills a log line with the log off (`src/bot.js` 530, 0.5%), and the repeated work inside `planAim` and the allocations in `heightAt`
+  and the block model. Poses are not run headless (`sim/sim.js` 33: `applyControl` + `stepPhysics` only).
+- Line 3, ideas that keep results identical, each tried in a scratch copy and added one at a time, each step checked: the summary and
+  match totals and all 793 shots (sorted; the workers finish in any order, so the unsorted file differs between runs of even the
+  unchanged code) identical to the original. One timed run each: (1) skip Rapier's re-listing 41.2 -> 38.4 s; (2) `heightAt` in plain
+  numbers 38.4 -> 35.7; (3) block model in plain numbers 35.7 -> 34.5; (4) `planAim` cache of fitting cells and nearest-make distances
+  34.5 -> 32.3 (`planAim` 10.2% -> 4.4% in a second profile); (5) Rapier timers on a fixed clock in workers 32.3 -> 33.3 (inside the
+  noise: no gain shown). All together, timed 3 times: 32.4, 33.9, 33.7 s against 41.5, 40.0, 40.8: about 18% less time (1.22x), well
+  over the 1.5 s spread. Session logs of whole games with all of them, `--replay 1` and `--replay 3`: 13 049 and 12 630 lines, 0
+  lines differ. (6) the log-only block read: not tried, 0.5%. Proof when built: regression equal to the baseline, plus the same
+  file comparisons over more seeds in 1v1, 2v2 and full court.
+  Results-changing, apart, for CJ: physics at 60 instead of 120 steps a second (close to half the time); bots deciding every 2nd or 4th
+  step (up to about 10%); a coarser block read (about 5%); fewer court colliders or simpler controller settings (unknown). Estimates only.
+- Not done: no idea committed (the spec forbids it); ideas 1 to 5 not tried on 2v2 or full court; the per-idea times are single runs
+  (only the whole stack has three); a Rapier upgrade not looked at. The `/tmp` cmp script's sameness check reads `--out` and `--shots`;
+  the box score in `--out` is in the summary it compares.
+- Expected in CJ's game: nothing changes. If the five ideas are built, the same games come out about 1.2x faster; beyond that needs a
+  choice from CJ that changes results.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
