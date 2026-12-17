@@ -285,6 +285,22 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M78: The overnight hunt skips a frozen game: it ends it, records it and moves on
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the game runner, the record, the summary)        For: the main chat, NOW (before CJ starts the run, 03:55)
+Why: CJ, 18 Dec 03:39 (M71): "on everywhere, with a note to the mediator to include a fail safe task. a frozen game is observed and skipped in the
+training." M71 (archive): 3 of 10 5v5 games freeze to the 2400 s cap (an inbounder pinned among stand-ins), each costing the hunt several games' time.
+Spec: tools only (`tools/stall-find.js` per game, `tools/stall-hunt-sum.js`): a game in one stall longer than 120 s of sim time ends there; its
+line records it as "frozen" with the stall's state and log lines (as stalls are kept now); the summary counts frozen games and lists them first
+under Stalls, and leaves them out of the choice and "Is it real?" rates (said in a line).
+Pass lines: 1. `node --check` on both files; `npm run check` passes. 2. `node tools/stall-find.js --sizes 5 --seeds 4-4`: the game ends as frozen
+within about 120 s of its stall's start, the summary lists it.
+Keep it lean: each check once. Report at once if it takes more than 10 minutes.
+Expected in CJ's game: nothing changes; tonight's hunt wastes no hours on a frozen game, and the morning list shows each one.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M77: Fatigue: a stamina bar that refills fast, and a maximum that falls when sprints are stacked back to back
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 90 minutes (the two layers, the body penalties, bots reading it, the bar on screen, the counts)        For: Duet (this task allows changes in `src/`; pull before each push, `src/bot.js` may also be touched by M71)
 Why: CJ, 18 Dec 02:51: "a sprinter uses up his bar, sprinting from one side to the other renders him nearly useless for the next play. we can use
@@ -347,159 +363,6 @@ Pass lines:
 Keep it lean. Report a hitch at once (Agent rule 9).
 Expected in CJ's game: a long miss clanks as now; a mid-range miss clanks more quietly; a dunk no longer rattles off three or four clanks.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M75: Tonight's summary checks itself and warns of an exploit: box score against shot record, play variety, NBA mix and pace
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (per-game numbers in the hunt's line, the summary's "Is it real?" section, a short run)        For: the main chat, after M73 (same files); in before CJ starts the run if it can be
-Why: CJ, 18 Dec 03:00, passing on the research room's read (`docs/research/gamemodes/paperleague/bridge-to-game.md` section 8): "Missing from
-the list: the measuring itself. The box score misses 14% of attempts against the shot record (measured 17 Dec) ... Until the box score and
-the shot record reconcile to zero (an automatic check in every run), every rate the hunt reports is biased"; and the exploit signs for
-tonight: "play-type mix and its concentration (one number: the effective number of plays in use), shot mix and pace against the NBA,
-possession length, usage spread, teleports and stalls per game, and the spread between two identical runs."
-Spec: tools only (`tools/stall-find.js`'s per-game line, `tools/stall-hunt-sum.js`, `tools/stall-hunt.js`). Per game: (a) field-goal
-attempts by the box score (`src/stats.js` record) and by the shot record (every shot released: the SHOT/FINISH log or the stats shot rows),
-and the difference, by shot kind; (b) the effective number of plays in use (exp of the entropy of M64's first-choice mix, by team);
-(c) shot mix (rim, mid, three; dunk share) and pace (possessions and points per game minute), beside the NBA's (`data/reference/nba-*.json`,
-source ids); (d) possession length (median, share under 5 s); (e) usage spread (each seat's share of the team's shots and turnovers, and
-the largest share); (f) the hunt plays seed 1 of each size twice at the start, and the summary reports any difference between the two (it
-must be none). The summary opens with an "Is it real?" section: the box/shot difference (must be 0; if not, every rate below is marked
-biased), the identical-run difference, then the exploit signs against the NBA, before M64's choices.
-Must not change: the game; the hunt's other sections.
-Switch: none (a tool).
-Pass lines:
-1. `npm run check` passes.
-2. A short hunt (2 seeds a size): the section printed; one game's (a) checked by hand against its log (counts equal); the seed-1 repeat shown.
-3. The NBA figures each with a source id (existing files only; a figure with none is left out and listed).
-Keep it lean. Report a hitch at once (Agent rule 9).
-Reading rule: (a) and (f) are exact. Stop condition: if the shot record cannot be read without a change in `src/`, say so and report (a) as
-"not measurable yet".
-Expected in CJ's game: nothing changes. The morning summary says first whether its own numbers can be trusted, then whether one play is
-dominating.
-Results (Agent): Commit 980934d (main), tools and docs only, nothing in `src/`: `tools/stall-find.js` (each game's line gains `audit`: box
-attempts, shot-record attempts by kind, the box-counted stats rows by kind, plays in use by team, shot mix, pace, possession lengths, each
-seat's attempts and turnovers), `tools/stall-hunt.js` (seed 1 of each size played twice first, in two processes, into `repeat-a.jsonl` and
-`repeat-b.jsonl`; `--no-repeat` skips them), `tools/stall-hunt-sum.js` ("Is it real?" section, first after the Builds line, before Games and
-Choices), `docs/launcher.md` ("Is it real? (M75)").
-The shot record is read from the log alone: every `SHOT Shot from X m` line (written by `startShotTrack` when a shot leaves the hand), less
-one per `RULES Free throw n of m for` line; its kind from a `FINISH Dunk let go`/`Dunk release` (dunk) or `Layup chance` (layup) line
-within 0.02 s, else a jump shot. No `src/` change was needed.
-- Pass 1: `npm run check` exit 0, once.
-- Pass 2: short hunt `node tools/stall-hunt.js --procs 2 --sizes 2,5 --from 1 --to 2 --builds average` (4 games plus the 2 repeats). The section,
-  raw:
-    ## Is it real? (4 games)
-    Attempts: box 332, shot record (every shot the log saw leave the hand, free throws out) 332, difference 0, the rates below can be trusted on this count
-      by kind, shot record against the box-counted stats rows: jump shot 161 / 161, dunk 155 / 155, layup 16 / 16
-    Identical runs (seed 1 of each size, twice): 2 pairs, no difference (score 2v2 49-34, 5v5 42-51)
-    
-    ### 2v2
-    - Plays in use (exp of the entropy of each team's first-choice mix): median 3.51, lowest 2.97, highest 3.69 (of 4 team-games)
-    - Shot mix of 165 attempts: at the rim (dunks, layups, or within 0.91 m) 51.5% (NBA 22.6%, 0-3 ft, bbr-nba-2025); dunks 44.2% (NBA 6.1%, bbr-nba-2025); threes 30.9%; other twos 17.6%
-    - Pace: 4.13 attempts per team per game minute (NBA 1.86: 7318 FGA a team-season / 82 / 48, bbr-nba-2025); 10.90 possessions and 9.45 points a game minute (both teams)
-    - Possession length (sim seconds): median of games 6.27 s, under 5 s 46.3%
-    - Usage: largest share of a team's attempts 64% (2v2 seed 2 home1); largest share of a team's turnovers 82% (2v2 seed 1 home1); an even split is 50% a seat
-    
-    ### 5v5
-    - Plays in use (exp of the entropy of each team's first-choice mix): median 3.46, lowest 2.86, highest 3.52 (of 4 team-games)
-    - Shot mix of 167 attempts: at the rim (dunks, layups, or within 0.91 m) 55.1% (NBA 22.6%, 0-3 ft, bbr-nba-2025); dunks 49.1% (NBA 6.1%, bbr-nba-2025); threes 29.3%; other twos 15.6%
-    - Pace: 4.17 attempts per team per game minute (NBA 1.86: 7318 FGA a team-season / 82 / 48, bbr-nba-2025); 11.05 possessions and 9.80 points a game minute (both teams)
-    - Possession length (sim seconds): median of games 5.12 s, under 5 s 48.0%
-    - Usage: largest share of a team's attempts 63% (5v5 seed 1 away1); largest share of a team's turnovers 76% (5v5 seed 1 away1); an even split is 20% a seat (the six placeholders never shoot, so 25% among the four bots)
-    No sourced NBA figure in the repo, so not compared: three share, mid-range share, possessions and points a minute, possession length, usage.
-  Hand check (a), 2v2 seed 1, average builds, whole log with `--log`: `grep` counts 81 `Shot from` lines, 0 free-throw lines, 35 `Dunk let go`,
-  4 `Layup chance`; the record: box fga 81, shot record jump shot 42, dunk 35, layup 4 (81), box-counted stats rows 42 / 35 / 4. Equal.
-  Seed-1 repeat: "2 pairs, no difference" (whole game lines compared, only the timestamp left out).
-- Pass 3: NBA figures used, each with its source id: rim share 22.6% (0-3 ft), dunk share 6.1% (`data/reference/nba-dunks.json`,
-  `bbr-nba-2025`); 1.86 attempts a team per game minute, derived from the same file's 7318 FGA a team-season / 82 / 48 (`bbr-nba-2025`).
-  Left out, no sourced figure in the repo: three share, mid-range share, possessions and points a minute, possession length, usage.
-- The research's "box misses 14% of attempts" does not show on main now: 0 difference in all 4 games (332 / 332). I did not find which run
-  the 14% came from; M42's record fix and fouls off (no free throws) may be why. With fouls on, the free-throw lines are taken out as above.
-- "At the rim" counts dunks and layups as well as shots within 0.91 m, because ZBall's shot distance is taken at the feet (a dunk's feet
-  are 1 to 2 m out); the NBA's 0-3 ft is the shot's distance. Possession length is in sim seconds between possession starts.
-- Must not change: no `src/` file; the other sections print as before.
-- CORRECTION (03:4x): after the short hunt I reworded one line of `tools/stall-hunt-sum.js` with an apostrophe inside a single-quoted
-  string and did not re-run it; `npm run check` does not load that file, so main's summary did not load from 980934d. Fixed (reworded),
-  `node --check` on all three hunt tools, a short hunt (seed 1, both sizes, average builds) and its summary ran (exit 0, every section printed).
-- What CJ should expect: nothing in the game. The summary opens by saying whether the counts agree and whether two runs of one seed
-  matched, then the signs against the NBA (tonight, dunks at about 44 to 49% of attempts against the NBA's 6.1%, and pace about twice the NBA's).
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M71: Every restart is unbroken: no teleports; play starts from the sideline with an inbound pass
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 75 minutes (the restart, the inbounder's walk and pass, the receivers, the checks)        For: the second chat (after M67, before M66)
-Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed, and play starts from the side line." 17 Dec 22:52: "there needs to be a
-sequence of unbroken play between resets, as it would in real life." M62 (archive, Duet): 5v5 seeds 1 to 10: 923 placements over 0.5 m at
-out-of-bounds and shot-clock restarts, up to 26.9 m (`rulesPlaceYou`, src/rules.js 264, 273, 277, 279; `defSetOn` src/defender.js 81).
-Spec: behind the switch, full court, every restart other than a make (out of bounds, shot clock and other violations; fouls with no free
-throws): nobody is placed and no speed is zeroed. The ball is dead at the spot it went out (or the nearest sideline spot for a violation, as
-the rules say: source the spot rule, FIBA Art. 17 or NBA Rule 8, into `data/reference/`); the inbounding team's nearest player walks or runs
-to that spot outside the line at his own speed, takes the ball, and has 5 s (Rule 10, already sourced) to pass it in to a teammate; the
-others keep playing (bots get open, defenders guard) the whole time; the game and shot clocks start on the touch inside (M41's source). The
-inbound pass is a real pass (the game's pass), so it can be intercepted. A 5 s violation gives the ball to the other team the same way.
-Half court's check ball as today. After a make as M51 (no change).
-Must not change: half court; after a make; free throws; the switch-off path.
-Switch: `liveRestarts` (on by default); with it off the regression equals the baseline.
-Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on, reason in the commit).
-2. `node tools/stall-find.js --sizes 2,5 --seeds 1-10` (M62's placement count): placements over 0.5 m at restarts 0 (M62: 923 in 5v5); stalls
-   0 or each listed with its cause; idle bot steps in a dead ball 0 (M51's restart-check measure, extended to these restarts).
-3. Inbounds: count; time from the ball going out to the inbound pass (median, max); passes intercepted; 5 s violations.
-4. The spot rule in `data/reference/` with its id; a seeded game's log showing an inbound from the sideline spot where the ball went out.
-Keep it lean: each check once. Report a hitch at once (Agent rule 9).
-Reading rule: line 2's counts are exact (0). Stop condition: if the game's pass cannot start from outside the court line, stop and say what blocks it.
-Expected in CJ's game: when the ball goes out, nobody jumps anywhere: a player jogs to the sideline where it went out, the others move to get
-open or guard, and he passes it in.
-Results (Agent):
-Time (git): In progress 02:57 (adf6efe); code 60ddfd7 at 03:42; Results 03:44. Hitch reported to CJ mid-task (stalls); CJ's answer below.
-Files: `src/rules.js` (`rulesRestart` 214: the out-of-bounds, violation and no-free-throw foul call sites go through it; `rulesInboundSpot`
-222; `rulesLiveInbound` 227; the dead ball held at the spot and no out-of-bounds while it is taken; the throw-in stages at 487; the
-clocks; `rulesGained`; `rules.inbound` cleared by rulesDead, free throws and rulesLiveMake), `src/bot.js` (`throwIn()` 498: 2v2/5v5 wait
-0.8 to 2 s then pass to the teammate; 1v1 steps in; the fetch chase goes to the ball outside the line, round bodies; with liveRestarts on,
-`botBodiesOther` also lists the two basket supports and `botRoundBodies` takes the less crowded side), `src/handling.js` (no dribble while
-holding a throw-in, 2v2), `src/teammate.js` (no catch of the throw-in's ball), `src/tuning.js` (`liveRestarts: 1`), `src/panel.js`,
-`src/bugroots.js`, `tools/baseline.txt`, `tools/stall-find.js` (throw-in counts per game), `data/reference/throw-in-rule.json` +
-`sources.json` (id `throwin-fiba17-nba8`), `docs/rules.md`, `docs/STATE.md` (register), `docs/DECISIONS.md` (CJ 03:39).
-Stop condition: not met: the game's pass starts from outside the line (236 + 168 throw-in passes below).
-Not as the Spec in two places: (1) for a violation or foul the ball is in a player's hands, so it is put down at the throw-in spot (an
-official's hands): a ball move, not a player placement; the log gives the distance ("the ball N m from there"). (2) 1v1 has nobody to
-pass to: the ball is in play when the inbounder steps onto the court with it.
-1. `liveRestarts` 0: `node tools/regression.js` "same as baseline" (browser and headless), on the final code and again after rebasing onto
-   M75 (tools only). Baseline re-recorded with it on; `npm run check` exit 0.
-2. `node tools/stall-find.js --sizes 2,5 --seeds 1-10`, `--set liveRestarts=0` against on (the last run, on3, after two fixes found by
-   the earlier runs: the dead ball knocked behind the basket support, and the inbounder walking into the support or between two bodies):
-
-   | | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
-   |---|---|---|---|---|
-   | Placements over 0.5 m | 907 | **6** (all in play, max 1.82 m) | 947 | **0** |
-   | Largest placement | 26.42 m | 1.82 m | 26.63 m | 0 |
-   | Stalls (over 10 s) | 0 | 4 (50 s in all, 10.7 to 15.4 s each) | 1 (272 s) | 9 |
-   | Games not over at 2400 s | 0 | 0 | 0 | **3** (seeds 4, 7, 10) |
-
-   **NOT MET: placements are not 0 (6 in play in 2v2, 1.1 to 1.8 m, not at restarts: not traced) and 5v5 has 3 games that freeze.** Traced
-   5v5 seed 4 (447 s): a throw-in at -14.35, 7.2; the inbounder (26 m away at the other end) is wedged at 11.6, 5.8 among four bodies
-   within 0.6 m (the two corner stand-in seats of 5v5 and two players pressing), stick held at the ball, speed 0, for 1952 s; nobody else
-   may take the ball. The same pin as M61 (a body against 5v5's stand-in seats, which do not give way). Seeds 7 and 10 not traced. 2v2's
-   four stalls are 10 to 15 s loose balls: three in play (seed 5 at 1.3 and 0.4 m high, seed 6) and one at a throw-in spot (seed 9,
-   ball on the floor at -14.35, 1.1: a fetch that took 15 s); not traced.
-   Idle bot steps in a dead ball: these restarts have no dead phase now (the dead phase is left only for free throws and, with
-   liveAfterMake on, nothing else in full court); not measured separately.
-   **CJ (03:39), asked whether to ship it on everywhere, on except 5v5, or off: "on everywhere, with a note to the mediator to include a fail
-   safe task. a frozen game is observed and skipped in the training. if we cant fix it before then"** (docs/DECISIONS.md). So it is on
-   everywhere. **Proposed (CJ's request): a fail-safe task for a game that freezes**, and the pin itself (bodies that do not give way,
-   with M61).
-3. Throw-ins (on3): 2v2 236, every one passed: time from the ball going dead to the pass median 2.5 s, max 5.8 s; intercepted 22; 5 s
-   violations 0. 5v5 171, 168 passed (3 never fetched: the frozen games), median 2.6 s, max 103.3 s; intercepted 19; 5 s violations 0.
-4. Source: `data/reference/throw-in-rule.json`, id `throwin-fiba17-nba8` (FIBA Art. 17; NBA Rule 8 II, III). A seeded game (2v2 seed 1,
-   main defaults before the last two fixes):
-   `36.44s RULES You stepped out of bounds with the ball at 11.03, 7.39. Ball to blue.` / `Throw-in for blue after out of bounds at 11.0,
-   7.8 (the ball 0.4 m from there): Teammate (1.3 m away) goes to it, nobody placed. Clocks stopped until it is touched inside.` /
-   `36.55s You has the throw-in, 0.11 s after the ball went dead: 5 s to pass it in` / `38.47s BOT Teammate bot: passes the throw-in to the
-   teammate after 1.92 s` / `38.56s Throw-in pass, 2.12 s after the ball went dead (2.01 s held)` / `38.82s Throw-in touched in by you,
-   2.37 s after the ball went dead. Clocks start.` (The names come from the matchup's roles: "You" is the bound seat.)
-Expected (Agent's reading, the Mediator's to confirm): when the ball goes out, nobody jumps anywhere; a player jogs to the line where it
-went out and passes it in after a second or two, and the clocks start on the catch. In 5v5 a throw-in can leave the game frozen (3 in 10).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
