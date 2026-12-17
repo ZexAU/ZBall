@@ -142,35 +142,38 @@ Claude Doc https://claude.ai/artifact/XQe7UW4opBYTT2r6mPrTfJ, to be committed by
 into stillness against a stop into a re-launch, or reading intent from the stick: those are the new briefs.
 Agreed by CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least ensure our game can map the systems to match".
 
-## Plan: the Paper League and the game's numbers (Mediator, 17 Dec)
+## Plan: the game's numbers, measured in the game itself (Mediator, 17 Dec; replaces the first version of this plan)
 
-CJ, 17 Dec (quoted in the research room's brief, `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to
-matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the
-game directly"; "this bit is numbers and the actual implementation exceeds me, but i hope you two can work something out"; and the risk:
-"im worried that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't
-achieve". On the first overnight results: "the data is so tainted it's almost useless" (no height, reach or blocks in the simulator).
+CJ, 17 Dec 11:35: "I want to prepare our game first, and ideally replicate what the Sim is doing in our headless, rather than making two
+separate programs run identically. The current Sim data is essential a proof of concept and shouldn't shape our decisions yet. If you and
+the game mode chat can work together today to ensure the overnight run tonight is faithful to the current live state of our game, and
+automatically update as we do our game, that's the goal." Earlier: "i really wnat the data to matter for our game, whether it be the game
+itself, or the best way to handle player growth"; "im worried that the things we draw from the simulator though wont be able to be matched
+in game".
 
-**What the Mediator takes from the brief (read 17 Dec).** The brief is good and honest about its limits. Its order (its section 4) is
-accepted with one change: before the game's numbers price anything, the game's own records must agree with themselves. Today they do
-not: the rules box score has 2,844 field-goal attempts where the shot record has 3,325 (14% missing, 3P% 37.3 against 31.6), so every
-number measured from the game, by the simulator's `measure.js` or by any price list, rests on an instrument nobody has checked. And the
-game's bots release 179 of 188 wide-open jumpers early on the meter (8% made): a price list measured on that would price a bot habit,
-not a rating. CJ's worry is answered by the brief's own item 4: a simulator finding is used in the game only in an area where the same
-builds give the same answer in both engines.
+**What it means.** One program: the overnight run plays ZBall's own headless sim (`sim/`, the same code and rules step as the browser),
+never a copy of its logic. The Paper League's method comes across (random builds, a pool runner, value per player, a price per rating
+with its noise: `paperleague/pool.js`, `analyze.js`) as tools in `tools/`; its dice engine does not. Faithful means the build CJ plays:
+the `/test/` build (`Animation` with the switches `pages.yml` turns on at deploy). Updates by itself means the run starts from the branch's
+newest commit, reads the same switch list the deploy uses, and stamps every record with the commit and the settings, so nights on
+different builds are never mixed. The Paper League's numbers do not shape decisions (CJ). The transfer check (old phase 2) is no longer
+needed: there is no second engine to agree with.
 
-**Phases** (each a series of small tasks; a phase starts when the one before is Done):
-0. **Trust the game's own numbers** (measure, then fix the cause): M29 the box score against the shot record; then why bots release
-   open jumpers early (bot games, `tools/stats/`), then the free-throw rate (0.50 per shot against 0.24) and steals (82% of turnovers
-   against 57%) if CJ calls them bugs (A16).
-1. **Measure the game the way the simulator needs** (brief items 1 and 2): random builds through the headless sim with the brief's
-   `analyze.js` method, 1v1 first (the start of the build testing programme, which CJ opens when he calls the game stable enough, Part B);
-   a headless 2v2 with the 2v2 bots on both sides (today `--teammate` plays one side only); records by distance, contest, both bodies.
-2. **The transfer check** (brief item 4): the same builds through both engines, agreement per area (shooting, finishing, defence,
-   rebounding). Only an area that passes takes simulator findings into the game.
-3. **One player record for both engines, and the simulator where the game cannot go** (brief items 3 and 6: seasons, growth, decades),
-   each finding back through phase 2.
-The simulator's body (brief item 5) is the research room's own work in its folder, by CJ's word to it; no Mediator task.
-Which picture CJ means by "into the game directly" is A15.
+**Speed** (Mediator, 17 Dec): 4 ten-minute 1v1 rules games in 30 s on 2 threads in the cloud workspace (127x real time, 64x a thread).
+CJ's PC (Ryzen 7900X, 23 threads, `paperleague/README.md` overnight run 1): about 15,000 games an hour, 100,000 to 150,000 a night.
+Enough for about 2,000 random builds at 50 or more games each, 1v1. Not millions: the run is sized to the noise, not to a target count.
+
+**Order:**
+1. Tonight: M30, the overnight runner on the game (1v1, what the headless sim can play today). Its results measure the game as it is,
+   flaws included (bots' early releases, M29's record gap): a diagnosis of where the game breaks (Part B, build testing), not prices.
+2. M29 (the two shot counts) before anything reads attempts from the records; it can run beside M30.
+3. Then preparing the game (CJ: "prepare our game first"): the measured flaws one at a time, each measured first (A16).
+4. Headless 2v2 with the 2v2 bots on both sides (today `--teammate` plays one side only), then the runner in 2v2.
+5. Player growth and seasons in the headless game later; the Paper League's research on them (`../growth.md`, `../seasons.md`) is the
+   idea source, re-measured in the game.
+**The game-mode chat's part** (CJ, 17 Dec 11:35: "you and the game mode chat can work together today"): through the repo, as with the
+Agent. It writes in its own folder what its analysis needs from a game record and which of its tools come across; it reviews the ported
+analysis there. The Agent builds in `tools/`; nothing in `src/` or `tools/` loads `docs/research/gamemodes/`.
 
 ## Research briefs for Claude Duet (Mediator)
 
@@ -223,7 +226,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 00:47 | Bot dunk choice: two misses (M7, M9); the remainder is about 0.8% of dunk choices where the body changes in the one physics step between the bot's input and the press, the same exposure a person's R2 has | Closed by CJ, 17 Dec 01:25 ("Happy to close it"): parity with a person |
 | 17 Dec, 02:12 | From M19: the hold-the-centre term uses the previous step's pose; the pelvis spring lags a moving planned height in cuts | Not yet tasks; after M22 |
 | 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
-| 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly" | "Plan: the Paper League and the game's numbers" above; M29 first; A15 (what "directly" means), A16 (bug or choice) |
+| 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly". 11:35: "replicate what the Sim is doing in our headless ... the overnight run tonight is faithful to the current live state of our game, and automatically update as we do our game" | "Plan: the game's numbers" above; M30 (tonight's runner), M29; A16 (bug or choice) open |
 | 17 Dec | Research room's findings about the game (bot games, 1v1, 24 games): free throws 0.50 per shot (real 0.24), FT 91.6%, steals 82% of turnovers (real 57%), 5% of shots from 3 to 10 ft, wide-open jumpers 8% made (179 of 188 early releases); `sim/cli.js --teammate` cannot play a real 2v2; the off-ball bot's `OFFB.stay` 0.45 may explain little off-ball movement | Measured, not diagnosed. Record agreement: M29. Early releases: next task in the plan. FT rate and steals: after A16. 2v2 headless: plan phase 1 |
 | 17 Dec | Found by the Mediator checking M28: `docs/menu-spec.md` (on `Animation`, line 418) still says virtual buttons are "not planned"; in a sideways menu the Jump button covers the menu's bottom right corner; menu rows cannot be tapped (the spec's tap to activate) | Not yet tasks; small; after CJ has tried M28 on his phone |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
@@ -232,6 +235,58 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
+
+## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: the Agent project's main chat
+Why: CJ, 17 Dec 11:35: "ideally replicate what the Sim is doing in our headless, rather than making two separate programs run
+identically. The current Sim data is essential a proof of concept and shouldn't shape our decisions yet. If you and the game mode chat can
+work together today to ensure the overnight run tonight is faithful to the current live state of our game, and automatically update as we
+do our game, that's the goal." Plan: "the game's numbers, measured in the game itself".
+Spec (defaults marked "default" are the Mediator's, for CJ to change):
+- A pool runner in `tools/pool/` that plays ZBall's headless sim (`sim/`, through the same entry `sim/cli.js` uses), never a copy of game
+  logic. 1v1, rules on, half court (default), 10-minute games (default), bot against bot at one IQ level for every player (default
+  Pro, so builds differ and minds do not). Random builds (default 2,000 players): height and wingspan in the game's ranges, every rating
+  random up to its real ceiling for that height (`limits.js` `ratingCeiling`), overall not capped (so cheap and expensive builds both
+  show; the overall is recorded). Pairings at random, each player in about the same number of games; threads as the PC has; it runs until
+  a time limit (`--hours`) or a game count and can resume after a stop.
+- Records through `tools/stats/store.js` (the game's own record), plus per game: both builds (ratings, body), the commit hash, and a hash
+  of the full settings dump.
+- One switch list: the settings `/test/` turns on at deploy move into one file that both `.github/workflows/pages.yml` and the runner read
+  (today they are `sed` lines in `pages.yml`: `animGait`, `ownCapsule`, `touchControls`). The runner plays with that list by default
+  (`--build main` plays main's defaults).
+- Updates by itself: a launcher for CJ's PC (beside `paperleague/overnight.cmd`'s pattern) that fetches and checks out the newest
+  `Animation` commit, prints the commit and the switch list, then starts the runner. Nothing to edit when the game changes.
+- Analysis: the Paper League's method ported into `tools/pool/` (value per player, what overall predicts, a price per rating with its
+  noise, by repeat pairings), reading the game's records; it groups by the stamp and never mixes two commits or settings in one table.
+- The game-mode chat's needs: if `docs/research/gamemodes/paperleague/` has a note on what its analysis needs from a game record by the
+  time this starts, follow it; list what was and was not taken. Do not edit that folder.
+Must not change: anything in `src/` or `sim/` behaviour; the browser game; the regression run.
+Switch: none (tools only); `node tools/regression.js` equals the baseline exactly (shown).
+Pass lines:
+1. `node tools/regression.js`: browser and headless "same as baseline"; `git diff --stat` shows no file in `src/`.
+2. Same game, same result: one fixed-seed pairing played by the runner gives the same game record as the same pairing through `sim/cli.js`
+   (identical score and shot list), shown.
+3. Faithful to /test/: the runner's settings dump with the switch list equals the settings the deployed /test/ build reports (every key
+   the list touches, and the hash); `pages.yml` reads the list and the next deploy still sets them (deploy log or /test/'s files).
+4. Stamps: every record carries the commit and settings hash; the analysis given records from two commits prints two tables, not one.
+5. The judge: on a short run (default 200 players, 20 games each) the analysis, run twice on the same seed, gives identical tables; a
+   dummy rating added to the record that the game never reads prices at zero within its printed noise; the shot rating's price (a rating
+   the game does read) is above its noise. Raw tables under Results.
+6. Throughput: games per hour per thread measured, and the estimate for 23 threads over 10 hours; the runner prints its own rate.
+7. CJ's instructions: one paragraph in `docs/headless-sim.md` ("Overnight pool"): which file to double-click, how long, where the
+   results land, how to send them (or how they reach the repo).
+8. Files: `tools/pool/`, the launcher, the switch list file, `.github/workflows/pages.yml`, `docs/headless-sim.md`, `mediator/TASKS.md`
+   (Results). Nothing in `src/`, `sim/` or `docs/research/gamemodes/`.
+Reading rule: line 5's noise is the spread between the two identical-seed runs (must be zero) and the printed per-rating noise (a price
+counts only above it). Stop condition: if line 2 fails (the runner's game is not the game's), stop; nothing runs tonight on a copy. If
+throughput gives fewer than 50 games per player for 2,000 players in 10 hours on 23 threads, lower the player count, not the games.
+Expected in CJ's game: nothing changes in play. Tonight CJ double-clicks one file before bed; in the morning there is a results file and a
+table of which of ZBall's ratings change who wins in 1v1, stamped with the build he was playing. It describes the game as it is today,
+including its known flaws; it is for finding where the game breaks, not for setting prices.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M29: Why the box score and the shot record disagree on field-goal attempts (measure only)
 Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 1.5 hours (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
