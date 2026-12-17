@@ -83,6 +83,21 @@ player barely leaves the floor).
   still go in, then slams (CJ, 15 Dec: "like giannis where he holds the ball straight up statue of liberty style, then slams it
   down last moment"). This is the default, not an assist that changes the outcome.
 
+### 3b. A dunk started in the air (M45, `airDunk`; 0 on main, 1 on /test/)
+
+CJ, 17 Dec: "if the player is already in the air within range while holding R2, right stick initiates a dunk". In the air with the
+ball held and R2, `finishFor` asks `airDunkPlan` (`src/finishing.js`): the flight as it is (no new jump, no push; the body keeps its
+speed, falling with `fallMultiplier`), step by step to the landing, the first moment at or after the top (else the last before it) when
+the palm gets `dunkClear` over the rim from where the body is then (`finishHandOverRim`, the same arm envelope as the window), the chest
+no nearer than `finishStandoff`, the ball in the hands never under the ring below the rim on the way (it would come up through it), and
+time for the hand to carry the ball from the hold up over the rim at `airDunkHandSpeed` (4 m/s on average). Then `beginAirDunk` builds
+the dunk from that state: the same `dunkMove` with its top at that moment, the hand from where it is, up over the head, then over the
+rim; the make roll, slam and release as any dunk. No moment works: the press is the jump shot it was. Without R2 nothing changes.
+Checked by `npm run check:dunk` (`tools/dunk-path-check.js`: a sweep of air presses, 4 builds, rising, peak and falling, standing and
+2.5 m/s in; the game dunks exactly where `airDunkPlan` says, never where the flight cannot reach, and every air dunk meets the path
+rules), and the viewer's "Put-back dunk (from the air)" (the Big build). Bots reach it through `finishFor` with R2 held, but today no
+bot holds R2 in the air (M44: in the air with no finish it waits to land; its dunk choice needs the floor), so bots make none yet.
+
 ## 4. Blocks by contact
 
 **Today:** a dunk is not tested against the defender's hand. One chance roll decides "stuffed" from a contest score (distance,

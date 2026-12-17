@@ -43,6 +43,13 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
 - With the rules on, every shot aims at the basket you attack, wherever you stand (free play still aims at the
   basket on your half). The defender guards that basket too.
 
+- **Basket when through the ring (M53, `basketAtCrossing`; on in /test/, off on main).** A goal counts at the step the ball goes down
+  through the ring: its centre crosses the ring's plane going down, inside the ring (ring radius less the tube), tested on the straight
+  line between the last step's position and this one so a fast ball is not missed (FIBA Art. 16.1.1, NBA Rule 5 I(a);
+  `data/reference/basket-rule.json`). From that step the ball is dead in the net: nobody picks it up, catches it, reaches for it or
+  secures it (`ballInNet`, src/scoring.js) until it has left the net (below its bottom, out of its side, or back up over the rim); then
+  play goes on as after any make. Every kind of shot. Off: the make is counted when the ball is 0.35 m below the rim, and a slow ball
+  still in the net can be taken (then it is a miss).
 - **Play on after a make (M51, `liveAfterMake`, full court; on in /test/, off on main).** After a made basket (or a last made free
   throw), play never stops. There is no dead ball after the make: nobody is placed and no speed is zeroed. Possession and the roles go at
   once to the team scored on (each player on their own body, from where they are), and its player nearest the ball (M37's inbounder) goes
@@ -119,12 +126,18 @@ src/player.js, src/rules.js).
 - **Closely guarded** `closeGuard` (5 s, 0 = off) and `closeGuardDist` (1.8 m). Holding the ball (not dribbling)
   with the defender within that distance, centre to centre, for that long is a violation. Stepping away from the
   defender, or the defender backing off, resets the count. The scoreboard shows the count.
+- **Which 5-second count** `holdCount` (Rules folder, "5-second count"; M36). `'close'` (main's default): the closely guarded count
+  above. `'held'` (on in /test/; CJ, 17 Dec: "make it if you hold it pivoted for 5 seconds, dead ball", a stopgap until the bots'
+  logic is better): while a player holds the ball (the handler's `held`, or the teammate holding it), the count runs whatever the
+  distance to any defender, and at `closeGuard` s it is the same violation (other team's ball; the log gives the hold time and the
+  defender's distance). A pivot, a fake or the defender moving does not reset it; it goes back to 0 only when the ball leaves the
+  hands (dribble, pass, shot, loose ball) or another player or team holds it. In the air or winding up a pass or shot it waits.
 
 The box score counts violations (`tovViol`: travelling and 5 seconds) and forced pick-ups (`forced`).
 
 ## Clocks
 
-- **Game clock** `gameMinutes` (10), one period. It runs while the ball is live and stops while it is dead. At zero,
+- **Game clock** `gameMinutes` (10), one period. It runs while the ball is live and stops while it is dead (with `clockOnMakes`, not after a made field goal outside the last 2:00). At zero,
   a shot already in the air still counts; then the game is final and the scoreboard says so.
 - **Shot clock** `shotClock` (24 s, 0 = off). It stops once a shot hits the rim. An offensive rebound after that
   puts it back up to `shotClockOreb` (14 s) if it shows less; a change of possession resets it in full. At zero with
@@ -134,6 +147,22 @@ The box score counts violations (`tovViol`: travelling and 5 seconds) and forced
 - **Pause after a make** `makePause` (2 s): after a made basket (or last free throw) the ball stays dead for this long if
   it is more than the dead ball pause, so the moment lands (callouts, crowd). The game and shot clocks are stopped
   while the ball is dead. The sim and the regression use it too, so they stay deterministic. 0 falls back to `deadBall`.
+- **Keep play after a make** `keepAfterMake` (Rules folder, 0/1; M37; 0 on main, 1 on /test/): full court only, after a made basket
+  or the last made free throw. On: nobody is moved but the inbounder, who is the scored-on team's player nearest the inbound spot when
+  the restart comes (of those who can take the ball: the team's first player, and in 2v2 the teammate; 5v5's placeholder seats not
+  yet). Everyone else keeps where they ran to during the make pause, their facing and their speed, and the defender is not put back on a
+  guard spot. A person whose teammate inbounds is off the ball as in any 2v2 possession (moves, calls for the ball). Off: the team's first
+  player inbounds and the teammate, the help defender and the defender are put on fixed spots (as before). Other restarts and half court
+  are unchanged either way.
+- **Clock runs after makes** `clockOnMakes` (Rules folder, 0/1; M41; 0 on main, 1 on /test/): as in the NBA (Official Rules, Rule 5
+  Section V(b); `data/reference/nba-clock-rules.json`, source `nba-rules-5-7-10`), a made field goal does not stop the game clock: it
+  keeps running through the pause after the make and the inbound. In the last 2:00 of the game (ZBall's one period is taken as the
+  NBA's last 2:00 of the fourth, the stricter of the NBA's two windows; periods 1 to 3 stop only in their last minute) a made field
+  goal stops it as before. Decided by the clock when the basket is made; the log says which ("Game clock runs after the made basket
+  (9:51 left, more than 2:00)" / "Game clock stops after the made basket (1:55 left, the last 2:00)"). If it runs out during the pause
+  the game is final. Not changed: the shot clock (stopped while the ball is dead), made free throws (the NBA's made-basket rule names
+  field goals only, and free throws follow a whistle), and every other dead ball (out of bounds, violations, fouls), which stop the
+  game clock as before. Half court's check ball is a made basket too and runs the same way. Off: the game clock stops on every dead ball.
 
 ## Fouls and free throws
 

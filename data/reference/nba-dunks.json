@@ -1,0 +1,65 @@
+{
+ "move": "nba-dunks",
+ "entry": "game",
+ "samples": 101,
+ "marks": {},
+ "sources": [
+  "bbr-nba-2025",
+  "nba-dunkscore-2025"
+ ],
+ "note": "League-wide NBA dunk numbers for judging the share and the make rate of dunks in bot games (M40). Per team-season, 2024-25 League Average row. The make rate is derived: made dunks over (dunk share x FGA); the share is printed to 3 places (.0605 to .0615), so the make rate is 87.3% to 88.8%.",
+ "channels": {},
+ "scalars": {
+  "dunkShareFGA": {
+   "unit": "share of all FGA",
+   "value": 0.061,
+   "source": "bbr-nba-2025",
+   "kind": "measured",
+   "note": "Dunks %FGA, League Average"
+  },
+  "dunksMadePerTeamSeason": {
+   "unit": "made dunks per team per 82 games",
+   "value": 393,
+   "source": "bbr-nba-2025",
+   "kind": "measured",
+   "note": "Dunks Md., League Average"
+  },
+  "fgaPerTeamSeason": {
+   "unit": "FGA per team per 82 games",
+   "value": 7318,
+   "source": "bbr-nba-2025",
+   "kind": "measured",
+   "note": "Totals table, League Average"
+  },
+  "rimShareFGA": {
+   "unit": "share of all FGA at 0-3 ft",
+   "value": 0.226,
+   "source": "bbr-nba-2025",
+   "kind": "measured",
+   "note": "% of FGA by distance, 0-3 ft"
+  },
+  "dunkMakeRate": {
+   "unit": "made / attempted",
+   "value": 0.88,
+   "min": 0.873,
+   "max": 0.888,
+   "source": "bbr-nba-2025",
+   "kind": "derived",
+   "note": "393 / (0.061 x 7318) = 393 / 446.4; range from the share's rounding"
+  },
+  "dunkShareOfRim": {
+   "unit": "dunks / FGA at 0-3 ft",
+   "value": 0.27,
+   "source": "bbr-nba-2025",
+   "kind": "derived",
+   "note": "0.061 / 0.226"
+  },
+  "slamBallSpeedPastRim": {
+   "unit": "m/s",
+   "value": 11.2,
+   "source": "nba-dunkscore-2025",
+   "kind": "measured",
+   "note": "One dunk only: Quentin Grimes' poster slam, '25-mph ball speed traveling past the rim', Power subscore 95 of 100 (NBA optical tracking). A high-power example, not a typical or median slam; no study of slam release speed was found (M54)."
+  }
+ }
+}

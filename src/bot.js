@@ -29,6 +29,14 @@ function botBodyCanDunk() {
   const a = approach(), w = dunkWindowFor(a), left = a.rimDist - finishGatherTravel(a);
   return w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn;
 }
+// M44 (botFinishAsk on): the game's own finish check (src/finishing.js finishFor) for a press now, with R2 held or not: what the shot
+// stick would give a person standing where the bot is. A bot taps for a layup or dunk only when this says it will get one.
+function botFinishFor(sprint) {
+  // M50: a copy, not a write into frameInput: the pad object can be the frozen BOT_NEUTRAL (returned while ctl.pending or a dead ball), and
+  // writing into it threw (found with dunkPhysics on, 2v2 seed 5); the values finishFor reads are the same as before.
+  const fi = frameInput; frameInput = Object.assign({}, fi, { sprint: !!sprint });
+  try { return finishFor(); } finally { frameInput = fi; }
+}
 const BOT_STYLES = {
   balanced: { shoot: 1, drive: 1, three: 1, attack: 1, patience: 1 },
   gunner:   { shoot: 1.25, drive: 0.85, three: 1.2, attack: 1, patience: 0.7 },
@@ -144,6 +152,14 @@ class Bot {
       // M9 (botDunkAsk on): until the press, a dunk is asked again every step; a body that can no longer dunk from here lets go
       // of R2, as a person would, and the shot stick then gives what it gives without R2 (a layup driving in, else a jump shot)
       if (s.sprint && P.botDunkAsk > 0 && !ctl.pending && held + 1e-9 < s.hold && !botBodyCanDunk()) { s.sprint = false; log('BOT', this.name + ': lets go of R2 before the press: this body can no longer dunk from here'); }
+      // M44 (botFinishAsk on): until the press (the stick passes the flick window), a finish tap asks the game again every step; if it
+      // would no longer give a finish, the tap becomes a full jump-shot hold from the same tilt (the meter counts from the tilt), as a
+      // person who sees the layup is gone keeps the stick up and shoots
+      if (s.finish && P.botFinishAsk > 0 && !ctl.pending && held + 1e-9 < P.flickWindow && !botFinishFor(s.sprint)) {
+        const R = shooterRelease(pl), target = R.fill * R.at;
+        s.finish = false; s.sprint = false; s.x = 0; s.y = 0; s.hold = Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));
+        log('BOT', this.name + ': the finish is gone before the press (' + (pl.grounded ? 'not in range or behind the rim' : 'in the air') + '): a jump shot instead, holding ' + (s.hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)');
+      }
       if (held + 1e-9 < s.hold) return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 }, sprint: s.sprint, x: s.x || 0, y: s.y || 0 };
       if (inHand && !ctl.pending && held > s.hold + 0.6) this.shot = null;   // it never started (lost the ball first): think again
       else if (!inHand && !ctl.pending) this.shot = null;
@@ -227,7 +243,9 @@ class Bot {
       return l < 0.3 ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.6 + 0.2)), sprint: l > 2 };
     }
     // LOOK AHEAD (src/intercept.js): chase only a ball it can reach before it is dead and before an opponent can; otherwise get back
-    const look = this.look('off');
+    // M51: the free ball after a make is this team's alone (the team that scored may not take it: rules.afterMake), so no opponent can
+    // get there first; the look-ahead (which counts every body) said "let it go" under the net and the game stalled (2v2 seed 1)
+    const look = rules.on && rules.afterMake && rules.afterMake.team === roles.pl ? { go: true } : this.look('off');
     if (!look.go) {
       const H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x);
       const back = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
@@ -453,7 +471,11 @@ class Bot {
       // finish: inside layup range and closing, lay it up; inside dunk range with a good dunk rating, R2 dunk
       // M7 (botDunkAsk on): only a dunk this body could do from here, by the same test as a human's R2 (botBodyCanDunk); the rating stays its willingness
       const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim - finishGatherTravel(V) <= P.dunkRange - 0.4 && V.closing > 1.5 && (!(P.botDunkAsk > 0) || botBodyCanDunk());
-      if (P.finishOn && (dunk || (V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) return this.startShot(V, dunk);
+      if (P.finishOn && (dunk || (V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) {
+        // M44 (botFinishAsk on): only when the game would give a finish for a press now; otherwise keep driving (it decides again)
+        if (!(P.botFinishAsk > 0) || botFinishFor(dunk) || (dunk && botFinishFor(false))) return this.startShot(V, dunk);
+        if (this.askLog !== simTime) { this.askLog = simTime; if (!this.askSaid) log('BOT', this.name + ': no finish from here (' + (pl.grounded ? 'not in range or behind the rim' : 'in the air') + '): keeps driving'); this.askSaid = true; }
+      } else this.askSaid = false;
       if (!P.finishOn && V.dRim < 2.2) return this.startShot(V, false);
       // go round the defender if it is in the lane: aim past its shoulder
       // stonewalled (defender square in front and close): cross over and go the other way
@@ -522,10 +544,20 @@ class Bot {
   }
   // The shot: hold the right stick for the green's centre plus the timing error. A finish is a short tap while driving.
   startShot(V, dunk) {
-    const R = shooterRelease(pl), finish = dunk || (P.finishOn && V.dRim - finishGatherTravel(V) <= P.layupRange && V.closing >= P.layupMinClosing);
+    const R = shooterRelease(pl);
+    let finish = dunk || (P.finishOn && V.dRim - finishGatherTravel(V) <= P.layupRange && V.closing >= P.layupMinClosing);
+    if (finish && P.botFinishAsk > 0) {
+      // M44: the tap only if the game gives a finish for a press now. In the air (a rebound caught up high) it waits to land; on the
+      // floor with no finish here it shoots a jump shot with a full hold; R2 only if the game would give the dunk.
+      const g = botFinishFor(dunk) || (dunk ? botFinishFor(false) : null);
+      if (!g && !pl.grounded) { if (!this.waitSaid) log('BOT', this.name + ': no finish in the air: waits to land'); this.waitSaid = true; return { ...BOT_NEUTRAL, protect: true }; }
+      this.waitSaid = false;
+      if (!g) { log('BOT', this.name + ': no finish from here (not in range or behind the rim): a jump shot'); finish = false; dunk = false; }
+      else if (dunk && g !== 'dunk') { dunk = false; finish = true; }
+    }
     const target = R.fill * R.at, hold = finish ? P.flickWindow + 0.05 : Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));   // composure (IQ) widens the spread
     const mv = finish ? botStick(V.ux, V.uz) : { x: 0, y: 0 };
-    this.shot = { t0: simTime, hold, sprint: dunk, x: mv.x, y: mv.y };
+    this.shot = { t0: simTime, hold, sprint: dunk, x: mv.x, y: mv.y, finish };
     log('BOT', this.name + ': ' + (dunk ? 'dunk' : finish ? 'layup' : (V.three ? 'three' : 'two') + ' from ' + V.dRim.toFixed(1) + ' m, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)'));
     if (!finish) log('BOT', this.name + ': block read ' + this.blockHere(V, this.closeout(V)).toFixed(2));
     this.choice = null;
@@ -604,7 +636,16 @@ class Bot {
       const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4 + (hd > 6 ? this.iq.scout(shooterRatings(pl).three) : 0) - (closing < 1 && hd > 2 ? this.iq.lunge() : 0));   // closeout discipline: a lunge at a handler who is not driving
       g = gd > DEF_GAP ? { x: lead.x + hx / hd * gd, z: lead.z + hz / hd * gd } : defGuardPoint(lead);
     }
-    const gb = seal || chasing ? null : this.reachIn(t, p);   // a dribble out on its side: step in and take a swipe at it
+    // M43 (ownSpeed): RUN BACK, scored beside guarding (src/help.js runBackScore): the ball ahead of it on the way to its rim, it stands
+    // up and runs for the paint (no stance, so its hips open and it runs at its own top speed); level with the ball it guards again
+    const dteam = CTX.dfn ? CTX.dfn.team : 'away', rb = !seal && !chasing ? runBackScore(dteam, t.x, t.z) : 0;
+    // M47 (botRimFirst): PROTECT THE RIM, scored beside stopping the ball (1) and running back (src/help.js rimFirstScore)
+    const rim = !seal && !chasing ? rimFirstScore(CTX.dfn, t.x, t.z) : 0, protect = rim > 1 && rim >= rb, back = !protect && rb > 1;
+    if (back !== !!this.runBack) { this.runBack = back; log('DEFEND', (CTX.dfn ? CTX.dfn.name : 'Defender') + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
+    if (protect !== !!this.rimFirst) { this.rimFirst = protect; log('DEFEND', (CTX.dfn ? CTX.dfn.name : 'Defender') + (protect ? ' protects the rim (score ' + rim.toFixed(2) + ' over stopping the ball 1)' : ' leaves the rim: back to the ball')); }
+    if (back) g = runBackSpot(dteam);
+    if (protect) g = rimSpot(dteam);
+    const gb = seal || chasing || back || protect ? null : this.reachIn(t, p);   // a dribble out on its side: step in and take a swipe at it
     if (gb) g = gb;
     if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
     const dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
@@ -614,11 +655,12 @@ class Bot {
       if (foulsOn() && !seal && hd < this.iq.foulRoom(P.botFoulRoom) && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
     }
     if (seal && d > 0.05) {   // into the body at no more than sealSpeed (src/contact.js): as a velocity, then back to a stick
-      const l = Math.hypot(mx, mz) || 1, s = sealLimit(t, box ? box.who : 'you', mx / l * k * P.defSpeed, mz / l * k * P.defSpeed);
-      mx = s.vx; mz = s.vz; k = Math.min(1, Math.hypot(mx, mz) / P.defSpeed);
+      const l = Math.hypot(mx, mz) || 1, s = sealLimit(t, box ? box.who : 'you', mx / l * k * defTop(), mz / l * k * defTop());
+      mx = s.vx; mz = s.vz; k = Math.min(1, Math.hypot(mx, mz) / defTop());
     }
-    if (this.l2Stance) { const w = defStanceInput(mx, mz); mx = w.x; mz = w.z; }   // the stick that moves it that way in the stance frame
-    const out = { ...BOT_NEUTRAL, ...(d > 0.05 && k > 0.02 ? botStick(mx, mz, k) : {}), protect: this.l2Stance };
+    const l2 = this.l2Stance && !back && !protect;   // running back or to the rim: out of the stance
+    if (l2) { const w = defStanceInput(mx, mz); mx = w.x; mz = w.z; }   // the stick that moves it that way in the stance frame
+    const out = { ...BOT_NEUTRAL, ...(d > 0.05 && k > 0.02 ? botStick(mx, mz, k) : {}), protect: l2 };
     // a shot: jump once the reaction time has passed, if it started within block range
     const pd = ctl.pending;
     if (pd && pd.kind === 'shot') {

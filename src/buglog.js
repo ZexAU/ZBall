@@ -44,6 +44,8 @@ const BUG_P = [
   // the drawn feet (src/anim.js, the pose the renderer draws; known only where the poses run: a browser, not the headless sim). L = the left foot.
   ['fLx', 'm, world x of the left ankle', 1e-3], ['fLy', 'm above the floor', 1e-3], ['fLz', 'm, world z', 1e-3], ['fLc', '1 planted (on the floor, body grounded)', 1], ['fLs', 'm slid since planted (0 while off the floor)', 1e-3],
   ['fRx', 'm, world x of the right ankle', 1e-3], ['fRy', 'm above the floor', 1e-3], ['fRz', 'm, world z', 1e-3], ['fRc', '1 planted', 1], ['fRs', 'm slid since planted', 1e-3],
+  // Realistic movement (src/movereal.js): still | run | brake (braking steps before a plant) | plant (foot down) | air | other (shooting, pivot, gather, protect); arcade leaves it empty
+  ['mv', 'movement phase', 'w'], ['plantT', 's left on the plant foot', 1e-3],
 ];
 const BUG_BTN = ['jump', 'shoot', 'pass', 'lob', 'bounce', 'dribble', 'reset'];
 const BUG_COLS = BUG_G.map(c => c[0]).concat(...BUG_IDS.map(id => BUG_P.map(c => id + '.' + c[0])));
@@ -176,6 +178,7 @@ function bugPlayer(p, r, o) {
   const S = bugAnimOf(p), W = S && S.feetW;
   if (W) { for (let f = 0; f < 2; f++) { const q = o + 20 + 5 * f, w = W[f]; r[q] = w.x; r[q + 1] = w.y; r[q + 2] = w.z; r[q + 3] = S.ftOn[f]; r[q + 4] = S.ftSlip[f]; } }
   else for (let k = 20; k < 30; k++) r[o + k] = NaN;
+  r[o + 30] = att || dfn ? bugWord(M.mvPh || '') : bugWord(''); r[o + 31] = att || dfn ? bugNum(M.plantT || 0) : NaN;
 }
 // the pose state (src/anim.js) of one player: you, the teammate, the defender, the help defender
 function bugAnimOf(p) { return p.anim || null; }
@@ -190,7 +193,7 @@ function bugFill(r, o) {
   r[i++] = b.x; r[i++] = b.y; r[i++] = b.z; r[i++] = v.x; r[i++] = v.y; r[i++] = v.z; r[i++] = w.x; r[i++] = w.y; r[i++] = w.z;
   r[i++] = rules.on ? rules.shot : NaN; r[i++] = rules.on ? rules.game : NaN; r[i++] = rules.on ? rules.box.home.pts : NaN; r[i++] = rules.on ? rules.box.away.pts : NaN;
   r[i++] = ctl.pivot ? ctl.pivot.foot : NaN; r[i++] = ctl.pivot ? ctl.pivot.x : NaN; r[i++] = ctl.pivot ? ctl.pivot.z : NaN;
-  for (const p of players) { bugPlayer(p, r, i); i += BUG_P.length; }
+  for (let k = 0; k < BUG_IDS.length; k++) { bugPlayer(players[k], r, i); i += BUG_P.length; }   // the first four seats (5v5's extra six are not in the file yet, src/five.js)
 }
 function bugTick() {
   if (bug.mode === 'off') return;
@@ -343,7 +346,7 @@ function bugHeader() {
     net: { role: net.role, mode: net.mode, handler: net.handler, linked: !!net.link, rttMs: net.rtt == null ? null : Math.round(net.rtt), snapshots: net.role === 'guest' ? (net.rx ? net.rx.n : 0) : net.snapSeq },
     game: { teamSize: twoOn() ? 2 : 1, rules: P.rulesMode, halfOrFull: P.rulesMode, watchBots: watch.on, camera: camMode, localPlayer: (localPlayer() || {}).id || null, hz: P.hz },
     seed: null, randomness: 'every draw of Math.random inside a frame is recorded in the frame (rnd): replays need no seed',
-    players: players.map((p, i) => ({ col: BUG_IDS[i], id: p.id, team: p.team, name: p.name, ctrl: p.ctrl, role: p.role, on: playerOn(p), ratings: p.kit, bot: p.bot ? { style: p.bot.style || null, profile: p.bot.profile || null, iq: p.bot.iqSpec === undefined ? null : p.bot.iqSpec } : null, botDefends: !!p.botDefends })),
+    players: players.slice(0, BUG_IDS.length).map((p, i) => ({ col: BUG_IDS[i], id: p.id, team: p.team, name: p.name, ctrl: p.ctrl, role: p.role, on: playerOn(p), ratings: p.kit, bot: p.bot ? { style: p.bot.style || null, profile: p.bot.profile || null, iq: p.bot.iqSpec === undefined ? null : p.bot.iqSpec } : null, botDefends: !!p.botDefends })),
     settings,
   };
 }

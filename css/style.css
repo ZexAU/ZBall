@@ -308,3 +308,28 @@ body.av-on #help,body.av-on #hud,body.av-on #board,body.av-on #netbtn{display:no
 #menu .pills.col{flex-direction:column;flex-wrap:nowrap;align-items:stretch;width:min(340px,100%);margin:0 auto}
 #menu .pills.col .pill{display:flex;justify-content:space-between;align-items:center;border-radius:8px;text-align:left}
 #menu .pills.col .pill.go{justify-content:center;margin-top:4px}
+
+/* M28 touch layout (src/input.js touchUI), above the pause menu (1500) so it works there: only the controls take touches; the page under them does not scroll, zoom or select */
+.touchui{position:fixed;inset:0;z-index:1550;pointer-events:none;display:none;user-select:none;-webkit-user-select:none}
+.touchui.on{display:block}
+.touchui .tzone{position:absolute;left:0;bottom:0;width:45vw;height:72vh;pointer-events:auto;touch-action:none}
+.touchui .tbase{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.08);display:none;pointer-events:none}
+.touchui .tbase.on{display:block}
+.touchui .tknob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.45)}
+.touchui .tbtn{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  font:600 16px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;
+  background:rgba(20,24,32,.55);border:2px solid rgba(255,255,255,.4);-webkit-tap-highlight-color:transparent}
+.touchui .tbtn.on{background:rgba(255,255,255,.35)}
+.touchui .tshoot{width:96px;height:96px;right:calc(24px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));border-color:#ff9a3c}
+.touchui .tjump{width:72px;height:72px;right:calc(134px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
+.touchui .tpass{width:72px;height:72px;right:calc(40px + env(safe-area-inset-right));bottom:calc(138px + env(safe-area-inset-bottom))}
+.touchui .tmenu{width:64px;height:64px;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));border-radius:14px;font-size:14px}
+@media (orientation:portrait){
+  .touchui .tzone{width:50vw;height:55vh}
+  .touchui .tshoot{bottom:calc(84px + env(safe-area-inset-bottom))}   /* clear of the Controls and Play online notes along the bottom */
+  .touchui .tjump{bottom:calc(74px + env(safe-area-inset-bottom))}
+  .touchui .tpass{bottom:calc(194px + env(safe-area-inset-bottom))}
+}
+.touchui.menu .tzone{width:200px;height:200px}          /* in menus the joystick keeps a corner, so rows stay tappable */
+.touchui.title .tmenu,.touchui.menu .tpass{display:none}

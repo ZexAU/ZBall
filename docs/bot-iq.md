@@ -102,6 +102,37 @@ Read it like this:
 - **Low IQ costs possessions too.** Low reads drive into a shut lane and get stripped or run out of bounds.
 - Rows are 40 games each, so differences of about 0.05 points per possession between neighbouring rows are noise.
 
+## Running back (M43, `ownSpeed` on)
+
+A defender bot (the on-ball defender, `src/bot.js` `defenceMove`; the help defender, `src/help.js`; the 5v5 placeholders) scores
+**run back** beside **guard** (worth 1): `P.botRunBack` x (metres the ball is ahead of it on the way to its rim / 4) x (0.5 + 0.5 x how
+near the ball is to that rim, 1 at the rim, 0 at 28 m) (`runBackScore`, `src/help.js`). It runs back while that beats guarding: it
+leaves the stance, stands up and runs at its own top speed for the paint between the ball and the rim (`runBackSpot`, 2.5 m out); level
+with the ball the score is 0 and it guards again, in its stance once near its guard spot. Full court, live ball only. `botRunBack` is a
+slider (Defender folder; 0 = never) for later training. Logged under DEFEND ("runs back", "back to guarding").
+
+## Protecting the rim in transition (M47, `botRimFirst`, needs `ownSpeed`)
+
+In a transition possession (it started with the ball more than 14 m from the rim it attacks, `transitionNow`, `src/help.js`) a defender
+bot scores **protect the rim** beside **stop the ball** (the on-ball defender's guard, worth 1), **guard my man** (the help defender's
+spot, worth 1) and **run back** (M43); the highest wins (`rimFirstScore`). It is `botRimW` (6) x (1 - the ball's distance to the rim /
+28 m) x (0.5 + 0.5 x the ball's closing speed / 7 m/s) / (1 + teammates already between the ball and the rim, within 2 m of its line) x
+(1 + `botRimBody` x (this body's reach plus vertical - the attacker's), 0.2 to 2) x `botRimOnly` (0.5) when this defender is the nearest
+to the ball and no teammate is within 3 m of it. Protecting, it runs upright to the rim's front on the ball's line (`botRimDepth` 1.5 m
+out) and squares up facing the ball. Every weight is a slider (Defender folder). Logged under DEFEND ("protects the rim (score ...)",
+"leaves the rim"). People's defence and half-court defence are untouched.
+
+**Through the finish (M48, `botRimGather` 1, `botRimJump` 1, inside `botRimFirst`).** A gather is the finish coming, not the ball
+stopping: while the ball handler gathers (`pl.finGather`: the ball secured, the hips sink, the plant brakes) or is in the air for a dunk
+or layup (`ctl.pending.finish`), the closing speed the score reads is at least `botRimGather` x his closing speed when the gather began
+(the gather's own `closing0`, the speed his take-off is built from; a finish from the flight, M45, keeps its first step's), so the
+protector does not step out as the dunker brakes (`finishThreat`). A help bot protecting the rim then reads the take-off after its
+reaction time (react + defensive read lag) and, from its own body (reach, vertical, top speed), whether a hand can get to the ball's
+point over the rim when the finisher's palm gets there (the plan's `T` at `tA`); if it can it steps in and jumps so its top meets the ball
+(`rimJumpNow`, own vertical), otherwise it stays down; logged under DEFEND ("reads the dunk: goes up with it" / "stays down"). The
+on-ball bot's shot jump (`defenceMove`) already covers finishes. Only the on-ball defender's hand enters the dunk chance today
+(`defContest`), so the help bot's jump changes what is drawn and the bodies, not the roll.
+
 ## In code
 
 - `src/intercept.js`: `icPath` (the ball's future), `icIntercept(actor, path)` (the earliest meeting; reusable by any AI decision), `icChase` (the chase decision), `icBodies`.
@@ -112,6 +143,15 @@ Read it like this:
   believes about its own shooting, under `BOT` the first time it decides.
 - The headless sim: `npm run sim -- --rules half --home-iq 30 --away-iq overall=80,selfKnowledge=100`, and `homeBot` /
   `awayBot: { iq }` in `runMatch`.
+- Bots ask the game's own tests, not their own copies (CJ, 16 Dec: "it should only action things it can do"). `botDunkAsk` (M7, M9):
+  a dunk only when the body could dunk from there (`botBodyCanDunk`). `botFinishAsk` (M44, Bot IQ folder, 0 on main, 1 on /test/): a
+  layup or dunk tap only when `finishFor` (`src/finishing.js` 35, the shot stick's own test: on the floor, in front of the rim, in
+  range and closing; R2 only for a dunk it would give) says so for a press now (`botFinishFor` in `src/bot.js`). In the air it waits to
+  land; on the floor with no finish a `shoot` choice is a jump shot with a full hold and a `drive` keeps driving. Until the press
+  (the flick window) the tap asks again every step, and if the finish has gone it becomes a full jump-shot hold from the same tilt.
+  Left over: a change in the press step itself (contact with the defender, `src/contact.js`, or braking out of a dribble move,
+  `src/movereal.js`, dropping the closing speed under `layupMinClosing`, `src/finishing.js` 49), which the bot cannot see before it
+  happens, as a person could not.
 
 ## Kept apart from the rating budget
 

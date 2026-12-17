@@ -83,13 +83,13 @@ const ok = (c, m) => { if (!c) fail(m); return c; };
     await page.evaluate(() => { const D = window.__demo; D.P.timeScale = 2; D.P.rulesMode = 'half'; D.P.gameMinutes = 10; D.mateSetOn(false, true); D.defSetOn(true, true); D.P.oppBot = true; D.rulesStart(); });
     await page.focus('#c');
     await play(page, SECS - 8, 'host');
-    // the planted fault: every speed setting at 0, the stick held for 1.4 s
-    await page.evaluate(() => { const P = window.__demo.P; window.__saved = [P.jogSpeed, P.sprintSpeed, P.protectSpeed, P.defSpeed]; P.jogSpeed = P.sprintSpeed = P.protectSpeed = P.defSpeed = 0; log('TUNE', 'test: speeds set to 0 (planted fault)'); });
-    await waitSim(page, 0.5);
+    // the planted fault: every speed setting at 0 (the pivot step too: holding a dead ball, the stick steps round the pivot foot), the stick held
+    await page.evaluate(() => { const P = window.__demo.P; window.__saved = [P.jogSpeed, P.sprintSpeed, P.protectSpeed, P.defSpeed, P.pivotStepSpeed]; P.jogSpeed = P.sprintSpeed = P.protectSpeed = P.defSpeed = P.pivotStepSpeed = 0; log('TUNE', 'test: speeds set to 0 (planted fault)'); });
+    await waitSim(page, 1.6);   // Realistic movement (T36) brakes a sprint over about 1 s: the body has stopped before the stick is held
     const K1 = kb(page), tPlant0 = await simT(page);
     await K1.down('KeyD'); await waitSim(page, 2); await K1.up('KeyD');
     const tPlant1 = await simT(page);
-    await page.evaluate(() => { const P = window.__demo.P; [P.jogSpeed, P.sprintSpeed, P.protectSpeed, P.defSpeed] = window.__saved; log('TUNE', 'test: speeds back'); });
+    await page.evaluate(() => { const P = window.__demo.P; [P.jogSpeed, P.sprintSpeed, P.protectSpeed, P.defSpeed, P.pivotStepSpeed] = window.__saved; log('TUNE', 'test: speeds back'); });
     await play(page, 3, 'host');
     await page.keyboard.press('KeyN'); await waitSim(page, 0.3);                      // N marks
     const f = await grab(page, () => page.keyboard.press('Shift+KeyN'));              // Shift+N exports and saves

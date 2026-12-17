@@ -18,20 +18,20 @@ const serve = root => route => {
     if (u.startsWith('http://game.test/')) { const f = path.join(root, u.slice(17).split('?')[0] || 'index.html'); return fs.existsSync(f) ? route.fulfill({ path: f, contentType: type(f) }) : route.fulfill({ status: 404, body: 'nf' }); }
     return route.abort();
 };
-const initPage = ({ freeze, noTitle }) => {
+const initPage = ({ freeze, noTitle, gait, apx }) => {
     let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     window.__reseed = () => { s = 12345; };   // the script restarts the sequence, so objects created at load (three.js ids use Math.random) don't shift it
-    try { localStorage.clear(); } catch (e) {}
+    try { localStorage.clear(); if (gait) localStorage.setItem('zball.anim.v1', JSON.stringify(Object.assign({ animGait: gait }, JSON.parse(apx || '{}')))); } catch (e) {}   // ZBALL_GAIT=planted runs any tool on the planted gait (T30)
     if (freeze) window.requestAnimationFrame = () => 0;
     if (!freeze || noTitle) window.__noTitle = true;   // tools that run the frame loop start in the game, not on the main menu (src/main.js)
   };
 async function open(browser, root, opts) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const page = await browser.newPage({ viewport: opts.viewport || { width: 1280, height: 800 }, ...(opts.touch ? { hasTouch: true, isMobile: true } : {}) });   // opts.touch: a phone with a touch screen (M28)
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.route('**/*', serve(root));
-  await page.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle });
+  await page.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle, gait: process.env.ZBALL_GAIT || '', apx: process.env.ZBALL_AP || '' });
   await page.goto('http://game.test/index.html');
   try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000, polling: 100 }); }
   catch (e) { console.log('Page did not start. Errors:', errors, await page.evaluate(() => window.__log && window.__log.text())); throw e; }
@@ -44,7 +44,7 @@ async function open(browser, root, opts) {
 async function openPopup(opener, root, opts) {
   const ctx = opener.context(), errors = [];
   await ctx.route('**/*', serve(root));
-  await ctx.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle });
+  await ctx.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle, gait: process.env.ZBALL_GAIT || '', apx: process.env.ZBALL_AP || '' });
   const [page] = await Promise.all([ctx.waitForEvent('page'), opener.evaluate(() => { window.open('http://game.test/index.html', '_blank', 'popup,width=1280,height=800'); })]);
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

@@ -6,9 +6,12 @@
    ============================================================ */
 const score = { makes: 0, att: 0, streak: 0 };
 let track = null, lastRimHit = -1;
+// M53 (basketAtCrossing): the hoop a made ball is in, from the step it went down through the ring until it has left the net; a dead ball there
+let netBall = null;
+const ballInNet = () => !!(P.basketAtCrossing > 0 && netBall);
 function startShotTrack(from, aim, kind) {
   const H = (aim && aim.h) || hoopFor(from.x), d = Math.hypot(H.x - from.x, H.z - from.z);
-  track = { h: H, src: aim && aim.src, planned: aim && aim.planned, kind, t0: simTime, dist: d, rim: 0, board: false, boardFirst: false, crossed: false, entry: 0, cross: 0, prevY: from.y, closest: 99, aimLong: aim && aim.long, aimSide: aim && aim.side };
+  track = { h: H, src: aim && aim.src, planned: aim && aim.planned, kind, t0: simTime, dist: d, rim: 0, board: false, boardFirst: false, crossed: false, entry: 0, cross: 0, prevY: from.y, prevX: from.x, prevZ: from.z, closest: 99, aimLong: aim && aim.long, aimSide: aim && aim.side };
   score.att++; rulesShotStart(track); statsShotStart(from, aim, kind);
   log('SHOT', (kind === 'test' ? 'Test shot' : kind === 'shot' ? 'Shot' : (aim.src || 'Ball') + ' dropping at the rim') + ' from ' + d.toFixed(1) + ' m' + (aim && aim.long !== undefined ? ', aim ' + (aim.long >= 0 ? '+' : '') + aim.long.toFixed(2) + ' m long, ' + (aim.side >= 0 ? '+' : '') + aim.side.toFixed(2) + ' m side' : ''));
 }
@@ -62,13 +65,33 @@ function stepHoop(dt) {
     }
   }
   loose.prevY = b.y;
+  if (netBall) {   // M53: out of the net (dropped out of its bottom, out of its side, or back up over the rim), or taken some other way: live again
+    const qn = Math.hypot(b.x - netBall.h.x, b.z - netBall.h.z);
+    if (ctl.state !== 'free' || b.y < netBall.h.y - NET.depth - 0.05 || qn > netBall.h.R + r || b.y > netBall.h.y + r) { log('SHOT', 'Ball out of the net after ' + (simTime - netBall.t).toFixed(2) + ' s'); netBall = null; }
+  }
   if (!track) return;
   track.closest = Math.min(track.closest, Math.hypot(q, b.y - RIM.y));
   if (RIM.s * b.x + r >= RIM.s * RIM.boardX - 0.006 && Math.abs(b.z) < BOARD.hw && b.y > BOARD.y0 - 0.05 && b.y < BOARD.y1 + 0.05 && !track.board) { track.board = true; track.boardFirst = !track.rim; log('BOARD', 'Off the glass at ' + Math.hypot(v.x, v.y, v.z).toFixed(2) + ' m/s'); }
+  if (P.basketAtCrossing > 0) {
+    // M53: a goal when the ball goes down through the ring (FIBA Art. 16, NBA Rule 5 Section I; data/reference/basket-rule.json). The
+    // test is on the swept path: where the straight line from last step's centre to this step's crosses the ring's plane, so a fast ball
+    // that passes the plane between steps is seen too. Made at that step; the ball is then dead in the net until it leaves it.
+    if (track.prevY >= RIM.y && b.y < RIM.y && v.y < 0) {
+      const f = (track.prevY - RIM.y) / (track.prevY - b.y), cx = track.prevX + (b.x - track.prevX) * f, cz = track.prevZ + (b.z - track.prevZ) * f;
+      const qc = Math.hypot(cx - RIM.x, cz - RIM.z);
+      if (qc < RIM.R - RIM.tube) {
+        track.crossed = true; track.cross = qc; track.entry = Math.atan2(-v.y, Math.hypot(v.x, v.z)) * 180 / Math.PI;
+        netBall = { h: RIM, t: simTime };
+        return endShot(true);
+      }
+    }
+    track.prevY = b.y; track.prevX = b.x; track.prevZ = b.z;
+  } else {
   if (track.prevY >= RIM.y && b.y < RIM.y && v.y < 0 && q < RIM.R - RIM.tube) {
     track.crossed = true; track.cross = q; track.entry = Math.atan2(-v.y, Math.hypot(v.x, v.z)) * 180 / Math.PI;
   }
   track.prevY = b.y;
+  }
   if (track.crossed && b.y < RIM.y - 0.35 && q < RIM.R + 0.05) return endShot(true);
   if (track.crossed && b.y > RIM.y + 0.05) track.crossed = false;         // popped back out the top
   if (b.y - r < 0.05 && simTime - track.t0 > 0.3) return endShot(false, 'hit the floor');

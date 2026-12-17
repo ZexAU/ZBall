@@ -50,6 +50,7 @@ admin and test tools only.
 | L2 (hold) | Protect the ball: turn your back or shoulder to the defender, ball on the far side, slower. Near the rim, backed in to the defender, it is a post-up: back them down (weight and strength decide) |
 | Right stick | Hold to load a shot, release in the green to shoot (starts 0.1 s after the tilt; the meter counts from the tilt) |
 | R2 + right stick near the rim | Dunk, if your body can dunk from there (where you take off comes from your reach, vertical and speed); otherwise a layup or a jump shot |
+| R2 + right stick in the air (a jump, an offensive rebound, a catch up high; setting "Dunk from the air", on in /test/) | Dunk, if the flight you are in gets the ball over the rim before you land (your reach from where you are, time for the hand to carry the ball up); otherwise the jump shot it was |
 | Right stick near the rim, driving, no R2 | Layup |
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
 | L1 / R1 | Bounce pass / lob |
@@ -67,6 +68,17 @@ admin and test tools only.
 | Square twice | Recall the ball to you |
 | Select | Reset the ball |
 | Options | Open the game menu (pauses the game) |
+
+**Touch (phone testing, M28).** With Settings > Controls and camera > **Touch controls** on Auto (the /test/ build's default),
+the first touch on a touch screen shows a simple layout; a key or a pad hides it again.
+
+| Touch | |
+|---|---|
+| Joystick (left half, appears under your thumb) | Left stick. Pushed all the way out (95% of its reach, slider "Touch stick sprint at") it also holds R2: sprint |
+| Shoot (hold, release) | The right stick held up and let go: the shot meter, layups and dunks as with the stick. In menus: select |
+| Jump | Cross. In menus: back |
+| Pass | Square: chest pass, or call for the ball |
+| Menu (top right) | Opens and closes the game menu; there the joystick moves the focus |
 
 **Main menu.** One menu, one flow (`src/menu.js`, `src/menuplay.js`; spec `docs/menu-spec.md`). The main menu is **Play**,
 **Multiplayer** (Host a game, Join a game: online lives only here), **My player**, **Stats**, **Settings**

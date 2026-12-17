@@ -1,0 +1,72 @@
+{
+  "about": "When the NBA's game clock stops and starts around a made basket, and when the throw-in starts the clocks (M41). Short rule wording; minutes in 'minutes'. ZBall plays one period: its last 2:00 is taken as the NBA's last 2:00 of the fourth (the stricter window).",
+  "sources": [
+    "nba-rules-5-7-10"
+  ],
+  "rules": [
+    {
+      "id": "whistle",
+      "rule": "The timing devices stop whenever the official's whistle sounds (fouls, violations, out of bounds).",
+      "sources": [
+        "nba-rules-5-7-10"
+      ],
+      "section": "Rule 5 Section V(a)"
+    },
+    {
+      "id": "made-fg-stop",
+      "rule": "After a successful field goal the game clock stops only in the last minute of periods 1 to 3 and the last 2 minutes of the fourth period and of each overtime; otherwise it keeps running.",
+      "minutes": {
+        "periods1to3": 1,
+        "period4": 2,
+        "overtime": 2
+      },
+      "sources": [
+        "nba-rules-5-7-10"
+      ],
+      "section": "Rule 5 Section V(b)"
+    },
+    {
+      "id": "free-throws",
+      "rule": "The made-basket stop names field goals only. Free throws follow a foul (whistle), so the clock is already stopped; after a last free throw it starts again on the throw-in's legal touch (or when a missed one in play is touched).",
+      "sources": [
+        "nba-rules-5-7-10"
+      ],
+      "section": "Rule 5 Sections V, VIII(a)",
+      "note": "so ZBall's clockOnMakes leaves made free throws as before"
+    },
+    {
+      "id": "throwin-game-clock",
+      "rule": "On a throw-in the game clock starts when the ball is legally touched by any player within the playing area.",
+      "sources": [
+        "nba-rules-5-7-10"
+      ],
+      "section": "Rule 5 Section VIII(b)"
+    },
+    {
+      "id": "throwin-shot-clock",
+      "rule": "On a throw-in the shot clock starts when the ball is legally touched on the court by a player.",
+      "sources": [
+        "nba-rules-5-7-10"
+      ],
+      "section": "Rule 7"
+    },
+    {
+      "id": "throwin-5s",
+      "rule": "The thrower-in must release the ball within 5 seconds.",
+      "seconds": 5,
+      "sources": [
+        "nba-rules-5-7-10"
+      ],
+      "section": "Rule 10"
+    },
+    {
+      "id": "backcourt-8s",
+      "rule": "The 8-second backcourt count is team possession in the backcourt, which on a throw-in begins with the same legal touch.",
+      "seconds": 8,
+      "sources": [
+        "nba-rules-5-7-10"
+      ],
+      "section": "Rule 10"
+    }
+  ]
+}

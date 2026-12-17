@@ -18,14 +18,15 @@
 //     tov (tovSteal, tovOut, tovClock, tovViol), pf, pfOff, andOne, foulOuts, ...) },
 //   shots: one array per shot, columns in STATS_SHOT_COLS (x, y: metres from the hoop, x to the shooter's right
 //     looking at the basket, y out from the basket; zone; contest 0-1; meter 'green' | 'early' | 'late' | 'none';
-//     chance: the shot model's make chance; clock / game: shot and game clock at the release),
+//     chance: the shot model's make chance; clock / game: shot and game clock at the release; fga: the box counted an attempt,
+//     fouled: a shooting foul on the miss, noBasket: a make the box did not count (M42, docs/stats.md "Counting field goals")),
 //   poss: one array per possession, columns in STATS_POSS_COLS (who had it, when it started, how, the score then),
 //   tags: anything the tool that played it adds (tuner generation, profile, candidate, ...).
 // The team fields (build, ratings, iq, ...) describe the team's first player; shots carry the shooter's player id.
 'use strict';
 
 const STATS_VERSION = 1;
-const STATS_SHOT_COLS = ['t', 'team', 'player', 'kind', 'x', 'y', 'd', 'zone', 'three', 'contest', 'defDist', 'meter', 'meterAt', 'chance', 'made', 'how', 'clock', 'game'];
+const STATS_SHOT_COLS = ['t', 'team', 'player', 'kind', 'x', 'y', 'd', 'zone', 'three', 'contest', 'defDist', 'meter', 'meterAt', 'chance', 'made', 'how', 'clock', 'game', 'fga', 'fouled', 'noBasket'];   // fga, fouled, noBasket: M42 (older files lack them: docs/stats.md)
 const STATS_POSS_COLS = ['team', 't', 'game', 'how', 'home', 'away', 'skipped'];
 const STATS_KEY = 'zball.stats.v1';       // localStorage: the browser's saved games
 const STATS_KEEP = 300;                   // games kept in the browser (export to keep more)
@@ -56,6 +57,9 @@ function statsShotStart(from, aim, kind) {
     chance: aim && aim.chance, planned: aim && aim.planned,
     p: aim && aim.chance != null ? aim.chance : fin && typeof shotCall !== 'undefined' && shotCall ? shotCall.p : null,   // the make chance, finishes too (the sim's chance stays as it was)
     clock: rules.on ? rules.shot : null, game: rules.on ? rules.game : null,
+    fga: !!(typeof track !== 'undefined' && track && track.rules && !track.rules.ft),   // the box counted a field-goal attempt (rulesShotStart runs first); a foul on the miss takes it back (statsShotEnd)
+    fouled: false, noBasket: false,
+    fgm0: rules.on && rules.box ? rules.box.home.fgm + rules.box.away.fgm : 0,   // to see whether the box counts the make (statsShotEnd)
   };
   STATS.meter = null;
 }
@@ -63,6 +67,10 @@ function statsShotStart(from, aim, kind) {
 function statsShotEnd(made, why) {
   const c = STATS.cur; STATS.cur = null; if (!c) return;
   c.made = !!made; c.how = why || (made ? 'make' : 'miss'); c.blocked = why === 'blocked'; c.flight = simTime - c.t;
+  if (c.fouled) c.fga = false;                    // fouled on a miss: the box took the attempt back (src/rules.js rulesShotEnd)
+  // a make the box did not count as a field goal made: not cleared (half court), the wrong hoop, or the ball already dead when it went in
+  // (rulesShotEnd runs first and adds to fgm only for a counted make)
+  if (c.made && c.fga && rules.on && rules.box && rules.box.home.fgm + rules.box.away.fgm === c.fgm0) c.noBasket = true;
   STATS.shots.push(c); STATS.all.push(c);
   if (STATS.shots.length > 2000) STATS.shots.shift();
   if (STATS.all.length > 20000 && !STATS.keepAll) STATS.all.splice(0, 10000);
@@ -83,13 +91,16 @@ function statsCredit(who, key) {
 }
 // From src/rules.js: the shot in the air was fouled on a miss (no attempt counted) or its basket won't count.
 function statsShotFlag(k) { if (STATS.cur) STATS.cur[k] = true; }
+// From src/rules.js rulesPlaceYou: a restart took away a shot still in the air (the box keeps it as a missed attempt; endShot never
+// runs for it). End it here so the record keeps it too, the way the box counts it. Nothing in the game reads this.
+function statsShotDrop(why) { if (STATS.cur && typeof track !== 'undefined' && track && track.kind === 'shot') statsShotEnd(false, why); }
 // A player's box score: shooting from their shots, the rest from statsCredit.
 function statsPlayerBox(id) {
   const b = { pts: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, fta: 0, ftm: 0, oreb: 0, dreb: 0, stl: 0, tov: 0, pf: 0, ...(STATS.pbox[id] || {}) };
   for (const s of STATS.shots) {
     if (s.player !== id) continue;
     if (s.ft) { b.fta++; if (s.made) { b.ftm++; b.pts++; } continue; }
-    if (s.fouled) continue;
+    if (s.fga === false || s.fouled) continue;
     b.fga++; if (s.three) b.tpa++;
     if (s.made && !s.noBasket) { b.fgm++; b.pts += s.three ? 3 : 2; if (s.three) b.tpm++; }
   }

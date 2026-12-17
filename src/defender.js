@@ -180,22 +180,27 @@ function stepDefender(dt) {
     if (frame) { if (!sq) { def.stance = 'square'; log('DEFEND', 'L2 stance: squared up to the handler'); } }   // in the stance the hips never open: it slides and backpedals
     else if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
-    const cap = P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
+    const cap = P.ownSpeed > 0 ? ownTop(CTX.dfn) * (def.stance === 'open' ? 1 : stanceMult(a, defSlideShare(), P.defBack))   // M43 (ownSpeed): own top speed upright; crouched, a slide's or backpedal's share of it, forward included
+      : P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
     def.cap = cap;                                      // for the bug log (src/buglog.js)
-    let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * P.defAccel * d)) : 0;
+    let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * (moveReal() ? P.realDecel * (1 + realQ(realRateDef())) : P.defAccel) * d)) : 0;   // arriving: no faster than it can stop (Realistic: a body's braking)
     const sp0 = Math.hypot(def.vx, def.vz);
-    def.plantT = Math.max(0, (def.plantT || 0) - dt);
-    if (def.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && want > 0.5 && angDeg(Math.atan2(dx, dz) - Math.atan2(def.vx, def.vz)) > P.plantAngle) {
+    if (!moveReal()) def.plantT = Math.max(0, (def.plantT || 0) - dt);   // Realistic movement keeps its own plant (src/movereal.js, below)
+    if (!moveReal() && def.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && want > 0.5 && angDeg(Math.atan2(dx, dz) - Math.atan2(def.vx, def.vz)) > P.plantAngle) {
       def.plantT = P.plantTime; log('DEFEND', 'Plant: reversing at ' + sp0.toFixed(2) + ' m/s, feet down ' + (P.plantTime * 1000).toFixed(0) + ' ms');
     }
-    if (def.plantT > 0) want = 0;
+    if (!moveReal() && def.plantT > 0) want = 0;
     const tx = d > 0.02 ? dx / d * want : 0, tz = d > 0.02 ? dz / d * want : 0;
     def.wantX = tx; def.wantZ = tz;
     if (box || post) { const s = sealLimit(t, box ? box.who : 'you', tx, tz); def.wantX = s.vx; def.wantZ = s.vz; }
     const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
-    if (el > 0) { const k = Math.min(1, P.defAccel * dt / el); def.vx += ex * k; def.vz += ez * k; }
+    const dvx0 = def.vx, dvz0 = def.vz, dwho = 'defender ' + ((CTX.dfn && CTX.dfn.id) || '');
+    const dHeld = moveReal() && realStep(def, dwho, def.wantX, def.wantZ, dt, realRateDef(), true);   // braking steps and a plant foot (src/movereal.js)
+    if (!dHeld && el > 0) { const k = Math.min(1, P.defAccel * dt / el); def.vx += ex * k; def.vz += ez * k; }
+    if (!dHeld) realLimit(def, dvx0, dvz0, dt, realRateDef(), dwho);
     def.vy = 0; def.riseG = 0;
   } else {
+    if (moveReal()) { def.rp = null; def.plantT = 0; def.mvPh = 'air'; }   // a plant ends when the feet leave the floor
     def.vy -= (def.vy > 0 && def.riseG ? def.riseG : P.gravity * (def.vy < 0 ? P.fallMultiplier : 1)) * dt;
     const pp = playerBody.translation(), nx = t.x + def.vx * dt - pp.x, nz = t.z + def.vz * dt - pp.z;
     if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
@@ -425,6 +430,7 @@ function defBlockModel(i) {
   let bx = i.from.x, by = i.from.y, bz = i.from.z, vx = i.v.x, vy = i.v.y, vz = i.v.z;
   let x = D.x, fy = D.feetY, z = D.z, dvx = D.vx, dvy = D.vy, dvz = D.vz, grounded = D.grounded, jumpIn = D.jumpIn, riseG = D.riseG || 0;
   const out = { step: -1, clear: 1e9, t: 0, y: 0, peak: fy + reach };
+  const afx = Math.sin(D.yaw), afz = Math.cos(D.yaw), ash = 0.82 * P.defHeight, alean = defLean(), areach = defReach();   // defArmAt's arm
   for (let k = 1; k <= Math.ceil(P.defBlockWindow * P.hz); k++) {
     const tt = k * dt;
     if (jumpIn >= 0 && tt >= jumpIn && grounded) { const ddx = pp.x - x, ddz = pp.z - z, dd = Math.hypot(ddx, ddz) || 1; dvy = defTakeoff(); riseG = 0; dvx = ddx / dd * P.defLunge; dvz = ddz / dd * P.defLunge; grounded = false; jumpIn = -1; }
@@ -438,8 +444,10 @@ function defBlockModel(i) {
     const sp = Math.hypot(vx, vy, vz), kd = -P.airDrag * sp / P.ballMass;
     vx += kd * vx * dt; vy += (kd * vy - g) * dt; vz += kd * vz * dt;
     bx += vx * dt; by += vy * dt; bz += vz * dt;
-    const arm = defArmAt(x, fy, z, D.yaw), c = closestOnSeg({ x: bx, y: by, z: bz }, arm.a, arm.b);
-    const clear = Math.hypot(bx - c.x, by - c.y, bz - c.z) - r - hr;
+    // defArmAt and closestOnSeg written out in plain numbers, the arm's constants read once (M34: speed only, the same arithmetic)
+    const ax = x + afx * 0.12, ay = fy + ash, az = z + afz * 0.12, abx = (x + afx * alean) - ax, aby = (fy + areach) - ay, abz = (z + afz * alean) - az;
+    const l2 = abx * abx + aby * aby + abz * abz || 1, st = Math.max(0, Math.min(1, ((bx - ax) * abx + (by - ay) * aby + (bz - az) * abz) / l2));
+    const clear = Math.hypot(bx - (ax + abx * st), by - (ay + aby * st), bz - (az + abz * st)) - r - hr;
     if (clear < out.clear) { out.clear = clear; out.t = tt; out.y = by; }
     if (clear <= 0) { out.step = k; break; }
   }

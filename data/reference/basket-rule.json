@@ -1,0 +1,25 @@
+{
+  "about": "When a basket counts (M53, basketAtCrossing). ZBall's test: the ball's centre crosses the ring's plane going down, inside the ring (ring radius less the tube), on the swept path between steps; the goal counts at that step and the ball is dead in the net until it leaves it.",
+  "sources": [
+    "fiba-obr-2024-art16"
+  ],
+  "rules": [
+    {
+      "id": "goal",
+      "rule": "A goal is made when a live ball enters the basket from above and remains within or passes through the basket (FIBA 16.1.1); NBA: a field goal is scored when a ball from the playing area enters the basket from above and remains in or passes through the net (Rule 5 I(a)).",
+      "sources": [
+        "fiba-obr-2024-art16"
+      ],
+      "section": "FIBA Art. 16.1.1; NBA Rule 5 Section I(a)"
+    },
+    {
+      "id": "within",
+      "rule": "The ball is within the basket when the slightest part of it is within and below the level of the ring.",
+      "sources": [
+        "fiba-obr-2024-art16"
+      ],
+      "section": "FIBA Art. 16.1.2",
+      "note": "So by FIBA the ball counts as in the basket a ball's radius (0.12 m) earlier than ZBall's centre crossing; ZBall keeps the centre (the Spec's crossing) because a ball whose bottom is below the ring can still roll out over it."
+    }
+  ]
+}

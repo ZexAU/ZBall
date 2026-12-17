@@ -27,7 +27,10 @@ const StatsDash = (() => {
     const cols = g.shotCols || [], pc = g.possCols || [];
     g._i = i;
     g._t = g.at ? Date.parse(g.at) || 0 : 0;
-    g._shots = (g.shots || []).map(a => { const o = {}; cols.forEach((c, k) => { o[c] = a[k]; }); o.g = g; return o; });
+    // M42: a field-goal row counts as the box counted it: `fga` false (fouled on a miss, released in a dead ball) is not an attempt, and a
+    // make with `noBasket` is not a make. Files saved before M42 have no such columns: every field-goal row is an attempt, as before.
+    g._shots = (g.shots || []).map(a => { const o = {}; cols.forEach((c, k) => { o[c] = a[k]; }); o.g = g; if (o.noBasket) o.made = false; return o; })
+      .filter(o => o.kind === 'ft' || o.zone === 'ft' || o.fga !== false);
     g._poss = (g.poss || []).map(a => { const o = {}; pc.forEach((c, k) => { o[c] = a[k]; }); return o; });
     g.tags = g.tags || {};
     return g;

@@ -68,6 +68,8 @@ function gameRecord(sim, opts, home, away) {
  * rules       'half' or 'full': play a real game with the rules on (src/rules.js) instead of the shooting drill.
  *             minutes is then the game clock, and a scripted scorer (ScriptedPlayer) has the ball
  * teammate    rules games only: true puts the teammate on the floor (default false: 1v1)
+ * teamSize    5: a 5v5 game (M33, first cut, src/five.js; full court only): every seat a bot through the game's own watch-bots
+ *             loop, the same code the browser's Tools > Watch 5v5 runs. home, away and the bot options do not apply.
  * home        rules games: who plays for you: 'bot' (default, src/bot.js) or 'script' (the scripted scorer)
  * away        rules games: 'bot' (default in 1v1) plays the defender's team's possessions; 'off' skips them
  * homeBot, awayBot  options for each bot: { style, timingSd, react, iq } (src/bot.js, src/botiq.js)
@@ -80,9 +82,11 @@ async function runMatch(opts = {}) {
   const settings = { ...(opts.settings || {}) };
   if (opts.defender === false) settings.defOn = false;
   if (opts.rules) Object.assign(settings, { rulesMode: opts.rules, gameMinutes: minutes, mateOn: !!opts.teammate });
+  if (opts.teamSize === 5) { if (opts.rules !== 'full') throw new Error('5v5 is full court only (--rules full)'); Object.assign(settings, { fiveOn: 1, mateOn: true, defOn: true }); }
   const sim = await Sim.create({ seed, settings, log: opts.log !== false, logMax: opts.logMax });
   if (opts.defBuild && opts.defBuild !== 'average') sim.run(`applyDefPreset(${JSON.stringify(opts.defBuild)}, 'SIM')`);
   const shots = sim.run(SHOTS_SRC);
+  if (opts.teamSize === 5) return playFive(sim, shots, opts, { seed, minutes, t0 });
   if (opts.rules) return playGame(sim, shots, opts, { seed, minutes, zones, t0 });
   const shooter = new ScriptedShooter({ seed, timingSd: opts.timingSd });
   sim.setController('you', shooter);
@@ -122,6 +126,27 @@ async function playGame(sim, shots, opts, { seed, minutes, zones, t0 }) {
   const record = opts.record === false ? undefined : gameRecord(sim, opts, { ...teamMeta(sim, hc, home === 'script' ? 'script' : 'bot'), name: 'Home' }, { ...teamMeta(sim, ac, ac ? 'bot' : 'off'), name: 'Away' });
   const looseOf = c => { const b = c && c.bot; return b ? { go: b.ic.go, skip: b.ic.skip, sprintT: b.ic.sprintT } : null; };   // the bot's look-ahead tally (src/intercept.js), for tools/loose-study.js
   return { seed, minutes, rules: opts.rules, simTime: a.time(), wallMs: Date.now() - t0, steps: sim.steps, placed: 0, shots: recs, zones: summarise(recs), box, loose: { home: looseOf(hc), away: looseOf(ac) }, record, log: opts.keepLog ? sim.logText() : undefined };
+}
+
+// 5v5 (M33): the game's own Watch 5v5 (src/five.js fiveWatch), stepped by the frame loop's control and physics (window.__demo.play),
+// so a seed plays the same game here and in the browser page. Every seat is a bot; there are no sim controllers.
+const FIVE_PAD = '{ x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } }';
+async function playFive(sim, shots, opts, { seed, minutes, t0 }) {
+  const a = sim.api;
+  sim.run('fiveWatch(); __reseed();');
+  const step = sim.run(`n => { const D = window.__demo, pad = ${FIVE_PAD}; D.play(n, pad); }`);
+  sim.log('SIM', 'Game: 5v5 full court, seed ' + seed + ', ' + minutes + ' min, every seat a bot');
+  const cap = minutes * 60 * 4 + 120;
+  let steps = 0;
+  while (a.rules.phase !== 'over' && a.time() < cap) { step(12); steps += 12; }
+  if (a.rules.phase !== 'over') sim.log('WARN', 'Game did not finish within ' + cap + ' s of sim time');
+  const recs = shots.map(r => ({ ...r, zone: zoneOf(r) }));
+  const box = JSON.parse(JSON.stringify(a.rules.box));
+  const meta = { ...teamMeta(sim, null, 'bot') };
+  const record = gameRecord(sim, opts, { ...meta, name: 'Blue' }, { ...meta, name: 'Red' });
+  const players = ['home', 'away'].flatMap(t => record.teams[t].players.map(p => ({ team: t, id: p.id, name: p.name, box: p.box })));
+  return { seed, minutes, rules: 'full', teamSize: 5, finished: a.rules.phase === 'over', simTime: a.time(), wallMs: Date.now() - t0, steps, placed: 0, shots: recs, zones: summarise(recs), box, players,
+    record: opts.record === false ? undefined : record, log: opts.keepLog ? sim.logText() : undefined };
 }
 
 // Box score totals summed over many games, and the readout lines.

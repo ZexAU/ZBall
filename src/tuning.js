@@ -51,6 +51,23 @@ const DEFAULTS = {
   plantAngle: 100,      // °: a change of direction sharper than this at speed must stop first
   plantSpeed: 2,        // m/s: below this, changes of direction need no plant
   plantTime: 0.08,      // s the feet are down braking before going the new way
+  // REALISTIC MOVEMENT (T36, src/movereal.js, docs/research/movement-realism.md). 'real': braking, curves and plants within what a
+  // body can do; 'arcade': the movement above as it always was (none of the real* values apply). Values are for a 75-quickness body.
+  moveModel: 'real',
+  realDecel: 6.0,       // m/s² the hardest a body brakes (maximal stops average -4.4 and reach -6 late in the stop, peaks -8.5; Harper 2022)
+  realGrip: 10.0,       // m/s² the sideways push in a curve (court shoes grip about 1 g): faster means a wider curve
+  realCutMin: 40,       // ° a change of direction sharper than this at speed is a plant
+  realRevAngle: 120,    // ° sharper than this is a reversal: brake to realTurnSpeed, plant, start again
+  realPlantSpeed: 2.0,  // m/s below this no plant is needed
+  realCut45: 0.20,      // s plant foot down in a 45° cut (measured 0.16 to 0.26)
+  realCut90: 0.27,      // s in a 90° cut (0.25 to 0.31)
+  realTurn180: 0.45,    // s in a 180° turn (0.42 to 0.52)
+  realKeep45: 0.8,      // share of speed kept out of a 45° cut (it redirects the run)
+  realKeep90: 0.5,      // ... a 90° cut (it absorbs it)
+  realKeep180: 0.1,     // ... a 180° turn (a fresh start)
+  realEntry90: 5.0,     // m/s the fastest approach into a 90° cut: faster takes braking steps first (45°: 2.5x this)
+  realTurnSpeed: 3.0,   // m/s a reversal brakes down to before its plant
+  realQuickPer: 0.012,  // share better per quickness point over 75 (braking harder, plants shorter, entries faster)
   controlDribbleHeight: 0.9, // m hand height of the low control dribble while square
   controlDribbleForward: 0.25,// m in front of the body for the control dribble
   offArmShield: 0.05,   // m: the ball is shielded from a poke when the line from the defender to it passes this close to your body edge (-1 = off)
@@ -205,6 +222,10 @@ const DEFAULTS = {
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
   dunkHang: 0.3,        // s your hand stays on the rim after a dunk
+  basketAtCrossing: 0,  // M53: 1 = a ball that goes down through the ring (the swept path between steps crosses the ring's plane inside it) is a basket at that step, and it is dead in the net (nobody takes it) until it has left the net; 0 = the make is counted when the ball is 0.35 m below the rim, and a ball in the net can be taken
+  dunkPhysics: 0,       // M50: 1 = no make roll for a dunk: the ball stays on the hand on the arm's own length, leaves where the hand is with its velocity, and the rim decides; 0 = today's roll at the top
+  airDunk: 0,           // 1: in the air with the ball and R2 held, the shot stick dunks when the flight it is in brings the palm over the rim before landing (M45); 0 = a jump shot, as before
+  airDunkHandSpeed: 4,  // m/s the hand carries the ball on average from the hold up over the rim in an air dunk: it needs that long (M45). The carry's fastest moment is about 3x this
   layupOpen: 0.92,      // make chance of an open layup by a competent finisher (your close rating)
   layupContest: 1.0,    // share of the jump-shot contest effect a layup feels
   layupSpeedFree: 5,    // m/s: layups at or under this take-off speed carry no speed penalty
@@ -297,6 +318,10 @@ const DEFAULTS = {
   pickupCrowd: 0.3,     // m past the defender's body (its low hands): a dribble that bounces this close to it is picked up (forced pick-up; -0.01 = off)
   closeGuard: 5,        // s holding the ball closely guarded before it is a violation (0 = off)
   closeGuardDist: 1.8,  // m: the defender this close (centre to centre) is guarding closely
+  liveAfterMake: 0,     // M51: 1 = full court, play never stops after a made basket: the ball is free under the net for the team scored on, its nearest player goes for it; 0 = the make pause and the placed inbound
+  clockOnMakes: 0,      // 1: the game clock keeps running after a made field goal (the pause and the inbound), except in the last 2:00 of the game, as in the NBA (Rule 5 V(b), M41); 0: it stops on every dead ball as before. The shot clock and free throws as before
+  keepAfterMake: 0,     // 1: full court, after a made basket or last made free throw nobody is moved but the inbounder, the scored-on team's player nearest the spot (M37); 0: as before, the team's first player inbounds and the others are put on their spots
+  holdCount: 'close',   // the 5-second count: 'close' = only while the defender is within closeGuardDist (FIBA, as before); 'held' = while the ball is held at all, any distance (M36, CJ's stopgap)
   defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
   defPassGrace: 0.25,   // s after a pass leaves the passer's hands before the defender can take it (no snatching it at the release)
   botTiming: 0.03,      // s: the bots' shot timing spread around the green's centre (smaller = better shooters)
@@ -308,8 +333,11 @@ const DEFAULTS = {
   botStealRecover: 0.4, // s a reach that got nothing leaves the bot defender slowed
   botStealRecoverSpeed: 0.5, // share of top speed while it recovers
   botStealMaxSpeed: 3.5,// m/s: a handler faster than this is driving past: no reach
+  touchControls: 'off', // 'auto': on-screen touch controls on a touch screen (joystick, Shoot, Jump, Pass, Menu; M28); 'off': none
+  touchSprintAt: 0.95,  // the touch joystick holds sprint (R2) at this share of its reach or more; 1 = never
   ownCapsule: 0,       // 1: every player keeps a collision body of their own size on defence and off the ball (M13); 0 = the 1.90 m reference body there, as before
   botDunkAsk: 0,        // 1: a bot goes for a dunk only if its body could dunk from there (the human R2 test, M7); 0 = from its dunk rating and distance, as before
+  botFinishAsk: 0,      // 1: a bot taps for a layup or dunk only when the game's own finish check (finishFor) would give one for a press now, and asks again until the press (M44); 0 = from its own range test, as before
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
@@ -372,10 +400,22 @@ const DEFAULTS = {
   bonusFouls: 5,        // team fouls from which every defensive foul gives two free throws (0 = no bonus)
   foulOut: 6,           // personal fouls that foul a player out (a substitute comes on; 0 = never)
   mateOn: true,         // the teammate is on the floor (off: 1v1)
-  teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js)
+  teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js); 5: 5v5 (only with fiveOn, src/five.js)
+  fiveOn: 0,            // 1: 5v5 can be played (M33, first cut: Tools > Watch 5v5, sim --team-size 5); 0: no 5v5 anywhere, as before
+  fiveZoom: 26,         // m of court shown top to bottom in the iso camera during a 5v5 game (the full court; isoZoom otherwise)
   defOn: true,          // one defender guards the ball handler
   defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre
   defSag: 0.8,          // m of extra cushion for each 4 m/s the handler drives at the basket (so a sprint drive doesn't go straight by)
+  ownSpeed: 0,          // M43: 1 = every body at its own build's speed (upright: its sprint; in the stance: the slide and backpedal shares of it; with the ball: ownDribbleShare) and defender bots may run back; 0 = the fixed caps below (defSpeed, help 0.92 of it)
+  ownDribbleShare: 0.88,// M43: top speed with the ball as a share of without (Conte et al. 2020, 20-m linear sprint vs dominant-hand dribble: 3.99 / 4.54 s; data/reference/movement-speeds.json)
+  botRunBack: 1,
+  botRimFirst: 0,       // M47: 1 = in transition a defender bot may choose to protect the rim (scored beside stopping the ball and guarding its man); 0 = never (needs ownSpeed)
+  botRimW: 6,           // M47: weight of protecting the rim with the ball at the rim, at full speed, nobody between, an even body
+  botRimBody: 1,        // M47: per metre of reach plus vertical over the attacker's, more (or less) worth protecting the rim
+  botRimOnly: 0.5,      // M47: x this when this defender is the only one who can slow the ball
+  botRimGather: 1,      // M48: while the ball handler gathers or rises for a finish, the rim score reads at least this share of his closing speed when the gather began (0 = the floor speed, M47)
+  botRimJump: 1,        // M48: 1 = a help bot protecting the rim jumps at a finish its own body can reach; 0 = it stays down (M47)
+  botRimDepth: 1.5,     // M47: m in front of the rim on the ball's line where protecting the rim stands        // M43: weight of a defender bot's run-back option against guarding (worth 1); 0 = never runs back
   defSpeed: 5.5,        // m/s defender top speed
   defSide: 0.65,        // share of defender top speed sliding sideways while square to the ball handler
   defBack: 0.7,         // share of defender top speed backpedalling while square

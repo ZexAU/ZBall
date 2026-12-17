@@ -9,6 +9,7 @@ function stepPhysics(dt) {
   stepMate(dt);
   stepDefender(dt);
   stepHelp(dt);                  // 2v2: the off-ball defender (src/help.js)
+  fivePlaceholderStep(dt);       // 5v5: the six extra seats' placeholder (src/five.js); nothing outside 5v5
   stepPdef(dt);
   stepMouse();
   ballAirForces(dt);
@@ -91,6 +92,7 @@ function renderState(a, animDt) {
   }
   drawDefender(a);
   drawHelp(a);
+  fiveDraw(a);                   // 5v5's six extra seats (src/five.js)
   updateAnim(animDt);                                       // locomotion poses for the skeleton (visual only, src/anim.js)
   return { bp, pp };
 }
