@@ -396,7 +396,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M72: The teammate on a catch run never jumps to his plan in one step
-Status: In progress (the Mediator's 04:15 reset undone at 04:20: CJ gave M72 to the primary chat at 04:08; it paused M72 for the urgent M82)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the catch plan's step, the count)        For: whichever chat is free first
+Status: Ready for review (the Mediator's 04:15 reset undone at 04:20: CJ gave M72 to the primary chat at 04:08; it paused M72 for the urgent M82)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the catch plan's step, the count)        For: whichever chat is free first
 Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed". M62 (archive, Duet): the one in-play teleport: src/teammate.js 59-61 sets
 the off-ball teammate's velocity to (plan point at t+dt minus where he is)/dt on a committed catch, so when he is behind his plan (blocked by
 a body) he jumps to it in one step: 0.5 to 2.4 m, 47 to 290 m/s (5v5 seeds 8, 9, 10).
@@ -410,7 +410,26 @@ Pass lines:
 Keep it lean. Report a hitch at once (Agent rule 9).
 Reading rule: exact count. Stop condition: none.
 Expected in CJ's game: a teammate cutting for a pass never jumps forward; if he is held up, he adjusts or calls for it again.
-Results (Agent): -
+Results (Agent): Commit 0faadf1 (main): `src/teammate.js` (stepMate's catch-plan branch: with `matePlanCap` on, a step that would need more
+than the teammate's own top speed, `ownTop(CTX.off)`, means he was held up; the plan is re-based at where he is, its speeds capped at that
+top speed, its remaining ease time kept, and he follows it from there; logged once a pass: "MATE <name> was held up X m behind the catch
+run: re-plans it from where he is (top speed Y m/s)"; `mateCommit` clears the once flag), `src/tuning.js` (`matePlanCap: 1`), `src/panel.js`
+(Player > "Catch run at own speed (0/1)"), `docs/STATE.md` (switch register row). He keeps running his line; if the ball now arrives
+ahead of him it is a loose ball as any other (the "gives it up" case). No new top-level variable (bug roots check passes).
+- Pass 1: switch off (default set to 0): `node tools/regression.js` "Browser: same as baseline" / "Headless sim: same as baseline". Switch
+  on: also "same as baseline" both: no regression scenario holds a catch runner up, so the baseline is unchanged (`npm run check:update`
+  wrote no difference). `npm run check`: exit 1 at `tools/mocap/shot-live.js` "FAIL 1.75 m L-dribble side ELBOW ... 0.095 (limit 0.06)",
+  the same failure as in M82's check without this change (and at 3febb73); it passes run alone. Every check after it, run one by one:
+  exit 0 (dunk-path, dunk-window, dunk-choice, gather, dribble-scale, crossover-hand, snapshot, limits, bug roots).
+- Pass 2, `node tools/stall-find.js --sizes 5 --seeds 8-10`, on today's main, switch off / on: in-play placements over 0.5 m 0 / 0, all
+  placements 0 / 0. M62's 5 do not happen on main now with the switch off either (M71's restarts changed these games), so the 0 is not
+  this change's doing. With it on, the re-plan fired 4 times in the three games (5v5 seed 8: Defender 2 at 131.05 s and 395.12 s, 0.06 m
+  behind; seed 10: Defender 0.07 m at 191.67 s, You 0.06 m at 613.22 s): one step needing about 8 to 9 m/s against a 7.0 m/s top speed.
+  Catches ("caught it at" lines, any receiver), off / on: seed 8 66 / 88, seed 9 60 / 60 (identical game), seed 10 106 / 85. The games
+  part ways after the first re-plan, so these are different games, not a like-for-like count of catches lost.
+  Seeds 8 and 9 froze (M78's 120 s limit) on this main: seed 9 with the switch off and on, seed 8 only with it on.
+- What CJ should expect: a teammate cutting for a pass never jumps forward; held up by a body, he carries on from where he is at his own
+  speed, and a pass led to where he would have been can go loose.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
