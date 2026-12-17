@@ -9,6 +9,7 @@
     "keepAfterMake": 1,
     "botFinishAsk": 1,
     "ownSpeed": 1,
+    "airDunk": 1,
     "foulsOn": false
   }
 }
