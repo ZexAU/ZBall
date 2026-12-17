@@ -217,5 +217,14 @@
   "ref": "2-2 lateral shuffle (2 m out and back): 1.23 +- 0.05 s faster players, 1.40 +- 0.07 s slower; as cited in docs/research/movement-realism.md [S9]",
   "url": "https://www.researchgate.net/publication/390669978",
   "subject": "national-league basketball players"
+ },
+ "nba-rules-5-7-10": {
+  "type": "league",
+  "authors": "NBA",
+  "year": 2025,
+  "title": "NBA Official Rules 2025-26: Rule No. 5 (Scoring and Timing: Section V Stoppage of Timing Devices, Section VIII Time-In), Rule No. 7 (24-Second Clock), Rule No. 10 (Violations: throw-in 5 seconds, 8-second backcourt)",
+  "ref": "https://official.nba.com/rule-no-5-scoring-and-timing/ , https://official.nba.com/rule-no-7-24-second-clock/ , https://official.nba.com/rule-no-10-violations-and-penalties/ ; from CJ's research brief of 17 Dec 2026 17:55 (mediator/TASKS.md M41), Rule 5 re-read 17 Dec 2026",
+  "doi": null,
+  "subject": "NBA games: four 12-minute periods, 5-minute overtimes"
  }
 }
