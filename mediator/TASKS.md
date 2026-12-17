@@ -285,6 +285,35 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M79: Only a sprint drains stamina: R2 for a person, the sprint choice for a bot; full-speed running is free
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the drain rule, a sprint choice for help and off-ball bots, the counts)        For: Duet (src allowed; pull before each push)
+Why: CJ, 18 Dec 03:52: "then it's simply an error of how we've implemented movement. moving the stick at full speed without holding R2 is not
+a sprint and drains no stamina." 03:51: "if the bots are always choosing to sprint, [they] should be punished accordingly". M77 (archive, Not
+done): help and off-ball seats count any run above their jog as a sprint (they have no sprint choice), so every seat was empty at the dunks
+(bar 0.00, maximum at its 0.30 floor) and sprints a possession barely fell. Decision recorded (docs/DECISIONS.md, 18 Dec 03:52).
+Spec: inside `fatigueOn`: (a) the sprint drain applies only while sprinting: a person holding R2, a bot whose sprint is on (its R2); running at
+full stick without it (up to the build's run speed, not its sprint speed) drains nothing beyond the jog's rate; (b) help, off-ball and 5v5
+extra seats move at most at run speed unless they choose to sprint; their sprint is a choice that reads the bar and the maximum like the ball
+handler's (M77 (d)), on in transition or for a loose ball, off otherwise unless the play is worth it; (c) the penalties and the maximum as M77
+(the numbers untouched: CJ wants the punishment as it is, for those who choose it).
+Must not change: M77's numbers; the switch-off path.
+Switch: inside `fatigueOn`; with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` (browser and node) with fatigueOn 0 "same as baseline"; `npm run check` passes (the Mediator runs the browser
+   half if this machine cannot).
+2. `node tools/fatigue-case.js`: a run at full stick without R2 for 30 s: bar unchanged beyond the jog rate; M77's sprint cases as before.
+3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`, fatigueOn 0 against on: dunk share, sprints a possession (by seat kind: ball handler,
+   help, off-ball, extra), bar and maximum at each dunk (median), the maximum at the horn by seat kind, points a minute.
+Reading rule (M77's, unchanged): the dunk share must fall, stay above the NBA's 6% and above half its before value. Stop condition: if it
+fails either way, stop and report; do not retune the numbers.
+Keep it lean. Report a hitch at once.
+Expected in CJ's game: running flat out is free; only R2 drains. Bots jog back and run hard for free, and sprint when it matters; a bot that
+sprints every possession still burns out.
+Results (Duet): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M78: The overnight hunt skips a frozen game: it ends it, records it and moves on
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the game runner, the record, the summary)        For: the main chat, NOW (before CJ starts the run, 03:55)
 Why: CJ, 18 Dec 03:39 (M71): "on everywhere, with a note to the mediator to include a fail safe task. a frozen game is observed and skipped in the
@@ -297,103 +326,6 @@ within about 120 s of its stall's start, the summary lists it.
 Keep it lean: each check once. Report at once if it takes more than 10 minutes.
 Expected in CJ's game: nothing changes; tonight's hunt wastes no hours on a frozen game, and the morning list shows each one.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M77: Fatigue: a stamina bar that refills fast, and a maximum that falls when sprints are stacked back to back
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 90 minutes (the two layers, the body penalties, bots reading it, the bar on screen, the counts)        For: Duet (this task allows changes in `src/`; pull before each push, `src/bot.js` may also be touched by M71)
-Why: CJ, 18 Dec 02:51: "a sprinter uses up his bar, sprinting from one side to the other renders him nearly useless for the next play. we can use
-2k's fatigue system as the foundation"; 03:08: "real rates definitely not ... instead of a quick drain quick fill, make it that draining it too
-many times back to back applies a penalty to the maximum stamina unless it's used very sparingly. if a bot spams sprints, he'll hinder
-himself to the point where he is useless, without enforcing it every play immediately"; 03:09: "happy for that design. it just needs to be
-enough to nerf the constant sprints to the basket, while not deleting the play style, and also treading the middle ground enough that we can
-collect data about it. rather than killing the build and seeing no one dunks and pretending we're surprised." Decision recorded
-(docs/DECISIONS.md, 18 Dec 03:09). Research: M70 (archive), `docs/research/fatigue.md`, `data/reference/fatigue.json`.
-Spec: behind the switch, every player (people and bots, the same rules):
-(a) the bar, 0 to the current maximum: sprinting, hard cuts and dribble moves, jumps and contact drain it (fatigue.md (c)'s drains, the drain at
-the proposal's 1.6x real); easing off refills it fast toward the maximum (the proposal's recovery);
-(b) the maximum, starting at 1: a deep drain (the bar under a threshold, default 0.25) costs nothing on its own; another deep drain before the
-bar has been back above a recovery mark (default 0.8) or within a window (default 40 s) of the last one stacks, and each stacked deep drain
-takes a step off the maximum (default 0.10); the maximum comes back slowly (walking, standing, dead balls; default 0.05 a minute, a proposal);
-(c) penalties read the bar against full (1), not against the maximum: below half a bar, top speed, acceleration and the jump fall toward
-their empty values (speed -25% at empty, the proposal; acceleration and jump as fatigue.md (c)); so a spammer whose maximum is 0.5 never
-reaches his top speed again; jump shots as fatigue.md (c);
-(d) bots read their own bar and maximum and their man's: a bot's sprint choice weighs the cost (higher IQ rations: avoids the stacked drain
-unless the play is worth it); a tired man is a target; nothing forces a bot to stop sprinting;
-(e) on screen: the bar under each player as 2K's, the lost part of the maximum shown darkened at its end; the bug log records bar and maximum.
-Every number is a slider (Fatigue folder) with the real value from fatigue.json in its note.
-Must not change: the switch-off path.
-Switch: `fatigueOn` (on by default); with it off the regression equals the baseline.
-Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on, reason in the commit).
-2. CJ's case, scripted: two court-length sprints in one possession, then the next play: bar, maximum, top speed; the same with one sprint and a
-   rest: the maximum untouched. A spammer (sprint held every possession for 10 possessions): his maximum and top speed by possession.
-3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`, before and after: dunks a game and their share of attempts, sprints a possession, the
-   bar and maximum at each dunk (median), points a minute; and by bot IQ: the maximum at the end of the game.
-4. The hunt records bar and maximum at each shot and dunk (one line in the per-game record, M64's files: after M64 and M73 land).
-Reading rule, written before the results (CJ 03:09, "the middle ground"): the dunk share of attempts must fall, but stay above the NBA's 6%
-(`data/reference/nba-dunks.json`) and above half of its before value; sprints a possession must fall. Stop condition: if the dunk share falls
-below either line (the build killed) or by less than 10% of its before value (no effect), stop and report the numbers; do not retune the
-defaults inside this task (the Mediator and CJ pick them from the report).
-Keep it lean: each measurement once. Report a hitch at once (rule 9).
-Expected in CJ's game: one sprint to the rim is free; sprinting every possession wears you down over a few plays, your bar's end goes dark and
-you get slower until you rest. Bots that spam sprints fade; smarter bots ration them. Dunks are fewer but still a big part of the game.
-Results (Duet): built behind `fatigueOn` (on); pass line 3 trips the stop condition (the dunk share falls to under half its before
-value in 2v2 and 5v5), so per the reading rule the defaults are left as the research proposed and the numbers are reported, not retuned.
-Commits: 9285bda (code, tools, baseline re-recorded with it on), this commit (Results). Files: new `src/fatigue.js`, `tools/fatigue-case.js`;
-changed `src/` boot, bot, buglog (+ bugroots regenerated), defender, finishing, help, intercept, loop, net, panel, player, rules, shooting,
-teammate, tuning; `tools/` regression (`--set k=v` for the node run), dunk-check (the M77 counts), stall-find (`fatShots`), dunk-choice-check;
-`sim/test.js`; CLAUDE.md (key systems line), docs/STATE.md (switch register).
-What it does: (a) bar S per player, every seat (people, bots, 5v5 extra seats): sprint (speed over the player's own jog + 0.15 m/s) 0.085/s,
-jog 0.008/s, launch 0.03, dribble move 0.02, jump 0.03, contact 0.01/s, all x fatRate; recovery toward the maximum, half-time 57 s (113 s
-jogging in live play), fatigue.md's proposal. (b) maximum C: deep drain = S under 0.25; stacked (bar not back above 0.8 x C since the last,
-or within 40 s of it) takes 0.10 off C, floor 0.30; C back 0.05/min walking, standing or dead ball. My reading, to check: a sprint launched
-while S is still under 0.25 also counts as a deep drain (draining it again); without it a player who never climbs back over 0.27 never
-stacks, and pass line 2's spammer kept C at 1.00 for 10 possessions. (c) below half a bar, read against full: speed -25%, acceleration -30%,
-jump -6%, jump-shot make chance -17% and release +0.1 s at empty (fatigue.md (c)); no stamina rating exists yet, so drain is x1 for all;
-dribble-move speed and defensive delay (fatigue.md's table) not built. (d) bots: with a stacked drain possible and S under 0.25 + 0.35 x IQ
-share, a bot drops R2 unless the ball is loose or it is transition; never during its own shot or finish; a bot with over half a bar adds
-0.25 x IQ share x its man's penalty share to a drive. The built-in AI that moves help and off-ball seats does not ration. (e) a bar on the
-floor under each of the four role seats (green, amber under half, red under 0.25), the lost maximum darkened at its end; 5v5 extra seats
-drawn without one; bug log columns fatS, fatC; online snapshot carries every bar. 24 sliders in the Fatigue (M77) folder, real values in notes.
-Pass line 1: before the change `node tools/regression.js --node` same as baseline; after, `--node --set fatigueOn=0` same as baseline, again
-after rebasing on M71 (60ddfd7's baseline); with it on it differs (score 7/17 -> 9/17 in the rules section), baseline re-recorded with it on.
-Node parts of `npm run check` pass: ref, record-check, test-settings, dribble-check, dunk-path, dunk-window, dunk-choice, snapshot, limits,
-gen-bugroots. Not run (no Chromium here): the browser regression, menu-test, pose-check, traj-check, shot-compare, shot-live, gather-check,
-dribble-scale, crossover-hand. dunk-choice failed at first with fatigue on (presses tired by the earlier ones); it now resets fatigue
-before each press. `npm run sim:test`: 32 ok, 3 FAIL, the same 3 that fail on main without M77 (L2 stance sweep, L2 far/beaten speed, 2v2
-help defence on a pad); one test now resets fatigue before each measured run (it had added a 4th fail, perimeter 99 vs 50, from tiring).
-Pass line 2, `node tools/fatigue-case.js` (one player with the ball, empty court; top run is with the dribble):
-| Case | bar | max | top allowed | top run |
-|---|---|---|---|---|
-| A fresh | 1.00 | 1.00 | 7.00 | - |
-| A after two court-length sprints (3.4 + 4.2 s) | 0.32 | 1.00 | 6.37 | 6.16 |
-| A next play starts (5 s still) | 0.36 | 1.00 | 6.51 | - |
-| A next play, one sprint | 0.01 | 1.00 | 5.28 | 5.60 |
-| B one sprint, 20 s rest | 0.74 | 1.00 | 7.00 | - |
-| B next play, one sprint | 0.39 | 1.00 | 6.62 | 6.16 |
-Spammer (C), end of possessions 1 to 10: maximum 1.00, 0.90, 0.80, 0.71, 0.61, 0.52, 0.42, 0.33, 0.30, 0.30; bar 0.32 then 0.00 from
-possession 2; top run 6.16, 5.60, then 4.66 to 4.71 m/s from possession 3.
-Pass line 3, `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`, before `--set fatigueOn=0`, after the default (run before rebasing on M71,
-both sides on the same code; Watch bots, every bot IQ 100, so there is no IQ spread to report):
-| | 2v2 before | 2v2 after | 5v5 before | 5v5 after |
-|---|---|---|---|---|
-| dunks a game | 33.4 | 9.8 | 38.0 | 13.6 |
-| dunk share of attempts | 40.4% (167/413) | 18.1% (49/271) | 49.4% (190/385) | 19.2% (68/355) |
-| sprints a possession (all seats) | 11.10 | 9.43 | 20.55 | 20.14 |
-| points a clock minute | 9.66 | 5.78 | 11.00 | 7.10 |
-| bar / maximum at each dunk (median) | - | 0.00 / 0.30 | - | 0.00 / 0.30 |
-| maximum at the final horn (median) | - | 0.30 (20 seats, IQ 100) | - | 0.30 (IQ 100 and the 30 seats with no Bot) |
-Reading rule: the share fell, stays above the NBA's 6%, but is under half its before value in both sizes (2v2 18.1 < 20.2; 5v5 19.2 < 24.7):
-the build-killed line. Sprints a possession fell, barely in 5v5. Stopped here, defaults not retuned. What the numbers say: every seat is at
-the floor of the maximum and an empty bar at nearly every dunk, so the bots sprint far more than real players; my launch-from-deep reading
-makes C fall fast, but with the bar at 0.00 at the dunks the bar alone already gives the full penalties.
-Pass line 4: `tools/stall-find.js`'s per-game line has `fatShots` (time, seat, kind, bar, maximum at each shot and finish, free throws out);
-a 2v2 seed 1 game: 56 shots, the first jumper at 14 s with bar 0.10, both dunks at maximum 0.30.
-Proposals: (1) the Mediator and CJ pick the fix, e.g. sprint drain only for R2-held sprints (help and off-ball seats count any run over
-their jog as a sprint today), a slower drain, or the strict deep-drain reading; (2) bots: ration harder or rest in the half court;
-(3) the browser checks and CJ's game for the bar on screen.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
