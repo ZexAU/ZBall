@@ -132,6 +132,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 |---|---|
 | Split basketball IQ into as many components as possible without muddying the data; split offence and defence read lag; Footwork is last ("not important"); Difficulty stays one slider (`oppIQ`) and per-component control lives in the tuning panel and sim. [CJ] | `docs/iq-spec.md`, 14 Dec |
 | Bots' default player is Balanced, level is IQ only; five levels are enough for now. [CJ] | `docs/menu-spec-play.md` section 10, 14 Dec |
+| 5v5 off-ball play: open the rules up so off-ball players can do anything, rather than coding in specific off-ball movements; then run the sim and explore what they learn to do and the outcomes. [CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the outcomes"] | chat; `docs/headless-sim.md` "5v5"; `mediator/TASKS.md` M31 |
 
 ### Menus and modes
 
