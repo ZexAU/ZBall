@@ -2,7 +2,7 @@
 //
 //   node tools/dunk-check.js [--sizes 2,5] [--seeds 1-5] [--out FILE.json]
 //
-// /test/ settings (keepAfterMake 1, holdCount 'held', ownCapsule 1), Watch bots, full court, 10-minute clock, the frame loop's control and
+// /test/ settings (test-settings.json, M46; --build main, --fouls on), Watch bots, full court, 10-minute clock, the frame loop's control and
 // physics (window.__demo.play). Each dunk is caught from the game's own log lines (bugLogTap, the hook the bug log reads every line
 // through; wrapped here, nothing in src/ changes): the gather ("Gather for a dunk"), the take-off ("Dunk (... take-off"), the roll ("Dunk
 // chance: ... roll ...") and the slam ("Slam: ..."). At each it keeps the ball, the rim and every defender (distance to the ball and to
@@ -20,9 +20,9 @@ const { createContext } = require('../sim/context');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SIZES = arg('--sizes', '2,5').split(',').map(Number), [S0, S1] = arg('--seeds', '1-5').split('-').map(Number), OUT = arg('--out', null);
 
-const SET = Object.fromEntries((arg('--set', '') || '').split(',').filter(Boolean).map(kv => { const [k, v] = kv.split('='); return [k, isNaN(Number(v)) ? v : Number(v)]; }));   // --set key=value,...: tuning values for every game (M43: ownSpeed=1)
+const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
 const GAME = size => `(() => {
-  Object.assign(P, { keepAfterMake: 1, holdCount: 'held', ownCapsule: 1 }, ${JSON.stringify(SET)});
+  ${TS.applyJs(SET)}
   ${size === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
   __reseed();
   const D = window.__demo, pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } };
@@ -99,6 +99,7 @@ const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.
   return tried ? 'c' : reach ? 'b' : 'a'; };
 
 (async () => {
+  TS.print(RUN);
   const FROM = arg('--from', null);   // --from FILE.json: report again from a saved run, no games played
   const games = FROM ? JSON.parse(fs.readFileSync(FROM, 'utf8')).games : [];
   if (!FROM) for (const size of SIZES) for (let seed = S0; seed <= S1; seed++) {

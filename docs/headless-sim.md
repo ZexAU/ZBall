@@ -156,6 +156,18 @@ shot model rolled against, so FG% and model chance should agree (if they don't, 
   a worker's first. Have the later file set a hook instead (see `goalRule` in `src/hoop.js`). `npm run sim:test`
   plays a full-court game after others and alone and checks they match.
 
+## The /test/ settings in every run (M46)
+
+`test-settings.json` (repo root) lists what /test/ changes from main's defaults: today `animGait` planted, `ownCapsule` 1,
+`touchControls` auto, `holdCount` held, `fiveOn` 1, `keepAfterMake` 1, `botFinishAsk` 1, `ownSpeed` 1 and `foulsOn` false (CJ, 17 Dec,
+A19: fouls off while measuring things that do not rely on them; on for a sanity run). The deploy writes the values as the defaults of
+the /test/ copy (`node tools/test-settings.js apply`, in `.github/workflows/pages.yml`); the measurement tools (`stall-find`, `pace-check`,
+`dunk-check`, `bot-release`, `keep-check`) start every game from the same list through `tools/test-settings.js` (`fromArgs`, `applyJs`)
+and print it first. `--build main` runs on main's defaults instead, `--fouls on` (or `off`) sets fouls on top, `--set k=v,...` anything
+else. `npm run check` runs `node tools/test-settings.js check`: the deploy runs `apply` and sets no listed key of its own, every value is
+plain, and applying the list to a copy of the source reads back the listed defaults (a key the checkout's source lacks is reported, as
+the deploy warns). A new /test/ switch is one line in the list.
+
 ## Speed (M32, 17 Dec 2026, measure only)
 
 Where a headless game's time goes, for `node sim/cli.js --rules half --matches 4 --seed 1 --minutes 10 --threads 2 --no-stats`

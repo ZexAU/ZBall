@@ -2,7 +2,7 @@
 //
 //   node tools/pace-check.js [--sizes 2,5] [--seeds 1-5] [--out FILE.json]
 //
-// Plays full-court Watch bots games on the /test/ build's settings (keepAfterMake 1, holdCount 'held', ownCapsule 1; 5v5 through
+// Plays full-court Watch bots games on the /test/ build's settings (test-settings.json, M46; --build main, --fouls on; 5v5 through
 // Tools > Watch 5v5) with stall-find.js's loop (window.__demo.play, the frame loop's control and physics), 10-minute clock, to the final
 // horn. Reads the game's own records: rules.box (possessions, points, attempts, rebounds, turnovers), STATS.poss (when each possession
 // started, game clock and sim time, and how), STATS.shots (every attempt with distance, defender distance, made). Compares with
@@ -14,9 +14,9 @@ const REAL = require('../docs/research/gamemodes/paperleague/real.js');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SIZES = arg('--sizes', '2,5').split(',').map(Number), [S0, S1] = arg('--seeds', '1-5').split('-').map(Number), OUT = arg('--out', null);
 
-const SET = Object.fromEntries((arg('--set', '') || '').split(',').filter(Boolean).map(kv => { const [k, v] = kv.split('='); return [k, isNaN(Number(v)) ? v : Number(v)]; }));   // --set key=value,...: tuning values for every game (M43: ownSpeed=1)
+const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
 const GAME = size => `(() => {
-  Object.assign(P, { keepAfterMake: 1, holdCount: 'held', ownCapsule: 1 }, ${JSON.stringify(SET)});
+  ${TS.applyJs(SET)}
   ${size === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
   __reseed();
   STATS.keepAll = true;
@@ -60,6 +60,7 @@ function analyse(G) {
 }
 
 (async () => {
+  TS.print(RUN);
   const games = [];
   for (const size of SIZES) for (let seed = S0; seed <= S1; seed++) {
     const g = await createContext({ seed, log: false, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: true, defOn: true, rulesMode: 'full', gameMinutes: 10 } });

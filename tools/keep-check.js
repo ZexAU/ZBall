@@ -7,10 +7,11 @@
 const { createContext } = require('../sim/context');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SIZES = arg('--sizes', '2,5').split(',').map(Number), [S0, S1] = arg('--seeds', '1-10').split('-').map(Number);
-const KEEP = +arg('--keep', '1'), HOLD = arg('--hold', 'held');
+const TS = require('./test-settings'), RUN = TS.fromArgs(args);   // M46: the /test/ list; --keep and --hold, if given, go on top
+if (args.includes('--keep')) RUN.settings.keepAfterMake = +arg('--keep'); if (args.includes('--hold')) RUN.settings.holdCount = arg('--hold');
 
 const GAME = size => `(() => {
-  P.keepAfterMake = ${KEEP}; P.holdCount = '${HOLD}';
+  ${TS.applyJs(RUN.settings)}
   ${size === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
   __reseed();
   const D = window.__demo, pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } };
@@ -47,6 +48,7 @@ const GAME = size => `(() => {
 })()`;
 
 (async () => {
+  TS.print(RUN);
   const all = [];
   for (const size of SIZES) for (let seed = S0; seed <= S1; seed++) {
     const g = await createContext({ seed, log: false, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: true, defOn: true, rulesMode: 'full', gameMinutes: 10 } });
