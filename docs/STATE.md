@@ -5,32 +5,24 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, Agent main chat, after M59)
+## Now (18 Dec 2026, Agent, after M80 and M81)
 
-**Ready for review from this chat: M59** (one shoulder for the dunk: the arm never past its length, no slam with the feet down; not met:
-the ball still off the drawn palm in 469 / 279 slam frames, the drawn arm about 14 cm short of the game's reach). M59 was pushed after M56
-turned `dunkPhysics` on, which broke `npm run check` on main from 2827975 until 945eb3a (baseline and bugroots re-recorded; check passes).
-M55 and M60 were archived by the Mediator. Proposals: the speed change just after a dunk's release (M55); the drawn arm's reach against
-reachArm in a slam (M59).
+**Ready for review from this chat: M80 and M81** (Results in `mediator/TASKS.md`).
+- M80: the thrower's limits on every throw-in (`liveRestarts`): he takes the ball from outside the line, may move 1 m along it (FIBA 17.3.1),
+  cannot dribble, shoot or start a finish, and stepping on with it is a violation; 1v1 no shot until he is on the court and has dribbled.
+  Bots: round the basket support at its real size and on its near side; step back from the line before aiming the pass.
+- M81: after a make (`liveAfterMake` with `liveRestarts`) the ball is dead under the basket; the nearest player of the team scored on takes it,
+  walks out behind the end line and passes it in (run along the line allowed, 5 s).
+- Both: regression same as baseline with the switch off and on (no re-record); `npm run check` passes.
+- Still wrong (in Results): one 5v5 freeze per 5 games in each run (bodies jammed in mid-court, M71's class: CJ's fail-safe note); end-line
+  passes intercepted 17 to 19 %; a pass to a team-mate behind the end line not built.
 
-**Ready for review: M56.** `liveAfterMake` and `dunkPhysics` are now on by default (play on after a make; the no-roll dunk). Inside
-liveAfterMake: the taker after a make walks round bodies (src/bot.js `botRoundBodies`), and a bot's loose-ball look-ahead counts the help seat
-and the teammate as standing (src/intercept.js). stall-find seeds 1-10: 2v2 0 stalls; 5v5 3 loose-ball stalls, none after a make (cause in
-M56's Results; not fixed). **Known gaps in `npm run check` (CJ 01:19, no task):** five animation checks run on the classic gait; dunk-window
-with ownSpeed 0; dunk-path and dunk-window with dunkPhysics 0 (they predate the no-roll dunk; dunk-window crashes with it on).
-
-**Done by M57 (Ready for review):** the Animation build is main. `legacy` = main at a8641cf (01:08), served at /legacy/; main = that plus
-every Animation commit (merge, no conflicts); /test/'s list (main's `test-settings.json`) is now main's defaults, key by key the same
-(13 keys; `liveAfterMake` and `dunkPhysics` stay off until M56); `test-settings.json` is gone and the deploy applies nothing; /test/
-sends to the root; the sandbox is at /sandbox/ (and /test/sandbox/); `Animation` is frozen (fast-forwarded to main, nothing new on it).
-Baseline re-recorded from the new defaults. **Known gap (CJ 01:19, no task):** five animation-reference checks (traj, shot-compare,
-shot-live, dribble-scale, crossover-hand) fail on the planted gait and run in `npm run check` on the classic gait (`--gait classic`);
-dunk-window-check fails one MONO case with `ownSpeed` on and runs with `--set ownSpeed=0`. The game CJ plays is not checked by them.
-
-**Waiting on:** the Mediator, on M57 and M54 (Ready for review); then M56 and M55 on the new main. Open: M30, M27, M26, M11.
+**Waiting on:** the Mediator, on M80, M81 (and M59, M56 from the other Agent chat). Open: M30, M27, M26, M11.
 
 **Proposals for the Mediator** (not tasks):
-- M53: M51's after-make taker should go round bodies, and the scoring team leave the space under its own net (2 of 10 games stalled); a 5v5 placeholder should not count as an opponent who can take a loose ball. (M56 has it.)
+- M81: the bot inbounder should read whether its pass is open (`icIntercept`) and wait, run the line or pass to the open man.
+- 5v5 freezes: the inbounder or the taker stands still among packed bodies (one placeholder seat that never moves); M71, M80 and M81 runs each have one.
+- M53: M51's after-make taker should go round bodies, and the scoring team leave the space under its own net (kept from the last "Now").
 - The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ## Switch register
@@ -58,7 +50,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `botFinishAsk` (Bot IQ > Bots finish only when they can) | 0, 1 | 1 (M57) | default (M44) |
 | `airDunk` (Finishing > Dunk from the air) | 0, 1 | 1 (M57) | default (M45); slider `airDunkHandSpeed` 4 m/s is a feel value |
 | `foulsOn` (Rules > Fouls) | true, false | false (M57) | default (the /test/ list had fouls off; main had them on before) |
-| `liveRestarts` (Rules > Throw-ins without placing) | 0, 1 | 1 (M71) | testing (M71); full court; 0 = the pause and the placed inbound |
+| `liveRestarts` (Rules > Throw-ins without placing) | 0, 1 | 1 (M71) | testing (M71); full court; 0 = the pause and the placed inbound; inside it the thrower's limits (M80) and, with liveAfterMake, the end-line throw-in after a make (M81) |
 | `jumpBallKeep` (Player > Keep speed in a jump with the ball) | 0, 1 | 1 (M67) | testing (M67); 0 = a jump with the ball slows to the jump shot's drift at take-off |
 | `matePlanCap` (Player > Catch run at own speed) | 0, 1 | 1 (M72) | testing (M72); 0 = the teammate follows the committed catch plan exactly (a held-up teammate jumped back onto it in one step) |
 | `airKeep` (Player > Keep speed in the air) | 0, 1 | 1 (M63) | testing (M63); 0 = the air steers toward the stick's target at airControl, so letting go of the stick stops you mid-air |
@@ -165,6 +157,34 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (18 Dec 2026, Agent main chat, after M59)
+
+**Ready for review from this chat: M59** (one shoulder for the dunk: the arm never past its length, no slam with the feet down; not met:
+the ball still off the drawn palm in 469 / 279 slam frames, the drawn arm about 14 cm short of the game's reach). M59 was pushed after M56
+turned `dunkPhysics` on, which broke `npm run check` on main from 2827975 until 945eb3a (baseline and bugroots re-recorded; check passes).
+M55 and M60 were archived by the Mediator. Proposals: the speed change just after a dunk's release (M55); the drawn arm's reach against
+reachArm in a slam (M59).
+
+**Ready for review: M56.** `liveAfterMake` and `dunkPhysics` are now on by default (play on after a make; the no-roll dunk). Inside
+liveAfterMake: the taker after a make walks round bodies (src/bot.js `botRoundBodies`), and a bot's loose-ball look-ahead counts the help seat
+and the teammate as standing (src/intercept.js). stall-find seeds 1-10: 2v2 0 stalls; 5v5 3 loose-ball stalls, none after a make (cause in
+M56's Results; not fixed). **Known gaps in `npm run check` (CJ 01:19, no task):** five animation checks run on the classic gait; dunk-window
+with ownSpeed 0; dunk-path and dunk-window with dunkPhysics 0 (they predate the no-roll dunk; dunk-window crashes with it on).
+
+**Done by M57 (Ready for review):** the Animation build is main. `legacy` = main at a8641cf (01:08), served at /legacy/; main = that plus
+every Animation commit (merge, no conflicts); /test/'s list (main's `test-settings.json`) is now main's defaults, key by key the same
+(13 keys; `liveAfterMake` and `dunkPhysics` stay off until M56); `test-settings.json` is gone and the deploy applies nothing; /test/
+sends to the root; the sandbox is at /sandbox/ (and /test/sandbox/); `Animation` is frozen (fast-forwarded to main, nothing new on it).
+Baseline re-recorded from the new defaults. **Known gap (CJ 01:19, no task):** five animation-reference checks (traj, shot-compare,
+shot-live, dribble-scale, crossover-hand) fail on the planted gait and run in `npm run check` on the classic gait (`--gait classic`);
+dunk-window-check fails one MONO case with `ownSpeed` on and runs with `--set ownSpeed=0`. The game CJ plays is not checked by them.
+
+**Waiting on:** the Mediator, on M57 and M54 (Ready for review); then M56 and M55 on the new main. Open: M30, M27, M26, M11.
+
+**Proposals for the Mediator** (not tasks):
+- M53: M51's after-make taker should go round bodies, and the scoring team leave the space under its own net (2 of 10 games stalled); a 5v5 placeholder should not count as an opponent who can take a loose ball. (M56 has it.)
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ### Now (replaced) (18 Dec 2026, Agent, after M56)
 
