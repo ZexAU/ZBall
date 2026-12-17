@@ -299,6 +299,27 @@ Three kinds, in a sentence each:
   (`this.shot`) set; at the line `freeThrow` returns nothing while it is set (`src/bot.js` 538 to 542: it clears only once the ball has
   left the hands), and the clock is stopped for the free throw. Listed, not called a cause (one game).
 
+### 5v5 loose-ball stall (M61, 18 Dec 2026, measure only)
+
+Main f9dc777 (liveAfterMake 0, dunkPhysics 0, fiveOn 1), `node tools/stall-find.js --sizes 5 --seeds 1-10`: one stall, seed 7, twice identical
+(51.9 s from sim 572.2 s to the final horn, 8.3% of the game, 50-53). Seed 5 (M51's 540 s stall) no longer stalls, with or without
+`liveAfterMake` and `dunkPhysics`. Seed 7 with `liveAfterMake=1` does not stall either.
+
+What keeps seed 7's ball on the floor (a missed three rolls under the basket red attacks, red's ball; the help defender is 2.9 m away):
+- **The defender is pinned by a placeholder's body.** The home bot decides to go (look 'def', intercept about 1.3 s) but its character
+  controller returns zero movement every step: it touches away5's capsule at toi 0 (gap 0.62 m = radii 0.30 + 0.30 + the controller offset
+  0.02), and away5 holds its spot at the top of the key. `src/defender.js` 210, `src/five.js` 58. With away5's collider off for 0.3 s the
+  defender reaches the ball in 1.4 s and play goes on.
+- **The ball team's bot stands down for the help defender.** "Opponent (off): loose ball, lets it go: an opponent is there 1.05 s sooner":
+  the look-ahead's foes are the defender and the help defender (`src/intercept.js` 144, 124), and the help seat never chases a loose ball
+  (`src/help.js` 279 to 284, takes it only within `HELP.grab`). `src/bot.js` 249 sends it back up the court.
+- A placeholder is **not** the predicted taker: `icBodies` never lists the six spot seats. It matters only as a body in the way.
+
+Proposed fixes (not built): (A) a controller that touches another player's capsule at toi 0 separates or slides along the normal before it
+moves (`src/player.js` `makeCC`, `src/defender.js` 210), or placeholders step off a body they stand on (`src/five.js` 58); (B) the look-ahead
+counts as foes only bodies that chase (`src/intercept.js` 144), or the help seat chases a loose ball it is first to (`src/help.js`). B is
+also the M35 "opponent sooner" kind in 2v2. Full numbers: M61 in `mediator/TASKS.md` (archive once done).
+
 ### Pace (M39, 17 Dec 2026, measure only)
 
 `node tools/pace-check.js [--sizes 2,5] [--seeds 1-5] [--out FILE]` (on Animation: it needs the 5v5 code) plays full-court Watch bots
