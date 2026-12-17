@@ -70,16 +70,107 @@ const RUN = `(function (build, sets) {
   return JSON.stringify(out);
 })`;
 
+// M45 AIR DUNKS (airDunk 1): a scripted jump with the ball held (the body's own jump speed), and the press (R2 + the shot stick)
+// rising, at the peak or falling, from a spread of distances in front of the rim and at 45°. For each press: what airDunkPlan said
+// (a dunk or not), what the game did, and on its own (no hand time, no standoff) whether the rest of that flight could ever get
+// the palm dunkClear over the rim (finishHandOverRim). Every dunk is followed step by step with the same path rules as above.
+const RUN_AIR = `(function (build, h, sets) {
+  Object.assign(P, PLAYER_PRESETS[build], sets, { airDunk: 1 });
+  if (h) { const k = h / P.plHeight; P.plHeight = h; P.plWingspan = +(P.plWingspan * k).toFixed(3); }
+  setQuick(P.accel); applyPlayerSize(); defSetOn(false, true); mateSetOn(false);
+  const Hf = HOOPS[0], dt = 1 / P.hz, r = P.ballRadius, out = [], need = Hf.y + P.dunkClear, g = P.gravity, gf = g * P.fallMultiplier;
+  const step = (sprint, edges) => { frameInput = { x: 0, y: 0, sprint, protect: false }; if (edges) Object.assign(handleInput, edges); stepPhysics(dt); };
+  const tTop = P.jumpSpeed / g;
+  for (const sp of [0, 2.5]) for (const phase of ['rising', 'peak', 'falling']) for (const ang of [0, 45]) for (let d0 = sp ? 1.0 : 0.3; d0 <= (sp ? 3.01 : 2.01); d0 += 0.1) {
+    const a = ang * Math.PI / 180, ox = -Hf.s * Math.cos(a), oz = Math.sin(a);
+    playerBody.setTranslation({ x: Hf.x + ox * d0, y: PLFEET, z: Hf.z + oz * d0 }, true); playerBody.setNextKinematicTranslation({ x: Hf.x + ox * d0, y: PLFEET, z: Hf.z + oz * d0 }); pl.vx = pl.vz = pl.vy = 0; ctl.pending = null; ctl.cooldown = 0;
+    setState('free', 'reset'); placeBall(1.0, 1.0); const p0 = playerBody.translation(); ballBody.setTranslation({ x: p0.x, y: 1.0, z: p0.z }, true);
+    for (let i = 0; i < 240 && ctl.state === 'free'; i++) step(false);
+    for (let i = 0; i < 60 && !pl.grounded; i++) step(false);
+    if (ctl.state !== 'held') continue;
+    pl.yaw = Math.atan2(Hf.x - playerBody.translation().x, Hf.z - playerBody.translation().z);
+    pl.jumpBuf = 1; pl.coyote = 1;
+    const tPress = phase === 'rising' ? 0.12 : phase === 'peak' ? tTop : tTop + 0.12;
+    let t = 0; step(true); t += dt;
+    if (sp) { const q = playerBody.translation(), dd = Math.hypot(Hf.x - q.x, Hf.z - q.z); pl.vx = (Hf.x - q.x) / dd * sp; pl.vz = (Hf.z - q.z) / dd * sp; }   // a running jump: this speed toward the rim in the air
+    while (t + 1e-9 < tPress && !pl.grounded) { step(true); t += dt; }
+    if (pl.grounded || ctl.state !== 'held') continue;
+    // on its own (below, at the press): the best palm over the rim for the rest of this flight (no hand time, no standoff, no ring)
+    // the press: the game reads it inside the step (after the body has moved for it), so the test and the reach are read at that
+    // moment, from inside the game's own finishFor call (the same state the game decides from)
+    let plan = null, best = -9, handOnly = false; const ff = finishFor;
+    finishFor = function () {
+      const p = playerBody.translation(), vy = pl.vy, feet0 = p.y - PLFEET, tt = Math.max(0, vy / g);
+      const rise = u => vy > 0 ? (u <= tt ? vy * u - 0.5 * g * u * u : vy * vy / (2 * g) - 0.5 * gf * (u - tt) ** 2) : vy * u - 0.5 * gf * u * u;
+      for (let u = 0; u < 3; u += dt) { const f = feet0 + rise(u); if (f <= 0) break; const x = p.x + pl.vx * u, z = p.z + pl.vz * u; best = Math.max(best, finishHandOverRim(f, Math.hypot(Hf.x - x, Hf.z - z))); }
+      plan = airDunkPlan(); { const hs = P.airDunkHandSpeed; P.airDunkHandSpeed = 1e9; handOnly = !plan && !!airDunkPlan(); P.airDunkHandSpeed = hs; } return ff();
+    };
+    stickShot.held = true; step(true, { stickShot: true }); stickShot.held = false;
+    finishFor = ff;
+    const pd0 = ctl.pending, dunk = !!(pd0 && pd0.finish === 'dunk');
+    const row = { build: build + (h ? ' ' + h + ' m' : ''), phase: phase + (sp ? ', ' + sp + ' m/s in' : ', standing'), ang, d: +d0.toFixed(2), canReach: best >= need, best: +(best - Hf.y).toFixed(3), said: !!plan, dunk, handOnly };
+    if (dunk) {
+      const fp = pd0.plan, t0 = pd0.start; let prev = null, tSlam = null, tApex = fp.vy <= 0 ? 0 : null;
+      const rec = { minClear: 9, maxBall: 0, maxBody: 0, maxDv: 0, entry: null, hug: 0, under: 0 };
+      for (let i = 0; i < 600; i++) {
+        step(true);
+        const q = playerBody.translation(), b = ballBody.translation(), tt2 = simTime - t0, pd = ctl.pending;
+        if (tApex === null && pl.vy <= 0) tApex = tt2;
+        if (tSlam === null && pd && pd.slam) { tSlam = tt2; rec.made = !!pd.out.made; rec.vySlam = pl.vy; }
+        const rd = Math.hypot(b.x - Hf.x, b.z - Hf.z), clear = Math.hypot(rd - Hf.R, b.y - Hf.y) - r - Hf.tube;
+        if (b.y > Hf.y - 0.6 && b.y < Hf.y + 0.6 && !(ctl.state === 'free' && !pd)) { if (Math.abs(clear) < 0.004 && pd) rec.hug++; if (clear < rec.minClear) rec.minClear = clear; }
+        if (pd && b.y < Hf.y && b.y > Hf.y - 0.5 && rd < Hf.R) rec.under = Math.max(rec.under, Hf.y - b.y);
+        if (prev) {
+          const bs = Math.hypot(b.x - prev.b.x, b.y - prev.b.y, b.z - prev.b.z), qs = Math.hypot(q.x - prev.q.x, q.y - prev.q.y, q.z - prev.q.z);
+          const vmax = Math.hypot(pl.vx, pl.vz, Math.max(Math.abs(pl.vy), P.jumpSpeed)) * dt, hs = Math.hypot(pl.vx, pl.vz);
+          if (tt2 > 0.03 && bs > rec.maxBall) { rec.maxBall = bs; rec.ballAt = [+tt2.toFixed(3), pd ? (pd.slam ? 'slam' : 'carry') : 'free']; }
+          rec.maxBody = Math.max(rec.maxBody, qs - Math.max(vmax, prev.hs * dt) - 0.001);
+          if (tt2 > 0.03) rec.maxDv = Math.max(rec.maxDv, Math.abs(hs - prev.hs));
+          if (prev.b.y > Hf.y && b.y <= Hf.y && rec.entry === null) rec.entry = Math.hypot(b.x - Hf.x, b.z - Hf.z) - (Hf.R - r - Hf.tube);
+        }
+        prev = { b, q, hs: Math.hypot(pl.vx, pl.vz) };
+        if (ctl.state === 'free' && b.y < Hf.y - 0.5) break;
+        if (tt2 > 3) break;
+      }
+      Object.assign(row, { air: true, run: false, at: row.d, short: fp.short, palmOver: fp.handPeak - Hf.y, tA: fp.tA, tApex, tSlam, minClear: rec.minClear, under: rec.under, hug: rec.hug, made: rec.made, vySlam: rec.vySlam, entry: rec.entry, maxBall: rec.maxBall, ballAt: rec.ballAt, maxBody: rec.maxBody, maxDv: rec.maxDv });
+    }
+    for (let i = 0; i < 300 && !pl.grounded; i++) step(false);
+    for (let i = 0; i < 120; i++) step(false);   // the landing's recovery (a jump shot or a dunk) is over before the next jump
+    out.push(row);
+  }
+  return JSON.stringify(out);
+})`;
+
 (async () => {
   let rows = [];
   for (const b of ['balanced', 'big', 'slasher']) {
     const g = await createContext({ seed: 7, settings: {} });
     rows = rows.concat(JSON.parse(g.run(RUN)(b, sets)));
   }
+  // M45: air dunks (airDunk 1): the sweep table, and every air dunk joins the path rules below
+  const airRows = [];
+  for (const [b, h] of [['balanced', 0], ['big', 0], ['balanced', 1.5], ['balanced', 2.4]]) {
+    const g = await createContext({ seed: 7, settings: {} });
+    airRows.push(...JSON.parse(g.run(RUN_AIR)(b, h, sets)));
+  }
+  const airBad = [];
+  console.log('air presses (R2 + the shot stick in the air, airDunk 1): ' + airRows.length);
+  console.log('| build | phase | presses | the flight can reach | air dunks | dunk where the test said | no dunk where the test said no | dunks with no reach | reach but no time for the hand |');
+  console.log('|---|---|---|---|---|---|---|---|---|');
+  for (const b of [...new Set(airRows.map(r => r.build))]) for (const ph of [...new Set(airRows.map(r => r.phase))]) {
+    const g = airRows.filter(r => r.build === b && r.phase === ph); if (!g.length) continue;
+    const dk = g.filter(r => r.dunk).length, agree = g.filter(r => r.dunk === r.said), noReach = g.filter(r => r.dunk && !r.canReach).length;
+    console.log('| ' + b + ' | ' + ph + ' | ' + g.length + ' | ' + g.filter(r => r.canReach).length + ' | ' + dk + ' | ' + g.filter(r => r.dunk && r.said).length + ' | ' + g.filter(r => !r.dunk && !r.said).length + ' | ' + noReach + ' | ' + g.filter(r => r.handOnly).length + ' |');
+    for (const r of g) { if (r.dunk !== r.said) airBad.push('the test said ' + (r.said ? 'dunk' : 'no') + ', the game ' + (r.dunk ? 'dunked' : 'did not') + ': ' + JSON.stringify(r)); if (r.dunk && !r.canReach) airBad.push('a dunk with no reach: ' + JSON.stringify(r)); }
+  }
+  console.log((airBad.length ? 'FAIL ' : 'ok   ') + 'AIR the game dunks exactly where airDunkPlan says, never where the flight cannot reach' + (airBad.length ? ': ' + airBad.length : ''));
+  airBad.slice(0, 4).forEach(x => console.log('       ' + x));
+  const airDunks = airRows.filter(r => r.dunk); if (process.argv.includes('--air-list')) airDunks.forEach(r => console.log('air dunk: ' + r.build + ' ' + r.phase + ' ' + r.d + ' m ' + r.ang + '°, tA ' + r.tA.toFixed(3) + ' palm ' + r.palmOver.toFixed(3)));
+  rows = rows.concat(airDunks);
   // A ball held under the palm only fits over the front of the rim (ball radius + tube above it) if the palm gets that far
   // over the rim; a dunk with less than that scrapes the rim, in real life too. Those are not failures of the path, only listed.
   const needPalm = 0.12 + 0.009 + PALM_UNDER_BALL, clears = r => r.palmOver >= needPalm + LIM.palmSlack;
-  const fails = {}, add = (k, r, msg) => { (fails[k] = fails[k] || []).push(r.build + ' ' + (r.run ? 'run' : 'stand') + ' ' + r.at + ' m ' + r.ang + '°: ' + msg); };
+  const fails = {}, add = (k, r, msg) => { (fails[k] = fails[k] || []).push(r.build + ' ' + (r.air ? 'air ' + r.phase : r.run ? 'run' : 'stand') + ' ' + r.at + ' m ' + r.ang + '°: ' + msg); };
   for (const r of rows) {
     if (clears(r) && r.minClear < -LIM.rimTol) add('RIM through the tube', r, 'ball ' + (-r.minClear * 100).toFixed(1) + ' cm into the rim');
     if (clears(r) && r.hug > LIM.hugSteps) add('RIM steered along the rim', r, 'ball rides the rim for ' + r.hug + ' steps (arrives sideways, not from above)');
@@ -91,8 +182,8 @@ const RUN = `(function (build, sets) {
     if (r.maxDv > LIM.speedStep) add('BODY speed jump', r, 'horizontal speed changed ' + r.maxDv.toFixed(1) + ' m/s in one step');
     if (r.maxBall > LIM.ballStep) add('BALL teleports', r, 'ball moved ' + (r.maxBall * 100).toFixed(0) + ' cm in one step at ' + JSON.stringify(r.ballAt) + ' ' + JSON.stringify(r.ser));
   }
-  console.log('dunk path: ' + rows.length + ' dunks (3 builds x run-ups, distances, angles)');
-  let bad = 0;
+  console.log('dunk path: ' + rows.length + ' dunks (3 builds x run-ups, distances, angles; ' + airDunks.length + ' of them from the air)');
+  let bad = airBad.length;
   for (const k of ['RIM through the tube', 'RIM steered along the rim', 'RIM up through the side', 'RIM enters through the side', 'APEX no slam or apex', 'APEX slam not at the top', 'BODY teleports', 'BODY speed jump', 'BALL teleports']) {
     const f = fails[k] || []; bad += f.length;
     console.log((f.length ? 'FAIL ' : 'ok   ') + k + (f.length ? ': ' + f.length + ' of ' + rows.length : ''));

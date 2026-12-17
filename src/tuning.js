@@ -222,6 +222,8 @@ const DEFAULTS = {
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
   dunkHang: 0.3,        // s your hand stays on the rim after a dunk
+  airDunk: 0,           // 1: in the air with the ball and R2 held, the shot stick dunks when the flight it is in brings the palm over the rim before landing (M45); 0 = a jump shot, as before
+  airDunkHandSpeed: 4,  // m/s the hand carries the ball on average from the hold up over the rim in an air dunk: it needs that long (M45). The carry's fastest moment is about 3x this
   layupOpen: 0.92,      // make chance of an open layup by a competent finisher (your close rating)
   layupContest: 1.0,    // share of the jump-shot contest effect a layup feels
   layupSpeedFree: 5,    // m/s: layups at or under this take-off speed carry no speed penalty

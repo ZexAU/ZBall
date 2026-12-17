@@ -193,6 +193,19 @@ const AV_BUILTIN = [
   { id: 'layup', want: /Layup chance/, group: 'Shots', label: 'Layup', note: 'A drive from the wing, then the shot stick.', run: function* () { yield* avDrive(false, avSpot(9, 30), 2.4); } },
   { id: 'dunk', want: /Dunk chance/, group: 'Shots', label: 'Dunk', note: 'A sprint down the lane, R2 held at the finish.', run: function* () { yield* avDrive(true, avSpot(9, 10), 2.2); } },
   { id: 'dunk-far', want: /Dunk chance/, group: 'Shots', label: 'Dunk from outside', note: 'A sprint down the lane with R2 and the stick pushed as early as the game reads a dunk: the take-off is the far edge of this build\'s window (its reach, vertical and speed), and the ball goes down onto the rim after the top.', run: function* () { yield* avDrive(true, avSpot(11, 10), 'early'); } },
+  { id: 'dunk-air', build: 'big', want: /Dunk in the air/, group: 'Shots', label: 'Put-back dunk (from the air)', note: 'The Big build (Dunk from the air on for this scene, M45): a jog at the rim with the ball, a jump 1.9 m out, R2 held, and the shot stick on the way up: the dunk is built from the flight it is in.', run: function* () {
+    const was = P.airDunk; P.airDunk = 1;
+    try {
+      yield* avStart(avSpot(5, 0)); yield* avWait(0.3);
+      const H = HOOPS[0];
+      const Q = { k: 0.5, at: 1.9, wait: 0.04 };   // a jog (the stick half way), the jump 1.9 m out, the shot stick 40 ms into the jump
+      for (;;) { const p = playerBody.translation(), d = Math.hypot(H.x - p.x, H.z - p.z); if (d <= Q.at || ctl.state === 'free') break; yield avPad(Object.assign(botStick(H.x - p.x, H.z - p.z, Q.k), { sprint: true })); }
+      const p0 = playerBody.translation(), mv = botStick(H.x - p0.x, H.z - p0.z, Q.k);   // the left stick stays toward the rim in the air
+      yield avPad(Object.assign({ jump: true, sprint: true }, mv)); yield* avWait(Q.wait, avPad(Object.assign({ sprint: true }, mv)));
+      const t1 = simTime + P.flickWindow + 0.05; while (simTime < t1) yield avPad(Object.assign({ rs: { x: 0, y: 1, m: 1 }, sprint: true }, mv));
+      yield* avWait(2.5);
+    } finally { P.airDunk = was; }
+  } },
   { id: 'guard', group: 'Defence', label: 'Guarding a dribbler', focus: 'def', note: 'The camera is on the defender: stance, slides, closing out.', run: function* () {
     yield* avStart(avSpot(9, 40), { def: true }); const legs = [avSpot(7, -40), avSpot(5, 30), avSpot(4, -20), avSpot(8, 10)];
     for (const sp of legs) { yield* avGoTo(sp, { k: 0.85, tol: 0.7, max: 4 }); if (ctl.state === 'dribble') requestMove('cross', 'viewer'); yield* avWait(0.5); } } },
@@ -275,6 +288,7 @@ function avDone(it) {
 function avBegin(retry) {
   const it = avItem(); if (!it) return;
   AV.tries = retry ? AV.tries + 1 : 1;
+  avSceneBuild(it.build);
   AV.gen = it.run(); AV.pad = AV_NEUTRAL; AV.endAt = 0; AV.runs++; AV.t0 = simTime; AV.frames = 0; AV.logT0 = window.__log.now(); AV.failed = false;
   log('ANIMVIEW', 'Playing ' + it.label);
 }
@@ -306,7 +320,15 @@ function avStandardBody() {
   for (const n of PLAYER_KEYS) P[n] = b[n];
   setQuick(b.accel); P.rateRebound = 75;
   Object.assign(P, { oppBuild: 'balanced', defPreset: 'custom', defHeight: b.plHeight, defWingspan: b.plWingspan, defWeight: b.plWeight, defStrength: b.rateStrength, defVertical: kitVertical(b), defBlock: b.rateBlock, defPerim: b.ratePerim, defRebound: 75 });
-  rolesInit(); applyPlayerSize();
+  rolesInit(); applyPlayerSize(); AV.buildNow = 'balanced';
+}
+// a scene that needs another build (it.build, a PLAYER_PRESETS name) gets it before its first frame; the next scene without one
+// goes back to the standard (balanced) body. No scene but those with a build changes body (M45: the put-back air dunk is the Big build's).
+function avSceneBuild(name) {
+  const want = name || 'balanced'; if ((AV.buildNow || 'balanced') === want) return;
+  const b = PLAYER_PRESETS[want]; for (const n of PLAYER_KEYS) P[n] = b[n]; setQuick(b.accel); rolesInit();
+  if (CTX.att) { CTX.att.kit.off = pickKeys(OFF_KEYS); kitSize(CTX.att, 'off'); }   // the seat keeps its own body (src/players.js): give it this one
+  applyPlayerSize(); AV.buildNow = want;
 }
 function avRestoreBody() { if (!AV.body) return; Object.assign(P, AV.body); AV.body = null; rolesInit(); applyPlayerSize(); }
 function animViewOpen() {
