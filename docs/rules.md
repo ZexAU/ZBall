@@ -109,6 +109,12 @@ src/player.js, src/rules.js).
 - **Closely guarded** `closeGuard` (5 s, 0 = off) and `closeGuardDist` (1.8 m). Holding the ball (not dribbling)
   with the defender within that distance, centre to centre, for that long is a violation. Stepping away from the
   defender, or the defender backing off, resets the count. The scoreboard shows the count.
+- **Which 5-second count** `holdCount` (Rules folder, "5-second count"; M36). `'close'` (main's default): the closely guarded count
+  above. `'held'` (on in /test/; CJ, 17 Dec: "make it if you hold it pivoted for 5 seconds, dead ball", a stopgap until the bots'
+  logic is better): while a player holds the ball (the handler's `held`, or the teammate holding it), the count runs whatever the
+  distance to any defender, and at `closeGuard` s it is the same violation (other team's ball; the log gives the hold time and the
+  defender's distance). A pivot, a fake or the defender moving does not reset it; it goes back to 0 only when the ball leaves the
+  hands (dribble, pass, shot, loose ball) or another player or team holds it. In the air or winding up a pass or shot it waits.
 
 The box score counts violations (`tovViol`: travelling and 5 seconds) and forced pick-ups (`forced`).
 

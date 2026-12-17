@@ -90,7 +90,7 @@ const rules = {
   poss: 'home', shot: 0, game: 0, shotRunning: true, horn: false,
   lastTouch: null, holder: null, reb: false, rimSinceControl: false, cleared: true,
   restart: null, box: { home: blankBox(), away: blankBox() }, hudT: 0, events: [],
-  pf: {}, ft: null, foulShot: null, closeT: 0,   // personal fouls by player, the free throws being shot, a shooting foul waiting on its shot
+  pf: {}, ft: null, foulShot: null, closeT: 0, holdWho: null,   // personal fouls by player, the free throws being shot, a shooting foul waiting on its shot
 };
 
 function rulesSay(msg, toastText) {
@@ -373,6 +373,25 @@ function stepRules(dt) {
     rulesGained('def');
     return;
   }
+  // HELD (holdCount 'held', M36, CJ 17 Dec: "make it if you hold it pivoted for 5 seconds, dead ball"): while a player holds the ball
+  // the count runs whatever the distance to the defender; a pivot, a fake or the defender moving does not reset it, only the ball
+  // leaving the hands (a dribble, pass, shot or loose ball) or the other team getting it. In the air or winding up it waits.
+  if (P.holdCount === 'held') {
+    const held = holder === 'you' ? ctl.state === 'held' : holder === 'mate';
+    if (P.closeGuard > 0 && held) {
+      const who = holder + ':' + roles.pl;
+      if (rules.holdWho !== who) { rules.holdWho = who; rules.closeT = 0; }
+      if (holder === 'you' ? !ctl.pending && pl.grounded : !mate.receiving) {
+        const p = holder === 'you' ? playerBody.translation() : { x: mate.x, z: mate.z }, t = defBody.translation(), d = def.on ? Math.hypot(p.x - t.x, p.z - t.z) : -1;
+        if (rules.closeT === 0) log('RULES', 'Holding the ball: ' + P.closeGuard + ' s count starts, the defender ' + (d < 0 ? 'off' : d.toFixed(2) + ' m away') + (ctl.dead ? ' (dead ball)' : ''));
+        rules.closeT += dt;
+        if (rules.closeT >= P.closeGuard) {
+          const secs = rules.closeT; rules.closeT = 0; rules.holdWho = null;
+          return rulesViolation('5 seconds', 'held the ball ' + secs.toFixed(3) + ' s without dribbling, passing or shooting, the defender ' + (d < 0 ? 'off' : d.toFixed(2) + ' m away'));
+        }
+      }
+    } else { rules.closeT = 0; rules.holdWho = null; }
+  } else
   // CLOSELY GUARDED: holding the ball (not dribbling) with the defender within closeGuardDist for closeGuard s
   if (P.closeGuard > 0 && holder === 'you' && ctl.state === 'held' && !ctl.pending && def.on && pl.grounded) {
     const p = playerBody.translation(), t = defBody.translation(), d = Math.hypot(p.x - t.x, p.z - t.z);

@@ -403,6 +403,7 @@ fRu.add(P, 'pivotFootPick', { 'Auto (the foot you don\'t step with)': 'auto', 'L
 add(fRu, 'pickupCrowd', -0.01, 0.5, 0.01, 'Forced pick-up crowd (m)', 'A dribble that bounces this close to the defender\'s body (past its edge) has no room to come back up: you pick it up. Shield it with the body (L2) or keep it on your far side. Below 0 switches it off.');
 add(fRu, 'closeGuard', 0, 10, 0.5, 'Closely guarded count (s)', 'Holding the ball (not dribbling) with the defender within the distance below for this long is a violation. 0 switches it off.');
 add(fRu, 'closeGuardDist', 0.8, 3, 0.05, 'Closely guarded within (m)', 'The defender this close, centre to centre, is guarding you closely and the count runs.');
+fRu.add(P, 'holdCount', { 'Closely guarded (defender within the distance)': 'close', 'Any hold (pivots do not reset it)': 'held' }).name('5-second count').onFinishChange(v => { log('TUNE', '5-second count: ' + v); save(); });
 add(fRu, 'defSecureReach', 0.3, 1.5, 0.01, 'Defender grabs within (m)', 'With rules on, the defender goes after loose balls and grabs one this close to its centre: a defensive rebound or a steal.');
 add(fRu, 'defPassGrace', 0, 1, 0.01, 'Pass grace (s)', 'After a pass leaves the passer\'s hands, the defender cannot take it for this long: it can intercept a pass in its path, not snatch it at the release.');
 add(fRu, 'botTiming', 0, 0.12, 0.005, 'Bot shot timing spread (s)', 'How far the bots\' shot release lands from the green\'s centre, on average. Smaller makes them better shooters, so they take more threes.');
