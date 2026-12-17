@@ -397,7 +397,7 @@ Pass lines:
 Keep it lean. Report a hitch at once.
 Expected in CJ's game: after a basket, the other team's player takes the ball out behind the end line, can run along it, and passes it in
 within 5 s; you can pressure the pass.
-Results (Agent): built 18 Dec 04:48 to 05:20 (git times; the end-line source went in with M80's cc02145). Commit on main: ae1e970.
+Results (Agent): built 18 Dec 04:48 to 05:20 [correction 04:58: wrong, not from git. Git: In progress 04:06, the code alongside M80's, commit ae1e970 04:56, Results 04:57] (the end-line source went in with M80's cc02145). Commit on main: ae1e970.
 Files: src/rules.js (`rulesLiveMake`: with liveRestarts on, a throw-in with `endLine`, its spot behind the end line beside the ball, M41's
 `gameStops`; `rulesEndLineIn`; the stage logic: `wasOut` once his centre is 0.15 m behind the end line, walk-on only after that, 1v1 in play
 only after he has been out; the game clock runs during it unless `gameStops`; the ball is not pinned to the spot), src/handling.js (no pivot
