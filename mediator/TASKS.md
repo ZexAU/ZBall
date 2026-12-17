@@ -381,7 +381,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M45: In the air within reach of the rim, R2 and the shot stick dunk it (put-backs, catches in the air)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 35 minutes (the air test, the dunk move from a mid-air start, the dunk and pose checks, a contact sheet)        For: whichever Agent chat is free (after M44 if the same chat: both touch the finish choice)
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 35 minutes (the air test, the dunk move from a mid-air start, the dunk and pose checks, a contact sheet)        For: whichever Agent chat is free (after M44 if the same chat: both touch the finish choice)
 Why: CJ, 17 Dec 15:45: "for dunks, can we ensure that if the player is already in the air within range while holding R2, right stick
 initiates a dunk. im pretty certain at the moment it does a jump shot animation even with R2 held". Read from the code: `finishFor`
 (`src/finishing.js`, Animation) returns no finish unless `pl.grounded`, so in the air R2 and the stick always give a jump shot. Part B: "R2
@@ -418,7 +418,81 @@ moving faster than its speed, stop and show the frames.
 Expected in CJ's game: at /test/, holding R2, grab a rebound or a pass in the air near the rim and flick the right stick: he dunks it on
 the way down if his body can reach the rim from there; too far or too low and it is the shot it is now. A short player who cannot reach
 gets no dunk.
-Results (Agent): -
+Results (Agent):
+- Commits on `Animation`: 4fdce36 (the change), ea1b288 (merge of Animation with M46), dfaafb9 (`test-settings.json`: `airDunk` 1);
+  pushed, /test/ redeployed. On main: PR #407 (72bfd3e), `airDunk: 1` in `test-settings.json` (since M46 the one /test/ list; it
+  replaces the `pages.yml` line in line 7). Files: `src/finishing.js` (`airDunkPlan`, `beginAirDunk`; `finishFor` asks it in the air
+  with R2; `requestFinish` starts it; `finishTimeline` reads a flight that starts falling), `src/tuning.js` (`airDunk: 0`,
+  `airDunkHandSpeed: 4`), `src/panel.js` (Finishing: "Dunk from the air (0/1)", "Air dunk hand speed"), `tools/baseline.txt` (settings
+  line: only `airDunk` 0 and `airDunkHandSpeed` 4 added, checked by parsing), `tools/dunk-path-check.js` (the air sweep and air dunks in
+  its path rules), `src/animview.js` (not in line 7's list: the "Put-back dunk (from the air)" scene for the sheet, and `avSceneBuild`,
+  a scene's own build set before its first frame, so the Big body draws from frame 0; no other scene has one, so none changes),
+  `docs/dunk-design.md` (3b), `README.md` (controls). `src/shooting.js`, `src/handling.js`, `src/moves.js` unchanged: the press is
+  read where it was (`handling.js` 271 asks `finishFor`), and `dunkMove` works from any top time.
+- Line 1, today (switch 0): a scripted jump with the ball held, Big build, 0.9 m from the rim, R2 held, the shot stick 0.25 s up:
+  "0.26s TEST Press: the shot stick with R2 held, in the air (vy 1.85 m/s, feet 0.76 m)" / "0.35s SHOT Stick mode: Jump shot,
+  released 97 ms before the top of the jump" / "Meter released at 14% (0.08 s) ... EARLY". A jump shot: no stop.
+- Line 2: switch off: `node tools/regression.js` "Browser: same as baseline", "Headless sim: same as baseline" (before and after
+  merging M46); `npm run check` exit 0 (twice; one earlier run failed in `tools/mocap/shot-live.js`, "1.75 m L-dribble side ELBOW ...
+  0.070 (limit 0.06)"; the same check fails the same way on unchanged Animation 1 run in 2: a flake there, not this change).
+- What it does: in the air, ball held, R2: `airDunkPlan` steps the flight as it is (no new jump, no push; the body keeps its speed
+  and falls with `fallMultiplier`) to the landing; it takes the first moment at or after the top (else the last before it) where the
+  palm gets `dunkClear` over the rim from where the body is (`finishHandOverRim`, the window's arm envelope), the chest no nearer than
+  `finishStandoff`, the ball in the hands is never under the ring below the rim on the way (it would come up through it: first sweep
+  had 4 such dunks through the tube), and the hand has time to carry the ball up at `airDunkHandSpeed` (4 m/s on average; at 5 the
+  carry's fastest step was 16 cm, over the check's 15). `beginAirDunk` builds the dunk from that state with `dunkMove` (top at that
+  moment). Else the press is the jump shot it was. No R2: unchanged. The stop condition was not met.
+- Line 3, the sweep (`npm run check:dunk`, first part; 936 presses: balanced, big, balanced at 1.50 m and 2.40 m; rising (0.12 s into
+  the jump), peak, falling (0.12 s after); standing, and 2.5 m/s toward the rim; 0.3 to 2.0 m, or 1.0 to 3.0 m running; in front and
+  at 45 degrees). The test and the reach are read at the game's own press (inside its `finishFor` call). "The flight can reach" is
+  read on its own: any moment of the rest of the flight with the palm `dunkClear` over the rim, ignoring standoff, ring and hand time:
+  | build | phase | presses | the flight can reach | air dunks | dunk where the test said | no dunk where the test said no | dunks with no reach | reach but no time for the hand |
+  |---|---|---|---|---|---|---|---|---|
+  | balanced | rising, standing | 36 | 10 | 0 | 0 | 36 | 0 | 0 |
+  | balanced | peak, standing | 36 | 10 | 0 | 0 | 36 | 0 | 0 |
+  | balanced | falling, standing | 36 | 8 | 0 | 0 | 36 | 0 | 0 |
+  | balanced | rising, 2.5 m/s in | 42 | 4 | 0 | 0 | 42 | 0 | 0 |
+  | balanced | peak, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+  | balanced | falling, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+  | big | rising, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
+  | big | peak, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
+  | big | falling, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
+  | big | rising, 2.5 m/s in | 42 | 10 | 4 | 4 | 38 | 0 | 0 |
+  | big | peak, 2.5 m/s in | 42 | 4 | 0 | 0 | 42 | 0 | 2 |
+  | big | falling, 2.5 m/s in | 42 | 2 | 0 | 0 | 42 | 0 | 0 |
+  | balanced 1.5 m | rising, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
+  | balanced 1.5 m | peak, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
+  | balanced 1.5 m | falling, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
+  | balanced 1.5 m | rising, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+  | balanced 1.5 m | peak, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+  | balanced 1.5 m | falling, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+  | balanced 2.4 m | rising, standing | 36 | 18 | 6 | 6 | 30 | 0 | 0 |
+  | balanced 2.4 m | peak, standing | 36 | 18 | 0 | 0 | 36 | 0 | 6 |
+  | balanced 2.4 m | falling, standing | 36 | 18 | 0 | 0 | 36 | 0 | 6 |
+  | balanced 2.4 m | rising, 2.5 m/s in | 42 | 14 | 8 | 8 | 34 | 0 | 4 |
+  | balanced 2.4 m | peak, 2.5 m/s in | 42 | 8 | 0 | 0 | 42 | 0 | 6 |
+  | balanced 2.4 m | falling, 2.5 m/s in | 42 | 8 | 0 | 0 | 42 | 0 | 6 |
+  The game dunked exactly where `airDunkPlan` said (0 mismatches) and 0 dunks where the flight cannot reach; the 1.50 m body gets none.
+  Most reachable presses are refused for the ring (the body so close that the ball in the hands is under the rim) or the standoff;
+  the last column is those refused only for the hand's time. A 1.90 m balanced body never gets one in this sweep.
+- Line 4: `npm run check:dunk` exit 0: "dunk path: 128 dunks (...; 18 of them from the air)", every rule ok (RIM through the tube,
+  steered along the rim, up through the side, enters through the side; APEX; BODY teleports, speed jump; BALL teleports).
+- Line 5: `npm run check:pose` passes (in `npm run check`, every entry with the new scene). Sheets: `npm run sheet` for `dunk-air`:
+  `mediator/evidence/2026-12-17-m45-sheet-dunk-air.png` (its 12 tiles are spread over the whole 11 s scene, so the dunk falls between
+  two tiles); and a close-up of the dunk, every 4th frame from the press, drawn and cropped the same way:
+  `mediator/evidence/2026-12-17-m45-air-dunk-strip.png` (script `...-air-dunk-strip.js`): the ball goes from the chest up over the
+  head, then out over the rim and down through it. Looked at: no stretched or broken figure.
+- Line 6: `node sim/cli.js --rules half --minutes 10 --replay S --set holdCount=held --set fiveOn=1 --set botFinishAsk=1 --set
+  airDunk=1`, seeds 1-5: 0 air dunks by bots (all dunks grounded: 32, 34, 34, 37, 30 "Dunk chance" lines), no errors. Why: bots
+  reach it only through `finishFor` with R2 held, and no bot holds R2 in the air (M44: in the air with no finish it waits to land;
+  its dunk choice in `src/bot.js` needs the floor). So no make rate. `node tools/five-check.js same --set
+  airDunk=1,botFinishAsk=1,holdCount=held`: "Same: the headless sim and the browser page play the same 5v5 game", no page errors.
+- Proposed follow-up (not built): a bot that catches or rebounds in the air near the rim asks `botFinishFor(true)` (R2) before it
+  waits to land, so bots put back dunks too.
+- Not done: no air dunk by a bot; the hand speed is a chosen number (4 m/s), a slider, not from a source.
+- Expected in CJ's game (for the Mediator to confirm): at /test/, R2 held, a jump or a rebound or catch in the air near the rim, the
+  shot stick: a tall body dunks it on the way up or at the top if it can get the ball over the rim from there; too low, too far, or too
+  close under the rim and it is the shot it is now; a 1.90 m or shorter body seldom or never.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
