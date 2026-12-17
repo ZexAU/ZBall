@@ -284,7 +284,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M34: The headless sim about 1.2x faster with every result identical (M32's five ideas)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (game code; main merged in as usual)        Size: 1.5 hours (five small changes from the M32 patch, sameness checks in 1v1, 2v2 and full court)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (game code; main merged in as usual)        Size: 1.5 hours (five small changes from the M32 patch, sameness checks in 1v1, 2v2 and full court)        For: the Agent project's second chat
 Why: CJ, 17 Dec 11:43: "we need to find a way to speed up the sim". M32 (archive, Done): five changes that leave every game identical,
 about 18% less time on 4 games (checked by the Mediator: shot files byte-identical, 34 s to 28 s).
 Spec: build the five ideas from `mediator/evidence/2026-12-17-m32-prototype.patch` properly: skip Rapier's post-step re-listing when no
