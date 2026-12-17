@@ -346,7 +346,7 @@ stop and say what exists.
 Expected in CJ's game: on the main link, after a basket play goes on with nobody freezing or jumping (M51), and dunks use the new no-roll dunk
 (with M54's slam once that lands); no game stops with the ball lying under the net.
 Results (Agent):
-Time (git): In progress 01:36; code 7704387 at 02:02; follow-up 19708c9 at 02:13 (after M55 landed under it); Results 02:17.
+Time (git): In progress 01:34 (6fd05b9); code 7704387 at 02:03; follow-up 19708c9 at 02:12 (after M55 landed under it); Results 02:17.
 Commits on main: 7704387 (the change), 19708c9 (baseline and bugroots again with M55 merged; dunk-choice-check pinned).
 Files: `src/bot.js` (`botBodiesOther`, `botRoundBodies`; in `rebound()` the chase after a make heads past the shoulder of the nearest body
 within 0.8 m of the line to the ball), `src/intercept.js` (`icBodies`: with liveAfterMake on, the help seat and the teammate are counted as
