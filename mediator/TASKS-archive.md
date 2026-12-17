@@ -5944,7 +5944,9 @@ actual about 75. Lines 1 and 2 met; line 4 measured, with a finding.
    17 Dec 22:52; both switches are now on by default (M56, 7704387). M62 (Duet) finds it and adds placements to the overnight hunt.
 The speed change after the release is the next dunk task (after M59).
 Outside review (after two misses): -
-CJ's game: -
+CJ's game (18 Dec 02:57): "dunk monkey just hung off the rim after a dunk, and it was awesome." Bug log
+`mediator/buglogs/2026-12-18-0256-rim-hang-good.json.gz`: at 44.00 s the dunk released 0.02 m from the rim centre, the slam from 3.08 m,
+then "Grips the rim: the body hangs on the arm from 3.4 m/s" (44.02). A reference for what a good hang is.
 
 ## M56: Fix the after-make stall, then turn play-on-after-a-make and the new dunk on (on the new main, after M57)
 Status: Done        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
