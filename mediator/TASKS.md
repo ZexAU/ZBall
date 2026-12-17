@@ -274,6 +274,61 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M64: Tonight's run is also about the bots' choices: record what every bot decides, and how it turns out
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a per-game choice record in the hunt's line, the morning summary's choice section, a short run)        For: the second chat, now (before M63): it must be in before CJ starts the run
+Why: CJ, 18 Dec 02:32: "taking a look at the watch 5v5, the game seems cohesive enough for an overnight run for sure. it should look for bugs,
+but primarily be about exploring AI choices and the freedom side of it." (17 Dec, 5v5's placeholders: "rather than coding in specific
+off-ball movements"; the bots choose.) M60 (archive): the hunt (`tools/stall-hunt.js`, `tools/stall-find.js --jsonl`,
+`tools/stall-hunt-sum.js`) records stalls, errors and WARN lines per game; M62 (Duet) adds placements.
+Spec: tools only, nothing in `src/` (read what the game already logs and records: the BOT, DEFEND, MATE, FINISH, SHOT log lines, the stats
+record of `src/stats.js`). Per game, per seat (bot profile, IQ, build): (a) every decision a bot makes, counted by kind and option (for
+example drive, pull-up, three, pass, post, dunk/lay-up choice; on defence guard, help, protect the rim, run back; off the ball cut, spot,
+call for it; loose ball go or let go), with the outcome of possessions by their first choice (points, shot quality where logged);
+(b) how varied each seat is (how many kinds it used, the share of its most used choice) and choices never taken by anyone; (c) the morning
+summary gets a "Choices" section above stalls: by size (2v2, 5v5), by profile and IQ: the choice mix, points per possession by first
+choice, the least and most varied seats, kinds never seen; (d) if a decision is made but not logged anywhere readable, list it as missing
+(a follow-up), do not add logging in `src/`.
+Must not change: the game; the hunt's stall, error and placement output.
+Switch: none (a tool).
+Pass lines:
+1. `npm run check` passes.
+2. A short hunt (2 seeds a size): the summary's Choices section, and one game's record checked by hand against its log (counts match).
+3. The list of decisions not readable from the logs (if any).
+4. `docs/launcher.md` ("Hunt for stalls overnight") says what the Choices section shows, in plain words.
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: line 2's hand check is exact (counts equal). Stop condition: none; what the logs do not show is listed (line 3).
+Expected in CJ's game: nothing changes. In the morning the summary opens with what the bots chose all night, how it went, and which
+choices they never make; then stalls, errors and teleports.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M65: Why the layup drive skates after the pickup (CJ's bug log, measure only)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay, the feet frame by frame through the gather, the code)        For: Duet (after M62; no change in `src/`)
+Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
+Bug log: `mediator/buglogs/2026-12-18-0230-gather-skate.json.gz` (main 443c0fd9, 2v2 Watch bots, marked at 272.67 s): away1 (1.93 m, gunner)
+picks up the dribble at 273.48 s for a layup gather (4.3 m/s, 3.35 m from the rim, the hips sink 12 cm, 342 ms) and drives in. Known
+background: `docs/research/foot-skate.md` (planted feet slide; the gather named; fixes proposed, not built; `npm run check:footskate`).
+Spec: measure only: `node tools/buglog.js FILE --replay` and `--sheet --from 273.3 --to 275 --out ...`: from the pickup to the take-off, per
+frame: each foot's drawn position and whether it is planted, how far a planted foot slides, the body's speed, which legs pose is drawn
+(gait, gather, finish), and the "donkey kick" (a foot drawn behind and up: how high, how long); then the file and line where the drawn legs
+stop following the body's motion, and whether it is foot-skate.md's known cause or a new one. A fix proposed, not built.
+Must not change: anything in `src/`.
+Switch: none.
+Pass lines:
+1. The replay reproduces the drive (the same pickup time and speed as the log).
+2. Per-frame numbers for both feet through the drive (planted, slide in cm, height of the kick), and a contact sheet of it.
+3. The file and line, and known cause or new; a proposed fix in one paragraph.
+4. Findings under Results and in `docs/research/foot-skate.md`.
+Reading rule: a planted foot sliding more than 2 cm in a frame counts as skating (foot-skate.md's measure, if it has one; else say the
+measure used). Stop condition: if the replay does not reproduce the drive, say what differs.
+Expected in CJ's game: nothing changes; the cause, and the fix to build.
+Results (Duet): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M63: A jump keeps the player's momentum: nothing in the air brakes the body
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (measure the loss, the air step, one check)        For: the second chat (after M56)
 Why: CJ, 18 Dec 02:23: "small issue to fix, jumping kills player momentum even without shooting." Mediator's read (src/player.js, main
