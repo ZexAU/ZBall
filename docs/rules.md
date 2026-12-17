@@ -43,6 +43,16 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
 - With the rules on, every shot aims at the basket you attack, wherever you stand (free play still aims at the
   basket on your half). The defender guards that basket too.
 
+- **Play on after a make (M51, `liveAfterMake`, full court; on in /test/, off on main).** After a made basket (or a last made free
+  throw), play never stops. There is no dead ball after the make: nobody is placed and no speed is zeroed. Possession and the roles go at
+  once to the team scored on (each player on their own body, from where they are), and its player nearest the ball (M37's inbounder) goes
+  for it at his own speed, as for any loose ball: his bot, or a person with their own stick (no bot takes it from them). The team that scored
+  may not take or secure the ball until then (reach, secure and chase are gated: `rulesMakeKeepOff`); its bots defend and run back. The shot
+  clock starts when the ball is taken. The game clock runs, except in the last 2:00 (`clockOnMakes`, M41); with `clockOnMakes` off it stops
+  until the ball is taken. A ball that goes out of bounds before it is taken is a dead ball and an inbound for that team, as today.
+  Taking the ball out of bounds and an inbound pass are a later task. Half court, other dead balls and the switch off: as before.
+  `node tools/restart-check.js` measures the restarts (placements, bots idle, time to the take).
+
 ## Out of bounds
 
 - The ball is out when it touches the floor on or past a line (the lines are out), or hits a wall.

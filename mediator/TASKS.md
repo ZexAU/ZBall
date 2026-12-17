@@ -259,7 +259,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M51: After a made basket play never stops: nobody freezes, nobody is placed, the inbounder gets to the ball himself
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the make pause, the bots in it, the inbounder's run to the ball, the checks, re-measures)        For: whichever Agent chat is free (before M50 if both are free: M50's dunk counts come from games with this restart)
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the make pause, the bots in it, the inbounder's run to the ball, the checks, re-measures)        For: whichever Agent chat is free (before M50 if both are free: M50's dunk counts come from games with this restart)
 Why: CJ, 17 Dec 22:52: "it teleports after a made basket. some players remain still, but the game state pauses entirely, snap teleports,
 then play resumes. there needs to be a sequence of unbroken play between resets, as it would in real life. this is the cause for a shit
 ton of issues that we marked as complete." Decision recorded (docs/DECISIONS.md 17 Dec 22:52). M37 (archive) kept the other players in
@@ -303,82 +303,48 @@ holder), stop and list where, rather than script the players' moves in the pause
 Expected in CJ's game: at /test/, after a basket nobody stands still and nobody jumps: the team that scored runs back, the nearest player of
 the other team runs under the net, picks the ball up and brings it up the floor. No inbound pass yet (a later task). Scores and pace will
 change; the numbers M39 to M48 reported are re-measured.
-Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M52: Off-ball attackers crouch again and show a disc over their heads (an old bug back)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 30 minutes (find what brought each back, fix it, one check each)        For: the Agent project's second chat
-Why: CJ, 17 Dec 22:55: "the offensive off ball players are doing the crouch again, as well as the disks above their head, a repeat of an
-old bug." The disc was fixed on 14 Dec (d91ae3a, `src/kit.js`, `src/skeleton.js`: "Head cap follows the ghost/capsule body view (it showed
-as an opaque disc around the head)"). The crouch: the Mediator found no task record; find the earlier fix in git.
-Mediator's finding (17 Dec 23:10, from the code; confirm, do not take on trust): both came in with M33 (178592c, 17 Dec 12:30), the
-new 5v5 draw `fiveDraw` (src/five.js 80-100), not from the old code: (a) disc: it sets `m.defGroup.visible` (capsule body and head cap)
-whenever 5v5 is on, beside the skeleton, so it skips the view rule d91ae3a put in `skelApplyView` (skeleton.js 222, 233); (b) crouch: it
-passes `h.crouch` (0 or 0.4, the anim.js 0-to-1 stance amount, help.js 127, five.js 74) straight to `skelPose`, which reads crouch as a
-share of height (`c = f.crouch * f.H`, skeleton.js 75; the main players pass 0 to 0.05, skeleton.js 314-336), so a stand-in in stance
-drops about 0.4 H. Which stand-ins get 0.4: defenders by design, attackers whenever `ownBodyStep` (help.js) or the attacking team
-(`roles.pl`, five.js 51) puts them in stance; count it. If CJ's crouch is also on the 2v2 teammate (drawn with crouch 0), it is another cause.
-Spec: for each of the two: the commit that brought it back (git log / bisect on Animation with the /test/ list), why, and the fix. Seen at
-/test/ in Watch 5v5 and full-court games (check both and 2v2). Off-ball attackers stand or run upright as before; no disc over any head
-in any body view. Nothing else changes.
-Must not change: defenders' stance (L2 crouch, M43); the regression with the switches off.
-Switch: the fix goes in the path of whichever switch brought it back (say which); if it is in the switch-off path, the regression shows it
-and the baseline is updated with the reason.
-Pass lines:
-1. `node tools/regression.js` "same as baseline" (or the reason it changed, line above); `npm run check` passes.
-2. For each bug: the commit that brought it back and the line that did it.
-3. A count that is above 0 before the fix and 0 after, on Watch 5v5 and 2v2 full court, seed 1 (for example: off-ball attackers' drawn
-   pelvis height below their standing height by more than the gait's normal dip; head-cap meshes drawn as a disc).
-4. Files: as needed in `src/`, `mediator/TASKS.md` (Results).
-Keep it lean (CJ, 17 Dec 22:54): each measurement once; no extra sweeps, judges or sheets; `npm run check` and the regression once each, at the end.
-Reading rule: seeded; line 3 is a count, 0 after, no margin. Stop condition: none for the crouch (CJ, 17 Dec 22:58: "it's not a stance or a choice, their backs are upright but their knees are on
-the ground": a 0.4 H pelvis drop under an upright trunk, the finding above). A stand-in in stance stands as the main players' stance does.
-Expected in CJ's game: at /test/, off-ball attackers stand and run upright; no discs over heads.
 Results (Agent):
-Commits: Animation 3114dac (`src/five.js`, `src/anim.js`), d093e5e (`tools/offball-check.js`, the measurement; outside the file list). Pages
-dispatched on main after the push. Took about 1 h 15 min against 30 minutes (one wrong turn: a build copy that lost /test/'s planted gait; the
-numbers below are all from the corrected copies).
-Switch: both bugs are in the `fiveOn` path only (5v5's six extra seats, src/five.js); with fiveOn 0 (main) none of the changed code runs.
-1. `node tools/regression.js`: "Browser: same as baseline: behaviour unchanged." and "Headless sim: same as baseline: behaviour unchanged."
-   (no baseline change). `npm run check`: exit 0 (pose check included; ends "Snapshot check passed", "bugroots.js is current").
-2. Both came back with **M33, 178592c** (`src/five.js`, new file then), never with the 14 Dec fixes undone:
-   - **Disc:** `fiveMake` (five.js 17-33) makes the six seats' meshes after the body view has been applied (`skelApplyView`, src/skeleton.js,
-     runs at load and on a view change). `hideMeshes` hides only the mesh object's own keys; the head cap lives in `group.userData.headCap`
-     (src/kit.js, d91ae3a), so it stays visible, and `fiveDraw` line 85 (`m.defGroup.visible = ... = on`) shows the group: the cap with the
-     capsule hidden is the disc. Fix: `fiveMake` calls `skelApplyView()` once the seats exist (five.js 34).
-   - **Crouch:** `fiveDraw` line 95 drew the seats with `skelPose({... crouch: h.crouch, anim: null})` (and line 23 gave them `anim: null`).
-     Without the locomotion layer, `skelPose` drops the pelvis by crouch x height (src/skeleton.js 75-76): a seat in its stance (`h.crouch`
-     0.4: five.js 74, and with ownSpeed `ownBodyStep`, src/help.js 127) is drawn 0.4 x height = 79 cm lower, knees to 169 deg. This is the
-     "deep legacy crouch" that 7a57d86 (14 Dec) took off the 2v2 help seat by drawing it through the locomotion layer (`animPose('help')`).
-     Fix: the same for the six seats: each gets its own anim state (`animNewState`), `updateAnim` steps it with the help seat's drive
-     (`animDrive('help', 0, p)`, a light stance), and `fiveDraw` passes its pose once it has been stepped (anim.js 87, 109-110, 976-977;
-     five.js 23, 96). The seats' choice of stance (`h.crouch`) is unchanged; only how deep it is drawn.
-   - Stop condition: not met as written. The deep crouch is a placeholder setting (`h.crouch` 0.4 for a seat in its stance) drawn through the
-     legacy path, so I fixed the drawing, not the choice. Read below: in these games the deep crouch is almost all on seats while they
-     **defend**; off-ball attackers were deep-crouched for only 5 frames (the frame after the ball changes hands, when a seat that was defending
-     still has its stance). In 5v5 all six of these seats are off the ball and change sides each possession; I could not tell from CJ's words
-     which ones he saw. 2v2 full court has no deep crouch before or after (no extra seats there).
-3. `node tools/offball-check.js . BUILD 5|2 60` (seed 12345 as every page tool; the /test/ list applied to a copy of the repo, `BUILD`, as the
-   deploy does; 60 s of sim time, 3601 drawn frames; the frame clock starts at 0 so the drawing repeats: the before and after 5v5 runs each run
-   twice, identical). Counts are player-frames:
+- Commits (Animation): e538892 (the switch), 6d71237 (a bot fix found by the stall check). Files: `src/rules.js` (rulesLiveMake,
+  rulesMakeKeepOff; gates in the secure and chase checks; the clock; out of bounds before the take; the last made free throw), `src/bot.js`
+  (rebound: the team scored on goes for the free ball; its look-ahead counted opponents who may not take it, and 2v2 seed 1 stalled under the
+  net for 1,883 s), `src/tuning.js`, `src/panel.js` (`liveAfterMake`, Rules folder), `test-settings.json` (1), `tools/baseline.txt`
+  (settings line). Outside the list: `src/reach.js` (one gate line in reachFreeBall). New tool `tools/restart-check.js` (keep-check.js
+  only measured the old placed restart). `docs/rules.md` (Scoring, "Play on after a make", PR with this).
+- Pass 1: switch off: `node tools/regression.js` "same as baseline" (after `npm run check:update`; only the settings line changed);
+  `npm run check` exit 0 (on 6d71237's tree).
+- Pass 2, `node tools/restart-check.js --sizes 2,5 --seeds 1-3`, before (`--set liveAfterMake=0`) and after (6d71237); after run twice,
+  identical (`cmp`):
 
-   | | 5v5 before | 5v5 after | 2v2 full before | 2v2 full after |
-   |---|---|---|---|---|
-   | Off-ball attackers, pelvis drawn > 20% of height below standing | 5 (max 40%) | **0** (max 8.7%) | 0 (max 8.5%) | 0 (max 8.5%) |
-   | Defenders, the same (real defenders' own stance included) | 3940 | 11 | 13 | 13 |
-   | Head caps drawn with the body view on stick | 21606 (the six seats, every frame) | **0** | 0 | 0 |
-   | Knee flexion, placeholder seats defending, median / max (deg) | 48.7 / 169.1 | 52.2 / 109.1 | - | - |
-   | On the ball and real defenders' knees, median / max | 58.3 / 113.3, 59.2 / 133.6 | the same | 61.6 / 105, 60.6 / 133 | the same |
+  | | 2v2 before | 2v2 after | 5v5 before | 5v5 after |
+  |---|---|---|---|---|
+  | Restarts after a make | 132 | 133 | 153 | 134 |
+  | Steps a body moved faster than its own top speed x 1.5 + 1 m/s | 162 (largest 4.15 m) | 5 (largest 0.19 m) | 182 (7.59 m) | 25 (0.23 m) |
+  | Bot steps with the neutral pad while dead / free after the make | 31,796 | 0 | 36,861 | 0 |
+  | Make to the team scored on holding it: median, max | 2.01, 2.01 s | 0.17, 2.97 s | 2.01, 2.01 s | 0.19, 3.87 s |
 
-   20% of height: the planted gait's own dips stay below it (on-ball max 17.5%), the legacy crouch is 40%. The 11 and 13 left are the real
-   defenders (max 25%, the same before and after: the defenders' stance, M43, untouched). The game is unchanged: `node tools/five-check.js same`
-   (headless and browser shot lists identical in 5v5), and the 2v2 game the same before and after (6 shots in 60 s both).
-Not done: no contact sheet or screenshot (lean); `npm run check:online` not run (drawing only, no game state). The placeholder seats' first
-frame after a change of possession still starts from the stance they had (the layer now eases it; max 8.7% of height).
-Expected (Agent's reading, the Mediator's to confirm): at /test/, in Watch 5v5 the six extra players have no discs on their heads, and
-when they guard they stand in a light stance like the 2v2 help defender instead of squatting to the floor. Nothing changes in 1v1 or 2v2.
+  The after "placements" are not 0. They are 0.10 to 0.23 m in one step, the size of the game's ordinary stepping jitter: in one 2v2 game
+  with the switch off, the bound defender alone has 355 such steps in live play (0.10 to 0.11 m). None is a placement in metres. The
+  inbounder is never placed.
+- Pass 3 (`node tools/restart-check.js --human --seeds 1-1`, 2v2, Blue 1 switched to the pad at each red make): You nearest, the pad
+  steering to the ball: 5 of 5 taken by you (0.04 to 1.1 s), none by a bot. A bot teammate nearer, the pad neutral: 5 of 5 taken by that
+  bot (0.14 to 1.21 s), you off the ball.
+- Pass 4 re-measures, before (`liveAfterMake=0`, same list) and after (6d71237), one run each:
+  pace-check seeds 1-5: points a minute 9.26 -> 9.54 (2v2), 10.74 -> 8.02 (5v5); possessions per team per game minute 5.00 -> 5.77,
+  4.85 -> 4.55; clock running share 93% -> 96%, 94% -> 95%.
+  dunk-check seeds 6-10 (dunkPhysics on): dunks 166 -> 178 (2v2), 186 -> 169 (5v5); made 53.6% -> 60.1%, 66.7% -> 67.5%; group (a) 41
+  (82.9% made) -> 35 (88.6%), 44 (93.2%) -> 41 (100%); paint first 48.7% -> 44.6%, 35.7% -> 30.0%.
+  stall-find seeds 1-5: before 0 stalls (2v2 and 5v5). After: 2v2 0 stalls (the first after-run had 2, 1,897 s, the bot fix ended them);
+  5v5 1 stall, 540 s (17.3% of sim time), a loose ball, seed 5 (the game ended 2-7). NOT looked into: it may or may not come from this change.
+- Pass 5 (restart-check, the moment the team scored on has the ball), before -> after: the holder's lead over the nearest opponent to the
+  basket he attacks, median -2.37 -> -6.02 m (2v2), -6.87 -> -7.43 m (5v5), over 2 m 0% in all; opponents behind the ball 0.69 -> 0.23
+  of 2, 2.74 -> 0.31 of 5. Possessions with a dunk try, after a make against all others: 2v2 36.6% vs 30.2% -> 28.6% vs 28.6%; 5v5
+  50.3% vs 42.3% -> 39.3% vs 29.7%.
+- Not done: a touch by the scoring team is gated, not logged as a delay (the gate stops it). The 5v5 seed 5 stall is not diagnosed.
+  Took about 65 minutes for the build and first measures, then 35 more for the stall fix and one re-run (about 100 in all against 60).
+- Proposed follow-ups: diagnose the 5v5 seed 5 loose stall (stall-find's own detail, before/after); the inbound from out of bounds and the
+  inbound pass (the Spec's later task).
+- What CJ should expect at /test/ (liveAfterMake on): after a basket nobody freezes or jumps: the team that scored runs back, and the other
+  team's nearest player picks the ball up under the net (usually in under 0.2 s) and plays on. No inbound pass yet.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
