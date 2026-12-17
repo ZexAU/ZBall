@@ -165,9 +165,14 @@ Animation 18 Dec):
   height (`src/menu.js` 126, `src/gallery.js` 57): `limitWingspan` exists but the menu does not use it.
 - **Reach:** the game's reach is 0.5 x height + 0.79 x wingspan, so this body stands with a 2.73 m reach: more than most
   centres, on a 1.50 m frame that also gets the short player's speed ceiling, light mass and quickness.
-- **Vertical:** the best dunk-equivalent vertical ever tested is 1.22 m (`LIMIT_REC_V`), and vertical is capped by height
-  in `ratingCeiling`. A 1.9 m jump should not pass that cap; how it got there is not traced here (a build path that skips
-  `ratingSetRaw`, a bot build, or the shown number being a different measure).
+- **Vertical (corrected, CJ: "apologies, 157cm", with a screenshot of the build menu):** the menu shows 99, 157 cm. That
+  is the cap working: 99 is the best dunk-equivalent vertical ever tested (1.22 m, `LIMIT_REC_V`), and the menu shows the
+  raw jump height behind it (157 cm), not the dunk-equivalent number (`docs/physical-limits.md` already proposes showing
+  the dunk-equivalent instead). Short players are not penalised on vertical, so 99 is allowed at 1.50 m.
+- **Weight:** 38 kg at 1.50 m is a BMI of about 17; the data's typical for that height is about 55 kg (BMI 24.5,
+  `limitMassTypical`). The menu does not hold weight to the height either.
+- **The budget:** the screenshot shows overall 177 against the soft cap of 99, so this is a "special" far over the cap.
+  The budget prices the build but does not stop it; in Practice that may be intended.
 - **Height:** 1.50 m is below any NBA player (the shortest were about 1.60 m). Allowing it can be a deliberate departure,
   but then its proportions should still follow the data.
 - **Why it wins:** every advantage of a small body (speed, quickness, low mass) plus every advantage of a long one
