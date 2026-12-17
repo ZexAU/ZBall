@@ -417,6 +417,7 @@ add(fRu, 'botStealTime', 0.1, 1, 0.05, 'Bot reach time (s)', 'How long a bot def
 add(fRu, 'botStealCooldown', 0, 8, 0.25, 'Bot reach cooldown (s)', 'Time between a bot defender\'s reaches.');
 add(fRu, 'botStealRecover', 0, 1, 0.05, 'Bot reach recovery (s)', 'A reach that gets nothing leaves the bot defender slowed this long.');
 add(fP, 'touchSprintAt', 0.8, 1, 0.01, 'Touch stick sprint at', 'The on-screen touch joystick holds sprint (R2) when pushed this far out of its reach or more. 1 = never.');
+add(fP, 'fiveOn', 0, 1, 1, '5v5 (0/1)', 'On: 5v5 can be played (Tools > Watch 5v5): ten players, full court. First cut: four play today\'s 2v2 game and the other six are placeholders that hold a spot or stay with their man. Off: no 5v5.');
 add(fP, 'ownCapsule', 0, 1, 1, 'Own body on defence (0/1)', 'On: every player bumps, boxes out and blocks with a body of their own height on defence and off the ball too. Off: there they use a standard 1.90 m body (what you see is your own size either way).', () => ownColAll());
 add(fIq, 'botDunkAsk', 0, 1, 1, 'Bots dunk only when they can (0/1)', 'On: a bot drives in for a dunk only when its own body could dunk from there (the same check as your R2: height, reach, jump and speed). A bot that cannot takes the layup or the shot instead. Off: it goes for dunks from its dunk rating and distance, and the game lays up the ones its body cannot reach.');
 add(fIq, 'botDecide', 0, 0.6, 0.01, 'Bot decision time (s)', 'Every bot, whatever its IQ: once something else becomes the better option, it keeps doing what it was doing for about this long (±30%) before it switches, like a person noticing and reacting. 0 is frame-perfect.');
@@ -480,6 +481,7 @@ const fC = gui.addFolder('Camera').close();
 fC.add(VIEW, 'body', { 'Capsules': 'capsule', 'Skeleton in a see-through capsule': 'ghost', 'Skeleton only': 'stick' }).name('Players drawn as').onChange(v => setBodyView(v)).domElement.title = 'A stick skeleton sized from height and wingspan, arms reaching for the hand targets. Drawing only: the capsule is still what the ball and other bodies hit.';
 fC.add(P, 'heightBlob').name('Height marker (debug)').onFinishChange(v => { log('TUNE', 'Height marker: ' + v); save(); }).domElement.title = 'Adds a dark spot straight under the ball, to judge its height in the isometric view.';
 add(fC, 'isoZoom', 5, 40, 0.5, 'Iso zoom (m)', 'Metres of court shown top to bottom.');
+add(fC, 'fiveZoom', 10, 40, 0.5, '5v5 iso zoom (m)', 'Metres of court shown top to bottom in a 5v5 game (the full court).');
 add(fC, 'isoPitch', 20, 70, 0.5, 'Iso pitch (°)', '35.26 is true isometric. Higher looks more top-down.');
 add(fC, 'followDist', 3, 20, 0.1, 'Follow distance', 'Follow camera distance.');
 add(fC, 'followHeight', 1, 12, 0.1, 'Follow height', 'Follow camera height.');

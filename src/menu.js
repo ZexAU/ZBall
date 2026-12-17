@@ -300,7 +300,7 @@ const SETTINGS_SUBS = [
 ];
 const settingsRows = () => SETTINGS_SUBS.map(s => ({ label: s.label, val: () => '›', desc: () => s.desc, sub: () => s.rows.map(menuRow) }));
 // TOOLS are the main menu's alone (menu-spec 10.2). The two a game needs stay in its pause menu as rows of their own: Live stats and Export bug log.
-const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel'), animViewRow()];
+const toolsRows = () => [menuRow('Export bug log'), menuRow('Live stats'), menuRow('Tuning panel'), animViewRow(), ...(typeof fiveRow === 'function' ? fiveRow() : [])];
 
 // the two roots
 const TITLE_ROOT = () => [

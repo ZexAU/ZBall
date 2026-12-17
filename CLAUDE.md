@@ -23,6 +23,9 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Versus bots:** **1v1** or **2v2** with the rules on (half or full court, score, shot clock, fouls). In 1v1 there is
   **no teammate**. In 2v2 you have **one teammate and two opponents**: always offer two opponent slots.
 - **Watch bots:** bots on both sides, you spectate (watch speed option).
+- **5v5 (first cut, M33, switch `fiveOn`, /test/ only):** Tools > Watch 5v5, or `node sim/cli.js --rules full --team-size 5`: ten
+  bots, full court. Four play today's 2v2 game; the other six are placeholders (`fivePlaceholderStep`, src/five.js) until the open
+  off-ball action set replaces them. No menus, online or bug-log columns for 5v5 yet (`docs/headless-sim.md` "5v5, first cut").
 - **Online multiplayer (built, 1 friend):** the host picks Teammate or Against you (red, 1v1) for the friend; the
   friend joins by room code or `?join=CODE`. The host's game is the real one; the guest sends pad input and sees
   snapshots. **Online options only exist in multiplayer**: show "online friend" for a slot only when hosting or in a

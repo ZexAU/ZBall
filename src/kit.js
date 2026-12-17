@@ -5,7 +5,7 @@
 'use strict';
 
 const TEAM_BODY = { home: '#2f5bd3', away: '#d8432e' };                         // blue team, red team
-const HEAD_SHADE = { home: ['#1b3688', '#9fd3f5'], away: ['#86241a', '#f6b392'] };   // slot 1 darker, slot 2 lighter
+const HEAD_SHADE = { home: ['#1b3688', '#9fd3f5', '#4f7be8', '#0f1f4f', '#d8ecff'], away: ['#86241a', '#f6b392', '#e87a5f', '#4a120c', '#ffe0d2'] };   // slot 1 darker, slot 2 lighter; slots 3 to 5 for 5v5 (src/five.js)
 const kitOf = (team, slot) => ({ colour: TEAM_BODY[team], head: HEAD_SHADE[team][slot - 1] });
 // a head shade as a cap on a capsule body (the capsule's top, tinted); returns its material so it can be recoloured
 function headCap(group, head) {

@@ -40,6 +40,7 @@ function rolesInit() {
   if (P.oppBuild === 'mirror') { A1.kit.off = pickKeys(OFF_KEYS); H1.kit.def = pickKeys(DEF_KEYS); }
   // 2v2: the teammate and red's second player play the opponent's build at both ends
   H2.kit = { off: { ...A1.kit.off }, def: { ...A1.kit.def } }; A2.kit = { off: { ...A1.kit.off }, def: { ...A1.kit.def } };
+  for (const p of players) if (p.seat > 2) p.kit = { off: { ...A1.kit.off }, def: { ...A1.kit.def } };   // 5v5's extra seats (src/five.js) the same
 }
 // PER-SLOT SETTINGS (the setup screens, src/menuplay.js): each bot seat has its own difficulty, style and build, kept here by player id
 // ({ iq, profile, build: a gallery player id }, any of them missing = as the game-wide settings say). Applied after every new game's

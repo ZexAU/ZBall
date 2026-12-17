@@ -193,7 +193,7 @@ function bugFill(r, o) {
   r[i++] = b.x; r[i++] = b.y; r[i++] = b.z; r[i++] = v.x; r[i++] = v.y; r[i++] = v.z; r[i++] = w.x; r[i++] = w.y; r[i++] = w.z;
   r[i++] = rules.on ? rules.shot : NaN; r[i++] = rules.on ? rules.game : NaN; r[i++] = rules.on ? rules.box.home.pts : NaN; r[i++] = rules.on ? rules.box.away.pts : NaN;
   r[i++] = ctl.pivot ? ctl.pivot.foot : NaN; r[i++] = ctl.pivot ? ctl.pivot.x : NaN; r[i++] = ctl.pivot ? ctl.pivot.z : NaN;
-  for (const p of players) { bugPlayer(p, r, i); i += BUG_P.length; }
+  for (let k = 0; k < BUG_IDS.length; k++) { bugPlayer(players[k], r, i); i += BUG_P.length; }   // the first four seats (5v5's extra six are not in the file yet, src/five.js)
 }
 function bugTick() {
   if (bug.mode === 'off') return;
@@ -346,7 +346,7 @@ function bugHeader() {
     net: { role: net.role, mode: net.mode, handler: net.handler, linked: !!net.link, rttMs: net.rtt == null ? null : Math.round(net.rtt), snapshots: net.role === 'guest' ? (net.rx ? net.rx.n : 0) : net.snapSeq },
     game: { teamSize: twoOn() ? 2 : 1, rules: P.rulesMode, halfOrFull: P.rulesMode, watchBots: watch.on, camera: camMode, localPlayer: (localPlayer() || {}).id || null, hz: P.hz },
     seed: null, randomness: 'every draw of Math.random inside a frame is recorded in the frame (rnd): replays need no seed',
-    players: players.map((p, i) => ({ col: BUG_IDS[i], id: p.id, team: p.team, name: p.name, ctrl: p.ctrl, role: p.role, on: playerOn(p), ratings: p.kit, bot: p.bot ? { style: p.bot.style || null, profile: p.bot.profile || null, iq: p.bot.iqSpec === undefined ? null : p.bot.iqSpec } : null, botDefends: !!p.botDefends })),
+    players: players.slice(0, BUG_IDS.length).map((p, i) => ({ col: BUG_IDS[i], id: p.id, team: p.team, name: p.name, ctrl: p.ctrl, role: p.role, on: playerOn(p), ratings: p.kit, bot: p.bot ? { style: p.bot.style || null, profile: p.bot.profile || null, iq: p.bot.iqSpec === undefined ? null : p.bot.iqSpec } : null, botDefends: !!p.botDefends })),
     settings,
   };
 }

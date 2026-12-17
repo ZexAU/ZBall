@@ -391,7 +391,9 @@ const DEFAULTS = {
   bonusFouls: 5,        // team fouls from which every defensive foul gives two free throws (0 = no bonus)
   foulOut: 6,           // personal fouls that foul a player out (a substitute comes on; 0 = never)
   mateOn: true,         // the teammate is on the floor (off: 1v1)
-  teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js)
+  teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js); 5: 5v5 (only with fiveOn, src/five.js)
+  fiveOn: 0,            // 1: 5v5 can be played (M33, first cut: Tools > Watch 5v5, sim --team-size 5); 0: no 5v5 anywhere, as before
+  fiveZoom: 26,         // m of court shown top to bottom in the iso camera during a 5v5 game (the full court; isoZoom otherwise)
   defOn: true,          // one defender guards the ball handler
   defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre
   defSag: 0.8,          // m of extra cushion for each 4 m/s the handler drives at the basket (so a sprint drive doesn't go straight by)

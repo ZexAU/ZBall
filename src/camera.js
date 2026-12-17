@@ -30,7 +30,7 @@ function updateCamera(dt, playerPos, ballPos) {
     camYaw += d * (1 - Math.exp(-10 * dt));
     const pitch = THREE.MathUtils.degToRad(P.isoPitch), dist = 60;
     ortho.position.set(camTarget.x + Math.sin(camYaw) * Math.cos(pitch) * dist, camTarget.y + Math.sin(pitch) * dist, camTarget.z + Math.cos(camYaw) * Math.cos(pitch) * dist);
-    const hh = P.isoZoom / 2, hw = hh * innerWidth / innerHeight;
+    const hh = (typeof five === 'function' && five() ? P.fiveZoom : P.isoZoom) / 2, hw = hh * innerWidth / innerHeight;
     Object.assign(ortho, { left: -hw, right: hw, top: hh, bottom: -hh });
     ortho.updateProjectionMatrix();
     ortho.lookAt(camTarget);

@@ -16,6 +16,7 @@
 //   --zones a,b        only these zones: close, mid, long2, corner3, three
 //   --rules R          half or full: play games with the rules on instead of the drill (minutes = game clock)
 //   --teammate         with --rules: put the teammate on the floor (default 1v1)
+//   --team-size N      with --rules full: 5 plays 5v5 (M33 first cut, src/five.js: every seat a bot, the browser's Watch 5v5 loop)
 //   --home H           with --rules: bot (default, src/bot.js) or script (the old scripted scorer) plays for home
 //   --away A           with --rules: bot (default in 1v1) plays the defender's team's possessions, or off (skipped)
 //   --home-style S     with --rules: the home bot's tendencies: balanced (default), gunner or slasher
@@ -61,6 +62,7 @@ function parse(argv) {
       case '--set': { const [key, val] = v.split('='); o.set[key] = val === 'true' ? true : val === 'false' ? false : isNaN(Number(val)) ? val : Number(val); i++; break; }
       case '--rules': o.rules = v; i++; if (!['half', 'full'].includes(v)) throw new Error('--rules is half or full'); break;
       case '--teammate': o.teammate = true; break;
+      case '--team-size': o.teamSize = num(); if (o.teamSize !== 5) throw new Error('--team-size takes 5 (1v1 and 2v2 have their own options)'); break;
       case '--home': o.home = v; i++; if (!['bot', 'script'].includes(v)) throw new Error('--home is bot or script'); break;
       case '--away': o.away = v; i++; if (!['bot', 'off'].includes(v)) throw new Error('--away is bot or off'); break;
       case '--home-style': o.homeStyle = v; i++; break;
@@ -84,7 +86,7 @@ function parse(argv) {
 }
 
 const botOpts = (style, iq, profile) => style || profile || iq !== undefined ? { ...(style ? { style } : {}), ...(profile ? { profile } : {}), ...(iq !== undefined ? { iq } : {}) } : undefined;
-const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: botOpts(o.homeStyle, o.homeIq, o.homeProfile), awayBot: botOpts(o.awayStyle, o.awayIq, o.awayProfile), ...extra });
+const jobFor = (o, seed, extra) => ({ seed, minutes: o.minutes, defender: o.defender !== 'off', defBuild: o.defender === 'off' ? undefined : o.defender, timingSd: o.timingMs / 1000, zones: o.zones || undefined, settings: o.set, rules: o.rules || undefined, teammate: o.teammate, teamSize: o.teamSize || undefined, botTimingSd: o.timingGiven ? o.timingMs / 1000 : undefined, home: o.home, away: o.away || undefined, homeBot: botOpts(o.homeStyle, o.homeIq, o.homeProfile), awayBot: botOpts(o.awayStyle, o.awayIq, o.awayProfile), ...extra });
 
 function table(rows) {
   const head = ['Zone', 'Shots', 'Made', 'FG%', '±95%', 'Model chance', 'Green', 'Blocked', 'Avg contest'];
@@ -107,7 +109,7 @@ function table(rows) {
   }
 
   const threads = o.threads || (os.availableParallelism ? os.availableParallelism() : os.cpus().length);
-  const kind = o.rules ? o.rules + ' court' + (o.teammate ? ' with teammate' : ' 1v1') : 'drill';
+  const kind = o.rules ? o.rules + ' court' + (o.teamSize === 5 ? ' 5v5' : o.teammate ? ' with teammate' : ' 1v1') : 'drill';
   const run = openRun({ source: o.rules ? 'sim' : 'drill', dir: o.statsDir, off: o.noStats,
     label: o.label || kind + ' ' + o.matches + 'x' + o.minutes + 'min' + (o.homeIq !== undefined ? ' home IQ ' + JSON.stringify(o.homeIq) : '') + (o.awayIq !== undefined ? ' away IQ ' + JSON.stringify(o.awayIq) : '') + (o.homeProfile || o.homeStyle ? ' home ' + (o.homeProfile || o.homeStyle) : '') + (o.awayProfile || o.awayStyle ? ' away ' + (o.awayProfile || o.awayStyle) : ''),
     config: { matches: o.matches, seed: o.seed, minutes: o.minutes, defender: o.defender, timingMs: o.timingMs, rules: o.rules || 'drill', teammate: o.teammate, home: o.home, away: o.away, homeStyle: o.homeStyle, awayStyle: o.awayStyle, homeProfile: o.homeProfile, awayProfile: o.awayProfile, homeIq: o.homeIq, awayIq: o.awayIq, set: o.set } });
@@ -118,14 +120,15 @@ function table(rows) {
   const shotsOut = o.shots ? fs.createWriteStream(o.shots) : null;
   const SHOT_COLS = ['seed', 'zone', 'd', 'three', 'range', 'rating', 'release', 'contest', 'defDist', 'meter', 'meterAt', 'chance', 'planned', 'made', 'how', 'blocked', 'flight', 't'];
   if (shotsOut) shotsOut.write(SHOT_COLS.join(',') + '\n');
-  const perMatch = [];
+  const perMatch = [], fivePlayers = {};
   await runInWorkers(jobs, {
     threads, strip: o.shots ? [] : ['shots'],
     onResult: (r, i, done, total) => {
       sum = mergeSums(sum, r.zones); simSec += r.simTime; run.add(r.record);
       if (r.box) box = mergeBox(box || {}, r.box);
+      if (r.players) for (const p of r.players) { const f = fivePlayers[p.id] || (fivePlayers[p.id] = { team: p.team, name: p.name, games: 0, box: {} }); f.games++; for (const k in p.box || {}) f.box[k] = (f.box[k] || 0) + p.box[k]; }
       const tot = r.zones.total || { att: 0, made: 0 }, t3 = r.zones.all3 || { att: 0, made: 0 };
-      perMatch.push({ seed: r.seed, shots: tot.att, made: tot.made, threes: t3.att, threesMade: t3.made, wallMs: r.wallMs, ...(r.box ? { points: r.box.home.pts, possessions: r.box.home.poss } : {}) });
+      perMatch.push({ seed: r.seed, ...(r.teamSize === 5 ? { finished: r.finished, score: [r.box.home.pts, r.box.away.pts], players: r.players.length } : {}), shots: tot.att, made: tot.made, threes: t3.att, threesMade: t3.made, wallMs: r.wallMs, ...(r.box ? { points: r.box.home.pts, possessions: r.box.home.poss } : {}) });
       if (shotsOut) for (const s of r.shots) shotsOut.write(SHOT_COLS.map(c => c === 'seed' ? r.seed : typeof s[c] === 'number' ? +s[c].toFixed(4) : s[c] ?? '').join(',') + '\n');
       const now = Date.now();
       if (now - lastShown > 2000 || done === total) {
@@ -153,6 +156,11 @@ function table(rows) {
   console.log('\n' + table(rows));
   if (summary.threePointTarget) console.log('\nThree-point percentage ' + rows.all3.pct + '% (target 30-40%: ' + (summary.threePointTarget.inTarget ? 'inside' : 'outside') + '). Per match: median ' + q(0.5) + '%, middle 80% from ' + q(0.1) + '% to ' + q(0.9) + '%.');
   if (box) console.log('\n' + boxText(box) + '\n');
+  if (Object.keys(fivePlayers).length) {
+    summary.players = fivePlayers;
+    const cols = ['pts', 'fga', 'fgm', 'tpa', 'tpm', 'fta', 'ftm', 'oreb', 'dreb', 'stl', 'tov', 'pf'];
+    console.log('Box score per player (totals over ' + perMatch.length + ' games; ' + perMatch.filter(m => m.finished).length + ' finished):\n' + ['Player       Games  ' + cols.map(c => c.padStart(5)).join('')].concat(Object.values(fivePlayers).map(f => (f.name.padEnd(12) + String(f.games).padStart(6) + '  ' + cols.map(c => String(f.box[c] || 0).padStart(5)).join('')))).join('\n') + '\n');
+  }
   console.log('Speed: ' + summary.speed.gameSeconds + ' s of game time in ' + summary.speed.wallSeconds + ' s, ' + summary.speed.timesRealTime + 'x real time (' + summary.speed.perThread + 'x per thread).');
   if (o.out) {
     if (o.out.endsWith('.csv')) {

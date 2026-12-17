@@ -78,9 +78,10 @@ A1.f = { mate: newMate(), mesh: offMeshes(A1.colour, A1.head) };
 const players = [H1, A1, H2, A2];
 for (const p of players) p.h = { x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, yaw: 0, pyaw: 0, jy: 0, jvy: 0, jb: 0 };   // their state while helping (src/help.js)
 // The opponent each player guards, and their teammate.
-const guardOf = p => p === H1 ? A1 : p === A1 ? H1 : p === H2 ? A2 : H2;
+const guardOf = p => p.guard || (p === H1 ? A1 : p === A1 ? H1 : p === H2 ? A2 : H2);   // p.guard: the matchup table's entry for a 5v5 seat (src/five.js)
 const mateOf = p => p === H1 ? H2 : p === H2 ? H1 : p === A1 ? A2 : A1;
-const twoOn = () => P.teamSize === 2 && P.mateOn;
+const five = () => !!P.fiveOn && P.teamSize === 5;   // 5v5 (src/five.js): today's 2v2 for four of them, placeholders for six
+const twoOn = () => (P.teamSize === 2 || five()) && P.mateOn;
 const teamLead = team => team === 'home' ? H1 : A1;
 
 /* ============================================================
@@ -160,17 +161,17 @@ function roleEnter(p, role) {
   playerShow(p);
 }
 // Is p on the floor? You and red's first player always; the teammate with P.mateOn; red's second in 2v2.
-const playerOn = p => p === H1 || p === A1 || (p === H2 ? P.mateOn : twoOn());
+const playerOn = p => p === H1 || p === A1 || (p === H2 ? P.mateOn : p.seat > 2 ? five() : twoOn());
 // Each player is drawn with the meshes of the role they are playing.
 function playerShow(p) {
   const att = p.role === 'att', m = p.o.mesh, dm = p.d.mesh, on = playerOn(p);
   if (m) { m.player.visible = att; m.ring.visible = m.pointer.visible = att; if (!att) { m.handMesh.visible = false; m.plArm.visible = false; } }
-  if (dm) { const show = p.role === 'help' ? on : !att && p.role !== 'off' && p.d.def.on; dm.defGroup.visible = dm.defRing.visible = dm.defHand.visible = dm.defReachRing.visible = show; if (!show) dm.defArm.visible = false; }
+  if (dm) { const show = p.role === 'help' || p.role === 'spot' ? on : !att && p.role !== 'off' && p.d.def.on; dm.defGroup.visible = dm.defRing.visible = dm.defHand.visible = dm.defReachRing.visible = show; if (!show) dm.defArm.visible = false; }
   if (p.f && p !== H2) { const show = on && p.role === 'off'; p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = show; if (!show) p.f.mesh.mateHand.visible = false; }
   if (p.f && p === H2 && p.role !== 'off') { p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = p.f.mesh.mateHand.visible = false; }
   if (p.f && p === H2 && p.role === 'off') { p.f.mesh.mateGroup.visible = p.f.mesh.mateRing.visible = P.mateOn; }
   if (!on) { if (m) m.player.visible = m.ring.visible = m.pointer.visible = false; p.skel.g.visible = false; if (p.col) p.col.setEnabled(false); }
-  else if (p === A2) playerColMake(p).setEnabled(true);
+  else if (p === A2 || p.seat > 2) playerColMake(p).setEnabled(true);
 }
 // Bind the off-ball names teammate.js runs (mate, mateBody, its meshes, rig and animation) to p.
 function offBind(p) {
@@ -323,13 +324,15 @@ function camFocus(pp, bp) {
 // THE GAME MENU's Players row: 1v1 or 2v2. 2v2 puts the teammate on as a full player and red's second player on the
 // floor; bots play every player but you (and the online friend). Back to 1v1, the teammate is the passing teammate.
 function teamSizeSet(n) {
-  P.teamSize = n === 2 ? 2 : 1;
-  if (P.teamSize === 2 && !P.mateOn) mateSetOn(true, true);
+  P.teamSize = n === 2 ? 2 : n === 5 && P.fiveOn ? 5 : 1;
+  if (P.teamSize !== 1 && !P.mateOn) mateSetOn(true, true);
+  if (five()) fiveMake();   // the six more seats, made the first time (src/five.js)
   if (twoOn()) { H2.ctrl = H2.ctrl === 'ai' ? 'bot' : H2.ctrl; bindFor(teamLead(roles.pl)); }
   else { H2.ctrl = 'ai'; bindOne(); }
   netSlotApply();   // online: the friend keeps their player (src/net.js)
   if (net.role === 'host' && net.link) netSetStatus(netConnectedText());
-  log('MENU', 'Players: ' + (twoOn() ? '2v2' : '1v1' + (P.mateOn ? ' with the teammate' : '')));
+  for (const p of players) if (p.seat > 2) playerShow(p);   // 5v5's extra seats on or off the floor
+  log('MENU', 'Players: ' + (five() ? '5v5' : twoOn() ? '2v2' : '1v1' + (P.mateOn ? ' with the teammate' : '')));
   rulesStart();
 }
 
@@ -357,12 +360,13 @@ function watchSet(on, quiet) {
     rulesStart();
   } else {
     const s = watch.saved; watch.saved = null;
-    players.forEach((p, i) => { [p.ctrl, p.bot, p.botDefends] = s.ctrl[i]; });
+    players.forEach((p, i) => { if (s.ctrl[i]) [p.ctrl, p.bot, p.botDefends] = s.ctrl[i]; });   // a 5v5 seat made while watching has nothing saved
     P.oppBot = s.oppBot; P.rulesMode = s.rulesMode;
     if (SLOT_CFG.home1 && s.build) { Object.assign(P, s.build); applyPlayerSize(); syncBlock(); }   // watching Blue 1 with a build of its own borrowed your values: give them back
     if (!s.defOn) defSetOn(false, true);
     if (s.mateOn) mateSetOn(true, true);
     Object.assign(TEAM_NAME, { home: 'You', away: 'Defender' });
+    if (s.fiveFrom && P.teamSize !== s.fiveFrom) teamSizeSet(s.fiveFrom);   // Watch 5v5 (src/five.js) goes back to the team size it came from
     if (!quiet) log('WATCH', 'Stopped watching: your pad drives your player again');
     rulesStart();
   }
