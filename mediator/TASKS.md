@@ -460,6 +460,12 @@ Results (Agent):
   Shoulder off its chest place, max: 19.7 / 17.7 cm (M54: 16.5, 21.1; it is now drawn at the game's shoulder).
 - Pass 3, `node tools/dunk-check.js --sizes 2,5 --seeds 6-10 --set dunkPhysics=1`: made 77.1% / 87.2% (M55: 73.4%, 87.2%); open 94.6%
   (37) / 100% (53); release down speed median, open 2.4 / 2.4 m/s, contested 2.6 / 2.7 (M54: 2.1).
+- CORRECTION (Agent, 02:40): the Results above said "switch off: regression same as baseline; npm run check exit 0". That was true on the
+  tree M59 was built on, but M56 (7704387, 02:03) had already turned dunkPhysics on by default, and I rebased M59 onto it and pushed without
+  checking again. So main's `npm run check` failed from 2827975 (regression different; bugroots out of date because of the new top-level
+  `sl0why`). Fixed in 945eb3a: bugroots regenerated and the baseline re-recorded with M59 in (the dunk in the regression game changes:
+  1,417 lines of tools/baseline.txt); `npm run check` exit 0 there. M59's numbers above were measured with --set dunkPhysics=1, which is
+  the same game as today's default.
 - Took about 45 minutes. Proposed follow-up: measure the drawn arm's reach against reachArm for the build in a slam frame (bones,
   shrug, hand), to find where the 14 cm goes.
 Verdict (Mediator): -
