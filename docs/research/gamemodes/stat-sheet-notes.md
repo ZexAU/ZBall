@@ -140,3 +140,13 @@ Notes:
 - **What the simulator is for:** "if this rule is true, what follows?", and "does it break balance?". Whether the rule is
   true comes from real data. CJ's example becomes: if a career-focused personality adds this much growth, how many
   specialists become all-stars, and is that about as often as in the real world?
+
+## 5. Everything laid out, depth on demand (17 Dec)
+
+CJ, after the first blind review suggested cutting the sheet down: "yup that's the plan already, i just wanted all the
+data laid out at once. essentially you'd hover a stat then press a button to see either the definition (hovering a
+rating) or a deeper look (a personality trait)."
+
+- The mock's over-full layout is for choosing, not the final screen. The final sheet shows a readable top layer; each
+  stat, when hovered (pad: highlighted), offers a button for more: a **definition** for a rating, a **deeper look** for a
+  personality trait (and, by the same pattern, for a tendency, an IQ field or a badge).
