@@ -217,6 +217,17 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
+- **Tonight's observation run, written before any result (Mediator, 18 Dec 03:10; the reviewers' advice):** with ten identical 75-overall
+  1.98 m players, fouls off, play-on after a make, the no-roll dunk: I expect dunks to be well over the NBA's 6% of attempts (25% or more),
+  possessions short (median under 8 s, NBA about 14), pace two or more times the NBA's, the effective number of plays low (under 3), most
+  possessions on one or two seats per team, teleports in the hundreds a 5v5 game unless M71 lands first, a box/shot difference above 0
+  until it is fixed, and the identical-run difference 0. A result far from this is a surprise to explain before it is used.
+- **Before a tuning run (research room, 18 Dec, bridge-to-game.md section 8):** the box score and shot record reconcile to 0 (M75 checks,
+  a fix follows); the defence adapts to what is working (threat, `docs/research/gamemodes/threat.md`), else the best play repeats forever;
+  wider mirror builds (five different builds, the same five on both teams, or guard, wing and big worlds); held-out NBA measures never
+  tuned to (assisted share, usage spread); a floor on play variety; a pool of earlier bot versions to play against (league training).
+- **Fouls stay off until bodies are right** (CJ, 18 Dec 02:58: "fouls are broken ... a random arm glitch causes a foul when nothing really
+  happened"). Idea from the research room, not a task yet: shadow fouls (record each would-be foul and the body parts, without calling it).
 - Backlog (CJ, 18 Dec 01:31: "M58 can be backlog, we should focus on the game"): M58, no dunk monkeys: wingspan and weight limited by
   height from the sourced data (physical-limits.json brief4.wingspan, LIMIT_BMI), every build number audited. The full task text is in git
   (a261611, mediator/TASKS.md); re-open it as written.
@@ -273,6 +284,37 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
+
+## M75: Tonight's summary checks itself and warns of an exploit: box score against shot record, play variety, NBA mix and pace
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (per-game numbers in the hunt's line, the summary's "Is it real?" section, a short run)        For: the main chat, after M73 (same files); in before CJ starts the run if it can be
+Why: CJ, 18 Dec 03:00, passing on the research room's read (`docs/research/gamemodes/paperleague/bridge-to-game.md` section 8): "Missing from
+the list: the measuring itself. The box score misses 14% of attempts against the shot record (measured 17 Dec) ... Until the box score and
+the shot record reconcile to zero (an automatic check in every run), every rate the hunt reports is biased"; and the exploit signs for
+tonight: "play-type mix and its concentration (one number: the effective number of plays in use), shot mix and pace against the NBA,
+possession length, usage spread, teleports and stalls per game, and the spread between two identical runs."
+Spec: tools only (`tools/stall-find.js`'s per-game line, `tools/stall-hunt-sum.js`, `tools/stall-hunt.js`). Per game: (a) field-goal
+attempts by the box score (`src/stats.js` record) and by the shot record (every shot released: the SHOT/FINISH log or the stats shot rows),
+and the difference, by shot kind; (b) the effective number of plays in use (exp of the entropy of M64's first-choice mix, by team);
+(c) shot mix (rim, mid, three; dunk share) and pace (possessions and points per game minute), beside the NBA's (`data/reference/nba-*.json`,
+source ids); (d) possession length (median, share under 5 s); (e) usage spread (each seat's share of the team's shots and turnovers, and
+the largest share); (f) the hunt plays seed 1 of each size twice at the start, and the summary reports any difference between the two (it
+must be none). The summary opens with an "Is it real?" section: the box/shot difference (must be 0; if not, every rate below is marked
+biased), the identical-run difference, then the exploit signs against the NBA, before M64's choices.
+Must not change: the game; the hunt's other sections.
+Switch: none (a tool).
+Pass lines:
+1. `npm run check` passes.
+2. A short hunt (2 seeds a size): the section printed; one game's (a) checked by hand against its log (counts equal); the seed-1 repeat shown.
+3. The NBA figures each with a source id (existing files only; a figure with none is left out and listed).
+Keep it lean. Report a hitch at once (Agent rule 9).
+Reading rule: (a) and (f) are exact. Stop condition: if the shot record cannot be read without a change in `src/`, say so and report (a) as
+"not measurable yet".
+Expected in CJ's game: nothing changes. The morning summary says first whether its own numbers can be trusted, then whether one play is
+dominating.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M73: Tonight's hunt plays ten identical average players (75 overall, same body)
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (one hunt option, its default for tonight, a check)        For: the main chat, right after M64 (same files); must be in before CJ starts the run
