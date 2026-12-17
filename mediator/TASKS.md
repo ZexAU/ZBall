@@ -275,7 +275,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M67: A jump with the ball keeps its run until a shot actually starts
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (when the drift cap applies, the measurement)        For: the second chat, next (before M66): the rest of M63
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (when the drift cap applies, the measurement)        For: the second chat, next (before M66): the rest of M63
 Why: CJ, 18 Dec 02:23: "jumping kills player momentum even without shooting." M63 (archive): without the ball fixed; with the ball a jump is
 capped to the jump shot's drift at take-off (`capShotDrift`, src/shooting.js 65, called from src/player.js 140 and each air step while
 `pl.capJump`), so a sprint jump with the ball drops 6.16 to 2.50 m/s even when no shot is taken.
