@@ -305,7 +305,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M65: Why the layup drive skates after the pickup (CJ's bug log, measure only)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay, the feet frame by frame through the gather, the code)        For: Duet (after M62; no change in `src/`)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay, the feet frame by frame through the gather, the code)        For: Duet (after M62; no change in `src/`)
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
 Bug log: `mediator/buglogs/2026-12-18-0230-gather-skate.json.gz` (main 443c0fd9, 2v2 Watch bots, marked at 272.67 s): away1 (1.93 m, gunner)
 picks up the dribble at 273.48 s for a layup gather (4.3 m/s, 3.35 m from the rim, the hips sink 12 cm, 342 ms) and drives in. Known
