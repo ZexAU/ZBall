@@ -432,7 +432,7 @@ Results (Agent):
   |---|---|---|---|---|---|
   | Matched: in both | 3,260 | | box `src/rules.js` 134; record `src/stats.js` 66 | yes | none |
   | Shooting foul on a miss: box takes it back, record keeps it | 470 | 318 | box `src/rules.js` 144; record `src/stats.js` 66 (flag not saved, col list line 28) | no (`fouled-miss`: fiba-stats2024, fiba-stats2018, ncaa-stats) | shot record |
-  | Shot released in a dead ball (restart), "ball caught" | 1 | 0 | box skips it (`src/rules.js` 131, phase not live); record keeps it | no (`dead-ball`, fiba-stats2024: a live ball only) | shot record |
+  | Shot released in a dead ball (restart), "ball caught" | 1 | 0 | box skips it (`src/rules.js` 130, phase not live); record keeps it | no (`dead-ball`, fiba-stats2024: a live ball only) | shot record |
   | Box only: a loose-ball foul while the shot is still in the air; `rulesPlaceYou` (`src/rules.js` 230) drops the track, so `endShot` never runs and the record never gets the shot (then free throws, bonus) | 271 | 271 | box `src/rules.js` 134 | yes (`foul-after-release`, ncaa-stats: fouled after the ball is in flight is an FGA) | shot record |
   | Same, no free throws (side ball) | 32 | 32 | as above | yes | shot record |
   | Of the matched: made in the record, no basket in the box (half court, not cleared, `src/rules.js` 157) | 5 | 4 | box FGA, no FGM; record a make | no statistician's rule for the clear-the-ball rule (no source found); nearest, `nullified-basket` (fiba-stats2018, ncaa-stats): no FGA | both, a little: the box counts a miss, the record a make |
