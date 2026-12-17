@@ -58,6 +58,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `botFinishAsk` (Bot IQ > Bots finish only when they can) | 0, 1 | 1 (M57) | default (M44) |
 | `airDunk` (Finishing > Dunk from the air) | 0, 1 | 1 (M57) | default (M45); slider `airDunkHandSpeed` 4 m/s is a feel value |
 | `foulsOn` (Rules > Fouls) | true, false | false (M57) | default (the /test/ list had fouls off; main had them on before) |
+| `airKeep` (Player > Keep speed in the air) | 0, 1 | 1 (M63) | testing (M63); 0 = the air steers toward the stick's target at airControl, so letting go of the stick stops you mid-air |
 | Sandbox layer "Reach-aware feet" (`LY.reach`, `tools/anim-sandbox/`) | on, off | not in the game | testing (M22, stopped); off is the sandbox before M22 exactly |
 
 ## What ZBall is

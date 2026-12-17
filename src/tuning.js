@@ -95,6 +95,7 @@ const DEFAULTS = {
   accel: 38,            // m/s² speeding up
   decel: 50,            // m/s² stopping / reversing
   airControl: 0.3,      // fraction of accel available in the air
+  airKeep: 1,           // M63: 1 = in the air nothing brakes the body (a plain jump keeps the speed it left the floor with; the stick may bend or add at airControl); 0 = the air steers toward the stick's target at airControl, so letting go of the stick stops you mid-air
   turnRate: 16,         // how fast the body turns to face movement
   jumpSpeed: 4.6,       // m/s take-off
   fallMultiplier: 1.6,  // extra gravity on the player when falling (snappier jumps)

@@ -112,6 +112,14 @@ function stepPlayer(dt) {
     pl.vx += ux * dp + qx * kq; pl.vz += uz * dp + qz * kq;
   } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
   if (realOn && !realHeld) realLimit(pl, vx0, vz0, dt, realRateYou(), who);
+  // M63 (airKeep): in the air nothing brakes the body: the stick (at airControl, its own slider, which can be 0) may bend the line or
+  // add speed, but the horizontal speed never falls below what it left the floor with. Only a body contact (below) or a wall slows it.
+  // Not for shots, finishes, the dunk's grip or an assisted rebound jump, which set their own air movement. A jump with the ball keeps
+  // the speed it has after its own drift cap (capShotDrift at take-off, src/shooting.js: it may become a shot), which is not changed.
+  if (P.airKeep > 0 && !pl.grounded && !shooting && !pl.finGather && !pl.dunkGrip && !pl.reboundJump && pl.airV0 > 0) {
+    const s = Math.hypot(pl.vx, pl.vz);
+    if (s < pl.airV0) { if (s > 1e-6) { pl.vx *= pl.airV0 / s; pl.vz *= pl.airV0 / s; } else { pl.vx = vx0; pl.vz = vz0; } }
+  }
   // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
   contactWant('you', tx, tz); { const c = contactVel('you', pl.vx, pl.vz); pl.vx = c.vx; pl.vz = c.vz; }
   if (pl.finGather) { const g = pl.finGather, u = Math.max(0, Math.min(1, g.t / g.dur)), br = 1 - P.finGatherBrake * u * u * (3 - 2 * u); pl.vx = g.vx0 * br; pl.vz = g.vz0 * br; }   // the gather keeps its own run (src/finishing.js)
@@ -130,6 +138,7 @@ function stepPlayer(dt) {
     }
     pl.jumpHeld = ctl.state === 'held' && !ctl.pending;   // up holding the ball: it has to be let go before the landing
     if (ctl.state === 'held' || ctl.state === 'dribble') { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot
+    pl.airV0 = Math.hypot(pl.vx, pl.vz);   // M63: the speed it leaves the floor with (after a rebound jump's assist and a jump with the ball's drift cap)
     if (ctl.pending && ctl.pending.kind === 'shot') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; ctl.pending.gather = 'gathered'; log('PLAYER', 'Shot gather at take-off: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); } }
   else if (pl.grounded && pl.vy <= 0) pl.vy = 0;    // snap-to-ground keeps us on the floor; pushing down makes Rapier stall for a step
   else pl.vy -= P.gravity * (pl.vy < 0 ? P.fallMultiplier : 1) * dt;
