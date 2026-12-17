@@ -315,7 +315,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M78: The overnight hunt skips a frozen game: it ends it, records it and moves on
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the game runner, the record, the summary)        For: the main chat, NOW (before CJ starts the run, 03:55)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the game runner, the record, the summary)        For: the main chat, NOW (before CJ starts the run, 03:55)
 Why: CJ, 18 Dec 03:39 (M71): "on everywhere, with a note to the mediator to include a fail safe task. a frozen game is observed and skipped in the
 training." M71 (archive): 3 of 10 5v5 games freeze to the 2400 s cap (an inbounder pinned among stand-ins), each costing the hunt several games' time.
 Spec: tools only (`tools/stall-find.js` per game, `tools/stall-hunt-sum.js`): a game in one stall longer than 120 s of sim time ends there; its
@@ -325,7 +325,19 @@ Pass lines: 1. `node --check` on both files; `npm run check` passes. 2. `node to
 within about 120 s of its stall's start, the summary lists it.
 Keep it lean: each check once. Report at once if it takes more than 10 minutes.
 Expected in CJ's game: nothing changes; tonight's hunt wastes no hours on a frozen game, and the morning list shows each one.
-Results (Agent): -
+Results (Agent): Commit on main after 'M78: a hunt game in one stall past 120 s ...' (tools only): `tools/stall-find.js` (inside the stall loop:
+a stall longer than 120 sim s is marked `frozen`, the game loop ends, the stall is kept with its state and log lines as stalls are; the
+game's line gains `frozen` (stall start, sim s) and `frozenAfter`; stderr says "FROZEN from X s"; `--frozen S` sets the limit, default 120),
+`tools/stall-hunt-sum.js` (Games line counts frozen; "Frozen games" listed first under Stalls with size, seed, time, kind and the line that
+kept it; "Is it real?" and "Choices" leave frozen games out and say so).
+- Pass 1: `node --check` both files OK; `npm run check` exit 0, once.
+- Pass 2, NOT met as written: `node tools/stall-find.js --sizes 5 --seeds 4-4` on main now does not freeze: "5v5 seed 4: over at 770 s,
+  40-25, 5 stalls, 67.9 s stalled" (M71's liveRestarts changed this game since the M71 measurement). So I showed the rule with the limit
+  lowered: `--frozen 15` on the same seed: "5v5 seed 4: FROZEN from 276.4 s at 291.5 s, 17-10, 1 stalls, 15.1 s stalled"; the stall is
+  kept (16 log lines); summary: "5v5: 1 games, 0 reached the final horn, 1 frozen" / "Frozen games (ended after 15 s in one stall): 1" /
+  "- 5v5 seed 4 at 276.4 s: loose | BOT Away bot # (def): loose ball, lets it go: it cannot get there" / "Is it real? (0 games; 1 frozen
+  games left out, listed under Stalls)". The game ends 15.1 s after its stall started (the check runs every 12 steps, 0.1 s).
+- What CJ should expect: nothing in the game; tonight a frozen game costs at most 120 sim s and is listed in the morning.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
