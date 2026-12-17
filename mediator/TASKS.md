@@ -428,7 +428,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M71: Every restart is unbroken: no teleports; play starts from the sideline with an inbound pass
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 75 minutes (the restart, the inbounder's walk and pass, the receivers, the checks)        For: the second chat (after M67, before M66)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 75 minutes (the restart, the inbounder's walk and pass, the receivers, the checks)        For: the second chat (after M67, before M66)
 Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed, and play starts from the side line." 17 Dec 22:52: "there needs to be a
 sequence of unbroken play between resets, as it would in real life." M62 (archive, Duet): 5v5 seeds 1 to 10: 923 placements over 0.5 m at
 out-of-bounds and shot-clock restarts, up to 26.9 m (`rulesPlaceYou`, src/rules.js 264, 273, 277, 279; `defSetOn` src/defender.js 81).
@@ -451,7 +451,54 @@ Keep it lean: each check once. Report a hitch at once (Agent rule 9).
 Reading rule: line 2's counts are exact (0). Stop condition: if the game's pass cannot start from outside the court line, stop and say what blocks it.
 Expected in CJ's game: when the ball goes out, nobody jumps anywhere: a player jogs to the sideline where it went out, the others move to get
 open or guard, and he passes it in.
-Results (Agent): -
+Results (Agent):
+Time (git): In progress 02:57 (adf6efe); code 60ddfd7 at 03:42; Results 03:44. Hitch reported to CJ mid-task (stalls); CJ's answer below.
+Files: `src/rules.js` (`rulesRestart` 214: the out-of-bounds, violation and no-free-throw foul call sites go through it; `rulesInboundSpot`
+222; `rulesLiveInbound` 227; the dead ball held at the spot and no out-of-bounds while it is taken; the throw-in stages at 487; the
+clocks; `rulesGained`; `rules.inbound` cleared by rulesDead, free throws and rulesLiveMake), `src/bot.js` (`throwIn()` 498: 2v2/5v5 wait
+0.8 to 2 s then pass to the teammate; 1v1 steps in; the fetch chase goes to the ball outside the line, round bodies; with liveRestarts on,
+`botBodiesOther` also lists the two basket supports and `botRoundBodies` takes the less crowded side), `src/handling.js` (no dribble while
+holding a throw-in, 2v2), `src/teammate.js` (no catch of the throw-in's ball), `src/tuning.js` (`liveRestarts: 1`), `src/panel.js`,
+`src/bugroots.js`, `tools/baseline.txt`, `tools/stall-find.js` (throw-in counts per game), `data/reference/throw-in-rule.json` +
+`sources.json` (id `throwin-fiba17-nba8`), `docs/rules.md`, `docs/STATE.md` (register), `docs/DECISIONS.md` (CJ 03:39).
+Stop condition: not met: the game's pass starts from outside the line (236 + 168 throw-in passes below).
+Not as the Spec in two places: (1) for a violation or foul the ball is in a player's hands, so it is put down at the throw-in spot (an
+official's hands): a ball move, not a player placement; the log gives the distance ("the ball N m from there"). (2) 1v1 has nobody to
+pass to: the ball is in play when the inbounder steps onto the court with it.
+1. `liveRestarts` 0: `node tools/regression.js` "same as baseline" (browser and headless), on the final code and again after rebasing onto
+   M75 (tools only). Baseline re-recorded with it on; `npm run check` exit 0.
+2. `node tools/stall-find.js --sizes 2,5 --seeds 1-10`, `--set liveRestarts=0` against on (the last run, on3, after two fixes found by
+   the earlier runs: the dead ball knocked behind the basket support, and the inbounder walking into the support or between two bodies):
+
+   | | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
+   |---|---|---|---|---|
+   | Placements over 0.5 m | 907 | **6** (all in play, max 1.82 m) | 947 | **0** |
+   | Largest placement | 26.42 m | 1.82 m | 26.63 m | 0 |
+   | Stalls (over 10 s) | 0 | 4 (50 s in all, 10.7 to 15.4 s each) | 1 (272 s) | 9 |
+   | Games not over at 2400 s | 0 | 0 | 0 | **3** (seeds 4, 7, 10) |
+
+   **NOT MET: placements are not 0 (6 in play in 2v2, 1.1 to 1.8 m, not at restarts: not traced) and 5v5 has 3 games that freeze.** Traced
+   5v5 seed 4 (447 s): a throw-in at -14.35, 7.2; the inbounder (26 m away at the other end) is wedged at 11.6, 5.8 among four bodies
+   within 0.6 m (the two corner stand-in seats of 5v5 and two players pressing), stick held at the ball, speed 0, for 1952 s; nobody else
+   may take the ball. The same pin as M61 (a body against 5v5's stand-in seats, which do not give way). Seeds 7 and 10 not traced. 2v2's
+   four stalls are 10 to 15 s loose balls (one at a throw-in spot, 9 at 1.32 m... see on3.json); not traced.
+   Idle bot steps in a dead ball: these restarts have no dead phase now (the dead phase is left only for free throws and, with
+   liveAfterMake on, nothing else in full court); not measured separately.
+   **CJ (03:39), asked whether to ship it on everywhere, on except 5v5, or off: "on everywhere, with a note to the mediator to include a fail
+   safe task. a frozen game is observed and skipped in the training. if we cant fix it before then"** (docs/DECISIONS.md). So it is on
+   everywhere. **Proposed (CJ's request): a fail-safe task for a game that freezes**, and the pin itself (bodies that do not give way,
+   with M61).
+3. Throw-ins (on3): 2v2 236, every one passed: time from the ball going dead to the pass median 2.5 s, max 5.8 s; intercepted 22; 5 s
+   violations 0. 5v5 171, 168 passed (3 never fetched: the frozen games), median 2.6 s, max 103.3 s; intercepted 19; 5 s violations 0.
+4. Source: `data/reference/throw-in-rule.json`, id `throwin-fiba17-nba8` (FIBA Art. 17; NBA Rule 8 II, III). A seeded game (2v2 seed 1,
+   main defaults before the last two fixes):
+   `36.44s RULES You stepped out of bounds with the ball at 11.03, 7.39. Ball to blue.` / `Throw-in for blue after out of bounds at 11.0,
+   7.8 (the ball 0.4 m from there): Teammate (1.3 m away) goes to it, nobody placed. Clocks stopped until it is touched inside.` /
+   `36.55s You has the throw-in, 0.11 s after the ball went dead: 5 s to pass it in` / `38.47s BOT Teammate bot: passes the throw-in to the
+   teammate after 1.92 s` / `38.56s Throw-in pass, 2.12 s after the ball went dead (2.01 s held)` / `38.82s Throw-in touched in by you,
+   2.37 s after the ball went dead. Clocks start.` (The names come from the matchup's roles: "You" is the bound seat.)
+Expected (Agent's reading, the Mediator's to confirm): when the ball goes out, nobody jumps anywhere; a player jogs to the line where it
+went out and passes it in after a second or two, and the clocks start on the catch. In 5v5 a throw-in can leave the game frozen (3 in 10).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
