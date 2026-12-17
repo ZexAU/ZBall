@@ -286,7 +286,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M79: Only a sprint drains stamina: R2 for a person, the sprint choice for a bot; full-speed running is free
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the drain rule, a sprint choice for help and off-ball bots, the counts)        For: Duet (src allowed; pull before each push)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the drain rule, a sprint choice for help and off-ball bots, the counts)        For: Duet (src allowed; pull before each push)
 Why: CJ, 18 Dec 03:52: "then it's simply an error of how we've implemented movement. moving the stick at full speed without holding R2 is not
 a sprint and drains no stamina." 03:51: "if the bots are always choosing to sprint, [they] should be punished accordingly". M77 (archive, Not
 done): help and off-ball seats count any run above their jog as a sprint (they have no sprint choice), so every seat was empty at the dunks
