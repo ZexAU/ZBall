@@ -175,6 +175,7 @@ agrees with the box score, checked every run (M29, M42); one /test/ settings lis
 **Next, in order:**
 1. M41 Done (18:40): the clock runs after makes; it closed about 15% of the pace gap, not the 1.4x expected (the clock already ran 80%).
    M48 Done (19:05): the rim protector holds through the gather; dunks not fewer (only the on-ball hand counts in the dunk roll).
+   M49 next (CJ 19:50): measure the dunk arm stretching past its length and contact after take-off; then any nearby defender in the dunk contest.
 2. Then measure again (`pace-check`, `dunk-check` on fresh seeds) and pick the biggest remaining gap against the NBA: candidates are
    possessions still far too quick, blocks by contact (T24 design, `docs/dunk-design.md` 4; the help bot never jumps), 5v5 open jump
    shots made 12% (untraced), the loose-ball stall (M35's kind), the 5v5 placeholders' open off-ball actions (CJ 11:52).
@@ -251,6 +252,42 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
+
+## M49: A dunk that is pushed away or out of reach: how far the drawn arm stretches, and whether contact moves the dunker after take-off (measure only)
+Status: Open        Issue: #295 (T37)        Opened: 17 Dec 2026        Branch: Animation (tools), main (report)        Size: 40 minutes (one measuring tool over the dunk-check games, CJ's bug log if he sends one)        For: whichever Agent chat is free
+Why: CJ, 17 Dec 19:31: "there's likely more to the dunking too. i observed getting pushed away and the hands extend way off the body to
+reach the hoop, as the outcome was already decided." CJ, 16 Dec (T37, archive): "if im too far away from the ring, my guys arms just
+teleport off my body to make the decision happen. there needs to be that sense of realism that everything is gated by." Decisions: a dunk is
+decided once at take-off from the real state (dunk-design 1); blocked only by contact (T24, draft); nothing assumes an outcome the body
+cannot deliver (principle 10, proposed). An arm cannot be longer than the arm (Coordinator, 15 Dec, archive T1e: a physical fact).
+Spec: measure only, no game change. For every dunk from take-off to the release (or the hang), per frame of the drawn skeleton:
+(a) the dunking hand's shoulder-to-palm distance against that build's own arm length (`skelBuild`, as T1e's check); (b) the dunker's body
+moved by contact after take-off (the contact solver's push on him, `src/contact.js`, and the distance his body ends from the path planned
+at take-off); (c) the ball's distance from the drawn palm while the move says the hand holds it. Games: `tools/dunk-check.js --sizes 2,5
+--seeds 1-5` (/test/ list) and, if CJ sends one, his bug log replayed (`node tools/buglog.js FILE --replay`). Then, for the worst cases,
+say which part of the game decided the outcome and which part bent the body or ball to fit (file and line), as T37's step 1 for the dunk.
+Must not change: any game behaviour (a measuring hook only reads; the regression equals the baseline).
+Switch: none (measure only); `node tools/regression.js` "same as baseline".
+Pass lines:
+1. `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. Per size: dunks measured; frames and dunks where the palm is further from the shoulder than the arm's length; the largest excess (cm)
+   and the 95th percentile; where in the move it happens (gather, rise, reach over the rim, slam). Two runs identical.
+3. Dunks where contact pushed the dunker after take-off: count, the largest push (m), and how many of those still made the dunk.
+4. Frames where the ball is more than 5 cm off the palm while held (a judge check: show the tool reads 0 on a standing open dunk with no
+   defender, and catches a known bad case, for example an arm-length cap set to 0.5 x the arm in a scratch run).
+5. Three worst cases each for (a) and (b): time, seed, numbers, a contact sheet (`npm run sheet`-style frames) and the code that decided
+   and the code that bent (file and line). If CJ's bug log came, his case first.
+6. Files: the tool in `tools/`, findings into `docs/dunk-design.md` (a section "Decided at take-off, bent after: measured (M49)"),
+   `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic (two runs identical, shown). Real arm length is the reference: any frame over it is a finding,
+no tolerance beyond 1 cm for rounding. Stop condition: if the drawn skeleton cannot be read in the headless sim, say so and measure in the
+browser page (`tools/page.js`) on fewer games rather than estimate.
+Expected in CJ's game: nothing changes. He gets numbers for what he saw (how often, how far the arm stretches, whether being pushed ends a
+dunk) and the places in the code that do it; then he picks the fix.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
 Status: Open (paused by CJ, 17 Dec 11:43: "Then we pause and break it down into smaller steps"; after M31 and M32)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: the Agent project's main chat
