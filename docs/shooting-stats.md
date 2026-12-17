@@ -270,3 +270,21 @@ and bots, so nobody can shoot and chase their own miss every time.
 
 Next types to split out, each a new entry plus a line in `pickShotType`: fadeaway (released falling away, more drift
 allowed away from the rim), floater (released rising, short range), hook, step-back, and a pull-up off the dribble.
+
+## Bot release timing (M38, 17 Dec 2026, measure only)
+
+`node tools/bot-release.js` (1v1 half court, 24 seeds; `--five` for Watch 5v5) notes, per bot jump shot, the bot's decision
+(planned hold, drawn timing error), the meter at release and the shot record (defender distance, result). Settings as /test/.
+
+- **Jump-shot decisions follow the rule** (a hold drawn around the green's centre with an error from the rating): drawn error mean
+  0.5 ms, sd 30.0 ms (30.0 asked) in 1v1; 0.6 / 30.1 in 5v5; the same at every distance. The actual hold is about 12.5 ms longer than
+  planned (one to two physics steps: the stick is let go on the first step past the hold), so they come out a little late
+  (1v1: 9% early, 59% green, 33% late).
+- **The early wide-open shots are finishes that never happened.** The bot decides a layup or dunk (`src/bot.js` 525) and taps the
+  stick for `flickWindow + 0.05` s (`src/bot.js` 526). The game's own choice (`finishFor`, `src/finishing.js` 35) gives a finish only
+  on the floor, in front of the rim, in range and closing; otherwise the tap is a jump shot, graded on the meter (`gradeMeter`,
+  `src/shooting.js` 131) at 33%: 280 ms early, make chance a few per cent. The bot's check has neither the floor nor the behind-the-rim
+  test, so it asks for a layup in the air after an offensive rebound. Of 120 such shots in 1v1 (today's Animation build), 69 were in
+  the air, 14 behind the rim, 37 had the game's agreement at the decision (not traced further).
+- On the 16 Dec build (099a203, the research room's run) these were 271 shots, and 179 of the 188 wide-open jump shots: that is the
+  "179 of 188 early" measurement. Today: 20% of wide-open shots early, 61% green, 69% made (1v1).
