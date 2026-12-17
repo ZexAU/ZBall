@@ -449,7 +449,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M55: The dunker keeps his own momentum after the dunk: no speed cut, no set hang; the rim, the post or a body stops him
-Status: In progress        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the after-dunk body, the hand on the rim, collisions, counts)        For: whichever Agent chat is free (after M54)
+Status: Ready for review        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the after-dunk body, the hand on the rim, collisions, counts)        For: whichever Agent chat is free (after M54)
 Why: CJ, 17 Dec 21:15: "very important, means that deflections exist and matter to the outcome"; 18 Dec 00:35: "momentum needs to be done
 regardless of defender. waiting for that was a mistake". Decision recorded (docs/DECISIONS.md, 17 Dec 21:15). Today (Animation): at the
 dunk the body's speed toward the rim is cut to `dunkAfterCarry` 0.35 (0 for a tall dunker) and the hand hangs on the rim for `dunkHang` 0.3 s
@@ -472,7 +472,38 @@ Reading rule: seeded; line 3's two 0 counts, no margin. Stop condition: if the r
 and let the body fly on rather than a scripted hang.
 Expected in CJ's game: at /test/, a dunker coming in fast carries on under or past the rim, grabs it if his hand is there, and lands where his
 speed takes him; he can run into the post or a player.
-Results (Agent): -
+Results (Agent):
+- Commit: main 5f93b06 (PR #422). Files: src/finishing.js (decideDunkPhys: no dunkAfterCarry cut; dunkGripTake, stepDunkGrip; the slam
+  re-aimed every step), src/player.js (one line: stepDunkGrip before the body moves), src/handling.js (with dunkPhysics the hand is on the
+  rim while it grips, not for dunkHang), src/skeleton.js (the busy arm the same), tools/dunk-check.js (the body after the release),
+  docs/dunk-design.md section 10. All inside `dunkPhysics` (off by default on main until M56): the measurements use `--set dunkPhysics=1`.
+- Pass 1: switch off (main's defaults): `node tools/regression.js` "same as baseline"; `npm run check` exit 0.
+- Pass 2: with dunkPhysics the dunk never reaches `dunkAfterCarry`: decideDunkPhys (finishing.js) no longer has the cut; the cut is only
+  in decideFinish's roll path (dunkPhysics off). `dunkHang` with the switch on: handling.js playerHandPos takes the dunkPhysics branch
+  (the grip) before the dunkHang line; skeleton.js busy uses 0 for a dunk instead of dunkHang. dunkMove's hangEnd mark still adds dunkHang
+  to the move's length (finishing.js dunkMove), and the dunkPhysics slam does not use the move's marks.
+- A change M55 forced in M54's slam (reported at once to CJ): with the body keeping its speed, the slam aimed where the rim was at the top
+  threw the ball into the back rim (2v2 seed 6: 9.1% made). The swing now turns toward the rim from where the shoulder is each step
+  (stepDunkPhysSlam); seed 6 went back to 66.7%.
+- Pass 3, `node tools/dunk-check.js --sizes 2,5 --seeds 6-10 --set dunkPhysics=1` (with M53 on), 2v2 / 5v5:
+  dunks 173 / 196; made 73.4% / 87.2%; open (a) 100% (33) / 100% (55).
+  After the release, to the landing: horizontal speed at the release median 3.5 / 3.6 m/s (max 7.0 / 6.2), at the landing median
+  1.1 / 1.1 (max 6.6 / 5.9); landed past the rim centre along the run-in, median 0.56 / 0.54 m (range -2.23 to 3.78, -1.77 to 2.67).
+  Grips: 120 / 157 (held median 317 / 325 ms). They let go when the swing stopped carrying them on (80 / 117) or when the arm would
+  stretch (40 / 40).
+  Collisions after the release: board in 13 / 12 dunks, a player in 3 / 1, post, support or wall in 6 / 4.
+  Steps with the body inside the rim, board, post, arm or base: 0 / 0. MET.
+  Horizontal speed changes over 0.05 m/s in a step that no collision, grip or body contact explains: 14 steps in 9 dunks / 13 in 13.
+  NOT 0. Most are one change of 1.7 to 2.0 m/s, 2 or 3 steps after the release, with no collision, no grip, no stick input. Not diagnosed.
+  (The release's first steps are the likely place: the step after ctl.pending ends.)
+  Release: open down speed median 3.1 / 2.1 m/s, total 3.9 / 3.9.
+- Pass 4 (restart-check --set dunkPhysics=1,liveAfterMake=1, seeds 1-3, one run, after only): the scored-on team holding the ball,
+  median 0.35 / 0.37 s (M51 with the switch off: 0.17 / 0.19 s); idle bot steps 0 / 0. Placements: 12 steps in 2v2 (largest 0.17 m) and
+  17 in 5v5, largest 13.78 m. That is a real placement in 5v5, not seen in M51's run, and not diagnosed. The dunker's distance back on
+  defence: NOT measured (restart-check has no column for it).
+- Took about 75 minutes against 60.
+- Proposed follow-ups: find the 1.7 to 2 m/s speed change just after the release; find the 13.78 m placement in 5v5 after a make
+  (dunkPhysics and liveAfterMake on); the dunker's distance back on defence in restart-check.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
