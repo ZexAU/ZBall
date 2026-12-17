@@ -134,6 +134,7 @@ const GAME = (size) => `(() => {
     fr.S0 = [r3(m.S0.x), r3(m.S0.y), r3(m.S0.z)]; fr.T = m.T ? [r3(m.T.x), r3(m.T.y), r3(m.T.z)] : null; fr.ball = [r3(m.ball.x), r3(m.ball.y), r3(m.ball.z)];
     fr.k = { reach: r3(m.k.reach), bones: r3(m.k.bones), H: m.k.H };
     fr.st = r3(simTime); if (pl.grounded) fr.gr = 1;
+    { const Gs = reachShoulders(reachBody('you'))[m.side]; fr.gs = r3(Math.hypot(Gs.x - m.S0.x, Gs.y - m.S0.y, Gs.z - m.S0.z)); fr.gsy = r3(Gs.y - m.S0.y); }   // M59: the game's shoulder against the drawing's
     if (cur.plan) { const R = cur.plan.rim; fr.br = r3(Math.hypot(m.ball.x - R[0], m.ball.z - R[2])); fr.by = r3(m.ball.y - R[1]); { const b = playerBody.translation(); fr.bodyRim = r3(Math.hypot(b.x - R[0], b.z - R[2])); } }
     cur.frames.push(fr);
   }
