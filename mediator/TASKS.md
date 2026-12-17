@@ -301,7 +301,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M48: A defender protecting the rim stays through the dunker's gather
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (what the rim score reads during a gather, the dunk check before and after)        For: whichever Agent chat is free
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (what the rim score reads during a gather, the dunk check before and after)        For: whichever Agent chat is free
 Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it". M47 (archive): defenders now reach the
 paint first in 48% of 2v2 transition plays, but the dunks no defender could reach rose (33 to 45): in 24 of 45 the protector leaves the rim
 during the handler's gather, because the score's closing-speed term falls as the handler brakes into it (`rimFirstScore`, `src/help.js`).
