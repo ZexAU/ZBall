@@ -112,14 +112,14 @@ const defArmUp = () => def.on && ((ctl.pending && ctl.pending.kind === 'shot') |
    ballistic jump. blockLaunch(s from shot start to take-off, or null) -> { vy, g (rise braking), late, rise, v0 }. */
 const blockRead = () => P.blockReadSlow - (P.blockReadSlow - P.blockReadFast) * Math.max(0, Math.min(99, P.defBlock)) / 99;
 function blockLaunch(sinceStart) {
-  const h = Math.max(0, P.defVertical), g = P.gravity, v0 = Math.sqrt(2 * g * h), plain = { vy: v0, g, late: -9, rise: v0 / g, v0 };
+  const h = Math.max(0, P.defVertical) * fatMul(CTX.dfn, 'jump'), g = P.gravity, v0 = Math.sqrt(2 * g * h), plain = { vy: v0, g, late: -9, rise: v0 / g, v0 };
   if (sinceStart === null || sinceStart === undefined || h <= 0) return plain;
   const late = sinceStart - blockRead();
   if (late <= 1.5 / P.hz || P.blockCatchUp <= 0) return { ...plain, late };   // within a physics step of the read: on time
   const rise = Math.max(v0 / g - late * P.blockCatchUp, 2 * h / Math.max(v0, P.blockTakeoffMax)), vy = 2 * h / rise;
   return vy <= v0 ? { ...plain, late } : { vy, g: vy * vy / (2 * h), late, rise, v0 };
 }
-const defTakeoff = () => Math.sqrt(2 * P.gravity * Math.max(0, P.defVertical));   // jump height -> take-off speed
+const defTakeoff = () => Math.sqrt(2 * P.gravity * Math.max(0, P.defVertical) * fatMul(CTX.dfn, 'jump'));   // jump height -> take-off speed
 
 function defClamp(got, want) { const tN = simTime * 1000; if (!defClamp.t || tN - defClamp.t > 1000) log('DEFEND', 'Body overlap push: ' + got.toFixed(1) + ' m/s kept to ' + want.toFixed(1) + ' m/s'); defClamp.t = tN; }
 function stepDefender(dt) {
@@ -181,7 +181,7 @@ function stepDefender(dt) {
     else if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
     const cap = P.ownSpeed > 0 ? ownTop(CTX.dfn) * (def.stance === 'open' ? 1 : stanceMult(a, defSlideShare(), P.defBack))   // M43 (ownSpeed): own top speed upright; crouched, a slide's or backpedal's share of it, forward included
-      : P.defSpeed * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
+      : P.defSpeed * fatMul(CTX.dfn, 'speed') * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
     def.cap = cap;                                      // for the bug log (src/buglog.js)
     let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * (moveReal() ? P.realDecel * (1 + realQ(realRateDef())) : P.defAccel) * d)) : 0;   // arriving: no faster than it can stop (Realistic: a body's braking)
     const sp0 = Math.hypot(def.vx, def.vz);
@@ -196,7 +196,8 @@ function stepDefender(dt) {
     const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
     const dvx0 = def.vx, dvz0 = def.vz, dwho = 'defender ' + ((CTX.dfn && CTX.dfn.id) || '');
     const dHeld = moveReal() && realStep(def, dwho, def.wantX, def.wantZ, dt, realRateDef(), true);   // braking steps and a plant foot (src/movereal.js)
-    if (!dHeld && el > 0) { const k = Math.min(1, P.defAccel * dt / el); def.vx += ex * k; def.vz += ez * k; }
+    if (!dHeld && el > 0) { const k = Math.min(1, P.defAccel * fatMul(CTX.dfn, 'accel') * dt / el);   // M77: a tired body speeds up less (src/fatigue.js)
+      def.vx += ex * k; def.vz += ez * k; }
     if (!dHeld) realLimit(def, dvx0, dvz0, dt, realRateDef(), dwho);
     def.vy = 0; def.riseG = 0;
   } else {

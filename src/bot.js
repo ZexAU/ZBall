@@ -31,6 +31,28 @@ function botBodyCanDunk() {
 }
 // M44 (botFinishAsk on): the game's own finish check (src/finishing.js finishFor) for a press now, with R2 held or not: what the shot
 // stick would give a person standing where the bot is. A bot taps for a layup or dunk only when this says it will get one.
+// M77 FATIGUE (src/fatigue.js): a bot reads its own bar and maximum. A sprint that would stack a deep drain (the last one was
+// recent, or the bar has not been back up since) costs maximum; a smart bot lets go of it once its bar is under
+// fatDeep + fatBotRation x its IQ share, unless the play is worth it (a loose ball, transition) or a shot or finish is under
+// way (R2 is the dunk's button). A low-IQ bot's line sits at the deep mark itself, so it spends freely. Nothing else stops a sprint.
+function botTired(bot, o, p) {
+  if (!o || !o.sprint || !fatigueOn() || !p || !p.fat || bot.shot || ctl.pending) return o;
+  const F = p.fat, iq = Math.max(0, Math.min(1, ((bot.iq && bot.iq.overall) ?? 100) / 100));
+  const stack = !F.armed || simTime - F.deepAt < P.fatWindow, line = P.fatDeep + P.fatBotRation * iq;
+  const worth = ctl.state === 'free' || (typeof transitionNow === 'function' && transitionNow());
+  const rest = stack && F.s < line && !worth;
+  if (rest !== !!bot.fatRest) { bot.fatRest = rest; log('BOT', bot.name + (rest ? ': saves its legs, no sprint (bar ' + F.s.toFixed(2) + ' under ' + line.toFixed(2) + ', a deep drain now would cost maximum ' + F.c.toFixed(2) + ')' : ': sprints again')); }
+  if (rest) bot.fatSaved = (bot.fatSaved || 0) + 1;
+  return rest ? { ...o, sprint: false } : o;
+}
+// M77: a bot on the ball with over half a bar adds this to a drive when its man is tired (his penalty share, 0 to 1), x its IQ share.
+function botTiredTarget(bot) {
+  if (!fatigueOn() || !(P.fatBotTarget > 0)) return 0;
+  const me = CTX.att, man = CTX.dfn;
+  if (!me || !man || !me.fat || !man.fat || me.fat.s < P.fatPenalty || !def.on) return 0;
+  const iq = Math.max(0, Math.min(1, ((bot.iq && bot.iq.overall) ?? 100) / 100));
+  return P.fatBotTarget * iq * fatShare(man);
+}
 function botFinishFor(sprint) {
   // M50: a copy, not a write into frameInput: the pad object can be the frozen BOT_NEUTRAL (returned while ctl.pending or a dead ball), and
   // writing into it threw (found with dunkPhysics on, 2v2 seed 5); the values finishFor reads are the same as before.
@@ -161,7 +183,7 @@ class Bot {
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
   // With fouls on, the ball handler doesn't run into the defender either (a charge): within botFoulRoom it takes the
   // part of its stick that points into the defender's body out, and slides by instead.
-  offence() { const o = this.offenceFouls(); this.meter('off', o); return o; }
+  offence() { const o = botTired(this, this.offenceFouls(), CTX.att); this.meter('off', o); return o; }
   offenceFouls() {
     const o = this.offenceMove();
     if (!foulsOn() || !(o.x || o.y)) return o;
@@ -423,7 +445,8 @@ class Bot {
       const far = Math.max(0, V.dRim - 3) * K.driveFar, tight = V.dDef < 0.9 && V.along > 0 ? K.driveTight : 0;
       // a drive under way is a commitment: it keeps going for a while even as the defender gets back in front
       const commit = this.choice && this.choice.k === 'drive' && simTime - this.since < K.driveCommitTime ? K.driveCommit : 0, planned = this.plan === 'rim' ? K.drivePlanned : 0;
-      opts.push({ k: 'drive', s: fin.ep * (K.driveBase + K.driveLane * V.lane) * w.drive - far - tight + commit + planned, f: { finish: fin.ep, lane: V.lane, far, tight, commit, plan: planned } });
+      const tired = botTiredTarget(this);   // M77: a tired man is a target (src/fatigue.js)
+      opts.push({ k: 'drive', s: fin.ep * (K.driveBase + K.driveLane * V.lane) * w.drive - far - tight + commit + planned + tired, f: { finish: fin.ep, lane: V.lane, far, tight, commit, plan: planned, ...(fatigueOn() ? { tired } : {}) } });
     }
     // attack a spot: a pull-up spot a step or two to the side the defender isn't on, or into range from deep
     {
@@ -664,7 +687,7 @@ class Bot {
     def.swipeUntil = st.on.until;   // the poke is now a swipe it has chosen to throw: it lands botStealStrike after the ball is in reach (src/defender.js)
     return { x: b.x, z: b.z };
   }
-  defence() { const o = this.defenceMove(); this.meter('def', o); return o; }
+  defence() { const o = botTired(this, this.defenceMove(), CTX.dfn); this.meter('def', o); return o; }
   defenceMove() {
     if (!def.on) return BOT_NEUTRAL;
     const t = defBody.translation(), p = playerBody.translation();

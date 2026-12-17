@@ -95,8 +95,8 @@ const GAME = size => `(() => {
     if (tag !== 'FINISH') return;
     if (/^Gather for a dunk/.test(msg)) { cur = { gather: snap('gather'), tried: {}, defLog: [], poss: (STATS.poss[STATS.poss.length - 1] || {}).how || '', possT: (STATS.poss[STATS.poss.length - 1] || {}).t, size: ${size} }; }
     else if (cur && /^Dunk \\(/.test(msg) && /take-off/.test(msg)) cur.takeoff = snap('takeoff');
-    else if (cur && /^Dunk chance/.test(msg)) { cur.roll = snap('roll'); const m = msg.match(/contest ([\\d.]+)/), q = msg.match(/= (\\d+)%/), k = msg.match(/(MAKE|MISS|STUFF\\w*|BLOCK\\w*)/); cur.contest = m ? +m[1] : 0; cur.p = q ? +q[1] / 100 : null; cur.result = k ? k[1] : msg.slice(-40); }
-    else if (cur && /^Dunk release/.test(msg)) { cur.roll = snap('roll'); cur.phys = true; const m = msg.match(/contest ([\\d.]+)/), o = msg.match(/ball ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m/); cur.contest = m ? +m[1] : 0; cur.p = null; cur.handOff = o ? [+o[1], +o[2]] : null; }   // M50: no roll
+    else if (cur && /^Dunk chance/.test(msg)) { cur.roll = snap('roll'); cur.fat = fatNow(CTX.att); const m = msg.match(/contest ([\\d.]+)/), q = msg.match(/= (\\d+)%/), k = msg.match(/(MAKE|MISS|STUFF\\w*|BLOCK\\w*)/); cur.contest = m ? +m[1] : 0; cur.p = q ? +q[1] / 100 : null; cur.result = k ? k[1] : msg.slice(-40); }
+    else if (cur && /^Dunk release/.test(msg)) { cur.roll = snap('roll'); cur.fat = fatNow(CTX.att); cur.phys = true; const m = msg.match(/contest ([\\d.]+)/), o = msg.match(/ball ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m/); cur.contest = m ? +m[1] : 0; cur.p = null; cur.handOff = o ? [+o[1], +o[2]] : null; }   // M50: no roll
     else if (cur && /^Dunk let go/.test(msg)) { const o = msg.match(/go ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m against the rim, at ([\\d.]+) m\\/s \\(([-\\d.]+)/); cur.letGo = o ? o.slice(1, 5).map(Number) : null; const hv = msg.match(/hand ([\\d.]+) m\\/s over/), why = msg.match(/\\(([a-z ]+)\\)$/); cur.handV = hv ? +hv[1] : null; cur.letWhy = why ? why[1] : null; postStart(); }
     else if (cur && /^Grips the rim/.test(msg)) cur.gripAt = r3(simTime);   // logged just before the release line (launchDunkPhys)
     else if (cur && cur.post && /^Lets go of the rim/.test(msg)) { const m = msg.match(/after (\\d+) ms \\(([^)]*)\\)/); if (cur.post.grip) { cur.post.grip.ms = m ? +m[1] : null; cur.post.grip.why = m ? m[2] : ''; } }
@@ -139,8 +139,15 @@ const GAME = size => `(() => {
       if (tr.tBall === null && !prot) prot = { t: simTime, team: tr.team, att: CTX.att ? CTX.att.id : '', nShots: STATS.shots.length, nPoss: STATS.poss.length, v0: Math.hypot(pl.vx, pl.vz), v1: null, first: null }; }
     if (tr.tBall === null && inPaint(b.x, b.z, H)) { tr.tBall = dt; trans.push(tr); tr = null; }
   };
+  // M77: sprints, counted the same way with fatigue on or off: a player's speed going over their own jog speed + 0.15 m/s (src/fatigue.js's
+  // sprint), sampled every step this loop takes (3 or 1 physics steps), one sprint per rising edge, every seat on the floor
+  const sprintOn = {}; let sprints = 0;
+  const sprintSample = () => { if (typeof fatMotion !== 'function') return; for (const p of players) { if (!playerOn(p)) { sprintOn[p.id] = false; continue; }
+    const m = fatMotion(p); if (!m) continue; const on = Math.hypot(m.vx, m.vz) > fatJogOf(p) + 0.15; if (on && !sprintOn[p.id]) sprints++; sprintOn[p.id] = on; } };
+  const fatNow = p => (typeof fatigueOn === 'function' && fatigueOn() && p && p.fat) ? [r3(p.fat.s), r3(p.fat.c)] : null;
   while (rules.phase !== 'over' && simTime < 2400) {
     if (cur && cur.post && !cur.post.done) { D.play(1, pad); postStep(); } else { D.play(3, pad); netSample(); sampleTrans(); protStep(); }
+    sprintSample();
     if (cur) {
       // did a defender jump or reach while the dunk was on (gather to the roll, and the slam; M50: not after it, while the rim decides)
       if (!(cur.roll && (cur.slam || simTime - cur.roll.t > 0.4))) {
@@ -159,7 +166,9 @@ const GAME = size => `(() => {
   if (tr) trans.push(tr);
   if (prot) prots.push(prot);
   const byKind = {}; for (const c of STATS.shots) { const k = byKind[c.kind] = byKind[c.kind] || [0, 0]; k[0]++; if (c.made) k[1]++; }
-  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans, prots, netTakes, byKind });
+  // M77: every seat at the final horn: its bot's IQ, bar and maximum
+  const fatEnd = players.filter(p => playerOn(p)).map(p => ({ id: p.id, iq: p.bot && p.bot.iq ? p.bot.iq.overall : null, fat: fatNow(p) }));
+  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans, prots, netTakes, byKind, sprints, poss: STATS.poss.length, mins: r3(simTime / 60), clockMin: P.gameMinutes, fatEnd });
 })()`;
 
 const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.reach), tried = Object.keys(d.tried).length > 0;
@@ -254,6 +263,16 @@ const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.
       if (PR.length) { const by = {}; for (const q of PR) by[q.first || 'nothing yet'] = (by[q.first || 'nothing yet'] || 0) + 1;
         const slowed = PR.filter(q => q.v1 !== null && q.v1 >= 0 && q.v0 > 1 && q.v1 < 0.6 * q.v0).length;
         L.push('Rim protected first (a defender in the paint before the ball): ' + PR.length + '. The ball handler\'s first action: ' + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + n + ' (' + (100 * n / PR.length).toFixed(1) + '%)').join(', ') + '; slowed to under 60% within 1 s: ' + slowed + ' (' + (100 * slowed / PR.length).toFixed(1) + '%).'); } }
+    // M77 fatigue (src/fatigue.js): the counts M77's pass line 3 asks for, the same way with fatigueOn on or off
+    { const GS = games.filter(g => g.size === size), n = GS.length || 1, att = GS.reduce((t, g) => t + Object.values(g.byKind || {}).reduce((a, v) => a + v[0], 0), 0),
+        dk = GS.reduce((t, g) => t + ((g.byKind || {}).dunk || [0])[0], 0), sp = GS.reduce((t, g) => t + (g.sprints || 0), 0), po = GS.reduce((t, g) => t + (g.poss || 0), 0),
+        pts = GS.reduce((t, g) => t + g.score[0] + g.score[1], 0), cm = GS.reduce((t, g) => t + (g.clockMin || 10), 0);
+      const med = a => { if (!a.length) return '-'; const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1].toFixed(2); };
+      const FD = D.filter(d => d.fat), byIq = {};
+      for (const g of GS) for (const e of g.fatEnd || []) if (e.fat) { const k = e.iq == null ? 'seat with no Bot (5v5 extra seats)' : 'IQ ' + (Math.floor(e.iq / 10) * 10) + 's'; (byIq[k] = byIq[k] || []).push(e.fat[1]); }
+      L.push('', 'Fatigue (M77): dunks a game ' + (D.length / n).toFixed(1) + '; dunk share of attempts ' + (100 * dk / (att || 1)).toFixed(1) + '% (' + dk + ' of ' + att + ' field-goal attempts); sprints a possession ' + (sp / (po || 1)).toFixed(2) + ' (' + sp + ' sprints, ' + po + ' possessions, every seat); points a clock minute ' + (pts / cm).toFixed(2) + ' (' + pts + ' points, ' + cm + ' clock minutes)' +
+        (FD.length ? '; at each dunk (median of ' + FD.length + '): bar ' + med(FD.map(d => d.fat[0])) + ', maximum ' + med(FD.map(d => d.fat[1])) : '; bar and maximum: fatigue off') +
+        (Object.keys(byIq).length ? '; maximum at the final horn by bot IQ (median, seats): ' + Object.entries(byIq).sort().map(([k, v]) => k + ' ' + med(v) + ' (' + v.length + ', lowest ' + Math.min(...v).toFixed(2) + ')').join(', ') : '') + '.'); }
   }
   const text = L.join('\n');
   console.log(text);

@@ -249,7 +249,7 @@ function shotAnim() {
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, uc: 1, rel: simTime - lr.t, jump: !pl.grounded };
   return null;
 }
-function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) : 0.24; }
+function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) + fatRelease(CTX.att) : 0.24; }   // M77: a tired jump shot is slower to release (src/fatigue.js)
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 // Where a shot aims: the rim centre (a hair long), spread by shot quality. Later, quality will come from
 // the shooter's form, timing and defence; the physics after release stays real.
@@ -263,6 +263,7 @@ function modelShotAim(from) {
   const H = goalFor(from.x), feet = shotFeet(), rr = shotRangeRating(pl, feet, H);
   const meter = ns && ns.meter ? ns.meter : { result: 'green', bad: 0 };       // no meter (admin F key) = on time
   const ch = makeChance({ dist: rr.d, three: rr.three, ratings: shooterRatings(pl), meter, contest: shotContest, drift: ns ? ns.drift : 0 }, P);
+  { const fm = fatMul(CTX.att, 'shot'); if (fm < 1) { const p0 = ch.p; ch.p = p0 * fm; ch.parts.push({ why: 'tired (bar ' + CTX.att.fat.s.toFixed(2) + ', make x' + fm.toFixed(2) + ')', logit: Math.log(ch.p / (1 - ch.p)) - Math.log(p0 / (1 - p0)) }); } }   // M77 (src/fatigue.js)
   const roll = Math.random(), made = roll < ch.p;
   const f = spotFrame(from, H), pa = planAim(SHOT_MAP, { d: f.d, ang: f.ang, h: from.y }, made, meter, P.shotAimDepth, Math.random);
   showShotCall(ch, meter, shotContest);

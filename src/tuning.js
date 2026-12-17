@@ -411,6 +411,32 @@ const DEFAULTS = {
   defSag: 0.8,          // m of extra cushion for each 4 m/s the handler drives at the basket (so a sprint drive doesn't go straight by)
   ownSpeed: 1,          // M43: 1 = every body at its own build's speed (upright: its sprint; in the stance: the slide and backpedal shares of it; with the ball: ownDribbleShare) and defender bots may run back; 0 = the fixed caps below (defSpeed, help 0.92 of it)
   ownDribbleShare: 0.88,// M43: top speed with the ball as a share of without (Conte et al. 2020, 20-m linear sprint vs dominant-hand dribble: 3.99 / 4.54 s; data/reference/movement-speeds.json)
+  // M77 FATIGUE (src/fatigue.js; docs/research/fatigue.md (c), data/reference/fatigue.json): a fast bar and a maximum that falls when deep drains stack
+  fatigueOn: 1,         // M77: 1 = every player has a stamina bar and a maximum (people and bots, the same rules); 0 = no fatigue, as before
+  fatRate: 1,           // M77: all drains x this (2K's Fatigue Rate slider)
+  fatSprint: 0.085,     // M77: bar a second sprinting (faster than your own jog); real 0.053 (mendez2012 + bogdanis1995), so 1.6x real (proposal)
+  fatJog: 0.008,        // M77: bar a second jogging (proposal, ferioli2020)
+  fatLaunch: 0.03,      // M77: bar for each launch from under 2 m/s into a sprint (proposal: 2K's anti-spam purpose, no boosts)
+  fatMove: 0.02,        // M77: bar for each dribble move (proposal, dbltap-2k23)
+  fatJump: 0.03,        // M77: bar for each jump (proposal)
+  fatContact: 0.01,     // M77: bar a second in body contact (proposal)
+  fatHalf: 57,          // M77: s, half-time of the bar's recovery toward the maximum, standing, walking or at a dead ball (bogdanis1995, PCr 56.6 s)
+  fatJogSlow: 2,        // M77: x the half-time while jogging in live play (proposal)
+  fatDeep: 0.25,        // M77: a deep drain is the bar falling under this
+  fatRecover: 0.8,      // M77: share of the maximum the bar must climb back above before a deep drain is free again
+  fatWindow: 40,        // M77: s: a deep drain within this of the last one stacks
+  fatStep: 0.1,         // M77: maximum lost per stacked deep drain (real: 0.13 per full bar spent, mendez2012; the trigger here is CJ's, not real)
+  fatMaxFloor: 0.3,     // M77: the maximum never falls under this (proposal)
+  fatMaxBack: 0.05,     // M77: maximum regained a minute walking, standing or at a dead ball (proposal; real: half-time 10 min on the bench)
+  fatPenalty: 0.5,      // M77: penalties start under this bar (read against full, not the maximum; 2K's shooting penalty, 2klab-amped)
+  fatSpeedLoss: 0.25,   // M77: top speed lost at an empty bar (real about 0.10, rstmeta2023; proposal for CJ's "nearly useless")
+  fatAccelLoss: 0.3,    // M77: acceleration lost at an empty bar (real 0.24, mendez2012)
+  fatJumpLoss: 0.06,    // M77: jump height lost at an empty bar (real, philipp2023)
+  fatShotLoss: 0.17,    // M77: share of the jump-shot make chance lost at an empty bar (real, bourdas2024)
+  fatRelease: 0.1,      // M77: s a jump shot's release is slower at an empty bar (real, bourdas2024)
+  fatBotRation: 0.35,   // M77: a Hall of Fame bot drops a sprint that would stack a deep drain under fatDeep + this x its IQ share (unless the play is worth it)
+  fatBotTarget: 0.25,   // M77: a bot with the ball and over half a bar adds this x its IQ share x its man's penalty share to a drive (a tired man is a target)
+  fatBar: 1,            // M77: 1 = draw the bar under each player
   botRunBack: 1,
   botRimFirst: 1,       // M47: 1 = in transition a defender bot may choose to protect the rim (scored beside stopping the ball and guarding its man); 0 = never (needs ownSpeed)
   botRimW: 6,           // M47: weight of protecting the rim with the ball at the rim, at full speed, nobody between, an even body

@@ -22,6 +22,7 @@ function stepPhysics(dt) {
   ballFloorEffects(dt);
   stepFouls();
   stepRules(dt);
+  stepFatigue(dt);               // M77: every player's stamina bar and maximum (src/fatigue.js); nothing with fatigueOn 0
   bugTick();                     // the bug log's row for this step (src/buglog.js); reads the game, never changes it
 }
 
@@ -93,6 +94,7 @@ function renderState(a, animDt) {
   drawDefender(a);
   drawHelp(a);
   fiveDraw(a);                   // 5v5's six extra seats (src/five.js)
+  fatDraw();                     // M77: the stamina bars (src/fatigue.js)
   updateAnim(animDt);                                       // locomotion poses for the skeleton (visual only, src/anim.js)
   return { bp, pp };
 }

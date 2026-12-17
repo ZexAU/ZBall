@@ -26,7 +26,7 @@ function helpSpot(p, man) {
 // A player's own top speed upright: their build's sprint (the speed rating, src/ratings.js, capped by height: limits.js). The bound
 // ball handler's build lives in P, everyone else's in their kit. Off (P.ownSpeed 0): the old fixed caps everywhere.
 function ownSpeedOn() { return P.ownSpeed > 0; }
-function ownTop(p) { if (!p) return P.sprintSpeed; if (p === CTX.att) return P.sprintSpeed; return (p.kit && p.kit.off && p.kit.off.sprintSpeed) || P.sprintSpeed; }
+function ownTop(p) { if (!p) return P.sprintSpeed; if (p === CTX.att) return P.sprintSpeed * fatMul(p, 'speed'); return ((p.kit && p.kit.off && p.kit.off.sprintSpeed) || P.sprintSpeed) * fatMul(p, 'speed'); }   // M77: a tired body's top speed (src/fatigue.js)
 function defTop() { return ownSpeedOn() ? ownTop(CTX.dfn) : P.defSpeed; }   // the on-ball defender's top speed upright
 function ownJog(p) { if (!p || p === CTX.att) return P.jogSpeed; return (p.kit && p.kit.off && p.kit.off.jogSpeed) || P.jogSpeed; }
 // In the stance (crouched) a body moves at a slide's or a backpedal's share of its top speed whichever way it goes, toward its facing
@@ -120,7 +120,7 @@ function ownBodyStep(p, g, dt, run) {
   let tx = 0, tz = 0;
   if (d > 0.15) { const sp = Math.min(cap, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
   const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
-  if (el > 0) { const q = Math.min(1, P.defAccel * dt / el); h.vx += ex * q; h.vz += ez * q; }
+  if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt / el); h.vx += ex * q; h.vz += ez * q; }
   const vs = Math.hypot(h.vx, h.vz);
   if (h.mode === 'run' && vs > 0.5) { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
   else h.yaw = ballYaw;
@@ -133,7 +133,7 @@ function ownBodyStep(p, g, dt, run) {
 // leave the floor, then jump straight up with its own vertical (the same geometry as tools/dunk-check.js: arm = standing reach - 0.82 h,
 // hand up to 0.82 h + its feet's height + sqrt(arm^2 - dh^2) at horizontal distance dh). If it can, it steps in and jumps so its top meets the
 // earliest such point (never before it has seen the take-off); if it cannot, it stays down. Its own build's vertical and top speed.
-function ownVert(p) { const d = p.kit && p.kit.def; return (d && d.defVertical) || P.defVertical; }
+function ownVert(p) { const d = p.kit && p.kit.def; return ((d && d.defVertical) || P.defVertical) * fatMul(p, 'jump'); }
 function ownTakeoff(p) { return Math.sqrt(2 * P.gravity * Math.max(0, ownVert(p))); }
 function rimJumpPlan(p) {
   const h = p.h, pd = ctl.pending, f = pd.plan, tl = typeof finishTimeline === 'function' ? finishTimeline(pd) : null;
@@ -216,7 +216,7 @@ function stepHelp(dt) {
       tx = s.x / s.m * sp; tz = s.z / s.m * sp;
     }
     const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
-    if (el > 0) { const q = Math.min(1, P.defAccel * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; }
+    if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; }
     const vs = Math.hypot(h.vx, h.vz);
     if (l2 || vs < 0.5) h.yaw = hipTurn(h.yaw, ballYaw, vs, dt);
     else { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }

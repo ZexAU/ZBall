@@ -10,7 +10,7 @@
    misses look like it; dunkLayupBand (0 = off) turns a dunk short by less than that into a layup.
    Outcome first, physics after, as for shots: the make is rolled at release and the release is built to deliver it.
    ============================================================ */
-const finishJumpH = () => P.jumpSpeed * P.jumpSpeed / (2 * P.gravity);   // your regular jump height (m)
+const finishJumpH = () => P.jumpSpeed * P.jumpSpeed / (2 * P.gravity) * fatMul(CTX.att, 'jump');   // your regular jump height (m)
 const finishReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan;       // standing reach, the same fit as everywhere
 // HONEST REACH AT THE RIM. Your hand has to be over the middle of the rim, not straight above your head. From the top
 // of the jump (feet at feetTop, body dTop from the rim centre, horizontally) the nearer shoulder is the arm envelope's

@@ -136,7 +136,7 @@ function icChase(st, me, foes, mates, skill, read = 0.12, now = simTime) {
 function icBodies(role) {
   const g = P.gravity, hop = P.jumpSpeed * P.jumpSpeed / (2 * g), standing = 0.5 * P.plHeight + 0.79 * P.plWingspan;
   const p = playerBody.translation(), t = defBody.translation();
-  const you = icActor(p.x, p.z, pl.vx, pl.vz, P.sprintSpeed, P.accel, standing + hop * 0.8, 0.65, 0.1);
+  const you = icActor(p.x, p.z, pl.vx, pl.vz, P.sprintSpeed * fatMul(CTX.att, 'speed'), P.accel, standing + hop * 0.8, 0.65, 0.1);
   const dfn = icActor(t.x, t.z, def.vx, def.vz, defTop(), P.defAccel, defReach() + P.defVertical * 0.8, P.defSecureReach, 0.1);
   const two = typeof twoOn === 'function' && twoOn();
   // M56 (inside liveAfterMake): the help defender and the teammate do not chase a loose ball (above): counted as bodies that stand where

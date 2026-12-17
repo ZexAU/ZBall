@@ -88,8 +88,14 @@ const GAME = size => `(() => {
         phase: rules.phase, afterMake: !!rules.afterMake, ctl: ctl.state, onBall: roles.pl }); }
     prevPos = now;
   };
+  // M77: the shooter's fatigue bar and maximum at each shot and finish (dunks included), read the step the shot leaves the hand
+  // (STATS.cur, src/stats.js statsShotStart); free throws left out; empty with fatigueOn off
+  const fatShots = []; let fatCur = null;
+  const fatStep = () => { const c = STATS.cur; if (!c || c === fatCur) return; fatCur = c;
+    if (c.ft || typeof fatigueOn !== 'function' || !fatigueOn()) return; const p = players.find(q => q.id === c.player);
+    if (p && p.fat) fatShots.push({ t: +simTime.toFixed(2), id: p.id, kind: c.kind, bar: +p.fat.s.toFixed(3), max: +p.fat.c.toFixed(3) }); };
   while (rules.phase !== 'over' && simTime < CAP) {
-    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); }
+    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
     if (!stuck || e !== lastEv) {
       if (cur && cur.len > MIN) stalls.push(cur);
@@ -201,7 +207,7 @@ const GAME = size => `(() => {
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit });
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots });
 })()`;
 
 (async () => {

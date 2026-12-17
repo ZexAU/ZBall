@@ -400,6 +400,33 @@ add(fDef, 'defPokeTime', 0, 1, 0.01, 'Poke time (s)', 'How long the dribble must
 add(fDef, 'defPokeForce', 0, 10, 0.1, 'Poke strength (m/s)', 'How fast the poke sends the ball away.');
 add(fDef, 'defPokeCooldown', 0, 5, 0.05, 'Poke cooldown (s)', 'Time between pokes.');
 add(fS, 'shotStick', 0.3, 0.95, 0.01, 'Stick tilt to shoot', 'How far you push the right stick to load a shot. Let go to release.');
+{ const fFa = gui.addFolder('Fatigue (M77)').close();   // src/fatigue.js; real values in data/reference/fatigue.json, docs/research/fatigue.md (c)
+  add(fFa, 'fatigueOn', 0, 1, 1, 'Fatigue on (0/1)', 'M77: every player has a stamina bar (fast to drain, fast to refill) and a maximum that falls when deep drains are stacked back to back. People and bots, the same rules. 0 = no fatigue.');
+  add(fFa, 'fatBar', 0, 1, 1, 'Show the bar (0/1)', 'The bar under each player; the lost part of the maximum is darkened at its end.');
+  add(fFa, 'fatRate', 0, 3, 0.05, 'Fatigue rate', 'All drains x this (2K\'s Fatigue Rate slider).');
+  add(fFa, 'fatSprint', 0, 0.3, 0.005, 'Sprint drain (bar/s)', 'Sprinting (faster than your own jog). Real 0.053 a second (mendez2012, bogdanis1995); default 1.6x real.');
+  add(fFa, 'fatJog', 0, 0.05, 0.001, 'Jog drain (bar/s)', 'Jogging. Proposal: real players spend about 10% of live time at moderate intensity (ferioli2020).');
+  add(fFa, 'fatLaunch', 0, 0.2, 0.005, 'Launch cost (bar)', 'Each start from under 2 m/s into a sprint. Proposal (2K\'s anti-spam purpose, no boosts); no real value.');
+  add(fFa, 'fatMove', 0, 0.2, 0.005, 'Dribble move cost (bar)', 'Each dribble move. Proposal (2K drains chained moves); no real value.');
+  add(fFa, 'fatJump', 0, 0.2, 0.005, 'Jump cost (bar)', 'Each jump. Proposal; no real value.');
+  add(fFa, 'fatContact', 0, 0.1, 0.005, 'Contact drain (bar/s)', 'In body contact. Proposal; no real value.');
+  add(fFa, 'fatHalf', 5, 180, 1, 'Recovery half-time (s)', 'Not sprinting, the bar moves toward the maximum with this half-time (standing, walking, dead ball). Real 57 s (bogdanis1995, PCr 56.6 s).');
+  add(fFa, 'fatJogSlow', 1, 4, 0.1, 'Jogging recovery x', 'Jogging in live play the half-time is this many times longer. Proposal (real active recovery is slower, no number).');
+  add(fFa, 'fatDeep', 0, 0.6, 0.01, 'Deep drain under', 'A deep drain is the bar falling under this. One costs nothing; stacked ones lower the maximum.');
+  add(fFa, 'fatRecover', 0.3, 1, 0.01, 'Clear mark (x maximum)', 'A deep drain stacks until the bar has been back above this share of the maximum.');
+  add(fFa, 'fatWindow', 0, 180, 1, 'Stack window (s)', 'A deep drain within this many seconds of the last one stacks too.');
+  add(fFa, 'fatStep', 0, 0.4, 0.01, 'Maximum lost per stack', 'Each stacked deep drain takes this off the maximum. Real: 0.13 for each full bar spent (mendez2012).');
+  add(fFa, 'fatMaxFloor', 0, 1, 0.01, 'Lowest maximum', 'The maximum never falls under this. Proposal.');
+  add(fFa, 'fatMaxBack', 0, 0.5, 0.01, 'Maximum back a minute', 'Regained a minute walking, standing or at a dead ball. Proposal (real: half-time about 10 min on the bench).');
+  add(fFa, 'fatPenalty', 0.05, 1, 0.01, 'Penalties under', 'Penalties start under this bar, read against full (not the maximum). 2K\'s shooting penalty starts at half (2klab-amped).');
+  add(fFa, 'fatSpeedLoss', 0, 0.6, 0.01, 'Top speed lost at empty', 'Real about 0.10 (rstmeta2023, marcelino2016); default 0.25 for "nearly useless" (proposal).');
+  add(fFa, 'fatAccelLoss', 0, 0.6, 0.01, 'Acceleration lost at empty', 'Real 0.24 (mendez2012, peak power); default 0.30.');
+  add(fFa, 'fatJumpLoss', 0, 0.4, 0.01, 'Jump height lost at empty', 'Real 0.06 (philipp2023, CMJ at 2 min).');
+  add(fFa, 'fatShotLoss', 0, 0.5, 0.01, 'Jump-shot make lost at empty', 'Share of the make chance. Real 0.17 (bourdas2024, 47.4% to 39.3%).');
+  add(fFa, 'fatRelease', 0, 0.3, 0.01, 'Jump-shot release slower (s)', 'At empty. Real 0.1 s (bourdas2024).');
+  add(fFa, 'fatBotRation', 0, 0.75, 0.01, 'Bots: ration line', 'A bot lets go of a sprint that would stack a deep drain once its bar is under Deep + this x its IQ share, unless the play is worth it (a loose ball, transition). Proposal.');
+  add(fFa, 'fatBotTarget', 0, 1, 0.01, 'Bots: attack a tired man', 'A bot with the ball and over half a bar adds this x its IQ share x its defender\'s penalty share to a drive. Proposal.');
+}
 const fRu = gui.addFolder('Rules').close();
 fRu.add(P, 'rulesMode', { 'Free play (no rules)': 'off', 'Half court (check ball at the top)': 'half', 'Full court (inbounds)': 'full' }).name('Rules').onFinishChange(v => { log('TUNE', 'Rules: ' + v); save(); rulesStart(); }).domElement.title = 'Free play has no rules. Half court and full court start a new game: possessions, out of bounds, shot clock and game clock.';
 fRu.add(P, 'mateOn').name('Teammate on').onChange(v => mateSetOn(v)).onFinishChange(() => save()).domElement.title = 'Off: the teammate leaves the floor and it is 1v1.';

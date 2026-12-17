@@ -417,6 +417,7 @@ function netHostTick(dt) {
   const objs = NET_OBJS(); for (const k in objs) s.o[k] = netPrims(objs[k]);
   s.c = [CTX.att.id, CTX.dfn.id, CTX.off.id, CTX.help ? CTX.help.id : ''];   // who plays which role (2v2 binds by it)
   if (CTX.help) s.hl = netPrims(CTX.help.h);
+  if (fatigueOn()) s.ft = players.map(q => q.fat ? [Math.round(q.fat.s * 1000) / 1000, Math.round(q.fat.c * 1000) / 1000] : null);   // M77: each bar and maximum, for the guest's bars
   // the settings and every player's build (kit), when they change and with every new matchup: the guest binds the
   // matchup from this snapshot, and has to draw each body at the host's size from the first frame of it
   const cs = s.c.join();
@@ -477,6 +478,7 @@ function netApply(s) {
   // The host's builds and settings go in after the matchup is bound: binding keeps what P said for the pair bound
   // before and loads this copy's own kits, which are not the host's. Each body is then the host's size at once
   // (a guest used to draw a player at its own default size, feet off the floor, until the next settings message).
+  if (s.ft) s.ft.forEach((f, i) => { const q = players[i]; if (q && f) { const F = fatOf(q); F.s = f[0]; F.c = f[1]; } });   // M77: the host's bars (src/fatigue.js)
   if (s.K) s.K.forEach((k, i) => { const p = players[i]; if (p && k) { p.kit.off = { ...k[0] }; p.kit.def = { ...k[1] }; } });
   if (s.P) { Object.assign(P, s.P); applyPlayerSize(); }
   const mx = mate.x, mz = mate.z, myaw = mate.yaw, dt0 = defBody.translation(), dyaw = def.yaw;

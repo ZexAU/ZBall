@@ -14,6 +14,9 @@ const fs = require('fs'), path = require('path');
 const { open, launch, ROOT } = require('./page');
 const BASE = path.join(__dirname, 'baseline.txt');
 const UPDATE = process.argv.includes('--update');
+// --set key=value[,key=value]: tuning values for the headless sim run (M77: a switch's off path, e.g. --node --set fatigueOn=0); never with --update
+const SETS = (() => { const i = process.argv.indexOf('--set'), o = {}; if (i < 0) return null; for (const kv of (process.argv[i + 1] || '').split(',').filter(Boolean)) { const [k, v] = kv.split('='); o[k] = isNaN(+v) ? v : +v; } return o; })();
+if (SETS && UPDATE) { console.log('--set is for checks only: the baseline is written from the defaults.'); process.exit(1); }
 
 const SCRIPT = async () => {
   const D = window.__demo, out = [];
@@ -404,7 +407,7 @@ const norm = t => t.split('\n').map(l => l.replace(/^\s*[\d.]+s /, '')).filter(l
 // It must give exactly the same lines as the browser, which is what shows the headless sim is the game.
 async function runNode() {
   const { createContext } = require('../sim/context');
-  const g = await createContext({ seed: 12345 });
+  const g = await createContext({ seed: 12345, settings: SETS });
   return norm(await g.run('(' + SCRIPT.toString() + ')()'));
 }
 async function runBrowser() {

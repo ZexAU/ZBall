@@ -104,6 +104,7 @@ const scoreText = () => TEAM_NAME.home + ' ' + rules.box.home.pts + ', ' + TEAM_
 
 // Start a new game in the current mode (or switch the rules off for free play).
 function rulesStart() {
+  if (typeof fatReset === 'function') fatReset('a new game');   // M77: every bar and maximum full (src/fatigue.js)
   rules.mode = RULE_MODES[P.rulesMode] ? P.rulesMode : 'off';
   rules.on = rules.mode !== 'off';
   if (roles.pl !== 'home') rolesSwap('home');

@@ -64,7 +64,8 @@ function stepPlayer(dt) {
   const rx = -fz, rz = fx;                              // right
   stepStance(dt);                                       // square, jog, sprint (R2) or protect (L2): sets speed, rates, turning and facing
   const S = curStance(), sp0 = Math.hypot(pl.vx, pl.vz);
-  let top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) : 1);   // M43: the sourced dribble cost (data/reference/movement-speeds.json)
+  let top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) : 1);
+  if (stance.mode === 'sprint') top *= fatMul(CTX.att, 'speed');   // M77: a tired body's top speed (src/fatigue.js; 1 with fatigue off or over half a bar)   // M43: the sourced dribble cost (data/reference/movement-speeds.json)
   // shooting: feet plant. No steering while the shot is loading (on the ground you stop, in the air you keep your drift)
   const shooting = (ctl.pending && ctl.pending.kind === 'shot') || pl.facingLock;   // facing lock lasts until you land
   let wx = rx * frameInput.x + fx * frameInput.y, wz = rz * frameInput.x + fz * frameInput.y;
@@ -94,7 +95,7 @@ function stepPlayer(dt) {
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
   const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
   const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;
-  let rate = S.rate(braking, sp0);
+  let rate = S.rate(braking, sp0) * (braking ? 1 : fatMul(CTX.att, 'accel'));   // M77: speeding up, not braking
   // REALISTIC MOVEMENT (src/movereal.js): braking steps and a plant foot hold the body; otherwise the speed change below is
   // kept within what a body can brake and curve. Not while shooting, gathering, pivoting, protecting or in the air.
   const vx0 = pl.vx, vz0 = pl.vz, who = (CTX.att && CTX.att.id) || 'you';
@@ -107,7 +108,7 @@ function stepPlayer(dt) {
     // faster than a jog: speeding up along your line builds at sprintAccel, while slowing down and cutting sideways
     // both use the reduced sprint braking, so a cut from a sprint is a smooth wide arc at any angle
     const ux = pl.vx / sp0, uz = pl.vz / sp0, par = dx * ux + dz * uz, qx = dx - par * ux, qz = dz - par * uz, ql = Math.hypot(qx, qz);
-    const pr = (par > 0 ? P.sprintAccel : P.decel * P.sprintDecel) * dt, cr = P.decel * P.sprintDecel * dt;
+    const pr = (par > 0 ? P.sprintAccel * fatMul(CTX.att, 'accel') : P.decel * P.sprintDecel) * dt, cr = P.decel * P.sprintDecel * dt;
     const dp = Math.max(-pr, Math.min(pr, par)), kq = ql > cr ? cr / ql : 1;
     pl.vx += ux * dp + qx * kq; pl.vz += uz * dp + qz * kq;
   } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
@@ -128,7 +129,7 @@ function stepPlayer(dt) {
   pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
   pl.jumpBuf = Math.max(0, pl.jumpBuf - dt);
   if (pl.jumpBuf > 0 && (shotBlocksJump() || pl.recoverT > 0)) pl.jumpBuf = 0;   // and no jumping out of a jump shot's landing   // a free throw (or any shot type that stays down): Cross does nothing
-  if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed; pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
+  if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed * fatJumpV(CTX.att); pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
     { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
     pl.reboundJump = false;
     if (ctl.state === 'free' && !(ctl.incoming && ctl.incoming.oop)) {   // a jump for a loose ball or a rebound takes off toward it (src/reach.js)

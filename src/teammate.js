@@ -91,7 +91,7 @@ function stepMate(dt) {
     }
     if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   }
-  { const oi = offPadIn(); hopStep(mate, !!(oi && oi.jump) && !mate.receiving, P.jumpSpeed, dt, CTX.off.name); }   // Cross: a jump (a person off the ball had none). Outside the branches above, so gravity runs during a catch plan and under a bot too
+  { const oi = offPadIn(); hopStep(mate, !!(oi && oi.jump) && !mate.receiving, P.jumpSpeed * fatJumpV(CTX.off), dt, CTX.off.name); }   // Cross: a jump (a person off the ball had none). Outside the branches above, so gravity runs during a catch plan and under a bot too
   mateMove(dt);
 
   if (hasBall) {

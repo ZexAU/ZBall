@@ -66,6 +66,7 @@ const same = (a, b) => JSON.stringify(a.shots) === JSON.stringify(b.shots) && a.
       const D = window.__demo, out = {};
       D.defSetOn(true, true); D.recallBall(); D.sim(240, 0, 0);
       const run = (protect, dir, n, sprint) => {
+        if (typeof fatReset === 'function') fatReset();   // M77: each measured run on fresh legs (the runs before would tire the defender)
         const t0 = defBody.translation(), p0 = playerBody.translation(), rx = t0.x - p0.x, rz = t0.z - p0.z;
         const s = dir === 'side' ? botStick(rz, -rx) : dir === 'in' ? botStick(-rx, -rz) : botStick(rx, rz), tr = [];
         def.input = { x: s.x, y: s.y, protect, sprint: !!sprint, jump: false, rs: { x: 0, y: 0, m: 0 } };

@@ -26,6 +26,7 @@ const RUN = `(function (body, withDef) {
   const cases = [['run', 1.2], ['run', 2.2], ['run', 3.2], ['stand', 1.2], ['far', 6.5]];
   for (const [mode, at] of cases) {
     const start = mode === 'stand' ? at : 12;
+    if (typeof fatReset === 'function') fatReset();   // M77: every press on fresh legs, so the run before cannot tire this one
     defSetOn(false, true);
     playerBody.setTranslation({ x: Hf.x - Hf.s * start, y: PLFEET, z: Hf.z + 0.2 }, true); pl.vx = pl.vz = pl.vy = 0;
     setState('free', 'reset'); placeBall(1.0, 1.0); const p0 = playerBody.translation(); ballBody.setTranslation({ x: p0.x, y: 1.0, z: p0.z }, true);

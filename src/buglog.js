@@ -46,6 +46,8 @@ const BUG_P = [
   ['fRx', 'm, world x of the right ankle', 1e-3], ['fRy', 'm above the floor', 1e-3], ['fRz', 'm, world z', 1e-3], ['fRc', '1 planted', 1], ['fRs', 'm slid since planted', 1e-3],
   // Realistic movement (src/movereal.js): still | run | brake (braking steps before a plant) | plant (foot down) | air | other (shooting, pivot, gather, protect); arcade leaves it empty
   ['mv', 'movement phase', 'w'], ['plantT', 's left on the plant foot', 1e-3],
+  // Fatigue (src/fatigue.js, M77): the fast bar and its maximum; empty with fatigueOn off
+  ['fatS', 'fatigue bar, 0 to the maximum', 1e-3], ['fatC', 'fatigue maximum, falls when deep drains stack', 1e-3],
 ];
 const BUG_BTN = ['jump', 'shoot', 'pass', 'lob', 'bounce', 'dribble', 'reset'];
 const BUG_COLS = BUG_G.map(c => c[0]).concat(...BUG_IDS.map(id => BUG_P.map(c => id + '.' + c[0])));
@@ -179,6 +181,7 @@ function bugPlayer(p, r, o) {
   if (W) { for (let f = 0; f < 2; f++) { const q = o + 20 + 5 * f, w = W[f]; r[q] = w.x; r[q + 1] = w.y; r[q + 2] = w.z; r[q + 3] = S.ftOn[f]; r[q + 4] = S.ftSlip[f]; } }
   else for (let k = 20; k < 30; k++) r[o + k] = NaN;
   r[o + 30] = att || dfn ? bugWord(M.mvPh || '') : bugWord(''); r[o + 31] = att || dfn ? bugNum(M.plantT || 0) : NaN;
+  const F = fatigueOn() && p.fat; r[o + 32] = F ? bugNum(F.s) : NaN; r[o + 33] = F ? bugNum(F.c) : NaN;
 }
 // the pose state (src/anim.js) of one player: you, the teammate, the defender, the help defender
 function bugAnimOf(p) { return p.anim || null; }
