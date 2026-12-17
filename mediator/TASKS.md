@@ -299,7 +299,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M44: A bot asks the game's own finish check before it taps for a layup or dunk
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (one question at the decision, a switch, the release probe and pace before and after)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (one question at the decision, a switch, the release probe and pace before and after)        For: the Agent project's second chat
 Why: CJ, 16 Dec (Part B): "i dont believe anything should expect an outcome based on what we give it. it should only action things it can
 do. if a player build can't dunk, the bot shouldn't assume it can, this should extend to everything". CJ, 17 Dec 11:43: short shots
 "almost definitely because of release timing and the rim, which can be a bug". M38 (archive): the bot decides a finish at `src/bot.js`
