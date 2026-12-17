@@ -325,40 +325,47 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M43: Every player runs at their own body's top speed, defenders included; the ball costs the handler a little
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 30 minutes (one speed source for every player, a sourced dribble cost, the dunk and pace checks)        For: the Agent project's main chat
-Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it". CJ, 16 Dec (Part B): "if a player build
-can't dunk, the bot shouldn't assume it can, this should extend to everything"; `CLAUDE.md`: "each player keeps their own body ... all
-game"; 17 Dec: the NBA is the baseline. M40 (archive): 89% (2v2) and 79% (5v5) of dunks have no defender who could reach the ball, almost
-all a sprint straight after the other team's make, because the ball handler's top speed is a fixed 7.0 m/s (`sprintSpeed`) and every
-defender's a fixed 5.5 (`defSpeed`), the help defender 5.06 (`src/help.js` 53), whatever their builds.
-Spec: one top speed per player from their own body and speed rating (the same way the ball handler's is set today, with `limits.js`'s
-speed ceiling), used by whoever drives that body: the ball handler, the on-ball defender, the help defender, the off-ball attacker and the
-5v5 placeholders, bots and people alike. A player with the ball is slower than without it by a share from a source (sprinting while
-dribbling against sprinting without the ball; `data/reference/` with its id, or the nearest sourced value and say so). Defensive slides
-keep their own (slower) speed; running back is running. No change to what bots choose to do (where defenders head is measured, not
-changed).
-Must not change: the ball handler's speed for a given build (only the defenders change to match their own bodies, and the ball costs its
-sourced share); half-court 1v1 feel as far as possible (say what changes).
-Switch: `ownSpeed` (0 on main = today's fixed caps; 1 on /test/); with 0 the regression equals the baseline.
+## M43: Defenders can stand up and run back: the crouch slides at slide speed, running is at the body's own top speed, and bots may choose it
+Status: Open        Issue: -        Opened: 17 Dec 2026 (rewritten 15:25 after CJ's note)        Branch: Animation        Size: 40 minutes (stance and run speeds per body, the bots' run-back option, a sourced dribble cost, the dunk and pace checks)        For: the Agent project's main chat
+Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it"; 15:18: "i noticed the bots can sort
+of sprint while in the L2 crouch stance. the issue in general though seems like a training issue more than actual design. we've not taught
+them to sprint back on defence without L2 stance". CJ, 11:52 (Part B): open actions the sim can explore, not scripted movements; 16 Dec:
+the body gates everything; 17 Dec: the NBA is the baseline. M40 (archive): 89% (2v2) and 79% (5v5) of dunks have no defender who could
+reach the ball, almost all a sprint straight after the other team's make; the ball handler runs at 7.0 m/s (`sprintSpeed`) while every
+defender is held at 5.5 (`defSpeed`) and the help defender 5.06 (`src/help.js` 53), whatever their builds, in their defensive stance.
+Spec:
+- Two ways for any defender to move, as a person has: the stance (L2 crouch: slides and backpedals) and running upright (no L2). The
+  stance's top speed is a slide's, from the sourced numbers (`moveSide`, `moveBack` shares and the 2-2 shuffle times in
+  `docs/research/movement-realism.md`, S9, on Animation), so a crouched defender can no longer go at near sprint speed. Running upright is
+  the player's own top speed from their body and speed rating, the same source the ball handler's speed comes from (`limits.js` ceiling).
+  One speed source for every player: ball handler, on-ball defender, help defender, off-ball attacker, 5v5 placeholders; bots and people.
+- Running with the ball costs a share of top speed from a source (`data/reference/` with id, or the nearest sourced value, said so).
+- The bots' choice: running back is an option a defender bot may take, scored with its other options like every bot decision (for example
+  worth more the further the ball is ahead of it and the nearer the ball is to its rim), with its weight a slider so later training can tune
+  it; not a scripted path. Whether it stands up and runs, and when it drops back into the stance, comes from that choice.
+Must not change: the ball handler's speed for a given build except the sourced dribble cost; what a person does with L2 held or released
+apart from the speeds now coming from their body.
+Switch: `ownSpeed` (0 on main = today's fixed caps and no run-back option; 1 on /test/); with 0 the regression equals the baseline.
 Pass lines:
 1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. A table of top speed per role for the default builds (Balanced, Big, the 1.50 m and 2.40 m ends), before and after, and the dribble
-   share with its source.
-3. `node tools/dunk-check.js --sizes 2,5 --seeds 1-5` before and after: dunks per game, group (a) share, made rate, and a new column: each
-   defender's distance to their own basket and heading over the first 3 s after an inbound (so a defender who is fast enough but runs the
-   wrong way shows). Two runs identical.
+2. A table of top speeds per way of moving (stance slide, backpedal, run, run with the ball) for Balanced, Big and the 1.50 m and 2.40 m
+   ends, before and after, each with its source; the stance's against the 2-2 shuffle (1.2 to 1.45 s, S9) by a scripted shuffle.
+3. `node tools/dunk-check.js --sizes 2,5 --seeds 1-5` before and after: dunks per game, group (a) share, made rate, and new columns: each
+   defender's mode (stance or running) and heading over the first 3 s after an inbound, and the share of transition plays where a defender
+   reaches the paint before or with the ball. Two runs identical.
 4. `node tools/pace-check.js --sizes 2,5 --seeds 1-5` before and after: points a minute and dunk share of attempts against the NBA (4.62;
    6.1%).
-5. Files: `src/` where speeds are read (list them), `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), `pages.yml` on
-   main, `data/reference/`, the two tools (the new column), `docs/stance-and-movement.md`, `mediator/TASKS.md` (Results).
+5. Files: `src/` where speeds and the defender bots' choices are (list them), `src/tuning.js`, `src/panel.js`, `tools/baseline.txt`
+   (settings line), `pages.yml` on main, `data/reference/`, the two tools (new columns), `docs/stance-and-movement.md`, `docs/bot-iq.md` or
+   `docs/ai-architecture.md` (the new option), `mediator/TASKS.md` (Results).
 Reading rule: seeded, so deterministic. Do not expect the NBA's 6% from this alone: blocks by contact and help at the rim are not built.
-The task counts as working if group (a) falls and the defenders now reach the rim before or with the ball in most transition plays; if
-group (a) does not fall, the heading column says whether the defenders run the wrong way, and that is the next task. Stop condition: if the
-ball handler's own speed is not set from his body today (a fixed number for everyone), report it and set every player from the same
-source, ball handler included, saying how far he changes.
-Expected in CJ's game: at /test/, defenders run back as fast as their bodies allow; a quick guard on defence can catch a big man on the
-break, and a slow big cannot catch a guard. Fewer free dunks straight after a basket; when you defend, you can get back.
+Working means group (a) falls and defenders now reach the paint before or with the ball in most transition plays; if not, the mode and
+heading columns say why (still crouched, wrong way, or too slow), and that is the next task. Stop condition: if the ball handler's speed
+is a fixed number for everyone today rather than his body's, report it and set every player from the same source, saying how far he
+changes.
+Expected in CJ's game: at /test/, after a basket the defending bots stand up and run back, then drop into their stance near the paint; a
+crouched defender (bot or you, L2 held) slides at a believable slide speed and can no longer keep up with a sprint; you, released from L2,
+run at your build's own speed. A quick guard catches a big on the break; a slow big does not catch a guard. Fewer free dunks after a basket.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
