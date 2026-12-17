@@ -263,84 +263,71 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M53: A ball that goes down through the ring is a basket at that moment; nobody takes it out of the net
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: Animation        Size: 30 minutes (the scorer's crossing, the rebound gate, the counts)        For: whichever Agent chat is free (first of three, CJ 00:35)
-Why: CJ, 18 Dec 00:35: "schedule those three as tasks next". M50 (archive, Not done): with no make roll a dunk that only just gets over the rim
-drops slowly through the ring; a slow ball below the rim counts as loose (`src/reach.js`, "dropped below the rim and can no longer go in")
-and the make is logged only when it leaves the net, so a defender "rebounded" it out of the net 34 (2v2) and 26 (5v5) times.
-Spec: behind the switch, a ball that crosses the ring's plane downward inside the ring is a goal at that step (the rule: a goal is scored when
-a live ball enters the basket from above and stays within or passes through it; source it into `data/reference/` with an id, FIBA Official
-Basketball Rules Art. 16 or NBA Rule 5 Section I). From that step it is a dead ball in the net: nobody can take it, secure it or rebound it
-until it has left the net (then play goes on as M51's make). Every kind of shot, not only dunks.
-Must not change: the switch-off path; shots that do not cross the ring downward.
-Switch: `basketAtCrossing` (0 on main; 1 in `test-settings.json`); with 0 the regression equals the baseline.
+## M57: The Animation build becomes main; today's main is kept as `legacy`
+Status: Open (start only when no task is In progress: after M54 and M56; M55 then runs on the new main)        Issue: -        Opened: 18 Dec 2026        Branch: main and Animation (both), `legacy` (new)        Size: 45 minutes (branches, deploy, defaults, baseline, docs, the play link)        For: whichever Agent chat is free first, with the other chat idle
+Why: CJ, 18 Dec 01:04: "i think we're at a point where the animation test build is the main one. the old one can be renamed Legacy and all
+changes can be done on Main (Animation /test/)". 01:05, on what main plays: "yes 1., as it does now": main plays what /test/ plays today;
+new work still starts behind its own setting. Decision recorded (docs/DECISIONS.md, 18 Dec 01:05). M53 (archive): keeping two branches and
+two settings lists in step already failed once (/test/ lacked liveAfterMake and dunkPhysics).
+Spec: (a) a branch `legacy` at today's main head, never changed again; (b) main becomes the Animation build: Animation's code with main's docs
+and mediator files (merge so nothing on either side is lost; list any conflict and how it was settled); (c) the values in `test-settings.json`
+become the defaults in `src/tuning.js`, and `test-settings.json` goes (or is emptied) along with the deploy's apply step and the tools'
+"/test/ list" start (they start from the defaults); (d) the deploy (`pages.yml`): main at the root (the link CJ plays), `legacy` at /legacy/,
+/test/ removed (or a page that sends to the root); the TEST BUILD label gone; (e) the regression baseline re-recorded from the new defaults,
+with the reason in the commit; (f) the docs say it: `CLAUDE.md` (the branch lines, the Switches rule: a new switch is on by default, and with
+it off the regression equals the baseline), `docs/STATE.md` (branches, the switch register: each switch now default or testing),
+`README.md` if it names the branches; the Mediator updates `mediator/TASKS.md`'s rules itself; (g) the claude.ai play link republished from
+the new main (`CLAUDE.md` "Republishing the play link"); (h) the Animation branch is kept but frozen (a note in its README or STATE), not deleted.
+Must not change: the game as /test/ plays it today (the same settings); `legacy` is today's main exactly.
+Switch: none (a branch and defaults change); line 3 is the check.
 Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. The rule in `data/reference/` with its source id.
-3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` (/test/ list, `dunkPhysics` on) off and on: balls taken out of the net after crossing
-   (off 34 and 26) -> 0; dunks made; jump shots and lay-ups made (they should not move by more than the crossings this adds).
-Keep it lean (CJ, 17 Dec 22:54): each measurement once; `npm run check` and the regression once each, at the end. Report a hitch at once (Agent rule 9).
-Reading rule: seeded; line 3's 0 is a count, no margin. Stop condition: if the scorer cannot see the crossing step (a fast ball passing the
-plane between steps), say so and use the swept path between steps rather than a looser test.
-Expected in CJ's game: at /test/, a dunk or shot that goes through the hoop always counts, however slowly it drops; nobody grabs it out of the net.
-Results (Agent):
-Commits: Animation a872895; main e3d24e8 (PR #418: `basketAtCrossing: 1` in `test-settings.json`). Note: main's list (what /test/ deploys)
-has no `dunkPhysics` or `liveAfterMake`; Animation's copy has both. The measurements below use Animation's copy, as the Spec says
-("dunkPhysics on"); I did not add those two to main's list (not mine to turn on). About 1 h 40 min against 30 minutes (the stall below).
-Files: `src/scoring.js` (`netBall`, `ballInNet()`; with the switch on, `stepHoop` tests the crossing on the swept line between the last
-step's centre and this one: where it crosses the ring's plane going down, inside the ring (R less the tube, the same edge as before), the
-goal is made at that step (`endShot(true)`) and `netBall` is set; it clears when the ball drops below the net's bottom, goes out of its side,
-comes back up over the rim, or is held), `src/rules.js` (`rulesMakeKeepOff` also true while `ballInNet()`: the reach, the defender's and the
-help seat's securing go through it), `src/handling.js` (your auto pickup), `src/teammate.js` (the teammate's catch), `src/tuning.js`,
-`src/panel.js` (Rules folder, "Basket when through the ring (0/1)"), `src/bugroots.js` (regenerated: new top-level `netBall`),
-`tools/baseline.txt` (settings line only), `data/reference/basket-rule.json` + `sources.json` (id `fiba-obr-2024-art16`), `docs/rules.md`,
-`test-settings.json`, `tools/dunk-check.js` (two new lines per size: balls taken out of a net, every shot kind's makes).
-1. Switch off: `node tools/regression.js` differed only at the settings line (the new key) before the baseline's settings line was updated;
-   then `npm run check`: exit 0, "Browser: same as baseline: behaviour unchanged.", "Headless sim: same as baseline: behaviour unchanged."
-2. `data/reference/basket-rule.json`, id `fiba-obr-2024-art16`: FIBA OBR 2024 Art. 16.1.1 (a goal when a live ball enters the basket from
-   above and remains within or passes through it), 16.1.2 (within: the slightest part of the ball within and below the ring), NBA Rule 5
-   I(a). Note there: by 16.1.2 FIBA counts it a ball's radius earlier than the centre crossing the Spec names; I kept the centre.
-   Stop condition: the swept test is built in (no looser test); I did not see a case where the step-end test alone would have missed one.
-3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` (Animation's /test/ list, dunkPhysics on), `--set basketAtCrossing=0` and `=1`.
-   The tool's new line counts every take (a HANDLE "free -> ..." line) with the ball inside a net, split by whether the ball had come down
-   through that ring (sampled every 3 steps, swept) since it last left the net:
+1. `legacy`'s head is today's main head (hash); main contains every commit of Animation and of main (`git branch --contains` or merge-base).
+2. `npm run check` passes on the new main; `node tools/regression.js` "same as baseline" against the re-recorded baseline.
+3. The new main's settings dump at load equals the /test/ list it replaces, key by key (the list in the Results, before and after).
+4. After the deploy: the root plays the new build (its settings dump), /legacy/ plays the old one, /test/ is gone or sends to the root.
+5. The play link republished (its version id).
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: lines 1 and 3 are exact (hashes, key by key). Stop condition: if a merge conflict changes game code on either side, stop and list
+it rather than choose.
+Expected in CJ's game: the main link (https://zexau.github.io/ZBall/) plays what /test/ played, with no TEST BUILD label; the old game is at
+/legacy/; every new change lands on the main link behind its own setting.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
-   | | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
-   |---|---|---|---|---|
-   | Taken out of a net after going down through the ring (pass line) | 34 | **0** | 31 | **0** |
-   | of which dunk misses the scorer saw cross (the M50 line; M50 had 34 and 26 on its build) | 28 | 0 | 19 | 0 |
-   | Taken from inside a net it got into from below (not a crossing) | 9 | 3 | 3 | 4 |
-   | Dunks made | 107/178 (60.1%) | 91/122 (74.6%) | 114/169 (67.5%) | 109/137 (79.6%) |
-   | Jump shots made | 90/200 (45.0%) | 66/159 (41.5%) | 61/140 (43.6%) | 70/174 (40.2%) |
-   | Lay-ups made | 17/37 (45.9%) | 17/32 (53.1%) | 12/26 (46.2%) | 21/37 (56.8%) |
-
-   Dunks made on (74.6%, 79.6%) match the off run's "made with those counted" (75.8%, 78.7%). Jump shots fall 3.4 and 3.5 points; with
-   about 160 attempts a rate's spread (one standard error) is about 3.9 points, and the off and on games are different games after their
-   first changed basket, so I do not read that as a change. I did not measure identical-run spread (each run once, as the Spec says).
-   The "from below" takes are dunks let go below the ring inside the net (2v2 seed 9 at 107.25 s: the hand pushed the ball up from 0.15 m
-   under the rim, 0.23 m from the centre). That is M54's slam, not a crossing; the switch leaves those as before.
-**Hitch (reported to CJ at the time): games that stall after a make.** With the switch on, 2v2 seed 10 (2-0) and 5v5 seed 8 (12-22) stopped
-scoring: the ball lay still under the rim and nobody took it until the clock ran out. Traced in 2v2 seed 10 at 17.52 s: a dunk counted at
-the crossing while the dunker was still in the air, M51's `rulesLiveMake` swapped the roles, and the scoring team's help seat (the
-dunker) and their other player stood under the net; the scored-on team's taker steered straight at the ball into the help seat's body
-and stopped there (stick held, speed 0) for 60 s. That is M51's after-make flow (who stands where, and a taker that does not go round a
-body), which the earlier make shows more often. With the switch off one game also stalled (5v5 seed 7, 2-7), for another reason: a ball
-on the floor with no after-make, the look-ahead saying an opponent gets there first (a 5v5 placeholder seat, which does not take balls).
-These cut the dunk counts on (122 and 137 against 178 and 169). Not fixed here. **Proposed follow-up (for the Mediator):** M51's taker goes
-round bodies on its way to the ball, and the team that scored leaves the space under its own net; and a 5v5 placeholder is not counted as
-an opponent who can take a loose ball.
-Not done: `npm run sim:test` and the two-tab online test (not run). Online: `netBall` is host state; the guest draws from snapshots and
-takes nothing, so nothing new to send. A ball counted at the crossing that then pops back up out of the top stays a goal (FIBA wants it
-to stay in or pass through); not seen in these games.
-Expected (Agent's reading, the Mediator's to confirm): at /test/, a ball that goes down through the hoop counts as it passes the rim, however
-slowly it drops, and nobody pulls it out of the net. /test/ deploys with dunkPhysics off (main's list), so slow drop-through dunks are rarer
-there than in these runs.
+## M56: Make M51 and the new dunk live at /test/: fix the after-make stall, then put both switches on main's /test/ list
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
+Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 00:35 (the dunk: "momentum needs to be done").
+Mediator, 18 Dec 01:15: /test/ deploys main's `test-settings.json` (pages.yml 49-51); main's list lacks `liveAfterMake` and `dunkPhysics`, so
+CJ has had neither. M53 (archive): with liveAfterMake on, 2v2 seed 10 and 5v5 seed 8 stall after a make: the team scored on's taker steers
+straight at the ball into a body standing under the net (speed 0, stick held) for the rest of the game; and in 5v5 a placeholder seat is
+counted as an opponent who will take a loose ball (it never does), so nobody goes for it (5v5 seed 7).
+Spec: (a) the taker after a make goes round bodies on the way to the ball (the same path finding any loose-ball chase uses, or a steer that
+does not hold against a body), and the team that scored does not stand on the ball under its own net (it is gated from taking it already;
+it leaves as its transition choice says); (b) a placeholder seat that cannot take balls is not counted as a taker in the loose-ball look-ahead;
+(c) then `liveAfterMake: 1` and `dunkPhysics: 1` go into main's `test-settings.json`; (d) `npm run check` fails when Animation's
+`test-settings.json` holds a key main's does not (or the two differ), so a switch cannot be on in measurements but off at /test/ again.
+Must not change: the switch-off path.
+Switch: (a) and (b) inside `liveAfterMake`; the regression with the switches off equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. `node tools/stall-find.js` (or dunk-check's game list) `--sizes 2,5 --seeds 1-10` with main's new list: stalls after a make 0 (M53: 2);
+   loose-ball stalls with a placeholder as the counted taker 0; any other stall listed with its cause.
+3. Main's `test-settings.json` has both keys at 1; the new check fails on a list with a key missing (shown) and passes on the real ones.
+4. After the deploy: the /test/ build's settings dump (or the page's tuning values) shows liveAfterMake 1 and dunkPhysics 1.
+Keep it lean: each measurement once; the regression and `npm run check` once each, at the end. Report a hitch at once (Agent rule 9).
+Reading rule: seeded; line 2's counts must be 0, no margin. Stop condition: if the taker cannot get round a body without new path finding,
+stop and say what exists.
+Expected in CJ's game: at /test/, after a basket play goes on with nobody freezing or jumping (M51), and dunks use the new no-roll dunk
+(with M54's slam once that lands); no game stops with the ball lying under the net.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M54: A real slam: the hand drives the ball down through the rim and lets go before the dunker lands, the arm never past its length
-Status: In progress        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the slam's drive, the release before landing, the arm, the counts)        For: whichever Agent chat is free (after M53)
+Status: Ready for review        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the slam's drive, the release before landing, the arm, the counts)        For: whichever Agent chat is free (after M53)
 Why: CJ, 17 Dec 21:14: "does the hand just carry the ball to the hoop where everything stops and the ball drops from a new position"; 21:15
 (momentum) "very important, means that deflections exist and matter to the outcome"; 18 Dec 00:35: "momentum needs to be done regardless of
 defender ... in isolation it means the dunk still fails". M50 (archive, Not done): with `dunkPhysics` the ball leaves with the hand's speed,
@@ -366,7 +353,43 @@ Reading rule: seeded; line 2's counts must be 0, no margin. Stop condition: if o
 (height, speed, angle, where it hits) rather than tune the rim or steer the ball.
 Expected in CJ's game: at /test/, the dunk is thrown down through the rim with force; the arm stays on the body; a dunker who is pushed or
 stopped short lets go short and can miss.
-Results (Agent): -
+Results (Agent):
+- Commits (Animation): 6280a96 (the change), 08f18fb (merged with M53; sources.json keeps both). Files: `src/finishing.js` (inside
+  `dunkPhysics`: decideDunkPhys sets up the swing; stepDunkPhysSlam drives it; launchDunkPhys logs the release and the hand's speed),
+  `tools/dunk-check.js` (release figures, open and contested; the "short" count is the floor distance only),
+  `tools/dunk-arm-check.js` (slam frames with the feet down), `data/reference/nba-dunks.json` and `sources.json` (one sourced figure).
+- The slam (`stepDunkPhysSlam`): the arm swings the ball about the shoulder where the body is now (reachShoulders, every step), at its own
+  distance from the shoulder (never past the arm). The swing is in the plane from the hand toward the rim's centre, speeding up: the angular
+  acceleration is set so a quarter swing brings the ball to `dunkSlamSpeed`, a feel value for the hand's speed. It lets go at the first of:
+  the ball going down through the rim plane, the swing passing the rim's direction by 0.6 rad, the body about to land (on the floor, or
+  falling to it within two steps), or 0.6 s. The ball leaves with the hand's velocity over the last step (the swing plus the body's motion).
+  Nothing steers it after that. The body after the release is unchanged (dunkAfterCarry still applies; that is M55).
+- Pass 1: `node tools/regression.js` "same as baseline" on 6280a96 and again after the merge; `npm run check` exit 0 (6280a96).
+- Pass 2, `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5` (on 6280a96, before the M53 merge), 2v2 / 5v5:
+  palm past the arm over 1 cm: 0 / 0 frames (M50: 86, 72). MET.
+  Drawn shoulder off its chest place, max: 16.5 / 21.1 cm (M50: 46.8, 47.4); 95th 11.9 / 11.9 cm.
+  Releases after the feet are down: 1 slam frame with the feet down in 1 dunk / 1 in 1. NOT 0.
+  Ball off the palm over 5 cm in the slam: 272 / 317 frames. NOT 0. Not diagnosed. The game's shoulder (reachShoulders, standing, 0.82 x
+  height) and the drawn shoulder (the drawn chest, planted body proportions) are in different places, so a ball the game keeps within
+  the arm is not always where the drawn palm can reach; that is the likely cause, not checked.
+- Pass 3, the release (dunk-check seeds 6-10, after the M53 merge), 2v2 / 5v5:
+  open (a) 32 / 34 dunks: down speed median 2.1 / 2.1 m/s (2.1 to 8.2, 2.1 to 2.2), total median 3.2 / 3.2 (3.0 to 8.2, 3.1 to 5.8), hand
+  over the last 0.1 s median 2.4 / 2.4 m/s.
+  contested 121 / 128: down median 2.1 / 2.1 (-0.9 to 8.8, 1.0 to 8.8), total median 3.2 / 3.2, hand 2.4 / 2.4. Why it was let go, 2v2: down
+  through the rim plane 79, swung past the rim 23, the body landing 19; 5v5: 99, 14, 15.
+  (M50: 0.6 m/s down.) The release is soft because the ball tops out only a few cm over the rim (median 0.02 m under it at the
+  release), so the swing has almost no room to speed up before the ball crosses the plane.
+  Sourced figure: none for a typical slam. One NBA Dunk Score breakdown gives 25 mph (11.2 m/s) ball speed past the rim for one high-power
+  dunk (Power 95 of 100); recorded as `slamBallSpeedPastRim` in `data/reference/nba-dunks.json`, as one example, not a median.
+- Pass 4, `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` (/test/ list with M53's basketAtCrossing on), 2v2 / 5v5: dunks 153 / 162;
+  made 68.6% / 80.2% (NBA 87.3 to 88.8%); open (a) 87.5% (32) / 100% (34); misses 48 / 32: let go short of the rim (floor distance) 33 / 22,
+  off the rim or board 15 / 10; contact on the way up in 7 / 5 of the misses. Before M53 (same code): made 57.4% / 72.3%, open 97.6% /
+  97.8%.
+- Not done: pass 2's two zero counts. One run each (lean).
+- Proposed follow-ups: the hand's reach from the drawn shoulder, so the game and the drawing agree (or the drawing's shoulder put where the
+  game's is); the slam starting from a hand that gets up over the rim (today the carry tops out at the rim, so the drive is short).
+- What CJ should expect at /test/: the dunk is thrown down through the rim rather than set in, but softly (about 3 m/s). The arm stays on
+  the body. A pushed or stopped dunker lets go short and can miss.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
