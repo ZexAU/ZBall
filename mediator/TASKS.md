@@ -302,7 +302,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M62: The overnight hunt also counts teleports; find the 13.8 m one in 5v5 after a make (tools and a report only)
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a placement column in the stall finder's per-game line, the summary, the 5v5 case)        For: Duet (no change in `src/`)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a placement column in the stall finder's per-game line, the summary, the 5v5 case)        For: Duet (no change in `src/`)
 Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 01:32 (tonight's overnight run). M55 (archive):
 with dunkPhysics and liveAfterMake on (both default since M56), `restart-check` saw a body placed 13.78 m in one step in 5v5 after a make;
 the overnight hunt (M60: `tools/stall-find.js --jsonl`, `tools/stall-hunt-sum.js`) counts stalls and errors, not placements.
@@ -320,7 +320,49 @@ Pass lines:
 4. The findings under Results; the column in `docs/launcher.md` ("Hunt for stalls overnight").
 Reading rule: 0.5 m is fixed above (not tuned to the results). Stop condition: if seeds 1 to 10 show no placement, run 11 to 30 before saying so.
 Expected in CJ's game: nothing changes. Tonight's hunt also lists every teleport it sees.
-Results (Duet): -
+Results (Duet): 18 Dec 2026, main at 19708c9 plus the M62 tool commit. Changed: `tools/stall-find.js`, `tools/stall-hunt-sum.js`,
+`docs/launcher.md` ("Hunt for stalls overnight", the Teleports bullet), this entry. Nothing in `src/`.
+What the tools do now: stall-find steps the game one physics step at a time (the same 12 steps a slice as before) and records every step
+in which a player moves more than 0.5 m (position as restart-check reads it: the defender's defBody, help and spot's record, the off
+player's mate record, otherwise the body). Each placement carries time, who, seat, role before and after, distance, from and to, whether an
+Inbound or Check ball line was given in that step, the last rules line before it, seconds since the last make, and the log lines from
+1.5 s before to 0.5 s after. The per-game stderr line adds "N placements over 0.5 m (largest X m, K in play)"; the .jsonl adds placeN,
+placeMax, placeInPlay and up to 40 places (those in play first); the end-of-run table adds a placement table. stall-hunt-sum adds
+"Placements over 0.5 m in one step", grouped by kind (restart and which inbound, or in play and the rules line before it; role change).
+1. `npm run check`: partly. The 11 browser-free steps pass (regression --node "same as baseline", ref, record-check, test-settings,
+   dribble-check, dunk-path-check, dunk-window-check, dunk-choice-check, snapshot-check, limits-check, gen-bugroots --check). The browser
+   steps did not run: `npx playwright install chromium` (CJ's yes, 18 Dec) was refused because this cloud machine blocks browser downloads,
+   so regression's browser half, menu-test, pose-check, traj-check --gait classic, shot-compare, shot-live, gather-check,
+   dribble-scale-check and crossover-hand-check are unchecked. None of them reads the two tools.
+   Stall output unchanged: `stall-find --sizes 2,5 --seeds 1-2` before and after the change gives the same over, time, score, stalls and
+   warnings in all 4 games (2v2 44-60, 59-63; 5v5 50-52, 55-63; 0 stalls) and the same stall table. Run time 1m45.8s to 1m51.2s (+5%).
+2. Short hunt (2v2 and 5v5, seeds 1-2, --jsonl): the summary shows "Placements over 0.5 m in one step: 368 in 4 games, largest 25.58 m",
+   184 in each size, all at restarts.
+3. 5v5 seeds 1-10 (all reach the horn, 0 stalls, 0 errors): 928 placements over 0.5 m, every game has some, 923 at restarts and 5 in play.
+   By seed (count, largest m): 1: 82, 20.99; 2: 102, 25.58; 3: 76, 25.52; 4: 74, 26.55; 5: 85, 22.57; 6: 115, 24.26; 7: 88, 25.10;
+   8: 89 (1 in play), 23.56; 9: 149 (3 in play), 26.92; 10: 68 (1 in play), 24.27. Only home1, home2, away1 and away2 place.
+   What moved them (a probe outside the repo wrapped the bodies' setTranslation and setNextKinematicTranslation and kept the call stack;
+   all 928 matched):
+   - Restarts, 923, usually all four in the same step, after "Inbound for blue/red after out of bounds" (most) or "after shot clock".
+     `rulesGive` (src/rules.js:250) calls `rulesPlaceYou`, which places: the inbounder's body at src/rules.js:264 (230); the help seat's
+     body at src/rules.js:277 (235); the defender through `defSetOn` src/defender.js:81, called from src/rules.js:279 (230); the off
+     player's mate record by the Object.assign at src/rules.js:273 (228; the body follows the record next step at src/teammate.js:135).
+     Role changes come with them (help to off 91, off to off 61, dfn to off 40, att to off 36 for the off seat). Largest 26.92 m.
+   - In play, 5, all the off-ball teammate on a committed catch plan (mate.receiving and mate.plan): src/teammate.js:59-61 sets the
+     velocity to (plan point at t+dt minus where he is)/dt, and `mateMove` applies it at src/teammate.js:146 (from stepMate,
+     src/teammate.js:95), so when the mate is behind his plan he jumps to it in one step (47 to 290 m/s).
+     - 5v5 seed 8, 200.842 s, away1, 0.56 m, 1.93 s after a make (after "The defender took the ball after the made basket");
+       0.6 s earlier the log has "MATE Blocked by a body or wall" at 7.28 m/s, then the plan pulled him through.
+     - 5v5 seed 9, 558.750, 558.758, 558.767 s, home1, 0.58, 2.40 and 0.78 m (after a steal by blue): he stood with the plan on,
+       then caught up to it in three steps.
+     - 5v5 seed 10, 135.558 s, home2, 0.52 m, 1.31 s after a make (after "You took the ball after the made basket").
+   The 13.78 m case does not repeat on main: `restart-check --sizes 5 --seeds 1-3 --detail` gives a largest of 0.17 m in the make window
+   (154 restarts after a make, make to hold median 0.34 s). Inferred, not confirmed: M55's 13.78 m was an out-of-bounds or shot-clock
+   restart placement (above, 5 to 27 m) inside restart-check's window, not a make.
+4. Done: these findings, and the column in `docs/launcher.md`.
+Proposed follow-up (for the Mediator, not done): the restart placements are dead-ball resets by design; the catch-plan step at
+src/teammate.js:59-61 is the one in-play teleport (up to 2.4 m here), and a cap on that velocity (or re-planning when he falls behind)
+would be the change to weigh. Time: about 50 minutes from 15:42 UTC.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

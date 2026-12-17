@@ -86,6 +86,14 @@ one game at a time on every core but one, for 8 hours. The window shows one line
 - **In the morning**, double-click **`tools\stall-hunt-summary.cmd`**. It shows the newest night's summary and saves it as `summary.txt`
   in that night's folder: games played, every stall by kind and by the line that kept it going, every error, and the warnings, each with
   the game size, seed and time so it can be replayed.
+- **Teleports (M62).** Every game also counts placements: a step (1/120 s) in which a player's body moves more than 0.5 m, which no run
+  can do (a sprint covers under 0.1 m a step). Each game's line in the `.jsonl` file carries `placeN` (how many), `placeMax` (the largest,
+  m), `placeInPlay` (how many had no inbound or check ball in that step) and up to 40 of them in `places`, those in play first (time, who, role before and after, distance, from and to, whether an inbound or check ball was given
+  in that step, seconds since the last make, the log lines around it). The summary's **Placements** section groups them by kind: at a
+  restart (which inbound) or in play (then the last rules line before it), and the role, with game size, seed, time and distance.
+  The stderr line for each game adds the count, the largest and how many were in play. On main at 19708c9, 5v5 seeds 1 to 10 gave
+  928 placements: 923 at restarts, placing the four 2v2 players, and 5 in play, from the teammate's catch plan (M62 Results).
+  A placement listed as "in play, no restart" is the one to look at first.
 - **The results** are in `stall-runs\<date>\` in the ZBall folder (one `games-N.jsonl` file per core, plus `summary.txt`). Send the
   `summary.txt` (or the whole folder) to Claude.
 

@@ -5,7 +5,7 @@
 // Reads every games-*.jsonl in the folder (tools/stall-hunt.js). Prints: games played (by size, how many reached the final horn), the stalls
 // by kind (stall-find.js: loose, held, mate) and by cause (the line that kept it going: a bot letting a loose ball go, the rules line at its
 // start), errors by message and WARN lines by text, each with the seeds and sim times to replay it
-// (node tools/stall-find.js --sizes S --seeds N-N).
+// (node tools/stall-find.js --sizes S --seeds N-N), and (M62) the placements (a body moved more than 0.5 m in one physics step) by kind.
 'use strict';
 const fs = require('fs'), path = require('path');
 const dir = process.argv[2];
@@ -41,4 +41,15 @@ const W = {};
 for (const g of G) for (const [k, v] of Object.entries(g.warns || {})) { (W[k] = W[k] || { n: 0, at: [] }).n += v.n; W[k].at.push(where(g.size, g.seed, v.first)); }
 console.log(`\n## WARN and ERROR log lines: ${Object.keys(W).length} kinds`);
 for (const [k, v] of Object.entries(W).sort((a, b) => b[1].n - a[1].n)) { console.log(`- ${v.n}x in ${v.at.length} games: ${k}`); console.log('    ' + list(v.at)); }
+// M62: placements (stall-find.js: a body moved more than 0.5 m in one physics step), by kind: at a restart (an inbound or check ball given
+// in that step, and what it was for) or in play (then the last RULES line before it), the role (and a role change in that step), with seeds
+// and sim times
+const PL = G.flatMap(g => (g.places || []).map(q => ({ g, q }))), plN = G.reduce((a, g) => a + (g.placeN || 0), 0);
+console.log(`\n## Placements over 0.5 m in one step: ${plN} in ${G.filter(g => g.placeN).length} games (${G.reduce((a, g) => a + (g.placeInPlay || 0), 0)} in play, the rest at restarts), largest ${G.reduce((a, g) => Math.max(a, g.placeMax || 0), 0).toFixed(2)} m` + (plN > PL.length ? ` (${PL.length} listed: at most 40 a game are kept, those in play first)` : ''));
+const PK = {};
+for (const { g, q } of PL) { const k = (q.restart ? 'at a restart (' + norm(q.restart).replace(/ at #, #$/, '') + ')' : 'in play, no restart') + (q.afterMake ? ', ball free after a make' : '') + ' | ' + (q.rolePrev !== q.role ? 'role ' + q.rolePrev + ' to ' + q.role : 'role ' + q.role) + (q.restart ? '' : ' | after: ' + norm(q.after)); (PK[k] = PK[k] || []).push({ g, q }); }
+for (const [k, L] of Object.entries(PK).sort((a, b) => b[1].length - a[1].length)) {
+  console.log(`- ${L.length}x, largest ${Math.max(...L.map(x => x.q.d)).toFixed(2)} m: ${k}`);
+  console.log('    ' + list(L.map(x => where(x.g.size, x.g.seed, x.q.sim) + ' ' + x.q.id + ' ' + x.q.d + ' m' + (x.q.sinceMake != null && x.q.sinceMake < 30 ? ' (' + x.q.sinceMake + ' s after a make)' : ''))));
+}
 console.log('\nReplay one: node tools/stall-find.js --sizes S --seeds N-N --out FILE.json (the stall\'s state and log lines are in the file).');
