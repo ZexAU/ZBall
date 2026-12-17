@@ -20,7 +20,7 @@ function fiveMake() {
   for (const seat of [3, 4, 5]) for (const team of ['home', 'away']) {
     const spot = fiveSpot(team === 'home' ? HOOPS[0] : HOOPS[1], seat);
     const p = makePlayer({ id: team + seat, team, seat, name: (team === 'home' ? 'Blue ' : 'Red ') + seat, ...kitOf(team, seat), ctrl: 'bot', bot: null, botDefends: true,
-      ...playerBodyAt(spot.x, spot.z), skel: skelRig(TEAM_BODY[team], HEAD_SHADE[team][seat - 1]), anim: null, role: null });
+      ...playerBodyAt(spot.x, spot.z), skel: skelRig(TEAM_BODY[team], HEAD_SHADE[team][seat - 1]), anim: animNewState(), role: null });
     p.skel.g.visible = false;
     p.o.mesh = attMeshes(p.colour, p.head);
     p.d.mesh = defMeshes(p.colour, handMesh.material, p.head); hideMeshes(p.d.mesh);
@@ -31,6 +31,7 @@ function fiveMake() {
     players.push(p); FIVE.seats.push(p);
   }
   for (const p of FIVE.seats) { p.guard = FIVE.seats.find(q => q.seat === p.seat && q.team !== p.team); roleEnter(p, 'spot'); }
+  skelApplyView();   // M52: the body view (stick by default) reaches the new seats' meshes too: their head caps were left showing as discs
   log('FIVE', '5v5: six more players made (Blue 3 to 5, Red 3 to 5)');
 }
 
@@ -92,7 +93,7 @@ function fiveDraw(a) {
     m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = Ht / 2; m.defNose.position.set(0, Ht * 0.737, PR); headCapFit(m.defGroup, Ht / 2, sc);
     m.defRing.position.set(x, 0.006, z);
     if (p.skel.g.visible) {
-      skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H: Ht, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: h.crouch || 0, gait: p.skel.gait, hands: { L: null, R: null }, anim: null }));
+      skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H: Ht, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: h.crouch || 0, gait: p.skel.gait, hands: { L: null, R: null }, anim: AP.animOn && p.anim && p.anim.stepped ? p.anim.pose : null }));   // M52: the locomotion layer's pose (src/anim.js updateAnim), as the help seat, once it has one; anim: null drew crouch x height, a deep squat
       skelGait(p.skel, x, z, Ht);
     }
   }
