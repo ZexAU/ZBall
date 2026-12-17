@@ -156,6 +156,69 @@ shot model rolled against, so FG% and model chance should agree (if they don't, 
   a worker's first. Have the later file set a hook instead (see `goalRule` in `src/hoop.js`). `npm run sim:test`
   plays a full-court game after others and alone and checks they match.
 
+## Speed (M32, 17 Dec 2026, measure only)
+
+Where a headless game's time goes, for `node sim/cli.js --rules half --matches 4 --seed 1 --minutes 10 --threads 2 --no-stats`
+(1v1, bot against bot, on main 5d1495e; this machine has 2 cores). Timed 3 times: 41.5, 40.0, 40.8 s (spread 1.5 s, about 4%),
+93 to 94x real time, 46 to 47x per thread, about 0.18 ms of CPU per physics step (M31's 1v1 spike: 0.171 ms, spread 0.025).
+With stats recording on (the default) two runs took 42.7 and 42.0 s: about 1.5 s more, near the noise.
+
+Profile: `node --cpu-prof`, both workers' profiles, every sample put in exactly one part (the first rule that matches its stack;
+script and profiles in `mediator/evidence/2026-12-17-m32-*`). 89.2 s of CPU in all.
+
+| Part | Share | Needed for the same result? |
+|---|---|---|
+| Bots: block read for the shot choice (`blockHere`, `src/bot.js` 305, called from `decide` 356 every step) | 13.8% | Yes: it feeds the shoot option's score. One call (0.5%) only fills a log line (`src/bot.js` 530) and is computed with the log off |
+| Physics: character controllers (`computeColliderMovement`, `src/player.js` 139, `src/defender.js` 205) | 12.0% | Yes: it is how both bodies move |
+| Shot aim from the measured map (`planAim`, `src/shotmodel.js` 247, via `src/passing.js` 115 and `decideFinish`) | 10.2% | Yes: it picks where every shot goes. Most of it is the same work redone each shot |
+| Physics: Rapier world step (solver, its timers) (`src/loop.js` 15) | 8.8% | Yes; Rapier's own timers (`performance.now`, about 1.1%) are not |
+| Physics: Rapier's post-step bookkeeping (`mapNewSoftBodies`, run by `world.step` in Rapier 0.21) | 8.3% | No: it re-lists all 75 colliders and 6 bodies every step for objects made inside the step; ZBall makes none (its new colliders and bodies are listed when they are made) |
+| Bots: other offence decisions | 6.9% | Yes |
+| Player movement and stance (`stepPlayer`, apart from the controller) | 5.7% | Yes |
+| Bots: defence and loose balls (look-aheads in `src/intercept.js`) | 5.5% | Yes |
+| `stepPhysics` itself (small steps the compiler folded into it) | 5.1% | Yes |
+| Defender body (`stepDefender`, apart from the controller) | 5.0% | Yes |
+| Ball handling, shots and passes (`stepBallControl`, apart from `planAim`; includes the shot path from the capture, `src/shooting.js` 229) | 4.5% | Yes |
+| Contact, hoop, ball forces and contacts | 4.0% | Yes |
+| Garbage collection | 2.9% | Partly: objects made per step in hot loops (`heightAt`, the block model) |
+| Reach (`stepReach`) | 2.9% | Yes |
+| Rules and fouls | 2.5% | Yes |
+| Control input, sim glue; start-up (contexts, Rapier load) | 1.8% | Yes |
+| Poses and animation | 0% | Not run: the sim's step is `applyControl` + `stepPhysics` only (`sim/sim.js` 33); poses are drawn in `renderState` (`src/loop.js`), never called |
+| Session log | 0.05% | Off in `sim/cli.js` (`log: false`, line 114) |
+| Stats recording | 0.02% (off here) | Only when saving games; about 1.5 s of 41 with it on |
+
+**Ideas that keep every result the same**, ranked by measured gain. Each was tried in a scratch copy (not committed; the patch is
+`mediator/evidence/2026-12-17-m32-prototype.patch`), added one at a time; after each, the 4 games' summary and totals and every
+shot (793 rows, sorted) were identical to the original, and with all of them two full session logs (`--replay 1`, `--replay 3`,
+13 049 and 12 630 lines) were identical line for line. One run per step, so a single step's gain is only trusted above the 1.5 s
+spread; the whole stack was timed 3 times: 32.4, 33.9, 33.7 s against 41.5, 40.0, 40.8 s (about 18% less time, 1.22x as fast).
+
+| # | Idea | Profile share it removes | Wall time after it (one run) | Risk |
+|---|---|---|---|---|
+| 1 | Skip Rapier's post-step re-listing (`world.mapNewSoftBodies = () => {}` after the world is made) | about 8% | 41.2 -> 38.4 s | A later Rapier, or soft bodies or fracture, could make objects inside a step; the regression and sameness runs would show it |
+| 2 | `heightAt` in `shotVelocity` with plain numbers, not a new object per 1/240 s step (same arithmetic) | part of 5.9% plus GC | 38.4 -> 35.7 s | None found; same operations in the same order |
+| 3 | The block model (`defBlockModel`) with the arm and the closest point worked out in numbers, constants read once | part of 7.5% | 35.7 -> 34.5 s | None found; same arithmetic |
+| 4 | `planAim`: keep, per set of maps and make or miss, the cells that fit and each cell's distance to the nearest make (found by rings around the cell, the same `hypot` over the same cells) | about 6 of 10% | 34.5 -> 32.3 s | The cache lives per game (a new context per game); wrong if the map data changed mid-game (it does not) |
+| 5 | Rapier's per-step timers read a fixed clock in a worker | about 1.5% | 32.3 -> 33.3 s (inside the noise) | None for results; Rapier's own timing counters read 0 |
+| 6 | Skip the block read that only fills the log line when the log is off (`src/bot.js` 530) | 0.5% | not tried | None if `blockHere` stays free of randomness (it is now) |
+
+How to prove sameness when built: `node tools/regression.js` equal to the baseline; for a spread of seeds in 1v1, 2v2 and full
+court, `--out` and `--shots` files identical (shots sorted, as the workers finish in any order) and `--replay` session logs identical.
+
+**Ideas that would change results** (need CJ's word; gains are estimates from the shares above, not measured):
+- Physics at 60 steps a second instead of 120 (`P.hz`): nearly everything above is per step, so close to half the time; every
+  result changes (contacts, jumps, the ball).
+- Bots decide every second or fourth step instead of every step (`decide`, 15% after the ideas above, and the defence look-aheads):
+  up to about 10%; reactions get slower by up to a 30th of a second.
+- The block read with fewer variations (5 now) or a coarser trial flight (`heightAt` at 1/120 s, up to 10 flights per read):
+  about 5%; shot choices near a defender change slightly.
+- Fewer court colliders (59 boxes of 75) or simpler character-controller settings: unknown, would have to be measured; movement and
+  contacts change.
+
+Not a code change: games are independent, so on CJ's PC each thread plays its own; this machine has 2 cores, so the per-thread
+rate (46 to 47x real time, about 0.18 ms a step) is the number to scale by threads.
+
 ## 5v5 (M31, 17 Dec 2026, measure only)
 
 What in the game assumes at most two players a side, what a five-a-side headless game would cost, and the order to build it in.
