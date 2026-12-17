@@ -306,7 +306,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M80: A throw-in is only a pass in: the inbounder stays at the spot, cannot shoot or step back out
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (the throw-in's limits for a person and a bot, the counts)        For: the second chat, next (a bug in what CJ plays)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (the throw-in's limits for a person and a bot, the counts)        For: the second chat, next (a bug in what CJ plays)
 Why: CJ, 18 Dec 04:03: "offside is broken. it allows the player to move around and step out of bounds again to do another turnover, and shoot
 from the side as well." M71 (archive, Not done) built the sideline throw-in (`liveRestarts`, src/rules.js `rulesLiveInbound`, the throw-in
 stages near 487; src/bot.js `throwIn()` 498); the rule's source is in `data/reference/throw-in-rule.json` (`throwin-fiba17-nba8`).
@@ -326,7 +326,52 @@ Pass lines:
 Keep it lean. Report a hitch at once.
 Expected in CJ's game: taking a throw-in you stand at the spot and can only pass it in within 5 s; shooting or walking on does nothing or
 loses the ball, as in a real game.
-Results (Agent): -
+Results (Agent): built 18 Dec 04:06 to 04:48 (git times). Commits on main: cc02145 (the limits, the tools, the source), 34b8a76 (walk-on at the line),
+67749aa (bots round the basket support on its near side), 1a7d9ad (a bot steps back from the line before aiming the pass).
+Files: src/rules.js (`rulesYouOut`, `rulesNoShot`, `rulesThrowInLimit`, the walk-on violation and the 1v1 end of the throw-in in the hold stage,
+the pickup only from outside), src/shooting.js `requestShot` and src/finishing.js `requestFinish` (refused while holding a throw-in, log "No shot
+on a throw-in: pass it in"), src/player.js (the 1 m limit on the velocity along the line), src/handling.js (no auto pickup from inside the line),
+src/bot.js (fetch to 0.6 m beyond the ball; the basket support at its real size, 1.05 m, rounded on the near side; back to 0.6 m out before the
+pass), src/bugroots.js, tools/throwin-script.js (new), tools/stall-find.js (walk-ons, out untouched, shots from out of bounds),
+data/reference/throw-in-rule.json (rules `thrower-limits`, `endline-after-score`), data/reference/sources.json (`throwin-fiba17-nba8`: Art.
+17.3.1 and 17.2.7 checked), docs/rules.md.
+The source gives: FIBA Art. 17.3.1, along the line no more than 1 m in all (one or both ways), straight back as far as he likes, no step onto
+the court with the ball; NBA Rule 8 III the same in substance. Used: 1 m along the line from the spot (the body centre), straight back free.
+1. Regression: liveRestarts 0 "Browser: same as baseline", "Headless sim: same as baseline" (cc02145 and 1a7d9ad); with it on also "same as
+   baseline" both (the regression's games take no full-court throw-in), so no re-record was needed. `npm run check` on 1a7d9ad: exit 0.
+2. `node tools/throwin-script.js` (2v2 full court, seed 3, the pad on You), on 1a7d9ad:
+   (1) stick along the line 1.5 s: furthest from the spot along the line 0.55 m, still out: true
+   (2) shot stick 0.8 s: shots released 0, ball held, still holding the throw-in: true ("No shot on a throw-in: pass it in" at 4.47 s)
+   (3) walk onto the court: "You: throw-in violation (stepped onto the court holding the throw-in at -11.04, 7.49). Ball to defender."
+   (4) second throw-in, pass pressed: "Throw-in pass, 1.57 s after the ball went dead (0.59 s held)", then "Throw-in touched in by the defender
+   (intercepted)". The pass went in and was touched inside; here the defender read it (in a run before the rebase onto 57522f6 the same press
+   reached the teammate: "touched in ... 2.33 s").
+3. `node tools/stall-find.js --sizes 2,5 --seeds 1-5` (all four fixes, the code before the rebase onto 57522f6):
+   | | 2v2 | 5v5 |
+   |---|---|---|
+   | Throw-ins | 90 | 101 |
+   | Passed in | 89 | 99 |
+   | Intercepted | 10 | 9 |
+   | 5 s violations | 0 | 0 |
+   | Walk-on violations | 1 | 1 |
+   | Passed, not touched before the next throw-in (out untouched, approx.) | 8 | 8 |
+   | Shots from out of bounds (shooter's feet past a line) | 4 | 4 |
+   | Games over / frozen | 5 / 0 | 4 / 1 |
+   | Stalls (s) | 0 | 2 (130.6) |
+   | Placements over 0.5 m (all in play) | 2, max 0.84 m | 6, max 2.11 m |
+   The 8 "shots from out of bounds" are all dunks released in the air behind the end line after a take-off inside (for example 2v2 seed 1
+   243.42 s, dunk at -3.26 m from the rim's line). None is by a throw-in holder: `rulesNoShot` refuses every shot and finish then. The stat
+   reads the feet at the release, so it counts them; a stat on the throw-in holder alone would read 0.
+   Before the fixes the same run had 9 + 6 walk-ons (bots took the ball just past the line and the aiming stick pivoted them back on) and two
+   2v2 freezes (the inbounder pressed into the basket support: its 1 m base was a 0.8 m point to the bots).
+Not done or still wrong:
+- 5v5 seed 2 froze at 410.9 s: a throw-in pass went across the court out untouched; the next inbounder stood still in mid-court among bodies
+  (5.22, 0.26). The same class as M71's 5v5 freezes (bodies packed round a placeholder seat), not the throw-in limits. CJ's fail-safe note (M71) covers it.
+- The walk-on and the 1 m limit use the body centre, not the drawn feet. 1v1 (no shot until he is on the court and has dribbled) is built, but
+  no run checks it.
+- A bot whose throw-in is stopped by the 5 s is still possible (0 here).
+Expected in CJ's game (for the Mediator to check): taking a throw-in you pick the ball up outside the line, can slide about 1 m along it, the
+shot stick does nothing ("No shot on a throw-in"), stepping onto the court with it is a violation, and a pass brings it in.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
