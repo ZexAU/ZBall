@@ -412,7 +412,7 @@ Results (Agent):
   (2v2 33 -> 45 dunks, 9.6 -> 23.1%; 5v5 72 -> 54 dunks, share level). Why, from the (a) dunks' logs (gather to roll): in 2v2, 24 of the 45
   show the protector leaving the rim during the gather ("leaves the rim: back to guarding" 13 + 6 + 3, "back to the ball" 2): the closing-speed
   term drops as the handler brakes into his gather, the score falls under 1 and he steps out just as the dunk comes. 16 have no choice line
-  in that window. More (a) dunks also come after a pass (13 of 45 against 3 of 33): the protector left his man. In 5v5 the (a) dunks' logs
+  in that window. More (a) dunks also come after a pass (14 of 45 against 3 of 33): the protector left his man. In 5v5 the (a) dunks' logs
   are the placeholders running back (not given the new option). Proposed follow-ups: what the score reads as "the ball comes" during a
   gather (the handler's intent to finish rather than his floor speed); the placeholders' option; the help's man left open.
 - What CJ should expect at /test/: on a fast break the help defender (and sometimes the on-ball one) sprints to the rim and squares up; the
