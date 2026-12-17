@@ -120,7 +120,7 @@ The box score counts violations (`tovViol`: travelling and 5 seconds) and forced
 
 ## Clocks
 
-- **Game clock** `gameMinutes` (10), one period. It runs while the ball is live and stops while it is dead. At zero,
+- **Game clock** `gameMinutes` (10), one period. It runs while the ball is live and stops while it is dead (with `clockOnMakes`, not after a made field goal outside the last 2:00). At zero,
   a shot already in the air still counts; then the game is final and the scoreboard says so.
 - **Shot clock** `shotClock` (24 s, 0 = off). It stops once a shot hits the rim. An offensive rebound after that
   puts it back up to `shotClockOreb` (14 s) if it shows less; a change of possession resets it in full. At zero with
@@ -137,6 +137,15 @@ The box score counts violations (`tovViol`: travelling and 5 seconds) and forced
   guard spot. A person whose teammate inbounds is off the ball as in any 2v2 possession (moves, calls for the ball). Off: the team's first
   player inbounds and the teammate, the help defender and the defender are put on fixed spots (as before). Other restarts and half court
   are unchanged either way.
+- **Clock runs after makes** `clockOnMakes` (Rules folder, 0/1; M41; 0 on main, 1 on /test/): as in the NBA (Official Rules, Rule 5
+  Section V(b); `data/reference/nba-clock-rules.json`, source `nba-rules-5-7-10`), a made field goal does not stop the game clock: it
+  keeps running through the pause after the make and the inbound. In the last 2:00 of the game (ZBall's one period is taken as the
+  NBA's last 2:00 of the fourth, the stricter of the NBA's two windows; periods 1 to 3 stop only in their last minute) a made field
+  goal stops it as before. Decided by the clock when the basket is made; the log says which ("Game clock runs after the made basket
+  (9:51 left, more than 2:00)" / "Game clock stops after the made basket (1:55 left, the last 2:00)"). If it runs out during the pause
+  the game is final. Not changed: the shot clock (stopped while the ball is dead), made free throws (the NBA's made-basket rule names
+  field goals only, and free throws follow a whistle), and every other dead ball (out of bounds, violations, fouls), which stop the
+  game clock as before. Half court's check ball is a made basket too and runs the same way. Off: the game clock stops on every dead ball.
 
 ## Fouls and free throws
 

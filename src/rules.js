@@ -166,10 +166,18 @@ function rulesShotEnd(t, made, why) {
   if (andOne) { b.andOne++; return rulesShootingFts(1, 'an and-one'); }
   // after a make the other team takes it out: under that basket in full court, a check at the top in half court
   rulesDead(other(scorer), 'the made basket', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 }, true);
+  // M41 (clockOnMakes): as in the NBA (Official Rules, Rule 5 Section V(b), data/reference/nba-clock-rules.json), a made field goal does not
+  // stop the game clock: it runs through the make pause and the inbound, except in the last 2:00 (ZBall's one period is the NBA's last
+  // 2:00 of the fourth). The shot clock stays stopped as before; free throws are not field goals and stop it as today.
+  if (P.clockOnMakes > 0 && rules.restart) {
+    rules.restart.clockRuns = rules.game > 120;
+    rulesSay(rules.restart.clockRuns ? 'Game clock runs after the made basket (' + clockText(rules.game) + ' left, more than 2:00)' : 'Game clock stops after the made basket (' + clockText(rules.game) + ' left, the last 2:00)');
+  }
 }
 
 // The ball becomes dead: possession goes to `team`, and play restarts at `spot` after P.deadBall seconds (after a made
-// basket P.makePause if longer, so the moment can land; both clocks stay stopped while the ball is dead).
+// basket P.makePause if longer, so the moment can land; both clocks stay stopped while the ball is dead;
+// with clockOnMakes the game clock runs after a made field goal outside the last 2:00, M41).
 // spot: 'check' (half court: top of the key), or a floor point to inbound from.
 function rulesDead(team, why, spot, made) {
   const pause = made ? Math.max(P.deadBall, P.makePause) : P.deadBall;
@@ -324,6 +332,10 @@ function stepRules(dt) {
     if (rules.defHas) {                              // the defender holds the ball until play restarts
       const t = defBody.translation(), h = anchorWorld('hold', { x: t.x, y: t.y, z: t.z }, def.yaw);
       ballBody.setGravityScale(0, true); ballBody.setTranslation(h, true); ballBody.setLinvel({ x: def.vx, y: 0, z: def.vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    }
+    if (rules.restart.clockRuns) {                   // M41: the game clock runs through the pause after a made field goal
+      rules.game -= dt;
+      if (rules.game <= 0) { rules.game = 0; rules.restart = null; return rulesFinal(); }
     }
     if (simTime >= rules.restart.at) { const r = rules.restart; rules.restart = null; if (rules.game <= 0) return rulesFinal(); rulesGive(r.team, r.why, r.spot, r.made); }
     return;
