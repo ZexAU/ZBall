@@ -51,7 +51,7 @@ function runBackSpot(team) {
 }
 /* ---------------- M47 (P.botRimFirst): in transition, protect the rim ---------------- */
 // TRANSITION: a possession that started with the ball more than 14 m from the rim it attacks (read at the first step of the possession).
-const RIM_TR = { n: -1, far: false };
+const RIM_TR = { n: -1, far: false, g: null, pd: null, c0: 0 };   // M48: g, pd, c0 (finishThreat)
 function transitionNow() {
   if (!rules.on || rules.mode !== 'full' || rules.phase !== 'live') return false;
   const n = rules.box.home.poss + rules.box.away.poss;
@@ -65,6 +65,19 @@ function rimReachOf(p) {
   return 0.5 * s.h + 0.79 * s.ws + v;
 }
 const attRimReach = () => 0.5 * P.plHeight + 0.79 * P.plWingspan + P.jumpSpeed * P.jumpSpeed / (2 * P.gravity);
+// M48 (P.botRimGather): A GATHER IS THE FINISH COMING. The ball handler braking into his gather (src/finishing.js stepFinishGather: the
+// ball secured, the hips sink, the plant) and rising for the finish is the ball arriving at the rim, not the ball stopping: what a person
+// sees is the run that came into the gather and the body going down to jump. So while the handler gathers or is in the air for a dunk or
+// layup, the closing speed the rim score reads is at least botRimGather x the closing speed he had when the gather began (the gather's own
+// closing0, the speed the take-off is built from); a finish from the flight (M45, no gather) keeps the closing speed at its first step.
+// Nothing here reads the handler's input: only his body (gathering, in the air with the ball for a finish) and his speed before it.
+function finishThreat(closing) {
+  const g = pl.finGather, pd = ctl.pending, fin = !!(pd && pd.finish);
+  if (!(P.botRimGather > 0) || !g && !fin) { RIM_TR.g = null; RIM_TR.pd = null; return closing; }
+  if (g) { RIM_TR.g = g; RIM_TR.c0 = g.closing0 || 0; RIM_TR.pd = null; }
+  else if (RIM_TR.pd !== pd.start) { if (!RIM_TR.g) RIM_TR.c0 = closing; RIM_TR.g = null; RIM_TR.pd = pd.start; }
+  return Math.max(closing, P.botRimGather * (RIM_TR.c0 || 0));
+}
 // PROTECT THE RIM, scored beside "stop the ball" (the on-ball defender's guard) and "guard my man" (the help defender's spot), each worth 1,
 // and beside running back (M43). Transition only. Worth more the nearer the ball is to the rim (botRimW x (1 - distance / 28)) and the faster
 // it comes (0.5 + 0.5 x closing speed / 7 m/s), the fewer of this defender's teammates are already between the ball and the rim
@@ -74,7 +87,7 @@ function rimFirstScore(p, x, z) {
   if (!(P.botRimFirst > 0) || !ownSpeedOn() || !transitionNow() || !p || p.team === roles.pl) return 0;
   const H = ownRim(p.team), b = ballBody.translation(), rx = H.x - b.x, rz = H.z - b.z, bRim = Math.hypot(rx, rz) || 1;
   const hv = ctl.state === 'held' || ctl.state === 'dribble' ? { x: pl.vx, z: pl.vz } : ballBody.linvel();
-  const closing = Math.max(0, (hv.x * rx + hv.z * rz) / bRim);
+  const closing = finishThreat(Math.max(0, (hv.x * rx + hv.z * rz) / bRim));   // M48: through a gather and a finish, the run that came into it
   const mates = players.filter(q => q !== p && playerOn(q) && q.team === p.team);
   const posOf = q => q === CTX.dfn ? defBody.translation() : q.h ? { x: q.h.x, z: q.h.z } : q.body.translation();
   let between = 0, otherNear = false;
@@ -113,6 +126,50 @@ function ownBodyStep(p, g, dt, run) {
   else h.yaw = ballYaw;
   h.crouch = h.mode === 'run' ? 0 : 0.4; h.open = h.mode === 'run'; h.cap = cap;
 }
+// M48 (P.botRimJump): THE PROTECTOR GOES UP WITH THE FINISH. A help bot protecting the rim (h.rimFirst) sees the finisher leave the floor
+// (a dunk or layup started: ctl.pending.finish) after its reaction time (the bot's react plus its defensive read lag, as the on-ball bot's
+// shot jump). It then works out, from its own body, whether a hand can get to where the ball will be when the finisher's palm reaches it
+// (the planned ball path up to the top, where the contest is read: src/finishing.js finishTimeline): it can step toward that point at its own top speed until it must
+// leave the floor, then jump straight up with its own vertical (the same geometry as tools/dunk-check.js: arm = standing reach - 0.82 h,
+// hand up to 0.82 h + its feet's height + sqrt(arm^2 - dh^2) at horizontal distance dh). If it can, it steps in and jumps so its top meets the
+// earliest such point (never before it has seen the take-off); if it cannot, it stays down. Its own build's vertical and top speed.
+function ownVert(p) { const d = p.kit && p.kit.def; return (d && d.defVertical) || P.defVertical; }
+function ownTakeoff(p) { return Math.sqrt(2 * P.gravity * Math.max(0, ownVert(p))); }
+function rimJumpPlan(p) {
+  const h = p.h, pd = ctl.pending, f = pd.plan, tl = typeof finishTimeline === 'function' ? finishTimeline(pd) : null;
+  if (!f || !tl) return null;
+  const bot = p.bot, lag = bot ? (bot.react || 0) + (bot.iq && bot.iq.defLag ? bot.iq.defLag() : 0) : 0.18;
+  const s = bodySize(p), arm = 0.5 * s.h + 0.79 * s.ws - 0.82 * s.h, v0 = ownTakeoff(p), tUp = v0 / P.gravity, g = P.gravity;
+  const feet = tau => tau <= tUp ? v0 * tau - 0.5 * g * tau * tau : v0 * tUp / 2 - 0.5 * g * P.fallMultiplier * (tau - tUp) ** 2;   // own jump, falling faster (player.js)
+  const seen = lag, sp = ownTop(p), dt = 1 / 60;
+  let best = null;
+  // the ball along the planned finish (src/finishing.js finishTimeline) up to the top, where the contest is read: the earliest point
+  // a hand can be on, stepping in on the ground until it leaves (never before it has seen the take-off), its top at that point if it can
+  for (let tb = seen; tb <= tl.top + 1e-9; tb += dt) {
+    const B = tl.ballAt(tb), tj = Math.max(seen, tb - tUp), tau = tb - tj;
+    const dh = Math.max(0, Math.hypot(B.x - h.x, B.z - h.z) - sp * (tj - seen) - 0.15);
+    const top = 0.82 * s.h + Math.max(0, feet(tau));
+    const ok = dh <= arm && B.y <= top + Math.sqrt(Math.max(0, arm * arm - dh * dh));
+    const gap = dh > arm ? dh - arm + Math.max(0, B.y - top) : Math.max(0, B.y - top - Math.sqrt(arm * arm - dh * dh));   // how far the hand is from the ball
+    if (!best || gap < best.gap) best = { gap, dh, top, tb };
+    if (ok) return { start: pd.start, seen: pd.start + seen, at: pd.start + tj, can: true, T: B, dh, top };
+  }
+  return { start: pd.start, seen: pd.start + seen, at: Infinity, can: false, T: null, dh: best ? best.dh : 9, gap: best ? best.gap : 9, top: best ? best.top : 0 };
+}
+function rimJumpNow(p) {
+  const h = p.h, pd = ctl.pending;
+  if (!(P.botRimJump > 0) || !h.rimFirst || !pd || !pd.finish || h.jy > 0) { if (!pd || !pd.finish) h.rimJump = null; return false; }
+  if (!h.rimJump || h.rimJump.start !== pd.start) h.rimJump = { start: pd.start, plan: null, done: false };
+  const J = h.rimJump;
+  if (J.done) return false;
+  if (!J.plan) { const q = rimJumpPlan(p); if (!q) { J.done = true; return false; } if (simTime < q.seen) return false; J.plan = q;
+    log('DEFEND', p.name + (q.can ? ' reads the ' + pd.finish + ': goes up with it (hand to ' + q.top.toFixed(2) + ' m, ' + q.dh.toFixed(2) + ' m from the ball after stepping in)' : ' reads the ' + pd.finish + ': cannot get a hand on its path (' + q.gap.toFixed(2) + ' m short at best, ' + q.dh.toFixed(2) + ' m out), stays down'));
+    if (!q.can) { J.done = true; return false; } }
+  if (simTime + 1e-9 < J.plan.at) return false;
+  J.done = true; return true;
+}
+// Where a protecting help bot goes once it has read a finish it can reach: toward the ball's point over the rim.
+function rimJumpSpot(p) { const J = p.h.rimJump; return J && J.plan && J.plan.can && !(p.h.jy > 0) ? { x: J.plan.T.x, z: J.plan.T.z } : null; }
 // The stick of a pad on this screen as a direction on the court (the camera turns it).
 function helpStick(inp) {
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
@@ -144,7 +201,7 @@ function stepHelp(dt) {
   const top = P.defSpeed * HELP.speed, k = 1 - Math.exp(-HELP.accel / Math.max(1, top) * dt);
   let tx = 0, tz = 0;
   const inp = p.ctrl === 'pad' || p.ctrl === 'remote' ? CTX.helpIn : null;
-  const air = hopStep(h, !!(inp && inp.jump), defTakeoff(), dt, p.name);   // Cross: a jump (a person helping had none); gravity runs whoever drives the body
+  const air = hopStep(h, inp ? !!inp.jump : rimJumpNow(p), inp ? defTakeoff() : ownTakeoff(p), dt, p.name);   // M48: a bot protecting the rim goes up at the finish (rimJumpNow)   // Cross: a jump (a person helping had none); gravity runs whoever drives the body
   const b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
   if (inp) {
     // A PERSON HELPING moves like a person guarding the ball (src/defender.js): the defender's top speed and
@@ -172,7 +229,7 @@ function stepHelp(dt) {
     const back = !protect && rb > 1;
     if (back !== !!h.runBack) { h.runBack = back; log('DEFEND', p.name + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
     if (protect !== !!h.rimFirst) { h.rimFirst = protect; log('DEFEND', p.name + (protect ? ' protects the rim (score ' + rim.toFixed(2) + ' over guarding 1)' : ' leaves the rim: back to guarding')); }
-    const g = protect ? rimSpot(p.team) : back ? runBackSpot(p.team) : helpSpot(p, man);
+    const g = protect ? (rimJumpSpot(p) || rimSpot(p.team)) : back ? runBackSpot(p.team) : helpSpot(p, man);   // M48: stepping in to go up with a finish
     if (!back && !protect && !!g.helping !== !!h.helping) { h.helping = !!g.helping; if (h.helping) log('DEFEND', p.name + ' helps: steps into the lane, leaving their player'); }
     ownBodyStep(p, g, dt, back || (protect && Math.hypot(g.x - h.x, g.z - h.z) > P.defOpenDist));   // protecting: run there upright, then the stance facing the ball
     helpMove(p, dt);

@@ -122,6 +122,17 @@ to the ball and no teammate is within 3 m of it. Protecting, it runs upright to 
 out) and squares up facing the ball. Every weight is a slider (Defender folder). Logged under DEFEND ("protects the rim (score ...)",
 "leaves the rim"). People's defence and half-court defence are untouched.
 
+**Through the finish (M48, `botRimGather` 1, `botRimJump` 1, inside `botRimFirst`).** A gather is the finish coming, not the ball
+stopping: while the ball handler gathers (`pl.finGather`: the ball secured, the hips sink, the plant brakes) or is in the air for a dunk
+or layup (`ctl.pending.finish`), the closing speed the score reads is at least `botRimGather` x his closing speed when the gather began
+(the gather's own `closing0`, the speed his take-off is built from; a finish from the flight, M45, keeps its first step's), so the
+protector does not step out as the dunker brakes (`finishThreat`). A help bot protecting the rim then reads the take-off after its
+reaction time (react + defensive read lag) and, from its own body (reach, vertical, top speed), whether a hand can get to the ball's
+point over the rim when the finisher's palm gets there (the plan's `T` at `tA`); if it can it steps in and jumps so its top meets the ball
+(`rimJumpNow`, own vertical), otherwise it stays down; logged under DEFEND ("reads the dunk: goes up with it" / "stays down"). The
+on-ball bot's shot jump (`defenceMove`) already covers finishes. Only the on-ball defender's hand enters the dunk chance today
+(`defContest`), so the help bot's jump changes what is drawn and the bodies, not the roll.
+
 ## In code
 
 - `src/intercept.js`: `icPath` (the ball's future), `icIntercept(actor, path)` (the earliest meeting; reusable by any AI decision), `icChase` (the chase decision), `icBodies`.

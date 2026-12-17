@@ -326,6 +326,8 @@ add(fDef, 'botRimFirst', 0, 1, 1, 'Bots: protect the rim (0/1)', 'M47, with Own 
 add(fDef, 'botRimW', 0, 8, 0.1, 'Bots: rim weight', 'How much protecting the rim is worth (stopping the ball and guarding your man are worth 1).');
 add(fDef, 'botRimBody', 0, 4, 0.05, 'Bots: rim body weight', 'Per metre of reach plus vertical over the attacker\'s: more worth protecting the rim.');
 add(fDef, 'botRimOnly', 0, 1, 0.05, 'Bots: only stopper', 'Multiplier when this defender is the only one who can slow the ball.');
+add(fDef, 'botRimGather', 0, 1, 0.05, 'Bots: rim read through a gather', 'M48: while the ball handler gathers or rises to finish, protecting the rim reads this share of the speed he came into the gather with (0 = his speed now).');
+add(fDef, 'botRimJump', 0, 1, 1, 'Bots: rim protector jumps (0/1)', 'M48: a help bot protecting the rim goes up with a dunk or layup its own body can reach.');
 add(fDef, 'botRimDepth', 0.5, 4, 0.1, 'Bots: rim depth (m)', 'How far in front of the rim, on the ball\'s line, protecting the rim stands.');
 add(fDef, 'defSpeed', 0, 10, 0.1, 'Top speed (m/s)', 'Defender top speed. Yours is ' + DEFAULTS.jogSpeed + ' jogging and ' + DEFAULTS.sprintSpeed + ' sprinting by default.');
 add(fDef, 'defAccel', 1, 150, 1, 'Acceleration', 'How fast the defender speeds up and stops (m/s²).');

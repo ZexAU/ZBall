@@ -409,6 +409,8 @@ const DEFAULTS = {
   botRimW: 6,           // M47: weight of protecting the rim with the ball at the rim, at full speed, nobody between, an even body
   botRimBody: 1,        // M47: per metre of reach plus vertical over the attacker's, more (or less) worth protecting the rim
   botRimOnly: 0.5,      // M47: x this when this defender is the only one who can slow the ball
+  botRimGather: 1,      // M48: while the ball handler gathers or rises for a finish, the rim score reads at least this share of his closing speed when the gather began (0 = the floor speed, M47)
+  botRimJump: 1,        // M48: 1 = a help bot protecting the rim jumps at a finish its own body can reach; 0 = it stays down (M47)
   botRimDepth: 1.5,     // M47: m in front of the rim on the ball's line where protecting the rim stands        // M43: weight of a defender bot's run-back option against guarding (worth 1); 0 = never runs back
   defSpeed: 5.5,        // m/s defender top speed
   defSide: 0.65,        // share of defender top speed sliding sideways while square to the ball handler
