@@ -150,3 +150,31 @@ Suggested order: 1 and 5 now (independent; 1 is game work, 5 is research work), 
 - `engine.js`, `real.js`, `measure.js`, `calib-game.json`, `pool.js`, `analyze.js`, `bundle.js`, `run.js`,
   `overnight.cmd`, `index.html`, `results/`.
 - Hosted hub: https://claude.ai/artifact/8DRKcS9ZPN7ZSsLqbJd1Et (private to CJ until he shares it).
+
+## 8. The research room's read of the overnight checklist (18 Dec 2026, 02:55)
+
+CJ shared the checklist that must be true before an overnight run of the real game can be trusted to find "ideal play"
+rather than an exploit, with the plan to lock all ten players to one identical 75-overall build "purely to check for
+strategy concerns". Tonight's run is observation only. This room's notes, for CJ and the Mediator:
+
+- **Identical builds are the right control for strategy:** a mirror match removes talent, so anything that dominates is
+  the game's rules, not a better player. Its blind spot: a single body hides every body-dependent counter (height, reach,
+  speed against size). A dominant play found with one body may be an artefact of that body. Cheap widening: a mirrored
+  lineup (five different builds, the same five on both teams), or two or three identical-build worlds (a guard-sized, a
+  wing-sized and a big-sized body). Still a mirror; bodies vary.
+- **Missing from the list: the measuring itself.** The box score misses 14% of attempts against the shot record (measured
+  17 Dec), and bots release most wide-open jumpers early (M38). Until the box score and the shot record reconcile to zero
+  (an automatic check in every run), every rate the hunt reports is biased. All three blind reviewers put this first.
+- **Missing: the defence adapting.** The list makes help defenders real bodies; nothing makes the defence lean toward
+  what is working (threat, `../threat.md`). Without it, the best play stays best every possession; in a mirror match that
+  shows up as one play repeated, which the hunt will report as "ideal". The reviewers' common diagnosis of hero ball.
+- **Exploit detectors for tonight** (observation only, from data the hunt already records or will with M64): play-type mix
+  and its concentration (one number: the effective number of plays in use), shot mix and pace against the NBA, possession
+  length, usage spread, teleports and stalls per game, and the spread between two identical runs. Write down tonight's
+  expectations before reading the results (the reviewers' advice), so a surprise reads as a surprise.
+- **For the tuning run (the last box):** the NBA sanity check is good; make part of it held out (tune on some measures,
+  check others never tuned, such as assisted share and usage spread), and set a floor on play diversity so the optimiser
+  cannot settle on one play. Tuning bots against copies of themselves can cycle; keep a pool of earlier versions to play
+  against (`../training-diversity.md`, league training).
+- **Fouls:** a real cost to driving is one of the cheapest counters (the NBA's free-throw rate is 0.243 per attempt); with
+  fouls off, nothing charges a driver for contact. CJ's call, as the list says.
