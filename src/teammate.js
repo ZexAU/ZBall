@@ -102,7 +102,7 @@ function stepMate(dt) {
     return;
   }
   // catch: a loose ball passing through the teammate's hands zone
-  if (ctl.state === 'free' && mate.cooldown <= 0 && !mouse.drag) {
+  if (ctl.state === 'free' && mate.cooldown <= 0 && !mouse.drag && !ballInNet()) {   // M53: not a ball dead in the net
     const b = ballBody.translation(), v = ballBody.linvel();
     const d = Math.hypot(b.x - mate.x, b.z - mate.z), hgt = b.y;
     const hands = !(d < P.mateCatch && hgt > 0 && hgt < 2.3) && reachCanSecure('mate');   // over the head: the hands go up for it (src/reach.js)

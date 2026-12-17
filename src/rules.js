@@ -201,7 +201,7 @@ function rulesLiveMake(team, why) {
   rulesSay('Live after the made basket: ' + TEAM_NAME[team].toLowerCase() + ' ball under the net, ' + (who ? who.name : 'their player') + ' nearest (' + Math.hypot(t.x - bt.x, t.z - bt.z).toFixed(1) + ' m) goes for it. Shot clock starts when they have it; game clock ' + (stops ? 'stopped until then (' + clockText(rules.game) + ' left)' : 'runs') + '. ' + scoreText());
 }
 // M51: the team that scored may not take the ball until the team scored on has it (true: this one may not touch it now)
-const rulesMakeKeepOff = who => !!(rules.afterMake && teamOf(who) !== rules.afterMake.team);
+const rulesMakeKeepOff = who => !!((rules.afterMake && teamOf(who) !== rules.afterMake.team) || (typeof ballInNet === 'function' && ballInNet()));   // M53: nobody takes a ball dead in the net
 
 // The ball becomes dead: possession goes to `team`, and play restarts at `spot` after P.deadBall seconds (after a made
 // basket P.makePause if longer, so the moment can land; both clocks stay stopped while the ball is dead;

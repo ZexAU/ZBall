@@ -43,6 +43,13 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
 - With the rules on, every shot aims at the basket you attack, wherever you stand (free play still aims at the
   basket on your half). The defender guards that basket too.
 
+- **Basket when through the ring (M53, `basketAtCrossing`; on in /test/, off on main).** A goal counts at the step the ball goes down
+  through the ring: its centre crosses the ring's plane going down, inside the ring (ring radius less the tube), tested on the straight
+  line between the last step's position and this one so a fast ball is not missed (FIBA Art. 16.1.1, NBA Rule 5 I(a);
+  `data/reference/basket-rule.json`). From that step the ball is dead in the net: nobody picks it up, catches it, reaches for it or
+  secures it (`ballInNet`, src/scoring.js) until it has left the net (below its bottom, out of its side, or back up over the rim); then
+  play goes on as after any make. Every kind of shot. Off: the make is counted when the ball is 0.35 m below the rim, and a slow ball
+  still in the net can be taken (then it is a miss).
 - **Play on after a make (M51, `liveAfterMake`, full court; on in /test/, off on main).** After a made basket (or a last made free
   throw), play never stops. There is no dead ball after the make: nobody is placed and no speed is zeroed. Possession and the roles go at
   once to the team scored on (each player on their own body, from where they are), and its player nearest the ball (M37's inbounder) goes

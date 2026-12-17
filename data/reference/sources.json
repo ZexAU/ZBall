@@ -226,5 +226,14 @@
   "ref": "https://official.nba.com/rule-no-5-scoring-and-timing/ , https://official.nba.com/rule-no-7-24-second-clock/ , https://official.nba.com/rule-no-10-violations-and-penalties/ ; from CJ's research brief of 17 Dec 2026 17:55 (mediator/TASKS.md M41), Rule 5 re-read 17 Dec 2026",
   "doi": null,
   "subject": "NBA games: four 12-minute periods, 5-minute overtimes"
+ },
+ "fiba-obr-2024-art16": {
+  "type": "league",
+  "authors": "FIBA",
+  "year": 2024,
+  "title": "Official Basketball Rules 2024, Article 16 Goal: When made and its value (16.1.1, 16.1.2); with NBA Official Rules 2025-26 Rule No. 5 Section I(a)",
+  "ref": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10.pdf ; https://official.nba.com/rule-no-5-scoring-and-timing/ ; checked 18 Dec 2026 (M53)",
+  "doi": null,
+  "subject": "when a goal is made"
  }
 }

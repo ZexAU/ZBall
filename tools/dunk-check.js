@@ -44,9 +44,22 @@ const GAME = size => `(() => {
       defs: players.filter(p => playerOn(p) && p.team !== a.team).map(p => { const b = body(p), dx = b.x - B.x, dz = b.z - B.z, u = (dx * rx + dz * rz) / (rl * rl), lat = Math.abs(dx * rz - dz * rx) / rl;
         return { id: p.id, role: p.role, dBall: r3(Math.hypot(dx, dz)), dRim: r3(Math.hypot(b.x - H.x, b.z - H.z)), between: u > 0 && u < 1 && lat < 1.0, air: b.feet > 0.02, reach: canReach(b, B), h: b.h, ws: b.ws, V: b.V }; }) };
   };
+  // M53: every time the ball is taken (a HANDLE line "free -> ...") while it is inside a net (below the ring, within the ring's radius,
+  // above the net's bottom): geometry only, whatever the scorer thought
+  // fromAbove: the ball went down through a ring (sampled every 3 steps, the swept line between samples crossing the ring's plane inside
+  // the ring) and has not left that net since; a take while fromAbove is "taken out of the net after crossing" (M53's pass line), a take
+  // in the net without it is a ball that got into the net another way (from below)
+  const netTakes = []; let fromAbove = null, nbPrev = null;
+  const inNet = () => { const b = ballBody.translation(); return HOOPS.some(h => Math.hypot(b.x - h.x, b.z - h.z) < h.R && b.y < h.y && b.y > h.y - NET.depth - 0.05); };
+  const netSample = () => { const b = ballBody.translation(), q = { x: b.x, y: b.y, z: b.z };
+    if (fromAbove && !inNet()) fromAbove = null;
+    if (nbPrev && ctl.state === 'free') for (const h of HOOPS) if (nbPrev.y >= h.y && q.y < h.y) { const f = (nbPrev.y - h.y) / (nbPrev.y - q.y), cx = nbPrev.x + (q.x - nbPrev.x) * f, cz = nbPrev.z + (q.z - nbPrev.z) * f;
+      if (Math.hypot(cx - h.x, cz - h.z) < h.R) fromAbove = h; }
+    nbPrev = q; };
   const orig = bugLogTap;
   bugLogTap = (tag, msg) => {
     orig(tag, msg);
+    if (tag === 'HANDLE' && /^free -> (?!free)/.test(msg) && inNet()) netTakes.push({ t: r3(simTime), above: !!fromAbove, how: msg.replace(/^free -> /, '').slice(0, 80) });
     if (cur && cur.phys && !cur.result && (tag === 'MAKE' || tag === 'MISS')) { cur.result = tag; cur.how = msg.split(' from ')[0]; cur.crossed = /entry angle/.test(msg); cur.why = (msg.match(/\\(([^)]*)\\) \\|/) || [])[1] || ''; }   // M50: the rim decided
     if (cur && tag === 'CONTACT' && / meet: /.test(msg) && /^You /.test(msg) && cur.takeoff && !cur.roll) cur.contactUp = true;   // contact on the way up (take-off to the release)
     if (tag !== 'FINISH') return;
@@ -95,7 +108,7 @@ const GAME = size => `(() => {
     if (tr.tBall === null && inPaint(b.x, b.z, H)) { tr.tBall = dt; trans.push(tr); tr = null; }
   };
   while (rules.phase !== 'over' && simTime < 2400) {
-    D.play(3, pad); sampleTrans(); protStep();
+    D.play(3, pad); netSample(); sampleTrans(); protStep();
     if (cur) {
       // did a defender jump or reach while the dunk was on (gather to the roll, and the slam; M50: not after it, while the rim decides)
       if (!(cur.roll && (cur.slam || simTime - cur.roll.t > 0.4))) {
@@ -113,7 +126,8 @@ const GAME = size => `(() => {
   }
   if (tr) trans.push(tr);
   if (prot) prots.push(prot);
-  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans, prots });
+  const byKind = {}; for (const c of STATS.shots) { const k = byKind[c.kind] = byKind[c.kind] || [0, 0]; k[0]++; if (c.made) k[1]++; }
+  return JSON.stringify({ over: rules.phase === 'over', score: [rules.box.home.pts, rules.box.away.pts], dunks, trans, prots, netTakes, byKind });
 })()`;
 
 const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.reach), tried = Object.keys(d.tried).length > 0;
@@ -141,6 +155,12 @@ const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.
     // M50 (dunkPhysics): no roll, the rim decided. Every miss by cause: the hand let the ball go short of the rim (more than the rim's radius
     // plus the ball's from the rim's centre on the floor, or below the rim), or off the rim / board (the rest), and whether contact with
     // the dunker began on the way up (take-off to the release).
+    // M53: balls taken out of a net (all shots, the whole game) and every shot kind's attempts and makes (STATS.shots)
+    const G = games.filter(g => g.size === size), NT = G.flatMap(g => (g.netTakes || []).filter(x => x.above).map(x => x.how.replace(/[\d.]+/g, '#'))), NB = G.flatMap(g => (g.netTakes || []).filter(x => !x.above));
+    const BK = {}; for (const g of G) for (const [k, v] of Object.entries(g.byKind || {})) { BK[k] = BK[k] || [0, 0]; BK[k][0] += v[0]; BK[k][1] += v[1]; }
+    L.push('', 'Balls taken out of a net after going down through the ring (every shot, M53): ' + NT.length + (NT.length ? ' (' + Object.entries(NT.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {})).map(([k, v]) => k + ' ' + v).join('; ') + ')' : '') +
+      '; taken from inside a net it had not come down through (got in from below): ' + NB.length + (NB.length ? ' (at ' + G.flatMap(g => (g.netTakes || []).filter(x => !x.above).map(x => 'seed ' + g.seed + ' ' + x.t + ' s')).join(', ') + ')' : ''),
+      'Shots by kind, made / attempts: ' + Object.entries(BK).sort().map(([k, v]) => k + ' ' + v[1] + '/' + v[0] + ' (' + (100 * v[1] / v[0]).toFixed(1) + '%)').join(', '));
     const PH = D.filter(d => d.phys);
     if (PH.length) {
       const miss = PH.filter(d => d.result !== 'MAKE'), shortOf = d => d.letGo && (d.letGo[0] > 0.225 + 0.12 || d.letGo[1] < 0);
