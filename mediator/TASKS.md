@@ -254,7 +254,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M49: A dunk that is pushed away or out of reach: how far the drawn arm stretches, and whether contact moves the dunker after take-off (measure only)
-Status: Open        Issue: #295 (T37)        Opened: 17 Dec 2026        Branch: Animation (tools), main (report)        Size: 40 minutes (one measuring tool over the dunk-check games, CJ's bug log if he sends one)        For: whichever Agent chat is free
+Status: In progress        Issue: #295 (T37)        Opened: 17 Dec 2026        Branch: Animation (tools), main (report)        Size: 40 minutes (one measuring tool over the dunk-check games, CJ's bug log if he sends one)        For: whichever Agent chat is free
 Why: CJ, 17 Dec 19:31: "there's likely more to the dunking too. i observed getting pushed away and the hands extend way off the body to
 reach the hoop, as the outcome was already decided." CJ, 16 Dec (T37, archive): "if im too far away from the ring, my guys arms just
 teleport off my body to make the decision happen. there needs to be that sense of realism that everything is gated by." Decisions: a dunk is
