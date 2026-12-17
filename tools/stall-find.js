@@ -1,6 +1,8 @@
 // stall-find.js: finds the stretches where a full-court bot game stops moving (M35, measure only).
 //
-//   node tools/stall-find.js [--sizes 1,2,5] [--seeds 1-20] [--out FILE.json]
+//   node tools/stall-find.js [--sizes 1,2,5] [--seeds 1-20] [--out FILE.json] [--jsonl FILE]
+//   --jsonl FILE: one line per game appended as it finishes (M60, tools/stall-hunt.js): the game, its stalls, its WARN lines and any
+//   exception that stopped it (a game that throws is recorded, not fatal).
 //
 // Each game is a full-court Watch bots game (every seat a bot, 10-minute clock), played headless through the frame loop's control and
 // physics (window.__demo.play), the same loop the browser runs: 1v1 and 2v2 as the game menu sets them up (teamSizeSet, watchSet), 5v5
@@ -19,7 +21,7 @@ const { createContext } = require('../sim/context');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
 const [S0, S1] = arg('--seeds', '1-20').split('-').map(Number);
-const OUT = arg('--out', null);
+const OUT = arg('--out', null), JSONL = arg('--jsonl', null);
 // --set key=value,key=value: tuning values for every game (e.g. keepAfterMake=1,holdCount=held)
 const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
 
@@ -63,15 +65,21 @@ const GAME = size => `(() => {
     s.letGo = logs.filter(l => at(l) >= t0 - 3 && at(l) <= t0 + s.len && /lets it go/.test(l)).map(l => l.replace(/^\\s*[\\d.]+s /, '').replace(/\\s+/g, ' '));
     delete s.lastClose; delete s.n;
   }
-  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls });
+  const warns = {}; for (const l of logs) { const m = l.match(/^\\s*([\\d.]+)s (WARN|ERROR)\\s+(.*)$/); if (!m) continue; const k = m[2] + ' ' + m[3].replace(/-?\\d+(\\.\\d+)?/g, '#').slice(0, 140); (warns[k] = warns[k] || { n: 0, first: +m[1] }).n++; }
+  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns });
 })()`;
 
 (async () => {
   TS.print(RUN);
   const out = { sizes: SIZES, seeds: [S0, S1], set: SET, games: [] };
   for (const size of SIZES) for (let seed = S0; seed <= S1; seed++) {
-    const g = await createContext({ seed, logMax: 1e6, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: size > 1, defOn: true, rulesMode: 'full', gameMinutes: 10 } });
-    const r = JSON.parse(g.run(GAME(size)));
+    let r;
+    try {
+      const g = await createContext({ seed, logMax: 1e6, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: size > 1, defOn: true, rulesMode: 'full', gameMinutes: 10 } });
+      r = JSON.parse(g.run(GAME(size)));
+    } catch (e) { r = { over: false, sim: null, score: [0, 0], stalls: [], warns: {}, error: String(e && e.message || e).split('\n')[0], stack: String(e && e.stack || '').split('\n').slice(0, 6).join('\n') }; }
+    if (JSONL) fs.appendFileSync(JSONL, JSON.stringify({ size, seed, t: new Date().toISOString(), ...r }) + '\n');
+    if (r.error) { console.error(size + 'v' + size + ' seed ' + seed + ': ERROR ' + r.error); out.games.push({ size, seed, ...r }); continue; }
     out.games.push({ size, seed, ...r });
     const st = r.stalls.reduce((a, s) => a + s.len, 0);
     console.error(size + 'v' + size + ' seed ' + seed + ': ' + (r.over ? 'over' : 'NOT OVER') + ' at ' + r.sim + ' s, ' + r.score.join('-') + ', ' + r.stalls.length + ' stalls, ' + st.toFixed(1) + ' s stalled');

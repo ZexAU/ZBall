@@ -75,3 +75,19 @@ itself, the launcher restarts and the window reconnects by itself.
   big button gets one in `launcher/index.html` and an action in `launcher/server.js` (`ACTIONS`).
 - Port 8770 taken by something else? Set the environment variable `ZBALL_LAUNCHER_PORT` to another number.
 - `npm run launcher` starts it on any system (macOS and Linux too, without the setup script).
+
+## Hunt for stalls overnight (M60)
+
+Before bed, double-click **`tools\stall-hunt.cmd`** in the ZBall folder (`C:\Games\Claude\ZBall\tools`). It updates ZBall from GitHub
+first (the same way the launcher's Update does: anything changed here is kept), then plays bot games all night, 2v2 and 5v5 full court,
+one game at a time on every core but one, for 8 hours. The window shows one line that keeps counting: minutes, games, stalls, errors.
+
+- **To stop early**, close the window. Every game that finished is kept.
+- **In the morning**, double-click **`tools\stall-hunt-summary.cmd`**. It shows the newest night's summary and saves it as `summary.txt`
+  in that night's folder: games played, every stall by kind and by the line that kept it going, every error, and the warnings, each with
+  the game size, seed and time so it can be replayed.
+- **The results** are in `stall-runs\<date>\` in the ZBall folder (one `games-N.jsonl` file per core, plus `summary.txt`). Send the
+  `summary.txt` (or the whole folder) to Claude.
+
+On this machine a game takes about 25 to 30 s per core, so 8 hours on a PC with 8 cores (7 used) plays roughly 7 x 8 x 3600 / 30, about
+6,700 games; the run reads your core count when it starts and simply keeps going until the 8 hours are up.
