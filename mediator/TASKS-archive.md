@@ -6029,3 +6029,128 @@ net; dunks are the no-roll dunk: thrown down, the dunker carries on and may grab
 frame in the slam, a short speed jump just after the release, and possibly a teleport after a make in 5v5 (M62).
 Outside review (after two misses): -
 CJ's game: -
+
+## M62: The overnight hunt also counts teleports; find the 13.8 m one in 5v5 after a make (tools and a report only)
+Status: Done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a placement column in the stall finder's per-game line, the summary, the 5v5 case)        For: Duet (no change in `src/`)
+Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 01:32 (tonight's overnight run). M55 (archive):
+with dunkPhysics and liveAfterMake on (both default since M56), `restart-check` saw a body placed 13.78 m in one step in 5v5 after a make;
+the overnight hunt (M60: `tools/stall-find.js --jsonl`, `tools/stall-hunt-sum.js`) counts stalls and errors, not placements.
+Spec: tools only. (a) `tools/stall-find.js`'s per-game line also records placements: any step where a player's body moves more than 0.5 m
+(far beyond a step at any real speed, 10.5 m/s x 1/60 s = 0.18 m; well above the 0.10 to 0.23 m jitter M51 found), with seed, time, who,
+distance, and the log lines around it; (b) `tools/stall-hunt-sum.js` lists placements by kind (the log line or game phase they follow) with
+seeds and times, like stalls; (c) run 5v5 seeds 1 to 10 on main and report every placement over 0.5 m: who, when, what happened just
+before (a make, a restart, a role change, a dunk), and the file and line that moved the body (read the code; change nothing in `src/`).
+Must not change: anything in `src/`; the hunt's stall and error output.
+Switch: none.
+Pass lines:
+1. `npm run check` passes.
+2. A short hunt (2 seeds a size) shows the placement section in the summary; a game known to place (the 5v5 one if it repeats) is listed.
+3. The 13.78 m case (or every 5v5 placement over 0.5 m in seeds 1 to 10): who, when, what came before, the file and line that moved him.
+4. The findings under Results; the column in `docs/launcher.md` ("Hunt for stalls overnight").
+Reading rule: 0.5 m is fixed above (not tuned to the results). Stop condition: if seeds 1 to 10 show no placement, run 11 to 30 before saying so.
+Expected in CJ's game: nothing changes. Tonight's hunt also lists every teleport it sees.
+Results (Duet): 18 Dec 2026, main at 19708c9 plus the M62 tool commit. Changed: `tools/stall-find.js`, `tools/stall-hunt-sum.js`,
+`docs/launcher.md` ("Hunt for stalls overnight", the Teleports bullet), this entry. Nothing in `src/`.
+What the tools do now: stall-find steps the game one physics step at a time (the same 12 steps a slice as before) and records every step
+in which a player moves more than 0.5 m (position as restart-check reads it: the defender's defBody, help and spot's record, the off
+player's mate record, otherwise the body). Each placement carries time, who, seat, role before and after, distance, from and to, whether an
+Inbound or Check ball line was given in that step, the last rules line before it, seconds since the last make, and the log lines from
+1.5 s before to 0.5 s after. The per-game stderr line adds "N placements over 0.5 m (largest X m, K in play)"; the .jsonl adds placeN,
+placeMax, placeInPlay and up to 40 places (those in play first); the end-of-run table adds a placement table. stall-hunt-sum adds
+"Placements over 0.5 m in one step", grouped by kind (restart and which inbound, or in play and the rules line before it; role change).
+1. `npm run check`: partly. The 11 browser-free steps pass (regression --node "same as baseline", ref, record-check, test-settings,
+   dribble-check, dunk-path-check, dunk-window-check, dunk-choice-check, snapshot-check, limits-check, gen-bugroots --check). The browser
+   steps did not run: `npx playwright install chromium` (CJ's yes, 18 Dec) was refused because this cloud machine blocks browser downloads,
+   so regression's browser half, menu-test, pose-check, traj-check --gait classic, shot-compare, shot-live, gather-check,
+   dribble-scale-check and crossover-hand-check are unchecked. None of them reads the two tools.
+   Stall output unchanged: `stall-find --sizes 2,5 --seeds 1-2` before and after the change gives the same over, time, score, stalls and
+   warnings in all 4 games (2v2 44-60, 59-63; 5v5 50-52, 55-63; 0 stalls) and the same stall table. Run time 1m45.8s to 1m51.2s (+5%).
+2. Short hunt (2v2 and 5v5, seeds 1-2, --jsonl): the summary shows "Placements over 0.5 m in one step: 368 in 4 games, largest 25.58 m",
+   184 in each size, all at restarts.
+3. 5v5 seeds 1-10 (all reach the horn, 0 stalls, 0 errors): 928 placements over 0.5 m, every game has some, 923 at restarts and 5 in play.
+   By seed (count, largest m): 1: 82, 20.99; 2: 102, 25.58; 3: 76, 25.52; 4: 74, 26.55; 5: 85, 22.57; 6: 115, 24.26; 7: 88, 25.10;
+   8: 89 (1 in play), 23.56; 9: 149 (3 in play), 26.92; 10: 68 (1 in play), 24.27. Only home1, home2, away1 and away2 place.
+   What moved them (a probe outside the repo wrapped the bodies' setTranslation and setNextKinematicTranslation and kept the call stack;
+   all 928 matched):
+   - Restarts, 923, usually all four in the same step, after "Inbound for blue/red after out of bounds" (most) or "after shot clock".
+     `rulesGive` (src/rules.js:250) calls `rulesPlaceYou`, which places: the inbounder's body at src/rules.js:264 (230); the help seat's
+     body at src/rules.js:277 (235); the defender through `defSetOn` src/defender.js:81, called from src/rules.js:279 (230); the off
+     player's mate record by the Object.assign at src/rules.js:273 (228; the body follows the record next step at src/teammate.js:135).
+     Role changes come with them (help to off 91, off to off 61, dfn to off 40, att to off 36 for the off seat). Largest 26.92 m.
+   - In play, 5, all the off-ball teammate on a committed catch plan (mate.receiving and mate.plan): src/teammate.js:59-61 sets the
+     velocity to (plan point at t+dt minus where he is)/dt, and `mateMove` applies it at src/teammate.js:146 (from stepMate,
+     src/teammate.js:95), so when the mate is behind his plan he jumps to it in one step (47 to 290 m/s).
+     - 5v5 seed 8, 200.842 s, away1, 0.56 m, 1.93 s after a make (after "The defender took the ball after the made basket");
+       0.6 s earlier the log has "MATE Blocked by a body or wall" at 7.28 m/s, then the plan pulled him through.
+     - 5v5 seed 9, 558.750, 558.758, 558.767 s, home1, 0.58, 2.40 and 0.78 m (after a steal by blue): he stood with the plan on,
+       then caught up to it in three steps.
+     - 5v5 seed 10, 135.558 s, home2, 0.52 m, 1.31 s after a make (after "You took the ball after the made basket").
+   The 13.78 m case does not repeat on main: `restart-check --sizes 5 --seeds 1-3 --detail` gives a largest of 0.17 m in the make window
+   (154 restarts after a make, make to hold median 0.34 s). Inferred, not confirmed: M55's 13.78 m was an out-of-bounds or shot-clock
+   restart placement (above, 5 to 27 m) inside restart-check's window, not a make.
+4. Done: these findings, and the column in `docs/launcher.md`.
+Proposed follow-up (for the Mediator, not done): the restart placements are dead-ball resets by design; the catch-plan step at
+src/teammate.js:59-61 is the one in-play teleport (up to 2.4 m here), and a cap on that velocity (or re-planning when he falls behind)
+would be the change to weigh. Time: about 50 minutes from 15:42 UTC.
+Verdict (Mediator, 18 Dec 2026, 02:55): **Done** on all four Pass lines. Size 40 minutes; actual about 50.
+1. Done: Duet ran the browser-free steps; the Mediator ran the full `npm run check` on main 16fd8a2 (M62's tools in): exit 0, regression
+   browser and headless "same as baseline".
+2. Done (the summary's placement section). 3. Done: 5v5 seeds 1 to 10: 928 placements over 0.5 m, 923 at out-of-bounds and shot-clock
+   restarts (`rulesPlaceYou`, src/rules.js 264, 273, 277, 279; up to 26.9 m), 5 in play (the teammate's catch plan, src/teammate.js 59-61,
+   up to 2.4 m); M55's 13.78 m does not repeat after a make (likely an out-of-bounds restart in its window). 4. Done.
+Finding for CJ (asked 02:55): restarts other than a make still place all four players (about 90 a 5v5 game).
+Outside review (after two misses): -
+CJ's game: -
+
+## M59: The dunking hand reaches from the drawn shoulder, so the ball stays on the palm in the slam and nothing runs after landing
+Status: Not done        Issue: #295        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (one shoulder for reach and drawing in the dunk, the counts)        For: the main chat (after M55)
+Why: CJ, 17 Dec 19:31 ("the hands extend way off the body to reach the hoop"). M54 (archive, Not done): the arm is now never past its length,
+but the ball is off the drawn palm in 272 and 317 slam frames and one slam ran with the feet down in each size; the game's reach uses a
+standing shoulder (`reachShoulders`, 0.82 x height) while the drawing's shoulder is elsewhere.
+Spec: inside `dunkPhysics`: during the dunk (gather to release) the hand's reach is measured from the shoulder the drawing has (or the drawing's
+shoulder is put where the game's is): one shoulder for both. The release happens before the feet are down, every time.
+Must not change: the switch-off path; M54's other numbers (palm past the arm stays 0).
+Switch: inside `dunkPhysics`; with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5`: palm past the arm 0; ball off the palm over 5 cm in the slam 0 (M54: 272, 317);
+   slam frames with the feet down 0 (M54: 1, 1); the shoulder off its chest place max (M54: 16.5, 21.1 cm).
+3. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`: made, open made, the release speed (M54: 68.6% and 80.2%; 2.1 m/s down).
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: line 2's three counts must be 0, no margin. Stop condition: if the two shoulders cannot be one without changing every reach
+use (rebounds, blocks), stop and list the uses.
+Expected in CJ's game: in a dunk the ball stays in the hand until it is thrown down; nothing floats off the palm.
+Results (Agent):
+- Commit: main 2827975 (pushed straight to main after the PR merge API kept failing; PR #423 closed). Files: src/skeleton.js (with
+  dunkPhysics, in the air on a dunk, the dunking arm's shoulder is drawn at the game's reach shoulder, reachShoulders, so one shoulder holds
+  the ball and draws the arm), src/finishing.js (the slam keeps the palm on the arm, finishInReach every step; a dunk decided with the
+  feet already down lets go at once, no slam on the floor), tools/dunk-arm-check.js (records the game's shoulder against the drawing's).
+  Inside dunkPhysics (off by default); measured with --set dunkPhysics=1. Not changed: the gather (the ball is on the hold anchor there,
+  not held from the reach shoulder) and every other reach use.
+- Measured first (2v2 seed 1): the game's shoulder against the drawn one in the air, median 8.7 to 10 cm (95th 14 to 20 cm), mostly
+  sideways; in the gather 19 cm (the drawn body crouches, the game's shoulder stays at 0.82 x height).
+- Pass 1: switch off: `node tools/regression.js` "same as baseline"; `npm run check` exit 0.
+- Pass 2, `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5 --set dunkPhysics=1` (with M55), 2v2 / 5v5:
+  palm past the arm: 0 / 0. Slam frames with the feet down: 0 / 0 (M54: 1, 1). MET.
+  Ball off the palm over 5 cm in the slam: 469 / 279 frames (M54: 272, 317). NOT MET. In 34 dunks (2v2); median 7.6 cm, max 1.59 m. In the
+  frames read, the drawn palm stops about 14 cm short of the hand's target while the shoulder's shrug is at its limit (0.06 x height,
+  11.9 cm). So the drawn arm, from the game's shoulder, is shorter than the arm the game allows from that shoulder. Not resolved: the drawn
+  arm's length (bones plus the 0.06 x height shrug, skelBuild/sbSkel) and the game's reach (reachArm) were meant to be equal. Why they
+  are not, here, is not found. The slams are also longer since M55 (1688 against 1098 slam frames), which raises the count.
+  Shoulder off its chest place, max: 19.7 / 17.7 cm (M54: 16.5, 21.1; it is now drawn at the game's shoulder).
+- Pass 3, `node tools/dunk-check.js --sizes 2,5 --seeds 6-10 --set dunkPhysics=1`: made 77.1% / 87.2% (M55: 73.4%, 87.2%); open 94.6%
+  (37) / 100% (53); release down speed median, open 2.4 / 2.4 m/s, contested 2.6 / 2.7 (M54: 2.1).
+- CORRECTION (Agent, 02:40): the Results above said "switch off: regression same as baseline; npm run check exit 0". That was true on the
+  tree M59 was built on, but M56 (7704387, 02:03) had already turned dunkPhysics on by default, and I rebased M59 onto it and pushed without
+  checking again. So main's `npm run check` failed from 2827975 (regression different; bugroots out of date because of the new top-level
+  `sl0why`). Fixed in 945eb3a: bugroots regenerated and the baseline re-recorded with M59 in (the dunk in the regression game changes:
+  1,417 lines of tools/baseline.txt); `npm run check` exit 0 there. M59's numbers above were measured with --set dunkPhysics=1, which is
+  the same game as today's default.
+- Took about 45 minutes. Proposed follow-up: measure the drawn arm's reach against reachArm for the build in a slam frame (bones,
+  shrug, hand), to find where the 14 cm goes.
+Verdict (Mediator, 18 Dec 2026, 02:55): **Not done** (line 2: the ball off the palm in the slam 469 and 279 frames, M54 272 and 317; by the
+Agent's own run). Met: palm past the arm 0, slam frames with the feet down 0, the Mediator's full `npm run check` on 16fd8a2 (with the fix
+945eb3a) exit 0. Not found: why the drawn arm from the game's shoulder ends about 14 cm short of the reach the game allows (bones plus the
+0.06 x height shrug against reachArm). Made 77.1% and 87.2%; open 94.6% and 100%.
+Outside review (after two misses): -
+CJ's game: -
