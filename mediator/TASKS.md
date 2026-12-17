@@ -274,6 +274,28 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M67: A jump with the ball keeps its run until a shot actually starts
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (when the drift cap applies, the measurement)        For: the second chat, next (before M66): the rest of M63
+Why: CJ, 18 Dec 02:23: "jumping kills player momentum even without shooting." M63 (archive): without the ball fixed; with the ball a jump is
+capped to the jump shot's drift at take-off (`capShotDrift`, src/shooting.js 65, called from src/player.js 140 and each air step while
+`pl.capJump`), so a sprint jump with the ball drops 6.16 to 2.50 m/s even when no shot is taken.
+Spec: behind the switch, a jump with the ball keeps the speed it left the floor with (M63's air rule) until a shot is actually started in
+the air; the jump shot's drift cap applies from that moment (as a shot's own rule), not at take-off. A pass from the air, a landing with the
+ball (travel rules as today) and a finish keep their own rules.
+Must not change: jump shots started on the floor (their drift as today); finishes; the switch-off path.
+Switch: `jumpBallKeep` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (baseline re-recorded with it on, reason in the commit).
+2. `node tools/jump-momentum.js`: with the ball and no shot, landing = take-off within 0.05 m/s (M63: 1.20 and 2.50); a jump shot started in
+   the air from a sprint: its speed after the shot starts within the drift caps (as today).
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: 0.05 m/s as M63. Stop condition: if the shot's own drift is set at take-off by the shot model (not by the cap), stop and say where.
+Expected in CJ's game: jumping with the ball while running carries you on; only when you start a shot in the air do you slow to its drift.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M66: Bots jump as high as they can for a dunk, not only as high as it needs
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the second chat (after M63)
 Why: CJ, 18 Dec 02:37: "allow bots to jump as high as they can for dunks, removing the economical way they dunk now. eventually it will be a
@@ -296,28 +318,6 @@ Keep it lean: each check once. Report a hitch at once (Agent rule 9).
 Reading rule: seeded; line 2 is a measure, the share's median must rise to 0.9 or more (full less the leeway). Stop condition: if a full jump
 breaks most dunks (made rate down more than 10 points), stop and report where the ball meets the rim.
 Expected in CJ's game: bots go up high for dunks, clearing the rim by a good margin, instead of skimming it; your own dunks as before.
-Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M67: A jump with the ball keeps its run until a shot actually starts
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (when the drift cap applies, the measurement)        For: the second chat (after M66)
-Why: CJ, 18 Dec 02:23: "jumping kills player momentum even without shooting." M63 (archive): without the ball fixed; with the ball a jump is
-capped to the jump shot's drift at take-off (`capShotDrift`, src/shooting.js 65, called from src/player.js 140 and each air step while
-`pl.capJump`), so a sprint jump with the ball drops 6.16 to 2.50 m/s even when no shot is taken.
-Spec: behind the switch, a jump with the ball keeps the speed it left the floor with (M63's air rule) until a shot is actually started in
-the air; the jump shot's drift cap applies from that moment (as a shot's own rule), not at take-off. A pass from the air, a landing with the
-ball (travel rules as today) and a finish keep their own rules.
-Must not change: jump shots started on the floor (their drift as today); finishes; the switch-off path.
-Switch: `jumpBallKeep` (on by default); with it off the regression equals the baseline.
-Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (baseline re-recorded with it on, reason in the commit).
-2. `node tools/jump-momentum.js`: with the ball and no shot, landing = take-off within 0.05 m/s (M63: 1.20 and 2.50); a jump shot started in
-   the air from a sprint: its speed after the shot starts within the drift caps (as today).
-Keep it lean: each check once. Report a hitch at once (Agent rule 9).
-Reading rule: 0.05 m/s as M63. Stop condition: if the shot's own drift is set at take-off by the shot model (not by the cap), stop and say where.
-Expected in CJ's game: jumping with the ball while running carries you on; only when you start a shot in the air do you slow to its drift.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -

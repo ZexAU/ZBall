@@ -6156,7 +6156,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M63: A jump keeps the player's momentum: nothing in the air brakes the body
-Status: Done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (measure the loss, the air step, one check)        For: the second chat (after M56)
+Status: Not done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (measure the loss, the air step, one check)        For: the second chat (after M56)
 Why: CJ, 18 Dec 02:23: "small issue to fix, jumping kills player momentum even without shooting." Mediator's read (src/player.js, main
 7503322): in the air the velocity still steers toward the stick's target at `airControl` (0.3) of the ground rate (player.js about line 104,
 `rate *= ... P.airControl`), so a released stick, or a target lower than the take-off speed (a sprint's speed falling to the jog target),
@@ -6215,7 +6215,10 @@ stick still bends the line or adds speed at `airControl` (its slider, can be 0);
 Not done: no check added to `npm run check` (one run of the tool, lean). Rebound jumps, shots and finishes not measured (unchanged code paths).
 Expected (Agent's reading, the Mediator's to confirm): without the ball, a jump carries you on at the speed you left the floor with, stick
 or no stick. With the ball, a jump still slows you to the jump shot's drift (about 2.5 m/s toward the basket) the moment you leave the floor.
-Verdict (Mediator, 18 Dec 2026, 03:05): **Done** on all three Pass lines (line 2 for the air step, as specified). Size 20 minutes; actual 12.
+Verdict corrected (Mediator, 18 Dec 03:10, CJ 02:45: "63 not complete, you missed a component"): **Not done**: CJ's complaint
+(jumping kills momentum) is not fixed while a jump with the ball still drops to the drift speed; the Mediator scoped the task to the air step
+and gave a stop condition that handed the ball half back, then passed it on those narrow lines. The rest is M67, next.
+First verdict, kept for the record: **Done** on all three Pass lines (line 2 for the air step, as specified). Size 20 minutes; actual 12.
 Mediator's `node tools/jump-momentum.js` on main (airKeep on): no ball, jog and sprint, stick held and released: landing = take-off (2.70,
 7.00 m/s), change 0.00 in all four. With the ball: 2.38 to 1.20 and 6.16 to 2.50 m/s at take-off, stick or not: the second cause the Agent
 named (`capShotDrift`, src/shooting.js 65, at take-off from src/player.js 140), outside this Spec: M67.
