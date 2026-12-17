@@ -333,8 +333,8 @@ Pass lines:
    pelvis height below their standing height by more than the gait's normal dip; head-cap meshes drawn as a disc).
 4. Files: as needed in `src/`, `mediator/TASKS.md` (Results).
 Keep it lean (CJ, 17 Dec 22:54): each measurement once; no extra sweeps, judges or sheets; `npm run check` and the regression once each, at the end.
-Reading rule: seeded; line 3 is a count, 0 after, no margin. Stop condition: if the crouch is the off-ball bot choosing a stance on purpose
-(a role or a placeholder setting), stop and say which, rather than override it.
+Reading rule: seeded; line 3 is a count, 0 after, no margin. Stop condition: none for the crouch (CJ, 17 Dec 22:58: "it's not a stance or a choice, their backs are upright but their knees are on
+the ground": a 0.4 H pelvis drop under an upright trunk, the finding above). A stand-in in stance stands as the main players' stance does.
 Expected in CJ's game: at /test/, off-ball attackers stand and run upright; no discs over heads.
 Results (Agent): -
 Verdict (Mediator): -
