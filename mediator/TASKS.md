@@ -285,6 +285,26 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M82: The overnight hunt keeps the raw material: every game's stats record, and the full log of a sample of games
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (two options in the hunt, a disk estimate)        For: the main chat, NOW (before M72; before CJ starts the run)
+Why: CJ, 18 Dec 04:08: "please check to make sure our data collection is ready. we want everything that might be useful." Mediator's check
+(main, 04:10): each game's line keeps audit, builds, choices, fatShots, frozen, places, score, stalls, throwIns and warns, but not the game's
+full stats record (`src/stats.js`, the record `tools/stats/store.js` saves) nor its log, so a question the morning summary raises (where were
+the help defenders at each dunk, what was the spacing) cannot be answered without a re-run.
+Spec: tools only. (a) every hunt game's stats record is saved (`tools/stats/store.js`, as CLAUDE.md asks of a tool that plays games, or a
+`.jsonl` beside the games file), so the stats dashboard can read the night; (b) the full game log of 1 game in every N (default: every game
+of seed 1 to 20 plus 1 in 25 after, both sizes) saved gzipped under `stall-runs/<date>/logs/` (stall-find already has `--log FILE`); (c) the
+run file states both, and the run prints an estimate of the disk the night will use (stop and say if over 5 GB).
+Must not change: the game; the hunt's other output.
+Pass lines: 1. `node --check` the changed files; `npm run check` passes. 2. A short hunt (2 seeds a size): the stats records and the logs
+written, the dashboard (or `node tools/stats/...`) reads the records, the disk estimate printed.
+Keep it lean. Report at once if it takes more than 10 minutes.
+Expected in CJ's game: nothing changes. Tomorrow any new question about tonight's games can be answered from the saved records and logs.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M80: A throw-in is only a pass in: the inbounder stays at the spot, cannot shoot or step back out
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (the throw-in's limits for a person and a bot, the counts)        For: the second chat, next (a bug in what CJ plays)
 Why: CJ, 18 Dec 04:03: "offside is broken. it allows the player to move around and step out of bounds again to do another turnover, and shoot
