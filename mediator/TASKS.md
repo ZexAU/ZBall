@@ -82,6 +82,11 @@ frozen. In older text, "Animation" and "/test/" mean main; a new switch is on by
    one line in chat as soon as you know it will cost more than about 10 minutes, with what you are trying next; do not work on silently.
    (CJ, 18 Dec 00:03: "it stalled on a task and killed about 30 mins. it should report back as soon as it hits an extended hitch".)
 
+## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
+
+Duet takes only tasks marked "For: Duet". It follows the Agent's rules, with a narrower lane: measure and report; no change in `src/`
+unless its task says so; it writes its task's Results and the files its task names, sets In progress and Ready for review, and nothing else.
+
 ## Rules for both
 
 - Re-read `docs/STATE.md` "Now" (and this file) before telling CJ the state or the next step; never answer from chat memory.
@@ -268,6 +273,33 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
+
+## M61: Why two 5v5 games stall over a loose ball (seeds 5 and 7): measure only
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report; tools only if needed)        Size: 40 minutes (replay the two games, the stall's first seconds, the code that keeps it)        For: Duet (measure only: no change in `src/`)
+Why: CJ, 18 Dec 01:31-01:38: get ready for tonight's overnight stall hunt (M60); Duet "can act as a normal agent". M51 (archive): 5v5 seed 5
+stalls 540 s over a loose ball (17% of the game, ended 2-7), not diagnosed; M53 (archive): 5v5 seed 7 stalls with the switches off (2-7), a
+ball on the floor that nobody takes because the loose-ball look-ahead (`src/intercept.js`) counts a 5v5 placeholder seat as the opponent
+who gets there first, and placeholders never take balls. Knowing these causes before tonight means the overnight run finds new ones.
+Spec: measure and explain; change nothing in `src/`. On main's defaults: `node tools/stall-find.js --sizes 5 --seeds 5,7` (and the same games
+with `--set liveAfterMake=0` if M56 has turned it on by then): for each stall, from its first 3 s: where the ball is, every player's distance
+to it and what each is doing (role, bot choice, the look-ahead's answer: who it thinks gets there first), the log lines that keep it going,
+and the file and line of the decision that keeps each player off the ball. Then say whether one cause explains both, and what a fix would
+have to change (a proposal, not built).
+Must not change: anything in `src/`.
+Switch: none.
+Pass lines:
+1. For each of the two stalls: start time, length, the ball's place, each player's distance and choice, the look-ahead's predicted taker,
+   and the file and line that keep the stall going.
+2. Whether a placeholder is the predicted taker in each (yes/no, with the log or a printed value as evidence).
+3. A one-paragraph proposed fix per cause, with what it would touch.
+4. The findings go into `docs/headless-sim.md` (the 5v5 section) and under Results here.
+Reading rule: seeded, so each stall repeats; show it repeats once. Stop condition: if a stall does not repeat on today's main, say so and
+look for the next 5v5 stall in seeds 1 to 10 instead.
+Expected in CJ's game: nothing changes. A short explanation of why 5v5 games freeze over a loose ball, and the fix to build.
+Results (Duet): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M60: The overnight stall hunt: one double-click on CJ's PC runs hundreds of seeded games and lists every stall and error by cause
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (a .cmd like tune-overnight.cmd, the stall finder's output, a short test, the morning summary)        For: the main chat, now (before M55)
