@@ -313,6 +313,13 @@ Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation
 Why: CJ, 17 Dec 22:55: "the offensive off ball players are doing the crouch again, as well as the disks above their head, a repeat of an
 old bug." The disc was fixed on 14 Dec (d91ae3a, `src/kit.js`, `src/skeleton.js`: "Head cap follows the ghost/capsule body view (it showed
 as an opaque disc around the head)"). The crouch: the Mediator found no task record; find the earlier fix in git.
+Mediator's finding (17 Dec 23:10, from the code; confirm, do not take on trust): both came in with M33 (178592c, 17 Dec 12:30), the
+new 5v5 draw `fiveDraw` (src/five.js 80-100), not from the old code: (a) disc: it sets `m.defGroup.visible` (capsule body and head cap)
+whenever 5v5 is on, beside the skeleton, so it skips the view rule d91ae3a put in `skelApplyView` (skeleton.js 222, 233); (b) crouch: it
+passes `h.crouch` (0 or 0.4, the anim.js 0-to-1 stance amount, help.js 127, five.js 74) straight to `skelPose`, which reads crouch as a
+share of height (`c = f.crouch * f.H`, skeleton.js 75; the main players pass 0 to 0.05, skeleton.js 314-336), so a stand-in in stance
+drops about 0.4 H. Which stand-ins get 0.4: defenders by design, attackers whenever `ownBodyStep` (help.js) or the attacking team
+(`roles.pl`, five.js 51) puts them in stance; count it. If CJ's crouch is also on the 2v2 teammate (drawn with crouch 0), it is another cause.
 Spec: for each of the two: the commit that brought it back (git log / bisect on Animation with the /test/ list), why, and the fix. Seen at
 /test/ in Watch 5v5 and full-court games (check both and 2v2). Off-ball attackers stand or run upright as before; no disc over any head
 in any body view. Nothing else changes.
