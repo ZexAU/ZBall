@@ -302,7 +302,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M60: The overnight stall hunt: one double-click on CJ's PC runs hundreds of seeded games and lists every stall and error by cause
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (a .cmd like tune-overnight.cmd, the stall finder's output, a short test, the morning summary)        For: the main chat, now (before M55)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (a .cmd like tune-overnight.cmd, the stall finder's output, a short test, the morning summary)        For: the main chat, now (before M55)
 Why: CJ, 18 Dec 01:31: "will be in a position to do a sim test tonight? or would give us useless data"; 01:32: "we got about 2 more hours of
 dev time to get something ready for the overnight". Mediator's answer (chat, 01:31): a balance run now measures a game mid-change (dunks,
 the restart); stalls and errors stay true whatever changes, and every stall costs measurements later. A cloud chat's background job stops
@@ -326,7 +326,28 @@ Keep it lean: each check once. Report a hitch at once (Agent rule 9).
 Reading rule: line 2 is a yes/no. Stop condition: none; if the launcher cannot run two processes, one.
 Expected in CJ's game: nothing changes in the game. CJ double-clicks one file before bed; in the morning the summary lists every stall and
 error found, ready for tasks.
-Results (Agent): -
+Results (Agent):
+- Commit: main 830ee22 (PR #421). Files: tools/stall-hunt.cmd (double-click: update from main, then 8 h), tools/stall-hunt.js (the runner),
+  tools/stall-hunt-sum.js and tools/stall-hunt-summary.cmd (the morning summary, also saved as summary.txt), tools/stall-find.js
+  (--jsonl: one line per game as it finishes, with its stalls, its WARN and ERROR log lines and any exception that stopped it; a game that
+  throws is recorded, not fatal), .gitignore (stall-runs/), docs/launcher.md ("Hunt for stalls overnight"). No game code changed. No launcher
+  button: the launcher's jobs are not one line to add (launcher/server.js and index.html), so the .cmd stands alone.
+- How it runs: --update does what the launcher's Update does (changed files to launcher-backups/<time>/, local commits on backup/<time>,
+  checkout -f -B main origin/main, npm install when the lock file changed). Then cores - 1 processes (at least 1); process i plays seeds
+  from + i, from + i + procs, ... (no overlap), each seed at 2v2 then 5v5, one tools/stall-find.js run per game; a game starts only before the
+  time limit. Results in stall-runs/<date>/games-<i>.jsonl (appended per game) and run-<time>.txt (commit, hours, processes, cores). The
+  window shows one running line: minutes, games, stalls, errors, games an hour. Main's defaults (M56's switches included once merged:
+  the run reads main as it is at the start).
+- Pass 1: npm run check exit 0 (regression browser and headless "same as baseline").
+- Pass 2 (short run here, 2 processes): seeds 1-2 at both sizes, then 5v5 seeds 5-8: 8 games, 0 errors, 1 stall. The summary lists it with
+  its cause: "loose | BOT Opponent (off): loose ball, lets it go: an opponent is there # s sooner", 5v5 seed 7 at 572.2 s (51.9 s). 5v5
+  seed 5 no longer stalls on today's main. It also lists 4 kinds of WARN line, with seeds and times (the make map out of date: 5 times in 5
+  games; no measured aim point: 4 times in 2 games).
+- Pass 3: on this machine about 25 to 30 s a game per process (4 games a minute on 2 processes). The run does not fix a seed count: it reads
+  the core count at the start (procs = cores - 1) and plays until the hours are up; expected games ~ procs x hours x 3600 / seconds a game
+  (8 cores at 30 s: about 6,700).
+- Pass 4: docs/launcher.md, plain words: start, stop (close the window, finished games kept), the morning summary, where the files are.
+- Not checked: the .cmd files on Windows (written with CRLF line ends, not run here).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -384,7 +405,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M55: The dunker keeps his own momentum after the dunk: no speed cut, no set hang; the rim, the post or a body stops him
-Status: Open        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the after-dunk body, the hand on the rim, collisions, counts)        For: whichever Agent chat is free (after M54)
+Status: In progress        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the after-dunk body, the hand on the rim, collisions, counts)        For: whichever Agent chat is free (after M54)
 Why: CJ, 17 Dec 21:15: "very important, means that deflections exist and matter to the outcome"; 18 Dec 00:35: "momentum needs to be done
 regardless of defender. waiting for that was a mistake". Decision recorded (docs/DECISIONS.md, 17 Dec 21:15). Today (Animation): at the
 dunk the body's speed toward the rim is cut to `dunkAfterCarry` 0.35 (0 for a tall dunker) and the hand hangs on the rim for `dunkHang` 0.3 s
