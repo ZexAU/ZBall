@@ -24,6 +24,41 @@ const list = a => a.slice(0, 8).join('; ') + (a.length > 8 ? '; +' + (a.length -
 { const modes = [...new Set(G.map(g => (g.builds && g.builds.mode) || 'default'))], A = G.find(g => g.builds && g.builds.mode === 'average');
   console.log('\nBuilds: ' + modes.join(' and ') + (A ? ` (every seat one build, overall ${A.builds.overall} (${A.builds.exact}); ${G.filter(g => g.builds && g.builds.mode === 'average' && !(g.builds.sameKit && g.builds.sameBot)).length} games with a seat that differs)` : ' (today\'s builds)'));
   if (A) { const b = A.builds.build; console.log(`  ${b.plHeight} m, wingspan ${b.plWingspan} m, ${b.plWeight} kg; ` + Object.entries(A.builds.ratings).filter(([k]) => !['height', 'wingspan', 'weight'].includes(k)).map(([k, v]) => k + ' ' + v).join(', ') + `; sprint ${b.sprintSpeed} m/s, take-off ${b.jumpSpeed} m/s, accel ${b.accel} m/s²; bots: ${A.builds.bots.join('; ')}`); } }
+// M75: IS IT REAL? First whether the night's own numbers can be trusted (the box against the shot record; two runs of one seed), then the
+// signs of one play or one player taking over, against the NBA where a sourced figure exists (data/reference/nba-dunks.json).
+{
+  const A = G.filter(g => g.audit), sum = f => A.reduce((a, g) => a + f(g), 0), pct = (n, d) => d ? (100 * n / d).toFixed(1) + '%' : '-';
+  console.log(`\n## Is it real? (${A.length} games)`);
+  const boxN = sum(g => g.audit.box.fga), logN = sum(g => g.audit.logFga), badG = A.filter(g => g.audit.box.fga !== g.audit.logFga);
+  const kinds = [...new Set(A.flatMap(g => Object.keys(g.audit.log).concat(Object.keys(g.audit.recFga))))].filter(k => k !== 'ft');
+  console.log(`Attempts: box ${boxN}, shot record (every shot the log saw leave the hand, free throws out) ${logN}, difference ${logN - boxN}` +
+    (badG.length ? ` in ${badG.length} games (${badG.slice(0, 6).map(g => where(g.size, g.seed)).join('; ')}): EVERY RATE BELOW IS BIASED` : ', the rates below can be trusted on this count'));
+  console.log('  by kind, shot record against the box-counted stats rows: ' + kinds.map(k => `${k} ${sum(g => g.audit.log[k] || 0)} / ${sum(g => g.audit.recFga[k] || 0)}`).join(', '));
+  // (f) seed 1 of each size played twice at the start of the night (repeat-a.jsonl, repeat-b.jsonl): the two must be the same
+  const rd = f => { try { return fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(l => l.trim()).map(l => { const o = JSON.parse(l); delete o.t; return o; }); } catch (_) { return null; } };
+  const ra = rd('repeat-a.jsonl'), rb = rd('repeat-b.jsonl');
+  if (!ra || !rb) console.log('Identical runs: not played this night (no repeat-a/b.jsonl)');
+  else { const diff = []; for (const a of ra) { const b = rb.find(x => x.size === a.size && x.seed === a.seed); const sa = JSON.stringify(a), sb = b && JSON.stringify(b);
+      if (!b) diff.push(`${a.size}v${a.size}: second run missing`); else if (sa !== sb) { let i = 0; while (sa[i] === sb[i]) i++; diff.push(`${a.size}v${a.size} seed ${a.seed}: differ from character ${i} (${sa.slice(Math.max(0, i - 40), i + 40)} | ${sb.slice(Math.max(0, i - 40), i + 40)})`); } }
+    console.log(`Identical runs (seed 1 of each size, twice): ` + (diff.length ? 'DIFFERENT: ' + diff.join('; ') : `${ra.length} pairs, no difference (score ${ra.map(a => a.size + 'v' + a.size + ' ' + a.score.join('-')).join(', ')})`)); }
+  const biased = badG.length ? ' (biased)' : '';
+  for (const size of [...new Set(A.map(g => g.size))].sort()) {
+    const S = A.filter(g => g.size === size), s = f => S.reduce((a, g) => a + f(g), 0), fga = s(g => g.audit.mix.fga), min = s(g => g.audit.mix.minutes);
+    const rim = s(g => g.audit.mix.rimK != null ? g.audit.mix.rimK : g.audit.mix.rim);
+    const pl = S.flatMap(g => [g.audit.plays.home, g.audit.plays.away]).filter(x => x != null).sort((a, b) => a - b);
+    const L = s(g => g.audit.possLen.n), U = s(g => g.audit.possLen.under5), med = S.map(g => g.audit.possLen.median).filter(x => x != null).sort((a, b) => a - b);
+    const shares = S.flatMap(g => ['home', 'away'].flatMap(t => { const u = g.audit.usage.filter(x => x.team === t), F = u.reduce((a, x) => a + x.fga, 0), T = u.reduce((a, x) => a + x.tov, 0);
+      return u.map(x => ({ at: where(g.size, g.seed) + ' ' + x.id, f: F ? x.fga / F : 0, t: T ? x.tov / T : 0 })); }));
+    const top = shares.slice().sort((a, b) => b.f - a.f)[0];
+    console.log(`\n### ${size}v${size}${biased}`);
+    console.log(`- Plays in use (exp of the entropy of each team's first-choice mix): median ${pl.length ? pl[Math.floor(pl.length / 2)] : '-'}, lowest ${pl[0] ?? '-'}, highest ${pl[pl.length - 1] ?? '-'} (of ${pl.length} team-games)`);
+    console.log(`- Shot mix of ${fga} attempts: at the rim (dunks, layups, or within 0.91 m) ${pct(rim, fga)} (NBA 22.6%, 0-3 ft, bbr-nba-2025); dunks ${pct(s(g => g.audit.mix.dunk), fga)} (NBA 6.1%, bbr-nba-2025); threes ${pct(s(g => g.audit.mix.three), fga)}; other twos ${pct(fga - rim - s(g => g.audit.mix.three), fga)}`);
+    console.log(`- Pace: ${(fga / 2 / Math.max(1e-9, min)).toFixed(2)} attempts per team per game minute (NBA 1.86: 7318 FGA a team-season / 82 / 48, bbr-nba-2025); ${(s(g => g.audit.mix.poss) / Math.max(1e-9, min)).toFixed(2)} possessions and ${(s(g => g.audit.mix.pts) / Math.max(1e-9, min)).toFixed(2)} points a game minute (both teams)`);
+    console.log(`- Possession length (sim seconds): median of games ${med.length ? med[Math.floor(med.length / 2)] : '-'} s, under 5 s ${pct(U, L)}`);
+    console.log(`- Usage: largest share of a team's attempts ${top ? (100 * top.f).toFixed(0) + '% (' + top.at + ')' : '-'}; largest share of a team's turnovers ${(() => { const t = shares.slice().sort((a, b) => b.t - a.t)[0]; return t ? (100 * t.t).toFixed(0) + '% (' + t.at + ')' : '-'; })()}; an even split is ${(100 / (size)).toFixed(0)}% a seat${size === 5 ? ' (the placeholders never shoot: 50% between a team's two bots)' : ''}`);
+  }
+  console.log('No sourced NBA figure in the repo, so not compared: three share, mid-range share, possessions and points a minute, possession length, usage.');
+}
 console.log('\n## Games');
 for (const size of [...new Set(G.map(g => g.size))].sort()) {
   const g = G.filter(x => x.size === size);

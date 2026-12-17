@@ -94,6 +94,14 @@ one game at a time on every core but one, for 8 hours. The window shows one line
   The stderr line for each game adds the count, the largest and how many were in play. On main at 19708c9, 5v5 seeds 1 to 10 gave
   928 placements: 923 at restarts, placing the four 2v2 players, and 5 in play, from the teammate's catch plan (M62 Results).
   A placement listed as "in play, no restart" is the one to look at first.
+- **Is it real? (M75).** The summary first checks itself. **Attempts:** the box score's field-goal attempts against the shot record (every
+  shot the log saw leave the hand, free throws taken out), by kind; the difference must be 0, and if it is not, every rate below is marked
+  biased. **Identical runs:** the hunt plays seed 1 of each size twice before anything else (`repeat-a.jsonl`, `repeat-b.jsonl`, not
+  counted with the night's games); the two must be the same, or a difference between runs could be mistaken for a real one. Then, for each
+  size, the signs of one play or one player taking over: **plays in use** (the effective number of first choices a team uses: 1 means one
+  play every time), the **shot mix** (at the rim, dunks, threes, other twos) and **pace** (attempts a team per game minute) beside the
+  NBA's where the repo has a sourced figure (rim 22.6%, dunks 6.1%, 1.86 attempts a minute: `bbr-nba-2025`), **possession length** and
+  **usage** (the largest share of a team's attempts and turnovers one player takes). `--no-repeat` skips the two repeat games.
 - **Builds (M73).** `tools\stall-hunt.cmd` runs with `--builds average`: every seat is the same player, the balanced preset's spread
   scaled to 75 overall by the rating budget (ratings 72, block and perimeter defence 48, strength 58), 1.98 m tall with the typical
   wingspan (2.09 m) and weight (97 kg) for that height, and every bot the same (hand-tuned balanced, IQ 100), so the night measures the

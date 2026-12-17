@@ -2,7 +2,7 @@
 // processes at once until a time limit, and appends every game (its stalls, WARN lines and any exception) to stall-runs/<date>/ as it
 // finishes, so a run cut short keeps what it has. In the morning: node tools/stall-hunt-sum.js stall-runs/<date>.
 //
-//   node tools/stall-hunt.js [--hours 8] [--procs N] [--sizes 2,5] [--from 1] [--to N] [--out stall-runs/<date>] [--update] [--builds average|default]
+//   node tools/stall-hunt.js [--hours 8] [--procs N] [--sizes 2,5] [--from 1] [--to N] [--out stall-runs/<date>] [--update] [--builds average|default] [--no-repeat]
 //
 // --procs: processes at once (default: this PC's cores less one, at least 1). Process i plays seeds from + i, from + i + procs, ... so no
 // two play the same seed; each seed is played at every size. A game starts only while the time limit has not passed (so the run ends at
@@ -63,6 +63,12 @@ function update() {
     }
   };
   const tick = setInterval(() => { const m = (Date.now() - t0) / 60e3; process.stdout.write(`\r${m.toFixed(0)} min: ${done} games, ${stalls} stalls, ${errors} errors, ${(done / Math.max(1, m) * 60).toFixed(0)} games an hour   `); }, 5000);
+  // M75: seed 1 of each size played twice first, in two processes, into repeat-a/b.jsonl (not counted with the night's games): the summary
+  // checks the two are the same, so a difference between runs is never read as a difference between settings
+  if (!args.includes('--no-repeat')) for (const size of SIZES) {
+    const pair = [one(size, 1, path.join(OUT, 'repeat-a.jsonl')), PROCS > 1 ? null : undefined].filter(Boolean);
+    if (PROCS > 1) { pair.push(one(size, 1, path.join(OUT, 'repeat-b.jsonl'))); await Promise.all(pair); } else { await pair[0]; await one(size, 1, path.join(OUT, 'repeat-b.jsonl')); }
+  }
   await Promise.all(Array.from({ length: PROCS }, (_, i) => worker(i)));
   clearInterval(tick);
   console.log(`\nDone: ${done} games, ${stalls} stalls, ${errors} errors. Summary: node tools/stall-hunt-sum.js ${path.relative(ROOT, OUT)}`);

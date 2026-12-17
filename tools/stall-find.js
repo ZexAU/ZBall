@@ -168,8 +168,32 @@ const GAME = size => `(() => {
     const d = decisions.find(x => x.first && x.t >= a.t && x.t < t1 && x.st && x.st.team === a.team);
     choices.poss.push({ team: a.team, first: d ? d.k : '(none logged)', by: d ? d.st.style + ', IQ ' + d.st.iq : null, pts: (end[a.team] || 0) - (a[a.team] || 0) });
   }
+  // M75: IS IT REAL? (a) attempts: the box (rules.box fga) against the shot record (every "Shot from" the log wrote when a shot left the hand,
+  // free throws taken out, each given its kind by the FINISH line at the same moment) and against the stats rows, by kind; (b) to (e) below.
+  const audit = { box: { fga: rules.box.home.fga + rules.box.away.fga, tpa: rules.box.home.tpa + rules.box.away.tpa }, log: {}, rec: {}, recFga: {} };
+  { let ftNext = 0; const fin = [], shots = [];
+    for (const l of logs) { const m = l.match(/^\\s*([\\d.]+)s (\\w+)\\s+(.*)$/); if (!m) continue; const t = +m[1];
+      if (m[2] === 'RULES' && /^Free throw \\d+ of \\d+ for /.test(m[3])) ftNext++;
+      if (m[2] === 'FINISH') { if (/^Dunk let go|^Dunk release/.test(m[3])) fin.push({ t, k: 'dunk' }); else if (/^Layup chance/.test(m[3])) fin.push({ t, k: 'layup' }); }
+      if (m[2] === 'SHOT' && /^Shot from [\\d.]+ m(,|$)/.test(m[3])) { if (ftNext > 0) { ftNext--; shots.push({ t, k: 'ft' }); } else shots.push({ t, k: null }); } }
+    for (const q of shots) { const f = q.k ? null : fin.find(f => Math.abs(f.t - q.t) < 0.02); const k = q.k || (f ? f.k : 'jump shot'); audit.log[k] = (audit.log[k] || 0) + 1; } }
+  const kindOf = s => s.kind === 'ft' ? 'ft' : s.kind === 'dunk' || s.kind === 'layup' ? s.kind : 'jump shot';
+  for (const s of STATS.shots) { const k = kindOf(s); audit.rec[k] = (audit.rec[k] || 0) + 1; if (s.fga && !s.fouled) audit.recFga[k] = (audit.recFga[k] || 0) + 1; }
+  audit.logFga = Object.entries(audit.log).filter(([k]) => k !== 'ft').reduce((a, [, n]) => a + n, 0);
+  // (b) effective number of plays: exp of the entropy of each team's first-choice mix (M64)
+  const effN = a => { const c = {}; for (const x of a) c[x] = (c[x] || 0) + 1; const n = a.length; return n ? +Math.exp(-Object.values(c).reduce((h, v) => h + v / n * Math.log(v / n), 0)).toFixed(2) : null; };
+  audit.plays = { home: effN(choices.poss.filter(p => p.team === 'home').map(p => p.first)), away: effN(choices.poss.filter(p => p.team === 'away').map(p => p.first)) };
+  // (c) shot mix of field-goal attempts (stats rows the box counted): at the rim (0.91 m, the NBA's 0-3 ft), dunks, threes, the rest; pace per game minute
+  const F = STATS.shots.filter(s => s.fga && !s.fouled && !s.ft), mins = ((P.gameMinutes || 10) * 60 - (rules.game || 0)) / 60;
+  audit.mix = { fga: F.length, rim: F.filter(s => s.d <= 0.914).length, dunk: F.filter(s => s.kind === 'dunk').length, three: F.filter(s => s.three).length,
+    mid: F.filter(s => !s.three && s.d > 0.914).length, rimK: F.filter(s => s.kind === 'dunk' || s.kind === 'layup' || s.d <= 0.914).length, minutes: +mins.toFixed(2), poss: (STATS.poss || []).length, pts: rules.box.home.pts + rules.box.away.pts };
+  // (d) possession length, sim seconds from one possession's start to the next
+  { const T = (STATS.poss || []).map(p => p.t).concat([simTime]), L = T.slice(1).map((t, i) => t - T[i]).sort((a, b) => a - b);
+    audit.possLen = { n: L.length, median: L.length ? +L[Math.floor(L.length / 2)].toFixed(2) : null, under5: L.filter(x => x < 5).length }; }
+  // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
+  audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds });
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit });
 })()`;
 
 (async () => {
