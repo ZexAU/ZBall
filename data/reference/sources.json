@@ -165,5 +165,14 @@
   "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh, Sequence-001-009/06/Data/06_12.zip and 06_14.zip)",
   "doi": null,
   "subject": "one subject, about 1.8 m assumed (stature taken from the capture and scaled to 1.8 m); licence: free for all uses"
+ },
+ "bbr-nba-2025": {
+  "type": "league",
+  "authors": "Basketball-Reference (Sports Reference)",
+  "year": 2025,
+  "title": "2024-25 NBA Season Summary: Team Shooting table (League Average row) and Totals table",
+  "ref": "League Average row, 30 teams, 82 games each: Dunks %FGA .061, dunks made 393 per team; Totals FGA 7318 per team; 0-3 ft %FGA .226, FG% .696. Read 16 Dec 2026",
+  "url": "https://www.basketball-reference.com/leagues/NBA_2025.html",
+  "subject": "NBA 2024-25 regular season, all teams"
  }
 }
