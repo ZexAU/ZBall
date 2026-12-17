@@ -288,7 +288,11 @@ Pass lines:
 4. Re-measured after, as they were measured before (the numbers that rested on the frozen restart), each with seeds and before/after:
    `tools/pace-check.js --sizes 2,5 --seeds 1-5` (points a minute, clock running share, possessions a minute: M39, M41);
    `tools/dunk-check.js --sizes 2,5 --seeds 6-10` (dunks, made rate, group (a), paint first: M40, M47, M48); M37's stalled share.
-5. Files: `src/rules.js`, `src/bot.js`, `src/help.js` if the run-back's gate changes, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt`,
+5. CJ's reading (17 Dec 22:53: the inbounder is the defender the dunker just beat, so after the snap he has "a headstart from the rest
+   of the pack"), before and after: for possessions that start after a make, the inbounder's lead when he gets the ball (his distance to
+   the basket he attacks against the nearest opponent's, m: median and share over 2 m), how many of the other team are behind the ball
+   when he gets it, and the share of those possessions that end in a dunk, beside the dunk share of all other possessions.
+6. Files: `src/rules.js`, `src/bot.js`, `src/help.js` if the run-back's gate changes, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt`,
    `test-settings.json`, `docs/rules.md`, `mediator/TASKS.md` (Results).
 Reading rule: seeded, so deterministic (two runs identical, shown); line 2's after values are counts that must be 0, no margin. Line 4 is
 a re-measure, not a target. Stop condition: if a bot cannot keep deciding while the ball is not held by anyone (the bot code assumes a
