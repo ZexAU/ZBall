@@ -72,6 +72,21 @@ noise and take the best (`src/bot.js`: "score every option, keep the best"); the
 narrows to a band, tendencies choose inside). A switch for ZBall's way now exists in the Paper League
 (`knobs.decide = 'score'`, `pool.js --decide score`), not yet run at scale.
 
+## 3d. CJ's direction after overnight run 1 (17 Dec 2026, midday)
+
+- "the plan is now to build what the sim achieves into the headless game, rather than trying to duplicate exact
+  behaviours across systems."
+- "yeah i think all this proves is we can collect data, im not looking into the results any further than that. when we
+  get todays game sorted we'll start collecting real data, perhaps hour long bursts if we need to, to just start seeing
+  a trend as a hint towards what to investigate next. like if slashers start dominating, it's likely cause our movement
+  is currently broken and running in a straight line is OP"
+
+So the Paper League's run results are a proof that the pipeline works, not findings. What carries into the game is the
+measuring: plus-minus for every player on the floor, usage, a decision log with the best option available (IQ as value
+chosen minus best), a pool of random builds, the price analysis with its noise, and the checks against the NBA. The
+game's own runs, in short bursts, then point at what to investigate: a trend is a hint, never a verdict. Route 1 and
+route 2 below are this plan; routes 3 and 4 (a shared record, a transfer check) matter less now.
+
 ## 4. Ways to tie the simulator to the game (the Agent's proposals, best first)
 
 1. **Use the simulator's method on the game itself (no simulator needed).** Random builds through the game's headless
