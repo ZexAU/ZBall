@@ -119,7 +119,7 @@ function skelPose(f) {
   // chest and the arms came off the mesh's shoulders); the classic stick figure keeps them level
   const shRight = typeof sbOn === 'function' && sbOn() ? (() => { const d = vdot(tRight, tUp), r = vsub(tRight, vmul(tUp, d)), l = vlen(r) || 1; return vmul(r, 1 / l); })() : tRight;
   for (const s of [-1, 1]) {
-    const n = s > 0 ? 'R' : 'L'; let S = vadd(chest, vmul(shRight, s * k.shHalf));
+    const n = s > 0 ? 'R' : 'L'; let S = f.shAt && f.shAt.side === n ? f.shAt.p : vadd(chest, vmul(shRight, s * k.shHalf));   // M59: a shoulder given by the game (a dunk)
     let rest = vadd(S, vadd(vmul(tRight, s * 0.06 * f.H), vadd(_v(0, -(k.upper + k.fore + k.hand * 0.5) * 0.97, 0), vmul(tFwd, 0.03 * f.H))));
     if (A['hand' + n]) { const w = A['handW' + n] == null ? 1 : A['handW' + n]; rest = vlerp(rest, loc(A['hand' + n]), Math.max(0, Math.min(1, w))); }
     const t = f.hands[n];
@@ -312,7 +312,11 @@ function drawSkeletons(pp, pyaw) {
     handMesh.visible = !!busy && !(typeof sbOn === 'function' && sbOn());   // the new body has its own hands
     skelGait(r, pp.x, pp.z, H);
     const crouch = stance.mode === 'defend' ? 0.05 : stance.mode === 'square' || stance.mode === 'protect' ? 0.03 : 0;
-    const pose = skelPose({ x: pp.x, feetY, z: pp.z, yaw: pyaw, H, W, vx: pl.vx, vz: pl.vz, air: !pl.grounded, crouch, gait: r.gait, hands, anim: skelAnim('player'), swv: r.swv || (r.swv = {}) });
+    // M59 (dunkPhysics): in the air on a dunk, the dunking arm's shoulder is drawn where the game's reach has it (src/reach.js reachShoulders, the
+    // shoulder the ball is held from), so the hand the game keeps within the arm is a hand the drawn arm reaches: one shoulder for both
+    let shAt = null;
+    if (P.dunkPhysics > 0 && ctl.pending && ctl.pending.finish === 'dunk' && hands.mark) { const g = reachShoulders({ x: pp.x, feetY, z: pp.z, yaw: pyaw, h: H, ws: W })[hands.mark]; shAt = { side: hands.mark, p: _v(g.x, g.y, g.z) }; }
+    const pose = skelPose({ x: pp.x, feetY, z: pp.z, yaw: pyaw, H, W, vx: pl.vx, vz: pl.vz, air: !pl.grounded, crouch, gait: r.gait, hands, anim: skelAnim('player'), swv: r.swv || (r.swv = {}), shAt });
     skelDraw(r, pose); skelMarkAtPalm(handMesh, pose, hands.mark);
   }
   skel.mate.g.visible = P.mateOn;

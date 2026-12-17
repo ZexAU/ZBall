@@ -408,8 +408,10 @@ function decideDunkPhys(pd, at) {
   const thT = Math.acos(Math.max(-1, Math.min(1, d0.x * dT.x + d0.y * dT.y + d0.z * dT.z)));
   const alpha = P.dunkSlamSpeed * P.dunkSlamSpeed / (Math.PI * r * r);
   pd.slam = { phys: true, t0: simTime, side, r, d0, w, thT, alpha, last: { x: from.x, y: from.y, z: from.z }, hist: [{ x: from.x, y: from.y, z: from.z, t: simTime }] };
+  if (pl.grounded) { sl0why(pd, 'the body is landing'); return launchDunkPhys(pd, from, { x: pl.vx, y: 0, z: pl.vz }); }   // M59: already down at the top: let go now, never a slam on the floor
   log('FINISH', 'Slam: the arm drives the ball from ' + from.y.toFixed(2) + ' m high, ' + r.toFixed(2) + ' m from the shoulder, toward the rim (' + (thT * 180 / Math.PI).toFixed(0) + ' degrees of swing to point at it)');
 }
+const sl0why = (pd, why) => { pd.slam.why = why; };
 function stepDunkPhysSlam(pd) {
   // M55: the swing turns toward the rim from where the shoulder is NOW (the body keeps its own speed, so the aim of the swing follows the
   // body: moving on under the rim, the arm drives the ball down and back through it), at the swing's angular speed (alpha x t)
@@ -422,7 +424,7 @@ function stepDunkPhysSlam(pd) {
   if (nl < 1e-5) { n = sl.n || { x: -Math.cos(pl.yaw), y: 0, z: Math.sin(pl.yaw) }; nl = 1; }
   n = { x: n.x / nl, y: n.y / nl, z: n.z / nl }; sl.n = n;
   const w = { x: n.y * d.z - n.z * d.y, y: n.z * d.x - n.x * d.z, z: n.x * d.y - n.y * d.x }, c = Math.cos(om), sn = Math.sin(om);
-  const q = { x: S.x + sl.r * (d.x * c + w.x * sn), y: S.y + sl.r * (d.y * c + w.y * sn), z: S.z + sl.r * (d.z * c + w.z * sn) };
+  const q = finishInReach(pd, { x: S.x + sl.r * (d.x * c + w.x * sn), y: S.y + sl.r * (d.y * c + w.y * sn), z: S.z + sl.r * (d.z * c + w.z * sn) }, 1);   // M59: the palm, not just the ball, stays on the arm
   sl.swung = (sl.swung || 0) + om;
   const v = { x: (q.x - sl.last.x) / dt, y: (q.y - sl.last.y) / dt, z: (q.z - sl.last.z) / dt };
   const down = sl.last.y >= H.y && q.y < H.y;
