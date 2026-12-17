@@ -58,6 +58,8 @@ jobs:
           grep -q "fiveOn: 0," src/tuning.js && sed -i "s#fiveOn: 0,#fiveOn: 1,#" src/tuning.js || echo "::warning::fiveOn default not found in Animation's tuning.js"
           # keep play after a make in full court (M37): on in /test/, off on main
           grep -q "keepAfterMake: 0," src/tuning.js && sed -i "s#keepAfterMake: 0,#keepAfterMake: 1,#" src/tuning.js || echo "::warning::keepAfterMake default not found in Animation's tuning.js"
+          # bots tap for a layup or dunk only when the game's finish check would give one (M44): on in /test/, off on main
+          grep -q "botFinishAsk: 0," src/tuning.js && sed -i "s#botFinishAsk: 0,#botFinishAsk: 1,#" src/tuning.js || echo "::warning::botFinishAsk default not found in Animation's tuning.js"
           grep -q "ownSpeed: 0," src/tuning.js && sed -i "s#ownSpeed: 0,#ownSpeed: 1,#" src/tuning.js || echo "::warning::ownSpeed default not found in Animation's tuning.js (M43)"
           # Visible label and tab title so you always know which build this is.
           sed -i -e "s#<title>#<title>TEST BUILD \xe2\x80\x93 #" -e "s#</body>#<div style=\"position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99999;background:\#d9381e;color:\#fff;font:700 12px/1 sans-serif;letter-spacing:.08em;padding:4px 10px;border-radius:4px;pointer-events:none;opacity:.92\">TEST BUILD \xe2\x80\x93 Animation branch ($V)</div></body>#" index.html
