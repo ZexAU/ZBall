@@ -287,6 +287,137 @@ Three kinds, in a sentence each:
   (`this.shot`) set; at the line `freeThrow` returns nothing while it is set (`src/bot.js` 538 to 542: it clears only once the ball has
   left the hands), and the clock is stopped for the free throw. Listed, not called a cause (one game).
 
+### Pace (M39, 17 Dec 2026, measure only)
+
+`node tools/pace-check.js [--sizes 2,5] [--seeds 1-5] [--out FILE]` (on Animation: it needs the 5v5 code) plays full-court Watch bots
+games on the /test/ settings (`keepAfterMake` 1, `holdCount` 'held', `ownCapsule` 1), 10-minute clock, and reads the game's own records
+(`rules.box`, `STATS.poss`, `STATS.shots`) against the NBA 2024-25 numbers in `docs/research/gamemodes/paperleague/real.js`. Seeds 1 to
+5, Animation 068dda8, twice identical. **The clock:** the game clock stops whenever the ball is dead, after every made
+basket included (`rulesDead`, `src/rules.js`); the NBA's runs on made baskets except in the last two minutes, so the tables give pace
+in game-clock minutes and in sim-time minutes. The NBA's pace here is derived from real.js's average possession (14.88 s, report B.1.4)
+and ORtg (1.145): 2.02 possessions per team per minute, 4.62 points a minute for both teams (no direct pace figure in real.js).
+Zones are basketball-reference's distance buckets; a finish's distance is its take-off spot, so dunks fall in "paint".
+
+#### 2v2 (5 games, 663 possessions, 632 field-goal attempts)
+
+| Measure | Game | NBA 2024-25 | NBA source (real.js) |
+|---|---|---|---|
+| Points per minute, both teams (game clock) | 23.62 | 4.62 | derived: secs_per_poss and pts_per_poss |
+| Possessions per team per game minute | 6.63 | 2.02 | 60 / (2 x secs_per_poss 14.88 s: report B.1.4, inpredictable) |
+| Possessions per team per sim minute | 4.58 | (NBA clock runs on makes) | |
+| Seconds per possession, median: sim / game clock | 6.2 / 4.2 | 14.88 | secs_per_poss (report B.1.4) |
+| Game clock running share of possession time | 69% | no source | |
+| Points per possession | 1.781 | 1.145 | pts_per_poss, ORtg 114.5 (BBR) |
+| Field-goal attempts per possession | 0.95 | no source | |
+| FG% | 90.5% | no source (eFG 0.543) | |
+| Free-throw attempts per FGA | 0.051 | 0.243 | ft_rate (BBR) |
+| Turnovers per possession | 0.068 | 0.126 | tov_rate, TOV% (BBR) |
+| Offensive rebound rate (OREB / (OREB + opp DREB)) | 0.604 | 0.252 | oreb_rate, ORB% (BBR) |
+
+| Zone | Share of FGA | NBA share | FG% | NBA FG% | Attempts |
+|---|---|---|---|---|---|
+| rim | 1.7% | 22.6% | 45.5% | 69.6% | 11 (under 30) |
+| paint | 82.0% | 21.4% | 96.5% | 46.1% | 518 |
+| short_mid | 1.3% | 9.1% | 75.0% | 44.3% | 8 (under 30) |
+| long_mid | 10.6% | 4.8% | 83.6% | 40.0% | 67 |
+| corner3 | 0.6% | 10.7% | 50.0% | 38.8% | 4 (under 30) |
+| above3 | 3.8% | 31.4% | 20.8% | 35.0% | 24 (under 30) |
+
+| Closest defender | Share of FGA | NBA share | FG% | NBA FG% (weak source) | Attempts |
+|---|---|---|---|---|---|
+| very_tight | 0.5% | 6.7% | 66.7% | 39.4% | 3 (under 30) |
+| tight | 42.7% | 38.6% | 93.0% | 42.8% | 270 |
+| open | 27.1% | 29.9% | 89.5% | 47.1% | 171 |
+| wide_open | 29.7% | 24.8% | 89.4% | 51.3% | 188 |
+
+| Shot type | Attempts | FG% | Mean make chance | Mean distance (finishes: take-off), m | Mean closest defender, m |
+|---|---|---|---|---|---|
+| dunk | 509 | 97.6% | 96.5% | 1.85 | 1.82 |
+| jumper | 120 | 63.3% | 71.9% | 7.43 | 2.32 |
+| layup | 2 (under 30) | 50.0% | 85.9% | 1.67 | 1.09 |
+| set | 1 (under 30) | 0.0% | - | 1.09 | 3.58 |
+
+Seconds of sim time from the start of the possession to the shot, median: 4.2 (632 shots).
+
+| How possessions end | Count | Share |
+|---|---|---|
+| make | 585 | 88.9% |
+| turnover: steal | 30 | 4.6% |
+| miss, defensive rebound | 19 | 2.9% |
+| turnover: out of bounds | 19 | 2.9% |
+| foul | 5 | 0.8% |
+
+Gap in points per minute: 5.12x the NBA = pace 3.29x times points per possession 1.56x; share of the gap (log): pace 73%, efficiency 27%.
+
+#### 5v5 (5 games, 631 possessions, 543 field-goal attempts)
+
+| Measure | Game | NBA 2024-25 | NBA source (real.js) |
+|---|---|---|---|
+| Points per minute, both teams (game clock) | 20.28 | 4.62 | derived: secs_per_poss and pts_per_poss |
+| Possessions per team per game minute | 6.31 | 2.02 | 60 / (2 x secs_per_poss 14.88 s: report B.1.4, inpredictable) |
+| Possessions per team per sim minute | 4.40 | (NBA clock runs on makes) | |
+| Seconds per possession, median: sim / game clock | 6.3 / 4.3 | 14.88 | secs_per_poss (report B.1.4) |
+| Game clock running share of possession time | 70% | no source | |
+| Points per possession | 1.607 | 1.145 | pts_per_poss, ORtg 114.5 (BBR) |
+| Field-goal attempts per possession | 0.86 | no source | |
+| FG% | 85.5% | no source (eFG 0.543) | |
+| Free-throw attempts per FGA | 0.125 | 0.243 | ft_rate (BBR) |
+| Turnovers per possession | 0.146 | 0.126 | tov_rate, TOV% (BBR) |
+| Offensive rebound rate (OREB / (OREB + opp DREB)) | 0.525 | 0.252 | oreb_rate, ORB% (BBR) |
+
+| Zone | Share of FGA | NBA share | FG% | NBA FG% | Attempts |
+|---|---|---|---|---|---|
+| rim | 2.2% | 22.6% | 25.0% | 69.6% | 12 (under 30) |
+| paint | 76.2% | 21.4% | 95.9% | 46.1% | 414 |
+| short_mid | 2.2% | 9.1% | 66.7% | 44.3% | 12 (under 30) |
+| long_mid | 7.4% | 4.8% | 95.0% | 40.0% | 40 |
+| corner3 | 2.6% | 10.7% | 14.3% | 38.8% | 14 (under 30) |
+| above3 | 9.2% | 31.4% | 40.0% | 35.0% | 50 |
+
+| Closest defender | Share of FGA | NBA share | FG% | NBA FG% (weak source) | Attempts |
+|---|---|---|---|---|---|
+| very_tight | 1.5% | 6.7% | 87.5% | 39.4% | 8 (under 30) |
+| tight | 41.3% | 38.6% | 85.7% | 42.8% | 224 |
+| open | 13.8% | 29.9% | 77.3% | 47.1% | 75 |
+| wide_open | 43.3% | 24.8% | 89.8% | 51.3% | 235 |
+
+| Shot type | Attempts | FG% | Mean make chance | Mean distance (finishes: take-off), m | Mean closest defender, m |
+|---|---|---|---|---|---|
+| dunk | 395 | 97.0% | 96.4% | 1.85 | 2.78 |
+| jumper | 136 | 58.1% | 61.0% | 7.94 | 2.36 |
+| layup | 8 (under 30) | 75.0% | 57.9% | 1.73 | 2.17 |
+| set | 3 (under 30) | 0.0% | 84.8% | 0.48 | 0.88 |
+
+Seconds of sim time from the start of the possession to the shot, median: 4.2 (542 shots).
+
+| How possessions end | Count | Share |
+|---|---|---|
+| make | 487 | 77.8% |
+| turnover: steal | 48 | 7.7% |
+| turnover: out of bounds | 44 | 7.0% |
+| miss, defensive rebound | 29 | 4.6% |
+| foul | 18 | 2.9% |
+
+Gap in points per minute: 4.39x the NBA = pace 3.13x times points per possession 1.40x; share of the gap (log): pace 77%, efficiency 23%.
+
+**Where the gap comes from** (points a minute = game-clock pace x points per possession; split in log shares):
+
+| | 2v2 | 5v5 |
+|---|---|---|
+| Points a minute, against the NBA | 5.12x | 4.39x |
+| The clock stopping on every dead ball (game-clock pace over sim-time pace) | 1.45x (23%) | 1.43x (24%) |
+| Possessions faster in real time (sim-time pace over the NBA's) | 2.27x (50%) | 2.18x (53%) |
+| Points per possession | 1.56x (27%) | 1.40x (23%) |
+
+**The biggest cause, in a sentence:** nearly every possession is a dunk about 4 s after it starts, and it goes in 97% of the time. 81%
+(2v2) and 73% (5v5) of attempts are dunks, made 97.6% and 97.0% (the model's chance 96.5%, with the closest defender 1.8 to 2.8 m away);
+the median shot comes 4.2 s of sim time into the possession (the NBA's whole possession averages 14.88 s). The code: the bot's drive is
+worth `fin.ep` x (driveBase + driveLane x lane) (`src/bot.js` 365 to 370), and `fin.ep` comes from `finishChance` (`src/shotmodel.js`
+142 to 165: `dunkOpen` 0.97, a contest costs a dunk only `dunkContest` 0.8 of a jump shot's); at about 1.9 points the drive beats every
+other option from the inbound on, so the bots run the floor and dunk, and the efficiency (1.4 to 1.6 points a possession) and the pace
+(possessions 2.2x quicker in real time) come from the same choice. The second cause is the clock stopping on makes (about a quarter of
+the gap). The NBA makes 69.6% at 0 to 3 ft (real.js).
+
 ## 5v5 (M31, 17 Dec 2026, measure only)
 
 What in the game assumes at most two players a side, what a five-a-side headless game would cost, and the order to build it in.
