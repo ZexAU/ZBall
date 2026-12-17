@@ -383,7 +383,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M73: Tonight's hunt plays ten identical average players (75 overall, same body)
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (one hunt option, its default for tonight, a check)        For: the main chat, right after M64 (same files); must be in before CJ starts the run
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (one hunt option, its default for tonight, a check)        For: the main chat, right after M64 (same files); must be in before CJ starts the run
 Why: CJ, 18 Dec 02:53: "have we planned for a pool of randomised players? ... or lock everyone to completely average 75OVR identical builds
 to check the strategy"; 02:54: "it's a small addition". Mediator's answer (chat, 02:53): identical average builds tonight, so the choices and
 rules are what is measured, not one body; a random pool later, after the body limits (M58, backlog).
@@ -399,7 +399,38 @@ Pass lines:
 Keep it lean. Report a hitch at once (Agent rule 9).
 Reading rule: line 2 exact. Stop condition: if a seat's build cannot be set from the tool without code in `src/`, stop and say where.
 Expected in CJ's game: nothing changes; tonight's summary is ten identical players' choices.
-Results (Agent): -
+Results (Agent): Commit 2e16136 (main), tools and docs only, nothing in `src/`: `tools/stall-find.js` (`--builds average|default`, default
+`default`; the record gains `builds`), `tools/stall-hunt.js` (passes `--builds` on, writes "builds X" to the run file), `tools/stall-hunt.cmd`
+(`--builds average`, CRLF kept), `tools/stall-hunt-sum.js` (a "Builds:" line above "Games", the build listed once), `docs/launcher.md`
+("Builds (M73)" bullet).
+How the build is made (in the game context, before the game starts): ratings = 25 + k x (balanced - 25) (25 = costFreeBelow), k found by
+bisection so `buildOverall()` is 75: k 0.93, overall 75 (exact 75.22); body 1.98 m, wingspan `limitWingspan(1.98)` 2.088 m, weight
+`limitMassTypical(1.98)` 97 kg; the defending half from the same values (`kitVertical`); after the start every seat's kit is copied from
+Blue 1's, and every bot gets `iqSpec 100` and no profile (hand-tuned balanced). Today's defaults were already IQ 100 on both sides
+("opp" reads P.oppIQ 100), so the IQ is unchanged; P.oppIQ is set to 100 as well.
+- Pass 1: `npm run check` exit 0, once.
+- Pass 2: short hunt `node tools/stall-hunt.js --procs 2 --sizes 2,5 --from 1 --to 2 --builds average`: 4 games, all to the final horn.
+  Summary: "Builds: average (every seat one build, overall 75 (75.22); 0 games with a seat that differs)" / "1.98 m, wingspan 2.088 m, 97 kg;
+  mid 72, three 72, free 72, close 72, dunk 72, handle 72, block 48, perim 48, rebound 72, strength 58, speed 71.9, quick 72, vertical 72;
+  sprint 6.9 m/s, take-off 4.482 m/s, accel 36.75 m/s²; bots: hand-tuned balanced, IQ 100". Run file ends "builds average".
+  All ten seats of 5v5 seed 1, printed from the record:
+    home1  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | hand-tuned balanced, IQ 100
+    away1  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | hand-tuned balanced, IQ 100
+    home2  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | hand-tuned balanced, IQ 100
+    away2  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | hand-tuned balanced, IQ 100
+    home3  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
+    away3  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
+    home4  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
+    away4  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
+    home5  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
+    away5  h 1.98 ws 2.088 kg 97 str 58 close 72 mid 72 three 72 free 72 dunk 72 reb 72 sprint 6.9 jump 4.482 accel 36.75 | def h 1.98 ws 2.088 kg 97 str 58 vert 0.665 blk 48 per 48 reb 72 | placeholder (no bot), IQ -
+    overall 75 75.22 sameKit true
+  Line 2's "profile, IQ" holds for the four bots; the six 5v5 placeholders are not bots (`fivePlaceholderStep`), so they have no profile
+  or IQ to set. Their body is the same. Giving them one would need the off-ball action set (src/), so I did not stop for it; flagged here.
+- Ball handling (rateHandle) and the free-throw rating are read from P, not from each kit; with every seat the same they are 72 for all.
+- Must not change: no `src/` file; `--builds default` (the default) runs today's game as before.
+- What CJ should expect: nothing in the game. Tonight's summary opens with "Builds: average" and the one build, then the Choices of ten
+  identical players.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
