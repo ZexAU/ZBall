@@ -1,89 +1,78 @@
 
 
-## M37: After a basket, play goes on from where everyone is (full court): only the inbounder is placed
-Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
-Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
-it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
-in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
-bucket, as well as fix the dead ball and make it if you hold it pivoted for 5 seconds, dead ball. we can fix this eventually when our logic
-gets better"
-Today (Animation 40721b2): after a made basket in full court `rulesDead` gives an inbound spot under the basket (`src/rules.js` 168) and
-`rulesGive` and `rulesPlaceYou` (190 to 232) put the team's first player there with the ball, and also move his teammate to a wing at the
-far end (`H.x - H.s * 5`) and the help defender beside him, so there is nobody near to pass to.
-Spec: in full court, after a made basket (and the last made free throw), keep the game state: nobody is moved but the inbounder. The
-inbounder is the scoring-on team's player nearest the inbound spot when the restart comes (not always the team's first player); they are
-given the ball at the spot as today; every other player keeps their position, facing and speed, and has been free to run during the make
-pause. Other restarts (out of bounds, violations, fouls) are unchanged in this task. Half court is unchanged.
-Must not change: half court; restarts other than after a make; the ball's inbound spot.
-Switch: `keepAfterMake` (0 on main, 1 in /test/); with 0 the regression equals the baseline.
+## M39: Why full-court games score four to five times the NBA's rate (measure only)
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 25 minutes (a pace table over seeded games, the causes ranked)        For: the Agent project's main chat
+Why: CJ, 17 Dec 14:30: "a hilarious points per minute". CJ, 17 Dec: "using the NBA as our baseline and sounding board is the right
+decision". M37 (archive): with M36 and M37 on (/test/), both teams score about 210 points in a 10-minute game (2v2 and 5v5); the Mediator's
+runs: 107-124, 113-114, 105-96 and 91-104. The NBA scores about 4.7 points a minute for both teams together (about 225 in 48 minutes:
+`paperleague/real.js` has 2024-25 pace and points per possession); this is 20 to 23. Before M36 and M37 the stalls hid it.
+Spec: measure and report; no change in `src/`. On /test/ settings, full court, 2v2 and 5v5, seeds 1 to 5 (Watch bots, `stall-find.js`'s
+loop or `sim/cli.js`): per game, possessions per game minute, seconds per possession (from gaining the ball to losing it, and the game
+clock's running share), points per possession, shots per possession, shot mix by zone and make rate by zone and openness, turnovers and
+offensive rebounds per possession, and how possessions end (make, miss and defensive rebound, turnover, violation). Beside each, the NBA
+value from `paperleague/real.js` (its source ids), or "no source". Then rank the causes of the gap by how much of it each explains
+(pace against efficiency), and name the code behind the biggest (file and line).
+Must not change: anything in `src/`, `sim/`; the regression run.
 Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. Full court, 2v2 and 5v5, seeds 1 to 10: at every restart after a make, every player but the inbounder is within 0.05 m of where they
-   were the step before the restart (count of restarts, largest jump); the inbounder is the team's nearest player (count where not: 0).
-3. M35's stall finder on the same games, before and after (and with M36's 'held' if it has landed): stalled share of game time per size.
-   The reading rule says what counts as a drop.
-4. A human seat (a scripted pad game, 2v2 full court): after a make against his team, if the nearest player is his teammate, what the
-   human controls and whether he can still play is stated (log lines); nothing locks him out.
-5. `five-check.js same` still gives the same game in the browser and the sim with the switch on.
-6. Files: `src/rules.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), `pages.yml` on main, `docs/rules.md`,
-   `mediator/TASKS.md` (Results).
-Reading rule: line 3's noise: the same games are seeded, so any change is real; the drop counts only if the held-ball stalls after makes
-(M35's kind) go down. Stop condition: if the human's controls are bound to the team's first player in a way that this would break (line 4),
-stop and report how they are bound before changing it.
-Expected in CJ's game: at /test/, after a basket the players stay where they were; the nearest player of the team scored on takes the ball
-under the basket while his teammates are still around him, so he has someone to pass to. No more everyone reset to the same spots.
+1. The table per game size, game against NBA, with sources; two runs identical.
+2. The gap split: points per minute = possessions per minute x points per possession, each factor against the NBA, and its share of the
+   gap.
+3. The biggest cause named with file and line, with one replayed possession showing it (log lines).
+4. Files: a script under `tools/`, `docs/headless-sim.md` ("Pace"), `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic; groups under 30 events are listed, not concluded on. Stop condition: if the game clock does not
+run as a real clock does (stopped on makes in the last minutes only, as the NBA), say how it runs and measure in sim time as well.
+Expected in CJ's game: nothing changes; CJ gets why the scores are so high, in a sentence or two, and the fix is the next task.
 Results (Agent, 17 Dec 2026):
-- Files and commits: Animation e9d1efb: `src/rules.js` (`rulesDead` marks a restart after a make; `rulesGive(team, why, spot, made)`: with
-  `keepAfterMake` and a make in full court the inbounder is `rulesInbounder(team, at)`, the team's player nearest the spot among those
-  who can take the ball, and `rulesPlaceYou(..., keep)` places only him and the ball: no teammate wing spot, no help spot, no
-  `defSetOn` reset), `src/tuning.js` (`keepAfterMake` 0), `src/panel.js` (Rules folder slider), `tools/baseline.txt` (settings line only:
-  `"keepAfterMake":0`), `docs/rules.md` (the setting), `tools/keep-check.js` (new: line 2), `tools/stall-find.js` (`--set`),
-  `tools/five-check.js` (`same --set`). Main: `.github/workflows/pages.yml` turns it on in /test/ (PR #390, e358983).
-- Line 1: switch off, `node tools/regression.js`: Browser and Headless sim "same as baseline"; `npm run check`: exit 0, every part passed.
-- Line 2: `node tools/keep-check.js --sizes 2,5 --seeds 1-10 --keep 1 --hold held` (M36 landed, so 'held' as on /test/):
-  2v2: 1035 restarts after a make; 5v5: 996. Inbounder seats (2v2) away1 242, home1 250, away2 270, home2 273; (5v5) away2 243, away1
-  258, home2 248, home1 247: the teammate inbounds about half the time. Inbounder not the team's nearest, measured one step before the
-  restart: 2v2 0, 5v5 2 (seed 5 at 792.04 s, the other was nearer by 1.6 cm; seed 6 at 458.53 s, by 0.4 cm; both still nearer after the
-  step; the code picks at the end of the restart step, after everyone has moved, so near ties can go either way; at the moment of the
-  pick it is the nearest by construction). Every other player in the restart step: largest move 0.130 m (2v2) and 0.093 m (5v5); beyond
-  their own travel of the step before 0.111 m and 0.082 m; the same measure for the step before the restart (no restart in it): 0.099 m
-  and 0.065 m. So the restart moves nobody but the inbounder beyond what players move in any step; the 0.05 m of the pass line is less
-  than one step of a player running at 7 m/s (0.058 m), so a raw 0.05 m cannot hold while players keep their speed, as the Spec asks.
-- Line 3, `node tools/stall-find.js --sizes 2,5 --seeds 1-10 --set ...` (stalled share of sim time; held / loose stalls):
-  | Setting | 2v2 | 5v5 |
-  |---|---|---|
-  | before: keepAfterMake 0, holdCount close | 66.5% (124 held, 3 loose; seed 10 never ends) | 62.1% (120 held, 3 loose) |
-  | M36 only: 0, held | 21.3% (0 held, 6 loose) | 17.4% (0 held, 18 loose) |
-  | M37 only: 1, close | 10.1% (36 held, 0 loose) | 37.3% (27 held, 3 loose; seed 6 never ends) |
-  | M37 and M36 (/test/): 1, held | 5.1% (0 held, 2 loose) | 0.0% (none) |
-  Held-ball stalls after makes (M35's kind) go 124 to 36 (2v2) and 120 to 27 (5v5) with M37 alone, and to 0 with both. The last row run
-  twice: identical (md5 136d6db8…). What remains on /test/: two loose-ball stalls in 2v2 (433 s; M35's loose kind).
-  Points per game (both teams, 10-minute clock): before 63 (2v2) and 62 (5v5); M36 only 107 and 110; M37 and M36 211 and 206. Possessions
-  no longer spend about 25 s frozen, so many more of them fit in the clock (about 100 makes a game now). A pace finding for the Mediator.
-- Line 4, a human seat (scripted pad on Blue 1, 2v2 full court, `keepAfterMake` 1, `holdCount` held, seed 1): at 35.91 s after the
-  red basket the nearest blue player is the teammate (home2, a bot): "Inbound for you after the made basket at -11.5, 1.2", the bot
-  dribbles at 35.92 ("held -> dribble"); the human is off the ball (role 'off', ctrl 'pad'), his stick moved him 6.26 m in 1.5 s, and his
-  Square called for the ball at 37.42 s ("CALL You called for the ball"). His controls go with his own player, not with the team's
-  first seat (`controlFrame`, `src/players.js`), so nothing locks him out; the stop condition did not apply.
-- Line 5: `node tools/five-check.js same --set keepAfterMake=1,holdCount=held`: 10 shots each in the first 60 s of game clock, the
-  same list headless and in the browser page ("Same").
-- Line 6: files as listed.
-- Not done: other restarts (out of bounds, violations, fouls) unchanged, as the Spec says; 5v5's placeholder seats never inbound (they
-  cannot take the ball yet). The rules log still says "Inbound for you" when the person's teammate inbounds (the team name is "You").
-- What CJ should expect: at /test/, after a basket in full court nobody snaps back to fixed spots; the scored-on team's nearest player
-  takes it out under the basket with the others where they were; scoring is much faster than before.
-Verdict (Mediator, 17 Dec 2026, 14:45): **Done.** Size 20 minutes; actual 34 (13:53 to 14:27).
-1. Done. `node tools/regression.js` on Animation 3b5e0e0 (Mediator): browser and headless "same as baseline".
-2. Done in substance; the 0.05 m limit was the Mediator's error (rule 4): a player at 7 m/s moves 0.058 m a step, so 0.05 m cannot hold
-   while players keep their speed, as the Spec asks. The right measure is the restart step against an ordinary step. Mediator's run
-   (`tools/keep-check.js --sizes 2,5 --seeds 1-3 --keep 1 --hold held`): 345 and 296 restarts, inbounder not the nearest 0; largest move of
-   anyone else beyond their own travel 0.077 m (2v2; the ordinary step before, 0.077 m) and 0.074 m (5v5; 0.049 m): centimetres, no
-   placement (the old restart moved players metres).
-3. Done. Stalled share on /test/ settings: 2v2 66.5% to 5.1%, 5v5 62.1% to 0.0%; held stalls 0; run twice identical.
-4. Done. Human seat: when his teammate inbounds he plays off the ball, moves and calls for it; nothing locks him out.
-5. Done. `five-check.js same` with both settings: same game in the browser and the sim.
-6. Done.
-Expected in CJ's game: at /test/, after a basket nobody snaps back to fixed spots; the nearest player of the team scored on takes it out
-under the basket with his teammates around him; games flow. Scoring is now far too fast (M39).
+- Files and commits: `tools/pace-check.js` (Animation 068dda8; needs the 5v5 code); `docs/headless-sim.md` "Pace (M39)" (main dc53a39,
+  PR #392) with both full tables; this Results. Nothing in `src/` or `sim/` changed.
+- Command: `node tools/pace-check.js --sizes 2 --seeds 1-5 --out A.json` and `--sizes 5 ...`: full court, Watch bots, /test/ settings
+  (`keepAfterMake` 1, `holdCount` 'held', `ownCapsule` 1), 10-minute clock. Two runs identical (md5 7e78112a… 2v2, e9dc70db… 5v5).
+- Stop condition, said and handled: the game clock stops whenever the ball is dead, after every made basket included (the NBA's runs on
+  makes except in the last two minutes); so pace is given per game-clock minute and per sim-time minute.
+- Line 1 (game against NBA, real.js; full tables with zones, defender bands, shot types and possession ends in the doc):
+  | Measure | 2v2 | 5v5 | NBA 2024-25 (real.js source) |
+  |---|---|---|---|
+  | Points a minute, both teams | 23.62 | 20.28 | 4.62 (derived: secs_per_poss, pts_per_poss) |
+  | Possessions per team per game minute / per sim minute | 6.63 / 4.58 | 6.31 / 4.40 | 2.02 (secs_per_poss 14.88, report B.1.4) |
+  | Seconds per possession, median, sim / game clock | 6.2 / 4.2 | 6.3 / 4.3 | 14.88 |
+  | Points per possession | 1.781 | 1.607 | 1.145 (ORtg, BBR) |
+  | FGA per possession; FG% | 0.95; 90.5% | 0.86; 85.5% | no source; (eFG .543) |
+  | FTA per FGA | 0.051 | 0.125 | 0.243 (BBR) |
+  | Turnovers per possession | 0.068 | 0.146 | 0.126 (TOV%, BBR) |
+  | Offensive rebound rate | 0.604 | 0.525 | 0.252 (ORB%, BBR) |
+  | Dunks, share of FGA, made | 80.5%, 97.6% | 72.7%, 97.0% | no source in real.js (0-3 ft FG% .696) |
+  | Jump shots, share, made | 19.0%, 63.3% | 25.0%, 58.1% | |
+  | Possession ends: make / miss and defensive rebound / turnover | 88.9% / 2.9% / 7.5% | 77.8% / 4.6% / 14.7% | no source |
+  Groups under 30 attempts (rim, short mid, corner threes, layups, set shots) are listed in the doc, not concluded on.
+- Line 2, the gap split (log shares): 2v2 5.12x the NBA = the clock stopping on dead balls 1.45x (23%) x possessions quicker in real time
+  2.27x (50%) x points per possession 1.56x (27%); 5v5 4.39x = 1.43x (24%) x 2.18x (53%) x 1.40x (23%). Pace (the first two) is about
+  three quarters of the gap, efficiency a quarter.
+- Line 3, the biggest cause: nearly every possession is a dunk about 4 s after it starts (median 4.2 s of sim time from the start of the
+  possession to the shot), made 97% of the time with the nearest defender 1.8 to 2.8 m away. Code: the bot's drive value is `fin.ep` x
+  (driveBase + driveLane x lane) (`src/bot.js` 365 to 370), and `fin.ep` comes from `finishChance` (`src/shotmodel.js` 142 to 165:
+  `dunkOpen` 0.97; a contest moves a dunk only `dunkContest` 0.8 of a jump shot's); at about 1.9 points a drive beats every other
+  option from the inbound on. Both the pace and the efficiency come from that one choice. Replayed possession
+  (`node sim/cli.js --rules full --team-size 5 --set keepAfterMake=1 --set holdCount=held --set ownCapsule=1 --replay 1`):
+  40.47 s "Inbound for red after the made basket at 11.5, 1.2"; 41.28 "Opponent: pass 1.70 ... at 19.6 m", the pass ahead; 41.57
+  "defender 2 caught it at 12.21 m/s"; 42.26 "Away bot 2: drive 1.42 (finish 1.90 ...)"; 44.10 "drive 2.11 (finish 1.91, lane 1.00 ...)";
+  44.52 "Away bot 2: dunk"; 45.48 "Dunk chance: open dunk 97%, contest 0.44 -1.58 = 87% | roll 0.83: MAKE"; 45.61 "Two-pointer for red".
+  Five seconds, inbound to basket.
+- Not done: no fix (measure only). The NBA's pace is derived from real.js's average possession and ORtg; real.js has no direct pace,
+  dunk share or possession-end figures ("no source" in the tables).
+- Proposed follow-ups (for the Mediator): (a) finishes: a dunk's chance against real rim finishing (NBA 0 to 3 ft .696) and what a
+  defender near the rim takes off it; (b) the clock: run on made baskets as the NBA does (stopping only in the last two minutes); (c)
+  then measure again with this tool.
+- What CJ should expect: nothing changes. In a sentence: the bots run the floor and dunk on almost every possession, and a dunk almost
+  never misses; and the clock stops after every basket, which the NBA does not do.
+Verdict (Mediator, 17 Dec 2026, 15:05): **Done.** Size 25 minutes; actual 14 (14:37 to 14:51).
+1. Done. The Mediator re-ran `node tools/pace-check.js --sizes 2 --seeds 1-5` on Animation: output md5 7e78112a, the Agent's exactly.
+   NBA values carry real.js's source ids; missing ones say "no source".
+2. Done. 2v2 5.12x the NBA: pace 73% of the gap (clock stopped on every make 1.45x, quicker possessions 2.27x), points per possession
+   27% (1.56x); 5v5 4.39x, the same shape.
+3. Done. Nearly every possession is a dunk about 4 s in (2v2: 80.5% of attempts, 97.6% made; 5v5: 72.7%, 97.0%), nearest defender 1.8
+   to 2.8 m away; `src/bot.js` 365 to 370 (drive value) and `src/shotmodel.js` 142 to 165 (`dunkOpen` 0.97, `dunkContest`); replayed
+   possession: inbound to dunk in five seconds.
+4. Done.
+CJ, 17 Dec 14:53, on reading it: "dunks are OP cause we have no systems in place to help defenders block it". M40 and M41 follow.
 Outside review (after two misses): -
 CJ's game: -
