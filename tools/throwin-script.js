@@ -30,7 +30,7 @@ const TS = require('./test-settings'), SET = TS.fromArgs(process.argv.slice(2)).
     const shots0 = STATS.shots.length, t2 = simTime + 0.8; while (rules.inbound && simTime < t2) D.play(1, { ...N, rs: { x: 0, y: 1, m: 1 } }); step(0.5);
     out.push('(2) shot stick 0.8 s: shots released ' + (STATS.shots.length - shots0) + ', ball ' + ctl.state + ', still holding the throw-in: ' + !!(rules.inbound && rules.inbound.stage === 'hold'));
     const t3 = simTime + 1.5; while (rules.inbound && simTime < t3) D.play(1, { ...N, ...botStick(0, -Math.sign(sp.z), 1) });
-    out.push('(3) walked onto the court: throw-in ' + (rules.inbound ? 'still on' : 'over') + ', possession ' + rules.poss + ' (pad team ' + me.team + ')');
+    out.push('(3) walked onto the court: ' + (__log.lines().filter(l => /stepped onto the court holding/.test(l)).slice(-1)[0] || 'no violation').trim() + '; possession now ' + rules.poss + ' (pad team ' + me.team + ')');
     step(3.0);
     out.push('second: stage after the walk out ' + throwIn());
     step(0.5); { const q = playerBody.translation(); D.play(1, { ...N, ...botStick(mate.x - q.x, mate.z - q.z, 0.25), pass: true, noRecall: true }); } step(2.0);
