@@ -19,6 +19,7 @@ function mateCommit(intent) {
   const it = CATCH_INTENTS[intent], sp = Math.hypot(mate.vx, mate.vz);
   const ux = sp > 0.05 ? mate.vx / sp : 0, uz = sp > 0.05 ? mate.vz / sp : 0;
   mate.plan = { intent, x0: mate.x, z0: mate.z, v0: sp, v1: sp * it.speed, T: it.decel, ux, uz, t0: simTime };
+  mate.replanSaid = false;
 }
 function matePlanAt(t) {                          // where the plan puts the receiver t seconds from commit
   const pl0 = mate.plan, T = pl0.T;
@@ -57,7 +58,18 @@ function stepMate(dt) {
   const pp = playerBody.translation();
   const hasBall = ctl.state === 'mate';
   if (mate.receiving && mate.plan) {              // follow the committed catch plan exactly
-    const t = simTime - mate.plan.t0, q = matePlanAt(t + dt), it = CATCH_INTENTS[mate.plan.intent];
+    let t = simTime - mate.plan.t0, q = matePlanAt(t + dt); const it = CATCH_INTENTS[mate.plan.intent];
+    // M72 (matePlanCap): the plan moves at his own speed, so a step that needs more than his top speed means he was held up (a body in
+    // the way); he re-plans the catch from where he is, at no more than his top speed, instead of jumping to the old plan in one step
+    if (P.matePlanCap > 0) {
+      const top = ownTop(CTX.off), need = Math.hypot(q.x - mate.x, q.z - mate.z) / dt;
+      if (need > top + 1e-6) {
+        const pl0 = mate.plan, vNow = t < pl0.T ? pl0.v0 + (pl0.v1 - pl0.v0) * t / pl0.T : pl0.v1;
+        mate.plan = { ...pl0, x0: mate.x, z0: mate.z, v0: Math.min(vNow, top), v1: Math.min(pl0.v1, top), T: Math.max(0, pl0.T - t), t0: simTime };
+        if (!mate.replanSaid) { mate.replanSaid = true; log('MATE', (CTX.off ? CTX.off.name : 'Teammate') + ' was held up ' + (need * dt).toFixed(2) + ' m behind the catch run: re-plans it from where he is (top speed ' + top.toFixed(1) + ' m/s)'); }
+        t = 0; q = matePlanAt(dt);
+      }
+    }
     mate.vx = (q.x - mate.x) / dt; mate.vz = (q.z - mate.z) / dt;
     if (it.face === 'ball') { const b = ballBody.translation(); mateFace(b.x, b.z); }
     else if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
