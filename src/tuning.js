@@ -317,6 +317,7 @@ const DEFAULTS = {
   pickupCrowd: 0.3,     // m past the defender's body (its low hands): a dribble that bounces this close to it is picked up (forced pick-up; -0.01 = off)
   closeGuard: 5,        // s holding the ball closely guarded before it is a violation (0 = off)
   closeGuardDist: 1.8,  // m: the defender this close (centre to centre) is guarding closely
+  liveAfterMake: 0,     // M51: 1 = full court, play never stops after a made basket: the ball is free under the net for the team scored on, its nearest player goes for it; 0 = the make pause and the placed inbound
   clockOnMakes: 0,      // 1: the game clock keeps running after a made field goal (the pause and the inbound), except in the last 2:00 of the game, as in the NBA (Rule 5 V(b), M41); 0: it stops on every dead ball as before. The shot clock and free throws as before
   keepAfterMake: 0,     // 1: full court, after a made basket or last made free throw nobody is moved but the inbounder, the scored-on team's player nearest the spot (M37); 0: as before, the team's first player inbounds and the others are put on their spots
   holdCount: 'close',   // the 5-second count: 'close' = only while the defender is within closeGuardDist (FIBA, as before); 'held' = while the ball is held at all, any distance (M36, CJ's stopgap)

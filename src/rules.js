@@ -90,7 +90,7 @@ const rules = {
   poss: 'home', shot: 0, game: 0, shotRunning: true, horn: false,
   lastTouch: null, holder: null, reb: false, rimSinceControl: false, cleared: true,
   restart: null, box: { home: blankBox(), away: blankBox() }, hudT: 0, events: [],
-  pf: {}, ft: null, foulShot: null, closeT: 0, holdWho: null,   // personal fouls by player, the free throws being shot, a shooting foul waiting on its shot
+  pf: {}, ft: null, foulShot: null, closeT: 0, holdWho: null, afterMake: null,   // afterMake: M51, the free ball after a made basket   // personal fouls by player, the free throws being shot, a shooting foul waiting on its shot
 };
 
 function rulesSay(msg, toastText) {
@@ -110,7 +110,7 @@ function rulesStart() {
   if (rules.on) { rolesInit(); slotCfgApply(); }
   if (typeof ownColAll === 'function') ownColAll();   // M13: players who start the game in a role they keep get their own collider too (nothing with ownCapsule off)
   rules.box = { home: blankBox(), away: blankBox() }; statsNewGame();
-  rules.events = []; rules.restart = null; rules.pf = {}; rules.ft = null; rules.foulShot = null; rules.horn = false; rules.gameHorn = false; rules.reb = false; rules.lastTouch = null; rules.holder = null;
+  rules.events = []; rules.restart = null; rules.afterMake = null; rules.pf = {}; rules.ft = null; rules.foulShot = null; rules.horn = false; rules.gameHorn = false; rules.reb = false; rules.lastTouch = null; rules.holder = null;
   rulesHud(true);
   if (!rules.on) { rules.phase = 'off'; log('RULES', 'Free play: no rules, clocks or possessions'); return; }
   rules.game = P.gameMinutes * 60;
@@ -164,6 +164,8 @@ function rulesShotEnd(t, made, why) {
   const andOne = rules.foulShot && t.kind === 'shot' && scorer === r.team;
   rulesSay((r.tip ? 'Basket (ball went in off ' + (r.who || 'a loose ball') + ')' : (r.three ? 'Three-pointer' : 'Two-pointer')) + ' for ' + TEAM_NAME[scorer].toLowerCase() + ': +' + pts + '. ' + scoreText(), '+' + pts + '  ' + rules.box.home.pts + ' : ' + rules.box.away.pts);
   if (andOne) { b.andOne++; return rulesShootingFts(1, 'an and-one'); }
+  // M51 (liveAfterMake): full court, play never stops after a make: the ball is a free ball under the net for the team scored on
+  if (P.liveAfterMake > 0 && rules.mode === 'full' && teamCanPlay(other(scorer))) return rulesLiveMake(other(scorer), 'the made basket');
   // after a make the other team takes it out: under that basket in full court, a check at the top in half court
   rulesDead(other(scorer), 'the made basket', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 }, true);
   // M41 (clockOnMakes): as in the NBA (Official Rules, Rule 5 Section V(b), data/reference/nba-clock-rules.json), a made field goal does not
@@ -175,6 +177,32 @@ function rulesShotEnd(t, made, why) {
   }
 }
 
+// M51 (P.liveAfterMake, full court): AFTER A MADE BASKET PLAY NEVER STOPS. No dead phase, nobody placed, no speed zeroed. The ball falls
+// through the net and is a free ball that only `team` (the team scored on) may take: possession and the roles go to that team at once
+// (rolesSwap, each on their own body from where they are, as after a steal), the team's player nearest the ball (rulesInbounder, M37) is the
+// one bound to it and goes for it at his own speed as for any loose ball (his bot: Bot.rebound; a person: their own stick), and the team
+// that scored defends: its players may not take or secure the ball until it is taken (reachFreeBall, rulesDefSecure, rulesDefChase,
+// helpSecure are gated). The shot clock starts when the team takes the ball (Rule 7, data/reference/nba-clock-rules.json); the game clock
+// runs, except in the last 2:00 with clockOnMakes (M41), and always stops with clockOnMakes off (as today's dead ball). A ball that goes out
+// of bounds before it is taken is a dead ball for `team` (today's restart). Taking it out of bounds and an inbound pass: a later task.
+function rulesLiveMake(team, why) {
+  const b = rules.box[team], bt = ballBody.translation();
+  b.poss++; statsPoss(team, why);
+  rules.poss = team; rules.reb = false; rules.rimSinceControl = false; rules.cleared = true; rules.horn = false; rules.closeT = 0;
+  rules.shot = P.shotClock; rules.shotRunning = false; rules.restart = null; rules.phase = 'live'; rules.defHas = false; rules.foulShot = null;
+  const who = rulesInbounder(team, bt);
+  rolesSwap(team, false, twoOn() ? who : undefined);
+  if (twoOn()) { if (CTX.att !== who) bindFor(who); } else if (CTX.help) bindOne();
+  Object.assign(def, { jumpAt: -1, pokeT: 0, pokeCd: 0, shotStart: -1, blockDone: true, ghost: false, guarding: 'you' });
+  ctl.cooldown = 0; ctl.buffer = null; ctl.incoming = null; mate.cooldown = 0;
+  rules.holder = null; rules.lastTouch = null;
+  const stops = P.clockOnMakes > 0 ? rules.game <= 120 : true, t = playerBody.translation();
+  rules.afterMake = { team, t: simTime, gameStops: stops, who: who && who.name };
+  rulesSay('Live after the made basket: ' + TEAM_NAME[team].toLowerCase() + ' ball under the net, ' + (who ? who.name : 'their player') + ' nearest (' + Math.hypot(t.x - bt.x, t.z - bt.z).toFixed(1) + ' m) goes for it. Shot clock starts when they have it; game clock ' + (stops ? 'stopped until then (' + clockText(rules.game) + ' left)' : 'runs') + '. ' + scoreText());
+}
+// M51: the team that scored may not take the ball until the team scored on has it (true: this one may not touch it now)
+const rulesMakeKeepOff = who => !!(rules.afterMake && teamOf(who) !== rules.afterMake.team);
+
 // The ball becomes dead: possession goes to `team`, and play restarts at `spot` after P.deadBall seconds (after a made
 // basket P.makePause if longer, so the moment can land; both clocks stay stopped while the ball is dead;
 // with clockOnMakes the game clock runs after a made field goal outside the last 2:00, M41).
@@ -182,7 +210,7 @@ function rulesShotEnd(t, made, why) {
 function rulesDead(team, why, spot, made) {
   const pause = made ? Math.max(P.deadBall, P.makePause) : P.deadBall;
   if (rules.phase === 'over') return;
-  rules.phase = 'dead'; rules.horn = false; rules.foulShot = null; rules.closeT = 0;
+  rules.phase = 'dead'; rules.horn = false; rules.foulShot = null; rules.closeT = 0; rules.afterMake = null;
   rules.restart = { at: simTime + pause, team, why, spot, made: !!made };
   ctl.cooldown = Math.max(ctl.cooldown, pause + 0.2); mate.cooldown = Math.max(mate.cooldown, pause + 0.2);   // nobody picks up a dead ball
 }
@@ -258,6 +286,8 @@ const rulesHolder = () => ctl.state === 'held' || ctl.state === 'dribble' ? 'you
 // A team took control of a live ball.
 function rulesGained(who) {
   const team = teamOf(who), b = rules.box[team];
+  if (rules.afterMake) { const m = rules.afterMake; rules.afterMake = null;   // M51: the team scored on has the ball: the shot clock starts
+    rulesSay((who === 'you' ? cap(whoName('you')) : who === 'mate' ? 'The teammate' : cap(whoName(who))) + ' took the ball after the made basket, ' + (simTime - m.t).toFixed(2) + ' s after it went through. Shot clock ' + (P.shotClock > 0 ? 'starts' : 'off') + '.'); }
   if (team === rules.poss) {
     if (rules.reb) {
       b.oreb++; rules.reb = false; statsCredit(who, 'oreb');
@@ -309,7 +339,7 @@ function rulesDefSecure() {
 // can: `bot` is the Bot whose anticipation sets how well it judges that (none: the scripted defender, which judges it exactly).
 const defIcSt = {};
 function rulesDefChase(bot) {
-  if (!rules.on || rules.phase !== 'live' || ctl.state !== 'free' || mouse.drag || def.ghost) return null;
+  if (!rules.on || rules.phase !== 'live' || ctl.state !== 'free' || mouse.drag || def.ghost || rulesMakeKeepOff('def')) return null;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return null;
   if (P.interceptOn > 0) {
     const look = bot ? bot.look('def') : (A => icChase(defIcSt, A.me, A.foes, A.mates, 100, 0.12))(icBodies('def'));
@@ -343,7 +373,7 @@ function stepRules(dt) {
   // a shooting foul whose shot never got away (lost before the release): the free throws for a missed shot
   if (rules.foulShot && !track && !pl.finGather && !(ctl.pending && ctl.pending.kind === 'shot') && simTime - rules.foulShot.t > 0.05) return rulesShootingFts(rules.foulShot.three ? 3 : 2, 'a shooting foul (the shot never got away)');
   // CLOCKS
-  rules.game -= dt;
+  if (!(rules.afterMake && rules.afterMake.gameStops)) rules.game -= dt;   // M51: stopped until the ball is taken after a make in the last 2:00 (or with clockOnMakes off)
   if (P.shotClock > 0 && rules.shotRunning) rules.shot -= dt;
   if (track && track.rim && rules.shotRunning && track.kind === 'shot') { rules.shotRunning = false; rules.rimSinceControl = true; }   // shot clock stops once a shot hits the rim
   const shotUp = track && track.kind === 'shot';
@@ -373,6 +403,7 @@ function stepRules(dt) {
   } else if (!mouse.drag && !(track && track.kind === 'test')) {
     const onFloor = b.y - r < 0.03, wall = Math.abs(b.x) > WALL_X - r - 0.03 || Math.abs(b.z) > WALL_Z - r - 0.03;
     if ((onFloor && isOut(b.x, b.z, 0.025)) || wall) {
+      if (rules.afterMake) { const m = rules.afterMake; rulesSay('Ball out of bounds at ' + b.x.toFixed(2) + ', ' + b.z.toFixed(2) + ' before ' + TEAM_NAME[m.team].toLowerCase() + ' took it after the made basket: their ball, inbound there'); return rulesDead(m.team, 'the made basket (out before it was taken)', { x: b.x, z: b.z }); }   // M51
       const touched = rules.lastTouch || (rules.poss === roles.pl ? 'you' : 'def'), team = teamOf(touched);
       if (track) { endShot(false, 'out of bounds'); if (rules.phase !== 'live') return; }
       // a missed shot that goes out is a team rebound for the other side, not a turnover
@@ -384,14 +415,14 @@ function stepRules(dt) {
   // CONTROL: who has the ball now
   if (holder && holder !== rules.holder) rulesGained(holder);
   rules.holder = holder;
-  if (!holder && helpSecure()) {   // 2v2: the off-ball defender's hands on a loose ball (src/help.js)
+  if (!holder && !rulesMakeKeepOff('help') && helpSecure()) {   // 2v2: the off-ball defender's hands on a loose ball (src/help.js)
     rulesTouch('help');
     rulesSay(CTX.help.name + ' secured the loose ball ' + (b.y).toFixed(2) + ' m high');
     if (track) { endShot(false, 'rebounded by ' + CTX.help.name); if (rules.phase !== 'live') return; }
     rulesGained('help');
     return;
   }
-  if (!holder && rulesDefSecure()) {
+  if (!holder && !rulesMakeKeepOff('def') && rulesDefSecure()) {
     rulesTouch('def');
     rulesSay(cap(whoName('def')) + ' secured the loose ball ' + (b.y).toFixed(2) + ' m high');
     if (track) { endShot(false, 'rebounded by the defender'); if (rules.phase !== 'live') return; }
@@ -501,6 +532,7 @@ function rulesFtEnd(t, made) {
   if (F.left > 0) { rules.phase = 'ft'; rules.restart = { at: simTime + P.deadBall, ft: true }; ctl.cooldown = Math.max(ctl.cooldown, P.deadBall + 0.2); return; }
   rules.ft = null;
   const H = attacks(F.team);
+  if (made && P.liveAfterMake > 0 && rules.mode === 'full' && teamCanPlay(other(F.team))) { rules.phase = 'live'; return rulesLiveMake(other(F.team), 'the made free throw'); }   // M51
   if (made) { rules.phase = 'live'; return rulesDead(other(F.team), 'the made free throw', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 }, true); }
   if (!F.live) { rules.phase = 'live'; return rulesDead(other(F.team), 'a last free throw that missed the rim', rules.mode === 'half' ? 'check' : { x: H.x - H.s * 0.9, z: 1.2 }); }
   // missed off the rim: already live, a rebound like any missed shot

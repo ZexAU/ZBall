@@ -70,6 +70,7 @@ function reachFreeBall(who) {
     const b = ballBody.translation(), v = ballBody.linvel();
     if (!(v.y < 0 && b.y < track.h.y - 0.1)) return false;
   }
+  if (typeof rulesMakeKeepOff === 'function' && rulesMakeKeepOff(who)) return false;   // M51: after a make only the team scored on takes the ball
   if (who === 'you') return ctl.cooldown <= 0;
   if (who === 'mate') return P.mateOn && mate.cooldown <= 0 && !(mate.threwT !== undefined && simTime - mate.threwT < 0.15);
   return def.on && !def.ghost && rules.on && simTime - (def.touchT ?? -1e9) >= P.defSecureDelay && !passLeaving();   // the defender goes for loose balls in a game (rules on)
