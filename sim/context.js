@@ -34,6 +34,10 @@ async function loadLibs() {
   // Rapier prints a deprecation note about its init arguments; keep the console clean.
   const warn = console.warn; console.warn = () => {};
   try { await RAPIER.init(); } finally { console.warn = warn; }
+  // Speed only (M34): Rapier's world step times itself with performance.now() several times a step (its own counters, which nothing
+  // reads). In a pool worker (sim/pool.js) that clock is the host's, not the game's (the game has its own, below, on the sim clock),
+  // and nothing else in the worker reads it (sim/match.js times games with Date.now), so there it is fixed: about 7% of a game's time (M34).
+  if (!require('worker_threads').isMainThread) { const t0 = performance.now(); Object.defineProperty(performance, 'now', { value: () => t0, configurable: true }); }
   // The renderer needs WebGL; everything else in three.js (vectors, meshes, groups) is plain JS.
   const T = { ...THREE, WebGLRenderer: makeStub('WebGLRenderer') };
   // Code compiled from the src files is cached here, so making a new copy of the game is cheap.

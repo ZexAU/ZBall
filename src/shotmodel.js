@@ -263,17 +263,44 @@ function planAim(data, spot, made, meter, mu, rng) {
   const bad = Math.min(1, Math.max(0, (meter && meter.bad) || 0)), res = meter ? meter.result : 'green';
   // makes: near the aim centre. misses: near the edge of the make region (rim-outs), farther the worse the release
   const sl = 0.10, ss = 0.07, edge = 0.05 + 0.3 * bad;
-  const near = maps[0], makes = [];
-  if (!made) for (let i = 0; i < L.length; i++) for (let j = 0; j < S.length; j++) if (at(near, i, j)) makes.push([L[i], S[j]]);
-  const toMake = (lo, si) => { let b = 9; for (const [a, c] of makes) { const q = Math.hypot(lo - a, si - c); if (q < b) b = q; } return b; };
-  for (let i = 2; i < L.length - 2; i++) for (let j = 2; j < S.length - 2; j++) {
+  const near = maps[0];
+  // The cells whose 5 x 5 neighbourhood agrees in every map, and for a miss each cell's distance to the nearest make, depend only on
+  // the maps and make or miss: worked out once per data and kept (M34: speed only; the same cells in the same order, the same values)
+  const cache = planAim.cache && planAim.cache.data === data ? planAim.cache : (planAim.cache = { data, sets: new Map() });
+  const key = maps.map(m => data.maps.indexOf(m)).join(',') + '|' + want;
+  let cells = cache.sets.get(key);
+  if (!cells) {
+    // nearest make by rings around the cell: the same hypot over the same make cells, stopping once no farther ring can be nearer
+    const mk = new Uint8Array(L.length * S.length); if (!made) for (let i = 0; i < L.length; i++) for (let j = 0; j < S.length; j++) if (at(near, i, j)) mk[i * S.length + j] = 1;
+    const stepMin = Math.min(grid.long.step, grid.side.step), R = Math.max(L.length, S.length);
+    const toMake = (i0, j0) => {
+      const lo = L[i0], si = S[j0]; let b = 9;
+      for (let r = 0; r <= R; r++) {
+        if ((r - 1) * stepMin > b) break;
+        for (let i = i0 - r; i <= i0 + r; i++) {
+          if (i < 0 || i >= L.length) continue;
+          const edgeRow = i === i0 - r || i === i0 + r;
+          for (let j = j0 - r; j <= j0 + r; j += edgeRow ? 1 : 2 * r || 1) {
+            if (j < 0 || j >= S.length || !mk[i * S.length + j]) continue;
+            const q = Math.hypot(lo - L[i], si - S[j]); if (q < b) b = q;
+          }
+        }
+      }
+      return b;
+    };
+    cells = [];
+    for (let i = 2; i < L.length - 2; i++) for (let j = 2; j < S.length - 2; j++) {
+      let ok = true;
+      for (const m of maps) { for (let di = -2; di <= 2 && ok; di++) for (let dj = -2; dj <= 2 && ok; dj++) if (+at(m, i + di, j + dj) !== want) ok = false; if (!ok) break; }
+      if (ok) cells.push([i, j, made ? 0 : toMake(i, j)]);
+    }
+    cache.sets.set(key, cells);
+  }
+  for (const [i, j, tm] of cells) {
     if (!made && res === 'early' && L[i] > mu) continue;
     if (!made && res === 'late' && L[i] < mu) continue;
     if (!made && (L[i] > mu + 0.33 || Math.abs(S[j]) > 0.35)) continue;   // far-long or far-wide aims can bank in off the glass: misses stay clear
-    let ok = true;
-    for (const m of maps) { for (let di = -2; di <= 2 && ok; di++) for (let dj = -2; dj <= 2 && ok; dj++) if (+at(m, i + di, j + dj) !== want) ok = false; if (!ok) break; }
-    if (!ok) continue;
-    const wt = made ? gaussW(L[i] - mu, sl) * gaussW(S[j], ss) : gaussW(toMake(L[i], S[j]), edge);
+    const wt = made ? gaussW(L[i] - mu, sl) * gaussW(S[j], ss) : gaussW(tm, edge);
     if (wt < 1e-6) continue;
     cand.push([L[i], S[j]]); w.push(wt);
   }
