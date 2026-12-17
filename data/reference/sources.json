@@ -165,5 +165,29 @@
   "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh, Sequence-001-009/06/Data/06_12.zip and 06_14.zip)",
   "doi": null,
   "subject": "one subject, about 1.8 m assumed (stature taken from the capture and scaled to 1.8 m); licence: free for all uses"
+ },
+ "fiba-stats2024": {
+  "type": "fiba",
+  "authors": "FIBA",
+  "year": 2024,
+  "title": "FIBA Statisticians' Manual 2024, version 1.0, chapter 2 Field goals",
+  "ref": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-statisticians-manual-2024.pdf",
+  "doi": null
+ },
+ "fiba-stats2018": {
+  "type": "fiba",
+  "authors": "FIBA",
+  "year": 2018,
+  "title": "FIBA Statisticians' Manual 2018, edition 1, Field goals",
+  "ref": "https://basketballact.com.au/wp-content/uploads/2021/06/FIBA_Stats_Manual_2018.pdf (a member federation's copy)",
+  "doi": null
+ },
+ "ncaa-stats": {
+  "type": "league",
+  "authors": "NCAA",
+  "year": null,
+  "title": "NCAA basketball statisticians' manual, Section 1 Field goals, Articles 1 and 4",
+  "ref": "https://static.csacsports.com/custompages/SID/Manuals/Basketball.pdf (a conference's copy); Article 4 also quoted at https://forum.officiating.com/559585-post1.html",
+  "doi": null
  }
 }
