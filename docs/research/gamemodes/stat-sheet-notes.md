@@ -150,3 +150,56 @@ rating) or a deeper look (a personality trait)."
 - The mock's over-full layout is for choosing, not the final screen. The final sheet shows a readable top layer; each
   stat, when hovered (pad: highlighted), offers a button for more: a **definition** for a rating, a **deeper look** for a
   personality trait (and, by the same pattern, for a tendency, an IQ field or a badge).
+
+## 6. "Dunk monkey": a body the data says cannot exist (18 Dec)
+
+CJ: "we didnt account for all the size things, so now dunk monkey is blowing teams out. 1.5m tall, 2.5m wingspan, 1.9m
+vert"
+
+Notes (against the NBA baseline, CJ's yardstick; numbers from `src/limits.js` and `docs/physical-limits.md`, read on
+Animation 18 Dec):
+
+- **Wingspan:** the repo's data says wingspan = height + 10.8 cm, spread 5.8 cm (`limitWingspan`, z clamped to -2.7 and
+  +4.3, the most extreme measured players). At 1.50 m that is 1.61 m typical and about 1.86 m at the most extreme ever
+  measured. 2.50 m is about 15 spreads above typical. The build menu lets wingspan run from 1.60 to 2.50 m whatever the
+  height (`src/menu.js` 126, `src/gallery.js` 57): `limitWingspan` exists but the menu does not use it.
+- **Reach:** the game's reach is 0.5 x height + 0.79 x wingspan, so this body stands with a 2.73 m reach: more than most
+  centres, on a 1.50 m frame that also gets the short player's speed ceiling, light mass and quickness.
+- **Vertical (corrected, CJ: "apologies, 157cm", with a screenshot of the build menu):** the menu shows 99, 157 cm. That
+  is the cap working: 99 is the best dunk-equivalent vertical ever tested (1.22 m, `LIMIT_REC_V`), and the menu shows the
+  raw jump height behind it (157 cm), not the dunk-equivalent number (`docs/physical-limits.md` already proposes showing
+  the dunk-equivalent instead). Short players are not penalised on vertical, so 99 is allowed at 1.50 m.
+- **Weight:** 38 kg at 1.50 m is a BMI of about 17; the data's typical for that height is about 55 kg (BMI 24.5,
+  `limitMassTypical`). The menu does not hold weight to the height either.
+- **The budget:** the screenshot shows overall 177 against the soft cap of 99, so this is a "special" far over the cap.
+  The budget prices the build but does not stop it; in Practice that may be intended.
+- **Height:** 1.50 m is below any NBA player (the shortest were about 1.60 m). Allowing it can be a deliberate departure,
+  but then its proportions should still follow the data.
+- **Why it wins:** every advantage of a small body (speed, quickness, low mass) plus every advantage of a long one
+  (reach, blocks, dunks), with no cost for the combination. Exactly the "unstoppable archetype" CJ wants soft caps to
+  prevent (observation 2).
+- **The fix in CJ's terms:** wingspan, reach and vertical follow the height-based data, with soft caps past it (allowed,
+  steeply more expensive), so an extreme body is possible but pays for it everywhere else. For the Mediator.
+- **"Although it doesnt look like he jumps very high"** (CJ). A likely reason, not checked: the dunk take-off window
+  (`docs/dunk-design.md`, T13) makes a dunk jump only as high as the dunk from that spot needs. With a 2.73 m standing reach
+  the hand is almost at the rim already, so near the basket he needs a small hop; only a take-off from the far edge of his
+  window uses the full vertical. Worth checking whether other jumps (a jump shot, a rebound, a block, a dunk from far out)
+  reach the full height; if they also look low, that is a bug. A bug log of one such jump would show the apex height.
+
+## 7. High flyers jump higher than they need to (18 Dec)
+
+CJ: "gotcha, that was another point i needed to make. only as high as required isn't a very common trait for high flyers"
+
+Notes:
+
+- Today every dunk jumps only as high as it needs (`docs/dunk-design.md`, T13), which makes every player dunk like the
+  most economical player in the league.
+- Ways to make it a player's own, in the model's terms (proposals, none sourced yet):
+  - **A tendency, "jump margin":** how much higher than needed he jumps, measured from his own play like every
+    tendency. Some players skim the rim; high flyers clear it by a lot.
+  - **Personality shapes it:** a high Spotlight leans to the showy jump (CJ's observation 3: personality shows in small,
+    visible moments).
+  - **A real reason to jump higher:** a defender near the rim. Extra height buys room over a contest at the cost of a
+    later dunk and a longer time in the air, a visible counter rather than a die (principle 9).
+- A data question before numbers go in: how much clearance real dunkers take over the rim (tracking or video
+  measurements of hand height at the dunk), and how it differs between high flyers and others.
