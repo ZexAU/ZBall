@@ -270,7 +270,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M60: The overnight stall hunt: one double-click on CJ's PC runs hundreds of seeded games and lists every stall and error by cause
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (a .cmd like tune-overnight.cmd, the stall finder's output, a short test, the morning summary)        For: the main chat, now (before M55)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (a .cmd like tune-overnight.cmd, the stall finder's output, a short test, the morning summary)        For: the main chat, now (before M55)
 Why: CJ, 18 Dec 01:31: "will be in a position to do a sim test tonight? or would give us useless data"; 01:32: "we got about 2 more hours of
 dev time to get something ready for the overnight". Mediator's answer (chat, 01:31): a balance run now measures a game mid-change (dunks,
 the restart); stalls and errors stay true whatever changes, and every stall costs measurements later. A cloud chat's background job stops
