@@ -286,7 +286,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M78: The overnight hunt skips a frozen game: it ends it, records it and moves on
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the game runner, the record, the summary)        For: the main chat, NOW (before CJ starts the run, 03:55)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the game runner, the record, the summary)        For: the main chat, NOW (before CJ starts the run, 03:55)
 Why: CJ, 18 Dec 03:39 (M71): "on everywhere, with a note to the mediator to include a fail safe task. a frozen game is observed and skipped in the
 training." M71 (archive): 3 of 10 5v5 games freeze to the 2400 s cap (an inbounder pinned among stand-ins), each costing the hunt several games' time.
 Spec: tools only (`tools/stall-find.js` per game, `tools/stall-hunt-sum.js`): a game in one stall longer than 120 s of sim time ends there; its
