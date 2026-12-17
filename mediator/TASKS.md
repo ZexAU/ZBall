@@ -286,7 +286,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M80: A throw-in is only a pass in: the inbounder stays at the spot, cannot shoot or step back out
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (the throw-in's limits for a person and a bot, the counts)        For: the second chat, next (a bug in what CJ plays)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (the throw-in's limits for a person and a bot, the counts)        For: the second chat, next (a bug in what CJ plays)
 Why: CJ, 18 Dec 04:03: "offside is broken. it allows the player to move around and step out of bounds again to do another turnover, and shoot
 from the side as well." M71 (archive, Not done) built the sideline throw-in (`liveRestarts`, src/rules.js `rulesLiveInbound`, the throw-in
 stages near 487; src/bot.js `throwIn()` 498); the rule's source is in `data/reference/throw-in-rule.json` (`throwin-fiba17-nba8`).
@@ -312,7 +312,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M81: After a made basket the ball is inbounded from behind the end line with a pass, as in a real game
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (the end-line throw-in after a make, the run along the line, the counts)        For: the second chat, after M80 (it uses M80's throw-in limits)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (the end-line throw-in after a make, the run along the line, the counts)        For: the second chat, after M80 (it uses M80's throw-in limits)
 Why: CJ, 18 Dec 04:04: "it appears there is still no side out after a made basket, which has been requested multiple times now." 17 Dec 22:52
 ("a sequence of unbroken play between resets, as it would in real life"); 18 Dec 02:51 ("play starts from the side line"). The Mediator
 deferred it twice: M51 ("taking it out of bounds and an inbound pass are a later task") and M71 ("after a make as M51"). Lesson recorded.
