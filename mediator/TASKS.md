@@ -297,7 +297,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M39: Why full-court games score four to five times the NBA's rate (measure only)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 25 minutes (a pace table over seeded games, the causes ranked)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 25 minutes (a pace table over seeded games, the causes ranked)        For: the Agent project's main chat
 Why: CJ, 17 Dec 14:30: "a hilarious points per minute". CJ, 17 Dec: "using the NBA as our baseline and sounding board is the right
 decision". M37 (archive): with M36 and M37 on (/test/), both teams score about 210 points in a 10-minute game (2v2 and 5v5); the Mediator's
 runs: 107-124, 113-114, 105-96 and 91-104. The NBA scores about 4.7 points a minute for both teams together (about 225 in 48 minutes:
