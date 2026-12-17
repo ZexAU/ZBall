@@ -327,7 +327,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M54: A real slam: the hand drives the ball down through the rim and lets go before the dunker lands, the arm never past its length
-Status: In progress        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the slam's drive, the release before landing, the arm, the counts)        For: whichever Agent chat is free (after M53)
+Status: Ready for review        Issue: #295        Opened: 18 Dec 2026        Branch: Animation        Size: 60 minutes (the slam's drive, the release before landing, the arm, the counts)        For: whichever Agent chat is free (after M53)
 Why: CJ, 17 Dec 21:14: "does the hand just carry the ball to the hoop where everything stops and the ball drops from a new position"; 21:15
 (momentum) "very important, means that deflections exist and matter to the outcome"; 18 Dec 00:35: "momentum needs to be done regardless of
 defender ... in isolation it means the dunk still fails". M50 (archive, Not done): with `dunkPhysics` the ball leaves with the hand's speed,
@@ -353,7 +353,43 @@ Reading rule: seeded; line 2's counts must be 0, no margin. Stop condition: if o
 (height, speed, angle, where it hits) rather than tune the rim or steer the ball.
 Expected in CJ's game: at /test/, the dunk is thrown down through the rim with force; the arm stays on the body; a dunker who is pushed or
 stopped short lets go short and can miss.
-Results (Agent): -
+Results (Agent):
+- Commits (Animation): 6280a96 (the change), 08f18fb (merged with M53; sources.json keeps both). Files: `src/finishing.js` (inside
+  `dunkPhysics`: decideDunkPhys sets up the swing; stepDunkPhysSlam drives it; launchDunkPhys logs the release and the hand's speed),
+  `tools/dunk-check.js` (release figures, open and contested; the "short" count is the floor distance only),
+  `tools/dunk-arm-check.js` (slam frames with the feet down), `data/reference/nba-dunks.json` and `sources.json` (one sourced figure).
+- The slam (`stepDunkPhysSlam`): the arm swings the ball about the shoulder where the body is now (reachShoulders, every step), at its own
+  distance from the shoulder (never past the arm). The swing is in the plane from the hand toward the rim's centre, speeding up: the angular
+  acceleration is set so a quarter swing brings the ball to `dunkSlamSpeed`, a feel value for the hand's speed. It lets go at the first of:
+  the ball going down through the rim plane, the swing passing the rim's direction by 0.6 rad, the body about to land (on the floor, or
+  falling to it within two steps), or 0.6 s. The ball leaves with the hand's velocity over the last step (the swing plus the body's motion).
+  Nothing steers it after that. The body after the release is unchanged (dunkAfterCarry still applies; that is M55).
+- Pass 1: `node tools/regression.js` "same as baseline" on 6280a96 and again after the merge; `npm run check` exit 0 (6280a96).
+- Pass 2, `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5` (on 6280a96, before the M53 merge), 2v2 / 5v5:
+  palm past the arm over 1 cm: 0 / 0 frames (M50: 86, 72). MET.
+  Drawn shoulder off its chest place, max: 16.5 / 21.1 cm (M50: 46.8, 47.4); 95th 11.9 / 11.9 cm.
+  Releases after the feet are down: 1 slam frame with the feet down in 1 dunk / 1 in 1. NOT 0.
+  Ball off the palm over 5 cm in the slam: 272 / 317 frames. NOT 0. Not diagnosed. The game's shoulder (reachShoulders, standing, 0.82 x
+  height) and the drawn shoulder (the drawn chest, planted body proportions) are in different places, so a ball the game keeps within
+  the arm is not always where the drawn palm can reach; that is the likely cause, not checked.
+- Pass 3, the release (dunk-check seeds 6-10, after the M53 merge), 2v2 / 5v5:
+  open (a) 32 / 34 dunks: down speed median 2.1 / 2.1 m/s (2.1 to 8.2, 2.1 to 2.2), total median 3.2 / 3.2 (3.0 to 8.2, 3.1 to 5.8), hand
+  over the last 0.1 s median 2.4 / 2.4 m/s.
+  contested 121 / 128: down median 2.1 / 2.1 (-0.9 to 8.8, 1.0 to 8.8), total median 3.2 / 3.2, hand 2.4 / 2.4. Why it was let go, 2v2: down
+  through the rim plane 79, swung past the rim 23, the body landing 19; 5v5: 99, 14, 15.
+  (M50: 0.6 m/s down.) The release is soft because the ball tops out only a few cm over the rim (median 0.02 m under it at the
+  release), so the swing has almost no room to speed up before the ball crosses the plane.
+  Sourced figure: none for a typical slam. One NBA Dunk Score breakdown gives 25 mph (11.2 m/s) ball speed past the rim for one high-power
+  dunk (Power 95 of 100); recorded as `slamBallSpeedPastRim` in `data/reference/nba-dunks.json`, as one example, not a median.
+- Pass 4, `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` (/test/ list with M53's basketAtCrossing on), 2v2 / 5v5: dunks 153 / 162;
+  made 68.6% / 80.2% (NBA 87.3 to 88.8%); open (a) 87.5% (32) / 100% (34); misses 48 / 32: let go short of the rim (floor distance) 33 / 22,
+  off the rim or board 15 / 10; contact on the way up in 7 / 5 of the misses. Before M53 (same code): made 57.4% / 72.3%, open 97.6% /
+  97.8%.
+- Not done: pass 2's two zero counts. One run each (lean).
+- Proposed follow-ups: the hand's reach from the drawn shoulder, so the game and the drawing agree (or the drawing's shoulder put where the
+  game's is); the slam starting from a hand that gets up over the rim (today the carry tops out at the rim, so the drive is short).
+- What CJ should expect at /test/: the dunk is thrown down through the rim rather than set in, but softly (about 3 m/s). The arm stays on
+  the body. A pushed or stopped dunker lets go short and can miss.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
