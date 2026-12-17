@@ -288,7 +288,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M84: Running without R2 drains nothing and refills like standing
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 5 minutes (two defaults, one case)        For: Duet (src allowed)
+Status: In progress      Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 5 minutes (two defaults, one case)        For: Duet (src allowed)
 Why: CJ, 18 Dec 03:52: "moving the stick at full speed without holding R2 is not a sprint and drains no stamina"; 04:23: "stamina doesnt regain
 properly while jogging". M79 (archive, Not done): `fatJog` 0.008/s still drains while jogging or running without R2, and `fatJogSlow` 2 halves the refill.
 Spec: inside `fatigueOn`: `fatJog` default 0 (no drain without R2; the research value stays in the slider's note), `fatJogSlow` default 1 (the
