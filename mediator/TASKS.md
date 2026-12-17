@@ -266,7 +266,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M32: Where a headless game's time goes (measure only), so the sim can be made faster
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a profile of four games, a breakdown, ranked ideas)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (report)        Size: 1.5 hours (a profile of four games, a breakdown, ranked ideas)        For: the Agent project's second chat
 Why: CJ, 17 Dec 11:43: "we need to find a way to speed up the sim". Mediator, 17 Dec: 4 ten-minute 1v1 rules games took 30 s on 2 threads
 (`node sim/cli.js --rules half --matches 4 --seed 1 --minutes 10 --threads 2 --no-stats`: 127x real time, 64x a thread), so a night on
 CJ's PC is about 150,000 games; the Paper League did 7.4 million, and 5v5 will cost more per step (M31).
