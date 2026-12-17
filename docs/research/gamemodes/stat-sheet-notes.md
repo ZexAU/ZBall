@@ -185,3 +185,21 @@ Animation 18 Dec):
   the hand is almost at the rim already, so near the basket he needs a small hop; only a take-off from the far edge of his
   window uses the full vertical. Worth checking whether other jumps (a jump shot, a rebound, a block, a dunk from far out)
   reach the full height; if they also look low, that is a bug. A bug log of one such jump would show the apex height.
+
+## 7. High flyers jump higher than they need to (18 Dec)
+
+CJ: "gotcha, that was another point i needed to make. only as high as required isn't a very common trait for high flyers"
+
+Notes:
+
+- Today every dunk jumps only as high as it needs (`docs/dunk-design.md`, T13), which makes every player dunk like the
+  most economical player in the league.
+- Ways to make it a player's own, in the model's terms (proposals, none sourced yet):
+  - **A tendency, "jump margin":** how much higher than needed he jumps, measured from his own play like every
+    tendency. Some players skim the rim; high flyers clear it by a lot.
+  - **Personality shapes it:** a high Spotlight leans to the showy jump (CJ's observation 3: personality shows in small,
+    visible moments).
+  - **A real reason to jump higher:** a defender near the rim. Extra height buys room over a contest at the cost of a
+    later dunk and a longer time in the air, a visible counter rather than a die (principle 9).
+- A data question before numbers go in: how much clearance real dunkers take over the rim (tracking or video
+  measurements of hand height at the dunk), and how it differs between high flyers and others.
