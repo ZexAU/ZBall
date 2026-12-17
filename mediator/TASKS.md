@@ -296,7 +296,14 @@ full stick without it (up to the build's run speed, not its sprint speed) drains
 extra seats move at most at run speed unless they choose to sprint; their sprint is a choice that reads the bar and the maximum like the ball
 handler's (M77 (d)), on in transition or for a loose ball, off otherwise unless the play is worth it; (c) the penalties and the maximum as M77
 (the numbers untouched: CJ wants the punishment as it is, for those who choose it).
-Must not change: M77's numbers; the switch-off path.
+Added by the Mediator 18 Dec 04:05 (CJ 03:58: "stamina recovery appears to be zero in my test"): (d) the bar refills FAST, as CJ's design says
+(03:08: "instead of a quick drain quick fill" only for the maximum; the bar itself is the quick one): `fatHalf` 57 s (the real PCr half-time)
+and its doubling while jogging (`fatJogSlow`) gave a bar that looks frozen; and full-stick running counted as sprinting, so it never
+refilled while moving. Default the refill to a 2K-like few seconds (proposal: half-time 4 s standing or walking, 8 s jogging or running
+without R2; the real 57 s in the slider's note), refilling whenever not sprinting. The maximum's slow return (0.05 a minute) is unchanged.
+Pass line 2 adds: after an empty bar, 5 s standing and 10 s of full-stick running without R2: the bar (must be at least 0.5 of the maximum
+after 5 s standing).
+Must not change: M77's numbers other than the refill; the switch-off path.
 Switch: inside `fatigueOn`; with it off the regression equals the baseline.
 Pass lines:
 1. `node tools/regression.js` (browser and node) with fatigueOn 0 "same as baseline"; `npm run check` passes (the Mediator runs the browser
