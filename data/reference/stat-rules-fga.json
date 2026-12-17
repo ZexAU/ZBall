@@ -1,0 +1,51 @@
+{
+  "about": "When a shot counts as a field-goal attempt (FGA), for matching the shot record (src/stats.js) to the rules box score (src/rules.js). M29. Short rule wording; no number here.",
+  "sources": [
+    "fiba-stats2024",
+    "fiba-stats2018",
+    "ncaa-stats"
+  ],
+  "rules": [
+    {
+      "id": "fga",
+      "rule": "An FGA is credited when a player shoots, throws or tips a live ball at the opponents' basket to score.",
+      "sources": [
+        "fiba-stats2024",
+        "fiba-stats2018"
+      ]
+    },
+    {
+      "id": "fouled-miss",
+      "rule": "A player fouled in the act of shooting is not charged an FGA unless the shot goes in.",
+      "sources": [
+        "fiba-stats2024",
+        "fiba-stats2018",
+        "ncaa-stats"
+      ]
+    },
+    {
+      "id": "foul-after-release",
+      "rule": "A shooter fouled after the ball is clearly in flight is charged an FGA (the foul does not undo the attempt).",
+      "sources": [
+        "ncaa-stats"
+      ]
+    },
+    {
+      "id": "dead-ball",
+      "rule": "Only a live ball makes an FGA: a shot after the whistle (dead ball) is not one.",
+      "sources": [
+        "fiba-stats2024"
+      ],
+      "note": "follows from the 'live ball' wording of rule fga"
+    },
+    {
+      "id": "nullified-basket",
+      "rule": "An FGA is not charged if the shot is nullified by offensive goaltending or basket interference.",
+      "sources": [
+        "fiba-stats2018",
+        "ncaa-stats"
+      ],
+      "note": "the nearest written rule to ZBall's half-court 'not cleared, no basket' (src/rules.js 157); the clear-the-ball rule itself has no statistician's rule: no source found"
+    }
+  ]
+}
