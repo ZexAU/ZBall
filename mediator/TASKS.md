@@ -377,7 +377,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M81: After a made basket the ball is inbounded from behind the end line with a pass, as in a real game
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (the end-line throw-in after a make, the run along the line, the counts)        For: the second chat, after M80 (it uses M80's throw-in limits)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (the end-line throw-in after a make, the run along the line, the counts)        For: the second chat, after M80 (it uses M80's throw-in limits)
 Why: CJ, 18 Dec 04:04: "it appears there is still no side out after a made basket, which has been requested multiple times now." 17 Dec 22:52
 ("a sequence of unbroken play between resets, as it would in real life"); 18 Dec 02:51 ("play starts from the side line"). The Mediator
 deferred it twice: M51 ("taking it out of bounds and an inbound pass are a later task") and M71 ("after a make as M51"). Lesson recorded.
@@ -397,7 +397,53 @@ Pass lines:
 Keep it lean. Report a hitch at once.
 Expected in CJ's game: after a basket, the other team's player takes the ball out behind the end line, can run along it, and passes it in
 within 5 s; you can pressure the pass.
-Results (Agent): -
+Results (Agent): built 18 Dec 04:48 to 05:20 (git times; the end-line source went in with M80's cc02145). Commit on main: ae1e970.
+Files: src/rules.js (`rulesLiveMake`: with liveRestarts on, a throw-in with `endLine`, its spot behind the end line beside the ball, M41's
+`gameStops`; `rulesEndLineIn`; the stage logic: `wasOut` once his centre is 0.15 m behind the end line, walk-on only after that, 1v1 in play
+only after he has been out; the game clock runs during it unless `gameStops`; the ball is not pinned to the spot), src/handling.js (no pivot
+holding this dead ball, so he can walk out and along the line; no dribble until out, 1v1 too), src/passing.js (`requestPass` refused until
+out: "No pass yet: step behind the end line first"), src/bot.js (the inbounder fetches the ball itself, walks out round the support, the look
+counts from when he is out), tools/stall-find.js (makes and end-line throw-ins: `endLine`), docs/rules.md.
+Source (pass line 3): `throwin-fiba17-nba8`, data/reference/throw-in-rule.json rule `endline-after-score`: FIBA Art. 17.2.7 (any place
+behind the end line, passes between team-mates behind it, 5 s from the first player out) and 17.3.1 (the 1 m limit does not apply on the end
+line after a made basket); NBA Rule 8 II.3 (any point out of bounds at the end line; may pass to a team-mate behind it).
+1. Regression with liveAfterMake 0: "Browser: same as baseline", "Headless sim: same as baseline"; with it on also "same as baseline" both
+   (the regression takes no full-court make), so no re-record. `npm run check` on the M81 tree: exit 0.
+2. `node tools/stall-find.js --sizes 2,5 --seeds 1-5` (M81 with M80's fixes):
+   | | 2v2 | 5v5 |
+   |---|---|---|
+   | Makes (field goals less and-ones, plus last free throws made) | 277 | 255 |
+   | End-line throw-ins after a make | 277 | 255 |
+   | Passed in | 276 | 251 |
+   | Make to pass, s (median, max) | 2.97, 6.65 | 2.85, 6.21 |
+   | Intercepted | 46 | 48 |
+   | 5 s violations | 0 | 0 |
+   | Walk-on violations | 0 | 2 |
+   | Placements over 0.5 m | 0 | 0 |
+   | Games over / frozen | 5 / 0 | 4 / 1 |
+   | Stalls (s) | 6 (77.3) | 6 (173.7, the freeze's 131 in it) |
+   Every make had its end-line throw-in. The ones not passed: the game's last make in each game that ended on one, and the 5v5 freeze.
+   No and-ones or made last free throws were counted in these 10 games (andOnes 0, ftLast 0), so the free-throw path ran in no game here.
+   Games now last 760 to 856 s of sim time (680 to 720 before): the walk out and the look.
+3. One end-line throw-in from a seeded game (2v2 full court, seed 1, `/tmp` script on the M81 tree):
+     8.43s RULES  Two-pointer for red: +2. Blue 0, Red 2
+     8.43s RULES  After the made basket: the ball is dead under the basket. You (blue, 1.9 m away) takes it, steps behind the end line (he may run along it) and passes it in: 5 s from when he has it. Shot clock starts on the touch inside; game clock runs.
+     8.81s RULES  You has the throw-in, 0.38 s after the ball went dead: 5 s to pass it in
+     9.76s RULES  You is behind the end line with the ball, 0.95 s after taking it
+    11.30s BOT    Home bot: passes the throw-in to the teammate after 2.49 s
+    11.38s RULES  Throw-in pass, 2.96 s after the ball went dead (2.57 s held)
+    11.72s RULES  Throw-in touched in by you, 3.30 s after the ball went dead. Clocks start.
+Not done or still wrong:
+- A pass to a team-mate also behind the end line (the source allows it): not built; the pass always goes in.
+- Interceptions are high: 46 of 277 and 48 of 255 (17 to 19 %). The bot inbounder passes to its one team-mate after a 0.8 to 2 s look with
+  no read of the defence, and the team that scored stays in the backcourt to defend it. Proposed follow-up for the Mediator: the inbounder reads
+  whether the pass is open (the intercept model, `icIntercept`) and waits, runs the line or passes to the open man.
+- 5v5 seed 4 froze at 235.9 s: right after a make the inbounder stood still at 7.89, -0.27 among bodies, 4.5 m from the ball. The same
+  5v5 body-jam class as M71 and M80 (CJ's fail-safe note).
+- The pick-up logs "Ball caught ... a live ball" though the ball is dead (the throw-in lines after it are right).
+- No pad script for a person's end-line throw-in (the pass refusal and the walk out are checked only by the bots' runs).
+Expected in CJ's game (for the Mediator to check): after either side scores, the ball drops under the basket; the player nearest it on the team
+scored on picks it up, walks behind the end line, can run along it, and must pass it in within 5 s; the team that scored can defend it.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
