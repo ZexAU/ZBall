@@ -49,7 +49,10 @@ branch: two chats writing it on different branches would conflict). Finished tas
    under the task, and the next task is built on what they agree on. [CJ, 16 Dec: "one chat argues for it, the other argues
    against it, and we look further into what they agree on"]
 12. **Every task has a size** (a time budget, written by the Mediator), set from a count of the work first (M4: 2,540 literals do
-   not fit 2 hours).
+   not fit 2 hours). Sizes are the Agent's working time, calibrated from git (In progress to Ready for review): on 17 Dec, tasks sized
+   1.5 to 3 hours took 5 to 23 minutes (M31 5, M32 19, M33 23, M34 18). CJ, 17 Dec 12:46: "your estimates have been way off, 2 hours is
+   usually like 20 minutes. well use this one as a test". From M35 on, sizes are in minutes, and the verdict records the actual time
+   beside the size, so the next sizes come from the record.
 13. **Test builds default on.** A new switch is on by default in the sandbox and on /test/ from its first push, finished or not, so CJ
    can test it; only `main` keeps it off. A task that stops does not switch its work off there. (CJ, 16 Dec: "why is it default off? i
    mentioned it should default on for testing purposes".)
@@ -241,7 +244,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M36: Holding the ball 5 seconds without dribbling is a violation, wherever the defender is
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 1 hour (one count, a setting, a seeded check)        For: the Agent project's second chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 10 minutes (one count, a setting, a seeded check; the calibration test, CJ 12:46)        For: the Agent project's second chat
 Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
 it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
 in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
@@ -276,7 +279,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M37: After a basket, play goes on from where everyone is (full court): only the inbounder is placed
-Status: Open (after M35, which gives the stall count to judge it by)        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 2 hours (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat)        For: the Agent project's main chat
+Status: Open (after M35, which gives the stall count to judge it by)        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
 Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
 it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
 in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
@@ -313,7 +316,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M35: Why full-court bot games stall (measure only)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (report; tools on main or Animation)        Size: 1.5 hours (a stall finder over seeds, the two kinds traced to file and line)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (report; tools on main or Animation)        Size: 15 minutes (a stall finder over seeds, the kinds traced to file and line)        For: the Agent project's main chat
 Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:46: "Headless ... can get stuck trying to make things work or not observing obvious
 issues". M33 (archive): full-court Watch bots games stall in 2v2 and 5v5 (2v2 seeds 1 to 10: four games with over 150 s of nothing
 changing, seed 10 never ends: the clock stops on a held ball, 2400 s cap; 5v5: three games over 450 s). Two kinds seen: a loose ball every
