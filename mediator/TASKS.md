@@ -323,7 +323,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M56: Fix the after-make stall, then turn play-on-after-a-make and the new dunk on (on the new main, after M57)
-Status: Open (after M57)        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
 Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 00:35 (the dunk: "momentum needs to be done").
 Mediator, 18 Dec 01:15: /test/ deploys main's `test-settings.json` (pages.yml 49-51); main's list lacks `liveAfterMake` and `dunkPhysics`, so
 CJ has had neither. M53 (archive): with liveAfterMake on, 2v2 seed 10 and 5v5 seed 8 stall after a make: the team scored on's taker steers
