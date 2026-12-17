@@ -240,6 +240,78 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M36: Holding the ball 5 seconds without dribbling is a violation, wherever the defender is
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 1 hour (one count, a setting, a seeded check)        For: the Agent project's second chat
+Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
+it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
+in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
+bucket, as well as fix the dead ball and make it if you hold it pivoted for 5 seconds, dead ball. we can fix this eventually when our logic
+gets better"
+Today (Animation 40721b2): the 5-second count runs only while the defender is within `closeGuardDist` 1.8 m (`src/rules.js` 376 to 384),
+and any step past 1.8 m sets it back to 0, so a player who pivots away from the defender is never called.
+Spec: a second way to count, CJ's stopgap ("we can fix this eventually when our logic gets better"): while a player holds the ball
+(`held`, pivoting or not, dribble used or not, on the floor), the count runs whatever the distance to any defender; at `closeGuard` seconds
+(5) it is the same violation as today (other team's ball). It goes back to 0 only when the ball leaves the hands (dribble, pass, shot, a
+loose ball) or possession changes; a pivot, a fake or the defender moving does not reset it. It applies to every holder (5v5 seats too).
+The real closely-guarded count stays as the other choice of the setting.
+Must not change: anything with the setting on today's count; free throws; the dribble rules.
+Switch: `holdCount` ('close' = today, default on main; 'held' = CJ's, on in /test/); with 'close' the regression equals the baseline.
+Pass lines:
+1. Setting 'close': `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. Setting 'held', full-court Watch bots, 2v2 and 5v5, seeds 1 to 10 each (`sim/cli.js --rules full`): from the rules log, no player holds
+   the ball longer than `closeGuard` + one physics step; every 5-second call lists the hold time and the defender's distance; count of calls
+   per game size. Two runs identical.
+3. 2v2 full court seed 10 (it never ended before: M33) reaches the final horn with 'held'.
+4. A pivot reset is gone: a seeded or scripted hold where the holder pivots away past 1.8 m is called at 5 s (log lines shown).
+5. Files: `src/rules.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line only), `.github/workflows/pages.yml` on main
+   (/test/ turns it on), `docs/rules.md`, `mediator/TASKS.md` (Results).
+Reading rule: deterministic (seeded). Stop condition: if a holder in some state cannot dribble, pass or shoot at all (stuck through no
+choice), report that state: it is the next problem, not a reason to bend the count.
+Expected in CJ's game: at /test/, a player who holds the ball and only pivots loses it after 5 seconds, however far he pivots from the
+defender ("5 seconds" in the log and the callout, ball to the other team). In Watch 5v5 and full-court games, the long backcourt freezes
+end at 5 seconds instead of running until the shot clock.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M37: After a basket, play goes on from where everyone is (full court): only the inbounder is placed
+Status: Open (after M35, which gives the stall count to judge it by)        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 2 hours (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat)        For: the Agent project's main chat
+Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
+it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
+in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
+bucket, as well as fix the dead ball and make it if you hold it pivoted for 5 seconds, dead ball. we can fix this eventually when our logic
+gets better"
+Today (Animation 40721b2): after a made basket in full court `rulesDead` gives an inbound spot under the basket (`src/rules.js` 168) and
+`rulesGive` and `rulesPlaceYou` (190 to 232) put the team's first player there with the ball, and also move his teammate to a wing at the
+far end (`H.x - H.s * 5`) and the help defender beside him, so there is nobody near to pass to.
+Spec: in full court, after a made basket (and the last made free throw), keep the game state: nobody is moved but the inbounder. The
+inbounder is the scoring-on team's player nearest the inbound spot when the restart comes (not always the team's first player); they are
+given the ball at the spot as today; every other player keeps their position, facing and speed, and has been free to run during the make
+pause. Other restarts (out of bounds, violations, fouls) are unchanged in this task. Half court is unchanged.
+Must not change: half court; restarts other than after a make; the ball's inbound spot.
+Switch: `keepAfterMake` (0 on main, 1 in /test/); with 0 the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. Full court, 2v2 and 5v5, seeds 1 to 10: at every restart after a make, every player but the inbounder is within 0.05 m of where they
+   were the step before the restart (count of restarts, largest jump); the inbounder is the team's nearest player (count where not: 0).
+3. M35's stall finder on the same games, before and after (and with M36's 'held' if it has landed): stalled share of game time per size.
+   The reading rule says what counts as a drop.
+4. A human seat (a scripted pad game, 2v2 full court): after a make against his team, if the nearest player is his teammate, what the
+   human controls and whether he can still play is stated (log lines); nothing locks him out.
+5. `five-check.js same` still gives the same game in the browser and the sim with the switch on.
+6. Files: `src/rules.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), `pages.yml` on main, `docs/rules.md`,
+   `mediator/TASKS.md` (Results).
+Reading rule: line 3's noise: the same games are seeded, so any change is real; the drop counts only if the held-ball stalls after makes
+(M35's kind) go down. Stop condition: if the human's controls are bound to the team's first player in a way that this would break (line 4),
+stop and report how they are bound before changing it.
+Expected in CJ's game: at /test/, after a basket the players stay where they were; the nearest player of the team scored on takes the ball
+under the basket while his teammates are still around him, so he has someone to pass to. No more everyone reset to the same spots.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M35: Why full-court bot games stall (measure only)
 Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (report; tools on main or Animation)        Size: 1.5 hours (a stall finder over seeds, the two kinds traced to file and line)        For: the Agent project's main chat
 Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:46: "Headless ... can get stuck trying to make things work or not observing obvious
@@ -248,6 +320,8 @@ changing, seed 10 never ends: the clock stops on a held ball, 2400 s cap; 5v5: t
 bot leaves ("an opponent is there sooner", `src/intercept.js`), and a dead ball held in the backcourt whose 5-second count keeps
 restarting (defender at 1.78 to 1.80 m, on the 1.8 m line) until the shot clock forces a heave. Stalls also skew every number the
 overnight run would take.
+Mediator note (12:50): CJ has named the held-ball kind himself (M36, M37: the restart after a basket moves everyone, the inbounder
+pivots away and resets the count). This task still builds the stall finder, which judges M36 and M37, and traces the loose-ball kind.
 Spec: measure and report; no change in `src/`. A stall finder (headless, `tools/`): for full-court rules games, 1v1, 2v2 and 5v5, seeds 1
 to 20, every stretch over 10 s of game time with no change of possession, no shot and the ball in no player's control or held without a
 dribble; per stall: kind, start, length, the players' states and distances, the rules state (counts, clock), and the code that keeps it
