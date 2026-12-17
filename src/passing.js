@@ -23,6 +23,7 @@ function passDirection() {
   return stickToWorld(frameInput.x, frameInput.y) || { x: Math.sin(pl.yaw), z: Math.cos(pl.yaw) };
 }
 function requestPass(kind, target) {
+  if (typeof rulesEndLineIn === 'function' && rulesEndLineIn()) { if (rules.inbound.saidNoPass !== simTime) log('RULES', 'No pass yet: step behind the end line first'); rules.inbound.saidNoPass = simTime; return; }   // M81
   let dir = passDirection();
   if (!target && passTarget(dir) === 'mate') {     // square up to the teammate and let them know
     const p = playerBody.translation(), l = Math.hypot(mate.x - p.x, mate.z - p.z);

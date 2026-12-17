@@ -315,7 +315,7 @@ class Bot {
     if (b.y > top && v.y * v.y + 2 * g * (b.y - top) > 0) t = Math.max(0.2, (v.y + Math.sqrt(v.y * v.y + 2 * g * (b.y - top))) / g);
     // chase it only as far as the lines: a ball bouncing out is let go (a body over a line with it is a turnover)
     // M80: the inbounder takes the ball from outside the line, so it heads for a point 0.6 m beyond the ball, away from the court
-    const ibOut = inb && P.liveRestarts > 0 ? (Math.abs(rules.inbound.spot.z) > COURT_Z ? { x: 0, z: Math.sign(b.z) * 0.6 } : { x: Math.sign(b.x) * 0.6, z: 0 }) : { x: 0, z: 0 };
+    const ibOut = inb && P.liveRestarts > 0 && !rules.inbound.endLine ? (Math.abs(rules.inbound.spot.z) > COURT_Z ? { x: 0, z: Math.sign(b.z) * 0.6 } : { x: Math.sign(b.x) * 0.6, z: 0 }) : { x: 0, z: 0 };
     const to = inb ? { x: b.x + ibOut.x, z: b.z + ibOut.z } : botInBounds(b.x + v.x * t, b.z + v.z * t);
     let tx = to.x - p.x, tz = to.z - p.z; const l = Math.hypot(tx, tz);
     // M56 (inside liveAfterMake): the free ball after a make is taken by walking round the bodies in the way, not into them (a body
@@ -523,6 +523,10 @@ class Bot {
   throwIn() {
     const ib = rules.inbound, held = simTime - ib.holdT, p = playerBody.translation();
     this.choice = null; this.shot = null; this.thinkT = -1;
+    if (ib.endLine && !ib.wasOut) {   // M81: walk out behind the end line first (round the basket support), then the throw-in as M71
+      const w = botRoundBodies(p, ib.spot.x + Math.sign(ib.spot.x) * 0.5, ib.spot.z), m = botStick(w.x - p.x, w.z - p.z, 1);
+      return { ...BOT_NEUTRAL, ...m };
+    }
     if (!twoOn()) { const m = botStick(-p.x * 0.2, -p.z, 0.8); return { ...BOT_NEUTRAL, ...m }; }
     if (ctl.pending) return BOT_NEUTRAL;
     // M80: he took it just past the line; the stick that aims the pass would step him back on. Straight back first (as far as he
@@ -530,7 +534,7 @@ class Bot {
     const side = Math.abs(ib.spot.z) > COURT_Z && !ib.endLine, outD = side ? Math.abs(p.z) - COURT_Z : Math.abs(p.x) - COURT_X;
     if (P.liveRestarts > 0 && outD < 0.6 && held < 3.5) { const m = side ? botStick(0, Math.sign(p.z), 0.7) : botStick(Math.sign(p.x), 0, 0.7); return { ...BOT_NEUTRAL, ...m }; }
     if (this.ibFor !== ib.t) { this.ibFor = ib.t; this.ibWait = 0.8 + Math.random() * 1.2; }
-    if (held < this.ibWait) return BOT_NEUTRAL;
+    if (simTime - (ib.outT != null ? ib.outT : ib.holdT) < this.ibWait) return BOT_NEUTRAL;   // M81: the look starts once he is out
     if (this.ibSaid !== ib.t) { this.ibSaid = ib.t; log('BOT', this.name + ': passes the throw-in to the teammate after ' + held.toFixed(2) + ' s'); }
     const m = botStick(mate.x - p.x, mate.z - p.z, 0.25);
     return { ...BOT_NEUTRAL, ...m, pass: true };

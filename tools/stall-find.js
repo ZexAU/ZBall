@@ -140,9 +140,12 @@ const GAME = size => `(() => {
   }
   // kept in the line: every placement in play (no restart in that step) first, then restart ones, 40 in all at most
   // M71: throw-ins (liveRestarts): each from the log, time from the ball going dead to the pass, intercepted, 5 s violations
-  const TI = []; let ti = null;
+  const TI = [], MK = { fg: 0, ft: 0 }; let ti = null;
   for (const l of rl) { const x = txt(l);
     if (/^Throw-in for /.test(x)) { ti = { t: at(l), pass: null, inter: false }; TI.push(ti); }
+    else if (/^After the made (basket|free throw): the ball is dead under the basket/.test(x)) { ti = { t: at(l), pass: null, inter: false, end: true }; TI.push(ti); }   // M81: the end-line throw-in after a make
+    else if (/^(Two-pointer|Three-pointer|Basket \\()/.test(x)) MK.fg++;
+    else if (/^Free throw (\\d) of \\1 good/.test(x)) MK.ft++;
     else if (ti && /^Throw-in pass/.test(x)) ti.pass = +(at(l) - ti.t).toFixed(2);
     else if (ti && /^Throw-in touched in/.test(x)) { ti.inter = /intercepted/.test(x); ti.touched = true; }
     else if (ti && /5 seconds \\(throw-in\\)/.test(x)) ti.viol = true;
@@ -150,7 +153,11 @@ const GAME = size => `(() => {
   // M80: a throw-in passed but never touched inside before the next one (out untouched); shots taken from out of bounds
   for (let k = 0; k < TI.length - 1; k++) if (TI[k].pass != null && !TI[k].touched) TI[k].maybeOut = true;
   const outShots = (rules.on ? STATS.shots : []).filter(c => !c.ft && (Math.abs(c.x) > 7.5 || c.y < -1.6)), shotsOut = outShots.length, shotsOutAt = outShots.map(c => c.t.toFixed(2) + ' ' + c.kind + ' ' + c.x.toFixed(2) + ',' + c.y.toFixed(2));
-  const throwIns = { n: TI.length, passes: TI.filter(q => q.pass != null).map(q => q.pass), inter: TI.filter(q => q.inter).length, viol: TI.filter(q => q.viol).length, walkOn: TI.filter(q => q.walkOn).length, outUntouched: TI.filter(q => q.maybeOut).length, shotsOut, shotsOutAt };
+  const TIs = TI.filter(q => !q.end);   // M81: the end-line ones after a make are counted on their own (endLine)
+  const throwIns = { n: TIs.length, passes: TIs.filter(q => q.pass != null).map(q => q.pass), inter: TIs.filter(q => q.inter).length, viol: TIs.filter(q => q.viol).length, walkOn: TIs.filter(q => q.walkOn).length, outUntouched: TIs.filter(q => q.maybeOut).length, shotsOut, shotsOutAt };
+  // M81: makes (field goals less and-ones, plus last free throws made) and the end-line throw-ins after them
+  const EL = TI.filter(q => q.end), andOnes = rules.on && rules.box ? rules.box.home.andOne + rules.box.away.andOne : 0;
+  const endLine = { makes: MK.fg - andOnes + MK.ft, fg: MK.fg, andOnes, ftLast: MK.ft, n: EL.length, passes: EL.filter(q => q.pass != null).map(q => q.pass), inter: EL.filter(q => q.inter).length, viol: EL.filter(q => q.viol).length, walkOn: EL.filter(q => q.walkOn).length };
   const placeN = places.length, placeMax = places.reduce((a, q) => Math.max(a, q.d), 0), inPlay = places.filter(q => !q.restart);
   // M64: THE BOTS' CHOICES, read from the game's own log lines (nothing in src/ changes): every decision a bot logs, per seat, and each
   // possession's first choice with the points it brought. The kinds below are the decisions the code logs today (docs/launcher.md).
@@ -214,7 +221,7 @@ const GAME = size => `(() => {
     audit.possLen = { n: L.length, median: L.length ? +L[Math.floor(L.length / 2)].toFixed(2) : null, under5: L.filter(x => x < 5).length }; }
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
-  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns,
+  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine,
     placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, frozen, frozenAfter: FROZEN });
 })()`;
 

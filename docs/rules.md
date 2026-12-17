@@ -64,6 +64,13 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   (`rulesNoShot`), and stepping onto the court with the ball is a violation (ball to the other team, a throw-in from the same place).
   The only way in is a pass touched by a player on the court. 1v1: the throw-in ends when he is on the court and has dribbled, so no
   shot before that. A bot walks round the basket support at its real size (base corner plus a body, 1.05 m).
+  **After a made basket (M81, `liveAfterMake` with `liveRestarts`).** The ball is dead under the basket (and after a last made free throw).
+  The team scored on's player nearest it (M51's choice) takes it where it lies (nobody else may touch it), walks out behind the end line
+  with it (no pivot: a dead ball) and passes it in: FIBA Art. 17.2.7 and 17.3.1, NBA Rule 8 II.3. Until he is behind the line he cannot pass,
+  dribble or shoot ("No pass yet: step behind the end line first"); behind it he may run along the line (no 1 m limit) and back, and
+  stepping onto the court with it is a violation. 5 s from when he has it. Nobody is placed; the team that scored defends from the court.
+  Game clock as M41 (runs, except the last 2:00 and with clockOnMakes off); shot clock from the touch inside. Not built: a pass to a
+  team-mate also behind the end line (the source allows it). With liveRestarts off, M51's free ball under the net as before.
 - **Play on after a make (M51, `liveAfterMake`, full court; on in /test/, off on main).** After a made basket (or a last made free
   throw), play never stops. There is no dead ball after the make: nobody is placed and no speed is zeroed. Possession and the roles go at
   once to the team scored on (each player on their own body, from where they are), and its player nearest the ball (M37's inbounder) goes

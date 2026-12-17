@@ -39,7 +39,7 @@ const deadBall = () => ctl.dead && ctl.state === 'held' && rules.on;
 // past P.catchDribbleStick (or R2 with any move) does it, before the pivot foot lifts. A light touch only steps the free foot.
 const catchOn = () => rules.on && P.deadDribble && P.catchPivot;
 const caughtBall = () => ctl.caught && ctl.state === 'held' && rules.on;
-const footBound = () => (ctl.dead || ctl.caught) && ctl.state === 'held' && rules.on;   // the pivot rules apply (src/player.js, src/anim.js)
+const footBound = () => (ctl.dead || ctl.caught) && ctl.state === 'held' && rules.on && !(rules.inbound && rules.inbound.endLine && P.liveRestarts > 0);   // M81: the end-line throw-in after a make is a dead ball he walks out with and may run along the line   // the pivot rules apply (src/player.js, src/anim.js)
 // who last let go of the ball: any make is credited to it (shot, lob, pass, mouse throw...)
 const SOURCE_NAMES = { 'chest pass': 'Chest pass', 'bounce pass': 'Bounce pass', lob: 'Lob', shot: 'Shot', 'teammate passed': 'Teammate pass', 'mouse flick': 'Mouse flick', 'mouse grab': 'Mouse throw', 'test shot': 'Test shot' };
 let loose = { src: 'Loose ball', from: { x: 0, y: 0, z: 0 }, below: false, prevY: 0 };
@@ -291,7 +291,7 @@ function stepBallControl(dt) {
     // any move with R2 held) starts the dribble at once, first dribble before the pivot foot lifts; a lighter touch
     // pivots. Circle still works but is never needed.
     const push = Math.hypot(frameInput.x, frameInput.y), want = ctl.caught && P.autoDribble && (push >= P.catchDribbleStick || (moving && frameInput.sprint));
-    const inbHold = rules.on && rules.inbound && rules.inbound.stage === 'hold' && twoOn();   // M71: no dribble on a throw-in (1v1 has nobody to pass to: it steps in)
+    const inbHold = rules.on && rules.inbound && rules.inbound.stage === 'hold' && (twoOn() || rulesEndLineIn());   // M81: 1v1 too until he is behind the end line   // M71: no dribble on a throw-in (1v1 has nobody to pass to: it steps in)
     if (!inbHold && (ctl.caught ? (want || inp.dribble) && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead)) {
       setState('dribble', ctl.caught ? (inp.dribble && !want ? 'dribble button, pivot foot still down' : 'stick pushed, pivot foot still down') : 'started moving');
       // carry the ball to the dribble hand, then push
