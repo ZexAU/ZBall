@@ -330,7 +330,8 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
     for (const [name, fn] of Object.entries(roots)) {
       const acc = []; collect(fn(), acc, [], {});
       out.maps[name] = acc.map(a => a.at + ' > ' + a.label);
-      const seen = {}; for (const a of acc) { if (seen[a.label]) out.dups.push(name + ': "' + a.label + '" is in ' + seen[a.label] + ' and in ' + a.at); else seen[a.label] = a.at; }
+      const seen = {}; for (const a of acc) { if (a.label === 'No, go back') continue;   // M57: a confirm's answer (menu.js confirmRow, animview.js, five.js), not an option; with fiveOn on by default two confirms share it
+        if (seen[a.label]) out.dups.push(name + ': "' + a.label + '" is in ' + seen[a.label] + ' and in ' + a.at); else seen[a.label] = a.at; }
       if (name !== 'main menu' && acc.some(a => /^Tools$/.test(a.label) || /Animations|Tuning panel/.test(a.label))) out.tools.push(name);
     }
     return out;

@@ -43,7 +43,7 @@ const ANIM_DEFAULTS = {
   animPlantDrop: 1,      // how far the hips sink while a foot is planted for a cut
   animPGSwing: 0.85,     // planted gait: share of the sandbox's arm swing (CJ, 16 Dec: "the arms swing WAY too much"; 1 = the sandbox's). With the swing centred back (T30 step D): a jog swings about 20 deg forward and 40 back, so the hand passes the hip
   animTurnRate: 800,     // deg/s: the fastest the drawn body turns with the planted gait (a fast spin move is about 360 deg in 0.45 s [est.]); the game's facing can turn faster
-  animGait: 'classic',   // the gait in play: 'classic' (feet swung under the body) or 'planted' (feet fixed on the floor while down, from the motion sandbox, T30)
+  animGait: 'planted',   // the gait in play: 'classic' (feet swung under the body) or 'planted' (feet fixed on the floor while down, from the motion sandbox, T30)
   animStartAccel: 7.4,   // m/s² of speeding up at which the planted gait's steps are fully the quick, short steps of a hard start (sandbox: top speed / 1.15 s)
   animPreview: false     // draw the pose as a thin stick figure (for tuning without the skeleton)
 };

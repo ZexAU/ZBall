@@ -23,7 +23,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Versus bots:** **1v1** or **2v2** with the rules on (half or full court, score, shot clock, fouls). In 1v1 there is
   **no teammate**. In 2v2 you have **one teammate and two opponents**: always offer two opponent slots.
 - **Watch bots:** bots on both sides, you spectate (watch speed option).
-- **5v5 (first cut, M33, switch `fiveOn`, /test/ only):** Tools > Watch 5v5, or `node sim/cli.js --rules full --team-size 5`: ten
+- **5v5 (first cut, M33, switch `fiveOn`, on by default):** Tools > Watch 5v5, or `node sim/cli.js --rules full --team-size 5`: ten
   bots, full court. Four play today's 2v2 game; the other six are placeholders (`fivePlaceholderStep`, src/five.js) until the open
   off-ball action set replaces them. No menus, online or bug-log columns for 5v5 yet (`docs/headless-sim.md` "5v5, first cut").
 - **Online multiplayer (built, 1 friend):** the host picks Teammate or Against you (red, 1v1) for the friend; the
@@ -79,18 +79,17 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   itself and only Done work goes to CJ, with what he should expect. CJ's game is the final check. Each chat starts cold:
   read this file, `docs/DECISIONS.md`, the "Now" section of `docs/STATE.md` (the state), then the task. Nothing important
   lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.
-  Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. Game and animation work
-  goes on the `Animation` branch (TEST build at /test/), docs and `mediator/TASKS.md` on `main`; commit and push through
-  GitHub (every push is a restore point), not CJ's local folder. Before a long session ends, rewrite `docs/STATE.md` "Now".
+  Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. All work goes on `main`
+  (M57, 18 Dec: the Animation build became main; `Animation` is frozen, `legacy` is the game before that, at /legacy/); commit and
+  push through GitHub (every push is a restore point), not CJ's local folder. Before a long session ends, rewrite `docs/STATE.md` "Now".
 - **Talking to CJ.** Re-read `docs/STATE.md` "Now" before telling CJ the state or the next step; never answer from chat
   memory. Plain words: questions are non-technical, lay out the options with a recommendation, and are written as if he
   has been away for days. When the Agent sets a task to Ready for review, it tells CJ in one line ("M3 is ready for the
   Mediator's review") and makes no claim about what he will see: that is the Mediator's, after its check. All of ZBall's
   state lives in the repo: no handoff or state copies in the claude.ai projects' files (at most a one-line pointer).
-- **Switches.** Every new system or behaviour change goes behind its own setting (`src/tuning.js`, in the tuning panel), off
-  by default on `main`; `/test/` may turn it on at deploy time, only through `test-settings.json` (repo root, M46: the deploy writes its
-  values as /test/'s defaults, every measurement tool starts from it, `--build main` / `--fouls on`; `npm run check` checks they agree). With the switch off, the regression run (`node
-  tools/regression.js`) must equal the baseline exactly, shown in the Results. Each switch is listed in the switch register
+- **Switches.** Every new system or behaviour change goes behind its own setting (`src/tuning.js`, in the tuning panel), **on
+  by default** (M57: one build, no /test/ list; CJ plays it on the main link). With the switch off, the regression run (`node
+  tools/regression.js`) must equal the baseline exactly, shown in the Results; then the baseline is re-recorded with it on, the reason in the commit. Each switch is listed in the switch register
   (`docs/STATE.md`) with its status (testing, default, retired); once a new path is the default and stable, the old path
   is deleted and the switch retired, so defaults stay manageable (test the defaults, plus each switch on alone).
 - **Diagnose before building, one change at a time.** Measure where a problem actually fails (from CJ's real play: his bug
@@ -115,14 +114,14 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Gameplay, physics or AI:** run the full regression sims (`npm run check`, `npm run sim:test`; see "Checking a change" in the README).
 - **Networking or online code:** also `npm run check:online`.
 - **Docs-only:** no sims or tests.
-- Merging: CJ gave standing permission to merge your own PR to `main` once required checks pass, except the `Animation` branch, which waits for CJ's live check. Then republish the play link.
+- Merging: CJ gave standing permission to merge your own PR to `main` once required checks pass. Then republish the play link.
 
 ## Republishing the play link
 
 https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA: republish with `publish_files` from up-to-date main
 (`git fetch origin main` first), sending `index.html`, `css/style.css` and every `src/*.js` at their repo paths, in
 `replace` mode. Never publish the single-file online build (`dist/zball.html`) as `index.html`: that shipped stale builds.
-GitHub Pages deploys from main automatically and needs no republish. The same deploy serves the `Animation` branch at https://zexau.github.io/ZBall/test/ (TEST BUILD label, planted gait on by default; deploy-time only). The play link declares the `downloads` capability
+GitHub Pages deploys from main automatically and needs no republish. The same deploy serves the frozen `legacy` branch (the game before 18 Dec, M57) at https://zexau.github.io/ZBall/legacy/ (LEGACY label), the motion sandbox at /sandbox/ (and /test/sandbox/), and /test/ sends to the root. The play link declares the `downloads` capability
 (Export bug log saves through it); a republish keeps it.
 
 ## Spec and doc index

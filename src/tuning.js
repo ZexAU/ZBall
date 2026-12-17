@@ -222,9 +222,9 @@ const DEFAULTS = {
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
   dunkHang: 0.3,        // s your hand stays on the rim after a dunk
-  basketAtCrossing: 0,  // M53: 1 = a ball that goes down through the ring (the swept path between steps crosses the ring's plane inside it) is a basket at that step, and it is dead in the net (nobody takes it) until it has left the net; 0 = the make is counted when the ball is 0.35 m below the rim, and a ball in the net can be taken
+  basketAtCrossing: 1,  // M53: 1 = a ball that goes down through the ring (the swept path between steps crosses the ring's plane inside it) is a basket at that step, and it is dead in the net (nobody takes it) until it has left the net; 0 = the make is counted when the ball is 0.35 m below the rim, and a ball in the net can be taken
   dunkPhysics: 0,       // M50: 1 = no make roll for a dunk: the ball stays on the hand on the arm's own length, leaves where the hand is with its velocity, and the rim decides; 0 = today's roll at the top
-  airDunk: 0,           // 1: in the air with the ball and R2 held, the shot stick dunks when the flight it is in brings the palm over the rim before landing (M45); 0 = a jump shot, as before
+  airDunk: 1,           // 1: in the air with the ball and R2 held, the shot stick dunks when the flight it is in brings the palm over the rim before landing (M45); 0 = a jump shot, as before
   airDunkHandSpeed: 4,  // m/s the hand carries the ball on average from the hold up over the rim in an air dunk: it needs that long (M45). The carry's fastest moment is about 3x this
   layupOpen: 0.92,      // make chance of an open layup by a competent finisher (your close rating)
   layupContest: 1.0,    // share of the jump-shot contest effect a layup feels
@@ -319,9 +319,9 @@ const DEFAULTS = {
   closeGuard: 5,        // s holding the ball closely guarded before it is a violation (0 = off)
   closeGuardDist: 1.8,  // m: the defender this close (centre to centre) is guarding closely
   liveAfterMake: 0,     // M51: 1 = full court, play never stops after a made basket: the ball is free under the net for the team scored on, its nearest player goes for it; 0 = the make pause and the placed inbound
-  clockOnMakes: 0,      // 1: the game clock keeps running after a made field goal (the pause and the inbound), except in the last 2:00 of the game, as in the NBA (Rule 5 V(b), M41); 0: it stops on every dead ball as before. The shot clock and free throws as before
-  keepAfterMake: 0,     // 1: full court, after a made basket or last made free throw nobody is moved but the inbounder, the scored-on team's player nearest the spot (M37); 0: as before, the team's first player inbounds and the others are put on their spots
-  holdCount: 'close',   // the 5-second count: 'close' = only while the defender is within closeGuardDist (FIBA, as before); 'held' = while the ball is held at all, any distance (M36, CJ's stopgap)
+  clockOnMakes: 1,      // 1: the game clock keeps running after a made field goal (the pause and the inbound), except in the last 2:00 of the game, as in the NBA (Rule 5 V(b), M41); 0: it stops on every dead ball as before. The shot clock and free throws as before
+  keepAfterMake: 1,     // 1: full court, after a made basket or last made free throw nobody is moved but the inbounder, the scored-on team's player nearest the spot (M37); 0: as before, the team's first player inbounds and the others are put on their spots
+  holdCount: 'held',   // the 5-second count: 'close' = only while the defender is within closeGuardDist (FIBA, as before); 'held' = while the ball is held at all, any distance (M36, CJ's stopgap)
   defSecureReach: 0.75, // m from the defender's centre it can grab a loose ball (rules on: rebounds and steals)
   defPassGrace: 0.25,   // s after a pass leaves the passer's hands before the defender can take it (no snatching it at the release)
   botTiming: 0.03,      // s: the bots' shot timing spread around the green's centre (smaller = better shooters)
@@ -333,11 +333,11 @@ const DEFAULTS = {
   botStealRecover: 0.4, // s a reach that got nothing leaves the bot defender slowed
   botStealRecoverSpeed: 0.5, // share of top speed while it recovers
   botStealMaxSpeed: 3.5,// m/s: a handler faster than this is driving past: no reach
-  touchControls: 'off', // 'auto': on-screen touch controls on a touch screen (joystick, Shoot, Jump, Pass, Menu; M28); 'off': none
+  touchControls: 'auto', // 'auto': on-screen touch controls on a touch screen (joystick, Shoot, Jump, Pass, Menu; M28); 'off': none
   touchSprintAt: 0.95,  // the touch joystick holds sprint (R2) at this share of its reach or more; 1 = never
-  ownCapsule: 0,       // 1: every player keeps a collision body of their own size on defence and off the ball (M13); 0 = the 1.90 m reference body there, as before
+  ownCapsule: 1,       // 1: every player keeps a collision body of their own size on defence and off the ball (M13); 0 = the 1.90 m reference body there, as before
   botDunkAsk: 0,        // 1: a bot goes for a dunk only if its body could dunk from there (the human R2 test, M7); 0 = from its dunk rating and distance, as before
-  botFinishAsk: 0,      // 1: a bot taps for a layup or dunk only when the game's own finish check (finishFor) would give one for a press now, and asks again until the press (M44); 0 = from its own range test, as before
+  botFinishAsk: 1,      // 1: a bot taps for a layup or dunk only when the game's own finish check (finishFor) would give one for a press now, and asks again until the press (M44); 0 = from its own range test, as before
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
@@ -381,7 +381,7 @@ const DEFAULTS = {
   postRange: 4.5,       // m from the rim: a handler backing in (L2) this close is posted up, and the defender plays them chest to back
   postHold: 0.3,        // m/s the post defender leans into a handler backing in (holds its ground)
   // FOULS (src/fouls.js, rules on only): judged from the bodies, no dice
-  foulsOn: true,        // call fouls with the rules on
+  foulsOn: false,        // call fouls with the rules on
   foulTouch: 0.04,      // m: bodies closer than two body radii plus this are touching
   foulMinClose: 1.5,    // m/s closing speed at the touch that makes it a foul; slower is incidental contact
   foulBumpSpeed: 4.6,   // m/s: whoever moves into the other at no more than this (a jog) only bumps: bodies push back, no call (shooting fouls excepted)
@@ -401,15 +401,15 @@ const DEFAULTS = {
   foulOut: 6,           // personal fouls that foul a player out (a substitute comes on; 0 = never)
   mateOn: true,         // the teammate is on the floor (off: 1v1)
   teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js); 5: 5v5 (only with fiveOn, src/five.js)
-  fiveOn: 0,            // 1: 5v5 can be played (M33, first cut: Tools > Watch 5v5, sim --team-size 5); 0: no 5v5 anywhere, as before
+  fiveOn: 1,            // 1: 5v5 can be played (M33, first cut: Tools > Watch 5v5, sim --team-size 5); 0: no 5v5 anywhere, as before
   fiveZoom: 26,         // m of court shown top to bottom in the iso camera during a 5v5 game (the full court; isoZoom otherwise)
   defOn: true,          // one defender guards the ball handler
   defGuard: 1.3,        // m: how far in front of the ball handler (toward the basket they attack) the defender stands, centre to centre
   defSag: 0.8,          // m of extra cushion for each 4 m/s the handler drives at the basket (so a sprint drive doesn't go straight by)
-  ownSpeed: 0,          // M43: 1 = every body at its own build's speed (upright: its sprint; in the stance: the slide and backpedal shares of it; with the ball: ownDribbleShare) and defender bots may run back; 0 = the fixed caps below (defSpeed, help 0.92 of it)
+  ownSpeed: 1,          // M43: 1 = every body at its own build's speed (upright: its sprint; in the stance: the slide and backpedal shares of it; with the ball: ownDribbleShare) and defender bots may run back; 0 = the fixed caps below (defSpeed, help 0.92 of it)
   ownDribbleShare: 0.88,// M43: top speed with the ball as a share of without (Conte et al. 2020, 20-m linear sprint vs dominant-hand dribble: 3.99 / 4.54 s; data/reference/movement-speeds.json)
   botRunBack: 1,
-  botRimFirst: 0,       // M47: 1 = in transition a defender bot may choose to protect the rim (scored beside stopping the ball and guarding its man); 0 = never (needs ownSpeed)
+  botRimFirst: 1,       // M47: 1 = in transition a defender bot may choose to protect the rim (scored beside stopping the ball and guarding its man); 0 = never (needs ownSpeed)
   botRimW: 6,           // M47: weight of protecting the rim with the ball at the rim, at full speed, nobody between, an even body
   botRimBody: 1,        // M47: per metre of reach plus vertical over the attacker's, more (or less) worth protecting the rim
   botRimOnly: 0.5,      // M47: x this when this defender is the only one who can slow the ball

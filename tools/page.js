@@ -3,6 +3,9 @@
 // frame loop is stopped so a tool steps the physics itself through window.__demo.sim.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
+// --gait classic|planted on a tool's command line does what ZBALL_GAIT does (M57: npm run check pins the animation-reference checks to
+// the classic gait they were written for, on any OS)
+const GAIT_ARG = (i => i >= 0 ? process.argv[i + 1] : '')(process.argv.indexOf('--gait')) || process.env.ZBALL_GAIT || '';
 const ROOT = path.join(__dirname, '..'), NM = path.join(ROOT, 'node_modules');
 // The page loads its libraries from a CDN; serve the same versions from node_modules instead.
 const CDN = {
@@ -31,7 +34,7 @@ async function open(browser, root, opts) {
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.route('**/*', serve(root));
-  await page.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle, gait: process.env.ZBALL_GAIT || '', apx: process.env.ZBALL_AP || '' });
+  await page.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle, gait: GAIT_ARG, apx: process.env.ZBALL_AP || '' });
   await page.goto('http://game.test/index.html');
   try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000, polling: 100 }); }
   catch (e) { console.log('Page did not start. Errors:', errors, await page.evaluate(() => window.__log && window.__log.text())); throw e; }
@@ -44,7 +47,7 @@ async function open(browser, root, opts) {
 async function openPopup(opener, root, opts) {
   const ctx = opener.context(), errors = [];
   await ctx.route('**/*', serve(root));
-  await ctx.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle, gait: process.env.ZBALL_GAIT || '', apx: process.env.ZBALL_AP || '' });
+  await ctx.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle, gait: GAIT_ARG, apx: process.env.ZBALL_AP || '' });
   const [page] = await Promise.all([ctx.waitForEvent('page'), opener.evaluate(() => { window.open('http://game.test/index.html', '_blank', 'popup,width=1280,height=800'); })]);
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

@@ -1,4 +1,7 @@
 // test-settings.js: the /test/ settings in one place (M46). The list is test-settings.json at the repo root.
+// M57 (18 Dec): the Animation build became main and its /test/ list became main's defaults; test-settings.json is gone, so the list is
+// empty, every tool starts from the defaults, and the deploy has no apply step. The file can come back for a later test build: the
+// commands below then work as before.
 //
 //   node tools/test-settings.js apply DIR     the deploy: write the list's values as the defaults in DIR/src/tuning.js or DIR/src/anim.js
 //   node tools/test-settings.js check         npm run check: the deploy reads the list (pages.yml runs "apply" and repeats no listed key in
@@ -14,7 +17,8 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.join(__dirname, '..');
 const FILES = ['src/tuning.js', 'src/anim.js'];
-const LIST = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'test-settings.json'), 'utf8')).settings;
+const LIST_FILE = path.join(ROOT, 'test-settings.json');
+const LIST = () => fs.existsSync(LIST_FILE) ? JSON.parse(fs.readFileSync(LIST_FILE, 'utf8')).settings : {};   // M57: no file, no list (the defaults)
 const plain = v => typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && !/['\\\n]/.test(v));
 const lit = v => typeof v === 'string' ? "'" + v + "'" : String(v);
 const lineRe = k => new RegExp('^(\\s*' + k + ':\\s*)([^,\\n]+?)(,)', 'm');
@@ -48,7 +52,7 @@ function fromArgs(argv) {
 }
 // code for inside a game: each value into P, or AP (the animation's own settings) for the keys that live there
 const applyJs = s => `(() => { const S = ${JSON.stringify(s)}; for (const k in S) { if (typeof AP !== 'undefined' && k in AP) AP[k] = S[k]; else P[k] = S[k]; } })();`;
-const print = run => console.error('Settings: ' + (run.build === 'main' ? "main's defaults" : '/test/ list (test-settings.json)') + (Object.keys(run.settings).length ? ': ' + Object.entries(run.settings).map(([k, v]) => k + '=' + v).join(', ') : ''));
+const print = run => console.error('Settings: ' + (run.build === 'main' || !fs.existsSync(LIST_FILE) ? "main's defaults" : '/test/ list (test-settings.json)') + (Object.keys(run.settings).length ? ': ' + Object.entries(run.settings).map(([k, v]) => k + '=' + v).join(', ') : ''));
 
 module.exports = { LIST, apply, readDefault, fromArgs, applyJs, print };
 
@@ -60,6 +64,11 @@ if (require.main === module) {
     for (const k of r.missing) console.log('::warning::test-settings: ' + k + ' has no default line in ' + dir + "'s src/tuning.js or src/anim.js");
     if (r.bad.length) { console.log('::error::test-settings: not a plain value: ' + r.bad.join(', ')); process.exit(1); }
   } else if (cmd === 'check') {
+    if (!fs.existsSync(LIST_FILE)) {   // M57: no test build; the deploy must not apply a list
+      const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
+      if (/tools\/test-settings\.js"? apply/.test(yml)) { console.log('test-settings check FAILED: pages.yml runs "apply" but there is no test-settings.json'); process.exit(1); }
+      console.log('test-settings check passed: no test-settings.json (M57: one build, the defaults); pages.yml applies no list'); process.exit(0);
+    }
     const errs = [], list = LIST();
     const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
     if (!/tools\/test-settings\.js"? apply/.test(yml)) errs.push('pages.yml does not run "node tools/test-settings.js apply"');

@@ -5,7 +5,151 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, Agent, first chat after M54)
+## Now (18 Dec 2026, Agent, M57: one build)
+
+**Done by M57 (Ready for review):** the Animation build is main. `legacy` = main at a8641cf (01:08), served at /legacy/; main = that plus
+every Animation commit (merge, no conflicts); /test/'s list (main's `test-settings.json`) is now main's defaults, key by key the same
+(13 keys; `liveAfterMake` and `dunkPhysics` stay off until M56); `test-settings.json` is gone and the deploy applies nothing; /test/
+sends to the root; the sandbox is at /sandbox/ (and /test/sandbox/); `Animation` is frozen (fast-forwarded to main, nothing new on it).
+Baseline re-recorded from the new defaults. **Known gap (CJ 01:19, no task):** five animation-reference checks (traj, shot-compare,
+shot-live, dribble-scale, crossover-hand) fail on the planted gait and run in `npm run check` on the classic gait (`--gait classic`);
+dunk-window-check fails one MONO case with `ownSpeed` on and runs with `--set ownSpeed=0`. The game CJ plays is not checked by them.
+
+**Waiting on:** the Mediator, on M57 and M54 (Ready for review); then M56 and M55 on the new main. Open: M30, M27, M26, M11.
+
+**Proposals for the Mediator** (not tasks):
+- M53: M51's after-make taker should go round bodies, and the scoring team leave the space under its own net (2 of 10 games stalled); a 5v5 placeholder should not count as an opponent who can take a loose ball. (M56 has it.)
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
+
+## Switch register
+
+Every switch that changes behaviour, what it changes and its status (`CLAUDE.md` "Switches"). Since M57 (18 Dec) there is one build:
+the switches /test/ had on became main's defaults (status "default"); a "testing" switch is off by default until its task turns it on.
+
+| Setting | Values | Default on main | Status |
+|---|---|---|---|
+| `animGait` (Animation > Gait) | classic, planted | planted (M57) | default (T30); classic is the old gait |
+| `moveModel` (Movement) | arcade, real | real | default (T36); Arcade is the old movement |
+| `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | testing (M3); at 1 the ceilings are exactly the old ones |
+| `botDunkAsk` (Bot IQ > Bots dunk only when they can) | 0, 1 | 0 | testing (M7); 0 is the old dunk choice |
+| `ownCapsule` (Player > Own body on defence) | 0, 1 | 1 (M57) | default (M13); 0 is the 1.90 m reference collision body on defence and off the ball |
+| `fiveOn` (Player > 5v5), with `fiveZoom` (Camera) | 0, 1 | 1 (M57) | default (M33); 0 is no 5v5 anywhere |
+| `keepAfterMake` (Rules > Keep play after a make) | 0, 1 | 1 (M57) | default (M37); 0 puts everyone back on fixed spots after a make |
+| `ownSpeed` (Defender > Own speeds), with `ownDribbleShare` 0.88 and `botRunBack` 1 | 0, 1 | 1 (M57) | default (M43); 0 = the fixed caps (defSpeed 5.5, help 0.92 of it) and no run-back |
+| `liveAfterMake` (Rules: play on after makes) | 0, 1 | 0 | testing (M51); full court, no dead ball after a make; M56 turns it on |
+| `dunkPhysics` (Finishing: dunk by physics) | 0, 1 | 0 | testing (M50, M54, M55); no make roll for a dunk, the rim decides; M56 turns it on |
+| `basketAtCrossing` (Rules > Basket when through the ring) | 0, 1 | 1 (M57) | default (M53); 0 counts the make 0.35 m below the rim, and a ball in the net can be taken |
+| `botRimFirst` (Defender > Bots: protect the rim), with `botRimW` 6, `botRimBody` 1, `botRimOnly` 0.5, `botRimDepth` 1.5, `botRimGather` 1 and `botRimJump` 1 (M48, inside it) | 0, 1 | 1 (M57) | default (M47) |
+| `clockOnMakes` (Rules > Clock runs after makes) | 0, 1 | 1 (M57) | default (M41); 0 = the game clock stops on every dead ball |
+| `touchControls` (Settings > Controls and camera > Touch controls) | 'off', 'auto' | 'auto' (M57) | default (M28); a touch layout for phone testing, shown from the first touch on a touch screen |
+| `holdCount` (Rules > 5-second count) | 'close', 'held' | 'held' (M57) | default (M36); 'held' counts any hold, pivots do not reset it (CJ's stopgap) |
+| `botFinishAsk` (Bot IQ > Bots finish only when they can) | 0, 1 | 1 (M57) | default (M44) |
+| `airDunk` (Finishing > Dunk from the air) | 0, 1 | 1 (M57) | default (M45); slider `airDunkHandSpeed` 4 m/s is a feel value |
+| `foulsOn` (Rules > Fouls) | true, false | false (M57) | default (the /test/ list had fouls off; main had them on before) |
+| Sandbox layer "Reach-aware feet" (`LY.reach`, `tools/anim-sandbox/`) | on, off | not in the game | testing (M22, stopped); off is the sandbox before M22 exactly |
+
+## What ZBall is
+
+A basketball game with a realistic feel (real ball, rim, body and reach numbers, FIBA sizes) shown arcade style (isometric
+camera, stick-skeleton players). It runs in the browser: Three.js, Rapier physics, lil-gui, no build step. CJ (the owner,
+GitHub `ZexAU`) plays mostly on PC with a PlayStation-style controller, sometimes on mobile. Modes: Play (Quick Game, Practice),
+Multiplayer (host-authoritative PeerJS, one friend, lobby up to 4 humans is not built), a bot game behind the main menu.
+`CLAUDE.md` has the modes, the systems list and the working rules; `docs/design-principles.md` has the standing design rules.
+
+## Run it
+
+- Online: https://zexau.github.io/ZBall/ (GitHub Pages). **This is the main link and where CJ tests.**
+- The game before 18 Dec (the frozen `legacy` branch, M57): https://zexau.github.io/ZBall/legacy/ (LEGACY label). /test/ sends to the root;
+  the motion sandbox is at /sandbox/ (and /test/sandbox/).
+- Secondary copy: https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA (cannot do online play). Republish it after a merge with
+  `publish_files` from up-to-date main: `index.html`, `css/style.css` and every `src/*.js` at their repo paths, mode `replace`.
+  Never publish `dist/zball.html` as `index.html`. Optional; CJ plays on Pages.
+- Locally: `npm install`, then `npm run serve` and open http://localhost:8080. The launcher for Windows is `ZBall.cmd`
+  (`docs/launcher.md`). Headless sim: `docs/headless-sim.md`.
+- Checks: `npm run check` is the main gate (regression, menu, pose, reference, dribble, snapshot, limits and more).
+  `npm run sim:test` for gameplay, physics or AI; `npm run check:online` for networking. The test tiers by change type are in
+  `CLAUDE.md` "Testing".
+
+## How deploys work
+
+GitHub Pages deploys from `main` on every merge (`.github/workflows/pages.yml`), plus a 30-minute schedule: main at the root, the
+`legacy` branch at /legacy/, the sandbox at /sandbox/ and /test/sandbox/, and a /test/ page that sends to the root (M57). CJ has
+standing permission for you to merge your own PR once `npm run check` and the required checks pass.
+Open PRs with the attribution lines the platform gives you, assigned to and reviewed by `ZexAU`. Branch names are per task.
+
+## Branches
+
+- `main`: the game, and all work (M57, 18 Dec: the Animation build became main, its /test/ settings became the defaults).
+- `legacy`: main as it was at a8641cf (18 Dec 01:08), before M57. Never changed again; served at /legacy/.
+- `Animation`: frozen at M57 (everything on it is in main). Do not commit to it; its README says so.
+- Many old `claude/project-thread-*` and `claude/*` branches are finished threads; they are safe to ignore or delete.
+
+## Doc map
+
+| Need | File |
+|---|---|
+| Rules of the project, modes, systems | `CLAUDE.md`, `README.md` (controls, ratings, how it plays) |
+| CJ's current answers | `docs/DECISIONS.md` (read before asking him anything) |
+| Open and finished work | `mediator/TASKS-archive.md` (status index at the top) |
+| Lessons from CJ's rejections | `docs/review-lessons.md` (add a row per rejection) |
+| Menus (approved source of truth) | `docs/menu-spec.md`, `menu-spec-play.md`, `menu-spec-players.md`, QA list `docs/handoff-assets/menu-rebuild/QA-list.md` |
+| Design rules | `docs/design-principles.md` |
+| Gameplay specs | `rules.md`, `dunk-design.md`, `ball-physics.md`, `reach.md`, `contact.md`, `shooting-stats.md`, `online.md`, `stats.md` |
+| Movement and animation | `stance-and-movement.md`, `movement-animation.md`, `mocap-pipeline.md`, `crossover-hand.md`, `dribble-demo.md`, `research/foot-skate.md` |
+| Bots | `ai-architecture.md`, `bot-iq.md`, `iq-spec.md`, `bot-tuning.md` |
+| Ratings and limits | `rating-budget.md`, `physical-limits.md`, `data/reference/README.md` |
+| Diagnoses | `research/shooting-diagnosis.md`, `research/foot-skate.md`, `tooling-review.md` |
+| Research briefs (sourced real-world numbers) | `docs/handoff-assets/research-briefs/` (briefs 1, 3, 4, 5 and the brief list), `docs/handoff-assets/rig-brief/zball-animation-brief.md` |
+| Bug reports | `docs/bug-log.md` (ask CJ for an Export bug log, read it with `node tools/buglog.js FILE`) |
+| The board | GitHub issues, index issue #82; `CONTRIBUTING.md` |
+
+## How CJ works (his words are in `docs/DECISIONS.md`, Part B)
+
+- His eye is the judge and he tests on the Pages link. Before he plays, say what he should expect to see. If his game disagrees,
+  the theory was wrong: record it.
+- One fix at a time. Menu and UX requests go on a written QA list so none gets missed ("the menu pass was essentially not even
+  done"). He wants every menu cohesive, functional first, polish in later specific UX passes.
+- Real-world accuracy over convenience: numbers over pictures, sourced reference data in `data/reference/`, pass lines judged
+  against reality and never tuned to. Fix the real cause, not the check (no clamps, thresholds or timers to turn a check green;
+  every report says whether the fix is a root cause or a workaround).
+- His descriptions ("dunk at the peak or slightly after") are direction, not literal specs.
+- Read `docs/DECISIONS.md` before asking him anything. Ask only about what the game should feel like, goals and what cannot be
+  undone. Technical choices and bug fixes are yours.
+- Animation work is checked in live games (builds, hands, approach angles, transitions), not only in the viewer, with contact
+  sheets (`npm run sheet`); the Mediator checks the evidence before CJ plays.
+- Models: Fable is off (usage limits); CJ picks the model. One long-running chat, not a fresh thread per topic.
+- Work comes as tasks the Mediator writes in `mediator/TASKS.md` (Why in his words, Spec, Pass lines); the Agent builds only
+  those, small steps, one push each, and reports evidence. Don't go quiet: say when something runs long.
+
+## Prioritised open list
+
+Details for each are in the `mediator/TASKS-archive.md` index (history); the current state is "Now" above, and the Mediator re-writes each item as a task before it is built.
+
+1. **T30**: the planted gait and the sandbox's character on `Animation` (/test/). As of 16 Dec, 04:10: feet, body, hips, trunk,
+   arms, pelvis roll, knees, head and a turn-rate limit are ported, and CJ's night reports (gallop, arm swing, sideways lean, spin
+   whip) are fixed; planted-foot skate is under 1 cm median everywhere, about 3 to 5 cm at p90 in watched games. Open items and
+   numbers: `mediator/TASKS-archive.md` T30 on the `Animation` branch. Push to `Animation`, then dispatch the Pages workflow on `main` so /test/
+   updates (a push to `Animation` alone does not deploy).
+2. **Menus, redone from scratch (T34, issue #290)**: next after T30, as one session. CJ, 16 Dec: "there's no cohesiveness between
+   menus and it needs to be redone from scratch". T33 fixed structure only; T34 redesigns every screen to one look (mockups first).
+3. **Shooting realism (T21, Brief 3)**: three questions for CJ (shooting level, scoring pace, contest cost), then fix the "open
+   after restart" bot bug (3P% 26% to 41%) and build T5.
+4. **Dunks**: T29, T27, T26, then T24 and T25.
+5. **Smaller**: T15 flaky `shot-live` check, T16 lane drill, T17 reach decision, crossover issues #260 and #261, the animation
+   viewer's missing moves (status unknown, check), T2, T4, T6, and the board (issue #82).
+
+## What could not be verified when this was written
+
+- Whether CJ has seen the rebuilt menus or T19's pivot fix in his games (he had not reported either).
+- The animation viewer's "missing moves" thread: its last message was about the floor-sit fix; whether every move is listed
+  is unchecked.
+- The `Animation` branch head moves under CJ's local chat; the figures above are as of 5194cda.
+- Research brief 2 (block data, needed by T25) and the crowd/swish comparison files were in the old shared folder and are not in
+  the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
+
+## Appendix: earlier "Now" versions
+
+### Now (replaced) (18 Dec 2026, Agent, first chat after M54)
 
 **Waiting on:** the Mediator, on **M54** (Ready for review; Animation 6280a96, merged with M53 at 08f18fb; inside `dunkPhysics`): the slam is
 a drive about the shoulder that lets go through the rim plane, past the rim or before the landing. The arm is never past its length (0 frames),
@@ -88,131 +232,6 @@ to `Animation` fail, a dispatch on `main` deploys both).
 
 **Open work** (full text in `mediator/TASKS-archive.md`, re-written by the Mediator before building): T30, T36, T34 (menus),
 T35 (air-catch shot momentum), T37 (the body gates everything, issue #295).
-
-## Switch register
-
-Every switch that changes behaviour, what it changes and its status (`CLAUDE.md` "Switches").
-
-| Setting | Values | Default on main | /test/ | Status |
-|---|---|---|---|---|
-| `animGait` (Animation > Gait) | classic, planted | classic | planted (deploy time) | testing (T30) |
-| `moveModel` (Movement) | arcade, real | not on main yet | real (branch default) | testing (T36); Arcade is today's movement |
-| `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | 1 | testing (M3); at 1 the ceilings are exactly the old ones |
-| `botDunkAsk` (Bot IQ > Bots dunk only when they can) | 0, 1 | 0 | 0 | testing (M7); 0 is the old dunk choice |
-| `ownCapsule` (Player > Own body on defence) | 0, 1 | 0 | 1 (deploy time, once `Animation` has `main`'s M13) | testing (M13); 0 is the 1.90 m reference collision body on defence and off the ball |
-| `fiveOn` (Player > 5v5), with `fiveZoom` (Camera) | 0, 1 | 0 | 1 (deploy time, PR #368) | testing (M33); 0 is no 5v5 anywhere, as before |
-| `keepAfterMake` (Rules > Keep play after a make) | 0, 1 | 0 | 1 (deploy time, PR #390) | testing (M37); 0 puts everyone back on fixed spots after a make, as before |
-| `ownSpeed` (Defender > Own speeds), with `ownDribbleShare` 0.88 and `botRunBack` 1 | 0, 1 | 0 | 1 (deploy time, M43) | testing (M43); 0 = the fixed caps (defSpeed 5.5, help 0.92 of it, the ball handler's jog for the teammate) and no run-back option |
-| `liveAfterMake` (Rules: play on after makes) | 0, 1 | 0 | 1 (test-settings.json, M51) | testing (M51); full court, no dead ball after a make |
-| `dunkPhysics` (Finishing: dunk by physics) | 0, 1 | 0 | 1 (test-settings.json, M50) | testing (M50); no make roll for a dunk, the rim decides |
-| `botRimFirst` (Defender > Bots: protect the rim), with `botRimW` 6, `botRimBody` 1, `botRimOnly` 0.5, `botRimDepth` 1.5, `botRimGather` 1 and `botRimJump` 1 (M48, inside it) | 0, 1 | 0 | 1 (test-settings.json, M47) | testing (M47); needs `ownSpeed`; 0 = no protect-the-rim option |
-| `clockOnMakes` (Rules > Clock runs after makes) | 0, 1 | 0 | 1 (test-settings.json, M41) | testing (M41); 0 = the game clock stops on every dead ball, as before |
-| `touchControls` (Settings > Controls and camera > Touch controls) | 'off', 'auto' | 'off' | 'auto' (deploy time, PR #358) | testing (M28); a touch layout for phone testing, shown from the first touch on a touch screen. Its slider `touchSprintAt` (0.95) is a feel value, not a switch |
-| `holdCount` (Rules > 5-second count) | 'close', 'held' | 'close' | 'held' (deploy time, PR #373) | testing (M36); 'held' counts any hold, pivots do not reset it (CJ's stopgap) |
-| `botFinishAsk` (Bot IQ > Bots finish only when they can) | 0, 1 | 0 | 1 (deploy time, PR #402) | testing (M44); a bot taps for a layup or dunk only when `finishFor` would give one, asks again until the press |
-| `airDunk` (Finishing > Dunk from the air) | 0, 1 | 0 | 1 (test-settings.json, PR #407) | testing (M45); in the air with R2 the shot stick dunks when the flight can get the ball over the rim; slider `airDunkHandSpeed` 4 m/s is a feel value |
-| Sandbox layer "Reach-aware feet" (`LY.reach`, `tools/anim-sandbox/`) | on, off | not in the game | on (sandbox only) | testing (M22, stopped); off is the sandbox before M22 exactly |
-
-## What ZBall is
-
-A basketball game with a realistic feel (real ball, rim, body and reach numbers, FIBA sizes) shown arcade style (isometric
-camera, stick-skeleton players). It runs in the browser: Three.js, Rapier physics, lil-gui, no build step. CJ (the owner,
-GitHub `ZexAU`) plays mostly on PC with a PlayStation-style controller, sometimes on mobile. Modes: Play (Quick Game, Practice),
-Multiplayer (host-authoritative PeerJS, one friend, lobby up to 4 humans is not built), a bot game behind the main menu.
-`CLAUDE.md` has the modes, the systems list and the working rules; `docs/design-principles.md` has the standing design rules.
-
-## Run it
-
-- Online: https://zexau.github.io/ZBall/ (GitHub Pages). **This is the main link and where CJ tests.**
-- Test build of the `Animation` branch: https://zexau.github.io/ZBall/test/ (TEST BUILD label, planted gait on).
-- Secondary copy: https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA (cannot do online play). Republish it after a merge with
-  `publish_files` from up-to-date main: `index.html`, `css/style.css` and every `src/*.js` at their repo paths, mode `replace`.
-  Never publish `dist/zball.html` as `index.html`. Optional; CJ plays on Pages.
-- Locally: `npm install`, then `npm run serve` and open http://localhost:8080. The launcher for Windows is `ZBall.cmd`
-  (`docs/launcher.md`). Headless sim: `docs/headless-sim.md`.
-- Checks: `npm run check` is the main gate (regression, menu, pose, reference, dribble, snapshot, limits and more).
-  `npm run sim:test` for gameplay, physics or AI; `npm run check:online` for networking. The test tiers by change type are in
-  `CLAUDE.md` "Testing".
-
-## How deploys work
-
-GitHub Pages deploys from `main` on every merge (`.github/workflows/pages.yml`). The same workflow builds the `Animation` branch
-under `/test/` (on a push to `Animation`, plus a 30-minute schedule). CJ has standing permission for you to merge your own PR once
-`npm run check` and the required checks pass (the `Animation` branch waits for CJ's live check).
-Open PRs with the attribution lines the platform gives you, assigned to and reviewed by `ZexAU`. Branch names are per task.
-
-## Branches
-
-- `main`: the game. Everything below is merged here unless noted.
-- `Animation` (PR 284 open, issue #283): task T30, CJ's planted gait and new character, built from his local animation chat in
-  `C:\Games\Claude\ZBall`; since 16 Dec it continues in the one main chat. **Do not merge to main until CJ has checked it in live games.** It must merge `main` once so pushes
-  redeploy /test/. Its `mediator/TASKS-archive.md` holds the full T30 text.
-- Many old `claude/project-thread-*` and `claude/*` branches are finished threads; they are safe to ignore or delete.
-
-## Doc map
-
-| Need | File |
-|---|---|
-| Rules of the project, modes, systems | `CLAUDE.md`, `README.md` (controls, ratings, how it plays) |
-| CJ's current answers | `docs/DECISIONS.md` (read before asking him anything) |
-| Open and finished work | `mediator/TASKS-archive.md` (status index at the top) |
-| Lessons from CJ's rejections | `docs/review-lessons.md` (add a row per rejection) |
-| Menus (approved source of truth) | `docs/menu-spec.md`, `menu-spec-play.md`, `menu-spec-players.md`, QA list `docs/handoff-assets/menu-rebuild/QA-list.md` |
-| Design rules | `docs/design-principles.md` |
-| Gameplay specs | `rules.md`, `dunk-design.md`, `ball-physics.md`, `reach.md`, `contact.md`, `shooting-stats.md`, `online.md`, `stats.md` |
-| Movement and animation | `stance-and-movement.md`, `movement-animation.md`, `mocap-pipeline.md`, `crossover-hand.md`, `dribble-demo.md`, `research/foot-skate.md` |
-| Bots | `ai-architecture.md`, `bot-iq.md`, `iq-spec.md`, `bot-tuning.md` |
-| Ratings and limits | `rating-budget.md`, `physical-limits.md`, `data/reference/README.md` |
-| Diagnoses | `research/shooting-diagnosis.md`, `research/foot-skate.md`, `tooling-review.md` |
-| Research briefs (sourced real-world numbers) | `docs/handoff-assets/research-briefs/` (briefs 1, 3, 4, 5 and the brief list), `docs/handoff-assets/rig-brief/zball-animation-brief.md` |
-| Bug reports | `docs/bug-log.md` (ask CJ for an Export bug log, read it with `node tools/buglog.js FILE`) |
-| The board | GitHub issues, index issue #82; `CONTRIBUTING.md` |
-
-## How CJ works (his words are in `docs/DECISIONS.md`, Part B)
-
-- His eye is the judge and he tests on the Pages link. Before he plays, say what he should expect to see. If his game disagrees,
-  the theory was wrong: record it.
-- One fix at a time. Menu and UX requests go on a written QA list so none gets missed ("the menu pass was essentially not even
-  done"). He wants every menu cohesive, functional first, polish in later specific UX passes.
-- Real-world accuracy over convenience: numbers over pictures, sourced reference data in `data/reference/`, pass lines judged
-  against reality and never tuned to. Fix the real cause, not the check (no clamps, thresholds or timers to turn a check green;
-  every report says whether the fix is a root cause or a workaround).
-- His descriptions ("dunk at the peak or slightly after") are direction, not literal specs.
-- Read `docs/DECISIONS.md` before asking him anything. Ask only about what the game should feel like, goals and what cannot be
-  undone. Technical choices and bug fixes are yours.
-- Animation work is checked in live games (builds, hands, approach angles, transitions), not only in the viewer, with contact
-  sheets (`npm run sheet`); the Mediator checks the evidence before CJ plays.
-- Models: Fable is off (usage limits); CJ picks the model. One long-running chat, not a fresh thread per topic.
-- Work comes as tasks the Mediator writes in `mediator/TASKS.md` (Why in his words, Spec, Pass lines); the Agent builds only
-  those, small steps, one push each, and reports evidence. Don't go quiet: say when something runs long.
-
-## Prioritised open list
-
-Details for each are in the `mediator/TASKS-archive.md` index (history); the current state is "Now" above, and the Mediator re-writes each item as a task before it is built.
-
-1. **T30**: the planted gait and the sandbox's character on `Animation` (/test/). As of 16 Dec, 04:10: feet, body, hips, trunk,
-   arms, pelvis roll, knees, head and a turn-rate limit are ported, and CJ's night reports (gallop, arm swing, sideways lean, spin
-   whip) are fixed; planted-foot skate is under 1 cm median everywhere, about 3 to 5 cm at p90 in watched games. Open items and
-   numbers: `mediator/TASKS-archive.md` T30 on the `Animation` branch. Push to `Animation`, then dispatch the Pages workflow on `main` so /test/
-   updates (a push to `Animation` alone does not deploy).
-2. **Menus, redone from scratch (T34, issue #290)**: next after T30, as one session. CJ, 16 Dec: "there's no cohesiveness between
-   menus and it needs to be redone from scratch". T33 fixed structure only; T34 redesigns every screen to one look (mockups first).
-3. **Shooting realism (T21, Brief 3)**: three questions for CJ (shooting level, scoring pace, contest cost), then fix the "open
-   after restart" bot bug (3P% 26% to 41%) and build T5.
-4. **Dunks**: T29, T27, T26, then T24 and T25.
-5. **Smaller**: T15 flaky `shot-live` check, T16 lane drill, T17 reach decision, crossover issues #260 and #261, the animation
-   viewer's missing moves (status unknown, check), T2, T4, T6, and the board (issue #82).
-
-## What could not be verified when this was written
-
-- Whether CJ has seen the rebuilt menus or T19's pivot fix in his games (he had not reported either).
-- The animation viewer's "missing moves" thread: its last message was about the floor-sit fix; whether every move is listed
-  is unchecked.
-- The `Animation` branch head moves under CJ's local chat; the figures above are as of 5194cda.
-- Research brief 2 (block data, needed by T25) and the crowd/swish comparison files were in the old shared folder and are not in
-  the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
-
-## Appendix: earlier "Now" versions
 
 ### Now (replaced) (18 Dec 2026, Agent, first chat after M53)
 
