@@ -309,7 +309,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M52: Off-ball attackers crouch again and show a disc over their heads (an old bug back)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 30 minutes (find what brought each back, fix it, one check each)        For: the Agent project's second chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 30 minutes (find what brought each back, fix it, one check each)        For: the Agent project's second chat
 Why: CJ, 17 Dec 22:55: "the offensive off ball players are doing the crouch again, as well as the disks above their head, a repeat of an
 old bug." The disc was fixed on 14 Dec (d91ae3a, `src/kit.js`, `src/skeleton.js`: "Head cap follows the ghost/capsule body view (it showed
 as an opaque disc around the head)"). The crouch: the Mediator found no task record; find the earlier fix in git.
@@ -336,7 +336,49 @@ Keep it lean (CJ, 17 Dec 22:54): each measurement once; no extra sweeps, judges 
 Reading rule: seeded; line 3 is a count, 0 after, no margin. Stop condition: none for the crouch (CJ, 17 Dec 22:58: "it's not a stance or a choice, their backs are upright but their knees are on
 the ground": a 0.4 H pelvis drop under an upright trunk, the finding above). A stand-in in stance stands as the main players' stance does.
 Expected in CJ's game: at /test/, off-ball attackers stand and run upright; no discs over heads.
-Results (Agent): -
+Results (Agent):
+Commits: Animation 3114dac (`src/five.js`, `src/anim.js`), d093e5e (`tools/offball-check.js`, the measurement; outside the file list). Pages
+dispatched on main after the push. Took about 1 h 15 min against 30 minutes (one wrong turn: a build copy that lost /test/'s planted gait; the
+numbers below are all from the corrected copies).
+Switch: both bugs are in the `fiveOn` path only (5v5's six extra seats, src/five.js); with fiveOn 0 (main) none of the changed code runs.
+1. `node tools/regression.js`: "Browser: same as baseline: behaviour unchanged." and "Headless sim: same as baseline: behaviour unchanged."
+   (no baseline change). `npm run check`: exit 0 (pose check included; ends "Snapshot check passed", "bugroots.js is current").
+2. Both came back with **M33, 178592c** (`src/five.js`, new file then), never with the 14 Dec fixes undone:
+   - **Disc:** `fiveMake` (five.js 17-33) makes the six seats' meshes after the body view has been applied (`skelApplyView`, src/skeleton.js,
+     runs at load and on a view change). `hideMeshes` hides only the mesh object's own keys; the head cap lives in `group.userData.headCap`
+     (src/kit.js, d91ae3a), so it stays visible, and `fiveDraw` line 85 (`m.defGroup.visible = ... = on`) shows the group: the cap with the
+     capsule hidden is the disc. Fix: `fiveMake` calls `skelApplyView()` once the seats exist (five.js 34).
+   - **Crouch:** `fiveDraw` line 95 drew the seats with `skelPose({... crouch: h.crouch, anim: null})` (and line 23 gave them `anim: null`).
+     Without the locomotion layer, `skelPose` drops the pelvis by crouch x height (src/skeleton.js 75-76): a seat in its stance (`h.crouch`
+     0.4: five.js 74, and with ownSpeed `ownBodyStep`, src/help.js 127) is drawn 0.4 x height = 79 cm lower, knees to 169 deg. This is the
+     "deep legacy crouch" that 7a57d86 (14 Dec) took off the 2v2 help seat by drawing it through the locomotion layer (`animPose('help')`).
+     Fix: the same for the six seats: each gets its own anim state (`animNewState`), `updateAnim` steps it with the help seat's drive
+     (`animDrive('help', 0, p)`, a light stance), and `fiveDraw` passes its pose once it has been stepped (anim.js 87, 109-110, 976-977;
+     five.js 23, 96). The seats' choice of stance (`h.crouch`) is unchanged; only how deep it is drawn.
+   - Stop condition: not met as written. The deep crouch is a placeholder setting (`h.crouch` 0.4 for a seat in its stance) drawn through the
+     legacy path, so I fixed the drawing, not the choice. Read below: in these games the deep crouch is almost all on seats while they
+     **defend**; off-ball attackers were deep-crouched for only 5 frames (the frame after the ball changes hands, when a seat that was defending
+     still has its stance). In 5v5 all six of these seats are off the ball and change sides each possession; I could not tell from CJ's words
+     which ones he saw. 2v2 full court has no deep crouch before or after (no extra seats there).
+3. `node tools/offball-check.js . BUILD 5|2 60` (seed 12345 as every page tool; the /test/ list applied to a copy of the repo, `BUILD`, as the
+   deploy does; 60 s of sim time, 3601 drawn frames; the frame clock starts at 0 so the drawing repeats: the before and after 5v5 runs each run
+   twice, identical). Counts are player-frames:
+
+   | | 5v5 before | 5v5 after | 2v2 full before | 2v2 full after |
+   |---|---|---|---|---|
+   | Off-ball attackers, pelvis drawn > 20% of height below standing | 5 (max 40%) | **0** (max 8.7%) | 0 (max 8.5%) | 0 (max 8.5%) |
+   | Defenders, the same (real defenders' own stance included) | 3940 | 11 | 13 | 13 |
+   | Head caps drawn with the body view on stick | 21606 (the six seats, every frame) | **0** | 0 | 0 |
+   | Knee flexion, placeholder seats defending, median / max (deg) | 48.7 / 169.1 | 52.2 / 109.1 | - | - |
+   | On the ball and real defenders' knees, median / max | 58.3 / 113.3, 59.2 / 133.6 | the same | 61.6 / 105, 60.6 / 133 | the same |
+
+   20% of height: the planted gait's own dips stay below it (on-ball max 17.5%), the legacy crouch is 40%. The 11 and 13 left are the real
+   defenders (max 25%, the same before and after: the defenders' stance, M43, untouched). The game is unchanged: `node tools/five-check.js same`
+   (headless and browser shot lists identical in 5v5), and the 2v2 game the same before and after (6 shots in 60 s both).
+Not done: no contact sheet or screenshot (lean); `npm run check:online` not run (drawing only, no game state). The placeholder seats' first
+frame after a change of possession still starts from the stance they had (the layer now eases it; max 8.7% of height).
+Expected (Agent's reading, the Mediator's to confirm): at /test/, in Watch 5v5 the six extra players have no discs on their heads, and
+when they guard they stand in a light stance like the 2v2 help defender instead of squatting to the floor. Nothing changes in 1v1 or 2v2.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
