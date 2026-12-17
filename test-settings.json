@@ -11,6 +11,7 @@
     "ownSpeed": 1,
     "airDunk": 1,
     "foulsOn": false,
-    "botRimFirst": 1
+    "botRimFirst": 1,
+    "clockOnMakes": 1
   }
 }
