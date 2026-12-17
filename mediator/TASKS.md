@@ -400,7 +400,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M43: Defenders can stand up and run back: the crouch slides at slide speed, running is at the body's own top speed, and bots may choose it
-Status: Open        Issue: -        Opened: 17 Dec 2026 (rewritten 15:25 after CJ's note)        Branch: Animation        Size: 40 minutes (stance and run speeds per body, the bots' run-back option, a sourced dribble cost, the dunk and pace checks)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026 (rewritten 15:25 after CJ's note)        Branch: Animation        Size: 40 minutes (stance and run speeds per body, the bots' run-back option, a sourced dribble cost, the dunk and pace checks)        For: the Agent project's main chat
 Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it"; 15:18: "i noticed the bots can sort
 of sprint while in the L2 crouch stance. the issue in general though seems like a training issue more than actual design. we've not taught
 them to sprint back on defence without L2 stance". CJ, 11:52 (Part B): open actions the sim can explore, not scripted movements; 16 Dec:
