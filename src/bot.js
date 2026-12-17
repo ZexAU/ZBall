@@ -525,6 +525,10 @@ class Bot {
     this.choice = null; this.shot = null; this.thinkT = -1;
     if (!twoOn()) { const m = botStick(-p.x * 0.2, -p.z, 0.8); return { ...BOT_NEUTRAL, ...m }; }
     if (ctl.pending) return BOT_NEUTRAL;
+    // M80: he took it just past the line; the stick that aims the pass would step him back on. Straight back first (as far as he
+    // likes, FIBA 17.3.1) to 0.6 m outside, then the look and the pass
+    const side = Math.abs(ib.spot.z) > COURT_Z && !ib.endLine, outD = side ? Math.abs(p.z) - COURT_Z : Math.abs(p.x) - COURT_X;
+    if (P.liveRestarts > 0 && outD < 0.6 && held < 3.5) { const m = side ? botStick(0, Math.sign(p.z), 0.7) : botStick(Math.sign(p.x), 0, 0.7); return { ...BOT_NEUTRAL, ...m }; }
     if (this.ibFor !== ib.t) { this.ibFor = ib.t; this.ibWait = 0.8 + Math.random() * 1.2; }
     if (held < this.ibWait) return BOT_NEUTRAL;
     if (this.ibSaid !== ib.t) { this.ibSaid = ib.t; log('BOT', this.name + ': passes the throw-in to the teammate after ' + held.toFixed(2) + ' s'); }
