@@ -418,6 +418,9 @@ within 0.02 s, else a jump shot. No `src/` change was needed.
 - "At the rim" counts dunks and layups as well as shots within 0.91 m, because ZBall's shot distance is taken at the feet (a dunk's feet
   are 1 to 2 m out); the NBA's 0-3 ft is the shot's distance. Possession length is in sim seconds between possession starts.
 - Must not change: no `src/` file; the other sections print as before.
+- CORRECTION (03:4x): after the short hunt I reworded one line of `tools/stall-hunt-sum.js` with an apostrophe inside a single-quoted
+  string and did not re-run it; `npm run check` does not load that file, so main's summary did not load from 980934d. Fixed (reworded),
+  `node --check` on all three hunt tools, a short hunt (seed 1, both sizes, average builds) and its summary ran (exit 0, every section printed).
 - What CJ should expect: nothing in the game. The summary opens by saying whether the counts agree and whether two runs of one seed
   matched, then the signs against the NBA (tonight, dunks at about 44 to 49% of attempts against the NBA's 6.1%, and pace about twice the NBA's).
 Verdict (Mediator): -
