@@ -180,3 +180,8 @@ Animation 18 Dec):
   prevent (observation 2).
 - **The fix in CJ's terms:** wingspan, reach and vertical follow the height-based data, with soft caps past it (allowed,
   steeply more expensive), so an extreme body is possible but pays for it everywhere else. For the Mediator.
+- **"Although it doesnt look like he jumps very high"** (CJ). A likely reason, not checked: the dunk take-off window
+  (`docs/dunk-design.md`, T13) makes a dunk jump only as high as the dunk from that spot needs. With a 2.73 m standing reach
+  the hand is almost at the rim already, so near the basket he needs a small hop; only a take-off from the far edge of his
+  window uses the full vertical. Worth checking whether other jumps (a jump shot, a rebound, a block, a dunk from far out)
+  reach the full height; if they also look low, that is a bug. A bug log of one such jump would show the apex height.
