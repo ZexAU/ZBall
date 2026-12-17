@@ -13,7 +13,7 @@ and roles named in code ('you', 'mate', 'def', 'help') name players. 29 places l
 Ten bodies can be made without changing shared code. Spike, ms per physics step (median of 3): 1v1 0.171, 2v2 0.230, 2v2 plus six bare
 bodies 0.289; five a side with full players estimated at about 0.41 ms, about 65 games an hour per thread at a 10-minute clock.
 Proposed build order: 9 tasks, the first ends in a headless 5v5 bot game that finishes; menus wait for CJ (the approved spec has four
-seats). Earlier: M24 (stopped, see its Results) is with the Mediator.
+seats). Also open: M32 (the Agent's second chat), M30, M29, M27, M26, M11. M24 was judged Not done (archived).
 
 **M6 in one line:** the sandbox's "Curves" layer (on by default there, off = the old sandbox exactly): a sweeping stick runs a
 curve with Brief 2's grip and speed by radius and a whole-body lean (no stutter-cuts, no falls on CJ's circle recording); a flick
