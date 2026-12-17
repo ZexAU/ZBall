@@ -75,6 +75,10 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
 All of these are on with the rules and come from what the bodies and the ball do, never a roll (src/handling.js,
 src/player.js, src/rules.js).
 
+  M56 (inside it, on by default with it): the taker walks round any body standing between it and the ball (src/bot.js
+  `botRoundBodies`) instead of pressing into it, and a bot's loose-ball look-ahead counts the help defender and the teammate as
+  standing where they are (they take only a ball that comes to them, src/intercept.js `icBodies`), so it no longer lets a ball lie
+  because one of them "gets there first"
 - **Dead dribble** `deadDribble` (on). A dribble that is picked up is dead: a jump while dribbling (gathered to
   the chest, a jump stop), a gather for a layup or dunk, or a forced pick-up (below). The ball can't be dribbled
   again, so a double dribble is never possible: moving the stick no longer starts a dribble. The handler passes,

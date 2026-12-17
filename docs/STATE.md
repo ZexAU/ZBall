@@ -5,7 +5,13 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, Agent, M57: one build)
+## Now (18 Dec 2026, Agent, after M56)
+
+**Ready for review: M56.** `liveAfterMake` and `dunkPhysics` are now on by default (play on after a make; the no-roll dunk). Inside
+liveAfterMake: the taker after a make walks round bodies (src/bot.js `botRoundBodies`), and a bot's loose-ball look-ahead counts the help seat
+and the teammate as standing (src/intercept.js). stall-find seeds 1-10: 2v2 0 stalls; 5v5 3 loose-ball stalls, none after a make (cause in
+M56's Results; not fixed). **Known gaps in `npm run check` (CJ 01:19, no task):** five animation checks run on the classic gait; dunk-window
+with ownSpeed 0; dunk-path and dunk-window with dunkPhysics 0 (they predate the no-roll dunk; dunk-window crashes with it on).
 
 **Done by M57 (Ready for review):** the Animation build is main. `legacy` = main at a8641cf (01:08), served at /legacy/; main = that plus
 every Animation commit (merge, no conflicts); /test/'s list (main's `test-settings.json`) is now main's defaults, key by key the same
@@ -36,8 +42,8 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `fiveOn` (Player > 5v5), with `fiveZoom` (Camera) | 0, 1 | 1 (M57) | default (M33); 0 is no 5v5 anywhere |
 | `keepAfterMake` (Rules > Keep play after a make) | 0, 1 | 1 (M57) | default (M37); 0 puts everyone back on fixed spots after a make |
 | `ownSpeed` (Defender > Own speeds), with `ownDribbleShare` 0.88 and `botRunBack` 1 | 0, 1 | 1 (M57) | default (M43); 0 = the fixed caps (defSpeed 5.5, help 0.92 of it) and no run-back |
-| `liveAfterMake` (Rules: play on after makes) | 0, 1 | 0 | testing (M51); full court, no dead ball after a make; M56 turns it on |
-| `dunkPhysics` (Finishing: dunk by physics) | 0, 1 | 0 | testing (M50, M54, M55); no make roll for a dunk, the rim decides; M56 turns it on |
+| `liveAfterMake` (Rules: play on after makes) | 0, 1 | 1 (M56) | default (M51, M56); full court, no dead ball after a make; inside it (M56) the taker walks round bodies and the look-ahead counts the help seat and the teammate as standing |
+| `dunkPhysics` (Finishing: dunk by physics) | 0, 1 | 1 (M56) | default (M50; M54 Not done, M55 open); no make roll for a dunk, the rim decides |
 | `basketAtCrossing` (Rules > Basket when through the ring) | 0, 1 | 1 (M57) | default (M53); 0 counts the make 0.35 m below the rim, and a ball in the net can be taken |
 | `botRimFirst` (Defender > Bots: protect the rim), with `botRimW` 6, `botRimBody` 1, `botRimOnly` 0.5, `botRimDepth` 1.5, `botRimGather` 1 and `botRimJump` 1 (M48, inside it) | 0, 1 | 1 (M57) | default (M47) |
 | `clockOnMakes` (Rules > Clock runs after makes) | 0, 1 | 1 (M57) | default (M41); 0 = the game clock stops on every dead ball |
@@ -148,6 +154,22 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (18 Dec 2026, Agent, M57: one build)
+
+**Done by M57 (Ready for review):** the Animation build is main. `legacy` = main at a8641cf (01:08), served at /legacy/; main = that plus
+every Animation commit (merge, no conflicts); /test/'s list (main's `test-settings.json`) is now main's defaults, key by key the same
+(13 keys; `liveAfterMake` and `dunkPhysics` stay off until M56); `test-settings.json` is gone and the deploy applies nothing; /test/
+sends to the root; the sandbox is at /sandbox/ (and /test/sandbox/); `Animation` is frozen (fast-forwarded to main, nothing new on it).
+Baseline re-recorded from the new defaults. **Known gap (CJ 01:19, no task):** five animation-reference checks (traj, shot-compare,
+shot-live, dribble-scale, crossover-hand) fail on the planted gait and run in `npm run check` on the classic gait (`--gait classic`);
+dunk-window-check fails one MONO case with `ownSpeed` on and runs with `--set ownSpeed=0`. The game CJ plays is not checked by them.
+
+**Waiting on:** the Mediator, on M57 and M54 (Ready for review); then M56 and M55 on the new main. Open: M30, M27, M26, M11.
+
+**Proposals for the Mediator** (not tasks):
+- M53: M51's after-make taker should go round bodies, and the scoring team leave the space under its own net (2 of 10 games stalled); a 5v5 placeholder should not count as an opponent who can take a loose ball. (M56 has it.)
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ### Now (replaced) (18 Dec 2026, Agent, first chat after M54)
 

@@ -82,6 +82,31 @@ function botStick(wx, wz, k = 1) {
   const x = wx * rx + wz * rz, y = wx * fx + wz * fz, l = Math.hypot(x, y);
   return l > 1e-9 ? { x: x / l * k, y: y / l * k } : { x: 0, y: 0 };
 }
+// M56: the point to head for on the way to (gx, gz) from p, past the shoulder of the nearest other body on the floor that stands within
+// R of the straight line ahead (on the side it already sits); the goal itself when nobody is in the way. Every body counts: the
+// on-ball defender, the 2v2 seats, 5v5's extra seats.
+function botBodiesOther() {
+  const out = [];
+  for (const q of players) {
+    if (!playerOn(q) || q === CTX.att) continue;
+    const t = q === CTX.dfn ? defBody.translation() : (q.role === 'help' || q.role === 'spot') ? q.h : q === CTX.off ? { x: mate.x, z: mate.z } : q.body ? q.body.translation() : null;
+    if (t) out.push({ x: t.x, z: t.z });
+  }
+  return out;
+}
+function botRoundBodies(p, gx, gz, R = 0.8) {
+  const ax = gx - p.x, az = gz - p.z, L = Math.hypot(ax, az); if (L < 1e-6) return { x: gx, z: gz };
+  const ux = ax / L, uz = az / L;
+  let best = null;
+  for (const o of botBodiesOther()) {
+    const ox = o.x - p.x, oz = o.z - p.z, al = ox * ux + oz * uz, sd = ox * uz - oz * ux;
+    if (al <= 0 || al >= L || Math.abs(sd) >= R) continue;   // behind, past the ball, or off the line
+    if (!best || al < best.al) best = { o, al, sd };
+  }
+  if (!best) return { x: gx, z: gz };
+  const s = best.sd >= 0 ? -1 : 1;
+  return { x: best.o.x + uz * s * R * 1.2, z: best.o.z - ux * s * R * 1.2 };
+}
 function botGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function botErf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
 
@@ -258,7 +283,11 @@ class Bot {
     const top = reach + hop * 0.8;
     if (b.y > top && v.y * v.y + 2 * g * (b.y - top) > 0) t = Math.max(0.2, (v.y + Math.sqrt(v.y * v.y + 2 * g * (b.y - top))) / g);
     // chase it only as far as the lines: a ball bouncing out is let go (a body over a line with it is a turnover)
-    const to = botInBounds(b.x + v.x * t, b.z + v.z * t), tx = to.x - p.x, tz = to.z - p.z, l = Math.hypot(tx, tz);
+    const to = botInBounds(b.x + v.x * t, b.z + v.z * t);
+    let tx = to.x - p.x, tz = to.z - p.z; const l = Math.hypot(tx, tz);
+    // M56 (inside liveAfterMake): the free ball after a make is taken by walking round the bodies in the way, not into them (a body
+    // standing between the taker and the ball held the taker's stick against it for the rest of the game: M53, 2v2 seed 10; 5v5 seed 10)
+    if (rules.on && rules.afterMake && rules.afterMake.team === roles.pl) { const w = botRoundBodies(p, to.x, to.z); tx = w.x - p.x; tz = w.z - p.z; }
     const out = l < 0.2 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz), sprint: l > 1 };
     // jump: 0.3 s from now the ball is over the hands' reach, inside a jump, and close
     const T = 0.3, qy = b.y + v.y * T - 0.5 * g * T * T, qx = b.x + v.x * T - (p.x + pl.vx * T), qz = b.z + v.z * T - (p.z + pl.vz * T);

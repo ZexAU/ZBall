@@ -139,8 +139,12 @@ function icBodies(role) {
   const you = icActor(p.x, p.z, pl.vx, pl.vz, P.sprintSpeed, P.accel, standing + hop * 0.8, 0.65, 0.1);
   const dfn = icActor(t.x, t.z, def.vx, def.vz, defTop(), P.defAccel, defReach() + P.defVertical * 0.8, P.defSecureReach, 0.1);
   const two = typeof twoOn === 'function' && twoOn();
-  const help = two && CTX.help ? icActor(CTX.help.h.x, CTX.help.h.z, CTX.help.h.vx, CTX.help.h.vz, ownSpeedOn() ? ownTop(CTX.help) : P.defSpeed * HELP.speed, P.defAccel, HELP.grabHigh, HELP.grab, 0.1) : null;
-  const mt = two ? icActor(mate.x, mate.z, mate.vx, mate.vz, ownSpeedOn() ? ownTop(CTX.off) : P.sprintSpeed, P.accel, standing + hop * 0.8, P.mateCatch, 0.1) : null;
+  // M56 (inside liveAfterMake): the help defender and the teammate do not chase a loose ball (above): counted as bodies that stand where
+  // they are and take only a ball that comes within their grab, not as runners at their top speed. Counted as runners, the help seat
+  // "got there first" and the ball handler's bot let a ball lie that nobody went for (5v5 seed 1, 448 s).
+  const still = P.liveAfterMake > 0;
+  const help = two && CTX.help ? icActor(CTX.help.h.x, CTX.help.h.z, still ? 0 : CTX.help.h.vx, still ? 0 : CTX.help.h.vz, still ? 0 : ownSpeedOn() ? ownTop(CTX.help) : P.defSpeed * HELP.speed, still ? 0 : P.defAccel, HELP.grabHigh, HELP.grab, 0.1) : null;
+  const mt = two ? icActor(mate.x, mate.z, still ? 0 : mate.vx, still ? 0 : mate.vz, still ? 0 : ownSpeedOn() ? ownTop(CTX.off) : P.sprintSpeed, still ? 0 : P.accel, standing + hop * 0.8, P.mateCatch, 0.1) : null;
   if (role === 'off') return { me: you, foes: [def.on && !def.ghost ? dfn : null, help].filter(Boolean), mates: [] };
   return { me: dfn, foes: [you, mt].filter(Boolean), mates: [] };
 }
