@@ -319,9 +319,9 @@ say so and use the physiology numbers, keeping 2K's structure.
 Expected in CJ's game: nothing yet; the model and its numbers for the build task (written after the Mediator reads this).
 Results (Duet): Duet, 18 Dec. Research only; nothing in `src/`.
 - Files: `docs/research/fatigue.md` (new: (a) 2K, (b) physiology, (c) the model, worked example, (d) what to record),
-  `data/reference/fatigue.json` (new: 58 scalars), `data/reference/sources.json` (+19 ids, additions only). Commit: this one.
+  `data/reference/fatigue.json` (new: ~~58~~ 53 scalars), `data/reference/sources.json` (+19 ids, additions only). Commit: this one.
 - `node tools/ref.js`: "reference check passed (... fatigue ...)". No sims or tests (docs and data only).
-- Pass 1: every model number in fatigue.json has a source id; the 24 with no published number are kind "authored", source
+- Pass 1: every model number in fatigue.json has a source id; the ~~24~~ 20 with no published number are kind "authored", source
   `M70-proposal`, each with its reason in its note (and marked **proposal** in the doc).
 - Pass 2: 2K described from 9 public sources (two Courtside Report write-ups, guides for 2K23, 2K24, 2K26, the sliders page, the Amped
   badge, Mike Wang on the PS5 trigger, a 2K17 forum thread). **Stop condition hit:** 2K's drain and recovery rates are not public
