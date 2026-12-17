@@ -274,6 +274,28 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M73: Tonight's hunt plays ten identical average players (75 overall, same body)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (one hunt option, its default for tonight, a check)        For: the main chat, right after M64 (same files); must be in before CJ starts the run
+Why: CJ, 18 Dec 02:53: "have we planned for a pool of randomised players? ... or lock everyone to completely average 75OVR identical builds
+to check the strategy"; 02:54: "it's a small addition". Mediator's answer (chat, 02:53): identical average builds tonight, so the choices and
+rules are what is measured, not one body; a random pool later, after the body limits (M58, backlog).
+Spec: tools only. `tools/stall-hunt.js` and `tools/stall-find.js` take `--builds average` (every seat: the same build, overall 75 by the rating
+budget, `docs/rating-budget.md`, the balanced preset's spread scaled to 75, height 1.98 m, wingspan and weight their typical values for that
+height from `data/reference/physical-limits.json`, the same bot profile and IQ); `--builds default` is today's. `tools/stall-hunt.cmd` uses
+average tonight. The run file and the summary say which builds were used, and list the build once.
+Must not change: the game; the hunt's other output.
+Switch: none (a tool option).
+Pass lines:
+1. `npm run check` passes.
+2. A short hunt with `--builds average`: all ten seats' builds printed identical (ratings, height, wingspan, weight, profile, IQ), overall 75.
+Keep it lean. Report a hitch at once (Agent rule 9).
+Reading rule: line 2 exact. Stop condition: if a seat's build cannot be set from the tool without code in `src/`, stop and say where.
+Expected in CJ's game: nothing changes; tonight's summary is ten identical players' choices.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M70: Fatigue, researched: 2K's stamina system as the foundation, real sprint physiology for the numbers (research only)
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (a research file and reference data)        Size: 45 minutes (sources, the model, numbers with source ids)        For: Duet (no change in `src/`)
 Why: CJ, 18 Dec 02:51: "let's do a quick fatigue run. i think that'll slow the dunks down more than anything. a sprinter uses up his bar,
