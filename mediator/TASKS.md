@@ -320,6 +320,9 @@ changing, seed 10 never ends: the clock stops on a held ball, 2400 s cap; 5v5: t
 bot leaves ("an opponent is there sooner", `src/intercept.js`), and a dead ball held in the backcourt whose 5-second count keeps
 restarting (defender at 1.78 to 1.80 m, on the 1.8 m line) until the shot clock forces a heave. Stalls also skew every number the
 overnight run would take.
+CJ, 17 Dec 12:45, watching a full-court game at /test/: "the game just stopped and all players looked at the ball, not resetting".
+If CJ sends a bug log of it (`mediator/evidence/`), replay it with `node tools/buglog.js FILE --replay` and trace that stall first (in 5v5
+the log has the first four seats only).
 Mediator note (12:50): CJ has named the held-ball kind himself (M36, M37: the restart after a basket moves everyone, the inbounder
 pivots away and resets the count). This task still builds the stall finder, which judges M36 and M37, and traces the loose-ball kind.
 Spec: measure and report; no change in `src/`. A stall finder (headless, `tools/`): for full-court rules games, 1v1, 2v2 and 5v5, seeds 1
