@@ -263,6 +263,39 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M57: The Animation build becomes main; today's main is kept as `legacy`
+Status: Open (start only when no task is In progress: after M54 and M56; M55 then runs on the new main)        Issue: -        Opened: 18 Dec 2026        Branch: main and Animation (both), `legacy` (new)        Size: 45 minutes (branches, deploy, defaults, baseline, docs, the play link)        For: whichever Agent chat is free first, with the other chat idle
+Why: CJ, 18 Dec 01:04: "i think we're at a point where the animation test build is the main one. the old one can be renamed Legacy and all
+changes can be done on Main (Animation /test/)". 01:05, on what main plays: "yes 1., as it does now": main plays what /test/ plays today;
+new work still starts behind its own setting. Decision recorded (docs/DECISIONS.md, 18 Dec 01:05). M53 (archive): keeping two branches and
+two settings lists in step already failed once (/test/ lacked liveAfterMake and dunkPhysics).
+Spec: (a) a branch `legacy` at today's main head, never changed again; (b) main becomes the Animation build: Animation's code with main's docs
+and mediator files (merge so nothing on either side is lost; list any conflict and how it was settled); (c) the values in `test-settings.json`
+become the defaults in `src/tuning.js`, and `test-settings.json` goes (or is emptied) along with the deploy's apply step and the tools'
+"/test/ list" start (they start from the defaults); (d) the deploy (`pages.yml`): main at the root (the link CJ plays), `legacy` at /legacy/,
+/test/ removed (or a page that sends to the root); the TEST BUILD label gone; (e) the regression baseline re-recorded from the new defaults,
+with the reason in the commit; (f) the docs say it: `CLAUDE.md` (the branch lines, the Switches rule: a new switch is on by default, and with
+it off the regression equals the baseline), `docs/STATE.md` (branches, the switch register: each switch now default or testing),
+`README.md` if it names the branches; the Mediator updates `mediator/TASKS.md`'s rules itself; (g) the claude.ai play link republished from
+the new main (`CLAUDE.md` "Republishing the play link"); (h) the Animation branch is kept but frozen (a note in its README or STATE), not deleted.
+Must not change: the game as /test/ plays it today (the same settings); `legacy` is today's main exactly.
+Switch: none (a branch and defaults change); line 3 is the check.
+Pass lines:
+1. `legacy`'s head is today's main head (hash); main contains every commit of Animation and of main (`git branch --contains` or merge-base).
+2. `npm run check` passes on the new main; `node tools/regression.js` "same as baseline" against the re-recorded baseline.
+3. The new main's settings dump at load equals the /test/ list it replaces, key by key (the list in the Results, before and after).
+4. After the deploy: the root plays the new build (its settings dump), /legacy/ plays the old one, /test/ is gone or sends to the root.
+5. The play link republished (its version id).
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: lines 1 and 3 are exact (hashes, key by key). Stop condition: if a merge conflict changes game code on either side, stop and list
+it rather than choose.
+Expected in CJ's game: the main link (https://zexau.github.io/ZBall/) plays what /test/ played, with no TEST BUILD label; the old game is at
+/legacy/; every new change lands on the main link behind its own setting.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M56: Make M51 and the new dunk live at /test/: fix the after-make stall, then put both switches on main's /test/ list
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
 Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 00:35 (the dunk: "momentum needs to be done").
