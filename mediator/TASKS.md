@@ -294,6 +294,9 @@ Pass lines:
    when he gets it, and the share of those possessions that end in a dunk, beside the dunk share of all other possessions.
 6. Files: `src/rules.js`, `src/bot.js`, `src/help.js` if the run-back's gate changes, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt`,
    `test-settings.json`, `docs/rules.md`, `mediator/TASKS.md` (Results).
+Keep it lean (CJ, 17 Dec 22:54: "add a note not to do the double triple checks like they normally do. last task ran to 45 minutes"):
+run each measurement once; the "two runs identical" check only for line 2; no extra sweeps, judges, contact sheets, outside
+checks or re-runs beyond the Pass lines; `npm run check` and the regression once each, at the end. The Mediator re-runs what it needs.
 Reading rule: seeded, so deterministic (two runs identical, shown); line 2's after values are counts that must be 0, no margin. Line 4 is
 a re-measure, not a target. Stop condition: if a bot cannot keep deciding while the ball is not held by anyone (the bot code assumes a
 holder), stop and list where, rather than script the players' moves in the pause.
