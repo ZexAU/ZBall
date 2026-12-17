@@ -245,6 +245,15 @@ taken as 2v2's). The game clock per sim second differs between the games (0.52 t
 
 ### The order to build it
 
+**CJ's direction (17 Dec 11:52, `docs/DECISIONS.md`):** rather than coding in specific off-ball movements, open the rules up so the
+off-ball players can do anything, then run the sim and explore what they learn to do and the outcomes. For the order below this
+means (the Agent's reading, for the Mediator to settle): the off-ball players get the same free set of actions as any player (move
+anywhere, call for the ball, screen, cut, box out, help) within the game's rules and bodies, not a scripted spacing rule; task 1's
+"simple spacing rule" is only a starting policy so a game can finish, and tasks 2 and 3 give them open choices to be explored and
+measured in sim batches (what they end up doing, and what it does to the score). Also since this section was written (CJ, 17 Dec
+11:46): the menu spec is not a gate while 5v5 is developed, and every step should be watchable at /test/, not headless only.
+
+
 Proposed order (each its own switch, `teamSize` 5 off by default; with it off, `node tools/regression.js` equals the baseline):
 
 | # | Task | Size | Ends in | Must not change |
