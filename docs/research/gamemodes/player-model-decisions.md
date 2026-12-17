@@ -37,6 +37,11 @@ short answer it marks the reading.
 - **Where these answers live.** CJ asked for them to be written here, as a partner file in this folder, rather than in the main
   documents.
 
+- **Yardstick: the NBA first, then deliberate departures.** CJ (17 Dec 2026, after the three blind reviews): "i believe using the NBA as our baseline and sounding board is the right decision, then we may concious changes that favour fun and build creativity". So every system starts measured against
+  the NBA (the court, bodies, stats, careers), and any departure for fun or build creativity (soft caps on skills, for
+  example) is made on purpose, written down as a departure, and judged by play. The blind reviews raised the question
+  (`blind-review-responses.md`).
+
 ## 3. Review of the report (this room, 17 Dec 2026)
 
 **What it proposes, in short.**

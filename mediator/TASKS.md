@@ -245,7 +245,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M37: After a basket, play goes on from where everyone is (full court): only the inbounder is placed
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
+Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
 Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
 it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
 in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
@@ -276,7 +276,46 @@ Reading rule: line 3's noise: the same games are seeded, so any change is real; 
 stop and report how they are bound before changing it.
 Expected in CJ's game: at /test/, after a basket the players stay where they were; the nearest player of the team scored on takes the ball
 under the basket while his teammates are still around him, so he has someone to pass to. No more everyone reset to the same spots.
-Results (Agent): -
+Results (Agent, 17 Dec 2026):
+- Files and commits: Animation e9d1efb: `src/rules.js` (`rulesDead` marks a restart after a make; `rulesGive(team, why, spot, made)`: with
+  `keepAfterMake` and a make in full court the inbounder is `rulesInbounder(team, at)`, the team's player nearest the spot among those
+  who can take the ball, and `rulesPlaceYou(..., keep)` places only him and the ball: no teammate wing spot, no help spot, no
+  `defSetOn` reset), `src/tuning.js` (`keepAfterMake` 0), `src/panel.js` (Rules folder slider), `tools/baseline.txt` (settings line only:
+  `"keepAfterMake":0`), `docs/rules.md` (the setting), `tools/keep-check.js` (new: line 2), `tools/stall-find.js` (`--set`),
+  `tools/five-check.js` (`same --set`). Main: `.github/workflows/pages.yml` turns it on in /test/ (PR #390, e358983).
+- Line 1: switch off, `node tools/regression.js`: Browser and Headless sim "same as baseline"; `npm run check`: exit 0, every part passed.
+- Line 2: `node tools/keep-check.js --sizes 2,5 --seeds 1-10 --keep 1 --hold held` (M36 landed, so 'held' as on /test/):
+  2v2: 1035 restarts after a make; 5v5: 996. Inbounder seats (2v2) away1 242, home1 250, away2 270, home2 273; (5v5) away2 243, away1
+  258, home2 248, home1 247: the teammate inbounds about half the time. Inbounder not the team's nearest, measured one step before the
+  restart: 2v2 0, 5v5 2 (seed 5 at 792.04 s, the other was nearer by 1.6 cm; seed 6 at 458.53 s, by 0.4 cm; both still nearer after the
+  step; the code picks at the end of the restart step, after everyone has moved, so near ties can go either way; at the moment of the
+  pick it is the nearest by construction). Every other player in the restart step: largest move 0.130 m (2v2) and 0.093 m (5v5); beyond
+  their own travel of the step before 0.111 m and 0.082 m; the same measure for the step before the restart (no restart in it): 0.099 m
+  and 0.065 m. So the restart moves nobody but the inbounder beyond what players move in any step; the 0.05 m of the pass line is less
+  than one step of a player running at 7 m/s (0.058 m), so a raw 0.05 m cannot hold while players keep their speed, as the Spec asks.
+- Line 3, `node tools/stall-find.js --sizes 2,5 --seeds 1-10 --set ...` (stalled share of sim time; held / loose stalls):
+  | Setting | 2v2 | 5v5 |
+  |---|---|---|
+  | before: keepAfterMake 0, holdCount close | 66.5% (124 held, 3 loose; seed 10 never ends) | 62.1% (120 held, 3 loose) |
+  | M36 only: 0, held | 21.3% (0 held, 6 loose) | 17.4% (0 held, 18 loose) |
+  | M37 only: 1, close | 10.1% (36 held, 0 loose) | 37.3% (27 held, 3 loose; seed 6 never ends) |
+  | M37 and M36 (/test/): 1, held | 5.1% (0 held, 2 loose) | 0.0% (none) |
+  Held-ball stalls after makes (M35's kind) go 124 to 36 (2v2) and 120 to 27 (5v5) with M37 alone, and to 0 with both. The last row run
+  twice: identical (md5 136d6db8…). What remains on /test/: two loose-ball stalls in 2v2 (433 s; M35's loose kind).
+  Points per game (both teams, 10-minute clock): before 63 (2v2) and 62 (5v5); M36 only 107 and 110; M37 and M36 211 and 206. Possessions
+  no longer spend about 25 s frozen, so many more of them fit in the clock (about 100 makes a game now). A pace finding for the Mediator.
+- Line 4, a human seat (scripted pad on Blue 1, 2v2 full court, `keepAfterMake` 1, `holdCount` held, seed 1): at 35.91 s after the
+  red basket the nearest blue player is the teammate (home2, a bot): "Inbound for you after the made basket at -11.5, 1.2", the bot
+  dribbles at 35.92 ("held -> dribble"); the human is off the ball (role 'off', ctrl 'pad'), his stick moved him 6.26 m in 1.5 s, and his
+  Square called for the ball at 37.42 s ("CALL You called for the ball"). His controls go with his own player, not with the team's
+  first seat (`controlFrame`, `src/players.js`), so nothing locks him out; the stop condition did not apply.
+- Line 5: `node tools/five-check.js same --set keepAfterMake=1,holdCount=held`: 10 shots each in the first 60 s of game clock, the
+  same list headless and in the browser page ("Same").
+- Line 6: files as listed.
+- Not done: other restarts (out of bounds, violations, fouls) unchanged, as the Spec says; 5v5's placeholder seats never inbound (they
+  cannot take the ball yet). The rules log still says "Inbound for you" when the person's teammate inbounds (the team name is "You").
+- What CJ should expect: at /test/, after a basket in full court nobody snaps back to fixed spots; the scored-on team's nearest player
+  takes it out under the basket with the others where they were; scoring is much faster than before.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -333,15 +372,42 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M38: Why the bots release wide-open jump shots early (measure only)
+Status: Open (after M29)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-shot log over seeded games, the cause traced to file and line)        For: the Agent project's second chat
+Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:43, on the missing short shots: "almost definitely because of release timing and the
+rim, which can be a bug". The research room's measurement (`paperleague/README.md`, Results 1, 24 bot games, 1v1): 179 of 188 wide-open
+jump shots were released early on the meter, median make chance 4.5%, 8% made (NBA 41.6 to 55.9%); jump shots overall 49% green, 31%
+late, 20% early. All three blind reviews (`docs/research/gamemodes/blind-review-responses.md`) put this first among the game's flaws.
+The rule it should follow (Part B): "a bot's shot is graded from a hold time with an error drawn from its rating, no direct make chance",
+so early and late should sit around the green, spread by rating, whatever the defender's distance. CJ, 17 Dec: the NBA is the baseline.
+Spec: measure and report; no change in `src/`. On Animation head with the /test/ settings (`holdCount` 'held', `fiveOn`), 1v1 half court
+(`sim/cli.js --rules half --matches 24 --seed 1 --minutes 10`) and Watch 5v5 (seeds 1 to 5): per jump shot by a bot, the defender's
+distance, the bot's planned hold, its drawn timing error, the actual hold, the meter reading at release (green, early, late, by how
+much), the make chance and the result. Group by openness (wide open 6 ft and over, open, contested). Find what makes the open ones early:
+the code that sets the hold or ends it (file and line), against the rule above.
+Must not change: anything in `src/`, `sim/`; the regression run.
+Pass lines:
+1. A table by openness: shots, early / green / late shares, median hold error (ms), make rate; two runs identical.
+2. The timing error's mean and spread by openness against the rule (mean near zero, spread from the rating): yes or no, with numbers.
+3. The cause named with file and line and shown in one replayed shot (`--replay SEED`, the log lines from the decision to the release).
+4. Files: a script under `tools/`, `docs/shooting-stats.md` (a short "Bot release timing" note), `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic; a group with under 30 shots is listed but not used for a conclusion. Stop condition: if the bot's
+hold cannot be read per shot from the log or state, name the field to add (the bug-log rule) and stop.
+Expected in CJ's game: nothing changes; CJ gets why the bots miss open jumpers, in a sentence, and the fix is the next task.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M29: Why the box score and the shot record disagree on field-goal attempts (measure only)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 1.5 hours (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (tools only)        Size: 20 minutes (two runs of 24 headless games, a matching script, one sourced rule)        For: the Agent project's second chat
 Why: CJ, 17 Dec (in `docs/research/gamemodes/paperleague/bridge-to-game.md`): "i really wnat the data to matter for our game"; "im worried
 that the things we draw from the simulator though wont be able to be matched in game, so we'll be chasing data we can't achieve". The
 research room measured the game (`paperleague/README.md`, Results 1): 24 headless games, 3,325 shots in the shot record (`src/stats.js`)
 but 2,844 field-goal attempts in the rules box score; box score 3P% 37.3% against 31.6% from the shot record; the extra shots' ends
 include "ball caught" 402, "stuffed" 84, "blocked" 71 (not traced). Every number taken from the game (the simulator's `measure.js`, a
 rating price list, the build tests) rests on these two records, so which one is right comes first (plan phase 0).
-Spec: measure and report; no change in `src/`. Run the brief's command twice: `node sim/cli.js --rules half --matches 24 --seed 1
+Spec: measure and report; no change in `src/`. Run on the head of `Animation` (the build CJ plays; main merged in), the brief's command twice: `node sim/cli.js --rules half --matches 24 --seed 1
 --minutes 10 --threads 2`. Write a reading script under `tools/stats/` that matches every shot in the shot record to the rules box score
 (by game, shooter and time, or whatever both records share) and puts every unmatched shot into a named kind by how it ended and by the
 code that records it (file and line, both records). Beside each kind, what the official stat rules say: does it count as a field-goal
