@@ -173,7 +173,8 @@ running back (M43); the rim protected in transition (M47); bots ask the finish c
 agrees with the box score, checked every run (M29, M42); one /test/ settings list with fouls off (M46). Points a minute, both teams,
 2v2: 23.6 (M39) to about 13 (M47); NBA 4.6. Dunk share of attempts about 80% to 42%; NBA 6.1%.
 **Next, in order:**
-1. M41 (the clock runs after makes; about 1.4x of the pace gap) and M48 (the rim protector holds through the gather), one per Agent chat.
+1. M41 Done (18:40): the clock runs after makes; it closed about 15% of the pace gap, not the 1.4x expected (the clock already ran 80%).
+   M48 (the rim protector holds through the gather) in progress.
 2. Then measure again (`pace-check`, `dunk-check` on fresh seeds) and pick the biggest remaining gap against the NBA: candidates are
    possessions still far too quick, blocks by contact (T24 design, `docs/dunk-design.md` 4; the help bot never jumps), 5v5 open jump
    shots made 12% (untraced), the loose-ball stall (M35's kind), the 5v5 placeholders' open off-ball actions (CJ 11:52).
@@ -329,93 +330,6 @@ by a defender bot without seeing the handler's input (only what a person could s
 Expected in CJ's game: at /test/, the defender at the rim holds his ground as you gather and goes up with you when he can reach; you need
 to pull up, pass or go through him.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M41: The game clock runs after a made basket, as in the NBA (stops only in the last two minutes)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 15 minutes (one clock rule, a setting, a pace check)        For: whichever Agent chat is free
-Why: CJ, 17 Dec: "using the NBA as our baseline and sounding board is the right decision"; 14:30: "a hilarious points per minute". M39
-(archive): the game clock stops whenever the ball is dead, after every made basket too, which is 1.43 to 1.45x of the scoring gap against
-the NBA (23 to 24%). NBA rule (Official Rules, Rule 5 Section II; source into `data/reference/` with its id): the clock stops after a made
-field goal only in the last 2:00 of the fourth period and of overtime; otherwise it runs through the inbound.
-CJ's research brief, 17 Dec 17:55 (the NBA's rule pages): the game clock starts on a throw-in "when the ball is legally touched by any
-player within the playing area" (Rule 5); after a made basket it is not stopped, so it keeps running; after any other stoppage it waits for
-that touch. Made baskets stop the clock in the last minute of quarters 1 to 3 and the last 2 minutes of the 4th and overtime (Rule 5). The
-shot clock starts on a throw-in "when the ball is legally touched on the court by a player" (Rule 7). The inbounder must "release the ball
-within 5 seconds" (Rule 10). The 8-second count is team possession in the backcourt, which begins on the same touch. Record these in
-`data/reference/` with a source id for the NBA Official Rules (Rules 5, 7, 10), from CJ's brief.
-Spec: behind a setting, after a made basket (and a last made free throw, if the source says so) the game clock keeps running during the
-make pause and the inbound, except when the game clock shows 2:00 or less (in ZBall's single period, treat the last 2:00 of the game as
-the NBA's last 2:00, the stricter of the brief's two windows). Other dead balls (out of bounds, violations, fouls) stop it as today. The shot clock as today.
-Must not change: half court's check ball; the shot clock; other dead balls.
-Switch: `clockOnMakes` (0 on main = today; 1 on /test/); with 0 the regression equals the baseline.
-Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. The rule from a source in `data/reference/` with its id (minutes, which periods, free throws).
-3. `node tools/pace-check.js --sizes 2,5 --seeds 1-5` with it on: the clock running share and possessions per game minute before and after,
-   and the share of the gap this closes (M39 put it at 1.43 to 1.45x); two runs identical.
-4. A seeded game shows the clock running after a make with more than 2:00 left and stopping after one with less (log lines).
-5. Files: `src/rules.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line), `pages.yml` on main, `docs/rules.md`,
-   `data/reference/`, `mediator/TASKS.md` (Results).
-Reading rule: seeded, so deterministic. Stop condition: if the clock is also used by something that must stop on a dead ball (the bug log,
-the stats record), list it and keep it on its own clock, rather than changing what it reads.
-Expected in CJ's game: at /test/, the clock keeps counting down while the team scored on brings the ball in, except in the last two
-minutes. Games feel a little shorter and scores drop by about a third; the dunks are still too many until the dunk tasks.
-Results (Agent):
-Time: started 17:58, Ready for review about 18:20 (17 Dec, Adelaide); I did not commit "In progress" at the start (my miss), so git shows only the end.
-Commits: Animation 0bd1edd (code, docs, reference, baseline settings line, test-settings.json there); main 12d4ca2 (PR #410, squash: `clockOnMakes: 1`
-in `test-settings.json`, which the deploy reads from main since M46, in place of the `pages.yml` line the Spec's file list names). Pages dispatched
-on main after the merge (run on 12d4ca2, success; its log: "test-settings: set ... botRimFirst, clockOnMakes"), so /test/ has it on.
-Files: `src/rules.js` (after a made field goal, `rules.restart.clockRuns` = game clock above 2:00 at the make, with a log line; the dead phase
-counts the game clock down while it is set, and ends the game if it reaches 0 there), `src/tuning.js` (`clockOnMakes: 0`), `src/panel.js` (Rules
-folder, "Clock runs after makes (0/1)"), `tools/baseline.txt` (settings line only: `"clockOnMakes":0` added), `docs/rules.md` (Clocks),
-`data/reference/nba-clock-rules.json` (new: 7 rules, source id `nba-rules-5-7-10`), `data/reference/sources.json` (that id), `test-settings.json`.
-1. Switch off: `node tools/regression.js` (CHROMIUM_PATH set as in STATE): before the baseline's settings line was updated, both runs differed
-   only at line 129 (the settings dump, the new key); after: "Browser: same as baseline: behaviour unchanged." and "Headless sim: same as
-   baseline: behaviour unchanged." `npm run check`: exit 0 (2 m 43 s; ends "Snapshot check passed", limits check passed, "bugroots.js is
-   current"; `node tools/test-settings.js check`: 12 of 12 applied and read back). `npm run sim:test`: 35 ok, 0 failed, exit 0.
-2. Source: `data/reference/nba-clock-rules.json`, id `nba-rules-5-7-10` (NBA Official Rules, Rules 5, 7, 10, official.nba.com, from CJ's brief;
-   Rule 5 re-read 17 Dec). Rule 5 Section V(b): after a successful field goal the clock stops only in the last 1 minute of periods 1 to 3 and the
-   last 2 minutes of the fourth and of overtime. Free throws: the made-basket stop names field goals only; free throws follow a whistle (V(a))
-   and the clock restarts on the throw-in touch (VIII), so made free throws are left as today (the Spec's "if the source says so": it does not).
-   ZBall's one period uses the 2:00 window, as the Spec says.
-3. `node tools/pace-check.js --sizes 2,5 --seeds 1-5` on the /test/ list, `--set clockOnMakes=0` (before) and `=1` (after):
-
-   | | 2v2 before | 2v2 after | 5v5 before | 5v5 after | NBA |
-   |---|---|---|---|---|---|
-   | Game clock running share of possession time | 81% | 95% | 80% | 95% | - |
-   | Possessions per team per game minute | 5.82 | 4.98 | 5.05 | 4.41 | 2.02 |
-   | Points per minute, both teams | 12.96 | 10.96 | 12.94 | 11.10 | 4.62 |
-   | Gap (x the NBA) | 2.81 | 2.37 | 2.80 | 2.40 | 1 |
-   | Points per possession | 1.113 | 1.100 | 1.281 | 1.259 | 1.145 |
-   | Sim seconds per 10-minute game, seed 1 | 740 | 634 | 743 | 642 | - |
-
-   Points a minute fall by 1.18x (2v2) and 1.17x (5v5): 16% and 15% of the gap closed (log share). **This is not M39's 1.43 to 1.45x**: on
-   today's /test/ build the clock already ran 80 to 81% of possession time, and what this rule removes is the 2 s make pause (ZBall's inbound
-   is live at once, so there is no throw-in wait to run through); the other 5% stopped is the other dead balls. I did not trace why M39's
-   estimate was larger (it was made on an earlier build). Identical runs: the "after" run twice, `--out` JSON and the printed report
-   byte-identical (`cmp`, `diff`). The 5v5 seed 5 game is low-scoring both ways (25-50 on, 25-50 off): not from this change.
-4. Seeded game (2v2 full court, Watch bots, /test/ list, seed 1; command below): 43 makes say "Game clock runs", 9 say "stops". Lines:
-   `8.40s RULES Game clock runs after the made basket (9:51 left, more than 2:00)` then `10.41s RULES Inbound for blue after the made basket
-   ... game clock 9:49`; `498.07s RULES Game clock stops after the made basket (1:55 left, the last 2:00)` then `500.08s RULES Inbound for blue
-   ... game clock 1:55`. Command (a one-off script, not committed): a `createContext({seed:1, logMax:200000, settings:{mateOn:true, defOn:true,
-   rulesMode:'full', gameMinutes:10}})` game with `TS.applyJs` of the /test/ list, `teamSizeSet(2); watchSet(true,true); __reseed();`, played with
-   `__demo.play(12, pad)` to the horn, then the log filtered for "Game clock (runs|stops)" and "Inbound for". Same final score as pace-check's
-   2v2 seed 1 (53-64).
-5. Files as listed above; `pages.yml` unchanged (M46 moved the /test/ list to `test-settings.json`).
-Stop condition: nothing else needs a stopped clock. `rules.game` is read by the bug log (a column, `src/buglog.js` 111, 194), the stats record
-(`src/stats.js` 59, 81: the clock beside each shot and possession), `src/live.js` 108, `sim/sim.js` 93 and the tools (`stall-find`, `five-check`,
-`regression` sets it): all read it as the game clock and keep time with `simTime`, so none needs its own clock.
-Not done / open questions for the Mediator:
-- Half court: the Spec says "after a made basket" and "Must not change: half court's check ball". I read that as the check-ball restart (place,
-  who, timing) unchanged, which it is; the game clock does run through half court's make pause too. If half court should keep the stopped clock,
-  it is one condition (`rules.mode === 'full'`).
-- The clock decision is taken at the make: a basket at 2:01 runs the clock through the pause into 1:59 (the NBA's rule is also about when the
-  basket is made). Not measured: what CJ sees in a 1v1 half-court game (pace-check is full court only); the two-tab online test (not run: the
-  guest reads `rules.game` from the host's snapshot as before, and `npm run check:snapshot` passed).
-Expected (Agent's reading, the Mediator's to confirm): at /test/ the clock keeps counting about 2 s after each make outside the last 2:00; scores
-drop by about 15%, not the third the task expected.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
