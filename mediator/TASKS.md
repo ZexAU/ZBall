@@ -296,7 +296,7 @@ Results (Agent):
   `tools/baseline.txt` (settings line only). Outside the file list: `src/bot.js` botFinishFor (it wrote `sprint` into frameInput, which can
   be the frozen BOT_NEUTRAL; with the switch on, 2v2 seed 5 threw there; it now swaps in a copy with the same values), and
   `tools/dunk-check.js` / `tools/dunk-arm-check.js` (they read the "Dunk release" line and take the result from the MAKE/MISS line).
-  `docs/dunk-design.md`: not yet updated (see "Not done").
+  `docs/dunk-design.md` section 9 (main, PR merged); `docs/STATE.md` Now and the switch register.
 - Pass 1: switch off: `node tools/regression.js` "same as baseline" (browser and headless, after `npm run check:update`; the only
   baseline change is the settings line) and again after the bot.js change; `npm run check` exit 0.
 - Pass 2: with the switch on, nothing rolls or places a dunk. `decideFinish` (finishing.js) returns into `decideDunkPhys` before
