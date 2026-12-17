@@ -137,6 +137,7 @@ function stepPlayer(dt) {
   if (pl.capJump) { if (pl.grounded && pl.vy <= 0) pl.capJump = false; else capShotDrift('air', true); }   // the cap holds for the whole jump
   // PIVOT: the planted foot stays where it is, so the body goes only where a step of the free foot can take it (and a
   // turn of the hips swings it round the planted foot). Further would lift the pivot foot: a travel, so the step stops.
+  if (pl.dunkGrip && typeof stepDunkGrip === 'function') stepDunkGrip(dt);   // M55: hanging on the rim after a dunk (dunkPhysics): the arm holds the shoulder to the grip
   const want = { x: pl.vx * dt, y: pl.vy * dt, z: pl.vz * dt }, pivoting = dead && ctl.pivot && ctl.pivot.foot;
   if (pivoting) {
     // the swing of a turn comes first, and a step shares the legs with it: together no faster than a step alone

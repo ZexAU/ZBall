@@ -207,3 +207,13 @@ a dunk is never stuffed (that came from the roll). Measured (M50 Results): open 
 67%. Many misses are a hand that only just gets over the rim and lets the ball drop slowly through the ring; a defender can then take it
 out of the net (the reach rule for a ball below the rim, `src/reach.js`), and it is called a rebound (34 and 26 in ten games). The
 drawn arm can still pass its length in a slam that runs past the landing (the game's shoulder does not crouch with the drawn body). Open.
+
+## 10. The dunker's momentum after the dunk (M55, inside `dunkPhysics`)
+
+No speed cut at the dunk (`dunkAfterCarry` is not used with `dunkPhysics`) and no set hang time (`dunkHang` is not used for the drawn hand or
+the busy arm with it). If the dunking hand lets go within reach of the ring (a hand's length from the palm, the ring within the arm's
+length of the shoulder), it grips the rim (`dunkGripTake`): the shoulder is then held within the arm's length of the grip, so the body swings
+on the arm under gravity (only the velocity that would stretch the arm is removed) and lets go when the swing stops carrying it on, the
+feet are down, or the arm would stretch (`stepDunkGrip`, called from `src/player.js` before the body moves). Without a grip the body flies
+on, and the board, post, rim and players stop it through the character controller. The slam (M54) now re-aims at the rim from the shoulder
+every step, so a body that keeps its speed still drives the ball down and back through the ring.

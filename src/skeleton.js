@@ -305,7 +305,7 @@ function drawSkeletons(pp, pyaw) {
       extra = { side: s > 0 ? 'R' : 'L', p: _v(pp.x + rx * 0.35 * s + fx * 0.55, feetY + 0.95, pp.z + rz * 0.35 * s + fz * 0.55) }; }
     else if (ctl.recv) extra = { side: ctl.recv.hand > 0 ? 'R' : 'L', p: _v(ctl.recv.p.x, ctl.recv.p.y, ctl.recv.p.z) };   // the hand that will take the ball on a hand change is already on its way (src/handling.js recvHand)
     if (!pdef.armUp) armRaiseK('you', false);
-    const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkHang));
+    const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkPhysics > 0 && ctl.lastRelease.finish === 'dunk' ? 0 : P.dunkHang)) || !!(P.dunkPhysics > 0 && pl.dunkGrip);   // M55: the hang is the grip
     const inFlight = !!(ctl.recv && ctl.move && ctl.move.phase === 'cross' && ctl.state === 'dribble');   // the ball is between the hands: neither palm has it, so the marker is not drawn on one (it sweeps across on its own, src/handling.js) and the two arms keep their own targets
     const hands = skelHands('you', pp.x, pp.z, pyaw, busy && !inFlight ? handMesh.position : null, stance.hand, extra);
     skelHandSwap(r, hands, inFlight);
