@@ -274,6 +274,55 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the main chat (after M64)
+Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
+M65 (archive, Duet): on the planted gait the gather never drives the feet (src/finishing.js 68-80; src/player.js 89; src/anim.js 471, 649);
+the running stride clock runs on (305-307), the hip sink presses a late swing foot onto the floor while it is re-aimed with the body (309):
+47 cm of skate in 0.11 s; the other leg's heel fold (315-320) is held through the long swing: the kick, ankle 50 to 55 cm up.
+Spec: behind the switch, on a gather (layup and dunk): the running stride ends; the penultimate and plant steps are scheduled from the
+gather's time, each landing spot fixed at lift (as the cut plant's `F.tgFix`), so the plant foot lands before the take-off and stays
+world-locked while the hips sink over it; a swinging foot is hung from the un-sunk hips so the sink never presses it to the floor; the bug
+log counts only plant-state feet as planted (foot-skate.md 9.3).
+Must not change: the gather's timing and the take-off (only the feet); the switch-off path.
+Switch: `gatherSteps` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on, reason in the commit).
+2. `npm run check:gather` and `npm run check:footskate` before and after: planted-foot slide in the gather (cm per frame, max; frames over 2
+   cm: 0 after), swing-foot ankle height behind the hips in the gather (max; M65 had 55 cm), the plant foot down before the take-off (count of
+   gathers where it is not: 0).
+3. A contact sheet (`npm run sheet:gather`) of a layup gather at 4.3 m/s from 3.35 m (CJ's case), before and after, looked at.
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: 2 cm a frame is foot-skate.md's measure; the counts must be 0. Stop condition: if the gather's time is too short for two steps
+at that speed, stop and report the time and the step lengths needed.
+Expected in CJ's game: driving in and picking up the ball, the player takes two real steps into the layup or dunk: no sliding foot, no leg
+kicked up behind.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M69: Bug-log replay works again (it crashes in the help defender's drawing)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat (after M66)
+Why: CLAUDE.md: "Glitches: ask for a bug log, don't guess"; the replay is how a log is read in motion. Mediator, 18 Dec 03:20 (M65): `node
+tools/buglog.js mediator/buglogs/2026-12-18-0230-gather-skate.json.gz --replay` crashes in Chromium on main and on the log's commit 443c0fd:
+`drawHelp` (src/help.js 291) "Cannot set properties of undefined (setting 'visible')", from renderState (src/loop.js 94), before any frame.
+Spec: find why the help seat's meshes are missing in the replay page, fix it (in the replay set-up or by a guard where the meshes are
+optional), and add the replay of a short bug log to `npm run check` so it cannot break silently again.
+Must not change: the game.
+Switch: none if the fix is in the tool; a guard in `src/` that changes nothing when the meshes exist needs none either (the regression shows it).
+Pass lines:
+1. `node tools/regression.js` "same as baseline"; `npm run check` passes, with the new replay step.
+2. CJ's log replays: the tool's summary (first difference over its limit, the pickup at 273.48 s found or not).
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: line 2 is a yes/no plus the tool's numbers. Stop condition: if the replay drifts (as Duet's Node replay did), report how far and
+from when; do not tune it here.
+Expected in CJ's game: nothing changes; his bug logs can be replayed again.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M67: A jump with the ball keeps its run until a shot actually starts
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (when the drift cap applies, the measurement)        For: the second chat, next (before M66): the rest of M63
 Why: CJ, 18 Dec 02:23: "jumping kills player momentum even without shooting." M63 (archive): without the ball fixed; with the ball a jump is
@@ -349,62 +398,6 @@ Reading rule: line 2's hand check is exact (counts equal). Stop condition: none;
 Expected in CJ's game: nothing changes. In the morning the summary opens with what the bots chose all night, how it went, and which
 choices they never make; then stalls, errors and teleports.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M65: Why the layup drive skates after the pickup (CJ's bug log, measure only)
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay, the feet frame by frame through the gather, the code)        For: Duet (after M62; no change in `src/`)
-Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
-Bug log: `mediator/buglogs/2026-12-18-0230-gather-skate.json.gz` (main 443c0fd9, 2v2 Watch bots, marked at 272.67 s): away1 (1.93 m, gunner)
-picks up the dribble at 273.48 s for a layup gather (4.3 m/s, 3.35 m from the rim, the hips sink 12 cm, 342 ms) and drives in. Known
-background: `docs/research/foot-skate.md` (planted feet slide; the gather named; fixes proposed, not built; `npm run check:footskate`).
-Spec: measure only: `node tools/buglog.js FILE --replay` and `--sheet --from 273.3 --to 275 --out ...`: from the pickup to the take-off, per
-frame: each foot's drawn position and whether it is planted, how far a planted foot slides, the body's speed, which legs pose is drawn
-(gait, gather, finish), and the "donkey kick" (a foot drawn behind and up: how high, how long); then the file and line where the drawn legs
-stop following the body's motion, and whether it is foot-skate.md's known cause or a new one. A fix proposed, not built.
-Must not change: anything in `src/`.
-Switch: none.
-Pass lines:
-1. The replay reproduces the drive (the same pickup time and speed as the log).
-2. Per-frame numbers for both feet through the drive (planted, slide in cm, height of the kick), and a contact sheet of it.
-3. The file and line, and known cause or new; a proposed fix in one paragraph.
-4. Findings under Results and in `docs/research/foot-skate.md`.
-Reading rule: a planted foot sliding more than 2 cm in a frame counts as skating (foot-skate.md's measure, if it has one; else say the
-measure used). Stop condition: if the replay does not reproduce the drive, say what differs.
-Expected in CJ's game: nothing changes; the cause, and the fix to build.
-Results (Duet): Measured, not built; nothing in `src/` changed. Pass line 1 NOT met (the replay does not reproduce the drive here, see 4);
-lines 2 to 4 from the file's recorded drawn feet plus an offline run of the game's own drawing code. Took about 75 minutes against 40 (the replay).
-Files: `docs/research/foot-skate.md` section 9 (new); `docs/research/foot-skate/m65-gather-skate-away1.csv` (per drawn frame, 273.29 to 273.79 s,
-both feet: position, height, planted flag, slide since planted, move this frame, skating, gait state, swing clock, distance behind the hips);
-`docs/research/foot-skate/m65-gather-skate-away1.svg` (contact sheet drawn from those numbers, side view; not a browser render).
-1. The file: 144.875 to 273.80 s, 120 Hz. It ends 0.32 s after the pickup (273.483), about 0.1 s before the take-off (gather u 0.68 at the last
-   frame), so the take-off and the drive to the rim are not in it; 273.3 to 275 cannot be covered. FINISH line at 273.48: layup gather 342 ms
-   (after 75 ms running in), 4.3 m/s, 3.35 m from the rim, hips 12 cm. No pivot-gather line (the pivot's gather is off during a finish gather).
-2. Per-frame numbers (measure: flagged planted on two drawn frames in a row and the drawn ankle moved more than 2 cm between them = skating):
-   body 4.29 m/s at the pickup, 3.27 by 273.79; pelvis 0.97 to 0.91 m (sink 9.1 cm by the end). Right foot: touches down 273.408, first planted
-   frame snaps 19.4 cm, then held 0 cm per frame for 0.13 s, lifts 273.575. Left foot: flagged planted 273.675 to the end, 10 of 11 frames
-   skating at 3.7 to 7.9 cm each, 47 cm in 0.11 s. "Donkey kick": right foot above 40 cm ankle height from 273.700, 50 to 55 cm from 273.733 to
-   the end (0.43 to 0.57 m behind the hips); the left foot reached 69 cm the same way in the ordinary running stride at 273.40. From 273.575 to
-   the end no planted foot holds the floor.
-3. Cause, NEW mechanism on the planted gait (same root as foot-skate.md 5.2, "the gather has no foot logic"): the skating left foot is a swing
-   foot (offline swing t 0.77 to 0.98), not a planted one. `src/finishing.js` 68 to 80 (`stepFinishGather`) never drives the feet and
-   `src/player.js` 89 turns the pivot gather off during it; `src/anim.js` 471 and 649 use the gather only to sink the hips. The running stride
-   clock keeps going (305 to 307, T 0.73 s, swings about 0.55 s); a running swing hangs the foot from last frame's hips (297, 315 to 320), so
-   the sink pushes the late swing foot onto the floor while it is re-aimed at a spot moving with the body (309) and touchdown waits for the
-   clock (325). Offline with the sink at 0 the same foot stays 2.5 to 5 cm up and slides 1 cm. The kick is the other leg's running swing
-   (heel fold, 315 to 320) held through the long swing. The log's planted flag (844) counts any foot below 2 cm, swing or plant.
-   Proposed fix (not built): on the gather, end the running stride clock and schedule the penultimate and plant steps from the gather's time,
-   each landing spot locked at lift (`F.tgFix`, as the cut plant), so the plant foot lands before the take-off and stays world-locked while the
-   hips sink over it; keep a swinging foot clear of the floor whatever the hips do (hang it from the un-sunk hips); and have the bug log count
-   only `plant`-state feet as planted. Full paragraph in foot-skate.md 9.3.
-4. Not measured: Chromium replay and `--sheet` (no browser here; this environment cannot download Chromium). `node tools/buglog.js FILE
-   --replay --node` stops at `src/players.js` 168 (`playerShow`, no meshes). With that call stubbed in a script outside the repo: from the
-   start, first over the limit 145.3 s (a2.z), max 28 m, 2425 random-draw mismatches, 280 of 281 events missing; from checkpoint 12 (264.925 s),
-   first over 265.66 s (h1.x), 13.5 m off by 272.9 s, away1 8.0 m off, the pickup (dribble_end away1) missing. What differs: every player's
-   position from 265.7 s, so the drive never happens in the replay; the Node replay draws no feet either. The offline drawing run (the
-   recorded body fed to `animStep` each frame) gives back the recorded feet within 1 to 5 cm. Scripts used (replay with the stub, the offline
-   drawing run, the table and sheet) are kept outside the repo per the Duet lane; I can add them if wanted.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
