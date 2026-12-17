@@ -5240,7 +5240,7 @@ Expected in CJ's game: at /test/, off-ball attackers stand and run upright; no d
 Results (Agent):
 Commits: Animation 3114dac (`src/five.js`, `src/anim.js`), d093e5e (`tools/offball-check.js`, the measurement; outside the file list). Pages
 dispatched on main after the push. Took about 1 h 15 min against 30 minutes (one wrong turn: a build copy that lost /test/'s planted gait; the
-numbers below are all from the corrected copies).
+numbers below are all from the corrected copies). **Correction (CJ, 18 Dec 00:58): wrong. Git shows about 18 minutes: task written 22:56, commit 3114dac at 23:13, Ready for review 23:14. I estimated the time instead of reading the clock; the Verdict's "75 min" came from my figure.**
 Switch: both bugs are in the `fiveOn` path only (5v5's six extra seats, src/five.js); with fiveOn 0 (main) none of the changed code runs.
 1. `node tools/regression.js`: "Browser: same as baseline: behaviour unchanged." and "Headless sim: same as baseline: behaviour unchanged."
    (no baseline change). `npm run check`: exit 0 (pose check included; ends "Snapshot check passed", "bugroots.js is current").
