@@ -259,7 +259,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M51: After a made basket play never stops: nobody freezes, nobody is placed, the inbounder gets to the ball himself
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the make pause, the bots in it, the inbounder's run to the ball, the checks, re-measures)        For: whichever Agent chat is free (before M50 if both are free: M50's dunk counts come from games with this restart)
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the make pause, the bots in it, the inbounder's run to the ball, the checks, re-measures)        For: whichever Agent chat is free (before M50 if both are free: M50's dunk counts come from games with this restart)
 Why: CJ, 17 Dec 22:52: "it teleports after a made basket. some players remain still, but the game state pauses entirely, snap teleports,
 then play resumes. there needs to be a sequence of unbroken play between resets, as it would in real life. this is the cause for a shit
 ton of issues that we marked as complete." Decision recorded (docs/DECISIONS.md 17 Dec 22:52). M37 (archive) kept the other players in
