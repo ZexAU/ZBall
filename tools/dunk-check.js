@@ -56,6 +56,36 @@ const GAME = size => `(() => {
     if (nbPrev && ctl.state === 'free') for (const h of HOOPS) if (nbPrev.y >= h.y && q.y < h.y) { const f = (nbPrev.y - h.y) / (nbPrev.y - q.y), cx = nbPrev.x + (q.x - nbPrev.x) * f, cz = nbPrev.z + (q.z - nbPrev.z) * f;
       if (Math.hypot(cx - h.x, cz - h.z) < h.R) fromAbove = h; }
     nbPrev = q; };
+  // M55: the dunker's body after the release, step by step until the feet are down (or 3 s): speed, grip, what it ran into (the character
+  // controller's collisions this step: rim, board, a player, or the post and support), frames with the body inside the rim, board, post,
+  // arm or base (capsule geometry, 2 cm slack), and changes of horizontal speed over 0.05 m/s in a step that no collision, grip or body
+  // contact (src/contact.js) explains.
+  const postStart = () => {
+    const b = ballBody.translation(), H = hoopFor(b.x), v = Math.hypot(pl.vx, pl.vz) || 1;
+    cur.post = { grip: cur.gripAt != null ? { t: cur.gripAt } : undefined, t0: simTime, H, ux: pl.vx / v, uz: pl.vz / v, vRel: r3(Math.hypot(pl.vx, pl.vy, pl.vz)), vRelH: r3(Math.hypot(pl.vx, pl.vz)), coll: {}, inside: 0, insideWhat: {}, unexpl: 0, maxUnexpl: 0, pv: { x: pl.vx, z: pl.vz }, done: false };
+  };
+  const colName = c => { for (const h of HOOPS) { if (h.rimCols.some(x => x.handle === c.handle)) return 'rim'; if (h.boardCols.some(x => x.handle === c.handle)) return 'board'; }
+    for (const p of players) if (p.col && p.col.handle === c.handle) return 'player'; if (typeof defCol !== 'undefined' && defCol && defCol.handle === c.handle) return 'player'; if (typeof mateCol !== 'undefined' && mateCol && mateCol.handle === c.handle) return 'player'; return 'post, support or wall'; };
+  const insideOf = H => {
+    const t = playerCol.translation(), hh = playerCol.halfHeight(), r = playerCol.radius(), y0 = t.y - hh, y1 = t.y + hh, x = t.x, z = t.z, out = [];
+    const box = (n, x0, x1, ya, yb, z0, z1) => { const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), dy = Math.max(ya - y1, 0, y0 - yb); if (Math.hypot(dx, dy, dz) < r - 0.02) out.push(n); };
+    const BX = H.boardX, s2 = H.s, bx0 = Math.min(BX, BX + s2 * BOARD.t), bx1 = Math.max(BX, BX + s2 * BOARD.t);
+    box('board', bx0, bx1, BOARD.y0, BOARD.y1, -BOARD.hw, BOARD.hw);
+    box('arm', BX + s2 * 0.66 - 0.6, BX + s2 * 0.66 + 0.6, 3.49, 3.61, -0.06, 0.06);
+    box('base', BX + s2 * 1.6 - 0.5, BX + s2 * 1.6 + 0.5, 0, 0.9, -0.5, 0.5);
+    { const px = BX + s2 * 1.3, d = Math.max(0, Math.hypot(x - px, z) - 0.11), dy = Math.max(0 - y1, 0, y0 - 3.6); if (Math.hypot(d, dy) < r - 0.02) out.push('post'); }
+    { const d = Math.abs(Math.hypot(x - H.x, z - H.z) - H.R), dy = Math.max(H.y - y1, 0, y0 - H.y); if (Math.hypot(d, dy) < r + H.tube - 0.02) out.push('rim'); }
+    return out;
+  };
+  const postStep = () => {
+    const q = cur.post; if (!q || q.done) return;
+    let hit = false; for (let i = 0; i < cc.numComputedCollisions(); i++) { const c = cc.computedCollision(i); if (!c || !c.collider) continue; const n = c.normal1 || { y: 0 }; const k = colName(c.collider); if (k === 'post, support or wall' && Math.abs(n.y) > 0.7) continue; q.coll[k] = (q.coll[k] || 0) + 1; hit = true; }
+    const ins = insideOf(q.H); if (ins.length) { q.inside++; for (const n of ins) q.insideWhat[n] = (q.insideWhat[n] || 0) + 1; }
+    const dv = Math.hypot(pl.vx - q.pv.x, pl.vz - q.pv.z), gNow = !!(pl.dunkGrip && pl.dunkGrip.taut), grip = gNow || q.gPrev, _g = (q.gPrev = gNow), cont = Object.values(contact.pairs).some(c => c.on && (c.a === 'you' || c.b === 'you'));
+    if (dv > 0.05 && !hit && !grip && !cont && !pl.grounded) { q.unexpl++; q.maxUnexpl = Math.max(q.maxUnexpl, dv); if ((q.ux_ = q.ux_ || []).length < 3) q.ux_.push([r3(simTime - q.t0), r3(dv), cc.numComputedCollisions(), !!pl.dunkGrip, r3(pl.vy), r3(Math.hypot(frameInput.x || 0, frameInput.y || 0))]); }
+    q.pv = { x: pl.vx, z: pl.vz };
+    if (pl.grounded || simTime - q.t0 > 3) { const b = playerBody.translation(); q.done = true; q.vLand = r3(Math.hypot(pl.vx, pl.vy, pl.vz)); q.vLandH = r3(Math.hypot(pl.vx, pl.vz)); q.past = r3((b.x - q.H.x) * q.ux + (b.z - q.H.z) * q.uz); q.tAir = r3(simTime - q.t0); delete q.H; delete q.pv; }
+  };
   const orig = bugLogTap;
   bugLogTap = (tag, msg) => {
     orig(tag, msg);
@@ -67,7 +97,9 @@ const GAME = size => `(() => {
     else if (cur && /^Dunk \\(/.test(msg) && /take-off/.test(msg)) cur.takeoff = snap('takeoff');
     else if (cur && /^Dunk chance/.test(msg)) { cur.roll = snap('roll'); const m = msg.match(/contest ([\\d.]+)/), q = msg.match(/= (\\d+)%/), k = msg.match(/(MAKE|MISS|STUFF\\w*|BLOCK\\w*)/); cur.contest = m ? +m[1] : 0; cur.p = q ? +q[1] / 100 : null; cur.result = k ? k[1] : msg.slice(-40); }
     else if (cur && /^Dunk release/.test(msg)) { cur.roll = snap('roll'); cur.phys = true; const m = msg.match(/contest ([\\d.]+)/), o = msg.match(/ball ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m/); cur.contest = m ? +m[1] : 0; cur.p = null; cur.handOff = o ? [+o[1], +o[2]] : null; }   // M50: no roll
-    else if (cur && /^Dunk let go/.test(msg)) { const o = msg.match(/go ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m against the rim, at ([\\d.]+) m\\/s \\(([-\\d.]+)/); cur.letGo = o ? o.slice(1, 5).map(Number) : null; const hv = msg.match(/hand ([\\d.]+) m\\/s over/), why = msg.match(/\\(([a-z ]+)\\)$/); cur.handV = hv ? +hv[1] : null; cur.letWhy = why ? why[1] : null; }
+    else if (cur && /^Dunk let go/.test(msg)) { const o = msg.match(/go ([\\d.]+) m from the rim centre, ([+-][\\d.]+) m against the rim, at ([\\d.]+) m\\/s \\(([-\\d.]+)/); cur.letGo = o ? o.slice(1, 5).map(Number) : null; const hv = msg.match(/hand ([\\d.]+) m\\/s over/), why = msg.match(/\\(([a-z ]+)\\)$/); cur.handV = hv ? +hv[1] : null; cur.letWhy = why ? why[1] : null; postStart(); }
+    else if (cur && /^Grips the rim/.test(msg)) cur.gripAt = r3(simTime);   // logged just before the release line (launchDunkPhys)
+    else if (cur && cur.post && /^Lets go of the rim/.test(msg)) { const m = msg.match(/after (\\d+) ms \\(([^)]*)\\)/); if (cur.post.grip) { cur.post.grip.ms = m ? +m[1] : null; cur.post.grip.why = m ? m[2] : ''; } }
     else if (cur && /^Slam:/.test(msg)) { cur.slam = snap('slam'); }
     else if (cur && /^Gather (broken|stopped)/.test(msg)) cur = null;
   };
@@ -108,7 +140,7 @@ const GAME = size => `(() => {
     if (tr.tBall === null && inPaint(b.x, b.z, H)) { tr.tBall = dt; trans.push(tr); tr = null; }
   };
   while (rules.phase !== 'over' && simTime < 2400) {
-    D.play(3, pad); netSample(); sampleTrans(); protStep();
+    if (cur && cur.post && !cur.post.done) { D.play(1, pad); postStep(); } else { D.play(3, pad); netSample(); sampleTrans(); protStep(); }
     if (cur) {
       // did a defender jump or reach while the dunk was on (gather to the roll, and the slam; M50: not after it, while the rim decides)
       if (!(cur.roll && (cur.slam || simTime - cur.roll.t > 0.4))) {
@@ -116,7 +148,7 @@ const GAME = size => `(() => {
       if (reaches.def && reaches.def.w > 0.01) cur.tried[CTX.dfn.id] = cur.tried[CTX.dfn.id] || { reach: r3(simTime), kind: reaches.def.kind };
       for (const p of players) if (playerOn(p) && p.team !== CTX.att.team && (p.role === 'help' || p.role === 'spot') && p.h.jy > 0.02) cur.tried[p.id] = cur.tried[p.id] || { jump: r3(simTime) };
       }
-      if (cur.roll && (cur.slam || simTime - cur.roll.t > 0.4) && (!cur.phys || cur.result || simTime - cur.roll.t > 4)) {
+      if (cur.roll && (cur.slam || simTime - cur.roll.t > 0.4) && (!cur.phys || cur.result || simTime - cur.roll.t > 4) && (!cur.post || cur.post.done)) {
         const t0 = cur.gather.t; cur.defLog = logs().filter(l => parseFloat(l) >= t0 - 0.05 && parseFloat(l) <= simTime && /DEFEND|BOT .*(def|Home bot:|Opponent:)|HELP/.test(l)).map(l => l.replace(/^\\s*[\\d.]+s /, '').replace(/\\s+/g, ' ')).slice(0, 12);
         // was there a pass caught in this possession before the gather
         cur.passes = logs().filter(l => parseFloat(l) >= (cur.possT || 0) && parseFloat(l) <= t0 && /caught it at/.test(l)).length;
@@ -168,6 +200,14 @@ const groupOf = d => { const at = d.slam || d.roll, reach = at.defs.some(x => x.
         ', off the rim or board ' + miss.filter(d => !shortOf(d) && d.result === 'MISS').length + ', no result in 4 s ' + miss.filter(d => d.result !== 'MISS').length + '; contact on the way up in ' + miss.filter(d => d.contactUp).length + ' of the misses (' + PH.filter(d => d.contactUp).length + ' of all, made ' + PH.filter(d => d.contactUp && made(d)).length + ')' +
         '; misses that went down through the ring first (the scorer saw the crossing) and were then taken out of the net: ' + miss.filter(d => d.crossed).length + ' (' + Object.entries(miss.filter(d => d.crossed).reduce((o, d) => (o[d.why || '?'] = (o[d.why || '?'] || 0) + 1, o), {})).map(([k, v]) => k + ' ' + v).join(', ') + '); made with those counted: ' + (100 * PH.filter(d => made(d) || d.crossed).length / PH.length).toFixed(1) + '%' +
         '; how the misses ended: ' + Object.entries(miss.reduce((o, d) => (o[d.how || '?'] = (o[d.how || '?'] || 0) + 1, o), {})).map(([k, v]) => k + ' ' + v).join(', '));
+      const PO = PH.filter(d => d.post && d.post.done);
+      if (PO.length) { const q = (a, f) => { a = [...a].sort((x, y) => x - y); return a.length ? a[Math.floor(f * (a.length - 1))] : NaN; }, G = PO.filter(d => d.post.grip), C = {};
+        for (const d of PO) for (const [k, v] of Object.entries(d.post.coll)) { C[k] = C[k] || { dunks: 0, steps: 0 }; C[k].dunks++; C[k].steps += v; }
+        L.push('After the release (M55), ' + PO.length + ' dunks to the landing: horizontal speed at the release median ' + q(PO.map(d => d.post.vRelH), 0.5).toFixed(1) + ' m/s (max ' + Math.max(...PO.map(d => d.post.vRelH)).toFixed(1) + '), at the landing median ' + q(PO.map(d => d.post.vLandH), 0.5).toFixed(1) + ' (max ' + Math.max(...PO.map(d => d.post.vLandH)).toFixed(1) + '); landed past the rim centre (along the run-in) median ' + q(PO.map(d => d.post.past), 0.5).toFixed(2) + ' m (' + Math.min(...PO.map(d => d.post.past)).toFixed(2) + ' to ' + Math.max(...PO.map(d => d.post.past)).toFixed(2) + ')' +
+          '; grips ' + G.length + ' (held median ' + q(G.filter(d => d.post.grip.ms != null).map(d => d.post.grip.ms), 0.5) + ' ms; let go: ' + Object.entries(G.reduce((o, d) => (o[d.post.grip.why || '?'] = (o[d.post.grip.why || '?'] || 0) + 1, o), {})).map(([a, b]) => a + ' ' + b).join(', ') + ')' +
+          '; collisions after the release: ' + (Object.entries(C).map(([k, v]) => k + ' in ' + v.dunks + ' dunks (' + v.steps + ' steps)').join(', ') || 'none') +
+          '; steps with the body inside the rim, board, post, arm or base: ' + PO.reduce((a, d) => a + d.post.inside, 0) + ' (' + Object.entries(PO.reduce((o, d) => { for (const [k, v] of Object.entries(d.post.insideWhat)) o[k] = (o[k] || 0) + v; return o; }, {})).map(([k, v]) => k + ' ' + v).join(', ') + ')' +
+          '; horizontal speed changes over 0.05 m/s in a step not explained by a collision, the grip or body contact: ' + PO.reduce((a, d) => a + d.post.unexpl, 0) + ' steps in ' + PO.filter(d => d.post.unexpl).length + ' dunks (largest ' + Math.max(0, ...PO.map(d => d.post.maxUnexpl)).toFixed(2) + ' m/s)'); }
       const lg = PH.filter(d => d.letGo).map(d => d.letGo);
       if (lg.length) { const q = (a, f) => { a = [...a].sort((x, y) => x - y); return a[Math.floor(f * (a.length - 1))]; };
         for (const [k, G] of [['open (a)', PH.filter(d => groupOf(d) === 'a')], ['contested (b, c)', PH.filter(d => groupOf(d) !== 'a')]]) { const g = G.filter(d => d.letGo);

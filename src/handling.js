@@ -98,7 +98,8 @@ function playerHandPos(pp, yaw, bp) {
   }
   const lr = ctl.lastRelease;
   // after a dunk the hand stays on the rim, until the time is up or your fall stretches the arm past its length
-  if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) { const sh = plShoulder(pp, yaw); if (Math.hypot(lr.hand.x - sh.x, lr.hand.y - sh.y, lr.hand.z - sh.z) <= plArmLen() * 1.1) return lr.hand; }
+  if (P.dunkPhysics > 0 && lr && lr.finish === 'dunk') { if (pl.dunkGrip) return pl.dunkGrip.G; }   // M55: the hand is on the rim while it grips it, no set hang time
+  else if (ctl.state === 'free' && lr && lr.hand && simTime - lr.t < P.dunkHang) { const sh = plShoulder(pp, yaw); if (Math.hypot(lr.hand.x - sh.x, lr.hand.y - sh.y, lr.hand.z - sh.z) <= plArmLen() * 1.1) return lr.hand; }
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.hand && !lr.finish && ANIM.player.jref && simTime - lr.t < P.followThrough) {   // a jump shot: the hand is the capture's (src/shotpose.js)
     const sa = shotAnim(); if (sa) {
       const J = shotRefJ(shotClockMap(1, sa.rel, shotRem0(lr), shotApex(lr)), shotLefty()), p = shotPalm(J, shotLefty() ? 'L' : 'R'), H = P.plHeight, c = Math.cos(yaw), sn = Math.sin(yaw), fy = pp.y - PLFEET;
