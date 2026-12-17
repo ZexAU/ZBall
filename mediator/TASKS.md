@@ -288,7 +288,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M84: Running without R2 drains nothing and refills like standing
-Status: In progress      Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 5 minutes (two defaults, one case)        For: Duet (src allowed)
+Status: Ready for review Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 5 minutes (two defaults, one case)        For: Duet (src allowed)
 Why: CJ, 18 Dec 03:52: "moving the stick at full speed without holding R2 is not a sprint and drains no stamina"; 04:23: "stamina doesnt regain
 properly while jogging". M79 (archive, Not done): `fatJog` 0.008/s still drains while jogging or running without R2, and `fatJogSlow` 2 halves the refill.
 Spec: inside `fatigueOn`: `fatJog` default 0 (no drain without R2; the research value stays in the slider's note), `fatJogSlow` default 1 (the
@@ -297,7 +297,31 @@ Pass lines: 1. `node tools/regression.js --node --set fatigueOn=0` byte-identica
 case E: from an empty bar, 10 s of full-stick running without R2 reaches the same bar as 10 s standing (within 0.02); case D: 30 s of full
 stick without R2 leaves a full bar full (1.00).
 Expected in CJ's game: running without R2 never costs stamina, and the bar comes back while you jog as fast as when you stand.
-Results (Duet): -
+Results (Duet, 18 Dec): Ready for review. Commits: ca4f2b0 (In progress), 3e696cd (the change), this commit (Results).
+Files: `src/tuning.js` (`fatJog` 0.008 to 0, `fatJogSlow` 2 to 1, comments), `src/panel.js` (the two sliders' notes; 0.008 kept as the
+research value), `src/fatigue.js` (header comment only), `tools/fatigue-case.js` (case E gets a reference run "Es": the same start, then 10 s
+standing instead of running, printed beside E). Nothing else; `tools/baseline.txt` unchanged.
+1. Regression. `node tools/regression.js --node --set fatigueOn=0` against the output of the code just before (captured with a temporary copy
+   of regression.js writing to /tmp, deleted after): same, byte-identical. Done twice: against ca4f2b0, and again after rebasing onto M72
+   (0b2cbe3, which changed src/teammate.js and src/tuning.js): same. Baseline re-recorded with fatigue on (`--node --update`): no line changed
+   (the regression script never runs long enough without R2 for the jog drain to show), and `node tools/regression.js --node` same as baseline.
+   The browser half (`npm run check`) did not run: no browser can be downloaded here.
+2. `node tools/fatigue-case.js`, before (fatJog 0.008, fatJogSlow 2) and after:
+   - E, from the empty bar and 5 s standing (bar 0.44 after): 10 s at full stick without R2 ends at 0.66; the reference, 10 s standing, ends at
+     0.66 (difference 0.00, line: within 0.02). Before: running 0.79 from 0.61, no reference run.
+   - D, 30 s full stick without R2: bar 0.98, maximum 1.00 (before 0.90). The jog drain is 0.00, but the turn at each end counts as a dribble
+     move (3 moves, `fatMove` 0.02 each), and the last one is close to the end. With `--set fatMove=0` it ends at 1.00 (lowest 1.00). So the
+     line "leaves a full bar full (1.00)" is not met at two decimals: 0.98, from dribble moves the script makes, not from running. I did not
+     change `fatMove` (the Spec says nothing else changes); the Mediator decides whether D's line is read as running only.
+   - Found: case E's setup changed. Its sprint to empty (R2 held end to end, turning at each hoop) now stacks 3 deep drains and the maximum
+     falls to 0.70 (before: 0 stacked, maximum 1.00). Each half of the change alone stacks 1 (fatJog 0 alone, or fatJogSlow 1 alone: maximum
+     0.90). Reason, as read: at each turn the speed drops under the sprint mark, the bar now refills faster there, and the next R2 relaunch
+     starts under the deep mark, which counts as a deep drain (M79's rule). So someone who keeps sprinting with R2 through turns on an empty
+     bar now loses maximum where before he did not. The E line (running against standing from the same point) still holds. Proposed follow-up
+     for the Mediator: whether the relaunch rule should apply when the bar only dipped at a turn.
+3. `node sim/test.js`: 32 ok, the same 3 failures as before M79 (L2 stance slide, L2 far from the handler, 2v2 help defence on a pad).
+Not done: the browser regression and any browser check (no browser here). Time: about 15 minutes, over the 5-minute size (the extra runs for
+the E finding and the rebase check).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
