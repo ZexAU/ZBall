@@ -234,6 +234,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 17 Dec, 02:26 | **Build testing programme (its own item, CJ: "im VERY excited for that"):** archetype tournaments as diagnosis (passing builds low: teamwork; threes high: defence or shot rate), training data, best combinations and team compositions, then randomised build tests for the strongest stat and tendency combinations once the game is stable | Decisions Part B section; `docs/ai-architecture.md` section via M23; tasks once the game is stable enough (CJ's call) |
 | 17 Dec | Paper League (via the research room's brief): "i really wnat the data to matter for our game, whether it be the game itself, or the best way to handle player growth"; "todays work will be tying the sim into the game directly". 11:35: "replicate what the Sim is doing in our headless ... the overnight run tonight is faithful to the current live state of our game, and automatically update as we do our game" | "Plan: the game's numbers" above; M30 (tonight's runner), M29; A16 (bug or choice) open |
 | 17 Dec 11:43 | "Today we implement 5v5, work on things as we go, and we need to find a way to speed up the sim" | M31 (5v5 count), M32 (speed); A17 answered: both at once, CJ watches every step at /test/ |
+| 17 Dec 13:30 | From M35: a loose ball nobody chases (the off-ball players never chase, every chaser counts them as "there sooner"; about 1 to 2% of game time after M36); a bot fouled on a layup never takes its free throw (once; CJ plays with fouls off) | Not yet tasks. Loose ball: with CJ's open off-ball actions (11:52). Free throw: small, when fouls come back |
 | 17 Dec | Research room's findings about the game (bot games, 1v1, 24 games): free throws 0.50 per shot (real 0.24), FT 91.6%, steals 82% of turnovers (real 57%), 5% of shots from 3 to 10 ft, wide-open jumpers 8% made (179 of 188 early releases); `sim/cli.js --teammate` cannot play a real 2v2; the off-ball bot's `OFFB.stay` 0.45 may explain little off-ball movement | Measured, not diagnosed. Record agreement: M29. Early releases: next task in the plan. FT rate and steals: after A16. 2v2 headless: plan phase 1 |
 | 17 Dec | Found by the Mediator checking M28: `docs/menu-spec.md` (on `Animation`, line 418) still says virtual buttons are "not planned"; in a sideways menu the Jump button covers the menu's bottom right corner; menu rows cannot be tapped (the spec's tap to activate) | Not yet tasks; small; after CJ has tried M28 on his phone |
 | 16 Dec | New run animations and body in the game: "fit it into every other movement type, specifically in a live sim controlled by my controller" | Archive T30, on `Animation`, not yet judged by CJ |
@@ -243,43 +244,8 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M36: Holding the ball 5 seconds without dribbling is a violation, wherever the defender is
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 10 minutes (one count, a setting, a seeded check; the calibration test, CJ 12:46)        For: the Agent project's second chat
-Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
-it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
-in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
-bucket, as well as fix the dead ball and make it if you hold it pivoted for 5 seconds, dead ball. we can fix this eventually when our logic
-gets better"
-Today (Animation 40721b2): the 5-second count runs only while the defender is within `closeGuardDist` 1.8 m (`src/rules.js` 376 to 384),
-and any step past 1.8 m sets it back to 0, so a player who pivots away from the defender is never called.
-Spec: a second way to count, CJ's stopgap ("we can fix this eventually when our logic gets better"): while a player holds the ball
-(`held`, pivoting or not, dribble used or not, on the floor), the count runs whatever the distance to any defender; at `closeGuard` seconds
-(5) it is the same violation as today (other team's ball). It goes back to 0 only when the ball leaves the hands (dribble, pass, shot, a
-loose ball) or possession changes; a pivot, a fake or the defender moving does not reset it. It applies to every holder (5v5 seats too).
-The real closely-guarded count stays as the other choice of the setting.
-Must not change: anything with the setting on today's count; free throws; the dribble rules.
-Switch: `holdCount` ('close' = today, default on main; 'held' = CJ's, on in /test/); with 'close' the regression equals the baseline.
-Pass lines:
-1. Setting 'close': `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. Setting 'held', full-court Watch bots, 2v2 and 5v5, seeds 1 to 10 each (`sim/cli.js --rules full`): from the rules log, no player holds
-   the ball longer than `closeGuard` + one physics step; every 5-second call lists the hold time and the defender's distance; count of calls
-   per game size. Two runs identical.
-3. 2v2 full court seed 10 (it never ended before: M33) reaches the final horn with 'held'.
-4. A pivot reset is gone: a seeded or scripted hold where the holder pivots away past 1.8 m is called at 5 s (log lines shown).
-5. Files: `src/rules.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line only), `.github/workflows/pages.yml` on main
-   (/test/ turns it on), `docs/rules.md`, `mediator/TASKS.md` (Results).
-Reading rule: deterministic (seeded). Stop condition: if a holder in some state cannot dribble, pass or shoot at all (stuck through no
-choice), report that state: it is the next problem, not a reason to bend the count.
-Expected in CJ's game: at /test/, a player who holds the ball and only pivots loses it after 5 seconds, however far he pivots from the
-defender ("5 seconds" in the log and the callout, ball to the other team). In Watch 5v5 and full-court games, the long backcourt freezes
-end at 5 seconds instead of running until the shot clock.
-Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M37: After a basket, play goes on from where everyone is (full court): only the inbounder is placed
-Status: Open (after M35, which gives the stall count to judge it by)        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 20 minutes (the restart after a make, who inbounds, 2v2 and 5v5 checks, a human seat; the calibration test, CJ 12:46)        For: the Agent project's main chat
 Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
 it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
 in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
@@ -311,83 +277,6 @@ stop and report how they are bound before changing it.
 Expected in CJ's game: at /test/, after a basket the players stay where they were; the nearest player of the team scored on takes the ball
 under the basket while his teammates are still around him, so he has someone to pass to. No more everyone reset to the same spots.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M35: Why full-court bot games stall (measure only)
-Status: Ready for review        Issue: -        Opened: 17 Dec 2026        Branch: main (report; tools on main or Animation)        Size: 15 minutes (a stall finder over seeds, the kinds traced to file and line)        For: the Agent project's main chat
-Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:46: "Headless ... can get stuck trying to make things work or not observing obvious
-issues". M33 (archive): full-court Watch bots games stall in 2v2 and 5v5 (2v2 seeds 1 to 10: four games with over 150 s of nothing
-changing, seed 10 never ends: the clock stops on a held ball, 2400 s cap; 5v5: three games over 450 s). Two kinds seen: a loose ball every
-bot leaves ("an opponent is there sooner", `src/intercept.js`), and a dead ball held in the backcourt whose 5-second count keeps
-restarting (defender at 1.78 to 1.80 m, on the 1.8 m line) until the shot clock forces a heave. Stalls also skew every number the
-overnight run would take.
-CJ, 17 Dec 12:45, watching a full-court game at /test/: "the game just stopped and all players looked at the ball, not resetting".
-If CJ sends a bug log of it (`mediator/evidence/`), replay it with `node tools/buglog.js FILE --replay` and trace that stall first (in 5v5
-the log has the first four seats only).
-Mediator note (12:50): CJ has named the held-ball kind himself (M36, M37: the restart after a basket moves everyone, the inbounder
-pivots away and resets the count). This task still builds the stall finder, which judges M36 and M37, and traces the loose-ball kind.
-Spec: measure and report; no change in `src/`. A stall finder (headless, `tools/`): for full-court rules games, 1v1, 2v2 and 5v5, seeds 1
-to 20, every stretch over 10 s of game time with no change of possession, no shot and the ball in no player's control or held without a
-dribble; per stall: kind, start, length, the players' states and distances, the rules state (counts, clock), and the code that keeps it
-going (file and line), with the real rule it breaks or follows (for the closely guarded count: the source's distance and what restarts it).
-Must not change: anything in `src/`, `sim/`; the regression run.
-Pass lines:
-1. A table per game size: games, stalls, time stalled (share of game time), by kind; two runs identical (seeded).
-2. Each kind named with file and line and shown in one replayed game (`--replay SEED`, the log lines at the start of the stall).
-3. For the held-ball kind: the rule's distance and restart from a source (`data/reference/` with id, or "no source"), against the code's.
-4. Files: the finder under `tools/`, `docs/headless-sim.md` (a "Stalls" note), `mediator/TASKS.md` (Results).
-Reading rule: deterministic; a kind seen once is listed but not called a cause. Stop condition: if over 20% of stalled time fits no kind,
-list what it looks like and stop.
-Expected in CJ's game: nothing changes; CJ gets what makes full-court games freeze, in a sentence per kind, and the fix is the next task.
-Results (Agent, 17 Dec 2026):
-- Files and commits: `tools/stall-find.js` (Animation 4490ea3; it needs the 5v5 code, M33, which is on Animation); `docs/headless-sim.md`
-  "Stalls (M35)" (main c02b803, PR #381); this Results. Nothing in `src/` or `sim/` changed.
-- Command: `node tools/stall-find.js --sizes 1,2 --seeds 1-20 --out A.json` and `--sizes 5 --seeds 1-20 --out B.json`, on Animation
-  40721b2 (before M36). A stall: more than 10 s of sim time with no possession change, no shot, and the ball loose, held without a dribble
-  or held by the off-ball teammate (sampled every 0.1 s). Sim time, not the game clock (the clock stops on some dead balls).
-- Line 1, per game size (two runs identical: md5 2eca82c6… for 1v1/2v2, 758edc22… for 5v5, both runs):
-  | Game | Games | Not over (2400 s cap) | Sim time, s | Stalls | Time stalled, s (share) | Loose: stalls, s | Held: stalls, s | Teammate holds |
-  |---|---|---|---|---|---|---|---|---|
-  | 1v1 | 20 | 0 | 19878 | 0 | 0 (0.0%) | 0, 0 | 0, 0 | 0, 0 |
-  | 2v2 | 20 | 1 | 16484 | 280 | 9922 (60.2%) | 4, 1114 | 276, 8807 | 0, 0 |
-  | 5v5 | 20 | 0 | 14204 | 258 | 8601 (60.6%) | 6, 2418 | 252, 6183 | 0, 0 |
-  By kind, share of stalled time: 2v2: held after a restart 268 stalls, 6663 s (67.2%); loose, let go 4, 1114 s (11.2%); free throw not
-  taken 1, 1980 s (20.0%); held, other 7, 165 s (1.7%). 5v5: held after a restart 243, 5977 s (69.5%); loose, let go 6, 2418 s (28.1%);
-  held, other 9, 206 s (2.4%). Unexplained ("other") 1.7% and 2.4%: under the 20% stop line.
-- Line 2, the kinds with file and line, each in one replayed game (`node sim/cli.js --rules full --team-size 5 --replay 3`):
-  - **Held after a restart** (94 to 96% of stalls; median 25 s, ended by the shot clock heave; median 17 count restarts). Inbound after a
-    made basket at the baseline, `src/rules.js` 168; the only pass target is `mate`, median 19 m away, past `passRange` 7 m in 99% of
-    these stalls (`src/bot.js` 385); the dribble into the defender is forced dead (`src/handling.js` 350); the bot holds on the pivot
-    away from the defender (`src/bot.js` 403, 445); every step past `closeGuardDist` 1.8 m resets the 5-second count (`src/rules.js` 383).
-    Replay, seed 3: 154.26 s "Inbound for blue after the made basket at -11.5, 1.2"; 154.27 "held -> dribble"; 154.55 "forced pick-up:
-    the bounce landed 0.42 m from the defender"; 154.55 "Closely guarded: the defender is 0.72 m away, 5 s count starts (dead ball)";
-    154.58 "Home bot: hold 0.60 (dead 1.00, left 4.96) over shoot 0.03 at 23.2 m"; 155.53, 156.62, 157.88 "Closely guarded: the defender
-    is 1.78/1.78/1.79 m away, 5 s count starts" (the count restarting).
-  - **Loose ball nobody takes** (6 in 5v5, 4 in 2v2, 1114 to 2418 s; none in 1v1). Each chaser lets it go because "an opponent is
-    there sooner" (`src/intercept.js` 124); that opponent is the help defender or the off-ball attacker, within 1 to 3 m of the ball in every one of
-    these stalls (the nearest body in all but 5v5 seed 9, where a placeholder is nearer), and neither chases (`src/intercept.js` 133 to 145: their bodies are foes, but "the teammate and
-    the help defender hold their spots and only take a ball that comes to them"). The ball is live, so the clock runs it out. Replay,
-    seed 3: 178.59 s "Opponent (def): loose ball, lets it go: an opponent is there 2.00 s sooner", "Home bot (off): loose ball, lets it
-    go: an opponent is there 0.80 s sooner"; 180.22 "Off the rim from 23.3 m"; then nothing changes until the horn (454 s; nearest
-    bodies at the start: away2 help 2.93 m, then three placeholders).
-  - **Free throw never taken** (seen once: 2v2 seed 10, the game never ends; listed, not called a cause). A layup fouled in the act
-    leaves the bot's `this.shot` set; at the line `freeThrow` returns a neutral input while it is set and clears it only after the ball
-    has left the hands (`src/bot.js` 538 to 542), with the clock stopped. Log, seed 10 (2v2, a script of the same setup): 419.20 "Opponent:
-    layup", 419.31 "Blocking foul on you", 420.32 "Free throw 1 of 2 for red (the teammate was fouled; you shoot it)", then no shot to
-    the 2400 s cap (`rules.phase` 'ft', `rules.ft.left` 2).
-- Line 3, the held-ball rule: no source in `data/reference/`. FIBA Official Basketball Rules 2024, Art. 27: closely guarded when an
-  opponent is in an active legal guarding position no more than 1 m away; pass, shoot or dribble within 5 s; the article says nothing
-  about restarting. US college men's / high school: 6 ft (1.83 m). The code: 1.8 m (6 ft) and a restart to 0 at every step past it
-  (`src/rules.js` 376 to 384). CJ has chosen his own stopgap (M36: count while held, whatever the distance).
-- Not done: no fixes (by the Spec). The stall finder does not yet run the 5v5 bug-log replay (CJ sent no bug log for this).
-- Proposed follow-ups (for the Mediator): (a) M36 and M37 as written cover the held kind; judge them with `node tools/stall-find.js`.
-  (b) The loose kind: either the help defender and off-ball attacker chase a loose ball, or a chaser counts only foes that will
-  chase. (c) The free-throw kind: clear the bot's shot plan when the free throws start.
-- What CJ should expect: nothing changes. In a sentence each: games freeze when an inbounder has nobody near enough to pass to and
-  keeps pivoting away, which restarts the 5-second count; when a loose ball lies near a player who never chases it and every chaser
-  thinks that player will get it; and once, when a bot fouled on a layup never takes its free throw.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

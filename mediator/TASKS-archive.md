@@ -1,102 +1,78 @@
 
 
-## M33: 5v5, first cut: a full-court bot game, ten players, headless and watchable at /test/
-Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (so it is on /test/)        Size: 3 hours (seat list and six bodies, a matchup table, placeholders, the sim option, drawing ten, a way in, checks)        For: the Agent project's main chat
-Why: CJ, 17 Dec 11:43: "Today we implement 5v5, work on things as we go"; 11:46: "Headless is faster but can get stuck trying to make
-things work or not observing obvious issues, so it's best if there's a way that I can see it as well"; "The menu plan is kinda useless
-while we develop stuff so that isn't a gate"; 11:52: "open up the rules to allow them to do anything rather than coding in specific
-off-ball movements". M31 (archive): the table of what five a side needs; its steps 1 and 7.
-Spec:
-- Players from a seat list: ten seats, the first four are today's H1, A1, H2, A2, made in today's order so 1v1 and 2v2 stay bit-identical;
-  six more made from `playerBodyAt` and `playerColMake`, each with its own build and kit (their own size, as `ownCapsule`), the home and
-  away kits as today. A matchup table for `guardOf` (who guards whom). `teamSize` 5 puts them on, full court, rules on.
-- The ball handler, their guard, one off-ball attacker and their help defender play today's 2v2 code unchanged. The other six are
-  **placeholders** until the next tasks: in one function, clearly named and marked for replacement by the open action set (CJ 11:52),
-  attackers hold a spot, defenders stay between their man and the basket. They are real bodies the others bump into. No other new off-ball
-  movement code.
-- Headless: `sim/match.js` and `sim/cli.js` take the team size (`--team-size 5`).
-- Browser: all ten drawn as today's stick players (each from their own state, own body and kit; the extras need no new moves), the camera
-  framing the full court, and a plain way in on /test/ (a Tools entry or a Practice option, "Watch 5v5"; no menu-spec change needed).
-Must not change: 1v1 and 2v2 in browser and sim; the menus apart from the one entry; online.
-Switch: `teamSize` 5 behind its own setting (`fiveOn` or equal, off on main, on in /test/ so the entry shows); with it off the regression run
-equals the baseline exactly.
+## M36: Holding the ball 5 seconds without dribbling is a violation, wherever the defender is
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 10 minutes (one count, a setting, a seeded check; the calibration test, CJ 12:46)        For: the Agent project's second chat
+Why: CJ, 17 Dec 12:44 (watching Watch 5v5 and full-court games): "the deadball needs fixing to keep things moving. because th egame state resets,
+it always resets to the same spot, where the defender has no team mate to pass to, cause they all ran back. so he's stuck without a dribble
+in a 1v1, and he just pivots away from the attacker, but this resets the dead ball 5 second. so we need to maintain game state after a
+bucket, as well as fix the dead ball and make it if you hold it pivoted for 5 seconds, dead ball. we can fix this eventually when our logic
+gets better"
+Today (Animation 40721b2): the 5-second count runs only while the defender is within `closeGuardDist` 1.8 m (`src/rules.js` 376 to 384),
+and any step past 1.8 m sets it back to 0, so a player who pivots away from the defender is never called.
+Spec: a second way to count, CJ's stopgap ("we can fix this eventually when our logic gets better"): while a player holds the ball
+(`held`, pivoting or not, dribble used or not, on the floor), the count runs whatever the distance to any defender; at `closeGuard` seconds
+(5) it is the same violation as today (other team's ball). It goes back to 0 only when the ball leaves the hands (dribble, pass, shot, a
+loose ball) or possession changes; a pivot, a fake or the defender moving does not reset it. It applies to every holder (5v5 seats too).
+The real closely-guarded count stays as the other choice of the setting.
+Must not change: anything with the setting on today's count; free throws; the dribble rules.
+Switch: `holdCount` ('close' = today, default on main; 'held' = CJ's, on in /test/); with 'close' the regression equals the baseline.
 Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline" (browser and sim) on Animation; `npm run check` passes.
-2. Headless: `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1` finishes all ten games with a box score for all ten players,
-   no errors; run twice, identical.
-3. Browser: a Playwright run of the /test/ build's entry (or the same page locally with the switch on) shows ten players on the floor, the
-   game clock running to the end of a short game (`--minutes 2` or the setting), no page errors. Screenshots at three moments (tip-off, a
-   half-court set, a shot) under `mediator/evidence/`.
-4. One program: the same seed's first 60 s of game clock give the same shot list (time, shooter, result) in the sim and in the browser
-   page; if the browser cannot be stepped to match, say exactly why (no second game logic to work around it).
-5. Speed: ms per physics step for 1v1, 2v2 and this 5v5 (3 runs each, spread), and games per hour per thread for a 10-minute 5v5 game.
-6. The placeholders live in one named function; `grep` shows no other new off-ball movement code.
-7. Files under Results; `docs/headless-sim.md` "5v5" and `CLAUDE.md` (Modes) updated in the same PR.
-Reading rule: lines 1, 2, 4 exact; line 5's noise is the spread of three runs. Stop condition: if line 2 needs changes to shared code that
-break line 1, stop and report which code; if line 4 fails, report it and stop before any work-around.
-Expected in CJ's game: at /test/, a "Watch 5v5" way in starts a full-court game, ten stick players in two kits. The ball handler, one
-teammate and their two defenders play like today's 2v2 (dribbles, passes between those two, shots, help). The other six are placeholders:
-they stand at spots or stay with their man and get bumped, so the game looks stiff off the ball. That is expected. Things to flag: players
-through each other, anyone the wrong size or colour, the camera losing the play, the game freezing or never ending.
-Results (Agent, 17 Dec 2026):
-- Files and commits: Animation 178592c (code; merged with main and M34 at e006faf). New `src/five.js` (the six more seats, the matchup
-  table, `fivePlaceholderStep`, `fiveDraw`, `fiveWatch`, the Tools row), `tools/five-check.js`. Changed: `src/tuning.js` (`fiveOn` 0,
-  `fiveZoom` 26), `src/panel.js` (both sliders), `src/players.js` (`five()`, `twoOn` includes 5v5, `guardOf` reads `p.guard`, `playerOn`
-  and `playerShow` for the extra seats, `teamSizeSet(5)`, watch restore guarded and goes back from Watch 5v5), `src/kit.js` (head shades
-  for seats 3 to 5), `src/rules.js` (extra seats' kits as H2/A2), `src/loop.js` (two calls), `src/camera.js` (`fiveZoom` in 5v5),
-  `src/menu.js` (Tools row), `src/boot.js` (file list), `src/buglog.js` (records the first four seats only, so the file format is
-  unchanged), `src/bugroots.js` (regenerated), `sim/match.js` (`teamSize` 5: `playFive`), `sim/cli.js` (`--team-size 5`, per-player
-  box), `tools/baseline.txt` (the two new keys added to its settings line, as for every new setting), `docs/headless-sim.md` ("5v5,
-  first cut"), `CLAUDE.md` (Modes). Main: `.github/workflows/pages.yml` turns `fiveOn` on in /test/ (PR #368, 045bf56); screenshots
-  `mediator/evidence/m33-tipoff.png`, `m33-halfcourt.png`, `m33-shot.png`, `m33-final.png` (this commit).
-- Line 1: switch off, `node tools/regression.js` on Animation 178592c and again after the merge (e006faf): "Browser: same as baseline",
-  "Headless sim: same as baseline" (only the settings line gained `"fiveOn":0,"fiveZoom":26`). `npm run check`: exit 0, every part
-  passed (regression, menu, pose, ref, dribble, traj, shot compare and live, dunk, gather, dribble scale, crossover, snapshot, limits,
-  bugroots).
-- Line 2: `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1 --no-stats --out ...` twice: 10 of 10 finished, ten players
-  in every game's record with their box score; the two outputs identical apart from wall time (summary JSON equal; printed text equal
-  apart from timing lines). Scores (Blue to Red) by seed 1..10: 44-33, 46-49, 17-15, 48-24, 5-12, 31-38, 47-34, 47-37, 5-0, 41-49. Per
-  player over the ten: Blue 1 285 pts, Blue 2 49, Red 1 269, Red 2 26; Blue 3 to 5 and Red 3 to 5 all zero (the placeholders never touch
-  the ball, as the Spec says).
-- Line 3: `node tools/five-check.js watch` (the page's own frame loop; the Tools row's own action; `fiveOn` 1, 2-minute clock, 4x):
-  final horn reached (score 2 to 4, 132 s of sim time in 54 s real), players on the floor 10 in all 207 samples, all ten drawn at the
-  end, no page errors. Screenshots at tip-off (sim 1.7 s), a half-court set (15.7 s), a shot in the air (22.3 s), and the final.
-- Line 4: `node tools/five-check.js same`: the first 60 s of game clock of seed 12345, headless and in the browser page (both stepped by
-  `window.__demo.play`): 7 shots each, the same list (time, shooter, made): [3.7833 home1 1], [10.2583 home1 0], [15.9583 away1 1],
-  [24.6667 away1 1], [48.9167 home1 0], [59.6333 home1 1], [65.85 home1 1]; 72.1 s of sim time each. Same on e006faf.
-- Line 5 (one thread, this 2-core cloud machine, measured on 178592c, before M34's speed-ups were merged): ms per physics step, 3 runs:
-  1v1 0.139, 0.168, 0.146 (median 0.146, spread 0.029); 2v2 0.214, 0.205, 0.226 (0.214, 0.021); 5v5 0.342, 0.351, 0.352 (0.351,
-  0.011). Games per hour per thread for a 10-minute 5v5 game: 126 from the step cost and this seed's clock ratio (0.88 game s per sim s);
-  the 10-game batch above gives 69 per thread (7089 s of sim time in 260 s on 2 threads, stalls included). Script `/tmp` (not
-  committed): watch-bots full court, seed 1, 5 s warm-up, 14 400 steps timed.
-- Line 6: `git diff -- src` on the tracked files has no line with `.vx`, `.vz`, `helpMove`, `setNextKinematic` or
-  `computeColliderMovement`; in `src/five.js` the only movement is in `fivePlaceholderStep` (lines 49 to 70: the velocity update and
-  `helpMove`); `fiveDraw` only reads them to draw.
-- Line 7: files above; `docs/headless-sim.md` and `CLAUDE.md` are in the same commit as the code.
-- Found while checking, not caused by 5v5 (2v2 code unchanged): full-court Watch bots games stall. Headless, seeds 1 to 10, longest time
-  with nothing changing: 2v2 four games over 150 s, one never ends (seed 10: the clock stops on a held ball, 2400 s cap); 5v5 three
-  games over 450 s (seeds 3, 5, 9; the clock runs, so they end). Two kinds: a loose ball every bot leaves ("an opponent is there sooner",
-  src/intercept.js) and a dead ball held in the backcourt whose 5-second count keeps restarting (the defender at 1.78 to 1.80 m, right on
-  the 1.8 m line) until the shot clock forces a heave (seen in the screenshots). Proposed follow-up (for the Mediator): measure and fix
-  the full-court stalls before judging 5v5 numbers from the sim.
-- Not done: no menus, online, lobby or bug-log columns for 5v5 (by the Spec); the extra six do not reach, foul, box out or rebound.
-- What CJ should expect: at /test/ after this deploy, Tools > Watch 5v5 (main menu or game menu) starts a full-court game with ten stick
-  players; the camera shows the full court. The four 2v2 players play; the six others stand at the corners and top or shadow their man.
-Verdict (Mediator, 17 Dec 2026, 13:00): **Done.** Checked on Animation 40721b2 (with M34).
-1. Done. `node tools/regression.js` (Mediator): browser and headless "same as baseline" with `fiveOn` off.
-2. Done. Mediator: `--rules full --team-size 5 --matches 4 --seed 3` twice: 4 of 4 finished, ten players in the box score, the outputs
-   identical apart from wall time (61 s each on 2 threads).
-3. Done. `node tools/five-check.js watch` (Mediator): final horn reached, 10 players on the floor in all 282 samples, no page errors;
-   screenshots looked at (full court, ten players, two kits).
-4. Done, and the judge checked: `five-check.js same` gives the same 7 shots in both. With the placeholder defender's distance changed in
-   the browser only (1.2 to 1.6 m, scratch copy, restored) it prints DIFFERENT from shot 7 and "NOT the same".
-5. Done. 0.351 ms a step for 5v5 against 0.214 (2v2) and 0.146 (1v1); 69 games an hour a thread in the batch, stalls included.
-6. Done. The only new movement is `fivePlaceholderStep` (`src/five.js` 49 to 70), read by the Mediator.
-7. Done. `docs/headless-sim.md` and `CLAUDE.md` Modes in the code commit.
-Expected in CJ's game: at /test/, Tools > Watch 5v5 starts a full-court game with ten stick players in two kits, the whole court in view.
-Four of them (the ball handler, one teammate, two defenders) play like today's 2v2; the other six stand at spots or shadow their man.
-Known and next (M35): possessions can stall in the backcourt (a held ball whose count keeps restarting, a loose ball nobody chases) until
-the shot clock forces a long heave; the same happens in today's full-court 2v2. Anything else (players through each other, wrong sizes or
-colours, the camera losing the play, a freeze) is a miss to record here.
+1. Setting 'close': `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. Setting 'held', full-court Watch bots, 2v2 and 5v5, seeds 1 to 10 each (`sim/cli.js --rules full`): from the rules log, no player holds
+   the ball longer than `closeGuard` + one physics step; every 5-second call lists the hold time and the defender's distance; count of calls
+   per game size. Two runs identical.
+3. 2v2 full court seed 10 (it never ended before: M33) reaches the final horn with 'held'.
+4. A pivot reset is gone: a seeded or scripted hold where the holder pivots away past 1.8 m is called at 5 s (log lines shown).
+5. Files: `src/rules.js`, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line only), `.github/workflows/pages.yml` on main
+   (/test/ turns it on), `docs/rules.md`, `mediator/TASKS.md` (Results).
+Reading rule: deterministic (seeded). Stop condition: if a holder in some state cannot dribble, pass or shoot at all (stuck through no
+choice), report that state: it is the next problem, not a reason to bend the count.
+Expected in CJ's game: at /test/, a player who holds the ball and only pivots loses it after 5 seconds, however far he pivots from the
+defender ("5 seconds" in the log and the callout, ball to the other team). In Watch 5v5 and full-court games, the long backcourt freezes
+end at 5 seconds instead of running until the shot clock.
+Results (Agent):
+- Commits: 71cfa3e on `Animation` (merged with Animation e02763a as 3d771b7; the merge brought docs and tools only, no `src/` or
+  `sim/`), pushed, /test/ redeployed. On main: PR #373 (228b9b5), the `.github/workflows/pages.yml` line that sets `holdCount` to
+  `'held'` in /test/. Files: `src/rules.js` (the 'held' count beside the closely guarded one; `rules.holdWho`), `src/tuning.js`
+  (`holdCount: 'close'`), `src/panel.js` (Rules folder, "5-second count", two choices), `tools/baseline.txt` (settings line only: the
+  one new key `{"holdCount":"close"}`, no value changed, checked by parsing both lines), `docs/rules.md`. Evidence on main:
+  `mediator/evidence/2026-12-17-m36-hold-check.js`, `-pivot-away.js` (the two scripts), `-hold-runs.json` (all 60 runs).
+- How it counts ('held'): the handler holding (`ctl.state 'held'`) or the teammate holding (`'mate'`); the count is kept per holder
+  (holder and team), set to 0 when the ball is not held (dribble, pass, shot, loose) or a different holder has it; while in the air
+  or winding up (`ctl.pending`) it waits. Free throws are untouched (`stepRules` returns to `stepFreeThrows` before the count). The
+  bots' own clock reading (`src/bot.js` 398, `P.closeGuard - rules.closeT`) works unchanged with either count.
+- Line 1 ('close'): `node tools/regression.js` "Browser: same as baseline", "Headless sim: same as baseline" (after the settings-line
+  update only); `npm run check` exit 0; bug roots current.
+- Line 2 (`node mediator/evidence/2026-12-17-m36-hold-check.js SIZE SEED held|close`: full-court Watch bots in the game's own context,
+  `__demo.play` one step at a time, 10-minute clock, 2400 s cap; longest unbroken hold by one holder, from `ctl.state`, not from the
+  count). 'held': 2v2 seeds 1-10 finished 10/10, longest holds 3.575 to 3.625 s; 5v5 seeds 1-10 finished 10/10, 3.542 to 3.642 s;
+  5-second calls 0 in both (the bots act before the count runs out: they read it). Second run of all 20: 20/20 identical files.
+  For comparison 'close' (today): 2v2 9/10 finished (seed 10 not over at the cap, clock 342 s), longest holds 21.96 to 22.16 s in every
+  game; 5v5 10/10, 21.78 to 22.13 s; 0 calls. So with 'held' no hold passes 5 s plus a step; the call lines (hold time and distance)
+  are shown under line 4, because no game reached a call. (Not by `sim/cli.js --rules full`: its 2v2 has the away side off; Watch bots
+  is the game's own loop, as M33's `playFive`.)
+- Line 3: 2v2 full court seed 10 with 'held': final horn, 600 s of clock in 723.7 s of sim time, 38 to 43.
+- Line 4 (`node mediator/evidence/2026-12-17-m36-pivot-away.js held|close`: half court 1v1, the defender put 1.5 m away when the hold
+  starts and then standing, the holder only pivoting with a light stick away): 'held': "0.02s RULES Holding the ball: 5 s count
+  starts, the defender 1.50 m away" ... "5.01s RULES You: 5 seconds violation (held the ball 5.000 s without dribbling, passing or
+  shooting, the defender 1.96 m away). Ball to defender."; the distance went 1.50, 1.80, 1.95 m in the first second and stayed 1.93
+  to 1.96. 'close': "Closely guarded ... count starts" at 1.50 m, the count back to 0 from 0.5 s on, no call in 14 s.
+- Stop condition: not met; no holder in these 40 'held' games held longer than 3.64 s, so none was stuck.
+- Not done or not checked: the browser by eye (the scoreboard's "held" count reads the same `rules.closeT`); online (the count runs on the
+  host, like every rule). A 5-second call never happened in a bot game, only in the scripted hold.
+- Expected in CJ's game (for the Mediator to confirm): at /test/, holding the ball and only pivoting loses it at 5 s however far from the
+  defender; full-court Watch games no longer sit for 22 s on a held ball.
+Verdict (Mediator, 17 Dec 2026, 13:30): **Done.** Size 10 minutes; actual 24 (12:47 to 13:11).
+1. Done. `node tools/regression.js` on Animation 3d771b7 (Mediator): browser and headless "same as baseline"; the baseline change is the
+   one new key `holdCount: 'close'`.
+2. Done, by the game's own Watch-bots loop instead of `sim/cli.js --rules full` (whose 2v2 plays one side only), stated in Results:
+   'held' 20 of 20 games finished, longest hold 3.64 s, two runs identical. The Mediator's own runs with M35's finder agree: held-ball
+   stalls 0 in 2v2 and 5v5 (seeds 1 to 3), stalled time 54% to 0.7% (2v2) and 59% to 1.8% (5v5); scores now 83-73, 64-64, 80-63, 83-66.
+3. Done. 2v2 seed 10 reaches the horn (38 to 43).
+4. Done. Scripted pivot away: called at 5.01 s with the defender 1.96 m away; 'close' never calls it.
+5. Done. Files as listed, `pages.yml` on main sets 'held' on /test/.
+Expected in CJ's game: at /test/, holding the ball (pivoting or not) loses it at 5 seconds however far the defender is; in bot games the
+holder passes, shoots or dribbles before then, so full-court Watch games and Watch 5v5 keep moving, with scores in the 60s to 80s in 10
+minutes instead of the 20s to 40s. The rare freeze left is a loose ball nobody chases (about 1 to 2% of the time).
 Outside review (after two misses): -
 CJ's game: -

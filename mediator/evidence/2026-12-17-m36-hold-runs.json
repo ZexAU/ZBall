@@ -1,0 +1,902 @@
+{
+ "2-1-close": {
+  "over": true,
+  "sim": 749.54,
+  "clock": 600,
+  "score": [
+   38,
+   32
+  ],
+  "maxHold": 22.1083,
+  "maxAt": 735.32,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 287
+ },
+ "2-1-held-B": {
+  "over": true,
+  "sim": 870.82,
+  "clock": 600,
+  "score": [
+   88,
+   69
+  ],
+  "maxHold": 3.5917,
+  "maxAt": 801.02,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 155
+ },
+ "2-1-held": {
+  "over": true,
+  "sim": 870.82,
+  "clock": 600,
+  "score": [
+   88,
+   69
+  ],
+  "maxHold": 3.5917,
+  "maxAt": 801.02,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 155
+ },
+ "2-10-close": {
+  "over": false,
+  "sim": 2400,
+  "clock": 342.2,
+  "score": [
+   21,
+   22
+  ],
+  "maxHold": 22.0583,
+  "maxAt": 414.87,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 159
+ },
+ "2-10-held-B": {
+  "over": true,
+  "sim": 723.69,
+  "clock": 600,
+  "score": [
+   38,
+   43
+  ],
+  "maxHold": 3.6083,
+  "maxAt": 56,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 78
+ },
+ "2-10-held": {
+  "over": true,
+  "sim": 723.69,
+  "clock": 600,
+  "score": [
+   38,
+   43
+  ],
+  "maxHold": 3.6083,
+  "maxAt": 56,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 78
+ },
+ "2-2-close": {
+  "over": true,
+  "sim": 788.77,
+  "clock": 600,
+  "score": [
+   45,
+   49
+  ],
+  "maxHold": 22.1,
+  "maxAt": 714.17,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 269
+ },
+ "2-2-held-B": {
+  "over": true,
+  "sim": 920.31,
+  "clock": 600,
+  "score": [
+   71,
+   86
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 141.8,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 136
+ },
+ "2-2-held": {
+  "over": true,
+  "sim": 920.31,
+  "clock": 600,
+  "score": [
+   71,
+   86
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 141.8,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 136
+ },
+ "2-3-close": {
+  "over": true,
+  "sim": 680.36,
+  "clock": 600,
+  "score": [
+   32,
+   29
+  ],
+  "maxHold": 22.1083,
+  "maxAt": 303.66,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 202
+ },
+ "2-3-held-B": {
+  "over": true,
+  "sim": 890.92,
+  "clock": 600,
+  "score": [
+   83,
+   73
+  ],
+  "maxHold": 3.625,
+  "maxAt": 258.12,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 120
+ },
+ "2-3-held": {
+  "over": true,
+  "sim": 890.92,
+  "clock": 600,
+  "score": [
+   83,
+   73
+  ],
+  "maxHold": 3.625,
+  "maxAt": 258.12,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 120
+ },
+ "2-4-close": {
+  "over": true,
+  "sim": 614.11,
+  "clock": 600,
+  "score": [
+   5,
+   4
+  ],
+  "maxHold": 22.0333,
+  "maxAt": 86.06,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 85
+ },
+ "2-4-held-B": {
+  "over": true,
+  "sim": 835.77,
+  "clock": 600,
+  "score": [
+   87,
+   52
+  ],
+  "maxHold": 3.575,
+  "maxAt": 166.93,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 132
+ },
+ "2-4-held": {
+  "over": true,
+  "sim": 835.77,
+  "clock": 600,
+  "score": [
+   87,
+   52
+  ],
+  "maxHold": 3.575,
+  "maxAt": 166.93,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 132
+ },
+ "2-5-close": {
+  "over": true,
+  "sim": 746.14,
+  "clock": 600,
+  "score": [
+   43,
+   34
+  ],
+  "maxHold": 22.1583,
+  "maxAt": 131.32,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 283
+ },
+ "2-5-held-B": {
+  "over": true,
+  "sim": 749.7,
+  "clock": 600,
+  "score": [
+   45,
+   36
+  ],
+  "maxHold": 3.6083,
+  "maxAt": 361.79,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 82
+ },
+ "2-5-held": {
+  "over": true,
+  "sim": 749.7,
+  "clock": 600,
+  "score": [
+   45,
+   36
+  ],
+  "maxHold": 3.6083,
+  "maxAt": 361.79,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 82
+ },
+ "2-6-close": {
+  "over": true,
+  "sim": 822.72,
+  "clock": 600,
+  "score": [
+   51,
+   46
+  ],
+  "maxHold": 22.1167,
+  "maxAt": 819.56,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 272
+ },
+ "2-6-held-B": {
+  "over": true,
+  "sim": 890.37,
+  "clock": 600,
+  "score": [
+   76,
+   69
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 254.87,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 139
+ },
+ "2-6-held": {
+  "over": true,
+  "sim": 890.37,
+  "clock": 600,
+  "score": [
+   76,
+   69
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 254.87,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 139
+ },
+ "2-7-close": {
+  "over": true,
+  "sim": 806.9,
+  "clock": 600,
+  "score": [
+   47,
+   35
+  ],
+  "maxHold": 22.075,
+  "maxAt": 349.83,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 284
+ },
+ "2-7-held-B": {
+  "over": true,
+  "sim": 660.29,
+  "clock": 600,
+  "score": [
+   15,
+   13
+  ],
+  "maxHold": 3.5833,
+  "maxAt": 45.05,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 22
+ },
+ "2-7-held": {
+  "over": true,
+  "sim": 660.29,
+  "clock": 600,
+  "score": [
+   15,
+   13
+  ],
+  "maxHold": 3.5833,
+  "maxAt": 45.05,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 22
+ },
+ "2-8-close": {
+  "over": true,
+  "sim": 763.42,
+  "clock": 600,
+  "score": [
+   32,
+   40
+  ],
+  "maxHold": 22.0833,
+  "maxAt": 752.12,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 271
+ },
+ "2-8-held-B": {
+  "over": true,
+  "sim": 605.06,
+  "clock": 600,
+  "score": [
+   0,
+   4
+  ],
+  "maxHold": 3.575,
+  "maxAt": 31.69,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 9
+ },
+ "2-8-held": {
+  "over": true,
+  "sim": 605.06,
+  "clock": 600,
+  "score": [
+   0,
+   4
+  ],
+  "maxHold": 3.575,
+  "maxAt": 31.69,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 9
+ },
+ "2-9-close": {
+  "over": true,
+  "sim": 637.3,
+  "clock": 600,
+  "score": [
+   12,
+   14
+  ],
+  "maxHold": 21.9583,
+  "maxAt": 191.56,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 105
+ },
+ "2-9-held-B": {
+  "over": true,
+  "sim": 814.63,
+  "clock": 600,
+  "score": [
+   66,
+   59
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 247.49,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 119
+ },
+ "2-9-held": {
+  "over": true,
+  "sim": 814.63,
+  "clock": 600,
+  "score": [
+   66,
+   59
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 247.49,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 119
+ },
+ "5-1-close": {
+  "over": true,
+  "sim": 723.64,
+  "clock": 600,
+  "score": [
+   44,
+   33
+  ],
+  "maxHold": 22.0667,
+  "maxAt": 158.38,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 284
+ },
+ "5-1-held-B": {
+  "over": true,
+  "sim": 876.64,
+  "clock": 600,
+  "score": [
+   64,
+   64
+  ],
+  "maxHold": 3.6083,
+  "maxAt": 137.17,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 118
+ },
+ "5-1-held": {
+  "over": true,
+  "sim": 876.64,
+  "clock": 600,
+  "score": [
+   64,
+   64
+  ],
+  "maxHold": 3.6083,
+  "maxAt": 137.17,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 118
+ },
+ "5-10-close": {
+  "over": true,
+  "sim": 730.97,
+  "clock": 600,
+  "score": [
+   41,
+   49
+  ],
+  "maxHold": 22.0667,
+  "maxAt": 529.47,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 285
+ },
+ "5-10-held-B": {
+  "over": true,
+  "sim": 893.02,
+  "clock": 600,
+  "score": [
+   70,
+   72
+  ],
+  "maxHold": 3.625,
+  "maxAt": 796.61,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 117
+ },
+ "5-10-held": {
+  "over": true,
+  "sim": 893.02,
+  "clock": 600,
+  "score": [
+   70,
+   72
+  ],
+  "maxHold": 3.625,
+  "maxAt": 796.61,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 117
+ },
+ "5-2-close": {
+  "over": true,
+  "sim": 753.91,
+  "clock": 600,
+  "score": [
+   46,
+   49
+  ],
+  "maxHold": 21.9917,
+  "maxAt": 671.72,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 252
+ },
+ "5-2-held-B": {
+  "over": true,
+  "sim": 861.64,
+  "clock": 600,
+  "score": [
+   80,
+   63
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 482.32,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 124
+ },
+ "5-2-held": {
+  "over": true,
+  "sim": 861.64,
+  "clock": 600,
+  "score": [
+   80,
+   63
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 482.32,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 124
+ },
+ "5-3-close": {
+  "over": true,
+  "sim": 634.33,
+  "clock": 600,
+  "score": [
+   17,
+   15
+  ],
+  "maxHold": 21.8833,
+  "maxAt": 144.5,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 53
+ },
+ "5-3-held-B": {
+  "over": true,
+  "sim": 868.35,
+  "clock": 600,
+  "score": [
+   83,
+   66
+  ],
+  "maxHold": 3.6417,
+  "maxAt": 493.54,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 130
+ },
+ "5-3-held": {
+  "over": true,
+  "sim": 868.35,
+  "clock": 600,
+  "score": [
+   83,
+   66
+  ],
+  "maxHold": 3.6417,
+  "maxAt": 493.54,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 130
+ },
+ "5-4-close": {
+  "over": true,
+  "sim": 758.27,
+  "clock": 600,
+  "score": [
+   48,
+   24
+  ],
+  "maxHold": 22.1333,
+  "maxAt": 356.45,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 298
+ },
+ "5-4-held-B": {
+  "over": true,
+  "sim": 861.41,
+  "clock": 600,
+  "score": [
+   83,
+   52
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 554.47,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 143
+ },
+ "5-4-held": {
+  "over": true,
+  "sim": 861.41,
+  "clock": 600,
+  "score": [
+   83,
+   52
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 554.47,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 143
+ },
+ "5-5-close": {
+  "over": true,
+  "sim": 625.59,
+  "clock": 600,
+  "score": [
+   5,
+   12
+  ],
+  "maxHold": 21.8333,
+  "maxAt": 115.41,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 54
+ },
+ "5-5-held-B": {
+  "over": true,
+  "sim": 822.32,
+  "clock": 600,
+  "score": [
+   55,
+   69
+  ],
+  "maxHold": 3.6333,
+  "maxAt": 627.71,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 118
+ },
+ "5-5-held": {
+  "over": true,
+  "sim": 822.32,
+  "clock": 600,
+  "score": [
+   55,
+   69
+  ],
+  "maxHold": 3.6333,
+  "maxAt": 627.71,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 118
+ },
+ "5-6-close": {
+  "over": true,
+  "sim": 751.94,
+  "clock": 600,
+  "score": [
+   31,
+   38
+  ],
+  "maxHold": 22.1,
+  "maxAt": 457.51,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 311
+ },
+ "5-6-held-B": {
+  "over": true,
+  "sim": 858.97,
+  "clock": 600,
+  "score": [
+   55,
+   80
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 165.64,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 112
+ },
+ "5-6-held": {
+  "over": true,
+  "sim": 858.97,
+  "clock": 600,
+  "score": [
+   55,
+   80
+  ],
+  "maxHold": 3.6167,
+  "maxAt": 165.64,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 112
+ },
+ "5-7-close": {
+  "over": true,
+  "sim": 740.79,
+  "clock": 600,
+  "score": [
+   47,
+   34
+  ],
+  "maxHold": 22.1167,
+  "maxAt": 296.13,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 291
+ },
+ "5-7-held-B": {
+  "over": true,
+  "sim": 626.56,
+  "clock": 600,
+  "score": [
+   10,
+   4
+  ],
+  "maxHold": 3.5417,
+  "maxAt": 58.78,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 8
+ },
+ "5-7-held": {
+  "over": true,
+  "sim": 626.56,
+  "clock": 600,
+  "score": [
+   10,
+   4
+  ],
+  "maxHold": 3.5417,
+  "maxAt": 58.78,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 8
+ },
+ "5-8-close": {
+  "over": true,
+  "sim": 765.12,
+  "clock": 600,
+  "score": [
+   47,
+   37
+  ],
+  "maxHold": 22.1083,
+  "maxAt": 357.97,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 267
+ },
+ "5-8-held-B": {
+  "over": true,
+  "sim": 688.42,
+  "clock": 600,
+  "score": [
+   39,
+   17
+  ],
+  "maxHold": 3.575,
+  "maxAt": 349.61,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 51
+ },
+ "5-8-held": {
+  "over": true,
+  "sim": 688.42,
+  "clock": 600,
+  "score": [
+   39,
+   17
+  ],
+  "maxHold": 3.575,
+  "maxAt": 349.61,
+  "maxWho": "held home You",
+  "calls": 0,
+  "callLines": [],
+  "starts": 51
+ },
+ "5-9-close": {
+  "over": true,
+  "sim": 604.03,
+  "clock": 600,
+  "score": [
+   5,
+   0
+  ],
+  "maxHold": 21.7833,
+  "maxAt": 34.31,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 17
+ },
+ "5-9-held-B": {
+  "over": true,
+  "sim": 720.25,
+  "clock": 600,
+  "score": [
+   42,
+   32
+  ],
+  "maxHold": 3.6,
+  "maxAt": 65.37,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 72
+ },
+ "5-9-held": {
+  "over": true,
+  "sim": 720.25,
+  "clock": 600,
+  "score": [
+   42,
+   32
+  ],
+  "maxHold": 3.6,
+  "maxAt": 65.37,
+  "maxWho": "held away Defender",
+  "calls": 0,
+  "callLines": [],
+  "starts": 72
+ }
+}
