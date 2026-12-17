@@ -150,3 +150,28 @@ rating) or a deeper look (a personality trait)."
 - The mock's over-full layout is for choosing, not the final screen. The final sheet shows a readable top layer; each
   stat, when hovered (pad: highlighted), offers a button for more: a **definition** for a rating, a **deeper look** for a
   personality trait (and, by the same pattern, for a tendency, an IQ field or a badge).
+
+## 6. "Dunk monkey": a body the data says cannot exist (18 Dec)
+
+CJ: "we didnt account for all the size things, so now dunk monkey is blowing teams out. 1.5m tall, 2.5m wingspan, 1.9m
+vert"
+
+Notes (against the NBA baseline, CJ's yardstick; numbers from `src/limits.js` and `docs/physical-limits.md`, read on
+Animation 18 Dec):
+
+- **Wingspan:** the repo's data says wingspan = height + 10.8 cm, spread 5.8 cm (`limitWingspan`, z clamped to -2.7 and
+  +4.3, the most extreme measured players). At 1.50 m that is 1.61 m typical and about 1.86 m at the most extreme ever
+  measured. 2.50 m is about 15 spreads above typical. The build menu lets wingspan run from 1.60 to 2.50 m whatever the
+  height (`src/menu.js` 126, `src/gallery.js` 57): `limitWingspan` exists but the menu does not use it.
+- **Reach:** the game's reach is 0.5 x height + 0.79 x wingspan, so this body stands with a 2.73 m reach: more than most
+  centres, on a 1.50 m frame that also gets the short player's speed ceiling, light mass and quickness.
+- **Vertical:** the best dunk-equivalent vertical ever tested is 1.22 m (`LIMIT_REC_V`), and vertical is capped by height
+  in `ratingCeiling`. A 1.9 m jump should not pass that cap; how it got there is not traced here (a build path that skips
+  `ratingSetRaw`, a bot build, or the shown number being a different measure).
+- **Height:** 1.50 m is below any NBA player (the shortest were about 1.60 m). Allowing it can be a deliberate departure,
+  but then its proportions should still follow the data.
+- **Why it wins:** every advantage of a small body (speed, quickness, low mass) plus every advantage of a long one
+  (reach, blocks, dunks), with no cost for the combination. Exactly the "unstoppable archetype" CJ wants soft caps to
+  prevent (observation 2).
+- **The fix in CJ's terms:** wingspan, reach and vertical follow the height-based data, with soft caps past it (allowed,
+  steeply more expensive), so an extreme body is possible but pays for it everywhere else. For the Mediator.
