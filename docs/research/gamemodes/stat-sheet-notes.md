@@ -89,3 +89,9 @@ independently of the personality, so it becomes secondary or backstory"
 - A choice for later, not urgent: whether a generated player's backstory should be consistent with his personality
   (a "gym rat" generated close to his potential, a "coaster" far from it), or whether a mismatch is fine as character.
   Independent generation (Q13) means mismatches will happen unless generation reads the personality.
+
+CJ: "yeah i think that goes into our career sims when we can get there. data collection over semi random scenarios and
+notice if any trends stand out, then we can use that to guide the stats." Agreed, with three safeguards for that work:
+find a trend on one batch and confirm it on a fresh one (with 7 traits, 3 motives and dozens of outcomes, some trends
+will appear by chance); compare career shapes with real ones (ageing curves, career length); and keep personality's
+effects about as large as the research finds (correlations of about .15 to .2 with performance), not larger.
