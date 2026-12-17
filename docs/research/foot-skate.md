@@ -218,3 +218,82 @@ node tools/footskate/model.js    # the closed-form check
 node tools/footskate/mocap.js DIR   # the same metric on CMU BVH files (see tools/mocap/fetch.sh)
 npm run sheet:footskate          # the gather contact sheets and CSVs
 ```
+
+## 9. M65 (18 Dec 2026): CJ's bug log, the layup gather on the planted gait
+
+CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
+Bug log `mediator/buglogs/2026-12-18-0230-gather-skate.json.gz` (main 443c0fd9, 2v2 Watch bots): away1 (1.93 m, gunner) picks up the
+dribble at 273.483 s for a layup gather (4.3 m/s, 3.35 m from the rim, hips sink 12 cm, 342 ms after 75 ms of running in). This is the
+planted gait (T30, the default since M57), not the classic gait sections 1 to 8 measured, so the mechanism is different.
+
+**What the file holds.** The log ends at 273.80 s, 0.32 s after the pickup and about 0.1 s before the take-off (gather u = 0.68 at the
+last drawn frame), so the take-off and the drive to the rim after it are not in the file. The browser recorded the drawn feet each frame
+(ankle position, height, planted flag = grounded and ankle below 2 cm, slide since planted). A Node replay does not reproduce the drive
+(section 9.4), so the numbers below are the recorded ones; the gait states next to them come from running `src/anim.js` offline with the
+recorded body, which gives back the recorded feet within 1 to 5 cm (left foot's slide at the end: 43 cm offline, 47 cm recorded).
+
+Per-frame table: `foot-skate/m65-gather-skate-away1.csv` (42 drawn frames, 273.29 to 273.79 s). Contact sheet:
+`foot-skate/m65-gather-skate-away1.svg`, a side view drawn from those numbers (hips, both legs, feet coloured planted / skating / in the
+air), not a browser render: `--sheet` needs Chromium, which this environment cannot download.
+
+Measure (M65's reading rule): a foot flagged planted on two drawn frames in a row whose drawn ankle moved more than 2 cm over the floor
+between them counts as skating that frame.
+
+### 9.1 The numbers
+
+| | what the file shows |
+|---|---|
+| body speed | 4.29 m/s at the pickup, held for 6 frames, braking to 3.27 m/s by 273.79 (the gather's brake) |
+| hips | pelvis 0.97 m at the pickup, sinking to 0.91 m (gather sink 9.1 cm of the 12 cm by the end) |
+| right foot | touches down at 273.408; first planted frame snaps 19.4 cm (the swing landing on its target), then held for 0.13 s (0 cm per frame), lifts at 273.575 |
+| left foot | in the air from before the pickup (0.69 m ankle height at 273.40, 0.4 m behind the hips); comes down through the gather; flagged planted from 273.675 to the end |
+| left foot skating | 10 of its 11 planted frames move 3.7 to 7.9 cm each; 47 cm in 0.11 s, moving with the body (about 4 m/s); no planted foot holds from 273.575 to the end |
+| right foot "donkey kick" | after lifting at 273.575 it rises behind the body: above 40 cm ankle height from 273.700, 50 to 55 cm from 273.733 to the end of the file, 0.43 to 0.57 m behind the hips |
+
+So in the last 0.2 s before take-off neither foot holds the floor: one foot slides 47 cm along it, the other is folded up behind at 50 cm.
+
+### 9.2 Cause (file and line, `src/anim.js` unless named): NEW on the planted gait, same root as 5.2
+
+The left foot that "skates" is not a planted foot: offline it is still a **swing** foot (`animPGFeet`, swing t = 0.77 to 0.98 over the
+skating frames). Three things together:
+
+1. **The gather never tells the feet.** `stepFinishGather` (`src/finishing.js` lines 68 to 80) only brakes the body, turns the hips and
+   moves the ball; the pivot's gather is switched off during a finish gather (`src/player.js` line 89, "a gather's two steps are the
+   finish's own"), and the drawing uses the gather only to sink the hips (line 471, `S.gDepth`; line 649). Nothing plants a foot or
+   shortens the stride, so the running stride clock keeps going through the gather: swings last about 0.55 s (T = 0.73 s, step clock,
+   lines 305 to 307).
+2. **A running swing hangs the foot from the hips** (lines 315 to 320: `ky = hipY - leg` with `hipY` the last frame's pelvis, line 297).
+   The gather's sink lowers the hips, so late in the swing the hanging foot is pushed down onto the floor while it is still swinging toward
+   a landing spot that is re-aimed every frame from the moving body (line 309, `land(F, ...)`). It glides along the floor at body speed.
+   Offline with the sink set to 0 the same foot stays 2.5 to 5 cm above the floor and is not flagged planted until the last frame (slide
+   1 cm): the sink is what puts it on the floor. Touchdown only happens when the swing's clock reaches 1 (line 325), so it never plants.
+3. **The kick is the same running swing** on the other leg: early in its swing the foot follows the run's thigh and knee curves (the heel
+   folds up behind, lines 315 to 320), and with the long gather-time swing it stays up there through the plant the gather should have.
+   The height itself is the run's: in the ordinary running stride just before the pickup the left foot went up to 69 cm (273.40 s); in
+   the gather it is the right foot at 50 to 55 cm, but now with no planted foot under the body to read as a step.
+
+The planted flag (line 844, `on = grounded && ankle below 0.02 m`) counts any foot that low, swing or plant, which is why the log called
+the gliding swing foot planted. Root cause: section 5.2's "the gather has no foot logic", now on the planted gait; the mechanism (a swing
+foot pushed onto the floor by the gather's sink, and a full-length running swing through the gather) is new.
+
+### 9.3 Proposed fix (not built)
+
+Give the gather its two steps in the planted gait: when `d.gather` starts, end the running stride clock and schedule the penultimate step
+and the plant step from the gather's duration (each swing about half of what is left of the gather, `F.tgFix` locking each landing spot at
+lift, as the cut plant does), so the plant foot touches down before the take-off and stays world-locked while the hips sink over it; and
+while a foot is in swing, keep it clear of the floor whatever the hips do (hang it from the un-sunk hip height, or keep the swing's
+clearance until touchdown). Separately, make the bug log's planted flag count only feet in the `plant` state, so a gliding swing foot is
+not reported as a planted one. Feel: in the last half second before a layup the plant foot is seen to stop, the hips sink over it and the
+other leg drives up, instead of one foot sliding to the rim and the other kicked up behind. Needs a check that the swing clock picks up
+cleanly after the finish lands.
+
+### 9.4 What was not measured
+
+- The replay (pass line 1) does not reproduce the drive here. Chromium replay: not run (no browser in this environment). Node replay
+  (`--replay --node`) stops in `src/players.js` line 168 (`playerShow` without meshes); run with that one call stubbed in a script
+  outside the repo, it drifts: from the start, first over the limit at 145.3 s, max 28 m off, 2425 random-draw mismatches, 280 of 281
+  events missing; from the last checkpoint (264.925 s), first over the limit at 265.66 s, 13.5 m off by 272.9 s, away1 8.0 m off, and
+  the pickup event (dribble_end away1) missing. The Node replay also draws no feet. What differs: the other players' and away1's
+  positions from 265.7 s on, so the pickup never happens in the replay.
+- The take-off and the drive to the rim after 273.80 s: not in the file.
+- `--sheet` contact sheet: not run (needs Chromium); the SVG above stands in for it.
