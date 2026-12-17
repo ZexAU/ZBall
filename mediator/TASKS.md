@@ -366,8 +366,8 @@ Results (Agent, 17 Dec 2026):
     154.58 "Home bot: hold 0.60 (dead 1.00, left 4.96) over shoot 0.03 at 23.2 m"; 155.53, 156.62, 157.88 "Closely guarded: the defender
     is 1.78/1.78/1.79 m away, 5 s count starts" (the count restarting).
   - **Loose ball nobody takes** (6 in 5v5, 4 in 2v2, 1114 to 2418 s; none in 1v1). Each chaser lets it go because "an opponent is
-    there sooner" (`src/intercept.js` 124); that opponent is the help defender or the off-ball attacker, the nearest body in every one of
-    these stalls (1 to 3 m from the ball), and neither chases (`src/intercept.js` 133 to 145: their bodies are foes, but "the teammate and
+    there sooner" (`src/intercept.js` 124); that opponent is the help defender or the off-ball attacker, within 1 to 3 m of the ball in every one of
+    these stalls (the nearest body in all but 5v5 seed 9, where a placeholder is nearer), and neither chases (`src/intercept.js` 133 to 145: their bodies are foes, but "the teammate and
     the help defender hold their spots and only take a ball that comes to them"). The ball is live, so the clock runs it out. Replay,
     seed 3: 178.59 s "Opponent (def): loose ball, lets it go: an opponent is there 2.00 s sooner", "Home bot (off): loose ball, lets it
     go: an opponent is there 0.80 s sooner"; 180.22 "Off the rim from 23.3 m"; then nothing changes until the horn (454 s; nearest
