@@ -79,3 +79,13 @@ Notes:
     (antisocial teammates lower cohesion and raise burnout). A season-level effect too.
 - **Design consequence:** keep personality's in-game effects small and visible (quirks), and give it its real weight in
   growth, careers and team chemistry. A personality should never make a player much better or worse in one game.
+
+CJ, a minute later: "or at the very least, the personality shaped the player he became, which we are locking in
+independently of the personality, so it becomes secondary or backstory"
+
+- So for a player made today, his ratings and tendencies already contain whatever his personality did to him in the past;
+  they are generated independently (CJ, Q13), and personality acts only from here on: in growth, ageing, burnout,
+  chemistry and the small visible moments above.
+- A choice for later, not urgent: whether a generated player's backstory should be consistent with his personality
+  (a "gym rat" generated close to his potential, a "coaster" far from it), or whether a mismatch is fine as character.
+  Independent generation (Q13) means mismatches will happen unless generation reads the personality.
