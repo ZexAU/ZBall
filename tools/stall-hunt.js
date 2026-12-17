@@ -42,11 +42,18 @@ function update() {
   fs.mkdirSync(OUT, { recursive: true });
   const head = (() => { try { return execFileSync('git', ['log', '-1', '--format=%h %ci'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch (_) { return '?'; } })();
   fs.writeFileSync(path.join(OUT, 'run-' + Date.now() + '.txt'), `commit ${head}\nhours ${HOURS}\nprocs ${PROCS} (cores ${os.cpus().length})\nsizes ${SIZES.join(',')}\nseeds from ${FROM}, process i plays from + i + k x procs\nbuilds ${BUILDS}\n`);
+  // M82: the raw material: every game's stats record (stats/hunt-N.jsonl, the stats store's format: a run line, then one game a line; the
+  // dashboard reads it with --stats-dir stall-runs/<date>/stats) and every game's whole log, gzipped (logs/game-<size>v<size>-<seed>.txt.gz)
+  fs.mkdirSync(path.join(OUT, 'stats'), { recursive: true }); fs.mkdirSync(path.join(OUT, 'logs'), { recursive: true });
+  const statsFile = f => { const sf = path.join(OUT, 'stats', path.basename(f).replace(/^games-/, 'hunt-').replace(/^repeat-/, 'repeat-'));
+    if (!fs.existsSync(sf)) fs.writeFileSync(sf, JSON.stringify({ type: 'run', v: 1, id: path.basename(OUT) + '-' + path.basename(sf, '.jsonl'), source: 'hunt', label: 'stall hunt ' + path.basename(sf, '.jsonl'), started: new Date().toISOString(), config: { sizes: SIZES, builds: BUILDS, from: FROM } }) + '\n');
+    return sf; };
+  fs.appendFileSync(path.join(OUT, fs.readdirSync(OUT).filter(f => /^run-/.test(f)).sort().pop()), `stats records: every game, ${path.join('stats', 'hunt-N.jsonl')}\nlogs: every game, gzipped, logs/\n`);
   const end = Date.now() + HOURS * 3600e3, t0 = Date.now();
   console.log(`Stall hunt on ${head}: ${PROCS} process(es) (${os.cpus().length} cores), ${HOURS} h, sizes ${SIZES.join(' and ')}, results in ${path.relative(ROOT, OUT)}`);
-  let done = 0, stalls = 0, errors = 0;
+  let done = 0, stalls = 0, errors = 0; let LOG_UNTIL = Infinity;   // M82: every game's log, unless the estimate is over 25 GB (then seeds 1 to 20)
   const one = (size, seed, file) => new Promise(res => {
-    const p = spawn(process.execPath, [path.join(__dirname, 'stall-find.js'), '--sizes', String(size), '--seeds', seed + '-' + seed, '--jsonl', file, '--builds', BUILDS], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+    const p = spawn(process.execPath, [path.join(__dirname, 'stall-find.js'), '--sizes', String(size), '--seeds', seed + '-' + seed, '--jsonl', file, '--builds', BUILDS, '--stats', statsFile(file), ...(seed <= LOG_UNTIL ? ['--log', path.join(OUT, 'logs', 'game.gz')] : [])], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
     let err = ''; p.stderr.on('data', d => { err += d; });
     p.on('close', code => {
       const lines = err.split('\n').filter(l => /seed \d+:/.test(l));
@@ -68,6 +75,15 @@ function update() {
   if (!args.includes('--no-repeat')) for (const size of SIZES) {
     const pair = [one(size, 1, path.join(OUT, 'repeat-a.jsonl')), PROCS > 1 ? null : undefined].filter(Boolean);
     if (PROCS > 1) { pair.push(one(size, 1, path.join(OUT, 'repeat-b.jsonl'))); await Promise.all(pair); } else { await pair[0]; await one(size, 1, path.join(OUT, 'repeat-b.jsonl')); }
+  }
+  { // M82: the disk the night will use, from the repeat games (or the first game) so far: bytes a game x games an hour x hours
+    const du = d => fs.existsSync(d) ? fs.readdirSync(d).reduce((a, f) => a + fs.statSync(path.join(d, f)).size, 0) : 0;
+    const LD = path.join(OUT, 'logs'), nLog = fs.existsSync(LD) ? Math.max(1, fs.readdirSync(LD).length) : 1, n = Math.max(1, done), min = Math.max(0.1, (Date.now() - t0) / 60e3);
+    const perGame = du(LD) / nLog + (du(path.join(OUT, 'stats')) + du(OUT)) / n;   // the repeat pair writes one log file per size (same name), so logs are counted per file
+    const perHour = n / min * 60 * Math.max(1, PROCS / 2), est = perGame * perHour * HOURS / 1e9, bytes = perGame * n;
+    const line = `disk estimate: ${(bytes / n / 1e6).toFixed(2)} MB a game x about ${perHour.toFixed(0)} games an hour x ${HOURS} h = ${est.toFixed(2)} GB (limit 25 GB)` + (est > 25 ? ': OVER, logs kept for seeds 1 to 20 only' : '');
+    console.log(line); fs.appendFileSync(path.join(OUT, fs.readdirSync(OUT).filter(f => /^run-/.test(f)).sort().pop()), line + '\n');
+    if (est > 25) LOG_UNTIL = 20;
   }
   await Promise.all(Array.from({ length: PROCS }, (_, i) => worker(i)));
   clearInterval(tick);

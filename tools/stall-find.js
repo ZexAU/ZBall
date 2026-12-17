@@ -30,6 +30,7 @@ const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
 const [S0, S1] = arg('--seeds', '1-20').split('-').map(Number);
 const OUT = arg('--out', null), JSONL = arg('--jsonl', null);
 const LOGF = arg('--log', null);
+const STATSF = arg('--stats', null);   // M82: --stats FILE appends each game's stats record (src/stats.js statsRecord) as a { type: 'game' } line, the format tools/stats/store.js reads
 const FROZEN_S = +arg('--frozen', 120);   // M78: sim seconds in one stall before a game is called frozen and ended (tests can lower it)
 // M73: --builds average puts every seat on one build: the balanced preset's spread scaled to 75 overall by the rating budget (each rating
 // 25 + k x (balanced - 25), 25 being costFreeBelow, k found by bisection), at 1.98 m with the typical wingspan and weight for that height
@@ -221,7 +222,10 @@ const GAME = size => `(() => {
     try {
       const g = await createContext({ seed, logMax: 1e6, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: size > 1, defOn: true, rulesMode: 'full', gameMinutes: 10 } });
       r = JSON.parse(g.run(GAME(size)));
-      if (LOGF) fs.writeFileSync(LOGF + '-' + size + 'v' + size + '-' + seed + '.txt', JSON.parse(g.run('JSON.stringify(window.__log.lines())')).join('\n') + '\n');   // M64: the whole log, for hand checks
+      if (LOGF) { const txt = JSON.parse(g.run('JSON.stringify(window.__log.lines())')).join('\n') + '\n', base = LOGF + '-' + size + 'v' + size + '-' + seed;   // M64: the whole log; M82: gzipped when FILE ends in .gz
+        if (/\.gz$/.test(LOGF)) fs.writeFileSync(LOGF.replace(/\.gz$/, '') + '-' + size + 'v' + size + '-' + seed + '.txt.gz', require('zlib').gzipSync(txt)); else fs.writeFileSync(base + '.txt', txt); }
+      if (STATSF) { const rec = JSON.parse(g.run(`JSON.stringify(statsRecord({ source: 'hunt', seed: ${seed}, size: ${size} }))`));
+        fs.appendFileSync(STATSF, JSON.stringify({ type: 'game', ...rec, id: 'hunt-' + size + 'v' + size + '-' + seed + '-' + Date.now().toString(36), source: 'hunt', tags: { size, seed, builds: BUILDS } }) + '\n'); }
     } catch (e) { r = { over: false, sim: null, score: [0, 0], stalls: [], warns: {}, error: String(e && e.message || e).split('\n')[0], stack: String(e && e.stack || '').split('\n').slice(0, 6).join('\n') }; }
     if (JSONL) fs.appendFileSync(JSONL, JSON.stringify({ size, seed, t: new Date().toISOString(), ...r }) + '\n');
     if (r.error) { console.error(size + 'v' + size + ' seed ' + seed + ': ERROR ' + r.error); out.games.push({ size, seed, ...r }); continue; }
