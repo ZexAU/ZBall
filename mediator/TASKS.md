@@ -300,7 +300,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M46: One list of the /test/ settings, read by the deploy and every measurement tool; fouls off in it
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (deploy and tools), merged into Animation        Size: 20 minutes (one file, the deploy reads it, the tools read it, a --fouls flag)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (deploy and tools), merged into Animation        Size: 20 minutes (one file, the deploy reads it, the tools read it, a --fouls flag)        For: the Agent project's main chat
 Why: CJ, 17 Dec 17:07 (A19): "yes please, turn them off, maybe turn them on for a sanity check, but when we're doing things that don't rely
 on them (overly aggressive defence skewing offensive stats) we can run with them off for now". CJ, 11:35: the runs must be "faithful to the
 current live state of our game, and automatically update as we do our game". Today the /test/ settings are `sed` lines in
