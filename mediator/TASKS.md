@@ -323,7 +323,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M71: Every restart is unbroken: no teleports; play starts from the sideline with an inbound pass
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 75 minutes (the restart, the inbounder's walk and pass, the receivers, the checks)        For: the second chat (after M67, before M66)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 75 minutes (the restart, the inbounder's walk and pass, the receivers, the checks)        For: the second chat (after M67, before M66)
 Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed, and play starts from the side line." 17 Dec 22:52: "there needs to be a
 sequence of unbroken play between resets, as it would in real life." M62 (archive, Duet): 5v5 seeds 1 to 10: 923 placements over 0.5 m at
 out-of-bounds and shot-clock restarts, up to 26.9 m (`rulesPlaceYou`, src/rules.js 264, 273, 277, 279; `defSetOn` src/defender.js 81).
