@@ -6290,3 +6290,58 @@ Verdict (Mediator, 18 Dec 2026, 03:20): **Done** on lines 2 to 4; line 1 could n
    ankle 50 to 55 cm high, half a metre behind the hips). Both of CJ's words explained. Fix proposed (foot-skate.md 9.3): M68.
 Outside review (after two misses): -
 CJ's game: -
+
+## M67: A jump with the ball keeps its run until a shot actually starts
+Status: Done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (when the drift cap applies, the measurement)        For: the second chat, next (before M66): the rest of M63
+Why: CJ, 18 Dec 02:23: "jumping kills player momentum even without shooting." M63 (archive): without the ball fixed; with the ball a jump is
+capped to the jump shot's drift at take-off (`capShotDrift`, src/shooting.js 65, called from src/player.js 140 and each air step while
+`pl.capJump`), so a sprint jump with the ball drops 6.16 to 2.50 m/s even when no shot is taken.
+Spec: behind the switch, a jump with the ball keeps the speed it left the floor with (M63's air rule) until a shot is actually started in
+the air; the jump shot's drift cap applies from that moment (as a shot's own rule), not at take-off. A pass from the air, a landing with the
+ball (travel rules as today) and a finish keep their own rules.
+Must not change: jump shots started on the floor (their drift as today); finishes; the switch-off path.
+Switch: `jumpBallKeep` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (baseline re-recorded with it on, reason in the commit).
+2. `node tools/jump-momentum.js`: with the ball and no shot, landing = take-off within 0.05 m/s (M63: 1.20 and 2.50); a jump shot started in
+   the air from a sprint: its speed after the shot starts within the drift caps (as today).
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: 0.05 m/s as M63. Stop condition: if the shot's own drift is set at take-off by the shot model (not by the cap), stop and say where.
+Expected in CJ's game: jumping with the ball while running carries you on; only when you start a shot in the air do you slow to its drift.
+Results (Agent):
+Time (git): In progress 02:46 (0dae48d); code 7d63ef9 at 02:50; Results 02:51.
+Files: `src/player.js` 140 (with `jumpBallKeep` on, a jump with the ball no longer sets `capJump` or calls `capShotDrift` at take-off),
+`src/tuning.js` (`jumpBallKeep: 1`), `src/panel.js` (Player folder), `tools/jump-momentum.js` (adds a jump shot started in the air),
+`tools/baseline.txt`, `docs/STATE.md` (register). Stop condition not met: the shot's drift is set by the cap, at the shot's start
+(`src/shooting.js` 91: `capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;`), which already applied to a shot started in the air;
+the take-off cap was only the jump's. The shot model's gather (`shotCarry`) acts only on a shot started on the floor or in split mode's
+window (shooting.js 87-89), unchanged.
+1. `jumpBallKeep` 0: `node tools/regression.js` "same as baseline" (browser and headless); baseline re-recorded with it on (reason in the
+   commit); `npm run check` exit 0 (bugroots current).
+2. `node tools/jump-momentum.js`, `--set jumpBallKeep=0` against the default (on):
+
+   | Ball | Run | Stick in the air | Take-off | Landing, off | Landing, on |
+   |---|---|---|---|---|---|
+   | dribbling | jog | held | 2.38 | 1.20 | **2.38** |
+   | dribbling | jog | released | 2.38 | 1.20 | **2.38** |
+   | dribbling | sprint | held | 6.16 | 2.50 | **6.16** |
+   | dribbling | sprint | released | 6.16 | 2.50 | **6.16** |
+   | dribbling | sprint | a shot started in the air | 6.16 | 2.50 | 2.50 |
+   | no ball (four cases) | | | 2.70, 7.00 | as take-off | as take-off |
+
+   With the ball and no shot, landing = take-off (0.00). The shot in the air: on, the log shows "Drift capped (shot): 6.16 -> 2.50 m/s
+   (toward 2.50, side 0.00)" when the shot starts, and it lands at 2.50: within the caps (driftToward 2.5, driftSide), as today. (The
+   tool's "after a shot starts" column samples 3 frames after the stick is pushed, before the flick window has started the shot, so it
+   reads 6.16 on; the log line is the moment.)
+Not done: a pass from the air and a landing with the ball not measured (their code is unchanged; the travel rule still applies on landing).
+Expected (Agent's reading, the Mediator's to confirm): jumping with the ball while running carries you on at your speed; starting a shot
+in the air slows you to the jump shot's drift from that moment.
+Verdict (Mediator, 18 Dec 2026, 03:35): **Done** on both Pass lines, and CJ's complaint as he said it ("jumping kills player momentum even
+without shooting") is now fixed in every case (rule 14's check against the Why line). Size 20 minutes; actual 5. With M63 this closes the
+complaint.
+2. Mediator's `node tools/jump-momentum.js` on main: no ball and with the ball, jog and sprint, stick held or released: landing = take-off
+   (2.70, 7.00, 2.38, 6.16 m/s), change 0.00 in all eight; a shot started in the air from a sprint: 6.16 to 2.50 at the shot (the drift cap).
+Expected in CJ's game: jumping while running carries you on at your speed, with or without the ball; starting a shot in the air slows you to
+the jump shot's drift from that moment.
+Outside review (after two misses): -
+CJ's game: -
