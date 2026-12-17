@@ -352,7 +352,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M75: Tonight's summary checks itself and warns of an exploit: box score against shot record, play variety, NBA mix and pace
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (per-game numbers in the hunt's line, the summary's "Is it real?" section, a short run)        For: the main chat, after M73 (same files); in before CJ starts the run if it can be
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (per-game numbers in the hunt's line, the summary's "Is it real?" section, a short run)        For: the main chat, after M73 (same files); in before CJ starts the run if it can be
 Why: CJ, 18 Dec 03:00, passing on the research room's read (`docs/research/gamemodes/paperleague/bridge-to-game.md` section 8): "Missing from
 the list: the measuring itself. The box score misses 14% of attempts against the shot record (measured 17 Dec) ... Until the box score and
 the shot record reconcile to zero (an automatic check in every run), every rate the hunt reports is biased"; and the exploit signs for
