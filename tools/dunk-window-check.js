@@ -34,6 +34,7 @@ const RUN = `(function (body, sets) {
     setState('free', 'reset'); placeBall(1.0, 1.0); const p0 = playerBody.translation(); ballBody.setTranslation({ x: p0.x, y: 1.0, z: p0.z }, true);
     for (let i = 0; i < 240 && ctl.state === 'free'; i++) step(0, 0, false);
     if (ctl.state === 'free') continue;
+    if (typeof fatReset === 'function') fatReset();   // M79: every approach on fresh legs (as dunk-choice-check, M77): 270 approaches in one game would tire the later bodies
     let plan = null, trig = false, t0 = 0, rec = { pressD: null, lastGroundSpeed: null, airSpeed: null, tApex: null, tSlam: null, palmSlam: null };
     for (let i = 0; i < 900; i++) {
       const p = playerBody.translation(), d = Math.hypot(Hf.x - p.x, Hf.z - p.z), s2 = stickTo(Hf.x - p.x, Hf.z - p.z);

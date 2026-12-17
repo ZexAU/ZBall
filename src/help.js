@@ -116,13 +116,13 @@ function ownBodyStep(p, g, dt, run, worth) {
   const spr = fatBotSprint(p, !!worth);
   if (spr !== !!h.sprint && fatigueOn()) log('BOT', p.name + (spr ? ': sprints (' + (ctl.state === 'free' ? 'a loose ball' : transitionNow() ? 'transition' : 'the play is worth it') + ')' : ': no sprint, runs at its jog'));
   h.sprint = spr;
-  const top = spr ? ownTop(p) : fatRunCap(p, ownTop(p));
+  const top = ownTop(p);
   const dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz) - ballYaw;
   if (run) h.mode = 'run';
   else if (h.mode !== 'stance' && d < P.defSquareDist) h.mode = 'stance';
   else if (h.mode !== 'run' && d > P.defOpenDist && angDeg(a) > 60) h.mode = 'run';
   else if (!h.mode) h.mode = 'stance';
-  const cap = h.mode === 'run' ? top : top * stanceMult(a, P.defSide, P.defBack);
+  const cap0 = h.mode === 'run' ? top : top * stanceMult(a, P.defSide, P.defBack), cap = spr ? cap0 : fatRunCap(p, cap0);   // M79: a slide keeps its share of the top speed, up to the jog
   let tx = 0, tz = 0;
   if (d > 0.15) { const sp = Math.min(cap, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
   const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
@@ -214,10 +214,10 @@ function stepHelp(dt) {
     // quickness, upright and facing where they run. R2 sprints. L2 is the stance: square to the ball, sliding and
     // backpedalling at the stance shares. (It used to be a jog at 4.5 m/s with a soft start, in a crouch.)
     const s = helpStick(inp), l2 = !!inp.protect && !inp.sprint;
-    const own = ownSpeedOn(), mine = fatigueOn() && !inp.sprint ? fatRunCap(p, ownTop(p)) : ownTop(p);   // M43: your own build's top speed (the old caps: the ball handler's sprint, defSpeed); M79: without R2 at most your jog
-    h.cap = own ? mine : inp.sprint ? P.sprintSpeed : P.defSpeed;    // this step's top speed, for the bug log (src/buglog.js)
+    const own = ownSpeedOn(), mine = ownTop(p), runCap = c => fatigueOn() && !inp.sprint ? fatRunCap(p, c) : c;   // M43: your own build's top speed (the old caps: the ball handler's sprint, defSpeed); M79: without R2 at most your jog
+    h.cap = own ? runCap(mine) : inp.sprint ? P.sprintSpeed : P.defSpeed;    // this step's top speed, for the bug log (src/buglog.js)
     if (s.m > 0.05) {
-      const dir = Math.atan2(s.x, s.z), cap = own ? mine * (l2 ? stanceMult(dir - h.yaw, P.defSide, P.defBack) : 1) : inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1), sp = cap * s.m;
+      const dir = Math.atan2(s.x, s.z), cap = own ? runCap(mine * (l2 ? stanceMult(dir - h.yaw, P.defSide, P.defBack) : 1)) : inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1), sp = cap * s.m;
       h.cap = cap;
       tx = s.x / s.m * sp; tz = s.z / s.m * sp;
     }
