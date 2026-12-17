@@ -102,6 +102,15 @@ Read it like this:
 - **Low IQ costs possessions too.** Low reads drive into a shut lane and get stripped or run out of bounds.
 - Rows are 40 games each, so differences of about 0.05 points per possession between neighbouring rows are noise.
 
+## Running back (M43, `ownSpeed` on)
+
+A defender bot (the on-ball defender, `src/bot.js` `defenceMove`; the help defender, `src/help.js`; the 5v5 placeholders) scores
+**run back** beside **guard** (worth 1): `P.botRunBack` x (metres the ball is ahead of it on the way to its rim / 4) x (0.5 + 0.5 x how
+near the ball is to that rim, 1 at the rim, 0 at 28 m) (`runBackScore`, `src/help.js`). It runs back while that beats guarding: it
+leaves the stance, stands up and runs at its own top speed for the paint between the ball and the rim (`runBackSpot`, 2.5 m out); level
+with the ball the score is 0 and it guards again, in its stance once near its guard spot. Full court, live ball only. `botRunBack` is a
+slider (Defender folder; 0 = never) for later training. Logged under DEFEND ("runs back", "back to guarding").
+
 ## In code
 
 - `src/intercept.js`: `icPath` (the ball's future), `icIntercept(actor, path)` (the earliest meeting; reusable by any AI decision), `icChase` (the chase decision), `icBodies`.

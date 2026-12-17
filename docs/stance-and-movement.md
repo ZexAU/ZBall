@@ -147,6 +147,22 @@ conflict: our right stick already loads the shot meter from the first frame it i
   direction, sideways included. It pokes when the dribble stays inside `defPokeReach` for
   `defPokeTime`, from any side.
 
+### Own speeds (M43, switch `ownSpeed`, on in /test/)
+
+With `ownSpeed` 1 every body moves at its own build's speed, from one source: upright, its sprint (`sprintSpeed` from the speed
+rating, capped by height, `src/ratings.js`, `limits.js`); crouched in a stance, a slide's share (`defSide` 0.65, the L2 stance's
+perimeter-defence adjustment kept) or a backpedal's (`defBack` 0.7) of it, whichever way it moves, toward its facing included
+(`stanceMult`, `src/help.js`: before, a step toward the facing went at the full top speed, a crouched sprint); with the ball,
+`ownDribbleShare` 0.88 of it (Conte et al. 2020, 20-m sprint 3.99 s against 4.54 s dribbling, Under-10, the nearest sourced value;
+`data/reference/movement-speeds.json`). Who: the ball handler (only the dribble share changes), the on-ball defender
+(`src/defender.js`: hips open and running = its top; square = the stance), the help defender (`src/help.js`, a person and the bot:
+the bot squares up near its spot and opens up to run when it is more than `defOpenDist` off at more than 60 degrees, as the on-ball
+defender does, `ownBodyStep`), the off-ball attacker (`src/teammate.js`, its own jog and sprint, before the ball handler's), the 5v5
+placeholders (`src/five.js`), and the bots' predictions of them (`src/intercept.js`, `src/reach.js`, `src/contact.js`, the bot's seal).
+`node tools/speed-table.js` prints every way of moving per build, before and after, and a scripted 2-2 shuffle in the L2 stance:
+1.30 s Balanced, 1.37 s Big, 1.23 s at 1.50 m, 1.30 s at 2.40 m (S9: 1.23 to 1.40 s; before, 1.35 s for every build).
+With `ownSpeed` 0: the fixed caps (`defSpeed` 5.5, the help bot 0.92 of it in any direction).
+
 ## Part 3. The proposal
 
 ### 3.1 Facing, separate from movement

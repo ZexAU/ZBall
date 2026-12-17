@@ -287,7 +287,7 @@ function offBotStep(dt) {
   const q = mate.spot, k = 1 - Math.exp(-8 * dt);
   let tx = 0, tz = 0;
   if (q) {
-    const dx = q.x - mate.x, dz = q.z - mate.z, d = Math.hypot(dx, dz), top = q.kind === 'cut' || d > 3.5 ? P.jogSpeed * 1.25 : P.jogSpeed;   // a cut and a long relocation are run
+    const dx = q.x - mate.x, dz = q.z - mate.z, d = Math.hypot(dx, dz), jog = ownSpeedOn() ? ownJog(CTX.off) : P.jogSpeed, top = q.kind === 'cut' || d > 3.5 ? jog * 1.25 : jog;   // a cut and a long relocation are run; M43: their own build's jog
     if (d > 0.25) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
     else if (q.kind === 'cut' && !(mate.calledT > simTime - 1.5)) { mate.calledT = simTime; log('CALL', CTX.off.name + ' is open at the rim and calls for the ball'); }
   }
@@ -299,7 +299,7 @@ function offBotStep(dt) {
 const offPadIn = () => twoOn() && (CTX.off.ctrl === 'pad' || CTX.off.ctrl === 'remote') ? CTX.offIn : null;
 // The left stick moves them (R2 sprints), Square calls for the ball: the ball handler's bot hears it (src/bot.js).
 function offPadStep(dt, inp) {
-  const s = helpStick(inp), top = inp.sprint ? P.sprintSpeed : P.jogSpeed;
+  const s = helpStick(inp), own = ownSpeedOn(), top = inp.sprint ? (own ? ownTop(CTX.off) : P.sprintSpeed) : (own ? ownJog(CTX.off) : P.jogSpeed);   // M43: their own build's speeds
   const tx = s.m > 0.05 ? s.x / s.m * top * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * top * s.m : 0, k = (1 - Math.exp(-10 * dt)) * (mate.jy > 0 ? P.airControl : 1);   // in the air the stick steers a little (airControl), like your own jump
   mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
   if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);

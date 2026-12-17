@@ -1,75 +1,77 @@
 
 
-## M40: Every dunk: where the defenders were and what they could have done (measure only)
-Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-dunk log over seeded games, three groups, the reach test)        For: the Agent project's main chat
-Why: CJ, 17 Dec 14:53: "dunks are OP cause we have no systems in place to help defenders block it". M39 (archive): 73 to 81% of attempts
-are dunks, 97% made, nearest defender 1.8 to 2.8 m away; a dunk is decided by one chance roll (`dunkOpen` 0.97, `dunkContest`,
-`src/shotmodel.js` 142 to 165). The approved design (`docs/dunk-design.md` section 4, CJ 15 Dec, T24 and T25 drafts, not built): "a block
-happens only when the defender's hand and the ball are in the same place at the same time"; Part B: "A dunk is blocked only by contact".
-CJ, 17 Dec: the NBA is the baseline. Before choosing between blocks by contact (T24), defenders who get back and protect the rim (help,
-M31 step 3), or both, count which one the dunks need.
-Spec: measure and report; no change in `src/`. On /test/ settings, full court, 2v2 and 5v5, seeds 1 to 5: for every dunk, at the gather,
-the take-off and the slam: each defender's distance to the ball and to the rim, whether they are between the ball and the rim, whether any
-defender jumped or reached (and when, against the slam), the contest value and the roll. Then, with the defenders' own reach and vertical
-(`limits.js`, their builds), whether any defender could have put a hand where the ball was at the slam if they had jumped at the right
-time from where they stood (a reach test, no new block code). Sort the dunks into: (a) no defender within reach of the ball's path (not
-back, or beaten); (b) a defender who could have reached it but did not try; (c) a defender who tried. Also the NBA's dunk share of attempts
-and dunk make rate, from a source into `data/reference/` with its id, or "no source".
+## M38: Why the bots release wide-open jump shots early (measure only)
+Status: Done        Issue: -        Opened: 17 Dec 2026        Branch: Animation (tools; report on main)        Size: 20 minutes (a per-shot log over seeded games, the cause traced to file and line)        For: the Agent project's second chat
+Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:43, on the missing short shots: "almost definitely because of release timing and the
+rim, which can be a bug". The research room's measurement (`paperleague/README.md`, Results 1, 24 bot games, 1v1): 179 of 188 wide-open
+jump shots were released early on the meter, median make chance 4.5%, 8% made (NBA 41.6 to 55.9%); jump shots overall 49% green, 31%
+late, 20% early. All three blind reviews (`docs/research/gamemodes/blind-review-responses.md`) put this first among the game's flaws.
+The rule it should follow (Part B): "a bot's shot is graded from a hold time with an error drawn from its rating, no direct make chance",
+so early and late should sit around the green, spread by rating, whatever the defender's distance. CJ, 17 Dec: the NBA is the baseline.
+Spec: measure and report; no change in `src/`. On Animation head with the /test/ settings (`holdCount` 'held', `fiveOn`), 1v1 half court
+(`sim/cli.js --rules half --matches 24 --seed 1 --minutes 10`) and Watch 5v5 (seeds 1 to 5): per jump shot by a bot, the defender's
+distance, the bot's planned hold, its drawn timing error, the actual hold, the meter reading at release (green, early, late, by how
+much), the make chance and the result. Group by openness (wide open 6 ft and over, open, contested). Find what makes the open ones early:
+the code that sets the hold or ends it (file and line), against the rule above.
 Must not change: anything in `src/`, `sim/`; the regression run.
 Pass lines:
-1. The table per game size: dunks, the three groups (count and share), make rate per group; two runs identical.
-2. For group (b): what the defender was doing instead (from the bot's state and log), with file and line for the most common.
-3. For group (a): how the attacker got there first (fast break after a make or a rebound, a pass ahead, beaten off the dribble), shares.
-4. The NBA dunk share and make rate with a source, or "no source".
-5. Files: a script under `tools/`, `docs/dunk-design.md` ("Measured, M40"), `mediator/TASKS.md` (Results).
-Reading rule: seeded, so deterministic; groups under 30 dunks are listed, not concluded on. Stop condition: if the slam's ball position or a
-defender's reach cannot be read per dunk, name the field to add and stop.
-Expected in CJ's game: nothing changes; CJ gets which it is: defenders not there, defenders there but doing nothing, or defenders trying
-and the dice letting the dunk through, with the share of each; the fix (blocks by contact, rim protection, or both) is chosen from it.
+1. A table by openness: shots, early / green / late shares, median hold error (ms), make rate; two runs identical.
+2. The timing error's mean and spread by openness against the rule (mean near zero, spread from the rating): yes or no, with numbers.
+3. The cause named with file and line and shown in one replayed shot (`--replay SEED`, the log lines from the decision to the release).
+4. Files: a script under `tools/`, `docs/shooting-stats.md` (a short "Bot release timing" note), `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic; a group with under 30 shots is listed but not used for a conclusion. Stop condition: if the bot's
+hold cannot be read per shot from the log or state, name the field to add (the bug-log rule) and stop.
+Expected in CJ's game: nothing changes; CJ gets why the bots miss open jumpers, in a sentence, and the fix is the next task.
 Results (Agent):
-- Files: `tools/dunk-check.js` (new), `data/reference/nba-dunks.json` (new), `data/reference/sources.json` (id `bbr-nba-2025`): Animation 975e89b.
-  `docs/dunk-design.md` section 7 "Measured, M40": main PR #396 (e64596c). No file in `src/` changed (`git show --stat 975e89b`), so no switch and
-  no regression run was needed; `node tools/ref.js` passes with the new file.
-- Run: `node tools/dunk-check.js --sizes 2 --seeds 1-5 --out r1.json` and `--sizes 5`, twice each (/test/ settings: keepAfterMake 1, holdCount
-  held, ownCapsule 1; Watch bots, full court, 10-minute games). `cmp` run 1 vs run 2: identical for 2v2 and for 5v5.
-- Pass 1, table (reach test at the ball's position at the slam; 8 dunks with no slam line use the roll):
-
-  | | 2v2 | 5v5 |
-  |---|---|---|
-  | Dunks / made | 511 / 97.3% | 395 / 97.0% |
-  | (a) no defender could reach the ball | 456, 89.2%, made 98.2% | 313, 79.2%, made 97.4% |
-  | (b) could have, nobody tried | 0 | 0 |
-  | (c) a defender jumped or reached | 55, 10.8%, made 89.1%, mean contest 0.14 | 82, 20.8%, made 95.1%, mean contest 0.08 |
-  | Nearest defender to the ball at the slam, median / p10 | 3.22 / 2.28 m | 3.26 / 1.72 m |
-
-- Pass 2, (b): empty in both sizes (0 dunks), so nothing to conclude. Code fact for later: a bot help defender never jumps (`src/help.js:56`,
-  `hopStep` gets a jump only from a person's input); only the on-ball defender has a jump read. All (c) tries were the on-ball defender jumping
-  (57 in 55 dunks, 84 in 82); only 5 of 55 / 3 of 82 had any defender within reach at the slam; the jumpers stood a median of about 2.5 m away.
-- Pass 3, (a), how the attacker got there: 2v2: after the other team's make, no pass 88.2%; after a make with a pass 7.2%; rebound, steal,
-  turnover and other 4.6%. 5v5: 71.2% / 19.5% / 9.3%. Ball closer to the rim than every defender at the gather: 99.8% / 99.4%; the on-ball
-  defender was between the ball and the rim in none. Gather a median 3.29 / 3.32 s after the possession starts (quartiles 3.28-3.32 /
-  3.28-3.72 s): a full-court sprint after the inbound, not a man beaten off the dribble. The speeds behind it: ball handler sprint 7.0 m/s
-  (`src/tuning.js:26`), on-ball defender cap `P.defSpeed` 5.5 m/s (`src/tuning.js:402`, `src/defender.js:183`), bot help 5.06 m/s
-  (`src/help.js:53`).
-- Pass 4, NBA: Basketball-Reference 2024-25 League Average (saved as `data/reference/nba-dunks.json`, source id `bbr-nba-2025`): dunks 6.1%
-  of all FGA (about 27% of attempts at 0-3 ft); 393 made per team-season of 0.061 x 7318 FGA = 446 attempts, a derived make rate of about
-  88% (87.3 to 88.8% from the share's rounding). Ours: dunks about 80% / 73% of attempts (M39) at 97% made.
-- Not done / limits: the reach test is a straight-up jump from where the defender stood at the slam, no time to move; "tried" counts any
-  jump in the window, even one that started for something else. Groups under 30: only (b), which is 0.
-- Proposed follow-up (for the Mediator): the transition race. Defenders cannot catch a sprinting ball handler (5.5 and 5.06 vs 7.0 m/s), so
-  after a make the inbounder outruns everyone; a measure of where each defender heads in the first 3 s after the inbound would show whether
-  this is speed or the defenders' target.
-- What CJ would see: most dunks are one player sprinting the length of the floor right after the other team scores, with the defenders
-  2 to 4 m behind.
-Verdict (Mediator, 17 Dec 2026, 15:30): **Done.** Size 20 minutes; actual 9 (15:03 to 15:12).
-1. Done. Mediator re-ran `node tools/dunk-check.js --sizes 2 --seeds 1-5`: 511 dunks, 97.3% made, group (a) 456 (89.2%), the Agent's table.
-2. Done: (b) is empty in both sizes; the code fact (a bot help defender never jumps, `src/help.js` 56) is recorded.
-3. Done. 88% (2v2) and 71% (5v5) of the unreachable dunks are a sprint straight after the other team's make, gather 3.3 s after the inbound,
-   the ball closer to the rim than every defender at the gather in 99.8% and 99.4%. Speeds: ball handler 7.0 m/s (`sprintSpeed`,
-   `src/tuning.js` 26), every defender 5.5 (`defSpeed`, 402), the help defender 5.06 (`src/help.js` 53), whatever their bodies.
-4. Done. Basketball-Reference 2024-25: dunks 6.1% of FGA, about 88% made (`data/reference/nba-dunks.json`, `bbr-nba-2025`); ours 73 to 81%
-   of attempts, 97% made.
-In a sentence for CJ: the defenders are not losing the dunk, they never get there; the ball handler is faster than every defender by a
-fixed setting, so after a basket he outruns the whole team to the other rim.
+- In a sentence for CJ: the open jumpers the bots "release early" are mostly layups and dunks that never happened: the bot taps the
+  shot stick for a finish where the game will not give one (mostly in the air after an offensive rebound), so the tap becomes a jump
+  shot let go 280 ms early. Real jump shots follow the rule. Fix (next task): the bot asks the game's own finish check before tapping.
+- Commits: 9b8178a on `Animation` (pushed as merge ba67add): `tools/bot-release.js` (new; wraps `Bot.prototype.startShot` and
+  `gradeMeter` in the running game, no file changed), `docs/shooting-stats.md` ("Bot release timing (M38)"). No `src/` or `sim/` change;
+  `node tools/regression.js`: browser and headless sim "same as baseline".
+- Line 1 (`node tools/bot-release.js` = 1v1 half court seeds 1-24, 10 min, holdCount held, fiveOn 1; `--five` = Watch 5v5 seeds 1-5;
+  the probe plays the same jobs as `sim/cli.js`). Two runs each, per-shot files identical (1v1 2,535 bot jump shots; 5v5 322).
+  | 1v1, by openness | shots | early | green | late | median offset from green centre (ms) | made |
+  |---|---|---|---|---|---|---|
+  | contested (< 4 ft) | 1,959 | 12% | 54% | 34% | +12 | 40% |
+  | open (4-6 ft) | 331 | 13% | 61% | 25% | +3 | 59% |
+  | wide open (6 ft +) | 245 | 20% | 61% | 19% | +3 | 69% |
+  | 5v5: contested / open / wide open | 96 / 130 / 96 | 19 / 8 / 19% | 52 / 63 / 64% | 29 / 29 / 18% | +12 / +20 / +3 | 31 / 12 / 33% |
+  By the bot's decision (1v1): jump-shot decisions 2,415: 9% early, 59% green, 33% late, 47% made; finish taps 71 and dunks 49 that
+  came out as jump shots: 100% early, offset -280 ms, 3% and 10% made. Wide open: 34 of the 245 are such taps (all early), 211 are
+  jump-shot decisions (7% early, 71% green, 80% made).
+- The research room's number is the 16 Dec build: the same probe on 099a203 (the build of its run, M29): wide open 188 shots, 95% early
+  (179), 8% made, and only 9 of the 188 were jump-shot decisions; 271 finish taps and dunks came out as jump shots. Today 120.
+- Line 2, the rule (hold around the green's centre, error spread from the rating): drawn timing error, jump-shot decisions, mean / sd:
+  1v1 contested 1.1 / 30.5 ms, open -1.5 / 28.1, wide open -1.9 / 27.7 (sd asked 30.0: rating 75 and IQ); 5v5 3.3 / 29.9, 2.4 / 29.8,
+  -4.5 / 30.3. Yes: mean near zero, spread as asked, whatever the distance. One bias: the actual hold is longer than planned by a
+  median 12.5 ms (the stick is let go on the first physics step past the planned hold and the release lands a step later), so jump
+  shots lean late (33% late against 9% early). Not the reported problem; noted.
+- Line 3, the cause: `src/bot.js` 525 decides a finish (`dunk || finishOn && in layup range && closing`) without the game's other tests,
+  and 526 then holds only `flickWindow + 0.05` s. The game's choice at the press, `finishFor` (`src/finishing.js` 35-36), returns no
+  finish when the player is not on the floor, behind the rim, or out of range; the tap is then a jump shot graded by `gradeMeter`
+  (`src/shooting.js` 131) at 33%. Of the 120 in 1v1: 69 in the air (31 of the 34 wide-open ones), 14 behind the rim, 37 where
+  `finishFor` agreed at the decision and it still came out a jump shot (not traced). One replayed shot,
+  `node sim/cli.js --rules half --minutes 10 --replay 4 --no-stats --set holdCount=held --set fiveOn=1`:
+  "270.14s PLAYER Jump at 6.18 m/s" / "270.39s HANDLE free -> held (hands secured a rebound 2.76 m high in the air ...)" /
+  "270.39s BOT Home bot: shoot 1.94 (...) defender 1.9 m" / "270.39s BOT Home bot: layup" / "270.51s SHOT Right stick held past
+  the flick window: shot starts 117 ms after the tilt" / "270.59s SHOT Stick mode: Jump shot, released 27 ms before the top of the
+  jump" / "270.59s SHOT Meter released at 33% (0.20 s), green 74-86%: EARLY, 246 ms early ..." / "Chance (mid from 3.1 m): ... = 4% |
+  roll 0.90: MISS". (Shot record: 3.37 m to the defender at release, wide open.)
+- Not done: the 37 agreed-then-jump-shot cases; why 5v5 open shots make 12% with 63% green (not timing). Proposed follow-ups.
+- Expected in CJ's game: nothing changes.
+Verdict (Mediator, 17 Dec 2026, 15:50): **Done.** Size 20 minutes; actual 25 (15:03 to 15:28).
+1. Done. Mediator re-ran `node tools/bot-release.js` on Animation b0a382f (with M42): jump-shot decisions by openness 2,216 / 306 / 212,
+   the drawn error -1.9 to 0.9 ms mean and 28 to 30 ms spread, the Agent's numbers (the totals per openness are a little higher because M42
+   now saves the shots that used to be dropped). Two runs identical (Agent).
+2. Done. Yes: the rule holds for jump-shot decisions (mean near zero, spread as asked, whatever the distance). Noted: the actual hold runs
+   about 12.5 ms past the plan (one physics step), so jump shots lean late (33% late, 9% early).
+3. Done. The "early" open jumpers are finishes the game would not give: the bot decides a layup or dunk (`src/bot.js` 525) without the
+   game's own check (`finishFor`, `src/finishing.js` 35 to 36: not on the floor, behind the rim, out of range), taps for a finish, and the
+   tap becomes a jump shot 280 ms early (3 to 10% made). Replayed: seed 4, 270.14 to 270.59 s, a layup decided in the air after a rebound.
+   On the 16 Dec build the research room measured, 179 of 188 wide-open "jumpers" were these.
+4. Done.
+In a sentence for CJ: the bots time real jump shots right; the bad "open jumpers" are layups and dunks they try where the game will not
+let them (mostly in the air after a rebound), which turn into rushed jump shots. M44 fixes it.
 Outside review (after two misses): -
 CJ's game: -

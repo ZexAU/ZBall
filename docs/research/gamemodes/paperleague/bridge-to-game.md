@@ -95,6 +95,11 @@ Possessions run about 2.2 times faster in real time than the NBA's. Against the 
 at-rim make rate is 69.6% (0 to 3 ft, basketball-reference). The Paper League showed the same shape for the same kind of
 reason (the best option never gets worse because the defence never adapts), and the three blind reviews agreed on it.
 
+CJ on the cause (17 Dec, afternoon): "yeah when fatigue comes into it it'll shut it down quick, but also our defenders
+dont know how to defend. they hold L2 to do wide stance and waddle after the offense, so you can sprint straight past
+them. that is part of our next step". So the fix he has in mind has two parts: fatigue (running costs energy) and real
+on-ball defence (a defender who can turn and run, not only slide in a stance).
+
 ## 4. Ways to tie the simulator to the game (the Agent's proposals, best first)
 
 1. **Use the simulator's method on the game itself (no simulator needed).** Random builds through the game's headless

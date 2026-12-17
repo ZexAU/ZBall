@@ -22,6 +22,54 @@ function helpSpot(p, man) {
   const dx = H.x - m.x, dz = H.z - m.z, d = Math.hypot(dx, dz) || 1, sag = Math.min(HELP.sagMax, HELP.sag * d);
   return { x: m.x + dx / d * sag + (b.x - m.x) * HELP.ball, z: m.z + dz / d * sag + (b.z - m.z) * HELP.ball };
 }
+/* ---------------- M43 (P.ownSpeed): one speed source for every body, and the run-back option ---------------- */
+// A player's own top speed upright: their build's sprint (the speed rating, src/ratings.js, capped by height: limits.js). The bound
+// ball handler's build lives in P, everyone else's in their kit. Off (P.ownSpeed 0): the old fixed caps everywhere.
+function ownSpeedOn() { return P.ownSpeed > 0; }
+function ownTop(p) { if (!p) return P.sprintSpeed; if (p === CTX.att) return P.sprintSpeed; return (p.kit && p.kit.off && p.kit.off.sprintSpeed) || P.sprintSpeed; }
+function defTop() { return ownSpeedOn() ? ownTop(CTX.dfn) : P.defSpeed; }   // the on-ball defender's top speed upright
+function ownJog(p) { if (!p || p === CTX.att) return P.jogSpeed; return (p.kit && p.kit.off && p.kit.off.jogSpeed) || P.jogSpeed; }
+// In the stance (crouched) a body moves at a slide's or a backpedal's share of its top speed whichever way it goes, toward its facing
+// included (dirMult would give a forward step the full top speed: a crouched sprint).
+function stanceMult(a, side, back) { return Math.min(dirMult(a, side, back), Math.max(side, back)); }
+// The rim a defender of team `team` protects, and where the ball is.
+function ownRim(team) { return rules.on ? attacks(other(team)) : goalFor(ballBody.translation().x); }
+// RUN BACK: one of a defender bot's options, scored beside guarding (worth 1). It is worth more the further the ball is ahead of the
+// defender (nearer the rim than they are) and the nearer the ball is to that rim; P.botRunBack weighs it (0 = never). Taken while it
+// scores higher than guarding; once the defender is level with the ball or past it, it scores 0 and they guard again (in their stance).
+function runBackScore(team, x, z) {
+  if (!ownSpeedOn() || !(P.botRunBack > 0) || !rules.on || rules.mode !== 'full' || rules.phase !== 'live') return 0;
+  const H = ownRim(team), b = ballBody.translation(), bRim = Math.hypot(b.x - H.x, b.z - H.z), mRim = Math.hypot(x - H.x, z - H.z);
+  const ahead = mRim - bRim;                                   // m the ball is ahead of this defender on the way to the rim
+  if (ahead <= 0) return 0;
+  return P.botRunBack * (ahead / 4) * (0.5 + 0.5 * Math.max(0, 1 - bRim / 28));
+}
+// Where a defender running back goes: between the ball and the rim, in the paint (no further out than the ball).
+function runBackSpot(team) {
+  const H = ownRim(team), b = ballBody.translation(), dx = b.x - H.x, dz = b.z - H.z, d = Math.hypot(dx, dz) || 1, r = Math.min(d, 2.5);
+  return { x: H.x + dx / d * r, z: H.z + dz / d * r };
+}
+// A bot body off the ball (help defender, 5v5 placeholder) moving to g at its own speed (P.ownSpeed): squared up to the ball it slides
+// and backpedals at its stance shares of its top speed (crouched); left more than defOpenDist from g in a direction its hips don't face,
+// it opens up and runs upright at its top speed (as the on-ball defender does, src/defender.js), and squares up again within
+// defSquareDist. A runner (attackers, a defender running back) stays upright and faces where it goes. Sets h.vx, h.vz, h.yaw, h.crouch.
+function ownBodyStep(p, g, dt, run) {
+  const h = p.h, top = ownTop(p), b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
+  const dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz) - ballYaw;
+  if (run) h.mode = 'run';
+  else if (h.mode !== 'stance' && d < P.defSquareDist) h.mode = 'stance';
+  else if (h.mode !== 'run' && d > P.defOpenDist && angDeg(a) > 60) h.mode = 'run';
+  else if (!h.mode) h.mode = 'stance';
+  const cap = h.mode === 'run' ? top : top * stanceMult(a, P.defSide, P.defBack);
+  let tx = 0, tz = 0;
+  if (d > 0.15) { const sp = Math.min(cap, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
+  const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
+  if (el > 0) { const q = Math.min(1, P.defAccel * dt / el); h.vx += ex * q; h.vz += ez * q; }
+  const vs = Math.hypot(h.vx, h.vz);
+  if (h.mode === 'run' && vs > 0.5) { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
+  else h.yaw = ballYaw;
+  h.crouch = h.mode === 'run' ? 0 : 0.4; h.open = h.mode === 'run'; h.cap = cap;
+}
 // The stick of a pad on this screen as a direction on the court (the camera turns it).
 function helpStick(inp) {
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
@@ -60,9 +108,10 @@ function stepHelp(dt) {
     // quickness, upright and facing where they run. R2 sprints. L2 is the stance: square to the ball, sliding and
     // backpedalling at the stance shares. (It used to be a jog at 4.5 m/s with a soft start, in a crouch.)
     const s = helpStick(inp), l2 = !!inp.protect && !inp.sprint;
-    h.cap = inp.sprint ? P.sprintSpeed : P.defSpeed;    // this step's top speed, for the bug log (src/buglog.js)
+    const own = ownSpeedOn(), mine = ownTop(p);          // M43: your own build's top speed (the old caps: the ball handler's sprint, defSpeed)
+    h.cap = own ? mine : inp.sprint ? P.sprintSpeed : P.defSpeed;    // this step's top speed, for the bug log (src/buglog.js)
     if (s.m > 0.05) {
-      const dir = Math.atan2(s.x, s.z), cap = inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1), sp = cap * s.m;
+      const dir = Math.atan2(s.x, s.z), cap = own ? mine * (l2 ? stanceMult(dir - h.yaw, P.defSide, P.defBack) : 1) : inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1), sp = cap * s.m;
       h.cap = cap;
       tx = s.x / s.m * sp; tz = s.z / s.m * sp;
     }
@@ -72,6 +121,15 @@ function stepHelp(dt) {
     if (l2 || vs < 0.5) h.yaw = hipTurn(h.yaw, ballYaw, vs, dt);
     else { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
     h.crouch = l2 ? 0.4 : 0; h.open = !l2;
+    helpMove(p, dt);
+    return;
+  }
+  if (ownSpeedOn()) {   // M43: own speed, stance or upright, and the run-back option (helpSpot is the guard option)
+    const back = runBackScore(p.team, h.x, h.z) > 1;
+    if (back !== !!h.runBack) { h.runBack = back; log('DEFEND', p.name + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
+    const g = back ? runBackSpot(p.team) : helpSpot(p, man);
+    if (!back && !!g.helping !== !!h.helping) { h.helping = !!g.helping; if (h.helping) log('DEFEND', p.name + ' helps: steps into the lane, leaving their player'); }
+    ownBodyStep(p, g, dt, back);
     helpMove(p, dt);
     return;
   }

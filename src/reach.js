@@ -261,7 +261,7 @@ function reboundAssist(who, b, vy, stick, rating) {
   const k = P.reboundAssist * (0.25 + 0.75 * Math.max(0, Math.min(99, rating)) / 99);
   const push = Math.min(P.reboundAssistMax, best.aim * k), out = { vx: b.vx + best.ux * push, vz: b.vz + best.uz * push };
   // never faster than the body can run (principle 9): the take-off stays within its top speed
-  const top = Math.max(Math.hypot(b.vx, b.vz), who === 'def' ? P.defSpeed : P.sprintSpeed), os = Math.hypot(out.vx, out.vz);
+  const top = Math.max(Math.hypot(b.vx, b.vz), who === 'def' ? defTop() : P.sprintSpeed), os = Math.hypot(out.vx, out.vz);
   if (os > top) { out.vx *= top / os; out.vz *= top / os; }
   log('REACH', name + ' jump toward the ball: take-off ' + Math.hypot(b.vx, b.vz).toFixed(2) + ' -> ' + Math.hypot(out.vx, out.vz).toFixed(2) + ' m/s, pushed ' + push.toFixed(2) + ' m/s toward it (' + Math.round(k * 100) + '% at rebounding ' + rating + '; ' + best.dv.toFixed(2) + ' m/s gets the fingertips there), the ball ' + best.q.y.toFixed(2) + ' m high ' + Math.round(best.t * 1000) + ' ms after take-off');
   return out;

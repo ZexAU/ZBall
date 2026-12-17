@@ -64,7 +64,7 @@ function stepPlayer(dt) {
   const rx = -fz, rz = fx;                              // right
   stepStance(dt);                                       // square, jog, sprint (R2) or protect (L2): sets speed, rates, turning and facing
   const S = curStance(), sp0 = Math.hypot(pl.vx, pl.vz);
-  let top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? P.dribbleSpeedMult : 1);
+  let top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) : 1);   // M43: the sourced dribble cost (data/reference/movement-speeds.json)
   // shooting: feet plant. No steering while the shot is loading (on the ground you stop, in the air you keep your drift)
   const shooting = (ctl.pending && ctl.pending.kind === 'shot') || pl.facingLock;   // facing lock lasts until you land
   let wx = rx * frameInput.x + fx * frameInput.y, wz = rz * frameInput.x + fz * frameInput.y;
