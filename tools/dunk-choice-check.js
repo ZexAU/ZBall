@@ -11,6 +11,8 @@
 // Headless, deterministic. Exit code 1 on any failure.   node tools/dunk-choice-check.js [--verbose]
 'use strict';
 const { createContext } = require('../sim/context');
+// --set key=value (repeatable): tuning values for every run, as dunk-path-check (M56: npm run check runs it with dunkPhysics 0)
+const sets = {}; process.argv.forEach((x, i) => { if (x === '--set') { const [k, v] = process.argv[i + 1].split('='); sets[k] = isNaN(+v) ? v : +v; } });
 const verbose = process.argv.includes('--verbose');
 
 const RUN = `(function (body, withDef) {
@@ -62,7 +64,7 @@ const RUN = `(function (body, withDef) {
     bodies.push({ h, ws: +(h + dws).toFixed(2), vert, sprint });
   const rows = [];
   for (const withDef of [false, true]) {
-    const g = await createContext({ seed: 7, settings: {} });
+    const g = await createContext({ seed: 7, settings: { ...sets } });
     for (const b of bodies) for (const r of JSON.parse(g.run(RUN)(b, withDef))) rows.push(Object.assign({}, b, r));
   }
   const name = r => r.h + ' m, ws ' + r.ws + ', vert ' + r.vert + ', sprint ' + r.sprint + ', ' + r.mode + ' ' + r.at + ' m' + (r.def ? ', defender at the rim' : '');
