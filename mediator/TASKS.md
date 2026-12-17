@@ -397,7 +397,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M59: The dunking hand reaches from the drawn shoulder, so the ball stays on the palm in the slam and nothing runs after landing
-Status: Open        Issue: #295        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (one shoulder for reach and drawing in the dunk, the counts)        For: the main chat (after M55)
+Status: In progress        Issue: #295        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (one shoulder for reach and drawing in the dunk, the counts)        For: the main chat (after M55)
 Why: CJ, 17 Dec 19:31 ("the hands extend way off the body to reach the hoop"). M54 (archive, Not done): the arm is now never past its length,
 but the ball is off the drawn palm in 272 and 317 slam frames and one slam ran with the feet down in each size; the game's reach uses a
 standing shoulder (`reachShoulders`, 0.82 x height) while the drawing's shoulder is elsewhere.
