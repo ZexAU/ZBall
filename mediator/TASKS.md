@@ -275,7 +275,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M63: A jump keeps the player's momentum: nothing in the air brakes the body
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (measure the loss, the air step, one check)        For: the second chat (after M56)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (measure the loss, the air step, one check)        For: the second chat (after M56)
 Why: CJ, 18 Dec 02:23: "small issue to fix, jumping kills player momentum even without shooting." Mediator's read (src/player.js, main
 7503322): in the air the velocity still steers toward the stick's target at `airControl` (0.3) of the ground rate (player.js about line 104,
 `rate *= ... P.airControl`), so a released stick, or a target lower than the take-off speed (a sprint's speed falling to the jog target),
