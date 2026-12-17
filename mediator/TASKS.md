@@ -341,7 +341,7 @@ Results (Agent):
 - Pass 1: npm run check exit 0 (regression browser and headless "same as baseline").
 - Pass 2 (short run here, 2 processes): seeds 1-2 at both sizes, then 5v5 seeds 5-8: 8 games, 0 errors, 1 stall. The summary lists it with
   its cause: "loose | BOT Opponent (off): loose ball, lets it go: an opponent is there # s sooner", 5v5 seed 7 at 572.2 s (51.9 s). 5v5
-  seed 5 no longer stalls on today's main. It also lists 4 kinds of WARN line, with seeds and times (the make map out of date: 5 times in 5
+  seed 5 no longer stalls on today's main. It also lists 4 kinds of WARN line, with seeds and times (the make map out of date: 5 times in 4
   games; no measured aim point: 4 times in 2 games).
 - Pass 3: on this machine about 25 to 30 s a game per process (4 games a minute on 2 processes). The run does not fix a seed count: it reads
   the core count at the start (procs = cores - 1) and plays until the hours are up; expected games ~ procs x hours x 3600 / seconds a game
