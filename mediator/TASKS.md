@@ -275,7 +275,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M61: Why two 5v5 games stall over a loose ball (seeds 5 and 7): measure only
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report; tools only if needed)        Size: 40 minutes (replay the two games, the stall's first seconds, the code that keeps it)        For: Duet (measure only: no change in `src/`)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (a report; tools only if needed)        Size: 40 minutes (replay the two games, the stall's first seconds, the code that keeps it)        For: Duet (measure only: no change in `src/`)
 Why: CJ, 18 Dec 01:31-01:38: get ready for tonight's overnight stall hunt (M60); Duet "can act as a normal agent". M51 (archive): 5v5 seed 5
 stalls 540 s over a loose ball (17% of the game, ended 2-7), not diagnosed; M53 (archive): 5v5 seed 7 stalls with the switches off (2-7), a
 ball on the floor that nobody takes because the loose-ball look-ahead (`src/intercept.js`) counts a 5v5 placeholder seat as the opponent
