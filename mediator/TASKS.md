@@ -481,7 +481,8 @@ pass to: the ball is in play when the inbounder steps onto the court with it.
    5v5 seed 4 (447 s): a throw-in at -14.35, 7.2; the inbounder (26 m away at the other end) is wedged at 11.6, 5.8 among four bodies
    within 0.6 m (the two corner stand-in seats of 5v5 and two players pressing), stick held at the ball, speed 0, for 1952 s; nobody else
    may take the ball. The same pin as M61 (a body against 5v5's stand-in seats, which do not give way). Seeds 7 and 10 not traced. 2v2's
-   four stalls are 10 to 15 s loose balls (one at a throw-in spot, 9 at 1.32 m... see on3.json); not traced.
+   four stalls are 10 to 15 s loose balls: three in play (seed 5 at 1.3 and 0.4 m high, seed 6) and one at a throw-in spot (seed 9,
+   ball on the floor at -14.35, 1.1: a fetch that took 15 s); not traced.
    Idle bot steps in a dead ball: these restarts have no dead phase now (the dead phase is left only for free throws and, with
    liveAfterMake on, nothing else in full court); not measured separately.
    **CJ (03:39), asked whether to ship it on everywhere, on except 5v5, or off: "on everywhere, with a note to the mediator to include a fail
