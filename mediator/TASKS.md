@@ -324,7 +324,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M64: Tonight's run is also about the bots' choices: record what every bot decides, and how it turns out
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a per-game choice record in the hunt's line, the morning summary's choice section, a short run)        For: the main chat, now (the second chat is on M63): it must be in before CJ starts the run
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (a per-game choice record in the hunt's line, the morning summary's choice section, a short run)        For: the main chat, now (the second chat is on M63): it must be in before CJ starts the run
 Why: CJ, 18 Dec 02:32: "taking a look at the watch 5v5, the game seems cohesive enough for an overnight run for sure. it should look for bugs,
 but primarily be about exploring AI choices and the freedom side of it." (17 Dec, 5v5's placeholders: "rather than coding in specific
 off-ball movements"; the bots choose.) M60 (archive): the hunt (`tools/stall-hunt.js`, `tools/stall-find.js --jsonl`,
