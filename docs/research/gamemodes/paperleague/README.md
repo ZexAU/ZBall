@@ -263,6 +263,50 @@ between players, so the numbers below are measured, not noise. Mostly they are f
 4. **For the game:** the same price check run on ZBall's own headless games with random builds would show which of the
    game's ratings change outcomes and which do nothing. Proposed for the Mediator.
 
+## Overnight run 1, the other two stages (CJ's PC, 17 Dec 2026)
+
+Same engine and pool as the pickup stage (no body, the report's decision model, full court). In the hub: Overnight
+results, `teams-30k` and `pickup-30k-gamerates`.
+
+**Fixed teams** (`teams-30k`: 5,577,000 games, 3.0 hours, 3,750 teams of 8 that stayed together). The best five's
+overall explains r = 0.89 of a team's margin (6.7 points a game per point). Beyond talent (correlation with the margin
+the best five's overall does not explain; noise about ±0.016 at 3,750 teams):
+
+| Team trait | r |
+|---|---|
+| Shooters in the best five (three-point 78+) | +0.124 |
+| Ball handlers (handle 78+) | +0.114 |
+| Average IQ | +0.090 |
+| Mix of shooting styles | +0.011 |
+| Average team-first personality | +0.006 |
+| Average pass-first tendency | -0.004 |
+| Rim protectors (rim contest 78+) | -0.072 |
+
+Shooters and handlers win beyond their overall; rim protectors lose beyond it (overall overrates them here, likely
+because the engine has no body, so a big's value has nowhere to show). Passing tendency, team-first personality and a
+mix of styles do nothing. In teams mode a player's own plus-minus is mostly his teammates' (overall explains only
+r = 0.39 of it), so the player-level results of this stage are not read. Hero ball is unchanged: usage by overall is the
+same as in pickup (80-84, 50%; 90-94, 91%).
+
+**Pickup on the game's numbers** (`pickup-30k-gamerates`: 1,569,200 games, 1.0 hour, base rates measured from ZBall's
+headless games). The same players, given the game's make rates, turn the league into a three-point league:
+
+| Measure | Game numbers | Real numbers (run 1) | NBA |
+|---|---|---|---|
+| Three-point attempt rate | 70.5% | 45.5% | 42.1% |
+| Effective FG% | 50.4% | 61.0% | 54.3% |
+| Points per possession | 1.051 | 1.268 | 1.145 |
+| Assists per made FG | 65.7% | 38.8% | 63.6% |
+| Turnovers per possession | 16.6% | 11.3% | 12.6% |
+| Free-throw % | 91.0% | 77.4% | 77.8% |
+
+The three-point rating becomes the most valuable field (1.80 net per 100 per standard deviation, against 0.95 on real
+numbers), and the hold-time tendency matters (-0.47, the largest tendency price in any run). The reason is the game's
+inside make rates (shots from 3 to 10 feet: 31% in the game, 46% in the NBA): with them, the best choice is almost
+always a three. **For the game's 5v5 work: if those make rates stay, bots that choose well will shoot threes on about
+seven shots in ten.** Usage is a little flatter (80-84, 47%; 90-94, 83%) and assists higher (up to 8.5 per 100), because
+the threes come off passes.
+
 ## The decision switch (17 Dec 2026)
 
 `knobs.decide`: `'band'` (default, the report's model: IQ narrows the options to a band, tendencies choose inside it) or
