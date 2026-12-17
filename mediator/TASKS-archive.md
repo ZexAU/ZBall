@@ -5824,3 +5824,58 @@ toi 0 on a still placeholder's capsule (shown by the probe: collider off for 0.3
 to the help seat, which never chases a loose ball. Seed 5 no longer stalls. Not explained: the red bot's shuttle. Fixes A and B proposed.
 Outside review (after two misses): -
 CJ's game: -
+
+## M60: The overnight stall hunt: one double-click on CJ's PC runs hundreds of seeded games and lists every stall and error by cause
+Status: Done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (a .cmd like tune-overnight.cmd, the stall finder's output, a short test, the morning summary)        For: the main chat, now (before M55)
+Why: CJ, 18 Dec 01:31: "will be in a position to do a sim test tonight? or would give us useless data"; 01:32: "we got about 2 more hours of
+dev time to get something ready for the overnight". Mediator's answer (chat, 01:31): a balance run now measures a game mid-change (dunks,
+the restart); stalls and errors stay true whatever changes, and every stall costs measurements later. A cloud chat's background job stops
+minutes after it goes idle, so the run is on CJ's PC (the launcher's overnight pattern, `tools/tune-overnight.cmd`, docs/launcher.md).
+Spec: `tools/stall-hunt.cmd` (and a launcher button if it is one line to add): updates the folder from main (as the launcher does), then
+runs `tools/stall-find.js` on main's defaults (with M56's switches on once it lands; the run reads whatever main has when it starts) for
+2v2 and 5v5 full court over a seed range sized to the night (one process per spare core, about 8 hours, seeds that do not overlap), each
+game's result appended to a file under `stall-runs/<date>/` as it finishes (a run cut short keeps what it has); page errors and exceptions
+recorded as well as stalls; a running count line in the window. `node tools/stall-hunt-sum.js stall-runs/<date>` prints the morning
+summary: games, stalls by kind and cause (the stall finder's kinds plus the log line that kept it going), errors by message, each with
+seeds and times to replay. No game code changes.
+Must not change: the game (tools only).
+Switch: none (a tool).
+Pass lines:
+1. `npm run check` passes.
+2. A short run here (2 seeds a size, 2 processes): the files, the summary, and a seed known to stall (5v5 seed 5 or 7 on today's main, if
+   it still stalls) listed with its cause.
+3. The time per game on this machine and the seed count the .cmd picks for 8 hours (the formula, CJ's core count read at start).
+4. Plain-words steps for CJ in `docs/launcher.md` (start it, stop it, where the results are).
+Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Reading rule: line 2 is a yes/no. Stop condition: none; if the launcher cannot run two processes, one.
+Expected in CJ's game: nothing changes in the game. CJ double-clicks one file before bed; in the morning the summary lists every stall and
+error found, ready for tasks.
+Results (Agent):
+- Commit: main 830ee22 (PR #421). Files: tools/stall-hunt.cmd (double-click: update from main, then 8 h), tools/stall-hunt.js (the runner),
+  tools/stall-hunt-sum.js and tools/stall-hunt-summary.cmd (the morning summary, also saved as summary.txt), tools/stall-find.js
+  (--jsonl: one line per game as it finishes, with its stalls, its WARN and ERROR log lines and any exception that stopped it; a game that
+  throws is recorded, not fatal), .gitignore (stall-runs/), docs/launcher.md ("Hunt for stalls overnight"). No game code changed. No launcher
+  button: the launcher's jobs are not one line to add (launcher/server.js and index.html), so the .cmd stands alone.
+- How it runs: --update does what the launcher's Update does (changed files to launcher-backups/<time>/, local commits on backup/<time>,
+  checkout -f -B main origin/main, npm install when the lock file changed). Then cores - 1 processes (at least 1); process i plays seeds
+  from + i, from + i + procs, ... (no overlap), each seed at 2v2 then 5v5, one tools/stall-find.js run per game; a game starts only before the
+  time limit. Results in stall-runs/<date>/games-<i>.jsonl (appended per game) and run-<time>.txt (commit, hours, processes, cores). The
+  window shows one running line: minutes, games, stalls, errors, games an hour. Main's defaults (M56's switches included once merged:
+  the run reads main as it is at the start).
+- Pass 1: npm run check exit 0 (regression browser and headless "same as baseline").
+- Pass 2 (short run here, 2 processes): seeds 1-2 at both sizes, then 5v5 seeds 5-8: 8 games, 0 errors, 1 stall. The summary lists it with
+  its cause: "loose | BOT Opponent (off): loose ball, lets it go: an opponent is there # s sooner", 5v5 seed 7 at 572.2 s (51.9 s). 5v5
+  seed 5 no longer stalls on today's main. It also lists 4 kinds of WARN line, with seeds and times (the make map out of date: 5 times in 4
+  games; no measured aim point: 4 times in 2 games).
+- Pass 3: on this machine about 25 to 30 s a game per process (4 games a minute on 2 processes). The run does not fix a seed count: it reads
+  the core count at the start (procs = cores - 1) and plays until the hours are up; expected games ~ procs x hours x 3600 / seconds a game
+  (8 cores at 30 s: about 6,700).
+- Pass 4: docs/launcher.md, plain words: start, stop (close the window, finished games kept), the morning summary, where the files are.
+- Not checked: the .cmd files on Windows (written with CRLF line ends, not run here).
+Verdict (Mediator, 18 Dec 2026, 02:25): **Done** on all four Pass lines. Size 30 minutes; actual about 35.
+Mediator on main 415f252: `tools/stall-hunt.cmd` read (cd to the repo, `--update --hours 8`, then the summary of the day's folder; the folder
+and the summary use the same UTC date, which holds overnight in Adelaide); `node tools/stall-hunt.js --hours 0.04 --procs 2 --sizes 5 --from 6
+--to 7`: 2 games, files written per game, `stall-hunt-sum.js` prints games, stalls, errors and WARN kinds with seeds and times. 5v5 seed 7 did
+not stall on 415f252 (it did on 8b25b43: M56's and M55's changes came in between). Not checked: the .cmd on Windows (CJ's first run is the check).
+Outside review (after two misses): -
+CJ's game: -

@@ -274,57 +274,6 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M60: The overnight stall hunt: one double-click on CJ's PC runs hundreds of seeded games and lists every stall and error by cause
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (a .cmd like tune-overnight.cmd, the stall finder's output, a short test, the morning summary)        For: the main chat, now (before M55)
-Why: CJ, 18 Dec 01:31: "will be in a position to do a sim test tonight? or would give us useless data"; 01:32: "we got about 2 more hours of
-dev time to get something ready for the overnight". Mediator's answer (chat, 01:31): a balance run now measures a game mid-change (dunks,
-the restart); stalls and errors stay true whatever changes, and every stall costs measurements later. A cloud chat's background job stops
-minutes after it goes idle, so the run is on CJ's PC (the launcher's overnight pattern, `tools/tune-overnight.cmd`, docs/launcher.md).
-Spec: `tools/stall-hunt.cmd` (and a launcher button if it is one line to add): updates the folder from main (as the launcher does), then
-runs `tools/stall-find.js` on main's defaults (with M56's switches on once it lands; the run reads whatever main has when it starts) for
-2v2 and 5v5 full court over a seed range sized to the night (one process per spare core, about 8 hours, seeds that do not overlap), each
-game's result appended to a file under `stall-runs/<date>/` as it finishes (a run cut short keeps what it has); page errors and exceptions
-recorded as well as stalls; a running count line in the window. `node tools/stall-hunt-sum.js stall-runs/<date>` prints the morning
-summary: games, stalls by kind and cause (the stall finder's kinds plus the log line that kept it going), errors by message, each with
-seeds and times to replay. No game code changes.
-Must not change: the game (tools only).
-Switch: none (a tool).
-Pass lines:
-1. `npm run check` passes.
-2. A short run here (2 seeds a size, 2 processes): the files, the summary, and a seed known to stall (5v5 seed 5 or 7 on today's main, if
-   it still stalls) listed with its cause.
-3. The time per game on this machine and the seed count the .cmd picks for 8 hours (the formula, CJ's core count read at start).
-4. Plain-words steps for CJ in `docs/launcher.md` (start it, stop it, where the results are).
-Keep it lean: each check once. Report a hitch at once (Agent rule 9).
-Reading rule: line 2 is a yes/no. Stop condition: none; if the launcher cannot run two processes, one.
-Expected in CJ's game: nothing changes in the game. CJ double-clicks one file before bed; in the morning the summary lists every stall and
-error found, ready for tasks.
-Results (Agent):
-- Commit: main 830ee22 (PR #421). Files: tools/stall-hunt.cmd (double-click: update from main, then 8 h), tools/stall-hunt.js (the runner),
-  tools/stall-hunt-sum.js and tools/stall-hunt-summary.cmd (the morning summary, also saved as summary.txt), tools/stall-find.js
-  (--jsonl: one line per game as it finishes, with its stalls, its WARN and ERROR log lines and any exception that stopped it; a game that
-  throws is recorded, not fatal), .gitignore (stall-runs/), docs/launcher.md ("Hunt for stalls overnight"). No game code changed. No launcher
-  button: the launcher's jobs are not one line to add (launcher/server.js and index.html), so the .cmd stands alone.
-- How it runs: --update does what the launcher's Update does (changed files to launcher-backups/<time>/, local commits on backup/<time>,
-  checkout -f -B main origin/main, npm install when the lock file changed). Then cores - 1 processes (at least 1); process i plays seeds
-  from + i, from + i + procs, ... (no overlap), each seed at 2v2 then 5v5, one tools/stall-find.js run per game; a game starts only before the
-  time limit. Results in stall-runs/<date>/games-<i>.jsonl (appended per game) and run-<time>.txt (commit, hours, processes, cores). The
-  window shows one running line: minutes, games, stalls, errors, games an hour. Main's defaults (M56's switches included once merged:
-  the run reads main as it is at the start).
-- Pass 1: npm run check exit 0 (regression browser and headless "same as baseline").
-- Pass 2 (short run here, 2 processes): seeds 1-2 at both sizes, then 5v5 seeds 5-8: 8 games, 0 errors, 1 stall. The summary lists it with
-  its cause: "loose | BOT Opponent (off): loose ball, lets it go: an opponent is there # s sooner", 5v5 seed 7 at 572.2 s (51.9 s). 5v5
-  seed 5 no longer stalls on today's main. It also lists 4 kinds of WARN line, with seeds and times (the make map out of date: 5 times in 4
-  games; no measured aim point: 4 times in 2 games).
-- Pass 3: on this machine about 25 to 30 s a game per process (4 games a minute on 2 processes). The run does not fix a seed count: it reads
-  the core count at the start (procs = cores - 1) and plays until the hours are up; expected games ~ procs x hours x 3600 / seconds a game
-  (8 cores at 30 s: about 6,700).
-- Pass 4: docs/launcher.md, plain words: start, stop (close the window, finished games kept), the morning summary, where the files are.
-- Not checked: the .cmd files on Windows (written with CRLF line ends, not run here).
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M59: The dunking hand reaches from the drawn shoulder, so the ball stays on the palm in the slam and nothing runs after landing
 Status: In progress        Issue: #295        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (one shoulder for reach and drawing in the dunk, the counts)        For: the main chat (after M55)
 Why: CJ, 17 Dec 19:31 ("the hands extend way off the body to reach the hoop"). M54 (archive, Not done): the arm is now never past its length,
