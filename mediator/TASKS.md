@@ -313,7 +313,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M35: Why full-court bot games stall (measure only)
-Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: main (report; tools on main or Animation)        Size: 1.5 hours (a stall finder over seeds, the two kinds traced to file and line)        For: the Agent project's main chat
+Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: main (report; tools on main or Animation)        Size: 1.5 hours (a stall finder over seeds, the two kinds traced to file and line)        For: the Agent project's main chat
 Why: CJ, 17 Dec 11:43: "work on things as we go"; 11:46: "Headless ... can get stuck trying to make things work or not observing obvious
 issues". M33 (archive): full-court Watch bots games stall in 2v2 and 5v5 (2v2 seeds 1 to 10: four games with over 150 s of nothing
 changing, seed 10 never ends: the clock stops on a held ball, 2400 s cap; 5v5: three games over 450 s). Two kinds seen: a loose ball every
