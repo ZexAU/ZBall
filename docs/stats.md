@@ -73,6 +73,18 @@ random number and never logs, so recording changes nothing about a game (`npm ru
   the shot and game clocks;
 - per possession: who got the ball, when, after what, and the score then.
 
+**Counting field goals from the record (M42).** A shot row is a field-goal attempt exactly when the box score counted one: column `fga`
+true. `fga` is false for a free throw, a shot released in a dead ball, and a shooting foul on a miss (also flagged `fouled`: the box
+takes the attempt back). A make counts when `made` is true and `noBasket` is not (half court, the ball was not cleared). A shot still in
+the air when a restart takes the ball away (a loose-ball foul before it lands, `rulesPlaceYou` in `src/rules.js`) is ended in the record
+with `how` "dropped at a restart: ..." and `made` false, a missed attempt, as the box counts it. Readers: the dashboard (`prep` in
+`src/statsdash.js`) keeps free throws and rows with `fga` true and counts a `noBasket` make as a miss; `tools/stats/fga-match.js` prints
+the flag counts beside the box; the research room's `measure.js` should keep `fga` true rows (and treat `noBasket` as a miss) instead of
+its `how === 'fouled'` filter. Files saved before M42 have no `fga`, `fouled` or `noBasket` columns: every field-goal row is read as an
+attempt, as before (their fouled misses cannot be told apart). `npm run check` runs `tools/stats/record-check.js` (also
+`npm run check:record`): four seeded games (1v1 half court, 2v2 full court), every team's and player's FGA, FGM, 3PA and 3PM from the
+record by these rules must equal the box; `--file STATS.jsonl` checks saved games.
+
 - per player (two a team in 2v2): who drives them, their bot's style and choices, and their own box score (points
   and shooting from their shots; rebounds, steals, turnovers and fouls counted on the player in that role when it
   happened). Compare has a Players table, and a game's box score lists each player under their team.

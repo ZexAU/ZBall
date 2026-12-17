@@ -123,4 +123,10 @@ const rowObj = (g, s) => Object.fromEntries(g.shotCols.map((k, i) => [k, s[i]]))
     + '; shot record with the kinds above removed, the box-only attempts added (all missed) and the no-basket makes counted as misses ' + (tot.rec3m - k3m - noBasket.three) + '/' + (tot.rec3a - k3a + bo3) + ' = ' + pct(tot.rec3m - k3m - noBasket.three, tot.rec3a - k3a + bo3));
   console.log('Attempts: shot record ' + recShots + ' - ' + (recShots - matched) + ' (kinds) + ' + boxOnly + ' (box only) = ' + (matched + boxOnly) + '; box score ' + tot.boxFga);
   console.log('FG: box ' + tot.boxFgm + '/' + tot.boxFga + ' = ' + pct(tot.boxFgm, tot.boxFga));
+  // 5. M42: the record's own flags (fga: the box counted the attempt; noBasket: a make the box did not count), as every reader should count
+  const fl = { fga: 0, fgm: 0, tpa: 0, tpm: 0 }; let hasCols = true;
+  for (const m of got) { const r = m.record; if (!r.shotCols.includes('fga')) { hasCols = false; break; }
+    for (const s of r.shots) { const o = rowObj(r, s); if (o.kind === 'ft' || !o.fga) continue; fl.fga++; if (o.three) fl.tpa++; if (o.made && !o.noBasket) { fl.fgm++; if (o.three) fl.tpm++; } } }
+  console.log(hasCols ? 'Record by its flags (M42): FGA ' + fl.fga + ', FGM ' + fl.fgm + ', 3PA ' + fl.tpa + ', 3PM ' + fl.tpm + ', 3P% ' + pct(fl.tpm, fl.tpa) + '; box FGA ' + tot.boxFga + ', FGM ' + tot.boxFgm + ', 3PA ' + tot.boxTpa + ', 3PM ' + tot.boxTpm + ', 3P% ' + pct(tot.boxTpm, tot.boxTpa)
+    + (fl.fga === tot.boxFga && fl.fgm === tot.boxFgm && fl.tpa === tot.boxTpa && fl.tpm === tot.boxTpm ? ': equal' : ': DIFFERENT') : 'Record has no fga column (saved before M42).');
 })().catch(e => { console.error(e); process.exit(1); });

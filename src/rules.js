@@ -227,6 +227,7 @@ function rulesPlaceYou(at, H, kind, keep) {
   const yaw = Math.atan2(H.x - at.x, H.z - at.z), y = playerBody.translation().y;
   playerBody.setTranslation({ x: at.x, y, z: at.z }, true); playerBody.setNextKinematicTranslation({ x: at.x, y, z: at.z });
   Object.assign(pl, { vx: 0, vz: 0, vy: Math.min(0, pl.vy), yaw });
+  if (typeof statsShotDrop === 'function') statsShotDrop('dropped at a restart: ' + kind.toLowerCase());   // M42: the record ends a shot still in the air as the box counts it (a missed attempt)
   track = null; stickShot.held = false; stickShot.flick = null; stickShot.t0 = null; ctl.buffer = null; ctl.incoming = null;
   const h = plAnchor('hold', { x: at.x, y, z: at.z }, yaw);
   ballBody.setTranslation(h, true); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
