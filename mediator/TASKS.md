@@ -258,6 +258,49 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
+## M51: After a made basket play never stops: nobody freezes, nobody is placed, the inbounder gets to the ball himself
+Status: Open        Issue: -        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the make pause, the bots in it, the inbounder's run to the ball, the checks, re-measures)        For: whichever Agent chat is free (before M50 if both are free: M50's dunk counts come from games with this restart)
+Why: CJ, 17 Dec 22:52: "it teleports after a made basket. some players remain still, but the game state pauses entirely, snap teleports,
+then play resumes. there needs to be a sequence of unbroken play between resets, as it would in real life. this is the cause for a shit
+ton of issues that we marked as complete." Decision recorded (docs/DECISIONS.md 17 Dec 22:52). M37 (archive) kept the other players in
+place but did not do this: the Mediator's check (Animation, 17 Dec 22:55): after a make `rules.phase` is 'dead' for `makePause` 2.0 s
+(rules.js 183-186); every bot returns a neutral input in it (bot.js 146), the run-back is off (help.js 41, 56), the finish gather drops
+(finishing.js 71); at the restart the inbounder is placed at the spot (`rulesPlaceYou`, rules.js 235-241), metres from where he was.
+Spec: behind the switch, full court, after a made basket (and a last made free throw): no dead phase that stops the players. The bots keep
+deciding every step (the scoring team runs back or presses as its transition choice says; the team scored on goes to attack), nothing is
+placed, no speed is zeroed. The ball falls through the net and is a free ball under the basket that only the team scored on may take
+(the other team may not touch it: a touch is a delay, logged only for now). The inbounder (the team scored on's nearest player, as M37)
+runs to the ball at his own speed, picks it up within reach as any loose ball (the M48/M44 own-speed rules), and play goes on from there;
+taking it out of bounds and an inbound pass are a later task. If a human is the nearest player he runs to it himself (no bot takes it
+from him; nobody is locked out). Clocks: the game clock as M41 (runs, except the last 2:00); the shot clock starts when the inbounder
+takes the ball (Rule 7, `data/reference/nba-clock-rules.json`). Other restarts (out of bounds, violations, fouls) and half court as today.
+Must not change: the switch-off path; half court; other dead balls; the bug log and stats (they read the game, list anything that relied on
+the dead phase after a make and keep it working).
+Switch: `liveAfterMake` (0 on main = today; 1 in `test-settings.json`); with 0 the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. Before (today) and after, `tools/keep-check.js` (or its successor) `--sizes 2,5 --seeds 1-3`, every player, the inbounder included:
+   restarts after a make; steps where any body moves more than its own speed allows in one step (placements), with the largest (m);
+   steps where a bot gives the neutral input while the ball is dead or in the make pause; time from the ball through the net to the
+   inbounder holding it (median, max). After: placements 0 and idle bot steps 0. Two runs identical.
+3. A human seat: a seeded game with you as the team scored on's nearest player (pad script or `__demo` input): you run to the ball and
+   take it; no bot takes it from you; with a bot nearer, he takes it and you play off the ball.
+4. Re-measured after, as they were measured before (the numbers that rested on the frozen restart), each with seeds and before/after:
+   `tools/pace-check.js --sizes 2,5 --seeds 1-5` (points a minute, clock running share, possessions a minute: M39, M41);
+   `tools/dunk-check.js --sizes 2,5 --seeds 6-10` (dunks, made rate, group (a), paint first: M40, M47, M48); M37's stalled share.
+5. Files: `src/rules.js`, `src/bot.js`, `src/help.js` if the run-back's gate changes, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt`,
+   `test-settings.json`, `docs/rules.md`, `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic (two runs identical, shown); line 2's after values are counts that must be 0, no margin. Line 4 is
+a re-measure, not a target. Stop condition: if a bot cannot keep deciding while the ball is not held by anyone (the bot code assumes a
+holder), stop and list where, rather than script the players' moves in the pause.
+Expected in CJ's game: at /test/, after a basket nobody stands still and nobody jumps: the team that scored runs back, the nearest player of
+the other team runs under the net, picks the ball up and brings it up the floor. No inbound pass yet (a later task). Scores and pace will
+change; the numbers M39 to M48 reported are re-measured.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M50: A dunk goes in only if the real hand gets the ball there: no make roll, the rim decides
 Status: Ready for review        Issue: #295 (T37)        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the switch in the finish, the ball on the hand, the release, the checks)        For: whichever Agent chat is free
 Why: CJ, 17 Dec 21:01: "at no point in the calculation does it say 'this is going in'. we only propose using the calculations the result,
