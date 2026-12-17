@@ -264,14 +264,14 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Open tasks
 
 ## M57: The Animation build becomes main; today's main is kept as `legacy`
-Status: Open (start only when no task is In progress: after M54 and M56; M55 then runs on the new main)        Issue: -        Opened: 18 Dec 2026        Branch: main and Animation (both), `legacy` (new)        Size: 45 minutes (branches, deploy, defaults, baseline, docs, the play link)        For: whichever Agent chat is free first, with the other chat idle
+Status: Open (start now: both chats idle, CJ 18 Dec 01:07; M54 is Ready for review, M56 and M55 run after, on the new main)        Issue: -        Opened: 18 Dec 2026        Branch: main and Animation (both), `legacy` (new)        Size: 45 minutes (branches, deploy, defaults, baseline, docs, the play link)        For: whichever Agent chat is free first, with the other chat idle
 Why: CJ, 18 Dec 01:04: "i think we're at a point where the animation test build is the main one. the old one can be renamed Legacy and all
 changes can be done on Main (Animation /test/)". 01:05, on what main plays: "yes 1., as it does now": main plays what /test/ plays today;
 new work still starts behind its own setting. Decision recorded (docs/DECISIONS.md, 18 Dec 01:05). M53 (archive): keeping two branches and
 two settings lists in step already failed once (/test/ lacked liveAfterMake and dunkPhysics).
 Spec: (a) a branch `legacy` at today's main head, never changed again; (b) main becomes the Animation build: Animation's code with main's docs
-and mediator files (merge so nothing on either side is lost; list any conflict and how it was settled); (c) the values in `test-settings.json`
-become the defaults in `src/tuning.js`, and `test-settings.json` goes (or is emptied) along with the deploy's apply step and the tools'
+and mediator files (merge so nothing on either side is lost; list any conflict and how it was settled); (c) the values in main's `test-settings.json` (what /test/ plays today: without
+`liveAfterMake` and `dunkPhysics`, which stay off until M56) become the defaults in `src/tuning.js`, and `test-settings.json` goes (or is emptied) along with the deploy's apply step and the tools'
 "/test/ list" start (they start from the defaults); (d) the deploy (`pages.yml`): main at the root (the link CJ plays), `legacy` at /legacy/,
 /test/ removed (or a page that sends to the root); the TEST BUILD label gone; (e) the regression baseline re-recorded from the new defaults,
 with the reason in the commit; (f) the docs say it: `CLAUDE.md` (the branch lines, the Switches rule: a new switch is on by default, and with
@@ -296,8 +296,8 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M56: Make M51 and the new dunk live at /test/: fix the after-make stall, then put both switches on main's /test/ list
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
+## M56: Fix the after-make stall, then turn play-on-after-a-make and the new dunk on (on the new main, after M57)
+Status: Open (after M57)        Issue: -        Opened: 18 Dec 2026        Branch: Animation (fix), main (`test-settings.json`)        Size: 40 minutes (the taker's path, the placeholder, the list, one check that the lists agree)        For: the second chat (the main chat is on M54, M55)
 Why: CJ, 17 Dec 22:52: "there needs to be a sequence of unbroken play between resets"; 18 Dec 00:35 (the dunk: "momentum needs to be done").
 Mediator, 18 Dec 01:15: /test/ deploys main's `test-settings.json` (pages.yml 49-51); main's list lacks `liveAfterMake` and `dunkPhysics`, so
 CJ has had neither. M53 (archive): with liveAfterMake on, 2v2 seed 10 and 5v5 seed 8 stall after a make: the team scored on's taker steers
@@ -306,20 +306,19 @@ counted as an opponent who will take a loose ball (it never does), so nobody goe
 Spec: (a) the taker after a make goes round bodies on the way to the ball (the same path finding any loose-ball chase uses, or a steer that
 does not hold against a body), and the team that scored does not stand on the ball under its own net (it is gated from taking it already;
 it leaves as its transition choice says); (b) a placeholder seat that cannot take balls is not counted as a taker in the loose-ball look-ahead;
-(c) then `liveAfterMake: 1` and `dunkPhysics: 1` go into main's `test-settings.json`; (d) `npm run check` fails when Animation's
-`test-settings.json` holds a key main's does not (or the two differ), so a switch cannot be on in measurements but off at /test/ again.
+(c) then `liveAfterMake` and `dunkPhysics` default to 1 in `src/tuning.js` (after M57 there is one build and no separate list).
 Must not change: the switch-off path.
 Switch: (a) and (b) inside `liveAfterMake`; the regression with the switches off equals the baseline.
 Pass lines:
 1. `node tools/regression.js` "same as baseline"; `npm run check` passes.
 2. `node tools/stall-find.js` (or dunk-check's game list) `--sizes 2,5 --seeds 1-10` with main's new list: stalls after a make 0 (M53: 2);
    loose-ball stalls with a placeholder as the counted taker 0; any other stall listed with its cause.
-3. Main's `test-settings.json` has both keys at 1; the new check fails on a list with a key missing (shown) and passes on the real ones.
-4. After the deploy: the /test/ build's settings dump (or the page's tuning values) shows liveAfterMake 1 and dunkPhysics 1.
+3. Both default to 1; with both at 0 the regression equals the baseline.
+4. After the deploy: the main link's settings dump shows both at 1.
 Keep it lean: each measurement once; the regression and `npm run check` once each, at the end. Report a hitch at once (Agent rule 9).
 Reading rule: seeded; line 2's counts must be 0, no margin. Stop condition: if the taker cannot get round a body without new path finding,
 stop and say what exists.
-Expected in CJ's game: at /test/, after a basket play goes on with nobody freezing or jumping (M51), and dunks use the new no-roll dunk
+Expected in CJ's game: on the main link, after a basket play goes on with nobody freezing or jumping (M51), and dunks use the new no-roll dunk
 (with M54's slam once that lands); no game stops with the ball lying under the net.
 Results (Agent): -
 Verdict (Mediator): -
