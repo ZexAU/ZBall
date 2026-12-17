@@ -56,6 +56,9 @@ branch: two chats writing it on different branches would conflict). Finished tas
 13. **Test builds default on.** A new switch is on by default in the sandbox and on /test/ from its first push, finished or not, so CJ
    can test it; only `main` keeps it off. A task that stops does not switch its work off there. (CJ, 16 Dec: "why is it default off? i
    mentioned it should default on for testing purposes".)
+14. **The archive only grows.** A Done task is added to the end of `mediator/TASKS-archive.md`; count the `## M` headings before and
+   after the write (after = before + the tasks moved). From 12:10 to 17:50 on 17 Dec each archive commit replaced the file (four verdicts
+   lost); the Mediator restored it at 18:40 and again at 21:10 after its own script opened the file for writing before reading it.
 
 ## The Agent's rules
 
@@ -175,7 +178,9 @@ agrees with the box score, checked every run (M29, M42); one /test/ settings lis
 **Next, in order:**
 1. M41 Done (18:40): the clock runs after makes; it closed about 15% of the pace gap, not the 1.4x expected (the clock already ran 80%).
    M48 Done (19:05): the rim protector holds through the gather; dunks not fewer (only the on-ball hand counts in the dunk roll).
-   M49 next (CJ 19:50): measure the dunk arm stretching past its length and contact after take-off; then any nearby defender in the dunk contest.
+   M49 Done (21:05): confirmed: the dunk is rolled at the top from the take-off plan; the slam bends the arm and carries the ball to the rim;
+   a dunker stopped in the air by a body still dunks. CJ chose 21:03: no make roll, the rim decides (M50); then defender contact on airborne bodies (help bodies push and
+   are pushed); then the dunker's own momentum after the dunk with a real hand-on-rim grab (CJ 21:15); a hand wobble only if makes run high.
 2. Then measure again (`pace-check`, `dunk-check` on fresh seeds) and pick the biggest remaining gap against the NBA: candidates are
    possessions still far too quick, blocks by contact (T24 design, `docs/dunk-design.md` 4; the help bot never jumps), 5v5 open jump
    shots made 12% (untraced), the loose-ball stall (M35's kind), the 5v5 placeholders' open off-ball actions (CJ 11:52).
@@ -253,108 +258,100 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Open tasks
 
-## M49: A dunk that is pushed away or out of reach: how far the drawn arm stretches, and whether contact moves the dunker after take-off (measure only)
-Status: Ready for review        Issue: #295 (T37)        Opened: 17 Dec 2026        Branch: Animation (tools), main (report)        Size: 40 minutes (one measuring tool over the dunk-check games, CJ's bug log if he sends one)        For: whichever Agent chat is free
-Why: CJ, 17 Dec 19:31: "there's likely more to the dunking too. i observed getting pushed away and the hands extend way off the body to
-reach the hoop, as the outcome was already decided." CJ, 16 Dec (T37, archive): "if im too far away from the ring, my guys arms just
-teleport off my body to make the decision happen. there needs to be that sense of realism that everything is gated by." Decisions: a dunk is
-decided once at take-off from the real state (dunk-design 1); blocked only by contact (T24, draft); nothing assumes an outcome the body
-cannot deliver (principle 10, proposed). An arm cannot be longer than the arm (Coordinator, 15 Dec, archive T1e: a physical fact).
-Spec: measure only, no game change. For every dunk from take-off to the release (or the hang), per frame of the drawn skeleton:
-(a) the dunking hand's shoulder-to-palm distance against that build's own arm length (`skelBuild`, as T1e's check); (b) the dunker's body
-moved by contact after take-off (the contact solver's push on him, `src/contact.js`, and the distance his body ends from the path planned
-at take-off); (c) the ball's distance from the drawn palm while the move says the hand holds it. Games: `tools/dunk-check.js --sizes 2,5
---seeds 1-5` (/test/ list) and, if CJ sends one, his bug log replayed (`node tools/buglog.js FILE --replay`). Then, for the worst cases,
-say which part of the game decided the outcome and which part bent the body or ball to fit (file and line), as T37's step 1 for the dunk.
-Must not change: any game behaviour (a measuring hook only reads; the regression equals the baseline).
-Switch: none (measure only); `node tools/regression.js` "same as baseline".
+## M50: A dunk goes in only if the real hand gets the ball there: no make roll, the rim decides
+Status: Ready for review        Issue: #295 (T37)        Opened: 17 Dec 2026        Branch: Animation        Size: 60 minutes (the switch in the finish, the ball on the hand, the release, the checks)        For: whichever Agent chat is free
+Why: CJ, 17 Dec 21:01: "at no point in the calculation does it say 'this is going in'. we only propose using the calculations the result,
+and if the ball makes it to the rim, it applies." 21:03: "you can miss a wide open green if something stops it ... something shifted the
+hand to the side". Decision recorded (docs/DECISIONS.md, 17 Dec 21:03). M49 (archive): the dunk is rolled at the top from the take-off plan
+(`decideFinish`, finishing.js 341-351); the slam carries the ball up to 1.9 m to the rim and the shoulder shrugs up to 43 cm to follow; a
+dunker stopped in the air still dunks.
+Spec: behind the switch, a dunk has no make roll and no placed release point. From the catch in the gather to the release the ball stays on
+the drawn palm of the dunking hand, and the hand stays on an arm of its own length (the shoulder on its place on the chest); the hand
+follows the dunk move toward the rim as far as the real body and arm reach, wherever contact or a stopped body has put them. The ball leaves
+the hand where the hand is, with the hand's own velocity (the slam's downward push included), and the game's ball, rim, board and net
+physics decide whether it goes in; the basket counts as any ball through the hoop counts. A block stays as today (contact with the ball).
+Nothing new adds a chance: no wobble yet (task 3, only if makes come out too high). Layups, jump shots and everything with the switch off
+as today. The bot's dunk choice and the R2 body test unchanged.
+Switch: `dunkPhysics` (0 on main = today; 1 in `test-settings.json`); with 0 the regression equals the baseline.
 Pass lines:
-1. `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. Per size: dunks measured; frames and dunks where the palm is further from the shoulder than the arm's length; the largest excess (cm)
-   and the 95th percentile; where in the move it happens (gather, rise, reach over the rim, slam). Two runs identical.
-3. Dunks where contact pushed the dunker after take-off: count, the largest push (m), and how many of those still made the dunk.
-4. Frames where the ball is more than 5 cm off the palm while held (a judge check: show the tool reads 0 on a standing open dunk with no
-   defender, and catches a known bad case, for example an arm-length cap set to 0.5 x the arm in a scratch run).
-5. Three worst cases each for (a) and (b): time, seed, numbers, a contact sheet (`npm run sheet`-style frames) and the code that decided
-   and the code that bent (file and line). If CJ's bug log came, his case first.
-6. Files: the tool in `tools/`, findings into `docs/dunk-design.md` (a section "Decided at take-off, bent after: measured (M49)"),
-   `mediator/TASKS.md` (Results).
-Reading rule: seeded, so deterministic (two runs identical, shown). Real arm length is the reference: any frame over it is a finding,
-no tolerance beyond 1 cm for rounding. Stop condition: if the drawn skeleton cannot be read in the headless sim, say so and measure in the
-browser page (`tools/page.js`) on fewer games rather than estimate.
-Expected in CJ's game: nothing changes. He gets numbers for what he saw (how often, how far the arm stretches, whether being pushed ends a
-dunk) and the places in the code that do it; then he picks the fix.
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. With it on, no dunk code path chooses made or missed: the diff shows where the roll and the placed release are skipped (file and line).
+3. `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5` on and off: palm past the arm over 1 cm 0 frames from the gather's end to the
+   release (off: 105 and 51); the drawn shoulder off its chest place (max and 95th, off: 43.1 and 11.9 cm); ball off the palm over 5 cm while
+   held after the gather's first 0.1 s 0 frames (off: 843 and 558). Two runs identical.
+4. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10` on and off: dunks, made rate against the NBA's 87.3 to 88.8%
+   (`data/reference/nba-dunks.json`, a check, not a target to tune to), made rate in group (a) (open), and every miss by cause from the
+   log: short of the rim, off the rim, contact on the way up, blocked. Two runs identical.
+5. M49's worst (b) cases (2v2 seed 3 at 67.62; 5v5 seed 5 at 238.52; dunkers stopped at take-off): what happens now, with a contact sheet.
+6. Files: `src/finishing.js`, `src/handling.js` if the hand needs it, `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` (settings line),
+   `test-settings.json`, `docs/dunk-design.md`, `mediator/TASKS.md` (Results).
+Reading rule: seeded, so deterministic; the seed sets 1 to 5 and 6 to 10 give the spread for the made rate. Working: lines 3 at 0 and open
+(group (a)) dunks still go in nearly always. Stop condition: if open dunks (group (a)) go in less than 70% of the time, stop and report what
+the ball and rim do (release height, speed and angle, where it hits) rather than tune the rim or steer the ball.
+Expected in CJ's game: at /test/, a dunk looks the same when nobody touches you; the arm no longer stretches off the body. If you are pushed
+or stopped in the air the dunk can come up short or rattle off the rim. Defenders do not yet push airborne dunkers properly (a later task).
 Results (Agent):
-- Commits: Animation 4d1d38e (`tools/dunk-arm-check.js`, new; nothing in `src/`); main #413 (`docs/dunk-design.md` section 8,
-  "Decided at take-off, bent after: measured (M49)"). No switch (measure only).
-- How it reads the skeleton: the headless sim can draw. After every two physics steps the tool runs the frame loop's drawing part (src/loop.js
-  frame(): renderState, playerHandPos / drawFinishArm, drawSkeletons), so it measures 60 drawn frames a second of the skeleton a person sees.
-  It wraps skelPose/skelDraw to read the ball handler's figure; the shoulder's place on the chest (before the shrug) comes from a second
-  skelPose call with no hand targets. Drawing changes nothing: the same 10 games against `tools/dunk-check.js --out` (dc15.json): every score
-  is equal and every dunk-check gather was found ("same game" x10). This tool counts 33 dunks in 2v2 seed 1 against dunk-check's 32 (one
-  gather with no roll line).
-- Pass 1: `node tools/regression.js` "same as baseline" (browser and headless sim); `npm run check` exit 0 (on 4d1d38e's tree before commit).
-- Two runs identical: armA and armB, `cmp` of the text and the JSON; a third run on the committed file (which only adds a `near` field and
-  the sheet scale) gives the same text (`cmp`).
-- Pass 4 (judge, `--judge`, standing dunk 0.9 m in front of an open rim, no defender, the big and unicorn presets): arm as built: ball off
-  the palm over 5 cm in 2 of 38 held frames (big) and 2 of 33 (unicorn), both in the gather's first frames (27.1 and 34.3 cm: the ball
-  coming from rest into the hands); 0 in the air; palm past the arm 0 frames. Arm bones x0.5: ball off the palm 19 of 38 and 16 of 33 frames
-  (max 34.2 and 41.8 cm), palm past the arm in every frame (max 28.9 and 32.2 cm). So it reads 0 in the air and catches the bad case, but
-  NOT 0 on the gather's first frames even on an open standing dunk: that gather catch is itself a finding, not a judge error (reported
-  separately below as "the gather's first 0.1 s").
-- Pass 2, (a) palm further than the arm's own length (k.reach, skelBuild/sbSkel) from the shoulder's place on the chest, over 1 cm:
+- Commit: Animation ce83157. Files: `src/finishing.js` (decideDunkPhys, stepDunkPhysSlam, launchDunkPhys; the switch checks in stepFinish
+  and decideFinish), `src/tuning.js`, `src/panel.js` (`dunkPhysics`, Finishing folder), `test-settings.json` (`dunkPhysics: 1`),
+  `tools/baseline.txt` (settings line only). Outside the file list: `src/bot.js` botFinishFor (it wrote `sprint` into frameInput, which can
+  be the frozen BOT_NEUTRAL; with the switch on, 2v2 seed 5 threw there; it now swaps in a copy with the same values), and
+  `tools/dunk-check.js` / `tools/dunk-arm-check.js` (they read the "Dunk release" line and take the result from the MAKE/MISS line).
+  `docs/dunk-design.md` section 9 (main, PR merged); `docs/STATE.md` Now and the switch register.
+- Pass 1: switch off: `node tools/regression.js` "same as baseline" (browser and headless, after `npm run check:update`; the only
+  baseline change is the settings line) and again after the bot.js change; `npm run check` exit 0.
+- Pass 2: with the switch on, nothing rolls or places a dunk. `decideFinish` (finishing.js) returns into `decideDunkPhys` before
+  `finishChance`/the roll and the placed release (`out.from` = rim centre, `out.v` = slam speed) are reached. The slam goes to
+  `stepDunkPhysSlam`, not the placed slam. It moves the hand from where it topped out toward the release point over the rim centre (the same
+  point as today's made release) on the move's slam curve. Every step is clamped by `finishInReach` (the arm's reach from where the body is
+  now). The ball leaves at the end with the hand's velocity over the last step (`launchDunkPhys`); the scorer decides (src/scoring.js).
+  Kept: defContest, logged and recorded, deciding nothing; def.blockDone as today (no block for dunks: today's "stuffed" came from the
+  roll, so with the switch on a dunk is never stuffed); the hang carry check (dunkAfterCarry). If the hand takes the ball down through the
+  ring during the slam, the scorer's crossing is set at the release (`track.prevY = H.y`). Without that, a ball let go just under the ring
+  plane was never counted.
+- Pass 3, `node tools/dunk-arm-check.js --sizes 2,5 --seeds 1-5` (on; off = M49's run). Two runs identical (`cmp`). NOT MET:
 
-  | | 2v2 | 5v5 |
+  | | 2v2 off -> on | 5v5 off -> on |
   |---|---|---|
-  | Dunks measured (drawn frames) | 182 (11,909) | 221 (14,423) |
-  | Frames over / dunks | 105 / 13 | 51 / 9 |
-  | Largest excess, 95th percentile, median (of those frames) | 18.2, 16.5, 8.8 cm | 13.9, 12.7, 6.2 cm |
-  | Where: gather / rise / reach over the rim / slam / hang | 0 / 10 / 1 / 94 / 0 | 0 / 0 / 0 / 51 / 0 |
-  | The drawn shoulder off its place on the chest: max, 95th percentile | 43.1, 11.9 cm | 39.8, 11.9 cm |
-  | The hand's target past the arm: frames / dunks / max | 889 / 171 / 289.5 cm | 780 / 200 / 222.7 cm |
+  | Palm past the arm over 1 cm, frames (all in the slam) | 105 -> 86 (max 18.2 -> 20.9 cm) | 51 -> 72 (max 13.9 -> 21.5 cm) |
+  | Drawn shoulder off its chest place, max and 95th | 43.1 / 11.9 -> 46.8 / 11.9 cm | 39.8 / 11.9 -> 47.4 / 11.9 cm |
+  | Ball off the palm over 5 cm after the gather's first 0.1 s | 843 -> 432 frames (max 257 -> 159 cm) | 558 -> 420 (max 147 -> 132 cm) |
 
-  The drawn arm itself is held to its length (IK + shrug, skeleton.js 132-137; finishInReach, finishing.js 312-320); what goes over is the
-  slam, where the shoulder rises off the chest. The 1.1 x arm hold on the rim in the hang (handling.js 101) did not show over 1 cm here.
-- Pass 3, (b) contact after take-off (take-off to the release):
+  Why (read from the frames): the frames past the arm are slams that are still running after the body has landed and crouched (0.68 to
+  0.75 s after take-off, pelvis 0.83 m, the drawn shoulder 1.37 to 1.43 m against the game's 1.62 m). The game's reach (`reachShoulders`,
+  src/reach.js: a standing shoulder at 0.82 x height over the feet) does not drop with the drawn crouch, so the game lets the hand reach
+  further than the drawn arm. The ball-off-palm frames that are left fall in the rise (153 / 93) and the reach over the rim (113 / 125), as well
+  as the slam. Some of these are the dunking hand changing from the dribble hand to the other in the rise (the skeleton eases between the
+  hands, src/skeleton.js skelHandSwap). Not fixed: it needs the game's shoulder to follow the body (or the slam to let go when the body
+  lands), outside what this task's Spec says.
+- Pass 4, `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`, off / on (one run each; NOT run twice for this pass; determinism shown
+  in pass 3 and M49):
 
-  | | 2v2 | 5v5 |
-  |---|---|---|
-  | Dunks with a contact pair live on the dunker (src/contact.js) | 88 of 182 | 84 of 221 |
-  | Of those made (without contact: made) | 71 of 88 (85 of 94) | 60 of 84 (130 of 137) |
-  | Body off the take-off plan, growth from the first frame: with contact max, median | 4.55 m, 0.55 m | 3.14 m, 0.49 m |
-  | Pushed over 5 cm with contact, of them made | 83, 68 | 83, 59 |
-  | Off over 30 cm at the top (any cause), of them made | 64, 53 | 63, 43 |
+  | | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
+  |---|---|---|---|---|
+  | Dunks | 165 | 166 | 179 | 186 |
+  | Made | 86.1% | 53.6% | 88.3% | 66.7% |
+  | Made, group (a) open | 100.0% (33) | 82.9% (41) | 97.3% (37) | 93.2% (44) |
+  | Made, group (c) a defender jumped or reached | 82.3% | 43.9% | 85.4% | 59.7% |
 
-  "Off the plan" counts the body's distance from take-off + direction x carry x t; the largest values come from the body being stopped,
-  not pushed: it hangs where it left the floor while the plan moves on at 4 m/s. The six worst: a help defender's body touching the dunker
-  at take-off (0.62 to 0.64 m apart = two 0.3 m capsule radii), the dunker's speed going to 0 the step after take-off. The character
-  controller does it (player.js 147, "bodies block bodies"; 160 takes what happened as the speed), not the contact model: help bodies
-  are not contact.js bodies, and two of the six (5v5) had no contact pair. Where the on-ball defender was in contact too, the pair's speed
-  carried the dunker (player.js 161 contactKeep; pushAir 0, so the airborne dunker gives no push back).
-- Pass 4, (c) ball over 5 cm off the drawn palm while held: 1,581 of 9,903 frames in all 182 dunks (2v2), 1,429 of 11,809 in all 221 (5v5).
-  In the gather's first 0.1 s: 738 and 871 (the ball still coming up from the dribble into the hands). After it: 843 frames in 81 dunks,
-  max 257 cm (2v2), and 558 in 65 dunks, max 147 cm (5v5), mostly the slam (520 and 295 frames).
-- Pass 5, worst cases (seed, gather time; the sheets: `node tools/dunk-arm-check.js --sheet RUN.json DIR`, sent to CJ in chat; three rows
-  each for (a), (b), (c) per size):
-  (a) 2v2 seed 1 339.06 (18.2 cm past, slam 0.96 s after take-off, shoulder 43 cm off, target 2.53 m past, MISS); 2v2 seed 3 240.28
-  (16.7 cm, MAKE); 2v2 seed 4 416.98 (16.7 cm, MAKE); 5v5 seed 3 296.2 (13.9 cm, MAKE).
-  (b) 2v2 seed 3 67.62 (4.55 m off, help 0.63 m and defender 0.64 m touching at take-off, contact, MAKE); 2v2 seed 1 339.06 (4.26 m, MISS);
-  2v2 seed 3 240.28 (4.22 m, MAKE); 5v5 seed 5 238.52 (3.45 m, help 0.62 m, no contact pair, MAKE); 5v5 seed 3 296.2 (3.33 m, help
-  0.62 m, no contact pair, MAKE).
-  In these, what decided the outcome: `decideFinish` at the top (src/finishing.js 344, the roll), from the take-off plan (f.short,
-  f.speed) and the on-ball defender's contest only (341); nothing reads where the body really is. Made: the release point is set to the
-  rim's centre (351). What bent: the slam (`stepFinish`, finishing.js 323-328) moves the ball from wherever the hand topped out to the rim
-  (up to 1.9 m), and the slam lasts as long as that distance takes (366-372: 0.6 s and more while the body falls); the hand follows the
-  ball (`playerHandPos`, handling.js 95) and the skeleton's shrug lifts the shoulder up to 43 cm off the chest to point the arm at it.
-  The stopped body: player.js 147/160 (a help capsule), 161 (contact). CJ's bug log: none came; not replayed.
-- Not done / limits: dunks from the flight (M45): 0 in these games. The body's height against the plan is not measured (only on the floor).
-  Which body stopped the dunker is read only for the dunks whose frames are kept (the worst four per game). The sheets are drawn by the tool
-  from the recorded joints (side view along the take-off line), not by the browser's renderer. Took about 75 minutes against 40.
-- Proposed follow-ups (for the Mediator): (1) decide the dunk at the moment the hand gets to the ball's spot over the rim, from where the
-  body and hand really are (a stopped body cannot dunk: a miss or a pass-off), instead of at the top from the take-off plan; (2) a help body
-  as a contact.js body (it pushes and is pushed, and counts in the contest) rather than a wall the airborne dunker stops against; (3) the
-  gather's catch: the hands meet the ball rather than the ball arriving 30 to 100 cm late on the first frames.
-- What CJ should expect in his game: nothing changes (measure only).
+  NBA 87.3 to 88.8% (a check). Misses with the switch on, 2v2 / 5v5: 77 / 62. The hand let the ball go short of the rim in 46 / 38 (more than
+  rim radius + ball radius from the centre, or below the rim); off the rim or board in 31 / 24; contact began on the way up in 14 / 16 of
+  them. Of the misses, 34 / 26 went down through the ring first (the scorer saw the crossing) and were then taken out of the net:
+  "rebounded by the defender". With those counted as made: 74.1% / 80.6%. At the release: median 0.00 m from the rim centre (90th
+  0.76 / 0.79 m), median 0.03 m over the rim, median speed only 0.6 m/s down. A hand that tops out only just over the rim has a few cm to
+  push in, so the ball drops slowly through the ring and the net (netDrag). A slow ball below the ring counts as able to be rebounded
+  (src/reach.js: "dropped below the rim and can no longer go in"), and the make is logged only when it leaves the net. That rule is outside
+  this Spec. Stop condition: group (a) is 82.9% and 93.2%, over 70%, so not stopped.
+- Pass 5: not met. With the switch on the games go differently from the first dunk on, so M49's moments (2v2 seed 3 at 67.62, 5v5 seed 5
+  at 238.52) do not happen; no contact sheet. It needs those dunks staged (the bodies placed as at those take-offs).
+- Took about 2 h against 60 minutes.
+- Proposed follow-ups (for the Mediator): (1) a ball that has gone down through the ring is a basket at the crossing; nobody takes it out
+  of the net (scoring.js / reach.js). Today's slow-dunk "rebounds" are 34 and 26 in these games. (2) The slam lets go when the body lands,
+  or the game's shoulder for the hand's reach follows the body's crouch (reach.js), so pass 3 can reach 0. (3) The dunking hand is chosen
+  at the gather, not changed in the rise. (4) A staged replay of M49's stopped-at-take-off dunks for pass 5. (5) Whether a dunk can be
+  stuffed with the switch on (today it is the roll; the Spec says "a block stays as today").
+- What CJ would see at /test/ (dunkPhysics on there): the dunk is not rolled. A dunker whose hand only just gets over the rim lets the ball
+  drop slowly through, and a defender can grab it out of the net (called a rebound). Bodies stopped in the air come up short. The arm can still stretch
+  in a slam that runs past the landing. The Mediator may want /test/ off until (1) and (2) are done.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

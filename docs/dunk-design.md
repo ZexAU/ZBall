@@ -196,3 +196,14 @@ dunk, then with the arm bones cut to half. `--sheet FILE DIR` draws contact shee
 
 The fix is CJ's to pick. Options for the Mediator to frame: decide the outcome from where the body and hand really are when the hand gets
 there, not from the take-off plan; or let a help body enter the contact model (and the contest) instead of stopping the dunker as a wall.
+
+## 9. No make roll: the rim decides (M50, switch `dunkPhysics`, on in /test/)
+
+With `dunkPhysics` 1 a dunk has no roll and no placed release point (`decideDunkPhys`, `stepDunkPhysSlam`, `launchDunkPhys`,
+`src/finishing.js`). The hand carries the ball up on the arm's own reach from where the body really is (`finishInReach`), and at the top
+starts the slam from where it is. Every step the slam pushes toward the point over the rim's centre within that reach. The ball leaves the
+hand with the hand's own velocity, and the ball and rim physics and the scorer decide. The contest is read and logged but decides nothing;
+a dunk is never stuffed (that came from the roll). Measured (M50 Results): open dunks made 83% (2v2) and 93% (5v5); all dunks 54% and
+67%. Many misses are a hand that only just gets over the rim and lets the ball drop slowly through the ring; a defender can then take it
+out of the net (the reach rule for a ball below the rim, `src/reach.js`), and it is called a rebound (34 and 26 in ten games). The
+drawn arm can still pass its length in a slam that runs past the landing (the game's shoulder does not crouch with the drawn body). Open.
