@@ -2,7 +2,7 @@
 // processes at once until a time limit, and appends every game (its stalls, WARN lines and any exception) to stall-runs/<date>/ as it
 // finishes, so a run cut short keeps what it has. In the morning: node tools/stall-hunt-sum.js stall-runs/<date>.
 //
-//   node tools/stall-hunt.js [--hours 8] [--procs N] [--sizes 2,5] [--from 1] [--to N] [--out stall-runs/<date>] [--update]
+//   node tools/stall-hunt.js [--hours 8] [--procs N] [--sizes 2,5] [--from 1] [--to N] [--out stall-runs/<date>] [--update] [--builds average|default]
 //
 // --procs: processes at once (default: this PC's cores less one, at least 1). Process i plays seeds from + i, from + i + procs, ... so no
 // two play the same seed; each seed is played at every size. A game starts only while the time limit has not passed (so the run ends at
@@ -15,6 +15,7 @@ const { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const HOURS = +arg('--hours', 8), PROCS = Math.max(1, +arg('--procs', Math.max(1, os.cpus().length - 1))), SIZES = arg('--sizes', '2,5').split(',').map(Number);
+const BUILDS = arg('--builds', 'default');   // M73: average = every seat one 75-overall build, the same bot (tools/stall-find.js)
 const FROM = +arg('--from', 1), TO = +arg('--to', Infinity), DATE = new Date().toISOString().slice(0, 10);
 const OUT = path.resolve(ROOT, arg('--out', path.join('stall-runs', DATE)));
 
@@ -40,12 +41,12 @@ function update() {
   if (args.includes('--update')) update();
   fs.mkdirSync(OUT, { recursive: true });
   const head = (() => { try { return execFileSync('git', ['log', '-1', '--format=%h %ci'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch (_) { return '?'; } })();
-  fs.writeFileSync(path.join(OUT, 'run-' + Date.now() + '.txt'), `commit ${head}\nhours ${HOURS}\nprocs ${PROCS} (cores ${os.cpus().length})\nsizes ${SIZES.join(',')}\nseeds from ${FROM}, process i plays from + i + k x procs\n`);
+  fs.writeFileSync(path.join(OUT, 'run-' + Date.now() + '.txt'), `commit ${head}\nhours ${HOURS}\nprocs ${PROCS} (cores ${os.cpus().length})\nsizes ${SIZES.join(',')}\nseeds from ${FROM}, process i plays from + i + k x procs\nbuilds ${BUILDS}\n`);
   const end = Date.now() + HOURS * 3600e3, t0 = Date.now();
   console.log(`Stall hunt on ${head}: ${PROCS} process(es) (${os.cpus().length} cores), ${HOURS} h, sizes ${SIZES.join(' and ')}, results in ${path.relative(ROOT, OUT)}`);
   let done = 0, stalls = 0, errors = 0;
   const one = (size, seed, file) => new Promise(res => {
-    const p = spawn(process.execPath, [path.join(__dirname, 'stall-find.js'), '--sizes', String(size), '--seeds', seed + '-' + seed, '--jsonl', file], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+    const p = spawn(process.execPath, [path.join(__dirname, 'stall-find.js'), '--sizes', String(size), '--seeds', seed + '-' + seed, '--jsonl', file, '--builds', BUILDS], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
     let err = ''; p.stderr.on('data', d => { err += d; });
     p.on('close', code => {
       const lines = err.split('\n').filter(l => /seed \d+:/.test(l));

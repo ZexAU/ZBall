@@ -29,13 +29,43 @@ const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k);
 const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
 const [S0, S1] = arg('--seeds', '1-20').split('-').map(Number);
 const OUT = arg('--out', null), JSONL = arg('--jsonl', null);
-const LOGF = arg('--log', null);   // M64: --log FILE writes each game's whole log to FILE-<size>v<size>-<seed>.txt (hand checks)
+const LOGF = arg('--log', null);
+// M73: --builds average puts every seat on one build: the balanced preset's spread scaled to 75 overall by the rating budget (each rating
+// 25 + k x (balanced - 25), 25 being costFreeBelow, k found by bisection), at 1.98 m with the typical wingspan and weight for that height
+// (limitWingspan, limitMassTypical: data/reference/physical-limits.json), every bot the same profile (hand-tuned balanced) and IQ (100).
+// --builds default (the default) is today's builds.
+const BUILDS = arg('--builds', 'default');
+if (!['average', 'default'].includes(BUILDS)) { console.error('--builds must be average or default'); process.exit(1); }
+const AVG_JS = `
+  const AVG_H = 1.98, bal = PLAYER_PRESETS.balanced, free = P.costFreeBelow, ids = Object.keys(RATINGS).filter(id => !RATINGS[id].body);
+  const balR = {}; { const was = pickBuild(); for (const k of BUILD_KEYS) if (bal[k] !== undefined) P[k] = bal[k]; P.decel = Math.round(P.accel * DEFAULTS.decel / DEFAULTS.accel);
+    for (const id of ids) balR[id] = ratingOf(id); Object.assign(P, was); }
+  const put = k => { P.plHeight = AVG_H; P.plWingspan = +limitWingspan(AVG_H).toFixed(3); P.plWeight = +limitMassTypical(AVG_H).toFixed(1);
+    for (const id of ids) ratingWrite(id, Math.round(free + k * (balR[id] - free))); };
+  let lo = 0, hi = 1.5; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; put(m); if (buildOverall().exact > 75) hi = m; else lo = m; }
+  put(lo); if (Math.abs(buildOverall().exact - 75) > Math.abs((put(hi), buildOverall().exact) - 75)) put(hi); else put(lo);
+  const AVG = pickBuild(), AVG_K = lo;
+  Object.assign(P, { oppBuild: 'custom', defPreset: 'custom', defHeight: P.plHeight, defWingspan: P.plWingspan, defWeight: P.plWeight, defStrength: P.rateStrength,
+    defVertical: kitVertical(P), defBlock: P.rateBlock, defPerim: P.ratePerim, defRebound: P.rateRebound, oppIQ: 100 });`;
+const AVG_AFTER_JS = `
+  for (const p of players) { const b = p.bot || (p.id === 'home1' && typeof homeBot !== 'undefined' ? homeBot : null); if (b) { b.iqSpec = 100; b.configure({ profile: undefined }); } }
+  for (const p of players) if (p !== H1) p.kit = { off: { ...H1.kit.off }, def: { ...H1.kit.def } };
+  if (CTX.att && CTX.dfn) { Object.assign(P, CTX.att.kit.off, CTX.dfn.kit.def); if (typeof applyPlayerSize === 'function') applyPlayerSize(); }
+  const buildList = players.filter(playerOn).map(p => { const b = p.bot || (p.id === 'home1' && typeof homeBot !== 'undefined' ? homeBot : null);
+    return { id: p.id, kit: JSON.stringify([p.kit.off, p.kit.def]), profile: b ? (b.profile || 'hand-tuned ' + (b.style || 'balanced')) : 'placeholder (no bot)', iq: b ? String(b.iqSpec) : '-' }; });
+  const ratings = Object.fromEntries(Object.keys(RATINGS).map(id => [id, +ratingOf(id).toFixed(1)]));
+  const builds = { mode: 'average', overall: buildOverall().overall, exact: +buildOverall().exact.toFixed(2), k: +AVG_K.toFixed(4), ratings, build: AVG,
+    seats: buildList.length, sameKit: new Set(buildList.map(x => x.kit)).size === 1, sameBot: new Set(buildList.filter(x => x.iq !== '-').map(x => x.profile + '|' + x.iq)).size === 1,
+    bots: [...new Set(buildList.map(x => x.profile + ', IQ ' + x.iq))], list: buildList };`;
+   // M64: --log FILE writes each game's whole log to FILE-<size>v<size>-<seed>.txt (hand checks)
 // --set key=value,key=value: tuning values for every game (e.g. keepAfterMake=1,holdCount=held)
 const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
 
 const GAME = size => `(() => {
   ${TS.applyJs(SET)}
+  ${BUILDS === 'average' ? AVG_JS : ''}
   ${size === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
+  ${BUILDS === 'average' ? AVG_AFTER_JS : 'const builds = { mode: \'default\' };'}
   __reseed();
   const D = window.__demo, pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } };
   const stalls = [], MIN = 10, CAP = 2400;
@@ -139,7 +169,7 @@ const GAME = size => `(() => {
     choices.poss.push({ team: a.team, first: d ? d.k : '(none logged)', by: d ? d.st.style + ', IQ ' + d.st.iq : null, pts: (end[a.team] || 0) - (a[a.team] || 0) });
   }
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices });
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds });
 })()`;
 
 (async () => {

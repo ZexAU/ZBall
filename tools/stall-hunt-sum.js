@@ -20,6 +20,10 @@ const norm = s => strip(s).replace(/-?\d+(\.\d+)?/g, '#').slice(0, 150);
 const causeOf = s => (s.letGo && s.letGo[0]) ? strip(s.letGo[0]) : (s.logs || []).map(strip).filter(l => /^(RULES|BOT|DEFEND|MATE|HELP)/.test(l)).slice(-1)[0] || '(no line)';
 const where = (size, seed, t) => `${size}v${size} seed ${seed}${t != null ? ' at ' + t + ' s' : ''}`;
 const list = a => a.slice(0, 8).join('; ') + (a.length > 8 ? '; +' + (a.length - 8) + ' more' : '');
+// M73: which builds the games used; an average run lists its one build once
+{ const modes = [...new Set(G.map(g => (g.builds && g.builds.mode) || 'default'))], A = G.find(g => g.builds && g.builds.mode === 'average');
+  console.log('\nBuilds: ' + modes.join(' and ') + (A ? ` (every seat one build, overall ${A.builds.overall} (${A.builds.exact}); ${G.filter(g => g.builds && g.builds.mode === 'average' && !(g.builds.sameKit && g.builds.sameBot)).length} games with a seat that differs)` : ' (today\'s builds)'));
+  if (A) { const b = A.builds.build; console.log(`  ${b.plHeight} m, wingspan ${b.plWingspan} m, ${b.plWeight} kg; ` + Object.entries(A.builds.ratings).filter(([k]) => !['height', 'wingspan', 'weight'].includes(k)).map(([k, v]) => k + ' ' + v).join(', ') + `; sprint ${b.sprintSpeed} m/s, take-off ${b.jumpSpeed} m/s, accel ${b.accel} m/s²; bots: ${A.builds.bots.join('; ')}`); } }
 console.log('\n## Games');
 for (const size of [...new Set(G.map(g => g.size))].sort()) {
   const g = G.filter(x => x.size === size);

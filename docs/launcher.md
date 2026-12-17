@@ -94,6 +94,11 @@ one game at a time on every core but one, for 8 hours. The window shows one line
   The stderr line for each game adds the count, the largest and how many were in play. On main at 19708c9, 5v5 seeds 1 to 10 gave
   928 placements: 923 at restarts, placing the four 2v2 players, and 5 in play, from the teammate's catch plan (M62 Results).
   A placement listed as "in play, no restart" is the one to look at first.
+- **Builds (M73).** `tools\stall-hunt.cmd` runs with `--builds average`: every seat is the same player, the balanced preset's spread
+  scaled to 75 overall by the rating budget (ratings 72, block and perimeter defence 48, strength 58), 1.98 m tall with the typical
+  wingspan (2.09 m) and weight (97 kg) for that height, and every bot the same (hand-tuned balanced, IQ 100), so the night measures the
+  choices and rules rather than one body. 5v5's six placeholders get the same body but are not bots, so they have no profile or IQ.
+  The summary's first line says which builds were used and lists the build once. `--builds default` is today's builds.
 - **Choices (M64).** The summary opens, above the stalls, with what the bots chose, read from their own log lines (the game is not
   changed). For each game size and for each profile and IQ level: how often they drove, attacked, passed, shot, held; which shots
   (dunk, layup, two, three, or a finish dropped before the shot); on defence how often they protected the rim, left it, helped, ran
