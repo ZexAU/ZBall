@@ -56,7 +56,7 @@ const BUG_ROOTS = [
   ['LOBBY_SEATS', 'const', 1], ['LOBBY_PICK', 'const', 1], ['lobbyPad', 'const', 1], ['lastPassTap', 'let'], ['INTERP_BALL', 'const'], ['prev', 'let'],
   ['cur', 'let'], ['sv', 'const', 1], ['acc', 'let', 1], ['last', 'let', 1], ['statT', 'let', 1], ['frames', 'let', 1], ['steps', 'let', 1],
   ['snapT', 'let', 1], ['tmpQ', 'const'], ['H1', 'const'], ['A1', 'const'], ['H2', 'const'], ['A2', 'const'], ['players', 'const'], ['CTX', 'const'],
-  ['camMid', 'const'], ['watch', 'const'], ['homeBot', 'const'], ['HELP', 'const', 1], ['RIM_TR', 'const', 1], ['FIVE', 'const', 1],
+  ['camMid', 'const'], ['watch', 'const'], ['homeBot', 'const'], ['HELP', 'const', 1], ['RIM_TR', 'const', 1], ['OD', 'const', 1], ['FIVE', 'const', 1],
   ['FAT_SLOW', 'const', 1], ['FAT_DRAW', 'const', 1], ['STATS_VERSION', 'const', 1], ['STATS_SHOT_COLS', 'const', 1], ['STATS_POSS_COLS', 'const', 1],
   ['STATS_KEY', 'const', 1], ['STATS_KEEP', 'const', 1], ['STATS', 'const'], ['STATS_BUILD_KEYS', 'const', 1], ['statsOverall', 'const', 1],
   ['StatsDash', 'const', 1], ['statsView', 'const', 1], ['LIVE_STORE', 'const', 1], ['LIVE_COL', 'const', 1], ['LIVE', 'const', 1],

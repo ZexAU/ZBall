@@ -158,10 +158,27 @@ const GAME = size => `(() => {
       for (const k in is) { const W = cr.was[k]; if (is[k]) { now[k] = true; cr[k] = true; if (first) W.add(p.id); else if (!W.has(p.id)) { if (!cr[k + 'L'] && crowd.late.length < 400) { const v = roleMotion(p), n = { x: (a.x - t.x) / (d || 1), z: (a.z - t.z) / (d || 1) }; crowd.late.push([k, +simTime.toFixed(2), p.id, r2(d), r2(v.vx * n.x + v.vz * n.z), r2(-(pl.vx * n.x + pl.vz * n.z)), ib.endLine && !ib.wasOut ? 'walking out' : ib.endLine ? 'end line' : 'sideline']); } cr[k + 'L'] = true; } } else if (W.has(p.id)) { W.delete(p.id); cr.out.push([k, +(simTime - ib.holdT).toFixed(2)]); } } }
     for (const k in now) if (now[k]) crowd[k]++;
     if (now.touch) cr.touchT = +simTime.toFixed(2); };
+  // M97: the defence, from the body positions on every step of live play with the ball in a man's hands (5v5). beat: an episode is the handler within 6 m of the rim with his
+  // guard 0.3 m or more further from it; left: how many of the other four left their own man for him in it (over 0.8 m further from that man than when it began, over 0.5 m nearer
+  // the handler, and nearer him than that man; the pairs are those when it began). alone: steps with some attacker with no defender within 3 m (aloneIn: the ball within 14 m of the rim).
+  // dbl: steps with two defenders within 1.5 m of an attacker who has not got the ball. act: seconds a defender spends on each choice, by seat. rim: shots from within 2 m, and those with nobody within 1.5 m.
+  const D97 = { steps: 0, stepsIn: 0, alone: 0, aloneIn: 0, dbl: 0, dblIn: 0, left: [0, 0, 0, 0, 0], rimN: 0, rimOpen: 0, act: {}, sw: 0 }; let ep = null, d97n = 0;
+  const defStep97 = () => { if (P.teamSize !== 5) return;
+    if (STATS.shots.length > d97n) { d97n = STATS.shots.length; const a = posOf(CTX.att), H = attacks(CTX.att.team); if (Math.hypot(a.x - H.x, a.z - H.z) < 2) { D97.rimN++; if (!players.some(q => playerOn(q) && q.team !== CTX.att.team && Math.hypot(posOf(q).x - a.x, posOf(q).z - a.z) < 1.5)) D97.rimOpen++; } }
+    const live = (ctl.state === 'held' || ctl.state === 'dribble') && rules.phase === 'live' && !rules.inbound, end = () => { if (ep) { D97.left[ep.left.size]++; ep = null; } };
+    if (typeof offDefOn === 'function' && offDefOn()) { D97.sw = OD.n; if (live) for (const p of players) if (p.team !== CTX.att.team && p !== CTX.dfn && p.od) { const A = D97.act[p.id] || (D97.act[p.id] = {}); A[p.od.k] = (A[p.od.k] || 0) + 1 / P.hz; } }
+    if (!live) { end(); return; }
+    const me = CTX.att, a = posOf(me), H = attacks(me.team), ar = Math.hypot(a.x - H.x, a.z - H.z), Ds = players.filter(q => playerOn(q) && q.team !== me.team).map(q => ({ q, t: posOf(q) })), near = ar < 14;
+    D97.steps++; if (near) D97.stepsIn++;
+    let al = false, db = false; for (const q of players) { if (!playerOn(q) || q.team !== me.team) continue; const t = posOf(q), ds = Ds.map(o => Math.hypot(o.t.x - t.x, o.t.z - t.z)); if (!ds.some(v => v < 3)) al = true; if (q !== me && ds.filter(v => v < 1.5).length > 1) db = true; }
+    if (al) { D97.alone++; if (near) D97.aloneIn++; } if (db) { D97.dbl++; if (near) D97.dblIn++; }
+    if (ep && ep.me !== me) end();
+    if (!ep) { const g = posOf(CTX.dfn); if (ar < 6 && Math.hypot(g.x - H.x, g.z - H.z) > ar + 0.3) { ep = { me, left: new Set(), mates: Ds.filter(o => o.q !== CTX.dfn).map(o => { const man = guardOf(o.q), m = posOf(man); return { q: o.q, man, m0: Math.hypot(o.t.x - m.x, o.t.z - m.z), h0: Math.hypot(o.t.x - a.x, o.t.z - a.z) }; }) }; } }
+    if (ep) { for (const e of ep.mates) { const t = posOf(e.q), m = posOf(e.man), dm = Math.hypot(t.x - m.x, t.z - m.z), dh = Math.hypot(t.x - a.x, t.z - a.z); if (dm > e.m0 + 0.8 && dh < e.h0 - 0.5 && dh < dm) ep.left.add(e.q.id); } if (ar > 7) end(); } };
   const THAW = ${JSON.stringify(THAW)}; let thaw = null;
   const FROZEN = ${FROZEN_S}; let frozen = null;   // M78: sim seconds in one stall before the game is called frozen
   while (rules.phase !== 'over' && simTime < CAP) {
-    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); ballStep(); tiStep(); crowdStep(); }
+    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); ballStep(); tiStep(); crowdStep(); defStep97(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
     if (!stuck || e !== lastEv) {
       if (thaw && thaw.freed === null) thaw.freed = +(simTime - thaw.at).toFixed(2);
@@ -287,7 +304,7 @@ const GAME = size => `(() => {
     audit.possLen = { n: L.length, median: L.length ? +L[Math.floor(L.length / 2)].toFixed(2) : null, under5: L.filter(x => x < 5).length }; }
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
-  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, crowd, walkAt: rl.filter(l => /throw-in violation \\(stepped onto the court/.test(txt(l))).map(l => at(l)), thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
+  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, crowd, d97: D97, pts: rules.box.home.pts + rules.box.away.pts, possN: (STATS.poss || []).length, walkAt: rl.filter(l => /throw-in violation \\(stepped onto the court/.test(txt(l))).map(l => at(l)), thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
     placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, passes, lowShots, passRead: typeof FIVE !== 'undefined' && FIVE.read || null, frozen, frozenAfter: FROZEN, won, inside, two,
     choiceLines: logs.filter(l => l.indexOf('CHOICE') >= 0), choicePoss: (STATS.poss || []).map(p => ({ t: p.t, team: p.team, home: p.home, away: p.away })), choiceEnd: { home: rules.box.home.pts, away: rules.box.away.pts },
     elLines: rl.filter(l => /After the made|Throw-in|Ball to|Steal by|Final:/.test(l)) });   // M93: read below (choiceAgg, endLineLost), not kept

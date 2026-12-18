@@ -352,3 +352,11 @@ not single games.
 
 - **Where does training run?** This doc says Node on a laptop CPU. Running it in a browser
   tab is possible but slower and harder to leave running.
+
+## 5v5: the four defenders off the ball (M97, `fiveDefFree`, `src/offdef.js`)
+
+Every 0.2 s each weighs guard, help, switch, protect the rim, run back and box out, in points, and does the best (a change needs 0.15 more: `odKeep`). Guard: 0.5 plus his man's open shot
+times how easily the ball gets there (no shot is left once one is in the air). Help: the handler is past his guard inside `odHelpIn`, worth what he would score, divided down for a team-mate already helping (`odCrowd`) or nearer (`odNearer`).
+Rim: the ball coming, nobody between, his reach against the attacker's, or the fast-break score of `rimFirstScore`. Back: `runBackScore`. Switch: the metres two men save by trading, less size, speed, a fixed cost and a recent trade; it changes the pairs
+(`odGuard`, read by `guardOf`) for both at once, the man on the ball included. Box: how near his man is to where the shot will land. He sees opponents late (reaction, IQ defensive lag) and his own
+team-mates now: seeing those late as well made two men trade back and forth every step. All weights are `od*` sliders. Not here: hands up and a jump for anyone but the `help` role.

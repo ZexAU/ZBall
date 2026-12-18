@@ -415,6 +415,17 @@ const DEFAULTS = {
   teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js); 5: 5v5 (only with fiveOn, src/five.js)
   fiveFree: 1,          // M90 (5v5 only): 1: which seat fills the off-ball and help roles is re-bound as play moves, so any of the ten can be passed to, handle and guard the ball; 0: only the first four play the ball. Read when a game starts (CTX.free)
   passShot: 1,       // M90 (fiveFree): in a pass choice, how much the receiver's shot being better than the handler's counts, in expected points (M95: 1, the unit the handler's own shot is scored in; it was 0.35, a guess)
+  // M97 (5v5 only): what a defender off the ball weighs (src/offdef.js), all for training. Scores are about points: a man's open shot, what a beaten guard gives up.
+  fiveDefFree: 1,       // 1: every 5v5 defender not on the ball chooses for himself (guard, help, switch, protect the rim, run back, box out); 0: as before. Inside fiveFree
+  odGuard: 1, odHelp: 1.8, odSwitch: 1, odRim: 3, odBack: 1.6, odBox: 2.4,   // the weight of each option
+  odPaint: 0.25,        // running back: how far toward the paint he bends from the rim side of his own man (0: straight to his man, 1: the paint)
+  odHelpIn: 7,          // m from the rim inside which a handler past his guard is helped on
+  odCrowd: 3,           // how much a team-mate already helping lowers helping (and protecting the rim): score / (1 + this x how many)
+  odNearer: 0.6,        // the same for each team-mate who is nearer to the spot
+  odSwitchCost: 3, odMismatch: 1,   // m two men must save before trading is worth it; how much size and speed given away counts against it
+  odSag: 1.8, odTight: 0.5, odBall: 0.06,   // guarding: m off his man at most; how much closer to a good shooter; the pull toward the ball, a share of the way
+  odBoxZone: 6, odRush: 5,          // m from the landing inside which a man is worth boxing out; m from his man at which a defender sprints back to him
+  odKeep: 0.15, odThink: 0.2,       // how much better another option must be before he changes; s between two looks
   fiveOn: 1,            // 1: 5v5 can be played (M33, first cut: Tools > Watch 5v5, sim --team-size 5); 0: no 5v5 anywhere, as before
   fiveZoom: 26,         // m of court shown top to bottom in the iso camera during a 5v5 game (the full court; isoZoom otherwise)
   defOn: true,          // one defender guards the ball handler

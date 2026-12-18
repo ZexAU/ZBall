@@ -235,6 +235,7 @@ function stepHelp(dt) {
   }
   const go = fiveFreeOn() ? fiveChase(p) : null;   // M91: a loose ball that is his to go for (src/five.js)
   if (go) { h.rimFirst = h.runBack = h.helping = false; ownBodyStep(p, go, dt, true, true, 8); helpMove(p, dt); return; }
+  if (offDefOn()) { offDefStep(p, dt); return; }   // M97: in 5v5 he chooses as the others do (src/offdef.js)
   if (ownSpeedOn()) {   // M43: own speed, stance or upright, and the run-back option (helpSpot is the guard option)
     const rb = runBackScore(p.team, h.x, h.z), rim = rimFirstScore(p, h.x, h.z), protect = rim > 1 && rim >= rb;   // M47: guard my man (1), run back, protect the rim
     const back = !protect && rb > 1;

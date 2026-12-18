@@ -58,6 +58,8 @@ function fivePlaceholderStep(dt) {
     h.px = h.x; h.pz = h.z; h.pyaw = h.yaw;
     if (h.jy > 0) hopStep(h, false, 0, dt, p.name);   // M90: he was in the air when he lost his role: he comes down
     const go = free ? fiveChase(p) : null; let g;   // M91: a loose ball that is his to go for
+    if (!go && p.team !== atk && offDefOn()) { offDefStep(p, dt); continue; }   // M97: he chooses for himself (src/offdef.js)
+    if (p.od) p.od = null;
     if (go) g = go;
     else if (p.team === atk) g = fiveSpot(H, free ? fiveSpotFor(p) : p.seat);
     else {
@@ -88,6 +90,7 @@ function fivePlaceholderStep(dt) {
    of possession the team-mate nearest the ball. His guard helps (the matchup table). Everyone else plays 'spot' above. A man in the air is
    never re-bound by a pass choice (fiveCanBind); a change that has to happen (a catch, a steal) keeps his height and speed (roleEnter). */
 function fiveStart() {
+  offDefReset();   // M97: the pairs as they line up
   CTX.free = P.fiveFree > 0; CTX.want = null; FIVE.chase = { t: -9, home: null, away: null }; FIVE.read = { n: 0, none: 0, offered: 0, why: {} };
   for (const p of FIVE.seats) { if (CTX.free && !p.ownBot) p.ownBot = new Bot({ name: p.name + ' bot', ...(p.team === 'away' ? { iq: 'opp' } : {}) }); p.bot = CTX.free ? p.ownBot : null; }   // as Teammate bot and Away bot 2
   if (CTX.att !== H1 || CTX.off !== H2) { CTX.want = H2; bindFor(H1); }

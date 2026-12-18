@@ -78,7 +78,7 @@ A1.f = { mate: newMate(), mesh: offMeshes(A1.colour, A1.head) };
 const players = [H1, A1, H2, A2];
 for (const p of players) p.h = { x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, yaw: 0, pyaw: 0, jy: 0, jvy: 0, jb: 0 };   // their state while helping (src/help.js)
 // The opponent each player guards, and their teammate.
-const guardOf = p => p.guard || (p === H1 ? A1 : p === A1 ? H1 : p === H2 ? A2 : H2);   // p.guard: the matchup table's entry for a 5v5 seat (src/five.js)
+const guardOf = p => (p.odGuard && offDefOn() ? p.odGuard : p.guard) || (p === H1 ? A1 : p === A1 ? H1 : p === H2 ? A2 : H2);   // p.guard: the matchup table's entry for a 5v5 seat (src/five.js)
 const mateOf = p => fiveFreeOn() ? fiveMate(p) : p === H1 ? H2 : p === H2 ? H1 : p === A1 ? A2 : A1;
 const fiveFreeOn = () => five() && !!CTX.free;   // M90 (P.fiveFree, read at the start of a game): any of the ten can fill any role (src/five.js fiveMate)
 const five = () => !!P.fiveOn && P.teamSize === 5;   // 5v5 (src/five.js): today's 2v2 for four of them, placeholders for six
