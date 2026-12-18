@@ -473,11 +473,14 @@ CJ's game: -
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: none (an older build, positions and logs)        Size: 30 minutes        For: a FRESH Duet chat, given only the brief below by CJ (never this file)
 Why: CJ, 18 Dec 13:40: "no one ever stops and checks why that pass ever matters"; 13:42: "good idea using duet as the checker, it runs off-usage and doesn't need to do the raw output work".
 Spec: the checker gets CJ's words and the game of that day, no Pass lines, no Results, no docs. It lists what looks wrong; it decides nothing and proposes no design.
-The brief (pasted by CJ): in the Mediator's chat answer of 18 Dec 13:50; the build is 3b5e0e0 with `keepAfterMake=1,holdCount=held`.
+How (changed 18 Dec 13:55, CJ: installing the dependencies "would 5x the time"): the checker installs and runs nothing. The Mediator records the games and puts them, with a README that only
+explains the columns, on a branch of their own (`checker-1`, 3.7 MB, no docs, no code); the fresh chat clones that branch alone. Recorded from 3b5e0e0 with
+`keepAfterMake=1,holdCount=held`: 2v2 seeds 1 to 3, 5v5 seeds 1 and 2, first 5 minutes, 60 rows a second, every player's drawn position, the ball, score, clock, holder. The miss is in the data:
+in 2v2 seed 1, 37 moves of over 0.5 m in one row at restarts after a make, every one checked against the game's log.
 Answer key (the checker must not see it): M37 in the archive and its row in docs/review-lessons.md.
 Pass lines: 1. It names, unprompted, the body that is moved metres in one step at the restart, or that everyone stands idle through the pause. 2. Its list has at most 10 items, each with a seed
 and a time that the Mediator can replay; how many are false alarms is counted, not limited. If line 1 fails, the idea is dropped (CJ was told so); if it passes, the checker looks at M90 next.
-Limit: Duet has no browser, so it checks positions, speeds and logs, not how the drawing looks.
+Limit: it sees positions and speeds, not how the drawing looks.
 Results (checker): -
 Verdict (Mediator): -
 
