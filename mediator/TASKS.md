@@ -104,6 +104,7 @@ unless its task says so; it writes its task's Results and the files its task nam
 
 ## Rules for both
 
+- **One task at a time, until the chats start themselves** (CJ, 19 Dec 01:58: "we should stop suggesting what task comes next, at least when we're trying to get bit by bit done ... i'd like to check them first while we're still not doing the scheduled task system"). A chat builds the one task, or the one stage, CJ gave it, pushes, says it is ready and stops. Nobody, the Mediator included, names or hands out the next one: CJ plays it first and says when to go on. A "For" line says whose area a task is in, never that its turn has come.
 - Re-read `docs/STATE.md` "Now" (and this file) before telling CJ the state or the next step; never answer from chat memory.
 - Talk to CJ in plain words: non-technical questions, the options laid out with a recommendation, written as if he has been
   away for days.
@@ -344,9 +345,9 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **Where each chat is (19 Dec, 00:34):**
 | Chat | On | State |
 |---|---|---|
-| Main | **M115** (the hoop base) now, then M111 after its review | M107 and M99 Done |
-| Second | **M110**, the camera, now, pushed in two stages; then M112, M113, M114, M116 | M109 Done |
-| Third (new, CJ 01:18) | **M66** (bots' full jump), then M105 (free defenders) after its review | Both are how bots play: one chat, one area |
+| Main | **M115** (the hoop base), in progress since 01:22 | M107 and M99 Done |
+| Second | **M110**: stage 1 on main since 01:35; held there for CJ to try | M109 Done |
+| Third (new, CJ 01:18) | **M66** (bots' full jump), in progress since 01:25 | - |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
 Areas, so nobody builds on another's files: main, the hoop and the shot model (src/hoop.js, shotmodel.js, shooting.js); second, what is drawn and heard (fx.js, scene.js, camera.js); third, what bots choose and dunk (finishing.js, offdef.js, bot.js). Baseline: pull first, record again from the merged main. **CJ, 19 Dec 01:21: "i'd still like to test a few things before the run starts, so we proceed as normal without assuming overnight is starting now": chats push as usual; he plays M66, M115 and the camera before the run; the run takes main as it is then, so it is cleared again first (below).** Still to give out: M102 (needs CJ's yes), M68, 5v5 step 5 (screens, unwritten), M108 with the night's data. Chats stop after each task for review (CJ, 18 Dec 12:33).
 
@@ -380,7 +381,7 @@ kick: count plays like it before and after any change of weights) and the full-c
 ## Open tasks
 
 ## M112: The rim clanks only on a miss, off the outside of the rim
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, after M110
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". 18 Dec 03:04: the brick noise is the "ball bouncing off the rim after a bad miss". M76 (archive) let a made long shot that brushes the rim clank; the Mediator passed it, wrongly.
@@ -399,7 +400,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M113: Every pop-up says what happened and what it was worth
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, after M112
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
@@ -418,7 +419,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M114: Half court: the far half is marked as not in play
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, after M113
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "in half court modes utilising a full drawn court, add a very mild greyed out diagonal stripe pattern to show the other half is barred".
@@ -457,7 +458,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M116: No percentage on a dunk until it is a real one
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: the second chat, after M114
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: the second chat
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "run a sanity check on the printed make percent vs the actual rate they go in". The check: dunks show 2% to 94% and go in 75 to 77% whatever is shown, because the physics decides a dunk since M50 (`dunkPhysics`). 01:18, asked whether to hide it: "sure, dont think this one matters much in of itself".
@@ -496,7 +497,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off; (2) the rest
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
 Born from: CJ's words
 Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
@@ -526,7 +527,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M105: Every defender off the ball goes where he wants, any point on the floor
-Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: the third chat, after M66 is reviewed
+Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: the third chat
 Roadmap: line 1, independent learning
 Born from: CJ's words
 Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". 19 Dec 01:18, asked whether defenders should be free like the attackers or get two named moves: "free".
