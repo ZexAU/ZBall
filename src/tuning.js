@@ -405,6 +405,8 @@ const DEFAULTS = {
   foulOut: 6,           // personal fouls that foul a player out (a substitute comes on; 0 = never)
   mateOn: true,         // the teammate is on the floor (off: 1v1)
   teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js); 5: 5v5 (only with fiveOn, src/five.js)
+  fiveFree: 1,          // M90 (5v5 only): 1: which seat fills the off-ball and help roles is re-bound as play moves, so any of the ten can be passed to, handle and guard the ball; 0: only the first four play the ball. Read when a game starts (CTX.free)
+  passShot: 0.35,       // M90 (fiveFree): in a pass choice, how much the receiver's own shot counts (its expected points from where he stands, less 1)
   fiveOn: 1,            // 1: 5v5 can be played (M33, first cut: Tools > Watch 5v5, sim --team-size 5); 0: no 5v5 anywhere, as before
   fiveZoom: 26,         // m of court shown top to bottom in the iso camera during a 5v5 game (the full court; isoZoom otherwise)
   defOn: true,          // one defender guards the ball handler

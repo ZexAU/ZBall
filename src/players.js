@@ -79,7 +79,8 @@ const players = [H1, A1, H2, A2];
 for (const p of players) p.h = { x: 0, z: 0, px: 0, pz: 0, vx: 0, vz: 0, yaw: 0, pyaw: 0, jy: 0, jvy: 0, jb: 0 };   // their state while helping (src/help.js)
 // The opponent each player guards, and their teammate.
 const guardOf = p => p.guard || (p === H1 ? A1 : p === A1 ? H1 : p === H2 ? A2 : H2);   // p.guard: the matchup table's entry for a 5v5 seat (src/five.js)
-const mateOf = p => p === H1 ? H2 : p === H2 ? H1 : p === A1 ? A2 : A1;
+const mateOf = p => fiveFreeOn() ? fiveMate(p) : p === H1 ? H2 : p === H2 ? H1 : p === A1 ? A2 : A1;
+const fiveFreeOn = () => five() && !!CTX.free;   // M90 (P.fiveFree, read at the start of a game): any of the ten can fill any role (src/five.js fiveMate)
 const five = () => !!P.fiveOn && P.teamSize === 5;   // 5v5 (src/five.js): today's 2v2 for four of them, placeholders for six
 const twoOn = () => (P.teamSize === 2 || five()) && P.mateOn;
 const teamLead = team => team === 'home' ? H1 : A1;
@@ -135,11 +136,14 @@ function roleEnter(p, role) {
   if (p.role === role) return;
   const was = p.role; p.role = role;
   const t = p.body.translation(), M = was ? roleMotion(p) : null;
+  // M90: 5v5 with any seat in any role: a man in the air keeps his height and his vertical speed through the change (he never drops to the floor in one step)
+  const up = M && !M.grounded && fiveFreeOn() ? Math.max(0, t.y - (was === 'att' ? p.feet : FEET)) : 0, vUp = up > 0 ? M.vy || 0 : 0;
   if (role === 'att') {
     const P0 = p.o.pl, D = p.d.def;
     if (was === 'dfn') Object.assign(P0, { vx: D.vx, vy: D.vy, vz: D.vz, yaw: D.yaw, grounded: D.grounded, jumpBuf: 0, coyote: 0 });
     else if (M) Object.assign(P0, { vx: M.vx, vy: 0, vz: M.vz, yaw: M.yaw, grounded: true, jumpBuf: 0, coyote: 0 });
     p.o.prev.p.set(t.x, t.y, t.z); p.o.cur.p.set(t.x, t.y, t.z); p.o.prev.yaw = p.o.cur.yaw = P0.yaw;
+    if (up > 0 && was !== 'dfn') Object.assign(P0, { vy: vUp, grounded: false });
   } else {
     bodyResize(p, PH);                     // off the ball and on defence the body is the reference capsule (reach comes from the build)
     ownColFit(p);                          // M13 (ownCapsule): the same origin, a collider of the player's own size inside it
@@ -148,14 +152,17 @@ function roleEnter(p, role) {
       const P0 = p.o.pl, D = p.d.def;
       if (was === 'att') Object.assign(D, { vx: P0.vx, vy: P0.vy, vz: P0.vz, yaw: P0.yaw, pyaw: P0.yaw, grounded: P0.grounded, jumpAt: -1, riseG: 0 });
       else if (M) Object.assign(D, { vx: M.vx, vy: 0, vz: M.vz, yaw: M.yaw, pyaw: M.yaw, grounded: true, jumpAt: -1, riseG: 0 });
+      if (up > 0 && was !== 'att') Object.assign(D, { vy: vUp, grounded: false });
       Object.assign(D, { px: u.x, py: u.y, pz: u.z });
     } else if (role === 'off') {
       const v = M || { vx: 0, vz: 0, yaw: p.f.mate.yaw };
       Object.assign(p.f.mate, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw, jy: 0, jvy: 0, jb: 0, wx: u.x, wz: u.z, wait: 0.4,
         receiving: false, plan: null, callT: -1, cooldown: 0.4, holdIntent: null, calledT: -1, spot: null, pickT: -1 });
+      if (up > 0) { p.f.mate.jy = up; p.f.mate.jvy = vUp; }
     } else {
       const v = M || { vx: 0, vz: 0, yaw: p.h.yaw };
       Object.assign(p.h, { x: u.x, z: u.z, px: u.x, pz: u.z, vx: v.vx, vz: v.vz, yaw: v.yaw, pyaw: v.yaw, jy: 0, jvy: 0, jb: 0 });
+      if (up > 0) { p.h.jy = up; p.h.jvy = vUp; }
     }
   }
   playerShow(p);
@@ -190,6 +197,7 @@ function bindFor(att) {
   if (CTX.att !== att || CTX.dfn !== dfn) ctxBind(att, dfn);
   offBind(off);
   roleEnter(help, 'help'); CTX.help = help;
+  if (five()) { CTX.want = null; for (const p of players) if (p !== att && p !== dfn && p !== off && p !== help) roleEnter(p, 'spot'); }   // M90: whoever lost a role plays a 5v5 spot (nothing to do with fiveFree off)
   for (const p of players) playerShow(p);
 }
 // Leaving 2v2: the teammate goes back to being the off-ball teammate and red's second player leaves the floor.

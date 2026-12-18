@@ -6,6 +6,9 @@
 //   node tools/five-check.js watch    the browser's own frame loop: Tools > Watch 5v5 (its menu row's action) with a 2-minute
 //                                     clock at 4x, until the final horn; ten players on the floor, no page errors, screenshots at
 //                                     tip-off, a half-court set and a shot (mediator/evidence/m33-*.png)
+//   node tools/five-check.js draw [--set k=v] [--secs 60]   (M90) a seeded Watch 5v5 in the page, every drawn frame: each of the ten is drawn exactly once, where his
+//                                     body is, in his own team's kit and his own head shade, no head cap showing, pelvis not under 20% of height below his standing
+//                                     hips (M52's line); counts, and a contact sheet of 8 moments in mediator/evidence/m90-sheet.jpg
 // CHROMIUM_PATH picks the browser, as for the other tools.
 'use strict';
 const path = require('path');
@@ -74,8 +77,42 @@ async function watch() {
   if (s.phase !== 'over' || bad.length || Math.min(...seen) !== 10) process.exitCode = 1;
 }
 
+async function draw() {
+  const i = process.argv.indexOf('--secs'), SECS = i > 0 ? +process.argv[i + 1] : 60, fs = require('fs');
+  const browser = await launch(), { page, errors } = await open(browser, ROOT, { freeze: true, noTitle: true, viewport: { width: 960, height: 600 } });
+  await page.evaluate(set => {
+    Object.assign(P, set); P.fiveOn = 1; __reseed(); fiveWatch(); __reseed();
+    const W = window.__five = { n: new Map(), pose: new Map(), T: 0, kit: new Map(), C: { frames: 0, figures: 0, notDrawn: 0, drawnTwice: 0, away: 0, awayMax: 0, kit: 0, caps: 0, low: 0, lowAt: [], lowBy: {}, air: 0, seats: {} } };
+    const sp = skelPose; skelPose = f => { const r = sp(f); r.__f = f; return r; };
+    const sd = skelDraw; skelDraw = (r, pose) => { W.n.set(r, (W.n.get(r) || 0) + 1); W.pose.set(r, pose); return sd(r, pose); };
+    const hex = m => m.material.color.getHexString(), col = c => new THREE.Color(c).getHexString();
+    for (const p of players) W.kit.set(p, [col(TEAM_BODY[p.team]), col(HEAD_SHADE[p.team][(p.seat || (/2$/.test(p.id) ? 2 : 1)) - 1])]);
+    const shown = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+    last = 0; acc = 0;
+    window.__fiveStep = secs => { const t1 = simTime + secs, C = W.C;
+      while (simTime < t1) { W.n.clear(); W.pose.clear(); W.T += 1000 / 60; frame(W.T); C.frames++;
+        for (const p of players.filter(playerOn)) { C.figures++; const s = C.seats[p.id] = C.seats[p.id] || {}; s[p.role] = (s[p.role] || 0) + 1;
+          const r = p.skel, n = W.n.get(r) || 0, pose = W.pose.get(r);
+          if (!n || !r.g.visible) { C.notDrawn++; continue; } if (n > 1) C.drawnTwice++;
+          const f = pose.__f, a = fivePos(p), d = Math.hypot(f.x - a.x, f.z - a.z); if (d > 0.25) C.away++; C.awayMax = Math.max(C.awayMax, d);
+          const [b, h] = W.kit.get(p); if (hex(r.bones[0]) !== b || hex(r.head) !== h || (r.sbOn && hex(r.sb.body.mesh) !== b) || skelRigOwner(r) !== p) C.kit++;
+          const k = (sbOn() ? sbSkel : skelBuild)(f.H, f.W), drop = (k.hipY - (pose.J.pelvis.y - f.feetY)) / f.H; if (f.air) C.air++; C.lowMax = Math.max(C.lowMax || 0, drop); if (drop > 0.2) { C.low++; if (C.lowAt.length < 12) C.lowAt.push(simTime.toFixed(2) + ' ' + p.id + ' ' + p.role + ' ' + (drop * 100).toFixed(1) + '%' + (f.air ? ' air' : '')); C.lowBy[p.role] = (C.lowBy[p.role] || 0) + 1; }
+          for (const g of [p.o.mesh && p.o.mesh.player, p.d.mesh && p.d.mesh.defGroup, p.f && p.f.mesh && p.f.mesh.mateGroup].filter(Boolean)) if (g.userData.headCap && shown(g.userData.headCap)) C.caps++; } } };
+    window.skelRigOwner = r => players.find(p => p.skel === r);
+  }, SETARG);
+  const shots = []; for (let k = 0; k < 8; k++) { await page.evaluate(s => window.__fiveStep(s), SECS / 8); shots.push((await page.screenshot({ type: 'jpeg', quality: 80, timeout: 120000 })).toString('base64')); }
+  const C = await page.evaluate(() => window.__five.C);
+  const sheet = await browser.newPage({ viewport: { width: 1920, height: 2400 } });
+  await sheet.setContent('<body style="margin:0;font-size:0">' + shots.map(b => '<img style="width:960px" src="data:image/jpeg;base64,' + b + '">').join('') + '</body>');
+  const ev = path.join(ROOT, 'mediator', 'evidence'); fs.mkdirSync(ev, { recursive: true }); await sheet.screenshot({ path: path.join(ev, 'm90-sheet' + (SETARG.fiveFree === 0 ? '-off' : '') + '.jpg'), type: 'jpeg', quality: 70 });
+  await browser.close();
+  const bad = errors.filter(e => !/Failed to load resource/.test(e)); console.log(JSON.stringify(C, null, 1)); console.log('Page errors: ' + (bad.length ? bad.slice(0, 5).join('\n') : 'none'));
+  if (bad.length || C.notDrawn || C.drawnTwice || C.away || C.kit || C.caps || C.low) process.exitCode = 1;
+}
+
 (async () => {
   const part = process.argv[2];
+  if (part === 'draw') return draw();
   if (part === 'same') await same();
   else if (part === 'watch') await watch();
   else { console.log('node tools/five-check.js same | watch'); process.exitCode = 2; }

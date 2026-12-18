@@ -140,7 +140,7 @@ function fatBarMesh(id) {
 function fatDraw() {
   const show = fatigueOn() && P.fatBar > 0;
   for (const p of players) {
-    const on = show && playerOn(p) && p.role && (p === CTX.att || p === CTX.dfn || p === CTX.off || p === CTX.help);
+    const on = show && playerOn(p) && p.role && (p === CTX.att || p === CTX.dfn || p === CTX.off || p === CTX.help || fiveFreeOn());
     const g = FAT_DRAW.g[p.id] || (on ? fatBarMesh(p.id) : null); if (!g) continue;
     g.visible = !!on; if (!on) continue;
     const at = p === CTX.att ? player.position : p === CTX.dfn ? defGroup.position : p === CTX.off ? mateGroup.position : p.d.mesh.defGroup.position;

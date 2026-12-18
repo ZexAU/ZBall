@@ -308,7 +308,7 @@ function drawHelp(a) {
   m.defRing.position.set(x, 0.006, z);
   if (p.skel.g.visible) {
     const hands = { L: null, R: null };
-    skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: 0.25, gait: p.skel.gait, hands, anim: animPose('help') }));
+    skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : 0.25, gait: p.skel.gait, hands, anim: fiveFreeOn() ? fiveAnimPose(p) : animPose('help') }));   // M90: his own pose, carried over from the role he just left (ANIM.help is set after the drawing: for one frame it was empty or the last helper's)
     skelGait(p.skel, x, z, H);
   }
 }

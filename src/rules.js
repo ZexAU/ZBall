@@ -108,6 +108,7 @@ function rulesStart() {
   rules.mode = RULE_MODES[P.rulesMode] ? P.rulesMode : 'off';
   rules.on = rules.mode !== 'off';
   if (roles.pl !== 'home') rolesSwap('home');
+  if (five()) fiveStart();   // M90: the first four on the ball, and whether the other six may have it this game (src/five.js)
   if (rules.on) { rolesInit(); slotCfgApply(); }
   if (typeof ownColAll === 'function') ownColAll();   // M13: players who start the game in a role they keep get their own collider too (nothing with ownCapsule off)
   rules.box = { home: blankBox(), away: blankBox() }; statsNewGame();
@@ -326,7 +327,7 @@ function rulesGive(team, why, spot, made) {
 // M37: the inbounder after a make, the team's player nearest the spot among those who can take the ball: the team's first player, and
 // in 2v2 (and the 2v2 four in 5v5's first cut) their teammate. 1v1 has one.
 function rulesInbounder(team, at) {
-  const can = twoOn() ? players.filter(p => p.team === team && playerOn(p) && !(p.seat > 2)) : [teamLead(team)];
+  const can = twoOn() ? players.filter(p => p.team === team && playerOn(p) && (!(p.seat > 2) || fiveFreeOn())) : [teamLead(team)];
   let best = can[0], bd = Infinity;
   for (const p of can) { const t = p.body.translation(), d = Math.hypot(t.x - at.x, t.z - at.z); if (d < bd) { bd = d; best = p; } }
   return best;

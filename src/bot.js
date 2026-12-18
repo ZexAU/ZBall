@@ -136,6 +136,11 @@ function botRoundBodies(p, gx, gz, R = 0.8) {
   const s0 = best.sd >= 0 ? -1 : 1, a0 = side(s0), a1 = side(-s0);
   return !(P.liveRestarts > 0) || best.o.r || crowd(a0) <= crowd(a1) ? a0 : a1;   // (with liveRestarts off: the near side, as M56; round a basket support always the near side: the far one is through it, M80)
 }
+// M90: expected points of q's own jump shot or finish from m, on the green, with the contest his guard's distance makes (none past 2.5 m).
+function fiveShotOf(q, m, H, gap) {
+  const k = q.kit.off, dist = Math.hypot(m.x - H.x, m.z - H.z), three = isThreeSpot(m, H);
+  return (three ? 3 : 2) * makeChance({ dist, three, ratings: { close: k.rateClose, mid: k.rateMid, three: k.rateThree }, contest: 0.6 * Math.max(0, 1 - gap / 2.5), meter: { result: 'green' } }, P).p;
+}
 function botGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function botErf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
 
@@ -457,7 +462,8 @@ class Bot {
       opts.push({ k: 'attack', s: base * w.attack - stuck + (this.tempo || 0) + (V.dDef < 1.2 ? K.attackClose : 0), f: { base, stuck, tempo: this.tempo || 0 } });
     }
     // pass (teammate on the floor): when the defender is tight and the teammate is open, give it up and cut
-    if (P.mateOn && ctl.state !== 'mate') {
+    if (fiveFreeOn()) opts.push(...this.passOptions(V, sv, clock));
+    else if (P.mateOn && ctl.state !== 'mate') {
       const lm = iq.laneMargin(), mx = mate.x - V.p.x, mz = mate.z - V.p.z, md = Math.hypot(mx, mz), tn2 = defBody.translation();
       // 2v2: open means away from the teammate's own guard (the help defender) too
       const hp = CTX.help && twoOn() ? CTX.help.h : null, mOpen = (!def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5 * lm) && (!hp || Math.hypot(hp.x - mate.x, hp.z - mate.z) > 1.6 * lm);
@@ -535,9 +541,44 @@ class Bot {
     if (P.liveRestarts > 0 && outD < 0.6 && held < 3.5) { const m = side ? botStick(0, Math.sign(p.z), 0.7) : botStick(Math.sign(p.x), 0, 0.7); return { ...BOT_NEUTRAL, ...m }; }
     if (this.ibFor !== ib.t) { this.ibFor = ib.t; this.ibWait = 0.8 + Math.random() * 1.2; }
     if (simTime - (ib.outT != null ? ib.outT : ib.holdT) < this.ibWait) return BOT_NEUTRAL;   // M81: the look starts once he is out
+    if (fiveFreeOn() && this.ibSaid !== ib.t) { const O = this.inboundTo(p); if (O.length) { this.sayChoice(CTX.att.id, 'ball', 'throwin:' + O[0].to.id, fivePos(O[0].to), O[0].s, O); fiveBindOff(O[0].to); } }
     if (this.ibSaid !== ib.t) { this.ibSaid = ib.t; log('BOT', this.name + ': passes the throw-in to the teammate after ' + held.toFixed(2) + ' s'); }
     const m = botStick(mate.x - p.x, mate.z - p.z, 0.25);
     return { ...BOT_NEUTRAL, ...m, pass: true };
+  }
+  // M90 (fiveFree): A PASS TO EACH OF THE FOUR TEAM-MATES, scored with the facts the 2v2 pass reads (is he open, does the ball get past the defenders,
+  // a call, how much more open he is than the handler) plus his own shot from where he stands (P.passShot).
+  passOptions(V, sv, clock) {
+    const K = this.k, iq = this.iq, lm = iq.laneMargin(), out = [], me = CTX.att, foes = players.filter(q => q.team !== me.team && playerOn(q)).map(q => ({ q, t: fivePos(q) }));
+    const tight = V.dDef < 1.2 ? K.passTight : 0, late = clock < 12 ? -K.passLate : 0;
+    for (const q of players) {
+      if (q === me || q.team !== me.team || !fiveCanBind(q)) continue;
+      const m = fivePos(q), md = Math.hypot(m.x - V.p.x, m.z - V.p.z); if (md <= 2 || md >= P.passRange || (rules.on && isOut(m.x, m.z, 0.3))) continue;   // a man out of bounds is no receiver
+      const g = guardOf(q); let gap = 9, clear = true;
+      for (const { q: f, t } of foes) {
+        const d = Math.hypot(t.x - m.x, t.z - m.z);
+        if (f === g) gap = d;
+        else if (d < 2.5 * lm && f === CTX.dfn || offSegDist(t.x, t.z, V.p.x, V.p.z, m.x, m.z) < (f === CTX.dfn ? 1.2 : 0.9) * lm) { clear = false; break; }
+      }
+      if (!clear || gap <= 1.6 * lm) continue;
+      const called = q.f.mate.calledT > simTime - 1.5 ? 0.5 : 0, share = 0.45 + 0.5 * Math.max(0, Math.min(1, (gap - V.dDef) / 2));
+      const shot = P.passShot * (fiveShotOf(q, m, V.H, gap) - 1);
+      out.push({ k: 'pass', to: q, s: (K.passBase + tight + late + called + share + shot) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late, called, share, shot } });
+    }
+    return out;
+  }
+  // The line the overnight table reads (tools/stall-hunt-sum.js): CHOICE <id> <off|def|ball> <action> <x>,<z> <score> top|drawn of <action>=<score>,...
+  sayChoice(id, side, act, at, score, opts) { log('CHOICE', id + ' ' + side + ' ' + act + ' ' + at.x.toFixed(1) + ',' + at.z.toFixed(1) + ' ' + score.toFixed(2) + ' top of ' + opts.map(o => o.k + (o.to ? ':' + o.to.id : '') + '=' + o.s.toFixed(2)).join(',')); }
+  // M90: whom a throw-in goes to: the team-mate with the most room, the clearest line and not too far (M89 replaces the read)
+  inboundTo(p) {
+    const foes = players.filter(q => q.team !== CTX.att.team && playerOn(q)).map(fivePos), out = [];
+    for (const q of players) {
+      if (q === CTX.att || q.team !== CTX.att.team || !fiveCanBind(q)) continue;
+      const m = fivePos(q), md = Math.hypot(m.x - p.x, m.z - p.z); if (md < 1.5 || isOut(m.x, m.z, 0.3)) continue;
+      let room = 3, line = 1.5; for (const t of foes) { room = Math.min(room, Math.hypot(t.x - m.x, t.z - m.z)); line = Math.min(line, offSegDist(t.x, t.z, p.x, p.z, m.x, m.z)); }
+      out.push({ k: 'pass', to: q, s: room / 3 + line - 0.08 * md });
+    }
+    return out.sort((a, b) => b.s - a.s);
   }
   // EXECUTE the choice as pad input.
   act(V) {
@@ -546,6 +587,11 @@ class Bot {
     if (k === 'shoot') return this.startShot(V, false);
     if (k === 'hold') { const t = defBody.translation(), m = botStick(V.p.x - t.x, V.p.z - t.z); return { ...BOT_NEUTRAL, x: m.x * 0.5, y: m.y * 0.5, protect: true }; }
     if (k === 'pass') {
+      if (this.choice.to) {
+        const q = this.choice.to;
+        if (!fiveCanBind(q)) { this.choice = null; this.thinkT = 0; return { ...BOT_NEUTRAL, protect }; }   // someone left the floor since he chose: think again
+        this.sayChoice(CTX.att.id, 'ball', 'pass:' + q.id, fivePos(q), this.choice.s, this.opts); fiveBindOff(q);
+      }
       this.choice = null; this.giveGo = simTime; this.callT = simTime + 0.5;
       const m = botStick(mate.x - V.p.x, mate.z - V.p.z);
       log('BOT', this.name + ': passes to the teammate and cuts');

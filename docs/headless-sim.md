@@ -244,6 +244,13 @@ action set (CJ, 17 Dec 11:52): an attacker holds a spot (the two corners and the
 defender stays between their man and the basket. They are real bodies: everyone else's character controller runs into them. They
 never touch the ball, reach, foul or box out yet (those are the next tasks), so in this cut only the four 2v2 players score.
 
+**M90 (18 Dec, `fiveFree`, on by default, read when a game starts): any of the ten plays the ball.** The four live roles stay (on the ball, guarding it, off
+the ball, helping); which seat fills "off the ball" changes: the man a pass is for is bound as the pass starts (`Bot.passOptions` scores all four team-mates,
+`fiveBindOff`), then the passer, and after a change of possession the team-mate nearest the ball (`fiveMate`, src/five.js); his guard helps. Everyone else plays 'spot'
+(a spot or his man) whatever his seat. Nobody in the air is re-bound by a pass choice; a catch or steal keeps a man's height and speed. Each pass and throw-in
+logs `CHOICE <id> ball pass:<id>|throwin:<id> <x>,<z> <score> top of <action>=<score>,...`. Still missing: men at a spot do not touch a loose ball (M91) or choose where
+to go. `node tools/five-check.js draw` counts the drawn figures; `stall-find.js` prints a table per seat. The two paragraphs above describe `fiveFree` 0.
+
 - **Headless:** `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1` plays it with every seat a bot, through the game's
   own Watch bots loop (`window.__demo.play`: the frame loop's control and physics), and prints the box score per player.
 - **Browser:** Tools > Watch 5v5 (only with `fiveOn`): the same game in the frame loop, ten stick players, the iso camera on the ball

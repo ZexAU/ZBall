@@ -100,9 +100,17 @@ const GAME = size => `(() => {
   const fatStep = () => { const c = STATS.cur; if (!c || c === fatCur) return; fatCur = c;
     if (c.ft || typeof fatigueOn !== 'function' || !fatigueOn()) return; const p = players.find(q => q.id === c.player);
     if (p && p.fat) fatShots.push({ t: +simTime.toFixed(2), id: p.id, kind: c.kind, bar: +p.fat.s.toFixed(3), max: +p.fat.c.toFixed(3) }); };
+  // M90: per seat, each step: passes caught (a pass let go by a team-mate, next held by him), times on the ball (spells holding or dribbling it), times
+  // guarding it (spells as the on-ball defender while it is held or dribbled)
+  const seatN = {}, sn = id => seatN[id] = seatN[id] || { caught: 0, onBall: 0, guards: 0 }; let sOn = null, sGuard = null, sPass = null;
+  const seatStep = () => { const held = ctl.state === 'held' || ctl.state === 'dribble', on = held ? CTX.att : null, gd = held && def.on ? CTX.dfn : null;
+    if (ctl.state === 'free') { if (sOn) sPass = PASS_SOURCES.includes(loose.src) ? sOn : null; }
+    if (on && on !== sOn) { sn(on.id).onBall++; if (sPass && sPass !== on && sPass.team === on.team) sn(on.id).caught++; sPass = null; }
+    if (gd && gd !== sGuard) sn(gd.id).guards++;
+    sOn = on; sGuard = gd; };
   const FROZEN = ${FROZEN_S}; let frozen = null;   // M78: sim seconds in one stall before the game is called frozen
   while (rules.phase !== 'over' && simTime < CAP) {
-    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); }
+    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
     if (!stuck || e !== lastEv) {
       if (cur && cur.len > MIN) stalls.push(cur);
@@ -226,7 +234,7 @@ const GAME = size => `(() => {
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, frozen, frozenAfter: FROZEN,
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, frozen, frozenAfter: FROZEN,
     choiceLines: logs.filter(l => l.indexOf('CHOICE') >= 0), choicePoss: (STATS.poss || []).map(p => ({ t: p.t, team: p.team, home: p.home, away: p.away })), choiceEnd: { home: rules.box.home.pts, away: rules.box.away.pts },
     elLines: rl.filter(l => /After the made|Throw-in|Ball to|Steal by|Final:/.test(l)) });   // M93: read below (choiceAgg, endLineLost), not kept
 })()`;
@@ -272,5 +280,10 @@ const GAME = size => `(() => {
   for (const size of SIZES) { const G = out.games.filter(x => x.size === size && !x.error && x.endLineLost), t = k => G.reduce((a, x) => a + (x.endLineLost[k] || 0), 0); if (!G.length) continue;
     console.log(`\n${size}v${size} throw-ins after a make: ${t('makes')} makes, lost ${t('lost')} (${t('makes') ? (100 * t('lost') / t('makes')).toFixed(1) : '-'}%): intercepted ${t('inter')}, out or a violation before a touch inside ${t('out')}, caught then out or a violation within 1.5 s ${t('caughtLost')}; kept after going out ${t('keptOut')}; kept ${t('kept')}; not passed ${t('notPassed')}`);
     const A = SUM.choiceMerge(G.map(x => x.choiceAgg)); console.log(A.lines ? SUM.choicePrint(A).join('\n') : `CHOICE lines: none in ${G.length} games`); }
+  // M90: per seat over the games of each size
+  for (const size of SIZES) { const G = out.games.filter(x => x.size === size && !x.error), ids = [...new Set(G.flatMap(x => x.audit.usage.map(u => u.id)))];
+    const sum = (id, k) => G.reduce((a, x) => a + ((x.seatN[id] || {})[k] || 0), 0);
+    console.log('\n| ' + size + 'v' + size + ' seat | Passes caught | Field goal attempts | Times on the ball | Times guarding it |\n|---|---|---|---|---|\n' +
+      ids.sort().map(id => '| ' + id + ' | ' + sum(id, 'caught') + ' | ' + G.reduce((a, x) => a + x.audit.usage.filter(u => u.id === id).reduce((b, u) => b + u.fga, 0), 0) + ' | ' + sum(id, 'onBall') + ' | ' + sum(id, 'guards') + ' |').join('\n')); }
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 })().catch(e => { console.error(e); process.exit(1); });

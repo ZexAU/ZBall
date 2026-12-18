@@ -974,7 +974,7 @@ function updateAnim(dt) {
     animDrawPreview(who, d);
   }
   // M52: 5v5's six extra seats on the same layer as the help seat (their stance light, not skelPose's legacy crouch of crouch x height)
-  if (typeof five === 'function' && five() && FIVE.made) for (const p of FIVE.seats) { ANIM.help = p.anim; animStep('help', animDrive('help', 0, p), dt); p.anim.stepped = true; }
+  if (typeof five === 'function' && five() && FIVE.made) for (const p of players) { if (p.role !== 'spot') continue; ANIM.help = p.anim; animStep('help', animDrive('help', 0, p), dt); p.anim.stepped = true; }
   if (typeof twoOn === 'function' && twoOn() && CTX.help) { ANIM.help = CTX.help.anim; animStep('help', animDrive('help'), dt); }
 }
 

@@ -51,13 +51,16 @@ function fivePlaceholderStep(dt) {
   if (!five() || !FIVE.made) return;
   const b = ballBody.translation(), atk = rules.on ? roles.pl : 'home', H = attacks(atk);
   const top = P.defSpeed * HELP.speed, k = 1 - Math.exp(-HELP.accel / Math.max(1, top) * dt);
-  for (const p of FIVE.seats) {
+  const free = fiveFreeOn();
+  for (const p of players) {
+    if (p.role !== 'spot') continue;   // M90: by role, not by seat: a seat playing the ball is moved by its role's own code
     const h = p.h;
     h.px = h.x; h.pz = h.z; h.pyaw = h.yaw;
+    if (h.jy > 0) hopStep(h, false, 0, dt, p.name);   // M90: he was in the air when he lost his role: he comes down
     let g;
-    if (p.team === atk) g = fiveSpot(H, p.seat);
+    if (p.team === atk) g = fiveSpot(H, free ? fiveSpotFor(p) : p.seat);
     else {
-      const m = p.guard.h, dx = H.x - m.x, dz = H.z - m.z, d = Math.hypot(dx, dz) || 1, off = Math.min(1.2, d * 0.4);
+      const m = free ? fivePos(guardOf(p)) : p.guard.h, dx = H.x - m.x, dz = H.z - m.z, d = Math.hypot(dx, dz) || 1, off = Math.min(1.2, d * 0.4);
       g = { x: m.x + dx / d * off, z: m.z + dz / d * off };
     }
     if (ownSpeedOn()) {   // M43: own speed; an attacker runs to their spot upright, a defender guards in their stance or runs back
@@ -77,11 +80,45 @@ function fivePlaceholderStep(dt) {
   }
 }
 
+/* ---------------- M90 (P.fiveFree): ANY OF THE TEN PLAYS THE BALL ----------------
+   The game has four live roles (on the ball, guarding it, off the ball, helping). Which seat fills "off the ball" is chosen as play
+   moves: the man a pass is for (CTX.want, bound as the pass starts: Bot.act, Bot.throwIn), then the passer once it is caught, and after a change
+   of possession the team-mate nearest the ball. His guard helps (the matchup table). Everyone else plays 'spot' above. A man in the air is
+   never re-bound by a pass choice (fiveCanBind); a change that has to happen (a catch, a steal) keeps his height and speed (roleEnter). */
+function fiveStart() {
+  CTX.free = P.fiveFree > 0; CTX.want = null;
+  for (const p of FIVE.seats) { if (CTX.free && !p.ownBot) p.ownBot = new Bot({ name: p.name + ' bot', ...(p.team === 'away' ? { iq: 'opp' } : {}) }); p.bot = CTX.free ? p.ownBot : null; }   // as Teammate bot and Away bot 2
+  if (CTX.att !== H1 || CTX.off !== H2) { CTX.want = H2; bindFor(H1); }
+}
+// Where a seat is now, whatever it plays.
+const fivePos = p => p === CTX.att ? playerBody.translation() : p === CTX.dfn ? defBody.translation() : p === CTX.off ? mate : p.h;
+function fiveMate(p) {
+  const ok = q => q && q !== p && q.team === p.team;
+  if (ok(CTX.want)) return CTX.want;
+  if (ok(CTX.att)) return CTX.att;
+  if (ok(CTX.off)) return CTX.off;
+  const a = fivePos(p); let best = null, bd = Infinity;
+  for (const q of players) { if (!ok(q)) continue; const t = fivePos(q), d = Math.hypot(t.x - a.x, t.z - a.z); if (d < bd) { bd = d; best = q; } }
+  return best;
+}
+const fiveCanBind = q => q === CTX.off || (!(mate.jy > 0) && !(CTX.help && CTX.help.h.jy > 0) && !(q.h.jy > 0) && !(guardOf(q).h.jy > 0));
+function fiveBindOff(q) { if (q === CTX.off) return; CTX.want = q; bindFor(CTX.att); mate.cooldown = 0; }   // his hands are ready: the pass is for him
+// The spot an attacker without the ball goes to (until he chooses for himself): seats 3 to 5 their own, seats 1 and 2 one left empty by a seat that has the ball.
+function fiveSpotFor(p) {
+  if (p.seat > 2) return p.seat;
+  const T = players.filter(q => q.team === p.team), left = [3, 4, 5].filter(n => T.find(q => q.seat === n).role !== 'spot'), me = T.filter(q => !(q.seat > 2) && q.role === 'spot').indexOf(p);
+  return left[me] || 5;
+}
+
+// M90: his own pose, carried over from the role he just left; null only before his first frame (then he is drawn standing, not in skelPose's legacy crouch).
+const fiveAnimPose = p => AP.animOn && p.anim && p.anim.lastYaw !== null ? p.anim.pose : null;
+
 // Each drawn frame: the six extra seats in their defending meshes and rig, blended between the last two steps (as drawHelp).
 function fiveDraw(a) {
   if (!FIVE.made) return;
   const on = five();
-  for (const p of FIVE.seats) {
+  for (const p of players) {
+    if (p.role !== 'spot') continue;
     const m = p.d.mesh;
     m.defGroup.visible = m.defRing.visible = on; m.defHand.visible = false; m.defArm.visible = false; m.defReachRing.visible = false;
     p.skel.g.visible = on && VIEW.body !== 'capsule';
@@ -93,7 +130,7 @@ function fiveDraw(a) {
     m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = Ht / 2; m.defNose.position.set(0, Ht * 0.737, PR); headCapFit(m.defGroup, Ht / 2, sc);
     m.defRing.position.set(x, 0.006, z);
     if (p.skel.g.visible) {
-      skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H: Ht, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: h.crouch || 0, gait: p.skel.gait, hands: { L: null, R: null }, anim: AP.animOn && p.anim && p.anim.stepped ? p.anim.pose : null }));   // M52: the locomotion layer's pose (src/anim.js updateAnim), as the help seat, once it has one; anim: null drew crouch x height, a deep squat
+      skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H: Ht, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : h.crouch || 0, gait: p.skel.gait, hands: { L: null, R: null }, anim: fiveFreeOn() ? fiveAnimPose(p) : AP.animOn && p.anim && p.anim.stepped ? p.anim.pose : null }));   // M52: the locomotion layer's pose (src/anim.js updateAnim), as the help seat, once it has one; anim: null drew crouch x height, a deep squat
       skelGait(p.skel, x, z, Ht);
     }
   }
