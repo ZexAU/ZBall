@@ -496,7 +496,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off; (2) the rest
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off; (2) the rest
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
 Born from: CJ's words
 Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
