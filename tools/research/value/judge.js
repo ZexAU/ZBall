@@ -3,6 +3,8 @@
 const { rng } = require('./learn');
 // LEAK ALARM: nobody can know a rebound before it bounces. A value that explains more than this share of the points on unseen games has seen the answer.
 const ALARM = 0.30;
+// Games drawn again from a handful of games give a spread that is far too narrow (found on 3 judging games, 19 Dec: "more than chance" that 18 games took back).
+const FEW = 20;
 
 // SPLIT BY SEED (a game, and the same seed played again on another night, is wholly on one side), 7 parts dealt out within each explore level:
 // 5 to learn, 1 to choose, 1 to judge (71, 14, 14%). turn 0 is the one that counts; turns 1 to 6 judge the other parts.
@@ -34,4 +36,4 @@ function bins(pred, y, rows, gameOf, { n = 10, draws = 200, seed = 11 } = {}) {
     out.push({ n: Q.length, games: G.length, pred: p / Q.length, real: a / Q.length, lo: M[Math.floor(0.025 * draws)], hi: M[Math.ceil(0.975 * draws) - 1] }); }
   return out;
 }
-module.exports = { ALARM, split, perGame, total, compare, bins };
+module.exports = { ALARM, FEW, split, perGame, total, compare, bins };
