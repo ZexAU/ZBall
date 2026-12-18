@@ -307,12 +307,12 @@ path), M81 Not done (archive).
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
 - **Main chat:** M101, M99, M102, then 5v5 step 5 (screens), to be written.
-- **Second chat:** M103, M104, M105 (all before tonight's run if they can be), then M76, M69, M68, M66.
+- **Second chat:** M104, M105 (all before tonight's run if they can be), then M76, M69, M68, M66.
 - **Duet:** M106 (before tonight's run; its usual chat). Also a blind check of 5v5 with M97 and M98 in (branch `checker-3`, seeds 21 to 24, main dd76893), in a fresh chat; CJ has the brief.
 **The direction for training (agreed with CJ, 18 Dec 22:01; DECISIONS):** the bots' hand-written scores are our opinions and the real limit on what they can find. Step 1, tonight: keep positions and outcomes (M106). Step 2, 19 Dec, measure only: from them, learn what a situation is worth (points to come for the team on the ball) and test it on games it has not seen
 against what our own scores predict; nothing in the game changes; if it is no better, stop and say so. Step 3, only if it is: use it in place of the hand-written worth in one place, where men go without the ball (M98), behind a switch, and look for things nobody wrote. Body limits, the rules and IQ stay. If one strategy eats all the others, that is a hole in the game to
 mend (CJ), not a reason to script against it.
-**Tonight's run (18 Dec):** starts about 01:30 to 02:30 (CJ, 21:44: "a good 4-5 hours away"), with M103 and M106 in at the least: `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, a quarter of the games normal, a quarter trying 1 choice in 5, half trying 1 in 2 (M106). It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
+**Tonight's run (18 Dec):** starts about 01:30 to 02:30 (CJ, 21:44: "a good 4-5 hours away"), with M106 in at the least (M103 is in): `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, a quarter of the games normal, a quarter trying 1 choice in 5, half trying 1 in 2 (M106). It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
 Written before any result: about 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal half; throw-ins after a make lost 10 to 16%; points a possession 0.9 to 1.0 in the normal half and lower, not higher, in the trying half; dunks still far over the NBA's 6% of attempts;
 possessions still short (median under 8 s); no seat over 30% of its team's attempts on average; the dearest finding would be a tried choice that pays clearly better than the favourite over thousands of possessions. Anything far from this is explained before it is used.
 CJ's directions for a run, and whether this one has them: all ten choose (yes); what they try is recorded with what came of it (yes, with M103); raw material kept (yes); a frozen game skipped (yes); different builds (no: M30's rest); learning (no).
@@ -349,39 +349,6 @@ same pass more than 3 times.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: fewer passes thrown straight to a defender.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M103: What the bots try tonight is worth trying: other places, not standing still, and nothing near certain to fail
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes        For: the second chat, now (**before tonight's run: CJ waits for this one**)
-Why: as M100 (CJ, 17 Dec 11:52: "explore what they learn to do and the outcomes"). M100 (archive), on its final build: of 2,747 tried choices off the ball 85% are standing still or resting and 33 another place; the hopeless shot and the covered throw-in get drawn.
-Passes if (put to CJ 18 Dec 21:55): when a bot tries something else it is something a real player might try.
-Spec, only where `explore` > 0: (1) src/offball.js puts on the list, beside its favourite, the best place of each kind (move, cut, come) and two more places at least 3 m from it and from each other; staying and resting together are drawn no more often than one place. (2) Left out of every draw (never out of the favourite): a shot or a pass or a throw-in the bot itself gives 5% or
-less to come off, or that its own read says will not arrive. If nothing is left, no draw. (3) `tools/stall-hunt.cmd`: `--sizes 5` tonight (2v2 makes none of these choices).
-Must not change: anything at `explore` 0.
-Switch: `explore`, as M100.
-Pass lines: 1. At 0: `node tools/regression.js` "same as baseline"; 5v5 seeds 1 to 3 log for log as before; `npm run check` passes. 2. At 0.2, 5v5 seeds 1 to 3: tried choices off the ball by kind (half or more are places); shots at 5% or less a game no more than 1; points a possession of tried throw-ins; the same seed twice the same game.
-3. A 5-minute hunt with the .cmd's own options (less `--update`): 0 errors, both halves in the summary, 0 frozen.
-Keep it to these: no long hunts, each check once. Reading rule: exact, seeded. Stop condition: 35 minutes: push what works, or leave M100 as it is and say so.
-Expected in CJ's game: nothing. Tomorrow's table compares real alternatives.
-Results (Agent): built, commit a0e4de2. Time (git): In progress 21:45, code on main about 22:00, these Results 22:06: about 21 min against 20.
-**Files:** src/bot.js (`botHopeless`, `botExplore`), src/offball.js (`places` in `offThink`), bugroots.js (generated), tools/stall-hunt.cmd (`--sizes 5`), docs/launcher.md, ai-architecture.md, STATE.md.
-- Off the ball, only at a new decision with `explore` above 0: the best move, cut and come other than the favourite's kind, and two more places at least 3 m from the favourite and from every place listed. Standing and resting together weigh at most what the average listed place weighs.
-- Never drawn: a shot with make chance x (1 - the block he sees) at 5% or less; a throw-in his own read says a defender reaches first. A pass that would not arrive was never on his list. Nothing left: no draw, and it is not counted as a decision.
-- Not filtered: the older throw-in path (`inboundTo`, only with `inboundRead` 0), which has no such read.
-**Pass line 1, met:** `node tools/regression.js` same as baseline, browser and headless; 5v5 seeds 1 to 3 at 0 byte for byte the same logs as the commit before; `npm run check` exit 0.
-**Pass line 2, met** (5v5 seeds 1 to 3 at 0.2; seed 1 twice: identical logs; 0 frozen):
-| Tried off the ball (1,618 of 8,226 decisions, 19.7%) | Times | Share |
-|---|---|---|
-| move / cut / come (places) | 835 / 157 / 120 | 68.7% (M100: 1.2%) |
-| stay / rest | 126 / 181 | 19.0% (M100: 85%) |
-| crash / back / call | 143 / 32 / 24 | 12.3% |
-- Shots at 5% or less: 3 in three games = 1.0 a game, **right on the limit**. All three (seed 2, 17.5, 469.0 and 633.4 s) are logged `top`: his favourite with nothing else on the list, after a dead dribble and the count running out. None was drawn.
-- Tried throw-ins: 0.53 points a possession (19), the favourite 0.74 (167).
-- Other draws: defender 598 of 2920, handler 202 of 1030, throw-in 20 of 88 (fewer are counted: many have no safe second choice).
-**Pass line 3, met:** 5 minutes with the .cmd's options less `--update` (and `--procs 2`, this machine's two cores): 6 games counting the repeats, 0 errors, 0 stalls, 0 frozen in both halves, identical runs the same. Two games a half: shots at 5% or less 0.0 and 0.0 a game; points a possession 0.870 normal, 0.778 trying. Far too few games to read as a difference.
-**Not done:** not watched on screen; `stall-hunt.cmd` itself not run (a Windows file; its line endings are kept).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
