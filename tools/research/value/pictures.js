@@ -1,12 +1,16 @@
 // pictures.js: the positions the learned value prizes and our own score does not, and the other way round, as small floor pictures (research L2, M108's line 6).
 //   node tools/research/value/pictures.js <the --out folder of a run.js --turns 7> <folder for the two .svg files>
-// Only rows where the handler's own score was written in the last 0.5 s. Both values are ranked over those rows (0 to 100); a position is picked by the gap
+// Only rows where the handler's own score was written in the last 0.5 s and his feet are on the floor (the first cut left them out of account, and six
+// of its ten were men already in the air with a shot). Both values are ranked over those rows (0 to 100); a position is picked by the gap
 // between the two ranks, at most one a game. Drawn as the game had it: blue attacks to the right, red to the left.
 'use strict';
 const fs = require('fs'), path = require('path'), T = require('./track');
 const [IN, OUT] = process.argv.slice(2), J = JSON.parse(fs.readFileSync(path.join(IN, 'rows.json'), 'utf8')), buf = fs.readFileSync(path.join(IN, 'rows.f32')), A = {};
 J.cols.forEach((k, i) => { A[k] = new Float32Array(buf.buffer.slice(buf.byteOffset + i * J.n * 4, buf.byteOffset + (i + 1) * J.n * 4)); });
-const R = []; for (let r = 0; r < J.n; r++) if (A.ourAge[r] <= 0.5 && (J.judged === 'all' || J.part[A.game[r]] === 'judge')) R.push(r);
+// the last minute is left out too: near the final horn the other side has no next possession to take off, so the value prizes the clock, not the position
+const left = J.games.map(g => { const m = new Map(), L = T.readText(g.file).split('\n'), h = L.find(l => l.startsWith('H\tR')).split('\t').slice(2), a = h.indexOf('step') + 1, b = h.indexOf('game') + 1; for (const l of L) if (l.startsWith('R\t')) { const c = l.split('\t', 8); m.set(+c[a], +c[b]); } return m; });
+const early = r => left[A.game[r]].get(A.step[r]) > 60;
+const R = []; for (let r = 0; r < J.n; r++) if (A.ourAge[r] <= 0.5 && A.hFeet[r] <= 0.02 && early(r) && (J.judged === 'all' || J.part[A.game[r]] === 'judge')) R.push(r);
 const rank = v => { const o = [...R].sort((a, b) => v[a] - v[b] || a - b), q = new Map(); let i = 0; while (i < o.length) { let j = i; while (j < o.length && v[o[j]] === v[o[i]]) j++; for (let k = i; k < j; k++) q.set(o[k], 100 * (i + j - 1) / 2 / (o.length - 1)); i = j; } return q; };
 const L = rank(A.learned), O = rank(A.ourBest), pick = s => { const g = new Set(), out = []; for (const r of [...R].sort((a, b) => s * ((L.get(b) - O.get(b)) - (L.get(a) - O.get(a))) || a - b)) { if (g.has(A.game[r])) continue; g.add(A.game[r]); out.push(r); if (out.length === 10) break; } return out; };
 const SC = 15, W = 28 * SC + 40, H = 15 * SC + 62, px = x => 20 + (x + 14) * SC, pz = z => 46 + (z + 7.5) * SC, n1 = v => v.toFixed(1);
@@ -31,3 +35,7 @@ for (const [name, s, title] of [['prized-by-the-learned', 1, 'THE LEARNED VALUE 
   console.log(`\n${title}\n| # | Seed | Time, s | Man with the ball | From the rim | Nearest defender | Shot clock | Learned (rank) | Our best score (rank) | Came | What he chose, of what |\n|---|---|---|---|---|---|---|---|---|---|---|\n${P.map(p => p.line).join('\n')}\nthe widest 5% of all such rows (${E.length}, from ${G.size} games): learned ${m(A.learned)}, our straight line ${m(A.line)}, came ${m(A.y)} (95% ${D[5].toFixed(3)} to ${D[194].toFixed(3)})`);
 }
 let all = 0; for (const r of R) all += A.y[r]; console.log(`\nall ${R.length} such rows: came ${(all / R.length).toFixed(3)}`);
+// the whole judging again without the last minute, and with only it
+const JD = require('./judge'), ALL = []; for (let r = 0; r < J.n; r++) if (J.judged === 'all' || J.part[A.game[r]] === 'judge') ALL.push(r);
+console.log('\nWITHOUT THE LAST MINUTE (against the mean of those rows)\n| Rows | how many | learned explains | 95% | score and clock | our straight line | all our scores | learned better than the line by (95%) | than all our scores by (95%) |\n|---|---|---|---|---|---|---|---|---|');
+for (const [n, f] of [['more than 60 s left', early], ['the last 60 s', r => !early(r)], ['more than 60 s left, his feet on the floor', r => early(r) && A.hFeet[r] <= 0.02]]) { const Q = ALL.filter(f), av = new Float32Array(J.n).fill(Q.reduce((s, r) => s + A.y[r], 0) / Q.length), g = Int32Array.from(A.game), c = JD.compare({ average: av, v: A.learned, k: A.clock, l: A.line, o: A.ours }, A.y, Q, g), p = v => (100 * v).toFixed(2) + '%', d = b => { const q = c.better('v', b); return `${q.diff.toFixed(3)} (${q.lo.toFixed(3)} to ${q.hi.toFixed(3)})`; }; console.log(`| ${n} | ${Q.length} | ${p(c.share('v'))} | ${c.shareRange('v').map(p).join(' to ')} | ${p(c.share('k'))} | ${p(c.share('l'))} | ${p(c.share('o'))} | ${d('l')} | ${d('o')} |`); }
