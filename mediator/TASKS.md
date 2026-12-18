@@ -407,7 +407,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M100: 5v5 step 6: half of tonight's games sometimes try another choice than the favourite
-Status: In progress Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, now (in src/bot.js and src/offdef.js; src/offball.js is the main chat's, M98: add the one call there once it is in)
+Status: Ready for review Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, now (in src/bot.js and src/offdef.js; src/offball.js is the main chat's, M98: add the one call there once it is in)
 Why: CJ, 17 Dec 11:52: "when we run the sim, we can explore what they learn to do and the outcomes"; 18 Dec 02:32: the run "should ... primarily be about exploring AI choices and the freedom side of it". Today every bot always takes his top score, so a night mostly plays our own weights back (M83).
 Passes if (put to CJ 18 Dec 20:20): in half the games the bots now and then try something other than their favourite, the rest is their normal game, and the morning table shows whether what they tried paid better. They do not learn from it overnight (CJ decides that: DECISIONS A20).
 Spec: inside `fiveFree`, one helper used wherever a 5v5 bot picks from scored options (the handler, the throw-in, the defender off the ball, the attacker off the ball): with chance `explore` (a slider, 0 by default) a **new** decision is drawn from all the options on offer, likelier the
@@ -422,7 +422,29 @@ Pass lines:
 3. A 10-minute hunt with `--explore 0.2`: both halves in the summary, 0 errors, frozen games per half; M93's self-test still exact.
 Reading rule: exact, seeded. Stop condition: if drawn choices freeze games, stop and say which.
 Expected in CJ's game: nothing. Tomorrow's summary shows what paid when the bots tried other things.
-Results (Agent): -
+Results (Agent): built, commit e0b76c6. Time (git): In progress 20:19, code on main 20:52, these Results about 21:05: about 45 min against 25. About 20 of it was the 10-minute hunt played twice: my first one was cut off by my own time limit.
+**What it is.** `botExplore` (src/bot.js), called by the handler (`decide`), the thrower (`throwInRead`, and the older `inboundTo` path) and the defender off the ball (`offDefThink`). **Not the attacker off the ball**: src/offball.js is not on main yet; its pick needs `botExplore('off', options)`, best first. Until then he never tries anything.
+- **Reading I took, for the Mediator to confirm:** "in place of the top one" = a draw is always one of the *other* options, never the favourite again (your "something other than their favourite"). So every `drawn` line is a real departure.
+- Likelier by score: weight e^(-(gap to the favourite) / (the others' average gap)). My choice: no extra number, and it works on each kind's own scale.
+- Carried through: a shot until it starts, a pass is thrown, a spot is reached, a drive until it is stopped (past its commit time and no longer closing on the rim). A defender's choice, or holding a dead ball, has no end of its own: `exploreHold`, 2 s (a slider, my number). Or until it is no longer on offer.
+**Files:** src/bot.js, offdef.js, tuning.js, panel.js (`explore`, `exploreHold`), bugroots.js (generated); tools/stall-hunt.js (`--explore`), stall-hunt.cmd (0.2), stall-find.js (`explore`, `explored` in each record), stall-hunt-sum.js (the halves); docs/STATE.md, ai-architecture.md, launcher.md, CLAUDE.md.
+**Pass line 1, met.** At 0: `node tools/regression.js` same as baseline, browser and headless (no re-record). 5v5 seeds 1 to 3 against the commit before: every log line the same except the settings line, which now names the two new settings. `npm run check` exit 0. 2v2 seeds 1 to 3 at 0.2: the same logs as at 0.
+**Pass line 2, met but for one action.** 5v5 seeds 1 to 5 at 0.2, share of new decisions with more than one option: defender 1005 of 4858 (20.7%), handler 292 of 1446 (20.2%), throw-in 45 of 270 (16.7%). Seed 1 twice: identical logs. Drawn at least once: guard, back, rim, switch, box, help, drive, attack, pass, shoot, hold, throw-in.
+**Not drawn in these five: `reset`**, on offer in only 17 lines; it was drawn twice in the hunt below. The decisions are counted by the game (`EXPLORED`): drawn / top in the choices table reads lower, because a `top` line is also written when only the options change.
+**Pass line 3, met.** `node tools/stall-hunt.js --hours 0.1667 --procs 2 --builds average --explore 0.2`: 20 games counting the repeats, 0 errors, 0 frozen in either half, identical runs the same, M93's self-test exact. 5v5, four games a half:
+| | Normal | Trying |
+|---|---|---|
+| Points a possession (possessions) | 0.751 (445) | 0.717 (492) |
+| Shots at 5% or less a game | 8.3 | 14.8 |
+| Frozen | 0 | 0 |
+Four games a half is far too few to say what pays; only tonight can.
+**What to know before reading tomorrow's table**
+- **A tried throw-in is mostly a bad one:** 0.08 points a possession (50) against 0.72 as the favourite. In seeds 1 to 5, 39 of 45 drawn throw-ins went to a man a defender could reach first, and 20 of 45 were lost at once (49 of 238 for the favourite). The list holds every man and every kind of pass, safe or not. As the Spec says; proposal: draw only from throws he thinks are safe, or leave the throw-in out.
+- The trying half has more hopeless shots (14.8 against 8.3), for the same reason: the heave is on the list.
+- Its points are of the whole possession and many choices share one, so a small difference between drawn and favourite means little.
+- The other sections of the summary still add both halves together.
+**Not done / not checked:** not watched on screen; the attacker off the ball (above). `stall-hunt.cmd` itself was not run (it is a Windows file; the same options were, without `--update`).
+CJ should see nothing in his own game.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

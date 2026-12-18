@@ -11,7 +11,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 - M98 (`fiveOffFree`, on, inside `fiveFree`): in 5v5 every attacker without the ball goes where he wants, and some come back for a stuck handler; shots at 5% or less fell from 43 to 1 in five seeded games, 0 frozen, 0 placements, 1v1 and 2v2 unchanged. Trust: the counts are exact; seen only in stills; the 17 weights are hand-set guesses.
 - M98 costs speed: about 53 5v5 games an hour a core (62 before it).
 - **Still wrong in 5v5:** about 8% of passes in play are cut out (M99); no screens; hands up and a jump only for the man on the ball, his guard, one attacker and one helper.
-- Second chat: M97 is Done. **M100 waits for review** (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **When `src/offball.js` (M98) is in, its pick needs the one call to `botExplore('off', options)`**; until then attackers off the ball never try anything. Next: M76, M69, M68, M66.
+- Second chat: M97 is Done. **M100 waits for review** (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **When `src/offball.js` (M98) is in, its pick needs the one call to `botExplore('off', options)`**; until then attackers off the ball never try anything. Next: M101 (before tonight's run), then M76, M69, M68, M66.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
@@ -172,7 +172,7 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
 - **Still wrong in 5v5:** more passes are cut out (12%, 2% before); about 10 shots a game at 5% or less, nearly all from a man picked up full court with a dead dribble (M98); men away from the ball stand on set spots (M97, M98).
 - M96 (nobody crowds the thrower) is Done and still holds with M91 on top.
 
-- Second chat: M97 is Done. **M100 waits for review** (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **When `src/offball.js` (M98) is in, its pick needs the one call to `botExplore('off', options)`**; until then attackers off the ball never try anything. Next: M76, M69, M68, M66.
+- Second chat: M97 is Done. **M100 waits for review** (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **When `src/offball.js` (M98) is in, its pick needs the one call to `botExplore('off', options)`**; until then attackers off the ball never try anything. Next: M101 (before tonight's run), then M76, M69, M68, M66.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
