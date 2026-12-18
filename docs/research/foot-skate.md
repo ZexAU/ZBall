@@ -308,3 +308,14 @@ In 60 s of 5v5 a foot skated 15 cm or more 313 to 372 times. Nearly all of it wa
 - The easing at a cut or crossover pulled a foot in the air down to the floor, and went on sliding a foot that had landed. Neither now.
 - A swing could miss its end on the step clock and go on for seconds (probably the 4.7 m drag in the watched 2v2 game). It now ends as its phase comes round.
 Left: the foot turning on its ball as the hips turn (the heel swings, the toe stays), and the layup gather's own steps (M68). Count: `node mediator/checks/skate-count.js 3 60`; film: `node tools/swing-sheet.js DIR`; sheet: `foot-skate/m109-feet-off-on.png`.
+
+## 11. M68 (19 Dec 2026): the gather's two steps, built (`gatherSteps`, `src/anim.js` `animPGGatherPlan`)
+
+9.3's fix. The gather knows when the man leaves the floor and where his run takes him until then, so the feet are planned backwards from the take-off:
+- The plant foot lands at most 0.4 of the gather before the jump (0.13 s of 0.34), sooner when he would run past what the leg reaches; ahead of the hips as it lands, behind them as it pushes off. It stays there.
+- The penultimate foot is the one already down, if the leg still reaches it until about then; else the one nearest its landing. When the plant foot has the weight it comes through low under the hips.
+- Each spot is fixed as the foot lifts. Only a shove from another body (the game moves a man up to 29 cm in one frame when bodies overlap) moves the spot of a foot still in the air, or costs him another quick step.
+- The running bounce dies away in the gather: the hips do only the gather's sink (with the bounce restarted by each step they sank 8 cm more).
+- From a standstill (under 15 cm to travel) he goes up from both feet, without a step.
+
+The bug log's planted flag now leaves out a foot in its swing. Numbers: `node tools/gather-steps.js [--off]` (in `npm run check:gather`); look: `npm run sheet:gather`, off above on; `foot-skate/m68-layup-off-on.png`, `m68-dunk-off-on.png`.

@@ -9,6 +9,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 
 **Waiting on:** the Mediator, to review **M66** (and M107, M109 if not yet done: `mediator/TASKS.md` has each task's status). The third chat has stopped after M66, as CJ asked; M105 is next for it, after that review. The other chats' lines below are as they wrote them at 01:20.
 - **M114** (`halfStripe`, 0.3; drawing only) waits for review: faint grey diagonal stripes over the far half in half-court games. Trust: looked at in stills and counted for flicker, not played.
+- **M68** (`gatherSteps`, on; planted gait, drawing only) waits for review: a layup or dunk is gathered with two real steps, the plant foot down and still before the jump. No plant foot at the take-off: about 5 in 10 gathers before, 0 of 80 scripted ones now, 2 of 41 in watched 5v5 (both men shoved by another body in the last 0.06 s). The heel behind him in the second half of the gather 44 to 79 cm before, 20 to 25 now. Trust: counted, the film looked at; not judged by CJ.
 - **M117** (drawing only, inside `hoopBack`) waits for review and CJ's look: the hoop's base and mast are always solid, only the arm over the court fades. The main chat has stopped.
 - **M115** (`hoopBack`, on) waits for review, and for CJ to look at it: the hoop's base stands in the stands behind the wall, an arm carries the board, nothing on the floor. Touches of the support on the floor 370 to 0 in ten games. Trust: counted and looked at in stills, not played. The main chat has stopped.
 - **M66** (`dunkJumpMax`, on; bots only): a bot goes up for a dunk with its full jump, as long as the dunk still works from there. Share of the full jump 0.87 to 1.00, palm over the rim 16 to about 26 cm (2v2 and 5v5). Trust: seeded counts and stills from the viewer; not watched in a live game.
@@ -44,6 +45,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | Setting | Values | Default on main | Status |
 |---|---|---|---|
 | `animGait` (Animation > Gait) | classic, planted | planted (M57) | default (T30); classic is the old gait |
+| `gatherSteps` (Animation > Gather takes two steps) | 0, 1 | 1 (M68) | testing (M68); planted gait, drawing only; 0 = the running stride runs on through a layup's or dunk's gather |
 | `swingClear` (Animation > Swinging foot clears the floor) | 0, 1 | 1 (M109) | testing (M109); planted gait, drawing only; 0 = a swinging foot hangs from the hips as they are and drags when they are low |
 | `moveModel` (Movement) | arcade, real | real | default (T36); Arcade is the old movement |
 | `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | testing (M3); at 1 the ceilings are exactly the old ones |

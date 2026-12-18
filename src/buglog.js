@@ -42,7 +42,7 @@ const BUG_P = [
   ['ix', 'stick x, -1..1', 1e-2], ['iy', 'stick y, -1..1 (up is forward)', 1e-2], ['sprint', '1 held', 1], ['protect', '1 held (L2)', 1],
   ['btn', 'bits: 1 jump, 2 shoot, 4 pass, 8 lob, 16 bounce, 32 dribble (Circle), 64 reset', 1], ['rsx', 'right stick x', 1e-2], ['rsy', 'right stick y', 1e-2], ['rsm', 'right stick length', 1e-2],
   // the drawn feet (src/anim.js, the pose the renderer draws; known only where the poses run: a browser, not the headless sim). L = the left foot.
-  ['fLx', 'm, world x of the left ankle', 1e-3], ['fLy', 'm above the floor', 1e-3], ['fLz', 'm, world z', 1e-3], ['fLc', '1 planted (on the floor, body grounded)', 1], ['fLs', 'm slid since planted (0 while off the floor)', 1e-3],
+  ['fLx', 'm, world x of the left ankle', 1e-3], ['fLy', 'm above the floor', 1e-3], ['fLz', 'm, world z', 1e-3], ['fLc', '1 planted (on the floor, body grounded; planted gait, from M68: and not in its swing)', 1], ['fLs', 'm slid since planted (0 while off the floor)', 1e-3],
   ['fRx', 'm, world x of the right ankle', 1e-3], ['fRy', 'm above the floor', 1e-3], ['fRz', 'm, world z', 1e-3], ['fRc', '1 planted', 1], ['fRs', 'm slid since planted', 1e-3],
   // Realistic movement (src/movereal.js): still | run | brake (braking steps before a plant) | plant (foot down) | air | other (shooting, pivot, gather, protect); arcade leaves it empty
   ['mv', 'movement phase', 'w'], ['plantT', 's left on the plant foot', 1e-3],
