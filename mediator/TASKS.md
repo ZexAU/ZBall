@@ -410,7 +410,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M106: Tonight's games keep where everyone was and what came of it, and three games in four explore
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (**before tonight's run, about 01:30**; no change in `src/`)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (**before tonight's run, about 01:30**; no change in `src/`)
 Why: CJ, 18 Dec 21:59: "thats my biggest concern for the training. they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, to learning what a position is worth from results in place of our formulas: "yup. a night of exploring is better than a night of our opinions". Tonight's record has the choices and the score, not the positions: without them the night
 cannot be learned from.
 Passes if (agreed with CJ 22:01): from tonight's files alone, with no game code and no re-run, one can put every moment of every possession (all ten men, the ball, the clocks) next to what that possession brought.
