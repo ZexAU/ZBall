@@ -7,7 +7,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 
 ## Now (19 Dec 2026, 01:15, Agent second chat, after M109)
 
-**Waiting on:** the Mediator, to review **M109** and **M107** (the main chat's, on main since 00:36). The second chat has stopped after M109, as CJ asked. M105 is on hold for CJ; M110 (the director's camera) waits for his yes; M68 and M66 come after tonight's run.
+**Waiting on:** the Mediator, to review **M109**. The main chat is on **M107** (In progress; its code is on main since 00:36), then M102. The second chat has stopped after M109, as CJ asked. M105 is on hold for CJ; M110 (the director's camera) waits for his yes; M68 and M66 come after tonight's run.
 - **M109** (`swingClear`, on; planted gait, drawing only): a foot in the air stays off the floor until it lands, and lands where it came down. In 60 s of 5v5, three seeds: slides of 15 cm or more 287, 329, 298 to 2, 4, 0, turns on the ball of the foot left out. Trust: the same game ball for ball, the film looked at; not judged by CJ. Left: the layup gather's steps (M68).
 - **M76** is Done (`brickByShot`, on; sound only): the rim clanks once a shot, in full from 6 m, half from 3 to 6 m, never for a dunk, a lay-up or a loose ball. A dunk's rattle came from the ball still in the hand against the ring. Trust: counted over three games, not listened to.
 - **M69** is Done (tools only): CJ's bug logs replay again, and `npm run check` replays a fresh one each time. Two of his four match to 0.05 cm on the commit they were recorded with; the two from 18 Dec evening drift part-way, probably Firefox against Chromium (not proven). An old log must be replayed on its own commit (`docs/bug-log.md`).
