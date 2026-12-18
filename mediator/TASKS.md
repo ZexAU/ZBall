@@ -401,7 +401,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M93: The morning table: every choice a bot made and what came of it
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (no change in `src/`)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (no change in `src/`)
 Why: CJ, 18 Dec 02:32: the run "should ... primarily be about exploring AI choices and the freedom side of it"; 17 Dec 11:52: "we can explore what they learn to do and the outcomes".
 Spec: step 7 of M83's build. The game will log one line per choice (M90 writes the first; off-ball and defence follow):
 `CHOICE <player id> off|def|ball <action> <x>,<z> <score> top|drawn of <action>=<score>,...`
@@ -417,7 +417,50 @@ Pass lines:
 4. Once M90 is in: a 5-game 5v5 run with the table filled.
 Reading rule: exact. Stop condition: 60 minutes.
 Expected in CJ's game: nothing; tomorrow's summary shows what the ten players tried and which choices paid.
-Results (Agent): -
+Results (Duet): built 18 Dec, commit 86b3195 on main (tools only: `git diff --stat` shows tools/stall-find.js and tools/stall-hunt-sum.js, nothing in `src/`).
+Files: tools/stall-hunt-sum.js (`choiceCollect`, `choiceMerge`, `choicePrint`, `endLineLost`, exported; `--selftest`; four new sections after the old Choices
+section: "Choices made (CHOICE lines)", "Fatigue at the shot", "Each seat's share of its team's attempts", "Throw-ins after a make"), tools/stall-find.js (each
+game keeps `choiceAgg` (its CHOICE lines summed with the possession each falls in, STATS.poss) and `endLineLost`; the raw lines are not kept; the run prints both per size).
+How the table reads a line: `CHOICE <id> off|def|ball <action> <x>,<z> <score> top|drawn of <a>=<s>,...` (as the log tag, or after another tag). Key = kind + action
+(e.g. "ball pass"). Per key: times, top/drawn, times offered, seats; points per possession (the team with the ball; for def: scored against the side that chose it)
+in possessions where it was chosen, against possessions where it was in a choice's list but not chosen, and chosen top against chosen drawn; a grid, rows |x| in
+2 m from the centre line (both ends folded, x is the court's length), columns z in 3 m bands; offered but never chosen. A CHOICE line it cannot read is counted
+(with up to three shown); one before the first possession is counted too and kept out of the points.
+1. `node tools/stall-hunt-sum.js --selftest`: "one game EXACTLY as worked out by hand; two games merged add up; a known-bad case (one point more at the end) is
+   caught", exit 0. The made-up log: possessions home 0.5 s (scores 2), away 10 s (scores 3), home 20 s (scores 0); eight lines, one unreadable, one at 0.2 s.
+   Worked out by hand (the self-test holds the same as an object and compares exactly):
+   | Choice | Times | Top/drawn | Offered | Seats | Chosen | Open, not chosen | Chosen top | Chosen drawn | Grid cells (columns 1 to 5 from z -7.5) |
+   |---|---|---|---|---|---|---|---|---|---|
+   | ball pass | 2 | 1/1 | 4 | home1 2 | 1.00 (2) | 3.00 (1) | 2.00 (1) | 0.00 (1) | 10-12 m col 4; 0-2 m col 1 (z -7.6 clamped) |
+   | ball shoot | 2 | 1/1 | 4 | home2 1, away1 1 | 2.50 (2) | 0.00 (1) | 3.00 (1) | 2.00 (1) | 10-12 m col 3; 12-14+ m col 5 |
+   | def help | 1 | 1/0 | 2 | home1 1 | 3.00 (1) | - (0) | 3.00 (1) | - | 12-14+ m col 3 |
+   | def stay | 1 | 1/0 | 2 | away2 1 | - (0, before the first possession) | 3.00 (1) | - | - | 0-2 m col 3 |
+   Unreadable 1 ("22.00s CHOICE home1 ball garbage"), before the first possession 1; never chosen: ball drive (offered 1, open 3.00 (1)).
+2. Throw-ins after a make, counted from the RULES lines as the Mediator's M89 numbers (lost = intercepted; out or a violation before a touch inside; caught then
+   out or a violation within 1.5 s; kept after going out = out, the ball stays with the inbounders). `node tools/stall-find.js --sizes 2 --seeds 1-3`:
+   | | 90e62e2 (the Mediator's commit) | today's main (c7f54e1) |
+   |---|---|---|
+   | Makes | 172 | 157 |
+   | Lost | 59 (34.3%) | 46 (29.3%) |
+   | intercepted / out before a touch / caught then lost | 34 / 9 / 16 | 26 / 11 / 9 |
+   | Kept after going out | 50 | 47 |
+   | Reached a team-mate who kept it 1.5 s | 63 | 64 |
+   On 90e62e2 it gives exactly the Mediator's count (172, 34%, 34, 9, 16, kept 50). Today's differs because of M87 (243309f, src/shotmap.js: 392 aim points),
+   the only change to `src/` or `sim/` since 90e62e2 (`git log 90e62e2..HEAD -- src sim`): the games take another path (seed 1 45-72 against 72-57 then).
+   The 9 "out before a touch" on 90e62e2 include one violation before the pass (2v2 seed 1); with it the count equals the Mediator's 9.
+3. Last night's games files are on CJ's PC and out of reach here, so a fresh 10-game run (`--sizes 2,5 --seeds 1-5 --jsonl`, default builds) before (run A,
+   main c7f54e1's tools) and after (run B, this commit): old summary of A, new summary of A, new summary of B. Every one of the old summary's 104 lines is in
+   both new summaries, in the same order (`diff`: 0 lines removed or changed; only added lines). A's new summary says "Not recorded in these games (before
+   M93)" for the two new fields; fatigue and seat shares read from fields older runs already have. The 10 game records of A and B are identical apart from
+   the two new fields (same scores, stalls, placements; the 5v5 seed 2 freeze in both). `node tools/stall-hunt.js` (2 processes, 2v2) still runs and its
+   repeat pair is identical. What the 10-game run shows (frozen game left out):
+   - Throw-ins after a make lost: 2v2 82 of 261 (31.4%), 5v5 67 of 221 (30.3%).
+   - Fatigue at the shot: 2v2 308 shots, bar median 0.79, under half a bar 1.0%; 5v5 228, 0.81, 1.3%; the maximum never fell below 1.00.
+   - Share of attempts: 2v2 45 to 56% a seat; 5v5 home1/2 and away1/2 45 to 55%, seats 3 to 5 0% (as M90's Why).
+4. Not done: M90 is not in yet (In progress, e2689d6), so the game writes no CHOICE line; the run says "None in 9 games: the game writes no CHOICE line yet".
+   To do when M90 lands: `node tools/stall-find.js --sizes 5 --seeds 1-5` (it prints the table per size), or a hunt and its summary.
+Not checked: `npm run check` (nothing in it runs these two tools; no `src/` change); no browser here.
+Time: about 45 minutes (size 40).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
