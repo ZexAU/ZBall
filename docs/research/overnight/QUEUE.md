@@ -50,7 +50,7 @@ Found on 19 Dec while the camera was built: bots were asked what to do once per 
 (1) By reading `src/loop.js`, `main.js`, `players.js` (`controlFrame`), `input.js`, `shooting.js`, `pdefense.js`, `fx.js`, `net.js` and whatever they lead to: every place where game state depends on frames, on the wall clock, on the window's size or on the camera. Table: file and line | what | who it touches (bots, a person, both) | direction of the effect. (2) Measure, in the real page with its own frame loop (see `tools/director-check.js` for how to drive it), with `directorCam` 0 and 1, a 2v2 game where nobody plays and one with a scripted pad: 30, 60, 144 and 240 frames a second and the headless sim, 10 seeds each: points a possession, passes, steals, turnovers, shots by kind, with the spread between seeds; say which differences are larger than that spread. (3) For a person: the shot meter's green window, the input buffer, steals and blocks at 30 against 144 frames a second: the same timing, the same result? (4) Firefox against Chromium: `Math` functions may differ in the last digits; which calls in the physics path would carry that into the game?
 
 ### S2: Where do we still script them? The men without the ball
-Status: In progress (02:45, 19 Dec, Adelaide)
+Status: Done (02:58, 19 Dec, Adelaide)
 Needs: nothing
 Write: `docs/research/overnight/S2-offball.md`
 As S1, the same table, kinds, ten counts and five impossible plays, for attackers without the ball, rebounds, loose balls, throw-ins and the first seconds after the ball changes hands: `src/offball.js`, `five.js`, `teammate.js`, `intercept.js`, `reach.js`, the throw-in parts of `rules.js` and `bot.js`.
