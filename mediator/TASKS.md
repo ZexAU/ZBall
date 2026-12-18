@@ -378,52 +378,6 @@ kick: count plays like it before and after any change of weights) and the full-c
 
 ## Open tasks
 
-## M99: 5v5: the passer looks once more as he lets go, and keeps the ball if the lane has shut
-Status: Not done (line 3 only; read again on M107)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes        For: the main chat, after M98
-Why: CJ, 18 Dec 13:42 and 15:28: a pass because it is "the correct decision". M91 (archive): of 48 passes lost in play, 40 were no longer open when the ball left his hands.
-Passes if: a bot holds on to a pass that has stopped being open, as a person would, and still gets caught out when his IQ is low.
-Spec: inside `fiveFree`: at the release the same read (`fivePassRead`) once more, through his IQ; shut: he keeps the ball and decides again. The release time does not change.
-Switch: inside `fiveFree`. Must not change: 1v1, 2v2, a throw-in (M89 has its own read).
-Pass lines: 1. As M98 line 1. 2. `node tools/stall-find.js --sizes 5 --seeds 1-10`, before and after: passes in play, lost to the other side (76 of 638 after M91), held back at the release, and what happened to those possessions. 3. No possession in which he starts and stops the
-same pass more than 3 times.
-Reading rule: exact. Stop condition: none.
-Expected in CJ's game: fewer passes thrown straight to a defender.
-Results (Agent): **(18 Dec, main chat) A bot no longer throws a pass he can see has shut: passes lost to the other side 107 of 1176 (9.1%) to 35 of 1147 (3.1%) over ten games. Line 3 is NOT met: one possession in ten games had the same pass started and kept 4 times (limit 3). The cause is the stale speed (M107), not this read; with that mended in a copy the most is 2.** Built before M107, because CJ asked for M99 directly; the M107 order reached main while it was being built.
-- Commit 72d3583: src/five.js (`fiveKeepsPass`; `fivePassRead` can read a pass leaving now), handling.js (asked at the release), bot.js (`keepsPass`); tools/stall-find.js (the counts); docs CLAUDE.md, headless-sim.md. No new setting: inside `fiveFree`, as the Spec says.
-- How: as the 0.07 s wind-up ends, `fivePassRead` again, through his IQ, for the pass he is throwing (a chest pass that has shut is not saved by an open lob: he has to choose that). Shut: he keeps the ball and decides again at once. If he was dribbling he has picked the ball up, so it is dead. Not for a person's pass or a throw-in. The release time is the same.
-- Line 1, met: `node tools/regression.js` "same as baseline", browser and headless (no re-record). 1v1 and 2v2 seeds 1-3 and 5v5 seeds 1 and 2 with `fiveFree` 0, whole logs against main: 0 lines differ in all eight. `npm run check` exit 0. `npm run sim:test`: 3 FAIL lines (two L2 stance, one 2v2 help on a pad); M101 reports 3 as well, I did not re-run main to compare them. `five-check.js same` passes.
-- Line 2, `node tools/stall-find.js --sizes 5 --seeds 1-10`. "Before" is this commit with the keeping turned off (seed 1's log is main's, 0 lines differ):
-
-  | | Before | After |
-  |---|---|---|
-  | Passes in play (10 games) | 1176 | 1147 |
-  | Lost to the other side | 107 (9.1%) | 35 (3.1%) |
-  | Out, or a whistle | 66 | 27 |
-  | Lost, share by game: lowest to highest, mean, standard deviation | 4.3 to 12.3%, 9.1, 2.5 | 0.0 to 6.7%, 3.0, 1.7 |
-  | Thrown with the lane shut at the release (read perfectly): how many, lost | 174, 78 | 0, 0 |
-  | Thrown with it open: how many, lost | 1002, 29 | 1147, 35 |
-  | Kept at the release | 0 | 221 (159 left him with a dead ball) |
-  | Points a possession | 0.96 | 0.99 |
-  | Frozen / placements over 0.5 m | 0 / 0 | 0 / 0 |
-
-  The points are too close to claim a difference. The 35 still lost were open by the read as they left.
-- What became of the kept ones, 173 possessions, from the first one kept: next he passed to the same man 63, dribbled 59 (the ball was still live), passed to another 36, shot 15; 0.18 s later on average, never over 2 s. 76 scored, 44 shot and missed, 51 ended with no shot; 1.01 points each from then on, the same as any possession.
-- **Line 3, not met: 4 times in one possession (seed 10, 617.67 to 618.24 s); 3 in two other games, 1 or 2 in the rest.** Why: choosing a pass binds the receiver to the off-ball role, and `roleEnter` gives him the speed he had the last time he held it. He really sets off that way during the wind-up, so the pass he was open for is really shut, every time the passer turns to him.
-  Mended in a copy (one line, not committed, M107's work), seeds 1-10: kept 72 instead of 221, the same man again 9 instead of 63, the most in one possession 2, passes lost 36 of 1173 (3.1%). I put no counter in to pass the line. **Re-run line 3 after M107.**
-- IQ ("still gets caught out when his IQ is low"), `--set oppIQ=25`, seeds 1-4: the IQ 25 side threw 24 of its 93 passes into a shut lane and lost 8 of those (41 of 102 and 31 before); the IQ 100 side 0 of 225.
-- M104 landed meanwhile. On the merged main, seeds 1-5, before and after: passes lost 82 of 1030 (8.0%) to 19 of 858 (2.2%); kept 156, the most in one possession 3; points a possession 1.00 to 1.23 (five games: not enough to lean on); 0 frozen, 0 placements. Regression, bug roots, snapshot and `five-check.js same` pass on it; the rest of `npm run check`, the log comparisons and the ten games were run just before the merge, not after.
-- Not done: watched on screen; speed not measured (one more read a pass); the claude.ai play link not republished.
-- CJ should see, in Watch 5v5: fewer passes straight to a defender, and now and then a man who starts a pass, holds on to it and looks elsewhere.
-- Time: 22:31 to 23:35 (size 15): ten 5v5 games take about 17 minutes a run, and I ran them before, after, for the cause in line 3, and again after M104.
-Verdict (Mediator, 19 Dec 2026, 00:34): **Not done, on line 3 only: the same pass was started and kept 4 times in one possession, the limit is 3.** Nothing to rebuild: it stays on, also tonight, and line 3 is read again from M107's games; 3 or fewer closes it.
-- Against his words ("the correct decision"): yes. The Mediator's own count (`mediator/checks/pass-fate.js`, games the Agent did not use, seeds 11 to 18, with and without it): passes lost to the other side 105 of 1,546 (6.8%) to 35 of 1,444 (2.4%), fewer in all eight games; turnovers 360 in 886 possessions (41%) to 260 in 775 (34%); points a possession 1.04 to 1.18.
-- Line 1: met. Regression same as baseline, browser and headless; the code only acts for a 5v5 bot's chest pass or lob in play; a kept pass does not bring a dead dribble back (`setState` returns when he is already holding it). `npm run check`: everything passes but `shot-live.js`'s elbow, the known random failure (it passed on the next run).
-- Line 2: met. Low IQ still gets caught out: IQ 25 for one side, seeds 21 and 22: 15 passes thrown into a shut lane, 11 lost.
-- CJ's example play (drive, pass, shot within 1.5 s of the catch): 42 and 42. Shots within 1.5 s of any catch: 156 and 165.
-- Time: 58 minutes against 15; the ten-game runs were not in the size.
-Outside review (after two misses): -
-CJ's game: -
-
 ## M112: The rim clanks only on a miss, off the outside of the rim
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, now, 1st (sound only: it cannot change tonight's run)
 Roadmap: line 3, better UI and UX
