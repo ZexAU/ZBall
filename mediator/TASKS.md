@@ -303,13 +303,13 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
-- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js): M90, M91, then 5v5 steps 3 (offence off the ball), 6 (exploring) and 5
+- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js): M95, M91, then 5v5 steps 3 (offence off the ball), 6 (exploring) and 5
   (screens), written by the Mediator when M91 is in. **The priority: tonight's overnight run depends on it (CJ, 12:28).**
-- **Second chat** (contact.js, throw-ins, then src/offdef.js): M92, M89 (after M90 is in: its receiver can then be any of four), then 5v5 step 4 (defence off the ball), then M76,
+- **Second chat** (contact.js, throw-ins, then src/offdef.js): M92, M89 (M90 is in: its receiver can then be any of four), then 5v5 step 4 (defence off the ball), then M76,
   M69, M68, M66.
 - **Duet:** nothing open; the blind checks of finished work (M94, archive: passed its trial) go to a fresh Duet chat each time.
 M90 and M92 both touch src/rules.js's throw-in (the inbounder; the fail-safe): whoever pushes second rebases and re-runs line 1.
-Before tonight's run: M90 to M93, M89 and steps 3, 4 and 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
+Before tonight's run: M95, M91, M92, M89 and steps 3, 4 and 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
 Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather.
@@ -332,74 +332,32 @@ its Why line are met.
 
 ## Open tasks
 
-## M90: 5v5 step 1: any of the ten can be passed to, handle the ball and guard the ball
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
-Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything"; 18 Dec 04:17: "i requested 5v5 players to act tonight"; 12:28: "M83 is a priority to do next because
-tonights actual work depends on it"; 12:40: ball first, then free movement ("1. yes"), "we'll fix it all today". Today seats 3 to 5 never touch the ball.
-Passes if (confirmed by CJ, 18 Dec 13:42): the ball reaches all ten players and the shots are spread around because the bots chose to share it, not because it was forced. So line 2's
-table also gives each seat's share of its team's attempts, and no pass is forced or rationed to even it out.
-Spec: step 1 of M83's build (archive), route (i): which seat fills `off` and `help` is re-bound as play moves. The handler's bot scores a pass to each of his four team-mates
-with the facts it reads today (open, would it arrive, the receiver's shot, a call) and the chosen man is bound as the pass starts. Seats 3 to 5 get a bot each (own IQ and
-style, as the first four), can handle, dribble, shoot, guard the ball and take a throw-in. Never re-bind a man in the air. A bound seat is moved and drawn once. Off the ball
-they still go to today's spots until step 3.
-Log one line per pass choice, the line M93 reads: `CHOICE <player id> off|def|ball <action> <x>,<z> <score> top|drawn of <action>=<score>,...`
-Must not change: 1v1 and 2v2, at all; each player keeps his own body and colour.
-Switch: `fiveFree` (on by default); with it off the regression equals the baseline and 5v5 plays as today.
+## M95: 5v5: a bot can pass to anyone he can reach, not only a man within 7 m
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the main chat, now (before M91)
+Why: CJ, 18 Dec 13:42 (M90's sentence): the shots are spread "because the bots chose to share it"; 17 Dec 11:52: "open up the rules to allow them to do anything". M90 (archive): in 86% of his decisions a
+5v5 handler has no pass to weigh, mostly because `passRange` (7 m, a stand-in from before there were team-mates to aim at) rules a man out by distance alone.
+Passes if (put to CJ 18 Dec 15:15): bots pass in play whenever a team-mate is the better option, however far he is, as long as the ball would get there; and nobody is made to pass.
+Spec: inside `fiveFree`, in `passOptions` (src/bot.js): distance alone rules nobody out. Whether the ball gets there decides: the pass's own flight (the game's pass speed and arc, a lob or bounce if that is the one
+that is open) against every defender's reach over that flight (`icIntercept`, as a defender would read it), with the receiver where he will be. A long pass costs what it really costs: more time for
+a defender to get there. No new fixed distance. Then every decision of the handler writes its CHOICE line, whatever he chose (shoot, drive, pass, find a spot, hold), with all the options and scores.
+Must not change: 1v1 and 2v2, at all; how a pass flies.
+Switch: inside `fiveFree`.
 Pass lines:
-1. `fiveFree` 0: `node tools/regression.js` "same as baseline"; `npm run check` passes. With it on: the whole log of 2v2 seeds 1 to 3 is identical to the log with it off.
-2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, off and on, a table per seat: passes caught, field goal attempts, times on the ball, times guarding the ball. With it on,
-   every one of the ten seats has at least one of each over the five games (today seats 3 to 5: 0).
-3. The same run: placements over 0.5 m 0 (a re-bind moves nobody); frozen games no more than with it off; games an hour, off and on.
-4. Watch 5v5 in the browser for 60 s with it on: from the drawn figures, no pelvis under its stance band, no man drawn twice or not at all, kit colours right on every frame
-   (counts), and one contact sheet, looked at.
-Reading rule: a seeded game is exact; line 3's speed needs two runs each. Stop condition: if route (i) cannot keep 2v2 identical, stop and say where.
-Expected in CJ's game: in Tools > Watch 5v5 the ball goes round all five men of a team and all of them shoot; the corner men still wait on their spots.
-Results (Agent): built 18 Dec 13:27 to 14:15. Commits on main: 74e70bb (the build), 0631ddc (the CHOICE action names M93 counts; the receiver in a PASS line).
-Files: src/players.js (`mateOf` reads the choice in 5v5; whoever loses a role plays 'spot'; `roleEnter` keeps a man's height and vertical speed), src/five.js (`fiveStart`,
-`fiveMate`, `fiveCanBind`, `fiveBindOff`, `fiveSpotFor`; the stand-ins' step and drawing go by role, not seat), src/bot.js (`passOptions`, `inboundTo`, `sayChoice`), src/rules.js
-(any of the five may take a throw-in), src/help.js and src/anim.js (drawing), src/fatigue.js (a bar under all ten), src/tuning.js, src/panel.js (`fiveFree`, `passShot`),
-tools/stall-find.js (the per-seat table), tools/five-check.js (`draw`), CLAUDE.md, docs/headless-sim.md, docs/STATE.md (switch row), mediator/evidence/m90-sheet.jpg.
-How a pass is scored: today's 2v2 pass score (open, the line past the defenders, a call, how much more room he has than the handler) for each of the four, plus the receiver's own
-shot from where he stands x `passShot` 0.35. **0.35 is the Agent's feel value, not sourced.** Nothing forces, rations or evens out a pass.
-1. `fiveFree` 0 (as the default): `node tools/regression.js` browser and headless "same as baseline"; on: the same, so no re-record. `npm run check` exit 0. 2v2 seeds 1 to 3, whole
-   logs, on against off and against main fee2ca6: 0 lines differ (leaving out line 8, the dump of settings, which lists the two new ones). 5v5 seeds 1 and 2 with it off against main: 0.
-   `npm run sim:test`: 3 FAIL (two L2 stance, one 2v2 help on a pad), the same 3 on main without this work.
-2. `node tools/stall-find.js --sizes 5 --seeds 1-5`:
-   | Seat | Caught, off | on | Attempts, off | on | Share of team, off | on | On the ball, off | on | Guarding it, off | on |
-   |---|---|---|---|---|---|---|---|---|---|---|
-   | home1 | 133 | 59 | 85 | 58 | 45% | 27% | 332 | 149 | 314 | 155 |
-   | home2 | 126 | 56 | 102 | 54 | 55% | 25% | 327 | 136 | 315 | 123 |
-   | home3 | 0 | 21 | 0 | 23 | 0% | 11% | 0 | 82 | 0 | 85 |
-   | home4 | 0 | 30 | 0 | 33 | 0% | 15% | 0 | 94 | 0 | 97 |
-   | home5 | 0 | 42 | 0 | 45 | 0% | 21% | 0 | 114 | 0 | 114 |
-   | away1 | 123 | 62 | 103 | 53 | 50% | 29% | 314 | 155 | 332 | 149 |
-   | away2 | 122 | 48 | 103 | 42 | 50% | 23% | 315 | 123 | 327 | 136 |
-   | away3 | 0 | 32 | 0 | 30 | 0% | 16% | 0 | 85 | 0 | 82 |
-   | away4 | 0 | 34 | 0 | 27 | 0% | 15% | 0 | 97 | 0 | 94 |
-   | away5 | 0 | 42 | 0 | 32 | 0% | 17% | 0 | 114 | 0 | 114 |
-   **Against CJ's words ("because the bots chose to share it, not because it was forced"), read this too:** open-play passes are few. 619 CHOICE lines: 437 throw-ins, 182 passes in
-   play (36 a game, both teams). What came last before each shot by seats 3 to 5 (190): a throw-in to him 75, a steal or rebound 76, a pass in play to him 33, other 6; seats 1 and 2
-   (207): 92, 67, 36, 12. So most of the spread comes from throw-ins (the bot picks the man, but it must throw to someone) and won balls. (Read from the logs; "steal or rebound" is the last event, not who
-   won it.) Why passes in play are few was not measured: the 2v2 conditions are kept (a 7 m limit, 2.5 m from the handler's guard, the line clear) and the men still stand on set spots until step 3.
-3. Placements over 0.5 m: 0 and 0. Frozen: off 1 of 5 (seed 2), on 0 of 5. Speed, two runs each: seconds of play per second of one core, off 24.4 and 24.0, on 23.7 and 24.1: no
-   difference outside the spread (about 110 ten-minute games an hour a core here). The 14% cost the M83 trial showed did not come back.
-4. `node tools/five-check.js draw` (60 s seeded Watch 5v5 in the page, 3,606 frames, 36,060 figures): not drawn 0, drawn twice 0, drawn away from his body 0, wrong kit, head shade or
-   body 0, head caps showing 0, pelvis more than 20% of height under standing 0 (M52's line). The first run gave 19: at a role change the help seat was drawn for one frame with no
-   pose, so in a deep squat; fixed for 5v5. **The same one-frame squat is in 2v2's code path (src/help.js `drawHelp`, after a change of possession); left alone, 2v2 must not change.**
-   Contact sheet looked at (8 moments): ten upright figures in two kits, bars under them, no discs; the live stats panels cover part of the court.
-   `node tools/five-check.js same`: headless and browser play the same 5v5 game.
-Not done or still wrong:
-- "Never re-bind a man in the air": a pass choice never does. A catch, steal or rebound has to change roles; then he keeps his height and speed. No count of these was made.
-- Men at a spot still let the ball through and do not chase it (M91). The throw-in read is simple (room, clear line, distance); M89 replaces it.
-- A thrown-in ball after a make is still lost 26% of the time (65 of 246; off 31%, 75 of 245).
-- Seat 3 gets the least (11% and 16%): not looked into.
-Proposed follow-ups: count how often a pass in play was possible and what ruled it out, after step 3 (free movement) and before judging the sharing; the 2v2 one-frame squat.
+1. `fiveFree` 0 and the defaults: `node tools/regression.js` "same as baseline"; 2v2 seeds 1 to 3 log for log the same; `npm run check` passes.
+2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, before and after: decisions with no pass to weigh (today 86%) and why each man was ruled out (the count in M90's verdict); passes in play a game (36);
+   completed, intercepted, out, by distance (under 7, 7 to 12, over 12 m); each seat's share of attempts. Completion is for judging the read: if long passes are lost more than short ones by a wide margin, the
+   read is wrong: say so, do not add a limit.
+3. Never a pass because a pass was due: every one was the top option in its CHOICE line.
+4. The choices table shows pass, shoot, drive, spot and hold side by side with the points each brought.
+Reading rule: exact. Stop condition: if a flight read for four men slows the game more than 10%, stop and report.
+Expected in CJ's game: in Watch 5v5 the ball swings round the floor, with long passes up the court to an open man.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M91: 5v5 step 2: every body meets the ball: it bounces off them, and all ten catch, rebound and chase it
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, after M90's review
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, after M95's review
 Why: as M90. Today the ball passes straight through seats 3 to 5, and only two bots ever go for a loose ball.
 Spec: step 2 of M83's build: inside `fiveFree`, every body has ball contact, catches a pass meant for him, takes a ball that comes within his grab (as the help defender now), and
 chases a loose ball when he is the best placed of his team (`icChase` with all ten in it; one chaser a team). A rebound or loose ball won binds the winner as the handler. The
