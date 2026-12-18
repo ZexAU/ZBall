@@ -401,7 +401,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M93: The morning table: every choice a bot made and what came of it
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (no change in `src/`)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (no change in `src/`)
 Why: CJ, 18 Dec 02:32: the run "should ... primarily be about exploring AI choices and the freedom side of it"; 17 Dec 11:52: "we can explore what they learn to do and the outcomes".
 Spec: step 7 of M83's build. The game will log one line per choice (M90 writes the first; off-ball and defence follow):
 `CHOICE <player id> off|def|ball <action> <x>,<z> <score> top|drawn of <action>=<score>,...`
