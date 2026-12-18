@@ -5,17 +5,22 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, 14:15, Agent main chat, after M90)
+## Now (18 Dec 2026, 16:30, Agent main chat, after M95)
 
-**Waiting on:** the Mediator, to review M90. Next for the main chat: M91 (every body meets the ball), then 5v5 steps 3, 6 and 5 once written. Tonight's overnight run depends on them.
-- M90 (`fiveFree`, on): in 5v5 any of the ten is passed to, handles, shoots, guards and throws in; five seeded games, 0 frozen, 0 placements, 2v2 unchanged. Trust: the counts are
-  exact; the sharing comes mostly from throw-ins and won balls, only 36 passes in play a game. Men away from the ball still stand on set spots and let the ball through.
-- Second chat (18 Dec, 16:12): M92 finished (baseline re-recorded, `npm run check` passes); M89 waits for review: bots keep 87 to 89% of throw-ins after a make (70 to 80% before), but about 1 throw-in in 100 is still a step onto the court. Next: 5v5 step 4, once written. Duet: M93 and M94 Done.
+**Waiting on:** the Mediator, to review M95 (main chat), M89 and M92 (second chat). Next for the main chat: M91 (every body meets the ball), then 5v5 steps 3, 6 and 5 once written.
+Tonight's overnight run depends on them.
+- M95 (inside `fiveFree`): in 5v5 a bot passes to any man the ball would reach, with no distance limit: 57 passes in play a game (32 before), 97% caught, 2v2 unchanged. Trust: the counts
+  are exact (five seeded games, 0 frozen); not watched on screen. The pass score changed too (what the pass gains, no flat bonus), for the Mediator to judge.
+- **Still wrong in 5v5:** about 10 shots a game at 1%, nearly all from a man picked up full court whose dribble is dead and whose team-mates are past the 16 m a pass can fly or guarded (step 3).
+  Men away from the ball still stand on set spots and let the ball through (M91, step 3).
+- Second chat (16:12): M92 and M89 wait for review: bots keep 87 to 89% of throw-ins after a make (70 to 80% before), but about 1 throw-in in 100 is still a step onto the court. Next: 5v5
+  step 4, once written. Duet: M93 and M94 Done.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
 **Proposals for the Mediator** (not tasks):
-- After step 3, count how often a pass in play was possible and what ruled it out (M90 Results).
+- A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
+- `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow) fails about half the time on main: `npm run check` fails at random on it.
 - 2v2 draws the help defender in a deep squat for one frame after a change of possession (src/help.js `drawHelp`; fixed for 5v5 only).
 - The bug log records the first four seats only (src/buglog.js 28): a 5v5 glitch is not fully in CJ's file.
 - The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
@@ -156,6 +161,21 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (18 Dec 2026, 14:15, Agent main chat, after M90)
+
+**Waiting on:** the Mediator, to review M90. Next for the main chat: M91 (every body meets the ball), then 5v5 steps 3, 6 and 5 once written. Tonight's overnight run depends on them.
+- M90 (`fiveFree`, on): in 5v5 any of the ten is passed to, handles, shoots, guards and throws in; five seeded games, 0 frozen, 0 placements, 2v2 unchanged. Trust: the counts are
+  exact; the sharing comes mostly from throw-ins and won balls, only 36 passes in play a game. Men away from the ball still stand on set spots and let the ball through.
+- Second chat (18 Dec, 16:12): M92 finished (baseline re-recorded, `npm run check` passes); M89 waits for review: bots keep 87 to 89% of throw-ins after a make (70 to 80% before), but about 1 throw-in in 100 is still a step onto the court. Next: 5v5 step 4, once written. Duet: M93 and M94 Done.
+
+**Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
+
+**Proposals for the Mediator** (not tasks):
+- After step 3, count how often a pass in play was possible and what ruled it out (M90 Results).
+- 2v2 draws the help defender in a deep squat for one frame after a change of possession (src/help.js `drawHelp`; fixed for 5v5 only).
+- The bug log records the first four seats only (src/buglog.js 28): a 5v5 glitch is not fully in CJ's file.
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ### Now (replaced) (18 Dec 2026, 12:50, Agent main chat, after M88 and M83's sizing)
 

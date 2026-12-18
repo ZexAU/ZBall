@@ -334,7 +334,7 @@ its Why line are met.
 ## Open tasks
 
 ## M95: 5v5: a bot can pass to anyone he can reach, not only a man within 7 m
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the main chat, now (before M91)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the main chat, now (before M91)
 Why: CJ, 18 Dec 13:42 (M90's sentence): the shots are spread "because the bots chose to share it"; 17 Dec 11:52: "open up the rules to allow them to do anything". M90 (archive): in 86% of his decisions a
 5v5 handler has no pass to weigh, mostly because `passRange` (7 m, a stand-in from before there were team-mates to aim at) rules a man out by distance alone.
 Passes if (confirmed by CJ, 18 Dec 15:28: "that is correct. if it's the correct decision, distance doesn't matter"; his case: "when they get picked up full court and their team mates run all the way
@@ -355,7 +355,56 @@ Pass lines:
    none taken while such a pass was open (a shot as the clock runs out excepted, counted apart). A 1% shot with no pass open is left as it is and listed: that is for step 3.
 Reading rule: exact. Stop condition: if a flight read for four men slows the game more than 10%, stop and report.
 Expected in CJ's game: in Watch 5v5 the ball swings round the floor, with long passes up the court to an open man.
-Results (Agent): -
+Results (Agent): built 18 Dec 15:27 to 16:30 (size 30: over, see "Time"). Commit 92ed01d on main, on top of M89 and M92. Files: src/five.js (`fivePassRead`, `fivePassFlight`, `fiveBindOff`, `FIVE.read`),
+src/bot.js (`passOptions`, `sayBall`, `act`, the dead-dribble branch of `decide`), src/intercept.js (`icPath` can start from a pass not thrown yet), src/tuning.js and src/panel.js (`passShot`),
+tools/stall-find.js, tools/stall-hunt-sum.js ('kept' in a CHOICE line), docs/headless-sim.md, docs/STATE.md.
+**What was built, and two things the Mediator should judge because the Spec does not name them:**
+- The read: the pass is flown as `passTo` throws it (chest, then lob) from where he will be after the wind-up to where the man will be, against all five defenders (`icIntercept`; in the pass's first 0.25 s only
+  a body in its way stops it, the game's own rule). **No bounce pass is read:** it goes down the chest pass's line, slower, and this read lets hands reach the floor, so it is never open when the chest
+  pass is not. (Tried first: 6 of 11 caught, and nearly all the extra computer time.)
+- **(1) The pass score changed.** With the limit gone and M90's score, 42% of passes (232 of 553) went straight back to the passer within 2 s: the flat 0.45 "for moving the ball" made each man the better
+  option to the other. That is a pass because a pass was due, so it is out, in 5v5 only: a pass is now worth what it gains, his room and his shot against the handler's own, up or down. `passShot` 0.35
+  (the Agent's guess) is now 1: a point is a point, as for the handler's own shot.
+- **(2) The last 2 s of a dead dribble:** the +1 for getting rid of the ball went to the shot only; the pass now gets it too. It was the cause of a 1% heave with a man open.
+- Found on the way and fixed, 5v5 only: a pass back to the man who had just thrown it could not be caught for 0.4 s (his "do not snatch your own pass back" pause).
+- CHOICE lines: he weighs ten times a second, so a line is written when he takes up another option or what is on offer changes, not for every identical weighing. Throw-ins are M89's.
+Before = main eb096c5; after = this commit; both measured with the new tool.
+1. `fiveFree` 0 and the defaults: regression "same as baseline" (browser and headless), no re-record. 2v2 seeds 1 to 3, whole logs, before against after: 0 lines differ (but for the settings dump, `passShot`).
+   `npm run check` exit 0. An earlier run failed on the shooting elbow in tools/mocap/shot-live.js ("1.75 m L-dribble side"): that check is **flaky on main**: run alone 4 times each, main failed 2, this build 0.
+2. `node tools/stall-find.js --sizes 5 --seeds 1-5`:
+   | | Before | After |
+   |---|---|---|
+   | Weighings with nobody to pass to | 86% (the Mediator's count) | 68% (9,655 of 14,255) |
+   | Passes in play a game | 32 | 57 |
+   | Caught by the man meant, under 7 m | 125 of 157 (80%) | 255 of 261 (98%) |
+   | 7 to 12 m | 3 of 3 | 20 of 23 (87%) |
+   | over 12 m | none thrown | 1 of 2 |
+   | Lost to the other side / out (all distances) | 14 / 8 | 2 / 7 |
+   | Straight back to the passer within 2 s | not counted | 71 of 289 (25%) |
+   Men ruled out, after: own guard there first 17,710; out of reach 17,603; another defender in the line 8,641; out of bounds 5,436; under 1.5 m 1,546 (the game aims no pass that close); offered 6,084.
+   "Out of reach": looked at on two earlier games: about three quarters were over 16 m away, as far as the game's 13 m/s pass goes; most of the rest were men running from the ball. Long passes are few; a man
+   over 12 m gives every defender a second or more. In this sample they are lost more often than short ones (3 of 23 and 1 of 2 against 6 of 261); too few to call the read wrong. No limit added.
+   Share of attempts, before / after: home 19 21 15 19 26 / 18 34 15 8 25%; away 20 25 10 18 27 / 24 26 16 11 24%. **Seats 4 get less than before (19 to 8%, 18 to 11%)**: not looked into.
+   0 placements, 0 frozen in both. Speed, two runs each: 52.7 and 52.9 ms of computer time a second of play before, 54.4 and 53.5 after: +2%.
+3. Every one of the 289 passes was the 'top' of its line; none 'kept' or drawn. With (1) there is no bonus for passing as such; `passBase` (0.75) is under the 1.0 of looking for a spot, so it passes only for a gain.
+4. The choices table (CHOICE lines, 0 unreadable). Points are per possession in which it was chosen, against possessions where it was on offer and not chosen:
+   | Choice | Times | Points, chosen | Points, open and not chosen |
+   |---|---|---|---|
+   | drive | 1,692 | 1.22 | 0.90 |
+   | find a spot (attack) | 489 | 1.19 | 1.19 |
+   | throw-in | 381 | 1.02 | - |
+   | pass | 289 | 1.59 | 1.25 |
+   | shoot | 192 | 1.47 | 1.02 |
+   | hold | 94 | 0.81 | 1.50 |
+   A pass on offer and not taken still brings 1.25, so this does not prove passes cause the points.
+5. CJ's case. Shots at 5% or less: before 53, a pass that would get there open for 5; after **51, open for 1**. None was late in the clock (4 s or less). The 1 (seed 4, 223.24 s): nobody was open when he decided
+   (his line lists only the shot); the man came open within the next hundredth of a second, as the count ran out. **So the 1% shots themselves are not fewer.** All 51 are dead dribbles with the 5 s count
+   running out; on the run before M89 was merged, 32 of 38 were from over 16 m: he is picked up full court, loses his dribble, and his team-mates are further off than a pass can fly or are guarded. For step 3
+   (somebody comes back for the ball). `stall-find.js` prints every one with time, seat, distance and who was open.
+Not done or still wrong: the off-ball bot still picks spots within 6.4 m of the ball (`passRange`, src/teammate.js `offBotPick`): step 3. The read takes the receiver to run straight on; he can turn.
+Nobody has watched it on screen (no drawing changed). With M95 in, throw-ins after a make lost: 38 of 243 (16%) against 30 of 251 (12%) before: not looked into, M89's reviewer should know.
+Time: 63 minutes against 30: the ping-pong, the reads that did not match what the game does, and M92 and M89 landing meanwhile (each needed a full re-run).
+Proposed follow-ups: a harder long pass (the game has one speed, 13 m/s, so no ball goes over about 16 m: CJ's "long passes up the court" stop there); the flaky elbow check.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
