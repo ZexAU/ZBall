@@ -301,10 +301,11 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (CJ, 18 Dec 12:24: "split the work between the main and second agent. Duet can have M85"), each in this order:**
-- **Main chat** (throw-ins and bot choices: src/rules.js, src/bot.js, src/teammate.js): M88, M89, M83 step (a).
-- **Second chat** (shooting, finishing, sound, the replay tool): M87, M76, M69, M68, M66.
+- **Main chat** (throw-ins and bot choices: src/rules.js, src/bot.js, src/teammate.js, src/five.js): M88, M83 step (a), then M83's build once the Mediator has written it. **M83 is the priority: tonight's
+  overnight run depends on it (CJ, 18 Dec 12:28).** Step (a) in 30 minutes: the table, the choice design, the work counted; set Ready for review at once.
+- **Second chat** (shooting, finishing, sound, the replay tool, the throw-in pass): M87, M89, M76, M69, M68, M66.
 - **Duet:** M85 (measure only).
-M88, M89, M85 and M87 before the next overnight run. Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
+M83's build, M88, M89 and M87 before tonight's overnight run (M85 if it is ready; the hunt skips frozen games). Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather.
 **Owed, not yet written as tasks** (write each when its turn comes, from CJ's words in DECISIONS): the speed jump after the dunk release (M55);
@@ -350,7 +351,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M89: The bots get the ball in after a basket: the inbounder throws only a pass that is open
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the main chat, 2nd (after M88)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, 2nd, after M87 (moved from the main chat 18 Dec 12:28 so M83 can start; land it before M83's build starts: both change src/bot.js and src/teammate.js)
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
 Not done): the bots lose 42% (2v2) and 48% (5v5) of their throw-ins after a make. The bot waits 0.8 to 2 s, then passes to its one team-mate with no look
 at the defence (src/bot.js `throwIn()`), mostly into a defender standing in front of him; the team-mate often stands still.
@@ -421,7 +422,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M83: 5v5's six extra players choose for themselves: the open off-ball action set (design and first build)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: to be set by the Mediator after step (a) (a count of the work first)        For: the main chat, 3rd: step (a) only
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: to be set by the Mediator after step (a) (a count of the work first)        For: the main chat, 2nd, right after M88: step (a) now; the build follows today (CJ, 18 Dec 12:28: "M83 is a priority to do next because tonights actual work depends on it")
 Why: CJ, 17 Dec 11:52 (docs/DECISIONS.md Part B; docs/headless-sim.md "5v5"): "open up the rules to allow them to do anything rather than
 coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the outcomes." 18 Dec 02:32: the
 overnight run "should look for bugs, but primarily be about exploring AI choices and the freedom side of it." 04:17: "im pretty sure i requested
@@ -439,7 +440,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M76: The brick sound only for real bricks: full for long shots, softer for mid-range, none for dunks
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: the second chat, 2nd
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: the second chat, 3rd
 Why: CJ, 18 Dec 03:04: "the brick noise (ball bouncing off the rim after a bad miss) plays on any contact. it should only happen from long
 field goals as is, a less intense version for mid range bricks, and none for dunks, because it will trigger 3-4 times due to minor contacts."
 Today: `src/fx.js` 474-478 plays `fxPlay('rim', 0.15 + lv * 0.85)` on every new rim contact, scaled only by ball speed; a dunk has its own
@@ -462,7 +463,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
-Status: Open (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the second chat, 4th (after M69: CJ's log of the skate can then be replayed)
+Status: Open (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the second chat, 5th (after M69: CJ's log of the skate can then be replayed)
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
 M65 (archive, Duet): on the planted gait the gather never drives the feet (src/finishing.js 68-80; src/player.js 89; src/anim.js 471, 649);
 the running stride clock runs on (305-307), the hip sink presses a late swing foot onto the floor while it is re-aimed with the body (309):
@@ -490,7 +491,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M69: Bug-log replay works again (it crashes in the help defender's drawing)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, 3rd
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, 4th
 Why: CLAUDE.md: "Glitches: ask for a bug log, don't guess"; the replay is how a log is read in motion. Mediator, 18 Dec 03:20 (M65): `node
 tools/buglog.js mediator/buglogs/2026-12-18-0230-gather-skate.json.gz --replay` crashes in Chromium on main and on the log's commit 443c0fd:
 `drawHelp` (src/help.js 291) "Cannot set properties of undefined (setting 'visible')", from renderState (src/loop.js 94), before any frame.
@@ -511,7 +512,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M66: Bots jump as high as they can for a dunk, not only as high as it needs
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the second chat, 5th (after M68: both change src/finishing.js)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the second chat, 6th (after M68: both change src/finishing.js)
 Why: CJ, 18 Dec 02:37: "allow bots to jump as high as they can for dunks, removing the economical way they dunk now. eventually it will be a
 scale, for now and for testing, make it up to highest with a bit of leeway as long as the shot allows it." Observation 7
 (`docs/research/gamemodes/stat-sheet-notes.md`): "only as high as required isn't a very common trait for high flyers" (CJ). Today the
