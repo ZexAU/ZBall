@@ -39,8 +39,7 @@ frozen. In older text, "Animation" and "/test/" mean main; a new switch is on by
    the checks re-run, the logs and numbers, the film or contact sheets. A comparison tool is trusted only after it shows zero
    against itself and fails on a known-bad case.
 8. **Verdict**: judged against CJ's words in the Why line first, the Pass lines second (CJ, 18 Dec 13:40: "no one ever stops and checks why that pass ever matters"; agreed 13:42).
-   Done or Not done, with reasons per Pass line. A fix is a new task, not new rounds inside the old one. Only Done
-   work goes to CJ. When his game disagrees with the expectation, record it under the task and in `docs/review-lessons.md`, and
+   Done or Not done, with reasons per Pass line. A fix is a new task, not new rounds inside the old one. CJ may play work that is pushed and not yet Done, told so (rule 18). When his game disagrees with the expectation, record it under the task and in `docs/review-lessons.md`, and
    fix the Pass lines, not only the code.
 9. **Nothing CJ asks for is lost.** Every request he makes goes under "Asked for, not yet a task" (below) the same turn, in
    his words with the date. It leaves that list only by becoming a task (its number noted) or by CJ dropping it.
@@ -78,6 +77,10 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
 17. **Roadmap line.** Every task names the line of CJ's Roadmap it serves (the Roadmap tab of his "ZBall briefing" doc; only he edits it). If it
    serves none, it says "none" and why, and is not handed over before his yes, quoted with its date. [CJ: "Every task names the roadmap line it serves. If none, say so and ask me before building."]
 
+18. **Quick checks, push, CJ looks; the long tests come after and are the Mediator's.** (CJ, 19 Dec 01:57 to 02:00: "M66 has taken 33 mins, i thought it'd be a quick one"; "35 mins, really?"; asked for it to be written down.) The Mediator sorts every task's Pass lines in two:
+   **Before the push**, the Agent's, about 5 minutes of running in all: the regression off and on, `npm run check` once, one or two seeded games, the stills. **After the push**, the Mediator's: more seeds, before-and-after tables, `calibrate -- --verify`, anything over about 5 minutes. A long test stands before the push only where a mistake could not be seen in play and could not be switched off; the task then says so and why.
+   Before a task is handed over the Mediator adds up the minutes its tests run, and puts that in the size: building and testing apart. CJ may play it between the two; he is told it is "not fully tested yet". An overnight run never takes a change to play whose long tests are not done: they are done first, or its switch is off for the night.
+
 ## The Agent's rules
 
 1. Build only what the Spec says. If it is unclear, wrong, or rests on data that may not exist, or cannot be traced to CJ's
@@ -96,6 +99,8 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
 9. **Report a hitch the moment it starts.** A stall, a run that will not finish, a wrong turn or a cause you cannot find: tell CJ in
    one line in chat as soon as you know it will cost more than about 10 minutes, with what you are trying next; do not work on silently.
    (CJ, 18 Dec 00:03: "it stalled on a task and killed about 30 mins. it should report back as soon as it hits an extended hitch".)
+
+10. **Push as soon as the "Before the push" lines hold**, say so to CJ in one line, and stop. Do not run the "After the push" lines: they are the Mediator's (its rule 18). If a task still has its tests in one list and they would take more than about 5 minutes, run the quick ones, push, and say in the Results which are left.
 
 ## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
 
@@ -116,7 +121,7 @@ unless its task says so; it writes its task's Results and the files its task nam
 
 ```
 ## M<n>: <title>
-Status: Open        Issue: #<n>        Opened: <date>        Branch: main        Size: <minutes>        For: <which chat>
+Status: Open        Issue: #<n>        Opened: <date>        Branch: main        Size: <minutes to build> + <minutes its tests run>        For: <whose area>
 Roadmap: line <n>, <its name> | none, because <...>; CJ's yes: "<his words>", <date>
 Born from: CJ's words | the Results of M<n> (its one follow-up) | the Results of M<n>; CJ's yes: "<his words>", <date>
 Why: CJ, <date>: "<his words>"
@@ -124,8 +129,10 @@ Question it answers: <in CJ's words>
 Could never produce: <a result this Spec could never give; if CJ wants that result, stop and ask him>
 Spec: <what to build or measure; what must not change>
 Switch: <setting>, on by default; regression with it off equals the baseline.
-Pass lines:
+Pass lines, before the push (Agent, about 5 minutes of running in all):
 1. ...
+Pass lines, after the push (Mediator):
+2. ...
 Reading rule: noise margin <measured how>; stop condition <...>.
 Expected in CJ's game: <what he should see>
 Results (Agent): -
@@ -392,6 +399,7 @@ Spec: inside `brickByShot` (M76's distances and levels stay): no clank for a sho
 Must not change: the dunk's own cue, the swish, board and net cues; the game.
 Switch: `brickMissOnly` (on by default), inside `brickByShot`; with it off as M76.
 Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check` passes. 2. `node tools/brick-count.js`, 2v2 seeds 1 to 6 and 5v5 seeds 1 to 3, off and on, with two more columns (went in or not; first touch inside or outside): clanks on a shot that went in 0; misses off the outside as today; at most one a shot.
+Order (rule 18): before the push: line 1, and line 2 on 2v2 seeds 1 and 2; after it, the Mediator's: the rest of line 2.
 Reading rule: exact, seeded. Stop condition: none.
 Expected in CJ's game: a three that drops in off the rim is silent but for the net; a long brick clanks.
 Results (Agent): -
@@ -411,6 +419,7 @@ Spec: the big word stays; under it a small plain line (`fxCallout` already takes
 Must not change: when a pop-up appears and how long; the sounds; the game.
 Switch: `calloutPoints` (on by default); off as now.
 Pass lines: 1. As M112 line 1. 2. In a seeded 5v5 and a 2v2 game every basket pop-up's points equal the change of the score at that moment: differences 0. 3. A still of each kind, at 1080p and on a phone-sized screen, looked at: nothing cut off, nothing over the score.
+Order (rule 18): all before the push; line 2 on one 2v2 and one 5v5 game.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: "JAM, Dunk +2"; "STEAL, Red 3".
 Results (Agent): -
@@ -430,6 +439,7 @@ Spec: in every half-court mode drawn on the full court: a grey, half-transparent
 Must not change: the game; the half in play.
 Switch: `halfStripe` (0 = none), on by default.
 Pass lines: 1. As M112 line 1. 2. Stills: half court from both iso sides and the follow camera, full court, free play, looked at: the lines of the court still read through it; no flicker on the floor in 60 frames of a moving camera.
+Order (rule 18): all before the push.
 Reading rule: none needed. Stop condition: none.
 Expected in CJ's game: half-court games show the far half softly striped out.
 Results (Agent): -
@@ -450,6 +460,7 @@ Spec: base and padding behind the wall line, outside the floor anybody can reach
 Must not change: shots from in front; the rim and the board.
 Switch: `hoopBack` (on by default); off: today's base, colliders and walk-round, and the regression equals the baseline; re-record with it on.
 Pass lines: 1. Off "same as baseline", on re-recorded; `npm run check` passes. 2. 2v2 and 5v5 seeds 1 and 2 (cut from 1 to 5 by the Mediator, 19 Dec 02:00; the Mediator runs the others), off and on: touches of the support by a man and by the ball, by part (base, pole, arm): on the floor 0; throw-ins after a make: time to walk out, lost (36 of 395 in 5v5 with M107); frozen and placements 0. 3. The 558 planned shots of `npm run calibrate -- --verify` (about 16 minutes a run): **the Mediator runs it, not the Agent** (02:00). 4. Stills from both iso sides, the follow camera and under the basket, looked at, sent to CJ.
+Order (rule 18): before the push: lines 1 and 4, and line 2 on seeds 1 and 2; after it, the Mediator's: the rest of line 2, line 3.
 Reading rule: exact, seeded. Stop condition: 90 minutes.
 Expected in CJ's game: men run through the space behind the board; the throw-in after a basket is quicker; the hoop looks like an arena's.
 Results (Agent): -
@@ -469,6 +480,7 @@ Spec: with `dunkPhysics` on, the call-out of a dunk keeps its words (Dunk, how s
 Must not change: the game; jump shots and lay-ups.
 Switch: none (a number not drawn); say so in the register.
 Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check` passes. 2. A still of a dunk's call-out. 3. The list.
+Order (rule 18): all before the push.
 Reading rule: none needed. Stop condition: none.
 Expected in CJ's game: dunks say Dunk, not 34%.
 Results (Agent): -
@@ -489,6 +501,7 @@ Spec: (a) the shot model knows the board: for a spot whose flight would meet the
 Must not change: shots from in front (their shown and real chances agree to within 1 point in every tenth, below).
 Switch: `boardShot` (on by default); with it off the regression equals the baseline; re-record with it on.
 Pass lines: 1. Off: "same as baseline"; on: re-recorded; `npm run check` passes. 2. 558 planned shots from in front (`npm run calibrate -- --verify`): as before. 3. From behind the board, a grid of spots, 100 shots a spot: shown against real within 5 points in every spot group; how many spots have no way over. 4. 5v5 seeds 1 to 10, off and on: shots from behind the board, shown and real; points a possession.
+Order (rule 18): before the push: line 1, and line 3 on five spots behind the board; after it, the Mediator's: line 2, the whole grid of line 3, line 4. The calibration itself is building, not testing: say what it takes before starting it.
 Reading rule: 100 shots a spot give about 5 points either way. Stop condition: 2 hours.
 Expected in CJ's game: under and behind the board the number is low, bots look for something else, and a shot from there loops up over the board.
 Results (Agent): -
@@ -519,6 +532,7 @@ Pass lines:
 3. The bug log exported after the second run has no more checkpoints than the first, and its marks still work from the pad (L3 + R3 while a stick is held over).
 4. Stills of the six views and of one close follow in Watch 5v5, looked at, sent to CJ.
 5. Frame time with a close follow against today's view (median and worst, in the test browser).
+Order (rule 18): before the push: lines 1, 2, 4; after it, the Mediator's: lines 3 and 5, and line 2 on another seed.
 Reading rule: line 2 is exact. Stop condition: at 2 hours push what works (views, zoom, freeze first) and write up the rest.
 Expected in CJ's game: in Watch 5v5 the pad flies the camera; he can sit behind a defender at quarter speed and step it frame by frame; the mouse zooms and never moves the ball.
 Results (Agent): -
@@ -538,6 +552,7 @@ Spec: inside `fiveFree`, in place of the fixed list of src/offdef.js (guard, hel
 Must not change: 1v1 and 2v2; the man guarding the ball; a throw-in's limits (M96).
 Switch: `fiveDefOpen` (on by default), inside `fiveDefFree`; off as now.
 Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; 1v1 and 2v2 seeds 1 to 3 line for line; on re-recorded if it differs; `npm run check` passes. 2. `node tools/stall-find.js --sizes 5 --seeds 1-10`, off and on: where defenders stand, the share of time within 1 m of one of today's six answers (it must fall), and within 3 m of his man with the ball over 16 m from the rim. 3. Points a possession for and against, with the spread between games; open shots at the rim given up; two defenders within 1.5 m, share of time; placements and frozen 0. 4. How often somebody is past half court when his side wins the ball, what came of it, and the same with `explore` 0.2. If it never pays, say by how much: that is an answer.
+Order (rule 18): before the push: line 1, and lines 2 and 3 on seeds 1 and 2; after it, the Mediator's: seeds 3 to 10 and line 4.
 Reading rule: exact, seeded; a difference counts over the spread in line 3. Stop condition: 2 hours; or points against up by more than that spread: push it off by default and say why. Do not raise a weight to make leaking out happen.
 Expected in CJ's game: defenders sag, drift into lanes and gamble; now and then one is gone early when a shot goes up.
 Results (Agent): -
@@ -575,6 +590,7 @@ Spec: the bot's choice to start a dribble (2v2 and 5v5; 1v1 too, where he can on
 Must not change: a person's dribble; the forced pick-up itself.
 Switch: `dribbleRoom` (on by default); with it off the regression equals the baseline.
 Pass lines: 1. As M101 line 1. 2. Dribbles lost within 1 s of the first bounce, off and on, 1v1, 2v2, 5v5, seeds 1 to 5, full court and half; what he did instead; 5 s violations; steals; points a possession. 3. No bot stands with a live ball until the 5 s run out more often than now.
+Order (rule 18): before the push: line 1, and line 2 on seeds 1 and 2; after it, the Mediator's: the rest of lines 2 and 3.
 Reading rule: exact, seeded. Stop condition: if violations rise by more than the dead dribbles fall, stop.
 Expected in CJ's game: bots stop killing their own dribble the moment they catch it.
 Results (Agent): -
@@ -629,6 +645,7 @@ Pass lines:
    percentile); the hand's height over the rim at the top (median); dunks that fell back to the leeway or below; made rate, open made.
 3. A short dunk from close and a dunk from the far edge of the window (scripted or seeded): the take-off speed and apex before and after.
 Keep it lean: each check once. Report a hitch at once (Agent rule 9).
+Order (rule 18): before the push: line 1, and line 2 on seeds 6 and 7; after it, the Mediator's: line 2 on seeds 8 to 10, line 3.
 Reading rule: seeded; line 2 is a measure, the share's median must rise to 0.9 or more (full less the leeway). Stop condition: if a full jump
 breaks most dunks (made rate down more than 10 points), stop and report where the ball meets the rim.
 Expected in CJ's game: bots go up high for dunks, clearing the rim by a good margin, instead of skimming it; your own dunks as before.

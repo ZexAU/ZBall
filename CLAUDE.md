@@ -77,7 +77,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   everything passes through the repo. Section owners and both sets of rules are at the top of `mediator/TASKS.md`. The Agent
   builds only what a task's Spec says, writes evidence under Results, never sets Done, and suggests rather than decides (its
   proposals go to the Mediator under Results or in the proposals list of `docs/STATE.md` "Now"); the Mediator checks the evidence
-  itself and only Done work goes to CJ, with what he should expect. CJ's game is the final check. Each chat starts cold:
+  itself and tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). CJ's game is the final check. Each chat starts cold:
   read this file, `docs/DECISIONS.md`, the "Now" section of `docs/STATE.md` (the state), then the task. Nothing important
   lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.
   Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. All work goes on `main`
@@ -109,6 +109,9 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   both players), then read it with `node tools/buglog.js FILE`. If the file lacks what you need, add a column rather than guess.
 
 ## Testing (CJ's rule, to keep turnaround fast)
+
+- **Push early (CJ, 19 Dec):** quick checks first, about 5 minutes of running in all (the regression off and on, `npm run check` once, a game or two, stills), then push so CJ can look. Longer tests (many seeds, before-and-after tables,
+  `calibrate -- --verify`) come after the push and are the Mediator's (`mediator/TASKS.md` rule 18, Agent rule 10). An overnight run only takes changes to play whose long tests are done.
 
 - **UI, menus, HUD, layout, text, colours, settings** (things CJ can check by eye): `npm run check` plus at most one quick
   pass of the changed screen. Skip bot sims and the two-tab online test; merge and let CJ test.
