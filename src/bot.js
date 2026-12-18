@@ -541,7 +541,7 @@ class Bot {
     if (P.liveRestarts > 0 && outD < 0.6 && held < 3.5) { const m = side ? botStick(0, Math.sign(p.z), 0.7) : botStick(Math.sign(p.x), 0, 0.7); return { ...BOT_NEUTRAL, ...m }; }
     if (this.ibFor !== ib.t) { this.ibFor = ib.t; this.ibWait = 0.8 + Math.random() * 1.2; }
     if (simTime - (ib.outT != null ? ib.outT : ib.holdT) < this.ibWait) return BOT_NEUTRAL;   // M81: the look starts once he is out
-    if (fiveFreeOn() && this.ibSaid !== ib.t) { const O = this.inboundTo(p); if (O.length) { this.sayChoice(CTX.att.id, 'ball', 'throwin:' + O[0].to.id, fivePos(O[0].to), O[0].s, O); fiveBindOff(O[0].to); } }
+    if (fiveFreeOn() && this.ibSaid !== ib.t) { const O = this.inboundTo(p); if (O.length) { this.sayChoice(CTX.att.id, 'ball', 'throwin', fivePos(O[0].to), O[0].s, O); this.sayPassFor('the throw-in', O[0].to); fiveBindOff(O[0].to); } }
     if (this.ibSaid !== ib.t) { this.ibSaid = ib.t; log('BOT', this.name + ': passes the throw-in to the teammate after ' + held.toFixed(2) + ' s'); }
     const m = botStick(mate.x - p.x, mate.z - p.z, 0.25);
     return { ...BOT_NEUTRAL, ...m, pass: true };
@@ -568,7 +568,8 @@ class Bot {
     return out;
   }
   // The line the overnight table reads (tools/stall-hunt-sum.js): CHOICE <id> <off|def|ball> <action> <x>,<z> <score> top|drawn of <action>=<score>,...
-  sayChoice(id, side, act, at, score, opts) { log('CHOICE', id + ' ' + side + ' ' + act + ' ' + at.x.toFixed(1) + ',' + at.z.toFixed(1) + ' ' + score.toFixed(2) + ' top of ' + opts.map(o => o.k + (o.to ? ':' + o.to.id : '') + '=' + o.s.toFixed(2)).join(',')); }
+  sayChoice(id, side, act, at, score, opts) { log('CHOICE', id + ' ' + side + ' ' + act + ' ' + at.x.toFixed(1) + ',' + at.z.toFixed(1) + ' ' + score.toFixed(2) + ' top of ' + opts.map(o => o.k + '=' + o.s.toFixed(2)).join(',')); }
+  sayPassFor(what, q) { log('PASS', this.name + ': ' + what + ' is for ' + q.id); }
   // M90: whom a throw-in goes to: the team-mate with the most room, the clearest line and not too far (M89 replaces the read)
   inboundTo(p) {
     const foes = players.filter(q => q.team !== CTX.att.team && playerOn(q)).map(fivePos), out = [];
@@ -576,7 +577,7 @@ class Bot {
       if (q === CTX.att || q.team !== CTX.att.team || !fiveCanBind(q)) continue;
       const m = fivePos(q), md = Math.hypot(m.x - p.x, m.z - p.z); if (md < 1.5 || isOut(m.x, m.z, 0.3)) continue;
       let room = 3, line = 1.5; for (const t of foes) { room = Math.min(room, Math.hypot(t.x - m.x, t.z - m.z)); line = Math.min(line, offSegDist(t.x, t.z, p.x, p.z, m.x, m.z)); }
-      out.push({ k: 'pass', to: q, s: room / 3 + line - 0.08 * md });
+      out.push({ k: 'throwin', to: q, s: room / 3 + line - 0.08 * md });
     }
     return out.sort((a, b) => b.s - a.s);
   }
@@ -590,7 +591,7 @@ class Bot {
       if (this.choice.to) {
         const q = this.choice.to;
         if (!fiveCanBind(q)) { this.choice = null; this.thinkT = 0; return { ...BOT_NEUTRAL, protect }; }   // someone left the floor since he chose: think again
-        this.sayChoice(CTX.att.id, 'ball', 'pass:' + q.id, fivePos(q), this.choice.s, this.opts); fiveBindOff(q);
+        this.sayChoice(CTX.att.id, 'ball', 'pass', fivePos(q), this.choice.s, this.opts); this.sayPassFor('the pass', q); fiveBindOff(q);
       }
       this.choice = null; this.giveGo = simTime; this.callT = simTime + 0.5;
       const m = botStick(mate.x - V.p.x, mate.z - V.p.z);

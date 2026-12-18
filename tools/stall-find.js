@@ -282,8 +282,9 @@ const GAME = size => `(() => {
     const A = SUM.choiceMerge(G.map(x => x.choiceAgg)); console.log(A.lines ? SUM.choicePrint(A).join('\n') : `CHOICE lines: none in ${G.length} games`); }
   // M90: per seat over the games of each size
   for (const size of SIZES) { const G = out.games.filter(x => x.size === size && !x.error), ids = [...new Set(G.flatMap(x => x.audit.usage.map(u => u.id)))];
+    const fga = id => G.reduce((a, x) => a + x.audit.usage.filter(u => u.id === id).reduce((b, u) => b + u.fga, 0), 0);
     const sum = (id, k) => G.reduce((a, x) => a + ((x.seatN[id] || {})[k] || 0), 0);
-    console.log('\n| ' + size + 'v' + size + ' seat | Passes caught | Field goal attempts | Times on the ball | Times guarding it |\n|---|---|---|---|---|\n' +
-      ids.sort().map(id => '| ' + id + ' | ' + sum(id, 'caught') + ' | ' + G.reduce((a, x) => a + x.audit.usage.filter(u => u.id === id).reduce((b, u) => b + u.fga, 0), 0) + ' | ' + sum(id, 'onBall') + ' | ' + sum(id, 'guards') + ' |').join('\n')); }
+    console.log('\n| ' + size + 'v' + size + ' seat | Passes caught | Field goal attempts | Share of the team attempts | Times on the ball | Times guarding it |\n|---|---|---|---|---|---|\n' +
+      ids.sort().map(id => '| ' + id + ' | ' + sum(id, 'caught') + ' | ' + fga(id) + ' | ' + (100 * fga(id) / Math.max(1, ids.filter(q => q.slice(0, 4) === id.slice(0, 4)).reduce((a, q) => a + fga(q), 0))).toFixed(0) + '% | ' + sum(id, 'onBall') + ' | ' + sum(id, 'guards') + ' |').join('\n')); }
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 })().catch(e => { console.error(e); process.exit(1); });
