@@ -5,18 +5,19 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, 22:25, Agent main chat, after M101)
+## Now (18 Dec 2026, 23:15, Agent second chat, after M104)
 
-**Waiting on:** the Mediator, to review M101 and to decide on the stale speed (first proposal below). Next for the main chat: M99 (the passer looks once more as he lets go), then M102; neither started.
+**Waiting on:** the Mediator, to review **M104**. M101 is Done. Main chat: M107 (a man keeps his own speed when he gets the ball), then M99, M102. Second chat: M105 next, then M76, M69, M68, M66.
+- **M104** (`laneAll`, on; 5v5): the man with the ball reads all five defenders. A lane with a body in it read as open: 50.6% to 1.1% (five games). Dunks 45 to 30% of shots, passes nearly double, points a possession level, turnovers 38 to 43% (more men running out of bounds after a catch: probably M107's bug). Trust: the counts are exact; not watched on screen; re-run after M107.
 - M101 (`throwerIn`, on; 2v2 and 5v5, full court): the man who threw the ball in runs straight back on, and 2v2's man off the ball comes to where he can be passed to. Over 20 seeded 2v2 games, shots from beyond 12 m 174 to 11. Trust: the counts are exact; not watched on screen.
 - M98 (5v5 attackers go where they want) is Done.
 - **Still wrong:** about 14% of throw-ins after a make are lost in 2v2, half of them from the stale speed; about 8% of 5v5 passes in play are cut out (M99); no screens.
-- Second chat: M97 and M100 are Done (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **M103 waits for review**: what they try is worth trying (other places off the ball, nothing near certain to fail), and tonight plays 5v5 only. Attackers off the ball are in it too, now that M98 is on main. Next: M101 (before tonight's run), then M76, M69, M68, M66.
+- Tonight's run: M97, M100 and M103 are Done (what the bots try), M106 (keeps positions and outcomes) waits for review; `tools/stall-hunt.cmd` plays 5v5 only, with `explore` 0, 0.2, 0.5 and 0.5.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
 **Proposals for the Mediator** (not tasks):
-- **A man who takes the ball starts at the speed he had the last time he had it** (`roleEnter`, src/players.js; since 14 Dec, 2v2 and 5v5). Fixing it in a copy halved the throw-ins lost after a make in 2v2 (14.6 to 6.8%). Needs its own task: it changes 2v2 (M101 Results).
+- The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).
 - 5v5 passes cut out went from 2% to 12%, most in a lane already shut as the ball left: look again at the release (M91 Results).
 - Hands up and a jump for a rebound for all ten: today one attacker off the ball and one helper at a time (M91 Results).
 - A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
@@ -55,6 +56,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `liveRestarts` (Rules > Throw-ins without placing) | 0, 1 | 1 (M71) | testing (M71); full court; 0 = the pause and the placed inbound; inside it the thrower's limits (M80) and, with liveAfterMake, the end-line throw-in after a make (M81) |
 | `jumpBallKeep` (Player > Keep speed in a jump with the ball) | 0, 1 | 1 (M67) | testing (M67); 0 = a jump with the ball slows to the jump shot's drift at take-off |
 | `fiveDefFree` (Player > 5v5: defenders choose), with 19 `od*` weights (feel values, for training) | 0, 1 | 1 (M97) | testing (M97); 5v5 only, inside `fiveFree`; 0 = the help defender's old choice, the other three stay with their man |
+| `laneAll` (Player > 5v5: the handler sees all five) | 0, 1 | 1 (M104) | testing (M104); 5v5 only, inside `fiveFree`; 0 = he reads only his guard and the helper, as in 2v2 |
 | `explore` (Player > 5v5: tries another choice), with `exploreHold` (s a tried stand lasts) | 0 to 1 | 0 (M100) | a tool for the overnight run (0.2 in half its 5v5 games), not a feel setting: stays 0; 5v5 only |
 | `inboundGuard` (Rules > Nobody crowds the thrower), with `inboundSpace` 1.0 m | 0, 1 | 1 (M96) | testing (M96); 0 = opponents may stand over the line and in the thrower's face |
 | `throwerIn` (Rules > The thrower steps back in) | 0, 1 | 1 (M101) | testing (M101); 2v2 and 5v5 full court; 0 = a bot without the ball may stand out of bounds, and 2v2's man off the ball stands when no spot round the basket is in a pass's reach |
@@ -166,6 +168,26 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+## Now (18 Dec 2026, 22:25, Agent main chat, after M101)
+
+**Waiting on:** the Mediator, to review M101 and to decide on the stale speed (first proposal below). Next for the main chat: M99 (the passer looks once more as he lets go), then M102; neither started.
+- M101 (`throwerIn`, on; 2v2 and 5v5, full court): the man who threw the ball in runs straight back on, and 2v2's man off the ball comes to where he can be passed to. Over 20 seeded 2v2 games, shots from beyond 12 m 174 to 11. Trust: the counts are exact; not watched on screen.
+- M98 (5v5 attackers go where they want) is Done.
+- **Still wrong:** about 14% of throw-ins after a make are lost in 2v2, half of them from the stale speed; about 8% of 5v5 passes in play are cut out (M99); no screens.
+- Second chat: M97 and M100 are Done (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **M103 waits for review**: what they try is worth trying (other places off the ball, nothing near certain to fail), and tonight plays 5v5 only. Attackers off the ball are in it too, now that M98 is on main. Next: M101 (before tonight's run), then M76, M69, M68, M66.
+
+**Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
+
+**Proposals for the Mediator** (not tasks):
+- **A man who takes the ball starts at the speed he had the last time he had it** (`roleEnter`, src/players.js; since 14 Dec, 2v2 and 5v5). Fixing it in a copy halved the throw-ins lost after a make in 2v2 (14.6 to 6.8%). Needs its own task: it changes 2v2 (M101 Results).
+- 5v5 passes cut out went from 2% to 12%, most in a lane already shut as the ball left: look again at the release (M91 Results).
+- Hands up and a jump for a rebound for all ten: today one attacker off the ball and one helper at a time (M91 Results).
+- A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
+- `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow) fails about half the time on main: `npm run check` fails at random on it.
+- 2v2 draws the help defender in a deep squat for one frame after a change of possession (src/help.js `drawHelp`; fixed for 5v5 only).
+- The bug log records the first four seats only (src/buglog.js 28): a 5v5 glitch is not fully in CJ's file.
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ### Now (replaced) (18 Dec 2026, 21:05, Agent main chat, after M98)
 
