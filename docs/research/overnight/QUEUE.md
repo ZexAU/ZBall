@@ -28,7 +28,7 @@ Make a table of **every** place where code decides what he may consider, what it
 For the ten LIST, WORTH or GATE entries that shut out the most, measure how often they bite: count it in two seeded 5v5 games with a script of your own (read only; keep it in the report). Then: five plays from real basketball that cannot happen today, each with the line that stops it.
 
 ### W1: Blind watcher, 5v5 from positions (a)
-Status: In progress (02:36, 19 Dec, Adelaide)
+Status: Done (02:43, 19 Dec, Adelaide)
 Needs: nothing
 Write: `docs/research/overnight/W1.md`
 **Stay blind:** from here on read nothing but the branch `watch-1` (clone that branch alone: it holds no code and no plans) and your own report. Not the rest of this repo, not the other reports.
