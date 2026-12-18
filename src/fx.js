@@ -28,17 +28,22 @@ const fxQ = [];
 function fxShotEnd(t, made, type, why) {
   if (!fxLive || fxQ.length > 32) return;
   const lr = ctl.lastRelease;
-  fxS.ended = { t, at: simTime, finish: fxFinishOf(t) };   // M76: a rim touch in the same frame is still this shot's
+  fxS.ended = { t, at: simTime, made, finish: fxFinishOf(t) };   // M76: a rim touch in the same frame is still this shot's
   fxQ.push({ made, type, why, kind: t.kind, rim: t.rim, board: t.board, dist: t.dist, rules: t.rules ? Object.assign({}, t.rules) : null,
     finish: t.kind === 'shot' && lr && lr.finish ? lr.finish : null });
 }
+// Called by stepHoop (src/scoring.js) at each rim touch: was the ball's centre at or beyond the ring's radius? (A frame later it can have bounced across.)
+function fxRimTouch(outside) { if (fxLive) fxS.rimOut = outside; }
 const fxFinishOf = t => t.kind === 'shot' && ctl.lastRelease && ctl.lastRelease.finish || null;   // 'dunk', 'layup' or null
 // M76 (P.brickByShot): how loud this rim touch clanks, 0 to 1 of what the ball's speed gives, from the shot the ball came from: a shot from P.brickLong m or further
 // in full, from P.brickShort up to there P.brickMid of it; nearer, a dunk, a lay-up, or a ball with no shot behind it (a tap, a loose ball, one that has already counted or
 // been missed): none. The first touch of a shot only.
+// M112 (P.brickMissOnly): and only for a miss, off the outside of the rim (fxRimTouch). Whether it goes in: the result, if the shot has just ended, else what was rolled at its
+// release (t.planned); a shot with no roll (a test shot, or one the make map has no aim for) is read as a miss. A silent inside touch does not use up the shot's clank.
 function fxBrick() {
   const e = fxS.ended, t = track && lastRimHit >= track.t0 ? track : e && lastRimHit >= e.t.t0 && lastRimHit <= e.at ? e.t : null;
   if (!t || t.kind === 'free' || t === fxS.rang || (t === track ? fxFinishOf(t) : e.finish)) return 0;
+  if (P.brickMissOnly > 0 && (!fxS.rimOut || (t === track ? t.planned : e.made))) return 0;
   fxS.rang = t;
   return t.dist >= P.brickLong ? 1 : t.dist >= P.brickShort ? P.brickMid : 0;
 }
@@ -403,7 +408,7 @@ function fxApply() {
    THE FRAME: read the game, make noise and pictures. Called from frame() in src/loop.js.
    ============================================================ */
 let fxT = 0;
-const fxS = { vy: 0, vx: 0, sp: 0, rim: null, ctl: null, lr: null, makes: 0, box: null, phase: null, tick: null, horn: false, ft: null, bodies: {}, crowdW: 0 };
+const fxS = { vy: 0, vx: 0, sp: 0, rim: null, rimOut: false, ctl: null, lr: null, makes: 0, box: null, phase: null, tick: null, horn: false, ft: null, bodies: {}, crowdW: 0 };
 const fxCam = { trauma: 0, punch: 0, v: null };
 const fxShake = (a, punch) => { fxRelay({ k: [a, punch || 0] }); if (!FX.shake) return; fxCam.trauma = Math.min(1, fxCam.trauma + a); if (punch) fxCam.punch = Math.max(fxCam.punch, punch); };
 const fxBox = () => ({ h: rules.box.home.pts, a: rules.box.away.pts, pf: rules.box.home.pf + rules.box.away.pf, stl: { home: rules.box.home.stl, away: rules.box.away.stl },

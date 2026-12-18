@@ -42,7 +42,7 @@ function stepHoop(dt) {
   // rim contact (distance to the ring's tube) -> rim dip and bookkeeping
   const dRing = Math.hypot(q - RIM.R, b.y - RIM.y);
   if (dRing < r + RIM.tube + 0.006 && simTime - lastRimHit > 0.06) {
-    lastRimHit = simTime;
+    lastRimHit = simTime; fxRimTouch(q >= RIM.R);   // the sound only (src/fx.js)
     const sp = Math.hypot(v.x, v.y, v.z); RIM.flex.v -= sp * 0.25 * P.rimFlex;
     if (track) { track.rim++; log('RIM', 'Rim touch #' + track.rim + ' at ' + sp.toFixed(2) + ' m/s'); }
   }
