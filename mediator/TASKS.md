@@ -308,8 +308,11 @@ M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
 - **Main chat:** M101, M99, M102, then 5v5 step 5 (screens), to be written.
 - **Second chat:** M103, M104, M105 (all before tonight's run if they can be), then M76, M69, M68, M66.
-- **Duet:** a blind check of 5v5 with M97 and M98 in (branch `checker-3`, seeds 21 to 24, main dd76893), in a fresh chat; CJ has the brief.
-**Tonight's run (18 Dec):** starts about 01:30 to 02:30 (CJ, 21:44: "a good 4-5 hours away"), with M103 in at the least: `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, half the games trying other choices. It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
+- **Duet:** M106 (before tonight's run; its usual chat). Also a blind check of 5v5 with M97 and M98 in (branch `checker-3`, seeds 21 to 24, main dd76893), in a fresh chat; CJ has the brief.
+**The direction for training (agreed with CJ, 18 Dec 22:01; DECISIONS):** the bots' hand-written scores are our opinions and the real limit on what they can find. Step 1, tonight: keep positions and outcomes (M106). Step 2, 19 Dec, measure only: from them, learn what a situation is worth (points to come for the team on the ball) and test it on games it has not seen
+against what our own scores predict; nothing in the game changes; if it is no better, stop and say so. Step 3, only if it is: use it in place of the hand-written worth in one place, where men go without the ball (M98), behind a switch, and look for things nobody wrote. Body limits, the rules and IQ stay. If one strategy eats all the others, that is a hole in the game to
+mend (CJ), not a reason to script against it.
+**Tonight's run (18 Dec):** starts about 01:30 to 02:30 (CJ, 21:44: "a good 4-5 hours away"), with M103 and M106 in at the least: `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, a quarter of the games normal, a quarter trying 1 choice in 5, half trying 1 in 2 (M106). It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
 Written before any result: about 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal half; throw-ins after a make lost 10 to 16%; points a possession 0.9 to 1.0 in the normal half and lower, not higher, in the trying half; dunks still far over the NBA's 6% of attempts;
 possessions still short (median under 8 s); no seat over 30% of its team's attempts on average; the dearest finding would be a tried choice that pays clearly better than the favourite over thousands of possessions. Anything far from this is explained before it is used.
 CJ's directions for a run, and whether this one has them: all ten choose (yes); what they try is recorded with what came of it (yes, with M103); raw material kept (yes); a frozen game skipped (yes); different builds (no: M30's rest); learning (no).
@@ -401,6 +404,25 @@ Pass lines: 1. As M104 line 1. 2. 5v5 seeds 1 to 5, off and on: how often each i
 points a possession for both sides; 0 placements, 0 frozen.
 Reading rule: exact, seeded. Stop condition: 45 minutes. Do not raise a weight to make it happen.
 Expected in CJ's game: defenders sag off in the back court instead of shadowing their man 25 m from the ball; now and then one is gone early when a shot goes up.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M106: Tonight's games keep where everyone was and what came of it, and three games in four explore
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (**before tonight's run, about 01:30**; no change in `src/`)
+Why: CJ, 18 Dec 21:59: "thats my biggest concern for the training. they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, to learning what a position is worth from results in place of our formulas: "yup. a night of exploring is better than a night of our opinions". Tonight's record has the choices and the score, not the positions: without them the night
+cannot be learned from.
+Passes if (agreed with CJ 22:01): from tonight's files alone, with no game code and no re-run, one can put every moment of every possession (all ten men, the ball, the clocks) next to what that possession brought.
+Spec: tools/stall-find.js `--track FILE` (used by tools/stall-hunt.js for every 5v5 game, under the run's folder, gzipped): five rows a game second, only reading the game. (1) A row: seed, possession number, t, game clock, shot clock, team on the ball, ball x y z and its state (held, dribble, free, throw-in stage), who has it, and for each of the ten seats x, z, vx, vz, feet above the floor, facing, his bar, what he is doing (his
+last CHOICE action) and whether that was drawn. Metres and seconds, 2 decimals; a header line names the columns, and the README beside it the units, the court and the sides. (2) One line a possession: team, how it started, how it ended, points, the points of the next possession, start and end t. (3) One line a game: seed, explore level, builds, commit, score, frozen or not. (4) tools/stall-hunt.js `--explore` takes a list played
+in turn by seed, `0,0.2,0.5,0.5` in stall-hunt.cmd: a quarter normal, a quarter trying 1 in 5, half trying 1 in 2; the summary prints a column a level in place of the two halves. The second chat's M103 also edits that .cmd (5v5 only): pull first, keep both.
+Must not change: `src/`; any game (the same seed gives the same log with tracking on and off); the summary's other lines.
+Switch: none (tools).
+Pass lines: 1. 5v5 seeds 1 and 2, whole log with and without `--track`: identical. 2. A small reader (tools/track-check.js) on the files: rows join to possessions, possession points add up to the box score exactly, ten men every row, positions within 1 cm of the game's for 100 random rows; it fails on a file with one row removed. 3. Size a game and the night's total at 6,000 games
+(say so in the run's disk estimate; over 10 GB, lower the rate, not the columns); the cost in speed, under 5%. 4. A 5-minute hunt with the .cmd's options less `--update`: every level in the summary, 0 errors.
+Reading rule: exact. Stop condition: 60 minutes: push (1) to (3) and say what is missing.
+Expected in CJ's game: nothing. Tomorrow the night can be learned from.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
