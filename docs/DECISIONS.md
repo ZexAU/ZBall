@@ -104,6 +104,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 
 | Decision | Source |
 |---|---|
+| A miss that lands on top of the rim and bounces out is a brick: it clanks, also when the ball's centre is just inside the ring. [CJ, 19 Dec 03:54, asked "Should a miss that lands on top of the rim and bounces out clank?": "gotcha. as you suspected, it would be a brick"] Not in the code yet: M112 keeps it silent, as its Spec says. | `mediator/TASKS.md` M112 Results |
 | Design principles hold: outcomes predictable, the ball is lost only through another player's action, shot drift capped by direction, meter green depends on hold time only, every feel value a slider, inputs respected. | `docs/design-principles.md` ("standing decisions from the game's director") |
 | Inputs are respected: prefer visible counters (position, reach, timing) to hidden probability overrides; assists bend an input a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0. | `docs/design-principles.md` principle 9; `CLAUDE.md` |
 | Bots go through the shot meter: a bot's shot is graded from a hold time with an error drawn from its rating, no direct make chance. [CJ] | `docs/ai-architecture.md` Decided, 13 Dec |
