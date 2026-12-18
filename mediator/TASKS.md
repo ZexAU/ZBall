@@ -377,7 +377,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M92: No more frozen games: every body can be pushed, and a stuck man is never the only one who may take the ball
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes        For: the second chat, after M87
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes        For: the second chat, after M87
 Why: CJ, 18 Dec 03:39: "include a fail safe task. a frozen game is observed and skipped in the training. if we cant fix it before then"; 17 Dec 22:52: "a sequence of unbroken play".
 M85 (archive): 1 game in 8 froze overnight, every one looked at for one reason: the man named to take the ball is wedged against a standing body and his controller moves him 0.
 The push by weight and strength (src/contact.js 32) knows three bodies; the help defender and the 5v5 seats 3 to 5 are walls.
@@ -396,7 +396,35 @@ Pass lines:
 4. The fastest a standing body is moved by a push, and the heaviest against the lightest: within what today's three-body contact gives the same pair.
 Reading rule: M85's 11 to 12% is the starting rate; at least 70 games. Stop condition: if contact alone leaves more than 2 of line 2's 6 games frozen, stop and report why.
 Expected in CJ's game: games stop locking up; players shoulder past a man standing in the way instead of running on the spot.
-Results (Agent): -
+Results (Agent, 18 Dec, second chat): **games stop freezing: 0 of 82 on the final code, against 16 of 107 the same day with both switches off. But `npm run check` has not been run with
+the switches on and `tools/baseline.txt` is not re-recorded: CJ stopped new runs at 15:27 (task well past its 40 minutes). Until it is, `npm run check` on main fails at its first step, the regression.**
+- Commit b7654fa: src/contact.js, help.js, teammate.js, five.js, fatigue.js, intercept.js, rules.js, tuning.js, panel.js, bugroots.js; tools/stall-find.js (`--thaw`, fail-safe count); docs contact.md,
+  rules.md, headless-sim.md, STATE.md (switch register), CLAUDE.md. Merged over M90 (it reads roles, so M90's re-binding needed nothing).
+- Built: `contactAll`: the help defender and every 5v5 seat are in the same pair sums, each with his own weight, strength and stance; a standing bot pressed by a team-mate who is after the ball
+  steps aside at 1.5 m/s (`giveWaySpeed`, a feel value I chose); people are never moved aside. `takerFailsafe` as the Spec, plus one addition: a taker who goes round without ever getting nearer is
+  replaced after 8 s. A person sent for the ball who stands still for 2 s is replaced too (2v2 and 5v5).
+- Line 1, **half done**: both off, `node tools/regression.js --node --set contactAll=0,takerFailsafe=0` "same as baseline" on the final code (headless only; `--set` does not reach the browser run). Not run: `npm run check`
+  and `npm run sim:test` with the switches on, the re-record. With contact on (an earlier build) the first difference was line 117, the 2v2 section: everything before it, 1v1 included, was identical.
+- Line 2: the six named games all finish with the contact on and the fail-safe off, **but they prove nothing: all six also finish on today's main without this change** (M88 and M87 sent them down other paths).
+  Instead: 107 games with both off (2v2 and 5v5 seeds from 201, before M90) gave 16 real freezes. In 10 of them (2v2 203, 217, 219, 228; 5v5 205, 213, 214, 219, 222, 224) the game was left stuck for 40 s, then only
+  `contactAll` was turned on in the running game (`--thaw contactAll=1`): all 10 went on, after 1.0 to 6.2 s. None needed the fail-safe.
+  Not thawed: 2v2 240; 5v5 240, 244, 246, 253, 254. The 10 thaws were on the build before M90 and before the stance fix under line 4; not repeated on the final code.
+- Line 3: `node tools/stall-hunt.js --hours 0.6 --builds average --procs 2 --from 501 --no-repeat`, stopped by me at 82 finished games: 2v2 0 of 42 frozen, 5v5 0 of 40; placements over 0.5 m 0; errors 0; fail-safe fired 5
+  times in 5 games. 82 games cannot show "1 in 100" for certain. An earlier run on the merged code: 0 of 102 frozen, but the fail-safe fired 161 times (it counted a man running past the ball
+  and turning back as stuck); fixed, and the 82 games are after the fix.
+- Line 4 (scripted: you run into a standing man for the first half second of contact; fastest he is moved, m/s; today's pair is you and the on-ball defender):
+
+  | | Today's pair, jog / sprint | Help defender, jog / sprint |
+  |---|---|---|
+  | Average into average (97 kg, strength 58) | 0.66 / 1.38 | 0.66 / 1.38 |
+  | Heaviest into lightest (140 kg, 90 into 75 kg, 40) | 2.43 / 2.37 | 2.38 / 2.48 |
+  | Lightest into heaviest | 0.35 / 0.78 | 0.35 / 0.78 |
+
+  One of the six is over today's: 2.48 against 2.37 (sprint, heaviest into lightest). My first build gave the help defender the wrong stance rule; fixed before these numbers.
+- **Still freezing: none seen** in 184 games with the change on. Still there, not a freeze: waits of 10 to 21 s for a ball (about 2 a game, as before). I did not look into them.
+- Not done or not checked: looking at it on screen; the fail-safe alone on a real freeze; online; a fourth body's shoves are not called as push fouls (fouls are off).
+- Time: about 1 h 45 min against 40. It went on finding games that still freeze, two half-hour hunts, the fail-safe's false alarms, and a leftover background search of mine that slowed the first hunt.
+- To finish (about 6 minutes): `npm run check:update`, then `npm run check`.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
