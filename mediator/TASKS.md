@@ -358,7 +358,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M91: 5v5 step 2: every body meets the ball: it bounces off them, and all ten catch, rebound and chase it
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Why: as M90. Today the ball passes straight through seats 3 to 5, and only two bots ever go for a loose ball.
 Spec: step 2 of M83's build: inside `fiveFree`, every body has ball contact, catches a pass meant for him, takes a ball that comes within his grab (as the help defender now), and
 chases a loose ball when he is the best placed of his team (`icChase` with all ten in it; one chaser a team). A rebound or loose ball won binds the winner as the handler. The
