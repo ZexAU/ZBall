@@ -406,7 +406,8 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **Who is on what:** read the Status, Owner and Area lines of the open tasks. Since 19 Dec 03:05 every task has a chat of its own (rule 20); the old main, second and third chats take nothing new. M110's later stage may go on in the old second chat. Duet: none; a blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds).
 **CJ, 19 Dec 01:21: "i'd still like to test a few things before the run starts, so we proceed as normal without assuming overnight is starting now": chats push as usual; he plays M66, M115 and the camera before the run; the run takes main as it is then, so it is cleared again first (below).** Still to give out: M102 (needs CJ's yes), M68, 5v5 step 5 (screens, unwritten), M108 with the night's data. Chats stop after each task for review (CJ, 18 Dec 12:33).
 
-**The run has started (CJ, 19 Dec 04:19: "overnight has started, goodnight").** It ends about 12:20.
+**The run started wrong (CJ, 19 Dec 04:19: "overnight has started, goodnight"), and it is the Mediator's miss.** His PC still had the old `tools\stall-hunt.cmd`; it started the old script with the old options, and only then updated the files. So the run of 04:18 (run-1797616100180.txt) is sizes 2 and 5, no exploring, no track: not the night the plan needs. He was asked at 04:20 to close it and start it again.
+A restart writes to the same folder and adds to the same files (`stall-runs/2026-12-18`, the date is UTC): before reading anything, look at the newest run-*.txt, and leave out every row older than its start. If he did not restart, tonight's questions are not answered and the run is still owed. **The lesson: after a change to the .cmd or the script, the first start on his PC only updates; say so, and read the run's own run-*.txt before saying it is going.**
 **Cleared again (Mediator, 19 Dec 04:14), on main 8bdd722, with M112, M114 and M68 in:** headless regression same as baseline, the baseline file not changed since the last clearance; a trial of tools/stall-hunt.js with the .cmd's options: 3 games, 0 stalls, 0 errors, the track file passes. The three change only sound and drawing and all wait for review (M112's question: should a miss that lands on top of the rim clank? CJ has answered the chat, see its Results).
 **End of the night (CJ, 19 Dec 03:11):** "we'll wrap the dashboard dev up, park the research chats where they are, i'll look through the final tasks and then we'll run the overnight". Still cleared at 03:12: nothing in `src/`, `tools/` or `sim/` has changed since the clearance below (122c3b8, M117 in it). Research at 03:12: W1 done and pushed; S1, L1 and P1 claimed at 02:36 with nothing pushed yet, so a claim whose chat was stopped is stale: set it back to Open before anybody takes it up.
 **Cleared to start (Mediator, 19 Dec 02:44), on main f9935bf, with M66, M115, M107, M99 and M110 stage 1 in:** regression same as baseline; a trial with the .cmd's options (seeds 11 to 13): 0 errors, 0 frozen, the track files pass, box and shot record agree (the log alone counts one release more, as last night); flying the camera changes nothing (4,801 steps, difference 0). M117 (drawing) may land without clearing again; anything that changes play may not.
@@ -438,6 +439,9 @@ kick: count plays like it before and after any change of weights) and the full-c
 `checker-N`, a fresh Duet chat, the brief with his words and none of ours; check each finding against the log (a third were false alarms). CJ wants it lean, plain, hitches at once, one thing to paste at a time.
 
 ## Waiting on CJ, not a task
+
+### Restart tonight's run
+CJ: start | his PC | Close the run window and double-click tools\stall-hunt.cmd again: it started with last night's settings. Right when it says "sizes 5", not "sizes 2,5".
 
 ### A21
 CJ: answer | mediator | Chats that start themselves: how many tasks a day, and in which hours? Recommended: up to 3 a day, only while you are awake; nights once it has worked for a day or two.
@@ -631,7 +635,7 @@ Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec       
 Owner: agent
 Result: -
 Area: src/offdef.js, src/five.js
-CJ: start | new chat | Defenders off the ball go where they want, any point on the floor. It changes how bots play 5v5; about an hour.
+CJ: wait | - | After the run has been restarted: it changes how bots defend.
 Roadmap: line 1, independent learning
 Born from: CJ's words
 Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". 19 Dec 01:18, asked whether defenders should be free like the attackers or get two named moves: "free".
