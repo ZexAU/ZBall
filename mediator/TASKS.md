@@ -693,7 +693,7 @@ CJ's game: -
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
 Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: after M69, which is Done: CJ's log of the skate can be replayed
 Owner: agent
-Result: done | Driving in, he now takes two real steps into the layup or dunk, the last foot planted and still until he jumps, no leg kicked up behind; only a hard shove from another body can still knock him off that foot a moment early.
+Result: mostly | Driving in, he now takes two real steps into the layup or dunk, the last foot planted and still until he jumps, no leg kicked up behind; missed: in 2 of 41 watched 5v5 gathers a hard shove from another body knocked him off that foot a moment before the jump (the line asks for 0).
 Area: src/anim.js, src/finishing.js, src/buglog.js
 CJ: -
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
