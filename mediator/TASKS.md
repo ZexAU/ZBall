@@ -401,7 +401,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M83: 5v5's six extra players choose for themselves: the open off-ball action set (design and first build)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 20 minutes (read the code, count, propose the build steps; no build)        For: the main chat, now (discussed with CJ 18 Dec 12:40)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 20 minutes (read the code, count, propose the build steps; no build)        For: the main chat, now (discussed with CJ 18 Dec 12:40)
 Why: CJ, 17 Dec 11:52 (docs/DECISIONS.md Part B; docs/headless-sim.md "5v5"): "open up the rules to allow them to do anything rather than
 coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the outcomes." 18 Dec 02:32: the
 overnight run "should look for bugs, but primarily be about exploring AI choices and the freedom side of it." 04:17: "im pretty sure i requested
