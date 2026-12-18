@@ -225,6 +225,10 @@ const DEFAULTS = {
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
   dunkHang: 0.3,        // s your hand stays on the rim after a dunk
+  brickByShot: 1,       // M76: 1 = the rim clanks once a shot, by the shot: in full from brickLong m or further, brickMid of it from brickShort, none nearer, for a dunk or lay-up, or with no shot behind the ball; 0 = on every rim touch, by the ball's speed. Sound only
+  brickLong: 6,         // m from the rim (every three is further: the corner is 6.6 m)
+  brickShort: 3,        // m from the rim
+  brickMid: 0.5,        // share of the full level for a mid-range shot (a feel value)
   basketAtCrossing: 1,  // M53: 1 = a ball that goes down through the ring (the swept path between steps crosses the ring's plane inside it) is a basket at that step, and it is dead in the net (nobody takes it) until it has left the net; 0 = the make is counted when the ball is 0.35 m below the rim, and a ball in the net can be taken
   dunkPhysics: 1,       // M50: 1 = no make roll for a dunk: the ball stays on the hand on the arm's own length, leaves where the hand is with its velocity, and the rim decides; 0 = today's roll at the top
   airDunk: 1,           // 1: in the air with the ball and R2 held, the shot stick dunks when the flight it is in brings the palm over the rim before landing (M45); 0 = a jump shot, as before

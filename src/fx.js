@@ -28,8 +28,19 @@ const fxQ = [];
 function fxShotEnd(t, made, type, why) {
   if (!fxLive || fxQ.length > 32) return;
   const lr = ctl.lastRelease;
+  fxS.ended = { t, at: simTime, finish: fxFinishOf(t) };   // M76: a rim touch in the same frame is still this shot's
   fxQ.push({ made, type, why, kind: t.kind, rim: t.rim, board: t.board, dist: t.dist, rules: t.rules ? Object.assign({}, t.rules) : null,
     finish: t.kind === 'shot' && lr && lr.finish ? lr.finish : null });
+}
+const fxFinishOf = t => t.kind === 'shot' && ctl.lastRelease && ctl.lastRelease.finish || null;   // 'dunk', 'layup' or null
+// M76 (P.brickByShot): how loud this rim touch clanks, 0 to 1 of what the ball's speed gives, from the shot the ball came from: a shot from P.brickLong m or further
+// in full, from P.brickShort up to there P.brickMid of it; nearer, a dunk, a lay-up, or a ball with no shot behind it (a tap, a loose ball, one that has already counted or
+// been missed): none. The first touch of a shot only.
+function fxBrick() {
+  const e = fxS.ended, t = track && lastRimHit >= track.t0 ? track : e && lastRimHit >= e.t.t0 && lastRimHit <= e.at ? e.t : null;
+  if (!t || t.kind === 'free' || t === fxS.rang || (t === track ? fxFinishOf(t) : e.finish)) return 0;
+  fxS.rang = t;
+  return t.dist >= P.brickLong ? 1 : t.dist >= P.brickShort ? P.brickMid : 0;
 }
 
 /* ============================================================
@@ -473,7 +484,8 @@ function fxFrameInner(dt, cam) {
     if (fxS.vy < -0.6 && v.y > 0.15 && b.y - r < 0.12) fxPlay('bounce', clamp01(-fxS.vy / 7) * 0.9 + 0.1, atB);
     if (fxS.rim !== null && lastRimHit !== fxS.rim) {
       const lv = clamp01(Math.max(fxS.sp, sp) / 9);
-      fxPlay('rim', 0.15 + lv * 0.85, atB);
+      const clank = P.brickByShot > 0 ? fxBrick() : 1;
+      if (clank > 0) fxPlay('rim', (0.15 + lv * 0.85) * clank, atB);
       if (lv > 0.75) fxShake(0.08);
     }
     for (const h of HOOPS) {

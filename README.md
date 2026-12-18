@@ -502,6 +502,8 @@ until the browser draws frames, so the regression check and the headless sim run
   passes, the whistle on fouls, the horn, shot clock ticks in the last five seconds, and a crowd that murmurs, applauds
   and goes "ooh" and "aww". A shared arena reverb ties it together. Browsers keep a page quiet until it is used, so the
   first key press, click or touch starts it. M toggles it.
+  The rim clanks once a shot (`brickByShot`, M76): in full for a shot from 6 m or further, half as loud from 3 to 6 m, not at
+  all for a dunk, a lay-up, a shot from nearer or a loose ball.
 - **Callouts.** Kept small and short. Big ones only for dunks, threes, blocks, and-ones and the final; a small one for a
   swish, a bank, a steal, a shot clock violation and a streak. Gold for your team, red for theirs.
 - **Online.** The host decides every cue (sound, callout, shake, rim flash) and sends them in its snapshots
