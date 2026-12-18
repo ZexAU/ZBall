@@ -300,12 +300,15 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
-**Who does what (CJ, 18 Dec 12:24: "split the work between the main and second agent. Duet can have M85"), each in this order:**
-- **Main chat** (throw-ins and bot choices: src/rules.js, src/bot.js, src/teammate.js, src/five.js): M83 (sizing, 20 minutes), then its build steps, part A first, as the Mediator writes them. **M83 is the priority: tonight's
-  overnight run depends on it (CJ, 18 Dec 12:28).** The chats stop after each task for the Mediator's review (CJ, 12:33).
-- **Second chat** (shooting, finishing, sound, the replay tool, the throw-in pass): M87, M89, M76, M69, M68, M66.
-- **Duet:** M85 (measure only).
-M83's build, M89 and M87 before tonight's overnight run (M85 if it is ready; the hunt skips frozen games). Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
+**Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
+- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js): M90, M91, then 5v5 steps 3 (offence off the ball), 6 (exploring) and 5
+  (screens), written by the Mediator when M91 is in. **The priority: tonight's overnight run depends on it (CJ, 12:28).**
+- **Second chat** (contact.js, throw-ins, then src/offdef.js): M87, M92, M89 (after M90 is in: its receiver can then be any of four), then 5v5 step 4 (defence off the ball), then M76,
+  M69, M68, M66.
+- **Duet:** M93 (tools only).
+M90 and M92 both touch src/rules.js's throw-in (the inbounder; the fail-safe): whoever pushes second rebases and re-runs line 1.
+Before tonight's run: M90 to M93, M89, M87 and steps 3, 4 and 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
+Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather.
 **Owed, not yet written as tasks** (write each when its turn comes, from CJ's words in DECISIONS): the speed jump after the dunk release (M55);
@@ -327,8 +330,100 @@ its Why line are met.
 
 ## Open tasks
 
+## M90: 5v5 step 1: any of the ten can be passed to, handle the ball and guard the ball
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
+Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything"; 18 Dec 04:17: "i requested 5v5 players to act tonight"; 12:28: "M83 is a priority to do next because
+tonights actual work depends on it"; 12:40: ball first, then free movement ("1. yes"), "we'll fix it all today". Today seats 3 to 5 never touch the ball.
+Spec: step 1 of M83's build (archive), route (i): which seat fills `off` and `help` is re-bound as play moves. The handler's bot scores a pass to each of his four team-mates
+with the facts it reads today (open, would it arrive, the receiver's shot, a call) and the chosen man is bound as the pass starts. Seats 3 to 5 get a bot each (own IQ and
+style, as the first four), can handle, dribble, shoot, guard the ball and take a throw-in. Never re-bind a man in the air. A bound seat is moved and drawn once. Off the ball
+they still go to today's spots until step 3.
+Log one line per pass choice, the line M93 reads: `CHOICE <player id> off|def|ball <action> <x>,<z> <score> top|drawn of <action>=<score>,...`
+Must not change: 1v1 and 2v2, at all; each player keeps his own body and colour.
+Switch: `fiveFree` (on by default); with it off the regression equals the baseline and 5v5 plays as today.
+Pass lines:
+1. `fiveFree` 0: `node tools/regression.js` "same as baseline"; `npm run check` passes. With it on: the whole log of 2v2 seeds 1 to 3 is identical to the log with it off.
+2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, off and on, a table per seat: passes caught, field goal attempts, times on the ball, times guarding the ball. With it on,
+   every one of the ten seats has at least one of each over the five games (today seats 3 to 5: 0).
+3. The same run: placements over 0.5 m 0 (a re-bind moves nobody); frozen games no more than with it off; games an hour, off and on.
+4. Watch 5v5 in the browser for 60 s with it on: from the drawn figures, no pelvis under its stance band, no man drawn twice or not at all, kit colours right on every frame
+   (counts), and one contact sheet, looked at.
+Reading rule: a seeded game is exact; line 3's speed needs two runs each. Stop condition: if route (i) cannot keep 2v2 identical, stop and say where.
+Expected in CJ's game: in Tools > Watch 5v5 the ball goes round all five men of a team and all of them shoot; the corner men still wait on their spots.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M91: 5v5 step 2: every body meets the ball: it bounces off them, and all ten catch, rebound and chase it
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, after M90's review
+Why: as M90. Today the ball passes straight through seats 3 to 5, and only two bots ever go for a loose ball.
+Spec: step 2 of M83's build: inside `fiveFree`, every body has ball contact, catches a pass meant for him, takes a ball that comes within his grab (as the help defender now), and
+chases a loose ball when he is the best placed of his team (`icChase` with all ten in it; one chaser a team). A rebound or loose ball won binds the winner as the handler. The
+limit M83 names stays and is written down: one attacker and one helper at a time jump with hands up.
+Must not change: 1v1 and 2v2, at all.
+Switch: inside `fiveFree`.
+Pass lines:
+1. As M90 line 1.
+2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, per seat: rebounds, loose balls won; every seat has at least one of each kind over ten games (seeds 1-10 if five are not enough).
+3. Steps in which the ball's centre is inside any of the ten bodies: 0, by the same count that gives more than 0 today.
+4. Two men of one team chasing the same loose ball: the count and the longest; placements over 0.5 m 0; frozen games against M90; games an hour.
+Reading rule: exact. Stop condition: as M90.
+Expected in CJ's game: in Watch 5v5 any of the ten picks up rebounds and loose balls, and the ball bounces off everyone.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M92: No more frozen games: every body can be pushed, and a stuck man is never the only one who may take the ball
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes        For: the second chat, after M87
+Why: CJ, 18 Dec 03:39: "include a fail safe task. a frozen game is observed and skipped in the training. if we cant fix it before then"; 17 Dec 22:52: "a sequence of unbroken play".
+M85 (archive): 1 game in 8 froze overnight, every one looked at for one reason: the man named to take the ball is wedged against a standing body and his controller moves him 0.
+The push by weight and strength (src/contact.js 32) knows three bodies; the help defender and the 5v5 seats 3 to 5 are walls.
+Spec: (1) the cause: every body on the floor takes part in contact (read from the players' list, not fixed names: M90 changes who fills which role), each with his own weight,
+strength and stance, so a man pressing on a standing body moves it or slides past as the forces decide; a bot standing still and pressed by a team-mate who is after the ball
+gives way. (2) CJ's fail-safe: if the named taker of a throw-in or a ball after a make has got no nearer for 2 s, the next nearest of his team takes over (logged "FAILSAFE"); and a
+foe who has not moved for 1 s is no longer counted as "there sooner" (src/intercept.js). No timed sidestep, no teleport, no body made passable.
+Must not change: the three bodies' contact today (pushes, box-outs, post-ups) when no fourth body is in it.
+Switch: `contactAll` for (1), `takerFailsafe` for (2), both on by default; with both off the regression equals the baseline.
+Pass lines:
+1. Both off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
+2. These freeze today and must all finish, with the fail-safe OFF and the contact on (the cause is fixed, not covered): `--builds average` 5v5 seeds 116, 16, 24, 34 and 2v2 seed
+   22; default builds 5v5 seed 3. Say which, if any, still needs the fail-safe.
+3. `node tools/stall-hunt.js --hours 0.25 --builds average` with both on (M85: 8 of 70 frozen): frozen at most 1 in 100, each one left named; times the fail-safe fired; placements
+   over 0.5 m 0.
+4. The fastest a standing body is moved by a push, and the heaviest against the lightest: within what today's three-body contact gives the same pair.
+Reading rule: M85's 11 to 12% is the starting rate; at least 70 games. Stop condition: if contact alone leaves more than 2 of line 2's 6 games frozen, stop and report why.
+Expected in CJ's game: games stop locking up; players shoulder past a man standing in the way instead of running on the spot.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M93: The morning table: every choice a bot made and what came of it
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (no change in `src/`)
+Why: CJ, 18 Dec 02:32: the run "should ... primarily be about exploring AI choices and the freedom side of it"; 17 Dec 11:52: "we can explore what they learn to do and the outcomes".
+Spec: step 7 of M83's build. The game will log one line per choice (M90 writes the first; off-ball and defence follow):
+`CHOICE <player id> off|def|ball <action> <x>,<z> <score> top|drawn of <action>=<score>,...`
+(id as home3; x and z in metres; "top" if it was the best-scored option, "drawn" if picked while exploring.) tools/stall-find.js collects them with the possession they fall in; tools/
+stall-hunt-sum.js prints: per action, how often, by which seats, points per possession in which it was chosen against possessions in which it was open but not chosen, top against
+drawn; where on the floor each action goes (a small grid per action, the basket end folded together); and choices never made. Also add to the summary the fatigue line (`fatShots`,
+recorded but never shown), each seat's share of attempts, and throw-ins after a make lost (M81's table in the archive defines it: intercepted, out, or lost within 1.5 s).
+Must not change: `src/`; today's summary lines; the file format older runs have (a run without CHOICE lines still summarises).
+Pass lines:
+1. A made-up log of known choices and points gives exactly the table worked out by hand (in the Results); a line it cannot read is counted, never dropped in silence.
+2. On today's main, seeds 1-3 of 2v2 with the default builds: throw-ins after a make lost 34% of 172, as the Mediator counted on 90e62e2 (or the difference explained by later commits).
+3. Last night's games files still summarise, every number the same as mediator/overnight/2026-12-17-summary.txt (data on CJ's PC; if it is out of reach, a fresh 10-game run before and after).
+4. Once M90 is in: a 5-game 5v5 run with the table filled.
+Reading rule: exact. Stop condition: 60 minutes.
+Expected in CJ's game: nothing; tomorrow's summary shows what the ten players tried and which choices paid.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M89: The bots get the ball in after a basket: the inbounder throws only a pass that is open
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, 2nd, after M87 (moved from the main chat 18 Dec 12:28 so M83 can start; land it before M83's build starts: both change src/bot.js and src/teammate.js)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, after M92 and once M90 is in (count 5v5 again from the main of that moment: the receiver can then be any of four)
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
 Not done): the bots lose 42% (2v2) and 48% (5v5) of their throw-ins after a make. The bot waits 0.8 to 2 s, then passes to its one team-mate with no look
 at the defence (src/bot.js `throwIn()`), mostly into a defender standing in front of him; the team-mate often stands still.
@@ -359,76 +454,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M85: Why bots leave a loose ball as "dead": 1 game in 8 froze last night (measure only)
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay 3 to 5 of the night's frozen games on today's main, the moment it sticks, the code)        For: Duet (CJ, 18 Dec 12:24); no change in `src/`
-Why: CJ, 18 Dec 12:02 ("write them into the docs"), after the overnight run (summary: `mediator/overnight/2026-12-17-summary.txt`, run on
-abeb3be): 1,365 of 11,310 games froze (151 of 5,660 2v2, 1,214 of 5,650 5v5) over one loose ball for 120 s; the top causes, each ~600 games: "BOT
-... (def|off): loose ball, lets it go: the ball is dead before it can get there", then "DEFEND Hips open ... turning to run" (273 games, 27,107 s)
-and "lets it go: an opponent is there # s sooner". CJ, 17 Dec 22:52: "a sequence of unbroken play between resets".
-Spec: measure only. On today's main (M80, M81 landed after the run started: say first whether each case still freezes), replay with
-`node tools/stall-find.js --sizes S --seeds N-N --out FILE.json` at least: 2v2 seed 93 (67.5 s), 5v5 seed 1726 (300.9 s), 5v5 seed 990 (103 s), 2v2
-seed 1243 (546.6 s, hips open), 5v5 seed 3 with the default builds (added by the Mediator 18 Dec 12:45: freezes on main 90e62e2 at 421.1 s, the ball dead after a
-make, the taker 1.1 m from it), 5v5 seed 116 (7 s, "an opponent is there sooner"). For each: where the ball is and what state the rules give it
-(live, dead, after a make, out of bounds, throw-in), why each bot reads it as dead or someone else's (file and line), who should take it by the
-rules, and whether one cause explains most. A fix proposed per cause, not built.
-Pass lines: 1. Each case: still freezes on today's main (yes/no); the state, the reading, the file and line. 2. The share of the night's frozen
-games each cause explains (from the summary's counts). 3. A fix per cause in one paragraph. 4. Findings under Results and in `docs/headless-sim.md`.
-Reading rule: seeded. Stop condition: if none freeze on today's main, run the hunt for 30 minutes (`node tools/stall-hunt.js --hours 0.5`) and
-diagnose what freezes there instead.
-Expected in CJ's game: nothing yet; the cause of the frozen games and the fix to build.
-Results (Duet): Main 4d7e5f6 (and 3010446 before M88 landed; same verdicts), commands `node tools/stall-find.js --sizes S --seeds N-N --builds average
---out /tmp/m85/today2/sS-N.json --log ...` (the night's settings), seed 3 with the default builds. No change in `src/`.
-1. Still freezes on today's main: 2v2 seed 93 no (over 873.6 s, 62-69; on the night it was a 10.4 s stall, not a frozen game: the ball went out
-at 69 s and the throw-in was fetched); 5v5 seed 1726 no (over 750.9 s); 5v5 seed 990 no (over 825.6 s); 2v2 seed 1243 no (over 850.9 s);
-5v5 seed 116 YES (frozen from 7 s, 0-0); 5v5 seed 3 (default builds) YES (frozen from 421.1 s, 34-34). M80/M81/M88 change each game's path, so
-"no" means these seeds no longer reach the moment, not that the cause is gone. The three "no" cases were replayed on the night's commit abeb3be
-(a worktree) to see the moment:
-- 5v5 990 (103 s): the ball went out at -8.87, 7.62; rules: throw-in, stage fetch, "You (16.3 m away) goes to it" (`src/rules.js` 254). The bots'
-  "lets it go: the ball is dead before it can get there" (`src/intercept.js` 122) was right and is only the last line logged (`src/bot.js` 338
-  logs a change only). The fetcher (bot.js 304: inbound -> go) stood at 5.17, -0.40 for the rest of the game, touching home5 (0.62 m) and
-  away5 (0.68 m), the seat-5 placeholders at the top of the key.
-- 5v5 1726 (300.9 s): out at 6.85, 8.83 off a deflected pass; throw-in, fetch, Defender 2 (6.7 m). Fetcher wedged between home5 and away5 (0.62 m each).
-- 2v2 1243 (546.6 s): after a make (liveAfterMake), `rules.afterMake` names the Defender as taker (`src/rules.js` 205); ball at rest under the net,
-  1.5 m away. He stood at 11.31, -0.28 between the help defender (0.62 m, standing under the rim) and his own teammate (0.66 m); his stick
-  pointed at the `botRoundBodies` waypoint (bot.js 122), the contact push asked 0.31 m/s, and the character controller (`src/player.js` 159)
-  returned zero movement every step. "Hips open" is the other defender's chatter, unrelated.
-- 5v5 116 (today, 7 s): a missed three rests live at 11.59, 0.28; the opponent's defender goes (there in 1.10 s, `src/rules.js` 417 rulesDefChase),
-  the home bot lets it go ("an opponent is there 0.90 s sooner", intercept.js 124). The defender stood at 4.64, -0.59 from 4.5 s to the end:
-  input at the ball, wanted 6.9 m/s, `defCC.computeColliderMovement` (`src/defender.js` 211) returned (0,0,0) every step; touching home5 (0.62 m)
-  and away5 (0.67 m). Nobody else goes: the help seat and teammate never chase (intercept.js 142-145) and the look-ahead still counts the stuck
-  defender as first.
-- 5v5 3 (today, 421.1 s): the after-make throw-in worked, the pass went out at 11.48, -7.64; throw-in, fetch, Defender 2 (8.3 m). From 436 s on he
-  stands still touching home2 (0.62), home5 (0.62) and away5 (0.61); nobody else may take a throw-in.
-One cause: the player the rules or the look-ahead name as the ball's taker is pinned against a body that never moves (5v5: the seat-5 or spot
-placeholders, `src/five.js` 39-58; 2v2: the help defender or teammate who stands, or a defender guarding him); his controller returns zero
-movement every step, and the game waits for him alone. M61 found the same pin on one 5v5 seed.
-Sample of the night's frozen games (abeb3be, at the stall's start + 15 s, every player's position for 6 s): 2 games for each of the 9 largest
-last-line labels (2v2 and 5v5 where both exist), 18 games: in all 18 the taker named by the rules (10 throw-in fetches, 3 after-make takers) or
-the bot that "goes for it" (5 live loose balls) moved 0.00 m in 6 s while touching another body at 0.60-0.69 m. In 16 of the 18 5v5 cases seen a placeholder
-seat is one of the bodies; in the 9 2v2 cases it is the help defender, the teammate or a defender guarding.
-Today's hunt (`node tools/stall-hunt.js --hours 0.25 --procs 3 --builds average`, 15 minutes, started on 3010446): 8 frozen of 70 games (11%;
-the night: 12%): 2v2 seeds 15, 22; 5v5 seeds 16, 18, 24, 28, 30, 34. Probed on 4d7e5f6: 5v5 16, 24, 34 and 2v2 22 freeze the same way (a
-throw-in fetcher standing touching a spot seat, the seat-5 pair or the help defender); 2v2 15 no longer freezes.
-2. Share: the summary's last line is not the cause; one cause explains every frozen game looked at (27: 18 sampled, 3 named night cases, 6 on
-today's main). The 9 labels sampled cover 1,161 of 1,365 frozen games (85%): "dead before it can get there" 510 (37%, the correct reading of
-a ball that went out or was made, then a stuck fetcher or taker); "an opponent is there sooner" 189 (14%, the look-ahead trusting the stuck
-body); defender lines (Hips open 218, level with the ball 91, protects the rim 48, Squared up 41) 398 (29%, chatter while the game waits);
-"Throw-in ... nobody placed" 64 (5%). By size: 5v5 1,214 (89%, placeholders), 2v2 151 (11%, standing bots). The other 204 were not sampled.
-3. Fixes, one per part of the cause (not built): (A) Unstick the mover: when a body asks for more than 1 m/s and its controller gives under
-0.02 m for 0.3 s while touching a capsule, step it along the contact's tangent (the side with more room) for 0.3 s, or let the controller
-slide off a capsule it touches at toi 0 (`src/player.js` 159, `src/defender.js` 211, `src/teammate.js` 148, `src/help.js` 260). (B) Bodies that
-stand yield: the placeholders (`src/five.js` 50-58) and a still help defender or teammate step off a player pressing into them, or a
-placeholder's collider stops blocking players (M61 showed play goes on with away5's collider off for 0.3 s). (C) No single point of failure:
-when the named throw-in fetcher or after-make taker has not got closer for 2 s, the rules hand the ball to the next nearest player of that
-team (`src/rules.js` 205, 254, bot.js 304), and the look-ahead drops a foe who has not moved for 1 s from "there sooner" (intercept.js 124,
-142-145). A alone would clear every case seen; B removes the most common wedge (5v5); C stops any future pin from freezing a game.
-Side finding: in 5v5 116 the placeholders Red 3 and Red 4 flip "runs back" / "level with the ball" every frame (`src/five.js` 64-65, no
-hysteresis). Not measured: browser checks (no browser here); the 204 frozen games outside the 9 labels.
-Docs: `docs/headless-sim.md`, "Frozen games: the taker is pinned (M85)". Commits: 3010446 (In progress), this one.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M87: Re-calibrate the shooting so the jump shot's roll and its physics agree
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (run the calibration, the warn counts before and after, make rates against the NBA)        For: the second chat, 1st (before the next overnight run)
 Why: CJ's worry (18 Dec 02:49): "the ideal play will end up just being one person capable of dunking every play"; the overnight run: 9,792 jump
@@ -444,171 +469,6 @@ against the NBA (`data/reference/`, source ids).
 Keep it lean. Report a hitch at once.
 Expected in CJ's game: jump shots go in when the meter says they should; threes become a real option.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M83: 5v5's six extra players choose for themselves: the open off-ball action set (design and first build)
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 20 minutes (read the code, count, propose the build steps; no build)        For: the main chat, now (discussed with CJ 18 Dec 12:40)
-Why: CJ, 17 Dec 11:52 (docs/DECISIONS.md Part B; docs/headless-sim.md "5v5"): "open up the rules to allow them to do anything rather than
-coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the outcomes." 18 Dec 02:32: the
-overnight run "should look for bugs, but primarily be about exploring AI choices and the freedom side of it." 04:17: "im pretty sure i requested
-5v5 players to act tonight". The Mediator never wrote this as a task (docs/headless-sim.md's 5v5 build order, tasks 2 and 3); lesson recorded.
-CJ, 18 Dec 12:40 (docs/DECISIONS.md, 5v5 order): the ball first, then free movement; all of it today. The Agent's draft below is accepted as the
-direction (its points 1 to 5 checked by the Mediator: seats 3 to 5 took 0 shots in every 5v5 game of two runs, 8 games).
-Spec (this rewrites step (a); measure and propose, no build). Parts: **A** all ten can play the ball; **B** free choice, on and off the ball, no set
-spots; **C** the exploring slider (0 by default; seeded); **D** the record of each choice and what came of it. Answer:
-1. Part A, sized: what stops seats 3 to 5 from being passed to, catching, rebounding, taking a loose ball, dribbling, shooting and guarding the ball, each with
-   file and line. Two routes compared by lines touched and risk: (i) keep today's four live roles (att, off, dfn, help) and re-bind which seat fills
-   `off` and `help` as play moves (as `bindFor` / `rolesSwap` do already), the pass option first choosing among all four team-mates; (ii) every seat gets its
-   own off-ball state instead of the one `mate`. Recommend one. Say what route (i) cannot do (two team-mates calling, catching or crashing at once).
-2. Part B's action table: each action (move to any floor point, call for it, screen, cut, box out, crash, run back, rest; guard, help, switch, protect the rim), whether
-   it exists (file and line), whether the physics supports it, and the facts its score would read. Not supported: listed, not faked.
-3. The build as steps of at most 45 minutes, each ending in something CJ can watch in Watch 5v5, with its files, so the second chat can take a step that does
-   not collide. Expected cost in games an hour.
-Must not change: anything in `src/`; 1v1 and 2v2 stay as they are in every later step.
-Pass lines: 1. Part A's blockers, each with file and line, and the two routes compared with a recommendation. 2. Part B's table. 3. The steps, sized, with files.
-Reading rule: the Mediator checks five of the file-and-line claims at random. Stop condition: 30 minutes; report what is known.
-Expected in CJ's game: nothing from this; the build tasks follow at once, part A first.
-Results (Agent): **Sizing, 18 Dec 12:41 to 12:50. No change in `src/`.** Read on main 13960d3. Beside the reading, route (i)'s core was tried on a **throwaway copy in /tmp (not
-in the repo, about 45 changed lines, not for use as it is)**, so the recommendation rests on a run. The Agent's earlier draft is kept below this.
-
-**1. PART A: what stops seats 3 to 5**
-
-| They cannot | Because | Where |
-|---|---|---|
-| be passed to | the handler's team-mate is a fixed pair (`mateOf`: for seats 3 to 5 it even returns Red 1 or 2, the wrong team for Blue) | src/players.js 82; read by `bindFor` 186 |
-| | the bot weighs one pass, to `mate`; `passTo` and `passTarget` know one receiver | src/bot.js 460-473; src/passing.js 88; src/teammate.js 333 |
-| catch | only the bound `mate` catches; every other attacker is skipped | src/teammate.js 116-139 (`stepMate`) |
-| take a loose ball or rebound | hands go up for `you`, `mate`, `def` only; secure exists for `def` and `help` only; nobody but the handler's and his guard's bot ever chases | src/reach.js 105; src/rules.js 401; src/help.js 285; src/intercept.js 136-150 |
-| | the ball does not even bounce off them: the ball's collider meets only the world, bodies are four hand-written contacts | src/ball.js 43; src/loop.js 18-21 |
-| dribble, shoot | no bot (`bot: null`); otherwise they have everything: attack, defence and off-ball state, meshes, kit, body | src/five.js 22-31; kit src/rules.js 43 |
-| guard the ball | same: no bot to defend with (`dfn.bot.defence()`), and they are never bound. `guardOf` already pairs them | src/players.js 307, 81 |
-| take a throw-in | left out by name | src/rules.js 329 |
-| (and the stand-ins' step, drawing and animation run by seat, not by role, so a bound seat would be moved twice) | | src/five.js 54, 84; src/anim.js 977 |
-
-**The two routes**
-
-| | (i) re-bind who fills `off` and `help` | (ii) every seat its own off-ball state |
-|---|---|---|
-| What changes | `mateOf` reads a choice; a seat that loses its role becomes a free body; pass option scores four men; one loop gives every free body ball contact, catch and chase | `mate`, `CTX.off`, `CTX.help` and the names 'mate' / 'help' become lists everywhere |
-| Lines touched | about 45 in the trial; 200 to 300 with the pass choice, loose balls and switch | `mate.` is used 385 times in 22 files (218 in teammate.js), `CTX.off` 54, `CTX.help` 55, the string 'mate' 87 |
-| Risk to 1v1 and 2v2 | low: behind `five()`. Trial: regression "same as baseline" both; 2v2 seed 1's log identical to main's, byte for byte | high: rewrites the code 1v1, 2v2, online and the bug log run on |
-| Time | today | days |
-
-**Recommended: route (i).** The trial (a seat binds to whichever team-mate is most open, or nearest a loose ball), 5v5 seeds 1 and 2, 10-minute games:
-
-| | main | trial |
-|---|---|---|
-| Field goal attempts by seats 3 to 5, both teams | 0 and 0 | 21 and 24 |
-| Attempts by all ten seats | 79 and 108 (seats 1, 2 only) | 72 and 81 |
-| Seats 3 to 5 with at least one attempt | 0 of 6 | 5 of 6 and 6 of 6 |
-| Their rebounds | 0 and 0 | 8 and 6 |
-| Finished / frozen; placements over 0.5 m | 2 / 0; 0 | 2 / 0; 0 |
-
-Two games show that it runs, not how well it plays. The trial was not looked at on screen: drawing is untested.
-
-**What route (i) cannot do:** (a) one attacker and one helper at a time have the full hands-up reach and jump for the ball; the other bodies can only take a ball that comes
-within a grab (0.55 m, under 2.3 m, as the help defender now). So two team-mates going up for the same rebound is one jumper and one man standing by. (b) One receiver per
-pass: the man passed to is bound as the pass starts. Two men **calling** or **cutting** at once is fine (a call is a flag per player, once the pass choice reads all four).
-(c) Re-binding puts a body on the floor, so it must wait while either man is in the air (`roleEnter`, src/players.js 155, 158). (d) The shot contest and pokes are read from the
-on-ball defender only (src/defender.js 394), as in 2v2: a second man helping is a body in the way and a jump at the rim (M48), not a contest. If (a) matters later,
-hands-up for every seat is its own task (src/reach.js), not route (ii).
-
-**2. PART B: the action table**
-
-| Action | Exists? | Physics? | Facts its score would read |
-|---|---|---|---|
-| Move to any floor point | partly: 10 set spots, `offBotSpots` / `offBotPick`, src/teammate.js 259, 271; reads only two defenders | yes | would the pass arrive past every defender (`offSegDist`), distance to nearest defender and team-mates, what his own shot is worth there (`shotValue`, src/bot.js 411), the walk, his bar |
-| Call for it | yes, when he arrives open from a cut (src/teammate.js 310); raises the handler's pass score (src/bot.js 467) | yes | how open he is, his shot's worth here, time since the last call |
-| Cut | yes, two set points (src/teammate.js 266, 281) | yes | falls out of "any point" near the rim: is the lane empty, is his man further from the rim than he is |
-| Screen | **no** | **in part**: bodies block bodies, so a standing man is an obstacle and defenders steer round him; free bodies have no weight or strength in contact (`contactBodies`, src/contact.js 32, knows three) and no rule for an illegal screen | where the handler's defender is, the line the handler wants, his distance to it |
-| Crash the glass | only for a man who just shot (src/bot.js 260-300) | grab yes; jump for the bound man only (route (i), a) | the shot's likely landing (that same code), who is nearer, bodies inside him |
-| Run back (after our shot) | same place, the shooter only | yes | how many are already back, the same landing read |
-| Rest | no choice for it; jogging refills the bar (M79) | yes | his bar, distance of the play from him |
-| Guard his man | yes, generic (`helpSpot(p, man)`, src/help.js 11) | yes | as now |
-| Help | yes, same function: a beaten handler | yes | as now, less when a team-mate already helps (today each would go) |
-| Switch | **no**: the pairs are fixed (`guardOf`) | yes | the two guards' distances to each other's men, size and speed against them |
-| Protect the rim | yes, generic, counts team-mates already there (src/help.js 86); its jump 144 | yes | as now |
-| Run back on defence | yes, generic (src/help.js 40) | yes | as now |
-| Box out | on-ball defender only (src/contact.js 171) | **in part**: stands between and blocks; the push-back is for three bodies only | nearest opponent, his distance to the rim, the landing read |
-| Chase a loose ball | handler's and his guard's bot only (`look`, src/bot.js 333; src/intercept.js) | yes, grab | `icChase` with every body in it: it already takes a list of team-mates and stops two going |
-
-Left out, not faked: pushing or sealing by free bodies, moving-screen fouls (fouls are off), hands-up contest by a second defender, a lob to a cutter (`src/oop.js` is the pad's).
-On the ball: the bot already picks continuous spots (`pickSpot`), not a list; what it lacks is choosing *whom* to pass to.
-
-**3. THE BUILD, in steps** (sizes are working minutes; tasks have lately run at or under their size). Each ends in Watch 5v5.
-
-| Step | Min | Files | CJ sees |
-|---|---|---|---|
-| 1. Any seat can be the receiver, handler or on-ball guard; pass choice over four men; throw-ins by anyone; the switch `fiveFree` | 45 | players.js, five.js, anim.js, rules.js (inbounder), bot.js `decide`, fatigue.js (bar drawn for all), tuning.js, panel.js | the ball goes to all five, all five shoot |
-| 2. Every body meets the ball: bounce, catch, secure, chase, rebound | 45 | five.js, rules.js (gained by whom), intercept.js (all bodies), loop.js (one call) | any of the ten picks up rebounds and loose balls |
-| 3. Off the ball on offence: any point, cut, call, crash or get back, rest; per-seat | 45 | **new** src/offball.js, five.js (hook), bot.js (reads calls), index.html | no corner men: they move, cut and call |
-| 4. Off the ball on defence: guard, help, switch, protect, run back, box out (as a body) | 45 | **new** src/offdef.js, five.js (hook), players.js (pairs can change), index.html | defenders help and swap men |
-| 5. Screens | 30 | src/offball.js | a man stands in the defender's way |
-| 6. Exploring slider (0 by default, seeded) at each choice | 20 | one helper used in bot.js `decide`, offball.js, offdef.js; tuning.js, panel.js | nothing at 0 |
-| 7. The record: each choice's who, what, where, scores, drawn or top, and the possession's points; the summary table | 40 | **tools/stall-find.js, tools/stall-hunt-sum.js only** | the table in the morning |
-
-Order 1, 2, 3, 4, 7, 6, 5: about 4.5 hours by size. 1 to 2 is part A; 3, 4, 5 part B; 6 part C; 7 part D.
-**The second chat can take step 7 at any time**, only in `tools/`, once the log line is agreed. Proposed: `CHOICE <player id> off|def|ball <action> <x>,<z> <score> top|drawn of <action>=<score>,...`
-One line a choice, written by steps 3 to 6. It can take step 4 once 2 is in (its own file). **Not 1, 2 or 6 while M89 is open:** M89 edits `throwIn()` in src/bot.js and the
-receiver's movement in src/teammate.js. Step 1 also changes who the receiver of a throw-in is, so M89's 5v5 numbers should be counted after step 1 (2v2 is unaffected).
-New top-level variables need `node tools/gen-bugroots.js`. The bug log still records four seats only (src/buglog.js 28), so a 5v5 glitch is not fully in CJ's file: not in these steps.
-
-**Games an hour:** the trial used 16% more computer time per second of play than main (seed 1, twice each: 34.5 and 35.0 s against 38.3 and 38.6 s, for 814 and 776 s of play), so about 14% fewer games.
-Steps 3 to 5 add scoring a few times a second per man, not per physics step, so a small cost is expected, unmeasured. Plan on about four fifths of last
-night's 5v5 count, and measure it in step 2.
-
-**Risks to tonight:** steps 1 and 2 carry it. After those, each step can be left out and the night still has ten players who play the ball. More players near the ball could
-change the freezes either way; M85's causes sit in the same chase code as step 2 (src/intercept.js), so its findings should be read before step 2 starts.
-
----
-*The Agent's earlier draft (12:36), kept as written:*
-**Not started: CJ will discuss this with the Mediator first** (CJ, 18 Dec 12:36: "sure, but write it up as a task for the mediator
-and i'll discuss there before you begin 83").
-
-**Proposed task text (the Agent's draft, for the Mediator to accept, change or drop).** CJ asked at 12:34: "is it giving the bots specific instructions? or
-just finding out what we could literally let them pick. this is the foundation for tonights run". The Agent recommended "explore" for tonight (choices recorded,
-no learning overnight) over "learn"; CJ said "sure" to that, to be settled with the Mediator.
-
-*Title:* 5v5: all ten players choose freely, every choice and what came of it recorded (explore, no training yet).
-
-*What the code says today (read on main, 18 Dec; nothing measured or run):*
-1. **The six stand-ins are outside the play.** They never touch the ball: `fivePlaceholderStep` (src/five.js) only moves them, no ball contact or catch exists
-   for the 'spot' role, and the ball handler has one team-mate he can pass to (`mate`, src/bot.js `decide`, the pass option; src/passing.js `passTo`). So if
-   only their movement choices are built, six of ten still cannot get the ball, and "call for it", "cut" or "screen" cannot pay off for them.
-   **This comes first**, before any action set: pass to any team-mate, catch, take a rebound or loose ball, then be the ball handler.
-2. **Today's off-ball bot picks from a fixed menu:** 10 spots round the basket (`offBotSpots`, src/teammate.js: 6 on the arc, 2 mid, 2 cuts), and `offBotPick`
-   takes the best score. Copying it to six more seats is the quick route, but it is the "coding in specific off-ball movements" CJ said not to do (17 Dec 11:52).
-3. **The bots always take their top-scoring choice.** The only noise comes from low IQ (`noise()`, `spotNoise()`, src/botiq.js), and the hunt's average builds play
-   at IQ 100, where it is 0. A night of that mostly plays our own weights back.
-4. **The hunt does not tie an off-ball choice to a result.** `tools/stall-find.js` records points against a possession's first on-ball choice; off-ball choices are
-   only counted.
-5. **Choosing is not learning.** The hunt changes no weights; `npm run tune` is the trainer, separate.
-
-*Proposed Spec, in order, each step useful if the day ends there:*
-- A. All ten can play the ball: any team-mate can be passed to, catch, rebound, take a loose ball and become the handler; the defenders guard, help and contest
-  with the code the help defender has.
-- B. Free choice off the ball: a player scores points sampled anywhere on the floor (no list of spots) on facts the bots already read (a pass can get there,
-  distance from defenders and team-mates, worth of a shot from there, the walk), beside the other actions: call for it, screen, cut, box out, crash or run back,
-  rest; on defence guard, help, switch, protect the rim, run back. Same scored, IQ-read choice as the four bots. An action the game has no physics for is left
-  out and listed, not faked.
-- C. Exploring: a share of choices is drawn from the options by score instead of always the top one (a slider, 0 = always the top; seeded, so a game replays
-  exactly; only the hunt turns it up). It is separate from IQ, so it does not make a bot misread the floor.
-- D. The record: per choice, who, what, where, the options' scores, whether it was drawn or the top one, and the possession's points; a table in the summary.
-
-*Switch:* one for A and B (off = today's stand-ins, regression equal to the baseline), the exploring slider inside it.
-
-*Proposed pass lines (numbers for the Mediator to set):* switch off "same as baseline" and `npm run check` passes; in 10 5v5 games every one of the ten seats catches passes,
-shoots and rebounds (a count per seat); positions chosen are spread over the floor, not clustered on set spots (a heat map or count per zone); with exploring on, every
-action is tried and the same seed gives the same game; frozen games no more than today's rate (the night: 1,214 of 5,650); games an hour before and after, as this will slow the run.
-
-*Questions for CJ and the Mediator:*
-1. Explore tonight, train later (recommended), or is a training run wanted tonight? Training on choices nobody has checked is the bigger risk.
-2. If only part is ready tonight, is A alone worth running? The Agent thinks yes: ten real players, with today's simple movement for the extra six.
-3. How much exploring: the Agent suggests about 1 choice in 5, or half the games at 0 and half with it on, so the two can be compared.
-4. Step (a) as written (the full table, file and line, work counted per action) has not been done. It should still come before the build is sized; the points above are
-   only what a first read showed, and A may be the largest part.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
