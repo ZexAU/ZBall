@@ -8486,3 +8486,55 @@ Verdict (Mediator, 19 Dec 2026, 00:34): **Done.** Line 1: the new check passes, 
 - Time: 15 minutes against 20.
 Outside review (after two misses): -
 CJ's game: -
+
+## M109: A swinging foot stays off the floor until it lands, and lands where it came down
+Status: Done        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now (drawing only: it cannot change tonight's run)
+Roadmap: none, because it is how bodies are drawn, on no line of the Roadmap; CJ's yes: "do this one first", 19 Dec 00:39
+Born from: CJ's words
+Why: CJ, 19 Dec 00:39, with a bug log of Watch 5v5 (`mediator/buglogs/2026-12-19-0038-5v5-skate.json.gz`, main 61bdeb2): "some skating at the very end of this log. do this one first". 16 Dec: "movements flow from actual body parts, not faking them to match the movement".
+Question it answers: why do their feet skate in ordinary play, and does it stop when a foot in the air is kept in the air?
+Could never produce: better-looking steps. The stride, its timing and where a foot is sent stay as they are; the layup gather's own steps stay M68's.
+Passes if (put to him 00:43): a foot that is on the floor stays where it is, in ordinary running, slowing and turning.
+Measured by the Mediator (19 Dec): in CJ's log, the four men it records slide a foot 15 cm or more 334 times in 130 s, in every role, about half of them while slowing down; in its last two seconds home1 93 cm (190.1 s, 4.2 to 0.8 to 5.8 m/s) and away1 70 cm (191.4 s, guarding the ball). In the real page (`node mediator/checks/skate-count.js 3 60`, 60 s of 5v5 on main 7ad7b78):
+313 slides, 31 a player a minute. By what the foot was doing: in the last quarter of its **swing** 72 m, the frame it **lands** 29 m, turning on its ball 8 m (the toe stays: not a slide), a planted foot moved 7 m, just after lifting 6 m. The cause: a running swing hangs the foot from the hips as they are (`ky`, src/anim.js `animPGFeet`: `hipY - ...`), so whenever the hips are low (slowing, turning, guarding)
+the foot is on the floor long before it lands and is dragged along at the body's speed; the same as M65 found in the gather. Proof: hung from the standing hips instead (`... 3 60 stand`, one line), the same game, ball for ball, has 139 slides; swing 72 to 15 m, landing 29 to 11 m.
+Spec: behind the switch, in the planted gait: (a) a foot in its swing clears the floor until it lands, whatever the hips do, and comes down at the end of the swing, not before; (b) it lands where it came down: no jump to its spot on the landing frame; (c) then count what is left by cause with the same tool, and say what each is; fix (the planted foot that is moved, the foot dragged just after lifting) only if it is the same few lines, else propose it.
+Must not change: the game (only what is drawn); the stride's timing and length; the knee never bends backward and the swinging foot goes no higher than it does in a straight run today; the classic gait.
+Switch: `swingClear` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline" on and off (nothing to re-record: it draws, it does not play); `npm run check` passes (`shot-live.js`'s elbow excepted, the known random failure), `check:pose` and `check:gather` in it.
+2. `node mediator/checks/skate-count.js SEED 60`, seeds 3, 4 and 5, switch off and on, the ball ending at the same place: metres on a swinging foot (late, middle, early) at most a tenth of off; landing at most a quarter; slides at most 60 a minute of 5v5 (313 off), turns on the ball of the foot counted apart.
+3. `npm run check:footskate` off and on: nothing worse.
+4. A contact sheet, side view, 12 frames, off above on, of one man slowing from a run and one guarding the ball, looked at, sent to CJ with the Results: the feet step, no high-kneed prance, no hovering.
+Reading rule: exact: the same seed plays the same game. Stop condition: if the foot can only clear the floor by lifting the knee visibly higher than in a straight run, stop and show it.
+Expected in CJ's game: men slowing down, turning and guarding take steps instead of gliding. A little skating is left around the layup gather (M68).
+Results (Agent): built, commit fde69d6. Time: 00:46 to about 01:12 (size 30).
+**Files:** src/anim.js (all of it: `animPGFeet`, `pgPeel`, the two reach limits, the easing at a cut), tools/swing-sheet.js (new: the film), docs/research/foot-skate.md section 10, docs/research/foot-skate/m109-feet-off-on.png, docs/STATE.md.
+**Pass line 1, met:** `node tools/regression.js` same as baseline, browser and headless, on and off; `npm run check` exit 0, `check:pose`, `check:gather` and the elbow check in it.
+**Pass line 2, met** (`node mediator/checks/skate-count.js SEED 60`, off with `ZBALL_GAIT=planted ZBALL_AP='{"swingClear":0}'`; the ball ends at the same place off and on: -5.6098, 5.3530, -5.1745):
+| Seed | Slides off / on | Slides on, turning on the ball left out | Swinging foot, m off / on | Landing, m off / on | Planted foot moved, m off / on | Turning on its ball, m off / on |
+|---|---|---|---|---|---|---|
+| 3 | 313 / 33 | 2 (off 287) | 78.4 / 0.0 | 28.8 / 0.1 | 7.0 / 0.7 | 8.4 / 7.3 |
+| 4 | 372 / 49 | 4 (off 329) | 100.1 / 0.0 | 34.8 / 0.1 | 6.8 / 0.7 | 11.1 / 10.6 |
+| 5 | 330 / 39 | 0 (off 298) | 87.0 / 0.0 | 35.2 / 0.1 | 7.8 / 0.1 | 9.0 / 9.5 |
+(The "turning left out" count is the tool's own list with that one cause taken off each slide; a one-line change I ran on a copy, not committed.)
+**Pass line 3, met** (`node tools/footskate.js`, 370 stances that moved over 3 cm to 141, path 9,037 to 3,075 cm; no row's worst foot is worse):
+| Scripted or watched | Feet moved over 3 cm, off / on | Worst, cm off / on |
+|---|---|---|
+| sprint and jog, full reversal | 10 / 0 | 10 / 2 |
+| guarded handler sliding, and reversing | 54 / 5 | 140 / 13 |
+| watched 1v1, 2v2 play | 283 / 132 | 469 / 28 |
+Medians in the tool's own printout go up in some rows: short touches of 0.4 cm that were the swinging foot brushing the floor are no longer counted as steps.
+**Pass line 4:** `docs/research/foot-skate/m109-feet-off-on.png`, looked at and sent to CJ: home1 from 7.0 to 0.1 m/s, and guarding the ball. Off leaves lines of dots, on single ones; no prance, no hovering seen.
+**Stop condition, not reached** (seed 3, share of height): the foot's highest is 0.386 off and 0.384 on in a straight run, 0.383 and 0.384 elsewhere; the knee's 99th percentile 0.373 and 0.371 in a straight run, and under 3 m/s 0.363 off, **0.374 on**: slow men step a little higher than before, as high as in a run. Frames with a knee over 0.42: 26 off, 23 on.
+**What caused it, beyond the hips** (c): a landing spot the leg could not reach; the foot pulled along the floor at toe-off; the easing at a cut sliding a foot that had landed; and a swing that missed its end on the step clock and went on for seconds. All in the same lines, so all fixed.
+**One thing the Spec asked to leave and I moved:** where a foot lands. A spot out of the leg's reach is now brought in to what it reaches, and a foot landing in the middle of a cut's easing stays where it was drawn. Step times are the same, but for a foot lifted with under 0.1 s of its step left, which takes 0.1 s (it crossed up to 0.9 m in one frame). How far spots moved on average: not measured.
+**Left:** the foot turning on its ball (23 to 25 cm of heel, the toe stays): not a slide. The layup gather (M68). **Not checked:** CJ's own log (it is a recording of the old drawing); online; the classic gait is untouched.
+Verdict (Mediator, 19 Dec 01:13): **Done**, against his words: the feet no longer skate in ordinary play.
+- Line 1: met. Regression same as baseline, browser and headless; only src/anim.js changed.
+- Line 2: met, on a game the Agent did not use (seed 6, the ball ending at 1.4501 off and on): slides 305 to 39; a swinging foot dragged 82 m to 0; the landing 27.6 to 0.1 m; what is left is the foot turning on its ball (8.9 m, the toe stays).
+- Line 3: the Agent's numbers, not run again. Line 4: the sheet looked at: steps, no prance, no hovering.
+- The one thing he changed against the Spec (a landing spot out of the leg's reach is brought in) is accepted: it was part of the cause, and he said so.
+- Time: 22 minutes against 30.
+Outside review (after two misses): -
+CJ's game: -
