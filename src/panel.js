@@ -254,6 +254,9 @@ add(fFin, 'layupRange', 0.5, 5, 0.1, 'Layup range (m)', 'The shot stick without 
 add(fFin, 'layupMinClosing', 0, 5, 0.1, 'Layup: driving speed', 'Speed toward the rim (m/s) that counts as driving. Slower than this the shot stick is a jump shot.');
 add(fFin, 'dunkLayupBand', 0, 0.5, 0.01, 'Short dunk becomes layup (m)', 'A dunk attempt short of a clean dunk by less than this is laid up instead. 0 = never: a short dunk stays a dunk, just a worse one.');
 add(fFin, 'dunkJumpScale', 0.2, 1.2, 0.01, 'Dunk jump', 'Dunk jump height as a share of your regular jump.');
+add(fFin, 'dunkJumpMax', 0, 1, 1, 'Bots dunk as high as they can', '1: a bot goes up for a dunk with its full jump, as long as the dunk still works from there. 0: only as high as the dunk needs, as yours do.');
+add(fFin, 'dunkJumpShare', 0, 1, 0.05, 'Bot dunk height', 'How much of the way from the jump a dunk needs (0) to the full jump (1) a bot asks for.');
+add(fFin, 'dunkJumpLeeway', 0, 0.5, 0.01, 'Bot dunk leeway', 'How far under that jump (share of the full one) a bot may go to make the dunk work. Past it, the jump the dunk needs.');
 add(fFin, 'layupJumpScale', 0.2, 1.2, 0.01, 'Layup jump', 'Layup jump height as a share of your regular jump.');
 add(fFin, 'dunkRunLift', 0, 0.6, 0.01, 'Run-up lift (m)', 'Extra jump from a full-speed run at the rim (half on layups). Only speed toward the rim counts, so a sideways approach gets less.');
 add(fFin, 'finishDriftMax', 1, 9, 0.1, 'Max carry (m/s)', 'Most a finish travels toward the rim in the air.');

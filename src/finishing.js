@@ -122,6 +122,54 @@ function dunkJump(w, d) {
   return { vert: 0.5 * (lo + hi), carry: w.c, tD: T, edge: 'between' };
 }
 
+/* A BOT GOES UP AS HIGH AS IT CAN (M66, dunkJumpMax; CJ 18 Dec: "allow bots to jump as high as they can for dunks ... up to highest with a
+   bit of leeway as long as the shot allows it"). dunkJump above is the jump the dunk NEEDS; a bot asks for more: from the needed jump
+   (dunkJumpShare 0) up to its full one (1, vMax: its own vertical and run). For a jump that high, the palm comes to the rim at the top, or
+   at the first moment after it that still works: the run gets the body there (never faster than its own carry), the head keeps clear of the
+   ring, and the arm's own swing from there (the same code the dunk is flown with: finishBallPath, dunkSwing) takes the ball down through the ring.
+   If no moment works the jump is tried a little lower, down to dunkJumpLeeway under what it asked for; past that it is the needed jump. */
+const dunkByBot = () => !!(CTX.att && CTX.att.ctrl === 'bot');
+function dunkJumpHigh(w, d, feet, at, H, j0) {
+  const ask = w.R + (w.vMax - w.R) * Math.min(1, Math.max(0, P.dunkJumpShare)), least = Math.max(j0.vert, ask - w.vMax * Math.min(1, Math.max(0, P.dunkJumpLeeway)));
+  if (!(ask > j0.vert + 1e-6)) return { ...j0, high: { ask, got: 'the needed jump is the full one' } };
+  const g = P.gravity, gf = g * P.fallMultiplier, dt = 1 / P.hz, N = 5;
+  for (let i = 0; i < N; i++) {
+    const vert = ask - (ask - least) * i / (N - 1), vy = Math.sqrt(2 * g * vert), tUp = vy / g;
+    for (let t = tUp; t <= w.tDown(vert) + 1e-9; t += 2 * dt) {
+      const top = feet + vert - 0.5 * gf * (t - tUp) ** 2, stand0 = finishStandoff(top, H);
+      for (let out = 0; out < 0.35; out += 0.05) {       // a head up level with the ring: further out by what the body moves on while the arm swings
+        const stand = stand0 + out, carry = Math.max(0, d - stand) / t;
+        if (carry > w.c + 1e-9) continue;                // the run does not get the body there by then
+        const j = { vert, carry, tD: t, stand, edge: 'high', high: { ask, got: 'high' } }, f = dunkFlies(j, d, feet, at, H);
+        if (f.ok) return j;
+        if (!f.head) break;
+      }
+    }
+  }
+  return { ...j0, high: { ask, got: j0.vert >= ask - w.vMax * P.dunkJumpLeeway ? 'the needed jump, within the leeway' : 'the needed jump' } };
+}
+// Would the dunk j (vert, carry, tD) from distance d go down through the ring? The flight as it will be flown, step by step, nobody in the
+// way: the body on its arc, the ball on the hand up to the top (finishBallPath), then the arm's swing (dunkSwing). Pure.
+//   ok: the ball crosses the ring's plane going down with all of it inside the ring, and the head is never in the ring before that
+function dunkFlies(j, d, feet, at, H) {
+  const g = P.gravity, gf = g * P.fallMultiplier, dt = 1 / P.hz, r = P.ballRadius, vy = Math.sqrt(2 * g * j.vert), tUp = vy / g, yaw = Math.atan2(at.ux, at.uz);
+  const feetAt = t => feet + (t <= tUp ? vy * t - 0.5 * g * t * t : j.vert - 0.5 * gf * (t - tUp) ** 2);
+  const body = t => ({ x: at.x + at.ux * j.carry * t, z: at.z + at.uz * j.carry * t, feetY: feetAt(t), yaw, h: P.plHeight, ws: P.plWingspan });
+  const head = b => finishStandoff(b.feetY, H) > Math.max(P.dunkStandoff, Math.hypot(H.x - b.x, H.z - b.z)) + 1e-6;   // the top of the body nearer the ring than finishStandoff allows
+  const hand = finishHandOverRim(feetAt(j.tD), Math.max(0, d - j.carry * j.tD)), pd = { finish: 'dunk', T: { x: H.x, y: Math.max(hand - 0.1, H.y + 0.04), z: H.z } };
+  const out = { ok: false, hand: hand - H.y, why: '', off: null };
+  for (let t = dt; t < j.tD; t += dt) if (head(body(t))) { out.why = 'the head meets the ring'; out.head = true; return out; }
+  let b = body(j.tD); const top = finishBallPath(pd, b, plAnchor('hold', { x: b.x, y: b.feetY + PLFEET, z: b.z }, yaw), 1, 1, 1);
+  const sl = dunkSwing(top, b, H);
+  for (let t = dt; t <= 0.6; t += dt) {
+    b = body(j.tD + t); if (b.feetY <= 0.005) { out.why = 'lands first'; return out; }
+    if (head(b)) { out.why = 'the head meets the ring'; out.head = true; return out; }
+    const a = sl.last, q = dunkSwingStep(sl, b, H, t, dt, pd).q; sl.last = q;
+    if (a.y >= H.y && q.y < H.y) { const k = (a.y - H.y) / (a.y - q.y); out.off = Math.hypot(a.x + (q.x - a.x) * k - H.x, a.z + (q.z - a.z) * k - H.z); out.tSlam = t; out.ok = out.off <= H.R - H.tube - r; out.why = out.ok ? 'through the ring' : 'the hand comes down past the ring'; return out; }
+  }
+  out.why = 'the swing ran out'; return out;
+}
+
 // The take-off: how high, how far, and where the hand will be at the top. Pure read of the current state.
 function finishPlan(kind) {
   const p = playerBody.translation(), a = approach(), H = goalFor(p.x), g = P.gravity;
@@ -131,10 +179,11 @@ function finishPlan(kind) {
   const feet = p.y - PLFEET;
   // a dunk: the take-off window (dunkWindow) gives the jump this spot needs. tA is then when the palm is at the dunk point
   // (the top of the jump from the near edge, after it from further out), which is what the move and the slam time from.
-  const w = dunk ? dunkWindow(feet, a.speed, run, H) : null, j = w && w.ok ? dunkJump(w, d) : null;
+  const w = dunk ? dunkWindow(feet, a.speed, run, H) : null, j0 = w && w.ok ? dunkJump(w, d) : null;
+  const j = j0 && P.dunkJumpMax > 0 && dunkByBot() ? dunkJumpHigh(w, d, feet, { x: p.x, z: p.z, ux, uz }, H, j0) : j0;   // M66: a bot goes up as high as it can
   const vert = j ? j.vert : finishJumpH() * (dunk ? P.dunkJumpScale : P.layupJumpScale) + P.dunkRunLift * run * (dunk ? 1 : 0.5);
   const vy = Math.sqrt(2 * g * Math.max(0.05, vert)), tUp = vy / g;
-  const stand = dunk ? (w.ok ? w.stand : finishStandoff(feet + vert, H)) : P.layupStandoff, need = Math.max(0, d - stand);
+  const stand = dunk ? (j && j.stand ? j.stand : w.ok ? w.stand : finishStandoff(feet + vert, H)) : P.layupStandoff, need = Math.max(0, d - stand);
   const tA = j ? j.tD : tUp;
   // the body carries toward the rim at what the run allows (a standing take-off still covers finishStandCarry m/s)
   const cap = dunkCarrySpeed(a.speed), carry = j ? j.carry : Math.min(need / tA, cap);
@@ -146,7 +195,7 @@ function finishPlan(kind) {
   const handPeak = dunk ? finishHandOverRim(feetAt, dTop) : feet + vert + finishReach();
   let short = dunk ? (H.y + P.dunkClear) - handPeak + Math.max(0, stand - d) * 0.5 : 0;
   if (j && Math.abs(short) < 1e-6) short = 0;      // the window's jump puts the palm exactly at dunkClear: float noise is not short
-  return { kind, takeoff: { x: p.x, z: p.z }, H, d, ux, uz, vert, vy, tA, tUp, carry, window: w, edge: j ? j.edge : null, gapH, handPeak, short, closing: a.closing, speed: a.speed, angle: Math.acos(Math.max(-1, Math.min(1, a.closing / Math.max(0.01, a.speed)))) * 180 / Math.PI,
+  return { kind, takeoff: { x: p.x, z: p.z }, H, d, ux, uz, vert, vy, tA, tUp, carry, window: w, edge: j ? j.edge : null, high: j && j.high || null, gapH, handPeak, short, closing: a.closing, speed: a.speed, angle: Math.acos(Math.max(-1, Math.min(1, a.closing / Math.max(0.01, a.speed)))) * 180 / Math.PI,
     apex: { x: p.x + ux * carry * tUp, y: p.y + vert, z: p.z + uz * carry * tUp, feet: feet + vert } };
 }
 
@@ -244,7 +293,7 @@ function beginFinish(kind) {
   ballBody.setGravityScale(0, true);
   const fmt = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + ' cm';
   log('FINISH', (f.kind === 'dunk' ? 'Dunk' : 'Layup') + ' (' + (f.kind === 'dunk' ? 'R2 held' : frameInput.sprint ? 'R2 held, but this body cannot dunk from here: laid up' : 'no R2, driving') + '): take-off ' + f.d.toFixed(2) + ' m from the rim at ' + f.speed.toFixed(1) + ' m/s (' + f.closing.toFixed(1) + ' toward it, ' + f.angle.toFixed(0) + '° off the line), jump ' + Math.round(f.vert * 100) + ' cm, carry ' + f.carry.toFixed(1) + ' m/s, top in ' + (f.tA * 1000).toFixed(0) + ' ms' +
-    (f.kind === 'dunk' && f.window && f.window.ok ? '; window ' + f.window.near.toFixed(2) + ' to ' + f.window.far.toFixed(2) + ' m (rise ' + Math.round(f.window.R * 100) + ' of ' + Math.round(f.window.vMax * 100) + ' cm), ' + ({ near: 'least jump, the top is the dunk', between: 'dunks on the way down', past: 'past the far edge' })[f.edge] + ', palm at the rim ' + (f.tA * 1000).toFixed(0) + ' ms after take-off, ' + Math.round((f.tA - f.tUp) * 1000) + ' ms after the top' : '') +
+    (f.kind === 'dunk' && f.window && f.window.ok ? '; window ' + f.window.near.toFixed(2) + ' to ' + f.window.far.toFixed(2) + ' m (rise ' + Math.round(f.window.R * 100) + ' of ' + Math.round(f.window.vMax * 100) + ' cm), ' + ({ near: 'least jump, the top is the dunk', between: 'dunks on the way down', past: 'past the far edge', high: 'up as high as he can' })[f.edge] + ', palm at the rim ' + (f.tA * 1000).toFixed(0) + ' ms after take-off, ' + Math.round((f.tA - f.tUp) * 1000) + ' ms after the top' : '') +
     (f.kind === 'dunk' ? '; hand at the dunk point ' + f.handPeak.toFixed(2) + ' m (reach ' + finishReach().toFixed(2) + '), a clean dunk needs ' + (H.y + P.dunkClear).toFixed(2) + (f.gapH > 0.005 ? ', ' + Math.round(f.gapH * 100) + ' cm too far out' : '') + ': ' + (f.short <= 0 ? 'clean, ' + fmt(-f.short) + ' to spare' : fmt(-f.short) + ', a poor dunk') : ''));
 }
 
@@ -299,23 +348,27 @@ function finishTimeline(pd) {
 
 // Each step while the finish is in the air: the hand carries the ball up first, then out over the rim at the top.
 function finishBallPos(pd) {
-  const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA), T = pd.T;
+  const p = playerBody.translation(), s = Math.min(1, (simTime - pd.start) / pd.plan.tA);
   // from the hold, or (an alley-oop, src/oop.js) from where the hands caught the ball, riding with the body
   let h = pd.oop ? { x: p.x + pd.oop.off.x, y: p.y + pd.oop.off.y, z: p.z + pd.oop.off.z } : plAnchor('hold', p, pl.yaw);
   if (pd.lag) { const k = 1 - easeIO((simTime - pd.start) / 0.1); h = { x: h.x + pd.lag.x * k, y: h.y + pd.lag.y * k, z: h.z + pd.lag.z * k }; }   // the ball was lagging the hold on the run: it closes that gap over 0.1 s, no snap
   const mv = pd.move;                              // dunk and layup both follow their move (an alley-oop layup may have none: the old eased carry)
   const wy = mv ? moveAt(mv, 'wy', s) : easeIO(s / 0.8), wh = mv ? moveAt(mv, 'wh', s) : easeIO((s - 0.45) / 0.55);
+  return finishBallPath(pd, reachBody('you'), h, wy, wh, s);
+}
+// The ball on the hand for a body b: h is the hold, wy and wh how far up and across it is (0 to 1).
+function finishBallPath(pd, b, h, wy, wh, s) {
   // the hand goes up over the head first (the ball over the body, not out in front of it), then out over the rim at the top
-  const bx = h.x + (p.x - h.x) * wy, bz = h.z + (p.z - h.z) * wy;
-  return finishInReach(pd, { x: bx + (T.x - bx) * wh, y: h.y + (T.y - h.y) * wy, z: bz + (T.z - bz) * wh }, s);
+  const T = pd.T, bx = h.x + (b.x - h.x) * wy, bz = h.z + (b.z - h.z) * wy;
+  return finishInReach(pd, { x: bx + (T.x - bx) * wh, y: h.y + (T.y - h.y) * wy, z: bz + (T.z - bz) * wh }, s, b);
 }
 // The ball never goes further than your hand can carry it: the palm (on top of and behind the ball for a dunk, under it
 // for a layup) stays inside the arm envelope of src/reach.js, the same limit every catch and rebound uses. A rim out of
 // reach is not reached by the carry; the slam or the release takes it from where your hand topped out.
-function finishInReach(pd, q, s) {
-  const r = P.ballRadius, fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw), dunk = pd.finish === 'dunk';
+function finishInReach(pd, q, s, b = reachBody('you')) {
+  const r = P.ballRadius, fx = Math.sin(b.yaw), fz = Math.cos(b.yaw), dunk = pd.finish === 'dunk';
   const off = dunk ? { x: -fx * r * 0.6, y: r * 0.7, z: -fz * r * 0.6 } : { x: -fx * r * 0.45, y: -r * 0.9, z: -fz * r * 0.45 };   // ball to palm, as playerHandPos draws it
-  const b = reachBody('you'), palm = { x: q.x + off.x, y: q.y + off.y, z: q.z + off.z }, e = reachEnvelope(b, palm);
+  const palm = { x: q.x + off.x, y: q.y + off.y, z: q.z + off.z }, e = reachEnvelope(b, palm);
   const c = reachClamp(reachShoulders(b)[e.side], palm, reachArm(b));
   return { x: c.x - off.x, y: c.y - off.y, z: c.z - off.z, s };
 }
@@ -399,33 +452,42 @@ function decideDunkPhys(pd, at) {
   // dunkSlamSpeed at the ball: the hand's speed, a feel value), the ball at its own distance from the shoulder (never past the arm). It
   // lets go when the ball goes down through the rim's plane, when the swing has passed the rim's direction, or when the body is about to
   // land, whichever comes first, with the hand's velocity (the swing plus the body's own motion). Nothing steers it after that.
-  const b = reachBody('you'), shs = reachShoulders(b), side = Math.hypot(from.x - shs.L.x, from.y - shs.L.y, from.z - shs.L.z) < Math.hypot(from.x - shs.R.x, from.y - shs.R.y, from.z - shs.R.z) ? 'L' : 'R';
+  const sl = dunkSwing(from, reachBody('you'), H), { r, thT } = sl;
+  pd.slam = { phys: true, t0: simTime, ...sl, hist: [{ x: from.x, y: from.y, z: from.z, t: simTime }] };
+  if (pl.grounded) { sl0why(pd, 'the body is landing'); return launchDunkPhys(pd, from, { x: pl.vx, y: 0, z: pl.vz }); }   // M59: already down at the top: let go now, never a slam on the floor
+  log('FINISH', 'Slam: the arm drives the ball from ' + from.y.toFixed(2) + ' m high, ' + r.toFixed(2) + ' m from the shoulder, toward the rim (' + (thT * 180 / Math.PI).toFixed(0) + ' degrees of swing to point at it)');
+}
+// The swing's start for a body b with the ball at from: the shoulder, the radius, the plane and the angular acceleration. Pure.
+function dunkSwing(from, b, H) {
+  const shs = reachShoulders(b), side = Math.hypot(from.x - shs.L.x, from.y - shs.L.y, from.z - shs.L.z) < Math.hypot(from.x - shs.R.x, from.y - shs.R.y, from.z - shs.R.z) ? 'L' : 'R';
   const S = shs[side], rv = { x: from.x - S.x, y: from.y - S.y, z: from.z - S.z }, r = Math.max(0.2, Math.hypot(rv.x, rv.y, rv.z));
   const d0 = { x: rv.x / r, y: rv.y / r, z: rv.z / r }, tv = { x: H.x - S.x, y: H.y - S.y, z: H.z - S.z }, tl = Math.hypot(tv.x, tv.y, tv.z) || 1, dT = { x: tv.x / tl, y: tv.y / tl, z: tv.z / tl };
   let n = { x: d0.y * dT.z - d0.z * dT.y, y: d0.z * dT.x - d0.x * dT.z, z: d0.x * dT.y - d0.y * dT.x }, nl = Math.hypot(n.x, n.y, n.z);
-  if (nl < 1e-4) { const fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw); n = { x: fz, y: 0, z: -fx }; nl = 1; }   // already pointing at it: swing forward and down
+  if (nl < 1e-4) { const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw); n = { x: fz, y: 0, z: -fx }; nl = 1; }   // already pointing at it: swing forward and down
   n = { x: n.x / nl, y: n.y / nl, z: n.z / nl };
   const w = { x: n.y * d0.z - n.z * d0.y, y: n.z * d0.x - n.x * d0.z, z: n.x * d0.y - n.y * d0.x };   // in the plane, 90 degrees on from d0 toward the rim
   const thT = Math.acos(Math.max(-1, Math.min(1, d0.x * dT.x + d0.y * dT.y + d0.z * dT.z)));
   const alpha = P.dunkSlamSpeed * P.dunkSlamSpeed / (Math.PI * r * r);
-  pd.slam = { phys: true, t0: simTime, side, r, d0, w, thT, alpha, last: { x: from.x, y: from.y, z: from.z }, hist: [{ x: from.x, y: from.y, z: from.z, t: simTime }] };
-  if (pl.grounded) { sl0why(pd, 'the body is landing'); return launchDunkPhys(pd, from, { x: pl.vx, y: 0, z: pl.vz }); }   // M59: already down at the top: let go now, never a slam on the floor
-  log('FINISH', 'Slam: the arm drives the ball from ' + from.y.toFixed(2) + ' m high, ' + r.toFixed(2) + ' m from the shoulder, toward the rim (' + (thT * 180 / Math.PI).toFixed(0) + ' degrees of swing to point at it)');
+  return { side, r, d0, w, thT, alpha, last: { x: from.x, y: from.y, z: from.z } };
 }
 const sl0why = (pd, why) => { pd.slam.why = why; };
-function stepDunkPhysSlam(pd) {
-  // M55: the swing turns toward the rim from where the shoulder is NOW (the body keeps its own speed, so the aim of the swing follows the
-  // body: moving on under the rim, the arm drives the ball down and back through it), at the swing's angular speed (alpha x t)
-  const sl = pd.slam, H = pd.plan.H, dt = 1 / P.hz, t = simTime - sl.t0 + dt;
-  const S = reachShoulders(reachBody('you'))[sl.side], om = sl.alpha * t * dt;   // the angle this step
+// One step of the swing for a body b, t s after it began: where the ball is (q), the angle swung (om) and what was left to the rim (ang).
+function dunkSwingStep(sl, b, H, t, dt, pd) {
+  const S = reachShoulders(b)[sl.side], om = sl.alpha * t * dt;   // the angle this step
   let d = { x: sl.last.x - S.x, y: sl.last.y - S.y, z: sl.last.z - S.z }; const dl = Math.hypot(d.x, d.y, d.z) || 1; d = { x: d.x / dl, y: d.y / dl, z: d.z / dl };
   let T = { x: H.x - S.x, y: H.y - S.y, z: H.z - S.z }; const tl = Math.hypot(T.x, T.y, T.z) || 1; T = { x: T.x / tl, y: T.y / tl, z: T.z / tl };
   const ang = Math.acos(Math.max(-1, Math.min(1, d.x * T.x + d.y * T.y + d.z * T.z)));
   let n = { x: d.y * T.z - d.z * T.y, y: d.z * T.x - d.x * T.z, z: d.x * T.y - d.y * T.x }, nl = Math.hypot(n.x, n.y, n.z);
-  if (nl < 1e-5) { n = sl.n || { x: -Math.cos(pl.yaw), y: 0, z: Math.sin(pl.yaw) }; nl = 1; }
+  if (nl < 1e-5) { n = sl.n || { x: -Math.cos(b.yaw), y: 0, z: Math.sin(b.yaw) }; nl = 1; }
   n = { x: n.x / nl, y: n.y / nl, z: n.z / nl }; sl.n = n;
   const w = { x: n.y * d.z - n.z * d.y, y: n.z * d.x - n.x * d.z, z: n.x * d.y - n.y * d.x }, c = Math.cos(om), sn = Math.sin(om);
-  const q = finishInReach(pd, { x: S.x + sl.r * (d.x * c + w.x * sn), y: S.y + sl.r * (d.y * c + w.y * sn), z: S.z + sl.r * (d.z * c + w.z * sn) }, 1);   // M59: the palm, not just the ball, stays on the arm
+  const q = finishInReach(pd, { x: S.x + sl.r * (d.x * c + w.x * sn), y: S.y + sl.r * (d.y * c + w.y * sn), z: S.z + sl.r * (d.z * c + w.z * sn) }, 1, b);   // M59: the palm, not just the ball, stays on the arm
+  return { q, om, ang };
+}
+function stepDunkPhysSlam(pd) {
+  // M55: the swing turns toward the rim from where the shoulder is NOW (the body keeps its own speed, so the aim of the swing follows the
+  // body: moving on under the rim, the arm drives the ball down and back through it), at the swing's angular speed (alpha x t)
+  const sl = pd.slam, H = pd.plan.H, dt = 1 / P.hz, t = simTime - sl.t0 + dt, { q, om, ang } = dunkSwingStep(sl, reachBody('you'), H, t, dt, pd);
   sl.swung = (sl.swung || 0) + om;
   const v = { x: (q.x - sl.last.x) / dt, y: (q.y - sl.last.y) / dt, z: (q.z - sl.last.z) / dt };
   const down = sl.last.y >= H.y && q.y < H.y;

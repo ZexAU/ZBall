@@ -11,17 +11,17 @@
 //      step changes the horizontal speed by more than speedStep (a plant for the jump is allowed once, at the take-off).
 //   4. BALL the ball is continuous the same way: from the gather on, no step moves the ball more than ballStep.
 // Headless, deterministic. Exit code 1 on any failure (part of npm run check).
-//   node tools/dunk-path-check.js [--verbose] [--set key=value]
+//   node tools/dunk-path-check.js [--verbose] [--bot] [--set key=value]
 'use strict';
 const { createContext } = require('../sim/context');
-const verbose = process.argv.includes('--verbose');
+const verbose = process.argv.includes('--verbose'), BOT = process.argv.includes('--bot');
 const sets = {}; process.argv.forEach((a, i) => { if (a === '--set') { const [k, v] = process.argv[i + 1].split('='); sets[k] = isNaN(+v) ? v : +v; } });
 const P_CLEAR = 0.18;   // dunkClear (tuning.js), for the note below
 const PALM_UNDER_BALL = 0.084;   // the ball hangs this far under the palm (as the hand is drawn: ball radius x 0.7)
 const LIM = { rimTol: 0.01, palmSlack: 0.01, hugSteps: 2, apexLate: 0.25, vyRise: 0.5, ballStep: 0.15, bodyStepSlack: 0.02, speedStep: 4.0, entryTol: 0.0 };
 
 const RUN = `(function (build, sets) {
-  Object.assign(P, PLAYER_PRESETS[build], sets); setQuick(P.accel); applyPlayerSize(); defSetOn(false, true); mateSetOn(false);
+  Object.assign(P, PLAYER_PRESETS[build], sets); setQuick(P.accel); applyPlayerSize(); defSetOn(false, true); mateSetOn(false); if (${BOT}) CTX.att.ctrl = 'bot';   // M66: --bot, the dunker is a bot (dunkJumpMax)
   const Hf = HOOPS[0], out = [], dt = 1 / P.hz, r = P.ballRadius;
   const stickTo = (dx, dz) => { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx; let x = dx * rx + dz * rz, y = dx * fx + dz * fz; const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
   const step = (x, y, sprint, edges) => { frameInput = { x, y, sprint, protect: false }; if (edges) Object.assign(handleInput, edges); stepPhysics(dt); };

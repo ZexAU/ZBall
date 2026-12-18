@@ -54,6 +54,12 @@ peaks well over a long player's rim and comes straight down.
   off at the **far edge** of the window. Pushing the stick when already inside the window takes off from there (the gather
   covers its own ground first, as today).
 
+- **Bots go up as high as they can (M66, `dunkJumpMax`, on; CJ, 18 Dec: "allow bots to jump as high as they can for dunks, removing the
+  economical way they dunk now").** The take-off spot is the same; the jump is the full one (`dunkJumpShare` 1), and the palm comes to the
+  rim at the top, or at the first moment after it that works. The game flies the dunk ahead with its own code (`dunkFlies`: body, hand, the
+  arm's swing) and takes the highest jump whose ball goes down through the ring, at most `dunkJumpLeeway` (0.10) under full; past that, the
+  jump the dunk needs. People's dunks keep the rule above. From the far edge the needed jump is already the full one. `node tools/dunk-jump.js`.
+
 Built numbers (T13, `node tools/dunk-window-check.js`, vertical 75, run straight in): 1.90 m / 2.00 wingspan 2.15 to 2.48 m at 6.5 m/s sprint, 2.46 to 2.85 m at 7.7; 2.10 / 2.20 1.85 to 2.99 m, 2.11 to 3.46 m; 2.25 / 2.50 1.37 to 3.35 m, 1.54 to 3.89 m. A run-in from outside takes off within 8 cm of the far edge.
 
 The first sketch of the window, from the discussion (game reach model: hand straight up at `0.5 h + 0.79 ws`; rim 3.05 m; hand 0.18 m over; 4 m/s carry

@@ -72,6 +72,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `contactAll` (Body contact > Every body pushes), with `giveWaySpeed` 1.5 m/s (a feel value) | 0, 1 | 1 (M92) | testing (M92); 0 = only you, the defender and the off-ball teammate push; anyone else is a wall |
 | `takerFailsafe` (Rules > Fail-safe: next man takes it), with `takerStuck` 2 s | 0, 1 | 1 (M92) | testing (M92); 0 = a game waits for the named taker however long he is stuck |
 | `matePlanCap` (Player > Catch run at own speed) | 0, 1 | 1 (M72) | testing (M72); 0 = the teammate follows the committed catch plan exactly (a held-up teammate jumped back onto it in one step) |
+| `dunkJumpMax` (Dunks and layups > Bots dunk as high as they can), with `dunkJumpShare` 1 and `dunkJumpLeeway` 0.10 | 0, 1 | 1 (M66) | testing (M66); bots only; 0 = only as high as the dunk needs, as a person's does |
 | `airKeep` (Player > Keep speed in the air) | 0, 1 | 1 (M63) | testing (M63); 0 = the air steers toward the stick's target at airControl, so letting go of the stick stops you mid-air |
 | `fatigueOn` (Fatigue (M77) folder, every number a slider) | 0, 1 | 1 (M77) | testing (M77); 0 = no bar, no maximum, no penalties, bots unchanged (the regression equals the baseline) |
 | Sandbox layer "Reach-aware feet" (`LY.reach`, `tools/anim-sandbox/`) | on, off | not in the game | testing (M22, stopped); off is the sandbox before M22 exactly |
