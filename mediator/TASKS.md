@@ -306,13 +306,13 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
-- **Main chat:** M101, M99, M102, then 5v5 step 5 (screens), to be written.
+- **Main chat:** M107 (before tonight's run), M99, M102, then 5v5 step 5 (screens), to be written.
 - **Second chat:** M104, M105 (all before tonight's run if they can be), then M76, M69, M68, M66.
 - **Duet:** M106 (before tonight's run; its usual chat). Also a blind check of 5v5 with M97 and M98 in (branch `checker-3`, seeds 21 to 24, main dd76893), in a fresh chat; CJ has the brief.
 **The direction for training (agreed with CJ, 18 Dec 22:01; DECISIONS):** the bots' hand-written scores are our opinions and the real limit on what they can find. Step 1, tonight: keep positions and outcomes (M106). Step 2, 19 Dec, measure only: from them, learn what a situation is worth (points to come for the team on the ball) and test it on games it has not seen
 against what our own scores predict; nothing in the game changes; if it is no better, stop and say so. Step 3, only if it is: use it in place of the hand-written worth in one place, where men go without the ball (M98), behind a switch, and look for things nobody wrote. Body limits, the rules and IQ stay. If one strategy eats all the others, that is a hole in the game to
 mend (CJ), not a reason to script against it.
-**Tonight's run (18 Dec):** starts about 01:30 to 02:30 (CJ, 21:44: "a good 4-5 hours away"), with M106 in at the least (M103 is in): `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, a quarter of the games normal, a quarter trying 1 choice in 5, half trying 1 in 2 (M106). It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
+**Tonight's run (18 Dec):** starts about 01:30 to 02:30 (CJ, 21:44: "a good 4-5 hours away"), with M106 and M107 in at the least (M103 and M101 are in): `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, a quarter of the games normal, a quarter trying 1 choice in 5, half trying 1 in 2 (M106). It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
 Written before any result: about 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal half; throw-ins after a make lost 10 to 16%; points a possession 0.9 to 1.0 in the normal half and lower, not higher, in the trying half; dunks still far over the NBA's 6% of attempts;
 possessions still short (median under 8 s); no seat over 30% of its team's attempts on average; the dearest finding would be a tried choice that pays clearly better than the favourite over thousands of possessions. Anything far from this is explained before it is used.
 CJ's directions for a run, and whether this one has them: all ten choose (yes); what they try is recorded with what came of it (yes, with M103); raw material kept (yes); a frozen game skipped (yes); different builds (no: M30's rest); learning (no).
@@ -392,6 +392,25 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M107: A man who gets the ball keeps the speed he had, not the speed he had the last time he held it
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, now, before M99 (**before tonight's run**)
+Why: CJ, 16 Dec: "the actual game needs to follow realism"; "movements flow from actual body parts"; 17 Dec 21:15: momentum is "very important". Found by the Agent in M101 (archive), confirmed by the Mediator: `roleEnter` (src/players.js 137) sets the new role first and then asks `roleMotion` how he is moving, which reads the **new** role's old record. On main d8c0642, seeds 1 and 2: of 473 times a man became
+the ball handler in 2v2 his speed jumped by more than 2 m/s in a step in 297 and by more than 4 in 192 (worst 12.1 m/s); 5v5 602, 367, 227 (worst 12.8). In the game since 14 Dec (f61e5ec), for people as for bots. Men catch a throw-in and are at once over their own end line.
+Passes if: whoever gets the ball, or loses it, moves on exactly as he was moving.
+Spec: read how he moves from the role he leaves, for every change of role (att, dfn, off, help, spot), facing, height and the plant or brake he is in (src/movereal.js) included: a state that belongs to the old role does not come back to life when he takes that role again. 1v1, 2v2 and 5v5, bots and people.
+Switch: `roleSpeedKeep` (on by default); with it off the regression equals the baseline; with it on it will differ: re-record, the reason in the commit.
+Pass lines:
+1. Off: `node tools/regression.js` "same as baseline"; on: re-recorded; `npm run check` passes.
+2. At every change of role, 1v1, 2v2, 5v5, seeds 1 to 5: the change of speed and of facing in that step against what the same body could do in an ordinary step (his own acceleration and braking, a push counted apart): over it 0 times (today hundreds).
+3. Throw-ins after a make lost, and of those caught and then out or a violation within 1.5 s; turnovers a possession (36% in 5v5 this evening); points a possession; dead dribbles within 1 s of the catch (M102's count, which this may halve). Off and on, seeds 1 to 10.
+4. A pad script: a person running catches a pass and a person standing catches one: his speed before and after.
+Reading rule: exact, seeded. Stop condition: none; the second chat (M104) re-runs its own numbers after this lands.
+Expected in CJ's game: catching a pass or a rebound no longer shoves you off in some direction; steals and throw-ins look calmer.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M106: Tonight's games keep where everyone was and what came of it, and three games in four explore
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (**before tonight's run, about 01:30**; no change in `src/`)
 Why: CJ, 18 Dec 21:59: "thats my biggest concern for the training. they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, to learning what a position is worth from results in place of our formulas: "yup. a night of exploring is better than a night of our opinions". Tonight's record has the choices and the score, not the positions: without them the night
@@ -407,59 +426,6 @@ Pass lines: 1. 5v5 seeds 1 and 2, whole log with and without `--track`: identica
 Reading rule: exact. Stop condition: 60 minutes: push (1) to (3) and say what is missing.
 Expected in CJ's game: nothing. Tomorrow the night can be learned from.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M101: The man who threw the ball in steps back onto the court at once, so he can be passed to (2v2 and 5v5)
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, now (M98 is in: in 5v5 it has cured the long shots, but the thrower is still out 1 s later in 50 of 175, so (1) holds there too; tonight's run is 5v5 only and does not wait for this)
-Why: CJ, 18 Dec 20:30, with a bug log (`mediator/buglogs/2026-12-18-2030-full-court-heave.json.gz`, five 1% shots from 23 to 25 m in 115 s): "we gotta fix the full court shot. he picks up his dribble at full court, his team mate is right there but he doesnt consider passing".
-Measured (Mediator, main d8b0f5e). The team-mate "right there" is the thrower, still standing out of bounds, so he is no receiver. 5v5 seeds 1 to 4: 37 shots from a dead dribble beyond 12 m; a team-mate within 8 m in 33, ruled out as "out of bounds" about two thirds of all the time; in 35 of 37 nobody was
-ever open. Seeds 1 to 3, after a throw-in his side kept: the thrower is still out 1 s later in 110 of 199 (2v2) and 83 of 146 (5v5), 2 s later in 98 and 68; the shooter's thrower was still out in 20 of 32 (2v2) and 21 of 29 (5v5) shots from beyond 12 m. Why (read in the code, confirm first): the man off
-the ball only weighs spots a pass can reach round the basket he attacks (`offBotPick`, src/teammate.js 278); 25 m away none is, so he has no spot and stands.
-Passes if (put to CJ 18 Dec 20:50): after his pass the thrower is back on the court straight away and useful: a man in trouble always has somebody he could give it to, and a shot from the other end is a last resort.
-Spec: (1) any bot off the ball who is out of bounds in live play goes in, at once, at a run, whatever else he has in mind (the rule's own line; 2v2 and 5v5). (2) 2v2's man off the ball, when none of his spots can be reached by a pass, weighs the floor near the ball instead of standing (M89's `offBotPickInbound` does
-this while a throw-in waits): he comes to where he can be given it, and moves on up the court once the handler is free. In 5v5 (2) is M98's: do not build it twice; if M98 is in, check it does this.
-Must not change: a person off the ball; M89's and M96's throw-ins.
-Switch: `throwerIn` (on by default); with it off the regression equals the baseline.
-Pass lines:
-1. Off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on if it differs).
-2. The Mediator's counts above, off and on, 2v2 and 5v5, seeds 1 to 5: thrower still out 1 s after the touch inside: 0 (but for a man held by a body); shots from beyond 12 m, and of those with a dead dribble how many had a team-mate on the court a pass could reach.
-3. How dead dribbles beyond 12 m end (pass kept, lost, 5 s, shot), off and on; throw-ins after a make lost no more than now.
-4. CJ's log: the moment at 426.9 to 430.9 s explained with the numbers above (who was near, why he was no receiver).
-Reading rule: exact, seeded. Stop condition: none.
-Expected in CJ's game: after a throw-in the passer comes straight back on; the man with the ball gives it back instead of throwing it the length of the court.
-Results (Agent): **(18 Dec, main chat) The thrower is back in straight away and the full-court shots are nearly gone in 2v2: still out 1 s later, 171 of 323 to 0; shots from beyond 12 m, 49 to 2 in five games. Line 3 is not met to the letter: throw-ins after a make lost 126 of 931 (13.5%) before, 131 of 900 (14.6%) after, over 20 games. A separate fault found on the way makes half of those losses (below); I have not fixed it, it is outside this Spec.**
-- Commit b300f87: src/teammate.js (`comeIn`, `offBotPickNear`), bot.js, help.js, tuning.js, panel.js, bugroots.js; tools/stall-find.js (the counts); docs rules.md, STATE.md.
-- How: (1) any bot without the ball who is out of bounds in live play (attacker or defender, 2v2 and 5v5, full court) runs to the nearest place 0.8 m inside before anything else; the thrower starts as the ball leaves his hands. (2) 2v2 only: with no spot round the basket in a pass's reach, the man off the ball weighs the floor near him and near the
-  ball: he comes to be passed to while the handler is pressed or stuck, and goes up the court while he is free. In 5v5 M98 does this, as the table shows; nothing was built twice. A person off the ball is never moved.
-- Cause, confirmed: `offBotPick` gave no spot with the handler over about 6.4 m from them all, so he stood where he threw from.
-- Line 1, met: `node tools/regression.js` "same as baseline", browser and headless, switch off and on (no re-record needed). Off, 2v2 and 5v5 seeds 1 and 2 are log for log the same as main. `npm run check` exit 0; `npm run sim:test` the same 3 FAIL lines as before; `five-check.js same` passes.
-- Lines 2 and 3, `node tools/stall-find.js --sizes 2,5 --seeds 1-5`, plus 2v2 seeds 6-20:
-
-  | | 2v2 off | 2v2 on | 5v5 off | 5v5 on | 2v2, 20 games: off | on |
-  |---|---|---|---|---|---|---|
-  | Throw-ins kept, his side still has it 1 s on | 323 | 273 | 298 | 300 | 1257 | 1149 |
-  | Thrower still out then | 171 | 0 | 84 | 1 (a body on him) | 594 | 0 |
-  | Still out 2 s on | 152 | 0 | 67 | 0 | 523 | 0 |
-  | Shots from beyond 12 m | 49 | 2 | 0 | 0 | 174 | 11 |
-  | Dead dribbles beyond 12 m | 77 | 101 | 98 | 115 | 293 | 381 |
-  | of them, a team-mate on the court a pass could reach at some moment | 20 | 94 | 91 | 108 | 104 | 366 |
-  | ended: pass kept / pass lost / pass, then a whistle / shot / other | 23 / 2 / 3 / 48 / 1 | 96 / 1 / 1 / 3 / 0 | 77 / 10 / 10 / 0 / 1 | 95 / 10 / 8 / 1 / 1 | 99 / 6 / 9 / 176 / 3 | 357 / 1 / 6 / 16 / 1 |
-  | Throw-ins after a make lost | 21 of 234 (9.0%) | 29 of 217 (13.4%) | 40 of 264 (15.2%) | 35 of 260 (13.5%) | 126 of 931 (13.5%) | 131 of 900 (14.6%) |
-  | Points a possession | 1.08 | 0.95 | 0.97 | 0.98 | 1.04 | 1.02 |
-  | Frozen / placements over 0.5 m | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-
-  The lost share varies by about 5 points from one game to the next, so 13.5 against 14.6% is no difference I can claim either way. "A pass could reach" is `fivePassRead` with perfect reading, every 0.1 s of the dead dribble; 2v2's own rule for an open man is stricter, which is why 16 shots are left though a man was open at some moment.
-- M96 holds: opponents within 1 m, touching or over the line no more than before in 2v2; in 5v5 over the line 2.1% of the held time against 1.8%.
-- **Found, not fixed, and bigger than this task: a man who takes the ball starts at the speed he had the last time he had it.** `roleEnter` (src/players.js 137) sets the new role and then reads "how he is moving" from that role's old record, not from what he was just doing. A man standing still catches and is at once running 6.7 m/s, often over his own end line: 2v2 seed 1,
-  108.24 s, step by step. In the game since 14 Dec (f61e5ec), 2v2 and 5v5, and it would hit a person who catches a pass too. Tried in a copy, one line, 2v2 seeds 1-20 with this task on: throw-ins after a make lost 57 of 844 (6.8%) against 131 of 900, and "caught, then out or a violation within 1.5 s" 7 against 76. It changes 2v2 itself, so it needs its own task and a re-recorded baseline.
-- Line 4, CJ's log. The game is a 5v5 one, though the file's header says 2v2. Game seconds 106.55 to 110.47 in the file, which I take to be the Mediator's 426.9 to 430.9 (same length and event; I did not find that clock in it). Blue 1 had thrown the ball in to Blue 5 at 104.79, got it back from him at 106.55 (Blue 5 was 6.1 m away as he passed), lost his dribble at 106.86 with a
-  defender 0.64 m off, and shot from 23.1 m at 110.47. So here the shooter was the thrower, back on the court. **Why Blue 5 was no receiver I cannot show:** the log records the first four seats, his place after the pass is not in it, and the replay crashes (M69). Of the men it does record, Blue 2 was about 14 to 17 m away.
-  With M98 and this in, the same situation ends in a kept pass 95 times in 115.
-- Not done: watched on screen; online; IQ below 100; 5v5 over more than five games.
-- Proposed follow-ups, for the Mediator: (a) the stale speed above, before tonight's run if it can be; it may also be part of M102, so worth doing first. (b) The bug log to record all ten seats.
-- Time: 21:46 to 22:25 (size 25): the longer runs for line 3 and tracing the stale speed.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
