@@ -85,6 +85,26 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(WALL_X * 2, WALL_Z * 2),
   new THREE.MeshStandardMaterial({ map: courtTexture(), roughness: 0.5, metalness: 0 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
+/* M114 (P.halfStripe): in a half-court game the far half of the floor (x < 0; play is at the east basket, src/rules.js) carries faint grey
+   diagonal stripes. Drawing only, and part of the floor's own colour (no second surface that could flicker against it), so shadows, rings,
+   marks and players lie over it. An edge is as soft as one pixel, and stripes too fine to see (far off, at a low angle) fade to their average. */
+const halfStripeU = { value: 0 }, STRIPE = { every: 1, share: 0.4, turn: 67.5 * Math.PI / 180, col: '#6d757b' };   // m from stripe to stripe; the share of it that is grey; the angle to the sideline (at 45 the iso cameras see them level or upright, not diagonal)
+floor.material.onBeforeCompile = sh => {
+  sh.uniforms.uStripe = halfStripeU; sh.uniforms.uStripeCol = { value: new THREE.Color(STRIPE.col) };
+  sh.vertexShader = 'varying vec2 vCourt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vCourt = vec2(position.x, -position.y);');
+  sh.fragmentShader = 'uniform float uStripe; uniform vec3 uStripeCol; varying vec2 vCourt;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  if (uStripe > 0.0) {
+    float f = dot(vCourt, vec2(${(Math.sin(STRIPE.turn) / STRIPE.every).toFixed(5)}, ${(-Math.cos(STRIPE.turn) / STRIPE.every).toFixed(5)})), w = max(fwidth(f), 1e-5);
+    float s = clamp((abs(fract(f) - 0.5) - ${(0.5 - STRIPE.share / 2).toFixed(4)}) * 2.0 / w + 0.5, 0.0, 1.0);
+    s = mix(s, ${STRIPE.share.toFixed(4)}, smoothstep(0.25, 0.6, w));
+    vec2 e = max(fwidth(vCourt), vec2(1e-5));
+    s *= clamp((-0.025 - vCourt.x) / e.x, 0.0, 1.0) * clamp((vCourt.x + ${COURT_X.toFixed(2)}) / e.x, 0.0, 1.0) * clamp((${COURT_Z.toFixed(2)} - abs(vCourt.y)) / e.y, 0.0, 1.0);
+    diffuseColor.rgb = mix(diffuseColor.rgb, uStripeCol, s * uStripe);
+  }`);
+};
+// The court being played: a guest runs no rules of its own, so it goes by the host's settings (src/net.js).
+floor.onBeforeRender = () => { halfStripeU.value = (netIsGuest() ? P.rulesMode : rules.mode) === 'half' ? P.halfStripe : 0; };
+
 const WALL_T = 0.3, WALL_VIS_H = 0.9;
 const wallMat = new THREE.MeshStandardMaterial({ color: '#e9e1d2', roughness: 0.8 });
 const wallTrim = new THREE.MeshStandardMaterial({ color: '#ff7a2f', roughness: 0.6 });

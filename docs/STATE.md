@@ -8,6 +8,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 ## Now (19 Dec 2026, 02:16, Agent main chat, after M115)
 
 **Waiting on:** the Mediator, to review **M66** (and M107, M109 if not yet done: `mediator/TASKS.md` has each task's status). The third chat has stopped after M66, as CJ asked; M105 is next for it, after that review. The other chats' lines below are as they wrote them at 01:20.
+- **M114** (`halfStripe`, 0.3; drawing only) waits for review: faint grey diagonal stripes over the far half in half-court games. Trust: looked at in stills and counted for flicker, not played.
 - **M117** (drawing only, inside `hoopBack`) waits for review and CJ's look: the hoop's base and mast are always solid, only the arm over the court fades. The main chat has stopped.
 - **M115** (`hoopBack`, on) waits for review, and for CJ to look at it: the hoop's base stands in the stands behind the wall, an arm carries the board, nothing on the floor. Touches of the support on the floor 370 to 0 in ten games. Trust: counted and looked at in stills, not played. The main chat has stopped.
 - **M66** (`dunkJumpMax`, on; bots only): a bot goes up for a dunk with its full jump, as long as the dunk still works from there. Share of the full jump 0.87 to 1.00, palm over the rim 16 to about 26 cm (2v2 and 5v5). Trust: seeded counts and stills from the viewer; not watched in a live game.
@@ -67,6 +68,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `jumpBallKeep` (Player > Keep speed in a jump with the ball) | 0, 1 | 1 (M67) | testing (M67); 0 = a jump with the ball slows to the jump shot's drift at take-off |
 | `fiveDefFree` (Player > 5v5: defenders choose), with 19 `od*` weights (feel values, for training) | 0, 1 | 1 (M97) | testing (M97); 5v5 only, inside `fiveFree`; 0 = the help defender's old choice, the other three stay with their man |
 | `laneAll` (Player > 5v5: the handler sees all five) | 0, 1 | 1 (M104) | testing (M104); 5v5 only, inside `fiveFree`; 0 = he reads only his guard and the helper, as in 2v2 |
+| `halfStripe` (Camera > Far half striped) | 0 to 1 | 0.3 (M114, a feel value) | testing (M114); drawing only, half-court games; 0 = no stripes |
 | `hoopBack` (Hoop and shot quality > Hoop stands back) | 0, 1 | 1 (M115) | testing (M115); 0 = the old pole and padded base over the end line, and bots walk round it |
 | `brickByShot` (Hoop > Rim clank by the shot), with `brickLong` 6 m, `brickShort` 3 m, `brickMid` 0.5 (a feel value) | 0, 1 | 1 (M76) | testing (M76); sound only; 0 = every touch of the rim clanks |
 | `brickMissOnly` (Hoop > Only misses clank), works with `brickByShot` | 0, 1 | 1 (M112) | testing (M112); sound only; 0 = as M76: a shot that drops in off the rim clanks too |

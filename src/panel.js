@@ -595,6 +595,7 @@ fC.add(P, 'heightBlob').name('Height marker (debug)').onFinishChange(v => { log(
 add(fC, 'directorCam', 0, 1, 1, 'Director\'s camera (0/1)', 'M110, while watching bots. On: the pad, the mouse and the keys move the camera, freeze, step and slow the game, and nothing they do touches the ball. Off: the fixed camera, and the mouse grabs and throws the ball.');
 add(fC, 'isoZoom', 5, 40, 0.5, 'Iso zoom (m)', 'Metres of court shown top to bottom.');
 add(fC, 'fiveZoom', 10, 40, 0.5, '5v5 iso zoom (m)', 'Metres of court shown top to bottom in a 5v5 game (the full court).');
+add(fC, 'halfStripe', 0, 1, 0.01, 'Far half striped (half court)', 'M114, drawing only. How strong the grey diagonal stripes are over the half that is not in play in a half-court game. 0 draws none.');
 add(fC, 'isoPitch', 20, 70, 0.5, 'Iso pitch (°)', '35.26 is true isometric. Higher looks more top-down.');
 add(fC, 'followDist', 3, 20, 0.1, 'Follow distance', 'Follow camera distance.');
 add(fC, 'followHeight', 1, 12, 0.1, 'Follow height', 'Follow camera height.');

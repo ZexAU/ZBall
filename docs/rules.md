@@ -38,6 +38,7 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
 - A made basket counts for the team attacking that basket. A jump shot is worth 3 if the shooter's feet (the
   take-off spot for a jump shot) were behind the arc, and 2 otherwise. A loose ball that drops in (a tip, a pass
   that falls through) is worth 2.
+- Half court: the half not in play carries faint grey diagonal stripes (M114, `halfStripe`, drawing only).
 - Half court: a basket by a team that hasn't cleared the ball after taking it over doesn't count, and the ball goes
   to the other team. A ball in the west basket doesn't count.
 - With the rules on, every shot aims at the basket you attack, wherever you stand (free play still aims at the

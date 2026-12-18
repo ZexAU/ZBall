@@ -552,6 +552,7 @@ const DEFAULTS = {
   defPokeCooldown: 1.5, // s between pokes
   shotStick: 0.55,      // right stick tilt that starts a shot
   directorCam: 1,       // M110: 1 = while you watch bots the pad, mouse and keys fly a camera of its own and run the clock (freeze, step, slow motion; src/dircam.js); 0 = the game's camera, and the mouse's ball tools, as in play
+  halfStripe: 0.3,      // M114: how strong the grey diagonal stripes are over the half not in play in a half-court game (a feel value); 0 = none. Drawing only
   isoZoom: 13,          // metres of court visible vertically
   isoPitch: 35.26,      // true isometric is 35.26°
   followDist: 7.5,
