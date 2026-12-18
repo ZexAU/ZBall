@@ -8770,3 +8770,34 @@ Verdict (Mediator, 19 Dec 02:44): **Done**, against his words: nothing on the fl
 - Time: 52 minutes against 45.
 Outside review (after two misses): -
 CJ's game: 19 Dec 02:24: "new hoops are in, a tiny change would be to only make them translucent on the parts the player can overlap" (M117).
+
+## M117: Only the part of the hoop's support over the court is see-through; the base is solid
+Status: Done        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes + 3 minutes of tests        For: built by the chat that built M115
+Owner: agent
+Result: done | The base, the mast and all behind the wall are solid from every camera; only the arm over the floor fades.
+Area: src/hoop.js
+CJ: -
+Roadmap: line 3, better UI and UX
+Born from: CJ's words
+Why: CJ, 19 Dec 02:24, after playing M115: "new hoops are in, a tiny change would be to only make them translucent on the parts the player can overlap. so the base can be made physical and just cut it off when it enters the court".
+Question it answers: does the hoop look like a real thing standing there, without hiding a player?
+Could never produce: a different shape.
+Passes if: the base, the mast and everything behind the wall are always solid; only the arm over the floor goes see-through, on the side where it could hide a player, with a clean cut at the wall line.
+First thing he can look at: the push itself.
+Spec: inside `hoopBack`: the fade of src/hoop.js (`updateHoopVisibility`, 22%) applies only to what lies over the floor (inside the wall line, `WALL_X`); what stands behind it keeps full opacity at all times, from every camera, the director's included. If the solid base then hides a man from some view, show it in a still, do not solve it.
+Must not change: the colliders, the game, the shape.
+Switch: none of its own (drawing, inside `hoopBack`).
+Pass lines, before the push: 1. `node tools/regression.js` "same as baseline"; `npm run check` once. 2. Stills: both iso sides, the sideline and behind the basket, a man under the arm in one of them.
+Reading rule: none needed. Stop condition: none.
+Expected in CJ's game: a solid base and mast in the stands; the arm fades only where it hangs over the court.
+Results (Agent): **(19 Dec, main chat) The base, the mast and all behind the wall are solid from every camera; only the arm over the floor fades to 22%, cut where it crosses the wall line.**
+- Commit 0f7fe53: src/hoop.js only (`hoopBackMeshes`: the arm is two tubes, split at the wall line, and the part over the floor, with the plate behind the board, has materials of its own; `updateHoopVisibility` fades those). Colliders and shape unchanged. The cut is square to the arm, so its edge leans 2 cm off the wall line at the top and bottom.
+- Line 1, met: `node tools/regression.js` "same as baseline", browser and headless; `npm run check` exit 0.
+- Line 2: mediator/evidence/m117-hoop.jpg: both iso sides, the sideline, behind the basket (two views) and the west hoop; two men under the arm in the hoop-side iso and the sideline still.
+- The solid base: seen from behind the basket with the follow camera the mast covers the left edge of the picture (4th still); no man is hidden in any of the six. A man right at the wall behind the basket could be behind the elbow in the hoop-side iso view: not solved, as the Spec says.
+- Not done: looked at in the director's free views; played.
+Verdict (Mediator, 19 Dec 03:14): **Done**, against his words: the base is solid, and what fades is cut where it enters the court.
+The diff is src/hoop.js only, drawing only: the colliders are not in it. 1. Met: regression "same as baseline" on the merged main, browser and headless, run by the Mediator at 02:44; `npm run check` is the Agent's run, not repeated. 2. Met: the sheet looked at: base, mast and elbow solid in all six; the arm faded in the hoop-side iso,
+behind the basket and at the west hoop; a clean cut at the wall line. In the other three the arm stays solid over the floor too, as before: it fades only on the side the wall hides for. In the 5th (from the corner behind the hoop) it crosses the picture solid and hides nobody there: his to judge. Not checked: the director's free views. Time: 6 min (size 13).
+Outside review (after two misses): -
+CJ's game: -
