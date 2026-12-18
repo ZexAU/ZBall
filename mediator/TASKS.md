@@ -425,7 +425,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M112: The rim clanks only on a miss, off the outside of the rim
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, now, 1st (sound only: it cannot change tonight's run)
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, now, 1st (sound only: it cannot change tonight's run)
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". 18 Dec 03:04: the brick noise is the "ball bouncing off the rim after a bad miss". M76 (archive) let a made long shot that brushes the rim clank; the Mediator passed it, wrongly.
