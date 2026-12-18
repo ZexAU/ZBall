@@ -587,6 +587,7 @@ add(fCo, 'pushFoulTime', 0, 1, 0.01, 'Push foul time (s)', 'How long the shove h
 const fC = gui.addFolder('Camera').close();
 fC.add(VIEW, 'body', { 'Capsules': 'capsule', 'Skeleton in a see-through capsule': 'ghost', 'Skeleton only': 'stick' }).name('Players drawn as').onChange(v => setBodyView(v)).domElement.title = 'A stick skeleton sized from height and wingspan, arms reaching for the hand targets. Drawing only: the capsule is still what the ball and other bodies hit.';
 fC.add(P, 'heightBlob').name('Height marker (debug)').onFinishChange(v => { log('TUNE', 'Height marker: ' + v); save(); }).domElement.title = 'Adds a dark spot straight under the ball, to judge its height in the isometric view.';
+add(fC, 'directorCam', 0, 1, 1, 'Director\'s camera (0/1)', 'M110, while watching bots. On: the pad, the mouse and the keys move the camera, freeze, step and slow the game, and nothing they do touches the ball. Off: the fixed camera, and the mouse grabs and throws the ball.');
 add(fC, 'isoZoom', 5, 40, 0.5, 'Iso zoom (m)', 'Metres of court shown top to bottom.');
 add(fC, 'fiveZoom', 10, 40, 0.5, '5v5 iso zoom (m)', 'Metres of court shown top to bottom in a 5v5 game (the full court).');
 add(fC, 'isoPitch', 20, 70, 0.5, 'Iso pitch (°)', '35.26 is true isometric. Higher looks more top-down.');

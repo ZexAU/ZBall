@@ -554,8 +554,7 @@ function fxAfterCues(dt, cam) {
 function fxArenaTick(dt) {
   if (!fxW.built || FX.arena !== 'arcade') return;
   // the stands hide with their walls (between the camera and the court)
-  const cx = Math.sin(camYaw), cz = Math.cos(camYaw);
-  for (const s of fxW.stands) s.grp.visible = s.nx * cx + s.nz * cz < 0.3;
+  for (const s of fxW.stands) s.grp.visible = !viewHides(s.nx, s.nz);
   // LED boards scroll; they flash brighter with the crowd
   const glow = 0.75 + 0.6 * (fxA.crowdLevel || 0) * (0.5 + 0.5 * Math.sin(fxT * 18));
   for (const l of fxW.leds) { l.tex.offset.x = (l.tex.offset.x + dt * 0.035) % 1; l.mat.color.setScalar(Math.min(1.4, glow)); }

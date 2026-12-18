@@ -107,6 +107,5 @@ for (const [x, z, hx, hz] of wallDefs) {
 }
 
 function updateWallVisibility() {
-  const cx = Math.sin(camYaw), cz = Math.cos(camYaw);
-  for (const w of wallVis) w.grp.visible = w.nx * cx + w.nz * cz < 0.3;
+  for (const w of wallVis) w.grp.visible = !viewHides(w.nx, w.nz);   // src/dircam.js: by the side the picture is seen from
 }

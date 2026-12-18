@@ -78,6 +78,12 @@ canvas#c{display:block;width:100vw;height:100vh;outline:none;touch-action:none}
 @media(max-width:700px),(max-height:520px){#help{width:min(560px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:60vh;max-height:60dvh;padding:6px 10px 8px}#help h2,#help dl{font-size:12px}#help .cols{grid-template-columns:1fr}#help.min{max-height:none}#logp{width:calc(100vw - 24px);height:min(60dvh,420px)}#hud{top:max(8px,env(safe-area-inset-top))}}
 @media(max-width:700px){#hud{width:190px;font-size:13px}#hud dl{font-size:13px}.lil-gui.root{--width:240px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+/* The director's camera (src/dircam.js): the line at the bottom, and the clean picture (H) */
+#dirbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;font:600 15px "Barlow Condensed",system-ui,sans-serif;color:#dfe8e6;width:max-content;max-width:min(96vw,1100px)}
+#dirbar b{display:inline-block;padding:2px 12px;margin-bottom:4px;background:rgba(10,20,22,.82);border-radius:4px;color:#ffd23f;font-size:17px}
+#dirbar span{display:block;padding:4px 14px;background:rgba(10,20,22,.82);border-radius:4px}
+#dirbar b:empty,#dirbar span:empty{display:none}
+body.dir-clean :is(#hud,#help,#board,#live,#livegraphs,.lv-bub,#callout,#toast,#shotcall,#meter,#dirbar,.lil-gui.root){display:none!important}
 /* Presentation (src/fx.js): callouts, the vignette, the arcade scoreboard */
 #callout{position:fixed;left:50%;top:24%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;z-index:6;opacity:0;white-space:nowrap}
 #callout b{display:block;font:italic 700 clamp(30px,4.2vw,52px)/.95 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.03em;background:linear-gradient(#fffaf0 10%,#ffd23f 55%,#ff9a4a 95%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px rgba(26,14,6,.9);filter:drop-shadow(0 2px 0 rgba(26,14,6,.9)) drop-shadow(0 4px 10px rgba(0,0,0,.45));transform:skewX(-8deg);padding:0 .12em}

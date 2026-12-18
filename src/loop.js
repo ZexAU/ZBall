@@ -113,24 +113,27 @@ function frame(now) {
   if (net.role === 'guest') a = netGuestFrame();     // online as the teammate: draw the host's game, step nothing (net.js)
   else {
     gameMenu.tick();   // the main menu's background bot game starts and stops here (src/menu.js)
-    controlFrame(netPad(bugPad(gameMenu.filter(input.sample()))), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
-    acc += gameMenu.paused || statsView.open || lobbyPaused() || netCounting() ? 0 : dt * P.timeScale * avs * (watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
+    const pad = gameMenu.filter(input.sample());
+    dirFrame(dt);   // M110: watching bots, the pad, the mouse and the keys have the camera and the clock (src/dircam.js)
+    if (!dirOn()) controlFrame(netPad(bugPad(pad)), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
+    acc += gameMenu.paused || statsView.open || lobbyPaused() || netCounting() ? 0 : dt * P.timeScale * avs * (dirOn() ? dirTime() : watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
     const nMax = 10 * (watch.on ? watch.speed : 1);
-    while (acc >= h && n < nMax) {
+    if (dirOn()) n = dirSteps(h);
+    else while (acc >= h && n < nMax) {
       stepOnce(h);
       acc -= h; n++;
     }
     bugStepsEnd();
-    if (n === nMax) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
+    if (n === nMax && !dirOn()) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
     a = acc / h;
     netHostTick(dt);
-    watchFrame(now);
+    if (!dirOn()) watchFrame(now);
   }
   steps += n;
   netPauseUi();
 
   // render interpolated state
-  const animDt = gameMenu.paused ? 0 : dt * avs;
+  const animDt = gameMenu.paused ? 0 : dirOn() ? dirAnim(dt, n, h) : dt * avs;
   bugRenderArgs(a, animDt);                                   // the bug log keeps what the poses were drawn with (src/buglog.js)
   const { bp, pp } = renderState(a, animDt);
   ring.position.set(pp.x, 0.006, pp.z);
@@ -144,7 +147,7 @@ function frame(now) {
   pointer.position.set(pp.x + Math.sin(player.rotation.y) * 0.64, 0.006, pp.z + Math.cos(player.rotation.y) * 0.64);
   pointer.rotation.z = player.rotation.y + Math.PI / 2;
   const r = P.ballRadius, hgt = Math.max(0, bp.y - r);
-  updateNet(Math.min(dt, 1 / 30), bp);
+  updateNet(Math.min(dirOn() ? animDt : dt, 1 / 30), bp);
   updateMeter(pp);
   ballBlob.visible = P.heightBlob;
   ballBlob.position.set(bp.x, 0.004, bp.z);
@@ -159,7 +162,7 @@ function frame(now) {
     if (wl > 0.2) { spinArrow.setDirection(new THREE.Vector3(bw.x, bw.y, bw.z).normalize()); spinArrow.setLength(0.2 + wl * 0.02, 0.15, 0.1); }
   }
 
-  const cam = animViewCam(dt) || updateCamera(dt, camFocus(pp, bp), bp);   // who the camera follows (src/players.js)
+  const own = animViewCam(dt) || updateCamera(dt, camFocus(pp, bp), bp), cam = dirCam(dt, own, bp) || own;   // who the camera follows (src/players.js)
   fxFrame(dt, cam);                                       // presentation: sound, callouts, arena, camera shake (src/fx.js); reads the game, never changes it
   activeCam = cam;
   liveFrame(dt, cam, pp);                                 // the live stats panel and thought bubbles (src/live.js); reads the game, never changes it

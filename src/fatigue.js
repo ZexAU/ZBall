@@ -147,8 +147,8 @@ function fatDraw() {
     const at = p === CTX.att ? player.position : p === CTX.dfn ? defGroup.position : p === CTX.off ? mateGroup.position : p.d.mesh.defGroup.position;
     const F = fatOf(p), { W, lost, fill } = g.userData, s = Math.max(0.001, F.s), c = Math.max(0.001, F.c);
     // flat on the floor, a little toward the camera, turned to face it
-    const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
-    g.position.set(at.x + fx * 0.55, 0.012, at.z + fz * 0.55); g.rotation.y = camYaw;
+    const fx = Math.sin(viewYaw()), fz = Math.cos(viewYaw());
+    g.position.set(at.x + fx * 0.55, 0.012, at.z + fz * 0.55); g.rotation.y = viewYaw();
     fill.scale.x = W * s; fill.position.x = -W / 2 + W * s / 2;
     lost.visible = c < 0.999; lost.scale.x = W * (1 - c); lost.position.x = W / 2 - W * (1 - c) / 2;
     fill.material.color.set(s < P.fatPenalty ? (s < P.fatDeep ? '#ef4444' : '#f59e0b') : '#4ade80');

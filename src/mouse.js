@@ -32,6 +32,7 @@ const flickMark = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.26, 32), new THR
 flickMark.rotation.x = -Math.PI / 2; flickMark.renderOrder = 1; scene.add(flickMark);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
+  if (dirOn()) { canvas.setPointerCapture(e.pointerId); return dirMouse('down', e); }   // M110: watching bots, the mouse has the camera (src/dircam.js): no ball grabs, flicks or test shots
   if (typeof animView !== 'undefined' && animView.open) return;   // the animation viewer owns the mouse (right-drag orbits the camera): no ball grabs, flicks or test shots
   canvas.focus(); canvas.setPointerCapture(e.pointerId);
   if (netIsGuest()) return;                                       // online guest: no mouse throws or test shots (net.js)
@@ -80,6 +81,7 @@ function flickTo(pt, why) {
   log(why === 'mouse flick' ? 'MOUSE' : 'ADMIN', (why === 'mouse flick' ? 'Flick to ' : 'Recall to ') + pt.x.toFixed(2) + ',' + pt.z.toFixed(2) + ' (' + dist.toFixed(2) + ' m, flight ' + t.toFixed(2) + ' s)');
 }
 canvas.addEventListener('pointerup', e => {
+  if (dirOn()) dirMouse('up', e);
   dragging = false;
   if (!mouse.drag) return;
   mouse.drag = false; canvas.style.cursor = '';
@@ -103,6 +105,7 @@ canvas.addEventListener('pointermove', e => {
     const pt = onPlane(e, mouse.h); if (pt) { mouse.target = pt; mouse.hist.push({ t: performance.now(), x: pt.x, y: mouse.h, z: pt.z }); if (mouse.hist.length > 30) mouse.hist.shift(); }
     return;
   }
+  if (dirOn()) { dragging = false; canvas.style.cursor = ''; return dirMouse('move', e); }
   if (!dragging) { canvas.style.cursor = hitsBall(e) ? 'grab' : ''; return; }
   if (camMode !== 'follow') return;
   camYaw -= (e.clientX - lastX) * 0.008; lastX = e.clientX;
@@ -119,8 +122,10 @@ canvas.addEventListener('wheel', e => {
     mouse.h = THREE.MathUtils.clamp(mouse.h - e.deltaY * 0.002, P.ballRadius + 0.02, 4);
     return;
   }
+  if (dirOn()) return dirMouse('wheel', e);
   const f = Math.exp(e.deltaY * 0.001);
   if (camMode === 'iso') P.isoZoom = THREE.MathUtils.clamp(P.isoZoom * f, 5, 40);
   else P.followDist = THREE.MathUtils.clamp(P.followDist * f, 3, 20);
   gui.controllersRecursive().forEach(c => c.updateDisplay());
 }, { passive: false });
+canvas.addEventListener('dblclick', e => { if (dirOn()) dirMouse('dbl', e); });
