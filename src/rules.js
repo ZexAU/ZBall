@@ -88,7 +88,7 @@ const blankBox = () => ({ poss: 0, skipped: 0, pts: 0, fga: 0, fgm: 0, tpa: 0, t
 const rules = {
   on: false, mode: 'off', phase: 'off',  // phase: live | dead (waiting to restart) | over
   poss: 'home', shot: 0, game: 0, shotRunning: true, horn: false,
-  lastTouch: null, holder: null, reb: false, rimSinceControl: false, cleared: true,
+  lastTouch: null, lastBy: null, holder: null, reb: false, rimSinceControl: false, cleared: true,
   restart: null, box: { home: blankBox(), away: blankBox() }, hudT: 0, events: [],
   pf: {}, ft: null, foulShot: null, closeT: 0, holdWho: null, afterMake: null, inbound: null,   // afterMake: M51, the free ball after a made basket   // personal fouls by player, the free throws being shot, a shooting foul waiting on its shot
 };
@@ -123,7 +123,7 @@ function rulesStart() {
 
 // TOUCHES: every place a player's hands or body meet the ball reports here (cheap, no logging). Out of bounds goes
 // against the team that touched it last.
-function rulesTouch(who) { rules.lastTouch = who; if (who === 'def') def.touchT = simTime; }
+function rulesTouch(who, p = null) { rules.lastTouch = who; rules.lastBy = p; if (who === 'def') def.touchT = simTime; }
 
 // A shot left the hand (or a loose ball is dropping at the rim): remember what it would be worth.
 function rulesShotStart(t) {
@@ -589,7 +589,7 @@ function stepRules(dt) {
       const touched = rules.lastTouch || (rules.poss === roles.pl ? 'you' : 'def'), team = teamOf(touched);
       if (track) { endShot(false, 'out of bounds'); if (rules.phase !== 'live') return; }
       // a missed shot that goes out is a team rebound for the other side, not a turnover
-      if (team === rules.poss && !rules.reb) { rules.box[team].tov++; rules.box[team].tovOut++; statsCredit(touched, 'tov'); }
+      if (team === rules.poss && !rules.reb) { rules.box[team].tov++; rules.box[team].tovOut++; statsCredit(rules.lastBy || touched, 'tov'); }   // lastBy (M91): the man himself, when he touched it at a spot
       rulesSay('Ball out of bounds at ' + b.x.toFixed(2) + ', ' + b.z.toFixed(2) + (wall ? ' (hit the wall)' : rules.mode === 'half' && b.x < 0.025 ? ' (past the half-court line)' : '') + ', last touched by ' + (touched === 'you' ? 'you' : touched === 'mate' ? 'the teammate' : 'the defender') + '. Ball to ' + TEAM_NAME[other(team)].toLowerCase() + '.', 'Out of bounds');
       return rulesRestart(other(team), 'out of bounds', { x: b.x, z: b.z });
     }
@@ -597,6 +597,7 @@ function stepRules(dt) {
   // CONTROL: who has the ball now
   if (holder && holder !== rules.holder) rulesGained(holder);
   rules.holder = holder;
+  if (!holder && fiveTake()) return;   // M91: 5v5, a man at a spot has it (an attacker: he is the handler now; a defender is the helper from here on and secures it on the next line)
   if (!holder && !rulesMakeKeepOff('help') && helpSecure()) {   // 2v2: the off-ball defender's hands on a loose ball (src/help.js)
     rulesTouch('help');
     rulesSay(CTX.help.name + ' secured the loose ball ' + (b.y).toFixed(2) + ' m high');

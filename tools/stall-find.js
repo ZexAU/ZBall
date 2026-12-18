@@ -121,6 +121,27 @@ const GAME = size => `(() => {
       shotAt = { t: +simTime.toFixed(2), id: on.id, clock: +rules.shot.toFixed(1), dead: deadBall(), open: typeof fivePassRead === 'function' ? players.filter(q => q !== on && q.team === on.team && playerOn(q) && !fivePassRead(q, foes, 1).why).map(q => q.id) : null }; }
     if (STATS.shots.length > shotN) { const r = STATS.shots[STATS.shots.length - 1]; shotN = STATS.shots.length; if (shotAt && r.chance != null && r.chance <= 0.05 && shotAt.id === (r.player || r.by || r.id)) lowShots.push({ ...shotAt, p: +r.chance.toFixed(3), dist: +(+r.d).toFixed(1) }); }
     sOn = on; sGuard = gd; };
+  // M91: rebounds and loose balls won per seat (won: the first to hold a ball nobody held that was not a rebound, a team-mate's pass caught, or a throw-in or the
+  // ball after a make being fetched); the ball's centre inside a body (its capsule: radius PR, the player's own height, from his feet): steps by what the ball was
+  // doing (loose or in flight; a throw-in's dead ball, which the rules hold at its spot; in another man's hands) and whose body; and two men of one team going for the same loose ball at once (p.goesT, set where a man's goal becomes the ball)
+  const won = {}, wn = id => won[id] = won[id] || { reb: 0, loose: 0 }, inside = { free: 0, dead: 0, hand: 0, own: 0, spells: 0, who: {}, at: [] }, two = { steps: 0, n: 0, longest: 0, cur: 0, at: [] };
+  let wOn = null, wPass = null, wFetch = false, wReb = {}, inWas = false;
+  const rebOf = id => { const b = STATS.pbox[id] || {}; return (b.oreb || 0) + (b.dreb || 0); };
+  const feetOf = p => p === CTX.att ? playerBody.translation().y - PLFEET : p === CTX.dfn ? defBody.translation().y - FEET : p === CTX.off ? mate.jy || 0 : p.h.jy || 0;
+  const ballStep = () => { const held = ctl.state === 'held' || ctl.state === 'dribble', on = held ? CTX.att : null, b = ballBody.translation();
+    for (const p of players) { if (!playerOn(p)) continue; const n = rebOf(p.id), d = n - (wReb[p.id] || 0); if (d > 0) { wn(p.id).reb += d; wReb[p.id] = n; if (p === on || p === wOn) wFetch = true; } else wReb[p.id] = n; }
+    if (!on && wOn) { wPass = PASS_SOURCES.includes(loose.src) ? wOn : null; wFetch = false; }
+    if (!on && (rules.inbound || rules.afterMake || rules.phase !== 'live' || (track && !track.done && track.kind === 'shot'))) wFetch = true; else if (!on && loose.src !== 'Shot') wFetch = wFetch && !!(rules.inbound || rules.afterMake);
+    if (on && !wOn) { pend = { t: simTime, id: on.id, team: on.team, skip: wFetch || (wPass && wPass.team === on.team && wPass !== on), reb: won[on.id] ? won[on.id].reb : 0 }; wFetch = false; wPass = null; }
+    if (pend && simTime - pend.t > 0.05) { if (!pend.skip && (won[pend.id] ? won[pend.id].reb : 0) === pend.reb) wn(pend.id).loose++; pend = null; }
+    wOn = on;
+    const pin = ctl.state === 'free' && rules.inbound && rules.inbound.stage === 'fetch' && !rules.inbound.endLine;   // the dead ball of a throw-in, held at its spot by the rules (src/rules.js)
+    let hit = null; if (rules.phase === 'live') for (const p of players) { if (!playerOn(p)) continue; const t = posOf(p), f = feetOf(p), h = bodySize(p).h, y = Math.min(Math.max(b.y, f + PR), f + h - PR);
+      if (Math.hypot(b.x - t.x, b.y - y, b.z - t.z) < PR) { if (p === on) { inside.own++; continue; } inside[on ? 'hand' : pin ? 'dead' : 'free']++; hit = p; const k = (on ? 'hand ' : pin ? 'dead ' : 'free ') + p.role; inside.who[k] = (inside.who[k] || 0) + 1; } }
+    if (hit && !inWas) { inside.spells++; if (inside.at.length < 40) inside.at.push([+simTime.toFixed(2), pin ? 'dead' : ctl.state, loose.src, hit.id, hit.role, +b.y.toFixed(2)]); } inWas = !!hit;
+    const g = { home: 0, away: 0 }; if (ctl.state === 'free' && rules.phase === 'live') for (const p of players) if (playerOn(p) && simTime - (p.goesT ?? -9) < 0.018) g[p.team]++;
+    if (g.home > 1 || g.away > 1) { if (!two.cur) { two.n++; if (two.at.length < 40) two.at.push(+simTime.toFixed(2)); } two.steps++; two.cur += 1 / P.hz; two.longest = Math.max(two.longest, +two.cur.toFixed(3)); } else two.cur = 0; };
+  let pend = null;
   // M89: sim seconds in a throw-in, by stage (fetching the ball, holding it, the pass in the air), after a make (end) and the others
   const tiT = { fetch: 0, hold: 0, pass: 0, end: 0, side: 0 };
   const tiStep = () => { const ib = rules.inbound; if (!ib || rules.phase !== 'live') return; const d = 1 / P.hz; tiT[ib.stage] += d; tiT[ib.endLine ? 'end' : 'side'] += d; };
@@ -140,7 +161,7 @@ const GAME = size => `(() => {
   const THAW = ${JSON.stringify(THAW)}; let thaw = null;
   const FROZEN = ${FROZEN_S}; let frozen = null;   // M78: sim seconds in one stall before the game is called frozen
   while (rules.phase !== 'over' && simTime < CAP) {
-    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); tiStep(); crowdStep(); }
+    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); ballStep(); tiStep(); crowdStep(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
     if (!stuck || e !== lastEv) {
       if (thaw && thaw.freed === null) thaw.freed = +(simTime - thaw.at).toFixed(2);
@@ -267,7 +288,7 @@ const GAME = size => `(() => {
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, crowd, walkAt: rl.filter(l => /throw-in violation \\(stepped onto the court/.test(txt(l))).map(l => at(l)), thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, passes, lowShots, passRead: typeof FIVE !== 'undefined' && FIVE.read || null, frozen, frozenAfter: FROZEN,
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, passes, lowShots, passRead: typeof FIVE !== 'undefined' && FIVE.read || null, frozen, frozenAfter: FROZEN, won, inside, two,
     choiceLines: logs.filter(l => l.indexOf('CHOICE') >= 0), choicePoss: (STATS.poss || []).map(p => ({ t: p.t, team: p.team, home: p.home, away: p.away })), choiceEnd: { home: rules.box.home.pts, away: rules.box.away.pts },
     elLines: rl.filter(l => /After the made|Throw-in|Ball to|Steal by|Final:/.test(l)) });   // M93: read below (choiceAgg, endLineLost), not kept
 })()`;
@@ -330,5 +351,11 @@ const GAME = size => `(() => {
       [['under 7 m', 0, 7], ['7 to 12 m', 7, 12], ['over 12 m', 12, 99]].map(([n, a, b]) => row(n, A.filter(x => x.d >= a && x.d < b))).join('\n') + '\n' + [...new Set(A.map(x => x.kind))].map(k => row(k, A.filter(x => x.kind === k))).join('\n'));
     if (R.length) { const n = R.reduce((a, r) => a + r.n, 0), none = R.reduce((a, r) => a + r.none, 0), why = {}; for (const r of R) for (const [k, v] of Object.entries(r.why)) why[k] = (why[k] || 0) + v;
       console.log('Pass weighings ' + n + ', nobody to pass to ' + none + ' (' + (100 * none / n).toFixed(0) + '%); men offered ' + R.reduce((a, r) => a + r.offered, 0) + ', ruled out: ' + Object.entries(why).map(([k, v]) => k + ' ' + v).join(', ')); } }
+  // M91: rebounds and loose balls won per seat, the ball inside a body, two of one team on one loose ball
+  for (const size of SIZES) { const G = out.games.filter(x => x.size === size && !x.error); if (!G.length) continue; const ids = [...new Set(G.flatMap(x => x.audit.usage.map(u => u.id)))].sort(), sum = f => G.reduce((a, x) => a + f(x), 0);
+    console.log('\n| ' + size + 'v' + size + ' seat | Rebounds | Loose balls won |\n|---|---|---|\n' + ids.map(id => '| ' + id + ' | ' + ['reb', 'loose'].map(k => sum(x => (x.won[id] || {})[k] || 0)).join(' | ') + ' |').join('\n'));
+    const who = {}; for (const x of G) for (const [k, v] of Object.entries(x.inside.who)) who[k] = (who[k] || 0) + v;
+    console.log('Steps with the ball\'s centre inside a body: loose or in flight ' + sum(x => x.inside.free) + ', dead at a throw-in spot (the rules hold it there) ' + sum(x => x.inside.dead) + ', in a man\'s hands and inside another man ' + sum(x => x.inside.hand) + ', inside the man who has it ' + sum(x => x.inside.own) + '; by the body\'s role: ' + (Object.entries(who).map(([k, v]) => k + ' ' + v).join(', ') || 'none'));
+    console.log('Two men of one team going for one loose ball: ' + sum(x => x.two.n) + ' times, ' + (sum(x => x.two.steps) / 120).toFixed(2) + ' s in all, longest ' + Math.max(...G.map(x => x.two.longest)).toFixed(2) + ' s'); }
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 })().catch(e => { console.error(e); process.exit(1); });

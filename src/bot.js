@@ -307,6 +307,7 @@ class Bot {
     // get there first; the look-ahead (which counts every body) said "let it go" under the net and the game stalled (2v2 seed 1)
     const inb = rules.on && rules.inbound && rules.inbound.stage === 'fetch' && rules.inbound.team === roles.pl;   // M71: the throw-in's ball, outside the line: go and take it
     const look = (rules.on && rules.afterMake && rules.afterMake.team === roles.pl) || inb ? { go: true } : this.look('off');
+    if (!look.go && look.why === 'a teammate is nearer') { const q = fiveSpot(attacks(roles.pl), fiveSpotFor(CTX.att)), tx = q.x - p.x, tz = q.z - p.z, l = Math.hypot(tx, tz); return l < 0.4 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.8 + 0.2)) }; }   // M91: 5v5, a team-mate has it: to a spot, as the others without the ball
     if (!look.go) {
       const H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x);
       const back = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
@@ -337,6 +338,7 @@ class Bot {
   // LOOK AHEAD for a loose ball (src/intercept.js): can it get there before the ball is dead and before an opponent? Its
   // anticipation (IQ, for now the overall IQ: botIq in src/botiq.js) sets how well it reads its own speed and theirs.
   look(role) {
+    if (fiveFreeOn()) { const p = role === 'off' ? CTX.att : CTX.dfn, g = fiveChase(p); return { go: !!g, to: g, why: fiveChaser(p.team) !== p ? 'a teammate is nearer' : '' }; }   // M91: one man a team goes, any of the five (src/five.js)
     const st = this.ic.st[role] || (this.ic.st[role] = {}), A = icBodies(role), skill = botIq('anticipation', this);
     const d = icChase(st, A.me, A.foes, A.mates, skill, 0.6 * this.react);
     if (d.reading || d.holding) return d;

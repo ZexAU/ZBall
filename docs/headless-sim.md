@@ -251,8 +251,15 @@ the ball, helping); which seat fills "off the ball" changes: the man a pass is f
 logs `CHOICE <id> ball pass|throwin <x>,<z> <score> top|kept of <action>=<score>,...`. **Whom a pass can reach (M95):** no distance limit. `fivePassRead` (src/five.js) flies the pass as `passTo` would throw it, a
 chest pass, then a lob, to where the man will be, and asks whether any of the five defenders gets there first (`icIntercept`); about 16 m is as far as the game's pass goes, and it
 aims none at a man under 1.5 m away. A pass is worth what it gains: his room and his shot against the handler's own. The handler writes a CHOICE line each time
-he takes up another option or what is on offer changes (`top`, or `kept` when he stays with it though another scores a little more). Still missing: men at a spot do not touch a loose ball (M91) or choose where
+he takes up another option or what is on offer changes (`top`, or `kept` when he stays with it though another scores a little more). Still missing: men at a spot do not choose where
 to go. `node tools/five-check.js draw` counts the drawn figures; `stall-find.js` prints a table per seat. The two paragraphs above describe `fiveFree` 0.
+
+**Every body meets the ball (M91, inside `fiveFree`).** The ball bounces off all ten (`fiveBallContact`, src/five.js: each man's own height; a ball squeezed between two men goes
+out sideways). A man at a spot takes a ball within 0.55 m of him and under 2.3 m (`fiveTake`, the help defender's grab), a pass or a rebound too, and is bound as the handler through the
+same catch, rebound and steal code as 2v2. A loose ball has one chaser a team (`fiveChaser`): whoever of the five meets it soonest by the look-ahead, read every 0.05 s and changed
+only for a man 0.1 s sooner; he then decides with `icChase` and his own IQ, against the other five, and logs `CHASE` when he changes his mind. The defence's chaser also goes for a pass he can
+cut out. **The limit:** hands up for a ball over 2.3 m, and a jump for it, are only for the man on the ball, his guard and the man off the ball (src/reach.js), and only the
+helper jumps at a finish: one attacker off the ball and one helper at a time. The other six take what comes under 2.3 m. `stall-find.js` prints rebounds and loose balls won per seat, the steps with the ball inside a body, and two of one team on one ball.
 
 - **Headless:** `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1` plays it with every seat a bot, through the game's
   own Watch bots loop (`window.__demo.play`: the frame loop's control and physics), and prints the box score per player.

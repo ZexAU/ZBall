@@ -84,7 +84,7 @@ function statsPoss(team, how, skipped) {
 // From src/rules.js: a rebound, steal, turnover or foul by `who` ('you' the ball handler, 'mate' their teammate off
 // the ball, 'def' the on-ball defender, 'help' the help defender), counted on the player in that role right now.
 function statsCredit(who, key) {
-  const p = who === 'you' ? CTX.att : who === 'mate' ? CTX.off : who === 'def' ? CTX.dfn : who === 'help' ? CTX.help : null;
+  const p = who === 'you' ? CTX.att : who === 'mate' ? CTX.off : who === 'def' ? CTX.dfn : who === 'help' ? CTX.help : who && who.id ? who : null;
   if (!p) return;
   const b = STATS.pbox[p.id] || (STATS.pbox[p.id] = {});
   b[key] = (b[key] || 0) + 1;

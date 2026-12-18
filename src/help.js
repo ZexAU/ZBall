@@ -111,7 +111,7 @@ function rimSpot(team) {
 // defSquareDist. A runner (attackers, a defender running back) stays upright and faces where it goes. Sets h.vx, h.vz, h.yaw, h.crouch.
 // M79 (fatigueOn): it runs at most at its own jog unless it chooses to sprint (src/fatigue.js fatBotSprint; worth: the caller's say
 // that this play is worth a sprint), h.sprint. With fatigue off the choice is always on and nothing changes.
-function ownBodyStep(p, g, dt, run, worth) {
+function ownBodyStep(p, g, dt, run, worth, ease = 3) {   // ease: how hard he slows into the spot (m/s per m left); M91: 8 for a loose ball
   if (rules.inbound) g = inboundGoal(p.team, p.h.x, p.h.z, g);   // M96
   const h = p.h, b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
   const spr = fatBotSprint(p, !!worth);
@@ -125,7 +125,7 @@ function ownBodyStep(p, g, dt, run, worth) {
   else if (!h.mode) h.mode = 'stance';
   const cap0 = h.mode === 'run' ? top : top * stanceMult(a, P.defSide, P.defBack), cap = spr ? cap0 : fatRunCap(p, cap0);   // M79: a slide keeps its share of the top speed, up to the jog
   let tx = 0, tz = 0;
-  if (d > 0.15) { const sp = Math.min(cap, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
+  if (d > 0.15) { const sp = Math.min(cap, d * ease); tx = dx / d * sp; tz = dz / d * sp; }
   h.wantX = tx; h.wantZ = tz;
   const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
   if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt / el); h.vx += ex * q; h.vz += ez * q; }
@@ -233,6 +233,8 @@ function stepHelp(dt) {
     helpMove(p, dt);
     return;
   }
+  const go = fiveFreeOn() ? fiveChase(p) : null;   // M91: a loose ball that is his to go for (src/five.js)
+  if (go) { h.rimFirst = h.runBack = h.helping = false; ownBodyStep(p, go, dt, true, true, 8); helpMove(p, dt); return; }
   if (ownSpeedOn()) {   // M43: own speed, stance or upright, and the run-back option (helpSpot is the guard option)
     const rb = runBackScore(p.team, h.x, h.z), rim = rimFirstScore(p, h.x, h.z), protect = rim > 1 && rim >= rb;   // M47: guard my man (1), run back, protect the rim
     const back = !protect && rb > 1;

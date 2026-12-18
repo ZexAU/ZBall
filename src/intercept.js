@@ -132,7 +132,7 @@ function icChase(st, me, foes, mates, skill, read = 0.12, now = simTime) {
 
 // The bodies in a chase as icActors: role 'off' is the ball handler's body (your side), 'def' the defender's. foes are the
 // other side's bodies that can take the ball (the help defender and the teammate in 2v2); mates are the same side's bodies
-// that also chase. Nobody but the two bots chases a loose ball today (the teammate and the help defender hold their spots
+// that also chase. (5v5 with fiveFree picks one chaser a team from all five: src/five.js fiveChase, which does not read this.) Nobody but the two bots chases a loose ball today (the teammate and the help defender hold their spots
 // and only take a ball that comes to them), so mates is empty; when they do chase, list them here and the best intercept goes.
 function icBodies(role) {
   const g = P.gravity, hop = P.jumpSpeed * P.jumpSpeed / (2 * g), standing = 0.5 * P.plHeight + 0.79 * P.plWingspan;

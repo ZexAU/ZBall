@@ -57,6 +57,7 @@ function stepMate(dt) {
   if (!P.mateOn) return;
   const pp = playerBody.translation();
   const hasBall = ctl.state === 'mate';
+  let chase = null;
   if (mate.receiving && mate.plan) {              // follow the committed catch plan exactly
     let t = simTime - mate.plan.t0, q = matePlanAt(t + dt); const it = CATCH_INTENTS[mate.plan.intent];
     // M72 (matePlanCap): the plan moves at his own speed, so a step that needs more than his top speed means he was held up (a body in
@@ -75,6 +76,10 @@ function stepMate(dt) {
     else if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   } else if (offPadIn()) {                        // 2v2: a person (this pad, or the online friend) plays the off-ball player
     offPadStep(dt, offPadIn());
+  } else if (fiveFreeOn() && (chase = fiveChase(CTX.off))) {   // M91: 5v5, a loose ball that is his to go for (src/five.js)
+    const dx = chase.x - mate.x, dz = chase.z - mate.z, d = Math.hypot(dx, dz), sp = d > 0.15 ? Math.min(ownTop(CTX.off), d * 8) : 0, k = 1 - Math.exp(-8 * dt);
+    mate.sprint = true; mate.vx += ((d > 0 ? dx / d * sp : 0) - mate.vx) * k; mate.vz += ((d > 0 ? dz / d * sp : 0) - mate.vz) * k;
+    if (Math.hypot(mate.vx, mate.vz) > 0.6) mate.yaw = Math.atan2(mate.vx, mate.vz); else { const b = ballBody.translation(); mateFace(b.x, b.z); }
   } else if (twoOn() && CTX.off.ctrl === 'bot') {  // 2v2: a bot off the ball spaces the floor and cuts (offBotStep below)
     offBotStep(dt);
   } else if (netDrivesMate()) {                    // a friend online plays the teammate (net.js)

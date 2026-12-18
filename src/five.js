@@ -5,13 +5,13 @@
 //
 // Who plays what: the ball handler, their guard, one off-ball attacker and their help defender play today's 2v2 code
 // unchanged (CTX.att, dfn, off, help). The other six play the role 'spot': fivePlaceholderStep below moves them. They are real
-// bodies: everyone else's character controller runs into them.
+// bodies: everyone else's character controller runs into them, and with fiveFree the ball bounces off them and they catch, rebound and chase it (M91).
 //
 // A seat's state while it plays 'spot' is its p.h (the same record the help defender uses), so roleMotion, roleEnter and the
 // drawing read it as they read a help defender's.
 'use strict';
 
-const FIVE = { made: false, seats: [], read: { n: 0, none: 0, offered: 0, why: {} } };   // read (M95): this game's pass weighings: how many, how many with no man to pass to, why each man was ruled out (tools/stall-find.js)
+const FIVE = { made: false, seats: [], read: { n: 0, none: 0, offered: 0, why: {} }, chase: { t: -9, home: null, away: null } };   // chase (M91): who goes for a loose ball, per team; read (M95): this game's pass weighings: how many, how many with no man to pass to, why each man was ruled out (tools/stall-find.js)
 
 // The six more seats: Blue 3 to 5 and Red 3 to 5, each guarding the other team's same seat.
 function fiveMake() {
@@ -57,16 +57,17 @@ function fivePlaceholderStep(dt) {
     const h = p.h;
     h.px = h.x; h.pz = h.z; h.pyaw = h.yaw;
     if (h.jy > 0) hopStep(h, false, 0, dt, p.name);   // M90: he was in the air when he lost his role: he comes down
-    let g;
-    if (p.team === atk) g = fiveSpot(H, free ? fiveSpotFor(p) : p.seat);
+    const go = free ? fiveChase(p) : null; let g;   // M91: a loose ball that is his to go for
+    if (go) g = go;
+    else if (p.team === atk) g = fiveSpot(H, free ? fiveSpotFor(p) : p.seat);
     else {
       const m = free ? fivePos(guardOf(p)) : p.guard.h, dx = H.x - m.x, dz = H.z - m.z, d = Math.hypot(dx, dz) || 1, off = Math.min(1.2, d * 0.4);
       g = { x: m.x + dx / d * off, z: m.z + dz / d * off };
     }
     if (ownSpeedOn()) {   // M43: own speed; an attacker runs to their spot upright, a defender guards in their stance or runs back
-      const back = p.team !== atk && runBackScore(p.team, h.x, h.z) > 1;
+      const back = !go && p.team !== atk && runBackScore(p.team, h.x, h.z) > 1;
       if (back !== !!h.runBack) { h.runBack = back; log('DEFEND', p.name + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
-      ownBodyStep(p, back ? runBackSpot(p.team) : g, dt, back || p.team === atk, back);   // M79: running back is worth a sprint (src/fatigue.js fatBotSprint)
+      ownBodyStep(p, back ? runBackSpot(p.team) : g, dt, back || !!go || p.team === atk, back || !!go, go ? 8 : 3);   // M79: running back is worth a sprint (src/fatigue.js fatBotSprint)
       helpMove(p, dt);
       continue;
     }
@@ -87,7 +88,7 @@ function fivePlaceholderStep(dt) {
    of possession the team-mate nearest the ball. His guard helps (the matchup table). Everyone else plays 'spot' above. A man in the air is
    never re-bound by a pass choice (fiveCanBind); a change that has to happen (a catch, a steal) keeps his height and speed (roleEnter). */
 function fiveStart() {
-  CTX.free = P.fiveFree > 0; CTX.want = null; FIVE.read = { n: 0, none: 0, offered: 0, why: {} };
+  CTX.free = P.fiveFree > 0; CTX.want = null; FIVE.chase = { t: -9, home: null, away: null }; FIVE.read = { n: 0, none: 0, offered: 0, why: {} };
   for (const p of FIVE.seats) { if (CTX.free && !p.ownBot) p.ownBot = new Bot({ name: p.name + ' bot', ...(p.team === 'away' ? { iq: 'opp' } : {}) }); p.bot = CTX.free ? p.ownBot : null; }   // as Teammate bot and Away bot 2
   if (CTX.att !== H1 || CTX.off !== H2) { CTX.want = H2; bindFor(H1); }
 }
@@ -152,6 +153,97 @@ function fiveSpotFor(p) {
   return left[me] || 5;
 }
 
+/* ---------------- M91 (P.fiveFree): EVERY BODY MEETS THE BALL, AND ALL TEN GO FOR IT ----------------
+   The four live roles have their own ball contact, catch and grab (player.js, defender.js, teammate.js, help.js). These give the six 'spot' men the help
+   defender's: the ball bounces off the body, and a ball within HELP.grab, under HELP.grabHigh, is his. A man who takes it is bound first (an
+   attacker as the man off the ball, who then catches it; a defender as the helper, who then secures it), so the catch, the rebound and the steal go through the
+   code and the box score 2v2 uses. THE LIMIT: hands up for a ball over 2.3 m, and a jump for it, are still only for the man on the ball, his guard and the man off
+   the ball (src/reach.js); only the helper jumps at a finish. */
+const fiveHigh = p => p === CTX.att ? playerBody.translation().y - PLFEET : p === CTX.dfn ? defBody.translation().y - FEET : p === CTX.off ? mate.jy || 0 : p.h.jy || 0;   // his feet above the floor
+// The ball against one man's body (a capsule as tall as he is), bounced as helpBallContact (src/help.js) does. Returns whether it touched him.
+function fiveBounce(p) {
+  const t = fivePos(p), f = fiveHigh(p), m = fiveVel(p), b = ballBody.translation(), r = P.ballRadius, y0 = PR + f, y1 = Math.max(y0, bodySize(p).h - PR + f);
+  const c = { x: t.x, y: Math.min(Math.max(b.y, y0), y1), z: t.z };
+  let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz), minD = r + PR;
+  if (d >= minD - 1e-9) return false;
+  rulesTouch(p === CTX.att ? 'you' : p === CTX.dfn ? 'def' : p.team === roles.pl ? 'mate' : 'help', p);
+  if (Math.hypot(nx, nz) < 1e-3) { const yaw = (p === CTX.att ? pl : p === CTX.dfn ? def : p === CTX.off ? mate : p.h).yaw || 0; if (ny <= 0) { nx = Math.sin(yaw); ny = 0; nz = Math.cos(yaw); } else { nx = nz = 0; ny = 1; } }   // right under him: out in front of his feet
+  else { nx /= d; ny /= d; nz /= d; }
+  if (ny < 0 && b.y - r < 0.05) { const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; ny = 0; }
+  ballBody.setTranslation({ x: c.x + nx * minD, y: Math.max(r, c.y + ny * minD), z: c.z + nz * minD }, true);
+  const v = ballBody.linvel(), rvn = (v.x - m.vx) * nx + v.y * ny + (v.z - m.vz) * nz;
+  if (rvn < 0) { const k = -(1 + P.bumpBounce) * rvn; ballBody.setLinvel({ x: v.x + nx * k, y: v.y + ny * k, z: v.z + nz * k }, true); }
+  return true;
+}
+function fiveBallContact() {
+  if (!fiveFreeOn() || ctl.state !== 'free' || mouse.drag) return;
+  for (const p of players) if (p.role === 'spot') fiveBounce(p);
+  // The ball's centre still inside a body (it bounced off one man into the next, or it lies at the feet of the man who just lost it, whose own contact waits for
+  // ctl.cooldown): out of that one too.
+  const inside = p => { const c = ballBody.translation(), t = fivePos(p), f = fiveHigh(p), y = Math.min(Math.max(c.y, PR + f), bodySize(p).h - PR + f); return Math.hypot(c.x - t.x, c.y - y, c.z - t.z) < PR; };
+  for (let i = 0; i < 8; i++) {
+    const p = players.find(q => !(q === CTX.dfn && def.ghost) && inside(q)); if (!p) return;
+    fiveBounce(p); const q = players.find(o => o !== p && !(o === CTX.dfn && def.ghost) && inside(o)); if (!q) return;
+    // squeezed between two men with no room for a ball: it goes out sideways, to the nearer of the two places that clear both
+    const a = fivePos(p), c = fivePos(q), dx = c.x - a.x, dz = c.z - a.z, D = Math.hypot(dx, dz) || 1e-6, w = Math.sqrt(Math.max(0, (PR + P.ballRadius) ** 2 - D * D / 4)), b = ballBody.translation();
+    const s = (b.x - (a.x + c.x) / 2) * -dz + (b.z - (a.z + c.z) / 2) * dx < 0 ? -1 : 1;
+    ballBody.setTranslation({ x: (a.x + c.x) / 2 - dz / D * w * s, y: b.y, z: (a.z + c.z) / 2 + dx / D * w * s }, true);
+  }
+}
+// A loose ball within a spot man's hands (as helpSecure: not a shot on its way up, not a pass still leaving the passer's hands): the nearest takes it, unless the
+// helper or the man guarding the ball is nearer to it and can have it. A defender is made the helper here and secured by the caller (stepRules, next line); an
+// attacker has it at once. Returns true when an attacker has it.
+function fiveTake() {
+  if (!fiveFreeOn() || ctl.state !== 'free' || mouse.drag || passLeaving() || (track && track.kind === 'shot' && !track.rim && !track.board)) return false;
+  const b = ballBody.translation(), far = p => { const t = fivePos(p); return Math.hypot(b.x - t.x, b.z - t.z); };
+  let who = null, d = HELP.grab;
+  for (const p of players) { if (p.role !== 'spot' || !(far(p) < d) || !(b.y < HELP.grabHigh + p.h.jy) || rulesMakeKeepOff(p.team === roles.pl ? 'mate' : 'help')) continue; who = p; d = far(p); }
+  if (!who || (helpSecure() && !rulesMakeKeepOff('help') && far(CTX.help) <= d)) return false;
+  if (who.team !== roles.pl) { fiveBindOff(guardOf(who)); return false; }
+  const v = ballBody.linvel(); fiveBindOff(who); mate.receiving = false; mate.plan = null;
+  if (ctl.gripRestore) { ballCol.setFriction(P.ballFriction); ctl.gripRestore = false; }
+  teamCatch(who.name.toLowerCase() + ' took it at ' + Math.hypot(v.x, v.y, v.z).toFixed(2) + ' m/s, ' + b.y.toFixed(2) + ' m high, ' + d.toFixed(2) + ' m from body');
+  return true;
+}
+// WHO GOES FOR A LOOSE BALL: one man a team, the one who meets it soonest by the look-ahead (src/intercept.js: his own speed, reach and where he is); who it is
+// changes only for a man at least 0.1 s sooner (icChase's own margin). He then decides as the bots on the ball do (icChase, his own IQ, against the other five):
+// go, or leave it to an opponent who is sooner. Nobody for a shot on its way up, a ball that is one man's to fetch (a throw-in, after a make), or a pass on its way to
+// its receiver (he is the one for his team). A defender sealing a man off the glass keeps him, and the next best goes.
+function fiveActor(p) {
+  const t = fivePos(p), v = fiveVel(p), s = bodySize(p), stand = 0.5 * s.h + 0.79 * s.ws, o = p.kit.off.jumpSpeed || P.jumpSpeed;
+  const high = p === CTX.dfn ? stand + P.defVertical * 0.8 : p === CTX.att || p === CTX.off ? stand + o * o / (2 * P.gravity) * 0.8 : HELP.grabHigh;
+  return icActor(t.x, t.z, v.vx || 0, v.vz || 0, ownTop(p), P.defAccel, high, p === CTX.att ? 0.65 : p === CTX.dfn ? P.defSecureReach : p === CTX.off ? P.mateCatch : HELP.grab, 0.1);
+}
+const fiveLoose = () => fiveFreeOn() && rules.on && rules.phase === 'live' && ctl.state === 'free' && !mouse.drag && !rules.afterMake && !(rules.inbound && rules.inbound.stage === 'fetch') && !(track && track.kind === 'shot' && !track.rim && !track.board) && !ballInNet();
+function fiveChaser(team) {
+  const C = FIVE.chase;
+  if (!(simTime - C.t < 0.05)) {   // read again every 0.05 s
+    const path = icPath(), b = ballBody.translation(); C.t = simTime;
+    for (const tm of ['home', 'away']) {
+      const was = C[tm]; let best = null, bt = Infinity, wt = Infinity;
+      if (mate.receiving && CTX.off.team === tm) { C[tm] = CTX.off; continue; }
+      for (const p of players) {
+        if (p.team !== tm || !playerOn(p) || (p === CTX.dfn && (def.boxing || def.ghost)) || (p === CTX.off && mate.cooldown > 0) || (p === CTX.att && ctl.cooldown > 0)) continue;
+        const a = fiveActor(p), q = path.rimAt === null ? icIntercept(a, path) : null, e = q ? q.t : 100 + Math.hypot(a.x - b.x, a.z - b.z);   // nobody can meet it: the nearest
+        if (p === was) wt = e;
+        if (e < bt) { bt = e; best = p; }
+      }
+      C[tm] = was && wt <= bt + 0.1 ? was : best;
+    }
+  }
+  return C[team];
+}
+// Where a man goes for a loose ball that is his to go for: { x, z }, or null when it is not, or he leaves it to an opponent who is sooner.
+function fiveChase(p) {
+  if (!fiveLoose() || fiveChaser(p.team) !== p) return null;
+  const bot = p.bot || homeBot, d = icChase(p.ic5 || (p.ic5 = {}), fiveActor(p), players.filter(q => q.team !== p.team && playerOn(q)).map(fiveActor), [], botIq('anticipation', bot), 0.6 * bot.react);
+  if (!d.reading && d.go !== p.ic5.said) { p.ic5.said = d.go; log('CHASE', p.name + ': loose ball, ' + (d.go ? 'goes for it' + (d.mine ? ', there in ' + d.mine.t.toFixed(2) + ' s' : '') : 'lets it go: ' + d.why)); }
+  if (!d.go) return null;
+  const b = ballBody.translation(), v = ballBody.linvel(), g = d.mine ? d.mine : { x: b.x + v.x * 0.25, z: b.z + v.z * 0.25 };
+  p.goesT = simTime;
+  return botInBounds(g.x, g.z);
+}
+
 // M90: his own pose, carried over from the role he just left; null only before his first frame (then he is drawn standing, not in skelPose's legacy crouch).
 const fiveAnimPose = p => AP.animOn && p.anim && p.anim.lastYaw !== null ? p.anim.pose : null;
 
@@ -194,7 +286,7 @@ function fiveRow() {
   if (!P.fiveOn) return [];
   const go = () => { gameMenu.stopBackdrop(); gameMenu.close(); fiveWatch(); };
   const base = { label: 'Watch 5v5', val: () => '›', off: () => net.role !== 'off', offWhy: 'Not while playing online. ',
-    desc: () => '5v5 first cut: ten bots, full court. Four play the 2v2 game; the other six hold a spot or stay with their man.' };
+    desc: () => '5v5 first cut: ten bots, full court. Any of the ten can get, handle and guard the ball; the men without it hold a spot or stay with their man.' };
   if (gameMenu.title) return [Object.assign(base, { action: go })];
   return [Object.assign(base, { head: 'This ends the current game.', sub: () => [{ label: 'Yes, watch 5v5', action: go }, { label: 'No, go back', action: () => gameMenu.back() }] })];
 }

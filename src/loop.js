@@ -19,6 +19,7 @@ function stepPhysics(dt) {
   defBallContact();
   mateBallContact();
   helpBallContact();
+  fiveBallContact();             // 5v5 (M91): the six at a spot (src/five.js)
   ballFloorEffects(dt);
   stepFouls();
   stepRules(dt);
