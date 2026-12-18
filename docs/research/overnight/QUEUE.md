@@ -19,7 +19,7 @@ Setting up (only once you have a brief that needs to run the game): `npm ci`; fo
 ## The briefs, in order
 
 ### S1: Where do we still script them? The man with the ball
-Status: In progress (02:36, 19 Dec, Adelaide)
+Status: Done (02:45, 19 Dec, Adelaide)
 Needs: nothing
 Write: `docs/research/overnight/S1-ball.md`
 Question, in CJ's words (18 Dec): "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; "open up the rules to allow them to do anything rather than coding in specific ... movements". Where is that still so for a bot with the ball?
