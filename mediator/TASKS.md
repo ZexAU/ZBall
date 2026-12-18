@@ -372,7 +372,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M100: 5v5 step 6: half of tonight's games sometimes try another choice than the favourite
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, now (in src/bot.js and src/offdef.js; src/offball.js is the main chat's, M98: add the one call there once it is in)
+Status: In progress Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, now (in src/bot.js and src/offdef.js; src/offball.js is the main chat's, M98: add the one call there once it is in)
 Why: CJ, 17 Dec 11:52: "when we run the sim, we can explore what they learn to do and the outcomes"; 18 Dec 02:32: the run "should ... primarily be about exploring AI choices and the freedom side of it". Today every bot always takes his top score, so a night mostly plays our own weights back (M83).
 Passes if (put to CJ 18 Dec 20:20): in half the games the bots now and then try something other than their favourite, the rest is their normal game, and the morning table shows whether what they tried paid better. They do not learn from it overnight (CJ decides that: DECISIONS A20).
 Spec: inside `fiveFree`, one helper used wherever a 5v5 bot picks from scored options (the handler, the throw-in, the defender off the ball, the attacker off the ball): with chance `explore` (a slider, 0 by default) a **new** decision is drawn from all the options on offer, likelier the
