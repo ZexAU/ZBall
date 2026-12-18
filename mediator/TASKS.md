@@ -355,7 +355,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M98: 5v5 step 3: every attacker without the ball goes where he wants
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Why: CJ, 17 Dec 11:52 ("open up the rules to allow them to do anything rather than coding in specific off-ball movements"); 18 Dec 15:28: "when they get picked up full court and their team mates run all the way down, they should know that passing is better than a
 1% shot. or better yet, their team mates learn to back up the ball carrier, but that is all for training to decide". Today: three men stand on fixed spots and the fourth picks among 10. In 68% of his decisions the handler has nobody to pass to, and five
 games hold about 50 shots at 1%, all a dead dribble with nobody in reach (M95, archive).
