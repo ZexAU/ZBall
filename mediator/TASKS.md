@@ -504,9 +504,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M114: Half court: the far half is marked as not in play
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
-Result: -
+Result: done | In half-court games the far half carries faint grey diagonal stripes; full court and free play have none.
 Area: src/scene.js
 CJ: -
 Roadmap: line 3, better UI and UX
@@ -522,7 +522,16 @@ Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm ru
 Order (rule 18): all before the push.
 Reading rule: none needed. Stop condition: none.
 Expected in CJ's game: half-court games show the far half softly striped out.
-Results (Agent): -
+Results (Agent, 19 Dec):
+- Commit 451d9f4. Files: `src/scene.js` (the stripes); outside the Area, because a slider needs them: `src/tuning.js`, `src/panel.js` (Camera > Far half striped), `src/bugroots.js` (generated); docs: `docs/STATE.md` (register, bullet), `docs/rules.md` (one line).
+- How: the stripe is part of the floor's own colour (its shader), not a second sheet on top, so there is nothing for it to flicker against, and shadows, rings, marks and players lie over it. `halfStripe` 0.3 by default (a feel value). Stripes 0.4 m wide, 1 m apart, 67.5 degrees to the sideline: at 45 degrees, tried first, the iso cameras see them level, not diagonal.
+- Line 1: `node tools/regression.js` (on): browser and headless "same as baseline"; `node tools/regression.js --node --set halfStripe=0` (off): "same as baseline"; both run again after merging M112. The browser half of the regression has no `--set`, so off is headless only. `npm run check`: exit 0 (run before the merge with M112, not again after it). The baseline did not change.
+- Line 2, stills looked at (1280 x 720, not kept in the repo): half court from all four iso sides, the follow camera towards the far half and from it, full court, free play, behind the main menu. The court lines read through the stripes, the half in play has none, full court and free play have none.
+- Line 2, flicker: the camera glides for 60 frames over the still floor; the change in brightness (0 to 255) from frame to frame at fixed points of the far half, without and with the stripes: iso mean 1.06 and 1.16, 99th percentile 18.7 and 18.7, largest 106.0 and 106.0; follow mean 1.52 and 1.94, 99th percentile 28.7 and 28.0, largest 122.3 and 118.7 (the peaks are the court's lines and planks passing, there without stripes too).
+- Online friend: he runs no rules of his own, so his floor goes by the host's settings. Checked in one page set to guest: host half court 0.3, host full court 0 (with his own copy left on half court). Not checked with two real pages.
+- To know: the centre logo is a sheet of its own over the floor, so its letters are not striped, only the circle round them. The animation viewer's entries that have the rules on play half court, so they show the stripes too.
+- Not done: the claude.ai copy of the game was not republished; not seen on a phone or a real graphics card (the stills are drawn in software).
+- What to expect in play: half-court games show the far half softly striped, and it goes when the game is full court or free play.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
