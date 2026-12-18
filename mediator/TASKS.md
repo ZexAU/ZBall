@@ -306,11 +306,11 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
-- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js, offball.js): M98 (step 3, offence off the ball), M99, then step 5
+- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js, offball.js): M98 (step 3, offence off the ball), M99, M102 (no dribble into the defender), then step 5
   (screens), written by the Mediator when M91 is in. **The priority: tonight's overnight run depends on it (CJ, 12:28).**
-- **Second chat** (throw-ins, then src/offdef.js): M100 (step 6, exploring), then M76, M69, M68, M66.
+- **Second chat** (throw-ins, then src/offdef.js): M100 (step 6, exploring), M101 (the thrower steps back in), then M76, M69, M68, M66.
 - **Duet:** nothing open; the blind checks of finished work (M94, archive: passed its trial) go to a fresh Duet chat each time.
-Before tonight's run: M98 and M100; CJ is asked then whether it only explores or also learns (DECISIONS A20).
+Before tonight's run: M98, M100 and M101; CJ is asked then whether it only explores or also learns (DECISIONS A20).
 Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather, a held ball inside a man pressed against it and the deep crouch on landing with the ball (both 2v2 too, M91).
@@ -388,6 +388,45 @@ Pass lines:
 3. A 10-minute hunt with `--explore 0.2`: both halves in the summary, 0 errors, frozen games per half; M93's self-test still exact.
 Reading rule: exact, seeded. Stop condition: if drawn choices freeze games, stop and say which.
 Expected in CJ's game: nothing. Tomorrow's summary shows what paid when the bots tried other things.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M101: The man who threw the ball in steps back onto the court at once, so he can be passed to (2v2 and 5v5)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, right after M100 (before tonight's run)
+Why: CJ, 18 Dec 20:30, with a bug log (`mediator/buglogs/2026-12-18-2030-full-court-heave.json.gz`, five 1% shots from 23 to 25 m in 115 s): "we gotta fix the full court shot. he picks up his dribble at full court, his team mate is right there but he doesnt consider passing".
+Measured (Mediator, main d8b0f5e). The team-mate "right there" is the thrower, still standing out of bounds, so he is no receiver. 5v5 seeds 1 to 4: 37 shots from a dead dribble beyond 12 m; a team-mate within 8 m in 33, ruled out as "out of bounds" about two thirds of all the time; in 35 of 37 nobody was
+ever open. Seeds 1 to 3, after a throw-in his side kept: the thrower is still out 1 s later in 110 of 199 (2v2) and 83 of 146 (5v5), 2 s later in 98 and 68; the shooter's thrower was still out in 20 of 32 (2v2) and 21 of 29 (5v5) shots from beyond 12 m. Why (read in the code, confirm first): the man off
+the ball only weighs spots a pass can reach round the basket he attacks (`offBotPick`, src/teammate.js 278); 25 m away none is, so he has no spot and stands.
+Passes if (put to CJ 18 Dec 20:50): after his pass the thrower is back on the court straight away and useful: a man in trouble always has somebody he could give it to, and a shot from the other end is a last resort.
+Spec: (1) any bot off the ball who is out of bounds in live play goes in, at once, at a run, whatever else he has in mind (the rule's own line; 2v2 and 5v5). (2) 2v2's man off the ball, when none of his spots can be reached by a pass, weighs the floor near the ball instead of standing (M89's `offBotPickInbound` does
+this while a throw-in waits): he comes to where he can be given it, and moves on up the court once the handler is free. In 5v5 (2) is M98's: do not build it twice; if M98 is in, check it does this.
+Must not change: a person off the ball; M89's and M96's throw-ins.
+Switch: `throwerIn` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on if it differs).
+2. The Mediator's counts above, off and on, 2v2 and 5v5, seeds 1 to 5: thrower still out 1 s after the touch inside: 0 (but for a man held by a body); shots from beyond 12 m, and of those with a dead dribble how many had a team-mate on the court a pass could reach.
+3. How dead dribbles beyond 12 m end (pass kept, lost, 5 s, shot), off and on; throw-ins after a make lost no more than now.
+4. CJ's log: the moment at 426.9 to 430.9 s explained with the numbers above (who was near, why he was no receiver).
+Reading rule: exact, seeded. Stop condition: none.
+Expected in CJ's game: after a throw-in the passer comes straight back on; the man with the ball gives it back instead of throwing it the length of the court.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M102: The man who catches a throw-in does not dribble straight into the defender on him
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, after M99
+Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
+bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
+Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
+Spec: the bot's choice to start a dribble (2v2 and 5v5; 1v1 too, where he can only wait or turn) reads whether the first bounce would land inside the crowd distance, by the rule the game itself uses (`crowd`, src/handling.js), and what a dead dribble would cost him; protecting the ball and starting away from the man stay open to him. The rule does not change.
+Must not change: a person's dribble; the forced pick-up itself.
+Switch: `dribbleRoom` (on by default); with it off the regression equals the baseline.
+Pass lines: 1. As M101 line 1. 2. Dribbles lost within 1 s of the first bounce, off and on, 1v1, 2v2, 5v5, seeds 1 to 5, full court and half; what he did instead; 5 s violations; steals; points a possession. 3. No bot stands with a live ball until the 5 s run out more often than now.
+Reading rule: exact, seeded. Stop condition: if violations rise by more than the dead dribbles fall, stop.
+Expected in CJ's game: bots stop killing their own dribble the moment they catch it.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
