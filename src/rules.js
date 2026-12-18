@@ -326,11 +326,39 @@ function rulesGive(team, why, spot, made) {
 // Place the players for a restart: you at `at` with the ball facing basket H, the defender on its guard spot, the teammate on a wing.
 // M37: the inbounder after a make, the team's player nearest the spot among those who can take the ball: the team's first player, and
 // in 2v2 (and the 2v2 four in 5v5's first cut) their teammate. 1v1 has one.
-function rulesInbounder(team, at) {
+function rulesInbounder(team, at, not) {
   const can = twoOn() ? players.filter(p => p.team === team && playerOn(p) && (!(p.seat > 2) || fiveFreeOn())) : [teamLead(team)];
   let best = can[0], bd = Infinity;
-  for (const p of can) { const t = p.body.translation(), d = Math.hypot(t.x - at.x, t.z - at.z); if (d < bd) { bd = d; best = p; } }
+  for (const p of can) { if (not && not.includes(p.id)) continue; const t = p.body.translation(), d = Math.hypot(t.x - at.x, t.z - at.z); if (d < bd) { bd = d; best = p; } }
   return best;
+}
+// M92 (P.takerFailsafe): CJ'S FAIL-SAFE (18 Dec 03:39). The named taker of a throw-in, or of the ball after a make, who has got no nearer to it
+// for takerStuck s is replaced by the next nearest of his team who has not had his turn; when all have, they start again. Nobody is moved: only
+// who is bound to the ball changes (bindFor, as when the throw-in was given). 1v1 has nobody else. Also keeps how long each body has stood still
+// (p.still: moved less than 0.1 m since t), for the look-ahead (src/intercept.js icBodies).
+function stepTakerFailsafe() {
+  if (!(P.takerFailsafe > 0)) return;
+  for (const p of players) { if (!playerOn(p)) { p.still = null; continue; } const t = p.body.translation(), q = p.still; if (!q || Math.hypot(t.x - q.x, t.z - q.z) > 0.1) p.still = { x: t.x, z: t.z, t: simTime }; }
+  const ib = rules.inbound && rules.inbound.stage === 'fetch' ? rules.inbound : rules.afterMake;
+  if (!ib || !twoOn() || ctl.state !== 'free') return;
+  const t = playerBody.translation(), b = ballBody.translation(), d = Math.hypot(t.x - b.x, t.z - b.z);
+  // headway: nearer by 5 cm than the furthest he has been since his last headway (a man who runs past the ball and turns back is on his way, not
+  // stuck). One who goes round and round without ever getting nearer than his best for four times as long is replaced too.
+  const F = ib.fs && ib.fs.id === CTX.att.id ? ib.fs : (ib.fs = { id: CTX.att.id, ref: d, best: d, t: simTime, tb: simTime, tried: ib.fs ? ib.fs.tried : [] });
+  F.ref = Math.max(F.ref, d);
+  if (d < F.best - 0.05) { F.best = d; F.tb = simTime; }
+  if (d < F.ref - 0.05) { F.ref = d; F.t = simTime; }
+  if (simTime - F.t < P.takerStuck && simTime - F.tb < 4 * P.takerStuck) return;
+  const was = CTX.att, tried = ib.fs.tried.concat(was.id);
+  let who = rulesInbounder(ib.team, b, tried);
+  if (!who || tried.includes(who.id)) { tried.length = 0; tried.push(was.id); who = rulesInbounder(ib.team, b, tried); }
+  if (!who || who === was) { F.t = F.tb = simTime; return; }
+  bindFor(who);
+  Object.assign(def, { jumpAt: -1, pokeT: 0, pokeCd: 0, shotStart: -1, blockDone: true, ghost: false, guarding: 'you' });
+  if (ctl.state !== 'free') setState('free', 'fail-safe: the ball is still on the floor');
+  ctl.cooldown = 0; ctl.buffer = null; ctl.incoming = null; mate.cooldown = 0;
+  ib.who = who.name; ib.fs = { id: who.id, ref: 0, best: Infinity, t: simTime, tb: simTime, tried };
+  log('FAILSAFE', was.name + ' has got no nearer the ball for ' + P.takerStuck + ' s (' + d.toFixed(2) + ' m): ' + who.name + ' takes over');
 }
 function rulesPlaceYou(at, H, kind, keep) {
   const yaw = Math.atan2(H.x - at.x, H.z - at.z), y = playerBody.translation().y;
@@ -447,6 +475,7 @@ function stepRules(dt) {
     if (simTime >= rules.restart.at) { const r = rules.restart; rules.restart = null; if (rules.game <= 0) return rulesFinal(); rulesGive(r.team, r.why, r.spot, r.made); }
     return;
   }
+  stepTakerFailsafe();   // M92
   // a shooting foul whose shot never got away (lost before the release): the free throws for a missed shot
   if (rules.foulShot && !track && !pl.finGather && !(ctl.pending && ctl.pending.kind === 'shot') && simTime - rules.foulShot.t > 0.05) return rulesShootingFts(rules.foulShot.three ? 3 : 2, 'a shooting foul (the shot never got away)');
   // CLOCKS

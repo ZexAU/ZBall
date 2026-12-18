@@ -73,6 +73,7 @@ function fivePlaceholderStep(dt) {
     const dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz);
     let tx = 0, tz = 0;
     if (d > 0.15) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
+    h.wantX = tx; h.wantZ = tz;
     h.vx += (tx - h.vx) * k; h.vz += (tz - h.vz) * k;
     h.yaw = Math.atan2(b.x - h.x, b.z - h.z);
     h.crouch = p.team === atk ? 0 : 0.4; h.open = true; h.cap = top;

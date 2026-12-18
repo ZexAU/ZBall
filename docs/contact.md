@@ -26,6 +26,14 @@ For two touching bodies, along the line between them:
 3. **Separation.** Contact only pushes. When one body wants to leave faster than the other follows, they part.
 4. **Sideways** each body moves freely, so a driver who meets a set shoulder slides off it instead of stopping dead.
 
+## Who takes part (M92, `contactAll`, on)
+
+Every body on the floor, read from the players' list: you, the on-ball defender and the off-ball teammate by role as before, and everyone
+else (2v2's help defender, 5v5's other seats) by their id, with their own weight, strength and stance. With it off, anyone but the first three is a wall: a player wedged
+against one could not move at all, which froze 1 game in 8 (M85). A bot standing still, pressed by a team-mate who is after the ball (the named taker, or
+one running toward a loose ball), steps aside at `giveWaySpeed`, to the side he already stands on; a person is never moved aside. Against you and the defender the
+teammate keeps the two sliders above; against a fourth body he has his build's. A fourth body's shoves are never called as push fouls yet (fouls are off).
+
 ## In play
 
 - **Box-outs** (rules on). When a shot goes up, the defender finds the nearest opponent within `boxRange` who is a

@@ -352,6 +352,11 @@ contact's tangent, or slide off a capsule touched at toi 0; (B) bodies that stan
 off a player pressing into them, or placeholders stop blocking players; (C) when the named taker has not got closer for 2 s, the ball goes
 to the next nearest player of his team, and the look-ahead drops a foe who has not moved for 1 s. Full numbers: M85 in `mediator/TASKS.md`.
 
+**Fixed by M92 (18 Dec):** every body takes part in contact (`contactAll`, `docs/contact.md`), with a fail-safe behind it (`takerFailsafe`, `docs/rules.md`). To test a fix on a
+real freeze: `node tools/stall-find.js --builds average --sizes 2 --seeds 203-203 --set contactAll=0,takerFailsafe=0 --thaw contactAll=1` plays until a game has been stuck for
+40 s, changes only the `--thaw` values in the running game and prints how long until play goes on. A seed that froze yesterday proves nothing today: any
+change sends the game down another path.
+
 ### Pace (M39, 17 Dec 2026, measure only)
 
 `node tools/pace-check.js [--sizes 2,5] [--seeds 1-5] [--out FILE]` (on Animation: it needs the 5v5 code) plays full-court Watch bots

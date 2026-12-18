@@ -40,6 +40,9 @@ const FROZEN_S = +arg('--frozen', 120);   // M78: sim seconds in one stall befor
 // 25 + k x (balanced - 25), 25 being costFreeBelow, k found by bisection), at 1.98 m with the typical wingspan and weight for that height
 // (limitWingspan, limitMassTypical: data/reference/physical-limits.json), every bot the same profile (hand-tuned balanced) and IQ (100).
 // --builds default (the default) is today's builds.
+// M92: --thaw key=value,...: when a game has been stuck in one stall for --thaw-at (40) sim seconds, these tuning values are set in the running
+// game, once; the line then says how long the stall went on after that (the same stuck bodies, only the switch changed).
+const THAW = (() => { const t = arg('--thaw', null), o = {}; if (!t) return null; for (const kv of t.split(',')) { const [k, v] = kv.split('='); o[k] = isNaN(+v) ? v : +v; } return o; })(), THAW_AT = +arg('--thaw-at', 40);
 const BUILDS = arg('--builds', 'default');
 if (!['average', 'default'].includes(BUILDS)) { console.error('--builds must be average or default'); process.exit(1); }
 const AVG_JS = `
@@ -108,11 +111,13 @@ const GAME = size => `(() => {
     if (on && on !== sOn) { sn(on.id).onBall++; if (sPass && sPass !== on && sPass.team === on.team) sn(on.id).caught++; sPass = null; }
     if (gd && gd !== sGuard) sn(gd.id).guards++;
     sOn = on; sGuard = gd; };
+  const THAW = ${JSON.stringify(THAW)}; let thaw = null;
   const FROZEN = ${FROZEN_S}; let frozen = null;   // M78: sim seconds in one stall before the game is called frozen
   while (rules.phase !== 'over' && simTime < CAP) {
     for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
     if (!stuck || e !== lastEv) {
+      if (thaw && thaw.freed === null) thaw.freed = +(simTime - thaw.at).toFixed(2);
       if (cur && cur.len > MIN) stalls.push(cur);
       cur = null;
     }
@@ -123,6 +128,8 @@ const GAME = size => `(() => {
     if (ctl.dead) cur.deadShare++;
     const c = rules.closeT || 0; if (cur.lastClose > 0 && c === 0 && st === 'held') cur.closeRestarts++; cur.lastClose = c;
     cur.gameRun = rules.game;
+    if (THAW && !thaw && cur.len > ${THAW_AT}) { const b = ballBody.translation(); thaw = { at: +simTime.toFixed(2), freed: null, phase: rules.inbound ? 'throw-in' : rules.afterMake ? 'after a make' : 'loose ball', onBall: CTX.att.id,
+      pos: players.filter(playerOn).map(p => { const t = posOf(p); return [p.id, p.role, r2(t.x), r2(t.z), r2(Math.hypot(t.x - b.x, t.z - b.z))]; }) }; Object.assign(P, THAW); log('FAILSAFE', 'Test: thaw after ' + cur.len + ' s'); }
     if (cur.len > FROZEN) { cur.frozen = true; frozen = cur.start.sim; break; }   // M78: a game frozen in one stall ends here and is recorded
   }
   if (cur && cur.len > MIN) stalls.push(cur);
@@ -233,7 +240,7 @@ const GAME = size => `(() => {
     audit.possLen = { n: L.length, median: L.length ? +L[Math.floor(L.length / 2)].toFixed(2) : null, under5: L.filter(x => x < 5).length }; }
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
-  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine,
+  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
     placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, frozen, frozenAfter: FROZEN,
     choiceLines: logs.filter(l => l.indexOf('CHOICE') >= 0), choicePoss: (STATS.poss || []).map(p => ({ t: p.t, team: p.team, home: p.home, away: p.away })), choiceEnd: { home: rules.box.home.pts, away: rules.box.away.pts },
     elLines: rl.filter(l => /After the made|Throw-in|Ball to|Steal by|Final:/.test(l)) });   // M93: read below (choiceAgg, endLineLost), not kept
@@ -260,7 +267,7 @@ const GAME = size => `(() => {
     if (r.error) { console.error(size + 'v' + size + ' seed ' + seed + ': ERROR ' + r.error); out.games.push({ size, seed, ...r }); continue; }
     out.games.push({ size, seed, ...r });
     const st = r.stalls.reduce((a, s) => a + s.len, 0);
-    console.error(size + 'v' + size + ' seed ' + seed + ': ' + (r.frozen != null ? 'FROZEN from ' + r.frozen + ' s' : r.over ? 'over' : 'NOT OVER') + ' at ' + r.sim + ' s, ' + r.score.join('-') + ', ' + r.stalls.length + ' stalls, ' + st.toFixed(1) + ' s stalled, ' + r.placeN + ' placements over 0.5 m' + (r.placeN ? ' (largest ' + r.placeMax.toFixed(2) + ' m, ' + r.placeInPlay + ' in play)' : ''));
+    console.error(size + 'v' + size + ' seed ' + seed + ': ' + (r.frozen != null ? 'FROZEN from ' + r.frozen + ' s' : r.over ? 'over' : 'NOT OVER') + ' at ' + r.sim + ' s, ' + r.score.join('-') + ', ' + r.stalls.length + ' stalls, ' + st.toFixed(1) + ' s stalled, ' + r.placeN + ' placements over 0.5 m' + (r.placeN ? ' (largest ' + r.placeMax.toFixed(2) + ' m, ' + r.placeInPlay + ' in play)' : '') + (r.failsafe ? ', fail-safe ' + r.failsafe : '') + (r.thaw ? ', thawed at ' + r.thaw.at + ' s (' + r.thaw.phase + ', ' + r.thaw.onBall + '): ' + (r.thaw.freed === null ? 'STILL STUCK' : 'going again ' + r.thaw.freed + ' s later') : ''));
   }
   // the table per game size
   const lines = ['| Game | Games | Not over (2400 s cap) | Sim time, s | Stalls | Time stalled, s (share) | Loose: stalls, s | Held: stalls, s | Teammate holds: stalls, s |', '|---|---|---|---|---|---|---|---|---|'];

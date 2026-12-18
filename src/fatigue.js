@@ -105,6 +105,7 @@ function stepFatigue(dt) {
     F.air = m.air;
     if (p === CTX.att) { if (ctl.move && ctl.move !== F.mv) { drain += P.fatMove; F.moves++; } F.mv = ctl.move; }
     for (const w in byWho) if (byWho[w] === p && pushed[w]) drain += P.fatContact * dt;
+    if (pushed[p.id]) drain += P.fatContact * dt;   // M92 (contactAll): a fourth body's pairs are named by id
     F.s -= drain * rate;
     if (!sprint) { const half = Math.max(1, P.fatHalf) * (jogging && live ? Math.max(1, P.fatJogSlow) : 1); F.s += (F.c - F.s) * (1 - Math.exp(-Math.LN2 / half * dt)); }
     F.s = Math.max(0, Math.min(F.c, F.s));

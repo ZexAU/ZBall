@@ -145,6 +145,10 @@ function icBodies(role) {
   const still = P.liveAfterMake > 0;
   const help = two && CTX.help ? icActor(CTX.help.h.x, CTX.help.h.z, still ? 0 : CTX.help.h.vx, still ? 0 : CTX.help.h.vz, still ? 0 : ownSpeedOn() ? ownTop(CTX.help) : P.defSpeed * HELP.speed, still ? 0 : P.defAccel, HELP.grabHigh, HELP.grab, 0.1) : null;
   const mt = two ? icActor(mate.x, mate.z, still ? 0 : mate.vx, still ? 0 : mate.vz, still ? 0 : ownSpeedOn() ? ownTop(CTX.off) : P.sprintSpeed, still ? 0 : P.accel, standing + hop * 0.8, P.mateCatch, 0.1) : null;
+  if (P.takerFailsafe > 0) {   // M92: a foe who has not moved for 1 s is no runner: counted as a body that stands (M56's way), not as "there sooner"
+    const stand = (a, p) => { if (a && p && p.still && simTime - p.still.t > 1) { a.vx = a.vz = 0; a.top = a.accel = 0; } };
+    if (role === 'off') { stand(dfn, CTX.dfn); stand(help, CTX.help); } else { stand(you, CTX.att); stand(mt, CTX.off); }
+  }
   if (role === 'off') return { me: you, foes: [def.on && !def.ghost ? dfn : null, help].filter(Boolean), mates: [] };
   return { me: dfn, foes: [you, mt].filter(Boolean), mates: [] };
 }

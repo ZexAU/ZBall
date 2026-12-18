@@ -26,6 +26,12 @@
 const CONTACT_GAP = 0.045;                       // m beyond two body radii that still counts as touching (controller skin)
 const contact = { pairs: {}, wish: {} };
 const contactLive = () => P.contactOn;
+// M92 (P.contactAll): EVERY BODY ON THE FLOOR. Without it only you, the defender and the off-ball teammate push and are pushed, and to a
+// player running into anyone else (the help defender, 5v5's other seats) that body is a wall. With it they are in the same pairs and the
+// same sums, each with their own weight, strength and stance. They are read from the players' list (whoever is on the floor and is not
+// bound as att, dfn or off; their state is p.h), and named in a pair by their id.
+const contactAllOn = () => P.contactOn && P.contactAll > 0;
+const contactExtra = p => playerOn(p) && p !== CTX.att && p !== CTX.dfn && p !== CTX.off;
 
 // The bodies that can touch: you, the defender, and the teammate while it walks on its own (not following a catch plan
 // or a friend online, which own its path).
@@ -36,8 +42,52 @@ function contactBodies() {
   if (def.on && !def.ghost) { const t = defBody.translation(); out.push({ who: 'def', x: t.x, z: t.z, feet: t.y - FEET, vx: def.vx, vz: def.vz, m: P.defWeight, str: P.defStrength, k: contactStance('def') }); }
   if (P.mateOn && !mate.receiving && !(typeof netDrivesMate === 'function' && netDrivesMate()))
     out.push({ who: 'mate', x: mate.x, z: mate.z, feet: 0, vx: mate.vx, vz: mate.vz, m: P.mateWeight, str: P.mateStrength, k: contactStance('mate') });
+  if (contactAllOn()) {
+    for (const b of out) b.team = teamOf(b.who);
+    const mt = out.find(b => b.who === 'mate'); if (mt) mt.own = contactBuild(CTX.off);   // against you and the defender the teammate keeps P.mateWeight and mateStrength, as before
+    for (const p of players) if (contactExtra(p)) { const h = p.h; out.push({ who: p.id, p, extra: true, team: p.team, x: h.x, z: h.z, feet: h.jy, vx: h.vx, vz: h.vz, ...contactBuild(p), k: contactHStance(p) }); }
+  }
   return out;
 }
+// A body's own weight and strength from their build: the attacking half off the ball, the defending half on defence (as bodySize).
+function contactBuild(p) {
+  const o = p.kit.off, d = p.kit.def, df = p.team !== roles.pl;
+  return { m: (df ? d.defWeight || o.plWeight : o.plWeight || d.defWeight) || P.mateWeight, str: (df ? d.defStrength ?? o.rateStrength : o.rateStrength ?? d.defStrength) ?? P.mateStrength };
+}
+// The stance share of a body whose state is p.h: on defence the on-ball defender's rule, off the ball the teammate's, plus a sprint's and the air's shares.
+function contactHStance(p) {
+  const h = p.h, sp = Math.hypot(h.vx, h.vz);
+  if (h.jy > 0) return P.pushAir;
+  if (h.sprint && h.mode === 'run' && sp > ownJog(p)) return P.pushSprint;
+  if (p.team !== roles.pl) return h.mode === 'run' || sp > 0.8 * Math.max(1, ownTop(p)) ? P.pushJog : 1;
+  return sp > 1 ? P.pushJog : 1;
+}
+// A bot standing still, pressed by a team-mate who is after the ball, steps out of his way: sideways to his run, to the side they already
+// stand on, at giveWaySpeed. Kept for the next step's movers (contact.give, by who).
+function contactGiveWay(S, T, wt) {
+  const l = Math.hypot(wt.x, wt.z); if (l < 1 || !contactAfterBall(T, wt)) return;
+  const ws = contact.wish[S.who] || { x: S.vx, z: S.vz }, gave = contact.gave && contact.gave[S.who];
+  if (!gave && Math.hypot(ws.x, ws.z) > 0.5) return;                        // it is going somewhere itself
+  const sx = -wt.z / l, sz = wt.x / l, s = (S.x - T.x) * sx + (S.z - T.z) * sz >= 0 ? 1 : -1;
+  contact.give[S.who] = { x: sx * s * P.giveWaySpeed, z: sz * s * P.giveWaySpeed };
+}
+// Is T after the ball: the named taker of a throw-in or of a ball after a make, or running toward a loose ball?
+function contactAfterBall(T, w) {
+  if (ctl.state !== 'free') return false;
+  const ib = rules.on && (rules.inbound && rules.inbound.stage === 'fetch' ? rules.inbound : rules.afterMake);
+  if (ib) return T.who === 'you' && T.team === ib.team;
+  const b = ballBody.translation(); return w.x * (b.x - T.x) + w.z * (b.z - T.z) > 0;
+}
+const contactYields = S => S.extra ? S.p.ctrl !== 'pad' && S.p.ctrl !== 'remote' : S.who === 'mate' && CTX.off.ctrl !== 'pad' && CTX.off.ctrl !== 'remote';
+// The velocity of a mover that gives way this step, from what it had last step (cvx, cvz at cvT; a role it has just taken starts from its
+// velocity now): null when it has nobody to give way to.
+function contactGiven(who, s, dt) {
+  const g = contactAllOn() && contact.give && contact.give[who]; if (!g) return null;
+  const last = simTime - (s.cvT ?? -9) < 0.02, px = last ? s.cvx : s.vx, pz = last ? s.cvz : s.vz;
+  const ex = g.x - px, ez = g.z - pz, l = Math.hypot(ex, ez), q = l > 0 ? Math.min(1, P.defAccel * dt / l) : 0;
+  return { vx: px + ex * q, vz: pz + ez * q, wx: g.x, wz: g.z };
+}
+const contactName = b => b.extra ? b.p.name : whoName(b.who);
 // Stance share of the most push force: set and low pushes hardest, upright and moving less, in the air nothing.
 function contactStance(who) {
   if (who === 'you') {
@@ -93,39 +143,44 @@ function contactLean(b, o) {
 // Once a physics step, before anyone moves (src/loop.js): find touching pairs and work out how they move together.
 function stepContact(dt) {
   if (!contactLive()) { contact.pairs = {}; return; }
-  const bodies = contactBodies(), seen = {};
+  const bodies = contactBodies(), seen = {}, all = contactAllOn();
+  if (all) { contact.gave = contact.give; contact.give = {}; }
   for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
-    const A = bodies[i], B = bodies[j], key = A.who + '|' + B.who; seen[key] = true;
+    let A = bodies[i], B = bodies[j]; const key = A.who + '|' + B.who; seen[key] = true;
     const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
     let c = contact.pairs[key] || (contact.pairs[key] = { a: A.who, b: B.who, on: false, v: 0, nx: 1, nz: 0, shove: 0, gave: 0, t0: 0 });
     const touch = d < 2 * PR + CONTACT_GAP * (c.on ? 2 : 1) && d > 1e-6 && Math.abs(A.feet - B.feet) < 1;
     if (!touch) { if (c.on) contactEnd(c, A, B, 'apart'); continue; }
     const nx = dx / d, nz = dz / d; c.nx = nx; c.nz = nz;
+    if (B.extra && A.own) A = { ...A, ...A.own };                // M92: the teammate against a fourth body, with his own weight and strength
     const wa = contact.wish[A.who] || { x: A.vx, z: A.vz }, wb = contact.wish[B.who] || { x: B.vx, z: B.vz };
     const wA = wa.x * nx + wa.z * nz + contactLean(A, B), wB = wb.x * nx + wb.z * nz - contactLean(B, A);   // + is along n (A toward B)
+    if (all && A.team === B.team) {                              // M92: a team-mate after the ball is let through
+      if (wA > 0.3 && contactYields(B)) contactGiveWay(B, A, wa); else if (wB < -0.3 && contactYields(A)) contactGiveWay(A, B, wb);
+    }
     const vA = A.vx * nx + A.vz * nz, vB = B.vx * nx + B.vz * nz;
     const FA = contactForce(A), FB = contactForce(B);
     if (!c.on) {
       if (vA - vB < 0.05 && wA - wB <= 0.05) continue;          // touching but neither is coming in: nothing to solve
       const mA = A.m * (1 + P.brace * contactSet(A)), mB = B.m * (1 + P.brace * contactSet(B));
       c.on = true; c.v = (mA * vA + mB * vB) / (mA + mB); c.shove = 0; c.gave = 0; c.t0 = simTime;
-      if (vA - vB > 0.5 || simTime - (c.tEnd ?? -1e9) > 0.5) log('CONTACT', cap(whoName(A.who)) + ' and ' + whoName(B.who) + ' meet: ' + contactDesc(A, FA) + ' at ' + vA.toFixed(2) + ' m/s in, ' + contactDesc(B, FB) + ' at ' + (-vB).toFixed(2) +
-        ' m/s in. They move together at ' + c.v.toFixed(2) + ' m/s toward ' + (c.v >= 0 ? whoName(B.who) : whoName(A.who)) + ' (set: ' + contactSet(A).toFixed(2) + ' and ' + contactSet(B).toFixed(2) + ')');
+      if (vA - vB > 0.5 || simTime - (c.tEnd ?? -1e9) > 0.5) log('CONTACT', cap(contactName(A)) + ' and ' + contactName(B) + ' meet: ' + contactDesc(A, FA) + ' at ' + vA.toFixed(2) + ' m/s in, ' + contactDesc(B, FB) + ' at ' + (-vB).toFixed(2) +
+        ' m/s in. They move together at ' + c.v.toFixed(2) + ' m/s toward ' + (c.v >= 0 ? contactName(B) : contactName(A)) + ' (set: ' + contactSet(A).toFixed(2) + ' and ' + contactSet(B).toFixed(2) + ')');
     }
     const fA = Math.max(-FA, Math.min(FA, A.m * (wA - c.v) / P.pushTau)), fB = Math.max(-FB, Math.min(FB, B.m * (wB - c.v) / P.pushTau));
     if (fA / A.m < fB / B.m - 1e-6) { contactEnd(c, A, B, 'one stepped off'); continue; }   // A would fall behind B: they separate
     c.v += (fA + fB) / (A.m + B.m) * dt; c.fA = fA; c.fB = fB; c.wA = wA; c.wB = wB;
     c.gave += c.v * dt;
-    contactPushFoul(c, A, B, dt);
+    if (!A.extra && !B.extra) contactPushFoul(c, A, B, dt);      // M92: a fourth body's shoves are not called (fouls are off; src/fouls.js knows three bodies)
   }
   for (const k in contact.pairs) if (!seen[k]) delete contact.pairs[k];
 }
-const contactDesc = (b, F) => whoName(b.who) + ' (' + b.m.toFixed(0) + ' kg, strength ' + b.str + ', stance ' + b.k.toFixed(2) + ', up to ' + F.toFixed(0) + ' N)';
+const contactDesc = (b, F) => contactName(b) + ' (' + b.m.toFixed(0) + ' kg, strength ' + b.str + ', stance ' + b.k.toFixed(2) + ', up to ' + F.toFixed(0) + ' N)';
 function contactEnd(c, A, B, why) {
   c.on = false; c.tEnd = simTime;
   const dur = simTime - c.t0;
-  if (dur > 0.4 || Math.abs(c.gave) > 0.25) log('CONTACT', cap(whoName(A.who)) + ' and ' + whoName(B.who) + ' part (' + why + ') after ' + (dur * 1000).toFixed(0) + ' ms: ' +
-    (Math.abs(c.gave) < 0.05 ? 'nobody gave ground' : (c.gave > 0 ? whoName(B.who) : whoName(A.who)) + ' gave ' + Math.abs(c.gave).toFixed(2) + ' m'));
+  if (dur > 0.4 || Math.abs(c.gave) > 0.25) log('CONTACT', cap(contactName(A)) + ' and ' + contactName(B) + ' part (' + why + ') after ' + (dur * 1000).toFixed(0) + ' ms: ' +
+    (Math.abs(c.gave) < 0.05 ? 'nobody gave ground' : (c.gave > 0 ? contactName(B) : contactName(A)) + ' gave ' + Math.abs(c.gave).toFixed(2) + ' m'));
 }
 
 // PUSH FOUL: one body moved faster than pushFoulSpeed against its own want, by the other pushing into it, for

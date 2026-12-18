@@ -28,7 +28,7 @@ const BUG_ROOTS = [
   ['defHand', 'let'], ['defReachRing', 'let'], ['defBody', 'let'], ['defCol', 'let'], ['defCC', 'let'], ['def', 'let'], ['shotContest', 'let'],
   ['pdef', 'let'], ['plArm', 'let'], ['REACH_SHOULDER_Y', 'const', 1], ['REACH_SHOULDER_W', 'const', 1], ['REACH_KINDS', 'const', 1],
   ['reachFade', 'const', 1], ['REACH_LOWER', 'const', 1], ['REACH_IN', 'const', 1], ['reachShotT', 'let', 1], ['reaches', 'let', 1], ['score', 'const'],
-  ['track', 'let'], ['lastRimHit', 'let'], ['netBall', 'let', 1], ['ARM_RAISE', 'const', 1], ['armRaiseState', 'const', 1], ['SHOT_REF', 'const', 1],
+  ['track', 'let', 1], ['lastRimHit', 'let'], ['netBall', 'let'], ['ARM_RAISE', 'const', 1], ['armRaiseState', 'const', 1], ['SHOT_REF', 'const', 1],
   ['SHOT_TR', 'const', 1], ['SHOT_JOINTS', 'const', 1], ['SHOT_M', 'const', 1], ['SHOT_MIRROR', 'const', 1], ['RULE_MODES', 'const', 1],
   ['TEAM_NAME', 'const'], ['roles', 'const'], ['OFF_KEYS', 'const', 1], ['DEF_KEYS', 'const', 1], ['SLOT_CFG', 'const', 1], ['rules', 'const'],
   ['defIcSt', 'const', 1], ['FOUL_NAME', 'const', 1], ['fouls', 'let'], ['FT_DIST', 'const', 1], ['CONTACT_GAP', 'const', 1], ['contact', 'const'],

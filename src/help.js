@@ -125,6 +125,7 @@ function ownBodyStep(p, g, dt, run, worth) {
   const cap0 = h.mode === 'run' ? top : top * stanceMult(a, P.defSide, P.defBack), cap = spr ? cap0 : fatRunCap(p, cap0);   // M79: a slide keeps its share of the top speed, up to the jog
   let tx = 0, tz = 0;
   if (d > 0.15) { const sp = Math.min(cap, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
+  h.wantX = tx; h.wantZ = tz;
   const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
   if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt / el); h.vx += ex * q; h.vz += ez * q; }
   const vs = Math.hypot(h.vx, h.vz);
@@ -221,6 +222,7 @@ function stepHelp(dt) {
       h.cap = cap;
       tx = s.x / s.m * sp; tz = s.z / s.m * sp;
     }
+    h.wantX = tx; h.wantZ = tz;
     const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
     if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; }
     const vs = Math.hypot(h.vx, h.vz);
@@ -247,21 +249,31 @@ function stepHelp(dt) {
     h.cap = top;
     if (d > 0.15) { const sp = Math.min(top, d * 3); tx = dx / d * sp; tz = dz / d * sp; }
   }
+  h.wantX = tx; h.wantZ = tz;
   h.vx += (tx - h.vx) * k; h.vz += (tz - h.vz) * k;
   // face the ball, the way a defender keeps it in view; a light stance only while set near their player, upright on the move
   h.yaw = ballYaw;
   { const m = man && man.body ? man.body.translation() : null, near = m ? Math.hypot(m.x - h.x, m.z - h.z) < 3 : true; h.crouch = near && Math.hypot(h.vx, h.vz) < 1.5 ? 0.4 : 0; h.open = true; }
   helpMove(p, dt);
 }
+const inpDrives = p => p.ctrl === 'pad' || p.ctrl === 'remote';
 // Move the body through its character controller (bodies block it), as the teammate's moves (teammate.js mateMove).
 function helpMove(p, dt) {
-  const h = p.h, t = p.body.translation();
+  const h = p.h, t = p.body.translation(), all = contactAllOn();
+  if (all) {   // M92: pushed and pushing like the other three (src/contact.js); wantX, wantZ: what it wants, set where its velocity is
+    const g = inpDrives(p) ? null : contactGiven(p.id, h, dt);
+    if (g) { h.vx = g.vx; h.vz = g.vz; h.wantX = g.wx; h.wantZ = g.wz; }
+    contactWant(p.id, h.wantX ?? h.vx, h.wantZ ?? h.vz); h.wantX = h.wantZ = undefined;
+    const c = contactVel(p.id, h.vx, h.vz); h.vx = c.vx; h.vz = c.vz;
+  }
   if (Math.abs(t.x - h.x) > 1e-6 || Math.abs(t.z - h.z) > 1e-6) p.body.setTranslation({ x: h.x, y: FEET + h.jy, z: h.z }, true);
   p.cc.computeColliderMovement(p.col, { x: h.vx * dt, y: 0, z: h.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
   const m = p.cc.computedMovement(), want = Math.hypot(h.vx, h.vz), got = Math.hypot(m.x, m.z) / dt, s = got > want + 1e-6 ? want / got : 1;
   h.vx = m.x / dt * s; h.vz = m.z / dt * s;
-  h.x = Math.min(Math.max(h.x + h.vx * dt, -WALL_X + 0.5), WALL_X - 0.5);
-  h.z = Math.min(Math.max(h.z + h.vz * dt, -WALL_Z + 0.5), WALL_Z - 0.5);
+  const mvx = h.vx, mvz = h.vz;                                                      // where it really goes this step
+  if (all) { const c = contactKeep(p.id, h.vx, h.vz); h.vx = h.cvx = c.vx; h.vz = h.cvz = c.vz; h.cvT = simTime; }
+  h.x = Math.min(Math.max(h.x + mvx * dt, -WALL_X + 0.5), WALL_X - 0.5);
+  h.z = Math.min(Math.max(h.z + mvz * dt, -WALL_Z + 0.5), WALL_Z - 0.5);
   p.body.setNextKinematicTranslation({ x: h.x, y: FEET + h.jy, z: h.z });
 }
 // A loose ball against the help defender: within the hands it is theirs (helpSecure), otherwise it bounces off the body.

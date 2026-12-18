@@ -64,6 +64,9 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   (`rulesNoShot`), and stepping onto the court with the ball is a violation (ball to the other team, a throw-in from the same place).
   The only way in is a pass touched by a player on the court. 1v1: the throw-in ends when he is on the court and has dribbled (also if that dribble has ended, M88), so no
   shot before that. A bot walks round the basket support at its real size (base corner plus a body, 1.05 m).
+  **Fail-safe (M92, `takerFailsafe`, on).** If the player sent for the ball (a throw-in, or after a make) makes no headway for `takerStuck` (2) s, the next
+  nearest of his team takes over (log `FAILSAFE`); nobody is moved. A man turning back toward the ball is making headway; one who goes round without ever getting nearer is
+  replaced after 8 s. A person sent for the ball who stands still is replaced the same way. Bots also stop waiting for an opponent who has not moved for 1 s.
   **After a made basket (M81, `liveAfterMake` with `liveRestarts`).** The ball is dead under the basket (and after a last made free throw).
   The team scored on's player nearest it (M51's choice) takes it where it lies (nobody else may touch it), walks out behind the end line
   with it (no pivot: a dead ball) and passes it in: FIBA Art. 17.2.7 and 17.3.1, NBA Rule 8 II.3. Until he is behind the line he cannot pass,

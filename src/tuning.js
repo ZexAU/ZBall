@@ -368,6 +368,10 @@ const DEFAULTS = {
   defSecureDelay: 0.25, // s after the defender deflects the ball before it can grab it
   // BODY CONTACT (src/contact.js): bodies that touch push each other with forces from weight, strength and stance
   contactOn: true,      // bodies push each other (off: they only block each other, as before)
+  contactAll: 1,        // M92: 1 = every body on the floor pushes and is pushed (the help defender and 5v5's other seats too), each with their own weight, strength and stance, and a bot standing still lets a team-mate after the ball through; 0 = only you, the defender and the off-ball teammate, the rest are walls
+  giveWaySpeed: 1.5,    // M92: m/s a standing bot steps aside at for a team-mate after the ball (a walk)
+  takerFailsafe: 1,     // M92: 1 = a throw-in's or after-make ball's named taker who has got no nearer for takerStuck s is replaced by the next nearest of his team (log FAILSAFE), and a foe who has not moved for 1 s no longer counts as there sooner; 0 = as before
+  takerStuck: 2,        // M92: s with no progress before the next nearest takes over (CJ's fail-safe)
   mateWeight: 95,       // kg the teammate's body weight
   mateStrength: 60,     // the teammate's strength rating 0..99
   pushBase: 0.55,       // most push force at strength 0, in body weights (friction-limited legs)

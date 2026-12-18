@@ -142,7 +142,9 @@ function stepMate(dt) {
 // where you already moved this step, and a push out of an overlap never becomes speed (what happened is kept only up
 // to what was asked for).
 function mateMove(dt) {
-  if (!mate.receiving) { contactWant('mate', mate.vx, mate.vz); const c = contactVel('mate', mate.vx, mate.vz); mate.vx = c.vx; mate.vz = c.vz; }   // src/contact.js
+  let give = null;
+  if (!mate.receiving && !inpDrives(CTX.off)) { give = contactGiven('mate', mate, dt); if (give) { mate.vx = give.vx; mate.vz = give.vz; } }   // M92: out of a team-mate's way
+  if (!mate.receiving) { contactWant('mate', give ? give.wx : mate.vx, give ? give.wz : mate.vz); const c = contactVel('mate', mate.vx, mate.vz); mate.vx = c.vx; mate.vz = c.vz; }   // src/contact.js
   const t = mateBody.translation();
   if (Math.abs(t.x - mate.x) > 1e-6 || Math.abs(t.z - mate.z) > 1e-6) { mateBody.setTranslation({ x: mate.x, y: FEET + mate.jy, z: mate.z }, true); }
   mateCC.computeColliderMovement(mateCol, { x: mate.vx * dt, y: 0, z: mate.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
@@ -152,7 +154,7 @@ function mateMove(dt) {
   const want = Math.hypot(mate.vx, mate.vz), got = Math.hypot(m.x, m.z) / dt, k = got > want + 1e-6 ? want / got : 1;
   if (want > 0.5 && got * k < want * 0.5) { const tN = simTime * 1000; if (!mateMove.t || tN - mateMove.t > 1000) log('MATE', 'Blocked by a body or wall at ' + want.toFixed(2) + ' m/s'); mateMove.t = tN; }
   mate.vx = m.x / dt * k; mate.vz = m.z / dt * k;
-  if (!mate.receiving) { const c = contactKeep('mate', mate.vx, mate.vz); mate.vx = c.vx; mate.vz = c.vz; }   // src/contact.js
+  if (!mate.receiving) { const c = contactKeep('mate', mate.vx, mate.vz); mate.vx = mate.cvx = c.vx; mate.vz = mate.cvz = c.vz; mate.cvT = simTime; }   // src/contact.js
   mate.x = Math.min(Math.max(mate.x + mate.vx * dt, -WALL_X + 0.5), WALL_X - 0.5);
   mate.z = Math.min(Math.max(mate.z + mate.vz * dt, -WALL_Z + 0.5), WALL_Z - 0.5);
   mateBody.setNextKinematicTranslation({ x: mate.x, y: FEET + mate.jy, z: mate.z });
