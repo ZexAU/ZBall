@@ -380,7 +380,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M92: No more frozen games: every body can be pushed, and a stuck man is never the only one who may take the ball
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes        For: the second chat, after M87
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes        For: the second chat, after M87
 Why: CJ, 18 Dec 03:39: "include a fail safe task. a frozen game is observed and skipped in the training. if we cant fix it before then"; 17 Dec 22:52: "a sequence of unbroken play".
 M85 (archive): 1 game in 8 froze overnight, every one looked at for one reason: the man named to take the ball is wedged against a standing body and his controller moves him 0.
 The push by weight and strength (src/contact.js 32) knows three bodies; the help defender and the 5v5 seats 3 to 5 are walls.
