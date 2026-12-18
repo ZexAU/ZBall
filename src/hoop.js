@@ -22,17 +22,19 @@ HOOP_ARM.a = Math.atan2(HOOP_ARM.y0 - HOOP_ARM.y1, HOOP_ARM.d1 - HOOP_ARM.d0); H
 const HOOP_PLATE = { d0: 0.03, d1: 0.09, y0: 3.2, y1: 3.8, hz: 0.28 };   // behind the glass, not touching the board's own collider
 function hoopBackMeshes(h) {
   const s = h.s, BX = h.boardX, G = h.backVis, A = HOOP_ARM;
-  const mat = h.backMats = { metal: new THREE.MeshStandardMaterial({ color: '#7d8d92', roughness: 0.55, metalness: 0.25 }), pad: new THREE.MeshStandardMaterial({ color: '#127c74', roughness: 0.8 }), trim: new THREE.MeshStandardMaterial({ color: '#ff7a2f', roughness: 0.6 }) };
+  const mat = { metal: new THREE.MeshStandardMaterial({ color: '#7d8d92', roughness: 0.55, metalness: 0.25 }), pad: new THREE.MeshStandardMaterial({ color: '#127c74', roughness: 0.8 }), trim: new THREE.MeshStandardMaterial({ color: '#ff7a2f', roughness: 0.6 }) };
+  const over = h.backMats = { metal: mat.metal.clone(), pad: mat.pad.clone() };   // M117: what hangs over the floor has materials of its own: only that fades
   // a bar between two points (d, y), w wide and t thick; off: moved across its own line (down is +), dz: sideways
   const bar = (d0, y0, d1, y1, w, t, m, off = 0, dz = 0) => {
     const a = Math.atan2(y1 - y0, d1 - d0), b = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(d1 - d0, y1 - y0), t, w), m);
     b.position.set(BX + s * ((d0 + d1) / 2 + Math.sin(a) * off), (y0 + y1) / 2 - Math.cos(a) * off, dz); b.rotation.z = s * a; b.castShadow = true; G.add(b); return b; };
   const box = (d0, d1, y0, y1, hz, m, dz = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(d1 - d0, y1 - y0, hz * 2), m); b.position.set(BX + s * (d0 + d1) / 2, (y0 + y1) / 2, dz); b.castShadow = b.receiveShadow = true; G.add(b); return b; };
-  box(HOOP_PLATE.d0, HOOP_PLATE.d1, HOOP_PLATE.y0, HOOP_PLATE.y1, HOOP_PLATE.hz, mat.metal);
-  // the arm: a tube, steel on top, its underside padded; together exactly the collider
-  for (const [m, from] of [[mat.metal, Math.PI], [mat.pad, 0]]) {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(A.r, A.r, A.len, 14, 1, true, from, Math.PI), m);
-    t.position.set(BX + s * (A.d0 + A.d1) / 2, (A.y0 + A.y1) / 2, 0); t.rotation.z = -s * A.a - Math.PI / 2; t.castShadow = true; G.add(t); }
+  box(HOOP_PLATE.d0, HOOP_PLATE.d1, HOOP_PLATE.y0, HOOP_PLATE.y1, HOOP_PLATE.hz, over.metal);
+  // the arm: a tube, steel on top, its underside padded; together exactly the collider. Cut where it crosses the wall line: over the floor it fades, behind it is solid, with a closed end
+  const W = (WALL_X - Math.abs(BX));
+  for (const [d0, d1, M, open] of [[A.d0, W, over, true], [W, A.d1, mat, false]]) for (const [m, from] of [[M.metal, Math.PI], [M.pad, 0]]) {
+    const d = (d0 + d1) / 2, t = new THREE.Mesh(new THREE.CylinderGeometry(A.r, A.r, (d1 - d0) / Math.cos(A.a), 14, 1, open, from, Math.PI), m);
+    t.position.set(BX + s * d, A.y0 - (d - A.d0) * Math.tan(A.a), 0); t.rotation.z = -s * A.a - Math.PI / 2; t.castShadow = true; G.add(t); }
   // behind the wall: the mast leaning forward from the base up to the elbow, a thinner strut each side of it, the elbow's pin
   bar(5.0, 0.8, A.d1, A.y1, 0.26, 0.3, mat.metal); bar(4.84, 1.0, 4.04, 2.0, 0.3, 0.07, mat.pad, -0.18);
   for (const z of [-0.24, 0.24]) bar(5.4, 0.95, 3.75, 2.36, 0.07, 0.09, mat.trim, 0, z);
@@ -146,7 +148,7 @@ function hoopSupport(h) {
 }
 // The switch moved during a game (the panel, or the host's settings online): the other support from now on.
 function hoopSupportCheck() { for (const h of HOOPS) if (h.supBack !== P.hoopBack > 0) hoopSupport(h); }
-// M115: on the camera's side the arm fades as the wall there hides (src/scene.js updateWallVisibility), so it never covers play.
+// M115, M117: on the camera's side the arm over the floor fades (the base, the mast and all behind the wall never do) as the wall there hides (src/scene.js updateWallVisibility), so it never covers play.
 function updateHoopVisibility(dt) {
   hoopSupportCheck();
   for (const h of HOOPS) {
