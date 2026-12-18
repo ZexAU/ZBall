@@ -479,7 +479,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M76: The brick sound only for real bricks: full for long shots, softer for mid-range, none for dunks
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: the second chat, now
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: the second chat, now
 Why: CJ, 18 Dec 03:04: "the brick noise (ball bouncing off the rim after a bad miss) plays on any contact. it should only happen from long
 field goals as is, a less intense version for mid range bricks, and none for dunks, because it will trigger 3-4 times due to minor contacts."
 Today: `src/fx.js` 474-478 plays `fxPlay('rim', 0.15 + lv * 0.85)` on every new rim contact, scaled only by ball speed; a dunk has its own
@@ -496,7 +496,23 @@ Pass lines:
    lower; at most one per shot.
 Keep it lean. Report a hitch at once (Agent rule 9).
 Expected in CJ's game: a long miss clanks as now; a mid-range miss clanks more quietly; a dunk no longer rattles off three or four clanks.
-Results (Agent): -
+Results (Agent): built, commit dec1838. Time: 00:02 to about 00:12 (size 10).
+**Files:** src/fx.js (`fxBrick`, read at the rim cue), src/tuning.js and src/panel.js (`brickByShot`, `brickLong`, `brickShort`, `brickMid`; Hoop folder), bugroots.js (generated), tools/brick-count.js (new: the count), README.md, docs/STATE.md.
+**The line used:** the shot's own distance in the scorer's track: 6 m or more plays in full (that takes in every three), 3 to 6 m at half the level, nearer than 3 m nothing. `brickMid` 0.5 is a feel value for CJ to set.
+**Why a dunk rattled:** not the ball after the slam. All 88 of its extra clanks in three games came while the ball was **still in the dunker's hand**, pushed against the ring, before there is a shot at all.
+**Pass line 1, met:** `node tools/regression.js` same as baseline in browser and headless on the defaults; headless also with `--set brickByShot=0`; `npm run check` exit 0.
+**Pass line 2, met** (`node tools/brick-count.js`, 2v2, seeds 1 to 3, off with `--set brickByShot=0`; the games end at the same second and score either way):
+| The ball came from | Shots | Rim touches | Clanks off | Level off | Clanks on | Level on |
+|---|---|---|---|---|---|---|
+| long, 6 m or more | 50 | 34 | 34 | 0.94 | 34 | 0.94 |
+| mid-range, 3 to 6 m | 19 | 6 | 6 | 0.78 | 6 | 0.39 |
+| dunk (all with the ball still in the hand) | 102 | 88 | 88 | 0.47 | **0** | - |
+| lay-up | 23 | 12 | 12 | 0.40 | 0 | - |
+| jump shot under 3 m | 21 | 6 | 6 | 0.51 | 0 | - |
+| loose ball, or no shot behind it | 2 | 5 | 5 | 0.50 | 0 | - |
+Every other cue is played exactly as often (board 140, net 122, the dunk's own slam 117).
+**Choices the Spec left open, for the Mediator:** a jump shot from under 3 m is silent (CJ: "only" long ones, softer for mid-range); a long shot that touches the rim and drops in still clanks, as today; a free throw (about 4.2 m) counts as mid-range; the small camera shake on a very hard rim hit is as before.
+**Not checked:** by ear (counted, not listened to). "Once a shot" is in the code, but no real shot in these three games touched the rim twice, so the games did not test it. Online, the friend hears the host's cues, as before; `check:online` was not run.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -530,7 +546,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M69: Bug-log replay works again (it crashes in the help defender's drawing)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, after M76
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, after M76
 Why: CLAUDE.md: "Glitches: ask for a bug log, don't guess"; the replay is how a log is read in motion. Mediator, 18 Dec 03:20 (M65): `node
 tools/buglog.js mediator/buglogs/2026-12-18-0230-gather-skate.json.gz --replay` crashes in Chromium on main and on the log's commit 443c0fd:
 `drawHelp` (src/help.js 291) "Cannot set properties of undefined (setting 'visible')", from renderState (src/loop.js 94), before any frame.
