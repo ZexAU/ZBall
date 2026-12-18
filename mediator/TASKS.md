@@ -414,7 +414,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M109: A swinging foot stays off the floor until it lands, and lands where it came down
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now (drawing only: it cannot change tonight's run)
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now (drawing only: it cannot change tonight's run)
 Roadmap: none, because it is how bodies are drawn, on no line of the Roadmap; CJ's yes: "do this one first", 19 Dec 00:39
 Born from: CJ's words
 Why: CJ, 19 Dec 00:39, with a bug log of Watch 5v5 (`mediator/buglogs/2026-12-19-0038-5v5-skate.json.gz`, main 61bdeb2): "some skating at the very end of this log. do this one first". 16 Dec: "movements flow from actual body parts, not faking them to match the movement".
@@ -434,7 +434,28 @@ Pass lines:
 4. A contact sheet, side view, 12 frames, off above on, of one man slowing from a run and one guarding the ball, looked at, sent to CJ with the Results: the feet step, no high-kneed prance, no hovering.
 Reading rule: exact: the same seed plays the same game. Stop condition: if the foot can only clear the floor by lifting the knee visibly higher than in a straight run, stop and show it.
 Expected in CJ's game: men slowing down, turning and guarding take steps instead of gliding. A little skating is left around the layup gather (M68).
-Results (Agent): -
+Results (Agent): built, commit fde69d6. Time: 00:46 to about 01:12 (size 30).
+**Files:** src/anim.js (all of it: `animPGFeet`, `pgPeel`, the two reach limits, the easing at a cut), tools/swing-sheet.js (new: the film), docs/research/foot-skate.md section 10, docs/research/foot-skate/m109-feet-off-on.png, docs/STATE.md.
+**Pass line 1, met:** `node tools/regression.js` same as baseline, browser and headless, on and off; `npm run check` exit 0, `check:pose`, `check:gather` and the elbow check in it.
+**Pass line 2, met** (`node mediator/checks/skate-count.js SEED 60`, off with `ZBALL_GAIT=planted ZBALL_AP='{"swingClear":0}'`; the ball ends at the same place off and on: -5.6098, 5.3530, -5.1745):
+| Seed | Slides off / on | Slides on, turning on the ball left out | Swinging foot, m off / on | Landing, m off / on | Planted foot moved, m off / on | Turning on its ball, m off / on |
+|---|---|---|---|---|---|---|
+| 3 | 313 / 33 | 2 (off 287) | 78.4 / 0.0 | 28.8 / 0.1 | 7.0 / 0.7 | 8.4 / 7.3 |
+| 4 | 372 / 49 | 4 (off 329) | 100.1 / 0.0 | 34.8 / 0.1 | 6.8 / 0.7 | 11.1 / 10.6 |
+| 5 | 330 / 39 | 0 (off 298) | 87.0 / 0.0 | 35.2 / 0.1 | 7.8 / 0.1 | 9.0 / 9.5 |
+(The "turning left out" count is the tool's own list with that one cause taken off each slide; a one-line change I ran on a copy, not committed.)
+**Pass line 3, met** (`node tools/footskate.js`, 370 stances that moved over 3 cm to 141, path 9,037 to 3,075 cm; no row's worst foot is worse):
+| Scripted or watched | Feet moved over 3 cm, off / on | Worst, cm off / on |
+|---|---|---|
+| sprint and jog, full reversal | 10 / 0 | 10 / 2 |
+| guarded handler sliding, and reversing | 54 / 5 | 140 / 13 |
+| watched 1v1, 2v2 play | 283 / 132 | 469 / 28 |
+Medians in the tool's own printout go up in some rows: short touches of 0.4 cm that were the swinging foot brushing the floor are no longer counted as steps.
+**Pass line 4:** `docs/research/foot-skate/m109-feet-off-on.png`, looked at and sent to CJ: home1 from 7.0 to 0.1 m/s, and guarding the ball. Off leaves lines of dots, on single ones; no prance, no hovering seen.
+**Stop condition, not reached** (seed 3, share of height): the foot's highest is 0.386 off and 0.384 on in a straight run, 0.383 and 0.384 elsewhere; the knee's 99th percentile 0.373 and 0.371 in a straight run, and under 3 m/s 0.363 off, **0.374 on**: slow men step a little higher than before, as high as in a run. Frames with a knee over 0.42: 26 off, 23 on.
+**What caused it, beyond the hips** (c): a landing spot the leg could not reach; the foot pulled along the floor at toe-off; the easing at a cut sliding a foot that had landed; and a swing that missed its end on the step clock and went on for seconds. All in the same lines, so all fixed.
+**One thing the Spec asked to leave and I moved:** where a foot lands. A spot out of the leg's reach is now brought in to what it reaches, and a foot landing in the middle of a cut's easing stays where it was drawn. Step times are the same, but for a foot lifted with under 0.1 s of its step left, which takes 0.1 s (it crossed up to 0.9 m in one frame). How far spots moved on average: not measured.
+**Left:** the foot turning on its ball (23 to 25 cm of heel, the toe stays): not a slide. The layup gather (M68). **Not checked:** CJ's own log (it is a recording of the old drawing); online; the classic gait is untouched.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

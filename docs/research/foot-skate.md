@@ -297,3 +297,14 @@ cleanly after the finish lands.
   positions from 265.7 s on, so the pickup never happens in the replay.
 - The take-off and the drive to the rim after 273.80 s: not in the file.
 - `--sheet` contact sheet: not run (needs Chromium); the SVG above stands in for it.
+
+## 10. M109 (19 Dec 2026): ordinary play on the planted gait, fixed (`swingClear`, `src/anim.js`)
+
+In 60 s of 5v5 a foot skated 15 cm or more 313 to 372 times. Nearly all of it was a foot in its **swing**, not a planted one. What was wrong, and what `swingClear` (on) does, all in the planted gait:
+- The running leg hung from the hips as they were, so low hips (slowing, turning, guarding) pushed the swinging foot onto the floor. It now hangs from where a run carries the hips, and the toes keep 2.2% of height clear until the foot's own way down.
+- The foot was still travelling as it touched. It now has reached its spot by then and comes straight down on it.
+- The spot could be out of the leg's reach, so the foot was drawn short and dragged out to it. The spot is brought in to what the leg reaches from where the hips will be.
+- At toe-off with the leg at full stretch the foot was pulled along the floor. It now peels up first (`pgPeel`).
+- The easing at a cut or crossover pulled a foot in the air down to the floor, and went on sliding a foot that had landed. Neither now.
+- A swing could miss its end on the step clock and go on for seconds (probably the 4.7 m drag in the watched 2v2 game). It now ends as its phase comes round.
+Left: the foot turning on its ball as the hips turn (the heel swings, the toe stays), and the layup gather's own steps (M68). Count: `node mediator/checks/skate-count.js 3 60`; film: `node tools/swing-sheet.js DIR`; sheet: `foot-skate/m109-feet-off-on.png`.
