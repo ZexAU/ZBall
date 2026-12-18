@@ -68,7 +68,7 @@ Write: `docs/research/overnight/W3.md`
 **Stay blind**, as W1: only the branch `watch-1`. Look at every sheet in `film/` in order (its README says how to read them): 2 minutes of one 5v5 game seen from the sideline, 4 pictures a second. List at most 10 things that do not look like real basketball or like real bodies, worst first: what you saw; the sheet and the picture numbers; how often; how sure; what would make you wrong. Bodies as well as play: posture, arms, feet, balance, what people do when they have nothing to do. No causes, no fixes.
 
 ### S3: Where do we still script them? Defence
-Status: Open
+Status: In progress (02:58, 19 Dec, Adelaide)
 Needs: nothing
 Write: `docs/research/overnight/S3-defence.md`
 As S1, for everybody on defence: `src/offdef.js`, `defender.js`, `pdefense.js`, `help.js`, `reach.js`, `contact.js`, the block model in `shotmodel.js`. Beside it: M105 in `mediator/TASKS.md` will free the defenders off the ball. What in the code besides the list it replaces would still keep them from leaving their man, gambling, trapping, or jumping at a shot?
