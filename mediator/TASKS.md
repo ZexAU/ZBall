@@ -429,6 +429,8 @@ the switches on and `tools/baseline.txt` is not re-recorded: CJ stopped new runs
 - Not done or not checked: looking at it on screen; the fail-safe alone on a real freeze; online; a fourth body's shoves are not called as push fouls (fouls are off).
 - Time: about 1 h 45 min against 40. It went on finding games that still freeze, two half-hour hunts, the fail-safe's false alarms, and a leftover background search of mine that slowed the first hunt.
 - To finish (about 6 minutes): `npm run check:update`, then `npm run check`.
+- **Finished 18 Dec 15:45 (CJ's go-ahead 15:40):** on main 073b791, `npm run check:update` (baseline written, 3,127 lines: every body now pushes, so the games in it play out differently), then `npm run check`: exit 0, regression
+  "same as baseline" in the browser and headless. Main's own check passes again. Line 1 now lacks only `npm run sim:test` with the switches on (3 failures on main before M92, see M87).
 Verdict (Mediator, 18 Dec 2026, 15:50): **held open for one step, the second chat's: re-record the baseline (`npm run check:update`) and run `npm run check`.** Until then main fails its own check for both chats. The build
 itself is accepted:
 1. Both off, headless, "same as baseline" (re-run). Browser and the full check: with the step above. 2. My named games were a bad test (they finish without the change too, as the Agent found). In their place,
@@ -439,7 +441,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M89: The bots get the ball in after a basket: the inbounder throws only a pass that is open
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, after M92 and once M90 is in (count 5v5 again from the main of that moment: the receiver can then be any of four)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, after M92 and once M90 is in (count 5v5 again from the main of that moment: the receiver can then be any of four)
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
 Not done): the bots lose 42% (2v2) and 48% (5v5) of their throw-ins after a make. The bot waits 0.8 to 2 s, then passes to its one team-mate with no look
 at the defence (src/bot.js `throwIn()`), mostly into a defender standing in front of him; the team-mate often stands still.
