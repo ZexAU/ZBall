@@ -269,7 +269,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | Asked | CJ's words | State |
 |---|---|---|
 | 19 Dec 00:37 | Watching 5v5: "mouse controls dont work, and work in the watch 5v5. you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used (we only really need pause and the associated controls for now). im thinking if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out. not sure if it's possible but a rewind would be amazing, assuming it wont jumble the logs. discuss first before you write the task for what is and isnt possible, and any other suggestions i may have missed" | Discussed 00:42, waiting for his answer. Found: the wheel changes `isoZoom`, 5v5 is drawn with `fiveZoom` (mouse.js 123, camera.js 33); the ball's mouse tools stay live while watching (mouse.js 34 on); **bots turn their stick by `camYaw` (bot.js 103), so a director's camera needs an angle of its own or turning it changes the game**; a `CAM` log line takes a whole-state checkpoint (buglog.js 60), so camera moves stay out of the log; the animation viewer already has an orbit, zoom, pad and slow motion to reuse. Proposed split: (1) director's camera, (2) look back (a tape of what was drawn; nothing simulated, the log untouched), (3) what the watched man is thinking |
-| 19 Dec 00:34 | From M69's Results (the Agent): a bug log from CJ's browser drifts in replay after 18 to 48 s; restart the replay at each 10 s checkpoint in the file | Not yet a task; M69's one follow-up (rule 16), written when a log of his needs it |
+| 19 Dec 00:34 | From M69's Results (the Agent): a bug log from CJ's browser drifts in replay after 18 to 48 s; restart the replay at each 10 s checkpoint in the file. **And, found by the Mediator 00:50 on CJ's own 5v5 log: it does not replay at all** ("computeColliderMovement" of undefined): `bugRestore` meets nine of the ten men through other men first and makes them anew, without their mover; matched to the live men by `id` it runs, but leaves the file 0.04 s after a mid-game checkpoint. The log also records four men of ten | Not yet a task; M69's one follow-up (rule 16). Wanted soon: CJ watches 5v5 and sends 5v5 logs. Written when M107 and tonight's run are out of the way |
 | 18 Dec 23:03 (inbox) | "Every task needs an intent line: the question it answers in my words, and a result its Spec could never produce. If that result is what I actually want, stop and ask me. The overnight training plan would have failed this." | Done 18 Dec: Mediator rule 15 |
 | 18 Dec 23:03 (inbox) | "Follow-ups are limited: a task born from another task’s Results can have one child without me. A grandchild needs my yes." | Done 18 Dec: Mediator rule 16 |
 | 18 Dec 23:03 (inbox) | "Rule 13 is out of date: since M57 there is one build, main, with new switches on. Rewrite it." | Done 18 Dec: Mediator rule 13 |
@@ -332,7 +332,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 | Chat | On | State |
 |---|---|---|
 | Main | **M107**, in progress since 00:00 | Size 25 minutes to the push. M99 reviewed 00:34: Not done on line 3 only, read again from M107's games; it stays on tonight |
-| Second | none | M76 and M69 Done (00:34). Next for it: CJ's answer on M105, or M68 and M66 after tonight's run |
+| Second | **M109** now (feet skating; drawing only) | M76 and M69 Done (00:34). After it: the director's camera once CJ says yes |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
 Then, main chat: M102 (after M107's review), 5v5 step 5 (screens, unwritten). Second chat: M68, M66 (not before tonight's run: both change how bots finish). M105 is held for CJ's answer. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
 
@@ -407,6 +407,32 @@ Verdict (Mediator, 19 Dec 2026, 00:34): **Not done, on line 3 only: the same pas
 - Line 2: met. Low IQ still gets caught out: IQ 25 for one side, seeds 21 and 22: 15 passes thrown into a shut lane, 11 lost.
 - CJ's example play (drive, pass, shot within 1.5 s of the catch): 42 and 42. Shots within 1.5 s of any catch: 156 and 165.
 - Time: 58 minutes against 15; the ten-game runs were not in the size.
+Outside review (after two misses): -
+CJ's game: -
+
+## M109: A swinging foot stays off the floor until it lands, and lands where it came down
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now (drawing only: it cannot change tonight's run)
+Roadmap: none, because it is how bodies are drawn, on no line of the Roadmap; CJ's yes: "do this one first", 19 Dec 00:39
+Born from: CJ's words
+Why: CJ, 19 Dec 00:39, with a bug log of Watch 5v5 (`mediator/buglogs/2026-12-19-0038-5v5-skate.json.gz`, main 61bdeb2): "some skating at the very end of this log. do this one first". 16 Dec: "movements flow from actual body parts, not faking them to match the movement".
+Question it answers: why do their feet skate in ordinary play, and does it stop when a foot in the air is kept in the air?
+Could never produce: better-looking steps. The stride, its timing and where a foot is sent stay as they are; the layup gather's own steps stay M68's.
+Passes if (CJ's words; put to him 00:50): a foot that is on the floor stays where it is, in ordinary running, slowing and turning.
+Measured by the Mediator (19 Dec): in CJ's log, the four men it records slide a foot 15 cm or more 334 times in 130 s, in every role, about half of them while slowing down; in its last two seconds home1 93 cm (190.1 s, 4.2 to 0.8 to 5.8 m/s) and away1 70 cm (191.4 s, guarding the ball). In the real page (`node mediator/checks/skate-count.js 3 60`, 60 s of 5v5 on main 7ad7b78):
+313 slides, 31 a player a minute. By what the foot was doing: in the last quarter of its **swing** 72 m, the frame it **lands** 29 m, turning on its ball 8 m (the toe stays: not a slide), a planted foot moved 7 m, just after lifting 6 m. The cause: a running swing hangs the foot from the hips as they are (`ky`, src/anim.js `animPGFeet`: `hipY - ...`), so whenever the hips are low (slowing, turning, guarding)
+the foot is on the floor long before it lands and is dragged along at the body's speed; the same as M65 found in the gather. Proof: hung from the standing hips instead (`... 3 60 stand`, one line), the same game, ball for ball, has 139 slides; swing 72 to 15 m, landing 29 to 11 m.
+Spec: behind the switch, in the planted gait: (a) a foot in its swing clears the floor until it lands, whatever the hips do, and comes down at the end of the swing, not before; (b) it lands where it came down: no jump to its spot on the landing frame; (c) then count what is left by cause with the same tool, and say what each is; fix (the planted foot that is moved, the foot dragged just after lifting) only if it is the same few lines, else propose it.
+Must not change: the game (only what is drawn); the stride's timing and length; the knee never bends backward and the swinging foot goes no higher than it does in a straight run today; the classic gait.
+Switch: `swingClear` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline" on and off (nothing to re-record: it draws, it does not play); `npm run check` passes (`shot-live.js`'s elbow excepted, the known random failure), `check:pose` and `check:gather` in it.
+2. `node mediator/checks/skate-count.js SEED 60`, seeds 3, 4 and 5, switch off and on, the ball ending at the same place: metres on a swinging foot (late, middle, early) at most a tenth of off; landing at most a quarter; slides at most 60 a minute of 5v5 (313 off), turns on the ball of the foot counted apart.
+3. `npm run check:footskate` off and on: nothing worse.
+4. A contact sheet, side view, 12 frames, off above on, of one man slowing from a run and one guarding the ball, looked at, sent to CJ with the Results: the feet step, no high-kneed prance, no hovering.
+Reading rule: exact: the same seed plays the same game. Stop condition: if the foot can only clear the floor by lifting the knee visibly higher than in a straight run, stop and show it.
+Expected in CJ's game: men slowing down, turning and guarding take steps instead of gliding. A little skating is left around the layup gather (M68).
+Results (Agent): -
+Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 

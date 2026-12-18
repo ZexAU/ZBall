@@ -12,5 +12,6 @@ Small headless counts the Mediator wrote to check a claim without the builder's 
 | `shot-mix.js` | 5v5: shots by kind, points and turnovers a possession | `... shot-mix.js 1 2 3 4` (seeds) | dd76893: dunks 47%, turnovers 179 in 502 possessions |
 | `turnovers.js` | 5v5: how possessions end, and what came before each steal | `... turnovers.js 0` or `2` (seeds 1-2 or 3-4) | dd76893: pokes 63, passes 43, throw-ins 25 of 131 steals |
 | `pass-fate.js` | 5v5: passes lost, kept at the release, shots soon after a catch, drive-and-kicks (M99) | `... pass-fate.js 11 12` (seeds), `off` first: without M99 | 2266eda, seeds 11-18: lost 6.8% off, 2.4% on |
+| `skate-count.js` | 5v5 in the real page (needs Chromium): feet on the floor that slide, by what the foot was doing (M109) | `... skate-count.js 3 60` (seed, seconds), `stand` last: the cause taken out | 7ad7b78, seed 3: 313 slides; `stand` 139 |
 
 `../checker-record.js` records games for the blind checker (a branch `checker-N`, no docs and no code on it).

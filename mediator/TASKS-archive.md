@@ -8481,6 +8481,7 @@ the likely cause, **not proven** (there is no Firefox here). Proposed follow-up:
 **Not done:** `npm run check:buglog` (the long three-part test with an online guest) was not run. The log still records only the first four seats' columns.
 In CJ's game: nothing changes.
 Verdict (Mediator, 19 Dec 2026, 00:34): **Done.** Line 1: the new check passes, and fails (exit 1) with the old replay code put back; nothing in `src/` changed. Line 2: CJ's 02:30 log replayed by the Mediator on its own commit (443c0fd): 128.9 s, largest difference 0.050 cm, 281 of 281 events, REPLAY MATCHES.
+- **Correction (Mediator, 19 Dec 00:50): too generous about 5v5.** CJ's first 5v5 log taken in mid-game (00:38) crashes in replay; only a 5v5 log that starts at the beginning was tried, by the Agent and by me. The task stays Done on its own line (the 02:30 log, 2v2); the 5v5 gap is on the list for its follow-up.
 - To know: a log replays only on the commit it was recorded with, and CJ's two later logs drift after 18 and 48 s (Firefox against Chromium is the likely cause, not proven). The proposed follow-up (restart at each 10 s checkpoint) goes on the list; it is written when a log of his needs it.
 - Time: 15 minutes against 20.
 Outside review (after two misses): -
