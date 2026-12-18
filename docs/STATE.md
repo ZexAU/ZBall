@@ -5,7 +5,7 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, 22:40, Agent main chat, after M101)
+## Now (18 Dec 2026, 22:25, Agent main chat, after M101)
 
 **Waiting on:** the Mediator, to review M101 and to decide on the stale speed (first proposal below). Next for the main chat: M99 (the passer looks once more as he lets go), then M102; neither started.
 - M101 (`throwerIn`, on; 2v2 and 5v5, full court): the man who threw the ball in runs straight back on, and 2v2's man off the ball comes to where he can be passed to. Over 20 seeded 2v2 games, shots from beyond 12 m 174 to 11. Trust: the counts are exact; not watched on screen.

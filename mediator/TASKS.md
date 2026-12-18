@@ -459,7 +459,7 @@ Results (Agent): **(18 Dec, main chat) The thrower is back in straight away and 
   With M98 and this in, the same situation ends in a kept pass 95 times in 115.
 - Not done: watched on screen; online; IQ below 100; 5v5 over more than five games.
 - Proposed follow-ups, for the Mediator: (a) the stale speed above, before tonight's run if it can be; it may also be part of M102, so worth doing first. (b) The bug log to record all ten seats.
-- Time: 21:46 to about 22:40 (size 25): the longer runs for line 3 and tracing the stale speed.
+- Time: 21:46 to 22:25 (size 25): the longer runs for line 3 and tracing the stale speed.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
