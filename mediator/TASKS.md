@@ -9,7 +9,7 @@ branch: two chats writing it on different branches would conflict). Finished tas
 
 | Section | Written by |
 |---|---|
-| Title, Why, Spec, Switch, Pass lines, Reading rule, Expected in CJ's game | Mediator |
+| Title, Roadmap, Born from, Why, Question it answers, Could never produce, Spec, Switch, Pass lines, Reading rule, Expected in CJ's game | Mediator |
 | Status: Open, Done, Not done | Mediator |
 | Status: In progress, Ready for review | Agent |
 | Results | Agent (corrections stay visible beside the wrong text) |
@@ -58,12 +58,25 @@ frozen. In older text, "Animation" and "/test/" mean main; a new switch is on by
    1.5 to 3 hours took 5 to 23 minutes (M31 5, M32 19, M33 23, M34 18). CJ, 17 Dec 12:46: "your estimates have been way off, 2 hours is
    usually like 20 minutes. well use this one as a test". From M35 on, sizes are in minutes, and the verdict records the actual time
    beside the size, so the next sizes come from the record.
-13. **Test builds default on.** A new switch is on by default in the sandbox and on /test/ from its first push, finished or not, so CJ
-   can test it; only `main` keeps it off. A task that stops does not switch its work off there. (CJ, 16 Dec: "why is it default off? i
-   mentioned it should default on for testing purposes".)
+13. **New switches are on by default.** There is one build, `main` (M57). A new switch is on there from its first push, finished or not, so CJ
+   can play it on the main link; a task that stops does not switch its work off. With the switch off, the regression run equals the
+   baseline (rule 5). (CJ, 18 Dec 23:03: "Rule 13 is out of date: since M57 there is one build, main, with new switches on. Rewrite it." 16 Dec: "why is it default off? i mentioned it should default on for testing purposes".)
 14. **The archive only grows.** A Done task is added to the end of `mediator/TASKS-archive.md`; count the `## M` headings before and
    after the write (after = before + the tasks moved). From 12:10 to 17:50 on 17 Dec each archive commit replaced the file (four verdicts
    lost); the Mediator restored it at 18:40 and again at 21:10 after its own script opened the file for writing before reading it.
+
+Rules 15 to 17 are CJ's inbox ideas of 18 Dec 23:03. They hold for every task written after 18 Dec 23:36; a task already open then is not
+held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don't re-gate tonight's queued tasks (M106, M107) under them.").
+
+15. **Intent lines.** Every task, and every overnight run, carries two lines: **Question it answers**, in CJ's words, and **Could never
+   produce**: a result its Spec, as written, could never give. If that result is what he actually wants, the Mediator stops and asks him
+   before handing it over. [CJ: "Every task needs an intent line: the question it answers in my words, and a result its Spec could never produce. If that result is what I actually want, stop and ask me. The overnight training plan would have failed this."]
+16. **One follow-up without CJ.** Every task says what it was **Born from**: CJ's words, or the Results of M<n>. A task that came from CJ's words
+   may have one follow-up born from its Results without him; a second one, or a follow-up of the follow-up, is not handed over before his yes,
+   quoted with its date in that line. A fix after Not done counts as a follow-up. What waits for his yes goes on the list below (rule 9).
+   [CJ: "Follow-ups are limited: a task born from another task’s Results can have one child without me. A grandchild needs my yes."]
+17. **Roadmap line.** Every task names the line of CJ's Roadmap it serves (the Roadmap tab of his "ZBall briefing" doc; only he edits it). If it
+   serves none, it says "none" and why, and is not handed over before his yes, quoted with its date. [CJ: "Every task names the roadmap line it serves. If none, say so and ask me before building."]
 
 ## The Agent's rules
 
@@ -102,10 +115,14 @@ unless its task says so; it writes its task's Results and the files its task nam
 
 ```
 ## M<n>: <title>
-Status: Open        Issue: #<n>        Opened: <date>        Branch: Animation | main        Size: <time budget>
+Status: Open        Issue: #<n>        Opened: <date>        Branch: main        Size: <minutes>        For: <which chat>
+Roadmap: line <n>, <its name> | none, because <...>; CJ's yes: "<his words>", <date>
+Born from: CJ's words | the Results of M<n> (its one follow-up) | the Results of M<n>; CJ's yes: "<his words>", <date>
 Why: CJ, <date>: "<his words>"
+Question it answers: <in CJ's words>
+Could never produce: <a result this Spec could never give; if CJ wants that result, stop and ask him>
 Spec: <what to build or measure; what must not change>
-Switch: <setting, default off on main; /test/ on or off>; regression with it off equals the baseline.
+Switch: <setting>, on by default; regression with it off equals the baseline.
 Pass lines:
 1. ...
 Reading rule: noise margin <measured how>; stop condition <...>.
@@ -251,6 +268,10 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 | Asked | CJ's words | State |
 |---|---|---|
+| 18 Dec 23:03 (inbox) | "Every task needs an intent line: the question it answers in my words, and a result its Spec could never produce. If that result is what I actually want, stop and ask me. The overnight training plan would have failed this." | Done 18 Dec: Mediator rule 15 |
+| 18 Dec 23:03 (inbox) | "Follow-ups are limited: a task born from another task’s Results can have one child without me. A grandchild needs my yes." | Done 18 Dec: Mediator rule 16 |
+| 18 Dec 23:03 (inbox) | "Rule 13 is out of date: since M57 there is one build, main, with new switches on. Rewrite it." | Done 18 Dec: Mediator rule 13 |
+| 18 Dec 23:03 (inbox) | "Every task names the roadmap line it serves. If none, say so and ask me before building." | Done 18 Dec: Mediator rule 17 |
 | 16 Dec | Realistic movement: "the actual game needs to follow realism, with hard stops and as a result, slightly delayed input feel, like 2K". Step 1 rejected: "correct concept, wildly misses the feel mark" | First job (CJ, 16 Dec). Mediator is asking CJ his specific concerns while he plays; tasks follow from them. Target: the sandbox |
 | 16 Dec, 18:57 | Reversing (playing /test/, Realistic movement): "the character slows down until zero, then spins, then runs the other way like normal. it's missing the launch from the sandbox entirely" | Movement concern 1 of 4; "Plan: movement" above |
 | 16 Dec, 18:57 | Starting: speed "about right, minor interpretation based on stats i'd say. he does push off but only in the literal definition. his entire body remains stiff, one leg pushes, then the run starts, so that part needs major work" | Movement concern 2 of 4 |
@@ -301,14 +322,14 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
-**First, the inbox (CJ's Go-live plan, step 7, is yours; this chat left it for you on purpose).** CJ's "ZBall briefing" doc (link in the project's instructions) has three tabs: Briefing (with "Ideas for the Mediator"), Go-live plan, Roadmap (only CJ edits it). Four ideas wait under New, all about how we work: an intent line on every task, one follow-up without his yes, rule 13 out
-of date, the roadmap line on every task. Write them into the rules above with his words quoted, then move each to Taken; edit nothing else in the doc. Read the whole Go-live plan: its "Before any builder runs on a schedule" table gives you an "Area:" line and a "needs" line for every task, the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one
-status line (187c883 flipped seven on 18 Dec). **Not before tonight's run has started** (plan step 0: nothing about the process changes during it).
+**The inbox: done (18 Dec 23:40, the chat after the one that wrote the rest of this).** CJ's four ideas are rules 13 (rewritten), 15, 16 and 17, and the task template; he had it done before tonight's run and limited it to tasks written from now on. Rule 16 takes the stricter reading of "one child" (the one in the Checker's instructions, Go-live plan part D); CJ was told.
+Go-live step 8 is next: one game idea of his makes the whole trip. **Not written yet, needed only before a builder runs on a schedule** (Go-live plan, "Before any builder runs on a schedule"): an "Area:" line and a "needs" line on every task, the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one status line (187c883 flipped seven on 18 Dec).
+Waiting on CJ: the Mediator project's own instructions still say a switch is "off by default on main; /test/ may turn it on" (he was given the replacement; until he pastes it, rule 13 holds).
 
 **Where each chat is (23:35):**
 | Chat | On | State |
 |---|---|---|
-| Main | M99 | In progress since 22:30, nothing pushed (size 15 min); CJ says it is stuck. CJ was asked to have it push what it has on M99, or say in one line where it is stuck. It no longer does M107 |
+| Main | M99 | Ready for review (e59811f, 23:35): passes lost 9.1 to 3.1%; its line 3 missed by one (4 against 3), by its Results because of M107. Not reviewed yet. It no longer does M107 |
 | Second | **M107** next | M104 is Done (23:35). M107 was moved to it from the main chat because it is free and M107 must be in before the run |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
 Then, main chat: M99, M102, 5v5 step 5 (screens, unwritten). Second chat: M107, M105 (with CJ's yes), M76, M69, M68, M66. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
