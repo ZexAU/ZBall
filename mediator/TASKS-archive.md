@@ -8336,3 +8336,69 @@ Verdict (Mediator, 18 Dec 2026, 23:15): **Done.** On main 91d7d0a the Mediator p
 fails with one row taken out. `src/` untouched (the diff). Identical logs with tracking on and off are Duet's. (a) docs/launcher.md and headless-sim.md to name `--track` and the explore list: with the next tools task. Time: 42 min (size 40).
 Outside review (after two misses): -
 CJ's game: -
+
+## M104: The ball handler sees all five defenders when he judges the lane
+Status: Done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, right after M103 (before tonight's run)
+Why: CJ, 18 Dec 21:54, watching 5v5: "ive noticed the bots view the driving lane as open even if there's a bot between them and the rim. so it seems they see very close range? they should weigh up how clse they can get to get better scoring odds, but that's for them to figure out. we need to make sure the vision isn't betraying them".
+Measured (Mediator, main dd76893, 5v5 seed 1, every 0.1 s a man dribbles 2 to 14 m from the rim): a defender's body stood on his line to the rim in 966 of 1,353; he read the lane as open (over 0.6) in 605 of those 966 (63%), and was driving in 538. Not range: **he only ever looks at two of the five**, his own guard and the helper (`view()`, src/bot.js 364 to 383, from
+2v2); in 394 of the 605 a man he never looks at was in the way. In another 124 he looked at him but a man over 2.5 m off counts as a quarter open by a fixed number.
+Passes if (CJ's own words): "the vision isn't betraying them": what is on the floor is what he reads, as late and as well as his IQ allows, and what he does about it is his to weigh.
+Spec: inside `fiveFree`: `view()` reads every defender (each as late as today's guard is read), and everything built on it: the lane, the nearest body ahead, the steering round a man in the way (`steerRound`), the pull-up spots and the shot's and the finish's contest and block reads, wherever they know only the guard or the helper (list each, file and line). The lane is how near the rim
+he can get before somebody is there: for each defender, can he be on the line by the time the handler is (his speed, where he stands), in place of the fixed 2.5 m. A drive's worth then is his best shot from as near as he can get, not always a finish at the rim. IQ (`driveRead`) misreads that, as now.
+Must not change: 1v1 and 2v2, log for log; a person; what a defender does.
+Switch: `laneAll` (on by default), inside `fiveFree`; off, 5v5 plays as now.
+Pass lines:
+1. Off and the defaults: `node tools/regression.js` "same as baseline"; 2v2 seeds 1 to 3 log for log; `npm run check` passes.
+2. The Mediator's count above, off and on, seeds 1 to 5: a body in the lane read as open: at most 1 in 20, each left explained (he is late by his reaction; IQ).
+3. Off and on: drives, how near the rim they end, shots by kind (dunks are 47% of attempts now, seeds 1 to 4; NBA 6%), shots' average chance, turnovers a possession (36% now), points a possession. Measures: say what moved, tune nothing to them.
+Reading rule: exact, seeded. Stop condition: 40 minutes.
+Expected in CJ's game: in Watch 5v5 a man with bodies in front of him pulls up, passes or goes round; he drives when it is really open.
+Results (Agent): built, commit ec81d0a. The first chat on this task broke before pushing anything; a replacement chat built it from 22:30 to 23:15, about 45 min against 25 and **past the 40 minute stop condition**: the game runs (about 1 min each here) and the out-of-bounds trace below. The code was finished at 22:50.
+**Files:** src/bot.js, src/tuning.js and src/panel.js (`laneAll`), tools/lane-read.js (new: the count), docs/ai-architecture.md, docs/STATE.md.
+**What now reads all five, on only in 5v5 with `fiveFree` and `laneAll`** (src/bot.js; before: the guard, or the guard and the helper):
+| Read | Line | Now |
+|---|---|---|
+| `view()` | 381, 406 `viewAll` | every defender, each as late as the guard was; the nearest of them is "the defender" for protecting the ball, the pass's "guarded tight" and the attack's "in his face" |
+| the lane | 420 `laneNear` | how near the rim he gets before one of the five can be on the line (own top speed, where he stands, how he moves), for the fixed 2.5 m; IQ `driveRead` misreads it as before |
+| a drive's worth | 432 `driveShot`, 540 | his best shot from as near as he can get, with the contest they could make by then (`contestThere` 443), for "a finish at the rim, contest 0.25 or 0.7" |
+| nearest body ahead | 541, 762 | the tight cost, the crossover and the way past his shoulder: whoever is in front |
+| contest, block, "smothered" | 462, 480, 529 | the worst of the five, each with his own build; only the guard is expected to jump, as in the game |
+| `steerRound` | 781 | all five; a way round that lies off the floor is not taken (790) |
+| pull-up spots | 802 `pickSpot` | the best of three looks by his shot there, the five where they could be |
+| foul room, holding a dead ball | 220, 737 | the nearest of the five (fouls are off) |
+No weight was changed. Sprinting on a drive: also with more than 3 m clear ahead (766), or he would jog up an empty floor with the rim guarded.
+**Pass line 1, met:** `node tools/regression.js` same as baseline in browser and headless, on the defaults; headless also with `--set laneAll=0`. 2v2 seeds 1 to 3 on the defaults, and 5v5 seeds 1 to 3 off: the logs are identical to d8c0642 except the one settings line that now names `laneAll`. `npm run check` exit 0.
+**Pass line 2, met** (`node tools/lane-read.js --seeds 1-5`; off = d8c0642). Counted each time he weighs his choice while dribbling, 2 to 14 m out; a body counts with its centre within 0.6 m (two body radii) of the line. My count is stricter or differently sampled than the Mediator's, whose width is not written down (seed 1: 592 of 1,134 here, 966 of 1,353 there), so compare off with on, not with his numbers.
+| | Off | On |
+|---|---|---|
+| body in the lane | 2,944 of 5,421 | 2,927 of 5,550 |
+| read as open | 1,489 (50.6%; 42 to 55 by seed) | **33 (1.1%; 0.2 to 2.0 by seed)** |
+| of those, driving | 1,375 | 25 |
+The 33: in 28 no man was on the line as he saw it, a reaction ago (a chaser running past him into the lane). In the other 5 he saw a man level with his shoulder or at the very edge of the line (0.1 to 0.7 m ahead), who by now is 0.6 to 1.35 m ahead. None is range and none is a man he does not look at. All bots here have full IQ, so IQ explains none.
+**Pass line 3, what moved** (same five games; nothing tuned to it):
+| | Off | On |
+|---|---|---|
+| drives; median start; median nearest | 964; 18.8 m; 10.9 m | 306; 8.2 m; 4.7 m |
+| drives that got within 3 m | 26 (3%) | 39 (13%) |
+| while dribbling: drive / attack a spot / pass | 84 / 12 / 3% | 43 / 50 / 5% |
+| shots | 416 | 337 |
+| dunk / layup / jump shot | 45 / 11 / 43% | 30 / 17 / 53% |
+| dunks made; layups made | 58%; 61% | 81%; 54% |
+| jump shots' average chance (a finish records none) | 0.682 | 0.740 |
+| turnovers a possession | 38.3% (35.0 to 40.5 by seed) | **43.1% (37.2 to 48.6)** |
+| points a possession | 0.978 (0.93 to 1.02) | 0.998 (0.92 to 1.08) |
+| passes in play a game (seeds 1 to 4) | 119.5 | 210.5 |
+Points: no difference beyond the spread. Dunks, layups and drives: clear. **Turnovers look worse** (4 of 5 seeds), though the ranges overlap. Steals fell, 171 to 155; stepping out of bounds with the ball rose, 48 to 70. In the two games I traced (before the way-round fix), most were a man who caught a pass on the run and was over the line within a second; there are 1.8 times the passes. That looks like M107's bug, not proven here.
+Also: 0 frozen and 0 placements over 0.5 m in 5v5 seeds 1 to 4, and in seeds 5 to 7 on average builds with `explore` 0.5 (tonight's kind of game). One 10.2 s stall on (seed 2), one 12.8 s off (seed 4).
+**My own mistake, fixed before the push:** the first version walked round men off the floor; stepping out went 48 to 89, after the fix 70.
+**Still wrong or not done:**
+- **The game counts only the guard's contest** (`defContestAt`, src/defender.js), and of the others only the helper jumps, at a finish. The Spec asks him to read all five, so he now respects hands that cost him nothing yet. Proposed follow-up: any defender near the shot contests it (already in the Mediator's owed list for dunks).
+- The lane is the straight line, as the Spec says: he does not weigh a bent path round a man, only steers round him once he drives.
+- Not watched on screen. To re-run after M107 lands: `node tools/lane-read.js --seeds 1-5`.
+In CJ's game (Watch 5v5): fewer long runs at a crowded rim, about twice the passing, more jump shots, and dunks mostly when the way is clear.
+Verdict (Mediator, 18 Dec 2026, 23:35): **Done**, against his words: "the vision isn't betraying them". The Mediator's own count, the one the task was written from, on seed 1 (main 8ffdb37): a body in the lane 967 times, read as open 28 (3%; it was 605 of 966, 63%), a man he never looks at in it 2 (it was 394).
+1. Met: both regressions same as baseline on the defaults, headless also with `laneAll` 0 (re-run). The 2v2 logs and `npm run check` are the Agent's. 2. Met: their tool re-run on seeds 1 and 2 gives their numbers (12 of 591, 2 of 801). 3. Reported: dunks 45 to 30% of shots, passes nearly double, points level.
+**Turnovers did not get better** (45% of possessions on seeds 1 and 2; 38 to 43% on their five). In those two games 39 of 63 steals are passes cut out, where pokes off the dribble used to lead: the mistake has moved from the dribble to the pass. M107 and M99 are the next two causes to take out; count again after each.
+Time: 45 min against 25 and past the 40-minute stop, after a first chat broke: what worked was pushed and the rest said plainly. Follow-up accepted: any defender near the shot contests it (owed list, now worth doing soon: he respects hands that cost him nothing).
+Outside review (after two misses): -
+CJ's game: -

@@ -305,21 +305,21 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 of date, the roadmap line on every task. Write them into the rules above with his words quoted, then move each to Taken; edit nothing else in the doc. Read the whole Go-live plan: its "Before any builder runs on a schedule" table gives you an "Area:" line and a "needs" line for every task, the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one
 status line (187c883 flipped seven on 18 Dec). **Not before tonight's run has started** (plan step 0: nothing about the process changes during it).
 
-**Where each chat is (main 91d7d0a, 23:10):**
+**Where each chat is (23:35):**
 | Chat | On | State |
 |---|---|---|
-| Main | M99 | In progress since 22:30, nothing pushed (size 15 min); CJ says it is stuck. CJ was asked to have it park M99 and do **M107** |
-| Second | M104 | In progress since 22:05, nothing pushed (size 25, stop at 40); CJ says it is stuck. Asked to push what works and write up the rest |
+| Main | M99 | In progress since 22:30, nothing pushed (size 15 min); CJ says it is stuck. CJ was asked to have it push what it has on M99, or say in one line where it is stuck. It no longer does M107 |
+| Second | **M107** next | M104 is Done (23:35). M107 was moved to it from the main chat because it is free and M107 must be in before the run |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
-Then, main chat: M107, M99, M102, 5v5 step 5 (screens, unwritten). Second chat: M104, M105, M76, M69, M68, M66. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
+Then, main chat: M99, M102, 5v5 step 5 (screens, unwritten). Second chat: M107, M105 (with CJ's yes), M76, M69, M68, M66. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
 
 **Tonight's run (night of 18 Dec), CJ starts it, about 01:30 to 02:30:** `tools\stall-hunt.cmd` on his PC; it updates itself to main first. 5v5 only, 8 hours, ten identical 75-overall players, fouls off, games in turn at explore 0, 0.2, 0.5, 0.5, positions and outcomes kept (M106).
-- *Before it starts:* M107 in and reviewed. **Without M107 the positions after every catch are wrong (in about 4 of 10 changes of ball handler the speed jumps by over 4 m/s), so the night would be a rehearsal, not data to learn from:** say so to CJ and let him choose. M104 strongly wanted (the handler sees two of five defenders), M105 wanted. Main must pass its own check
+- *Before it starts:* M107 in and reviewed. **Without M107 the positions after every catch are wrong (in about 4 of 10 changes of ball handler the speed jumps by over 4 m/s), so the night would be a rehearsal, not data to learn from:** say so to CJ and let him choose. M104 is in (the handler sees all five defenders). M105 and M99 wanted. Main must pass its own check
   (`node tools/regression.js`), then one 5-minute hunt with the .cmd's options less `--update`.
 - *The question it answers, in CJ's words:* "a night of exploring is better than a night of our opinions" (22:01): what do the bots run into when they try other things, and what came of it.
 - *What it can never produce:* a bot that has learned anything; a play made of something no bot can do or see (a leak-out without M105, a screen, a second man jumping for a rebound); a fair price of builds (all ten are the same).
-- *Expected, written before any result:* 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal quarter; throw-ins after a make lost 10 to 16% (6 to 10% with M107); points a possession 0.9 to 1.0 normal, lower where they try more; dunks far over the NBA's 6% of attempts (47% on dd76893; less if
-  M104 is in); turnovers about a third of possessions (less with M107); possessions short (median under 8 s); no seat over 30% of its team's attempts on average. Anything far from this is explained before it is used. The dearest finding: a tried choice that pays clearly better than the favourite over thousands of possessions.
+- *Expected, written before any result:* 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal quarter; throw-ins after a make lost 10 to 16% (6 to 10% with M107); points a possession 0.9 to 1.0 normal, lower where they try more; dunks far over the NBA's 6% of attempts (about 30% with M104 in);
+  turnovers 40 to 45% of possessions, most of them passes cut out (less with M107 and M99); possessions short (median under 8 s); no seat over 30% of its team's attempts on average. Anything far from this is explained before it is used. The dearest finding: a tried choice that pays clearly better than the favourite over thousands of possessions.
 - *In the morning:* data on CJ's PC under `stall-runs/<date>/` (device tools; stage the `games-*.jsonl` and `track/`); `node tools/stall-hunt-sum.js stall-runs/<date>` on the run's commit; `node tools/track-check.js <folder> --no-probe`; keep the summary in `mediator/overnight/`. Read it against the lines above, tell CJ in plain words, then M108.
 
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
@@ -333,7 +333,7 @@ kick: count plays like it before and after any change of weights) and the full-c
 **Parked:** M30, M27, M26, M11 (CJ, 18 Dec 12:24: "open them so we can revisit"; M30 needs a rewrite: random builds are what is left of it). None serves roadmap line 1 or 2 today, unless random builds do: ask him.
 **Backlog:** M58 (body limits), the two-handed gather, a held ball inside a man pressed against it, the deep crouch on landing with the ball (the last two 2v2 as well, M91), the ball's last 0.6 m jump into the hands at a catch, a team-mate catching his own side's shot (1 in 100), shots from behind the backboard (M87), hands up for a rebound for all ten, one pass speed (13 m/s, 16 m), the bug log recording four seats of ten,
 `shot-live.js`'s elbow check failing at random, 2v2's one-frame squat of the help defender, the Agent's other proposals in STATE "Now".
-**Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (47% of 5v5 shots are dunks); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
+**Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (he now respects the hands of all five, M104, but only his own guard's count: next in line of these); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
 
 **How this chat worked, for yours:** clone through `add_repo` (owner ZexAU, repo ZBall, access push), `npm ci`, `export CHROMIUM_PATH=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`. Commit as "ZBall Mediator", straight to main, docs only. A review: the diff, both regressions (`--node --set <switch>=0`), the named run again, and one count of your own
 (`mediator/checks/`, with last readings), then CJ's words, then the Pass lines. Two cores: a 5v5 game is about 40 s, and `five-check.js draw` can outlast a 10-minute call. The archive only grows (rule 14). Agent chats commit under several names; git does not say which chat. A run may sit finished while CJ is away: read main before telling him the state. Blind checks: `mediator/checker-record.js`, a branch
@@ -382,69 +382,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M104: The ball handler sees all five defenders when he judges the lane
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, right after M103 (before tonight's run)
-Why: CJ, 18 Dec 21:54, watching 5v5: "ive noticed the bots view the driving lane as open even if there's a bot between them and the rim. so it seems they see very close range? they should weigh up how clse they can get to get better scoring odds, but that's for them to figure out. we need to make sure the vision isn't betraying them".
-Measured (Mediator, main dd76893, 5v5 seed 1, every 0.1 s a man dribbles 2 to 14 m from the rim): a defender's body stood on his line to the rim in 966 of 1,353; he read the lane as open (over 0.6) in 605 of those 966 (63%), and was driving in 538. Not range: **he only ever looks at two of the five**, his own guard and the helper (`view()`, src/bot.js 364 to 383, from
-2v2); in 394 of the 605 a man he never looks at was in the way. In another 124 he looked at him but a man over 2.5 m off counts as a quarter open by a fixed number.
-Passes if (CJ's own words): "the vision isn't betraying them": what is on the floor is what he reads, as late and as well as his IQ allows, and what he does about it is his to weigh.
-Spec: inside `fiveFree`: `view()` reads every defender (each as late as today's guard is read), and everything built on it: the lane, the nearest body ahead, the steering round a man in the way (`steerRound`), the pull-up spots and the shot's and the finish's contest and block reads, wherever they know only the guard or the helper (list each, file and line). The lane is how near the rim
-he can get before somebody is there: for each defender, can he be on the line by the time the handler is (his speed, where he stands), in place of the fixed 2.5 m. A drive's worth then is his best shot from as near as he can get, not always a finish at the rim. IQ (`driveRead`) misreads that, as now.
-Must not change: 1v1 and 2v2, log for log; a person; what a defender does.
-Switch: `laneAll` (on by default), inside `fiveFree`; off, 5v5 plays as now.
-Pass lines:
-1. Off and the defaults: `node tools/regression.js` "same as baseline"; 2v2 seeds 1 to 3 log for log; `npm run check` passes.
-2. The Mediator's count above, off and on, seeds 1 to 5: a body in the lane read as open: at most 1 in 20, each left explained (he is late by his reaction; IQ).
-3. Off and on: drives, how near the rim they end, shots by kind (dunks are 47% of attempts now, seeds 1 to 4; NBA 6%), shots' average chance, turnovers a possession (36% now), points a possession. Measures: say what moved, tune nothing to them.
-Reading rule: exact, seeded. Stop condition: 40 minutes.
-Expected in CJ's game: in Watch 5v5 a man with bodies in front of him pulls up, passes or goes round; he drives when it is really open.
-Results (Agent): built, commit ec81d0a. The first chat on this task broke before pushing anything; a replacement chat built it from 22:30 to 23:15, about 45 min against 25 and **past the 40 minute stop condition**: the game runs (about 1 min each here) and the out-of-bounds trace below. The code was finished at 22:50.
-**Files:** src/bot.js, src/tuning.js and src/panel.js (`laneAll`), tools/lane-read.js (new: the count), docs/ai-architecture.md, docs/STATE.md.
-**What now reads all five, on only in 5v5 with `fiveFree` and `laneAll`** (src/bot.js; before: the guard, or the guard and the helper):
-| Read | Line | Now |
-|---|---|---|
-| `view()` | 381, 406 `viewAll` | every defender, each as late as the guard was; the nearest of them is "the defender" for protecting the ball, the pass's "guarded tight" and the attack's "in his face" |
-| the lane | 420 `laneNear` | how near the rim he gets before one of the five can be on the line (own top speed, where he stands, how he moves), for the fixed 2.5 m; IQ `driveRead` misreads it as before |
-| a drive's worth | 432 `driveShot`, 540 | his best shot from as near as he can get, with the contest they could make by then (`contestThere` 443), for "a finish at the rim, contest 0.25 or 0.7" |
-| nearest body ahead | 541, 762 | the tight cost, the crossover and the way past his shoulder: whoever is in front |
-| contest, block, "smothered" | 462, 480, 529 | the worst of the five, each with his own build; only the guard is expected to jump, as in the game |
-| `steerRound` | 781 | all five; a way round that lies off the floor is not taken (790) |
-| pull-up spots | 802 `pickSpot` | the best of three looks by his shot there, the five where they could be |
-| foul room, holding a dead ball | 220, 737 | the nearest of the five (fouls are off) |
-No weight was changed. Sprinting on a drive: also with more than 3 m clear ahead (766), or he would jog up an empty floor with the rim guarded.
-**Pass line 1, met:** `node tools/regression.js` same as baseline in browser and headless, on the defaults; headless also with `--set laneAll=0`. 2v2 seeds 1 to 3 on the defaults, and 5v5 seeds 1 to 3 off: the logs are identical to d8c0642 except the one settings line that now names `laneAll`. `npm run check` exit 0.
-**Pass line 2, met** (`node tools/lane-read.js --seeds 1-5`; off = d8c0642). Counted each time he weighs his choice while dribbling, 2 to 14 m out; a body counts with its centre within 0.6 m (two body radii) of the line. My count is stricter or differently sampled than the Mediator's, whose width is not written down (seed 1: 592 of 1,134 here, 966 of 1,353 there), so compare off with on, not with his numbers.
-| | Off | On |
-|---|---|---|
-| body in the lane | 2,944 of 5,421 | 2,927 of 5,550 |
-| read as open | 1,489 (50.6%; 42 to 55 by seed) | **33 (1.1%; 0.2 to 2.0 by seed)** |
-| of those, driving | 1,375 | 25 |
-The 33: in 28 no man was on the line as he saw it, a reaction ago (a chaser running past him into the lane). In the other 5 he saw a man level with his shoulder or at the very edge of the line (0.1 to 0.7 m ahead), who by now is 0.6 to 1.35 m ahead. None is range and none is a man he does not look at. All bots here have full IQ, so IQ explains none.
-**Pass line 3, what moved** (same five games; nothing tuned to it):
-| | Off | On |
-|---|---|---|
-| drives; median start; median nearest | 964; 18.8 m; 10.9 m | 306; 8.2 m; 4.7 m |
-| drives that got within 3 m | 26 (3%) | 39 (13%) |
-| while dribbling: drive / attack a spot / pass | 84 / 12 / 3% | 43 / 50 / 5% |
-| shots | 416 | 337 |
-| dunk / layup / jump shot | 45 / 11 / 43% | 30 / 17 / 53% |
-| dunks made; layups made | 58%; 61% | 81%; 54% |
-| jump shots' average chance (a finish records none) | 0.682 | 0.740 |
-| turnovers a possession | 38.3% (35.0 to 40.5 by seed) | **43.1% (37.2 to 48.6)** |
-| points a possession | 0.978 (0.93 to 1.02) | 0.998 (0.92 to 1.08) |
-| passes in play a game (seeds 1 to 4) | 119.5 | 210.5 |
-Points: no difference beyond the spread. Dunks, layups and drives: clear. **Turnovers look worse** (4 of 5 seeds), though the ranges overlap. Steals fell, 171 to 155; stepping out of bounds with the ball rose, 48 to 70. In the two games I traced (before the way-round fix), most were a man who caught a pass on the run and was over the line within a second; there are 1.8 times the passes. That looks like M107's bug, not proven here.
-Also: 0 frozen and 0 placements over 0.5 m in 5v5 seeds 1 to 4, and in seeds 5 to 7 on average builds with `explore` 0.5 (tonight's kind of game). One 10.2 s stall on (seed 2), one 12.8 s off (seed 4).
-**My own mistake, fixed before the push:** the first version walked round men off the floor; stepping out went 48 to 89, after the fix 70.
-**Still wrong or not done:**
-- **The game counts only the guard's contest** (`defContestAt`, src/defender.js), and of the others only the helper jumps, at a finish. The Spec asks him to read all five, so he now respects hands that cost him nothing yet. Proposed follow-up: any defender near the shot contests it (already in the Mediator's owed list for dunks).
-- The lane is the straight line, as the Spec says: he does not weigh a bent path round a man, only steers round him once he drives.
-- Not watched on screen. To re-run after M107 lands: `node tools/lane-read.js --seeds 1-5`.
-In CJ's game (Watch 5v5): fewer long runs at a crowded rim, about twice the passing, more jump shots, and dunks mostly when the way is clear.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M105: A defender may leave: leak out for a fast break, or drop back instead of chasing his man the whole court
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, after M104 (before tonight's run if it is in by about 01:00)
 Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". Nobody can invent it today: a defender's options (src/offdef.js) are guard, help, switch, protect the rim, run back, box out; none takes
@@ -464,7 +401,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M107: A man who gets the ball keeps the speed he had, not the speed he had the last time he held it
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, now, before M99 (**before tonight's run**)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, now (moved from the main chat 18 Dec 23:35; before tonight's run)
 Why: CJ, 16 Dec: "the actual game needs to follow realism"; "movements flow from actual body parts"; 17 Dec 21:15: momentum is "very important". Found by the Agent in M101 (archive), confirmed by the Mediator: `roleEnter` (src/players.js 137) sets the new role first and then asks `roleMotion` how he is moving, which reads the **new** role's old record. On main d8c0642, seeds 1 and 2: of 473 times a man became
 the ball handler in 2v2 his speed jumped by more than 2 m/s in a step in 297 and by more than 4 in 192 (worst 12.1 m/s); 5v5 602, 367, 227 (worst 12.8). In the game since 14 Dec (f61e5ec), for people as for bots. Men catch a throw-in and are at once over their own end line.
 Passes if: whoever gets the ball, or loses it, moves on exactly as he was moving.
