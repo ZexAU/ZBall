@@ -8796,7 +8796,7 @@ Results (Agent): **(19 Dec, main chat) The base, the mast and all behind the wal
 - Line 2: mediator/evidence/m117-hoop.jpg: both iso sides, the sideline, behind the basket (two views) and the west hoop; two men under the arm in the hoop-side iso and the sideline still.
 - The solid base: seen from behind the basket with the follow camera the mast covers the left edge of the picture (4th still); no man is hidden in any of the six. A man right at the wall behind the basket could be behind the elbow in the hoop-side iso view: not solved, as the Spec says.
 - Not done: looked at in the director's free views; played.
-Verdict (Mediator, 19 Dec 03:14): **Done**, against his words: the base is solid, and what fades is cut where it enters the court.
+Verdict (Mediator, 19 Dec 03:12): **Done**, against his words: the base is solid, and what fades is cut where it enters the court.
 The diff is src/hoop.js only, drawing only: the colliders are not in it. 1. Met: regression "same as baseline" on the merged main, browser and headless, run by the Mediator at 02:44; `npm run check` is the Agent's run, not repeated. 2. Met: the sheet looked at: base, mast and elbow solid in all six; the arm faded in the hoop-side iso,
 behind the basket and at the west hoop; a clean cut at the wall line. In the other three the arm stays solid over the floor too, as before: it fades only on the side the wall hides for. In the 5th (from the corner behind the hoop) it crosses the picture solid and hides nobody there: his to judge. Not checked: the director's free views. Time: 6 min (size 13).
 Outside review (after two misses): -
