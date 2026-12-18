@@ -332,7 +332,7 @@ its Why line are met.
 ## Open tasks
 
 ## M91: 5v5 step 2: every body meets the ball: it bounces off them, and all ten catch, rebound and chase it
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Why: as M90. Today the ball passes straight through seats 3 to 5, and only two bots ever go for a loose ball.
 Spec: step 2 of M83's build: inside `fiveFree`, every body has ball contact, catches a pass meant for him, takes a ball that comes within his grab (as the help defender now), and
 chases a loose ball when he is the best placed of his team (`icChase` with all ten in it; one chaser a team). A rebound or loose ball won binds the winner as the handler. The
@@ -346,7 +346,39 @@ Pass lines:
 4. Two men of one team chasing the same loose ball: the count and the longest; placements over 0.5 m 0; frozen games against M90; games an hour.
 Reading rule: exact. Stop condition: as M90.
 Expected in CJ's game: in Watch 5v5 any of the ten picks up rebounds and loose balls, and the ball bounces off everyone.
-Results (Agent): -
+Results (Agent): **(18 Dec, main chat) All ten rebound, win loose balls and have the ball bounce off them. Line 3 is met for a loose ball and a ball in flight (2503 steps to 0), but not as literally written: two kinds of step are left, below.**
+- Commit d1c229c: src/five.js (`fiveBounce`, `fiveBallContact`, `fiveTake`, `fiveActor`, `fiveChaser`, `fiveChase`), help.js, teammate.js, bot.js, rules.js, stats.js, loop.js, intercept.js (a comment), panel.js (text), bugroots.js; tools/stall-find.js (the counts); docs headless-sim.md, CLAUDE.md, STATE.md; evidence/m91-sheet.jpg.
+  Built on M96; every figure below is from the two together, against 48bb084 (M96, without M91).
+- How: a man at a spot has the help defender's contact and grab (0.55 m, under 2.3 m), through the same catch, rebound and steal code as 2v2. One chaser a team: whoever of the five meets the ball soonest, read every 0.05 s, changed only for a man 0.1 s sooner; he then decides with `icChase` against the
+  other five. **The limit, written in docs/headless-sim.md:** one attacker off the ball and one helper at a time jump; hands up for a ball over 2.3 m are only for the handler, his guard and the man off the ball. The other six take what comes under 2.3 m.
+- Line 1, met: `node tools/regression.js` "same as baseline" (browser and headless) with `fiveFree` 0 and with it on. 1v1 and 2v2 seeds 1-3, whole log against 48bb084 (line 8, the settings dump, left out): 0 lines differ in all six. `npm run check` exit 0. `npm run sim:test`: 3 FAIL lines, the same 3 as before. `five-check.js same`: headless and browser play the same game.
+- Line 2, met in five games already (fewest, seeds 1-5: 10 rebounds, 7 loose balls). Seeds 1-10, rebounds / loose balls won ("won": first to hold a ball nobody held that was not a rebound, a team-mate's pass, a throw-in or the ball after a make; a pass cut out counts):
+
+  | | home1 | home2 | home3 | home4 | home5 | away1 | away2 | away3 | away4 | away5 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Before | 33 / 29 | 35 / 20 | 17 / 6 | 14 / 6 | 25 / 23 | 35 / 18 | 32 / 23 | 21 / 11 | 13 / 16 | 35 / 15 |
+  | After | 32 / 44 | 27 / 36 | 32 / 16 | 23 / 22 | 31 / 34 | 40 / 32 | 34 / 29 | 24 / 19 | 37 / 18 | 30 / 34 |
+
+- Line 3, seeds 1-10, steps with the ball's centre inside a body (120 a second; his own height):
+
+  | | Before | After |
+  |---|---|---|
+  | Loose or in flight, any of the ten | 2503 | **0** |
+  | Dead at a throw-in spot, a man standing over it (the rules pin the ball there, M71) | 767 | 397 |
+  | In a man's hands, and inside another man pressed up against him | 7789 | 9311 |
+  | In a man's hands, inside his own body | 25552 | 25361 |
+
+  The last two are how a held or dribbled ball is carried (2v2 has them too: 3476 and 6801 in three games); bodies never touch it there. Not in this Spec, so not touched.
+- Line 4, seeds 1-10: two of one team on one loose ball 533 times, longest 0.02 s, 7.0 s in all: each is the step or two in which one man hands over to a sooner one. Placements 0. Frozen 0 (before: 0). Stalls 4 (before 5). Games an hour, one core, two runs each: about 91 (before 89); CPU per sim second 58.4 ms against 56.5 (runs of one version differ by up to 2%).
+- **What got worse: more passes are cut out.** In play, seeds 1-10: 638 passes, 76 lost to the other side (12%); before, 559 and 13 (2%). The defence's chaser now goes for a pass he can reach. A probe (seeds 1-5, before M96) asked `fivePassRead` again as each pass left the hands: of 48 lost, 40 were no longer open by then, 8 were. So most are thrown into a
+  lane that was shut at the release, from the bot's own misjudgement (IQ) or from the lane closing after he chose; not separated. Possessions under 5 s: 408 of 1073 (before 268 of 965).
+- M96 still holds with ten men chasing: share of the held time within 1 m of the thrower 2.0%, touching 0.03%, over the line 1.0% (before 2.0, 0.08, 1.7). Walk-ons 3 (before 2). Throw-ins after a make lost 58 of 488 (before 68 of 498).
+- `five-check.js draw`, 60 s: nobody missing, doubled, misplaced or in the wrong kit, but it **fails on its "hips too low" line**: 28 of 36060 figures, 21 to 23% of height under standing against a limit of 20%. The listed ones are Red 5 landing from a jumping catch and going straight into the protecting stance. Plain main does it too (200 s: 5 figures, a handler, up to 22.4%), so it looks like the
+  handler's deep crouch, not M91; the 3 figures of a guard were not traced. The run before merging M96 had 0 low; that is the sheet in evidence.
+- Not done: watched only in eight stills; online and the bug log do not cover 5v5.
+- Corrected on the way: my first version still left the ball inside a man when it was squeezed between two; it now goes out sideways.
+- Proposed follow-ups, for the Mediator: (a) a handler looks once more as he lets go, and keeps the ball if the lane has shut; (b) a held ball and a body pressed against it; (c) hands up and a jump for a rebound for all ten.
+- Time: 17:03 to about 18:10 (size 45); the second half was re-running everything after M96 landed.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
