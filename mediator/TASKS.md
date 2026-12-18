@@ -268,6 +268,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 | Asked | CJ's words | State |
 |---|---|---|
+| 19 Dec 00:34 | From M69's Results (the Agent): a bug log from CJ's browser drifts in replay after 18 to 48 s; restart the replay at each 10 s checkpoint in the file | Not yet a task; M69's one follow-up (rule 16), written when a log of his needs it |
 | 18 Dec 23:03 (inbox) | "Every task needs an intent line: the question it answers in my words, and a result its Spec could never produce. If that result is what I actually want, stop and ask me. The overnight training plan would have failed this." | Done 18 Dec: Mediator rule 15 |
 | 18 Dec 23:03 (inbox) | "Follow-ups are limited: a task born from another task’s Results can have one child without me. A grandchild needs my yes." | Done 18 Dec: Mediator rule 16 |
 | 18 Dec 23:03 (inbox) | "Rule 13 is out of date: since M57 there is one build, main, with new switches on. Rewrite it." | Done 18 Dec: Mediator rule 13 |
@@ -326,11 +327,11 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 Go-live step 8 is next: one game idea of his makes the whole trip. **Not written yet, needed only before a builder runs on a schedule** (Go-live plan, "Before any builder runs on a schedule"): an "Area:" line and a "needs" line on every task, the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one status line (187c883 flipped seven on 18 Dec).
 The Mediator project's own instructions now say the same about switches (CJ pasted it, 18 Dec 23:41).
 
-**Where each chat is (23:53):**
+**Where each chat is (19 Dec, 00:34):**
 | Chat | On | State |
 |---|---|---|
-| Main | **M107** now | M99 is Ready for review (e59811f): passes lost 9.1 to 3.1%; its line 3 missed by one (4 against 3), by its Results because of M107. Not reviewed yet |
-| Second | **M76** now, then M69 | M104 is Done (23:35). Nobody had started M107 by 23:50: this file gave it to the second chat and STATE "Now" to the main one |
+| Main | **M107**, in progress since 00:00 | Size 25 minutes to the push. M99 reviewed 00:34: Not done on line 3 only, read again from M107's games; it stays on tonight |
+| Second | none | M76 and M69 Done (00:34). Next for it: CJ's answer on M105, or M68 and M66 after tonight's run |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
 Then, main chat: M102 (after M107's review), 5v5 step 5 (screens, unwritten). Second chat: M68, M66 (not before tonight's run: both change how bots finish). M105 is held for CJ's answer. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
 
@@ -363,7 +364,7 @@ kick: count plays like it before and after any change of weights) and the full-c
 ## Open tasks
 
 ## M99: 5v5: the passer looks once more as he lets go, and keeps the ball if the lane has shut
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes        For: the main chat, after M98
+Status: Not done (line 3 only; read again on M107)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes        For: the main chat, after M98
 Why: CJ, 18 Dec 13:42 and 15:28: a pass because it is "the correct decision". M91 (archive): of 48 passes lost in play, 40 were no longer open when the ball left his hands.
 Passes if: a bot holds on to a pass that has stopped being open, as a person would, and still gets caught out when his IQ is low.
 Spec: inside `fiveFree`: at the release the same read (`fivePassRead`) once more, through his IQ; shut: he keeps the ball and decides again. The release time does not change.
@@ -399,7 +400,12 @@ Results (Agent): **(18 Dec, main chat) A bot no longer throws a pass he can see 
 - Not done: watched on screen; speed not measured (one more read a pass); the claude.ai play link not republished.
 - CJ should see, in Watch 5v5: fewer passes straight to a defender, and now and then a man who starts a pass, holds on to it and looks elsewhere.
 - Time: 22:31 to 23:35 (size 15): ten 5v5 games take about 17 minutes a run, and I ran them before, after, for the cause in line 3, and again after M104.
-Verdict (Mediator): -
+Verdict (Mediator, 19 Dec 2026, 00:34): **Not done, on line 3 only: the same pass was started and kept 4 times in one possession, the limit is 3.** Nothing to rebuild: it stays on, also tonight, and line 3 is read again from M107's games; 3 or fewer closes it.
+- Against his words ("the correct decision"): yes. The Mediator's own count (`mediator/checks/pass-fate.js`, games the Agent did not use, seeds 11 to 18, with and without it): passes lost to the other side 105 of 1,546 (6.8%) to 35 of 1,444 (2.4%), fewer in all eight games; turnovers 360 in 886 possessions (41%) to 260 in 775 (34%); points a possession 1.04 to 1.18.
+- Line 1: met. Regression same as baseline, browser and headless; the code only acts for a 5v5 bot's chest pass or lob in play; a kept pass does not bring a dead dribble back (`setState` returns when he is already holding it). `npm run check`: everything passes but `shot-live.js`'s elbow, the known random failure (it passed on the next run).
+- Line 2: met. Low IQ still gets caught out: IQ 25 for one side, seeds 21 and 22: 15 passes thrown into a shut lane, 11 lost.
+- CJ's example play (drive, pass, shot within 1.5 s of the catch): 42 and 42. Shots within 1.5 s of any catch: 156 and 165.
+- Time: 58 minutes against 15; the ten-game runs were not in the size.
 Outside review (after two misses): -
 CJ's game: -
 
@@ -478,45 +484,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M76: The brick sound only for real bricks: full for long shots, softer for mid-range, none for dunks
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: the second chat, now
-Why: CJ, 18 Dec 03:04: "the brick noise (ball bouncing off the rim after a bad miss) plays on any contact. it should only happen from long
-field goals as is, a less intense version for mid range bricks, and none for dunks, because it will trigger 3-4 times due to minor contacts."
-Today: `src/fx.js` 474-478 plays `fxPlay('rim', 0.15 + lv * 0.85)` on every new rim contact, scaled only by ball speed; a dunk has its own
-cue (fx.js 491) and still sets the rim cue off on each small contact after.
-Spec: behind the switch, the rim cue reads the shot the ball came from (the shot's distance and kind, from the shot track the scorer already
-keeps): a long field goal (a three, or a two from beyond about 6 m: say which line is used) plays it as today; a mid-range shot (about 3 to 6
-m) plays a softer version (lower level, the same sound); a dunk or lay-up, and a ball with no shot behind it (a rebound tap, a loose ball), play
-no brick; the board and net cues unchanged. One brick per shot: later small contacts of the same shot do not repeat it.
-Must not change: the dunk's own cue; the board and net sounds; the switch-off path.
-Switch: `brickByShot` (on by default); with it off the regression equals the baseline.
-Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes.
-2. From one seeded game's log (or a cue counter): rim cues by shot kind before and after: dunks 0 after; long shots at today's level; mid-range
-   lower; at most one per shot.
-Keep it lean. Report a hitch at once (Agent rule 9).
-Expected in CJ's game: a long miss clanks as now; a mid-range miss clanks more quietly; a dunk no longer rattles off three or four clanks.
-Results (Agent): built, commit dec1838. Time: 00:02 to about 00:12 (size 10).
-**Files:** src/fx.js (`fxBrick`, read at the rim cue), src/tuning.js and src/panel.js (`brickByShot`, `brickLong`, `brickShort`, `brickMid`; Hoop folder), bugroots.js (generated), tools/brick-count.js (new: the count), README.md, docs/STATE.md.
-**The line used:** the shot's own distance in the scorer's track: 6 m or more plays in full (that takes in every three), 3 to 6 m at half the level, nearer than 3 m nothing. `brickMid` 0.5 is a feel value for CJ to set.
-**Why a dunk rattled:** not the ball after the slam. All 88 of its extra clanks in three games came while the ball was **still in the dunker's hand**, pushed against the ring, before there is a shot at all.
-**Pass line 1, met:** `node tools/regression.js` same as baseline in browser and headless on the defaults; headless also with `--set brickByShot=0`; `npm run check` exit 0.
-**Pass line 2, met** (`node tools/brick-count.js`, 2v2, seeds 1 to 3, off with `--set brickByShot=0`; the games end at the same second and score either way):
-| The ball came from | Shots | Rim touches | Clanks off | Level off | Clanks on | Level on |
-|---|---|---|---|---|---|---|
-| long, 6 m or more | 50 | 34 | 34 | 0.94 | 34 | 0.94 |
-| mid-range, 3 to 6 m | 19 | 6 | 6 | 0.78 | 6 | 0.39 |
-| dunk (all with the ball still in the hand) | 102 | 88 | 88 | 0.47 | **0** | - |
-| lay-up | 23 | 12 | 12 | 0.40 | 0 | - |
-| jump shot under 3 m | 21 | 6 | 6 | 0.51 | 0 | - |
-| loose ball, or no shot behind it | 2 | 5 | 5 | 0.50 | 0 | - |
-Every other cue is played exactly as often (board 140, net 122, the dunk's own slam 117).
-**Choices the Spec left open, for the Mediator:** a jump shot from under 3 m is silent (CJ: "only" long ones, softer for mid-range); a long shot that touches the rim and drops in still clanks, as today; a free throw (about 4.2 m) counts as mid-range; the small camera shake on a very hard rim hit is as before.
-**Not checked:** by ear (counted, not listened to). "Once a shot" is in the code, but no real shot in these three games touched the rim twice, so the games did not test it. Online, the friend hears the host's cues, as before; `check:online` was not run.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
 Status: Open (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the second chat, 5th (after M69: CJ's log of the skate can then be replayed)
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
@@ -541,44 +508,6 @@ at that speed, stop and report the time and the step lengths needed.
 Expected in CJ's game: driving in and picking up the ball, the player takes two real steps into the layup or dunk: no sliding foot, no leg
 kicked up behind.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M69: Bug-log replay works again (it crashes in the help defender's drawing)
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, after M76
-Why: CLAUDE.md: "Glitches: ask for a bug log, don't guess"; the replay is how a log is read in motion. Mediator, 18 Dec 03:20 (M65): `node
-tools/buglog.js mediator/buglogs/2026-12-18-0230-gather-skate.json.gz --replay` crashes in Chromium on main and on the log's commit 443c0fd:
-`drawHelp` (src/help.js 291) "Cannot set properties of undefined (setting 'visible')", from renderState (src/loop.js 94), before any frame.
-Spec: find why the help seat's meshes are missing in the replay page, fix it (in the replay set-up or by a guard where the meshes are
-optional), and add the replay of a short bug log to `npm run check` so it cannot break silently again.
-Must not change: the game.
-Switch: none if the fix is in the tool; a guard in `src/` that changes nothing when the meshes exist needs none either (the regression shows it).
-Pass lines:
-1. `node tools/regression.js` "same as baseline"; `npm run check` passes, with the new replay step.
-2. CJ's log replays: the tool's summary (first difference over its limit, the pickup at 273.48 s found or not).
-Keep it lean: each check once. Report a hitch at once (Agent rule 9).
-Reading rule: line 2 is a yes/no plus the tool's numbers. Stop condition: if the replay drifts (as Duet's Node replay did), report how far and
-from when; do not tune it here.
-Expected in CJ's game: nothing changes; his bug logs can be replayed again.
-Results (Agent): fixed, commit 23d8f5d. Time: 00:12 to about 00:27 (size 20). Nothing in `src/` changed.
-**Files:** tools/buglog-replay.js (the fix), tools/replay-check.js (new), package.json (the new step in `npm run check`), docs/bug-log.md, docs/STATE.md.
-**Why it crashed:** 5v5's six extra seats are made the first time 5v5 is opened, and from then on every log of that session holds ten players, 1v1 and 2v2 too. The replay page makes four, so the other six came back as data with nothing to draw. Behind it was a second crash of the same kind: the planted body
-is made at its first draw. The replay now makes the seats first, as the game does, and leaves the bodies to their first draw.
-**Pass line 1, met:** `node tools/regression.js` same as baseline, browser and headless; `npm run check` exit 0 with the new step (about 9 s: it records 14 s of 2v2 after 5v5 was open, and replays it: 0.050 cm, 0 unknown random draws, 0 events missing). With the old replay code the same check exits 1 on the crash. By hand also
-`--secs 60` (62 s of 2v2) and `--size 5 --secs 40` (42 s of 5v5): 0.050 cm both. It records afresh each time, because a stored log would stop matching at the next gameplay change.
-**Pass line 2: yes, on the code the log was recorded with.** `node tools/buglog.js FILE --replay` (limit 1 cm; the file itself is rounded to 0.1 cm):
-| CJ's log | On its own commit | Largest difference | Events found |
-|---|---|---|---|
-| 0230 gather-skate (this task) | 443c0fd | **0.050 cm over 128.9 s: REPLAY MATCHES** | 281 of 281, the pickup at 273.48 s (away1) among them |
-| 0256 rim-hang-good | aab0632 | 0.050 cm over 50.5 s: REPLAY MATCHES | 50 of 50 |
-| 2019 good-drive-and-kick | 14279e6 | drifts: over 1 cm from game second 50.95, 27 m at most | 82 of 222 |
-| 2030 full-court-heave | d8b0f5e | drifts: over 1 cm from game second 17.98, 30 m at most | 30 of 212 |
-**On today's main the 0230 log does not crash but does not match either**, from its first step (28 m, 13 of 281 events): the game has changed since. An old log has to be replayed on its own commit; how is now in docs/bug-log.md.
-**The two drifts, not tuned (stop condition):** both start as a difference under 1 mm (47.9 s into the 2019 window, 17.8 s into the 2030 one) that passes 1 cm 1.3 s and 0.1 s later, before any unknown random draw. CJ's logs come from Firefox and the replay runs in Chromium, whose maths can differ in the last digit; a log recorded in Chromium replays exactly, 5v5 included. So the browser is
-the likely cause, **not proven** (there is no Firefox here). Proposed follow-up: replay such a log in Firefox, or restart the replay at each checkpoint (one about every 10 s is in the file), so a drift never lasts longer than that.
-**Not done:** `npm run check:buglog` (the long three-part test with an online guest) was not run. The log still records only the first four seats' columns.
-In CJ's game: nothing changes.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
