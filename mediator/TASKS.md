@@ -422,7 +422,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M107: A man who gets the ball keeps the speed he had, not the speed he had the last time he held it
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes to the push, about 40 more for line 3's games        For: the MAIN chat, now (settled 18 Dec 23:53: it traced this while building M99; before tonight's run)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes to the push, about 40 more for line 3's games        For: the MAIN chat, now (settled 18 Dec 23:53: it traced this while building M99; before tonight's run)
 Why: CJ, 16 Dec: "the actual game needs to follow realism"; "movements flow from actual body parts"; 17 Dec 21:15: momentum is "very important". Found by the Agent in M101 (archive), confirmed by the Mediator: `roleEnter` (src/players.js 137) sets the new role first and then asks `roleMotion` how he is moving, which reads the **new** role's old record. On main d8c0642, seeds 1 and 2: of 473 times a man became
 the ball handler in 2v2 his speed jumped by more than 2 m/s in a step in 297 and by more than 4 in 192 (worst 12.1 m/s); 5v5 602, 367, 227 (worst 12.8). In the game since 14 Dec (f61e5ec), for people as for bots. Men catch a throw-in and are at once over their own end line.
 Passes if: whoever gets the ball, or loses it, moves on exactly as he was moving.
