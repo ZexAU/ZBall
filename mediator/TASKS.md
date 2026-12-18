@@ -304,11 +304,11 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
-- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js): M91, then 5v5 steps 3 (offence off the ball), 6 (exploring) and 5
+- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js): M91, M98 (step 3, offence off the ball), then steps 6 (exploring) and 5
   (screens), written by the Mediator when M91 is in. **The priority: tonight's overnight run depends on it (CJ, 12:28).**
-- **Second chat** (throw-ins, then src/offdef.js): M96, then 5v5 step 4 (defence off the ball), then M76, M69, M68, M66.
+- **Second chat** (throw-ins, then src/offdef.js): M97 (step 4, defence off the ball), then M76, M69, M68, M66.
 - **Duet:** nothing open; the blind checks of finished work (M94, archive: passed its trial) go to a fresh Duet chat each time.
-Before tonight's run: M91, M96 and steps 3, 4 and 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
+Before tonight's run: M91, M97, M98 and step 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
 Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather.
@@ -331,61 +331,6 @@ its Why line are met.
 
 ## Open tasks
 
-## M96: Nobody may crowd the man throwing the ball in
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now
-Why: CJ, 18 Dec 16:45, watching 5v5: "the biggest one was the cause of inbound issues. the opponent bots are allowed to run back and forth in the face of the inbounder, so half the time the body would just collide leading to
-sequences of back to back turn overs". Measured (Mediator, seeds 1 to 3), main before M89 / after it: an opponent within 1 m in 63 / 51% of 2v2 throw-ins and 63 / 38% in 5v5; their bodies touch in 43 / 31% and 42 / 16%; an opponent
-stands over the line for 34 / 28% and 31 / 25% of the time the ball is held. M89 taught the thrower to throw round them; nothing limits the opponents.
-Passes if (put to CJ 18 Dec 17:05): an opponent can guard the throw-in but not from over the line or in the thrower's face, and the two bodies never touch; he can still read the pass and steal it.
-Spec: while a throw-in is held, until the pass has crossed the line: no opponent's body is over the boundary line (NBA Rule 8 Section II.1: no player has any part of his person over the line until the ball has crossed it; add the rule to
-`data/reference/throw-in-rule.json` with its source), and none comes within `inboundSpace` of the thrower (a slider, 1.0 m: FIBA Art. 17, where the place outside has less than 2 m free; 0 = the line only). Two parts: (1) the bots choose it: their
-guarding spot is inside the line and off the thrower, wherever he moves along it; (2) the rule holds for everybody, a person too, the way the thrower's own 1 m limit does (`rulesThrowInLimit`): the body stops at the limit, it is not moved back,
-no whistle. An opponent already outside when the throw-in starts walks in. M92's contact never pushes the thrower over the line.
-Must not change: the defence of the receivers; the thrower's own limits; the switch-off path.
-Switch: `inboundGuard` (on by default); with it off the regression equals the baseline.
-Pass lines:
-1. Off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on if it differs).
-2. `node tools/stall-find.js --sizes 2,5 --seeds 1-5`, off and on, from the body positions on every step the ball is held: opponents within 1 m of the thrower, touching him, over the line. On: touching 0; within 1 m and over the line only by a man
-   who was there when it began, with the longest time he took to leave.
-3. Throw-ins after a make lost (today 14.6 and 15.6%), and walk-ons (today 1.1%): off and on, with how many walk-ons had body contact before. Back-to-back losses, CJ's "sequences": throw-ins lost right after a lost throw-in, the count and the longest run.
-4. Steals of a throw-in still happen: the count, off and on.
-5. A pad script: a person guarding the throw-in runs at the thrower: he stops at the limit, keeps control, nothing is lost or called.
-Reading rule: exact. Stop condition: if steals fall to 0, the space is too much: stop and say what value keeps some.
-Expected in CJ's game: defenders stand off the inbounder instead of running through him; throw-ins come in cleanly and can still be picked off by reading them.
-Results (Agent, 18 Dec, second chat): **opponents now keep 1 m off the thrower and inside the line, bot or person. Line 2's "touching 0" is NOT fully met: 17 of 730 throw-ins (219 of 729 with the switch off), 14 of them only at the moment he picks the ball up.**
-- Commit dac2268: src/rules.js (`inboundGuardOn`, `inboundStop`, `inboundGoal`, `inboundShort`, `inboundPushed`), player.js, defender.js, help.js, bot.js, tuning.js, panel.js, bugroots.js; tools/stall-find.js, stall-hunt-sum.js, inbound-guard-check.js (new);
-  data/reference/throw-in-rule.json (`defender-off-line`), docs rules.md and STATE.md.
-- Line 1: `node tools/regression.js --node --set inboundGuard=0` "same as baseline" (headless; `--set` does not reach the browser). With it on it is the same too, browser and headless: that script has no throw-in, so no re-record. `npm run check` exit 0.
-  `npm run sim:test`: the same 3 FAIL lines as before M87, nothing new.
-- Lines 2 to 4: `node tools/stall-find.js --sizes 2,5 --seeds 1-5`, one game a process, read from the bodies every step the ball is held:
-
-  | | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
-  |---|---|---|---|---|
-  | Throw-ins held | 345 | 366 | 384 | 364 |
-  | Opponent within 1 m (centre to centre) | 225 (65%) | 70 (19%) | 220 (57%) | 60 (16%) |
-  | Touching him | 128 (37%) | 11 (3%) | 91 (24%) | 6 (2%) |
-  | Part of the body over the line | 212 (61%) | 38 (10%) | 206 (54%) | 32 (9%) |
-  | Share of the held time: within 1 m / touching / over | 17.0 / 4.0 / 27.0% | 2.3 / 0.1 / 1.8% | 15.0 / 2.7 / 23.8% | 2.0 / 0.1 / 1.6% |
-  | Came about later, not there at the start: within 1 m / touching / over | 177 / 117 / 185 | 28 / 1 / 3 | 175 / 89 / 177 | 30 / 2 / 0 |
-  | Longest to leave, s: within 1 m / touching / over | 2.40 / 0.73 / 2.60 | 0.97 / 0.09 / 0.98 | 2.07 / 0.57 / 2.39 | 0.91 / 0.37 / 1.32 |
-  | Throw-ins after a make lost | 33 of 226 (14.6%) | 21 of 234 (9.0%) | 38 of 243 (15.6%) | 31 of 249 (12.4%) |
-  | Walk-ons (an opponent touched him before) | 3 (0) | 2 (0) | 2 (1) | 1 (0) |
-  | Throw-ins of every kind lost / lost right after a lost one / longest run | 45 / 6 / 3 | 31 / 2 / 2 | 46 / 3 / 2 | 37 / 2 / 2 |
-  | Steals of a throw-in | 14 | 6 | 13 | 12 |
-
-  Frozen games 0, placements 0, 5 s violations 0, off and on. The off column gives the lost shares the Spec names (14.6 and 15.6%). My "over" counts any part of the body past the line, so it is not the Mediator's figure.
-- What is left: of the 58 that came within 1 m later, 47 are the thrower walking at a standing opponent, 36 of those on his way out from under the basket; 3 are an opponent moving in; 8 are both or neither. Touching later: 3 in all, causes not traced.
-- "Right after" means a throw-in begun within 3 s of the loss of the one before. Steals fell in 2v2 (14 to 6) and hardly in 5v5: five games a size and no spread between runs measured, so small differences here, the lost shares and walk-ons included, may be chance. Steals did not go to 0.
-- Line 5: `node tools/inbound-guard-check.js`: a person sprints straight at the thrower from four places (sideline and end line) for 2 s: nearest 1.00 m each time, never touching or over the line, nothing called, the thrower keeps the ball. Turning the stick he moves off 0.96 m in
-  0.25 s in three; from the fourth (end line) 0.06 m: not looked into. With the switch off the same script has him over the line in all four and touching, so it catches the bad case.
-- Added beyond the Spec's words: the thrower stops 2 cm short of an opponent's body (it stopped him anyway); bots already clear the place while the ball is being fetched.
-- The rule's source: FIBA Art. 17 read in a state association's copy; the NBA's Section II.1 is as the Spec cites it, its text not re-read.
-- Not done: watching it on screen; online.
-- Time, from git: see the commits (size 30).
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M91: 5v5 step 2: every body meets the ball: it bounces off them, and all ten catch, rebound and chase it
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Why: as M90. Today the ball passes straight through seats 3 to 5, and only two bots ever go for a loose ball.
@@ -401,6 +346,53 @@ Pass lines:
 4. Two men of one team chasing the same loose ball: the count and the longest; placements over 0.5 m 0; frozen games against M90; games an hour.
 Reading rule: exact. Stop condition: as M90.
 Expected in CJ's game: in Watch 5v5 any of the ten picks up rebounds and loose balls, and the ball bounces off everyone.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M97: 5v5 step 4: every defender chooses for himself (guard, help, switch, protect the rim, run back, box out)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the second chat, now (its own file; M91 is still open in five.js, loop.js and intercept.js: keep to one hook there)
+Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do"; 17 Dec 15:18 (running back is an option the bots
+choose, not a script); 18 Dec 12:40 (ball first, then free movement, today). M83's table (archive): guard, help, protect the rim and run back exist and are generic; switch does not; box out only for the man on the ball.
+Passes if (put to CJ 18 Dec 17:45): each defender picks what to do from what he sees on the floor; when a man is beaten, one team-mate comes, not four; men swap when it makes sense; nobody is told where to stand.
+Spec: inside `fiveFree`, a new src/offdef.js, for every defender not on the ball, a few times a second: the options guard his man, help a beaten team-mate, switch men, protect the rim, run back, box out when a shot is up, each with a score from
+facts he can see (his man's distance, ball and shot worth from there; whether the handler is past his guard; who else already helps; the two guards' distances to each other's men, size and speed; the shot's likely landing; his bar), read through
+his IQ as the other bots' reads are. The highest wins. A switch changes the pairs (`guardOf`) for both men at once and is logged. Box out is a body between his man and the rim, pushed and pushing by M92's contact; no hands-up jump (M83's limit a).
+One CHOICE line when his choice changes, side `def`, with all options (M93's format). Every weight a slider.
+Must not change: 1v1 and 2v2, at all; the man guarding the ball; M96's limits at a throw-in.
+Switch: `fiveDefFree` (on by default), inside `fiveFree`; with it off 5v5's defence is as now and the regression equals the baseline.
+Pass lines:
+1. Off: `node tools/regression.js` "same as baseline"; 2v2 seeds 1 to 3 log for log the same, on or off; `npm run check` passes.
+2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, off and on: each action's count and share by seat (every action chosen at least once, or why it never wins); switches a game.
+3. From positions, off and on: when the handler is past his guard and inside 6 m, how many team-mates leave their man for him (a table 0, 1, 2, 3+); the share of time some attacker has no defender within 3 m; two men on one attacker away from the ball.
+4. Points per possession, shots at the rim with nobody within 1.5 m, off and on; 0 placements over 0.5 m, 0 frozen; the cost in speed.
+Reading rule: exact, seeded. Line 3 is for judging the choice: three or more leaving for one man in more than 1 of 10 cases means the "someone is already there" fact is not working. Stop condition: 60 minutes; push what works.
+Expected in CJ's game: in Watch 5v5 a driver who gets past his man meets one helper, the others stay or rotate, and men trade assignments.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M98: 5v5 step 3: every attacker without the ball goes where he wants
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, after M91's review
+Why: CJ, 17 Dec 11:52 ("open up the rules to allow them to do anything rather than coding in specific off-ball movements"); 18 Dec 15:28: "when they get picked up full court and their team mates run all the way down, they should know that passing is better than a
+1% shot. or better yet, their team mates learn to back up the ball carrier, but that is all for training to decide". Today: three men stand on fixed spots and the fourth picks among 10. In 68% of his decisions the handler has nobody to pass to, and five
+games hold about 50 shots at 1%, all a dead dribble with nobody in reach (M95, archive).
+Passes if (put to CJ 18 Dec 17:45): the four men without the ball move to any point on the floor for reasons they can see, no list of spots; coming back to help a handler in trouble is one of the things they can choose, not something they are told.
+Spec: inside `fiveFree`, a new src/offball.js, for every attacker without the ball, a few times a second: points sampled anywhere on the floor (seeded), each scored from facts: would a pass reach him there (M95's own read, `fivePassRead`), the room there, his
+shot's worth from there, how far team-mates are, the walk, his bar, and **how much the handler needs him** (the handler's dribble is dead, he is pressed, how many he can pass to now, the 5 s left). A cut, a relocation and coming back to the ball all fall out
+of the same score; beside them call for it, crash or get back when a shot is up, rest. Read through his IQ. One CHOICE line when his choice changes, side `off`. Every weight a slider, so training can move them. Screens are step 5.
+Must not change: 1v1 and 2v2 (their `offBotSpots`), at all; nobody leaves the floor of play; a throw-in's receivers still get open (M89).
+Switch: `fiveOffFree` (on by default), inside `fiveFree`; with it off the spots as now and the regression equals the baseline.
+Pass lines:
+1. As M97 line 1.
+2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, off and on: where they stand (the choices table's grid; the share of time within 0.5 m of today's set spots, which must fall to what chance gives); distance run a game by seat.
+3. Decisions with nobody to pass to (68% today); passes in play a game (57); straight back to the passer within 2 s (25%).
+4. CJ's case: shots at 5% or less (51), and for each dead dribble beyond 10 m how many team-mates came nearer within 2 s, and how it ended (pass, shot, 5 s).
+5. Each seat's share of attempts; points per possession; two team-mates within 1.5 m of each other, share of time; 0 placements over 0.5 m, 0 frozen; speed.
+Reading rule: exact, seeded. Stop condition: 60 minutes; push what works.
+Expected in CJ's game: in Watch 5v5 nobody waits in the corners; men cut, drift to open space, and some come back when the ball handler is stuck.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
