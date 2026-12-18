@@ -351,7 +351,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M103: What the bots try tonight is worth trying: other places, not standing still, and nothing near certain to fail
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes        For: the second chat, now (**before tonight's run: CJ waits for this one**)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes        For: the second chat, now (**before tonight's run: CJ waits for this one**)
 Why: as M100 (CJ, 17 Dec 11:52: "explore what they learn to do and the outcomes"). M100 (archive), on its final build: of 2,747 tried choices off the ball 85% are standing still or resting and 33 another place; the hopeless shot and the covered throw-in get drawn.
 Passes if (put to CJ 18 Dec 21:55): when a bot tries something else it is something a real player might try.
 Spec, only where `explore` > 0: (1) src/offball.js puts on the list, beside its favourite, the best place of each kind (move, cut, come) and two more places at least 3 m from it and from each other; staying and resting together are drawn no more often than one place. (2) Left out of every draw (never out of the favourite): a shot or a pass or a throw-in the bot itself gives 5% or
