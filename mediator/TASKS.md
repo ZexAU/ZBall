@@ -324,7 +324,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 **The inbox: done (18 Dec 23:40, the chat after the one that wrote the rest of this).** CJ's four ideas are rules 13 (rewritten), 15, 16 and 17, and the task template; he had it done before tonight's run and limited it to tasks written from now on. Rule 16 takes the stricter reading of "one child" (the one in the Checker's instructions, Go-live plan part D); CJ was told.
 Go-live step 8 is next: one game idea of his makes the whole trip. **Not written yet, needed only before a builder runs on a schedule** (Go-live plan, "Before any builder runs on a schedule"): an "Area:" line and a "needs" line on every task, the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one status line (187c883 flipped seven on 18 Dec).
-Waiting on CJ: the Mediator project's own instructions still say a switch is "off by default on main; /test/ may turn it on" (he was given the replacement; until he pastes it, rule 13 holds).
+The Mediator project's own instructions now say the same about switches (CJ pasted it, 18 Dec 23:41).
 
 **Where each chat is (23:35):**
 | Chat | On | State |
