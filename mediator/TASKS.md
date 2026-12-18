@@ -411,7 +411,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M109: A swinging foot stays off the floor until it lands, and lands where it came down
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now (drawing only: it cannot change tonight's run)
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now (drawing only: it cannot change tonight's run)
 Roadmap: none, because it is how bodies are drawn, on no line of the Roadmap; CJ's yes: "do this one first", 19 Dec 00:39
 Born from: CJ's words
 Why: CJ, 19 Dec 00:39, with a bug log of Watch 5v5 (`mediator/buglogs/2026-12-19-0038-5v5-skate.json.gz`, main 61bdeb2): "some skating at the very end of this log. do this one first". 16 Dec: "movements flow from actual body parts, not faking them to match the movement".
