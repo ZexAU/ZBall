@@ -429,7 +429,12 @@ the switches on and `tools/baseline.txt` is not re-recorded: CJ stopped new runs
 - Not done or not checked: looking at it on screen; the fail-safe alone on a real freeze; online; a fourth body's shoves are not called as push fouls (fouls are off).
 - Time: about 1 h 45 min against 40. It went on finding games that still freeze, two half-hour hunts, the fail-safe's false alarms, and a leftover background search of mine that slowed the first hunt.
 - To finish (about 6 minutes): `npm run check:update`, then `npm run check`.
-Verdict (Mediator): -
+Verdict (Mediator, 18 Dec 2026, 15:50): **held open for one step, the second chat's: re-record the baseline (`npm run check:update`) and run `npm run check`.** Until then main fails its own check for both chats. The build
+itself is accepted:
+1. Both off, headless, "same as baseline" (re-run). Browser and the full check: with the step above. 2. My named games were a bad test (they finish without the change too, as the Agent found). In their place,
+   5v5 seed 240 (average builds) still freezes on main 139d3aa with both off, at 205.2 s; with only the contact turned on at 40 s of the freeze, play goes on after 3.9 s (with only the fail-safe, 6.3 s): each works alone. 3. Met as far as 82 games can show: 0 frozen (16 of 107 with both off, same day), 0 placements, the fail-safe 5 times.
+4. Met but for one pair 5% over (2.48 against 2.37 m/s): accepted.
+Against CJ's sentence (players can push past each other, the fail-safe is only a backup): met. Time: 103 min (size 40), part of it the Mediator's test list.
 Outside review (after two misses): -
 CJ's game: -
 
