@@ -334,7 +334,7 @@ its Why line are met.
 ## Open tasks
 
 ## M98: 5v5 step 3: every attacker without the ball goes where he wants
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Why: CJ, 17 Dec 11:52 ("open up the rules to allow them to do anything rather than coding in specific off-ball movements"); 18 Dec 15:28: "when they get picked up full court and their team mates run all the way down, they should know that passing is better than a
 1% shot. or better yet, their team mates learn to back up the ball carrier, but that is all for training to decide". Today: three men stand on fixed spots and the fourth picks among 10. In 68% of his decisions the handler has nobody to pass to, and five
 games hold about 50 shots at 1%, all a dead dribble with nobody in reach (M95, archive).
@@ -352,7 +352,41 @@ Pass lines:
 5. Each seat's share of attempts; points per possession; two team-mates within 1.5 m of each other, share of time; 0 placements over 0.5 m, 0 frozen; speed.
 Reading rule: exact, seeded. Stop condition: 60 minutes; push what works.
 Expected in CJ's game: in Watch 5v5 nobody waits in the corners; men cut, drift to open space, and some come back when the ball handler is stuck.
-Results (Agent): -
+Results (Agent): **(18 Dec, main chat) The set spots are gone: each attacker without the ball picks any point on the floor, and some come back for a stuck handler. Shots at 5% or less fell from 43 to 1 in five games. Line 2's "fall to what chance gives" is not met to the letter: 1.3% of the time near a set spot, about 0.6% by chance.**
+- Commit 1bb0cea: src/offball.js (new), five.js, teammate.js, bot.js, boot.js, tuning.js, panel.js, bugroots.js; tools/stall-find.js (the counts); docs headless-sim.md, CLAUDE.md, STATE.md; evidence/m98-sheet.jpg. "Off" below is main at d8b0f5e, M97's defence in both; `fiveOffFree` 0 plays it log for log.
+- How: every 0.4 s each man looks at 24 points (a quarter each: anywhere; the half he attacks; near him; round the ball), and where he is and is going. Each is scored in expected points: his shot there, in full only if `fivePassRead` says a pass reaches him; the room; team-mates where they will be when he arrives; the
+  seconds it takes; how much the handler needs him (dead dribble, pressed, the 5 s; shared among the men he can already pass to). Beside it: call for it, rest, crash or get back when a shot is up. 17 weights, all sliders, set by hand: **they are my guesses, for training to move.**
+- Line 1, met: `node tools/regression.js` "same as baseline", browser and headless, switch off and on. 1v1 and 2v2 seeds 1-3, whole log: 0 lines differ. 5v5 seeds 1 and 2 with the switch off: 0 lines differ. `npm run check` exit 0, again after merging M100 (5v5 seeds 1-3 identical before and after that merge).
+- Lines 2 to 5, `node tools/stall-find.js --sizes 5 --seeds 1-5`:
+
+  | | Off | On |
+  |---|---|---|
+  | Time within 0.5 m of a set spot | 37.7% | 1.3% |
+  | Busiest ten 2 m squares, share of the time | 54% | 26% |
+  | Run a game, by seat | 1922 to 2124 m | 2108 to 2218 m |
+  | Decisions with nobody to pass to | 57% | 43% |
+  | Passes in play a game | 75.8 | 118.8 |
+  | Straight back to the passer within 2 s | 21.6% | 10.3% |
+  | Passes in play lost to the other side | 30 of 379 (8%) | 50 of 594 (8%) |
+  | Shots at 5% or less, all seats | 43 | 1 |
+  | Dead dribbles beyond 10 m: how many, held on average | 93, 2.03 s | 105, 0.30 s |
+  | How they ended | 48 pass, 45 shot | 104 pass, 1 whistle |
+  | Team-mates at least 1 m nearer within 2 s: 0 / 1 / 2 / 3 / 4 | 76 / 8 / 5 / 2 / 2 | 86 / 10 / 6 / 2 / 1 |
+  | Share of the team's attempts, lowest to highest seat | 15 to 23% | 15 to 28% |
+  | Points a possession | 0.81 (454 in 559) | 0.97 (603 in 619) |
+  | Two team-mates within 1.5 m, share of the time | 20.0% | 22.2% |
+  | Placements over 0.5 m / frozen | 0 / 0 | 0 / 0 |
+
+  In most dead dribbles nobody comes nearer, because the ball is gone in a third of a second: a man was already in reach. That count stops when the ball leaves.
+- Why 1.3% and not 0.6%: one set spot is on the three-point line at the top, and the men choose the three-point line by themselves. The 0.6% is how busy the floor round the three spots is.
+- What he chose (CHOICE lines): move 7328, stay 2355, come 2113, rest 2042, back 1148, call 726, cut 698, crash 204.
+- **Speed, worse:** 99.8 ms of CPU per sim second against 83.9 (+19%, two runs each): about 53 games an hour a core, 62 before. `offPoints` or `offEvery` buys it back; not tried.
+- Found on the way: (a) the first build still let a handler die 10 m from anyone in the browser's game: men preferred a good corner no pass could reach. A place the ball cannot get to is now worth less the more stuck he is. In a four-minute check of that browser game there were then no shots at 5% or less. (b) Team-mates bunched (38%
+  of the time within 1.5 m) until they read where the others will be, not where they end up. (c) `stall-find`'s old "shots at 5% or less" never counted Blue 1; the row above counts every seat (the old count: 33 and 1).
+- `five-check.js same`: same game headless and in the browser. `five-check.js draw`, 60 s: 0 faults. `npm run sim:test`: the same 3 FAIL lines as before, run before the last scoring change and the merge, not after.
+- Not done: the spread between sets of seeds was not measured, so the small differences (attempt shares, distance, 20 against 22%) may be chance. Watched only in stills. IQ below 100 not played. M100's one call in `src/offball.js` is not added (its task, the second chat's), so tonight's exploring half does not cover attackers without the ball until it is.
+- Proposed follow-ups, for the Mediator: (a) that call; (b) nobody stands near the rim: 0.5% or less of the time in each square by the basket, worth a look when the weights are trained.
+- Time: 19:37 to about 21:05 against 45 minutes and a 60-minute stop, which I ran past: the fix in (a), and an attempt at merging M97 that failed and cost a full set of runs.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

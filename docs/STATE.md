@@ -5,13 +5,12 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, 18:10, Agent main chat, after M91)
+## Now (18 Dec 2026, 21:05, Agent main chat, after M98)
 
-**Waiting on:** the Mediator, to review M91. Next: M97 (5v5 defence chooses) and M98 (5v5 offence goes anywhere), written; whose they are is on their "For:" line. Tonight's overnight run depends on them.
-- M91 (inside `fiveFree`): in 5v5 the ball bounces off all ten, any of them catches, rebounds and takes a loose ball, and one man a team goes for it. Ten seeded games, 0 frozen, 0 placements; 1v1 and 2v2 unchanged. Trust: the counts are exact; seen only in stills.
-- **Still wrong in 5v5:** more passes are cut out (12%, 2% before); about 10 shots a game at 5% or less, nearly all from a man picked up full court with a dead dribble (M98); men away from the ball stand on set spots (M97, M98).
-- M96 (nobody crowds the thrower) is Done and still holds with M91 on top.
-
+**Waiting on:** the Mediator, to review M98 and M100. Next for the main chat: M99 (the passer looks once more as he lets go), not started. Tonight's overnight run follows.
+- M98 (`fiveOffFree`, on, inside `fiveFree`): in 5v5 every attacker without the ball goes where he wants, and some come back for a stuck handler; shots at 5% or less fell from 43 to 1 in five seeded games, 0 frozen, 0 placements, 1v1 and 2v2 unchanged. Trust: the counts are exact; seen only in stills; the 17 weights are hand-set guesses.
+- M98 costs speed: about 53 5v5 games an hour a core (62 before it).
+- **Still wrong in 5v5:** about 8% of passes in play are cut out (M99); no screens; hands up and a jump only for the man on the ball, his guard, one attacker and one helper.
 - Second chat: M97 is Done. **M100 waits for review** (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **When `src/offball.js` (M98) is in, its pick needs the one call to `botExplore('off', options)`**; until then attackers off the ball never try anything. Next: M76, M69, M68, M66.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
@@ -165,6 +164,26 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (18 Dec 2026, 18:10, Agent main chat, after M91)
+
+**Waiting on:** the Mediator, to review M91. Next: M97 (5v5 defence chooses) and M98 (5v5 offence goes anywhere), written; whose they are is on their "For:" line. Tonight's overnight run depends on them.
+- M91 (inside `fiveFree`): in 5v5 the ball bounces off all ten, any of them catches, rebounds and takes a loose ball, and one man a team goes for it. Ten seeded games, 0 frozen, 0 placements; 1v1 and 2v2 unchanged. Trust: the counts are exact; seen only in stills.
+- **Still wrong in 5v5:** more passes are cut out (12%, 2% before); about 10 shots a game at 5% or less, nearly all from a man picked up full court with a dead dribble (M98); men away from the ball stand on set spots (M97, M98).
+- M96 (nobody crowds the thrower) is Done and still holds with M91 on top.
+
+- Second chat: M97 is Done. **M100 waits for review** (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **When `src/offball.js` (M98) is in, its pick needs the one call to `botExplore('off', options)`**; until then attackers off the ball never try anything. Next: M76, M69, M68, M66.
+
+**Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
+
+**Proposals for the Mediator** (not tasks):
+- 5v5 passes cut out went from 2% to 12%, most in a lane already shut as the ball left: look again at the release (M91 Results).
+- Hands up and a jump for a rebound for all ten: today one attacker off the ball and one helper at a time (M91 Results).
+- A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
+- `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow) fails about half the time on main: `npm run check` fails at random on it.
+- 2v2 draws the help defender in a deep squat for one frame after a change of possession (src/help.js `drawHelp`; fixed for 5v5 only).
+- The bug log records the first four seats only (src/buglog.js 28): a 5v5 glitch is not fully in CJ's file.
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ### Now (replaced) (18 Dec 2026, 16:30, Agent main chat, after M95)
 
