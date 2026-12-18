@@ -5,22 +5,24 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (19 Dec 2026, 01:15, Agent second chat, after M109)
+## Now (19 Dec 2026, 01:20, Agent main chat, after M107)
 
-**Waiting on:** the Mediator, to review **M109**. The main chat is on **M107** (In progress; its code is on main since 00:36), then M102. The second chat has stopped after M109, as CJ asked. M105 is on hold for CJ; M110 (the director's camera) waits for his yes; M68 and M66 come after tonight's run.
+**Waiting on:** the Mediator, to review **M107** (and with it M99's last line) and **M109**. Next for the main chat: M102, not before that review and CJ's yes to its "Passes if". Both chats have stopped, as CJ asked. M105 is on hold for CJ; M110 (the director's camera) waits for his yes; M68 and M66 come after tonight's run.
+- **M107** (`roleSpeedKeep`, on; 1v1, 2v2, 5v5, bots and people): whoever gets the ball, or loses it, moves on as he was moving. Speed and facing at a change of role differ 0 times (before, most of them); throw-ins lost after a make 14.8 to 7.2% (2v2), 17.2 to 9.1% (5v5). 5v5 turnovers rose, 31.5 to 36.6%: men who catch at a sprint beside the line run out with it. Trust: the counts are exact; not watched on screen.
 - **M109** (`swingClear`, on; planted gait, drawing only): a foot in the air stays off the floor until it lands, and lands where it came down. In 60 s of 5v5, three seeds: slides of 15 cm or more 287, 329, 298 to 2, 4, 0, turns on the ball of the foot left out. Trust: the same game ball for ball, the film looked at; not judged by CJ. Left: the layup gather's steps (M68).
 - **M76** is Done (`brickByShot`, on; sound only): the rim clanks once a shot, in full from 6 m, half from 3 to 6 m, never for a dunk, a lay-up or a loose ball. A dunk's rattle came from the ball still in the hand against the ring. Trust: counted over three games, not listened to.
 - **M69** is Done (tools only): CJ's bug logs replay again, and `npm run check` replays a fresh one each time. Two of his four match to 0.05 cm on the commit they were recorded with; the two from 18 Dec evening drift part-way, probably Firefox against Chromium (not proven). An old log must be replayed on its own commit (`docs/bug-log.md`).
-- **M99** is Not done on one line only (the Mediator, 00:31) (inside `fiveFree`, on; 5v5): a bot reads his pass once more as he lets go and keeps the ball if the lane has shut. Passes lost to the other side 9.1 to 3.1% (ten games). One Pass line missed: the same pass started and kept 4 times in one possession (limit 3), caused by M107's bug; re-run after M107. Trust: the counts are exact; not watched on screen.
+- **M99** (inside `fiveFree`, on; 5v5): a bot keeps a pass whose lane has shut as he lets go. The line it missed is now met in M107's games: the same pass kept at most 2 times in one possession (limit 3).
 - **M104** is Done (`laneAll`, on; 5v5): the man with the ball reads all five defenders. A lane with a body in it read as open: 50.6% to 1.1% (five games). Dunks 45 to 30% of shots, passes nearly double, points a possession level, turnovers 38 to 43% (more men running out of bounds after a catch: probably M107's bug). Trust: the counts are exact; not watched on screen; re-run after M107.
 - M101 (`throwerIn`, on; 2v2 and 5v5, full court): the man who threw the ball in runs straight back on, and 2v2's man off the ball comes to where he can be passed to. Over 20 seeded 2v2 games, shots from beyond 12 m 174 to 11. Trust: the counts are exact; not watched on screen.
 - M98 (5v5 attackers go where they want) is Done.
-- **Still wrong:** about 14% of throw-ins after a make are lost in 2v2, half of them from the stale speed; no screens.
+- **Still wrong:** a man who catches with a defender on him kills his dribble at once (M102), more often in 5v5 than before M107; men run out of bounds after a catch at a sprint; no screens.
 - Tonight's run: M97, M100 and M103 are Done (what the bots try), M106 (keeps positions and outcomes) is Done too; `tools/stall-hunt.cmd` plays 5v5 only, with `explore` 0, 0.2, 0.5 and 0.5.
 
 **Open with CJ:** A21 (chats that start themselves: how many tasks a day, which hours; asked in the Mediator chat). A20 is answered: tonight explores and records, no learning.
 
 **Proposals for the Mediator** (not tasks):
+- The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
 - The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).
 - Hands up and a jump for a rebound for all ten: today one attacker off the ball and one helper at a time (M91 Results).
 - A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
@@ -174,6 +176,30 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (19 Dec 2026, 01:15, Agent second chat, after M109)
+
+**Waiting on:** the Mediator, to review **M109**. The main chat is on **M107** (In progress; its code is on main since 00:36), then M102. The second chat has stopped after M109, as CJ asked. M105 is on hold for CJ; M110 (the director's camera) waits for his yes; M68 and M66 come after tonight's run.
+- **M109** (`swingClear`, on; planted gait, drawing only): a foot in the air stays off the floor until it lands, and lands where it came down. In 60 s of 5v5, three seeds: slides of 15 cm or more 287, 329, 298 to 2, 4, 0, turns on the ball of the foot left out. Trust: the same game ball for ball, the film looked at; not judged by CJ. Left: the layup gather's steps (M68).
+- **M76** is Done (`brickByShot`, on; sound only): the rim clanks once a shot, in full from 6 m, half from 3 to 6 m, never for a dunk, a lay-up or a loose ball. A dunk's rattle came from the ball still in the hand against the ring. Trust: counted over three games, not listened to.
+- **M69** is Done (tools only): CJ's bug logs replay again, and `npm run check` replays a fresh one each time. Two of his four match to 0.05 cm on the commit they were recorded with; the two from 18 Dec evening drift part-way, probably Firefox against Chromium (not proven). An old log must be replayed on its own commit (`docs/bug-log.md`).
+- **M99** is Not done on one line only (the Mediator, 00:31) (inside `fiveFree`, on; 5v5): a bot reads his pass once more as he lets go and keeps the ball if the lane has shut. Passes lost to the other side 9.1 to 3.1% (ten games). One Pass line missed: the same pass started and kept 4 times in one possession (limit 3), caused by M107's bug; re-run after M107. Trust: the counts are exact; not watched on screen.
+- **M104** is Done (`laneAll`, on; 5v5): the man with the ball reads all five defenders. A lane with a body in it read as open: 50.6% to 1.1% (five games). Dunks 45 to 30% of shots, passes nearly double, points a possession level, turnovers 38 to 43% (more men running out of bounds after a catch: probably M107's bug). Trust: the counts are exact; not watched on screen; re-run after M107.
+- M101 (`throwerIn`, on; 2v2 and 5v5, full court): the man who threw the ball in runs straight back on, and 2v2's man off the ball comes to where he can be passed to. Over 20 seeded 2v2 games, shots from beyond 12 m 174 to 11. Trust: the counts are exact; not watched on screen.
+- M98 (5v5 attackers go where they want) is Done.
+- **Still wrong:** about 14% of throw-ins after a make are lost in 2v2, half of them from the stale speed; no screens.
+- Tonight's run: M97, M100 and M103 are Done (what the bots try), M106 (keeps positions and outcomes) is Done too; `tools/stall-hunt.cmd` plays 5v5 only, with `explore` 0, 0.2, 0.5 and 0.5.
+
+**Open with CJ:** A21 (chats that start themselves: how many tasks a day, which hours; asked in the Mediator chat). A20 is answered: tonight explores and records, no learning.
+
+**Proposals for the Mediator** (not tasks):
+- The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).
+- Hands up and a jump for a rebound for all ten: today one attacker off the ball and one helper at a time (M91 Results).
+- A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
+- `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow) fails about half the time on main: `npm run check` fails at random on it.
+- 2v2 draws the help defender in a deep squat for one frame after a change of possession (src/help.js `drawHelp`; fixed for 5v5 only).
+- A replay that restarts at each checkpoint (about every 10 s in the file), so a drift never lasts longer than that; or a replay in Firefox (M69 Results).
+- The bug log records the first four seats only (src/buglog.js 28): a 5v5 glitch is not fully in CJ's file.
 
 ## Now (19 Dec 2026, 00:30, Agent second chat, after M76 and M69)
 
