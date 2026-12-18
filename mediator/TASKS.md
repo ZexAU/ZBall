@@ -452,7 +452,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M115: The hoop stands back: the base behind the wall, an arm over the floor, nothing to run into
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Roadmap: line 2, fix what learning reveals (bots and the ball lose plays to it)
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do". 01:18: "smash out a few of these gameplay ones, like the hoop base".
@@ -467,7 +467,30 @@ Pass lines: 1. Off "same as baseline", on re-recorded; `npm run check` passes. 2
 Order (rule 18): before the push: lines 1 and 4, and line 2 on seeds 1 and 2; after it, the Mediator's: the rest of line 2, line 3.
 Reading rule: exact, seeded. Stop condition: 90 minutes.
 Expected in CJ's game: men run through the space behind the board; the throw-in after a basket is quicker; the hoop looks like an arena's.
-Results (Agent): -
+Results (Agent): **(19 Dec, main chat) Nobody and no ball on the floor touches the support any more: 333 touches by men and 37 by the ball in ten games before, 0 now. The base stands in a gap in the stands, and an arm leans out over the floor to the board.**
+- Commit f2bbfdf: src/hoop.js (`hoopBackMeshes`, `hoopSupport`, `updateHoopVisibility`, `hoopInWay`), fx.js (the gap in the stands), loop.js, scoring.js, bot.js, intercept.js, rules.js, tuning.js, panel.js, bugroots.js (generated); tools/hoop-touch.js (new: line 2), dunk-check.js (knows the new arm), baseline.txt; docs rules.md, CLAUDE.md, STATE.md (register); mediator/evidence/m115-hoop.jpg.
+- How: over the floor there is only a round tube, 22 cm thick, from 3.50 m up behind the board to 2.86 m at the wall; its underside is never below about 2.7 m, and the tallest player can be 2.25 m. Base, mast and struts are behind the wall, whose collider is in front of them. The board, rim and net are not touched. On the camera's side the whole support fades to 22%, by the test the walls use, the director's views included.
+  After a make the thrower walks straight out and may cross behind the board; his read of a pass now counts the board, the rim and the arm as in its way.
+- **Line 1, met, on the merged main (M66 and M110 in).** Off: `node tools/regression.js` "same as baseline", browser and headless. On: re-recorded, both agree. `npm run check` exit 0. `npm run sim:test`: the same 3 FAIL lines as in M107 (run before M66 was merged).
+- **Line 2, met,** `node tools/hoop-touch.js`. Seeds 1 to 5 were already done when you cut it; they were run before M110 and M66 were merged:
+
+  | | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
+  |---|---|---|---|---|
+  | Touches by a man on the floor | 169 (base) | **0** | 164 (base) | **0** |
+  | By the ball, low | 24 (base 13, pole 11) | **0** | 13 (base 11, pole 2) | **0** |
+  | By a man in the air | 14 (base) | 0 | 6 (base) | 0 |
+  | By the ball, up high | 4 (arm 3, pole 1) | 8 (arm) | 0 | 2 (arm) |
+  | Behind the line after a make, median / 9 in 10 | 0.75 / 1.01 s | 0.63 / 0.81 s | 0.84 / 1.28 s | 0.70 / 1.14 s |
+  | Throw-ins after a make lost | 10 of 223 | 0 of 216 | 13 of 204 | 17 of 215 |
+  | Frozen / placements | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+  Seeds 1 and 2 again with M110 in, on: on the floor 0; lost 0 of 87 and 5 of 85; 0 frozen, 0 placements. I claim no difference in the 5v5 throw-ins lost.
+- Line 3 is yours, but it had finished before your message: with the shot map as shipped, 1 of the 558 planned shots is wrong, 2 with the switch off (before M66 was merged). Use `node tools/calibrate.js --verify-only`, under a minute: `-- --verify` fires the whole grid and **rewrites src/shotmap.js**, which is what takes the time. It did that to me; I put the shipped map back.
+- Line 4: six stills looked at, and sent to CJ.
+- Found and mended on the way: the first arm had a flat top, and 112 of 300 balls dropped on it rolled to the wall and stayed there (free play; with rules on the wall ends the play). Round, 0 of 300.
+- Not done: played by hand; the claude.ai play link not republished.
+- CJ should see: nothing behind the board to run into, men running through there, and a hoop that hangs on an arm from the stands.
+- Time: 01:22 to 02:16 (size 45).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
