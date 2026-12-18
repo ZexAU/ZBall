@@ -304,14 +304,14 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
-- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js): M91, M98 (step 3, offence off the ball), then steps 6 (exploring) and 5
+- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js, offball.js): M98 (step 3, offence off the ball), M99, then steps 6 (exploring) and 5
   (screens), written by the Mediator when M91 is in. **The priority: tonight's overnight run depends on it (CJ, 12:28).**
 - **Second chat** (throw-ins, then src/offdef.js): M97 (step 4, defence off the ball), then M76, M69, M68, M66.
 - **Duet:** nothing open; the blind checks of finished work (M94, archive: passed its trial) go to a fresh Duet chat each time.
-Before tonight's run: M91, M97, M98 and step 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
+Before tonight's run: M97, M98 and step 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
 Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
-Backlog: M58 (body limits), the two-handed gather.
+Backlog: M58 (body limits), the two-handed gather, a held ball inside a man pressed against it and the deep crouch on landing with the ball (both 2v2 too, M91).
 **Owed, not yet written as tasks** (write each when its turn comes, from CJ's words in DECISIONS): the speed jump after the dunk release (M55);
 the ball off the palm in the slam (M59: the drawn arm about 14 cm short of the game's reach); any nearby defender challenges a dunk and help
 bodies push and are pushed; help defenders jump at the gather; blocks by contact (T24, T25 drafts); bodies against 5v5 stand-ins (the pin, M61,
@@ -331,60 +331,8 @@ its Why line are met.
 
 ## Open tasks
 
-## M91: 5v5 step 2: every body meets the ball: it bounces off them, and all ten catch, rebound and chase it
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
-Why: as M90. Today the ball passes straight through seats 3 to 5, and only two bots ever go for a loose ball.
-Spec: step 2 of M83's build: inside `fiveFree`, every body has ball contact, catches a pass meant for him, takes a ball that comes within his grab (as the help defender now), and
-chases a loose ball when he is the best placed of his team (`icChase` with all ten in it; one chaser a team). A rebound or loose ball won binds the winner as the handler. The
-limit M83 names stays and is written down: one attacker and one helper at a time jump with hands up.
-Must not change: 1v1 and 2v2, at all.
-Switch: inside `fiveFree`.
-Pass lines:
-1. As M90 line 1.
-2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, per seat: rebounds, loose balls won; every seat has at least one of each kind over ten games (seeds 1-10 if five are not enough).
-3. Steps in which the ball's centre is inside any of the ten bodies: 0, by the same count that gives more than 0 today.
-4. Two men of one team chasing the same loose ball: the count and the longest; placements over 0.5 m 0; frozen games against M90; games an hour.
-Reading rule: exact. Stop condition: as M90.
-Expected in CJ's game: in Watch 5v5 any of the ten picks up rebounds and loose balls, and the ball bounces off everyone.
-Results (Agent): **(18 Dec, main chat) All ten rebound, win loose balls and have the ball bounce off them. Line 3 is met for a loose ball and a ball in flight (2503 steps to 0), but not as literally written: two kinds of step are left, below.**
-- Commit d1c229c: src/five.js (`fiveBounce`, `fiveBallContact`, `fiveTake`, `fiveActor`, `fiveChaser`, `fiveChase`), help.js, teammate.js, bot.js, rules.js, stats.js, loop.js, intercept.js (a comment), panel.js (text), bugroots.js; tools/stall-find.js (the counts); docs headless-sim.md, CLAUDE.md, STATE.md; evidence/m91-sheet.jpg.
-  Built on M96; every figure below is from the two together, against 48bb084 (M96, without M91).
-- How: a man at a spot has the help defender's contact and grab (0.55 m, under 2.3 m), through the same catch, rebound and steal code as 2v2. One chaser a team: whoever of the five meets the ball soonest, read every 0.05 s, changed only for a man 0.1 s sooner; he then decides with `icChase` against the
-  other five. **The limit, written in docs/headless-sim.md:** one attacker off the ball and one helper at a time jump; hands up for a ball over 2.3 m are only for the handler, his guard and the man off the ball. The other six take what comes under 2.3 m.
-- Line 1, met: `node tools/regression.js` "same as baseline" (browser and headless) with `fiveFree` 0 and with it on. 1v1 and 2v2 seeds 1-3, whole log against 48bb084 (line 8, the settings dump, left out): 0 lines differ in all six. `npm run check` exit 0. `npm run sim:test`: 3 FAIL lines, the same 3 as before. `five-check.js same`: headless and browser play the same game.
-- Line 2, met in five games already (fewest, seeds 1-5: 10 rebounds, 7 loose balls). Seeds 1-10, rebounds / loose balls won ("won": first to hold a ball nobody held that was not a rebound, a team-mate's pass, a throw-in or the ball after a make; a pass cut out counts):
-
-  | | home1 | home2 | home3 | home4 | home5 | away1 | away2 | away3 | away4 | away5 |
-  |---|---|---|---|---|---|---|---|---|---|---|
-  | Before | 33 / 29 | 35 / 20 | 17 / 6 | 14 / 6 | 25 / 23 | 35 / 18 | 32 / 23 | 21 / 11 | 13 / 16 | 35 / 15 |
-  | After | 32 / 44 | 27 / 36 | 32 / 16 | 23 / 22 | 31 / 34 | 40 / 32 | 34 / 29 | 24 / 19 | 37 / 18 | 30 / 34 |
-
-- Line 3, seeds 1-10, steps with the ball's centre inside a body (120 a second; his own height):
-
-  | | Before | After |
-  |---|---|---|
-  | Loose or in flight, any of the ten | 2503 | **0** |
-  | Dead at a throw-in spot, a man standing over it (the rules pin the ball there, M71) | 767 | 397 |
-  | In a man's hands, and inside another man pressed up against him | 7789 | 9311 |
-  | In a man's hands, inside his own body | 25552 | 25361 |
-
-  The last two are how a held or dribbled ball is carried (2v2 has them too: 3476 and 6801 in three games); bodies never touch it there. Not in this Spec, so not touched.
-- Line 4, seeds 1-10: two of one team on one loose ball 533 times, longest 0.02 s, 7.0 s in all: each is the step or two in which one man hands over to a sooner one. Placements 0. Frozen 0 (before: 0). Stalls 4 (before 5). Games an hour, one core, two runs each: about 91 (before 89); CPU per sim second 58.4 ms against 56.5 (runs of one version differ by up to 2%).
-- **What got worse: more passes are cut out.** In play, seeds 1-10: 638 passes, 76 lost to the other side (12%); before, 559 and 13 (2%). The defence's chaser now goes for a pass he can reach. A probe (seeds 1-5, before M96) asked `fivePassRead` again as each pass left the hands: of 48 lost, 40 were no longer open by then, 8 were. So most are thrown into a
-  lane that was shut at the release, from the bot's own misjudgement (IQ) or from the lane closing after he chose; not separated. Possessions under 5 s: 408 of 1073 (before 268 of 965).
-- M96 still holds with ten men chasing: share of the held time within 1 m of the thrower 2.0%, touching 0.03%, over the line 1.0% (before 2.0, 0.08, 1.7). Walk-ons 3 (before 2). Throw-ins after a make lost 58 of 488 (before 68 of 498).
-- `five-check.js draw`, 60 s: nobody missing, doubled, misplaced or in the wrong kit, but it **fails on its "hips too low" line**: 28 of 36060 figures, 21 to 23% of height under standing against a limit of 20%. The listed ones are Red 5 landing from a jumping catch and going straight into the protecting stance. Plain main does it too (200 s: 5 figures, a handler, up to 22.4%), so it looks like the
-  handler's deep crouch, not M91; the 3 figures of a guard were not traced. The run before merging M96 had 0 low; that is the sheet in evidence.
-- Not done: watched only in eight stills; online and the bug log do not cover 5v5.
-- Corrected on the way: my first version still left the ball inside a man when it was squeezed between two; it now goes out sideways.
-- Proposed follow-ups, for the Mediator: (a) a handler looks once more as he lets go, and keeps the ball if the lane has shut; (b) a held ball and a body pressed against it; (c) hands up and a jump for a rebound for all ten.
-- Time: 17:03 to about 18:10 (size 45); the second half was re-running everything after M96 landed.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M97: 5v5 step 4: every defender chooses for himself (guard, help, switch, protect the rim, run back, box out)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the second chat, now (its own file; M91 is still open in five.js, loop.js and intercept.js: keep to one hook there)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the second chat, now (its own file, one hook in five.js: the main chat is on M98 beside it)
 Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do"; 17 Dec 15:18 (running back is an option the bots
 choose, not a script); 18 Dec 12:40 (ball first, then free movement, today). M83's table (archive): guard, help, protect the rim and run back exist and are generic; switch does not; box out only for the man on the ball.
 Passes if (put to CJ 18 Dec 17:45): each defender picks what to do from what he sees on the floor; when a man is beaten, one team-mate comes, not four; men swap when it makes sense; nobody is told where to stand.
@@ -407,7 +355,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M98: 5v5 step 3: every attacker without the ball goes where he wants
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, after M91's review
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Why: CJ, 17 Dec 11:52 ("open up the rules to allow them to do anything rather than coding in specific off-ball movements"); 18 Dec 15:28: "when they get picked up full court and their team mates run all the way down, they should know that passing is better than a
 1% shot. or better yet, their team mates learn to back up the ball carrier, but that is all for training to decide". Today: three men stand on fixed spots and the fourth picks among 10. In 68% of his decisions the handler has nobody to pass to, and five
 games hold about 50 shots at 1%, all a dead dribble with nobody in reach (M95, archive).
@@ -425,6 +373,21 @@ Pass lines:
 5. Each seat's share of attempts; points per possession; two team-mates within 1.5 m of each other, share of time; 0 placements over 0.5 m, 0 frozen; speed.
 Reading rule: exact, seeded. Stop condition: 60 minutes; push what works.
 Expected in CJ's game: in Watch 5v5 nobody waits in the corners; men cut, drift to open space, and some come back when the ball handler is stuck.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M99: 5v5: the passer looks once more as he lets go, and keeps the ball if the lane has shut
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes        For: the main chat, after M98
+Why: CJ, 18 Dec 13:42 and 15:28: a pass because it is "the correct decision". M91 (archive): of 48 passes lost in play, 40 were no longer open when the ball left his hands.
+Passes if: a bot holds on to a pass that has stopped being open, as a person would, and still gets caught out when his IQ is low.
+Spec: inside `fiveFree`: at the release the same read (`fivePassRead`) once more, through his IQ; shut: he keeps the ball and decides again. The release time does not change.
+Switch: inside `fiveFree`. Must not change: 1v1, 2v2, a throw-in (M89 has its own read).
+Pass lines: 1. As M98 line 1. 2. `node tools/stall-find.js --sizes 5 --seeds 1-10`, before and after: passes in play, lost to the other side (76 of 638 after M91), held back at the release, and what happened to those possessions. 3. No possession in which he starts and stops the
+same pass more than 3 times.
+Reading rule: exact. Stop condition: none.
+Expected in CJ's game: fewer passes thrown straight to a defender.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
