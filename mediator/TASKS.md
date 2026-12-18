@@ -299,42 +299,45 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
-## Mediator handoff (written 18 Dec 2026 12:10 by the Mediator chat of 17-18 Dec; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
+## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
-**Waiting for the Mediator's review (18 Dec, after the 12:06 chat's reviews):** nothing. M80 Done, M72 Done, M86 Done with nothing to build (M81 removed the
-path), M81 Not done (archive).
-**M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
-M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
-**Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
-- **Main chat:** M107 (before tonight's run), M99, M102, then 5v5 step 5 (screens), to be written.
-- **Second chat:** M104, M105 (all before tonight's run if they can be), then M76, M69, M68, M66.
-- **Duet:** M106 (before tonight's run; its usual chat). Also a blind check of 5v5 with M97 and M98 in (branch `checker-3`, seeds 21 to 24, main dd76893), in a fresh chat; CJ has the brief.
-**The direction for training (agreed with CJ, 18 Dec 22:01; DECISIONS):** the bots' hand-written scores are our opinions and the real limit on what they can find. Step 1, tonight: keep positions and outcomes (M106). Step 2, 19 Dec, measure only: from them, learn what a situation is worth (points to come for the team on the ball) and test it on games it has not seen
-against what our own scores predict; nothing in the game changes; if it is no better, stop and say so. Step 3, only if it is: use it in place of the hand-written worth in one place, where men go without the ball (M98), behind a switch, and look for things nobody wrote. Body limits, the rules and IQ stay. If one strategy eats all the others, that is a hole in the game to
-mend (CJ), not a reason to script against it.
-**Tonight's run (18 Dec):** starts about 01:30 to 02:30 (CJ, 21:44: "a good 4-5 hours away"), with M106 and M107 in at the least (M103 and M101 are in): `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, a quarter of the games normal, a quarter trying 1 choice in 5, half trying 1 in 2 (M106). It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
-Written before any result: about 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal half; throw-ins after a make lost 10 to 16%; points a possession 0.9 to 1.0 in the normal half and lower, not higher, in the trying half; dunks still far over the NBA's 6% of attempts;
-possessions still short (median under 8 s); no seat over 30% of its team's attempts on average; the dearest finding would be a tried choice that pays clearly better than the favourite over thousands of possessions. Anything far from this is explained before it is used.
-CJ's directions for a run, and whether this one has them: all ten choose (yes); what they try is recorded with what came of it (yes, with M103); raw material kept (yes); a frozen game skipped (yes); different builds (no: M30's rest); learning (no).
-Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
-again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
-Backlog: M58 (body limits), the two-handed gather, a held ball inside a man pressed against it and the deep crouch on landing with the ball (both 2v2 too, M91).
-**Owed, not yet written as tasks** (write each when its turn comes, from CJ's words in DECISIONS): the speed jump after the dunk release (M55);
-the ball off the palm in the slam (M59: the drawn arm about 14 cm short of the game's reach); any nearby defender challenges a dunk and help
-bodies push and are pushed; help defenders jump at the gather; blocks by contact (T24, T25 drafts); bodies against 5v5 stand-ins (the pin, M61,
-M71); M61's two stall fixes; the 0.1 to 0.2 m one-step jitter in open play (M51); the on-ball defender never sprints by choice (M79's
-finding); a fatigue line in the morning summary; shadow fouls (idea, fouls stay off: CJ 02:58); the tuning run's needs (plan section).
-**The overnight run:** `tools/stall-hunt.cmd` on CJ's PC (24 cores, about 3,100 games an hour); the summary `node tools/stall-hunt-sum.js
-stall-runs/<date>` (the data stays on his PC under `stall-runs/`; read it with the device tools, stage the `games-*.jsonl`, run the summary
-here on the run's commit). The first run's reading is in the plan section above; its summary is `mediator/overnight/2026-12-17-summary.txt`.
-Before each run: write what you expect first; check each of CJ's directions for that run against what it actually does, and tell him which are
-not in it; the run keeps its raw material (stats records and logs).
-**Working notes:** push to main from a clone made through `add_repo` (owner ZexAU, repo ZBall, access push); verify with `npm ci` and
-`CHROMIUM_PATH=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`; a bug log from CJ goes in
-`mediator/buglogs/`. Agent and Duet chats commit as "ZBall Agent", "Claude" or "Claude Duet": git does not say which chat. The archive only
-grows (rule 14: count `## M` before and after; read a file before opening it for writing). CJ: keep it lean (no double checks), report a hitch
-at once (Agent rule 9), plain words, a deferred part of his request gets its own task the same turn, and a task passes only when his words in
-its Why line are met.
+**First, the inbox (CJ's Go-live plan, step 7, is yours; this chat left it for you on purpose).** CJ's "ZBall briefing" doc (link in the project's instructions) has three tabs: Briefing (with "Ideas for the Mediator"), Go-live plan, Roadmap (only CJ edits it). Four ideas wait under New, all about how we work: an intent line on every task, one follow-up without his yes, rule 13 out
+of date, the roadmap line on every task. Write them into the rules above with his words quoted, then move each to Taken; edit nothing else in the doc. Read the whole Go-live plan: its "Before any builder runs on a schedule" table gives you an "Area:" line and a "needs" line for every task, the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one
+status line (187c883 flipped seven on 18 Dec). **Not before tonight's run has started** (plan step 0: nothing about the process changes during it).
+
+**Where each chat is (main 91d7d0a, 23:10):**
+| Chat | On | State |
+|---|---|---|
+| Main | M99 | In progress since 22:30, nothing pushed (size 15 min); CJ says it is stuck. CJ was asked to have it park M99 and do **M107** |
+| Second | M104 | In progress since 22:05, nothing pushed (size 25, stop at 40); CJ says it is stuck. Asked to push what works and write up the rest |
+| Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
+Then, main chat: M107, M99, M102, 5v5 step 5 (screens, unwritten). Second chat: M104, M105, M76, M69, M68, M66. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
+
+**Tonight's run (night of 18 Dec), CJ starts it, about 01:30 to 02:30:** `tools\stall-hunt.cmd` on his PC; it updates itself to main first. 5v5 only, 8 hours, ten identical 75-overall players, fouls off, games in turn at explore 0, 0.2, 0.5, 0.5, positions and outcomes kept (M106).
+- *Before it starts:* M107 in and reviewed. **Without M107 the positions after every catch are wrong (in about 4 of 10 changes of ball handler the speed jumps by over 4 m/s), so the night would be a rehearsal, not data to learn from:** say so to CJ and let him choose. M104 strongly wanted (the handler sees two of five defenders), M105 wanted. Main must pass its own check
+  (`node tools/regression.js`), then one 5-minute hunt with the .cmd's options less `--update`.
+- *The question it answers, in CJ's words:* "a night of exploring is better than a night of our opinions" (22:01): what do the bots run into when they try other things, and what came of it.
+- *What it can never produce:* a bot that has learned anything; a play made of something no bot can do or see (a leak-out without M105, a screen, a second man jumping for a rebound); a fair price of builds (all ten are the same).
+- *Expected, written before any result:* 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal quarter; throw-ins after a make lost 10 to 16% (6 to 10% with M107); points a possession 0.9 to 1.0 normal, lower where they try more; dunks far over the NBA's 6% of attempts (47% on dd76893; less if
+  M104 is in); turnovers about a third of possessions (less with M107); possessions short (median under 8 s); no seat over 30% of its team's attempts on average. Anything far from this is explained before it is used. The dearest finding: a tried choice that pays clearly better than the favourite over thousands of possessions.
+- *In the morning:* data on CJ's PC under `stall-runs/<date>/` (device tools; stage the `games-*.jsonl` and `track/`); `node tools/stall-hunt-sum.js stall-runs/<date>` on the run's commit; `node tools/track-check.js <folder> --no-probe`; keep the summary in `mediator/overnight/`. Read it against the lines above, tell CJ in plain words, then M108.
+
+**The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
+nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
+
+**What was built today (all in the archive with its numbers):** throw-ins for people and bots (M80, M81, M88, M89, M96, M101), no more frozen games (M85, M92), 5v5 where all ten play the ball and choose (M83, M90, M91, M95, M97, M98), exploring and the record (M93, M100, M103, M106). Not done: M81, M87, M90 (each carried by a later task). CJ's examples to judge by, in `mediator/buglogs/`: a play he loved (20:19, drive and
+kick: count plays like it before and after any change of weights) and the full-court heave (20:30).
+
+**Open with CJ, put to him and not answered:** the "Passes if" of M96 (done as he described), M97, M98 (built), M99, M102, M105, M107, M108. Under the new way of working M99, M102, M105 and M108 need his yes before a builder starts them by itself.
+
+**Parked:** M30, M27, M26, M11 (CJ, 18 Dec 12:24: "open them so we can revisit"; M30 needs a rewrite: random builds are what is left of it). None serves roadmap line 1 or 2 today, unless random builds do: ask him.
+**Backlog:** M58 (body limits), the two-handed gather, a held ball inside a man pressed against it, the deep crouch on landing with the ball (the last two 2v2 as well, M91), the ball's last 0.6 m jump into the hands at a catch, a team-mate catching his own side's shot (1 in 100), shots from behind the backboard (M87), hands up for a rebound for all ten, one pass speed (13 m/s, 16 m), the bug log recording four seats of ten,
+`shot-live.js`'s elbow check failing at random, 2v2's one-frame squat of the help defender, the Agent's other proposals in STATE "Now".
+**Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (47% of 5v5 shots are dunks); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
+
+**How this chat worked, for yours:** clone through `add_repo` (owner ZexAU, repo ZBall, access push), `npm ci`, `export CHROMIUM_PATH=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`. Commit as "ZBall Mediator", straight to main, docs only. A review: the diff, both regressions (`--node --set <switch>=0`), the named run again, and one count of your own
+(`mediator/checks/`, with last readings), then CJ's words, then the Pass lines. Two cores: a 5v5 game is about 40 s, and `five-check.js draw` can outlast a 10-minute call. The archive only grows (rule 14). Agent chats commit under several names; git does not say which chat. A run may sit finished while CJ is away: read main before telling him the state. Blind checks: `mediator/checker-record.js`, a branch
+`checker-N`, a fresh Duet chat, the brief with his words and none of ours; check each finding against the log (a third were false alarms). CJ wants it lean, plain, hitches at once, one thing to paste at a time.
 
 ## Open tasks
 
@@ -453,32 +456,23 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M106: Tonight's games keep where everyone was and what came of it, and three games in four explore
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main (tools only)        Size: 40 minutes        For: Duet, now (**before tonight's run, about 01:30**; no change in `src/`)
-Why: CJ, 18 Dec 21:59: "thats my biggest concern for the training. they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, to learning what a position is worth from results in place of our formulas: "yup. a night of exploring is better than a night of our opinions". Tonight's record has the choices and the score, not the positions: without them the night
-cannot be learned from.
-Passes if (agreed with CJ 22:01): from tonight's files alone, with no game code and no re-run, one can put every moment of every possession (all ten men, the ball, the clocks) next to what that possession brought.
-Spec: tools/stall-find.js `--track FILE` (used by tools/stall-hunt.js for every 5v5 game, under the run's folder, gzipped): five rows a game second, only reading the game. (1) A row: seed, possession number, t, game clock, shot clock, team on the ball, ball x y z and its state (held, dribble, free, throw-in stage), who has it, and for each of the ten seats x, z, vx, vz, feet above the floor, facing, his bar, what he is doing (his
-last CHOICE action) and whether that was drawn. Metres and seconds, 2 decimals; a header line names the columns, and the README beside it the units, the court and the sides. (2) One line a possession: team, how it started, how it ended, points, the points of the next possession, start and end t. (3) One line a game: seed, explore level, builds, commit, score, frozen or not. (4) tools/stall-hunt.js `--explore` takes a list played
-in turn by seed, `0,0.2,0.5,0.5` in stall-hunt.cmd: a quarter normal, a quarter trying 1 in 5, half trying 1 in 2; the summary prints a column a level in place of the two halves. The second chat's M103 also edits that .cmd (5v5 only): pull first, keep both.
-Must not change: `src/`; any game (the same seed gives the same log with tracking on and off); the summary's other lines.
-Switch: none (tools).
-Pass lines: 1. 5v5 seeds 1 and 2, whole log with and without `--track`: identical. 2. A small reader (tools/track-check.js) on the files: rows join to possessions, possession points add up to the box score exactly, ten men every row, positions within 1 cm of the game's for 100 random rows; it fails on a file with one row removed. 3. Size a game and the night's total at 6,000 games
-(say so in the run's disk estimate; over 10 GB, lower the rate, not the columns); the cost in speed, under 5%. 4. A 5-minute hunt with the .cmd's options less `--update`: every level in the summary, 0 errors.
-Reading rule: exact. Stop condition: 60 minutes: push (1) to (3) and say what is missing.
-Expected in CJ's game: nothing. Tomorrow the night can be learned from.
-Results (Duet, 18 Dec 22:03 to 22:45 Adelaide, about 42 minutes): code in **52d17cd** (on main after M101 and the Mediator's docs). Nothing in `src/` (`git diff ed3264b 52d17cd --stat -- src` is M101's own commit b300f87 only).
-Files: `tools/stall-find.js` (`--track FILE`, `--track-rate` (default 5), `--probe FILE --probe-steps` for the checker), `tools/track-check.js` (new), `tools/stall-hunt.js` (`--explore` list, `--track` on every 5v5 game into `<run>/track/`, `--no-track`, the disk estimate), `tools/stall-hunt-sum.js` (a column a level, in place of the two halves), `tools/stall-hunt.cmd` (`--explore 0,0.2,0.5,0.5`; M103's `--sizes 5` kept; CRLF kept).
-What a file holds (`game-5v5-<seed>.tsv.gz`, tab-separated, each kind after its own H header line; README.md written beside them with the units, the court and the sides):
-- G, one line: seed, size, explore, builds, commit, home, away, frozen, over, sim, rate, hz, rows, poss, seats (the R column order), set, kits (each seat's team, height, ratings kit).
-- P, one line a possession (STATS.poss): poss, team, start (the game's words, e.g. "a steal"), end (how the next began; the last: the final horn, frozen or cut off), pts, ptsOther (the other side's points in that time), nextPts, skipped, t0, t1.
-- R, 5 rows a second of **sim time** (the clock runs on through dead balls, so throw-ins and free throws are in): seed, poss (0 before the first), step, t, game clock, shot clock, team, phase, ball x y z, bstate (held, dribble, free, mate), inbound stage, has; then for each of the ten seats x, z (the point the game draws him at, as stall-find's placements read it), vx, vz, feet, facing (radians), bar, act (side:action of his last CHOICE line, read off the log as it is written), drawn.
-Pass 1 (identical with and without `--track`): on main d8c0642 (with M101), 5v5 seeds 1 and 2, `--log` files byte for byte the same (`cmp`: 25,015 and 24,478 lines) and the game's record (the `--jsonl` line) the same but for the wall-clock time. (First try: the record with tracking off carried an empty `track` key; removed before the push, seed 1 re-run: same.) Also the same on ed3264b, before M101.
-Pass 2 (`node tools/track-check.js <folder> [--selftest]`): seeds 1 and 2 on d8c0642 pass every check (columns, rows every 24 steps with none missing, every row inside its possession, ten men every row, possession points add up to 59-56 and 51-61 exactly, nextPts and t1 join), and the probe: 100 random rows a file played again, 1,000 positions each, largest difference 0.0050 m (the 2-decimal rounding). One row taken out: fails ("G says 3415 rows, the file has 3414", and the step gap). Known bad for the probe: one man moved 3 cm in every row fails (largest difference 0.035 m; I meant to move x and the script moved z; caught either way). The 9 track files of each 5-minute hunt pass the file checks (`--no-probe`).
-Pass 3: 0.49 to 0.51 MB a 5v5 game gzipped (3,300 to 3,530 rows); at 6,000 games **3.05 GB**, under 10 GB, so the rate stays 5 a second; the run's disk estimate now says so ("of it the track (M106): 0.51 MB a 5v5 game, 3.05 GB at 6,000 games"). Speed, 5v5 seed 3, one game at a time, alternating: off 76.3, 77.4, 76.5 s; on 80.8, 75.8, 73.2 s (means 76.7 and 76.6); seed 1 off 74.5, on 73.3. No cost shows beyond the spread between identical runs (about 3%).
-Pass 4: `node tools/stall-hunt.js --hours 0.0833 --builds average --sizes 5 --explore 0,0.2,0.5,0.5` on d8c0642 (this cloud machine, 3 processes): 11 games (2 the repeat pair), 0 errors; levels by seed 0, 0.2, 0.5, 0.5 in turn; the summary prints "a column an explore level (0, 0.2, 0.5)": games 3, 2, 4, frozen 0, errors 0, points a possession 0.918, 0.821, 0.775, and the choice table with a group of columns a level. The summary's other sections are unchanged code.
-Not run: `npm run check` and the browser checks (tools only, and browsers cannot be downloaded in this cloud machine). The whole night on CJ's PC is not run here.
-Notes and proposals (the Mediator decides): (a) `docs/launcher.md` / `docs/headless-sim.md` do not yet mention `--track` and the explore list (outside Duet's lane). (b) The repeat pair writes seed 1's track twice to one file name (the same game, so the same file). (c) M107 (opened after this) changes `src/`; the track needs nothing new for it.
+## M108: Does a value learned from the night predict points better than our own scores? (measure only)
+Status: Open (needs the night's data, and CJ's yes to "Passes if")        Issue: -        Opened: 18 Dec 2026        Branch: main (tools and a report; nothing in `src/`)        Size: 90 minutes        For: to be given by the next Mediator (Duet if its workspace can hold 3 GB, else the second chat)
+Roadmap: line 1, independent learning.
+Why: CJ, 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, asked whether to learn what a position is worth from results in place of our formulas: "yup"; 22:34: "the actual allowing bots to make decisions and learn freely was never spec'd".
+The question it answers: from where everybody stands right now, how many points come of it, and do the games know that better than we do?
+What its Spec can never produce: a bot that plays differently. It only says whether there is something to learn from. If the answer is yes, the next task lets one choice use it; that is where a bot may do what nobody wrote.
+Passes if (to be put to CJ): on games it has never seen, the learned value is closer to the points that really came than our own scores are, by more than chance.
+Spec: from the track files (M106), nothing re-run. (1) For each row in live play with a team on the ball: the target is the points that team makes in this possession less the points the other makes in its next. (2) A value learned from what the row holds about bodies, ball and clocks, the same whichever way the court lies and whichever seat is who; no name of a choice and none of our scores among its inputs. Simple first (a small
+boosted tree or net on sorted distances to ball, rim and nearest men), a richer one only if it beats it. (3) Split by game, never by row: learn on 70%, choose on 15%, judge once on the last 15%. (4) Against: the average; score and clock alone; and our own worth, the best score on the handler's last CHOICE line, brought to points by a straight line fitted on the learning games. (5) By explore level, learned on each and judged on each: does it need the exploring?
+(6) What it has found: ten positions it prizes and we do not, and ten the other way, as small floor pictures with seed and time, so CJ can look them up; one of them a man alone near the far rim as a shot goes up, if it is there.
+Must not change: `src/`; the files.
+Switch: none (measure only).
+Pass lines: 1. The judge first: shuffled targets learn nothing (error equal to the average's); a feature that gives away the answer is caught (the error falls to near 0 on a known-bad run). 2. Error on the last 15% for each of (4), with a spread from games drawn again 200 times; the learned value beats ours by more than that spread, or the answer is no. 3. Calibrated: ten bins of predicted against real points. 4. The table of (5) and the twenty pictures of (6). 5. The
+command, the time and the memory; run twice, the same numbers.
+Reading rule: the spread in line 2. Stop condition: if the learned value is no better than ours on games not seen, stop there and say what is missing from the data; nothing is put in the game.
+Expected in CJ's game: nothing. A yes or no, and twenty positions to look at.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

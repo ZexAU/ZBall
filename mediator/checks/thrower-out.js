@@ -1,0 +1,8 @@
+const {createContext}=require('../../sim/context');(async()=>{const size=+process.argv[2],A={n:0,out1:0,out2:0,out3:0,heave:0,heaveOut:0,shots:0};for(const seed of [1,2,3]){const g=await createContext({seed,logMax:1e6,settings:{fiveOn:size===5?1:0,mateOn:true,defOn:true,rulesMode:'full',gameMinutes:10}});
+const r=JSON.parse(g.run(`(()=>{${size===5?'P.fiveOn=1;fiveWatch();':`P.rulesMode='full';teamSizeSet(2);if(!P.defOn)defSetOn(true,true);watchSet(true,true);`}__reseed();const D=window.__demo,pad={x:0,y:0,sprint:false,protect:false,rs:{x:0,y:0,m:0}},C={n:0,out1:0,out2:0,out3:0,heave:0,heaveOut:0,shots:0};
+const at=p=>(p.role==='help'||p.role==='spot')?p.h:p===CTX.off?mate:p===CTX.dfn?defBody.translation():playerBody.translation();let thr=null,prev=null,ns=0;
+while(rules.phase!=='over'&&simTime<1200){D.play(1,pad);const ib=rules.inbound;if(ib&&ib.stage==='hold')prev=CTX.att;if(!ib&&prev){thr={p:prev,t:simTime,team:prev.team,k:0};prev=null}if(ib)thr=null;
+if(thr){const q=at(thr.p),o=isOut(q.x,q.z,0);if(roles.pl!==thr.team){thr=null}else{const d=simTime-thr.t;if(thr.k===0&&d>=1){thr.k=1;C.n++;if(o)C.out1++;thr.o=o}if(thr.k===1&&d>=2){thr.k=2;if(o)C.out2++}if(thr.k===2&&d>=3){thr.k=3;if(o)C.out3++}}}
+if(STATS.shots.length>ns){const s=STATS.shots[ns];ns=STATS.shots.length;C.shots++;}
+if(track&&track.kind==='shot'&&!track.seenH){track.seenH=1;const f=track.from||playerBody.translation(),H=track.h;if(Math.hypot(H.x-f.x,H.z-f.z)>12){C.heave++;if(thr){const q=at(thr.p);if(isOut(q.x,q.z,0))C.heaveOut++}}}}
+return JSON.stringify(C)})()`));for(const k in r)A[k]+=r[k]}console.log(size+'v'+size,A)})();
