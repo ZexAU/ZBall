@@ -1,18 +1,20 @@
 // run.js: WHAT IS A POSITION WORTH? (research L1, the groundwork of M108; measure only.) One command over a folder of nights:
 //
-//   node tools/research/value/run.js <folder> [--threads N] [--every 3] [--turns 1] [--levels] [--out <folder>] [--games N] [--no-ours]
+//   node tools/research/value/run.js <folder> [--threads N] [--every 3] [--turns 1] [--levels] [--out <folder>] [--games N] [--no-ours] [--judge-from SEED]
 //
 // <folder>: a night of tools/stall-hunt.js, or a folder of nights (every track/game-5v5-<seed>.tsv.gz below it, and logs/ beside track/ for our own scores).
 // --every 3: one row in three (0.6 s apart). --turns 7: every seventh of the games is judged in turn, by a value learned without it (turn 0 is always the
 // one that counts; the rest use all the games to narrow the spread). --levels: learned on each explore level, judged on each. --out: the model, the
 // numbers (result.json) and every judged row's prediction (rows.json, rows.f32) for a closer look. It writes nothing else and changes no game file.
+// --judge-from SEED: no dealing: every game from that seed on is judged, once, by a value learned (6/7) and chosen (1/7) on the games below it only.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const T = require('./track'), { load } = require('./load'), { fitBest, line, predictOne, rng } = require('./learn'), J = require('./judge');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const DIR = args[0], THREADS = Math.max(1, +arg('--threads', Math.max(1, os.cpus().length - 1))), EVERY = +arg('--every', 3), TURNS = Math.min(7, Math.max(1, +arg('--turns', 1))), OUT = arg('--out', null), MAXG = +arg('--games', Infinity), LEVELS = args.includes('--levels'), WITHOURS = !args.includes('--no-ours');
+const DIR = args[0], THREADS = Math.max(1, +arg('--threads', Math.max(1, os.cpus().length - 1))), EVERY = +arg('--every', 3), TURNS = args.includes('--judge-from') ? 1 : Math.min(7, Math.max(1, +arg('--turns', 1))), OUT = arg('--out', null), MAXG = +arg('--games', Infinity), LEVELS = args.includes('--levels'), WITHOURS = !args.includes('--no-ours'), JFROM = +arg('--judge-from', 0);
 const t0 = Date.now(), say = s => console.log(s), sec = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'; let rss = 0; const mem = () => { rss = Math.max(rss, process.memoryUsage().rss); };
 
+const deal = (metas, turn) => JFROM ? J.split(metas, 0).map((k, i) => metas[i].seed >= JFROM ? 'judge' : k === 'judge' ? 'learn' : k) : J.split(metas, turn);
 (async () => {
   if (!DIR || !fs.existsSync(DIR)) { console.error('run.js <folder of nights>'); process.exit(1); }
   const { games, metas, N, nP, F, pool, X, y, gameOf, poss, step, raw, pid, weight, lv, edges } = await load(DIR, { threads: THREADS, every: EVERY, games: MAXG, withOurs: WITHOURS, say, sec, mem });
@@ -24,13 +26,13 @@ const t0 = Date.now(), say = s => console.log(s), sec = () => ((Date.now() - t0)
 
   const learnedAll = new Float32Array(N), lineAll = new Float32Array(N), oursAll = new Float32Array(N), clockAll = new Float32Array(N), avgAll = new Float32Array(N); let model0 = null, judge0 = null;
   for (let turn = 0; turn < TURNS; turn++) {
-    const S = J.split(metas, turn), learn = rowsOf(S, 'learn'), choose = rowsOf(S, 'choose'), judge = rowsOf(S, 'judge'), o = { learn, choose, minLeaf, seed: 1 + turn };
+    const S = deal(metas, turn), learn = rowsOf(S, 'learn'), choose = rowsOf(S, 'choose'), judge = rowsOf(S, 'judge'), o = { learn, choose, minLeaf, seed: 1 + turn };
     const M = { learned: fitBest(pool, { ...o, y, cols: inC }), clock: fitBest(pool, { ...o, y, cols: clock }) }, avg = avgOf(learn);
     if (hasOurs) { M.line = line(raw.ourBest, y, learn); M.ours = fitBest(pool, { ...o, y, cols: ourC }); }
     for (const r of judge) { learnedAll[r] = M.learned.pred[r]; clockAll[r] = M.clock.pred[r]; avgAll[r] = avg; if (hasOurs) { lineAll[r] = M.line.pred[r]; oursAll[r] = M.ours.pred[r]; } } mem();
     if (turn) { say(`turn ${turn}: the learned value explains ${pc(1 - J.total(J.perGame(M.learned.pred, y, judge, gameOf)) / J.total(J.perGame(avg, y, judge, gameOf)))} of the points on its unseen games (${sec()})`); continue; }
     model0 = M.learned; judge0 = judge; const cnt = k => new Set(S.map((s, i) => s === k ? i : -1).filter(i => i >= 0)).size;
-    say(`\nSPLIT by seed: ${cnt('learn')} games to learn (${learn.length} rows), ${cnt('choose')} to choose (${choose.length}), ${cnt('judge')} to judge once (${judge.length})`);
+    say(`\nSPLIT by seed${JFROM ? ' (judged: every seed from ' + JFROM + ')' : ''}: ${cnt('learn')} games to learn (${learn.length} rows), ${cnt('choose')} to choose (${choose.length}), ${cnt('judge')} to judge once (${judge.length})`);
     // THE JUDGE FIRST
     const sh = []; for (let k = 0; k < 5; k++) { const R = rng(100 + k), P = Array.from({ length: nP }, (_, i) => i), val = new Float32Array(nP), ys = new Float32Array(N); for (let r = 0; r < N; r++) val[pid[r]] = y[r];
       const isJ = new Uint8Array(nP); for (const r of judge) isJ[pid[r]] = 1; const Q = P.filter(p => !isJ[p]); for (let i = Q.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [Q[i], Q[j]] = [Q[j], Q[i]]; } const to = val.slice(); { const src = P.filter(p => !isJ[p]); src.forEach((p, i) => { to[p] = val[Q[i]]; }); }
@@ -55,13 +57,13 @@ const t0 = Date.now(), say = s => console.log(s), sec = () => ((Date.now() - t0)
   const gs = Object.entries(model0.gain).map(([f, g]) => [T.COLS[f], g]).sort((a, b) => b[1] - a[1]), tot = gs.reduce((a, q) => a + q[1], 0) || 1; say(`\nwhat the learned value looks at most: ${gs.slice(0, 15).map(([k, g]) => k + ' ' + (100 * g / tot).toFixed(0) + '%').join(', ')}`);
   if (LEVELS) { say(`\nBY EXPLORE LEVEL: learned on one level (its learn and choose games), judged on each level's judging games${all ? ', 7 turns' : ''}; explained, 95% of draws\n| Learned on | games | ${lv.map(e => 'judged on ' + e).join(' | ')} |\n|---|---|${lv.map(() => '---|').join('')}`); res.byLevel = {};
     for (const a of [...lv, 'all']) { const p = new Float32Array(N), av = new Float32Array(N), J2 = []; let ng = 0;
-      for (let turn = 0; turn < TURNS; turn++) { const S = J.split(metas, turn), lev = a === 'all' ? null : a, learn = rowsOf(S, 'learn', lev), choose = rowsOf(S, 'choose', lev), judge = rowsOf(S, 'judge'); ng = S.filter((s, i) => s === 'learn' && (lev == null || metas[i].explore === lev)).length; const m = a === 'all' ? null : fitBest(pool, { y, learn, choose, minLeaf, cols: inC, seed: 1 + turn });
+      for (let turn = 0; turn < TURNS; turn++) { const S = deal(metas, turn), lev = a === 'all' ? null : a, learn = rowsOf(S, 'learn', lev), choose = rowsOf(S, 'choose', lev), judge = rowsOf(S, 'judge'); ng = S.filter((s, i) => s === 'learn' && (lev == null || metas[i].explore === lev)).length; const m = a === 'all' ? null : fitBest(pool, { y, learn, choose, minLeaf, cols: inC, seed: 1 + turn });
         const mean = new Map(lv.map(e => [e, avgOf(rowsOf(S, 'learn', e))])); for (const r of judge) { p[r] = m ? m.pred[r] : learnedAll[r]; av[r] = mean.get(metas[gameOf[r]].explore); J2.push(r); } }
       say(`| ${a} | ${ng} | ${lv.map(e => { const R = J2.filter(r => metas[gameOf[r]].explore === e), Q = J.compare({ average: av, v: p }, y, R, gameOf); (res.byLevel[a] = res.byLevel[a] || {})[e] = [Q.share('v'), ...Q.shareRange('v')]; return pc(Q.share('v')) + ' (' + Q.shareRange('v').map(pc).join(' to ') + ')'; }).join(' | ')} |`); mem(); }
     say('(the average it is set against is that level\'s own)'); }
   // the kept trees give the same number row by row as the fast way
   { let d = 0; for (let i = 0; i < 200; i++) { const r = judge0[Math.floor(i * judge0.length / 200)]; d = Math.max(d, Math.abs(predictOne(model0, f => X[f * N + r]) - model0.pred[r])); } say(`\nthe saved trees against the fast run on 200 rows: largest difference ${d.toExponential(1)}`); }
   if (OUT) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'model.json'), JSON.stringify({ cols: T.COLS, edges, ...model0, pred: undefined })); fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify(res, null, 1));
-    const cols = { y, learned: learnedAll, line: lineAll, ours: oursAll, clock: clockAll, average: avgAll, game: Float32Array.from(gameOf), poss: Float32Array.from(poss), step: Float32Array.from(step), ...raw }; fs.writeFileSync(path.join(OUT, 'rows.json'), JSON.stringify({ n: N, cols: Object.keys(cols), judged: all ? 'all' : 'turn 0', part: J.split(metas, 0), games: games.map(g => ({ file: g.file, seed: g.meta.seed, explore: g.meta.explore })) })); const fd = fs.openSync(path.join(OUT, 'rows.f32'), 'w'); for (const k of Object.keys(cols)) fs.writeSync(fd, Buffer.from(cols[k].buffer, cols[k].byteOffset, cols[k].byteLength)); fs.closeSync(fd); }
+    const cols = { y, learned: learnedAll, line: lineAll, ours: oursAll, clock: clockAll, average: avgAll, game: Float32Array.from(gameOf), poss: Float32Array.from(poss), step: Float32Array.from(step), ...raw }; fs.writeFileSync(path.join(OUT, 'rows.json'), JSON.stringify({ n: N, cols: Object.keys(cols), judged: all ? 'all' : 'turn 0', part: deal(metas, 0), games: games.map(g => ({ file: g.file, seed: g.meta.seed, explore: g.meta.explore })) })); const fd = fs.openSync(path.join(OUT, 'rows.f32'), 'w'); for (const k of Object.keys(cols)) fs.writeSync(fd, Buffer.from(cols[k].buffer, cols[k].byteOffset, cols[k].byteLength)); fs.closeSync(fd); }
   mem(); pool.close(); say(`\ntime ${sec()}, memory at most ${(rss / 1e9).toFixed(2)} GB (${(rss / games.length / 1e6).toFixed(2)} MB a game)`);
 })().catch(e => { console.error(String(e && e.message || e)); process.exit(1); });

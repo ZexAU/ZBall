@@ -19,7 +19,7 @@ const INPUTS = [
   ...[1, 2, 3, 4, 5].flatMap(i => ['Rim', 'Ball', 'ToRim'].map(k => 'd' + i + k)),
   'attAhead', 'defAhead', 'openNear', 'openFar', 'attBar', 'defBar', 'attBack', 'spread'];
 const OURS = ['ourBest', 'ourShoot', 'ourDrive', 'ourAttack', 'ourPass', 'ourHold', 'ourAge'];
-const EXTRAS = ['scoreDiff', ...OURS, 'leakAnswer', 'leakEnd', 'leakLeft'];
+const EXTRAS = ['scoreDiff', ...OURS, 'leakAnswer', 'leakEnd', 'leakLeft', 'leakOwn'];
 const COLS = [...INPUTS, ...EXTRAS];
 
 // distance of point p to the segment a-b, and how far along it the nearest point is (0..1)
@@ -58,11 +58,12 @@ const END = { 'the made basket': 0, 'a defensive rebound': 1, 'a steal': 2, 'out
 
 // the target of every possession: own points in it, less the other side's in its next one. A possession with no true end (the game was frozen or cut
 // off, in it or in the one after it) has none (null) and its rows are left out. The final horn is a true end.
-function targets(P, whole) {
+function targets(P, whole, half = null) {   // half: a list to be filled with the first part alone, his own side's points
   return P.map((p, i) => {
     let own = p.pts - p.ptsOther, j = i + 1;
     while (j < P.length && P[j].team === p.team) { own += P[j].pts - P[j].ptsOther; j++; }   // kept by the same team: still his side's go
     if (!whole && j >= P.length - 1) return null;
+    if (half) half[i] = own;
     return own - (j < P.length ? P[j].pts - P[j].ptsOther : 0);
   });
 }
@@ -85,7 +86,7 @@ function readGame(file, { every = 3, withOurs = true } = {}) {
   for (const l of L) { const k = l.slice(0, 2); if (k === 'R\t') { rows.push(l); continue; } const c = l.split('\t');
     if (c[0] === 'H') { if (c[1] === 'G') gh = c.slice(2); else if (c[1] === 'P') ph = c.slice(2); else rh = c.slice(2); }
     else if (c[0] === 'G') G = Object.fromEntries(gh.map((n, i) => [n, c[i + 1]])); else if (c[0] === 'P') { const o = Object.fromEntries(ph.map((n, i) => [n, c[i + 1]])); for (const n of ['poss', 'pts', 'ptsOther', 't0', 't1']) o[n] = +o[n]; P.push(o); } }
-  const ix = Object.fromEntries(rh.map((n, i) => [n, i + 1])), seats = G.seats.split(','), at = seats.map(id => ix[id + '_x']), whole = G.frozen !== '1' && G.over === '1', Y = targets(P, whole);
+  const ix = Object.fromEntries(rh.map((n, i) => [n, i + 1])), seats = G.seats.split(','), at = seats.map(id => ix[id + '_x']), whole = G.frozen !== '1' && G.over === '1', OWN = [], Y = targets(P, whole, OWN);
   const meta = { seed: +G.seed, explore: +G.explore, commit: G.commit, builds: G.builds, size: +G.size, home: +G.home, away: +G.away, frozen: G.frozen === '1', poss: P.length, rows: rows.length, left: {} };
   const score = []; { let h = 0, a = 0; for (const p of P) { score.push(h - a); const d = p.pts - p.ptsOther; if (p.team === 'home') h += d; else h -= d; } meta.sumOk = h - a === meta.home - meta.away; }
   const lf = withOurs ? logOf(file) : null, ours = lf ? readOurs(lf) : null; meta.ours = !!ours;
@@ -105,7 +106,7 @@ function readGame(file, { every = 3, withOurs = true } = {}) {
     let o = null; if (ours && ours[has]) { const Q = ours[has]; for (let i = Q.length - 1; i >= 0; i--) if (Q[i].t <= t + 0.005) { if (Q[i].t >= since - 0.005) o = Q[i]; break; } }
     const nn = x => x == null ? NaN : x;
     v.push(score[pi] * sx, ...(o ? [o.best, nn(o.shoot), nn(o.drive), nn(o.attack), nn(o.pass), nn(o.hold), t - o.t] : [NaN, NaN, NaN, NaN, NaN, NaN, NaN]));
-    v.push(Y[pi], END[p.end] == null ? 4 : END[p.end], p.t1 - t);
+    v.push(Y[pi], END[p.end] == null ? 4 : END[p.end], p.t1 - t, OWN[pi]);
     for (const q of v) X.push(q); y.push(Y[pi]); info.push(pi + 1, +c[ix.step]);
   }
   return { meta, n: y.length, X: Float32Array.from(X), y: Float32Array.from(y), info: Int32Array.from(info) };
