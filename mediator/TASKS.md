@@ -437,11 +437,11 @@ CJ: answer | mediator | Chats that start themselves: how many tasks a day, and i
 ## Open tasks
 
 ## M112: The rim clanks only on a miss, off the outside of the rim
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
 Result: -
 Area: src/fx.js, src/shooting.js (reads `planned`), tools/brick-count.js
-CJ: start | new chat | The rim only clanks when a shot misses. Sound only, about 15 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". 18 Dec 03:04: the brick noise is the "ball bouncing off the rim after a bad miss". M76 (archive) let a made long shot that brushes the rim clank; the Mediator passed it, wrongly.
