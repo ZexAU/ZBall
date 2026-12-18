@@ -332,7 +332,7 @@ its Why line are met.
 ## Open tasks
 
 ## M96: Nobody may crowd the man throwing the ball in
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now
 Why: CJ, 18 Dec 16:45, watching 5v5: "the biggest one was the cause of inbound issues. the opponent bots are allowed to run back and forth in the face of the inbounder, so half the time the body would just collide leading to
 sequences of back to back turn overs". Measured (Mediator, seeds 1 to 3), main before M89 / after it: an opponent within 1 m in 63 / 51% of 2v2 throw-ins and 63 / 38% in 5v5; their bodies touch in 43 / 31% and 42 / 16%; an opponent
 stands over the line for 34 / 28% and 31 / 25% of the time the ball is held. M89 taught the thrower to throw round them; nothing limits the opponents.
@@ -352,7 +352,36 @@ Pass lines:
 5. A pad script: a person guarding the throw-in runs at the thrower: he stops at the limit, keeps control, nothing is lost or called.
 Reading rule: exact. Stop condition: if steals fall to 0, the space is too much: stop and say what value keeps some.
 Expected in CJ's game: defenders stand off the inbounder instead of running through him; throw-ins come in cleanly and can still be picked off by reading them.
-Results (Agent): -
+Results (Agent, 18 Dec, second chat): **opponents now keep 1 m off the thrower and inside the line, bot or person. Line 2's "touching 0" is NOT fully met: 17 of 730 throw-ins (219 of 729 with the switch off), 14 of them only at the moment he picks the ball up.**
+- Commit dac2268: src/rules.js (`inboundGuardOn`, `inboundStop`, `inboundGoal`, `inboundShort`, `inboundPushed`), player.js, defender.js, help.js, bot.js, tuning.js, panel.js, bugroots.js; tools/stall-find.js, stall-hunt-sum.js, inbound-guard-check.js (new);
+  data/reference/throw-in-rule.json (`defender-off-line`), docs rules.md and STATE.md.
+- Line 1: `node tools/regression.js --node --set inboundGuard=0` "same as baseline" (headless; `--set` does not reach the browser). With it on it is the same too, browser and headless: that script has no throw-in, so no re-record. `npm run check` exit 0.
+  `npm run sim:test`: the same 3 FAIL lines as before M87, nothing new.
+- Lines 2 to 4: `node tools/stall-find.js --sizes 2,5 --seeds 1-5`, one game a process, read from the bodies every step the ball is held:
+
+  | | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
+  |---|---|---|---|---|
+  | Throw-ins held | 345 | 366 | 384 | 364 |
+  | Opponent within 1 m (centre to centre) | 225 (65%) | 70 (19%) | 220 (57%) | 60 (16%) |
+  | Touching him | 128 (37%) | 11 (3%) | 91 (24%) | 6 (2%) |
+  | Part of the body over the line | 212 (61%) | 38 (10%) | 206 (54%) | 32 (9%) |
+  | Share of the held time: within 1 m / touching / over | 17.0 / 4.0 / 27.0% | 2.3 / 0.1 / 1.8% | 15.0 / 2.7 / 23.8% | 2.0 / 0.1 / 1.6% |
+  | Came about later, not there at the start: within 1 m / touching / over | 177 / 117 / 185 | 28 / 1 / 3 | 175 / 89 / 177 | 30 / 2 / 0 |
+  | Longest to leave, s: within 1 m / touching / over | 2.40 / 0.73 / 2.60 | 0.97 / 0.09 / 0.98 | 2.07 / 0.57 / 2.39 | 0.91 / 0.37 / 1.32 |
+  | Throw-ins after a make lost | 33 of 226 (14.6%) | 21 of 234 (9.0%) | 38 of 243 (15.6%) | 31 of 249 (12.4%) |
+  | Walk-ons (an opponent touched him before) | 3 (0) | 2 (0) | 2 (1) | 1 (0) |
+  | Throw-ins of every kind lost / lost right after a lost one / longest run | 45 / 6 / 3 | 31 / 2 / 2 | 46 / 3 / 2 | 37 / 2 / 2 |
+  | Steals of a throw-in | 14 | 6 | 13 | 12 |
+
+  Frozen games 0, placements 0, 5 s violations 0, off and on. The off column gives the lost shares the Spec names (14.6 and 15.6%). My "over" counts any part of the body past the line, so it is not the Mediator's figure.
+- What is left: of the 58 that came within 1 m later, 47 are the thrower walking at a standing opponent, 36 of those on his way out from under the basket; 3 are an opponent moving in; 8 are both or neither. Touching later: 3 in all, causes not traced.
+- "Right after" means a throw-in begun within 3 s of the loss of the one before. Steals fell in 2v2 (14 to 6) and hardly in 5v5: five games a size and no spread between runs measured, so small differences here, the lost shares and walk-ons included, may be chance. Steals did not go to 0.
+- Line 5: `node tools/inbound-guard-check.js`: a person sprints straight at the thrower from four places (sideline and end line) for 2 s: nearest 1.00 m each time, never touching or over the line, nothing called, the thrower keeps the ball. Turning the stick he moves off 0.96 m in
+  0.25 s in three; from the fourth (end line) 0.06 m: not looked into. With the switch off the same script has him over the line in all four and touching, so it catches the bad case.
+- Added beyond the Spec's words: the thrower stops 2 cm short of an opponent's body (it stopped him anyway); bots already clear the place while the ball is being fetched.
+- The rule's source: FIBA Art. 17 read in a state association's copy; the NBA's Section II.1 is as the Spec cites it, its text not re-read.
+- Not done: watching it on screen; online.
+- Time, from git: see the commits (size 30).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
