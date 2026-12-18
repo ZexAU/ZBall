@@ -80,7 +80,7 @@ Write: `docs/research/overnight/W4.md`
 Exactly as W3, by a chat that has not seen W3's report.
 
 ### L2: Does it know better than we do?
-Status: In progress (04:39, 19 Dec, Adelaide)
+Status: Done (07:38, 19 Dec, Adelaide)
 Needs: L1
 Write: `docs/research/overnight/L2.md`
 Start from L1's report and code. First try to break it: is the judge honest (split by game, no leak through clocks, score or possession length; the shuffled and the leaked run again)? Play more games if L1 had fewer than 300 (`--from 950001`). Then M108's lines 2 to 5 on them: the learned value against the average, against score and clock, and against our own best score on the handler's CHOICE line; ten bins of predicted against real; by explore level. With the spread from games drawn again 200 times. Say plainly: yes, no, or not enough games, and how many it would need. Then ten positions it prizes and we do not, and ten the other way, as small floor pictures with seed and time.
