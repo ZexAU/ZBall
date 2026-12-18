@@ -53,7 +53,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `foulsOn` (Rules > Fouls) | true, false | false (M57) | default (the /test/ list had fouls off; main had them on before) |
 | `liveRestarts` (Rules > Throw-ins without placing) | 0, 1 | 1 (M71) | testing (M71); full court; 0 = the pause and the placed inbound; inside it the thrower's limits (M80) and, with liveAfterMake, the end-line throw-in after a make (M81) |
 | `jumpBallKeep` (Player > Keep speed in a jump with the ball) | 0, 1 | 1 (M67) | testing (M67); 0 = a jump with the ball slows to the jump shot's drift at take-off |
-| `fiveDefFree` (Player > 5v5: defenders choose), with 18 `od*` weights (feel values, for training) | 0, 1 | 1 (M97) | testing (M97); 5v5 only, inside `fiveFree`; 0 = the help defender's old choice, the other three stay with their man |
+| `fiveDefFree` (Player > 5v5: defenders choose), with 19 `od*` weights (feel values, for training) | 0, 1 | 1 (M97) | testing (M97); 5v5 only, inside `fiveFree`; 0 = the help defender's old choice, the other three stay with their man |
 | `inboundGuard` (Rules > Nobody crowds the thrower), with `inboundSpace` 1.0 m | 0, 1 | 1 (M96) | testing (M96); 0 = opponents may stand over the line and in the thrower's face |
 | `inboundRead` (Rules > Bots read the throw-in), with `inboundSafe` 0.12 s (for training) | 0, 1 | 1 (M89) | testing (M89); 0 = the bot waits 0.8 to 2 s and passes without looking |
 | `contactAll` (Body contact > Every body pushes), with `giveWaySpeed` 1.5 m/s (a feel value) | 0, 1 | 1 (M92) | testing (M92); 0 = only you, the defender and the off-ball teammate push; anyone else is a wall |
