@@ -64,6 +64,10 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   (`rulesNoShot`), and stepping onto the court with the ball is a violation (ball to the other team, a throw-in from the same place).
   The only way in is a pass touched by a player on the court. 1v1: the throw-in ends when he is on the court and has dribbled (also if that dribble has ended, M88), so no
   shot before that. A bot walks round the basket support at its real size (base corner plus a body, 1.05 m).
+  **How a bot throws it in (M89, `inboundRead`, on; 2v2 and 5v5).** He may use his 5 s. Ten times a second he asks of every team-mate he can throw to, and of a chest, lob and bounce pass, whether it would
+  arrive (`icPassSafety`, `src/intercept.js`: the seconds by which the nearest opponent misses the ball, from that opponent's own speed and reach; a body or the basket support in the way stops
+  it), and whether the catcher can stop inside the lines. He throws the safest once it is safe by `inboundSafe` (0.12 s, falling to 0 over 4 s); at 4.35 s he throws the best there is. Meanwhile he moves along the line to
+  where the pass is safest (after a make freely, else within 1 m). His team-mate moves to get open near him (`offBotPickInbound`). In 2v2 a bot no longer passes to a man still out of bounds. Off: he waits 0.8 to 2 s and passes without looking.
   **Fail-safe (M92, `takerFailsafe`, on).** If the player sent for the ball (a throw-in, or after a make) makes no headway for `takerStuck` (2) s, the next
   nearest of his team takes over (log `FAILSAFE`); nobody is moved. A man turning back toward the ball is making headway; one who goes round without ever getting nearer is
   replaced after 8 s. A person sent for the ball who stands still is replaced the same way. Bots also stop waiting for an opponent who has not moved for 1 s.

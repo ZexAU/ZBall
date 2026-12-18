@@ -10,7 +10,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 **Waiting on:** the Mediator, to review M90. Next for the main chat: M91 (every body meets the ball), then 5v5 steps 3, 6 and 5 once written. Tonight's overnight run depends on them.
 - M90 (`fiveFree`, on): in 5v5 any of the ten is passed to, handles, shoots, guards and throws in; five seeded games, 0 frozen, 0 placements, 2v2 unchanged. Trust: the counts are
   exact; the sharing comes mostly from throw-ins and won balls, only 36 passes in play a game. Men away from the ball still stand on set spots and let the ball through.
-- Second chat: M92, then M89, then 5v5 step 4 (defence off the ball). Duet: M93 and M94 Done.
+- Second chat (18 Dec, 17:10): M92 finished (baseline re-recorded, `npm run check` passes); M89 waits for review: bots keep 87 to 89% of throw-ins after a make (70 to 80% before), but about 1 throw-in in 100 is still a step onto the court. Next: 5v5 step 4, once written. Duet: M93 and M94 Done.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
@@ -48,6 +48,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `foulsOn` (Rules > Fouls) | true, false | false (M57) | default (the /test/ list had fouls off; main had them on before) |
 | `liveRestarts` (Rules > Throw-ins without placing) | 0, 1 | 1 (M71) | testing (M71); full court; 0 = the pause and the placed inbound; inside it the thrower's limits (M80) and, with liveAfterMake, the end-line throw-in after a make (M81) |
 | `jumpBallKeep` (Player > Keep speed in a jump with the ball) | 0, 1 | 1 (M67) | testing (M67); 0 = a jump with the ball slows to the jump shot's drift at take-off |
+| `inboundRead` (Rules > Bots read the throw-in), with `inboundSafe` 0.12 s (for training) | 0, 1 | 1 (M89) | testing (M89); 0 = the bot waits 0.8 to 2 s and passes without looking |
 | `contactAll` (Body contact > Every body pushes), with `giveWaySpeed` 1.5 m/s (a feel value) | 0, 1 | 1 (M92) | testing (M92); 0 = only you, the defender and the off-ball teammate push; anyone else is a wall |
 | `takerFailsafe` (Rules > Fail-safe: next man takes it), with `takerStuck` 2 s | 0, 1 | 1 (M92) | testing (M92); 0 = a game waits for the named taker however long he is stuck |
 | `matePlanCap` (Player > Catch run at own speed) | 0, 1 | 1 (M72) | testing (M72); 0 = the teammate follows the committed catch plan exactly (a held-up teammate jumped back onto it in one step) |

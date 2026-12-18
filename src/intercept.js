@@ -152,3 +152,43 @@ function icBodies(role) {
   if (role === 'off') return { me: you, foes: [def.on && !def.ghost ? dfn : null, help].filter(Boolean), mates: [] };
   return { me: dfn, foes: [you, mt].filter(Boolean), mates: [] };
 }
+
+// M89 (P.inboundRead): WOULD THIS PASS ARRIVE? The flight of a pass (chest, bounce or lob: the same speeds and angles src/passing.js throws with) from
+// `from` to a receiver who runs on at (vx, vz), against every foe with the look-ahead's own arrival time (icArrive). Returns { safe, t, x, z }: safe is
+// the seconds by which the nearest foe misses the ball (under 0: he is there first; -1: a body stands in its way), x, z where it is caught; null when
+// that pass does not reach him. foes: icFoes().
+function icPassSafety(kind, from, m, vx, vz, foes) {
+  const g = P.gravity, y0 = 1.25, at = t => ({ x: m.x + vx * t, z: m.z + vz * t });
+  let t = 0.4, q, D, s, a = 0;
+  for (let i = 0; i < 3; i++) {
+    q = at(t + P.passWindup); D = Math.hypot(q.x - from.x, q.z - from.z) || 1e-6;
+    if (kind === 'chest') { a = launchAngle(D, 1.2 - y0, P.passSpeed, g); if (a === null) return null; s = P.passSpeed * Math.cos(a) / 1.04; t = D / s; }
+    else if (kind === 'bounce') { s = 7.5; t = D / s; }
+    else { s = P.lobSpeed; t = (P.lobLift + Math.sqrt(P.lobLift * P.lobLift + 2 * g * (y0 - 1.6))) / g; }
+  }
+  if (kind === 'lob' && Math.abs(s * t * 0.97 - D) > 0.45) return null;     // a lob carries one distance: he has to be there
+  const ux = (q.x - from.x) / D, uz = (q.z - from.z) / D;
+  const yAt = u => kind === 'chest' ? y0 + P.passSpeed * Math.sin(a) * u - 0.5 * g * u * u : kind === 'lob' ? y0 + P.lobLift * u - 0.5 * g * u * u
+    : u < t * P.bounceAt ? y0 + (P.ballRadius - y0) * (u / (t * P.bounceAt)) : P.ballRadius + (P.bounceArrive - P.ballRadius) * (u - t * P.bounceAt) / (t * (1 - P.bounceAt));
+  let safe = 9;
+  for (let u = 0.02; u <= t + 1e-9; u += 0.02) {
+    const x = from.x + ux * s * u, z = from.z + uz * s * u, y = yAt(u);
+    if (y < 2.2 && HOOPS.some(h => Math.abs(x - h.boardX - h.s * 1.6) < 0.62 && Math.abs(z) < 0.62)) return { safe: -1, t, x: q.x, z: q.z };   // the basket support
+    for (const f of foes) {
+      if (y - P.ballRadius > f.reachTop) continue;
+      if (Math.hypot(x - f.x - f.vx * u, z - f.z - f.vz * u) < PR + P.ballRadius + 0.08 && y < f.h) return { safe: -1, t, x: q.x, z: q.z };
+      safe = Math.min(safe, icArrive(f, x, z) - u - P.passWindup);
+    }
+  }
+  return { safe, t, x: q.x, z: q.z };
+}
+// Every foe of `team` on the floor as a body that can go for a pass: their own build's speed and reach.
+function icFoes(team) {
+  const out = [];
+  for (const p of players) {
+    if (!playerOn(p) || p.team === team || (p === CTX.dfn && def.ghost)) continue;
+    const t = fivePos(p), v = roleMotion(p), s = bodySize(p);
+    out.push({ ...icActor(t.x, t.z, v.vx, v.vz, ownTop(p), P.defAccel, 0.5 * s.h + 0.79 * s.ws + 0.2, p === CTX.dfn ? P.defSecureReach : HELP.grab, 0.12), h: s.h });
+  }
+  return out;
+}

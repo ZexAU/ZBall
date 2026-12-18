@@ -327,6 +327,7 @@ class Bot {
     // standing between the taker and the ball held the taker's stick against it for the rest of the game: M53, 2v2 seed 10; 5v5 seed 10)
     if (rules.on && ((rules.afterMake && rules.afterMake.team === roles.pl) || inb)) { const w = botRoundBodies(p, to.x, to.z); tx = w.x - p.x; tz = w.z - p.z; }
     const out = l < 0.2 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz), sprint: l > 1 };
+    if (inb && P.inboundRead > 0 && l < 2.5 && l >= 0.2) Object.assign(out, botStick(tx, tz, Math.min(1, 0.35 + 0.26 * l)), { sprint: false });   // M89: he comes to a throw-in's ball at a speed he can stop from, or his run carries him back onto the court with it
     // jump: 0.3 s from now the ball is over the hands' reach, inside a jump, and close
     const T = 0.3, qy = b.y + v.y * T - 0.5 * g * T * T, qx = b.x + v.x * T - (p.x + pl.vx * T), qz = b.z + v.z * T - (p.z + pl.vz * T);
     if (pl.grounded && Math.hypot(qx, qz) < 0.65 && qy > reach - 0.05 && qy < reach + hop && (v.y < 1 || b.y > 3)) out.jump = true;
@@ -463,7 +464,7 @@ class Bot {
     }
     // pass (teammate on the floor): when the defender is tight and the teammate is open, give it up and cut
     if (fiveFreeOn()) opts.push(...this.passOptions(V, sv, clock));
-    else if (P.mateOn && ctl.state !== 'mate') {
+    else if (P.mateOn && ctl.state !== 'mate' && !(P.inboundRead > 0 && rules.on && isOut(mate.x, mate.z, 0.3))) {   // M89: a man still out of bounds (the thrower, just after his throw-in) is no receiver, as M90 in 5v5
       const lm = iq.laneMargin(), mx = mate.x - V.p.x, mz = mate.z - V.p.z, md = Math.hypot(mx, mz), tn2 = defBody.translation();
       // 2v2: open means away from the teammate's own guard (the help defender) too
       const hp = CTX.help && twoOn() ? CTX.help.h : null, mOpen = (!def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5 * lm) && (!hp || Math.hypot(hp.x - mate.x, hp.z - mate.z) > 1.6 * lm);
@@ -535,6 +536,7 @@ class Bot {
     }
     if (!twoOn()) { const m = botStick(-p.x * 0.2, -p.z, 0.8); return { ...BOT_NEUTRAL, ...m }; }
     if (ctl.pending) return BOT_NEUTRAL;
+    if (P.inboundRead > 0) return this.throwInRead(ib, p, held);
     // M80: he took it just past the line; the stick that aims the pass would step him back on. Straight back first (as far as he
     // likes, FIBA 17.3.1) to 0.6 m outside, then the look and the pass
     const side = Math.abs(ib.spot.z) > COURT_Z && !ib.endLine, outD = side ? Math.abs(p.z) - COURT_Z : Math.abs(p.x) - COURT_X;
@@ -545,6 +547,48 @@ class Bot {
     if (this.ibSaid !== ib.t) { this.ibSaid = ib.t; log('BOT', this.name + ': passes the throw-in to the teammate after ' + held.toFixed(2) + ' s'); }
     const m = botStick(mate.x - p.x, mate.z - p.z, 0.25);
     return { ...BOT_NEUTRAL, ...m, pass: true };
+  }
+  // M89 (P.inboundRead): THE THROWER READS THE PASS. Ten times a second he asks, for every team-mate he could throw to and every kind of pass, whether it
+  // would arrive (icPassSafety, src/intercept.js: s by which the nearest foe misses it), and throws the safest once it is safe enough: P.inboundSafe at
+  // first, falling to 0 as his 5 s run out; near the end he throws the best there is. No wait is written: an opening at once is taken at once. Until
+  // then he moves along the line to where the best pass is safest (after a make as far as he likes, else within the 1 m), and stays back from it.
+  // IQ: a bot with poor vision takes a pass for safer than it is.
+  throwInRead(ib, p, held) {
+    const side = Math.abs(ib.spot.z) > COURT_Z && !ib.endLine, me = CTX.att, outD = side ? Math.abs(p.z) - COURT_Z : Math.abs(p.x) - COURT_X, sg = side ? Math.sign(p.z) : Math.sign(p.x);
+    const bound = !!(footBound() && ctl.pivot);   // a sideline throw-in is thrown off a pivot foot: a stick that turns him swings his body round it, over the line; a light one only steps
+    if (this.ibFor !== ib.t) { this.ibFor = ib.t; this.ibT = -1; this.ibGo = 0; }
+    const late = held > 4.35;
+    if (simTime - this.ibT >= 0.1 || late) {
+      this.ibT = simTime;
+      const foes = icFoes(me.team), miss = 0.3 * this.iq.g.vision, O = [];
+      const look = (x, z, all) => { let b = null;
+        for (const q of players) {
+          if (q === me || q.team !== me.team || !playerOn(q) || (fiveFreeOn() ? !fiveCanBind(q) : q !== CTX.off)) continue;
+          const m = fivePos(q), v = roleMotion(q), vs = Math.hypot(v.vx, v.vz), d = Math.hypot(m.x - x, m.z - z); if (d < 1.8 || d > 14 || isOut(m.x, m.z, 0.25)) continue;
+          for (const kind of ['chest', 'lob', 'bounce']) {
+            const r = icPassSafety(kind, { x, z }, m, v.vx, v.vz, foes); if (!r || isOut(r.x + v.vx * vs / 16, r.z + v.vz * vs / 16, 0.3)) continue;   // he can stop inside after the catch (braking at 8 m/s²)
+            const o = { k: 'throwin', to: q, kind, safe: r.safe + miss, s: Math.min(0.6, r.safe + miss) - 0.015 * d }; if (all) O.push(o); if (!b || o.s > b.s) b = o;
+          }
+        } return b; };
+      const best = look(p.x, p.z, true), need = P.inboundSafe * Math.max(0, 1 - held / 4);
+      if (best && (best.safe >= need || late) && (outD > (bound ? 0.15 : 0.35) || held > 3.5)) {
+        const q = best.to; if (fiveFreeOn()) { this.sayChoice(me.id, 'ball', 'throwin', fivePos(q), best.s, O); this.sayPassFor('the throw-in', q); fiveBindOff(q); }
+        log('BOT', this.name + ': throws it in (' + best.kind + ') to ' + q.name + ' after ' + held.toFixed(2) + ' s: the nearest defender misses it by ' + best.safe.toFixed(2) + ' s (asked ' + need.toFixed(2) + (late ? ', time is up' : '') + ')');
+        return { ...BOT_NEUTRAL, ...botStick(mate.x - p.x, mate.z - p.z, 0.25), pass: best.kind === 'chest', lob: best.kind === 'lob', bounce: best.kind === 'bounce' };
+      }
+      // where along the line: the place a short way off from which the best pass is safest
+      let go = 0, gs = best ? best.s : -2; const al = side ? p.x : p.z, half = Math.sign(p.z) || 1;
+      for (const o of side ? [-0.8, 0.8] : ib.endLine ? [-2.4, -1.2, 1.2, 2.4] : [-0.8, 0.8]) {
+        const to = al + o; if (side || !ib.endLine ? Math.abs(to - (side ? ib.spot.x : ib.spot.z)) > 0.9 : to * half < 1.2 || Math.abs(to) > COURT_Z - 0.3) continue;
+        const b = side ? look(to, p.z) : look(p.x, to); if (b && b.s - 0.04 * Math.abs(o) > gs + 0.03) { gs = b.s - 0.04 * Math.abs(o); go = o; }
+      }
+      this.ibGo = go;
+      if (late && !best && this.ibSaid !== ib.t) { this.ibSaid = ib.t; log('BOT', this.name + ': nobody to throw it in to, throws it to the teammate'); return { ...BOT_NEUTRAL, ...botStick(mate.x - p.x, mate.z - p.z, 0.25), pass: true }; }
+    }
+    const back = Math.max(-0.3, Math.min(1, (0.7 - outD) * 2.5)) * sg, run = outD < 0.5 ? 0 : Math.max(-0.7, Math.min(0.7, this.ibGo)), l = Math.hypot(back, run);
+    if (l < 0.12) return BOT_NEUTRAL;
+    const k = Math.min(bound ? 0.28 : 1, l);
+    return { ...BOT_NEUTRAL, ...(side ? botStick(run, back, k) : botStick(back, run, k)) };
   }
   // M90 (fiveFree): A PASS TO EACH OF THE FOUR TEAM-MATES, scored with the facts the 2v2 pass reads (is he open, does the ball get past the defenders,
   // a call, how much more open he is than the handler) plus his own shot from where he stands (P.passShot).

@@ -288,11 +288,29 @@ function offBotPick() {
   }
   return best;
 }
+// M89 (P.inboundRead): HIS TEAM HAS A THROW-IN TO TAKE. The spots above stand round the basket he attacks, so after a make (the thrower 25 m away)
+// none is in a pass's reach and he stood still. While the throw-in waits he weighs, with the same factors (a clear line, room, the walk, keeping
+// his mind made up), the floor round him instead: anywhere a few steps away, or where he is.
+const inboundWaits = () => P.inboundRead > 0 && rules.on && !!rules.inbound && rules.inbound.stage !== 'pass' && twoOn() && CTX.off.team === rules.inbound.team;
+function offBotPickInbound() {
+  const ib = rules.inbound, pp = playerBody.translation(), from = ib.stage === 'hold' && isOut(pp.x, pp.z, 0) ? pp : ib.spot, iq = CTX.off.bot ? CTX.off.bot.iq : null, foes = icFoes(ib.team);
+  const out = [{ x: mate.x, z: mate.z }]; if (mate.spot && mate.spot.kind === 'throw-in') out.push({ x: mate.spot.x, z: mate.spot.z, same: true });
+  for (let i = 0; i < 12; i++) for (const r of [1.5, 3, 5]) out.push({ x: mate.x + Math.cos(i * Math.PI / 6) * r, z: mate.z + Math.sin(i * Math.PI / 6) * r });
+  let best = null;
+  for (const q of out) {
+    if (isOut(q.x, q.z, 0.9)) continue;
+    const d = Math.hypot(q.x - from.x, q.z - from.z); if (d < 2.2) continue;
+    let lane = 9, open = 9; for (const f of foes) { lane = Math.min(lane, offSegDist(f.x, f.z, from.x, from.z, q.x, q.z)); open = Math.min(open, Math.hypot(f.x + f.vx * 0.2 - q.x, f.z + f.vz * 0.2 - q.z)); }
+    const sc = 1.0 * Math.min(1, lane / OFFB.lane) + 0.8 * Math.min(1, open / OFFB.open) - 0.12 * Math.max(0, d - 6) - OFFB.walk * Math.hypot(q.x - mate.x, q.z - mate.z) + (q.same ? OFFB.stay * 0.5 : 0) - (lane < 0.9 ? 1 : 0) + (iq ? iq.spotNoise() : 0);
+    if (!best || sc > best.sc) best = { x: q.x, z: q.z, kind: 'throw-in', sc };
+  }
+  return best;
+}
 function offBotStep(dt) {
   mate.callT = -1;
   if (!(mate.pickT > simTime - OFFB.every) || !mate.spot) {
     mate.pickT = simTime;
-    const q = offBotPick();
+    const q = inboundWaits() ? offBotPickInbound() : offBotPick();
     if (q && (!mate.spot || Math.hypot(q.x - mate.spot.x, q.z - mate.spot.z) > 0.3)) {
       if (q.kind === 'cut') log('MATE', CTX.off.name + ' cuts to the rim: the help defender lost them');
       mate.spot = { x: q.x, z: q.z, kind: q.kind };

@@ -166,6 +166,15 @@
   "doi": null,
   "subject": "one subject, about 1.8 m assumed (stature taken from the capture and scaled to 1.8 m); licence: free for all uses"
  },
+ "teamrankings-tov-2026": {
+  "type": "league",
+  "authors": "TeamRankings",
+  "year": 2026,
+  "title": "NBA Team Turnovers per Possession",
+  "ref": "Most careless team of 2025-26: 16.3% of its possessions, as read by the Mediator (M89's Spec, 18 Dec 2026). Not re-read by the Agent: on 18 Dec 2026 a stored copy of the page showed columns 2026 and 2025 and, for 2026, highest Charlotte 17.8%, lowest Oklahoma City 12.1%; which season each column means was not confirmed",
+  "url": "https://www.teamrankings.com/nba/stat/turnovers-per-possession",
+  "subject": "NBA teams, season turnovers per possession"
+ },
  "bbr-nba-2025": {
   "type": "league",
   "authors": "Basketball-Reference (Sports Reference)",
