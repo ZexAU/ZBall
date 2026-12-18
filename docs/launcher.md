@@ -107,6 +107,9 @@ one game at a time on every core but one, for 8 hours. The window shows one line
   wingspan (2.09 m) and weight (97 kg) for that height, and every bot the same (hand-tuned balanced, IQ 100), so the night measures the
   choices and rules rather than one body. 5v5's six placeholders get the same body but are not bots, so they have no profile or IQ.
   The summary's first line says which builds were used and lists the build once. `--builds default` is today's builds.
+- **Trying other choices (M100).** `tools\stall-hunt.cmd` runs with `--explore 0.2`: in every second 5v5 game (the even seeds) a bot that has to decide takes another option than its
+  favourite one time in five, likelier the better it scores; the other games are the normal game. The summary's **Trying other choices** section sets the two halves side by side: frozen
+  games, points a possession, shots at 5% or less, and for each choice the points when it was the favourite, when it was tried, and when it was on offer and passed over. The bots do not learn from it. 2v2 is unchanged.
 - **Choices (M64).** The summary opens, above the stalls, with what the bots chose, read from their own log lines (the game is not
   changed). For each game size and for each profile and IQ level: how often they drove, attacked, passed, shot, held; which shots
   (dunk, layup, two, three, or a finish dropped before the shot); on defence how often they protected the rim, left it, helped, ran

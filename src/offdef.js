@@ -14,7 +14,7 @@
 
 const OD = { hist: [], t: -1, n: 0 };                     // hist: where everyone was, the last second; n: switches this game
 const offDefOn = () => fiveFreeOn() && P.fiveDefFree > 0 && rules.on;
-function offDefReset() { OD.hist = []; OD.t = -1; OD.n = 0; for (const p of players) { p.odGuard = null; p.od = null; } }
+function offDefReset() { OD.hist = []; OD.t = -1; OD.n = 0; for (const k in EXPLORED) delete EXPLORED[k]; for (const p of players) { p.odGuard = null; p.od = null; p.odEx = null; } }
 // The floor as it was `lag` s ago.
 function offDefSeen(lag) {
   if (OD.t !== simTime) {
@@ -91,17 +91,21 @@ function offDefOptions(p) {
 }
 // The choice: the best option, but the one he is on is kept unless another beats it by odKeep (he does not dither).
 function offDefThink(p) {
-  const O = offDefOptions(p).sort((a, b) => b.s - a.s), was = p.od && O.find(o => o.k === p.od.k && o.k !== 'switch'), top = O[0], c = was && top !== was && top.s < was.s + P.odKeep ? was : top;
-  if (c.k === 'switch') { offDefSay(p, c, O); offDefSwitch(p, c.e); return; }
-  if (!p.od || p.od.k !== c.k) { offDefSay(p, c, O); p.od = { k: c.k, at: simTime }; }
+  const O = offDefOptions(p).sort((a, b) => b.s - a.s), was = p.od && O.find(o => o.k === p.od.k && o.k !== 'switch'), top = O[0]; let c = was && top !== was && top.s < was.s + P.odKeep ? was : top, d = null;
+  if (P.explore > 0) {   // M100: a drawn choice is carried through while it is on offer, for P.exploreHold s (a stand has no end of its own); then, or when he would change, it is a new decision
+    const ex = p.odEx, o = ex && simTime - ex.t < P.exploreHold && O.find(q => q.k === ex.k);
+    if (o) c = o; else { p.odEx = null; if (ex || !p.od || c.k !== p.od.k) { d = botExplore('def', O); if (d) { c = d; if (d.k !== 'switch') p.odEx = { k: d.k, t: simTime }; } } }
+  }
+  if (c.k === 'switch') { offDefSay(p, c, O, d); offDefSwitch(p, c.e); return; }
+  if (!p.od || p.od.k !== c.k || d) { offDefSay(p, c, O, d); p.od = { k: c.k, at: simTime }; }
   p.od.at = simTime; p.od.g = c.g;
   p.odNext = simTime + P.odThink + offDefIq(p).decideLag() * 0.5;
 }
-function offDefSay(p, c, O) { (p.bot || homeBot).sayChoice(p.id, 'def', c.k, c.g, c.s, O, c === O[0] ? 'top' : 'kept'); }
+function offDefSay(p, c, O, d) { (p.bot || homeBot).sayChoice(p.id, 'def', c.k, c.g, c.s, O, d ? 'drawn' : c === O[0] ? 'top' : 'kept'); }
 // p and e trade men. The pairs are the matchup table's (guardOf, src/players.js): whoever has the ball after that is guarded by his new man at once.
 function offDefSwitch(p, e) {
   const M = guardOf(p), E = guardOf(e);
-  p.odGuard = E; E.odGuard = p; e.odGuard = M; M.odGuard = e; p.odSw = e.odSw = simTime; OD.n++;
+  p.odEx = e.odEx = null; p.odGuard = E; E.odGuard = p; e.odGuard = M; M.odGuard = e; p.odSw = e.odSw = simTime; OD.n++;
   log('DEFEND', p.name + ' and ' + e.name + ' switch: ' + p.name + ' takes ' + E.name + ', ' + e.name + ' takes ' + M.name);
   if (guardOf(CTX.att) !== CTX.dfn || guardOf(CTX.off) !== CTX.help) {
     const on = guardOf(CTX.att) !== CTX.dfn; CTX.want = CTX.off; bindFor(CTX.att);

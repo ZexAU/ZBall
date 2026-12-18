@@ -122,6 +122,15 @@ function throwInRuns(lines) {
   }
   return out;
 }
+// M100: one row an action, the normal games beside the trying ones. (A top line is also written when what is on offer changes, so drawn / top is not the share of decisions: that is counted by the game, EXPLORED.)
+function choiceHalves(a, b) {
+  const L = ['| Choice | Normal: times a game | pts/poss (poss) | Trying: times a game | Trying: as the favourite / drawn | pts/poss as the favourite | pts/poss drawn | pts/poss on offer, not chosen |', '|---|---|---|---|---|---|---|---|'], z = chAct(), pp = o => o.n ? (o.pts / o.n).toFixed(2) + ' (' + o.n + ')' : '- (0)', per = (n, g) => g ? (n / g).toFixed(1) : '-';
+  for (const k of [...new Set([...Object.keys(a.acts), ...Object.keys(b.acts)])].sort((x, y) => (b.acts[y] || z).n - (b.acts[x] || z).n || (x < y ? -1 : 1))) {
+    const A = a.acts[k] || z, B = b.acts[k] || z;
+    L.push(`| ${k} | ${per(A.n, a.games)} | ${pp(A.chosen)} | ${per(B.n, b.games)} | ${B.top} / ${B.drawn} | ${pp(B.chosenTop)} | ${pp(B.chosenDrawn)} | ${pp(B.open)} |`); }
+  L.push('A def choice: points scored AGAINST the side that chose it (lower is better for it). "Drawn" = tried in place of the favourite. One possession holds many choices, so its points count for each of them.');
+  return L;
+}
 const M93_SELFTEST = () => {
   const lines = ['    0.20s CHOICE away2 def stay 0.00,0.00 0.40 top of stay=0.40,help=0.30',
     '    1.00s CHOICE home1 ball pass 10.00,2.00 0.80 top of pass=0.80,shoot=0.50',
@@ -258,6 +267,17 @@ if (CG.length) {
   if (!CA.length) console.log('Not recorded in these games (tools/stall-find.js before M93).');
   else if (!CA.some(g => g.choiceAgg.lines)) console.log(`None in ${CA.length} games: the game writes no CHOICE line yet (M90 writes the first).`);
   else for (const size of sizes) { const A = choiceMerge(CA.filter(g => g.size === size).map(g => g.choiceAgg)); if (!A.games) continue; console.log(`\n### ${size}v${size}`); for (const l of choicePrint(A)) console.log(l); }
+  // M100: THE TWO HALVES SIDE BY SIDE: games where the bots sometimes tried another choice (--explore, the game's record keeps the value) against games at 0
+  for (const size of sizes) {
+    const ALL = G.filter(g => g.size === size), A0 = ALL.filter(g => !(g.explore > 0) && !g.error), AX = ALL.filter(g => g.explore > 0); if (size !== 5 || !AX.length) continue;
+    const ok = L => L.filter(g => g.frozen == null && !g.error), sum = (L, f) => L.reduce((a, g) => a + (f(g) || 0), 0), q = L => { const O = ok(L), n = sum(O, g => g.possN); return [`${O.length}`, `${L.filter(g => g.frozen != null).length}`, n ? (sum(O, g => g.pts) / n).toFixed(3) + ` (${n})` : '-', O.length ? (sum(O, g => (g.lowShots || []).length) / O.length).toFixed(1) : '-']; };
+    const a = q(A0), b = q(AX), m0 = choiceMerge(ok(A0).map(g => g.choiceAgg)), mx = choiceMerge(ok(AX).map(g => g.choiceAgg)), xs = [...new Set(AX.map(g => g.explore))].join(', ');
+    console.log(`\n## Trying other choices, ${size}v${size}: the normal games against the games that try another choice (explore ${xs})\n| | Normal (explore 0) | Trying (explore ${xs}) |\n|---|---|---|`);
+    ['Games finished', 'Frozen games', 'Points a possession (possessions)', 'Shots at 5% or less a game'].forEach((n, i) => console.log(`| ${n} | ${a[i]} | ${b[i]} |`));
+    for (const l of choiceHalves(m0, mx)) console.log(l);
+    const T = {}; for (const g of ok(AX)) for (const [k, v] of Object.entries(g.explored || {})) { const t = T[k] = T[k] || { n: 0, d: 0 }; t.n += v.n; t.d += v.d; }
+    console.log('New decisions with more than one option, and how many took another than the favourite: ' + Object.entries(T).map(([k, t]) => `${k} ${t.d} of ${t.n} (${(100 * t.d / t.n).toFixed(1)}%)`).join(', '));
+  }
   console.log(`\n## Fatigue at the shot (fatShots: the shooter's bar and maximum the step a shot or finish leaves the hand, free throws out; frozen games left out)`);
   const FS = NF.filter(g => Array.isArray(g.fatShots) && g.fatShots.length);
   if (!FS.length) console.log('Not recorded in these games (fatigue off, or games before M77).');

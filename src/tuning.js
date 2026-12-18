@@ -426,6 +426,8 @@ const DEFAULTS = {
   odSag: 1.8, odTight: 0.5, odBall: 0.06,   // guarding: m off his man at most; how much closer to a good shooter; the pull toward the ball, a share of the way
   odBoxZone: 6, odRush: 5,          // m from the landing inside which a man is worth boxing out; m from his man at which a defender sprints back to him
   odKeep: 0.15, odThink: 0.2,       // how much better another option must be before he changes; s between two looks
+  explore: 0,           // M100 (5v5 bots, inside fiveFree): the chance that a new decision is another option than the favourite, likelier the higher it scores (the overnight run uses 0.2); 0: always the favourite
+  exploreHold: 2,       // M100: s a drawn choice with no end of its own lasts (a defender's, or holding a dead ball)
   fiveOn: 1,            // 1: 5v5 can be played (M33, first cut: Tools > Watch 5v5, sim --team-size 5); 0: no 5v5 anywhere, as before
   fiveZoom: 26,         // m of court shown top to bottom in the iso camera during a 5v5 game (the full court; isoZoom otherwise)
   defOn: true,          // one defender guards the ball handler

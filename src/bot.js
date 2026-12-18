@@ -141,6 +141,17 @@ function fiveShotOf(q, m, H, gap) {
   const k = q.kit.off, dist = Math.hypot(m.x - H.x, m.z - H.z), three = isThreeSpot(m, H);
   return (three ? 3 : 2) * makeChance({ dist, three, ratings: { close: k.rateClose, mid: k.rateMid, three: k.rateThree }, contest: 0.6 * Math.max(0, 1 - gap / 2.5), meter: { result: 'green' } }, P).p;
 }
+// M100 (P.explore, 5v5 only; 0: nothing here runs and no random number is taken): TRY ANOTHER CHOICE THAN THE FAVOURITE. Asked once for each new decision, by every 5v5 bot that picks from
+// scored options (the handler, the thrower, the defender off the ball). opts: best first, as he scores them (his IQ's misreadings are already in). With chance P.explore it gives one of the
+// others, likelier the higher it scores: e^(-(gap to the favourite) / (the others' average gap)), so it works the same on every scale of score. Else null: he does what he would have done.
+const EXPLORED = {};   // by kind: n new decisions with more than one option, d drawn (read by tools/stall-find.js only; offDefReset empties it at the start of a 5v5 game)
+function botExplore(kind, opts) {
+  if (!(P.explore > 0) || !fiveFreeOn() || opts.length < 2) return null;
+  const c = EXPLORED[kind] = EXPLORED[kind] || { n: 0, d: 0 }; c.n++; if (Math.random() >= P.explore) return null; c.d++;
+  const gap = opts.slice(1).map(o => Math.max(0, opts[0].s - o.s)), mean = gap.reduce((a, g) => a + g, 0) / gap.length || 1, w = gap.map(g => Math.exp(-g / mean));
+  let x = Math.random() * w.reduce((a, v) => a + v, 0); for (let i = 0; i < w.length; i++) if ((x -= w[i]) <= 0) return opts[i + 1];
+  return opts[opts.length - 1];
+}
 function botGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function botErf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
 
@@ -205,7 +216,7 @@ class Bot {
     if (rules.on && rules.phase !== 'live') { this.choice = null; this.shot = null; this.hist = []; this.thinkT = -1; return BOT_NEUTRAL; }
     if (rules.on && rules.inbound && rules.inbound.stage === 'hold' && inHand) return this.throwIn();   // M71
     // a new possession: size it up for a moment (reads the defender's stance) before the first decision
-    if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.tempo = this.iq.tempo(); this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; }
+    if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.tempo = this.iq.tempo(); this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; this.exNew = true; }
     // a shot or finish under way: keep the right stick up for the planned hold, then let go
     if (this.shot) {
       const s = this.shot, held = now - s.t0;
@@ -501,6 +512,9 @@ class Bot {
     let best = opts[0];
     const cur = this.choice && opts.find(o => o.k === this.choice.k);
     if (cur && cur !== best && cur.s + K.hysteresis >= best.s && cur.k !== 'shoot') best = cur;
+    // M100: a choice he drew is carried through until it is done (the shot starts, the pass is thrown, the spot is reached, the drive is stopped, the ball held P.exploreHold s) or is no longer on offer
+    const ex = this.choice && this.choice.ex, on = ex && cur && !(ex.k === 'hold' && simTime - ex.t > P.exploreHold) && !(ex.k === 'drive' && simTime - ex.t > K.driveCommitTime && V.closing < 0.5);
+    if (on) { cur.ex = ex; best = cur; this.pend = null; } else if (ex) this.exNew = true;
     // A person needs a moment to see that something else is now better and act on it: the bot keeps doing what it was
     // doing for its decision time (P.botDecide, a little different each time, plus more for lower IQ) after the
     // current choice stops being the best, then switches to whatever is best by then. Rule-forced choices don't wait.
@@ -514,6 +528,8 @@ class Bot {
     // how long it took to act on the better option (the live panel's reaction graph); a wait left over from before it lost the ball doesn't count
     const waited = this.pend && simTime - this.pend < 0.3 ? simTime - this.pendT0 : 0;
     this.pend = null;
+    let drawn = null;
+    if (!on && (this.exNew || !this.choice || best.k !== this.choice.k)) { this.exNew = false; drawn = botExplore('ball', opts); if (drawn) { best = drawn; best.ex = { k: best.k, t: simTime }; } }   // M100: a new decision
     if (!this.choice || best.k !== this.choice.k) {
       this.since = simTime; this.spot = null;
       this.trail.push({ n: ++this.trailN, t: simTime, k: best.k, from: this.choice ? this.choice.k : null, lag: waited, rule: !!best.rule }); if (this.trail.length > 40) this.trail.shift();
@@ -526,15 +542,15 @@ class Bot {
         (best.k === 'attack' && this.plan ? ', looking for a ' + this.plan + ' shot' : '') + ' at ' + V.dRim.toFixed(1) + ' m, defender ' + (V.q ? V.dDef.toFixed(1) + ' m' : 'none') + (rules.on && P.shotClock > 0 ? ', shot clock ' + clock.toFixed(1) : ''));
     }
     this.choice = best;
-    if (fiveFreeOn()) this.sayBall(V, opts);
+    if (fiveFreeOn()) this.sayBall(V, opts, drawn);
   }
   // M95: the handler's CHOICE line, whatever he chose: each time he takes up another option or what is on offer changes (he weighs ten times a second: the
   // same choice from the same options is not said again). 'top' = the best score; 'kept' = he stays with what he was doing though another scores a little
   // more (the weights' hysteresis). Where: the receiver for a pass, else where he stood when he chose.
-  sayBall(V, opts) {
+  sayBall(V, opts, drawn) {
     const b = this.choice, key = b.k + '|' + opts.map(o => o.k + (o.to ? o.to.id : '')).sort().join();
-    if (key === this.ballKey && b.k !== 'pass') return; this.ballKey = key;
-    this.sayChoice(CTX.att.id, 'ball', b.k, b.to ? fivePos(b.to) : V.p, b.s, opts, b === opts[0] ? 'top' : 'kept');
+    if (key === this.ballKey && b.k !== 'pass' && !drawn) return; this.ballKey = key;
+    this.sayChoice(CTX.att.id, 'ball', b.k, b.to ? fivePos(b.to) : V.p, b.s, opts, drawn ? 'drawn' : b === opts[0] ? 'top' : 'kept');
   }
 
   // M71: THE THROW-IN, holding the ball outside the line. 2v2 (and 5v5's four): it looks for the teammate a moment (0.8 to 2 s, never
@@ -555,7 +571,7 @@ class Bot {
     if (P.liveRestarts > 0 && outD < 0.6 && held < 3.5) { const m = side ? botStick(0, Math.sign(p.z), 0.7) : botStick(Math.sign(p.x), 0, 0.7); return { ...BOT_NEUTRAL, ...m }; }
     if (this.ibFor !== ib.t) { this.ibFor = ib.t; this.ibWait = 0.8 + Math.random() * 1.2; }
     if (simTime - (ib.outT != null ? ib.outT : ib.holdT) < this.ibWait) return BOT_NEUTRAL;   // M81: the look starts once he is out
-    if (fiveFreeOn() && this.ibSaid !== ib.t) { const O = this.inboundTo(p); if (O.length) { this.sayChoice(CTX.att.id, 'ball', 'throwin', fivePos(O[0].to), O[0].s, O); this.sayPassFor('the throw-in', O[0].to); fiveBindOff(O[0].to); } }
+    if (fiveFreeOn() && this.ibSaid !== ib.t) { const O = this.inboundTo(p); if (O.length) { const d = botExplore('throw-in', O), c = d || O[0]; this.sayChoice(CTX.att.id, 'ball', 'throwin', fivePos(c.to), c.s, O, d ? 'drawn' : 'top'); this.sayPassFor('the throw-in', c.to); fiveBindOff(c.to); } }
     if (this.ibSaid !== ib.t) { this.ibSaid = ib.t; log('BOT', this.name + ': passes the throw-in to the teammate after ' + held.toFixed(2) + ' s'); }
     const m = botStick(mate.x - p.x, mate.z - p.z, 0.25);
     return { ...BOT_NEUTRAL, ...m, pass: true };
@@ -582,9 +598,10 @@ class Bot {
             const o = { k: 'throwin', to: q, kind, safe: r.safe + miss, s: Math.min(0.6, r.safe + miss) - 0.015 * d }; if (all) O.push(o); if (!b || o.s > b.s) b = o;
           }
         } return b; };
-      const best = look(p.x, p.z, true), need = P.inboundSafe * Math.max(0, 1 - held / 4);
+      let best = look(p.x, p.z, true); const need = P.inboundSafe * Math.max(0, 1 - held / 4);
       if (best && (best.safe >= need || late) && (outD > (bound ? 0.15 : 0.35) || held > 3.5)) {
-        const q = best.to; if (fiveFreeOn()) { this.sayChoice(me.id, 'ball', 'throwin', fivePos(q), best.s, O); this.sayPassFor('the throw-in', q); fiveBindOff(q); }
+        const d = P.explore > 0 ? botExplore('throw-in', [best, ...O.filter(o => o !== best).sort((a, b) => b.s - a.s)]) : null; if (d) best = d;   // M100
+        const q = best.to; if (fiveFreeOn()) { this.sayChoice(me.id, 'ball', 'throwin', fivePos(q), best.s, O, d ? 'drawn' : 'top'); this.sayPassFor('the throw-in', q); fiveBindOff(q); }
         log('BOT', this.name + ': throws it in (' + best.kind + ') to ' + q.name + ' after ' + held.toFixed(2) + ' s: the nearest defender misses it by ' + best.safe.toFixed(2) + ' s (asked ' + need.toFixed(2) + (late ? ', time is up' : '') + ')');
         return { ...BOT_NEUTRAL, ...botStick(mate.x - p.x, mate.z - p.z, 0.25), pass: best.kind === 'chest', lob: best.kind === 'lob', bounce: best.kind === 'bounce' };
       }
@@ -675,7 +692,7 @@ class Bot {
     // attack / reset: go to a spot
     if (!this.spot) this.spot = this.pickSpot(V, k);
     const dx = this.spot.x - V.p.x, dz = this.spot.z - V.p.z, d = Math.hypot(dx, dz);
-    if (d < 0.4) { this.spot = null; this.thinkT = 0; if (k === 'reset') this.choice = null; return { ...BOT_NEUTRAL, protect }; }
+    if (d < 0.4) { this.spot = null; this.thinkT = 0; if (this.choice && this.choice.ex) { this.choice.ex = null; this.exNew = true; } if (k === 'reset') this.choice = null; return { ...BOT_NEUTRAL, protect }; }
     const w = this.steerRound(V, this.spot.x, this.spot.z);   // walk round the defenders, not into them (issue #246)
     return { ...BOT_NEUTRAL, ...botStick(w.x - V.p.x, w.z - V.p.z, Math.min(1, d / 0.8 + 0.25)), protect, sprint: !protect && d > 3 };
   }
@@ -745,6 +762,7 @@ class Bot {
     }
     const target = R.fill * R.at, hold = finish ? P.flickWindow + 0.05 : Math.max(0.05, target + botGauss() * this.iq.execSd(this.timingSd));   // composure (IQ) widens the spread
     const mv = finish ? botStick(V.ux, V.uz) : { x: 0, y: 0 };
+    if (this.choice) this.choice.ex = null;   // M100: a drawn shot or drive is done as the shot starts
     this.shot = { t0: simTime, hold, sprint: dunk, x: mv.x, y: mv.y, finish };
     log('BOT', this.name + ': ' + (dunk ? 'dunk' : finish ? 'layup' : (V.three ? 'three' : 'two') + ' from ' + V.dRim.toFixed(1) + ' m, holding ' + (hold * 1000).toFixed(0) + ' ms (green centre ' + (target * 1000).toFixed(0) + ' ms)'));
     if (!finish) log('BOT', this.name + ': block read ' + this.blockHere(V, this.closeout(V)).toFixed(2));

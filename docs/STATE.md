@@ -12,7 +12,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 - **Still wrong in 5v5:** more passes are cut out (12%, 2% before); about 10 shots a game at 5% or less, nearly all from a man picked up full court with a dead dribble (M98); men away from the ball stand on set spots (M97, M98).
 - M96 (nobody crowds the thrower) is Done and still holds with M91 on top.
 
-- Second chat (20:15): M97 waits for review (`fiveDefFree`, on): in 5v5 each defender off the ball chooses for himself; when a man is beaten one team-mate comes, never three or more in five seeded games; about 40 switches a game; 2v2 unchanged log for log. Not watched on screen. Next: M76, M69, M68, M66.
+- Second chat: M97 is Done. **M100 waits for review** (`explore`, 0 in CJ's game): in half of tonight's 5v5 games (the even seeds, `--explore 0.2`, already in `tools/stall-hunt.cmd`) the bots take another choice than their favourite one time in five, and the morning summary sets the halves side by side. **When `src/offball.js` (M98) is in, its pick needs the one call to `botExplore('off', options)`**; until then attackers off the ball never try anything. Next: M76, M69, M68, M66.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
@@ -54,6 +54,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `liveRestarts` (Rules > Throw-ins without placing) | 0, 1 | 1 (M71) | testing (M71); full court; 0 = the pause and the placed inbound; inside it the thrower's limits (M80) and, with liveAfterMake, the end-line throw-in after a make (M81) |
 | `jumpBallKeep` (Player > Keep speed in a jump with the ball) | 0, 1 | 1 (M67) | testing (M67); 0 = a jump with the ball slows to the jump shot's drift at take-off |
 | `fiveDefFree` (Player > 5v5: defenders choose), with 19 `od*` weights (feel values, for training) | 0, 1 | 1 (M97) | testing (M97); 5v5 only, inside `fiveFree`; 0 = the help defender's old choice, the other three stay with their man |
+| `explore` (Player > 5v5: tries another choice), with `exploreHold` (s a tried stand lasts) | 0 to 1 | 0 (M100) | a tool for the overnight run (0.2 in half its 5v5 games), not a feel setting: stays 0; 5v5 only |
 | `inboundGuard` (Rules > Nobody crowds the thrower), with `inboundSpace` 1.0 m | 0, 1 | 1 (M96) | testing (M96); 0 = opponents may stand over the line and in the thrower's face |
 | `inboundRead` (Rules > Bots read the throw-in), with `inboundSafe` 0.12 s (for training) | 0, 1 | 1 (M89) | testing (M89); 0 = the bot waits 0.8 to 2 s and passes without looking |
 | `contactAll` (Body contact > Every body pushes), with `giveWaySpeed` 1.5 m/s (a feel value) | 0, 1 | 1 (M92) | testing (M92); 0 = only you, the defender and the off-ball teammate push; anyone else is a wall |
