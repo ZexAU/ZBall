@@ -546,7 +546,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M69: Bug-log replay works again (it crashes in the help defender's drawing)
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, after M76
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, after M76
 Why: CLAUDE.md: "Glitches: ask for a bug log, don't guess"; the replay is how a log is read in motion. Mediator, 18 Dec 03:20 (M65): `node
 tools/buglog.js mediator/buglogs/2026-12-18-0230-gather-skate.json.gz --replay` crashes in Chromium on main and on the log's commit 443c0fd:
 `drawHelp` (src/help.js 291) "Cannot set properties of undefined (setting 'visible')", from renderState (src/loop.js 94), before any frame.
@@ -561,7 +561,24 @@ Keep it lean: each check once. Report a hitch at once (Agent rule 9).
 Reading rule: line 2 is a yes/no plus the tool's numbers. Stop condition: if the replay drifts (as Duet's Node replay did), report how far and
 from when; do not tune it here.
 Expected in CJ's game: nothing changes; his bug logs can be replayed again.
-Results (Agent): -
+Results (Agent): fixed, commit 23d8f5d. Time: 00:12 to about 00:27 (size 20). Nothing in `src/` changed.
+**Files:** tools/buglog-replay.js (the fix), tools/replay-check.js (new), package.json (the new step in `npm run check`), docs/bug-log.md, docs/STATE.md.
+**Why it crashed:** 5v5's six extra seats are made the first time 5v5 is opened, and from then on every log of that session holds ten players, 1v1 and 2v2 too. The replay page makes four, so the other six came back as data with nothing to draw. Behind it was a second crash of the same kind: the planted body
+is made at its first draw. The replay now makes the seats first, as the game does, and leaves the bodies to their first draw.
+**Pass line 1, met:** `node tools/regression.js` same as baseline, browser and headless; `npm run check` exit 0 with the new step (about 9 s: it records 14 s of 2v2 after 5v5 was open, and replays it: 0.050 cm, 0 unknown random draws, 0 events missing). With the old replay code the same check exits 1 on the crash. By hand also
+`--secs 60` (62 s of 2v2) and `--size 5 --secs 40` (42 s of 5v5): 0.050 cm both. It records afresh each time, because a stored log would stop matching at the next gameplay change.
+**Pass line 2: yes, on the code the log was recorded with.** `node tools/buglog.js FILE --replay` (limit 1 cm; the file itself is rounded to 0.1 cm):
+| CJ's log | On its own commit | Largest difference | Events found |
+|---|---|---|---|
+| 0230 gather-skate (this task) | 443c0fd | **0.050 cm over 128.9 s: REPLAY MATCHES** | 281 of 281, the pickup at 273.48 s (away1) among them |
+| 0256 rim-hang-good | aab0632 | 0.050 cm over 50.5 s: REPLAY MATCHES | 50 of 50 |
+| 2019 good-drive-and-kick | 14279e6 | drifts: over 1 cm from game second 50.95, 27 m at most | 82 of 222 |
+| 2030 full-court-heave | d8b0f5e | drifts: over 1 cm from game second 17.98, 30 m at most | 30 of 212 |
+**On today's main the 0230 log does not crash but does not match either**, from its first step (28 m, 13 of 281 events): the game has changed since. An old log has to be replayed on its own commit; how is now in docs/bug-log.md.
+**The two drifts, not tuned (stop condition):** both start as a difference under 1 mm (47.9 s into the 2019 window, 17.8 s into the 2030 one) that passes 1 cm 1.3 s and 0.1 s later, before any unknown random draw. CJ's logs come from Firefox and the replay runs in Chromium, whose maths can differ in the last digit; a log recorded in Chromium replays exactly, 5v5 included. So the browser is
+the likely cause, **not proven** (there is no Firefox here). Proposed follow-up: replay such a log in Firefox, or restart the replay at each checkpoint (one about every 10 s is in the file), so a drift never lasts longer than that.
+**Not done:** `npm run check:buglog` (the long three-part test with an online guest) was not run. The log still records only the first four seats' columns.
+In CJ's game: nothing changes.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
