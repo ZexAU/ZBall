@@ -363,7 +363,7 @@ team-mates now: seeing those late as well made two men trade back and forth ever
 
 ## 5v5: trying another choice than the favourite (M100, `explore`, `botExplore` in `src/bot.js`)
 
-For the overnight run; 0 in CJ's game. Every 5v5 pick from scored options (the handler, the thrower, the defender off the ball; the attacker off the ball joins with M98) asks `botExplore` once for each new decision: with chance `explore`
+For the overnight run; 0 in CJ's game. Every 5v5 pick from scored options (the handler, the thrower, the defender and the attacker off the ball) asks `botExplore` once for each new decision: with chance `explore`
 one of the other options is taken, weight e^(-(its gap to the favourite) / (the others' average gap)), so it works the same on every scale of score. It comes after the scores, so IQ is untouched. A decision is new when he would change
-what he does, when a possession starts, or when a drawn choice is done. Drawn choices are carried through: a shot until it starts, a pass is thrown, a spot is reached, a drive until it is stopped, a defender's choice or a held dead ball for
+what he does, when a possession starts, or when a drawn choice is done. Drawn choices are carried through: a shot until it starts, a pass is thrown, a spot is reached, a drive until it is stopped, a run to its place, a defender's choice, standing, or a held dead ball for
 `exploreHold` s; or until it is no longer on offer. The CHOICE line says `drawn`; `EXPLORED` counts the decisions. At 0 no random number is taken.

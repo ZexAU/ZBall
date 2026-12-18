@@ -15,6 +15,7 @@
 'use strict';
 
 const offFreeOn = () => fiveFreeOn() && P.fiveOffFree > 0 && rules.on;
+const offUp = () => !!(track && track.kind === 'shot' && !track.done && ctl.state === 'free');   // a shot is in the air
 const offLead = () => mate.receiving ? CTX.off : CTX.att;   // who has the ball, or is about to
 
 // His guard as he would be if the man went to q: he follows, a step behind or ahead by how the two runs compare (never closer than 0.6 m), on the rim side.
@@ -34,9 +35,12 @@ function offNeed(c) {
   return thrower ? 1 : P.offNeedDead * (c === CTX.att && deadBall() ? 1 : 0) + P.offNeedPress * Math.max(0, 1 - d / 1.5) + P.offNeedClock * Math.min(1, rules.closeT / Math.max(1, P.closeGuard));
 }
 function offThink(p) {
+  // M100: a choice he drew is carried through: until he is there, or for P.exploreHold s if it has no place to get to; a shot going up (or his run taking twice its time) ends it
+  const ex = p.offS.ex; p.offS.ex = null;
+  if (ex && ex.to === p.offS.to && simTime < ex.until && ex.up === offUp() && !(ex.go && Math.hypot(ex.to.x - fivePos(p).x, ex.to.z - fivePos(p).z) < 0.5)) { p.offS.ex = ex; return; }
   const S = p.offS, bot = p.bot || homeBot, iq = bot.iq, lm = iq.laneMargin(), H = attacks(p.team), me = fivePos(p), c = offLead(), cp = fivePos(c), top = ownTop(p);
   const foes = players.filter(q => q.team !== p.team && playerOn(q)), pals = players.filter(q => q.team === p.team && q !== p && playerOn(q)), bar = p.fat && fatigueOn() ? p.fat.s : 1;
-  const up = !!(track && track.kind === 'shot' && !track.done && ctl.state === 'free'), old = S.to, opts = [];
+  const up = offUp(), old = S.to, opts = [];
   if (up) {
     // THE SHOT IS UP: crash (worth more the fewer defenders are nearer the rim than he is) or get back (worth more the fewer team-mates are behind the ball)
     const h = track.h, dr = Math.hypot(me.x - h.x, me.z - h.z), ahead = foes.filter(q => { const t = fivePos(q); return Math.hypot(t.x - h.x, t.z - h.z) < dr; }).length;
@@ -77,10 +81,12 @@ function offThink(p) {
     S.need = need;
   }
   let b = opts[0]; for (const o of opts) if (o.s > b.s) b = o;
+  const same = o => old && old.k === o.k && Math.hypot(old.x - o.x, old.z - o.z) < 1, d = ex || !same(b) ? botExplore('off', [b, ...opts.filter(o => o !== b)]) : null; if (d) b = d;   // M100: a new decision may be another than the favourite
   if (b.k === 'call') { p.f.mate.calledT = simTime; log('CALL', p.name + ' is open and calls for the ball'); }
-  const kept = old && old.k === b.k && Math.hypot(old.x - b.x, old.z - b.z) < 1;
+  const kept = !d && same(b);
   S.to = kept ? old : { k: b.k, x: b.x, z: b.z, team: p.team };
-  if (!kept) bot.sayChoice(p.id, 'off', b.k, S.to, b.s, opts);
+  if (!kept) bot.sayChoice(p.id, 'off', b.k, S.to, b.s, opts, d ? 'drawn' : 'top');
+  if (d) { const l = Math.hypot(b.x - me.x, b.z - me.z); S.ex = { to: S.to, up, go: l >= 0.5, until: simTime + (l >= 0.5 ? 2 * l / Math.max(1, top) + 0.5 : P.exploreHold) }; }
 }
 // Where he is going: { x, z, worth } (worth: is it worth a sprint), thought over every P.offEvery s, each man at his own moment.
 function offGoal(p) {
