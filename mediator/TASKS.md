@@ -296,14 +296,17 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 ## Mediator handoff (written 18 Dec 2026 12:10 by the Mediator chat of 17-18 Dec; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
-**Waiting for the Mediator's review:** M80 (a throw-in is only a pass), M81 (end-line throw-in after a make), M72 (the teammate's catch-run
-jump). Check each Pass line and CJ's words in its Why line (rule 14), not only the lines.
-**In progress:** M68 (the layup gather's real steps). **Check with CJ:** M30, M27, M26 and M11 show "In progress" but were Open or paused
-when last read on 18 Dec ~04:00; nobody was seen to start them (two status lines were flipped by mistake on 18 Dec 04:05, M69 and, it seemed,
-M72, which CJ had in fact given out). Ask CJ before resetting any (the Mediator wrongly reset M72 once).
-**Queue, in the order recommended to CJ (18 Dec 12:00):** M85 (Duet: why bots leave a loose ball as "dead", 1 game in 8 froze overnight), M86
-(the last restart teleport), M87 (re-calibrate the shooting), M83 (all ten 5v5 players choose: CJ asked for it on 17 Dec 11:52 and expected it
-for the overnight run; it was never written until 18 Dec 04:17), then M76, M69, M66. Backlog: M58 (body limits), the two-handed gather.
+**Waiting for the Mediator's review (18 Dec, after the 12:06 chat's reviews):** nothing. M80 Done, M72 Done, M86 Done with nothing to build (M81 removed the
+path), M81 Not done (archive).
+**M30, M27, M26, M11 were never started.** One Agent commit, 187c883 (18 Dec 04:05:55, "M80, M81: In progress"), turned every "Open" below M81 into "In
+progress": M72, M68, M69, M30, M27, M26, M11. No commit, branch, result or file of any of the four exists (no `tools/pool/`; the `Animation` branch has had
+nothing since M57). M72 turned out to be really given out, M69 is reset. CJ was asked on 18 Dec whether to set M30, M27, M26, M11 back to Open, and
+whether a chat is really on M68 (nothing pushed for it); the statuses stay as they are until he answers. When they are re-opened: M30 is partly
+overtaken by the stall hunt (what is left is random builds, which CJ's build-testing programme wants); M27, M26 and M11 name the `Animation` branch, now
+frozen, so they move to `main`.
+**Queue, in the order recommended to CJ:** Agent: M88 (the wrong-team call), M89 (the bots get the ball in), M83 step (a) (all ten 5v5 players choose: CJ
+asked for it 17 Dec 11:52), M87 (re-calibrate the shooting), then M76, M69, M66. Duet, alongside: M85 (frozen games). M88, M89 and M85 before the next
+overnight run. Backlog: M58 (body limits), the two-handed gather.
 **Owed, not yet written as tasks** (write each when its turn comes, from CJ's words in DECISIONS): the speed jump after the dunk release (M55);
 the ball off the palm in the slam (M59: the drawn arm about 14 cm short of the game's reach); any nearby defender challenges a dunk and help
 bodies push and are pushed; help defenders jump at the gather; blocks by contact (T24, T25 drafts); bodies against 5v5 stand-ins (the pin, M61,
@@ -323,6 +326,60 @@ its Why line are met.
 
 ## Open tasks
 
+## M88: Throw-in calls: the ball goes to the right team when a defender touches the pass, and 1v1 has no dead end
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (two lines in the throw-in stage, the count)        For: the Agent, first
+Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:03: "offside is broken". Found checking M80 and
+M81 (archive): (a) a throw-in pass that hits a defender's body in the step it leaves the hand and goes out is given to the defender's team, because
+src/rules.js 521 sets `rules.lastTouch = 'you'` after the defender's touch (22 of 167 makes in 2v2, 24 of 184 in 5v5, seeds 1-3); (b) in 1v1 a player whose
+dribble is killed as he crosses the line stands on the court unable to shoot, dribble or pass until the 5 s violation.
+Spec: (a) the thrower counts as the last to touch only if nobody touched the ball since it left his hand. (b) In 1v1 the throw-in is over once he is on the
+court and has dribbled at any time since taking it, also if that dribble has ended; then he plays on as with any dead dribble (he may shoot).
+Must not change: every other throw-in rule (M71, M80, M81).
+Switch: inside `liveRestarts`; with it off the regression equals the baseline.
+Pass lines:
+1. `node tools/regression.js` "same as baseline" with liveRestarts 0; `npm run check` passes.
+2. `node tools/stall-find.js --sizes 2,5 --seeds 1-3 --log ...`: throw-in passes that hit a defender's body, went out, and were called "last touched by"
+   the thrower: 0 (today 22 and 24).
+3. A pad script, 1v1 full court: the dribble killed at the line, then the shot stick: the shot is released, no 5 s violation. Before and after.
+Keep it lean. Report a hitch at once.
+Reading rule: exact counts. Stop condition: none.
+Expected in CJ's game: if your throw-in is knocked out by a defender, you keep the ball; in 1v1 you never get stuck holding it after a throw-in.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M89: The bots get the ball in after a basket: the inbounder throws only a pass that is open
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the Agent, after M88
+Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
+Not done): the bots lose 42% (2v2) and 48% (5v5) of their throw-ins after a make. The bot waits 0.8 to 2 s, then passes to its one team-mate with no look
+at the defence (src/bot.js `throwIn()`), mostly into a defender standing in front of him; the team-mate often stands still.
+Spec: behind the switch, on every throw-in (end line and sideline):
+- The bot inbounder asks whether the pass would arrive (the game's own intercept look-ahead, `icIntercept`, and the bodies in the pass's line at the hand's
+  height) and throws when it would. Until then he does what the rules let him: along the end line after a make, up to 1 m on the sideline, back
+  from the line; a bounce pass or a lob if that one is open. Near 5 s he throws the best one there is. In 5v5 any team-mate may be the target.
+- The receiving bot moves to get open while the throw-in waits, with the off-ball choices he already has (no scripted spot).
+- Bots stop stepping onto the court with the ball (11 walk-ons in 460 sideline throw-ins, seeds 1-5).
+- How good the read is follows basketball IQ, as the bots' other reads do.
+Must not change: a person's throw-in; the defence (it may still pressure and steal); the switch-off path.
+Switch: `inboundRead` (on by default); with it off the regression equals the baseline.
+Pass lines:
+1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on if it differs, reason in the commit).
+2. `node tools/stall-find.js --sizes 2,5 --seeds 1-10`, switch off and on, with a new count for every make: reached a team-mate who kept it 1.5 s; lost
+   (intercepted; out; caught then out or a violation); kept after going out. Lost with the switch on: at most 16% in each size (the NBA's most careless
+   team of 2025-26 loses 16.3% of all its possessions; teamrankings.com, to go into data/reference/sources.json with an id). The count with
+   the switch off must give the archive's M81 table for seeds 1-3 (less M88's change) before it is trusted.
+3. The same run: 5 s violations at most 2% of throw-ins, walk-ons 0, sideline throw-ins per game (today 49 and 43), time from make to pass (median, max).
+Keep it lean. Report a hitch at once.
+Reading rule: the spread is line 2's lost share in seeds 1-5 against 6-10, switch on; give both. Stop condition: if lost stays over 16%, stop and give the
+causes left, counted; no second build in this task.
+Expected in CJ's game: after a basket the bots usually get the ball in and play goes on; the inbounder slides along the line and waits for his man to come
+open; if you stand in front of him and read the pass you can still steal it.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M85: Why bots leave a loose ball as "dead": 1 game in 8 froze last night (measure only)
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay 3 to 5 of the night's frozen games on today's main, the moment it sticks, the code)        For: Duet (no change in `src/`)
 Why: CJ, 18 Dec 12:02 ("write them into the docs"), after the overnight run (summary: `mediator/overnight/2026-12-17-summary.txt`, run on
@@ -340,22 +397,6 @@ Reading rule: seeded. Stop condition: if none freeze on today's main, run the hu
 diagnose what freezes there instead.
 Expected in CJ's game: nothing yet; the cause of the frozen games and the fix to build.
 Results (Duet): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M86: The last restart teleport: a ball out of bounds after a make, before anyone took it
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (check on today's main, fix if still there, the count)        For: whichever Agent chat is free (after M81's review)
-Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed, and play starts from the side line." The overnight run (abeb3be, before
-M80 and M81): 606 placements over 0.5 m in 154 games, all but 2 at "Inbound for (red|blue) after the made basket (out before it was taken)",
-up to 26.17 m (every seat moved: att, dfn, off, help). M81 (Ready for review) reworks the inbound after a make; it may cover this path.
-Spec: first, on today's main: does the restart for a ball that goes out of bounds after a make (before the team scored on takes it) still place
-players? If yes, behind `liveAfterMake`: it becomes the end-line throw-in of M81 (nobody placed, the inbounder walks to it); if no, report and stop.
-Pass lines: 1. `node tools/regression.js` "same as baseline" with the switch off; `npm run check` passes. 2. `node tools/stall-hunt.js --hours 0.5
---builds average` (or seeds from the summary: 2v2 seed 3428, 449, 1243; 5v5 seed 5407, 1198, 3990): placements over 0.5 m at restarts 0.
-Keep it lean. Report a hitch at once.
-Expected in CJ's game: when the ball goes out after a basket nobody jumps; it is thrown in from the end line like any other.
-Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -397,149 +438,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M80: A throw-in is only a pass in: the inbounder stays at the spot, cannot shoot or step back out
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (the throw-in's limits for a person and a bot, the counts)        For: the second chat, next (a bug in what CJ plays)
-Why: CJ, 18 Dec 04:03: "offside is broken. it allows the player to move around and step out of bounds again to do another turnover, and shoot
-from the side as well." M71 (archive, Not done) built the sideline throw-in (`liveRestarts`, src/rules.js `rulesLiveInbound`, the throw-in
-stages near 487; src/bot.js `throwIn()` 498); the rule's source is in `data/reference/throw-in-rule.json` (`throwin-fiba17-nba8`).
-Spec: inside `liveRestarts`, while a player holds the ball for a throw-in (a person or a bot): his feet stay at the throw-in spot (the movement
-the source allows: FIBA lets him move along the line within about 1 m; say which the source gives and use it), no dribble, no shot (the shot
-input does nothing, or the pass input takes its place), and he cannot step onto the court with the ball; the only way the ball comes in is a
-pass that a player on the court touches (as M71). The 5 s count as M71. If he steps onto the court holding it, it is a throw-in violation (the
-ball to the other team, from the same spot), not a free walk-in. 1v1 (nobody to pass to): as M71's exception, but no shot until he is on the
-court and has dribbled. Stepping out of bounds again after the ball is in play is ordinary out of bounds (as today).
-Must not change: the throw-in's timing and pass (M71); the switch-off path.
-Switch: inside `liveRestarts`; with it off the regression equals the baseline.
-Pass lines:
-1. `node tools/regression.js` "same as baseline" with liveRestarts 0; `npm run check` passes (re-recorded with it on).
-2. A scripted person's throw-in (pad script): holding the stick away from the spot, pressing shoot, walking onto the court: his position stays
-   within the allowed movement, no shot is released, the walk-on is a violation (log lines); then a pass in works.
-3. `node tools/stall-find.js --sizes 2,5 --seeds 1-5`: throw-ins, all by pass (count), shots from out of bounds 0, turnovers from a throw-in.
-Keep it lean. Report a hitch at once.
-Expected in CJ's game: taking a throw-in you stand at the spot and can only pass it in within 5 s; shooting or walking on does nothing or
-loses the ball, as in a real game.
-Results (Agent): built 18 Dec 04:06 to 04:48 (git times). Commits on main: cc02145 (the limits, the tools, the source), 34b8a76 (walk-on at the line),
-67749aa (bots round the basket support on its near side), 1a7d9ad (a bot steps back from the line before aiming the pass).
-Files: src/rules.js (`rulesYouOut`, `rulesNoShot`, `rulesThrowInLimit`, the walk-on violation and the 1v1 end of the throw-in in the hold stage,
-the pickup only from outside), src/shooting.js `requestShot` and src/finishing.js `requestFinish` (refused while holding a throw-in, log "No shot
-on a throw-in: pass it in"), src/player.js (the 1 m limit on the velocity along the line), src/handling.js (no auto pickup from inside the line),
-src/bot.js (fetch to 0.6 m beyond the ball; the basket support at its real size, 1.05 m, rounded on the near side; back to 0.6 m out before the
-pass), src/bugroots.js, tools/throwin-script.js (new), tools/stall-find.js (walk-ons, out untouched, shots from out of bounds),
-data/reference/throw-in-rule.json (rules `thrower-limits`, `endline-after-score`), data/reference/sources.json (`throwin-fiba17-nba8`: Art.
-17.3.1 and 17.2.7 checked), docs/rules.md.
-The source gives: FIBA Art. 17.3.1, along the line no more than 1 m in all (one or both ways), straight back as far as he likes, no step onto
-the court with the ball; NBA Rule 8 III the same in substance. Used: 1 m along the line from the spot (the body centre), straight back free.
-1. Regression: liveRestarts 0 "Browser: same as baseline", "Headless sim: same as baseline" (cc02145 and 1a7d9ad); with it on also "same as
-   baseline" both (the regression's games take no full-court throw-in), so no re-record was needed. `npm run check` on 1a7d9ad: exit 0.
-2. `node tools/throwin-script.js` (2v2 full court, seed 3, the pad on You), on 1a7d9ad:
-   (1) stick along the line 1.5 s: furthest from the spot along the line 0.55 m, still out: true
-   (2) shot stick 0.8 s: shots released 0, ball held, still holding the throw-in: true ("No shot on a throw-in: pass it in" at 4.47 s)
-   (3) walk onto the court: "You: throw-in violation (stepped onto the court holding the throw-in at -11.04, 7.49). Ball to defender."
-   (4) second throw-in, pass pressed: "Throw-in pass, 1.57 s after the ball went dead (0.59 s held)", then "Throw-in touched in by the defender
-   (intercepted)". The pass went in and was touched inside; here the defender read it (in a run before the rebase onto 57522f6 the same press
-   reached the teammate: "touched in ... 2.33 s").
-3. `node tools/stall-find.js --sizes 2,5 --seeds 1-5` (all four fixes, the code before the rebase onto 57522f6):
-   | | 2v2 | 5v5 |
-   |---|---|---|
-   | Throw-ins | 90 | 101 |
-   | Passed in | 89 | 99 |
-   | Intercepted | 10 | 9 |
-   | 5 s violations | 0 | 0 |
-   | Walk-on violations | 1 | 1 |
-   | Passed, not touched before the next throw-in (out untouched, approx.) | 8 | 8 |
-   | Shots from out of bounds (shooter's feet past a line) | 4 | 4 |
-   | Games over / frozen | 5 / 0 | 4 / 1 |
-   | Stalls (s) | 0 | 2 (130.6) |
-   | Placements over 0.5 m (all in play) | 2, max 0.84 m | 6, max 2.11 m |
-   The 8 "shots from out of bounds" are all dunks released in the air behind the end line after a take-off inside (for example 2v2 seed 1
-   243.42 s, dunk at -3.26 m from the rim's line). None is by a throw-in holder: `rulesNoShot` refuses every shot and finish then. The stat
-   reads the feet at the release, so it counts them; a stat on the throw-in holder alone would read 0.
-   Before the fixes the same run had 9 + 6 walk-ons (bots took the ball just past the line and the aiming stick pivoted them back on) and two
-   2v2 freezes (the inbounder pressed into the basket support: its 1 m base was a 0.8 m point to the bots).
-Not done or still wrong:
-- 5v5 seed 2 froze at 410.9 s: a throw-in pass went across the court out untouched; the next inbounder stood still in mid-court among bodies
-  (5.22, 0.26). The same class as M71's 5v5 freezes (bodies packed round a placeholder seat), not the throw-in limits. CJ's fail-safe note (M71) covers it.
-- The walk-on and the 1 m limit use the body centre, not the drawn feet. 1v1 (no shot until he is on the court and has dribbled) is built, but
-  no run checks it.
-- A bot whose throw-in is stopped by the 5 s is still possible (0 here).
-Expected in CJ's game (for the Mediator to check): taking a throw-in you pick the ball up outside the line, can slide about 1 m along it, the
-shot stick does nothing ("No shot on a throw-in"), stepping onto the court with it is a violation, and a pass brings it in.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M81: After a made basket the ball is inbounded from behind the end line with a pass, as in a real game
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (the end-line throw-in after a make, the run along the line, the counts)        For: the second chat, after M80 (it uses M80's throw-in limits)
-Why: CJ, 18 Dec 04:04: "it appears there is still no side out after a made basket, which has been requested multiple times now." 17 Dec 22:52
-("a sequence of unbroken play between resets, as it would in real life"); 18 Dec 02:51 ("play starts from the side line"). The Mediator
-deferred it twice: M51 ("taking it out of bounds and an inbound pass are a later task") and M71 ("after a make as M51"). Lesson recorded.
-Spec: inside `liveAfterMake` (with `liveRestarts`): after a made basket (and a last made free throw), the ball is dead under the basket; the
-team scored on's nearest player (M51's choice) gets it, steps behind the end line, and throws it in with a pass (M71's throw-in and M80's limits),
-except as the source allows after a made basket: he may move along the end line (NBA Rule 8; FIBA Art. 17: source it into
-`throw-in-rule.json`) and pass to a teammate who is also out of bounds behind the line (if the source allows; else not). 5 s from when he has
-it. Nobody is placed, nobody freezes (M51); the scoring team may defend the throw-in from inside the court. The game clock as M41 (runs except
-the last 2:00), the shot clock from the touch inside (M71).
-Must not change: other restarts (M71, M80); the switch-off path.
-Switch: inside `liveAfterMake`; with it off the regression equals the baseline.
-Pass lines:
-1. `node tools/regression.js` "same as baseline" with liveAfterMake 0; `npm run check` passes (re-recorded with it on).
-2. `node tools/stall-find.js --sizes 2,5 --seeds 1-5`: every make followed by an end-line throw-in by pass (count equal to makes, less the
-   game's last), time from the make to the pass (median, max), passes intercepted, 5 s violations, placements over 0.5 m 0, stalls listed.
-3. The rule's source id for the run along the end line; a seeded game's log of one end-line throw-in after a make.
-Keep it lean. Report a hitch at once.
-Expected in CJ's game: after a basket, the other team's player takes the ball out behind the end line, can run along it, and passes it in
-within 5 s; you can pressure the pass.
-Results (Agent): built 18 Dec 04:48 to 05:20 [correction 04:58: wrong, not from git. Git: In progress 04:06, the code alongside M80's, commit ae1e970 04:56, Results 04:57] (the end-line source went in with M80's cc02145). Commit on main: ae1e970.
-Files: src/rules.js (`rulesLiveMake`: with liveRestarts on, a throw-in with `endLine`, its spot behind the end line beside the ball, M41's
-`gameStops`; `rulesEndLineIn`; the stage logic: `wasOut` once his centre is 0.15 m behind the end line, walk-on only after that, 1v1 in play
-only after he has been out; the game clock runs during it unless `gameStops`; the ball is not pinned to the spot), src/handling.js (no pivot
-holding this dead ball, so he can walk out and along the line; no dribble until out, 1v1 too), src/passing.js (`requestPass` refused until
-out: "No pass yet: step behind the end line first"), src/bot.js (the inbounder fetches the ball itself, walks out round the support, the look
-counts from when he is out), tools/stall-find.js (makes and end-line throw-ins: `endLine`), docs/rules.md.
-Source (pass line 3): `throwin-fiba17-nba8`, data/reference/throw-in-rule.json rule `endline-after-score`: FIBA Art. 17.2.7 (any place
-behind the end line, passes between team-mates behind it, 5 s from the first player out) and 17.3.1 (the 1 m limit does not apply on the end
-line after a made basket); NBA Rule 8 II.3 (any point out of bounds at the end line; may pass to a team-mate behind it).
-1. Regression with liveAfterMake 0: "Browser: same as baseline", "Headless sim: same as baseline"; with it on also "same as baseline" both
-   (the regression takes no full-court make), so no re-record. `npm run check` on the M81 tree: exit 0.
-2. `node tools/stall-find.js --sizes 2,5 --seeds 1-5` (M81 with M80's fixes):
-   | | 2v2 | 5v5 |
-   |---|---|---|
-   | Makes (field goals less and-ones, plus last free throws made) | 277 | 255 |
-   | End-line throw-ins after a make | 277 | 255 |
-   | Passed in | 276 | 251 |
-   | Make to pass, s (median, max) | 2.97, 6.65 | 2.85, 6.21 |
-   | Intercepted | 46 | 48 |
-   | 5 s violations | 0 | 0 |
-   | Walk-on violations | 0 | 2 |
-   | Placements over 0.5 m | 0 | 0 |
-   | Games over / frozen | 5 / 0 | 4 / 1 |
-   | Stalls (s) | 6 (77.3) | 6 (173.7, the freeze's 131 in it) |
-   Every make had its end-line throw-in. The ones not passed: the game's last make in each game that ended on one, and the 5v5 freeze.
-   No and-ones or made last free throws were counted in these 10 games (andOnes 0, ftLast 0), so the free-throw path ran in no game here.
-   Games now last 760 to 856 s of sim time (680 to 720 before): the walk out and the look.
-3. One end-line throw-in from a seeded game (2v2 full court, seed 1, `/tmp` script on the M81 tree):
-     8.43s RULES  Two-pointer for red: +2. Blue 0, Red 2
-     8.43s RULES  After the made basket: the ball is dead under the basket. You (blue, 1.9 m away) takes it, steps behind the end line (he may run along it) and passes it in: 5 s from when he has it. Shot clock starts on the touch inside; game clock runs.
-     8.81s RULES  You has the throw-in, 0.38 s after the ball went dead: 5 s to pass it in
-     9.76s RULES  You is behind the end line with the ball, 0.95 s after taking it
-    11.30s BOT    Home bot: passes the throw-in to the teammate after 2.49 s
-    11.38s RULES  Throw-in pass, 2.96 s after the ball went dead (2.57 s held)
-    11.72s RULES  Throw-in touched in by you, 3.30 s after the ball went dead. Clocks start.
-Not done or still wrong:
-- A pass to a team-mate also behind the end line (the source allows it): not built; the pass always goes in.
-- Interceptions are high: 46 of 277 and 48 of 255 (17 to 19 %). The bot inbounder passes to its one team-mate after a 0.8 to 2 s look with
-  no read of the defence, and the team that scored stays in the backcourt to defend it. Proposed follow-up for the Mediator: the inbounder reads
-  whether the pass is open (the intercept model, `icIntercept`) and waits, runs the line or passes to the open man.
-- 5v5 seed 4 froze at 235.9 s: right after a make the inbounder stood still at 7.89, -0.27 among bodies, 4.5 m from the ball. The same
-  5v5 body-jam class as M71 and M80 (CJ's fail-safe note).
-- The pick-up logs "Ball caught ... a live ball" though the ball is dead (the throw-in lines after it are right).
-- No pad script for a person's end-line throw-in (the pass refusal and the walk out are checked only by the bots' runs).
-Expected in CJ's game (for the Mediator to check): after either side scores, the ball drops under the basket; the player nearest it on the team
-scored on picks it up, walks behind the end line, can run along it, and must pass it in within 5 s; the team that scored can defend it.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M76: The brick sound only for real bricks: full for long shots, softer for mid-range, none for dunks
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: whichever chat is free (UI/sound: `npm run check` plus a listen, CJ's testing rule)
 Why: CJ, 18 Dec 03:04: "the brick noise (ball bouncing off the rim after a bad miss) plays on any contact. it should only happen from long
@@ -559,45 +457,6 @@ Pass lines:
 Keep it lean. Report a hitch at once (Agent rule 9).
 Expected in CJ's game: a long miss clanks as now; a mid-range miss clanks more quietly; a dunk no longer rattles off three or four clanks.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M72: The teammate on a catch run never jumps to his plan in one step
-Status: Ready for review (the Mediator's 04:15 reset undone at 04:20: CJ gave M72 to the primary chat at 04:08; it paused M72 for the urgent M82)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the catch plan's step, the count)        For: whichever chat is free first
-Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed". M62 (archive, Duet): the one in-play teleport: src/teammate.js 59-61 sets
-the off-ball teammate's velocity to (plan point at t+dt minus where he is)/dt on a committed catch, so when he is behind his plan (blocked by
-a body) he jumps to it in one step: 0.5 to 2.4 m, 47 to 290 m/s (5v5 seeds 8, 9, 10).
-Spec: behind the switch, the teammate's speed on a catch run never exceeds his own top speed (his build's, as `ownSpeed`); when he falls
-behind his plan, he re-plans the catch from where he is (or gives it up), never catches up in one step.
-Must not change: the switch-off path.
-Switch: `matePlanCap` (on by default); with it off the regression equals the baseline.
-Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on).
-2. `node tools/stall-find.js --sizes 5 --seeds 8-10`: in-play placements over 0.5 m 0 (M62: 5); catches completed against before.
-Keep it lean. Report a hitch at once (Agent rule 9).
-Reading rule: exact count. Stop condition: none.
-Expected in CJ's game: a teammate cutting for a pass never jumps forward; if he is held up, he adjusts or calls for it again.
-Results (Agent): Commit 0faadf1 (main): `src/teammate.js` (stepMate's catch-plan branch: with `matePlanCap` on, a step that would need more
-than the teammate's own top speed, `ownTop(CTX.off)`, means he was held up; the plan is re-based at where he is, its speeds capped at that
-top speed, its remaining ease time kept, and he follows it from there; logged once a pass: "MATE <name> was held up X m behind the catch
-run: re-plans it from where he is (top speed Y m/s)"; `mateCommit` clears the once flag), `src/tuning.js` (`matePlanCap: 1`), `src/panel.js`
-(Player > "Catch run at own speed (0/1)"), `docs/STATE.md` (switch register row). He keeps running his line; if the ball now arrives
-ahead of him it is a loose ball as any other (the "gives it up" case). No new top-level variable (bug roots check passes).
-- Pass 1: switch off (default set to 0): `node tools/regression.js` "Browser: same as baseline" / "Headless sim: same as baseline". Switch
-  on: also "same as baseline" both: no regression scenario holds a catch runner up, so the baseline is unchanged (`npm run check:update`
-  wrote no difference). `npm run check`: exit 1 at `tools/mocap/shot-live.js` "FAIL 1.75 m L-dribble side ELBOW ... 0.095 (limit 0.06)",
-  the same failure as in M82's check without this change (and at 3febb73); it passes run alone. Every check after it, run one by one:
-  exit 0 (dunk-path, dunk-window, dunk-choice, gather, dribble-scale, crossover-hand, snapshot, limits, bug roots).
-- Pass 2, `node tools/stall-find.js --sizes 5 --seeds 8-10`, on today's main, switch off / on: in-play placements over 0.5 m 0 / 0, all
-  placements 0 / 0. M62's 5 do not happen on main now with the switch off either (M71's restarts changed these games), so the 0 is not
-  this change's doing. With it on, the re-plan fired 4 times in the three games (5v5 seed 8: Defender 2 at 131.05 s and 395.12 s, 0.06 m
-  behind; seed 10: Defender 0.07 m at 191.67 s, You 0.06 m at 613.22 s): one step needing about 8 to 9 m/s against a 7.0 m/s top speed.
-  Catches ("caught it at" lines, any receiver), off / on: seed 8 66 / 88, seed 9 60 / 60 (identical game), seed 10 106 / 85. The games
-  part ways after the first re-plan, so these are different games, not a like-for-like count of catches lost.
-  Seeds 8 and 9 froze (M78's 120 s limit) on this main: seed 9 with the switch off and on, seed 8 only with it on.
-- What CJ should expect: a teammate cutting for a pass never jumps forward; held up by a body, he carries on from where he is at his own
-  speed, and a pass led to where he would have been can go loose.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
