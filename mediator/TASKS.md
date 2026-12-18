@@ -222,6 +222,15 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
   possessions short (median under 8 s, NBA about 14), pace two or more times the NBA's, the effective number of plays low (under 3), most
   possessions on one or two seats per team, teleports in the hundreds a 5v5 game unless M71 lands first, a box/shot difference above 0
   until it is fixed, and the identical-run difference 0. A result far from this is a surprise to explain before it is used.
+- **The first overnight run, read (Mediator, 18 Dec 12:00; summary `mediator/overnight/2026-12-17-summary.txt`; data on CJ's PC,
+  `stall-runs/2026-12-17/`: games, stats records and every game's log):** commit abeb3be, 23 processes, 11,310 games (5,660 2v2, 5,650 5v5),
+  ten identical 75-overall 1.98 m players, fatigue (M79, M84), no M80/M81. Is it real: box 836,431 against the shot record 836,565 (134 off,
+  0.02%); identical runs equal; 0 errors. Against the expectation written at 03:10: dunks 46.5% (2v2) and 51.4% (5v5) of attempts (NBA 6.1%);
+  possessions median 5.8 s; pace 2.2x the NBA; plays in use median 3.3 (expected under 3); one seat up to 83% of a team's attempts. Frozen:
+  1,365 games (1 in 8; 1 in 5 of 5v5), mostly "the ball is dead before it can get there" (M85). Placements: 606, at the restart after a make
+  with the ball out before it was taken (M86). Choices: first choice "shoot" 1.68 points a possession (7% of first choices), drive 1.11,
+  attack 1.04, pass 0.73; "call for it" never chosen. 11,496 shots where the make roll and the physics disagree (M87). No fatigue line in the
+  summary yet (`fatShots` is recorded per game, not summarised): a follow-up.
 - **Before a tuning run (research room, 18 Dec, bridge-to-game.md section 8):** the box score and shot record reconcile to 0 (M75 checks,
   a fix follows); the defence adapts to what is working (threat, `docs/research/gamemodes/threat.md`), else the best play repeats forever;
   wider mirror builds (five different builds, the same five on both teams, or guard, wing and big worlds); held-out NBA measures never
@@ -286,6 +295,62 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
 ## Open tasks
+
+## M85: Why bots leave a loose ball as "dead": 1 game in 8 froze last night (measure only)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay 3 to 5 of the night's frozen games on today's main, the moment it sticks, the code)        For: Duet (no change in `src/`)
+Why: CJ, 18 Dec 12:02 ("write them into the docs"), after the overnight run (summary: `mediator/overnight/2026-12-17-summary.txt`, run on
+abeb3be): 1,365 of 11,310 games froze (151 of 5,660 2v2, 1,214 of 5,650 5v5) over one loose ball for 120 s; the top causes, each ~600 games: "BOT
+... (def|off): loose ball, lets it go: the ball is dead before it can get there", then "DEFEND Hips open ... turning to run" (273 games, 27,107 s)
+and "lets it go: an opponent is there # s sooner". CJ, 17 Dec 22:52: "a sequence of unbroken play between resets".
+Spec: measure only. On today's main (M80, M81 landed after the run started: say first whether each case still freezes), replay with
+`node tools/stall-find.js --sizes S --seeds N-N --out FILE.json` at least: 2v2 seed 93 (67.5 s), 5v5 seed 1726 (300.9 s), 5v5 seed 990 (103 s), 2v2
+seed 1243 (546.6 s, hips open), 5v5 seed 116 (7 s, "an opponent is there sooner"). For each: where the ball is and what state the rules give it
+(live, dead, after a make, out of bounds, throw-in), why each bot reads it as dead or someone else's (file and line), who should take it by the
+rules, and whether one cause explains most. A fix proposed per cause, not built.
+Pass lines: 1. Each case: still freezes on today's main (yes/no); the state, the reading, the file and line. 2. The share of the night's frozen
+games each cause explains (from the summary's counts). 3. A fix per cause in one paragraph. 4. Findings under Results and in `docs/headless-sim.md`.
+Reading rule: seeded. Stop condition: if none freeze on today's main, run the hunt for 30 minutes (`node tools/stall-hunt.js --hours 0.5`) and
+diagnose what freezes there instead.
+Expected in CJ's game: nothing yet; the cause of the frozen games and the fix to build.
+Results (Duet): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M86: The last restart teleport: a ball out of bounds after a make, before anyone took it
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes (check on today's main, fix if still there, the count)        For: whichever Agent chat is free (after M81's review)
+Why: CJ, 18 Dec 02:51: "we need to ensure that the teleport is fixed, and play starts from the side line." The overnight run (abeb3be, before
+M80 and M81): 606 placements over 0.5 m in 154 games, all but 2 at "Inbound for (red|blue) after the made basket (out before it was taken)",
+up to 26.17 m (every seat moved: att, dfn, off, help). M81 (Ready for review) reworks the inbound after a make; it may cover this path.
+Spec: first, on today's main: does the restart for a ball that goes out of bounds after a make (before the team scored on takes it) still place
+players? If yes, behind `liveAfterMake`: it becomes the end-line throw-in of M81 (nobody placed, the inbounder walks to it); if no, report and stop.
+Pass lines: 1. `node tools/regression.js` "same as baseline" with the switch off; `npm run check` passes. 2. `node tools/stall-hunt.js --hours 0.5
+--builds average` (or seeds from the summary: 2v2 seed 3428, 449, 1243; 5v5 seed 5407, 1198, 3990): placements over 0.5 m at restarts 0.
+Keep it lean. Report a hitch at once.
+Expected in CJ's game: when the ball goes out after a basket nobody jumps; it is thrown in from the end line like any other.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M87: Re-calibrate the shooting so the jump shot's roll and its physics agree
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (run the calibration, the warn counts before and after, make rates against the NBA)        For: whichever Agent chat is free
+Why: CJ's worry (18 Dec 02:49): "the ideal play will end up just being one person capable of dunking every play"; the overnight run: 9,792 jump
+shots "rolled as a make but the physics missed it" and 1,704 the other way ("the make map is out of date ... run npm run calibrate"), 3,664
+with "no measured aim point"; the research room (bridge-to-game.md section 8): the alternatives to dunking must be real. Shooting first
+scored 1.68 points a possession but was chosen 7% of the time.
+Spec: run the calibration (`npm run calibrate`, docs/shooting-stats.md) on today's main defaults (fatigue on), so the make map and aim points
+match the physics; no change to the shot model's rules. Then measure.
+Pass lines: 1. `node tools/regression.js` "same as baseline" before re-recording (the make map is data: say what changed); `npm run check`
+passes. 2. `node tools/stall-hunt.js --hours 0.5 --builds average`: the two "rolled as ... but the physics ..." warns and the "no measured aim
+point" warns per 1,000 shots, before (the night: 11.7 and 4.4 per 1,000 attempts) and after (near 0); make rates by zone (rim, mid, three)
+against the NBA (`data/reference/`, source ids).
+Keep it lean. Report a hitch at once.
+Expected in CJ's game: jump shots go in when the meter says they should; threes become a real option.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M83: 5v5's six extra players choose for themselves: the open off-ball action set (design and first build)
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: to be set by the Mediator after step (a) (a count of the work first)        For: the main chat, first task on 18 Dec (day)
