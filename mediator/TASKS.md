@@ -413,7 +413,51 @@ work per action, counted. Step (b), written by the Mediator from (a): the build,
 become bots that choose, logged so the hunt's Choices (M64) counts them.
 Pass lines (a): the table of actions (exists or not, file and line), the choice design, the work counted per action.
 Expected in CJ's game: nothing from (a); after (b), in Watch 5v5 all ten players make their own choices, and the overnight hunt records them.
-Results (Agent): -
+Results (Agent): **Not started: CJ will discuss this with the Mediator first** (CJ, 18 Dec 12:36: "sure, but write it up as a task for the mediator
+and i'll discuss there before you begin 83").
+
+**Proposed task text (the Agent's draft, for the Mediator to accept, change or drop).** CJ asked at 12:34: "is it giving the bots specific instructions? or
+just finding out what we could literally let them pick. this is the foundation for tonights run". The Agent recommended "explore" for tonight (choices recorded,
+no learning overnight) over "learn"; CJ said "sure" to that, to be settled with the Mediator.
+
+*Title:* 5v5: all ten players choose freely, every choice and what came of it recorded (explore, no training yet).
+
+*What the code says today (read on main, 18 Dec; nothing measured or run):*
+1. **The six stand-ins are outside the play.** They never touch the ball: `fivePlaceholderStep` (src/five.js) only moves them, no ball contact or catch exists
+   for the 'spot' role, and the ball handler has one team-mate he can pass to (`mate`, src/bot.js `decide`, the pass option; src/passing.js `passTo`). So if
+   only their movement choices are built, six of ten still cannot get the ball, and "call for it", "cut" or "screen" cannot pay off for them.
+   **This comes first**, before any action set: pass to any team-mate, catch, take a rebound or loose ball, then be the ball handler.
+2. **Today's off-ball bot picks from a fixed menu:** 10 spots round the basket (`offBotSpots`, src/teammate.js: 6 on the arc, 2 mid, 2 cuts), and `offBotPick`
+   takes the best score. Copying it to six more seats is the quick route, but it is the "coding in specific off-ball movements" CJ said not to do (17 Dec 11:52).
+3. **The bots always take their top-scoring choice.** The only noise comes from low IQ (`noise()`, `spotNoise()`, src/botiq.js), and the hunt's average builds play
+   at IQ 100, where it is 0. A night of that mostly plays our own weights back.
+4. **The hunt does not tie an off-ball choice to a result.** `tools/stall-find.js` records points against a possession's first on-ball choice; off-ball choices are
+   only counted.
+5. **Choosing is not learning.** The hunt changes no weights; `npm run tune` is the trainer, separate.
+
+*Proposed Spec, in order, each step useful if the day ends there:*
+- A. All ten can play the ball: any team-mate can be passed to, catch, rebound, take a loose ball and become the handler; the defenders guard, help and contest
+  with the code the help defender has.
+- B. Free choice off the ball: a player scores points sampled anywhere on the floor (no list of spots) on facts the bots already read (a pass can get there,
+  distance from defenders and team-mates, worth of a shot from there, the walk), beside the other actions: call for it, screen, cut, box out, crash or run back,
+  rest; on defence guard, help, switch, protect the rim, run back. Same scored, IQ-read choice as the four bots. An action the game has no physics for is left
+  out and listed, not faked.
+- C. Exploring: a share of choices is drawn from the options by score instead of always the top one (a slider, 0 = always the top; seeded, so a game replays
+  exactly; only the hunt turns it up). It is separate from IQ, so it does not make a bot misread the floor.
+- D. The record: per choice, who, what, where, the options' scores, whether it was drawn or the top one, and the possession's points; a table in the summary.
+
+*Switch:* one for A and B (off = today's stand-ins, regression equal to the baseline), the exploring slider inside it.
+
+*Proposed pass lines (numbers for the Mediator to set):* switch off "same as baseline" and `npm run check` passes; in 10 5v5 games every one of the ten seats catches passes,
+shoots and rebounds (a count per seat); positions chosen are spread over the floor, not clustered on set spots (a heat map or count per zone); with exploring on, every
+action is tried and the same seed gives the same game; frozen games no more than today's rate (the night: 1,214 of 5,650); games an hour before and after, as this will slow the run.
+
+*Questions for CJ and the Mediator:*
+1. Explore tonight, train later (recommended), or is a training run wanted tonight? Training on choices nobody has checked is the bigger risk.
+2. If only part is ready tonight, is A alone worth running? The Agent thinks yes: ten real players, with today's simple movement for the extra six.
+3. How much exploring: the Agent suggests about 1 choice in 5, or half the games at 0 and half with it on, so the two can be compared.
+4. Step (a) as written (the full table, file and line, work counted per action) has not been done. It should still come before the build is sized; the points above are
+   only what a first read showed, and A may be the largest part.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
