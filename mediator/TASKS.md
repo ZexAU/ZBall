@@ -307,9 +307,9 @@ path), M81 Not done (archive).
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
 - **Main chat:** M101, M99, M102, then 5v5 step 5 (screens), to be written.
-- **Second chat:** M103 (before tonight's run), then M76, M69, M68, M66.
-- **Duet:** nothing open; a blind check of 5v5 with M97 and M98 in is due.
-**Tonight's run (18 Dec):** starts when M103 is in: `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, half the games trying other choices. It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
+- **Second chat:** M103, M104, M105 (all before tonight's run if they can be), then M76, M69, M68, M66.
+- **Duet:** a blind check of 5v5 with M97 and M98 in (branch `checker-3`, seeds 21 to 24, main dd76893), in a fresh chat; CJ has the brief.
+**Tonight's run (18 Dec):** starts about 01:30 to 02:30 (CJ, 21:44: "a good 4-5 hours away"), with M103 in at the least: `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, half the games trying other choices. It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
 Written before any result: about 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal half; throw-ins after a make lost 10 to 16%; points a possession 0.9 to 1.0 in the normal half and lower, not higher, in the trying half; dunks still far over the NBA's 6% of attempts;
 possessions still short (median under 8 s); no seat over 30% of its team's attempts on average; the dearest finding would be a tried choice that pays clearly better than the favourite over thousands of possessions. Anything far from this is explained before it is used.
 CJ's directions for a run, and whether this one has them: all ten choose (yes); what they try is recorded with what came of it (yes, with M103); raw material kept (yes); a frozen game skipped (yes); different builds (no: M30's rest); learning (no).
@@ -362,6 +362,45 @@ Pass lines: 1. At 0: `node tools/regression.js` "same as baseline"; 5v5 seeds 1 
 3. A 5-minute hunt with the .cmd's own options (less `--update`): 0 errors, both halves in the summary, 0 frozen.
 Keep it to these: no long hunts, each check once. Reading rule: exact, seeded. Stop condition: 35 minutes: push what works, or leave M100 as it is and say so.
 Expected in CJ's game: nothing. Tomorrow's table compares real alternatives.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M104: The ball handler sees all five defenders when he judges the lane
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, right after M103 (before tonight's run)
+Why: CJ, 18 Dec 21:54, watching 5v5: "ive noticed the bots view the driving lane as open even if there's a bot between them and the rim. so it seems they see very close range? they should weigh up how clse they can get to get better scoring odds, but that's for them to figure out. we need to make sure the vision isn't betraying them".
+Measured (Mediator, main dd76893, 5v5 seed 1, every 0.1 s a man dribbles 2 to 14 m from the rim): a defender's body stood on his line to the rim in 966 of 1,353; he read the lane as open (over 0.6) in 605 of those 966 (63%), and was driving in 538. Not range: **he only ever looks at two of the five**, his own guard and the helper (`view()`, src/bot.js 364 to 383, from
+2v2); in 394 of the 605 a man he never looks at was in the way. In another 124 he looked at him but a man over 2.5 m off counts as a quarter open by a fixed number.
+Passes if (CJ's own words): "the vision isn't betraying them": what is on the floor is what he reads, as late and as well as his IQ allows, and what he does about it is his to weigh.
+Spec: inside `fiveFree`: `view()` reads every defender (each as late as today's guard is read), and everything built on it: the lane, the nearest body ahead, the steering round a man in the way (`steerRound`), the pull-up spots and the shot's and the finish's contest and block reads, wherever they know only the guard or the helper (list each, file and line). The lane is how near the rim
+he can get before somebody is there: for each defender, can he be on the line by the time the handler is (his speed, where he stands), in place of the fixed 2.5 m. A drive's worth then is his best shot from as near as he can get, not always a finish at the rim. IQ (`driveRead`) misreads that, as now.
+Must not change: 1v1 and 2v2, log for log; a person; what a defender does.
+Switch: `laneAll` (on by default), inside `fiveFree`; off, 5v5 plays as now.
+Pass lines:
+1. Off and the defaults: `node tools/regression.js` "same as baseline"; 2v2 seeds 1 to 3 log for log; `npm run check` passes.
+2. The Mediator's count above, off and on, seeds 1 to 5: a body in the lane read as open: at most 1 in 20, each left explained (he is late by his reaction; IQ).
+3. Off and on: drives, how near the rim they end, shots by kind (dunks are 47% of attempts now, seeds 1 to 4; NBA 6%), shots' average chance, turnovers a possession (36% now), points a possession. Measures: say what moved, tune nothing to them.
+Reading rule: exact, seeded. Stop condition: 40 minutes.
+Expected in CJ's game: in Watch 5v5 a man with bodies in front of him pulls up, passes or goes round; he drives when it is really open.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M105: A defender may leave: leak out for a fast break, or drop back instead of chasing his man the whole court
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, after M104 (before tonight's run if it is in by about 01:00)
+Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". Nobody can invent it today: a defender's options (src/offdef.js) are guard, help, switch, protect the rim, run back, box out; none takes
+him up the floor, and guard follows his man wherever he goes.
+Passes if (put to CJ 18 Dec 22:05): leaking out and dropping back are there to be chosen, with their real price and their real reward, and nobody is told to.
+Spec: inside `fiveDefFree`, two more options with scores from facts: **leak** (towards the rim his team attacks, when a shot is up or the ball may be lost: what an open finish there is worth, how likely his side gets this ball (the shot's own chance, who is under it), would a long pass reach him (13 m/s goes about 16 m), against the man he leaves and the rebounder his side loses);
+**drop** (his man is far from the rim and the ball: wait for him nearer the rim, as far off as he can still be back on him when the ball gets there; what it costs if the ball is passed to him). On winning the ball he is an attacker where he stands, and M98 takes over. Through his IQ; one CHOICE line as the others; every weight a slider. `explore` can draw them.
+Must not change: 1v1 and 2v2; the man guarding the ball (he may still press the full court).
+Switch: `fiveLeak` (on by default), inside `fiveDefFree`; off as now.
+Pass lines: 1. As M104 line 1. 2. 5v5 seeds 1 to 5, off and on: how often each is on the list and chosen, by seat; with `explore` 0.2, how often tried and the points in the possession **after** it, for and against. (If neither ever wins by its score, say by how much it loses: that is an answer.) 3. The share of time a defender is within 3 m of his man with the ball over 16 m from the rim;
+points a possession for both sides; 0 placements, 0 frozen.
+Reading rule: exact, seeded. Stop condition: 45 minutes. Do not raise a weight to make it happen.
+Expected in CJ's game: defenders sag off in the back court instead of shadowing their man 25 m from the ball; now and then one is gone early when a shot goes up.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
