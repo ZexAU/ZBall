@@ -331,7 +331,7 @@ its Why line are met.
 ## Open tasks
 
 ## M90: 5v5 step 1: any of the ten can be passed to, handle the ball and guard the ball
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything"; 18 Dec 04:17: "i requested 5v5 players to act tonight"; 12:28: "M83 is a priority to do next because
 tonights actual work depends on it"; 12:40: ball first, then free movement ("1. yes"), "we'll fix it all today". Today seats 3 to 5 never touch the ball.
 Spec: step 1 of M83's build (archive), route (i): which seat fills `off` and `help` is re-bound as play moves. The handler's bot scores a pass to each of his four team-mates
