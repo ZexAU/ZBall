@@ -160,6 +160,15 @@ function botExplore(kind, opts) {
 function botGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function botErf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
 
+/* M104 (P.laneAll, inside fiveFree): the handler reads every defender, not only his guard and the helper. */
+const laneAllOn = () => P.laneAll > 0 && fiveFreeOn();
+const botFoes = me => players.filter(q => playerOn(q) && q.team !== me.team).map(q => { const t = fivePos(q), v = fiveVel(q); return { q, x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0 }; });
+const botToward = (V, q) => { const t = fivePos(q), v = fiveVel(q), rx = V.p.x - t.x, rz = V.p.z - t.z; return Math.max(0, ((v.vx || 0) * rx + (v.vz || 0) * rz) / (Math.hypot(rx, rz) || 1)); };   // m/s he is coming at the handler now (closeout, for any of them)
+// How far defender o gets along (ux, uz) in t s: a 0.1 s start, then his own acceleration up to his own top speed (icArrive's numbers, the other way round).
+function botCover(o, ux, uz, t) { const V = ownTop(o.q), A = P.defAccel, u = Math.min(V, o.vx * ux + o.vz * uz), s = Math.max(0, t - 0.1), t1 = (V - u) / A; return Math.max(0, s < t1 ? u * s + 0.5 * A * s * s : (u + V) / 2 * t1 + V * (s - t1)); }
+// The contest and block models read the defender's build from P (the bound guard's): the same sum with another man's.
+function botAsDef(q, f) { if (q === CTX.dfn || !q.kit || !q.kit.def) return f(); const was = pickKeys(DEF_KEYS); for (const k of DEF_KEYS) if (k in q.kit.def) P[k] = q.kit.def[k]; try { return f(); } finally { Object.assign(P, was); } }
+
 class Bot {
   // name: for the log. timingSd: s, the spread of its shot hold time around the green's centre (default: the botTiming slider; 0.045 is the sim's
   // default shooter). react: s behind the play on defence and in reading the defender. style: a BOT_STYLES key.
@@ -208,7 +217,7 @@ class Bot {
   offenceFouls() {
     const o = this.offenceMove();
     if (!foulsOn() || !(o.x || o.y)) return o;
-    const p = playerBody.translation(), t = defBody.translation(), hx = t.x - p.x, hz = t.z - p.z, hd = Math.hypot(hx, hz);
+    const p = playerBody.translation(), t = laneAllOn() ? botFoes(CTX.att).reduce((a, o) => !a || Math.hypot(o.x - p.x, o.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? o : a, null) || defBody.translation() : defBody.translation(), hx = t.x - p.x, hz = t.z - p.z, hd = Math.hypot(hx, hz);
     if (hd >= this.iq.foulRoom(P.botFoulRoom) || hd < 1e-6) return o;
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx, wx = o.x * rx + o.y * fx, wz = o.x * rz + o.y * fz;
     const into = (wx * hx + wz * hz) / hd; if (into <= 0) return o;
@@ -369,6 +378,7 @@ class Bot {
 
   // PERCEPTION: what a person would read off the screen. The defender is read as it was `react` seconds ago.
   view() {
+    if (laneAllOn()) return this.viewAll();
     const p = playerBody.translation(), H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x);
     const hx = H.x - p.x, hz = H.z - p.z, dRim = Math.hypot(hx, hz) || 1e-6, ux = hx / dRim, uz = hz / dRim;
     const t = defBody.translation();
@@ -389,6 +399,57 @@ class Bot {
     const feet = { x: p.x, z: p.z }, three = isThreeSpot(feet, H);
     return { p, H, dRim, ux, uz, q, dDef, along, side, lane: lane2, three, speed: Math.hypot(pl.vx, pl.vz), closing: pl.vx * ux + pl.vz * uz };
   }
+  // M104 (P.laneAll, 5v5): THE SAME VIEW WITH ALL FIVE DEFENDERS IN IT, each read as late as the guard alone was (`react` plus IQ's read lag). D: every one of
+  // them ({ q, x, z, vx, vz, d, along, side }, along and side on his line to the rim). q, dDef, along, side: the nearest, whoever he is. ahead: the nearest body in front
+  // of him on the way to the rim. near: how near the rim he can get before somebody is there (laneNear), as his drive read (IQ) sees it. lane: the same
+  // as the 0 to 1 the rest of the bot reads: 1 he gets to the rim, 0 he is stopped outside layup range.
+  viewAll() {
+    const p = playerBody.translation(), H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x), me = CTX.att;
+    const hx = H.x - p.x, hz = H.z - p.z, dRim = Math.hypot(hx, hz) || 1e-6, ux = hx / dRim, uz = hz / dRim, lag = this.react + this.iq.readLag();
+    const h = this.hist5 && this.hist5.me === me && simTime - this.hist5.last < 0.1 ? this.hist5 : (this.hist5 = { me, s: [] }); h.last = simTime;   // a new spell on the ball starts from now
+    h.s.push({ t: simTime, m: botFoes(me) }); while (h.s.length > 2 && h.s[1].t < simTime - lag) h.s.shift();
+    const D = h.s[0].m.map(o => { const dx = o.x - p.x, dz = o.z - p.z; return { ...o, d: Math.hypot(dx, dz), along: dx * ux + dz * uz, side: -dx * uz + dz * ux }; });
+    let q = null, ahead = null;
+    for (const o of D) { if (!q || o.d < q.d) q = o; if (o.along > 0 && o.along < dRim + 0.5 && Math.abs(o.side) < 0.9 + 0.25 * o.along && (!ahead || o.d < ahead.d)) ahead = o; }
+    const V = { p, H, dRim, ux, uz, D, q, ahead, dDef: q ? q.d : 99, along: q ? q.along : 0, side: q ? q.side : 0, three: isThreeSpot({ x: p.x, z: p.z }, H), speed: Math.hypot(pl.vx, pl.vz), closing: pl.vx * ux + pl.vz * uz };
+    V.near = (1 - this.iq.lane(0)) * this.laneNear(V); V.lane = Math.max(0, 1 - V.near / P.layupRange);   // IQ: a poor read thinks he gets nearer than he will
+    return V;
+  }
+  // How near the rim (m) he can get on the straight line before a defender is there: 0 when nobody can be. For every point of the line: can a defender's body be on
+  // it (two body radii, from where he stands and how he moves, at his own top speed) by the time the handler's own body gets to it.
+  laneNear(V) {
+    const p = V.p, G = 2 * PR, me = this.runner();
+    const A = V.D.map(o => ({ o, a: icActor(o.x, o.z, o.vx, o.vz, ownTop(o.q), P.defAccel, 0, G, 0.1) }));
+    for (let r = G; r <= V.dRim; r += 0.25) {
+      const x = p.x + V.ux * r, z = p.z + V.uz * r, t = icArrive(me, p.x + V.ux * (r - G), p.z + V.uz * (r - G));
+      if (A.some(({ o, a }) => Math.hypot(o.x - x, o.z - z) <= G ? o.along > 0 : icArrive(a, x, z) <= t)) return V.dRim - (r - G);
+    }
+    return 0;
+  }
+  runner() { const p = playerBody.translation(); return icActor(p.x, p.z, pl.vx, pl.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0); }   // the handler himself, dribbling at a sprint
+  // M104: what a drive is worth: his best shot from the points he can get to on the way in, with the contest the five could make by then. A shot off the dribble outside
+  // layup range counts K.moveShot, as the shoot option counts it.
+  driveShot(V) {
+    const me = this.runner(), go = V.dRim - V.near, pts = []; for (let s = go; s > 0.5; s -= 1) pts.push(s); if (!pts.length) pts.push(go);
+    let best = null;
+    for (const s of pts) {
+      const at = { x: V.p.x + V.ux * s, z: V.p.z + V.uz * s }, left = V.dRim - s, three = isThreeSpot(at, V.H), c = this.iq.contest(this.contestThere(V, at, icArrive(me, at.x, at.z)));
+      const f = this.shotValue(Math.max(1, left), three, c), v = f.ep * (three ? this.w.three : 1) * (left > P.layupRange ? this.k.moveShot : 1);
+      if (!best || v > best.v) best = { v, at: left, c };
+    }
+    return best;
+  }
+  // The contest at a place t s from now: each defender as near it as he can be by then, standing with a hand up.
+  contestThere(V, at, t) {
+    const hx = V.H.x - at.x, hz = V.H.z - at.z; let c = 0;
+    for (const o of V.D) {
+      const dx = at.x - o.x, dz = at.z - o.z, d = Math.hypot(dx, dz) || 1e-6, d1 = Math.max(DEF_GAP, d - botCover(o, dx / d, dz / d, t)); if (d1 > P.defContestRange + 1) continue;
+      const ang = Math.acos(Math.max(-1, Math.min(1, -(dx * hx + dz * hz) / (d * (Math.hypot(hx, hz) || 1e-6))))) * 180 / Math.PI;
+      c = Math.max(c, botAsDef(o.q, () => defContestModel({ d: d1, ang, handY: defReach(), relY: this.relY(), effort: 'stand' }).c));
+    }
+    return c;
+  }
+  relY() { return playerBody.translation().y - PLFEET + 0.5 * P.plHeight + 0.79 * P.plWingspan + 0.3; }
   // The contest a shot from here would draw, through the defender's own contest model (src/defender.js).
   // How fast the defender is coming at you right now (m/s), read off its body: a closeout eats the open look.
   closeout(V) {
@@ -398,6 +459,12 @@ class Bot {
   }
   contestHere(V, toward = 0) {
     if (!V.q) return 0;
+    if (V.D) {   // M104: the worst of the five, each with his own build and his own closeout; only the guard jumps at a jump shot
+      let c = 0; for (const o of V.D) { if (o.d > P.defContestRange + 2) continue;
+        const ang = Math.acos(Math.max(-1, Math.min(1, o.along / Math.max(0.01, o.d)))) * 180 / Math.PI, effort = o.q === CTX.dfn && o.d <= P.defBlockRange ? 'jump' : 'stand';
+        c = Math.max(c, botAsDef(o.q, () => defContestModel({ d: Math.max(DEF_GAP + 0.1, o.d - this.k.contestLead - botToward(V, o.q) * 0.35), ang, handY: defReach(), relY: this.relY(), effort }).c)); }
+      return c;
+    }
     const relY = playerBody.translation().y - PLFEET + 0.5 * P.plHeight + 0.79 * P.plWingspan + 0.3;
     const ang = Math.acos(Math.max(-1, Math.min(1, V.along / Math.max(0.01, V.dDef)))) * 180 / Math.PI;
     const effort = V.dDef <= P.defBlockRange ? 'jump' : 'stand';
@@ -408,9 +475,10 @@ class Bot {
   // defender's own height, reach, vertical and block rating, from where it expects the defender to be at the release and
   // whether it jumps (it jumps defReaction after the shot starts when inside defBlockRange). Returns 0..1: the share of a few
   // timing/distance variations in which the ball's path meets the hand (a near miss counts part). 0 when there is no defender.
-  blockHere(V, toward = 0) {
+  blockHere(V, toward = 0, man = null) {
     if (!def.on || !V.q || V.dRim <= P.layupRange) return 0;
-    const pp = playerBody.translation(), t = defBody.translation(), R = shooterRelease(pl), hold = Math.max(0.05, R.fill * R.at);
+    if (V.D && !man) { let b = 0; for (const o of V.D) if (o.d < 3.5) b = Math.max(b, botAsDef(o.q, () => this.blockHere(V, botToward(V, o.q), o.q))); return b; }   // M104: the worst of the five
+    const pp = playerBody.translation(), t = man ? fivePos(man) : defBody.translation(), R = shooterRelease(pl), hold = Math.max(0.05, R.fill * R.at);
     // where the ball leaves the hand: the shooting pocket, plus the hop (a jump shot releases a share P.shotReleaseAt of the way up)
     const hv = P.jumpSpeed * Math.sqrt(P.shotJumpScale), ht = P.shotReleaseAt * hv / P.gravity, a = plAnchor('shoot', pp, pl.yaw);
     const from = { x: a.x, y: a.y + hv * ht - 0.5 * P.gravity * ht * ht, z: a.z };
@@ -420,11 +488,11 @@ class Bot {
     // there to it now, closing out by blockLead (a bot defender tracks the handler and arrives about a third of a metre nearer
     // by the release, further for a closeout it can already be seen making), facing as now
     const dx0 = t.x - a.x, dz0 = t.z - a.z, d00 = Math.hypot(dx0, dz0) || 1, ux = dx0 / d00, uz = dz0 / d00;
-    const dR = Math.max(DEF_GAP + 0.05, d00 - this.k.blockLead - toward * 0.35), yaw = def.yaw;
+    const dR = Math.max(DEF_GAP + 0.05, d00 - this.k.blockLead - toward * 0.35), yaw = man && man !== CTX.dfn ? fiveVel(man).yaw : def.yaw, canJump = !man || man === CTX.dfn;   // the others never jump at a jump shot
     let sum = 0, n = 0;
     for (const [dd, dt] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.07], [0, -0.07]]) {
       const d = Math.max(DEF_GAP + 0.05, dR + dd);   // it jumps if the shot starts inside its block range, read off where it stands now
-      const jumps = P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d00 <= P.defBlockRange * this.k.blockReach);
+      const jumps = canJump && (P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d00 <= P.defBlockRange * this.k.blockReach));
       const jIn = jumps ? P.defReaction + dt - hold : -1;   // s from the release to the take-off (negative: already in the air)
       let fy = 0, dvy = 0, gr = true, vx = 0, vz = 0;
       if (jumps && jIn < 0) { const tau = -jIn; dvy = defTakeoff() - P.gravity * tau; fy = defTakeoff() * tau - 0.5 * P.gravity * tau * tau; gr = fy <= 0; if (gr) { fy = 0; dvy = 0; } else { vx = -ux * P.defLunge; vz = -uz * P.defLunge; } }
@@ -458,7 +526,7 @@ class Bot {
     // a defender right on you blocks a jumper (its hand is over the release): read off the body in front of you, now
     // and one closing out fast will be on you by the release: where it will be after the shot's hold time
     const tn = defBody.translation(), rx = V.p.x - tn.x, rz = V.p.z - tn.z, dNow = def.on ? Math.hypot(rx, rz) : 99;
-    const toward = def.on && dNow > 0.01 ? Math.max(0, (def.vx * rx + def.vz * rz) / dNow) : 0, dRel = dNow - toward * 0.45;
+    const toward = def.on && dNow > 0.01 ? Math.max(0, (def.vx * rx + def.vz * rz) / dNow) : 0, dRel = V.D ? Math.min(99, ...V.D.map(o => { const t = fivePos(o.q); return Math.hypot(V.p.x - t.x, V.p.z - t.z) - botToward(V, o.q) * 0.45; })) : dNow - toward * 0.45;   // M104: the nearest of the five by then
     const blockSeen = iq.blockSeen(this.blockHere(V, this.closeout(V)));
     const smother = iq.smother(dRel < K.smotherDist && V.dRim > P.layupRange ? K.smother : 1);
     // shot IQ: a smart shooter doesn't force the shot it planned over a hand: the bonus fades with the contest it sees
@@ -469,12 +537,12 @@ class Bot {
     if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled * fits * smother * longTwo * (1 - blockSeen) + urgency * smother - deep - K.blockLoss * blockSeen, f: { ep: sv.ep, block: blockSeen, make: sv.p, green: sv.pGreen, contest: c, plan: fits, smothered: smother, clock: urgency, ...(deep ? { deep } : {}) } });
     if (cleared) {
       // drive: a finish at the rim, worth more the more open the lane; long drives cost a little
-      const fin = this.shotValue(1.0, false, V.lane > 0.6 ? 0.25 : 0.7);
-      const far = Math.max(0, V.dRim - 3) * K.driveFar, tight = V.dDef < 0.9 && V.along > 0 ? K.driveTight : 0;
+      const way = V.D ? this.driveShot(V) : null, fin = way ? { ep: way.v } : this.shotValue(1.0, false, V.lane > 0.6 ? 0.25 : 0.7);   // M104: his best shot from as near as he can get
+      const far = Math.max(0, V.dRim - 3) * K.driveFar, tight = (V.D ? V.ahead && V.ahead.d < 0.9 : V.dDef < 0.9 && V.along > 0) ? K.driveTight : 0;
       // a drive under way is a commitment: it keeps going for a while even as the defender gets back in front
       const commit = this.choice && this.choice.k === 'drive' && simTime - this.since < K.driveCommitTime ? K.driveCommit : 0, planned = this.plan === 'rim' ? K.drivePlanned : 0;
       const tired = botTiredTarget(this);   // M77: a tired man is a target (src/fatigue.js)
-      opts.push({ k: 'drive', s: fin.ep * (K.driveBase + K.driveLane * V.lane) * w.drive - far - tight + commit + planned + tired, f: { finish: fin.ep, lane: V.lane, far, tight, commit, plan: planned, ...(fatigueOn() ? { tired } : {}) } });
+      opts.push({ k: 'drive', s: fin.ep * (way ? 1 : K.driveBase + K.driveLane * V.lane) * w.drive - far - tight + commit + planned + tired, f: { finish: fin.ep, lane: V.lane, ...(way ? { near: V.near, from: way.at, contest: way.c } : {}), far, tight, commit, plan: planned, ...(fatigueOn() ? { tired } : {}) } });
     }
     // attack a spot: a pull-up spot a step or two to the side the defender isn't on, or into range from deep
     {
@@ -542,7 +610,7 @@ class Bot {
       this.trail.push({ n: ++this.trailN, t: simTime, k: best.k, from: this.choice ? this.choice.k : null, lag: waited, rule: !!best.rule }); if (this.trail.length > 40) this.trail.shift();
       this.tally[best.k] = (this.tally[best.k] || 0) + 1;
       if (best.k === 'attack') { this.plan = this.pickPlan(); if (this.plan) this.tally['plan ' + this.plan] = (this.tally['plan ' + this.plan] || 0) + 1; }
-      if (best.k === 'drive') this.cutSide = V.side >= 0 ? -1 : 1;
+      if (best.k === 'drive') this.cutSide = (V.ahead ? V.ahead.side : V.side) >= 0 ? -1 : 1;
       if (best.k === 'shoot' || best.k === 'reset') this.plan = null;
       const f = Object.entries(best.f).map(([k, v]) => k + ' ' + (+v).toFixed(2)).join(', ');
       log('BOT', this.name + ': ' + best.k + ' ' + best.s.toFixed(2) + ' (' + f + ')' + (opts.length > 1 ? ' over ' + opts.filter(o => o !== best).slice(0, 2).map(o => o.k + ' ' + o.s.toFixed(2)).join(', ') : '') +
@@ -666,7 +734,7 @@ class Bot {
     const k = this.choice ? this.choice.k : 'attack';
     const protect = V.dDef < this.k.protectDist && k !== 'shoot';
     if (k === 'shoot') return this.startShot(V, false);
-    if (k === 'hold') { const t = defBody.translation(), m = botStick(V.p.x - t.x, V.p.z - t.z); return { ...BOT_NEUTRAL, x: m.x * 0.5, y: m.y * 0.5, protect: true }; }
+    if (k === 'hold') { const t = V.D && V.q ? V.q : defBody.translation(), m = botStick(V.p.x - t.x, V.p.z - t.z); return { ...BOT_NEUTRAL, x: m.x * 0.5, y: m.y * 0.5, protect: true }; }
     if (k === 'pass') {
       if (this.choice.to) {
         const q = this.choice.to;
@@ -691,10 +759,11 @@ class Bot {
       if (!P.finishOn && V.dRim < 2.2) return this.startShot(V, false);
       // go round the defender if it is in the lane: aim past its shoulder
       // stonewalled (defender square in front and close): cross over and go the other way
-      if (V.q && V.dDef < 0.85 && V.along > 0 && Math.abs(V.side) < 0.35 && simTime - (this.cutT || 0) > 0.6) { this.cutSide = -(this.cutSide || 1); this.cutT = simTime; log('BOT', this.name + ': cut back the other way (defender ' + V.dDef.toFixed(2) + ' m in front)'); }
+      const A = V.D ? V.ahead : V.q, aD = A ? (V.D ? A.d : V.dDef) : 99, aAl = A ? (V.D ? A.along : V.along) : 0, aSd = A ? (V.D ? A.side : V.side) : 0;   // M104: the nearest body in front of him, whoever it is
+      if (A && aD < 0.85 && aAl > 0 && Math.abs(aSd) < 0.35 && simTime - (this.cutT || 0) > 0.6) { this.cutSide = -(this.cutSide || 1); this.cutT = simTime; log('BOT', this.name + ': cut back the other way (defender ' + aD.toFixed(2) + ' m in front)'); }
       let ax = V.ux, az = V.uz;
-      if (V.q && V.lane < 0.8 && V.along > 0) { const s = this.cutSide || 1; ax = V.ux - V.uz * s * 0.7; az = V.uz + V.ux * s * 0.7; }
-      return { ...BOT_NEUTRAL, ...botStick(ax, az), sprint: V.lane > 0.5 && V.dDef > 1.0, protect: protect && V.lane <= 0.5 };
+      if (A && V.lane < 0.8 && aAl > 0) { const s = this.cutSide || 1; ax = V.ux - V.uz * s * 0.7; az = V.uz + V.ux * s * 0.7; }
+      return { ...BOT_NEUTRAL, ...botStick(ax, az), sprint: (V.lane > 0.5 || (V.D && V.dRim - V.near > 3)) && V.dDef > 1.0, protect: protect && V.lane <= 0.5 };
     }
     // attack / reset: go to a spot
     if (!this.spot) this.spot = this.pickSpot(V, k);
@@ -709,7 +778,7 @@ class Bot {
   steerRound(V, gx, gz) {
     const ax = gx - V.p.x, az = gz - V.p.z, L = Math.hypot(ax, az); if (L < 1e-6) return { x: gx, z: gz };
     const ux = ax / L, uz = az / L, R = 1.3;
-    const ds = []; if (V.q) ds.push(V.q); if (twoOn() && CTX.help) ds.push(CTX.help.h);
+    const ds = V.D ? V.D.slice() : []; if (!V.D && V.q) ds.push(V.q); if (!V.D && twoOn() && CTX.help) ds.push(CTX.help.h);
     let best = null;
     for (const o of ds) {
       const ox = o.x - V.p.x, oz = o.z - V.p.z, al = ox * ux + oz * uz, sd = ox * uz - oz * ux;
@@ -717,8 +786,9 @@ class Bot {
       if (!best || al < best.al) best = { o, al, sd };
     }
     if (!best) return { x: gx, z: gz };
-    const s = best.sd >= 0 ? -1 : 1;
-    return { x: best.o.x + uz * s * R * 1.1, z: best.o.z - ux * s * R * 1.1 };
+    const s = best.sd >= 0 ? -1 : 1, by = k => ({ x: best.o.x + uz * k * R * 1.1, z: best.o.z - ux * k * R * 1.1 }), out = q => { const c = botInBounds(q.x, q.z); return c.x !== q.x || c.z !== q.z; };
+    if (V.D && out(by(s))) return out(by(-s)) ? botInBounds(by(s).x, by(s).z) : by(-s);   // M104: there is no way round him off the floor: the other shoulder
+    return by(s);
   }
   // SHOT PROFILE: which kind of shot an attack goes looking for, weighted by its ratings and tendencies (roughly a
   // league's mix: about four in ten threes, three in ten at the rim, the rest mid-range). 'rim' becomes a drive.
@@ -727,7 +797,14 @@ class Bot {
     const x = Math.random() * (r3 + rm + rr);
     return x < r3 ? 'three' : x < r3 + rm ? 'mid' : 'rim';
   }
+  // M104: three looks at where he could pull up, and the one with the best shot from it, with the five where they could be by the time he is there.
   pickSpot(V, k) {
+    if (!V.D || k === 'reset') return this.pickSpotOne(V, k);
+    let best = null; const me = this.runner();
+    for (let i = 0; i < 3; i++) { const sp = this.pickSpotOne(V, k), d = Math.hypot(sp.x - V.H.x, sp.z - V.H.z), three = isThreeSpot(sp, V.H), v = this.shotValue(d, three, this.iq.contest(this.contestThere(V, sp, icArrive(me, sp.x, sp.z)))).ep; if (!best || v > best.v) best = { v, sp }; }
+    return best.sp;
+  }
+  pickSpotOne(V, k) {
     const H = V.H, s = H.s || 1, rnd = Math.random();
     let d, a;
     if (k === 'reset') {

@@ -475,6 +475,7 @@ add(fRu, 'botStealRecover', 0, 1, 0.05, 'Bot reach recovery (s)', 'A reach that 
 add(fP, 'touchSprintAt', 0.8, 1, 0.01, 'Touch stick sprint at', 'The on-screen touch joystick holds sprint (R2) when pushed this far out of its reach or more. 1 = never.');
 add(fP, 'fiveOn', 0, 1, 1, '5v5 (0/1)', 'On: 5v5 can be played (Tools > Watch 5v5): ten players, full court. First cut: four play today\'s 2v2 game and the other six are placeholders that hold a spot or stay with their man. Off: no 5v5.');
 add(fP, 'fiveDefFree', 0, 1, 1, '5v5: defenders choose (0/1)', 'M97, 5v5 only. On: every defender off the ball decides for himself: stay with his man, help, switch men, protect the rim, run back or box out. Off: they stay with their man as before.');
+add(fP, 'laneAll', 0, 1, 1, '5v5: the handler sees all five (0/1)', 'M104, 5v5 only. On: the man with the ball looks at every defender when he judges his way to the rim, his shot and the way round them. Off: only his own guard and the helper.');
 add(fP, 'odGuard', 0, 4, 0.1, '5v5 defence: guard weight', 'M97. How much staying with his man is worth to a defender.');
 add(fP, 'odHelp', 0, 6, 0.1, '5v5 defence: help weight', 'M97. How much stepping in front of a driver who is past his guard is worth.');
 add(fP, 'odSwitch', 0, 4, 0.1, '5v5 defence: switch weight', 'M97. How much trading men is worth when it saves the two of them ground.');

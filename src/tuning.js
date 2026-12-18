@@ -416,6 +416,7 @@ const DEFAULTS = {
   teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js); 5: 5v5 (only with fiveOn, src/five.js)
   fiveFree: 1,          // M90 (5v5 only): 1: which seat fills the off-ball and help roles is re-bound as play moves, so any of the ten can be passed to, handle and guard the ball; 0: only the first four play the ball. Read when a game starts (CTX.free)
   fiveOffFree: 1,       // M98 (5v5 only, inside fiveFree): 1: every attacker without the ball goes where he wants (src/offball.js: points anywhere on the floor, scored from facts); 0: three set spots and 2v2's list. The off* weights below are its score, in expected points
+  laneAll: 1,           // M104 (5v5 only, inside fiveFree): 1: the man with the ball reads all five defenders: how near the rim he can get before one is there, what his shot there is worth, who contests and blocks it, whom he walks round; 0: only his guard and the helper, as in 2v2
   offEvery: 0.4,         // M98: Off the ball: thinks every (s)
   offPoints: 24,         // M98: Off the ball: places looked at
   offShot: 1,            // M98: Off the ball: his shot
