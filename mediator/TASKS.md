@@ -13,7 +13,8 @@ branch: two chats writing it on different branches would conflict). Finished tas
 | Status: Open, Done, Not done | Mediator |
 | Status: In progress, Ready for review | Agent |
 | Status: Waiting for CJ | whoever stops for him, Agent or Mediator (Mediator rule 19) |
-| Owner | Mediator: one word, `main`, `second`, `third`, `duet`, `research`, `mediator` or `nobody` |
+| Owner | Mediator: one word, `agent` (a building chat of its own), `duet`, `research`, `mediator` or `nobody` |
+| Area | Mediator: the files the task is expected to change |
 | Result | Agent, in the commit that sets Ready for review (Agent rule 12) |
 | Results | Agent (corrections stay visible beside the wrong text) |
 | Verdict | Mediator: Done or Not done, per Pass line, with reasons |
@@ -85,9 +86,13 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    Before a task is handed over the Mediator adds up the minutes its tests run, and puts that in the size: building and testing apart. CJ may play it between the two; he is told it is "not fully tested yet". A task's Spec names the first thing he can look at (Agent rule 11). An overnight run never takes a change to play whose long tests are not done: they are done first, or its switch is off for the night.
 
 19. **Owner, Result, Waiting for CJ, one status a commit.** (CJ, 19 Dec 03:03: "Yes to the smallest change: add the Owner and Result lines, the "Waiting for CJ" status, and the rule that a commit changes one task's status only." His agent console reads them, so the form is exact.)
-   Directly under every task's Status line stand two lines. **`Owner: <word>`**: one word from the table above and nothing after it; the Mediator sets it, and changes it when the task changes hands. `nobody` = parked; `mediator` = the Mediator's to rewrite or hand out. "For:" stays, for people to read. **`Result: -`** until the Agent fills it (Agent rule 12); the verdict does not change it.
+   Directly under every task's Status line stand two lines. **`Owner: <word>`**: one word from the table above and nothing after it; the Mediator sets it, and changes it when the task changes hands. `nobody` = parked; `mediator` = the Mediator's to rewrite or hand out. "For:" stays, for people to read: what to know before handing it over. **`Result: -`** until the Agent fills it (Agent rule 12); the verdict does not change it.
    **`Status: Waiting for CJ`**: the task stands still until he has looked or answered; "For:" or the Results say what is wanted of him. Once he has, it goes back to In progress (Agent) or Open (Mediator).
    **A commit changes the status of one task only**, the move to the archive included. New tasks may be written together. Both chats. Tasks archived before 19 Dec 03:03 stay as they are.
+
+20. **One chat per task.** (CJ, 19 Dec 03:05: "i want to start utilising individual chats for each task, so the concept of "main secondary etc" will be going away".) Every building task gets a new chat in the Agent project, named after it ("M112"); there is no main, second or third chat any more (older text and the archive still say so). CJ opens the chat; nobody hands out the next one.
+   So a task's text must stand on its own: a chat that has read only the repo can build it. Rework is a new task (rule 8), so a new chat; a later stage of the same task goes on in the same chat if it is still there, else in a new one, from the Results.
+   **`Area:`**, the line under Result, names the files the task is expected to change, because the chats no longer keep to areas of their own. Two tasks that share a file do not run at the same time. `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` and the docs are shared by all and not listed (Agent rule 13).
 
 ## The Agent's rules
 
@@ -117,14 +122,21 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    `done`: every line that was yours is met. `mostly`: it works and is pushed, but a line is missed or a part is left out; the sentence says which. `error`: stuck, broken or stopped; the sentence says where. A stuck task lands this way too, never only in chat. Lines left for the Mediator do not make it `mostly`.
    That commit, like every other, changes the status of one task only (Mediator rule 19).
 
+13. **One chat, one task** (Mediator rule 20). Your task is the M number CJ gave you; build that one only. Others may be building beside you, so:
+   - Before starting, pull. If your task is neither Open nor In progress from your own earlier stage, stop and tell CJ. If a task that is In progress names a file of your `Area:`, tell him which and wait for his word. Then push In progress at once: that is what tells the others.
+   - If you must change a file outside your Area, say so in the Results.
+   - Before every push, pull again. If main's play changed meanwhile, run the regression again on the merged code. `tools/baseline.txt` is never merged by hand: take main's, then record it again from the merged code, and say so in the commit.
+   - In `docs/STATE.md` "Now", write or change only the bullet of your own task; leave the others' and do not start a new "Now".
+   - Once it is Ready for review, stop. Answer what CJ or the Mediator asks about it there; take no second task.
+
 ## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
 
-Duet takes only tasks marked "For: Duet". It follows the Agent's rules, with a narrower lane: measure and report; no change in `src/`
+Duet takes only tasks with `Owner: duet`. It follows the Agent's rules, with a narrower lane: measure and report; no change in `src/`
 unless its task says so; it writes its task's Results, its Result line (rule 12) and the files its task names, sets In progress, Waiting for CJ and Ready for review, and nothing else.
 
 ## Rules for both
 
-- **One task at a time, until the chats start themselves** (CJ, 19 Dec 01:58: "we should stop suggesting what task comes next, at least when we're trying to get bit by bit done ... i'd like to check them first while we're still not doing the scheduled task system"). A chat builds the one task, or the one stage, CJ gave it, pushes, says it is ready and stops. Nobody, the Mediator included, names or hands out the next one: CJ plays it first and says when to go on. A "For" line says whose area a task is in, never that its turn has come.
+- **One task at a time, until the chats start themselves** (CJ, 19 Dec 01:58: "we should stop suggesting what task comes next, at least when we're trying to get bit by bit done ... i'd like to check them first while we're still not doing the scheduled task system"). A chat builds the one task, or the one stage, CJ gave it, pushes, says it is ready and stops. Nobody, the Mediator included, names or hands out the next one: CJ plays it first and says when to go on. An "Owner" or "For" line never means that a task's turn has come.
 - Re-read `docs/STATE.md` "Now" (and this file) before telling CJ the state or the next step; never answer from chat memory.
 - Talk to CJ in plain words: non-technical questions, the options laid out with a recommendation, written as if he has been
   away for days.
@@ -136,9 +148,10 @@ unless its task says so; it writes its task's Results, its Result line (rule 12)
 
 ```
 ## M<n>: <title>
-Status: Open        Issue: #<n>        Opened: <date>        Branch: main        Size: <minutes to build> + <minutes its tests run>        For: <whose area>
-Owner: main | second | third | duet | research | mediator | nobody (one word)
+Status: Open        Issue: #<n>        Opened: <date>        Branch: main        Size: <minutes to build> + <minutes its tests run>        For: <what to know before handing it over, or ->
+Owner: agent | duet | research | mediator | nobody (one word)
 Result: -
+Area: <the files it is expected to change>
 Roadmap: line <n>, <its name> | none, because <...>; CJ's yes: "<his words>", <date>
 Born from: CJ's words | the Results of M<n> (its one follow-up) | the Results of M<n>; CJ's yes: "<his words>", <date>
 Why: CJ, <date>: "<his words>"
@@ -364,17 +377,11 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 ## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
 **The inbox: done (18 Dec 23:40, the chat after the one that wrote the rest of this).** CJ's four ideas are rules 13 (rewritten), 15, 16 and 17, and the task template; he had it done before tonight's run and limited it to tasks written from now on. Rule 16 takes the stricter reading of "one child" (the one in the Checker's instructions, Go-live plan part D); CJ was told.
-Go-live step 8 is next: one game idea of his makes the whole trip. **Not written yet, needed only before a builder runs on a schedule** (Go-live plan, "Before any builder runs on a schedule"): an "Area:" line and a "needs" line on every task, the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one status line (187c883 flipped seven on 18 Dec). **And push access (found 19 Dec 02:19, the first self-started research run):** a scheduled run could read the repo but not push, and could not add it itself. Not proven yet: the rights come from the chat that makes the task, so attach the repo with push there first, prove it with a test push, then make the task. The same would stop a scheduled Agent or Mediator.
+Go-live step 8 is next: one game idea of his makes the whole trip. **Not written yet, needed only before a builder runs on a schedule** (Go-live plan, "Before any builder runs on a schedule"): a "needs" line on every task (the "Area:" line is in since 19 Dec, rule 20), the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one status line (187c883 flipped seven on 18 Dec). **And push access (found 19 Dec 02:19, the first self-started research run):** a scheduled run could read the repo but not push, and could not add it itself. Not proven yet: the rights come from the chat that makes the task, so attach the repo with push there first, prove it with a test push, then make the task. The same would stop a scheduled Agent or Mediator.
 The Mediator project's own instructions now say the same about switches (CJ pasted it, 18 Dec 23:41).
 
-**Where each chat is (19 Dec, 00:34):**
-| Chat | On | State |
-|---|---|---|
-| Main | **M117** (the hoop's base solid, the arm see-through), given 02:31 | M115 Done |
-| Second | **M110**: stage 1 on main since 01:35; held there for CJ to try | M109 Done |
-| Third (new, CJ 01:18) | none | M66 Done |
-| Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
-Areas, so nobody builds on another's files: main, the hoop and the shot model (src/hoop.js, shotmodel.js, shooting.js); second, what is drawn and heard (fx.js, scene.js, camera.js); third, what bots choose and dunk (finishing.js, offdef.js, bot.js). Baseline: pull first, record again from the merged main. **CJ, 19 Dec 01:21: "i'd still like to test a few things before the run starts, so we proceed as normal without assuming overnight is starting now": chats push as usual; he plays M66, M115 and the camera before the run; the run takes main as it is then, so it is cleared again first (below).** Still to give out: M102 (needs CJ's yes), M68, 5v5 step 5 (screens, unwritten), M108 with the night's data. Chats stop after each task for review (CJ, 18 Dec 12:33).
+**Who is on what:** read the Status, Owner and Area lines of the open tasks. Since 19 Dec 03:05 every task has a chat of its own (rule 20); the old main, second and third chats take nothing new. M110's later stage may go on in the old second chat. Duet: none; a blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds).
+**CJ, 19 Dec 01:21: "i'd still like to test a few things before the run starts, so we proceed as normal without assuming overnight is starting now": chats push as usual; he plays M66, M115 and the camera before the run; the run takes main as it is then, so it is cleared again first (below).** Still to give out: M102 (needs CJ's yes), M68, 5v5 step 5 (screens, unwritten), M108 with the night's data. Chats stop after each task for review (CJ, 18 Dec 12:33).
 
 **Cleared to start (Mediator, 19 Dec 02:44), on main f9935bf, with M66, M115, M107, M99 and M110 stage 1 in:** regression same as baseline; a trial with the .cmd's options (seeds 11 to 13): 0 errors, 0 frozen, the track files pass, box and shot record agree (the log alone counts one release more, as last night); flying the camera changes nothing (4,801 steps, difference 0). M117 (drawing) may land without clearing again; anything that changes play may not.
 **Overnight research (night of 18 Dec, CJ 02:05):** (02:31: the scheduled runs could not push, twice; the tasks had been edited, not made again from a chat with push access, so the cure is still untested. For tonight CJ was given the paste to start four chats by hand: S1 to S4, L1 and L2, P1, W1.) the project "ZBall Research" wakes twice an hour and works through `docs/research/overnight/QUEUE.md` on the branch `overnight` (briefs S1 to S4, W1 to W6, L1, L2, P1; the watchers' games on the branch `watch-1`). In the morning the Mediator reads the reports there, S4 and W6 first, checks what it uses, brings over only what stands, and tells CJ in plain words. It is also the first trial of chats that start themselves.
@@ -407,9 +414,10 @@ kick: count plays like it before and after any change of weights) and the full-c
 ## Open tasks
 
 ## M112: The rim clanks only on a miss, off the outside of the rim
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat
-Owner: second
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Owner: agent
 Result: -
+Area: src/fx.js, src/shooting.js (reads `planned`), tools/brick-count.js
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". 18 Dec 03:04: the brick noise is the "ball bouncing off the rim after a bad miss". M76 (archive) let a made long shot that brushes the rim clank; the Mediator passed it, wrongly.
@@ -429,9 +437,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M113: Every pop-up says what happened and what it was worth
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat
-Owner: second
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: -
+Owner: agent
 Result: -
+Area: src/fx.js
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
@@ -441,7 +450,7 @@ Passes if: somebody who has never seen the game can read any pop-up and say what
 Spec: the big word stays; under it a small plain line (`fxCallout` already takes one, src/fx.js 280): a basket says the kind and the points (JAM: "Dunk +2"; SPLASH: "Three +3"; SWISH, BANK: "+2" or "+3"; AND ONE: "+2 and a free throw"); a block, stuff or steal says by whom; a streak, SHOT CLOCK and FINAL what they mean if the word does not. The points are read from the score, never assumed. Every word the game can show is in one table in the Results with its line. The team's colour as now.
 Must not change: when a pop-up appears and how long; the sounds; the game.
 Switch: `calloutPoints` (on by default); off as now.
-Pass lines: 1. As M112 line 1. 2. In a seeded 5v5 and a 2v2 game every basket pop-up's points equal the change of the score at that moment: differences 0. 3. A still of each kind, at 1080p and on a phone-sized screen, looked at: nothing cut off, nothing over the score.
+Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check` passes. 2. In a seeded 5v5 and a 2v2 game every basket pop-up's points equal the change of the score at that moment: differences 0. 3. A still of each kind, at 1080p and on a phone-sized screen, looked at: nothing cut off, nothing over the score.
 Order (rule 18): all before the push; line 2 on one 2v2 and one 5v5 game.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: "JAM, Dunk +2"; "STEAL, Red 3".
@@ -451,9 +460,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M114: Half court: the far half is marked as not in play
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat
-Owner: second
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Owner: agent
 Result: -
+Area: src/scene.js
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "in half court modes utilising a full drawn court, add a very mild greyed out diagonal stripe pattern to show the other half is barred".
@@ -463,7 +473,7 @@ Passes if: in a half-court game the other half has faint grey diagonal stripes, 
 Spec: in every half-court mode drawn on the full court: a grey, half-transparent diagonal stripe over the half not in play, under the players, their shadows and rings; gone in full court and free play; the same for an online friend and behind the main menu. Strength a slider (`halfStripe`, 0 to 1, a mild default).
 Must not change: the game; the half in play.
 Switch: `halfStripe` (0 = none), on by default.
-Pass lines: 1. As M112 line 1. 2. Stills: half court from both iso sides and the follow camera, full court, free play, looked at: the lines of the court still read through it; no flicker on the floor in 60 frames of a moving camera.
+Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check` passes. 2. Stills: half court from both iso sides and the follow camera, full court, free play, looked at: the lines of the court still read through it; no flicker on the floor in 60 frames of a moving camera.
 Order (rule 18): all before the push.
 Reading rule: none needed. Stop condition: none.
 Expected in CJ's game: half-court games show the far half softly striped out.
@@ -473,9 +483,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M117: Only the part of the hoop's support over the court is see-through; the base is solid
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes + 3 minutes of tests        For: the main chat
-Owner: main
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes + 3 minutes of tests        For: built by the chat that built M115
+Owner: agent
 Result: done | The base, the mast and all behind the wall are solid from every camera; only the arm over the floor fades.
+Area: src/hoop.js
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, 19 Dec 02:24, after playing M115: "new hoops are in, a tiny change would be to only make them translucent on the parts the player can overlap. so the base can be made physical and just cut it off when it enters the court".
@@ -500,9 +511,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M116: No percentage on a dunk until it is a real one
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: the second chat
-Owner: second
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
+Owner: agent
 Result: -
+Area: src/shooting.js, src/finishing.js, src/live.js, src/fx.js (the call-out and the panel)
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "run a sanity check on the printed make percent vs the actual rate they go in". The check: dunks show 2% to 94% and go in 75 to 77% whatever is shown, because the physics decides a dunk since M50 (`dunkPhysics`). 01:18, asked whether to hide it: "sure, dont think this one matters much in of itself".
@@ -522,9 +534,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M111: A shot from behind the backboard is worth what it is really worth, and goes over the board
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: the main chat, after M115 is reviewed (the arm behind the board is in the way of these shots)
-Owner: main
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: its calibration is a long run: the chat says what it takes first
+Owner: agent
 Result: -
+Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
@@ -545,9 +558,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
-Status: Waiting for CJ        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
-Owner: second
+Status: Waiting for CJ        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the chat that built stage 1 (until 19 Dec the second chat). Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
+Owner: agent
 Result: -
+Area: src/dircam.js, src/camera.js, src/mouse.js, src/input.js
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
 Born from: CJ's words
 Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
@@ -578,9 +592,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M105: Every defender off the ball goes where he wants, any point on the floor
-Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: the third chat
-Owner: third
+Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: -
+Owner: agent
 Result: -
+Area: src/offdef.js, src/five.js
 Roadmap: line 1, independent learning
 Born from: CJ's words
 Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". 19 Dec 01:18, asked whether defenders should be free like the attackers or get two named moves: "free".
@@ -600,9 +615,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M108: Does a value learned from the night predict points better than our own scores? (measure only)
-Status: Open (needs the night's data)        Issue: -        Opened: 18 Dec 2026        Branch: main (tools and a report; nothing in `src/`)        Size: 90 minutes        For: to be given by the next Mediator (Duet if its workspace can hold 3 GB, else the second chat)
+Status: Open (needs the night's data)        Issue: -        Opened: 18 Dec 2026        Branch: main (tools and a report; nothing in `src/`)        Size: 90 minutes        For: the Mediator hands it out once the night's data is read: Duet if its workspace can hold 3 GB, else a chat of its own
 Owner: mediator
 Result: -
+Area: tools/ and a report, nothing in src/
 Roadmap: line 1, independent learning.
 Why: CJ, 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, asked whether to learn what a position is worth from results in place of our formulas: "yup"; 22:34: "the actual allowing bots to make decisions and learn freely was never spec'd".
 The question it answers: from where everybody stands right now, how many points come of it, and do the games know that better than we do?
@@ -623,16 +639,17 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M102: The man who catches a throw-in does not dribble straight into the defender on him
-Status: Waiting for CJ        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, not before M107 is reviewed (M107's line 3 shows how much of it is left) and CJ's yes to "Passes if"
-Owner: main
+Status: Waiting for CJ        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ's yes to "Passes if"; M107, which it waited for, is Done
+Owner: agent
 Result: -
+Area: src/bot.js
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
 Spec: the bot's choice to start a dribble (2v2 and 5v5; 1v1 too, where he can only wait or turn) reads whether the first bounce would land inside the crowd distance, by the rule the game itself uses (`crowd`, src/handling.js), and what a dead dribble would cost him; protecting the ball and starting away from the man stay open to him. The rule does not change.
 Must not change: a person's dribble; the forced pick-up itself.
 Switch: `dribbleRoom` (on by default); with it off the regression equals the baseline.
-Pass lines: 1. As M101 line 1. 2. Dribbles lost within 1 s of the first bounce, off and on, 1v1, 2v2, 5v5, seeds 1 to 5, full court and half; what he did instead; 5 s violations; steals; points a possession. 3. No bot stands with a live ball until the 5 s run out more often than now.
+Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on if it differs). 2. Dribbles lost within 1 s of the first bounce, off and on, 1v1, 2v2, 5v5, seeds 1 to 5, full court and half; what he did instead; 5 s violations; steals; points a possession. 3. No bot stands with a live ball until the 5 s run out more often than now.
 Order (rule 18): before the push: line 1, and line 2 on seeds 1 and 2; after it, the Mediator's: the rest of lines 2 and 3.
 Reading rule: exact, seeded. Stop condition: if violations rise by more than the dead dribbles fall, stop.
 Expected in CJ's game: bots stop killing their own dribble the moment they catch it.
@@ -642,9 +659,10 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
-Status: Open (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the second chat, 5th (after M69: CJ's log of the skate can then be replayed)
-Owner: second
+Status: Open (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: after M69, which is Done: CJ's log of the skate can be replayed
+Owner: agent
 Result: -
+Area: src/anim.js, src/finishing.js, src/buglog.js
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
 M65 (archive, Duet): on the planted gait the gather never drives the feet (src/finishing.js 68-80; src/player.js 89; src/anim.js 471, 649);
 the running stride clock runs on (305-307), the hip sink presses a late swing foot onto the floor while it is re-aimed with the body (309):
