@@ -139,7 +139,7 @@ function dunkJumpHigh(w, d, feet, at, H, j0) {
       const top = feet + vert - 0.5 * gf * (t - tUp) ** 2, stand0 = finishStandoff(top, H);
       for (let out = 0; out < 0.35; out += 0.05) {       // a head up level with the ring: further out by what the body moves on while the arm swings
         const stand = stand0 + out, carry = Math.max(0, d - stand) / t;
-        if (carry > w.c + 1e-9) continue;                // the run does not get the body there by then
+        if (carry > w.c + 1e-9) break;                   // the run does not get the body there by then: a later moment
         const j = { vert, carry, tD: t, stand, edge: 'high', high: { ask, got: 'high' } }, f = dunkFlies(j, d, feet, at, H);
         if (f.ok) return j;
         if (!f.head) break;
@@ -150,7 +150,7 @@ function dunkJumpHigh(w, d, feet, at, H, j0) {
 }
 // Would the dunk j (vert, carry, tD) from distance d go down through the ring? The flight as it will be flown, step by step, nobody in the
 // way: the body on its arc, the ball on the hand up to the top (finishBallPath), then the arm's swing (dunkSwing). Pure.
-//   ok: the ball crosses the ring's plane going down with all of it inside the ring, and the head is never in the ring before that
+//   ok: the palm is dunkClear over the rim at the top, the ball crosses the ring's plane going down with all of it inside the ring, and the head is never in the ring before that
 function dunkFlies(j, d, feet, at, H) {
   const g = P.gravity, gf = g * P.fallMultiplier, dt = 1 / P.hz, r = P.ballRadius, vy = Math.sqrt(2 * g * j.vert), tUp = vy / g, yaw = Math.atan2(at.ux, at.uz);
   const feetAt = t => feet + (t <= tUp ? vy * t - 0.5 * g * t * t : j.vert - 0.5 * gf * (t - tUp) ** 2);
@@ -158,6 +158,7 @@ function dunkFlies(j, d, feet, at, H) {
   const head = b => finishStandoff(b.feetY, H) > Math.max(P.dunkStandoff, Math.hypot(H.x - b.x, H.z - b.z)) + 1e-6;   // the top of the body nearer the ring than finishStandoff allows
   const hand = finishHandOverRim(feetAt(j.tD), Math.max(0, d - j.carry * j.tD)), pd = { finish: 'dunk', T: { x: H.x, y: Math.max(hand - 0.1, H.y + 0.04), z: H.z } };
   const out = { ok: false, hand: hand - H.y, why: '', off: null };
+  if (hand < H.y + P.dunkClear - 1e-6) { out.why = 'the palm is not over the rim'; return out; }   // never a lower hand than the dunk needs (dunkClear)
   for (let t = dt; t < j.tD; t += dt) if (head(body(t))) { out.why = 'the head meets the ring'; out.head = true; return out; }
   let b = body(j.tD); const top = finishBallPath(pd, b, plAnchor('hold', { x: b.x, y: b.feetY + PLFEET, z: b.z }, yaw), 1, 1, 1);
   const sl = dunkSwing(top, b, H);
