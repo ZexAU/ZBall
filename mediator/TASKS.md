@@ -268,7 +268,10 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 | Asked | CJ's words | State |
 |---|---|---|
-| 19 Dec 00:37 | Watching 5v5: "mouse controls dont work, and work in the watch 5v5. you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used (we only really need pause and the associated controls for now). im thinking if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out. not sure if it's possible but a rewind would be amazing, assuming it wont jumble the logs. discuss first before you write the task for what is and isnt possible, and any other suggestions i may have missed" | Discussed 00:42, waiting for his answer. Found: the wheel changes `isoZoom`, 5v5 is drawn with `fiveZoom` (mouse.js 123, camera.js 33); the ball's mouse tools stay live while watching (mouse.js 34 on); **bots turn their stick by `camYaw` (bot.js 103), so a director's camera needs an angle of its own or turning it changes the game**; a `CAM` log line takes a whole-state checkpoint (buglog.js 60), so camera moves stay out of the log; the animation viewer already has an orbit, zoom, pad and slow motion to reuse. Proposed split: (1) director's camera, (2) look back (a tape of what was drawn; nothing simulated, the log untouched), (3) what the watched man is thinking |
+| 19 Dec 00:37 | Watching 5v5: "im thinking if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out" | **M110** (written 00:58, waits for his yes) |
+| 19 Dec 00:37, 00:46 | Rewind: "not sure if it's possible but a rewind would be amazing, assuming it wont jumble the logs"; "jump back is a fine idea, basically just a shortcut to me scrubbing back"; "stepping sounds good" | Next task after M110: a tape of what was drawn (about the last minute): scrub, step back, jump back to the last basket, turnover or mark, any camera; the live game waits and goes on where it stopped; nothing is simulated, the log untouched. Not "go back and play on differently" (it would split the log and the stats) |
+| 19 Dec 00:46 | Inspect: "the thoughts can be good. i pause the game, i tab though the players and can inspect everyone on the floor including their stats, personal profiles. this ties well with the massive stats page integration and unique player system" | After the tape: paused, go through all ten: what he is weighing and the scores, whom he guards, his box score, build, ratings and tendencies. Roadmap lines 3 and 4; ask CJ then how much of the profile belongs in it |
+| 19 Dec 00:46 | Instant replay: it "only holds its worth if it can make use of camera cuts, angles, slow motion, replay a key moment. without that it's the same as me pausing and scrubbing back". Clip: "same thing as instant replay but a good stretch goal" | Stretch goals, after the tape: a replay that picks the key moment and cuts between angles in slow motion by itself; then saving it as a video |
 | 19 Dec 00:34 | From M69's Results (the Agent): a bug log from CJ's browser drifts in replay after 18 to 48 s; restart the replay at each 10 s checkpoint in the file. **And, found by the Mediator 00:50 on CJ's own 5v5 log: it does not replay at all** ("computeColliderMovement" of undefined): `bugRestore` meets nine of the ten men through other men first and makes them anew, without their mover; matched to the live men by `id` it runs, but leaves the file 0.04 s after a mid-game checkpoint. The log also records four men of ten | Not yet a task; M69's one follow-up (rule 16). Wanted soon: CJ watches 5v5 and sends 5v5 logs. Written when M107 and tonight's run are out of the way |
 | 18 Dec 23:03 (inbox) | "Every task needs an intent line: the question it answers in my words, and a result its Spec could never produce. If that result is what I actually want, stop and ask me. The overnight training plan would have failed this." | Done 18 Dec: Mediator rule 15 |
 | 18 Dec 23:03 (inbox) | "Follow-ups are limited: a task born from another task’s Results can have one child without me. A grandchild needs my yes." | Done 18 Dec: Mediator rule 16 |
@@ -431,6 +434,36 @@ Pass lines:
 4. A contact sheet, side view, 12 frames, off above on, of one man slowing from a run and one guarding the ball, looked at, sent to CJ with the Results: the feet step, no high-kneed prance, no hovering.
 Reading rule: exact: the same seed plays the same game. Stop condition: if the foot can only clear the floor by lifting the knee visibly higher than in a straight run, stop and show it.
 Expected in CJ's game: men slowing down, turning and guarding take steps instead of gliding. A little skating is left around the layup gather (M68).
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
+Status: Open (waits for CJ's yes to "Passes if")        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, after M109
+Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
+Born from: CJ's words
+Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
+Question it answers: can he get as close as he likes to what the bots do, without touching the game?
+Could never produce: a look back in time (the tape, next), what a man is thinking (the inspector, after it), a replay that cuts between cameras by itself.
+Passes if (put to CJ 00:42; his notes at 00:46 were on the extras): you can look at any player from anywhere, at any speed, with pad or mouse, and nothing you do with the camera touches the ball or changes the game.
+Found by the Mediator: the wheel changes `isoZoom` while 5v5 is drawn with `fiveZoom` (src/mouse.js 123, src/camera.js 33); the mouse's ball tools stay live while watching (src/mouse.js 34 to 45); the bots turn their stick by `camYaw` (src/bot.js 103, 222), so turning the game's own camera changes what they do in the last digits; a `CAM` log line takes a whole-state checkpoint (src/buglog.js 60).
+Spec: whenever a person watches bots (Watch 5v5, 2v2, 1v1; not the game behind the main menu, not a game he plays, not online):
+(a) its own camera with its own angle, height, distance and target: `camYaw`, `camMode` and `P` are never written by it. Views: today's (as now, with the wheel and the triggers zooming it), sideline TV, behind each basket, overhead, follow a man, free. A cut between views is at once; inside a view it moves smoothly. The camera never goes under the floor.
+(b) the pad: left stick moves it, right stick turns and tilts, L2/R2 zoom, L1/R1 view, Triangle the next man to follow (all on the floor, his name shown), Cross freeze and play, Square one step while frozen (held: step after step), d-pad down/up slower and faster (1/8, 1/4, 1/2, 1, 2, 4), Circle back to today's view at full speed. Options (pause), Select, the touchpad and L3 + R3 (mark) as now.
+(c) mouse and keys: left-drag moves, right-drag turns, wheel zooms, double-click a man to follow him; 1 to 6 the views, Space freeze, full stop one step, - and + speed, Escape back. No mouse ball tool works while watching. Where a key is taken, say so and choose a free one.
+(d) a line at the bottom with the controls for the device in use, gone after 5 s without input; H hides and shows the scoreboard, the panels and that line for a clean picture.
+Reuse the animation viewer's orbit, zoom and pad code (src/animview.js 36, 491 on) where it fits. Nothing it does writes a log line, except one when a man is followed, and that one takes no checkpoint. The pause menu's Watch speed shows the same speed.
+Must not change: the game; a game he plays; the animation viewer; the bug log's marks; the guest's lockout.
+Switch: `directorCam` (on by default); with it off the regression equals the baseline. Say "menu-spec: controls only, no new screen" or update it.
+Pass lines:
+1. `node tools/regression.js` "same as baseline" on and off; `npm run check` passes (`shot-live.js`'s elbow excepted).
+2. In the real page, one seeded 5v5 game of 60 s of game time, played twice: untouched, and with a scripted pad and mouse that turn, move, zoom, cut through every view, follow every man, freeze, step and change speed all the time, right-clicks and drags on the ball included: every player and the ball at the same place at every step (difference 0). The judge first: the same script turning `camYaw` instead must show a difference.
+3. The bug log exported after the second run has no more checkpoints than the first, and its marks still work from the pad (L3 + R3 while a stick is held over).
+4. Stills of the six views and of one close follow in Watch 5v5, looked at, sent to CJ.
+5. Frame time with a close follow against today's view (median and worst, in the test browser).
+Reading rule: line 2 is exact. Stop condition: at 2 hours push what works (views, zoom, freeze first) and write up the rest.
+Expected in CJ's game: in Watch 5v5 the pad flies the camera; he can sit behind a defender at quarter speed and step it frame by frame; the mouse zooms and never moves the ball.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
