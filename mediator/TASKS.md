@@ -294,6 +294,33 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 
+## Mediator handoff (written 18 Dec 2026 12:10 by the Mediator chat of 17-18 Dec; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
+
+**Waiting for the Mediator's review:** M80 (a throw-in is only a pass), M81 (end-line throw-in after a make), M72 (the teammate's catch-run
+jump). Check each Pass line and CJ's words in its Why line (rule 14), not only the lines.
+**In progress:** M68 (the layup gather's real steps). **Check with CJ:** M30, M27, M26 and M11 show "In progress" but were Open or paused
+when last read on 18 Dec ~04:00; nobody was seen to start them (two status lines were flipped by mistake on 18 Dec 04:05, M69 and, it seemed,
+M72, which CJ had in fact given out). Ask CJ before resetting any (the Mediator wrongly reset M72 once).
+**Queue, in the order recommended to CJ (18 Dec 12:00):** M85 (Duet: why bots leave a loose ball as "dead", 1 game in 8 froze overnight), M86
+(the last restart teleport), M87 (re-calibrate the shooting), M83 (all ten 5v5 players choose: CJ asked for it on 17 Dec 11:52 and expected it
+for the overnight run; it was never written until 18 Dec 04:17), then M76, M69, M66. Backlog: M58 (body limits), the two-handed gather.
+**Owed, not yet written as tasks** (write each when its turn comes, from CJ's words in DECISIONS): the speed jump after the dunk release (M55);
+the ball off the palm in the slam (M59: the drawn arm about 14 cm short of the game's reach); any nearby defender challenges a dunk and help
+bodies push and are pushed; help defenders jump at the gather; blocks by contact (T24, T25 drafts); bodies against 5v5 stand-ins (the pin, M61,
+M71); M61's two stall fixes; the 0.1 to 0.2 m one-step jitter in open play (M51); the on-ball defender never sprints by choice (M79's
+finding); a fatigue line in the morning summary; shadow fouls (idea, fouls stay off: CJ 02:58); the tuning run's needs (plan section).
+**The overnight run:** `tools/stall-hunt.cmd` on CJ's PC (24 cores, about 3,100 games an hour); the summary `node tools/stall-hunt-sum.js
+stall-runs/<date>` (the data stays on his PC under `stall-runs/`; read it with the device tools, stage the `games-*.jsonl`, run the summary
+here on the run's commit). The first run's reading is in the plan section above; its summary is `mediator/overnight/2026-12-17-summary.txt`.
+Before each run: write what you expect first; check each of CJ's directions for that run against what it actually does, and tell him which are
+not in it; the run keeps its raw material (stats records and logs).
+**Working notes:** push to main from a clone made through `add_repo` (owner ZexAU, repo ZBall, access push); verify with `npm ci` and
+`CHROMIUM_PATH=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`; a bug log from CJ goes in
+`mediator/buglogs/`. Agent and Duet chats commit as "ZBall Agent", "Claude" or "Claude Duet": git does not say which chat. The archive only
+grows (rule 14: count `## M` before and after; read a file before opening it for writing). CJ: keep it lean (no double checks), report a hitch
+at once (Agent rule 9), plain words, a deferred part of his request gets its own task the same turn, and a task passes only when his words in
+its Why line are met.
+
 ## Open tasks
 
 ## M85: Why bots leave a loose ball as "dead": 1 game in 8 froze last night (measure only)
