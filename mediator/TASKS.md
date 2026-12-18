@@ -38,13 +38,15 @@ frozen. In older text, "Animation" and "/test/" mean main; a new switch is on by
 7. **Check the evidence itself**, not the Agent's summary: the commits' diff (and the files changed against the Agent's list),
    the checks re-run, the logs and numbers, the film or contact sheets. A comparison tool is trusted only after it shows zero
    against itself and fails on a known-bad case.
-8. **Verdict**: Done or Not done, with reasons per Pass line. A fix is a new task, not new rounds inside the old one. Only Done
+8. **Verdict**: judged against CJ's words in the Why line first, the Pass lines second (CJ, 18 Dec 13:40: "no one ever stops and checks why that pass ever matters"; agreed 13:42).
+   Done or Not done, with reasons per Pass line. A fix is a new task, not new rounds inside the old one. Only Done
    work goes to CJ. When his game disagrees with the expectation, record it under the task and in `docs/review-lessons.md`, and
    fix the Pass lines, not only the code.
 9. **Nothing CJ asks for is lost.** Every request he makes goes under "Asked for, not yet a task" (below) the same turn, in
    his words with the date. It leaves that list only by becoming a task (its number noted) or by CJ dropping it.
 10. **Feel check before a feel task.** Before a task about feel (movement, animation, anything CJ judges with the controller)
-   goes to the Agent, the Mediator tells CJ in one plain sentence what the Pass lines measure; he confirms or corrects it.
+   goes to the Agent, the Mediator tells CJ in one plain sentence what the Pass lines measure; he confirms or corrects it. Since 18 Dec 13:42 this holds for every
+   task that changes how the game plays: "this passes if ..., because you said ...". The confirmed sentence goes into the task as "Passes if".
 11. **Two misses, then outsiders.** If the same problem is Not done twice, or CJ rejects it twice, there is no third build.
    The Mediator writes a blind review brief under the task: the logic stated as a claim to test, the raw evidence (numbers,
    film, the reference) and its concerns, with no conclusion and nothing the reviewers cannot see. CJ gives it to two fresh
@@ -303,11 +305,11 @@ M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
 - **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js): M90, M91, then 5v5 steps 3 (offence off the ball), 6 (exploring) and 5
   (screens), written by the Mediator when M91 is in. **The priority: tonight's overnight run depends on it (CJ, 12:28).**
-- **Second chat** (contact.js, throw-ins, then src/offdef.js): M87, M92, M89 (after M90 is in: its receiver can then be any of four), then 5v5 step 4 (defence off the ball), then M76,
+- **Second chat** (contact.js, throw-ins, then src/offdef.js): M92, M89 (after M90 is in: its receiver can then be any of four), then 5v5 step 4 (defence off the ball), then M76,
   M69, M68, M66.
-- **Duet:** M93 (tools only).
+- **Duet:** M93 (tools only). A fresh Duet chat: M94 (the checker trial).
 M90 and M92 both touch src/rules.js's throw-in (the inbounder; the fail-safe): whoever pushes second rebases and re-runs line 1.
-Before tonight's run: M90 to M93, M89, M87 and steps 3, 4 and 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
+Before tonight's run: M90 to M93, M89 and steps 3, 4 and 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
 Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather.
@@ -334,6 +336,8 @@ its Why line are met.
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything"; 18 Dec 04:17: "i requested 5v5 players to act tonight"; 12:28: "M83 is a priority to do next because
 tonights actual work depends on it"; 12:40: ball first, then free movement ("1. yes"), "we'll fix it all today". Today seats 3 to 5 never touch the ball.
+Passes if (confirmed by CJ, 18 Dec 13:42): the ball reaches all ten players and the shots are spread around because the bots chose to share it, not because it was forced. So line 2's
+table also gives each seat's share of its team's attempts, and no pass is forced or rationed to even it out.
 Spec: step 1 of M83's build (archive), route (i): which seat fills `off` and `help` is re-bound as play moves. The handler's bot scores a pass to each of his four team-mates
 with the facts it reads today (open, would it arrive, the receiver's shot, a call) and the chosen man is bound as the pass starts. Seats 3 to 5 get a bot each (own IQ and
 style, as the first four), can handle, dribble, shoot, guard the ball and take a throw-in. Never re-bind a man in the air. A bound seat is moved and drawn once. Off the ball
@@ -465,6 +469,18 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M94: Trial of a blind checker: would it have caught what the Mediator passed wrongly?
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: none (an older build, positions and logs)        Size: 30 minutes        For: a FRESH Duet chat, given only the brief below by CJ (never this file)
+Why: CJ, 18 Dec 13:40: "no one ever stops and checks why that pass ever matters"; 13:42: "good idea using duet as the checker, it runs off-usage and doesn't need to do the raw output work".
+Spec: the checker gets CJ's words and the game of that day, no Pass lines, no Results, no docs. It lists what looks wrong; it decides nothing and proposes no design.
+The brief (pasted by CJ): in the Mediator's chat answer of 18 Dec 13:50; the build is 3b5e0e0 with `keepAfterMake=1,holdCount=held`.
+Answer key (the checker must not see it): M37 in the archive and its row in docs/review-lessons.md.
+Pass lines: 1. It names, unprompted, the body that is moved metres in one step at the restart, or that everyone stands idle through the pause. 2. Its list has at most 10 items, each with a seed
+and a time that the Mediator can replay; how many are false alarms is counted, not limited. If line 1 fails, the idea is dropped (CJ was told so); if it passes, the checker looks at M90 next.
+Limit: Duet has no browser, so it checks positions, speeds and logs, not how the drawing looks.
+Results (checker): -
+Verdict (Mediator): -
+
 ## M89: The bots get the ball in after a basket: the inbounder throws only a pass that is open
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, after M92 and once M90 is in (count 5v5 again from the main of that moment: the receiver can then be any of four)
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
@@ -493,61 +509,6 @@ causes left, counted; no second build in this task.
 Expected in CJ's game: after a basket the bots usually get the ball in and play goes on; the inbounder slides along the line and waits for his man to come
 open; if you stand in front of him and read the pass you can still steal it.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M87: Re-calibrate the shooting so the jump shot's roll and its physics agree
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (run the calibration, the warn counts before and after, make rates against the NBA)        For: the second chat, 1st (before the next overnight run)
-Why: CJ's worry (18 Dec 02:49): "the ideal play will end up just being one person capable of dunking every play"; the overnight run: 9,792 jump
-shots "rolled as a make but the physics missed it" and 1,704 the other way ("the make map is out of date ... run npm run calibrate"), 3,664
-with "no measured aim point"; the research room (bridge-to-game.md section 8): the alternatives to dunking must be real. Shooting first
-scored 1.68 points a possession but was chosen 7% of the time.
-Spec: run the calibration (`npm run calibrate`, docs/shooting-stats.md) on today's main defaults (fatigue on), so the make map and aim points
-match the physics; no change to the shot model's rules. Then measure.
-Pass lines: 1. `node tools/regression.js` "same as baseline" before re-recording (the make map is data: say what changed); `npm run check`
-passes. 2. `node tools/stall-hunt.js --hours 0.5 --builds average`: the two "rolled as ... but the physics ..." warns and the "no measured aim
-point" warns per 1,000 shots, before (the night: 11.7 and 4.4 per 1,000 attempts) and after (near 0); make rates by zone (rim, mid, three)
-against the NBA (`data/reference/`, source ids).
-Keep it lean. Report a hitch at once.
-Expected in CJ's game: jump shots go in when the meter says they should; threes become a real option.
-Results (Agent, 18 Dec, second chat): **the calibration is done, but the map was never out of date, so pass line 2's "near 0" is NOT met.** The
-warnings come from shots the map does not cover, mostly jump shots from behind the backboard. Fixing that changes who may shoot or what chance he
-gets, which the Spec rules out, so nothing is built for it: proposals below.
-- Commit 243309f: `src/shotmap.js`, `tools/calibration/make-map.json`, `tools/calibration/tables.md`, `tools/baseline.txt`. No rule or code changed, so no switch.
-- Why the map was fine: all 17 flight and rim values stored in it equal today's defaults. `npm run calibrate -- --verify` (15 min 40 s): 392 of 147,290
-  aim points changed (0.27%); verify 2 of 558 planned shots did something other than the roll, 0 without an aim point (it only tries spots in front of the rim).
-- Line 1: `node tools/regression.js` "same as baseline" (browser and headless) before the new map; re-recorded with it (the aim drawn for a planned make or
-  miss comes from the new map, so games play out differently); `npm run check` exit 0. `npm run sim:test` exit 1 with 3 FAIL lines (L2 slide, L2 far from the
-  handler, 2v2 help defence on a pad); the commit before mine (d41b8c0) gives the same 3 lines, so they are not from this task.
-- Line 2: `node tools/stall-hunt.js --hours 0.5 --builds average --procs 2 --from 101 --no-repeat`, on copies of main with extra log lines only (where each shot
-  left, what it met first), old map then new, the 88 games both runs reached (the old map's run has 1 more, 89). Both copies are from before M88 landed.
-
-  | | Old map | New map |
-  |---|---|---|
-  | Attempts (jump shots, layups, dunks) | 6,728 | 6,939 |
-  | Rolled make, missed / rolled miss, made | 94 / 10 | 121 / 7 |
-  | Both, per 1,000 attempts | 15.5 | 18.4 |
-  | No measured aim point, count / per 1,000 | 52 / 7.7 | 55 / 7.9 |
-
-  The games differ between the runs, and I did not measure the spread between runs, so no claim that it got worse: it did not improve.
-- Where the mismatches come from (old map / new map):
-  - Left from behind the board's face: 81 of 104 / 97 of 128. `spotFrame` (src/shotmodel.js) caps the angle at 90 degrees, so a spot behind the board is read as level with
-    the rim and `makeChance` gives it the close-range chance. 211 / 258 such shots; 168 / 224 rolled as makes; 26 / 21 went in. (Blocked and caught shots never warn.)
-  - Behind the rim centre, in front of the board: 5 / 7.
-  - Beyond 10.5 m (the map ends at 10 m) a planned miss went in: 6 / 2.
-  - Normal spots, a player took the ball before it was settled: 8 / 16. Not a map fault; the warning does not leave out "rebounded by".
-  - Normal spots, a true disagreement: 4 of about 3,000 / 6 of about 2,980.
-  - No aim point: mostly 0.1 to 1.4 m out, at 60 to 90 degrees (the cap again), released 2.36 to 2.84 m high. The low map has no makes at 0.75 m at 0 or 45 degrees.
-- Make rates against the NBA (bbr-nba-2025), twos of every kind, old / new map: 0 to 0.9 m 55 / 51% (69.6); 0.9 to 3 m 70 / 68% (46.1; most are dunks, measured from the
-  take-off); 3 to 4.9 m 59 / 60% (44.3); 4.9 m to the line 70 / 66% (40.0). Threes 53 / 52% (36.0); to 10 m 69 / 68%; past 10 m 3 / 2% (405 / 422 heaves). Dunks 74 / 73%, layups 47 / 47%.
-  So for these bots (IQ 100, all ratings 72) a normal three already goes in far more than in the NBA: make rate is not what keeps threes from being a real option.
-- Not done: the cause of the 3 sim:test failures; the play link (claude.ai copy) not republished. Time: over the 45 minute size (one calibration and two half-hour hunts on a 2-core machine).
-- Proposed follow-ups (for the Mediator):
-  1. Shots from behind the board: a bot should not choose a jump shot there (finishes already refuse it, `finishFor`), and the chance should know the glass is in the way. Touches src/bot.js (main chat's lane) and the shot model's rule.
-  2. Measure the map past 10 m and at release heights between 2.4 and 3.3 m.
-  3. The warning's text: leave out shots a player took, and say "no map for this spot" rather than "out of date".
-  4. Open threes at 68%: a level question, with A7 in docs/DECISIONS.md (waiting on CJ).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

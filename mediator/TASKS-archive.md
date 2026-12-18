@@ -7500,3 +7500,63 @@ player running into them they are walls. The fix is therefore to give every body
 the fail-safe CJ asked for on 18 Dec 03:39. Both are M92. Time: 21 min (size 40).
 Outside review (after two misses): -
 CJ's game: -
+
+## M87: Re-calibrate the shooting so the jump shot's roll and its physics agree
+Status: Not done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (run the calibration, the warn counts before and after, make rates against the NBA)        For: the second chat, 1st (before the next overnight run)
+Why: CJ's worry (18 Dec 02:49): "the ideal play will end up just being one person capable of dunking every play"; the overnight run: 9,792 jump
+shots "rolled as a make but the physics missed it" and 1,704 the other way ("the make map is out of date ... run npm run calibrate"), 3,664
+with "no measured aim point"; the research room (bridge-to-game.md section 8): the alternatives to dunking must be real. Shooting first
+scored 1.68 points a possession but was chosen 7% of the time.
+Spec: run the calibration (`npm run calibrate`, docs/shooting-stats.md) on today's main defaults (fatigue on), so the make map and aim points
+match the physics; no change to the shot model's rules. Then measure.
+Pass lines: 1. `node tools/regression.js` "same as baseline" before re-recording (the make map is data: say what changed); `npm run check`
+passes. 2. `node tools/stall-hunt.js --hours 0.5 --builds average`: the two "rolled as ... but the physics ..." warns and the "no measured aim
+point" warns per 1,000 shots, before (the night: 11.7 and 4.4 per 1,000 attempts) and after (near 0); make rates by zone (rim, mid, three)
+against the NBA (`data/reference/`, source ids).
+Keep it lean. Report a hitch at once.
+Expected in CJ's game: jump shots go in when the meter says they should; threes become a real option.
+Results (Agent, 18 Dec, second chat): **the calibration is done, but the map was never out of date, so pass line 2's "near 0" is NOT met.** The
+warnings come from shots the map does not cover, mostly jump shots from behind the backboard. Fixing that changes who may shoot or what chance he
+gets, which the Spec rules out, so nothing is built for it: proposals below.
+- Commit 243309f: `src/shotmap.js`, `tools/calibration/make-map.json`, `tools/calibration/tables.md`, `tools/baseline.txt`. No rule or code changed, so no switch.
+- Why the map was fine: all 17 flight and rim values stored in it equal today's defaults. `npm run calibrate -- --verify` (15 min 40 s): 392 of 147,290
+  aim points changed (0.27%); verify 2 of 558 planned shots did something other than the roll, 0 without an aim point (it only tries spots in front of the rim).
+- Line 1: `node tools/regression.js` "same as baseline" (browser and headless) before the new map; re-recorded with it (the aim drawn for a planned make or
+  miss comes from the new map, so games play out differently); `npm run check` exit 0. `npm run sim:test` exit 1 with 3 FAIL lines (L2 slide, L2 far from the
+  handler, 2v2 help defence on a pad); the commit before mine (d41b8c0) gives the same 3 lines, so they are not from this task.
+- Line 2: `node tools/stall-hunt.js --hours 0.5 --builds average --procs 2 --from 101 --no-repeat`, on copies of main with extra log lines only (where each shot
+  left, what it met first), old map then new, the 88 games both runs reached (the old map's run has 1 more, 89). Both copies are from before M88 landed.
+
+  | | Old map | New map |
+  |---|---|---|
+  | Attempts (jump shots, layups, dunks) | 6,728 | 6,939 |
+  | Rolled make, missed / rolled miss, made | 94 / 10 | 121 / 7 |
+  | Both, per 1,000 attempts | 15.5 | 18.4 |
+  | No measured aim point, count / per 1,000 | 52 / 7.7 | 55 / 7.9 |
+
+  The games differ between the runs, and I did not measure the spread between runs, so no claim that it got worse: it did not improve.
+- Where the mismatches come from (old map / new map):
+  - Left from behind the board's face: 81 of 104 / 97 of 128. `spotFrame` (src/shotmodel.js) caps the angle at 90 degrees, so a spot behind the board is read as level with
+    the rim and `makeChance` gives it the close-range chance. 211 / 258 such shots; 168 / 224 rolled as makes; 26 / 21 went in. (Blocked and caught shots never warn.)
+  - Behind the rim centre, in front of the board: 5 / 7.
+  - Beyond 10.5 m (the map ends at 10 m) a planned miss went in: 6 / 2.
+  - Normal spots, a player took the ball before it was settled: 8 / 16. Not a map fault; the warning does not leave out "rebounded by".
+  - Normal spots, a true disagreement: 4 of about 3,000 / 6 of about 2,980.
+  - No aim point: mostly 0.1 to 1.4 m out, at 60 to 90 degrees (the cap again), released 2.36 to 2.84 m high. The low map has no makes at 0.75 m at 0 or 45 degrees.
+- Make rates against the NBA (bbr-nba-2025), twos of every kind, old / new map: 0 to 0.9 m 55 / 51% (69.6); 0.9 to 3 m 70 / 68% (46.1; most are dunks, measured from the
+  take-off); 3 to 4.9 m 59 / 60% (44.3); 4.9 m to the line 70 / 66% (40.0). Threes 53 / 52% (36.0); to 10 m 69 / 68%; past 10 m 3 / 2% (405 / 422 heaves). Dunks 74 / 73%, layups 47 / 47%.
+  So for these bots (IQ 100, all ratings 72) a normal three already goes in far more than in the NBA: make rate is not what keeps threes from being a real option.
+- Not done: the cause of the 3 sim:test failures; the play link (claude.ai copy) not republished. Time: over the 45 minute size (one calibration and two half-hour hunts on a 2-core machine).
+- Proposed follow-ups (for the Mediator):
+  1. Shots from behind the board: a bot should not choose a jump shot there (finishes already refuse it, `finishFor`), and the chance should know the glass is in the way. Touches src/bot.js (main chat's lane) and the shot model's rule.
+  2. Measure the map past 10 m and at release heights between 2.4 and 3.3 m.
+  3. The warning's text: leave out shots a player took, and say "no map for this spot" rather than "out of date".
+  4. Open threes at 68%: a level question, with A7 in docs/DECISIONS.md (waiting on CJ).
+Verdict (Mediator, 18 Dec 2026, 13:50): **Not done, the Mediator's theory was wrong**; the work is sound and stays. The Spec took the game's own warning ("the make map is out of
+date") as the cause without measuring it first (rule 2). 1 met (both regressions "same as baseline" on 243309f, re-run; the commit holds data only). 2 not met: 18.4 per 1,000
+attempts still disagree, because the shots are from behind the backboard, which the map reads as close range (97 of 128). The warning lines are no reason to distrust the night's
+ordinary jump shots: 6 true disagreements in about 2,980. Against CJ's words (is there a real option beside the dunk): make rate is not what stops it, threes go in 52 to 53%
+(NBA 36.0%) and are still chosen little; that is a choice question, for 5v5 steps 3 and 6 and for A7. Follow-ups 1 and 3: a small task after the 5v5 steps (src/bot.js is the main
+chat's). 2: not now. 4: A7, CJ's. The three `sim:test` failures older than this task: to be looked at with M69. Time: over size (a slow calibration).
+Outside review (after two misses): -
+CJ's game: -
