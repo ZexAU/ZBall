@@ -25,9 +25,10 @@ function icAtHoop(x, y, z) {
 // The ball from now: gravity, quadratic air drag, bounces off the floor (P.restitution), roll resistance on the floor.
 // Ends at the horizon or at the first touch of the floor outside the lines or of a wall (rules on), which is dead.
 // The rim and board are not modelled: a loose ball is predicted after them, from where it flies.
-function icPath(horizon = P.interceptHorizon) {
-  const b = ballBody.translation(), v = ballBody.linvel(), w = ballBody.angvel(), r = P.ballRadius, g = P.gravity, m = P.ballMass;
-  const kap = 2 / 3, mu = P.ballFriction;   // a hollow shell (src/ball.js): its spin decides how much a skip or a roll slows
+// from (M95): another start than the live ball's, { b, v, w, mu }: a pass not thrown yet (src/five.js fivePassRead).
+function icPath(horizon = P.interceptHorizon, from = null) {
+  const b = from ? from.b : ballBody.translation(), v = from ? from.v : ballBody.linvel(), w = from ? from.w : ballBody.angvel(), r = P.ballRadius, g = P.gravity, m = P.ballMass;
+  const kap = 2 / 3, mu = from ? from.mu : P.ballFriction;   // a hollow shell (src/ball.js): its spin decides how much a skip or a roll slows
   let x = b.x, y = b.y, z = b.z, vx = v.x, vy = v.y, vz = v.z, wx = w.x, wz = w.z;
   const s = [{ t: 0, x, y, z, vx, vz }]; let deadAt = null, rimAt = null;
   if (icAtHoop(x, y, z)) rimAt = 0;

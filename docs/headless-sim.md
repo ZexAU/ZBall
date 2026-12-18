@@ -248,7 +248,10 @@ never touch the ball, reach, foul or box out yet (those are the next tasks), so 
 the ball, helping); which seat fills "off the ball" changes: the man a pass is for is bound as the pass starts (`Bot.passOptions` scores all four team-mates,
 `fiveBindOff`), then the passer, and after a change of possession the team-mate nearest the ball (`fiveMate`, src/five.js); his guard helps. Everyone else plays 'spot'
 (a spot or his man) whatever his seat. Nobody in the air is re-bound by a pass choice; a catch or steal keeps a man's height and speed. Each pass and throw-in
-logs `CHOICE <id> ball pass|throwin <x>,<z> <score> top of <action>=<score>,...`. Still missing: men at a spot do not touch a loose ball (M91) or choose where
+logs `CHOICE <id> ball pass|throwin <x>,<z> <score> top|kept of <action>=<score>,...`. **Whom a pass can reach (M95):** no distance limit. `fivePassRead` (src/five.js) flies the pass as `passTo` would throw it, a
+chest pass, then a lob, to where the man will be, and asks whether any of the five defenders gets there first (`icIntercept`); about 16 m is as far as the game's pass goes, and it
+aims none at a man under 1.5 m away. A pass is worth what it gains: his room and his shot against the handler's own. The handler writes a CHOICE line each time
+he takes up another option or what is on offer changes (`top`, or `kept` when he stays with it though another scores a little more). Still missing: men at a spot do not touch a loose ball (M91) or choose where
 to go. `node tools/five-check.js draw` counts the drawn figures; `stall-find.js` prints a table per seat. The two paragraphs above describe `fiveFree` 0.
 
 - **Headless:** `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1` plays it with every seat a bot, through the game's

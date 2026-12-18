@@ -11,7 +11,7 @@
 // drawing read it as they read a help defender's.
 'use strict';
 
-const FIVE = { made: false, seats: [] };
+const FIVE = { made: false, seats: [], read: { n: 0, none: 0, offered: 0, why: {} } };   // read (M95): this game's pass weighings: how many, how many with no man to pass to, why each man was ruled out (tools/stall-find.js)
 
 // The six more seats: Blue 3 to 5 and Red 3 to 5, each guarding the other team's same seat.
 function fiveMake() {
@@ -87,7 +87,7 @@ function fivePlaceholderStep(dt) {
    of possession the team-mate nearest the ball. His guard helps (the matchup table). Everyone else plays 'spot' above. A man in the air is
    never re-bound by a pass choice (fiveCanBind); a change that has to happen (a catch, a steal) keeps his height and speed (roleEnter). */
 function fiveStart() {
-  CTX.free = P.fiveFree > 0; CTX.want = null;
+  CTX.free = P.fiveFree > 0; CTX.want = null; FIVE.read = { n: 0, none: 0, offered: 0, why: {} };
   for (const p of FIVE.seats) { if (CTX.free && !p.ownBot) p.ownBot = new Bot({ name: p.name + ' bot', ...(p.team === 'away' ? { iq: 'opp' } : {}) }); p.bot = CTX.free ? p.ownBot : null; }   // as Teammate bot and Away bot 2
   if (CTX.att !== H1 || CTX.off !== H2) { CTX.want = H2; bindFor(H1); }
 }
@@ -103,7 +103,48 @@ function fiveMate(p) {
   return best;
 }
 const fiveCanBind = q => q === CTX.off || (!(mate.jy > 0) && !(CTX.help && CTX.help.h.jy > 0) && !(q.h.jy > 0) && !(guardOf(q).h.jy > 0));
-function fiveBindOff(q) { if (q === CTX.off) return; CTX.want = q; bindFor(CTX.att); mate.cooldown = 0; }   // his hands are ready: the pass is for him
+/* M95: WOULD A PASS GET THERE. A chest pass, and if that is not open a lob over them, is flown as passTo (src/passing.js) would throw it,
+   to where the receiver will be (he keeps running: his catch plan 'continue'), and it is open if he meets it before any of the five defenders can.
+   A defender is read as a loose ball is (icIntercept: his speed now, top speed, acceleration, reach), with the game's own rules for a pass: in the first
+   P.defPassGrace s only his body stops it, after that he takes it within his grab. No distance is too far by itself: a long flight gives them longer.
+   A bounce pass is not read: it goes down the chest pass's line, slower, and a defender's hands reach to the floor, so it is never open when the chest pass is not.
+   lm (laneMargin, IQ): a poor reader sees the defenders as slower and shorter. Returns { kind, t } or { why: 'out' | 'near' | 'reach' | 'guard' | 'lane' }. */
+const fiveVel = p => p === CTX.att ? pl : p === CTX.dfn ? def : p === CTX.off ? mate : p.h;
+function fivePassRead(q, foes, lm) {
+  // the ball leaves his hands a wind-up after he decides: he, the receiver and the defenders have all moved on by then
+  const wu = P.passWindup + 1 / P.hz, b0 = playerBody.translation(), p = { x: b0.x + pl.vx * wu, y: b0.y, z: b0.z + pl.vz * wu };
+  const m = fivePos(q), mv = fiveVel(q), at = t => ({ x: m.x + mv.vx * (t + wu), z: m.z + mv.vz * (t + wu) });
+  if (rules.on && isOut(m.x, m.z, 0.3)) return { why: 'out' };   // a man out of bounds is no receiver
+  if (Math.hypot(m.x - b0.x, m.z - b0.z) < 1.5) return { why: 'near' };   // the game aims no pass at a man this close (passTarget, src/teammate.js): it would go straight ahead
+  const A = foes.map(f => { const v = fiveVel(f.q), s = bodySize(f.q), top = (ownSpeedOn() ? ownTop(f.q) : P.defSpeed) * lm, stand = 0.5 * s.h + 0.79 * s.ws;
+    const hands = icActor(f.t.x, f.t.z, v.vx || 0, v.vz || 0, top, P.defAccel, stand + P.defVertical * 0.8, (f.q === CTX.dfn ? P.defSecureReach : HELP.grab) * lm, 0.1 - wu);
+    return { q: f.q, hands, v, h: s.h }; });
+  // his body in the way as the ball leaves: the ball's path between two samples against where he is by then
+  const body = (a, S) => S.some((s, i) => { const o = S[i + 1]; if (!o || s.y - P.ballRadius > a.h) return false; const t = s.t + wu; return offSegDist(a.hands.x + (a.v.vx || 0) * t, a.hands.z + (a.v.vz || 0) * t, s.x, s.z, o.x, o.z) < (P.ballRadius + PR) * lm; });
+  const g = guardOf(q); let first = null;
+  for (const kind of ['chest', 'lob']) {
+    const F = fivePassFlight(kind, p, at); let tr = null;
+    for (const s of F.s) { const w = at(s.t); if (s.y < 2.3 && Math.hypot(s.x - w.x, s.z - w.z) < P.mateCatch) { if (!rules.on || !isOut(w.x, w.z, 0)) tr = s.t; break; } }
+    if (tr === null) { first = first || 'reach'; continue; }
+    const early = F.s.filter(s => s.t <= Math.min(tr, P.defPassGrace)), late = { s: F.s.filter(s => s.t >= P.defPassGrace && s.t <= tr), deadAt: null };
+    const by = A.find(a => body(a, early) || icIntercept(a.hands, late));
+    if (!by) return { kind, t: tr };
+    first = first || (by.q === g ? 'guard' : 'lane');
+    const end = F.s.find(s => s.t === tr); if (A.some(a => icArrive(a.hands, end.x, end.z) <= tr)) break;   // somebody is there by the time he would have it: a lob is slower still
+  }
+  return { why: first };
+}
+// The ball's path if it were thrown now, from the speeds and angles passTo uses.
+function fivePassFlight(kind, p, at) {
+  const g = P.gravity, aimY = 1.2; let from = null, q = null, ux = 0, uz = 0, D = 1;
+  const face = t => { q = at(t); const yaw = Math.atan2(q.x - p.x, q.z - p.z); from = plAnchor('hold', p, yaw); const dx = q.x - from.x, dz = q.z - from.z; D = Math.hypot(dx, dz) || 1e-3; ux = dx / D; uz = dz / D; };
+  const fly = (s, a, spin, mu, T) => icPath(T, { b: from, v: { x: ux * s * Math.cos(a), y: s * Math.sin(a), z: uz * s * Math.cos(a) }, w: { x: -uz * spin, y: 0, z: ux * spin }, mu });
+  if (kind === 'lob') { face(0.8); const l = Math.hypot(P.lobSpeed, P.lobLift); return fly(l, Math.atan2(P.lobLift, P.lobSpeed), P.lobBackspin, P.ballFriction, 1.6); }
+  let t = 0.5, a = 0;
+  for (let i = 0; i < 4; i++) { face(t); a = launchAngle(D, aimY - from.y, P.passSpeed, g); if (a === null) a = Math.PI / 4; t = D / (P.passSpeed * Math.cos(a)) * 1.04; }
+  face(t); return fly(P.passSpeed, a, P.passSpin, P.ballFriction, t * 1.25 + 0.2);
+}
+function fiveBindOff(q) { if (q !== CTX.off) { CTX.want = q; bindFor(CTX.att); } mate.cooldown = 0; }   // his hands are ready: the pass is for him (also the man who just passed it: his 0.4 s pause is for not snatching his own pass back)
 // The spot an attacker without the ball goes to (until he chooses for himself): seats 3 to 5 their own, seats 1 and 2 one left empty by a seat that has the ball.
 function fiveSpotFor(p) {
   if (p.seat > 2) return p.seat;

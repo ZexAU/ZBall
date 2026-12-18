@@ -485,6 +485,7 @@ class Bot {
     if (deadBall()) {
       const left = P.closeGuard > 0 ? P.closeGuard - rules.closeT : 9, shot = opts.find(o => o.k === 'shoot') || { k: 'shoot', s: sv.ep, f: { ep: sv.ep } };
       for (let i = opts.length - 1; i >= 0; i--) if (opts[i].k !== 'pass') opts.splice(i, 1);
+      if (fiveFreeOn() && left < 2) for (const o of opts) { o.s += 1; o.f.dead = 1; }   // M95: a pass beats the count as well as a shot does (the shot gets the same below): a 1% heave is not worth more than an open man
       // half court, not cleared yet: a basket would not count (src/rules.js), so a shot is no option; pass it to the
       // teammate or hold it on the pivot (a dead ball can't walk out to the arc)
       if (cleared) { shot.f.dead = 1; shot.s += left < 2 ? 1 : 0; opts.push(shot); }
@@ -523,6 +524,15 @@ class Bot {
         (best.k === 'attack' && this.plan ? ', looking for a ' + this.plan + ' shot' : '') + ' at ' + V.dRim.toFixed(1) + ' m, defender ' + (V.q ? V.dDef.toFixed(1) + ' m' : 'none') + (rules.on && P.shotClock > 0 ? ', shot clock ' + clock.toFixed(1) : ''));
     }
     this.choice = best;
+    if (fiveFreeOn()) this.sayBall(V, opts);
+  }
+  // M95: the handler's CHOICE line, whatever he chose: each time he takes up another option or what is on offer changes (he weighs ten times a second: the
+  // same choice from the same options is not said again). 'top' = the best score; 'kept' = he stays with what he was doing though another scores a little
+  // more (the weights' hysteresis). Where: the receiver for a pass, else where he stood when he chose.
+  sayBall(V, opts) {
+    const b = this.choice, key = b.k + '|' + opts.map(o => o.k + (o.to ? o.to.id : '')).sort().join();
+    if (key === this.ballKey && b.k !== 'pass') return; this.ballKey = key;
+    this.sayChoice(CTX.att.id, 'ball', b.k, b.to ? fivePos(b.to) : V.p, b.s, opts, b === opts[0] ? 'top' : 'kept');
   }
 
   // M71: THE THROW-IN, holding the ball outside the line. 2v2 (and 5v5's four): it looks for the teammate a moment (0.8 to 2 s, never
@@ -591,28 +601,28 @@ class Bot {
     return { ...BOT_NEUTRAL, ...(side ? botStick(run, back, k) : botStick(back, run, k)) };
   }
   // M90 (fiveFree): A PASS TO EACH OF THE FOUR TEAM-MATES, scored with the facts the 2v2 pass reads (is he open, does the ball get past the defenders,
-  // a call, how much more open he is than the handler) plus his own shot from where he stands (P.passShot).
+  // a call), and what the pass gains: how much more room he has than the handler and how much better his shot is (P.passShot).
   passOptions(V, sv, clock) {
     const K = this.k, iq = this.iq, lm = iq.laneMargin(), out = [], me = CTX.att, foes = players.filter(q => q.team !== me.team && playerOn(q)).map(q => ({ q, t: fivePos(q) }));
     const tight = V.dDef < 1.2 ? K.passTight : 0, late = clock < 12 ? -K.passLate : 0;
+    // M95: both against the handler himself, up or down: what the pass gains. (2v2's flat 0.45 for moving the ball made each of two men the better option to the other:
+    // 42% of passes came straight back within 2 s.)
+    const mine = fiveShotOf(me, V.p, V.H, V.dDef), N = FIVE.read; N.n++;
     for (const q of players) {
-      if (q === me || q.team !== me.team || !fiveCanBind(q)) continue;
-      const m = fivePos(q), md = Math.hypot(m.x - V.p.x, m.z - V.p.z); if (md <= 2 || md >= P.passRange || (rules.on && isOut(m.x, m.z, 0.3))) continue;   // a man out of bounds is no receiver
-      const g = guardOf(q); let gap = 9, clear = true;
-      for (const { q: f, t } of foes) {
-        const d = Math.hypot(t.x - m.x, t.z - m.z);
-        if (f === g) gap = d;
-        else if (d < 2.5 * lm && f === CTX.dfn || offSegDist(t.x, t.z, V.p.x, V.p.z, m.x, m.z) < (f === CTX.dfn ? 1.2 : 0.9) * lm) { clear = false; break; }
-      }
-      if (!clear || gap <= 1.6 * lm) continue;
-      const called = q.f.mate.calledT > simTime - 1.5 ? 0.5 : 0, share = 0.45 + 0.5 * Math.max(0, Math.min(1, (gap - V.dDef) / 2));
-      const shot = P.passShot * (fiveShotOf(q, m, V.H, gap) - 1);
-      out.push({ k: 'pass', to: q, s: (K.passBase + tight + late + called + share + shot) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late, called, share, shot } });
+      if (q === me || q.team !== me.team) continue;
+      // M95: distance rules nobody out; whether the ball gets there decides, read from the pass's own flight against every defender (src/five.js)
+      const m = fivePos(q), R = !fiveCanBind(q) ? { why: 'air' } : fivePassRead(q, foes, lm);
+      if (R.why) { N.why[R.why] = (N.why[R.why] || 0) + 1; continue; }
+      const gp = fivePos(guardOf(q)), gap = Math.hypot(gp.x - m.x, gp.z - m.z);
+      const called = q.f.mate.calledT > simTime - 1.5 ? 0.5 : 0, share = 0.5 * Math.max(-1, Math.min(1, (gap - V.dDef) / 2));
+      const shot = P.passShot * (fiveShotOf(q, m, V.H, gap) - mine);
+      out.push({ k: 'pass', to: q, how: R.kind, s: (K.passBase + tight + late + called + share + shot) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late, called, share, shot } });
     }
+    N.offered += out.length; if (!out.length) N.none++;
     return out;
   }
-  // The line the overnight table reads (tools/stall-hunt-sum.js): CHOICE <id> <off|def|ball> <action> <x>,<z> <score> top|drawn of <action>=<score>,...
-  sayChoice(id, side, act, at, score, opts) { log('CHOICE', id + ' ' + side + ' ' + act + ' ' + at.x.toFixed(1) + ',' + at.z.toFixed(1) + ' ' + score.toFixed(2) + ' top of ' + opts.map(o => o.k + '=' + o.s.toFixed(2)).join(',')); }
+  // The line the overnight table reads (tools/stall-hunt-sum.js): CHOICE <id> <off|def|ball> <action> <x>,<z> <score> top|kept|drawn of <action>=<score>,...
+  sayChoice(id, side, act, at, score, opts, how = 'top') { log('CHOICE', id + ' ' + side + ' ' + act + ' ' + at.x.toFixed(1) + ',' + at.z.toFixed(1) + ' ' + score.toFixed(2) + ' ' + how + ' of ' + opts.map(o => o.k + '=' + o.s.toFixed(2)).join(',')); }
   sayPassFor(what, q) { log('PASS', this.name + ': ' + what + ' is for ' + q.id); }
   // M90: whom a throw-in goes to: the team-mate with the most room, the clearest line and not too far (M89 replaces the read)
   inboundTo(p) {
@@ -635,12 +645,13 @@ class Bot {
       if (this.choice.to) {
         const q = this.choice.to;
         if (!fiveCanBind(q)) { this.choice = null; this.thinkT = 0; return { ...BOT_NEUTRAL, protect }; }   // someone left the floor since he chose: think again
-        this.sayChoice(CTX.att.id, 'ball', 'pass', fivePos(q), this.choice.s, this.opts); this.sayPassFor('the pass', q); fiveBindOff(q);
+        this.sayPassFor('the pass (' + this.choice.how + ')', q); fiveBindOff(q);
       }
+      const how = this.choice.how || 'chest';
       this.choice = null; this.giveGo = simTime; this.callT = simTime + 0.5;
       const m = botStick(mate.x - V.p.x, mate.z - V.p.z);
       log('BOT', this.name + ': passes to the teammate and cuts');
-      return { ...BOT_NEUTRAL, x: m.x * 0.4, y: m.y * 0.4, pass: true };
+      return { ...BOT_NEUTRAL, x: m.x * 0.4, y: m.y * 0.4, pass: how === 'chest', lob: how === 'lob' };
     }
     if (k === 'drive') {
       // finish: inside layup range and closing, lay it up; inside dunk range with a good dunk rating, R2 dunk

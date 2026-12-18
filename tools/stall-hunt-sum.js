@@ -20,7 +20,7 @@ const fs = require('fs'), path = require('path');
 // node tools/stall-hunt-sum.js --selftest checks it against a made-up log worked out by hand (M93 pass line 1).
 const CHOICE_RE = /^\s*([\d.]+)s (?:CHOICE|\w+\s+CHOICE)\s+(.*)$/;
 const choiceParse = text => {
-  const m = String(text).trim().match(/^(\S+) (off|def|ball) (\S+) (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (top|drawn) of (\S+)$/); if (!m) return null;
+  const m = String(text).trim().match(/^(\S+) (off|def|ball) (\S+) (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (top|drawn|kept) of (\S+)$/); if (!m) return null;
   const opts = m[8].split(',').map(o => o.match(/^([^=,\s]+)=(-?\d+(?:\.\d+)?)$/)); if (opts.some(o => !o)) return null;
   return { id: m[1], kind: m[2], action: m[3], x: +m[4], z: +m[5], score: +m[6], how: m[7], opts: opts.map(o => ({ a: o[1], s: +o[2] })) };
 };
@@ -37,11 +37,12 @@ function choiceCollect(lines, poss, end) {
     const m = String(l).match(CHOICE_RE); if (!m) continue; agg.lines++;
     const c = choiceParse(m[2]); if (!c) { agg.bad++; if (agg.badSample.length < 3) agg.badSample.push(String(l).trim().slice(0, 160)); continue; }
     const t = +m[1], k = c.kind + ' ' + c.action, a = act(k);
-    a.n++; a[c.how]++; a.seats[c.id] = (a.seats[c.id] || 0) + 1; const cell = chCell(c.x, c.z); a.grid[cell] = (a.grid[cell] || 0) + 1;
+    a.n++; a[c.how] = (a[c.how] || 0) + 1;   // M95: 'kept' = he stayed with it though another scored a little more
+    a.seats[c.id] = (a.seats[c.id] || 0) + 1; const cell = chCell(c.x, c.z); a.grid[cell] = (a.grid[cell] || 0) + 1;
     for (const o of c.opts) { const ok = c.kind + ' ' + o.a; act(ok); agg.offered[ok] = (agg.offered[ok] || 0) + 1; }
     let i = -1; for (let j = 0; j < P.length && P[j].t <= t; j++) i = j;
     if (i < 0) { agg.noPoss++; continue; }
-    per[i].chosen.add(k); per[i][c.how === 'top' ? 'top' : 'drawn'].add(k); for (const o of c.opts) per[i].offered.add(c.kind + ' ' + o.a);
+    per[i].chosen.add(k); if (c.how !== 'kept') per[i][c.how].add(k); for (const o of c.opts) per[i].offered.add(c.kind + ' ' + o.a);
   }
   per.forEach((s, i) => {
     const add = (o, k) => { o.n++; o.pts += pts[i]; };
@@ -65,7 +66,7 @@ function choicePrint(agg) {
   const K = Object.keys(agg.acts).sort((a, b) => agg.acts[b].n - agg.acts[a].n || (a < b ? -1 : 1)), made = K.filter(k => agg.acts[k].n > 0);
   const tot = made.reduce((s, k) => s + agg.acts[k].n, 0);
   L.push('Points per possession: the team with the ball (a def choice: scored against the side that chose it). Open = in a choice\'s list, not chosen in that possession.');
-  L.push('| Choice | Times (share) | Top / drawn | Offered | Seats (times) | Pts/poss chosen (poss) | Pts/poss open, not chosen (poss) | Chosen top | Chosen drawn |');
+  L.push('| Choice | Times (share) | Top / drawn (the rest kept) | Offered | Seats (times) | Pts/poss chosen (poss) | Pts/poss open, not chosen (poss) | Chosen top | Chosen drawn |');
   L.push('|---|---|---|---|---|---|---|---|---|');
   for (const k of made) { const a = agg.acts[k], seats = Object.entries(a.seats).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map(([s, n]) => s + ' ' + n).join(', ');
     L.push(`| ${k} | ${a.n} (${pct(a.n, tot)}) | ${a.top} / ${a.drawn} | ${agg.offered[k] || 0} | ${seats} | ${pp(a.chosen)} | ${pp(a.open)} | ${pp(a.chosenTop)} | ${pp(a.chosenDrawn)} |`); }

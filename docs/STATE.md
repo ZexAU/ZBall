@@ -33,7 +33,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `botDunkAsk` (Bot IQ > Bots dunk only when they can) | 0, 1 | 0 | testing (M7); 0 is the old dunk choice |
 | `ownCapsule` (Player > Own body on defence) | 0, 1 | 1 (M57) | default (M13); 0 is the 1.90 m reference collision body on defence and off the ball |
 | `fiveOn` (Player > 5v5), with `fiveZoom` (Camera) | 0, 1 | 1 (M57) | default (M33); 0 is no 5v5 anywhere |
-| `fiveFree` (Player > 5v5: all ten play the ball), with `passShot` 0.35 (a feel value) | 0, 1 | 1 (M90) | testing (M90); 5v5 only, read when a game starts; 0 = only the first two of each team touch the ball |
+| `fiveFree` (Player > 5v5: all ten play the ball), with `passShot` 1 (M95: the receiver's shot against the handler's, in points) | 0, 1 | 1 (M90) | testing (M90, M95); 5v5 only, read when a game starts; 0 = only the first two of each team touch the ball |
 | `keepAfterMake` (Rules > Keep play after a make) | 0, 1 | 1 (M57) | default (M37); 0 puts everyone back on fixed spots after a make |
 | `ownSpeed` (Defender > Own speeds), with `ownDribbleShare` 0.88 and `botRunBack` 1 | 0, 1 | 1 (M57) | default (M43); 0 = the fixed caps (defSpeed 5.5, help 0.92 of it) and no run-back |
 | `liveAfterMake` (Rules: play on after makes) | 0, 1 | 1 (M56) | default (M51, M56); full court, no dead ball after a make; inside it (M56) the taker walks round bodies and the look-ahead counts the help seat and the teammate as standing |
