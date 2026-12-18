@@ -12,6 +12,9 @@ branch: two chats writing it on different branches would conflict). Finished tas
 | Title, Roadmap, Born from, Why, Question it answers, Could never produce, Spec, Switch, Pass lines, Reading rule, Expected in CJ's game | Mediator |
 | Status: Open, Done, Not done | Mediator |
 | Status: In progress, Ready for review | Agent |
+| Status: Waiting for CJ | whoever stops for him, Agent or Mediator (Mediator rule 19) |
+| Owner | Mediator: one word, `main`, `second`, `third`, `duet`, `research`, `mediator` or `nobody` |
+| Result | Agent, in the commit that sets Ready for review (Agent rule 12) |
 | Results | Agent (corrections stay visible beside the wrong text) |
 | Verdict | Mediator: Done or Not done, per Pass line, with reasons |
 | CJ's game | Mediator, after CJ plays it |
@@ -81,13 +84,18 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    **Before the push**, the Agent's, about 5 minutes of running in all: the regression off and on, `npm run check` once, one or two seeded games, the stills. **After the push**, the Mediator's: more seeds, before-and-after tables, `calibrate -- --verify`, anything over about 5 minutes. A long test stands before the push only where a mistake could not be seen in play and could not be switched off; the task then says so and why.
    Before a task is handed over the Mediator adds up the minutes its tests run, and puts that in the size: building and testing apart. CJ may play it between the two; he is told it is "not fully tested yet". A task's Spec names the first thing he can look at (Agent rule 11). An overnight run never takes a change to play whose long tests are not done: they are done first, or its switch is off for the night.
 
+19. **Owner, Result, Waiting for CJ, one status a commit.** (CJ, 19 Dec 03:03: "Yes to the smallest change: add the Owner and Result lines, the "Waiting for CJ" status, and the rule that a commit changes one task's status only." His agent console reads them, so the form is exact.)
+   Directly under every task's Status line stand two lines. **`Owner: <word>`**: one word from the table above and nothing after it; the Mediator sets it, and changes it when the task changes hands. `nobody` = parked; `mediator` = the Mediator's to rewrite or hand out. "For:" stays, for people to read. **`Result: -`** until the Agent fills it (Agent rule 12); the verdict does not change it.
+   **`Status: Waiting for CJ`**: the task stands still until he has looked or answered; "For:" or the Results say what is wanted of him. Once he has, it goes back to In progress (Agent) or Open (Mediator).
+   **A commit changes the status of one task only**, the move to the archive included. New tasks may be written together. Both chats. Tasks archived before 19 Dec 03:03 stay as they are.
+
 ## The Agent's rules
 
 1. Build only what the Spec says. If it is unclear, wrong, or rests on data that may not exist, or cannot be traced to CJ's
    words or a recorded decision: write that under Results, ask, and stop.
 2. **Results are evidence**: every file changed and the commits; the commands run and their raw numbers, before and after;
    the regression result with the switch off; what was not done, could not be checked, or is still wrong.
-3. Never edit the Mediator's sections. Never set Done or Not done. Set In progress when starting, Ready for review when finished.
+3. Never edit the Mediator's sections. Never set Done or Not done. Set In progress when starting, Ready for review when finished (with the Result line, rule 12), Waiting for CJ when the work stands still until he has looked or answered.
 4. Report failures plainly, the first time; correct mistakes in Results with the wrong text left visible.
 5. Write Results here on `main` (a small commit straight to this file), whatever branch the code is on.
 6. A finding that needs more work goes under Results as a proposed follow-up; the Mediator decides whether it becomes a task.
@@ -95,7 +103,7 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    Mediator through these channels only: under a task's Results, or as a bullet in the proposals list of `docs/STATE.md`
    "Now" (each Agent chat edits only its own bullets). The Agent records only CJ's own answers in `docs/DECISIONS.md`.
 8. **Keep to the size.** When a task runs well past its size, or about 30 minutes go by with no progress, stop: push what
-   works, write under Results where it is stuck, set Ready for review and tell CJ.
+   works, write under Results where it is stuck, set Ready for review with `Result: error` (or `mostly`, rule 12) and tell CJ.
 9. **Report a hitch the moment it starts.** A stall, a run that will not finish, a wrong turn or a cause you cannot find: tell CJ in
    one line in chat as soon as you know it will cost more than about 10 minutes, with what you are trying next; do not work on silently.
    (CJ, 18 Dec 00:03: "it stalled on a task and killed about 30 mins. it should report back as soon as it hits an extended hitch".)
@@ -105,10 +113,14 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
 11. **Let CJ see it while it is being built.** (CJ, 19 Dec 02:03: "if im available, i want to see it as it builds. in the past i've fixed hour long goose chases with one look".) When he is around, push the first version that can be seen, rough, behind its switch, as soon as it runs (aim for 10 to 15 minutes; the regression off is the only check before it), and tell him in one line what to look at and what is still wrong. Then again at each step that changes what he sees. If it
    cannot be seen yet, send him a still. Go on building while he looks; what he says comes first. If he is away, build on and leave stills in the Results.
 
+12. **The Result line.** In the same commit that sets Ready for review, fill the line under Owner: `Result: done | <one plain sentence>`, with `done`, `mostly` or `error` as its first word, then a bar, then what came of it, in words CJ can read, on one line.
+   `done`: every line that was yours is met. `mostly`: it works and is pushed, but a line is missed or a part is left out; the sentence says which. `error`: stuck, broken or stopped; the sentence says where. A stuck task lands this way too, never only in chat. Lines left for the Mediator do not make it `mostly`.
+   That commit, like every other, changes the status of one task only (Mediator rule 19).
+
 ## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
 
 Duet takes only tasks marked "For: Duet". It follows the Agent's rules, with a narrower lane: measure and report; no change in `src/`
-unless its task says so; it writes its task's Results and the files its task names, sets In progress and Ready for review, and nothing else.
+unless its task says so; it writes its task's Results, its Result line (rule 12) and the files its task names, sets In progress, Waiting for CJ and Ready for review, and nothing else.
 
 ## Rules for both
 
@@ -125,6 +137,8 @@ unless its task says so; it writes its task's Results and the files its task nam
 ```
 ## M<n>: <title>
 Status: Open        Issue: #<n>        Opened: <date>        Branch: main        Size: <minutes to build> + <minutes its tests run>        For: <whose area>
+Owner: main | second | third | duet | research | mediator | nobody (one word)
+Result: -
 Roadmap: line <n>, <its name> | none, because <...>; CJ's yes: "<his words>", <date>
 Born from: CJ's words | the Results of M<n> (its one follow-up) | the Results of M<n>; CJ's yes: "<his words>", <date>
 Why: CJ, <date>: "<his words>"
@@ -283,7 +297,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 19 Dec 00:37, 00:46 | Rewind: "not sure if it's possible but a rewind would be amazing, assuming it wont jumble the logs"; "jump back is a fine idea, basically just a shortcut to me scrubbing back"; "stepping sounds good" | Next task after M110: a tape of what was drawn (about the last minute): scrub, step back, jump back to the last basket, turnover or mark, any camera; the live game waits and goes on where it stopped; nothing is simulated, the log untouched. Not "go back and play on differently" (it would split the log and the stats) |
 | 19 Dec 00:46 | Inspect: "the thoughts can be good. i pause the game, i tab though the players and can inspect everyone on the floor including their stats, personal profiles. this ties well with the massive stats page integration and unique player system" | After the tape: paused, go through all ten: what he is weighing and the scores, whom he guards, his box score, build, ratings and tendencies. Roadmap lines 3 and 4; ask CJ then how much of the profile belongs in it |
 | 19 Dec 00:46 | Instant replay: it "only holds its worth if it can make use of camera cuts, angles, slow motion, replay a key moment. without that it's the same as me pausing and scrubbing back". Clip: "same thing as instant replay but a good stretch goal" | Stretch goals, after the tape: a replay that picks the key moment and cuts between angles in slow motion by itself; then saving it as a video |
-| 19 Dec 02:49 | "PROJECT REQUEST: Agent console (Windows GUI)": "one window that shows every open task, whether its result has landed, and gives me a ready-made prompt to paste to you"; read-only, checks GitHub every 30 s; "Don't build anything or change how the agents work yet. I need answers to the questions below, which I'll paste to the chat that's building it." | Answered in chat 19 Dec, from the repo. Built elsewhere, not by the Agent. Proposed, not in force until CJ says so: two lines under every task's Status, `Owner:` (one fixed word) and `Result:` (done, mostly or error, and one line), and a Status for "waits for CJ" |
+| 19 Dec 02:49 | "PROJECT REQUEST: Agent console (Windows GUI)": "one window that shows every open task, whether its result has landed, and gives me a ready-made prompt to paste to you"; read-only, checks GitHub every 30 s; "Don't build anything or change how the agents work yet. I need answers to the questions below, which I'll paste to the chat that's building it." | Answered in chat 19 Dec, from the repo. Built elsewhere, not by the Agent. The change it needed is in force since CJ's yes, 19 Dec 03:03: Mediator rule 19 and Agent rule 12 |
 | 19 Dec 00:34 | From M69's Results (the Agent): a bug log from CJ's browser drifts in replay after 18 to 48 s; restart the replay at each 10 s checkpoint in the file. **And, found by the Mediator 00:50 on CJ's own 5v5 log: it does not replay at all** ("computeColliderMovement" of undefined): `bugRestore` meets nine of the ten men through other men first and makes them anew, without their mover; matched to the live men by `id` it runs, but leaves the file 0.04 s after a mid-game checkpoint. The log also records four men of ten | Not yet a task; M69's one follow-up (rule 16). Wanted soon: CJ watches 5v5 and sends 5v5 logs. Written when M107 and tonight's run are out of the way |
 | 19 Dec (inbox, taken 01:14) | "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do" | M115 |
 | 19 Dec (inbox, taken 01:14) | "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI" | M111 |
@@ -394,6 +408,8 @@ kick: count plays like it before and after any change of weights) and the full-c
 
 ## M112: The rim clanks only on a miss, off the outside of the rim
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat
+Owner: second
+Result: -
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". 18 Dec 03:04: the brick noise is the "ball bouncing off the rim after a bad miss". M76 (archive) let a made long shot that brushes the rim clank; the Mediator passed it, wrongly.
@@ -414,6 +430,8 @@ CJ's game: -
 
 ## M113: Every pop-up says what happened and what it was worth
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat
+Owner: second
+Result: -
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
@@ -434,6 +452,8 @@ CJ's game: -
 
 ## M114: Half court: the far half is marked as not in play
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat
+Owner: second
+Result: -
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "in half court modes utilising a full drawn court, add a very mild greyed out diagonal stripe pattern to show the other half is barred".
@@ -454,6 +474,8 @@ CJ's game: -
 
 ## M117: Only the part of the hoop's support over the court is see-through; the base is solid
 Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes + 3 minutes of tests        For: the main chat
+Owner: main
+Result: done | The base, the mast and all behind the wall are solid from every camera; only the arm over the floor fades.
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, 19 Dec 02:24, after playing M115: "new hoops are in, a tiny change would be to only make them translucent on the parts the player can overlap. so the base can be made physical and just cut it off when it enters the court".
@@ -479,6 +501,8 @@ CJ's game: -
 
 ## M116: No percentage on a dunk until it is a real one
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: the second chat
+Owner: second
+Result: -
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "run a sanity check on the printed make percent vs the actual rate they go in". The check: dunks show 2% to 94% and go in 75 to 77% whatever is shown, because the physics decides a dunk since M50 (`dunkPhysics`). 01:18, asked whether to hide it: "sure, dont think this one matters much in of itself".
@@ -499,6 +523,8 @@ CJ's game: -
 
 ## M111: A shot from behind the backboard is worth what it is really worth, and goes over the board
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: the main chat, after M115 is reviewed (the arm behind the board is in the way of these shots)
+Owner: main
+Result: -
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
@@ -520,6 +546,8 @@ CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
 Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
+Owner: second
+Result: -
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
 Born from: CJ's words
 Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
@@ -551,6 +579,8 @@ CJ's game: -
 
 ## M105: Every defender off the ball goes where he wants, any point on the floor
 Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: the third chat
+Owner: third
+Result: -
 Roadmap: line 1, independent learning
 Born from: CJ's words
 Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". 19 Dec 01:18, asked whether defenders should be free like the attackers or get two named moves: "free".
@@ -571,6 +601,8 @@ CJ's game: -
 
 ## M108: Does a value learned from the night predict points better than our own scores? (measure only)
 Status: Open (needs the night's data)        Issue: -        Opened: 18 Dec 2026        Branch: main (tools and a report; nothing in `src/`)        Size: 90 minutes        For: to be given by the next Mediator (Duet if its workspace can hold 3 GB, else the second chat)
+Owner: mediator
+Result: -
 Roadmap: line 1, independent learning.
 Why: CJ, 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, asked whether to learn what a position is worth from results in place of our formulas: "yup"; 22:34: "the actual allowing bots to make decisions and learn freely was never spec'd".
 The question it answers: from where everybody stands right now, how many points come of it, and do the games know that better than we do?
@@ -592,6 +624,8 @@ CJ's game: -
 
 ## M102: The man who catches a throw-in does not dribble straight into the defender on him
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, not before M107 is reviewed (M107's line 3 shows how much of it is left) and CJ's yes to "Passes if"
+Owner: main
+Result: -
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
@@ -609,6 +643,8 @@ CJ's game: -
 
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
 Status: Open (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the second chat, 5th (after M69: CJ's log of the skate can then be replayed)
+Owner: second
+Result: -
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
 M65 (archive, Duet): on the planted gait the gather never drives the feet (src/finishing.js 68-80; src/player.js 89; src/anim.js 471, 649);
 the running stride clock runs on (305-307), the hip sink presses a late swing foot onto the floor while it is re-aimed with the body (309):
@@ -637,6 +673,8 @@ CJ's game: -
 
 ## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
 Status: Open, parked: do not build as written (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit"; paused by CJ 17 Dec 11:43, "break it down into smaller steps"; the stall hunt now does most of it, and the Mediator rewrites what is left, random builds)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: nobody until rewritten
+Owner: nobody
+Result: -
 Why: CJ, 17 Dec 11:35: "ideally replicate what the Sim is doing in our headless, rather than making two separate programs run
 identically. The current Sim data is essential a proof of concept and shouldn't shape our decisions yet. If you and the game mode chat can
 work together today to ensure the overnight run tonight is faithful to the current live state of our game, and automatically update as we
@@ -689,6 +727,8 @@ CJ's game: -
 
 ## M27: How the sandbox's big cuts compare with a real 180 deg turn, contact by contact (measure only)
 Status: Open, parked (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 17 Dec 2026        Branch: main (the sandbox, `tools/anim-sandbox/`)        Size: 1.5 hours (one harness part, 9 sweep cases, CJ's two recordings)        For: nobody yet: the Mediator and CJ revisit it after the queue above
+Owner: nobody
+Result: -
 Why: CJ, 16 Dec: "i did a bunch of sharp turns that i think should initiate a stop pivot, but instead the legs go wild"; "movements flow
 from actual body parts". M24 (archive, Not done): at 135, 150 and 180 deg and 4.5 and 6 m/s the plant leaves the hips rising at 1.7 to
 2.15 m/s, so they rise 4 to 21 cm past the legs' reach; the four ways out each change what M15 set. Brief 2 (section 5, sourced) describes
@@ -721,6 +761,8 @@ CJ's game: -
 
 ## M26: Straight running: the back foot rolls onto its toes at push-off, so the leg reaches (sandbox)
 Status: Open, parked, after M27 (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 17 Dec 2026        Branch: main (the sandbox, `tools/anim-sandbox/`)        Size: 2 hours (foot roll in the gait, the straight checks, the sweep)        For: nobody yet: the Mediator and CJ revisit it after the queue above
+Owner: nobody
+Result: -
 Why: CJ, 16 Dec: straight running "functions perfectly"; "movements flow from actual body parts". CJ, 17 Dec (A13): "your decision, your
 recommendation"; the Mediator chose option 1. M22 (archive): at Brief 1's contact times the last 30 to 40 ms of each step asks the drawn
 leg past its length (jog 21 frames up to 1.13, sprint 46 frames up to 1.105).
@@ -747,6 +789,8 @@ CJ's game: -
 
 ## M11: Why he stands further back after running (sandbox, measure only)
 Status: Open, parked, after M26 (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 16 Dec 2026        Branch: main (the sandbox, `tools/anim-sandbox/`)        Size: 1.5 hours        For: nobody yet: the Mediator and CJ revisit it after the queue above
+Owner: nobody
+Result: -
 Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
 and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
 Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
