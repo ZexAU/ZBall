@@ -5,20 +5,19 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, 12:50, Agent main chat, after M88 and M83's sizing)
+## Now (18 Dec 2026, 14:15, Agent main chat, after M90)
 
-**Waiting on:** the Mediator, to review M83's sizing (Results in `mediator/TASKS.md`) and write its build tasks. The main chat builds those next, part A
-first; tonight's overnight run depends on them.
-- M88 Done (archive): a throw-in off a defender's body stays the thrower's; 1v1 has no dead end.
-- M83 (sizing only, nothing built): seats 3 to 5 can play the ball by re-binding who fills `off` and `help` (route (i)); a throwaway trial ran two 5v5 games
-  to the end with 11 of 12 extra seats shooting and 1v1/2v2 unchanged. It shows the route runs, not how it plays; nobody has looked at it on screen.
-- Second chat: M87, M89, M76, M69, M68, M66. Duet: M85. Parked: M30, M27, M26, M11.
+**Waiting on:** the Mediator, to review M90. Next for the main chat: M91 (every body meets the ball), then 5v5 steps 3, 6 and 5 once written. Tonight's overnight run depends on them.
+- M90 (`fiveFree`, on): in 5v5 any of the ten is passed to, handles, shoots, guards and throws in; five seeded games, 0 frozen, 0 placements, 2v2 unchanged. Trust: the counts are
+  exact; the sharing comes mostly from throw-ins and won balls, only 36 passes in play a game. Men away from the ball still stand on set spots and let the ball through.
+- Second chat: M92, then M89, then 5v5 step 4 (defence off the ball). Duet: M93 and M94 Done.
 
-**Still wrong:** 5v5 games can freeze after a make (M85; also 5v5 seed 3 on main since M88).
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
 **Proposals for the Mediator** (not tasks):
-- The bug log records the first four seats only (src/buglog.js 28): once all ten play, a 5v5 glitch is not fully in CJ's file.
+- After step 3, count how often a pass in play was possible and what ruled it out (M90 Results).
+- 2v2 draws the help defender in a deep squat for one frame after a change of possession (src/help.js `drawHelp`; fixed for 5v5 only).
+- The bug log records the first four seats only (src/buglog.js 28): a 5v5 glitch is not fully in CJ's file.
 - The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ## Switch register
@@ -154,6 +153,22 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (18 Dec 2026, 12:50, Agent main chat, after M88 and M83's sizing)
+
+**Waiting on:** the Mediator, to review M83's sizing (Results in `mediator/TASKS.md`) and write its build tasks. The main chat builds those next, part A
+first; tonight's overnight run depends on them.
+- M88 Done (archive): a throw-in off a defender's body stays the thrower's; 1v1 has no dead end.
+- M83 (sizing only, nothing built): seats 3 to 5 can play the ball by re-binding who fills `off` and `help` (route (i)); a throwaway trial ran two 5v5 games
+  to the end with 11 of 12 extra seats shooting and 1v1/2v2 unchanged. It shows the route runs, not how it plays; nobody has looked at it on screen.
+- Second chat: M87, M89, M76, M69, M68, M66. Duet: M85. Parked: M30, M27, M26, M11.
+
+**Still wrong:** 5v5 games can freeze after a make (M85; also 5v5 seed 3 on main since M88).
+**Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
+
+**Proposals for the Mediator** (not tasks):
+- The bug log records the first four seats only (src/buglog.js 28): once all ten play, a 5v5 glitch is not fully in CJ's file.
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ### Now (replaced) (18 Dec 2026, Agent, after M80 and M81)
 
