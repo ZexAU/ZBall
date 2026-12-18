@@ -545,7 +545,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
+Status: Waiting for CJ        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
 Owner: second
 Result: -
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
