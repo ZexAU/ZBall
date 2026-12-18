@@ -1,6 +1,7 @@
 // stall-hunt-sum.js: the morning summary of an overnight stall hunt (M60).
 //
 //   node tools/stall-hunt-sum.js stall-runs/<date>
+//   node tools/stall-hunt-sum.js --selftest   (M93: the choices table against a made-up log worked out by hand)
 //
 // Reads every games-*.jsonl in the folder (tools/stall-hunt.js). Prints: games played (by size, how many reached the final horn), the stalls
 // by kind (stall-find.js: loose, held, mate) and by cause (the line that kept it going: a bot letting a loose ball go, the rules line at its
@@ -8,6 +9,127 @@
 // (node tools/stall-find.js --sizes S --seeds N-N), and (M62) the placements (a body moved more than 0.5 m in one physics step) by kind.
 'use strict';
 const fs = require('fs'), path = require('path');
+// M93: THE CHOICES TABLE. The game logs one line per bot choice (M90 writes the first; off-ball and defence follow):
+//   CHOICE <player id> off|def|ball <action> <x>,<z> <score> top|drawn of <action>=<score>,...
+// (id as home3; x and z in metres, x along the court's length; "top" if it was the best-scored option, "drawn" if picked while exploring.)
+// stall-find.js reads them with the possession each falls in (choiceCollect, one game) and keeps the sums; this file adds the games
+// (choiceMerge) and prints: per action how often, by which seats, points per possession in which it was chosen against possessions in which
+// it was open (in a choice's list) but not chosen, chosen top against drawn; where on the floor it goes (a grid, both basket ends folded
+// together); and choices offered but never made. A CHOICE line it cannot read is counted (bad), never dropped in silence.
+// The points are those of the team with the ball in that possession (for a def choice: the points scored against the side that chose it).
+// node tools/stall-hunt-sum.js --selftest checks it against a made-up log worked out by hand (M93 pass line 1).
+const CHOICE_RE = /^\s*([\d.]+)s (?:CHOICE|\w+\s+CHOICE)\s+(.*)$/;
+const choiceParse = text => {
+  const m = String(text).trim().match(/^(\S+) (off|def|ball) (\S+) (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (top|drawn) of (\S+)$/); if (!m) return null;
+  const opts = m[8].split(',').map(o => o.match(/^([^=,\s]+)=(-?\d+(?:\.\d+)?)$/)); if (opts.some(o => !o)) return null;
+  return { id: m[1], kind: m[2], action: m[3], x: +m[4], z: +m[5], score: +m[6], how: m[7], opts: opts.map(o => ({ a: o[1], s: +o[2] })) };
+};
+const CH_ROWS = 7, CH_COLS = 5;   // grid: |x| (metres from the centre line, both ends folded) in 2 m rows; z across the 15 m width in 3 m columns
+const chCell = (x, z) => Math.min(CH_ROWS - 1, Math.floor(Math.abs(x) / 2)) + ',' + Math.max(0, Math.min(CH_COLS - 1, Math.floor((z + 7.5) / 3)));
+const chAct = () => ({ n: 0, top: 0, drawn: 0, seats: {}, grid: {}, chosen: { n: 0, pts: 0 }, open: { n: 0, pts: 0 }, chosenTop: { n: 0, pts: 0 }, chosenDrawn: { n: 0, pts: 0 } });
+// one game: lines = its log lines (any; only CHOICE lines are read), poss = STATS.poss ({ t, team, home, away }: the score at its start), end = the final score
+function choiceCollect(lines, poss, end) {
+  const agg = { games: 1, lines: 0, bad: 0, badSample: [], noPoss: 0, acts: {}, offered: {} };
+  const P = (poss || []).slice().sort((a, b) => a.t - b.t), pts = P.map((a, i) => ((P[i + 1] || end || {})[a.team] || 0) - (a[a.team] || 0));
+  const per = P.map(() => ({ chosen: new Set(), top: new Set(), drawn: new Set(), offered: new Set() }));
+  const act = k => agg.acts[k] = agg.acts[k] || chAct();
+  for (const l of lines || []) {
+    const m = String(l).match(CHOICE_RE); if (!m) continue; agg.lines++;
+    const c = choiceParse(m[2]); if (!c) { agg.bad++; if (agg.badSample.length < 3) agg.badSample.push(String(l).trim().slice(0, 160)); continue; }
+    const t = +m[1], k = c.kind + ' ' + c.action, a = act(k);
+    a.n++; a[c.how]++; a.seats[c.id] = (a.seats[c.id] || 0) + 1; const cell = chCell(c.x, c.z); a.grid[cell] = (a.grid[cell] || 0) + 1;
+    for (const o of c.opts) { const ok = c.kind + ' ' + o.a; act(ok); agg.offered[ok] = (agg.offered[ok] || 0) + 1; }
+    let i = -1; for (let j = 0; j < P.length && P[j].t <= t; j++) i = j;
+    if (i < 0) { agg.noPoss++; continue; }
+    per[i].chosen.add(k); per[i][c.how === 'top' ? 'top' : 'drawn'].add(k); for (const o of c.opts) per[i].offered.add(c.kind + ' ' + o.a);
+  }
+  per.forEach((s, i) => {
+    const add = (o, k) => { o.n++; o.pts += pts[i]; };
+    for (const k of s.chosen) add(agg.acts[k].chosen, k);
+    for (const k of s.top) add(agg.acts[k].chosenTop, k);
+    for (const k of s.drawn) add(agg.acts[k].chosenDrawn, k);
+    for (const k of s.offered) if (!s.chosen.has(k)) add(agg.acts[k].open, k);
+  });
+  return agg;
+}
+// add games' sums (objects of numbers, nested); badSample keeps the first three
+function choiceMerge(list) {
+  const sum = (a, b) => { for (const [k, v] of Object.entries(b)) { if (typeof v === 'number') a[k] = (a[k] || 0) + v; else if (v && typeof v === 'object' && !Array.isArray(v)) sum(a[k] = a[k] || {}, v); } return a; };
+  const out = { games: 0, lines: 0, bad: 0, badSample: [], noPoss: 0, acts: {}, offered: {} };
+  for (const g of list) { if (!g) continue; sum(out, { games: g.games, lines: g.lines, bad: g.bad, noPoss: g.noPoss, acts: g.acts, offered: g.offered }); for (const s of g.badSample || []) if (out.badSample.length < 3) out.badSample.push(s); }
+  return out;
+}
+function choicePrint(agg) {
+  const L = [], pp = o => o && o.n ? (o.pts / o.n).toFixed(2) + ' (' + o.n + ')' : '- (0)', pct = (n, d) => d ? (100 * n / d).toFixed(0) + '%' : '-';
+  L.push(`${agg.lines} CHOICE lines in ${agg.games} games; unreadable ${agg.bad}` + (agg.badSample.length ? ' (e.g. ' + agg.badSample.join(' | ') + ')' : '') + `; before the first possession ${agg.noPoss}`);
+  const K = Object.keys(agg.acts).sort((a, b) => agg.acts[b].n - agg.acts[a].n || (a < b ? -1 : 1)), made = K.filter(k => agg.acts[k].n > 0);
+  const tot = made.reduce((s, k) => s + agg.acts[k].n, 0);
+  L.push('Points per possession: the team with the ball (a def choice: scored against the side that chose it). Open = in a choice\'s list, not chosen in that possession.');
+  L.push('| Choice | Times (share) | Top / drawn | Offered | Seats (times) | Pts/poss chosen (poss) | Pts/poss open, not chosen (poss) | Chosen top | Chosen drawn |');
+  L.push('|---|---|---|---|---|---|---|---|---|');
+  for (const k of made) { const a = agg.acts[k], seats = Object.entries(a.seats).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map(([s, n]) => s + ' ' + n).join(', ');
+    L.push(`| ${k} | ${a.n} (${pct(a.n, tot)}) | ${a.top} / ${a.drawn} | ${agg.offered[k] || 0} | ${seats} | ${pp(a.chosen)} | ${pp(a.open)} | ${pp(a.chosenTop)} | ${pp(a.chosenDrawn)} |`); }
+  const never = K.filter(k => agg.acts[k].n === 0);
+  L.push(`Offered but never chosen: ${never.length ? never.map(k => `${k} (offered ${agg.offered[k] || 0}, pts/poss open ${pp(agg.acts[k].open)})`).join(', ') : 'none'}`);
+  L.push(`Where each choice goes: rows are metres from the centre line (both ends folded, so the bottom row is at the baskets' end), columns the court's width in 3 m bands (z -7.5 to 7.5)`);
+  for (const k of made) { const g = agg.acts[k].grid, rows = [];
+    for (let r = 0; r < CH_ROWS; r++) rows.push(`${(2 * r + '-' + (2 * r + 2) + (r === CH_ROWS - 1 ? '+' : '')).padStart(6)} m: ` + Array.from({ length: CH_COLS }, (_, c) => String(g[r + ',' + c] || 0).padStart(5)).join(''));
+    L.push(`- ${k}:`); for (const r of rows) L.push('    ' + r); }
+  return L;
+}
+// M93: every end-line throw-in after a make (M81), from the game's RULES lines, as the Mediator counted it on 90e62e2 (M89): lost = intercepted
+// ("Throw-in touched in ... (intercepted)"); out or a violation before anyone inside touched it, the ball to the team that scored ("out"); or caught
+// inside and then out or a violation within 1.5 s, the ball to the team that scored. Kept after going out: out with the ball staying with the
+// inbounding team (last touched by the defence). Steals within 1.5 s of the touch are counted beside it, not as lost.
+function endLineLost(lines) {
+  const R = []; for (const l of lines || []) { const m = String(l).match(/^\s*([\d.]+)s RULES\s+(.*)$/); if (m) R.push({ t: +m[1], x: m[2].replace(/\s+/g, ' ').trim() }); }
+  const out = { makes: 0, passed: 0, inter: 0, out: 0, caughtLost: 0, keptOut: 0, kept: 0, notPassed: 0, steal15: 0 };
+  for (let i = 0; i < R.length; i++) {
+    const m = R[i].x.match(/^After the made (?:basket|free throw): the ball is dead under the basket\. .*?\((blue|red), /); if (!m) continue;
+    out.makes++; const O = m[1] === 'blue' ? 'red' : 'blue'; let pass = null, touch = null, res = null;
+    for (let j = i + 1; j < R.length && !res; j++) { const { t, x } = R[j];
+      if (/^After the made |^Throw-in for |^Final:/.test(x)) break;
+      const to = (x.match(/Ball to (blue|red)\.$/) || [])[1];
+      if (pass == null) { if (/^Throw-in pass/.test(x)) pass = t; else if (to) res = to === O ? 'out' : 'keptOut'; continue; }
+      if (touch == null) { if (/^Throw-in touched in/.test(x)) { if (/\(intercepted\)/.test(x)) res = 'inter'; else touch = t; } else if (to) res = to === O ? 'out' : 'keptOut'; continue; }
+      if (t > touch + 1.5) break;
+      if (to) res = to === O ? 'caughtLost' : 'keptOut'; else if (/^Steal by/.test(x)) out.steal15++;
+    }
+    if (!res) res = touch != null ? 'kept' : 'notPassed';
+    if (pass != null) out.passed++; out[res]++;
+  }
+  out.lost = out.inter + out.out + out.caughtLost;
+  return out;
+}
+const M93_SELFTEST = () => {
+  const lines = ['    0.20s CHOICE away2 def stay 0.00,0.00 0.40 top of stay=0.40,help=0.30',
+    '    1.00s CHOICE home1 ball pass 10.00,2.00 0.80 top of pass=0.80,shoot=0.50',
+    '    2.00s CHOICE home2 ball shoot -11.00,-1.00 0.60 drawn of shoot=0.60,pass=0.70',
+    '    3.00s RULES  Two-pointer for blue: +2. Blue 2, Red 0',
+    '   12.00s CHOICE away1 ball shoot 13.50,7.00 0.90 top of shoot=0.90,pass=0.40,drive=0.30',
+    '   13.00s BOT    CHOICE home1 def help 12.00,0.00 0.55 top of help=0.55,stay=0.20',
+    '   21.00s CHOICE home1 ball pass 1.00,-7.60 0.70 drawn of pass=0.70,shoot=0.75',
+    '   22.00s CHOICE home1 ball garbage'];
+  const poss = [{ t: 0.5, team: 'home', home: 0, away: 0 }, { t: 10, team: 'away', home: 2, away: 0 }, { t: 20, team: 'home', home: 2, away: 3 }], end = { home: 2, away: 3 };
+  const z = () => ({ n: 0, pts: 0 }), A = (n, top, drawn, seats, grid, chosen, open, chosenTop, chosenDrawn) => ({ n, top, drawn, seats, grid, chosen, open, chosenTop, chosenDrawn });
+  // worked out by hand: possession points home 2 (0.5 to 10 s), away 3 (10 to 20 s), home 0 (20 s to the end); grid cell = row min(6, |x| div 2), column (z + 7.5) div 3 clamped
+  const want = { games: 1, lines: 7, bad: 1, badSample: ['22.00s CHOICE home1 ball garbage'], noPoss: 1,
+    acts: { 'def stay': A(1, 1, 0, { away2: 1 }, { '0,2': 1 }, z(), { n: 1, pts: 3 }, z(), z()),
+      'def help': A(1, 1, 0, { home1: 1 }, { '6,2': 1 }, { n: 1, pts: 3 }, z(), { n: 1, pts: 3 }, z()),
+      'ball pass': A(2, 1, 1, { home1: 2 }, { '5,3': 1, '0,0': 1 }, { n: 2, pts: 2 }, { n: 1, pts: 3 }, { n: 1, pts: 2 }, { n: 1, pts: 0 }),
+      'ball shoot': A(2, 1, 1, { home2: 1, away1: 1 }, { '5,2': 1, '6,4': 1 }, { n: 2, pts: 5 }, { n: 1, pts: 0 }, { n: 1, pts: 3 }, { n: 1, pts: 2 }),
+      'ball drive': A(0, 0, 0, {}, {}, z(), { n: 1, pts: 3 }, z(), z()) },
+    offered: { 'def stay': 2, 'def help': 2, 'ball pass': 4, 'ball shoot': 4, 'ball drive': 1 } };
+  const got = choiceCollect(lines, poss, end), canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
+  const ok = canon(got) === canon(want), two = choiceMerge([got, got]), ok2 = two.games === 2 && two.lines === 14 && two.acts['ball shoot'].chosen.pts === 10 && two.badSample.length === 2;
+  const bad = canon(choiceCollect(lines, poss, { home: 3, away: 3 })) !== canon(want);   // a known-bad case: one point more at the end must show
+  console.log(choicePrint(got).join('\n'));
+  console.log(`\nM93 self-test: one game ${ok ? 'EXACTLY as worked out by hand' : 'DIFFERS\n got  ' + canon(got) + '\n want ' + canon(want)}; two games merged ${ok2 ? 'add up' : 'DO NOT add up'}; a known-bad case (one point more at the end) ${bad ? 'is caught' : 'IS NOT CAUGHT'}`);
+  return ok && ok2 && bad;
+};
+module.exports = { choiceCollect, choiceMerge, choicePrint, choiceParse, endLineLost };
+if (require.main !== module) return;
+if (process.argv[2] === '--selftest') process.exit(M93_SELFTEST() ? 0 : 1);
 const dir = process.argv[2];
 if (!dir || !fs.existsSync(dir)) { console.log('Usage: node tools/stall-hunt-sum.js stall-runs/<date>'); process.exit(1); }
 const G = [];
@@ -105,6 +227,33 @@ if (CG.length) {
   console.log(`\n### Never chosen by any bot: ${never.length ? never.join(', ') : 'none'}`);
   const none = CG.reduce((a, g) => a + g.choices.poss.filter(p => p.first === '(none logged)').length, 0), all = CG.reduce((a, g) => a + g.choices.poss.length, 0);
   console.log(`Possessions with no logged first choice (a quick shot, a steal or the clock first): ${none} of ${all}`);
+}
+// M93: the choices table (CHOICE lines), the fatigue at the shot, each seat's share of attempts, throw-ins after a make lost. A run made before M93
+// has none of these fields and says so; every line above is unchanged.
+{
+  const NF = G.filter(g => g.frozen == null && !g.error), sizes = [...new Set(NF.map(g => g.size))].sort();
+  const CA = NF.filter(g => g.choiceAgg);
+  console.log(`\n## Choices made (CHOICE lines, one per bot choice; frozen games left out)`);
+  if (!CA.length) console.log('Not recorded in these games (tools/stall-find.js before M93).');
+  else if (!CA.some(g => g.choiceAgg.lines)) console.log(`None in ${CA.length} games: the game writes no CHOICE line yet (M90 writes the first).`);
+  else for (const size of sizes) { const A = choiceMerge(CA.filter(g => g.size === size).map(g => g.choiceAgg)); if (!A.games) continue; console.log(`\n### ${size}v${size}`); for (const l of choicePrint(A)) console.log(l); }
+  console.log(`\n## Fatigue at the shot (fatShots: the shooter's bar and maximum the step a shot or finish leaves the hand, free throws out; frozen games left out)`);
+  const FS = NF.filter(g => Array.isArray(g.fatShots) && g.fatShots.length);
+  if (!FS.length) console.log('Not recorded in these games (fatigue off, or games before M77).');
+  else for (const size of sizes) { const S = FS.filter(g => g.size === size).flatMap(g => g.fatShots); if (!S.length) continue;
+    const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)].toFixed(2) : '-'; }, kinds = {}; for (const q of S) kinds[q.kind] = (kinds[q.kind] || 0) + 1;
+    const low = S.filter(q => q.bar < 0.5).length;
+    console.log(`- ${size}v${size}: ${S.length} shots and finishes (${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + n).join(', ')}); bar at the release median ${med(S.map(q => q.bar))}, under half a bar ${(100 * low / S.length).toFixed(1)}% (${low}); maximum median ${med(S.map(q => q.max))}, lowest ${Math.min(...S.map(q => q.max)).toFixed(2)}`); }
+  console.log(`\n## Each seat's share of its team's attempts (field-goal attempts, the box; frozen games left out)`);
+  for (const size of sizes) { const U = NF.filter(g => g.size === size && g.audit && g.audit.usage).flatMap(g => g.audit.usage); if (!U.length) continue;
+    const seat = {}, team = {}; for (const u of U) { seat[u.id] = (seat[u.id] || 0) + u.fga; team[u.team] = (team[u.team] || 0) + u.fga; }
+    const tm = {}; for (const u of U) tm[u.id] = u.team;
+    console.log(`- ${size}v${size}: ` + Object.keys(seat).sort().map(id => `${id} ${team[tm[id]] ? (100 * seat[id] / team[tm[id]]).toFixed(0) : '-'}% (${seat[id]})`).join(', ')); }
+  console.log(`\n## Throw-ins after a make (M81's count: lost = intercepted, out or a violation before a touch inside, or caught then out or a violation within 1.5 s; frozen games left out)`);
+  const EL = NF.filter(g => g.endLineLost);
+  if (!EL.length) console.log('Not recorded in these games (tools/stall-find.js before M93).');
+  else for (const size of sizes) { const L = EL.filter(g => g.size === size).map(g => g.endLineLost); if (!L.length) continue; const t = k => L.reduce((a, x) => a + (x[k] || 0), 0);
+    console.log(`- ${size}v${size}: ${t('makes')} makes, lost ${t('lost')} (${t('makes') ? (100 * t('lost') / t('makes')).toFixed(1) : '-'}%): intercepted ${t('inter')}, out or a violation before a touch inside ${t('out')}, caught then out or a violation within 1.5 s ${t('caughtLost')}; kept after going out ${t('keptOut')}; reached a team-mate who kept it 1.5 s ${t('kept')}; not passed in (the game's end) ${t('notPassed')}; steals within 1.5 s of the catch ${t('steal15')} (not counted as lost)`); }
 }
 const S = G.flatMap(g => (g.stalls || []).map(s => ({ g, s })));
 console.log(`\n## Stalls: ${S.length} in ${new Set(S.map(x => x.g.size + '/' + x.g.seed)).size} games, ${S.reduce((a, x) => a + x.s.len, 0).toFixed(0)} s stalled`);

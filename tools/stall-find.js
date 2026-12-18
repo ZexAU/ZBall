@@ -21,9 +21,13 @@
 // p.body), every player on the floor, every step. Each is kept with seed, sim time, who (id, seat, role before and after), distance, from
 // and to, the game phase, whether the ball is free after a make, the last RULES line before it and the log lines around it. Watching costs
 // nothing in the game: the loop plays the same steps in the same order (12 at a time, the stall check after each 12).
+//
+// M93: each game also keeps choiceAgg (the CHOICE lines the game logs, one per bot choice, summed with the possession each falls in; printed by
+// tools/stall-hunt-sum.js) and endLineLost (every end-line throw-in after a make: lost, kept), and the run prints both per game size.
 'use strict';
 const fs = require('fs');
 const { createContext } = require('../sim/context');
+const SUM = require('./stall-hunt-sum');   // M93: choiceCollect, endLineLost (the summary's own readers, so a game and the morning table count alike)
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
@@ -222,7 +226,9 @@ const GAME = size => `(() => {
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, frozen, frozenAfter: FROZEN });
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, frozen, frozenAfter: FROZEN,
+    choiceLines: logs.filter(l => l.indexOf('CHOICE') >= 0), choicePoss: (STATS.poss || []).map(p => ({ t: p.t, team: p.team, home: p.home, away: p.away })), choiceEnd: { home: rules.box.home.pts, away: rules.box.away.pts },
+    elLines: rl.filter(l => /After the made|Throw-in|Ball to|Steal by|Final:/.test(l)) });   // M93: read below (choiceAgg, endLineLost), not kept
 })()`;
 
 (async () => {
@@ -233,6 +239,10 @@ const GAME = size => `(() => {
     try {
       const g = await createContext({ seed, logMax: 1e6, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: size > 1, defOn: true, rulesMode: 'full', gameMinutes: 10 } });
       r = JSON.parse(g.run(GAME(size)));
+      // M93: the choices table's sums for this game (tools/stall-hunt-sum.js choiceCollect: every CHOICE line with the possession it falls in) and the
+      // end-line throw-ins after a make (endLineLost: lost, kept); the raw lines are not kept in the file
+      r.choiceAgg = SUM.choiceCollect(r.choiceLines, r.choicePoss, r.choiceEnd); r.endLineLost = SUM.endLineLost(r.elLines);
+      delete r.choiceLines; delete r.choicePoss; delete r.choiceEnd; delete r.elLines;
       if (LOGF) { const txt = JSON.parse(g.run('JSON.stringify(window.__log.lines())')).join('\n') + '\n', base = LOGF + '-' + size + 'v' + size + '-' + seed;   // M64: the whole log; M82: gzipped when FILE ends in .gz
         if (/\.gz$/.test(LOGF)) fs.writeFileSync(LOGF.replace(/\.gz$/, '') + '-' + size + 'v' + size + '-' + seed + '.txt.gz', require('zlib').gzipSync(txt)); else fs.writeFileSync(base + '.txt', txt); }
       if (STATSF) { const rec = JSON.parse(g.run(`JSON.stringify(statsRecord({ source: 'hunt', seed: ${seed}, size: ${size} }))`));
@@ -258,5 +268,9 @@ const GAME = size => `(() => {
   for (const size of SIZES) { const G = out.games.filter(x => x.size === size && !x.error); pl.push('| ' + size + 'v' + size + ' | ' + G.filter(x => x.placeN).length + ' of ' + G.length + ' | ' + G.reduce((a, x) => a + (x.placeN || 0), 0) + ' | ' + G.reduce((a, x) => a + (x.placeInPlay || 0), 0) + ' | ' + G.reduce((a, x) => Math.max(a, x.placeMax || 0), 0).toFixed(2) + ' |'); }
   out.placeTable = pl.join('\n');
   console.log('\n' + out.placeTable);
+  // M93: throw-ins after a make lost (M81's count) and, once the game writes them, the CHOICE table, per game size
+  for (const size of SIZES) { const G = out.games.filter(x => x.size === size && !x.error && x.endLineLost), t = k => G.reduce((a, x) => a + (x.endLineLost[k] || 0), 0); if (!G.length) continue;
+    console.log(`\n${size}v${size} throw-ins after a make: ${t('makes')} makes, lost ${t('lost')} (${t('makes') ? (100 * t('lost') / t('makes')).toFixed(1) : '-'}%): intercepted ${t('inter')}, out or a violation before a touch inside ${t('out')}, caught then out or a violation within 1.5 s ${t('caughtLost')}; kept after going out ${t('keptOut')}; kept ${t('kept')}; not passed ${t('notPassed')}`);
+    const A = SUM.choiceMerge(G.map(x => x.choiceAgg)); console.log(A.lines ? SUM.choicePrint(A).join('\n') : `CHOICE lines: none in ${G.length} games`); }
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 })().catch(e => { console.error(e); process.exit(1); });
