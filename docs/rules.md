@@ -56,13 +56,13 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   0.35 m outside it, never directly behind the backboard (`data/reference/throw-in-rule.json`). A ball in a player's hands is put down there.
   The team's player nearest the spot goes to it at his own speed and takes it (nobody else may touch it), then has 5 s to pass it in with
   the game's pass (it can be intercepted; he cannot dribble); a bot looks 0.8 to 2 s, then passes to its teammate. The game and shot clocks
-  start when it is touched inside. A throw-in out untouched goes to the other team; holding it 5 s is a violation, a throw-in the other way.
+  start when it is touched inside. A throw-in out untouched goes to the other team (one that comes off a defender's body, also in the step it leaves the hand, stays the thrower's, M88); holding it 5 s is a violation, a throw-in the other way.
   1v1 has nobody to pass to: the ball is in play when the inbounder steps onto the court with it. Off: the pause and the placed inbound.
   **The thrower's limits (M80, same switch; FIBA 17.3.1, NBA Rule 8 III).** He takes the ball only from outside the line (his centre
   0.15 m past it; a bot heads for a point 0.6 m beyond the ball). Holding it he may move along the line no more than 1 m from the spot
   (`rulesThrowInLimit` stops the velocity along the line there; straight back is free), cannot dribble, shoot or start a finish
   (`rulesNoShot`), and stepping onto the court with the ball is a violation (ball to the other team, a throw-in from the same place).
-  The only way in is a pass touched by a player on the court. 1v1: the throw-in ends when he is on the court and has dribbled, so no
+  The only way in is a pass touched by a player on the court. 1v1: the throw-in ends when he is on the court and has dribbled (also if that dribble has ended, M88), so no
   shot before that. A bot walks round the basket support at its real size (base corner plus a body, 1.05 m).
   **After a made basket (M81, `liveAfterMake` with `liveRestarts`).** The ball is dead under the basket (and after a last made free throw).
   The team scored on's player nearest it (M51's choice) takes it where it lies (nobody else may touch it), walks out behind the end line

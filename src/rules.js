@@ -518,9 +518,10 @@ function stepRules(dt) {
       const p = playerBody.translation();
       if (ib.endLine && !ib.wasOut && holder === 'you' && Math.abs(p.x) > COURT_X + 0.15) { ib.wasOut = true; ib.outT = simTime; rulesSay(cap(whoName('you')) + ' is behind the end line with the ball, ' + (simTime - ib.holdT).toFixed(2) + ' s after taking it'); }   // M81
       if (P.liveRestarts > 0 && holder === 'you' && twoOn() && (!ib.endLine || ib.wasOut) && !rulesYouOut(0)) { rules.inbound = null; return rulesViolation('throw-in', 'stepped onto the court holding the throw-in at ' + p.x.toFixed(2) + ', ' + p.z.toFixed(2)); }   // M80: his centre over the line: the front foot is on the court
-      if (holder !== 'you') { ib.stage = 'pass'; ib.passT = simTime; rules.lastTouch = 'you';   // the thrower touched it last: a throw-in out untouched is the other team's ball
+      if (holder === 'you') { rules.lastTouch = 'you'; if (ctl.state === 'dribble') ib.dribbled = true; }   // M88: in his hands he is the last to touch it (a throw-in out untouched is the other team's ball); a body it hits as it leaves them is after him
+      if (holder !== 'you') { ib.stage = 'pass'; ib.passT = simTime;
         rulesSay('Throw-in pass, ' + (simTime - ib.t).toFixed(2) + ' s after the ball went dead (' + (simTime - ib.holdT).toFixed(2) + ' s held)'); }
-      else if (!twoOn() && !isOut(p.x, p.z, 0.12) && (!(P.liveRestarts > 0) || (ctl.state === 'dribble' && (!ib.endLine || ib.wasOut)))) { rules.inbound = null;   // M80: 1v1, in play once on the court and dribbling
+      else if (!twoOn() && !isOut(p.x, p.z, 0.12) && (!(P.liveRestarts > 0) || (ib.dribbled && (!ib.endLine || ib.wasOut)))) { rules.inbound = null;   // M80: 1v1, in play once on the court and he has dribbled (M88: also if that dribble has ended: he plays on as with any dead dribble)
         rules.shotRunning = true; rulesSay('Throw-in: ' + cap(whoName('you')) + ' stepped onto the court with it (1v1). Clocks start.'); }
       else if (simTime - ib.holdT >= 5) { rules.inbound = null; return rulesViolation('5 seconds (throw-in)', 'held the throw-in 5 s without passing it in'); }
     }
