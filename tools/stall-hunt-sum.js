@@ -122,12 +122,14 @@ function throwInRuns(lines) {
   }
   return out;
 }
-// M100: one row an action, the normal games beside the trying ones. (A top line is also written when what is on offer changes, so drawn / top is not the share of decisions: that is counted by the game, EXPLORED.)
-function choiceHalves(a, b) {
-  const L = ['| Choice | Normal: times a game | pts/poss (poss) | Trying: times a game | Trying: as the favourite / drawn | pts/poss as the favourite | pts/poss drawn | pts/poss on offer, not chosen |', '|---|---|---|---|---|---|---|---|'], z = chAct(), pp = o => o.n ? (o.pts / o.n).toFixed(2) + ' (' + o.n + ')' : '- (0)', per = (n, g) => g ? (n / g).toFixed(1) : '-';
-  for (const k of [...new Set([...Object.keys(a.acts), ...Object.keys(b.acts)])].sort((x, y) => (b.acts[y] || z).n - (b.acts[x] || z).n || (x < y ? -1 : 1))) {
-    const A = a.acts[k] || z, B = b.acts[k] || z;
-    L.push(`| ${k} | ${per(A.n, a.games)} | ${pp(A.chosen)} | ${per(B.n, b.games)} | ${B.top} / ${B.drawn} | ${pp(B.chosenTop)} | ${pp(B.chosenDrawn)} | ${pp(B.open)} |`); }
+// M106: one row an action, a group of columns an explore level: times a game and points a possession when chosen; at a level above 0 also as the favourite / drawn and
+// points a possession when drawn. (A top line is also written when what is on offer changes, so drawn / top is not the share of decisions: that is counted by the game, EXPLORED.)
+function choiceLevels(C) {
+  const z = chAct(), pp = o => o.n ? (o.pts / o.n).toFixed(2) + ' (' + o.n + ')' : '- (0)', per = (n, g) => g ? (n / g).toFixed(1) : '-';
+  const head = C.flatMap(c => c.x > 0 ? [`${c.x}: times a game`, `${c.x}: pts/poss (poss)`, `${c.x}: favourite / drawn`, `${c.x}: pts/poss drawn`] : [`${c.x}: times a game`, `${c.x}: pts/poss (poss)`]);
+  const L = ['| Choice | ' + head.join(' | ') + ' |', '|---|' + head.map(() => '---|').join('')], last = C[C.length - 1].m;
+  for (const k of [...new Set(C.flatMap(c => Object.keys(c.m.acts)))].sort((x, y) => (last.acts[y] || z).n - (last.acts[x] || z).n || (x < y ? -1 : 1)))
+    L.push('| ' + k + ' | ' + C.flatMap(c => { const A = c.m.acts[k] || z; return c.x > 0 ? [per(A.n, c.m.games), pp(A.chosen), A.top + ' / ' + A.drawn, pp(A.chosenDrawn)] : [per(A.n, c.m.games), pp(A.chosen)]; }).join(' | ') + ' |');
   L.push('A def choice: points scored AGAINST the side that chose it (lower is better for it). "Drawn" = tried in place of the favourite. One possession holds many choices, so its points count for each of them.');
   return L;
 }
@@ -267,16 +269,16 @@ if (CG.length) {
   if (!CA.length) console.log('Not recorded in these games (tools/stall-find.js before M93).');
   else if (!CA.some(g => g.choiceAgg.lines)) console.log(`None in ${CA.length} games: the game writes no CHOICE line yet (M90 writes the first).`);
   else for (const size of sizes) { const A = choiceMerge(CA.filter(g => g.size === size).map(g => g.choiceAgg)); if (!A.games) continue; console.log(`\n### ${size}v${size}`); for (const l of choicePrint(A)) console.log(l); }
-  // M100: THE TWO HALVES SIDE BY SIDE: games where the bots sometimes tried another choice (--explore, the game's record keeps the value) against games at 0
+  // M100, M106: A COLUMN A LEVEL: the games at each explore level (--explore, the game's record keeps the value), side by side, the normal games (0) first
   for (const size of sizes) {
-    const ALL = G.filter(g => g.size === size), A0 = ALL.filter(g => !(g.explore > 0) && !g.error), AX = ALL.filter(g => g.explore > 0); if (size !== 5 || !AX.length) continue;
-    const ok = L => L.filter(g => g.frozen == null && !g.error), sum = (L, f) => L.reduce((a, g) => a + (f(g) || 0), 0), q = L => { const O = ok(L), n = sum(O, g => g.possN); return [`${O.length}`, `${L.filter(g => g.frozen != null).length}`, n ? (sum(O, g => g.pts) / n).toFixed(3) + ` (${n})` : '-', O.length ? (sum(O, g => (g.lowShots || []).length) / O.length).toFixed(1) : '-']; };
-    const a = q(A0), b = q(AX), m0 = choiceMerge(ok(A0).map(g => g.choiceAgg)), mx = choiceMerge(ok(AX).map(g => g.choiceAgg)), xs = [...new Set(AX.map(g => g.explore))].join(', ');
-    console.log(`\n## Trying other choices, ${size}v${size}: the normal games against the games that try another choice (explore ${xs})\n| | Normal (explore 0) | Trying (explore ${xs}) |\n|---|---|---|`);
-    ['Games finished', 'Frozen games', 'Points a possession (possessions)', 'Shots at 5% or less a game'].forEach((n, i) => console.log(`| ${n} | ${a[i]} | ${b[i]} |`));
-    for (const l of choiceHalves(m0, mx)) console.log(l);
-    const T = {}; for (const g of ok(AX)) for (const [k, v] of Object.entries(g.explored || {})) { const t = T[k] = T[k] || { n: 0, d: 0 }; t.n += v.n; t.d += v.d; }
-    console.log('New decisions with more than one option, and how many took another than the favourite: ' + Object.entries(T).map(([k, t]) => `${k} ${t.d} of ${t.n} (${(100 * t.d / t.n).toFixed(1)}%)`).join(', '));
+    const ALL = G.filter(g => g.size === size), xs = [...new Set(ALL.filter(g => !g.error).map(g => +(g.explore || 0)))].sort((a, b) => a - b); if (size !== 5 || !xs.some(x => x > 0)) continue;
+    const ok = L => L.filter(g => g.frozen == null && !g.error), sum = (L, f) => L.reduce((a, g) => a + (f(g) || 0), 0), q = L => { const O = ok(L), n = sum(O, g => g.possN); return [`${O.length}`, `${L.filter(g => g.frozen != null).length}`, `${L.filter(g => g.error).length}`, n ? (sum(O, g => g.pts) / n).toFixed(3) + ` (${n})` : '-', O.length ? (sum(O, g => (g.lowShots || []).length) / O.length).toFixed(1) : '-']; };
+    const at = x => ALL.filter(g => +(g.explore || 0) === x), cols = xs.map(x => ({ x, L: at(x), q: q(at(x)), m: choiceMerge(ok(at(x)).map(g => g.choiceAgg)) })), name = x => x > 0 ? `Trying ${x}` : 'Normal (0)';
+    console.log(`\n## Trying other choices, ${size}v${size}: a column an explore level (${xs.join(', ')})\n| | ${cols.map(c => name(c.x)).join(' | ')} |\n|---|${cols.map(() => '---|').join('')}`);
+    ['Games finished', 'Frozen games', 'Games with an error', 'Points a possession (possessions)', 'Shots at 5% or less a game'].forEach((n, i) => console.log(`| ${n} | ${cols.map(c => c.q[i]).join(' | ')} |`));
+    for (const l of choiceLevels(cols.map(c => ({ x: c.x, m: c.m })))) console.log(l);
+    for (const c of cols.filter(c => c.x > 0)) { const T = {}; for (const g of ok(c.L)) for (const [k, v] of Object.entries(g.explored || {})) { const t = T[k] = T[k] || { n: 0, d: 0 }; t.n += v.n; t.d += v.d; }
+      console.log(`At ${c.x}: new decisions with more than one option, and how many took another than the favourite: ` + Object.entries(T).map(([k, t]) => `${k} ${t.d} of ${t.n} (${(100 * t.d / t.n).toFixed(1)}%)`).join(', ')); }
   }
   console.log(`\n## Fatigue at the shot (fatShots: the shooter's bar and maximum the step a shot or finish leaves the hand, free throws out; frozen games left out)`);
   const FS = NF.filter(g => Array.isArray(g.fatShots) && g.fatShots.length);

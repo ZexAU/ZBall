@@ -24,6 +24,15 @@
 //
 // M93: each game also keeps choiceAgg (the CHOICE lines the game logs, one per bot choice, summed with the possession each falls in; printed by
 // tools/stall-hunt-sum.js) and endLineLost (every end-line throw-in after a make: lost, kept), and the run prints both per game size.
+//
+// M106: --track FILE keeps where everyone was and what came of it, so a night's games can be learned from with no game code and no re-run.
+// One tab-separated file a game (FILE-<size>v<size>-<seed>.tsv, gzipped when FILE ends in .gz), three kinds of line, each kind named by a header
+// line (H) before it: G, the game (seed, explore level, builds, commit, score, frozen or not); P, one line a possession (team, how it started, how
+// it ended, its points and the other side's, the points of the next possession, start and end t); R, --track-rate rows a second of sim time
+// (default 5): seed, possession number, physics step, t, game clock, shot clock, team on the ball, phase, ball x y z, its state, the throw-in
+// stage, who has it, and for each seat x, z, vx, vz, feet above the floor, facing, his bar, his last CHOICE action and whether it was drawn.
+// A README.md beside the files gives the units, the court and the sides. It only reads the game: the same seed plays the same steps and writes
+// the same log with --track on or off. --probe FILE --probe-steps a,b,c (used by tools/track-check.js): the raw positions at those steps.
 'use strict';
 const fs = require('fs');
 const { createContext } = require('../sim/context');
@@ -33,6 +42,8 @@ const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k);
 const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
 const [S0, S1] = arg('--seeds', '1-20').split('-').map(Number);
 const OUT = arg('--out', null), JSONL = arg('--jsonl', null);
+const TRACK = arg('--track', null), TRACK_RATE = +arg('--track-rate', 5);   // M106: positions and outcomes, TRACK_RATE rows a second of sim time
+const PROBE = arg('--probe', null), PROBE_STEPS = (arg('--probe-steps', '') || '').split(',').filter(Boolean).map(Number);   // M106: tools/track-check.js
 const LOGF = arg('--log', null);
 const STATSF = arg('--stats', null);   // M82: --stats FILE appends each game's stats record (src/stats.js statsRecord) as a { type: 'game' } line, the format tools/stats/store.js reads
 const FROZEN_S = +arg('--frozen', 120);   // M78: sim seconds in one stall before a game is called frozen and ended (tests can lower it)
@@ -70,7 +81,7 @@ const AVG_AFTER_JS = `
 // --set key=value,key=value: tuning values for every game (e.g. keepAfterMake=1,holdCount=held)
 const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
 
-const GAME = size => `(() => {
+const GAME = (size, SEED = 0) => `(() => {
   ${TS.applyJs(SET)}
   ${BUILDS === 'average' ? AVG_JS : ''}
   ${size === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
@@ -207,10 +218,28 @@ const GAME = size => `(() => {
     if (ep && ep.me !== me) end();
     if (!ep) { const g = posOf(CTX.dfn); if (ar < 6 && Math.hypot(g.x - H.x, g.z - H.z) > ar + 0.3) { ep = { me, left: new Set(), mates: Ds.filter(o => o.q !== CTX.dfn).map(o => { const man = guardOf(o.q), m = posOf(man); return { q: o.q, man, m0: Math.hypot(o.t.x - m.x, o.t.z - m.z), h0: Math.hypot(o.t.x - a.x, o.t.z - a.z) }; }) }; } }
     if (ep) { for (const e of ep.mates) { const t = posOf(e.q), m = posOf(e.man), dm = Math.hypot(t.x - m.x, t.z - m.z), dh = Math.hypot(t.x - a.x, t.z - a.z); if (dm > e.m0 + 0.8 && dh < e.h0 - 0.5 && dh < dm) ep.left.add(e.q.id); } if (ar > 7) end(); } };
+  // M106: THE TRACK (only reads the game): every TRACK_RATE-th of a second of sim time a row of the ball and all ten men; each seat's last CHOICE line
+  // is read off the session log as it is written (its lines are only read), so a row carries the action he was on at that step
+  const TRK = ${TRACK || PROBE ? 'true' : 'false'}, TRK_EVERY = Math.max(1, Math.round(P.hz / ${TRACK_RATE})), PROBE_AT = new Set(${JSON.stringify(PROBE_STEPS)});
+  const trk = { step: 0, li: 0, ch: {}, rows: [], probe: [], seats: players.filter(playerOn).map(p => p.id).sort() };
+  const f2 = v => (v == null || !isFinite(v)) ? '' : (Math.round(v * 100) / 100).toFixed(2), trkP = Object.fromEntries(players.map(p => [p.id, p]));
+  const trackStep = () => {
+    trk.step++;
+    const L = window.__log.lines(); if (L.length < trk.li) trk.li = 0;
+    for (; trk.li < L.length; trk.li++) { const l = L[trk.li], i = l.indexOf(' CHOICE '); if (i < 0 || i > 12) continue; const w = l.slice(i + 8).trim().split(' '); trk.ch[w[0]] = [w[1] + ':' + w[2], w[5] === 'drawn' ? 1 : 0]; }
+    if (PROBE_AT.has(trk.step)) trk.probe.push({ step: trk.step, t: simTime, pos: Object.fromEntries(trk.seats.map(id => { const q = posOf(trkP[id]); return [id, [q.x, q.z]]; })) });
+    if (trk.step % TRK_EVERY) return;
+    const b = ballBody.translation(), st = ctl.state, ib = rules.inbound, has = st === 'held' || st === 'dribble' ? CTX.att : st === 'mate' ? CTX.off : null;
+    const row = [${SEED}, (STATS.poss || []).length, trk.step, f2(simTime), f2(rules.game), f2(rules.shot), roles.pl, rules.phase, f2(b.x), f2(b.y), f2(b.z), st, ib ? ib.stage : '-', has ? has.id : '-'];
+    for (const id of trk.seats) { const p = trkP[id]; if (!p || !playerOn(p)) { row.push('', '', '', '', '', '', '', '', ''); continue; }
+      const q = posOf(p), v = roleMotion(p), c = trk.ch[id] || ['-', 0];
+      row.push(f2(q.x), f2(q.z), f2(v.vx), f2(v.vz), f2(feetOf(p)), f2(v.yaw), f2(p.fat ? p.fat.s : null), c[0], c[1]); }
+    trk.rows.push(row.join('\\t'));
+  };
   const THAW = ${JSON.stringify(THAW)}; let thaw = null;
   const FROZEN = ${FROZEN_S}; let frozen = null;   // M78: sim seconds in one stall before the game is called frozen
   while (rules.phase !== 'over' && simTime < CAP) {
-    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); ballStep(); offStep(); thrStep(); tiStep(); crowdStep(); defStep97(); }
+    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); ballStep(); offStep(); thrStep(); tiStep(); crowdStep(); defStep97(); if (TRK) trackStep(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
     if (!stuck || e !== lastEv) {
       if (thaw && thaw.freed === null) thaw.freed = +(simTime - thaw.at).toFixed(2);
@@ -336,12 +365,73 @@ const GAME = size => `(() => {
     audit.possLen = { n: L.length, median: L.length ? +L[Math.floor(L.length / 2)].toFixed(2) : null, under5: L.filter(x => x < 5).length }; }
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
-  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, crowd, d97: D97, pts: rules.box.home.pts + rules.box.away.pts, explore: P.explore, explored: typeof EXPLORED !== 'undefined' ? EXPLORED : null, possN: (STATS.poss || []).length, walkAt: rl.filter(l => /throw-in violation \\(stepped onto the court/.test(txt(l))).map(l => at(l)), thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
+  // M106: one line a possession: how it started (STATS.poss how), how it ended (how the next one started; the last: the final horn, frozen or cut off),
+  // its points and the other side's while it lasted (from the score at its start to the score at the next one's start), the next possession's points
+  let trkOut = null;
+  if (TRK) { const PS = STATS.poss || [], fin = { home: rules.box.home.pts, away: rules.box.away.pts }, P2 = [];
+    for (let i = 0; i < PS.length; i++) { const a = PS[i], n = PS[i + 1], e = n || fin, o = a.team === 'home' ? 'away' : 'home';
+      P2.push({ n: i + 1, team: a.team, start: a.how || '-', end: n ? n.how || '-' : frozen != null ? 'frozen' : rules.phase === 'over' ? 'the final horn' : 'cut off at ' + CAP + ' s', pts: e[a.team] - a[a.team], ptsOther: e[o] - a[o], skipped: a.skipped ? 1 : 0, t0: a.t, t1: n ? n.t : +simTime.toFixed(2) }); }
+    for (let i = 0; i < P2.length; i++) P2[i].nextPts = P2[i + 1] ? P2[i + 1].pts : '';
+    trkOut = { seats: trk.seats, rows: trk.rows.join('\\n'), poss: P2, steps: trk.step, hz: P.hz, every: TRK_EVERY, probe: trk.probe,
+      kits: players.filter(playerOn).map(p => ({ id: p.id, team: p.team, h: +bodySize(p).h.toFixed(2), kit: p.kit || null })) }; }
+  return JSON.stringify({ track: trkOut, over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, crowd, d97: D97, pts: rules.box.home.pts + rules.box.away.pts, explore: P.explore, explored: typeof EXPLORED !== 'undefined' ? EXPLORED : null, possN: (STATS.poss || []).length, walkAt: rl.filter(l => /throw-in violation \\(stepped onto the court/.test(txt(l))).map(l => at(l)), thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
     placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, passes, lowShots, passRead: typeof FIVE !== 'undefined' && FIVE.read || null, frozen, frozenAfter: FROZEN, won, inside, two, offb, thr,
     far: STATS.shots.filter(r => !r.ft && r.chance != null && r.chance <= 0.05).map(r => ({ t: +(+r.t).toFixed(2), id: r.player, kind: r.kind, d: +(+r.d).toFixed(1), p: +r.chance.toFixed(3) })),
     choiceLines: logs.filter(l => l.indexOf('CHOICE') >= 0), choicePoss: (STATS.poss || []).map(p => ({ t: p.t, team: p.team, home: p.home, away: p.away })), choiceEnd: { home: rules.box.home.pts, away: rules.box.away.pts },
     elLines: rl.filter(l => /After the made|Throw-in|Ball to|Steal by|Final:/.test(l)) });   // M93: read below (choiceAgg, endLineLost), not kept
 })()`;
+
+// M106: the track file of one game (see the top), and the README beside it
+const COMMIT = (() => { try { return require('child_process').execFileSync('git', ['log', '-1', '--format=%h %ci'], { cwd: require('path').join(__dirname, '..'), encoding: 'utf8' }).trim(); } catch (_) { return '?'; } })();
+const SEAT_COLS = ['x', 'z', 'vx', 'vz', 'feet', 'facing', 'bar', 'act', 'drawn'];
+function writeTrack(size, seed, r) {
+  const T = r.track, path = require('path');
+  if (PROBE) fs.writeFileSync(PROBE, JSON.stringify({ size, seed, probe: T.probe }) + '\n');
+  if (!TRACK) return;
+  const head = ['seed', 'poss', 'step', 't', 'game', 'shot', 'team', 'phase', 'bx', 'by', 'bz', 'bstate', 'inbound', 'has', ...T.seats.flatMap(id => SEAT_COLS.map(c => id + '_' + c))];
+  const PC = ['poss', 'team', 'start', 'end', 'pts', 'ptsOther', 'nextPts', 'skipped', 't0', 't1'], clean = v => String(v).replace(/[\t\n]/g, ' ');
+  const G = { seed, size, explore: r.explore || 0, builds: BUILDS, commit: COMMIT, home: r.score[0], away: r.score[1], frozen: r.frozen != null ? 1 : 0, over: r.over ? 1 : 0, sim: r.sim,
+    rate: TRACK_RATE, hz: T.hz, rows: T.rows ? T.rows.split('\n').length : 0, poss: T.poss.length, seats: T.seats.join(','), set: JSON.stringify(SET || {}), kits: JSON.stringify(T.kits) };
+  const txt = ['H\tG\t' + Object.keys(G).join('\t'), 'G\t' + Object.values(G).map(clean).join('\t'),
+    'H\tP\t' + PC.join('\t'), ...T.poss.map(q => 'P\t' + [q.n, q.team, q.start, q.end, q.pts, q.ptsOther, q.nextPts, q.skipped, q.t0, q.t1].map(clean).join('\t')),
+    'H\tR\t' + head.join('\t'), ...(T.rows ? T.rows.split('\n').map(l => 'R\t' + l) : [])].join('\n') + '\n';
+  const gz = /\.gz$/.test(TRACK), base = TRACK.replace(/\.gz$/, '').replace(/\.tsv$/, '') + '-' + size + 'v' + size + '-' + seed + '.tsv', dir = path.dirname(path.resolve(base));
+  fs.mkdirSync(dir, { recursive: true });
+  if (gz) fs.writeFileSync(base + '.gz', require('zlib').gzipSync(txt)); else fs.writeFileSync(base, txt);
+  const rd = path.join(dir, 'README.md'); if (!fs.existsSync(rd)) fs.writeFileSync(rd, TRACK_README);
+}
+const TRACK_README = `# Track files (M106, tools/stall-find.js --track)
+
+One file a game: game-<size>v<size>-<seed>.tsv(.gz). Tab-separated. The first column says what a line is; an H line names the columns of the lines of its kind below it.
+Check a folder with: node tools/track-check.js <folder or file>.
+
+## G: the game (one line)
+seed, size (men a side), explore (the share of new 5v5 decisions that try another choice than the favourite, P.explore), builds (tools/stall-find.js --builds),
+commit (the code that played it: short hash and date), home and away (final score), frozen (1: ended by tools/stall-find.js because one stall passed --frozen s),
+over (1: the final horn), sim (sim seconds played), rate (rows a second of sim time), hz (physics steps a second), rows, poss, seats (the seat order of the R columns),
+set (tuning values set for the run), kits (each seat: team, height in m, ratings kit).
+
+## P: one line a possession (STATS.poss, src/stats.js)
+poss (1, 2, ... in order), team (home or away: the team with the ball), start (how it started, the game's own words), end (how it ended: how the next one started;
+the last one: the final horn, frozen or cut off), pts (points the team with the ball scored from its start to the next possession's start), ptsOther (points the
+other side scored in that time, e.g. after a foul), nextPts (pts of the next possession, which belongs to the other team unless the possession was kept), skipped
+(1: a possession the rules gave without play, e.g. a held ball), t0 and t1 (sim seconds at its start and at the next one's start).
+The pts and ptsOther of all possessions add up to the final score.
+
+## R: one row every 1/rate s of sim time (the clock runs on through dead balls)
+seed; poss (the possession it falls in, as in the P lines; 0 before the first); step (physics steps since the start, 1/hz s each); t (sim seconds); game (game clock
+left, s); shot (shot clock left, s); team (home or away: the side the game calls on the ball); phase (live, dead, over, ...); bx by bz (the ball's centre, m); bstate
+(held, dribble, free (loose or in flight), mate (held by the off-ball team-mate)); inbound (a throw-in's stage: fetch, hold, pass; - when none); has (the seat holding or
+dribbling it; - when nobody). Then for each seat in the seats order, columns <seat>_x, _z (the body's position on the floor, m, the point the game draws him at),
+_vx, _vz (his speed, m/s), _feet (his feet above the floor, m; 0 on the floor), _facing (the way he faces, radians: atan2 of x over z, 0 toward +z),
+_bar (his fatigue bar, 1 full; empty with fatigue off), _act (his last CHOICE line: side:action, side off (attacking without the ball), def (defending off the ball) or
+ball (the handler's or thrower's choice); - before his first), _drawn (1 if that choice was drawn by explore in place of his favourite).
+
+## Units, the court and the sides
+Metres, seconds, m/s, radians; 2 decimals. The floor is y = 0; the court is 28 x 15 m, centre at 0,0: x from -14 to 14 along its length, z from -7.5 to 7.5 across.
+The baskets are at x = +12.42 and x = -12.42 (y 3.05 m, z 0). In full-court games home (blue) attacks the basket at +x and away (red) the one at -x, all game
+(src/rules.js attacks); half-court games use the +x basket for both.
+`;
 
 (async () => {
   TS.print(RUN);
@@ -350,13 +440,14 @@ const GAME = size => `(() => {
     let r;
     try {
       const g = await createContext({ seed, logMax: 1e6, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: size > 1, defOn: true, rulesMode: 'full', gameMinutes: 10 } });
-      r = JSON.parse(g.run(GAME(size)));
+      r = JSON.parse(g.run(GAME(size, seed)));
       // M93: the choices table's sums for this game (tools/stall-hunt-sum.js choiceCollect: every CHOICE line with the possession it falls in) and the
       // end-line throw-ins after a make (endLineLost: lost, kept); the raw lines are not kept in the file
       r.choiceAgg = SUM.choiceCollect(r.choiceLines, r.choicePoss, r.choiceEnd); r.endLineLost = SUM.endLineLost(r.elLines); r.tiRuns = SUM.throwInRuns(r.elLines);
       delete r.choiceLines; delete r.choicePoss; delete r.choiceEnd; delete r.elLines;
       if (LOGF) { const txt = JSON.parse(g.run('JSON.stringify(window.__log.lines())')).join('\n') + '\n', base = LOGF + '-' + size + 'v' + size + '-' + seed;   // M64: the whole log; M82: gzipped when FILE ends in .gz
         if (/\.gz$/.test(LOGF)) fs.writeFileSync(LOGF.replace(/\.gz$/, '') + '-' + size + 'v' + size + '-' + seed + '.txt.gz', require('zlib').gzipSync(txt)); else fs.writeFileSync(base + '.txt', txt); }
+      if (r.track) writeTrack(size, seed, r); delete r.track;   // M106: the record is the same with --track on or off
       if (STATSF) { const rec = JSON.parse(g.run(`JSON.stringify(statsRecord({ source: 'hunt', seed: ${seed}, size: ${size} }))`));
         fs.appendFileSync(STATSF, JSON.stringify({ type: 'game', ...rec, id: 'hunt-' + size + 'v' + size + '-' + seed + '-' + Date.now().toString(36), source: 'hunt', tags: { size, seed, builds: BUILDS } }) + '\n'); }
     } catch (e) { r = { over: false, sim: null, score: [0, 0], stalls: [], warns: {}, error: String(e && e.message || e).split('\n')[0], stack: String(e && e.stack || '').split('\n').slice(0, 6).join('\n') }; }
