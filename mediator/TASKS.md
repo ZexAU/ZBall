@@ -301,8 +301,8 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (CJ, 18 Dec 12:24: "split the work between the main and second agent. Duet can have M85"), each in this order:**
-- **Main chat** (throw-ins and bot choices: src/rules.js, src/bot.js, src/teammate.js, src/five.js): M83 step (a), then M83's build once the Mediator has written it. **M83 is the priority: tonight's
-  overnight run depends on it (CJ, 18 Dec 12:28).** The chats stop after each task for the Mediator's review (CJ, 12:33). Step (a) in 30 minutes: the table, the choice design, the work counted; set Ready for review at once.
+- **Main chat** (throw-ins and bot choices: src/rules.js, src/bot.js, src/teammate.js, src/five.js): M83 (sizing, 20 minutes), then its build steps, part A first, as the Mediator writes them. **M83 is the priority: tonight's
+  overnight run depends on it (CJ, 18 Dec 12:28).** The chats stop after each task for the Mediator's review (CJ, 12:33).
 - **Second chat** (shooting, finishing, sound, the replay tool, the throw-in pass): M87, M89, M76, M69, M68, M66.
 - **Duet:** M85 (measure only).
 M83's build, M89 and M87 before tonight's overnight run (M85 if it is ready; the hunt skips frozen games). Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
@@ -401,18 +401,27 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M83: 5v5's six extra players choose for themselves: the open off-ball action set (design and first build)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: to be set by the Mediator after step (a) (a count of the work first)        For: the main chat, 2nd, right after M88: step (a) now; the build follows today (CJ, 18 Dec 12:28: "M83 is a priority to do next because tonights actual work depends on it")
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 20 minutes (read the code, count, propose the build steps; no build)        For: the main chat, now (discussed with CJ 18 Dec 12:40)
 Why: CJ, 17 Dec 11:52 (docs/DECISIONS.md Part B; docs/headless-sim.md "5v5"): "open up the rules to allow them to do anything rather than
 coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the outcomes." 18 Dec 02:32: the
 overnight run "should look for bugs, but primarily be about exploring AI choices and the freedom side of it." 04:17: "im pretty sure i requested
 5v5 players to act tonight". The Mediator never wrote this as a task (docs/headless-sim.md's 5v5 build order, tasks 2 and 3); lesson recorded.
-Spec, step (a) first (measure and propose, no build): the off-ball actions a player has (move to any spot, call for the ball, screen, cut,
-box out, help, guard a man, switch, run back, rest), which exist in the 2v2 bots already (src/teammate.js, src/help.js, src/bot.js) and
-which do not; how six more seats would choose among them with the same weighted, IQ-read decisions as the four bots (no scripted spots); the
-work per action, counted. Step (b), written by the Mediator from (a): the build, behind its switch, so the 5v5 stand-ins (`fivePlaceholderStep`)
-become bots that choose, logged so the hunt's Choices (M64) counts them.
-Pass lines (a): the table of actions (exists or not, file and line), the choice design, the work counted per action.
-Expected in CJ's game: nothing from (a); after (b), in Watch 5v5 all ten players make their own choices, and the overnight hunt records them.
+CJ, 18 Dec 12:40 (docs/DECISIONS.md, 5v5 order): the ball first, then free movement; all of it today. The Agent's draft below is accepted as the
+direction (its points 1 to 5 checked by the Mediator: seats 3 to 5 took 0 shots in every 5v5 game of two runs, 8 games).
+Spec (this rewrites step (a); measure and propose, no build). Parts: **A** all ten can play the ball; **B** free choice, on and off the ball, no set
+spots; **C** the exploring slider (0 by default; seeded); **D** the record of each choice and what came of it. Answer:
+1. Part A, sized: what stops seats 3 to 5 from being passed to, catching, rebounding, taking a loose ball, dribbling, shooting and guarding the ball, each with
+   file and line. Two routes compared by lines touched and risk: (i) keep today's four live roles (att, off, dfn, help) and re-bind which seat fills
+   `off` and `help` as play moves (as `bindFor` / `rolesSwap` do already), the pass option first choosing among all four team-mates; (ii) every seat gets its
+   own off-ball state instead of the one `mate`. Recommend one. Say what route (i) cannot do (two team-mates calling, catching or crashing at once).
+2. Part B's action table: each action (move to any floor point, call for it, screen, cut, box out, crash, run back, rest; guard, help, switch, protect the rim), whether
+   it exists (file and line), whether the physics supports it, and the facts its score would read. Not supported: listed, not faked.
+3. The build as steps of at most 45 minutes, each ending in something CJ can watch in Watch 5v5, with its files, so the second chat can take a step that does
+   not collide. Expected cost in games an hour.
+Must not change: anything in `src/`; 1v1 and 2v2 stay as they are in every later step.
+Pass lines: 1. Part A's blockers, each with file and line, and the two routes compared with a recommendation. 2. Part B's table. 3. The steps, sized, with files.
+Reading rule: the Mediator checks five of the file-and-line claims at random. Stop condition: 30 minutes; report what is known.
+Expected in CJ's game: nothing from this; the build tasks follow at once, part A first.
 Results (Agent): **Not started: CJ will discuss this with the Mediator first** (CJ, 18 Dec 12:36: "sure, but write it up as a task for the mediator
 and i'll discuss there before you begin 83").
 
