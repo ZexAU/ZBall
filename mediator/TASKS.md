@@ -441,7 +441,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M89: The bots get the ball in after a basket: the inbounder throws only a pass that is open
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, after M92 and once M90 is in (count 5v5 again from the main of that moment: the receiver can then be any of four)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, after M92 and once M90 is in (count 5v5 again from the main of that moment: the receiver can then be any of four)
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
 Not done): the bots lose 42% (2v2) and 48% (5v5) of their throw-ins after a make. The bot waits 0.8 to 2 s, then passes to its one team-mate with no look
 at the defence (src/bot.js `throwIn()`), mostly into a defender standing in front of him; the team-mate often stands still.
@@ -472,7 +472,39 @@ Reading rule: the spread is line 2's lost share in seeds 1-5 against 6-10, switc
 causes left, counted; no second build in this task.
 Expected in CJ's game: after a basket the bots usually get the ball in and play goes on; the inbounder slides along the line and waits for his man to come
 open; if you stand in front of him and read the pass you can still steal it.
-Results (Agent): -
+Results (Agent, 18 Dec, second chat): **the bots now keep most throw-ins after a make: lost 12.7% in 2v2 (29.8% with the switch off) and 10.8% in 5v5 (19.6%). One part of line 3 is NOT met: walk-ons are 16 in 1,470
+throw-ins, not 0.**
+- Commit 421f88d: src/bot.js (`throwInRead`, the 2v2 pass option, the fetch), intercept.js (`icPassSafety`, `icFoes`), teammate.js (`offBotPickInbound`), tuning.js, panel.js, bugroots.js, tools/stall-find.js (seconds in a throw-in by stage),
+  tools/baseline.txt, data/reference/sources.json, docs rules.md and STATE.md.
+- What was wrong: (1) he passed without looking; (2) his team-mate only weighed spots round the basket he attacks, 25 m from a throw-in after a make and out of a pass's reach, so he stood still; (3) in 2v2 the catcher
+  often passed straight back to the thrower, still out of bounds (found after the first build: in seeds 1 and 2, 37 of 45 lost throw-ins were caught first; 5v5 already refuses that pass since M90).
+- The read uses the look-ahead's own arrival time for every opponent (`icArrive`), not `icIntercept` itself: that gives yes or no, and the slider needs how clearly he misses it. IQ: poor vision overrates a pass by up to 0.3 s.
+- Line 1: `node tools/regression.js --node --set inboundRead=0` "same as baseline" on the final code, headless (`--set` does not reach the browser run); re-recorded; `npm run check` exit 0. `npm run sim:test`: the same 3 FAIL lines as before M87, nothing new.
+- Lines 2 and 3: `node tools/stall-find.js --sizes 2,5 --seeds 1-10`, run one game a process, default builds:
+
+  | | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
+  |---|---|---|---|---|
+  | Makes | 523 | 448 | 494 | 501 |
+  | Lost | 156 (29.8%) | 57 (12.7%) | 97 (19.6%) | 54 (10.8%) |
+  | intercepted / out / caught then lost | 75 / 34 / 47 | 15 / 7 / 35 | 61 / 30 / 6 | 11 / 10 / 33 |
+  | Kept after going out / kept | 154 / 212 | 15 / 376 | 141 / 256 | 15 / 431 |
+  | Lost, seeds 1-5 / 6-10 | 29.8 / 29.8% | 14.6 / 10.8% | 19.0 / 20.3% | 12.0 / 9.6% |
+  | 5 s violations | 2 | 0 | 1 | 0 |
+  | Walk-ons, sideline / after a make | 12 / 1 | 8 / 0 | 9 / 1 | 6 / 2 |
+  | Other throw-ins a game | 52 | 26 | 42 | 26 |
+  | Make to pass, s: median / max | 2.98 / 6.45 | 2.46 / 16.55 | 2.98 / 6.71 | 2.27 / 6.78 |
+  | Game time in a throw-in | 44.5% | 33.6% | 41.1% | 31.9% |
+  | fetching / holding / pass in the air | 11.7 / 25.1 / 7.7 | 9.1 / 20.9 / 3.6 | 9.6 / 23.6 / 7.9 | 7.9 / 20.5 / 3.5 |
+
+  Frozen games 0 in all 40; placements over 0.5 m 0; the fail-safe fired 1 and 4 times (off, on). The count itself is M93's, which gave the Mediator's 90e62e2 figures exactly; I did not repeat that.
+- What is left of the lost ones: 67 of 111 are the catcher running out of bounds with it himself; 26 are intercepted.
+- The time share fell by about a quarter but a third of play is still a throw-in, mostly the thrower holding it (about 21%).
+- Walk-ons: the share did not fall (off 23 of 1,949, 1.2%; on 16 of 1,470, 1.1%). From the logs: 9 are within 1 s of picking the ball up at a run, 3 have body contact, 4 neither. Two attempts did not get them
+  to 0: coming to the ball slower, and a light stick while he is on the pivot foot. I had put it down to his body swinging round that foot; the numbers do not support that as the main cause. Both are still in. So is a stricter
+  "can the catcher stop inside" test, which showed no effect on caught-then-lost either.
+- Not done or not checked: watching it on screen; the 16.55 s longest wait in 2v2 (not traced); whether bounce passes and lobs are ever the pick (not counted); 1v1 is as before; teamrankings' 16.3% not re-read (a stored copy of the page shows other figures; its seasons were not clear to me, noted in sources.json).
+- Proposed follow-ups: the catcher brakes after a throw-in instead of running on; the fetcher's last steps (walk-ons).
+- Time: about 75 min against 40: two rounds after the first build, where a fresh task for the walk-ons would have been right.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
