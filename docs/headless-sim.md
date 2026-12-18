@@ -320,6 +320,31 @@ moves (`src/player.js` `makeCC`, `src/defender.js` 210), or placeholders step of
 counts as foes only bodies that chase (`src/intercept.js` 144), or the help seat chases a loose ball it is first to (`src/help.js`). B is
 also the M35 "opponent sooner" kind in 2v2. Full numbers: M61 in `mediator/TASKS.md` (archive once done).
 
+### Frozen games: the taker is pinned (M85, 18 Dec 2026, measure only)
+
+The overnight run on abeb3be (`mediator/overnight/2026-12-17-summary.txt`) froze 1,365 of 11,310 games (151 2v2, 1,214 5v5): 120 s over
+one ball nobody takes. The summary files each frozen game under its last log line, and that line is not the cause. "Lets it go: the ball is
+dead before it can get there" (`src/intercept.js` 122) is usually right: the ball had gone out or been made, and `src/bot.js` 338 logs a
+decision only when it changes. The defender lines ("Hips open", "level with the ball") are chatter while the game waits.
+
+**The cause, in every frozen game looked at (27):** the player who should take the ball (the throw-in fetcher the rules name, `src/rules.js`
+254; the after-make taker, `src/rules.js` 205; or the bot that "goes for" a live loose ball) touches a body that never moves (gap 0.60 to
+0.69 m, two radii 0.30 plus the controller's offset), his steering points into it, and his character controller returns zero movement every
+step (`src/player.js` 159, `src/defender.js` 211). Nobody else goes: only the named player may take a throw-in or an after-make ball
+(`src/bot.js` 304), the help seat and teammate never chase (`src/intercept.js` 142 to 145), and the look-ahead counts the pinned body as
+"there sooner" (`src/intercept.js` 124). In 5v5 the body is a placeholder seat (`src/five.js` 39 to 58; the seat-5 pair stands touching at
+the top of the key) in 16 of 18 cases; in 2v2 it is the help defender, the teammate or a defender guarding him. M61 found the same pin on
+one 5v5 seed.
+
+Checked: 2 games for each of the 9 largest last-line labels (85% of the frozen games), positions every second for 6 s from the stall's
+start + 15 s: in all 18 the taker moved 0.00 m (10 throw-in fetches, 3 after-make takers, 5 live loose balls). On main 4d7e5f6, 5v5
+seed 116 (7 s), 5v5 seed 3 with the default builds (421.1 s) and four games from a 15-minute hunt (8 of 70 froze, 11%) still freeze the same way.
+
+**Fixes proposed (not built):** (A) unstick a mover whose controller gives under 0.02 m for 0.3 s while touching a capsule: step along the
+contact's tangent, or slide off a capsule touched at toi 0; (B) bodies that stand (placeholders, a still help defender or teammate) step
+off a player pressing into them, or placeholders stop blocking players; (C) when the named taker has not got closer for 2 s, the ball goes
+to the next nearest player of his team, and the look-ahead drops a foe who has not moved for 1 s. Full numbers: M85 in `mediator/TASKS.md`.
+
 ### Pace (M39, 17 Dec 2026, measure only)
 
 `node tools/pace-check.js [--sizes 2,5] [--seeds 1-5] [--out FILE]` (on Animation: it needs the 5v5 code) plays full-court Watch bots

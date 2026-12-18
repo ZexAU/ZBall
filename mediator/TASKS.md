@@ -360,7 +360,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M85: Why bots leave a loose ball as "dead": 1 game in 8 froze last night (measure only)
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay 3 to 5 of the night's frozen games on today's main, the moment it sticks, the code)        For: Duet (CJ, 18 Dec 12:24); no change in `src/`
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay 3 to 5 of the night's frozen games on today's main, the moment it sticks, the code)        For: Duet (CJ, 18 Dec 12:24); no change in `src/`
 Why: CJ, 18 Dec 12:02 ("write them into the docs"), after the overnight run (summary: `mediator/overnight/2026-12-17-summary.txt`, run on
 abeb3be): 1,365 of 11,310 games froze (151 of 5,660 2v2, 1,214 of 5,650 5v5) over one loose ball for 120 s; the top causes, each ~600 games: "BOT
 ... (def|off): loose ball, lets it go: the ball is dead before it can get there", then "DEFEND Hips open ... turning to run" (273 games, 27,107 s)
@@ -376,7 +376,55 @@ games each cause explains (from the summary's counts). 3. A fix per cause in one
 Reading rule: seeded. Stop condition: if none freeze on today's main, run the hunt for 30 minutes (`node tools/stall-hunt.js --hours 0.5`) and
 diagnose what freezes there instead.
 Expected in CJ's game: nothing yet; the cause of the frozen games and the fix to build.
-Results (Duet): -
+Results (Duet): Main 4d7e5f6 (and 3010446 before M88 landed; same verdicts), commands `node tools/stall-find.js --sizes S --seeds N-N --builds average
+--out /tmp/m85/today2/sS-N.json --log ...` (the night's settings), seed 3 with the default builds. No change in `src/`.
+1. Still freezes on today's main: 2v2 seed 93 no (over 873.6 s, 62-69; on the night it was a 10.4 s stall, not a frozen game: the ball went out
+at 69 s and the throw-in was fetched); 5v5 seed 1726 no (over 750.9 s); 5v5 seed 990 no (over 825.6 s); 2v2 seed 1243 no (over 850.9 s);
+5v5 seed 116 YES (frozen from 7 s, 0-0); 5v5 seed 3 (default builds) YES (frozen from 421.1 s, 34-34). M80/M81/M88 change each game's path, so
+"no" means these seeds no longer reach the moment, not that the cause is gone. The three "no" cases were replayed on the night's commit abeb3be
+(a worktree) to see the moment:
+- 5v5 990 (103 s): the ball went out at -8.87, 7.62; rules: throw-in, stage fetch, "You (16.3 m away) goes to it" (`src/rules.js` 254). The bots'
+  "lets it go: the ball is dead before it can get there" (`src/intercept.js` 122) was right and is only the last line logged (`src/bot.js` 338
+  logs a change only). The fetcher (bot.js 304: inbound -> go) stood at 5.17, -0.40 for the rest of the game, touching home5 (0.62 m) and
+  away5 (0.68 m), the seat-5 placeholders at the top of the key.
+- 5v5 1726 (300.9 s): out at 6.85, 8.83 off a deflected pass; throw-in, fetch, Defender 2 (6.7 m). Fetcher wedged between home5 and away5 (0.62 m each).
+- 2v2 1243 (546.6 s): after a make (liveAfterMake), `rules.afterMake` names the Defender as taker (`src/rules.js` 205); ball at rest under the net,
+  1.5 m away. He stood at 11.31, -0.28 between the help defender (0.62 m, standing under the rim) and his own teammate (0.66 m); his stick
+  pointed at the `botRoundBodies` waypoint (bot.js 122), the contact push asked 0.31 m/s, and the character controller (`src/player.js` 159)
+  returned zero movement every step. "Hips open" is the other defender's chatter, unrelated.
+- 5v5 116 (today, 7 s): a missed three rests live at 11.59, 0.28; the opponent's defender goes (there in 1.10 s, `src/rules.js` 417 rulesDefChase),
+  the home bot lets it go ("an opponent is there 0.90 s sooner", intercept.js 124). The defender stood at 4.64, -0.59 from 4.5 s to the end:
+  input at the ball, wanted 6.9 m/s, `defCC.computeColliderMovement` (`src/defender.js` 211) returned (0,0,0) every step; touching home5 (0.62 m)
+  and away5 (0.67 m). Nobody else goes: the help seat and teammate never chase (intercept.js 142-145) and the look-ahead still counts the stuck
+  defender as first.
+- 5v5 3 (today, 421.1 s): the after-make throw-in worked, the pass went out at 11.48, -7.64; throw-in, fetch, Defender 2 (8.3 m). From 436 s on he
+  stands still touching home2 (0.62), home5 (0.62) and away5 (0.61); nobody else may take a throw-in.
+One cause: the player the rules or the look-ahead name as the ball's taker is pinned against a body that never moves (5v5: the seat-5 or spot
+placeholders, `src/five.js` 39-58; 2v2: the help defender or teammate who stands, or a defender guarding him); his controller returns zero
+movement every step, and the game waits for him alone. M61 found the same pin on one 5v5 seed.
+Sample of the night's frozen games (abeb3be, at the stall's start + 15 s, every player's position for 6 s): 2 games for each of the 9 largest
+last-line labels (2v2 and 5v5 where both exist), 18 games: in all 18 the taker named by the rules (10 throw-in fetches, 3 after-make takers) or
+the bot that "goes for it" (5 live loose balls) moved 0.00 m in 6 s while touching another body at 0.60-0.69 m. In 16 of the 18 5v5 cases seen a placeholder
+seat is one of the bodies; in the 9 2v2 cases it is the help defender, the teammate or a defender guarding.
+Today's hunt (`node tools/stall-hunt.js --hours 0.25 --procs 3 --builds average`, 15 minutes, started on 3010446): 8 frozen of 70 games (11%;
+the night: 12%): 2v2 seeds 15, 22; 5v5 seeds 16, 18, 24, 28, 30, 34. Probed on 4d7e5f6: 5v5 16, 24, 34 and 2v2 22 freeze the same way (a
+throw-in fetcher standing touching a spot seat, the seat-5 pair or the help defender); 2v2 15 no longer freezes.
+2. Share: the summary's last line is not the cause; one cause explains every frozen game looked at (27: 18 sampled, 3 named night cases, 6 on
+today's main). The 9 labels sampled cover 1,161 of 1,365 frozen games (85%): "dead before it can get there" 510 (37%, the correct reading of
+a ball that went out or was made, then a stuck fetcher or taker); "an opponent is there sooner" 189 (14%, the look-ahead trusting the stuck
+body); defender lines (Hips open 218, level with the ball 91, protects the rim 48, Squared up 41) 398 (29%, chatter while the game waits);
+"Throw-in ... nobody placed" 64 (5%). By size: 5v5 1,214 (89%, placeholders), 2v2 151 (11%, standing bots). The other 204 were not sampled.
+3. Fixes, one per part of the cause (not built): (A) Unstick the mover: when a body asks for more than 1 m/s and its controller gives under
+0.02 m for 0.3 s while touching a capsule, step it along the contact's tangent (the side with more room) for 0.3 s, or let the controller
+slide off a capsule it touches at toi 0 (`src/player.js` 159, `src/defender.js` 211, `src/teammate.js` 148, `src/help.js` 260). (B) Bodies that
+stand yield: the placeholders (`src/five.js` 50-58) and a still help defender or teammate step off a player pressing into them, or a
+placeholder's collider stops blocking players (M61 showed play goes on with away5's collider off for 0.3 s). (C) No single point of failure:
+when the named throw-in fetcher or after-make taker has not got closer for 2 s, the rules hand the ball to the next nearest player of that
+team (`src/rules.js` 205, 254, bot.js 304), and the look-ahead drops a foe who has not moved for 1 s from "there sooner" (intercept.js 124,
+142-145). A alone would clear every case seen; B removes the most common wedge (5v5); C stops any future pin from freezing a game.
+Side finding: in 5v5 116 the placeholders Red 3 and Red 4 flip "runs back" / "level with the ball" every frame (`src/five.js` 64-65, no
+hysteresis). Not measured: browser checks (no browser here); the 204 frozen games outside the 9 labels.
+Docs: `docs/headless-sim.md`, "Frozen games: the taker is pinned (M85)". Commits: 3010446 (In progress), this one.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
