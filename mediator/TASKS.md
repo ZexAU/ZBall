@@ -333,7 +333,7 @@ its Why line are met.
 ## Open tasks
 
 ## M95: 5v5: a bot can pass to anyone he can reach, not only a man within 7 m
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the main chat, now (before M91)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the main chat, now (before M91)
 Why: CJ, 18 Dec 13:42 (M90's sentence): the shots are spread "because the bots chose to share it"; 17 Dec 11:52: "open up the rules to allow them to do anything". M90 (archive): in 86% of his decisions a
 5v5 handler has no pass to weigh, mostly because `passRange` (7 m, a stand-in from before there were team-mates to aim at) rules a man out by distance alone.
 Passes if (put to CJ 18 Dec 15:15): bots pass in play whenever a team-mate is the better option, however far he is, as long as the ball would get there; and nobody is made to pass.
