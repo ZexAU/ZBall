@@ -288,3 +288,10 @@ allowed away from the rim), floater (released rising, short range), hook, step-b
   the air, 14 behind the rim, 37 had the game's agreement at the decision (not traced further).
 - On the 16 Dec build (099a203, the research room's run) these were 271 shots, and 179 of the 188 wide-open jump shots: that is the
   "179 of 188 early" measurement. Today: 20% of wide-open shots early, 61% green, 69% made (1v1).
+
+## Why "the make map is out of date" is logged (M87, 18 Dec 2026)
+
+A fresh calibration moved 392 of 147,290 aim points (0.27%): the map was not out of date. In 88 to 89 bot games per map the warning came mostly (81 of 104,
+97 of 128) from jump shots let go behind the backboard's face: `spotFrame` caps the angle at 90 degrees, so they are rolled as close shots and the glass stops
+them. The rest: heaves past 10 m (where the map ends) and balls a player took off the rim. From normal spots the roll and the physics disagreed on 4 of about
+3,000 shots. Not fixed: see M87's proposals in `mediator/TASKS.md`.
