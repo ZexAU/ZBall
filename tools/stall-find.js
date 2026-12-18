@@ -111,16 +111,32 @@ const GAME = size => `(() => {
     if (on && on !== sOn) { sn(on.id).onBall++; if (sPass && sPass !== on && sPass.team === on.team) sn(on.id).caught++; sPass = null; }
     if (gd && gd !== sGuard) sn(gd.id).guards++;
     // M95: passes in play (no throw-ins): how far the man was at the release, and who had it next: him (done), another team-mate (other), the other side (lost), nobody (out)
-    if (!on && sOn && ctl.state === 'free' && PASS_SOURCES.includes(loose.src) && !rules.inbound && CTX.att === sOn) { const a = playerBody.translation(), b = CTX.off.body.translation(); pOpen = { t: simTime, kind: loose.src, d: Math.hypot(a.x - b.x, a.z - b.z), to: CTX.off, team: sOn.team }; }
+    if (!on && sOn && ctl.state === 'free' && PASS_SOURCES.includes(loose.src) && !rules.inbound && CTX.att === sOn) { const a = playerBody.translation(), b = CTX.off.body.translation(); pOpen = { t: simTime, kind: loose.src, d: Math.hypot(a.x - b.x, a.z - b.z), to: CTX.off, from: sOn, team: sOn.team }; }
     if (pOpen) { const r = on ? (on.team !== pOpen.team ? 'lost' : on === pOpen.to ? 'done' : 'other') : rules.inbound || rules.phase !== 'live' ? 'out' : null;
-      if (r) { passes.push({ t: +pOpen.t.toFixed(2), kind: pOpen.kind, d: +pOpen.d.toFixed(2), r, s: +(simTime - pOpen.t).toFixed(2) }); pOpen = null; } }
-    if (on && on !== sOn && sOn && on.team === sOn.team && !pOpen && !rules.inbound && sThrow === sOn) passes.push({ t: +simTime.toFixed(2), kind: 'Chest pass', d: 0, r: 'done', s: 0 });   // caught in the step it left
+      if (r) { passes.push({ t: +pOpen.t.toFixed(2), from: pOpen.from.id, to: pOpen.to.id, kind: pOpen.kind, d: +pOpen.d.toFixed(2), r, s: +(simTime - pOpen.t).toFixed(2) }); pOpen = null; } }
+    if (on && on !== sOn && sOn && on.team === sOn.team && !pOpen && !rules.inbound && sThrow === sOn) passes.push({ t: +simTime.toFixed(2), from: sOn.id, to: on.id, kind: 'Chest pass', d: 0, r: 'done', s: 0 });   // caught in the step it left
     sThrow = on && ctl.pending && PASS_KINDS[ctl.pending.kind] && ctl.pending.kind !== 'shot' ? on : null;
     // M95 (CJ's case): every shot a 5v5 bot decides on, whom a pass would have reached at that moment, and its chance once it is gone
     const b = P.teamSize === 5 && on && on.bot, sh = b && b.shot; if (sh && sh !== lastSh) { lastSh = sh; const foes = players.filter(q => q.team !== on.team && playerOn(q)).map(q => ({ q, t: q.body.translation() }));
       shotAt = { t: +simTime.toFixed(2), id: on.id, clock: +rules.shot.toFixed(1), dead: deadBall(), open: typeof fivePassRead === 'function' ? players.filter(q => q !== on && q.team === on.team && playerOn(q) && !fivePassRead(q, foes, 1).why).map(q => q.id) : null }; }
     if (STATS.shots.length > shotN) { const r = STATS.shots[STATS.shots.length - 1]; shotN = STATS.shots.length; if (shotAt && r.chance != null && r.chance <= 0.05 && shotAt.id === (r.player || r.by || r.id)) lowShots.push({ ...shotAt, p: +r.chance.toFixed(3), dist: +(+r.d).toFixed(1) }); }
     sOn = on; sGuard = gd; };
+  // M98: the attackers without the ball, every step of live play with a man on the ball (no throw-ins): steps within 0.5 m of a set spot (the three fiveSpot names), pairs of team-mates (the
+  // handler in) within 1.5 m, the floor they use (2 m squares, the attacked end to the right); each seat's running; and every dead dribble beyond 10 m from the rim: who came at least 1 m nearer within 2 s, how it ended
+  const offb = { steps: 0, spot: 0, pairSteps: 0, close: 0, closeBy: {}, cells: {}, run: {}, dead: [] }; let dNow = null, lastXZ = {};
+  const offStep = () => { const on = ctl.state === 'held' || ctl.state === 'dribble' ? CTX.att : null, live = rules.phase === 'live';
+    for (const p of players) { if (!playerOn(p)) continue; const t = posOf(p), q = lastXZ[p.id]; if (q && live) { const d = Math.hypot(t.x - q.x, t.z - q.z); if (d < 0.5) offb.run[p.id] = (offb.run[p.id] || 0) + d; } lastXZ[p.id] = t; }
+    if (P.teamSize !== 5) return;
+    const H = attacks(roles.pl), T = players.filter(p => playerOn(p) && p.team === roles.pl);
+    if (live && on && !rules.inbound && !rules.afterMake) { for (const p of T) { if (p === on) continue; const t = posOf(p); offb.steps++; if ([3, 4, 5].some(n => { const q = fiveSpot(H, n); return Math.hypot(q.x - t.x, q.z - t.z) < 0.5; })) offb.spot++;
+        const c = Math.floor(t.x * H.s / 2) + ',' + Math.floor(t.z / 2); offb.cells[c] = (offb.cells[c] || 0) + 1; }
+      offb.pairSteps++; let near = false; for (let i = 0; i < T.length; i++) for (let j = 0; j < i; j++) { const a = posOf(T[i]), b = posOf(T[j]); if (Math.hypot(a.x - b.x, a.z - b.z) < 1.5) { near = true; const k = (T[i] === on || T[j] === on ? 'with the handler' : 'both without the ball') + (posOf(on).x * H.s > 0 ? ', ball in the half they attack' : ', ball in their own half'); offb.closeBy[k] = (offb.closeBy[k] || 0) + 1; } } if (near) offb.close++; }
+    const b = on ? posOf(on) : null;
+    if (dNow && !dNow.end) { const D = dNow, m = D.who; if (simTime - D.t <= 2 && on === m) for (const p of T) if (p !== m) { const t = posOf(p); D.min[p.id] = Math.min(D.min[p.id] ?? 99, Math.hypot(t.x - b.x, t.z - b.z)); }
+      if (on !== m || !deadBall()) { D.end = rules.phase !== 'live' || rules.inbound ? 'violation, foul or out' : on && on.team !== m.team ? 'taken off him' : ctl.state === 'free' && PASS_SOURCES.includes(loose.src) ? 'pass' : track && track.kind === 'shot' && !track.done ? 'shot' : on && on.team === m.team ? 'pass' : 'loose ball';
+        offb.dead.push({ t: +D.t.toFixed(2), id: m.id, rim: +D.rim.toFixed(1), came: Object.keys(D.min).filter(k => D.d0[k] - D.min[k] >= 1).length, held: +(simTime - D.t).toFixed(2), end: D.end }); dNow = null; } }
+    if (!dNow && on && live && !rules.inbound && deadBall()) { const rim = Math.hypot(b.x - H.x, b.z - H.z); dNow = { t: simTime, who: on, rim, d0: {}, min: {}, end: rim < 10 ? 'near' : null }; for (const p of T) if (p !== on) { const t = posOf(p); dNow.d0[p.id] = Math.hypot(t.x - b.x, t.z - b.z); } }
+    if (dNow && dNow.end === 'near' && !(on === dNow.who && deadBall())) dNow = null; };
   // M91: rebounds and loose balls won per seat (won: the first to hold a ball nobody held that was not a rebound, a team-mate's pass caught, or a throw-in or the
   // ball after a make being fetched); the ball's centre inside a body (its capsule: radius PR, the player's own height, from his feet): steps by what the ball was
   // doing (loose or in flight; a throw-in's dead ball, which the rules hold at its spot; in another man's hands) and whose body; and two men of one team going for the same loose ball at once (p.goesT, set where a man's goal becomes the ball)
@@ -178,7 +194,7 @@ const GAME = size => `(() => {
   const THAW = ${JSON.stringify(THAW)}; let thaw = null;
   const FROZEN = ${FROZEN_S}; let frozen = null;   // M78: sim seconds in one stall before the game is called frozen
   while (rules.phase !== 'over' && simTime < CAP) {
-    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); ballStep(); tiStep(); crowdStep(); defStep97(); }
+    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); ballStep(); offStep(); tiStep(); crowdStep(); defStep97(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
     if (!stuck || e !== lastEv) {
       if (thaw && thaw.freed === null) thaw.freed = +(simTime - thaw.at).toFixed(2);
@@ -305,7 +321,8 @@ const GAME = size => `(() => {
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
   return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, crowd, d97: D97, pts: rules.box.home.pts + rules.box.away.pts, explore: P.explore, explored: typeof EXPLORED !== 'undefined' ? EXPLORED : null, possN: (STATS.poss || []).length, walkAt: rl.filter(l => /throw-in violation \\(stepped onto the court/.test(txt(l))).map(l => at(l)), thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
-    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, passes, lowShots, passRead: typeof FIVE !== 'undefined' && FIVE.read || null, frozen, frozenAfter: FROZEN, won, inside, two,
+    placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, passes, lowShots, passRead: typeof FIVE !== 'undefined' && FIVE.read || null, frozen, frozenAfter: FROZEN, won, inside, two, offb,
+    far: STATS.shots.filter(r => !r.ft && r.chance != null && r.chance <= 0.05).map(r => ({ t: +(+r.t).toFixed(2), id: r.player, kind: r.kind, d: +(+r.d).toFixed(1), p: +r.chance.toFixed(3) })),
     choiceLines: logs.filter(l => l.indexOf('CHOICE') >= 0), choicePoss: (STATS.poss || []).map(p => ({ t: p.t, team: p.team, home: p.home, away: p.away })), choiceEnd: { home: rules.box.home.pts, away: rules.box.away.pts },
     elLines: rl.filter(l => /After the made|Throw-in|Ball to|Steal by|Final:/.test(l)) });   // M93: read below (choiceAgg, endLineLost), not kept
 })()`;
@@ -374,5 +391,16 @@ const GAME = size => `(() => {
     const who = {}; for (const x of G) for (const [k, v] of Object.entries(x.inside.who)) who[k] = (who[k] || 0) + v;
     console.log('Steps with the ball\'s centre inside a body: loose or in flight ' + sum(x => x.inside.free) + ', dead at a throw-in spot (the rules hold it there) ' + sum(x => x.inside.dead) + ', in a man\'s hands and inside another man ' + sum(x => x.inside.hand) + ', inside the man who has it ' + sum(x => x.inside.own) + '; by the body\'s role: ' + (Object.entries(who).map(([k, v]) => k + ' ' + v).join(', ') || 'none'));
     console.log('Two men of one team going for one loose ball: ' + sum(x => x.two.n) + ' times, ' + (sum(x => x.two.steps) / 120).toFixed(2) + ' s in all, longest ' + Math.max(...G.map(x => x.two.longest)).toFixed(2) + ' s'); }
+  // M98: the attackers without the ball
+  for (const size of SIZES.filter(z => z === 5)) { const G = out.games.filter(x => x.size === size && !x.error); if (!G.length) continue; const sum = f => G.reduce((a, x) => a + f(x), 0), pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
+    const steps = sum(x => x.offb.steps), cells = {}; for (const x of G) for (const [k, v] of Object.entries(x.offb.cells)) cells[k] = (cells[k] || 0) + v;
+    const A = G.flatMap(x => x.passes.map(p => ({ ...p, seed: x.seed }))), back = A.filter((p, i) => { const q = A[i - 1]; return q && q.seed === p.seed && q.r === 'done' && p.from === q.to && p.to === q.from && p.t - (q.t + q.s) <= 2; }).length;
+    console.log('\nAttackers without the ball: within 0.5 m of a set spot ' + pc(sum(x => x.offb.spot), steps) + ' of the time (the three circles are 0.6% of the floor); 2 m squares used ' + Object.keys(cells).length + ', the busiest ' + pc(Math.max(...Object.values(cells)), steps) + ', the busiest ten ' + pc(Object.values(cells).sort((a, b) => b - a).slice(0, 10).reduce((a, b) => a + b, 0), steps));
+    console.log('Two team-mates within 1.5 m: ' + pc(sum(x => x.offb.close), sum(x => x.offb.pairSteps)) + ' of the time; passes straight back to the passer within 2 s of the catch: ' + back + ' of ' + A.length + ' (' + pc(back, A.length) + ')');
+    { const K = {}; for (const x of G) for (const [k, v] of Object.entries(x.offb.closeBy)) K[k] = (K[k] || 0) + v; console.log('  of those pairs: ' + Object.entries(K).map(([k, v]) => k + ' ' + v).join('; ')); }
+    console.log('Run a game, m: ' + Object.keys(G[0].offb.run).sort().map(k => k + ' ' + (sum(x => x.offb.run[k] || 0) / G.length).toFixed(0)).join(', '));
+    const pts = sum(x => x.score[0] + x.score[1]), poss = sum(x => x.audit.mix.poss); console.log('Points ' + pts + ' in ' + poss + ' possessions: ' + (pts / poss).toFixed(2) + ' each');
+    const D = G.flatMap(x => x.offb.dead), ends = {}; for (const d of D) { const e = ends[d.end] = ends[d.end] || { n: 0, c: [0, 0, 0, 0, 0] }; e.n++; e.c[d.came]++; }
+    console.log('Dead dribbles beyond 10 m from the rim: ' + D.length + '; held ' + (D.reduce((a, d) => a + d.held, 0) / Math.max(1, D.length)).toFixed(2) + ' s on average\n| How it ended | Times | Team-mates at least 1 m nearer within 2 s: 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|---|\n' + Object.entries(ends).map(([k, e]) => '| ' + k + ' | ' + e.n + ' | ' + e.c.join(' | ') + ' |').join('\n')); }
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 })().catch(e => { console.error(e); process.exit(1); });

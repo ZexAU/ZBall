@@ -414,6 +414,24 @@ const DEFAULTS = {
   mateOn: true,         // the teammate is on the floor (off: 1v1)
   teamSize: 1,          // 2: 2v2, the teammate a full player and a second red player (src/players.js); 5: 5v5 (only with fiveOn, src/five.js)
   fiveFree: 1,          // M90 (5v5 only): 1: which seat fills the off-ball and help roles is re-bound as play moves, so any of the ten can be passed to, handle and guard the ball; 0: only the first four play the ball. Read when a game starts (CTX.free)
+  fiveOffFree: 1,       // M98 (5v5 only, inside fiveFree): 1: every attacker without the ball goes where he wants (src/offball.js: points anywhere on the floor, scored from facts); 0: three set spots and 2v2's list. The off* weights below are its score, in expected points
+  offEvery: 0.4,         // M98: Off the ball: thinks every (s)
+  offPoints: 24,         // M98: Off the ball: places looked at
+  offShot: 1,            // M98: Off the ball: his shot
+  offShut: 0.35,         // M98: Off the ball: shot with no pass there
+  offNeed: 1.5,          // M98: Off the ball: the handler needs him
+  offNeedDead: 0.7,      // M98: Trouble: dead dribble
+  offNeedPress: 0.3,     // M98: Trouble: pressed
+  offNeedClock: 0.3,     // M98: Trouble: the 5 seconds
+  offRoom: 0.4,          // M98: Off the ball: room
+  offSpace: 1.5,         // M98: Off the ball: team-mates too near
+  offSpaceDist: 4.5,     // M98: Off the ball: spacing (m)
+  offWalk: 0.15,         // M98: Off the ball: the way there
+  offKeep: 0.2,          // M98: Off the ball: keeps his mind
+  offRest: 0.15,         // M98: Off the ball: rest
+  offCall: 0.5,          // M98: Off the ball: call for it
+  offCrash: 1,           // M98: Shot up: crash the glass
+  offBack: 0.6,          // M98: Shot up: get back
   passShot: 1,       // M90 (fiveFree): in a pass choice, how much the receiver's shot being better than the handler's counts, in expected points (M95: 1, the unit the handler's own shot is scored in; it was 0.35, a guess)
   // M97 (5v5 only): what a defender off the ball weighs (src/offdef.js), all for training. Scores are about points: a man's open shot, what a beaten guard gives up.
   fiveDefFree: 1,       // 1: every 5v5 defender not on the ball chooses for himself (guard, help, switch, protect the rim, run back, box out); 0: as before. Inside fiveFree

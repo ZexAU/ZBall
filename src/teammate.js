@@ -80,6 +80,8 @@ function stepMate(dt) {
     const dx = chase.x - mate.x, dz = chase.z - mate.z, d = Math.hypot(dx, dz), sp = d > 0.15 ? Math.min(ownTop(CTX.off), d * 8) : 0, k = 1 - Math.exp(-8 * dt);
     mate.sprint = true; mate.vx += ((d > 0 ? dx / d * sp : 0) - mate.vx) * k; mate.vz += ((d > 0 ? dz / d * sp : 0) - mate.vz) * k;
     if (Math.hypot(mate.vx, mate.vz) > 0.6) mate.yaw = Math.atan2(mate.vx, mate.vz); else { const b = ballBody.translation(); mateFace(b.x, b.z); }
+  } else if (offFreeOn() && !inboundWaits()) {   // M98: 5v5, where he wants (src/offball.js); a throw-in's first receiver gets open as M89 has him
+    offMateStep(dt);
   } else if (twoOn() && CTX.off.ctrl === 'bot') {  // 2v2: a bot off the ball spaces the floor and cuts (offBotStep below)
     offBotStep(dt);
   } else if (netDrivesMate()) {                    // a friend online plays the teammate (net.js)

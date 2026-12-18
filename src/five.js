@@ -43,14 +43,15 @@ function fiveSpot(H, seat) {
   return { x: H.x + out * 7.6, z: 0 };
 }
 
-// PLACEHOLDER, to be replaced by the open action set (CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather
+// What moves every man who plays 'spot'. With fiveOffFree (M98) an attacker goes where he wants (offGoal, src/offball.js); the rest of this note is its off
+// side and the defenders. PLACEHOLDER, to be replaced by the open action set (CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather
 // than coding in specific off-ball movements"). The six extra seats only: an attacker holds their spot at the end their team
 // attacks; a defender stays between their man and the basket, 1.2 m off them. They move through their own character controller
 // (helpMove, src/help.js) at the defender's speed, facing the ball. This is the only off-ball movement 5v5 adds.
 function fivePlaceholderStep(dt) {
   if (!five() || !FIVE.made) return;
   const b = ballBody.translation(), atk = rules.on ? roles.pl : 'home', H = attacks(atk);
-  const top = P.defSpeed * HELP.speed, k = 1 - Math.exp(-HELP.accel / Math.max(1, top) * dt);
+  let worth = false; const top = P.defSpeed * HELP.speed, k = 1 - Math.exp(-HELP.accel / Math.max(1, top) * dt);
   const free = fiveFreeOn();
   for (const p of players) {
     if (p.role !== 'spot') continue;   // M90: by role, not by seat: a seat playing the ball is moved by its role's own code
@@ -60,7 +61,9 @@ function fivePlaceholderStep(dt) {
     const go = free ? fiveChase(p) : null; let g;   // M91: a loose ball that is his to go for
     if (!go && p.team !== atk && offDefOn()) { offDefStep(p, dt); continue; }   // M97: he chooses for himself (src/offdef.js)
     if (p.od) p.od = null;
+    worth = !!go;
     if (go) g = go;
+    else if (p.team === atk && offFreeOn()) { g = offGoal(p); worth = g.worth; }   // M98: where he wants (src/offball.js)
     else if (p.team === atk) g = fiveSpot(H, free ? fiveSpotFor(p) : p.seat);
     else {
       const m = free ? fivePos(guardOf(p)) : p.guard.h, dx = H.x - m.x, dz = H.z - m.z, d = Math.hypot(dx, dz) || 1, off = Math.min(1.2, d * 0.4);
@@ -69,7 +72,7 @@ function fivePlaceholderStep(dt) {
     if (ownSpeedOn()) {   // M43: own speed; an attacker runs to their spot upright, a defender guards in their stance or runs back
       const back = !go && p.team !== atk && runBackScore(p.team, h.x, h.z) > 1;
       if (back !== !!h.runBack) { h.runBack = back; log('DEFEND', p.name + (back ? ' runs back: stands up and runs for the paint' : ' level with the ball: back to guarding')); }
-      ownBodyStep(p, back ? runBackSpot(p.team) : g, dt, back || !!go || p.team === atk, back || !!go, go ? 8 : 3);   // M79: running back is worth a sprint (src/fatigue.js fatBotSprint)
+      ownBodyStep(p, back ? runBackSpot(p.team) : g, dt, back || !!go || p.team === atk, back || worth, go ? 8 : 3);   // M79: running back is worth a sprint (src/fatigue.js fatBotSprint)
       helpMove(p, dt);
       continue;
     }
@@ -91,7 +94,7 @@ function fivePlaceholderStep(dt) {
    never re-bound by a pass choice (fiveCanBind); a change that has to happen (a catch, a steal) keeps his height and speed (roleEnter). */
 function fiveStart() {
   offDefReset();   // M97: the pairs as they line up
-  CTX.free = P.fiveFree > 0; CTX.want = null; FIVE.chase = { t: -9, home: null, away: null }; FIVE.read = { n: 0, none: 0, offered: 0, why: {} };
+  CTX.free = P.fiveFree > 0; CTX.want = null; for (const p of players) p.offS = null; FIVE.chase = { t: -9, home: null, away: null }; FIVE.read = { n: 0, none: 0, offered: 0, why: {} };
   for (const p of FIVE.seats) { if (CTX.free && !p.ownBot) p.ownBot = new Bot({ name: p.name + ' bot', ...(p.team === 'away' ? { iq: 'opp' } : {}) }); p.bot = CTX.free ? p.ownBot : null; }   // as Teammate bot and Away bot 2
   if (CTX.att !== H1 || CTX.off !== H2) { CTX.want = H2; bindFor(H1); }
 }
@@ -114,13 +117,13 @@ const fiveCanBind = q => q === CTX.off || (!(mate.jy > 0) && !(CTX.help && CTX.h
    A bounce pass is not read: it goes down the chest pass's line, slower, and a defender's hands reach to the floor, so it is never open when the chest pass is not.
    lm (laneMargin, IQ): a poor reader sees the defenders as slower and shorter. Returns { kind, t } or { why: 'out' | 'near' | 'reach' | 'guard' | 'lane' }. */
 const fiveVel = p => p === CTX.att ? pl : p === CTX.dfn ? def : p === CTX.off ? mate : p.h;
-function fivePassRead(q, foes, lm) {
+function fivePassRead(q, foes, lm, spot = null, from = null) {   // M98: spot: he stands there ({ x, z, vx, vz }) instead of where he is; from: thrown by a man there instead of by the handler
   // the ball leaves his hands a wind-up after he decides: he, the receiver and the defenders have all moved on by then
-  const wu = P.passWindup + 1 / P.hz, b0 = playerBody.translation(), p = { x: b0.x + pl.vx * wu, y: b0.y, z: b0.z + pl.vz * wu };
-  const m = fivePos(q), mv = fiveVel(q), at = t => ({ x: m.x + mv.vx * (t + wu), z: m.z + mv.vz * (t + wu) });
+  const wu = P.passWindup + 1 / P.hz, b0 = from || playerBody.translation(), bv = from || pl, p = { x: b0.x + bv.vx * wu, y: from ? playerBody.translation().y : b0.y, z: b0.z + bv.vz * wu };
+  const m = spot || fivePos(q), mv = spot || fiveVel(q), at = t => ({ x: m.x + mv.vx * (t + wu), z: m.z + mv.vz * (t + wu) });
   if (rules.on && isOut(m.x, m.z, 0.3)) return { why: 'out' };   // a man out of bounds is no receiver
   if (Math.hypot(m.x - b0.x, m.z - b0.z) < 1.5) return { why: 'near' };   // the game aims no pass at a man this close (passTarget, src/teammate.js): it would go straight ahead
-  const A = foes.map(f => { const v = fiveVel(f.q), s = bodySize(f.q), top = (ownSpeedOn() ? ownTop(f.q) : P.defSpeed) * lm, stand = 0.5 * s.h + 0.79 * s.ws;
+  const A = foes.map(f => { const v = f.v || fiveVel(f.q), s = bodySize(f.q), top = (ownSpeedOn() ? ownTop(f.q) : P.defSpeed) * lm, stand = 0.5 * s.h + 0.79 * s.ws;
     const hands = icActor(f.t.x, f.t.z, v.vx || 0, v.vz || 0, top, P.defAccel, stand + P.defVertical * 0.8, (f.q === CTX.dfn ? P.defSecureReach : HELP.grab) * lm, 0.1 - wu);
     return { q: f.q, hands, v, h: s.h }; });
   // his body in the way as the ball leaves: the ball's path between two samples against where he is by then
@@ -149,7 +152,7 @@ function fivePassFlight(kind, p, at) {
   face(t); return fly(P.passSpeed, a, P.passSpin, P.ballFriction, t * 1.25 + 0.2);
 }
 function fiveBindOff(q) { if (q !== CTX.off) { CTX.want = q; bindFor(CTX.att); } mate.cooldown = 0; }   // his hands are ready: the pass is for him (also the man who just passed it: his 0.4 s pause is for not snatching his own pass back)
-// The spot an attacker without the ball goes to (until he chooses for himself): seats 3 to 5 their own, seats 1 and 2 one left empty by a seat that has the ball.
+// With fiveOffFree off: the spot an attacker without the ball goes to: seats 3 to 5 their own, seats 1 and 2 one left empty by a seat that has the ball.
 function fiveSpotFor(p) {
   if (p.seat > 2) return p.seat;
   const T = players.filter(q => q.team === p.team), left = [3, 4, 5].filter(n => T.find(q => q.seat === n).role !== 'spot'), me = T.filter(q => !(q.seat > 2) && q.role === 'spot').indexOf(p);
@@ -289,7 +292,7 @@ function fiveRow() {
   if (!P.fiveOn) return [];
   const go = () => { gameMenu.stopBackdrop(); gameMenu.close(); fiveWatch(); };
   const base = { label: 'Watch 5v5', val: () => '›', off: () => net.role !== 'off', offWhy: 'Not while playing online. ',
-    desc: () => '5v5 first cut: ten bots, full court. Any of the ten can get, handle and guard the ball; the men without it hold a spot or stay with their man.' };
+    desc: () => '5v5 first cut: ten bots, full court. Any of the ten can get, handle and guard the ball; the men without it go where they want on offence and stay with their man on defence.' };
   if (gameMenu.title) return [Object.assign(base, { action: go })];
   return [Object.assign(base, { head: 'This ends the current game.', sub: () => [{ label: 'Yes, watch 5v5', action: go }, { label: 'No, go back', action: () => gameMenu.back() }] })];
 }

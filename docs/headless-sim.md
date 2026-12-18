@@ -251,8 +251,14 @@ the ball, helping); which seat fills "off the ball" changes: the man a pass is f
 logs `CHOICE <id> ball pass|throwin <x>,<z> <score> top|kept of <action>=<score>,...`. **Whom a pass can reach (M95):** no distance limit. `fivePassRead` (src/five.js) flies the pass as `passTo` would throw it, a
 chest pass, then a lob, to where the man will be, and asks whether any of the five defenders gets there first (`icIntercept`); about 16 m is as far as the game's pass goes, and it
 aims none at a man under 1.5 m away. A pass is worth what it gains: his room and his shot against the handler's own. The handler writes a CHOICE line each time
-he takes up another option or what is on offer changes (`top`, or `kept` when he stays with it though another scores a little more). Still missing: men at a spot do not choose where
-to go. `node tools/five-check.js draw` counts the drawn figures; `stall-find.js` prints a table per seat. The two paragraphs above describe `fiveFree` 0.
+he takes up another option or what is on offer changes (`top`, or `kept` when he stays with it though another scores a little more). `node tools/five-check.js draw` counts the drawn figures; `stall-find.js` prints a table per seat. The two paragraphs above describe `fiveFree` 0.
+
+**Every attacker without the ball goes where he wants (M98, `fiveOffFree`, on, inside `fiveFree`; src/offball.js).** No list of spots: every 0.4 s (`offEvery`) each man draws 24 places
+(`offPoints`: a quarter anywhere on the floor, a quarter in the half his team attacks, a quarter within 5 m of him, a quarter within 9 m of the ball), adds where he is and where he is going, and scores each in expected points: his shot there
+(in full only if `fivePassRead` says a pass would reach him there), the room, team-mates too near (where they will be on their own runs when he gets there), the seconds it takes, and how much the handler
+needs him (dead dribble, a defender on him, the 5 s; shared among the men he can already pass to). His guard is read as following him. Beside that he can call for it, rest, and with a shot up crash or
+get back. The best score wins, read through his IQ (`laneMargin`, `spotNoise`). Log: `CHOICE <id> off move|cut|come|stay|rest|call|crash|back ...`; `cut` and `come` only describe the place chosen. Every weight is an `off...` slider. At a
+throw-in the man the thrower looks for still gets open as M89 has him. No screens yet. `stall-find.js` prints where they stand, what they run, how close they get to each other and each dead dribble far from the rim.
 
 **Every body meets the ball (M91, inside `fiveFree`).** The ball bounces off all ten (`fiveBallContact`, src/five.js: each man's own height; a ball squeezed between two men goes
 out sideways). A man at a spot takes a ball within 0.55 m of him and under 2.3 m (`fiveTake`, the help defender's grab), a pass or a rebound too, and is bound as the handler through the
