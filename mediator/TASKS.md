@@ -326,13 +326,13 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 Go-live step 8 is next: one game idea of his makes the whole trip. **Not written yet, needed only before a builder runs on a schedule** (Go-live plan, "Before any builder runs on a schedule"): an "Area:" line and a "needs" line on every task, the builder's eligibility check, and the spec of a repo check that fails a commit flipping more than one status line (187c883 flipped seven on 18 Dec).
 The Mediator project's own instructions now say the same about switches (CJ pasted it, 18 Dec 23:41).
 
-**Where each chat is (23:35):**
+**Where each chat is (23:53):**
 | Chat | On | State |
 |---|---|---|
-| Main | M99 | Ready for review (e59811f, 23:35): passes lost 9.1 to 3.1%; its line 3 missed by one (4 against 3), by its Results because of M107. Not reviewed yet. It no longer does M107 |
-| Second | **M107** next | M104 is Done (23:35). M107 was moved to it from the main chat because it is free and M107 must be in before the run |
+| Main | **M107** now | M99 is Ready for review (e59811f): passes lost 9.1 to 3.1%; its line 3 missed by one (4 against 3), by its Results because of M107. Not reviewed yet |
+| Second | **M76** now, then M69 | M104 is Done (23:35). Nobody had started M107 by 23:50: this file gave it to the second chat and STATE "Now" to the main one |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
-Then, main chat: M99, M102, 5v5 step 5 (screens, unwritten). Second chat: M107, M105 (with CJ's yes), M76, M69, M68, M66. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
+Then, main chat: M102 (after M107's review), 5v5 step 5 (screens, unwritten). Second chat: M68, M66 (not before tonight's run: both change how bots finish). M105 is held for CJ's answer. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
 
 **Tonight's run (night of 18 Dec), CJ starts it, about 01:30 to 02:30:** `tools\stall-hunt.cmd` on his PC; it updates itself to main first. 5v5 only, 8 hours, ten identical 75-overall players, fouls off, games in turn at explore 0, 0.2, 0.5, 0.5, positions and outcomes kept (M106).
 - *Before it starts:* M107 in and reviewed. **Without M107 the positions after every catch are wrong (in about 4 of 10 changes of ball handler the speed jumps by over 4 m/s), so the night would be a rehearsal, not data to learn from:** say so to CJ and let him choose. M104 is in (the handler sees all five defenders). M105 and M99 wanted. Main must pass its own check
@@ -404,7 +404,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M105: A defender may leave: leak out for a fast break, or drop back instead of chasing his man the whole court
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, after M104 (before tonight's run if it is in by about 01:00)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: nobody yet. HELD 18 Dec 23:53 until CJ answers: two named moves, or free like the attackers (asked 23:41)
 Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". Nobody can invent it today: a defender's options (src/offdef.js) are guard, help, switch, protect the rim, run back, box out; none takes
 him up the floor, and guard follows his man wherever he goes.
 Passes if (put to CJ 18 Dec 22:05): leaking out and dropping back are there to be chosen, with their real price and their real reward, and nobody is told to.
@@ -422,7 +422,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M107: A man who gets the ball keeps the speed he had, not the speed he had the last time he held it
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, now (moved from the main chat 18 Dec 23:35; before tonight's run)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes to the push, about 40 more for line 3's games        For: the MAIN chat, now (settled 18 Dec 23:53: it traced this while building M99; before tonight's run)
 Why: CJ, 16 Dec: "the actual game needs to follow realism"; "movements flow from actual body parts"; 17 Dec 21:15: momentum is "very important". Found by the Agent in M101 (archive), confirmed by the Mediator: `roleEnter` (src/players.js 137) sets the new role first and then asks `roleMotion` how he is moving, which reads the **new** role's old record. On main d8c0642, seeds 1 and 2: of 473 times a man became
 the ball handler in 2v2 his speed jumped by more than 2 m/s in a step in 297 and by more than 4 in 192 (worst 12.1 m/s); 5v5 602, 367, 227 (worst 12.8). In the game since 14 Dec (f61e5ec), for people as for bots. Men catch a throw-in and are at once over their own end line.
 Passes if: whoever gets the ball, or loses it, moves on exactly as he was moving.
@@ -433,7 +433,8 @@ Pass lines:
 2. At every change of role, 1v1, 2v2, 5v5, seeds 1 to 5: the change of speed and of facing in that step against what the same body could do in an ordinary step (his own acceleration and braking, a push counted apart): over it 0 times (today hundreds).
 3. Throw-ins after a make lost, and of those caught and then out or a violation within 1.5 s; turnovers a possession (36% in 5v5 this evening); points a possession; dead dribbles within 1 s of the catch (M102's count, which this may halve). Off and on, seeds 1 to 10.
 4. A pad script: a person running catches a pass and a person standing catches one: his speed before and after.
-Reading rule: exact, seeded. Stop condition: none; the second chat (M104) re-runs its own numbers after this lands.
+Order (Mediator, 23:53, for tonight's run): push as soon as lines 1 and 2 hold and say so in one line; then lines 3 and 4. From the same ten games on, also read M99's line 3 (the same pass started and kept, most times in one possession).
+Reading rule: exact, seeded. Stop condition: none. M104's numbers are read again by the Mediator.
 Expected in CJ's game: catching a pass or a rebound no longer shoves you off in some direction; steals and throw-ins look calmer.
 Results (Agent): -
 Verdict (Mediator): -
@@ -462,7 +463,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M102: The man who catches a throw-in does not dribble straight into the defender on him
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, after M99
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, not before M107 is reviewed (M107's line 3 shows how much of it is left) and CJ's yes to "Passes if"
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
@@ -478,7 +479,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M76: The brick sound only for real bricks: full for long shots, softer for mid-range, none for dunks
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: the second chat, 3rd
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: the second chat, now
 Why: CJ, 18 Dec 03:04: "the brick noise (ball bouncing off the rim after a bad miss) plays on any contact. it should only happen from long
 field goals as is, a less intense version for mid range bricks, and none for dunks, because it will trigger 3-4 times due to minor contacts."
 Today: `src/fx.js` 474-478 plays `fxPlay('rim', 0.15 + lv * 0.85)` on every new rim contact, scaled only by ball speed; a dunk has its own
@@ -529,7 +530,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M69: Bug-log replay works again (it crashes in the help defender's drawing)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, 4th
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, after M76
 Why: CLAUDE.md: "Glitches: ask for a bug log, don't guess"; the replay is how a log is read in motion. Mediator, 18 Dec 03:20 (M65): `node
 tools/buglog.js mediator/buglogs/2026-12-18-0230-gather-skate.json.gz --replay` crashes in Chromium on main and on the log's commit 443c0fd:
 `drawHelp` (src/help.js 291) "Cannot set properties of undefined (setting 'visible')", from renderState (src/loop.js 94), before any frame.
