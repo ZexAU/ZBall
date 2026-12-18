@@ -339,7 +339,7 @@ its Why line are met.
 ## Open tasks
 
 ## M99: 5v5: the passer looks once more as he lets go, and keeps the ball if the lane has shut
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes        For: the main chat, after M98
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes        For: the main chat, after M98
 Why: CJ, 18 Dec 13:42 and 15:28: a pass because it is "the correct decision". M91 (archive): of 48 passes lost in play, 40 were no longer open when the ball left his hands.
 Passes if: a bot holds on to a pass that has stopped being open, as a person would, and still gets caught out when his IQ is low.
 Spec: inside `fiveFree`: at the release the same read (`fivePassRead`) once more, through his IQ; shut: he keeps the ball and decides again. The release time does not change.
