@@ -5,24 +5,20 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, Agent, after M80 and M81)
+## Now (18 Dec 2026, 12:50, Agent main chat, after M88 and M83's sizing)
 
-**Ready for review from this chat: M80 and M81** (Results in `mediator/TASKS.md`).
-- M80: the thrower's limits on every throw-in (`liveRestarts`): he takes the ball from outside the line, may move 1 m along it (FIBA 17.3.1),
-  cannot dribble, shoot or start a finish, and stepping on with it is a violation; 1v1 no shot until he is on the court and has dribbled.
-  Bots: round the basket support at its real size and on its near side; step back from the line before aiming the pass.
-- M81: after a make (`liveAfterMake` with `liveRestarts`) the ball is dead under the basket; the nearest player of the team scored on takes it,
-  walks out behind the end line and passes it in (run along the line allowed, 5 s).
-- Both: regression same as baseline with the switch off and on (no re-record); `npm run check` passes.
-- Still wrong (in Results): one 5v5 freeze per 5 games in each run (bodies jammed in mid-court, M71's class: CJ's fail-safe note); end-line
-  passes intercepted 17 to 19 %; a pass to a team-mate behind the end line not built.
+**Waiting on:** the Mediator, to review M83's sizing (Results in `mediator/TASKS.md`) and write its build tasks. The main chat builds those next, part A
+first; tonight's overnight run depends on them.
+- M88 Done (archive): a throw-in off a defender's body stays the thrower's; 1v1 has no dead end.
+- M83 (sizing only, nothing built): seats 3 to 5 can play the ball by re-binding who fills `off` and `help` (route (i)); a throwaway trial ran two 5v5 games
+  to the end with 11 of 12 extra seats shooting and 1v1/2v2 unchanged. It shows the route runs, not how it plays; nobody has looked at it on screen.
+- Second chat: M87, M89, M76, M69, M68, M66. Duet: M85. Parked: M30, M27, M26, M11.
 
-**Waiting on:** the Mediator, on M80, M81 (and M59, M56 from the other Agent chat). Open: M30, M27, M26, M11.
+**Still wrong:** 5v5 games can freeze after a make (M85; also 5v5 seed 3 on main since M88).
+**Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
 **Proposals for the Mediator** (not tasks):
-- M81: the bot inbounder should read whether its pass is open (`icIntercept`) and wait, run the line or pass to the open man.
-- 5v5 freezes: the inbounder or the taker stands still among packed bodies (one placeholder seat that never moves); M71, M80 and M81 runs each have one.
-- M53: M51's after-make taker should go round bodies, and the scoring team leave the space under its own net (kept from the last "Now").
+- The bug log records the first four seats only (src/buglog.js 28): once all ten play, a 5v5 glitch is not fully in CJ's file.
 - The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ## Switch register
@@ -157,6 +153,26 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (18 Dec 2026, Agent, after M80 and M81)
+
+**Ready for review from this chat: M80 and M81** (Results in `mediator/TASKS.md`).
+- M80: the thrower's limits on every throw-in (`liveRestarts`): he takes the ball from outside the line, may move 1 m along it (FIBA 17.3.1),
+  cannot dribble, shoot or start a finish, and stepping on with it is a violation; 1v1 no shot until he is on the court and has dribbled.
+  Bots: round the basket support at its real size and on its near side; step back from the line before aiming the pass.
+- M81: after a make (`liveAfterMake` with `liveRestarts`) the ball is dead under the basket; the nearest player of the team scored on takes it,
+  walks out behind the end line and passes it in (run along the line allowed, 5 s).
+- Both: regression same as baseline with the switch off and on (no re-record); `npm run check` passes.
+- Still wrong (in Results): one 5v5 freeze per 5 games in each run (bodies jammed in mid-court, M71's class: CJ's fail-safe note); end-line
+  passes intercepted 17 to 19 %; a pass to a team-mate behind the end line not built.
+
+**Waiting on:** the Mediator, on M80, M81 (and M59, M56 from the other Agent chat). Open: M30, M27, M26, M11.
+
+**Proposals for the Mediator** (not tasks):
+- M81: the bot inbounder should read whether its pass is open (`icIntercept`) and wait, run the line or pass to the open man.
+- 5v5 freezes: the inbounder or the taker stands still among packed bodies (one placeholder seat that never moves); M71, M80 and M81 runs each have one.
+- M53: M51's after-make taker should go round bodies, and the scoring team leave the space under its own net (kept from the last "Now").
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ### Now (replaced) (18 Dec 2026, Agent main chat, after M59)
 
