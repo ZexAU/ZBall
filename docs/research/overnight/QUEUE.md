@@ -92,7 +92,7 @@ Write: `docs/research/overnight/W5.md`
 As W1, games `game_2v2_31` and `_32`.
 
 ### S4: The whole list, ranked
-Status: In progress (02:59, 19 Dec, Adelaide)
+Status: Done (03:02, 19 Dec, Adelaide)
 Needs: S1, S2, S3
 Write: `docs/research/overnight/S4-ranked.md`
 Read the three reports and check them: open the code at every LIST, WORTH and GATE entry they rank in their top ten, and say which are wrong or double. Then one ranked list of at most 20: what the bots can never do, what stops it, how often it bites, and **what kind of change would lift it** (an option becomes a place or an act scored from facts; a value is learned; a gate goes) without writing any. Last: if only a learned value replaced our scores (M108) and nothing else changed, which of the 20 would still stand? CJ's first five lines matter most here.
