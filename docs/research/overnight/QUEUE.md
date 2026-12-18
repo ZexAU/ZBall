@@ -35,7 +35,7 @@ Write: `docs/research/overnight/W1.md`
 You know basketball; you do not know this game. The files are bot games: where everybody was, 60 times a second. Read its README, then games `game_5v5_31`, `_32`, `_33`. List **at most 10** things that do not look like real basketball, worst first. For each: what you saw in one plain sentence; the game and the exact times of three examples; how often it happens (count it); how sure you are; and what would make you wrong. Look for what players, coaches and crowds would notice: where people go, who is open and ignored, who stands still, what happens after a basket, a steal, a rebound, a missed shot. Do not explain causes and do not propose fixes.
 
 ### L1: What is a position worth? Build the judge and the learner
-Status: Open
+Status: In progress (02:36, 19 Dec, Adelaide)
 Needs: nothing
 Write: `docs/research/overnight/L1.md`, code in `tools/research/value/`
 This is the groundwork of M108 in `mediator/TASKS.md` (read that task first, and the README that `tools/stall-find.js --track` writes beside its files). CJ's yes to its "Passes if", 19 Dec 02:05: on games it has never seen, the learned value is closer to the points that really came than our own scores are, by more than chance.
