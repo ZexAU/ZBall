@@ -328,7 +328,7 @@ its Why line are met.
 ## Open tasks
 
 ## M88: Throw-in calls: the ball goes to the right team when a defender touches the pass, and 1v1 has no dead end
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (two lines in the throw-in stage, the count)        For: the main chat, 1st
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (two lines in the throw-in stage, the count)        For: the main chat, 1st
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:03: "offside is broken". Found checking M80 and
 M81 (archive): (a) a throw-in pass that hits a defender's body in the step it leaves the hand and goes out is given to the defender's team, because
 src/rules.js 521 sets `rules.lastTouch = 'you'` after the defender's touch (22 of 167 makes in 2v2, 24 of 184 in 5v5, seeds 1-3); (b) in 1v1 a player whose
@@ -345,7 +345,24 @@ Pass lines:
 Keep it lean. Report a hitch at once.
 Reading rule: exact counts. Stop condition: none.
 Expected in CJ's game: if your throw-in is knocked out by a defender, you keep the ball; in 1v1 you never get stuck holding it after a throw-in.
-Results (Agent): -
+Results (Agent): built 18 Dec, commit 7a66a47 (main). Files: src/rules.js (the hold stage of `stepRules`: `lastTouch` is written as the thrower while he
+holds the ball, no longer over a touch in the step it leaves his hands; 1v1 ends the throw-in on `ib.dribbled`, set by any dribble since he took it),
+tools/throwin-script.js (`--dead`, line 3's script), docs/rules.md. Root cause fixed, no threshold or timer added.
+1. liveRestarts 0 (as the default, browser and headless): "same as baseline" both; with it on also "same as baseline" both, no re-record.
+   `npm run check` passes to the end.
+2. `node tools/stall-find.js --sizes 2,5 --seeds 1-3 --log ...`, every throw-in (sideline and end line), read from the logs:
+   | | 2v2 before | 2v2 after | 5v5 before | 5v5 after |
+   |---|---|---|---|---|
+   | Throw-in passes | 299 | 324 | 333 | 262 |
+   | Hit a defender's body, then went out | 55 | 58 | 63 | 51 |
+   | of those, called "last touched by" the thrower's side | 25 | **0** | 28 | **0** |
+   (The Mediator's 22 and 24 counted makes only; these count every throw-in.)
+3. `node tools/throwin-script.js --dead` (1v1 full court, the dribble picked up 0.09 m outside the line, then the shot stick):
+   before: still a throw-in 0.28 m inside the line, "No shot on a throw-in: pass it in", 0 shots, "5 seconds (throw-in) violation";
+   after: "stepped onto the court with it (1v1). Clocks start.", 1 shot released, no violation.
+   The pick-up is set by the script (the state change a crowding defender's forced pick-up makes), not forced by a defender; the rest is pad input.
+Still wrong, not this task: 5v5 seed 3 now freezes at 421.1 s (the games part ways after the first changed call): the ball dead under the basket after a make,
+the taker 1.1 m from it. The known 5v5 freeze after a make (M81, seed 4), for M85. In the three-seed run before the change no game froze.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
