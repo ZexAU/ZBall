@@ -102,6 +102,26 @@ function endLineLost(lines) {
   out.lost = out.inter + out.out + out.caughtLost;
   return out;
 }
+// M96 (CJ: "sequences of back to back turn overs"): every throw-in, after a make or not, and whether it was lost, by endLineLost's rule (intercepted; out or a
+// violation before a touch inside; caught, then out or a violation within 1.5 s). A throw-in lost right after a lost one: the next throw-in in the list, begun within 3 s
+// of that loss. run: the longest unbroken row of lost ones joined that way.
+function throwInRuns(lines) {
+  const R = []; for (const l of lines || []) { const m = String(l).match(/^\s*([\d.]+)s RULES\s+(.*)$/); if (m) R.push({ t: +m[1], x: m[2].replace(/\s+/g, ' ').trim() }); }
+  const start = x => (x.match(/^Throw-in for (blue|red) /) || x.match(/^After the made (?:basket|free throw): the ball is dead under the basket\. .*?\((blue|red), /) || [])[1];
+  const out = { n: 0, lost: 0, inter: 0, after: 0, run: 0 }; let prev = null, row = 0;
+  for (let i = 0; i < R.length; i++) {
+    const me = start(R[i].x); if (!me) continue;
+    out.n++; const O = me === 'blue' ? 'red' : 'blue'; let touch = null, lost = null;
+    for (let j = i + 1; j < R.length; j++) { const { t, x } = R[j]; if (start(x) || /^Final:/.test(x)) break;
+      const to = (x.match(/Ball to (blue|red)\.$/) || [])[1];
+      if (touch == null && /^Throw-in touched in/.test(x)) { if (/\(intercepted\)/.test(x)) { lost = t; out.inter++; break; } touch = t; continue; }
+      if (touch != null && t > touch + 1.5) break;
+      if (to) { if (to === O) lost = t; break; } }
+    if (lost != null) { out.lost++; if (prev != null && R[i].t - prev <= 3) { out.after++; row++; } else row = 1; out.run = Math.max(out.run, row); }
+    prev = lost;
+  }
+  return out;
+}
 const M93_SELFTEST = () => {
   const lines = ['    0.20s CHOICE away2 def stay 0.00,0.00 0.40 top of stay=0.40,help=0.30',
     '    1.00s CHOICE home1 ball pass 10.00,2.00 0.80 top of pass=0.80,shoot=0.50',
@@ -128,7 +148,7 @@ const M93_SELFTEST = () => {
   console.log(`\nM93 self-test: one game ${ok ? 'EXACTLY as worked out by hand' : 'DIFFERS\n got  ' + canon(got) + '\n want ' + canon(want)}; two games merged ${ok2 ? 'add up' : 'DO NOT add up'}; a known-bad case (one point more at the end) ${bad ? 'is caught' : 'IS NOT CAUGHT'}`);
   return ok && ok2 && bad;
 };
-module.exports = { choiceCollect, choiceMerge, choicePrint, choiceParse, endLineLost };
+module.exports = { choiceCollect, choiceMerge, choicePrint, choiceParse, endLineLost, throwInRuns };
 if (require.main !== module) return;
 if (process.argv[2] === '--selftest') process.exit(M93_SELFTEST() ? 0 : 1);
 const dir = process.argv[2];

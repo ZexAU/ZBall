@@ -541,7 +541,7 @@ class Bot {
     const ib = rules.inbound, held = simTime - ib.holdT, p = playerBody.translation();
     this.choice = null; this.shot = null; this.thinkT = -1;
     if (ib.endLine && !ib.wasOut) {   // M81: walk out behind the end line first (round the basket support), then the throw-in as M71
-      const w = botRoundBodies(p, ib.spot.x + Math.sign(ib.spot.x) * 0.5, ib.spot.z), m = botStick(w.x - p.x, w.z - p.z, 1);
+      const w = botRoundBodies(p, ib.spot.x + Math.sign(ib.spot.x) * 0.5, ib.spot.z, P.inboundGuard > 0 ? P.inboundSpace : undefined), m = botStick(w.x - p.x, w.z - p.z, 1);
       return { ...BOT_NEUTRAL, ...m };
     }
     if (!twoOn()) { const m = botStick(-p.x * 0.2, -p.z, 0.8); return { ...BOT_NEUTRAL, ...m }; }
@@ -833,6 +833,7 @@ class Bot {
     if (protect) g = rimSpot(dteam);
     const gb = seal || chasing || back || protect ? null : this.reachIn(t, p);   // a dribble out on its side: step in and take a swipe at it
     if (gb) g = gb;
+    if (!seal) g = inboundGoal(dteam, t.x, t.z, g);   // M96: off the man throwing it in, inside the line
     if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
     const dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     let mx = dx, mz = dz, k = Math.min(1, d / 0.45) * (simTime < this.rec.until ? P.botStealRecoverSpeed : 1);

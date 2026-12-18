@@ -124,10 +124,23 @@ const GAME = size => `(() => {
   // M89: sim seconds in a throw-in, by stage (fetching the ball, holding it, the pass in the air), after a make (end) and the others
   const tiT = { fetch: 0, hold: 0, pass: 0, end: 0, side: 0 };
   const tiStep = () => { const ib = rules.inbound; if (!ib || rules.phase !== 'live') return; const d = 1 / P.hz; tiT[ib.stage] += d; tiT[ib.endLine ? 'end' : 'side'] += d; };
+  // M96: while a throw-in is held, every step, from the body positions: opponents within 1 m of the thrower (centre to centre), touching him (two body radii and
+  // the contact gap, src/contact.js), and with part of the body over the boundary line. began: it was so when he took the ball (then out: how long until it
+  // ended); later: it came about afterwards (late: which, when, who, how far, his speed toward the thrower, the thrower's toward him, where). touchT: the last step an opponent touched him.
+  const crowd = { n: 0, steps: 0, near: 0, touch: 0, over: 0, nearIn: 0, touchIn: 0, overIn: 0, nearLate: 0, touchLate: 0, overLate: 0, late: [], out: [], ends: [] }; let cr = null;
+  const crowdStep = () => { const ib = rules.inbound, on = ib && ib.stage === 'hold' && rules.phase === 'live';
+    if (!on || (cr && cr.t !== ib.holdT)) { if (cr) { crowd.n++; for (const k of ['near', 'touch', 'over']) { if (cr[k]) crowd[k + 'In']++; if (cr[k + 'L']) crowd[k + 'Late']++; } crowd.out.push(...cr.out); crowd.ends.push({ t: +simTime.toFixed(2), touchT: cr.touchT }); cr = null; } if (!on) return; }
+    const first = !cr; if (first) cr = { t: ib.holdT, was: { near: new Set(), touch: new Set(), over: new Set() }, out: [], touchT: null };
+    const a = playerBody.translation(), now = { near: false, touch: false, over: false }; crowd.steps++;
+    for (const p of players) { if (!playerOn(p) || p.team === ib.team) continue; const t = posOf(p), d = Math.hypot(t.x - a.x, t.z - a.z);
+      const is = { near: d < 1.0 - 1e-3, touch: d < 2 * PR + 0.045, over: Math.abs(t.x) > COURT_X - PR + 1e-3 || Math.abs(t.z) > COURT_Z - PR + 1e-3 };
+      for (const k in is) { const W = cr.was[k]; if (is[k]) { now[k] = true; cr[k] = true; if (first) W.add(p.id); else if (!W.has(p.id)) { if (!cr[k + 'L'] && crowd.late.length < 400) { const v = roleMotion(p), n = { x: (a.x - t.x) / (d || 1), z: (a.z - t.z) / (d || 1) }; crowd.late.push([k, +simTime.toFixed(2), p.id, r2(d), r2(v.vx * n.x + v.vz * n.z), r2(-(pl.vx * n.x + pl.vz * n.z)), ib.endLine && !ib.wasOut ? 'walking out' : ib.endLine ? 'end line' : 'sideline']); } cr[k + 'L'] = true; } } else if (W.has(p.id)) { W.delete(p.id); cr.out.push([k, +(simTime - ib.holdT).toFixed(2)]); } } }
+    for (const k in now) if (now[k]) crowd[k]++;
+    if (now.touch) cr.touchT = +simTime.toFixed(2); };
   const THAW = ${JSON.stringify(THAW)}; let thaw = null;
   const FROZEN = ${FROZEN_S}; let frozen = null;   // M78: sim seconds in one stall before the game is called frozen
   while (rules.phase !== 'over' && simTime < CAP) {
-    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); tiStep(); }
+    for (let k = 0; k < 12; k++) { D.play(1, pad); placeStep(); fatStep(); seatStep(); tiStep(); crowdStep(); }
     const e = ev(), st = ctl.state, stuck = st === 'free' || st === 'held' || st === 'mate';
     if (!stuck || e !== lastEv) {
       if (thaw && thaw.freed === null) thaw.freed = +(simTime - thaw.at).toFixed(2);
@@ -253,7 +266,7 @@ const GAME = size => `(() => {
     audit.possLen = { n: L.length, median: L.length ? +L[Math.floor(L.length / 2)].toFixed(2) : null, under5: L.filter(x => x < 5).length }; }
   // (e) usage: each seat's share of its team's field-goal attempts and turnovers (statsPlayerBox)
   audit.usage = players.filter(playerOn).map(p => { const b = statsPlayerBox(p.id); return { id: p.id, team: p.team, fga: b.fga, tov: b.tov }; });
-  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
+  return JSON.stringify({ over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, crowd, walkAt: rl.filter(l => /throw-in violation \\(stepped onto the court/.test(txt(l))).map(l => at(l)), thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
     placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, passes, lowShots, passRead: typeof FIVE !== 'undefined' && FIVE.read || null, frozen, frozenAfter: FROZEN,
     choiceLines: logs.filter(l => l.indexOf('CHOICE') >= 0), choicePoss: (STATS.poss || []).map(p => ({ t: p.t, team: p.team, home: p.home, away: p.away })), choiceEnd: { home: rules.box.home.pts, away: rules.box.away.pts },
     elLines: rl.filter(l => /After the made|Throw-in|Ball to|Steal by|Final:/.test(l)) });   // M93: read below (choiceAgg, endLineLost), not kept
@@ -269,7 +282,7 @@ const GAME = size => `(() => {
       r = JSON.parse(g.run(GAME(size)));
       // M93: the choices table's sums for this game (tools/stall-hunt-sum.js choiceCollect: every CHOICE line with the possession it falls in) and the
       // end-line throw-ins after a make (endLineLost: lost, kept); the raw lines are not kept in the file
-      r.choiceAgg = SUM.choiceCollect(r.choiceLines, r.choicePoss, r.choiceEnd); r.endLineLost = SUM.endLineLost(r.elLines);
+      r.choiceAgg = SUM.choiceCollect(r.choiceLines, r.choicePoss, r.choiceEnd); r.endLineLost = SUM.endLineLost(r.elLines); r.tiRuns = SUM.throwInRuns(r.elLines);
       delete r.choiceLines; delete r.choicePoss; delete r.choiceEnd; delete r.elLines;
       if (LOGF) { const txt = JSON.parse(g.run('JSON.stringify(window.__log.lines())')).join('\n') + '\n', base = LOGF + '-' + size + 'v' + size + '-' + seed;   // M64: the whole log; M82: gzipped when FILE ends in .gz
         if (/\.gz$/.test(LOGF)) fs.writeFileSync(LOGF.replace(/\.gz$/, '') + '-' + size + 'v' + size + '-' + seed + '.txt.gz', require('zlib').gzipSync(txt)); else fs.writeFileSync(base + '.txt', txt); }

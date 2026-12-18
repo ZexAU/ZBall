@@ -112,6 +112,7 @@ function rimSpot(team) {
 // M79 (fatigueOn): it runs at most at its own jog unless it chooses to sprint (src/fatigue.js fatBotSprint; worth: the caller's say
 // that this play is worth a sprint), h.sprint. With fatigue off the choice is always on and nothing changes.
 function ownBodyStep(p, g, dt, run, worth) {
+  if (rules.inbound) g = inboundGoal(p.team, p.h.x, p.h.z, g);   // M96
   const h = p.h, b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
   const spr = fatBotSprint(p, !!worth);
   if (spr !== !!h.sprint && fatigueOn()) log('BOT', p.name + (spr ? ': sprints (' + (ctl.state === 'free' ? 'a loose ball' : transitionNow() ? 'transition' : 'the play is worth it') + ')' : ': no sprint, runs at its jog'));
@@ -266,6 +267,7 @@ function helpMove(p, dt) {
     contactWant(p.id, h.wantX ?? h.vx, h.wantZ ?? h.vz); h.wantX = h.wantZ = undefined;
     const c = contactVel(p.id, h.vx, h.vz); h.vx = c.vx; h.vz = c.vz;
   }
+  if (rules.inbound) { const c = inboundStop(p.team, h.x, h.z, h.vx, h.vz, dt); h.vx = c.vx; h.vz = c.vz; }   // M96: off the thrower, inside the line
   if (Math.abs(t.x - h.x) > 1e-6 || Math.abs(t.z - h.z) > 1e-6) p.body.setTranslation({ x: h.x, y: FEET + h.jy, z: h.z }, true);
   p.cc.computeColliderMovement(p.col, { x: h.vx * dt, y: 0, z: h.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
   const m = p.cc.computedMovement(), want = Math.hypot(h.vx, h.vz), got = Math.hypot(m.x, m.z) / dt, s = got > want + 1e-6 ? want / got : 1;

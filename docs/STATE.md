@@ -13,8 +13,7 @@ Tonight's overnight run depends on them.
   are exact (five seeded games, 0 frozen); not watched on screen. The pass score changed too (what the pass gains, no flat bonus), for the Mediator to judge.
 - **Still wrong in 5v5:** about 10 shots a game at 1%, nearly all from a man picked up full court whose dribble is dead and whose team-mates are past the 16 m a pass can fly or guarded (step 3).
   Men away from the ball still stand on set spots and let the ball through (M91, step 3).
-- Second chat (16:12): M92 and M89 wait for review: bots keep 87 to 89% of throw-ins after a make (70 to 80% before), but about 1 throw-in in 100 is still a step onto the court. Next: 5v5
-  step 4, once written. Duet: M93 and M94 Done.
+- Second chat (17:25): M96 waits for review: opponents keep 1 m off the thrower and inside the line, bot or person; bodies touch in 2% of throw-ins (31% before), nearly all in the first tenth of a second. Next: 5v5 step 4, once written. Duet: M93 and M94 Done.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
@@ -53,6 +52,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `foulsOn` (Rules > Fouls) | true, false | false (M57) | default (the /test/ list had fouls off; main had them on before) |
 | `liveRestarts` (Rules > Throw-ins without placing) | 0, 1 | 1 (M71) | testing (M71); full court; 0 = the pause and the placed inbound; inside it the thrower's limits (M80) and, with liveAfterMake, the end-line throw-in after a make (M81) |
 | `jumpBallKeep` (Player > Keep speed in a jump with the ball) | 0, 1 | 1 (M67) | testing (M67); 0 = a jump with the ball slows to the jump shot's drift at take-off |
+| `inboundGuard` (Rules > Nobody crowds the thrower), with `inboundSpace` 1.0 m | 0, 1 | 1 (M96) | testing (M96); 0 = opponents may stand over the line and in the thrower's face |
 | `inboundRead` (Rules > Bots read the throw-in), with `inboundSafe` 0.12 s (for training) | 0, 1 | 1 (M89) | testing (M89); 0 = the bot waits 0.8 to 2 s and passes without looking |
 | `contactAll` (Body contact > Every body pushes), with `giveWaySpeed` 1.5 m/s (a feel value) | 0, 1 | 1 (M92) | testing (M92); 0 = only you, the defender and the off-ball teammate push; anyone else is a wall |
 | `takerFailsafe` (Rules > Fail-safe: next man takes it), with `takerStuck` 2 s | 0, 1 | 1 (M92) | testing (M92); 0 = a game waits for the named taker however long he is stuck |

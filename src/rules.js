@@ -269,6 +269,77 @@ const rulesInboundKeepOff = who => !!(rules.inbound && rules.inbound.stage === '
 // the end line he may run along it (M81: ib.endLine).
 const rulesYouOut = (pad = 0.12) => { const p = playerBody.translation(); return isOut(p.x, p.z, pad); };   // pad 0.12: a foot on the line counts as out; -0.15: clearly out
 const rulesNoShot = () => !!(rules.on && rules.inbound && rules.inbound.stage === 'hold' && P.liveRestarts > 0);
+// M96 (P.inboundGuard): NOBODY CROWDS THE THROWER. While he holds the throw-in, and until his pass has crossed the line, no opponent's body may be over
+// the boundary line (NBA Rule 8 Section II) nor come within P.inboundSpace of him (FIBA Art. 17; data/reference/throw-in-rule.json 'defender-off-line'). It
+// holds for a person and a bot alike, as the thrower's own limit does: the body slows to a stop at the limit (inboundStop), nobody is moved and
+// nothing is called. Someone already too close, or already outside, may only move away, or in. The bots also choose it (inboundGoal).
+function inboundGuardOn() {
+  const ib = rules.inbound; if (!(P.inboundGuard > 0) || !rules.on || !ib || !(P.liveRestarts > 0)) return false;
+  if (ib.stage === 'hold') return true;
+  if (ib.stage !== 'pass') return false;
+  const b = ballBody.translation(); return isOut(b.x, b.z, 0);
+}
+// The velocity an opponent at (x, z) may have this step.
+function inboundStop(team, x, z, vx, vz, dt) {
+  if (!inboundGuardOn() || team === rules.inbound.team) return { vx, vz };
+  const most = gap => gap <= 0 ? 0 : Math.min(gap / dt, Math.sqrt(2 * P.defAccel * gap));   // the speed he can still stop from inside the gap
+  const p = playerBody.translation(), dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), LX = COURT_X - PR, LZ = COURT_Z - PR;
+  const line = () => {
+    if (vx * Math.sign(x) > 0) vx = Math.sign(x) * Math.min(Math.abs(vx), most(LX - Math.abs(x)));
+    if (vz * Math.sign(z) > 0) vz = Math.sign(z) * Math.min(Math.abs(vz), most(LZ - Math.abs(z))); };
+  line();
+  if (d > 1e-6 && d < P.inboundSpace + 2) {
+    const into = (vx * dx + vz * dz) / d, his = Math.max(0, -(pl.vx * dx + pl.vz * dz) / d), ok = Math.max(0, most(d - P.inboundSpace) - his);   // his: the thrower coming at him takes part of the gap
+    if (into > ok) { vx -= (into - ok) * dx / d; vz -= (into - ok) * dz / d; line(); }
+  }
+  return { vx, vz };
+}
+// Where a bot goes instead of g while the other team has a throw-in: inside the line, off the thrower (or off where the ball will be taken, while it
+// is being fetched), and round him when he is in the way.
+function inboundGoal(team, x, z, g) {
+  const ib = rules.inbound;
+  if (!(P.inboundGuard > 0) || !rules.on || !ib || !(P.liveRestarts > 0) || team === ib.team || (ib.stage === 'pass' && !inboundGuardOn())) return g;
+  const LX = COURT_X - PR - 0.1, LZ = COURT_Z - PR - 0.1, inside = q => ({ ...q, x: Math.max(-LX, Math.min(LX, q.x)), z: Math.max(-LZ, Math.min(LZ, q.z)) });
+  // the thrower, 0.25 s on: they clear the way he is walking (out from under the basket after a make)
+  const at = playerBody.translation(), p = ib.stage === 'fetch' && !ib.endLine ? ib.spot : { x: at.x + pl.vx * 0.25, z: at.z + pl.vz * 0.25 }, R = P.inboundSpace > 0 ? P.inboundSpace + 0.3 : 0;
+  // off him: straight away from him (into the court when there is no telling)
+  const off = q => { let ox = q.x - p.x, oz = q.z - p.z, l = Math.hypot(ox, oz); if (l >= R) return q;
+    if (l < 0.05) { ox = -p.x; oz = -p.z; l = Math.hypot(ox, oz) || 1; }
+    const a = inside({ x: p.x + ox / l * R, z: p.z + oz / l * R }); if (Math.hypot(a.x - p.x, a.z - p.z) >= R - 0.05) return { ...q, ...a };
+    const b = inside(p), il = Math.hypot(b.x - p.x, b.z - p.z) || 1; return { ...q, x: p.x + (b.x - p.x) / il * R, z: p.z + (b.z - p.z) / il * R }; };   // squeezed against the line: in front of him
+  g = off(inside(g));
+  const mx = x - p.x, mz = z - p.z, md = Math.hypot(mx, mz);
+  if (R > 0 && md < R) {                                                                  // too close now: away first, and out of his way sideways when he is coming
+    let ox = mx / (md || 1), oz = mz / (md || 1); const sp = Math.hypot(pl.vx, pl.vz);
+    if (sp > 0.5) { const s = (mx * pl.vz - mz * pl.vx) >= 0 ? 1 : -1; ox += s * pl.vz / sp; oz += -s * pl.vx / sp; const l = Math.hypot(ox, oz) || 1; ox /= l; oz /= l; }
+    const a = inside({ x: x + ox * 1.5, z: z + oz * 1.5 }); return { ...g, ...(Math.hypot(a.x - p.x, a.z - p.z) > md + 0.1 ? a : off(inside({ x, z }))) };
+  }
+  const ax = g.x - x, az = g.z - z, L = Math.hypot(ax, az);
+  if (R > 0 && L > 1e-6) {
+    const al = -(mx * ax + mz * az) / L, sd = (mx * az - mz * ax) / L;                        // he is al ahead on the way and sd to one side of it
+    if (al > 0 && al < L && Math.abs(sd) < R - 0.1) { const s = sd >= 0 ? 1 : -1, w = k => inside({ x: p.x + az / L * k * R * 1.1, z: p.z - ax / L * k * R * 1.1 }), a = w(s), b = w(-s);
+      const c = Math.hypot(a.x - p.x, a.z - p.z) >= R * 0.9 ? a : b; return { ...g, x: c.x, z: c.z }; }
+  }
+  return g;
+}
+// The thrower stops short of an opponent's body instead of pressing into it (it would stop him anyway); along it he walks on.
+function inboundShort(vx, vz, dt) {
+  if (!(P.inboundGuard > 0) || !rulesNoShot()) return { vx, vz };
+  const p = playerBody.translation();
+  for (const q of players) {
+    if (!playerOn(q) || q.team === rules.inbound.team) continue;
+    const t = fivePos(q), dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz), gap = d - 2 * PR - CONTACT_GAP - 0.02; if (d < 1e-6 || gap > 1.5) continue;
+    const into = (vx * dx + vz * dz) / d, ok = gap <= 0 ? 0 : Math.min(gap / dt, Math.sqrt(2 * P.decel * gap)); if (into > ok) { vx -= (into - ok) * dx / d; vz -= (into - ok) * dz / d; }
+  }
+  return { vx, vz };
+}
+// M92's contact never carries the thrower toward the court: what a push adds that way is taken off again.
+function inboundPushed(p, v0x, v0z, vx, vz) {
+  if (!(P.inboundGuard > 0) || !rulesNoShot() || !rulesYouOut(0)) return { vx, vz };
+  if (Math.abs(p.x) > COURT_X) { const s = -Math.sign(p.x); if (vx * s > Math.max(0, v0x * s)) vx = s * Math.max(0, v0x * s); }
+  if (Math.abs(p.z) > COURT_Z) { const s = -Math.sign(p.z); if (vz * s > Math.max(0, v0z * s)) vz = s * Math.max(0, v0z * s); }
+  return { vx, vz };
+}
 function rulesThrowInLimit(p, vx, vz, dt) {   // src/player.js: the thrower's velocity, held within 1 m of the spot along the line
   const ib = rules.inbound; if (!rulesNoShot() || ib.endLine || !(P.liveRestarts > 0)) return null;
   const side = Math.abs(ib.spot.z) > COURT_Z, along = side ? p.x - ib.spot.x : p.z - ib.spot.z, v = side ? vx : vz, next = along + v * dt;

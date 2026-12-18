@@ -121,9 +121,10 @@ function stepPlayer(dt) {
     const s = Math.hypot(pl.vx, pl.vz);
     if (s < pl.airV0) { if (s > 1e-6) { pl.vx *= pl.airV0 / s; pl.vz *= pl.airV0 / s; } else { pl.vx = vx0; pl.vz = vz0; } }
   }
-  { const L = typeof rulesThrowInLimit === 'function' && rules.inbound ? rulesThrowInLimit(playerBody.translation(), pl.vx, pl.vz, dt) : null; if (L) { pl.vx = L.vx; pl.vz = L.vz; } }   // M80: a throw-in's thrower stays within 1 m of the spot along the line
+  { const L = typeof rulesThrowInLimit === 'function' && rules.inbound ? rulesThrowInLimit(playerBody.translation(), pl.vx, pl.vz, dt) : null; if (L) { pl.vx = L.vx; pl.vz = L.vz; }
+    if (rules.inbound) { const c = inboundShort(pl.vx, pl.vz, dt); pl.vx = c.vx; pl.vz = c.vz; } }   // M80: a throw-in's thrower stays within 1 m of the spot along the line
   // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
-  contactWant('you', tx, tz); { const c = contactVel('you', pl.vx, pl.vz); pl.vx = c.vx; pl.vz = c.vz; }
+  contactWant('you', tx, tz); { const c0 = contactVel('you', pl.vx, pl.vz), c = inboundPushed(playerBody.translation(), pl.vx, pl.vz, c0.vx, c0.vz); pl.vx = c.vx; pl.vz = c.vz; }
   if (pl.finGather) { const g = pl.finGather, u = Math.max(0, Math.min(1, g.t / g.dur)), br = 1 - P.finGatherBrake * u * u * (3 - 2 * u); pl.vx = g.vx0 * br; pl.vz = g.vz0 * br; }   // the gather keeps its own run (src/finishing.js)
 
   // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
@@ -170,7 +171,7 @@ function stepPlayer(dt) {
   const wantH = Math.hypot(pl.vx, pl.vz);
   // what actually happened becomes the velocity (walls stop you dead, no stored speed)
   { const got = Math.hypot(m.x, m.z) / dt, k = got > wantH + 1e-6 ? wantH / got : 1; pl.vx = m.x / dt * k; pl.vz = m.z / dt * k; }   // a push out of an overlap never becomes speed
-  { const c = contactKeep('you', pl.vx, pl.vz); pl.vx = c.vx; pl.vz = c.vz; }   // in contact: the pair's speed (src/contact.js)
+  { const c0 = contactKeep('you', pl.vx, pl.vz), c = inboundPushed(playerBody.translation(), pl.vx, pl.vz, c0.vx, c0.vz); pl.vx = c.vx; pl.vz = c.vz; }   // in contact: the pair's speed (src/contact.js)
   if (wantH > 1 && Math.hypot(pl.vx, pl.vz) < wantH * 0.5) { const tN = simTime * 1000; if (!stepPlayer.blk || tN - stepPlayer.blk > 1000) log('PLAYER', 'Blocked by wall at ' + wantH.toFixed(2) + ' m/s'); stepPlayer.blk = tN; }
   pl.landT = Math.max(0, pl.landT - dt); pl.stompCd = Math.max(0, pl.stompCd - dt);
   if (pl.grounded && !wasG && pl.vy < -1) { pl.landVy = pl.vy; pl.landT = 0.05; }

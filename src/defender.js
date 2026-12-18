@@ -172,7 +172,7 @@ function stepDefender(dt) {
     // a shot up: seal the nearest opponent off the glass; a post-up: chest to their back (src/contact.js)
     const box = sw ? null : boxOutSpot(t), post = sw || box ? null : postSpot(seen);
     const chase = sw || box || post ? null : rulesDefChase();
-    const g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post || defAvoid(t, chase || defGuardPoint(seen, defSeenClosing(seen))), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
+    const g = sw ? { x: t.x + sw.x * 3, z: t.z + sw.z * 3 } : box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post || defAvoid(t, inboundGoal(CTX.dfn.team, t.x, t.z, chase || defGuardPoint(seen, defSeenClosing(seen)))), dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     // STANCE: square to the handler it slides (defSide) and backpedals (defBack). Left more than defOpenDist from the
     // guard spot in a direction its hips don't face, it opens up and runs at full speed, and squares up again once it
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
@@ -207,7 +207,8 @@ function stepDefender(dt) {
     if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
     def.wantX = def.vx; def.wantZ = def.vz;
   }
-  contactWant('def', def.wantX, def.wantZ); { const c = contactVel('def', def.vx, def.vz); def.vx = c.vx; def.vz = c.vz; }   // src/contact.js
+  contactWant('def', def.wantX, def.wantZ); { const c = contactVel('def', def.vx, def.vz); def.vx = c.vx; def.vz = c.vz; }
+  if (rules.inbound) { const c = inboundStop(CTX.dfn.team, t.x, t.z, def.vx, def.vz, dt); def.vx = c.vx; def.vz = c.vz; }   // M96: off the thrower, inside the line (src/rules.js)   // src/contact.js
   defCC.computeColliderMovement(defCol, { x: def.vx * dt, y: def.vy * dt, z: def.vz * dt }, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));
   const m = { ...defCC.computedMovement() }, wasG = def.grounded;
   { // the player has already moved this step: don't step into where they now are (that overlap makes the controller pop us apart)

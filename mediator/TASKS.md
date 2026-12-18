@@ -332,7 +332,7 @@ its Why line are met.
 ## Open tasks
 
 ## M96: Nobody may crowd the man throwing the ball in
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: the second chat, now
 Why: CJ, 18 Dec 16:45, watching 5v5: "the biggest one was the cause of inbound issues. the opponent bots are allowed to run back and forth in the face of the inbounder, so half the time the body would just collide leading to
 sequences of back to back turn overs". Measured (Mediator, seeds 1 to 3), main before M89 / after it: an opponent within 1 m in 63 / 51% of 2v2 throw-ins and 63 / 38% in 5v5; their bodies touch in 43 / 31% and 42 / 16%; an opponent
 stands over the line for 34 / 28% and 31 / 25% of the time the ball is held. M89 taught the thrower to throw round them; nothing limits the opponents.

@@ -55,6 +55,15 @@
       "section": "FIBA Art. 17.3.1; NBA Rule 8 III.1-2"
     },
     {
+      "id": "defender-off-line",
+      "rule": "Until the ball has crossed the boundary line no other player may have any part of his body over it; where the place outside has less than 2 m free, no opponent may be closer than 1 m to the thrower.",
+      "metres": 1.0,
+      "sources": [
+        "throwin-fiba17-nba8"
+      ],
+      "section": "NBA Rule 8 Section II.1 (as cited in M96's Spec; its text not re-read); FIBA Art. 17 (both halves read 18 Dec 2026 in the note to 17.3.3, as printed by Basketball Victoria)"
+    },
+    {
       "id": "endline-after-score",
       "rule": "After a made field goal or a made last free throw any player of the team scored on takes the throw-in from any place behind its end line: he may move along it and back, and the ball may be passed between team-mates behind the end line; the 5 s count starts when the ball is at the disposal of the first player out of bounds.",
       "seconds": 5,
