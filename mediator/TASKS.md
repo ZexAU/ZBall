@@ -332,7 +332,7 @@ its Why line are met.
 ## Open tasks
 
 ## M97: 5v5 step 4: every defender chooses for himself (guard, help, switch, protect the rim, run back, box out)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the second chat, now (its own file, one hook in five.js: the main chat is on M98 beside it)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the second chat, now (its own file, one hook in five.js: the main chat is on M98 beside it)
 Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do"; 17 Dec 15:18 (running back is an option the bots
 choose, not a script); 18 Dec 12:40 (ball first, then free movement, today). M83's table (archive): guard, help, protect the rim and run back exist and are generic; switch does not; box out only for the man on the ball.
 Passes if (put to CJ 18 Dec 17:45): each defender picks what to do from what he sees on the floor; when a man is beaten, one team-mate comes, not four; men swap when it makes sense; nobody is told where to stand.
