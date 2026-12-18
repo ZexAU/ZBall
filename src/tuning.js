@@ -229,6 +229,7 @@ const DEFAULTS = {
   dunkRimFlex: 1.5,     // how hard a made dunk shakes the rim
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
   dunkHang: 0.3,        // s your hand stays on the rim after a dunk
+  hoopBack: 1,          // M115: 1 = the hoop's base stands behind the wall and an arm over the floor carries the board; 0 = the old pole and padded base over the end line
   brickByShot: 1,       // M76: 1 = the rim clanks once a shot, by the shot: in full from brickLong m or further, brickMid of it from brickShort, none nearer, for a dunk or lay-up, or with no shot behind the ball; 0 = on every rim touch, by the ball's speed. Sound only
   brickLong: 6,         // m from the rim (every three is further: the corner is 6.6 m)
   brickShort: 3,        // m from the rim

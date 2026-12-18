@@ -115,8 +115,8 @@ function botBodiesOther() {
     if (t) out.push({ x: t.x, z: t.z });
   }
   // M71: the basket supports behind the baselines (src/hoop.js: the padded base, 1.0 m square, 1.6 m behind each board), which a
-  // throw-in's inbounder on the baseline has to walk round
-  if (P.liveRestarts > 0) for (const h of HOOPS) out.push({ x: h.boardX + h.s * 1.6, z: 0, r: 1.05 });   // M80: its own size: the base's corner (0.71 m from its centre) plus a body (0.3 m)
+  // throw-in's inbounder on the baseline has to walk round. M115 (hoopBack): nothing stands there any more
+  if (P.liveRestarts > 0 && !(P.hoopBack > 0)) for (const h of HOOPS) out.push({ x: h.boardX + h.s * 1.6, z: 0, r: 1.05 });   // M80: its own size: the base's corner (0.71 m from its centre) plus a body (0.3 m)
   return out;
 }
 function botRoundBodies(p, gx, gz, R = 0.8) {
@@ -683,7 +683,7 @@ class Bot {
       // where along the line: the place a short way off from which the best pass is safest
       let go = 0, gs = best ? best.s : -2; const al = side ? p.x : p.z, half = Math.sign(p.z) || 1;
       for (const o of side ? [-0.8, 0.8] : ib.endLine ? [-2.4, -1.2, 1.2, 2.4] : [-0.8, 0.8]) {
-        const to = al + o; if (side || !ib.endLine ? Math.abs(to - (side ? ib.spot.x : ib.spot.z)) > 0.9 : to * half < 1.2 || Math.abs(to) > COURT_Z - 0.3) continue;
+        const to = al + o; if (side || !ib.endLine ? Math.abs(to - (side ? ib.spot.x : ib.spot.z)) > 0.9 : (!(P.hoopBack > 0) && to * half < 1.2) || Math.abs(to) > COURT_Z - 0.3) continue;   // M115: with no base behind the board he may go across behind it too
         const b = side ? look(to, p.z) : look(p.x, to); if (b && b.s - 0.04 * Math.abs(o) > gs + 0.03) { gs = b.s - 0.04 * Math.abs(o); go = o; }
       }
       this.ibGo = go;

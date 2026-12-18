@@ -297,7 +297,8 @@ function fxCalloutTick() {
    rim and board flashes, shot clocks over the boards, a vignette.
    Built on the first drawn frame, so tests and the headless sim never build it.
    ============================================================ */
-const fxW = { built: false, group: null, stands: [], crowd: [], leds: [], ledTex: null, logo: null, clocks: [], flash: [], vignette: null, bob: 0, plain: null };
+const STAND_GAP = 1.1;   // m: half the gap behind a basket
+const fxW = { built: false, group: null, stands: [], fill: [], crowd: [], leds: [], ledTex: null, logo: null, clocks: [], flash: [], vignette: null, bob: 0, plain: null };
 function fxText(w, h, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.cv = cv; return t; }
 function fxBuildArena() {
   fxW.built = true;
@@ -314,18 +315,24 @@ function fxBuildArena() {
   for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
     const grp = new THREE.Group(); G.add(grp);
     const along = nz ? WALL_X + 0.3 : WALL_Z + 0.3, base = (nz ? WALL_Z : WALL_X) + 0.3 + GAP;
-    const spots = [];
+    const spots = [], gap = [], fill = nx ? new THREE.Group() : null;   // M115: the two front rows behind a basket leave a gap for its base (src/hoop.js); fill: the seats that stand there with hoopBack off
+    if (fill) { grp.add(fill); fxW.fill.push(fill); }
     for (let k = 0; k < ROWS; k++) {
       const off = base + k * DEPTH + DEPTH / 2, top = 0.35 + k * RISE;
       const box = new THREE.Mesh(new THREE.BoxGeometry(nz ? along * 2 : DEPTH, top, nz ? DEPTH : along * 2), k % 2 ? stepMat : seatMat);
-      box.position.set(nx * off, top / 2, nz * off); grp.add(box);
-      for (let u = -along + 0.4; u < along - 0.3; u += SP) if (frand() < 0.86) spots.push({ x: nz ? u + (frand() - 0.5) * 0.12 : nx * off, z: nz ? nz * off : u + (frand() - 0.5) * 0.12, y: top + 0.28 + frand() * 0.06, ph: frand() * 6.28, amp: 0.6 + frand() * 0.6, c: fxPick(palette) });
+      box.position.set(nx * off, top / 2, nz * off);
+      const cut = fill && k < 2; if (!cut) grp.add(box);
+      else { const side = along - STAND_GAP, part = (len, z, g) => { const b = new THREE.Mesh(new THREE.BoxGeometry(DEPTH, top, len), box.material); b.position.set(nx * off, top / 2, z); g.add(b); }; part(side, STAND_GAP + side / 2, grp); part(side, -STAND_GAP - side / 2, grp); part(STAND_GAP * 2, 0, fill); }
+      for (let u = -along + 0.4; u < along - 0.3; u += SP) if (frand() < 0.86) (cut && Math.abs(u) < STAND_GAP + 0.2 ? gap : spots).push({ x: nz ? u + (frand() - 0.5) * 0.12 : nx * off, z: nz ? nz * off : u + (frand() - 0.5) * 0.12, y: top + 0.28 + frand() * 0.06, ph: frand() * 6.28, amp: 0.6 + frand() * 0.6, c: fxPick(palette) });
     }
-    const im = new THREE.InstancedMesh(head, headMat, spots.length), m = new THREE.Matrix4(), col = new THREE.Color();
-    spots.forEach((s, i) => { m.makeTranslation(s.x, s.y, s.z); im.setMatrixAt(i, m); im.setColorAt(i, col.set(s.c).multiplyScalar(0.55 + frand() * 0.35)); });
-    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    grp.add(im);
-    fxW.stands.push({ grp, nx, nz }); fxW.crowd.push({ im, spots });
+    for (const [sp, g] of [[spots, grp], [gap, fill]]) {
+      if (!sp.length) continue;
+      const im = new THREE.InstancedMesh(head, headMat, sp.length), m = new THREE.Matrix4(), col = new THREE.Color();
+      sp.forEach((s, i) => { m.makeTranslation(s.x, s.y, s.z); im.setMatrixAt(i, m); im.setColorAt(i, col.set(s.c).multiplyScalar(0.55 + frand() * 0.35)); });
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      g.add(im); fxW.crowd.push({ im, spots: sp });
+    }
+    fxW.stands.push({ grp, nx, nz });
   }
   // LED boards on the court side of every wall, scrolling (they hide with their wall)
   fxW.ledTex = fxText(2048, 64, (g, w, h) => {
@@ -555,6 +562,7 @@ function fxArenaTick(dt) {
   if (!fxW.built || FX.arena !== 'arcade') return;
   // the stands hide with their walls (between the camera and the court)
   for (const s of fxW.stands) s.grp.visible = !viewHides(s.nx, s.nz);
+  for (const g of fxW.fill) g.visible = !(P.hoopBack > 0);
   // LED boards scroll; they flash brighter with the crowd
   const glow = 0.75 + 0.6 * (fxA.crowdLevel || 0) * (0.5 + 0.5 * Math.sin(fxT * 18));
   for (const l of fxW.leds) { l.tex.offset.x = (l.tex.offset.x + dt * 0.035) % 1; l.mat.color.setScalar(Math.min(1.4, glow)); }

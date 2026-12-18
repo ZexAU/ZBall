@@ -35,6 +35,7 @@ function endShot(made, why) {
 }
 
 function stepHoop(dt) {
+  hoopSupportCheck();   // M115: the switch moved
   const b = ballBody.translation(), v = ballBody.linvel(), r = P.ballRadius;
   const RIM = track ? track.h : hoopFor(b.x);
   const q = Math.hypot(b.x - RIM.x, b.z - RIM.z);

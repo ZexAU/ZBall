@@ -174,7 +174,8 @@ function icPassSafety(kind, from, m, vx, vz, foes) {
   let safe = 9;
   for (let u = 0.02; u <= t + 1e-9; u += 0.02) {
     const x = from.x + ux * s * u, z = from.z + uz * s * u, y = yAt(u);
-    if (y < 2.2 && HOOPS.some(h => Math.abs(x - h.boardX - h.s * 1.6) < 0.62 && Math.abs(z) < 0.62)) return { safe: -1, t, x: q.x, z: q.z };   // the basket support
+    if (P.hoopBack > 0) { if (hoopInWay(x, y, z)) return { safe: -1, t, x: q.x, z: q.z }; }   // M115: the board, the rim or the arm over him
+    else if (y < 2.2 && HOOPS.some(h => Math.abs(x - h.boardX - h.s * 1.6) < 0.62 && Math.abs(z) < 0.62)) return { safe: -1, t, x: q.x, z: q.z };   // the basket support
     for (const f of foes) {
       if (y - P.ballRadius > f.reachTop) continue;
       if (Math.hypot(x - f.x - f.vx * u, z - f.z - f.vz * u) < PR + P.ballRadius + 0.08 && y < f.h) return { safe: -1, t, x: q.x, z: q.z };

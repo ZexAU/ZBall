@@ -63,7 +63,7 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   (`rulesThrowInLimit` stops the velocity along the line there; straight back is free), cannot dribble, shoot or start a finish
   (`rulesNoShot`), and stepping onto the court with the ball is a violation (ball to the other team, a throw-in from the same place).
   The only way in is a pass touched by a player on the court. 1v1: the throw-in ends when he is on the court and has dribbled (also if that dribble has ended, M88), so no
-  shot before that. A bot walks round the basket support at its real size (base corner plus a body, 1.05 m).
+  shot before that. Nothing stands behind the board (M115, `hoopBack`): after a make the thrower walks straight out and may go across behind it; bots read the board, the rim and the arm as in a pass's way (`hoopInWay`). With `hoopBack` off a bot walks round the old base at its real size (base corner plus a body, 1.05 m).
   **Nobody crowds the thrower (M96, `inboundGuard`, on).** While he holds the ball, and until the pass has crossed the line, no opponent may have his body over the boundary line or come within `inboundSpace` (1.0 m, centre to
   centre) of him (`data/reference/throw-in-rule.json` `defender-off-line`). It holds for bots and people alike: the body slows and stops at the limit (`inboundStop`), nobody is moved and nothing is called; a man already
   closer, or outside, may only move away or in. Bots choose it too (`inboundGoal`): they guard from inside the line, off the thrower, and clear the way when he walks out from under the basket. He stops short of a body instead of pressing into

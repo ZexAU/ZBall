@@ -167,7 +167,7 @@ function frame(now) {
   activeCam = cam;
   liveFrame(dt, cam, pp);                                 // the live stats panel and thought bubbles (src/live.js); reads the game, never changes it
   if (flickMark.material.opacity > 0) flickMark.material.opacity = Math.max(0, flickMark.material.opacity - dt * 1.2);
-  updateWallVisibility();
+  updateWallVisibility(); updateHoopVisibility(dt);
   renderer.render(scene, cam);
 
   frames++; statT += dt;

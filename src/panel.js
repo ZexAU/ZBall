@@ -216,6 +216,7 @@ add(fS, 'shotReleaseAt', 0.3, 1, 0.01, 'Release point', 'How far up the hop the 
 add(fS, 'shotCarry', 0, 1, 0.01, 'Gather damping', 'Extra share of speed kept on a gathered jumper. 1 means the drift caps alone set the limit; lower plants harder.');
 add(fS, 'shotInherit', 0, 1, 0.01, 'Momentum carried', 'How much running speed adds to the shot. 0 means the shot flies the same however you move.');
 const fH = gui.addFolder('Hoop and shot quality');
+add(fH, 'hoopBack', 0, 1, 1, 'Hoop stands back (0/1)', 'M115. On: the base stands behind the wall and an arm leans out to the board, so nothing is in the way on the floor. Off: the old pole and padded base just behind the end line.', hoopSupportCheck);
 add(fH, 'brickByShot', 0, 1, 1, 'Rim clank by the shot (0/1)', 'M76, sound only. On: a long shot clanks off the rim in full, a mid-range one more quietly, a dunk or lay-up not at all, and once a shot. Off: every touch of the rim clanks.');
 add(fH, 'brickLong', 4, 9, 0.1, 'Full clank from (m)', 'With Rim clank by the shot on: shots from here or further clank in full.');
 add(fH, 'brickShort', 0, 6, 0.1, 'Any clank from (m)', 'With Rim clank by the shot on: shots from nearer than this make no clank.');

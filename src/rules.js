@@ -200,7 +200,7 @@ function rulesLiveMake(team, why) {
   rules.holder = null; rules.lastTouch = null;
   const stops = P.clockOnMakes > 0 ? rules.game <= 120 : true, t = playerBody.translation();
   if (P.liveRestarts > 0) {   // M81: the end-line throw-in
-    const hs = Math.sign(bt.x) || 1, sz = Math.sign(bt.z) || 1, spot = { x: hs * (COURT_X + 0.35), z: Math.abs(bt.z) < 1.1 ? sz * 1.1 : Math.max(-COURT_Z + 0.3, Math.min(COURT_Z - 0.3, bt.z)) };
+    const hs = Math.sign(bt.x) || 1, sz = Math.sign(bt.z) || 1, spot = { x: hs * (COURT_X + 0.35), z: Math.abs(bt.z) < 1.1 && !(P.hoopBack > 0) ? sz * 1.1 : Math.max(-COURT_Z + 0.3, Math.min(COURT_Z - 0.3, bt.z)) };   // M115: no base there: straight out behind the board
     rules.afterMake = null;
     rules.inbound = { team, spot, t: simTime, stage: 'fetch', why, who: who && who.name, ballMoved: 0, endLine: true, gameStops: stops, wasOut: false, outT: null };
     return rulesSay('After ' + why + ': the ball is dead under the basket. ' + (who ? who.name : 'Their player') + ' (' + TEAM_NAME[team].toLowerCase() + ', ' + Math.hypot(t.x - bt.x, t.z - bt.z).toFixed(1) + ' m away) takes it, steps behind the end line (he may run along it) and passes it in: 5 s from when he has it. Shot clock starts on the touch inside; game clock ' + (stops ? 'stopped until then (' + clockText(rules.game) + ' left)' : 'runs') + '. ' + scoreText(), 'Throw-in');

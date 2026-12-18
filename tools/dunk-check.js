@@ -72,9 +72,10 @@ const GAME = size => `(() => {
     const box = (n, x0, x1, ya, yb, z0, z1) => { const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), dy = Math.max(ya - y1, 0, y0 - yb); if (Math.hypot(dx, dy, dz) < r - 0.02) out.push(n); };
     const BX = H.boardX, s2 = H.s, bx0 = Math.min(BX, BX + s2 * BOARD.t), bx1 = Math.max(BX, BX + s2 * BOARD.t);
     box('board', bx0, bx1, BOARD.y0, BOARD.y1, -BOARD.hw, BOARD.hw);
-    box('arm', BX + s2 * 0.66 - 0.6, BX + s2 * 0.66 + 0.6, 3.49, 3.61, -0.06, 0.06);
+    if (P.hoopBack > 0) { const A = HOOP_ARM, d = (x - BX) * s2, ya = A.y0 - (d - A.d0) * Math.tan(A.a); if (d > 0 && d < A.d1 && Math.hypot(z, Math.max(ya - y1, 0, y0 - ya)) < r + A.r - 0.02) out.push('arm'); }   // M115: the arm alone is over the floor
+    else { box('arm', BX + s2 * 0.66 - 0.6, BX + s2 * 0.66 + 0.6, 3.49, 3.61, -0.06, 0.06);
     box('base', BX + s2 * 1.6 - 0.5, BX + s2 * 1.6 + 0.5, 0, 0.9, -0.5, 0.5);
-    { const px = BX + s2 * 1.3, d = Math.max(0, Math.hypot(x - px, z) - 0.11), dy = Math.max(0 - y1, 0, y0 - 3.6); if (Math.hypot(d, dy) < r - 0.02) out.push('post'); }
+    { const px = BX + s2 * 1.3, d = Math.max(0, Math.hypot(x - px, z) - 0.11), dy = Math.max(0 - y1, 0, y0 - 3.6); if (Math.hypot(d, dy) < r - 0.02) out.push('post'); } }
     { const d = Math.abs(Math.hypot(x - H.x, z - H.z) - H.R), dy = Math.max(H.y - y1, 0, y0 - H.y); if (Math.hypot(d, dy) < r + H.tube - 0.02) out.push('rim'); }
     return out;
   };

@@ -13,6 +13,33 @@ const boardTex = (() => {
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 })();
 const steel = new THREE.MeshStandardMaterial({ color: '#2b3a3c', roughness: 0.6, metalness: 0.4 });
+/* M115 (P.hoopBack): THE HOOP STANDS BACK, as an arena's does (CJ, 19 Dec: "model it so it falls back out of the way like the real ones do"). Distances d are from the
+   board's face, away from the court; the end line is at d 1.2, the wall's face at 3.2 (WALL_X). The base, its weight and the mast stand behind the wall, in a gap in the stands, where
+   nobody and no ball can get. Over the floor there is only the arm: from the plate behind the board (d 0.09, 3.50 m up) down to the elbow over the wall (d 3.35, 2.86 m), its padded
+   underside never lower than 2.7 m: over the head of the tallest player there can be (2.25 m), within reach of a man or a ball in the air, so it has a collider. */
+const HOOP_ARM = { d0: 0.09, y0: 3.50, d1: 3.35, y1: 2.86, r: 0.11 };   // a round tube: on a flat top a ball rolled down to the wall and stayed there (112 of 300 dropped on it)
+HOOP_ARM.a = Math.atan2(HOOP_ARM.y0 - HOOP_ARM.y1, HOOP_ARM.d1 - HOOP_ARM.d0); HOOP_ARM.len = Math.hypot(HOOP_ARM.y0 - HOOP_ARM.y1, HOOP_ARM.d1 - HOOP_ARM.d0);
+const HOOP_PLATE = { d0: 0.03, d1: 0.09, y0: 3.2, y1: 3.8, hz: 0.28 };   // behind the glass, not touching the board's own collider
+function hoopBackMeshes(h) {
+  const s = h.s, BX = h.boardX, G = h.backVis, A = HOOP_ARM;
+  const mat = h.backMats = { metal: new THREE.MeshStandardMaterial({ color: '#7d8d92', roughness: 0.55, metalness: 0.25 }), pad: new THREE.MeshStandardMaterial({ color: '#127c74', roughness: 0.8 }), trim: new THREE.MeshStandardMaterial({ color: '#ff7a2f', roughness: 0.6 }) };
+  // a bar between two points (d, y), w wide and t thick; off: moved across its own line (down is +), dz: sideways
+  const bar = (d0, y0, d1, y1, w, t, m, off = 0, dz = 0) => {
+    const a = Math.atan2(y1 - y0, d1 - d0), b = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(d1 - d0, y1 - y0), t, w), m);
+    b.position.set(BX + s * ((d0 + d1) / 2 + Math.sin(a) * off), (y0 + y1) / 2 - Math.cos(a) * off, dz); b.rotation.z = s * a; b.castShadow = true; G.add(b); return b; };
+  const box = (d0, d1, y0, y1, hz, m, dz = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(d1 - d0, y1 - y0, hz * 2), m); b.position.set(BX + s * (d0 + d1) / 2, (y0 + y1) / 2, dz); b.castShadow = b.receiveShadow = true; G.add(b); return b; };
+  box(HOOP_PLATE.d0, HOOP_PLATE.d1, HOOP_PLATE.y0, HOOP_PLATE.y1, HOOP_PLATE.hz, mat.metal);
+  // the arm: a tube, steel on top, its underside padded; together exactly the collider
+  for (const [m, from] of [[mat.metal, Math.PI], [mat.pad, 0]]) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(A.r, A.r, A.len, 14, 1, true, from, Math.PI), m);
+    t.position.set(BX + s * (A.d0 + A.d1) / 2, (A.y0 + A.y1) / 2, 0); t.rotation.z = -s * A.a - Math.PI / 2; t.castShadow = true; G.add(t); }
+  // behind the wall: the mast leaning forward from the base up to the elbow, a thinner strut each side of it, the elbow's pin
+  bar(5.0, 0.8, A.d1, A.y1, 0.26, 0.3, mat.metal); bar(4.84, 1.0, 4.04, 2.0, 0.3, 0.07, mat.pad, -0.18);
+  for (const z of [-0.24, 0.24]) bar(5.4, 0.95, 3.75, 2.36, 0.07, 0.09, mat.trim, 0, z);
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.34, 20), mat.metal); pin.rotation.x = Math.PI / 2; pin.position.set(BX + s * A.d1, A.y1, 0); pin.castShadow = true; G.add(pin);
+  // the base: a low sled with its weight at the back and a padded front
+  box(3.85, 5.75, 0.1, 0.5, 0.75, mat.metal); box(5.15, 5.75, 0.5, 1.05, 0.7, mat.metal); box(3.62, 3.85, 0.06, 1.0, 0.8, mat.pad); box(3.85, 5.15, 0.5, 0.58, 0.7, mat.trim);
+}
 for (const h of HOOPS) {
   const s = h.s, BX = h.boardX;
   h.rimGroup = new THREE.Group(); scene.add(h.rimGroup);
@@ -24,9 +51,12 @@ for (const h of HOOPS) {
   const trim = new THREE.MeshStandardMaterial({ color: '#fbf7ef' });
   const board = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.05, 1.8), s > 0 ? [glass, face, trim, trim, trim, trim] : [face, glass, trim, trim, trim, trim]);
   board.position.set(BX + s * 0.015, 3.425, 0); board.castShadow = true; vis.add(board);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 0.12), steel); arm.position.set(BX + s * 0.66, 3.55, 0); arm.castShadow = true; vis.add(arm);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 3.6, 16), steel); pole.position.set(BX + s * 1.3, 1.8, 0); pole.castShadow = true; vis.add(pole);
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 1), new THREE.MeshStandardMaterial({ color: '#127c74', roughness: 0.8 })); pad.position.set(BX + s * 1.6, 0.45, 0); pad.castShadow = pad.receiveShadow = true; vis.add(pad);
+  // the support (M115, P.hoopBack): the old one (an arm, a pole and a padded base over the end line) and the one that stands behind the wall; one of them is shown (hoopSupport)
+  h.oldVis = new THREE.Group(); h.backVis = new THREE.Group(); vis.add(h.oldVis, h.backVis);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 0.12), steel); arm.position.set(BX + s * 0.66, 3.55, 0); arm.castShadow = true; h.oldVis.add(arm);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 3.6, 16), steel); pole.position.set(BX + s * 1.3, 1.8, 0); pole.castShadow = true; h.oldVis.add(pole);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 1), new THREE.MeshStandardMaterial({ color: '#127c74', roughness: 0.8 })); pad.position.set(BX + s * 1.6, 0.45, 0); pad.castShadow = pad.receiveShadow = true; h.oldVis.add(pad);
+  hoopBackMeshes(h);
   // net: strands and rings as line segments, each knot a little spring the ball can push
   h.netRest = []; h.netPos = []; h.netVel = [];
   for (let j = 0; j < NET.rings; j++) for (let i = 0; i < NET.strands; i++) {
@@ -97,9 +127,41 @@ for (const h of HOOPS) {
   h.rimCols.push(world.createCollider(RAPIER.ColliderDesc.cuboid(0.075, 0.012, 0.05).setTranslation(BX - s * 0.075, h.y, 0).setCollisionGroups(groups(G_WORLD, 0xffff)), fixed));
   h.boardCols.push(world.createCollider(RAPIER.ColliderDesc.cuboid(BOARD.t / 2, (BOARD.y1 - BOARD.y0) / 2, BOARD.hw).setTranslation(BX + s * BOARD.t / 2, (BOARD.y0 + BOARD.y1) / 2, 0).setCollisionGroups(groups(G_WORLD, 0xffff)), fixed));
   // support: arm and padded pole behind the baseline
-  worldCol(RAPIER.ColliderDesc.cuboid(0.6, 0.06, 0.06).setTranslation(BX + s * 0.66, 3.55, 0));
-  worldCol(RAPIER.ColliderDesc.cylinder(1.8, 0.11).setTranslation(BX + s * 1.3, 1.8, 0));
-  worldCol(RAPIER.ColliderDesc.cuboid(0.5, 0.45, 0.5).setTranslation(BX + s * 1.6, 0.45, 0));
+  hoopSupport(h);
+}
+// The support's colliders and what is drawn of it, as P.hoopBack has it now. Back: the arm and the plate behind the board; the base and the mast are behind the wall, whose collider is in front.
+function hoopSupport(h) {
+  const s = h.s, BX = h.boardX, A = HOOP_ARM, B = HOOP_PLATE, back = P.hoopBack > 0;
+  for (const c of h.supCols || []) world.removeCollider(c, false);
+  h.supBack = back; h.oldVis.visible = !back; h.backVis.visible = back;
+  if (back) {
+    const a = (-s * A.a - Math.PI / 2) / 2, part = (c, n) => { c.part = n; return c; };
+    h.supCols = [
+      part(worldCol(RAPIER.ColliderDesc.cylinder(A.len / 2, A.r).setTranslation(BX + s * (A.d0 + A.d1) / 2, (A.y0 + A.y1) / 2, 0).setRotation({ x: 0, y: 0, z: Math.sin(a), w: Math.cos(a) })), 'arm'),
+      part(worldCol(RAPIER.ColliderDesc.cuboid((B.d1 - B.d0) / 2, (B.y1 - B.y0) / 2, B.hz).setTranslation(BX + s * (B.d0 + B.d1) / 2, (B.y0 + B.y1) / 2, 0)), 'arm')];
+  } else h.supCols = [
+    worldCol(RAPIER.ColliderDesc.cuboid(0.6, 0.06, 0.06).setTranslation(BX + s * 0.66, 3.55, 0)),
+    worldCol(RAPIER.ColliderDesc.cylinder(1.8, 0.11).setTranslation(BX + s * 1.3, 1.8, 0)),
+    worldCol(RAPIER.ColliderDesc.cuboid(0.5, 0.45, 0.5).setTranslation(BX + s * 1.6, 0.45, 0))];
+}
+// The switch moved during a game (the panel, or the host's settings online): the other support from now on.
+function hoopSupportCheck() { for (const h of HOOPS) if (h.supBack !== P.hoopBack > 0) hoopSupport(h); }
+// M115: on the camera's side the arm fades as the wall there hides (src/scene.js updateWallVisibility), so it never covers play.
+function updateHoopVisibility(dt) {
+  hoopSupportCheck();
+  for (const h of HOOPS) {
+    const want = viewHides(h.s, 0) ? 0.22 : 1, was = h.backFade ?? want, o = h.backFade = Math.abs(want - was) < 0.01 ? want : was + (want - was) * (1 - Math.exp(-10 * dt));
+    if (h.backDrawn === o) continue; h.backDrawn = o;
+    for (const m of Object.values(h.backMats)) { m.opacity = o; if (m.transparent !== o < 1) { m.transparent = o < 1; m.needsUpdate = true; } }
+  }
+}
+// Would a ball at this point be in the board, the rim and net, or the arm? For a pass thrown in from behind the basket (src/intercept.js icPassSafety).
+function hoopInWay(x, y, z, r = P.ballRadius) {
+  const A = HOOP_ARM;
+  return HOOPS.some(h => { const d = (x - h.boardX) * h.s;
+    return (d > -r && d < BOARD.t + r && y > BOARD.y0 - r && y < BOARD.y1 + r && Math.abs(z) < BOARD.hw + r)
+      || (d > 0 && d < A.d1 && Math.hypot(z, y - (A.y0 - (d - A.d0) * Math.tan(A.a))) < A.r + r)
+      || (Math.hypot(x - h.x, z) < h.R + r && y > h.y - NET.depth - r && y < h.y + r); });
 }
 function applyHoopMaterials() {
   for (const h of HOOPS) {
