@@ -17,7 +17,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 - **Still wrong:** about 14% of throw-ins after a make are lost in 2v2, half of them from the stale speed; no screens.
 - Tonight's run: M97, M100 and M103 are Done (what the bots try), M106 (keeps positions and outcomes) is Done too; `tools/stall-hunt.cmd` plays 5v5 only, with `explore` 0, 0.2, 0.5 and 0.5.
 
-**Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
+**Open with CJ:** A21 (chats that start themselves: how many tasks a day, which hours; asked in the Mediator chat). A20 is answered: tonight explores and records, no learning.
 
 **Proposals for the Mediator** (not tasks):
 - The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).
