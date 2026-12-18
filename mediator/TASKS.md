@@ -623,7 +623,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M102: The man who catches a throw-in does not dribble straight into the defender on him
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, not before M107 is reviewed (M107's line 3 shows how much of it is left) and CJ's yes to "Passes if"
+Status: Waiting for CJ        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, not before M107 is reviewed (M107's line 3 shows how much of it is left) and CJ's yes to "Passes if"
 Owner: main
 Result: -
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
