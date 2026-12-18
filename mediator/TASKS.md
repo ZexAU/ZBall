@@ -333,7 +333,7 @@ its Why line are met.
 ## Open tasks
 
 ## M97: 5v5 step 4: every defender chooses for himself (guard, help, switch, protect the rim, run back, box out)
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the second chat, now (its own file, one hook in five.js: the main chat is on M98 beside it)
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the second chat, now (its own file, one hook in five.js: the main chat is on M98 beside it)
 Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do"; 17 Dec 15:18 (running back is an option the bots
 choose, not a script); 18 Dec 12:40 (ball first, then free movement, today). M83's table (archive): guard, help, protect the rim and run back exist and are generic; switch does not; box out only for the man on the ball.
 Passes if (put to CJ 18 Dec 17:45): each defender picks what to do from what he sees on the floor; when a man is beaten, one team-mate comes, not four; men swap when it makes sense; nobody is told where to stand.
@@ -350,7 +350,40 @@ Pass lines:
 4. Points per possession, shots at the rim with nobody within 1.5 m, off and on; 0 placements over 0.5 m, 0 frozen; the cost in speed.
 Reading rule: exact, seeded. Line 3 is for judging the choice: three or more leaving for one man in more than 1 of 10 cases means the "someone is already there" fact is not working. Stop condition: 60 minutes; push what works.
 Expected in CJ's game: in Watch 5v5 a driver who gets past his man meets one helper, the others stay or rotate, and men trade assignments.
-Results (Agent): -
+Results (Agent, 18 Dec, second chat): **each defender off the ball now chooses for himself; when a man is beaten at most two team-mates leave their man for him (three or more: 0 of 252 times, 7 of 217 before), and points per
+possession fell from 1.00 to 0.81.** All measured against today's attackers, who stand on spots: M98 will move the numbers.
+- Commit b01bdd2: src/offdef.js (new), tuning.js, panel.js, boot.js, bugroots.js; hooks in five.js (the step, the pairs' reset), help.js (the `help` man chooses the same way) and players.js (one line: `guardOf` reads a switched pair). More than the "one hook": a
+  switch cannot change the pairs, nor the fourth man choose, without them. tools/stall-find.js; docs ai-architecture.md, STATE.md, CLAUDE.md.
+- Line 1: off, `node tools/regression.js --node --set fiveDefFree=0` "same as baseline" (headless; `--set` does not reach the browser); on, the same too, browser and headless (that script has no 5v5), so no re-record. 2v2 seeds 1 to 3, on against off: logs byte for byte the
+  same. `npm run check` exit 0. `npm run sim:test`: the same 3 FAIL lines as before M87.
+- Lines 2 to 4: `node tools/stall-find.js --sizes 5 --seeds 1-5`, one game a process. Times an action was chosen (share of the seat's choices):
+
+  | Seat | guard | help | switch | rim | back | box |
+  |---|---|---|---|---|---|---|
+  | 1 | 630 (54%) | 15 (1%) | 47 (4%) | 79 (7%) | 385 (33%) | 12 (1%) |
+  | 2 | 646 (54%) | 25 (2%) | 48 (4%) | 131 (11%) | 329 (28%) | 12 (1%) |
+  | 3 | 638 (53%) | 27 (2%) | 37 (3%) | 114 (9%) | 372 (31%) | 17 (1%) |
+  | 4 | 615 (55%) | 12 (1%) | 31 (3%) | 79 (7%) | 370 (33%) | 13 (1%) |
+  | 5 | 659 (57%) | 16 (1%) | 37 (3%) | 142 (12%) | 291 (25%) | 13 (1%) |
+
+  Time spent with the ball in a man's hands: guard 75%, back 17%, rim 8%, help 1%. Switches 40 a game (200 in five).
+
+  | | Off | On |
+  |---|---|---|
+  | Handler past his guard inside 6 m: team-mates who left their man for him, 0 / 1 / 2 / 3+ | 94 / 99 / 17 / 7 (3+: 3.2%) | 132 / 106 / 14 / 0 (3+: 0%) |
+  | Some attacker with no defender within 3 m, share of the time: all / ball within 14 m of the rim | 63.6 / 73.1% | 56.7 / 65.0% |
+  | Two men within 1.5 m of an attacker without the ball: all / within 14 m | 14.1 / 21.2% | 17.9 / 24.1% |
+  | Points per possession (possessions) | 0.998 (537) | 0.812 (559) |
+  | Shots from within 2 m / with nobody within 1.5 m | 25 / 4 (16%) | 51 / 6 (12%) |
+  | Placements over 0.5 m / frozen games | 0 / 0 | 0 / 0 |
+  | Real time for the five games, two at once (simulated s) | 180 s (3,363) | 233 s (3,466), about 25% slower per simulated second |
+
+- For judging: nobody leaves his man in just over half the beaten-guard cases (132 of 252; 94 of 217 before). A trade or a man already in the lane can be the reason; not split out. Men doubled away from the ball went up, and so did the count of shots from close in.
+- How it got here: (1) protecting the rim and boxing out never won at first: guarding kept its full worth while a shot was already in the air, and the fast-break score was not read; (2) one build traded men 174 times a game, 671 of 868 trades by the
+  same two men within 6 s. Cause: each knew his own place now but his team-mate's late, so both thought themselves nearer. Team-mates are now seen as they are; opponents still late. The weights were set by hand over four runs on these same five seeds: not tuned, not tested on others.
+- "The man guarding the ball must not change": his own code is untouched, but a switch can change who that man is. I read "a switch changes the pairs" to include him; say if it should not.
+- Limits: only the man in the `help` role jumps at a finish; a man at the rim from another seat stands there. No spread between runs was measured. Not watched on screen; no 5v5 online or in the bug log.
+- Time, from git: In progress 19:37; see the commit of these Results.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
