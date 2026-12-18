@@ -662,11 +662,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
-Status: Open (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: after M69, which is Done: CJ's log of the skate can be replayed
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: after M69, which is Done: CJ's log of the skate can be replayed
 Owner: agent
 Result: -
 Area: src/anim.js, src/finishing.js, src/buglog.js
-CJ: start | new chat | Two real steps into a layup or dunk, no skating. Drawn feet only, about an hour.
+CJ: -
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
 M65 (archive, Duet): on the planted gait the gather never drives the feet (src/finishing.js 68-80; src/player.js 89; src/anim.js 471, 649);
 the running stride clock runs on (305-307), the hip sink presses a late swing foot onto the floor while it is re-aimed with the body (309):
