@@ -334,11 +334,12 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **Where each chat is (19 Dec, 00:34):**
 | Chat | On | State |
 |---|---|---|
-| Main | **M107**, in progress since 00:00 | Size 25 minutes to the push. M99 reviewed 00:34: Not done on line 3 only, read again from M107's games; it stays on tonight |
+| Main | **M107**: pushed (7ad7b78), lines 3 and 4 still running | **Lines 1 and 2 checked by the Mediator, 01:10:** off equals the old baseline, on the new one; `npm run check` exit 0; at 4,472 changes of role (5v5 seeds 6 and 7) speed and facing changed in 0; by the Mediator's own count over 4 m/s at 227 of 602 before, 2 of 666 now in 5v5, 192 of 473 and 5 of 504 in 2v2 (what is left: two bodies pushed apart as the ball is won). Verdict when its Results are in. M99 waits for its line 3 |
 | Second | **M109** now (feet skating; drawing only) | M76 and M69 Done (00:34). After it: the director's camera once CJ says yes |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
 Then, main chat: M102 (after M107's review), 5v5 step 5 (screens, unwritten). Second chat: M68, M66 (not before tonight's run: both change how bots finish). M105 is held for CJ's answer. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
 
+**Cleared to start (Mediator, 19 Dec 01:10), on main b1e37ce or later:** the 5-minute trial with the .cmd's options: 6 games, 0 errors, 0 frozen, identical runs equal, box against shot record 391 and 391, all 6 track files pass, placements 0, the same pass started and kept at most twice in a possession. M107 and M99 are in, M105 is not (no leak-outs tonight).
 **Tonight's run (night of 18 Dec), CJ starts it, about 01:30 to 02:30:** `tools\stall-hunt.cmd` on his PC; it updates itself to main first. 5v5 only, 8 hours, ten identical 75-overall players, fouls off, games in turn at explore 0, 0.2, 0.5, 0.5, positions and outcomes kept (M106).
 - *Before it starts:* M107 in and reviewed. **Without M107 the positions after every catch are wrong (in about 4 of 10 changes of ball handler the speed jumps by over 4 m/s), so the night would be a rehearsal, not data to learn from:** say so to CJ and let him choose. M104 is in (the handler sees all five defenders). M105 and M99 wanted. Main must pass its own check
   (`node tools/regression.js`), then one 5-minute hunt with the .cmd's options less `--update`.
