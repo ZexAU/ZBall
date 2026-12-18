@@ -112,6 +112,7 @@ function rimSpot(team) {
 // M79 (fatigueOn): it runs at most at its own jog unless it chooses to sprint (src/fatigue.js fatBotSprint; worth: the caller's say
 // that this play is worth a sprint), h.sprint. With fatigue off the choice is always on and nothing changes.
 function ownBodyStep(p, g, dt, run, worth, ease = 3) {   // ease: how hard he slows into the spot (m/s per m left); M91: 8 for a loose ball
+  const back = comeIn(p); if (back) { g = back; run = worth = true; ease = 8; }   // M101: out of bounds: back in first
   if (rules.inbound) g = inboundGoal(p.team, p.h.x, p.h.z, g);   // M96
   const h = p.h, b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
   const spr = fatBotSprint(p, !!worth);

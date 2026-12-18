@@ -280,6 +280,8 @@ class Bot {
   // so the hands meet it (src/reach.js). A low ball is simply run down.
   rebound() {
     const tr = track, b = ballBody.translation(), v = ballBody.linvel(), p = playerBody.translation();
+    // M101: out of bounds and the ball is not his to fetch (a throw-in, after a make): back in first; the man who just threw it in starts as it leaves his hands
+    if (!(rules.afterMake && rules.afterMake.team === roles.pl) && !(rules.inbound && rules.inbound.stage === 'fetch')) { const g = comeIn(CTX.att); if (g) return { ...BOT_NEUTRAL, ...botStick(g.x - p.x, g.z - p.z), sprint: true }; }
     if (tr && tr.kind === 'shot' && !tr.rim && !tr.board) {
       // THE SHOT IS UP. It reads the shot from the release, a reaction and decision time late (more for low reads), then
       // either crashes or gets back. A smart shooter crashes short shots and gets back after long ones, and crashes to

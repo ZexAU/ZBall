@@ -80,6 +80,10 @@ function stepMate(dt) {
     const dx = chase.x - mate.x, dz = chase.z - mate.z, d = Math.hypot(dx, dz), sp = d > 0.15 ? Math.min(ownTop(CTX.off), d * 8) : 0, k = 1 - Math.exp(-8 * dt);
     mate.sprint = true; mate.vx += ((d > 0 ? dx / d * sp : 0) - mate.vx) * k; mate.vz += ((d > 0 ? dz / d * sp : 0) - mate.vz) * k;
     if (Math.hypot(mate.vx, mate.vz) > 0.6) mate.yaw = Math.atan2(mate.vx, mate.vz); else { const b = ballBody.translation(); mateFace(b.x, b.z); }
+  } else if (twoOn() && CTX.off.ctrl === 'bot' && (chase = comeIn(CTX.off))) {   // M101: out of bounds: back in first, at a run
+    const dx = chase.x - mate.x, dz = chase.z - mate.z, d = Math.hypot(dx, dz) || 1, top = ownTop(CTX.off), k = 1 - Math.exp(-8 * dt);
+    mate.sprint = true; mate.callT = -1; mate.vx += (dx / d * top - mate.vx) * k; mate.vz += (dz / d * top - mate.vz) * k;
+    if (Math.hypot(mate.vx, mate.vz) > 0.6) mate.yaw = Math.atan2(mate.vx, mate.vz);
   } else if (offFreeOn() && !inboundWaits()) {   // M98: 5v5, where he wants (src/offball.js); a throw-in's first receiver gets open as M89 has him
     offMateStep(dt);
   } else if (twoOn() && CTX.off.ctrl === 'bot') {  // 2v2: a bot off the ball spaces the floor and cuts (offBotStep below)
@@ -295,6 +299,34 @@ function offBotPick() {
   }
   return best;
 }
+// M101 (P.throwerIn): A BOT WITHOUT THE BALL WHO IS OUT OF BOUNDS IN LIVE PLAY GOES IN, at once and at a run, whatever else he has in mind: a man with a foot
+// outside is no receiver (the 0.3 m the pass choices ask, src/bot.js and fivePassRead). Above all the man who just threw the ball in. The nearest point 0.8 m
+// inside the line, round a body in the way; null when he is in (or it is not live play, or the ball is his to fetch: src/bot.js rebound asks that).
+function comeIn(p) {
+  if (!(P.throwerIn > 0) || !rules.on || rules.phase !== 'live' || !twoOn() || rules.mode !== 'full') return null;
+  const t = fivePos(p); if (!isOut(t.x, t.z, 0.3)) return null;
+  const X = COURT_X - 0.8, Z = COURT_Z - 0.8, g = { x: Math.max(-X, Math.min(X, t.x)), z: Math.max(-Z, Math.min(Z, t.z)) };
+  if (isOut(t.x, t.z, 0) && p.inT !== rules.inbound) { p.inT = rules.inbound; log('MATE', p.name + ' is out of bounds: runs back in'); }
+  return botRoundBodies(t, g.x, g.z);
+}
+// M101: 2v2, NO SPOT ROUND THE BASKET IS IN A PASS'S REACH (the handler is far up the floor): the floor near him and near the ball, with the spots' own factors (a clear
+// line, room, the walk, keeping his mind made up). What a place he can be passed to at is worth grows with the handler's trouble (pressed, a dead dribble); while the handler is free it is the way up the court that counts.
+function offBotPickNear() {
+  const b = playerBody.translation(), H = attacks(roles.pl), iq = CTX.off.bot ? CTX.off.bot.iq : null, foes = icFoes(roles.pl), dd = defBody.translation(), gap = def.on ? Math.hypot(dd.x - b.x, dd.z - b.z) : 9;
+  const trouble = deadBall() ? 2 : gap < 1.5 ? 1 : 0, range = P.passRange - 0.6, rim = (x, z) => Math.hypot(x - H.x, z - H.z), hr = rim(b.x, b.z);
+  const out = [{ x: mate.x, z: mate.z }]; if (mate.spot && mate.spot.kind === 'near') out.push({ x: mate.spot.x, z: mate.spot.z, same: true });
+  for (let i = 0; i < 12; i++) { const c = Math.cos(i * Math.PI / 6), s = Math.sin(i * Math.PI / 6); for (const r of [2, 5]) out.push({ x: mate.x + c * r, z: mate.z + s * r }); for (const r of [3.5, 5.5]) out.push({ x: b.x + c * r, z: b.z + s * r }); }
+  let best = null;
+  for (const q of out) {
+    if (isOut(q.x, q.z, 0.6)) continue;
+    const d = Math.hypot(q.x - b.x, q.z - b.z); if (d < 2.5) continue;
+    let lane = 9, open = 9; for (const f of foes) { lane = Math.min(lane, offSegDist(f.x, f.z, b.x, b.z, q.x, q.z)); open = Math.min(open, Math.hypot(f.x + f.vx * 0.2 - q.x, f.z + f.vz * 0.2 - q.z)); }
+    const sc = (Math.min(1, lane / OFFB.lane) + 0.8 * Math.min(1, open / OFFB.open) - (lane < 0.9 ? 1 : 0)) * (d < range ? 1 : 0.3) + (d < range ? 1 + trouble : 0) + (trouble ? 0 : 0.8 * Math.max(-1, Math.min(1, (hr - rim(q.x, q.z)) / 5)))
+      - OFFB.walk * Math.hypot(q.x - mate.x, q.z - mate.z) + (q.same ? OFFB.stay : 0) + (iq ? iq.spotNoise() : 0);
+    if (!best || sc > best.sc) best = { x: q.x, z: q.z, kind: 'near', sc, run: trouble > 0 };
+  }
+  return best;
+}
 // M89 (P.inboundRead): HIS TEAM HAS A THROW-IN TO TAKE. The spots above stand round the basket he attacks, so after a make (the thrower 25 m away)
 // none is in a pass's reach and he stood still. While the throw-in waits he weighs, with the same factors (a clear line, room, the walk, keeping
 // his mind made up), the floor round him instead: anywhere a few steps away, or where he is.
@@ -317,10 +349,10 @@ function offBotStep(dt) {
   mate.callT = -1;
   if (!(mate.pickT > simTime - OFFB.every) || !mate.spot) {
     mate.pickT = simTime;
-    const q = inboundWaits() ? offBotPickInbound() : offBotPick();
+    const q = inboundWaits() ? offBotPickInbound() : offBotPick() || (P.throwerIn > 0 && rules.on && rules.mode === 'full' && !fiveFreeOn() && (ctl.state === 'held' || ctl.state === 'dribble') ? offBotPickNear() : null);
     if (q && (!mate.spot || Math.hypot(q.x - mate.spot.x, q.z - mate.spot.z) > 0.3)) {
       if (q.kind === 'cut') log('MATE', CTX.off.name + ' cuts to the rim: the help defender lost them');
-      mate.spot = { x: q.x, z: q.z, kind: q.kind };
+      mate.spot = { x: q.x, z: q.z, kind: q.kind, run: q.run };
     }
   }
   const q = mate.spot, k = 1 - Math.exp(-8 * dt);
@@ -329,7 +361,7 @@ function offBotStep(dt) {
     const dx = q.x - mate.x, dz = q.z - mate.z, d = Math.hypot(dx, dz), jog = ownSpeedOn() ? ownJog(CTX.off) : P.jogSpeed;
     // M79 (fatigueOn): faster than the jog is a sprint, a choice (src/fatigue.js fatBotSprint): a cut is worth one; a long relocation
     // sprints only in transition or for a loose ball, otherwise it jogs. With fatigue off the choice is always on: as before.
-    const spr = fatBotSprint(CTX.off, q.kind === 'cut');
+    const spr = fatBotSprint(CTX.off, q.kind === 'cut' || q.run);
     if (spr !== !!mate.sprint && fatigueOn()) log('MATE', CTX.off.name + (spr ? ': sprints' : ': no sprint, runs at their jog'));
     mate.sprint = spr;
     const top = spr && (q.kind === 'cut' || d > 3.5) ? jog * 1.25 : jog;   // a cut and a long relocation are run; M43: their own build's jog

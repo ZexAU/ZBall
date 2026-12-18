@@ -372,6 +372,7 @@ const DEFAULTS = {
   giveWaySpeed: 1.5,    // M92: m/s a standing bot steps aside at for a team-mate after the ball (a walk)
   inboundGuard: 1,      // M96: 1 = while a throw-in is held, and until the pass has crossed the line, no opponent (bot or person) is over the line or within inboundSpace of the thrower; 0 = they may crowd him, as before
   inboundSpace: 1.0,    // M96: m an opponent keeps from the thrower, centre to centre (FIBA Art. 17: 1 m where the place outside has under 2 m free); 0 = the line only
+  throwerIn: 1,         // M101 (2v2 and 5v5): 1 = a bot without the ball who is out of bounds in live play runs back in at once (the man who threw the ball in), and 2v2's man off the ball comes to where he can be passed to when no spot round the basket is in a pass's reach; 0 = as before
   inboundRead: 1,       // M89: 1 = a bot throwing the ball in asks whether the pass would arrive and throws when it would (he may use the 5 s, and moves along the line), and the team-mate moves to get open; 0 = he waits 0.8 to 2 s and passes without looking
   inboundSafe: 0.12,    // M89: s by which the nearest defender has to miss the pass for the thrower to take it, falling to 0 as his 5 s run out (for training: npm run tune)
   takerFailsafe: 1,     // M92: 1 = a throw-in's or after-make ball's named taker who has got no nearer for takerStuck s is replaced by the next nearest of his team (log FAILSAFE), and a foe who has not moved for 1 s no longer counts as there sooner; 0 = as before

@@ -68,6 +68,9 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
   centre) of him (`data/reference/throw-in-rule.json` `defender-off-line`). It holds for bots and people alike: the body slows and stops at the limit (`inboundStop`), nobody is moved and nothing is called; a man already
   closer, or outside, may only move away or in. Bots choose it too (`inboundGoal`): they guard from inside the line, off the thrower, and clear the way when he walks out from under the basket. He stops short of a body instead of pressing into
   it, and contact never carries him toward the court. They can still read the pass and steal it. `node tools/inbound-guard-check.js` runs a person at the thrower. 0 m keeps only the line.
+  **After his pass the thrower comes straight back in (M101, `throwerIn`, on; 2v2 and 5v5, full court).** A bot without the ball who is out of bounds in live play runs back in first, whatever else he had in mind
+  (`comeIn`, src/teammate.js): nobody may be passed to with a foot outside. In 2v2, when no spot round the basket is in a pass's reach, the man off the ball comes to where he can be given it while the handler is
+  pressed or stuck, and moves up the court while he is free (`offBotPickNear`); in 5v5 that is M98's own choice. A person off the ball is never moved.
   **How a bot throws it in (M89, `inboundRead`, on; 2v2 and 5v5).** He may use his 5 s. Ten times a second he asks of every team-mate he can throw to, and of a chest, lob and bounce pass, whether it would
   arrive (`icPassSafety`, `src/intercept.js`: the seconds by which the nearest opponent misses the ball, from that opponent's own speed and reach; a body or the basket support in the way stops
   it), and whether the catcher can stop inside the lines. He throws the safest once it is safe by `inboundSafe` (0.12 s, falling to 0 over 4 s); at 4.35 s he throws the best there is. Meanwhile he moves along the line to
