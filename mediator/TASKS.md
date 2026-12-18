@@ -504,7 +504,7 @@ throw-ins, not 0.**
   "can the catcher stop inside" test, which showed no effect on caught-then-lost either.
 - Not done or not checked: watching it on screen; the 16.55 s longest wait in 2v2 (not traced); whether bounce passes and lobs are ever the pick (not counted); 1v1 is as before; teamrankings' 16.3% not re-read (a stored copy of the page shows other figures; its seasons were not clear to me, noted in sources.json).
 - Proposed follow-ups: the catcher brakes after a throw-in instead of running on; the fetcher's last steps (walk-ons).
-- Time: about 75 min against 40: two rounds after the first build, where a fresh task for the walk-ons would have been right.
+- Time, from git (In progress to Ready for review): 28 min (size 40). (Corrected: I first wrote "about 75 min", a guess.)
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
