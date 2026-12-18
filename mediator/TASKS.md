@@ -301,11 +301,11 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (CJ, 18 Dec 12:24: "split the work between the main and second agent. Duet can have M85"), each in this order:**
-- **Main chat** (throw-ins and bot choices: src/rules.js, src/bot.js, src/teammate.js, src/five.js): M88, M83 step (a), then M83's build once the Mediator has written it. **M83 is the priority: tonight's
-  overnight run depends on it (CJ, 18 Dec 12:28).** Step (a) in 30 minutes: the table, the choice design, the work counted; set Ready for review at once.
+- **Main chat** (throw-ins and bot choices: src/rules.js, src/bot.js, src/teammate.js, src/five.js): M83 step (a), then M83's build once the Mediator has written it. **M83 is the priority: tonight's
+  overnight run depends on it (CJ, 18 Dec 12:28).** The chats stop after each task for the Mediator's review (CJ, 12:33). Step (a) in 30 minutes: the table, the choice design, the work counted; set Ready for review at once.
 - **Second chat** (shooting, finishing, sound, the replay tool, the throw-in pass): M87, M89, M76, M69, M68, M66.
 - **Duet:** M85 (measure only).
-M83's build, M88, M89 and M87 before tonight's overnight run (M85 if it is ready; the hunt skips frozen games). Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
+M83's build, M89 and M87 before tonight's overnight run (M85 if it is ready; the hunt skips frozen games). Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather.
 **Owed, not yet written as tasks** (write each when its turn comes, from CJ's words in DECISIONS): the speed jump after the dunk release (M55);
@@ -327,46 +327,6 @@ its Why line are met.
 
 ## Open tasks
 
-## M88: Throw-in calls: the ball goes to the right team when a defender touches the pass, and 1v1 has no dead end
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (two lines in the throw-in stage, the count)        For: the main chat, 1st
-Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:03: "offside is broken". Found checking M80 and
-M81 (archive): (a) a throw-in pass that hits a defender's body in the step it leaves the hand and goes out is given to the defender's team, because
-src/rules.js 521 sets `rules.lastTouch = 'you'` after the defender's touch (22 of 167 makes in 2v2, 24 of 184 in 5v5, seeds 1-3); (b) in 1v1 a player whose
-dribble is killed as he crosses the line stands on the court unable to shoot, dribble or pass until the 5 s violation.
-Spec: (a) the thrower counts as the last to touch only if nobody touched the ball since it left his hand. (b) In 1v1 the throw-in is over once he is on the
-court and has dribbled at any time since taking it, also if that dribble has ended; then he plays on as with any dead dribble (he may shoot).
-Must not change: every other throw-in rule (M71, M80, M81).
-Switch: inside `liveRestarts`; with it off the regression equals the baseline.
-Pass lines:
-1. `node tools/regression.js` "same as baseline" with liveRestarts 0; `npm run check` passes.
-2. `node tools/stall-find.js --sizes 2,5 --seeds 1-3 --log ...`: throw-in passes that hit a defender's body, went out, and were called "last touched by"
-   the thrower: 0 (today 22 and 24).
-3. A pad script, 1v1 full court: the dribble killed at the line, then the shot stick: the shot is released, no 5 s violation. Before and after.
-Keep it lean. Report a hitch at once.
-Reading rule: exact counts. Stop condition: none.
-Expected in CJ's game: if your throw-in is knocked out by a defender, you keep the ball; in 1v1 you never get stuck holding it after a throw-in.
-Results (Agent): built 18 Dec, commit 7a66a47 (main). Files: src/rules.js (the hold stage of `stepRules`: `lastTouch` is written as the thrower while he
-holds the ball, no longer over a touch in the step it leaves his hands; 1v1 ends the throw-in on `ib.dribbled`, set by any dribble since he took it),
-tools/throwin-script.js (`--dead`, line 3's script), docs/rules.md. Root cause fixed, no threshold or timer added.
-1. liveRestarts 0 (as the default, browser and headless): "same as baseline" both; with it on also "same as baseline" both, no re-record.
-   `npm run check` passes to the end.
-2. `node tools/stall-find.js --sizes 2,5 --seeds 1-3 --log ...`, every throw-in (sideline and end line), read from the logs:
-   | | 2v2 before | 2v2 after | 5v5 before | 5v5 after |
-   |---|---|---|---|---|
-   | Throw-in passes | 299 | 324 | 333 | 262 |
-   | Hit a defender's body, then went out | 55 | 58 | 63 | 51 |
-   | of those, called "last touched by" the thrower's side | 25 | **0** | 28 | **0** |
-   (The Mediator's 22 and 24 counted makes only; these count every throw-in.)
-3. `node tools/throwin-script.js --dead` (1v1 full court, the dribble picked up 0.09 m outside the line, then the shot stick):
-   before: still a throw-in 0.28 m inside the line, "No shot on a throw-in: pass it in", 0 shots, "5 seconds (throw-in) violation";
-   after: "stepped onto the court with it (1v1). Clocks start.", 1 shot released, no violation.
-   The pick-up is set by the script (the state change a crowding defender's forced pick-up makes), not forced by a defender; the rest is pad input.
-Still wrong, not this task: 5v5 seed 3 now freezes at 421.1 s (the games part ways after the first changed call): the ball dead under the basket after a make,
-the taker 1.1 m from it. The known 5v5 freeze after a make (M81, seed 4), for M85. In the three-seed run before the change no game froze.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M89: The bots get the ball in after a basket: the inbounder throws only a pass that is open
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the second chat, 2nd, after M87 (moved from the main chat 18 Dec 12:28 so M83 can start; land it before M83's build starts: both change src/bot.js and src/teammate.js)
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
@@ -386,7 +346,8 @@ Pass lines:
 2. `node tools/stall-find.js --sizes 2,5 --seeds 1-10`, switch off and on, with a new count for every make: reached a team-mate who kept it 1.5 s; lost
    (intercepted; out; caught then out or a violation); kept after going out. Lost with the switch on: at most 16% in each size (the NBA's most careless
    team of 2025-26 loses 16.3% of all its possessions; teamrankings.com, to go into data/reference/sources.json with an id). The count with
-   the switch off must give the archive's M81 table for seeds 1-3 (less M88's change) before it is trusted.
+   the switch off must give these for seeds 1-3 before it is trusted (Mediator, main 90e62e2, after M88): 2v2 172 makes, lost 34% (34 intercepted, 9 out, 16
+   caught then out or a violation), kept after going out 50; 5v5 144 makes, lost 35% (28, 13, 10), kept 42.
 3. The same run: 5 s violations at most 2% of throw-ins, walk-ons 0, sideline throw-ins per game (today 49 and 43), time from make to pass (median, max).
 Keep it lean. Report a hitch at once.
 Reading rule: the spread is line 2's lost share in seeds 1-5 against 6-10, switch on; give both. Stop condition: if lost stays over 16%, stop and give the
@@ -406,7 +367,8 @@ abeb3be): 1,365 of 11,310 games froze (151 of 5,660 2v2, 1,214 of 5,650 5v5) ove
 and "lets it go: an opponent is there # s sooner". CJ, 17 Dec 22:52: "a sequence of unbroken play between resets".
 Spec: measure only. On today's main (M80, M81 landed after the run started: say first whether each case still freezes), replay with
 `node tools/stall-find.js --sizes S --seeds N-N --out FILE.json` at least: 2v2 seed 93 (67.5 s), 5v5 seed 1726 (300.9 s), 5v5 seed 990 (103 s), 2v2
-seed 1243 (546.6 s, hips open), 5v5 seed 116 (7 s, "an opponent is there sooner"). For each: where the ball is and what state the rules give it
+seed 1243 (546.6 s, hips open), 5v5 seed 3 with the default builds (added by the Mediator 18 Dec 12:45: freezes on main 90e62e2 at 421.1 s, the ball dead after a
+make, the taker 1.1 m from it), 5v5 seed 116 (7 s, "an opponent is there sooner"). For each: where the ball is and what state the rules give it
 (live, dead, after a make, out of bounds, throw-in), why each bot reads it as dead or someone else's (file and line), who should take it by the
 rules, and whether one cause explains most. A fix proposed per cause, not built.
 Pass lines: 1. Each case: still freezes on today's main (yes/no); the state, the reading, the file and line. 2. The share of the night's frozen
