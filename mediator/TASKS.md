@@ -273,7 +273,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 19 Dec 00:46 | Inspect: "the thoughts can be good. i pause the game, i tab though the players and can inspect everyone on the floor including their stats, personal profiles. this ties well with the massive stats page integration and unique player system" | After the tape: paused, go through all ten: what he is weighing and the scores, whom he guards, his box score, build, ratings and tendencies. Roadmap lines 3 and 4; ask CJ then how much of the profile belongs in it |
 | 19 Dec 00:46 | Instant replay: it "only holds its worth if it can make use of camera cuts, angles, slow motion, replay a key moment. without that it's the same as me pausing and scrubbing back". Clip: "same thing as instant replay but a good stretch goal" | Stretch goals, after the tape: a replay that picks the key moment and cuts between angles in slow motion by itself; then saving it as a video |
 | 19 Dec 00:34 | From M69's Results (the Agent): a bug log from CJ's browser drifts in replay after 18 to 48 s; restart the replay at each 10 s checkpoint in the file. **And, found by the Mediator 00:50 on CJ's own 5v5 log: it does not replay at all** ("computeColliderMovement" of undefined): `bugRestore` meets nine of the ten men through other men first and makes them anew, without their mover; matched to the live men by `id` it runs, but leaves the file 0.04 s after a mid-game checkpoint. The log also records four men of ten | Not yet a task; M69's one follow-up (rule 16). Wanted soon: CJ watches 5v5 and sends 5v5 logs. Written when M107 and tonight's run are out of the way |
-| 19 Dec (inbox, taken 01:14) | "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do" | Waiting list. It is the base players run into as well as what is drawn, so it changes the game: after tonight's run. First: how far a real stanchion stands back, and what hits ours |
+| 19 Dec (inbox, taken 01:14) | "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do" | M115 |
 | 19 Dec (inbox, taken 01:14) | "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI" | M111 |
 | 19 Dec (inbox, taken 01:14) | "momentum from stopping. bots will pick up a loose ball, try and stop, but they keep their momentum cause we haven’t implemented a hard stop or our 180" | Waiting list, with the movement plan (launch, brake, 180; concerns 1 to 4 of 16 Dec). M107 took out the part where he got the wrong speed as he picked it up; what is left is the missing hard stop (bots gather at 4 to 7 m/s and need two steps). Re-watch after tonight, then the next movement task |
 | 19 Dec (inbox, taken 01:14) | "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups" | M113 |
@@ -344,10 +344,11 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **Where each chat is (19 Dec, 00:34):**
 | Chat | On | State |
 |---|---|---|
-| Main | **M107**: pushed (7ad7b78), lines 3 and 4 still running | **Lines 1 and 2 checked by the Mediator, 01:10:** off equals the old baseline, on the new one; `npm run check` exit 0; at 4,472 changes of role (5v5 seeds 6 and 7) speed and facing changed in 0; by the Mediator's own count over 4 m/s at 227 of 602 before, 2 of 666 now in 5v5, 192 of 473 and 5 of 504 in 2v2 (what is left: two bodies pushed apart as the ball is won). Verdict when its Results are in. M99 waits for its line 3 |
-| Second | **M112** now, then M113, M114 (sound and drawing only) | M109 Done. Then M110, the camera, with CJ's yes; M66 after tonight's run |
+| Main | **M115** (the hoop base) now, then M111 after its review | M107 and M99 Done |
+| Second | **M112** now, then M113, M114, M116 (sound and drawing only), then M110, the camera | M109 Done |
+| Third (new, CJ 01:18) | **M66** (bots' full jump), then M105 (free defenders) after its review | Both are how bots play: one chat, one area |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
-Then, main chat: M102 (after M107's review), 5v5 step 5 (screens, unwritten). Second chat: M68, M66 (not before tonight's run: both change how bots finish). M105 is held for CJ's answer. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
+Areas, so nobody builds on another's files: main, the hoop and the shot model (src/hoop.js, shotmodel.js, shooting.js); second, what is drawn and heard (fx.js, scene.js, camera.js); third, what bots choose and dunk (finishing.js, offdef.js, bot.js). Baseline: pull first, record again from the merged main. **Nothing that changes play is pushed before CJ says tonight's run has started.** Still to give out: M102 (needs CJ's yes), M68, 5v5 step 5 (screens, unwritten), M108 with the night's data. Chats stop after each task for review (CJ, 18 Dec 12:33).
 
 **Cleared to start (Mediator, 19 Dec 01:10), on main b1e37ce or later:** the 5-minute trial with the .cmd's options: 6 games, 0 errors, 0 frozen, identical runs equal, box against shot record 391 and 391, all 6 track files pass, placements 0, the same pass started and kept at most twice in a possession. M107 and M99 are in, M105 is not (no leak-outs tonight).
 **Tonight's run (night of 18 Dec), CJ starts it, about 01:30 to 02:30:** `tools\stall-hunt.cmd` on his PC; it updates itself to main first. 5v5 only, 8 hours, ten identical 75-overall players, fouls off, games in turn at explore 0, 0.2, 0.5, 0.5, positions and outcomes kept (M106).
@@ -435,14 +436,53 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M115: The hoop stands back: the base behind the wall, an arm over the floor, nothing to run into
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now (push only once CJ says tonight's run has started)
+Roadmap: line 2, fix what learning reveals (bots and the ball lose plays to it)
+Born from: CJ's words
+Why: CJ, inbox, 19 Dec: "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do". 01:18: "smash out a few of these gameplay ones, like the hoop base".
+Question it answers: does anything but the board and the rim get in the way under the basket?
+Could never produce: a shot that clears the board (M111).
+Passes if (his words): nobody and no ball on the floor ever touches the base; the hoop hangs on an arm that leans back out of the way, like a real one.
+Found by the Mediator: the padded base is a 1 x 1 m box centred 1.6 m behind the board (src/hoop.js 29 and 102): its front stands **10 cm inside the court**, the pole 10 cm behind the end line. A real support keeps 2.0 m free from the outer edge of the end line to the front of its padding (FIBA venue guide, "A. The field of play"); our walls stand exactly 2.0 m back (`WALL_X` 16, `COURT_X` 14).
+Spec: base and padding behind the wall line, outside the floor anybody can reach (a gap in the stands if it needs one); from it an arm leaning up and forward to the board, padded underneath, thick enough to carry it, our own design, no maker's marks; the board, rim, net and their colliders do not move by a millimetre. The arm has a collider where a ball or a man in the air could meet it; no pole, nothing on the floor. What walked or threw round the old base goes (src/bot.js 117 to 137, src/intercept.js 177, docs/rules.md 66). The wall on the camera's side hides as now; the arm then must not hide play: fade it as the wall if it does.
+Must not change: shots from in front; the rim and the board.
+Switch: `hoopBack` (on by default); off: today's base, colliders and walk-round, and the regression equals the baseline; re-record with it on.
+Pass lines: 1. Off "same as baseline", on re-recorded; `npm run check` passes. 2. 2v2 and 5v5 seeds 1 to 5, off and on: touches of the support by a man and by the ball, by part (base, pole, arm): on the floor 0; throw-ins after a make: time to walk out, lost (36 of 395 in 5v5 with M107); frozen and placements 0. 3. The 558 planned shots of `npm run calibrate -- --verify`: no more wrong than before. 4. Stills from both iso sides, the follow camera and under the basket, looked at, sent to CJ.
+Reading rule: exact, seeded. Stop condition: 90 minutes.
+Expected in CJ's game: men run through the space behind the board; the throw-in after a basket is quicker; the hoop looks like an arena's.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M116: No percentage on a dunk until it is a real one
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: the second chat, after M114
+Roadmap: line 3, better UI and UX
+Born from: CJ's words
+Why: CJ, inbox, 19 Dec: "run a sanity check on the printed make percent vs the actual rate they go in". The check: dunks show 2% to 94% and go in 75 to 77% whatever is shown, because the physics decides a dunk since M50 (`dunkPhysics`). 01:18, asked whether to hide it: "sure, dont think this one matters much in of itself".
+Question it answers: does any number on the screen say something that is not so?
+Could never produce: a true chance for a dunk.
+Passes if: a dunk shows no percentage, in the call-out, the live panel and the stats, while the physics decides it.
+Spec: with `dunkPhysics` on, the call-out of a dunk keeps its words (Dunk, how short, the contest, MAKE or MISS) without the number; the live panel and the expected points leave it out or say "dunk". **And say who else reads it:** every place in `src/` that uses a dunk's chance (the bots' choice of a dunk first), file and line, and what it does with it. Change none of those: the list is the result.
+Must not change: the game; jump shots and lay-ups.
+Switch: none (a number not drawn); say so in the register.
+Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check` passes. 2. A still of a dunk's call-out. 3. The list.
+Reading rule: none needed. Stop condition: none.
+Expected in CJ's game: dunks say Dunk, not 34%.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M111: A shot from behind the backboard is worth what it is really worth, and goes over the board
-Status: Open (waits for CJ's yes to "Passes if")        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: the main chat, after tonight's run has started
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: the main chat, after M115 is reviewed (the arm behind the board is in the way of these shots)
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
 Question it answers: what is a shot from behind the board really worth, and do he and the bots know it?
 Could never produce: bots that stop going behind the board; they only learn what a shot from there is worth.
-Passes if (put to CJ 01:14): a shot from behind the backboard shows its real chance, the bots choose by that chance, and it goes up over the board when it can go in at all.
+Passes if (CJ, 19 Dec 01:18): "yes if we can fix the shot engine to show real percentages, adjust the shot accordingly, and if it ends up being the best play, a bot chooses it, then it passes. the baseline is during a watch session, the bot doesn't go for a shot behind the backboard and it shows 80% and the trajectory is as if the backboard doesnt exist".
 Measured by the Mediator (19 Dec) on CJ's PC, 10 of the night's 23 files (17 Dec), 382,437 shots: jump shots let go behind the board 12,808 (8% of them), shown 86%, went in 9%; dunks begun there 10,145, went in 5%. Cause found in M87 (archive): `spotFrame` (src/shotmodel.js) caps the angle at 90 degrees, so a spot behind the board is read as level with the rim, at close range.
 Spec: (a) the shot model knows the board: for a spot whose flight would meet the back or the edge of the board, the chance comes from flights that clear it, measured with the same calibration (docs/shooting-stats.md); (b) the shot itself takes the higher arc that clears the board, as hard as that body can shoot; where none clears it, the chance is 0 and says so; (c) the bots' choice and the number on the screen read that chance; (d) dunks and lay-ups from there: count what stops them and propose, do not build.
 Must not change: shots from in front (their shown and real chances agree to within 1 point in every tenth, below).
@@ -456,13 +496,13 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
-Status: Open (waits for CJ's yes to "Passes if")        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, after M109
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, after M116
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
 Born from: CJ's words
 Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
 Question it answers: can he get as close as he likes to what the bots do, without touching the game?
 Could never produce: a look back in time (the tape, next), what a man is thinking (the inspector, after it), a replay that cuts between cameras by itself.
-Passes if (put to CJ before 00:39; his notes at 00:46 were on the extras): you can look at any player from anywhere, at any speed, with pad or mouse, and nothing you do with the camera touches the ball or changes the game.
+Passes if (CJ, 19 Dec 01:18: "yup"): you can look at any player from anywhere, at any speed, with pad or mouse, and nothing you do with the camera touches the ball or changes the game.
 Found by the Mediator: the wheel changes `isoZoom` while 5v5 is drawn with `fiveZoom` (src/mouse.js 123, src/camera.js 33); the mouse's ball tools stay live while watching (src/mouse.js 34 to 45); the bots turn their stick by `camYaw` (src/bot.js 103, 222), so turning the game's own camera changes what they do in the last digits; a `CAM` log line takes a whole-state checkpoint (src/buglog.js 60).
 Spec: whenever a person watches bots (Watch 5v5, 2v2, 1v1; not the game behind the main menu, not a game he plays, not online):
 (a) its own camera with its own angle, height, distance and target: `camYaw`, `camMode` and `P` are never written by it. Views: today's (as now, with the wheel and the triggers zooming it), sideline TV, behind each basket, overhead, follow a man, free. A cut between views is at once; inside a view it moves smoothly. The camera never goes under the floor.
@@ -485,19 +525,20 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M105: A defender may leave: leak out for a fast break, or drop back instead of chasing his man the whole court
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 30 minutes        For: nobody yet. HELD 18 Dec 23:53 until CJ answers: two named moves, or free like the attackers (asked 23:41)
-Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". Nobody can invent it today: a defender's options (src/offdef.js) are guard, help, switch, protect the rim, run back, box out; none takes
-him up the floor, and guard follows his man wherever he goes.
-Passes if (put to CJ 18 Dec 22:05): leaking out and dropping back are there to be chosen, with their real price and their real reward, and nobody is told to.
-Spec: inside `fiveDefFree`, two more options with scores from facts: **leak** (towards the rim his team attacks, when a shot is up or the ball may be lost: what an open finish there is worth, how likely his side gets this ball (the shot's own chance, who is under it), would a long pass reach him (13 m/s goes about 16 m), against the man he leaves and the rebounder his side loses);
-**drop** (his man is far from the rim and the ball: wait for him nearer the rim, as far off as he can still be back on him when the ball gets there; what it costs if the ball is passed to him). On winning the ball he is an attacker where he stands, and M98 takes over. Through his IQ; one CHOICE line as the others; every weight a slider. `explore` can draw them.
-Must not change: 1v1 and 2v2; the man guarding the ball (he may still press the full court).
-Switch: `fiveLeak` (on by default), inside `fiveDefFree`; off as now.
-Pass lines: 1. As M104 line 1. 2. 5v5 seeds 1 to 5, off and on: how often each is on the list and chosen, by seat; with `explore` 0.2, how often tried and the points in the possession **after** it, for and against. (If neither ever wins by its score, say by how much it loses: that is an answer.) 3. The share of time a defender is within 3 m of his man with the ball over 16 m from the rim;
-points a possession for both sides; 0 placements, 0 frozen.
-Reading rule: exact, seeded. Stop condition: 45 minutes. Do not raise a weight to make it happen.
-Expected in CJ's game: defenders sag off in the back court instead of shadowing their man 25 m from the ball; now and then one is gone early when a shot goes up.
+## M105: Every defender off the ball goes where he wants, any point on the floor
+Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: the third chat, after M66 is reviewed
+Roadmap: line 1, independent learning
+Born from: CJ's words
+Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". 19 Dec 01:18, asked whether defenders should be free like the attackers or get two named moves: "free".
+Question it answers: what do defenders do when nobody has listed what they may do?
+Could never produce: a second man jumping at a shot, hands up for all five (both still belong to the helper's role), a defence that is taught as a team; and no learning: the scores are still ours until M108's question is answered.
+Passes if (CJ, 19 Dec 01:18: "free"): a defender off the ball can go to any point on the floor for reasons he can see; leaking out, dropping back and whatever else come out of the same score, and nobody is told to.
+Spec: inside `fiveFree`, in place of the fixed list of src/offdef.js (guard, help, switch, rim, back, box), as M98 did for the attackers (src/offball.js): points sampled anywhere on the floor (seeded), each scored from facts in points: what it takes from the other side (his man's shot and how fast the ball gets there, the handler's way to the rim, the pass lanes it shuts, the rebound) and **what it gives his own side** if the ball changes hands (how likely that is now, what an open finish at the far rim is worth, whether a 13 m/s pass reaches him), less the walk, his bar, and doing a team-mate's job twice. Today's six fall out as places. Who answers for which man stays a fact he can see, and can be traded. Through his IQ and his lag; one CHOICE line when his choice changes, side `def`, with where he goes; every weight a slider; `explore` can draw from it.
+Must not change: 1v1 and 2v2; the man guarding the ball; a throw-in's limits (M96).
+Switch: `fiveDefOpen` (on by default), inside `fiveDefFree`; off as now.
+Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; 1v1 and 2v2 seeds 1 to 3 line for line; on re-recorded if it differs; `npm run check` passes. 2. `node tools/stall-find.js --sizes 5 --seeds 1-10`, off and on: where defenders stand, the share of time within 1 m of one of today's six answers (it must fall), and within 3 m of his man with the ball over 16 m from the rim. 3. Points a possession for and against, with the spread between games; open shots at the rim given up; two defenders within 1.5 m, share of time; placements and frozen 0. 4. How often somebody is past half court when his side wins the ball, what came of it, and the same with `explore` 0.2. If it never pays, say by how much: that is an answer.
+Reading rule: exact, seeded; a difference counts over the spread in line 3. Stop condition: 2 hours; or points against up by more than that spread: push it off by default and say why. Do not raise a weight to make leaking out happen.
+Expected in CJ's game: defenders sag, drift into lanes and gamble; now and then one is gone early when a shot goes up.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
@@ -569,7 +610,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M66: Bots jump as high as they can for a dunk, not only as high as it needs
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the second chat, 6th (after M68: both change src/finishing.js)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the THIRD chat, now (CJ, 19 Dec 01:18: "and for me personally, M66"; push only once CJ says tonight's run has started)
 Why: CJ, 18 Dec 02:37: "allow bots to jump as high as they can for dunks, removing the economical way they dunk now. eventually it will be a
 scale, for now and for testing, make it up to highest with a bit of leeway as long as the shot allows it." Observation 7
 (`docs/research/gamemodes/stat-sheet-notes.md`): "only as high as required isn't a very common trait for high flyers" (CJ). Today the
