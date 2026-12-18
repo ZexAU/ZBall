@@ -305,11 +305,11 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
-- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js, offball.js): M98 (step 3, offence off the ball), M99, then steps 6 (exploring) and 5
+- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js, offball.js): M98 (step 3, offence off the ball), M99, then step 5
   (screens), written by the Mediator when M91 is in. **The priority: tonight's overnight run depends on it (CJ, 12:28).**
-- **Second chat** (throw-ins, then src/offdef.js): M97 (step 4, defence off the ball), then M76, M69, M68, M66.
+- **Second chat** (throw-ins, then src/offdef.js): M100 (step 6, exploring), then M76, M69, M68, M66.
 - **Duet:** nothing open; the blind checks of finished work (M94, archive: passed its trial) go to a fresh Duet chat each time.
-Before tonight's run: M97, M98 and step 6; CJ is asked then whether it only explores or also learns (DECISIONS A20).
+Before tonight's run: M98 and M100; CJ is asked then whether it only explores or also learns (DECISIONS A20).
 Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather, a held ball inside a man pressed against it and the deep crouch on landing with the ball (both 2v2 too, M91).
@@ -331,62 +331,6 @@ at once (Agent rule 9), plain words, a deferred part of his request gets its own
 its Why line are met.
 
 ## Open tasks
-
-## M97: 5v5 step 4: every defender chooses for himself (guard, help, switch, protect the rim, run back, box out)
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the second chat, now (its own file, one hook in five.js: the main chat is on M98 beside it)
-Why: CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do"; 17 Dec 15:18 (running back is an option the bots
-choose, not a script); 18 Dec 12:40 (ball first, then free movement, today). M83's table (archive): guard, help, protect the rim and run back exist and are generic; switch does not; box out only for the man on the ball.
-Passes if (put to CJ 18 Dec 17:45): each defender picks what to do from what he sees on the floor; when a man is beaten, one team-mate comes, not four; men swap when it makes sense; nobody is told where to stand.
-Spec: inside `fiveFree`, a new src/offdef.js, for every defender not on the ball, a few times a second: the options guard his man, help a beaten team-mate, switch men, protect the rim, run back, box out when a shot is up, each with a score from
-facts he can see (his man's distance, ball and shot worth from there; whether the handler is past his guard; who else already helps; the two guards' distances to each other's men, size and speed; the shot's likely landing; his bar), read through
-his IQ as the other bots' reads are. The highest wins. A switch changes the pairs (`guardOf`) for both men at once and is logged. Box out is a body between his man and the rim, pushed and pushing by M92's contact; no hands-up jump (M83's limit a).
-One CHOICE line when his choice changes, side `def`, with all options (M93's format). Every weight a slider.
-Must not change: 1v1 and 2v2, at all; the man guarding the ball; M96's limits at a throw-in.
-Switch: `fiveDefFree` (on by default), inside `fiveFree`; with it off 5v5's defence is as now and the regression equals the baseline.
-Pass lines:
-1. Off: `node tools/regression.js` "same as baseline"; 2v2 seeds 1 to 3 log for log the same, on or off; `npm run check` passes.
-2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, off and on: each action's count and share by seat (every action chosen at least once, or why it never wins); switches a game.
-3. From positions, off and on: when the handler is past his guard and inside 6 m, how many team-mates leave their man for him (a table 0, 1, 2, 3+); the share of time some attacker has no defender within 3 m; two men on one attacker away from the ball.
-4. Points per possession, shots at the rim with nobody within 1.5 m, off and on; 0 placements over 0.5 m, 0 frozen; the cost in speed.
-Reading rule: exact, seeded. Line 3 is for judging the choice: three or more leaving for one man in more than 1 of 10 cases means the "someone is already there" fact is not working. Stop condition: 60 minutes; push what works.
-Expected in CJ's game: in Watch 5v5 a driver who gets past his man meets one helper, the others stay or rotate, and men trade assignments.
-Results (Agent, 18 Dec, second chat): **each defender off the ball now chooses for himself; when a man is beaten at most two team-mates leave their man for him (three or more: 0 of 252 times, 7 of 217 before), and points per
-possession fell from 1.00 to 0.81.** All measured against today's attackers, who stand on spots: M98 will move the numbers.
-- Commit b01bdd2: src/offdef.js (new), tuning.js, panel.js, boot.js, bugroots.js; hooks in five.js (the step, the pairs' reset), help.js (the `help` man chooses the same way) and players.js (one line: `guardOf` reads a switched pair). More than the "one hook": a
-  switch cannot change the pairs, nor the fourth man choose, without them. tools/stall-find.js; docs ai-architecture.md, STATE.md, CLAUDE.md.
-- Line 1: off, `node tools/regression.js --node --set fiveDefFree=0` "same as baseline" (headless; `--set` does not reach the browser); on, the same too, browser and headless (that script has no 5v5), so no re-record. 2v2 seeds 1 to 3, on against off: logs byte for byte the
-  same. `npm run check` exit 0. `npm run sim:test`: the same 3 FAIL lines as before M87.
-- Lines 2 to 4: `node tools/stall-find.js --sizes 5 --seeds 1-5`, one game a process. Times an action was chosen (share of the seat's choices):
-
-  | Seat | guard | help | switch | rim | back | box |
-  |---|---|---|---|---|---|---|
-  | 1 | 630 (54%) | 15 (1%) | 47 (4%) | 79 (7%) | 385 (33%) | 12 (1%) |
-  | 2 | 646 (54%) | 25 (2%) | 48 (4%) | 131 (11%) | 329 (28%) | 12 (1%) |
-  | 3 | 638 (53%) | 27 (2%) | 37 (3%) | 114 (9%) | 372 (31%) | 17 (1%) |
-  | 4 | 615 (55%) | 12 (1%) | 31 (3%) | 79 (7%) | 370 (33%) | 13 (1%) |
-  | 5 | 659 (57%) | 16 (1%) | 37 (3%) | 142 (12%) | 291 (25%) | 13 (1%) |
-
-  Time spent with the ball in a man's hands: guard 75%, back 17%, rim 8%, help 1%. Switches 40 a game (200 in five).
-
-  | | Off | On |
-  |---|---|---|
-  | Handler past his guard inside 6 m: team-mates who left their man for him, 0 / 1 / 2 / 3+ | 94 / 99 / 17 / 7 (3+: 3.2%) | 132 / 106 / 14 / 0 (3+: 0%) |
-  | Some attacker with no defender within 3 m, share of the time: all / ball within 14 m of the rim | 63.6 / 73.1% | 56.7 / 65.0% |
-  | Two men within 1.5 m of an attacker without the ball: all / within 14 m | 14.1 / 21.2% | 17.9 / 24.1% |
-  | Points per possession (possessions) | 0.998 (537) | 0.812 (559) |
-  | Shots from within 2 m / with nobody within 1.5 m | 25 / 4 (16%) | 51 / 6 (12%) |
-  | Placements over 0.5 m / frozen games | 0 / 0 | 0 / 0 |
-  | Real time for the five games, two at once (simulated s) | 180 s (3,363) | 233 s (3,466), about 25% slower per simulated second |
-
-- For judging: nobody leaves his man in just over half the beaten-guard cases (132 of 252; 94 of 217 before). A trade or a man already in the lane can be the reason; not split out. Men doubled away from the ball went up, and so did the count of shots from close in.
-- How it got here: (1) protecting the rim and boxing out never won at first: guarding kept its full worth while a shot was already in the air, and the fast-break score was not read; (2) one build traded men 174 times a game, 671 of 868 trades by the
-  same two men within 6 s. Cause: each knew his own place now but his team-mate's late, so both thought themselves nearer. Team-mates are now seen as they are; opponents still late. The weights were set by hand over four runs on these same five seeds: not tuned, not tested on others.
-- "The man guarding the ball must not change": his own code is untouched, but a switch can change who that man is. I read "a switch changes the pairs" to include him; say if it should not.
-- Limits: only the man in the `help` role jumps at a finish; a man at the rim from another seat stands there. No spread between runs was measured. Not watched on screen; no 5v5 online or in the bug log.
-- Time, from git: In progress 19:37; see the commit of these Results.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
 
 ## M98: 5v5 step 3: every attacker without the ball goes where he wants
 Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
@@ -422,6 +366,27 @@ Pass lines: 1. As M98 line 1. 2. `node tools/stall-find.js --sizes 5 --seeds 1-1
 same pass more than 3 times.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: fewer passes thrown straight to a defender.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M100: 5v5 step 6: half of tonight's games sometimes try another choice than the favourite
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, now (in src/bot.js and src/offdef.js; src/offball.js is the main chat's, M98: add the one call there once it is in)
+Why: CJ, 17 Dec 11:52: "when we run the sim, we can explore what they learn to do and the outcomes"; 18 Dec 02:32: the run "should ... primarily be about exploring AI choices and the freedom side of it". Today every bot always takes his top score, so a night mostly plays our own weights back (M83).
+Passes if (put to CJ 18 Dec 20:20): in half the games the bots now and then try something other than their favourite, the rest is their normal game, and the morning table shows whether what they tried paid better. They do not learn from it overnight (CJ decides that: DECISIONS A20).
+Spec: inside `fiveFree`, one helper used wherever a 5v5 bot picks from scored options (the handler, the throw-in, the defender off the ball, the attacker off the ball): with chance `explore` (a slider, 0 by default) a **new** decision is drawn from all the options on offer, likelier the
+higher its score, in place of the top one. A drawn choice is carried through as any other (kept until done or no longer possible), and the next one is not asked again ten times a second: the share is of decisions, not of weighings. It is apart from IQ: it never makes a bot misread the floor. Its
+CHOICE line says `drawn`. Random numbers come from the game's own seeded source, and at 0 none is taken. tools/stall-hunt.js: `--explore X` plays every second seed with it, the others at 0, and keeps the value in each game's record; the summary prints the choices table, points a possession, shots at 5% or less and
+frozen games for the two halves side by side. `stall-hunt.cmd` uses 0.2.
+Must not change: 1v1 and 2v2; anything at 0.
+Switch: `explore` itself (0 by default: what CJ plays does not change).
+Pass lines:
+1. At 0: `node tools/regression.js` "same as baseline"; 5v5 seeds 1 to 3 log for log the same as before this task; `npm run check` passes.
+2. At 0.2, 5v5 seeds 1-5: drawn choices as a share of decisions per kind (about a fifth), every action on offer is drawn at least once; the same seed twice gives the same game.
+3. A 10-minute hunt with `--explore 0.2`: both halves in the summary, 0 errors, frozen games per half; M93's self-test still exact.
+Reading rule: exact, seeded. Stop condition: if drawn choices freeze games, stop and say which.
+Expected in CJ's game: nothing. Tomorrow's summary shows what paid when the bots tried other things.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
