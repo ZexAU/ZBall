@@ -630,7 +630,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M66: Bots jump as high as they can for a dunk, not only as high as it needs
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the THIRD chat, now (CJ, 19 Dec 01:18: "and for me personally, M66")
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the THIRD chat, now (CJ, 19 Dec 01:18: "and for me personally, M66")
 Why: CJ, 18 Dec 02:37: "allow bots to jump as high as they can for dunks, removing the economical way they dunk now. eventually it will be a
 scale, for now and for testing, make it up to highest with a bit of leeway as long as the shot allows it." Observation 7
 (`docs/research/gamemodes/stat-sheet-notes.md`): "only as high as required isn't a very common trait for high flyers" (CJ). Today the
@@ -652,7 +652,41 @@ Order (rule 18): before the push: line 1, and line 2 on seeds 6 and 7; after it,
 Reading rule: seeded; line 2 is a measure, the share's median must rise to 0.9 or more (full less the leeway). Stop condition: if a full jump
 breaks most dunks (made rate down more than 10 points), stop and report where the ball meets the rim.
 Expected in CJ's game: bots go up high for dunks, clearing the rim by a good margin, instead of skimming it; your own dunks as before.
-Results (Agent): -
+Results (Agent): built and pushed, 19 Dec 2026, commits 1820d3a and d55225c.
+**What was built.** A bot's dunk asks for its full jump (`dunkVertMax`, "Dunk jump" 0.65 of the regular jump plus the run's lift). The palm comes to the rim at the top, or at the first moment after it that works. Before the take-off the dunk is flown ahead with the game's own code (`dunkFlies`: the body's arc, the hand, the arm's swing), alone on the floor: the palm must be `dunkClear` over the rim, the head clear of the ring, and the ball must go down inside the ring. If no moment works it tries lower, down to the leeway, then takes today's jump. It is not a cap or a timer: the take-off asks whether the dunk works.
+The take-off spot and the choice to dunk are unchanged. Air dunks and alley-oops are unchanged: they never used this jump.
+**Files:** src/finishing.js (the choice; the hand and swing steps split out so the look-ahead uses the same code), src/tuning.js, src/panel.js (3 sliders, Dunks and layups), src/bugroots.js (regenerated), tools/baseline.txt, tools/dunk-check.js (the jump's counts), tools/dunk-jump.js (new, scripted dunks), tools/dunk-path-check.js (`--bot`), tools/dunk-window-sheet.js (`--entry`, `--set`), CLAUDE.md, README.md, docs/dunk-design.md, docs/STATE.md.
+**Line 1.** Switch off against main's old baseline (`node tools/regression.js --node --set dunkJumpMax=0`, headless): "same as baseline". It was not run with the switch off in the browser. The baseline is re-recorded with it on (browser and headless agree); the first line that changed is the two-bot section, 20 s in.
+`npm run check` did not pass in one go on the final code: it stopped at `shot-live.js`, "1.75 m L-dribble side ELBOW" 0.085 (limit 0.06), the check already listed in STATE as failing at random on main. Run again alone it passed, and so did every check after it. The run before that, on an earlier version, passed whole.
+**Line 2**, seeds 6 and 7 (made rates are small counts; by seed they run from 58 to 90%, so no change in them is claimed):
+| | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
+|---|---|---|---|---|
+| Bot dunks | 49 | 62 | 34 | 33 |
+| Share of the full jump, median / 10th percentile | 0.87 / 0.86 | 1.00 / 1.00 | 0.86 / 0.86 | 1.00 / 1.00 |
+| Rise, median | 0.75 m | 0.88 m | 0.75 m | 0.88 m |
+| Palm over the rim at the top, median | 0.16 m | 0.26 m | 0.16 m | 0.27 m |
+| At the leeway or below (0.90 or less) | 32 | 0 | 29 | 0 |
+| Made | 65.3% | 79.0% | 76.5% | 75.8% |
+| Open made | 3 of 3 | 12 of 12 | 6 of 8 | 4 of 4 |
+Seeds 8 to 10 had already been played when the line was cut. All five seeds, off to on: 2v2 made 70.0 to 81.1% (140 and 143 dunks), 5v5 70.8 to 75.8% (106 and 99); share 0.87 to 1.00 in both; none at the leeway. The stop condition is not met.
+**Line 3**, scripted (`node tools/dunk-jump.js --rows`), straight in, off to on:
+| | Take-off speed up | Apex (rise) | Palm over the rim |
+|---|---|---|---|
+| Slasher, close (1.35 m) | 3.87 to 4.44 m/s | 0.76 to 1.00 m | 0.16 to 0.41 m |
+| Unicorn, close (1.33 m) | 2.62 to 4.44 | 0.35 to 1.00 | 0.16 to 0.68 |
+| Slasher, far edge (3.39 m) | 4.41 to 4.41 | 0.99 to 0.99 | 0.16 to 0.16 |
+| Unicorn, far edge (3.74 m) | 4.41 to 4.44 | 0.99 to 1.00 | 0.16 to 0.19 |
+155 scripted open dunks, four builds: all made, off and on; none touched the ring with the body. The same 155 as a person with the switch on are the same as with it off, every one.
+**Seen:** `mediator/evidence/m66-dunk-height.jpg` (rows in pairs, off then on: the Slasher, a 2.21 m man), from the animation viewer, not from a live game.
+**A mistake of mine, corrected before the push:** the first version let him stop short of his spot, so from the far edge the palm came 0.12 m over the rim, lower than before (0.16). The numbers above are from the corrected version.
+**What to know, and what is left:**
+- The usual bot already used 87% of his jump, so he goes only about 13 cm higher. The big change is on long bodies.
+- From the far edge the needed jump is already the full one, so those dunks look as before. They are rare (2 of 62 in 2v2, none of 33 in 5v5).
+- A higher jump takes longer, so from close in he travels slower in the air (median 0.83 to 0.78 of his run, five seeds).
+- The look-ahead counts no defender. About a quarter of dunks still miss, nearly all because the hand lets go short of the rim.
+- `dunk-path-check` with `dunkPhysics` on fails 2 of 128, both air dunks, with a person or a bot (not run on main before M66); `npm run check` runs it with `dunkPhysics` off, where it passes.
+- Not run: `npm run sim:test`, `check:online`. The claude.ai play link was not republished.
+**What CJ should expect:** bots go up higher for a dunk taken near the rim and bring the ball down from above it, a little on ordinary builds, a lot on very long ones. His own dunks as before.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
