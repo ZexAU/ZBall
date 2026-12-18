@@ -368,7 +368,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M101: The man who threw the ball in steps back onto the court at once, so he can be passed to (2v2 and 5v5)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, now (M98 is in: in 5v5 it has cured the long shots, but the thrower is still out 1 s later in 50 of 175, so (1) holds there too; tonight's run is 5v5 only and does not wait for this)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, now (M98 is in: in 5v5 it has cured the long shots, but the thrower is still out 1 s later in 50 of 175, so (1) holds there too; tonight's run is 5v5 only and does not wait for this)
 Why: CJ, 18 Dec 20:30, with a bug log (`mediator/buglogs/2026-12-18-2030-full-court-heave.json.gz`, five 1% shots from 23 to 25 m in 115 s): "we gotta fix the full court shot. he picks up his dribble at full court, his team mate is right there but he doesnt consider passing".
 Measured (Mediator, main d8b0f5e). The team-mate "right there" is the thrower, still standing out of bounds, so he is no receiver. 5v5 seeds 1 to 4: 37 shots from a dead dribble beyond 12 m; a team-mate within 8 m in 33, ruled out as "out of bounds" about two thirds of all the time; in 35 of 37 nobody was
 ever open. Seeds 1 to 3, after a throw-in his side kept: the thrower is still out 1 s later in 110 of 199 (2v2) and 83 of 146 (5v5), 2 s later in 98 and 68; the shooter's thrower was still out in 20 of 32 (2v2) and 21 of 29 (5v5) shots from beyond 12 m. Why (read in the code, confirm first): the man off
