@@ -43,7 +43,7 @@ Play your own games for it: `node tools/stall-hunt.js --hours 1.5 --builds avera
 End with one command that runs all of it on a folder of nights, and its output on your games. Commit code and reports, never the games.
 
 ### P1: Is it the same game on every screen?
-Status: In progress (02:36, 19 Dec, Adelaide)
+Status: Done (04:48, 19 Dec, Adelaide)
 Needs: nothing
 Write: `docs/research/overnight/P1-same-game.md`
 Found on 19 Dec while the camera was built: bots were asked what to do once per drawn frame, so a 60, a 144 and a 30 frames-a-second screen, and the headless sim the overnight run uses, may play different basketball. How much of the game depends on the screen, the computer or the browser?
