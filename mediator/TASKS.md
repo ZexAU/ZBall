@@ -298,15 +298,15 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 
 **Waiting for the Mediator's review (18 Dec, after the 12:06 chat's reviews):** nothing. M80 Done, M72 Done, M86 Done with nothing to build (M81 removed the
 path), M81 Not done (archive).
-**M30, M27, M26, M11 were never started.** One Agent commit, 187c883 (18 Dec 04:05:55, "M80, M81: In progress"), turned every "Open" below M81 into "In
-progress": M72, M68, M69, M30, M27, M26, M11. No commit, branch, result or file of any of the four exists (no `tools/pool/`; the `Animation` branch has had
-nothing since M57). M72 turned out to be really given out, M69 is reset. CJ was asked on 18 Dec whether to set M30, M27, M26, M11 back to Open, and
-whether a chat is really on M68 (nothing pushed for it); the statuses stay as they are until he answers. When they are re-opened: M30 is partly
-overtaken by the stall hunt (what is left is random builds, which CJ's build-testing programme wants); M27, M26 and M11 name the `Animation` branch, now
-frozen, so they move to `main`.
-**Queue, in the order recommended to CJ:** Agent: M88 (the wrong-team call), M89 (the bots get the ball in), M83 step (a) (all ten 5v5 players choose: CJ
-asked for it 17 Dec 11:52), M87 (re-calibrate the shooting), then M76, M69, M66. Duet, alongside: M85 (frozen games). M88, M89 and M85 before the next
-overnight run. Backlog: M58 (body limits), the two-handed gather.
+**M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
+M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
+**Who does what (CJ, 18 Dec 12:24: "split the work between the main and second agent. Duet can have M85"), each in this order:**
+- **Main chat** (throw-ins and bot choices: src/rules.js, src/bot.js, src/teammate.js): M88, M89, M83 step (a).
+- **Second chat** (shooting, finishing, sound, the replay tool): M87, M76, M69, M68, M66.
+- **Duet:** M85 (measure only).
+M88, M89, M85 and M87 before the next overnight run. Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
+again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
+Backlog: M58 (body limits), the two-handed gather.
 **Owed, not yet written as tasks** (write each when its turn comes, from CJ's words in DECISIONS): the speed jump after the dunk release (M55);
 the ball off the palm in the slam (M59: the drawn arm about 14 cm short of the game's reach); any nearby defender challenges a dunk and help
 bodies push and are pushed; help defenders jump at the gather; blocks by contact (T24, T25 drafts); bodies against 5v5 stand-ins (the pin, M61,
@@ -327,7 +327,7 @@ its Why line are met.
 ## Open tasks
 
 ## M88: Throw-in calls: the ball goes to the right team when a defender touches the pass, and 1v1 has no dead end
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (two lines in the throw-in stage, the count)        For: the Agent, first
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (two lines in the throw-in stage, the count)        For: the main chat, 1st
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:03: "offside is broken". Found checking M80 and
 M81 (archive): (a) a throw-in pass that hits a defender's body in the step it leaves the hand and goes out is given to the defender's team, because
 src/rules.js 521 sets `rules.lastTouch = 'you'` after the defender's touch (22 of 167 makes in 2v2, 24 of 184 in 5v5, seeds 1-3); (b) in 1v1 a player whose
@@ -350,7 +350,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M89: The bots get the ball in after a basket: the inbounder throws only a pass that is open
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the Agent, after M88
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the inbounder's read, the receiver, the count)        For: the main chat, 2nd (after M88)
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
 Not done): the bots lose 42% (2v2) and 48% (5v5) of their throw-ins after a make. The bot waits 0.8 to 2 s, then passes to its one team-mate with no look
 at the defence (src/bot.js `throwIn()`), mostly into a defender standing in front of him; the team-mate often stands still.
@@ -381,7 +381,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M85: Why bots leave a loose ball as "dead": 1 game in 8 froze last night (measure only)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay 3 to 5 of the night's frozen games on today's main, the moment it sticks, the code)        For: Duet (no change in `src/`)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main (a report)        Size: 40 minutes (replay 3 to 5 of the night's frozen games on today's main, the moment it sticks, the code)        For: Duet (CJ, 18 Dec 12:24); no change in `src/`
 Why: CJ, 18 Dec 12:02 ("write them into the docs"), after the overnight run (summary: `mediator/overnight/2026-12-17-summary.txt`, run on
 abeb3be): 1,365 of 11,310 games froze (151 of 5,660 2v2, 1,214 of 5,650 5v5) over one loose ball for 120 s; the top causes, each ~600 games: "BOT
 ... (def|off): loose ball, lets it go: the ball is dead before it can get there", then "DEFEND Hips open ... turning to run" (273 games, 27,107 s)
@@ -402,7 +402,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M87: Re-calibrate the shooting so the jump shot's roll and its physics agree
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (run the calibration, the warn counts before and after, make rates against the NBA)        For: whichever Agent chat is free
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (run the calibration, the warn counts before and after, make rates against the NBA)        For: the second chat, 1st (before the next overnight run)
 Why: CJ's worry (18 Dec 02:49): "the ideal play will end up just being one person capable of dunking every play"; the overnight run: 9,792 jump
 shots "rolled as a make but the physics missed it" and 1,704 the other way ("the make map is out of date ... run npm run calibrate"), 3,664
 with "no measured aim point"; the research room (bridge-to-game.md section 8): the alternatives to dunking must be real. Shooting first
@@ -421,7 +421,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M83: 5v5's six extra players choose for themselves: the open off-ball action set (design and first build)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: to be set by the Mediator after step (a) (a count of the work first)        For: the main chat, first task on 18 Dec (day)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: to be set by the Mediator after step (a) (a count of the work first)        For: the main chat, 3rd: step (a) only
 Why: CJ, 17 Dec 11:52 (docs/DECISIONS.md Part B; docs/headless-sim.md "5v5"): "open up the rules to allow them to do anything rather than
 coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the outcomes." 18 Dec 02:32: the
 overnight run "should look for bugs, but primarily be about exploring AI choices and the freedom side of it." 04:17: "im pretty sure i requested
@@ -439,7 +439,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M76: The brick sound only for real bricks: full for long shots, softer for mid-range, none for dunks
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: whichever chat is free (UI/sound: `npm run check` plus a listen, CJ's testing rule)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 10 minutes (one rule in the rim cue)        For: the second chat, 2nd
 Why: CJ, 18 Dec 03:04: "the brick noise (ball bouncing off the rim after a bad miss) plays on any contact. it should only happen from long
 field goals as is, a less intense version for mid range bricks, and none for dunks, because it will trigger 3-4 times due to minor contacts."
 Today: `src/fx.js` 474-478 plays `fxPlay('rim', 0.15 + lv * 0.85)` on every new rim contact, scaled only by ball speed; a dunk has its own
@@ -462,7 +462,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
-Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the main chat (after M64)
+Status: Open (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: the second chat, 4th (after M69: CJ's log of the skate can then be replayed)
 Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
 M65 (archive, Duet): on the planted gait the gather never drives the feet (src/finishing.js 68-80; src/player.js 89; src/anim.js 471, 649);
 the running stride clock runs on (305-307), the hip sink presses a late swing foot onto the floor while it is re-aimed with the body (309):
@@ -490,7 +490,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M69: Bug-log replay works again (it crashes in the help defender's drawing)
-Status: Open (reset by the Mediator 18 Dec 04:10: set In progress by mistake in 3b60517, "M80, M81: In progress"; not picked up)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat (after M66)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, 3rd
 Why: CLAUDE.md: "Glitches: ask for a bug log, don't guess"; the replay is how a log is read in motion. Mediator, 18 Dec 03:20 (M65): `node
 tools/buglog.js mediator/buglogs/2026-12-18-0230-gather-skate.json.gz --replay` crashes in Chromium on main and on the log's commit 443c0fd:
 `drawHelp` (src/help.js 291) "Cannot set properties of undefined (setting 'visible')", from renderState (src/loop.js 94), before any frame.
@@ -511,7 +511,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M66: Bots jump as high as they can for a dunk, not only as high as it needs
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the second chat (after M63)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the second chat, 5th (after M68: both change src/finishing.js)
 Why: CJ, 18 Dec 02:37: "allow bots to jump as high as they can for dunks, removing the economical way they dunk now. eventually it will be a
 scale, for now and for testing, make it up to highest with a bit of leeway as long as the shot allows it." Observation 7
 (`docs/research/gamemodes/stat-sheet-notes.md`): "only as high as required isn't a very common trait for high flyers" (CJ). Today the
@@ -538,7 +538,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
-Status: In progress (paused by CJ, 17 Dec 11:43: "Then we pause and break it down into smaller steps"; after M31 and M32)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: the Agent project's main chat
+Status: Open, parked: do not build as written (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit"; paused by CJ 17 Dec 11:43, "break it down into smaller steps"; the stall hunt now does most of it, and the Mediator rewrites what is left, random builds)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: nobody until rewritten
 Why: CJ, 17 Dec 11:35: "ideally replicate what the Sim is doing in our headless, rather than making two separate programs run
 identically. The current Sim data is essential a proof of concept and shouldn't shape our decisions yet. If you and the game mode chat can
 work together today to ensure the overnight run tonight is faithful to the current live state of our game, and automatically update as we
@@ -590,7 +590,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M27: How the sandbox's big cuts compare with a real 180 deg turn, contact by contact (measure only)
-Status: In progress        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 1.5 hours (one harness part, 9 sweep cases, CJ's two recordings)        For: the main Agent chat
+Status: Open, parked (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 17 Dec 2026        Branch: main (the sandbox, `tools/anim-sandbox/`)        Size: 1.5 hours (one harness part, 9 sweep cases, CJ's two recordings)        For: nobody yet: the Mediator and CJ revisit it after the queue above
 Why: CJ, 16 Dec: "i did a bunch of sharp turns that i think should initiate a stop pivot, but instead the legs go wild"; "movements flow
 from actual body parts". M24 (archive, Not done): at 135, 150 and 180 deg and 4.5 and 6 m/s the plant leaves the hips rising at 1.7 to
 2.15 m/s, so they rise 4 to 21 cm past the legs' reach; the four ways out each change what M15 set. Brief 2 (section 5, sourced) describes
@@ -622,7 +622,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M26: Straight running: the back foot rolls onto its toes at push-off, so the leg reaches (sandbox)
-Status: In progress (after M27)        Issue: -        Opened: 17 Dec 2026        Branch: Animation (sandbox)        Size: 2 hours (foot roll in the gait, the straight checks, the sweep)        For: the main Agent chat
+Status: Open, parked, after M27 (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 17 Dec 2026        Branch: main (the sandbox, `tools/anim-sandbox/`)        Size: 2 hours (foot roll in the gait, the straight checks, the sweep)        For: nobody yet: the Mediator and CJ revisit it after the queue above
 Why: CJ, 16 Dec: straight running "functions perfectly"; "movements flow from actual body parts". CJ, 17 Dec (A13): "your decision, your
 recommendation"; the Mediator chose option 1. M22 (archive): at Brief 1's contact times the last 30 to 40 ms of each step asks the drawn
 leg past its length (jog 21 frames up to 1.13, sprint 46 frames up to 1.105).
@@ -648,7 +648,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M11: Why he stands further back after running (sandbox, measure only)
-Status: In progress (after M26)        Issue: -        Opened: 16 Dec 2026        Branch: Animation (sandbox tool), main (report)        Size: 1.5 hours        For: the main Agent chat
+Status: Open, parked, after M26 (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit")        Issue: -        Opened: 16 Dec 2026        Branch: main (the sandbox, `tools/anim-sandbox/`)        Size: 1.5 hours        For: nobody yet: the Mediator and CJ revisit it after the queue above
 Why: CJ, 16 Dec: "he also still sits futher back than his feet although only after running around for a time. i've attached a picture
 and a recording showing this" (`mediator/evidence/2026-12-16-standing-sits-back.png`, `mediator/evidence/stick-2026-12-16-stand-after-running.json`).
 Mediator's measurement of that recording (de21387): standing at the start, the movement root sits over the planted ankles' midpoint
