@@ -437,7 +437,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M115: The hoop stands back: the base behind the wall, an arm over the floor, nothing to run into
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Roadmap: line 2, fix what learning reveals (bots and the ball lose plays to it)
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do". 01:18: "smash out a few of these gameplay ones, like the hoop base".
