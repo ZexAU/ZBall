@@ -40,7 +40,7 @@ function offThink(p) {
   if (ex && ex.to === p.offS.to && simTime < ex.until && ex.up === offUp() && !(ex.go && Math.hypot(ex.to.x - fivePos(p).x, ex.to.z - fivePos(p).z) < 0.5)) { p.offS.ex = ex; return; }
   const S = p.offS, bot = p.bot || homeBot, iq = bot.iq, lm = iq.laneMargin(), H = attacks(p.team), me = fivePos(p), c = offLead(), cp = fivePos(c), top = ownTop(p);
   const foes = players.filter(q => q.team !== p.team && playerOn(q)), pals = players.filter(q => q.team === p.team && q !== p && playerOn(q)), bar = p.fat && fatigueOn() ? p.fat.s : 1;
-  const up = offUp(), old = S.to, opts = [];
+  const up = offUp(), old = S.to, opts = []; let places = null;
   if (up) {
     // THE SHOT IS UP: crash (worth more the fewer defenders are nearer the rim than he is) or get back (worth more the fewer team-mates are behind the ball)
     const h = track.h, dr = Math.hypot(me.x - h.x, me.z - h.z), ahead = foes.filter(q => { const t = fivePos(q); return Math.hypot(t.x - h.x, t.z - h.z) < dr; }).length;
@@ -79,9 +79,19 @@ function offThink(p) {
     // call for it: he could have it now, and his shot is better than the handler's or the handler needs him
     if (here.open && !thrower && !(p.f.mate.calledT > simTime - 2.5)) { const cg = fivePos(guardOf(c)); opts.push({ k: 'call', x: me.x, z: me.z, s: here.s + P.offCall * (here.shot - fiveShotOf(c, cp, H, Math.hypot(cg.x - cp.x, cg.z - cp.z)) + need) }); }
     S.need = need;
+    // M103 (P.explore only): what he could try instead of fav: the best place of each other kind, and two more at least 3 m from fav and from every place listed
+    places = fav => {
+      for (const q of C) if (q.s == null) { q.open = reach(p, q.x, q.z, 0, 0, q.stay ? null : q.g); q.s = q.low + (q.open ? q.gain : 0); }
+      const L = C.map(q => ({ k: name(q), x: q.x, z: q.z, s: q.s, place: true })).filter(o => o.k !== 'stay').sort((a, b) => b.s - a.s), out = [];
+      for (const k of ['move', 'cut', 'come']) if (k !== fav.k) { const o = L.find(o => o.k === k && !opts.some(v => v.k === k)); if (o) out.push(o); }
+      let n = 0; for (const o of L) if (n < 2 && [fav, ...out].every(v => Math.hypot(v.x - o.x, v.z - o.z) >= 3)) { out.push(o); n++; }
+      for (const o of opts) { if (o.k === 'stay' || o.k === 'rest') o.still = true; else if (o.k !== 'call') o.place = true; }
+      opts.push(...out);
+    };
   }
   let b = opts[0]; for (const o of opts) if (o.s > b.s) b = o;
-  const same = o => old && old.k === o.k && Math.hypot(old.x - o.x, old.z - o.z) < 1, d = ex || !same(b) ? botExplore('off', [b, ...opts.filter(o => o !== b)]) : null; if (d) b = d;   // M100: a new decision may be another than the favourite
+  const same = o => old && old.k === o.k && Math.hypot(old.x - o.x, old.z - o.z) < 1; if (P.explore > 0 && places && (ex || !same(b))) places(b);
+  const d = ex || !same(b) ? botExplore('off', [b, ...opts.filter(o => o !== b)]) : null; if (d) b = d;   // M100: a new decision may be another than the favourite
   if (b.k === 'call') { p.f.mate.calledT = simTime; log('CALL', p.name + ' is open and calls for the ball'); }
   const kept = !d && same(b);
   S.to = kept ? old : { k: b.k, x: b.x, z: b.z, team: p.team };

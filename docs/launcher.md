@@ -79,7 +79,7 @@ itself, the launcher restarts and the window reconnects by itself.
 ## Hunt for stalls overnight (M60)
 
 Before bed, double-click **`tools\stall-hunt.cmd`** in the ZBall folder (`C:\Games\Claude\ZBall\tools`). It updates ZBall from GitHub
-first (the same way the launcher's Update does: anything changed here is kept), then plays bot games all night, 2v2 and 5v5 full court,
+first (the same way the launcher's Update does: anything changed here is kept), then plays bot games all night, 5v5 full court,
 one game at a time on every core but one, for 8 hours. The window shows one line that keeps counting: minutes, games, stalls, errors.
 
 - **To stop early**, close the window. Every game that finished is kept.
@@ -109,7 +109,7 @@ one game at a time on every core but one, for 8 hours. The window shows one line
   The summary's first line says which builds were used and lists the build once. `--builds default` is today's builds.
 - **Trying other choices (M100).** `tools\stall-hunt.cmd` runs with `--explore 0.2`: in every second 5v5 game (the even seeds) a bot that has to decide takes another option than its
   favourite one time in five, likelier the better it scores; the other games are the normal game. The summary's **Trying other choices** section sets the two halves side by side: frozen
-  games, points a possession, shots at 5% or less, and for each choice the points when it was the favourite, when it was tried, and when it was on offer and passed over. The bots do not learn from it. 2v2 is unchanged.
+  games, points a possession, shots at 5% or less, and for each choice the points when it was the favourite, when it was tried, and when it was on offer and passed over. The bots do not learn from it. 2v2 makes none of these choices, so the double-click file plays 5v5 only (`--sizes 5`). What is tried is worth trying (M103): never a shot they give 5% or less, or a throw-in they see a defender reaching; off the ball mostly other places to run to.
 - **Choices (M64).** The summary opens, above the stalls, with what the bots chose, read from their own log lines (the game is not
   changed). For each game size and for each profile and IQ level: how often they drove, attacked, passed, shot, held; which shots
   (dunk, layup, two, three, or a finish dropped before the shot); on defence how often they protected the rim, left it, helped, ran

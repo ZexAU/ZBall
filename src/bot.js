@@ -144,11 +144,16 @@ function fiveShotOf(q, m, H, gap) {
 // M100 (P.explore, 5v5 only; 0: nothing here runs and no random number is taken): TRY ANOTHER CHOICE THAN THE FAVOURITE. Asked once for each new decision, by every 5v5 bot that picks from
 // scored options (the handler, the thrower, the defender off the ball). opts: best first, as he scores them (his IQ's misreadings are already in). With chance P.explore it gives one of the
 // others, likelier the higher it scores: e^(-(gap to the favourite) / (the others' average gap)), so it works the same on every scale of score. Else null: he does what he would have done.
+// M103: never drawn: what he himself gives 5% or less to come off (a shot: his own make chance, less the block he sees coming), or a throw-in he reads a defender reaching first (a pass like that is
+// never on his list: fivePassRead). His favourite may still be one. o.still (standing, resting off the ball): all of them together weigh no more than one place (o.place).
+const botHopeless = o => o.k === 'shoot' ? o.f.make != null && o.f.make * (1 - (o.f.block || 0)) <= 0.05 : o.k === 'throwin' && o.safe <= 0;
 const EXPLORED = {};   // by kind: n new decisions with more than one option, d drawn (read by tools/stall-find.js only; offDefReset empties it at the start of a 5v5 game)
 function botExplore(kind, opts) {
-  if (!(P.explore > 0) || !fiveFreeOn() || opts.length < 2) return null;
+  if (!(P.explore > 0) || !fiveFreeOn()) return null;
+  opts = opts.filter((o, i) => !i || !botHopeless(o)); if (opts.length < 2) return null;
   const c = EXPLORED[kind] = EXPLORED[kind] || { n: 0, d: 0 }; c.n++; if (Math.random() >= P.explore) return null; c.d++;
-  const gap = opts.slice(1).map(o => Math.max(0, opts[0].s - o.s)), mean = gap.reduce((a, g) => a + g, 0) / gap.length || 1, w = gap.map(g => Math.exp(-g / mean));
+  const gap = opts.slice(1).map(o => Math.max(0, opts[0].s - o.s)), mean = gap.reduce((a, g) => a + g, 0) / gap.length || 1, w = gap.map(g => Math.exp(-g / mean)), sum = f => opts.slice(1).reduce((a, o, i) => a + (f(o) ? w[i] : 0), 0);
+  const places = opts.slice(1).filter(o => o.place).length, still = sum(o => o.still), cap = places ? sum(o => o.place) / places : Infinity; if (still > cap) opts.slice(1).forEach((o, i) => { if (o.still) w[i] *= cap / still; });
   let x = Math.random() * w.reduce((a, v) => a + v, 0); for (let i = 0; i < w.length; i++) if ((x -= w[i]) <= 0) return opts[i + 1];
   return opts[opts.length - 1];
 }
