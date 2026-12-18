@@ -155,6 +155,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 | Bots' default player is Balanced, level is IQ only; five levels are enough for now. [CJ] | `docs/menu-spec-play.md` section 10, 14 Dec |
 | 5v5 off-ball play: open the rules up so off-ball players can do anything, rather than coding in specific off-ball movements; then run the sim and explore what they learn to do and the outcomes. [CJ, 17 Dec 11:52: "open up the rules to allow them to do anything rather than coding in specific off-ball movements? Then when we run the sim, we can explore what they learn to do and the outcomes"] | chat; `docs/headless-sim.md` "5v5"; `mediator/TASKS.md` M31 |
 | 5v5 order: first all ten players can get and play the ball (pass to anyone, catch, rebound, dribble, shoot), then free choice of movement with no set spots; all of it is meant to be built today, so a part-built night is not planned for. [CJ, 18 Dec 12:40, to the Mediator's questions: "1. yes"; "2. doesnt matter, we'll fix it all today"] | `mediator/TASKS.md` M83 |
+| Throw-ins by bots: they may use the full 5 seconds and take a safe opening when it comes; how quickly is left to training, not written as an instruction; getting it in most of the time is what matters. [CJ, 18 Dec 14:15: "they're permitted the full 5, but when an opening is acceptable/safe the bot accepts it. this one is tempting to write instructions about ... i dont think it'll change much as long as they're inbounding it successfully most of the time"] | `mediator/TASKS.md` M89 |
 
 ### Menus and modes
 

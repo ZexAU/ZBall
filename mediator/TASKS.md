@@ -409,6 +409,9 @@ Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main     
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:04 (the throw-in after a made basket). M81 (archive,
 Not done): the bots lose 42% (2v2) and 48% (5v5) of their throw-ins after a make. The bot waits 0.8 to 2 s, then passes to its one team-mate with no look
 at the defence (src/bot.js `throwIn()`), mostly into a defender standing in front of him; the team-mate often stands still.
+Passes if (CJ, 18 Dec 14:15): "they're permitted the full 5, but when an opening is acceptable/safe the bot accepts it"; they are "inbounding it successfully most of the time". How
+long they take and how safe is safe enough is for training: no hurry rule, no scripted timing. The safety a bot asks for is one number (a slider, `inboundSafe`), lower as the 5 s run out, so
+`npm run tune` can learn it later.
 Spec: behind the switch, on every throw-in (end line and sideline):
 - The bot inbounder asks whether the pass would arrive (the game's own intercept look-ahead, `icIntercept`, and the bodies in the pass's line at the hand's
   height) and throws when it would. Until then he does what the rules let him: along the end line after a make, up to 1 m on the sideline, back
