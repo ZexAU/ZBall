@@ -48,6 +48,9 @@ one are the ones to look at.
 
 ### Replay, and its limits
 
+**Replay a file on the code it was recorded with** (`header.commit` in the file): `git worktree add ../w COMMIT`, copy today's `tools/buglog-replay.js` into it, run it there. On newer code the game itself has changed and the
+replay parts from the file at once (M69). `npm run check` records a short 2v2 and replays it each time (`tools/replay-check.js`; `--size 5` for 5v5).
+
 `--replay` restores the oldest checkpoint into a fresh copy of the game and re-runs every frame (`controlFrame`,
 `stepPhysics`) with the recorded pads and random draws; it passes when every player and the ball stay within 1 cm
 (the file keeps 1 mm). **It runs in headless Chromium by default** (`--node` uses the headless sim instead, which is

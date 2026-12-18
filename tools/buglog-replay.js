@@ -38,7 +38,15 @@ async function replay(d, opts = {}) {
   const rec = {}; for (const c of watch.concat(FOOT)) rec[c] = D.col(c);
   const onC = {}; for (const id of ids) onC[id] = D.col(id + '.on');
   const res = { ok: true, engine: eng.name, fellBack: eng.fellBack, frames: 0, ticks: 0, maxDev: 0, sumSq: 0, nSq: 0, first: null, worst: null, rndMismatch: 0, stepMismatch: 0, restores: 0, feet: { values: 0, maxPos: 0, maxSlip: 0, flagMismatch: 0, flags: 0, worst: null }, perPlayer: {}, perSecond: [], tol };
-  const restore = async ck => { await run('bugRestore(' + JSON.stringify(ck.snap) + '); bug.tickN = ' + ck.tick + '; bugPrimePrev();'); res.restores++; };
+  // M69: 5v5's six extra seats (src/five.js fiveMake) are made the first time 5v5 is put on, and from then on they are in every log of that session, 1v1 and 2v2 too. The
+  // replay page has only the four made at load: the six came back as plain data with no body to draw, and the first frame crashed. Made here first, as the game makes them. And a figure's
+  // drawn planted body (rig.sb, src/sbody.js) is made at its first draw: what the file has of it is only its numbers, so it is left for the first draw to make.
+  const fiveMade = ck => { const r = ck.snap.roots.players; return !!r && ck.snap.objs[r.r].v.length > 4; };
+  const restore = async ck => {
+    if (fiveMade(ck)) await run('fiveMake()');
+    await run('bugRestore(' + JSON.stringify(ck.snap) + '); bug.tickN = ' + ck.tick + '; bugPrimePrev();');
+    await run('for (const p of players) if (p.skel.sb && !(p.skel.sb.body && p.skel.sb.body.mesh)) p.skel.sb = null; __bad = 0;'); res.restores++;   // (the random numbers making the seats drew are no part of the game)
+  };
   await restore(ck0);
   const frames = d.frames.filter(f => f[0] >= ck0.frame);
   const colOf = {}; for (const c of watch.concat(FOOT)) colOf[c] = colIx.indexOf(c);
