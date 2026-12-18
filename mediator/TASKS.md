@@ -402,7 +402,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M87: Re-calibrate the shooting so the jump shot's roll and its physics agree
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (run the calibration, the warn counts before and after, make rates against the NBA)        For: the second chat, 1st (before the next overnight run)
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes (run the calibration, the warn counts before and after, make rates against the NBA)        For: the second chat, 1st (before the next overnight run)
 Why: CJ's worry (18 Dec 02:49): "the ideal play will end up just being one person capable of dunking every play"; the overnight run: 9,792 jump
 shots "rolled as a make but the physics missed it" and 1,704 the other way ("the make map is out of date ... run npm run calibrate"), 3,664
 with "no measured aim point"; the research room (bridge-to-game.md section 8): the alternatives to dunking must be real. Shooting first
