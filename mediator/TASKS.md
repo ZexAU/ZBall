@@ -345,12 +345,12 @@ The Mediator project's own instructions now say the same about switches (CJ past
 | Chat | On | State |
 |---|---|---|
 | Main | **M115** (the hoop base) now, then M111 after its review | M107 and M99 Done |
-| Second | **M112** now, then M113, M114, M116 (sound and drawing only), then M110, the camera | M109 Done |
+| Second | **M110**, the camera, now, pushed in two stages; then M112, M113, M114, M116 | M109 Done |
 | Third (new, CJ 01:18) | **M66** (bots' full jump), then M105 (free defenders) after its review | Both are how bots play: one chat, one area |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
-Areas, so nobody builds on another's files: main, the hoop and the shot model (src/hoop.js, shotmodel.js, shooting.js); second, what is drawn and heard (fx.js, scene.js, camera.js); third, what bots choose and dunk (finishing.js, offdef.js, bot.js). Baseline: pull first, record again from the merged main. **Nothing that changes play is pushed before CJ says tonight's run has started.** Still to give out: M102 (needs CJ's yes), M68, 5v5 step 5 (screens, unwritten), M108 with the night's data. Chats stop after each task for review (CJ, 18 Dec 12:33).
+Areas, so nobody builds on another's files: main, the hoop and the shot model (src/hoop.js, shotmodel.js, shooting.js); second, what is drawn and heard (fx.js, scene.js, camera.js); third, what bots choose and dunk (finishing.js, offdef.js, bot.js). Baseline: pull first, record again from the merged main. **CJ, 19 Dec 01:21: "i'd still like to test a few things before the run starts, so we proceed as normal without assuming overnight is starting now": chats push as usual; he plays M66, M115 and the camera before the run; the run takes main as it is then, so it is cleared again first (below).** Still to give out: M102 (needs CJ's yes), M68, 5v5 step 5 (screens, unwritten), M108 with the night's data. Chats stop after each task for review (CJ, 18 Dec 12:33).
 
-**Cleared to start (Mediator, 19 Dec 01:10), on main b1e37ce or later:** the 5-minute trial with the .cmd's options: 6 games, 0 errors, 0 frozen, identical runs equal, box against shot record 391 and 391, all 6 track files pass, placements 0, the same pass started and kept at most twice in a possession. M107 and M99 are in, M105 is not (no leak-outs tonight).
+**To clear again on the last main before he starts** (everything that changes play reviewed, or its switch off; `node tools/regression.js`; a 5-minute trial; about 10 minutes). Cleared once already, 19 Dec 01:10, on main b1e37ce, before M66 and M115: the 5-minute trial with the .cmd's options: 6 games, 0 errors, 0 frozen, identical runs equal, box against shot record 391 and 391, all 6 track files pass, placements 0, the same pass started and kept at most twice in a possession. M107 and M99 are in, M105 is not (no leak-outs tonight).
 **Tonight's run (night of 18 Dec), CJ starts it, about 01:30 to 02:30:** `tools\stall-hunt.cmd` on his PC; it updates itself to main first. 5v5 only, 8 hours, ten identical 75-overall players, fouls off, games in turn at explore 0, 0.2, 0.5, 0.5, positions and outcomes kept (M106).
 - *Before it starts:* M107 in and reviewed. **Without M107 the positions after every catch are wrong (in about 4 of 10 changes of ball handler the speed jumps by over 4 m/s), so the night would be a rehearsal, not data to learn from:** say so to CJ and let him choose. M104 is in (the handler sees all five defenders). M105 and M99 wanted. Main must pass its own check
   (`node tools/regression.js`), then one 5-minute hunt with the .cmd's options less `--update`.
@@ -380,7 +380,7 @@ kick: count plays like it before and after any change of weights) and the full-c
 ## Open tasks
 
 ## M112: The rim clanks only on a miss, off the outside of the rim
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, now, 1st (sound only: it cannot change tonight's run)
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, after M110
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". 18 Dec 03:04: the brick noise is the "ball bouncing off the rim after a bad miss". M76 (archive) let a made long shot that brushes the rim clank; the Mediator passed it, wrongly.
@@ -437,7 +437,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M115: The hoop stands back: the base behind the wall, an arm over the floor, nothing to run into
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now (push only once CJ says tonight's run has started)
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
 Roadmap: line 2, fix what learning reveals (bots and the ball lose plays to it)
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do". 01:18: "smash out a few of these gameplay ones, like the hoop base".
@@ -496,7 +496,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, after M116
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, now, first: he wants it to test with tonight. Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off; (2) the rest
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
 Born from: CJ's words
 Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
@@ -610,7 +610,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M66: Bots jump as high as they can for a dunk, not only as high as it needs
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the THIRD chat, now (CJ, 19 Dec 01:18: "and for me personally, M66"; push only once CJ says tonight's run has started)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 40 minutes (the take-off height choice, a slider, the dunk counts)        For: the THIRD chat, now (CJ, 19 Dec 01:18: "and for me personally, M66")
 Why: CJ, 18 Dec 02:37: "allow bots to jump as high as they can for dunks, removing the economical way they dunk now. eventually it will be a
 scale, for now and for testing, make it up to highest with a bit of leeway as long as the shot allows it." Observation 7
 (`docs/research/gamemodes/stat-sheet-notes.md`): "only as high as required isn't a very common trait for high flyers" (CJ). Today the
