@@ -306,11 +306,13 @@ path), M81 Not done (archive).
 **M30, M27, M26, M11 and M68 were never started** (one Agent commit, 187c883, had flipped them to "In progress"); all are Open again (CJ, 18 Dec 12:24). M30,
 M27, M26 and M11 are parked: nobody builds them until the Mediator has revisited them with CJ (M30 needs a rewrite: the stall hunt overtook most of it).
 **Who does what (18 Dec 13:25), each in this order, stopping after each task for the Mediator's review (CJ, 12:33):**
-- **Main chat** (5v5: src/players.js, five.js, bot.js `decide`, rules.js inbounder, then loop.js, intercept.js, offball.js): M98 (step 3, offence off the ball), M99, M102 (no dribble into the defender), then step 5
-  (screens), written by the Mediator when M91 is in. **The priority: tonight's overnight run depends on it (CJ, 12:28).**
-- **Second chat** (throw-ins, then src/offdef.js): M100 (step 6, exploring), M101 (the thrower steps back in), then M76, M69, M68, M66.
-- **Duet:** nothing open; the blind checks of finished work (M94, archive: passed its trial) go to a fresh Duet chat each time.
-Before tonight's run: M98, M100 and M101; CJ is asked then whether it only explores or also learns (DECISIONS A20).
+- **Main chat:** M101, M99, M102, then 5v5 step 5 (screens), to be written.
+- **Second chat:** M103 (before tonight's run), then M76, M69, M68, M66.
+- **Duet:** nothing open; a blind check of 5v5 with M97 and M98 in is due.
+**Tonight's run (18 Dec):** starts when M103 is in: `tools\stall-hunt.cmd`, 5v5 only, 8 hours, ten identical 75-overall players, fouls off, half the games trying other choices. It explores and records; it does not learn (the Mediator's recommendation; CJ left it open, DECISIONS A20, and is told at the start).
+Written before any result: about 5,000 to 7,000 games; frozen under 1 in 100 (last night 1 in 5 of 5v5); placements over 0.5 m none; shots at 5% or less about 1 a game in the normal half; throw-ins after a make lost 10 to 16%; points a possession 0.9 to 1.0 in the normal half and lower, not higher, in the trying half; dunks still far over the NBA's 6% of attempts;
+possessions still short (median under 8 s); no seat over 30% of its team's attempts on average; the dearest finding would be a tried choice that pays clearly better than the favourite over thousands of possessions. Anything far from this is explained before it is used.
+CJ's directions for a run, and whether this one has them: all ten choose (yes); what they try is recorded with what came of it (yes, with M103); raw material kept (yes); a frozen game skipped (yes); different builds (no: M30's rest); learning (no).
 Both chats may re-record `tools/baseline.txt`: pull first, and if the other chat has changed it, record it
 again from the merged main, never merge the file by hand. Set only your own task to In progress, and check the diff touches only its Status line.
 Backlog: M58 (body limits), the two-handed gather, a held ball inside a man pressed against it and the deep crouch on landing with the ball (both 2v2 too, M91).
@@ -333,64 +335,6 @@ its Why line are met.
 
 ## Open tasks
 
-## M98: 5v5 step 3: every attacker without the ball goes where he wants
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 45 minutes        For: the main chat, now
-Why: CJ, 17 Dec 11:52 ("open up the rules to allow them to do anything rather than coding in specific off-ball movements"); 18 Dec 15:28: "when they get picked up full court and their team mates run all the way down, they should know that passing is better than a
-1% shot. or better yet, their team mates learn to back up the ball carrier, but that is all for training to decide". Today: three men stand on fixed spots and the fourth picks among 10. In 68% of his decisions the handler has nobody to pass to, and five
-games hold about 50 shots at 1%, all a dead dribble with nobody in reach (M95, archive).
-Passes if (put to CJ 18 Dec 17:45): the four men without the ball move to any point on the floor for reasons they can see, no list of spots; coming back to help a handler in trouble is one of the things they can choose, not something they are told.
-Spec: inside `fiveFree`, a new src/offball.js, for every attacker without the ball, a few times a second: points sampled anywhere on the floor (seeded), each scored from facts: would a pass reach him there (M95's own read, `fivePassRead`), the room there, his
-shot's worth from there, how far team-mates are, the walk, his bar, and **how much the handler needs him** (the handler's dribble is dead, he is pressed, how many he can pass to now, the 5 s left). A cut, a relocation and coming back to the ball all fall out
-of the same score; beside them call for it, crash or get back when a shot is up, rest. Read through his IQ. One CHOICE line when his choice changes, side `off`. Every weight a slider, so training can move them. Screens are step 5.
-Must not change: 1v1 and 2v2 (their `offBotSpots`), at all; nobody leaves the floor of play; a throw-in's receivers still get open (M89).
-Switch: `fiveOffFree` (on by default), inside `fiveFree`; with it off the spots as now and the regression equals the baseline.
-Pass lines:
-1. As M97 line 1.
-2. `node tools/stall-find.js --sizes 5 --seeds 1-5`, off and on: where they stand (the choices table's grid; the share of time within 0.5 m of today's set spots, which must fall to what chance gives); distance run a game by seat.
-3. Decisions with nobody to pass to (68% today); passes in play a game (57); straight back to the passer within 2 s (25%).
-4. CJ's case: shots at 5% or less (51), and for each dead dribble beyond 10 m how many team-mates came nearer within 2 s, and how it ended (pass, shot, 5 s).
-5. Each seat's share of attempts; points per possession; two team-mates within 1.5 m of each other, share of time; 0 placements over 0.5 m, 0 frozen; speed.
-Reading rule: exact, seeded. Stop condition: 60 minutes; push what works.
-Expected in CJ's game: in Watch 5v5 nobody waits in the corners; men cut, drift to open space, and some come back when the ball handler is stuck.
-Results (Agent): **(18 Dec, main chat) The set spots are gone: each attacker without the ball picks any point on the floor, and some come back for a stuck handler. Shots at 5% or less fell from 43 to 1 in five games. Line 2's "fall to what chance gives" is not met to the letter: 1.3% of the time near a set spot, about 0.6% by chance.**
-- Commit 1bb0cea: src/offball.js (new), five.js, teammate.js, bot.js, boot.js, tuning.js, panel.js, bugroots.js; tools/stall-find.js (the counts); docs headless-sim.md, CLAUDE.md, STATE.md; evidence/m98-sheet.jpg. "Off" below is main at d8b0f5e, M97's defence in both; `fiveOffFree` 0 plays it log for log.
-- How: every 0.4 s each man looks at 24 points (a quarter each: anywhere; the half he attacks; near him; round the ball), and where he is and is going. Each is scored in expected points: his shot there, in full only if `fivePassRead` says a pass reaches him; the room; team-mates where they will be when he arrives; the
-  seconds it takes; how much the handler needs him (dead dribble, pressed, the 5 s; shared among the men he can already pass to). Beside it: call for it, rest, crash or get back when a shot is up. 17 weights, all sliders, set by hand: **they are my guesses, for training to move.**
-- Line 1, met: `node tools/regression.js` "same as baseline", browser and headless, switch off and on. 1v1 and 2v2 seeds 1-3, whole log: 0 lines differ. 5v5 seeds 1 and 2 with the switch off: 0 lines differ. `npm run check` exit 0, again after merging M100 (5v5 seeds 1-3 identical before and after that merge).
-- Lines 2 to 5, `node tools/stall-find.js --sizes 5 --seeds 1-5`:
-
-  | | Off | On |
-  |---|---|---|
-  | Time within 0.5 m of a set spot | 37.7% | 1.3% |
-  | Busiest ten 2 m squares, share of the time | 54% | 26% |
-  | Run a game, by seat | 1922 to 2124 m | 2108 to 2218 m |
-  | Decisions with nobody to pass to | 57% | 43% |
-  | Passes in play a game | 75.8 | 118.8 |
-  | Straight back to the passer within 2 s | 21.6% | 10.3% |
-  | Passes in play lost to the other side | 30 of 379 (8%) | 50 of 594 (8%) |
-  | Shots at 5% or less, all seats | 43 | 1 |
-  | Dead dribbles beyond 10 m: how many, held on average | 93, 2.03 s | 105, 0.30 s |
-  | How they ended | 48 pass, 45 shot | 104 pass, 1 whistle |
-  | Team-mates at least 1 m nearer within 2 s: 0 / 1 / 2 / 3 / 4 | 76 / 8 / 5 / 2 / 2 | 86 / 10 / 6 / 2 / 1 |
-  | Share of the team's attempts, lowest to highest seat | 15 to 23% | 15 to 28% |
-  | Points a possession | 0.81 (454 in 559) | 0.97 (603 in 619) |
-  | Two team-mates within 1.5 m, share of the time | 20.0% | 22.2% |
-  | Placements over 0.5 m / frozen | 0 / 0 | 0 / 0 |
-
-  In most dead dribbles nobody comes nearer, because the ball is gone in a third of a second: a man was already in reach. That count stops when the ball leaves.
-- Why 1.3% and not 0.6%: one set spot is on the three-point line at the top, and the men choose the three-point line by themselves. The 0.6% is how busy the floor round the three spots is.
-- What he chose (CHOICE lines): move 7328, stay 2355, come 2113, rest 2042, back 1148, call 726, cut 698, crash 204.
-- **Speed, worse:** 99.8 ms of CPU per sim second against 83.9 (+19%, two runs each): about 53 games an hour a core, 62 before. `offPoints` or `offEvery` buys it back; not tried.
-- Found on the way: (a) the first build still let a handler die 10 m from anyone in the browser's game: men preferred a good corner no pass could reach. A place the ball cannot get to is now worth less the more stuck he is. In a four-minute check of that browser game there were then no shots at 5% or less. (b) Team-mates bunched (38%
-  of the time within 1.5 m) until they read where the others will be, not where they end up. (c) `stall-find`'s old "shots at 5% or less" never counted Blue 1; the row above counts every seat (the old count: 33 and 1).
-- `five-check.js same`: same game headless and in the browser. `five-check.js draw`, 60 s: 0 faults. `npm run sim:test`: the same 3 FAIL lines as before, run before the last scoring change and the merge, not after.
-- Not done: the spread between sets of seeds was not measured, so the small differences (attempt shares, distance, 20 against 22%) may be chance. Watched only in stills. IQ below 100 not played. M100's one call in `src/offball.js` is not added (its task, the second chat's), so tonight's exploring half does not cover attackers without the ball until it is.
-- Proposed follow-ups, for the Mediator: (a) that call; (b) nobody stands near the rim: 0.5% or less of the time in each square by the basket, worth a look when the weights are trained.
-- Time: 19:37 to about 21:05 against 45 minutes and a 60-minute stop, which I ran past: the fix in (a), and an attempt at merging M97 that failed and cost a full set of runs.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M99: 5v5: the passer looks once more as he lets go, and keeps the ball if the lane has shut
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes        For: the main chat, after M98
 Why: CJ, 18 Dec 13:42 and 15:28: a pass because it is "the correct decision". M91 (archive): of 48 passes lost in play, 40 were no longer open when the ball left his hands.
@@ -406,59 +350,25 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M100: 5v5 step 6: half of tonight's games sometimes try another choice than the favourite
-Status: Ready for review Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, now (in src/bot.js and src/offdef.js; src/offball.js is the main chat's, M98: add the one call there once it is in)
-Why: CJ, 17 Dec 11:52: "when we run the sim, we can explore what they learn to do and the outcomes"; 18 Dec 02:32: the run "should ... primarily be about exploring AI choices and the freedom side of it". Today every bot always takes his top score, so a night mostly plays our own weights back (M83).
-Passes if (put to CJ 18 Dec 20:20): in half the games the bots now and then try something other than their favourite, the rest is their normal game, and the morning table shows whether what they tried paid better. They do not learn from it overnight (CJ decides that: DECISIONS A20).
-Spec: inside `fiveFree`, one helper used wherever a 5v5 bot picks from scored options (the handler, the throw-in, the defender off the ball, the attacker off the ball): with chance `explore` (a slider, 0 by default) a **new** decision is drawn from all the options on offer, likelier the
-higher its score, in place of the top one. A drawn choice is carried through as any other (kept until done or no longer possible), and the next one is not asked again ten times a second: the share is of decisions, not of weighings. It is apart from IQ: it never makes a bot misread the floor. Its
-CHOICE line says `drawn`. Random numbers come from the game's own seeded source, and at 0 none is taken. tools/stall-hunt.js: `--explore X` plays every second seed with it, the others at 0, and keeps the value in each game's record; the summary prints the choices table, points a possession, shots at 5% or less and
-frozen games for the two halves side by side. `stall-hunt.cmd` uses 0.2.
-Must not change: 1v1 and 2v2; anything at 0.
-Switch: `explore` itself (0 by default: what CJ plays does not change).
-Pass lines:
-1. At 0: `node tools/regression.js` "same as baseline"; 5v5 seeds 1 to 3 log for log the same as before this task; `npm run check` passes.
-2. At 0.2, 5v5 seeds 1-5: drawn choices as a share of decisions per kind (about a fifth), every action on offer is drawn at least once; the same seed twice gives the same game.
-3. A 10-minute hunt with `--explore 0.2`: both halves in the summary, 0 errors, frozen games per half; M93's self-test still exact.
-Reading rule: exact, seeded. Stop condition: if drawn choices freeze games, stop and say which.
-Expected in CJ's game: nothing. Tomorrow's summary shows what paid when the bots tried other things.
-Results (Agent): **UPDATE 21:30, the final build; where it differs from the first report below, this is right.** M98 came onto main as I wrote that report, so the attacker off the ball is in too: commit 75654e4, one call in src/offball.js. Time (git): 20:19 to about 21:30, 70 min against 25; three 10-minute hunts (one cut off by my own time limit) and M98 landing in the middle are most of it.
-- **Off the ball:** a drawn run is kept until he is there (at most twice its time at full speed, plus 0.5 s); standing, resting, calling, crashing or getting back for `exploreHold` s; a shot going up ends it.
-- **Pass line 1, met:** regression same as baseline (browser and headless); 5v5 seeds 1 to 3 at 0 byte for byte the same logs as main with M98; `npm run check` exit 0.
-- **Pass line 2, met:** 5v5 seeds 1 to 5 at 0.2: defender 1038 of 5060 (20.5%), off the ball 2747 of 13837 (19.9%), handler 354 of 1743 (20.3%), throw-in 79 of 346 (22.8%). Every action on offer drawn at least once (`reset` and `come` the fewest, 1 and 2). Seed 1 twice: identical logs. 0 frozen, 0 placements.
-- **Pass line 3, met:** the same 10-minute hunt on the final build: 20 games counting the repeats, 0 errors, 0 frozen in both halves, identical runs the same, self-test exact. 5v5, four games a half: points a possession 0.907 (494) normal, 0.706 (473) trying; shots at 5% or less a game 0.0 normal, 13.8 trying. Drawn throw-ins 0.35 points a possession (46), favourites 0.59 (189).
-- **The limit that matters most for tonight: off the ball he hardly tries other PLACES.** M98 puts only the best place on the list, beside stay, rest, call, crash and back. So of 2747 drawn choices off the ball, 2329 (85%) are standing still or resting, and 33 are a move, cut or come. Proposal: put the best place of each kind (move, cut, come) on the list when `explore` is on. I did not build it: the Spec gives src/offball.js one call.
-- Every hopeless shot in that hunt came in the trying half: the heave is on the handler's list and gets drawn. Proposal as for the throw-in: leave out options he thinks are near certain to fail.
-
-First report (21:02, before M98): built, commit e0b76c6. Time (git): In progress 20:19, code on main 20:52, these Results about 21:05: about 45 min against 25. About 20 of it was the 10-minute hunt played twice: my first one was cut off by my own time limit.
-**What it is.** `botExplore` (src/bot.js), called by the handler (`decide`), the thrower (`throwInRead`, and the older `inboundTo` path) and the defender off the ball (`offDefThink`). **Not the attacker off the ball**: src/offball.js is not on main yet; its pick needs `botExplore('off', options)`, best first. Until then he never tries anything.
-- **Reading I took, for the Mediator to confirm:** "in place of the top one" = a draw is always one of the *other* options, never the favourite again (your "something other than their favourite"). So every `drawn` line is a real departure.
-- Likelier by score: weight e^(-(gap to the favourite) / (the others' average gap)). My choice: no extra number, and it works on each kind's own scale.
-- Carried through: a shot until it starts, a pass is thrown, a spot is reached, a drive until it is stopped (past its commit time and no longer closing on the rim). A defender's choice, or holding a dead ball, has no end of its own: `exploreHold`, 2 s (a slider, my number). Or until it is no longer on offer.
-**Files:** src/bot.js, offdef.js, tuning.js, panel.js (`explore`, `exploreHold`), bugroots.js (generated); tools/stall-hunt.js (`--explore`), stall-hunt.cmd (0.2), stall-find.js (`explore`, `explored` in each record), stall-hunt-sum.js (the halves); docs/STATE.md, ai-architecture.md, launcher.md, CLAUDE.md.
-**Pass line 1, met.** At 0: `node tools/regression.js` same as baseline, browser and headless (no re-record). 5v5 seeds 1 to 3 against the commit before: every log line the same except the settings line, which now names the two new settings. `npm run check` exit 0. 2v2 seeds 1 to 3 at 0.2: the same logs as at 0.
-**Pass line 2, met but for one action.** 5v5 seeds 1 to 5 at 0.2, share of new decisions with more than one option: defender 1005 of 4858 (20.7%), handler 292 of 1446 (20.2%), throw-in 45 of 270 (16.7%). Seed 1 twice: identical logs. Drawn at least once: guard, back, rim, switch, box, help, drive, attack, pass, shoot, hold, throw-in.
-**Not drawn in these five: `reset`**, on offer in only 17 lines; it was drawn twice in the hunt below. The decisions are counted by the game (`EXPLORED`): drawn / top in the choices table reads lower, because a `top` line is also written when only the options change.
-**Pass line 3, met.** `node tools/stall-hunt.js --hours 0.1667 --procs 2 --builds average --explore 0.2`: 20 games counting the repeats, 0 errors, 0 frozen in either half, identical runs the same, M93's self-test exact. 5v5, four games a half:
-| | Normal | Trying |
-|---|---|---|
-| Points a possession (possessions) | 0.751 (445) | 0.717 (492) |
-| Shots at 5% or less a game | 8.3 | 14.8 |
-| Frozen | 0 | 0 |
-Four games a half is far too few to say what pays; only tonight can.
-**What to know before reading tomorrow's table**
-- **A tried throw-in is mostly a bad one:** 0.08 points a possession (50) against 0.72 as the favourite. In seeds 1 to 5, 39 of 45 drawn throw-ins went to a man a defender could reach first, and 20 of 45 were lost at once (49 of 238 for the favourite). The list holds every man and every kind of pass, safe or not. As the Spec says; proposal: draw only from throws he thinks are safe, or leave the throw-in out.
-- The trying half has more hopeless shots (14.8 against 8.3), for the same reason: the heave is on the list.
-- Its points are of the whole possession and many choices share one, so a small difference between drawn and favourite means little.
-- The other sections of the summary still add both halves together.
-**Not done / not checked:** not watched on screen; the attacker off the ball (above). `stall-hunt.cmd` itself was not run (it is a Windows file; the same options were, without `--update`).
-CJ should see nothing in his own game.
+## M103: What the bots try tonight is worth trying: other places, not standing still, and nothing near certain to fail
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes        For: the second chat, now (**before tonight's run: CJ waits for this one**)
+Why: as M100 (CJ, 17 Dec 11:52: "explore what they learn to do and the outcomes"). M100 (archive), on its final build: of 2,747 tried choices off the ball 85% are standing still or resting and 33 another place; the hopeless shot and the covered throw-in get drawn.
+Passes if (put to CJ 18 Dec 21:55): when a bot tries something else it is something a real player might try.
+Spec, only where `explore` > 0: (1) src/offball.js puts on the list, beside its favourite, the best place of each kind (move, cut, come) and two more places at least 3 m from it and from each other; staying and resting together are drawn no more often than one place. (2) Left out of every draw (never out of the favourite): a shot or a pass or a throw-in the bot itself gives 5% or
+less to come off, or that its own read says will not arrive. If nothing is left, no draw. (3) `tools/stall-hunt.cmd`: `--sizes 5` tonight (2v2 makes none of these choices).
+Must not change: anything at `explore` 0.
+Switch: `explore`, as M100.
+Pass lines: 1. At 0: `node tools/regression.js` "same as baseline"; 5v5 seeds 1 to 3 log for log as before; `npm run check` passes. 2. At 0.2, 5v5 seeds 1 to 3: tried choices off the ball by kind (half or more are places); shots at 5% or less a game no more than 1; points a possession of tried throw-ins; the same seed twice the same game.
+3. A 5-minute hunt with the .cmd's own options (less `--update`): 0 errors, both halves in the summary, 0 frozen.
+Keep it to these: no long hunts, each check once. Reading rule: exact, seeded. Stop condition: 35 minutes: push what works, or leave M100 as it is and say so.
+Expected in CJ's game: nothing. Tomorrow's table compares real alternatives.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
 ## M101: The man who threw the ball in steps back onto the court at once, so he can be passed to (2v2 and 5v5)
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, right after M100 (before tonight's run)
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: the main chat, now (M98 is in: in 5v5 it has cured the long shots, but the thrower is still out 1 s later in 50 of 175, so (1) holds there too; tonight's run is 5v5 only and does not wait for this)
 Why: CJ, 18 Dec 20:30, with a bug log (`mediator/buglogs/2026-12-18-2030-full-court-heave.json.gz`, five 1% shots from 23 to 25 m in 115 s): "we gotta fix the full court shot. he picks up his dribble at full court, his team mate is right there but he doesnt consider passing".
 Measured (Mediator, main d8b0f5e). The team-mate "right there" is the thrower, still standing out of bounds, so he is no receiver. 5v5 seeds 1 to 4: 37 shots from a dead dribble beyond 12 m; a team-mate within 8 m in 33, ruled out as "out of bounds" about two thirds of all the time; in 35 of 37 nobody was
 ever open. Seeds 1 to 3, after a throw-in his side kept: the thrower is still out 1 s later in 110 of 199 (2v2) and 83 of 146 (5v5), 2 s later in 98 and 68; the shooter's thrower was still out in 20 of 32 (2v2) and 21 of 29 (5v5) shots from beyond 12 m. Why (read in the code, confirm first): the man off
