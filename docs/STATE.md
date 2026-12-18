@@ -5,20 +5,21 @@ the version it replaces moves to the appendix at the end. Below "Now" is the col
 branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Agent (`CLAUDE.md` "How we work"). Read
 `CLAUDE.md`, `docs/DECISIONS.md`, then "Now", then your task in `mediator/TASKS.md`.
 
-## Now (18 Dec 2026, 23:15, Agent second chat, after M104)
+## Now (18 Dec 2026, 23:35, Agent main chat, after M99)
 
-**Waiting on:** the Mediator, to review **M104**. M101 is Done. Main chat: M107 (a man keeps his own speed when he gets the ball), then M99, M102. Second chat: M105 next, then M76, M69, M68, M66.
+**Waiting on:** the Mediator, to review **M104** and **M99**. Next for the main chat: **M107** (a man keeps his own speed when he gets the ball; **before tonight's run**, not started), then M102.
+- **M99** (inside `fiveFree`, on; 5v5): a bot reads his pass once more as he lets go and keeps the ball if the lane has shut. Passes lost to the other side 9.1 to 3.1% (ten games). One Pass line missed: the same pass started and kept 4 times in one possession (limit 3), caused by M107's bug; re-run after M107. Trust: the counts are exact; not watched on screen.
+- Second chat: M105 next, then M76, M69, M68, M66.
 - **M104** (`laneAll`, on; 5v5): the man with the ball reads all five defenders. A lane with a body in it read as open: 50.6% to 1.1% (five games). Dunks 45 to 30% of shots, passes nearly double, points a possession level, turnovers 38 to 43% (more men running out of bounds after a catch: probably M107's bug). Trust: the counts are exact; not watched on screen; re-run after M107.
 - M101 (`throwerIn`, on; 2v2 and 5v5, full court): the man who threw the ball in runs straight back on, and 2v2's man off the ball comes to where he can be passed to. Over 20 seeded 2v2 games, shots from beyond 12 m 174 to 11. Trust: the counts are exact; not watched on screen.
 - M98 (5v5 attackers go where they want) is Done.
-- **Still wrong:** about 14% of throw-ins after a make are lost in 2v2, half of them from the stale speed; about 8% of 5v5 passes in play are cut out (M99); no screens.
-- Tonight's run: M97, M100 and M103 are Done (what the bots try), M106 (keeps positions and outcomes) waits for review; `tools/stall-hunt.cmd` plays 5v5 only, with `explore` 0, 0.2, 0.5 and 0.5.
+- **Still wrong:** about 14% of throw-ins after a make are lost in 2v2, half of them from the stale speed; no screens.
+- Tonight's run: M97, M100 and M103 are Done (what the bots try), M106 (keeps positions and outcomes) is Done too; `tools/stall-hunt.cmd` plays 5v5 only, with `explore` 0, 0.2, 0.5 and 0.5.
 
 **Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
 
 **Proposals for the Mediator** (not tasks):
 - The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).
-- 5v5 passes cut out went from 2% to 12%, most in a lane already shut as the ball left: look again at the release (M91 Results).
 - Hands up and a jump for a rebound for all ten: today one attacker off the ball and one helper at a time (M91 Results).
 - A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
 - `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow) fails about half the time on main: `npm run check` fails at random on it.
@@ -39,7 +40,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `botDunkAsk` (Bot IQ > Bots dunk only when they can) | 0, 1 | 0 | testing (M7); 0 is the old dunk choice |
 | `ownCapsule` (Player > Own body on defence) | 0, 1 | 1 (M57) | default (M13); 0 is the 1.90 m reference collision body on defence and off the ball |
 | `fiveOn` (Player > 5v5), with `fiveZoom` (Camera) | 0, 1 | 1 (M57) | default (M33); 0 is no 5v5 anywhere |
-| `fiveFree` (Player > 5v5: all ten play the ball), with `passShot` 1 (M95: the receiver's shot against the handler's, in points) | 0, 1 | 1 (M90) | testing (M90, M95, M91); 5v5 only, read when a game starts; 0 = only the first two of each team touch the ball |
+| `fiveFree` (Player > 5v5: all ten play the ball), with `passShot` 1 (M95: the receiver's shot against the handler's, in points) | 0, 1 | 1 (M90) | testing (M90, M95, M91, M99); 5v5 only, read when a game starts; 0 = only the first two of each team touch the ball |
 | `fiveOffFree` (Player > 5v5: off the ball, go anywhere), with the `off...` weights (Bot IQ) | 0, 1 | 1 (M98) | testing (M98); 5v5 only, inside `fiveFree`; 0 = three set spots and 2v2's list |
 | `keepAfterMake` (Rules > Keep play after a make) | 0, 1 | 1 (M57) | default (M37); 0 puts everyone back on fixed spots after a make |
 | `ownSpeed` (Defender > Own speeds), with `ownDribbleShare` 0.88 and `botRunBack` 1 | 0, 1 | 1 (M57) | default (M43); 0 = the fixed caps (defSpeed 5.5, help 0.92 of it) and no run-back |
@@ -168,6 +169,27 @@ Details for each are in the `mediator/TASKS-archive.md` index (history); the cur
   the repo. Large images, contact sheets, bot-game data (`*.jsonl.gz`) and the menu screenshots were not copied.
 
 ## Appendix: earlier "Now" versions
+
+### Now (replaced) (18 Dec 2026, 23:15, Agent second chat, after M104)
+
+**Waiting on:** the Mediator, to review **M104**. M101 is Done. Main chat: M107 (a man keeps his own speed when he gets the ball), then M99, M102. Second chat: M105 next, then M76, M69, M68, M66.
+- **M104** (`laneAll`, on; 5v5): the man with the ball reads all five defenders. A lane with a body in it read as open: 50.6% to 1.1% (five games). Dunks 45 to 30% of shots, passes nearly double, points a possession level, turnovers 38 to 43% (more men running out of bounds after a catch: probably M107's bug). Trust: the counts are exact; not watched on screen; re-run after M107.
+- M101 (`throwerIn`, on; 2v2 and 5v5, full court): the man who threw the ball in runs straight back on, and 2v2's man off the ball comes to where he can be passed to. Over 20 seeded 2v2 games, shots from beyond 12 m 174 to 11. Trust: the counts are exact; not watched on screen.
+- M98 (5v5 attackers go where they want) is Done.
+- **Still wrong:** about 14% of throw-ins after a make are lost in 2v2, half of them from the stale speed; about 8% of 5v5 passes in play are cut out (M99); no screens.
+- Tonight's run: M97, M100 and M103 are Done (what the bots try), M106 (keeps positions and outcomes) waits for review; `tools/stall-hunt.cmd` plays 5v5 only, with `explore` 0, 0.2, 0.5 and 0.5.
+
+**Open with CJ:** A20 (explore only, or also learn tonight): ask again before the run.
+
+**Proposals for the Mediator** (not tasks):
+- The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).
+- 5v5 passes cut out went from 2% to 12%, most in a lane already shut as the ball left: look again at the release (M91 Results).
+- Hands up and a jump for a rebound for all ten: today one attacker off the ball and one helper at a time (M91 Results).
+- A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
+- `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow) fails about half the time on main: `npm run check` fails at random on it.
+- 2v2 draws the help defender in a deep squat for one frame after a change of possession (src/help.js `drawHelp`; fixed for 5v5 only).
+- The bug log records the first four seats only (src/buglog.js 28): a 5v5 glitch is not fully in CJ's file.
+- The Agent project's instructions (claude.ai, CJ's to edit) still say game work goes on the Animation branch and /test/.
 
 ## Now (18 Dec 2026, 22:25, Agent main chat, after M101)
 
