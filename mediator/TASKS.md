@@ -327,7 +327,7 @@ its Why line are met.
 ## Open tasks
 
 ## M88: Throw-in calls: the ball goes to the right team when a defender touches the pass, and 1v1 has no dead end
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (two lines in the throw-in stage, the count)        For: the main chat, 1st
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 15 minutes (two lines in the throw-in stage, the count)        For: the main chat, 1st
 Why: CJ, 17 Dec 22:52: "a sequence of unbroken play between resets, as it would in real life"; 18 Dec 04:03: "offside is broken". Found checking M80 and
 M81 (archive): (a) a throw-in pass that hits a defender's body in the step it leaves the hand and goes out is given to the defender's team, because
 src/rules.js 521 sets `rules.lastTouch = 'you'` after the defender's touch (22 of 167 makes in 2v2, 24 of 184 in 5v5, seeds 1-3); (b) in 1v1 a player whose
