@@ -28,7 +28,7 @@ const fxQ = [];
 function fxShotEnd(t, made, type, why) {
   if (!fxLive || fxQ.length > 32) return;
   const lr = ctl.lastRelease;
-  fxS.ended = { t, at: simTime, finish: fxFinishOf(t) };   // M76: a rim touch in the same frame is still this shot's
+  fxS.ended = { t, at: simTime, finish: fxFinishOf(t), made };   // M76: a rim touch in the same frame is still this shot's
   fxQ.push({ made, type, why, kind: t.kind, rim: t.rim, board: t.board, dist: t.dist, rules: t.rules ? Object.assign({}, t.rules) : null,
     finish: t.kind === 'shot' && lr && lr.finish ? lr.finish : null });
 }
@@ -36,9 +36,12 @@ const fxFinishOf = t => t.kind === 'shot' && ctl.lastRelease && ctl.lastRelease.
 // M76 (P.brickByShot): how loud this rim touch clanks, 0 to 1 of what the ball's speed gives, from the shot the ball came from: a shot from P.brickLong m or further
 // in full, from P.brickShort up to there P.brickMid of it; nearer, a dunk, a lay-up, or a ball with no shot behind it (a tap, a loose ball, one that has already counted or
 // been missed): none. The first touch of a shot only.
+// M112 (P.brickMissOnly): and only a miss: none for a shot that goes in (its roll at the release, t.planned; a shot with no roll is taken for a miss until it has gone in), and only off the
+// outside of the ring: the ball's centre at its radius or beyond as it touches. A silent touch inside does not use the shot's one clank up.
 function fxBrick() {
   const e = fxS.ended, t = track && lastRimHit >= track.t0 ? track : e && lastRimHit >= e.t.t0 && lastRimHit <= e.at ? e.t : null;
   if (!t || t.kind === 'free' || t === fxS.rang || (t === track ? fxFinishOf(t) : e.finish)) return 0;
+  if (P.brickMissOnly > 0 && (t.planned || (t !== track && e.made) || t.rimQ < t.h.R)) return 0;
   fxS.rang = t;
   return t.dist >= P.brickLong ? 1 : t.dist >= P.brickShort ? P.brickMid : 0;
 }

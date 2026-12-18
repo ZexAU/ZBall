@@ -227,6 +227,7 @@ const DEFAULTS = {
   dunkAfterCarry: 0.35, // share of your speed toward the rim kept after the dunk's hand reaches the rim (you come down in front of it)
   dunkHang: 0.3,        // s your hand stays on the rim after a dunk
   brickByShot: 1,       // M76: 1 = the rim clanks once a shot, by the shot: in full from brickLong m or further, brickMid of it from brickShort, none nearer, for a dunk or lay-up, or with no shot behind the ball; 0 = on every rim touch, by the ball's speed. Sound only
+  brickMissOnly: 1,     // M112, inside brickByShot: 1 = only a miss clanks, off the outside of the rim; 0 = a shot that brushes the rim on its way in does too
   brickLong: 6,         // m from the rim (every three is further: the corner is 6.6 m)
   brickShort: 3,        // m from the rim
   brickMid: 0.5,        // share of the full level for a mid-range shot (a feel value)
