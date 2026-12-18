@@ -624,7 +624,7 @@ Must not change: human dunks; lay-ups and jump shots; the switch-off path.
 Switch: `dunkJumpMax` (on by default); with it off the regression equals the baseline.
 Pass lines:
 1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (the baseline re-recorded with it on, reason in the commit).
-2. `node tools/dunk-check.js --sizes 2,5 --seeds 6-10`, before and after: bot dunks; the jump used as a share of the full jump (median, 10th
+2. `node tools/dunk-check.js --sizes 2,5 --seeds 6-7` (cut from 6-10 by the Mediator, 19 Dec 01:58, so CJ can play it tonight; the Mediator runs the other seeds), before and after: bot dunks; the jump used as a share of the full jump (median, 10th
    percentile); the hand's height over the rim at the top (median); dunks that fell back to the leeway or below; made rate, open made.
 3. A short dunk from close and a dunk from the far edge of the window (scripted or seeded): the take-off speed and apex before and after.
 Keep it lean: each check once. Report a hitch at once (Agent rule 9).
