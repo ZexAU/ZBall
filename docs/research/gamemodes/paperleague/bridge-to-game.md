@@ -185,3 +185,17 @@ fouls can still be **recorded without being called** ("shadow fouls": every cont
 body parts that touched and whether the arm pose was a valid one), which turns tonight's run into a measurement of the
 glitch rather than a game spoiled by it; and until fouls are on, **fatigue** is the cost on driving that does not depend
 on limbs being right (M70).
+
+## 9. The intent gap (CJ, 18 Dec 2026, 22:34)
+
+CJ: "one issue tonight, the plan for training overnight would've been a failure. the actual allowing bots to make
+decisions and learn freely was never spec'd. so they would've just gotten better at doing what we told them. that's the
+stuff i dont want to repeat. so we'd need another chat on a brief schedule to keep me up to date with everything being
+done."
+
+The failure kind: every task can pass its own checks while the work as a whole misses what CJ meant. Tuning weights of
+choices the bots were given cannot discover a play they were never given; "find the ideal play" needed a learner free to
+choose (the open action set, exploration, a league to train against: `../training-diversity.md`). Proposed guard: before
+any run or chain of tasks that serves a goal of CJ's, write (1) the question it answers in CJ's words, (2) a result that
+would be impossible under the spec as written; if (2) names what CJ wants, the spec cannot deliver it. Plus a regular,
+read-only briefing to CJ whose main job is exactly that comparison: what is being done against what he asked for.
