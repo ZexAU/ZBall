@@ -8444,7 +8444,7 @@ Verdict (Mediator, 19 Dec 2026, 00:34): **Done**, against his words: long as is,
 - The choices left open are accepted: under 3 m silent, a free throw as mid-range. Not heard by anybody yet: CJ's ear decides `brickMid`.
 - Time: 10 minutes against 10.
 Outside review (after two misses): -
-CJ's game: -
+CJ's game: 19 Dec, inbox: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". The Mediator accepted the open choice (a long shot that drops in off the rim still clanks) against his first words, "after a bad miss". M112.
 
 ## M69: Bug-log replay works again (it crashes in the help defender's drawing)
 Status: Done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 20 minutes (the crash, a replay of CJ's log, a check)        For: the second chat, after M76

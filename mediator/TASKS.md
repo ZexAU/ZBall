@@ -273,6 +273,15 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 19 Dec 00:46 | Inspect: "the thoughts can be good. i pause the game, i tab though the players and can inspect everyone on the floor including their stats, personal profiles. this ties well with the massive stats page integration and unique player system" | After the tape: paused, go through all ten: what he is weighing and the scores, whom he guards, his box score, build, ratings and tendencies. Roadmap lines 3 and 4; ask CJ then how much of the profile belongs in it |
 | 19 Dec 00:46 | Instant replay: it "only holds its worth if it can make use of camera cuts, angles, slow motion, replay a key moment. without that it's the same as me pausing and scrubbing back". Clip: "same thing as instant replay but a good stretch goal" | Stretch goals, after the tape: a replay that picks the key moment and cuts between angles in slow motion by itself; then saving it as a video |
 | 19 Dec 00:34 | From M69's Results (the Agent): a bug log from CJ's browser drifts in replay after 18 to 48 s; restart the replay at each 10 s checkpoint in the file. **And, found by the Mediator 00:50 on CJ's own 5v5 log: it does not replay at all** ("computeColliderMovement" of undefined): `bugRestore` meets nine of the ten men through other men first and makes them anew, without their mover; matched to the live men by `id` it runs, but leaves the file 0.04 s after a mid-game checkpoint. The log also records four men of ten | Not yet a task; M69's one follow-up (rule 16). Wanted soon: CJ watches 5v5 and sends 5v5 logs. Written when M107 and tonight's run are out of the way |
+| 19 Dec (inbox, taken 01:14) | "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do" | Waiting list. It is the base players run into as well as what is drawn, so it changes the game: after tonight's run. First: how far a real stanchion stands back, and what hits ours |
+| 19 Dec (inbox, taken 01:14) | "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI" | M111 |
+| 19 Dec (inbox, taken 01:14) | "momentum from stopping. bots will pick up a loose ball, try and stop, but they keep their momentum cause we haven’t implemented a hard stop or our 180" | Waiting list, with the movement plan (launch, brake, 180; concerns 1 to 4 of 16 Dec). M107 took out the part where he got the wrong speed as he picked it up; what is left is the missing hard stop (bots gather at 4 to 7 m/s and need two steps). Re-watch after tonight, then the next movement task |
+| 19 Dec (inbox, taken 01:14) | "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups" | M113 |
+| 19 Dec (inbox, taken 01:14) | "reiterate max jump dunk option" | M66, already written (CJ, 18 Dec 02:37). First for the second chat once tonight's run is over |
+| 19 Dec (inbox, taken 01:14) | "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim" | M112 |
+| 19 Dec (inbox, taken 01:14) | "for decision making we currently have it choosing options. when the training data becomes open ended, how do we assign names to what the bots chose to do" | Waiting list, belongs to M108 and what follows. The Mediator's proposal, for CJ: the record keeps what happened (who went where, what the ball did), never a name; alike plays are grouped by that; each group gets a plain description by itself ('man nearest the far rim leaves as the shot goes up'), and CJ names the ones worth a name |
+| 19 Dec (inbox, taken 01:14) | "run a sanity check on the printed make percent vs the actual rate they go in. just seems very high from my casual watching" | Answered 01:14 from 382,437 shots on his PC. Jump shots from in front: shown and real agree within 1 point in every tenth (94 and 94, 55 and 55, 2 and 3). From behind the board shown 86, real 9 (M111). **Dunks: the number means nothing:** shown 2% to 94%, real 75 to 77% whatever it shows, because the physics decides a dunk since M50. Asked CJ: no number on a dunk until it is a real one? And who else reads that number (the bots' choice of a dunk)? |
+| 19 Dec (inbox, taken 01:14) | "in half court modes utilising a full drawn court, add a very mild greyed out diagonal stripe pattern to show the other half is barred" | M114 |
 | 18 Dec 23:03 (inbox) | "Every task needs an intent line: the question it answers in my words, and a result its Spec could never produce. If that result is what I actually want, stop and ask me. The overnight training plan would have failed this." | Done 18 Dec: Mediator rule 15 |
 | 18 Dec 23:03 (inbox) | "Follow-ups are limited: a task born from another task’s Results can have one child without me. A grandchild needs my yes." | Done 18 Dec: Mediator rule 16 |
 | 18 Dec 23:03 (inbox) | "Rule 13 is out of date: since M57 there is one build, main, with new switches on. Rewrite it." | Done 18 Dec: Mediator rule 13 |
@@ -335,7 +344,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 | Chat | On | State |
 |---|---|---|
 | Main | **M107**: pushed (7ad7b78), lines 3 and 4 still running | **Lines 1 and 2 checked by the Mediator, 01:10:** off equals the old baseline, on the new one; `npm run check` exit 0; at 4,472 changes of role (5v5 seeds 6 and 7) speed and facing changed in 0; by the Mediator's own count over 4 m/s at 227 of 602 before, 2 of 666 now in 5v5, 192 of 473 and 5 of 504 in 2v2 (what is left: two bodies pushed apart as the ball is won). Verdict when its Results are in. M99 waits for its line 3 |
-| Second | none | M109 Done |
+| Second | **M112** now, then M113, M114 (sound and drawing only) | M109 Done. Then M110, the camera, with CJ's yes; M66 after tonight's run |
 | Duet | none | M106 Done. A blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds) |
 Then, main chat: M102 (after M107's review), 5v5 step 5 (screens, unwritten). Second chat: M68, M66 (not before tonight's run: both change how bots finish). M105 is held for CJ's answer. M108 waits for the night's data. Chats stop after each task for review (CJ, 12:33). Both may re-record `tools/baseline.txt`: pull first, record again from the merged main, never merge it by hand.
 
@@ -414,6 +423,83 @@ Verdict (Mediator, 19 Dec 2026, 00:34): **Not done, on line 3 only: the same pas
 Outside review (after two misses): -
 CJ's game: -
 
+## M112: The rim clanks only on a miss, off the outside of the rim
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, now, 1st (sound only: it cannot change tonight's run)
+Roadmap: line 3, better UI and UX
+Born from: CJ's words
+Why: CJ, inbox, 19 Dec: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". 18 Dec 03:04: the brick noise is the "ball bouncing off the rim after a bad miss". M76 (archive) let a made long shot that brushes the rim clank; the Mediator passed it, wrongly.
+Question it answers: does the clank now mean "he missed"?
+Could never produce: a different sound, or a clank that says how badly he missed.
+Passes if: a shot that goes in never clanks; a long miss off the outside of the rim does, once.
+Spec: inside `brickByShot` (M76's distances and levels stay): no clank for a shot that goes in. Whether it will is known for a planned shot at its release (`planned`, src/shooting.js 278); where it is not known, say what you read and how often it is wrong. And only for a touch on the outside of the rim: the ball's centre at or beyond the ring's radius as it touches; a touch on the inside on the way down or rattling round makes none. The first outside touch of the shot clanks, if a silent inside one came first too.
+Must not change: the dunk's own cue, the swish, board and net cues; the game.
+Switch: `brickMissOnly` (on by default), inside `brickByShot`; with it off as M76.
+Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check` passes. 2. `node tools/brick-count.js`, 2v2 seeds 1 to 6 and 5v5 seeds 1 to 3, off and on, with two more columns (went in or not; first touch inside or outside): clanks on a shot that went in 0; misses off the outside as today; at most one a shot.
+Reading rule: exact, seeded. Stop condition: none.
+Expected in CJ's game: a three that drops in off the rim is silent but for the net; a long brick clanks.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M113: Every pop-up says what happened and what it was worth
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: the second chat, after M112
+Roadmap: line 3, better UI and UX
+Born from: CJ's words
+Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
+Question it answers: can he tell from a pop-up alone what happened, to whom, and what it was worth?
+Could never produce: a new look for the pop-ups, or fewer of them.
+Passes if: somebody who has never seen the game can read any pop-up and say what happened and how many points it gave.
+Spec: the big word stays; under it a small plain line (`fxCallout` already takes one, src/fx.js 280): a basket says the kind and the points (JAM: "Dunk +2"; SPLASH: "Three +3"; SWISH, BANK: "+2" or "+3"; AND ONE: "+2 and a free throw"); a block, stuff or steal says by whom; a streak, SHOT CLOCK and FINAL what they mean if the word does not. The points are read from the score, never assumed. Every word the game can show is in one table in the Results with its line. The team's colour as now.
+Must not change: when a pop-up appears and how long; the sounds; the game.
+Switch: `calloutPoints` (on by default); off as now.
+Pass lines: 1. As M112 line 1. 2. In a seeded 5v5 and a 2v2 game every basket pop-up's points equal the change of the score at that moment: differences 0. 3. A still of each kind, at 1080p and on a phone-sized screen, looked at: nothing cut off, nothing over the score.
+Reading rule: exact. Stop condition: none.
+Expected in CJ's game: "JAM, Dunk +2"; "STEAL, Red 3".
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M114: Half court: the far half is marked as not in play
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: the second chat, after M113
+Roadmap: line 3, better UI and UX
+Born from: CJ's words
+Why: CJ, inbox, 19 Dec: "in half court modes utilising a full drawn court, add a very mild greyed out diagonal stripe pattern to show the other half is barred".
+Question it answers: does he see at once, in a half-court game, which half is in play?
+Could never produce: a line you cannot cross: what the rules do at half court stays as it is.
+Passes if: in a half-court game the other half has faint grey diagonal stripes, mild enough to forget, and the half in play has none.
+Spec: in every half-court mode drawn on the full court: a grey, half-transparent diagonal stripe over the half not in play, under the players, their shadows and rings; gone in full court and free play; the same for an online friend and behind the main menu. Strength a slider (`halfStripe`, 0 to 1, a mild default).
+Must not change: the game; the half in play.
+Switch: `halfStripe` (0 = none), on by default.
+Pass lines: 1. As M112 line 1. 2. Stills: half court from both iso sides and the follow camera, full court, free play, looked at: the lines of the court still read through it; no flicker on the floor in 60 frames of a moving camera.
+Reading rule: none needed. Stop condition: none.
+Expected in CJ's game: half-court games show the far half softly striped out.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M111: A shot from behind the backboard is worth what it is really worth, and goes over the board
+Status: Open (waits for CJ's yes to "Passes if")        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: the main chat, after tonight's run has started
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words
+Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
+Question it answers: what is a shot from behind the board really worth, and do he and the bots know it?
+Could never produce: bots that stop going behind the board; they only learn what a shot from there is worth.
+Passes if (put to CJ 01:14): a shot from behind the backboard shows its real chance, the bots choose by that chance, and it goes up over the board when it can go in at all.
+Measured by the Mediator (19 Dec) on CJ's PC, 10 of the night's 23 files (17 Dec), 382,437 shots: jump shots let go behind the board 12,808 (8% of them), shown 86%, went in 9%; dunks begun there 10,145, went in 5%. Cause found in M87 (archive): `spotFrame` (src/shotmodel.js) caps the angle at 90 degrees, so a spot behind the board is read as level with the rim, at close range.
+Spec: (a) the shot model knows the board: for a spot whose flight would meet the back or the edge of the board, the chance comes from flights that clear it, measured with the same calibration (docs/shooting-stats.md); (b) the shot itself takes the higher arc that clears the board, as hard as that body can shoot; where none clears it, the chance is 0 and says so; (c) the bots' choice and the number on the screen read that chance; (d) dunks and lay-ups from there: count what stops them and propose, do not build.
+Must not change: shots from in front (their shown and real chances agree to within 1 point in every tenth, below).
+Switch: `boardShot` (on by default); with it off the regression equals the baseline; re-record with it on.
+Pass lines: 1. Off: "same as baseline"; on: re-recorded; `npm run check` passes. 2. 558 planned shots from in front (`npm run calibrate -- --verify`): as before. 3. From behind the board, a grid of spots, 100 shots a spot: shown against real within 5 points in every spot group; how many spots have no way over. 4. 5v5 seeds 1 to 10, off and on: shots from behind the board, shown and real; points a possession.
+Reading rule: 100 shots a spot give about 5 points either way. Stop condition: 2 hours.
+Expected in CJ's game: under and behind the board the number is low, bots look for something else, and a shot from there loops up over the board.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
 Status: Open (waits for CJ's yes to "Passes if")        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the second chat, after M109
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
@@ -421,7 +507,7 @@ Born from: CJ's words
 Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
 Question it answers: can he get as close as he likes to what the bots do, without touching the game?
 Could never produce: a look back in time (the tape, next), what a man is thinking (the inspector, after it), a replay that cuts between cameras by itself.
-Passes if (put to CJ 00:42; his notes at 00:46 were on the extras): you can look at any player from anywhere, at any speed, with pad or mouse, and nothing you do with the camera touches the ball or changes the game.
+Passes if (put to CJ before 00:39; his notes at 00:46 were on the extras): you can look at any player from anywhere, at any speed, with pad or mouse, and nothing you do with the camera touches the ball or changes the game.
 Found by the Mediator: the wheel changes `isoZoom` while 5v5 is drawn with `fiveZoom` (src/mouse.js 123, src/camera.js 33); the mouse's ball tools stay live while watching (src/mouse.js 34 to 45); the bots turn their stick by `camYaw` (src/bot.js 103, 222), so turning the game's own camera changes what they do in the last digits; a `CAM` log line takes a whole-state checkpoint (src/buglog.js 60).
 Spec: whenever a person watches bots (Watch 5v5, 2v2, 1v1; not the game behind the main menu, not a game he plays, not online):
 (a) its own camera with its own angle, height, distance and target: `camYaw`, `camMode` and `P` are never written by it. Views: today's (as now, with the wheel and the triggers zooming it), sideline TV, behind each basket, overhead, follow a man, free. A cut between views is at once; inside a view it moves smoothly. The camera never goes under the floor.
