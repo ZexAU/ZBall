@@ -253,6 +253,9 @@ chest pass, then a lob, to where the man will be, and asks whether any of the fi
 aims none at a man under 1.5 m away. A pass is worth what it gains: his room and his shot against the handler's own. The handler writes a CHOICE line each time
 he takes up another option or what is on offer changes (`top`, or `kept` when he stays with it though another scores a little more). `node tools/five-check.js draw` counts the drawn figures; `stall-find.js` prints a table per seat. The two paragraphs above describe `fiveFree` 0.
 
+**He looks once more as he lets go (M99, inside `fiveFree`).** As the wind-up ends (0.07 s) a bot reads the pass again with the same `fivePassRead`, through his IQ, for the pass he is throwing and with no wind-up left (`fiveKeepsPass`, src/five.js). Shut: he
+keeps the ball and chooses again at once; if he was dribbling, the ball is picked up and dead. The release time does not change. Not for a person's pass or a throw-in. Log: `PASS <name>: keeps the ball, ...`; `tools/stall-find.js` counts them.
+
 **Every attacker without the ball goes where he wants (M98, `fiveOffFree`, on, inside `fiveFree`; src/offball.js).** No list of spots: every 0.4 s (`offEvery`) each man draws 24 places
 (`offPoints`: a quarter anywhere on the floor, a quarter in the half his team attacks, a quarter within 5 m of him, a quarter within 9 m of the ball), adds where he is and where he is going, and scores each in expected points: his shot there
 (in full only if `fivePassRead` says a pass would reach him there), the room, team-mates too near (where they will be on their own runs when he gets there), the seconds it takes, and how much the handler

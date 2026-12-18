@@ -253,7 +253,9 @@ function stepBallControl(dt) {
       const mv = pd0.move || (pd0.move = shotMove(pd0)), a = shotStart(pd0, p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
       springTo(shotPath(mv, pd0.t, a, b), 40);
     } else springTo(plAnchor('hold', p, pl.yaw), 40);
-    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : P.passWindup)) { const pd = ctl.pending; ctl.pending = null; passTo(pd.kind, pd.target, pd.dir); }
+    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : P.passWindup)) { const pd = ctl.pending; ctl.pending = null;
+      if (pd.kind !== 'shot' && fiveKeepsPass(pd)) { setState('held', 'kept the pass'); return; }   // M99 (5v5 bots)
+      passTo(pd.kind, pd.target, pd.dir); }
     return;
   }
   if (ctl.buffer) {                               // an action pressed just before the catch happens on the catch

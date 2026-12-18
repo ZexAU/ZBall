@@ -117,9 +117,9 @@ const fiveCanBind = q => q === CTX.off || (!(mate.jy > 0) && !(CTX.help && CTX.h
    A bounce pass is not read: it goes down the chest pass's line, slower, and a defender's hands reach to the floor, so it is never open when the chest pass is not.
    lm (laneMargin, IQ): a poor reader sees the defenders as slower and shorter. Returns { kind, t } or { why: 'out' | 'near' | 'reach' | 'guard' | 'lane' }. */
 const fiveVel = p => p === CTX.att ? pl : p === CTX.dfn ? def : p === CTX.off ? mate : p.h;
-function fivePassRead(q, foes, lm, spot = null, from = null) {   // M98: spot: he stands there ({ x, z, vx, vz }) instead of where he is; from: thrown by a man there instead of by the handler
+function fivePassRead(q, foes, lm, spot = null, from = null, now = null) {   // now (M99): 'chest' or 'lob', the pass leaving his hands this moment: that one only, no wind-up to come. M98: spot: he stands there ({ x, z, vx, vz }) instead of where he is; from: thrown by a man there instead of by the handler
   // the ball leaves his hands a wind-up after he decides: he, the receiver and the defenders have all moved on by then
-  const wu = P.passWindup + 1 / P.hz, b0 = from || playerBody.translation(), bv = from || pl, p = { x: b0.x + bv.vx * wu, y: from ? playerBody.translation().y : b0.y, z: b0.z + bv.vz * wu };
+  const wu = now ? 0 : P.passWindup + 1 / P.hz, b0 = from || playerBody.translation(), bv = from || pl, p = { x: b0.x + bv.vx * wu, y: from ? playerBody.translation().y : b0.y, z: b0.z + bv.vz * wu };
   const m = spot || fivePos(q), mv = spot || fiveVel(q), at = t => ({ x: m.x + mv.vx * (t + wu), z: m.z + mv.vz * (t + wu) });
   if (rules.on && isOut(m.x, m.z, 0.3)) return { why: 'out' };   // a man out of bounds is no receiver
   if (Math.hypot(m.x - b0.x, m.z - b0.z) < 1.5) return { why: 'near' };   // the game aims no pass at a man this close (passTarget, src/teammate.js): it would go straight ahead
@@ -129,7 +129,7 @@ function fivePassRead(q, foes, lm, spot = null, from = null) {   // M98: spot: h
   // his body in the way as the ball leaves: the ball's path between two samples against where he is by then
   const body = (a, S) => S.some((s, i) => { const o = S[i + 1]; if (!o || s.y - P.ballRadius > a.h) return false; const t = s.t + wu; return offSegDist(a.hands.x + (a.v.vx || 0) * t, a.hands.z + (a.v.vz || 0) * t, s.x, s.z, o.x, o.z) < (P.ballRadius + PR) * lm; });
   const g = guardOf(q); let first = null;
-  for (const kind of ['chest', 'lob']) {
+  for (const kind of now ? [now] : ['chest', 'lob']) {
     const F = fivePassFlight(kind, p, at); let tr = null;
     for (const s of F.s) { const w = at(s.t); if (s.y < 2.3 && Math.hypot(s.x - w.x, s.z - w.z) < P.mateCatch) { if (!rules.on || !isOut(w.x, w.z, 0)) tr = s.t; break; } }
     if (tr === null) { first = first || 'reach'; continue; }
@@ -140,6 +140,16 @@ function fivePassRead(q, foes, lm, spot = null, from = null) {   // M98: spot: h
     const end = F.s.find(s => s.t === tr); if (A.some(a => icArrive(a.hands, end.x, end.z) <= tr)) break;   // somebody is there by the time he would have it: a lob is slower still
   }
   return { why: first };
+}
+/* M99: HE LOOKS ONCE MORE AS HE LETS GO. A bot's pass in play, read again by the same read as the wind-up ends, for the pass he is throwing (a chest pass that has shut is
+   not saved by an open lob: he would have to choose that). Shut: he keeps the ball and chooses again (Bot.keepsPass); a dribble he picked the ball up from is dead, as
+   for anybody who picks it up. His IQ is in the read (laneMargin), so a poor reader still throws some away. Not a person's pass, and not a throw-in (M89). */
+function fiveKeepsPass(pd) {
+  const me = CTX.att, bot = me && me.ctrl === 'bot' ? me.bot : null;
+  if (!bot || !fiveFreeOn() || rules.inbound || !(pd.kind === 'chest' || pd.kind === 'lob')) return false;
+  const q = CTX.off, R = fivePassRead(q, players.filter(o => o.team !== me.team && playerOn(o)).map(o => ({ q: o, t: fivePos(o) })), bot.iq.laneMargin(), null, null, pd.kind);
+  if (!R.why) return false;
+  bot.keepsPass(q, pd.kind, R.why); return true;
 }
 // The ball's path if it were thrown now, from the speeds and angles passTo uses.
 function fivePassFlight(kind, p, at) {

@@ -718,6 +718,8 @@ class Bot {
   // The line the overnight table reads (tools/stall-hunt-sum.js): CHOICE <id> <off|def|ball> <action> <x>,<z> <score> top|kept|drawn of <action>=<score>,...
   sayChoice(id, side, act, at, score, opts, how = 'top') { log('CHOICE', id + ' ' + side + ' ' + act + ' ' + at.x.toFixed(1) + ',' + at.z.toFixed(1) + ' ' + score.toFixed(2) + ' ' + how + ' of ' + opts.map(o => o.k + '=' + o.s.toFixed(2)).join(',')); }
   sayPassFor(what, q) { log('PASS', this.name + ': ' + what + ' is for ' + q.id); }
+  // M99: the lane shut as he let go (fiveKeepsPass, src/five.js): the ball is still his, he has not passed and cut, and he decides again now
+  keepsPass(q, kind, why) { log('PASS', this.name + ': keeps the ball, the ' + kind + ' pass to ' + q.id + ' has shut (' + why + ')'); this.choice = null; this.giveGo = 0; this.thinkT = simTime; }
   // M90: whom a throw-in goes to: the team-mate with the most room, the clearest line and not too far (M89 replaces the read)
   inboundTo(p) {
     const foes = players.filter(q => q.team !== CTX.att.team && playerOn(q)).map(fivePos), out = [];
