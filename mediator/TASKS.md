@@ -493,6 +493,26 @@ Results (Agent): **(19 Dec, main chat) Nobody and no ball on the floor touches t
 - Time: 01:22 to 02:16 (size 45).
 Verdict (Mediator): -
 Outside review (after two misses): -
+CJ's game: 19 Dec 02:24: "new hoops are in, a tiny change would be to only make them translucent on the parts the player can overlap" (M117).
+
+## M117: Only the part of the hoop's support over the court is see-through; the base is solid
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes + 3 minutes of tests        For: the main chat
+Roadmap: line 3, better UI and UX
+Born from: CJ's words
+Why: CJ, 19 Dec 02:24, after playing M115: "new hoops are in, a tiny change would be to only make them translucent on the parts the player can overlap. so the base can be made physical and just cut it off when it enters the court".
+Question it answers: does the hoop look like a real thing standing there, without hiding a player?
+Could never produce: a different shape.
+Passes if: the base, the mast and everything behind the wall are always solid; only the arm over the floor goes see-through, on the side where it could hide a player, with a clean cut at the wall line.
+First thing he can look at: the push itself.
+Spec: inside `hoopBack`: the fade of src/hoop.js (`updateHoopVisibility`, 22%) applies only to what lies over the floor (inside the wall line, `WALL_X`); what stands behind it keeps full opacity at all times, from every camera, the director's included. If the solid base then hides a man from some view, show it in a still, do not solve it.
+Must not change: the colliders, the game, the shape.
+Switch: none of its own (drawing, inside `hoopBack`).
+Pass lines, before the push: 1. `node tools/regression.js` "same as baseline"; `npm run check` once. 2. Stills: both iso sides, the sideline and behind the basket, a man under the arm in one of them.
+Reading rule: none needed. Stop condition: none.
+Expected in CJ's game: a solid base and mast in the stands; the arm fades only where it hangs over the court.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
 CJ's game: -
 
 ## M116: No percentage on a dunk until it is a real one
