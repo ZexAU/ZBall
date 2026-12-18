@@ -2,7 +2,7 @@
 'use strict';
 const path = require('path'), { Worker } = require('worker_threads');
 const T = require('./track'), { Pool, BINS } = require('./pool');
-const KEEP = ['ourBest', 'ourAge', 'scoreDiff', 'shotClock', 'leakLeft', 'leakOwn'];
+const KEEP = ['ourBest', 'ourAge', 'scoreDiff', 'shotClock', 'leakLeft', 'leakOwn', 'hFeet'];
 
 // read games on worker threads, in order
 function readAll(files, opts, edges, take, THREADS) {

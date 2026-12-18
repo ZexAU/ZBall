@@ -38,7 +38,7 @@ const t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s',
   // 5. what it needs
   const G = re => T.INPUTS.filter(k => re.test(k)).map(k => F[k]), not = re => T.INPUTS.filter(k => !re.test(k)).map(k => F[k]);
   say('\n5. WHAT IT KNOWS IT FROM\n| Inputs | Explained | 95% |\n|---|---|---|'); say(show('all 72', base));
-  for (const [n, c] of [['without the two clocks', not(/Clock/)], ['only the two clocks', G(/Clock/)], ['only the ball and the man with it, his defenders out', G(/^(ball|dribbling|hRim|hX|hZ|hTo|hAc|hFa|hFe|hBar)/)], ['the same and his nearest defenders', G(/^(ball|dribbling|h)/)], ['without fatigue', not(/Bar$/)], ['without the other eight men', G(/Clock|^(ball|dribbling|h)/)], ['all 72 and our own scores', [...inC, ...ourC]], ['our own scores and the two clocks', [...ourC, ...G(/Clock/)]], ['our own scores alone', ourC]]) say(show(n, turns(c)));
+  for (const [n, c] of [['without the two clocks', not(/Clock/)], ['only the two clocks', G(/Clock/)], ['only the ball and the man with it, his defenders out', G(/^(ball|dribbling|hRim|hX|hZ|hTo|hAc|hFa|hFe|hBar)/)], ['the same and his nearest defenders', G(/^(ball|dribbling|h)/)], ['without fatigue', not(/Bar$/)], ['only the clocks, the ball, its man, and the defenders nearest him or in his lane', G(/Clock|^(ball|dribbling|h)/)], ['all 72 and our own scores', [...inC, ...ourC]], ['our own scores and the two clocks', [...ourC, ...G(/Clock/)]], ['our own scores alone', ourC]]) say(show(n, turns(c)));
   say('(' + sec() + ')');
 
   // 6. when it knows
@@ -61,5 +61,9 @@ const t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s',
   // 10. one row a possession, so that no possession counts more for being long and no two rows share an answer
   say('\n10. ONE ROW A POSSESSION (against the mean of those rows)\n| Row | rows | learned explains | 95% | our straight line | all our scores |\n|---|---|---|---|---|---|');
   { const R = rng(77), by = new Map(); for (let r = 0; r < N; r++) (by.get(pid[r]) || by.set(pid[r], []).get(pid[r])).push(r); for (const [n, f] of [['the first', L => L[0]], ['one drawn by lot', L => L[Math.floor(R() * L.length)]], ['the last', L => L[L.length - 1]]]) { const Q = [...by.values()].map(f), m = Q.reduce((s, r) => s + y[r], 0) / Q.length, av = new Float32Array(N).fill(m), q = p => J.compare({ average: av, v: p }, y, Q, gameOf), a = q(base.p); say(`| ${n} | ${Q.length} | ${pc(a.share('v'))} | ${a.shareRange('v').map(pc).join(' to ')} | ${pc(q(ln.p).share('v'))} | ${pc(q(free.p).share('v'))} |`); } }
+
+  // 11. the moments that would flatter it or wrong us
+  say('\n11. ONLY SOME ROWS (against the mean of those rows)\n| Rows | how many | learned explains | 95% | our straight line | all our scores | learned better than all our scores by (95%) |\n|---|---|---|---|---|---|---|');
+  for (const [n, f] of [['his feet on the floor (no shot under way in the air)', r => raw.hFeet[r] <= 0.02], ['his feet on the floor, more than 2 s before the end', r => raw.hFeet[r] <= 0.02 && raw.leakLeft[r] > 2], ['our score written in the last 0.1 s', r => raw.ourAge[r] <= 0.1], ...lv.map(e => ['explore ' + e, r => metas[gameOf[r]].explore === e])]) { const Q = all.filter(f), m = Q.reduce((s, r) => s + y[r], 0) / Q.length, av = new Float32Array(N).fill(m), c = J.compare({ average: av, v: base.p, l: ln.p, o: free.p }, y, Q, gameOf), b = c.better('v', 'o'); say(`| ${n} | ${Q.length} | ${pc(c.share('v'))} | ${c.shareRange('v').map(pc).join(' to ')} | ${pc(c.share('l'))} | ${pc(c.share('o'))} | ${b.diff.toFixed(3)} (${b.lo.toFixed(3)} to ${b.hi.toFixed(3)}) |`); }
   pool.close(); say('\ntime ' + sec());
 })().catch(e => { console.error(e); process.exit(1); });
