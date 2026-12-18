@@ -496,7 +496,7 @@ Outside review (after two misses): -
 CJ's game: 19 Dec 02:24: "new hoops are in, a tiny change would be to only make them translucent on the parts the player can overlap" (M117).
 
 ## M117: Only the part of the hoop's support over the court is see-through; the base is solid
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes + 3 minutes of tests        For: the main chat
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes + 3 minutes of tests        For: the main chat
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, 19 Dec 02:24, after playing M115: "new hoops are in, a tiny change would be to only make them translucent on the parts the player can overlap. so the base can be made physical and just cut it off when it enters the court".
