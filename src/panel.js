@@ -49,6 +49,7 @@ add(fP, 'airControl', 0, 1, 0.01, 'Air control', 'Share of acceleration you keep
 add(fP, 'matePlanCap', 0, 1, 1, 'Catch run at own speed (0/1)', 'M72. On: a teammate running for a pass never moves faster than his own top speed; if a body holds him up he re-plans the catch from where he is. Off: he follows the planned catch run exactly, and a held-up teammate jumps back onto it in one step.');
 add(fP, 'jumpBallKeep', 0, 1, 1, 'Keep speed in a jump with the ball (0/1)', 'M67. On: jumping with the ball carries you on like any jump; only when you start a shot in the air do you slow to the jump shot\'s drift. Off: a jump with the ball slows to that drift at take-off.');
 add(fP, 'airKeep', 0, 1, 1, 'Keep speed in the air (0/1)', 'M63. On: a jump carries you on at the speed you left the floor with; the stick can bend your line or add a little (Air control), never slow you. Off: letting go of the stick slows you in the air.');
+add(fP, 'roleSpeedKeep', 0, 1, 1, 'Keep speed when the ball changes hands (0/1)', 'M107. On: whoever gets the ball, or loses it, moves on exactly as he was moving: speed, facing, height and the foot he is planting. Off: he takes the speed he had the last time he had that job, which shoves him off in some direction.');
 add(fP, 'jumpSpeed', 0, 12, 0.1, 'Jump speed (m/s)', 'Take-off speed.');
 add(fP, 'fallMultiplier', 1, 4, 0.05, 'Fall gravity ×', 'Extra gravity on the way down. Above 1 feels less floaty.');
 add(fP, 'coyoteTime', 0, 0.3, 0.01, 'Jump grace (s)', 'Time you can still jump after running off an edge.');

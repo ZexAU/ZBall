@@ -131,13 +131,41 @@ function roleMotion(p) {
   const m = p.role === 'off' ? p.f.mate : p.h;
   return { vx: m.vx, vy: m.jy > 0 ? m.jvy : 0, vz: m.vz, yaw: m.yaw, grounded: !(m.jy > 0) };   // off the ball and helping can be in the air (src/help.js hopStep)
 }
+// M107 (P.roleSpeedKeep): HE MOVES ON EXACTLY AS HE WAS MOVING. How he moves is read from the role he leaves (it was read after the new role was set, so from
+// that role's old record: he took the speed and facing he had the last time he played it), with his height and, between attacking and guarding, the plant or
+// braking step he is in (src/movereal.js). What the new role's record still held of the last time (a plant, a shot's landing, a grip on the rim, a seal) is cleared.
+function roleLeaves(p) {
+  const s = p.role === 'att' ? p.o.pl : p.role === 'dfn' ? p.d.def : null, m = { vy: 0, grounded: true, ...roleMotion(p) };
+  return { vx: m.vx, vy: m.vy, vz: m.vz, yaw: m.yaw, grounded: m.grounded, plant: { rp: s && s.rp || null, plantT: s && s.plantT || 0, mvPh: s && s.mvPh || 'run', stopLogged: !!(s && s.stopLogged) } };
+}
+function roleClear(p, role, M, up) {
+  if (role === 'att') Object.assign(p.o.pl, M.plant, { finGather: null, facingLock: false, gathered: false, capJump: false, reboundJump: false, jumpHeld: false, dunkGrip: null, shotLand: null, recoverT: 0, landT: 0, airV0: up > 0 ? Math.hypot(M.vx, M.vz) : 0 });
+  else if (role === 'dfn') Object.assign(p.d.def, M.plant, { boxing: null, posting: null, riseG: 0 });
+  else if (role === 'off') p.f.mate.cvT = -9;
+  else p.h.cvT = -9;
+}
+// The contacts (src/contact.js) are kept by role name ('you', 'def', 'mate', else the id): after a change of roles each pair's speed, and what each man wants, stays with the men.
+const roleNames = () => new Map(players.filter(playerOn).map(p => [p, p === CTX.att ? 'you' : p === CTX.dfn ? 'def' : p === CTX.off ? 'mate' : p.id]));
+function roleContacts(old) {
+  if (!(P.roleSpeedKeep > 0) || !old) return;
+  const now = roleNames(), to = {}, order = ['you', 'def', 'mate', ...players.map(p => p.id)], pairs = {};
+  for (const [p, n] of old) to[n] = now.get(p);
+  if (Object.keys(to).every(n => to[n] === n)) return;
+  for (const c of Object.values(contact.pairs)) {
+    const a = to[c.a], b = to[c.b]; if (!a || !b) continue;
+    const flip = order.indexOf(a) > order.indexOf(b), q = flip ? { ...c, a: b, b: a, v: -c.v, nx: -c.nx, nz: -c.nz, gave: -c.gave, fA: -c.fB, fB: -c.fA, wA: -c.wB, wB: -c.wA } : { ...c, a, b };
+    pairs[q.a + '|' + q.b] = q;
+  }
+  contact.pairs = pairs;
+  for (const k of ['wish', 'give', 'gave']) if (contact[k]) contact[k] = Object.fromEntries(Object.entries(contact[k]).filter(([n]) => to[n]).map(([n, v]) => [to[n], v]));
+}
 // A player starts playing a role: their state for it picks up where their body is and how it is moving.
 function roleEnter(p, role) {
   if (p.role === role) return;
-  const was = p.role; p.role = role;
-  const t = p.body.translation(), M = was ? roleMotion(p) : null;
+  const keep = P.roleSpeedKeep > 0, was = p.role, K = keep && was ? roleLeaves(p) : null; p.role = role;
+  const t = p.body.translation(), M = K || (was ? roleMotion(p) : null);
   // M90: 5v5 with any seat in any role: a man in the air keeps his height and his vertical speed through the change (he never drops to the floor in one step)
-  const up = M && !M.grounded && fiveFreeOn() ? Math.max(0, t.y - (was === 'att' ? p.feet : FEET)) : 0, vUp = up > 0 ? M.vy || 0 : 0;
+  const up = M && !M.grounded && (keep || fiveFreeOn()) ? Math.max(0, t.y - (was === 'att' ? p.feet : FEET)) : 0, vUp = up > 0 ? M.vy || 0 : 0;
   if (role === 'att') {
     const P0 = p.o.pl, D = p.d.def;
     if (was === 'dfn') Object.assign(P0, { vx: D.vx, vy: D.vy, vz: D.vz, yaw: D.yaw, grounded: D.grounded, jumpBuf: 0, coyote: 0 });
@@ -165,6 +193,7 @@ function roleEnter(p, role) {
       if (up > 0) { p.h.jy = up; p.h.jvy = vUp; }
     }
   }
+  if (K) roleClear(p, role, K, up);
   playerShow(p);
 }
 // Is p on the floor? You and red's first player always; the teammate with P.mateOn; red's second in 2v2.
@@ -193,11 +222,13 @@ function bindFor(att) {
   const dfn = guardOf(att), off = mateOf(att), help = guardOf(off);
   if (CTX.att === att && CTX.dfn === dfn && CTX.off === off && CTX.help === help) return;
   for (const p of players) if (playerOn(p)) playerColMake(p);
+  const names = CTX.att && CTX.off ? roleNames() : null;   // M107
   CTX.help = null;
   if (CTX.att !== att || CTX.dfn !== dfn) ctxBind(att, dfn);
   offBind(off);
   roleEnter(help, 'help'); CTX.help = help;
   if (five()) { CTX.want = null; for (const p of players) if (p !== att && p !== dfn && p !== off && p !== help) roleEnter(p, 'spot'); }   // M90: whoever lost a role plays a 5v5 spot (nothing to do with fiveFree off)
+  roleContacts(names);
   for (const p of players) playerShow(p);
 }
 // Leaving 2v2: the teammate goes back to being the off-ball teammate and red's second player leaves the floor.

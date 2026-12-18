@@ -75,7 +75,7 @@ function rolesSwap(team, quiet, by) {
   if (roles.pl === team) return;
   const was = roles.pl;
   roles.pl = team;
-  if (twoOn()) bindFor(by || teamLead(team)); else ctxBind(teamLead(team), teamLead(was));
+  if (twoOn()) bindFor(by || teamLead(team)); else { const names = roleNames(); ctxBind(teamLead(team), teamLead(was)); roleContacts(names); }   // M107
   def.input = null; stickShot.held = false; stickShot.flick = null; stickShot.t0 = null;
   if (!quiet) log('RULES', 'Possession: ' + TEAM_NAME[team].toLowerCase() + ' on the ball, ' + TEAM_NAME[was].toLowerCase() + ' defending. ' +
     P.plHeight.toFixed(2) + ' m attacking (three ' + P.rateThree + ', mid ' + P.rateMid + ', close ' + P.rateClose + '), ' + P.defHeight.toFixed(2) + ' m defending (block ' + P.defBlock + ')');
@@ -434,7 +434,7 @@ function stepTakerFailsafe() {
 function rulesPlaceYou(at, H, kind, keep) {
   const yaw = Math.atan2(H.x - at.x, H.z - at.z), y = playerBody.translation().y;
   playerBody.setTranslation({ x: at.x, y, z: at.z }, true); playerBody.setNextKinematicTranslation({ x: at.x, y, z: at.z });
-  Object.assign(pl, { vx: 0, vz: 0, vy: Math.min(0, pl.vy), yaw });
+  Object.assign(pl, { vx: 0, vz: 0, vy: Math.min(0, pl.vy), yaw }); if (P.roleSpeedKeep > 0) pl.rp = def.rp = null;   // M107: placed, so out of any plant he was in
   if (typeof statsShotDrop === 'function') statsShotDrop('dropped at a restart: ' + kind.toLowerCase());   // M42: the record ends a shot still in the air as the box counts it (a missed attempt)
   track = null; stickShot.held = false; stickShot.flick = null; stickShot.t0 = null; ctl.buffer = null; ctl.incoming = null;
   const h = plAnchor('hold', { x: at.x, y, z: at.z }, yaw);
