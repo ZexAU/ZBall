@@ -141,7 +141,12 @@ function bugRemote(p, pad) { if (bug.fr) bug.fr.rem[p.id] = bugPack(pad); return
 // right after the last physics step of the frame (src/loop.js)
 function bugStepsEnd() { bug.rec = false; }
 // how far between the last two steps the frame was drawn, and the time the poses moved on (the feet columns need them to replay)
-function bugRenderArgs(a, ad) { if (bug.mode === 'rec' && bug.fr) { bug.fr.al = a; bug.fr.ad = ad; } }
+// (M110: in slow motion several pictures are drawn between two steps: the ones after the first go in `more`; a picture where nothing moved is not kept)
+function bugRenderArgs(a, ad) {
+  const f = bug.fr; if (bug.mode !== 'rec' || !f) return;
+  if (f.al === undefined || !dirOn()) { f.al = a; f.ad = ad; return; }
+  const l = f.more ? f.more[f.more.length - 1] : [f.al, f.ad]; if (ad || l[0] !== a) (f.more = f.more || []).push([a, ad]);
+}
 
 /* ---------------- checkpoints ---------------- */
 function bugCheckpoint(why) {
@@ -370,7 +375,7 @@ function bugData() {
     words: null,
     marks: bug.marks.slice(), hostRole: guest ? 'guest' : net.role === 'host' ? 'host' : 'solo',
     ticks: guest ? bugGuestTable() : bugTable(),
-    frames: bug.frames.map(f => [f.i, f.tick, f.n, f.now, f.t, f.pad, f.rem, f.rnd, f.cam, f.ng, f.al, f.ad]),
+    frames: bug.frames.map(f => [f.i, f.tick, f.n, f.now, f.t, f.pad, f.rem, f.rnd, f.cam, f.ng, f.al, f.ad].concat(f.more ? [f.more] : [])),
     events: (guest ? bug.hostEvents.concat(bug.events).sort((a, b) => a[1] - b[1]) : bug.events).map(e => e.slice()),
     checkpoints: guest ? [] : bug.cks.map((c, k) => ({ tick: c.tick, frame: c.frame, t: c.t, why: k === 0 ? 'start' : c.why, snap: c.snap })),
     log: window.__log.lines ? window.__log.lines().filter(l => { const tt = parseFloat(l); return tt >= t1 - BUG.secs - BUG.ckEvery - 1; }) : [],

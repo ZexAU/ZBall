@@ -37,7 +37,7 @@ function dirReset() { Object.assign(DIR, { view: 'game', man: null, frozen: fals
 function dirFrame(dt) {
   const w = dirWanted();
   if (w !== DIR.on) {
-    DIR.on = w; dirReset(); DIR.keys.clear(); DIR.drag = null; DIR.clockOff = performance.now() - simTime * 1000; DIR.inputT = performance.now();
+    DIR.on = w; dirReset(); DIR.keys.clear(); DIR.drag = null; DIR.clockOff = performance.now() - simTime * 1000; DIR.inputT = performance.now(); DIR.dev = lastSource === 'gamepad' ? 'pad' : 'keys';
     if (!w) { if (watch.speed < 1) watch.speed = 1; DIR.clean = false; document.body.classList.remove('dir-clean'); canvas.style.cursor = ''; }
   }
   if (DIR.on) { dirPad(dt); if (dirListening()) dirHeld(dt); }
@@ -195,8 +195,8 @@ const DIR_HELP = {
 function dirBar() {
   const now = performance.now(), show = DIR.on && !gameMenu.open && !statsView.open && !galleryView.open;
   const st = !show ? '' : [DIR.view === 'man' ? 'Following ' + liveName(DIR.man) : DIR.view !== 'game' ? DIR_NAME[DIR.view] : '', DIR.frozen ? 'Frozen' : '', watch.speed !== 1 ? DIR_SPEED_NAME[watch.speed] + ' speed' : ''].filter(Boolean).join(' · ');
-  const help = show && now - DIR.inputT < 5000 ? DIR_HELP[DIR.dev] : '', g = $('livegraphs'), up = show && g && g.offsetHeight ? Math.round(innerHeight - g.getBoundingClientRect().top + 8) : 0, key = st + '|' + help + '|' + up; if (key === DIR.said) return; DIR.said = key;
+  const help = show && now - DIR.inputT < 5000 ? DIR_HELP[DIR.dev] : '', g = $('livegraphs'), R = show && g && g.offsetHeight ? g.getBoundingClientRect() : null, key = st + '|' + help + '|' + (R ? [R.top, R.left, R.width].map(Math.round) : ''); if (key === DIR.said) return; DIR.said = key;
   if (!DIR.el_) { DIR.el_ = document.createElement('div'); DIR.el_.id = 'dirbar'; DIR.el_.innerHTML = '<b></b><span></span>'; document.body.appendChild(DIR.el_); }
-  DIR.el_.style.bottom = up ? up + 'px' : '';                        // above the live graphs when they are there
+  Object.assign(DIR.el_.style, R ? { bottom: innerHeight - R.top + 8 + 'px', left: R.left + R.width / 2 + 'px', maxWidth: R.width + 'px' } : { bottom: '', left: '', maxWidth: '' });                        // above the live graphs when they are there
   DIR.el_.querySelector('b').textContent = st; DIR.el_.querySelector('span').textContent = help;
 }

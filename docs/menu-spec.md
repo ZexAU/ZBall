@@ -243,6 +243,7 @@ itself after a final horn. The line is hidden when the background game is not ru
 
 **Watch settings.** Only in the watch pause menu (§7.9): Speed, Live stats, Watch setup (the side-select screen with no human
 token, Apply and restart). There is no separate Watch Bots screen.
+M110 (19 Dec): controls only, no new screen. While watching, the pad, the mouse and the keys have the director's camera (README "Watching bots"); Speed gains 1/8x, 1/4x and 1/2x and shows what the camera's speed buttons set.
 
 **Rules for the background game**
 - Not in the stats record or the bug log recordings as a real game (docs/stats.md: a flag says "backdrop"); a game you
