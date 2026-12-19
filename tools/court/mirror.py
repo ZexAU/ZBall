@@ -20,14 +20,18 @@
 #   WRONG      outside it, and by more than chance (beyond())         more?  outside it, but chance could do that: more moments are needed, not a wider rule
 # The spread is that of the difference, game by game. A moment counts once however many copies of it are played.
 #
+# HEIGHT (M138). On a court with height every man also leaves the floor when he really did, as high as he really went (jumps(), below), a miss leaves the ring as the real one did, a loose ball has its real height; who has it is then the hands' alone. Nothing is drawn in
+# these moments, so each is played once; --flat plays the court without height, as it was.
+#
 # WHEN THE COURT LEARNS SOMETHING (M138, M135): drive() is the one place where the men get their orders: feet[k] there is how high each man's feet really were, for the jump. NOT_IN_SIM lists what the
 # court has no word for yet: take a line out of it, and give it one in lines(), when it does.
 import argparse, json, math, os, subprocess, sys, time
 os.environ.setdefault('OMP_WAIT_POLICY', 'PASSIVE')   # beside other work on the same machine, threads that wait by spinning stop everything
 from statistics import NormalDist
 import numpy as np, torch
-import court as K
+import court as K, height as H
 from court import Court, EV, EVENTS, DT, RING, HELD, PASS, MISSED, LOOSE, THROW
+if os.environ.get('ZBALL_FLAT'): Court.HEIGHT = False   # --flat, in the processes that do the work
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 ENDS = {   # which of the court's events ends a moment, and what it is called
     'pass': {'caught': 'caught', 'pass taken by the other side': 'stolen', 'pass knocked loose': 'loose', 'nobody there for the pass': 'loose', 'out of bounds': 'out'},
@@ -48,6 +52,16 @@ def drive(c, at, k):
     j = min(k + AHEAD - 1, at.shape[2] - 1); return (at[:, :, j, :2] - c.p) / (AHEAD * DT) * c.sgn.view(1, 10, 1)
 
 
+
+def jumps(c, at):
+    """when each man really left the floor and how fast, for step's fifth word: (B, 10, STEPS) the share of that step left when he did (0: he did not), and his take-off speed, read off how high he came. at as in drive(). Who is in the air at the start is put there."""
+    f = at[..., 2]; n = f.shape[2]; g = H.G; up = f > 0.02; peak = f.clone()
+    for i in range(n - 2, -1, -1): peak[:, :, i] = torch.where(up[:, :, i], torch.maximum(f[:, :, i], torch.where(up[:, :, i + 1], peak[:, :, i + 1], f[:, :, i])), f[:, :, i])   # the highest he is from here until he lands
+    v0 = (2 * g * (peak + 0.005).clamp(min=0.05)).sqrt(); t = (v0 - (v0 * v0 - 2 * g * f).clamp(min=0).sqrt()) / g; go = up[:, :, 1:] & ~up[:, :, :-1]
+    first = up[:, :, 0]; rising = f[:, :, 1] > f[:, :, 0]; v = torch.where(rising, v0[:, :, 0], torch.maximum(v0[:, :, 0], c.leap)); top = v / g; down = top + ((v * v / 2 / g - f[:, :, 0]).clamp(min=0) * 2 / (g * H.FALL)).sqrt()
+    c.since = torch.where(first, torch.where(rising, t[:, :, 0], down), c.since); c.v0 = torch.where(first, v, c.v0); return torch.where(go, (t[:, :, 1:] / DT).clamp(0.01, 1), 0.0), v0[:, :, 1:]
+
+
 def play(make, k, M, at, v, copies, device, seed, pin=False):
     """Plays the moments M (all of kind k), copies times each. Back: what ended each (a place in NAMES, 0: nothing did), in which tenth, who had the ball then, and what else a kind asks for."""
     n, res = len(M), []; most = max(1, 60000 // copies)
@@ -65,31 +79,42 @@ def play(make, k, M, at, v, copies, device, seed, pin=False):
         elif k == 'rebound':
             off, fall = rep([x['to'] for x in m]), rep([max(x['fall'], 1e-3) for x in m]); ring = ball[:, :2]
             c._set(on, **{**base, 'rim': True, 'timer': fall}, mode=MISSED, owner=-1, ball=ring, came=ring, aim=ring, off=off, bv=(off - ring) / fall.clamp(min=DT).unsqueeze(-1))
-        elif k == 'loose': c._set(on, **base, mode=LOOSE, owner=-1, ball=ball[:, :2], bv=ball[:, 2:])
+        elif k == 'loose': c._set(on, **base, mode=LOOSE, owner=-1, ball=ball[:, :2], bv=ball[:, 2:4])
         else: c._set(on, **base, mode=torch.where(by >= 0, HELD, K.DEAD), owner=by, ball=c.p[:, 0], bv=0.0)
+        if c.high:
+            leave, fast = jumps(c, A); c.lock = c.lock * 0; hands = c.h['hands']
+            if k == 'shot': c.since = torch.where(K.hot(by, 10), H.NOT, c.since)   # the shot itself takes him up
+            if k == 'rebound': x = rep([m.get('off') or [0, m['b'][0], H.RIM_Y, 0, (m['to'][0] - m['b'][0]) / max(m['fall'], 0.1), 4.9 * m['fall'] - 4.5, m['to'][1] / max(m['fall'], 0.1)] for m in m]); c._set(on, iron=x[:, 0], ball=x[:, [1, 3]], y=x[:, 2], bv=x[:, [4, 6]], vy=x[:, 5])
+            if k == 'loose':
+                c._set(on, y=ball[:, 4].clamp(min=H.R), vy=ball[:, 5]); how, hit = (rep([m['how'] == w for m in m], torch.bool) for w in ('poked', 'blocked')); H.wait(c, how, by, hands['again']); H.wait(c, hit, by, hands['again'] - 0.2); opp = c.opps[by]; w = K.size(c.p.gather(1, opp.unsqueeze(-1).expand(-1, -1, 2)) - c.at(c.p, by).unsqueeze(1)).argmin(1); H.wait(c, how, opp[c.row, w], hands['poker']); H.wait(c, hit, opp[c.row, w], hands['poker'] - 0.2)   # a blocked ball is looked at from 0.2 s on
         code = torch.zeros(len(EVENTS), dtype=torch.long, device=device)
         for e, o in ENDS[k].items(): code[EV[e]] = NAMES.index(o)
         end, when, who = (torch.zeros(B, dtype=torch.long, device=device) for _ in range(3)); who -= 1; more = {}; far = []
-        if k == 'shot': more = {'land': torch.zeros(B, device=device), 'fall': torch.zeros(B, device=device)}
+        if k == 'shot': more = {'land': torch.zeros(B, device=device), 'fall': torch.zeros(B, device=device), 'peak': torch.zeros(B, device=device)}
         small = make(b, seed) if copies > 1 else None; first = torch.arange(b, device=device) * copies
         def together(run):   # the copies of a moment run alike until it ends (the court's bodies have no dice), and bodies are nine tenths of its work: the court's own _bodies, once a moment, for all its copies
             live = (end == 0).view(b, copies); i = first + live.float().argmax(1); same = torch.where(live, c.owner.view(b, copies), c.owner[i].unsqueeze(1)) == c.owner[i].unsqueeze(1); assert same.all(), 'copies of one moment differ in who has the ball before it has ended: play each on its own (together)'
-            for q in ('mode', 'owner', 'man', 'aim', 'poss', 'age', 'timer'): setattr(small, q, getattr(c, q)[i].clone())
+            for q in ('mode', 'owner', 'man', 'aim', 'poss', 'age', 'timer', *(('since', 'v0') if c.high else ())): setattr(small, q, getattr(c, q)[i].clone())
             small._bodies(run[first]); c.p, c.v = small.p.repeat_interleave(copies, 0), small.v.repeat_interleave(copies, 0)
-        if pin: c._bodies = lambda run: None
+        if pin: c._bodies = (lambda run: None) if not c.high else lambda run: (setattr(c, 'was', A[:, :, now[0] - 1, :2]), setattr(c, 'p', A[:, :, now[0], :2].clone()))
         elif k == 'shot' and small is not None:   # M135: which shot it is, how long it takes and so where he goes is drawn for each copy: each is played on its own
             small.p = c.p[first].clone(); apart(small); c.p = small.p.repeat_interleave(copies, 0)
         elif small is not None: small.p, small.v = c.p[first].clone(), c.v[first].clone(); apart(small); c.p = small.p.repeat_interleave(copies, 0); c._bodies = together
         elif k == 'body': apart(c)
+        now = [0]
         for s in range(1, LENGTH[k] + 1):
-            if pin: c.p, c.v = A[:, :, s, :2].clone(), (A[:, :, s, :2] - A[:, :, s - 1, :2]) / DT; run = c.v
+            now[0] = s
+            if pin and c.high: c.p, c.v = A[:, :, s - 1, :2].clone(), (A[:, :, s, :2] - A[:, :, s - 1, :2]) / DT; run = c.v
+            elif pin: c.p, c.v = A[:, :, s, :2].clone(), (A[:, :, s, :2] - A[:, :, s - 1, :2]) / DT; run = c.v
             else: run = drive(c, A, s)
             if k == 'body': c.mode = torch.where(by >= 0, HELD, K.PASS); c.owner = by.clone(); c.man = by * 0 - 1; c.aim = c.ball * 0 + 99; c.plan = by * 0; c.stuck = c.stuck & False   # nothing happens to the ball: only the bodies are looked at
-            c.step(run, what if s == 1 else what * 0, to, pace); e = code[c.event]; new = (end == 0) & (e > 0)
+            up = ()
+            if c.high: off = leave[:, :, s - 1]; run = torch.where((off > 0).unsqueeze(-1), (A[:, :, min(s + 1, A.shape[2] - 1), :2] - A[:, :, min(s, A.shape[2] - 2), :2]) / DT * c.sgn.view(1, 10, 1), run); up = (off,); c.leap = torch.where(leave[:, :, s - 1] > 0, fast[:, :, s - 1], c.leap)
+            c.step(run, what if s == 1 else what * 0, to, pace, *up); e = code[c.event]; new = (end == 0) & (e > 0)
             end = torch.where(new, e, end); when = torch.where(new, s, when); who = torch.where(new & (c.owner >= 0), c.owner, who)
             if k == 'shot':
                 w = new & (e == NAMES.index('missed'))
-                if w.any(): ring = torch.stack([RING * c.side[side], torch.zeros(B, device=device)], -1); more['land'] = torch.where(w, (c.off - ring).norm(dim=-1), more['land']); more['fall'] = torch.where(w, c.timer2, more['fall'])
+                if w.any(): ring = torch.stack([RING * c.side[side], torch.zeros(B, device=device)], -1); more['land'] = torch.where(w, (c.off - ring).norm(dim=-1), more['land']); more['fall'] = torch.where(w, c.timer2, more['fall']); more['peak'] = torch.where(w, (c.case[:, 2] + c.case[:, 5].clamp(min=0) ** 2 / 2 / H.G) if c.high else 0.0, more['peak'])
             if k == 'body' and s == 10: more['p1'] = c.p.clone()
             if k == 'body' and s in (5, 10, 20): far.append((c.p - A[:, :, s, :2]).norm(dim=-1))
             if k != 'body' and s % 5 == 0 and (end > 0).all(): break
@@ -189,9 +214,12 @@ def lines(D, S, P):
         add(part, 'what becomes of it', o, M, g, ends('shot', o, {'': 'never let go', 'in': 'in', 'blocked': 'blocked', 'missed': 'missed'}), None, SP)
         e = [6, 10, 14, 18]; add(part, 'from its start until it is in or at the ring', over([x / 10 for x in e], 's'), M, bands(tenth(col(M, 'ot', 9)), e), lambda R: share(bands(R['shot']['when'], e), 5, np.isin(R['shot']['end'], [5, 7])), (g == 0) | (g == 2), {"the game's shot was": SP['the game\'s shot was']})
         miss = np.array([m['o'] == 'missed' and 'land' in m for m in M]); w = lambda R: R['shot']['end'] == NAMES.index('missed'); ds = {'from': split(col(M, 'dist'), [3, 6.75], 'm')}; part = 'Misses'
-        e1 = [0.75, 1.5, 2.5, 4]; add(part, 'how far from the ring it comes down', over(e1, 'm'), M, bands(col(M, 'land'), e1), lambda R: share(bands(R['shot']['land'], e1), 5, w(R)), miss, ds)
-        e2 = [0.3, 0.6, 0.9, 1.2]; add(part, 'from the ring until it is down to a hand', over(e2, 's'), M, bands(col(M, 'fall'), e2), lambda R: share(bands(R['shot']['fall'], e2), 5, w(R)), miss, ds)
-        if miss.any(): pk = col(M, 'peak')[miss]; NOT_IN_SIM.append(('Misses', 'how high it goes after the ring', f'the middle one {np.median(pk):.2f} m, one in ten over {np.quantile(pk, 0.9):.2f} m ({miss.sum()} misses); the court\'s ball has no height'))
+        one = '1' if S['shot']['peak'].any() else ''; miss &= np.array(['land' + one in m for m in M])   # with height: where it comes down when nobody takes it higher up
+        e1 = [0.75, 1.5, 2.5, 4]; add(part, 'how far from the ring it comes down', over(e1, 'm'), M, bands(col(M, 'land' + one), e1), lambda R: share(bands(R['shot']['land'], e1), 5, w(R)), miss, ds)
+        e2 = [0.3, 0.6, 0.9, 1.2]; add(part, 'from the ring until it is down to a hand', over(e2, 's'), M, bands(col(M, 'fall' + one), e2), lambda R: share(bands(R['shot']['fall'], e2), 5, w(R)), miss, ds)
+        e3 = [3.2, 3.4, 3.7, 4.1]
+        if miss.any() and S['shot']['peak'].any(): add(part, 'how high it goes after the ring', over(e3, 'm'), M, bands(col(M, 'peak'), e3), lambda R: share(bands(R['shot']['peak'], e3), 5, w(R)), miss, ds)
+        elif miss.any(): pk = col(M, 'peak')[miss]; NOT_IN_SIM.append(('Misses', 'how high it goes after the ring', f'the middle one {np.median(pk):.2f} m, one in ten over {np.quantile(pk, 0.9):.2f} m ({miss.sum()} misses); the court\'s ball has no height'))
     if 'dribble' in D:
         M = D['dribble']['M']; long = col(M, 'long')[:, None]; o = ['keeps it', 'poked away', 'out of bounds', 'it gets away, both hands on it']; g = np.array([{'kept': 0, 'picked': 3, 'lost': 1, 'out': 2}[m['o']] for m in M]); SP = {'nearest opponent': split(col(M, 'def'), [0.8, 1.25, 2, 3], 'm'), 'his speed': split(col(M, 'speed'), [1, 3, 5], 'm/s')}
         f = lambda R: share(np.where(R['dribble']['when'] * DT <= long + 0.05, np.array([0] * 4 + [2] + [0] * 4 + [1, 3])[R['dribble']['end']], 0), 4); add('Dribbles', 'a second of it', o, M, g, f, None, SP)
@@ -242,6 +270,7 @@ def load(a):
     return J, D
 
 
+ONCE = ('rebound', 'loose', 'pass', 'throwin')   # with height nothing is drawn in these
 def job(x):   # one piece of the work, in a process of its own
     cls, numbers, device, k, M, at, v, copies, seed, pin, alone = x
     if not alone: torch.set_num_threads(1)
@@ -252,11 +281,11 @@ def maker(cls, numbers, device): return lambda n, seed: globals()[cls](n, device
 
 
 def run_all(cls, D, a, seed=1, pins=True):
-    J = []; piece = 800 if a.device == 'cpu' else 10 ** 9
+    high = maker(cls, a.numbers, 'cpu')(1, 1).high; J = []; piece = 800 if a.device == 'cpu' else 10 ** 9
     for pin in ((False, True) if pins else (False,)):
         for k, x in D.items():
             if pin and k == 'body': continue
-            for q in range(0, len(x['M']), piece): J.append((pin, k, q, (cls, a.numbers, a.device, k, x['M'][q:q + piece], x['at'][q:q + piece], x['v'][q:q + piece], 1 if k == 'body' else a.copies, seed + q, pin, a.device != 'cpu')))
+            for q in range(0, len(x['M']), piece): J.append((pin, k, q, (cls, a.numbers, a.device, k, x['M'][q:q + piece], x['at'][q:q + piece], x['v'][q:q + piece], 1 if k == 'body' or high and k in ONCE else a.copies, seed + q, pin, a.device != 'cpu')))
     if a.device == 'cpu' and a.jobs > 1: order = sorted(J, key=lambda j: -len(j[3][4]) * LENGTH[j[1]]); got = dict(zip([j[:3] for j in order], a.pool.map(job, [j[3] for j in order])))
     else: got = {j[:3]: job(j[3]) for j in J}
     R = {p: {k: {q: np.concatenate([got[j[:3]][q] for j in J if j[:2] == (p, k)]) for q in got[(p, k, 0)]} for k in D if not (p and k == 'body')} for p in ((False, True) if pins else (False,))}
@@ -266,11 +295,15 @@ def run_all(cls, D, a, seed=1, pins=True):
 # ---- the court, broken on purpose ----
 def wrap(c, name, f): t = c.t[name]; old = t.draw; t.draw = lambda facts, u, where=None: f(old, facts, u, where)
 class LongArms(Court):   # every man's reach 30 cm longer
-    def __init__(s, *a, **k): super().__init__(*a, **k); s.reach += 0.3; wrap(s, 'take', lambda old, f, u, w: old({**f, 'ballDist': f['ballDist'] - 0.3}, u, w))
+    def __init__(s, *a, **k): super().__init__(*a, **k); s.reach += 0.3; s.high and (setattr(s, 'h', {**s.h, 'hands': {**s.h['hands'], 'near': s.h['hands']['near'] + 0.3, 'high': s.h['hands']['high'] + 0.3}}), setattr(s, 'arm', s.arm + 0.3)); wrap(s, 'take', lambda old, f, u, w: old({**f, 'ballDist': f['ballDist'] - 0.3}, u, w))
 class FarMiss(Court):    # misses come down 1 m further from the ring
     def __init__(s, *a, **k): super().__init__(*a, **k); wrap(s, 'missDist', lambda old, f, u, w: old(f, u, w) + 1)
+    def _release(s, m, f, u, late):
+        super()._release(m, f, u, late)
+        if not s.high: return
+        ring = torch.stack([RING * s.side[f['_team']], torch.zeros(s.B, device=s.dev)], -1); d = s.off - ring; d = d / K.size(d).unsqueeze(-1); air = (s.timer2 - s.iron).clamp(min=0.2).unsqueeze(-1); s.off = torch.where(m.unsqueeze(-1), s.off + d, s.off); s.case = s.case.clone(); s.case[:, 3:5] += torch.where(m.unsqueeze(-1), d / air, 0.0)
 class FastPass(Court):   # passes 20% faster
-    def __init__(s, *a, **k): super().__init__(*a, **k); s.pace = [x * 1.2 for x in s.pace]
+    def __init__(s, *a, **k): super().__init__(*a, **k); s.pace = [x * 1.2 for x in s.pace]; s.chest = H.THROWN * 1.2
     def _pass(s, m, f, to, pace): super()._pass(m, f, to, pace * 1.2)
 
 
@@ -284,7 +317,7 @@ def as_game(D, R, rnd):   # the court's own answer (one copy of each moment) wri
                 e = NAMES[r['end'][i, 0]]; t = float(r['when'][i, 0]) * DT; w = int(r['who'][i, 0]); m['ot'] = t if e else 9.0
                 if k in ('rebound', 'loose'): m['who'] = w if e == 'has' else -1; m['o'] = 'out'
                 elif k in ('pass', 'throwin'): m['o'] = e or 'loose'
-                elif k == 'shot': m['o'] = e or 'none'; m.pop('land', None); m.update(dict(land=float(r['land'][i, 0]), fall=float(r['fall'][i, 0]), peak=0.0) if e == 'missed' else {})
+                elif k == 'shot': m['o'] = e or 'none'; [m.pop(q, None) for q in ('land', 'land1')]; m.update(dict(land=float(r['land'][i, 0]), fall=float(r['fall'][i, 0]), land1=float(r['land'][i, 0]), fall1=float(r['fall'][i, 0]), peak=float(r['peak'][i, 0])) if e == 'missed' else {})
                 elif k == 'dribble': m['o'] = (e or 'kept') if t <= m['long'] + 0.05 else 'kept'
             M.append(m)
         out[k] = {**x, 'M': M}
@@ -363,7 +396,7 @@ def page(rows, pics, file, about):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('folders', nargs='+'); p.add_argument('--games', type=int, default=40); p.add_argument('--copies', type=int, default=50); p.add_argument('--seeds', default='1-999999'); p.add_argument('--out', default=os.path.join(ROOT, 'stall-runs', 'mirror')); p.add_argument('--numbers')
-    p.add_argument('--device', default='cpu'); p.add_argument('--jobs', type=int, default=0); p.add_argument('--all', action='store_true'); p.add_argument('--check', action='store_true'); a = p.parse_args(); t0 = time.time(); a.jobs = a.jobs or os.cpu_count() or 1; make = maker('Court', a.numbers, a.device)
+    p.add_argument('--device', default='cpu'); p.add_argument('--jobs', type=int, default=0); p.add_argument('--all', action='store_true'); p.add_argument('--check', action='store_true'); p.add_argument('--flat', action='store_true'); a = p.parse_args(); t0 = time.time(); a.jobs = a.jobs or os.cpu_count() or 1; os.environ.update(ZBALL_FLAT='1') if a.flat else None; K.Court.HEIGHT = not a.flat; make = maker('Court', a.numbers, a.device)
     if a.device == 'cpu' and a.jobs > 1: from concurrent.futures import ProcessPoolExecutor; import multiprocessing; a.pool = ProcessPoolExecutor(min(a.jobs, 16), mp_context=multiprocessing.get_context('spawn'))
     J, D = load(a); print(f'the game: {", ".join(J["commits"])}; {J["fine"] or 5} rows a second round the moments{"" if J["fine"] else " (an old recording: coarse)"}; {a.copies} copies a moment; read in {time.time() - t0:.0f} s')
     if a.check: sys.exit(1 if check(D, a) else 0)

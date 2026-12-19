@@ -225,6 +225,7 @@ def sums(k, h, times=200, seed=5):   # a is home in the first h games, away in t
 # ---- the check that it learns: one man, one ring ----
 class Toy(Court):
     """a toy: one man with the ball somewhere in his half, the other nine stood behind the far wall. Every basket is worth 2, and the nearer the surer: 95 in 100 at the ring, 10 points less each metre. After his shot, or when the ball has left him, it begins again"""
+    HEIGHT = False
     def __init__(s, *a, **k): s.ready = False; super().__init__(*a, **k); s.ready = True; s._toy()
     def _toy(s):
         t = s.t['jump']; n = [len(x[1]) + 1 for x in t.axes]; mid = torch.tensor([0.75, 2.25, 3.75, 5.25, 6.4, 7.1, 8, 9.25, 11.5, 16.5], device=s.dev); p = (0.95 - 0.1 * mid).clamp(min=0.02).view(-1, 1, 1, 1).expand(n); t.p = torch.stack([p, torch.zeros_like(p), 1 - p], -1).reshape(-1, 3); t.cum = t.p.cumsum(1); t.cum[:, -1] = 1

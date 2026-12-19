@@ -1,23 +1,32 @@
 # Checks of the fast court (M119).   python check.py                     the rules of the court, on the CPU: 256 games, 1,000 steps, and each check shown to fail on a court broken on purpose
 #                                    python check.py --draws [--numbers numbers.json]   are the tables drawn as they say: 100,000 draws a table, and in play (M119 line 4)
 import argparse, json, math, sys, time, torch
-import court as K
+import court as K, height as H
 from court import Court, Random, Chase, EV, RING, size
 
 def rules(make, players, steps):
     """plays and returns what was found wrong, a number each: 0 is right"""
-    c = make(); pl = players(c); worst = dict(speed=0.0, overlap=0.0); bad = 0; got = torch.zeros(2, dtype=torch.long); told = 0; n = 0
+    c = make(); pl = players(c); worst = dict(speed=0.0, overlap=0.0, **(dict(jump=0.0, reach=0.0) if c.high else {})); bad = 0; got = torch.zeros(2, dtype=torch.long); told = 0; n = 0
     top = max(c.free['top'], c.withball['top'])
     for _ in range(steps):
         p0, g0 = c.p.clone(), c.gameN.clone(); points, done = c.step(*pl.act(c.see())); same = c.gameN == g0
         worst['speed'] = max(worst['speed'], (size(c.p - p0)[same] / K.DT).max().item() - top)
+        if c.high: worst['jump'], worst['reach'] = max(worst['jump'], above(c)), max(worst['reach'], beyond(c, g0, c.gameN))
         r = (c.p.unsqueeze(2) - c.p.unsqueeze(1)).square().sum(-1).sqrt().masked_fill(torch.eye(10, dtype=torch.bool), 9); worst['overlap'] = max(worst['overlap'], c.D - r.min().item())
         has = (c.mode == K.HELD) | (c.mode == K.THROW); at = (c.ball - c.p[c.row, c.owner.clamp(min=0)]).norm(dim=-1) < 1e-3
         hand = (c.ball - c.p[c.row, c.man]).norm(dim=-1) < 1e-3   # a shot that is still in his hands (M135): the ball is where he is
         ok = (c.mode >= 0) & (c.mode <= 6) & torch.where(has, (c.owner >= 0) & (c.owner <= 9) & at, c.owner == -1) & (~c.begun | ((c.mode == K.SHOTUP) & hand)) & (~c.stuck | (c.mode == K.HELD)); bad += (~ok).sum().item()
         got += points.sum(0); told += 2 * (c.event == EV['two points']).sum().item() + 3 * (c.event == EV['three points']).sum().item(); n += 1
     book = (c.baskets * torch.tensor([2, 3])).sum(-1)
-    return dict(speed=worst['speed'], overlap=worst['overlap'], state=bad, points=abs(got.sum().item() - told) + (book - c.score).abs().sum().item()), c, dict(points=got.sum().item(), possessions=c.possN.sum().item())
+    return dict(**worst, state=bad, points=abs(got.sum().item() - told) + (book - c.score).abs().sum().item()), c, dict(points=got.sum().item(), possessions=c.possN.sum().item())
+
+def above(c):   # M138: the highest anybody's feet are over what his own legs can do (a jump shot: over what the game's shooter does), m
+    shot = ((c.v0.unsqueeze(-1) - c.up_[:, 1]).abs() < 1e-3).any(-1); most = torch.where(shot, c.v0 ** 2 / 2 / 9.81, c.vert); return (H.feet(c) - most).max().item()
+def beyond(c, g0, g1):   # and the farthest a ball was from where the hands of the man who has just taken it can be, worked out again here: 0.65 m of him under 2.3 m over his feet, or, in the air, an arm and the ball from his nearer shoulder
+    got = ((c.event == EV['caught']) | (c.event == EV['picked up']) | (c.event == EV['pass taken by the other side'])) & (g0 == g1) & (c.mode == K.HELD)
+    if not got.any(): return 0.0
+    m, w = c.met[got], c.owner[got]; b, y, p, feet = m[:, :2], m[:, 2], m[:, 3:5], m[:, 5]; tall, stand = c.tall[got].gather(1, w[:, None])[:, 0], c.stand[got].gather(1, w[:, None])[:, 0]; d = (b - p).norm(dim=-1); man = (p - c.p[got].gather(1, w[:, None, None].expand(-1, 1, 2))[:, 0]).norm(dim=-1)   # he is where he is said to have been, but for this step's run
+    low = torch.where(y - feet < 2.3, d - 0.65, 9.0); arm = ((d ** 2 + (0.12 * tall) ** 2 + (y - feet - 0.82 * tall) ** 2).sqrt() - (stand - 0.82 * tall + 0.12)); high = torch.where(feet > 0, arm, 9.0); return max(torch.minimum(low, high).max().item(), (man - c.top * K.DT).max().item(), (feet - c.vert[got].gather(1, w[:, None])[:, 0].clamp(min=1.0)).max().item())
 
 def same(make, players, steps=1000):   # how many of the 256 games differ between two runs of one seed
     end = []
@@ -27,8 +36,8 @@ def same(make, players, steps=1000):   # how many of the 256 games differ betwee
         end.append(torch.cat([c.p.flatten(1), c.ball, c.score.float(), c.possN.unsqueeze(1).float()], 1))
     return (end[0] != end[1]).any(1).sum().item()
 
-class Fast(Court):      # a man gets half a metre for nothing now and then
-    def _bodies(s, run): super()._bodies(run); s.p = s.p.clone(); s.p[0, 3, 0] += 0.5 if s.steps % 100 == 0 else 0
+class Fast(Court):      # a man gets a metre for nothing now and then
+    def _bodies(s, run): super()._bodies(run); s.p = s.p.clone(); s.p[0, 3, 0] += 1.0 if s.steps % 100 == 0 else 0
 class Through(Court):   # bodies pass through each other
     def _bodies(s, run): D = s.D; s.D = 0.0; super()._bodies(run); s.D = D
 class Twice(Court):     # the passer keeps the ball he has thrown
@@ -37,20 +46,25 @@ class Extra(Court):     # a basket counts one too many
     def _goal(s, m, u): super()._goal(m, u); s.score = s.score + m.unsqueeze(-1).long()
 class Dice(Court):      # the dice are not the seed's
     def rand(s, *sh): return torch.rand(s.B, *sh)
-LIMIT = dict(speed=1e-3, overlap=0.05, state=0, points=0, seed=0)
+class High(Court):      # everybody jumps a tenth harder than he can
+    def step(s, *a): r = super().step(*a); s.v0 = torch.where((s.v0 - s.leap).abs() < 1e-3, s.leap * 1.1, s.v0) if s.high else s.v0; return r
+class Long(Court):      # everybody's hands are 10 cm further out
+    def __init__(s, *a, **k): super().__init__(*a, **k); s.h = {**s.h, 'hands': {**s.h['hands'], 'near': s.h['hands']['near'] + 0.1}}; s.arm = s.arm + 0.1
+LIMIT = dict(jump=1e-3, reach=1e-3, speed=1e-3, overlap=0.05, state=0, points=0, seed=0)
 
-def seats():   # what a man sees does not depend on which seat he sits in, nor on which end his side attacks
-    c = Court(64, seed=5); pl = Random(c)
+def seats(numbers=None):   # what a man sees does not depend on which seat he sits in, nor on which end his side attacks
+    men = torch.tensor([1.98, 2.64, 0.665, 6.9]) * (0.9 + 0.2 * torch.rand(64, 10, 4, generator=torch.Generator().manual_seed(2))); men[..., 3] = men[..., 3].clamp(max=7.2); c = Court(64, seed=5, numbers=numbers, men=men if Court(1, numbers=numbers).high else None); pl = Random(c)
     for _ in range(200): c.step(*pl.act(c.see()))
     a = c.flat(c.see()); order = torch.tensor([7, 5, 9, 6, 8, 3, 0, 4, 2, 1]); back = torch.argsort(order)   # seat k now holds the man of seat order[k], the sides changed over, the court turned round
     c.p, c.v, c.ball, c.bv = -c.p[:, order], -c.v[:, order], -c.ball, -c.bv; c.owner = torch.where(c.owner >= 0, back[c.owner.clamp(min=0)], c.owner); c.man = torch.where(c.man >= 0, back[c.man.clamp(min=0)], c.man)
+    if c.high: c.since, c.v0, c.stand, c.vert, c.fast, c.leap = (x[:, order] for x in (c.since, c.v0, c.stand, c.vert, c.fast, c.leap))
     c.poss, c.last, c.score = 1 - c.poss, 1 - c.last, c.score.flip(1)
     return (c.flat(c.see()) - a[:, order]).abs().max().item()
 
 def pushed():   # nine men run at one who stands with the ball in his hands: how far he is moved, m
     c = Court(256, seed=6); pl = Chase(c); c._set(torch.ones(256, dtype=torch.bool), mode=K.HELD, owner=2, poss=0, last=0); c.v[:, 2] = 0; p0 = c.p[:, 2].clone(); worst = 0.0; still = torch.ones(256, dtype=torch.bool); near = 0
     for _ in range(60):
-        run, what, to, pace = pl.act(c.see()); run[:, 2] = 0; what[:, 2] = 0; c.step(run, what, to, pace); still &= (c.mode == K.HELD) & (c.owner == 2); near = max(near, ((c.p - p0.unsqueeze(1)).norm(dim=-1) < 0.8).sum(1).float().max().item() - 1)
+        run, what, to, pace, hop = pl.act(c.see()); run[:, 2] = 0; what[:, 2] = 0; c.step(run, what, to, pace, hop); still &= (c.mode == K.HELD) & (c.owner == 2); near = max(near, ((c.p - p0.unsqueeze(1)).norm(dim=-1) < 0.8).sum(1).float().max().item() - 1)
         if still.any(): worst = max(worst, (c.p[:, 2] - p0)[still].norm(dim=-1).max().item())
     return worst, near
 
@@ -74,10 +88,13 @@ def turn(cls, numbers, n=1500):   # a sprint turned by 70 to 110 and by 110 to 1
 
 def shot(cls, numbers, n=2000):   # a jump shot from 5 m with a man who runs at him from 3 m away: s until it is let go, and how far the man it is judged by is from where he is at that moment, m
     c = stage(cls, n, numbers); c.p[:, 0] = torch.tensor([RING - 5, 0.0]); c.p[:, 5] = torch.tensor([RING - 2, 0.0]); k = c.t['kind']; k.p = torch.zeros_like(k.p); k.p[:, 0] = 1; k.cum = k.p.cumsum(1); t = c.t['jump']; old, seen = t.draw, []
-    t.draw = lambda f, u, where=None: (seen.append((where.clone(), f['defDist'].clone())), old(f, u, where))[1]; when = torch.zeros(n); off = torch.zeros(n)
+    t.draw = lambda f, u, where=None: (seen.append((where.clone(), f['defDist'].clone())), old(f, u, where))[1]; was = H.bothers
+    def spy(c, i, ball, y, start, ring, man, reacted): r = was(c, i, ball, y, start, ring, man, reacted); w = torch.zeros(n, dtype=torch.bool); w[i] = True; x = torch.zeros(n); x[i] = size(r[2][:, 0] - c.p[i, 0]); seen.append((w, x)); return r   # with height it is the hands that are read there
+    H.bothers = spy; when = torch.zeros(n); off = torch.zeros(n)
     for s in range(1, 9):
         run, what, to, pace = still(c); run[:, 5, 0] = 6.9; what[:, 0] = 2 * (s == 1); seen.clear(); c.step(run, what, to, pace); d = size(c.p[:, 5] - c.p[:, 0])          # run is in his own view: he attacks the other ring, so forward is towards the shooter
         for w, x in seen: when = torch.where(w, s * K.DT, when); off = torch.where(w, (x - d).abs(), off)
+    H.bothers = was
     return when.mean().item(), off.max().item()
 
 def away(cls, numbers, n=400):   # the bounce gets away from everybody at once, at a run: how far he still comes in the second after the next, m; and whether he can still pass
@@ -135,14 +152,14 @@ if __name__ == '__main__':
     elif a.m135: fails = m135(a.numbers)
     else:
         def told(name, f, want): ok = all(f[k] <= LIMIT[k] for k in f); print(f'{name:34}', '  '.join(f'{k} {v:.4f}' if isinstance(v, float) else f'{k} {v}' for k, v in f.items()), ' ', 'ok' if ok else 'WRONG', '' if want is None else '(as it should be)' if not ok and f[want] > LIMIT[want] else '(THE CHECK MISSED IT)'); return ok if want is None else (not ok and f[want] > LIMIT[want])
-        print(f'{a.games} games, {a.steps} steps. speed: m/s over the top speed; overlap: m; state: balls in a wrong state or with a wrong owner; points: not matched by a basket; seed: games that differ between two runs')
+        print(f'{a.games} games, {a.steps} steps. speed: m/s over the top speed; jump: m over his own jump; reach: m a ball was taken beyond the hands of him who took it; overlap: m; state: balls in a wrong state or with a wrong owner; points: not matched by a basket; seed: games that differ between two runs')
         for P in (Random, Chase):
             mk = lambda: Court(a.games, seed=11, numbers=a.numbers); f, c, info = rules(mk, P, a.steps); f['seed'] = same(mk, P, a.steps); fails += not told('the court, ' + P.__name__, f, None)
             print('   ', info, {k: int(v) for k, v in c.count.items()})
-        for B, k in ((Fast, 'speed'), (Through, 'overlap'), (Twice, 'state'), (Extra, 'points')): fails += not told('broken on purpose: ' + k, rules(lambda: B(a.games, seed=11, numbers=a.numbers), Random, 300)[0], k)
+        for B, k in ((Fast, 'speed'), (Through, 'overlap'), (Twice, 'state'), (Extra, 'points'), *(((High, 'jump'), (Long, 'reach')) if Court(1, numbers=a.numbers).high else ())): fails += not told('broken on purpose: ' + k, rules(lambda: B(a.games, seed=11, numbers=a.numbers), Random, 300)[0], k)
         fails += not told('broken on purpose: seed', dict(seed=same(lambda: Dice(a.games, seed=11, numbers=a.numbers), Random, 100)), 'seed')
         fails += not told('short games, so that many end', rules(lambda: Court(a.games, seed=12, numbers=a.numbers, game_seconds=15), Random, 500)[0], None)
-        d = seats(); print(f'the same eyes from every seat and either end: largest difference {d:.6f}', 'ok' if d < 1e-3 else 'WRONG'); fails += d >= 1e-3
+        d = seats(a.numbers); print(f'the same eyes from every seat and either end: largest difference {d:.6f}', 'ok' if d < 1e-3 else 'WRONG'); fails += d >= 1e-3
         w, k = pushed(); print(f'a man who stands with {k:.0f} others up against him is moved {w:.4f} m', 'ok' if w < 0.01 else 'WRONG'); fails += w >= 0.01
         fails += m135(a.numbers)
     print('ALL OK' if not fails else f'{fails} WRONG', f'({time.time() - t0:.0f} s)'); sys.exit(1 if fails else 0)

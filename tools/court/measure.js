@@ -10,7 +10,7 @@
 // Writes numbers.json: what is in it stands in its own "about". Prints the judge: tables made from 70% of the games, judged on the other 30% (split by game).
 // --judge exits 1 when a line fails. Same games in, same bytes out (no clock, no Math.random).
 'use strict';
-const fs = require('fs'), path = require('path'), zlib = require('zlib'), WT = require('worker_threads');
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), WT = require('worker_threads'), HIGH = require('./height.js');
 
 // ---- the tables: facts only as axes. edges: k + 1 for k cells, lowest first; a value beyond an end belongs to the end cell. pool: the axes in the order
 // in which a cell with too few cases is joined to a neighbour (first the axis that can be given up first). ----
@@ -232,19 +232,20 @@ function game(trackTxt, logTxt) {
   const HOW = { 'the made basket': 'after a basket', 'out of bounds': 'after out of bounds', 'a defensive rebound': 'a rebound', 'a steal': 'a steal', 'the opening possession': 'the opening' }, how = s => HOW[s] || 'after another whistle';
   for (const p of K.P) { const tm = p.team === 'home' ? 0 : 1; for (let r = row(+p.t0); r < n && K.t[r] <= +p.t1; r++) { if (K.t[r] < +p.t0 || K.phase[r] !== 'live' || K.inb[r] !== '-' || K.has[r] < 0 || side[K.has[r]] !== tm) continue;
       if (K.game[r] > 24) out.starts.push({ team: p.team, has: K.seats[K.has[r]], shot: K.shot[r], ball: [K.b[0][r], K.b[2][r]], men: ['home', 'away'].flatMap(s => [1, 2, 3, 4, 5].map(i => K.M[K.seats.indexOf(s + i)])).map(M => [M.x[r], M.z[r], M.vx[r], M.vz[r]]), how: how(p.start), dribbling: K.bstate[r] === 'dribble', seed: out.seed, t: K.t[r] }); q('possession starts (' + (how(p.start)) + '): time from the end of the last one (s)', K.t[r] - +p.t0); break; } }
-  if (FINE_OF(trackTxt)) fine(trackTxt, logTxt, { add, q, hist, way: (k, a) => ((out.way = out.way || {})[k] = out.way[k] || []).push(a) }); else left('no finer rows: how long a shot takes, braking, a ball on its way to the floor');
+  if (FINE_OF(trackTxt)) fine(trackTxt, logTxt, { add, q, hist, way: (k, a) => ((out.way = out.way || {})[k] = out.way[k] || []).push(a), high: x => { out.high = x; out.kit = JSON.parse(K.G.kits)[0].kit; } }); else left('no finer rows: how long a shot takes, braking, a ball on its way to the floor');
   for (const k of NAMES) out.c[k] = [...tally[k]].sort((a, b) => a[0] - b[0]); return out;
 }
 
 // what only the finer rows show (M135): a shot from its start to the release, what legs can do in a tenth of a second, a ball on its way to the floor
 const FINE_OF = txt => { const i = txt.indexOf('\nG\t'), h = txt.slice(0, i).split('\n').find(l => l.startsWith('H\tG\t')); return h ? +txt.slice(i + 1, txt.indexOf('\n', i + 1)).split('\t')[h.split('\t').indexOf('fine') - 1] || 0 : 0; };
 const SPEEDS = [0, 1, 2, 3, 4, 5, 6, 9], AIR = 0.02, NEAR = 1, G0 = 9.81, BALL_R = 0.12;
-function fine(trackTxt, logTxt, { add, hist, way }) {
+function fine(trackTxt, logTxt, { add, hist, way, high }) {
   const K = full(trackTxt), { R, n } = K, hyp = Math.hypot, gap = (a, b) => hyp(a.x - b.x, a.z - b.z), rimX = i => i < 5 ? RIM : -RIM;
   const row = t => { let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (R[m].t <= t + 1e-6) a = m; else b = m - 1; } return a; };
   const mix = (t, f) => { const i = row(t), j = Math.min(n - 1, i + 1), d = R[j].t - R[i].t, u = d > 0 ? Math.max(0, Math.min(1, (t - R[i].t) / d)) : 0, a = f(R[i]), b = f(R[j]); return a.map((x, k) => x + (b[k] - x) * u); };
   const all = t => SEATS.map((_, i) => { const [x, z, vx, vz, feet] = mix(t, r => r.m[i]); return { x, z, vx, vz, feet }; }), ball = t => { const [x, y, z] = mix(t, r => r.b); return { x, y, z }; };
   const { EV, next, settled } = events(K, logTxt, { q() {}, bad() {}, row, ball, all, gap }), fall = (y, vy) => { const h = Math.max(0, y - BALL_R); return (vy + Math.sqrt(vy * vy + 2 * G0 * h)) / G0; };
+  high(HIGH.collect({ K, EV, next, settled, all, ball, gap, logTxt, RIM }));   // M138
   EV.forEach((e, i) => {
     if (e.k === 'gather' || e.k === 'start') { const f = next(i, x => x.k === 'free' || x.k === 'gather' || x.k === 'start' || x.k === 'dead' || x.k === 'out'); if (e.by < 0 || !f || f.k !== 'free' || f.why !== 'shot') return;
       const rim = { x: rimX(e.by), z: 0 }, a = all(e.t)[e.by], b = all(f.t)[e.by], kind = e.k === 'start' ? 'jump' : e.kind, d = gap(a, rim), T = f.t - e.t; if (a.x * Math.sign(rim.x) > BOARD) return; add(kind + 'Time', [d], outBin(kind + 'Time', T)); if (kind === 'jump') return;
@@ -364,7 +365,7 @@ async function main() {
     form: 'as in tools/court/example.py (M119). p: the odds, flat, the last axis fastest, the outcomes last, adding up to 1 a cell. n: the real cases in that cell alone (dribble, pickup: fifths of a second). pooled: 0, or how many cases its odds really come from, when it had under ' + MIN + ' and was joined to neighbours (or took one in). n 0: never seen, its odds are borrowed. An axis has one edge more than cells; a value beyond an end belongs to the end cell.',
     facts: FACTS, court: 'metres and seconds; 28 x 15, middle at 0,0, x along it; rims at x +12.42 and -12.42; home attacks +x', 'left out': 'shots from behind the board (beyond x 12.80): M111. Not looked at: tiredness, and how long a man has held the ball.', 'left out, cases': tot('left') };
   const INTO = arg('--into', null);
-  if (INTO) { const only = arg('--only', NAMES.join(',') + ',body').split(','), old = JSON.parse(fs.readFileSync(INTO, 'utf8')), src = fs.readFileSync(INTO, 'utf8'), by = `${G.length} games, seeds ${G[0].seed} to ${G[G.length - 1].seed}, ${G[0].commit}`; for (const k of only) if (k !== 'body' && !DEF[k]) { console.error('no table ' + k); process.exit(2); }
+  if (INTO) { const only = arg('--only', NAMES.join(',') + ',body,high').split(','), old = JSON.parse(fs.readFileSync(INTO, 'utf8')), src = fs.readFileSync(INTO, 'utf8'), by = `${G.length} games, seeds ${G[0].seed} to ${G[G.length - 1].seed}, ${G[0].commit}`; for (const k of only) if (k !== 'body' && k !== 'high' && !DEF[k]) { console.error('no table ' + k); process.exit(2); }
     const L = old.tables.slice();
     for (const k of arg('--level', '').split(',').filter(Boolean)) { const i = L.findIndex(x => x.name === k), x = L[i], D = DEF[k], K = D.k, N = sumC(G, k); if (!x || D.hz || x.p.length !== N.length) { console.error('cannot level ' + k + ': not in the file in this form'); process.exit(2); }
       const m = new Float64Array(K).fill(1), seen = new Float64Array(K), q = c => { const v = []; let s = 0; for (let o = 0; o < K; o++) s += v[o] = x.p[c * K + o] * m[o]; return v.map(y => y / (s || 1)); }; for (let c = 0; c < D.cells; c++) for (let o = 0; o < K; o++) seen[o] += N[c * K + o];
@@ -375,6 +376,7 @@ async function main() {
     const a = src.indexOf('"tables": ['), z = src.indexOf('\n],', a), b0 = src.indexOf('\n"body": ') + 1, b1 = src.indexOf('\n"ball": {', b0) + 1; let s = src.slice(0, a) + '"tables": [\n' + L.map(t => JSON.stringify(t)).join(',\n') + src.slice(z);
     if (only.includes('body')) s = s.slice(0, b0) + '"body": ' + JSON.stringify({ ...body(G, bodies(G)), read: by }, null, 1) + ',\n' + s.slice(b1);
     const w = JSON.stringify({ ...way(G), read: by }); s = /\n"way": .*\n/.test(s) ? s.replace(/\n"way": .*\n/, () => '\n"way": ' + w + ',\n') : s.replace('\n"tables": [', () => '\n"way": ' + w + ',\n"tables": [');
+    if (only.includes('high')) { const h = JSON.stringify({ read: by, ...HIGH.sum(G.map(g => g.high), G[0].kit) }); s = /\n"high": .*\n/.test(s) ? s.replace(/\n"high": .*\n/, () => '\n"high": ' + h + ',\n') : s.replace('\n"tables": [', () => '\n"high": ' + h + ',\n"tables": ['); }   // M138: height
     JSON.parse(s); const O = arg('--out', INTO); fs.writeFileSync(O, s); console.log(`\n${O}: ${only.join(', ')} and way from ${by}; the rest as it was`); for (const t of tables) if (only.includes(t.name)) console.log(`  ${t.name}: ${t.n.length} cells, ${t.pooled.filter(x => x).length} pooled (${t.n.filter(x => !x).length} never seen), ${t.n.reduce((a, b) => a + b, 0)} cases`); return; }
   const J = JSON.stringify, B = bodies(G), lines = o => '{\n' + Object.entries(o).map(([k, v]) => J(k) + ': ' + (Array.isArray(v) && typeof v[0] === 'object' ? '[\n  ' + v.map(x => J(x)).join(',\n  ') + ']' : J(v))).join(',\n') + '\n}';
   const txt = '{\n"madeUp": false,\n"games": ' + G.length + ',\n"about": ' + J(about, null, 1) + ',\n"body": ' + J(body(G, B), null, 1) + ',\n"ball": ' + J(ballNums(G), null, 1) + ',\n"way": ' + J(way(G)) + ',\n"tables": [\n' + tables.map(t => J(t)).join(',\n') + '\n],\n"spreads": ' + lines(Object.fromEntries(qs.map(k => [k, spread(G, k)]))) + ',\n"bodies": {"free": ' + lines(B.free) + ',\n"ball": ' + lines(B.ball) + '},\n"startsOf": ' + all.length + ',\n"starts": [\n' + pick.map(i => J(all[i])).join(',\n') + '\n]\n}\n';

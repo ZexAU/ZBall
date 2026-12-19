@@ -12,12 +12,14 @@
 //   pass, throwin   from the moment it leaves his hands. o caught, stolen, loose, out; to (where he aimed it), pace; dist, mid (the nearest opponent in its way), rec (the nearest opponent to the receiver)
 //   shot            from the moment he begins it (the jump shot's start, the gather of a layup or dunk). o in, blocked, missed, none (it never left his hands); kind, dist, def (nearest opponent), front;
 //                   of a miss: land (m from the ring where it is down to a raised hand), ang, fall (s from the ring until then), peak (m, how high it went after the ring), rel (s until it left his hand)
+//                   land1, fall1 (M138): the same had nobody caught it higher up: a court whose hands can do that too is held against these
 //   rebound         from a miss's first touch of ring or board. o own, other, out; who; to (where it is down to a raised hand, or is caught above that), fall
-//   loose           from the moment it comes loose: how poked, floored (a pass that touched the floor), blocked. o own, other, out; who
+//                   off: the ball as it leaves the iron for the last time (M138): s after the first touch, x, y, z, vx, vy, vz; not there when somebody had it as it left
+//   loose           (b: also its height and its speed up) from the moment it comes loose: how poked, floored (a pass that touched the floor), blocked. o own, other, out; who
 //   dribble         a stretch of one second (or until he ended it himself: long) with the ball bouncing. o kept, lost (poked away), picked (the bounce got away: both hands), out
 'use strict';
 const fs = require('fs'), path = require('path'), WT = require('worker_threads');
-const M = require('./measure.js'), hyp = Math.hypot, STEPS = 35, r2 = x => Math.round(x * 100) / 100;
+const M = require('./measure.js'), HIGH = require('./height.js'), hyp = Math.hypot, STEPS = 35, r2 = x => Math.round(x * 100) / 100;
 const { SEATS, full } = M;
 
 function moments(trackTxt, logTxt) {
@@ -30,11 +32,12 @@ function moments(trackTxt, logTxt) {
   const put = (k, t, by, o, ot, b, more) => { if (t + 0.5 > end) return no(k + ': the game ended'); const A = all(t), a = new Int16Array(10 * (STEPS + 1) * 3);
     for (let s = 0; s <= STEPS; s++) { const B = all(Math.min(end, t + s / 10)); B.forEach((m, i) => { const q = (i * (STEPS + 1) + s) * 3; a[q] = Math.round(m.x * 100); a[q + 1] = Math.round(m.z * 100); a[q + 2] = Math.round(m.feet * 100); }); }
     tr.push(a); out.push({ k, seed: +K.G.seed, t: r2(t), by, side: side(by), o, ot: ot === null ? null : r2(ot), b: b.map(r2), v: A.map(m => [r2(m.vx), r2(m.vz)]), ...more }); };
-  const flying = t => { const dt = 0.1, a = ball(t + 0.034), b = ball(t + 0.034 + dt); return [a.x, a.z, (b.x - a.x) / dt, (b.z - a.z) / dt]; };   // the ball just after it left, and its speed
+  const flying = (t, end) => { const a = ball(t + 0.034), room = end - t - 0.034, d = Math.min(room, a.y < 0.6 ? 0.034 : 0.067), v = HIGH.speedAt(ball, t + 0.034, d); return d < 0.02 ? null : [a.x, a.z, v[0], v[2], a.y, v[1]]; };   // the ball just after it left, and its speed; null: had at once
   const who = s => s.k === 'held' ? s.who : -1, sideOf = (s, by) => s.k !== 'held' ? 'out' : side(s.who) === side(by) ? 'own' : 'other';
   const guard = (A, i) => { let d = 1e9, w = -1; A.forEach((a, j) => { if (side(j) !== side(i) && gap(a, A[i]) < d) { d = gap(a, A[i]); w = j; } }); const rx = rimX(i) - A[i].x, rz = -A[i].z, ox = A[w].x - A[i].x, oz = A[w].z - A[i].z; return { def: r2(d), front: (rx * ox + rz * oz) / Math.max(1e-6, hyp(rx, rz) * hyp(ox, oz)) >= 0.5 ? 1 : 0 }; };
-  const looseAt = (how, i, t, by) => { const s = settled(i); if (!s || s.k === 'free') return no('loose: nobody had it before the next thing'); if (s.t <= t) return no('loose: had at once'); const b = flying(t); put('loose', t, by, sideOf(s, by), s.t - t, b, { how, who: who(s), speed: r2(hyp(b[2], b[3])) }); };
+  const looseAt = (how, i, t, by) => { const s = settled(i); if (!s || s.k === 'free') return no('loose: nobody had it before the next thing'); if (s.t <= t) return no('loose: had at once'); const b = flying(t, s.t); if (!b) return no('loose: had at once'); put('loose', t, by, sideOf(s, by), s.t - t, b, { how, who: who(s), speed: r2(hyp(b[2], b[3])) }); };
 
+  const touch = EV.filter(e => e.k === 'touch').map(e => e.t);
   EV.forEach((e, i) => {
     if (e.k === 'free' && /pass$/.test(e.why)) {   // as measure.js reads a pass
       if (e.by < 0 || !e.aim || e.aim.to < 0) return no('pass: no receiver named'); const to0 = SEATS.indexOf(K.seats[e.aim.to]), A = all(e.t), from = A[e.by], Q = A[to0], v = hyp(Q.vx, Q.vz), mv = e.meet ? e.meet.move : 0, to = { x: Q.x + (v > 0.1 ? Q.vx / v * mv : 0), z: Q.z + (v > 0.1 ? Q.vz / v * mv : 0) }, d = gap(from, to) || 1e-6, s = settled(i);
@@ -54,9 +57,9 @@ function moments(trackTxt, logTxt) {
       if (o === 'missed' && s && s.k !== 'free') {   // as measure.js reads a miss: t0 off the ring (an airball: past it), t1 down to a raised hand
         let t0 = tr0 !== null && tr0 <= s.t ? tr0 : null; if (t0 === null) { t0 = f.t; for (let t = f.t; t < s.t; t += 0.05) if (gap(ball(t), rim) < 0.6) { t0 = t; break; } }
         let t1 = s.t, peak = 0; for (let t = Math.max(t0, f.t + 0.1); t < s.t; t += 0.0334) { const y = ball(t).y; peak = Math.max(peak, y); if (y < M.HAND && ball(t + 0.05).y <= y) { t1 = t; break; } }
-        const b = ball(t1), w = gap(b, rim); let a = Math.abs(Math.atan2(b.z, b.x - rim.x) - Math.atan2(p.z, p.x - rim.x)) * 180 / Math.PI; if (a > 180) a = 360 - a; Object.assign(more, { land: r2(w), ang: Math.round(a), fall: r2(t1 - t0), peak: r2(Math.max(peak, ball(t0).y)) }); reb = { t0, t1, b, s }; }
+        const b = ball(t1), w = gap(b, rim); let a = Math.abs(Math.atan2(b.z, b.x - rim.x) - Math.atan2(p.z, p.x - rim.x)) * 180 / Math.PI; if (a > 180) a = 360 - a; Object.assign(more, { land: r2(w), ang: Math.round(a), fall: r2(t1 - t0), peak: r2(Math.max(peak, ball(t0).y)) }); const I = HIGH.leaves(touch, f.t, s.t, ball, gap, rim); if (I) { const c = HIGH.down(I.q.y, I.v[1]); Object.assign(more, { land1: r2(hyp(I.q.x + I.v[0] * c - rim.x, I.q.z + I.v[2] * c)), fall1: r2(I.t1 - I.t0 + c), peak: r2(Math.max(more.peak, I.q.y + Math.max(0, I.v[1]) ** 2 / 19.62)) }); } reb = { t0, t1, b, s }; }
       put('shot', e.t, e.by, o, (tr0 === null || r.r === 1 ? r.t : tr0) - e.t, [A[e.by].x, A[e.by].z, 0, 0], more);
-      if (reb && reb.s.t > reb.t0) put('rebound', reb.t0, e.by, sideOf(reb.s, e.by), reb.s.t - reb.t0, [rim.x, 0, 0, 0], { who: who(reb.s), to: [r2(reb.b.x), r2(reb.b.z)], fall: r2(reb.t1 - reb.t0), dist: r2(gap(p, rim)) });
+      if (reb && reb.s.t > reb.t0) { const I = HIGH.leaves(touch, f.t, reb.s.t, ball, gap, rim); put('rebound', reb.t0, e.by, sideOf(reb.s, e.by), reb.s.t - reb.t0, [rim.x, 0, 0, 0], { who: who(reb.s), to: [r2(reb.b.x), r2(reb.b.z)], fall: r2(reb.t1 - reb.t0), dist: r2(gap(p, rim)), ...(I ? { off: [I.t1 - reb.t0, I.q.x, I.q.y, I.q.z, ...I.v].map(x => Math.round(x * 1000) / 1000) } : {}) }); }
       if (r.r === 1) looseAt('blocked', fi, f.t + 0.2, e.by); }
   });
   // the dribble: stretches of a second, or until he ended it himself (a pass, a shot, both hands on it because he wanted to)
