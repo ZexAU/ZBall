@@ -128,7 +128,7 @@ function netMateStep(dt, hasBall) {
 }
 // host: has the guest pressed this button since we last looked? (counters, so a press is never lost or doubled)
 function netEdge(k, g = net.guests[0]) { const r = g && g.remote; if (!r || !(r[k] > (g.seen[k] || 0))) return false; g.seen[k] = r[k]; return true; }
-// HOST, once a frame: the pad that drives the player body. Yours, unless the friend is on it; then yours drives the
+// HOST, before each step: the pad that drives the player body. Yours, unless the friend is on it; then yours drives the
 // teammate (netMateStep) and theirs, turned into a stick for this camera, drives the player.
 function netPad(pad) {
   if (net.role !== 'off') pad = netLocalPad(pad);
@@ -144,6 +144,7 @@ function netRemotePad(p) {
   const g = p ? netG(p) : net.guests[0];
   const r = netRemote(g) || { x: 0, z: 0, m: 0 }, st = botStick(r.x || 0, r.z || 0, Math.min(1, r.m || 0));
   const out = { x: st.x, y: st.y, sprint: !!r.sprint, protect: !!r.protect, rs: r.rs || { x: 0, y: 0, m: 0 } };
+  if (P.inputPerStep > 0 && g) out.rs = stickTake(g.stick = g.stick || {}, out.rs);   // M124: a tilt that came and went between two steps counts (src/input.js)
   for (const k of NET_EDGES) out[k] = netEdge(k, g);
   out.reset = false;   // only the host resets the ball
   out.noRecall = true; // and only the host recalls it (double Square in applyControl, src/control.js): an admin tool
@@ -364,7 +365,7 @@ function netOnData(d, g) {
   if (net.role === 'host') {
     if (d.k === 'hello' && !net.guests.length && net.local) { const lg = netAddGuest(); lg.link = net.local; netConnected(lg); return; }
     if (!g) return;
-    if (d.k === 'in') { g.remote = d; g.remoteAt = performance.now(); }
+    if (d.k === 'in') { g.remote = d; g.remoteAt = performance.now(); stickKeep(g.stick = g.stick || {}, d.rs); }
     else if (d.k === 'hello') { g.name = String(d.name || '').slice(0, 16); lobbyGuestHello(g); }
     else if (d.k === 'take') lobbyTake(g, d.pid);
   } else if (net.role === 'guest' && d.k === 'lobby') { net.me = d.me || ''; lobbyOnState(d.L); }

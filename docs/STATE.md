@@ -8,6 +8,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 ## Now (19 Dec 2026, 02:16, Agent main chat, after M115)
 
 **Waiting on:** the Mediator, to review **M66** (and M107, M109 if not yet done: `mediator/TASKS.md` has each task's status). The third chat has stopped after M66, as CJ asked; M105 is next for it, after that review. The other chats' lines below are as they wrote them at 01:20.
+- **M124** (`inputPerStep`, on) waits for review: in a game you play everybody's controls are read before each physics step, so it is the same game at any screen speed. Bots alone at 360 pictures a second: passes to nobody 58 of 120 before, 0 of 142 now, every position equal to the headless game. Trust: exact and seeded, with a made-up clock; not played on a real fast screen.
 - **M118** (tools only) waits for review: `tools/court/measure.js` reads the real game's odds (passes, shots, dribble, loose balls) off recorded games into `tools/court/numbers.json`, for the fast court (M119). Made from 1,600 of the night's games. Trust: on games held back, every group within 3 points; not yet judged on seeds 1601 and up, the Mediator's.
 - **To delete (for the Mediator), from M118:** `stall-runs/to delete/court-numbers-1600.json` on CJ's PC, 0.8 MB: a spare copy of `tools/court/numbers.json`, the same file byte for byte (sha256 97d99811161a40c8). Nothing reads it. Moved there from `stall-runs/_pack/` on 19 Dec.
 - **M119** (tools only) waits for review: `tools/court/court.py`, ten discs and a ball, thousands of games at once, on M118's real odds; `check.py`, `bench.py`, `view.html`. Waiting on CJ's double-click of `tools/court-setup.cmd`, then `court-bench.cmd`, for the speed on his card. Trust: checked on a processor only; never run on a graphics card or on Windows.
@@ -50,6 +51,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `animGait` (Animation > Gait) | classic, planted | planted (M57) | default (T30); classic is the old gait |
 | `gatherSteps` (Animation > Gather takes two steps) | 0, 1 | 1 (M68) | testing (M68); planted gait, drawing only; 0 = the running stride runs on through a layup's or dunk's gather |
 | `swingClear` (Animation > Swinging foot clears the floor) | 0, 1 | 1 (M109) | testing (M109); planted gait, drawing only; 0 = a swinging foot hangs from the hips as they are and drags when they are low |
+| `inputPerStep` (World > Same game on every screen) | 0, 1 | 1 (M124) | testing (M124); games you play, the one behind the menu and the online host; 0 = everybody is asked once a drawn picture, and a fast screen loses presses and bots' passes |
 | `moveModel` (Movement) | arcade, real | real | default (T36); Arcade is the old movement |
 | `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | testing (M3); at 1 the ceilings are exactly the old ones |
 | `botDunkAsk` (Bot IQ > Bots dunk only when they can) | 0, 1 | 0 | testing (M7); 0 is the old dunk choice |

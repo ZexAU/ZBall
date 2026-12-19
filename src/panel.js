@@ -23,6 +23,7 @@ const add = (f, key, min, max, step, name, tip, fn) => {
 const fW = gui.addFolder('World');
 add(fW, 'gravity', 0, 30, 0.01, 'Gravity', 'Metres per second squared. Earth is 9.81.', apply.gravity);
 fW.add(P, 'hz', [60, 120, 240]).name('Physics rate (Hz)').onChange(apply.hz).onFinishChange(v => { log('TUNE', 'Physics rate: ' + v); save(); }).domElement.title = 'Fixed physics steps per second. Higher is more precise.';
+add(fW, 'inputPerStep', 0, 1, 1, 'Same game on every screen (0/1)', 'M124. On: your pad, the online friend and the bots are read before each physics step, whatever your screen draws. Off: once a drawn picture, and a fast screen loses presses and bots\' passes.');
 add(fW, 'timeScale', 0.05, 1, 0.01, 'Time scale', 'Slow motion for inspecting bounces and spin.');
 const fB = gui.addFolder('Ball');
 add(fB, 'ballRadius', 0.06, 0.4, 0.005, 'Radius (m)', 'Real size 7 ball is about 0.12 m.', apply.ball);

@@ -5,7 +5,7 @@
 //   TICKS    one row per physics step: the clocks, the ball (position, velocity, spin, who has it, its state), the score,
 //            and for each of the four players their place, velocity, facing, role, controller, state, pivot foot,
 //            whether they are on the ground, and the input driving them (stick, buttons, right stick).
-//   FRAMES   one record per frame of what a replay has to be given: the pad as the game read it, each online
+//   FRAMES   one record per input read (before each physics step, M124; per drawn frame with inputPerStep 0) of what a replay has to be given: the pad as the game read it, each online
 //            friend's pad, the draws of Math.random the game made, the steps that frame took.
 //   EVENTS   catch, dribble start/end, pick-up, pass, shot (with its release numbers), block, steal, foul, violation,
 //            rebound, possession, button presses, your marks, and every session log line worth reading.
@@ -114,7 +114,7 @@ function bugFingerprint() {
 }
 function bugSame(a, b) { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
 
-/* ---------------- once per frame, first thing in controlFrame (src/players.js) ---------------- */
+/* ---------------- once per input, first thing in controlFrame (src/players.js) ---------------- */
 function bugInput(pad, now) {
   if (bug.mode !== 'rec') return;
   const c0 = performance.now(), t = bugNow();
@@ -141,7 +141,11 @@ function bugRemote(p, pad) { if (bug.fr) bug.fr.rem[p.id] = bugPack(pad); return
 // right after the last physics step of the frame (src/loop.js)
 function bugStepsEnd() { bug.rec = false; }
 // how far between the last two steps the frame was drawn, and the time the poses moved on (the feet columns need them to replay)
-function bugRenderArgs(a, ad) { if (bug.mode === 'rec' && bug.fr) { bug.fr.al = a; bug.fr.ad = ad; } }
+// M124: a record is one input, read before a step, so a picture with no step has no record of its own: it is kept as one more drawing (dr: a, ad, a, ad, ...) of the last one
+function bugRenderArgs(a, ad) {
+  const f = bug.fr; if (bug.mode !== 'rec' || !f) return;
+  if (f.al === undefined) { f.al = a; f.ad = ad; } else if (ad > 0 || a !== f.al) (f.dr = f.dr || []).push(a, ad);
+}
 
 /* ---------------- checkpoints ---------------- */
 function bugCheckpoint(why) {
@@ -364,13 +368,13 @@ function bugData() {
       note: 'ticks.cols[name] is one column, one value per physics step from tick0. Numbers are whole multiples of the step in columns[].step, each stored as the difference from the one before (null = not known, and it does not move the chain); a step of "w" is an index into words and is not differenced. Decode with bugDecode (src/bugsummary.js) or tools/buglog.js.',
       columns: BUG_DEF.map(c => ({ name: c[0], unit: c[1], step: c[2] })),
       ids: BUG_IDS, buttons: BUG_BTN,
-      frame: { fields: ['i', 'tick', 'n', 'now', 't', 'pad', 'rem', 'rnd', 'cam'], pad: BUG_PAD_KEYS, note: 'i frame number, tick the first physics step of the frame, n steps it took, now the clock the game saw (ms), t the session log clock (s), pad the local pad as the game read it (fields in pad[]), rem each online friend\'s pad by player id, rnd the Math.random draws made from the pad read to the last step, cam the camera yaw the stick was read against (rad; the stick is camera relative)' },
+      frame: { fields: ['i', 'tick', 'n', 'now', 't', 'pad', 'rem', 'rnd', 'cam', 'ng', 'al', 'ad', 'dr'], pad: BUG_PAD_KEYS, note: 'one record per input read: with inputPerStep 1 (M124) one before each physics step, n 1, with 0 one a drawn picture. i record number, tick its first physics step, n steps it took, now the clock the game saw (ms), t the session log clock (s), pad the local pad as the game read it (fields in pad[]), rem each online friend\'s pad by player id, rnd the Math.random draws made from the pad read to the last step, cam the camera yaw the stick was read against (rad; the stick is camera relative), ng what an online friend\'s connection said, al and ad how the picture after it was drawn (blend, pose time; null: none was), dr the further pictures drawn before the next step (al, ad, al, ad, ...). Pictures drawn = records with al, plus half the length of every dr' },
       event: { fields: ['tick', 't', 'type', 'who', 'data'], types: ['catch', 'pickup', 'release', 'dribble_start', 'dribble_end', 'hold', 'pass', 'shot', 'shot_result', 'block', 'steal', 'rebound', 'turnover', 'foul', 'violation', 'possession', 'points', 'press', 'mark', 'hitch', 'net', 'log'] },
     },
     words: null,
     marks: bug.marks.slice(), hostRole: guest ? 'guest' : net.role === 'host' ? 'host' : 'solo',
     ticks: guest ? bugGuestTable() : bugTable(),
-    frames: bug.frames.map(f => [f.i, f.tick, f.n, f.now, f.t, f.pad, f.rem, f.rnd, f.cam, f.ng, f.al, f.ad]),
+    frames: bug.frames.map(f => [f.i, f.tick, f.n, f.now, f.t, f.pad, f.rem, f.rnd, f.cam, f.ng, f.al, f.ad, f.dr || 0]),
     events: (guest ? bug.hostEvents.concat(bug.events).sort((a, b) => a[1] - b[1]) : bug.events).map(e => e.slice()),
     checkpoints: guest ? [] : bug.cks.map((c, k) => ({ tick: c.tick, frame: c.frame, t: c.t, why: k === 0 ? 'start' : c.why, snap: c.snap })),
     log: window.__log.lines ? window.__log.lines().filter(l => { const tt = parseFloat(l); return tt >= t1 - BUG.secs - BUG.ckEvery - 1; }) : [],

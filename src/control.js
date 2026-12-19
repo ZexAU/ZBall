@@ -1,13 +1,12 @@
 // control.js: one controller input applied to the game. A controller reports the same shape the pad does (input.js):
 // { x, y, sprint, protect, jump, shoot, pass, lob, bounce, reset, rs: { x, y, m } }, with x and y the left stick
-// relative to the camera. The browser fills it from the pad or keyboard once a frame; the headless sim (sim/) fills it
-// from a scripted or bot controller once a step. Both go through applyControl, so a bot presses the same buttons a
+// relative to the camera. The browser fills it from the pad or keyboard before each physics step (M124, playSteps in src/loop.js); the
+// headless sim (sim/) fills it from a scripted or bot controller, once a step too. Both go through applyControl, so a bot presses the same buttons a
 // person does (docs/ai-architecture.md, section 2).
 'use strict';
 
 let lastPassTap = -1e9;
-// inp: the controller's input this frame. now: a clock in ms for the double-tap (the browser's frame clock, the sim
-// clock headless).
+// inp: the controller's input for this step. now: a clock in ms for the double-tap (the game's own time; the wall clock with inputPerStep 0).
 function applyControl(inp, now) {
   frameInput = inp;
   if (inp.jump) pl.jumpBuf = 0.12;
@@ -38,6 +37,7 @@ function applyControl(inp, now) {
   else if (stickShot.held && rs.m > P.shotStick) { stickShot.x = rs.x; stickShot.y = rs.y; }
   else if (stickShot.held && rs.m < 0.25) { stickShot.held = false; }
   if (inp.pass) {
+    if (P.inputPerStep > 0 && lastPassTap > now) lastPassTap = -1e9;   // M124: a tap made on another clock (watching bots runs its own, src/dircam.js) is no first tap
     // double-tap Square (G): recall the ball to your feet, like right-clicking yourself. The first tap still passes/calls.
     if (now - lastPassTap < 320 && !inp.noRecall) { lastPassTap = -1e9; recallBall(); }
     else { lastPassTap = inp.noRecall ? -1e9 : now; handleInput.pass = true; }

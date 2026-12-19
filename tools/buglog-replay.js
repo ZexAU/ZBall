@@ -51,7 +51,7 @@ async function replay(d, opts = {}) {
   const frames = d.frames.filter(f => f[0] >= ck0.frame);
   const colOf = {}; for (const c of watch.concat(FOOT)) colOf[c] = colIx.indexOf(c);
   for (const f of frames) {
-    const [i, tick, n, now, t, pad, rem, rnd, cam, ng, al, ad] = f;
+    const [i, tick, n, now, t, pad, rem, rnd, cam, ng, al, ad, dr] = f;
     if (byFrame.has(i) && byFrame.get(i) !== ck0 && (byFrame.get(i).why === 'external' || opts.restoreAll || (opts.restoreEvery && i % opts.restoreEvery === 0))) await restore(byFrame.get(i));   // something outside the frames changed the game here: start again from its checkpoint
     // one call a frame: the inputs, controlFrame, the recorded number of steps, then this frame's rows
     const out = await run(`(() => {
@@ -63,7 +63,7 @@ async function replay(d, opts = {}) {
       bugStepsEnd(); watchFrame(__fnow);
       const rows = []; for (let k = ${tick}; k < ${tick + n}; k++) rows.push(Array.from(bug.T.subarray((k % BUG_CAP) * BUG_NC, (k % BUG_CAP) * BUG_NC + BUG_NC)));
       const bad = __bad; __bad = 0;
-      ${eng.poses && al !== undefined && al !== null ? `renderState(${al}, ${ad});` : ''}   // the poses the renderer drew from this frame: the feet columns of the next rows
+      ${eng.poses && al !== undefined && al !== null ? `renderState(${al}, ${ad});` + (dr ? `{ const D = ${JSON.stringify(dr)}; for (let k = 0; k < D.length; k += 2) renderState(D[k], D[k + 1]); }` : '') : ''}   // the poses the renderer drew from this frame: the feet columns of the next rows
       __bad = 0;   // the drawing may use Math.random: not part of the game
       return { bad, tickN: bug.tickN, rk: __rk, rows, probes${opts.probe ? ', probe: ' + opts.probe : ''} };
     })()`);

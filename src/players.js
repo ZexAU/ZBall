@@ -330,15 +330,15 @@ function ctxMenu(open) {
 }
 
 /* ============================================================
-   CONTROL: each frame (the browser), who drives what
+   CONTROL: before each physics step (src/loop.js playSteps), who drives what
    ============================================================ */
 // The pad is the person at this screen. While their team has the ball it drives them; while the other team has it, it
 // drives them on defence (def.input), and the opponent's bot attacks. A bot defends through the built-in guarding.
-// 'remote' is the online friend (src/net.js netRemotePad): their pad, read once a frame.
+// 'remote' is the online friend (src/net.js netRemotePad): their pad, read once a call.
 function controlFrame(pad, now) {
-  bugInput(pad, now);   // the bug log keeps this frame's input for a replay (src/buglog.js)
+  bugInput(pad, now);   // the bug log keeps this input for a replay (src/buglog.js)
   const att = CTX.att, dfn = CTX.dfn, off = CTX.off, help = CTX.help;
-  const rem = new Map();   // each online player's pad, read once a frame (a press is used once)
+  const rem = new Map();   // each online player's pad, read once a call (a press is used once)
   const remoteOf = p => { if (!p || p.ctrl !== 'remote') return null; if (!rem.has(p)) rem.set(p, bugRemote(p, netRemotePad(p))); return rem.get(p); };
   // 2v2: a person off the ball (teammate.js offPadStep) or helping (src/help.js); a copy, so a press is used once
   CTX.offIn = off && (off.ctrl === 'pad' ? { ...pad } : off.ctrl === 'remote' ? { ...remoteOf(off) } : null);

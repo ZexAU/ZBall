@@ -100,6 +100,19 @@ function renderState(a, animDt) {
   return { bp, pp };
 }
 
+// THE GAME'S STEPS in a game you play and the one behind the main menu (M124, P.inputPerStep): everybody is asked for their input before each step, as dirSteps does while
+// you watch bots (src/dircam.js) and the headless sim always has, so a screen's speed decides nothing. A picture with no step asks nobody; what you pressed waits (padTake).
+// The clock is the game's own, in whole ms. Returns how many steps ran.
+function playSteps(h, most) {
+  let n = 0;
+  while (acc >= h && n < most) {
+    if (n) bug.fp = null;                                        // the state moved since the last input by this picture's own step, not from outside (src/buglog.js)
+    controlFrame(netPad(padTake()), Math.round(dirClock())); stepOnce(h); bugStepsEnd(); watchFrame(Math.round(dirClock()));
+    acc -= h; n++;
+  }
+  return n;
+}
+
 function frame(now) {
   const rawDt = (now - last) / 1000;
   if (rawDt > 0.25 && !document.hidden) log('PERF', 'Frame hitch: ' + Math.round(rawDt * 1000) + ' ms between frames (physics time capped)');
@@ -115,10 +128,13 @@ function frame(now) {
     gameMenu.tick();   // the main menu's background bot game starts and stops here (src/menu.js)
     const pad = gameMenu.filter(input.sample());
     dirFrame(dt);   // M110: watching bots, the pad, the mouse and the keys have the camera and the clock (src/dircam.js)
-    if (!dirOn()) controlFrame(netPad(bugPad(pad)), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
+    const perStep = P.inputPerStep > 0 && !animView.open;   // the animation viewer's scenes are scripts of one input a picture: as ever
+    bugPad(pad); if (perStep && !dirOn()) padKeep(pad); else padWait.pad = null;   // the director's pad flies his camera: nothing of it waits for the game
+    if (!dirOn() && !perStep) controlFrame(netPad(pad), performance.now());   // who drives which player (src/players.js). While the game menu is open: neutral input, and the game is paused
     acc += gameMenu.paused || statsView.open || lobbyPaused() || netCounting() ? 0 : dt * P.timeScale * avs * (dirOn() ? dirTime() : watch.on ? watch.speed : 1);   // Watch bots can run the game faster (src/players.js)
     const nMax = 10 * (watch.on ? watch.speed : 1);
     if (dirOn()) n = dirSteps(h);
+    else if (perStep) n = playSteps(h, nMax);
     else while (acc >= h && n < nMax) {
       stepOnce(h);
       acc -= h; n++;
@@ -127,7 +143,7 @@ function frame(now) {
     if (n === nMax && !dirOn()) { acc = 0; const tN = performance.now(); if (!frame.cap || tN - frame.cap > 2000) log('PERF', 'Physics fell behind, dropped time (slow frame or device)'); frame.cap = tN; }
     a = acc / h;
     netHostTick(dt);
-    if (!dirOn()) watchFrame(now);
+    if (!dirOn() && !perStep) watchFrame(now);
   }
   steps += n;
   netPauseUi();

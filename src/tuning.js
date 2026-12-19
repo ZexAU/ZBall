@@ -8,6 +8,7 @@
 const DEFAULTS = {
   gravity: 9.81,        // m/s²
   hz: 120,              // physics steps per second (fixed, independent of frame rate)
+  inputPerStep: 1,      // M124: 1 = everybody (pad, keys, online friend, bots) is asked before each physics step, so the game plays the same on every screen; 0 = once a drawn picture
   timeScale: 1,         // slow motion
   ballRadius: 0.12,
   ballMass: 0.62,

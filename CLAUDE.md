@@ -37,6 +37,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 
 ## Key systems (one line each, with where)
 
+- **The loop and input** (`loop.js`, `control.js`, `input.js`): physics runs 120 steps a second whatever the screen draws; everybody's controls (pad, keys, online friend, bots) are read before each step (`playSteps`, M124, `inputPerStep`; `dirSteps` while watching bots), a press waits until a step has read it (`padKeep`, `padTake`). Nothing that decides play may run once a drawn picture or on the wall clock; `node tools/frame-rate.js` counts it at six screen speeds.
 - **Physics and ball** (`src/physics.js`, `ball.js`, `hoop.js`, `tuning.js`): Rapier, real FIBA numbers (`docs/ball-physics.md`);
   every value is a slider in `tuning.js`. The hoop's base stands behind the wall, with only an arm over the floor (M115, `hoopBack`, `hoopSupport` in `hoop.js`; `node tools/hoop-touch.js` counts what touches it).
 - **Players and builds** (`src/players.js`, `player.js`, `ratings.js`): each player keeps their own body and colour all game. A change of role (who is on the ball, guards it, helps) changes nothing about how he moves (M107, `roleSpeedKeep`, `roleEnter`; `node tools/role-speed.js` counts it).

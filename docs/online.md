@@ -56,7 +56,7 @@ It loads three.js, Rapier, lil-gui and PeerJS from the CDN, so it needs the inte
 ## How it works
 
 - **Versus** (`net.mode`). Every player has their own body and controller (`src/players.js`). The red player's
-  controller is `'remote'`: each frame the host reads the friend's pad (`netRemotePad`) for red, attacking or
+  controller is `'remote'`: before each physics step (M124) the host reads the friend's pad (`netRemotePad`) for red, attacking or
   defending. Nothing swaps. Each snapshot carries who has the ball (`roles.pl`), and the friend's copy binds the
   same matchup, so both screens draw red on red's own body. Shot timing works as it does for a teammate (the
   friend's own hold time).

@@ -41,7 +41,7 @@ one are the ones to look at.
   held, flight, loose); owner, hold, pivot foot and its position; sim time, shot clock, game clock, score, possession, phase.
 - `events`: `[tick, t, type, who, data]` for catch, dribble start/end, pass, release and shot (release parameters),
   shot_result, block, steal, foul, violation, turnover, possession, rebound counts, button presses, marks, session log lines.
-- `frames`: one per rendered frame: the pad as the game read it, the friend's pad, the random draws, the clock and the
+- `frames`: one per input read, which is one per physics step since M124 (`inputPerStep` 0, and older files: one per rendered frame; `al` and `dr` say which pictures were drawn, so pictures = records with `al` plus half of every `dr`): the pad as the game read it, the friend's pad, the random draws, the clock and the
   camera. `checkpoints`: a full copy of the game state every 10 s and after anything outside the frames changed it
   (a menu or tuning change, a mouse drag, a script). `summary`: the readable report. `cost`: what recording cost.
 - A **guest's** file has no simulation: its rows are the host's rows as they arrived, its frames are the guest's own pad.

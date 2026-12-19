@@ -154,6 +154,24 @@ const input = {
   }
 };
 
+// WHAT A PHYSICS STEP READS (M124, P.inputPerStep). The pad and the keys are looked at once a drawn picture, the game asks before each step, and a fast screen draws
+// pictures with no step in them. padKeep holds the newest look: the stick and the held buttons as they stand, and every press until a step has read it (padTake), once.
+// The right stick shoots by how long it is held, so a tilt that came and went between two steps is read as held for one step (stickKeep, stickTake; an online friend's too, src/net.js).
+const PAD_PRESS = ['jump', 'shoot', 'pass', 'lob', 'bounce', 'dribble', 'reset'], STICK_REST = { x: 0, y: 0, m: 0 };
+const padWait = { pad: null, stick: {} };
+function stickKeep(w, rs) { if (rs && rs.m > P.shotStick && !w.down) w.tilt = rs; }                     // w.down: the last step read it tilted, so this is no new tilt
+function stickTake(w, rs) { const r = w.tilt && !(rs && rs.m > P.shotStick) ? w.tilt : rs; w.tilt = null; w.down = !!r && r.m > P.shotStick; return r || STICK_REST; }
+function padKeep(pad) {
+  const was = padWait.pad, p = { ...pad };
+  if (was) for (const k of PAD_PRESS) p[k] = !!(p[k] || was[k]);
+  padWait.pad = p; stickKeep(padWait.stick, p.rs);
+}
+function padTake() {
+  const p = padWait.pad, out = { ...p, rs: stickTake(padWait.stick, p.rs) };
+  for (const k of PAD_PRESS) p[k] = false;
+  return out;
+}
+
 // a shown touch layout joins the other sources: the larger stick wins, buttons add, Shoot's stick replaces a resting right stick
 function touchMerge(o, t) {
   if (t.active && lastSource !== 'touch') { lastSource = 'touch'; log('INPUT', 'Now using touch'); }

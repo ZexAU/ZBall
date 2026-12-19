@@ -131,7 +131,7 @@ shot model rolled against, so FG% and model chance should agree (if they don't, 
   controllers give the same match. Rapier is deterministic on one machine and build, which is all training and
   replays need; a different CPU or Node version may round differently, so compare results from one machine.
 - **Controllers.** Every input goes through `applyControl` in `src/control.js`, the function the browser calls
-  each frame with the pad. A controller returns the same shape the pad fills (`{ x, y, sprint, protect, jump,
+  before each physics step with the pad. A controller returns the same shape the pad fills (`{ x, y, sprint, protect, jump,
   shoot, pass, lob, bounce, reset, rs }`), so a bot can only do what a person with a pad can. `sim/controllers.js`
   has `ScriptedController` (any function of time), `ScriptedShooter`, `ScriptedPlayer` and `BotController` (the
   game's own bot). A controller that sets `defends` is also asked for its player's input on defence when its team
