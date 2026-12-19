@@ -642,56 +642,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M144: Each bot plays the build you gave it, and starting a game never changes your saved player
-Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 40 minutes        For: -
-Owner: agent
-Result: done | Every seat now plays the build its box says, Standard is always the same man, and starting or watching a game no longer writes over your saved players.
-Area: src/menuplay.js, src/rules.js, src/players.js, src/gallery.js, tools/menu-test.js
-CJ: -
-Roadmap: line 3, better UI and UX
-Born from: CJ's words.
-Why: CJ, 20 Dec 00:27: "in quick play, the bots dont change based on the setup menu. they're all using my custom dunk monkey even after changing and reapplying what build they use".
-**What the Mediator found** (the real page, the real side-select screen, a saved "Dunk monkey" of 2.20 m, dunk 99, three 25; main at 70e6343):
-1. **A seat left on "Standard" has no body of its own.** `rolesInit` (src/rules.js 31) gives it `P.defHeight`, `defWeight` and so on, and those hold whoever was last bound as the defender. From the main menu, with the bot game behind it, the first Quick Game on Standard gave all three bots your 2.20 m; later ones gave them the body of the last game's Red 1.
-2. **Start can overwrite the first player in My Player.** From the main menu P holds the bot who has the ball in the game behind it. `rosterApply` (src/menuplay.js 24) takes that for "tweaks made in the pause menu" and saves it over `GP.mine[0]`: the saved monkey became 1.98 m, dunk 75, three 75 on the first Start; 7 of 8 Starts changed it. It is his data: this is the part that matters most.
-3. **A seat with a named build played it every time** (8 starts from the main menu, 14 times Apply and restart), and CJ, 20 Dec 00:33: "yes mine were standard build as expected". His log of 00:30 shows it: all three bots 1.50 m, his own height. So 1 is the fault he saw; no third one to look for.
-Question it answers: does every seat play what its box says?
-Could never produce: new builds, or a change to what a rating does.
-Passes if: whatever he picks for a seat is what plays, and his own players change only when he changes them.
-Spec: (a) "Standard" is one fixed player, the game's own bot as `docs/menu-spec-play.md` means it (the default defender's body, the balanced ratings), whatever was played before; the tuning panel's defender values still apply in Free play and Practice. (b) Nothing but an edit he makes himself (My Player, My ratings in a game he is playing) writes to his saved players; a game behind the menu or a watched one never. (c) The values are read from each player's own kit, never from whoever is bound. (d) The box on the screen shows what the seat will really play.
-Must not change: his tweaks in the pause menu are still kept on his own player; the same bodies in the headless games (tonight's included).
-Switch: none (a fault mended), but the regression must say "same as baseline".
-Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check`. 2. In `tools/menu-test.js`, through the real screen: 20 starts from the main menu with the game behind it running (a different man on the ball each time), 20 Apply and restart, 2v2 and 1v1, named builds and Standard mixed, before and after watching: every seat's height, jump, dunk and three as its box says, at both ends, read again after 30 s of play: 0 differ; the saved players the same to every digit: 0 changed. The same test fails on the code before. 3. A tweak in My ratings in a running game is still there after Start.
-Order (rule 18): all before the push.
-Reading rule: exact. Stop condition: none.
-Expected in CJ's game: pick Big for one and Sharpshooter for another and see both; your monkey stays your monkey.
-Results (Agent): built 20 Dec, 00:50 to 01:20, commit f16cde5 (all of it).
-**Cause, one for both faults:** `P` holds the values of whoever is on the ball and whoever guards him, and three places read it as "yours" or "the tuning panel's defender": `rolesInit` (Standard's body), `rosterApply` (your player) and the saved settings (`ctxSaveView`).
-**Changed:**
-- `src/rules.js`: `LENT`, `ownOff`, `ownDef`, `ownBack`: your own values and the panel's defender stay with their players; a body given to a seat for one game is handed back before the next. `kitStandard` (Standard, fixed), `slotCfgFill` (a seat nobody set is Standard, the game behind the menu too). `rateHandle` joins `OFF_KEYS`.
-- `src/menuplay.js` `rosterApply`, `rosterNow`: never write to a saved player, never guess yours from `P`. `src/gallery.js` `MY`, `myTweak`, `myPreset`: who you are playing as; a change in My ratings goes to that player at once, only the values it changed. `src/menu.js`: calls these.
-- **Outside the Area, needed for it:** `src/menu.js`; `src/players.js` (watching no longer keeps a copy of `P` as "your build"; `ctxSaveView`, `ownTune`); `src/panel.js` (a defender slider moved during a game still counts in Free play and Practice; Reset too); `src/animview.js` (the viewer saved and gave back whoever was bound, and took the last setup's bodies); `src/bugroots.js` (generated).
-- `tools/menu-test.js`, `docs/menu-spec.md` 7.4, `docs/review-lessons.md`, `docs/STATE.md` (own bullet), `CLAUDE.md` (one sentence).
-**Found on the way, mended with it:** a bot's ball handling was not its own: every player handled the ball with the rating in `P`, yours (your monkey's 31 on a bot whose box said 78). By (a) and "whatever he picks for a seat is what plays" it is now in each player's kit. It shows only where builds differ in handling.
-**Pass lines:**
-1. `node tools/regression.js`: "same as baseline", browser and headless, before and after merging main. `npm run check`: stopped once at `tools/mocap/shot-live.js` (the 1.75 m elbow, 2 failures; the known random one: the code before gave the same 2 in 3 of 3 runs). That step passed when run again, and so did each step after it.
-2. `node tools/menu-test.js` (about 30 s more in `npm run check`): 20 starts from the main menu (on the ball behind it: Red 1 nine times, Blue 1 seven, Red 2 two, Blue 2 two), 20 Apply and restart, 5 of them watched games; 1v1 and 2v2, named builds and Standard mixed; read at Start, after 15 s and after 30 s, 12 attacking and 7 defending values and the body: **372 readings, 0 differ; saved players changed 0 times**. The same test on the code before (f760e5d): 279 of 372 differ, 144 of them in more than handling; saved players changed 22 times.
-3. A change in My ratings (dunk 99 to 98) still there after Restart, Apply and a new Start, with either team on the ball, and nothing else of that player changed. On the code before it was lost or wrong in all three cases.
-- Headless games: `tools/stall-find.js --sizes 1,2,5 --seeds 1-1 --jsonl`, before and after: every field equal but the time of writing.
-- The setup screen looked at in one still. The viewer opened and closed in the middle of a game: your 2.20 m player and the panel's 2.05 m defender came back, the saved player untouched.
-**Choices to check:**
-- A default (Slasher and so on) changed in My ratings cannot be saved into itself, and before it was written over the first saved player. Now the change stays in your seat as "Slasher (changed)" until you pick another player, and it is gone after a reload of the page.
-- Your own body changed with the tuning panel's sliders, not in My ratings, lasts in Free play and Practice, but a Quick Game starts the saved player its box names. Before, it was written over the first saved player.
-**Not done, still wrong:**
-- What was already overwritten cannot be brought back: if CJ's monkey has the wrong numbers, he sets them once more in My player. His saved defender settings may also hold another man's body from before; that shows only in Practice, where Defender build puts it right.
-- `node tools/net-test.js` fails, 2 runs of 2 on the code before and 3 of 3 on this: it expects the other bodies at 1.98 m and reads 1.62, plus passes that come and go. Not looked into; a proposed follow-up.
-- After being a guest online, Practice can still start with the host's values (read in the code, not tried); Quick Game does not.
-- Not played by hand.
-**CJ should see:** each bot the size and kind its box says, Standard always the same 1.98 m man, and his own players as he left them.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M123: Why a body cannot stop, turn or arrive: every catch, pick-up and stop in the game, measured (movement, step 1; measure only)
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: the first task of the larger movement fix ("Plan: movement", 19 Dec); CJ talks it through first
 Owner: agent
