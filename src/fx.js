@@ -32,13 +32,15 @@ function fxShotEnd(t, made, type, why) {
   fxQ.push({ made, type, why, kind: t.kind, rim: t.rim, board: t.board, dist: t.dist, rules: t.rules ? Object.assign({}, t.rules) : null,
     finish: t.kind === 'shot' && lr && lr.finish ? lr.finish : null });
 }
-// Called by stepHoop (src/scoring.js) at each rim touch: was the ball's centre at or beyond the ring's radius? (A frame later it can have bounced across.)
-function fxRimTouch(outside) { if (fxLive) fxS.rimOut = outside; }
+// Called by stepHoop (src/scoring.js) at each rim touch: how far the ball's centre is beyond the ring's radius and above the ring, m. (A frame later it can have bounced across.)
+// On the outside of the rim, or on top of it (M121: 5 cm or more above; misses just inside the radius land 8 to 13 cm above, shots that drop in touch level with the ring or below)?
+// Otherwise it is on the inside face.
+function fxRimTouch(beyond, above) { if (fxLive) fxS.rimOut = beyond >= 0 || above >= 0.05; }
 const fxFinishOf = t => t.kind === 'shot' && ctl.lastRelease && ctl.lastRelease.finish || null;   // 'dunk', 'layup' or null
 // M76 (P.brickByShot): how loud this rim touch clanks, 0 to 1 of what the ball's speed gives, from the shot the ball came from: a shot from P.brickLong m or further
 // in full, from P.brickShort up to there P.brickMid of it; nearer, a dunk, a lay-up, or a ball with no shot behind it (a tap, a loose ball, one that has already counted or
 // been missed): none. The first touch of a shot only.
-// M112 (P.brickMissOnly): and only for a miss, off the outside of the rim (fxRimTouch). Whether it goes in: the result, if the shot has just ended, else what was rolled at its
+// M112 (P.brickMissOnly): and only for a miss, off the outside or the top of the rim (fxRimTouch, M121). Whether it goes in: the result, if the shot has just ended, else what was rolled at its
 // release (t.planned); a shot with no roll (a test shot, or one the make map has no aim for) is read as a miss. A silent inside touch does not use up the shot's clank.
 function fxBrick() {
   const e = fxS.ended, t = track && lastRimHit >= track.t0 ? track : e && lastRimHit >= e.t.t0 && lastRimHit <= e.at ? e.t : null;

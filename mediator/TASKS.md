@@ -450,7 +450,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
-**Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw; W2 to W6 never ran: does he want them? (3) S1 to S4, what the bots can never do, ranked (S4 is the list). (4) L1 and L2, results teach better than our scores, a little (1.8% against 0.8% explained): it probably answers M108. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
+**Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do, ranked (S4 is the list). (4) L1 and L2, results teach better than our scores, a little (1.8% against 0.8% explained): it probably answers M108. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
 
 **The fast court (CJ, 19 Dec 11:34 to 11:43):** search on his graphics card (RTX 5070 Ti), prove in the real game. M118 (the real game's odds, from the night), M119 (the court on the card), M120 (a night of learning from points alone). Not written yet, on purpose: bringing what it found into the real game, behind a switch, judged there against the bots of today; only for what holds up. The chats have no graphics card: what needs it is a .cmd CJ double-clicks. Data for the chats: branch `night-1218`, and `stall-runs/_pack/` on his PC.
 
@@ -562,11 +562,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M121: A miss that lands on top of the rim clanks too
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
-Result: -
+Result: done | Every miss from 3 m or more that hit the top or the outside of the rim clanked once in the two games counted, and no shot that went in did.
 Area: src/fx.js, src/scoring.js (the line M112 added), tools/brick-count.js
-CJ: start | new chat | Misses that land on top of the rim clank again; shots that go in stay silent. Sound only, about 15 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX
 Born from: M112's Results and CJ's words.
 Why: CJ, 19 Dec 03:54, asked "Should a miss that lands on top of the rim and bounces out clank?": "gotcha. as you suspected, it would be a brick". And 19 Dec: "it should only happen on misses and hits on the outside of the rim". M112's Spec (the Mediator's) kept silent every touch inside the ring's radius: 43 of 117 misses from 3 m or more were silent.
@@ -580,7 +580,21 @@ Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check` pa
 Order (rule 18): lines 1 and 2 before the push; line 3 the Mediator's.
 Reading rule: exact, seeded. Stop condition: none.
 Expected in CJ's game: every long brick clanks; a three that drops in off the rim is silent.
-Results (Agent): -
+Results (Agent): built, commit 357553b.
+**What changed:** a rim touch counts for the clank when the ball's centre is at or beyond the ring's radius (as M112) or 5 cm or more above the ring, read at the step it touches; only the inside face is silent.
+**Files:** src/fx.js (`fxRimTouch`), src/scoring.js (M112's line hands over the two distances), tools/brick-count.js (a first touch is now outside, on top or inside; one line that counts the misses from 3 m or more). **Outside the Area, words only:** the description of `brickMissOnly` in src/tuning.js and src/panel.js; README.md, docs/STATE.md, docs/DECISIONS.md.
+**Pass line 1, met:** `npm run check` exit 0, in it `node tools/regression.js` same as baseline, browser and headless. With `--set brickMissOnly=0` too: same as baseline, both.
+**Pass line 2, met** (`node tools/brick-count.js --seeds 1-2`, 2v2; before = main at 0cfb930; all three runs end at the same time and score, 679.4 s 41/62 and 701.7 s 51/71):
+| The ball came from | Went in | First touch | Shots | Clanks before | Clanks now | `brickMissOnly` 0 | Level now |
+|---|---|---|---|---|---|---|---|
+| long, 6 m or more | no | outside | 11 | 11 | 11 | 11 | 0.91 |
+| long | no | **on top** | 9 | 0 | **9** | 9 | 0.96 |
+| long | yes | inside | 4 | 0 | 0 | 3 | - |
+| mid-range, 3 to 6 m | no | outside | 3 | 3 | 3 | 3 | 0.41 |
+| mid-range | yes | inside | 2 | 0 | 0 | 2 | - |
+Misses from 3 m or more that touched the rim: 23, clanked once 23, silent 0, more than once 0. Clanks on a shot that went in: 0. With the switch off 23 and 5, as in M112. Dunks, lay-ups and shots under 3 m: 0. The dunk's own cue (49) and every other cue: the same counts as before.
+**Not checked:** by ear; line 3 (the Mediator's); `check:online` (the friend hears the host's cues, as before). No miss in these two games touched the inside face first, so a miss that stays silent was not seen. The claude.ai play link was not republished; GitHub Pages deploys from main.
+**What CJ should expect:** a long miss that lands on top of the rim and bounces out clanks, as loud as one off the outside; a shot that drops in off the rim is silent but for the net.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
