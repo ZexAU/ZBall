@@ -9358,3 +9358,57 @@ Verdict (Mediator): **Done, 19 Dec 16:05.** Read the code and the picture; ran `
 Two game runs on one day play the same seeds again (the day turns at 10:30 in Adelaide): known; tonight is one run. On the waiting list.
 Outside review (after two misses): -
 CJ's game: -
+
+## M128: A dunk is blocked when a defender's hand meets the ball
+Status: Not done; the work stays, carried on by M139        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 120 minutes (100 building, 20 running)        For: the last of three for tonight's learning. If it is not ready, the learning night waits
+Owner: agent
+Result: mostly | A hand on the ball now stops dunks in games, 8 of 20 with a defender near in two games; but a big man straight in the way never wins a live one, which the task calls a wrong touch, so nothing was tuned and the Mediator decides.
+Area: src/finishing.js, src/defender.js, src/bot.js (only what he believes about his dunk)
+CJ: -
+Roadmap: line 1, independent learning.
+Born from: CJ's words (T24 and T25 in the archive, never built); S4 row 10.
+Why: CJ, 15 Dec: a dunk is blocked only by contact, the defender's hand meets the ball; "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". Today nothing stops it once he gathers: 0 of 21,529 dunks blocked in the night's games, 57 to 87% go in, a third of all shots are dunks. Bots that learn from points alone would learn only that. CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined".
+Question it answers: can a dunk be stopped by a man who is there, and only by one who is?
+Could never produce: a dunker who moves the ball to the other hand in the air, or a stick that picks it (the rest of T24).
+Passes if (CJ, 15 Dec: blocked "only by contact"; 19 Dec 14:14: "i agree with the rest"): a defender who gets a hand to the ball stops the dunk; one who is late, short or on the wrong side does not; no dice decide it.
+Spec: docs/dunk-design.md, part 4. From the gather to the ball through the rim: at every physics step, the ball in the dunker's hand against every defender's hand as drawn and as `defArmUp` has it (his own reach, jump, side; M126's every body). **Where they touch, physics decides:** the hand with more behind it (speed and strength, as the poke and bump models have them) goes through; else the ball comes out, loose, with the velocity of the two hands; a clean stop at the rim is the same thing seen later. The dunker's line is what it is today (one hand carried wide, or two hands over the head), so walling up works against two hands in the middle and little against one hand out wide. A bot defender aims his hand at where the ball can get to along that line, seen his reaction time late; he does not know the plan. The handler's own reading (`blockHere`) uses the same model for a dunk, so he stops believing it is safe.
+Must not change: where and how a dunk takes off; a dunk with nobody near (the same to the last bit); people's dunks get the same rule.
+Switch: `dunkBlock` (on by default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; `npm run check:dunk` passes on and off; re-recorded with it on. 2. Nobody within 3 m: on equals off. 3. Staged, each 20 times with small differences: a 2.10 m man in the line, up in time; the same one 0.3 s late; a short man; a man on the far side from the ball hand: who stops it and where the hands met, with a sheet of one block and one miss, looked at. 4. 5v5, 20 games after the push: share of dunks stopped with a defender within 2 m at the take-off, and with none (0); dunks tried and made; shot mix.
+Order (rule 18): lines 1 to 3 before the push, in stages (contact first, then what bots aim at, then what the handler believes); line 4 the Mediator's.
+Reading rule: the spread over games. There is no target share: the real figure is not in our data; say what comes out. Stop condition: if the man in the line stops all or none of line 3's first case, the touch is wrong: stop and show it.
+Expected in CJ's game: some dunks get swatted or knocked loose when a defender is really there; a clear lane is still a dunk.
+Results (Agent), 19 Dec:
+- **Commit** cd7254a (merged with M137 part 1; regression on the merged code: same as baseline, browser and headless). `src/defender.js` (`dunkHands`, `dunkSeen`, `dunkHandStep`, `dunkArmFree`, `dunkMeet`, `dunkDrawn`), `src/finishing.js` (`dunkTouch`), `src/bot.js` (`dunkHere`, `dunkWorth`), `tools/dunk-block.js` (new), `tools/baseline.txt`, `mediator/evidence/m128-hands.jpg`, `docs/dunk-design.md` section 12, `docs/STATE.md`, `CLAUDE.md`, `README.md`.
+  **Outside the Area:** `src/tuning.js`, `src/panel.js` (the switch; `dunkHandSpeed` 6.5 m/s, `dunkHandPush` 0.025 s, both my estimates), `src/bugroots.js` (generated), `src/skeleton.js` and `src/reach.js` (the bound man's arm drawn where the game has his hand), `src/fx.js` (no slam sound or shake on a dunk that was stopped).
+- **STOP CONDITION: it holds in substance; I stopped there and tuned nothing.** The man in the line "stops" 11 of 20, which reads as some, but **0 of them on a live dunk**: he touches the ball every time at about 3.2 m and loses every first touch (19 to 33 N s behind his hand against 35 to 49). All 11 are a second touch at 2.81 to 2.92 m, under the ring, on a dunk his body had already spoiled: 9 of 20 go in with the switch on, and 9 of 20 with it off. CJ's "a defender going up vertically always blocks a two hand dunk" is not what this gives.
+  **Why:** straight up, his hand waits; the ball comes across at up to 8 to 9 m/s with the dunker's run behind it. "The hand with more behind it" then means the dunker, unless strength counts for more. How much it counts is `dunkHandPush`, for which I have no source. Measured, not changed, stopped of 20 (in brackets: on the first touch, at or over the ring):
+
+  | | as built 0.025 | push 0.05 | push 0.1 | hand speed 9 |
+  |---|---|---|---|---|
+  | 2.10 m, in the line, in time | 11 (0) | 14 (4) | 20 (19) | 12 (1) |
+  | the same, 0.3 s late | 1 (1) | 9 (9) | 19 (19) | 16 (10) |
+  | 1.78 m, in the line, in time | 0 | 0 | 0 | 0 |
+  | 2.10 m, beside, ball-hand side | 12 (6) | 13 (7) | 20 (8) | 18 (8) |
+  | 2.10 m, beside, far side | 8 (1) | 12 (4) | 16 (7) | 15 (7) |
+
+  More strength also makes the late man stop it, so one number does not give both.
+- **How the touch got here** (so you can judge whether I tuned it). The first versions gave 20 of 20, then 0, 1, 10. Each time I looked at the path of his hand and mended a fact, not a number: he aimed down a straight line to the rim and swatted from behind; he expected the ball to stay at the chest until the take-off; he did not know the line goes up before it goes across; he expected the ball too early; he chose his hand too soon; a swinging arm counted with all its weight; the dunker's palm pushed in every direction. I did see the counts while doing this.
+- **Line 1.** Off: "same as baseline" against the old baseline, before and after the belief was built. On: re-recorded; the first changed line is the 2v2 game at 35 s, nothing before it; browser and headless agree. `npm run check`: exit 0. **`npm run check:dunk` fails, and fails the same on main before this** (dunk-path and dunk-choice: output identical to main's; dunk-window crashes at the same line with `dunkPhysics` on). The forms `npm run check` uses (`dunkPhysics=0`) pass with `dunkBlock` 0 and 1; gather-check passes.
+- **Line 2.** `node tools/dunk-block.js --nobody`: 20 dunks, 5,513 steps, ball and dunker on against off the same to the last bit.
+- **Line 3.** `node tools/dunk-block.js` (`--show` each try), one dunker (slasher build), from 3.1 to 3.4 m; made, off then on: in the line 9, 9; late 12, 12; short man 16, 16; beside, ball-hand side 20, 8; far side 20, 12. The short man touches all 20 and is thrown off. **There is no real "far side" today:** the ball goes over the middle of the head, so the side was set by the hand nearer the ball in the same dunk with nobody there. Sheet: `mediator/evidence/m128-hands.jpg`, one stop (beside him, 3.24 m) and one the short man does not stop; the hand is drawn where the game has it.
+- **In passing, not your line 4.** 5v5, seeds 1 and 2, off then on: dunks 37, 25; with a defender within 2 m at the take-off stopped 0 of 24, 8 of 20; with none 0 of 13, 0 of 5. Made 30 of 37, 14 of 25. Layups 17, 28; jump shots 68, 58. Points a possession 1.07 (189 in 176), 0.89 (152 in 171); turnovers 61, 69. Nothing was stripped in the gather. Two games: no spread measured.
+- **What the dunker believes.** He turned a dunk down 9 times for a hand. Of the 25 he still took he believed every one safe, and 8 were stopped: he reads too safe. I did not find out why (he sees them late, and expects one step in front of the rim and one jump).
+- **Choices made.** A person's hand goes to the ball by itself as a bot's does, 0.2 s late (`defReaction`); his place and jump are his. A dunk stopped in the air counts as a shot and a block, in the gather as a ball knocked loose. Only the hand counts, not the forearm.
+- **Not done, or still wrong.** (a) When a man jumps at a dunk is still read from the plan (`rimJumpPlan`, src/help.js, M48), which he should not know. (b) Online: a friend's screen gets the bound man's hand in the snapshot, the other men's arms go up as before; `npm run check:online` not run. (c) No foul on an arm. (d) No person's pad tried in any seat; not watched in a live game.
+- **Proposed follow-up:** settle what a waiting hand has behind it (a source for an arm's push overhead, or CJ's word on the man who goes straight up), then line 3 again. And `check:dunk` made to run with `dunkPhysics` on.
+- **What CJ should see:** some dunks knocked loose by a big man beside the rim, with his hand really on the ball; a small man gets dunked through; a big man standing straight in the way still gets dunked on, or spoils it with his body as today. Bots dunk less.
+Verdict (Mediator): **Not done, 19 Dec 17:10; the work stays in, on, and is good enough for tonight's games. What is missing goes into M139.**
+1. Pass: off equals the baseline from before it, on the new one, browser and headless (run by me). `check:dunk` as a whole was broken on main before this: waiting list.
+2. Pass, from his Results: 5,513 steps the same to the last bit with nobody near.
+3. **Not passed.** The man straight in the line, up in time, touches the ball 20 times of 20 and stops none that was still a dunk. CJ's word (15 Dec; DECISIONS) is that this man should not always win; it is not that he never does. Right of him to stop there and turn no number. The picture shows why: he goes up with ONE hand. A man who walls up has both up.
+4. My 9 games of 5v5 (seeds 5 to 13), off then on: with a defender within 2 m at the take-off stopped 0 of 122, **33 of 103**; with none 0 of 48, **0 of 41** (40 went in). Dunks 170, 143 (31% to 26% of shots), made 86%, 69%; layups 85, 124; 34 dunks turned down for a hand he saw. Points a possession 1.08, 0.96; turnovers 35%, 39%.
+**So a dunk is not decided beforehand any more:** a clear one goes in, a contested one is stopped one time in three. That is what tonight needed.
+To the waiting list: the dunker believes himself too safe (nearly all the stopped ones he had judged safe); the rim man still reads the dunk's plan for when to jump; online unchecked.
+Outside review (after two misses): -
+CJ's game: -
