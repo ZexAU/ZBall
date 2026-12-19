@@ -314,8 +314,11 @@ Left: the foot turning on its ball as the hips turn (the heel swings, the toe st
 9.3's fix. The gather knows when the man leaves the floor and where his run takes him until then, so the feet are planned backwards from the take-off:
 - The plant foot lands at most 0.4 of the gather before the jump (0.13 s of 0.34), sooner when he would run past what the leg reaches; ahead of the hips as it lands, behind them as it pushes off. It stays there.
 - The penultimate foot is the one already down, if the leg still reaches it until about then; else the one nearest its landing. When the plant foot has the weight it comes through low under the hips.
-- Each spot is fixed as the foot lifts. Only a shove from another body (the game moves a man up to 29 cm in one frame when bodies overlap) moves the spot of a foot still in the air, or costs him another quick step.
+- Each spot is fixed as the foot lifts. Only a shove from another body (the game moves a man up to 29 cm in one frame when bodies overlap) moves the spot of a foot still on its way through the air (not one coming straight down, 11.1), or costs him another quick step.
 - The running bounce dies away in the gather: the hips do only the gather's sink (with the bounce restarted by each step they sank 8 cm more).
 - From a standstill (under 15 cm to travel) he goes up from both feet, without a step.
 
 The bug log's planted flag now leaves out a foot in its swing. Numbers: `node tools/gather-steps.js [--off]` (in `npm run check:gather`); look: `npm run sheet:gather`, off above on; `foot-skate/m68-layup-off-on.png`, `m68-dunk-off-on.png`.
+
+### 11.1 M125 (19 Dec 2026): a bumped man's landing foot stays where it comes down (inside `gatherSteps`)
+A shove moved the spot of a foot that was already over it and coming straight down, so it jumped 5 to 21 cm along the floor as it landed. Such a foot (`F.down`) now keeps its spot. If a shove means the plant foot will not last to the take-off, he takes one quick extra step (0.04 to 0.1 s) while there is still time, at 0.1 s to the jump at the latest; a man nobody touched never does. `gather-steps.js` also counts feet moved in their last 5 cm of coming down, and the extra steps. Pictures: `foot-skate/m125-landing-before-after.png`, `m125-extra-step.png`.
