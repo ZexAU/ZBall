@@ -344,10 +344,8 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
-- **CJ, 20 Dec 00:22, after playing (being discussed, "discuss before you build"):** "1. we definitely went overboard, or at least didnt listen to my request. bots will catch the ball, freeze for a moment, then proceed. they dont need to wait after they catch because they're making the decision in flight. also they remain perefctly still while receiving a pass, so it looks extremely rigid. so perhaps we need to spec it as a minimum reaction time, and start that time from when the input is read. ally initiates a pass > player reacts 200ms later > starts thinking > 200ms later makes the decision to do X. thoughts? is there a better way we can shape this? everything else looks MUCH more dynamic though, it's quite good. i saw one man hover off his guy cause he was far from the ball, and instead hovered towards the ball. the ball was passed to a 3 point shooter and the guy was ready to cover cause he was hovering towards the ball".
-  Measured (4 games of 5v5, 1,324 catches; 2 of 2v2, 390): in 92% the wait after the catch is exactly `botCatchHands` 0.2 s, the Mediator's own floor (M129's Spec), not the thinking: the ball is in the air 0.38 s in the middle case. 56% of receivers stand still when the ball is thrown and 59% when it arrives. With the clock started at the passer's wind-up (0.07 s now) about 6 in 10 would have decided before the catch, the rest short by about 0.1 s.
-- **CJ, 20 Dec 00:22 (the same):** "2. it's technically fine, but static. if i initiate a dunk from way out, he does two tiny steps then leaps the rest of the way. we need to add in actual gather steps where they can pick the ball, take two lengthy strides (based on player physicals) to get to the basket instead."
-  Measured (119 dunks in the same games, 6.2 m/s): the two steps cover 1.77 m in 0.35 s, under 0.9 m each, then he leaves the floor 2.1 m out. The time is `finGatherRun` 0.42 s, taken from a paper that timed the jump itself, not two running steps (`data/reference/dunk-approach.json`, plantContact). It meets the decision of 15 Dec, "the earliest point it possibly can": his answer settles which wins.
+- **From M130 (20 Dec):** a bot's read of a hand at a dunk is blind (20 to 40 cm off as they pass at 12 m/s): he goes on into a block he could have passed out of, and chooses dunks that are stopped (M128). Measure the error over games and give `dunkHere` a margin as `blockHere` has.
+- **CJ, 20 Dec 00:33, with a bug log (2v2, game second 733.6):** "i thought i saved the ball but it changed posession". The call was right: he jumped from inside, caught it 0.23 s before landing 0.6 m past the line, and it left his hands 0.21 s after the landing; his stick first moved as he landed. Told him so, and that a press of Square up to 0.25 s before the catch already counts (`inputBuffer`). Asked whether he wants a tap-back of its own. It may look saved because the game let him shoot it after the whistle (he shot at 733.82, play stood for 1 s).
 - **From M132's Results (19 Dec):** an online host's bug log crashes in the replay (`npm run check:buglog` part 3), and so does the 5v5 log of 19 Dec 00:38; goes with the online check below. A man's legs in the air settle once a drawn picture, not by time (src/anim.js 788): faster on a faster screen, looks only.
 - **From M142's Results (19 Dec):** `npm run check` still stops at random from `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow), 3 of 12 runs. In Tools > Animations the next scene waits while red has the stolen ball.
 - **From M113's Results (19 Dec):** `npm run check:online` fails on clean main with six lines (passes to the friend, body sizes). To be looked at before anybody plays online.
@@ -531,8 +529,6 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M140: in Watch 5v5 press d-pad right (or I) until it says Whole floor: are ten labels readable in motion, or restless?
 - M139: on defence, stand in front of the rim and jump straight up in time with a big man: does it feel like a real stop?
 - M110: in Watch 5v5 double-click a man or press Triangle: the camera goes with him and keeps its angle. Is it smooth on your screen?
-- M129: Watch bots: can you follow who has the ball now? A bot near a line pulls up rather suddenly.
-- M105: Watch 5v5: defenders stand off their men and cut out passes.
 - M131, M128, M133: dunks: none through the glass, some stopped by a hand, a clang only when the ring is touched.
 - M125: after a shove in the air a quick extra step, which may look like a skip.
 - M68: two real steps into a layup or dunk, no kick. Any drive to the rim.
@@ -582,7 +578,7 @@ Why: CJ, 20 Dec 00:27: "in quick play, the bots dont change based on the setup m
 **What the Mediator found** (the real page, the real side-select screen, a saved "Dunk monkey" of 2.20 m, dunk 99, three 25; main at 70e6343):
 1. **A seat left on "Standard" has no body of its own.** `rolesInit` (src/rules.js 31) gives it `P.defHeight`, `defWeight` and so on, and those hold whoever was last bound as the defender. From the main menu, with the bot game behind it, the first Quick Game on Standard gave all three bots your 2.20 m; later ones gave them the body of the last game's Red 1.
 2. **Start can overwrite the first player in My Player.** From the main menu P holds the bot who has the ball in the game behind it. `rosterApply` (src/menuplay.js 24) takes that for "tweaks made in the pause menu" and saves it over `GP.mine[0]`: the saved monkey became 1.98 m, dunk 75, three 75 on the first Start; 7 of 8 Starts changed it. It is his data: this is the part that matters most.
-3. **What was not reproduced:** a seat with a named build played it every time (8 starts from the main menu, 14 times Apply and restart). So either his seats said Standard, or there is a third fault: look for it (a build with the same id; a bot with your build after `watchSet` gives it back, src/players.js 405; what is saved between sessions).
+3. **A seat with a named build played it every time** (8 starts from the main menu, 14 times Apply and restart), and CJ, 20 Dec 00:33: "yes mine were standard build as expected". His log of 00:30 shows it: all three bots 1.50 m, his own height. So 1 is the fault he saw; no third one to look for.
 Question it answers: does every seat play what its box says?
 Could never produce: new builds, or a change to what a rating does.
 Passes if: whatever he picks for a seat is what plays, and his own players change only when he changes them.
@@ -594,46 +590,6 @@ Order (rule 18): all before the push.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: pick Big for one and Sharpshooter for another and see both; your monkey stays your monkey.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M130: A bot or a person can turn a shot into a pass
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: not needed for tonight
-Owner: agent
-Result: mostly | Square turns a layup, dunk or jump shot into a pass, and bots do it when swarmed, but hardly ever out of a dunk because they do not see the block coming.
-Area: src/handling.js, src/shooting.js, src/finishing.js, src/control.js, src/bot.js
-CJ: -
-Roadmap: line 1, independent learning.
-Born from: CJ's words; S4 row 7.
-Why: CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". Today nothing stops a shot or a finish once it has begun: of 63 finishes in two games 14 had a man on them and a free team-mate whose shot was worth over a point.
-Question it answers: can he change his mind in the air?
-Could never produce: a fake (he comes down with the ball, or makes the defender jump on purpose: the plan "What a player can see").
-Passes if: swarmed on the way up, a bot finds the open man instead; and you can do the same with the pass button.
-Spec: between the gather and the release, on the floor or in the air, Square (or a bot's choice, looked at again on the way up at his own decision pace) throws the ball to a team-mate from where the hands are, as fast as arms alone can (no legs behind it: a shorter, slower pass; say how it is set). Coming down with the ball is a travel, as now. The lane and his reach are read as for any pass.
-Must not change: a shot nobody turns into a pass.
-Switch: `passFromShot` (on by default); off as today.
-Pass lines: 1. Off: "same as baseline"; `npm run check`. 2. Staged: a layup into two men with a team-mate free: he passes; with nobody free: he does not. 3. With the pad: Square on the way up throws it. 4. After the push, 20 games: how often, and what came of it against shooting on.
-Order (rule 18): lines 1 to 3 before the push.
-Reading rule: the spread over games. Stop condition: none.
-Expected in CJ's game: kick-outs from drives, by bots and by you.
-Results (Agent): 20 Dec. Commits f308b45 (the build) and 70e6343 (merged with M143, regression run again). ~~Ran well over the 75 minutes~~ Corrected: 38 minutes by the clock (In progress 23:44, Ready for review 00:22), inside the 75; I had told CJ it was past its size, which was wrong.
-**What it does.** Square, from the first step of a gather to the release: the ball goes to the team-mate, wherever he is round the passer (nobody has to be aimed at; in a drive the stick points at the rim). It leaves from the height the hands have it at; if his own body is in the way the hands bring it round him first (`dunkHandSpeed`, 6.5 m/s, the game's one hand speed). He keeps his run or his flight and his facing. In the first steps of a gather off a run the ball is still on its way to his hands; it is thrown once it is there. Not during the arm's drive down of a dunk, not at the free-throw line. Nobody to pass to (1v1, or nearer than 1.5 m): the shot goes on. Down with the ball: travel.
-**How the speed is set.** `passArms` 0.62 of `passSpeed`: 8.1 m/s against 13. From throwers strapped to a seat, arm and hand only: 42% + 20% of their whole throw (Bird and Steinhauser, after Toyoshima 1974; https://ojs.ub.uni-konstanz.de/cpa/article/view/3738/3469). That is an overarm throw with one arm, not a two-handed pass; I found no source for a basketball. Two others point higher: a handball thrown in a jump has 92% of a standing throw with a run-up, and a 5 kg ball pushed from the chest sitting has 96% of standing. The Spec says arms alone, so the strapped one.
-**The bot's second look** (`lookAgain`, src/bot.js): ten times a second, on what he saw his reaction time ago carried on as it was moving. His shot: the game's own contest and block at the release, with each man where he can be by then. A team-mate: his own shot from where he catches, with the nearest man where he can be by then, only if `fivePassRead` says the pass gets there (flown from these hands at this speed; now used for this in 2v2 too). Both in points. He turns when hands have cost his shot more than `hysteresis` (0.06, the bot's own), the team-mate's is better by as much, and it stays so for his decision time. With no hand near he shoots, also when a team-mate has a better shot: nothing is new since he chose.
-**Pass lines.**
-1. Off: "same as baseline: behaviour unchanged", browser and headless, before and after the merge (old baseline). On: baseline recorded again (from the scripted 2v2 bot game on). `npm run check` passed whole, once, before the merge (4 min 33 s); after it the regression, the menu check and the bug-log list.
-2. `node tools/shot-pass.js --n 12`, staged 5v5. Passed, of 12: layup into two men with a man free **12**, all caught; nobody free **0**; nobody on him and a man free **0**. Dunk into two men with a man free **3**, nobody free 0, nobody on him 0. Jump shot with two men 1.15 m off and a man free 0 (the shot was still worth 1.6 and 12 of 12 went in), nobody free 0, nobody on him 0.
-3. `node tools/shot-pass.js --pad`: Square at five moments (gather, take-off, up to 0.28 s after) in a layup, a dunk and a jump shot, team-mate 30, 90 and 170 degrees round: 45 of 45 thrown and caught, 8.0 to 8.1 m/s. 1v1: the shot goes on. With the wind-up made 0.7 s long he lands with it: travel. A made-up pad, not a real one.
-4. Yours. What I ran, one or two games a side, no claim from it: 5v5 seed 1, 39 shots and finishes begun, 2 turned; 2v2 seeds 1 and 2, 138 begun, 13 turned (4 layups, 9 jump shots; 9 in the air), all 13 caught, no travels, 1.91 points in the rest of those possessions. `--games 1-20 --size 5`, with `--set passFromShot=0` for the other side (about 80 s a game).
-**Still wrong, or not done.**
-- **Out of a dunk bots hardly ever do it:** 0 of 44 dunks in the two 2v2 games, though 18 were blocked. His read of a block at a dunk (M128's `dunkHere`, which I gave the dunk as it is under way) says 0 for most that were then blocked. Looked at step by step: it has men, hands and ball in about the right places, but is 20 to 40 cm off as they pass at about 12 m/s, and counts only a touch. So his first choice of a dunk (M128) has the same blind spot. I did not tune a number to hide it.
-- No pass pose of its own: the arms fold as after any pass. Nothing jumps in the stills (three cases, `--sheet`), which I looked at; not seen in motion.
-- The pass does not turn his body. `explore` (M100) does not draw this second look. Guests online use it through the host; the two-tab online test was not run (the snapshot check passed).
-- The play link on claude.ai was not republished; GitHub Pages has it.
-**Files.** In the Area: src/handling.js, src/shooting.js (a comment), src/finishing.js, src/bot.js; src/control.js needed nothing. Outside it: src/passing.js and src/five.js (the throw and the read take the hands and the speed), src/player.js (the travel), src/fouls.js (a man passing is not shooting), src/tuning.js, src/panel.js, src/bugroots.js, tools/shot-pass.js (new), tools/baseline.txt, tools/gen-bugroots.js (its sample game is looked at four times as often: with the new baseline it would have dropped `reaches` from the bug log), README.md, CLAUDE.md, docs/STATE.md.
-**Proposed follow-up:** how far his read of a hand at a dunk is off, measured over games, and that spread put into `dunkHere` as `blockMargin` is in `blockHere`; it would serve M128's choice and this one.
-**What CJ should see:** press Square while going up and the ball goes to your team-mate, a little slow. Bots kick out of crowded layups and jump shots, in 2v2 about once every ten shots; hardly ever out of a dunk.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -690,12 +646,84 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M145: A bot decides while the ball is in the air, and the catch runs straight into what he does
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes        For: -
+Owner: agent
+Result: -
+Area: src/bot.js
+CJ: start | a new Agent chat | Takes out the freeze after a catch.
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words after playing, 20 Dec 00:22.
+Why: CJ: "bots will catch the ball, freeze for a moment, then proceed. they dont need to wait after they catch because they're making the decision in flight ... perhaps we need to spec it as a minimum reaction time, and start that time from when the input is read. ally initiates a pass > player reacts 200ms later > starts thinking > 200ms later makes the decision to do X". Answered 00:33: "sounds good, just double check if 400 total makes it jerky still". **The freeze is the Mediator's own rule** (M129: never under `botCatchHands` 0.2 s after the catch): it decides the wait in 92% of 1,324 catches in 5v5; the ball is in the air 0.38 s in the middle case. What M129 was for still holds (CJ, 19 Dec 14:14: "they'll do a sequence of moves before i can observe who has the ball").
+Question it answers: does he look like a man who knew what he would do before the ball came?
+Could never produce: a bot that acts on news he has not had time to see; a quicker game clock.
+Passes if: no pause after a catch he saw coming; and you can still follow who has the ball, because what he does takes the time it takes.
+Spec: (a) **One rule for all news: 0.2 s to react, then 0.2 s to decide** (his react and `botDecide`, with their spread and what IQ adds), from the moment the news starts. A pass starts when the passer begins it, the first frame of his wind-up, not when it leaves his hand. A rebound, a loose ball: when the ball last changed its way. A steal out of another man's hands: no warning, so the whole time after it. (b) `botCatchHands` goes: where the time has gone by, he acts as the ball reaches him. (c) **The catch is the start of the act:** a shooter's gather, a driver's first step, a passer's turn begin with the catch. The ball still needs its time in the hands: a pass leaves them no sooner than 0.25 s after the catch (an estimate, the wind-up in it), and in that time he is seen turning and bringing it to the throw. (d) **If time is left over he never stands dead:** he runs on (and brakes before a line, M129's, stays), or turns to the rim and brings the ball in. (e) News after his choice (a hand in the lane, a man who jumps) costs the same 0.2 + 0.2 again before he changes his mind.
+Must not change: a person's input; how the others react; M129's carried-out gain.
+Switch: `botFlightThink` (on by default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded on. 2. Four games of 5v5 and four of 2v2, off and on, at IQ 100 and at 70: of catches off a pass, those where he does nothing one can see (not moving over 0.3 m/s, not turning, no act begun) for more than 0.1 s after the catch. On: under 1 in 10. Today nearly all the slow ones. 3. **CJ's check, 400 or less:** the same count with 0.2 + 0.2 and with 0.15 + 0.15, side by side. The Mediator's sum on recorded flights, before any motion covers it: over 0.1 s left in 1 in 5 (5v5) and 1 in 3 (2v2) at 400 in all, 1 in 20 at 300. 4. `first-move.py`: passes that leave under 0.25 s after the catch: 0. Balls carried out and turnovers a game not up by a fifth. 5. Ten catches as a strip, looked at.
+Order (rule 18): the regression, the check and two games before the push; the rest after it.
+Reading rule: the spread over games. Stop condition: if line 2 is missed at 400 in all and met at 300, leave it at 400, say so first in the Result, and the Mediator asks CJ.
+Expected in CJ's game: a man catches and goes, shoots or swings it on in one motion.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M146: A man a pass is coming to moves to it
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes        For: -
+Owner: agent
+Result: -
+Area: src/teammate.js, src/five.js, src/passing.js
+CJ: start | a new Agent chat | Receivers stop standing like statues; can run beside M145.
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words after playing, 20 Dec 00:22.
+Why: CJ: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". Measured (4 games of 5v5, 1,324 catches): 56% stand still when the ball is thrown, 55% half way, 59% as it arrives; in 2v2 27%, 26%, 29%. His catch plan is 'continue' (src/teammate.js 11 to 16): whoever stood goes on standing.
+Question it answers: does he go and get it?
+Could never produce: a man who gets a pass he could not have reached; a ball that bends.
+Passes if: a receiver comes to the ball, or sets his feet to shoot; he does not stand and wait.
+Spec: From his reaction time after the passer begins (0.2 s, as M145), a bot about to get a pass does one of three, scored from facts, not a fixed share: runs on, if he was running; **steps to meet the ball** (shorter flight, a man in the lane beaten to it); or **sets his feet for a shot** where he stands, a short hop into the catch, turned to the rim, not over the arc line. The passer reads the lane to where the man will be (`fivePassRead`, the lead), so the step is in his reading. He never runs out of the court or into a body for it. Bots only; a person's receiver goes where the person sends him, and a bot team-mate of a person does it too.
+Must not change: who can catch what; a person's own movement; alley-oops and throw-ins as they are.
+Switch: `meetPass` (on by default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded on. 2. Four games of 5v5 and four of 2v2, off and on: receivers neither moving over 0.3 m/s nor stepping nor turning through the second half of the flight: 55% and 26% today, under 10% on. 3. Passes caught by the man they were meant for, not fewer than off by more than games differ; stepped over a line with the ball: not up. 4. Ten receptions as a strip, looked at: feet do not slide.
+Order (rule 18): the regression, the check and two games before the push; the rest after it.
+Reading rule: the spread over games. Stop condition: if caught passes fall by over a tenth, stop and say why.
+Expected in CJ's game: team-mates come to meet your pass, shooters hop into it.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M147: Two long strides into a dunk or layup, as long as his legs and his run make them
+Status: Open, after M145        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 75 minutes        For: -
+Owner: agent
+Result: -
+Area: src/finishing.js, src/anim.js, src/bot.js, data/reference/dunk-approach.json
+CJ: wait | - | After M145: the same file.
+Roadmap: line 1 of the movement plan, finishes
+Born from: CJ's words after playing, 20 Dec 00:22.
+Why: CJ: "it's technically fine, but static. if i initiate a dunk from way out, he does two tiny steps then leaps the rest of the way. we need to add in actual gather steps where they can pick the ball, take two lengthy strides (based on player physicals) to get to the basket instead". Answered 00:33: "sounds good" to: the strides decide where he leaves the floor; started far out he gets the long leap, closer they carry him to the rim; the longer way gives defenders more time. Measured (119 dunks at 6.2 m/s): the two steps cover 1.77 m in 0.35 s, then he leaves the floor 2.1 m out. The cause: `finGatherRun` 0.42 s comes from a paper that timed the jump itself, standing in for two running steps (`plantContact` in the reference).
+Question it answers: does a drive look like a drive?
+Could never produce: a higher or faster body; a dunk for a man who cannot reach the rim.
+Passes if: he picks the ball up further out and takes two real strides, long for a tall man at full run, short for a small or slow one, and goes up from where the second one lands.
+Spec: (a) The gather is two steps whose length and time come from his leg length and his speed, not one fixed time. References to start from: field athletes in a 10 m sprint, 5 to 10 m out: step 1.66 m (sd 0.11), on the floor 0.126 s, in the air 0.125 s (PMC4723183); the first of the two steps longer than the second, 1.30 and 1.12 m for 1.80 m men at a slow layup (core.ac.uk 78635667; small, steps not defined: use the ratio only). So about 3.3 m in half a second for a 1.8 m man at full run, scaled by leg length. Put both in `data/reference` with their limits and take the wrong use of `plantContact` out. (b) **Where he leaves the floor is where the second stride lands**, the strides stretched or cut by at most 15% to fit his window; pressed from further out he runs on first as now, so the long leap stays for who starts far. This replaces "the earliest point it possibly can" (CJ, 15 Dec) for dunks that can be nearer. (c) The button gives a dunk or layup from that much further out. (d) The ball is picked up at the first step and carried through both (no dribble after it; two steps, no travel). (e) The bots plan with the same numbers (`finishGatherTravel`), and everybody may act on him during it as now: the poke, the hand at the ball, M130's pass. (f) Drawn: the planted feet land where the strides say.
+Must not change: the jump itself, the window's reach (M131), a standing finish, a jump shot.
+Switch: `finStride` (on by default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded on. 2. Staged, bodies of 1.75, 1.98 and 2.20 m at 4, 6 and 8 m/s, dunk and layup: each step's length within 10% of the reference for that body and speed; the gather's path, time and take-off distance in a table, off and on. 3. `gather-steps.js` and `check:gather`: no slide over 2 cm a frame, the plant foot down at the take-off, every case. 4. `glass-check.js`: held ball or arm through the board 0. 5. Pressed from 3 to 8 m out in steps of half a metre: where he picks it up, where he leaves the floor; no step in it backwards. 6. Eight games off and on: finishes a game, made, stopped by a hand (`dunk-block`), points a possession. 7. A strip of CJ's own case (from way out), off above on, looked at.
+Order (rule 18): the regression, the check and two games before the push; the rest after it.
+Reading rule: the spread over games. Stop condition: if finishes made fall by more than a fifth, push nothing further and say where they are stopped: the Mediator asks CJ.
+Expected in CJ's game: from outside he gathers early, takes two big steps and goes up; a longer, more readable drive.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M111: A shot from behind the backboard is worth what it is really worth, and goes over the board
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: its calibration is a long run: the chat says what it takes first
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js
-CJ: wait | - | After M130: the same files.
+CJ: wait | - | After M147: the same files.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
