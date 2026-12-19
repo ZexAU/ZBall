@@ -562,11 +562,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M121: A miss that lands on top of the rim clanks too
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
 Result: -
 Area: src/fx.js, src/scoring.js (the line M112 added), tools/brick-count.js
-CJ: start | new chat | Misses that land on top of the rim clank again; shots that go in stay silent. Sound only, about 15 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX
 Born from: M112's Results and CJ's words.
 Why: CJ, 19 Dec 03:54, asked "Should a miss that lands on top of the rim and bounces out clank?": "gotcha. as you suspected, it would be a brick". And 19 Dec: "it should only happen on misses and hits on the outside of the rim". M112's Spec (the Mediator's) kept silent every touch inside the ring's radius: 43 of 117 misses from 3 m or more were silent.
