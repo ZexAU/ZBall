@@ -670,11 +670,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M146: A man a pass is coming to moves to it
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes        For: -
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes        For: -
 Owner: agent
 Result: -
 Area: src/teammate.js, src/five.js, src/passing.js
-CJ: start | a new Agent chat | Receivers stop standing like statues; can run beside M145.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words after playing, 20 Dec 00:22.
 Why: CJ: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". Measured (4 games of 5v5, 1,324 catches): 56% stand still when the ball is thrown, 55% half way, 59% as it arrives; in 2v2 27%, 26%, 29%. His catch plan is 'continue' (src/teammate.js 11 to 16): whoever stood goes on standing.
