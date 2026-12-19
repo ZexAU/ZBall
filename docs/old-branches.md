@@ -246,4 +246,13 @@ To bring one back: `git push origin <hash>:refs/heads/<name>` (if your clone lac
 
 ## Branches that can go
 
-None since 19 Dec 2026.
+For the next clean-up. CJ, 19 Dec 12:36, on the first four: "probably, they can go in the next cull session".
+
+| Branch | Commit | What it holds |
+|---|---|---|
+| `claude/dribble-hand-switch-pops` | `27558babdfbea70204729844acf7a1db2aa7a231` | a speed limit on the drawn dribble hand; main got its own the same night (#247). No pull request holds it: the commit may be cleaned up after it goes |
+| `claude/project-thread-bsbsxo` | `2073364f2caf18ea4ed22c40531cc9cd6635c7e3` | in main (#237) |
+| `claude/project-thread-gtgfk2` | `cc41064ffc2a56b506158fdf1190af63da65d9b8` | in main (#244) |
+| `claude/project-thread-wofhph` | `1289826ab13d627df63cbda4d1776977010a8f1d` | an unfinished guide-hand change; the motion-capture shot replaced it. No pull request holds its last commit |
+| `research/intent-gap` | `42268d210b490cdc94d1172aa53f694fb99444e7` | in main (#427) |
+| `night-1218` | (see the branch) | data only; when M108, M119 to M122 are done |
