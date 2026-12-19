@@ -26,7 +26,7 @@ function endShot(made, why) {
   if (made) { score.makes++; score.streak++; } else score.streak = 0;
   const tag = t.kind === 'free' ? t.src + ': ' : '';
   log(made ? 'MAKE' : 'MISS', tag + type + ' from ' + t.dist.toFixed(1) + ' m' + (t.crossed ? ', entry angle ' + t.entry.toFixed(0) + '°, ' + t.cross.toFixed(2) + ' m off centre at the rim' : t.closest < 50 ? ', closest ' + t.closest.toFixed(2) + ' m from rim centre' : '') + ', rim touches ' + t.rim + (t.board ? ', hit board' : '') + (why ? ' (' + why + ')' : '') + ' | ' + score.makes + '/' + score.att);
-  if (t.planned !== undefined || (t.kind === 'shot' && shotCall && shotCall.p == null)) shotCallResult(made, why);   // M116: a dunk by physics plans nothing, its call-out still says how it ended
+  if (t.kind === 'shot') shotCallResult(made, why);   // M141: every shot of the game tells its call-out how it ended, whatever aimed it (a dunk by physics or a shot with no measured aim point plans nothing)
   if (t.planned !== undefined && t.planned !== made && why !== 'blocked' && why !== 'stuffed' && why !== 'ball caught') log('WARN', 'Shot was rolled as a ' + (t.planned ? 'make' : 'miss') + ' but the physics ' + (made ? 'made' : 'missed') + ' it: the make map is out of date for this spot or tuning (run npm run calibrate)');
   toast(tag + (made ? type + '!' : type));
   fxShotEnd(t, made, type, why);                 // sound and callouts (src/fx.js); does nothing until frames are drawn
@@ -36,6 +36,7 @@ function endShot(made, why) {
 
 function stepHoop(dt) {
   hoopSupportCheck();   // M115: the switch moved
+  if (!(track && track.kind === 'shot')) shotCallDrop();   // M141: its shot was taken away with no result (a restart, a new game, the ball placed)
   const b = ballBody.translation(), v = ballBody.linvel(), r = P.ballRadius;
   const RIM = track ? track.h : hoopFor(b.x);
   const q = Math.hypot(b.x - RIM.x, b.z - RIM.z);

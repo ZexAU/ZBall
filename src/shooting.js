@@ -166,6 +166,8 @@ function showShotCall(ch, meter, contest) {
   shotCall = { p: ch.p, timing, why: bits.length ? ' · ' + bits.join(' · ') : '', result: null, until: Infinity };
 }
 function shotCallResult(made, why) { if (!shotCall || shotCall.result) return; shotCall.result = made ? 'MAKE' : why === 'blocked' ? 'BLOCKED' : why === 'stuffed' ? 'STUFFED' : 'MISS'; shotCall.until = performance.now() + 1800; }
+// M141: a call-out still waiting for its result when no shot of the game is in the air goes away. One exception: the rolled dunk (dunkPhysics 0) shows it from the roll, and the hand still has the ball down to the rim.
+function shotCallDrop() { if (shotCall && !shotCall.result && !(ctl.pending && ctl.pending.out)) shotCall = null; }
 function updateShotCall(pp) {
   if (!shotCall || performance.now() > shotCall.until) { callEl.style.display = 'none'; return; }
   _mv.set(pp.x, 0, pp.z).project(activeCam);
