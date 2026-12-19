@@ -272,7 +272,7 @@ CJ, 19 Dec 16:21: "i had issues with simulator things in my league project where
 
 An exact copy is not the aim: the game rewritten for the card would have to be rewritten at every change, and would drift. Instead:
 1. **M137, the mirror:** the same real moments in both, mechanic by mechanic. Nothing learns on a mechanic that differs. Run again after every change to play.
-2. **M138, height:** jump, reach, a ball that flies; hands decide. **M135:** a shot takes time, a bounce gets away, a sharp turn costs speed.
+2. **M135 first** (the mirror, M137, Done 19 Dec: 18 of 19 things wrong, these are the cheap ones): braking, a shot takes time, a bounce gets away, throw-ins, the lines. **Then M138, height:** jump, reach, a ball that flies; hands decide. The odds read again from tonight's games.
 3. **The bridge** (written when M120's net is known): a learned net plays the ten bots in the real game, headless and in Watch 5v5, behind a switch that is off. Needed before the first long learning, not after it.
 4. **Short rounds:** about 30 minutes on the card, then the net in the real game for some minutes, and the two compared: points a possession, passes, shots by place, rebounds. If the real game disagrees, stop, find the mechanic, mend it.
 5. **The last part in the real game itself:** at last night's speed (17 possessions a second on his PC) a night is about 490,000 possessions. Profiled 19 Dec, 240 s of 5v5: about half the time is today's bots thinking, which a net replaces; `makeChance` alone is 12%.
@@ -455,6 +455,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 - **The sim close to the game (CJ, 19 Dec 16:21, yes 16:34):** the plan of that name; M137, M138, M135.
 - **Left over from M128 (19 Dec, 17:06; not CJ's words):** (a) the dunker believes himself too safe: nearly every dunk that was stopped he had judged safe (`dunkHere`). (b) The man at the rim still reads the dunk's plan for when to jump (`rimJumpPlan`, src/help.js): against CJ's rule that nobody is told what he could not see; into the plan "What a player can see". (c) `npm run check:dunk` fails on main since `dunkPhysics` is on; the forms inside `npm run check` pass.
 - **Left over from H1 (19 Dec, 17:15; not CJ's words):** (a) in 2v2 a pass sent straight back at once is mostly lost (91% when the first pass flew 0.1 to 0.2 s): the passer may not catch again for 0.4 s (src/players.js about 188; a reading, not tested). (b) After M129 every man still goes at the first instant he may; real players mostly look first. (c) The ball goes straight back to the passer 39% of the time, 27% in the NBA. **For the sim (M138, M135): the same moment, counted the same way, not the flat 0.2 s of M120.**
+- **Left over from M133 and M125 (19 Dec evening; not CJ's words):** (a) the whoosh of a pass plays when the ball changes hands, not at a pass: 323 of 661 (`fxS.lr`, src/fx.js). (b) 9 of 34 made dunks have no clang: the gripping hand misses the ring by 0 to 3 cm of arm (`dunkGripTake`). (c) In the run-in, a foot whose toe is still on the floor is carried 5 to 7 cm when the gather begins (3 cases in 186).
 
 ## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
@@ -487,7 +488,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
-**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** **Changed 16:34 (CJ): no learning night tonight at all; the sim comes closer first (the plan of that name). Tonight his PC plays real games on the fixed game, all night, with M137's finer recording: M128, M136 and M105 in and checked before it starts; then whenever he is done with his PC (he asked why 22:00, 16:38: it was only the Mediator's guess).** M129 is wanted too: it changes what a pass and a dribble bring.
+**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** **Changed 16:34 (CJ): no learning night tonight at all; the sim comes closer first (the plan of that name). Tonight his PC plays real games on the fixed game, all night, with M137's finer recording: M128, M136 and M105 in and checked before it starts; then whenever he is done with his PC (he asked why 22:00, 16:38: it was only the Mediator's guess).** **Cleared 18:30: M126 to M129, M131, M133, M105 and the finer recording (M137) are in and checked. M136 may come in before it or not. M139 not unless the Mediator has checked it: start the games first, or M139 after them.** In the morning: the odds read again (`measure.js`), the mirror on 350 games, leaking out (M105 line 4), M102, and turnovers: about 40% of possessions now, 32% the night before. M129 is wanted too: it changes what a pass and a dribble bring.
 
 **Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do: talked 14:06 to 14:14; M126 to M130, and the plans "What a player can see" and "Roles go". (4) L1 and L2: talked 14:37 to 14:54 ("agree with your conclusion"): M108 closed, our scores are not swapped one by one, the fast court is the way. The Mediator ran L1's code on 200 of the night's own games (29 judged, unseen): learned value 1.68% explained (0.99 to 2.40), all our scores together 0.49%, our best score 0.10%; better than each by more than chance; shuffled answers below 0. So L2's yes holds on his games too. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
 
@@ -516,6 +517,10 @@ CJ: start | his PC | Double-click delete-old-branches-2.cmd (sent in the Mediato
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
 
+- M129: Watch bots: can you follow who has the ball now? A bot near a line pulls up rather suddenly.
+- M105: Watch 5v5: defenders stand off their men and cut out passes.
+- M131, M128, M133: dunks: none through the glass, some stopped by a hand, a clang only when the ring is touched.
+- M125: after a shove in the air a quick extra step, which may look like a skip.
 - M68: two real steps into a layup or dunk, no kick. Any drive to the rim.
 - M114: the far half softly striped in half-court games.
 - M124: play a game: your jump on defence always answers, no odd bot passes into space.
@@ -525,11 +530,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M139: A man who goes straight up at a dunk goes up with both hands
-Status: Open, after M136 and M129        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
+Status: Open, after M136        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
 Owner: agent
 Result: -
 Area: src/defender.js, src/skeleton.js, src/bot.js (only `dunkHere`)
-CJ: wait | - | After M136 and M129: the same files.
+CJ: wait | - | After M136: the same file.
 Roadmap: line 1, independent learning.
 Born from: M128's stop condition (archive).
 Why: CJ, 15 Dec: "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". M128 (in the archive: read its Results and Verdict) stops a third of the contested dunks, nearly all from the side or low; a 2.10 m man straight in the line, up in time, has his hand on the ball 20 times of 20 and loses every first touch: 19 to 33 N s behind one hand against the dunker's 35 to 49. A man who walls up has both arms up.
@@ -548,90 +553,12 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M137: The mirror: the same real moments in the game and in the sim, side by side
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before any learning; its better recording is wanted in before tonight's long run of games: push that part first
-Owner: agent
-Result: mostly | The mirror works and catches faults made on purpose: on 40 games only 1 of 19 lines of the sim is close to the game (what becomes of a pass); to be sure to 2 points on rebounds it needs about 350 games, which tonight's run gives.
-Area: tools/court/mirror.py, tools/court/mirror.js, tools/stall-find.js, tools/stall-hunt.js, tools/stall-hunt.cmd
-CJ: -
-Roadmap: line 1, independent learning.
-Born from: CJ's words.
-Why: CJ, 19 Dec 16:21: "i had issues with simulator things in my league project where something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work. can we look into making the sim as close to the game as possible?"; 16:34: "ok lets close the gap the best we can". `check.py --draws` proves only that the court draws what its tables say, not that the tables are the game. Known already: a loose ball goes by distance alone, no height, no jump.
-Question it answers: put the same men and the same ball in the same places, let them move the same way: does the same thing happen?
-Could never produce: a better sim (M138, M135). It says where it is wrong and by how much, and the order to mend it in.
-Passes if: for each thing that can happen with a ball, one line says how often it happens in the game, how often in the sim from the same moments, and whether that is close enough; and a sim broken on purpose is caught.
-Spec: (1) **The recording, first, pushed by itself:** the track files already hold everybody's feet height and the ball's height, five rows a second: too few for a jump of 0.66 s. Make the rows of chosen moments 30 a second (from 0.5 s before to 2 s after a shot, a pass, a ball off the ring, a loose ball, a poke), keep 5 in between, and say how big a night gets (under 10 GB, or fewer games get it). The double-click file uses it; the launcher reads that file. The game plays the same with it on or off. (2) **The moments:** from games of today's main (play 40 here; tonight's run gives thousands): start, who was where, how each moved, and what came of it. (3) **The mirror:** the court is set to the start, every man is made to run (and jump, once it can) as he really did, and what follows is the court's own: who gets the rebound, the loose ball; a pass caught, stolen, tipped; a shot in, blocked, missed, and where the miss comes down and how high; a dribble lost. And bodies: asked to run where he ran, is he there on time? Each moment 50 times with other dice. (4) **The report:** a line a mechanic, split by what should matter: for a rebound the nearest man's lead, who jumped, the hands' heights; one command, under five minutes, with the ten worst moments as drawings from above.
-Must not change: the court (report only); how the game plays.
-Switch: none (tools).
-Pass lines: 1. The same game's record with the new rows on and off: the same game, step for step. 2. The mirror held against itself (half the game's moments against the other half): every line "close enough". 3. Broken on purpose (every man's reach 30 cm longer; misses that come down 1 m further; passes 20% faster): each caught on its own line. 4. The report on today's court, with rebounds first.
-Order (rule 18): the recording before the push; then the rest.
-Reading rule (the Mediator's): close enough is within 2 points over all moments of a mechanic and within 5 in every split with 200 moments or more. Where the half-against-half spread is wider than that, say so: more moments are needed, not a wider rule. Stop condition: none.
-Expected in CJ's game: nothing. A list: what the sim gets right, what wrong.
-Results (Agent): 19 Dec, about 2 h 20 min against 75 (the 40 games alone took 48 minutes here).
-**Commits:** de6bcca (the recording), a0ffc2c (the mirror), 6c5f529 (its bar for chance), and the one that sets this.
-**Files:** tools/stall-find.js, tools/stall-hunt.js, tools/stall-hunt.cmd, tools/court/mirror.js, tools/court/mirror.py. **Outside the Area:** tools/track-check.js (it must read the new lines), tools/court/measure.js (its log reader is now a function the mirror shares, so there is one reader and not two; numbers.json made from one game is the same file byte for byte before and after), CLAUDE.md (one sentence), docs/STATE.md (my bullet), docs/handoff-assets/sim-results/m137-report.txt and m137-mirror.html (the whole report; the ten worst moments drawn). Nothing in `src/`, nothing in court.py; `regression.js` and `npm run check` not run, as no file they test changed.
-
-**The recording.** New lines (F, f) in the same track file, 30 a second from 0.5 s before to 2 s after every ball that leaves a man's hands, touch of ring or board, end of a shot and pass on the floor; the 5-a-second rows stay as they were, so old readers read on. That is about 4 in 5 steps of a game.
-- Size: 1.02 MB a track (before: 0.48), with log and stats about 1.5 to 1.7 MB a game: 9 to 10 GB at 6,000 games. The run measures it at its start and, if the night would pass 10 GB (`--max-gb`), gives the finer rows to one group of four seeds in two (or three ...); seen to act with the limit set tiny (`--max-gb 0.004`: seed 4 with the finer rows, seed 5 without). `--fine 0` turns them off.
-- The launcher builds the same line as the .cmd (`node launcher/runs-test.js --only cmd`: ALL OK). Not run on Windows.
-
-**Line 1, on and off: met.** Seed 1 (before today's merges) and seed 41 with explore 0.5 (on 177f9b2 merged): the whole log identical (21,494 lines in seed 41), every 5-a-second row and possession line identical, the game's record identical but for the time of day. `track-check.js`: 200 and 100 rows picked at random and played again, largest difference 0.5 cm; 40 of 40 files pass.
-
-**Line 2, the mirror against itself: partly met.** Nothing is called wrong: half the games against the other half, 200 tries, 44 of 3,200 wrong (1.4%; the bar is set for 1%). But with 40 games the halves themselves lie more than 2 points apart in 11 of 16 lines (rebounds 2.1 to 3.5, loose balls 2.5 to 3.2, shots 2.5, misses 3.3 to 3.6), so "close enough" cannot be said of a half there. Needed: about 8,500 moments a line, for rebounds and misses about 350 games. The court against its own answers: 13 of 16 lines close enough, 3 too few to tell, none wrong.
-- Corrected on the way, so you can judge it: the first bar for "more than chance" was 2.5 spreads, and the check failed (165 of 3,200 tries, and one false alarm in the court against itself), because a line is looked at up to some 60 times (its answers, in every split). The bar now allows for that: a line with nothing wrong is called wrong 1 time in 100. Your 2 and 5 points are untouched, and the word on each of line 4's 19 lines stayed the same (one split of theirs changed).
-
-**Line 3, broken on purpose: met.** `mirror.py <folder> --check`, ALL OK, 342 s:
-| Broken | Its own line | Also wrong |
-|---|---|---|
-| reach 30 cm longer | rebounds, from the ring until somebody has it: "1.5 s or more" -10.1 points (chance 2.4) | who gets it (rebounds, loose balls), time to the catch |
-| misses 1 m further | how far from the ring it comes down: "0.75 to 1.5 m" -27.0 (3.3) | nothing |
-| passes 20% faster | in the air until caught: "under 0.3 s" +10.1 (0.9) | what becomes of a pass, throw-ins' time |
-
-**Line 4, today's court** (`python3 tools/court/mirror.py <folder>`, 40 games, 27,135 moments, 50 copies: 162 s on 2 cores). 1 of 19 lines close enough. Points off, sim less game; the one answer farthest off; chance 0.4 to 2.6:
-| | Game | Sim | Men on their real spots |
-|---|---|---|---|
-| Rebounds: the nearest man gets it | 73.8% | 47.6% | 49.6% |
-| Rebounds: the other side gets it | 66.4 | 53.7 | 54.2 |
-| Rebounds: nobody within 3.5 s, or out | 2.9 | 14.8 | 13.9 |
-| Rebounds: a man who jumped gets it | 89.5 | 65.8 | 67.5 |
-| Rebounds: only the nearest jumped, he gets it | 94.7 | 50.6 | - |
-| Rebounds: had within 0.5 s of the ring | 39.8 | 20.4 | 20.8 |
-| Loose balls: had within 0.3 s | 14.5 | 41.9 | 42.5 |
-| Loose balls: the other side gets it | 55.7 | 32.8 | 34.0 |
-| Passes: caught | 94.0 | 94.0 (close enough) | 93.1 |
-| Passes: caught within 0.3 s | 40.6 | 38.4 | 39.0 (close enough) |
-| Throw-ins: caught | 95.9 | 91.5 | 91.1 |
-| Shots: in | 50.1 | 61.4 | 59.6 |
-| Shots: a dunk is blocked | 11.6 | 0.2 | - |
-| Shots: 1.8 s or more from start to ring | 33.3 | 2.6 | 2.6 |
-| Misses: down within 0.75 m of the ring | 38.4 | 21.3 | 24.9 |
-| Dribbles: a second of it, kept | 93.1 | 95.8 | 95.9 |
-| Bodies: within 0.3 m of where he ran, 0.5 / 1 / 2 s | all | 89.7 / 85.5 / 83.3 | - |
-Not in the sim at all: how high a miss goes (the middle one 3.22 m, one in ten over 4.15); the bounce that gets away (4.8% of the stretches of dribbling).
-
-**What seems to cause it, and the order I would mend it in** (a proposal):
-1. *Braking.* The court lets a man brake at 6 m/s each second, the median of the game's braking; men in the game stop from a sprint in 2 to 3 tenths. With legs as strong as they like the same men are on their spots 99.8% of the time; with 9 for 6, 94 to 95%; with 12, 96 to 98 (8 games). One number in numbers.json (`body.decel`).
-2. *A shot leaves the hand at once.* In the game a jump shot leaves the hand 0.38 s after it begins, a layup 0.80 and a dunk 0.94 (the middle ones). And the odds of where a miss lands were read from where the ball left his hand, but the court looks them up from where the shot began: part of the misses' 17 points (M135).
-3. *The numbers are from the night of 18 Dec*, before M126 to M128. Read again from 20 of today's games and tried on the other 20: shots in, +13.3 becomes +3.8; misses' distance 17.2 to 15.5; rebounds and loose balls hardly move (24.5 to 23.3, 26.3 to 25.6). So those are the court's way of giving out the ball, not old odds.
-4. *Loose balls and rebounds by distance alone*: a poked ball is taken at once by whoever stood there, and a miss at a man's feet lies for seconds (M138).
-5. *Throw-ins:* 4.4% fall with nobody there, 0.1% in the game. `reach` is the 95th in 100 of real catches, so about 5 in 100 are just beyond it.
-6. *The lines:* the game whistles a man 0.12 m before the line (13.88 and 7.38), the court on it; and a miss in the air over the end line is out at once on the court, while in the game it can still be caught.
-
-**How it is asked** (more at the top of mirror.py): a rebound starts at the ring with the place and time the real miss came down given, as the men ran there because of it; where misses come down has its own line. Each man asks for the run that brings him where he really was two tenths later (looking one tenth ahead he overruns his stops: 74.8% there after 1 s, against 84.7). Hands' heights are feet plus standing reach; whether the arms were up is not in the recording. "Who jumped" counts until the ball was had.
-
-**Not done or not sure:** men do not jump in the sim (it cannot yet); `drive()` has their real feet heights ready for M138. The 40 games are from three commits of today (20, 4 and 16 games: main moved and I pulled while they played), all before M105, M129 and M133 were in. The 5-points rule is judged only in splits of 200 moments, so few-moment splits are shown in the page and not judged. Not tried on a graphics card or on Windows. At 300 and more games it will take longer than five minutes on two cores (40 games: 162 s); it uses every core up to 16.
-**Follow-up proposed:** run the mirror on tonight's games (`--games 350`), after `numbers.json` is made again from them, before M138 starts.
-**CJ should see:** nothing in the game.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M138: The sim gets height: men who jump, hands that reach, a ball that flies
-Status: Open, after M120 and M137        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 150 minutes (120 building, 30 running)        For: before any learning that counts
+Status: Open, after M135        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 150 minutes (120 building, 30 running)        For: before any learning that counts
 Owner: agent
 Result: -
 Area: tools/court/ (court.py, check.py, view.html, measure.js)
-CJ: wait | - | After M120 and M137: one works in the same folder, the other says what has to match.
+CJ: wait | - | After M135: the same files.
 Roadmap: line 1, independent learning.
 Born from: CJ's words.
 Why: CJ, 19 Dec 16:21: "my main concern is jumping doesnt exist, but even if they're dots, we can simulate the jump through a state in the game. so the sim might learn that rebound contests dont exist because we didnt allow it to, they just went to the tallest player every time"; 16:34: "ok lets close the gap the best we can, we'll likely pick things up as we go to say if it's too slow to be worth it or if we can push it further."
@@ -693,68 +620,26 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M135: The fast court stops giving things away: the ball can get away from a dribbler, and a shot takes time
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 45 minutes (30 building, 15 running)        For: before the learning night
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before the learning night
 Owner: agent
 Result: -
 Area: tools/court/court.py, tools/court/check.py, tools/court/measure.js
-CJ: wait | - | After M138: the same files.
+CJ: start | new chat | The sim's first five faults, found by the mirror: braking, how long a shot takes, where a miss lands, throw-ins and the lines. Over an hour. Nothing in your game changes.
 Roadmap: line 1, independent learning.
 Born from: M119's own list of holes (1 to 3), and M118's points 3 and 6.
 Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined"; a hole in the court is an outcome decided before the night: bots that learn from points find it within minutes and the night teaches nothing else. Three things cost something in the game and nothing on the court: holding the ball beside a defender, a shot, a sharp turn.
 Question it answers: is what wins on the court something that could win in the game?
 Could never produce: jumps, dribble moves, screens.
 Passes if: standing still with the ball beside a defender, shooting with a man a step away, and turning on the spot at full speed cost on the court what they cost in the night's real games.
-Spec: (1) **The bounce that gets away:** the `pickup` table (in `numbers.json` since M118) drawn as `dribble` is: "has to pick it up" ends his dribble: he may pass or shoot, not run on; the game's 5 seconds for a held ball closely guarded, if the game has it (`src/rules.js`), else nothing added. (2) **A shot takes time:** from the decision to the ball leaving the hand, by kind (jump, layup, dunk), measured in the night's logs by `measure.js` (M119's estimates: 0.4, 0.8, 1.0 s; measure, do not copy); he moves on as the game's shooter does, the contest is read at the release, the defenders see him begin. (3) **A sharp turn costs speed:** from `bodies` (from 6 m/s, 70 to 110 degrees keeps 40%, 150 to 180 keeps 20%).
+**The mirror's word (M137, in the archive: read its Results; `docs/handoff-assets/sim-results/m137-report.txt`):** 18 of 19 lines of today's court are wrong. These are the cheap ones, in its order; jumping and who gets a ball in the air are M138's.
+Spec: (1) **Braking:** 6 m/s each second is the middle of what men did, not what they can; they stop from a sprint in 0.2 to 0.3 s. From the tracks (30 rows a second now), what they can do, by speed; not a number picked because the line turns green. (2) **A shot takes time:** from the decision to the ball leaving the hand, by kind, as the game's shots really took (the middle ones 0.38, 0.80 and 0.94 s); he moves on as the game's shooter does, the contest is read at the release, the defenders see him begin. The odds and where a miss comes down are looked up from where the ball left his hand. (3) **The bounce that gets away:** the `pickup` table, drawn as `dribble` is: "has to pick it up" ends his dribble: he may pass or shoot, not run on. (4) **A sharp turn costs speed:** from `bodies`. (5) **Throw-ins** fall with nobody there 4.4% of the time, 0.1% in the game: the reach at a catch. (6) **The lines:** out where the game whistles it (a man 0.12 m before the line; a ball in the air over it is not out yet).
 Must not change: what M119's checks hold; the door M120 uses (tell in the Results if it must).
 Switch: none (tools). Each of the three can be turned off in the file, for pass line 2.
-Pass lines: 1. `check.py` and `check.py --draws` ALL OK, with the new table drawn 100,000 times. 2. Each of the three, on and off, in a staged case of 10,000 drawings: a man holding the ball for 5 s at 0.7 m from a defender; a jump shot with a man coming from 2 m; a 180 turn at 6 m/s: within chance of the night's own numbers when on. 3. M120's learner still runs.
+Pass lines: 1. `check.py` and `check.py --draws` ALL OK, with the new table drawn 100,000 times. 2. **The mirror** (`mirror.py`, 40 games or more; make your own with `tools/stall-hunt.js`, or ask CJ's PC through the Mediator): bodies, the time a shot takes, where a miss comes down, throw-ins and the dribble's line close enough by its own rule, or the number left and why. The table before and after, every line of it, also those that got worse. 3. M120's learner still runs (`learn.py --toy`, `--check-eyes`); what it reads of the court is in M120's Results. 4. Possessions a second on the processor, before and after.
 Order (rule 18): all before the push.
-Reading rule: chance as in `--draws`. Stop condition: none.
+Reading rule: the mirror's. Half the games to set a number, the other half to judge it. Stop condition: none.
 Expected in CJ's game: nothing.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M133: The slam is heard only when something slams
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
-Owner: agent
-Result: done | A dunk slams only when the ball or the gripping hand meets the ring, at that moment; before, most slams played late, when a man who had dunked earlier got the ball back.
-Area: src/fx.js, tools/brick-count.js
-CJ: -
-Roadmap: line 3, better UI and UX.
-Born from: CJ's words.
-Why: CJ, 19 Dec 14:58, with his bug log (`mediator/buglogs/2026-12-19-1457-dunk-running-away.json.gz`, game second 245.73): "a dunk was attempted, the player was pushed out, the arms didnt visually reach the rim, but the brick sound played". The ball was let go 1.49 m from the rim's centre and 0.86 m under it. The cause: src/fx.js (about line 517) plays the rim, the board, the crowd and the shake for every dunk at its release, whatever was touched. In 200 games of the night 430 of 2,694 dunks (16%) let go over 0.6 m from the centre, where nothing is near the ring. M112 and M121 left this cue alone.
-Question it answers: does a sound at the rim mean the rim was touched?
-Could never produce: another sound; a better dunk (M131).
-Passes if: the slam's clang, the glass, the shake and the crowd's "ooh" come only when the ball or the dunking hand really meets the ring or the glass; a dunk that falls short is silent but for what it does hit.
-Spec: the cue waits for the touch: the ball or the gripping hand against the ring (as the game already knows: the grip, the rim hit), or the ball against the glass, from the release to the moment it is past; each once. The "ooh" for a dunk that goes in or a real slam on the ring; a dunk that misses everything gets what any miss gets.
-Must not change: the cue of a dunk that does touch; M121's clank; the game.
-Switch: `dunkCueTouch` (on by default); off as today.
-Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check`. 2. `node tools/brick-count.js`, 2v2 seeds 1 and 2: dunk cues with a touch as before, without one 0; say how many there were.
-Order (rule 18): all before the push.
-Reading rule: exact, seeded. Stop condition: none.
-Expected in CJ's game: a dunk that comes up short makes no clang.
-Results (Agent): built and pushed, commit e4a7063. Counted, not listened to.
-- **Files:** `src/fx.js`, `tools/brick-count.js`; outside the Area: `src/finishing.js` (two one-line calls that tell the sound a dunk has left the hand and whether it took hold of the ring; no play in them), and the shared `src/tuning.js`, `src/panel.js`.
-- **The cause is bigger than the Spec's.** The cue watched `ctl.lastRelease`, and `ctl` belongs to whoever has the ball. So (1) a dunk of minutes ago looked new each time its man got the ball back, and slammed then, anywhere on the floor; (2) a dunk that went in handed the ball over in the same step, so its own slam was not heard as it happened. The cue now follows the dunk itself.
-- **What sounds now:** the ring touched, by the ball or by the hand that grips: the same slam as before (clang, glass rattle, shake, "ooh"), once, at the touch, until the shot has ended or the ball is out of the net. The glass alone: one thud, no clang, no shake. Neither: nothing but what any miss gets; the "ooh" also for a dunk that goes in. The make's own swish, word and small shake (0.25) are unchanged.
-- **Pass line 1:** `node tools/regression.js` "same as baseline", browser and headless, switch on and with the default set to 0. `npm run check` passes (exit 0). Run with CHROMIUM_PATH at the installed Chromium (1243); Playwright's own was not there.
-- **Pass line 2:** `node tools/brick-count.js --seeds 1-2` (2v2, 38 dunks; `--set dunkCueTouch=0` for before, `--dunks` lists each):
-
-| | Before | Now |
-|---|---|---|
-| Slams heard | 55 | 25 |
-| at a dunk that touched the ring (25 dunks, all by the hand's grip) | 2 | 25 |
-| at a dunk that touched nothing (13: 4 missed, 9 went in) | 5 | 0 |
-| with no dunk at the rim at all (the stale ones) | 48 | 0 |
-
-  "With a touch as before" is therefore not literally so: 2 became 25, because they were missing. The any-shot clanks are the same, 18 on misses, 0 on makes, and so are both games (39/78, 43/72).
-- **Staged, because these two games had none** (a throwaway script, not kept): ball on the front of the ring, slam 0.15 s after the release, at the touch; glass only, one thud; glass then ring, one thud, then clang and "ooh" without a second thud; short of everything, silent.
-- **Not done:** not listened to; his bug log's moment (245.73) was not replayed, the same kind of dunk (let go 0.36 to 2.04 m out, under the ring) is silent 4 of 4; the online friend's screen gets the host's cues as before, not run online.
-- **For the Mediator, to judge:** 9 of the 34 dunks that went in have no clang, only net, crowd and word: the ball went clean through and the game says the hand did not take the ring. It missed by very little: the hand is 17 to 19 cm from the ring (limit 21 to 22), but the shoulder is 0 to 3 cm further from the ring than the arm is long. If CJ finds those too quiet, the question is the grip's (`dunkGripTake`, src/finishing.js), which is play, not sound.
-- **Proposed follow-up:** the whoosh of a pass has the same fault: 323 of 661 in these two games play when the ball changes hands, not at a pass (`fxS.lr` in src/fx.js). Left alone: not in the Spec.
-- **What CJ should expect:** a dunk that comes up short makes no clang; a dunk that grabs the ring clangs as it happens; no clang out of nowhere when somebody catches the ball.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -783,57 +668,12 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M129: A bot needs a moment once he has the ball, as a person does
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: built after brief H1 (branch overnight, docs/research/overnight/QUEUE.md; CJ, 19 Dec 14:23: "can you write it as a research brief to see how that would actually play out?"); the Spec below is mended from its report (19 Dec, 17:15): read `docs/research/overnight/H1-catch.md` on branch `overnight`, its settings runner is in `tools/research/catch/` there
-Owner: agent
-Result: done | A bot who gets the ball now waits until he has seen it before he passes, shoots, drives or turns: never under 0.2 s, about 0.3 to 0.4 s where he had no warning; till then he runs on, brakes before a line, or holds it.
-Area: src/bot.js
-CJ: -
-Roadmap: line 2, fix what learning reveals.
-Born from: CJ's words.
-Why: CJ, 19 Dec 14:14: "then there's an issue with our reaction time. cause these fuckers are QUICK. like they'll do a sequence of moves before i can observe who has the ball". Measured by the Mediator, 50 games of the night with no exploring (`mediator/checks/first-move.py`): the first thing a man does with a ball he has just got comes after 0.01 s in the middle case, 77% within 0.1 s; where it is a pass, half leave within 0.1 s. The blind watcher saw it too (W1: 34% of passes after under 0.15 s, often straight back). The cause: `botDecide` (0.2 s, a person's 150 to 300 ms) holds him back only when he changes his mind; a man who has just got the ball has no choice yet, so his first one is instant (src/bot.js, `decide`: the wait asks for `this.choice`). He sees the others `react` (0.18 s) late, but acts on having the ball at once.
-Question it answers: can CJ follow who has the ball?
-Could never produce: slower running or a slower game clock; a bot that reads a body instead of being told (the plan "What a player can see").
-**What H1 found (300 games, and 12 NBA games of tracking):** three ways were played. Waiting the full time after every catch costs a third of the attack's points. Letting the ball's flight count towards the moment he needs, with at least 0.2 s for his hands, and braking before a line, costs nothing: points a possession 1.17 to 1.21, turnovers 33 to 32 per 100 possessions, balls carried out 13 to 6, a third man on the ball within a second 8.8 times a game to 1.5. That one is built. In the NBA the first thing one can see comes after 0.7 s in the middle case; ours stays quicker than that.
-Passes if: a bot who gets the ball does not pass, shoot, drive or turn until he has had time to see where he is: about 0.2 s where he saw it coming, up to 0.4 s where he did not; till then he carries on as he was moving, brakes if that would take him out, or holds it.
-Spec: 5v5, 2v2 and 1v1. Getting the ball is news like any other: his first choice as the handler comes his reaction time plus his decision time (both as they are, with their spread and what IQ adds) after **the ball set off to him**: from the last hand, body, rim or board it came off. **The time it was in the air counts; he waits out what is left,** and never starts a throw, a shot or a drive under 0.2 s after it is in his hands (an estimate: no study of a pass from a catch was found; the wind-up comes on top). He chooses on what he sees his reaction time before he acts; he has watched the others while it flew (today his first look is not late at all: `viewAll` starts an empty memory at the catch, src/bot.js about 409). Meanwhile he keeps the line he was running, with a dribble if he has one, **unless it takes him over a boundary: then he brakes. The line is not news to him.** Slow or standing, he holds it, and protects it if a man is near. A putback under the rim is as quick as a jump shot's own gather. The same for a steal, a rebound and a loose ball.
-Must not change: a person's input; how the others react; the decision time itself.
-Switch: `botCatchSee` (1 on, the default); off as today.
-Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded with it on. 2. `first-move.py` on 4 games, off and on (make it leave out a dribble that only carries on his run): first moves under 0.2 s: 0; the middle case 0.3 to 0.5 s where he had not seen it coming, about 0.2 s where he had. 3. Ten catches as a strip, looked at: he does not freeze while running on. 4. After the push, 20 games off and on: turnovers, balls carried out, 5-second calls, points a possession, possession length, a third man on the ball within a second; beside H1's "C brakes".
-Order (rule 18): lines 1 to 3 on two games before the push; line 4 the Mediator's.
-Reading rule: the spread over games. Stop condition: if balls carried out rise by over a fifth, say so beside the result, and the Mediator decides.
-Expected in CJ's game: the ball stays with a man long enough to see him; no more flicking it back and forth.
-Results (Agent): built 19 Dec, commit 7473df9, on main with M105 and M133 in it. All numbers below are from that merged code unless it says otherwise.
-- **Files.** `src/bot.js` (`NEWS`, `newsStep`, `newsTouch`, `Bot.seeBall`); **outside the Area, one line each:** `src/rules.js` (`rulesTouch` tells it which body the loose ball met) and `src/players.js` (`controlFrame` reads it before each input, so a ball thrown by a person counts too); `src/tuning.js`, `src/panel.js` (the switch and `botCatchHands` 0.2), `src/bugroots.js`, `tools/baseline.txt`; `mediator/checks/first-move.py` (line 2 asks for it); `CLAUDE.md`, `README.md`, `docs/bot-iq.md`, `docs/STATE.md`, `docs/DECISIONS.md` Part E.
-- **How it was read.** Under 2.5 m/s (the bot's own `moveSpeed`) is "slow": he holds it. Braking: he lets the stick go once his run plus a 6 m/s2 stop would take him within 0.3 m of a line (H1's "C brakes"). A putback (a rebound in layup range off the rim or glass) waits for his hands only, 0.2 s, not the rest of the moment; a jump shot's own gather is 0.18 s (`shotGatherTime`), under the 0.2 s you set, so 0.2 holds. If one of these is not what you meant, say so.
-- **One thing is better than H1's copy:** with a man near, a jogging stick is only a slide, so "runs on" slowed him (4.8 to 3.5 m/s in 0.2 s, no line near). He now keeps the speed he had (5.4, 5.4, 5.4 m/s).
-- **Line 1.** `node tools/regression.js` with `botCatchSee` 0: "same as baseline" in the browser and headless. Recorded again with it on: only games with bots change. `npm run check`: exit 0 on the merge with M133. On the last merge (M105) it stopped at `tools/mocap/shot-live.js` (the 1.75 m elbow); every check after it was then run by hand and passed. That test failed 2 of 17 runs here and 1 of 15 on main without M129, no bot plays in it, and it is the known one in STATE's proposals.
-- **Line 2,** `first-move.py`, two 5v5 games (seeds 41 and 42, average builds, IQ 100), **two and not four**, as "Order" says. First moves under 0.2 s: **849 of 912 off, 1 of 711 on**; the one is a poke that took the ball off him after 0.19 s, not a move of his. Middle case 0.02 s off, 0.21 s on (passes 0.08 to 0.28, wind-up included). The script now leaves out a dribble that only carries on his run, the man who takes a throw-in, and a ball the whistle takes.
-- **H1's own ruler on the same games** (`run.js --mode A`, reads only), first act one can see, two games each:
-
-| | under 0.2 s, off | under 0.2 s, on | middle, on: came under 0.1 s | middle, on: came over 0.3 s |
-|---|---|---|---|---|
-| 5v5 | 892 of 915 | **0 of 707** | 0.32 s | 0.20 s |
-| 2v2 | 450 of 470 | **0 of 448** | 0.33 s | 0.20 s |
-| 1v1 | 85 of 91 | **0 of 74** | 0.25 s (2 cases) | 0.20 s |
-
-- **What it did to those games, two each, so a hint and no more** (off to on): 5v5 points a possession 0.67 to 0.89, turnovers per 100 possessions 48 to 44, carried out and other balls out 22.4 to 9.8, a third man on the ball within a second 28.5 to 3.5 a game, possession 8.6 to 10.6 s; 2v2 0.72 to 0.93, 35 to 32, 7.3 to 5.7, 1.5 to 0.5, 7.4 to 7.9 s. Balls poked away in 5v5 rose, 17 to 31 in two games, as H1 found. The stop condition (carried out up by a fifth) did not trip.
-- **M105 and this one:** with M105 alone the pinball was far worse than before it (28.5 a game against 9.5 on the main just before it).
-- **Line 3.** `mediator/evidence/m129-catches.jpg`, 5v5 seed 43, the first seven catches on the run and the first three slow ones, not picked; filmed just before M105 was merged. Looked at: on the run he keeps his line and speed; two brake at a line; the slow ones hold it. Nobody freezes while running on.
-- **Still wrong, not touched:** a man who brakes with the ball held stops dead, 6.9 m/s to 0 in about 0.15 s and 0.7 m. It is the game's own two-step pick-up, the same when a person lets the stick go (M123's subject); it shows more now because bots brake at lines.
-- **Found and mended on the way:** the first version broke the bug log's replay (it kept the men themselves in its record, not their ids); `replay-check.js` caught it and passes.
-- **Not done:** line 4 (the Mediator's). Not looked at as drawn bodies on screen. A low IQ was played in one 2v2 game only, before the last two merges (IQ 50: middle case 0.35 s, none under 0.2). The thrower of a throw-in can still pass 0.19 s after he picks the dead ball up: that is M89's clock, and the Spec does not name it. 1v1 and the AI team-mate of free play: that team-mate is not a bot in this sense and is as before.
-- **What CJ should expect to see:** the ball stays with a man long enough to see who has it; a bot who catches on the run dribbles on a step before he does anything; near a line he pulls up, rather suddenly.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M130: A bot or a person can turn a shot into a pass
 Status: Open, after M129        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: not needed for tonight
 Owner: agent
 Result: -
 Area: src/handling.js, src/shooting.js, src/finishing.js, src/control.js, src/bot.js
-CJ: wait | - | After M139 and M129: they change the same files.
+CJ: wait | - | After M139: they change the same files.
 Roadmap: line 1, independent learning.
 Born from: CJ's words; S4 row 7.
 Why: CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". Today nothing stops a shot or a finish once it has begun: of 63 finishes in two games 14 had a man on them and a free team-mate whose shot was worth over a point.
@@ -848,53 +688,6 @@ Order (rule 18): lines 1 to 3 before the push.
 Reading rule: the spread over games. Stop condition: none.
 Expected in CJ's game: kick-outs from drives, by bots and by you.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M125: The foot that lands in a layup or dunk stays where it comes down
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: -
-Owner: agent
-Result: done | In a layup or dunk, a bumped player's landing foot now stays where it comes down; about 1 drive in 75 he takes a quick extra step instead.
-Area: src/anim.js, tools/gather-steps.js
-CJ: -
-Roadmap: line 3, better UI and UX.
-Born from: M68's verdict (CJ's words, 18 Dec 02:32: "the player started donkey kicking/skateboarding to the ring").
-Why: M68 made the two real steps. On new seeds (21 to 28, 173 watched gathers) 9 still had a foot that moved 5 to 9 cm in one picture, and 2 of 172 had no foot down at the take-off.
-Question it answers: does a planted foot stay planted when he is bumped on the way up?
-Could never produce: a different take-off; the bump itself (a body moved up to 29 cm in one step is the physics).
-Passes if: in watched 5v5 and 2v2 drives no foot that is down, or in its last pictures of coming down, jumps on the floor.
-Spec: two of the nine were traced to the rule in `animPGFeet` for a man shoved off his path: past 5 cm it picks a new landing spot even for a foot in its last picture of coming down. No new spot in the last part of a step (say from when it is under a height or a time you choose, and why); he may take an extra quick step after it instead. Trace the other seven first: three happen before the gather, in the run-in; name their cause, mend it here only if it is the same rule.
-Must not change: the gather's timing and the take-off; the switch-off path.
-Switch: inside `gatherSteps` (it mends it); with `gatherSteps` 0 as before.
-Pass lines: 1. `node tools/regression.js` "same as baseline", browser; `npm run check`. 2. `node tools/gather-steps.js`, scripted: as M68 (slide 0.5 cm at most, plant foot missing 0 of 80). 3. Watched, seeds 21 to 28: pictures in which a landing or planted foot moves over 2 cm: 0 in the gather (9 before, 6 of them in the gather); no plant foot at the take-off: no more than 2 of 172. 4. One of the traced cases drawn before and after (seed 21, 5v5), looked at.
-Order (rule 18): lines 1, 2 and 4 before the push; line 3 the Mediator's.
-Reading rule: exact, seeded. Stop condition: if it only goes by letting the foot skate, stop and say so.
-Expected in CJ's game: hard to notice: no small foot jumps in traffic.
-Results (Agent): built, commits fce5468 and dd049a1. Started 17:20, pushed about 18:50: well past the 25 minutes, see the end.
-**Files:** src/anim.js (`animPGFeet`, the gather's branch only), tools/gather-steps.js (what each foot and the body did per picture in `--json`; two new counts: "coming down" = a foot over its spot moved over 2 cm in its last 5 cm, "again" = the extra step). Outside the Area: docs/research/foot-skate.md 11.1 and two pictures, docs/STATE.md (my bullet).
-**What changed, three lines:** (1) a shove no longer moves the spot of a foot that is over it with only the way straight down left (`F.down`, about the last 4 cm of height): moved then, it can only jump. (2) After a shove, if the plant foot will not last to the take-off, the quick extra step (M68's, 0.04 to 0.1 s) is taken by 0.1 s before the jump; it waited until the leg was at full stretch, often too late to step. (3) M68 left the foot down, dragged, if the leg ran out in the last 5 ms; now it pushes off there as it did before that.
-**The trace, on main as it was when I started (dffe7df), seeds 21 to 28, 186 gathers.** It was 20 pictures, not your 9: main's drives have changed since. 14 = your rule. 2 = a planted foot dragged after a shove at the very end (23, 2v2, 179.0 s; 27, 5v5, 234.9 s). 4 in the run-in, two causes, neither the same rule, so **not mended**:
-- 3 (21, 5v5, 141.7 s; 22, 2v2, 136.6 s; 25, 5v5, 17.6 s): the gather begins one picture after a foot has lifted. Its toe is still on the floor, the gather restarts its step as "a foot already in the air", and it is carried with the body for a picture (5 to 7 cm). Tried in a copy: not carrying a foot that low takes all three away.
-- 1 (25, 2v2, 115.0 s): 2.1 cm, the landing of a running cut's foot, before the gather. Cause not traced.
-**Line 1, met:** `node tools/regression.js` same as baseline, browser and headless, on; the same in the browser with `gatherSteps` 0 (`ZBALL_GAIT=planted ZBALL_AP='{"gatherSteps":0}'`). The regression compares play, not drawn feet; every changed line sits inside `if (S.gs)`, which is never set with the switch off. `npm run check` exit 0 on the final code, merged with M105, M129 and M133 (M137, tools only, came in after). Baseline not re-recorded.
-**Line 2, met:** scripted, 80 gathers: slide max 0.5 cm, over 2 cm 0, coming down 0, plant foot missing 0 of 80, extra steps 0.
-**Line 3 (yours; I ran it too).** Merged code, seeds 21 to 28, 152 gathers, the same games before and after:
-| | before | after |
-|---|---|---|
-| pictures with a landing or planted foot moving over 2 cm, in the gather | 13 | 0 |
-| the same in the run-in | 0 | 0 (the 4 above do not come up in these games; their cause is still there) |
-| pictures with a foot moving over 2 cm in its last 5 cm of coming down | 20 | 0 |
-| no plant foot at the take-off | 1 of 151 | 1 of 151 (27, 5v5, 117.5 s) |
-| gathers with the extra step | 0 | 2 |
-On main before the merge (186 gathers; before the correction below): 16 to 0 in the gather, 4 and 4 in the run-in, 28 to 0 coming down, no plant foot 2 to 1, extra steps 0 to 7.
-**Line 4, looked at:** `docs/research/foot-skate/m125-landing-before-after.png` (seed 21, 5v5, 59.8 s, before above, after below, on the code before the merge; other players hidden). Before, the right foot moves forward against the court line as it lands; after, it lands where it was coming down. `npm run sheet:gather` looked at too: CJ's layup is two steps as in M68.
-**Stop condition, not reached:** no foot skates to make it go.
-**For you to judge:** the extra step looks like a quick skip: the same foot twice, both feet off the floor for about 0.05 s (`m125-extra-step.png`, seed 21, 5v5, 9.2 s, before the merge). It comes only after a shove.
-**My mistake, found and mended before the push:** the first version of (2) also gave one scripted 8.3 m/s drive, with nobody near, an extra step. It now needs a real shove.
-**Not checked:** CJ's own log; online on two screens (`check:snapshot` passes); how it looks in play.
-**Why it ran long:** the watched seeds were run several times (about 5 minutes each), and main's play changed under me, so they were run again on the merge. More running than rule 10 asks for.
-**Proposed follow-up (small):** the run-in carry above: a foot whose toe is still on the floor is not carried.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -932,7 +725,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, tools/ (the fit)
-CJ: wait | - | After M126 to M129 and a new batch of games: last night's prices will not fit bodies that can do more.
+CJ: wait | - | After tonight's games: last night's prices do not fit bodies that can do more.
 Roadmap: line 1, independent learning.
 Born from: CJ's words; the numbers are the night's.
 Why: CJ, 18 Dec 22:01: "a night of exploring is better than a night of our opinions"; 21:59: they "cant truly learn, just get better at following our rules". The night (5,295 games) tried other choices than the favourite and kept what came of it. Margin = points of this possession less the other side's next. In equally likely spots, 3,971 games: where he wanted to **drive**, a **shot** brought 0.38 to 0.45 more (17,241 tries); where he wanted to **pass**, **dribbling to a better spot** brought 0.21 to 0.23 more (69,119 tries); where he wanted to **shoot**, anything else brought 0.5 to 0.8 less. The Mediator's own count on 150 of the games: +0.39 (95% spread 0.10), +0.25 (0.07), -0.74 (0.13). It holds in both halves of the seeds and in the games that tried least.
@@ -951,67 +744,12 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M120: A night on the graphics card: bots that learn to play from points alone
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running), then a night on CJ's PC        For: build and test it now on the odds that are in; its night waits for M126 to M128, a new batch of games and new odds
-Owner: agent
-Result: mostly | The learning works on a small test and runs from start to finish, but the copy of last night's bots it has to beat plays only half as well as they did, and nothing has run on your card yet.
-Area: tools/court/ (learn.py, judge.py), tools/court-night.cmd
-CJ: -
-Roadmap: line 1, independent learning.
-Born from: CJ's words (as M118); 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01: "a night of exploring is better than a night of our opinions".
-Question it answers: what do ten bots do with the ball and without it when nobody has told them anything but the score?
-Could never produce: a bot in the real game. That is the next task, and only for what holds up there.
-Passes if: after one night, with points as the only thing it was told, the learned team beats a team that plays like last night's bots on the fast court, and CJ can watch the possessions it won them with.
-Spec: one small net shared by all ten men, learning by playing against itself and earlier copies of itself; the only reward is points scored less points let in. Nothing of ours in it: no named choice, no shaping reward for passing, spacing or anything else. It can stop and go on; it keeps a copy every half hour. **He is no quicker than a person** (CJ, 19 Dec 14:14: "these fuckers are QUICK"; "the game shouldn't tell anything it couldn't visually observe"): each man sees the others and the ball as they were 0.18 s ago (his own body now), and after he gets the ball he cannot let it go for 0.2 s, nor act on having it before he has seen it; both numbers as sliders, the same as the game's (`react`, M129). He is told nothing a pair of eyes on the floor could not see: no plans, no targets of a pass, no rolls. **The team to beat:** a net taught to copy the night's bots from their tracks (where they run, when they pass and shoot). `judge.py` plays the two against each other from the same starts, both ways round.
-**What it found:** the twenty possessions most unlike anything in the night's tracks that scored well, for the viewer; how often it passes, from where it shoots, how fast, against the night's numbers. **Holes:** for the three things it does most that the night's bots never did, which table of M118 they live on and how many real cases are behind it.
-`tools/court-night.cmd`: one double-click, stops by itself after the hours given, safe to close at any time.
-Must not change: `src/`; the fast court's rules, to make learning easier.
-Switch: none (tools).
-Pass lines: 1. On the CPU in the chat: on a toy court (one man, one basket, no defender) it learns to go and shoot from near in a few minutes; with the reward shuffled it learns nothing. 2. After CJ's night: learned against copied, at least 20,000 possessions each way: points per possession for and against, with the spread; better by more than the spread. 3. It still beats its own copies of two hours earlier at the end, or the curve shows where it stopped. 4. The twenty possessions in the viewer; the holes listed.
-Order (rule 18): line 1 before the push; the rest after the night, the Mediator's.
-Reading rule: the spread in line 2 from drawing starts again 200 times. Stop condition: if it wins only through a hole (line 4: a cell with under 100 real cases), mend the court first; nothing goes near the game.
-Expected in CJ's game: nothing yet. In the morning: did it learn, and twenty plays to watch from above.
-Results (Agent): (19 Dec; 14:56 to about 17:35, well over the 90 minutes: five versions of the copy of the night's bots took the extra time)
-**Files, all new, nothing in `src/`:** `tools/court/learn.py` (eyes, net, learning, the toy, the copy, the night), `judge.py`, `tools/court-night.cmd`; beyond the Area, in the same folder: `night.py` (reads the tracks and logs), `copied.pt` (1.2 MB: the team to beat, and what the night's possessions looked like). `court.py` is not changed. Commits: 34801db and the one with this text. No regression run: nothing of the game changed.
-**Line 1: pass.** `python learn.py --toy`, then `--toy --shuffled`, 3 minutes each on 2 cloud threads, seed 1:
-| | shots from, before and after | go in | points a minute of court |
-|---|---|---|---|
-| points as they are | 9.0 to 1.8 m | 23 to 76% | 3.9 to 47.4 |
-| points dealt to the wrong games | 9.0 to 14.1 m | 23 to 9% | 3.9 to 1.5 |
-The toy has odds of its own (95% at the ring, 10 points less each metre, every basket 2). On M118's odds "shoot from near" would be the wrong lesson: a man left alone at 7.5 to 8.5 m makes 87%, 2.6 points a shot, against 1.8 for a dunk. **That 87% stands on 26 real cases: the first hole a learner would look for.**
-**His eyes: `python learn.py --check-eyes`, pass.** The others as they were 0.18 s before, to 0.0000 m; quickest ball let go 0.2 s after he got it; changing what the tables have already drawn, or whom a pass is for, changes nothing he sees; the same from every seat. With eyes that see at once the lateness and the 0.2 s are flagged; I did not break the "told nothing" part on purpose.
-**The judge on itself: `python judge.py --self-test`, pass.** The copy against itself +0.039 (-0.008 to +0.089); against a net that has learned nothing +0.410 (+0.377 to +0.457).
-**The whole chain tried here, 15 minutes of learning on 2 threads** (`learn.py --hours 0.3 --games 512`, then the judge). Killed in the middle in an earlier run, it went on from its last save.
-| hours learned | for | against | lead |
-|---|---|---|---|
-| 0.02 | 0.081 | 0.390 | -0.309 |
-| 0.09 | 0.129 | 0.429 | -0.299 |
-| 0.16 | 0.149 | 0.422 | -0.273 |
-| 0.24 | 0.177 | 0.404 | -0.227 |
-Judged after it (3,545 possessions): 0.167 for, 0.421 against, -0.254 (-0.291 to -0.219): **it loses, and it plays badly.** It shoots as soon as it has the ball (over half from beyond 8.5 m), does not pass, and in 86% of its possessions the ball never comes into play: it has not learned to throw in. It gets better line by line; whether a night on the card takes it past that is not known.
-**Still wrong: the team to beat is too weak.** The copy makes 0.50 points a possession against itself; the bots it copies made 1.03. It picks the right team-mate 73% of the time on games it has not seen (always the nearest: 55%), but fails many throw-ins and runs out with the ball. Beating it does not yet mean beating the night's bots, so line 2 as written is too easy; `judge.py` prints this beside the result. Tried: the mean of their runs (0.52, men who hesitate), coming back to their path (about the same), eight ways to run drawn by chance (0.46), the same with quicker eyes (0.57 and, for the file that is in, 0.50; no spreads taken, so the last steps may be chance).
-**What I settled, for the Mediator to overrule:**
-- **The copy sees and lets go at once, not 0.18 and 0.2 s late.** The night's bots were told whom a pass was for and where it would come down; a net with late eyes cannot copy that. It makes the learner's task harder, not easier. `COPY_REACT`, `COPY_HOLD` in learn.py.
-- What is ours in the learning, also at the top of learn.py: at the start he keeps the ball 24 tenths of a second in 25, and runs on as he ran; a point in 20 s counts half; a throw is told as metres from any of the ten men, himself and opponents included, so any point can be told.
-- While learning, play starts again from one of the 2,000 real positions about every 30 s. Without it a first try fell into both sides failing throw-ins for ever (0.75 to 0.04 points a minute). Only one run each way. Matches are not cut.
-- In a quarter of the games one side is an earlier copy of itself.
-- Other odds, eyes or hold: a new folder, learning from nothing.
-**The night's file:** `tools\court-night.cmd` asks how many hours (Enter for 8, 0 for the judge only), saves every 2 minutes, keeps a copy every half hour, judges at the end: `stall-runs\court\learn-...\report.txt`, `plays.html`, `log.txt`. It does not stop anybody from starting it on the old odds; it prints how many games they come from.
-**Line 4's parts work** on the 15-minute net: twenty possessions in the viewer (one looked at, no errors on the page), three holes with table, row and real cases. The report also gives both teams' points without the possessions that touched a row of under 100 cases. "Scored well" is: it scored, and the 50 possessions most like it bring at least what the copy makes.
-**Not checked:** nothing has run on a graphics card or on Windows, the .cmd included. On PyTorch's dummy device a whole round of play and learning leaves nothing on the processor and reads back one number a round. How many rounds an hour his card does, and whether 8,192 games fit its memory (it halves them until they do), is not known. Lines 2 and 3 need the card.
-**For M135 and the closer sim:** the learner reads these of the court: `p v ball bv mode owner man poss shot clock score timer runs age event possN gameN worth`, calls `_new` and `_set`, and judge.py wraps `Table.draw`. A new state (a jump, a dead dribble) must be added to `look()` and `truth()`, and the nets learned again.
-**Proposed:** (1) a better team to beat before any night that counts: the real bots through the bridge, or the copy trained longer on more games (`python learn.py --copy <tracks> <logs>`; 17 minutes for 200 games here). (2) Read log.txt after the first hour: if "passes" is still 0.0, stop it, the throw-in has it stuck.
-**What CJ should expect in the game:** nothing. A window that learns, and a page of dots.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M113: Every pop-up says what happened and what it was worth
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: -
 Owner: agent
 Result: -
 Area: src/fx.js
-CJ: wait | - | After M133: both change the same part of the game.
+CJ: start | new chat | Every pop-up says what happened and what it was worth. About 25 minutes.
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
@@ -1059,7 +797,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js
-CJ: wait | - | After M139 and M129: they change the same files.
+CJ: wait | - | After M130 and M139: they change the same files.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
@@ -1114,64 +852,12 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M105: Every defender off the ball goes where he wants, any point on the floor
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: -
-Owner: agent
-Result: done | Every defender away from the ball picks his own spot anywhere on the floor; they leave their men far more, the other side scores less and loses the ball more often
-Area: src/offdef.js, src/five.js
-CJ: -
-Roadmap: line 1, independent learning
-Born from: CJ's words
-Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". 19 Dec 01:18, asked whether defenders should be free like the attackers or get two named moves: "free".
-Question it answers: what do defenders do when nobody has listed what they may do?
-Could never produce: a second man jumping at a shot, hands up for all five (both still belong to the helper's role), a defence that is taught as a team; and no learning: the scores are still ours until M108's question is answered.
-Passes if (CJ, 19 Dec 01:18: "free"): a defender off the ball can go to any point on the floor for reasons he can see; leaking out, dropping back and whatever else come out of the same score, and nobody is told to.
-Spec: inside `fiveFree`, in place of the fixed list of src/offdef.js (guard, help, switch, rim, back, box), as M98 did for the attackers (src/offball.js): points sampled anywhere on the floor (seeded), each scored from facts in points: what it takes from the other side (his man's shot and how fast the ball gets there, the handler's way to the rim, the pass lanes it shuts, the rebound) and **what it gives his own side** if the ball changes hands (how likely that is now, what an open finish at the far rim is worth, whether a 13 m/s pass reaches him), less the walk, his bar, and doing a team-mate's job twice. Today's six fall out as places. Who answers for which man stays a fact he can see, and can be traded. Through his IQ and his lag; one CHOICE line when his choice changes, side `def`, with where he goes; every weight a slider; `explore` can draw from it.
-Must not change: 1v1 and 2v2; the man guarding the ball; a throw-in's limits (M96).
-Switch: `fiveDefOpen` (on by default), inside `fiveDefFree`; off as now.
-Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; 1v1 and 2v2 seeds 1 to 3 line for line; on re-recorded if it differs; `npm run check` passes. 2. `node tools/stall-find.js --sizes 5 --seeds 1-10`, off and on: where defenders stand, the share of time within 1 m of one of today's six answers (it must fall), and within 3 m of his man with the ball over 16 m from the rim. 3. Points a possession for and against, with the spread between games; open shots at the rim given up; two defenders within 1.5 m, share of time; placements and frozen 0. 4. How often somebody is past half court when his side wins the ball, what came of it, and the same with `explore` 0.2. If it never pays, say by how much: that is an answer.
-Order (rule 18): before the push: line 1, and lines 2 and 3 on seeds 1 and 2; after it, the Mediator's: seeds 3 to 10 and line 4.
-Reading rule: exact, seeded; a difference counts over the spread in line 3. Stop condition: 2 hours; or points against up by more than that spread: push it off by default and say why. Do not raise a weight to make leaking out happen.
-Expected in CJ's game: defenders sag, drift into lanes and gamble; now and then one is gone early when a shot goes up.
-Results (Agent): **(19 Dec) The list is gone: a defender off the ball takes the best of 30 places anywhere on the floor, scored in points. He is within 1 m of one of the six old answers 16% of the time (68%), and points a possession against did not rise.** Not watched in motion.
-- Commits ffb7626, 5acdfec, 0c6cda7. Files: src/offdef.js, src/five.js (one menu sentence), src/tuning.js, src/panel.js, src/bugroots.js (generated); new tool tools/offdef-check.js (stall-find.js was M137's today); docs ai-architecture.md, STATE.md, DECISIONS.md Part E, CLAUDE.md. Outside the Area: the tool and the docs.
-- How (docs/ai-architecture.md "Any point on the floor"): a place is worth what the other side gets next with him there (each man's shot after the ball has flown and the nearest has closed out, or his run at the rim; how easily the ball gets to him; the lanes shut), or who gets the rebound, plus what it brings if the ball changes hands, less the way there. His team-mates are in it where they stand, so a job already done is worth nothing twice. Trades are weighed in the same points. The CHOICE names (sag, lane, leak, guard ...) describe the place and decide nothing.
-- **Three numbers measured, not guessed** (two games of the old defence, seeds 41 and 42, a throw-away script): `odLane` 0.35: a man with nobody in the line is open by the game's own pass read 48% of the time, with one body in it 28%, two 13%, three 6%; after one second one body makes almost no difference. `odStop` 0.35: from 5 to 9 m a handler with 0, 1, 2, 3 bodies in front gets to the rim 83, 68, 46, 25% of the time. `odLose` 0.13: 79 turnovers against 130 shots and 427 pass choices. The other twelve weights are my guesses.
-- **What went wrong on the way:** the first version gave up more (1.28 and 1.22 to 1.31 points a possession on seeds 31 and 32, against 1.01 and 1.22) and stood in heaps (two within 1.5 m 43 to 48% of the time). The facts were wrong: a closing defender was taken to arrive at a sprint with no braking, and a second body on the same spot was counted as a second stop. With both mended it fell below the old. No weight was raised to make leaking out happen.
-- **Line 1, met.** On the merged code: `node tools/regression.js` "same as baseline", browser and headless, on; `--node --set fiveDefOpen=0` the same; no re-record needed (that script has no 5v5). 1v1 and 2v2 seeds 1 to 3, whole log against main: 0 lines differ (run before the last two merges). 5v5 seeds 1 and 2 with the switch off against main: 0 lines differ (before M133, sound, was merged). `npm run check` exit 0.
-- **Lines 2 and 3**, `node tools/offdef-check.js --seeds 1-2` (merged with M128), and six games more, seeds 31 to 36 (before that merge; I tuned on 31 and 32 only):
-
-  | | Seeds 1, 2: off | on | Seeds 31 to 36: off | on |
-  |---|---|---|---|---|
-  | Within 1 m of any of the old six answers on offer | 68.3% | 15.7% | 70.1% | 17.7% |
-  | Within 1 m of the one the old list would take | 60.8% | 11.2% | 62.1% | 12.8% |
-  | Within 3 m of his man, ball over 16 m from the rim | 86.1% | 35.2% | 88.3% | 34.0% |
-  | Points a possession against, all possessions | 0.90 | 0.80 | 1.12 | 0.92 |
-  | by game | 0.82 0.97 | 0.67 0.96 | 1.01 1.22 1.01 1.10 1.26 1.16 | 0.87 1.13 0.82 0.96 0.92 0.83 |
-  | Spread between games (sd) | 0.10 | 0.21 | 0.11 | 0.11 |
-  | Turnovers, share of possessions | 43% | 52% | 33% | 47% |
-  | Shots from within 2 m, with nobody within 1.5 m | 5 of 32 | 6 of 26 | 4 of 69 | 13 of 53 |
-  | Two defenders within 1.5 m of a man without the ball | 24.1% | 15.1% | 19.9% | 17.3% |
-  | Two defenders off the ball within 1.5 m of each other | 15.3% | 17.4% | 12.3% | 19.6% |
-  | Placements over 0.5 m, frozen | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
-
-  Points against is the same number as points for here: both sides defend the same way. The fall on seeds 31 to 36 (0.20) is more than the spread; on seeds 1 and 2 (0.10) it is not.
-- **Worse, or to be judged:** turnovers are up well beyond what I expected, to about half of all possessions; open shots at the rim are up; men trade about 110 times a game (about 24 with it off; `odTrade`, a guess, sets it); he writes about 3,360 def CHOICE lines a game against 1,110, so a night's files grow.
-- **Leaking out, a first look only (line 4 is the Mediator's):** when his side wins the ball in play, a man is ahead of every opponent by 3 m or more 7 of 158 times (0 of 169 before), worth 1.14 points against 0.94 to 0.99 with nobody ahead. Far too few to call. Somebody past half court: 33% (37% before).
-- `explore` 0.2: the first try crashed (a tried place outlived a run for a loose ball); mended, seeds 1 and 2 play through, 647 def choices drawn in one game, 0 placements, 0 frozen.
-- Not done: seeds 3 to 10 and line 4 (the Mediator's); he cannot jump or raise his hands by choice (Spec); lags and IQ are in, but games with poor IQ were not run. Stills looked at: `mediator/evidence/2026-12-19-m105-defence.jpg` (men sagging off in the half court, spread in the back court). A fourth still, during a dunk, showed the score panels but no court; I drive the page's clock by hand there and did not look into it.
-- What CJ should see in Watch 5v5: defenders stand off their men, drift into passing lanes, trade men a lot, and now and then one is gone early. More passes are cut out.
-- Proposed follow-up, for the Mediator: whether the turnovers are the defence being good or the passers not yet reading it (the handler's weights were set against men who stood by their man).
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M102: The man who catches a throw-in does not dribble straight into the defender on him
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ, 19 Dec 13:14: "you can merge the M102 into a the movement plan, or run it separately if it'll run fine adjacent to the main task". Kept apart: this is what he chooses with a man on him; how his feet catch at a run is step 5 of the movement plan
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: wait | - | After M129, which may already cure it.
+CJ: wait | - | M129 may already cure it: I count it on tonight's games first.
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
