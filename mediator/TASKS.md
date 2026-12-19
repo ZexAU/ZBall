@@ -567,9 +567,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M130: A bot or a person can turn a shot into a pass
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: not needed for tonight
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: not needed for tonight
 Owner: agent
-Result: -
+Result: mostly | Square turns a layup, dunk or jump shot into a pass, and bots do it when swarmed, but hardly ever out of a dunk because they do not see the block coming.
 Area: src/handling.js, src/shooting.js, src/finishing.js, src/control.js, src/bot.js
 CJ: -
 Roadmap: line 1, independent learning.
@@ -585,7 +585,23 @@ Pass lines: 1. Off: "same as baseline"; `npm run check`. 2. Staged: a layup into
 Order (rule 18): lines 1 to 3 before the push.
 Reading rule: the spread over games. Stop condition: none.
 Expected in CJ's game: kick-outs from drives, by bots and by you.
-Results (Agent): -
+Results (Agent): 20 Dec. Commits f308b45 (the build) and 70e6343 (merged with M143, regression run again). Ran well over the 75 minutes; the time went on how a bot reads a coming block.
+**What it does.** Square, from the first step of a gather to the release: the ball goes to the team-mate, wherever he is round the passer (nobody has to be aimed at; in a drive the stick points at the rim). It leaves from the height the hands have it at; if his own body is in the way the hands bring it round him first (`dunkHandSpeed`, 6.5 m/s, the game's one hand speed). He keeps his run or his flight and his facing. In the first steps of a gather off a run the ball is still on its way to his hands; it is thrown once it is there. Not during the arm's drive down of a dunk, not at the free-throw line. Nobody to pass to (1v1, or nearer than 1.5 m): the shot goes on. Down with the ball: travel.
+**How the speed is set.** `passArms` 0.62 of `passSpeed`: 8.1 m/s against 13. From throwers strapped to a seat, arm and hand only: 42% + 20% of their whole throw (Bird and Steinhauser, after Toyoshima 1974; https://ojs.ub.uni-konstanz.de/cpa/article/view/3738/3469). That is an overarm throw with one arm, not a two-handed pass; I found no source for a basketball. Two others point higher: a handball thrown in a jump has 92% of a standing throw with a run-up, and a 5 kg ball pushed from the chest sitting has 96% of standing. The Spec says arms alone, so the strapped one.
+**The bot's second look** (`lookAgain`, src/bot.js): ten times a second, on what he saw his reaction time ago carried on as it was moving. His shot: the game's own contest and block at the release, with each man where he can be by then. A team-mate: his own shot from where he catches, with the nearest man where he can be by then, only if `fivePassRead` says the pass gets there (flown from these hands at this speed; now used for this in 2v2 too). Both in points. He turns when hands have cost his shot more than `hysteresis` (0.06, the bot's own), the team-mate's is better by as much, and it stays so for his decision time. With no hand near he shoots, also when a team-mate has a better shot: nothing is new since he chose.
+**Pass lines.**
+1. Off: "same as baseline: behaviour unchanged", browser and headless, before and after the merge (old baseline). On: baseline recorded again (from the scripted 2v2 bot game on). `npm run check` passed whole, once, before the merge (4 min 33 s); after it the regression, the menu check and the bug-log list.
+2. `node tools/shot-pass.js --n 12`, staged 5v5. Passed, of 12: layup into two men with a man free **12**, all caught; nobody free **0**; nobody on him and a man free **0**. Dunk into two men with a man free **3**, nobody free 0, nobody on him 0. Jump shot with two men 1.15 m off and a man free 0 (the shot was still worth 1.6 and 12 of 12 went in), nobody free 0, nobody on him 0.
+3. `node tools/shot-pass.js --pad`: Square at five moments (gather, take-off, up to 0.28 s after) in a layup, a dunk and a jump shot, team-mate 30, 90 and 170 degrees round: 45 of 45 thrown and caught, 8.0 to 8.1 m/s. 1v1: the shot goes on. With the wind-up made 0.7 s long he lands with it: travel. A made-up pad, not a real one.
+4. Yours. What I ran, one or two games a side, no claim from it: 5v5 seed 1, 39 shots and finishes begun, 2 turned; 2v2 seeds 1 and 2, 138 begun, 13 turned (4 layups, 9 jump shots; 9 in the air), all 13 caught, no travels, 1.91 points in the rest of those possessions. `--games 1-20 --size 5`, with `--set passFromShot=0` for the other side (about 80 s a game).
+**Still wrong, or not done.**
+- **Out of a dunk bots hardly ever do it:** 0 of 44 dunks in the two 2v2 games, though 18 were blocked. His read of a block at a dunk (M128's `dunkHere`, which I gave the dunk as it is under way) says 0 for most that were then blocked. Looked at step by step: it has men, hands and ball in about the right places, but is 20 to 40 cm off as they pass at about 12 m/s, and counts only a touch. So his first choice of a dunk (M128) has the same blind spot. I did not tune a number to hide it.
+- No pass pose of its own: the arms fold as after any pass. Nothing jumps in the stills (three cases, `--sheet`), which I looked at; not seen in motion.
+- The pass does not turn his body. `explore` (M100) does not draw this second look. Guests online use it through the host; the two-tab online test was not run (the snapshot check passed).
+- The play link on claude.ai was not republished; GitHub Pages has it.
+**Files.** In the Area: src/handling.js, src/shooting.js (a comment), src/finishing.js, src/bot.js; src/control.js needed nothing. Outside it: src/passing.js and src/five.js (the throw and the read take the hands and the speed), src/player.js (the travel), src/fouls.js (a man passing is not shooting), src/tuning.js, src/panel.js, src/bugroots.js, tools/shot-pass.js (new), tools/baseline.txt, tools/gen-bugroots.js (its sample game is looked at four times as often: with the new baseline it would have dropped `reaches` from the bug log), README.md, CLAUDE.md, docs/STATE.md.
+**Proposed follow-up:** how far his read of a hand at a dunk is off, measured over games, and that spread put into `dunkHere` as `blockMargin` is in `blockHere`; it would serve M128's choice and this one.
+**What CJ should see:** press Square while going up and the ball goes to your team-mate, a little slow. Bots kick out of crowded layups and jump shots, in 2v2 about once every ten shots; hardly ever out of a dunk.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
