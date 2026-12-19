@@ -3,16 +3,17 @@
 # THE MAN has a height, a standing reach, a vertical jump and a top speed, each his own (Court(..., men=...)). He jumps when he likes (step's fifth word): up and down as the game's jump (jumpStep and hopStep, src/help.js: his own take-off
 # speed, 1.6 times the fall), going on as he was going; he can do nothing else until he is down. since: s since he left the floor; under 0 but over NOT: he is about to; NOT: he stands.
 # THE BALL in the air is played SUB times a step (60 a second): a throw on the game's arc, a miss off the ring as a real one left it (a whole case, drawn from those of shots from about there), a ball knocked away as real ones were.
-# THE HANDS decide who has it, as the game does (src/five.js fiveTake, src/help.js airHands, src/reach.js reachEnvelope): within near m of him and under high m over his feet, whatever he does; or, in the air, hands raised for up s, inside his
-# arms' length from the shoulder. Two at once: the nearer. A ball that meets raised hands at more than hold m/s is knocked away. For grace s after a throw only the man it is for may touch it; who lost it, or knocked it loose, has to wait (again, poker), and until then it comes back off his body.
+# THE HANDS decide who has it, as the game does (src/five.js fiveTake, src/help.js airHands, src/reach.js reachEnvelope): within near m of him (a ball that is nobody's: free m) and under high m over his feet, whatever he does; or, in the air, hands raised for up s, inside his
+# arms' length from the shoulder. Two at once: the nearer. A ball that meets raised hands at more than hold m/s is knocked away. For grace s after a throw only the man it is for may touch it; who lost it, or knocked it loose, has to wait (again, lost, poker), and until then it comes back off his body.
 # A SHOT is bothered by the best placed hand, by the game's own formula (defContestModel), and blocked when a hand meets its path (defBlockModel), both from where the hands are as it is let go.
 import math, torch
 SUB, NOT, G, FALL, R = 6, -9.0, 9.81, 1.6, 0.12
 BOUNCE, SKID, DRAG = 0.8, 0.78, 0.0147 / 0.62      # off the floor: up (src/tuning.js restitution) and along (the middle one of 78 first bounces of real loose balls); the air (airDrag)
 BODY = 0.3 + R                                     # m from his middle: the ball is against his body (src/player.js PR)
 RIM_Y, DOWN, SHOULDER = 3.05, 2.6, 0.82            # the ring; a raised hand, where a miss counts as down; shoulders, as a share of height
-HOLD = 0.48                                       # m: and so far in front of him
+HOLD, HOLD_OUT = 0.45, 0.35                        # m: and so far in front of him, as the throw goes; a throw-in (3,191 throws: 0.46; 729 throw-ins: 0.41, a quarter of them under 0.18)
 THROWN = 13.0                                      # m/s: every chest pass, whatever pace was asked for (src/tuning.js passSpeed); a slower one is a bounce pass, which comes as asked
+RUNS = 1.0                                         # m/s: above it a man faces the way he runs, not the ball (of 843 defenders within 1.3 m of a shot: 29 degrees off in the middle, 54 when all were taken to face the ball)
 CHEST = 1.27                                       # m: a throw leaves the hands there and is aimed there (the middle one of 500 throws: 1.27 and 1.28)
 size = lambda a: (a * a).sum(-1).clamp(min=1e-12).sqrt()
 
@@ -26,12 +27,14 @@ def setup(c, h, men):   # c: the court; h: numbers.json "high"; men: None (the n
     T = lambda x: torch.tensor(x, dtype=torch.float32, device=c.dev); c.h = h; B = c.B; m = h['man']
     men = T([[m['height'], m['reach'], m['vertical']]] * 10) if men is None else torch.as_tensor(men, dtype=torch.float32, device=c.dev); men = men.expand(B, 10, -1)
     c.tall, c.stand, c.vert = men[..., 0], men[..., 1], men[..., 2]; c.fast = men[..., 3] / c.free['top'] if men.shape[-1] > 3 else torch.ones_like(c.tall); c.top = c.top * max(1.0, c.fast.max().item())
+    c.build = torch.stack([c.stand - m['reach'], c.vert - m['vertical'], (c.fast - 1) * c.free['top']], -1)   # what makes him another man than the usual one
     if c.pace[0] <= c.top: raise ValueError('the slowest pass must be faster than the fastest man')
     c.chest = THROWN; c.leap = (2 * G * c.vert).sqrt(); c.sho = SHOULDER * c.tall; c.arm = c.stand - c.sho + R; c.low = h['hands']['raised'] * c.tall / m['height']                     # his arm, with the ball's radius
     c.cases = T([q[3:] for q in h['miss']]); c.pokes, c.blocks = T(h['poke']), T(h['block'])
     q = T([q[:3] for q in h['miss']]); d, a = torch.arange(14, device=c.dev) + 0.5, torch.arange(6, device=c.dev) * 30.0 + 15                                          # the misses most like a shot: of its kind, from about as far and about as far to the side
     far = ((q[:, 0] - d.view(1, 14, 1, 1)) ** 2 + ((q[:, 1] - a.view(1, 1, 6, 1)) / 25) ** 2 + 1e3 * (q[:, 2] - torch.arange(2, device=c.dev).view(2, 1, 1, 1)).abs()); c.like = far.argsort(-1)[..., :min(30, len(q))]
-    c.jumpIn = (T(h['jumpIn']['edges'][1:-1]), T(h['jumpIn']['open']), h['jumpIn']['hand']); c.layIn = (T(h['layupIn']['edges'][1:-1]), T([p[0] for p in h['layupIn']['p']])); c.dunkIn = (T(h['dunk']['edges'][1:-1]), T(h['dunk']['p']).cumsum(1))
+    c.jumpIn = (T(h['jumpIn']['edges'][1:-1]), T(h['jumpIn']['open']), h['jumpIn']['hand']); c.layIn = (h['layupIn']['open'][0], h['layupIn']['hand']); c.dunkIn = (T(h['dunk']['edges'][1:-1]), T(h['dunk']['p']).cumsum(1))
+    c.fly = [(T(h['fly'][k]['at']), T(h['fly'][k]['s'])) for k in ('jump', 'layup', 'dunk')]
     c.up_ = T([[h['shots'][k][q] for q in ('rise', 'up', 'y')] for k in ('jump', 'layup', 'dunk')])
 
 
@@ -53,12 +56,18 @@ def after(c, dt):   # the step is over
 def wait(c, m, who, s): c.lock = c.lock.clone(); i = m.nonzero().squeeze(1); c.lock[i, who[i].clamp(min=0)] = s
 
 
+def arc(c, kind, d):   # s from his hand to the ring, by how far: the game's arc
+    out = torch.zeros_like(d)
+    for i, (at, s) in enumerate(c.fly): j = torch.bucketize(d.contiguous(), at).clamp(1, max(1, len(at) - 1)); a, b = at[j - 1], at[j.clamp(max=len(at) - 1)]; w = ((d - a) / (b - a).clamp(min=1e-6)).clamp(0, 1); out = torch.where(kind == i, s[j - 1] + (s[j.clamp(max=len(at) - 1)] - s[j - 1]) * w, out)
+    return out
+
+
 def shot_begins(c, m, kind, long):   # he leaves the floor so that he is as high as real ones when the ball leaves his hand
     i = m.nonzero().squeeze(1); w = c.owner[i]; c.since, c.v0 = c.since.clone(), c.v0.clone(); c.since[i, w] = -(long[i] - c.up_[kind[i], 0]).clamp(min=0); c.v0[i, w] = c.up_[kind[i], 1]
 
 
 def throw(c, m, way, d, pace):   # in the games m a throw has just left the hands, d m to go at pace m/s
-    out = torch.minimum(d * 0.5, torch.full_like(d, HOLD)); l = d - out; bounce = pace < c.pace[0] - 1e-4; t = l / pace; tb = 0.6 * l / (l * (0.6 + 0.4 / SKID) / t); low = 0.5 * torch.asin((G * l / c.chest ** 2).clamp(max=1))   # in front of him; the flat way of the two
+    out = torch.minimum(d * 0.5, torch.where(c.fromthrow, HOLD_OUT, HOLD)); l = d - out; bounce = pace < c.pace[0] - 1e-4; t = l / pace; tb = 0.6 * l / (l * (0.6 + 0.4 / SKID) / t); low = 0.5 * torch.asin((G * l / c.chest ** 2).clamp(max=1))   # in front of him; the flat way of the two
     c._set(m, ball=c.ball + way * out.unsqueeze(-1), bv=way * torch.where(bounce, l * (0.6 + 0.4 / SKID) / t, c.chest * low.cos()).unsqueeze(-1), y=CHEST, vy=torch.where(bounce, (R - CHEST) / tb + G * tb / 2, c.chest * low.sin()), plan=bounce.long()); wait(c, m, c.by, c.h['hands']['again'])
 
 
@@ -71,20 +80,21 @@ def bothers(c, i, ball, y, start, ring, man, reacted):   # the contest (len(i), 
 
 def blocked(c, i, o, P, V, ball, y, v, vy, n=72, dt=1 / 120):   # does a raised hand meet the ball in the 0.6 s after it is let go: the game's defBlockModel, all five at once. Back: which of the five (or -1), when, how high
     C = c.h['contest']; t = (torch.arange(n, device=c.dev) + 1) * dt; tt = t.view(1, 1, -1); g = lambda a: a[i].gather(1, o).unsqueeze(-1); S = g(c.since); up = S > 0; F = rise(torch.where(up, S + tt, torch.zeros_like(tt)), g(c.v0))
-    f = ball.unsqueeze(1) - P; f = f / size(f).unsqueeze(-1); pos = P.unsqueeze(2) + V.unsqueeze(2) * (torch.where(up, torch.minimum(tt, (lasts(g(c.v0)) - S).clamp(min=0)), torch.zeros_like(tt))).unsqueeze(-1); f = f.unsqueeze(2)
+    sp = size(V).unsqueeze(-1); f = ball.unsqueeze(1) - P; f = torch.where(sp > RUNS, V / sp, f / size(f).unsqueeze(-1));   # the arm goes up before him: where he runs, or standing, towards the ball
+    pos = P.unsqueeze(2) + V.unsqueeze(2) * (torch.where(up, torch.minimum(tt, (lasts(g(c.v0)) - S).clamp(min=0)), torch.zeros_like(tt))).unsqueeze(-1); f = f.unsqueeze(2)
     b = torch.cat([ball.view(-1, 1, 1, 2) + v.view(-1, 1, 1, 2) * tt.unsqueeze(-1), (y.view(-1, 1, 1) + vy.view(-1, 1, 1) * tt - G / 2 * tt * tt).unsqueeze(-1)], -1)
     A, E = torch.cat([pos + f * 0.12, (F + g(c.sho)).unsqueeze(-1)], -1), torch.cat([pos + f * C['lean'], (F + g(c.stand)).unsqueeze(-1)], -1); ab = E - A; k = (((b - A) * ab).sum(-1) / (ab * ab).sum(-1)).clamp(0, 1); hit = size(b - A - ab * k.unsqueeze(-1)) <= R + C['palm']
     first = torch.where(hit.any(-1), hit.float().argmax(-1), n); s, w = first.min(1); w = torch.where(s < n, w, -1); s = s.clamp(max=n - 1); return w, t[s], (y + vy * t[s] - G / 2 * t[s] ** 2).clamp(min=R)
 
 
-def let_go(c, m, f, u, fly, worth):   # the ball leaves the shooter's hands in the games m: blocked, in, or which miss. fly: s to the ring. Back: blocked, good (masks of the court)
+def let_go(c, m, f, u, fly):   # the ball leaves the shooter's hands in the games m: blocked, in, or which miss. fly: s to the ring. Back: blocked, good (masks of the court)
     B = c.B; no = torch.zeros(B, dtype=torch.bool, device=c.dev); i = m.nonzero().squeeze(1)
     if not len(i): return no, no
     kind, man, sd = c.kind[i], c.man[i], c.side[f['_team'][i]]; ring = torch.stack([12.4235 * sd, torch.zeros_like(sd)], -1); p = f['_p'][i]; y = c.up_[kind, 2]; to = ring - p; d = size(to); fwd = torch.where(kind == 0, 0.33, torch.where(kind == 1, 0.48, 9.0)); ball = p + to / d.unsqueeze(-1) * torch.minimum(fwd, d).unsqueeze(-1)
     react = c.long[i] >= c.h['contest']['reaction']; C, o, P, V, F = bothers(c, i, ball, y, torch.where((kind == 0).unsqueeze(-1), ball, c.came[i]), ring, man, react); k = C.max(1).values; T = fly[i].clamp(min=1 / 60); b = lambda e, x: torch.bucketize(x.contiguous(), e, right=True)
     w, t, hy = blocked(c, i, o, P, V, ball, y, (ring - ball) / T.unsqueeze(-1), (RIM_Y - y) / T + G * T / 2); w = torch.where((kind != 2) & (t <= T), w, -1); u0, u1 = u[i, 0], u[i, 1]; rd = f['rimDist'][i]
-    good = torch.where(kind == 0, u0 < torch.sigmoid(c.jumpIn[1][b(c.jumpIn[0], rd)] + c.jumpIn[2] * k), u0 < c.layIn[1][b(c.layIn[0], k)])
-    near = (size(P - ring.unsqueeze(1)) ** 2 + (3.2 - F - c.sho[i].gather(1, o)).clamp(min=0) ** 2).sqrt() - (c.arm[i].gather(1, o) - R); nn, nw = near.min(1); q = c.dunkIn[1][b(c.dunkIn[0], nn)]; dunk = kind == 2; good = torch.where(dunk, u0 < q[:, 0], good); w = torch.where(dunk & (u0 >= q[:, 0]) & (u0 < q[:, 1]), nw, w); hy = torch.where(dunk, RIM_Y, hy)
+    good = torch.where(kind == 0, u0 < torch.sigmoid(c.jumpIn[1][b(c.jumpIn[0], rd)] + c.jumpIn[2] * k), u0 < torch.sigmoid(c.layIn[0] + c.layIn[1] * k))
+    nw = C.max(1).indices; q = c.dunkIn[1][b(c.dunkIn[0], k)]; dunk = kind == 2; good = torch.where(dunk, u0 < q[:, 0], good); w = torch.where(dunk & (u0 >= q[:, 0]) & (u0 < q[:, 1]), nw, w); hy = torch.where(dunk, RIM_Y, hy)
     hit = w >= 0; good &= ~hit & ~c.behind[i]; no2 = no.clone(); no2[i] = good; bl = no.clone(); bl[i] = hit; c.contest = c.contest.clone(); c.contest[i] = k; who = o.gather(1, w.clamp(min=0).unsqueeze(1)).squeeze(1)
     # a block: knocked away as real ones were; a miss: the case it will follow from the ring on
     q = c.blocks[(u1 * len(c.blocks)).long().clamp(max=len(c.blocks) - 1)]; e = to / d.unsqueeze(-1); a = torch.deg2rad(q[:, 0]); v = torch.stack([e[:, 0] * a.cos() - e[:, 1] * a.sin(), e[:, 0] * a.sin() + e[:, 1] * a.cos()], -1) * q[:, 1:2]
@@ -105,7 +115,7 @@ def off_ring(c, m, rest):   # in the games m the shot has just met the iron: fro
 
 def poked(c, m, man, opp, u):   # in the games m the ball is knocked away from man by opp
     q = c.pokes[(u * len(c.pokes)).long().clamp(max=len(c.pokes) - 1)]; e = c.at(c.p, man) - c.at(c.p, opp); e = e / size(e).unsqueeze(-1); a = torch.deg2rad(q[:, 0]); v = torch.stack([e[:, 0] * a.cos() - e[:, 1] * a.sin(), e[:, 0] * a.sin() + e[:, 1] * a.cos()], -1) * q[:, 1:2]
-    c._set(m, bv=v, y=q[:, 2], vy=q[:, 3]); wait(c, m, man, c.h['hands']['again']); wait(c, m, opp, c.h['hands']['poker'])
+    c._set(m, bv=v, y=q[:, 2], vy=q[:, 3]); wait(c, m, man, c.h['hands']['lost']); wait(c, m, opp, c.h['hands']['poker'])
 
 
 def flight(c, modes, dt):
@@ -122,7 +132,7 @@ def flight(c, modes, dt):
         first = hit & ((mode == MISSED) | ((mode == PASS) & (plan == 0))); floor = floor | (first & (mode == PASS) & ~out); mode = torch.where(first, LOOSE, mode); plan = torch.where(hit, 0, plan)     # a bounce pass may touch the floor once
         # the hands
         P = p0 + (p1 - p0) * ((k + 1) / SUB); T = S + (k + 1) * h; F = rise(T, v0); air = (S > NOT / 2) & (F > 0); d2 = (P - b.unsqueeze(1)).square().sum(-1); dy = y.unsqueeze(1) - F; can = (lock <= (k + 1) * h) & (go & ~out & (iron <= 1e-6)).unsqueeze(1) & (me | ((mode != PASS) | (age + (k + 1) * h >= H['grace'])).unsqueeze(1))
-        near = (d2 <= H['near'] ** 2) & (dy < H['high']); rim = ((b[:, 0].abs() - 12.4235) ** 2 + b[:, 1] ** 2 < 0.3455 ** 2) & (y > 2.5) & (y < 3.17)
+        near = (d2 <= torch.where(mode == PASS, H['near'], H['free']).unsqueeze(1) ** 2) & (dy < H['high']); rim = ((b[:, 0].abs() - 12.4235) ** 2 + b[:, 1] ** 2 < 0.3455 ** 2) & (y > 2.5) & (y < 3.17)
         high = air & (T >= H['up']) & (dy >= low) & (d2 + side + (dy - sho) ** 2 <= arm * arm) & ~rim.unsqueeze(1); rel = ((mv - v.unsqueeze(1)).square().sum(-1) + (vy.unsqueeze(1) - torch.where(T <= v0 / G, v0 - G * T, -G * FALL * (T - v0 / G))) ** 2).sqrt()
         hot = can & high & ~near & (rel > H['hold']); got = can & (near | high) & ~hot; q = torch.where(got, d2, 1e6).min(1); new = q.values < 1e5; who = torch.where(new, q.indices, who); w = q.indices; r = torch.arange(len(i), device=c.dev); met = torch.where(new.unsqueeze(-1), torch.stack([b[:, 0], b[:, 1], y, P[r, w, 0], P[r, w, 1], F[r, w], T[r, w]], -1), met)
         if hot.any():   # too hot to hold: it comes back off his hands

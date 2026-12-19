@@ -5,12 +5,12 @@
 #
 # WHAT IS OURS IN IT, all of it: the form of what a man may do (below), that he runs on as he was running unless he wants otherwise, that he holds on to the ball unless he has a reason (one time in 25 a tenth of a second he lets go by chance, at the start), and the sums of the
 # learning itself (PPO). No named play, no list of spots, no reward but points. How far ahead he looks: a point in 20 s counts half (--far). While he learns, play begins anew from one of the 2,000 real positions about every 30 s (--stretch); a match is never cut.
-#   run: any way, any speed.   the ball: go on, let it go, shoot.   let it go to: a point, told as so many metres from one of the ten men he sees, himself and opponents included; any point can be told so. The pace.
+#   run: any way, any speed.   jump (M138): when he likes; he is out of it until he lands.   the ball: go on, let it go, shoot.   let it go to: a point, told as so many metres from one of the ten men he sees, himself and opponents included; any point can be told so. The pace.
 # HE IS NO QUICKER THAN A PERSON: he sees the others, the ball and the clocks as they were --react 0.18 s ago (only his own body as it is now), and cannot let the ball go before he has had it --hold 0.2 s and has seen that he has it.
 # He is told nothing that eyes on the floor could not see: no one's plans, whom a pass is for, or whether a shot in the air will go in (see look()).
 import argparse, collections, hashlib, json, math, os, sys, time
 import torch, torch.nn as nn, torch.nn.functional as F
-import court as K
+import court as K, height as H
 from court import Court, DT, HELD, PASS, SHOTUP, MISSED, LOOSE, DEAD, THROW, RING, hot, size
 from night import KEYS
 REACT, HOLD = 0.18, 0.2
@@ -18,10 +18,11 @@ HERE = K.HERE; OUT = os.path.join(HERE, '..', '..', 'stall-runs', 'court'); COPI
 TEAM = [0] * 5 + [1] * 5; MATES = [[j for j in range(10) if j // 5 == i // 5 and j != i] for i in range(10)]; OPPS = [[j for j in range(10) if j // 5 != i // 5] for i in range(10)]
 
 # ---- the eyes ----
-def look(p, v, o):
-    """what each of the ten sees, (N, 10, 70), in his own view (he attacks +x): his own body now (p, v), everything else from the moment o, a dict of KEYS.
+def look(p, v, o, body=None):
+    """what each of the ten sees, (N, 10, 69), in his own view (he attacks +x): his own body now (p, v, and body: how high his feet are), everything else from the moment o, a dict of KEYS.
     me 4 | mates 4 x 5, opponents 5 x 5 (x z vx vz, has the ball), nearest first | ball 4 | I have it, a mate, an opponent, pass, shot in the air, off the ring, loose, dead or a throw-in | my side's ball, I throw it in, the clocks run, shot clock,
-    game clock, our lead, s until a shot or a miss in the air comes down | s I have had it. Also who sits where in the list, (N, 10, 9), for the point of a pass."""
+    game clock, our lead, s until a shot or a miss in the air comes down | s I have had it.
+    On a court with height (M138) 53 more: five of himself, as he is now, and of the nine others in the same order: how high his feet are, whether he is in the air, his standing reach, his jump and his top speed over the usual man's | how high the ball is and its speed up | the man who has it may not dribble any more. Also who sits where in the list, (N, 10, 9), for the point of a pass."""
     d = p.device; N = p.shape[0]; sg = torch.tensor([1.0] * 5 + [-1.0] * 5, device=d).view(1, 10, 1); team = torch.tensor(TEAM, device=d); e = lambda a: a.unsqueeze(1).expand(-1, 10)
     al = torch.cat([o['p'], o['v'], hot(o['owner'] + 1, 11)[:, 1:].float().unsqueeze(-1)], -1); me = (p * sg).unsqueeze(2); rows, seats = [], []
     for ix in (torch.tensor(MATES, device=d), torch.tensor(OPPS, device=d)):
@@ -30,11 +31,16 @@ def look(p, v, o):
     m = o['mode']; inhand = (m == HELD) | (m == THROW); still = (m == DEAD) | (m == THROW); mine = al[..., 4] > 0; us = team.unsqueeze(0) == e(team[o['owner'].clamp(min=0)]); lead = e(o['lead']) * sg.squeeze(-1)
     has = torch.stack([mine, us & ~mine & e(inhand), ~us & e(inhand), *[e(m == k) for k in (PASS, SHOTUP, MISSED, LOOSE)], e(still)], -1).float()
     more = torch.stack([(team.unsqueeze(0) == e(o['poss'])).float(), (hot(o['man'].clamp(min=0), 10) & e(still)).float(), e(o['runs']).float(), e(o['shot']), e(o['clock']), lead, e(o['down']), torch.where(mine, e(o['age']), torch.zeros_like(lead))], -1)
-    return torch.cat([p * sg, v * sg, *rows, torch.cat([o['ball'], o['bv']], -1).unsqueeze(1) * sg, has, more], -1), torch.cat(seats, -1)
+    who = torch.cat(seats, -1); tall = []
+    if 'feet' in o:
+        build = o['build']; b = torch.cat([torch.stack([o['feet'], (o['feet'] > 0).float()], -1), build], -1); mine_ = torch.cat([torch.stack([body, (body > 0).float()], -1) if body is not None else b[..., :2], build], -1)
+        tall = [mine_, b.unsqueeze(1).expand(-1, 10, -1, -1).gather(2, who.unsqueeze(-1).expand(-1, -1, -1, 5)).flatten(2), e(o['y']).unsqueeze(-1), e(o['vy']).unsqueeze(-1), e(o['stuck'].float()).unsqueeze(-1)]
+    return torch.cat([p * sg, v * sg, *rows, torch.cat([o['ball'], o['bv']], -1).unsqueeze(1) * sg, has, more, *tall], -1), who
 
 def now(c):
     down = torch.where((c.mode == MISSED) | (c.mode == SHOTUP), c.timer, torch.zeros_like(c.timer))
-    return dict(p=c.p, v=c.v, ball=c.ball, bv=c.bv, mode=c.mode, owner=c.owner, man=c.man, poss=c.poss, shot=c.shot, clock=c.clock, lead=(c.score[:, 0] - c.score[:, 1]).float(), down=down, runs=c.runs, age=c.age)
+    return dict(p=c.p, v=c.v, ball=c.ball, bv=c.bv, mode=c.mode, owner=c.owner, man=c.man, poss=c.poss, shot=c.shot, clock=c.clock, lead=(c.score[:, 0] - c.score[:, 1]).float(), down=down, runs=c.runs, age=c.age,
+        **(dict(feet=H.feet(c), y=torch.where((c.mode == PASS) | (c.mode == MISSED) | (c.mode == LOOSE), c.y, H.CHEST), vy=torch.where((c.mode == PASS) | (c.mode == MISSED) | (c.mode == LOOSE), c.vy, 0.0), stuck=c.stuck, build=c.build) if c.high else {}))
 
 def ago(a, b, part):
     """between a moment a and the one before it, b (part 1 = b): bodies in between, the ball too unless something happened to it; what a thing is, as it was at b, so never early"""
@@ -51,37 +57,41 @@ class Eyes:
         a = now(s.c); new = s.c.gameN != s.n; s.n = s.c.gameN                                                   # a new game has no past
         s.mem = collections.deque([{k: torch.where(new.view(-1, *[1] * (x.dim() - 1)), a[k], x) for k, x in m.items()} for m in s.mem], maxlen=s.back + 1); s.mem.append(a)
     def see(s):
-        m = s.mem; o = m[-1] if not s.back else ago(m[-s.back], m[-s.back - 1], s.part); return look(s.c.p, s.c.v, o)
+        m = s.mem; o = m[-1] if not s.back else ago(m[-s.back], m[-s.back - 1], s.part); return look(s.c.p, s.c.v, o, H.feet(s.c) if s.c.high else None)
     def may(s):   # who may let the ball go now, and whether he may shoot
-        c = s.c; own = (c.mode == HELD) | (c.mode == THROW); return own & (c.age >= s.wait - 1e-4), c.mode == HELD
+        c = s.c; own = (c.mode == HELD) | (c.mode == THROW); own = own & ~c.at(H.aloft(c, 0.0), c.owner) if c.high else own; return own & (c.age >= s.wait - 1e-4), c.mode == HELD
 
 # ---- the net ----
 class Net(nn.Module):
     """what one man does with what he sees. 9 others, each read by the same small net; then he himself; a choice of the ball only for the one man a game who has it"""
-    def __init__(s, wide=256, small=64):
-        super().__init__(); s.wide, s.small = wide, small
-        s.one = nn.Sequential(nn.Linear(15, small), nn.ReLU(), nn.Linear(small, small), nn.ReLU()); s.body = nn.Sequential(nn.Linear(small * 4 + 33, wide), nn.ReLU(), nn.Linear(wide, wide), nn.ReLU())
+    def __init__(s, high=False, wide=256, small=64):   # high: he sees heights and can jump; without it he is a net from before M138, and plays on either court as he did
+        super().__init__(); s.high, s.wide, s.small = high, wide, small
+        s.one = nn.Sequential(nn.Linear(15 + 5 * high, small), nn.ReLU(), nn.Linear(small, small), nn.ReLU()); s.body = nn.Sequential(nn.Linear(small * 4 + 33 + 8 * high, wide), nn.ReLU(), nn.Linear(wide, wide), nn.ReLU())
         s.run = nn.Linear(wide, 2); s.what = nn.Linear(wide, 3); s.throw = nn.Sequential(nn.Linear(wide + small + 1, small), nn.ReLU(), nn.Linear(small, 4)); s.me = nn.Linear(wide, small)
         s.loose = nn.Parameter(torch.tensor([math.log(2.5)] * 2)); s.aim = nn.Parameter(torch.tensor([0.0, 0.0, math.log(0.6)]))      # how much he tries: m/s of his run; m and pace of a throw
+        if high: s.hop = nn.Linear(wide, 1)
         with torch.no_grad():
+            if high: s.hop.weight *= 0.01; s.hop.bias.fill_(-4.0)                                                  # off the floor by chance: one tenth of a second in 55
             for l in (s.run, s.what, s.throw[2]): l.weight *= 0.01; l.bias.zero_()
             s.what.bias[0] = math.log(24 * 2)                                                                  # let go or shoot: one tenth of a second in 25, half each
     def read(s, e):
         me, oth, ball, has, more = e[..., :4], e[..., 4:49].unflatten(-1, (9, 5)), e[..., 49:53], e[..., 53:61], e[..., 61:]; P, V = 0.1, 0.15
         rel = oth[..., :2] - me[..., None, :2]; m = me.unsqueeze(-2).expand(*oth.shape[:-1], 4); mate = torch.zeros_like(oth[..., :1]); mate[..., :4, :] = 1; ring = oth.new_tensor([RING, 0.0]); b = oth[..., :2] - ball[..., None, :2]
-        h = s.one(torch.cat([rel * P, size(rel).unsqueeze(-1) * P, oth[..., 2:4] * V, oth[..., 4:], (ring - oth[..., :2]) * P, size(ring - oth[..., :2]).unsqueeze(-1) * P, m[..., 2:] * V, b * P, size(b).unsqueeze(-1) * P, mate], -1))
+        t = e[..., 69:] if s.high else None; o5 = [t[..., 5:50].unflatten(-1, (9, 5))] if s.high else []
+        h = s.one(torch.cat([rel * P, size(rel).unsqueeze(-1) * P, oth[..., 2:4] * V, oth[..., 4:], (ring - oth[..., :2]) * P, size(ring - oth[..., :2]).unsqueeze(-1) * P, m[..., 2:] * V, b * P, size(b).unsqueeze(-1) * P, mate, *o5], -1))
         r, q = ring - me[..., :2], ball[..., :2] - me[..., :2]; a, o = h[..., :4, :], h[..., 4:, :]
         x = torch.cat([me[..., :2] * P, me[..., 2:] * V, r * P, size(r).unsqueeze(-1) * P, me[..., 1:2].abs() * P, q * P, size(q).unsqueeze(-1) * P, ball[..., :2] * P, ball[..., 2:] * 0.07, size(ring - ball[..., :2]).unsqueeze(-1) * P, has, more[..., :3],
-                       more[..., 3:4] / 24, (more[..., 3:4] < 4).float(), (more[..., 4:5] / 600), more[..., 5:6].clamp(-20, 20) * 0.05, more[..., 6:7], more[..., 7:8].clamp(max=5) * 0.4], -1)
+                       more[..., 3:4] / 24, (more[..., 3:4] < 4).float(), (more[..., 4:5] / 600), more[..., 5:6].clamp(-20, 20) * 0.05, more[..., 6:7], more[..., 7:8].clamp(max=5) * 0.4, *([t[..., :5], t[..., 50:51] * 0.4, t[..., 51:52] * 0.15, t[..., 52:]] if s.high else [])], -1)
         return s.body(torch.cat([x, a.mean(-2), a.max(-2).values, o.mean(-2), o.max(-2).values], -1)), h
     def way(s, x, go): return go + 8 * torch.tanh(s.run(x))
+    def jumps(s, x): return s.hop(x) if s.high else torch.full_like(x[..., :1], -1e9)      # how likely he is to leave the floor now
     def forward(s, e, own, men=None):
-        """e (N, 10, 70), own (N) the seat that has the ball: the way he runs (N, 10, 2) m/s; of that one man go on / let go / shoot (N, 3), and of the ten points he may tell a throw from (N, 10, 4): how likely, and how far from it, m, and the pace. men: only these seats' runs"""
+        """e (N, 10, 69 or, with height, 122), own (N) the seat that has the ball: the way he runs (N, 10, 3) m/s, and how likely he jumps; of that one man go on / let go / shoot (N, 3), and of the ten points he may tell a throw from (N, 10, 4): how likely, and how far from it, m, and the pace. men: only these seats' runs"""
         i = torch.arange(len(own), device=own.device)
         if men is None: x, h = s.read(e); x1, h1 = x[i, own], h[i, own]
         else: x, h = s.read(torch.cat([e[:, men], e[i, own].unsqueeze(1)], 1)); x, x1, h1 = x[:, :-1], x[:, -1], h[:, -1]
         mine = s.me(x1).unsqueeze(1); z = torch.zeros_like(h1[..., :1])
-        go = e[..., 2:4] if men is None else e[:, men, 2:4]; return s.way(x, go), s.what(x1), s.throw(torch.cat([x1.unsqueeze(1).expand(-1, 10, -1), torch.cat([h1, mine], 1), torch.cat([z, z[:, :1] + 1], 1)], -1))
+        go = e[..., 2:4] if men is None else e[:, men, 2:4]; return torch.cat([s.way(x, go), s.jumps(x)], -1), s.what(x1), s.throw(torch.cat([x1.unsqueeze(1).expand(-1, 10, -1), torch.cat([h1, mine], 1), torch.cat([z, z[:, :1] + 1], 1)], -1))
 
 class Copy(Net):
     """the team to beat: the same net, but for the run. The bots go this way or that; the mean of the two is a man who hesitates. So it has eight ways to run on, each with its chance, and draws one of them every time"""
@@ -93,19 +103,20 @@ class Copy(Net):
 
 class Worth(nn.Module):
     """only for the learning: how many points ahead the home side will come out from here. It sees the court as it is; the men never see it. Turned round it says the opposite, by its build"""
-    def __init__(s, wide=256, small=64):
-        super().__init__(); s.one = nn.Sequential(nn.Linear(11, small), nn.ReLU(), nn.Linear(small, small), nn.ReLU()); s.body = nn.Sequential(nn.Linear(small * 4 + 17, wide), nn.ReLU(), nn.Linear(wide, wide), nn.ReLU(), nn.Linear(wide, 1))
+    def __init__(s, high=False, wide=256, small=64):
+        super().__init__(); s.high = high; s.one = nn.Sequential(nn.Linear(11 + 5 * high, small), nn.ReLU(), nn.Linear(small, small), nn.ReLU()); s.body = nn.Sequential(nn.Linear(small * 4 + 17 + 3 * high, wide), nn.ReLU(), nn.Linear(wide, wide), nn.ReLU(), nn.Linear(wide, 1))
         with torch.no_grad(): s.body[-1].weight *= 0.01
     def side(s, m, g):
         b, ring, own = m[..., :2] - g[:, None, :2], m.new_tensor([RING, 0.0]), m.new_tensor([-RING, 0.0]); d = lambda a: size(a).unsqueeze(-1) * 0.1
         h = s.one(torch.cat([m[..., :2] * 0.1, m[..., 1:2].abs() * 0.1, m[..., 2:4] * 0.15, m[..., 4:], b * 0.1, d(b), d(m[..., :2] - ring), d(m[..., :2] - own)], -1)); a, o = h[:, :5], h[:, 5:]
         return s.body(torch.cat([g[:, :2] * 0.1, g[:, 1:2].abs() * 0.1, g[:, 2:4] * 0.07, d(g[:, :2] - ring), g[:, 4:], a.mean(1), a.max(1).values, o.mean(1), o.max(1).values], -1)).squeeze(-1)
     def forward(s, t):
-        m, g = t[:, :50].unflatten(1, (10, 5)), t[:, 50:]; return s.side(m, g) - s.side(torch.cat([m[:, 5:], m[:, :5]], 1) * m.new_tensor([-1.0, -1, -1, -1, 1]), torch.cat([-g[:, :4], 1 - g[:, 4:5], g[:, 5:]], 1))
+        n = 10 if s.high else 5; m, g = t[:, :10 * n].unflatten(1, (10, n)), t[:, 10 * n:]; return s.side(m, g) - s.side(torch.cat([m[:, 5:], m[:, :5]], 1) * m.new_tensor([-1.0, -1, -1, -1] + [1] * (n - 4)), torch.cat([-g[:, :4], 1 - g[:, 4:5], g[:, 5:]], 1))
 
-def truth(c):   # the court as it is, one row a game, (N, 65): ten men, with the ball or not; the ball; whose it is; what it is (7 kinds); the shot clock, the last half minute, and what the shot in the air is worth
-    return torch.cat([torch.cat([c.p, c.v, hot(c.owner + 1, 11)[:, 1:].float().unsqueeze(-1)], -1).flatten(1), c.ball, c.bv, c.poss.float().unsqueeze(1), hot(c.mode, 7).float(),
-                      torch.stack([c.shot / 24, c.clock.clamp(max=30) / 30, torch.where(c.mode == SHOTUP, c.worth.float() / 3, torch.zeros_like(c.shot))], -1)], -1)
+def truth(c):   # the court as it is, one row a game, (N, 65), or with height (N, 118): ten men, with the ball or not; the ball; whose it is; what it is (7 kinds); the shot clock, the last half minute, and what the shot in the air is worth
+    o = now(c) if c.high else None; tall = [torch.stack([o['feet'], (o['feet'] > 0).float()], -1), o['build']] if c.high else []; more = [torch.stack([o['y'] * 0.4, o['vy'] * 0.15, o['stuck'].float()], -1)] if c.high else []
+    return torch.cat([torch.cat([c.p, c.v, hot(c.owner + 1, 11)[:, 1:].float().unsqueeze(-1), *tall], -1).flatten(1), c.ball, c.bv, c.poss.float().unsqueeze(1), hot(c.mode, 7).float(),
+                      torch.stack([c.shot / 24, c.clock.clamp(max=30) / 30, torch.where(c.mode == SHOTUP, c.worth.float() / 3, torch.zeros_like(c.shot))], -1), *more], -1)
 
 # ---- doing ----
 def gather_at(e, own, k):   # where the k-th of the ten points is for the man who has the ball, in his view: the nine others as he sees them, and he himself
@@ -115,22 +126,24 @@ def mask_what(w, may, shoot): return torch.where(torch.stack([torch.ones_like(ma
 normal = lambda x, m, ls: (-0.5 * ((x - m) / ls.exp()) ** 2 - ls - 0.9189385).sum(-1)
 
 def choose(net, e, own, may, shoot, calm=False, men=None):
-    """the choices of all ten: run (N, 10, 2), what (N), k (N) and off (N, 3) of the man with the ball; and how likely he was to do just that (N, 10) and (N). calm: he runs as he means to, without trying; men: the others stand"""
+    """the choices of all ten: run (N, 10, 3), the third 1 when he jumps, what (N), k (N) and off (N, 3) of the man with the ball; and how likely he was to do just that (N, 10) and (N). calm: he runs as he means to, without trying; men: the others stand"""
     r, w, t = net(e, own, men)
-    if men is not None: r = torch.zeros(len(own), 10, 2, device=own.device).index_copy(1, men, r)
-    run = r if calm else r + net.loose.exp() * torch.randn_like(r); w = mask_what(w, may, shoot); what = pick(w); k = pick(t[..., 0]); m = t[torch.arange(len(own), device=own.device), k, 1:]; off = m if calm else m + net.aim.exp() * torch.randn_like(m)
-    return run, what, k, off, normal(run, r, net.loose), ball_odds(net, w, t, what, k, off)[0]
+    if men is not None: r = torch.cat([torch.zeros(len(own), 10, 2, device=own.device), torch.full((len(own), 10, 1), -1e9, device=own.device)], -1).index_copy(1, men, r)
+    r, hop = r[..., :2], r[..., 2]; up = (torch.rand_like(hop) < torch.sigmoid(hop)).float(); run = torch.cat([r if calm else r + net.loose.exp() * torch.randn_like(r), up.unsqueeze(-1)], -1); w = mask_what(w, may, shoot); what = pick(w); k = pick(t[..., 0]); m = t[torch.arange(len(own), device=own.device), k, 1:]; off = m if calm else m + net.aim.exp() * torch.randn_like(m)
+    return run, what, k, off, normal(run[..., :2], r, net.loose) + leaps(hop, up), ball_odds(net, w, t, what, k, off)[0]
+
+leaps = lambda hop, up: -F.softplus(torch.where(up > 0, -hop, hop))      # how likely it was that he jumped, or did not
 
 def ball_odds(net, w, t, what, k, off):
     lw, lk = F.log_softmax(w, -1), F.log_softmax(t[..., 0], -1); i = torch.arange(len(what), device=what.device)
     return lw[i, what] + torch.where(what == 1, lk[i, k] + normal(off, t[i, k, 1:], net.aim), torch.zeros_like(lw[:, 0])), -(lw.exp() * lw.clamp(min=-30)).sum(-1) + lw[:, 1].exp() * -(lk.exp() * lk).sum(-1)
 
 def odds(net, e, own, may, shoot, run, what, k, off, men):   # the same for choices made before, of the seats men; and how much he still tries with the ball
-    r, w, t = net(e, own, men); return normal(run[:, men], r, net.loose), *ball_odds(net, mask_what(w, may, shoot), t, what, k, off)
+    r, w, t = net(e, own, men); return normal(run[:, men, :2], r[..., :2], net.loose) + leaps(r[..., 2], run[:, men, 2]), *ball_odds(net, mask_what(w, may, shoot), t, what, k, off)
 
 def put_in(c, own, run, what, to, pace):   # the choices as the court wants them
     i = c.row; mid, half = (c.pace[0] + c.pace[1]) / 2, (c.pace[1] - c.pace[0]) / 2
-    return run, torch.zeros(c.B, 10, dtype=torch.long, device=c.dev).index_put((i, own), what), torch.zeros(c.B, 10, 2, device=c.dev).index_put((i, own), to), torch.full((c.B, 10), mid, device=c.dev).index_put((i, own), mid + half * pace)
+    return run[..., :2], torch.zeros(c.B, 10, dtype=torch.long, device=c.dev).index_put((i, own), what), torch.zeros(c.B, 10, 2, device=c.dev).index_put((i, own), to), torch.full((c.B, 10), mid, device=c.dev).index_put((i, own), mid + half * pace), run[..., 2]
 def do(c, e, own, run, what, k, off): return put_in(c, own, run, what, gather_at(e, own, k) + off[:, :2], off[:, 2])
 
 class Player:
@@ -151,7 +164,7 @@ class Player:
 # ---- learning ----
 class Learner:
     def __init__(s, c, args, men=None):
-        s.c, s.a = c, args; torch.manual_seed(args.seed); s.net, s.worth = Net().to(c.dev), Worth().to(c.dev); s.opt = torch.optim.Adam([*s.net.parameters(), *s.worth.parameters()], lr=args.rate, eps=1e-5)
+        s.c, s.a = c, args; torch.manual_seed(args.seed); s.net, s.worth = Net(c.high).to(c.dev), Worth(c.high).to(c.dev); s.opt = torch.optim.Adam([*s.net.parameters(), *s.worth.parameters()], lr=args.rate, eps=1e-5)
         s.eyes = Eyes(c, args.react, args.hold); s.updates, s.seconds, s.steps = 0, 0.0, 0; s.old = []      # earlier copies of itself: (seconds learned, net)
         s.seats = torch.arange(10, device=c.dev) if men is None else torch.tensor(men, device=c.dev); s.past = 0 if args.alone else c.B // 4        # in a quarter of the games one side is an earlier copy
         n = s.past; s.mine = torch.ones(c.B, 2, dtype=torch.bool, device=c.dev)
@@ -170,7 +183,7 @@ class Learner:
                 a[0] = torch.cat([a[0][:-n], torch.where(men.unsqueeze(-1), a[0][-n:], b[0])])
                 for i in (1, 2): a[i] = torch.cat([a[i][:-n], torch.where(one, a[i][-n:], b[i])])
                 a[3] = torch.cat([a[3][:-n], torch.where(one.unsqueeze(-1), a[3][-n:], b[3])])
-            B['e'].append(e); B['t'].append(truth(c)); B['own'].append(own); B['may'].append(may); B['shoot'].append(shoot); B['stands'].append(hot(c.man.clamp(min=0), 10) & ((c.mode == DEAD) | (c.mode == THROW)).unsqueeze(1))
+            B['e'].append(e); B['t'].append(truth(c)); B['own'].append(own); B['may'].append(may); B['shoot'].append(shoot); B['stands'].append(hot(c.man.clamp(min=0), 10) & ((c.mode == DEAD) | (c.mode == THROW)).unsqueeze(1) | (H.aloft(c, 0.0) if c.high else False))   # who is in the air has no say either
             for k, x in zip(('run', 'what', 'k', 'off', 'was_run', 'was_ball'), a): B[k].append(x)
             points, done = c.step(*do(c, e, own, *a[:4])); s.count(points, c); r = (points[:, 0] - points[:, 1]).float(); g = 0.5 ** (DT / s.a.far)
             if s.a.shuffled: r = r[torch.randperm(c.B, device=c.dev)]
@@ -195,7 +208,7 @@ class Learner:
                 with torch.no_grad(): s.net.loose.clamp_(math.log(0.4), math.log(3)); s.net.aim.clamp_(math.log(0.15), math.log(2))
                 off += ((x['was_ball'] - ball.detach()) * one).sum() / one.sum().clamp(min=1); n += 1
         s.updates += 1; s.said['moved'] = float(off) / max(n, 1)
-    def copy(s): n = Net().to(s.c.dev); n.load_state_dict({k: x.clone() for k, x in s.net.state_dict().items()}); return n.eval()
+    def copy(s): n = Net(s.net.high).to(s.c.dev); n.load_state_dict({k: x.clone() for k, x in s.net.state_dict().items()}); return n.eval()
 
 
 # ---- two teams against each other ----
@@ -233,7 +246,7 @@ class Toy(Court):
     def _new(s, m):
         super()._new(m); B, d = s.B, s.dev; u = s.rand(2); far = torch.stack([torch.full((10,), -15.6, device=d), torch.arange(10, device=d) * 1.8 - 8], -1); p = far.unsqueeze(0).expand(B, -1, -1).clone(); p[:, 0] = torch.stack([u[:, 0] * 12, u[:, 1] * 13 - 6.5], -1)
         s._set(m, p=p, v=0, ball=p[:, 0], bv=0, mode=HELD, owner=0, last=0, poss=0, man=0, shot=K.SHOT, clock=60.0, runs=True, after=False, rim=False, age=0)
-    def step(s, run, what, to, pace):
+    def step(s, run, what, to, pace, jump=None):
         run = run * hot(torch.zeros(1, dtype=torch.long, device=s.dev), 10).unsqueeze(-1); points, done = super().step(run, what, to, pace); gone = ~done & (((s.mode != HELD) & (s.mode != SHOTUP)) | (s.owner > 0)); said = s.event; s._new(gone); s.event = said; return points, done | gone
 
 def toy(a):
@@ -299,14 +312,14 @@ name = lambda sec: f'copy-{int(sec // 60):05d}min.pt'
 def put(d, f): torch.save(d, f + '.new'); os.replace(f + '.new', f)     # whole or not at all: the window may be closed at any moment
 
 def folder(a):   # what it learned holds for these odds and these eyes only: other odds, another folder
-    key = hashlib.sha256(open(K.numbers_file(a.numbers), 'rb').read()).hexdigest()[:8] + f'-{a.react:g}-{a.hold:g}'; return os.path.join(a.out, 'learn-' + key)
+    key = hashlib.sha256(open(K.numbers_file(a.numbers), 'rb').read()).hexdigest()[:8] + ('-high' if Court(1, numbers=a.numbers).high else '') + f'-{a.react:g}-{a.hold:g}'; return os.path.join(a.out, 'learn-' + key)
 
-def copied(device='cpu', file=COPIED): d = torch.load(file, map_location=device, weights_only=True); n = Copy().to(device); n.load_state_dict(d['net']); return n.eval(), d
+def copied(device='cpu', file=COPIED): d = torch.load(file, map_location=device, weights_only=True); n = Copy('hop.weight' in d['net']).to(device); n.load_state_dict(d['net']); return n.eval(), d
 
 def copies(d, device, old=None):
     out = []
     for f in sorted(os.listdir(d)):
-        if f.startswith('copy-') and f.endswith('.pt'): x = torch.load(os.path.join(d, f), map_location=device, weights_only=True); n = Net().to(device); n.load_state_dict(x['net']); out.append((x['seconds'], n.eval()))
+        if f.startswith('copy-') and f.endswith('.pt'): x = torch.load(os.path.join(d, f), map_location=device, weights_only=True); n = Net('hop.weight' in x['net']).to(device); n.load_state_dict(x['net']); out.append((x['seconds'], n.eval()))
     return out
 
 def night_of_learning(a):
@@ -347,18 +360,20 @@ def night_of_learning(a):
 # ---- is he really no quicker than a person, and told nothing he could not see? each check shown to fail on eyes broken on purpose ----
 def check_eyes(a):
     def run(react, hold, say_late, say_hold, peek=False):   # what the eyes say they do (say_*) against what they do
-        c = Court(128, a.device, 9, a.numbers); torch.manual_seed(3); net = Net().to(a.device); P = Player(c, [net], torch.zeros(c.B, 2, dtype=torch.long, device=c.dev), react, hold); past = []; late = torch.zeros(()); told = torch.zeros(()); quick = 9.0; had = torch.zeros(c.B); was = c.owner.clone(); seats = 0.0
+        c = Court(128, a.device, 9, a.numbers); torch.manual_seed(3); net = Net(c.high).to(a.device); P = Player(c, [net], torch.zeros(c.B, 2, dtype=torch.long, device=c.dev), react, hold); past = []; late = torch.zeros(()); told = torch.zeros(()); quick = 9.0; had = torch.zeros(c.B); was = c.owner.clone(); seats = 0.0
         for k in range(300):
             past.append((c.p.clone(), c.gameN.clone())); e, _ = P.eyes[0].see(); n = say_late / DT; lo = int(n)
             if k > lo + 1:                                                        # where the nearest opponent is said to be, against where he was then
                 then = past[-1 - lo][0] + (past[-2 - lo][0] - past[-1 - lo][0]) * (n - lo); same = past[-2 - lo][1] == c.gameN; o = then[:, c.opps] * c.sgn.view(1, 10, 1, 1); me = (c.p * c.sgn.view(1, 10, 1)).unsqueeze(2); j = (o - me).square().sum(-1).argmin(-1); w = o.gather(2, j[..., None, None].expand(-1, -1, 1, 2)).squeeze(2); late = torch.maximum(late, ((w - e[..., 24:26]).abs().amax((1, 2)) * same).max())
-            secret = {q: getattr(c, q) for q in ('plan', 'good', 'off', 'aim', 'timer2')}; man = c.man; c.plan, c.good, c.off, c.aim, c.timer2 = c.plan + 1, ~c.good, c.off + 3, c.aim + 3, c.timer2 + 1; c.man = torch.where((c.mode == DEAD) | (c.mode == THROW), man, (man + 1) % 10)     # what the tables have already drawn, and whom a pass is for: nobody may notice
+            secret = {q: getattr(c, q) for q in ('plan', 'good', 'off', 'aim', 'timer2', *(('case',) if c.high else ()))}; man = c.man; c.case = c.case + 1 if c.high else None; c.plan, c.good, c.off, c.aim, c.timer2 = c.plan + 1, ~c.good, c.off + 3, c.aim + 3, c.timer2 + 1; c.man = torch.where((c.mode == DEAD) | (c.mode == THROW), man, (man + 1) % 10)     # what the tables have already drawn, and whom a pass is for: nobody may notice
             told = torch.maximum(told, (P.eyes[0].see()[0] - e).abs().max()); c.man = man
             for q, x in secret.items(): setattr(c, q, x)
             own = c.owner.clamp(min=0); got = (c.owner != was) & (c.owner >= 0); had = torch.where(got, torch.zeros_like(had), had); act = P.act(); go = (act[1][c.row, own] > 0) & ((c.mode == HELD) | (c.mode == THROW)); was = c.owner.clone(); kind = c.mode.clone()
             if go.any(): quick = min(quick, had[go].min().item())
             c.step(*act); P.tick(); had = torch.where((c.owner == was) & (c.mode == kind), had + DT, torch.zeros_like(had)); was = torch.where(c.mode == kind, c.owner, -1)
-        x, _ = look(c.p, c.v, now(c)); order = torch.tensor([7, 5, 9, 6, 8, 3, 0, 4, 2, 1]); back = torch.argsort(order); c.p, c.v, c.ball, c.bv = -c.p[:, order], -c.v[:, order], -c.ball, -c.bv; c.owner = torch.where(c.owner >= 0, back[c.owner.clamp(min=0)], c.owner); c.man = back[c.man.clamp(min=0)]; c.poss, c.score = 1 - c.poss, c.score.flip(1); seats = (look(c.p, c.v, now(c))[0] - x[:, order]).abs().max().item()
+        x, _ = look(c.p, c.v, now(c)); order = torch.tensor([7, 5, 9, 6, 8, 3, 0, 4, 2, 1]); back = torch.argsort(order); c.p, c.v, c.ball, c.bv = -c.p[:, order], -c.v[:, order], -c.ball, -c.bv; c.owner = torch.where(c.owner >= 0, back[c.owner.clamp(min=0)], c.owner); c.man = back[c.man.clamp(min=0)]; c.poss, c.score = 1 - c.poss, c.score.flip(1)
+        if c.high: c.since, c.v0, c.build = c.since[:, order], c.v0[:, order], c.build[:, order]
+        seats = (look(c.p, c.v, now(c))[0] - x[:, order]).abs().max().item()
         return late.item(), told.item(), quick, seats
     ok = True
     for title, r, h, good in (('his eyes and hands', a.react, a.hold, True), ('broken on purpose: he sees at once and lets go at once', 0.0, 0.0, False)):

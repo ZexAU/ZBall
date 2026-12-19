@@ -258,9 +258,8 @@ class Court:
     def _release(s, m, f, u, late):   # the ball leaves his hands: what becomes of it, from where everybody is now. late: s since it left (the step it left in is not over yet), 0 or less
         T, kind = s.t, s.kind; n = torch.zeros_like(kind); x, z = f['_x'], f['_z']
         if s.high:
-            fly, sd = torch.zeros_like(s.timer), s.side[f['_team']]; ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1)
-            for i, name in enumerate(SHOTS): fly = torch.where(kind == i, T[name + 'Rim'].draw(f, u[:, 1], m & (kind == i)), fly)
-            s._set(m, owner=-1, last=f['_team'], age=0, came=torch.where((kind > 0).unsqueeze(-1), s.came, f['_p']), ball=f['_p'], begun=False, stuck=False, air=-1.0); bl, good = H.let_go(s, m, f, u[:, [0, 2]], fly, None); s._say(bl, 'blocked'); go = m & ~bl
+            fly, sd = H.arc(s, kind, f['rimDist']), s.side[f['_team']]; ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1)
+            s._set(m, owner=-1, last=f['_team'], age=0, came=torch.where((kind > 0).unsqueeze(-1), s.came, f['_p']), ball=f['_p'], begun=False, stuck=False, air=-1.0); bl, good = H.let_go(s, m, f, u[:, [0, 2]], fly); s._say(bl, 'blocked'); go = m & ~bl
             s._set(go, mode=SHOTUP, aim=ring, good=good, worth=torch.where((f['rimDist'] >= THREE) | (z.abs() >= THREE_SIDE), 3, 2), timer=fly + late, bv=(ring - f['_p']) / fly.clamp(min=DT).unsqueeze(-1)); return
         for i, name in enumerate(SHOTS): n = torch.where(kind == i, T[name].draw(f, u[:, 0], m & (kind == i)), n)   # 0 in, 1 blocked, 2 missed
         n = torch.where((n == 0) & s.behind, 2, n)
@@ -325,7 +324,7 @@ class Court:
         # in a man's hands: it goes where he goes; a dribble near an opponent can be lost
         hp = s.at(s.p, s.owner); held = is_(HELD) | is_(THROW); s._set(held, ball=hp, bv=s.at(s.v, s.owner))
         over = is_(HELD) & (hp.abs() > s.lines - (EDGE if s.lines_real else 0)).any(-1)
-        drib = had & ~over & ~s.stuck; o = s.t['dribble'].draw(f, u[:, 0], drib); lost = drib & (o > 0)                                   # a ball held in both hands is not poked away: never in the games it was read from
+        drib = had & ~over & ~s.stuck & (~s.at(H.aloft(s, 0.0), s.owner) if s.high else True); o = s.t['dribble'].draw(f, u[:, 0], drib); lost = drib & (o > 0)                                   # a ball held in both hands is not poked away: never in the games it was read from
         if s.gets_away: pick = drib & (s.t['pickup'].draw(f, s.rand(), drib) == 1) & ~lost; s._say(pick, 'has to pick it up'); s._set(pick, stuck=True)
         # a pass on its way
         ps = is_(PASS)
@@ -349,7 +348,7 @@ class Court:
         s._set(down, mode=LOOSE, ball=s.off, bv=s.bv * 0.3, age=0, air=s.t['missFall'].draw({}, s.rand(), down) if s.lines_real else -1.0)
         if s.high:
             H.off_ring(s, miss, rest); new_ = s.mode != mode; keep = torch.where(new_, s.mode, -1); s.mode = torch.where(new_, HELD, s.mode); who, out_, flo, kno = H.flight(s, (PASS, MISSED, LOOSE), DT); s.mode = torch.where(keep >= 0, keep, s.mode)   # a ball that came loose, or met the ring, in this very step flies from the next one on
-            s._say(flo, 'nobody there for the pass'); s._say(kno, 'pass knocked loose'); s._set(flo, runs=True); got = (who >= 0) & ps; took = (who >= 0) & ~ps; outp, outl = out_ & ps, out_ & ~ps; stole = got & (s.team[who.clamp(min=0)] != s.last)
+            s._say(flo, 'nobody there for the pass'); s._say(kno, 'pass knocked loose'); s._set(flo, runs=True); air_ = ps & (s.mode == PASS); got = (who >= 0) & air_; took = (who >= 0) & ~air_; outp, outl = out_ & ps, out_ & ~ps; stole = got & (s.team[who.clamp(min=0)] != s.last)
         else:
             # loose: it rolls on; whoever has a hand on it first has it
             lo = is_(LOOSE); bs = size(s.bv); s._set(lo, ball=torch.maximum(torch.minimum(s.ball + s.bv * DT, s.walls), -s.walls), bv=s.bv * ((bs - s.roll * DT) / bs).clamp(min=0).unsqueeze(-1))
@@ -412,10 +411,14 @@ class Court:
         down = torch.where(s.mode == MISSED, s.timer, torch.where(s.mode == SHOTUP, s.timer, torch.zeros_like(s.timer)))
         tall = {}
         if s.high:
-            b = torch.stack([H.feet(s), (H.aloft(s, 0.0)).float(), s.stand - s.h['man']['reach'], s.vert - s.h['man']['vertical'], (s.fast - 1) * s.free['top']], -1)
+            b = torch.cat([torch.stack([H.feet(s), (H.aloft(s, 0.0)).float()], -1), s.build], -1)
             def same(ix): o = s.p[:, ix]; k = size(o - s.p.unsqueeze(2)).argsort(-1); return b[:, ix].gather(2, k.unsqueeze(-1).expand(-1, -1, -1, 5))
             air = ((s.mode == PASS) | (s.mode == MISSED) | (s.mode == LOOSE)).float(); tall['high'] = torch.cat([b, same(s.mates).flatten(2), same(s.opps).flatten(2), e(torch.where(air > 0, s.y, H.CHEST)).unsqueeze(-1), e(s.vy * air).unsqueeze(-1)], -1)
         return dict(**tall, me=all_[..., :4] * sg, mates=mates, opps=opps, ball=torch.cat([s.ball, s.bv], -1).unsqueeze(1) * sg, has=has, more=torch.stack([ours.float(), throw.float(), e(s.runs).float(), e(s.shot), e(s.clock), lead, e(down)], -1))
+
+    def seen_y(s):   # how high the ball is, whatever it is doing: in hands, on its way to the ring (the game's arc), off it, on the floor
+        hand = (s.mode == HELD) | (s.mode == THROW) | (s.mode == DEAD); up = (s.mode == SHOTUP) & ~s.begun; t = s.timer.clamp(min=0); y0 = s.up_[s.kind, 2]; T = t + s.age; d = H.RIM_Y * s.age / T.clamp(min=0.05) + y0 * t / T.clamp(min=0.05) + H.G / 2 * t * s.age
+        return torch.where(hand | s.begun, H.CHEST * 0.8 + s.at(H.feet(s), torch.where(s.begun, s.man, s.owner)) * (s.begun | (s.owner >= 0)), torch.where(up, d, s.y))
 
     def flat(s, e): return torch.cat([e['me'], e['mates'].flatten(2), e['opps'].flatten(2), e['ball'], e['has'], e['more'], *([e['high']] if 'high' in e else [])], -1)
 
@@ -451,7 +454,7 @@ def film(c, players, want=10, file=None, seconds=600, title='', only=None):
     full, live = [], [None] * c.B; R = lambda t: [round(x, 2) for x in t.flatten().tolist()]
     for k in range(int(seconds / DT)):
         pn = c.possN.tolist(); gn = c.gameN.tolist(); poss = c.poss.tolist(); score = c.score.tolist()
-        now = [[m, o, round(sh, 1), ev, *R(b), *R(p)] for m, o, sh, ev, b, p in zip(c.mode.tolist(), c.owner.tolist(), c.shot.tolist(), c.event.tolist(), c.ball, c.p)]
+        now = [[m, o, round(sh, 1), ev, *R(b), *R(p), *([] if q is None else R(q))] for m, o, sh, ev, b, p, q in zip(c.mode.tolist(), c.owner.tolist(), c.shot.tolist(), c.event.tolist(), c.ball, c.p, torch.cat([c.seen_y().unsqueeze(1), H.feet(c)], 1) if c.high else [None] * c.B)]
         for g in range(c.B):
             L = live[g]
             if L is None or L['n'] != pn[g] or L['g'] != gn[g]:

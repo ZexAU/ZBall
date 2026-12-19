@@ -7,6 +7,7 @@
 #            brake, bend (if there, M135): {free, ball, held}: {edges, v}: how hard he can brake and bend sideways, by his speed, in place of decel and turn.
 #            radius: the disc, m. reach: how far from his middle he can take a ball that comes to him, m.
 #   way      (if there, M135) layup, dunk: what share of his way to where the ball leaves his hand he has done, at 0, 0.1 ... 1 of that time
+#   high     (if there, M138; not in this file) all that height needs: the usual man, the hands, the contest's formula, how high and how long a shot goes, and whole cases of misses, pokes and blocks. Its form is in height.js; without it the court is flat.
 #   ball     pace [least, most] of a pass, m/s; bounce (if there): of a bounce pass, which may go slower; range: the longest pass, m; roll: how fast a loose ball slows, m/s2; tip [least, most]: speed of a ball knocked loose, m/s.
 #   tables   one entry a table: {name, outcomes, axes: [{name, unit, edges}], p, n}. Flat lists, the last axis fastest; in p the outcomes come last and add up to 1;
 #            n has one count a cell. An axis with k+1 edges has k cells; a value outside the edges takes the end cell. axes: [] is a table of one cell.

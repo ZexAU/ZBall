@@ -70,7 +70,7 @@ def play(a, b, want, device, react=REACT, hold=HOLD, seed=77, numbers=None, game
         c = Court(B, device, seed + go, numbers); L.same_starts(c); who = torch.zeros(B, 2, dtype=torch.long, device=c.dev); who[:h, 1] = 1; who[h:, 0] = 1; P = L.Player(c, [a, b], who, (react, L.COPY_REACT), (hold, L.COPY_HOLD), L.CALM); k = L.Book(c); W = Watch(c, who[:, 0] == 0); rows = []; few = torch.zeros(2, 2, 2, device=c.dev); film = len(poss) < keep
         for _ in range(int(seconds / DT)):
             e = P.act(); own = c.owner.clamp(min=0); did = e[1][c.row, own]; did = torch.where((did == 1) & (c.mode != HELD) & (c.mode != THROW) | (did == 2) & (c.mode != HELD), 0, did)
-            if film: rows.append(torch.cat([c.p.flatten(1), c.ball, torch.stack([c.mode, c.owner, c.poss, c.possN, c.gameN, c.event, did, c.shot], 1).float(), c.score.float()], 1).to('cpu', torch.float32))
+            if film: rows.append(torch.cat([c.p.flatten(1), c.ball, torch.stack([c.mode, c.owner, c.poss, c.possN, c.gameN, c.event, did, c.shot], 1).float(), c.score.float(), *([c.seen_y().unsqueeze(1), K.H.feet(c)] if c.high else [])], 1).to('cpu', torch.float32))
             was, n0, open_ = c.poss, c.possN, k.open; pts = c.step(*e)[0]; P.tick(); over = c.possN != n0; got = (open_ + pts)[c.row, was]; side = torch.where(W.home, was, 1 - was); k.tick(pts)            # side 0: the learned team's
             for s in (0, 1):
                 for f in (0, 1): m = over & (side == s) & (W.few == bool(f)); few[s, f] += torch.stack([m.sum().float(), (got * m).sum()])
@@ -115,7 +115,8 @@ def page(rows, file, title):
     for f, learned_home in rows:   # the learned team is always blue
         f = f.copy(); P = f[:, :20].reshape(-1, 10, 2); own = f[:, 23].astype(int); team = int(f[0, 24])
         if team == 1: P = -np.concatenate([P[:, 5:], P[:, :5]], 1); own = np.where(own >= 0, (own + 5) % 10, own); f[:, 20:22] *= -1
-        fr = [[int(f[i, 22]), int(own[i]), round(float(f[i, 29]), 1), int(f[i, 27]), *[round(float(x), 2) for x in f[i, 20:22]], *[round(float(x), 2) for x in P[i].ravel()]] for i in range(len(f))]
+        high = f[:, 32:]; high = np.concatenate([high[:, :1], high[:, 6:], high[:, 1:6]], 1) if team == 1 and high.shape[1] else high      # how high the ball and the men are (M138)
+        fr = [[int(f[i, 22]), int(own[i]), round(float(f[i, 29]), 1), int(f[i, 27]), *[round(float(x), 2) for x in f[i, 20:22]], *[round(float(x), 2) for x in P[i].ravel()], *[round(float(x), 2) for x in high[i]]] for i in range(len(f))]
         full.append(dict(game=len(full), team=0, points=int(f[-1, 30 + team] - f[0, 30 + team]), end=K.EVENTS[int(f[-1, 27])] or 'the other side has it', frames=fr))
     data = dict(title=title, madeUp=False, dt=DT, events=K.EVENTS, modes=K.MODES, radius=0.31, possessions=full); s = open(os.path.join(K.HERE, 'view.html'), encoding='utf8').read(); a, b = '<script id="data" type="application/json">', '</script>'; i = s.index(a) + len(a); j = s.index(b, i)
     open(file, 'w', encoding='utf8', newline='\n').write(s[:i] + json.dumps(data, separators=(',', ':')) + s[j:])
@@ -133,7 +134,7 @@ def holes(W, info, learned_poss, night_poss):
 def main(a):
     d = a.folder or L.folder(a); f = os.path.join(d, 'last.pt'); lines = []
     if not os.path.exists(f): raise SystemExit(f'nothing learned yet in {os.path.abspath(d)}')
-    x = torch.load(f, map_location=a.device, weights_only=True); net = L.Net().to(a.device); net.load_state_dict(x['net']); net.eval(); team, info = L.copied(a.device)
+    x = torch.load(f, map_location=a.device, weights_only=True); net = L.Net('hop.weight' in x['net']).to(a.device); net.load_state_dict(x['net']); net.eval(); team, info = L.copied(a.device)
     def say(t=''): print(t, flush=True); lines.append(t)
     say(f"{time.strftime('%Y-%m-%d %H:%M')}  Learned for {x['seconds'] / 3600:.2f} hours against a copy of the night's bots. Sees {a.react:g} s late, holds the ball {a.hold:g} s or more; the copy sees and lets go at once.")
     r, poss, facts, W = play(net, team, a.possessions, a.device, a.react, a.hold, numbers=a.numbers, games=a.games); s = f"{r['made']:.3f} points a possession for, {r['let']:.3f} against: {r['lead']:+.3f}, 95% spread {r['lo']:+.3f} to {r['hi']:+.3f}"
