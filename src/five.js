@@ -214,7 +214,7 @@ function fiveTake() {
   if (!fiveFreeOn() || ctl.state !== 'free' || mouse.drag || passLeaving() || (track && track.kind === 'shot' && !track.rim && !track.board)) return false;
   const b = ballBody.translation(), far = p => { const t = fivePos(p); return Math.hypot(b.x - t.x, b.z - t.z); };
   let who = null, d = Infinity;
-  for (const p of players) { if (p.role !== 'spot' || (who && !(far(p) < d)) || !(far(p) < HELP.grab && b.y < HELP.grabHigh + p.h.jy || airHands(p)) || rulesMakeKeepOff(p.team === roles.pl ? 'mate' : 'help')) continue; who = p; d = far(p); }
+  for (const p of players) { if (p.role !== 'spot' || handsJustHit(p) || (who && !(far(p) < d)) || !(far(p) < HELP.grab && b.y < HELP.grabHigh + p.h.jy || airHands(p)) || rulesMakeKeepOff(p.team === roles.pl ? 'mate' : 'help')) continue; who = p; d = far(p); }
   if (!who || (helpSecure() && !rulesMakeKeepOff('help') && far(CTX.help) <= d)) return false;
   if (who.team !== roles.pl) { fiveBindOff(guardOf(who)); return false; }
   const v = ballBody.linvel(); fiveBindOff(who); mate.receiving = false; mate.plan = null;

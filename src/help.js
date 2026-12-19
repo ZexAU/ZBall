@@ -290,7 +290,8 @@ function airHands(p) {
 }
 // The same hands as targets for the skeleton ({ L, R }, as handTargets in src/reach.js gives for the other three).
 function jumpHands(p, x, y, z, yaw, H, W) {
-  const h = p.h, out = { L: null, R: null }; if (!(h.hw > 0)) return out;
+  const h = p.h, arm126 = handsDrawn(p, x, y, z, yaw); if (arm126.L || arm126.R) return arm126;   // M126: his arm up at a shot, a hand out at a dribble (src/defender.js)
+  const out = { L: null, R: null }; if (!(h.hw > 0)) return out;
   const b = { x, feetY: y, z, yaw, h: H, ws: W }, sh = reachShoulders(b), arm = reachArm(b), r = P.ballRadius * 0.9, rx = -Math.cos(yaw), rz = Math.sin(yaw), q = { x: x + h.hdx, y: y + h.hdy, z: z + h.hdz };
   if (h.hk === 'shot') { const l = Math.hypot(h.hdx, h.hdz) || 1; out.R = { ...reachClamp(sh.R, { x: sh.R.x + h.hdx / l * arm * 0.35, y: sh.R.y + arm * 0.94, z: sh.R.z + h.hdz / l * arm * 0.35 }, arm), w: h.hw }; return out; }
   out.L = { ...reachClamp(sh.L, { x: q.x - rx * r, y: q.y, z: q.z - rz * r }, arm), w: h.hw }; out.R = { ...reachClamp(sh.R, { x: q.x + rx * r, y: q.y, z: q.z + rz * r }, arm), w: h.hw };
@@ -403,7 +404,7 @@ function helpBallContact() {
 // and not a pass still leaving the passer's hands.
 function helpSecure() {
   const p = CTX.help; if (!p || !twoOn() || ctl.state !== 'free' || mouse.drag) return false;
-  if (passLeaving()) return false;
+  if (passLeaving() || handsJustHit(p)) return false;   // M126: he has just knocked it away: not in his hands yet
   if (track && track.kind === 'shot' && !track.rim && !track.board) return false;
   const h = p.h, b = ballBody.translation();
   return Math.hypot(b.x - h.x, b.z - h.z) < HELP.grab && b.y < HELP.grabHigh + h.jy || airHands(p);   // M127: or his hands, in the air

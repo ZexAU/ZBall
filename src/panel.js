@@ -411,6 +411,7 @@ add(fDef, 'defPokeReach', 0, 1.5, 0.01, 'Poke reach (m)', 'A dribble within this
 add(fDef, 'defPokeTime', 0, 1, 0.01, 'Poke time (s)', 'How long the dribble must stay in reach before the poke lands. It always lands then.');
 add(fDef, 'defPokeForce', 0, 10, 0.1, 'Poke strength (m/s)', 'How fast the poke sends the ball away.');
 add(fDef, 'defPokeCooldown', 0, 5, 0.05, 'Poke cooldown (s)', 'Time between pokes.');
+add(fDef, 'handsAll', 0, 1, 1, 'Every defender\'s hands count (0/1)', 'M126, 2v2 and 5v5. On: any defender close enough can contest a shot, block it or poke a dribble, whoever he guards (you too, guarding or helping). Off: only the man guarding the ball can.');
 add(fS, 'shotStick', 0.3, 0.95, 0.01, 'Stick tilt to shoot', 'How far you push the right stick to load a shot. Let go to release.');
 { const fFa = gui.addFolder('Fatigue (M77)').close();   // src/fatigue.js; real values in data/reference/fatigue.json, docs/research/fatigue.md (c)
   add(fFa, 'fatigueOn', 0, 1, 1, 'Fatigue on (0/1)', 'M77: every player has a stamina bar (fast to drain, fast to refill) and a maximum that falls when deep drains are stacked back to back. People and bots, the same rules. 0 = no fatigue.');

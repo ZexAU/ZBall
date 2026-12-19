@@ -680,7 +680,7 @@ function rulesFoul(f) {
   const team = teamOf(f.by), vt = teamOf(f.on);
   if (team === vt) { rulesSay(cap(whoName(f.by)) + ' and ' + whoName(f.on) + ' are on the same team: no ' + f.kind + ' foul called'); return; }
   const key = foulKey(f.by), b = rules.box[team], n = rules.pf[key] = (rules.pf[key] || 0) + 1;
-  b.pf++; if (f.offensive) b.pfOff++; statsCredit(f.by, 'pf');
+  b.pf++; if (f.offensive) b.pfOff++; statsCredit(f.man || f.by, 'pf');
   const bonus = !f.offensive && P.bonusFouls > 0 && b.pf >= P.bonusFouls;
   const label = f.kind === 'charge' ? 'Charge' : f.kind === 'offensive' ? 'Offensive foul' : cap(f.kind) + ' foul';
   rulesSay(label + ' on ' + whoName(f.by) + (f.offensive ? '' : ' (fouled: ' + whoName(f.on) + ')') + ': personal foul ' + n + ', team fouls ' + b.pf + (bonus ? ' (in the bonus)' : '') + '.', label);

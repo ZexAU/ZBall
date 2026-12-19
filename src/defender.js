@@ -43,6 +43,35 @@ const newDef = () => ({ on: false, input: null, vx: 0, vy: 0, vz: 0, yaw: Math.P
   stance: 'square', plantT: 0, boxing: null, posting: null, shotStart: -1, jumpAt: -1, releaseT: -1e9, blockDone: true, pokeT: 0, pokeCd: 0, guarding: 'you' });
 let def = newDef();
 
+/* ---------------- M126 (P.handsAll): EVERY DEFENDER'S HANDS COUNT ----------------
+   The contest, the block and the poke below were one man's: the man bound to the ball (def). These give the others who defend (the help defender
+   in 2v2, the four in 5v5: roles 'help' and 'spot') the same three, through the same models, each with his own build (botAsDef), place, speed and
+   jump as it is. A shot takes the strongest contest (not the sum); the first hand on the ball's path blocks it; a dribble within his reach for
+   defPokeTime is poked, on his own clock (p.d.def's pokeT and pokeCd, the ones he uses when he guards the ball, so a change of role neither frees nor
+   holds his hands). Nobody is sent anywhere by this. 1v1 has no others, so nothing here runs. A person gets the same, guarding or helping.
+   FOULS: a late poke on the hand is a reach-in on the man who did it; the hand-on-the-arm call (foulOnTheArm) still looks at the bound man only, whose guarding
+   position is the only one src/fouls.js tracks. HANDS: start (when the shot now or last in the hands began), rel (when the last shot that can be blocked left
+   the hand), by, step, n (who blocks it, on which step after the release, steps so far), c, cBy, cDfn, cMen (the last contest: how strong, whose, the bound
+   man's, and how many men had 0.1 or more). */
+const HANDS = { start: -1, rel: -1e9, by: null, step: -1, n: 0, c: 0, cBy: null, cDfn: 0, cMen: 0 };
+const handsOthers = () => P.handsAll > 0 && CTX.att ? players.filter(p => p !== CTX.dfn && (p.role === 'help' || p.role === 'spot') && p.team !== CTX.att.team && playerOn(p)) : [];
+// One of them in the shape of def: what the models and the bounce read. His own jump (hopStep, src/help.js).
+const handsView = p => ({ man: p, x: p.h.x, z: p.h.z, feetY: p.h.jy || 0, vx: p.h.vx, vy: p.h.jy > 0 ? p.h.jvy : 0, vz: p.h.vz, yaw: p.h.yaw, grounded: !(p.h.jy > 0), jumpAt: -1, shotStart: HANDS.start, riseG: 0 });
+const handsShotUp = () => !!(ctl.pending && ctl.pending.kind === 'shot') || simTime - Math.max(HANDS.rel, def.releaseT) < P.defBlockWindow;
+// After he has knocked the ball away it is nobody's for defSecureDelay, as for the bound man (rulesDefSecure): src/help.js helpSecure, src/five.js fiveTake.
+const handsJustHit = p => P.handsAll > 0 && simTime - (p.d.def.touchT ?? -1e9) < P.defSecureDelay;
+// DRAWN: his right arm up at a shot near him (the contest reaches that far, or he is the man who blocks it), a hand out at a dribble he is about to poke. Palm targets for skelPose.
+function handsDrawn(p, x, feetY, z, yaw) {
+  const out = { L: null, R: null }; if (!(P.handsAll > 0) || !CTX.att || p.team === CTX.att.team) return out;
+  const s = bodySize(p), a = playerBody.translation(), reach = P.defContestRange + armLean(s.h, s.ws);
+  const up = def.on && handsShotUp() && (Math.hypot(a.x - x, a.z - z) < reach || HANDS.by === p.id), k = armRaiseK(p.id, up);
+  if (up) { const arm = botAsDef(p, () => defArmAt(x, feetY, z, yaw)); out.R = skelPalmFromTip(arm.a, armRaiseTip(arm.a, arm.b, k), s.h, s.ws); return out; }
+  const D = p.d.def; if (!(D.pokeT > 0)) return out;
+  const b = { x, feetY, z, yaw, h: s.h, ws: s.ws }, q = ballBody.translation(), side = reachEnvelope(b, q).side;
+  out[side] = { ...reachClamp(reachShoulders(b)[side], q, reachArm(b)), w: Math.min(1, D.pokeT / Math.max(1e-3, P.defPokeTime)) };
+  return out;
+}
+
 // The ball handler: you, or the teammate while they hold the ball. A loose ball means guarding you.
 function defHandler() {
   if (ctl.state === 'mate') return { who: 'teammate', x: mate.x, z: mate.z };
@@ -138,7 +167,7 @@ function stepDefender(dt) {
   // SHOT SEEN: decide once per shot whether to jump. The jump comes defReaction after the shot starts.
   const shooting = ctl.pending && ctl.pending.kind === 'shot';
   if (shooting && ctl.pending.start !== def.shotStart) {
-    def.shotStart = ctl.pending.start; def.shotSeenT = simTime; def.blockDone = false;   // seen: the shot's motion starts (the stick's flick window is before it)
+    HANDS.start = ctl.pending.start; def.shotStart = ctl.pending.start; def.shotSeenT = simTime; def.blockDone = false;   // seen: the shot's motion starts (the stick's flick window is before it)
     const pp = playerBody.translation(), d = Math.hypot(pp.x - t.x, pp.z - t.z);
     const jumps = P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d <= P.defBlockRange);
     if (def.input) log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away: the controller decides the jump (Cross)');
@@ -234,30 +263,36 @@ function stepDefender(dt) {
     else if (def.stance !== 'open') def.yaw = hipTurn(def.yaw, Math.atan2(seen.x - t.x, seen.z - t.z), vs, dt);
   }
 
-  // POKE: the dribble is the only ball a defender can poke (a held ball is protected at the chest). Once the
-  // ball has stayed within defPokeReach of the defender's centre for defPokeTime, it is knocked loose. Every time.
-  if (P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && def.grounded && def.pokeCd <= 0) {
+  stepPoke(dt, t, shooting, null);
+  if (P.handsAll > 0) for (const p of handsOthers()) { const D = p.d.def; D.pokeCd = Math.max(0, (D.pokeCd || 0) - dt); stepPoke(dt, p.h, shooting, p); }   // M126
+}
+// POKE: the dribble is the only ball a defender can poke (a held ball is protected at the chest). Once the
+// ball has stayed within defPokeReach of the defender's centre for defPokeTime, it is knocked loose. Every time.
+// man: null for the man bound to the ball; M126: any other defender, at t, with his own clock.
+function stepPoke(dt, t, shooting, man) {
+  const D = man ? man.d.def : def;
+  if (P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && (man ? !(man.h.jy > 0) : D.grounded) && D.pokeCd <= 0) {
     const b = ballBody.translation(), dx = b.x - t.x, dz = b.z - t.z, d = Math.hypot(dx, dz);
     // the protect stance (L2) can shield the ball with the body (poke clock stops) or just make the poke slower
-    const guard = pokeGuard(t.x, t.z, b), expose = moveExposeMult(), need = (simTime < (def.swipeUntil ?? -1) ? P.botStealStrike : P.defPokeTime) * guard.timeMult * expose;   // a swipe a bot has gone for lands faster than the automatic poke
-    if (guard.shielded !== !!def.shieldLogged && d <= P.defPokeReach) { def.shieldLogged = guard.shielded; log('DEFEND', guard.shielded ? 'Poke shielded: your body is between the defender and the ball (' + guard.gap.toFixed(2) + ' m from the line), the poke clock stops' : 'Ball no longer shielded by the body'); }
+    const guard = pokeGuard(t.x, t.z, b), expose = moveExposeMult(), need = (!man && simTime < (D.swipeUntil ?? -1) ? P.botStealStrike : P.defPokeTime) * guard.timeMult * expose;   // a swipe a bot has gone for lands faster than the automatic poke
+    if (!man && guard.shielded !== !!D.shieldLogged && d <= P.defPokeReach) { D.shieldLogged = guard.shielded; log('DEFEND', guard.shielded ? 'Poke shielded: your body is between the defender and the ball (' + guard.gap.toFixed(2) + ' m from the line), the poke clock stops' : 'Ball no longer shielded by the body'); }
     if (d <= P.defPokeReach && b.y < 1.6 && !guard.shielded) {
-      if (def.pokeT === 0) def.pokeMin = d;
-      def.pokeT += dt; def.pokeMin = Math.min(def.pokeMin, d);
-      const call = def.pokeT >= need ? defPokeCall() : 'none';   // with fouls on it reads the dribble first (src/fouls.js)
-      if (call === 'reach') { def.pokeT = 0; def.pokeCd = P.defPokeCooldown; }
+      if (D.pokeT === 0) D.pokeMin = d;
+      D.pokeT += dt; D.pokeMin = Math.min(D.pokeMin, d);
+      const call = D.pokeT >= need ? defPokeCall(man) : 'none';   // with fouls on it reads the dribble first (src/fouls.js)
+      if (call === 'reach') { D.pokeT = 0; D.pokeCd = P.defPokeCooldown; }
       else if (call === 'poke') {
         const s = P.defPokeForce * P.ballMass, l = d || 1;
-        log('DEFEND', 'Poke: the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (def.pokeT * 1000).toFixed(0) + ' ms (closest ' + def.pokeMin.toFixed(2) + ' m' + (guard.timeMult !== 1 ? ', protect stance: ' + guard.timeMult + 'x poke time' : '') + (expose !== 1 ? ', mid ' + MOVES[ctl.move.type].label + ' with handling ' + P.rateHandle + ': ' + expose.toFixed(2) + 'x poke time' : '') + ') -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
-        knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke'); rulesTouch('def');
-        def.pokeT = 0; def.pokeCd = P.defPokeCooldown;
-        log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
+        log('DEFEND', 'Poke' + (man ? ' by ' + man.name + ' (not the man on the ball)' : '') + ': the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (D.pokeT * 1000).toFixed(0) + ' ms (closest ' + D.pokeMin.toFixed(2) + ' m' + (guard.timeMult !== 1 ? ', protect stance: ' + guard.timeMult + 'x poke time' : '') + (expose !== 1 ? ', mid ' + MOVES[ctl.move.type].label + ' with handling ' + P.rateHandle + ': ' + expose.toFixed(2) + 'x poke time' : '') + ') -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
+        knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke'); rulesTouch(man ? 'help' : 'def', man); statsCredit(man || 'def', 'poke'); if (man) D.touchT = simTime;
+        D.pokeT = 0; D.pokeCd = P.defPokeCooldown;
+        if (!man) log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
       }
     } else {
-      if (def.pokeT >= need * 0.4) log('DEFEND', 'Poke ' + (guard.shielded ? 'stopped: the body shielded the ball' : 'dodged: ball left the reach') + ' after ' + (def.pokeT * 1000).toFixed(0) + ' of ' + (need * 1000).toFixed(0) + ' ms, closest ' + def.pokeMin.toFixed(2) + ' m');
-      def.pokeT = 0;
+      if (!man && D.pokeT >= need * 0.4) log('DEFEND', 'Poke ' + (guard.shielded ? 'stopped: the body shielded the ball' : 'dodged: ball left the reach') + ' after ' + (D.pokeT * 1000).toFixed(0) + ' of ' + (need * 1000).toFixed(0) + ' ms, closest ' + D.pokeMin.toFixed(2) + ' m');
+      D.pokeT = 0;
     }
-  } else def.pokeT = 0;
+  } else D.pokeT = 0;
 }
 
 // The left stick of a controller driving the defender, in world terms: { x, z } unit direction and m, the tilt (0..1).
@@ -392,15 +427,24 @@ let shotContest = 0;   // contest of the last released shot, 0..1: what the shot
 
 // CONTEST at a release point: the live defender's numbers through the contest model. null when there is no defender.
 // line: where the shooter's line to the basket starts (default: the release point; a dunk released over the rim passes its take-off spot)
+// M126 (handsAll): with other defenders on the floor, each is read the same way with his own build, and the strongest is the shot's: by = who (null: the
+// bound man), dfn = the bound man's own number, men = how many had 0.1 or more.
 function defContestAt(from, line) {
   if (!def.on || rulesFtLock()) return null;   // free throws are uncontested
-  const t = defBody.translation(), dx = from.x - t.x, dz = from.z - t.z, d = Math.hypot(dx, dz) || 1e-6, L = line || from;
+  const t = defBody.translation(), r = defContestOf(def, t.x, t.y - FEET, t.z, from, line), O = handsOthers(); if (!O.length) return r;
+  let best = r, by = null, men = r.m.c >= 0.1 ? 1 : 0;
+  for (const p of O) { const V = handsView(p), q = botAsDef(p, () => defContestOf(V, V.x, V.feetY, V.z, from, line)); if (q.m.c >= 0.1) men++; if (q.m.c > best.m.c) { best = q; by = p; } }
+  return { ...best, by, dfn: r, men };
+}
+// One man's contest (D: def, or handsView's shape; x, feetY, z: where he is). His build is in P (botAsDef).
+function defContestOf(D, x, feetY, z, from, line) {
+  const dx = from.x - x, dz = from.z - z, d = Math.hypot(dx, dz) || 1e-6, L = line || from;
   const H = goalFor(from.x), hx = H.x - L.x, hz = H.z - L.z, hl = Math.hypot(hx, hz) || 1;
-  const lx = t.x - L.x, lz = t.z - L.z, ld = Math.hypot(lx, lz) || 1e-6;
+  const lx = x - L.x, lz = z - L.z, ld = Math.hypot(lx, lz) || 1e-6;
   const ang = Math.acos(Math.max(-1, Math.min(1, (lx * hx + lz * hz) / (ld * hl)))) * 180 / Math.PI;   // 0 = right between you and the basket
-  const reacted = def.shotStart >= 0 && simTime - def.shotStart >= P.defReaction;
-  const effort = !reacted ? 'late' : (!def.grounded || def.jumpAt >= 0) ? 'jump' : 'stand';
-  const handY = t.y - FEET + defReach(), closing = (def.vx * dx + def.vz * dz) / d;   // m/s the defender is coming at the release
+  const reacted = D.shotStart >= 0 && simTime - D.shotStart >= P.defReaction;
+  const effort = !reacted ? 'late' : (!D.grounded || D.jumpAt >= 0) ? 'jump' : 'stand';
+  const handY = feetY + defReach(), closing = (D.vx * dx + D.vz * dz) / d;   // m/s the defender is coming at the release
   return { m: defContestModel({ d, ang, handY, relY: from.y, effort, closing }), ang, effort };
 }
 // Contest right now from the shooting hand: shrinks the shooter's green while the meter fills.
@@ -408,11 +452,12 @@ function defContestLive() { const r = defContestAt(plAnchor('shoot', playerBody.
 // CONTEST at release, before the aim is drawn. Logs every part. With shot stats on, the shot model reads shotContest;
 // with it off, contest x defContest comes off the shot quality (the aim spread), as before.
 function defContest(from, line) {
-  shotContest = 0; def.contestDh = null;
+  shotContest = 0; def.contestDh = null; HANDS.c = 0; HANDS.cBy = null;
   const r = defContestAt(from, line); if (!r) return;
   const { m, ang, effort } = r;
   shotContest = m.c;
-  def.contestDh = m.dh;   // the hand's distance from the release, for a hand foul (src/fouls.js foulOnTheArm)
+  HANDS.c = m.c; HANDS.cBy = (r.by || CTX.dfn || {}).id || null; HANDS.cDfn = r.dfn ? r.dfn.m.c : m.c; HANDS.cMen = r.men ?? (m.c >= 0.1 ? 1 : 0);   // for the record (src/stats.js)
+  def.contestDh = (r.dfn || r).m.dh;   // the bound man's hand: the hand's distance from the release, for a hand foul (src/fouls.js foulOnTheArm)
   let tail = '';
   if (!P.shotStats) {
     const base = nextShot ? nextShot.q : P.shotQuality, cut = P.defContest * m.c, q = Math.max(0, base - cut);
@@ -420,7 +465,8 @@ function defContest(from, line) {
     tail = ' | quality ' + base.toFixed(2) + ' - ' + cut.toFixed(2) + ' = ' + q.toFixed(2);
   }
   const pc = x => Math.round(x * 100) + '%';
-  log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', rating ' + Math.max(P.defBlock, P.defPerim) + ' ' + pc(m.rating) + (m.closeout > 1 ? ', closing out at ' + m.closing.toFixed(1) + ' m/s +' + pc(m.closeout - 1) : '') + (Math.abs(m.lean - P.defArmLean) > 0.005 ? ', length: hand ' + m.lean.toFixed(2) + ' m out' : '') + tail);
+  const say = () => log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', rating ' + Math.max(P.defBlock, P.defPerim) + ' ' + pc(m.rating) + (m.closeout > 1 ? ', closing out at ' + m.closing.toFixed(1) + ' m/s +' + pc(m.closeout - 1) : '') + (Math.abs(m.lean - P.defArmLean) > 0.005 ? ', length: hand ' + m.lean.toFixed(2) + ' m out' : '') + tail + (r.men === undefined ? '' : ', by ' + (r.by ? r.by.name + ' (the man on the ball: ' + r.dfn.m.c.toFixed(2) + ')' : CTX.dfn.name) + (r.men > 1 ? ', ' + r.men + ' men near' : '')));
+  if (r.by) botAsDef(r.by, say); else say();
 }
 
 /* BLOCK MODEL: fly the ball and the defender forward step by step at the game's rate and find where the ball's
@@ -468,6 +514,14 @@ function defShotReleased(from, v) {
   const d = Math.hypot(from.x - t0.x, from.z - t0.z);
   log('DEFEND', 'Block check: ball leaves ' + from.y.toFixed(2) + ' m high, ' + d.toFixed(2) + ' m from the defender, who is ' + (def.grounded ? (def.jumpAt >= 0 ? 'jumping in ' + ((def.jumpAt - simTime) * 1000).toFixed(0) + ' ms' : 'staying down') : 'in the air') + '; fingertips peak ' + b.peak.toFixed(2) + ' m. ' +
     (b.step > 0 ? 'Path meets the hand ' + (b.t * 1000).toFixed(0) + ' ms after release at ' + b.y.toFixed(2) + ' m: BLOCK expected' : 'Closest pass ' + b.clear.toFixed(2) + ' m clear of the hand, ' + (b.t * 1000).toFixed(0) + ' ms after release at ' + b.y.toFixed(2) + ' m: no block'));
+  const O = handsOthers();
+  if (O.length) {   // M126: everybody's hand, each with his own build and his jump as it is; the first hand on the ball's path has it (the bound man's if level)
+    HANDS.rel = simTime; HANDS.n = 0; HANDS.by = b.step > 0 ? CTX.dfn.id : null; HANDS.step = b.step; def.blockStep = -1;
+    for (const p of O) {
+      const V = handsView(p), q = botAsDef(p, () => defBlockModel({ from, v, shooter: { x: pp.x, z: pp.z }, def: { ...V, jumpIn: -1 } }));
+      if (q.step > 0 && (HANDS.step <= 0 || q.step < HANDS.step)) { HANDS.by = p.id; HANDS.step = q.step; log('DEFEND', 'Block check, ' + p.name + ' (not the man on the ball), ' + Math.hypot(from.x - V.x, from.z - V.z).toFixed(2) + ' m from the release, ' + (V.grounded ? 'standing' : 'in the air') + ': the path meets his hand ' + (q.t * 1000).toFixed(0) + ' ms after release at ' + q.y.toFixed(2) + ' m: BLOCK expected'); }
+    }
+  }
   if (b.step <= 0) foulOnTheArm(from);
 }
 
@@ -481,6 +535,15 @@ function defBallContact() {
     defDeflect(b, c, P.defBlockBounce, P.defSwat, true, 0, arm);
     return;
   }
+  if (HANDS.step > 0 && P.handsAll > 0 && ctl.lastRelease && ctl.lastRelease.t === HANDS.rel && ++HANDS.n === HANDS.step) {   // M126: the same, decided for any of them at the release: his hand where he is now, whatever he plays by now
+    const p = players.find(q => q.id === HANDS.by), bound = p === CTX.dfn; HANDS.step = -1;
+    if (bound || p.role === 'help' || p.role === 'spot') {
+      const V = bound ? null : handsView(p);
+      const A = botAsDef(p, () => { const arm = V ? defArmAt(V.x, V.feetY, V.z, V.yaw) : defArmAt(t.x, feetY, t.z, def.yaw); return { arm, c: closestOnSeg(b, arm.a, arm.b), hr: defHandR() }; });
+      defDeflect(b, A.c, P.defBlockBounce, P.defSwat, true, 0, A.arm, V, A.hr);
+      return;
+    }
+  }
   // body: a capsule from the feet to defHeight
   const y0 = feetY + PR, y1 = Math.max(y0, feetY + P.defHeight - PR), c = { x: t.x, y: Math.min(Math.max(b.y, y0), y1), z: t.z };
   if (Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z) < r + PR && !reachCanSecure('def')) defDeflect(b, c, P.bumpBounce, 0, false, r + PR);
@@ -488,7 +551,9 @@ function defBallContact() {
 // Bounce the ball off the defender: reflect its speed relative to the moving defender along a normal (e = bounciness),
 // plus swat m/s along that normal. The body's normal is the real contact normal from point c (minD pushes an
 // overlapping ball back out). A block's normal is the blocking palm: facing the shooter, tilted down defSwatAngle.
-function defDeflect(b, c, e, swat, block, minD, arm) {
+// M126: D, hr: another defender's hand (handsView, his hand's size); without them the bound man's.
+function defDeflect(b, c, e, swat, block, minD, arm, D = null, hr = defHandR()) {
+  const man = D && D.man; D = D || def;
   let nx = b.x - c.x, ny = b.y - c.y, nz = b.z - c.z; const d = Math.hypot(nx, ny, nz) || 1e-6; nx /= d; ny /= d; nz /= d;
   if (block) {
     /* A BLOCK COMES OFF THE ACTUAL CONTACT, not a fixed palm. Three things set the normal the ball bounces off:
@@ -500,20 +565,20 @@ function defDeflect(b, c, e, swat, block, minD, arm) {
        - the hand's own velocity, already in the closing speed below, so a hand swinging down spikes it and one still rising
          from a jump lifts it. The swat (m/s the palm adds) fades with f: a graze adds little. */
     const a = P.defSwatAngle * Math.PI / 180, w = P.defSwatWrist * Math.PI / 180, g = () => { let s = 0; for (let i = 0; i < 4; i++) s += Math.random(); return (s - 2) * 1.732; };   // ~ unit normal, sd 1
-    const yaw = def.yaw + g() * w, pit = a + g() * w * 0.7;
+    const yaw = D.yaw + g() * w, pit = a + g() * w * 0.7;
     let px = Math.sin(yaw) * Math.cos(pit), py = -Math.sin(pit), pz = Math.cos(yaw) * Math.cos(pit);
-    const v0 = ballBody.linvel(), rx = v0.x - def.vx, ry = v0.y - def.vy, rz = v0.z - def.vz, rl = Math.hypot(rx, ry, rz) || 1;
+    const v0 = ballBody.linvel(), rx = v0.x - D.vx, ry = v0.y - D.vy, rz = v0.z - D.vz, rl = Math.hypot(rx, ry, rz) || 1;
     const ox = b.x - c.x, oy = b.y - c.y, oz = b.z - c.z, along = (ox * rx + oy * ry + oz * rz) / rl;
-    const miss = Math.sqrt(Math.max(0, ox * ox + oy * oy + oz * oz - along * along)), f = Math.min(1, miss / (P.ballRadius + defHandR()));
-    def.blockF = f; const q = f * f;   // the flat of the hand covers the middle of the ball's face, so only the outer part of the impact is a graze
+    const miss = Math.sqrt(Math.max(0, ox * ox + oy * oy + oz * oz - along * along)), f = Math.min(1, miss / (P.ballRadius + hr));
+    D.blockF = f; const q = f * f;   // the flat of the hand covers the middle of the ball's face, so only the outer part of the impact is a graze
     nx = px * (1 - q) + nx * q; ny = py * (1 - q) + ny * q; nz = pz * (1 - q) + nz * q;
     const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
     swat *= 1 - 0.7 * q;
     e = Math.max(0.05, e * (1 + 0.25 * Math.min(1, P.defSwatWrist / 18) * g()));   // a firm, tense hand rebounds the ball harder than a loose one
   }
   if (ny < 0 && b.y - P.ballRadius < 0.05) { const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; ny = 0; }   // never drive a floor ball into the floor
-  rulesTouch('def');
-  const v = ballBody.linvel(), rvn = (v.x - def.vx) * nx + (v.y - def.vy) * ny + (v.z - def.vz) * nz;
+  rulesTouch(man ? 'help' : 'def', man || null); if (man) man.d.def.touchT = simTime;
+  const v = ballBody.linvel(), rvn = (v.x - D.vx) * nx + (v.y - D.vy) * ny + (v.z - D.vz) * nz;
   if (minD) ballBody.setTranslation({ x: c.x + nx * minD, y: Math.max(P.ballRadius, c.y + ny * minD), z: c.z + nz * minD }, true);
   if (rvn >= 0 && !block) return;                                      // already moving away
   const k = Math.max(0, -(1 + e) * rvn) + swat;
@@ -521,9 +586,10 @@ function defDeflect(b, c, e, swat, block, minD, arm) {
   ballBody.setLinvel(nv, true);
   const before = Math.hypot(v.x, v.y, v.z), after = Math.hypot(nv.x, nv.y, nv.z);
   if (block) {
-    def.blockDone = true;
+    D.blockDone = true;
     const H = track ? track.h : goalFor(b.x), hx = H.x - b.x, hz = H.z - b.z, hl = Math.hypot(hx, hz) || 1, fwd = (nv.x * hx + nv.z * hz) / hl;
-    log('DEFEND', 'BLOCK: the defender\'s hand met the ball ' + b.y.toFixed(2) + ' m high (' + (def.blockF > 0.6 ? 'a glancing tip' : def.blockF > 0.25 ? 'off the edge of the hand' : 'flush on the palm') + ', ' + Math.round((def.blockF || 0) * 100) + '% off centre), ' + (def.sinceRel / P.hz * 1000).toFixed(0) + ' ms after release: ' + before.toFixed(2) + ' -> ' + after.toFixed(2) + ' m/s, now ' + Math.abs(fwd).toFixed(2) + ' m/s ' + (fwd >= 0 ? 'toward' : 'away from') + ' the basket and ' + Math.abs(nv.y).toFixed(2) + ' m/s ' + (nv.y >= 0 ? 'up' : 'down'));
+    log('DEFEND', 'BLOCK: ' + (man ? man.name + '\'s hand (not the man on the ball)' : 'the defender\'s hand') + ' met the ball ' + b.y.toFixed(2) + ' m high (' + (D.blockF > 0.6 ? 'a glancing tip' : D.blockF > 0.25 ? 'off the edge of the hand' : 'flush on the palm') + ', ' + Math.round((D.blockF || 0) * 100) + '% off centre), ' + ((man ? HANDS.n : D.sinceRel) / P.hz * 1000).toFixed(0) + ' ms after release: ' + before.toFixed(2) + ' -> ' + after.toFixed(2) + ' m/s, now ' + Math.abs(fwd).toFixed(2) + ' m/s ' + (fwd >= 0 ? 'toward' : 'away from') + ' the basket and ' + Math.abs(nv.y).toFixed(2) + ' m/s ' + (nv.y >= 0 ? 'up' : 'down'));
+    statsBlock(man || CTX.dfn);
     if (track && track.kind === 'shot') endShot(false, 'blocked');
   } else if (-rvn > 0.5) log('DEFEND', 'Ball hit the defender\'s body at ' + (-rvn).toFixed(2) + ' m/s');
 }

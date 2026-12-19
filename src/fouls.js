@@ -147,14 +147,14 @@ function defAvoid(t, g, except) {
 
 // The defender's poke is due (src/defender.js). With fouls on it reads the dribble as it saw it defReaction ago and
 // waits while that ball was in your hand. Returns 'wait', 'reach' (a reach-in was called) or 'poke' (go ahead).
-function defPokeCall() {
+function defPokeCall(man = null) {   // man (M126): another defender than the one on the ball
   if (!foulsOn() || P.reachInHand <= 0 || ctl.state !== 'dribble') return 'poke';
   const seen = defSeen();
   if (seen.bh != null && seen.bh < P.reachInHand) return 'wait';
   const now = ballHandDist();
   if (now == null || now >= P.reachInHand) return 'poke';
-  log('FOUL', 'Defender\'s poke mistimed: it saw the ball ' + f2c(seen.bh) + ' m from the handler\'s hand ' + (P.defReaction * 1000).toFixed(0) + ' ms ago, but the swipe landed with the ball ' + now.toFixed(2) + ' m from the hand (under ' + P.reachInHand.toFixed(2) + '): REACH-IN');
-  rulesFoul({ by: 'def', on: 'you', kind: 'reach-in', at: (({ x, z }) => ({ x, z }))(playerBody.translation()) });
+  log('FOUL', (man ? man.name : 'Defender') + '\'s poke mistimed: it saw the ball ' + f2c(seen.bh) + ' m from the handler\'s hand ' + (P.defReaction * 1000).toFixed(0) + ' ms ago, but the swipe landed with the ball ' + now.toFixed(2) + ' m from the hand (under ' + P.reachInHand.toFixed(2) + '): REACH-IN');
+  rulesFoul({ by: man ? 'help' : 'def', man, on: 'you', kind: 'reach-in', at: (({ x, z }) => ({ x, z }))(playerBody.translation()) });
   return 'reach';
 }
 const f2c = x => x == null ? '-' : x.toFixed(2);

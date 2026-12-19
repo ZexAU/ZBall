@@ -552,6 +552,7 @@ const DEFAULTS = {
   defPokeTime: 0.25,    // s the dribble has to stay in reach before the poke lands
   defPokeForce: 3.5,    // m/s the poke sends the ball
   defPokeCooldown: 1.5, // s between pokes
+  handsAll: 1,          // M126 (2v2 and 5v5): 1: every defender on the floor can contest a shot (the strongest one counts), block it and poke a dribble, each with his own build and clock (src/defender.js HANDS); 0: only the man guarding the ball
   shotStick: 0.55,      // right stick tilt that starts a shot
   directorCam: 1,       // M110: 1 = while you watch bots the pad, mouse and keys fly a camera of its own and run the clock (freeze, step, slow motion; src/dircam.js); 0 = the game's camera, and the mouse's ball tools, as in play
   halfStripe: 0.3,      // M114: how strong the grey diagonal stripes are over the half not in play in a half-court game (a feel value); 0 = none. Drawing only
