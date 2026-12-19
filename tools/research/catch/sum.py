@@ -11,7 +11,7 @@ for f in glob.glob(sys.argv[1] + '/*.json'):
     try: g = json.loads(open(f).readline())
     except Exception: continue
     G[(int(m[2]), m[1] + ('' if m[4] == '1' else ' stops') + ('' if m[3] == '100' else ' IQ ' + m[3]))][int(m[5])] = g
-ORD = ['A', 'B', 'C', 'C stops', 'D', 'C IQ 50']
+ORD = ['A', 'B', 'B stops', 'C', 'C stops', 'D', 'C IQ 50']
 med = lambda v: median(v) if v else float('nan')
 def game(g):
     """counts of one game: name -> (top, bottom)"""
@@ -82,7 +82,7 @@ for size in (5, 2):
     for m in M:   # the wait itself
         S = [s for g in G[(size, m)].values() for s in g['spells'] if s['how'] != 'fetch' and s.get('end')]; L = [s for s in S if s.get('need')]; n = len(S)
         lost = lambda q: f"{100*sum(s.get('tov') == 'carried out' and s['end'] - s['t'] < 1 for s in q)/max(1,len(q)):.1f}% carried out, {100*sum('knocked loose' in (s.get('why') or '') and s['end'] - s['t'] < 1 for s in q)/max(1,len(q)):.1f}% poked loose within 1 s (n {len(q)})"
-        print(f"{m}: over 2.5 m/s as he gets it: {lost([s for s in S if s['v'] > 2.5])}; slower: {lost([s for s in S if s['v'] <= 2.5])}; a dribble starts under 0.1 s: {100*sum((s.get('dr') or 99) - s['t'] < .1 for s in S)/n:.0f}%; no first act for over 1 s: {100*sum((s['first'] if s.get('first') else s['end']) - s['t'] > 1 for s in S)/n:.1f}%"
+        print(f"{m}: over 2.5 m/s as he gets it: {lost([s for s in S if s['v'] > 2.5])}; slower: {lost([s for s in S if s['v'] <= 2.5])}; a dribble starts under 0.1 s: {100*sum(s.get('dr') is not None and s['dr'] - s['t'] < .1 for s in S)/n:.0f}%; no first act for over 1 s: {100*sum((s['first'] if s.get('first') else s['end']) - s['t'] > 1 for s in S)/n:.1f}%"
               + (f"; the flight alone covered the whole need in {100*sum(s['air'] >= s['need'] for s in L if s['how'] == 'pass')/max(1,sum(s['how'] == 'pass' for s in L)):.0f}% of passes, all but the hands' 0.2 s in {100*sum(s['air'] >= s['need'] - .2 for s in L if s['how'] == 'pass')/max(1,sum(s['how'] == 'pass' for s in L)):.0f}%; ball gone or lost before the wait was over {100*sum(s['end'] < s['ready'] for s in L)/len(L):.1f}%" if L else ''))
     for m in M:   # what becomes of the first choice, by kind
         R = collections.defaultdict(list)
