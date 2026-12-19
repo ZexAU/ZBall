@@ -694,11 +694,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M129: A bot needs a moment once he has the ball, as a person does
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: built after brief H1 (branch overnight, docs/research/overnight/QUEUE.md; CJ, 19 Dec 14:23: "can you write it as a research brief to see how that would actually play out?"); the Spec below is mended from its report (19 Dec, 17:15): read `docs/research/overnight/H1-catch.md` on branch `overnight`, its settings runner is in `tools/research/catch/` there
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: built after brief H1 (branch overnight, docs/research/overnight/QUEUE.md; CJ, 19 Dec 14:23: "can you write it as a research brief to see how that would actually play out?"); the Spec below is mended from its report (19 Dec, 17:15): read `docs/research/overnight/H1-catch.md` on branch `overnight`, its settings runner is in `tools/research/catch/` there
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: start | new chat | Bots stop flicking the ball on the instant they touch it: a short moment first, as real players need. About 45 minutes; wanted before tonight's games.
+CJ: -
 Roadmap: line 2, fix what learning reveals.
 Born from: CJ's words.
 Why: CJ, 19 Dec 14:14: "then there's an issue with our reaction time. cause these fuckers are QUICK. like they'll do a sequence of moves before i can observe who has the ball". Measured by the Mediator, 50 games of the night with no exploring (`mediator/checks/first-move.py`): the first thing a man does with a ball he has just got comes after 0.01 s in the middle case, 77% within 0.1 s; where it is a pass, half leave within 0.1 s. The blind watcher saw it too (W1: 34% of passes after under 0.15 s, often straight back). The cause: `botDecide` (0.2 s, a person's 150 to 300 ms) holds him back only when he changes his mind; a man who has just got the ball has no choice yet, so his first one is instant (src/bot.js, `decide`: the wait asks for `this.choice`). He sees the others `react` (0.18 s) late, but acts on having the ball at once.
