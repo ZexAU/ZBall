@@ -621,9 +621,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M142: The animation viewer does not stop on a dunk
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
-Result: -
+Result: done | Tools > Animations no longer stops when the red man steals the ball and dunks.
 Area: src/animview.js, src/defender.js
 CJ: -
 Roadmap: none; it is the checks every task leans on.
@@ -639,7 +639,21 @@ Pass lines: 1. `node tools/regression.js` "same as baseline". 2. The crash made 
 Order (rule 18): all before the push.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: nothing in play; Tools > Animations no longer freezes on a dunk.
-Results (Agent): -
+Results (Agent), 19 Dec:
+- **Which bot, and when (proven, not read).** The animation viewer's own bot, in your seat (Blue 1, "Animation viewer"). In "Jump stop and pivot" or "Post-up: backing down" the red man takes the ball; while he has it your seat is the defender, and if he goes up for a dunk the game asks that bot for its reaction (`dunkLag`). It was a bare object with no `iq` and no `react`.
+  Seen in two places: "Catch on the run", loop 1, right after "Jump stop and pivot" (3 of the 4 crashes caught), and inside "Post-up", loop 3 (1). It is random because the steal and the dunk are.
+- **Built** (commit 979b263), src/animview.js only: the viewer's bot is now a whole `Bot` (reaction 0.18 s and IQ 100, the defaults of every bot), with only its three pad functions (reset, offence, defence) the viewer's own, as before. No guard was added to `dunkLag`: a bot with no IQ in a real game would still stop loudly. src/defender.js not touched. No switch.
+- **Files:** src/animview.js; docs/STATE.md (this task's bullet).
+- **Line 1.** `node tools/regression.js`: "same as baseline", browser and headless. Baseline not re-recorded.
+- **Line 2, the crash every time.** In tools/pose-check.js (a scratch copy, not kept) put after `renderer.render = () => {};`: `let T = 1e6; performance.now = () => T; Date.now = () => 1.7e12 + T; __reseed(); for (let i = 0; i < 4; i++) Math.random();` and take out `let T = performance.now();`. Before: stops 3 of 3, "reading 'defLag'". After: passes 3 of 3.
+  Same method, other seeds: all 36 animations on 24 seeds, crashes 1 before, 0 after; the two scenes above and "Catch on the run" on 30 more seeds, 1 before, 0 after, every scene played to its end.
+- **What each animation shows is unchanged:** every drawn joint of every body and the ball, every frame, identical before and after on all 52 seeds that did not crash before (23 with all 36 animations, 29 with the three).
+- **Line 3.** `npm run check:pose` 10 times in a row: 10 pass. `npm run check`: the first run stopped later, at `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow); the second run exit 0. That stop is the other known random one (docs/STATE.md, proposals): run side by side six times it failed 1 of 6 on the old code and 2 of 6 on the new, too few to tell apart; it does not use the viewer. **So `npm run check` can still fail at random, from that one.**
+- **Other places that read `iq` off a bot.** Would stop the page as `dunkLag` did: src/help.js 267 (also `k`), src/offball.js 41, src/offdef.js 26, src/five.js 151. Safe without one: src/help.js 16 and 150, src/teammate.js 288, 316 and 336, src/fatigue.js 64, src/stats.js 142, src/bot.js 40 and 53. A seat with no bot at all falls back to the home bot.
+  In `src/`, `tools/` and `sim/` the viewer's was the only hand-made bot I found; all others are `new Bot`. So none of these can fail that way today.
+- **Seen, not touched:** while the red man has the stolen ball the viewer's next scene does not start: its script runs only when your seat has the ball. So after a steal "Catch on the run" can open with red dribbling or dunking for a second or more before the real scene begins. Proposed follow-up (the Mediator decides): the next scene takes the ball back at once.
+- **Not done.** Not looked at on screen: only counted. The claude.ai play link was not republished; the main link updates by itself.
+- **What CJ should expect:** nothing in play; Tools > Animations no longer freezes when red dunks.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
