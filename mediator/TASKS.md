@@ -708,9 +708,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M113: Every pop-up says what happened and what it was worth
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: -
 Owner: agent
-Result: -
+Result: done | Every pop-up now has a small line under it: what happened and the points it gave, or who did it.
 Area: src/fx.js
 CJ: -
 Roadmap: line 3, better UI and UX
@@ -726,7 +726,38 @@ Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm ru
 Order (rule 18): all before the push; line 2 on one 2v2 and one 5v5 game.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: "JAM, Dunk +2"; "STEAL, Red 3".
-Results (Agent): -
+Results (Agent), 19 Dec:
+- **Built** (commit 73663a3): under every big word a small line, behind `calloutPoints` (on; tuning panel, Presentation folder). Points are the box score after the basket less the box score just before it; names come from the man the stats credit.
+- **Files:** src/fx.js; outside the Area: src/tuning.js (the switch), tools/popup-check.js (new; tools/callout-check.js is M141's, the percentage over a shooter), README.md, docs/STATE.md.
+- **Every word the game can show, with its line.** "Seen" = came up by itself in the seeded games below; the others were staged for the stills only.
+
+| Word | Line | Seen |
+|---|---|---|
+| JAM, SLAM | Dunk +2 | yes |
+| SPLASH | Three +3 | yes |
+| THREE | +3 | yes |
+| SWISH | +2 | yes |
+| BANK | +2 | staged |
+| any basket that did not count (after the buzzer; half court, ball not cleared) | "Dunk, no points", "Three, no points", "Basket, no points" | dunk yes, others not |
+| any basket into the wrong hoop | "+2 to the defender" (the team that got them) | staged |
+| the same words in Practice or Free play, which have no points | "Dunk", "Three", "Basket" | staged |
+| AND ONE | +2 and a free throw (or +3) | yes, fouls on |
+| BLOCKED, STUFFED | By Red 3 (you play: "By you", "By your teammate", "By the defender", "By Defender 2") | yes; STUFFED only with `dunkPhysics` 0 |
+| STEAL | By Blue 3 (as above) | yes |
+| SHOT CLOCK | Red ran out of time ("You ran out of time", "The defender ran out of time") | yes, with a 5 s clock |
+| 3 STRAIGHT (5, 7 ...; Practice and Free play only) | Baskets in a row | staged |
+| FINAL | BLUE 25 : 47 RED (as before) | yes |
+
+- **Line 1.** `node tools/regression.js`: "same as baseline" in the browser and headless, on; `--node --set calloutPoints=0`: "same as baseline". Baseline not re-recorded. With it off, the 34 call-outs of a 5v5 game (time, word, line, colour, size) are identical to those of the old src/fx.js; on against off, only the line differs.
+  `npm run check` on the merged code: first run stopped at pose-check, second run exit 0. **The stop comes and goes, and is on main without this change:** on clean main pose-check crashed in 4 of 6 runs, with this change in 2 of 7.
+  The crash: `dunkLag` (src/defender.js 98, M128) reads `bot.iq.defLag()`, and a bot there has no `iq`; most likely the animation viewer's own (src/animview.js 296), read in the code, not proven. Each of the 36 animations passes alone.
+- **Line 2.** `node tools/popup-check.js --size 2` and `--size 5` (seed 1, whole games): 31 and 20 basket pop-ups, differences 0. Names of blocks and steals too: 0 wrong of 45 and 34 pop-ups. Also 5v5 seed 2 with `foulsOn` 1 and `dunkPhysics` 0 (25 baskets), 2v2 seed 3 as a played game with fouls (30), 2v2 with a 5 s clock (21), 2v2 with easy stuffs (15): 0. Known-bad case: `--break` adds a point to each line: 19 differ, exit 1.
+- **Line 3.** `node tools/popup-check.js --stills DIR`: 16 lines at 1920 x 1080, 844 x 390 and 390 x 844, measured for as long as each stands and looked at: 48 of 48 not cut off and not over the score. First try: all 16 at 844 x 390 stood on the score (41 to 49 px), because the score wraps to two lines there; the word was already on it before this task. Now the pop-up goes just under the score wherever 24% down the screen would touch it. On a PC it stands where it did.
+- **Online:** the line travels with the word as before; to a friend the names are seats ("By Blue 1"), as "you" would be wrong on his screen. Checked by calling the functions as host, not with a block in a live room. `npm run check:online` fails, with the same six lines on clean main (passes to the friend, body sizes); not from this task.
+- **Not as the task's example:** "By Red 3" and not "Red 3" alone, as "STEAL, Red 3" can be read as Red 3 losing it. And STEAL only ever pops up for Blue (your team); a steal by Red has no pop-up, as before, so "STEAL ... Red 3" cannot appear.
+- **Still so:** small words (SWISH, STEAL, SHOT CLOCK) stand 0.6 s, big ones 0.8 s, unchanged as asked: short for reading two lines; not judged in motion. While watching on a phone, the box score panel and the labels over the players lie under or beside the pop-up.
+- **Proposed follow-ups (the Mediator decides):** (a) find and mend the `dunkLag` crash above: until then `npm run check` fails at random, and it would stop Tools > Animations for CJ too. (b) A STEAL pop-up for Red. (c) AND ONE in red when Red gets it: it is always gold. (d) The two kinds of failure in `npm run check:online`.
+- **What CJ should expect:** "JAM" with "Dunk +2" under it; "BLOCKED" with "By Red 3"; "STEAL" with "By Blue 2".
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
