@@ -646,11 +646,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M145: A bot decides while the ball is in the air, and the catch runs straight into what he does
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes        For: -
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes        For: -
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: start | a new Agent chat | Takes out the freeze after a catch.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words after playing, 20 Dec 00:22.
 Why: CJ: "bots will catch the ball, freeze for a moment, then proceed. they dont need to wait after they catch because they're making the decision in flight ... perhaps we need to spec it as a minimum reaction time, and start that time from when the input is read. ally initiates a pass > player reacts 200ms later > starts thinking > 200ms later makes the decision to do X". Answered 00:33: "sounds good, just double check if 400 total makes it jerky still". **The freeze is the Mediator's own rule** (M129: never under `botCatchHands` 0.2 s after the catch): it decides the wait in 92% of 1,324 catches in 5v5; the ball is in the air 0.38 s in the middle case. What M129 was for still holds (CJ, 19 Dec 14:14: "they'll do a sequence of moves before i can observe who has the ball").
