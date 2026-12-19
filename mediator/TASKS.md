@@ -612,25 +612,25 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M143: Only baskets say what they were worth
+## M143: Baskets say +2 or +3, nothing more
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
 Owner: agent
 Result: -
 Area: src/fx.js, tools/popup-check.js
-CJ: start | a new Agent chat | Small: takes the player names off BLOCKED and STEAL again, baskets keep their points.
+CJ: start | a new Agent chat | Small: the pop-ups say only +2 or +3 under a basket, and nothing under the rest.
 Roadmap: line 3, better UI and UX
 Born from: M113; the Mediator's Spec asked for more than CJ did.
-Why: CJ, 19 Dec 23:13: "what is "BLOCKED, By Red 3"? like player red 3? if so, that isn't necessary at all. just that a swish isn't a defined basketball score, so when it was swish popup you didnt know if it was 2 or 3".
+Why: CJ, 19 Dec 23:13: "what is "BLOCKED, By Red 3"? like player red 3? if so, that isn't necessary at all. just that a swish isn't a defined basketball score, so when it was swish popup you didnt know if it was 2 or 3". And 23:14: ""Three +3" is redndant as well, you should see that".
 Question it answers: does the small line say only what he asked for?
 Could never produce: a change to the words, or to when they appear.
 Passes if: a basket's pop-up says what it was worth, and nothing else has a line.
-Spec: every basket word and AND ONE keep their line as built (also "no points" and the wrong hoop). BLOCKED, STUFFED, STEAL, SHOT CLOCK and the streak lose theirs and show the big word alone, as before M113. FINAL keeps the score it always had. Take out the code and the checks that only served the names. The same switch.
+Spec: the line under every basket word and AND ONE is the number alone: "+2" or "+3", read from the score as now; no "Dunk", "Three" or "and a free throw". A basket that gave nothing says "No points"; one in the wrong hoop keeps "+2 to ..."; in Practice and Free play, which have no points, no line. BLOCKED, STUFFED, STEAL, SHOT CLOCK and the streak lose theirs and show the big word alone, as before M113. FINAL keeps the score it always had. Take out the code and the checks that only served the names. The same switch.
 Must not change: the points; where a pop-up stands; the game.
 Switch: `calloutPoints`, as it is.
-Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check`. 2. `popup-check.js`, one 2v2 and one 5v5 game: baskets differ 0; a line under anything but a basket, AND ONE or FINAL: 0. 3. One still of BLOCKED and one of SWISH.
+Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check`. 2. `popup-check.js`, one 2v2 and one 5v5 game: baskets differ 0; a line under anything but a basket, AND ONE or FINAL: 0. 3. One still each of BLOCKED, SWISH, JAM and SPLASH.
 Order (rule 18): all before the push.
 Reading rule: exact. Stop condition: none.
-Expected in CJ's game: "SWISH, +2"; "BLOCKED" alone.
+Expected in CJ's game: "JAM, +2"; "SPLASH, +3"; "SWISH, +2"; "BLOCKED" alone.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
