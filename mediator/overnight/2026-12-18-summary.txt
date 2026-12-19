@@ -1,0 +1,288 @@
+The summary of the night of 18 Dec 2026 (5,295 games, main 95f5c18). The tool crashed after 'Choices made' (line 289, stack overflow on this many games), so the fatigue part is missing. What it means: mediator/TASKS.md, 'The night of 18 Dec, read'.
+
+commit 0be5243 2026-12-19 04:17:10 +1030 | hours 8 | procs 23 (cores 24) | sizes 2,5 | seeds from 1, process i plays from + i + k x procs | builds average | stats records: every game, stats\hunt-N.jsonl | logs: every game, gzipped, logs/
+commit 95f5c18 2026-12-19 04:19:45 +1030 | hours 8 | procs 23 (cores 24) | sizes 5 | seeds from 1, process i plays from + i + k x procs | builds average | explore levels by seed in turn (seed 1 first): 0, 0.2, 0.5, 0.5 | track: every 5v5 game, track/game-5v5-<seed>.tsv.gz (README.md there) | stats records: every game, stats\hunt-N.jsonl | logs: every game, gzipped, logs/ | disk estimate: 0.98 MB a game x about 1439 games an hour x 8 h = 11.27 GB (limit 25 GB); of it the track (M106): 0.49 MB a 5v5 game, 2.91 GB at 6,000 games
+
+Builds: average (every seat one build, overall 75 (75.22); 0 games with a seat that differs)
+  1.98 m, wingspan 2.088 m, 97 kg; mid 72, three 72, free 72, close 72, dunk 72, handle 72, block 48, perim 48, rebound 72, strength 58, speed 71.9, quick 72, vertical 72; sprint 6.9 m/s, take-off 4.482 m/s, accel 36.75 m/s²; bots: hand-tuned balanced, IQ 100
+
+## Is it real? (5295 games)
+Attempts: box 324970, shot record (every shot the log saw leave the hand, free throws out) 325045, difference 75 in 75 games (5v5 seed 1427; 5v5 seed 2853; 5v5 seed 3428; 5v5 seed 3774; 5v5 seed 11; 5v5 seed 1966): EVERY RATE BELOW IS BIASED
+  by kind, shot record against the box-counted stats rows: jump shot 171638 / 171571, dunk 71027 / 71025, layup 82380 / 82374
+Identical runs (seed 1 of each size, twice): 2 pairs, no difference (score 2v2 30-48, 5v5 54-55)
+
+### 5v5 (biased)
+- Plays in use (exp of the entropy of each team's first-choice mix): median 3.62, lowest 1.84, highest 6.7 (of 10590 team-games)
+- Shot mix of 324970 attempts: at the rim (dunks, layups, or within 0.91 m) 49.3% (NBA 22.6%, 0-3 ft, bbr-nba-2025); dunks 21.9% (NBA 6.1%, bbr-nba-2025); threes 31.5%; other twos 19.2%
+- Pace: 3.07 attempts per team per game minute (NBA 1.86: 7318 FGA a team-season / 82 / 48, bbr-nba-2025); 8.07 possessions and 8.34 points a game minute (both teams)
+- Possession length (sim seconds): median of games 7.95 s, under 5 s 29.1%
+- Usage: largest share of a team's attempts 55% (5v5 seed 3589 home3); largest share of a team's turnovers 100% (5v5 seed 8 home4); an even split is 20% a seat (the placeholders never shoot: 50% for each of the two bots on a team)
+No sourced NBA figure in the repo, so not compared: three share, mid-range share, possessions and points a minute, possession length, usage.
+
+## Games
+5v5: 5295 games, 5295 reached the final horn, 0 frozen, 0 did not (2400 s cap), 0 threw
+
+## Choices: 5295 games (what the bots chose, from their log lines; kinds the code does not log are listed in docs/launcher.md)
+
+### By size
+- 5v5 (52950 seats): offence cuts after the pass 27%, pass 27%, attack 21%, drive 8%, cut back 7%, shoot 6%, hold 3%, no finish, keeps driving 1%, reset 0%; shots three 31%, layup 26%, dunk 22%, two 17%, finish dropped before the shot 3%; defence protect the rim 39%, leave the rim (to the ball) 39%, reach in 16%, run back 4%, stay down at a finish 1%, go up at a finish 0%; loose ball -; rebound spins round the box-out 100%
+  points per possession by first choice: attack 1.10 (187438), pass 1.02 (153135), drive 1.28 (24957), (none logged) 0.00 (24779), shoot 1.55 (12780), layup 1.05 (9755), hold 0.97 (9088), dunk 1.51 (5369), reset 1.18 (136)
+
+### By profile and IQ
+- balanced, IQ 100 (52950 seats): offence cuts after the pass 27%, pass 27%, attack 21%, drive 8%, cut back 7%, shoot 6%, hold 3%, no finish, keeps driving 1%, reset 0%; shots three 31%, layup 26%, dunk 22%, two 17%, finish dropped before the shot 3%; defence protect the rim 39%, leave the rim (to the ball) 39%, reach in 16%, run back 4%, stay down at a finish 1%, go up at a finish 0%; loose ball -; rebound spins round the box-out 100%
+  points per possession by first choice: attack 1.10 (187438), pass 1.02 (153135), drive 1.28 (24957), shoot 1.55 (12780), layup 1.05 (9755), hold 0.97 (9088), dunk 1.51 (5369), reset 1.18 (136)
+
+### Least varied seats
+- 5v5 seed 4657 away4 (balanced, IQ 100, 1.98 m): 7 kinds of 28, 85 choices, most used offence: pass 19%
+- 5v5 seed 478 home1 (balanced, IQ 100, 1.98 m): 7 kinds of 28, 66 choices, most used defence: protect the rim 26%
+- 5v5 seed 4355 home4 (balanced, IQ 100, 1.98 m): 7 kinds of 28, 56 choices, most used defence: protect the rim 27%
+
+### Most varied seats
+- 5v5 seed 3100 home5 (balanced, IQ 100, 1.98 m): 23 kinds of 28, 95 choices, most used defence: protect the rim 20%
+- 5v5 seed 2132 home3 (balanced, IQ 100, 1.98 m): 23 kinds of 28, 121 choices, most used defence: protect the rim 19%
+- 5v5 seed 528 home3 (balanced, IQ 100, 1.98 m): 23 kinds of 28, 138 choices, most used defence: protect the rim 20%
+
+### Never chosen by any bot: off the ball: call for it, loose ball: go, loose ball: let go, defence: leave the rim (to guarding), defence: help
+Possessions with no logged first choice (a quick shot, a steal or the clock first): 24779 of 427437
+
+## Choices made (CHOICE lines, one per bot choice; frozen games left out)
+
+### 5v5
+23152768 CHOICE lines in 5295 games; unreadable 0; before the first possession 0
+Points per possession: the team with the ball (a def choice: scored against the side that chose it). Open = in a choice's list, not chosen in that possession.
+| Choice | Times (share) | Top / drawn (the rest kept) | Offered | Seats (times) | Pts/poss chosen (poss) | Pts/poss open, not chosen (poss) | Chosen top | Chosen drawn |
+|---|---|---|---|---|---|---|---|---|
+| off move | 5319861 (23%) | 3547023 / 1772838 | 22934523 | away2 536815, away1 535738, home2 533145, away3 533110, away4 531977, away5 531569, home3 530919, home5 529886, home4 528989, home1 527713 | 1.04 (425321) | 0.39 (612) | 1.05 (414598) | 1.01 (299000) |
+| def guard | 2970099 (13%) | 2497254 / 466366 | 5633579 | away2 298823, away3 298778, home1 298123, away4 297743, home2 297265, away1 297068, away5 296182, home3 295984, home4 295374, home5 294759 | 1.04 (423254) | 1.18 (2731) | 1.03 (419551) | 1.22 (200219) |
+| ball attack | 2402705 (10%) | 1662550 / 132359 | 4691561 | away1 254815, away2 249276, away3 248958, home1 246519, away4 244601, away5 239174, home2 235594, home4 229644, home3 228413, home5 225711 | 1.10 (320129) | 0.94 (93877) | 1.10 (312945) | 1.19 (104375) |
+| off stay | 2061077 (9%) | 1803617 / 257460 | 10908145 | away5 209607, away3 208744, away4 208448, home5 207436, away1 206889, away2 206816, home4 205325, home3 204714, home2 204659, home1 198439 | 1.08 (391937) | 0.57 (34087) | 1.09 (377616) | 1.07 (164232) |
+| ball drive | 1546380 (7%) | 625388 / 158766 | 4691561 | home1 169490, away1 158778, away3 154759, away2 153837, away4 153610, home2 153039, away5 152351, home4 151436, home3 150953, home5 148127 | 1.14 (249753) | 0.95 (164253) | 1.29 (191038) | 0.96 (131870) |
+| off rest | 1322747 (6%) | 935079 / 387668 | 10871708 | away4 133865, away3 133377, away1 133373, away2 133135, away5 132658, home5 131999, home4 131408, home2 131303, home3 131132, home1 130497 | 1.08 (378829) | 0.65 (47192) | 1.10 (324617) | 1.07 (197011) |
+| def back | 1242139 (5%) | 1088090 / 150425 | 2568144 | away5 125430, away4 125344, away3 125123, home3 124361, home4 124228, home5 123822, home2 123733, away1 123537, away2 123340, home1 123221 | 1.23 (350457) | 0.42 (23704) | 1.24 (343440) | 1.09 (105718) |
+| off come | 1169295 (5%) | 974391 / 194904 | 3782621 | home2 119271, home3 119144, home1 119137, home4 118032, home5 116759, away2 116697, away1 116377, away3 115586, away4 114754, away5 113538 | 1.07 (304489) | 1.01 (36596) | 1.09 (277685) | 1.00 (127064) |
+| off back | 792088 (3%) | 709109 / 82979 | 1238803 | home3 79910, home4 79868, home2 79639, home5 79555, home1 79224, away4 79150, away2 78947, away5 78731, away1 78708, away3 78356 | 1.45 (226116) | 1.30 (6057) | 1.46 (220391) | 1.25 (68021) |
+| ball pass | 721643 (3%) | 617334 / 104309 | 4810519 | away1 76682, away2 75370, away3 74319, home1 74235, away4 72906, away5 71988, home2 70920, home3 69205, home5 68011, home4 68007 | 1.08 (289407) | 1.06 (113442) | 1.09 (267391) | 1.02 (77971) |
+| def rim | 711365 (3%) | 352059 / 356505 | 2699909 | away2 73691, home1 72400, away1 72338, away3 71799, home2 71338, away4 70894, home3 70734, away5 69599, home5 69337, home4 69235 | 1.20 (295949) | 0.93 (83483) | 1.29 (207753) | 1.11 (175846) |
+| off cut | 619455 (3%) | 348976 / 270479 | 5312986 | home5 62939, home4 62695, away5 62611, home3 62425, away4 62101, home2 61863, away2 61828, away3 61799, away1 60938, home1 60256 | 1.09 (315809) | 0.82 (75293) | 1.14 (213572) | 1.05 (175794) |
+| off crash | 446715 (2%) | 140031 / 306684 | 1238803 | home3 45467, home5 45150, home4 45141, home2 45056, home1 44642, away5 44460, away3 44371, away1 44220, away2 44162, away4 44046 | 1.40 (186740) | 1.64 (45433) | 1.38 (106432) | 1.37 (144065) |
+| off call | 415710 (2%) | 342623 / 73087 | 1726100 | away1 42316, away5 42197, home5 42189, away4 41971, away3 41857, away2 41819, home2 41742, home4 40957, home1 40379, home3 40283 | 1.23 (240460) | 0.88 (141760) | 1.25 (206327) | 1.13 (62828) |
+| def switch | 402327 (2%) | 121456 / 280871 | 3918411 | away2 41851, away1 40997, home1 40905, home2 40738, away3 40519, away4 40163, home3 39761, away5 39434, home4 39160, home5 38799 | 1.14 (198264) | 1.10 (195316) | 1.27 (98041) | 1.08 (157951) |
+| ball throwin | 295465 (1%) | 250915 / 44550 | 1592898 | away1 30072, home1 29997, away2 29924, home3 29536, home2 29446, away3 29377, home4 29367, away4 29326, away5 29253, home5 29167 | 1.01 (274896) | - (0) | 1.04 (234600) | 0.83 (44032) |
+| def box | 245380 (1%) | 159528 / 85852 | 898072 | away4 25209, away3 24865, away2 24847, home1 24651, away5 24463, away1 24364, home3 24362, home5 24309, home4 24205, home2 24105 | 1.44 (150774) | 1.47 (78960) | 1.47 (116437) | 1.40 (68359) |
+| ball hold | 240491 (1%) | 122869 / 35412 | 370736 | home1 26409, away1 25234, away3 24359, away2 24178, away4 23985, home2 23883, home5 23362, home4 23179, home3 23113, away5 22789 | 1.08 (69616) | 1.17 (37519) | 1.08 (66325) | 1.01 (26530) |
+| ball shoot | 163844 (1%) | 107977 / 55867 | 5076776 | home1 17154, away3 16554, away1 16441, home2 16433, home5 16346, away2 16309, home4 16284, away5 16257, home3 16110, away4 15956 | 1.70 (152625) | 0.69 (261506) | 1.83 (103768) | 1.44 (53344) |
+| def help | 62269 (0%) | 48271 / 13991 | 207776 | home1 6510, away1 6365, away2 6286, home3 6272, away3 6271, home2 6240, away4 6212, away5 6086, home5 6020, home4 6007 | 1.41 (53212) | 1.46 (47144) | 1.40 (44205) | 1.42 (12623) |
+| ball reset | 1713 (0%) | 7 / 1488 | 54886 | away4 217, away1 210, away2 202, away3 186, away5 184, home4 161, home1 152, home3 142, home5 130, home2 129 | 1.23 (1481) | 1.16 (31767) | 1.43 (7) | 1.23 (1474) |
+Offered but never chosen: none
+Where each choice goes: rows are metres from the centre line (both ends folded, so the bottom row is at the baskets' end), columns the court's width in 3 m bands (z -7.5 to 7.5)
+- off move:
+       0-2 m: 3315830180305223017834698
+       2-4 m: 4256468852985667043943741
+       4-6 m: 8921528518137895529153294268
+       6-8 m: 247844208736154409202609258348
+      8-10 m: 256000158279166665160136260081
+     10-12 m: 18816211800369592115532193757
+    12-14+ m: 247100158066127205155292251996
+- def guard:
+       0-2 m:  70676024214875063948 7606
+       2-4 m: 10579950082174799988611580
+       4-6 m: 1919911210519712511611620794
+       6-8 m: 2784012973817771712843230554
+      8-10 m: 3833610431521386910684840815
+     10-12 m: 47886889942204149138951230
+    12-14+ m: 10108223192173792346710965
+- ball attack:
+       0-2 m: 1781544648532274465919358
+       2-4 m: 2212259520719466023524034
+       4-6 m: 30263901291073329145033332
+       6-8 m: 49621941611003079487152062
+      8-10 m: 60188970861081919612462636
+     10-12 m: 6677610991811059710904671470
+    12-14+ m: 5068483908757038426455022
+- off stay:
+       0-2 m: 1150519962246242036511961
+       2-4 m: 1450334685513633566415132
+       4-6 m: 3194210754614734911033933933
+       6-8 m: 9164773083493317065491469
+      8-10 m: 8347047968574074845785172
+     10-12 m: 5905648823715034965660896
+    12-14+ m: 8453867063973576714585509
+- ball drive:
+       0-2 m: 1441724763278232532615087
+       2-4 m: 2059842494492244293020861
+       4-6 m: 2808064119712886441629200
+       6-8 m: 3519773771777697420236849
+      8-10 m: 3324382789834938323035094
+     10-12 m: 2746469355554156811529459
+    12-14+ m: 1525136803349753691816362
+- off rest:
+       0-2 m:  7328245523247425300 7873
+       2-4 m:  987637286537363834710779
+       4-6 m: 1849968532988666971820094
+       6-8 m: 3310955557555185511334924
+      8-10 m: 3277244477549634481933590
+     10-12 m: 2586639879538604048426950
+    12-14+ m: 2083429447656982999121636
+- def back:
+       0-2 m:  2390465426381047658 3327
+       2-4 m:  3292531448680554072 4259
+       4-6 m:  51538564812298886705 7220
+       6-8 m:  22934829111052449817 3304
+      8-10 m:   440578496903559713  780
+     10-12 m:   195381735342140250  391
+    12-14+ m:    88120611012112251  129
+- off come:
+       0-2 m:  9862 7371 7405 717210073
+       2-4 m: 1124011290123321145411630
+       4-6 m: 1743621282213242086217954
+       6-8 m: 3071423385209012253831472
+      8-10 m: 3804330425386593088338378
+     10-12 m: 3690741909666584281338097
+    12-14+ m: 63473965131146969835365791
+- off back:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0195705388295208088    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0    0    0    0    0
+     10-12 m:     0    0    0    0    0
+    12-14+ m:     0    0    0    0    0
+- ball pass:
+       0-2 m:  3501 880810819 8675 3702
+       2-4 m:  5023162932593316724 5654
+       4-6 m:  985434595475643474610541
+       6-8 m: 2024428140271492762120666
+      8-10 m: 2127122570299772284921451
+     10-12 m: 1723821616313182193317776
+    12-14+ m: 2214221156397712146422859
+- def rim:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0    0    0    0    0
+     10-12 m:     0    0660927    0    0
+    12-14+ m:     0    040663 9775    0
+- off cut:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0  19030057  462    0
+     10-12 m:     03899821784644172    0
+    12-14+ m:     04750018842551805    0
+- off crash:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0    0    0    0    0
+     10-12 m:     0    0350201 7694    0
+    12-14+ m:     0209404154226338    0
+- off call:
+       0-2 m:  1180 3588 4506 3678 1223
+       2-4 m:  2364 931713202 9463 2645
+       4-6 m:  5817278803723428014 6281
+       6-8 m: 1631617073122121641216601
+      8-10 m: 1398211300174591159913909
+     10-12 m:  8925103271494210528 9145
+    12-14+ m:  9227 944420724 9729 9464
+- def switch:
+       0-2 m:  1725101122378810512 1857
+       2-4 m:  2127128352396113410 2379
+       4-6 m:  3027153082504115684 3270
+       6-8 m:  4086185012683917846 4622
+      8-10 m:  5114139622863214156 5520
+     10-12 m:  5435119804092712160 5413
+    12-14+ m:  1432 279813692 2839 1337
+- ball throwin:
+       0-2 m:  1849 2499 1307 2408 2154
+       2-4 m:  1990 2762 1530 2589 2208
+       4-6 m:  2367 3719 2424 3581 2471
+       6-8 m:  3349 6789 5253 6420 3614
+      8-10 m:  4951121591028212318 5301
+     10-12 m:  6962249931887426542 7532
+    12-14+ m:  7981357491478236887 8869
+- def box:
+       0-2 m:   317 1470 2622 1533  352
+       2-4 m:   492 2259 3533 2261  574
+       4-6 m:  1094 5071 7378 5198 1257
+       6-8 m:  3066 7890 9613 7921 3256
+      8-10 m:  4731 888119371 8941 5103
+     10-12 m:  3838135094108614133 4047
+    12-14+ m:  3269 97262831710071 3200
+- ball hold:
+       0-2 m:  3307 6465 7387 6914 3583
+       2-4 m:  3396 6817 7614 6857 3679
+       4-6 m:  3981 8633 8816 8794 4401
+       6-8 m:  4874 9047 9535 8744 5057
+      8-10 m:  751310240 9851 9996 7311
+     10-12 m:  8632 9662 9614 8910 9143
+    12-14+ m:  3645 4358 5636 4390 3689
+- ball shoot:
+       0-2 m:   135  706 1051  715  172
+       2-4 m:   637 3143 4227 3190  741
+       4-6 m:  2642111531350711525 2853
+       6-8 m:  6776 7635 3816 7001 7361
+      8-10 m:  6594 6362 6844 6599 6675
+     10-12 m:  6476 4239 6486 3929 6569
+    12-14+ m:  1946 1791 6532 1793 2023
+- def help:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0    0    0    0    0
+     10-12 m:     0 118845875 2420    0
+    12-14+ m:     0 2668 7276 2842    0
+- ball reset:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    2    0    0
+      8-10 m:     0  267  542  233    0
+     10-12 m:     0  204   69  258    0
+    12-14+ m:     0   67    3   66    2
+
+## Trying other choices, 5v5: a column an explore level (0, 0.2, 0.5)
+| | Normal (0) | Trying 0.2 | Trying 0.5 |
+|---|---|---|---|
+| Games finished | 1324 | 1324 | 2647 |
+| Frozen games | 0 | 0 | 0 |
+| Games with an error | 0 | 0 | 0 |
+| Points a possession (possessions) | 1.148 (112973) | 1.045 (109080) | 0.964 (205384) |
+| Shots at 5% or less a game | 0.1 | 0.7 | 2.0 |
+| Choice | 0: times a game | 0: pts/poss (poss) | 0.2: times a game | 0.2: pts/poss (poss) | 0.2: favourite / drawn | 0.2: pts/poss drawn | 0.5: times a game | 0.5: pts/poss (poss) | 0.5: favourite / drawn | 0.5: pts/poss drawn |
+|---|---|---|---|---|---|---|---|---|---|---|
+| off move | 1191.8 | 1.15 (112523) | 1021.3 | 1.05 (108588) | 1012208 / 340037 | 1.09 (97961) | 902.8 | 0.97 (204210) | 956893 / 1432801 | 0.98 (201039) |
+| def guard | 620.2 | 1.15 (111852) | 574.7 | 1.05 (108103) | 685217 / 74345 | 1.33 (49548) | 524.4 | 0.97 (203299) | 990953 / 392021 | 1.18 (150671) |
+| ball attack | 507.1 | 1.17 (97335) | 467.1 | 1.09 (86292) | 456162 / 28539 | 1.27 (25232) | 420.4 | 1.06 (136502) | 561559 / 103820 | 1.17 (79143) |
+| ball drive | 163.7 | 1.39 (56183) | 265.9 | 1.18 (63126) | 171856 / 32073 | 1.00 (29112) | 369.3 | 1.02 (130444) | 241196 / 126693 | 0.95 (102758) |
+| off stay | 471.0 | 1.20 (104354) | 421.8 | 1.09 (100681) | 504142 / 54309 | 1.15 (41342) | 332.1 | 1.01 (186902) | 675915 / 203151 | 1.05 (122890) |
+| off rest | 336.5 | 1.20 (103771) | 255.1 | 1.10 (97450) | 266687 / 71048 | 1.15 (49373) | 203.8 | 1.01 (177608) | 222821 / 316620 | 1.05 (147638) |
+| def back | 286.4 | 1.36 (94117) | 253.3 | 1.23 (91297) | 308674 / 26052 | 1.12 (21976) | 199.3 | 1.16 (165043) | 400260 / 124373 | 1.08 (83742) |
+| off come | 323.6 | 1.20 (87839) | 240.7 | 1.08 (79984) | 279911 / 38812 | 1.07 (31012) | 159.5 | 0.99 (136666) | 266089 / 156092 | 0.98 (96052) |
+| def rim | 104.4 | 1.43 (68307) | 121.6 | 1.21 (73995) | 103625 / 56801 | 1.17 (41045) | 155.7 | 1.09 (153647) | 110262 / 299704 | 1.09 (134801) |
+| off back | 188.6 | 1.65 (54088) | 163.4 | 1.49 (57724) | 204979 / 11369 | 1.30 (10619) | 123.2 | 1.34 (114304) | 254438 / 71610 | 1.24 (57402) |
+| off crash | 25.7 | 1.52 (24868) | 71.6 | 1.47 (48048) | 43392 / 51402 | 1.45 (34914) | 120.1 | 1.35 (113824) | 62642 / 255282 | 1.35 (109151) |
+| off cut | 112.8 | 1.22 (77409) | 117.2 | 1.11 (80435) | 100273 / 54871 | 1.12 (43073) | 119.0 | 1.02 (157965) | 99331 / 215608 | 1.03 (132721) |
+| def switch | 18.8 | 1.43 (20730) | 58.9 | 1.20 (46331) | 32315 / 45638 | 1.14 (34877) | 113.1 | 1.07 (131203) | 64271 / 235233 | 1.06 (123074) |
+| ball pass | 212.6 | 1.19 (93848) | 147.7 | 1.07 (78435) | 173535 / 21977 | 1.07 (18631) | 92.4 | 1.00 (117124) | 162319 / 82332 | 1.00 (59340) |
+| ball hold | 22.2 | 1.22 (19560) | 41.7 | 1.09 (17686) | 30467 / 6588 | 1.07 (5607) | 58.9 | 0.98 (32370) | 63685 / 28824 | 0.99 (20923) |
+| off call | 113.5 | 1.37 (76310) | 85.1 | 1.22 (64205) | 98024 / 14653 | 1.19 (13446) | 57.7 | 1.12 (99945) | 94367 / 58434 | 1.11 (49382) |
+| def box | 26.2 | 1.57 (25986) | 46.5 | 1.50 (39392) | 47661 / 13924 | 1.51 (12587) | 56.3 | 1.38 (85396) | 77161 / 71928 | 1.38 (55772) |
+| ball throwin | 63.5 | 1.14 (76795) | 57.6 | 1.02 (70746) | 67709 / 8539 | 0.87 (8471) | 51.1 | 0.93 (127355) | 99192 / 36011 | 0.82 (35561) |
+| ball shoot | 30.8 | 1.94 (39426) | 30.9 | 1.75 (38417) | 29594 / 11337 | 1.44 (11115) | 31.0 | 1.56 (74782) | 37630 / 44530 | 1.44 (42229) |
+| def help | 11.6 | 1.46 (13772) | 12.8 | 1.41 (14725) | 14960 / 1965 | 1.46 (1882) | 11.3 | 1.37 (24715) | 17922 / 12026 | 1.42 (10741) |
+| ball reset | 0.0 | - (0) | 0.2 | 1.36 (198) | 3 / 197 | 1.35 (195) | 0.6 | 1.21 (1283) | 4 / 1291 | 1.21 (1279) |
+A def choice: points scored AGAINST the side that chose it (lower is better for it). "Drawn" = tried in place of the favourite. One possession holds many choices, so its points count for each of them.
+At 0.2: new decisions with more than one option, and how many took another than the favourite: off 636501 of 3178299 (20.0%), def 218725 of 1091374 (20.0%), ball 100711 of 503515 (20.0%), throw-in 8539 of 43177 (19.8%)
+At 0.5: new decisions with more than one option, and how many took another than the favourite: off 2709598 of 5417462 (50.0%), def 1135285 of 2271436 (50.0%), ball 387490 of 774365 (50.0%), throw-in 36011 of 71814 (50.1%)
+
+## Fatigue at the shot (fatShots: the shooter's bar and maximum the step a shot or finish leaves the hand, free throws out; frozen games left out)
+/home/claude/zball/tools/stall-hunt-sum.js:289
+    console.log(`- ${size}v${size}: ${S.length} shots and finishes (${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + n).join(', ')}); bar at the release median ${med(S.map(q => q.bar))}, under half a bar ${(100 * low / S.length).toFixed(1)}% (${low}); maximum median ${med(S.map(q => q.max))}, lowest ${Math.min(...S.map(q => q.max)).toFixed(2)}`); }
+                                                                                                                                                                                                                                                                                                                                                 ^
+
+RangeError: Maximum call stack size exceeded
+

@@ -408,9 +408,12 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **Who is on what:** read the Status, Owner and Area lines of the open tasks. Since 19 Dec 03:05 every task has a chat of its own (rule 20); the old main, second and third chats take nothing new. M110's later stage may go on in the old second chat. Duet: none; a blind check of 5v5 (branch `checker-3`, seeds 21 to 24, main dd76893) may come back through CJ: read it against the game's log before believing it (replay the same seeds).
 **CJ, 19 Dec 01:21: "i'd still like to test a few things before the run starts, so we proceed as normal without assuming overnight is starting now": chats push as usual; he plays M66, M115 and the camera before the run; the run takes main as it is then, so it is cleared again first (below).** Still to give out: M102 (needs CJ's yes), M68, 5v5 step 5 (screens, unwritten), M108 with the night's data. Chats stop after each task for review (CJ, 18 Dec 12:33).
 
-**The run is going (started 04:20, read from its own run-1797616199971.txt at 04:21):** main 95f5c18, sizes 5, explore 0, 0.2, 0.5, 0.5, the track on, 23 processes, about 1,400 games an hour by its own estimate, so it ends about 12:20. Folder `stall-runs/2026-12-18` (the date is UTC).
-A first start at 04:18 (run-1797616100180.txt) had the old settings and was closed: his PC's old `tools\stall-hunt.cmd` starts the old script, which only then updates the files. It finished no counted game; `logs/game-2v2-1.txt.gz` and the first rows of repeat-a, repeat-b and their stats files are from it: leave out any row older than 04:20.
-**The lesson (the Mediator's miss):** after a change to the .cmd or the script the first start only updates, so he starts it twice; and read the run's own run-*.txt before telling him it is going.
+**The night of 18 Dec, read (19 Dec 12:33; a separate chat read all of it, the Mediator counted the main finding again on 150 games):** 5,295 games of 5v5 on main 95f5c18 (CJ closed it at 11:33), `stall-runs/2026-12-18` on his PC; summary in `mediator/overnight/2026-12-18-summary.txt`. 0 errors, 0 frozen, 0 placements, the same game twice is the same.
+- *Against what was written before it (normal games):* points a possession 1.15 (expected 0.9 to 1.0), turnovers 33% of possessions (40 to 45), throw-ins after a make lost 8.4% (6 to 10), dunks 32.7% of shots (about 30), hopeless shots 0.11 a game (about 1), possessions 7.4 s, no seat over 21%. The better turnovers and points fit M99's own before and after (41 to 34%, 1.04 to 1.18): likely the cause, not tested.
+- *What the bots ran into by trying:* with the ball, drives and passes are priced too high against a shot and a dribble to a spot (M122 has the numbers). Without the ball and on defence a try did as well as the favourite, within 0.03: **our scores there tell almost nothing about points.** That bears on M105 and M108, and is one more reason for the fast court.
+- *The limits of it:* single tries among others who tried too; one body, one IQ; only choices we had named. A first reading of "shoot" (+0.45 overall) was wrong and was thrown out: hopeless shots are never tried.
+- *Least like basketball:* dunks a third of the shots (NBA 6%) and none of 21,529 blocked; 18% of possessions end out of bounds, half of those a man who catches at a run about 0.8 m from the line and carries it out within a second (put to CJ); a third of possessions under 5 s.
+- *Tool to mend when somebody is in it:* `tools/stall-hunt-sum.js` line 289 overflows the stack on a whole night, so the fatigue part is missing. `stall-runs/_pack/` (880 MB, the Mediator's copies for the chats) can go when M119 to M122 are done.
 **Cleared again (Mediator, 19 Dec 04:14), on main 8bdd722, with M112, M114 and M68 in:** headless regression same as baseline, the baseline file not changed since the last clearance; a trial of tools/stall-hunt.js with the .cmd's options: 3 games, 0 stalls, 0 errors, the track file passes. The three change only sound and drawing and all wait for review (M112's question: should a miss that lands on top of the rim clank? CJ has answered the chat, see its Results).
 **End of the night (CJ, 19 Dec 03:11):** "we'll wrap the dashboard dev up, park the research chats where they are, i'll look through the final tasks and then we'll run the overnight". Still cleared at 03:12: nothing in `src/`, `tools/` or `sim/` has changed since the clearance below (122c3b8, M117 in it). Research at 03:12: W1 done and pushed; S1, L1 and P1 claimed at 02:36 with nothing pushed yet, so a claim whose chat was stopped is stale: set it back to Open before anybody takes it up.
 **Cleared to start (Mediator, 19 Dec 02:44), on main f9935bf, with M66, M115, M107, M99 and M110 stage 1 in:** regression same as baseline; a trial with the .cmd's options (seeds 11 to 13): 0 errors, 0 frozen, the track files pass, box and shot record agree (the log alone counts one release more, as last night); flying the camera changes nothing (4,801 steps, difference 0). M117 (drawing) may land without clearing again; anything that changes play may not.
@@ -445,6 +448,9 @@ kick: count plays like it before and after any change of weights) and the full-c
 
 ## Waiting on CJ, not a task
 
+### Balls carried out
+CJ: answer | mediator | In about 1 possession in 11 a 5v5 bot catches the ball at a run near the line and carries it straight out. Shall I make that the next 5v5 task? Recommended: yes, it is the biggest thing left that no basketball team does.
+
 ### Old branches
 CJ: start | his PC | Double-click delete-old-branches.cmd (sent in the Mediator chat, 19 Dec): it removes the 237 old branches.
 
@@ -452,6 +458,54 @@ CJ: start | his PC | Double-click delete-old-branches.cmd (sent in the Mediator 
 CJ: answer | mediator | Chats that start themselves: how many tasks a day, and in which hours? Recommended: up to 3 a day, only while you are awake; nights once it has worked for a day or two.
 
 ## Open tasks
+
+## M121: A miss that lands on top of the rim clanks too
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Owner: agent
+Result: -
+Area: src/fx.js, src/scoring.js (the line M112 added), tools/brick-count.js
+CJ: start | new chat | Misses that land on top of the rim clank again; shots that go in stay silent. Sound only, about 15 minutes.
+Roadmap: line 3, better UI and UX
+Born from: M112's Results and CJ's words.
+Why: CJ, 19 Dec 03:54, asked "Should a miss that lands on top of the rim and bounces out clank?": "gotcha. as you suspected, it would be a brick". And 19 Dec: "it should only happen on misses and hits on the outside of the rim". M112's Spec (the Mediator's) kept silent every touch inside the ring's radius: 43 of 117 misses from 3 m or more were silent.
+Question it answers: does every real brick clank now?
+Could never produce: a clank for a shot that goes in; a different sound.
+Passes if: a miss that hits the top or the outside of the rim clanks once; a shot that goes in never does.
+Spec: inside `brickMissOnly`: a missed shot's first touch clanks when the ball's centre is at or beyond the ring's radius (as now) or 5 cm or more above the ring as it touches. Only a touch on the inside face stays silent. Measured on 13 games, centre above the ring at the first touch: misses inside the radius 8 to 13 cm, shots that went in 7 cm below to 0.5 cm below. Levels and distances as M76.
+Must not change: the dunk's own cue, the other cues; the game.
+Switch: none of its own (it mends `brickMissOnly`, two days old); with `brickMissOnly` 0 as before.
+Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check` passes. 2. `node tools/brick-count.js`, 2v2 seeds 1 to 2: every miss from 3 m or more that touches the rim clanks once (23 of 23 by M112's count), makes 0. 3. The same on 2v2 seeds 3 to 6 and 5v5 seeds 1 to 3: 56 misses, 0 makes.
+Order (rule 18): lines 1 and 2 before the push; line 3 the Mediator's.
+Reading rule: exact, seeded. Stop condition: none.
+Expected in CJ's game: every long brick clanks; a three that drops in off the rim is silent.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M122: The handler weighs a drive and a pass by what the night showed they bring
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running); then about an hour on CJ's PC, after the push        For: -
+Owner: agent
+Result: -
+Area: src/bot.js, tools/ (the fit)
+CJ: start | new chat | Bots stop forcing drives and passes when shooting or dribbling to a better spot pays more, by last night's results. It changes how 5v5 bots play; about an hour.
+Roadmap: line 1, independent learning.
+Born from: CJ's words; the numbers are the night's.
+Why: CJ, 18 Dec 22:01: "a night of exploring is better than a night of our opinions"; 21:59: they "cant truly learn, just get better at following our rules". The night (5,295 games) tried other choices than the favourite and kept what came of it. Margin = points of this possession less the other side's next. In equally likely spots, 3,971 games: where he wanted to **drive**, a **shot** brought 0.38 to 0.45 more (17,241 tries); where he wanted to **pass**, **dribbling to a better spot** brought 0.21 to 0.23 more (69,119 tries); where he wanted to **shoot**, anything else brought 0.5 to 0.8 less. The Mediator's own count on 150 of the games: +0.39 (95% spread 0.10), +0.25 (0.07), -0.74 (0.13). It holds in both halves of the seeds and in the games that tried least.
+Question it answers: do bots win more when the price of a drive and a pass comes from results and not from us?
+Could never produce: a choice that is not on our list (that is the fast court, M119 and M120); a better way to drive or to pass.
+Passes if: a team that goes by the night's prices beats a team that goes by ours, over enough games that it is not luck.
+Spec: 5v5 only. For each kind the handler chooses from (attack, drive, pass, shoot, hold) read from the night how the real margin goes with the score we gave it, with the chance of each try turned back (`mediator/checks/night-choices.py` does it; the tries follow `botExplore`, src/bot.js), so that a favourite and a try count alike. Put that in as one small table, score in, real worth out, a kind at a time, applied to the score just before the best is picked. No other new rule, no limit on any kind. It must not read what it could not know (the result, the next possession). Leave out what is under 5% to come off, as `botExplore` does, and say how thin each end of each table is. Rule-forced choices stay as they are. Data: branch `night-1218` (200 games), or all of it on CJ's PC (`stall-runs/2026-12-18/logs`).
+Must not change: 1v1 and 2v2; the men without the ball; bodies and shots.
+Switch: `nightWorth` (0 off, 1 on, on by default), and a way to give it to one team only for the test (home, away).
+Pass lines: 1. Off: regression same as baseline; `npm run check` passes; re-recorded with it on if it differs. 2. The table, and beside it how often each kind is chosen, off and on, in 4 games. 3. One team with it, the other without, the sides changed every other seed, `explore` 0, at least 600 games: points a possession of the one less the other, with the spread from drawing games again. 4. The same games: shot mix, turnovers, possession length, balls carried out; and drive-and-kick plays still there (CJ loved one, 18 Dec 20:19; `pass-fate.js` counts them).
+Order (rule 18): lines 1 and 2 before the push; 3 and 4 after it, on CJ's PC, by a .cmd the Agent leaves ready (about an hour).
+Reading rule: line 3 must beat its own 95% spread. Stop condition: if the team with it does not win, the switch goes to 0 and the Results say what a single try could not show (everybody doing it at once; defences that adjust). No second set of numbers by hand.
+Expected in CJ's game: 5v5 bots take the open shot more often and drive into a crowd less; fewer dunks than now (a third of all shots), more jump shots; passes when there is something in it.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M119: The fast court: ten bodies and a ball on the graphics card, thousands of games at once
 Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (75 building, 15 running)        For: can run beside M118; CJ double-clicks one file on his PC for line 2
@@ -469,6 +523,7 @@ Spec: Python with PyTorch, every game a row of one big tensor, so a step is the 
 **The court:** the real size, baskets and lines (README of the track files). Ten bodies as discs, who cannot overlap; each moves by the numbers of M118 (speed, start, stop, turn). 10 decisions a second.
 **What a player may do, and nothing else:** where to run and how fast (any direction, any speed up to his own); with the ball also: let it go towards any point at a chosen pace, or shoot. **No named choices, no plays, no score of ours, no list of good spots.** What comes of a pass, a shot, a dribble near a man and a loose ball is drawn from M118's tables. Until those are in, `numbers.example.json` in the same form with made-up odds, marked as made up; the form is agreed by this: one entry a table: `{name, outcomes: [...], axes: [{name, unit, edges}], p: [...], n: [...]}`, flat lists with the last axis fastest (outcomes last in `p`, adding up to 1).
 **Rules:** shot clock, out of bounds, two and three points, a basket gives the ball to the other side, throw-in from where the real ones happen; fouls off, as in the night. Start from real positions (M118's 2,000) or from the opening.
+**From M118 (Done, 19 Dec):** `tools/court/numbers.json` is in; read `passMid` in place of `pass` (a man beside the passer is not in the way), and give the court a `pickup` (a bounce that gets away and has to be gathered); its Results, points 1 to 6, in the archive.
 **A door for the learner (M120):** reset, step, what each man sees (bodies, ball, clocks, turned so that he always attacks the same way; the same whichever seat is who), points as they fall. **The viewer:** one HTML file that plays saved possessions from above, double-click to open, no install.
 **CJ's side:** `tools/court-setup.cmd` (once: its own Python and PyTorch in a folder of its own outside git's eye, nothing else on his PC touched; his card is an RTX 5070 Ti: PyTorch 2.7 or later built for CUDA 12.8 or later; say how big the download is before it starts; needs no administrator) and `tools/court-bench.cmd` (a minute: prints one line, possessions a second, and writes it to `stall-runs/court/`). A .cmd that updates itself runs the old version once: do not let these update themselves.
 Must not change: `src/`; his Python, if he has one.
@@ -487,7 +542,7 @@ Status: Open, after M118 and M119        Issue: -        Opened: 19 Dec 2026    
 Owner: agent
 Result: -
 Area: tools/court/ (learn.py, judge.py), tools/court-night.cmd
-CJ: wait | - | After M118 and M119: it learns on the court they build.
+CJ: wait | - | After M119: it learns on the court that task builds.
 Roadmap: line 1, independent learning.
 Born from: CJ's words (as M118); 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01: "a night of exploring is better than a night of our opinions".
 Question it answers: what do ten bots do with the ball and without it when nobody has told them anything but the score?
@@ -512,7 +567,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/fx.js
-CJ: wait | - | After M112: both change src/fx.js.
+CJ: wait | - | After M121: both change the same part of the game.
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
@@ -536,7 +591,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shooting.js, src/finishing.js, src/live.js, src/fx.js (the call-out and the panel)
-CJ: wait | - | After M112, M113 and M68: they change the same files.
+CJ: wait | - | After M121 and M113: they change the same files.
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "run a sanity check on the printed make percent vs the actual rate they go in". The check: dunks show 2% to 94% and go in 75 to 77% whatever is shown, because the physics decides a dunk since M50 (`dunkPhysics`). 01:18, asked whether to hide it: "sure, dont think this one matters much in of itself".
@@ -560,7 +615,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js
-CJ: wait | - | After M112 is reviewed: they share src/shooting.js.
+CJ: wait | - | After M122: both change how the man with the ball chooses.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
@@ -644,7 +699,7 @@ Status: Open (needs the night's data)        Issue: -        Opened: 18 Dec 2026
 Owner: mediator
 Result: -
 Area: tools/ and a report, nothing in src/
-CJ: wait | - | Needs the data of tonight's run.
+CJ: wait | - | After M119: the fast court may answer it better.
 Roadmap: line 1, independent learning.
 Why: CJ, 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, asked whether to learn what a position is worth from results in place of our formulas: "yup"; 22:34: "the actual allowing bots to make decisions and learn freely was never spec'd".
 The question it answers: from where everybody stands right now, how many points come of it, and do the games know that better than we do?
@@ -669,7 +724,7 @@ Status: Waiting for CJ        Issue: -        Opened: 18 Dec 2026        Branch:
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: answer | mediator | Is this what you want? "A man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room."
+CJ: answer | mediator | Is this what you want? "A man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room." (It can be built after M122.)
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
