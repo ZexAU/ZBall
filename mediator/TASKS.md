@@ -490,7 +490,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
-**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** **Changed 16:34 (CJ): no learning night tonight at all; the sim comes closer first (the plan of that name). Tonight his PC plays real games on the fixed game, all night, with M137's finer recording: M128, M136 and M105 in and checked before it starts; then whenever he is done with his PC (he asked why 22:00, 16:38: it was only the Mediator's guess).** **Cleared 18:30: M126 to M129, M131, M133, M105 and the finer recording (M137) are in and checked. M136 may come in before it or not. M139 not unless the Mediator has checked it.** 20:42: CJ is home and builds on for a few hours: M136, M139 and whatever else lands is reviewed first, and the games start when he goes to bed. In the morning: the odds read again (`measure.js`), the mirror on 350 games, leaking out (M105 line 4), M102, and turnovers: about 40% of possessions now, 32% the night before. M129 is wanted too: it changes what a pass and a dribble bring.
+**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** **Changed 16:34 (CJ): no learning night tonight at all; the sim comes closer first (the plan of that name). Tonight his PC plays real games on the fixed game, all night, with M137's finer recording: M128, M136 and M105 in and checked before it starts; then whenever he is done with his PC (he asked why 22:00, 16:38: it was only the Mediator's guess).** **Cleared 18:30: M126 to M129, M131, M133, M105 and the finer recording (M137) are in and checked. M136 is in and checked (21:10). M139 not unless the Mediator has checked it.** 20:42: CJ is home and builds on for a few hours: M136, M139 and whatever else lands is reviewed first, and the games start when he goes to bed. In the morning: the odds read again (`measure.js`), the mirror on 350 games, leaking out (M105 line 4), M102, and turnovers: about 40% of possessions now, 32% the night before. M129 is wanted too: it changes what a pass and a dribble bring.
 
 **Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do: talked 14:06 to 14:14; M126 to M130, and the plans "What a player can see" and "Roles go". (4) L1 and L2: talked 14:37 to 14:54 ("agree with your conclusion"): M108 closed, our scores are not swapped one by one, the fast court is the way. The Mediator ran L1's code on 200 of the night's own games (29 judged, unseen): learned value 1.68% explained (0.99 to 2.40), all our scores together 0.49%, our best score 0.10%; better than each by more than chance; shuffled answers below 0. So L2's yes holds on his games too. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
 
@@ -600,65 +600,6 @@ Order (rule 18): in stages, each pushed: rebounds first (1 to 3), then passes, t
 Reading rule: M137's. Stop condition: if the ball in the air needs more than 10 times today's time, stop and show where it goes.
 Expected in CJ's game: nothing. In the viewer, men who go up for the ball.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M136: Nobody pokes a ball that is behind him
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: good to have before tonight's games, they do not wait for it
-Owner: agent
-Result: done | A man can no longer knock the dribble away when the ball is behind him; pokes from in front and beside work as before.
-Area: src/defender.js
-CJ: -
-Roadmap: line 1, independent learning.
-Born from: M126's stop condition (its Results and Verdict, in the archive).
-Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined". With every defender's hands counting, the dribble is knocked loose 1.7 times as often (0.178 to 0.306 a possession, 12 games), and 37% of possessions end in a turnover. M126 counted 28 of 106 pokes by a man with the ball more than 90 degrees off his facing, his own man's guard included (22 of 74). The poke (`stepPoke`) asks only whether the ball is within 0.80 m of his middle for 0.25 s. Design principle: physical, visible counters.
-Question it answers: how much of the knocking loose comes from hands that could not be there?
-Could never produce: fewer pokes from men who really are there. If it is still a lot after this, that is crowding, and M105 or the learner's business.
-Passes if: a ball is knocked loose only by a hand that can reach it from how the man stands.
-Spec (**mended 19 Dec, 17:56: the Agent was right to stop; the first wording asked for the whole `reachEnvelope`, which is for a man standing upright and loses every low dribble: the Mediator's mistake**): **reading B.** The poke clock runs only while the ball is not behind him, by the game's own line (`reachEnvelope(...).behind`, src/reach.js: more than `reachBehind`, 0.2 m, behind his middle), for the bound man, every other man and a person alike. `inside` is not asked. No number changes.
-Must not change: the reach, the time, the cooldown; a bot's decision to swipe.
-Switch: `pokeFront` (on by default); off as today.
-Pass lines: 1. Off "same as baseline"; `npm run check`; re-recorded with it on. 2. Staged: the ball in front of him, beside him and behind him at 0.5 m: yes, yes, no. 3. `node tools/hands-check.js --games 1-4`, off and on: pokes, and how many of them with the ball over 0.2 m behind him (0 when on; by 90 degrees there may be some left). No fall in the number of pokes is expected: 39 against 34 in two games. After the push, 12 games (seeds 5 to 16): the Mediator's.
-Order (rule 18): lines 1 to 3 before the push.
-Reading rule: the spread over the seeds. Stop condition: none.
-Expected in CJ's game: you are not robbed any more by a man who has his back to you.
-Results (Agent): 19 Dec, 17:30. **Stopped on a conflict inside the Spec; nothing in `src/` is changed or pushed, no switch exists.** CJ was asked in chat which reading to build and picked "Stop, leave it to the Mediator".
-- **The conflict.** The Spec says the clock runs only while the ball is inside `reachEnvelope`. That is a sphere round the shoulder of a man standing upright (he never bends in it), so a low ball is out of it: for the default defender (1.98 m) the lowest ball he reaches is 0.57 m up at 0.3 m in front of him, 0.65 m at 0.5 m, 0.88 m at 0.8 m. A dribble goes under that at every bounce, and the clock then starts again from 0. So it takes away pokes from men who are there, against "Must not change: the reach", "Could never produce" and pass line 2.
-- **Two readings tried**, as a trial in my workspace only (`stepPoke`, one more condition beside `!guard.shielded`): **A**, as written, `env.inside`; **B**, only what is behind him, `!env.behind` (the game's own line: more than `reachBehind`, 0.2 m, behind his middle). `env = reachEnvelope(man ? { x: t.x, feetY: man.h.jy || 0, z: t.z, yaw: man.h.yaw, ...bodySize(man) } : reachBody('def'), b)`.
-- **5v5 bot games, seeds 1 and 2** (the set-up of `hands-check.js --games`, the poker found by the direction the ball was sent):
-
-| | pokes (seed 1, 2) | over 90 deg off his facing | over 0.2 m behind him | turnovers / possessions |
-|---|---|---|---|---|
-| today | 34 (20, 14) | 7 | 4 | 69 / 171 |
-| A, as written | 13 (8, 5) | 2 | 0 | 57 / 177 |
-| B, behind only | 39 (18, 21) | 6 | 0 | 52 / 165 |
-
-  Where the ball was while within 0.80 m, low enough and not shielded, today, in physics steps: inside the arms 2,302, in front or beside but out of the upright arms 2,119, behind him 688.
-- **Staged, the ball held 0.5 m from his middle** (5v5, the dribbler's body shield and the bots' own swipes off, the man put back each step), front / beside / behind: today yes, yes, yes; **A: the bound man no, no, no; another man yes, yes, no**; B: yes, yes, no for both. In A's bound case the handler picked the ball up before the clock got to 0.25 s.
-- **What B does not do:** "0 with the ball behind him" holds by the game's line (0.2 m), not by M126's count of over 90 degrees: 6 of 39 were still over 90, all less than 0.2 m behind his middle. And it does not bring pokes down (39 against 34; two seeds, 14 to 21 a game, so no difference can be claimed): by this, hands behind a man are not why the dribble is lost so often.
-- **Needed from the Mediator:** A or B (I would build B: it meets pass line 2 and changes no reach), and whether line 3's "0" is counted by the 0.2 m line or by 90 degrees. B is a few minutes to build, then lines 1 to 3. **Tonight's games wait for this answer.**
-- **Not done:** the switch, `npm run check`, the regression off and on, the new baseline, `hands-check.js --games 1-4` (only seed 1 as it is today: 20 pokes, 8 by men not bound). Only two seeds were played for each reading.
-- **Correction:** in my question to CJ I said the upright arms miss a ball "below about waist height"; measured after, it is about 0.6 to 0.9 m up, thigh to waist.
-- What CJ should expect: no change in his game.
-**Results, second go (Agent): 19 Dec, 21:10. Reading B, built and pushed, commit 432a65c.** The text above is the first go, left as it was.
-- **Files:** `src/defender.js` (`pokeBehind`, one more condition in `stepPoke`; the "Poke stopped" log line says when it was this). Outside the Area: `src/tuning.js`, `src/panel.js` (the switch `pokeFront`, Defender folder), `tools/baseline.txt`, `tools/hands-check.js` (the staged cases and two new counts), `docs/reach.md`, `docs/STATE.md`. `src/bugroots.js` did not need to change.
-- **Line 1.** Off (`node tools/regression.js --node --set pokeFront=0`): "same as baseline". On: the baseline recorded again in the browser; browser and headless agree. `npm run check`: exit 0.
-- **Line 2.** `node tools/hands-check.js`, the dribble 0.5 m from his middle, in front / beside / behind: on yes, yes, no, for the bound man and for another man; off yes, yes, yes for both. M126's twelve staged cases still right.
-- **Line 3.** `node tools/hands-check.js --games 1-4`, off (`--set pokeFront=0`) and on:
-
-| seeds 1 to 4, 5v5 | off | on |
-|---|---|---|
-| pokes (each game) | 97 (21, 26, 25, 25) | 69 (11, 13, 27, 18) |
-| ball over 0.2 m behind him | 14 (5, 2, 2, 5) | 0 |
-| ball over 90 deg off his facing | 35 | 13 |
-| pokes by a man not bound | 32 | 23 |
-| turnovers / possessions | 94 / 240 | 94 / 236 |
-| points a possession | 0.84 | 0.89 |
-
-- **Reading it:** the pokes from behind are gone. The total is 28 lower, but the single games overlap (21 to 26 off, 11 to 27 on), so I claim no fall; turnovers did not move. The 13 left over 90 degrees are all within 0.2 m of level with his middle.
-- **Not done, not checked:** the 12 games of seeds 5 to 16 (the Mediator's). Not staged with a person defending: he goes through the same code as the bound man. A person's own right-stick poke off the ball (`src/pdefense.js`) has its own hand and reach and was not touched. Nothing was looked at on screen.
-- **What CJ should expect:** a man with his back to the ball no longer takes it; a man facing it, or side on, still does.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
