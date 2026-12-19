@@ -719,44 +719,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M121: A miss that lands on top of the rim clanks too
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
-Owner: agent
-Result: done | Every miss from 3 m or more that hit the top or the outside of the rim clanked once in the two games counted, and no shot that went in did.
-Area: src/fx.js, src/scoring.js (the line M112 added), tools/brick-count.js
-CJ: -
-Roadmap: line 3, better UI and UX
-Born from: M112's Results and CJ's words.
-Why: CJ, 19 Dec 03:54, asked "Should a miss that lands on top of the rim and bounces out clank?": "gotcha. as you suspected, it would be a brick". And 19 Dec: "it should only happen on misses and hits on the outside of the rim". M112's Spec (the Mediator's) kept silent every touch inside the ring's radius: 43 of 117 misses from 3 m or more were silent.
-Question it answers: does every real brick clank now?
-Could never produce: a clank for a shot that goes in; a different sound.
-Passes if: a miss that hits the top or the outside of the rim clanks once; a shot that goes in never does.
-Spec: inside `brickMissOnly`: a missed shot's first touch clanks when the ball's centre is at or beyond the ring's radius (as now) or 5 cm or more above the ring as it touches. Only a touch on the inside face stays silent. Measured on 13 games, centre above the ring at the first touch: misses inside the radius 8 to 13 cm, shots that went in 7 cm below to 0.5 cm below. Levels and distances as M76.
-Must not change: the dunk's own cue, the other cues; the game.
-Switch: none of its own (it mends `brickMissOnly`, two days old); with `brickMissOnly` 0 as before.
-Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check` passes. 2. `node tools/brick-count.js`, 2v2 seeds 1 to 2: every miss from 3 m or more that touches the rim clanks once (23 of 23 by M112's count), makes 0. 3. The same on 2v2 seeds 3 to 6 and 5v5 seeds 1 to 3: 56 misses, 0 makes.
-Order (rule 18): lines 1 and 2 before the push; line 3 the Mediator's.
-Reading rule: exact, seeded. Stop condition: none.
-Expected in CJ's game: every long brick clanks; a three that drops in off the rim is silent.
-Results (Agent): built, commit 357553b.
-**What changed:** a rim touch counts for the clank when the ball's centre is at or beyond the ring's radius (as M112) or 5 cm or more above the ring, read at the step it touches; only the inside face is silent.
-**Files:** src/fx.js (`fxRimTouch`), src/scoring.js (M112's line hands over the two distances), tools/brick-count.js (a first touch is now outside, on top or inside; one line that counts the misses from 3 m or more). **Outside the Area, words only:** the description of `brickMissOnly` in src/tuning.js and src/panel.js; README.md, docs/STATE.md, docs/DECISIONS.md.
-**Pass line 1, met:** `npm run check` exit 0, in it `node tools/regression.js` same as baseline, browser and headless. With `--set brickMissOnly=0` too: same as baseline, both.
-**Pass line 2, met** (`node tools/brick-count.js --seeds 1-2`, 2v2; before = main at 0cfb930; all three runs end at the same time and score, 679.4 s 41/62 and 701.7 s 51/71):
-| The ball came from | Went in | First touch | Shots | Clanks before | Clanks now | `brickMissOnly` 0 | Level now |
-|---|---|---|---|---|---|---|---|
-| long, 6 m or more | no | outside | 11 | 11 | 11 | 11 | 0.91 |
-| long | no | **on top** | 9 | 0 | **9** | 9 | 0.96 |
-| long | yes | inside | 4 | 0 | 0 | 3 | - |
-| mid-range, 3 to 6 m | no | outside | 3 | 3 | 3 | 3 | 0.41 |
-| mid-range | yes | inside | 2 | 0 | 0 | 2 | - |
-Misses from 3 m or more that touched the rim: 23, clanked once 23, silent 0, more than once 0. Clanks on a shot that went in: 0. With the switch off 23 and 5, as in M112. Dunks, lay-ups and shots under 3 m: 0. The dunk's own cue (49) and every other cue: the same counts as before.
-**Not checked:** by ear; line 3 (the Mediator's); `check:online` (the friend hears the host's cues, as before). No miss in these two games touched the inside face first, so a miss that stays silent was not seen. The claude.ai play link was not republished; GitHub Pages deploys from main.
-**What CJ should expect:** a long miss that lands on top of the rim and bounces out clanks, as loud as one off the outside; a shot that drops in off the rim is silent but for the net.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M122: The handler weighs a drive and a pass by what the night showed they bring
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running); then about an hour on CJ's PC, after the push        For: -
 Owner: agent
