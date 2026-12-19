@@ -1018,9 +1018,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M105: Every defender off the ball goes where he wants, any point on the floor
-Status: In progress        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: -
 Owner: agent
-Result: -
+Result: done | Every defender away from the ball picks his own spot anywhere on the floor; they leave their men far more, the other side scores less and loses the ball more often
 Area: src/offdef.js, src/five.js
 CJ: -
 Roadmap: line 1, independent learning
@@ -1036,7 +1036,35 @@ Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; 1v1 and 2v2 s
 Order (rule 18): before the push: line 1, and lines 2 and 3 on seeds 1 and 2; after it, the Mediator's: seeds 3 to 10 and line 4.
 Reading rule: exact, seeded; a difference counts over the spread in line 3. Stop condition: 2 hours; or points against up by more than that spread: push it off by default and say why. Do not raise a weight to make leaking out happen.
 Expected in CJ's game: defenders sag, drift into lanes and gamble; now and then one is gone early when a shot goes up.
-Results (Agent): -
+Results (Agent): **(19 Dec) The list is gone: a defender off the ball takes the best of 30 places anywhere on the floor, scored in points. He is within 1 m of one of the six old answers 16% of the time (68%), and points a possession against did not rise.** Not watched in motion.
+- Commits ffb7626, 5acdfec, 0c6cda7. Files: src/offdef.js, src/five.js (one menu sentence), src/tuning.js, src/panel.js, src/bugroots.js (generated); new tool tools/offdef-check.js (stall-find.js was M137's today); docs ai-architecture.md, STATE.md, DECISIONS.md Part E, CLAUDE.md. Outside the Area: the tool and the docs.
+- How (docs/ai-architecture.md "Any point on the floor"): a place is worth what the other side gets next with him there (each man's shot after the ball has flown and the nearest has closed out, or his run at the rim; how easily the ball gets to him; the lanes shut), or who gets the rebound, plus what it brings if the ball changes hands, less the way there. His team-mates are in it where they stand, so a job already done is worth nothing twice. Trades are weighed in the same points. The CHOICE names (sag, lane, leak, guard ...) describe the place and decide nothing.
+- **Three numbers measured, not guessed** (two games of the old defence, seeds 41 and 42, a throw-away script): `odLane` 0.35: a man with nobody in the line is open by the game's own pass read 48% of the time, with one body in it 28%, two 13%, three 6%; after one second one body makes almost no difference. `odStop` 0.35: from 5 to 9 m a handler with 0, 1, 2, 3 bodies in front gets to the rim 83, 68, 46, 25% of the time. `odLose` 0.13: 79 turnovers against 130 shots and 427 pass choices. The other twelve weights are my guesses.
+- **What went wrong on the way:** the first version gave up more (1.28 and 1.22 to 1.31 points a possession on seeds 31 and 32, against 1.01 and 1.22) and stood in heaps (two within 1.5 m 43 to 48% of the time). The facts were wrong: a closing defender was taken to arrive at a sprint with no braking, and a second body on the same spot was counted as a second stop. With both mended it fell below the old. No weight was raised to make leaking out happen.
+- **Line 1, met.** On the merged code: `node tools/regression.js` "same as baseline", browser and headless, on; `--node --set fiveDefOpen=0` the same; no re-record needed (that script has no 5v5). 1v1 and 2v2 seeds 1 to 3, whole log against main: 0 lines differ (run before the last two merges). 5v5 seeds 1 and 2 with the switch off against main: 0 lines differ (before M133, sound, was merged). `npm run check` exit 0.
+- **Lines 2 and 3**, `node tools/offdef-check.js --seeds 1-2` (merged with M128), and six games more, seeds 31 to 36 (before that merge; I tuned on 31 and 32 only):
+
+  | | Seeds 1, 2: off | on | Seeds 31 to 36: off | on |
+  |---|---|---|---|---|
+  | Within 1 m of any of the old six answers on offer | 68.3% | 15.7% | 70.1% | 17.7% |
+  | Within 1 m of the one the old list would take | 60.8% | 11.2% | 62.1% | 12.8% |
+  | Within 3 m of his man, ball over 16 m from the rim | 86.1% | 35.2% | 88.3% | 34.0% |
+  | Points a possession against, all possessions | 0.90 | 0.80 | 1.12 | 0.92 |
+  | by game | 0.82 0.97 | 0.67 0.96 | 1.01 1.22 1.01 1.10 1.26 1.16 | 0.87 1.13 0.82 0.96 0.92 0.83 |
+  | Spread between games (sd) | 0.10 | 0.21 | 0.11 | 0.11 |
+  | Turnovers, share of possessions | 43% | 52% | 33% | 47% |
+  | Shots from within 2 m, with nobody within 1.5 m | 5 of 32 | 6 of 26 | 4 of 69 | 13 of 53 |
+  | Two defenders within 1.5 m of a man without the ball | 24.1% | 15.1% | 19.9% | 17.3% |
+  | Two defenders off the ball within 1.5 m of each other | 15.3% | 17.4% | 12.3% | 19.6% |
+  | Placements over 0.5 m, frozen | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+
+  Points against is the same number as points for here: both sides defend the same way. The fall on seeds 31 to 36 (0.20) is more than the spread; on seeds 1 and 2 (0.10) it is not.
+- **Worse, or to be judged:** turnovers are up well beyond what I expected, to about half of all possessions; open shots at the rim are up; men trade about 110 times a game (about 24 with it off; `odTrade`, a guess, sets it); he writes about 3,360 def CHOICE lines a game against 1,110, so a night's files grow.
+- **Leaking out, a first look only (line 4 is the Mediator's):** when his side wins the ball in play, a man is ahead of every opponent by 3 m or more 7 of 158 times (0 of 169 before), worth 1.14 points against 0.94 to 0.99 with nobody ahead. Far too few to call. Somebody past half court: 33% (37% before).
+- `explore` 0.2: the first try crashed (a tried place outlived a run for a loose ball); mended, seeds 1 and 2 play through, 647 def choices drawn in one game, 0 placements, 0 frozen.
+- Not done: seeds 3 to 10 and line 4 (the Mediator's); he cannot jump or raise his hands by choice (Spec); lags and IQ are in, but games with poor IQ were not run. Stills looked at: `mediator/evidence/2026-12-19-m105-defence.jpg` (men sagging off in the half court, spread in the back court). A fourth still, during a dunk, showed the score panels but no court; I drive the page's clock by hand there and did not look into it.
+- What CJ should see in Watch 5v5: defenders stand off their men, drift into passing lanes, trade men a lot, and now and then one is gone early. More passes are cut out.
+- Proposed follow-up, for the Mediator: whether the turnovers are the defence being good or the passers not yet reading it (the handler's weights were set against men who stood by their man).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
