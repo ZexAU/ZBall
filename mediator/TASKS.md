@@ -743,11 +743,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M125: The foot that lands in a layup or dunk stays where it comes down
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: -
 Owner: agent
 Result: -
 Area: src/anim.js, tools/gather-steps.js
-CJ: start | new chat | In about 1 drive in 20 the landing foot still jumps 5 to 9 cm; this stops it. Drawn feet only, about 25 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX.
 Born from: M68's verdict (CJ's words, 18 Dec 02:32: "the player started donkey kicking/skateboarding to the ring").
 Why: M68 made the two real steps. On new seeds (21 to 28, 173 watched gathers) 9 still had a foot that moved 5 to 9 cm in one picture, and 2 of 172 had no foot down at the take-off.
