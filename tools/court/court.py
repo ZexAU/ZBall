@@ -259,7 +259,7 @@ class Court:
         T, kind = s.t, s.kind; n = torch.zeros_like(kind); x, z = f['_x'], f['_z']
         if s.high:
             fly, sd = H.arc(s, kind, f['rimDist']), s.side[f['_team']]; ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1)
-            s._set(m, owner=-1, last=f['_team'], age=0, came=torch.where((kind > 0).unsqueeze(-1), s.came, f['_p']), ball=f['_p'], begun=False, stuck=False, air=-1.0); bl, good = H.let_go(s, m, f, u[:, [0, 2]], fly); s._say(bl, 'blocked'); go = m & ~bl
+            s._set(m, owner=-1, last=f['_team'], age=0, came=torch.where((kind > 0).unsqueeze(-1), s.came, f['_p']), ball=f['_p'], begun=False, stuck=False, air=-1.0); bl, good = H.let_go(s, m, f, u[:, [0, 2]], fly, late, DT); s._say(bl, 'blocked'); go = m & ~bl
             s._set(go, mode=SHOTUP, aim=ring, good=good, worth=torch.where((f['rimDist'] >= THREE) | (z.abs() >= THREE_SIDE), 3, 2), timer=fly + late, bv=(ring - f['_p']) / fly.clamp(min=DT).unsqueeze(-1)); return
         for i, name in enumerate(SHOTS): n = torch.where(kind == i, T[name].draw(f, u[:, 0], m & (kind == i)), n)   # 0 in, 1 blocked, 2 missed
         n = torch.where((n == 0) & s.behind, 2, n)

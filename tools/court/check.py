@@ -89,7 +89,7 @@ def turn(cls, numbers, n=1500):   # a sprint turned by 70 to 110 and by 110 to 1
 def shot(cls, numbers, n=2000):   # a jump shot from 5 m with a man who runs at him from 3 m away: s until it is let go, and how far the man it is judged by is from where he is at that moment, m
     c = stage(cls, n, numbers); c.p[:, 0] = torch.tensor([RING - 5, 0.0]); c.p[:, 5] = torch.tensor([RING - 2, 0.0]); k = c.t['kind']; k.p = torch.zeros_like(k.p); k.p[:, 0] = 1; k.cum = k.p.cumsum(1); t = c.t['jump']; old, seen = t.draw, []
     t.draw = lambda f, u, where=None: (seen.append((where.clone(), f['defDist'].clone())), old(f, u, where))[1]; was = H.bothers
-    def spy(c, i, ball, y, start, ring, man, reacted): r = was(c, i, ball, y, start, ring, man, reacted); w = torch.zeros(n, dtype=torch.bool); w[i] = True; x = torch.zeros(n); x[i] = size(r[2][:, 0] - c.p[i, 0]); seen.append((w, x)); return r   # with height it is the hands that are read there
+    def spy(c, i, ball, y, start, ring, man, reacted, at, dt): r = was(c, i, ball, y, start, ring, man, reacted, at, dt); w = torch.zeros(n, dtype=torch.bool); w[i] = True; x = torch.zeros(n); x[i] = size(r[2][:, 0] - c.p[i, 0]) + size(c.p[i, 5] - c.was[i, 5]) * (at / dt - 1); seen.append((w, x)); return r   # with height it is the hands that are read there
     H.bothers = spy; when = torch.zeros(n); off = torch.zeros(n)
     for s in range(1, 9):
         run, what, to, pace = still(c); run[:, 5, 0] = 6.9; what[:, 0] = 2 * (s == 1); seen.clear(); c.step(run, what, to, pace); d = size(c.p[:, 5] - c.p[:, 0])          # run is in his own view: he attacks the other ring, so forward is towards the shooter

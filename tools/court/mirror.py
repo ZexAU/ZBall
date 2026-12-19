@@ -110,7 +110,7 @@ def play(make, k, M, at, v, copies, device, seed, pin=False):
         elif k == 'shot' and small is not None:   # M135: which shot it is, how long it takes and so where he goes is drawn for each copy: each is played on its own
             small.p = c.p[first].clone(); apart(small); c.p = small.p.repeat_interleave(copies, 0)
         elif small is not None: small.p, small.v = c.p[first].clone(), c.v[first].clone(); apart(small); c.p = small.p.repeat_interleave(copies, 0); c._bodies = together
-        elif k == 'body': apart(c)
+        else: apart(c)   # bodies, and whatever is played once
         now = [0]
         for s in range(1, LENGTH[k] + 1):
             now[0] = s
@@ -416,7 +416,7 @@ def page(rows, pics, file, about):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('folders', nargs='+'); p.add_argument('--games', type=int, default=40); p.add_argument('--copies', type=int, default=50); p.add_argument('--seeds', default='1-999999'); p.add_argument('--out', default=os.path.join(ROOT, 'stall-runs', 'mirror')); p.add_argument('--numbers')
-    p.add_argument('--device', default='cpu'); p.add_argument('--jobs', type=int, default=0); p.add_argument('--all', action='store_true'); p.add_argument('--check', action='store_true'); p.add_argument('--flat', action='store_true'); p.add_argument('--chase', action='store_true'); a = p.parse_args(); t0 = time.time(); a.jobs = a.jobs or os.cpu_count() or 1; os.environ.update(ZBALL_FLAT='1') if a.flat else None; os.environ.update(ZBALL_CHASE='1') if a.chase else None; K.Court.HEIGHT = not a.flat; make = maker('Court', a.numbers, a.device)
+    p.add_argument('--device', default='cpu'); p.add_argument('--jobs', type=int, default=0); p.add_argument('--all', action='store_true'); p.add_argument('--check', action='store_true'); p.add_argument('--flat', action='store_true'); p.add_argument('--chase', action='store_true'); a = p.parse_args(); t0 = time.time(); a.jobs = a.jobs or os.cpu_count() or 1; os.environ.update(ZBALL_FLAT='1') if a.flat else None; os.environ.update(ZBALL_CHASE='1') if a.chase else None; K.Court.HEIGHT, CHASE = not a.flat, a.chase; make = maker('Court', a.numbers, a.device)
     if a.device == 'cpu' and a.jobs > 1: from concurrent.futures import ProcessPoolExecutor; import multiprocessing; a.pool = ProcessPoolExecutor(min(a.jobs, 16), mp_context=multiprocessing.get_context('spawn'))
     J, D = load(a); print(f'the game: {", ".join(J["commits"])}; {J["fine"] or 5} rows a second round the moments{"" if J["fine"] else " (an old recording: coarse)"}; {a.copies} copies a moment; read in {time.time() - t0:.0f} s')
     if a.check: sys.exit(1 if check(D, a) else 0)

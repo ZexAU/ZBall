@@ -14,6 +14,7 @@ RIM_Y, DOWN, SHOULDER = 3.05, 2.6, 0.82            # the ring; a raised hand, wh
 HOLD, HOLD_OUT = 0.45, 0.35                        # m: and so far in front of him, as the throw goes; a throw-in (3,191 throws: 0.46; 729 throw-ins: 0.41, a quarter of them under 0.18)
 THROWN = 13.0                                      # m/s: every chest pass, whatever pace was asked for (src/tuning.js passSpeed); a slower one is a bounce pass, which comes as asked
 RUNS = 1.0                                         # m/s: above it a man faces the way he runs, not the ball (of 843 defenders within 1.3 m of a shot: 29 degrees off in the middle, 54 when all were taken to face the ball)
+TURNED = ((0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0), (0.0, 2, 9, 29, 75, 134, 180))   # and how far off that they really were, degrees, by share of them: the court has no facing, so it is drawn
 CHEST = 1.27                                       # m: a throw leaves the hands there and is aimed there (the middle one of 500 throws: 1.27 and 1.28)
 size = lambda a: (a * a).sum(-1).clamp(min=1e-12).sqrt()
 
@@ -71,28 +72,29 @@ def throw(c, m, way, d, pace):   # in the games m a throw has just left the hand
     c._set(m, ball=c.ball + way * out.unsqueeze(-1), bv=way * torch.where(bounce, l * (0.6 + 0.4 / SKID) / t, c.chest * low.cos()).unsqueeze(-1), y=CHEST, vy=torch.where(bounce, (R - CHEST) / tb + G * tb / 2, c.chest * low.sin()), plan=bounce.long()); wait(c, m, c.by, c.h['hands']['again'])
 
 
-def bothers(c, i, ball, y, start, ring, man, reacted):   # the contest (len(i), 5): the game's defContestModel for each of the other side. start: where the line to the ring starts
-    C, o = c.h['contest'], c.opps[man]; g = lambda a: a[i].gather(1, o); P = c.p[i].gather(1, o.unsqueeze(-1).expand(-1, -1, 2)); V = c.v[i].gather(1, o.unsqueeze(-1).expand(-1, -1, 2)); F = g(feet(c)); lin = lambda x, full, none: ((none - x) / (none - full)).clamp(0, 1)
+def bothers(c, i, ball, y, start, ring, man, reacted, at, dt):   # the contest (len(i), 5): the game's defContestModel for each of the other side. start: where the line to the ring starts; at: s into this step, as it leaves the hand: the men are where they are then
+    C, o = c.h['contest'], c.opps[man]; g = lambda a: a[i].gather(1, o); two = o.unsqueeze(-1).expand(-1, -1, 2); P = c.was[i].gather(1, two); P = P + (c.p[i].gather(1, two) - P) * (at / dt).view(-1, 1, 1); V = c.v[i].gather(1, two); F = rise(g(c.since) + at.unsqueeze(1), g(c.v0)); lin = lambda x, full, none: ((none - x) / (none - full)).clamp(0, 1)
     to = ball.unsqueeze(1) - P; d = size(to); a, b = P - start.unsqueeze(1), (ring - start).unsqueeze(1); ang = torch.rad2deg(torch.acos(((a * b).sum(-1) / size(a) / size(b)).clamp(-1, 1))); gap = y.unsqueeze(1) - F - g(c.stand)
     c_ = lin((d - C['lean']).clamp(min=0), *C['near']) * lin(ang, *C['angle']) * (1 - (1 - C['lowHand']) * (gap / C['fade']).clamp(0, 1)) * torch.where(reacted.unsqueeze(1), torch.where(F > 0.01, 1.0, C['stand']), C['late']) * C['rate']
     return (c_ * (1 + C['closeout'] * ((V * to).sum(-1) / d / C['closeFull']).clamp(0, 1) * C['perim'])).clamp(max=1), o, P, V, F
 
 
-def blocked(c, i, o, P, V, ball, y, v, vy, n=72, dt=1 / 120):   # does a raised hand meet the ball in the 0.6 s after it is let go: the game's defBlockModel, all five at once. Back: which of the five (or -1), when, how high
-    C = c.h['contest']; t = (torch.arange(n, device=c.dev) + 1) * dt; tt = t.view(1, 1, -1); g = lambda a: a[i].gather(1, o).unsqueeze(-1); S = g(c.since); up = S > 0; F = rise(torch.where(up, S + tt, torch.zeros_like(tt)), g(c.v0))
-    sp = size(V).unsqueeze(-1); f = ball.unsqueeze(1) - P; f = torch.where(sp > RUNS, V / sp, f / size(f).unsqueeze(-1));   # the arm goes up before him: where he runs, or standing, towards the ball
+def blocked(c, i, o, P, V, ball, y, v, vy, at, turned, n=72, dt=1 / 120):   # does a raised hand meet the ball in the 0.6 s after it is let go: the game's defBlockModel, all five at once. Back: which of the five (or -1), when, how high
+    C = c.h['contest']; t = (torch.arange(n, device=c.dev) + 1) * dt; tt = t.view(1, 1, -1); g = lambda a: a[i].gather(1, o).unsqueeze(-1); S = g(c.since) + at.view(-1, 1, 1); up = S > 0; F = rise(torch.where(up, S + tt, torch.zeros_like(tt)), g(c.v0))
+    sp = size(V).unsqueeze(-1); f = ball.unsqueeze(1) - P; f = torch.where(sp > RUNS, V / sp, f / size(f).unsqueeze(-1));   # the arm goes up before him: where he runs, or standing, towards the ball, and off it by as much as real ones were
+    q, a = (torch.tensor(x, device=c.dev) for x in TURNED); j = torch.bucketize(turned.abs().contiguous(), q).clamp(1, len(q) - 1); a = torch.deg2rad(a[j - 1] + (a[j] - a[j - 1]) * (turned.abs() - q[j - 1]) / (q[j] - q[j - 1])) * turned.sign(); f = torch.stack([f[..., 0] * a.cos() - f[..., 1] * a.sin(), f[..., 0] * a.sin() + f[..., 1] * a.cos()], -1)
     pos = P.unsqueeze(2) + V.unsqueeze(2) * (torch.where(up, torch.minimum(tt, (lasts(g(c.v0)) - S).clamp(min=0)), torch.zeros_like(tt))).unsqueeze(-1); f = f.unsqueeze(2)
     b = torch.cat([ball.view(-1, 1, 1, 2) + v.view(-1, 1, 1, 2) * tt.unsqueeze(-1), (y.view(-1, 1, 1) + vy.view(-1, 1, 1) * tt - G / 2 * tt * tt).unsqueeze(-1)], -1)
     A, E = torch.cat([pos + f * 0.12, (F + g(c.sho)).unsqueeze(-1)], -1), torch.cat([pos + f * C['lean'], (F + g(c.stand)).unsqueeze(-1)], -1); ab = E - A; k = (((b - A) * ab).sum(-1) / (ab * ab).sum(-1)).clamp(0, 1); hit = size(b - A - ab * k.unsqueeze(-1)) <= R + C['palm']
     first = torch.where(hit.any(-1), hit.float().argmax(-1), n); s, w = first.min(1); w = torch.where(s < n, w, -1); s = s.clamp(max=n - 1); return w, t[s], (y + vy * t[s] - G / 2 * t[s] ** 2).clamp(min=R)
 
 
-def let_go(c, m, f, u, fly):   # the ball leaves the shooter's hands in the games m: blocked, in, or which miss. fly: s to the ring. Back: blocked, good (masks of the court)
+def let_go(c, m, f, u, fly, late, dt):   # the ball leaves the shooter's hands in the games m: blocked, in, or which miss. fly: s to the ring; late: 0 or less, how long before the end of this step of dt. Back: blocked, good (masks of the court)
     B = c.B; no = torch.zeros(B, dtype=torch.bool, device=c.dev); i = m.nonzero().squeeze(1)
     if not len(i): return no, no
-    kind, man, sd = c.kind[i], c.man[i], c.side[f['_team'][i]]; ring = torch.stack([12.4235 * sd, torch.zeros_like(sd)], -1); p = f['_p'][i]; y = c.up_[kind, 2]; to = ring - p; d = size(to); fwd = torch.where(kind == 0, 0.33, torch.where(kind == 1, 0.48, 9.0)); ball = p + to / d.unsqueeze(-1) * torch.minimum(fwd, d).unsqueeze(-1)
-    react = c.long[i] >= c.h['contest']['reaction']; C, o, P, V, F = bothers(c, i, ball, y, torch.where((kind == 0).unsqueeze(-1), ball, c.came[i]), ring, man, react); k = C.max(1).values; T = fly[i].clamp(min=1 / 60); b = lambda e, x: torch.bucketize(x.contiguous(), e, right=True)
-    w, t, hy = blocked(c, i, o, P, V, ball, y, (ring - ball) / T.unsqueeze(-1), (RIM_Y - y) / T + G * T / 2); w = torch.where((kind != 2) & (t <= T), w, -1); u0, u1 = u[i, 0], u[i, 1]; rd = f['rimDist'][i]
+    kind, man, sd = c.kind[i], c.man[i], c.side[f['_team'][i]]; ring = torch.stack([12.4235 * sd, torch.zeros_like(sd)], -1); at = (dt + late[i]).clamp(0, dt); p = c.at(c.was, c.man)[i]; p = p + (f['_p'][i] - p) * (at / dt).unsqueeze(-1); y = c.up_[kind, 2]; to = ring - p; d = size(to); fwd = torch.where(kind == 0, 0.33, torch.where(kind == 1, 0.48, 9.0)); ball = p + to / d.unsqueeze(-1) * torch.minimum(fwd, d).unsqueeze(-1)
+    react = c.long[i] >= c.h['contest']['reaction']; C, o, P, V, F = bothers(c, i, ball, y, torch.where((kind == 0).unsqueeze(-1), ball, c.came[i]), ring, man, react, at, dt); k = C.max(1).values; T = fly[i].clamp(min=1 / 60); b = lambda e, x: torch.bucketize(x.contiguous(), e, right=True)
+    w, t, hy = blocked(c, i, o, P, V, ball, y, (ring - ball) / T.unsqueeze(-1), (RIM_Y - y) / T + G * T / 2, at, c.rand(5)[i] * 2 - 1); w = torch.where((kind != 2) & (t <= T), w, -1); u0, u1 = u[i, 0], u[i, 1]; rd = f['rimDist'][i]
     good = torch.where(kind == 0, u0 < torch.sigmoid(c.jumpIn[1][b(c.jumpIn[0], rd)] + c.jumpIn[2] * k), u0 < torch.sigmoid(c.layIn[0] + c.layIn[1] * k))
     nw = C.max(1).indices; q = c.dunkIn[1][b(c.dunkIn[0], k)]; dunk = kind == 2; good = torch.where(dunk, u0 < q[:, 0], good); w = torch.where(dunk & (u0 >= q[:, 0]) & (u0 < q[:, 1]), nw, w); hy = torch.where(dunk, RIM_Y, hy)
     hit = w >= 0; good &= ~hit & ~c.behind[i]; no2 = no.clone(); no2[i] = good; bl = no.clone(); bl[i] = hit; c.contest = c.contest.clone(); c.contest[i] = k; who = o.gather(1, w.clamp(min=0).unsqueeze(1)).squeeze(1)
