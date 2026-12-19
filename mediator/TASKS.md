@@ -659,11 +659,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M143: Baskets say +2 or +3, nothing more
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
 Owner: agent
 Result: -
 Area: src/fx.js, tools/popup-check.js
-CJ: start | a new Agent chat | Small: the pop-ups say only +2 or +3 under a basket, and nothing under the rest.
+CJ: -
 Roadmap: line 3, better UI and UX
 Born from: M113; the Mediator's Spec asked for more than CJ did.
 Why: CJ, 19 Dec 23:13: "what is "BLOCKED, By Red 3"? like player red 3? if so, that isn't necessary at all. just that a swish isn't a defined basketball score, so when it was swish popup you didnt know if it was 2 or 3". And 23:14: ""Three +3" is redndant as well, you should see that".
