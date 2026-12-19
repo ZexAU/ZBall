@@ -81,3 +81,5 @@ Alley-oops are finished from the air now (`src/oop.js`, the Alley-oops section o
 near the rim with R2 held is a dunk, with the shot stick a lay-in. While that finish runs, `handTargets('you')` returns
 `kind: 'oop'`: both palms on the ball, then the right hand over the top for the slam. Putbacks off a rebound are still to
 come.
+
+**Poking a dribble (M136, `pokeFront`, on).** A defender's poke clock (`stepPoke`, `src/defender.js`) also asks the envelope whether the ball is behind him (more than `reachBehind` behind his middle): then it does not run. Only that part is asked, not the arm's length: the envelope belongs to an upright man, and he bends down to a low dribble. `node tools/hands-check.js` stages it.

@@ -389,6 +389,9 @@ function stepDefender(dt) {
 // POKE: the dribble is the only ball a defender can poke (a held ball is protected at the chest). Once the
 // ball has stayed within defPokeReach of the defender's centre for defPokeTime, it is knocked loose. Every time.
 // man: null for the man bound to the ball; M126: any other defender, at t, with his own clock.
+// M136 (P.pokeFront): the clock does not run while the ball is behind him, by the game's own line (reachEnvelope, src/reach.js: more than reachBehind
+// behind his middle). Only that: the envelope's arm length is an upright man's, and he bends down to a low dribble.
+const pokeBehind = (man, t, b) => P.pokeFront > 0 && reachEnvelope(man ? { x: t.x, feetY: man.h.jy || 0, z: t.z, yaw: man.h.yaw, ...bodySize(man) } : reachBody('def'), b).behind;
 function stepPoke(dt, t, shooting, man) {
   const D = man ? man.d.def : def;
   if (P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && (man ? !(man.h.jy > 0) : D.grounded) && D.pokeCd <= 0) {
@@ -396,7 +399,8 @@ function stepPoke(dt, t, shooting, man) {
     // the protect stance (L2) can shield the ball with the body (poke clock stops) or just make the poke slower
     const guard = pokeGuard(t.x, t.z, b), expose = moveExposeMult(), need = (!man && simTime < (D.swipeUntil ?? -1) ? P.botStealStrike : P.defPokeTime) * guard.timeMult * expose;   // a swipe a bot has gone for lands faster than the automatic poke
     if (!man && guard.shielded !== !!D.shieldLogged && d <= P.defPokeReach) { D.shieldLogged = guard.shielded; log('DEFEND', guard.shielded ? 'Poke shielded: your body is between the defender and the ball (' + guard.gap.toFixed(2) + ' m from the line), the poke clock stops' : 'Ball no longer shielded by the body'); }
-    if (d <= P.defPokeReach && b.y < 1.6 && !guard.shielded) {
+    const behind = d <= P.defPokeReach && pokeBehind(man, t, b);
+    if (d <= P.defPokeReach && b.y < 1.6 && !guard.shielded && !behind) {
       if (D.pokeT === 0) D.pokeMin = d;
       D.pokeT += dt; D.pokeMin = Math.min(D.pokeMin, d);
       const call = D.pokeT >= need ? defPokeCall(man) : 'none';   // with fouls on it reads the dribble first (src/fouls.js)
@@ -409,7 +413,7 @@ function stepPoke(dt, t, shooting, man) {
         if (!man) log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
       }
     } else {
-      if (!man && D.pokeT >= need * 0.4) log('DEFEND', 'Poke ' + (guard.shielded ? 'stopped: the body shielded the ball' : 'dodged: ball left the reach') + ' after ' + (D.pokeT * 1000).toFixed(0) + ' of ' + (need * 1000).toFixed(0) + ' ms, closest ' + D.pokeMin.toFixed(2) + ' m');
+      if (!man && D.pokeT >= need * 0.4) log('DEFEND', 'Poke ' + (guard.shielded ? 'stopped: the body shielded the ball' : behind ? 'stopped: the ball is behind him' : 'dodged: ball left the reach') + ' after ' + (D.pokeT * 1000).toFixed(0) + ' of ' + (need * 1000).toFixed(0) + ' ms, closest ' + D.pokeMin.toFixed(2) + ' m');
       D.pokeT = 0;
     }
   } else D.pokeT = 0;
