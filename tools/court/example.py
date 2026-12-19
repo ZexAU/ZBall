@@ -15,13 +15,14 @@
 #
 # THE TABLES the court asks for, and their outcomes (the names must be these; any of court.py's FACTS may be an axis of any table that can know it):
 #   pass       caught, stolen, loose, out
+#   passMid, throwin   (if there) as pass: used in its place; for throw-ins. Other tables are not read.
 #   kind       jump, layup, dunk: which shot it becomes, from the place and the run alone
 #   jump, layup, dunk   in, blocked, missed
 #   rimTime    s from the release to the ring
 #   missTime   s from the ring until somebody can have the ball; missDist: m from the ring it comes down; missAngle: degrees off the line from the ring to the shooter
 #   dribble    kept, stolen, loose (a second)
 #   take       no, yes: one man takes a loose ball (a second), by how far he is from it
-#   waitBasket, waitOut   s from the basket, or from the whistle (out, clock), until the throw-in is in a man's hands
+#   waitBasket, waitOut   s from the basket, or from the whistle (out, clock), until the throw-in may leave the thrower's hands
 import json, itertools, os, math
 T = []
 def table(name, outcomes, axes, f, **more):
@@ -39,7 +40,7 @@ def f_pass(d, lane, cat):
     steal = min(0.8, 0.6 * near(lane, 0.7) + 0.2 * near(cat, 0.8) + 0.004 * d); loose = 0.08 * near(lane, 1.2) + 0.03; out = 0.01 + 0.002 * d
     return [1 - steal - loose - out, steal, loose, out]
 table('pass', ['caught', 'stolen', 'loose', 'out'], [('passDist', 'm', [0, 3, 6, 9, 12, 16]), ('laneOpp', 'm', [0, 0.4, 0.8, 1.2, 2, 4]), ('catcherOpp', 'm', [0, 0.75, 1.5, 3, 6])], f_pass)
-table('kind', ['jump', 'layup', 'dunk'], [('rimDist', 'm', [0, 1.5, 2.5, 3.5, 5]), ('rimSpeed', 'm/s', [0, 1.5, 3, 5, 7])],
+table('kind', ['jump', 'layup', 'dunk'], [('rimDist', 'm', [0, 1.5, 2.5, 3.5, 5]), ('rimSpeed', 'm/s', [-7, 1.5, 3, 5, 7])],
       lambda d, v: [1, 0, 0] if v < 1.5 or d > 3.5 else [0, 0.6, 0.4] if v > 3 and d < 2.5 else [0.1, 0.9, 0])
 def f_jump(d, a, opp, front):
     g = max(0.02, 0.72 - 0.045 * d - (0.25 if front > 0.5 else 0.1) * near(opp, 1.4)); b = (0.18 if front > 0.5 else 0.05) * near(opp, 1.0)
