@@ -730,9 +730,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M129: A bot needs a moment once he has the ball, as a person does
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: built after brief H1 (branch overnight, docs/research/overnight/QUEUE.md; CJ, 19 Dec 14:23: "can you write it as a research brief to see how that would actually play out?"); the Spec below is mended from its report (19 Dec, 17:15): read `docs/research/overnight/H1-catch.md` on branch `overnight`, its settings runner is in `tools/research/catch/` there
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: built after brief H1 (branch overnight, docs/research/overnight/QUEUE.md; CJ, 19 Dec 14:23: "can you write it as a research brief to see how that would actually play out?"); the Spec below is mended from its report (19 Dec, 17:15): read `docs/research/overnight/H1-catch.md` on branch `overnight`, its settings runner is in `tools/research/catch/` there
 Owner: agent
-Result: -
+Result: done | A bot who gets the ball now waits until he has seen it before he passes, shoots, drives or turns: never under 0.2 s, about 0.3 to 0.4 s where he had no warning; till then he runs on, brakes before a line, or holds it.
 Area: src/bot.js
 CJ: -
 Roadmap: line 2, fix what learning reveals.
@@ -749,7 +749,27 @@ Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded with it on.
 Order (rule 18): lines 1 to 3 on two games before the push; line 4 the Mediator's.
 Reading rule: the spread over games. Stop condition: if balls carried out rise by over a fifth, say so beside the result, and the Mediator decides.
 Expected in CJ's game: the ball stays with a man long enough to see him; no more flicking it back and forth.
-Results (Agent): -
+Results (Agent): built 19 Dec, commit 7473df9, on main with M105 and M133 in it. All numbers below are from that merged code unless it says otherwise.
+- **Files.** `src/bot.js` (`NEWS`, `newsStep`, `newsTouch`, `Bot.seeBall`); **outside the Area, one line each:** `src/rules.js` (`rulesTouch` tells it which body the loose ball met) and `src/players.js` (`controlFrame` reads it before each input, so a ball thrown by a person counts too); `src/tuning.js`, `src/panel.js` (the switch and `botCatchHands` 0.2), `src/bugroots.js`, `tools/baseline.txt`; `mediator/checks/first-move.py` (line 2 asks for it); `CLAUDE.md`, `README.md`, `docs/bot-iq.md`, `docs/STATE.md`, `docs/DECISIONS.md` Part E.
+- **How it was read.** Under 2.5 m/s (the bot's own `moveSpeed`) is "slow": he holds it. Braking: he lets the stick go once his run plus a 6 m/s2 stop would take him within 0.3 m of a line (H1's "C brakes"). A putback (a rebound in layup range off the rim or glass) waits for his hands only, 0.2 s, not the rest of the moment; a jump shot's own gather is 0.18 s (`shotGatherTime`), under the 0.2 s you set, so 0.2 holds. If one of these is not what you meant, say so.
+- **One thing is better than H1's copy:** with a man near, a jogging stick is only a slide, so "runs on" slowed him (4.8 to 3.5 m/s in 0.2 s, no line near). He now keeps the speed he had (5.4, 5.4, 5.4 m/s).
+- **Line 1.** `node tools/regression.js` with `botCatchSee` 0: "same as baseline" in the browser and headless. Recorded again with it on: only games with bots change. `npm run check`: exit 0 on the merge with M133. On the last merge (M105) it stopped at `tools/mocap/shot-live.js` (the 1.75 m elbow); every check after it was then run by hand and passed. That test failed 2 of 17 runs here and 1 of 15 on main without M129, no bot plays in it, and it is the known one in STATE's proposals.
+- **Line 2,** `first-move.py`, two 5v5 games (seeds 41 and 42, average builds, IQ 100), **two and not four**, as "Order" says. First moves under 0.2 s: **849 of 912 off, 1 of 711 on**; the one is a poke that took the ball off him after 0.19 s, not a move of his. Middle case 0.02 s off, 0.21 s on (passes 0.08 to 0.28, wind-up included). The script now leaves out a dribble that only carries on his run, the man who takes a throw-in, and a ball the whistle takes.
+- **H1's own ruler on the same games** (`run.js --mode A`, reads only), first act one can see, two games each:
+
+| | under 0.2 s, off | under 0.2 s, on | middle, on: came under 0.1 s | middle, on: came over 0.3 s |
+|---|---|---|---|---|
+| 5v5 | 892 of 915 | **0 of 707** | 0.32 s | 0.20 s |
+| 2v2 | 450 of 470 | **0 of 448** | 0.33 s | 0.20 s |
+| 1v1 | 85 of 91 | **0 of 74** | 0.25 s (2 cases) | 0.20 s |
+
+- **What it did to those games, two each, so a hint and no more** (off to on): 5v5 points a possession 0.67 to 0.89, turnovers per 100 possessions 48 to 44, carried out and other balls out 22.4 to 9.8, a third man on the ball within a second 28.5 to 3.5 a game, possession 8.6 to 10.6 s; 2v2 0.72 to 0.93, 35 to 32, 7.3 to 5.7, 1.5 to 0.5, 7.4 to 7.9 s. Balls poked away in 5v5 rose, 17 to 31 in two games, as H1 found. The stop condition (carried out up by a fifth) did not trip.
+- **M105 and this one:** with M105 alone the pinball was far worse than before it (28.5 a game against 9.5 on the main just before it).
+- **Line 3.** `mediator/evidence/m129-catches.jpg`, 5v5 seed 43, the first seven catches on the run and the first three slow ones, not picked; filmed just before M105 was merged. Looked at: on the run he keeps his line and speed; two brake at a line; the slow ones hold it. Nobody freezes while running on.
+- **Still wrong, not touched:** a man who brakes with the ball held stops dead, 6.9 m/s to 0 in about 0.15 s and 0.7 m. It is the game's own two-step pick-up, the same when a person lets the stick go (M123's subject); it shows more now because bots brake at lines.
+- **Found and mended on the way:** the first version broke the bug log's replay (it kept the men themselves in its record, not their ids); `replay-check.js` caught it and passes.
+- **Not done:** line 4 (the Mediator's). Not looked at as drawn bodies on screen. A low IQ was played in one 2v2 game only, before the last two merges (IQ 50: middle case 0.35 s, none under 0.2). The thrower of a throw-in can still pass 0.19 s after he picks the dead ball up: that is M89's clock, and the Spec does not name it. 1v1 and the AI team-mate of free play: that team-mate is not a bot in this sense and is as before.
+- **What CJ should expect to see:** the ball stays with a man long enough to see who has it; a bot who catches on the run dribbles on a step before he does anything; near a line he pulls up, rather suddenly.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
