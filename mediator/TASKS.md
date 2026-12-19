@@ -470,7 +470,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
-**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M128 after M126; M120 (the learner) built meanwhile; CJ's card measured (M119); about 20:00 to 22:00 an hour of games on his PC on the new main (the .cmd is started twice if it changed), `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** M129 is wanted too: it changes what a pass and a dribble bring.
+**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 20:00 to 22:00 an hour of games on his PC on the new main (the .cmd is started twice if it changed), `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** M129 is wanted too: it changes what a pass and a dribble bring.
 
 **Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do: talked 14:06 to 14:14; M126 to M130, and the plans "What a player can see" and "Roles go". (4) L1 and L2: talked 14:37 to 14:54 ("agree with your conclusion"): M108 closed, our scores are not swapped one by one, the fast court is the way. The Mediator ran L1's code on 200 of the night's own games (29 judged, unseen): learned value 1.68% explained (0.99 to 2.40), all our scores together 0.49%, our best score 0.10%; better than each by more than chance; shuffled answers below 0. So L2's yes holds on his games too. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
 
@@ -509,6 +509,55 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
+
+## M131: A ball in the hand cannot go through the backboard, and a dunk from too close is not a dunk that flies past the rim
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: wanted in before tonight's games, like M126 and M127; M128 comes after it
+Owner: agent
+Result: -
+Area: src/finishing.js, src/moves.js, src/hoop.js
+CJ: start | new chat | No more dunks where the ball and arm pass through the glass. Over an hour; can run beside the others.
+Roadmap: line 2, fix what learning reveals.
+Born from: CJ's words.
+Why: CJ, 19 Dec 14:56, with his bug log (`mediator/buglogs/2026-12-19-1452-dunk-through-board.json.gz`, watching 1v1 bots, main e0236fa): "blue goes up for a dunk, the ball sits inside the backboard, it goes behind, it goes to the front, then the ball goes out. likely an issue to fix". Read from the log, game second 222.50 to 223.65: a 1.50 m man gathers 3.52 m out at 6.4 m/s and takes off 1.16 m from the rim at 4.5 m/s; his own window says 2.00 to 3.90 m. He needs 0.49 s to have the hand over the rim ("up as high as he can", M66) and by then his body is 1 m behind it. So the hand goes back for the rim: the held ball crosses the glass (face at x 12.80) going out at 223.10, is 40 cm behind it at 223.25, comes back through it at 223.32, and is let go 0.49 m from the rim's centre, inside the glass again. The physics then throws it off the board.
+How often (200 games of the night, 2,698 dunks): 4 in 5 take off nearer than their window's near edge, 1 in 5 by over half a metre. A held ball in or behind the glass was seen 90 times in positions taken five times a second.
+Question it answers: does a dunk only do what an arm, a ball and a board can do?
+Could never produce: a reverse dunk or a pass off it; a block (M128).
+Passes if: no ball in a hand and no arm ever passes through the board; a man who is already too near or too fast to get his hand up in time does something he can: goes up quicker and lower, or lays it up, or hits the glass and loses it.
+Spec: (a) **The board is solid to the ball in the hand and to the forearm** through the whole finish, dunk and layup: where the path meets the glass from either side, the ball stops there with what speed it had, and is loose if the hand cannot hold it there (the same rule as any hard touch). No path may be planned through it. (b) **The take-off asks one more question.** It checks the height today ("a clean dunk needs 3.23: clean, +60 cm to spare"), not the time: where will the body be when the hand is up? If that is past the rim, take the quickest jump that still clears it (as a person's does: only as high as it needs); if that is still too late, it is not a dunk: what his speed and place allow (a layup on this side, or under the basket to the far side if the code has it). Decided once, at take-off, from the real state, as CJ's dunk rule asks. (c) Say why so many take off inside their window: the gather ends where it ends, the push from another body ("10.9 m/s kept to 5.4" in this log); mend what is a plain fault, report the rest.
+Must not change: a dunk from inside its window; how high a man can jump; a person's dunk gets the same rules.
+Switch: `boardSolid` (on by default); off as today.
+Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; `npm run check`, `npm run check:dunk`; re-recorded with it on. 2. CJ's moment, staged from the log's state at 222.50 (its replay does not reach that far: M132): before and after as a strip, looked at. 3. 20 games of 5v5 and 10 of 1v1 (one with a 1.50 m man): steps in which a held ball is inside or behind the glass within its outline: 0 (count them before too). 4. The same games: dunks, layups, makes, by how far inside the window the take-off was.
+Order (rule 18): lines 1, 2 and two games of line 3 before the push; the rest the Mediator's.
+Reading rule: line 3 is exact. Stop condition: if over a tenth of dunks become something else, push it, but say so first: it changes tonight's odds.
+Expected in CJ's game: no ball or arm through the glass; from right under the rim men go up quick and short, or lay it in.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M132: A bug log of a watched 1v1 game plays again exactly
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: not needed for tonight
+Owner: agent
+Result: -
+Area: src/buglog.js, src/bugroots.js, tools/buglog-replay.js, tools/replay-check.js
+CJ: wait | - | After you have said whether the camera (M110) may go on: its next stage changes the same file.
+Roadmap: line 2, fix what learning reveals.
+Born from: M69 (the log must replay), CJ's log of 19 Dec 14:52.
+Why: CJ, 19 Dec 14:56: "i paused and slowed it down towards the end so i hope the data is in tact". What happened is all there (every position, event and line). But played again, the game leaves the file after 15 s of 132: `node tools/buglog.js mediator/buglogs/2026-12-19-1452-dunk-through-board.json.gz --replay` first differs at tick 12878 (game second 107.3), h1 by 1.1 cm, then everything; the same in Node and in Chromium. That is long before he paused. 1v1 bots, a 1.50 m man against a gunner with `iq opp`.
+Question it answers: can any log he sends be played again?
+Could never produce: a better game; a log of 5v5's six other men (they are not recorded).
+Passes if: this log, and new ones of 1v1, 2v2 and 5v5 with a pause, slow motion and a step, play again to within 1 cm to the end.
+Spec: find the first thing that differs (a state the first checkpoint does not hold, or a draw or clock the replay gives another way: 478 draws are not in the file; M124 changed what a record is two hours before) and mend it. If the cause is missing from this file, say so: then this one cannot be saved, and new ones must.
+Must not change: the game; older logs still read.
+Switch: none (a recorder); the recorder's own cost no more than now.
+Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check`. 2. This log: the cause named with file and line; replayed to the end, or the reason it cannot be. 3. Four new logs (1v1, 2v2, 5v5 watched; one played by a scripted person), 100 s each, with a pause, quarter speed and ten single steps in the middle: within 1 cm. 4. `replay-check.js` runs the case that failed, and fails on today's code.
+Order (rule 18): all before the push but two of line 3's logs.
+Reading rule: exact. Stop condition: none.
+Expected in CJ's game: nothing; his logs can be trusted to play again.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M126: Every defender's hands count: any body can contest, block and poke
 Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: first of three for tonight's learning (then M127 beside it, M128 after it)
@@ -559,11 +608,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M128: A dunk is blocked when a defender's hand meets the ball
-Status: Open, after M126        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 120 minutes (100 building, 20 running)        For: the last of three for tonight's learning. If it is not ready, the learning night waits
+Status: Open, after M126 and M131        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 120 minutes (100 building, 20 running)        For: the last of three for tonight's learning. If it is not ready, the learning night waits
 Owner: agent
 Result: -
 Area: src/finishing.js, src/defender.js, src/bot.js (only what he believes about his dunk)
-CJ: wait | - | After M126: both change the defender's hands.
+CJ: wait | - | After M126 and M131: the same files.
 Roadmap: line 1, independent learning.
 Born from: CJ's words (T24 and T25 in the archive, never built); S4 row 10.
 Why: CJ, 15 Dec: a dunk is blocked only by contact, the defender's hand meets the ball; "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". Today nothing stops it once he gathers: 0 of 21,529 dunks blocked in the night's games, 57 to 87% go in, a third of all shots are dunks. Bots that learn from points alone would learn only that. CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined".
