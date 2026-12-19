@@ -10175,4 +10175,4 @@ Verdict (Mediator): **Done**, 19 Dec 23:12. Diff read: words and their place on 
 - **The random stop in `npm run check` is real and is on main:** `check:pose` stopped in 1 of 4 runs here, at the line the Agent names. It is M142.
 - Follow-ups (b) and (c), a STEAL for Red and the colour of AND ONE, and (d), the online check, are on the waiting list.
 Outside review (after two misses): -
-CJ's game: -
+CJ's game: 19 Dec 23:13, on the Mediator's description: the names under BLOCKED and STEAL are "not necessary at all"; he only meant the points, as SWISH does not say 2 or 3. The Mediator's Spec read "this applies to all pop ups" too widely. Mended by M143.

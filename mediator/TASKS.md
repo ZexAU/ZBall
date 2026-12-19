@@ -344,7 +344,6 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
-- **From M113's Results (19 Dec):** STEAL only pops up when Blue takes it, never Red, though CJ's "this applies to all pop ups"; AND ONE is always gold, also when Red gets it.
 - **From M113's Results (19 Dec):** `npm run check:online` fails on clean main with six lines (passes to the friend, body sizes). To be looked at before anybody plays online.
 - **Tonight's observation run, written before any result (Mediator, 18 Dec 03:10; the reviewers' advice):** with ten identical 75-overall
   1.98 m players, fouls off, play-on after a make, the no-roll dunk: I expect dunks to be well over the NBA's 6% of attempts (25% or more),
@@ -385,7 +384,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 19 Dec 14:29 | from M124's Results: `npm run check:online` fails on main ("the host draws the wrong sizes" every time, other lines now and then) | waiting list; not traced: the game or the test. Before anybody plays online |
 | 19 Dec 11:34, 11:36 | "im wondering if we can offload or incorporate my GPU into the process as well somehow, cause i wanted good results so i left my CPU on full, so it was 4700 clock at 92c all night"; "also cause 5k games in a night is depressingly low for a "try anything" sim" | in talk. Measured: 23 processes on his Ryzen 9 7900X (12 cores, 24 threads) made about 735 games an hour, about 110 s a game each; one game alone on a cloud core takes 76 s, so fewer processes may lose little (not tested). One game's time: no single hot spot (the physics engine about 19%, the shot chance 12%), so tuning gives a few times at most. Put to him: a simplified court on the GPU to search in, set from the night's games, what it finds played again in the real game |
 | 19 Dec 15:54 (console, taken 20:50) | "check the percentage and make sure it matches what actually happens. low results seem to go in too often" | Percentage: checked again on today's game, 20 games of 5v5. Jump shots, shown and gone in: 11 and 15, 30 and 26, 50 and 49, 71 and 66, 91 and 86 (543 shots); layups 32 and 32, 52 and 70 (27 only), 68 and 69, 89 and 83 (245). Right within chance. What is left is the dunk, whose number means nothing: **M116, moved to the front** |
-| 19 Dec 04:16 | "Clean up old branches. Nothing urgent. KEEP: main, legacy (the site serves it), Animation, ideas, overnight, watch-1, checker-1, checker-2, checker-3, m110-stage2, m112-parked. ASK ME FIRST, these have changes main doesn't: claude/dribble-hand-switch-pops, claude/project-thread-bsbsxo, claude/project-thread-gtgfk2, claude/project-thread-wofhph. Tell me in one line each what they hold. THE REST, about 238: check each one's changes are already in main (most were squash-merged, so "git branch --merged" misses them; compare the patches). Skip any with an open pull request or a chat still using it. Save a list of name and commit hash in docs/ first, so any can be brought back, then delete them. From now on: a chat that makes a branch deletes it once its work is in main." | 19 Dec, 12:10: 237 shown to be in main, listed with hashes in `docs/old-branches.md`, not deleted yet: a Claude chat may not delete branches on GitHub (refused, 403), so CJ has a file to double-click; the four he asked about put to him; `research/intent-gap` (merged) left a day |
+| 19 Dec 04:16 | "Clean up old branches. Nothing urgent. KEEP: main, legacy (the site serves it), Animation, ideas, overnight, watch-1, checker-1, checker-2, checker-3, m110-stage2, m112-parked. ASK ME FIRST, these have changes main doesn't: claude/dribble-hand-switch-pops, claude/project-thread-bsbsxo, claude/project-thread-gtgfk2, claude/project-thread-wofhph. Tell me in one line each what they hold. THE REST, about 238: check each one's changes are already in main (most were squash-merged, so "git branch --merged" misses them; compare the patches). Skip any with an open pull request or a chat still using it. Save a list of name and commit hash in docs/ first, so any can be brought back, then delete them. From now on: a chat that makes a branch deletes it once its work is in main." | 19 Dec, 12:10: 237 shown to be in main, listed with hashes in `docs/old-branches.md`, deleted by CJ 23:12 with a file to double-click (a Claude chat may not delete branches on GitHub): 254 branches to 17; the four he asked about put to him; `research/intent-gap` (merged) left a day |
 | 19 Dec 04:16 | "as well as a move to private repo tomorrow" | on hold (CJ, 04:19: "we'll leave it public till we can discuss it further"): nobody changes it before that talk. First: which GitHub plan he has (on Free, Pages does not serve a private repo, so the play link would go down); then what reads the repo without signing in (his PC's update and overnight scripts, the agent console, the chats' access, the site's timed deploy) |
 | 19 Dec (inbox, taken 04:14) | "Read nba-2k-locomotion-engine.md in C:\Games\Claude\ZBall\docs\research" | waiting list. The file is on his PC only, not in the repo (6.8 KB, 18 Dec). The Mediator reads it, checks its claims, and tells him what we could use |
 | 19 Dec (inbox, taken 04:14) | "when starting a new game, introduce the players and their stats (team introductions, basic broadcast presentation)" | waiting list |
@@ -517,8 +516,7 @@ kick: count plays like it before and after any change of weights) and the full-c
 
 ## Waiting on CJ, not a task
 
-### Old branches
-CJ: start | his PC | Double-click delete-old-branches-2.cmd (sent in the Mediator chat, 19 Dec, 13:20) and sign in with the browser when asked: it removes the 237 old branches.
+Nothing now.
 
 ## Worth a look (never blocks)
 
@@ -609,6 +607,30 @@ Pass lines: 1. `node tools/regression.js` "same as baseline". 2. The crash made 
 Order (rule 18): all before the push.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: nothing in play; Tools > Animations no longer freezes on a dunk.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M143: Only baskets say what they were worth
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
+Owner: agent
+Result: -
+Area: src/fx.js, tools/popup-check.js
+CJ: start | a new Agent chat | Small: takes the player names off BLOCKED and STEAL again, baskets keep their points.
+Roadmap: line 3, better UI and UX
+Born from: M113; the Mediator's Spec asked for more than CJ did.
+Why: CJ, 19 Dec 23:13: "what is "BLOCKED, By Red 3"? like player red 3? if so, that isn't necessary at all. just that a swish isn't a defined basketball score, so when it was swish popup you didnt know if it was 2 or 3".
+Question it answers: does the small line say only what he asked for?
+Could never produce: a change to the words, or to when they appear.
+Passes if: a basket's pop-up says what it was worth, and nothing else has a line.
+Spec: every basket word and AND ONE keep their line as built (also "no points" and the wrong hoop). BLOCKED, STUFFED, STEAL, SHOT CLOCK and the streak lose theirs and show the big word alone, as before M113. FINAL keeps the score it always had. Take out the code and the checks that only served the names. The same switch.
+Must not change: the points; where a pop-up stands; the game.
+Switch: `calloutPoints`, as it is.
+Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check`. 2. `popup-check.js`, one 2v2 and one 5v5 game: baskets differ 0; a line under anything but a basket, AND ONE or FINAL: 0. 3. One still of BLOCKED and one of SWISH.
+Order (rule 18): all before the push.
+Reading rule: exact. Stop condition: none.
+Expected in CJ's game: "SWISH, +2"; "BLOCKED" alone.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
