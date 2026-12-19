@@ -499,7 +499,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
 **The night of 19 to 20 Dec, written 03:42 before any result.** Real 5v5 games on CJ's PC, main at 68b7b30 (play as a2e0253: M145, M146 and M130 in, M147 not). No learning: it gives data, not better bots. Trial: 8 games, no error. Expected:
-- **Changed 03:55 (CJ, too hot at full):** 8 games at once for 8 hours, from a file of the Mediator's without the update first, so about 3,000 to 4,000 games and not 5,000; frozen under 1 in 100; errors 0.
+- **Changed 03:55 (CJ, too hot at full):** 8 games at once for 8 hours, from a file of the Mediator's without the update first, so fewer than 5,000. Started 03:55; **read off his PC at 04:03: about 250 games an hour, so about 2,000 by noon** (the 3,000 to 4,000 first told him was wrong). CJ, 04:00: "temps happy around 80, using about 50W less than our full power run"; frozen under 1 in 100; errors 0.
 - Points a possession 0.95 to 1.05; turnovers 33 to 40% of possessions (12 games: 36%); dunks about a quarter of shots (NBA 6%).
 - A pass thrown under 0.35 s after a catch goes to the other team 3 to 5%. Over 8%: M145's 0.4 s old picture costs too much, a task.
 - Dunks with a defender there stopped about 1 in 7 (M139: 12 of 86).
@@ -616,7 +616,7 @@ Must not change: the games themselves; Learning night and the card test.
 Switch: none (the launcher).
 Pass lines: 1. `launcher/runs-test.js` passes, with a case for each choice: the number of game processes counted, and none left after Stop. 2. The choice is still there after the launcher is closed and opened. 3. A picture of the row.
 Order (rule 18): all before the push.
-Reading rule: exact. Stop condition: none. Tonight's run at 8 gives games an hour; if that is under half of 740, the Mediator looks at the number again.
+Reading rule: exact. Stop condition: none. Tonight's run at 8 gives games an hour; it was 250. **Looked at, 04:03:** two at once ran at 44 an hour each tonight against 63 on 18 Dec, so a game costs about 40% more now (M137's finer rows and the bots' newer thinking, not told apart); full would be about 520 by that, and 8 at once is about half of it, not two thirds. Calm stays 8: 80 degrees, about 50 W less (CJ).
 Expected in CJ's game: nothing in the game; a cooler night.
 Results (Agent): -
 Verdict (Mediator): -
