@@ -9074,3 +9074,29 @@ Verdict (Mediator, 19 Dec 14:29): **Done**, against "Passes if". Line 2 in full,
 The online test fails on untouched main too ("the host draws the wrong sizes"): not this task's; on the asked-for list. Not judged: a real fast screen and a real pad. On "Worth a look".
 Outside review (after two misses): -
 CJ's game: -
+
+## M108: Does a value learned from the night predict points better than our own scores? (measure only)
+Status: Done (answered by the overnight research, nothing built)        Issue: -        Opened: 18 Dec 2026        Branch: main (tools and a report; nothing in `src/`)        Size: 90 minutes        For: the Mediator hands it out once the night's data is read: Duet if its workspace can hold 3 GB, else a chat of its own
+Owner: mediator
+Result: done | Yes: a value learned from results guesses the points better than our scores do, by a little; most of a possession is luck.
+Area: tools/ and a report, nothing in src/
+CJ: -
+Roadmap: line 1, independent learning.
+Why: CJ, 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, asked whether to learn what a position is worth from results in place of our formulas: "yup"; 22:34: "the actual allowing bots to make decisions and learn freely was never spec'd".
+The question it answers: from where everybody stands right now, how many points come of it, and do the games know that better than we do?
+What its Spec can never produce: a bot that plays differently. It only says whether there is something to learn from. If the answer is yes, the next task lets one choice use it; that is where a bot may do what nobody wrote.
+Passes if (CJ, 19 Dec 02:05: "go for it"): on games it has never seen, the learned value is closer to the points that really came than our own scores are, by more than chance.
+Spec: from the track files (M106), nothing re-run. (1) For each row in live play with a team on the ball: the target is the points that team makes in this possession less the points the other makes in its next. (2) A value learned from what the row holds about bodies, ball and clocks, the same whichever way the court lies and whichever seat is who; no name of a choice and none of our scores among its inputs. Simple first (a small
+boosted tree or net on sorted distances to ball, rim and nearest men), a richer one only if it beats it. (3) Split by game, never by row: learn on 70%, choose on 15%, judge once on the last 15%. (4) Against: the average; score and clock alone; and our own worth, the best score on the handler's last CHOICE line, brought to points by a straight line fitted on the learning games. (5) By explore level, learned on each and judged on each: does it need the exploring?
+(6) What it has found: ten positions it prizes and we do not, and ten the other way, as small floor pictures with seed and time, so CJ can look them up; one of them a man alone near the far rim as a shot goes up, if it is there.
+Must not change: `src/`; the files.
+Switch: none (measure only).
+Pass lines: 1. The judge first: shuffled targets learn nothing (error equal to the average's); a feature that gives away the answer is caught (the error falls to near 0 on a known-bad run). 2. Error on the last 15% for each of (4), with a spread from games drawn again 200 times; the learned value beats ours by more than that spread, or the answer is no. 3. Calibrated: ten bins of predicted against real points. 4. The table of (5) and the twenty pictures of (6). 5. The
+command, the time and the memory; run twice, the same numbers.
+Reading rule: the spread in line 2. Stop condition: if the learned value is no better than ours on games not seen, stop there and say what is missing from the data; nothing is put in the game.
+Expected in CJ's game: nothing. A yes or no, and twenty positions to look at.
+Results (Agent): -
+Verdict (Mediator, 19 Dec 14:54): **Done: the answer is yes, and it came from briefs L1 and L2** (branch `overnight`, docs/research/overnight/L1.md, L2.md; code in tools/research/value/). "Passes if" met twice on unseen games. L2, 197 new games, the test written down before they were looked at: 1.82% explained (1.64 to 2.04) against 0.81% for all our scores freely fitted and 0.20% for our best score. The Mediator with L1's code on 200 of CJ's own night, 29 judged: 1.68% (0.99 to 2.40), 0.49%, 0.10%; better than each by more than chance; shuffled answers below 0, a leaked one caught.
+What it does not show: that a bot going by it plays better. It knows the last four seconds and the men near the ball; where the other men stand adds nothing, since it learned by watching bots who do not play together. Line 4's level table and pictures are in L2.md. **CJ, 19 Dec 14:54: "agree with your conclusion":** our scores are not swapped for it one by one; the fast court (M119, M120) is where bots find out by playing.
+Outside review (after two misses): -
+CJ's game: -

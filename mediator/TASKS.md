@@ -921,31 +921,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M108: Does a value learned from the night predict points better than our own scores? (measure only)
-Status: Open (needs the night's data)        Issue: -        Opened: 18 Dec 2026        Branch: main (tools and a report; nothing in `src/`)        Size: 90 minutes        For: the Mediator hands it out once the night's data is read: Duet if its workspace can hold 3 GB, else a chat of its own
-Owner: mediator
-Result: -
-Area: tools/ and a report, nothing in src/
-CJ: wait | - | After M119: the fast court may answer it better.
-Roadmap: line 1, independent learning.
-Why: CJ, 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01, asked whether to learn what a position is worth from results in place of our formulas: "yup"; 22:34: "the actual allowing bots to make decisions and learn freely was never spec'd".
-The question it answers: from where everybody stands right now, how many points come of it, and do the games know that better than we do?
-What its Spec can never produce: a bot that plays differently. It only says whether there is something to learn from. If the answer is yes, the next task lets one choice use it; that is where a bot may do what nobody wrote.
-Passes if (CJ, 19 Dec 02:05: "go for it"): on games it has never seen, the learned value is closer to the points that really came than our own scores are, by more than chance.
-Spec: from the track files (M106), nothing re-run. (1) For each row in live play with a team on the ball: the target is the points that team makes in this possession less the points the other makes in its next. (2) A value learned from what the row holds about bodies, ball and clocks, the same whichever way the court lies and whichever seat is who; no name of a choice and none of our scores among its inputs. Simple first (a small
-boosted tree or net on sorted distances to ball, rim and nearest men), a richer one only if it beats it. (3) Split by game, never by row: learn on 70%, choose on 15%, judge once on the last 15%. (4) Against: the average; score and clock alone; and our own worth, the best score on the handler's last CHOICE line, brought to points by a straight line fitted on the learning games. (5) By explore level, learned on each and judged on each: does it need the exploring?
-(6) What it has found: ten positions it prizes and we do not, and ten the other way, as small floor pictures with seed and time, so CJ can look them up; one of them a man alone near the far rim as a shot goes up, if it is there.
-Must not change: `src/`; the files.
-Switch: none (measure only).
-Pass lines: 1. The judge first: shuffled targets learn nothing (error equal to the average's); a feature that gives away the answer is caught (the error falls to near 0 on a known-bad run). 2. Error on the last 15% for each of (4), with a spread from games drawn again 200 times; the learned value beats ours by more than that spread, or the answer is no. 3. Calibrated: ten bins of predicted against real points. 4. The table of (5) and the twenty pictures of (6). 5. The
-command, the time and the memory; run twice, the same numbers.
-Reading rule: the spread in line 2. Stop condition: if the learned value is no better than ours on games not seen, stop there and say what is missing from the data; nothing is put in the game.
-Expected in CJ's game: nothing. A yes or no, and twenty positions to look at.
-Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M102: The man who catches a throw-in does not dribble straight into the defender on him
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ, 19 Dec 13:14: "you can merge the M102 into a the movement plan, or run it separately if it'll run fine adjacent to the main task". Kept apart: this is what he chooses with a man on him; how his feet catch at a run is step 5 of the movement plan
 Owner: agent
