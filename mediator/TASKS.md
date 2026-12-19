@@ -556,11 +556,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M139: A man who goes straight up at a dunk goes up with both hands
-Status: Open, after M136        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
 Owner: agent
 Result: -
 Area: src/defender.js, src/skeleton.js, src/bot.js (only `dunkHere`)
-CJ: wait | - | After M136: the same file.
+CJ: start | new chat | Plant yourself in front of the rim, go straight up with both hands, and you can stop a dunk. About 45 minutes.
 Roadmap: line 1, independent learning.
 Born from: M128's stop condition (archive).
 Why: CJ, 15 Dec: "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". M128 (in the archive: read its Results and Verdict) stops a third of the contested dunks, nearly all from the side or low; a 2.10 m man straight in the line, up in time, has his hand on the ball 20 times of 20 and loses every first touch: 19 to 33 N s behind one hand against the dunker's 35 to 49. A man who walls up has both arms up.
