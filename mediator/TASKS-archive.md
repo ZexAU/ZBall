@@ -8834,3 +8834,45 @@ Results (Agent, 19 Dec):
 Verdict (Mediator, 19 Dec 12:31): **Done**, against his words. Line 1 met: regression same as baseline, browser and headless, on and off, run again on main 35953c4. Line 2 met: own stills (three iso sides, the follow camera three ways, full court, free play) looked at: the stripes are mild, only on the far half, the lines read through them; none in full court or free play. Flicker, by a measure of my own (brightness that jumps and jumps back, 60 frames): no more than without them. Weakest where the follow camera looks at the far half from the half in play: very faint and nearly level there. Not checked: the main menu's backdrop, two real pages online, a real graphics card. Checked with the help of a separate checker chat that had not seen the work.
 Outside review (after two misses): -
 CJ's game: -
+
+## M112: The rim clanks only on a miss, off the outside of the rim
+Status: Not done (its Pass lines met and the work stays; a miss on top of the rim is silent, M121 carries it)        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Owner: agent
+Result: done | Shots that go in never clank and misses off the outside do, but 9 of 20 long misses that land on top of the rim are now silent too: the Mediator decides if they should clank.
+Area: src/fx.js, src/shooting.js (reads `planned`), tools/brick-count.js
+CJ: -
+Roadmap: line 3, better UI and UX
+Born from: CJ's words
+Why: CJ, inbox, 19 Dec: "threes (and im sure others) that hit the rim on the way down still thunk. it should only happen on misses and hits on the outside of the rim". 18 Dec 03:04: the brick noise is the "ball bouncing off the rim after a bad miss". M76 (archive) let a made long shot that brushes the rim clank; the Mediator passed it, wrongly.
+Question it answers: does the clank now mean "he missed"?
+Could never produce: a different sound, or a clank that says how badly he missed.
+Passes if: a shot that goes in never clanks; a long miss off the outside of the rim does, once.
+Spec: inside `brickByShot` (M76's distances and levels stay): no clank for a shot that goes in. Whether it will is known for a planned shot at its release (`planned`, src/shooting.js 278); where it is not known, say what you read and how often it is wrong. And only for a touch on the outside of the rim: the ball's centre at or beyond the ring's radius as it touches; a touch on the inside on the way down or rattling round makes none. The first outside touch of the shot clanks, if a silent inside one came first too.
+Must not change: the dunk's own cue, the swish, board and net cues; the game.
+Switch: `brickMissOnly` (on by default), inside `brickByShot`; with it off as M76.
+Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check` passes. 2. `node tools/brick-count.js`, 2v2 seeds 1 to 6 and 5v5 seeds 1 to 3, off and on, with two more columns (went in or not; first touch inside or outside): clanks on a shot that went in 0; misses off the outside as today; at most one a shot.
+Order (rule 18): before the push: line 1, and line 2 on 2v2 seeds 1 and 2; after it, the Mediator's: the rest of line 2.
+Reading rule: exact, seeded. Stop condition: none.
+Expected in CJ's game: a three that drops in off the rim is silent but for the net; a long brick clanks.
+Results (Agent): built, commit 859cdf0. Time: about 20 minutes in all, some 10 of them the checks running (size 15).
+**Files:** src/fx.js (`fxBrick`, `fxRimTouch`), src/tuning.js and src/panel.js (`brickMissOnly`, Hoop folder), tools/brick-count.js (the two columns, and a count of rolls that came out wrong), README.md, docs/STATE.md. **Outside the Area:** one line in src/scoring.js: the rim touch tells the sound code whether the ball's centre was at or beyond the ring's radius at that step; a drawn frame later the ball can have bounced across. src/shooting.js is only read, not changed.
+**How a shot that goes in is known:** its result if it has just ended in that frame, else `planned`, the roll at its release. In these two games every jump shot (76) had a roll and none came out differently from it. (Correction: shots blocked or caught in the air are left out of that count.) A shot with no roll (a test shot, or a spot the make map has no aim for) is read as a miss; there were none, so how often that is wrong is not measured.
+**Pass line 1, met:** `node tools/regression.js` same as baseline, browser and headless, on (inside `npm run check`) and with `--set brickMissOnly=0`; `npm run check` exit 0.
+**Pass line 2, the part before the push, met** (`node tools/brick-count.js --seeds 1-2`, 2v2; off = `--set brickMissOnly=0`; same end and score either way):
+| The ball came from | Went in | First touch | Shots | Clanks off | Clanks on | Level on |
+|---|---|---|---|---|---|---|
+| long, 6 m or more | yes | inside | 4 | 3 | **0** | - |
+| long | no | outside | 11 | 11 | 11 | 0.91 (as off) |
+| long | no | **inside** | 9 | 9 | **0** | - |
+| mid-range, 3 to 6 m | yes | inside | 2 | 2 | **0** | - |
+| mid-range | no | outside | 3 | 3 | 3 | 0.41 (as off) |
+Clanks on a shot that went in 5 to 0; on a miss 23 to 14; never more than one a shot. Dunks, lay-ups, shots under 3 m: 0 either way. The dunk's own cue (49), board (65), swish (92) and every other cue as often as before.
+**For the Mediator to decide: 9 of the 20 long misses that touched the rim are now silent, and they look like real bricks.** By the Spec's line their first touch is inside, but only just: the ball's centre is 0.4 to 6 cm inside the ring's radius and 11 to 13 cm **above** the ring, so it lands on top of the iron and bounces out. CJ may hear this as clanks missing. The made shots' touches are another thing: the centre is level with the ring or up to 4 cm below it, on the inside face.
+**Proposed follow-up (not built):** for a miss, also count a touch with the ball's centre well above the ring as a clank, and keep silent only touches on the inside face. In these two games that would give all 23 misses their clank and the made shots still 0.
+**CJ's answer (19 Dec 03:54), asked whether a miss that lands on top of the rim and bounces out should clank:** "gotcha. as you suspected, it would be a brick". So the follow-up above is what he wants; it waits for the Mediator to write it. In `docs/DECISIONS.md`, Part B.
+**Not checked:** by ear; the other seeds and 5v5 (the Mediator's). No shot here touched the rim twice, so "the first outside touch clanks after a silent inside one" is in the code but was not seen. Online the friend hears the host's cues, as before; `check:online` was not run.
+**What CJ should expect:** a shot that drops in off the rim is silent but for the net; a miss off the outside clanks as before; some long misses that land on top of the rim make no clank (above).
+Verdict (Mediator, 19 Dec 12:31): **Not done against what CJ has ruled since; the work stays, nothing to redo here, M121 carries the rest.** All its own Pass lines are met: regression same on and off; on seeds the Agent did not use (2v2 3 to 6, 5v5 1 to 3) clanks on makes 12 off, 0 on; outside misses that clank 34 of 34; never two from one shot. But CJ, 19 Dec 03:54: a miss that lands on top of the rim "would be a brick", and those are silent: 43 of 117 misses from 3 m or more that touched the rim, 13 games. The Spec's line (inside or outside) was mine and was wrong; height tells them apart cleanly: at the first touch the ball's centre is 8 to 13 cm above the ring on those misses, 7 cm below to 0.5 cm below on shots that go in (one made shot from under 3 m: 2.8 cm above).
+Also seen: shots with no roll do happen (11 in 13 games, the Agent saw none) and are read as misses; none clanked on a make.
+Outside review (after two misses): -
+CJ's game: -
