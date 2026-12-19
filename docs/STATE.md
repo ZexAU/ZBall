@@ -8,6 +8,7 @@ branches and CJ's preferences. ZBall runs as two chats, the Mediator and the Age
 ## Now (19 Dec 2026, 02:16, Agent main chat, after M115)
 
 **Waiting on:** the Mediator, to review **M66** (and M107, M109 if not yet done: `mediator/TASKS.md` has each task's status). The third chat has stopped after M66, as CJ asked; M105 is next for it, after that review. The other chats' lines below are as they wrote them at 01:20.
+- **M110** (`directorCam`, on; watching bots only) waits for review: the director's camera, both stages. The view that follows a man goes with him and keeps its angle; only the stick or a right-drag turns it. Trust: a seeded 60 s of 5v5 is the same game to the last digit however the camera is flown; stills looked at; driven by a made-up pad, not a real one.
 - **M116** (no switch; drawing only) waits for review: a dunk shows no percentage in the call-out, the live panel or the stats. What it showed was the percentage of the shot before it. Trust: the same games ball for ball, 16 dunks counted, stills looked at; not played.
 - **M125** (inside `gatherSteps`, on; planted gait, drawing only) waits for review: in a layup or dunk a bumped man's landing foot stays where it comes down. Seeds 21 to 28: pictures with a foot jumping on the floor 13 to 0; no foot down at the jump 1 of 151, as before. The price: 2 men in 152 take a quick extra skip-step. Trust: counted, stills looked at; not played.
 - **M136** (`pokeFront`, on; every mode, bots and people) waits for review: nobody pokes a dribble that is more than 0.2 m behind his middle. In four 5v5 games such pokes went 14 to 0. All pokes 97 to 69, but single games run from 11 to 27, so no fall is claimed. Trust: staged and counted in seeded games; not played, long tests not run.
@@ -64,6 +65,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 |---|---|---|---|
 | `animGait` (Animation > Gait) | classic, planted | planted (M57) | default (T30); classic is the old gait |
 | `gatherSteps` (Animation > Gather takes two steps) | 0, 1 | 1 (M68) | testing (M68); planted gait, drawing only; 0 = the running stride runs on through a layup's or dunk's gather |
+| `directorCam` (Camera > Director's camera while watching bots) | 0, 1 | 1 (M110) | testing (M110); watching bots only; 0 = the game's own camera, mouse and keys while watching |
 | `swingClear` (Animation > Swinging foot clears the floor) | 0, 1 | 1 (M109) | testing (M109); planted gait, drawing only; 0 = a swinging foot hangs from the hips as they are and drags when they are low |
 | `inputPerStep` (World > Same game on every screen) | 0, 1 | 1 (M124) | testing (M124); games you play, the one behind the menu and the online host; 0 = everybody is asked once a drawn picture, and a fast screen loses presses and bots' passes |
 | `moveModel` (Movement) | arcade, real | real | default (T36); Arcade is the old movement |

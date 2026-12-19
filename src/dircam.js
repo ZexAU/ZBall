@@ -20,7 +20,7 @@ const DIR_SET = { tv: { az: 0, el: 22, dist: 19 }, east: { az: Math.PI / 2 - 0.3
 const DIR = {
   on: false, view: 'game', man: null, frozen: false, step: 0, clockOff: 0, clean: false, dev: 'keys',
   az: 0, el: 0, zoom: 1, px: 0, pz: 0,          // what you have done to the view: turned, tilted, zoomed, moved
-  t: new THREE.Vector3(), hd: 0, cut: true,      // the eased target and heading; cut: take them as they are this frame
+  t: new THREE.Vector3(), hd: 0, cut: true,      // the eased target; hd: the angle a man is followed from; cut: take the target as it is this frame
   pos: new THREE.Vector3(0, 4, 12), fa: 0, fe: 15,   // the free camera: where it is, which way it looks
   persp: new THREE.PerspectiveCamera(40, 1, 0.05, 200), ortho: new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), cam: null, yaw: 0,
   keys: new Set(), prev: {}, seen: {}, hold: 0, drag: null, inputT: -99, el_: null, said: ''
@@ -37,7 +37,7 @@ function dirReset() { Object.assign(DIR, { view: 'game', man: null, frozen: fals
 function dirFrame(dt) {
   const w = dirWanted();
   if (w !== DIR.on) {
-    DIR.on = w; dirReset(); DIR.keys.clear(); DIR.drag = null; DIR.clockOff = performance.now() - simTime * 1000; DIR.inputT = performance.now();
+    DIR.on = w; dirReset(); DIR.keys.clear(); DIR.drag = null; DIR.clockOff = performance.now() - simTime * 1000; DIR.inputT = performance.now(); DIR.dev = lastSource === 'gamepad' ? 'pad' : 'keys';
     if (!w) { if (watch.speed < 1) watch.speed = 1; DIR.clean = false; document.body.classList.remove('dir-clean'); canvas.style.cursor = ''; }
   }
   if (DIR.on) { dirPad(dt); if (dirListening()) dirHeld(dt); }
@@ -67,7 +67,10 @@ function dirView(v) {
     DIR.fa = Math.atan2(-d.x, -d.z); DIR.fe = Math.asin(Math.max(-1, Math.min(1, -d.y))) * 180 / Math.PI;
   }
   if (v === 'man' && !DIR.man) return dirFollow(CTX.att && playerOn(CTX.att) ? CTX.att : dirMen()[0]);
-  Object.assign(DIR, { view: v, az: 0, el: 0, zoom: 1, px: 0, pz: 0, cut: true });
+  // Following: from the angle the picture has now (its height stays the view's own). From man to man both stay as you have turned them.
+  const on = v === 'man' && DIR.view === 'man', el = on ? DIR.el : 0;
+  if (v === 'man') DIR.hd = on ? DIR.hd + DIR.az : DIR.view === 'free' ? DIR.fa : DIR.cam ? DIR.yaw : camYaw;
+  Object.assign(DIR, { view: v, az: 0, el, zoom: 1, px: 0, pz: 0, cut: true });
 }
 function dirFollow(p) {
   if (!p) return; DIR.man = p; dirView('man'); log('VIEW', 'Camera follows ' + p.id);   // not one of the bug log's outside tags: no checkpoint
@@ -168,7 +171,7 @@ function dirCam(dt, game, bp) {
     if (v === 'tv') { g.x = Math.max(-9, Math.min(9, bp.x)); rate = 2.5; } else if (v === 'east' || v === 'west') g.x = (v === 'east' ? 1 : -1) * 8.5; else if (v === 'top') { g.x = rules.mode === 'half' ? 7 : 0; g.y = 0; }
     else {
       if (!DIR.man || !playerOn(DIR.man)) DIR.man = dirMen()[0];
-      const m = dirAt(DIR.man); g.x = m.position.x; g.z = m.position.z; let d = m.rotation.y + Math.PI - DIR.hd; d = Math.atan2(Math.sin(d), Math.cos(d)); DIR.hd += d * k(3); az = DIR.hd;   // behind him as he faces
+      const m = dirAt(DIR.man); g.x = m.position.x; g.z = m.position.z; az = DIR.hd;   // it moves with him and keeps its angle (CJ, 19 Dec): only you turn it
     }
     g.x += DIR.px; g.z += DIR.pz; const e = k(rate), t = DIR.t; t.set(t.x + (g.x - t.x) * e, g.y, t.z + (g.z - t.z) * e);
     dirOrbit(C, az + DIR.az, s.el, Math.max(1, s.dist / DIR.zoom));
@@ -195,8 +198,8 @@ const DIR_HELP = {
 function dirBar() {
   const now = performance.now(), show = DIR.on && !gameMenu.open && !statsView.open && !galleryView.open;
   const st = !show ? '' : [DIR.view === 'man' ? 'Following ' + liveName(DIR.man) : DIR.view !== 'game' ? DIR_NAME[DIR.view] : '', DIR.frozen ? 'Frozen' : '', watch.speed !== 1 ? DIR_SPEED_NAME[watch.speed] + ' speed' : ''].filter(Boolean).join(' · ');
-  const help = show && now - DIR.inputT < 5000 ? DIR_HELP[DIR.dev] : '', g = $('livegraphs'), up = show && g && g.offsetHeight ? Math.round(innerHeight - g.getBoundingClientRect().top + 8) : 0, key = st + '|' + help + '|' + up; if (key === DIR.said) return; DIR.said = key;
+  const help = show && now - DIR.inputT < 5000 ? DIR_HELP[DIR.dev] : '', g = $('livegraphs'), R = show && g && g.offsetHeight ? g.getBoundingClientRect() : null, key = st + '|' + help + '|' + (R ? [R.top, R.left, R.width].map(Math.round) : ''); if (key === DIR.said) return; DIR.said = key;
   if (!DIR.el_) { DIR.el_ = document.createElement('div'); DIR.el_.id = 'dirbar'; DIR.el_.innerHTML = '<b></b><span></span>'; document.body.appendChild(DIR.el_); }
-  DIR.el_.style.bottom = up ? up + 'px' : '';                        // above the live graphs when they are there
+  Object.assign(DIR.el_.style, R ? { bottom: innerHeight - R.top + 8 + 'px', left: R.left + R.width / 2 + 'px', maxWidth: R.width + 'px' } : { bottom: '', left: '', maxWidth: '' });                        // above the live graphs when they are there
   DIR.el_.querySelector('b').textContent = st; DIR.el_.querySelector('span').textContent = help;
 }
