@@ -536,11 +536,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M141: A shot's call-out goes away when the shot is over
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
 Result: -
 Area: src/shooting.js, src/scoring.js
-CJ: start | new chat | A shot's percentage no longer hangs on the screen over the next play. About 15 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX.
 Born from: CJ's words, by way of M116.
 Why: CJ, 19 Dec 15:54: "check the percentage and make sure it matches what actually happens. low results seem to go in too often". M116 saw a second cause beside the dunks: "44% Early" stayed up for about a minute, over a dunk too. A shot with no measured aim point (`modelShotAim`, the branch `!pa`) has no `planned`, and src/scoring.js line 29 tells only shots with one how they ended; the call-out then waits for ever (`until: Infinity`).
