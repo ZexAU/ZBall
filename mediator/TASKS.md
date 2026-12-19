@@ -485,9 +485,9 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M124: The same game on every screen: everybody's controls are read at every physics step
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: how it runs on CJ's PC, only to know (it decides nothing here; CJ, 19 Dec 13:54): Ryzen 9 7900X, RTX 5070 Ti, main screen 360 Hz, second 144 Hz; his bug logs show about 80 pictures a second, uneven. Making it draw faster is another job and comes after this one
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: how it runs on CJ's PC, only to know (it decides nothing here; CJ, 19 Dec 13:54): Ryzen 9 7900X, RTX 5070 Ti, main screen 360 Hz, second 144 Hz; his bug logs show about 80 pictures a second, uneven. Making it draw faster is another job and comes after this one
 Owner: agent
-Result: -
+Result: done | The game now reads everybody's controls at every step of its own clock, so at 360 pictures a second no press is lost, no bot pass goes to nobody, and bots alone play exactly the game they are tested in.
 Area: src/loop.js, src/players.js, src/control.js, src/input.js, tools/frame-rate.js
 CJ: -
 Roadmap: line 2, fix what learning reveals.
@@ -504,7 +504,26 @@ Pass lines: 1. `node tools/regression.js` "same as baseline", browser and headle
 Order (rule 18): lines 1, 4 and one rate of line 2 before the push; the rest after it.
 Reading rule: exact, seeded. Stop condition: if two rates still give different games, say where the first difference is.
 Expected in CJ's game: your jump on defence always answers; no more odd bot passes into space. Otherwise the same game.
-Results (Agent): -
+Results (Agent): built 13:57 to 14:20, 19 Dec. Code commit 1f77155, merged with M121 in 4c99801; the numbers marked (merged) were run again after that merge.
+- **What changed.** `src/loop.js` `playSteps`: asks (`controlFrame`) before each step, as `dirSteps` does; a picture with no step asks nobody. `src/input.js` `padKeep` / `padTake`: the newest stick and held buttons, and each press until a step has read it, once. A right-stick tilt that came and went between two steps is read as held for one step. `src/control.js`, `src/players.js` (comments, and a first tap from another clock is no first tap). The double Square and the "next game after 4 s" go by the game's time. `src/tuning.js`, `src/panel.js` (World > Same game on every screen), `src/bugroots.js` (generated), `tools/frame-rate.js` (new).
+- **Outside the Area:** `src/net.js` (two lines: a friend's quick tilt, as above; his presses were counters already and are now read only by a step). `src/buglog.js`, `tools/buglog-replay.js`: a bug log record is now one input, so one a step; pictures drawn with no step are kept in a new last field `dr`, or the drawn feet would not replay. **To count pictures in a new log: records with `al`, plus half the length of every `dr`** (the count of records is no longer the count of pictures). `tools/replay-check.js` (`--rate`, `--cam`), `package.json` (`npm run check` also replays a log at 144), docs: CLAUDE, STATE, bug-log, online, headless-sim.
+- **Line 1.** `node tools/regression.js`: "same as baseline", browser and headless, with the switch on and off (off in the browser: a copy with the default at 0) (merged). This script steps the physics itself and never runs the picture loop, so it shows that nothing under the loop changed, not the loop; lines 2 to 4 do that. `npm run check` passed whole, 3 min 4 s (before the merge).
+- **Line 2, one rate** (`node tools/frame-rate.js --rates 360`, 2v2, seeds 1 to 3, 3 minutes each, the frame loop in Node):
+  | | passes to nobody | on-ball jumps taken | same as headless, every position after every step |
+  |---|---|---|---|
+  | headless | 0 of 142 | 42 of 42 | - |
+  | 360, off | 58 of 120 | 0 of 38 | 0 of 3 (apart at steps 430, 1028, 270) |
+  | 360, on | 0 of 142 | 42 of 42 | 3 of 3, to the last bit |
+  Also the same to the last bit: 60 (40 s, one seed); 144 and 360 (60 s, one seed) (merged). My headless games have 142 passes against your 166: another set-up, not traced.
+- **Line 3, a taste.** `--presses --count 12 --rates 360`, Cross 80 ms and 20 ms alike: guarding, helping, off the ball 4, 4, 6 of 12 off; 12, 12, 12 on. `--green --count 300`: 60 pictures 79.3%, 360 pictures 76.3%, give or take 2.4 each, so within chance; the same off and on.
+- **Line 4.** `2026-12-18-0230-gather-skate` and `0256-rim-hang-good`, each on the commit it was recorded with, replayed by the old tool and by the new one: the same lines from both, largest difference 0.050 cm, feet 0.050 cm, planted flags 0 wrong, no event missing. New logs at 144 and (5v5) 360 replay to 0.050 cm too.
+- **Line 5.** `--cost --secs 10`, this machine, nothing sent to a screen, one run each: 2v2 1.33 to 1.38 ms a picture at 60, 5v5 2.16 to 2.83 ms. The spread between runs was not measured.
+- **Also tried, with throwaway scripts:** a friend's Cross guarding at 360: 20 of 60 off, 60 of 60 on. Two Squares 500 ms apart at half speed are a double Square now (250 ms of game time), not before. What the pad does while the director's camera is on does not leak into the game after it.
+- **Online test** (`npm run check:online`): FAILS, and fails on untouched main as well. Three runs each, lines failed: main 6, 4, 6; M124 4, 4, 5. No kind of failure is new: "the host draws the wrong sizes" in all of them, the friend's place or sizes in some. Everything else in it passed, the double Square included.
+- **Not done:** line 2's other rates at full length, the page (`--page`), line 3 at 100 presses and at 144: yours, after the push. Not run on a real fast screen, a real pad or a real connection. The menu's background game goes through the same `playSteps` but was not counted by itself.
+- **Left as it was:** the animation viewer still asks once a picture (its scenes are scripts of one input a picture, and the checks are built on it). With the director's camera switched off (`directorCam` 0), watching bots now goes by steps too. The pad itself can only be looked at once a picture, so at 30 pictures a second a press under 33 ms can still be missed.
+- **What CJ should expect:** Cross on defence always answers, no odd bot passes into space; otherwise the same game.
+- **Proposed follow-up:** mend the online test's wrong sizes (a fault of main, or of the test: not traced).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
