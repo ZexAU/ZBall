@@ -454,11 +454,11 @@ CJ: answer | mediator | Chats that start themselves: how many tasks a day, and i
 ## Open tasks
 
 ## M118: The fast court's numbers: what really happens to a pass, a shot, a dribble and a loose ball, read from the night
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: can run beside M119
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: can run beside M119
 Owner: agent
 Result: -
 Area: tools/court/ (measure.js or .py, numbers.json), nothing in src/
-CJ: start | new chat | Reads last night's games and writes down the odds the fast court needs (passes, shots, steals, rebounds). About an hour.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: CJ's words.
 Why: CJ, 19 Dec 11:36: "5k games in a night is depressingly low for a "try anything" sim"; 11:34: "im wondering if we can offload or incorporate my GPU into the process"; 11:43, on the plan of two courts: "yup let's incorporate it into todays tasks". The plan: a simplified court on his graphics card where bots may try anything, thousands of games at once; the best of what they find is then played in the real game. It is only worth something if its odds are the real game's odds. This task reads them off.
