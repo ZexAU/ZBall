@@ -598,21 +598,21 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M136: Nobody pokes a ball that is behind him
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: wanted before tonight's games
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: good to have before tonight's games, they do not wait for it
 Owner: agent
-Result: error | Stopped before any game change: the arm reach the task names also stops most fair pokes from in front, so the Mediator has to say which reading it wants.
+Result: -
 Area: src/defender.js
-CJ: -
+CJ: start | its chat | Paste: "The Mediator has answered: reading B. Pull main, read M136 again and build it." A few minutes; tonight's games do not wait for it.
 Roadmap: line 1, independent learning.
 Born from: M126's stop condition (its Results and Verdict, in the archive).
 Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined". With every defender's hands counting, the dribble is knocked loose 1.7 times as often (0.178 to 0.306 a possession, 12 games), and 37% of possessions end in a turnover. M126 counted 28 of 106 pokes by a man with the ball more than 90 degrees off his facing, his own man's guard included (22 of 74). The poke (`stepPoke`) asks only whether the ball is within 0.80 m of his middle for 0.25 s. Design principle: physical, visible counters.
 Question it answers: how much of the knocking loose comes from hands that could not be there?
 Could never produce: fewer pokes from men who really are there. If it is still a lot after this, that is crowding, and M105 or the learner's business.
 Passes if: a ball is knocked loose only by a hand that can reach it from how the man stands.
-Spec: the poke clock runs only while the ball is inside his arms' reach as the game already has it (`reachEnvelope`, src/reach.js: shoulders, arms, what is behind him), for the bound man, every other man and a person alike. No number changes.
+Spec (**mended 19 Dec, 17:56: the Agent was right to stop; the first wording asked for the whole `reachEnvelope`, which is for a man standing upright and loses every low dribble: the Mediator's mistake**): **reading B.** The poke clock runs only while the ball is not behind him, by the game's own line (`reachEnvelope(...).behind`, src/reach.js: more than `reachBehind`, 0.2 m, behind his middle), for the bound man, every other man and a person alike. `inside` is not asked. No number changes.
 Must not change: the reach, the time, the cooldown; a bot's decision to swipe.
 Switch: `pokeFront` (on by default); off as today.
-Pass lines: 1. Off "same as baseline"; `npm run check`; re-recorded with it on. 2. Staged: the ball in front of him, beside him and behind him at 0.5 m: yes, yes, no. 3. `node tools/hands-check.js --games 1-4`, off and on: pokes, and how many of them with the ball behind him (0 when on). After the push, 12 games (seeds 5 to 16): the Mediator's.
+Pass lines: 1. Off "same as baseline"; `npm run check`; re-recorded with it on. 2. Staged: the ball in front of him, beside him and behind him at 0.5 m: yes, yes, no. 3. `node tools/hands-check.js --games 1-4`, off and on: pokes, and how many of them with the ball over 0.2 m behind him (0 when on; by 90 degrees there may be some left). No fall in the number of pokes is expected: 39 against 34 in two games. After the push, 12 games (seeds 5 to 16): the Mediator's.
 Order (rule 18): lines 1 to 3 before the push.
 Reading rule: the spread over the seeds. Stop condition: none.
 Expected in CJ's game: you are not robbed any more by a man who has his back to you.
