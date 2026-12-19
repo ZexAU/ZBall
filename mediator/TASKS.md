@@ -480,11 +480,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M119: The fast court: ten bodies and a ball on the graphics card, thousands of games at once
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (75 building, 15 running)        For: can run beside M118; CJ double-clicks one file on his PC for line 2
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (75 building, 15 running)        For: can run beside M118; CJ double-clicks one file on his PC for line 2
 Owner: agent
 Result: -
 Area: tools/court/ (court.py, view.html, bench), tools/court-setup.cmd, tools/court-bench.cmd
-CJ: start | new chat | Builds the simplified court for your graphics card, plus a top-down viewer. About an hour and a half; then you double-click one file to see how fast it runs.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: CJ's words (as M118).
 Why: as M118. And CJ, 17 Dec 11:52: "open up the rules to allow them to do anything". Last night: 5,295 games in 7.2 hours on 23 of his CPU's threads, about 17 possessions a second, and the bots could only pick from choices we wrote.
