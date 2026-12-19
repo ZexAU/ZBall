@@ -32,18 +32,19 @@ function floor() {
     g.beginPath(); g.moveTo(X(s * 14), Z(-6.6)); g.lineTo(X(s * x), Z(-6.6)); g.arc(X(s * RING), Z(0), 6.75 * S, s > 0 ? Math.PI + a : -a, s > 0 ? Math.PI - a : a, s > 0); g.lineTo(X(s * 14), Z(6.6)); g.stroke();
     g.lineWidth = 6; g.beginPath(); g.moveTo(X(s * 12.8), Z(-.9)); g.lineTo(X(s * 12.8), Z(.9)); g.stroke(); g.strokeStyle = '#ff6a2b'; g.lineWidth = 4; g.beginPath(); g.arc(X(s * RING), Z(0), .23 * S, 0, 7); g.stroke(); g.strokeStyle = '#fff7ea'; g.lineWidth = 3; }
 }
-// a frame: [state, owner, shot clock, event, ball x z, ten of x z]
+// a frame: [state, owner, shot clock, event, ball x z, ten of x z], and with height (M138) also [the ball's height, ten of how high the feet are]: who is in the air is drawn above his shadow and larger
 function draw() {
   floor(); const p = P[k]; if (!p) return; const n = p.frames.length, i = Math.min(n - 1, Math.floor(t / D.dt)), f = p.frames[i], h = p.frames[Math.min(n - 1, i + 1)], u = Math.min(1, t / D.dt - i);
   const mix = j => Math.abs(h[j] - f[j]) < 2 ? f[j] + (h[j] - f[j]) * u : f[j], mid = D.modes[f[0]];
-  for (let m = 0; m < 10; m++) { const x = mix(6 + 2 * m), z = mix(7 + 2 * m), has = f[1] === m;
-    g.beginPath(); g.arc(X(x), Z(z), D.radius * S, 0, 7); g.fillStyle = COL[m < 5 ? 0 : 1]; g.fill(); g.lineWidth = has ? 5 : 2; g.strokeStyle = has ? '#fff' : 'rgba(0,0,0,.45)'; g.stroke();
+  const high = f.length > 26, shade = (x, z, r) => { g.beginPath(); g.arc(X(x), Z(z), r * S, 0, 7); g.fillStyle = 'rgba(0,0,0,.35)'; g.fill(); }, order = [...Array(10).keys()].sort((a, b) => high ? f[27 + a] - f[27 + b] : 0);
+  for (const m of order) { const x = mix(6 + 2 * m), up = high ? mix(27 + m) : 0, z = mix(7 + 2 * m) - up * .6, has = f[1] === m; if (up > .02) shade(x, z + up * .6, D.radius);
+    g.beginPath(); g.arc(X(x), Z(z), D.radius * S * (1 + up * .3), 0, 7); g.fillStyle = COL[m < 5 ? 0 : 1]; g.fill(); g.lineWidth = has ? 5 : 2; g.strokeStyle = has ? '#fff' : 'rgba(0,0,0,.45)'; g.stroke();
     g.fillStyle = '#fff'; g.font = '600 19px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m % 5 + 1, X(x), Z(z) + 1); }
   g.setLineDash([]); g.beginPath(); for (let j = Math.max(0, i - 8); j <= i; j++) g[j > Math.max(0, i - 8) ? 'lineTo' : 'moveTo'](X(p.frames[j][4]), Z(p.frames[j][5])); g.strokeStyle = 'rgba(255,170,60,.7)'; g.lineWidth = 4; g.stroke();
-  const held = f[1] >= 0, bx = mix(4) + (held ? .3 : 0), bz = mix(5) + (held ? .2 : 0), air = mid === 'shot in the air' || mid === 'off the ring';
-  g.beginPath(); g.arc(X(bx), Z(bz), (air ? .24 : .15) * S, 0, 7); g.fillStyle = '#ff9a2e'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#2a1500'; g.stroke();
+  const held = f[1] >= 0, y = high ? mix(26) : 0, bx = mix(4) + (held ? .3 : 0), bz = mix(5) + (held ? .2 : 0) - (high && !held ? y * .3 : 0), air = mid === 'shot in the air' || mid === 'off the ring'; if (high && !held && y > .3) shade(bx, bz + y * .3, .1);
+  g.beginPath(); g.arc(X(bx), Z(bz), (high ? .13 + (held ? 0 : y * .035) : air ? .24 : .15) * S, 0, 7); g.fillStyle = '#ff9a2e'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#2a1500'; g.stroke();
   let e = ''; for (let j = i; j >= 0 && j > i - 12; j--) if (p.frames[j][3]) { e = D.events[p.frames[j][3]]; break; }
-  $('said').textContent = 'Ball: ' + mid + (e ? '. ' + e[0].toUpperCase() + e.slice(1) : ''); $('at').value = t;
+  $('said').textContent = 'Ball: ' + mid + (high && !held ? ', ' + y.toFixed(1) + ' m high' : '') + (e ? '. ' + e[0].toUpperCase() + e.slice(1) : ''); $('at').value = t;
   $('head').innerHTML = '<b class="' + (p.team ? 'red' : 'blue') + '">' + NAME[p.team] + '</b> attacks ' + (p.team ? 'left' : 'right') + '. ' + t.toFixed(1) + ' of ' + ((n - 1) * D.dt).toFixed(1) + ' s, shot clock ' + Math.ceil(f[2]) + '. It ends with ' + p.points + (p.points === 1 ? ' point' : ' points') + ' (' + p.end + ').';
 }
 const len = () => P[k] ? (P[k].frames.length - 1) * D.dt : 0;
