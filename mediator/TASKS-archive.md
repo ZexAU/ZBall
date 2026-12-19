@@ -10581,3 +10581,59 @@ Verdict (Mediator): **Done**, 20 Dec 01:47. Diff's Area and its extra files note
 - Line 5: the strip looked at: they go as they catch, two turn and throw; nobody stands. Some get to 5 m/s within 0.2 s of standing: the starts, "Plan: movement", not this.
 Outside review (after two misses): -
 CJ's game: -
+
+## M146: A man a pass is coming to moves to it
+Status: Done        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes        For: -
+Owner: agent
+Result: done | A bot a pass is coming to now runs on, steps to meet it or hops into his shot; standing still for it went from 6 in 10 catches to 1 in 50 in 5v5, and as many passes arrive.
+Area: src/teammate.js, src/five.js, src/passing.js
+CJ: -
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words after playing, 20 Dec 00:22.
+Why: CJ: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". Measured (4 games of 5v5, 1,324 catches): 56% stand still when the ball is thrown, 55% half way, 59% as it arrives; in 2v2 27%, 26%, 29%. His catch plan is 'continue' (src/teammate.js 11 to 16): whoever stood goes on standing.
+Question it answers: does he go and get it?
+Could never produce: a man who gets a pass he could not have reached; a ball that bends.
+Passes if: a receiver comes to the ball, or sets his feet to shoot; he does not stand and wait.
+Spec: From his reaction time after the passer begins (0.2 s, as M145), a bot about to get a pass does one of three, scored from facts, not a fixed share: runs on, if he was running; **steps to meet the ball** (shorter flight, a man in the lane beaten to it); or **sets his feet for a shot** where he stands, a short hop into the catch, turned to the rim, not over the arc line. The passer reads the lane to where the man will be (`fivePassRead`, the lead), so the step is in his reading. He never runs out of the court or into a body for it. Bots only; a person's receiver goes where the person sends him, and a bot team-mate of a person does it too.
+Must not change: who can catch what; a person's own movement; alley-oops and throw-ins as they are.
+Switch: `meetPass` (on by default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded on. 2. Four games of 5v5 and four of 2v2, off and on: receivers neither moving over 0.3 m/s nor stepping nor turning through the second half of the flight: 55% and 26% today, under 10% on. 3. Passes caught by the man they were meant for, not fewer than off by more than games differ; stepped over a line with the ball: not up. 4. Ten receptions as a strip, looked at: feet do not slide.
+Order (rule 18): the regression, the check and two games before the push; the rest after it.
+Reading rule: the spread over games. Stop condition: if caught passes fall by over a tenth, stop and say why.
+Expected in CJ's game: team-mates come to meet your pass, shooters hop into it.
+Results (Agent): built 20 Dec, commit 18dcfef, on main with M138, M144 and M145 in it.
+- **Files.** `src/teammate.js` (`meetPlan`, `meetStep`, `MEET`), `src/five.js` (`fivePassRead` flies the pass to that same plan), `src/passing.js` (`passTo` throws to it). **Outside the Area:** `src/handling.js` (tells `passTo` how long ago the passer began), `src/tuning.js`, `src/panel.js` (`meetPass`, `meetReact` 0.2), `src/bugroots.js`, `tools/baseline.txt`. New tools `tools/meet-check.js` (lines 2, 3), `tools/meet-sheet.js` (line 4). `CLAUDE.md`, `README.md`, `docs/STATE.md`, `docs/DECISIONS.md` Part E.
+- **How he chooses.** Each of the three is worth: the chance he has the ball (by how many seconds the nearest defender misses its flight) times the better of his own shot there, once stopped and turned, and an ordinary possession (0.95), less 0.15 a second (`offWalk`) for the flight and the way to the rim left. Out of the court or into a body: only if nothing else is left. Estimates of mine, not measured: the step 1.5 or 3 m/s, the hop 0.16 s (3 cm up, 0.8 m/s), 0.15 s to spare = a sure pass. He speeds up as any man off the ball does (`defAccel`), never over his top speed.
+- **Line 1, met.** `node tools/regression.js --node --set meetPass=0`, on the code with M145: "same as baseline" (headless; the browser run has no `--set`). Recorded again with it on, browser and headless equal. **But that script hardly sees this switch:** one line of its log differs, the words "(runs on)". `npm run check`: exit 0. `npm run sim:test`: no failure in its last lines, run before M145 was merged in, not again after.
+- **Lines 2 and 3, on two 5v5 and four 2v2 games, IQ 100**, all on the merged code. `node tools/meet-check.js --sizes 5 --seeds 1-2`, `--sizes 2 --seeds 1-4`, each also with `--set meetPass=0`. Throw-ins left out. "Still": never over 0.3 m/s, off the floor, or turned 5 degrees, through the whole second half of the flight.
+
+| | off | on |
+|---|---|---|
+| 5v5, still through the second half of the flight | 60% of 594 (60, 59) | **2% of 653** (1, 2) |
+| 2v2, the same | 25% of 456 (23, 23, 23, 30) | **1% of 430** (1, 1, 0, 3) |
+| the same, turning not counted as moving: 5v5 / 2v2 | 60% / 25% | 4% / 2% |
+| 5v5, caught by the man it was for | 96% of 617 (97, 96) | 96% of 683 (98, 93) |
+| 2v2, the same | 97% of 469 (100, 94, 97, 97) | 96% of 446 (99, 94, 97, 95) |
+| to the other team: 5v5 / 2v2 | 19 / 9 | 22 / 13 |
+| stepped over a line with the ball: 5v5 / 2v2 | 8 / 21 | 3 / 12 |
+| points a possession, 5v5 | 1.15 (1.23, 1.06) | **0.82 (1.13, 0.58)** |
+| points a possession, 2v2 | 1.04 | 1.10 |
+| turnovers: 5v5 / 2v2 | 35% / 27% | 36% / 25% |
+
+  What he does, 5v5: steps to meet 424, sets his feet 138, runs on 120. Nearly all who still stand have a pass of under 0.17 s: it is there before his 0.2 s are over.
+- **Please look at the 5v5 points.** Down from 1.15 to 0.82, but one game of the two makes it (0.58), and before M145 was merged in the same two games gave 1.00 off and 0.93 and 1.14 on. I do not claim it is chance: two games cannot say.
+- **Line 4.** `mediator/evidence/m146-receptions.jpg`: ten receptions of one 5v5 game, shared between the three kinds, a picture each 0.07 s; looked at. They step, run or set themselves, turned to the ball or the rim. A foot on the floor slid over 5 cm before the catch in 2 of 34 passes, 0 of 42 with it off (the two are men turning or braking; 6 cm in the one that is in the picture, the sixth strip). In the first pictures a man drifting at 0.7 m/s counted as running and kept his back to the ball: fixed, he now steps to it.
+- **What went wrong on the way.** The first version let a man running at the ball slow down to a step: he caught it standing and threw it back into traffic, 13 of 540 passes in 2v2 to the other team against 1 of 439. Now who runs keeps his speed. With it, before M145: 5 of 529.
+- **Not as the Spec says, or not done.** (1) His plan is made as the ball leaves the hand. M145 gives a pass straight off a catch a 0.25 s wind-up, so there he starts 0.05 s late. (2) In 2v2 the passer still reads the lane to where the man stands (`mateLane`, src/bot.js, M145's file then); only 5v5's read knows the step. (3) A bot passing out of a shot (`shotPassBest`, same file) values the man's shot as if he ran on. (4) Five-v-five men weighing places to go to (`offThink`) still count a pass as caught standing. (5) Two more 5v5 games, IQ 70 and a person's passes to his bot team-mate in a real game were not run. Not watched in motion. The claude.ai play link is not republished.
+- **Proposed follow-up:** 2v2's read of the lane flown to the receiver's plan, as 5v5's (point 2): it looks only at the handler's own guard, and several of the lost 2v2 passes went into the other defender standing in the line.
+- **Seen, not mine:** right after a catch the free arm sticks straight out; the same with the switch off.
+- **What CJ should expect to see:** team-mates step or run to his pass, and a shooter hops into it facing the basket.
+Verdict (Mediator): **Done; `meetPass` stays on for tonight**, 20 Dec 03:36. CJ asked for this check before the run. Run by me on main at a2e0253:
+- Line 1: regression "same as baseline" on (browser, headless); off against the baseline from before it, "same as baseline" (headless).
+- **The points, the Agent's worry (1.15 to 0.82 over two games):** 5v5, IQ 100, the same seeds on and off. Seeds 31 to 36: 0.92 on, 0.95 off. Then 37 to 42 as well, twelve pairs: **0.99 on, 0.98 off**; on less off +0.02, give or take 0.05 (one pair differs by 0.17). Not down. The 0.58 was one bad game.
+- Turnovers, twelve pairs: 36.3% on, 37.6% off. Passes to the other team: 107 of 4,105 (2.6%) on, 106 of 3,670 (2.9%) off. Out of bounds with the ball 37 on, 65 off.
+- Line 2, 5v5: still through the second half of the flight 1 to 3% a game on, 53 to 64% off. Line 3: met, above. 2v2 not run again; its numbers are the Agent's. Line 4: the strip looked at, they step, run or set themselves; the stiff arm after the catch is real and is there with the switch off too (waiting list).
+- **The trial, the .cmd's own options less `--update`** (average builds, explore 0, 0.2, 0.5, 0.5, 30 rows a second), seeds 1 to 8: 8 of 8 to the horn, 0 errors, 0 frozen, 0 placements, seed 1 three times the same; three loose-ball stretches of 10.7 to 13.2 s (6 in 14 games before M145 and M146, the same kind); CJ's fail-safe stepped in once. The mirror reads the files.
+- Left open by the Agent: 2v2's passer reads the lane to where the man stands, not to his step (waiting list).
+Outside review (after two misses): -
+CJ's game: -
