@@ -580,11 +580,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M136: Nobody pokes a ball that is behind him
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: good to have before tonight's games, they do not wait for it
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: good to have before tonight's games, they do not wait for it
 Owner: agent
 Result: -
 Area: src/defender.js
-CJ: start | its chat | Paste: "The Mediator has answered: reading B. Pull main, read M136 again and build it." A few minutes; tonight's games do not wait for it.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: M126's stop condition (its Results and Verdict, in the archive).
 Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined". With every defender's hands counting, the dribble is knocked loose 1.7 times as often (0.178 to 0.306 a possession, 12 games), and 37% of possessions end in a turnover. M126 counted 28 of 106 pokes by a man with the ball more than 90 degrees off his facing, his own man's guard included (22 of 74). The poke (`stepPoke`) asks only whether the ball is within 0.80 m of his middle for 0.25 s. Design principle: physical, visible counters.
