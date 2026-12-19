@@ -19,7 +19,7 @@ Setting up (only once you have a brief that needs to run the game): `npm ci`; fo
 ## The briefs, in order
 
 ### H1: What can a man do with a ball he sees coming, and what not?
-Status: Open
+Status: In progress (14:31, 19 Dec, Adelaide)
 Needs: nothing (asked for by CJ, 19 Dec 14:23; a chat is given this brief by name, before W2)
 Write: `docs/research/overnight/H1-catch.md`, scripts in `tools/research/catch/`
 CJ, 19 Dec 14:14: "these fuckers are QUICK. like they'll do a sequence of moves before i can observe who has the ball". 14:23, on how to mend it: "can you write it as a research brief to see how that would actually play out? how reacting to every input vs reacting to something they can see coming. ie, they receive a pass and can use that time to make decisions."
