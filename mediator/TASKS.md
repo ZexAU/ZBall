@@ -698,11 +698,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M132: A bug log of a watched 1v1 game plays again exactly
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: not needed for tonight
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: not needed for tonight
 Owner: agent
 Result: -
 Area: src/buglog.js, src/bugroots.js, tools/buglog-replay.js, tools/replay-check.js
-CJ: start | new chat | A bug log of a watched 1v1 game plays again exactly. About 45 minutes.
+CJ: -
 Roadmap: line 2, fix what learning reveals.
 Born from: M69 (the log must replay), CJ's log of 19 Dec 14:52.
 Why: CJ, 19 Dec 14:56: "i paused and slowed it down towards the end so i hope the data is in tact". What happened is all there (every position, event and line). But played again, the game leaves the file after 15 s of 132: `node tools/buglog.js mediator/buglogs/2026-12-19-1452-dunk-through-board.json.gz --replay` first differs at tick 12878 (game second 107.3), h1 by 1.1 cm, then everything; the same in Node and in Chromium. That is long before he paused. 1v1 bots, a 1.50 m man against a gunner with `iq opp`.
