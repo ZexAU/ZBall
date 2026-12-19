@@ -770,11 +770,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M116: No percentage on a dunk until it is a real one
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
 Owner: agent
 Result: -
 Area: src/shooting.js, src/finishing.js, src/live.js, src/fx.js (the call-out and the panel)
-CJ: start | new chat | Dunks stop showing a percentage that means nothing. About 10 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "run a sanity check on the printed make percent vs the actual rate they go in". The check: dunks show 2% to 94% and go in 75 to 77% whatever is shown, because the physics decides a dunk since M50 (`dunkPhysics`). 01:18, asked whether to hide it: "sure, dont think this one matters much in of itself". Again 19 Dec 15:54: "low results seem to go in too often".
