@@ -259,7 +259,7 @@ function stepShotPass(dt) {
   ballBody.setTranslation(b, true); ballBody.setLinvel({ x: pl.vx, y: pl.vy, z: pl.vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   if (pd.t < P.passWindup || passWait() > P.passWindup || (!glass && (Math.abs(S.turn) > 0.02 && Math.abs(a - S.a) > 0.02 || Math.abs(R - S.R) > 0.01))) return false;
   if (pl.grounded && fiveKeepsPass(pd)) { setState('held', 'kept the pass'); return true; }   // M99; in the air there is nothing to keep it for: he would come down with it
-  ctl.pending = null; passTo('chest', 'mate', dir, { from: { x: b.x, y: b.y, z: b.z }, speed: shotPassSpeed() });
+  ctl.pending = null; passTo('chest', 'mate', dir, { from: { x: b.x, y: b.y, z: b.z }, speed: shotPassSpeed() }, pd.t);
   return true;
 }
 function stepBallControl(dt) {
@@ -308,7 +308,7 @@ function stepBallControl(dt) {
     } else { const q = pd0.wait ? passTurn(pd0, p) : plAnchor('hold', p, pl.yaw); springTo(q, 40); }
     if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : pd0.wait || P.passWindup)) { const pd = ctl.pending; ctl.pending = null;
       if (pd.kind !== 'shot' && (fiveKeepsPass(pd) || (pd.wait && CTX.att.bot && CTX.att.bot.keeps2(pd)))) { setState('held', 'kept the pass'); return; }   // M99 (5v5 bots); M145 (2v2, off a catch)
-      passTo(pd.kind, pd.target, pd.dir); }
+      passTo(pd.kind, pd.target, pd.dir, null, pd.kind === 'shot' ? undefined : pd.t); }
     return;
   }
   if (ctl.buffer) {                               // an action pressed just before the catch happens on the catch

@@ -291,6 +291,8 @@ const DEFAULTS = {
   netDrag: 5,           // how strongly the net slows a ball dropping through
   rimFlex: 1,           // how much the rim visibly dips when hit
   mateIntent: 'auto',  // teammate catch intent: auto | continue | ease | set
+  meetPass: 1,         // M146: 1 = a bot a pass is coming to runs on, steps to meet it or sets his feet for a shot, whichever is worth most; 0 = he goes on as he was (who stood, stands)
+  meetReact: 0.2,      // s: ... from this long after the passer begins his wind-up (his reaction time)
   mateSpeed: 2.2,       // m/s teammate walking speed
   mateCatch: 0.65,      // m: how close the ball must pass to the teammate to be caught
   mateReaction: 0.25,   // s between you calling and the teammate passing

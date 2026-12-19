@@ -333,6 +333,8 @@ add(fST, 'callLow', 0, 1, 0.01, 'Call-out red under', 'The chance shown beside y
 add(fST, 'greenSizeContest', 0, 1, 0.01, 'Contest shrinks green', 'Share of the green a full contest takes away, live while the meter fills.');
 const fM = gui.addFolder('Teammate');
 fM.add(P, 'mateIntent', { 'Auto (AI picks: continue for now)': 'auto', 'Continue (full speed)': 'continue', 'Ease (slow slightly)': 'ease', 'Set (plant and square up)': 'set' }).name('Catch intent').onFinishChange(v => { log('TUNE', 'Teammate catch intent: ' + v); save(); }).domElement.title = 'What the teammate does with their feet while your pass is on its way.';
+add(fM, 'meetPass', 0, 1, 1, 'Goes to meet a pass (0/1)', 'M146. On: a bot a pass is coming to runs on, steps to meet the ball or sets his feet for a shot, whichever is worth most. Off: he goes on as he was, and who stood stands.');
+add(fM, 'meetReact', 0, 0.6, 0.01, 'Sees the pass after (s)', 'M146. How long after the passer begins his wind-up the receiver starts to do something about it.');
 add(fM, 'mateSpeed', 0, 6, 0.1, 'Walk speed', 'Teammate walking speed (m/s).');
 add(fM, 'mateCatch', 0.2, 1.5, 0.01, 'Catch reach (m)', 'How close a pass must come to the teammate to be caught.');
 add(fM, 'mateReaction', 0, 1, 0.01, 'Reaction time (s)', 'Delay between you calling for the ball and the teammate passing.');

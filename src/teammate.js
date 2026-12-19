@@ -22,9 +22,111 @@ function mateCommit(intent) {
   mate.replanSaid = false;
 }
 function matePlanAt(t) {                          // where the plan puts the receiver t seconds from commit
+  if (mate.plan.K) return meetAt(mate.plan, t);   // M146
   const pl0 = mate.plan, T = pl0.T;
   const dist = t <= T ? pl0.v0 * t + (pl0.v1 - pl0.v0) * t * t / (2 * (T || 1)) : (pl0.v0 + pl0.v1) / 2 * T + pl0.v1 * (t - T);
   return { x: pl0.x0 + pl0.ux * dist, z: pl0.z0 + pl0.uz * dist };
+}
+/* M146 (P.meetPass): A MAN A PASS IS COMING TO GOES AND GETS IT. Until P.meetReact s after the passer begins he goes on as he was. Then a bot does one of three things, the one
+   worth most in points by what is on the floor:
+     run    he was running (over MEET.step): he runs on
+     meet   a step at the ball (MEET.step, or twice that), or who was running bends his run to it, no slower: a shorter flight, and a man in the lane beaten to it; under a lob, to where it comes down
+     set    where his shot is worth more than a possession: he brakes, hops into the catch and turns to the rim, never over the arc line
+   Each is worth: the chance that he has the ball (by how many seconds the nearest defender misses its flight) times the better of his own shot there once he has stopped and turned (the
+   defenders run at him meanwhile) and an ordinary possession, less P.offWalk a second for the flight and the way to the rim that is left. Out of the court or into a body: not done while there is another.
+   The passer flies his pass to the same plan (fivePassRead, passTo), so the ball is thrown to where he will be, and his body moves as anybody's off the ball: defAccel, no faster than his own top speed. */
+const MEET = { hold: 0.95, sure: 0.15, step: 1.5, drift: 0.8, hop: 0.16, over: 0.25, side: 75 };   // hold: points a possession, measured (M105, M146: 0.92 to 1.02); sure: s to spare that make a pass certain; step, drift: m/s; hop: s in the air (3 cm up); over: s past the catch that he still goes for it; side: degrees the ball may be off his front as he turns to the rim
+const meetOn = q => P.meetPass > 0 && P.mateIntent === 'auto' && (q.ctrl === 'bot' || q.ctrl === 'ai') && !(q === CTX.off && netDrivesMate()) && !rules.inbound && !(fiveHigh(q) > 0.02);
+// Where a plan has him t s after it was made: K, his speed at given moments ([t, vx, vz]), straight lines between.
+function meetAt(pl0, t) {
+  const K = pl0.K; let x = pl0.x0, z = pl0.z0;
+  for (let i = 0; i < K.length; i++) {
+    const a = K[i], b = K[i + 1]; if (t <= a[0]) break;
+    const h = Math.min(t, b ? b[0] : Infinity) - a[0], f = b && b[0] > a[0] ? h / (b[0] - a[0]) : 0, vx = b ? a[1] + (b[1] - a[1]) * f : a[1], vz = b ? a[2] + (b[2] - a[2]) * f : a[2];
+    x += (a[1] + vx) / 2 * h; z += (a[2] + vz) / 2 * h;
+  }
+  return { x, z };
+}
+function meetVel(pl0, t) {
+  const K = pl0.K; let i = 0; while (K[i + 1] && K[i + 1][0] <= t) i++;
+  const a = K[i], b = K[i + 1], f = b ? (t - a[0]) / (b[0] - a[0]) : 0; return b ? { x: a[1] + (b[1] - a[1]) * f, z: a[2] + (b[2] - a[2]) * f } : { x: a[1], z: a[2] };
+}
+// The plan of receiver q for a pass of this kind, let go at b wait s from now, gone s after the passer began it (as of now), at this speed (a chest pass).
+function meetPlan(q, kind, b, wait, gone, speed, foes = icFoes(q.team)) {
+  const m = fivePos(q), v = fiveVel(q), v0 = { x: v.vx || 0, z: v.vz || 0 }, s0 = Math.hypot(v0.x, v0.z), tr = Math.max(0, P.meetReact - gone), g = P.gravity, y0 = 1.25;
+  const H = rules.on && rules.mode !== 'half' ? attacks(q.team) : rules.on ? HOOPS[0] : goalFor(m.x), top = ownTop(q), A = P.defAccel * fatMul(q, 'accel'), bx = b.x - m.x, bz = b.z - m.z, bd = Math.hypot(bx, bz) || 1, ux = bx / bd, uz = bz / bd;
+  const tLob = (P.lobLift + Math.sqrt(Math.max(0, P.lobLift ** 2 - 2 * g * 0.75))) / g;   // a lob comes down to 2 m
+  const flight = c => {                            // T: from the release to his hands; the ball's height on the way
+    let T = 0.4, w = null, D = 1, a = 0;
+    for (let i = 0; i < 3; i++) {
+      w = meetAt(c, T + wait); D = Math.hypot(w.x - b.x, w.z - b.z) || 1e-3;
+      if (kind === 'lob') T = tLob;
+      else if (kind === 'bounce') T = D / 7.5;     // as icPassSafety reads one
+      else { a = launchAngle(D, 1.2 - y0, speed, g); if (a === null) a = Math.PI / 4; T = D / (speed * Math.cos(a)) * 1.04; }
+    }
+    const vh = kind === 'lob' ? P.lobSpeed * 0.97 : D / T;
+    return { T: Math.max(0.02, T - (kind === 'lob' ? 0 : P.mateCatch / vh)), vh, ux: (w.x - b.x) / D, uz: (w.z - b.z) / D, miss: kind === 'lob' ? Math.max(0, Math.abs(vh * T - D) - P.mateCatch) : 0,
+      y: u => kind === 'lob' ? y0 + P.lobLift * u - 0.5 * g * u * u : kind === 'bounce' ? 1 : y0 + speed * Math.sin(a) * u - 0.5 * g * u * u };
+  };
+  const to = (k, vx, vz, acc) => { const dv = Math.hypot(vx - v0.x, vz - v0.z); return { k, x0: m.x, z0: m.z, K: [[0, v0.x, v0.z], [tr, v0.x, v0.z], [tr + Math.max(1e-3, dv / acc), vx, vz]] }; };
+  const C = [];
+  if (s0 > MEET.step) C.push({ k: 'run', x0: m.x, z0: m.z, K: [[0, v0.x, v0.z]] });
+  if (kind === 'lob') {
+    const L = bd - P.lobSpeed * 0.97 * tLob, t = Math.max(0.05, tLob + wait - tr), px = ux * L - v0.x * tr, pz = uz * L - v0.z * tr, d = Math.hypot(px, pz), sp = Math.min(top, d / t * 1.15), c = to('meet', d > 0 ? px / d * sp : 0, d > 0 ? pz / d * sp : 0, A), end = tr + (sp > 0.05 ? d / sp : 0.1);
+    if (end > c.K[2][0]) c.K.push([end, c.K[2][1], c.K[2][2]]); const e = c.K[c.K.length - 1]; c.K.push([e[0] + Math.max(0.02, Math.hypot(e[1], e[2]) / A), 0, 0]); C.push(c);
+  } else if (!(s0 > MEET.step) || v0.x * ux + v0.z * uz > 0) for (const sp of s0 > MEET.step ? [Math.max(s0, 2 * MEET.step)] : [MEET.step, 2 * MEET.step]) C.push(to('meet', ux * Math.min(top, sp), uz * Math.min(top, sp), A));   // a man running away from the ball does not spin round to it
+  if (kind !== 'lob') {                            // set: brake, then the hop, down just before the ball is there
+    const c = to('set', 0, 0, P.realDecel), t = flight(c).T + wait, stop = c.K[2][0], hop = Math.min(MEET.hop, t - 0.02 - (s0 > 0.1 ? stop : tr));
+    if (hop >= 0.07) {
+      const at = t - 0.02 - hop, dr = MEET.drift, p0 = meetAt(c, at), far = dr * (hop + 0.05), e = { x: p0.x + ux * far, z: p0.z + uz * far }, line = isThreeSpot(p0, H) !== isThreeSpot(e, H) || (isThreeSpot(p0, H) && !isThreeSpot({ x: e.x + (H.x - e.x) / Math.hypot(H.x - e.x, H.z - e.z) * 0.15, z: e.z - Math.sign(e.z) * 0.15 }, H)), k = line || bd - far < 1.5 ? 0 : dr;
+      if (k) { if (s0 <= 0.1) c.K.length = 2; c.K = c.K.filter(a => a[0] < at); c.K.push([at, 0, 0], [at + 0.03, ux * k, uz * k], [at + hop, ux * k, uz * k], [at + hop + 0.05, 0, 0]); }
+      c.hop = { at, v: g * hop / (1 + 1 / Math.sqrt(P.fallMultiplier)) };
+    }
+    C.push(c);
+  }
+  const R = q.kit && q.kit.off ? q : { kit: { off: P } }, bodies = players.filter(o => o !== q && playerOn(o) && !(o === CTX.dfn && !def.on)).map(o => ({ p: fivePos(o), v: fiveVel(o) }));
+  let best = null;
+  for (const c of C) {
+    const F = flight(c), T = F.T + wait, at = meetAt(c, T), w = meetVel(c, T), sp = Math.hypot(w.x, w.z), stop = sp / P.realDecel, e = { x: at.x + w.x * stop / 2, z: at.z + w.z * stop / 2 };
+    let safe = 9;                                  // s by which the nearest defender misses it
+    for (let u = 0.03; u <= F.T + 1e-9; u += 0.03) {
+      const x = b.x + F.ux * F.vh * u, z = b.z + F.uz * F.vh * u, y = F.y(u); 
+      for (const f of foes) {
+        if (y - P.ballRadius > f.reachTop) continue;
+        if (y < f.h && Math.hypot(x - f.x - f.vx * (u + wait), z - f.z - f.vz * (u + wait)) < PR + P.ballRadius + 0.08) safe = -1;
+        else if (u >= P.defPassGrace) safe = Math.min(safe, icArrive(f, x, z) - u - wait);
+      }
+    }
+    let bad = F.miss; if (rules.on) { if (isOut(at.x, at.z, 0.1)) bad += 1; if (isOut(e.x, e.z, 0.1)) bad += 1; }
+    for (const o of bodies) for (let t = 0.1; t < T + 0.05; t += 0.1) { const i = meetAt(c, t), d = Math.hypot(i.x - o.p.x - (o.v.vx || 0) * t, i.z - o.p.z - (o.v.vz || 0) * t); if (d < 2 * PR + 0.05 && d < Math.hypot(m.x - o.p.x, m.z - o.p.z) - 0.05) { bad += 0.5; break; } }
+    const turn = c.k === 'set' ? 0 : Math.abs(Math.atan2(Math.sin(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)), Math.cos(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)))) / Math.PI * 4 / P.turnRate;
+    const ready = T + stop + turn, gap = foes.reduce((a, f) => Math.min(a, Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - meetCover(f, e, ready))), 9), shot = fiveShotOf(R, e, H, gap);
+    if (c.k === 'set' && !bad && shot < MEET.hold && C.some(o => o !== c && o.s > -1)) continue;   // nowhere to shoot from: no setting his feet for it
+    const far = icArrive(icActor(at.x, at.z, w.x, w.z, top, P.defAccel, 9, 1), H.x, H.z);
+    c.s = bad > 0 ? -1 - bad : Math.max(0, Math.min(1, 0.5 + safe / (2 * MEET.sure))) * Math.max(shot, MEET.hold) - P.offWalk * (F.T + far);
+    c.T = T; if (!best || c.s > best.s) best = c;
+  }
+  best.intent = best.k === 'set' ? 'set' : 'continue'; best.H = { x: H.x, z: H.z }; best.tr = tr; best.end = best.T + MEET.over;
+  return best;
+}
+// How far a defender gets toward a point in t s: 0.1 s to start, his own acceleration, his own top speed (botCover's sum for an icActor).
+function meetCover(f, q, t) { const d = Math.hypot(q.x - f.x, q.z - f.z) || 1, u = Math.min(f.top, (f.vx * (q.x - f.x) + f.vz * (q.z - f.z)) / d), s = Math.max(0, t - 0.1), t1 = (f.top - u) / Math.max(0.1, f.accel); return Math.max(0, s < t1 ? u * s + 0.5 * f.accel * s * s : (u + f.top) / 2 * t1 + f.top * (s - t1)); }
+function meetCommit(c) { mate.plan = { ...c, t0: simTime }; mate.replanSaid = false; }
+// One step of it: his speed, the hop, and where he faces: running on, along his run; going to the ball, at it; setting his feet, at the rim, as far round as still leaves the ball at his side.
+function meetStep(dt) {
+  let c = mate.plan, t = simTime - c.t0, q = meetAt(c, t + dt); const top = ownTop(CTX.off);
+  if (P.matePlanCap > 0 && Math.hypot(q.x - mate.x, q.z - mate.z) / dt > top + 1e-6) {   // M72: held up by a body: the rest of the plan from where he is
+    const w = meetVel(c, t); c = mate.plan = { ...c, x0: mate.x, z0: mate.z, K: [[0, w.x, w.z], ...c.K.filter(a => a[0] > t).map(a => [a[0] - t, a[1], a[2]])], hop: c.hop && { ...c.hop, at: c.hop.at - t }, tr: Math.max(0, c.tr - t), end: c.end - t, t0: simTime };
+    if (!mate.replanSaid) { mate.replanSaid = true; log('MATE', CTX.off.name + ' was held up on his way to the ball: goes on from where he is'); }
+    t = 0; q = meetAt(c, dt);
+  }
+  mate.vx = (q.x - mate.x) / dt; mate.vz = (q.z - mate.z) / dt;
+  if (c.hop && !c.hop.up && t >= c.hop.at) { c.hop.up = true; if (!(mate.jy > 0)) { mate.jvy = c.hop.v; mate.jy = 1e-6; } }
+  if (c.k === 'run') { if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz); return; }
+  if (t < c.tr) return;
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), b = ballBody.translation(), yb = Math.atan2(b.x - mate.x, b.z - mate.z), most = MEET.side * Math.PI / 180;
+  const yaw = c.k === 'set' ? yb + Math.max(-most, Math.min(most, wrap(Math.atan2(c.H.x - mate.x, c.H.z - mate.z) - yb))) : yb;
+  mate.yaw += wrap(yaw - mate.yaw) * (1 - Math.exp(-P.turnRate * dt));
 }
 // The off-ball teammate's state. src/players.js binds mate (and the body and meshes below) to whichever player is off
 // the ball on the attacking team; at load it is the home teammate's.
@@ -58,7 +160,9 @@ function stepMate(dt) {
   const pp = playerBody.translation();
   const hasBall = ctl.state === 'mate';
   let chase = null;
-  if (mate.receiving && mate.plan) {              // follow the committed catch plan exactly
+  if (mate.receiving && mate.plan && mate.plan.K && simTime - mate.plan.t0 > mate.plan.end) { mate.receiving = false; mate.plan = null; }   // M146: it did not get to him: a loose ball like any other
+  if (mate.receiving && mate.plan && mate.plan.K) meetStep(dt);   // M146
+  else if (mate.receiving && mate.plan) {              // follow the committed catch plan exactly
     let t = simTime - mate.plan.t0, q = matePlanAt(t + dt); const it = CATCH_INTENTS[mate.plan.intent];
     // M72 (matePlanCap): the plan moves at his own speed, so a step that needs more than his top speed means he was held up (a body in
     // the way); he re-plans the catch from where he is, at no more than his top speed, instead of jumping to the old plan in one step

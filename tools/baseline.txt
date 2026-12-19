@@ -275,7 +275,7 @@ STANCE Squared up again: stick let go
 STANCE Square: guarded from 2.89 m (within 4.0), facing the basket: slides at 65%, backpedal 70%, ball in the right hand, low
 MOVE   home1: braking from 3.96 m/s at 6.0 m/s² (stops in about 660 ms, 1.31 m)
 MOVE   defender away1: braking from 2.05 m/s at 6.0 m/s² (stops in about 341 ms, 0.35 m)
-PASS   Passing to teammate: intent continue, they move 1.61 m during the 0.77 s flight, meeting point 9.5 m away
+PASS   Passing to teammate: intent continue (runs on), they move 1.61 m during the 0.77 s flight, meeting point 9.5 m away
 HANDLE dribble -> free (chest pass)
 PASS   Chest pass from 1.20 m high: 13.00 m/s at 16.2°, 14 rad/s backspin, player 0.00 m/s (inherited 0.00), to target
 STANCE Jog: no longer guarded, facing where you move

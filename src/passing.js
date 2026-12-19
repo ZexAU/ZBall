@@ -97,14 +97,14 @@ function solveBounce(from, dir, target, inh, spin) {
   return { v: r1.v, speed: s1, angle: r1.a, arrive: r1.f.y, D, before: r1.f.before, after: r1.f.after, t: r1.f.t || 1 };
 }
 // hands (M130): { from, speed }: a pass out of a shot, from where the ball is and as fast as arms alone throw
-function passTo(kind, target, dir, hands = null) {
+function passTo(kind, target, dir, hands = null, gone = P.passWindup) {   // gone (M146): s since the passer began it
   const pass = hands ? hands.speed : P.passSpeed;
   const g = P.gravity, p = playerBody.translation();
   if (target === 'mate') {                         // receiver commits to a catch intent; the pass leads that plan
-    const intent = mateChooseIntent();
-    mateCommit(intent);
+    const from0 = hands ? hands.from : plAnchor('hold', p, pl.yaw), chestY = 1.2, meet = meetOn(CTX.off) ? meetPlan(CTX.off, kind, from0, 0, gone, pass) : null;   // M146
+    const intent = meet ? meet.intent : mateChooseIntent();
+    if (meet) meetCommit(meet); else mateCommit(intent);
     mate.receiving = true; mate.recvT = simTime;
-    const from0 = hands ? hands.from : plAnchor('hold', p, pl.yaw), chestY = 1.2;
     let t = 0.5, q = matePlanAt(t);
     for (let i = 0; i < 4; i++) {
       q = matePlanAt(t);
@@ -119,7 +119,7 @@ function passTo(kind, target, dir, hands = null) {
     }
     target = { x: q.x, y: kind === 'bounce' ? P.bounceArrive : chestY, z: q.z };
     const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; dir = { x: (q.x - p.x) / l, z: (q.z - p.z) / l };
-    log('PASS', 'Passing to teammate: intent ' + intent + ', they move ' + Math.hypot(q.x - mate.x, q.z - mate.z).toFixed(2) + ' m during the ' + t.toFixed(2) + ' s flight, meeting point ' + l.toFixed(1) + ' m away');
+    log('PASS', 'Passing to teammate: intent ' + intent + (meet ? ' (' + { run: 'runs on', meet: 'goes to meet it', set: 'sets his feet' }[meet.k] + ')' : '') + ', they move ' + Math.hypot(q.x - mate.x, q.z - mate.z).toFixed(2) + ' m during the ' + t.toFixed(2) + ' s flight, meeting point ' + l.toFixed(1) + ' m away');
   }
   const from = hands ? hands.from : plAnchor(kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw);
   ballBody.setTranslation(from, true);
