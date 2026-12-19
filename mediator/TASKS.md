@@ -609,11 +609,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M127: Any body can jump: for a rebound, at a shot, at a finish
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: second of three for tonight's learning; can run beside M126
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: second of three for tonight's learning; can run beside M126
 Owner: agent
 Result: -
 Area: src/help.js, src/teammate.js, src/five.js, src/offball.js
-CJ: start | new chat | Players jump for rebounds and at shots near them, whatever their job. Over an hour.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: S2, S3 and S4, as M126.
 Why: CJ, 19 Dec 14:10, as M126. Today a jump belongs to a role: 27 rebounds in two games, 0 jumps by the men under them; in 8 of them one could have had it; only the helper set to the rim may go up at a finish (`rimJumpNow`), only the man bound to the ball at a jump shot.
