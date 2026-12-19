@@ -248,7 +248,7 @@ function offDefName(F, q) {
 }
 function offDefOpenThink(p) {
   const ex = p.odEx, up0 = offUp(), me = fivePos(p); p.odNext = simTime + P.odThink + offDefIq(p).decideLag() * 0.5;
-  if (ex && ex.to && simTime < ex.until && ex.up === up0 && !(ex.go && Math.hypot(ex.to.x - me.x, ex.to.z - me.z) < 0.5)) { p.od.at = simTime; return; } p.odEx = null;   // M100: a drawn place is carried through
+  if (p.od && ex && ex.to && simTime < ex.until && ex.up === up0 && !(ex.go && Math.hypot(ex.to.x - me.x, ex.to.z - me.z) < 0.5)) { p.od.at = simTime; return; } p.odEx = null;   // M100: a drawn place is carried through
   const F = offDefFacts(p), old = p.od && p.od.g, X = COURT_X - 0.6, Z = COURT_Z - 0.6, n = Math.max(1, Math.round(P.odPoints / 5)), m = F.A.find(a => a.q === F.M), C = [{ x: me.x, z: me.z, still: true }];
   const put = (x, z) => C.push({ x: Math.max(-X, Math.min(X, x)), z: Math.max(-Z, Math.min(Z, z)) }), round = (o, r) => { const a = Math.random() * 2 * Math.PI, d = r * Math.sqrt(Math.random()); put(o.x + Math.cos(a) * d, o.z + Math.sin(a) * d); };
   if (old) C.push({ x: old.x, z: old.z, keep: true });
