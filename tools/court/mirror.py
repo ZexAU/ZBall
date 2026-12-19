@@ -17,13 +17,14 @@
 #
 # CLOSE ENOUGH (the Mediator's rule, M137): within 2 points over all moments of a mechanic, and within 5 in every split with 200 moments or more.
 #   ok         within the rule                    ok?  within it, but too few moments to be sure: chance alone could move it by 2 points
-#   WRONG      outside it, and by more than chance (2.5 spreads)       more?  outside it, but chance could do that: more moments are needed, not a wider rule
+#   WRONG      outside it, and by more than chance (beyond())         more?  outside it, but chance could do that: more moments are needed, not a wider rule
 # The spread is that of the difference, game by game. A moment counts once however many copies of it are played.
 #
 # WHEN THE COURT LEARNS SOMETHING (M138, M135): drive() is the one place where the men get their orders: feet[k] there is how high each man's feet really were, for the jump. NOT_IN_SIM lists what the
 # court has no word for yet: take a line out of it, and give it one in lines(), when it does.
 import argparse, json, math, os, subprocess, sys, time
 os.environ.setdefault('OMP_WAIT_POLICY', 'PASSIVE')   # beside other work on the same machine, threads that wait by spinning stop everything
+from statistics import NormalDist
 import numpy as np, torch
 import court as K
 from court import Court, EV, EVENTS, DT, RING, HELD, PASS, MISSED, LOOSE, THROW
@@ -119,10 +120,14 @@ def spread(d, seeds):   # of the mean of d, the games being what is drawn (a mom
     return float(np.sqrt((np.bincount(i, x) ** 2).sum() * len(u) / (len(u) - 1)) / len(d)) if len(u) >= 10 else float(d.std(ddof=1) / math.sqrt(len(d)))
 
 
-def verdict(g, s, seeds, limit):   # the worst of its answers: (word, points off, spread, which)
+def beyond(looks):   # how many spreads are more than chance when a line is looked at so many times (its answers, in all and in every split judged): so that a line with nothing wrong is called wrong 1 time in 100
+    return NormalDist().inv_cdf(1 - 0.005 / looks)
+
+
+def verdict(g, s, seeds, limit, looks):   # the worst of its answers: (word, points off, spread, which)
     best = None
     for o in range(g.shape[1]):
-        d = s[:, o] - g[:, o]; off, sd = 100 * d.mean(), 100 * spread(d, seeds); sd = max(sd, 100 * 0.5 / max(1, len(d))); word = ('WRONG' if abs(off) > 2.5 * sd else 'more?') if abs(off) > limit + 1e-9 else 'ok' if 2 * sd <= limit else 'ok?'
+        d = s[:, o] - g[:, o]; off, sd = 100 * d.mean(), 100 * spread(d, seeds); sd = max(sd, 100 * 0.5 / max(1, len(d))); word = ('WRONG' if abs(off) > beyond(looks) * sd else 'more?') if abs(off) > limit + 1e-9 else 'ok' if 2 * sd <= limit else 'ok?'
         key = (['ok', 'ok?', 'more?', 'WRONG'].index(word), abs(off)); best = max(best, (key, (word, off, sd, o))) if best else (key, (word, off, sd, o))
     return best[1]
 
@@ -202,12 +207,12 @@ def report(L, every=False, out=print, quiet=False):
     """prints it; back: {mechanic: question} judged, a list of rows"""
     rows, part = [], None
     for l in L:
-        w, off, sd, o = verdict(l.game, l.sim, l.seeds, 2); R = []
+        looks = len(l.outs) * (1 + sum(int((which == i).sum() >= 200) for labels, which in l.splits.values() for i in range(len(labels)))); w, off, sd, o = verdict(l.game, l.sim, l.seeds, 2, looks); R = []
         for name, (labels, which) in l.splits.items():
             for i, lab in enumerate(labels):
                 q = which == i
-                if q.sum() >= 1: R.append((name, lab, int(q.sum()), *(verdict(l.game[q], l.sim[q], l.seeds[q], 5) if q.sum() >= 200 else ('few', 0, 0, 0)), l.game[q].mean(0), l.sim[q].mean(0)))
-        bad = [r for r in R if r[3] == 'WRONG']; may = [r for r in R if r[3] == 'more?']; word = 'WRONG' if w == 'WRONG' or bad else 'more?' if w == 'more?' or may else w; pin = verdict(l.game, l.pin, l.seeds, 2) if l.pin is not None else None
+                if q.sum() >= 1: R.append((name, lab, int(q.sum()), *(verdict(l.game[q], l.sim[q], l.seeds[q], 5, looks) if q.sum() >= 200 else ('few', 0, 0, 0)), l.game[q].mean(0), l.sim[q].mean(0)))
+        bad = [r for r in R if r[3] == 'WRONG']; may = [r for r in R if r[3] == 'more?']; word = 'WRONG' if w == 'WRONG' or bad else 'more?' if w == 'more?' or may else w; pin = verdict(l.game, l.pin, l.seeds, 2, looks) if l.pin is not None else None
         rows.append(dict(line=l, word=word, all=(w, off, sd, o), splits=R, pin=pin))
         if quiet: continue
         if l.part != part: part = l.part; out(f'\n{part.upper()}')
@@ -288,7 +293,7 @@ def as_game(D, R, rnd):   # the court's own answer (one copy of each moment) wri
 def check(D, a):
     fails = 0; t0 = time.time(); say = lambda r: [f"{x['line'].part}: {x['line'].name}" for x in r if x['word'] == 'WRONG']
     S, _ = run_all('Court', D, a, 1, False); L = lines(D, S, None)
-    print('\n1. THE GAME AGAINST ITSELF: half the games against the other half, 200 times over. Wrong would be: more than 2 points apart, and by more than chance (2.5 spreads).')
+    print('\n1. THE GAME AGAINST ITSELF: half the games against the other half, 200 times over. Wrong would be: more than 2 points apart, and by more than chance (beyond()).')
     print('   "needs": the moments in all for two halves to come within 2 points 19 times in 20. Fewer than that here: the line is sure only as far as the report\'s own "chance" says.'); rnd = np.random.default_rng(137); hits = 0; total = 0
     for l in L:
         if l.part == 'Bodies': continue   # asked of the court only: the game is where it was, always
@@ -296,8 +301,8 @@ def check(D, a):
         for _ in range(200):
             h = np.isin(l.seeds, rnd.permutation(u)[:len(u) // 2]); A, B = l.game[h], l.game[~h]
             if len(A) < 2 or len(B) < 2: continue
-            d = 100 * (A.mean(0) - B.mean(0)); sd = 100 * np.array([math.hypot(spread(A[:, o], l.seeds[h]), spread(B[:, o], l.seeds[~h])) for o in range(A.shape[1])]); off.append(np.abs(d).max()); bad += ((np.abs(d) > 2) & (np.abs(d) > 2.5 * np.maximum(sd, 50 / min(len(A), len(B))))).any()
-        p = l.game.mean(0); need = int(4 * 1.96 ** 2 * (p * (1 - p)).max() / 0.02 ** 2); m = np.median(off); hits += bad; total += len(off); print(f'   {"ok " if bad / len(off) < 0.1 else "BAD"} {l.part}: {l.name}: the halves {m:.1f} points apart in the middle try, wrong in {bad} of {len(off)}; {len(l.seeds)} moments, needs {need}{"" if m <= 2 else ": MORE MOMENTS NEEDED for a half to say 2 points"}'); fails += bad / len(off) >= 0.1
+            d = 100 * (A.mean(0) - B.mean(0)); sd = 100 * np.array([math.hypot(spread(A[:, o], l.seeds[h]), spread(B[:, o], l.seeds[~h])) for o in range(A.shape[1])]); off.append(np.abs(d).max()); bad += ((np.abs(d) > 2) & (np.abs(d) > beyond(A.shape[1]) * np.maximum(sd, 50 / min(len(A), len(B))))).any()
+        p = l.game.mean(0); need = int(4 * 1.96 ** 2 * (p * (1 - p)).max() / 0.02 ** 2); m = np.median(off); hits += bad; total += len(off); print(f'   {"ok " if bad / len(off) < 0.05 else "BAD"} {l.part}: {l.name}: the halves {m:.1f} points apart in the middle try, wrong in {bad} of {len(off)}; {len(l.seeds)} moments, needs {need}{"" if m <= 2 else ": MORE MOMENTS NEEDED for a half to say 2 points"}'); fails += bad / len(off) >= 0.05
     print(f'   called wrong in {hits} of {total} tries')
     print('\n2. THE COURT AGAINST ITSELF: one copy of each moment, with other dice, put down as what "the game" did. Every line should be close enough (or too few moments to tell), none wrong.'); one = argparse.Namespace(**{**vars(a), 'copies': 1}); R, _ = run_all('Court', D, one, 5000, False); G = as_game(D, R, rnd)
     r = report([l for l in lines(G, S, None) if l.part != 'Bodies'], quiet=True); w = say(r); print(f'   {sum(x["word"] in ("ok", "ok?") for x in r)} of {len(r)} lines close enough, {sum(x["word"] == "more?" for x in r)} too few to tell, wrong: {w or "none"}'); fails += len(w) > 0
