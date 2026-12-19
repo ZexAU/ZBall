@@ -344,6 +344,10 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
+- **CJ, 20 Dec 00:22, after playing (being discussed, "discuss before you build"):** "1. we definitely went overboard, or at least didnt listen to my request. bots will catch the ball, freeze for a moment, then proceed. they dont need to wait after they catch because they're making the decision in flight. also they remain perefctly still while receiving a pass, so it looks extremely rigid. so perhaps we need to spec it as a minimum reaction time, and start that time from when the input is read. ally initiates a pass > player reacts 200ms later > starts thinking > 200ms later makes the decision to do X. thoughts? is there a better way we can shape this? everything else looks MUCH more dynamic though, it's quite good. i saw one man hover off his guy cause he was far from the ball, and instead hovered towards the ball. the ball was passed to a 3 point shooter and the guy was ready to cover cause he was hovering towards the ball".
+  Measured (4 games of 5v5, 1,324 catches; 2 of 2v2, 390): in 92% the wait after the catch is exactly `botCatchHands` 0.2 s, the Mediator's own floor (M129's Spec), not the thinking: the ball is in the air 0.38 s in the middle case. 56% of receivers stand still when the ball is thrown and 59% when it arrives. With the clock started at the passer's wind-up (0.07 s now) about 6 in 10 would have decided before the catch, the rest short by about 0.1 s.
+- **CJ, 20 Dec 00:22 (the same):** "2. it's technically fine, but static. if i initiate a dunk from way out, he does two tiny steps then leaps the rest of the way. we need to add in actual gather steps where they can pick the ball, take two lengthy strides (based on player physicals) to get to the basket instead."
+  Measured (119 dunks in the same games, 6.2 m/s): the two steps cover 1.77 m in 0.35 s, under 0.9 m each, then he leaves the floor 2.1 m out. The time is `finGatherRun` 0.42 s, taken from a paper that timed the jump itself, not two running steps (`data/reference/dunk-approach.json`, plantContact). It meets the decision of 15 Dec, "the earliest point it possibly can": his answer settles which wins.
 - **From M132's Results (19 Dec):** an online host's bug log crashes in the replay (`npm run check:buglog` part 3), and so does the 5v5 log of 19 Dec 00:38; goes with the online check below. A man's legs in the air settle once a drawn picture, not by time (src/anim.js 788): faster on a faster screen, looks only.
 - **From M142's Results (19 Dec):** `npm run check` still stops at random from `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow), 3 of 12 runs. In Tools > Animations the next scene waits while red has the stolen ball.
 - **From M113's Results (19 Dec):** `npm run check:online` fails on clean main with six lines (passes to the friend, body sizes). To be looked at before anybody plays online.
@@ -561,6 +565,34 @@ Pass lines: 1. `check.py` ALL OK, with new checks: nobody above his own jump; no
 Order (rule 18): in stages, each pushed: rebounds first (1 to 3), then passes, then shots.
 Reading rule: M137's. Stop condition: if the ball in the air needs more than 10 times today's time, stop and show where it goes.
 Expected in CJ's game: nothing. In the viewer, men who go up for the ball.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M144: Each bot plays the build you gave it, and starting a game never changes your saved player
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 40 minutes        For: -
+Owner: agent
+Result: -
+Area: src/menuplay.js, src/rules.js, src/players.js, src/gallery.js, tools/menu-test.js
+CJ: start | a new Agent chat | Your own saved player can be overwritten when you press Start, so this one first.
+Roadmap: line 3, better UI and UX
+Born from: CJ's words.
+Why: CJ, 20 Dec 00:27: "in quick play, the bots dont change based on the setup menu. they're all using my custom dunk monkey even after changing and reapplying what build they use".
+**What the Mediator found** (the real page, the real side-select screen, a saved "Dunk monkey" of 2.20 m, dunk 99, three 25; main at 70e6343):
+1. **A seat left on "Standard" has no body of its own.** `rolesInit` (src/rules.js 31) gives it `P.defHeight`, `defWeight` and so on, and those hold whoever was last bound as the defender. From the main menu, with the bot game behind it, the first Quick Game on Standard gave all three bots your 2.20 m; later ones gave them the body of the last game's Red 1.
+2. **Start can overwrite the first player in My Player.** From the main menu P holds the bot who has the ball in the game behind it. `rosterApply` (src/menuplay.js 24) takes that for "tweaks made in the pause menu" and saves it over `GP.mine[0]`: the saved monkey became 1.98 m, dunk 75, three 75 on the first Start; 7 of 8 Starts changed it. It is his data: this is the part that matters most.
+3. **What was not reproduced:** a seat with a named build played it every time (8 starts from the main menu, 14 times Apply and restart). So either his seats said Standard, or there is a third fault: look for it (a build with the same id; a bot with your build after `watchSet` gives it back, src/players.js 405; what is saved between sessions).
+Question it answers: does every seat play what its box says?
+Could never produce: new builds, or a change to what a rating does.
+Passes if: whatever he picks for a seat is what plays, and his own players change only when he changes them.
+Spec: (a) "Standard" is one fixed player, the game's own bot as `docs/menu-spec-play.md` means it (the default defender's body, the balanced ratings), whatever was played before; the tuning panel's defender values still apply in Free play and Practice. (b) Nothing but an edit he makes himself (My Player, My ratings in a game he is playing) writes to his saved players; a game behind the menu or a watched one never. (c) The values are read from each player's own kit, never from whoever is bound. (d) The box on the screen shows what the seat will really play.
+Must not change: his tweaks in the pause menu are still kept on his own player; the same bodies in the headless games (tonight's included).
+Switch: none (a fault mended), but the regression must say "same as baseline".
+Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check`. 2. In `tools/menu-test.js`, through the real screen: 20 starts from the main menu with the game behind it running (a different man on the ball each time), 20 Apply and restart, 2v2 and 1v1, named builds and Standard mixed, before and after watching: every seat's height, jump, dunk and three as its box says, at both ends, read again after 30 s of play: 0 differ; the saved players the same to every digit: 0 changed. The same test fails on the code before. 3. A tweak in My ratings in a running game is still there after Start.
+Order (rule 18): all before the push.
+Reading rule: exact. Stop condition: none.
+Expected in CJ's game: pick Big for one and Sharpshooter for another and see both; your monkey stays your monkey.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
