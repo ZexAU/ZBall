@@ -535,11 +535,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M131: A dunk starts from where he really is and the way he is really going, and no ball in a hand goes through the backboard
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes (80 building, 10 running)        For: wanted in before tonight's games, like M126 and M127; M128 comes after it
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes (80 building, 10 running)        For: wanted in before tonight's games, like M126 and M127; M128 comes after it
 Owner: agent
 Result: -
 Area: src/finishing.js, src/moves.js, src/hoop.js
-CJ: start | new chat | No more dunks through the glass, and no more turning round in the air to dunk while running away. An hour and a half; can run beside the others.
+CJ: -
 Roadmap: line 2, fix what learning reveals.
 Born from: CJ's words.
 Why: CJ, 19 Dec 14:56, with his bug log (`mediator/buglogs/2026-12-19-1452-dunk-through-board.json.gz`, watching 1v1 bots, main e0236fa): "blue goes up for a dunk, the ball sits inside the backboard, it goes behind, it goes to the front, then the ball goes out. likely an issue to fix". Read from the log, game second 222.50 to 223.65: a 1.50 m man gathers 3.52 m out at 6.4 m/s and takes off 1.16 m from the rim at 4.5 m/s; his own window says 2.00 to 3.90 m. He needs 0.49 s to have the hand over the rim ("up as high as he can", M66) and by then his body is 1 m behind it. So the hand goes back for the rim: the held ball crosses the glass (face at x 12.80) going out at 223.10, is 40 cm behind it at 223.25, comes back through it at 223.32, and is let go 0.49 m from the rim's centre, inside the glass again. The physics then throws it off the board.
