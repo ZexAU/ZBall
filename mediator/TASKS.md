@@ -798,11 +798,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M113: Every pop-up says what happened and what it was worth
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes        For: -
 Owner: agent
 Result: -
 Area: src/fx.js
-CJ: start | new chat | Every pop-up says what happened and what it was worth. About 25 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
