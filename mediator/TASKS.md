@@ -641,7 +641,7 @@ Reading rule: exact. Stop condition: none.
 Expected in CJ's game: nothing in play; Tools > Animations no longer freezes on a dunk.
 Results (Agent), 19 Dec:
 - **Which bot, and when (proven, not read).** The animation viewer's own bot, in your seat (Blue 1, "Animation viewer"). In "Jump stop and pivot" or "Post-up: backing down" the red man takes the ball; while he has it your seat is the defender, and if he goes up for a dunk the game asks that bot for its reaction (`dunkLag`). It was a bare object with no `iq` and no `react`.
-  Seen in two places: "Catch on the run", loop 1, right after "Jump stop and pivot" (3 of the 4 crashes caught), and inside "Post-up", loop 3 (1). It is random because the steal and the dunk are.
+  Seen in two places: "Catch on the run", loop 1, right after "Jump stop and pivot" (3 of the 4 crashes caught; corrected: 2 of the 3), and inside "Post-up", loop 3 (1). It is random because the steal and the dunk are.
 - **Built** (commit 979b263), src/animview.js only: the viewer's bot is now a whole `Bot` (reaction 0.18 s and IQ 100, the defaults of every bot), with only its three pad functions (reset, offence, defence) the viewer's own, as before. No guard was added to `dunkLag`: a bot with no IQ in a real game would still stop loudly. src/defender.js not touched. No switch.
 - **Files:** src/animview.js; docs/STATE.md (this task's bullet).
 - **Line 1.** `node tools/regression.js`: "same as baseline", browser and headless. Baseline not re-recorded.
