@@ -560,11 +560,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M140: While watching, choose whose decisions show above their heads
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 40 minutes (30 building, 10 running)        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 40 minutes (30 building, 10 running)        For: -
 Owner: agent
 Result: -
 Area: src/live.js, src/dircam.js, src/menu.js, css/style.css
-CJ: start | new chat | One button while watching: whose decisions show above their heads, up to all ten. About 40 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX.
 Born from: CJ's words.
 Why: CJ, 19 Dec 04:00 (console): "toggle during spectate to show which player decisions pop up above their head. on ball, on and off ball, whole field". Today only the man with the ball and the one guarding him have a label (`liveBubbles`, src/live.js).
