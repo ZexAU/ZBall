@@ -361,6 +361,17 @@ Rim: the ball coming, nobody between, his reach against the attacker's, or the f
 (`odGuard`, read by `guardOf`) for both at once, the man on the ball included. Box: how near his man is to where the shot will land. He sees opponents late (reaction, IQ defensive lag) and his own
 team-mates now: seeing those late as well made two men trade back and forth every step. All weights are `od*` sliders. Not here: hands up and a jump for anyone but the `help` role.
 
+### Any point on the floor (M105, `fiveDefOpen`, on; the text above is what is left with it off)
+
+There is no list of things to do. Every `odThink` s each of the four looks at `odPoints` places (a fifth each: anywhere, near him, round his man, between ball and rim, round where he is already going; seeded), plus where he stands and is going, and takes the one with the most expected points (`offDefScore`):
+- **What the other side gets next with him there** (`offDefGets`): for each of the five attackers the better of his shot (the ball flies at `passSpeed`, the nearest defender closes out in that time, having to speed up and brake as the game lets him, `odRunIn`) and his run at the rim (each body that can be standing in his way first stops `odStop` of them), times how easily the ball gets to him (distance; each body that reaches the line first stops `odLane` of the passes). The soft best of them, with `odWait` for simply keeping the ball, counts against him. His team-mates are in it where they stand or are going, so what is already covered is worth nothing more, and within `odTwice` m of a team-mate he stops little that the other does not. A team-mate in front of a man who is not his own counts `odTrust`.
+- **A shot up:** who gets the rebound by who is nearest to its likely landing, his man held off if his body is between.
+- **What it brings** (`offDefBrings`): the chance the ball changes hands next (`odLose`; with a shot up the miss and our share of the rebound) times the open finish at the other rim over an ordinary possession, if he would be a second clear of every opponent on the way there and within a pass (nothing over 18 m); nothing if a team-mate already offers it.
+- less the seconds to get there (`odWalk`, double on an empty bar) and his poise's error. Help positioning scales what he sees of other men's runs and passes; he sees opponents late, as above.
+
+Trading men is weighed in the same points (`offDefTrade`): the pairs as they are against the pairs swapped, over `odTrade`. Guard, help, rim, back, box, sag, lane, leak, glass and move in the CHOICE line are names for where the place is (`offDefName`); they decide nothing. `odStop`, `odLane` and `odLose` were measured on games, the other weights are guesses for training.
+`node tools/offdef-check.js` counts where they stand and what it costs and brings.
+
 ## 5v5: trying another choice than the favourite (M100, `explore`, `botExplore` in `src/bot.js`)
 
 For the overnight run; 0 in CJ's game. Every 5v5 pick from scored options (the handler, the thrower, the defender and the attacker off the ball) asks `botExplore` once for each new decision: with chance `explore`

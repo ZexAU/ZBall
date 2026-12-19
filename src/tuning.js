@@ -463,6 +463,19 @@ const DEFAULTS = {
   odSag: 1.8, odTight: 0.5, odBall: 0.06,   // guarding: m off his man at most; how much closer to a good shooter; the pull toward the ball, a share of the way
   odBoxZone: 6, odRush: 5,          // m from the landing inside which a man is worth boxing out; m from his man at which a defender sprints back to him
   odKeep: 0.15, odThink: 0.2,       // how much better another option must be before he changes; s between two looks
+  // M105 (inside fiveDefFree): where a defender off the ball goes: any point on the floor, scored in expected points (src/offdef.js)
+  fiveDefOpen: 1,       // 1: any point on the floor; 0: M97's six options
+  odPoints: 30,         // places looked at each time: a fifth each anywhere, near him, round his man, between ball and rim, round where he is going
+  odTrust: 0.6,         // how much a team-mate in front of a man who is not his own counts
+  odStop: 0.35, odLane: 0.35,   // the share of runs at the rim one body in front of it stops; of passes one body in the line stops. Measured on 5v5 games (seeds 41, 42, M105 Results)
+  odWait: 0.7, odPick: 0.3,   // points: what the other side has if it just keeps the ball; how far below the best chance another still counts
+  odLose: 0.13,         // the chance the next thing that happens is a lost ball (measured, the same games: turnovers against passes and shots)
+  odSteal: 0.1,         // the share of shut passes thrown all the same
+  odBall1: 1, odSecond: 1.1,  // points: a possession of our own; a second chance at our rim
+  odWalk: 0.05,         // points a second of running there costs (twice with an empty bar)
+  odTwice: 2.5,         // m: nearer a team-mate than this, a body stops less of what he stops already (nothing at his own place)
+  odTrade: 0.2,         // points a trade of men must save
+  odStay: 0.03, odSprint: 0.1,   // points: keeping to where he is going; what being there must save to be worth a sprint
   explore: 0,           // M100 (5v5 bots, inside fiveFree): the chance that a new decision is another option than the favourite, likelier the higher it scores (the overnight run uses 0.2); 0: always the favourite
   exploreHold: 2,       // M100: s a drawn choice with no end of its own lasts (a defender's, or holding a dead ball)
   fiveOn: 1,            // 1: 5v5 can be played (M33, first cut: Tools > Watch 5v5, sim --team-size 5); 0: no 5v5 anywhere, as before

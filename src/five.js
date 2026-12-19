@@ -307,7 +307,7 @@ function fiveRow() {
   if (!P.fiveOn) return [];
   const go = () => { gameMenu.stopBackdrop(); gameMenu.close(); fiveWatch(); };
   const base = { label: 'Watch 5v5', val: () => '›', off: () => net.role !== 'off', offWhy: 'Not while playing online. ',
-    desc: () => '5v5 first cut: ten bots, full court. Any of the ten can get, handle and guard the ball; the men without it go where they want on offence and stay with their man on defence.' };
+    desc: () => '5v5 first cut: ten bots, full court. Any of the ten can get, handle and guard the ball; the men without it go where they want, on offence and on defence.' };
   if (gameMenu.title) return [Object.assign(base, { action: go })];
   return [Object.assign(base, { head: 'This ends the current game.', sub: () => [{ label: 'Yes, watch 5v5', action: go }, { label: 'No, go back', action: () => gameMenu.back() }] })];
 }

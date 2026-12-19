@@ -83,6 +83,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `liveRestarts` (Rules > Throw-ins without placing) | 0, 1 | 1 (M71) | testing (M71); full court; 0 = the pause and the placed inbound; inside it the thrower's limits (M80) and, with liveAfterMake, the end-line throw-in after a make (M81) |
 | `jumpBallKeep` (Player > Keep speed in a jump with the ball) | 0, 1 | 1 (M67) | testing (M67); 0 = a jump with the ball slows to the jump shot's drift at take-off |
 | `fiveDefFree` (Player > 5v5: defenders choose), with 19 `od*` weights (feel values, for training) | 0, 1 | 1 (M97) | testing (M97); 5v5 only, inside `fiveFree`; 0 = the help defender's old choice, the other three stay with their man |
+| `fiveDefOpen` (Player > 5v5: defenders go anywhere), with 16 `od*` weights of its own | 0, 1 | 1 (M105) | testing (M105); 5v5 only, inside `fiveDefFree`; 0 = M97's six options |
 | `laneAll` (Player > 5v5: the handler sees all five) | 0, 1 | 1 (M104) | testing (M104); 5v5 only, inside `fiveFree`; 0 = he reads only his guard and the helper, as in 2v2 |
 | `jumpAll` (Player > Anybody can jump) | 0, 1 | 1 (M127) | testing (M127); 2v2 and 5v5; 0 = only the man on the ball, his guard and the help man set to the rim jump |
 | `halfStripe` (Camera > Far half striped) | 0 to 1 | 0.3 (M114, a feel value) | testing (M114); drawing only, half-court games; 0 = no stripes |
