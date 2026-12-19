@@ -70,23 +70,9 @@ const seatName = s => { s = s.toLowerCase(); const m = /^(red|blue) (\d)$/.exec(
 const NAME = '((?:red|blue) \\d|defender 2|the defender|defender|the teammate|your teammate|teammate|you)';
 const reCaught = new RegExp('^free -> held \\(' + NAME + ' (caught|took) it', 'i');
 
-function game(trackTxt, logTxt) {
-  const K = track(trackTxt), n = K.n, side = K.seats.map(s => s.startsWith('home') ? 0 : 1), rimX = i => side[i] === 0 ? RIM : -RIM;
-  const out = { seed: +K.G.seed, explore: +K.G.explore, min: 0, poss: K.P.length, pts: +K.G.home + +K.G.away, shots: 0, c: {}, q: {}, left: {}, starts: [], bad: {} };
-  out.min = Math.round(K.game[0] + K.t[0] - K.game[n - 1]) / 60;
-  const tally = {}; for (const k of NAMES) tally[k] = new Map();
-  const add = (k, f, o, w = 1) => { const T = DEF[k], i = cellOf(T, f) * T.k + o; tally[k].set(i, (tally[k].get(i) || 0) + w); };
-  const q = (k, v) => { if (isFinite(v)) (out.q[k] = out.q[k] || []).push(Math.round(v * 100) / 100); }, left = (k, w = 1) => { out.left[k] = (out.left[k] || 0) + w; }, bad = k => { out.bad[k] = (out.bad[k] || 0) + 1; };
-  // where everybody was at time t: between the two rows around it
-  const row = t => Math.max(0, Math.min(n - 1, Math.floor((t - K.t[0]) * 5 + 1e-6)));
-  const at = (a, t) => { const i = row(t), j = Math.min(n - 1, i + 1), d = K.t[j] - K.t[i], u = d > 0 ? Math.max(0, Math.min(1, (t - K.t[i]) / d)) : 0; return a[i] + (a[j] - a[i]) * u; };
-  const man = (i, t) => ({ x: at(K.M[i].x, t), z: at(K.M[i].z, t), vx: at(K.M[i].vx, t), vz: at(K.M[i].vz, t) });
-  const all = t => K.seats.map((_, i) => man(i, t)), hyp = Math.hypot, gap = (a, b) => hyp(a.x - b.x, a.z - b.z), ball = t => ({ x: at(K.b[0], t), y: at(K.b[1], t), z: at(K.b[2], t) });
-  const guard = (A, i) => { let d = 1e9, w = -1; for (let j = 0; j < 10; j++) if (side[j] !== side[i]) { const e = gap(A[i], A[j]); if (e < d) { d = e; w = j; } }   // the nearest opponent, and whether he is between the man and the rim
-    const rx = rimX(i) - A[i].x, rz = -A[i].z, ox = A[w].x - A[i].x, oz = A[w].z - A[i].z; return { d, front: (rx * ox + rz * oz) / Math.max(1e-6, hyp(rx, rz) * hyp(ox, oz)) >= 0.5 ? 1 : 0 }; };
-  const segd = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz, u = L > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / L)) : 0; return hyp(p.x - a.x - u * dx, p.z - a.z - u * dz); };
-
-  // the log, read into events: who has it, when it left whom, and how
+// the log, read into events: who has it, when it left whom, and how (also read by tools/court/mirror.js, M137). h: the caller's own ways to count and to look a man up
+function events(K, logTxt, { q, bad, row, ball, all, gap }) {
+  const n = K.n;
   const EV = []; let m, aimFor = null, meet = null, finish = null;
   for (const l of logTxt.split('\n')) { m = /^ *([\d.]+)s (\w+) +(.*)$/.exec(l); if (!m) continue; const t = +m[1], tag = m[2], s = m[3]; let x;
     if (tag === 'HANDLE') {
@@ -125,6 +111,26 @@ function game(trackTxt, logTxt) {
     else if (e.k === 'free') e.by = holder; else if (e.k === 'gather' || e.k === 'start') e.by = holder; });
   const next = (i, f) => { for (let j = i + 1; j < EV.length; j++) if (f(EV[j])) return EV[j]; return null; };
   const settled = i => next(i, e => (e.k === 'held' && e.from === 'free') || e.k === 'out' || e.k === 'dead' || (e.k === 'free' && e.from !== 'free'));   // the next man who has it, or out
+  return { EV, next, settled };
+}
+
+function game(trackTxt, logTxt) {
+  const K = track(trackTxt), n = K.n, side = K.seats.map(s => s.startsWith('home') ? 0 : 1), rimX = i => side[i] === 0 ? RIM : -RIM;
+  const out = { seed: +K.G.seed, explore: +K.G.explore, min: 0, poss: K.P.length, pts: +K.G.home + +K.G.away, shots: 0, c: {}, q: {}, left: {}, starts: [], bad: {} };
+  out.min = Math.round(K.game[0] + K.t[0] - K.game[n - 1]) / 60;
+  const tally = {}; for (const k of NAMES) tally[k] = new Map();
+  const add = (k, f, o, w = 1) => { const T = DEF[k], i = cellOf(T, f) * T.k + o; tally[k].set(i, (tally[k].get(i) || 0) + w); };
+  const q = (k, v) => { if (isFinite(v)) (out.q[k] = out.q[k] || []).push(Math.round(v * 100) / 100); }, left = (k, w = 1) => { out.left[k] = (out.left[k] || 0) + w; }, bad = k => { out.bad[k] = (out.bad[k] || 0) + 1; };
+  // where everybody was at time t: between the two rows around it
+  const row = t => Math.max(0, Math.min(n - 1, Math.floor((t - K.t[0]) * 5 + 1e-6)));
+  const at = (a, t) => { const i = row(t), j = Math.min(n - 1, i + 1), d = K.t[j] - K.t[i], u = d > 0 ? Math.max(0, Math.min(1, (t - K.t[i]) / d)) : 0; return a[i] + (a[j] - a[i]) * u; };
+  const man = (i, t) => ({ x: at(K.M[i].x, t), z: at(K.M[i].z, t), vx: at(K.M[i].vx, t), vz: at(K.M[i].vz, t) });
+  const all = t => K.seats.map((_, i) => man(i, t)), hyp = Math.hypot, gap = (a, b) => hyp(a.x - b.x, a.z - b.z), ball = t => ({ x: at(K.b[0], t), y: at(K.b[1], t), z: at(K.b[2], t) });
+  const guard = (A, i) => { let d = 1e9, w = -1; for (let j = 0; j < 10; j++) if (side[j] !== side[i]) { const e = gap(A[i], A[j]); if (e < d) { d = e; w = j; } }   // the nearest opponent, and whether he is between the man and the rim
+    const rx = rimX(i) - A[i].x, rz = -A[i].z, ox = A[w].x - A[i].x, oz = A[w].z - A[i].z; return { d, front: (rx * ox + rz * oz) / Math.max(1e-6, hyp(rx, rz) * hyp(ox, oz)) >= 0.5 ? 1 : 0 }; };
+  const segd = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz, u = L > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / L)) : 0; return hyp(p.x - a.x - u * dx, p.z - a.z - u * dz); };
+
+  const { EV, next, settled } = events(K, logTxt, { q, bad, row, ball, all, gap });   // the log, read into events
 
   let thrower = false, dead = null;
   EV.forEach((e, i) => {
@@ -305,5 +311,6 @@ async function main() {
   const O = arg('--out', path.join(__dirname, 'numbers.json')); fs.writeFileSync(O, txt); console.log(`\n${O}: ${(txt.length / 1024).toFixed(0)} KB, ${tables.length} tables, sha256 ${require('crypto').createHash('sha256').update(txt).digest('hex').slice(0, 16)}`);
   for (const t of tables) console.log(`  ${t.name}: ${t.n.length} cells, ${t.pooled.filter(x => x).length} pooled (${t.n.filter(x => !x).length} never seen), ${t.n.reduce((a, b) => a + b, 0)} cases`);
 }
-if (WT.isMainThread) main().catch(e => { console.error(e); process.exit(1); });
+if (require.main !== module && WT.workerData !== 'court') module.exports = { events, track, readZ, files, RIM, BOARD, HAND };
+else if (WT.isMainThread) main().catch(e => { console.error(e); process.exit(1); });
 else if (WT.workerData === 'court') WT.parentPort.on('message', ([i, t, l]) => { const g = game(readZ(t), readZ(l)); WT.parentPort.postMessage([i, g]); });
