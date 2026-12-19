@@ -65,7 +65,7 @@ for size in (5, 2):
             v = ratio(list(C[m].values()), k)
             if m == 'A': a, b, n = spread(C[m], None, k); row.append(f'{v:.2f} ({a:.2f} to {b:.2f})')
             else:
-                a, b, n = spread(C[m], C['A'], k); star = '**' if a > 0 or b < 0 else ''; row.append(f'{star}{v:.2f}{star} ({a:+.2f} to {b:+.2f})')
+                a, b, n = spread(C[m], C['A'], k); star = '**' if n > 4 and (a > 0 or b < 0) else ''; row.append(f'{star}{v:.2f}{star} ({a:+.2f} to {b:+.2f})')
         print(f'| {k} | ' + ' | '.join(row) + ' |')
     print('\nFrom the ball in hand to the first act one can see (pass, shot, a new direction or a start), s\n\n| | n | 5% | 25% | middle | 75% | 95% | % under 0.1 | under 0.2 | under 0.3 | under 0.5 | under 1 |\n|---|---|---|---|---|---|---|---|---|---|---|---|')
     for m in M:
@@ -79,6 +79,11 @@ for size in (5, 2):
     print('\nflight of the passes caught, s: ' + '; '.join(f'{m}: ' + qs([s['air'] for g in G[(size, m)].values() for s in g['spells'] if s['how'] == 'pass']) for m in M))
     print('speed at the catch over 2.5 m/s, %: ' + '; '.join(f'{m}: ' + '%.0f' % (100 * (lambda L: sum(s['v'] > 2.5 for s in L) / len(L))([s for g in G[(size, m)].values() for s in g['spells'] if s['how'] == 'pass'])) for m in M))
     print('what he does first, %: ' + '; '.join(f'{m}: ' + ', '.join(f'{k} {100*n/t:.0f}' for k, n in c.most_common(6)) for m in M for c in [collections.Counter(s.get('firstK') for g in G[(size, m)].values() for s in g['spells'] if s['how'] != 'fetch')] for t in [sum(c.values())]))
+    for m in M:   # the wait itself
+        S = [s for g in G[(size, m)].values() for s in g['spells'] if s['how'] != 'fetch' and s.get('end')]; L = [s for s in S if s.get('need')]; n = len(S)
+        lost = lambda q: f"{100*sum(s.get('tov') == 'carried out' and s['end'] - s['t'] < 1 for s in q)/max(1,len(q)):.1f}% carried out, {100*sum('knocked loose' in (s.get('why') or '') and s['end'] - s['t'] < 1 for s in q)/max(1,len(q)):.1f}% poked loose within 1 s (n {len(q)})"
+        print(f"{m}: over 2.5 m/s as he gets it: {lost([s for s in S if s['v'] > 2.5])}; slower: {lost([s for s in S if s['v'] <= 2.5])}; a dribble starts under 0.1 s: {100*sum((s.get('dr') or 99) - s['t'] < .1 for s in S)/n:.0f}%; no first act for over 1 s: {100*sum((s['first'] if s.get('first') else s['end']) - s['t'] > 1 for s in S)/n:.1f}%"
+              + (f"; the flight alone covered the whole need in {100*sum(s['air'] >= s['need'] for s in L if s['how'] == 'pass')/max(1,sum(s['how'] == 'pass' for s in L)):.0f}% of passes, all but the hands' 0.2 s in {100*sum(s['air'] >= s['need'] - .2 for s in L if s['how'] == 'pass')/max(1,sum(s['how'] == 'pass' for s in L)):.0f}%; ball gone or lost before the wait was over {100*sum(s['end'] < s['ready'] for s in L)/len(L):.1f}%" if L else ''))
     for m in M:   # what becomes of the first choice, by kind
         R = collections.defaultdict(list)
         for g in G[(size, m)].values():
