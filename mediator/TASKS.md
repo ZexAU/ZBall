@@ -511,11 +511,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M126: Every defender's hands count: any body can contest, block and poke
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: first of three for tonight's learning (then M127 beside it, M128 after it)
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: first of three for tonight's learning (then M127 beside it, M128 after it)
 Owner: agent
 Result: -
 Area: src/defender.js, src/offdef.js
-CJ: start | new chat | A defender standing next to the shooter or the dribble finally counts, even if it is not his man. Over an hour.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: the overnight research S3 and S4 (branch `overnight`), talked through with CJ.
 Why: CJ, 19 Dec 14:10: "yes the roles need to be stripped for now. an assigned role is just another variation of them following our instructions"; "ideally, the bots can do anything". And 14:14, on the split (what a body can do goes now; who does what stays in the real game until learned bots move in): "i agree with the rest". Today one defender has hands: `defContestAt`, the block and the poke (src/defender.js) read only the man bound to the ball. In two games another man had the better contest on 10 of 82 jump shots and layups; 24 dribbles lay open to a man who may not poke; and the handler already fears all five (M104), so in 16% of his weighings near the rim he fears hands that do not count.
