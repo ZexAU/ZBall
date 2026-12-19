@@ -652,7 +652,7 @@ function launchDunkPhys(pd, at, v) {
   startShotTrack(at, { h: H }, 'shot'); if (track) track.dist = f.d;
   if (track && pd.slam && pd.slam.crossed) track.prevY = H.y;   // it went down through the ring in the hand: the scorer counts the crossing (src/scoring.js) if it is still inside, going down
   def.releaseT = simTime; def.blockDone = true; def.sinceRel = 0; def.blockStep = -1;
-  dunkGripTake(H, handAt, pd.slam && pd.slam.side);
+  dunkGripTake(H, handAt, pd.slam && pd.slam.side); fxDunkGo(!!pl.dunkGrip);   // the sound only (src/fx.js)
   const hs = pd.slam && pd.slam.hist, h0 = hs && hs.find(p => simTime - p.t <= 0.1 + 1e-9) || at, hv = hs ? Math.hypot(at.x - h0.x, at.y - h0.y, at.z - h0.z) / Math.max(1 / P.hz, simTime - (h0.t || simTime)) : 0;
   log('FINISH', 'Dunk let go ' + Math.hypot(at.x - H.x, at.z - H.z).toFixed(2) + ' m from the rim centre, ' + (at.y - H.y >= 0 ? '+' : '') + (at.y - H.y).toFixed(2) + ' m against the rim, at ' + Math.hypot(v.x, v.y, v.z).toFixed(1) + ' m/s (' + v.y.toFixed(1) + ' down/up), hand ' + hv.toFixed(1) + ' m/s over the last 0.1 s' + (pd.slam && pd.slam.why ? ' (' + pd.slam.why + ')' : ''));
 }
@@ -713,6 +713,7 @@ function launchFinish(pd) {
   if (dunk) {
     def.releaseT = simTime; def.blockDone = true; def.sinceRel = 0; def.blockStep = -1;   // the roll decided it: no separate block check
     if (o.made) H.flex.v -= P.dunkRimFlex;
+    fxDunkGo(o.made);                               // the sound only (src/fx.js): a made one has the hand on the rim (dunkHang)
     if (o.stuffed) endShot(false, 'stuffed');
   } else defShotReleased(from, v);                 // layups can be blocked, by the same final check as jump shots
 }

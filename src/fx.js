@@ -28,6 +28,7 @@ const fxQ = [];
 function fxShotEnd(t, made, type, why) {
   if (!fxLive || fxQ.length > 32) return;
   const lr = ctl.lastRelease;
+  const dk = fxS.dunk; if (dk && dk.t === t) { dk.end = simTime; dk.made = made; if (why === 'stuffed' || why === 'blocked') fxS.dunk = null; }   // M133
   fxS.ended = { t, at: simTime, made, finish: fxFinishOf(t) };   // M76: a rim touch in the same frame is still this shot's
   fxQ.push({ made, type, why, kind: t.kind, rim: t.rim, board: t.board, dist: t.dist, rules: t.rules ? Object.assign({}, t.rules) : null,
     finish: t.kind === 'shot' && lr && lr.finish ? lr.finish : null });
@@ -35,7 +36,20 @@ function fxShotEnd(t, made, type, why) {
 // Called by stepHoop (src/scoring.js) at each rim touch: how far the ball's centre is beyond the ring's radius and above the ring, m. (A frame later it can have bounced across.)
 // On the outside of the rim, or on top of it (M121: 5 cm or more above; misses just inside the radius land 8 to 13 cm above, shots that drop in touch level with the ring or below)?
 // Otherwise it is on the inside face.
-function fxRimTouch(beyond, above) { if (fxLive) fxS.rimOut = beyond >= 0 || above >= 0.05; }
+function fxRimTouch(beyond, above) { if (!fxLive) return; fxS.rimOut = beyond >= 0 || above >= 0.05; if (fxDunkOn()) fxS.dunk.ring = true; }
+// M133 (P.dunkCueTouch): THE SLAM WAITS FOR THE TOUCH. Called as a dunk leaves the hand (src/finishing.js), with whether the hand took hold of the ring. The dunk is kept here and not read from
+// ctl.lastRelease: ctl is the state of whoever has the ball, so it changes with the ball, and a dunk of minutes ago looked new each time its man got the ball again.
+function fxDunkGo(grip) { if (fxLive) fxS.dunk = { t: track, end: null, made: false, ring: grip, rang: false, thud: false, skip: false, ooh: false }; }
+// Is the ball still this dunk's? From the release until the shot has ended, and after a make until it is out of the net.
+const fxDunkOn = () => { const d = fxS.dunk; return !!d && (track === d.t || d.made && !!netBall && netBall.t === d.end); };
+// The dunk's cue, each part once: the ring (the ball or the gripping hand) gets the whole slam, the glass alone its thud, and the crowd answers a slam on the ring or a dunk that goes in.
+function fxDunkCue(atB, sp) {
+  const d = fxS.dunk; if (!d) return;
+  if (d.ring && !d.rang) { d.rang = true; fxPlay('rim', 1, atB); if (!d.thud) fxPlay('board', 0.55, atB); fxShake(0.55, 1); }
+  else if (d.t.board && !d.rang && !d.thud) { d.thud = d.skip = true; fxPlay('board', Math.max(0.55, clamp01(sp / 8) * 0.85 + 0.15), atB); }   // skip: the ordinary thud of this same touch
+  if ((d.rang || d.made) && !d.ooh) { d.ooh = true; fxPlay('ooh', 0.7); }
+  if (!fxDunkOn()) fxS.dunk = null;
+}
 const fxFinishOf = t => t.kind === 'shot' && ctl.lastRelease && ctl.lastRelease.finish || null;   // 'dunk', 'layup' or null
 // M76 (P.brickByShot): how loud this rim touch clanks, 0 to 1 of what the ball's speed gives, from the shot the ball came from: a shot from P.brickLong m or further
 // in full, from P.brickShort up to there P.brickMid of it; nearer, a dunk, a lay-up, or a ball with no shot behind it (a tap, a loose ball, one that has already counted or
@@ -410,7 +424,7 @@ function fxApply() {
    THE FRAME: read the game, make noise and pictures. Called from frame() in src/loop.js.
    ============================================================ */
 let fxT = 0;
-const fxS = { vy: 0, vx: 0, sp: 0, rim: null, rimOut: false, ctl: null, lr: null, makes: 0, box: null, phase: null, tick: null, horn: false, ft: null, bodies: {}, crowdW: 0 };
+const fxS = { vy: 0, vx: 0, sp: 0, rim: null, rimOut: false, dunk: null, ctl: null, lr: null, makes: 0, box: null, phase: null, tick: null, horn: false, ft: null, bodies: {}, crowdW: 0 };
 const fxCam = { trauma: 0, punch: 0, v: null };
 const fxShake = (a, punch) => { fxRelay({ k: [a, punch || 0] }); if (!FX.shake) return; fxCam.trauma = Math.min(1, fxCam.trauma + a); if (punch) fxCam.punch = Math.max(fxCam.punch, punch); };
 const fxBox = () => ({ h: rules.box.home.pts, a: rules.box.away.pts, pf: rules.box.home.pf + rules.box.away.pf, stl: { home: rules.box.home.stl, away: rules.box.away.stl },
@@ -494,6 +508,7 @@ function fxFrameInner(dt, cam) {
   fxS.tick = sc;
 
   // --- contacts: floor bounces, the rim, the board
+  if (P.dunkCueTouch > 0) fxDunkCue(atB, Math.abs(fxS.vx)); else fxS.dunk = null;
   if (!paused) {
     if (fxS.vy < -0.6 && v.y > 0.15 && b.y - r < 0.12) fxPlay('bounce', clamp01(-fxS.vy / 7) * 0.9 + 0.1, atB);
     if (fxS.rim !== null && lastRimHit !== fxS.rim) {
@@ -503,8 +518,10 @@ function fxFrameInner(dt, cam) {
       if (lv > 0.75) fxShake(0.08);
     }
     for (const h of HOOPS) {
-      if (Math.abs(b.x - h.boardX) < r + 0.1 && Math.abs(b.z) < BOARD.hw + 0.05 && b.y > BOARD.y0 - 0.05 && b.y < BOARD.y1 + 0.05 && fxS.vx * h.s > 0.4 && v.x * h.s < 0.1)
+      if (Math.abs(b.x - h.boardX) < r + 0.1 && Math.abs(b.z) < BOARD.hw + 0.05 && b.y > BOARD.y0 - 0.05 && b.y < BOARD.y1 + 0.05 && fxS.vx * h.s > 0.4 && v.x * h.s < 0.1) {
+        if (fxS.dunk && fxS.dunk.skip) { fxS.dunk.skip = false; continue; }   // M133: this touch has had its thud
         fxPlay('board', clamp01(Math.abs(fxS.vx) / 8) * 0.85 + 0.15, atB);
+      }
     }
   }
   fxS.rim = lastRimHit; fxS.vy = v.y; fxS.vx = v.x; fxS.sp = sp;
@@ -514,7 +531,8 @@ function fxFrameInner(dt, cam) {
   fxS.ctl = ctl.state;
   const lr = ctl.lastRelease;
   if (lr && lr !== fxS.lr) {
-    if (lr.finish === 'dunk' && !stuffed) { fxPlay('rim', 1, atB); fxPlay('board', 0.55, atB); fxShake(0.55, 1); fxPlay('ooh', 0.7); }
+    if (lr.finish === 'dunk' && P.dunkCueTouch > 0) {}   // M133: fxDunkCue has it
+    else if (lr.finish === 'dunk' && !stuffed) { fxPlay('rim', 1, atB); fxPlay('board', 0.55, atB); fxShake(0.55, 1); fxPlay('ooh', 0.7); }
     else if (lr.kind !== 'shot') fxPlay('whoosh', 0.8, atB);
   }
   fxS.lr = lr;
