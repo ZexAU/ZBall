@@ -609,11 +609,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M135: The fast court stops giving things away: the ball can get away from a dribbler, and a shot takes time
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before the learning night
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before the learning night
 Owner: agent
 Result: -
 Area: tools/court/court.py, tools/court/check.py, tools/court/measure.js
-CJ: start | new chat | The sim's first five faults, found by the mirror: braking, how long a shot takes, where a miss lands, throw-ins and the lines. Over an hour. Nothing in your game changes.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: M119's own list of holes (1 to 3), and M118's points 3 and 6.
 Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined"; a hole in the court is an outcome decided before the night: bots that learn from points find it within minutes and the night teaches nothing else. Three things cost something in the game and nothing on the court: holding the ball beside a defender, a shot, a sharp turn.
