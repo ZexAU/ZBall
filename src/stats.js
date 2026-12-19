@@ -56,7 +56,7 @@ function statsShotStart(from, aim, kind) {
     contest: shotContest, contestBy: shotContest > 0 ? HANDS.cBy : null, blockBy: null, defDist: def.on ? Math.hypot(d.x - feet.x, d.z - feet.z) : null,
     meter: STATS.meter ? STATS.meter.result : 'none', meterAt: STATS.meter ? STATS.meter.m : null,
     chance: aim && aim.chance, planned: aim && aim.planned,
-    p: aim && aim.chance != null ? aim.chance : fin && typeof shotCall !== 'undefined' && shotCall ? shotCall.p : null,   // the make chance, finishes too (the sim's chance stays as it was)
+    p: aim && aim.chance != null ? aim.chance : fin && typeof shotCall !== 'undefined' && shotCall ? shotCall.p : null,   // the make chance, finishes too (the sim's chance stays as it was); none for a dunk the physics decides (M116)
     clock: rules.on ? rules.shot : null, game: rules.on ? rules.game : null,
     fga: !!(typeof track !== 'undefined' && track && track.rules && !track.rules.ft),   // the box counted a field-goal attempt (rulesShotStart runs first); a foul on the miss takes it back (statsShotEnd)
     fouled: false, noBasket: false,

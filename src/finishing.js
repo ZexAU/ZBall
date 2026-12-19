@@ -546,6 +546,8 @@ function decideFinish(pd, at) {
   } else launchFinish(pd);
 }
 
+// M116: the call-out of a dunk the physics decides: the words and no chance (p null), because nobody knows one. The live panel takes p from here too (src/stats.js).
+function dunkCall(f) { shotCall = { p: null, timing: 'Dunk', why: (f.short > 0 ? ' · ' + Math.round(f.short * 100) + ' cm short' : '') + (shotContest > 0.02 ? ' · contest ' + shotContest.toFixed(2) : ''), result: null, until: Infinity }; }
 /* M50 (P.dunkPhysics): A DUNK GOES IN ONLY IF THE REAL HAND GETS THE BALL THERE. No make roll and no placed release point. At the top
    (where today's dunk rolls) the hand, which has carried the ball up on the arm's own length the whole way (finishBallPos, finishInReach),
    starts the slam from where it really is: it pushes toward the release point over the rim's centre (the same point a made dunk is let go
@@ -635,7 +637,7 @@ function dunkTouch(at) {
   setState('free', 'shot'); ctl.cooldown = P.pickupCooldown;
   ctl.lastRelease = { kind: 'shot', finish: 'dunk', x: q.x, z: q.z, t: simTime, v: m.v, hand: null, aimD: 0, aimY: H.y, apex: false, crossed: false };
   Object.assign(ballState, { peak: null, bounces: 0, rising: false });
-  startShotTrack(q, { h: H }, 'shot'); if (track) track.dist = f.d;
+  dunkCall(f); startShotTrack(q, { h: H }, 'shot'); if (track) track.dist = f.d;
   def.releaseT = simTime; def.blockDone = true; def.sinceRel = 0; def.blockStep = -1;
   touch(); statsBlock(p); endShot(false, 'blocked');
   return true;
@@ -649,7 +651,7 @@ function launchDunkPhys(pd, at, v) {
   const handAt = { x: at.x + f.ux * -0.08, y: at.y + r * 0.8, z: at.z + f.uz * -0.08 };
   ctl.lastRelease = { kind: 'shot', finish: 'dunk', x: at.x, z: at.z, t: simTime, v, hand: handAt, aimD: 0, aimY: H.y, apex: false, crossed: false };
   Object.assign(ballState, { peak: null, bounces: 0, rising: false });
-  startShotTrack(at, { h: H }, 'shot'); if (track) track.dist = f.d;
+  dunkCall(f); startShotTrack(at, { h: H }, 'shot'); if (track) track.dist = f.d;
   if (track && pd.slam && pd.slam.crossed) track.prevY = H.y;   // it went down through the ring in the hand: the scorer counts the crossing (src/scoring.js) if it is still inside, going down
   def.releaseT = simTime; def.blockDone = true; def.sinceRel = 0; def.blockStep = -1;
   dunkGripTake(H, handAt, pd.slam && pd.slam.side); fxDunkGo(!!pl.dunkGrip);   // the sound only (src/fx.js)

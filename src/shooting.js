@@ -155,7 +155,7 @@ const _mv = new THREE.Vector3();
 // SHOT CALL-OUT: the make chance next to the shooter from release until shortly after the result.
 const callEl = document.getElementById('shotcall'), callP = callEl.querySelector('.p'), callR = callEl.querySelector('.r'), callT = callEl.querySelector('.t'), callW = callEl.querySelector('.w');
 const CALL_GREEN = '#2fd26e', CALL_AMBER = '#ffb04a', CALL_RED = '#ff5a1f';
-let shotCall = null;   // { p, timing, why, result, until }
+let shotCall = null;   // { p, timing, why, result, until }; p null: a dunk by physics, no chance to show (M116, src/finishing.js dunkCall)
 // The percentage is coloured by the chance itself (callHigh and up green, under callLow red, amber between);
 // the meter timing word keeps its own colour (Green green, Early/Late amber).
 function showShotCall(ch, meter, contest) {
@@ -172,7 +172,7 @@ function updateShotCall(pp) {
   callEl.style.display = 'block';
   callEl.style.transform = 'translate(' + ((_mv.x * 0.5 + 0.5) * innerWidth + 66).toFixed(0) + 'px,' + ((-_mv.y * 0.5 + 0.5) * innerHeight - 78).toFixed(0) + 'px)';
   const c = shotCall;
-  callP.textContent = Math.round(c.p * 100) + '%';
+  callP.textContent = c.p == null ? '' : Math.round(c.p * 100) + '%';
   callP.style.color = c.p >= P.callHigh ? CALL_GREEN : c.p < P.callLow ? CALL_RED : CALL_AMBER;
   callR.textContent = c.result || '';
   callR.style.color = c.result === 'MAKE' ? CALL_GREEN : CALL_RED;

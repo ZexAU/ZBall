@@ -81,7 +81,7 @@ function liveDefTag() {
 }
 
 /* ---------------- the numbers ---------------- */
-// Expected and real points from a team's shots this game (free throws count one).
+// Expected and real points from a team's shots this game (free throws count one). A shot with no chance (p null: a dunk by physics, M116) is in neither.
 function liveShotSums() {
   const out = { home: { x: 0, pts: 0, n: 0, ch: 0, chN: 0 }, away: { x: 0, pts: 0, n: 0, ch: 0, chN: 0 } };
   for (const s of STATS.shots) {
@@ -143,7 +143,7 @@ function liveShotLine(s, air) {
 }
 function liveShotsHtml() {
   const sums = liveShotSums();
-  let h = '<h3>Shot quality</h3><table><tr><th></th><th>Expected</th><th>Scored</th><th>Diff</th><th>Avg look</th></tr>';
+  let h = '<h3>Shot quality' + (P.dunkPhysics > 0 ? '<span>dunks left out</span>' : '') + '</h3><table><tr><th></th><th>Expected</th><th>Scored</th><th>Diff</th><th>Avg look</th></tr>';
   for (const team of ['home', 'away']) {
     const o = sums[team], d = o.pts - o.x;
     h += '<tr class="team"><td><i style="background:' + LIVE_COL[team] + '"></i>' + liveEsc(TEAM_NAME[team]) + '</td><td>' + o.x.toFixed(1) + '</td><td class="pts">' + o.pts + '</td><td>' + (o.n ? (d >= 0 ? '+' : '') + d.toFixed(1) + (d >= 3 ? ' <em class="hot">Hot</em>' : d <= -3 ? ' <em class="cold">Cold</em>' : '') : '-') +

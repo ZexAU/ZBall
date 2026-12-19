@@ -48,7 +48,8 @@ own games, or Off. It hides the debug read-out and the controls box while it sho
 
 - **Box score:** each team, and each player in 2v2, as the game goes (the same numbers the record keeps).
 - **Shot quality:** every shot as it goes up with its make chance, contest and timing grade, then the result; and each
-  team's expected points (make chance times the shot's worth, summed) against what those shots scored.
+  team's expected points (make chance times the shot's worth, summed) against what those shots scored. A dunk shows no chance and is
+  in neither sum while the physics decides it (`dunkPhysics`, M116): nobody knows its chance.
 - **On the ball:** what the bot with the ball intends ("Hunting a three", "Driving, lane open") and the value of every
   option it is weighing, in the panel and as a small bubble over its head. The defender's bot gets a short tag.
 - **Graphs:** the score, a simple win chance (the lead against how much the score can still swing in the time left,
