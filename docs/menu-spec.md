@@ -269,6 +269,10 @@ and **Build**, then move to the next seat. There is no game-wide bot type that o
 MyZBall player and every ZBall default from the My Player gallery (plus **Standard**, the game's own bot), so a build saved in My Player
 shows in every seat's list; its ratings are the build's, already held under the height ceilings. The same panel serves the Game setup screen
 in a Quick Game (Blue 2, Red 1 and Red 2). The settings are kept per player (`SLOT_CFG`, src/rules.js) and applied on **Apply and restart**.
+**What a box says is what plays (M144):** Standard is one fixed player, the default defender's body (1.98 m) with the balanced ratings, whatever was
+played before; the tuning panel's defender values are for Free play and Practice. **Your saved players change only by your own edit:** in My player, or
+in My ratings in a game you are playing, where the rating you change goes to the player you are playing as, at once. A default is read only: changed in
+My ratings it stays in your seat as "Slasher (changed)" until you pick another player, and nothing is saved over. Starting, applying or watching writes nothing.
 **[now]**
 
 ### 7.5 Multiplayer

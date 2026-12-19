@@ -25,6 +25,16 @@ let GP = (() => {
 const gpSave = () => { try { localStorage.setItem(GP_KEY, JSON.stringify(GP)); } catch (e) {} };
 const gpAll = () => [...GP.mine.map(p => ({ ...p, own: true })), ...gpDefaults()];
 const gpGet = id => gpAll().find(p => p.id === id) || null;
+// WHO YOU ARE PLAYING AS (M144): the gallery player in your seat, and whether you have changed a default since (then your seat keeps the change).
+// A change in My ratings while you play is yours: it goes to that player if it is one of your own, only what you changed, at once.
+const MY = { id: (gpAll().find(p => BUILD_KEYS.every(k => Math.abs(P[k] - p.b[k]) < 1e-6)) || { id: null }).id, now: false };
+function myTweak(was) {
+  if (watch.on) return;
+  const keys = BUILD_KEYS.filter(k => P[k] !== was[k]), mine = GP.mine.find(p => p.id === MY.id);
+  if (!keys.length) return;
+  if (mine && !MY.now) { for (const k of keys) mine.b[k] = P[k]; gpSave(); } else MY.now = true;
+}
+function myPreset(k) { if (!watch.on) { MY.id = k; MY.now = !gpPlayNow().includes(k); } }
 const gpPlayNow = () => { const l = GP.playNow.filter(id => gpGet(id)); return l.length ? l : [gpAll()[0].id]; };
 const gpFav = id => GP.fav.includes(id);
 const gpOrder = list => [...list.filter(p => gpFav(p.id)), ...list.filter(p => !gpFav(p.id))];

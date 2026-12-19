@@ -21,9 +21,26 @@ const teamCanPlay = team => team === 'home' || ((!!P.oppBot || A1.ctrl === 'remo
 // the ball handler's code on its player's body and the other team the defender's (src/players.js binds the matchup).
 const roles = { pl: 'home' };
 goalRule = x => rules.on ? attacks(roles.pl) : hoopFor(x);   // src/hoop.js goalFor
-const OFF_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'rateFree', 'rateRebound', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
+const OFF_KEYS = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'rateClose', 'rateMid', 'rateThree', 'rateDunk', 'rateFree', 'rateRebound', 'rateHandle', 'jogSpeed', 'sprintSpeed', 'jumpSpeed', 'accel', 'decel'];
 const DEF_KEYS = ['defPreset', 'defHeight', 'defWingspan', 'defWeight', 'defStrength', 'defVertical', 'defBlock', 'defPerim', 'defRebound'];
 const pickKeys = keys => Object.fromEntries(keys.map(k => [k, P[k]]));
+// WHOSE VALUES ARE WHOSE (M144). P holds the values of whoever is on the ball and whoever guards him, so it says nothing about your own player or
+// about the tuning panel's defender. Those two live with their players (H1's attacking half, A1's defending half). When a seat is given another
+// body for a game (a build picked on the setup screen, Standard, Blue 1 while you watch) what was there is kept in LENT until the next game starts.
+const LENT = { off: null, def: null };
+const ownOff = () => LENT.off || (CTX.menu || CTX.att === H1 ? pickKeys(OFF_KEYS) : H1.kit.off);
+const ownDef = () => LENT.def || (CTX.menu || CTX.dfn === A1 ? pickKeys(DEF_KEYS) : A1.kit.def);
+// Before a new game: your player and the panel's defender have their own values again, and P says so for rolesInit (game) or for the men bound now (free play).
+function ownBack(game) {
+  const off = ownOff(), def = ownDef();
+  if (CTX.menu) ctxMenu(false);
+  if (!game && !LENT.off && !LENT.def) return;
+  LENT.off = LENT.def = null;
+  H1.kit.off = { ...off }; A1.kit.def = { ...def };
+  if (game || CTX.att === H1) Object.assign(P, off);
+  if (game || CTX.dfn === A1) Object.assign(P, def);
+  if (typeof applyPlayerSize === 'function' && !game) applyPlayerSize();
+}
 const teamOf = who => who === 'def' || who === 'help' ? other(roles.pl) : roles.pl;
 // Each player's values for both ends: home attacks with your build and defends with your height, wingspan, weight, strength
 // and jump (src/players.js kitVertical) and your block and perimeter defence ratings (src/ratings.js); away defends with the defender's build and attacks with the opponent's
@@ -43,7 +60,7 @@ function rolesInit() {
   for (const p of players) if (p.seat > 2) p.kit = { off: { ...A1.kit.off }, def: { ...A1.kit.def } };   // 5v5's extra seats (src/five.js) the same
 }
 // PER-SLOT SETTINGS (the setup screens, src/menuplay.js): each bot seat has its own difficulty, style and build, kept here by player id
-// ({ iq, profile, build: a gallery player id }, any of them missing = as the game-wide settings say). Applied after every new game's
+// ({ iq, profile, build: a gallery player id, or null for Standard }, any of them missing = as the game-wide settings say). Applied after every new game's
 // kits are made (rulesStart), so Restart game keeps the lineup. Nothing here changes how a bot plays or what a rating does.
 const SLOT_CFG = {};
 const SLOT_PLAYER = () => ({ b1: H1, b2: H2, r1: A1, r2: A2 });
@@ -55,6 +72,15 @@ function kitFromBuild(b) {
   Object.assign(P, was);
   return { off, def };
 }
+// STANDARD: the game's own bot, always the same man: the default defender's body with the balanced ratings (what rolesInit gives red with nothing changed)
+function kitStandard() {
+  const off = { ...Object.fromEntries(OFF_KEYS.map(k => [k, DEFAULTS[k]])), ...Object.fromEntries(OFF_KEYS.filter(k => k in PLAYER_PRESETS.balanced).map(k => [k, PLAYER_PRESETS.balanced[k]])) };
+  off.decel = Math.round(off.accel * DEFAULTS.decel / DEFAULTS.accel);
+  const def = Object.fromEntries(DEF_KEYS.map(k => [k, DEFAULTS[k]]));
+  return { off: Object.assign(off, { plHeight: def.defHeight, plWingspan: def.defWingspan, plWeight: def.defWeight, rateStrength: def.defStrength, rateRebound: def.defRebound }), def };
+}
+// The menu's games (src/menu.js): a seat nobody has set plays Standard, as its box says.
+function slotCfgFill() { const at = SLOT_PLAYER(); for (const s in at) { const c = SLOT_CFG[at[s].id] = SLOT_CFG[at[s].id] || {}; if (c.build === undefined) c.build = null; } }
 function slotCfgApply() {
   const at = SLOT_PLAYER();
   for (const s in at) {
@@ -64,8 +90,11 @@ function slotCfgApply() {
       if (c.iq != null) bot.iqSpec = c.iq;
       if (c.profile !== undefined) bot.configure({ profile: c.profile === 'hand' || !c.profile ? undefined : c.profile });
     }
-    const g = c.build && typeof gpGet === 'function' ? gpGet(c.build) : null;
-    if (g) { const k = kitFromBuild(g.b); p.kit.off = k.off; p.kit.def = k.def; if (s === 'b1') p.kit.jumpFromOff = true; }
+    if (c.build === undefined) continue;
+    const g = c.build && typeof gpGet === 'function' ? gpGet(c.build) : null, k = g ? kitFromBuild(g.b) : kitStandard();
+    if (p === H1) LENT.off = p.kit.off;
+    if (p === A1) LENT.def = p.kit.def;
+    p.kit.off = k.off; p.kit.def = k.def;
   }
   if (CTX.att && CTX.dfn) { Object.assign(P, CTX.att.kit.off, CTX.dfn.kit.def); if (typeof applyPlayerSize === 'function') applyPlayerSize(); }   // the bound pair's values live in P
 }
@@ -109,6 +138,7 @@ function rulesStart() {
   rules.on = rules.mode !== 'off';
   if (roles.pl !== 'home') rolesSwap('home');
   if (five()) fiveStart();   // M90: the first four on the ball, and whether the other six may have it this game (src/five.js)
+  ownBack(rules.on);
   if (rules.on) { rolesInit(); slotCfgApply(); }
   if (typeof ownColAll === 'function') ownColAll();   // M13: players who start the game in a role they keep get their own collider too (nothing with ownCapsule off)
   rules.box = { home: blankBox(), away: blankBox() }; statsNewGame();

@@ -17,7 +17,7 @@ const add = (f, key, min, max, step, name, tip, fn) => {
   const c = f.add(P, key, min, max, step).name(name);
   c.domElement.title = tip;
   let before = P[key];
-  c.onChange(() => { fn && fn(); }).onFinishChange(v => { log('TUNE', name + ': ' + before + ' -> ' + v); before = v; save(); });
+  c.onChange(() => { fn && fn(); }).onFinishChange(v => { log('TUNE', name + ': ' + before + ' -> ' + v); before = v; if (typeof ownTune === 'function') ownTune([key]); save(); });
   return c;
 };
 const fW = gui.addFolder('World');
@@ -372,6 +372,7 @@ function applyDefPreset(v, src = 'TUNE') {
   const b = DEF_PRESETS[v]; if (!b) return;
   P.defPreset = v;
   for (const k of ['defHeight', 'defWingspan', 'defWeight', 'defStrength', 'defVertical', 'defBlock', 'defPerim', 'defRebound']) P[k] = b[k];
+  if (typeof ownTune === 'function') ownTune(DEF_KEYS);
   for (const c of gui.controllersRecursive()) c.updateDisplay();
   log(src, 'Defender build: ' + b.label + ' (height ' + b.defHeight + ' m, wingspan ' + b.defWingspan + ' m, ' + b.defWeight + ' kg, strength ' + b.defStrength + ', jump ' + b.defVertical + ' m, block ' + b.defBlock + ')'); save();
 }
@@ -632,7 +633,7 @@ add(fC, 'followHeight', 1, 12, 0.1, 'Follow height', 'Follow camera height.');
 add(fC, 'camSmooth', 1, 30, 0.5, 'Smoothing', 'Higher sticks closer to the player.');
 add(fC, 'ballBias', 0, 1, 0.01, 'Lean to ball', 'How much the camera centres between player and ball.');
 const actions = {
-  reset: () => { Object.assign(P, DEFAULTS); save(); applyPlayerSize(); apply.gravity(); apply.hz(); apply.ball(); apply.spinDamping(); gui.controllersRecursive().forEach(c => c.updateDisplay()); toast('Defaults restored'); log('TUNE', 'All values reset to defaults'); },
+  reset: () => { Object.assign(P, DEFAULTS); if (typeof ownTune === 'function') ownTune(DEF_KEYS); save(); applyPlayerSize(); apply.gravity(); apply.hz(); apply.ball(); apply.spinDamping(); gui.controllersRecursive().forEach(c => c.updateDisplay()); toast('Defaults restored'); log('TUNE', 'All values reset to defaults'); },
   copy: async () => {
     try { await navigator.clipboard.writeText(JSON.stringify(P, null, 2)); toast('Values copied'); }
     catch (e) { toast('Copy was blocked by the browser'); }

@@ -75,7 +75,7 @@ function presetOverall(k) { const was = pickBuild(); for (const n of PLAYER_KEYS
 function applyPlayerPreset(k) {
   const b = PLAYER_PRESETS[k]; if (!b) return;
   for (const n of PLAYER_KEYS) P[n] = b[n];
-  setQuick(b.accel); applyPlayerSize(); syncBlock(); menuSync();
+  setQuick(b.accel); applyPlayerSize(); syncBlock(); menuSync(); myPreset(k);
   const o = buildOverall().overall;
   log('MENU', 'Player build: ' + b.label + ', overall ' + o + (buildCapOn() && o > P.buildCap ? ' (over the ' + P.buildCap + ' cap: a special)' : '') + ' (' + b.plHeight + ' m tall, ' + b.plWingspan + ' m wingspan, ' + b.plWeight + ' kg, strength ' + b.rateStrength + ', close ' + b.rateClose + ', mid ' + b.rateMid + ', three ' + b.rateThree + ', free throws ' + b.rateFree + ', dunk ' + b.rateDunk + ', handling ' + b.rateHandle + ', block ' + b.rateBlock + ', perimeter defence ' + b.ratePerim + ', jog ' + b.jogSpeed + ' m/s, sprint ' + b.sprintSpeed + ' m/s, jump ' + jumpCm(b.jumpSpeed) + ' cm, quickness ' + b.accel + ')');
 }
@@ -105,11 +105,12 @@ const RATING_DESC = {
   vertical: () => 'How high you jump: ' + jumpCm(P.jumpSpeed) + ' cm. Jump shots rise with it, so a higher release is harder to block. 99 is the best vertical ever tested.' + ceilText('vertical'),
 };
 function buildChange(id, fn) {
+  const was = pickBuild();
   buildTry(fn);
   if (id === 'height' || id === 'wingspan') applyPlayerSize();
   if (id === 'block' || id === 'perim') syncBlock();
   if (id === 'height') { const c = ratingsClampToBody(); if (c) { log('MENU', 'New height lowers the ceilings: ' + c); toast('Taller or shorter changes your limits: ' + c); } }
-  menuSync();
+  myTweak(was); menuSync();
 }
 // what a rating costs now, and what one more step of it (a point, a cm, a kg) would add to the overall (height also
 // changes what athleticism costs, so the step is priced on the whole build)
@@ -259,7 +260,7 @@ const myPlayerRows = () => [menuRow('Player build'), menuRow('Overall'), ...cate
 // apply the flow's picks to the engine, then play. The slots say who is in the game; the engine's switches (the teammate,
 // the defender, team size, watching) follow from them.
 function setupStart() {
-  setupFix();
+  setupFix(); slotCfgFill();
   const t = setup.type, s = setup.slots;
   if (watch.on && t !== 'watch') watchSet(false);
   const two = setupSize() === 2 && has2v2();
@@ -361,7 +362,7 @@ const gameMenu = (() => {
   const bdActive = () => title && open && bdOn && !inMulti();
   function bdTick() {
     const want = title && open && bdAllowed();
-    if (want && !bdOn && !inMulti()) { if (!watch.on) watchSet(true, true); bdOn = true; render(); }
+    if (want && !bdOn && !inMulti()) { if (!watch.on) { slotCfgFill(); watchSet(true, true); } bdOn = true; render(); }
     else if (!want && bdOn) { bdOn = false; if (title && open && !bdPref() && watch.on) watchSet(false, true); render(); }
   }
   function watchLive() {

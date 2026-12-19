@@ -317,6 +317,7 @@ AV.bot = Object.assign(new Bot({ name: 'Animation viewer' }), { reset() {}, defe
 // Your own values are put back on exit.
 function avStandardBody() {
   const keys = [...BUILD_KEYS, ...DEF_KEYS, 'oppBuild'];
+  ownBack(); AV.slots = { ...SLOT_CFG }; for (const k in SLOT_CFG) delete SLOT_CFG[k];   // M144: your own values, and no seat keeps a body from the last game's setup
   AV.body = Object.fromEntries(keys.map(k => [k, P[k]]));
   const b = PLAYER_PRESETS.balanced;
   for (const n of PLAYER_KEYS) P[n] = b[n];
@@ -332,7 +333,7 @@ function avSceneBuild(name) {
   if (CTX.att) { CTX.att.kit.off = pickKeys(OFF_KEYS); kitSize(CTX.att, 'off'); }   // the seat keeps its own body (src/players.js): give it this one
   applyPlayerSize(); AV.buildNow = want;
 }
-function avRestoreBody() { if (!AV.body) return; Object.assign(P, AV.body); AV.body = null; rolesInit(); applyPlayerSize(); }
+function avRestoreBody() { if (!AV.body) return; rolesSwap('home', true); Object.assign(SLOT_CFG, AV.slots); Object.assign(P, AV.body); AV.body = null; rolesInit(); applyPlayerSize(); }
 function animViewOpen() {
   if (animView.open) return;
   if (watch.on) watchSet(false, true);

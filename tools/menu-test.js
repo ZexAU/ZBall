@@ -339,6 +339,115 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   for (const d of ctxs.dups) fail('duplicate option: ' + d);
   for (const t of ctxs.tools) fail('Tools (or the animation viewer or tuning panel) is reachable from ' + t);
   if (!ctxs.dups.length && !ctxs.tools.length) console.log('ok   every option once per menu, and Tools only on the main menu (' + Object.entries(ctxs.maps).map(([k, v]) => k + ' ' + v.length).join(', ') + ')');
+  // M144: every seat plays what its box says, and starting a game changes no saved player. Through the real screen with the pad, from the main menu
+  // (the game behind it running, another man on the ball each time) and by Apply and restart, also after watching. A page of its own, so nothing
+  // above has set anything.
+  const own = await open(await browser.newContext(), ROOT, { freeze: true }), seatPlay = await own.page.evaluate(async () => {
+    const out = { fails: [], starts: 0, applies: 0, watched: 0, checks: 0, seats: 0, onBall: {}, wrong: 0, body: 0, savedChanged: 0 }, fail = m => { if (out.fails.length < 12) out.fails.push(m); };
+    const pad = { index: 0, connected: true, id: 'fake', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    navigator.getGamepads = () => [pad];
+    const BTN = { cross: 0, circle: 1, view: 8, options: 9, up: 12, down: 13, left: 14, right: 15 };
+    const frame = () => { const i = gameMenu.filter(input.sample()); gameMenu.tick(); return i; };
+    const tap = (n, k = 1) => { for (let i = 0; i < k; i++) { pad.buttons[BTN[n]].pressed = true; frame(); pad.buttons[BTN[n]].pressed = false; frame(); } };
+    const q = s => document.querySelector(s), selName = () => { const e = q('#menu li.sel .name'); return e ? e.textContent : null; };
+    const go = name => { let g = 0; while (selName() !== name && g++ < 20) tap('down'); if (selName() !== name) throw new Error('the pad did not reach "' + name + '"'); tap('cross'); };
+    const selId = () => { const e = q('#menu .sbox.sel, #menu .pill.sel'); return e ? e.dataset.slot || (e.dataset.start ? 'start' : e.dataset.pill) : null; };
+    const N0 = { x: 0, y: 0, sprint: false, protect: false };
+    const play = s => { for (let i = 0; i < s * P.hz; i++) window.__demo.play(1, { ...N0 }); };
+    const at = { b1: H1, b2: H2, r1: A1, r2: A2 };
+    // two saved players, the first as CJ's; what is saved now is what must be saved at the end
+    GP.mine = [{ id: 'monkey', name: 'Dunk monkey', colour: '#ff7a2f', b: gpFull({ ...PLAYER_PRESETS.balanced, plHeight: 2.20, plWingspan: 2.31, plWeight: 121, rateThree: 25, rateMid: 25, rateFree: 25, rateDunk: 99, rateHandle: 31, rateBlock: 91, jumpSpeed: 4.9 }) },
+      { id: 'guard', name: 'Small one', colour: '#4aa8ff', b: gpFull({ ...PLAYER_PRESETS.shooter, plHeight: 1.75, plWingspan: 1.80, plWeight: 76, rateThree: 91 }) }];
+    GP.playNow = ['monkey', 'guard', ...Object.keys(PLAYER_PRESETS)]; gpSave();
+    const key = 'zball.gallery', saved = localStorage.getItem(key), mine = JSON.stringify(GP.mine);
+    const savedSame = tag => { if (localStorage.getItem(key) !== saved || JSON.stringify(GP.mine) !== mine) { out.savedChanged++; fail(tag + ': a saved player changed'); GP = JSON.parse(saved); gpSave(); } };
+    // what a box's words mean: a gallery player's build, or Standard (the default defender's body, balanced ratings)
+    const D0 = DEFAULTS, STD = { plHeight: D0.defHeight, plWingspan: D0.defWingspan, plWeight: D0.defWeight, rateStrength: D0.defStrength, vert: D0.defVertical, jumpSpeed: PLAYER_PRESETS.balanced.jumpSpeed, rateDunk: 75, rateThree: 75, rateMid: 75, rateClose: 75, rateHandle: 75, sprintSpeed: PLAYER_PRESETS.balanced.sprintSpeed, accel: PLAYER_PRESETS.balanced.accel, rateBlock: D0.defBlock, ratePerim: D0.defPerim };
+    const boxes = () => Object.fromEntries([...document.querySelectorAll('#menu .sbox')].map(n => {
+      const you = n.classList.contains('you'), t = n.querySelector('.who small').textContent, name = you ? t : t.split(' · ')[1];
+      const g = name === 'Standard' ? null : gpAll().find(p => name === (you ? p.name : p.name + ' ' + gpInfo(p.b).overall));
+      if (name !== 'Standard' && !g) fail('a box says "' + name + '", which is nobody');
+      return [n.dataset.slot, { name, b: g ? { ...g.b, vert: kitVertical(g.b) } : STD }];
+    }));
+    const OFF = ['plHeight', 'plWingspan', 'plWeight', 'rateStrength', 'jumpSpeed', 'rateDunk', 'rateThree', 'rateMid', 'rateClose', 'rateHandle', 'sprintSpeed', 'accel'];
+    const DEF = { plHeight: 'defHeight', plWingspan: 'defWingspan', plWeight: 'defWeight', rateStrength: 'defStrength', vert: 'defVertical', rateBlock: 'defBlock', ratePerim: 'defPerim' };
+    const read = (tag, box) => { for (const s in box) {
+      const p = at[s], w = box[s].b, a = p === CTX.att ? P : p.kit.off, d = p === CTX.dfn ? P : p.kit.def, bad = [];
+      for (const k of OFF) if (!(Math.abs(a[k] - w[k]) < 1e-9) && !(k === 'rateHandle' && !('rateHandle' in p.kit.off) && Math.abs(P.rateHandle - w[k]) < 1e-9)) bad.push(k + ' ' + (k in a ? a[k] : P[k]) + ' for ' + w[k]);
+      for (const k in DEF) if (!(Math.abs(d[DEF[k]] - w[k]) < 1e-9)) bad.push(DEF[k] + ' ' + d[DEF[k]] + ' for ' + w[k]);
+      if (Math.abs(bodySize(p).h - w.plHeight) > 1e-9) bad.push('body ' + bodySize(p).h + ' m for ' + w.plHeight);
+      out.checks++; if (bad.some(m => !m.startsWith('rateHandle'))) out.body++; if (bad.length) { out.wrong++; fail(tag + ', ' + s + ' (box: ' + box[s].name + '): ' + bad.join(', ')); }
+    } };
+    // the focus on a control (how the d-pad gets there is checked above)
+    const on = id => { const n = document.querySelector(id === 'size' ? '#menu .pill[data-pill="size"]' : '#menu .sbox[data-slot="' + id + '"]'); gameMenu.cust.focus(+n.dataset.r, +n.dataset.c); if (selId() !== id) throw new Error('the focus is on ' + selId() + ', not on ' + id); };
+    // sit every bot seat on a build: n steps right on its Build row
+    const pick = (n, two, watching) => {
+      (two ? ['b1', 'r1', 'r2', 'b2'] : ['b1', 'r1']).forEach((s, i) => { on(s);
+        if (s === 'b1' && !watching) { tap('right', n % 3); return; }
+        tap('cross'); tap('down', 2); let g = 0, want = BUILD_CHOICES()[(n * 3 + i * 2) % (BUILD_CHOICES().length + 3)] || null;   // about a third of the seats on Standard
+        const now = () => document.querySelector('#menu .prow.sel b').textContent.replace(/[‹›]/g, '').trim();
+        while (now() !== buildLabel(want) && g++ < 12) tap('right'); tap('circle'); });
+    };
+    const begin = (tag, two) => {   // read the boxes, press Start, read the players now and after 30 s of play
+      const box = boxes(); out.seats += Object.keys(box).length; let g = 0; while (selId() !== 'start' && g++ < 6) tap('down'); tap('cross');
+      if (gameMenu.open) throw new Error(tag + ': Start did not start');
+      savedSame(tag + ', at Start'); read(tag + ', at Start', box); play(15); read(tag + ', after 15 s', box); play(15); read(tag + ', after 30 s', box); savedSame(tag + ', after 30 s');
+    };
+    const yes = () => { tap('options'); go('Quit to main menu'); go('Yes, leave'); };
+    try {
+      frame(); gameMenu.showTitle(true); frame();
+      for (let n = 0; n < 20; n++) {
+        const two = n % 2 === 1, tag = 'round ' + n + (two ? ' 2v2' : ' 1v1');
+        if (!gameMenu.backdrop) throw new Error('no game behind the main menu');
+        // the game behind the menu runs until the next man has the ball
+        const men = twoOn() ? [H2, A1, A2, H1] : [A1, H1], man = men[(n >> 1) % men.length];
+        for (let i = 0; i < 240 && !(CTX.att === man && i > 1); i++) play(0.5);
+        out.onBall[CTX.att.id] = (out.onBall[CTX.att.id] || 0) + 1;
+        const watchFirst = n % 4 === 2;
+        if (watchFirst) {   // step into the game behind the menu, set its seats, watch it, and come back
+          tap('view'); if (gameMenu.open || !watch.on) throw new Error('could not step into the game');
+          tap('options'); go('Watch setup'); if (n % 8 === 2) { on('size'); tap('right'); }
+          pick(n + 1, setupSize() === 2, true); begin(tag + ' watched', setupSize() === 2); out.applies++; out.watched++; yes(); frame();
+        }
+        go('Play'); go('Quick Game'); go(two ? '2v2' : '1v1');
+        if (!q('#menu .sbox.you')) { tap('left'); tap('cross'); }
+        pick(n, two, false); begin(tag + ' from the main menu', two); out.starts++;
+        if (!watchFirst) { tap('options'); go('Game setup'); pick(n + 5, two, false); begin(tag + ' Apply and restart', two); out.applies++; }
+        yes(); frame();
+      }
+      // A change in My ratings while you play: yours, at once, only what you changed; still there after Restart, Apply and a new Start, whoever had the ball
+      const you = () => { const a = CTX.att === H1 ? P : H1.kit.off; return a.rateDunk; };
+      const change = () => { tap('options'); go('My ratings'); go('Finishing'); let g = 0; while (selName() !== 'Dunk' && g++ < 5) tap('down'); tap('left'); tap('circle', 3); };
+      const start = who => { go('Play'); go('Quick Game'); go('1v1'); if (!q('#menu .sbox.you')) { tap('left'); tap('cross'); } let g = 0; while (!q('#menu .sbox.you .who small').textContent.startsWith(who) && g++ < 12) tap('right'); if (g > 11) throw new Error('no ' + who); g = 0; while (selId() !== 'start' && g++ < 6) tap('down'); tap('cross'); };
+      out.tweak = [];
+      for (const ball of ['home', 'away']) {
+        start('Dunk monkey'); for (let i = 0; i < 400 && roles.pl !== ball; i++) play(0.5);
+        const was = JSON.parse(JSON.stringify(GP.mine)), d0 = you(); change(); const d1 = you();
+        tap('options'); go('Restart game'); const d2 = you(); tap('options'); go('Game setup'); let g = 0; while (selId() !== 'start' && g++ < 6) tap('down'); tap('cross'); const d3 = you(); yes(); frame(); play(20); start('Dunk monkey'); const d4 = you();
+        out.tweak.push([ball, d0, d1, d2, d3, d4]);
+        if (d1 !== d0 - 1 || d2 !== d1 || d3 !== d1 || d4 !== d1) fail('a change in My ratings did not last (' + ball + ' on the ball): ' + [d0, d1, d2, d3, d4].join(', '));
+        was[0].b.rateDunk = d1; if (JSON.stringify(was) !== JSON.stringify(GP.mine)) fail('a change in My ratings changed more than that rating of that player');
+        yes(); frame();
+      }
+      // playing a default, which is read only: the change stays in your seat, and no saved player gets it
+      const kept = JSON.stringify(GP.mine); start('Slasher'); const s0 = you(); change(); yes(); frame(); play(20);
+      go('Play'); go('Quick Game'); go('1v1'); const said = q('#menu .sbox.you .who small').textContent; let g = 0; while (selId() !== 'start' && g++ < 6) tap('down'); tap('cross'); const s1 = you();
+      out.tweak.push(['default', s0, s1, said]);
+      if (s1 !== s0 - 1 || said !== 'Slasher (changed)') fail('a change to a default did not last: ' + [s0, s1, said].join(', ')); if (JSON.stringify(GP.mine) !== kept) fail('a change to a default was written to a saved player');
+      yes(); frame();
+      // the tuning panel's defender: not Standard, but Free play and Practice, whatever was played since
+      watchSet(false, true); P.rulesMode = 'off'; rulesStart(); P.defHeight = 2.05; P.defBlock = 77; gameMenu.showTitle(true); frame(); play(20);
+      start('Small one'); if (P.defHeight !== D0.defHeight || A1.kit.def.defBlock !== D0.defBlock) fail('Standard took the tuning panel\'s defender: ' + P.defHeight); for (let i = 0; i < 400 && roles.pl !== 'away'; i++) play(0.5); save();
+      const st = JSON.parse(localStorage.getItem(STORE)); if (st.defHeight !== 2.05 || st.plHeight !== 1.75) fail('the saved settings hold somebody else\'s body: ' + st.defHeight + ', you ' + st.plHeight);
+      yes(); frame(); play(20); go('Play'); go('Practice'); if (watch.on || rules.on) throw new Error('Practice did not start');
+      out.practice = [P.defHeight, P.defBlock, P.plHeight]; if (P.defHeight !== 2.05 || P.defBlock !== 77 || P.plHeight !== 1.75) fail('Practice: defender ' + P.defHeight + ' m, block ' + P.defBlock + ', you ' + P.plHeight + ' m');
+    } catch (e) { out.fails.push('stopped: ' + e.message); }
+    return out;
+  });
+  for (const f of seatPlay.fails) fail('seat bodies: ' + f);
+  for (const e of own.errors.filter(e => !/Failed to load resource/.test(e))) fail('seat bodies, page error: ' + e);
+  console.log((seatPlay.fails.length ? '     ' : 'ok   ') + 'every seat plays its box: ' + seatPlay.starts + ' starts from the main menu (on the ball behind it: ' + Object.entries(seatPlay.onBall).map(([k, v]) => k + ' ' + v).join(', ') + '), ' + seatPlay.applies + ' Apply and restart (' + seatPlay.watched + ' watched), ' +
+    seatPlay.checks + ' readings, ' + seatPlay.wrong + ' differ (' + seatPlay.body + ' in more than handling); saved players changed ' + seatPlay.savedChanged + ' times; My ratings ' + JSON.stringify(seatPlay.tweak) + ', Practice ' + JSON.stringify(seatPlay.practice));
   const bad = errors.filter(e => !/Failed to load resource/.test(e)); if (bad.length) fail('page errors: ' + bad.join(' | '));
   await browser.close();
   console.log(failed ? failed + ' menu check(s) failed' : 'Menu check passed');

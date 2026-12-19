@@ -388,7 +388,7 @@ function watchSet(on, quiet) {
   if (on === watch.on) return;
   watch.on = on;
   if (on) {
-    watch.saved = { rulesMode: P.rulesMode, mateOn: P.mateOn, defOn: P.defOn, oppBot: P.oppBot, build: pickBuild(), ctrl: players.map(p => [p.ctrl, p.bot, p.botDefends]) };
+    watch.saved = { rulesMode: P.rulesMode, mateOn: P.mateOn, defOn: P.defOn, oppBot: P.oppBot, ctrl: players.map(p => [p.ctrl, p.bot, p.botDefends]) };
     if (P.mateOn && !twoOn()) mateSetOn(false, true);   // 1v1 with the passing teammate: they have no bot, so 1v1; 2v2 stays 2v2
     if (!P.defOn) defSetOn(true, true);
     P.oppBot = true; if (P.rulesMode === 'off') P.rulesMode = 'half';
@@ -402,7 +402,6 @@ function watchSet(on, quiet) {
     const s = watch.saved; watch.saved = null;
     players.forEach((p, i) => { if (s.ctrl[i]) [p.ctrl, p.bot, p.botDefends] = s.ctrl[i]; });   // a 5v5 seat made while watching has nothing saved
     P.oppBot = s.oppBot; P.rulesMode = s.rulesMode;
-    if (SLOT_CFG.home1 && s.build) { Object.assign(P, s.build); applyPlayerSize(); syncBlock(); }   // watching Blue 1 with a build of its own borrowed your values: give them back
     if (!s.defOn) defSetOn(false, true);
     if (s.mateOn) mateSetOn(true, true);
     Object.assign(TEAM_NAME, { home: 'You', away: 'Defender' });
@@ -419,13 +418,11 @@ function watchFrame(now) {
   else if (now >= watch.nextAt) { watch.nextAt = 0; log('WATCH', 'Next game'); rulesStart(); }
 }
 
-// SAVED SETTINGS are your build and the defender's build, whoever has the ball when they are saved (src/tuning.js save):
-// while the other team attacks, P holds their attacker's values and yours as a defender.
-function ctxSaveView() {
-  const a = CTX.att, d = CTX.dfn;
-  if (!a || CTX.menu || (a === H1 && d === A1)) return P;
-  return Object.assign({}, P, a === A1 ? H1.kit.off : null, d === H1 ? A1.kit.def : null);
-}
+// SAVED SETTINGS are your own build and the tuning panel's defender, whoever has the ball and whatever body a seat was given
+// for this game (src/rules.js ownOff, ownDef), when they are saved (src/tuning.js save).
+function ctxSaveView() { return CTX.att ? Object.assign({}, P, ownOff(), ownDef()) : P; }
+// A defender slider moved in the tuning panel while red's first seat plays a body it was given: kept for Free play and Practice too.
+function ownTune(keys) { if (LENT.def) for (const k of keys) if (DEF_KEYS.includes(k)) LENT.def[k] = P[k]; }
 
 // 2v2: the off-ball player caught a pass or a loose ball: they are on the ball now, the passer is off the ball, and the
 // two defenders change jobs to match. Nobody moves; only who plays what.

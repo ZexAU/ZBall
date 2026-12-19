@@ -13,17 +13,23 @@ let myBuild = null; try { myBuild = JSON.parse(localStorage.getItem(STORE_MINE) 
 const buildSnap = () => { const o = {}; for (const n of PLAYER_KEYS) o[n] = P[n]; return o; };
 
 // THE ROSTER: the Play Now list of the My Player gallery (src/gallery.js, docs/menu-spec-players.md). A player id is a MyZBall player or a default.
-const ROSTER = () => gpPlayNow();
-const rosterName = k => (gpGet(k) || { name: 'Player' }).name;
+const ROSTER = () => MY.now ? ['now', ...gpPlayNow()] : gpPlayNow();
+// 'now': a default you have changed in My ratings. Defaults are read only, so the change lives in your seat until you pick another player (M144).
+const rosterName = k => k === 'now' ? (gpGet(MY.id) || { name: 'Player' }).name + ' (changed)' : (gpGet(k) || { name: 'Player' }).name;
 const overallOf = b => { const was = buildSnap(); for (const n of PLAYER_KEYS) P[n] = b[n]; setQuick(P.accel); const o = buildOverall().overall; Object.assign(P, was); return o; };
-const rosterOverall = k => gpInfo((gpGet(k) || gpGet(gpPlayNow()[0])).b).overall;
-const rosterNow = () => { const l = gpPlayNow(); return l.find(k => { const b = gpGet(k).b; return BUILD_KEYS.every(n => Math.abs(P[n] - b[n]) < 1e-6); }) || l[0]; };
+const rosterOverall = k => k === 'now' ? gpInfo({ ...pickBuild(), ...ownOff() }).overall : gpInfo((gpGet(k) || gpGet(gpPlayNow()[0])).b).overall;
+// Who you are playing as (src/gallery.js MY), never read from the values in play: those can be a bot's.
+const rosterNow = () => { const l = ROSTER(); return MY.now ? 'now' : l.includes(MY.id) ? MY.id : l[0]; };
+// Your seat takes player k, wherever your own values are kept now (src/rules.js LENT). Nothing here writes to a saved player.
 function rosterApply(k) {
-  const p = gpGet(k); if (!p) return;
-  const same = BUILD_KEYS.every(n => Math.abs(P[n] - p.b[n]) < 1e-6);
-  if (!same && !gpAll().some(q => BUILD_KEYS.every(n => Math.abs(P[n] - q.b[n]) < 1e-6)) && GP.mine.length) { GP.mine[0].b = gpFull(pickBuild()); gpSave(); }   // keep tweaks made in the pause menu on your first player
-  for (const n of BUILD_KEYS) P[n] = p.b[n];
-  applyPlayerSize(); syncBlock(); menuSync();
+  const p = gpGet(k); if (!p) return;                                   // 'now': you stay as you are
+  MY.id = k; MY.now = false;
+  const off = Object.fromEntries(OFF_KEYS.map(n => [n, p.b[n]]));
+  for (const n of BUILD_KEYS) if (!OFF_KEYS.includes(n)) P[n] = p.b[n];   // block and perimeter defence: yours alone, nobody else's go through P
+  if (LENT.off) LENT.off = off;
+  else if (CTX.menu || CTX.att === H1) { Object.assign(P, off); applyPlayerSize(); syncBlock(); }
+  else H1.kit.off = off;
+  menuSync();
 }
 
 // THE BOTS' SETTINGS, one set per seat: difficulty, style and build (a My Player / gallery build, or Standard: the game-wide bot as it is
