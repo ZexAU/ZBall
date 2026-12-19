@@ -344,7 +344,6 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
-- **CJ, 20 Dec 03:49:** "so tonight is another full game headless? if so, in my other project we got 75% of the performance with just 8 cores". From the night of 18 Dec (7900X, 23 processes): 740 games an hour, steady. Two at once at its start ran at about 63 an hour each, so 23 do the work of about 12, and 8 would give at most 500 (68%). Not measured: 8, 12 and 16 processes side by side. `--procs` exists in `tools/stall-hunt.js`; the launcher has no choice for it. Offered to him, not asked for yet.
 - **From M146's Results (20 Dec):** in 2v2 the passer reads the lane to where his man stands, not to where he will step (`mateLane`, src/bot.js), and looks only at his own guard. Right after a catch the free arm sticks straight out (seen in both strips, M145's and M146's; older than both).
 - **From M130 (20 Dec):** a bot's read of a hand at a dunk is blind (20 to 40 cm off as they pass at 12 m/s): he goes on into a block he could have passed out of, and chooses dunks that are stopped (M128). Measure the error over games and give `dunkHere` a margin as `blockHere` has.
 - **From M132's Results (19 Dec):** an online host's bug log crashes in the replay (`npm run check:buglog` part 3), and so does the 5v5 log of 19 Dec 00:38; goes with the online check below. A man's legs in the air settle once a drawn picture, not by time (src/anim.js 788): faster on a faster screen, looks only.
@@ -500,7 +499,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
 **The night of 19 to 20 Dec, written 03:42 before any result.** Real 5v5 games on CJ's PC, main at 68b7b30 (play as a2e0253: M145, M146 and M130 in, M147 not). No learning: it gives data, not better bots. Trial: 8 games, no error. Expected:
-- About 5,000 games as the night before, fewer if the finer recording slows it; frozen under 1 in 100; errors 0.
+- **Changed 03:55 (CJ, too hot at full):** 8 games at once for 8 hours, from a file of the Mediator's without the update first, so about 3,000 to 4,000 games and not 5,000; frozen under 1 in 100; errors 0.
 - Points a possession 0.95 to 1.05; turnovers 33 to 40% of possessions (12 games: 36%); dunks about a quarter of shots (NBA 6%).
 - A pass thrown under 0.35 s after a catch goes to the other team 3 to 5%. Over 8%: M145's 0.4 s old picture costs too much, a task.
 - Dunks with a defender there stopped about 1 in 7 (M139: 12 of 86).
@@ -595,6 +594,30 @@ Pass lines: 1. Off: regression same as baseline; `npm run check` passes; re-reco
 Order (rule 18): lines 1 and 2 before the push; 3 and 4 after it, on CJ's PC, by a .cmd the Agent leaves ready (about an hour).
 Reading rule: line 3 must beat its own 95% spread. Stop condition: if the team with it does not win, the switch goes to 0 and the Results say what a single try could not show (everybody doing it at once; defences that adjust). No second set of numbers by hand.
 Expected in CJ's game: 5v5 bots take the open shot more often and drive into a crowd less; fewer dunks than now (a third of all shots), more jump shots; passes when there is something in it.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M148: Play games has a calm setting
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 30 minutes        For: -
+Owner: agent
+Result: -
+Area: launcher/runs.js, launcher/index.html, launcher/runs-test.js, tools/stall-hunt.cmd
+CJ: start | a new Agent chat | Can wait until tomorrow: tonight runs from the file the Mediator sent.
+Roadmap: none; CJ's own PC.
+Born from: CJ's words.
+Why: CJ, 20 Dec 03:49: "in my other project we got 75% of the performance with just 8 cores"; 03:51: "yes do that now please, i'd rather have that for the overnight and run it for the 8 hours at a calmer setting than 2 hours at 95c again". From the night of 18 Dec (7900X, 12 cores, 24 threads, 23 games at once): 740 games an hour; two at once ran at about 63 an hour each, so 23 do the work of about 12, and 8 would give at most 500 (68%).
+Question it answers: can he leave the PC on all night without it running flat out?
+Could never produce: a temperature we promise; the launcher cannot read it.
+Passes if: the Play games row has the choice, it is calm unless he picks otherwise, and it is remembered.
+Spec: (a) Beside the hours, "Calm" (a third of the PC's threads, 8 on his) and "Full" (all less one, as today), Calm chosen at first, his last choice remembered. It goes to `stall-hunt.js` as `--procs`. (b) While it runs the row says how many at once and games an hour. (c) The `.cmd` run by itself: Calm too. (d) The `.cmd` takes its folder's date at the end of the run, after midnight UTC another day than the run's: take it at the start.
+Must not change: the games themselves; Learning night and the card test.
+Switch: none (the launcher).
+Pass lines: 1. `launcher/runs-test.js` passes, with a case for each choice: the number of game processes counted, and none left after Stop. 2. The choice is still there after the launcher is closed and opened. 3. A picture of the row.
+Order (rule 18): all before the push.
+Reading rule: exact. Stop condition: none. Tonight's run at 8 gives games an hour; if that is under half of 740, the Mediator looks at the number again.
+Expected in CJ's game: nothing in the game; a cooler night.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
