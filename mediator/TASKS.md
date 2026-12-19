@@ -541,11 +541,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M119: The fast court: ten bodies and a ball on the graphics card, thousands of games at once
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (75 building, 15 running)        For: can run beside M118; CJ double-clicks one file on his PC for line 2
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (75 building, 15 running)        For: can run beside M118; CJ double-clicks one file on his PC for line 2
 Owner: agent
-Result: -
+Result: done | The fast court plays with the real odds and passes its checks on a plain processor; how fast your card runs it waits for your double-click.
 Area: tools/court/ (court.py, view.html, bench), tools/court-setup.cmd, tools/court-bench.cmd
-CJ: -
+CJ: look | mediator | Update ZBall, double-click tools\court-setup.cmd once (2.8 GB download), then tools\court-bench.cmd (about 4 minutes), and paste the last line it prints.
 Roadmap: line 1, independent learning.
 Born from: CJ's words (as M118).
 Why: as M118. And CJ, 17 Dec 11:52: "open up the rules to allow them to do anything". Last night: 5,295 games in 7.2 hours on 23 of his CPU's threads, about 17 possessions a second, and the bots could only pick from choices we wrote.
@@ -565,7 +565,34 @@ Pass lines: 1. On the CPU, 256 games, 1,000 steps: no body over its top speed; n
 Order (rule 18): lines 1 and 3 before the push; line 2 is CJ's double-click; line 4 the Mediator's once M118 is in.
 Reading rule: line 2 is read from three runs of a minute, the lowest counts. Stop condition: under 170 a second (10 times) on his card: stop, say where the time goes, and do not build M120 on it.
 Expected in CJ's game: nothing. A window that prints how many possessions a second his card plays, and a page with dots playing ball.
-Results (Agent): -
+Results (Agent): (19 Dec; started 12:08)
+**Files, all new, nothing in `src/`:** `tools/court/court.py` (the court, the door, two senseless players, the film maker), `check.py`, `bench.py`, `view.html`, `example.py` and the `numbers.example.json` it writes, `.gitignore`; `tools/court-setup.cmd`, `tools/court-bench.cmd`; the M119 bullet in `docs/STATE.md`. Commits: 9992dd4 (the form, pushed early for M118) and the one with this text. No regression run: nothing of the game changed.
+**It plays with M118's real odds** (`numbers.json` came in while this was being built; without that file it falls back to the made-up ones).
+**Line 1 (`python check.py`, CPU, 256 games, 1,000 steps): pass,** for players by the dice (Random) and for ten who all run at the ball (Chase):
+| | over top speed | overlap | ball in a wrong state or with a wrong owner | points without a basket | games that differ, same seed |
+|---|---|---|---|---|---|
+| Random / Chase | 0 / 0 m/s | 3.0 / 3.0 cm | 0 / 0 | 0 of 782 / 0 of 1,896 | 0 / 0 |
+| broken on purpose | 4.66 m/s | 62 cm | 15,047 | 360 | 256 |
+Also: 15-second games, so that many end (same checks, 0 wrong); each man sees the same from every seat and either end (difference 0); a man who stands with seven others up against him moves 0.0000 m.
+**Line 2: not done, CJ's double-click.** Here, on 2 cloud threads: 331, 357, 348 possessions a second (10 s runs, 1,024 games), already 19 times the night's 17. The bench does three runs of a minute in one double-click and prints the lowest, as the reading rule asks (about 4 minutes, not the Spec's one). Its players' possessions last about 7 to 11 s against the night's 7.4, so the count is not blown up by short ones; it prints court seconds a second too.
+**Line 3: done.** `view.html` holds ten possessions of Chase, looked at as 40 stills. They are scrums, as "everybody runs at the ball" must be. The first stills showed a real fault, now mended: a crowd could shove the man with the ball over the line. Now a body can be stopped, never pushed. New possessions: `python court.py --film FILE.html`.
+**Line 4 (the Mediator's; run here too, as the odds are in): `python check.py --draws`.** Pass, two seeds: 100,000 draws a table by itself and 1,000 steps in play of 1,024 games for each kind of player; every cell with 100 or more draws within chance (seed 7: 0 too far off; seed 8: 0). Passes, shots and steals among them. With the dribble odds spoilt by 1 point the check flags 92. In play only a few cells of the pass and shot tables get 100 draws (17 of 288 for `passMid`, 16 of 360 for `jump`): these players are senseless and go to few places.
+**What I settled, for the Mediator to overrule:**
+- Passes are drawn from M118's `passMid`, not `pass`, and throw-ins from `throwin`: M118 shows `pass` can be cheated. `pass` is used only if `passMid` is missing.
+- A drawn "caught" needs a team-mate who can be there, and who is within 0.65 m of the ball when it comes; otherwise it is loose. So nobody catches better than the tables, but a badly aimed pass does worse.
+- Rules beyond the Spec's list, from `src/rules.js`: 5 s to throw in, 14 s after an attacker's rebound off the ring, the clock stopped at throw-ins (after a basket only in the last two minutes), a 10-minute game.
+- A shot from behind the board never goes in, until M111. From beyond x 12.80 at the sides (the corners) it takes the odds of 60 to 90 degrees.
+**Left out, so possible holes for M120:**
+1. **No `pickup`** (M118: the bounce gets away, 14.5% a second with a man at 0.6 to 0.8 m, commoner than a poke). Here he may stop and go as he likes, so holding the ball beside a defender is safer than in the game.
+2. A shot leaves at once. In the game a jump shot takes about 0.4 s, a layup's gather 0.8, a dunk's 1.0, and the man runs on meanwhile.
+3. A sharp turn costs only what `turn` and `decel` cost; M118 measured more (40% of the speed kept at 70 to 110 degrees).
+4. The thrower can be crowded: after 3 s he throws from where he is if he is within 1.5 m of the spot. Random: 56 throw-ins in 100 s of 256 games; Chase, all ten in the way: 924.
+5. In a packed scrum the whole game's step is sometimes cut short so nobody overlaps: 10% of Chase's steps, 0.01% of Random's.
+6. The rebound and loose-ball tables by side and by man are not read; `take` decides, man by man.
+**Not checked:** the two .cmd files have never run on Windows (Wine crashes here). Checked instead: both downloads exist (Python 14.5 MB, its SHA-256 is compared; PyTorch 2.11.0 for CUDA 12.8, 2.75 GB), pip finds every Windows package it needs, the court runs on that same PyTorch version, and a run on PyTorch's dummy device finds no tensor left on the processor and nothing read back within a step. Nothing has run on a graphics card. "Same seed, same games" holds on one machine, not between a card and a processor.
+**One mistake in my own check:** its first run on the real odds flagged 1 of some thousands, a very rare `rimTime` outcome with a handful of hits, judged by a bell curve that does not hold there. It now counts such cells exactly (Poisson); the change came after seeing that.
+**Proposed:** a `pickup` and the time a shot takes to leave the hand, before M120's night.
+**What CJ should expect in the game:** nothing. A window with a number of possessions a second, and `tools/court/view.html`, dots playing a scrum.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
