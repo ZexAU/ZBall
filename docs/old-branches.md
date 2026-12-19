@@ -255,4 +255,6 @@ For the next clean-up. CJ, 19 Dec 12:36, on the first four: "probably, they can 
 | `claude/project-thread-gtgfk2` | `cc41064ffc2a56b506158fdf1190af63da65d9b8` | in main (#244) |
 | `claude/project-thread-wofhph` | `1289826ab13d627df63cbda4d1776977010a8f1d` | an unfinished guide-hand change; the motion-capture shot replaced it. No pull request holds its last commit |
 | `research/intent-gap` | `42268d210b490cdc94d1172aa53f694fb99444e7` | in main (#427) |
+| `m110-stage2` | `5bbf685bfe8a3db8fae63c1f6dae66f3debe6954` | in main (a105c67); its bug-log part left out, M124 had done it. GitHub refused the delete from the chat |
+| `m112-parked` | `2aad9b34fd732a5852b4f62216e1ca04a59d98e9` | an early copy of M112, kept while M110 went first; M112 is in main (859cdf0) |
 | `night-1218` | (see the branch) | data only; when M108, M119 to M122 are done |
