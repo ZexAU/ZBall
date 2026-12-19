@@ -2348,7 +2348,7 @@ DEFEND Shot seen 0.93 m away: the controller decides the jump (Cross)
 MOVE   defender away1: braking from 6.62 m/s at 6.0 m/s² (stops in about 1104 ms, 3.65 m)
 DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.43 m, fingertips top out at 3.32 m; on its read (199 ms after the shot's motion started)
-DEFEND Contest 0.73: hand 0.10 m from the release 100%, 3° off the line 100%, ball 0.09 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%
+DEFEND Contest 0.73: hand 0.10 m from the release 100%, 3° off the line 100%, ball 0.09 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%, by Defender, 2 men near
 FINISH Layup chance: open layup 92%, contest 0.73 -3.27 = 30% | roll 0.93: MISS, laid up, aim picked from the 0.75 m 0° / 0.75 m 45° maps, let go 3.02 m high
 HANDLE held -> free (shot)
 SHOT   Shot from 0.6 m, aim +0.06 m long, -0.34 m side
@@ -2379,7 +2379,7 @@ MATE   Teammate: no sprint, runs at their jog
 BOT    Defender 2: no sprint, runs at its jog
 MISS   Off the rim and board from 2.0 m, closest 0.32 m from rim centre, rim touches 1, hit board (ball caught) | 17/36
 RULES  Offensive rebound, you. Shot clock 21.6 -> 21.6
-BOT    Home bot: shoot 2.36 (ep 1.97, block 0.00, make 0.98, green 0.75, contest 0.00, plan 1.20, smothered 1.00, clock 0.00) over drive 1.91, attack 1.00 at 0.5 m, defender 4.4 m, shot clock 21.6
+BOT    Home bot: shoot 2.36 (ep 1.97, block 0.00, make 0.98, green 0.74, contest 0.00, plan 1.20, smothered 1.00, clock 0.00) over drive 1.90, attack 1.00 at 0.5 m, defender 4.4 m, shot clock 21.6
 BOT    Home bot: two from 0.5 m, holding 481 ms (green centre 480 ms)
 BOT    Home bot: block read 0.00
 PLAYER Drift capped (shot): 1.94 -> 1.21 m/s (away 1.20, side 0.12)
@@ -2394,9 +2394,9 @@ DEFEND Defender 2 helps: steps into the lane, leaving their player
 BOT    Defender 2: sprints (the play is worth it)
 BOT    Defender 2: no sprint, runs at its jog
 SHOT   Stick mode: Jump shot, released 154 ms after the top of the jump, 0.63 s after take-off
-SHOT   Meter released at 82% (0.49 s), green 74-86%: GREEN, moving shot drift 1.21 m/s -0.07, green 100% wide (close rating 75)
-DEFEND Contest 0.00: hand 0.45 m from the release 100%, 101° off the line 0%, ball 0.10 m below the hand 100%, jumping 100%, rating 50 70%
-SHOT   Chance (close from 0.4 m): open green 95%, two from 0.4 m +2.89, drift 1.21 m/s -0.48 = 99% | roll 0.14: MAKE, aim picked from the 0.75 m 45° / 0.75 m 85° / 1.5 m 45° / 1.5 m 85° maps
+SHOT   Meter released at 82% (0.49 s), green 75-85%: GREEN, moving shot drift 1.21 m/s -0.07, green 88% wide (close rating 75, contest 0.24)
+DEFEND Contest 0.24: hand 1.21 m from the release 66%, 55° off the line 90%, ball 0.55 m above the hand 69%, staying down 80%, rating 50 70%, closing out at 1.1 m/s +4%, by Defender 2 (the man on the ball: 0.00)
+SHOT   Chance (close from 0.4 m): open green 95%, two from 0.4 m +2.89, contest 0.24 -1.32, drift 1.21 m/s -0.48 = 98% | roll 0.14: MAKE, aim picked from the 0.75 m 45° / 0.75 m 85° / 1.5 m 45° / 1.5 m 85° maps
 HANDLE held -> free (shot)
 SHOT   Released 0.87 m from take-off spot, 0.92 m off the floor, drift 1.21 m/s
 SHOT   Shot from 0.9 m, aim +0.06 m long, -0.04 m side
@@ -2612,7 +2612,7 @@ CONTACT The teammate and Defender meet: the teammate (95 kg, strength 60, stance
 CONTACT The teammate and Defender meet: the teammate (95 kg, strength 60, stance 0.75, up to 660 N) at 0.87 m/s in, Defender (98 kg, strength 60, stance 1.00, up to 907 N) at -0.30 m/s in. They move together at 0.45 m/s toward Defender (set: 0.01 and 0.61)
 SHOT   Stick mode: Jump shot, released 52 ms before the top of the jump, 0.42 s after take-off
 SHOT   Meter released at 89% (0.53 s), green 74-86%: LATE, 17 ms late, green 100% wide (three rating 75)
-DEFEND Contest 0.00: hand 2.12 m from the release 23%, 137° off the line 0%, ball 0.09 m above the hand 95%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +4%
+DEFEND Contest 0.00: hand 2.12 m from the release 23%, 137° off the line 0%, ball 0.09 m above the hand 95%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +4%, by Defender 2
 SHOT   Chance (three from 7.1 m): open green 95%, meter late (10% of the way to worst) -2.52 = 61% | roll 0.27: MAKE, aim picked from the 6.25 m 0° / 6.25 m 45° / 6.75 m 0° / 6.75 m 45° maps
 HANDLE dribble -> free (shot)
 SHOT   Released 0.38 m from take-off spot, 1.04 m off the floor, drift 0.90 m/s
@@ -2667,7 +2667,7 @@ DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.74 m, fingertips top out at 3.21 m; on its read (199 ms after the shot's motion started)
 SHOT   Stick mode: Jump shot, released 94 ms before the top of the jump, 0.37 s after take-off
 SHOT   Meter released at 82% (0.49 s), green 76-84%: GREEN, green 73% wide (three rating 75, contest 0.55)
-DEFEND Contest 0.55: hand 0.84 m from the release 84%, 9° off the line 100%, ball 0.18 m above the hand 90%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +4%
+DEFEND Contest 0.55: hand 0.84 m from the release 84%, 9° off the line 100%, ball 0.18 m above the hand 90%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +4%, by You
 SHOT   Chance (three from 7.6 m): open green 95%, deep: 0.1 m past 7.5 m -0.06, contest 0.55 -3.00 = 47% | roll 0.35: MAKE, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
 HANDLE held -> free (shot)
 SHOT   Released 0.00 m from take-off spot, 1.01 m off the floor, drift 0.00 m/s
@@ -2744,7 +2744,7 @@ DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.09 m, fingertips top out at 3.32 m; on its read (199 ms after the shot's motion started)
 SHOT   Stick mode: Jump shot, released 94 ms before the top of the jump, 0.37 s after take-off
 SHOT   Meter released at 82% (0.49 s), green 76-84%: GREEN, green 64% wide (mid rating 75, contest 0.73)
-DEFEND Contest 0.73: hand 0.21 m from the release 100%, 1° off the line 100%, ball 0.01 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%
+DEFEND Contest 0.73: hand 0.21 m from the release 100%, 1° off the line 100%, ball 0.01 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%, by Defender
 SHOT   Chance (mid from 5.6 m): open green 95%, two from 5.6 m +0.48, contest 0.73 -3.99 = 36% | roll 0.01: MAKE, aim picked from the 4.5 m 0° / 4.5 m 45° / 5.5 m 0° / 5.5 m 45° maps
 HANDLE held -> free (shot)
 SHOT   Released 0.01 m from take-off spot, 1.01 m off the floor, drift 0.00 m/s
@@ -2831,7 +2831,7 @@ MOVE   defender home1: plant foot down at 3.00 m/s after 408 ms braking, 436 ms 
 MATE   Defender 2: no sprint, runs at their jog
 SHOT   Stick mode: Jump shot, released 111 ms before the top of the jump, 0.36 s after take-off
 SHOT   Meter released at 79% (0.47 s), green 74-86%: GREEN, green 98% wide (mid rating 75, contest 0.03)
-DEFEND Contest 0.03: hand 2.39 m from the release 10%, 27° off the line 100%, ball 0.82 m above the hand 55%, staying down 80%, rating 50 70%
+DEFEND Contest 0.03: hand 2.39 m from the release 10%, 27° off the line 100%, ball 0.82 m above the hand 55%, staying down 80%, rating 50 70%, by You
 SHOT   Chance (mid from 5.1 m): open green 95%, two from 5.1 m +0.58, contest 0.03 -0.17 = 97% | roll 0.52: MAKE, aim picked from the 4.5 m 0° / 4.5 m 45° / 5.5 m 0° / 5.5 m 45° maps
 HANDLE dribble -> free (shot)
 SHOT   Released 0.25 m from take-off spot, 0.99 m off the floor, drift 0.70 m/s
@@ -2987,7 +2987,7 @@ DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.72 m, fingertips top out at 3.32 m; on its read (199 ms after the shot's motion started)
 SHOT   Stick mode: Jump shot, released 69 ms before the top of the jump, 0.40 s after take-off
 SHOT   Meter released at 86% (0.52 s), green 76-84%: LATE, 12 ms late, green 69% wide (three rating 75, contest 0.62)
-DEFEND Contest 0.62: hand 0.81 m from the release 85%, 11° off the line 100%, ball 0.01 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +4%
+DEFEND Contest 0.62: hand 0.81 m from the release 85%, 11° off the line 100%, ball 0.01 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +4%, by Defender
 SHOT   Chance (three from 7.6 m): open green 95%, deep: 0.1 m past 7.5 m -0.06, contest 0.62 -1.68, meter late (7% of the way to worst) -2.42 = 23% | roll 0.15: MAKE, aim picked from the 6.75 m 0° / 6.75 m 45° / 7.5 m 0° / 7.5 m 45° maps
 HANDLE held -> free (shot)
 SHOT   Released 0.00 m from take-off spot, 1.03 m off the floor, drift 0.00 m/s
@@ -3078,7 +3078,7 @@ DEFEND Hips open: 3.00 m from the guard spot, 160° off its facing, turning to r
 MOVE   defender home1: reversal of 153° at 6.35 m/s (quickness 75): braking steps to 3.00 m/s at 6.0 m/s² (559 ms), then plant 397 ms, out at 22% of the speed
 DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 2.33 m, fingertips top out at 3.21 m; on its read (199 ms after the shot's motion started)
-DEFEND Contest 0.73: hand 0.31 m from the release 100%, 7° off the line 100%, ball 0.05 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 0.9 m/s +3%
+DEFEND Contest 0.73: hand 0.31 m from the release 100%, 7° off the line 100%, ball 0.05 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 0.9 m/s +3%, by You, 2 men near
 FINISH Dunk release (no roll, the rim decides): hand has the ball 0.00 m from the rim centre, +0.08 m against the rim, contest 0.73
 FINISH Slam: the arm drives the ball from 3.13 m high, 0.91 m from the shoulder, toward the rim (3 degrees of swing to point at it)
 HANDLE held -> free (shot)

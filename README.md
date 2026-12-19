@@ -320,6 +320,10 @@ the Defender folder of the panel. Each decision is written to the session log un
 - **Pokes.** Only a dribble can be poked; a held ball is protected. If the dribble stays within
   `defPokeReach` of the defender (the faint red ring) for `defPokeTime`, it is knocked loose
   through `knockLoose()`. The defender never takes the ball for itself yet.
+- **Every defender's hands (M126, `handsAll`).** In 2v2 and 5v5 the contest, the block and the poke are not only the man on the ball's: each
+  defender on the floor is read by the same models with his own build, place and jump. A shot takes the strongest contest, the first
+  hand on the ball's path blocks it, and any of them pokes a dribble that stays in his reach, on his own clock. The log and the stats name
+  him. Off: only the man guarding the ball. `node tools/hands-check.js` stages each case.
 - **Body.** A loose ball bounces off the defender's body like it does off yours, so passes
   through the defender can be deflected. Admin throws (recall, mouse, test shots) pass through.
 

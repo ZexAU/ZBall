@@ -302,7 +302,7 @@ function helpBallContact() {
 // and not a pass still leaving the passer's hands.
 function helpSecure() {
   const p = CTX.help; if (!p || !twoOn() || ctl.state !== 'free' || mouse.drag) return false;
-  if (passLeaving()) return false;
+  if (passLeaving() || handsJustHit(p)) return false;   // M126: he has just knocked it away: not in his hands yet
   if (track && track.kind === 'shot' && !track.rim && !track.board) return false;
   const h = p.h, b = ballBody.translation();
   return Math.hypot(b.x - h.x, b.z - h.z) < HELP.grab && b.y < HELP.grabHigh + h.jy;
@@ -325,7 +325,7 @@ function drawHelp(a) {
   m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = H / 2; m.defNose.position.set(0, H * 0.737, PR); headCapFit(m.defGroup, H / 2, sc);
   m.defRing.position.set(x, 0.006, z);
   if (p.skel.g.visible) {
-    const hands = { L: null, R: null };
+    const hands = handsDrawn(p, x, h.jy, z, yaw);   // M126: his arm up at a shot, a hand out at a dribble (src/defender.js)
     skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : 0.25, gait: p.skel.gait, hands, anim: fiveFreeOn() ? fiveAnimPose(p) : animPose('help') }));   // M90: his own pose, carried over from the role he just left (ANIM.help is set after the drawing: for one frame it was empty or the last helper's)
     skelGait(p.skel, x, z, H);
   }

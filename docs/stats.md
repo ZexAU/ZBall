@@ -70,7 +70,7 @@ random number and never logs, so recording changes nothing about a game (`npm ru
   box score (points, possessions, FG, 3P, FT, rebounds, steals, turnovers by kind, fouls, forced pick-ups);
 - per shot: who, the spot on the floor (metres from the basket), kind (jump shot, set shot, layup, dunk, free
   throw), zone, contest, defender distance, timing grade and meter position, the model's make chance, the result, and
-  the shot and game clocks;
+  the shot and game clocks; whose contest it took and who blocked it (`contestBy`, `blockBy`, player ids, M126; older files lack them);
 - per possession: who got the ball, when, after what, and the score then.
 
 **Counting field goals from the record (M42).** A shot row is a field-goal attempt exactly when the box score counted one: column `fga`
@@ -86,7 +86,7 @@ attempt, as before (their fouled misses cannot be told apart). `npm run check` r
 record by these rules must equal the box; `--file STATS.jsonl` checks saved games.
 
 - per player (two a team in 2v2): who drives them, their bot's style and choices, and their own box score (points
-  and shooting from their shots; rebounds, steals, turnovers and fouls counted on the player in that role when it
+  and shooting from their shots; rebounds, steals, blocks, dribbles poked loose (`blk`, `poke`, M126), turnovers and fouls counted on the player in that role when it
   happened). Compare has a Players table, and a game's box score lists each player under their team.
 
 ## Adding to it

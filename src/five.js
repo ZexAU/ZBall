@@ -213,7 +213,7 @@ function fiveTake() {
   if (!fiveFreeOn() || ctl.state !== 'free' || mouse.drag || passLeaving() || (track && track.kind === 'shot' && !track.rim && !track.board)) return false;
   const b = ballBody.translation(), far = p => { const t = fivePos(p); return Math.hypot(b.x - t.x, b.z - t.z); };
   let who = null, d = HELP.grab;
-  for (const p of players) { if (p.role !== 'spot' || !(far(p) < d) || !(b.y < HELP.grabHigh + p.h.jy) || rulesMakeKeepOff(p.team === roles.pl ? 'mate' : 'help')) continue; who = p; d = far(p); }
+  for (const p of players) { if (p.role !== 'spot' || handsJustHit(p) || !(far(p) < d) || !(b.y < HELP.grabHigh + p.h.jy) || rulesMakeKeepOff(p.team === roles.pl ? 'mate' : 'help')) continue; who = p; d = far(p); }
   if (!who || (helpSecure() && !rulesMakeKeepOff('help') && far(CTX.help) <= d)) return false;
   if (who.team !== roles.pl) { fiveBindOff(guardOf(who)); return false; }
   const v = ballBody.linvel(); fiveBindOff(who); mate.receiving = false; mate.plan = null;
@@ -280,7 +280,7 @@ function fiveDraw(a) {
     m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = Ht / 2; m.defNose.position.set(0, Ht * 0.737, PR); headCapFit(m.defGroup, Ht / 2, sc);
     m.defRing.position.set(x, 0.006, z);
     if (p.skel.g.visible) {
-      skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H: Ht, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : h.crouch || 0, gait: p.skel.gait, hands: { L: null, R: null }, anim: fiveFreeOn() ? fiveAnimPose(p) : AP.animOn && p.anim && p.anim.stepped ? p.anim.pose : null }));   // M52: the locomotion layer's pose (src/anim.js updateAnim), as the help seat, once it has one; anim: null drew crouch x height, a deep squat
+      skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H: Ht, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : h.crouch || 0, gait: p.skel.gait, hands: handsDrawn(p, x, h.jy, z, yaw), anim: fiveFreeOn() ? fiveAnimPose(p) : AP.animOn && p.anim && p.anim.stepped ? p.anim.pose : null }));   // M52: the locomotion layer's pose (src/anim.js updateAnim), as the help seat, once it has one; anim: null drew crouch x height, a deep squat
       skelGait(p.skel, x, z, Ht);
     }
   }

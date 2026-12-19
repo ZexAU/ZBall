@@ -9,7 +9,7 @@
 //   box     a shot is up: his body between his man and the rim (the push is src/contact.js's)
 // Facts, not orders: nothing says how many may help or who must. He sees the other team late by his reaction and his IQ's defensive lag (his own team-mates he knows now,
 // they talk: seeing them late too, two men each thought themselves nearer and traded back and forth every step), and weighs it through his help positioning, his rebound read and his poise, as the other bots' choices are. Every weight is a slider (Rules > 5v5 defence). A loose ball that is his to go for comes first (M91's fiveChase), and
-// the throw-in limits hold (M96: ownBodyStep, helpMove). THE LIMIT: only the man in the 'help' role can jump at a finish (src/help.js), and nobody here puts his hands up.
+// the throw-in limits hold (M96: ownBodyStep, helpMove). THE LIMIT: only the man in the 'help' role can jump at a finish (src/help.js), and nobody here chooses to reach: his hands count where he is (M126, src/defender.js HANDS).
 'use strict';
 
 const OD = { hist: [], t: -1, n: 0 };                     // hist: where everyone was, the last second; n: switches this game
