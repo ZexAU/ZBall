@@ -855,9 +855,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M120: A night on the graphics card: bots that learn to play from points alone
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running), then a night on CJ's PC        For: build and test it now on the odds that are in; its night waits for M126 to M128, a new batch of games and new odds
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running), then a night on CJ's PC        For: build and test it now on the odds that are in; its night waits for M126 to M128, a new batch of games and new odds
 Owner: agent
-Result: -
+Result: mostly | The learning works on a small test and runs from start to finish, but the copy of last night's bots it has to beat plays only half as well as they did, and nothing has run on your card yet.
 Area: tools/court/ (learn.py, judge.py), tools/court-night.cmd
 CJ: -
 Roadmap: line 1, independent learning.
@@ -874,7 +874,37 @@ Pass lines: 1. On the CPU in the chat: on a toy court (one man, one basket, no d
 Order (rule 18): line 1 before the push; the rest after the night, the Mediator's.
 Reading rule: the spread in line 2 from drawing starts again 200 times. Stop condition: if it wins only through a hole (line 4: a cell with under 100 real cases), mend the court first; nothing goes near the game.
 Expected in CJ's game: nothing yet. In the morning: did it learn, and twenty plays to watch from above.
-Results (Agent): -
+Results (Agent): (19 Dec; 14:56 to about 17:35, well over the 90 minutes: five versions of the copy of the night's bots took the extra time)
+**Files, all new, nothing in `src/`:** `tools/court/learn.py` (eyes, net, learning, the toy, the copy, the night), `judge.py`, `tools/court-night.cmd`; beyond the Area, in the same folder: `night.py` (reads the tracks and logs), `copied.pt` (1.2 MB: the team to beat, and what the night's possessions looked like). `court.py` is not changed. Commits: 34801db and the one with this text. No regression run: nothing of the game changed.
+**Line 1: pass.** `python learn.py --toy`, then `--toy --shuffled`, 3 minutes each on 2 cloud threads, seed 1:
+| | shots from, before and after | go in | points a minute of court |
+|---|---|---|---|
+| points as they are | 9.0 to 1.8 m | 23 to 76% | 3.9 to 47.4 |
+| points dealt to the wrong games | 9.0 to 14.1 m | 23 to 9% | 3.9 to 1.5 |
+The toy has odds of its own (95% at the ring, 10 points less each metre, every basket 2). On M118's odds "shoot from near" would be the wrong lesson: a man left alone at 7.5 to 8.5 m makes 87%, 2.6 points a shot, against 1.8 for a dunk. **That 87% stands on 26 real cases: the first hole a learner would look for.**
+**His eyes: `python learn.py --check-eyes`, pass.** The others as they were 0.18 s before, to 0.0000 m; quickest ball let go 0.2 s after he got it; changing what the tables have already drawn, or whom a pass is for, changes nothing he sees; the same from every seat. With eyes that see at once the lateness and the 0.2 s are flagged; I did not break the "told nothing" part on purpose.
+**The judge on itself: `python judge.py --self-test`, pass.** The copy against itself +0.039 (-0.008 to +0.089); against a net that has learned nothing +0.410 (+0.377 to +0.457).
+**The whole chain tried here, 15 minutes of learning on 2 threads** (`learn.py --hours 0.3 --games 512`, then the judge). Killed in the middle in an earlier run, it went on from its last save.
+| hours learned | for | against | lead |
+|---|---|---|---|
+| 0.02 | 0.081 | 0.390 | -0.309 |
+| 0.09 | 0.129 | 0.429 | -0.299 |
+| 0.16 | 0.149 | 0.422 | -0.273 |
+| 0.24 | 0.177 | 0.404 | -0.227 |
+Judged after it (3,545 possessions): 0.167 for, 0.421 against, -0.254 (-0.291 to -0.219): **it loses, and it plays badly.** It shoots as soon as it has the ball (over half from beyond 8.5 m), does not pass, and in 86% of its possessions the ball never comes into play: it has not learned to throw in. It gets better line by line; whether a night on the card takes it past that is not known.
+**Still wrong: the team to beat is too weak.** The copy makes 0.50 points a possession against itself; the bots it copies made 1.03. It picks the right team-mate 73% of the time on games it has not seen (always the nearest: 55%), but fails many throw-ins and runs out with the ball. Beating it does not yet mean beating the night's bots, so line 2 as written is too easy; `judge.py` prints this beside the result. Tried: the mean of their runs (0.52, men who hesitate), coming back to their path (about the same), eight ways to run drawn by chance (0.46), the same with quicker eyes (0.57 and, for the file that is in, 0.50; no spreads taken, so the last steps may be chance).
+**What I settled, for the Mediator to overrule:**
+- **The copy sees and lets go at once, not 0.18 and 0.2 s late.** The night's bots were told whom a pass was for and where it would come down; a net with late eyes cannot copy that. It makes the learner's task harder, not easier. `COPY_REACT`, `COPY_HOLD` in learn.py.
+- What is ours in the learning, also at the top of learn.py: at the start he keeps the ball 24 tenths of a second in 25, and runs on as he ran; a point in 20 s counts half; a throw is told as metres from any of the ten men, himself and opponents included, so any point can be told.
+- While learning, play starts again from one of the 2,000 real positions about every 30 s. Without it a first try fell into both sides failing throw-ins for ever (0.75 to 0.04 points a minute). Only one run each way. Matches are not cut.
+- In a quarter of the games one side is an earlier copy of itself.
+- Other odds, eyes or hold: a new folder, learning from nothing.
+**The night's file:** `tools\court-night.cmd` asks how many hours (Enter for 8, 0 for the judge only), saves every 2 minutes, keeps a copy every half hour, judges at the end: `stall-runs\court\learn-...\report.txt`, `plays.html`, `log.txt`. It does not stop anybody from starting it on the old odds; it prints how many games they come from.
+**Line 4's parts work** on the 15-minute net: twenty possessions in the viewer (one looked at, no errors on the page), three holes with table, row and real cases. The report also gives both teams' points without the possessions that touched a row of under 100 cases. "Scored well" is: it scored, and the 50 possessions most like it bring at least what the copy makes.
+**Not checked:** nothing has run on a graphics card or on Windows, the .cmd included. On PyTorch's dummy device a whole round of play and learning leaves nothing on the processor and reads back one number a round. How many rounds an hour his card does, and whether 8,192 games fit its memory (it halves them until they do), is not known. Lines 2 and 3 need the card.
+**For M135 and the closer sim:** the learner reads these of the court: `p v ball bv mode owner man poss shot clock score timer runs age event possN gameN worth`, calls `_new` and `_set`, and judge.py wraps `Table.draw`. A new state (a jump, a dead dribble) must be added to `look()` and `truth()`, and the nets learned again.
+**Proposed:** (1) a better team to beat before any night that counts: the real bots through the bridge, or the copy trained longer on more games (`python learn.py --copy <tracks> <logs>`; 17 minutes for 200 games here). (2) Read log.txt after the first hour: if "passes" is still 0.0, stop it, the throw-in has it stuck.
+**What CJ should expect in the game:** nothing. A window that learns, and a page of dots.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
