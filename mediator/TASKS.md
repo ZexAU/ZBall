@@ -765,11 +765,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M120: A night on the graphics card: bots that learn to play from points alone
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running), then a night on CJ's PC        For: build and test it now on the odds that are in; its night waits for M126 to M128, a new batch of games and new odds
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running), then a night on CJ's PC        For: build and test it now on the odds that are in; its night waits for M126 to M128, a new batch of games and new odds
 Owner: agent
 Result: -
 Area: tools/court/ (learn.py, judge.py), tools/court-night.cmd
-CJ: start | new chat | Builds the learning itself, on the fast court. An hour and a half; the night on your PC comes later, once the new odds are in.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: CJ's words (as M118); 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01: "a night of exploring is better than a night of our opinions".
 Question it answers: what do ten bots do with the ball and without it when nobody has told them anything but the score?
