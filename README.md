@@ -519,6 +519,8 @@ until the browser draws frames, so the regression check and the headless sim run
   ball's centre at or beyond the ring as it touches, M112, or 5 cm or more above it, M121; `brickMissOnly`), not off its inside face.
 - **Callouts.** Kept small and short. Big ones only for dunks, threes, blocks, and-ones and the final; a small one for a
   swish, a bank, a steal, a shot clock violation and a streak. Gold for your team, red for theirs.
+  Under the word a small line says what happened and what it was worth, read from the score ("Dunk +2", "Three +3"), or
+  who did it ("By Red 3") (`calloutPoints`, M113). `node tools/popup-check.js` holds every line against the game.
 - **Online.** The host decides every cue (sound, callout, shake, rim flash) and sends them in its snapshots
   (`fxNetTake`, `fxNetGive`); the friend's screen plays them, panning sounds from its own camera.
 - **Camera.** Shake on dunks, blocks and hard rim hits, and a short punch in on a dunk.

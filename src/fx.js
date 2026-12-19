@@ -31,6 +31,7 @@ function fxShotEnd(t, made, type, why) {
   const dk = fxS.dunk; if (dk && dk.t === t) { dk.end = simTime; dk.made = made; if (why === 'stuffed' || why === 'blocked') fxS.dunk = null; }   // M133
   fxS.ended = { t, at: simTime, made, finish: fxFinishOf(t) };   // M76: a rim touch in the same frame is still this shot's
   fxQ.push({ made, type, why, kind: t.kind, rim: t.rim, board: t.board, dist: t.dist, rules: t.rules ? Object.assign({}, t.rules) : null,
+    pts0: fxPts(), by: STATS.cur && (why === 'blocked' ? STATS.cur.blockBy : why === 'stuffed' ? STATS.cur.contestBy : null),   // M113: the score before this basket counts, and whose hand stopped it
     finish: t.kind === 'shot' && lr && lr.finish ? lr.finish : null });
 }
 // Called by stepHoop (src/scoring.js) at each rim touch: how far the ball's centre is beyond the ring's radius and above the ring, m. (A frame later it can have bounced across.)
@@ -297,6 +298,27 @@ function fxNetPlay() {
 /* ============================================================
    CALLOUTS: big arcade words for makes, dunks, blocks and the like.
    ============================================================ */
+// M113 (P.calloutPoints): the small line under each word: what happened and what it was worth, or who did it. Plain text, read by somebody who does not know the game.
+const fxPts = () => rules.on ? { home: rules.box.home.pts, away: rules.box.away.pts } : null;
+// Names: Blue 3 while watching, as on the live panel; your own names in a game you play; seats (Blue 1, Red 1) when an online friend reads the same line.
+function fxWho(id) {
+  const p = players.find(q => q.id === id); if (!p) return '';
+  const n = fxHosting() ? seatName(p.id) : liveName(p);
+  return 'By ' + (n === 'You' ? 'you' : n === 'Teammate' ? 'your teammate' : n === 'Defender' ? 'the defender' : n);
+}
+const fxTeam = team => fxHosting() ? (team === 'home' ? 'Blue' : 'Red') : TEAM_NAME[team] === 'Defender' ? 'the defender' : TEAM_NAME[team] === 'You' ? 'you' : TEAM_NAME[team];
+// What basket e really added to the score: from just before it counted to the next basket of the same frame, or now. team: who got the points.
+function fxWorth(e) {
+  const a = e.pts0, b = fxQ.length && fxQ[0].pts0 || fxPts(); if (!a || !b) return { n: 0, team: null };
+  const h = b.home - a.home, w = b.away - a.away; return h > 0 ? { n: h, team: 'home' } : w > 0 ? { n: w, team: 'away' } : { n: 0, team: null };
+}
+// kind: what the word does not say itself ('Dunk' under JAM). With the rules off there are no points, only baskets.
+function fxBasketLine(kind, won, e) {
+  if (!rules.on) return kind || 'Basket';
+  if (!won.n) return (kind || 'Basket') + ', no points';
+  return (kind ? kind + ' ' : '') + '+' + won.n + (e.rules && won.team !== e.rules.team ? ' to ' + fxTeam(won.team) : '');   // into the wrong basket
+}
+const fxLine = s => P.calloutPoints > 0 ? s : '';
 const fxCall = { el: null, q: [], until: 0 };
 function fxCallout(word, sub, tone, size) {
   fxRelay({ c: [word, sub || '', tone || 'good', size || 'small'] });
@@ -310,6 +332,9 @@ function fxCalloutTick() {
   el.className = ''; void el.offsetWidth;              // restart the animation
   el.querySelector('b').textContent = c.word; el.querySelector('span').textContent = c.sub;
   el.className = 'show ' + c.tone + ' ' + c.size;
+  // where it always stood (24% down the screen), or just under the score where that is lower: on a phone held sideways the score is two lines tall and the word stood on it (M113)
+  const bd = document.getElementById('board').getBoundingClientRect();
+  el.style.top = P.calloutPoints > 0 && bd.bottom + el.offsetHeight * 0.6 + 4 > innerHeight * 0.24 ? Math.round(bd.bottom + el.offsetHeight * 0.6 + 4) + 'px' : '';
   fxCall.until = fxT + (c.size === 'big' ? 0.8 : 0.6);
 }
 
@@ -428,6 +453,7 @@ const fxS = { vy: 0, vx: 0, sp: 0, rim: null, rimOut: false, dunk: null, ctl: nu
 const fxCam = { trauma: 0, punch: 0, v: null };
 const fxShake = (a, punch) => { fxRelay({ k: [a, punch || 0] }); if (!FX.shake) return; fxCam.trauma = Math.min(1, fxCam.trauma + a); if (punch) fxCam.punch = Math.max(fxCam.punch, punch); };
 const fxBox = () => ({ h: rules.box.home.pts, a: rules.box.away.pts, pf: rules.box.home.pf + rules.box.away.pf, stl: { home: rules.box.home.stl, away: rules.box.away.stl },
+  stlBy: Object.fromEntries(players.map(p => [p.id, (STATS.pbox[p.id] || {}).stl || 0])), late: { home: rules.box.home.tovClock, away: rules.box.away.tovClock },   // M113: who
   and: rules.box.home.andOne + rules.box.away.andOne, clk: rules.box.home.tovClock + rules.box.away.tovClock, ftm: rules.box.home.ftm + rules.box.away.ftm });
 const fxScoreLine = () => rules.on ? TEAM_NAME.home.toUpperCase() + ' ' + rules.box.home.pts + ' : ' + rules.box.away.pts + ' ' + TEAM_NAME.away.toUpperCase() : score.makes + ' / ' + score.att;
 
@@ -459,27 +485,28 @@ function fxFrameInner(dt, cam) {
   const box = rules.on ? fxBox() : null, pb = fxS.box;
   if (box && pb && (box.h < pb.h || box.a < pb.a || box.pf < pb.pf)) fxS.box = null;   // a new game reset the box score
   const prevBox = fxS.box || box;
-  let stuffed = false;
+  let stuffed = false, won = { n: 0, team: null };
   while (fxQ.length) {
     const e = fxQ.shift(), mine = !e.rules || e.rules.team === 'home';   // "home" is always your team
     if (e.why === 'stuffed' || e.why === 'blocked' && e.finish === 'dunk') stuffed = true;   // M128: no slam where a hand stopped it
     if (e.made) {
+      won = fxWorth(e);
       const three = e.rules ? !!e.rules.three : e.kind === 'shot' && e.dist > 6.75, swish = !e.rim && !e.board, ft = e.rules && e.rules.ft;
       if (swish || e.finish === 'dunk') fxPlay('swish', e.finish === 'dunk' ? 0.7 : 1, atB);
       else fxPlay('swish', 0.55, atB);
       if (ft) { fxPlay('cheer', mine ? 0.35 : 0.12); continue; }
       // big words only for big moments (dunks, threes); a swish or bank gets a small one; everything else just sound
-      let word = null, size = 'small', lv = 0.5;
-      if (e.finish === 'dunk') { word = fxPick(['SLAM', 'JAM']); size = 'big'; lv = 1; fxShake(0.25); }
-      else if (three) { word = swish ? 'SPLASH' : 'THREE'; size = 'big'; lv = 0.85; fxShake(0.12); }
+      let word = null, kind = '', size = 'small', lv = 0.5;
+      if (e.finish === 'dunk') { word = fxPick(['SLAM', 'JAM']); kind = 'Dunk'; size = 'big'; lv = 1; fxShake(0.25); }
+      else if (three) { word = swish ? 'SPLASH' : 'THREE'; kind = swish ? 'Three' : ''; size = 'big'; lv = 0.85; fxShake(0.12); }
       else if (swish && e.kind === 'shot') { word = 'SWISH'; lv = 0.65; }
       else if (e.board && !e.rim && e.kind === 'shot') { word = 'BANK'; lv = 0.6; }
-      if (word) fxCallout(word, '', mine ? 'good' : 'opp', size);
+      if (word) fxCallout(word, fxLine(fxBasketLine(kind, won, e)), mine ? 'good' : 'opp', size);
       if (mine) fxPlay('cheer', lv); else fxPlay('aww', 0.6);
-      if (mine && score.streak >= 3 && (score.streak === 3 || score.streak % 2 === 1) && !e.rules) fxCallout(score.streak + ' STRAIGHT', '', 'hot', 'small');
+      if (mine && score.streak >= 3 && (score.streak === 3 || score.streak % 2 === 1) && !e.rules) fxCallout(score.streak + ' STRAIGHT', fxLine('Baskets in a row'), 'hot', 'small');
       fxW.flash.forEach((f, i) => { if (Math.abs(b.x - f.h.x) < 4) { f.t = 1; fxRelay({ f: i }); } });
     } else if (e.why === 'blocked' || e.why === 'stuffed') {
-      fxCallout(e.why === 'stuffed' ? 'STUFFED' : 'BLOCKED', '', mine ? 'opp' : 'good', 'big');
+      fxCallout(e.why === 'stuffed' ? 'STUFFED' : 'BLOCKED', fxLine(fxWho(e.by)), mine ? 'opp' : 'good', 'big');
       fxShake(0.35); fxPlay(mine ? 'aww' : 'ooh', 1); if (!mine) fxPlay('cheer', 0.6);
     } else if (e.type === 'Airball' && e.kind === 'shot') { fxPlay('ooh', 0.5); }
     else if (rules.on && e.kind === 'shot' && e.rim && mine && e.dist > 2) fxPlay('aww', 0.35);
@@ -487,11 +514,11 @@ function fxFrameInner(dt, cam) {
 
   // --- the rules: and-ones, steals, fouls, shot clock, the end of the game
   if (box && prevBox) {
-    if (box.and > prevBox.and) fxCallout('AND ONE', '', 'good', 'big');
+    if (box.and > prevBox.and) fxCallout('AND ONE', fxLine('+' + won.n + ' and a free throw'), 'good', 'big');
     if (box.pf > prevBox.pf) fxPlay('whistle');
-    if (box.stl.home > prevBox.stl.home) { fxCallout('STEAL', '', 'good', 'small'); fxPlay('cheer', 0.6); }
+    if (box.stl.home > prevBox.stl.home) { fxCallout('STEAL', fxLine(fxWho((players.find(p => p.team === 'home' && box.stlBy[p.id] > (prevBox.stlBy[p.id] || 0)) || {}).id)), 'good', 'small'); fxPlay('cheer', 0.6); }
     if (box.stl.away > prevBox.stl.away) fxPlay('aww', 0.6);
-    if (box.clk > prevBox.clk) fxCallout('SHOT CLOCK', '', 'cold', 'small');
+    if (box.clk > prevBox.clk) fxCallout('SHOT CLOCK', fxLine(cap(fxTeam(box.late.home > prevBox.late.home ? 'home' : 'away')) + ' ran out of time'), 'cold', 'small');
   }
   fxS.box = box;
   if (rules.horn && !fxS.horn) { fxPlay('buzzer', 0.9); fxShake(0.08); }
@@ -627,6 +654,7 @@ fxApply();
   f.add(FX, 'volume', 0, 10, 1).name('Volume').onChange(v => fxSet('volume', v)).domElement.title = 'Master volume.';
   on('crowd', 'Crowd', 'The crowd murmur, cheers and groans.');
   on('callouts', 'Callouts', 'Big words for dunks, threes, swishes, blocks and steals.');
+  add(f, 'calloutPoints', 0, 1, 1, 'Callouts say what they were worth (0/1)', 'M113, words only. On: a small line under the big word says what happened and the points it gave, or who did it. Off: the big word alone.');
   on('shake', 'Camera shake', 'The camera shakes on dunks, blocks and hard rim hits.');
   f.add(FX, 'arena', { Arcade: 'arcade', Plain: 'plain' }).name('Arena').onChange(v => fxSet('arena', v)).domElement.title = 'Arcade: stands and crowd, LED boards, rim flashes. Plain: the bare court.';
   f.add(FX, 'board', { Arcade: 'arcade', Plain: 'plain' }).name('Scoreboard').onChange(v => fxSet('board', v)).domElement.title = 'The scoreboard style.';
