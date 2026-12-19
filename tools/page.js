@@ -15,8 +15,16 @@ const CDN = {
 };
 const type = f => /\.m?js$/.test(f) ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : f.endsWith('.wasm') ? 'application/wasm' : 'text/html';
 
-const serve = root => route => {
+// opts.edit: changes the text of the game's own source files on their way to the page (M132: a replay writes out x ** 4 as the recording browser works it out).
+// opts.noDraw: three.js with a renderer that draws nothing, for a browser without WebGL (headless Firefox: launch('firefox'), after npx playwright install firefox).
+const THREE_JS = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const NO_DRAW = `export * from '${THREE_JS}?real';
+export class WebGLRenderer { constructor(o) { this.domElement = o && o.canvas || document.createElement('canvas'); this.shadowMap = {}; this.capabilities = { getMaxAnisotropy: () => 1 }; this.info = { render: {}, memory: {} }; } setPixelRatio() {} setSize() {} render() {} }`;
+const serve = (root, { edit, noDraw } = {}) => route => {
     const u = route.request().url();
+    if (noDraw && u === THREE_JS) return route.fulfill({ body: NO_DRAW, contentType: 'text/javascript' });
+    if (u === THREE_JS + '?real') return route.fulfill({ path: NM + '/three/build/three.module.js', contentType: 'text/javascript' });
+    if (edit && /^http:\/\/game\.test\/src\/\w+\.js(\?|$)/.test(u)) return route.fulfill({ body: edit(fs.readFileSync(path.join(root, u.slice(17).split('?')[0]), 'utf8')), contentType: 'text/javascript' });
     for (const [pre, dir] of Object.entries(CDN)) if (u.startsWith(pre)) return route.fulfill({ path: dir + u.slice(pre.length), contentType: type(u) });
     if (u.startsWith('http://game.test/')) { const f = path.join(root, u.slice(17).split('?')[0] || 'index.html'); return fs.existsSync(f) ? route.fulfill({ path: f, contentType: type(f) }) : route.fulfill({ status: 404, body: 'nf' }); }
     return route.abort();
@@ -33,7 +41,7 @@ async function open(browser, root, opts) {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.route('**/*', serve(root));
+  await page.route('**/*', serve(root, opts));
   await page.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle, gait: GAIT_ARG, apx: process.env.ZBALL_AP || '' });
   await page.goto('http://game.test/index.html');
   try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000, polling: 100 }); }
@@ -58,7 +66,8 @@ async function openPopup(opener, root, opts) {
 
 
 // WebGL without a GPU. CHROMIUM_PATH picks a browser other than Playwright's own.
-async function launch() {
+async function launch(which) {
+  if (which === 'firefox') return require('playwright').firefox.launch();
   const args = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   return chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args } : { args });
 }

@@ -41,7 +41,7 @@ one are the ones to look at.
   held, flight, loose); owner, hold, pivot foot and its position; sim time, shot clock, game clock, score, possession, phase.
 - `events`: `[tick, t, type, who, data]` for catch, dribble start/end, pass, release and shot (release parameters),
   shot_result, block, steal, foul, violation, turnover, possession, rebound counts, button presses, marks, session log lines.
-- `frames`: one per input read, which is one per physics step since M124 (`inputPerStep` 0, and older files: one per rendered frame; `al` and `dr` say which pictures were drawn, so pictures = records with `al` plus half of every `dr`): the pad as the game read it, the friend's pad, the random draws, the clock and the
+- `frames`: one per input read, which is one per physics step since M124 (`inputPerStep` 0, and older files: one per rendered frame; `al` and `dr` say which pictures were drawn, so pictures = records with `al` plus half of every `dr`, plus the repeats in `rp` (M132: which picture, how many more times it was drawn unchanged, as in a pause; files from before have no `rp` and the replay reads the number off the clock): the pad as the game read it, the friend's pad, the random draws, the clock and the
   camera. `checkpoints`: a full copy of the game state every 10 s and after anything outside the frames changed it
   (a menu or tuning change, a mouse drag, a script). `summary`: the readable report. `cost`: what recording cost.
 - A **guest's** file has no simulation: its rows are the host's rows as they arrived, its frames are the guest's own pad.
@@ -49,14 +49,15 @@ one are the ones to look at.
 ### Replay, and its limits
 
 **Replay a file on the code it was recorded with** (`header.commit` in the file): `git worktree add ../w COMMIT`, copy today's `tools/buglog-replay.js` into it, run it there. On newer code the game itself has changed and the
-replay parts from the file at once (M69). `npm run check` records a short 2v2 and replays it each time (`tools/replay-check.js`; `--size 5` for 5v5).
+replay parts from the file at once (M69). With it copy today's `tools/winmath.js`, `tools/page.js` and `tools/buglog.js`. `npm run check` records a short 2v2 and replays it each time (`tools/replay-check.js`; `--size 5` for 5v5, `--slow` with slow motion, freezes and single steps, `--cj` with the maths of CJ's browser, `--person` with a scripted person).
 
 `--replay` restores the oldest checkpoint into a fresh copy of the game and re-runs every frame (`controlFrame`,
 `stepPhysics`) with the recorded pads and random draws; it passes when every player and the ball stay within 1 cm
-(the file keeps 1 mm). **It runs in headless Chromium by default** (`--node` uses the headless sim instead, which is
-faster but not the same numbers: Chrome and Node round `Math.sin`, `exp` and friends differently in the last bit, and a
-knife-edge in the game, such as a velocity of 1e-8 against the stick, can send a Node replay another way after a minute
-or so; a 1v1 file did exactly that at 73 s). The file records its `userAgent`; the same Chromium replays it bit for bit. Checks run in `npm run check:buglog` (1v1, 2v2, online host and guest; planted fault; N and Shift+N).
+(the file keeps 1 mm). **It runs in headless Chromium by default** (`--node` uses the headless sim: five times faster, no feet).
+**The maths of the browser that recorded it (M132, `tools/winmath.js`).** JavaScript leaves the last digit of sin, cos, tan, hypot, exp, log and atan2 to the browser, and that digit can decide a game: two
+men who meet exactly head-on slide past each other to one side or the other. CJ's Firefox on Windows asks Windows for sin, cos and tan. The file says which browser it was (`userAgent`), and for Firefox the replay puts that
+browser's own functions in place, checked against the Windows library and the real Firefox to the last bit. A log from Chrome is only sure to replay in a Chromium of the same version; an Intel or AMD processor without FMA3 (before
+about 2013) rounds another way again. `--replay` also compares **the whole state at every checkpoint, to the last digit** ("7 of 12 the same"): a difference there comes long before one in the rows, which are rounded to 1 mm. Checks run in `npm run check:buglog` (1v1, 2v2, online host and guest; planted fault; N and Shift+N).
 The feet come from the pose code (`src/anim.js`, `S.feetW`), which runs only where things are drawn, so replay re-runs the frame's drawing (`renderState` in `src/loop.js`, with the recorded blend and pose time) in Chromium; the Node replay has no feet. Limits: a change made outside the frames starts a new checkpoint rather than being replayed; mouse drags are not
 replayed (their end starts a checkpoint); the headless sim has no rendering. **When you add a new top-level
 variable or object to the game, run `node tools/gen-bugroots.js`** (it lists what a checkpoint copies; `--check` is part

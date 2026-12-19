@@ -102,9 +102,10 @@ function bugLogTap(tag, msg) {
 }
 // the local pad this frame (src/loop.js on the host and offline, src/net.js on the guest); passes it on
 function bugPad(inp) { bug.pad = inp; return inp; }
-const bugPack = pad => { const rs = (pad && pad.rs) || {}; return [bugNum(pad.x) || 0, bugNum(pad.y) || 0, +!!pad.sprint, +!!pad.protect, +!!pad.jump, +!!pad.shoot, +!!pad.pass, +!!pad.lob, +!!pad.bounce, +!!pad.dribble, +!!pad.reset, +!!pad.noRecall, bugNum(rs.x) || 0, bugNum(rs.y) || 0, bugNum(rs.m) || 0]; };
+const bugAxis = v => Object.is(v, -0) ? '-0' : bugNum(v) || 0;   // M132: JSON writes -0 as 0, and the two give opposite angles
+const bugPack = pad => { const rs = (pad && pad.rs) || {}; return [bugAxis(pad.x), bugAxis(pad.y), +!!pad.sprint, +!!pad.protect, +!!pad.jump, +!!pad.shoot, +!!pad.pass, +!!pad.lob, +!!pad.bounce, +!!pad.dribble, +!!pad.reset, +!!pad.noRecall, bugAxis(rs.x), bugAxis(rs.y), bugNum(rs.m) || 0]; };
 const bugBtns = a => a[4] | a[5] << 1 | a[6] << 2 | a[7] << 3 | a[8] << 4 | a[9] << 5 | a[10] << 6;
-function bugUnpack(a) { return { x: a[0], y: a[1], sprint: !!a[2], protect: !!a[3], jump: !!a[4], shoot: !!a[5], pass: !!a[6], lob: !!a[7], bounce: !!a[8], dribble: !!a[9], reset: !!a[10], noRecall: !!a[11], rs: { x: a[12], y: a[13], m: a[14] } }; }
+function bugUnpack(a) { return { x: +a[0], y: +a[1], sprint: !!a[2], protect: !!a[3], jump: !!a[4], shoot: !!a[5], pass: !!a[6], lob: !!a[7], bounce: !!a[8], dribble: !!a[9], reset: !!a[10], noRecall: !!a[11], rs: { x: +a[12], y: +a[13], m: a[14] } }; }
 
 // What only a physics step changes, as numbers: if it differs from the end of the last frame, something outside the
 // frames (a menu, a hook, a tool) moved the game, and a checkpoint is taken so the replay can start again from here.
@@ -144,7 +145,12 @@ function bugStepsEnd() { bug.rec = false; }
 // M124: a record is one input, read before a step, so a picture with no step has no record of its own: it is kept as one more drawing (dr: a, ad, a, ad, ...) of the last one
 function bugRenderArgs(a, ad) {
   const f = bug.fr; if (bug.mode !== 'rec' || !f) return;
-  if (f.al === undefined) { f.al = a; f.ad = ad; } else if (ad > 0 || a !== f.al) (f.dr = f.dr || []).push(a, ad);
+  if (f.al === undefined) { f.al = a; f.ad = ad; }
+  else if (ad === 0 && a === f.la) {   // M132: the same picture again (a pause, a freeze). It is kept, as a count (rp: which picture, how many more times, ...): drawing it again still moves the feet of a man in the air (src/anim.js lerps them once a drawing)
+    const k = f.dr ? f.dr.length / 2 : 0, r = f.rp = f.rp || [];
+    if (r.length && r[r.length - 2] === k) r[r.length - 1]++; else r.push(k, 1);
+  } else (f.dr = f.dr || []).push(a, ad);
+  f.la = a;
 }
 
 /* ---------------- checkpoints ---------------- */
@@ -374,7 +380,7 @@ function bugData() {
     words: null,
     marks: bug.marks.slice(), hostRole: guest ? 'guest' : net.role === 'host' ? 'host' : 'solo',
     ticks: guest ? bugGuestTable() : bugTable(),
-    frames: bug.frames.map(f => [f.i, f.tick, f.n, f.now, f.t, f.pad, f.rem, f.rnd, f.cam, f.ng, f.al, f.ad, f.dr || 0]),
+    frames: bug.frames.map(f => [f.i, f.tick, f.n, f.now, f.t, f.pad, f.rem, f.rnd, f.cam, f.ng, f.al, f.ad, f.dr || 0, f.rp || 0]),
     events: (guest ? bug.hostEvents.concat(bug.events).sort((a, b) => a[1] - b[1]) : bug.events).map(e => e.slice()),
     checkpoints: guest ? [] : bug.cks.map((c, k) => ({ tick: c.tick, frame: c.frame, t: c.t, why: k === 0 ? 'start' : c.why, snap: c.snap })),
     log: window.__log.lines ? window.__log.lines().filter(l => { const tt = parseFloat(l); return tt >= t1 - BUG.secs - BUG.ckEvery - 1; }) : [],
