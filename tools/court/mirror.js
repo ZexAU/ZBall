@@ -18,21 +18,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), WT = require('worker_threads');
 const M = require('./measure.js'), hyp = Math.hypot, STEPS = 35, r2 = x => Math.round(x * 100) / 100;
-const OLD = ['away1', 'away2', 'away3', 'away4', 'away5', 'home1', 'home2', 'home3', 'home4', 'home5'], SEATS = [...OLD.slice(5), ...OLD.slice(0, 5)];
-
-// the track with its finer rows put in between, in the form measure.js's track() gives (only what events() and the moments need)
-function full(txt) {
-  const H = {}, R = []; let G = null, last = null;
-  for (const l of txt.split('\n')) { if (!l) continue; const c = l.split('\t'), k = c[0];
-    if (k === 'H') { H[c[1]] = Object.fromEntries(c.slice(2).map((h, i) => [h, i + 1])); continue; }
-    if (k === 'G') { G = Object.fromEntries(Object.entries(H.G).map(([h, i]) => [h, c[i]])); continue; }
-    if (k === 'R') { const h = H.R, g = n => +c[h[n]]; R.push({ step: g('step'), t: g('t'), st: c[h.bstate], has: c[h.has], b: [g('bx'), g('by'), g('bz')], phase: c[h.phase], inb: c[h.inbound], m: SEATS.map(s => [g(s + '_x'), g(s + '_z'), g(s + '_vx'), g(s + '_vz'), g(s + '_feet')]) }); continue; }
-    if (k === 'F' || k === 'f') { const a = c.map((v, i) => i < 4 ? v : k === 'f' ? +v + last[i] : +v); last = a; const h = H.F, g = n => a[h[n]] / 100;
-      R.push({ step: +a[h.step], t: null, st: a[h.bstate], has: a[h.has], b: [g('bx'), g('by'), g('bz')], phase: null, inb: null, m: SEATS.map(s => [g(s + '_x'), g(s + '_z'), g(s + '_vx'), g(s + '_vz'), g(s + '_feet')]) }); } }
-  R.sort((a, b) => a.step - b.step); let p = null; const hz = +G.hz, off = R.find(r => r.t !== null), t0 = off.t - off.step / hz;
-  for (const r of R) { if (r.t === null) { r.t = t0 + r.step / hz; r.phase = p ? p.phase : 'live'; r.inb = p ? p.inb : '-'; } else p = r; }
-  return { G, hz, R, n: R.length, t: R.map(r => r.t), has: R.map(r => SEATS.indexOf(r.has)), seats: SEATS, fine: +G.fine || 0 };
-}
+const { SEATS, full } = M;
 
 function moments(trackTxt, logTxt) {
   const K = full(trackTxt), { R, n } = K, side = i => i < 5 ? 0 : 1, rimX = i => side(i) ? -M.RIM : M.RIM;

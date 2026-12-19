@@ -4,8 +4,10 @@
 # THE FORM
 #   madeUp   true for this file only. games: how many games the odds were read from.
 #   body     {free, ball}: {top, accel, decel, turn}: m/s, then m/s2 (speeding up, braking, bending the run sideways); ball = with the ball.
+#            brake, bend (if there, M135): {free, ball, held}: {edges, v}: how hard he can brake and bend sideways, by his speed, in place of decel and turn.
 #            radius: the disc, m. reach: how far from his middle he can take a ball that comes to him, m.
-#   ball     pace [least, most] of a pass, m/s; range: the longest pass, m; roll: how fast a loose ball slows, m/s2; tip [least, most]: speed of a ball knocked loose, m/s.
+#   way      (if there, M135) layup, dunk: what share of his way to where the ball leaves his hand he has done, at 0, 0.1 ... 1 of that time
+#   ball     pace [least, most] of a pass, m/s; bounce (if there): of a bounce pass, which may go slower; range: the longest pass, m; roll: how fast a loose ball slows, m/s2; tip [least, most]: speed of a ball knocked loose, m/s.
 #   tables   one entry a table: {name, outcomes, axes: [{name, unit, edges}], p, n}. Flat lists, the last axis fastest; in p the outcomes come last and add up to 1;
 #            n has one count a cell. An axis with k+1 edges has k cells; a value outside the edges takes the end cell. axes: [] is a table of one cell.
 #            per: seconds the odds are for (the dribble and the loose ball are chances a second); without it, the odds are for one event.
@@ -16,6 +18,8 @@
 # THE TABLES the court asks for, and their outcomes (the names must be these; any of court.py's FACTS may be an axis of any table that can know it):
 #   pass       caught, stolen, loose, out
 #   passMid, throwin   (if there) as pass: used in its place; for throw-ins. Other tables are not read.
+#   (if there, M135; not in this file) pickup: dribbles on, has to pick it up (a second). jumpTime, layupTime, dunkTime: s from the start of a shot until the ball leaves the hand; layupEnd, dunkEnd: m before the ring he is then;
+#            jumpRim, layupRim, dunkRim: rimTime, by kind (with these the odds of a shot are looked up where and when the ball leaves the hand). missFall, outFall: s until a miss that has come down, a loose ball over a line, is on the floor
 #   kind       jump, layup, dunk: which shot it becomes, from the place and the run alone
 #   jump, layup, dunk   in, blocked, missed
 #   rimTime    s from the release to the ring

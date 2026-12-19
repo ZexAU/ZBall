@@ -5,11 +5,15 @@
 #   what comes of a pass, a shot, a dribble near a man and a loose ball is drawn from tables read off the real game: numbers.json (M118), or the
 #   made-up numbers.example.json until that is there. The form, and the tables' names, are at the top of example.py.
 #
-#   what the simple court leaves out: jumps and arms, dribble moves (he who has the ball may always run with it, and stop and go again), a body leaning on
+#   what the simple court leaves out: jumps and arms, dribble moves (he who has the ball may run with it, and stop and go again, until the bounce gets away from him), a body leaning on
 #   a body, screens as contact, fouls, tiredness, ratings (all ten are the same man). A habit found here can be a hole in this court.
 #
 # THE DOOR (for players and learners, M120). B games, ten men: seats 0 to 4 home, 5 to 9 away. Metres, seconds. Every man sees and acts in HIS OWN VIEW:
 # the court is turned so that he attacks +x (his ring is at 12.42, 0); the others are listed nearest first, so no seat number shows.
+#
+# M135, each can be turned off in the file (class Court, below LEGS) to see what it does: LEGS how hard a man can brake and bend, by his speed; SHOT_TIME a shot takes time: from its start the ball is
+# "a shot in the air" to every eye, but still in his hands (begun), he goes on as the game's shooter does, and everything is drawn where and when it leaves them; GETS_AWAY the bounce can get away from a dribbler: he takes
+# the ball in both hands, stops, and may only pass or shoot (stuck; in see() his "has the ball" is 2 and not 1); CATCH a throw may go as slowly as the game's bounce passes do (asked for under pace), and a good one is taken by whichever team-mate it comes to; LINES out is where the game whistles it.
 #   c = Court(4096, device='cuda', seed=1)                         c.reset() starts every game again
 #   eyes = c.see()                                                 a dict of tensors, below; c.flat(eyes) makes one row of numbers a man
 #   points, done = c.step(run, what, to, pace)                     points (B, 2): home's and away's in this step; done (B): the game ended, a new one has begun
@@ -22,10 +26,11 @@ LX, LZ, WX, WZ = 14.0, 7.5, 16.0, 9.5                             # the lines an
 RING, BOARD, BOARD_HALF = 14 - 1.2 - 0.151 - 0.2255, 14 - 1.2, 0.9   # src/hoop.js
 THREE, THREE_SIDE = 6.75, 6.6                                     # src/shooting.js isThreeSpot
 SHOT, SHOT_AGAIN, GAME, THROW_S, SPOT_OUT = 24.0, 14.0, 600.0, 5.0, 0.35   # src/rules.js: shot clock, after an attacker's rebound, the night's game, time to throw in, the spot outside the line
+EDGE = 0.12                                                       # a man with the ball is out this far inside the line: a foot is on it (src/rules.js isOut)
 HELD, PASS, SHOTUP, MISSED, LOOSE, DEAD, THROW = range(7)         # the ball is in exactly one of these; it has an owner in HELD and THROW only
 MODES = ['held', 'pass', 'shot in the air', 'off the ring', 'loose', 'dead', 'throw-in']
 EVENTS = ['', 'throw-in ready', 'picked up', 'caught', 'pass taken by the other side', 'stolen off the dribble', 'lost on the dribble', 'pass knocked loose', 'nobody there for the pass', 'out of bounds',
-          'missed', 'blocked', 'two points', 'three points', 'shot clock', '5 seconds on the throw-in', 'lets it go', 'jump shot', 'layup', 'dunk', 'new game']
+          'missed', 'blocked', 'two points', 'three points', 'shot clock', '5 seconds on the throw-in', 'lets it go', 'jump shot', 'layup', 'dunk', 'new game', 'has to pick it up']
 EV = {e: i for i, e in enumerate(EVENTS)}
 # The opening, home with the ball: where the real game's ten stand at its first throw-in (night of 18 December, seed 1, first row), home 1 to 5, away 1 to 5
 OPENING = [(-11.33, .95), (7.42, -5.0), (11.4, 6.61), (12.08, -6.55), (4.82, 0), (-10.71, 1.26), (8.15, -3.79), (-10.9, 6.36), (-10.9, -6.35), (-4.2, 0)]
@@ -33,7 +38,7 @@ OPENING = [(-11.33, .95), (7.42, -5.0), (11.4, 6.61), (12.08, -6.55), (4.82, 0),
 # THE FACTS a table's axes may be. Of the man with the ball: the first group, always. Of a pass and of a loose ball: the groups after it.
 MAN = {'rimDist': 'm from his middle to the ring', 'rimAngle': 'degrees off the long middle line, seen from the ring: 0 straight in front, 90 level with the ring, more is behind it',
        'rimSpeed': 'm/s of his run towards the ring, under 0 when away from it', 'speed': 'm/s', 'oppDist': 'm to the nearest opponent', 'defDist': 'the same as oppDist',
-       'defFront': '1 when that opponent is within 60 degrees of the line from him to the ring, else 0', 'shotClock': 's left'}
+       'defFront': '1 when that opponent is within 60 degrees of the line from him to the ring, else 0', 'shotClock': 's left', 'closing': 'm/s at which he and the nearest opponent come together, under 0 when apart'}
 OF_PASS = {'passDist': 'm from him to the point', 'laneOpp': 'm from the line of the pass to the nearest opponent, at the release', 'midOpp': 'the same, only of the opponents really in the way: 0.35 m or more past the passer along the line and 1 m or more short of the point; 8 when there is none',
            'catcherOpp': 'm from the receiver to his nearest opponent, at the release', 'pace': 'm/s', 'passTime': 's in the air'}
 OF_LOOSE = {'ballDist': 'm from the man to the ball', 'ballSpeed': 'm/s', 'rivalDist': 'm from the ball to the nearest man of the other side', 'looseTime': 's since it came loose'}
@@ -42,6 +47,8 @@ NEEDS = {'pass': (['caught', 'stolen', 'loose', 'out'], {**MAN, **OF_PASS}), 'ki
          'dunk': (['in', 'blocked', 'missed'], MAN), 'rimTime': (None, MAN), 'missTime': (None, MAN), 'missDist': (None, MAN), 'missAngle': (None, MAN), 'dribble': (['kept', 'stolen', 'loose'], MAN),
          'take': (['no', 'yes'], OF_LOOSE), 'waitBasket': (None, {}), 'waitOut': (None, {})}
 EXTRA = {k: NEEDS['pass'] for k in ('passMid', 'throwin')}
+SHOTS = ('jump', 'layup', 'dunk')
+EXTRA.update({'pickup': (['dribbles on', 'has to pick it up'], MAN), **{k + 'Time': (None, MAN) for k in SHOTS}, 'layupEnd': (None, MAN), 'dunkEnd': (None, MAN), 'jumpRim': (None, MAN), 'layupRim': (None, MAN), 'dunkRim': (None, MAN), 'missFall': (None, {}), 'outFall': (None, {})})   # M135
 
 
 class Table:
@@ -61,7 +68,7 @@ class Table:
         p = p / p.sum(1, keepdim=True)
         if t.get('per'):   # chances a second (or a time), the first outcome is "nothing happens": made into chances a step
             stay = p[:, :1] ** (DT / t['per']); rest = p[:, 1:]; p = torch.cat([stay, rest * (1 - stay) / rest.sum(1, keepdim=True).clamp(min=1e-12)], 1)
-        elif name in ('dribble', 'take'): raise ValueError(f'table {name}: needs "per", the seconds its odds are for')
+        elif name in ('dribble', 'take', 'pickup'): raise ValueError(f'table {name}: needs "per", the seconds its odds are for')
         c = p.cumsum(1); c[c > 1 - 1e-9] = 1
         s.name, s.k, s.cells, s.p, s.cum = name, k, cells, p.float().to(device), c.float().to(device)
         e = t.get('outcomeEdges')
@@ -94,13 +101,14 @@ size = lambda a: (a * a).sum(-1).clamp(min=1e-12).sqrt()
 
 
 class Court:
+    LEGS = SHOT_TIME = GETS_AWAY = CATCH = LINES = True               # M135: what each is stands at the top
     def __init__(s, games, device='cpu', seed=0, numbers=None, game_seconds=GAME, starts=True):
         s.B, s.dev, s.game_seconds = games, torch.device(device), game_seconds
         s.file = numbers_file(numbers); n = json.load(open(s.file, encoding='utf8')); s.made_up = bool(n.get('madeUp'))
         s.t = {t['name']: Table(t, s.dev) for t in n['tables'] if t['name'] in NEEDS or t['name'] in EXTRA}
         if set(NEEDS) - set(s.t): raise ValueError(f'{s.file}: no table for {sorted(set(NEEDS) - set(s.t))}')
         b = n['body']; s.free, s.withball, s.D, s.reach = b['free'], b['ball'], 2 * b['radius'], b['reach']; s.tol = 0.03
-        s.pace, s.range, s.roll, s.tip = n['ball']['pace'], n['ball']['range'], n['ball']['roll'], n['ball']['tip']
+        s.pace, s.range, s.roll, s.tip = n['ball']['pace'], n['ball']['range'], n['ball']['roll'], n['ball']['tip']; s.slow = n['ball']['bounce'][0] if s.CATCH and 'bounce' in n['ball'] else s.pace[0]   # M135: a bounce pass goes slower than the slowest of pace, down to this
         s.top = max(s.free['top'], s.withball['top'])
         if s.pace[0] <= s.top: raise ValueError('the slowest pass must be faster than a man')
         s.gen = torch.Generator(device=s.dev); s.gen.manual_seed(seed)
@@ -109,8 +117,22 @@ class Court:
         s.team = T([0] * 5 + [1] * 5); s.sgn = T([1.0] * 5 + [-1.0] * 5); s.side = T([1.0, -1.0])
         s.mates = T([[j for j in range(10) if j // 5 == i // 5 and j != i] for i in range(10)]); s.opps = T([[j for j in range(10) if j // 5 != i // 5] for i in range(10)])
         s.eye = torch.eye(10, dtype=torch.bool, device=s.dev); s.walls = T([WX, WZ]); s.lines = T([LX, LZ])
+        # M135, each only if the numbers hold it: the made-up ones do not
+        legs = s.LEGS and 'brake' in b; by = lambda q: None if not legs or q is None else (T([float(x) for x in q['edges'][1:-1]]), T([float(x) for x in q['v']]))
+        s.legs = {k: by(b['brake'][k]) for k in ('free', 'ball', 'held')} | {'bend ' + k: by(b['bend'][k]) for k in ('free', 'ball')} if legs else None
+        s.cost = {k: T(s._turns(n['bodies'][k])) for k in ('free', 'ball')} if legs and 'bodies' in n else None
+        s.shot_time = s.SHOT_TIME and all(k in s.t for k in ('jumpTime', 'layupTime', 'dunkTime', 'layupEnd', 'dunkEnd', 'jumpRim', 'layupRim', 'dunkRim')); s.gets_away = s.GETS_AWAY and 'pickup' in s.t; s.lines_real = s.LINES and 'missFall' in s.t and 'outFall' in s.t
+        if s.shot_time: s.way = T([[i / 10 for i in range(11)], n['way']['layup'], n['way']['dunk']])                                                # how much of his way he has done, by tenths of the time
         s._starts(n.get('starts') or [] if starts else [])
         s.reset()
+
+    FREE_TURN = 45 * DT / 0.6   # degrees a step: up to 45 in 0.6 s the game's best tenth keep all their speed, at any speed
+    def _turns(s, rows):   # M135: what a degree beyond that costs, by his speed (m/s: under 2, 2 to 3 ... 6 or more), as a share of it: fitted to the game's best tenth of turns, each done evenly over the 0.6 s it was read over (numbers.json, bodies)
+        s.turn_speeds = torch.tensor([2.0, 3, 4, 5, 6], device=s.dev); out = [0.0]
+        for r in (q for k, q in rows.items() if k.startswith('the lowest share')):
+            for lab in ('2 to 3', '3 to 4', '4 to 5', '5 to 6', '6 or more'):
+                P = [((sum(map(float, x['degrees'].split('-'))) / 2 - 45) , -math.log(max(x['the best tenth'], 0.05))) for x in r if x['from'] == lab and float(x['degrees'].split('-')[0]) >= 45]; out.append(sum(a * b for a, b in P) / sum(a * a for a, b in P))
+        return out
 
     # ---- starting ----
     def _starts(s, rows):
@@ -132,6 +154,8 @@ class Court:
         s.man, s.plan, s.aim = z(t=L), z(t=L), z(2)                      # the thrower, receiver or thief meant; what the tables drew for a pass; where the ball is going
         s.timer, s.timer2, s.age, s.came = z(), z(), z(), z(2)           # s until the ball's next event; how long after the ring; s in this state; where the ball set out from
         s.worth, s.good, s.off = z(t=L), z(t=torch.bool), z(2)           # the shot in the air: its points, whether it goes in, where a miss comes down
+        s.begun, s.stuck, s.behind = z(t=torch.bool), z(t=torch.bool), z(t=torch.bool)   # a shot that is still in his hands (man); a dribble that got away: he may only pass or shoot; that shot began from behind the board
+        s.kind, s.long, s.by, s.air = z(t=L), z(), z(t=L), z() - 1       # which shot; how long until it leaves his hands; who let the ball go last; s until a loose ball is on the floor (-1: not known, it rolls or bounces)
         s.shot, s.clock = z(), z()                                       # the shot clock and the game clock
         s.runs, s.after, s.rim = z(t=torch.bool), z(t=torch.bool), z(t=torch.bool)   # the clocks run; this throw-in follows a basket; the ball has hit the ring since anyone had it
         s.score, s.baskets = z(2, t=L), z(2, 2, t=L)                     # points; baskets by side, worth two and three
@@ -156,7 +180,7 @@ class Court:
         team = torch.where(flip, 1 - g['poss'], g['poss']); has = torch.where(flip & (g['owner'] >= 0), (g['owner'] + 5) % 10, g['owner']); p = sw(g['p'])
         ball = torch.where(flip.view(-1, 1), -g['ball'], g['ball']); own = has >= 0; hp = s.at(p, has); outside = own & (hp.abs() > s.lines).any(-1)
         s._set(m, p=p, v=sw(g['v']), ball=torch.where(own.unsqueeze(-1), hp, ball), bv=0, mode=torch.where(outside, THROW, torch.where(own, HELD, LOOSE)), owner=has, last=team, poss=team, man=has.clamp(min=0),
-               timer=THROW_S, age=0, shot=g['shot'], clock=s.game_seconds, runs=~outside, after=False, rim=False, score=0, baskets=0, possN=s.possN + 1, gameN=s.gameN + 1, event=EV['new game'], fromthrow=False)
+               timer=THROW_S, age=0, shot=g['shot'], clock=s.game_seconds, runs=~outside, after=False, rim=False, score=0, baskets=0, possN=s.possN + 1, gameN=s.gameN + 1, event=EV['new game'], fromthrow=False, begun=False, stuck=False, air=-1.0)
 
     # ---- the facts ----
     def facts(s, h):   # of the man h
@@ -164,7 +188,7 @@ class Court:
         x, z = p[:, 0] * sg - RING, p[:, 1] * sg; d = (x * x + z * z).clamp(min=1e-8).sqrt()
         vx, vz = v[:, 0] * sg, v[:, 1] * sg; opp = s.opps[h.clamp(min=0)]; q = s.p.gather(1, opp.unsqueeze(-1).expand(-1, -1, 2)) - p.unsqueeze(1); r = size(q); near, k = r.min(1)
         q = q[s.row, k]; front = -(q[:, 0] * sg * x + q[:, 1] * sg * z) / (near * d) > 0.5
-        return dict(rimDist=d, rimAngle=torch.atan2(z.abs(), -x) * (180 / math.pi), rimSpeed=-(vx * x + vz * z) / d, speed=size(v), oppDist=near, defDist=near, defFront=front.float(), shotClock=s.shot,
+        return dict(rimDist=d, rimAngle=torch.atan2(z.abs(), -x) * (180 / math.pi), rimSpeed=-(vx * x + vz * z) / d, speed=size(v), oppDist=near, defDist=near, defFront=front.float(), shotClock=s.shot, closing=dot(v - s.at(s.v, opp[s.row, k]), q) / near,
                     _opp=opp[s.row, k], _x=x, _z=z, _team=team, _p=p)
 
     # ---- one tenth of a second ----
@@ -180,13 +204,13 @@ class Court:
         s._ball(f, held0 & (s.mode == HELD))
         s._clocks()
         points = s.score - before
-        done = (s.clock <= 0) & (s.mode != SHOTUP)
+        done = (s.clock <= 0) & ((s.mode != SHOTUP) | s.begun)
         s.final = torch.where(done.unsqueeze(-1), s.score, torch.zeros_like(s.score))
         told = s.event; s._new(done); s.event = torch.where((told == EV['two points']) | (told == EV['three points']), told, s.event)   # a basket on the horn is still told
         return points, done
 
     def _pass(s, m, f, to, pace):
-        team, p = f['_team'], f['_p']; pace = pace.clamp(*s.pace); way = to - p; d = size(way); way = way / d.unsqueeze(-1); d = d.clamp(max=s.range)
+        team, p = f['_team'], f['_p']; pace = pace.clamp(s.slow, s.pace[1]); way = to - p; d = size(way); way = way / d.unsqueeze(-1); d = d.clamp(max=s.range)
         to = torch.maximum(torch.minimum(p + way * d.unsqueeze(-1), s.walls), -s.walls); way = to - p; d = size(way); way = way / d.unsqueeze(-1); t = d / pace
         i = s.owner.clamp(min=0); mi = s.mates[i]; P = lambda ix, a: a.gather(1, ix.unsqueeze(-1).expand(-1, -1, 2))
         mp, mv = P(mi, s.p), P(mi, s.v); far = size(mp - to.unsqueeze(1)); ahead = size(mp + mv * t.view(-1, 1, 1) - to.unsqueeze(1))
@@ -199,38 +223,51 @@ class Court:
         o = s.t.get('passMid', s.t['pass']).draw(F, u, m & ~thrown if 'throwin' in s.t else m)   # 0 caught, 1 stolen, 2 loose, 3 out
         if 'throwin' in s.t: o = torch.where(thrown, s.t['throwin'].draw(F, u, m & thrown), o)
         aim = torch.where((o == 2).unsqueeze(-1), foot, torch.where((o == 3).unsqueeze(-1), p + way * 60, to))
-        s._set(m, fromthrow=s.mode == THROW); s._say(m, 'lets it go')
+        s._set(m, fromthrow=s.mode == THROW, by=s.owner, stuck=False, air=-1.0); s._say(m, 'lets it go')
         s._set(m, mode=PASS, owner=-1, last=team, plan=o, man=torch.where(o == 1, thief, torch.where((o == 0) & there, r, torch.full_like(r, -1))), aim=aim, came=p, ball=p, bv=way * pace.unsqueeze(-1), age=0)
 
-    def _shoot(s, m, f):
-        u = s.rand(8); T = s.t; kind = T['kind'].draw(f, u[:, 0], m); n = torch.zeros_like(kind)
-        for i, name in enumerate(('jump', 'layup', 'dunk')): n = torch.where(kind == i, T[name].draw(f, u[:, 1], m & (kind == i)), n)   # 0 in, 1 blocked, 2 missed
-        x, z = f['_x'], f['_z']; cut = z * (BOARD - RING) / x.clamp(min=1e-6)                                                         # over the board from behind it (M111's, not read off yet): never in here
-        n = torch.where((n == 0) & (x > BOARD - RING) & (cut.abs() < BOARD_HALF), 2, n)
-        x3 = ((f['rimDist'] >= THREE) | (z.abs() >= THREE_SIDE)); ang = T['missAngle'].draw(f, u[:, 4], m & (n == 2)) * (math.pi / 180) * torch.where(u[:, 5] < 0.5, 1.0, -1.0)
-        out = T['missDist'].draw(f, u[:, 3], m & (n == 2)); a = torch.atan2(z, x) + ang; sd = s.side[f['_team']]
+    def _shoot(s, m, f):   # he begins a shot: which one, and (M135) when the ball will leave his hands and where he will be then
+        u = s.rand(8); T = s.t; kind = T['kind'].draw(f, u[:, 0], m); x, z = f['_x'], f['_z']; s._say(m, 'jump shot'); s._say(m & (kind == 1), 'layup'); s._say(m & (kind == 2), 'dunk'); sd = s.side[f['_team']]
+        cut = z * (BOARD - RING) / x.clamp(min=1e-6); s._set(m, kind=kind, behind=(x > BOARD - RING) & (cut.abs() < BOARD_HALF))      # over the board from behind it (M111's, not read off yet): never in here
+        if not s.shot_time: return s._release(m, f, u[:, 1:], torch.zeros_like(s.timer))
+        w = s.rand(2); t = torch.zeros_like(s.timer)
+        for i, name in enumerate(SHOTS): t = torch.where(kind == i, T[name + 'Time'].draw(f, w[:, 0], m & (kind == i)), t)
+        end = torch.where(kind == 2, T['dunkEnd'].draw(f, w[:, 1], m & (kind == 2)), T['layupEnd'].draw(f, w[:, 1], m & (kind == 1))); d = f['rimDist'].unsqueeze(-1)   # so far before the ring, on his line to it
+        ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1); spot = ring + (f['_p'] - ring) / d * end.unsqueeze(-1)
+        s._set(m, mode=SHOTUP, begun=True, stuck=False, man=s.owner, by=s.owner, owner=-1, last=f['_team'], age=0, came=f['_p'], aim=spot, timer=t, timer2=0.0, long=t, good=False, worth=torch.where((f['rimDist'] >= THREE) | (z.abs() >= THREE_SIDE), 3, 2))
+
+    def _release(s, m, f, u, late):   # the ball leaves his hands: what becomes of it, from where everybody is now. late: s since it left (the step it left in is not over yet), 0 or less
+        T, kind = s.t, s.kind; n = torch.zeros_like(kind); x, z = f['_x'], f['_z']
+        for i, name in enumerate(SHOTS): n = torch.where(kind == i, T[name].draw(f, u[:, 0], m & (kind == i)), n)   # 0 in, 1 blocked, 2 missed
+        n = torch.where((n == 0) & s.behind, 2, n)
+        x3 = ((f['rimDist'] >= THREE) | (z.abs() >= THREE_SIDE)); ang = T['missAngle'].draw(f, u[:, 3], m & (n == 2)) * (math.pi / 180) * torch.where(u[:, 4] < 0.5, 1.0, -1.0)
+        out = T['missDist'].draw(f, u[:, 2], m & (n == 2)); a = torch.atan2(z, x) + ang; sd = s.side[f['_team']]
         off = torch.stack([(RING + out * a.cos()) * sd, out * a.sin() * sd], -1); off = torch.maximum(torch.minimum(off, s.walls), -s.walls)
-        ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1); blocked = m & (n == 1); m2 = m & (n != 1)
-        s._say(m, 'jump shot'); s._say(m & (kind == 1), 'layup'); s._say(m & (kind == 2), 'dunk'); s._say(blocked, 'blocked')
-        s._set(m, owner=-1, last=f['_team'], age=0, came=f['_p'], ball=f['_p'])
-        s._set(m2, mode=SHOTUP, aim=ring, good=n == 0, worth=torch.where(x3, 3, 2), off=off, timer=T['rimTime'].draw(f, u[:, 2], m2), timer2=T['missTime'].draw(f, u[:, 6], m2 & (n == 2)))
-        s._set(m2, bv=(ring - f['_p']) / s.timer.clamp(min=DT).unsqueeze(-1))
-        s._loosen(blocked, s.team[f['_opp']], u[:, 7])
+        ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1); blocked = m & (n == 1); m2 = m & (n != 1); fly = torch.zeros_like(s.timer)
+        for i, name in enumerate(SHOTS): fly = torch.where(kind == i, T[name + 'Rim' if s.shot_time else 'rimTime'].draw(f, u[:, 1], m2 & (kind == i)), fly)
+        s._say(blocked, 'blocked'); s._set(m, owner=-1, last=f['_team'], by=torch.where(s.begun, s.by, s.owner), age=0, came=f['_p'], ball=f['_p'], begun=False, stuck=False, air=-1.0)
+        s._set(m2, mode=SHOTUP, aim=ring, good=n == 0, worth=torch.where(x3, 3, 2), off=off, timer=fly + late, timer2=T['missTime'].draw(f, u[:, 5], m2 & (n == 2)), bv=(ring - f['_p']) / fly.clamp(min=DT).unsqueeze(-1))
+        s._loosen(blocked, s.team[f['_opp']], u[:, 6])
 
     def _loosen(s, m, last, u):   # knocked loose, any way, at any of the speeds it may have
         a = u * 2 * math.pi; sp = s.tip[0] + (s.tip[1] - s.tip[0]) * s.rand()
-        s._set(m, mode=LOOSE, owner=-1, last=last, bv=torch.stack([a.cos(), a.sin()], -1) * sp.unsqueeze(-1), age=0, runs=True)
+        s._set(m, mode=LOOSE, owner=-1, last=last, bv=torch.stack([a.cos(), a.sin()], -1) * sp.unsqueeze(-1), age=0, runs=True, stuck=False, air=-1.0)
 
     def _bodies(s, run):
         dead, thrown = s.mode == DEAD, s.mode == THROW; f, b = s.free, s.withball; s._set(dead, man=s._nearest(s.aim, s.poss))   # whoever of the side is nearest the spot now takes it
         isman = hot(s.man.clamp(min=0), 10); thr = isman & (dead | thrown).unsqueeze(1); has = hot(s.owner.clamp(min=0), 10) & (s.mode == HELD).unsqueeze(1)
         go = s.aim.unsqueeze(1) - s.p; gd = size(go); go = go / gd.unsqueeze(-1) * torch.minimum((2 * f['decel'] * 0.7 * gd).sqrt(), gd / DT).unsqueeze(-1)   # the thrower walks to his spot by himself, then stands
         run = torch.where(thr.unsqueeze(-1), torch.where(dead.view(-1, 1, 1), go, torch.zeros_like(go)), run)
-        pick = lambda k: torch.where(has, b[k], f[k]); top = pick('top'); run = run * (top / size(run)).clamp(max=1).unsqueeze(-1)
-        v, sp = s.v, (s.v * s.v).sum(-1).sqrt(); e = torch.where((sp > 0.05).unsqueeze(-1), v, run); e = e / size(e).unsqueeze(-1)
-        dv = run - v; al = dot(dv, e); at = dv - al.unsqueeze(-1) * e; al = torch.maximum(torch.minimum(al, pick('accel') * DT), -pick('decel') * DT)   # along his run: speed up, brake
-        at = at * (pick('turn') * DT / size(at)).clamp(max=1).unsqueeze(-1); v = v + al.unsqueeze(-1) * e + at                                        # across it: bend the run
-        cap = torch.maximum(top, sp - pick('decel') * DT).clamp(max=s.top); v = v * (cap / size(v)).clamp(max=1).unsqueeze(-1)
+        run = s._orders(run, isman, has); pick = lambda k: torch.where(has, b[k], f[k]); top = pick('top'); run = run * (top / size(run)).clamp(max=1).unsqueeze(-1)
+        v, sp = s.v, (s.v * s.v).sum(-1).sqrt(); brake, bend = s._legs(sp, has) if s.legs else (pick('decel'), pick('turn')); e = torch.where((sp > 0.05).unsqueeze(-1), v, run); e = e / size(e).unsqueeze(-1)
+        dv = run - v; al = dot(dv, e); at = dv - al.unsqueeze(-1) * e; al = torch.maximum(torch.minimum(al, pick('accel') * DT), -brake * DT)   # along his run: speed up, brake
+        at = at * (bend * DT / size(at)).clamp(max=1).unsqueeze(-1)
+        if s.legs: k = ((al / torch.where(al < 0, brake, pick('accel')) / DT).square() + (size(at) / bend / DT).square()).sqrt().clamp(min=1); al, at = al / k, at / k.unsqueeze(-1)   # one pair of legs does both: who bends hard has less left to brake with
+        v = v + al.unsqueeze(-1) * e + at                                        # across it: bend the run
+        if s.cost:   # a sharp turn costs speed
+            now = size(v); bent = torch.acos((dot(v, e) / now).clamp(-1, 1)) * (180 / math.pi); i = torch.bucketize(sp.contiguous(), s.turn_speeds, right=True); c = torch.where(has, s.cost['ball'][i], s.cost['free'][i]); more = (bent - s.FREE_TURN).clamp(min=0); keep = sp * (-c * more).exp() + pick('accel') * DT * (1 - more / s.FREE_TURN).clamp(min=0)   # and who bends hard does not speed up in the same step
+            v = v * torch.where((sp > 0.05) & (c > 0), keep / now, 1.0).clamp(max=1).unsqueeze(-1)
+        cap = torch.maximum(top, sp - brake * DT).clamp(max=s.top); v = v * (cap / size(v)).clamp(max=1).unsqueeze(-1)
         # bodies cannot overlap: every pair keeps two radii apart along the line between them; who runs into a man is stopped, who stands stays
         d = v * DT; far = cap * DT
         keep = ((dead | thrown).unsqueeze(1) & ~thr).unsqueeze(-1); lim = torch.maximum(torch.where(keep, s.lines - SPOT_OUT, s.walls), s.p.abs())              # nobody but the thrower comes near a line while the ball is dead
@@ -247,29 +284,49 @@ class Court:
         cut = fits(d).flatten(1).min(1).values
         s.count['squeezed'] += (cut < 1).sum(); d = d * cut.view(-1, 1, 1)
         s.p = s.p + d; s.v = d / DT
+    def _orders(s, run, isman, has):   # M135: who may not run as he likes. A dribble that got away: he stops. A shot that is in his hands: up for a jump shot he goes on as he was going; into a layup or a dunk he goes his way to where it ends
+        if s.gets_away: run = torch.where((has & s.stuck.unsqueeze(1)).unsqueeze(-1), 0.0, run)
+        if not s.shot_time: return run
+        me = isman & s.begun.unsqueeze(1); u = (1 - (s.timer - DT) / s.long.clamp(min=DT)).clamp(0, 1) * 10; i = u.long().clamp(max=9); w = s.way[s.kind]; share = w[s.row, i] + (w[s.row, i + 1] - w[s.row, i]) * (u - i)
+        go = (s.came + (s.aim - s.came) * share.unsqueeze(-1)).unsqueeze(1) - s.p; go = go / torch.minimum(s.timer, torch.full_like(s.timer, DT)).clamp(min=DT / 4).view(-1, 1, 1)
+        return torch.where(me.unsqueeze(-1), torch.where((s.kind == 0).view(-1, 1, 1), s.v, go), run)
+    def _legs(s, sp, has):   # how hard a man can brake and bend at this speed, m/s each s
+        at = lambda q: q[1][torch.bucketize(sp.contiguous(), q[0], right=True)]; L = s.legs
+        return torch.where(has, torch.where(s.stuck.unsqueeze(1), at(L['held']), at(L['ball'])), at(L['free'])), torch.where(has, at(L['bend ball']), at(L['bend free']))
     tries = 8                                                         # rounds of making room; what is left is cut off above
 
     def _ball(s, f, had):
         u = s.rand(6); mode = s.mode; is_ = lambda k: mode == k
         # in a man's hands: it goes where he goes; a dribble near an opponent can be lost
         hp = s.at(s.p, s.owner); held = is_(HELD) | is_(THROW); s._set(held, ball=hp, bv=s.at(s.v, s.owner))
-        over = is_(HELD) & (hp.abs() > s.lines).any(-1)
-        o = s.t['dribble'].draw(f, u[:, 0], had & ~over); lost = had & ~over & (o > 0)
+        over = is_(HELD) & (hp.abs() > s.lines - (EDGE if s.lines_real else 0)).any(-1)
+        drib = had & ~over & ~s.stuck; o = s.t['dribble'].draw(f, u[:, 0], drib); lost = drib & (o > 0)                                   # a ball held in both hands is not poked away: never in the games it was read from
+        if s.gets_away: pick = drib & (s.t['pickup'].draw(f, s.rand(), drib) == 1) & ~lost; s._say(pick, 'has to pick it up'); s._set(pick, stuck=True)
         # a pass on its way
-        ps = is_(PASS); go = torch.where((s.plan == 1).unsqueeze(-1), s.at(s.p, s.man), s.aim); way = go - s.ball; left = size(way); way = way / left.unsqueeze(-1); dist = size(s.bv) * DT; st = torch.minimum(dist, left); new = s.ball + way * st.unsqueeze(-1)
+        ps = is_(PASS); go = torch.where((s.plan == 1).unsqueeze(-1), s.at(s.p, s.man), s.aim); way = go - s.ball; left = size(way); way = way / left.unsqueeze(-1); dist = torch.where(s.plan == 1, size(s.bv).clamp(min=s.pace[0]), size(s.bv)) * DT; st = torch.minimum(dist, left); new = s.ball + way * st.unsqueeze(-1)
         mp = s.at(s.p, s.man) - s.ball; k = torch.minimum(dot(mp, way).clamp(min=0), st); near = size(mp - way * k.unsqueeze(-1)) <= s.reach; there = left <= dist + 1e-4
-        got = ps & near & (s.man >= 0) & (s.plan <= 1); outp = ps & ~got & (((new.abs() > s.lines) & (new * way > 0)).any(-1)) & (s.plan == 3); land = ps & ~got & there & (s.plan != 3)
+        got = ps & near & (s.man >= 0) & (s.plan <= 1)
+        if s.CATCH:   # a good throw is taken by any team-mate it comes to in the second half of its way, the nearest first: the man it was thought for may be another, or run through its way and be gone when it comes down
+            q = s.p - (new - way * st.unsqueeze(-1)).unsqueeze(1); kk = torch.minimum(dot(q, way.unsqueeze(1)).clamp(min=0), st.unsqueeze(1)); md = size(q - way.unsqueeze(1) * kk.unsqueeze(-1)).masked_fill((s.team.unsqueeze(0) != s.last.unsqueeze(1)) | hot(s.by, 10), 1e6).min(1)
+            got2 = ps & ~got & (s.plan == 0) & (md.values <= s.reach) & (size(new - s.came) >= 0.5 * size(s.aim - s.came)); s._set(got2, man=md.indices); got = got | got2
+        outp = ps & ~got & (((new.abs() > s.lines) & (new * way > 0)).any(-1)) & (s.plan == 3); land = ps & ~got & there & (s.plan != 3)
         s._set(ps, ball=new)
         tip = land & (s.plan == 2); s._set(land & ~tip, mode=LOOSE, age=0, runs=True, bv=way * (dist / DT * 0.5).unsqueeze(-1)); s._say(land & ~tip, 'nobody there for the pass')
         s._say(tip, 'pass knocked loose'); s._loosen(tip, 1 - s.last, u[:, 1])
         # a shot on its way, and a miss coming down
-        up = is_(SHOTUP) | is_(MISSED); s._set(up, timer=s.timer - DT, ball=s.ball + s.bv * torch.minimum(s.timer, torch.full_like(s.timer, DT)).clamp(min=0).unsqueeze(-1))
+        hand = is_(SHOTUP) & s.begun; up = (is_(SHOTUP) | is_(MISSED)) & ~hand; s._set(up, timer=s.timer - DT, ball=s.ball + s.bv * torch.minimum(s.timer, torch.full_like(s.timer, DT)).clamp(min=0).unsqueeze(-1))
+        if s.shot_time:
+            s._set(hand, timer=s.timer - DT, ball=s.at(s.p, s.man), bv=s.at(s.v, s.man)); off_ = hand & (s.timer <= 1e-4); s._release(off_, s.facts(s.man), s.rand(7), s.timer); up = up | (off_ & (s.mode == SHOTUP))
         end = up & (s.timer <= 1e-4); goal = end & is_(SHOTUP) & s.good; miss = end & is_(SHOTUP) & ~s.good; down = end & is_(MISSED)
         s._set(miss, mode=MISSED, ball=s.aim, came=s.aim, timer=s.timer2, rim=True, age=0, bv=(s.off - s.aim) / s.timer2.clamp(min=DT).unsqueeze(-1)); s._say(miss, 'missed')
-        s._set(down, mode=LOOSE, ball=s.off, bv=s.bv * 0.3, age=0)
+        s._set(down, mode=LOOSE, ball=s.off, bv=s.bv * 0.3, age=0, air=s.t['missFall'].draw({}, s.rand(), down) if s.lines_real else -1.0)
         # loose: it rolls on; whoever has a hand on it first has it
         lo = is_(LOOSE); bs = size(s.bv); s._set(lo, ball=torch.maximum(torch.minimum(s.ball + s.bv * DT, s.walls), -s.walls), bv=s.bv * ((bs - s.roll * DT) / bs).clamp(min=0).unsqueeze(-1))
-        lo = s.mode == LOOSE; outl = lo & (s.ball.abs() > s.lines).any(-1); lo = lo & ~outl & is_(LOOSE)
+        lo = s.mode == LOOSE; outl = lo & (s.ball.abs() > s.lines).any(-1)
+        if s.lines_real:   # out when it is on the floor over there, or at the wall; until then anybody may save it
+            fly = torch.where(s.air > 0, (s.air - DT).clamp(min=0), s.air); fly = torch.where(outl & (fly < 0), s.t['outFall'].draw({}, s.rand(), outl & (fly < 0)), torch.where(~outl & (fly == 0), -1.0, fly)); s._set(lo & is_(LOOSE), air=fly)
+            outl = outl & ((s.air <= 1e-4) | (s.ball.abs() > s.walls - EDGE).any(-1))
+        lo = lo & ~outl & is_(LOOSE)
         bd = size(s.p - s.ball.unsqueeze(1)); riv = torch.stack([bd[:, 5:].min(1).values, bd[:, :5].min(1).values], 1)[:, s.team]; ex = lambda a: a.unsqueeze(1).expand(-1, 10)
         tk = s.t['take'].draw({'ballDist': bd, 'ballSpeed': ex(size(s.bv)), 'rivalDist': riv, 'looseTime': ex(s.age)}, s.rand(10), lo.unsqueeze(1)) == 1
         best = torch.where(tk, bd, torch.full_like(bd, 1e6)).min(1); took = lo & (best.values < 1e5)
@@ -278,7 +335,7 @@ class Court:
         rip = lost & (o == 1); now = got | took | rip; who = torch.where(got, s.man, torch.where(took, best.indices, f['_opp']))
         s._say(got, 'caught'); s._say(got & (s.plan == 1), 'pass taken by the other side'); s._say(took, 'picked up'); s._say(rip, 'stolen off the dribble')
         team = s.team[who.clamp(min=0)]; change = team != s.poss
-        s._set(now, mode=HELD, owner=who, last=team, ball=s.at(s.p, who), bv=s.at(s.v, who), age=0, runs=True, after=False, shot=torch.where(change, SHOT, torch.where(s.rim, s.shot.clamp(min=SHOT_AGAIN), s.shot)), rim=False, possN=s.possN + change, poss=team)
+        s._set(now, mode=HELD, owner=who, last=team, ball=s.at(s.p, who), bv=s.at(s.v, who), age=0, runs=True, after=False, shot=torch.where(change, SHOT, torch.where(s.rim, s.shot.clamp(min=SHOT_AGAIN), s.shot)), rim=False, possN=s.possN + change, poss=team, stuck=False, air=-1.0)
         # the whistle
         s._goal(goal, u[:, 3:5])
         out = over | outp | outl; s._say(out, 'out of bounds'); s._dead(out, 1 - s.last, u[:, 5])
@@ -300,19 +357,19 @@ class Court:
         if spot is None:
             x, z = s.ball[:, 0], s.ball[:, 1]; sx, sz = torch.where(x < 0, -1.0, 1.0), torch.where(z < 0, -1.0, 1.0); side = LZ - z.abs() <= LX - x.abs()
             spot = torch.where(side.unsqueeze(-1), torch.stack([x.clamp(-LX + 0.3, LX - 0.3), sz * (LZ + SPOT_OUT)], -1), torch.stack([sx * (LX + SPOT_OUT), torch.where(z.abs() < 1.1, sz * 1.1, z.clamp(-LZ + 0.3, LZ - 0.3))], -1))
-        s._set(m, mode=DEAD, owner=-1, man=s._nearest(spot, team), aim=spot, ball=spot, bv=0, timer=s.t[wait].draw({}, u, m), age=0, shot=SHOT, runs=False, after=wait == 'waitBasket', rim=False, possN=s.possN + (team != s.poss), poss=team)
+        s._set(m, mode=DEAD, owner=-1, man=s._nearest(spot, team), aim=spot, ball=spot, bv=0, timer=s.t[wait].draw({}, u, m), age=0, shot=SHOT, runs=False, after=wait == 'waitBasket', rim=False, possN=s.possN + (team != s.poss), poss=team, begun=False, stuck=False, air=-1.0)
 
     def _clocks(s):
         s._set(s.runs & (s.mode != DEAD) & (s.mode != THROW), shot=(s.shot - DT).clamp(min=0))
         s._set(s.runs | (s.after & (s.clock > 120)), clock=s.clock - DT)                                  # it runs on after a basket, but for the last two minutes
-        late = s.runs & (s.shot <= 1e-4) & ~s.rim & ((s.mode == HELD) | (s.mode == PASS) | (s.mode == LOOSE))
+        late = s.runs & (s.shot <= 1e-4) & ~s.rim & ((s.mode == HELD) | (s.mode == PASS) | (s.mode == LOOSE) | s.begun)
         s._say(late, 'shot clock'); s._dead(late, 1 - s.poss, s.rand())
 
     # ---- what each man sees ----
     def see(s):
-        """men's positions and speeds in his own view, m and m/s: me (B,10,4) x z vx vz; mates (B,10,4,5) and opps (B,10,5,5): x z vx vz and 1 if he has the ball, nearest to him first; ball (B,10,4);
+        """men's positions and speeds in his own view, m and m/s: me (B,10,4) x z vx vz; mates (B,10,4,5) and opps (B,10,5,5): x z vx vz and 1 if he has the ball (2: and may not dribble any more), nearest to him first; ball (B,10,4);
         has (B,10,8): I have it, a mate, an opponent, pass in the air, shot in the air, off the ring, loose, dead or a throw-in; more (B,10,7): it is my side's ball, I throw it in, the clocks run, shot clock, game clock, my side's lead, s until a shot or a miss comes down (0 else)"""
-        sg = s.sgn.view(1, 10, 1); B = s.B; all_ = torch.cat([s.p, s.v, hot(s.owner + 1, 11)[:, 1:].to(s.p.dtype).unsqueeze(-1)], -1)
+        sg = s.sgn.view(1, 10, 1); B = s.B; all_ = torch.cat([s.p, s.v, (hot(s.owner + 1, 11)[:, 1:] * (1.0 + s.stuck.unsqueeze(1))).unsqueeze(-1)], -1)
         def others(ix):
             o = all_[:, ix]; o = torch.cat([o[..., :4] * sg.unsqueeze(-1), o[..., 4:]], -1); me = (s.p * sg).unsqueeze(2); k = size(o[..., :2] - me).argsort(-1); return o.gather(2, k.unsqueeze(-1).expand(-1, -1, -1, 5))
         mates, opps = others(s.mates), others(s.opps); held = (s.mode == HELD) | (s.mode == THROW); e = lambda a: a.unsqueeze(1).expand(-1, 10)

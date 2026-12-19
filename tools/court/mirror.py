@@ -33,9 +33,9 @@ ENDS = {   # which of the court's events ends a moment, and what it is called
     'pass': {'caught': 'caught', 'pass taken by the other side': 'stolen', 'pass knocked loose': 'loose', 'nobody there for the pass': 'loose', 'out of bounds': 'out'},
     'shot': {'two points': 'in', 'three points': 'in', 'blocked': 'blocked', 'missed': 'missed', 'picked up': 'blocked', 'out of bounds': 'blocked'},   # a blocked ball can be picked up in the step it is blocked, and only the last thing of a step is told
     'rebound': {'picked up': 'has', 'out of bounds': 'out'}, 'loose': {'picked up': 'has', 'out of bounds': 'out'},
-    'dribble': {'stolen off the dribble': 'lost', 'lost on the dribble': 'lost', 'out of bounds': 'out'}, 'body': {}}
+    'dribble': {'stolen off the dribble': 'lost', 'lost on the dribble': 'lost', 'out of bounds': 'out', 'has to pick it up': 'picked'}, 'body': {}}
 ENDS['throwin'] = ENDS['pass']
-NAMES = ['', 'caught', 'stolen', 'loose', 'out', 'in', 'blocked', 'missed', 'has', 'lost']
+NAMES = ['', 'caught', 'stolen', 'loose', 'out', 'in', 'blocked', 'missed', 'has', 'lost', 'picked']
 LENGTH = {'pass': 20, 'throwin': 20, 'shot': 35, 'rebound': 35, 'loose': 35, 'dribble': 10, 'body': 20}   # tenths of a second
 
 
@@ -77,12 +77,14 @@ def play(make, k, M, at, v, copies, device, seed, pin=False):
             for q in ('mode', 'owner', 'man', 'aim', 'poss', 'age', 'timer'): setattr(small, q, getattr(c, q)[i].clone())
             small._bodies(run[first]); c.p, c.v = small.p.repeat_interleave(copies, 0), small.v.repeat_interleave(copies, 0)
         if pin: c._bodies = lambda run: None
+        elif k == 'shot' and small is not None:   # M135: which shot it is, how long it takes and so where he goes is drawn for each copy: each is played on its own
+            small.p = c.p[first].clone(); apart(small); c.p = small.p.repeat_interleave(copies, 0)
         elif small is not None: small.p, small.v = c.p[first].clone(), c.v[first].clone(); apart(small); c.p = small.p.repeat_interleave(copies, 0); c._bodies = together
         elif k == 'body': apart(c)
         for s in range(1, LENGTH[k] + 1):
             if pin: c.p, c.v = A[:, :, s, :2].clone(), (A[:, :, s, :2] - A[:, :, s - 1, :2]) / DT; run = c.v
             else: run = drive(c, A, s)
-            if k == 'body': c.mode = torch.where(by >= 0, HELD, K.PASS); c.owner = by.clone(); c.man = by * 0 - 1; c.aim = c.ball * 0 + 99; c.plan = by * 0   # nothing happens to the ball: only the bodies are looked at
+            if k == 'body': c.mode = torch.where(by >= 0, HELD, K.PASS); c.owner = by.clone(); c.man = by * 0 - 1; c.aim = c.ball * 0 + 99; c.plan = by * 0; c.stuck = c.stuck & False   # nothing happens to the ball: only the bodies are looked at
             c.step(run, what if s == 1 else what * 0, to, pace); e = code[c.event]; new = (end == 0) & (e > 0)
             end = torch.where(new, e, end); when = torch.where(new, s, when); who = torch.where(new & (c.owner >= 0), c.owner, who)
             if k == 'shot':
@@ -191,9 +193,8 @@ def lines(D, S, P):
         e2 = [0.3, 0.6, 0.9, 1.2]; add(part, 'from the ring until it is down to a hand', over(e2, 's'), M, bands(col(M, 'fall'), e2), lambda R: share(bands(R['shot']['fall'], e2), 5, w(R)), miss, ds)
         if miss.any(): pk = col(M, 'peak')[miss]; NOT_IN_SIM.append(('Misses', 'how high it goes after the ring', f'the middle one {np.median(pk):.2f} m, one in ten over {np.quantile(pk, 0.9):.2f} m ({miss.sum()} misses); the court\'s ball has no height'))
     if 'dribble' in D:
-        M = D['dribble']['M']; long = col(M, 'long')[:, None]; o = ['keeps it', 'poked away', 'out of bounds']; g = np.array([{'kept': 0, 'picked': 0, 'lost': 1, 'out': 2}[m['o']] for m in M]); SP = {'nearest opponent': split(col(M, 'def'), [0.8, 1.25, 2, 3], 'm'), 'his speed': split(col(M, 'speed'), [1, 3, 5], 'm/s')}
-        f = lambda R: share(np.where(R['dribble']['when'] * DT <= long + 0.05, np.array([0] * 4 + [2] + [0] * 4 + [1])[R['dribble']['end']], 0), 3); add('Dribbles', 'a second of it', o, M, g, f, None, SP)
-        pu = np.array([m['o'] == 'picked' for m in M]); NOT_IN_SIM.append(('Dribbles', 'the bounce gets away from him and he must pick it up', f'{100 * pu.mean():.1f}% of the stretches ({pu.sum()} of {len(M)}); on the court never'))
+        M = D['dribble']['M']; long = col(M, 'long')[:, None]; o = ['keeps it', 'poked away', 'out of bounds', 'it gets away, both hands on it']; g = np.array([{'kept': 0, 'picked': 3, 'lost': 1, 'out': 2}[m['o']] for m in M]); SP = {'nearest opponent': split(col(M, 'def'), [0.8, 1.25, 2, 3], 'm'), 'his speed': split(col(M, 'speed'), [1, 3, 5], 'm/s')}
+        f = lambda R: share(np.where(R['dribble']['when'] * DT <= long + 0.05, np.array([0] * 4 + [2] + [0] * 4 + [1, 3])[R['dribble']['end']], 0), 4); add('Dribbles', 'a second of it', o, M, g, f, None, SP)
     if 'body' in D:
         at = D['body']['at'] / 100.0; M = D['body']['M']; seeds = np.repeat([m['seed'] for m in M], 10); has = np.array([m['by'] for m in M])[:, None] == np.arange(10)[None]; p = at[..., :2]; step = np.linalg.norm(np.diff(p[:, :, :21], axis=2), axis=3); fast = step.max(2) / DT; jump = (at[:, :, :21, 2] > 0.05).any(2)
         a, b = p[:, :, 5] - p[:, :, 0], p[:, :, 20] - p[:, :, 15]; la, lb = np.linalg.norm(a, axis=2), np.linalg.norm(b, axis=2); turn = np.degrees(np.arccos(np.clip((a * b).sum(2) / np.maximum(la * lb, 1e-6), -1, 1))); crowd = np.sqrt(((p[:, :, None, 0] - p[:, None, :, 0]) ** 2).sum(-1)) + np.eye(10) * 9

@@ -1,6 +1,8 @@
 // measure.js (M118): the real game's odds, read off recorded games: what happens to a pass, a shot, a dribble and a loose ball, given where everybody stands.
 //
 //   node tools/court/measure.js <folder> [<folder> ...] [--seeds 1-1600] [--jobs 2] [--out tools/court/numbers.json]
+//   node tools/court/measure.js <folder> ... --into tools/court/numbers.json [--only jump,layup,body]   put only these tables (and body) into a file there is, the rest of it as it was (M135)
+//       [--level jump,kind]   for few games: these tables keep the shape they have in the file (from many games), and each outcome is made commoner or rarer, by one number for the whole table, until it comes as often as in these games
 //   node tools/court/measure.js <folder> ... --judge tools/court/numbers.json [--seeds 1601-2000]   judge a finished file on games it was not made from
 //
 // The folders hold a run of tools/stall-hunt.cmd: game-5v5-<seed>.tsv(.gz) (the track: where everybody and the ball was, five times a second) and
@@ -16,28 +18,39 @@ const ax = (name, unit, edges) => ({ name, unit, edges });
 const FACTS = {
   passDist: 'from the passer to the point he aims at, at the release', laneOpp: 'the nearest opponent to that line (a straight line on the floor, its two ends included), at the release', catcherOpp: 'the nearest opponent to the receiver, at the release',
   midOpp: 'the nearest to that line of the opponents really in its way: past the passer (by 0.35 m along it or more) and 1 m or more short of the point aimed at; nobody there counts as 8',
-  rimDist: 'from the man to the rim: at the release (jump, rimTime and all of a miss), at the start of the gather (layup, dunk), at the start of the shot or the gather (kind)', rimAngle: 'degrees off straight in front of the board, 90 and more as 90',
+  rimDist: 'from the man to the rim: at the release (jump, layup, dunk, rimTime and all of a miss), at the start of the shot or the gather (kind, and how long it takes and where it ends)', rimAngle: 'degrees off straight in front of the board, 90 and more as 90',
   rimSpeed: 'his speed towards the rim, when the shot or the gather starts', defDist: 'the nearest opponent to the shooter, any of the five', defFront: '1 when that opponent is within 60 degrees of the line from the shooter to the rim, else 0',
-  oppDist: 'the nearest opponent to the man with the ball', speed: 'his own speed', ballDist: 'one man to the ball (reboundMan: to where it comes down)', nearer: 'how many men are nearer to it than he is', timeLeft: 'until it comes down',
+  oppDist: 'the nearest opponent to the man with the ball', speed: 'his own speed', closing: 'how fast he and that opponent come together, under 0 when apart', ballDist: 'one man to the ball (reboundMan: to where it comes down)', nearer: 'how many men are nearer to it than he is', timeLeft: 'until it comes down',
   ownDist: 'the nearest man of the side that had it (a miss: the shooting side) to it', otherDist: 'the nearest man of the other side to it' };
 const passAxes = () => [ax('passDist', 'm', [0, 3, 5, 7, 9, 12, 16]), ax('laneOpp', 'm', [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4]), ax('catcherOpp', 'm', [0, 0.75, 1.25, 2, 3, 5, 8])], DEFR = e => [ax('defDist', 'm', e), ax('defFront', '1 = in front', [0, 0.5, 1])];
 const DIST = [0, 1.5, 3, 4.5, 6, 6.75, 7.5, 8.5, 10, 13, 20], G6 = [0, 0.5, 1, 1.5, 2, 3, 5, 8], MISS = 'a miss that was not blocked, from any kind of shot: ';
 const num = (unit, edges) => ({ outcomes: edges.slice(1).map((b, i) => `${edges[i]}-${b} ${unit}`), outcomeEdges: edges });
 // hz: chances a second, read from fifths of a second (the first outcome counts them, the others are what ended one)
+const TIMES = [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.3], ENDS = [-0.8, -0.4, -0.2, 0, 0.3, 0.6, 0.8, 1, 1.3, 1.7, 2.5], FALLS = [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.2];
 const DEF = {
   pass: { outcomes: ['caught', 'stolen', 'loose', 'out'], axes: passAxes(), pool: [2, 0, 1], of: 'a pass in play. stolen: an opponent has it before it touches the floor; loose: it touched the floor uncaught; out: out of bounds before anybody has it' },
   passMid: { outcomes: ['caught', 'stolen', 'loose', 'out'], axes: [passAxes()[0], ax('midOpp', 'm', [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 8]), passAxes()[2]], pool: [2, 0, 1], of: 'the same passes as in pass, told apart better. laneOpp also counts a man beside the passer or at the receiver\'s elbow, who is close to the line and not in its way, so pass makes a throw straight through a man look safe' },
   throwin: { outcomes: ['caught', 'stolen', 'loose', 'out'], axes: passAxes(), pool: [2, 0, 1], of: 'a throw-in pass, the same way' },
   kind: { outcomes: ['jump', 'layup', 'dunk'], axes: [ax('rimDist', 'm', [0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 20]), ax('rimSpeed', 'm/s', [-7, 0, 1, 2, 3, 4, 5, 7])], pool: [1, 0], of: 'which shot it was, of all shots taken from there' },
   jump: { outcomes: ['in', 'blocked', 'missed'], axes: [ax('rimDist', 'm', DIST), ax('rimAngle', 'deg', [0, 30, 60, 90]), ...DEFR([0, 0.75, 1.25, 2, 3, 5, 8])], pool: [1, 3, 2, 0], of: 'a jump shot' },
-  layup: { outcomes: ['in', 'blocked', 'missed'], axes: [ax('rimDist', 'm', [0, 1.5, 2, 2.5, 3, 4]), ...DEFR([0, 0.75, 1.25, 2, 3, 5])], pool: [2, 0, 1], of: 'a layup, judged by where everybody stands when the gather starts (the ball leaves his hand about 0.8 s later: spreads)' },
-  dunk: { outcomes: ['in', 'blocked', 'missed'], axes: [ax('rimDist', 'm', [0, 2, 2.5, 3, 3.5, 4]), ...DEFR([0, 0.75, 1.25, 2, 3, 5])], pool: [2, 0, 1], of: 'a dunk, the same way (about 1 s later)' },
+  layup: { outcomes: ['in', 'blocked', 'missed'], axes: [ax('rimDist', 'm', [0, 0.6, 0.85, 1, 1.5, 4]), ...DEFR([0, 0.5, 0.75, 1, 1.5, 2.5, 5])], pool: [2, 0, 1], of: 'a layup, judged by where everybody is when the ball leaves his hand (M135; until then: when the gather starts)' },
+  dunk: { outcomes: ['in', 'blocked', 'missed'], axes: [ax('rimDist', 'm', [0, 0.5, 1, 1.5, 4]), ...DEFR([0, 0.5, 0.75, 1, 1.5, 2.5, 5])], pool: [2, 0, 1], of: 'a dunk, the same way' },
+  jumpTime: { ...num('s', TIMES), axes: [], pool: [], of: 'a jump shot: from its start until the ball leaves his hand (he goes on as he was going)' },
+  layupTime: { ...num('s', TIMES), axes: [ax('rimDist', 'm', [0, 1.5, 2, 2.5, 3, 5])], pool: [0], of: 'a layup: from the start of the gather until the ball leaves his hand' },
+  dunkTime: { ...num('s', TIMES), axes: [ax('rimDist', 'm', [0, 2, 2.5, 3, 3.5, 5])], pool: [0], of: 'a dunk, the same way' },
+  layupEnd: { ...num('m', ENDS), axes: [ax('rimDist', 'm', [0, 1.5, 2, 2.5, 3, 5])], pool: [0], of: 'a layup: how far before the rim he is when the ball leaves his hand, along the line from where the gather started to the rim; under 0: past it' },
+  dunkEnd: { ...num('m', ENDS), axes: [ax('rimDist', 'm', [0, 2, 2.5, 3, 3.5, 5])], pool: [0], of: 'a dunk, the same way' },
+  missFall: { ...num('s', FALLS), axes: [], pool: [], of: MISS + 'from when it has come down to 2.6 m until it would be on the floor (from its height and speed there, so also of those that are caught first)' },
+  outFall: { ...num('s', FALLS), axes: [], pool: [], of: 'a loose ball as it crosses a line: until it would be on the floor (the same way). The game whistles it there, not at the line' },
   rimTime: { ...num('s', [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.5]), axes: [ax('rimDist', 'm', DIST)], pool: [0], of: 'from the release to the basket, or to the first touch of rim or board; every kind of shot, blocked ones left out' },
+  jumpRim: { ...num('s', [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.5]), axes: [ax('rimDist', 'm', DIST)], pool: [0], of: 'the same of a jump shot alone' },
+  layupRim: { ...num('s', [0, 0.02, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.9, 1.5]), axes: [ax('rimDist', 'm', [0, 0.6, 0.85, 1, 1.5, 4])], pool: [0], of: 'the same of a layup' },
+  dunkRim: { ...num('s', [0, 0.02, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.9, 1.5]), axes: [], pool: [], of: 'the same of a dunk' },
   missTime: { ...num('s', [0, 0.2, 0.4, 0.6, 0.8, 1, 1.3, 2]), axes: [ax('rimDist', 'm', DIST)], pool: [0], of: MISS + 'from the rim until it has come down to 2.6 m, a raised hand, or is caught above that' },
   missDist: { ...num('m', [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 10]), axes: [ax('rimDist', 'm', DIST)], pool: [0], of: MISS + 'how far from the rim that is' },
   missAngle: { ...num('deg', [0, 30, 60, 90, 120, 150, 180]), axes: [ax('rimDist', 'm', DIST)], pool: [0], of: MISS + 'to which side, off the line from the rim back to the shooter: 0 back towards him, 180 the far side, left and right alike' },
-  dribble: { outcomes: ['kept', 'stolen', 'loose'], per: 1, hz: 1, axes: [ax('oppDist', 'm', [0, 0.6, 0.8, 1, 1.25, 1.5, 2, 3, 5, 8]), ax('speed', 'm/s', [0, 1, 2, 3, 4, 5, 6, 7])], pool: [1, 0], of: 'a second of dribbling in play. loose: an opponent pokes it away. stolen is never: in ZBall a poked ball is always loose first, then anybody\'s (take). Other steps: 1 - (1 - p) ^ seconds' },
-  pickup: { outcomes: ['dribbles on', 'has to pick it up'], per: 1, hz: 1, axes: [ax('oppDist', 'm', [0, 0.6, 0.8, 1, 1.25, 1.5, 2, 3, 5, 8]), ax('speed', 'm/s', [0, 1, 2, 3, 4, 5, 6, 7])], pool: [1, 0], of: 'a second of dribbling in play: the bounce gets away from him and he must take the ball in both hands; he may not dribble again' },
+  dribble: { outcomes: ['kept', 'stolen', 'loose'], per: 1, hz: 1, axes: [ax('oppDist', 'm', [0, 0.6, 0.8, 1, 1.25, 1.5, 2, 3, 5, 8]), ax('closing', 'm/s', [-12, 0.5, 2, 4, 12]), ax('speed', 'm/s', [0, 2, 4, 5.5, 7]), ax('defFront', '1 = in front', [0, 0.5, 1])], pool: [2, 3, 1, 0], of: 'a second of dribbling in play. loose: an opponent pokes it away. stolen is never: in ZBall a poked ball is always loose first, then anybody\'s (take). Other steps: 1 - (1 - p) ^ seconds' },
+  pickup: { outcomes: ['dribbles on', 'has to pick it up'], per: 1, hz: 1, axes: [ax('oppDist', 'm', [0, 0.6, 0.8, 1, 1.25, 1.5, 2, 3, 5, 8]), ax('closing', 'm/s', [-12, 0.5, 2, 4, 12]), ax('speed', 'm/s', [0, 2, 4, 5.5, 7]), ax('defFront', '1 = in front', [0, 0.5, 1])], pool: [2, 3, 1, 0], of: 'a second of dribbling in play: the bounce gets away from him and he must take the ball in both hands; he may not dribble again' },
   take: { outcomes: ['no', 'yes'], per: 0.1, axes: [ax('ballDist', 'm', [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 5])], pool: [0], of: 'one man in one tenth of a second while the ball is there to be had: a loose ball, or a miss or a blocked shot once it has come down to 2.6 m' },
   waitBasket: { ...num('s', [0, 0.5, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 6]), axes: [], pool: [], of: 'from the basket until the throw-in pass leaves the thrower\'s hands' },
   waitOut: { ...num('s', [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 7]), axes: [], pool: [], of: 'from the ball going out (or another whistle) until the throw-in pass leaves the thrower\'s hands' },
@@ -64,6 +77,20 @@ function track(txt) {
   const ix = Object.fromEntries(H.R.map((h, i) => [h, i + 1])), seats = G.seats.split(','), n = R.length, col = k => { const i = ix[k], a = new Float64Array(n); for (let r = 0; r < n; r++) a[r] = +R[r][i]; return a; }, str = k => R.map(r => r[ix[k]]);
   return { G, P, n, seats, t: col('t'), game: col('game'), shot: col('shot'), b: [col('bx'), col('by'), col('bz')], bstate: str('bstate'), phase: str('phase'), inb: str('inbound'), has: str('has').map(s => seats.indexOf(s)), team: str('team'),
     M: seats.map(s => ({ x: col(s + '_x'), z: col(s + '_z'), vx: col(s + '_vx'), vz: col(s + '_vz'), feet: col(s + '_feet') })) };
+}
+const OLD = ['away1', 'away2', 'away3', 'away4', 'away5', 'home1', 'home2', 'home3', 'home4', 'home5'], SEATS = [...OLD.slice(5), ...OLD.slice(0, 5)];
+// the track with its finer rows put in between, in the form track() gives (only what events(), the mirror and the fine measurements need)
+function full(txt) {
+  const H = {}, R = []; let G = null, last = null;
+  for (const l of txt.split('\n')) { if (!l) continue; const c = l.split('\t'), k = c[0];
+    if (k === 'H') { H[c[1]] = Object.fromEntries(c.slice(2).map((h, i) => [h, i + 1])); continue; }
+    if (k === 'G') { G = Object.fromEntries(Object.entries(H.G).map(([h, i]) => [h, c[i]])); continue; }
+    if (k === 'R') { const h = H.R, g = n => +c[h[n]]; R.push({ step: g('step'), t: g('t'), st: c[h.bstate], has: c[h.has], b: [g('bx'), g('by'), g('bz')], phase: c[h.phase], inb: c[h.inbound], m: SEATS.map(s => [g(s + '_x'), g(s + '_z'), g(s + '_vx'), g(s + '_vz'), g(s + '_feet')]) }); continue; }
+    if (k === 'F' || k === 'f') { const a = c.map((v, i) => i < 4 ? v : k === 'f' ? +v + last[i] : +v); last = a; const h = H.F, g = n => a[h[n]] / 100;
+      R.push({ step: +a[h.step], t: null, st: a[h.bstate], has: a[h.has], b: [g('bx'), g('by'), g('bz')], phase: null, inb: null, m: SEATS.map(s => [g(s + '_x'), g(s + '_z'), g(s + '_vx'), g(s + '_vz'), g(s + '_feet')]) }); } }
+  R.sort((a, b) => a.step - b.step); let p = null; const hz = +G.hz, off = R.find(r => r.t !== null), t0 = off.t - off.step / hz;
+  for (const r of R) { if (r.t === null) { r.t = t0 + r.step / hz; r.phase = p ? p.phase : 'live'; r.inb = p ? p.inb : '-'; } else p = r; }
+  return { G, hz, R, n: R.length, t: R.map(r => r.t), has: R.map(r => SEATS.indexOf(r.has)), seats: SEATS, fine: +G.fine || 0 };
 }
 const SEAT = { you: 'home1', teammate: 'home2', 'your teammate': 'home2', 'the teammate': 'home2', defender: 'away1', 'the defender': 'away1', 'defender 2': 'away2' };
 const seatName = s => { s = s.toLowerCase(); const m = /^(red|blue) (\d)$/.exec(s); return m ? (m[1] === 'red' ? 'away' : 'home') + m[2] : SEAT[s] || null; };
@@ -116,7 +143,7 @@ function events(K, logTxt, { q, bad, row, ball, all, gap }) {
 
 function game(trackTxt, logTxt) {
   const K = track(trackTxt), n = K.n, side = K.seats.map(s => s.startsWith('home') ? 0 : 1), rimX = i => side[i] === 0 ? RIM : -RIM;
-  const out = { seed: +K.G.seed, explore: +K.G.explore, min: 0, poss: K.P.length, pts: +K.G.home + +K.G.away, shots: 0, c: {}, q: {}, left: {}, starts: [], bad: {} };
+  const out = { seed: +K.G.seed, commit: K.G.commit, explore: +K.G.explore, min: 0, poss: K.P.length, pts: +K.G.home + +K.G.away, shots: 0, c: {}, q: {}, left: {}, starts: [], bad: {} };
   out.min = Math.round(K.game[0] + K.t[0] - K.game[n - 1]) / 60;
   const tally = {}; for (const k of NAMES) tally[k] = new Map();
   const add = (k, f, o, w = 1) => { const T = DEF[k], i = cellOf(T, f) * T.k + o; tally[k].set(i, (tally[k].get(i) || 0) + w); };
@@ -127,7 +154,7 @@ function game(trackTxt, logTxt) {
   const man = (i, t) => ({ x: at(K.M[i].x, t), z: at(K.M[i].z, t), vx: at(K.M[i].vx, t), vz: at(K.M[i].vz, t) });
   const all = t => K.seats.map((_, i) => man(i, t)), hyp = Math.hypot, gap = (a, b) => hyp(a.x - b.x, a.z - b.z), ball = t => ({ x: at(K.b[0], t), y: at(K.b[1], t), z: at(K.b[2], t) });
   const guard = (A, i) => { let d = 1e9, w = -1; for (let j = 0; j < 10; j++) if (side[j] !== side[i]) { const e = gap(A[i], A[j]); if (e < d) { d = e; w = j; } }   // the nearest opponent, and whether he is between the man and the rim
-    const rx = rimX(i) - A[i].x, rz = -A[i].z, ox = A[w].x - A[i].x, oz = A[w].z - A[i].z; return { d, front: (rx * ox + rz * oz) / Math.max(1e-6, hyp(rx, rz) * hyp(ox, oz)) >= 0.5 ? 1 : 0 }; };
+    const rx = rimX(i) - A[i].x, rz = -A[i].z, ox = A[w].x - A[i].x, oz = A[w].z - A[i].z; return { d, w, front: (rx * ox + rz * oz) / Math.max(1e-6, hyp(rx, rz) * hyp(ox, oz)) >= 0.5 ? 1 : 0 }; };
   const segd = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz, u = L > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / L)) : 0; return hyp(p.x - a.x - u * dx, p.z - a.z - u * dz); };
 
   const { EV, next, settled } = events(K, logTxt, { q, bad, row, ball, all, gap });   // the log, read into events
@@ -152,7 +179,7 @@ function game(trackTxt, logTxt) {
     if (e.k === 'gather') { if (e.by < 0) return; const A = all(e.t), g = guard(A, e.by), f = next(i, x => x.k === 'free' || x.k === 'gather' || x.k === 'dead' || x.k === 'out');
       if (beyond(A[e.by], e.by)) { left('shot from behind the board (M111)'); e.skip = 1; return; }
       const shot = f && f.k === 'free' && f.why === 'shot', r = shot ? next(EV.indexOf(f), x => x.k === 'result' || (x.k === 'free' && x.why === 'shot')) : null, o = r && r.k === 'result' ? r.r : 2;
-      if (!shot) left(e.kind + ': no shot came of the gather'); else add(e.kind, [e.d, g.d, g.front], o); add('kind', [e.d, toRim(A, e.by)], e.kind === 'layup' ? 1 : 2);
+      if (!shot) left(e.kind + ': no shot came of the gather'); else { const B = all(f.t), h = guard(B, e.by); add(e.kind, [gap(B[e.by], { x: rimX(e.by), z: 0 }), h.d, h.front], o); } add('kind', [e.d, toRim(A, e.by)], e.kind === 'layup' ? 1 : 2);
       q(e.kind + ': distance when the gather starts (m)', e.d); q(e.kind + ': speed when the gather starts (m/s)', e.v); q(e.kind + ': running in before it (s)', e.run / 1000); if (shot) q(e.kind + ': gather to release (s)', f.t - e.t);
       const tk = next(i, x => x.k === 'takeoff' || x.k === 'gather'); if (tk && tk.k === 'takeoff') { q(e.kind + ': take-off distance (m)', tk.d); q(e.kind + ': take-off speed (m/s)', tk.v); } return; }
     if (e.k === 'free' && e.why === 'shot') {
@@ -162,7 +189,7 @@ function game(trackTxt, logTxt) {
       if (beyond(p, e.by)) { if (!e.finish) left('shot from behind the board (M111)'); return; }
       if (!e.finish) { const g = guard(A, e.by), ang = Math.abs(Math.atan2(p.z, Math.abs(p.x - rim.x))) * 180 / Math.PI; add('jump', [d, (p.x - rim.x) * Math.sign(rim.x) > 0 ? 90 : ang, g.d, g.front], r.r);
         let st = null; for (let j = i - 1; j >= 0 && e.t - EV[j].t < 2; j--) if (EV[j].k === 'start') { st = EV[j]; break; } if (st) { const B = all(st.t); q('jump shot: start to release (s)', e.t - st.t); add('kind', [gap(B[e.by], rim), toRim(B, e.by)], 0); } else { add('kind', [d, toRim(A, e.by)], 0); } }
-      const off = next(i, x => (x.k === 'touch' && x.t >= e.t) || x === r), tr = r.r === 0 ? r.t : off && off.k === 'touch' ? off.t : null; if (r.r !== 1 && tr !== null) add('rimTime', [d], outBin('rimTime', tr - e.t));
+      const off = next(i, x => (x.k === 'touch' && x.t >= e.t) || x === r), tr = r.r === 0 ? r.t : off && off.k === 'touch' ? off.t : null; if (r.r !== 1 && tr !== null) { add('rimTime', [d], outBin('rimTime', tr - e.t)); const k = e.finish ? e.finish.kind + 'Rim' : 'jumpRim'; add(k, [d], outBin(k, tr - e.t)); }
       if (r.r === 0) { q('a shot that goes in: release to basket (s), from ' + (e.finish ? 'a layup or dunk' : d < 4.5 ? 'under 4.5 m' : d < 7.5 ? '4.5 to 7.5 m' : '7.5 m or more'), r.t - e.t); return; }
       const s = settled(i); if (!s || s.k === 'free') { left('miss: nobody had it before the next thing'); return; }
       const o = s.k !== 'held' ? 2 : side[s.who] === side[e.by] ? 0 : 1;
@@ -185,7 +212,7 @@ function game(trackTxt, logTxt) {
   // the dribble: every row of it is a fifth of a second of exposure; the ball lost or picked up is an event at the last row before it
   const drib = r => K.phase[r] === 'live' && K.bstate[r] === 'dribble' && K.inb[r] === '-' && K.has[r] >= 0;
   const dribAt = t => { const r = row(t), tt = drib(r) ? K.t[r] : t, i = drib(r) ? K.has[r] : -1; return { tt, i }; };
-  const feat = (t, i) => { const A = all(t), g = guard(A, i); return [g.d, hyp(A[i].vx, A[i].vz)]; };
+  const feat = (t, i) => { const A = all(t), g = guard(A, i); const o = A[g.w]; return [g.d, ((A[i].vx - o.vx) * (o.x - A[i].x) + (A[i].vz - o.vz) * (o.z - A[i].z)) / Math.max(g.d, 1e-6), hyp(A[i].vx, A[i].vz), g.front]; };   // closing, and in front or not (M135): running into a man costs the ball far more often than a man at his back
   for (let r = 0; r < n; r++) if (drib(r)) { const f = feat(K.t[r], K.has[r]); add('dribble', f, 0); add('pickup', f, 0); }
   EV.forEach(e => { const o = e.k === 'free' && e.why.startsWith('knocked loose') ? 'dribble' : e.k === 'held' && e.from === 'dribble' && e.why.startsWith('forced pick-up') ? 'pickup' : null; if (!o) return; const a = dribAt(e.t); let i = a.i; if (i < 0) { for (let j = EV.indexOf(e); j >= 0; j--) if (EV[j].k === 'held' && EV[j].from === 'free') { i = EV[j].who; break; } } if (i < 0) { left('dribble lost: no handler'); return; } add(o, feat(a.tt, i), o === 'dribble' ? 2 : 1); });
 
@@ -205,7 +232,34 @@ function game(trackTxt, logTxt) {
   const HOW = { 'the made basket': 'after a basket', 'out of bounds': 'after out of bounds', 'a defensive rebound': 'a rebound', 'a steal': 'a steal', 'the opening possession': 'the opening' }, how = s => HOW[s] || 'after another whistle';
   for (const p of K.P) { const tm = p.team === 'home' ? 0 : 1; for (let r = row(+p.t0); r < n && K.t[r] <= +p.t1; r++) { if (K.t[r] < +p.t0 || K.phase[r] !== 'live' || K.inb[r] !== '-' || K.has[r] < 0 || side[K.has[r]] !== tm) continue;
       if (K.game[r] > 24) out.starts.push({ team: p.team, has: K.seats[K.has[r]], shot: K.shot[r], ball: [K.b[0][r], K.b[2][r]], men: ['home', 'away'].flatMap(s => [1, 2, 3, 4, 5].map(i => K.M[K.seats.indexOf(s + i)])).map(M => [M.x[r], M.z[r], M.vx[r], M.vz[r]]), how: how(p.start), dribbling: K.bstate[r] === 'dribble', seed: out.seed, t: K.t[r] }); q('possession starts (' + (how(p.start)) + '): time from the end of the last one (s)', K.t[r] - +p.t0); break; } }
+  if (FINE_OF(trackTxt)) fine(trackTxt, logTxt, { add, q, hist, way: (k, a) => ((out.way = out.way || {})[k] = out.way[k] || []).push(a) }); else left('no finer rows: how long a shot takes, braking, a ball on its way to the floor');
   for (const k of NAMES) out.c[k] = [...tally[k]].sort((a, b) => a[0] - b[0]); return out;
+}
+
+// what only the finer rows show (M135): a shot from its start to the release, what legs can do in a tenth of a second, a ball on its way to the floor
+const FINE_OF = txt => { const i = txt.indexOf('\nG\t'), h = txt.slice(0, i).split('\n').find(l => l.startsWith('H\tG\t')); return h ? +txt.slice(i + 1, txt.indexOf('\n', i + 1)).split('\t')[h.split('\t').indexOf('fine') - 1] || 0 : 0; };
+const SPEEDS = [0, 1, 2, 3, 4, 5, 6, 9], AIR = 0.02, NEAR = 1, G0 = 9.81, BALL_R = 0.12;
+function fine(trackTxt, logTxt, { add, hist, way }) {
+  const K = full(trackTxt), { R, n } = K, hyp = Math.hypot, gap = (a, b) => hyp(a.x - b.x, a.z - b.z), rimX = i => i < 5 ? RIM : -RIM;
+  const row = t => { let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (R[m].t <= t + 1e-6) a = m; else b = m - 1; } return a; };
+  const mix = (t, f) => { const i = row(t), j = Math.min(n - 1, i + 1), d = R[j].t - R[i].t, u = d > 0 ? Math.max(0, Math.min(1, (t - R[i].t) / d)) : 0, a = f(R[i]), b = f(R[j]); return a.map((x, k) => x + (b[k] - x) * u); };
+  const all = t => SEATS.map((_, i) => { const [x, z, vx, vz, feet] = mix(t, r => r.m[i]); return { x, z, vx, vz, feet }; }), ball = t => { const [x, y, z] = mix(t, r => r.b); return { x, y, z }; };
+  const { EV, next, settled } = events(K, logTxt, { q() {}, bad() {}, row, ball, all, gap }), fall = (y, vy) => { const h = Math.max(0, y - BALL_R); return (vy + Math.sqrt(vy * vy + 2 * G0 * h)) / G0; };
+  EV.forEach((e, i) => {
+    if (e.k === 'gather' || e.k === 'start') { const f = next(i, x => x.k === 'free' || x.k === 'gather' || x.k === 'start' || x.k === 'dead' || x.k === 'out'); if (e.by < 0 || !f || f.k !== 'free' || f.why !== 'shot') return;
+      const rim = { x: rimX(e.by), z: 0 }, a = all(e.t)[e.by], b = all(f.t)[e.by], kind = e.k === 'start' ? 'jump' : e.kind, d = gap(a, rim), T = f.t - e.t; if (a.x * Math.sign(rim.x) > BOARD) return; add(kind + 'Time', [d], outBin(kind + 'Time', T)); if (kind === 'jump') return;
+      const ux = (rim.x - a.x) / d, uz = -a.z / d, dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz; add(kind + 'End', [d], outBin(kind + 'End', d - dx * ux - dz * uz)); if (L > 1) way(kind, Array.from({ length: 11 }, (_, u) => { const p = all(e.t + T * u / 10)[e.by]; return Math.round(((p.x - a.x) * dx + (p.z - a.z) * dz) / L * 1000) / 1000; })); return; }
+    if (e.k === 'free' && e.why === 'shot' && e.by >= 0) {   // a miss: down to a raised hand at t1, as game() has it
+      const r = next(i, x => x.k === 'result' || (x.k === 'free' && x.why === 'shot')), s = settled(i); if (!r || r.k !== 'result' || r.r !== 2 || !s || s.k === 'free') return; const off = next(i, x => x.k === 'touch' && x.t >= e.t); if (!off || off.t > s.t) return;
+      for (let t = Math.max(off.t, e.t + 0.1); t < s.t; t += 0.0334) { const a = ball(t), b = ball(t + 0.05); if (a.y < HAND && b.y <= a.y) { add('missFall', [], outBin('missFall', fall(a.y, (b.y - a.y) / 0.05))); break; } } } });
+  const out = b => Math.abs(b[0]) > 14 || Math.abs(b[2]) > 7.5, live = r => r.phase === 'live' && r.inb === '-';
+  for (let r = 1; r + 1 < n; r++) { const A = R[r]; if (!live(A)) continue;
+    if (A.st === 'free' && R[r - 1].st === 'free' && out(A.b) && !out(R[r - 1].b) && R[r + 1].t - R[r - 1].t < 0.1) add('outFall', [], outBin('outFall', A.b[1] < BALL_R + 0.03 ? 0 : fall(A.b[1], (R[r + 1].b[1] - R[r - 1].b[1]) / (R[r + 1].t - R[r - 1].t))));
+    let u = r + 1; while (u < n && R[u].t < A.t + 0.0999) u++; if (u >= n || R[u].t - A.t > 0.112 || u - r < 3) continue; const B = R[u];   // a tenth of a second, the court's step, inside the finer rows
+    for (let j = 0; j < 10; j++) { const a = A.m[j], b = B.m[j]; if (a[4] > AIR || b[4] > AIR) continue; const v = hyp(a[2], a[3]), dt = B.t - A.t; if (v < 0.3) continue; const mine = K.has[r] === j, w = mine !== (K.has[u] === j) ? null : !mine ? 'free' : A.st === 'dribble' && B.st === 'dribble' ? 'ball' : A.st === 'held' && B.st === 'held' ? 'held' : null; if (!w) continue;
+      if (w !== 'held') { let near = 9; for (let k = 0; k < 10; k++) if (k !== j) near = Math.min(near, hyp(A.m[k][0] - a[0], A.m[k][1] - a[1]), hyp(B.m[k][0] - b[0], B.m[k][1] - b[1])); if (near < NEAR) continue; }   // nobody else has a hand in it
+      const loss = (v - (a[2] * b[2] + a[3] * b[3]) / v) / dt, side = Math.abs(a[2] * b[3] - a[3] * b[2]) / v / dt, c = bin(SPEEDS, v); if (loss > 0) { let k = r; while (k + 1 < n && R[k + 1].t <= A.t + 0.4 && hyp(R[k].m[j][2], R[k].m[j][3]) > v / 2) k++; if (hyp(R[k].m[j][2], R[k].m[j][3]) <= v / 2) hist('can brake', w, c, loss); }   // he is stopping, not only easing off
+      if (loss < 1) hist('can bend', w, c, side); } }
 }
 
 // ---- adding games up, and the odds from counts ----
@@ -254,6 +308,7 @@ function shuffled(k, N, seed) { const T = DEF[k], L = [], r = rnd(seed), S = new
   if (T.hz) { let tot = 0; const cum = []; for (let c = 0; c < T.cells; c++) { S[c * T.k] = N[c * T.k]; tot += N[c * T.k]; cum.push(tot); } for (let c = 0; c < T.cells; c++) for (let o = 1; o < T.k; o++) for (let w = N[c * T.k + o]; w > 0; w--) { const u = r() * tot; let d = 0; while (cum[d] <= u) d++; S[d * T.k + o]++; } return S; }   // the balls lost dropped on fifths of a second at random
   for (let c = 0; c < T.cells; c++) for (let o = 0; o < T.k; o++) for (let w = N[c * T.k + o]; w > 0; w--) L.push(o);
   for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } let i = 0; for (let c = 0; c < T.cells; c++) for (let w = cases(k, N, c); w > 0; w--) S[c * T.k + L[i++]]++; return S; }
+function way(G) { const o = {}; for (const k of ['layup', 'dunk']) { const A = G.flatMap(g => (g.way && g.way[k]) || []); if (A.length) o[k] = Array.from({ length: 11 }, (_, u) => quant(A.map(a => a[u]).sort((x, y) => x - y), 0.5)); o[k + ', cases'] = A.length; } return { ...o, from: 'a layup, a dunk: what share of his way from the start of the gather to where the ball leaves his hand he has done, at 0, 0.1 ... 1 of that time: the middle one' }; }
 const LINES = [[['jump', 'layup', 'dunk'], 0], [['pass'], 0], [['dribble'], 2]], MORE = [[['jump'], 0], [['layup'], 0], [['dunk'], 0], [['jump', 'layup', 'dunk'], 1], [['pass'], 1], [['passMid'], 0], [['passMid'], 1], [['throwin'], 0], [['pickup'], 1], [['reboundSide'], 0], [['looseSide'], 1], [['take'], 1]];
 
 // ---- percentiles ----
@@ -270,17 +325,19 @@ function bodies(G) {   // the measurements behind `body`: from the rows alone, f
 }
 // the few numbers a simple court asks for, each taken from those measurements by the rule beside it
 function body(G, B) { const one = b => ({ top: b['speed, m/s'].p99, accel: +(b['speed after a standing start, m/s, by seconds'][0]['the best tenth'] / 0.2).toFixed(1), decel: b['braking in a straight line, m/s each s, by speed'][5].median, turn: b['bending the run at 4 m/s or more, sideways, m/s each s'].p95 });
-  return { radius: +(spread(G, 'the two nearest men on the floor, middle to middle (m)').p5 / 2).toFixed(2), reach: spread(G, 'a pass caught or stolen: the ball from his middle (m)').p95, free: one(B.free), ball: one(B.ball),
-    from: 'top: 99 in 100 of his moments are slower. accel: the speed the best tenth of standing starts have after 0.2 s, over 0.2 s. decel: the median braking from 5 to 6 m/s. turn: 95 in 100 bends at 4 m/s or more are gentler. radius: half the distance of the two nearest men on the floor, the 5th in 100. reach: how far the ball is from his middle at a catch, the 95th in 100. The whole measurements: bodies.' }; }
-function ballNums(G) { const c = spread(G, 'chest pass: speed over the floor (m/s)'), t = spread(G, 'ball poked away: its speed over the floor, the next fifth of a second (m/s)'); return { pace: [c.p5, c.p95], range: spread(G, 'pass caught: how far it was aimed (m)').max, roll: spread(G, 'ball poked away and still loose 1.2 s on: speed lost a second (m/s each s)').p50, tip: [t.p5, t.p95],
-  from: 'pace: chest passes over the floor, the 5th and the 95th in 100 (the game throws at one speed, 13 m/s). range: the longest pass caught. roll: the median of the poked balls still loose 1.2 s later, bounces and what they ran into included. tip: a poked ball over the fifth of a second after, the 5th and the 95th in 100.' }; }
+  const can = (k, w) => { const v = [], n = []; for (let c = 0; c < SPEEDS.length - 1; c++) { const x = histQ(G, `${k}|${w}|${c}`, [0.95]); v.push(x.v[0]); n.push(x.n); } if (Math.max(...n) < MIN) return null; for (const s of [1, -1]) for (let c = s > 0 ? 1 : SPEEDS.length - 3; c >= 0 && c < v.length; c += s) if (n[c] < MIN && n[c - s] >= MIN) { v[c] = v[c - s]; n[c] = n[c - s]; } return { edges: SPEEDS, v, n }; };   // what legs can do, by speed (M135): 95 in 100 are gentler; a speed with under 100 cases takes its neighbour's
+  const brake = { free: can('can brake', 'free'), ball: can('can brake', 'ball'), held: can('can brake', 'held') }, bend = { free: can('can bend', 'free'), ball: can('can bend', 'ball') };
+  return { radius: +(spread(G, 'the two nearest men on the floor, middle to middle (m)').p5 / 2).toFixed(2), reach: spread(G, 'a pass caught or stolen: the ball from his middle (m)').p95, free: one(B.free), ball: one(B.ball), ...(Object.values({ ...brake, ...bend }).every(x => x) ? { brake, bend } : {}),
+    from: 'brake and bend (M135; they take the place of decel and turn, which stay for a reader that knows only those): by his speed, m/s each s over a tenth of a second, both feet down, nobody within 1 m of him (held: whoever is near). brake: of the moments of a man who is stopping (under half his speed within 0.4 s), 95 in 100 are gentler. bend: sideways, while he does not slow, the same. top: 99 in 100 of his moments are slower. accel: the speed the best tenth of standing starts have after 0.2 s, over 0.2 s. decel: the median braking from 5 to 6 m/s. turn: 95 in 100 bends at 4 m/s or more are gentler. radius: half the distance of the two nearest men on the floor, the 5th in 100. reach: how far the ball is from his middle at a catch, the 95th in 100. The whole measurements: bodies.' }; }
+function ballNums(G) { const c = spread(G, 'chest pass: speed over the floor (m/s)'), t = spread(G, 'ball poked away: its speed over the floor, the next fifth of a second (m/s)'); const bo = spread(G, 'bounce pass: speed over the floor (m/s)'); return { pace: [c.p5, c.p95], bounce: [bo.p5, bo.p95], range: spread(G, 'pass caught: how far it was aimed (m)').max, roll: spread(G, 'ball poked away and still loose 1.2 s on: speed lost a second (m/s each s)').p50, tip: [t.p5, t.p95],
+  from: 'pace: chest passes over the floor, the 5th and the 95th in 100 (the game throws at one speed, 13 m/s). bounce: bounce passes, the same (M135). range: the longest pass caught. roll: the median of the poked balls still loose 1.2 s later, bounces and what they ran into included. tip: a poked ball over the fifth of a second after, the 5th and the 95th in 100.' }; }
 
 // ---- the folder ----
 function files(dirs, lo, hi) { const T = new Map(), L = new Map(), walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { walk(f); continue; } const m = /^game-5v5-(\d+)\.(tsv|txt)(\.gz)?$/.exec(e.name); if (m && +m[1] >= lo && +m[1] <= hi) (m[2] === 'tsv' ? T : L).set(+m[1], f); } }; dirs.forEach(walk); return [...T.keys()].filter(s => L.has(s)).sort((a, b) => a - b).map(s => [s, T.get(s), L.get(s)]); }
 const train = g => Math.floor((g.seed - 1) / 4) % 10 < 7;   // 70%: by seed in fours, so that each half has the night's four explore settings alike
 
 async function main() {
-  const av = process.argv.slice(2), arg = (k, d) => { const i = av.indexOf(k); return i >= 0 ? av[i + 1] : d; }, VAL = ['--seeds', '--jobs', '--out', '--judge'], dirs = av.filter((a, i) => !a.startsWith('--') && !VAL.includes(av[i - 1]));
+  const av = process.argv.slice(2), arg = (k, d) => { const i = av.indexOf(k); return i >= 0 ? av[i + 1] : d; }, VAL = ['--seeds', '--jobs', '--out', '--judge', '--into', '--only', '--level'], dirs = av.filter((a, i) => !a.startsWith('--') && !VAL.includes(av[i - 1]));
   if (!dirs.length) { console.error('usage: node tools/court/measure.js <folder> [<folder> ...] [--seeds 1-1600] [--jobs 2] [--out FILE | --judge FILE]'); process.exit(2); }
   const [lo, hi] = arg('--seeds', '1-999999').split('-').map(Number), F = files(dirs, lo, hi), jobs = +arg('--jobs', 2); if (!F.length) { console.error('no game there with both its track and its log'); process.exit(2); }
   const G = new Array(F.length); let at = 0;
@@ -306,11 +363,24 @@ async function main() {
   const about = { what: 'What really happens in ZBall 5v5, read from recorded games by tools/court/measure.js (M118). Facts and counts only; no code of the game in it.', seeds: [G[0].seed, G[G.length - 1].seed], commit: G[0].commit, players: 'ten alike, 75 overall, 1.98 m: every number holds for them only',
     form: 'as in tools/court/example.py (M119). p: the odds, flat, the last axis fastest, the outcomes last, adding up to 1 a cell. n: the real cases in that cell alone (dribble, pickup: fifths of a second). pooled: 0, or how many cases its odds really come from, when it had under ' + MIN + ' and was joined to neighbours (or took one in). n 0: never seen, its odds are borrowed. An axis has one edge more than cells; a value beyond an end belongs to the end cell.',
     facts: FACTS, court: 'metres and seconds; 28 x 15, middle at 0,0, x along it; rims at x +12.42 and -12.42; home attacks +x', 'left out': 'shots from behind the board (beyond x 12.80): M111. Not looked at: tiredness, and how long a man has held the ball.', 'left out, cases': tot('left') };
+  const INTO = arg('--into', null);
+  if (INTO) { const only = arg('--only', NAMES.join(',') + ',body').split(','), old = JSON.parse(fs.readFileSync(INTO, 'utf8')), src = fs.readFileSync(INTO, 'utf8'), by = `${G.length} games, seeds ${G[0].seed} to ${G[G.length - 1].seed}, ${G[0].commit}`; for (const k of only) if (k !== 'body' && !DEF[k]) { console.error('no table ' + k); process.exit(2); }
+    const L = old.tables.slice();
+    for (const k of arg('--level', '').split(',').filter(Boolean)) { const i = L.findIndex(x => x.name === k), x = L[i], D = DEF[k], K = D.k, N = sumC(G, k); if (!x || D.hz || x.p.length !== N.length) { console.error('cannot level ' + k + ': not in the file in this form'); process.exit(2); }
+      const m = new Float64Array(K).fill(1), seen = new Float64Array(K), q = c => { const v = []; let s = 0; for (let o = 0; o < K; o++) s += v[o] = x.p[c * K + o] * m[o]; return v.map(y => y / (s || 1)); }; for (let c = 0; c < D.cells; c++) for (let o = 0; o < K; o++) seen[o] += N[c * K + o];
+      for (let r = 0; r < 500; r++) { const e = new Float64Array(K); for (let c = 0; c < D.cells; c++) { const w = cases(k, N, c); if (w) q(c).forEach((y, o) => e[o] += y * w); } for (let o = 0; o < K; o++) if (e[o] > 0 && seen[o] > 0) m[o] *= seen[o] / e[o]; const z = m[K - 1]; for (let o = 0; o < K; o++) m[o] /= z; }
+      const p = []; for (let c = 0; c < D.cells; c++) { const v = q(c).map(y => Math.round(y * 1e4) / 1e4), j = v.indexOf(Math.max(...v)); v[j] = Math.round((v[j] + 1 - v.reduce((a, b) => a + b, 0)) * 1e4) / 1e4; p.push(...v); }
+      const w = Array.from(seen).reduce((a, b) => a + b, 0); console.log(`  ${k}: level from ${w} cases: ${D.outcomes.map((o, j) => o + ' x ' + m[j].toFixed(2)).join(', ')} (against the last)`); L[i] = { ...x, p, level: `the shape from the games in about, each outcome as often as in ${w} cases of ${by}` }; }
+    for (const t of tables) if (only.includes(t.name)) { const i = L.findIndex(x => x.name === t.name), x = { ...t, read: by }; if (i >= 0) L[i] = x; else L.push(x); }
+    const a = src.indexOf('"tables": ['), z = src.indexOf('\n],', a), b0 = src.indexOf('\n"body": ') + 1, b1 = src.indexOf('\n"ball": {', b0) + 1; let s = src.slice(0, a) + '"tables": [\n' + L.map(t => JSON.stringify(t)).join(',\n') + src.slice(z);
+    if (only.includes('body')) s = s.slice(0, b0) + '"body": ' + JSON.stringify({ ...body(G, bodies(G)), read: by }, null, 1) + ',\n' + s.slice(b1);
+    const w = JSON.stringify({ ...way(G), read: by }); s = /\n"way": .*\n/.test(s) ? s.replace(/\n"way": .*\n/, () => '\n"way": ' + w + ',\n') : s.replace('\n"tables": [', () => '\n"way": ' + w + ',\n"tables": [');
+    JSON.parse(s); const O = arg('--out', INTO); fs.writeFileSync(O, s); console.log(`\n${O}: ${only.join(', ')} and way from ${by}; the rest as it was`); for (const t of tables) if (only.includes(t.name)) console.log(`  ${t.name}: ${t.n.length} cells, ${t.pooled.filter(x => x).length} pooled (${t.n.filter(x => !x).length} never seen), ${t.n.reduce((a, b) => a + b, 0)} cases`); return; }
   const J = JSON.stringify, B = bodies(G), lines = o => '{\n' + Object.entries(o).map(([k, v]) => J(k) + ': ' + (Array.isArray(v) && typeof v[0] === 'object' ? '[\n  ' + v.map(x => J(x)).join(',\n  ') + ']' : J(v))).join(',\n') + '\n}';
-  const txt = '{\n"madeUp": false,\n"games": ' + G.length + ',\n"about": ' + J(about, null, 1) + ',\n"body": ' + J(body(G, B), null, 1) + ',\n"ball": ' + J(ballNums(G), null, 1) + ',\n"tables": [\n' + tables.map(t => J(t)).join(',\n') + '\n],\n"spreads": ' + lines(Object.fromEntries(qs.map(k => [k, spread(G, k)]))) + ',\n"bodies": {"free": ' + lines(B.free) + ',\n"ball": ' + lines(B.ball) + '},\n"startsOf": ' + all.length + ',\n"starts": [\n' + pick.map(i => J(all[i])).join(',\n') + '\n]\n}\n';
+  const txt = '{\n"madeUp": false,\n"games": ' + G.length + ',\n"about": ' + J(about, null, 1) + ',\n"body": ' + J(body(G, B), null, 1) + ',\n"ball": ' + J(ballNums(G), null, 1) + ',\n"way": ' + J(way(G)) + ',\n"tables": [\n' + tables.map(t => J(t)).join(',\n') + '\n],\n"spreads": ' + lines(Object.fromEntries(qs.map(k => [k, spread(G, k)]))) + ',\n"bodies": {"free": ' + lines(B.free) + ',\n"ball": ' + lines(B.ball) + '},\n"startsOf": ' + all.length + ',\n"starts": [\n' + pick.map(i => J(all[i])).join(',\n') + '\n]\n}\n';
   const O = arg('--out', path.join(__dirname, 'numbers.json')); fs.writeFileSync(O, txt); console.log(`\n${O}: ${(txt.length / 1024).toFixed(0)} KB, ${tables.length} tables, sha256 ${require('crypto').createHash('sha256').update(txt).digest('hex').slice(0, 16)}`);
   for (const t of tables) console.log(`  ${t.name}: ${t.n.length} cells, ${t.pooled.filter(x => x).length} pooled (${t.n.filter(x => !x).length} never seen), ${t.n.reduce((a, b) => a + b, 0)} cases`);
 }
-if (require.main !== module && WT.workerData !== 'court') module.exports = { events, track, readZ, files, RIM, BOARD, HAND };
+if (require.main !== module && WT.workerData !== 'court') module.exports = { events, track, full, SEATS, readZ, files, RIM, BOARD, HAND };
 else if (WT.isMainThread) main().catch(e => { console.error(e); process.exit(1); });
 else if (WT.workerData === 'court') WT.parentPort.on('message', ([i, t, l]) => { const g = game(readZ(t), readZ(l)); WT.parentPort.postMessage([i, g]); });
