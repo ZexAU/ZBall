@@ -251,7 +251,7 @@ Agreed by CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least 
 
 **Taken up again (CJ, 19 Dec 12:36):** "make sure it's a larger movement fix and not just "make them not run out" which implies decision making". What brought it back: 1 possession in 11 of the night's 5v5 ends with a man who catches at a run and cannot stop. The plan above stands; its phase 2 gets this order, each behaviour for every body on the floor (a person's, the guard's, the men without the ball, all ten), in the sandbox first where CJ has not yet felt it:
 1. M123 (written): what each body can do today, and which of brake, turn and arrive buys how much.
-2. **The hard stop:** brake and plant into standing (concern 3), also at a catch and a pick-up. And a jump shot taken at a run: 5.7 to 1.3 m/s in one step (`capShotDrift`, seen in M131).
+2. **The hard stop:** brake and plant into standing (concern 3), also at a catch and a pick-up. And a jump shot taken at a run: 5.7 to 1.3 m/s in one step (`capShotDrift`, seen in M131). Measured in M135 from 30 games: every man stops from a sprint in about 0.25 s, at 30 m/s each second, at any speed; real ones peak at 8.5 (docs/research/movement-realism.md). With the ball 12 to 20.
 3. **The 180 and the 90:** brake and plant into a launch, no slowing to zero and spinning first (concerns 1 and 4); the start with the whole body (concern 2).
 4. **Arriving:** a body that runs to a spot, a ball or a pass gets there at a speed it can stop or turn from, by its own braking. For a person the stick decides, as ever.
 5. **The catch on the run:** the feet that go with it (one-two, the hop), momentum carried into the dribble or the pivot (CJ's spin idea, L2 during R2, belongs here).
@@ -460,6 +460,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 - **Left over from M133 and M125 (19 Dec evening; not CJ's words):** (a) the whoosh of a pass plays when the ball changes hands, not at a pass: 323 of 661 (`fxS.lr`, src/fx.js). (b) 9 of 34 made dunks have no clang: the gripping hand misses the ring by 0 to 3 cm of arm (`dunkGripTake`). (c) In the run-in, a foot whose toe is still on the floor is carried 5 to 7 cm when the gather begins (3 cases in 186).
 - **Left over from M116 and M110 (19 Dec, 21:21; not CJ's words):** (a) "a clean, open dunk goes in 97%" still stands in My Player, the tuning panel and the README (src/menu.js 94, src/panel.js 240, 278 to 281); not so since M50. (b) `tools/mocap/shot-live.js` fails about once in 50 starts by the clock the page opens with: pin it.
 - **Left over from M139 (19 Dec, 22:10; not CJ's words):** one dunk with a man going up in front of it in `tools/regression.js`, so that the baseline sees M128 and M139.
+- **Left over from M135 (19 Dec, 22:32; not CJ's words), for after M138:** in the sim a man speeds up equally hard at every speed (26 m/s each second; the game's men manage 9 at 5 m/s): the mirror cannot see it, a learner could. Dribbling into a man: lost too often beside him, too seldom at the first meeting.
 
 ## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
@@ -584,11 +585,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M138: The sim gets height: men who jump, hands that reach, a ball that flies
-Status: Open, after M135        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 150 minutes (120 building, 30 running)        For: before any learning that counts
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 150 minutes (120 building, 30 running)        For: before any learning that counts
 Owner: agent
 Result: -
-Area: tools/court/ (court.py, check.py, view.html, measure.js)
-CJ: wait | - | After M135: the same files.
+Area: tools/court/ (all of it)
+CJ: start | new chat | Jumping comes to the sim: rebounds, passes and blocks go to the hand that gets there. About 2 and a half hours, pushed in stages; it can run on while you sleep.
 Roadmap: line 1, independent learning.
 Born from: CJ's words.
 Why: CJ, 19 Dec 16:21: "my main concern is jumping doesnt exist, but even if they're dots, we can simulate the jump through a state in the game. so the sim might learn that rebound contests dont exist because we didnt allow it to, they just went to the tallest player every time"; 16:34: "ok lets close the gap the best we can, we'll likely pick things up as we go to say if it's too slow to be worth it or if we can push it further."
@@ -596,103 +597,16 @@ Question it answers: on the sim, does a ball in the air go to the hand that gets
 Could never produce: dribble moves, screens as leaning bodies, arms round a man.
 Passes if: a rebound, a pass, a contest and a block are decided by whose hand is where and when, with the game's own bodies; the tall man does not always win, and the near man does not either; the mirror (M137) says so from real moments.
 Spec: (1) **The man:** height, standing reach, vertical, speed, each his own (the game's build numbers; ten alike is only one case), feet height, and one more thing he can do: **jump**, when he likes: up and down as the game's jump (`jumpStep`, src/help.js: his own take-off speed, the same fall), no steering in the air, and he is out of play until he lands. (2) **The ball** has a height and flies: passes and misses on the game's own arcs, off the ring with the speed and height real misses had (drawn from the record as whole cases, not averaged). (3) **Hands decide:** a ball inside a man's reach, as the game has it (`reachEnvelope`, `airHands`), slow enough to hold, is his; two at once, the nearer hand; too fast, a tip. This replaces `take`, the steal in `passMid` and the rebound by distance; a table stays only for what no body explains, and the Results list which stayed. (4) **At a shot:** the contest from the defender's hand against the release, by the game's own formula (`defContestModel`); a block when a hand meets the path; a dunk the same once M128 is in. (5) Hands and ball at 30 steps a second or finer, decisions stay 10.
+(6) **Added 22:32, from M135** (in the archive: read its Results): the learner's own eyes (`look()` in learn.py) show the new facts and, what they miss today, that a man has used up his dribble.
+**Where things stand:** the mirror's lines for rebounds and loose balls are 10 to 28 points off, untouched by M135; dunks are stopped by hands in the game now (M128, M139), and few of them (12 of 86 with a man near). Start your own games at once, in the background (about one a minute; `stall-hunt.js` as M135 wrote), one half to set a number, the other to judge. The Mediator judges again in the morning on CJ's games of tonight, with every number made again from them.
 **Speed:** measure it at each stage. CJ decides what is too slow; the guess is 3 to 5 times slower than today's 13,953.
 Must not change: the door the learner uses, beyond the new act and the new facts each man sees (heights, his own reach).
 Switch: none (tools). Height can be turned off in the file, for the comparison.
-Pass lines: 1. `check.py` ALL OK, with new checks: nobody above his own jump; no ball taken beyond a reach; each shown to fail when broken. 2. Staged, 10,000 times each: a 1.85 m man 0.5 m nearer against one of 2.10 m, under a miss, with neither, either and both jumping, early, on time and late; who has it, beside the game's own answer for the same staging (headless). 3. The mirror: rebounds, passes, shots and blocks close enough by M137's reading rule, or the list of what is not and why. 4. Possessions a second on the CPU, before and after; CJ's card by the button.
+Pass lines: 1. `check.py` ALL OK, with new checks: nobody above his own jump; no ball taken beyond a reach; each shown to fail when broken. 2. Staged, 10,000 times each: a 1.85 m man 0.5 m nearer against one of 2.10 m, under a miss, with neither, either and both jumping, early, on time and late; who has it, beside the game's own answer for the same staging (headless). 3. The mirror: rebounds, passes, shots and blocks close enough by M137's reading rule, or the list of what is not and why. 4. Possessions a second on the CPU, before (151 on two threads) and after; CJ's card by the button.
 Order (rule 18): in stages, each pushed: rebounds first (1 to 3), then passes, then shots.
 Reading rule: M137's. Stop condition: if the ball in the air needs more than 10 times today's time, stop and show where it goes.
 Expected in CJ's game: nothing. In the viewer, men who go up for the ball.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M135: The fast court stops giving things away: the ball can get away from a dribbler, and a shot takes time
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before the learning night
-Owner: agent
-Result: mostly | The sim now brakes, turns, shoots, loses the bounce and throws in much as the game does: 5 of 19 things are close instead of 1; dribbling into a man and which shot he takes are still off, and balls in the air wait for the jump (M138).
-Area: tools/court/court.py, tools/court/check.py, tools/court/measure.js
-CJ: -
-Roadmap: line 1, independent learning.
-Born from: M119's own list of holes (1 to 3), and M118's points 3 and 6.
-Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined"; a hole in the court is an outcome decided before the night: bots that learn from points find it within minutes and the night teaches nothing else. Three things cost something in the game and nothing on the court: holding the ball beside a defender, a shot, a sharp turn.
-Question it answers: is what wins on the court something that could win in the game?
-Could never produce: jumps, dribble moves, screens.
-Passes if: standing still with the ball beside a defender, shooting with a man a step away, and turning on the spot at full speed cost on the court what they cost in the night's real games.
-**The mirror's word (M137, in the archive: read its Results; `docs/handoff-assets/sim-results/m137-report.txt`):** 18 of 19 lines of today's court are wrong. These are the cheap ones, in its order; jumping and who gets a ball in the air are M138's.
-Spec: (1) **Braking:** 6 m/s each second is the middle of what men did, not what they can; they stop from a sprint in 0.2 to 0.3 s. From the tracks (30 rows a second now), what they can do, by speed; not a number picked because the line turns green. (2) **A shot takes time:** from the decision to the ball leaving the hand, by kind, as the game's shots really took (the middle ones 0.38, 0.80 and 0.94 s); he moves on as the game's shooter does, the contest is read at the release, the defenders see him begin. The odds and where a miss comes down are looked up from where the ball left his hand. (3) **The bounce that gets away:** the `pickup` table, drawn as `dribble` is: "has to pick it up" ends his dribble: he may pass or shoot, not run on. (4) **A sharp turn costs speed:** from `bodies`. (5) **Throw-ins** fall with nobody there 4.4% of the time, 0.1% in the game: the reach at a catch. (6) **The lines:** out where the game whistles it (a man 0.12 m before the line; a ball in the air over it is not out yet).
-Must not change: what M119's checks hold; the door M120 uses (tell in the Results if it must).
-Switch: none (tools). Each of the three can be turned off in the file, for pass line 2.
-Pass lines: 1. `check.py` and `check.py --draws` ALL OK, with the new table drawn 100,000 times. 2. **The mirror** (`mirror.py`, 40 games or more; make your own with `tools/stall-hunt.js`, or ask CJ's PC through the Mediator): bodies, the time a shot takes, where a miss comes down, throw-ins and the dribble's line close enough by its own rule, or the number left and why. The table before and after, every line of it, also those that got worse. 3. M120's learner still runs (`learn.py --toy`, `--check-eyes`); what it reads of the court is in M120's Results. 4. Possessions a second on the processor, before and after.
-Order (rule 18): all before the push.
-Reading rule: the mirror's. Half the games to set a number, the other half to judge it. Stop condition: none.
-Expected in CJ's game: nothing.
-Results (Agent): 19 Dec, started 20:46, about 1 h 45 min against 75 minutes: the 60 games alone took 57 minutes here, beside the building.
-**Commits:** 4352b50 and the one with this text. Nothing in `src/`, so no regression run and no `npm run check`. **My mistake:** the push that set In progress at 20:47 was refused (main had moved) and I did not see it until the end, so the board said Open all this time.
-**Files:** tools/court/court.py, check.py, measure.js, numbers.json. **Outside the Area:** tools/court/mirror.py (a shot's 50 copies are now each played on their own, as the shot and its length are drawn for each; the bounce that gets away is a fourth answer on the dribble's line, so that line is stricter than before; no bar was moved), tools/court/mirror.js (its track reader moved to measure.js, so there is one; the moments it makes are the same file byte for byte), tools/court/example.py (the form, in words), docs/handoff-assets/sim-results/m135-report.txt (the whole report), docs/STATE.md (my bullet).
-
-**Line 1: met.** `python tools/court/check.py`: ALL OK (250 s), with the six new checks below; `check.py --draws`: ALL OK (157 s), 100,000 draws a table, the new ones too, 0 too far off.
-| New check (`check.py --m135`, 13 s) | Now | With that piece turned off: each is caught |
-|---|---|---|
-| a sprint is stopped in | 0.3 s | 0.9 s |
-| speed kept in a sharp turn, against the game's best tenth | 0.01 less | 0.26 more |
-| a jump shot leaves the hand after | 0.42 s (told in tenths) | 0.10 s |
-| judged by where his man is at that moment, off by | 0.00 m | 0.26 m |
-| after a bounce that got away he comes | 0.00 m further | 3.05 m |
-| a good slow throw to where a man will be falls | 0% | 100% |
-| a miss over the line whistled in the air; a man with a foot on the line let go | 0%; 0% | 100%; 100% |
-
-**Line 2, the mirror.** 60 games of my own (`stall-hunt.js --sizes 5 --builds average --explore 0,0.2,0.5,0.5 --fine 30`, seeds 301 to 360, commit 384ad41: before M136 and M139). Seeds 301 to 330 set the numbers; 331 to 360 judge (21,012 moments, 50 copies). **1 of 19 lines close enough before, 5 after.** The farthest answer of each line, sim less game, in points:
-| Line | Before | After | Chance |
-|---|---|---|---|
-| Rebounds: who gets it | WRONG +10.6 (out or nobody) | WRONG +9.9 (out or nobody) | 2.0 |
-| Rebounds: does the nearest man get it | WRONG -31.9 (the nearest man) | WRONG -28.1 (the nearest man) | 5.0 |
-| Rebounds: does a man who jumped get it | WRONG -23.4 (one who jumped) | WRONG -21.2 (one who jumped) | 2.3 |
-| Rebounds: from the ring until somebody has it | WRONG -21.1 (under 0.5 s) | WRONG -21.2 (under 0.5 s) | 3.5 |
-| Loose balls: who gets it | WRONG -17.8 (the other side) | WRONG -17.2 (the other side) | 3.0 |
-| Loose balls: does the nearest man get it | WRONG -19.5 (another man) | WRONG -18.6 (another man) | 3.0 |
-| Loose balls: until somebody has it | WRONG +22.4 (under 0.3 s) | WRONG +20.2 (under 0.3 s) | 3.6 |
-| Passes: what becomes of it | ok +0.5 (loose) | ok +0.5 (loose) | 0.3 |
-| Passes: in the air until it is caught | WRONG -2.6 (0.8 or more) | WRONG -2.9 (0.8 or more) | 0.5 |
-| Throw-ins: what becomes of it | WRONG +4.8 (loose) | ok +1.7 (loose) | 0.8 |
-| Throw-ins: in the air until it is caught | WRONG -4.6 (0.6 to 0.8) | WRONG -3.1 (0.6 to 0.8) | 1.3 |
-| Shots: what becomes of it | WRONG +6.0 (in) | WRONG +3.4 (blocked) | 1.3 |
-| Shots: from its start until it is in or at the ring | WRONG -31.0 (1.8 or more) | WRONG -3.3 (1.8 or more) | 1.1 |
-| Misses: how far from the ring it comes down | WRONG -14.8 (under 0.75 m) | more? +3.4 (0.75 to 1.5) | 4.4 |
-| Misses: from the ring until it is down to a hand | WRONG +6.6 (0.9 to 1.2) | more? -2.1 (0.9 to 1.2) | 2.5 |
-| Dribbles: a second of it | WRONG +2.9 (keeps it) | WRONG +1.2 (keeps it) | 0.7 |
-| Bodies: asked to run where he ran: within 0.3 m of it after 0.5 s | WRONG +9.4 (not there) | ok +1.2 (not there) | 0.2 |
-| Bodies: asked to run where he ran: within 0.3 m of it after 1 s | WRONG +17.5 (not there) | ok +1.5 (not there) | 0.2 |
-| Bodies: asked to run where he ran: within 0.3 m of it after 2 s | WRONG +24.6 (not there) | ok +1.6 (not there) | 0.2 |
-On all 60 games (the line asks for 40; half of them set the numbers): also 1 before, 5 after; there misses' distance is WRONG (+3.8, chance 2.8). Worse than before: the time of passes (-2.6 to -2.9) and, by 0.1, how fast a rebound is had; both within chance.
-**What is left of this task's own lines, and why:**
-- *How long a shot takes* (-31.0 to -3.3): when the sim draws the same kind of shot as the game's man took, 67% of jump shots take 1.8 s or more (game: 61%). But for 17 in 100 of the game's jump shots it draws a layup or dunk, which are shorter. So it is which shot he takes (`kind`), not how long it takes. On 30 games that table has only 7 groups; a night's games give more.
-- *Where a miss comes down*: close over all; under 3 m still too far from the ring (56% within 0.75 m, game 76%, on all 60). The table has 4 distance groups on 491 misses.
-- *Throw-ins*: what becomes of them is close enough (+1.7). The time in the air is not (-3.1): the short ones are caught a little later than in the game (under 4 m: within 0.3 s 40%, game 48). Cause not found.
-- *The dribble*: 1.2 over all, but a man with nobody within 3 m at the start of the second keeps it 94.9% (game 88.5). With the men on their real spots the line is ok over all. A third of it is men who graze the line: the game whistles them at 7.38 m, the sim's man runs a few cm further in. The rest is men who run into a defender late in that second. My reading, not proven: the game's poke needs the ball in reach for 0.25 s and then comes, while a table by place and speed spreads it over the whole time they stand together. So beside a man it is lost too often (13.0%, game 8.8) and at the first meeting too seldom.
-- *Shots, what becomes of it* (+6.0 to +3.4) is not in this line but moved with it. "Standing beside a defender" costs at least what it does in the game; a shot with a man within 0.75 m goes in 48.4% (game 46.2), with nobody within 3 m 65.4% (72.4).
-- Rebounds and loose balls: M138.
-
-**What was built, and where the Spec's guess did not hold:**
-1. *Braking*: by speed, from the 30 rows a second: of a man who is stopping, with nobody within 1 m, 95 in 100 are gentler. It is **30 m/s each s from 2 m/s up, at every speed, for all ten seats**; with the ball 12 to 20. One pair of legs brakes and bends.
-2. *A shot takes time*: kind and length drawn at the start, odds, contest and the miss at the release. Jump 0.38 s, layups and dunks by distance. In a jump shot he goes on as he was going, in a layup or dunk the way the game's man goes. It ends with the ball leaving his hand: that he is still in the air then is M138's.
-3. *The bounce that gets away*: `pickup`. Both dribble tables now also ask whether the man is in front and how fast the two come together: at a run, a man in front costs the ball about twice as often as one at his back. A ball held in both hands is never poked in these games (0 in about 6 minutes of holding it, counted on the first few), so not here either.
-4. *A sharp turn*: fitted to the best tenth in `bodies`: 45 degrees in 0.6 s is free, beyond that each degree costs a share of his speed.
-5. *Throw-ins*: **not the reach at a catch** (99 in 100 catches are within 0.65 m). The sim could throw no slower than 12.2 m/s, and bounce passes go at 4.7 to 13: the ball was there before the man. Now it may go as slowly, and any team-mate it comes to in the second half of its way takes it.
-6. *The lines*: as the Spec; a loose ball is out when it is on the floor over there (or at the wall).
-Each can be turned off at the top of class Court: LEGS (1 and 4), SHOT_TIME, GETS_AWAY, CATCH, LINES.
-
-**numbers.json is now a mixture**, each table says from what. From the 30 games: kind, layup, dunk (now by where they let go), the new ones, misses, dribble, pickup, body. `jump` keeps the shape of the 1,600 games, with each outcome made as common as today (in x 0.71 against a miss): on 784 shots alone it had 5 groups, lost what a contest costs and gave 22% from 15 m. The rest is the night of 18 Dec.
-
-**Line 3: met.** `learn.py --check-eyes` ok, and wrong when broken on purpose. `learn.py --toy`, 3 minutes: shots from 8.35 to 2.35 m, 3.6 to 31.4 points a minute. `judge.py --self-test` ok. `learn.py --toy --shuffled` not run.
-**Line 4:** 197 possessions a second before, 151 after (2 threads, 1,024 games, the lowest of three 12 s runs). Possessions are longer now (7.1 to 8.2 s); in steps a second about 1 in 7 slower.
-**The mirror itself** (`--check`, 30 games): ALL OK, all three faults caught, none wrong against itself.
-
-**The door (M120).** No shape changed. A shot in the hands shows as "a shot in the air" with the ball at the shooter, as `night.py` already reads a gather, so everybody sees him begin. In `court.see()` "has the ball" is 2 when he may not dribble any more. **But `learn.py` has eyes of its own (`look()`), which do not show that**: its man finds out only by not moving. I left learn.py alone.
-**Not checked:** a graphics card, Windows; nothing looked at in the viewer. How fast a man speeds up is still one number at every speed (26), where the game's men manage 9 at 5 m/s: the mirror cannot see that, a learner could.
-**Proposed:** (1) after tonight's games make all numbers again before M138 is judged: `node tools/court/measure.js <folder>`, then `python tools/court/mirror.py <folder> --games 350`. M136 and M139 change pokes and dunks, so these are already a little old. (2) The dead dribble into `look()` with the jump, when the nets are learned again. (3) For M123: all ten stop from a sprint in about 0.25 s, at 30 m/s each s; the real ones in `docs/research/movement-realism.md` peak at 8.5. (4) Speeding up by speed, as braking is now.
-What CJ should expect: nothing in his game.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
