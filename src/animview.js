@@ -292,8 +292,10 @@ function avBegin(retry) {
   AV.gen = it.run(); AV.pad = AV_NEUTRAL; AV.endAt = 0; AV.runs++; AV.t0 = simTime; AV.frames = 0; AV.logT0 = window.__log.now(); AV.failed = false;
   log('ANIMVIEW', 'Playing ' + it.label);
 }
-// the bot the viewer puts in your seat: offence() is the scenario's next frame; the defender is the game's own
-AV.bot = { name: 'Animation viewer', reset() {}, defence() { return AV_NEUTRAL; }, offence() {
+// the bot the viewer puts in your seat: offence() is the scenario's next frame; the defender is the game's own.
+// It is a whole Bot (src/bot.js: reaction, IQ, tendencies), only its hands on the pad are the viewer's: when the other man takes the ball
+// your seat defends, and the game reads a defender's bot itself (M142: his hand at a dunk, dunkLag in src/defender.js, stopped the page).
+AV.bot = Object.assign(new Bot({ name: 'Animation viewer' }), { reset() {}, defence() { return AV_NEUTRAL; }, offence() {
   if (!animView.open) return AV_NEUTRAL;
   AV.frames++; if (AV.pin) avPin(); if (AV.noPoke && def.on) def.pokeCd = 9;   // a drive to the rim is for the block, not a swipe at the dribble
   if (!AV.gen) { if (AV.endAt && simTime >= AV.endAt) { if (AV.loop) avBegin(); } return AV_NEUTRAL; }
@@ -308,7 +310,7 @@ AV.bot = { name: 'Animation viewer', reset() {}, defence() { return AV_NEUTRAL; 
     return AV_NEUTRAL;
   }
   return r.value || AV_NEUTRAL;
-} };
+} });
 
 // THE STANDARD BODY. Every player in the viewer (you, the teammate, the defender) is the reference build every other build is
 // made from (the balanced preset, 1.9 m), whatever My Player is, so a move is judged on the same body and nothing clips.
