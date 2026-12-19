@@ -306,10 +306,10 @@ function animPGFeet(S, d, dt, g) {
   const hipY0 = S.lastPelY !== undefined ? S.lastPelY : 0.5 * H;
   if (S.gs) {   // M68: THE GATHER'S TWO STEPS (animPGGatherPlan)
     const q = S.gs, R = gc.R;
-    // shoved off its path (another body in the way: the game moves him up to 29 cm in a frame, 5v5): a foot still in the air is sent as much further on. On the path (within 5 cm) the spots stay where they were fixed.
+    // shoved off its path (another body in the way: the game moves him up to 29 cm in a frame, 5v5): a foot still on its way through the air is sent as much further on. On the path (within 5 cm) the spots stay where they were fixed.
+    // M125: not a foot over its spot with only the way straight down left (F.down, its last swingUp, 4 cm): it comes down where it is, or it jumps along the floor as it lands. If that leaves it behind him, the quick step below follows.
     { const m = gc.v0 * (gc.I(gc.G.t) - q.o.i), ex = d.o.x - q.o.x - gc.ux * m, ez = d.o.z - q.o.z - gc.uz * m;
-      if (Math.hypot(ex, ez) > 0.05) { q.o.x += ex; q.o.z += ez; for (const F of S.pf) if (F.gs && F.tgFix && (!F.down || ex * gc.ux + ez * gc.uz > 0)) {   // (held up by a body, a foot already on its way straight down comes down where it is)
-          F.tgFix = { x: F.tgFix.x + ex, z: F.tgFix.z + ez, yaw: F.tgFix.yaw }; if (F.down) F.down = F.tgFix; } } }
+      if (Math.hypot(ex, ez) > 0.05) { q.o.x += ex; q.o.z += ez; for (const F of S.pf) if (F.gs && F.tgFix && !F.down) F.tgFix = { x: F.tgFix.x + ex, z: F.tgFix.z + ez, yaw: F.tgFix.yaw }; } }
     const step = (F, r1, spot) => {   // swing to a fixed spot, down when the take-off clock reads r1. A foot already in the air goes on from where it is, moving with the body.
       const was = F.st === 'swing'; liftF(F, Math.max(1e-3, R - r1), (was ? 0.02 : 0.05) * H, false, 'gather'); F.tgFix = spot; F.gs = { r0: R, r1, carry: was ? 1 : 0 };
     };
@@ -323,8 +323,8 @@ function animPGFeet(S, d, dt, g) {
         q.bGo = true; const D = gc.trav(R) - gc.trav(tP);          // what the body covers over the plant foot
         step(B, q.rB, animPGGatherSpot(d, gc, B.side, width, tP, Math.min(0.92 * gc.fore(tP), Math.max(0.6 * D + 0.02 * H, D - 0.92 * gc.back(R)))));
       }
-      if (q.bGo && B.st === 'plant' && R > 0.005 && R <= 0.06 && gone(B, 0)) come(B);   // shoved past it with no time left for a step: it has pushed off, a moment early
-      else if (q.bGo && B.st === 'plant' && R > 0.06 && gone(B, 0)) {   // shoved past the plant foot (never on the path: its spot was chosen to last): another quick step, down before the take-off
+      if (q.bGo && B.st === 'plant' && R > 0 && R <= 0.06 && gone(B, 0)) come(B);   // shoved past it with no time left for a step: it has pushed off, a moment early
+      else if (q.bGo && B.st === 'plant' && R > 0.06 && (gone(B, 0) || R <= 0.1 && gone(B, gc.trav(R)))) {   // shoved past the plant foot (never on the path: its spot was chosen to last), or so far that it will not last to the take-off and this is the last moment for a step (M125): another quick step, down before the take-off
         const s = animClamp(0.5 * R, 0.04, 0.1), D = gc.trav(R) - gc.trav(s); step(B, R - s, animPGGatherSpot(d, gc, B.side, width, s, Math.min(0.92 * gc.fore(s), Math.max(0.5 * D, D - 0.92 * gc.back(R))))); q.again = (q.again || 0) + 1;
       }
       if (q.bGo && A.st === 'plant' && R > 0.02 && (B.st === 'plant' || gone(A))) come(A);
