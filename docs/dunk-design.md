@@ -223,3 +223,15 @@ on the arm under gravity (only the velocity that would stretch the arm is remove
 feet are down, or the arm would stretch (`stepDunkGrip`, called from `src/player.js` before the body moves). Without a grip the body flies
 on, and the board, post, rim and players stop it through the character controller. The slam (M54) now re-aims at the rim from the shoulder
 every step, so a body that keeps its speed still drives the ball down and back through the ring.
+
+## 11. From where he really is, and a solid board (M131, switch `boardSolid`)
+
+**The take-off** (`finishPlant`, `dunkWindowReal`, `layupPlanReal`, `src/finishing.js`). A finish leaves the floor with the run's own velocity, changed by no more than one plant foot can
+(`realPlantFor`, `src/movereal.js`): turned at most as far as a plant takes a body that fast (about 97 degrees at 4.5 m/s), at the share of speed that turn keeps (the gather's braking counts toward
+it), and slower by at most what it brakes while the foot is down (about 1.2 m/s). Under 2 m/s no plant is needed. The window is read from where the gather really leaves him, at that speed.
+It is no dunk when the plant cannot turn him to the rim, when his body would be past the spot before his hand is up, or when his hand does not get to the rim; then a layup, and from over
+`layupRange` a jump shot. A bot that is too near for its full jump takes the quickest one that works, down to the needed one.
+**The gather** asked for inside the window takes quicker steps and ends at the near edge (it used to run on to 0.70 m from the rim: that is why 4 in 5 left from inside it).
+**The board** (`finishGlass`, `hoopBoardHit` in `src/hoop.js`): each step of a finish the held ball stops on the glass and slides there while the hand can hold it; it is lost when the arm meets the board, the
+glass holds it out of reach, or it hit faster than a hand holds (`reachSecureSpeed`). The skeleton lowers any arm that would pass through the board (`src/skeleton.js`).
+Checked by `node tools/glass-check.js` (games; `--stage` CJ's two moments of 19 Dec; `--drawn` the drawn arms; `--sheet FILE.png` pictures, off and on).

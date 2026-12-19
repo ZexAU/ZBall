@@ -1,7 +1,7 @@
 // glass-check.js: the ball in a hand and the backboard, and how a finish leaves the floor (M131).
 //
 //   node tools/glass-check.js [--size 5|2|1] [--seeds 1-2] [--small 1] [--minutes 10] [--set boardSolid=0] [--drawn] [--out FILE.json]
-//   node tools/glass-check.js --stage [--set boardSolid=0] [--out FILE.json]       CJ's two moments of 19 Dec, staged from the rows of his bug logs (mediator/buglogs/2026-12-19-145*)
+//   node tools/glass-check.js --stage [--set boardSolid=0] [--out FILE.json]       CJ's two moments of 19 Dec (--sheet FILE.png: as pictures, off and on), staged from the rows of his bug logs (mediator/buglogs/2026-12-19-145*)
 //
 // Watch bots, the real game headless, every physics step. --small 1: blue 1 is CJ's 1.50 m build from those logs.
 // GLASS, counted in steps with the ball in a hand (not free):
@@ -99,12 +99,24 @@ const STAGE = m => `(() => {
   if (M.mine) { const on = P.boardSolid; P.boardSolid = 0; setState('held', 'stage'); beginFinish('dunk'); P.boardSolid = on; }
   for (let i = 0; i < 200; i++) { const a = [pl.vx, pl.vz], g = pl.grounded, c0 = JSON.stringify(contact.pairs || 0).length; stickShot.held = i < 60; step(true, i || M.mine ? null : { stickShot: true }); glass(); if (M.mine && i < 100 && !pl.grounded) { const q = M.mine[i], y = playerBody.translation().y; put(playerBody, q[0], y, q[1]); pl.vx = q[2]; pl.vz = q[3]; } if (M.path && i < 78) { const q = M.path[i]; put(defBody, q[0], FEET, q[1]); def.vx = q[2]; def.vz = q[3]; }
     const dv = Math.hypot(pl.vx - a[0], pl.vz - a[1]); if (dv > worst.dv && i < 190) worst = { dv: r3(dv), t: r3(simTime - t0), from: r3(Math.hypot(...a)), to: r3(Math.hypot(pl.vx, pl.vz)) };
+    if (globalThis.SHOT) SHOT(i, M);
     const b = ballBody.translation(), p = playerBody.translation(), q = defBody.translation(), pd = ctl.pending, H = goalFor(p.x);
     rows.push({ t: r3(simTime - t0), st: ctl.state, ph: pl.finGather ? 'gather' : pd ? (pd.finish || pd.kind) + (pd.slam ? ' slam' : '') : pl.grounded ? 'floor' : 'air', b: [r3(b.x), r3(b.y), r3(b.z)], p: [r3(p.x), r3(p.y - PLFEET), r3(p.z)], v: [r3(pl.vx), r3(pl.vz)], yaw: r3(pl.yaw), d: [r3(q.x), r3(q.z)], h: [0.5 * 0, P.plHeight] }); }
   return JSON.stringify({ G, F, dAt, asked, worst, rows, log: logs().filter(l => parseFloat(l) >= t0 - 0.02 && /FINISH|SHOT|CONTACT/.test(l)).map(l => l.slice(0, 520)) });
 })()`;
 (async () => {
   TS.print({ build: 'main', settings: SET });
+  if (arg('--sheet', null)) {   // the moments as pictures from the real game, seen along the board: a row off, a row on
+    const { open, launch, ROOT } = require('./page.js'), browser = await launch(), W = 250, H = 250, N = 9, png = [];
+    for (const m of MOMENTS) { if (m.push) m.path = logPath(...m.push, 90); if (m.air) m.mine = logPath(...m.air, 110, 'h1');
+      for (const on of [0, 1]) { const { page } = await open(browser, ROOT, { freeze: true, noTitle: true });
+        png.push(await page.evaluate(({ src, on, m, W, H, N }) => { P.boardSolid = on; const span = m.air ? [8, 72] : m.ctrl === 'pad' ? [1, 150] : [30, 130];
+          const cv = document.createElement('canvas'); cv.width = N * W; cv.height = H + 20; const g = cv.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#fff'; g.font = '13px sans-serif'; g.fillText((on ? 'ON   ' : 'OFF  ') + m.name, 6, 14);
+          const cam = new THREE.PerspectiveCamera(m.ctrl === 'pad' ? 46 : 34, 1, 0.1, 80), X = m.ctrl === 'pad' ? 10.6 : 12.5; cam.position.set(X - 0.8, 2.4, 7.2); cam.lookAt(X, 2.0, 0.2); renderer.setSize(500, 500, false); let k = 0;
+          globalThis.SHOT = i => { if (k >= N || i !== Math.round(span[0] + (span[1] - span[0]) * k / (N - 1))) return; snapPrev(); const { bp, pp } = renderState(1, 1 / 60); let hp = playerHandPos(pp, player.rotation.y, bp); if (!ctl.pending) hp = reachHandMarker('you', hp); handMesh.position.set(hp.x, hp.y, hp.z); drawFinishArm(pp, player.rotation.y, hp); for (let j = 0; j < 12; j++) drawSkeletons(pp, player.rotation.y);
+            renderer.render(scene, cam); g.drawImage(renderer.domElement, k * W, 20, W, H); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(k * W, 20, W, 15); g.fillStyle = '#fff'; g.font = '11px sans-serif'; const p = playerBody.translation(); g.fillText((ctl.pending ? (ctl.pending.finish || ctl.pending.kind) + (ctl.pending.slam ? ' slam' : '') : pl.finGather ? 'gather' : ctl.state) + ', ' + Math.hypot(pl.vx, pl.vz).toFixed(1) + ' m/s, ball ' + ballBody.translation().y.toFixed(2) + ' m', k * W + 3, 31); k++; };
+          (0, eval)(src); globalThis.SHOT = null; return cv.toDataURL('image/png').split(',')[1]; }, { src: STAGE(m), on, m, W, H, N })); await page.close(); } }
+    await browser.close(); png.forEach((b, i) => fs.writeFileSync(arg('--sheet').replace(/\.png$/, '') + '-' + i + '.png', Buffer.from(b, 'base64'))); console.log('wrote ' + png.length + ' strips'); return; }
   if (args.includes('--stage')) { const all = [];
     for (const m of MOMENTS) { if (m.push) m.path = logPath(...m.push, 90); if (m.air) m.mine = logPath(...m.air, 110, 'h1'); const g = await createContext({ seed: 7 }), R = JSON.parse(g.run(STAGE(m))); all.push({ name: m.name, ...R }); const { held, by, ...n } = R.G;
       console.log('\n' + m.name + '\n  finishFor: ' + R.asked + '. Glass (steps): ' + JSON.stringify(n) + '\n  biggest change of velocity in one step: ' + JSON.stringify(R.worst)); for (const f of R.F) console.log('  ' + JSON.stringify(f)); for (const l of R.log) console.log('  ' + l); }
