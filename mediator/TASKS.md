@@ -364,6 +364,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 19 Dec 00:37, 00:46 | Rewind: "not sure if it's possible but a rewind would be amazing, assuming it wont jumble the logs"; "jump back is a fine idea, basically just a shortcut to me scrubbing back"; "stepping sounds good" | Next task after M110: a tape of what was drawn (about the last minute): scrub, step back, jump back to the last basket, turnover or mark, any camera; the live game waits and goes on where it stopped; nothing is simulated, the log untouched. Not "go back and play on differently" (it would split the log and the stats) |
 | 19 Dec 00:46 | Inspect: "the thoughts can be good. i pause the game, i tab though the players and can inspect everyone on the floor including their stats, personal profiles. this ties well with the massive stats page integration and unique player system" | After the tape: paused, go through all ten: what he is weighing and the scores, whom he guards, his box score, build, ratings and tendencies. Roadmap lines 3 and 4; ask CJ then how much of the profile belongs in it |
 | 19 Dec 00:46 | Instant replay: it "only holds its worth if it can make use of camera cuts, angles, slow motion, replay a key moment. without that it's the same as me pausing and scrubbing back". Clip: "same thing as instant replay but a good stretch goal" | Stretch goals, after the tape: a replay that picks the key moment and cuts between angles in slow motion by itself; then saving it as a video |
+| 19 Dec 14:29 | from M124's Results: `npm run check:online` fails on main ("the host draws the wrong sizes" every time, other lines now and then) | waiting list; not traced: the game or the test. Before anybody plays online |
 | 19 Dec 11:34, 11:36 | "im wondering if we can offload or incorporate my GPU into the process as well somehow, cause i wanted good results so i left my CPU on full, so it was 4700 clock at 92c all night"; "also cause 5k games in a night is depressingly low for a "try anything" sim" | in talk. Measured: 23 processes on his Ryzen 9 7900X (12 cores, 24 threads) made about 735 games an hour, about 110 s a game each; one game alone on a cloud core takes 76 s, so fewer processes may lose little (not tested). One game's time: no single hot spot (the physics engine about 19%, the shot chance 12%), so tuning gives a few times at most. Put to him: a simplified court on the GPU to search in, set from the night's games, what it finds played again in the real game |
 | 19 Dec 04:16 | "Clean up old branches. Nothing urgent. KEEP: main, legacy (the site serves it), Animation, ideas, overnight, watch-1, checker-1, checker-2, checker-3, m110-stage2, m112-parked. ASK ME FIRST, these have changes main doesn't: claude/dribble-hand-switch-pops, claude/project-thread-bsbsxo, claude/project-thread-gtgfk2, claude/project-thread-wofhph. Tell me in one line each what they hold. THE REST, about 238: check each one's changes are already in main (most were squash-merged, so "git branch --merged" misses them; compare the patches). Skip any with an open pull request or a chat still using it. Save a list of name and commit hash in docs/ first, so any can be brought back, then delete them. From now on: a chat that makes a branch deletes it once its work is in main." | 19 Dec, 12:10: 237 shown to be in main, listed with hashes in `docs/old-branches.md`, not deleted yet: a Claude chat may not delete branches on GitHub (refused, 403), so CJ has a file to double-click; the four he asked about put to him; `research/intent-gap` (merged) left a day |
 | 19 Dec 04:16 | "as well as a move to private repo tomorrow" | on hold (CJ, 04:19: "we'll leave it public till we can discuss it further"): nobody changes it before that talk. First: which GitHub plan he has (on Free, Pages does not serve a private repo, so the play link would go down); then what reads the repo without signing in (his PC's update and overnight scripts, the agent console, the chats' access, the site's timed deploy) |
@@ -489,6 +490,9 @@ kick: count plays like it before and after any change of weights) and the full-c
 
 ## Waiting on CJ, not a task
 
+### H1
+CJ: start | new chat in ZBall Research | How fast may a bot act on a pass he sees coming? The text to paste is in the Mediator's chat (19 Dec, about 14:30).
+
 ### Old branches
 CJ: start | his PC | Double-click delete-old-branches-2.cmd (sent in the Mediator chat, 19 Dec, 13:20) and sign in with the browser when asked: it removes the 237 old branches.
 
@@ -498,7 +502,8 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 - M68: two real steps into a layup or dunk, no kick. Any drive to the rim.
 - M114: the far half softly striped in half-court games.
-- M112: shots that go in no longer clank (M121 brings back the clank for misses on top of the rim).
+- M124: play a game: your jump on defence always answers, no odd bot passes into space.
+- M121 and M112: the rim clanks on every miss, never on a shot that goes in.
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
@@ -576,11 +581,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M129: A bot needs a moment once he has the ball, as a person does
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: -
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: built after brief H1 (branch overnight, docs/research/overnight/QUEUE.md; CJ, 19 Dec 14:23: "can you write it as a research brief to see how that would actually play out?"); the Mediator mends the Spec from its report first
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: start | new chat | Bots stop passing and cutting the instant they touch the ball; you get to see who has it. About 45 minutes.
+CJ: wait | - | After the research brief H1: how long a person really needs, and how it plays out.
 Roadmap: line 2, fix what learning reveals.
 Born from: CJ's words.
 Why: CJ, 19 Dec 14:14: "then there's an issue with our reaction time. cause these fuckers are QUICK. like they'll do a sequence of moves before i can observe who has the ball". Measured by the Mediator, 50 games of the night with no exploring (`mediator/checks/first-move.py`): the first thing a man does with a ball he has just got comes after 0.01 s in the middle case, 77% within 0.1 s; where it is a pass, half leave within 0.1 s. The blind watcher saw it too (W1: 34% of passes after under 0.15 s, often straight back). The cause: `botDecide` (0.2 s, a person's 150 to 300 ms) holds him back only when he changes his mind; a man who has just got the ball has no choice yet, so his first one is instant (src/bot.js, `decide`: the wait asks for `this.choice`). He sees the others `react` (0.18 s) late, but acts on having the ball at once.
@@ -786,7 +791,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/fx.js
-CJ: wait | - | After M121: both change the same part of the game.
+CJ: start | new chat | Every pop-up says what happened and what it was worth, like "JAM, Dunk +2". About 25 minutes.
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
@@ -810,7 +815,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shooting.js, src/finishing.js, src/live.js, src/fx.js (the call-out and the panel)
-CJ: wait | - | After M121 and M113: they change the same files.
+CJ: wait | - | After M113 and M128: they change the same files.
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "run a sanity check on the printed make percent vs the actual rate they go in". The check: dunks show 2% to 94% and go in 75 to 77% whatever is shown, because the physics decides a dunk since M50 (`dunkPhysics`). 01:18, asked whether to hide it: "sure, dont think this one matters much in of itself".
