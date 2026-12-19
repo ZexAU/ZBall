@@ -246,17 +246,17 @@ function finishPlan(kind) {
 }
 
 /* M131: THE LAYUP FROM WHERE HE IS GOING. The jump keeps the run as the plant leaves it (finishPlant). If the usual layup's jump would have his body under the
-   rim before the ball is let go, he goes up quicker and lower, so that it leaves the hand on this side of the ring (never under 0.22 s: the ball has to get
-   up there). The ball is let go between him and the ring: clear of the ring and the glass, and only as far as his arm goes (finishInReach). */
+   rim before the ball is let go, he goes up quicker and lower, but not so low that it could not go in from there: it leaves the hand 15 cm under the ring or higher, if
+   he can get it there. It is let go on this side of the ring, as far from it as a layup always is, he reaching back for it if he has run on, and only as far as his arm goes (finishInReach). */
 function layupPlanReal(p, a, H, d, ux, uz, run, feet, pt) {
-  const g = P.gravity, r = P.ballRadius, clear = H.R + H.tube + r + 0.02, usual = finishJumpH() * P.layupJumpScale + P.dunkRunLift * run * 0.5, tU = Math.sqrt(2 * Math.max(0.05, usual) / g);
-  const need = Math.max(0, d - P.layupStandoff), carry = Math.min(pt.max, Math.max(pt.min, need / tU)), room = d - clear - P.layupReachFwd;
-  const tA = pt.ok && carry > 0.05 && carry * tU > room ? Math.min(tU, Math.max(0.22, room / carry)) : tU, vy = g * tA, vert = vy * vy / (2 * g);
+  const g = P.gravity, r = P.ballRadius, near = P.layupStandoff - P.layupReachFwd, usual = finishJumpH() * P.layupJumpScale + P.dunkRunLift * run * 0.5, tU = Math.sqrt(2 * Math.max(0.05, usual) / g);
+  const need = Math.max(0, d - P.layupStandoff), carry = Math.min(pt.max, Math.max(pt.min, need / tU)), room = d - P.layupStandoff, least = Math.sqrt(2 * Math.max(0.05, H.y - 0.15 - (feet + finishReach() - 0.15)) / g);
+  const tA = pt.ok && carry > 0.05 && carry * tU > room ? Math.min(tU, Math.max(least, room / carry)) : tU, vy = g * tA, vert = vy * vy / (2 * g);
   // the way he leaves the floor: to the rim, or as far round to it as the plant turns him
   let cx = ux, cz = uz;
   if (!pt.ok) { const v = Math.atan2(pl.vx, pl.vz), t = Math.atan2(ux, uz), s = Math.sign(Math.sin(t - v)) || 1, y = v + s * pt.turn * Math.PI / 180; cx = Math.sin(y); cz = Math.cos(y); }
   const B = { x: p.x + cx * carry * tA, z: p.z + cz * carry * tA }, left = (H.x - B.x) * ux + (H.z - B.z) * uz, D = Math.hypot(H.x - B.x, H.z - B.z) || 1, same = pt.ok || left <= 0, tx = same ? ux : (H.x - B.x) / D, tz = same ? uz : (H.z - B.z) / D;
-  const out = Math.max(clear, (same ? left : D) - P.layupReachFwd), T = { x: H.x - tx * out, y: feet + vert + finishReach() - 0.15, z: H.z - tz * out };
+  const out = Math.max(near, (same ? left : D) - P.layupReachFwd), T = { x: H.x - tx * out, y: feet + vert + finishReach() - 0.15, z: H.z - tz * out };
   if (H.s * T.x > H.s * H.boardX - r - 0.02 && Math.abs(T.z) < BOARD.hw + r) T.x = H.boardX - H.s * (r + 0.02);
   return { kind: 'layup', no: null, takeoff: { x: p.x, z: p.z }, H, d, ux, uz, cx, cz, T, vert, vy, tA, tUp: tA, carry, window: null, edge: null, high: null, gapH: need - carry * tA, handPeak: feet + vert + finishReach(), short: 0, out: D, closing: a.closing, speed: a.speed,
     angle: Math.acos(Math.max(-1, Math.min(1, a.closing / Math.max(0.01, a.speed)))) * 180 / Math.PI, apex: { x: B.x, y: p.y + vert, z: B.z, feet: feet + vert } };
