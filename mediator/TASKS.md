@@ -663,9 +663,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M133: The slam is heard only when something slams
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
-Result: -
+Result: done | A dunk slams only when the ball or the gripping hand meets the ring, at that moment; before, most slams played late, when a man who had dunked earlier got the ball back.
 Area: src/fx.js, tools/brick-count.js
 CJ: -
 Roadmap: line 3, better UI and UX.
@@ -681,7 +681,26 @@ Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm ru
 Order (rule 18): all before the push.
 Reading rule: exact, seeded. Stop condition: none.
 Expected in CJ's game: a dunk that comes up short makes no clang.
-Results (Agent): -
+Results (Agent): built and pushed, commit e4a7063. Counted, not listened to.
+- **Files:** `src/fx.js`, `tools/brick-count.js`; outside the Area: `src/finishing.js` (two one-line calls that tell the sound a dunk has left the hand and whether it took hold of the ring; no play in them), and the shared `src/tuning.js`, `src/panel.js`.
+- **The cause is bigger than the Spec's.** The cue watched `ctl.lastRelease`, and `ctl` belongs to whoever has the ball. So (1) a dunk of minutes ago looked new each time its man got the ball back, and slammed then, anywhere on the floor; (2) a dunk that went in handed the ball over in the same step, so its own slam was not heard as it happened. The cue now follows the dunk itself.
+- **What sounds now:** the ring touched, by the ball or by the hand that grips: the same slam as before (clang, glass rattle, shake, "ooh"), once, at the touch, until the shot has ended or the ball is out of the net. The glass alone: one thud, no clang, no shake. Neither: nothing but what any miss gets; the "ooh" also for a dunk that goes in. The make's own swish, word and small shake (0.25) are unchanged.
+- **Pass line 1:** `node tools/regression.js` "same as baseline", browser and headless, switch on and with the default set to 0. `npm run check` passes (exit 0). Run with CHROMIUM_PATH at the installed Chromium (1243); Playwright's own was not there.
+- **Pass line 2:** `node tools/brick-count.js --seeds 1-2` (2v2, 38 dunks; `--set dunkCueTouch=0` for before, `--dunks` lists each):
+
+| | Before | Now |
+|---|---|---|
+| Slams heard | 55 | 25 |
+| at a dunk that touched the ring (25 dunks, all by the hand's grip) | 2 | 25 |
+| at a dunk that touched nothing (13: 4 missed, 9 went in) | 5 | 0 |
+| with no dunk at the rim at all (the stale ones) | 48 | 0 |
+
+  "With a touch as before" is therefore not literally so: 2 became 25, because they were missing. The any-shot clanks are the same, 18 on misses, 0 on makes, and so are both games (39/78, 43/72).
+- **Staged, because these two games had none** (a throwaway script, not kept): ball on the front of the ring, slam 0.15 s after the release, at the touch; glass only, one thud; glass then ring, one thud, then clang and "ooh" without a second thud; short of everything, silent.
+- **Not done:** not listened to; his bug log's moment (245.73) was not replayed, the same kind of dunk (let go 0.36 to 2.04 m out, under the ring) is silent 4 of 4; the online friend's screen gets the host's cues as before, not run online.
+- **For the Mediator, to judge:** 9 of the 34 dunks that went in have no clang, only net, crowd and word: the ball went clean through and the game says the hand did not take the ring. It missed by very little: the hand is 17 to 19 cm from the ring (limit 21 to 22), but the shoulder is 0 to 3 cm further from the ring than the arm is long. If CJ finds those too quiet, the question is the grip's (`dunkGripTake`, src/finishing.js), which is play, not sound.
+- **Proposed follow-up:** the whoosh of a pass has the same fault: 323 of 661 in these two games play when the ball changes hands, not at a pass (`fxS.lr` in src/fx.js). Left alone: not in the Spec.
+- **What CJ should expect:** a dunk that comes up short makes no clang; a dunk that grabs the ring clangs as it happens; no clang out of nowhere when somebody catches the ball.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
