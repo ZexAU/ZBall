@@ -253,6 +253,23 @@ Agreed by CJ, 16 Dec: "i wanted the sandbox to become the movement, or at least 
 5. **The catch on the run:** the feet that go with it (one-two, the hop), momentum carried into the dribble or the pivot (CJ's spin idea, L2 during R2, belongs here).
 Only movement: no rule that tells a bot to mind the line. If balls still go out once bodies can do this, that is a separate talk. To settle with CJ before step 2: whether the game takes the sandbox's planner whole (option 1 above) or grows its own.
 
+## Plan: what a player can see (Mediator, 19 Dec)
+
+CJ, 19 Dec 14:14: "the shot fake, the game shouldn't tell anything it couldn't visually observe, the same way a player would read it. another big task but note it"; 14:10: "if there's a real way we can code this, like, our bots use visual queues in their decision making, then maybe we can make it work. it definitely needs to go in eventually ... it probably needs multiple tasks leading up to it". Not for 19 Dec.
+**Where it stands (read from the code):** a defender is late enough (`defReaction` and `react`, about 0.2 s) but never wrong: the game hands him "a shot has started" (`ctl.pending`), and he decides once, and jumps. So a fake put in today would not do nothing: it would fool every bot in range every time.
+1. **A list of what each choice reads today that no eye could see:** a shot's kind and start, the aim of a pass, a drawn roll, where a man is heading by plan and not by his body. Measure only.
+2. **What a body shows:** for a shot, a pass, a drive: which signs (knees, the ball's height, the feet, the hips) appear when, from our own drawn poses; the moment nothing can be taken back (feet off the floor, ball out of the hand).
+3. **Defenders judge from the signs**, with a chance of being wrong that falls as the signs add up; how long he waits before he commits is his IQ. Then every reading of `ctl.pending` by the other side goes.
+4. **The fake:** the start of a shot (then of a pass, then of a drive) taken back before that moment, for a person and for bots, worth it or not by what it brings.
+5. The fast court's men see the same signs, once it has them. Until then they see positions and speeds, late.
+
+## Plan: roles go (Mediator, 19 Dec)
+
+CJ, 19 Dec 14:10: "an assigned role is just another variation of them following our instructions. this might lead to 5 people chasing the ball, but they'd quickly learn that doesn't win games"; 14:14: "for the sake of the game state today it stays, but you agree that it needs to go eventually, which it already is in the sim". Agreed.
+1. What a body **can** do belongs to every body: M126 (hands), M127 (jumps), M128 (dunks stopped by contact); movement the same for all (M123 and after).
+2. Who **does** what (one man to a loose ball, who guards whom, who helps) stays in the real game for now: bots there do not learn while they play. It is already gone on the fast court.
+3. It goes from the real game when the learned bots come in, each choosing for himself.
+
 ## Plan: the game's numbers, measured in the game itself (Mediator, 17 Dec; replaces the first version of this plan)
 
 CJ, 17 Dec 11:35: "I want to prepare our game first, and ideally replicate what the Sim is doing in our headless, rather than making two
@@ -450,7 +467,9 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
-**Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do, ranked (S4 is the list). (4) L1 and L2, results teach better than our scores, a little (1.8% against 0.8% explained): it probably answers M108. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
+**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M128 after M126; M120 (the learner) built meanwhile; CJ's card measured (M119); about 20:00 to 22:00 an hour of games on his PC on the new main (the .cmd is started twice if it changed), `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** M129 is wanted too: it changes what a pass and a dribble bring.
+
+**Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do: talked 14:06 to 14:14; M126 to M130, and the plans "What a player can see" and "Roles go". (4) L1 and L2, results teach better than our scores, a little (1.8% against 0.8% explained): it probably answers M108. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
 
 **The fast court (CJ, 19 Dec 11:34 to 11:43):** search on his graphics card (RTX 5070 Ti), prove in the real game. M118 (the real game's odds, from the night), M119 (the court on the card), M120 (a night of learning from points alone). Not written yet, on purpose: bringing what it found into the real game, behind a switch, judged there against the bots of today; only for what holds up. The chats have no graphics card: what needs it is a .cmd CJ double-clicks. Data for the chats: branch `night-1218`, and `stall-runs/_pack/` on his PC.
 
@@ -483,6 +502,126 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
+
+## M126: Every defender's hands count: any body can contest, block and poke
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: first of three for tonight's learning (then M127 beside it, M128 after it)
+Owner: agent
+Result: -
+Area: src/defender.js, src/offdef.js
+CJ: start | new chat | A defender standing next to the shooter or the dribble finally counts, even if it is not his man. Over an hour.
+Roadmap: line 1, independent learning.
+Born from: the overnight research S3 and S4 (branch `overnight`), talked through with CJ.
+Why: CJ, 19 Dec 14:10: "yes the roles need to be stripped for now. an assigned role is just another variation of them following our instructions"; "ideally, the bots can do anything". And 14:14, on the split (what a body can do goes now; who does what stays in the real game until learned bots move in): "i agree with the rest". Today one defender has hands: `defContestAt`, the block and the poke (src/defender.js) read only the man bound to the ball. In two games another man had the better contest on 10 of 82 jump shots and layups; 24 dribbles lay open to a man who may not poke; and the handler already fears all five (M104), so in 16% of his weighings near the rim he fears hands that do not count.
+Question it answers: does a body near the ball count for what it is, whoever it was told to guard?
+Could never produce: better choices; more men at the ball (who goes where stays as it is); a block on a dunk (M128) or a jump he may not make (M127).
+Passes if (CJ, 19 Dec 14:14: "i agree with the rest"): a defender who is close enough with a hand up changes the shot, blocks it if his hand meets the ball, and can poke a loose dribble, whether or not it is his man.
+Spec: for the side without the ball, 5v5 and 2v2 alike: (1) **Contest:** every defender on the floor is read by the same model, each with his own body, build, speed and reaction; the shot takes the strongest one (not their sum: two hands are not yet measured; say how often two would have mattered). (2) **Block:** every defender with an arm up is tested against the ball's flight by the same block model, each with his own jump as it is. (3) **Poke:** the same reach, time and cooldown for each, his own clock; the ball still belongs to nobody after it. (4) The record and the log name the man who did it. A person's body gets the same, on defence and as the helper. What each bot believes (`contestHere`, `blockHere` in src/bot.js) already reads all five: do not change it; count that fear and fact now agree.
+Must not change: 1v1 (one defender: the same to the last bit); the models' numbers; who guards whom.
+Switch: `handsAll` (on by default); with it off the regression equals the baseline; re-record with it on.
+Pass lines: 1. Off and 1v1: "same as baseline"; `npm run check`. 2. A staged case each: the bound man 4 m away, another with his hand in the shooter's face: contest, block and poke happen with it on and not with it off. 3. 5v5, 4 games: how many contests, blocks and pokes came from a man not bound to the ball; a shot's contest equals what the handler feared, within 0.1, in 95% of weighings within 9 m (84% before). 4. After the push, 20 games of 5v5 and 2v2, off and on: shot mix, makes, blocks, steals, turnovers, points a possession: the size of the change, no target.
+Order (rule 18): lines 1, 2 and two games of line 3 before the push; the rest the Mediator's.
+Reading rule: the spread over games. Stop condition: if pokes pass 1.5 times today's, stop and say so: the numbers were set for one pair of hands.
+Expected in CJ's game: open looks are fewer in a crowd; help defenders matter; more blocks and a few more steals in traffic, from anybody, you included.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M127: Any body can jump: for a rebound, at a shot, at a finish
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: second of three for tonight's learning; can run beside M126
+Owner: agent
+Result: -
+Area: src/help.js, src/teammate.js, src/five.js, src/offball.js
+CJ: start | new chat | Players jump for rebounds and at shots near them, whatever their job. Over an hour.
+Roadmap: line 1, independent learning.
+Born from: S2, S3 and S4, as M126.
+Why: CJ, 19 Dec 14:10, as M126. Today a jump belongs to a role: 27 rebounds in two games, 0 jumps by the men under them; in 8 of them one could have had it; only the helper set to the rim may go up at a finish (`rimJumpNow`), only the man bound to the ball at a jump shot.
+Question it answers: does a man go up for a ball he can reach?
+Could never produce: a tip-in or a jump ball between two who both hold it, unless the catching code already gives it; a better place to stand.
+Passes if (CJ, 19 Dec 14:14: "i agree with the rest"): under a miss, the men near it jump for it when jumping gets them there first, and a man close to a shot or a finish can go up at it, whatever his job was.
+Spec: the one jump the game has (`hopStep`, his own take-off speed, tiredness counted) for every body, both sides, 5v5 and 2v2. When a bot goes: (1) **a loose ball in the air:** when the look-ahead (`icArrive`, his own reach and jump) says that jumping now puts his hand on it sooner than waiting, and before it is below his standing reach; (2) **a shot or a finish near him, defending:** by the same reading the bound man and the rim man use today (within block range, his own reaction time late), for anybody in range. Coming down takes what it takes: he cannot run in the air. A person off the ball or helping can already jump with Cross: the same catch for him.
+Must not change: how high anybody jumps; who goes for a loose ball on the floor; dunks and layups themselves.
+Switch: `jumpAll` (on by default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded with it on. 2. Staged: a ball coming down between two men, one told to fetch it and one not: both go up, the one whose hand is there first has it. 3. 5v5, 4 games: rebounds caught in the air and by whom (0 by other men before), jumps that were for nothing, how long a man was out of play for it. 4. After the push, 20 games off and on: offensive rebounds, points a possession, blocks.
+Order (rule 18): lines 1, 2 and two games of line 3 before the push; the rest the Mediator's.
+Reading rule: the spread over games. Stop condition: if over half the jumps are for nothing, the reading of when is wrong: stop and show ten.
+Expected in CJ's game: bodies go up in a crowd under the rim; help defenders leave their feet at a layup.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M128: A dunk is blocked when a defender's hand meets the ball
+Status: Open, after M126        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 120 minutes (100 building, 20 running)        For: the last of three for tonight's learning. If it is not ready, the learning night waits
+Owner: agent
+Result: -
+Area: src/finishing.js, src/defender.js, src/bot.js (only what he believes about his dunk)
+CJ: wait | - | After M126: both change the defender's hands.
+Roadmap: line 1, independent learning.
+Born from: CJ's words (T24 and T25 in the archive, never built); S4 row 10.
+Why: CJ, 15 Dec: a dunk is blocked only by contact, the defender's hand meets the ball; "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". Today nothing stops it once he gathers: 0 of 21,529 dunks blocked in the night's games, 57 to 87% go in, a third of all shots are dunks. Bots that learn from points alone would learn only that. CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined".
+Question it answers: can a dunk be stopped by a man who is there, and only by one who is?
+Could never produce: a dunker who moves the ball to the other hand in the air, or a stick that picks it (the rest of T24).
+Passes if (CJ, 15 Dec: blocked "only by contact"; 19 Dec 14:14: "i agree with the rest"): a defender who gets a hand to the ball stops the dunk; one who is late, short or on the wrong side does not; no dice decide it.
+Spec: docs/dunk-design.md, part 4. From the gather to the ball through the rim: at every physics step, the ball in the dunker's hand against every defender's hand as drawn and as `defArmUp` has it (his own reach, jump, side; M126's every body). **Where they touch, physics decides:** the hand with more behind it (speed and strength, as the poke and bump models have them) goes through; else the ball comes out, loose, with the velocity of the two hands; a clean stop at the rim is the same thing seen later. The dunker's line is what it is today (one hand carried wide, or two hands over the head), so walling up works against two hands in the middle and little against one hand out wide. A bot defender aims his hand at where the ball can get to along that line, seen his reaction time late; he does not know the plan. The handler's own reading (`blockHere`) uses the same model for a dunk, so he stops believing it is safe.
+Must not change: where and how a dunk takes off; a dunk with nobody near (the same to the last bit); people's dunks get the same rule.
+Switch: `dunkBlock` (on by default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; `npm run check:dunk` passes on and off; re-recorded with it on. 2. Nobody within 3 m: on equals off. 3. Staged, each 20 times with small differences: a 2.10 m man in the line, up in time; the same one 0.3 s late; a short man; a man on the far side from the ball hand: who stops it and where the hands met, with a sheet of one block and one miss, looked at. 4. 5v5, 20 games after the push: share of dunks stopped with a defender within 2 m at the take-off, and with none (0); dunks tried and made; shot mix.
+Order (rule 18): lines 1 to 3 before the push, in stages (contact first, then what bots aim at, then what the handler believes); line 4 the Mediator's.
+Reading rule: the spread over games. There is no target share: the real figure is not in our data; say what comes out. Stop condition: if the man in the line stops all or none of line 3's first case, the touch is wrong: stop and show it.
+Expected in CJ's game: some dunks get swatted or knocked loose when a defender is really there; a clear lane is still a dunk.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M129: A bot needs a moment once he has the ball, as a person does
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: -
+Owner: agent
+Result: -
+Area: src/bot.js
+CJ: start | new chat | Bots stop passing and cutting the instant they touch the ball; you get to see who has it. About 45 minutes.
+Roadmap: line 2, fix what learning reveals.
+Born from: CJ's words.
+Why: CJ, 19 Dec 14:14: "then there's an issue with our reaction time. cause these fuckers are QUICK. like they'll do a sequence of moves before i can observe who has the ball". Measured by the Mediator, 50 games of the night with no exploring (`mediator/checks/first-move.py`): the first thing a man does with a ball he has just got comes after 0.01 s in the middle case, 77% within 0.1 s; where it is a pass, half leave within 0.1 s. The blind watcher saw it too (W1: 34% of passes after under 0.15 s, often straight back). The cause: `botDecide` (0.2 s, a person's 150 to 300 ms) holds him back only when he changes his mind; a man who has just got the ball has no choice yet, so his first one is instant (src/bot.js, `decide`: the wait asks for `this.choice`). He sees the others `react` (0.18 s) late, but acts on having the ball at once.
+Question it answers: can CJ follow who has the ball?
+Could never produce: slower running or a slower game clock; a bot that reads a body instead of being told (the plan "What a player can see").
+Passes if: a bot who catches or picks up the ball does not pass, shoot, drive or turn until he has had time to see where he is, about a third to half a second; till then he carries on as he was moving or holds it.
+Spec: 5v5, 2v2 and 1v1. Getting the ball is news like any other: his first choice as the handler comes his reaction time plus his decision time after the ball is in his hands (both as they are, with their spread and what IQ adds). Till then he keeps the line he was running, with a dribble if he has one, or holds it; no pass, no shot, no new direction. **He may have made up his mind before the catch:** if the ball was in the air to him for longer than that time, he chooses on what he could see his reaction time before it came, and may act as soon as it is secured, but not under 0.2 s, which the hands need to turn a catch into a throw (your own source, in docs/research or cited; else keep 0.2 and call it an estimate). Poked at meanwhile, he protects it. A putback under the rim is as quick as a jump shot's own gather. The same for a steal and a rebound.
+Must not change: a person's input; how the others react; the decision time itself.
+Switch: `botCatchSee` (1 on, the default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded with it on. 2. `first-move.py` on 4 games, off and on: first moves under 0.2 s: 0; the middle case 0.3 to 0.5 s where he had not seen it coming. 3. Ten catches as a strip, looked at: he does not freeze while running on. 4. After the push, 20 games off and on: turnovers, balls carried out, 5-second calls, points a possession, possession length.
+Order (rule 18): lines 1 to 3 on two games before the push; line 4 the Mediator's.
+Reading rule: the spread over games. Stop condition: if balls carried out rise by over a fifth, say so beside the result: he has no brakes yet (M123), and the Mediator decides.
+Expected in CJ's game: the ball stays with a man long enough to see him; no more flicking it back and forth.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M130: A bot or a person can turn a shot into a pass
+Status: Open, after M129        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: not needed for tonight
+Owner: agent
+Result: -
+Area: src/handling.js, src/shooting.js, src/finishing.js, src/control.js, src/bot.js
+CJ: wait | - | After M128 and M129: they change the same files.
+Roadmap: line 1, independent learning.
+Born from: CJ's words; S4 row 7.
+Why: CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". Today nothing stops a shot or a finish once it has begun: of 63 finishes in two games 14 had a man on them and a free team-mate whose shot was worth over a point.
+Question it answers: can he change his mind in the air?
+Could never produce: a fake (he comes down with the ball, or makes the defender jump on purpose: the plan "What a player can see").
+Passes if: swarmed on the way up, a bot finds the open man instead; and you can do the same with the pass button.
+Spec: between the gather and the release, on the floor or in the air, Square (or a bot's choice, looked at again on the way up at his own decision pace) throws the ball to a team-mate from where the hands are, as fast as arms alone can (no legs behind it: a shorter, slower pass; say how it is set). Coming down with the ball is a travel, as now. The lane and his reach are read as for any pass.
+Must not change: a shot nobody turns into a pass.
+Switch: `passFromShot` (on by default); off as today.
+Pass lines: 1. Off: "same as baseline"; `npm run check`. 2. Staged: a layup into two men with a team-mate free: he passes; with nobody free: he does not. 3. With the pad: Square on the way up throws it. 4. After the push, 20 games: how often, and what came of it against shooting on.
+Order (rule 18): lines 1 to 3 before the push.
+Reading rule: the spread over games. Stop condition: none.
+Expected in CJ's game: kick-outs from drives, by bots and by you.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M124: The same game on every screen: everybody's controls are read at every physics step
 Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: how it runs on CJ's PC, only to know (it decides nothing here; CJ, 19 Dec 13:54): Ryzen 9 7900X, RTX 5070 Ti, main screen 360 Hz, second 144 Hz; his bug logs show about 80 pictures a second, uneven. Making it draw faster is another job and comes after this one
@@ -623,7 +762,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, tools/ (the fit)
-CJ: start | new chat | Bots stop forcing drives and passes when shooting or dribbling to a better spot pays more, by last night's results. It changes how 5v5 bots play; about an hour.
+CJ: wait | - | After M126 to M129 and a new batch of games: last night's prices will not fit bodies that can do more.
 Roadmap: line 1, independent learning.
 Born from: CJ's words; the numbers are the night's.
 Why: CJ, 18 Dec 22:01: "a night of exploring is better than a night of our opinions"; 21:59: they "cant truly learn, just get better at following our rules". The night (5,295 games) tried other choices than the favourite and kept what came of it. Margin = points of this possession less the other side's next. In equally likely spots, 3,971 games: where he wanted to **drive**, a **shot** brought 0.38 to 0.45 more (17,241 tries); where he wanted to **pass**, **dribbling to a better spot** brought 0.21 to 0.23 more (69,119 tries); where he wanted to **shoot**, anything else brought 0.5 to 0.8 less. The Mediator's own count on 150 of the games: +0.39 (95% spread 0.10), +0.25 (0.07), -0.74 (0.13). It holds in both halves of the seeds and in the games that tried least.
@@ -700,17 +839,17 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M120: A night on the graphics card: bots that learn to play from points alone
-Status: Open, after M118 and M119        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running), then a night on CJ's PC        For: after M118 and M119 are Done
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running), then a night on CJ's PC        For: build and test it now on the odds that are in; its night waits for M126 to M128, a new batch of games and new odds
 Owner: agent
 Result: -
 Area: tools/court/ (learn.py, judge.py), tools/court-night.cmd
-CJ: wait | - | After M119: it learns on the court that task builds.
+CJ: start | new chat | Builds the learning itself, on the fast court. An hour and a half; the night on your PC comes later, once the new odds are in.
 Roadmap: line 1, independent learning.
 Born from: CJ's words (as M118); 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01: "a night of exploring is better than a night of our opinions".
 Question it answers: what do ten bots do with the ball and without it when nobody has told them anything but the score?
 Could never produce: a bot in the real game. That is the next task, and only for what holds up there.
 Passes if: after one night, with points as the only thing it was told, the learned team beats a team that plays like last night's bots on the fast court, and CJ can watch the possessions it won them with.
-Spec: one small net shared by all ten men, learning by playing against itself and earlier copies of itself; the only reward is points scored less points let in. Nothing of ours in it: no named choice, no shaping reward for passing, spacing or anything else. It can stop and go on; it keeps a copy every half hour. **The team to beat:** a net taught to copy the night's bots from their tracks (where they run, when they pass and shoot). `judge.py` plays the two against each other from the same starts, both ways round.
+Spec: one small net shared by all ten men, learning by playing against itself and earlier copies of itself; the only reward is points scored less points let in. Nothing of ours in it: no named choice, no shaping reward for passing, spacing or anything else. It can stop and go on; it keeps a copy every half hour. **He is no quicker than a person** (CJ, 19 Dec 14:14: "these fuckers are QUICK"; "the game shouldn't tell anything it couldn't visually observe"): each man sees the others and the ball as they were 0.18 s ago (his own body now), and after he gets the ball he cannot let it go for 0.2 s, nor act on having it before he has seen it; both numbers as sliders, the same as the game's (`react`, M129). He is told nothing a pair of eyes on the floor could not see: no plans, no targets of a pass, no rolls. **The team to beat:** a net taught to copy the night's bots from their tracks (where they run, when they pass and shoot). `judge.py` plays the two against each other from the same starts, both ways round.
 **What it found:** the twenty possessions most unlike anything in the night's tracks that scored well, for the viewer; how often it passes, from where it shoots, how fast, against the night's numbers. **Holes:** for the three things it does most that the night's bots never did, which table of M118 they live on and how many real cases are behind it.
 `tools/court-night.cmd`: one double-click, stops by itself after the hours given, safe to close at any time.
 Must not change: `src/`; the fast court's rules, to make learning easier.
@@ -777,7 +916,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js
-CJ: wait | - | After M122: both change how the man with the ball chooses.
+CJ: wait | - | After M128 and M129: they change the same files.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
@@ -837,7 +976,7 @@ Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec       
 Owner: agent
 Result: -
 Area: src/offdef.js, src/five.js
-CJ: start | new chat | Defenders off the ball go where they want, any point on the floor. It changes how bots play 5v5; about an hour.
+CJ: wait | - | After M127: both change src/five.js.
 Roadmap: line 1, independent learning
 Born from: CJ's words
 Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". 19 Dec 01:18, asked whether defenders should be free like the attackers or get two named moves: "free".
@@ -886,7 +1025,7 @@ Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: wait | - | After M122: both change how the man with the ball chooses.
+CJ: wait | - | After M129, which may already cure it.
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
