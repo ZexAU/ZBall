@@ -345,8 +345,8 @@ function drawSkeletons(pp, pyaw) {
   skel.def.g.visible = def.on;
   if (def.on) {
     const g = defGroup.position, yaw = defGroup.rotation.y, H = P.defHeight, W = P.defWingspan, r = skel.def;
-    const up = defArmUp(), arm = up ? defArmAt(g.x, g.y, g.z, yaw) : null;
-    const extra = up ? { side: 'R', p: skelPalmFromTip(arm.a, armRaiseTip(arm.a, arm.b, armRaiseK('def', true)), H, W) } : (armRaiseK('def', false), null);
+    const dk = dunkDrawn(def, g.x, g.y, g.z, yaw, H, W), up = dk === undefined && defArmUp(), arm = up ? defArmAt(g.x, g.y, g.z, yaw) : null;   // M128: in a dunk his hand is where the game has it (src/defender.js dunkHands)
+    const extra = dk ? dk : up ? { side: 'R', p: skelPalmFromTip(arm.a, armRaiseTip(arm.a, arm.b, armRaiseK('def', true)), H, W) } : (armRaiseK('def', false), null);
     const hands = skelHands('def', g.x, g.z, yaw, null, 1, extra);
     defHand.visible = false;
     skelGait(r, g.x, g.z, H);

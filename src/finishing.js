@@ -75,6 +75,7 @@ function stepFinishGather(dt) {                     // true while the gather own
   pl.yaw += Math.atan2(Math.sin(g.yaw - pl.yaw), Math.cos(g.yaw - pl.yaw)) * Math.min(1, 12 * dt);   // the hips turn square to the rim over the steps
   if (ctl.state !== 'held') setState('held', 'gathered for a ' + g.kind);
   springTo(plAnchor('hold', playerBody.translation(), pl.yaw), 60);    // both hands bring the ball in (stiffer than a carry: it must be in the hands before the jump)
+  if (g.kind === 'dunk' && dunkTouch(ballBody.translation())) return true;   // M128
   if (u >= 1) { pl.finGather = null; pl.finClosing0 = g.closing0; beginFinish(g.kind); pl.finClosing0 = null; }
   return true;
 }
@@ -492,6 +493,7 @@ function stepFinish() {
     const u = Math.min(1, (simTime - pd.slam.t0) / pd.slam.dur), k = pd.move ? moveAt(pd.move, 'ws', u) : u * u, a = pd.slam.a, o = pd.out.from;
     ballBody.setTranslation({ x: a.x + (o.x - a.x) * k, y: a.y + (o.y - a.y) * k, z: a.z + (o.z - a.z) * k }, true);
     ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    if (dunkTouch(ballBody.translation())) return;   // M128
     if (u >= 1) launchFinish(pd);
     return;
   }
@@ -499,6 +501,7 @@ function stepFinish() {
   if (gl.loose) return finishLoose(pd, b, gl.loose);
   ballBody.setTranslation({ x: b.x, y: b.y, z: b.z }, true);
   ballBody.setLinvel({ x: pl.vx, y: pl.vy, z: pl.vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  if (dunkTouch(b)) return;                        // M128
   if (b.s >= 1 || (pl.grounded && simTime - pd.start > 0.1)) decideFinish(pd, b);
 }
 
@@ -609,9 +612,33 @@ function stepDunkPhysSlam(pd) {
   sl.last = { x: q.x, y: q.y, z: q.z }; sl.v = v; sl.hist.push({ x: q.x, y: q.y, z: q.z, t: simTime }); if (sl.hist.length > 16) sl.hist.shift();
   ballBody.setTranslation({ x: q.x, y: q.y, z: q.z }, true);
   ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  if (dunkTouch(q)) return;                        // M128
   const feet = playerBody.translation().y - PLFEET, landing = pl.grounded || (pl.vy < 0 && feet + pl.vy * dt * 2 <= 0.005);
   const why = down ? 'down through the rim plane' : om > ang + 0.6 ? 'swung past the rim' : landing ? 'the body is landing' : t > 0.6 ? 'the swing ran out' : null;
   if (why) { sl.why = why; launchDunkPhys(pd, q, v); }
+}
+/* M128 (P.dunkBlock): IS A HAND ON THE BALL? Each step of a dunk, from the gather to the moment it leaves his hand, once the ball is where it is for that step: every defender's
+   hand against it (src/defender.js dunkHands). Stopped: the ball is loose with the speed the two hands have together. In the air that is a blocked shot; in the gather, feet still
+   on the floor, a ball knocked loose. True: the dunk is over. */
+function dunkTouch(at) {
+  if (!dunkGoing()) return false;
+  const q = { x: at.x, y: at.y, z: at.z }, hit = dunkHands(q, 1 / P.hz); if (!hit) return false;
+  const { p, m } = hit, pd = ctl.pending, bound = p === CTX.dfn, touch = () => { rulesTouch(bound ? 'def' : 'help', bound ? null : p); p.d.def.touchT = simTime; };
+  if (!pd) {
+    pl.finGather = null; pl.facingLock = false;
+    knockLoose({ x: 0, y: 0, z: 0 }, p.name + '\'s hand in the gather'); ballBody.setLinvel(m.v, true); touch(); statsCredit(p, 'poke'); return true;
+  }
+  const f = pd.plan, H = f.H;
+  if (!pd.out) defContest(q, f.takeoff);            // for the record: the contest is otherwise read at the top
+  ctl.pending = null; pl.dunkGrip = null;
+  ballBody.setTranslation(q, true); ballBody.setGravityScale(1, true); ballBody.setLinvel(m.v, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  setState('free', 'shot'); ctl.cooldown = P.pickupCooldown;
+  ctl.lastRelease = { kind: 'shot', finish: 'dunk', x: q.x, z: q.z, t: simTime, v: m.v, hand: null, aimD: 0, aimY: H.y, apex: false, crossed: false };
+  Object.assign(ballState, { peak: null, bounces: 0, rising: false });
+  startShotTrack(q, { h: H }, 'shot'); if (track) track.dist = f.d;
+  def.releaseT = simTime; def.blockDone = true; def.sinceRel = 0; def.blockStep = -1;
+  touch(); statsBlock(p); endShot(false, 'blocked');
+  return true;
 }
 function launchDunkPhys(pd, at, v) {
   const f = pd.plan, H = f.H, r = P.ballRadius;

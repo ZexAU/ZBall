@@ -189,6 +189,7 @@ function handTargets(who) {
     if (pdef.recoverT > 0 || pdef.pending) { const k = pokeHand(b); out[k.side] = k.hand; out.kind = 'poke'; return out; }
   }
   if (who === 'def' && def.on) {
+    const dk = dunkDrawn(def, b.x, b.feetY, b.z, b.yaw, b.h, b.ws); if (dk !== undefined) { if (dk) { out[dk.side] = dk.p; out.kind = 'block'; } return out; }   // M128
     if (defArmUp()) { const a = defArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', armRaiseTip(a.a, a.b, armRaiseK('def', true))), w: 1 }; out.kind = 'block'; return out; }
     if (def.pokeT > 0) {
       const q = ballBody.translation(), e = reachEnvelope(b, q), w = Math.min(1, def.pokeT / Math.max(1e-3, P.defPokeTime));

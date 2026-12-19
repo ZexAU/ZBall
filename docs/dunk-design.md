@@ -106,7 +106,7 @@ bot holds R2 in the air (M44: in the air with no finish it waits to land; its du
 
 ## 4. Blocks by contact
 
-**Today:** a dunk is not tested against the defender's hand. One chance roll decides "stuffed" from a contest score (distance,
+**Built in M128: section 12.** Before it: a dunk is not tested against the defender's hand. One chance roll decides "stuffed" from a contest score (distance,
 angle to the line, hand higher than the ball). A two-hand dunk holds the ball straight up, so a defender jumping straight up in
 the line nearly always wins (CJ, 15 Dec: "a defender going up vertically always always blocks a two hand dunk cause they're both
 designed to be perfectly vertical").
@@ -235,3 +235,17 @@ It is no dunk when the plant cannot turn him to the rim, when his body would be 
 **The board** (`finishGlass`, `hoopBoardHit` in `src/hoop.js`): each step of a finish the held ball stops on the glass and slides there while the hand can hold it; it is lost when the arm meets the board, the
 glass holds it out of reach, or it hit faster than a hand holds (`reachSecureSpeed`). The skeleton lowers any arm that would pass through the board (`src/skeleton.js`).
 Checked by `node tools/glass-check.js` (games; `--stage` CJ's two moments of 19 Dec; `--drawn` the drawn arms; `--sheet FILE.png` pictures, off and on).
+
+## 12. Stopped by a hand on the ball (M128, switch `dunkBlock`)
+
+From the gather to the moment the ball leaves the dunker's hand, every physics step (`dunkTouch`, `src/finishing.js`; `dunkHands`, `src/defender.js`).
+**The hand.** Every defender's (the bound man's, and with `handsAll` the others'). It comes up from the ready position his reaction time after the gather began, at most `dunkHandSpeed` (6.5 m/s, the poke's own; an
+estimate), on his own arm, riding his own run and jump. It goes to the first place it can meet the ball. Where that is he reads from what he saw a reaction time ago (`dunkSeen`): the ball as it was moving, no further from
+the dunker's shoulders than his arm; the line every dunk takes, up over the head and then across (`DUNK_LINE`); over the rim as the dunker's body gets there. Never the plan. A person's hand does the same; his place and his
+jump are his. The arm does not go through the dunker's trunk or head, the board, or the ring.
+**The touch** (`dunkMeet`). Along the line from his hand to the ball each has behind it: the arm's weight (0.05 of the body, Winter) x the body's speed, 0.416 of it x the arm's own swing (radius of gyration 0.645, Winter), and
+the most push of `src/contact.js` for `dunkHandPush` s (0.025, an estimate). Two hands in the gather count twice; one palm pushes only the way it faces and as far as the skin grips (0.7, Yamaguchi et al. 2020: a floor, not a value).
+The dunker has more: the ball goes on and the other hand is thrown off for `armRaiseTime`. The defender has more: the ball is loose with the speed of the two hands. In the air that is a blocked shot, in the gather a ball knocked loose.
+**What the dunker believes** (`dunkHere`, `dunkWorth`, `src/bot.js`). He flies his own dunk ahead against every man within 3 m with the same functions; if a hand would be on it, and a layup is worth more, he does not dunk.
+**Open.** A man straight in the line never stops a live dunk: his waiting hand has less behind it than a ball carried across at 8 m/s. How much strength counts (`dunkHandPush`) decides it and is not sourced: at 0.05 he stops 4 of 20
+on the first touch, at 0.1 19 of 20. Today's line runs over the middle, so a man on either side of it gets about the same (one hand carried wide is T24). `node tools/dunk-block.js` (staged), `--nobody`, `--games`, `--sheet`.

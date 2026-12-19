@@ -475,7 +475,7 @@ class Bot {
   // defender's own height, reach, vertical and block rating, from where it expects the defender to be at the release and
   // whether it jumps (it jumps defReaction after the shot starts when inside defBlockRange). Returns 0..1: the share of a few
   // timing/distance variations in which the ball's path meets the hand (a near miss counts part). 0 when there is no defender.
-  blockHere(V, toward = 0, man = null) {
+  blockHere(V, toward = 0, man = null) {   // a dunk: dunkHere, below
     if (!def.on || !V.q || V.dRim <= P.layupRange) return 0;
     if (V.D && !man) { let b = 0; for (const o of V.D) if (o.d < 3.5) b = Math.max(b, botAsDef(o.q, () => this.blockHere(V, botToward(V, o.q), o.q))); return b; }   // M104: the worst of the five
     const pp = playerBody.translation(), t = man ? fivePos(man) : defBody.translation(), R = shooterRelease(pl), hold = Math.max(0.05, R.fill * R.at);
@@ -500,6 +500,52 @@ class Bot {
       sum += b.step > 0 ? 1 : Math.max(0, 1 - b.clear / this.k.blockMargin); n++;
     }
     return sum / n;
+  }
+  // M128 (P.dunkBlock): THE SAME QUESTION FOR A DUNK. Would a hand stop it? He flies his own dunk from here (the window, the jump and the line the game would give him) and lets
+  // every defender he sees near do what a defender does, with the game's own hand (src/defender.js dunkHandStep, dunkMeet): step in front of the rim as far as he can while the gather
+  // lasts, go up at it if it starts in his range, his hand to the ball, each with his own body. Three goes (they jump on time, a little early, a little late). Returns 0..1.
+  // 0 with nobody near, so an open dunk is judged as ever. Read again at most every 0.1 s.
+  dunkHere(V) {
+    if (!(P.dunkBlock > 0) || !def.on || !CTX.att) return 0;
+    const C = this.dunkRead; if (C && C.me === CTX.att && simTime - C.t < 0.1 - 1e-9 && simTime >= C.t) return C.p;
+    const c = this.dunkRead = { me: CTX.att, t: simTime, p: 0 };
+    const men = V.D ? V.D : [...(V.q ? [{ q: CTX.dfn, x: V.q.x, z: V.q.z, vx: def.vx, vz: def.vz }] : []), ...handsOthers().map(q => ({ q, x: q.h.x, z: q.h.z, vx: q.h.vx, vz: q.h.vz }))];
+    const a = approach(), w = dunkWindowFor(a), H = goalFor(V.p.x); if (!w.ok) return 0;
+    const near = men.filter(o => (o.q === CTX.dfn || P.handsAll > 0) && Math.min(Math.hypot(o.x - H.x, o.z - H.z), Math.hypot(o.x - V.p.x, o.z - V.p.z)) < 3); if (!near.length) return 0;
+    // his dunk: the gather, then the jump from where it leaves him (requestFinish, finishPlan)
+    const k = 1 - 0.5 * P.finGatherBrake, dur = P.finGather > 0 ? finishGatherEnd(a, Math.max(P.dunkStandoff + 0.25, w.near)) : 0, d0 = Math.max(P.dunkStandoff, a.rimDist - Math.max(0, a.closing) * k * dur), pre = a.closing > 1 ? Math.min(P.finRunIn, Math.max(0, d0 - w.far) / a.closing) : 0;
+    const d = Math.max(P.dunkStandoff, d0 - pre * Math.max(0, a.closing)), t0 = pre + dur, g = P.gravity, p = V.p, ux = (H.x - p.x) / (a.rimDist || 1), uz = (H.z - p.z) / (a.rimDist || 1), feet = p.y - PLFEET, j = dunkJump(w, d);
+    const vy = Math.sqrt(2 * g * Math.max(0.05, j.vert)), tUp = vy / g, hand = H.y + P.dunkClear, yaw = Math.atan2(ux, uz), me = { yaw, h: P.plHeight, ws: P.plWingspan, m: P.plWeight, str: P.rateStrength }, stop = t0 + j.tD + 0.12, dt = 1 / 60;
+    const f = { H, takeoff: { x: H.x - ux * d, z: H.z - uz * d }, ux, uz, vert: j.vert, vy, tUp, tA: j.tD, carry: j.carry, handPeak: hand, apex: { y: p.y + j.vert } }, pd = { finish: 'dunk', plan: f, T: { x: H.x, y: Math.max(hand - 0.1, H.y + 0.04), z: H.z } }; pd.move = dunkMove(f, H);
+    const tl = finishTimeline(pd), run = (a.rimDist - d) / Math.max(1e-3, t0), path = [];
+    for (let t = 0; t <= stop; t += dt) {              // his body and the ball, step by step
+      const s = t - t0, air = s > 0, m = air ? d - j.carry * s : a.rimDist - run * t, x = H.x - ux * m, z = H.z - uz * m, rise = !air ? 0 : s <= tUp ? vy * s - 0.5 * g * s * s : j.vert - 0.5 * g * P.fallMultiplier * (s - tUp) ** 2;
+      const b = { ...me, x, z, feetY: feet + Math.max(0, rise), vx: ux * (air ? j.carry : run), vz: uz * (air ? j.carry : run), vy: !air ? 0 : s <= tUp ? vy - g * s : -g * P.fallMultiplier * (s - tUp) };
+      const q = air ? tl.ballAt(s) : plAnchor('hold', { x, y: p.y, z }, yaw), u = path.length ? path[path.length - 1].q : q;
+      path.push({ t, b, q, air, v: path.length ? { x: (q.x - u.x) / dt, y: (q.y - u.y) / dt, z: (q.z - u.z) / dt } : { x: b.vx, y: 0, z: b.vz } });
+    }
+    const lag = P.defReaction, n = Math.round(lag / dt), at = path[Math.min(path.length - 1, Math.round(t0 / dt))].b;
+    const stopped = (o, off) => {                      // does this man stop it, jumping off s later than on time?
+      const M = dunkMan(o.q), K = { side: null }, gx = at.x + ux * DEF_GAP - o.x, gz = at.z + uz * DEF_GAP - o.z, gl = Math.hypot(gx, gz) || 1, inRange = Math.hypot(o.x - at.x, o.z - at.z) <= P.defBlockRange + 1 && P.defJumps !== 'never', v0 = jumpSpeedOf(o.q), tj = t0 + lag + off; let out = 0;
+      for (let i = n; i < path.length; i++) {
+        const c = path[i], S = path[i - n], s = c.t - tj, up = inRange && s > 0, go = Math.min(gl, botCover(o, gx / gl, gz / gl, Math.min(c.t, inRange ? tj : c.t))), th = v0 / g, fy = !up ? 0 : s <= th ? v0 * s - 0.5 * g * s * s : Math.max(0, v0 * th / 2 - 0.5 * g * P.fallMultiplier * (s - th) ** 2);
+        const b = { ...M, x: o.x + gx / gl * go, z: o.z + gz / gl * go, feetY: fy, vx: 0, vz: 0, vy: fy > 0 ? (s <= th ? v0 - g * s : -g * P.fallMultiplier * (s - th)) : 0, grounded: !(fy > 0) }; b.yaw = Math.atan2(c.b.x - b.x, c.b.z - b.z);
+        if (c.t < out) continue;
+        dunkHandStep(K, b, { x: S.q.x, y: S.q.y, z: S.q.z, wx: S.v.x, wy: S.v.y, wz: S.v.z, bx: S.b.x, bz: S.b.z, feet: S.b.feetY, vx: S.b.vx, vy: S.b.vy, vz: S.b.vz, up: S.air }, lag, c.b, H, dt);
+        const m = dunkMeet(K, b, c.q, c.v, c.b, H, c.air ? 1 : 2); if (!m) continue; if (m.stop) return true;
+        out = c.t + P.armRaiseTime; K.vx = K.vy = K.vz = 0;
+      }
+      return false;
+    };
+    for (const off of [0, 0.07, -0.07]) if (near.some(o => stopped(o, off))) c.p += 1 / 3;
+    return c.p;
+  }
+  // Is the dunk still the better finish, with the hand he sees (his IQ: iq.blockSeen) in its way, than laying it up from here? An open one is never weighed.
+  dunkWorth(V) {
+    const b = this.iq.blockSeen(this.dunkHere(V)); if (!(b > 0)) return true;
+    const ep = 2 * P.dunkOpen * (1 - b) - this.k.blockLoss * b, lay = this.shotValue(1, false, this.iq.contest(this.contestHere(V, this.closeout(V)))).ep, ok = ep >= lay;
+    if (!ok && !(simTime - (this.dunkNo ?? -9) < 1)) { this.dunkNo = simTime; log('BOT', this.name + ': not the dunk: a hand would be on the ball (' + b.toFixed(2) + ', worth ' + ep.toFixed(2) + ' against ' + lay.toFixed(2) + ' for a layup)'); }
+    return ok;
   }
   // Expected points of a shot from `dist` m with contest c, and the factors behind it.
   shotValue(dist, three, c) {
@@ -752,7 +798,7 @@ class Bot {
     if (k === 'drive') {
       // finish: inside layup range and closing, lay it up; inside dunk range with a good dunk rating, R2 dunk
       // M7 (botDunkAsk on): only a dunk this body could do from here, by the same test as a human's R2 (botBodyCanDunk); the rating stays its willingness
-      const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim - finishGatherTravel(V) <= P.dunkRange - 0.4 && V.closing > 1.5 && (!(P.botDunkAsk > 0) || botBodyCanDunk());
+      const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim - finishGatherTravel(V) <= P.dunkRange - 0.4 && V.closing > 1.5 && (!(P.botDunkAsk > 0) || botBodyCanDunk()) && this.dunkWorth(V);   // M128: and only one he believes no hand stops
       if (P.finishOn && (dunk || (V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) {
         // M44 (botFinishAsk on): only when the game would give a finish for a press now; otherwise keep driving (it decides again)
         if (!(P.botFinishAsk > 0) || botFinishFor(dunk) || (dunk && botFinishFor(false))) return this.startShot(V, dunk);

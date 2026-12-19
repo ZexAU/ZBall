@@ -448,7 +448,7 @@ function fxFrameInner(dt, cam) {
   let stuffed = false;
   while (fxQ.length) {
     const e = fxQ.shift(), mine = !e.rules || e.rules.team === 'home';   // "home" is always your team
-    if (e.why === 'stuffed') stuffed = true;
+    if (e.why === 'stuffed' || e.why === 'blocked' && e.finish === 'dunk') stuffed = true;   // M128: no slam where a hand stopped it
     if (e.made) {
       const three = e.rules ? !!e.rules.three : e.kind === 'shot' && e.dist > 6.75, swish = !e.rim && !e.board, ft = e.rules && e.rules.ft;
       if (swish || e.finish === 'dunk') fxPlay('swish', e.finish === 'dunk' ? 0.7 : 1, atB);
