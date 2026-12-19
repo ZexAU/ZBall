@@ -511,9 +511,9 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M134: One place for every run on CJ's PC: buttons in the ZBall window, the answer shown there
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: wanted before about 19:00, when the evening's games start
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: wanted before about 19:00, when the evening's games start
 Owner: agent
-Result: -
+Result: done | Play games, the graphics card test and (once you are told it is ready) the learning night are buttons in the ZBall window, with the answer shown there; tested on Linux, not yet on your Windows PC.
 Area: launcher/, docs/launcher.md
 CJ: -
 Roadmap: line 3, better UI and UX.
@@ -535,7 +535,20 @@ Pass lines: 1. On Linux with the launcher running and the page driven in Chromiu
 Order (rule 18): all before the push.
 Reading rule: yes or no. Stop condition: none.
 Expected on CJ's PC: open ZBall, press Play games, 1 hour. Later the tile says how many games it played. Nothing to copy.
-Results (Agent): -
+Results (Agent): built 19 Dec, commit bafb957 (on main with M131 in).
+**Files:** `launcher/runs.js` (new: reads the .cmd files, the runs), `launcher/runs.json` (new: `learn`), `launcher/runs-test.js` (new: the check), `launcher/server.js`, `launcher/index.html`, `docs/launcher.md`; two pictures in `mediator/evidence/` and a bullet in `docs/STATE.md`, both outside the Area. Nothing in `src/` and no .cmd file changed, so no regression run and no `npm run check`.
+**Command:** `ZBALL_TEST_PY=<python with torch> ZBALL_CHROME=<chrome> node launcher/runs-test.js --shot FILE.png`: 33 lines checked, ALL OK, about 6 minutes (the launcher in a copy of the folder with its own "GitHub", the page driven in Chromium at 1100 x 860).
+1. Each row starts, shows progress, ends, and shows its answer after a reload and after the launcher was started again. Games: the real `stall-hunt.js` with `--to 2 --procs 2` added: "2 games, 0 frozen, 0 errors", its run file has sizes 5, builds average, explore 0, 0.2, 0.5, 0.5. Card test: the real `bench.py` on the processor (64 games, 3 s): "97 possessions a second on x86_64, 2 threads (the lowest of 3 runs), 6 times the real game", and it says it found no card. Stop: 4 processes before, 0 after. Closing the launcher in a run: 0 left, written down as stopped. The learning night ran as a **stand-in** (a made-up `court-night.cmd`): the real one is not in yet.
+2. The command is read from the .cmd each time, so there is no second copy of the settings; the test compares it with the .cmd's own line for `C:\Games\Claude\ZBall`: `node tools\stall-hunt.js --hours 8 --builds average --sizes 5 --explore 0,0.2,0.5,0.5` and `...\tools\court\.python\tools\python.exe bench.py --out C:\Games\Claude\ZBall\stall-runs\court`, equal but for **`--update`, left out on purpose**: the launcher has just updated, and that second update would take bots he trained out of his game (the launcher's keeps them). The hours are the page's.
+3. A new `runs.js` on "GitHub" while the card test was asked for: started again once, ran once, on the new version. Also when something else had updated the folder behind the launcher (as `stall-hunt.cmd` does): it starts itself again before the run.
+4. "Play games is running, and only one run goes at a time. Graphics card test can start when it has ended, or when you stop it."; its button is off and says "Waits for Play games: one run at a time."
+5. `mediator/evidence/2026-12-19-m134-runs-running.png` and `2026-12-19-m134-runs-answers.png` (the second after the stopped runs and the stand-in night).
+**Found and mended on the way:** pressing Update while something ran would have thrown an error nobody caught, which ends the launcher and everything in it (read in the code, not tried on the old one); now it says what to stop first, checked. Training and a run each keep the PC awake on their own, so one ending does not let it sleep under the other.
+**Not checked (no Windows here):** Stop (`taskkill`), keeping awake, the title on closing, the first-time setup (`court-setup.cmd` started by the button with its "press a key" lines answered by empty input; a stand-in here). His PC already has the setup (`tools/court/.python/ready.txt` is there, 13,953 possessions a second at 15:05), so tonight does not need it.
+**Cannot be done:** a console window cannot ask before it closes. While a run goes its title says "ZBall: Play games is running. Closing this window stops it"; "Quit the launcher" on the page does ask.
+**For the Mediator:** (a) the learning night: when `tools/court-night.cmd` is in, run `node launcher/runs-test.js --only cmd` (seconds): it says whether the launcher can read it. It should have one `"%PY%" something.py --hours N` line; its last two printed lines become the answer. Then `"learn": "ready"` in `launcher/runs.json`. (b) `stall-runs/latest.txt`: newest line last; the line has the commit it ran on. (c) Training can still be started during a run, as before; a run cannot be started during training.
+**Proposed follow-up (not mine to change, the .cmd does the same):** two game runs on the same day (the day by UTC, so it turns at 10:30 in Adelaide) go to the same folder and both start at seed 1, so the second plays the same games again on the same version, or mixes two versions. For tonight: one Play games run, not two.
+**What CJ should see:** open ZBall (it updates and starts itself again once), "Runs for Claude" under Play: pick 1 hour, Start; the line counts down with the games; afterwards the answer stays there.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
