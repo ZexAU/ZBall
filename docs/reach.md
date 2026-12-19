@@ -39,6 +39,18 @@ weight `w` from 0 to 1. `null` means the default pose. `kind` is `loose`, `rebou
 - Poke (yours): the hand travels to the ball for `stealHandTime`, stays out while you recover, and eases back.
   The defender's poke on your dribble: the near hand goes to the ball as its poke clock runs.
 
+## Who jumps (M127, `jumpAll`, 2v2 and 5v5; `src/help.js`)
+
+Any bot can leave the floor, whatever his job; a person jumps with Cross, as before.
+
+- **A loose ball in the air** (`ballJumpNow`). The ball's flight from where it is now (`jumpFlight`: until it meets the ring or the glass) is read his reaction after the last thing it
+  met. He goes when leaving now puts his hands on it sooner than leaving later or staying down, the ball is over his standing reach when he meets it, and he would not land over a line.
+  A pass of his own side is its receiver's. A shot still on its way to the rim is nobody's.
+- **A shot or a finish** (`shotJumpNow`, defenders). A jump shot started within `defBlockRange`: up, his reaction late, as the man guarding the ball does. A dunk or lay-up: the
+  rim man's reading (`rimJumpPlan`): he steps in and goes up if his hand can get onto the ball's path.
+- **In the air** he keeps the way he was going until he lands (0.66 s at 0.70 m). His hands take a ball inside the arm envelope, slow enough to hold (`airHands`).
+- `node tools/jump-count.js` counts who jumped, for what and what came of it; `staged` drops a ball between two men.
+
 ## Rebound jump assist
 
 A jump for a loose ball or a rebound takes off toward where the hands can meet it (`reboundAssist()` in

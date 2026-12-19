@@ -167,7 +167,7 @@ function rimJumpPlan(p) {
 }
 function rimJumpNow(p) {
   const h = p.h, pd = ctl.pending;
-  if (!(P.botRimJump > 0) || !h.rimFirst || !pd || !pd.finish || h.jy > 0) { if (!pd || !pd.finish) h.rimJump = null; return false; }
+  if (!(P.botRimJump > 0) || !(h.rimFirst || jumpAllOn()) || !pd || !pd.finish || h.jy > 0) { if (!pd || !pd.finish) h.rimJump = null; return false; }
   if (!h.rimJump || h.rimJump.start !== pd.start) h.rimJump = { start: pd.start, plan: null, done: false };
   const J = h.rimJump;
   if (J.done) return false;
@@ -203,6 +203,106 @@ function hopStep(s, press, takeoff, dt, who) {
   }
   return s.jy > 0;
 }
+/* ---------------- M127 (P.jumpAll; 2v2 and 5v5): ANY BODY CAN JUMP ----------------
+   CJ, 19 Dec 14:10: "an assigned role is just another variation of them following our instructions". A jump used to belong to a job: the man on the ball went up for
+   a rebound, his guard at a shot, the helper set to the rim at a finish; nobody else left the floor. Now every bot reads the same two things, whatever he was told to do:
+     a loose ball in the air   jumping now puts his hand on it sooner than waiting (jumping later or staying down), and while it is over his standing reach (ballJumpNow)
+     a shot or a finish        defending: the guard's own reading of a jump shot (started within block range, his reaction late) and the rim man's of a dunk or layup (shotJumpNow)
+   How high he goes is his own vertical, tired or not (ownTakeoff), the same on both sides. In the air he keeps the way he was going: no running, until he lands.
+   A man in the air holds a ball that gets to his hands, as the three who reach do (airHands); a person who pressed Cross off the ball or helping has the same hands. */
+const jumpAllOn = () => P.jumpAll > 0 && twoOn();
+const JUMPF = { t: -9, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, at: -9, s: null };   // the loose ball's flight as it is now: at, when it began (the last thing the ball met); s, where it goes
+// Where the loose ball goes from here, through the air only: { t, x, y, z, rim } every 1/60 s (rim: on the ring, in it or against the board: nobody's ball there), until it meets iron or
+// glass or is under anybody's standing reach. null: nothing to jump for. src/intercept.js icPath does not read a ball near the hoop at all, and that is where rebounds are.
+function jumpFlight() {
+  const F = JUMPF, b = ballBody.translation(), v = ballBody.linvel(), g = P.gravity;
+  if (F.t === simTime && F.x === b.x && F.y === b.y && F.z === b.z) return F.s;
+  const gone = simTime - F.t;
+  if (!(gone < 2.5 / P.hz) || Math.abs(v.x - F.vx) > 0.6 || Math.abs(v.z - F.vz) > 0.6 || Math.abs(v.y - F.vy + g * gone) > 0.6) F.at = simTime;   // it met something, or left a hand: a new flight, news to everybody
+  Object.assign(F, { t: simTime, x: b.x, y: b.y, z: b.z, vx: v.x, vy: v.y, vz: v.z, s: null });
+  if (ctl.state !== 'free' || mouse.drag || (rules.on && rules.phase !== 'live') || ballInNet() || (track && track.kind === 'shot' && !track.rim && !track.board)) return null;
+  if (b.y + Math.max(0, v.y) ** 2 / (2 * g) < 2) return null;
+  const s = [], dt = 1 / 60; let x = b.x, y = b.y, z = b.z, vx = v.x, vy = v.y, vz = v.z, off = false;
+  for (let i = 0; i <= 90; i++) {
+    const rim = hoopInWay(x, y, z);
+    if (rim && (off || i > 4)) break;                          // back onto the ring or the glass: where it goes from there nobody can say
+    off = off || !rim; s.push({ t: i * dt, x, y, z, rim });
+    const c = P.airDrag * Math.hypot(vx, vy, vz) / P.ballMass;
+    vx -= c * vx * dt; vz -= c * vz * dt; vy -= (g + c * vy) * dt; x += vx * dt; y += vy * dt; z += vz * dt;
+    if (y < 2 && vy < 0) break;
+  }
+  return F.s = s;
+}
+const jumpSpeedOf = p => p === CTX.att ? P.jumpSpeed * fatJumpV(p) : p === CTX.dfn ? defTakeoff() : ownTakeoff(p);   // the jump each body has today
+const jumpAir = v0 => v0 / P.gravity * (1 + 1 / Math.sqrt(P.fallMultiplier));   // s in the air
+// Does bot p go up for the loose ball now? Returns where his hands meet it, or null.
+function ballJumpNow(p) {
+  const F = jumpFlight(); if (!F || !jumpAllOn() || p.ctrl !== 'bot') return null;
+  const bot = p.bot || homeBot; if (simTime - JUMPF.at < bot.react) return null;   // he has not seen yet where it is going
+  const own = p.team === roles.pl, who = p === CTX.att ? 'you' : p === CTX.dfn ? 'def' : own ? 'mate' : 'help';
+  if (passLeaving() || (rules.on && rulesMakeKeepOff(who)) || (own && (mate.receiving || ctl.incoming)) || (p === CTX.off && mate.cooldown > 0) || (p === CTX.att && ctl.cooldown > 0)) return null;   // a pass of his own side is its receiver's
+  const t = fivePos(p), m = fiveVel(p), z = bodySize(p), stand = 0.5 * z.h + 0.79 * z.ws, sh = REACH_SHOULDER_Y * z.h, arm = stand - sh + P.ballRadius - 0.05, g = P.gravity, v0 = jumpSpeedOf(p), up = v0 / g, T = jumpAir(v0), vx = m.vx || 0, vz = m.vz || 0;
+  if (Math.hypot(F[0].x - t.x, F[0].z - t.z) > 8) return null;
+  // the first moment his hands are on it if he leaves the floor d s from now, going on as he is going
+  const meet = (d, before) => {
+    for (const q of F) {
+      const a = q.t - d; if (a < P.reachHandTime) continue; if (a > T || q.t >= before) return null; if (q.rim) continue;
+      const feet = a <= up ? v0 * a - 0.5 * g * a * a : v0 * up / 2 - 0.5 * g * P.fallMultiplier * (a - up) ** 2, dy = q.y - feet - sh; if (Math.abs(dy) >= arm) continue;
+      if (Math.hypot(q.x - t.x - vx * q.t, q.z - t.z - vz * q.t) <= Math.sqrt(arm * arm - dy * dy)) return q;
+    } return null;
+  };
+  const q = meet(0, 9); if (!q || q.y <= stand) return null;                                             // not on this jump; or it is low enough by then to take standing
+  for (let d = 0.05; d < q.t; d += 0.05) if (meet(d, q.t)) return null;                                  // a little later he meets it sooner (higher up)
+  const a = icActor(t.x, t.z, vx, vz, ownTop(p), P.defAccel, stand, HELP.grab, 0.1); if (F.some(s => s.t < q.t && !s.rim && s.y <= stand && icArrive(a, s.x, s.z) <= s.t)) return null;   // on his feet he has it sooner
+  if (rules.on && (isOut(q.x, q.z, 0) || isOut(t.x + vx * T, t.z + vz * T, 0.12))) return null;          // he would come down over the line with it
+  log('REACH', p.name + ' goes up for the ball: hands on it in ' + q.t.toFixed(2) + ' s at ' + q.y.toFixed(2) + ' m (standing reach ' + stand.toFixed(2) + ' m)');
+  return q;
+}
+// Does defender p (not the man on the ball: his own bot decides, src/bot.js) go up at the shot or the finish now?
+function shotJumpNow(p) {
+  const h = p.h, pd = ctl.pending; if (p.team === roles.pl || p.ctrl !== 'bot') return false;
+  if (!pd || pd.kind !== 'shot') { h.rimJump = null; h.shotAt = -1; return false; }
+  if (pd.finish) return rimJumpNow(p);
+  const bot = p.bot || homeBot, s = playerBody.translation();
+  if (h.shotSeen !== pd.start) { h.shotSeen = pd.start; const d = Math.hypot(s.x - h.x, s.z - h.z); h.shotAt = d <= P.defBlockRange * bot.k.blockReach && P.defJumps !== 'never' ? pd.start + bot.react + bot.iq.defLag() : -1;
+    if (h.shotAt >= 0) log('DEFEND', p.name + ' sees the shot ' + d.toFixed(2) + ' m away: goes up at it'); }
+  if (!(h.shotAt >= 0) || simTime < h.shotAt) return false;
+  h.shotAt = -1; return true;
+}
+// One step of the jump of a man off the ball or helping (s: his record). press: a person's Cross, or null for a bot. Returns true while he is in the air.
+function jumpStep(p, s, press, takeoff, dt) {
+  if (!jumpAllOn()) return hopStep(s, !!press, takeoff, dt, p.name);
+  let why = press ? (ctl.state === 'free' ? 'ball' : 'shot') : null;
+  if (press === null && !(s.jy > 0)) why = ballJumpNow(p) ? 'ball' : p.role !== 'off' && shotJumpNow(p) ? 'shot' : null;
+  if (why && !(s.jy > 0)) { s.hop = why; s.hopT = simTime; }
+  const air = hopStep(s, !!why, takeoff, dt, p.name);
+  if (!air) s.hop = null;
+  // his hands, for the drawing: up toward the ball (a loose one: both; a shot: one) within reachHandTime, down again over REACH_LOWER
+  if (air && s.hop) { const b = ballBody.translation(); Object.assign(s, { hw: Math.min(1, (s.hw || 0) + dt / Math.max(1e-3, P.reachHandTime)), hk: s.hop, hdx: b.x - s.x, hdy: b.y - s.jy, hdz: b.z - s.z }); }
+  else if (s.hw > 0) s.hw = Math.max(0, s.hw - dt / REACH_LOWER);
+  return air;
+}
+// The hands of a man in the air off the ball or helping have a loose ball: up there since reachHandTime, the ball inside his arms' reach, slow enough to hold (src/reach.js's own measures), and not on the ring.
+function airHands(p) {
+  const h = p.h; if (!jumpAllOn() || !(h.jy > 0) || !(simTime - (h.hopT ?? -9) >= P.reachHandTime) || ctl.state !== 'free') return false;
+  const s = bodySize(p), b = { x: h.x, feetY: h.jy, z: h.z, yaw: h.yaw, h: s.h, ws: s.ws }, q = ballBody.translation(), v = ballBody.linvel();
+  return reachEnvelope(b, q).inside && reachHigh(b, q) && Math.hypot(v.x - h.vx, v.y - h.jvy, v.z - h.vz) <= P.reachSecureSpeed && !hoopInWay(q.x, q.y, q.z);
+}
+// The same hands as targets for the skeleton ({ L, R }, as handTargets in src/reach.js gives for the other three).
+function jumpHands(p, x, y, z, yaw, H, W) {
+  const h = p.h, out = { L: null, R: null }; if (!(h.hw > 0)) return out;
+  const b = { x, feetY: y, z, yaw, h: H, ws: W }, sh = reachShoulders(b), arm = reachArm(b), r = P.ballRadius * 0.9, rx = -Math.cos(yaw), rz = Math.sin(yaw), q = { x: x + h.hdx, y: y + h.hdy, z: z + h.hdz };
+  if (h.hk === 'shot') { const l = Math.hypot(h.hdx, h.hdz) || 1; out.R = { ...reachClamp(sh.R, { x: sh.R.x + h.hdx / l * arm * 0.35, y: sh.R.y + arm * 0.94, z: sh.R.z + h.hdz / l * arm * 0.35 }, arm), w: h.hw }; return out; }
+  out.L = { ...reachClamp(sh.L, { x: q.x - rx * r, y: q.y, z: q.z - rz * r }, arm), w: h.hw }; out.R = { ...reachClamp(sh.R, { x: q.x + rx * r, y: q.y, z: q.z + rz * r }, arm), w: h.hw };
+  return out;
+}
+// In the air he goes on as he was going; on the floor, a finish he has read and can reach: he steps in under it. True: this step's move is done.
+function jumpMove(p, dt, air) {
+  if (!jumpAllOn()) return false;
+  const h = p.h; if (air) { h.wantX = h.vx; h.wantZ = h.vz; h.crouch = 0; helpMove(p, dt); return true; }
+  const g = h.rimJump && !h.rimJump.done ? rimJumpSpot(p) : null; if (!g) return false;
+  ownBodyStep(p, g, dt, true, true, 8); helpMove(p, dt); return true;
+}
 function stepHelp(dt) {
   const p = CTX.help; if (!p || !twoOn()) return;
   const h = p.h, man = CTX.off;
@@ -210,7 +310,7 @@ function stepHelp(dt) {
   const top = P.defSpeed * HELP.speed, k = 1 - Math.exp(-HELP.accel / Math.max(1, top) * dt);
   let tx = 0, tz = 0;
   const inp = p.ctrl === 'pad' || p.ctrl === 'remote' ? CTX.helpIn : null;
-  const air = hopStep(h, inp ? !!inp.jump : rimJumpNow(p), inp ? defTakeoff() : ownTakeoff(p), dt, p.name);   // M48: a bot protecting the rim goes up at the finish (rimJumpNow)   // Cross: a jump (a person helping had none); gravity runs whoever drives the body
+  const air = jumpStep(p, h, inp ? !!inp.jump : jumpAllOn() ? null : rimJumpNow(p), inp ? defTakeoff() : ownTakeoff(p), dt);   // M48: a bot protecting the rim goes up at the finish (rimJumpNow)   // Cross: a jump (a person helping had none); gravity runs whoever drives the body
   const b = ballBody.translation(), ballYaw = Math.atan2(b.x - h.x, b.z - h.z);
   if (inp) {
     // A PERSON HELPING moves like a person guarding the ball (src/defender.js): the defender's top speed and
@@ -234,6 +334,7 @@ function stepHelp(dt) {
     helpMove(p, dt);
     return;
   }
+  if (jumpMove(p, dt, air)) return;   // M127
   const go = fiveFreeOn() ? fiveChase(p) : null;   // M91: a loose ball that is his to go for (src/five.js)
   if (go) { h.rimFirst = h.runBack = h.helping = false; ownBodyStep(p, go, dt, true, true, 8); helpMove(p, dt); return; }
   if (offDefOn()) { offDefStep(p, dt); return; }   // M97: in 5v5 he chooses as the others do (src/offdef.js)
@@ -266,7 +367,7 @@ const inpDrives = p => p.ctrl === 'pad' || p.ctrl === 'remote';
 function helpMove(p, dt) {
   const h = p.h, t = p.body.translation(), all = contactAllOn();
   if (all) {   // M92: pushed and pushing like the other three (src/contact.js); wantX, wantZ: what it wants, set where its velocity is
-    const g = inpDrives(p) ? null : contactGiven(p.id, h, dt);
+    const g = inpDrives(p) || (h.jy > 0 && jumpAllOn()) ? null : contactGiven(p.id, h, dt);   // M127: in the air he cannot step aside
     if (g) { h.vx = g.vx; h.vz = g.vz; h.wantX = g.wx; h.wantZ = g.wz; }
     contactWant(p.id, h.wantX ?? h.vx, h.wantZ ?? h.vz); h.wantX = h.wantZ = undefined;
     const c = contactVel(p.id, h.vx, h.vz); h.vx = c.vx; h.vz = c.vz;
@@ -305,7 +406,7 @@ function helpSecure() {
   if (passLeaving()) return false;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return false;
   const h = p.h, b = ballBody.translation();
-  return Math.hypot(b.x - h.x, b.z - h.z) < HELP.grab && b.y < HELP.grabHigh + h.jy;
+  return Math.hypot(b.x - h.x, b.z - h.z) < HELP.grab && b.y < HELP.grabHigh + h.jy || airHands(p);   // M127: or his hands, in the air
 }
 
 /* ---------------- drawing ---------------- */
@@ -325,7 +426,7 @@ function drawHelp(a) {
   m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = H / 2; m.defNose.position.set(0, H * 0.737, PR); headCapFit(m.defGroup, H / 2, sc);
   m.defRing.position.set(x, 0.006, z);
   if (p.skel.g.visible) {
-    const hands = { L: null, R: null };
+    const hands = jumpHands(p, x, h.jy, z, yaw, H, W);   // M127
     skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : 0.25, gait: p.skel.gait, hands, anim: fiveFreeOn() ? fiveAnimPose(p) : animPose('help') }));   // M90: his own pose, carried over from the role he just left (ANIM.help is set after the drawing: for one frame it was empty or the last helper's)
     skelGait(p.skel, x, z, H);
   }

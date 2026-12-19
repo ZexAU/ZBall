@@ -57,7 +57,8 @@ function fivePlaceholderStep(dt) {
     if (p.role !== 'spot') continue;   // M90: by role, not by seat: a seat playing the ball is moved by its role's own code
     const h = p.h;
     h.px = h.x; h.pz = h.z; h.pyaw = h.yaw;
-    if (h.jy > 0) hopStep(h, false, 0, dt, p.name);   // M90: he was in the air when he lost his role: he comes down
+    if (jumpAllOn()) { if (jumpMove(p, dt, jumpStep(p, h, null, ownTakeoff(p), dt))) continue; }   // M127: he jumps as anybody does (src/help.js)
+    else if (h.jy > 0) hopStep(h, false, 0, dt, p.name);   // M90: he was in the air when he lost his role: he comes down
     const go = free ? fiveChase(p) : null; let g;   // M91: a loose ball that is his to go for
     if (!go && p.team !== atk && offDefOn()) { offDefStep(p, dt); continue; }   // M97: he chooses for himself (src/offdef.js)
     if (p.od) p.od = null;
@@ -173,8 +174,8 @@ function fiveSpotFor(p) {
    The four live roles have their own ball contact, catch and grab (player.js, defender.js, teammate.js, help.js). These give the six 'spot' men the help
    defender's: the ball bounces off the body, and a ball within HELP.grab, under HELP.grabHigh, is his. A man who takes it is bound first (an
    attacker as the man off the ball, who then catches it; a defender as the helper, who then secures it), so the catch, the rebound and the steal go through the
-   code and the box score 2v2 uses. THE LIMIT: hands up for a ball over 2.3 m, and a jump for it, are still only for the man on the ball, his guard and the man off
-   the ball (src/reach.js); only the helper jumps at a finish. */
+   code and the box score 2v2 uses. A jump for it, with the hands up, is anybody's (M127, jumpAll, src/help.js).
+   THE LIMIT: on their feet, hands up for a ball over 2.3 m are still only for the man on the ball, his guard and the man off the ball (src/reach.js). */
 const fiveHigh = p => p === CTX.att ? playerBody.translation().y - PLFEET : p === CTX.dfn ? defBody.translation().y - FEET : p === CTX.off ? mate.jy || 0 : p.h.jy || 0;   // his feet above the floor
 // The ball against one man's body (a capsule as tall as he is), bounced as helpBallContact (src/help.js) does. Returns whether it touched him.
 function fiveBounce(p) {
@@ -212,8 +213,8 @@ function fiveBallContact() {
 function fiveTake() {
   if (!fiveFreeOn() || ctl.state !== 'free' || mouse.drag || passLeaving() || (track && track.kind === 'shot' && !track.rim && !track.board)) return false;
   const b = ballBody.translation(), far = p => { const t = fivePos(p); return Math.hypot(b.x - t.x, b.z - t.z); };
-  let who = null, d = HELP.grab;
-  for (const p of players) { if (p.role !== 'spot' || !(far(p) < d) || !(b.y < HELP.grabHigh + p.h.jy) || rulesMakeKeepOff(p.team === roles.pl ? 'mate' : 'help')) continue; who = p; d = far(p); }
+  let who = null, d = Infinity;
+  for (const p of players) { if (p.role !== 'spot' || (who && !(far(p) < d)) || !(far(p) < HELP.grab && b.y < HELP.grabHigh + p.h.jy || airHands(p)) || rulesMakeKeepOff(p.team === roles.pl ? 'mate' : 'help')) continue; who = p; d = far(p); }
   if (!who || (helpSecure() && !rulesMakeKeepOff('help') && far(CTX.help) <= d)) return false;
   if (who.team !== roles.pl) { fiveBindOff(guardOf(who)); return false; }
   const v = ballBody.linvel(); fiveBindOff(who); mate.receiving = false; mate.plan = null;
@@ -227,6 +228,10 @@ function fiveTake() {
 // its receiver (he is the one for his team). A defender sealing a man off the glass keeps him, and the next best goes.
 function fiveActor(p) {
   const t = fivePos(p), v = fiveVel(p), s = bodySize(p), stand = 0.5 * s.h + 0.79 * s.ws, o = p.kit.off.jumpSpeed || P.jumpSpeed;
+  if (jumpAllOn() && p !== CTX.att && p !== CTX.dfn) {   // M127: he can jump for it; in the air he starts when he is down
+    const r = p === CTX.off ? mate : p.h, v0 = ownTakeoff(p), down = r.jy > 0 ? (Math.max(0, r.jvy) + Math.sqrt(Math.max(0, r.jvy) ** 2 + 2 * P.gravity * r.jy)) / P.gravity : 0;
+    return icActor(t.x + (v.vx || 0) * down, t.z + (v.vz || 0) * down, v.vx || 0, v.vz || 0, ownTop(p), P.defAccel, stand + v0 * v0 / (2 * P.gravity) * 0.8, p === CTX.off ? P.mateCatch : HELP.grab, 0.1 + down);
+  }
   const high = p === CTX.dfn ? stand + P.defVertical * 0.8 : p === CTX.att || p === CTX.off ? stand + o * o / (2 * P.gravity) * 0.8 : HELP.grabHigh;
   return icActor(t.x, t.z, v.vx || 0, v.vz || 0, ownTop(p), P.defAccel, high, p === CTX.att ? 0.65 : p === CTX.dfn ? P.defSecureReach : p === CTX.off ? P.mateCatch : HELP.grab, 0.1);
 }
@@ -280,7 +285,7 @@ function fiveDraw(a) {
     m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = Ht / 2; m.defNose.position.set(0, Ht * 0.737, PR); headCapFit(m.defGroup, Ht / 2, sc);
     m.defRing.position.set(x, 0.006, z);
     if (p.skel.g.visible) {
-      skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H: Ht, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : h.crouch || 0, gait: p.skel.gait, hands: { L: null, R: null }, anim: fiveFreeOn() ? fiveAnimPose(p) : AP.animOn && p.anim && p.anim.stepped ? p.anim.pose : null }));   // M52: the locomotion layer's pose (src/anim.js updateAnim), as the help seat, once it has one; anim: null drew crouch x height, a deep squat
+      skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H: Ht, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : h.crouch || 0, gait: p.skel.gait, hands: jumpHands(p, x, h.jy, z, yaw, Ht, W), anim: fiveFreeOn() ? fiveAnimPose(p) : AP.animOn && p.anim && p.anim.stepped ? p.anim.pose : null }));   // M52: the locomotion layer's pose (src/anim.js updateAnim), as the help seat, once it has one; anim: null drew crouch x height, a deep squat
       skelGait(p.skel, x, z, Ht);
     }
   }

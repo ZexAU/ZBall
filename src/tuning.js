@@ -428,6 +428,7 @@ const DEFAULTS = {
   fiveFree: 1,          // M90 (5v5 only): 1: which seat fills the off-ball and help roles is re-bound as play moves, so any of the ten can be passed to, handle and guard the ball; 0: only the first four play the ball. Read when a game starts (CTX.free)
   fiveOffFree: 1,       // M98 (5v5 only, inside fiveFree): 1: every attacker without the ball goes where he wants (src/offball.js: points anywhere on the floor, scored from facts); 0: three set spots and 2v2's list. The off* weights below are its score, in expected points
   laneAll: 1,           // M104 (5v5 only, inside fiveFree): 1: the man with the ball reads all five defenders: how near the rim he can get before one is there, what his shot there is worth, who contests and blocks it, whom he walks round; 0: only his guard and the helper, as in 2v2
+  jumpAll: 1,           // M127 (2v2 and 5v5): 1: every bot jumps for a loose ball he can reach sooner that way, and any defender near it goes up at a shot or a finish (src/help.js); 0: only the man on the ball, his guard and the help man at the rim
   offEvery: 0.4,         // M98: Off the ball: thinks every (s)
   offPoints: 24,         // M98: Off the ball: places looked at
   offShot: 1,            // M98: Off the ball: his shot

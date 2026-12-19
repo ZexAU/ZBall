@@ -76,6 +76,7 @@ function stepMate(dt) {
     else if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   } else if (offPadIn()) {                        // 2v2: a person (this pad, or the online friend) plays the off-ball player
     offPadStep(dt, offPadIn());
+  } else if (jumpAllOn() && mate.jy > 0 && CTX.off.ctrl === 'bot') {   // M127: in the air he goes on as he was going
   } else if (fiveFreeOn() && (chase = fiveChase(CTX.off))) {   // M91: 5v5, a loose ball that is his to go for (src/five.js)
     const dx = chase.x - mate.x, dz = chase.z - mate.z, d = Math.hypot(dx, dz), sp = d > 0.15 ? Math.min(ownTop(CTX.off), d * 8) : 0, k = 1 - Math.exp(-8 * dt);
     mate.sprint = true; mate.vx += ((d > 0 ? dx / d * sp : 0) - mate.vx) * k; mate.vz += ((d > 0 ? dz / d * sp : 0) - mate.vz) * k;
@@ -114,7 +115,7 @@ function stepMate(dt) {
     }
     if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   }
-  { const oi = offPadIn(); hopStep(mate, !!(oi && oi.jump) && !mate.receiving, P.jumpSpeed * fatJumpV(CTX.off), dt, CTX.off.name); }   // Cross: a jump (a person off the ball had none). Outside the branches above, so gravity runs during a catch plan and under a bot too
+  { const oi = offPadIn(); const bot = !oi && jumpAllOn() && CTX.off.ctrl === 'bot'; jumpStep(CTX.off, mate, bot ? null : !!(oi && oi.jump) && !mate.receiving, bot ? ownTakeoff(CTX.off) : P.jumpSpeed * fatJumpV(CTX.off), dt); }   // M127: a bot goes up for a ball he can reach   // Cross: a jump (a person off the ball had none). Outside the branches above, so gravity runs during a catch plan and under a bot too
   mateMove(dt);
 
   if (hasBall) {
@@ -154,7 +155,7 @@ function stepMate(dt) {
 // to what was asked for).
 function mateMove(dt) {
   let give = null;
-  if (!mate.receiving && !inpDrives(CTX.off)) { give = contactGiven('mate', mate, dt); if (give) { mate.vx = give.vx; mate.vz = give.vz; } }   // M92: out of a team-mate's way
+  if (!mate.receiving && !inpDrives(CTX.off) && !(mate.jy > 0 && jumpAllOn())) { give = contactGiven('mate', mate, dt); if (give) { mate.vx = give.vx; mate.vz = give.vz; } }   // M92: out of a team-mate's way
   if (!mate.receiving) { contactWant('mate', give ? give.wx : mate.vx, give ? give.wz : mate.vz); const c = contactVel('mate', mate.vx, mate.vz); mate.vx = c.vx; mate.vz = c.vz; }   // src/contact.js
   const t = mateBody.translation();
   if (Math.abs(t.x - mate.x) > 1e-6 || Math.abs(t.z - mate.z) > 1e-6) { mateBody.setTranslation({ x: mate.x, y: FEET + mate.jy, z: mate.z }, true); }

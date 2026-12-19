@@ -267,8 +267,8 @@ throw-in the man the thrower looks for still gets open as M89 has him. No screen
 out sideways). A man at a spot takes a ball within 0.55 m of him and under 2.3 m (`fiveTake`, the help defender's grab), a pass or a rebound too, and is bound as the handler through the
 same catch, rebound and steal code as 2v2. A loose ball has one chaser a team (`fiveChaser`): whoever of the five meets it soonest by the look-ahead, read every 0.05 s and changed
 only for a man 0.1 s sooner; he then decides with `icChase` and his own IQ, against the other five, and logs `CHASE` when he changes his mind. The defence's chaser also goes for a pass he can
-cut out. **The limit:** hands up for a ball over 2.3 m, and a jump for it, are only for the man on the ball, his guard and the man off the ball (src/reach.js), and only the
-helper jumps at a finish: one attacker off the ball and one helper at a time. The other six take what comes under 2.3 m. `stall-find.js` prints rebounds and loose balls won per seat, the steps with the ball inside a body, and two of one team on one ball.
+cut out. A jump for it, with the hands up, is anybody's, and so is a jump at a shot or a finish (M127, `jumpAll`, docs/reach.md; `node tools/jump-count.js`). **The limit:** on their
+feet, hands up for a ball over 2.3 m are only for the man on the ball, his guard and the man off the ball (src/reach.js): the other seven take what comes under 2.3 m standing. `stall-find.js` prints rebounds and loose balls won per seat, the steps with the ball inside a body, and two of one team on one ball.
 
 - **Headless:** `node sim/cli.js --rules full --team-size 5 --matches 10 --seed 1` plays it with every seat a bot, through the game's
   own Watch bots loop (`window.__demo.play`: the frame loop's control and physics), and prints the box score per player.

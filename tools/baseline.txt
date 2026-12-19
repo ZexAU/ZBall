@@ -114,7 +114,7 @@ both teams: 30 s ball 5.33715,0.61520,1.10449 ctl dribble home1 dfn 6.75878,0.62
 both teams: 35 s ball 12.46272,3.22967,0.04426 ctl free home1 dfn 12.60589,2.07075 | away1 att 13.01543,1.51637 | home2 off 0.00000,-8.90000 | away2 help 8.00000,-4.00000 rules live poss away pts 5-7 home {"poss":4,"skipped":0,"pts":5,"fga":3,"fgm":2,"tpa":2,"tpm":1,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":0,"tovSteal":1,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":4,"skipped":0,"pts":7,"fga":5,"fgm":3,"tpa":1,"tpm":1,"oreb":1,"dreb":1,"stl":1,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 both teams: 40 s ball 11.36694,0.87691,6.33014 ctl dribble home1 att 10.64978,6.14195 | away1 dfn 10.25960,0.04909 | home2 off 0.00000,-8.90000 | away2 help 8.00000,-4.00000 rules live poss home pts 5-9 home {"poss":5,"skipped":0,"pts":5,"fga":3,"fgm":2,"tpa":2,"tpm":1,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":0,"tovSteal":1,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":4,"skipped":0,"pts":9,"fga":5,"fgm":4,"tpa":1,"tpm":1,"oreb":1,"dreb":1,"stl":1,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 2v2: tip-off ball 5.24350,1.19785,0.00000 ctl held home1 att 4.82350,0.00000 | away1 dfn 6.12350,0.00000 | home2 off 0.00000,-8.90000 | away2 help 8.67350,3.75000 rules live poss home pts 0-0 home {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":0,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
-2v2: 5 s ball 12.07668,1.71346,-0.27173 ctl free home1 att 10.04240,-1.12352 | away1 dfn 11.80416,-0.86228 | home2 off 9.09368,3.21709 | away2 help 10.90435,1.39177 rules dead poss home pts 2-0 home {"poss":1,"skipped":0,"pts":2,"fga":2,"fgm":1,"tpa":0,"tpm":0,"oreb":1,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":0,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
+2v2: 5 s ball 12.07668,1.71346,-0.27173 ctl free home1 att 10.04240,-1.12352 | away1 dfn 11.80416,-0.86228 | home2 off 9.09368,3.21709 | away2 help 10.85024,1.46400 rules dead poss home pts 2-0 home {"poss":1,"skipped":0,"pts":2,"fga":2,"fgm":1,"tpa":0,"tpm":0,"oreb":1,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":0,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 2v2: 10 s ball 6.55431,0.29575,4.14536 ctl dribble home1 off 8.45145,1.23209 | away1 help 10.27190,1.08157 | home2 att 6.72577,4.30223 | away2 dfn 8.04381,3.47276 rules live poss home pts 2-0 home {"poss":2,"skipped":0,"pts":2,"fga":2,"fgm":1,"tpa":0,"tpm":0,"oreb":1,"dreb":0,"stl":1,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":1,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":0,"tovSteal":1,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 2v2: 15 s ball 4.87359,3.05392,0.22249 ctl held home1 dfn 6.37902,0.31072 | away1 att 4.82350,0.00000 | home2 help 8.60866,3.07050 | away2 off 7.42350,5.00000 rules live poss away pts 5-0 home {"poss":2,"skipped":0,"pts":5,"fga":3,"fgm":2,"tpa":1,"tpm":1,"oreb":1,"dreb":0,"stl":1,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":0,"fga":0,"fgm":0,"tpa":0,"tpm":0,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":0,"tovSteal":1,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
 2v2: 20 s ball 7.09532,2.83662,-1.66659 ctl held home1 att 7.12897,-1.91270 | away1 dfn 7.99261,-1.47377 | home2 off 6.75942,3.99293 | away2 help 8.76233,2.09932 rules live poss home pts 5-3 home {"poss":3,"skipped":0,"pts":5,"fga":3,"fgm":2,"tpa":1,"tpm":1,"oreb":1,"dreb":0,"stl":1,"tov":0,"tovOut":0,"tovSteal":0,"tovClock":0,"tovViol":0,"forced":1,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0} away {"poss":2,"skipped":0,"pts":3,"fga":1,"fgm":1,"tpa":1,"tpm":1,"oreb":0,"dreb":0,"stl":0,"tov":1,"tovOut":0,"tovSteal":1,"tovClock":0,"tovViol":0,"forced":0,"noBasket":0,"pf":0,"pfOff":0,"fta":0,"ftm":0,"andOne":0,"tovFoul":0,"foulOuts":0}
@@ -125,8 +125,6 @@ both teams: 40 s ball 11.36694,0.87691,6.33014 ctl dribble home1 att 10.64978,6.
 build on defence: 2.21 2.4 0.827, back on offence 2.21 2.4 5
 size in every role: att 2.21 2.4, off 2.21 2.4 (reach body 2.21 2.4), dfn 2.21 2.4, help 2.21 2.4, att 2.21 2.4; teammate off 1.98 2.06, red dfn 1.98 2.06 and help 1.98 2.06
 ---LOG---
-PLAYER Jump at 0.00 m/s
-SHOT   Gathered jumper: started 92 ms after take-off (window 120 ms), drift 0.00 m/s
 SHOT   Split mode: Jump shot, released 37 ms after the top of the jump, 0.52 s after take-off
 SHOT   Meter released at 71% (0.42 s), green 74-86%: EARLY, 19 ms early, green 100% wide (three rating 75)
 SHOT   Chance (three from 10.1 m): open green 95%, deep: 2.6 m past 7.5 m -2.35, meter early (11% of the way to worst) -2.55 = 12% | roll 0.21: MISS, aim picked from the 8.5 m 0° / 8.5 m 45° / 10 m 0° / 10 m 45° maps
@@ -2346,6 +2344,7 @@ CONTACT The teammate and Defender 2 part (one stepped off) after 242 ms: Defende
 FINISH Layup (no R2, driving): take-off 1.98 m from the rim at 3.2 m/s (3.2 toward it, 0° off the line), jump 66 cm, carry 3.0 m/s, top in 366 ms
 DEFEND Shot seen 0.93 m away: the controller decides the jump (Cross)
 MOVE   defender away1: braking from 6.62 m/s at 6.0 m/s² (stops in about 1104 ms, 3.65 m)
+DEFEND Defender 2 reads the layup: cannot get a hand on its path (0.98 m short at best, 1.19 m out), stays down
 DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 1.43 m, fingertips top out at 3.32 m; on its read (199 ms after the shot's motion started)
 DEFEND Contest 0.73: hand 0.10 m from the release 100%, 3° off the line 100%, ball 0.09 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 1.0 m/s +3%
@@ -2385,14 +2384,13 @@ BOT    Home bot: block read 0.00
 PLAYER Drift capped (shot): 1.94 -> 1.21 m/s (away 1.20, side 0.12)
 SHOT   Right stick held past the flick window: shot starts 117 ms after the tilt, meter counted from the tilt
 DEFEND Shot seen 0.64 m away: the controller decides the jump (Cross)
+DEFEND Defender 2 sees the shot 2.27 m away: goes up at it
 MOVE   defender away1: off the plant foot at 2.90 m/s after 0 ms braking and 200 ms on the foot
 MOVE   defender away1: reversal of 141° at 2.95 m/s (quickness 75): plant 373 ms, out at 27% of the speed
 MOVE   defender away1: plant foot down at 2.95 m/s, 373 ms on the foot, out at 0.80 m/s
+PLAYER Defender 2 jumps: 3.71 m/s up (0.70 m)
 DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 0.66 m, fingertips top out at 3.32 m; on its read (199 ms after the shot's motion started)
-DEFEND Defender 2 helps: steps into the lane, leaving their player
-BOT    Defender 2: sprints (the play is worth it)
-BOT    Defender 2: no sprint, runs at its jog
 SHOT   Stick mode: Jump shot, released 154 ms after the top of the jump, 0.63 s after take-off
 SHOT   Meter released at 82% (0.49 s), green 74-86%: GREEN, moving shot drift 1.21 m/s -0.07, green 100% wide (close rating 75)
 DEFEND Contest 0.00: hand 0.45 m from the release 100%, 101° off the line 0%, ball 0.10 m below the hand 100%, jumping 100%, rating 50 70%
@@ -2403,7 +2401,6 @@ SHOT   Shot from 0.9 m, aim +0.06 m long, -0.04 m side
 DEFEND Block check: ball leaves 3.17 m high, 0.80 m from the defender, who is in the air; fingertips peak 3.30 m. Closest pass 0.71 m clear of the hand, 8 ms after release at 3.19 m: no block
 SHOT   Shot from 3.17 m high: 3.21 m/s at 58.0°, 19 rad/s backspin, player 1.21 m/s (inherited 0.00), aim 1.0 m ahead
 MATE   Teammate: sprints
-BOT    Defender 2: sprints (a loose ball)
 BOT    Home bot: shot up from 1.2 m: gets back, moving in 423 ms
 PLAYER Landed
 PLAYER Jump shot landing: recovering 400 ms (98% of a full jump, drift 1.30 m/s), speed back from 25%
@@ -2411,6 +2408,8 @@ CONTACT You and the defender part (one stepped off) after 783 ms: the defender g
 MOVE   home1: braking from 1.30 m/s at 6.0 m/s² (stops in about 217 ms, 0.14 m)
 SHOT   Apex 3.55 m
 DEFEND Landed
+PLAYER Defender 2 landed
+BOT    Defender 2: sprints (a loose ball)
 MOVE   defender away1: braking from 0.40 m/s at 6.0 m/s² (stops in about 67 ms, 0.01 m)
 CONTACT Defender boxes out you: back to them, facing the rim, sitting into them at 0.50 m/s
 CONTACT Defender lets go of the box-out
@@ -3076,6 +3075,7 @@ DEFEND Shot seen 1.82 m away: the controller decides the jump (Cross)
 DEFEND Squared up again 0.00 m from the guard spot
 DEFEND Hips open: 3.00 m from the guard spot, 160° off its facing, turning to run
 MOVE   defender home1: reversal of 153° at 6.35 m/s (quickness 75): braking steps to 3.00 m/s at 6.0 m/s² (559 ms), then plant 397 ms, out at 22% of the speed
+DEFEND Teammate reads the dunk: cannot get a hand on its path (1.12 m short at best, 1.20 m out), stays down
 DEFEND Jump pressed (Cross)
 DEFEND Jumped: 3.71 m/s up (0.70 m), 1.00 m/s toward the shooter from 2.33 m, fingertips top out at 3.21 m; on its read (199 ms after the shot's motion started)
 DEFEND Contest 0.73: hand 0.31 m from the release 100%, 7° off the line 100%, ball 0.05 m below the hand 100%, jumping 100%, rating 50 70%, closing out at 0.9 m/s +3%

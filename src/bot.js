@@ -254,7 +254,7 @@ class Bot {
     if (!inHand) {
       this.choice = null;
       if (st !== 'free') return BOT_NEUTRAL;
-      return this.rebound();
+      const go = this.rebound(), up = jumpAllOn() && pl.grounded && ballJumpNow(CTX.att); return up ? { ...go, jump: true } : go;   // M127: the reading every body has (src/help.js)
 
     }
     if (ctl.pending) return BOT_NEUTRAL;
@@ -960,6 +960,7 @@ class Bot {
       if (this.seenShot !== pd.start) { this.seenShot = pd.start; this.jumpAt = Math.hypot(p.x - t.x, p.z - t.z) <= P.defBlockRange * this.k.blockReach && P.defJumps !== 'never' ? pd.start + lag : -1; }
       if (this.jumpAt >= 0 && simTime >= this.jumpAt) { this.jumpAt = -1; out.jump = true; }
     }
+    if (jumpAllOn() && def.grounded && ballJumpNow(CTX.dfn)) out.jump = true;   // M127: he goes up for a loose ball as anybody does (src/help.js)
     return out;
   }
 }
