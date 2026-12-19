@@ -541,7 +541,7 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## M138: The sim gets height: men who jump, hands that reach, a ball that flies
 Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 150 minutes (120 building, 30 running)        For: before any learning that counts
 Owner: agent
-Result: mostly | In the sim the ball now goes to the hand that gets there first, jumps included, and it costs only about a fifth of the speed; nothing is more than 7 points off the game any more (it was 29), but 8 of 23 things are still not close enough.
+Result: mostly | In the sim the ball now goes to the hand that gets there first, jumps included, and it costs only about a sixth of the speed; nothing is more than 7 points off the game any more (it was 29), but 8 of 23 things are still not close enough.
 Area: tools/court/ (all of it)
 CJ: -
 Roadmap: line 1, independent learning.
@@ -560,7 +560,7 @@ Pass lines: 1. `check.py` ALL OK, with new checks: nobody above his own jump; no
 Order (rule 18): in stages, each pushed: rebounds first (1 to 3), then passes, then shots.
 Reading rule: M137's. Stop condition: if the ball in the air needs more than 10 times today's time, stop and show where it goes.
 Expected in CJ's game: nothing. In the viewer, men who go up for the ball.
-Results (Agent): 19 and 20 Dec, 22:39 to 01:20, about 2 h 40 min against 150 minutes.
+Results (Agent): 19 and 20 Dec, 22:39 to 01:15, about 2 h 35 min against 150 minutes.
 **Commits:** b458428 (rebounds), 46d3075 (throws, shots, the learner's eyes, the viewer), ef52cb9 and the one with this text. Nothing in `src/`, so no regression run and no `npm run check`.
 **Files:** new in tools/court/: height.py (jumping, the flying ball, the hands, the contest, the block), height.js (reads what that needs off the games), staged.py and staged.js (pass line 2). Changed there: court.py, learn.py, judge.py, check.py, mirror.py, mirror.js, measure.js, example.py (the form, in words), numbers.json, view.html. **Outside the Area:** CLAUDE.md (half a sentence), docs/STATE.md (my bullet), docs/handoff-assets/sim-results/m138-report.txt (the whole report of the mirror).
 
@@ -619,7 +619,7 @@ Close enough: 4 of 19 before, 8 of 23 after (2 not sure); too few moments to tel
 - *How high a miss goes (+6.1):* drawn from only 511 real misses; a night gives thousands.
 - *Dribbles (+1.5):* not this task's: with nobody within 3 m he keeps it 95.8% (game 89.7).
 
-**What no body explains, so a table stayed:** which shot he takes (now also by how near a man is, which the mirror asked for), how long it takes and where it ends, the poke at a dribble and the bounce that gets away, whether a shot that nobody blocked goes in (by distance and by the contest, in the game's own form), what becomes of a dunk (by the contest: 4% stopped under 0.5, 40% at 0.65 and more), the waits before a throw-in, and how a block or a poke sends the ball (whole real cases). A dunk is therefore **not** stopped by a hand on the ball's path, as the Spec hoped: too few to check it on. Gone in play: the pass tables, `take`, rebounds by distance.
+**What no body explains, so a table stayed:** which shot he takes (now also by how near a man is, which the mirror asked for), how long it takes and where it ends, the poke at a dribble and the bounce that gets away, whether a shot that nobody blocked goes in (by distance and by the contest, in the game's own form), what becomes of a dunk (by the contest: 40% stopped at 0.65 and more, 24% from 0.5 to 0.65, 4% from 0.3 to 0.5, and 15% under 0.3, which I cannot explain), the waits before a throw-in, and how a block or a poke sends the ball (whole real cases). A dunk is therefore **not** stopped by a hand on the ball's path, as the Spec hoped: too few to check it on. Gone in play: the pass tables, `take`, rebounds by distance.
 
 **Where I chose, for you to judge:**
 1. One reach for all men: 0.65 m from his middle for a pass, 0.75 m for a ball that is nobody's, up to 2.3 m over his feet, and the arm's full length with hands up in the air. The game has a number a role (0.55, 0.65, 0.75, 0.8). Of 0.6 to 0.75 these two named the right man most often.
@@ -634,7 +634,7 @@ Close enough: 4 of 19 before, 8 of 23 after (2 not sure); too few moments to tel
 **Men who differ:** `Court(..., men=...)`, height, reach, jump, top speed, each his own; without it ten alike. All odds come from games of ten alike.
 **The mirror on itself** (`--check`, 52 games): ALL OK, none wrong against itself, all three faults caught. On the 22 judging games alone it called "which shot it is" wrong against itself: by chance, 2 of 7 other dice did so too. So use 40 games or more.
 
-**Line 4, speed** (this processor, 2 threads, 1,024 games, the lowest of three 12 s runs): flat 154 possessions a second, with height 108 and 132 in two goes. **About a fifth slower, not 3 to 5 times.** The ball and hands at 60 steps a second cost about 4 of 82 ms a step; nearly all the rest is the bodies, as before. CJ's card: not measured, `tools\court-bench.cmd` on his PC does it.
+**Line 4, speed** (this processor, 2 threads, 1,024 games, the lowest of three 12 s runs): turn about: flat 133 and 127 possessions a second, with height 110 and 111. **About a sixth slower, not 3 to 5 times.** (An earlier go, other work just ended: flat 154, height 108 and 132; M135 measured 151 for the flat one.) The ball and hands at 60 steps a second cost about 7 of 88 ms a step (one thread); nearly all the rest is the bodies, as before. CJ's card: not measured, `tools\court-bench.cmd` on his PC does it.
 **Not checked:** a graphics card, Windows, men of different heights in whole games against the game (only staged). The games are from before M130 (a shot can become a pass) and the other changes of tonight.
 **Proposed:** (1) In the morning all numbers again: `node tools/court/measure.js <folder> --into tools/court/numbers.json` (now also `high`), then `python tools/court/mirror.py <folder> --games 350`, with and without `--chase`. (2) `copied.pt` again, with jumps: `night.py` does not read them off the tracks yet. (3) In the game itself the man on the ball jumps 1.02 m for a rebound and everybody else 0.67: a role, for "Plan: roles go".
 What CJ should expect: nothing in his game. In the viewer (`tools/court/view.html`), men who go up are drawn larger, above their shadow.
