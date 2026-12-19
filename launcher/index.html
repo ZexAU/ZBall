@@ -51,6 +51,14 @@
   .style-row b { width: 80px; text-transform: capitalize; }
   .style-row span { color: var(--dim); }
   .style-row span.up { color: var(--green); }
+  .run { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .run b { font-size: 15px; }
+  .run .what { color: var(--dim); font-size: 13px; margin-left: 8px; }
+  .run .now { font-size: 16px; font-weight: 700; color: var(--blue); }
+  .run .last { font-size: 14px; } .run .last.failed { color: var(--red); } .run .last span { color: var(--dim); }
+  .run .ctl { display: flex; gap: 8px; } .run .ctl > * { flex: 1 1 0; min-width: 0; padding: 9px 8px; }
+  .run .hint { margin-top: 4px; }
+  @media (max-width: 760px) { .run { grid-template-columns: 1fr; gap: 8px; } }
   details#dev { margin-top: 26px; }
   details#dev > summary { cursor: pointer; color: var(--dim); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: 13px; padding: 6px 0; }
   details#dev > .grid { margin-top: 10px; }
@@ -111,6 +119,13 @@
       <p>Your list of ideas, plans and open questions for ZBall, on GitHub.</p>
       <div class="status"></div>
       <a class="btn" id="open-board" target="_blank">Open the board</a>
+    </div>
+
+    <div class="tile full" id="runs">
+      <h2>Runs for Claude</h2>
+      <p>Press one when Claude asks for it. It gets the newest version first, keeps the PC awake, and Claude reads the
+        answer from here: nothing to copy or send. You can close this window; it goes on.</p>
+      <div id="run-rows"></div>
     </div>
 
     <div class="tile full">
@@ -217,7 +232,39 @@ function jobStatus(id, job, idle) {
 }
 const isRunning = job => S.jobs[job] && S.jobs[job].state === 'running';
 
+// Runs for Claude: a row each, made once, then only its words change (so a choice of hours stays).
+function renderRuns() {
+  const R = S.runs, box = $('run-rows'), want = R.rows.map(r => r.id + (r.hours || [])).join();
+  if (box.dataset.list !== want) {
+    box.dataset.list = want; box.innerHTML = '';
+    for (const r of R.rows) {
+      const d = document.createElement('div'); d.className = 'run'; d.id = 'run-' + r.id;
+      d.innerHTML = '<div><b></b><span class="what"></span><div class="now"></div><div class="last"></div></div><div><div class="ctl"><select></select><button class="primary"></button><button class="stop">Stop</button></div><div class="hint"></div></div>';
+      d.querySelector('b').textContent = r.title; d.querySelector('.what').textContent = r.what;
+      const sel = d.querySelector('select'); sel.setAttribute('aria-label', 'How long');
+      for (const h of r.hours || []) sel.add(new Option(h === 1 ? '1 hour' : h === 8 ? 'All night (8 h)' : h + ' hours', h, false, h === r.hour));
+      d.querySelector('.primary').onclick = e => { e.target.disabled = true; run('run-start', { run: r.id, hours: sel.value, setup: d.dataset.setup === '1' }); };
+      d.querySelector('.stop').onclick = e => { e.target.disabled = true; run('run-stop'); };
+      box.appendChild(d);
+    }
+  }
+  for (const r of R.rows) {
+    const d = $('run-' + r.id), on = R.current && R.current.run === r.id, q = c => d.querySelector(c), L = r.last;
+    d.dataset.setup = r.setup ? '1' : '';
+    q('.now').textContent = on ? R.current.line : '';
+    q('.last').className = 'last' + (L ? ' ' + L.how : '');
+    q('.last').textContent = on || !L ? '' : (L.how === 'stopped' ? 'Stopped: ' : L.how === 'failed' ? 'Went wrong: ' : '') + L.answer + '. ';
+    if (!on && L) { const t = document.createElement('span'); t.textContent = L.when + ', ran ' + L.ran; q('.last').append(t); }
+    q('.ctl').style.display = r.notYet && !on ? 'none' : '';
+    q('select').style.display = r.hours ? '' : 'none'; q('select').disabled = !!on;
+    q('.primary').textContent = on ? 'Running' : r.setup ? 'Download ' + r.setupSize + ' and start' : 'Start';
+    q('.primary').disabled = !!(on || r.waits); q('.stop').disabled = !on || R.current.stopping;
+    q('.hint').textContent = on ? '' : r.notYet || r.waits || r.setup || '';
+  }
+}
+
 function render() {
+  renderRuns();
   const u = S.update;
   $('version').innerHTML = (u.head ? 'Version ' + u.head : '') + (u.checked ? ' · checked ' + ago(u.checked) : '');
   $('play-online').href = S.links.online; $('open-board').href = S.links.board;
@@ -229,7 +276,7 @@ function render() {
   else if (!isRunning('update') && $('banner').textContent.startsWith('Getting ZBall ready')) $('banner').className = 'banner';
   if (u.restart && !restarting) { restarting = true; banner('The launcher updated itself and is restarting…'); }
 
-  $('btn-update').disabled = isRunning('update');
+  $('btn-update').disabled = isRunning('update') || !!S.runs.current;
   $('btn-update').textContent = isRunning('update') ? 'Updating…' : u.behind > 0 ? 'Update (' + u.behind + ' new)' : 'Update';
   // Training: one headline in plain words, one line per style
   const tuning = isRunning('tune'), exporting = isRunning('tune-export');

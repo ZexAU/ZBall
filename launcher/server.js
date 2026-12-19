@@ -12,6 +12,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const { spawn, execFile } = require('child_process');
+const { makeRuns } = require('./runs.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const UI = __dirname;
@@ -63,13 +64,14 @@ function anyRunning(except) { return Object.values(jobs).some(j => j.state === '
 const SAFE = /^[\w.,=:@\/\\+-]+$/;
 function startJob(name, title, cmd, args, opts = {}) {
   if (running(name)) throw new Error(title + ' is already running.');
-  for (const a of [cmd, ...args]) if (!SAFE.test(a)) throw new Error('Refused an unsafe argument: ' + a);
+  if (!opts.direct) for (const a of [cmd, ...args]) if (!SAFE.test(a)) throw new Error('Refused an unsafe argument: ' + a);
   const j = { name, title, state: 'running', code: null, started: Date.now(), ended: null, log: '', proc: null, seq: ++jobSeq };
   jobs[name] = j;
   append(j, '> ' + [cmd, ...args].join(' ') + '\n');
-  const proc = spawn(cmd, args, { cwd: ROOT, shell: WIN, windowsHide: true, env: { ...process.env, FORCE_COLOR: '0' }, detached: !WIN });
+  // opts.direct (runs.js): a program started by itself, without cmd.exe, with no input; its own folder and environment
+  const proc = spawn(cmd, args, { cwd: opts.cwd || ROOT, shell: WIN && !opts.direct, windowsHide: true, env: { ...(opts.env || process.env), FORCE_COLOR: '0' }, detached: !WIN, stdio: [opts.direct ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
   j.proc = proc;
-  proc.stdout.on('data', d => append(j, d.toString()));
+  proc.stdout.on('data', d => { append(j, d.toString()); if (opts.onData) opts.onData(j.log); });
   proc.stderr.on('data', d => append(j, d.toString()));
   proc.on('error', e => { append(j, '\n' + e.message + '\n'); });
   proc.on('close', code => {
@@ -99,8 +101,12 @@ function stopJob(name) {
 
 // Windows sleeps an idle PC, which would stop a night's tuning. While a tuning job runs, a hidden PowerShell asks
 // Windows to stay awake (SetThreadExecutionState, no admin needed); the screen may still turn off. It ends with the job.
+// Training and a run (runs.js) each ask for it; it lasts until neither does.
 let awake = null;
-function keepAwake(on) {
+const awakeFor = new Set();
+function keepAwake(want, who = 'tune') {
+  if (want) awakeFor.add(who); else awakeFor.delete(who);
+  const on = awakeFor.size > 0;
   if (!WIN) return;
   if (on && !awake) {
     const ps = "$s=Add-Type -PassThru -Name A -Namespace Z -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);';" +
@@ -180,13 +186,19 @@ async function checkForUpdate() {
 // Bring this folder to the latest main. Anything changed here first is kept: changed files are copied to
 // launcher-backups/<time>/, and commits made here stay on a branch named backup/<time>. Then npm install if the
 // packages changed. Runs as the "update" job so its steps show on the page.
-async function runUpdate() {
+let updating = null; // the update going on: { ok, restart, broken, message } when it ends
+function runUpdate(forRun) {
   if (running('update')) throw new Error('Already updating.');
-  if (anyRunning('update')) throw new Error('Stop what is running first (' + Object.values(jobs).filter(j => j.state === 'running').map(j => j.title).join(', ') + '): updating changes the files it is using.');
+  const busy = forRun ? [] : Object.values(jobs).filter(j => j.state === 'running').map(j => j.title);
+  if (!forRun && runs.busy() && !busy.includes(runs.busy())) busy.push(runs.busy());
+  if (busy.length) throw new Error('Stop what is running first (' + busy.join(', ') + '): updating changes the files it is using.');
+  return (updating = doUpdate());
+}
+async function doUpdate() {
   const j = { name: 'update', title: 'Update', state: 'running', code: null, started: Date.now(), ended: null, log: '', proc: null, seq: ++jobSeq };
   jobs.update = j;
   const say = s => append(j, s + '\n');
-  const finish = (ok, msg) => { if (msg) say(msg); j.state = ok ? 'done' : 'failed'; j.code = ok ? 0 : 1; j.ended = Date.now(); };
+  const finish = (ok, msg, broken) => { if (msg) say(msg); j.state = ok ? 'done' : 'failed'; j.code = ok ? 0 : 1; j.ended = Date.now(); return { ok, restart: !!updateInfo.restart, broken: !!broken, message: msg }; };
   try {
     say('Checking GitHub for a newer ZBall…');
     const f = await git(['fetch', 'origin', 'main']);
@@ -242,21 +254,39 @@ async function runUpdate() {
         p.on('close', resolve);
       });
       j.proc = null;
-      if (code !== 0) return finish(false, 'npm install failed (code ' + code + '). The code is updated; try Update again.');
+      if (code !== 0) return finish(false, 'npm install failed (code ' + code + '). The code is updated; try Update again.', true);
       stampInstall();
     }
 
-    const launcherChanged = before !== target && (await git(['diff', '--name-only', before, target, '--', 'launcher', 'ZBall.cmd'])).out !== '';
+    // Changed by this update, or by something else since this launcher started (stall-hunt.cmd updates the folder too).
+    const launcherChanged = launcherHash() !== STARTED_AS || (before !== target && (await git(['diff', '--name-only', before, target, '--', 'launcher', 'ZBall.cmd'])).out !== '');
     await checkForUpdate();
     if (launcherChanged) {
       updateInfo.restart = true;
-      finish(true, '\nThe launcher itself changed, so it is restarting…');
       setTimeout(() => shutdown(RESTART_CODE), 800);
-    } else finish(true, '\nDone. ZBall is up to date.');
+      return finish(true, '\nThe launcher itself changed, so it is restarting…');
+    }
+    return finish(true, '\nDone. ZBall is up to date.');
   } catch (e) {
-    finish(false, 'Update failed: ' + (e.stack || e));
+    return finish(false, 'Update failed: ' + (e.stack || e));
   }
 }
+
+// The launcher's own program files, as they are on the disk.
+function launcherHash() { return ['server.js', 'runs.js'].map(f => hashFile(path.join(UI, f))).join(); }
+const STARTED_AS = launcherHash();
+
+/* ---------------- runs for Claude (runs.js) ---------------- */
+
+const runs = makeRuns({
+  root: ROOT, win: WIN, startJob, stopJob, job: n => jobs[n],
+  version: async () => (await git(['rev-parse', '--short', 'HEAD'])).out,
+  update: async () => running('update') ? updating : runUpdate(true), // the one from opening the launcher counts
+  others: () => { const j = Object.values(jobs).find(j => j.state === 'running' && j.name !== 'update' && j.name !== 'stats' && !j.name.startsWith('run-')); return j ? j.title : null; },
+  keepAwake: on => keepAwake(on, 'run'),
+  // The console window can't ask before it closes, so its title says what closing it would stop.
+  title: t => { process.title = t ? 'ZBall: ' + t + ' is running. Closing this window stops it' : 'ZBall launcher'; if (t) console.log(t + ' is running: closing this window stops it. (Closing the ZBall window does not.)'); },
+});
 
 /* ---------------- actions the page can ask for ---------------- */
 
@@ -264,7 +294,9 @@ const num = (v, lo, hi, def) => { const n = Math.round(Number(v)); return Number
 const pick = (v, list, def) => list.includes(v) ? v : def;
 
 const ACTIONS = {
-  update: () => { runUpdate(); },
+  update: () => { runUpdate().catch(() => {}); },
+  'run-start': b => runs.start(String(b.run), b.hours, b.setup === true),
+  'run-stop': () => { runs.stop(); },
   'tune-start': b => {
     const hours = num(b.hours, 1, 24, 9);
     const profile = pick(b.profile, ['all', 'balanced', 'gunner', 'slasher'], 'all');
@@ -361,6 +393,7 @@ function state() {
     has: { stats: !!sc.stats, tune: !!sc.tune, export: !!sc['tune:export'], sim: !!sc.sim },
     scripts: Object.keys(sc).filter(s => !['serve', 'launcher'].includes(s)),
     tune: tuneProgress(),
+    runs: runs.state(),
     botsLocal: botsChangedHere(),
     installed: !needsInstall(),
   };
@@ -405,13 +438,15 @@ let shuttingDown = false;
 function shutdown(code) {
   if (shuttingDown) return;
   shuttingDown = true;
+  runs.closing(code === RESTART_CODE);
   for (const n of Object.keys(jobs)) stopJob(n);
-  keepAwake(false);
+  awakeFor.clear(); keepAwake(false);
   server.close();
   setTimeout(() => process.exit(code), 500);
 }
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
+process.on('SIGHUP', () => shutdown(0)); // the console window was closed
 
 server.on('error', e => {
   if (e.code !== 'EADDRINUSE') { console.error(e); process.exit(1); }
@@ -426,7 +461,8 @@ server.on('error', e => {
 
 server.listen(OPTS.port, '127.0.0.1', () => {
   console.log('ZBall launcher: ' + URL_BASE + '/launcher/  (keep this window open; close it to quit)');
-  if (OPTS.update) runUpdate().catch(() => {});
+  runs.resume();
+  if (OPTS.update && !runs.busy()) runUpdate().catch(() => {});
   else checkForUpdate().catch(() => {});
   if (OPTS.open) openApp(URL_BASE + '/launcher/');
 });
