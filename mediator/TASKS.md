@@ -522,6 +522,7 @@ CJ: start | his PC | Double-click delete-old-branches-2.cmd (sent in the Mediato
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
 
+- M140: in Watch 5v5 press d-pad right (or I) until it says Whole floor: are ten labels readable in motion, or restless?
 - M139: on defence, stand in front of the rim and jump straight up in time with a big man: does it feel like a real stop?
 - M110: in Watch 5v5 double-click a man or press Triangle: the camera goes with him and keeps its angle. Is it smooth on your screen?
 - M129: Watch bots: can you follow who has the ball now? A bot near a line pulls up rather suddenly.
@@ -556,43 +557,6 @@ Order (rule 18): all before the push.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: the percentage over a shooter is his own, and goes when the shot is over.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M140: While watching, choose whose decisions show above their heads
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 40 minutes (30 building, 10 running)        For: -
-Owner: agent
-Result: done | While watching bots, d-pad right, I or the Decisions row chooses whose decisions show above their heads: nobody, on the ball, on and off it, or all ten, each in words from the choice his bot made.
-Area: src/live.js, src/dircam.js, src/menu.js, css/style.css
-CJ: -
-Roadmap: line 3, better UI and UX.
-Born from: CJ's words.
-Why: CJ, 19 Dec 04:00 (console): "toggle during spectate to show which player decisions pop up above their head. on ball, on and off ball, whole field". Today only the man with the ball and the one guarding him have a label (`liveBubbles`, src/live.js).
-Question it answers: what is each man on the floor doing, and why?
-Could never produce: a better decision; names for choices a learned bot makes by itself (waiting list).
-Passes if: while watching bots, one button steps through whose decisions show: nobody, on the ball, on and off the ball, everybody; and each label says what that man is really doing.
-Spec: four steps: **Off; On ball** (as today: the man with it and his defender; the default)**; On and off ball** (also his four team-mates)**; Whole floor** (all ten). In 2v2 and 1v1 the same with who is there. One free button on the pad and one key while watching, shown in the controls line, and a row in the watch pause menu; remembered. The man on the ball keeps his options and points; every other man gets one short line in plain words from the choice his bot really made (as the CHOICE log names it), nothing made up; no choice, no label. Ten labels must be readable: smaller ones away from the ball, and where two would cover each other the one nearer the ball stays whole.
-Must not change: the game; a game he plays; the animation viewer.
-Switch: the row itself; On ball equals today's picture.
-Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check`; `docs/menu-spec.md` updated. 2. In one seeded 5v5 game the label of each man at 20 moments equals his bot's last choice in the log. 3. Stills of the four steps in 5v5, looked at.
-Order (rule 18): all before the push.
-Reading rule: yes or no. Stop condition: none.
-Expected in CJ's game: press it in Watch 5v5 and see what all ten are up to.
-Results (Agent): code in 23733a0.
-**What it is.** A row **Decisions** in the watch pause menu (Off, On ball, On and off ball, Whole floor; remembered), and the same four steps on d-pad right or the key I while watching; the step is named above the controls line for 2.5 s, and the button is in that line. The two on the ball are as before. Every other man: one short line, smaller, dot in his team's colour. A label that would cover one nearer the ball steps above or below it, at most 80 px; with no room it goes behind.
-**Where the words come from.** 5v5: the CHOICE line (off: move, cut, come, stay, call, rest, crash, back; def: guard, help, switch, rim, back, box, glass, leak, sag, lane, move, stay), one plain phrase each. From outside the CHOICE lines, because the bot chose it and that log does not name it: "Chasing the ball" (the log's CHASE line) and "Getting open" (a throw-in's receiver, M89). 2v2 writes no CHOICE line: there it is the man's own spot or the helper's own state (src/teammate.js, src/help.js).
-**No label** when he is not doing something he chose: running onto a pass thrown to him, stepping back in from out of bounds, told by a team-mate to trade men, or no new choice yet since he had the ball or the sides changed.
-**Files.** src/live.js, src/dircam.js, src/menu.js, css/style.css. Outside the Area: src/bugroots.js (generated), tools/menu-test.js (the row in the expected list), tools/decisions-check.js (new), docs/menu-spec.md, README.md, docs/STATE.md.
-**Pass line 1.** `node tools/regression.js`: "Browser: same as baseline", "Headless sim: same as baseline" (baseline not re-recorded). `npm run check`: all passed, 3 min 52 s. menu-spec updated (7.0, 7.9, the options table).
-**Pass line 2.** `node tools/decisions-check.js`, Watch 5v5, 20 moments 2.85 s apart, the tool reading the log by itself: seed 3, 147 of 147 labels equal the man's last CHOICE line; seed 11, 153 of 153, and 1 "Getting open" beside them. Men off the ball without a label while play was live: 13 and 6. With the words mixed up on purpose (`--break`) it fails: 69 of 145.
-First run, before a fix: 147 of 150. Three men who had just passed still showed the choice from before they had the ball; now they show nothing until they choose again (in 25 s of play 1.1% of the time, at most about 1 s).
-**The game.** Seed 3, labels Off against Whole floor, ball and every man after each of about 6,840 steps: identical in 5v5, 2v2 and 1v1. (The first run called these different: only the number of steps at the last picture differed, by a few, since the two pages' clocks start a fraction apart. The check now compares the steps both have.)
-**On ball equals today.** Six moments of seed 3, the page before M140 against this one, row untouched: labels and whole screenshot identical, pixel for pixel.
-**Pass line 3.** Stills looked at: the four steps in 5v5 from the game view at 1920x1080, Whole floor from the sideline, a live moment in 2v2, and the menu row (`node tools/decisions-check.js --sheet DIR` draws the 5v5 ones again). All labels readable. Pairs of labels touching in the 20 moments: 11 of 776 (the one nearer the ball in front).
-**Decided here, say if wrong.** Live stats Off used to mean no labels. It still does until he picks a step; after that the labels show with the panel off too, or the button would do nothing.
-**Not done, not checked.** Not watched in motion, so whether a label that steps aside looks restless is not known; "Chasing the ball" over a man off the ball did not come up in the 20 moments, so its words are not checked against the log; pad tested with a made-up one; phone size not looked at. In 1v1 the last three steps are the same picture, as there are only two men.
-**What CJ should see.** Watch 5v5, d-pad right twice: all ten say what they are up to.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
