@@ -646,11 +646,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M133: The slam is heard only when something slams
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
 Result: -
 Area: src/fx.js, tools/brick-count.js
-CJ: start | new chat | A dunk that never reaches the rim no longer clangs. Sound only, about 15 minutes.
+CJ: -
 Roadmap: line 3, better UI and UX.
 Born from: CJ's words.
 Why: CJ, 19 Dec 14:58, with his bug log (`mediator/buglogs/2026-12-19-1457-dunk-running-away.json.gz`, game second 245.73): "a dunk was attempted, the player was pushed out, the arms didnt visually reach the rim, but the brick sound played". The ball was let go 1.49 m from the rim's centre and 0.86 m under it. The cause: src/fx.js (about line 517) plays the rim, the board, the crowd and the shake for every dunk at its release, whatever was touched. In 200 games of the night 430 of 2,694 dunks (16%) let go over 0.6 m from the centre, where nothing is near the ring. M112 and M121 left this cue alone.
