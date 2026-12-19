@@ -538,9 +538,9 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M141: A shot's call-out goes away when the shot is over
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
-Result: -
+Result: done | A shot's percentage now goes about 2 seconds after its own shot ends; the ones that hung were jump shots from right under the rim, about 1 shot in 110.
 Area: src/shooting.js, src/scoring.js
 CJ: -
 Roadmap: line 3, better UI and UX.
@@ -556,7 +556,26 @@ Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check`. 2
 Order (rule 18): all before the push.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: the percentage over a shooter is his own, and goes when the shot is over.
-Results (Agent): -
+Results (Agent), 19 Dec: **Built as the Spec says.** Commit 4823cae.
+- **Traced.** The Why is right: a shot with no measured aim point was never told how it ended. **Which shots:** jump shots let go within about 1.4 m of the rim, straight under it or beside it, under about 2.85 m high (the make map has no spot there). Lay-ups from there are not hit: they always have `planned`. Read in the map, not seen in a game: also from 10 m or more out at the baseline. **How often:** 7 of 776 shots, about 1 in 110, in 14 ten-minute headless games (5v5 seeds 1 to 6: 3 of 240; 2v2 seeds 1 to 8: 4 of 536). Each hung until the next shot replaced it.
+- **A second cause, staged:** a shot still in the air when a throw-in starts, the ball is placed (admin) or a new game starts left its call-out up as well. None came up by itself in those 14 games.
+- **Files.** `src/scoring.js` (`endShot`: every shot of the game tells its call-out; `stepHoop`: no shot of the game in the air, no waiting call-out), `src/shooting.js` (`shotCallDrop`). **Outside the Area:** `tools/callout-check.js` (new; reads the call-out off the page after every frame), `docs/STATE.md` (register, "Now").
+- **Line 1.** `node tools/regression.js`: browser and headless "same as baseline", run again after merging M140, same. `npm run check` exit 0 (3 min 45 s) before that merge; after it the regression, menu, snapshot and bugroots checks, all pass.
+- **Line 2.** `node tools/callout-check.js`, Watch 5v5, 4 minutes a seed, 60 frames a second, the same seeds before and after. "No result yet" = still up without MAKE or MISS when the next man shot:
+
+  | | shots | up 3 s after, before | after | no result yet, before | after | wrong word, after |
+  |---|---|---|---|---|---|---|
+  | seeds 0 to 3 | 54 | 0 | 0 | 0 | 0 | 0 |
+  | seed 6 (it happens by itself) | 15 | 1 ("99% Green", 29.4 s) | 0 | 2 | 0 | 0 |
+  | `--no-aim`, seeds 0 and 1 (the fault forced on every jump shot) | 24 | 14 (longest 47.9 s) | 0 | 14 | 0 | 0 |
+  | staged: restart, throw-in, ball placed, new game | 4 | 3 stay | 0 | - | - | - |
+
+  **Seeds 0 to 3 as the Spec names them do not show the fault** (0 before as well): no such shot falls in them, so I looked on and found seed 6. Seeds 4, 5, 7, 8 and 9 before: 0. After, the longest any stood is 1.81 s. Seeds 0 to 3 and 6 end with ball, clock and score equal to every digit, before and after.
+- **M116's dunk:** as before, with its word. **The online friend:** gets the host's call-out as before, so his goes too; the snapshot check passes, two real browsers were not tried.
+- **Corrected on the way:** my first before and after of seed 3 ended one step apart (ball 6 mm). The tool started on the real clock; with a fixed start they are equal.
+- **Not done.** Not played. 1v1, 2v2 and a person's own shots not read off the page (same code). STUFFED did not come up. The rolled dunk (`dunkPhysics` 0) has its own exception in `shotCallDrop`, read in the code, not run.
+- **About CJ's "low results seem to go in too often":** this ends a number hanging over somebody else's shot; it changes no chance and does not test whether the chances are right.
+- **What CJ should see:** the percentage goes about 2 seconds after its own shot ends, with MAKE, MISS or BLOCKED.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
