@@ -587,9 +587,9 @@ class Bot {
         const c = path[i], S = path[i - n], s = c.t - tj, up = inRange && s > 0, go = Math.min(gl, botCover(o, gx / gl, gz / gl, Math.min(c.t, inRange ? tj : c.t))), th = v0 / g, fy = !up ? 0 : s <= th ? v0 * s - 0.5 * g * s * s : Math.max(0, v0 * th / 2 - 0.5 * g * P.fallMultiplier * (s - th) ** 2);
         const b = { ...M, x: o.x + gx / gl * go, z: o.z + gz / gl * go, feetY: fy, vx: 0, vz: 0, vy: fy > 0 ? (s <= th ? v0 - g * s : -g * P.fallMultiplier * (s - th)) : 0, grounded: !(fy > 0) }; b.yaw = Math.atan2(c.b.x - b.x, c.b.z - b.z);
         if (c.t < out) continue;
-        dunkHandStep(K, b, { x: S.q.x, y: S.q.y, z: S.q.z, wx: S.v.x, wy: S.v.y, wz: S.v.z, bx: S.b.x, bz: S.b.z, feet: S.b.feetY, vx: S.b.vx, vy: S.b.vy, vz: S.b.vz, up: S.air }, lag, c.b, H, dt);
+        dunkHandStep(K, b, { x: S.q.x, y: S.q.y, z: S.q.z, wx: S.v.x, wy: S.v.y, wz: S.v.z, bx: S.b.x, bz: S.b.z, feet: S.b.feetY, vx: S.b.vx, vy: S.b.vy, vz: S.b.vz, up: S.air }, lag, c.b, H, dt, c.t);
         const m = dunkMeet(K, b, c.q, c.v, c.b, H, c.air ? 1 : 2); if (!m) continue; if (m.stop) return true;
-        out = c.t + P.armRaiseTime; K.vx = K.vy = K.vz = 0;
+        if (dunkLost(K, m, c.t)) out = K.out;
       }
       return false;
     };

@@ -63,7 +63,7 @@ const handsJustHit = p => P.handsAll > 0 && simTime - (p.d.def.touchT ?? -1e9) <
 // DRAWN: his right arm up at a shot near him (the contest reaches that far, or he is the man who blocks it), a hand out at a dribble he is about to poke. Palm targets for skelPose.
 function handsDrawn(p, x, feetY, z, yaw) {
   const out = { L: null, R: null }; if (!(P.handsAll > 0) || !CTX.att || p.team === CTX.att.team) return out;
-  const s = bodySize(p), dk = dunkDrawn(p.d.def, x, feetY, z, yaw, s.h, s.ws); if (dk !== undefined) { if (dk) out[dk.side] = dk.p; return out; }   // M128
+  const s = bodySize(p), dk = dunkDrawn(p.d.def, x, feetY, z, yaw, s.h, s.ws); if (dk !== undefined) { if (dk) { out[dk.side] = dk.p; if (dk.o) out[dk.o.side] = dk.o.p; } return out; }   // M128, M139
   const a = playerBody.translation(), reach = P.defContestRange + armLean(s.h, s.ws);
   const up = def.on && handsShotUp() && (Math.hypot(a.x - x, a.z - z) < reach || HANDS.by === p.id), k = armRaiseK(p.id, up);
   if (up) { const arm = botAsDef(p, () => defArmAt(x, feetY, z, yaw)); out.R = skelPalmFromTip(arm.a, armRaiseTip(arm.a, arm.b, k), s.h, s.ws); return out; }
@@ -109,19 +109,44 @@ function dunkSeen(S, A, lag, H) {
 }
 // One step of the hand k ({ side, x, y, z: fingertips from the body; vx, vy, vz }) of body b. S: what he saw, lag s ago. A: the dunker's body now (his size is there to see; his arm goes round it). Changes k.
 // It goes to the first place it can meet the ball; with none, to where it comes nearest to one, the rim among them.
-function dunkHandStep(k, b, S, lag, A, H, dt) {
+// M139 (P.dunkWall): k.o is his other hand, a hand like k. While there is a place ahead on the ball's way that lies in front of him, within both arms (dunkWallAt), and both can be there in time, both go to the
+// first such place, side by side (the first place for one hand is always at that arm's full stretch: no place for two). Else k goes alone, as ever, and the other waits at the ready. now: the time. Nobody calls this while his hands are thrown off the ball (k.out).
+function dunkHandStep(k, b, S, lag, A, H, dt, now = 0) {
   const W = dunkSeen(S, A, lag, H), arm = reachArm(b), r = P.ballRadius + b.hr;
   if (!k.side) {                                       // the hand nearer to where the ball comes over, from the ready position: at the chest, a little ahead
-    k.side = reachEnvelope(b, W.at(W.over === null ? 0 : W.over * 0.85)).side; const s = reachShoulders(b)[k.side];
-    Object.assign(k, { x: s.x - b.x + Math.sin(b.yaw) * 0.35 * arm, y: s.y - b.feetY - 0.2 * arm, z: s.z - b.z + Math.cos(b.yaw) * 0.35 * arm, vx: 0, vy: 0, vz: 0 });
+    k.side = reachEnvelope(b, W.at(W.over === null ? 0 : W.over * 0.85)).side; dunkReady(k, b, arm);
+    if (P.dunkWall > 0) k.o = dunkReady({ side: k.side === 'L' ? 'R' : 'L', t0: now }, b, arm);
   }
-  let best = null;
-  for (let i = 0; i <= 15; i++) {
+  const o = k.o, late = (h, Q, B, t) => Math.max(0, Math.hypot(Q.x - B.x - h.x, Q.y - B.feetY - h.y, Q.z - B.z - h.z) - r - P.dunkHandSpeed * t);   // m the hand h is short of a ball at Q in t s
+  let best = null, two = null;
+  if (o) for (const h of [k, o]) if (h.held && now - h.heldT >= P.dunkHandPush + dt) { dunkThrown(k, h.heldT); return; }   // the ball has left it
+  if (o && (k.held || o.held)) two = { Q: W.at(0), B: b };      // one of the two is on the ball (dunkLost): the other goes to the ball
+  else if (o) for (let i = 0; i < 15 && !two; i++) { const t = i * 0.05, Q = W.at(t), B = dunkAt(b, t); if (dunkWallAt(B, Q, r) && !late(k, Q, B, t) && !late(o, Q, B, t)) two = { Q, B }; }   // the first place both can be in time
+  if (!two) for (let i = 0; i <= 15; i++) {
     const t = Math.min(14, i) * 0.05, Q = i === 15 ? W.R : W.at(t), B = dunkAt(b, t); if (reachEnvelope(B, Q).behind) continue;
-    const s = reachShoulders(B)[k.side], ds = Math.hypot(Q.x - s.x, Q.y - s.y, Q.z - s.z) || 1, far = Math.max(0, ds - arm - r) + Math.max(0, Math.hypot(Q.x - B.x - k.x, Q.y - B.feetY - k.y, Q.z - B.z - k.z) - r - P.dunkHandSpeed * t);
-    if (!best || far < best.far - 1e-9) { const o = dunkHandLen(b) / 2 / ds, g = reachClamp(s, { x: Q.x + (Q.x - s.x) * o, y: Q.y + (Q.y - s.y) * o, z: Q.z + (Q.z - s.z) * o }, arm); best = { far, x: g.x - B.x, y: g.y - B.feetY, z: g.z - B.z }; }
+    const s = reachShoulders(B)[k.side], ds = Math.hypot(Q.x - s.x, Q.y - s.y, Q.z - s.z) || 1, far = Math.max(0, ds - arm - r) + late(k, Q, B, t);
+    if (!best || far < best.far - 1e-9) best = { far, Q, B };
     if (far === 0) break;
   }
+  k.both = !!two;
+  const to = (h, q, B, l) => { const s = reachShoulders(B)[h.side], ds = Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z) || 1, f = dunkHandLen(b) / 2 / ds, g = reachClamp(s, { x: q.x + (q.x - s.x) * f, y: q.y + (q.y - s.y) * f, z: q.z + (q.z - s.z) * f }, l); return { x: g.x - B.x, y: g.y - B.feetY, z: g.z - B.z }; };
+  if (k.both) {                                        // palm beside palm on the ball: each half a hand's width from its middle
+    for (const h of [k, o]) if (!h.held) { const w = (h.side === 'R' ? 1 : -1) * b.hr; dunkHandGo(h, to(h, { x: two.Q.x - Math.cos(b.yaw) * w, y: two.Q.y, z: two.Q.z + Math.sin(b.yaw) * w }, two.B, dunkArmBoth(b)), b, A, H, arm, dt); }
+    return;
+  }
+  dunkHandGo(k, best && to(k, best.Q, best.B, arm), b, A, H, arm, dt);
+  if (o) dunkHandGo(o, dunkReady({ side: o.side }, b, arm), b, A, H, arm, dt);
+}
+const dunkReady = (k, b, arm) => { const s = reachShoulders(b)[k.side]; return Object.assign(k, { x: s.x - b.x + Math.sin(b.yaw) * 0.35 * arm, y: s.y - b.feetY - 0.2 * arm, z: s.z - b.z + Math.cos(b.yaw) * 0.35 * arm, vx: 0, vy: 0, vz: 0 }); };
+// With both arms up the shoulders stay level: neither can rise and reach out after its hand as one does (the skeleton's own SKEL_SHRUG), so both reach that much less, up and to a side.
+const dunkArmBoth = b => reachArm(b) - SKEL_SHRUG * b.h;
+// Is a ball at Q in front of the body b and within reach of both its arms? r: ball and hand.
+function dunkWallAt(b, Q, r) {
+  if ((Q.x - b.x) * Math.sin(b.yaw) + (Q.z - b.z) * Math.cos(b.yaw) <= 0) return false;
+  const s = reachShoulders(b), l = dunkArmBoth(b) + r; return ['L', 'R'].every(n => Math.hypot(Q.x - s[n].x, Q.y - s[n].y, Q.z - s[n].z) <= l);
+}
+// The hand k goes toward best (from the body; null: nowhere) for dt s, as fast as a hand goes.
+function dunkHandGo(k, best, b, A, H, arm, dt) {
   let gx = 0, gy = 0, gz = 0;
   if (best) { const ex = best.x - k.x, ey = best.y - k.y, ez = best.z - k.z, e = Math.hypot(ex, ey, ez) || 1, v = Math.min(P.dunkHandSpeed, e / dt); gx = ex / e * v; gy = ey / e * v; gz = ez / e * v; }
   const ax = gx - k.vx, ay = gy - k.vy, az = gz - k.vz, al = Math.hypot(ax, ay, az), c = al > 0 ? Math.min(1, P.dunkHandSpeed / Math.max(0.02, P.armRaiseTime / 2) * dt / al) : 0;   // up to speed in half the time an arm takes to come up
@@ -146,17 +171,35 @@ const dunkBehind = (b, vb, vs, hands) => hands * (DUNK_ARM * b.m * (vb + DUNK_SW
 // (0.7: dry finger on ball leather, over 10 N; Yamaguchi et al. 2020, PMC7739770, has it at least 0.70 over a wet one). A hand from above or from the side meets less of it than one from below.
 const DUNK_GRIP = 0.7;
 function dunkPalmK(A, n) { const l = Math.hypot(0.6, 0.7), c = -(n.x * Math.sin(A.yaw) * 0.6 - n.y * 0.7 + n.z * Math.cos(A.yaw) * 0.6) / l; return Math.max(0, Math.min(1, c + DUNK_GRIP * Math.sqrt(Math.max(0, 1 - c * c)))); }
-// Does the hand k of b meet the ball at q, moving at v in the dunker's hand (hands: 2 in the gather)? null, or { stop, a, d (what each has behind it), at (where the hands met), v (the ball's speed if it comes out), u }
-function dunkMeet(k, b, q, v, A, H, hands) {
+// Is the hand k of b on the ball at q? null, or { k, c (where on the hand), n (from there to the ball's middle), w (how the hand moves) }
+function dunkOn(k, b, q, A, H) {
   const tip = { x: b.x + k.x, y: b.feetY + k.y, z: b.z + k.z }, s = reachShoulders(b)[k.side], l = Math.hypot(tip.x - s.x, tip.y - s.y, tip.z - s.z) || 1, o = Math.min(1, dunkHandLen(b) / l);
   const c = closestOnSeg(q, { x: tip.x + (s.x - tip.x) * o, y: tip.y + (s.y - tip.y) * o, z: tip.z + (s.z - tip.z) * o }, tip), nx = q.x - c.x, ny = q.y - c.y, nz = q.z - c.z, d = Math.hypot(nx, ny, nz);
   if (d > P.ballRadius + b.hr || d < 1e-6 || !dunkArmFree(b, s, c, A, H)) return null;
-  const n = { x: nx / d, y: ny / d, z: nz / d }, w = { x: b.vx + k.vx, y: b.vy + k.vy, z: b.vz + k.vz }, va = v.x * n.x + v.y * n.y + v.z * n.z, vd = w.x * n.x + w.y * n.y + w.z * n.z;
-  if (vd <= va) return null;                           // they are parting: no push
-  const bA = A.vx * n.x + A.vy * n.y + A.vz * n.z, bb = b.vx * n.x + b.vy * n.y + b.vz * n.z, pa = hands > 1 ? 1 : dunkPalmK(A, n), a = pa * dunkBehind(A, -bA, bA - va, hands), e = dunkBehind(b, bb, vd - bb, 1), ma = DUNK_ARM * A.m * hands + P.ballMass, mb = DUNK_ARM * b.m, m = ma + mb, u = (e - a) / m;   // u: what the two do together along the line
-  const g = { x: (v.x * ma + w.x * mb) / m, y: (v.y * ma + w.y * mb) / m, z: (v.z * ma + w.z * mb) / m }, gn = g.x * n.x + g.y * n.y + g.z * n.z;
-  return { stop: e > a, a, d: e, u, at: c, n, v: { x: g.x + n.x * (u - gn), y: g.y + n.y * (u - gn), z: g.z + n.z * (u - gn) } };
+  return { k, c, n: { x: nx / d, y: ny / d, z: nz / d }, w: { x: b.vx + k.vx, y: b.vy + k.vy, z: b.vz + k.vz } };
 }
+// Do the hands of b (k, and k.o if he has gone up with both) meet the ball at q, moving at v in the dunker's hand (hands: 2 in the gather)? null, or { stop, a, d (what each has behind it), at (where the
+// hands met), v (the ball's speed if it comes out), u, on (the hands that are on it) }. Two hands: along the line between theirs, each adds what it has behind it, as far as its skin grips off its own line (DUNK_GRIP).
+function dunkMeet(k, b, q, v, A, H, hands) {
+  const on = [k, ...(k.o && k.both ? [k.o] : [])].map(h => h.held || dunkOn(h, b, q, A, H)).filter(Boolean);
+  const dir = f => { const x = f.reduce((t, h) => t + h.n.x, 0), y = f.reduce((t, h) => t + h.n.y, 0), z = f.reduce((t, h) => t + h.n.z, 0), l = Math.hypot(x, y, z) || 1; return f.length > 1 ? { x: x / l, y: y / l, z: z / l } : f[0].n; }, dot = (p, n) => p.x * n.x + p.y * n.y + p.z * n.z;
+  if (!on.length) return null;
+  if (on.length === 1 && on[0].k.held) return on[0].k.lost;   // judged when it landed: only the other hand can change that
+  let go = on, n = dir(go); if (go.length > 1) { go = go.filter(h => dot(h.w, n) > dot(v, n)); if (!go.length) return null; n = dir(go); }
+  const va = dot(v, n); if (go.every(h => dot(h.w, n) <= va)) return null;   // they are parting: no push
+  const bA = A.vx * n.x + A.vy * n.y + A.vz * n.z, bb = b.vx * n.x + b.vy * n.y + b.vz * n.z, pa = hands > 1 ? 1 : dunkPalmK(A, n), a = pa * dunkBehind(A, -bA, bA - va, hands), ma = DUNK_ARM * A.m * hands + P.ballMass, mb = DUNK_ARM * b.m * go.length, m = ma + mb;
+  let e = 0; for (const h of go) { const c = go.length > 1 ? dot(h.n, n) : 1; e += dunkBehind(b, bb, dot(h.w, n) - bb, 1) * (go.length > 1 ? Math.max(0, Math.min(1, c + DUNK_GRIP * Math.sqrt(Math.max(0, 1 - c * c)))) : 1); }
+  const u = (e - a) / m, w = go.length > 1 ? { x: (go[0].w.x + go[1].w.x) / 2, y: (go[0].w.y + go[1].w.y) / 2, z: (go[0].w.z + go[1].w.z) / 2 } : go[0].w;   // u: what they do together along the line
+  const g = { x: (v.x * ma + w.x * mb) / m, y: (v.y * ma + w.y * mb) / m, z: (v.z * ma + w.z * mb) / m }, gn = g.x * n.x + g.y * n.y + g.z * n.z;
+  return { stop: e > a, a, d: e, u, at: go[0].c, n, on: go, v: { x: g.x + n.x * (u - gn), y: g.y + n.y * (u - gn), z: g.z + n.z * (u - gn) } };
+}
+// His hands lost the ball at t. True: they are thrown off it, for armRaiseTime. False: one of two that go up together is on it and the other is not yet: a hand pushes for dunkHandPush s (that is what
+// dunkBehind counts), so it stays on the ball that long, and the other, landing in that time, adds to it.
+function dunkLost(k, m, t) {
+  if (k.both && m.on.length < 2) { const h = m.on[0].k; if (!h.held) { h.held = m.on[0]; h.heldT = t; h.lost = m; } if (t - h.heldT < P.dunkHandPush - 1e-9) return false; }
+  dunkThrown(k, t); return true;
+}
+function dunkThrown(k, t) { k.out = t + P.armRaiseTime; for (const h of [k, k.o]) if (h) { h.held = null; h.vx = h.vy = h.vz = 0; } }
 // Each step of a dunk, when its ball is where it is for this step (src/finishing.js dunkTouch): every defender's hand moves, and the first that stops the ball is returned with the man.
 function dunkHands(q, dt) {
   if (!def.on || rulesFtLock()) return null;
@@ -169,12 +212,11 @@ function dunkHands(q, dt) {
     const D = p === CTX.dfn ? def : p.d.def, k = D.dk && D.dk.id === B.id ? D.dk : (D.dk = { id: B.id, side: null, end: 0, out: 0 }), lag = dunkLag(p);
     let S = null; for (let i = B.hist.length - 1; i >= 0 && !S; i--) if (B.hist[i].t <= simTime - lag + 1e-9) S = B.hist[i];
     if (!S || simTime < k.out) continue;               // he has not seen it yet, or his hand has just been thrown off the ball
-    const b = dunkMan(p); dunkHandStep(k, b, S, lag, A, H, dt);
+    const b = dunkMan(p); dunkHandStep(k, b, S, lag, A, H, dt, simTime);
     const m = dunkMeet(k, b, q, v, A, H, hands); if (!m) continue;
-    const say = p.name + '\'s hand (' + (p === CTX.dfn ? 'on the ball' : p.role) + (b.grounded ? ', feet down' : ', feet ' + b.feetY.toFixed(2) + ' m up') + ') meets the ball of the dunk ' + m.at.y.toFixed(2) + ' m high' + (hands > 1 ? ' in the gather' : '') + ': ' + m.d.toFixed(0) + ' N s behind it against the dunker\'s ' + m.a.toFixed(0);
-    B.touch++;
-    if (m.stop) { if (!best || m.d - m.a > best.m.d - best.m.a) best = { p, m, say }; continue; }
-    log('DEFEND', say + ': the ball goes through'); k.out = simTime + P.armRaiseTime; k.vx = k.vy = k.vz = 0;
+    const say = p.name + (m.on.length > 1 ? '\'s two hands (' : '\'s hand (') + (p === CTX.dfn ? 'on the ball' : p.role) + (b.grounded ? ', feet down' : ', feet ' + b.feetY.toFixed(2) + ' m up') + ') meet' + (m.on.length > 1 ? '' : 's') + ' the ball of the dunk ' + m.at.y.toFixed(2) + ' m high' + (hands > 1 ? ' in the gather' : '') + ': ' + m.d.toFixed(0) + ' N s behind it against the dunker\'s ' + m.a.toFixed(0);
+    if (m.stop) { B.touch++; if (!best || m.d - m.a > best.m.d - best.m.a) best = { p, m, say }; continue; }
+    if (dunkLost(k, m, simTime)) B.touch++, log('DEFEND', say + ': the ball goes through');
   }
   if (best) log('DEFEND', best.say + ': STOPPED, the ball is loose at ' + Math.hypot(best.m.v.x, best.m.v.y, best.m.v.z).toFixed(1) + ' m/s');
   return best;
@@ -187,8 +229,8 @@ function dunkHandsEnd() {
 function dunkDrawn(D, x, feetY, z, yaw, h, ws) {
   const k = D.dk; if (!k || k.end && simTime - k.end >= REACH_LOWER) return undefined;
   if (!k.side) return k.end ? undefined : null;
-  const b = { x, feetY, z, yaw, h, ws }, p = skelPalmFromTip(reachShoulders(b)[k.side], { x: x + k.x, y: feetY + k.y, z: z + k.z }, h, ws);
-  return { side: k.side, p: { x: p.x, y: p.y, z: p.z, w: k.end ? 1 - (simTime - k.end) / REACH_LOWER : 1 } };
+  const b = { x, feetY, z, yaw, h, ws }, down = k.end ? 1 - (simTime - k.end) / REACH_LOWER : 1, palm = (k, w) => { const p = skelPalmFromTip(reachShoulders(b)[k.side], { x: x + k.x, y: feetY + k.y, z: z + k.z }, h, ws); return { x: p.x, y: p.y, z: p.z, w }; };
+  return { side: k.side, p: palm(k, down), ...(k.o ? { o: { side: k.o.side, p: palm(k.o, down * Math.min(1, (simTime - k.o.t0) / REACH_IN)) } } : {}) };   // o: M139, the other hand, coming up from his side
 }
 
 // The ball handler: you, or the teammate while they hold the ball. A loose ball means guarding you.
