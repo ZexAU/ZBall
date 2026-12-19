@@ -589,11 +589,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M142: The animation viewer does not stop on a dunk
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
 Owner: agent
 Result: -
 Area: src/animview.js, src/defender.js
-CJ: start | a new Agent chat | Small: Tools > Animations can crash, and the checks stop at random because of it.
+CJ: -
 Roadmap: none; it is the checks every task leans on.
 Born from: M113's Results, follow-up (a); seen by the Mediator in 1 of 4 runs, 19 Dec 23:10.
 Why: since M128 a defender's hand at a dunk waits for that man's reaction (`dunkLag`, src/defender.js 98), read from his bot's `iq`. A bot without one stops the page: "Cannot read properties of undefined (reading 'defLag')". Most likely the animation viewer's own bot (src/animview.js 296), read in the code, not proven. `npm run check` then fails at random: 4 of 6 runs on clean main for the Agent, 1 of 4 for the Mediator.
