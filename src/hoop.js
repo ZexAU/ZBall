@@ -165,6 +165,26 @@ function hoopInWay(x, y, z, r = P.ballRadius) {
       || (d > 0 && d < A.d1 && Math.hypot(z, y - (A.y0 - (d - A.d0) * Math.tan(A.a))) < A.r + r)
       || (Math.hypot(x - h.x, z) < h.R + r && y > h.y - NET.depth - r && y < h.y + r); });
 }
+// M131 (P.boardSolid): does a ball (or an arm) of radius r going straight from a to b meet a board? null, or where it has to stay: at (the one coordinate the board holds, in the world),
+// and speed(v), how fast v goes into that face. Started touching or inside (a catch against the glass), it is held to the nearest face.
+function hoopBoardHit(a, b, r) {
+  for (const h of HOOPS) {
+    const s = h.s, A = [(a.x - h.boardX) * s, a.y, a.z], B = [(b.x - h.boardX) * s, b.y, b.z], lo = [-r, BOARD.y0 - r, -BOARD.hw - r], hi = [BOARD.t + r, BOARD.y1 + r, BOARD.hw + r];
+    let t0 = 0, t1 = 1, ax = -1, sd = 0, miss = false;
+    for (let i = 0; i < 3 && !miss; i++) {
+      const d = B[i] - A[i];
+      if (Math.abs(d) < 1e-9) { if (A[i] <= lo[i] || A[i] >= hi[i]) miss = true; continue; }
+      const u = ((d > 0 ? lo[i] : hi[i]) - A[i]) / d, v = ((d > 0 ? hi[i] : lo[i]) - A[i]) / d;
+      if (u > t0) { t0 = u; ax = i; sd = d > 0 ? -1 : 1; }
+      t1 = Math.min(t1, v); if (t0 >= t1) miss = true;
+    }
+    if (miss) continue;
+    if (ax < 0) { let best = 1e9; for (let i = 0; i < 3; i++) for (const [e, k] of [[A[i] - lo[i], -1], [hi[i] - A[i], 1]]) if (e < best) { best = e; ax = i; sd = k; } }   // it starts inside: out by the nearest face
+    const e = (sd < 0 ? lo[ax] : hi[ax]) + sd * 1e-4, n = ax === 0 ? { x: sd * s, y: 0, z: 0 } : ax === 1 ? { x: 0, y: sd, z: 0 } : { x: 0, y: 0, z: sd };
+    return { h, at: ax === 0 ? { x: h.boardX + s * e } : ax === 1 ? { y: e } : { z: e }, speed: v => Math.max(0, -(v.x * n.x + v.y * n.y + v.z * n.z)) };
+  }
+  return null;
+}
 function applyHoopMaterials() {
   for (const h of HOOPS) {
     // The ball's own friction combines by Min, so the rim uses Max to keep its grip when it is grippier than the

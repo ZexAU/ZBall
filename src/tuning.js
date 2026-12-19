@@ -237,6 +237,7 @@ const DEFAULTS = {
   brickShort: 3,        // m from the rim
   brickMid: 0.5,        // share of the full level for a mid-range shot (a feel value)
   basketAtCrossing: 1,  // M53: 1 = a ball that goes down through the ring (the swept path between steps crosses the ring's plane inside it) is a basket at that step, and it is dead in the net (nobody takes it) until it has left the net; 0 = the make is counted when the ball is 0.35 m below the rim, and a ball in the net can be taken
+  boardSolid: 1,        // M131: 1 = the backboard stops the ball in the hand and the arm in a dunk or layup, and the take-off keeps the way he is going: turned and slowed by no more than one plant foot can, no dunk if the hand cannot be up in time; 0 = the hand passes through the board and the take-off goes straight at the rim from any run
   dunkPhysics: 1,       // M50: 1 = no make roll for a dunk: the ball stays on the hand on the arm's own length, leaves where the hand is with its velocity, and the rim decides; 0 = today's roll at the top
   airDunk: 1,           // 1: in the air with the ball and R2 held, the shot stick dunks when the flight it is in brings the palm over the rim before landing (M45); 0 = a jump shot, as before
   airDunkHandSpeed: 4,  // m/s the hand carries the ball on average from the hold up over the rim in an air dunk: it needs that long (M45). The carry's fastest moment is about 3x this

@@ -149,6 +149,11 @@ function skelPose(f) {
           if (ang > SKEL_SWIVEL) { let perp = vsub(want, vmul(q, cs)), pl2 = vlen(perp); if (pl2 < 1e-6) perp = vnorm(vsub(_v(0, 1, 0), vmul(ax, ax.y))); else perp = vmul(perp, 1 / pl2); pole = vadd(vmul(q, Math.cos(SKEL_SWIVEL)), vmul(perp, Math.sin(SKEL_SWIVEL))); } } }
       const pq = vsub(pole, vmul(ax, vdot(pole, ax))), ql2 = vlen(pq); f.swv[n] = ql2 > 1e-4 ? vmul(pq, 1 / ql2) : prev || null; }
     let arm = ik2(S, T, k.upper, k.fore + k.hand * 0.5, pole);
+    // M131 (P.boardSolid): an arm never passes through the backboard. One that would is lowered toward under the board's edge, only as far as it takes (so it changes as smoothly as the body moves).
+    if (P.boardSolid > 0 && Math.max(S.y, T.y) > BOARD.y0 - 0.1 && Math.abs(Math.abs(S.x) - Math.abs(HOOPS[0].boardX)) < 2) {
+      const bad = q => hoopBoardHit(S, q.mid, 0.02) || hoopBoardHit(q.mid, q.end, 0.02), low = _v(T.x, BOARD.y0 - 0.35, T.z);
+      for (let i = 1; i <= 24 && T.y > low.y && bad(arm); i++) arm = ik2(S, vlerp(T, low, i / 24), k.upper, k.fore + k.hand * 0.5, pole);
+    }
     let fd = vsub(arm.end, arm.mid), fl = vlen(fd) || 1e-6, u = vmul(fd, 1 / fl);
     J['sh' + n] = S; J['elbow' + n] = arm.mid;
     J['wrist' + n] = vadd(arm.mid, vmul(u, k.fore)); J['palm' + n] = arm.end;
@@ -246,10 +251,18 @@ function skelMarkerSide(x, z, yaw, m, prefer) {
   return Math.abs(lat) < 0.04 ? (prefer > 0 ? 'R' : 'L') : lat > 0 ? 'R' : 'L';
 }
 const SKEL_SLEW = {};
+// M131 (P.boardSolid): on a finish by the glass the ball is drawn in the arm that has room there, the one the game holds it with (src/finishing.js finishGlass), never in an arm that would
+// pass through the board; kept for the rest of that finish (skel.you.glassFin, drawn only).
+function skelGlassSide(mark, marker) {
+  const pd = ctl.pending; if (!(P.boardSolid > 0) || !pd || !pd.finish) return mark;
+  const o = mark === 'L' ? 'R' : 'L', K = skel.you; if (K.glassFin === pd) return K.glassSide;
+  const sh = reachShoulders(reachBody('you')); if (!hoopBoardHit(sh[mark], marker, 0.06) || hoopBoardHit(sh[o], marker, 0.04)) return mark;
+  K.glassFin = pd; K.glassSide = o; return o;
+}
 function skelHands(who, x, z, yaw, marker, prefer, extra) {
   const h = { L: null, R: null };
   if (extra) h[extra.side] = extra.p;
-  if (marker) { h.mark = skelMarkerSide(x, z, yaw, marker, prefer); h[h.mark] = _v(marker.x, marker.y, marker.z); }
+  if (marker) { h.mark = skelMarkerSide(x, z, yaw, marker, prefer); if (who === 'you') h.mark = skelGlassSide(h.mark, marker); h[h.mark] = _v(marker.x, marker.y, marker.z); }
   const t = typeof handTargets === 'function' ? handTargets(who) : null;
   if (t) { if (t.L) h.L = t.L; if (t.R) h.R = t.R; }
   // YOUR dribble: both arms' targets are carried at a human speed (src/skeleton.js skelPose), so the arm that takes the ball on a
