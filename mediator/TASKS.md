@@ -439,6 +439,8 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 - **Left over from M126, M127, M134 (19 Dec, 16:05; the Agents' proposals, not CJ's words):** (a) in 2v2 the handler does not fear the helper's hand, which now counts (`contestHere` reads all five only in 5v5). (b) The man last on the ball jumps 1.08 m for a rebound, every other man 0.70 (two jumps for one body; the dunk's jump and the defender's are both near the real numbers, this one is not): a head start for the attacking side. (c) 31 of 68 jumps at jump shots by other men are too far off to bother the shooter. (d) Two game runs on one day play the same seeds again (UTC day, seeds from 1).
+- **The sim must be as close to the game as it can be (CJ, 19 Dec 16:21):** "im sure it's a sound concept but i don't like it, especially not by itself. i had issues with simulator things in my league project where something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work. can we look into making the sim as close to the game as possible? or is it not feasible without coming back down to the same slow games per hour. my main concern is jumping doesnt exist, but even if they're dots, we can simulate the jump through a state in the game. so the sim might learn that rebound contests dont exist because we didnt allow it to, they just went to the tallest player every time".
+  Looked up the same minute: a loose ball on the court goes by the `take` table (distance of the ball, its speed, the nearest rival, time): no height, no jump, ten equal bodies, odds measured before M127. The real game, profiled over 240 s of 5v5: about half its time is the bots' own thinking, which a learned brain would replace. Proposed to him, waiting for his answer: (1) jump, reach and height as states on the court, so a rebound, contest and block come from whose hand is there; (2) a mirror test: the same real moments played in both, compared mechanic by mechanic, no learning on one that differs; (3) learning in short rounds, each tried in the real game at once, and the last part of the learning in the real game itself. **No learning night before his answer.** M135 waits with it.
 
 ## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
@@ -540,7 +542,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (too
 Owner: agent
 Result: -
 Area: tools/court/court.py, tools/court/check.py, tools/court/measure.js
-CJ: wait | - | After M120: the same folder. Wanted before the learning night.
+CJ: wait | - | After you have said how close the sim has to be to the game (Mediator chat, 19 Dec).
 Roadmap: line 1, independent learning.
 Born from: M119's own list of holes (1 to 3), and M118's points 3 and 6.
 Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined"; a hole in the court is an outcome decided before the night: bots that learn from points find it within minutes and the night teaches nothing else. Three things cost something in the game and nothing on the court: holding the ball beside a defender, a shot, a sharp turn.
