@@ -566,11 +566,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M144: Each bot plays the build you gave it, and starting a game never changes your saved player
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 40 minutes        For: -
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 40 minutes        For: -
 Owner: agent
 Result: -
 Area: src/menuplay.js, src/rules.js, src/players.js, src/gallery.js, tools/menu-test.js
-CJ: start | a new Agent chat | Your own saved player can be overwritten when you press Start, so this one first.
+CJ: -
 Roadmap: line 3, better UI and UX
 Born from: CJ's words.
 Why: CJ, 20 Dec 00:27: "in quick play, the bots dont change based on the setup menu. they're all using my custom dunk monkey even after changing and reapplying what build they use".
