@@ -15,7 +15,7 @@ function applyControl(inp, now) {
   const rs = inp.rs || { x: 0, y: 0, m: 0 };
   // SHOT DELAY: with the ball in hand, a right stick tilt waits flickWindow before the shot starts; the meter counts from
   // the tilt, so the grade is hold time only. With flick moves on (parked, off by default), a tilt that comes back
-  // within the window is a dribble move instead. Without the ball (catch and shoot) the shot starts at once.
+  // within the window is a dribble move instead. Without the ball (catch and shoot) the shot starts at once; so it does for a bot who made up his mind while the ball flew (atOnce, M145, src/bot.js).
   const fl = stickShot.flick, inHand = ctl.state === 'dribble' || ctl.state === 'held';
   if (fl) {
     if (!inHand) stickShot.flick = null;
@@ -31,7 +31,7 @@ function applyControl(inp, now) {
   } else if (ctl.state === 'mate' && !stickShot.held) {
     pdefInput(rs);                                   // off the ball: up raises your arm, left or right pokes (pdefense.js)
   } else if (!stickShot.held && rs.m > P.shotStick) {
-    if (inHand && !ctl.pending && P.flickWindow > 0) stickShot.flick = { t0: simTime, x: rs.x, y: rs.y, m: rs.m };
+    if (inHand && !ctl.pending && P.flickWindow > 0 && !inp.atOnce) stickShot.flick = { t0: simTime, x: rs.x, y: rs.y, m: rs.m };
     else { stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = null; handleInput.stickShot = true; }
   }
   else if (stickShot.held && rs.m > P.shotStick) { stickShot.x = rs.x; stickShot.y = rs.y; }

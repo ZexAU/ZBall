@@ -695,9 +695,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M145: A bot decides while the ball is in the air, and the catch runs straight into what he does
-Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes        For: -
 Owner: agent
-Result: -
+Result: done | A bot makes up his mind while the ball is on its way and goes, shoots or turns to pass as he catches it; standing still after a catch went from 6 in 10 catches to almost none.
 Area: src/bot.js
 CJ: -
 Roadmap: line 2, fix what learning reveals
@@ -713,7 +713,28 @@ Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded on. 2. Four
 Order (rule 18): the regression, the check and two games before the push; the rest after it.
 Reading rule: the spread over games. Stop condition: if line 2 is missed at 400 in all and met at 300, leave it at 400, say so first in the Result, and the Mediator asks CJ.
 Expected in CJ's game: a man catches and goes, shoots or swings it on in one motion.
-Results (Agent): -
+Results (Agent): built 20 Dec, on main with M138 and M144 in it.
+- **Files.** `src/bot.js` (`flightOn`, `passWait`, `NEWS.wind`, `Bot.eyes`, `seenFloor`, `takes`, `runsOut`, `mateLane`, `keeps2`). **Outside the Area, because the catch and the throw are there:** `src/passing.js` (the longer wind-up and its turn, `passTurn`), `src/handling.js` (it is let go at the end of that), `src/five.js` (the pass read knows the longer wind-up; M99's second look), `src/control.js` (one word: a shot off the catch does not wait for the stick's flick), `src/tuning.js`, `src/panel.js` (the switch, and `botPassHands` 0.25), `src/bugroots.js`, `tools/baseline.txt`. New tool `tools/catch-still.js` (line 2 and 3). `CLAUDE.md`, `README.md`, `docs/bot-iq.md`, `docs/STATE.md`, `docs/DECISIONS.md` Part E.
+- **Line 1, met.** `node tools/regression.js` with `botFlightThink` 0: "same as baseline", browser and headless, on the merged code. Recorded again with it on. `npm run check`: exit 0.
+- **Line 2, on two 5v5 and four 2v2 games at IQ 100** (the game's own line-ups). `node tools/catch-still.js --size 5 --seeds 1-2`, `--size 2 --seeds 1-4`, each also with `--set botFlightThink=0`:
+
+| | off | on |
+|---|---|---|
+| 5v5, still for over 0.1 s after a catch off a pass | 375 of 602 (62%) | **0 of 603** |
+| 2v2, the same | 66 of 431 (15%) | **2 of 465** |
+| 5v5, first act after the catch, middle case / slowest tenth from | 0.21 / 0.29 s | 0.01 / 0.17 s |
+| 5v5, turnovers (of them run or thrown out), two games | 48 (18) | 44 (13) |
+| 2v2, the same, four games | 77 (21) | 87 (21) |
+| 5v5, passes thrown under 0.35 s after the catch that go to the other team | 6 of 195 | 9 of 177 |
+| 2v2, the same | 0 of 110 | 2 of 93 |
+
+- **How "still" is counted, so you can disagree:** under 0.3 m/s, turning under 30 degrees a second, no act begun. A pass counts as begun with its wind-up. In 40 of 192 of those wind-ups (5v5, on; 115 of 207 off) he already faces the throw, so only his arms and the ball move for the 0.25 s: if you count those as standing still it is 40 of 603, 7%.
+- **Line 4.** `first-move.py`, two games: every pass 0.25 s or later (0 of 616 under). Its "first moves under 0.2 s" now counts 462 dribbles: that is this task, not a fault. Turnovers +13% in 2v2 and down in 5v5, balls carried out not up: inside a fifth, but two and four games only.
+- **Line 5.** `mediator/evidence/m145-catches.jpg`: the first ten catches of one 5v5 game, not picked, a picture each 0.1 s. Looked at: they go, or turn and throw; nobody stands. Filmed before the last two changes (the second look at the lane, below), which draw nothing.
+- **What went wrong on the way.** (1) Acting at once brought back running out with the ball (5v5 seed 1: balls out 9 to 16): a man whose run takes him over a line now brakes first, though his mind is made up. (2) I first read (e) as "no second look at the lane before he lets go": passes off the catch went to the other team 24 of 239 in 5v5, 16 of 148 in 2v2. Now he looks again as he lets go, at the floor as it was his reaction and decision time ago; 2v2, which had no second look, asks its own lane test again for these passes only.
+- **How I read the Spec; say so if it is not what you meant.** His reaction stays his own, 0.18 s, not 0.2. What he chooses at the catch rests on the floor as it was that whole time ago, each defender run on the way he was going. A put-back under the rim loses its exemption (one rule for all news). With time left over, slow or standing, he squares up to the rim on his pivot foot, also with a man near, where M129 had him shield the ball. The second look M99 gives every other pass is as it was.
+- **Not done:** IQ 70, the 0.15 + 0.15 comparison (`--react 0.15 --decide 0.15`; and `--react 0.2 --decide 0.2`), four games of 5v5, and how easily CJ can follow the ball (a third man on it within a second): yours, after the push. Not watched in motion. `docs/DECISIONS.md` counts are the same games as here.
+- **What CJ should expect to see:** a man catches and goes, shoots, or turns and swings it on in one motion.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

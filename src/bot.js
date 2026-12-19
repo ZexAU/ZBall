@@ -171,16 +171,23 @@ function botCover(o, ux, uz, t) { const V = ownTop(o.q), A = P.defAccel, u = Mat
    the air counts, he waits out what is left, and never under botCatchHands s after it is in his hands. NEWS keeps what that needs, read off the game before each input:
    a, b: the last two things the ball came off ({ t, p }, b another one than a; p null: let go by a hand, or the rim or glass); n, p, t, off, glass: the spell on the
    ball now (its number, whose, since when, when the ball set off to him, off the rim or glass); floor: where everybody was over the last 0.9 s, 30 times a second (he
-   has watched the others while the ball flew). Men are kept by id, never as objects: the bug log puts saved state back by its references (src/bugstate.js). */
-const NEWS = { at: -1, st: '', rim: -1, board: -1, a: { t: -9, p: null, glass: false }, b: { t: -9, p: null, glass: false }, n: 0, p: null, t: -9, off: -9, glass: false, floor: [] };
+   has watched the others while the ball flew). wind (M145): when the wind-up of the pass now in the hands began. Men are kept by id, never as objects: the bug log puts saved state back by its references (src/bugstate.js). */
+const NEWS = { at: -1, st: '', rim: -1, board: -1, a: { t: -9, p: null, glass: false }, b: { t: -9, p: null, glass: false }, n: 0, p: null, t: -9, off: -9, glass: false, floor: [], wind: null };
 const catchSeeOn = () => P.botCatchSee > 0;
+/* M145 (P.botFlightThink): HE DECIDES WHILE THE BALL IS ON ITS WAY. One rule for all news: his reaction, then his decision time, from the moment it starts, and no wait for his hands:
+   where the time has gone by he acts as the ball reaches him. A pass starts with the passer's wind-up; a rebound or loose ball when the ball last changed its way; a ball out of another
+   man's hands as he gets it. What he chooses then rests on the floor as it was that long before (Bot.eyes), the others run on along the way they were going. */
+const flightOn = () => catchSeeOn() && P.botFlightThink > 0;
+// s from now a pass of the man on the ball leaves his hands: the wind-up, and for a bot no sooner than botPassHands after he got the ball. Not a throw-in.
+const passWait = () => !flightOn() || !CTX.att || CTX.att.ctrl !== 'bot' || rules.inbound || NEWS.p !== CTX.att.id ? P.passWindup : Math.max(P.passWindup, NEWS.t + P.botPassHands - simTime);
 function newsOff(p, glass = false) { const N = NEWS; if (!p || N.a.p !== p) N.b = N.a; N.a = { t: simTime, p, glass }; }
 // A body or a hand met the ball while it was loose (src/rules.js rulesTouch).
 function newsTouch(who, p) { if (catchSeeOn() && ctl.state === 'free') newsOff((p || (who === 'you' ? CTX.att : who === 'def' ? CTX.dfn : who === 'mate' ? CTX.off : CTX.help) || {}).id || null); }
 function newsStep() {
   const N = NEWS; if (!catchSeeOn() || N.at === simTime) return; N.at = simTime;
   const st = ctl.state, free = st === 'free', on = st === 'held' || st === 'dribble' ? CTX.att.id : null, wasFree = N.st === 'free';
-  if (free && !wasFree) newsOff(null);                                             // it left a hand
+  if (free && !wasFree) { newsOff(null); if (N.wind !== null && PASS_SOURCES.includes(loose.src)) N.a.t = Math.min(N.a.t, N.wind); }   // it left a hand; M145: a pass was on its way from the first frame of its wind-up
+  const pd = ctl.pending; N.wind = !flightOn() || free || !pd || pd.kind === 'shot' || pd.finish ? null : N.wind === null ? simTime - pd.t : N.wind;
   if (free && lastRimHit > N.rim) newsOff(null, true); N.rim = lastRimHit;
   if (free && track && track.board && N.board !== track.t0) { N.board = track.t0; newsOff(null, true); }
   if (on && on !== N.p) { const o = N.a.p === on ? N.b : N.a; N.n++; N.t = simTime; N.off = wasFree ? o.t : simTime; N.glass = wasFree && o.glass; }   // his own fumble on the way in starts nothing again; straight out of another man's hands: no warning
@@ -230,7 +237,7 @@ class Bot {
   }
   reset() {
     this.choice = null; this.plan = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
-    this.again = null; this.seenShot = -1; this.jumped = -1; this.hist = []; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null; this.got = null;
+    this.again = null; this.seenShot = -1; this.jumped = -1; this.hist = []; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null; this.got = null; this.eyes = null;
   }
 
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
@@ -285,7 +292,14 @@ class Bot {
     if (ctl.pending) return BOT_NEUTRAL;
     const V = this.view();
     if (now >= this.thinkT) { this.thinkT = now + 0.1; this.decide(V); }
-    return this.act(V);
+    // M145: his mind is made up, but his run takes him over a line before he could stop: he brakes first (M129's), then goes. A pass or a shot plants his feet anyway.
+    const G = this.got; if (flightOn() && G && G.n === NEWS.n && !G.gone) {
+      if (rules.on && this.choice && /^(attack|drive|reset)$/.test(this.choice.k) && V.speed > 1 && this.runsOut(V, 0)) { this.eyes = null; return BOT_NEUTRAL; }
+      G.gone = true;
+    }
+    const out = this.act(V);
+    if (this.eyes) { this.eyes = null; if (out.rs && out.rs.m && now - NEWS.t < 1.5 / P.hz) return { ...out, atOnce: true }; }   // M145: the stick was up before the ball came, as a person's who shoots off the catch: no wait for a flick
+    return out;
   }
 
   // M129 (P.botCatchSee): HE HAS JUST GOT THE BALL. Till he has seen it and made up his mind (NEWS, above) no pass, shot, drive or turn: running, he carries on along his line,
@@ -295,9 +309,9 @@ class Bot {
     const N = NEWS; let G = this.got;
     if (!G || G.n !== N.n) {
       const iq = this.iq, lag = this.react + iq.readLag(), need = lag + P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag(), v = Math.hypot(pl.vx, pl.vz), p = playerBody.translation(), H = rules.on ? (rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl)) : goalFor(p.x);
-      const hands = N.t + P.botCatchHands, put = N.glass && Math.hypot(H.x - p.x, H.z - p.z) <= P.layupRange;
-      G = this.got = { n: N.n, ready: put ? hands : Math.max(hands, N.off + need), wait: true, v, vx: pl.vx, vz: pl.vz, brake: false };
-      if (now + 1e-9 >= G.ready) { G.wait = false; return null; }   // he has had it since before play went on: nothing new to see
+      const fly = flightOn(), hands = fly ? N.t : N.t + P.botCatchHands, put = !fly && N.glass && Math.hypot(H.x - p.x, H.z - p.z) <= P.layupRange;
+      G = this.got = { n: N.n, ready: put ? hands : Math.max(hands, N.off + need), wait: true, v, vx: pl.vx, vz: pl.vz, brake: false, need };
+      if (now + 1e-9 >= G.ready && !(fly && now - N.t < 0.05)) { G.wait = false; return null; }   // he has had it since before play went on: nothing new to see
       this.choice = null; this.pend = null; this.shot = null; this.spot = null;
       const F = NEWS.floor.filter((f, i, a) => i === a.length - 1 || a[i + 1].t >= simTime - lag);   // what he has watched, as late as he sees anything
       this.hist5 = { me: CTX.att, last: simTime, s: F.map(f => ({ t: f.t, m: f.m.map(({ id, ...o }) => ({ q: players.find(q => q.id === id), ...o })).filter(o => o.q.team !== CTX.att.team) })) };
@@ -307,18 +321,27 @@ class Bot {
     if (!G.wait || ctl.pending) return null;
     if (now + 1e-9 >= G.ready) {
       G.wait = false; if (this.thinkT < 0) { this.tempo = this.iq.tempo(); this.exNew = true; }   // a new possession: he has sized it up meanwhile
+      if (flightOn()) this.eyes = this.seenFloor(G.need);
       this.choice = null; this.pend = null; this.thinkT = now; return null;
     }
     const V = this.view(), near = V.dDef < this.k.protectDist, hold = { ...BOT_NEUTRAL, protect: near };
+    // M145: slow or standing he does not stand dead: he squares up to the rim on his pivot foot, the ball in to him (a light stick: more of it would start the dribble)
+    if (flightOn() && caughtBall() && (G.v <= this.k.moveSpeed || (G.brake && V.speed < 1))) return { ...BOT_NEUTRAL, ...botStick(V.ux, V.uz, 0.9 * P.catchDribbleStick) };
     if (G.v <= this.k.moveSpeed || deadBall()) return hold;
     if (!G.brake && rules.on) {   // where his run and then his braking take him
-      const s = Math.hypot(pl.vx, pl.vz), t = G.ready - now + s / (2 * Math.max(1, P.realDecel)) + 0.1;
-      if (isOut(V.p.x + pl.vx * t, V.p.z + pl.vz * t, 0.3)) G.brake = true;
+      if (this.runsOut(V, G.ready - now)) G.brake = true;
     }
     if (G.brake) return hold;
     // the speed he had, no more: R2 with the stick tilted as far as that takes (a jog's stick is a slide or a backpedal with a man near: it would slow him)
     return { ...BOT_NEUTRAL, ...botStick(G.vx, G.vz, Math.max(P.sprintMinStick, Math.min(1, G.v / (P.sprintSpeed * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult))))), sprint: true };
   }
+
+  // Does his run, `wait` s more of it and then his braking, take him over a boundary?
+  runsOut(V, wait) { const s = Math.hypot(pl.vx, pl.vz), t = wait + s / (2 * Math.max(1, P.realDecel)) + 0.1; return isOut(V.p.x + pl.vx * t, V.p.z + pl.vz * t, 0.3); }
+  // M145: the floor as he had it in his eyes when he made up his mind, `age` s ago ({ age, m: [{ id, x, z, vx, vz }] }).
+  seenFloor(age) { const F = NEWS.floor; let f = F[0]; for (const o of F) if (o.t <= simTime - age) f = o; return f ? { age: simTime - f.t, m: f.m } : null; }
+  // Where he takes man q to be `lag` s ago (0: now): where he saw him, run on the way he was going. Only while he acts on what he saw in flight (eyes); else null.
+  takes(q, lag = 0) { const E = this.eyes, o = E && E.m.find(o => o.id === q.id), t = E ? Math.max(0, E.age - lag) : 0; return o ? { x: o.x + o.vx * t, z: o.z + o.vz * t, vx: o.vx, vz: o.vz } : null; }
 
   // OFF THE BALL (the teammate has it): after a pass, cut to the rim and call for it back (a give-and-go: the
   // teammate's pass meets you on the run). Otherwise ask for it back after a moment. Square, at most once a second
@@ -441,7 +464,7 @@ class Bot {
     const t = defBody.translation();
     const lag = this.react + this.iq.readLag();
     this.hist.push({ t: simTime, x: t.x, z: t.z }); while (this.hist.length > 2 && this.hist[1].t < simTime - lag) this.hist.shift();
-    const q = def.on ? this.hist[0] : null;
+    const q = def.on ? this.takes(CTX.dfn, lag) || this.hist[0] : null;
     let dDef = 99, along = 0, side = 0;
     if (q) { const dx = q.x - p.x, dz = q.z - p.z; dDef = Math.hypot(dx, dz); along = dx * ux + dz * uz; side = -dx * uz + dz * ux; }
     // the lane: shut when the defender is ahead of you toward the rim and close to the line
@@ -450,7 +473,7 @@ class Bot {
     // 2v2: the help defender standing in the lane shuts it the same way
     let lane2 = lane;
     if (twoOn() && CTX.help) {
-      const h = CTX.help.h, dx = h.x - p.x, dz = h.z - p.z, al = dx * ux + dz * uz, sd = Math.abs(-dx * uz + dz * ux);
+      const h = this.takes(CTX.help) || CTX.help.h, dx = h.x - p.x, dz = h.z - p.z, al = dx * ux + dz * uz, sd = Math.abs(-dx * uz + dz * ux);
       if (al > -0.2 && al < dRim + 0.5 && sd < 0.9 + 0.25 * Math.max(0, al)) lane2 = Math.min(lane, this.iq.lane(Math.min(1, Math.max(0, (sd - 0.2) / 0.9 + (al > 2.5 ? 0.25 : 0)))));
     }
     const feet = { x: p.x, z: p.z }, three = isThreeSpot(feet, H);
@@ -465,7 +488,7 @@ class Bot {
     const hx = H.x - p.x, hz = H.z - p.z, dRim = Math.hypot(hx, hz) || 1e-6, ux = hx / dRim, uz = hz / dRim, lag = this.react + this.iq.readLag();
     const h = this.hist5 && this.hist5.me === me && simTime - this.hist5.last < 0.1 ? this.hist5 : (this.hist5 = { me, s: [] }); h.last = simTime;   // a new spell on the ball starts from now
     h.s.push({ t: simTime, m: botFoes(me) }); while (h.s.length > 2 && h.s[1].t < simTime - lag) h.s.shift();
-    const D = h.s[0].m.map(o => { const dx = o.x - p.x, dz = o.z - p.z; return { ...o, d: Math.hypot(dx, dz), along: dx * ux + dz * uz, side: -dx * uz + dz * ux }; });
+    const D = h.s[0].m.map(o => ({ ...o, ...this.takes(o.q, lag) })).map(o => { const dx = o.x - p.x, dz = o.z - p.z; return { ...o, d: Math.hypot(dx, dz), along: dx * ux + dz * uz, side: -dx * uz + dz * ux }; });
     let q = null, ahead = null;
     for (const o of D) { if (!q || o.d < q.d) q = o; if (o.along > 0 && o.along < dRim + 0.5 && Math.abs(o.side) < 0.9 + 0.25 * o.along && (!ahead || o.d < ahead.d)) ahead = o; }
     const V = { p, H, dRim, ux, uz, D, q, ahead, dDef: q ? q.d : 99, along: q ? q.along : 0, side: q ? q.side : 0, three: isThreeSpot({ x: p.x, z: p.z }, H), speed: Math.hypot(pl.vx, pl.vz), closing: pl.vx * ux + pl.vz * uz };
@@ -668,12 +691,8 @@ class Bot {
     // pass (teammate on the floor): when the defender is tight and the teammate is open, give it up and cut
     if (fiveFreeOn()) opts.push(...this.passOptions(V, sv, clock));
     else if (P.mateOn && ctl.state !== 'mate' && !(P.inboundRead > 0 && rules.on && isOut(mate.x, mate.z, 0.3))) {   // M89: a man still out of bounds (the thrower, just after his throw-in) is no receiver, as M90 in 5v5
-      const lm = iq.laneMargin(), mx = mate.x - V.p.x, mz = mate.z - V.p.z, md = Math.hypot(mx, mz), tn2 = defBody.translation();
-      // 2v2: open means away from the teammate's own guard (the help defender) too
-      const hp = CTX.help && twoOn() ? CTX.help.h : null, mOpen = (!def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5 * lm) && (!hp || Math.hypot(hp.x - mate.x, hp.z - mate.z) > 1.6 * lm);
-      // the passing lane: the defender's body must be well off the line to the teammate (it grabs anything in reach)
-      const lx = tn2.x - V.p.x, lz = tn2.z - V.p.z, along = Math.max(0, Math.min(md, (lx * mx + lz * mz) / (md || 1))), off = Math.hypot(lx - mx / (md || 1) * along, lz - mz / (md || 1) * along);
-      if (md > 2 && md < P.passRange && mOpen && (!def.on || off > 1.2 * lm)) {
+      const { ok, hp } = this.mateLane(V.p);
+      if (ok) {
         const tight = V.dDef < 1.2 ? K.passTight : 0, late = clock < 12 ? -K.passLate : 0, called = mate.calledT > simTime - 1.5 ? 0.5 : 0;   // 2v2: a person off the ball called for it
         // 2v2: the teammate is a full player who can score too, so moving the ball is worth more, and more again the
         // more open they are than the handler (their guard further from them than the handler's is from the ball)
@@ -809,10 +828,26 @@ class Bot {
     const k = Math.min(bound ? 0.28 : 1, l);
     return { ...BOT_NEUTRAL, ...(side ? botStick(run, back, k) : botStick(back, run, k)) };
   }
+  // Is the team-mate open, and the line to him (2v2's own test, M145: asked again as he lets go of a pass off a catch, keeps2)?
+  mateLane(p) {
+    const lm = this.iq.laneMargin(), mx = mate.x - p.x, mz = mate.z - p.z, md = Math.hypot(mx, mz), tn2 = this.takes(CTX.dfn) || defBody.translation();
+    // 2v2: open means away from the teammate's own guard (the help defender) too
+    const hp = CTX.help && twoOn() ? this.takes(CTX.help) || CTX.help.h : null, mOpen = (!def.on || Math.hypot(tn2.x - mate.x, tn2.z - mate.z) > 2.5 * lm) && (!hp || Math.hypot(hp.x - mate.x, hp.z - mate.z) > 1.6 * lm);
+    // the passing lane: the defender's body must be well off the line to the teammate (it grabs anything in reach)
+    const lx = tn2.x - p.x, lz = tn2.z - p.z, along = Math.max(0, Math.min(md, (lx * mx + lz * mz) / (md || 1))), off = Math.hypot(lx - mx / (md || 1) * along, lz - mz / (md || 1) * along);
+    return { ok: md > 2 && md < P.passRange && mOpen && (!def.on || off > 1.2 * lm), hp };
+  }
+  // M145: 2v2, a pass straight off a catch, as he lets go: the same test on the floor as it was his reaction and decision time ago. Shut: he keeps the ball and chooses again.
+  keeps2(pd) {
+    if (!pd.wait || pd.kind !== 'chest' || pd.target !== 'mate' || !twoOn() || fiveFreeOn() || rules.inbound || !this.got) return false;
+    this.eyes = this.seenFloor(this.got.need); const L = this.mateLane(playerBody.translation()); this.eyes = null;
+    if (L.ok) return false;
+    this.keepsPass(CTX.off, pd.kind, 'lane'); return true;
+  }
   // M90 (fiveFree): A PASS TO EACH OF THE FOUR TEAM-MATES, scored with the facts the 2v2 pass reads (is he open, does the ball get past the defenders,
   // a call), and what the pass gains: how much more room he has than the handler and how much better his shot is (P.passShot).
   passOptions(V, sv, clock) {
-    const K = this.k, iq = this.iq, lm = iq.laneMargin(), out = [], me = CTX.att, foes = players.filter(q => q.team !== me.team && playerOn(q)).map(q => ({ q, t: fivePos(q) }));
+    const K = this.k, iq = this.iq, lm = iq.laneMargin(), out = [], me = CTX.att, foes = players.filter(q => q.team !== me.team && playerOn(q)).map(q => { const s = this.takes(q); return s ? { q, t: s, v: s } : { q, t: fivePos(q) }; });
     const tight = V.dDef < 1.2 ? K.passTight : 0, late = clock < 12 ? -K.passLate : 0;
     // M95: both against the handler himself, up or down: what the pass gains. (2v2's flat 0.45 for moving the ball made each of two men the better option to the other:
     // 42% of passes came straight back within 2 s.)
@@ -822,7 +857,7 @@ class Bot {
       // M95: distance rules nobody out; whether the ball gets there decides, read from the pass's own flight against every defender (src/five.js)
       const m = fivePos(q), R = !fiveCanBind(q) ? { why: 'air' } : fivePassRead(q, foes, lm);
       if (R.why) { N.why[R.why] = (N.why[R.why] || 0) + 1; continue; }
-      const gp = fivePos(guardOf(q)), gap = Math.hypot(gp.x - m.x, gp.z - m.z);
+      const gp = this.takes(guardOf(q)) || fivePos(guardOf(q)), gap = Math.hypot(gp.x - m.x, gp.z - m.z);
       const called = q.f.mate.calledT > simTime - 1.5 ? 0.5 : 0, share = 0.5 * Math.max(-1, Math.min(1, (gap - V.dDef) / 2));
       const shot = P.passShot * (fiveShotOf(q, m, V.H, gap) - mine);
       out.push({ k: 'pass', to: q, how: R.kind, s: (K.passBase + tight + late + called + share + shot) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late, called, share, shot } });

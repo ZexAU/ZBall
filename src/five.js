@@ -121,7 +121,7 @@ const fiveVel = p => p === CTX.att ? pl : p === CTX.dfn ? def : p === CTX.off ? 
 // hands (M130): a pass out of a shot: { wait (s to the release), from(p, dir) (where the ball leaves his hands), speed, up (where his feet rise or fall to by then, m) }. Only the chest pass: there is no other with his arms alone.
 function fivePassRead(q, foes, lm, spot = null, from = null, now = null, hands = null) {   // now (M99): 'chest' or 'lob', the pass leaving his hands this moment: that one only, no wind-up to come. M98: spot: he stands there ({ x, z, vx, vz }) instead of where he is; from: thrown by a man there instead of by the handler
   // the ball leaves his hands a wind-up after he decides: he, the receiver and the defenders have all moved on by then
-  const wu = hands ? hands.wait : now ? 0 : P.passWindup + 1 / P.hz, b0 = from || playerBody.translation(), bv = from || pl, p = { x: b0.x + bv.vx * wu, y: from ? playerBody.translation().y : b0.y + (hands ? hands.up : 0), z: b0.z + bv.vz * wu };
+  const wu = hands ? hands.wait : now ? 0 : (from ? P.passWindup : passWait()) + 1 / P.hz, b0 = from || playerBody.translation(), bv = from || pl, p = { x: b0.x + bv.vx * wu, y: from ? playerBody.translation().y : b0.y + (hands ? hands.up : 0), z: b0.z + bv.vz * wu };
   const m = spot || fivePos(q), mv = spot || fiveVel(q), at = t => ({ x: m.x + mv.vx * (t + wu), z: m.z + mv.vz * (t + wu) });
   if (rules.on && isOut(m.x, m.z, 0.3)) return { why: 'out' };   // a man out of bounds is no receiver
   if (Math.hypot(m.x - b0.x, m.z - b0.z) < 1.5) return { why: 'near' };   // the game aims no pass at a man this close (passTarget, src/teammate.js): it would go straight ahead
@@ -149,7 +149,10 @@ function fivePassRead(q, foes, lm, spot = null, from = null, now = null, hands =
 function fiveKeepsPass(pd) {
   const me = CTX.att, bot = me && me.ctrl === 'bot' ? me.bot : null;
   if (!bot || !fiveFreeOn() || rules.inbound || !(pd.kind === 'chest' || pd.kind === 'lob')) return false;
-  const q = CTX.off, R = fivePassRead(q, players.filter(o => o.team !== me.team && playerOn(o)).map(o => ({ q: o, t: fivePos(o) })), bot.iq.laneMargin(), null, null, pd.kind, pd.fromShot ? shotPassHands(0) : null);
+  // M145: a pass straight off a catch: he acts on the floor as it was his reaction and decision time ago (Bot.takes), not on a hand that came into the lane since: that is news he has not had time for
+  if (pd.wait && bot.got) bot.eyes = bot.seenFloor(bot.got.need);
+  const see = o => { const s = bot.takes(o); return s ? { q: o, t: s, v: s } : { q: o, t: fivePos(o) }; }, foes = players.filter(o => o.team !== me.team && playerOn(o)).map(see); bot.eyes = null;
+  const q = CTX.off, R = fivePassRead(q, foes, bot.iq.laneMargin(), null, null, pd.kind, pd.fromShot ? shotPassHands(0) : null);
   if (!R.why) return false;
   bot.keepsPass(q, pd.kind, R.why); return true;
 }

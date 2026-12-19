@@ -159,6 +159,12 @@ on-ball bot's shot jump (`defenceMove`) already covers finishes. Only the on-bal
   from then, and at least `botCatchHands` (0.2 s, an estimate) from the catch. A rebound in layup range off the rim or glass waits for the hands only. Meanwhile:
   over `moveSpeed` it keeps its line at its speed, and lets the stick go if its run and a 6 m/s² stop would take it over a line; slower, it holds the ball (L2 with a
   man near). It then chooses on what it sees a reaction time late, having watched the others while the ball flew. Throw-ins have their own clock (M89).
+- He decides while the ball flies (M145, `botFlightThink`, 1; CJ, 20 Dec: "they dont need to wait after they catch because they're making the decision in flight"). The same sum, with
+  three changes. The clock of a pass starts with the first frame of the passer's wind-up (`NEWS.wind`). There is no wait for the hands (`botCatchHands` only counts with it at 0), a put-back
+  included: one rule for all news. What he chooses rests on the floor as it was that whole time ago, the others run on the way they were going (`Bot.eyes`, `takes`), and so does his last look
+  at the lane as he lets go of a pass off the catch (M99). The catch starts the act: a shot at once, without the stick's flick wait (`atOnce`); a drive's first step; a pass with a longer
+  wind-up, out of the hands `botPassHands` (0.25 s, an estimate) after the catch, in which he turns to the throw and draws the ball in (`passTurn`, `src/passing.js`). `fivePassRead` knows of
+  that longer wind-up. His mind made up but his run taking him over a line, he brakes first. Time left over: he runs on, or squares up to the rim on his pivot foot.
 
 ## Kept apart from the rating budget
 

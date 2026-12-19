@@ -230,7 +230,7 @@ function shotPassFrom(p, yaw, q, dir) {
   const off = wrap(to - a0), a = Math.abs(off) <= Math.PI / 2 ? a0 : Math.max(-most, Math.min(most, to));   // the ball is already on that side of him: from where it is
   return { x: p.x + Math.sin(yaw + a) * R, y: q.y, z: p.z + Math.cos(yaw + a) * R, a, R, turn: a - a0 };     // a - a0, not the short way: never round his back
 }
-const shotPassWait = S => Math.max(P.passWindup, Math.abs(S.turn) * S.R / Math.max(0.5, P.dunkHandSpeed));   // s from the press to the release
+const shotPassWait = S => Math.max(passWait(), Math.abs(S.turn) * S.R / Math.max(0.5, P.dunkHandSpeed));   // s from the press to the release
 function shotPassAsk() {
   if (!shotPassOpen()) return false;
   const p = playerBody.translation(), d = P.mateOn ? Math.hypot(mate.x - p.x, mate.z - p.z) : 0, g = pl.finGather;
@@ -257,7 +257,7 @@ function stepShotPass(dt) {
   if (!glass) { pd.a = a; pd.R = R; }
   const b = glass ? { ...q, ...glass.at } : q;
   ballBody.setTranslation(b, true); ballBody.setLinvel({ x: pl.vx, y: pl.vy, z: pl.vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  if (pd.t < P.passWindup || (!glass && (Math.abs(S.turn) > 0.02 && Math.abs(a - S.a) > 0.02 || Math.abs(R - S.R) > 0.01))) return false;
+  if (pd.t < P.passWindup || passWait() > P.passWindup || (!glass && (Math.abs(S.turn) > 0.02 && Math.abs(a - S.a) > 0.02 || Math.abs(R - S.R) > 0.01))) return false;
   if (pl.grounded && fiveKeepsPass(pd)) { setState('held', 'kept the pass'); return true; }   // M99; in the air there is nothing to keep it for: he would come down with it
   ctl.pending = null; passTo('chest', 'mate', dir, { from: { x: b.x, y: b.y, z: b.z }, speed: shotPassSpeed() });
   return true;
@@ -305,9 +305,9 @@ function stepBallControl(dt) {
     if (pd0.kind === 'shot') {                    // the hands bring the ball up to the shooting pocket along the shot's move (src/shooting.js)
       const mv = pd0.move || (pd0.move = shotMove(pd0)), a = shotStart(pd0, p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
       springTo(shotPath(mv, pd0.t, a, b), 40);
-    } else springTo(plAnchor('hold', p, pl.yaw), 40);
-    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : P.passWindup)) { const pd = ctl.pending; ctl.pending = null;
-      if (pd.kind !== 'shot' && fiveKeepsPass(pd)) { setState('held', 'kept the pass'); return; }   // M99 (5v5 bots)
+    } else { const q = pd0.wait ? passTurn(pd0, p) : plAnchor('hold', p, pl.yaw); springTo(q, 40); }
+    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : pd0.wait || P.passWindup)) { const pd = ctl.pending; ctl.pending = null;
+      if (pd.kind !== 'shot' && (fiveKeepsPass(pd) || (pd.wait && CTX.att.bot && CTX.att.bot.keeps2(pd)))) { setState('held', 'kept the pass'); return; }   // M99 (5v5 bots); M145 (2v2, off a catch)
       passTo(pd.kind, pd.target, pd.dir); }
     return;
   }
