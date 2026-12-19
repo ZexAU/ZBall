@@ -470,7 +470,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
-**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 20:00 to 22:00 an hour of games on his PC on the new main (the .cmd is started twice if it changed), `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** M129 is wanted too: it changes what a pass and a dribble bring.
+**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** M129 is wanted too: it changes what a pass and a dribble bring.
 
 **Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do: talked 14:06 to 14:14; M126 to M130, and the plans "What a player can see" and "Roles go". (4) L1 and L2: talked 14:37 to 14:54 ("agree with your conclusion"): M108 closed, our scores are not swapped one by one, the fast court is the way. The Mediator ran L1's code on 200 of the night's own games (29 judged, unseen): learned value 1.68% explained (0.99 to 2.40), all our scores together 0.49%, our best score 0.10%; better than each by more than chance; shuffled answers below 0. So L2's yes holds on his games too. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
 
@@ -509,6 +509,60 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
+
+## M134: One place for every run on CJ's PC: buttons in the ZBall window, the answer shown there
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: wanted before about 19:00, when the evening's games start
+Owner: agent
+Result: -
+Area: launcher/, docs/launcher.md
+CJ: start | new chat | The runs on your PC become buttons in the ZBall window, with the result shown there. No more hunting through folders. About 45 minutes; best before tonight.
+Roadmap: line 3, better UI and UX.
+Born from: CJ's words.
+Why: CJ, 19 Dec 15:27, after the graphics card test: "i dont like how it wrote the results to a different folder, which is also full of a ton of files. if we can streamline anything i need to interact with please". Today a run is a .cmd among about 100 files in `tools/`, its answer is in another folder, and he has to copy it into a chat. And on the night of 18 Dec a .cmd that had just been changed ran its old version first (sizes 5, the old settings), so he had to stop it and start it twice.
+Question it answers: can he start, follow and finish any run without opening a folder?
+Could never produce: the runs themselves (M100, M119, M120); anything in the game.
+Passes if: in the ZBall window he already has (the desktop shortcut), one "Runs" tile starts each run, shows in one plain line how it is going and what came out, and stops it; he never opens `tools` or `stall-runs`.
+Spec: a tile "Runs for Claude" high on the launcher's page, in its own style (the Train the bots tile shows how), a row each:
+(1) **Play games** (5v5 for the next learning): how long: 1 hour (the default), 2, all night (8). The same settings as `tools/stall-hunt.cmd` (`--builds average --sizes 5 --explore 0,0.2,0.5,0.5`), read from one place, so the two can never differ. Shows minutes left, games, errors.
+(2) **Graphics card test** (as `tools/court-bench.cmd`): shows possessions a second.
+(3) **Learning night** (as `tools/court-night.cmd`, M120, being built now: read its task and its file if it is in; if not, the row is hidden until the file exists, and takes its hours as the .cmd does). Until the Mediator says in `launcher/runs.json` (`learn: "ready"`) it shows "not yet: waiting for the dunk blocks" in place of the button.
+**Before a run starts:** the launcher updates first and starts itself again if it changed, so a run is always the newest version. A first-time setup the run needs (`court-setup`) is done by the same button, after it says how much it downloads. One run at a time; a second button says why it waits. The PC is kept awake. Closing the page stops nothing; closing the launcher's window warns first if it can.
+**When it ends:** the answer in one or two plain lines in the tile (games, errors, frozen; possessions a second), with the time, still there the next time he opens it. Each ended run is also written as one line to `stall-runs/latest.txt` (time, which, ended or stopped, the folder, the answer): the Mediator reads that from his PC. He is never asked to send a file.
+The .cmd files stay and work as before.
+Must not change: what the runs do and where they write; Play, Stats, Train; nothing typed on the page is ever run as a command.
+Switch: none (tools; nothing in `src/`).
+Pass lines: 1. On Linux with the launcher running and the page driven in Chromium: each row starts its run (shortened by a test setting), shows progress, ends, shows the answer after a reload and after the launcher is started again; Stop leaves no process behind. 2. The command lines the launcher builds for Windows equal what the .cmd files run, compared in a test; the settings live in one place. 3. An update that changes the launcher while a run was asked for: it restarts and the run starts once, new version. 4. A second run is refused, with a sentence. 5. One picture of the page at his window's size.
+Order (rule 18): all before the push.
+Reading rule: yes or no. Stop condition: none.
+Expected on CJ's PC: open ZBall, press Play games, 1 hour. Later the tile says how many games it played. Nothing to copy.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M135: The fast court stops giving things away: the ball can get away from a dribbler, and a shot takes time
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 45 minutes (30 building, 15 running)        For: before the learning night
+Owner: agent
+Result: -
+Area: tools/court/court.py, tools/court/check.py, tools/court/measure.js
+CJ: wait | - | After M120: the same folder. Wanted before the learning night.
+Roadmap: line 1, independent learning.
+Born from: M119's own list of holes (1 to 3), and M118's points 3 and 6.
+Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined"; a hole in the court is an outcome decided before the night: bots that learn from points find it within minutes and the night teaches nothing else. Three things cost something in the game and nothing on the court: holding the ball beside a defender, a shot, a sharp turn.
+Question it answers: is what wins on the court something that could win in the game?
+Could never produce: jumps, dribble moves, screens.
+Passes if: standing still with the ball beside a defender, shooting with a man a step away, and turning on the spot at full speed cost on the court what they cost in the night's real games.
+Spec: (1) **The bounce that gets away:** the `pickup` table (in `numbers.json` since M118) drawn as `dribble` is: "has to pick it up" ends his dribble: he may pass or shoot, not run on; the game's 5 seconds for a held ball closely guarded, if the game has it (`src/rules.js`), else nothing added. (2) **A shot takes time:** from the decision to the ball leaving the hand, by kind (jump, layup, dunk), measured in the night's logs by `measure.js` (M119's estimates: 0.4, 0.8, 1.0 s; measure, do not copy); he moves on as the game's shooter does, the contest is read at the release, the defenders see him begin. (3) **A sharp turn costs speed:** from `bodies` (from 6 m/s, 70 to 110 degrees keeps 40%, 150 to 180 keeps 20%).
+Must not change: what M119's checks hold; the door M120 uses (tell in the Results if it must).
+Switch: none (tools). Each of the three can be turned off in the file, for pass line 2.
+Pass lines: 1. `check.py` and `check.py --draws` ALL OK, with the new table drawn 100,000 times. 2. Each of the three, on and off, in a staged case of 10,000 drawings: a man holding the ball for 5 s at 0.7 m from a defender; a jump shot with a man coming from 2 m; a 180 turn at 6 m/s: within chance of the night's own numbers when on. 3. M120's learner still runs.
+Order (rule 18): all before the push.
+Reading rule: chance as in `--draws`. Stop condition: none.
+Expected in CJ's game: nothing.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M133: The slam is heard only when something slams
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
@@ -789,64 +843,6 @@ Order (rule 18): lines 1 and 2 before the push; 3 and 4 after it, on CJ's PC, by
 Reading rule: line 3 must beat its own 95% spread. Stop condition: if the team with it does not win, the switch goes to 0 and the Results say what a single try could not show (everybody doing it at once; defences that adjust). No second set of numbers by hand.
 Expected in CJ's game: 5v5 bots take the open shot more often and drive into a crowd less; fewer dunks than now (a third of all shots), more jump shots; passes when there is something in it.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M119: The fast court: ten bodies and a ball on the graphics card, thousands of games at once
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (75 building, 15 running)        For: can run beside M118; CJ double-clicks one file on his PC for line 2
-Owner: agent
-Result: done | The fast court plays with the real odds and passes its checks on a plain processor; how fast your card runs it waits for your double-click.
-Area: tools/court/ (court.py, view.html, bench), tools/court-setup.cmd, tools/court-bench.cmd
-CJ: look | mediator | Update ZBall, double-click tools\court-setup.cmd once (2.8 GB download), then tools\court-bench.cmd (about 4 minutes), and paste the last line it prints.
-Roadmap: line 1, independent learning.
-Born from: CJ's words (as M118).
-Why: as M118. And CJ, 17 Dec 11:52: "open up the rules to allow them to do anything". Last night: 5,295 games in 7.2 hours on 23 of his CPU's threads, about 17 possessions a second, and the bots could only pick from choices we wrote.
-Question it answers: how many possessions a second can his card play, when ten bodies may go anywhere and the ball may go anywhere?
-Could never produce: anything the simple court leaves out: jumps and arms as such, dribble moves, a body leaning on a body, screens as contact. What bots find here can be a hole in the simple court: so nothing goes into the game from it without being played there first.
-Passes if: on CJ's card it plays at least 100 times as many possessions a second as last night's run did, and on the viewer it looks like ten men and a ball on a court.
-Spec: Python with PyTorch, every game a row of one big tensor, so a step is the same sums for all; runs on a plain CPU too (the chat has no graphics card: build and test there with a few hundred games).
-**The court:** the real size, baskets and lines (README of the track files). Ten bodies as discs, who cannot overlap; each moves by the numbers of M118 (speed, start, stop, turn). 10 decisions a second.
-**What a player may do, and nothing else:** where to run and how fast (any direction, any speed up to his own); with the ball also: let it go towards any point at a chosen pace, or shoot. **No named choices, no plays, no score of ours, no list of good spots.** What comes of a pass, a shot, a dribble near a man and a loose ball is drawn from M118's tables. Until those are in, `numbers.example.json` in the same form with made-up odds, marked as made up; the form is agreed by this: one entry a table: `{name, outcomes: [...], axes: [{name, unit, edges}], p: [...], n: [...]}`, flat lists with the last axis fastest (outcomes last in `p`, adding up to 1).
-**Rules:** shot clock, out of bounds, two and three points, a basket gives the ball to the other side, throw-in from where the real ones happen; fouls off, as in the night. Start from real positions (M118's 2,000) or from the opening.
-**From M118 (Done, 19 Dec):** `tools/court/numbers.json` is in; read `passMid` in place of `pass` (a man beside the passer is not in the way), and give the court a `pickup` (a bounce that gets away and has to be gathered); its Results, points 1 to 6, in the archive.
-**A door for the learner (M120):** reset, step, what each man sees (bodies, ball, clocks, turned so that he always attacks the same way; the same whichever seat is who), points as they fall. **The viewer:** one HTML file that plays saved possessions from above, double-click to open, no install.
-**CJ's side:** `tools/court-setup.cmd` (once: its own Python and PyTorch in a folder of its own outside git's eye, nothing else on his PC touched; his card is an RTX 5070 Ti: PyTorch 2.7 or later built for CUDA 12.8 or later; say how big the download is before it starts; needs no administrator) and `tools/court-bench.cmd` (a minute: prints one line, possessions a second, and writes it to `stall-runs/court/`). A .cmd that updates itself runs the old version once: do not let these update themselves.
-Must not change: `src/`; his Python, if he has one.
-Switch: none (tools).
-Pass lines: 1. On the CPU, 256 games, 1,000 steps: no body over its top speed; no two bodies overlapping by over 5 cm; the ball always in exactly one state, with one owner at most; points added up equal the baskets; the same seed gives the same games. Each check shown to fail once on a court broken on purpose. 2. On CJ's card: at least 1,700 possessions a second (100 times last night's), with random players; the line printed. 3. The viewer: ten possessions of players who simply run at the ball and shoot near the rim, looked at by the Agent as stills. 4. With M118's real numbers in: shots, passes and steals drawn 100,000 times come out as the tables say.
-Order (rule 18): lines 1 and 3 before the push; line 2 is CJ's double-click; line 4 the Mediator's once M118 is in.
-Reading rule: line 2 is read from three runs of a minute, the lowest counts. Stop condition: under 170 a second (10 times) on his card: stop, say where the time goes, and do not build M120 on it.
-Expected in CJ's game: nothing. A window that prints how many possessions a second his card plays, and a page with dots playing ball.
-Results (Agent): (19 Dec; started 12:08)
-**Files, all new, nothing in `src/`:** `tools/court/court.py` (the court, the door, two senseless players, the film maker), `check.py`, `bench.py`, `view.html`, `example.py` and the `numbers.example.json` it writes, `.gitignore`; `tools/court-setup.cmd`, `tools/court-bench.cmd`; the M119 bullet in `docs/STATE.md`. Commits: 9992dd4 (the form, pushed early for M118) and the one with this text. No regression run: nothing of the game changed.
-**It plays with M118's real odds** (`numbers.json` came in while this was being built; without that file it falls back to the made-up ones).
-**Line 1 (`python check.py`, CPU, 256 games, 1,000 steps): pass,** for players by the dice (Random) and for ten who all run at the ball (Chase):
-| | over top speed | overlap | ball in a wrong state or with a wrong owner | points without a basket | games that differ, same seed |
-|---|---|---|---|---|---|
-| Random / Chase | 0 / 0 m/s | 3.0 / 3.0 cm | 0 / 0 | 0 of 782 / 0 of 1,896 | 0 / 0 |
-| broken on purpose | 4.66 m/s | 62 cm | 15,047 | 360 | 256 |
-Also: 15-second games, so that many end (same checks, 0 wrong); each man sees the same from every seat and either end (difference 0); a man who stands with seven others up against him moves 0.0000 m.
-**Line 2: not done, CJ's double-click.** Here, on 2 cloud threads: 331, 357, 348 possessions a second (10 s runs, 1,024 games), already 19 times the night's 17. The bench does three runs of a minute in one double-click and prints the lowest, as the reading rule asks (about 4 minutes, not the Spec's one). Its players' possessions last about 7 to 11 s against the night's 7.4, so the count is not blown up by short ones; it prints court seconds a second too.
-**Line 3: done.** `view.html` holds ten possessions of Chase, looked at as 40 stills. They are scrums, as "everybody runs at the ball" must be. The first stills showed a real fault, now mended: a crowd could shove the man with the ball over the line. Now a body can be stopped, never pushed. New possessions: `python court.py --film FILE.html`.
-**Line 4 (the Mediator's; run here too, as the odds are in): `python check.py --draws`.** Pass, two seeds: 100,000 draws a table by itself and 1,000 steps in play of 1,024 games for each kind of player; every cell with 100 or more draws within chance (seed 7: 0 too far off; seed 8: 0). Passes, shots and steals among them. With the dribble odds spoilt by 1 point the check flags 92. In play only a few cells of the pass and shot tables get 100 draws (17 of 288 for `passMid`, 16 of 360 for `jump`): these players are senseless and go to few places.
-**What I settled, for the Mediator to overrule:**
-- Passes are drawn from M118's `passMid`, not `pass`, and throw-ins from `throwin`: M118 shows `pass` can be cheated. `pass` is used only if `passMid` is missing.
-- A drawn "caught" needs a team-mate who can be there, and who is within 0.65 m of the ball when it comes; otherwise it is loose. So nobody catches better than the tables, but a badly aimed pass does worse.
-- Rules beyond the Spec's list, from `src/rules.js`: 5 s to throw in, 14 s after an attacker's rebound off the ring, the clock stopped at throw-ins (after a basket only in the last two minutes), a 10-minute game.
-- A shot from behind the board never goes in, until M111. From beyond x 12.80 at the sides (the corners) it takes the odds of 60 to 90 degrees.
-**Left out, so possible holes for M120:**
-1. **No `pickup`** (M118: the bounce gets away, 14.5% a second with a man at 0.6 to 0.8 m, commoner than a poke). Here he may stop and go as he likes, so holding the ball beside a defender is safer than in the game.
-2. A shot leaves at once. In the game a jump shot takes about 0.4 s, a layup's gather 0.8, a dunk's 1.0, and the man runs on meanwhile.
-3. A sharp turn costs only what `turn` and `decel` cost; M118 measured more (40% of the speed kept at 70 to 110 degrees).
-4. The thrower can be crowded: after 3 s he throws from where he is if he is within 1.5 m of the spot. Random: 56 throw-ins in 100 s of 256 games; Chase, all ten in the way: 924.
-5. In a packed scrum the whole game's step is sometimes cut short so nobody overlaps: 10% of Chase's steps, 0.01% of Random's.
-6. The rebound and loose-ball tables by side and by man are not read; `take` decides, man by man.
-**Setup failed on CJ's PC, mended (19 Dec, 14:40):** his `.python` held the whole `python.zip` (right SHA-256) and an empty `tmp`, no `tools`: it stopped at the hash check or the unpacking. `court-setup.cmd` called `tar.exe`, `certutil` and `findstr` by bare name, so a program of the same name on his PATH could be taken. Likely tar: on that same zip here, GNU tar 1.35 (the kind Git brings) stops with "does not look like a tar archive", exit 2, and bsdtar (the kind Windows has) unpacks it, exit 0. Not proven on his PC: which program ran there was not seen. Now curl, certutil, findstr and tar are called by full path in `%SystemRoot%\System32`, python.exe must be there after the unpacking, and the window names the step that failed. The mended file has not run on Windows either; CJ's next run is the test.
-**Not checked:** the two .cmd files have never run on Windows (Wine crashes here). Checked instead: both downloads exist (Python 14.5 MB, its SHA-256 is compared; PyTorch 2.11.0 for CUDA 12.8, 2.75 GB), pip finds every Windows package it needs, the court runs on that same PyTorch version, and a run on PyTorch's dummy device finds no tensor left on the processor and nothing read back within a step. Nothing has run on a graphics card. "Same seed, same games" holds on one machine, not between a card and a processor.
-**One mistake in my own check:** its first run on the real odds flagged 1 of some thousands, a very rare `rimTime` outcome with a handful of hits, judged by a bell curve that does not hold there. It now counts such cells exactly (Poisson); the change came after seeing that.
-**Proposed:** a `pickup` and the time a shot takes to leave the hand, before M120's night.
-**What CJ should expect in the game:** nothing. A window with a number of possessions a second, and `tools/court/view.html`, dots playing a scrum.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
