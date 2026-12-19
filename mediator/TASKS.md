@@ -853,9 +853,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M125: The foot that lands in a layup or dunk stays where it comes down
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: -
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: -
 Owner: agent
-Result: -
+Result: done | In a layup or dunk, a bumped player's landing foot now stays where it comes down; about 1 drive in 75 he takes a quick extra step instead.
 Area: src/anim.js, tools/gather-steps.js
 CJ: -
 Roadmap: line 3, better UI and UX.
@@ -871,7 +871,30 @@ Pass lines: 1. `node tools/regression.js` "same as baseline", browser; `npm run 
 Order (rule 18): lines 1, 2 and 4 before the push; line 3 the Mediator's.
 Reading rule: exact, seeded. Stop condition: if it only goes by letting the foot skate, stop and say so.
 Expected in CJ's game: hard to notice: no small foot jumps in traffic.
-Results (Agent): -
+Results (Agent): built, commits fce5468 and dd049a1. Started 17:20, pushed about 18:50: well past the 25 minutes, see the end.
+**Files:** src/anim.js (`animPGFeet`, the gather's branch only), tools/gather-steps.js (what each foot and the body did per picture in `--json`; two new counts: "coming down" = a foot over its spot moved over 2 cm in its last 5 cm, "again" = the extra step). Outside the Area: docs/research/foot-skate.md 11.1 and two pictures, docs/STATE.md (my bullet).
+**What changed, three lines:** (1) a shove no longer moves the spot of a foot that is over it with only the way straight down left (`F.down`, about the last 4 cm of height): moved then, it can only jump. (2) After a shove, if the plant foot will not last to the take-off, the quick extra step (M68's, 0.04 to 0.1 s) is taken by 0.1 s before the jump; it waited until the leg was at full stretch, often too late to step. (3) M68 left the foot down, dragged, if the leg ran out in the last 5 ms; now it pushes off there as it did before that.
+**The trace, on main as it was when I started (dffe7df), seeds 21 to 28, 186 gathers.** It was 20 pictures, not your 9: main's drives have changed since. 14 = your rule. 2 = a planted foot dragged after a shove at the very end (23, 2v2, 179.0 s; 27, 5v5, 234.9 s). 4 in the run-in, two causes, neither the same rule, so **not mended**:
+- 3 (21, 5v5, 141.7 s; 22, 2v2, 136.6 s; 25, 5v5, 17.6 s): the gather begins one picture after a foot has lifted. Its toe is still on the floor, the gather restarts its step as "a foot already in the air", and it is carried with the body for a picture (5 to 7 cm). Tried in a copy: not carrying a foot that low takes all three away.
+- 1 (25, 2v2, 115.0 s): 2.1 cm, the landing of a running cut's foot, before the gather. Cause not traced.
+**Line 1, met:** `node tools/regression.js` same as baseline, browser and headless, on; the same in the browser with `gatherSteps` 0 (`ZBALL_GAIT=planted ZBALL_AP='{"gatherSteps":0}'`). The regression compares play, not drawn feet; every changed line sits inside `if (S.gs)`, which is never set with the switch off. `npm run check` exit 0 on the final code, merged with M105, M129 and M133 (M137, tools only, came in after). Baseline not re-recorded.
+**Line 2, met:** scripted, 80 gathers: slide max 0.5 cm, over 2 cm 0, coming down 0, plant foot missing 0 of 80, extra steps 0.
+**Line 3 (yours; I ran it too).** Merged code, seeds 21 to 28, 152 gathers, the same games before and after:
+| | before | after |
+|---|---|---|
+| pictures with a landing or planted foot moving over 2 cm, in the gather | 13 | 0 |
+| the same in the run-in | 0 | 0 (the 4 above do not come up in these games; their cause is still there) |
+| pictures with a foot moving over 2 cm in its last 5 cm of coming down | 20 | 0 |
+| no plant foot at the take-off | 1 of 151 | 1 of 151 (27, 5v5, 117.5 s) |
+| gathers with the extra step | 0 | 2 |
+On main before the merge (186 gathers; before the correction below): 16 to 0 in the gather, 4 and 4 in the run-in, 28 to 0 coming down, no plant foot 2 to 1, extra steps 0 to 7.
+**Line 4, looked at:** `docs/research/foot-skate/m125-landing-before-after.png` (seed 21, 5v5, 59.8 s, before above, after below, on the code before the merge; other players hidden). Before, the right foot moves forward against the court line as it lands; after, it lands where it was coming down. `npm run sheet:gather` looked at too: CJ's layup is two steps as in M68.
+**Stop condition, not reached:** no foot skates to make it go.
+**For you to judge:** the extra step looks like a quick skip: the same foot twice, both feet off the floor for about 0.05 s (`m125-extra-step.png`, seed 21, 5v5, 9.2 s, before the merge). It comes only after a shove.
+**My mistake, found and mended before the push:** the first version of (2) also gave one scripted 8.3 m/s drive, with nobody near, an extra step. It now needs a real shove.
+**Not checked:** CJ's own log; online on two screens (`check:snapshot` passes); how it looks in play.
+**Why it ran long:** the watched seeds were run several times (about 5 minutes each), and main's play changed under me, so they were run again on the merge. More running than rule 10 asks for.
+**Proposed follow-up (small):** the run-in carry above: a foot whose toe is still on the floor is not carried.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
