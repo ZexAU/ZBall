@@ -676,9 +676,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M127: Any body can jump: for a rebound, at a shot, at a finish
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: second of three for tonight's learning; can run beside M126
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: second of three for tonight's learning; can run beside M126
 Owner: agent
-Result: -
+Result: done | Any bot now goes up for a ball he can reach sooner that way, and any defender near a shot or a finish goes up at it; nearly half of the new jumps at jump shots are too far off to bother the shooter much.
 Area: src/help.js, src/teammate.js, src/five.js, src/offball.js
 CJ: -
 Roadmap: line 1, independent learning.
@@ -694,7 +694,29 @@ Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded with it on.
 Order (rule 18): lines 1, 2 and two games of line 3 before the push; the rest the Mediator's.
 Reading rule: the spread over games. Stop condition: if over half the jumps are for nothing, the reading of when is wrong: stop and show ten.
 Expected in CJ's game: bodies go up in a crowd under the rim; help defenders leave their feet at a layup.
-Results (Agent): -
+Results (Agent), 19 Dec:
+- **Commits** 6213443 (the change), a7cc6dd (merged with M126, baseline recorded again from the merged code), f9ad8e2 (stills). `src/help.js` (`jumpFlight`, `ballJumpNow`, `shotJumpNow`, `jumpStep`, `jumpMove`, `airHands`, `jumpHands`; `rimJumpNow` no longer asks for the rim job), `src/five.js`, `src/teammate.js`, `src/tuning.js`, `src/panel.js` (the switch, Player folder), `src/bugroots.js` (generated), `tools/jump-count.js` (new), `tools/baseline.txt`, `CLAUDE.md`, `docs/STATE.md`, `docs/reach.md`, `docs/headless-sim.md`, `mediator/evidence/m127-sheet.jpg`.
+  **Outside the Area:** `src/bot.js`, two lines: the man on the ball and his guard get the same reading of a loose ball (the guard's bot never jumped for a rebound; the handler keeps his old rule as well). `src/offball.js` needed no change.
+- **Line 1.** Off (`node tools/regression.js --node --set jumpAll=0`): "same as baseline", before the merge against the old baseline and after it against M126's. On: only the 2v2 part differs; re-recorded, browser and headless agree. `npm run check` on the merged code: exit 0. Before the merge it stopped at `shot-live.js`'s elbow line twice (the known random one); alone it then passed 4 of 4 here and 4 of 4 on main, and the checks after it passed.
+- **Line 2.** `node tools/jump-count.js staged`: a ball dropped between two men of different sides, 1.1 m apart, six drops (nearer one, nearer the other, between). On: both leave the floor in 6 of 6, 0.18 to 0.26 s after the drop; the ball is held in the air after 0.58 to 0.61 s by the man whose hands reach it first. In one drop that is the man not told to fetch it. Off: nobody jumps (6 of 6), the man told has it after 0.83 s, standing.
+- **Line 3, all four games** (`node tools/jump-count.js --seeds 1-4`, 5v5, merged code, `[--set jumpAll=0]`):
+
+  | | off | on |
+  |---|---|---|
+  | Rebounds | 71 | 89 |
+  | taken in the air | 5 (guard 3, handler 2) | 53 (guard 25, spot 10, help 10, handler 8) |
+  | Jumps for a loose ball, not the handler's | 0 | 60: had it 37, beaten to it 23, for nothing 0 |
+  | Jumps at a finish, not the guard's | 2 | 18: a hand at the ball in 18 |
+  | Jumps at a jump shot, not the guard's | 0 | 68: a hand at the ball in 8 |
+  | Off the floor per jump | 0.63 s | 0.66 s |
+
+  "For nothing" for a loose ball: nobody touched it and he did not get it. "Beaten": somebody else had it, or it was touched, first. **Correction:** one 2v2 game before the merge had 1 for nothing in 4.
+- **Stop condition (over half for nothing): not tripped, but close in one kind.** Jumps at a jump shot by men other than the guard: measured by the game's contest model at the release, 37 of 68 were worth 0.1 or more, so 31 of 68 (46%) did next to nothing. Judged instead by a hand reaching the ball, 60 of 68 missed, but so do the guard's own (37 of 54). The cause is the range the Spec names: `defBlockRange` is 2.5 m, read once as the shot starts, whichever side of the shooter he is on. All new jumps together: 32 of 146 for nothing (31 at jump shots, 1 at a finish worth under 0.1).
+- **In passing, not line 4** (the same four games, off then on): points a possession 1.08, 1.02; offensive rebounds 27%, 19%; turnovers 148, 120. By seed the points a possession go 1.11, 1.20, 1.05, 0.96 off and 0.96, 0.99, 0.90, 1.25 on, so the difference is inside the spread.
+- **Choices made.** (a) He reads a loose ball his reaction time after the last thing it met (the Spec gives a delay only for shots). (b) How high: his own defending vertical (`ownTakeoff`) on both sides, 0.70 m for the average build. (c) In the air he keeps his run's speed and does not steer; the guard's own jump still swaps it for the small lunge. (d) The look-ahead near the hoop is new: `icPath` gives no reading there, and that is where rebounds are. It stops where the ball meets the ring or the glass. (e) He does not jump if he would land over a line with it. (f) A pass of his own side is left to its receiver; the other side may jump at a lob. (g) `fiveActor` now gives the men off the ball their jump, and one in the air starts running when he lands. (h) His hands are drawn up, since they now catch.
+- **Not done, or still wrong.** (1) The same man has two jumps in the game: 1.08 m with the ball (`jumpSpeed`), 0.70 m defending. That was there; the Spec says not to change heights. A person off the ball still jumps with the ball handler's. Proposed follow-up. (2) Proposed follow-up: a jump at a jump shot only when his hand can come near the release (`defContestModel` at his place), for the guard too. (3) In 2v2 `icBodies` (`src/intercept.js`) still counts the help man as standing for a loose ball. (4) A pass read (M95) does not know a man is in the air. (5) In a still the hands go through the net at a ball just over the ring: arms meet neither net nor ring. (6) The person's catch in the air (Cross, off the ball or helping) runs the same code but no test pressed it; `npm run check:online` and `npm run sim:test` were not run; the play link was not republished.
+- **Looked at:** `mediator/evidence/m127-sheet.jpg` (5v5, seeded, the browser): two rebounds with both sides up and hands raised (two stills each), one jump shot with a second defender up at it. No still of a help man at a finish.
+- **What CJ should see:** under a miss two or three men of both sides leave the floor with their hands up, and rebounds are taken over the heads; a second defender jumps at shots near him, sometimes from too far.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
