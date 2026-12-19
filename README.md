@@ -503,8 +503,8 @@ until the browser draws frames, so the regression check and the headless sim run
   and goes "ooh" and "aww". A shared arena reverb ties it together. Browsers keep a page quiet until it is used, so the
   first key press, click or touch starts it. M toggles it.
   The rim clanks once a shot (`brickByShot`, M76): in full for a shot from 6 m or further, half as loud from 3 to 6 m, not at
-  all for a dunk, a lay-up, a shot from nearer or a loose ball. Only a miss clanks, and only off the outside of the rim (the ball's
-  centre at or beyond the ring as it touches; `brickMissOnly`, M112).
+  all for a dunk, a lay-up, a shot from nearer or a loose ball. Only a miss clanks, off the outside or the top of the rim (the
+  ball's centre at or beyond the ring as it touches, M112, or 5 cm or more above it, M121; `brickMissOnly`), not off its inside face.
 - **Callouts.** Kept small and short. Big ones only for dunks, threes, blocks, and-ones and the final; a small one for a
   swish, a bank, a steal, a shot clock violation and a streak. Gold for your team, red for theirs.
 - **Online.** The host decides every cue (sound, callout, shake, rim flash) and sends them in its snapshots

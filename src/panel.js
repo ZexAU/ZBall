@@ -218,7 +218,7 @@ add(fS, 'shotInherit', 0, 1, 0.01, 'Momentum carried', 'How much running speed a
 const fH = gui.addFolder('Hoop and shot quality');
 add(fH, 'hoopBack', 0, 1, 1, 'Hoop stands back (0/1)', 'M115. On: the base stands behind the wall and an arm leans out to the board, so nothing is in the way on the floor. Off: the old pole and padded base just behind the end line.', hoopSupportCheck);
 add(fH, 'brickByShot', 0, 1, 1, 'Rim clank by the shot (0/1)', 'M76, sound only. On: a long shot clanks off the rim in full, a mid-range one more quietly, a dunk or lay-up not at all, and once a shot. Off: every touch of the rim clanks.');
-add(fH, 'brickMissOnly', 0, 1, 1, 'Only misses clank (0/1)', 'M112, sound only, with Rim clank by the shot on. On: a shot that goes in never clanks, and a miss clanks only off the outside of the rim. Off: a shot that drops in off the rim clanks too.');
+add(fH, 'brickMissOnly', 0, 1, 1, 'Only misses clank (0/1)', 'M112, sound only, with Rim clank by the shot on. On: a shot that goes in never clanks, and a miss clanks off the outside or the top of the rim, not off its inside face. Off: a shot that drops in off the rim clanks too.');
 add(fH, 'brickLong', 4, 9, 0.1, 'Full clank from (m)', 'With Rim clank by the shot on: shots from here or further clank in full.');
 add(fH, 'brickShort', 0, 6, 0.1, 'Any clank from (m)', 'With Rim clank by the shot on: shots from nearer than this make no clank.');
 add(fH, 'brickMid', 0, 1, 0.05, 'Mid-range clank level', 'With Rim clank by the shot on: how loud a mid-range clank is, as a share of a long one.');

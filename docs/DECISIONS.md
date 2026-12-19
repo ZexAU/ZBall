@@ -109,7 +109,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 
 | Decision | Source |
 |---|---|
-| A miss that lands on top of the rim and bounces out is a brick: it clanks, also when the ball's centre is just inside the ring. [CJ, 19 Dec 03:54, asked "Should a miss that lands on top of the rim and bounces out clank?": "gotcha. as you suspected, it would be a brick"] Not in the code yet: M112 keeps it silent, as its Spec says. | `mediator/TASKS.md` M112 Results |
+| A miss that lands on top of the rim and bounces out is a brick: it clanks, also when the ball's centre is just inside the ring. [CJ, 19 Dec 03:54, asked "Should a miss that lands on top of the rim and bounces out clank?": "gotcha. as you suspected, it would be a brick"] In the code since M121 (19 Dec; Part E). | `mediator/TASKS.md` M112 Results, M121 |
 | Design principles hold: outcomes predictable, the ball is lost only through another player's action, shot drift capped by direction, meter green depends on hold time only, every feel value a slider, inputs respected. | `docs/design-principles.md` ("standing decisions from the game's director") |
 | Inputs are respected: prefer visible counters (position, reach, timing) to hidden probability overrides; assists bend an input a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0. | `docs/design-principles.md` principle 9; `CLAUDE.md` |
 | Bots go through the shot meter: a bot's shot is graded from a hold time with an error drawn from its rating, no direct make chance. [CJ] | `docs/ai-architecture.md` Decided, 13 Dec |
@@ -227,4 +227,5 @@ or checked; "claimed" means a chat said so without a check anyone can repeat.
 | Realistic movement, Arcade kept unchanged (T36) | Step 1 only, on `Animation` (d44ead5), default on /test/: stops, curves, plants (the Agent's own model, not the sandbox's). CJ, 16 Dec: "correct concept, wildly misses the feel mark" | `node tools/move-drill.js`; Arcade: regression run identical to the old baseline except the settings line |
 | The sandbox's whole character behind the Gait switch, /test/ planted by default (T30) | On `Animation`, not on main | `npm run check:pose` both gaits; CJ's bug log replayed and measured (16 Dec) |
 | Switch rule (Part B) | Rule only; the register is in `docs/STATE.md` | - |
+| A miss that lands on top of the rim is a brick and clanks (CJ, 19 Dec 03:54) | Yes, M121, inside `brickMissOnly` (on) | `node tools/brick-count.js --seeds 1-2`: 23 of 23 misses from 3 m or more that touch the rim clank once, shots that went in 0. Counted, not listened to |
 

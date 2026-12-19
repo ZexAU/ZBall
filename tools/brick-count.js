@@ -1,5 +1,6 @@
 // brick-count.js (M76): which rim sounds a seeded bot game plays, by the shot the ball came from, whether it went in (M112) and where it first touched the rim
-// (inside: the ball's centre nearer than the ring's radius, read here from the ball at the step it touched, not from the game's cue). Headless: the game's frame cues (fxFrame, src/fx.js) run every
+// (outside: the ball's centre at or beyond the ring's radius; on top: inside the radius and 5 cm or more above the ring, M121; inside: the inside face. Read here from the ball at the step it touched,
+// not from the game's cue). Headless: the game's frame cues (fxFrame, src/fx.js) run every
 // 2 steps as at 60 frames a second, with the sounds counted instead of played.
 //   node tools/brick-count.js [--seeds 1-3] [--size 2] [--set brickByShot=0] [--set brickMissOnly=0]
 'use strict';
@@ -21,7 +22,7 @@ const GAME = `(() => { ${TS.applyJs(RUN.settings)}
   while (rules.phase !== 'over' && simTime < 2400) {
     for (let i = 0; i < 2; i++) { window.__demo.play(1, pad);
       if (ctl.state !== 'free' && !track) cur = null;
-      if (lastRimHit !== rim) { rim = lastRimHit; const r = row(), b = ballBody.translation(), h = hoopFor(b.x); if (!r.touches++) r.first = Math.hypot(b.x - h.x, b.z - h.z) >= h.R ? 'outside' : 'inside'; } }
+      if (lastRimHit !== rim) { rim = lastRimHit; const r = row(), b = ballBody.translation(), h = hoopFor(b.x); if (!r.touches++) r.first = Math.hypot(b.x - h.x, b.z - h.z) >= h.R ? 'outside' : b.y - h.y >= 0.05 ? 'on top' : 'inside'; } }
     fxFrame(2 / P.hz, activeCam);
   }
   fxPlay = was; startShotTrack = st0; endShot = end0;
@@ -29,12 +30,13 @@ const GAME = `(() => { ${TS.applyJs(RUN.settings)}
   return JSON.stringify({ wrong, S: S.map(s => ({ k: s.k, shots: s.shots, made: s.t ? (s.made ? 'yes' : 'no') : '-', first: s.first || '-', touches: s.touches, clanks: s.clanks, level: s.level })), other, dunkCue, err: !!fxFrame.err, end: simTime + ' ' + score.makes + '/' + score.att });
 })()`;
 (async () => {
-  const T = {}, O = {}, W = {}; let dc = 0;
+  const T = {}, O = {}, W = {}, far = { n: 0, once: 0, none: 0 }; let dc = 0;
   for (let s = S0; s <= S1; s++) {
     const c = await createContext({ seed: s, settings: { mateOn: SIZE > 1, defOn: true, rulesMode: 'full', gameMinutes: 10 } }), g = JSON.parse(c.run(GAME));
     console.log('seed ' + s + ': ended ' + g.end + (g.err ? ', THE CUE CODE THREW' : '')); dc += g.dunkCue; if (g.err) process.exitCode = 1;
     for (const k in g.other) O[k] = (O[k] || 0) + g.other[k];
     for (const k in g.wrong) W[k] = (W[k] || 0) + g.wrong[k];
+    for (const q of g.S) if (/^(long|mid)/.test(q.k) && q.made === 'no' && q.touches) { far.n++; if (q.clanks === 1) far.once++; if (!q.clanks) far.none++; }
     for (const q of g.S) { const key = [q.k, q.made, q.first].join(' | '), a = T[key] = T[key] || { shots: 0, touches: 0, clanks: 0, level: 0, most: 0 };
       a.shots += q.shots; a.touches += q.touches; a.clanks += q.clanks; a.level += q.level; if (q.shots) a.most = Math.max(a.most, q.clanks); }
   }
@@ -42,6 +44,7 @@ const GAME = `(() => { ${TS.applyJs(RUN.settings)}
   for (const k of Object.keys(T).sort()) { const r = T[k]; console.log(`| ${k} | ${r.shots} | ${r.touches} | ${r.clanks} | ${r.clanks ? (r.level / r.clanks).toFixed(2) : '-'} | ${r.most} |`); }
   const sum = f => Object.keys(T).filter(f).reduce((n, k) => n + T[k].clanks, 0);
   console.log('clanks on a shot that went in: ' + sum(k => k.includes('| yes |')) + '; on a miss: ' + sum(k => k.includes('| no |')));
+  console.log('misses from 3 m or more that touched the rim: ' + far.n + ', clanked once: ' + far.once + ', silent: ' + far.none + ', more than once: ' + (far.n - far.once - far.none));
   console.log('jump shots whose roll was not what happened: rolled a miss but went in ' + W.in + ' (' + W.inTouched + ' touched the rim), rolled a make but missed ' + W.out + ' (' + W.outTouched + ' touched the rim); with no roll ' + W.none + ' (' + W.noneIn + ' went in)');
   console.log("the dunk's own cue: " + dc + '; other cues: ' + Object.entries(O).sort().map(([k, n]) => k + ' ' + n).join(', '));
 })();
