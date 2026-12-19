@@ -459,6 +459,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 - **Left over from H1 (19 Dec, 17:15; not CJ's words):** (a) in 2v2 a pass sent straight back at once is mostly lost (91% when the first pass flew 0.1 to 0.2 s): the passer may not catch again for 0.4 s (src/players.js about 188; a reading, not tested). (b) After M129 every man still goes at the first instant he may; real players mostly look first. (c) The ball goes straight back to the passer 39% of the time, 27% in the NBA. **For the sim (M138, M135): the same moment, counted the same way, not the flat 0.2 s of M120.**
 - **Left over from M133 and M125 (19 Dec evening; not CJ's words):** (a) the whoosh of a pass plays when the ball changes hands, not at a pass: 323 of 661 (`fxS.lr`, src/fx.js). (b) 9 of 34 made dunks have no clang: the gripping hand misses the ring by 0 to 3 cm of arm (`dunkGripTake`). (c) In the run-in, a foot whose toe is still on the floor is carried 5 to 7 cm when the gather begins (3 cases in 186).
 - **Left over from M116 and M110 (19 Dec, 21:21; not CJ's words):** (a) "a clean, open dunk goes in 97%" still stands in My Player, the tuning panel and the README (src/menu.js 94, src/panel.js 240, 278 to 281); not so since M50. (b) `tools/mocap/shot-live.js` fails about once in 50 starts by the clock the page opens with: pin it.
+- **Left over from M139 (19 Dec, 22:10; not CJ's words):** one dunk with a man going up in front of it in `tools/regression.js`, so that the baseline sees M128 and M139.
 
 ## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
@@ -491,7 +492,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
-**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** **Changed 16:34 (CJ): no learning night tonight at all; the sim comes closer first (the plan of that name). Tonight his PC plays real games on the fixed game, all night, with M137's finer recording: M128, M136 and M105 in and checked before it starts; then whenever he is done with his PC (he asked why 22:00, 16:38: it was only the Mediator's guess).** **Cleared 18:30: M126 to M129, M131, M133, M105 and the finer recording (M137) are in and checked. M136 is in and checked (21:10). M139 not unless the Mediator has checked it.** 20:42: CJ is home and builds on for a few hours: M136, M139 and whatever else lands is reviewed first, and the games start when he goes to bed. In the morning: the odds read again (`measure.js`), the mirror on 350 games, leaking out (M105 line 4), M102, and turnovers: about 40% of possessions now, 32% the night before. M129 is wanted too: it changes what a pass and a dribble bring.
+**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** **Changed 16:34 (CJ): no learning night tonight at all; the sim comes closer first (the plan of that name). Tonight his PC plays real games on the fixed game, all night, with M137's finer recording: M128, M136 and M105 in and checked before it starts; then whenever he is done with his PC (he asked why 22:00, 16:38: it was only the Mediator's guess).** **Cleared 18:30: M126 to M129, M131, M133, M105 and the finer recording (M137) are in and checked. M136 is in and checked (21:10). M139 is in and checked (22:10).** 20:42: CJ is home and builds on for a few hours: M136, M139 and whatever else lands is reviewed first, and the games start when he goes to bed. In the morning: the odds read again (`measure.js`), the mirror on 350 games, leaking out (M105 line 4), M102, and turnovers: about 40% of possessions now, 32% the night before. M129 is wanted too: it changes what a pass and a dribble bring.
 
 **Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do: talked 14:06 to 14:14; M126 to M130, and the plans "What a player can see" and "Roles go". (4) L1 and L2: talked 14:37 to 14:54 ("agree with your conclusion"): M108 closed, our scores are not swapped one by one, the fast court is the way. The Mediator ran L1's code on 200 of the night's own games (29 judged, unseen): learned value 1.68% explained (0.99 to 2.40), all our scores together 0.49%, our best score 0.10%; better than each by more than chance; shuffled answers below 0. So L2's yes holds on his games too. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
 
@@ -520,6 +521,7 @@ CJ: start | his PC | Double-click delete-old-branches-2.cmd (sent in the Mediato
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
 
+- M139: on defence, stand in front of the rim and jump straight up in time with a big man: does it feel like a real stop?
 - M110: in Watch 5v5 double-click a man or press Triangle: the camera goes with him and keeps its angle. Is it smooth on your screen?
 - M129: Watch bots: can you follow who has the ball now? A bot near a line pulls up rather suddenly.
 - M105: Watch 5v5: defenders stand off their men and cut out passes.
@@ -577,54 +579,6 @@ Order (rule 18): all before the push.
 Reading rule: yes or no. Stop condition: none.
 Expected in CJ's game: press it in Watch 5v5 and see what all ten are up to.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M139: A defender who jumps straight up can stop a dunk
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
-Owner: agent
-Result: done | A big man who goes straight up in front of the rim in time now stops 16 of 20 staged dunks (11 before, and none of those while it was still a dunk); the same man late still stops 8, a short one none.
-Area: src/defender.js, src/skeleton.js, src/bot.js (only `dunkHere`)
-CJ: -
-Roadmap: line 1, independent learning.
-Born from: M128's stop condition (archive).
-Why: CJ, 15 Dec: "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". M128 (in the archive: read its Results and Verdict) stops a third of the contested dunks, nearly all from the side or low; a 2.10 m man straight in the line, up in time, has his hand on the ball 20 times of 20 and loses every first touch: 19 to 33 N s behind one hand against the dunker's 35 to 49. A man who walls up has both arms up.
-Question it answers: is standing your ground in front of the rim and going straight up worth something?
-Could never produce: a one-hand dunk carried wide round him (T24).
-Passes if: a big man who is in the way in time, straight up, stops a good share of the dunks that come at him, not all; the same man late, or a short one, does not.
-Spec: when the place where he can meet the ball lies in front of him, within reach of both arms, both hands go there, each as M128 has one hand (its own speed, its own arm, what stands in its way); each that is on the ball adds what is behind it. Both hands reach less high and less far to a side than one (shoulders level: from the skeleton, no new number), so it costs him something: to a side, or for a ball at the very top of his reach, he goes with one as today. The dunker reads it the same way (`dunkHere`). A person's hands do the same; where he stands and when he jumps is his.
-Must not change: `dunkHandPush`, `dunkHandSpeed` and every other number; a dunk with nobody near.
-Switch: `dunkWall` (on by default); off as today.
-Pass lines: 1. Off "same as baseline"; `npm run check`; re-recorded with it on. 2. `node tools/dunk-block.js`: the five staged cases, off and on, first touches at or over the ring apart; the man in time more than the same man 0.3 s late; the short one near 0. 3. `--nobody` the same to the last bit. 4. A sheet of one wall that stops it and one that does not, looked at. 5. The Mediator's, after the push: `--games 5-14`.
-Order (rule 18): 1 to 4 before the push.
-Reading rule: staged counts of 20. Stop condition: if he stops all 20 or still none on a first touch: stop, show the numbers, tune nothing.
-Expected in CJ's game: plant yourself in front of the rim, jump straight up in time, and you can stop him; be late and he goes over you.
-Results (Agent), 19 Dec:
-- **Commit** 6b8b3c9. `src/defender.js` (`dunkHandStep`, `dunkWallAt`, `dunkArmBoth`, `dunkReady`, `dunkHandGo`, `dunkOn`, `dunkMeet`, `dunkLost`, `dunkThrown`, `dunkDrawn`), `src/bot.js` (only `dunkHere`), `docs/dunk-design.md` 12, `docs/STATE.md`, `README.md`, `mediator/evidence/m139-wall.jpg`.
-  **Outside the Area:** `src/tuning.js`, `src/panel.js` (the switch), `src/reach.js` (one line: the bound man's second hand is drawn), `tools/dunk-block.js` (`--sheet FILE --wall`; it reads the "two hands" line). `src/skeleton.js` needed no change.
-- **Line 2**, `node tools/dunk-block.js`, 20 tries each; in brackets: on the first touch, at or over the ring:
-
-  | | stopped, off | stopped, on | made, off | made, on |
-  |---|---|---|---|---|
-  | 2.10 m, in the line, in time | 11 (0) | **16 (15)** | 9 | 4 |
-  | the same, 0.3 s late | 1 (1) | **8 (4)** | 12 | 8 |
-  | 1.78 m, in the line, in time | 0 | **0** | 16 | 16 |
-  | 2.10 m, beside, ball-hand side | 12 (6) | 12 (4) | 8 | 8 |
-  | 2.10 m, beside, far side | 8 (1) | 9 (2) | 12 | 11 |
-
-  The stop condition does not hold (neither all 20 nor none on a first touch). No number was changed. Two hands on the ball: 45 to 63 N s against the dunker's 41 to 56; they win 10 of 14.
-- **Not as clean as your "Passes if":** the late man stops more than before, 8 against 1. Never with two hands (0 of his 23 touches): 4 are one hand on the first touch, 4 a second touch at 2.5 to 2.7 m, under the ring. And 6 of the in-time man's 16 are won by one hand (5 on the first touch, the other not there yet): aiming for a place both can reach, he meets the ball at an angle where the dunker's palm has less behind it (30 N s, not 37).
-- **How the Spec was read, two points for you to judge.** (a) "The place where he can meet the ball ... within reach of both arms": the first place for one hand is by its nature at that arm's full stretch, so two arms almost never reach it (first version: 14 (0) in time, 18 (9) late). Built: is there any place ahead on the ball's way for both, in time? Then both go to the first such place. (b) "Each that is on the ball adds": the hands land 1 to 2 steps (8 to 17 ms) apart, and M128 judged each in the step it landed, so they never added up (11 (5)). Built: the first hand stays on the ball for `dunkHandPush` (0.025 s), the time its push is already counted for; the second counts if it lands in that time. No new number, but it is what makes the wall work.
-  Taken out again: the other hand going on by itself once the first was beaten (the late man stopped 14, punching from below). I saw the counts while doing all this.
-- **Less reach with both:** each arm 0.06 of his height shorter (`SKEL_SHRUG`, how far a shoulder rises after one hand): 13 cm at 2.10 m.
-- **Line 1.** Off (default set to 0, and `--set dunkWall=0`): "same as baseline", browser and headless, again on the merged code. `npm run check`: exit 0 (before the merge with M110 stage 2, which is camera and tools only). **With it on the regression is the same as the baseline too**, so nothing was re-recorded: its script has no man going up in front of a dunk and cannot see this switch. So, for "off as today": the five staged cases, and two whole 5v5 games (`--games 1-2`), put out the same lines on the code before this and with it off.
-- **Line 3.** `--nobody`: 20 dunks, 5,513 steps, the same to the last bit.
-- **Line 4.** `mediator/evidence/m139-wall.jpg`, looked at: above, both hands on the ball at 3.20 m and it comes out; below, both on it at 3.17 m, 55 against 55, and it goes in. His trunk leans back in the air as it did in M128's sheet.
-- **In passing, not your line 5.** 5v5, seeds 1 and 2, off then on: with a defender within 2 m at the take-off stopped 5 of 18, 10 of 26; with none 0 of 12, 0 of 10. Points a possession 0.92, 0.90. Two games, no spread measured.
-- **Not done, or still wrong.** (a) The dunker reads it with the same functions, but still believes himself too safe: all 36 he took he thought safe, 10 were stopped (M128's open point). (b) No person's pad tried, not watched in a live game; `npm run check:online` not run. (c) Near a dunk every defender now has his second hand up at his chest too, also those who then go with one.
-- **Proposed follow-up:** one dunk with a man going up in front of it in `tools/regression.js`, so the baseline covers M128 and M139.
-- **What CJ should see:** stand in front of the rim, jump straight up in time: both hands go up, and a big man knocks most of those dunks loose, not all. Late, some still get stopped. A small man gets dunked on.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -708,7 +662,7 @@ Status: Open, after M129        Issue: -        Opened: 19 Dec 2026        Branc
 Owner: agent
 Result: -
 Area: src/handling.js, src/shooting.js, src/finishing.js, src/control.js, src/bot.js
-CJ: wait | - | After M139 and M141: they change the same files.
+CJ: wait | - | After M141: the same file.
 Roadmap: line 1, independent learning.
 Born from: CJ's words; S4 row 7.
 Why: CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". Today nothing stops a shot or a finish once it has begun: of 63 finishes in two games 14 had a man on them and a free team-mate whose shot was worth over a point.
@@ -808,7 +762,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js
-CJ: wait | - | After M130 and M139: they change the same files.
+CJ: wait | - | After M130: the same files.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
