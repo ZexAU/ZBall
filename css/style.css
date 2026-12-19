@@ -198,6 +198,9 @@ body.live-watch #netbtn{display:none}
 .lv-bub u.on{color:#ffd23f;font-weight:700}
 .lv-bub.small{padding:1px 7px 2px;border-bottom-color:#2b3a44;opacity:.85}
 .lv-bub.small b{font-size:12.5px;font-weight:600}
+.lv-bub.far{padding:0 6px 1px;opacity:.92}
+.lv-bub.far b{font-size:11.5px;letter-spacing:.02em}
+.lv-bub.far i{width:7px;height:7px;margin-right:4px}
 @media(max-width:1000px){#livegraphs figure:nth-child(3){display:none}}
 @media(max-width:760px),(max-height:520px){#livegraphs,#live .lv-think{display:none}#live{width:280px}}
 @media(prefers-reduced-motion:reduce){#live .lv-feed.flash li:first-child{animation:none}}

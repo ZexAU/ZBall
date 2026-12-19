@@ -5,6 +5,7 @@
 //     (the sum of its shots' make chances times their worth) against the points those shots really scored;
 //   - what the bot on the ball is thinking: its current intent, and the value of every option it is weighing
 //     (src/bot.js decide), in the panel and as a small bubble over its head; the defender's bot gets a one-word tag;
+//     while watching, d-pad right, I or the pause menu's Decisions row choose whose decisions show (M140, liveWho): nobody, on the ball, on and off it, everybody;
 //   - three graphs: the score, a simple win chance, and how long each bot took to act on a better option.
 //
 // Presentation only, like src/fx.js: it reads the game once per drawn frame (liveFrame, called from src/loop.js) and
@@ -18,6 +19,15 @@ const LIVE = { mode: 'watch', on: false, el: null, t: 9, tg: 9, gameT0: null, sa
 try { const m = localStorage.getItem(LIVE_STORE); if (m === 'always' || m === 'off') LIVE.mode = m; } catch (e) {}
 function liveSet(m) { LIVE.mode = m; LIVE.t = LIVE.tg = 9; try { if (m === 'watch') localStorage.removeItem(LIVE_STORE); else localStorage.setItem(LIVE_STORE, m); } catch (e) {} }
 const liveWanted = () => rules.on && net.role !== 'guest' && !gameMenu.backdrop && (LIVE.mode === 'always' || (LIVE.mode === 'watch' && watch.on));
+
+// M140: WHOSE DECISIONS SHOW over their heads while you watch bots: 0 nobody, 1 the man with the ball and his defender, 2 also the ball side's other men, 3 everybody.
+// null: never chosen: as before M140, the two on the ball with the live stats panel and nobody without it. Once chosen it no longer asks about the panel. A game you play is always as before.
+const LIVE_WHO_STORE = 'zball.live.who', LIVE_WHO = ['Off', 'On ball', 'On and off ball', 'Whole floor'];
+Object.assign(LIVE, { who: null, whoT: -1e9, men: {}, said: {}, line: null });
+try { const w = localStorage.getItem(LIVE_WHO_STORE); if (/^[0-3]$/.test(w || '')) LIVE.who = +w; } catch (e) {}
+const liveWatching = () => watch.on && rules.on && net.role !== 'guest' && !gameMenu.backdrop && !animView.open;
+const liveWho = () => !liveWatching() ? (liveWanted() ? 1 : 0) : LIVE.who !== null ? LIVE.who : LIVE.mode === 'off' ? 0 : 1;
+function liveWhoSet(n) { LIVE.who = n; LIVE.whoT = performance.now(); try { localStorage.setItem(LIVE_WHO_STORE, String(n)); } catch (e) {} }
 
 const liveEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const liveOn = team => players.filter(p => p.team === team && playerOn(p));
@@ -37,8 +47,9 @@ function liveBuild() {
   const g = document.createElement('div'); g.id = 'livegraphs';
   const bub = document.createElement('div'); bub.id = 'livebub'; bub.className = 'lv-bub';
   const tag = document.createElement('div'); tag.id = 'livetag'; tag.className = 'lv-bub small';
-  document.body.append(el, g, bub, tag);
-  Object.assign(LIVE, { el, box: el.children[0], shots: el.children[1], think: el.children[2], graphs: g, bub, tag, v: new THREE.Vector3() });
+  const lab = document.createElement('div'); lab.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none'; lab.append(bub, tag);   // the labels, under the panels; their own order inside
+  document.body.append(el, g, lab);
+  Object.assign(LIVE, { el, box: el.children[0], shots: el.children[1], think: el.children[2], graphs: g, lab, bub, tag, v: new THREE.Vector3() });
 }
 function liveShow(on) {
   LIVE.on = on;
@@ -221,23 +232,82 @@ function livePlace(el, cam, x, y, z) {
   const v = LIVE.v.set(x, y, z).project(cam);
   if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) { el.style.display = 'none'; return; }
   el.style.display = 'block';
-  el.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * innerWidth).toFixed(0) + 'px,' + ((-v.y * 0.5 + 0.5) * innerHeight).toFixed(0) + 'px) translate(-50%,-100%)';
+  const sx = (v.x * 0.5 + 0.5) * innerWidth, sy = (-v.y * 0.5 + 0.5) * innerHeight;
+  el.style.transform = 'translate(' + sx.toFixed(0) + 'px,' + sy.toFixed(0) + 'px) translate(-50%,-100%)';
+  return { el, x: sx, y: sy };
 }
-function liveBubbles(cam, pp) {
+// M140: what a man off the ball, or not guarding it, last chose, in plain words. In 5v5 the names are the CHOICE log's own (src/offball.js, src/offdef.js).
+const LIVE_OFF = { move: 'Moving to a new spot', cut: 'Cutting to the rim', come: 'Coming for the ball', stay: 'Holding his spot', call: 'Calling for the ball', rest: 'Resting', crash: 'Crashing the glass', back: 'Getting back' };
+const LIVE_DEF = { guard: 'Guarding his man', help: 'Helping', switch: 'Switching men', rim: 'Protecting the rim', back: 'Running back', box: 'Boxing out', glass: 'Going for the rebound', leak: 'Leaking out', sag: 'Sagging off', lane: 'In the passing lane', move: 'Moving over', stay: 'Staying put' };
+const LIVE_SPOT = { arc: 'Spacing the floor', mid: 'Spacing the floor', cut: 'Cutting to the rim', near: 'Getting open', 'throw-in': 'Getting open' };   // 2v2, and any throw-in: src/teammate.js mate.spot
+// The CHOICE lines written since the last look. A defender's choice is said here and not read off p.od: the name there is worked out again at every look, also when he has not changed his mind.
+function liveReadChoices() {
+  const L = window.__log.lines(); let i = L.length - 1; while (i >= 0 && L[i] !== LIVE.line) i--;
+  for (i++; i < L.length; i++) if (L[i].startsWith('CHOICE ', 10)) { const w = L[i].slice(17).split(' '); LIVE.said[w[0]] = { side: w[1], k: w[2] }; }
+  LIVE.line = L[L.length - 1];
+}
+// Null when he is not doing something he chose: running onto a pass thrown to him, stepping back in from out of bounds, just told to trade men, or no choice made yet since he had the ball or the sides changed.
+function liveDoing(p) {
+  if (p.ctrl !== 'bot') return null;
+  const t = fivePos(p); if (rules.mode === 'full' && isOut(t.x, t.z, 0.3)) return null;
+  if (p === CTX.off && mate.receiving) return null;
+  if (ctl.state === 'free' && simTime - (p.goesT ?? -9) < 0.02) return 'Chasing the ball';   // his own call on a loose ball (fiveChase, the log's CHASE line)
+  if (p.team === roles.pl) {
+    if (p === CTX.off && (!offFreeOn() || inboundWaits())) return mate.spot ? LIVE_SPOT[mate.spot.kind] || null : null;
+    const S = p.offS, s = LIVE.said[p.id]; return offFreeOn() && s && s.side === 'off' && S && S.to && S.team === p.team && S.poss === roles.pl ? LIVE_OFF[S.to.k] || null : null;
+  }
+  if (offDefOn()) {
+    const s = LIVE.said[p.id]; if (!p.od || !s || s.side !== 'def') return null;
+    return offDefOpenOn() && !p.od.said && s.k !== 'switch' ? null : LIVE_DEF[s.k] || null;
+  }
+  const h = p.h; return p !== CTX.help ? null : h.rimFirst ? LIVE_DEF.rim : h.runBack ? LIVE_DEF.back : h.helping ? LIVE_DEF.help : LIVE_DEF.guard;
+}
+// The labels of the men who are neither on the ball nor guarding it, the nearest to the ball first. first: the labels already placed ({ el, x, y }), the ball's own in front: it never moves.
+// One that would cover a label nearer the ball steps above or below it; with no room near its man it goes behind.
+function liveMenLabels(cam, who, first, dt) {
+  for (const id in LIVE.men) LIVE.men[id].on = false;
+  if (who > 1) {
+    liveReadChoices();
+    const b = ballBody.translation(), far = p => { const t = fivePos(p); return Math.hypot(t.x - b.x, t.z - b.z); };
+    if (rules.phase === 'live') for (const p of players.filter(p => playerOn(p) && p !== CTX.att && p !== CTX.dfn && (who > 2 || p.team === CTX.att.team)).sort((a, c) => far(a) - far(c))) {
+      const say = liveDoing(p); if (!say) continue;
+      let m = LIVE.men[p.id]; if (!m) { m = LIVE.men[p.id] = { el: document.createElement('div') }; m.el.className = 'lv-bub small far'; LIVE.lab.append(m.el); }
+      const html = '<b><i style="background:' + LIVE_COL[p.team] + '"></i>' + say + '</b>'; if (m.html !== html) { m.html = html; m.el.innerHTML = html; }
+      const o = dirAt(p).position, at = livePlace(m.el, cam, o.x, fiveHigh(p) + bodySize(p).h + 0.3, o.z);
+      if (at) { m.on = true; first.push(at); }
+    }
+    const done = [];
+    first.forEach((q, n) => {
+      const w = q.el.offsetWidth / 2, h = q.el.offsetHeight, hits = y => done.some(r => Math.abs(q.x - r.x) < w + r.w + 2 && y > r.y - r.h - 2 && y - h < r.y + 2);
+      let y = q.y; const was = q.el._dy || 0;
+      if (n && hits(y)) {
+        let best = Infinity;
+        for (const r of done) for (const c of [r.y - r.h - 2, r.y + h + 2]) { const d = c - q.y, cost = (d > 0 ? 1.5 * d : -d) + (was && d * was < 0 ? 15 : 0); if (Math.abs(d) <= 80 && cost < best && !hits(c)) { best = cost; y = c; } }
+      }
+      const dy = q.el._dy = was + (y - q.y - was) * (1 - Math.exp(-15 * dt));
+      if (n) q.el.style.transform = 'translate(' + q.x.toFixed(0) + 'px,' + (q.y + dy).toFixed(0) + 'px) translate(-50%,-100%)';
+      q.el.style.zIndex = 20 - n; done.push({ x: q.x, y, w, h });
+    });
+  } else for (const q of first) { q.el._dy = 0; q.el.style.zIndex = ''; }
+  for (const id in LIVE.men) if (!LIVE.men[id].on) { LIVE.men[id].el.style.display = 'none'; LIVE.men[id].el._dy = 0; }
+}
+function liveBubbles(cam, pp, who, dt) {
+  const first = [];
   const p = CTX.att, bot = liveBot(p), live = rules.phase === 'live' || rules.phase === 'ft';
-  if (bot && live) {
+  if (bot && live && who) {
     const opts = liveOpts(bot);
     let h = '<b><i style="background:' + LIVE_COL[p.team] + '"></i>' + liveIntent(bot) + (liveRethink(bot) ? '<em>…</em>' : '') + '</b>';
     if (opts) h += '<span>' + opts.slice(0, 3).map(o => '<u class="' + (o.k === bot.choice.k ? 'on' : '') + '">' + (LIVE_OPT[o.k] || o.k) + ' ' + o.s.toFixed(2) + '</u>').join('') + '</span>';
     if (LIVE.bubH !== h) { LIVE.bubH = h; LIVE.bub.innerHTML = h; }
-    livePlace(LIVE.bub, cam, pp.x, pp.y - PLFEET + P.plHeight + 0.45, pp.z);
+    first.push(livePlace(LIVE.bub, cam, pp.x, pp.y - PLFEET + P.plHeight + 0.45, pp.z));
   } else LIVE.bub.style.display = 'none';
-  const d = CTX.dfn, dtag = def.on && d && d.ctrl === 'bot' && d.botDefends && rules.phase === 'live' ? liveDefTag() : null;
+  const d = CTX.dfn, dtag = who && def.on && d && d.ctrl === 'bot' && d.botDefends && rules.phase === 'live' ? liveDefTag() : null;
   if (dtag) {
     const h = '<b><i style="background:' + LIVE_COL[d.team] + '"></i>' + dtag + '</b>';
     if (LIVE.tagH !== h) { LIVE.tagH = h; LIVE.tag.innerHTML = h; }
-    const t = defBody.translation(); livePlace(LIVE.tag, cam, t.x, t.y - FEET + 2.35, t.z);
+    const t = defBody.translation(); first.push(livePlace(LIVE.tag, cam, t.x, t.y - FEET + 2.35, t.z));
   } else LIVE.tag.style.display = 'none';
+  liveMenLabels(cam, who, first.filter(Boolean), dt);
 }
 
 /* ---------------- every drawn frame ---------------- */
@@ -246,9 +316,11 @@ function liveFrame(dt, cam, pp) {
   catch (e) { if (!LIVE.err) { LIVE.err = true; log('ERROR', 'Live stats (live.js): ' + (e && e.message || e)); } }
 }
 function liveFrameInner(dt, cam, pp) {
-  const want = liveWanted();
-  if (!want) { if (LIVE.on) liveShow(false); return; }
-  if (!LIVE.el) liveBuild();
+  const want = liveWanted(), who = liveWho();
+  if (!want && LIVE.on) liveShow(false);
+  if (!want && !who) { if (LIVE.el) liveBubbles(cam, pp, 0, dt); return; }
+  if (!LIVE.el) { liveBuild(); if (!want) liveShow(false); }
+  if (!want) { liveBubbles(cam, pp, who, dt); return; }   // M140: the labels without the panel
   if (!LIVE.on) { liveShow(true); LIVE.t = LIVE.tg = 9; }
   document.body.classList.toggle('live-watch', watch.on); document.body.classList.toggle('live-gui', !gui._hidden);
   liveSample();
@@ -257,5 +329,5 @@ function liveFrameInner(dt, cam, pp) {
   LIVE.t += dt; LIVE.tg += dt;
   if (LIVE.t >= 0.2) { LIVE.t = 0; LIVE.box.innerHTML = liveBoxHtml(); LIVE.shots.innerHTML = liveShotsHtml(); LIVE.think.innerHTML = liveThinkHtml(); }
   if (LIVE.tg >= 0.5) { LIVE.tg = 0; LIVE.graphs.innerHTML = liveGraphsHtml(); }
-  liveBubbles(cam, pp);
+  liveBubbles(cam, pp, who, dt);
 }

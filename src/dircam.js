@@ -6,10 +6,10 @@
 // clock (dirSteps), as the headless sim does, not once a drawn frame: otherwise slow motion, a freeze or a slow computer would change what they do.
 //
 //   pad     left stick moves, right stick turns and tilts, L2/R2 zoom, L1/R1 view, Triangle next man, Cross freeze, Square one step (held: on and on),
-//           d-pad down/up slower and faster, Circle back to today's view at full speed. Options, Select, the touchpad and L3 + R3 as ever.
+//           d-pad down/up slower and faster, d-pad right whose decisions show (M140, src/live.js), Circle back to today's view at full speed. Options, Select, the touchpad and L3 + R3 as ever.
 //   mouse   left-drag moves, right-drag turns, wheel zooms, double-click a man to follow him
 //   keys    WASD or arrows move, 1 to 6 the views (3 again: the other basket), Q/E view, Tab next man, Space freeze, full stop one step, - and + speed, Escape back,
-//           H a clean picture. Taken while watching: C, Q and E (they turn the game's own camera), and H (the tuning panel: Shift+H here).
+//           H a clean picture, I whose decisions show. Taken while watching: C, Q and E (they turn the game's own camera), and H (the tuning panel: Shift+H here).
 'use strict';
 
 const DIR_SPEEDS = [0.125, 0.25, 0.5, 1, 2, 4], DIR_SPEED_NAME = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2', 1: '1', 2: '2', 4: '4' };
@@ -83,6 +83,7 @@ function dirSpeed(d) { const i = DIR_SPEEDS.indexOf(watch.speed); watch.speed = 
 const DIR_DO = {
   freeze: () => { DIR.frozen = !DIR.frozen; }, step: () => { DIR.frozen = true; DIR.step++; }, slower: () => dirSpeed(-1), faster: () => dirSpeed(1),
   next: () => dirNext(), viewL: () => dirCycle(-1), viewR: () => dirCycle(1), back: () => { dirReset(); watch.speed = 1; },
+  who: () => liveWhoSet((liveWho() + 1) % LIVE_WHO.length),
   clean: () => { DIR.clean = !DIR.clean; document.body.classList.toggle('dir-clean', DIR.clean); },
   v1: () => dirView('game'), v2: () => dirView('tv'), v3: () => dirView(DIR.view === 'east' && rules.mode !== 'half' ? 'west' : 'east'), v4: () => dirView('top'), v5: () => dirView('man'), v6: () => dirView('free')
 };
@@ -102,7 +103,7 @@ function dirHeld(dt) {
   if (x || z) { const v = Math.min(14, dirDist() * 0.9) * dt; dirMove(x * v, z * v); DIR.dev = 'keys'; DIR.inputT = performance.now(); }
   if (K.has('Period') || DIR.prev.step) { DIR.hold += dt; if (DIR.hold > 0.35) { DIR.hold -= 0.07; DIR.step++; DIR.inputT = performance.now(); } } else DIR.hold = 0;
 }
-const DIR_PAD = { freeze: 0, back: 1, step: 2, next: 3, viewL: 4, viewR: 5, faster: 12, slower: 13 };
+const DIR_PAD = { freeze: 0, back: 1, step: 2, next: 3, viewL: 4, viewR: 5, faster: 12, slower: 13, who: 15 };
 function dirPad(dt) {
   const g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(x => x && x.connected); if (!g) { DIR.prev = {}; return; }
   const ok = dirListening() && DIR.seen[g.index]; DIR.seen[g.index] = true;   // a pad shows up on its first press: that one only wakes it, as in the menus
@@ -118,7 +119,7 @@ function dirPad(dt) {
 }
 {
   const KEYS = { Digit1: 'v1', Digit2: 'v2', Digit3: 'v3', Digit4: 'v4', Digit5: 'v5', Digit6: 'v6', Space: 'freeze', Period: 'step', Minus: 'slower', NumpadSubtract: 'slower', Equal: 'faster', NumpadAdd: 'faster',
-    Escape: 'back', KeyH: 'clean', KeyQ: 'viewL', KeyE: 'viewR', KeyC: 'viewR', Tab: 'next' };
+    Escape: 'back', KeyH: 'clean', KeyQ: 'viewL', KeyE: 'viewR', KeyC: 'viewR', Tab: 'next', KeyI: 'who' };
   const HELD = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Period']);
   addEventListener('keydown', e => {
     if (!dirListening() || e.ctrlKey || e.metaKey || e.altKey || (e.target && e.target.closest && e.target.closest('.lil-gui, #logp, input, textarea'))) return;
@@ -192,12 +193,12 @@ function viewHides(nx, nz) {
 
 /* ---------------- the line at the bottom ---------------- */
 const DIR_HELP = {
-  pad: 'Left stick move · Right stick turn · L2 R2 zoom · L1 R1 view · △ next man · ✕ freeze · □ step · D-pad ↑↓ speed · ○ reset',
-  keys: 'Drag move · Right-drag turn · Wheel zoom · Double-click a man · 1 to 6 view · Tab next man · Space freeze · . step · − + speed · Esc reset · H clean'
+  pad: 'Left stick move · Right stick turn · L2 R2 zoom · L1 R1 view · △ next man · ✕ freeze · □ step · D-pad ↑↓ speed · D-pad → decisions · ○ reset',
+  keys: 'Drag move · Right-drag turn · Wheel zoom · Double-click a man · 1 to 6 view · Tab next man · Space freeze · . step · − + speed · Esc reset · I decisions · H clean'
 };
 function dirBar() {
   const now = performance.now(), show = DIR.on && !gameMenu.open && !statsView.open && !galleryView.open;
-  const st = !show ? '' : [DIR.view === 'man' ? 'Following ' + liveName(DIR.man) : DIR.view !== 'game' ? DIR_NAME[DIR.view] : '', DIR.frozen ? 'Frozen' : '', watch.speed !== 1 ? DIR_SPEED_NAME[watch.speed] + ' speed' : ''].filter(Boolean).join(' · ');
+  const st = !show ? '' : [DIR.view === 'man' ? 'Following ' + liveName(DIR.man) : DIR.view !== 'game' ? DIR_NAME[DIR.view] : '', DIR.frozen ? 'Frozen' : '', watch.speed !== 1 ? DIR_SPEED_NAME[watch.speed] + ' speed' : '', now - LIVE.whoT < 2500 ? 'Decisions: ' + LIVE_WHO[liveWho()] : ''].filter(Boolean).join(' · ');
   const help = show && now - DIR.inputT < 5000 ? DIR_HELP[DIR.dev] : '', g = $('livegraphs'), R = show && g && g.offsetHeight ? g.getBoundingClientRect() : null, key = st + '|' + help + '|' + (R ? [R.top, R.left, R.width].map(Math.round) : ''); if (key === DIR.said) return; DIR.said = key;
   if (!DIR.el_) { DIR.el_ = document.createElement('div'); DIR.el_.id = 'dirbar'; DIR.el_.innerHTML = '<b></b><span></span>'; document.body.appendChild(DIR.el_); }
   Object.assign(DIR.el_.style, R ? { bottom: innerHeight - R.top + 8 + 'px', left: R.left + R.width / 2 + 'px', maxWidth: R.width + 'px' } : { bottom: '', left: '', maxWidth: '' });                        // above the live graphs when they are there

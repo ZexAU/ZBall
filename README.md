@@ -140,7 +140,9 @@ ball. Games run back to back, the scoreboard calls the teams Blue and Red, and W
 **The director's camera** (M110, `src/dircam.js`, `directorCam`) has the controls while you watch. Pad: left stick moves, right stick turns, L2/R2
 zoom, L1/R1 view, Triangle next man, Cross freeze, Square one step (hold to run on), d-pad up/down speed, Circle back. Mouse: drag moves, right-drag turns,
 the wheel zooms, double-click a man to follow him (the camera goes with him and keeps its angle; only you turn it). Keys: 1 game view, 2 sideline, 3 behind a basket (again: the other), 4 overhead, 5 follow, 6 free; Tab next man,
-Space freeze, full stop one step, - and + speed, Escape back, H a clean picture (Shift+H: the tuning panel). Nothing it does touches the ball or changes the game.
+Space freeze, full stop one step, - and + speed, Escape back, H a clean picture (Shift+H: the tuning panel).
+**Whose decisions show** (M140, `src/live.js`): d-pad right, I or the pause menu's Decisions row steps through nobody, the man with the ball and his defender, also the ball side's
+other men, and everybody. A man away from the ball shows what his bot last chose (its CHOICE line in the log), or nothing when he is not doing something he chose; `node tools/decisions-check.js`. Nothing it does touches the ball or changes the game.
 Turn it off to play again; your settings come back as they were. With Players on 2v2 it is four bots.
 
 **2v2.** Game menu, Players: 1v1, 1v1 + teammate, or 2v2. In 2v2 the teammate and red's second player (orange) are

@@ -244,6 +244,7 @@ itself after a final horn. The line is hidden when the background game is not ru
 **Watch settings.** Only in the watch pause menu (§7.9): Speed, Live stats, Watch setup (the side-select screen with no human
 token, Apply and restart). There is no separate Watch Bots screen.
 M110 (19 Dec): controls only, no new screen. While watching, the pad, the mouse and the keys have the director's camera (README "Watching bots"); Speed gains 1/8x, 1/4x and 1/2x and shows what the camera's speed buttons set.
+M140 (19 Dec): one row, **Decisions**: Off | On ball (default) | On and off ball | Whole floor: whose decisions show above their heads. The same four steps on one button while watching (d-pad right, key I), which also shows in the controls line. Remembered. It does not depend on Live stats once chosen; never chosen, it follows it as before (Live stats Off: none).
 
 **Rules for the background game**
 - Not in the stats record or the bug log recordings as a real game (docs/stats.md: a flag says "backdrop"); a game you
@@ -313,7 +314,7 @@ menu only), Practice items (Reset ball) move to the Practice pause menu.
 |---|---|
 | **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · Live stats · My ratings › · Stats › · Settings › · Export bug log · Quit to main menu (confirm) |
 | **Practice** | Resume · Reset ball · Practice setup › (Your side: Teammate; Their side: Defender, Defender build, Jumps at shots; all live) · My ratings › · Stats › · Settings › · Export bug log · Quit to main menu (confirm) |
-| **Watch Bots** (including a stepped-into background game) | Resume · Watch speed · Watch setup › (Team size, seats, Rules; Apply and restart) · Live stats · Stats › · Settings › · Export bug log · Quit to main menu (confirm; the game keeps running behind the main menu, §7.0) |
+| **Watch Bots** (including a stepped-into background game) | Resume · Watch speed · Decisions · Watch setup › (Team size, seats, Rules; Apply and restart) · Live stats · Stats › · Settings › · Export bug log · Quit to main menu (confirm; the game keeps running behind the main menu, §7.0) |
 | **Online, host** | Resume (starts the countdown, §7.11) · Live stats · My ratings › · Settings › · Export bug log · Leave game (confirm). (Back to lobby and Lobby / players wait for the lobby; no Stats page over a live online game.) |
 | **Online, guest** | Settings › · Export bug log · Leave game (no Resume: the host resumes for everyone). A guest has no pause button: the host's pause opens this menu for them (§7.11). |
 
@@ -358,6 +359,7 @@ The one table every row must match. **Y** = shown and usable, **R** = shown read
 | Court, length, shot clock, fouls, pause after make | Y | Y | - | Y | Y | R | via setup | - |
 | Their possessions (skip) | Y | **-** | - | - | Y (1v1) | R | - | - |
 | Watch speed (1x/2x/4x) | - | - | - | - | - | - | Watch pause menu only (not in Watch setup) | - |
+| Decisions (Off/On ball/On and off ball/Whole floor) | - | - | - | - | - | - | Watch pause menu only | - |
 | My Player (your build) | Y | Y | Y | - (bots) | Y | Y (own) | Y | Y (own) |
 | Settings (controls, sound, display) | Y | Y | Y | Y | Y | **Y** | Y | **Y** |
 | Tuning panel | Y | Y | Y | Y | Y | **-** | Y | **-** |
