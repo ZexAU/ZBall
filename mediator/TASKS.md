@@ -952,11 +952,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M105: Every defender off the ball goes where he wants, any point on the floor
-Status: Open        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: -
+Status: In progress        Issue: -        Opened: 18 Dec 2026, rewritten 19 Dec        Branch: main        Size: 60 minutes        For: -
 Owner: agent
 Result: -
 Area: src/offdef.js, src/five.js
-CJ: start | new chat | Every defender away from the ball picks his own spot. About an hour; can run beside M128.
+CJ: -
 Roadmap: line 1, independent learning
 Born from: CJ's words
 Why: CJ, 18 Dec 21:55: "everyone also plays man to man the entire court, so the first bot to invent leaking out is going to be the GOAT". 17 Dec 11:52: "open up the rules to allow them to do anything ... we can explore what they learn to do". 19 Dec 01:18, asked whether defenders should be free like the attackers or get two named moves: "free".
