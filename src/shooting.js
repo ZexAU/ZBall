@@ -17,7 +17,7 @@
      pose        what the body does, read by anim.js through shotPose(): dip = metres the hips sink while the shot is
                  loaded, load = the dip builds with the meter instead of all at once
    The type can still change after take-off: resolve types are settled at the release, so a jump can turn into a
-   different shot in the air (the hook for a later jump-then-choose dunk or pass-out).
+   different shot in the air (the hook for a later jump-then-choose dunk). Any of them but a free throw can become a pass (M130, shotPassAsk in src/handling.js).
    Adding a shot (fadeaway, floater, hook...) is a new entry plus a line in pickShotType. The make model (shotmodel.js)
    reads the spot, not the type, so a new type moves no percentages unless it is given its own. */
 const SHOT_TYPES = {

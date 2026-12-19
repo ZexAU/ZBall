@@ -83,13 +83,15 @@ function solveBounce(from, dir, target, inh, spin) {
   if (Math.abs(r1.err) > 0.15) log('WARN', 'Bounce pass can only reach ' + r1.f.y.toFixed(2) + ' m at the receiver with these settings (wanted ' + aim.y.toFixed(2) + ')');
   return { v: r1.v, speed: s1, angle: r1.a, arrive: r1.f.y, D, before: r1.f.before, after: r1.f.after, t: r1.f.t || 1 };
 }
-function passTo(kind, target, dir) {
+// hands (M130): { from, speed }: a pass out of a shot, from where the ball is and as fast as arms alone throw
+function passTo(kind, target, dir, hands = null) {
+  const pass = hands ? hands.speed : P.passSpeed;
   const g = P.gravity, p = playerBody.translation();
   if (target === 'mate') {                         // receiver commits to a catch intent; the pass leads that plan
     const intent = mateChooseIntent();
     mateCommit(intent);
     mate.receiving = true; mate.recvT = simTime;
-    const from0 = plAnchor('hold', p, pl.yaw), chestY = 1.2;
+    const from0 = hands ? hands.from : plAnchor('hold', p, pl.yaw), chestY = 1.2;
     let t = 0.5, q = matePlanAt(t);
     for (let i = 0; i < 4; i++) {
       q = matePlanAt(t);
@@ -98,15 +100,15 @@ function passTo(kind, target, dir) {
         const l = D || 1, sol = solveBounce(from0, { x: (q.x - from0.x) / l, z: (q.z - from0.z) / l }, { x: q.x, y: P.bounceArrive, z: q.z }, { x: 0, y: 0, z: 0 }, P.bounceSpin);
         t = sol.t;
       } else {
-        let a = launchAngle(D, chestY - from0.y, P.passSpeed, g); if (a === null) a = Math.PI / 4;
-        t = D / (P.passSpeed * Math.cos(a)) * 1.04;      // small allowance for air drag
+        let a = launchAngle(D, chestY - from0.y, pass, g); if (a === null) a = Math.PI / 4;
+        t = D / (pass * Math.cos(a)) * 1.04;      // small allowance for air drag
       }
     }
     target = { x: q.x, y: kind === 'bounce' ? P.bounceArrive : chestY, z: q.z };
     const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; dir = { x: (q.x - p.x) / l, z: (q.z - p.z) / l };
     log('PASS', 'Passing to teammate: intent ' + intent + ', they move ' + Math.hypot(q.x - mate.x, q.z - mate.z).toFixed(2) + ' m during the ' + t.toFixed(2) + ' s flight, meeting point ' + l.toFixed(1) + ' m away');
   }
-  const from = plAnchor(kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw);
+  const from = hands ? hands.from : plAnchor(kind === 'shot' ? 'shoot' : 'hold', p, pl.yaw);
   ballBody.setTranslation(from, true);
   const inh = { x: pl.vx * P.passInherit, y: Math.max(0, pl.vy) * P.passInherit, z: pl.vz * P.passInherit };
   let v, aim, angle, speed, spin;
@@ -124,7 +126,7 @@ function passTo(kind, target, dir) {
     if (target) aim = { x: target.x, y: target.y, z: target.z };
     else if (kind === 'chest') aim = { x: from.x + dir.x * P.passRange, y: feet + 1.2 + P.passArc, z: from.z + dir.z * P.passRange };
     else aim = { x: from.x + dir.x * P.passRange * P.bounceAt, y: feet + P.ballRadius, z: from.z + dir.z * P.passRange * P.bounceAt };
-    speed = kind === 'chest' ? P.passSpeed : P.bounceSpeed;
+    speed = kind === 'chest' ? pass : P.bounceSpeed;
     spin = kind === 'chest' ? P.passSpin : P.bounceSpin;
     // aim off for inherited momentum so a real target would still be hit (one refinement pass)
     let ax = aim.x, az = aim.z;

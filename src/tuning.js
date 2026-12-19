@@ -145,6 +145,8 @@ const DEFAULTS = {
   shotInherit: 0,       // share of the player's velocity the shot keeps
   passSpeed: 13,        // m/s chest pass release speed
   passRange: 7,         // m ahead the pass aims at (stand-in for a teammate until targets exist)
+  passFromShot: 1,      // M130 (every mode, bots and people): 1 = between the gather and the release, on the floor or in the air, Square (or a bot's second look) throws the ball to the team-mate instead; 0 = a shot or finish once begun goes on
+  passArms: 0.62,       // M130: share of passSpeed a pass out of a shot has, the arms alone throwing. Measured on throwers strapped to a seat, arm and hand only: 62% of their whole throw (Bird and Steinhauser, after Toyoshima 1974); an overarm throw, not a chest pass
   passArc: 0.05,        // m extra height in the aim point (0 = flattest line that reaches it)
   passSpin: 14,         // rad/s backspin on a chest pass
   passInherit: 0,       // share of the player's velocity the ball keeps

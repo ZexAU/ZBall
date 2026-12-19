@@ -73,6 +73,9 @@ function stepFinishGather(dt) {                     // true while the gather own
   const u = Math.max(0, Math.min(1, g.t / g.dur)), brake = 1 - P.finGatherBrake * u * u * (3 - 2 * u);
   pl.vx = g.vx0 * brake; pl.vz = g.vz0 * brake;                       // the plant step takes the speed off (none yet while still running in)
   pl.yaw += Math.atan2(Math.sin(g.yaw - pl.yaw), Math.cos(g.yaw - pl.yaw)) * Math.min(1, 12 * dt);   // the hips turn square to the rim over the steps
+  if (ctl.pending && ctl.pending.fromShot) {         // M130: he passes instead: the steps run on, the hands throw, and there is no take-off
+    ctl.pending.t += dt; if (stepShotPass(dt)) { pl.finGather = null; pl.facingLock = false; } return true;
+  }
   if (ctl.state !== 'held') setState('held', 'gathered for a ' + g.kind);
   springTo(plAnchor('hold', playerBody.translation(), pl.yaw), 60);    // both hands bring the ball in (stiffer than a carry: it must be in the hands before the jump)
   if (g.kind === 'dunk' && dunkTouch(ballBody.translation())) return true;   // M128

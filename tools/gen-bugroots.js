@@ -46,8 +46,8 @@ async function build() {
   const before = canon(sim.run('bugCapture()')), changed = new Set();   // a vanilla boot: anything the setup or the game moves is state
   sim.run('teamSizeSet(2); watchSet(true, true);');
   for (const n of ['P', 'STATS', 'ANIM']) changed.add(n);   // ANIM: the poses only move where they are drawn (a browser), but the feet columns need them
-  for (let k = 0; k < 8; k++) {
-    sim.run('for (let i = 0; i < 3600; i++) { controlFrame(BOT_NEUTRAL, simTime * 1000); stepPhysics(1 / P.hz); }');
+  for (let k = 0; k < 32; k++) {                   // looked at every 7.5 s of it: what comes and goes (a hand reaching: reaches) must not hang on one moment
+    sim.run('for (let i = 0; i < 900; i++) { controlFrame(BOT_NEUTRAL, simTime * 1000); stepPhysics(1 / P.hz); }');
     const now = canon(sim.run('bugCapture()')); for (const n in now) if (now[n] !== before[n]) changed.add(n);
   }
   // objects of the game's own classes (bots, ...) are always state

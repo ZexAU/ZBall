@@ -211,10 +211,62 @@ function glideHand(key, hp, rate, pp, yaw) {
 let handleInput = {};
 const newStickShot = () => ({ held: false, x: 0, y: 0, t0: null, flick: null });
 let stickShot = newStickShot();   // t0: first tilt of a shot that waited out the flick window
+/* M130 (P.passFromShot): A SHOT BECOMES A PASS. From the first step of a gather to the moment the ball leaves the hand (or the arm starts a dunk down), on the floor
+   or in the air, Square throws it to the team-mate, for a bot and a person alike. Nobody to throw to (1v1, or he is within 1.5 m): the shot goes on.
+   FROM WHERE THE HANDS ARE: the ball keeps its height; only when his own body is between it and the team-mate do the hands bring it round him first, at a hand's speed
+   (dunkHandSpeed), as far round as hands reach (reachBehind). The body goes on as it was: its run through a gather, its flight in the air, facing the rim.
+   AS FAST AS ARMS ALONE THROW: passArms of passSpeed. Coming down with the ball still in the hands is a travel, as for any jump with it. */
+const SHOT_PASS_IN = 0.2;                        // m from where both hands hold it: the ball is in them
+const shotPassSpeed = () => P.passSpeed * P.passArms;
+function shotPassOpen() {
+  const pd = ctl.pending; if (!(P.passFromShot > 0) || (ctl.state !== 'held' && ctl.state !== 'dribble')) return false;
+  return pl.finGather ? !pd : !!pd && pd.kind === 'shot' && pd.shotType !== 'freeThrow' && !pd.slam && !pd.out;
+}
+// Where the ball is let go for a pass from a body at p (facing yaw) with the ball at q, toward the floor direction dir: { x, y, z, a, R, turn }: a, R: where round the body and how far out; turn: the angle it goes round to get there.
+function shotPassFrom(p, yaw, q, dir) {
+  const dx = q.x - p.x, dz = q.z - p.z, R0 = Math.hypot(dx, dz), wrap = v => Math.atan2(Math.sin(v), Math.cos(v)), a0 = R0 > 1e-3 ? wrap(Math.atan2(dx, dz) - yaw) : 0;
+  if (q.y - P.ballRadius >= p.y - PLFEET + P.plHeight + 0.05) return { x: q.x, y: q.y, z: q.z, a: a0, R: R0, turn: 0 };   // over his head: nothing in its way
+  const R = Math.max(R0, PR + P.ballRadius + 0.03), to = wrap(Math.atan2(dir.x, dir.z) - yaw), most = Math.PI / 2 + Math.asin(Math.min(1, P.reachBehind / R));
+  const off = wrap(to - a0), a = Math.abs(off) <= Math.PI / 2 ? a0 : Math.max(-most, Math.min(most, to));   // the ball is already on that side of him: from where it is
+  return { x: p.x + Math.sin(yaw + a) * R, y: q.y, z: p.z + Math.cos(yaw + a) * R, a, R, turn: a - a0 };     // a - a0, not the short way: never round his back
+}
+const shotPassWait = S => Math.max(P.passWindup, Math.abs(S.turn) * S.R / Math.max(0.5, P.dunkHandSpeed));   // s from the press to the release
+function shotPassAsk() {
+  if (!shotPassOpen()) return false;
+  const p = playerBody.translation(), d = P.mateOn ? Math.hypot(mate.x - p.x, mate.z - p.z) : 0, g = pl.finGather;
+  if (d < 1.5) { log('INPUT', 'Square in a shot: nobody to pass to, the shot goes on'); return false; }
+  const was = g ? 'the gather for a ' + g.kind : 'a ' + (ctl.pending.finish || 'jump shot') + (pl.grounded ? '' : ' in the air'), b = ballBody.translation(), dir = { x: (mate.x - p.x) / d, z: (mate.z - p.z) / d };
+  if (ctl.state !== 'held') setState('held', 'gathered, then a pass');   // a jump shot straight off the dribble
+  ctl.pending = { kind: 'chest', target: 'mate', dir, t: 0, fromShot: was, R: null };
+  pl.jumpHeld = !pl.grounded;                      // up with the ball in his hands: it has to be gone before he lands (src/player.js)
+  ballBody.setGravityScale(0, true);
+  log('PASS', 'Turns ' + was + ' into a pass: ' + d.toFixed(1) + ' m to the team-mate, hands ' + b.y.toFixed(2) + ' m up');
+  return true;
+}
+// One step of it: the hands, then the throw. True when the ball is gone (or kept).
+function stepShotPass(dt) {
+  const pd = ctl.pending, p = playerBody.translation(), d = Math.hypot(mate.x - p.x, mate.z - p.z) || 1, dir = { x: (mate.x - p.x) / d, z: (mate.z - p.z) / d };
+  if (pd.R === null) {                             // the first steps of a gather off a run: the ball is still on its way into the hands, and cannot be thrown before it is there
+    const b = ballBody.translation(), h = plAnchor('hold', p, pl.yaw);
+    if (pl.finGather && Math.hypot(b.x - h.x, b.y - h.y, b.z - h.z) > SHOT_PASS_IN) { springTo(h, 60); pd.t = 0; return false; }
+    Object.assign(pd, { a: Math.atan2(b.x - p.x, b.z - p.z) - pl.yaw, R: Math.hypot(b.x - p.x, b.z - p.z), up: b.y - p.y });
+  }
+  const at = (a, R) => ({ x: p.x + Math.sin(pl.yaw + a) * R, y: p.y + pd.up, z: p.z + Math.cos(pl.yaw + a) * R });
+  const S = shotPassFrom(p, pl.yaw, at(pd.a, pd.R), dir), v = P.dunkHandSpeed * dt, go = (x, to, m) => x + Math.max(-m, Math.min(m, to - x));
+  const R = go(pd.R, S.R, v), a = go(pd.a, pd.a + S.turn, v / Math.max(0.1, R)), q = at(a, R), glass = hoopBoardHit(ballBody.translation(), q, P.ballRadius);
+  if (!glass) { pd.a = a; pd.R = R; }
+  const b = glass ? { ...q, ...glass.at } : q;
+  ballBody.setTranslation(b, true); ballBody.setLinvel({ x: pl.vx, y: pl.vy, z: pl.vz }, true); ballBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  if (pd.t < P.passWindup || (!glass && (Math.abs(S.turn) > 0.02 && Math.abs(a - S.a) > 0.02 || Math.abs(R - S.R) > 0.01))) return false;
+  if (pl.grounded && fiveKeepsPass(pd)) { setState('held', 'kept the pass'); return true; }   // M99; in the air there is nothing to keep it for: he would come down with it
+  ctl.pending = null; passTo('chest', 'mate', dir, { from: { x: b.x, y: b.y, z: b.z }, speed: shotPassSpeed() });
+  return true;
+}
 function stepBallControl(dt) {
   simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt);
   const inp = handleInput; handleInput = {};
   const p = playerBody.translation();
+  if (inp.pass && P.passFromShot > 0) shotPassAsk();   // M130
   if (pl.finGather && stepFinishGather(dt)) return;   // the two steps before a dunk or layup (src/finishing.js)
   if (ctl.state === 'free') {
     if (ctl.cooldown <= 0 && !mouse.drag && !ballInNet() && !(typeof rulesInboundKeepOff === 'function' && rulesInboundKeepOff('you'))) {         // M80: a throw-in is taken from outside the line. auto pickup: walk into a loose ball and you have it (not a ball dead in the net, M53)
@@ -238,6 +290,7 @@ function stepBallControl(dt) {
   if (ctl.state === 'mate') { if (inp.pass) callForBall(); else if (inp.lob && P.oopOn) callForOop(); else { const want = bufferedAction(inp); if (want) bufferInput(want); } return; }
   if (ctl.pending) {                              // wind-up: bring the ball to the chest, then release
     ctl.pending.t += dt;
+    if (ctl.pending.fromShot) { stepShotPass(dt); return; }   // M130
     if (ctl.pending.finish) return stepFinish();     // a dunk or layup in the air (src/finishing.js)
     const pd0 = ctl.pending;
     if (pd0.held) {                               // right-stick shot: aim follows the stick until it's let go

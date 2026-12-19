@@ -171,6 +171,8 @@ add(fD, 'pickupHeight', 0.3, 2.5, 0.01, 'Auto pickup height (m)', 'Balls above t
 add(fD, 'pickupCooldown', 0, 2, 0.01, 'Pickup cooldown (s)', 'After a shot, pass or poke, how long before auto pickup works again.');
 add(fD, 'passSpeed', 3, 25, 0.1, 'Pass speed', 'Chest pass release speed (m/s). Faster flies flatter.');
 add(fD, 'passRange', 2, 20, 0.1, 'Pass distance (m)', 'How far ahead the pass aims, standing in for a teammate until there are targets.');
+add(fD, 'passFromShot', 0, 1, 1, 'Pass out of a shot (0/1)', 'M130. 1: from the gather to the release, on the floor or in the air, Square throws the ball to your team-mate from where your hands are, and a bot that gets swarmed on the way up looks again and can do the same. Coming down with it is a travel. 0: a shot once begun goes on.');
+add(fD, 'passArms', 0.2, 1, 0.01, 'Pass out of a shot: speed', 'M130. Share of the pass speed a pass out of a shot has: no legs behind it, only the arms.');
 add(fD, 'passArc', -0.5, 2, 0.01, 'Pass arc (m)', 'Extra height on the aim point. 0 is the flattest line that gets there.');
 add(fD, 'passSpin', 0, 40, 0.5, 'Pass backspin', 'Backspin on a chest pass (rad/s). Slows its roll and kicks it up after landing.');
 add(fD, 'passInherit', 0, 1, 0.01, 'Momentum carried', 'How much of your running speed adds to the pass. 0 means every pass flies exactly the same however you move: fully predictable.');

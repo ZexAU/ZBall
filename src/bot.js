@@ -230,7 +230,7 @@ class Bot {
   }
   reset() {
     this.choice = null; this.plan = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
-    this.seenShot = -1; this.jumped = -1; this.hist = []; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null; this.got = null;
+    this.again = null; this.seenShot = -1; this.jumped = -1; this.hist = []; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null; this.got = null;
   }
 
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
@@ -255,6 +255,7 @@ class Bot {
     if (catchSeeOn()) { const o = inHand && this.seeBall(now); if (o) return o; }   // M129
     // a new possession: size it up for a moment (reads the defender's stance) before the first decision
     if (this.thinkT < 0) { this.thinkT = now + 0.25 + Math.random() * 0.35; this.tempo = this.iq.tempo(); this.choice = { k: 'attack', s: 0, f: {} }; this.since = now; this.exNew = true; }
+    if (P.passFromShot > 0 && inHand && (this.shot || ctl.pending || pl.finGather)) { const o = this.lookAgain(now); if (o) return o; }   // M130
     // a shot or finish under way: keep the right stick up for the planned hold, then let go
     if (this.shot) {
       const s = this.shot, held = now - s.t0;
@@ -561,31 +562,32 @@ class Bot {
   // every defender he sees near do what a defender does, with the game's own hand (src/defender.js dunkHandStep, dunkMeet): step in front of the rim as far as he can while the gather
   // lasts, go up at it if it starts in his range, his hand to the ball, each with his own body. Three goes (they jump on time, a little early, a little late). Returns 0..1.
   // 0 with nobody near, so an open dunk is judged as ever. Read again at most every 0.1 s.
-  dunkHere(V) {
+  // live (M130): the same question about the dunk he has begun: from the gather or the flight he is in, with the hands and the jumps as they are by now.
+  dunkHere(V, live = false) {
     if (!(P.dunkBlock > 0) || !def.on || !CTX.att) return 0;
-    const C = this.dunkRead; if (C && C.me === CTX.att && simTime - C.t < 0.1 - 1e-9 && simTime >= C.t) return C.p;
-    const c = this.dunkRead = { me: CTX.att, t: simTime, p: 0 };
-    const men = V.D ? V.D : [...(V.q ? [{ q: CTX.dfn, x: V.q.x, z: V.q.z, vx: def.vx, vz: def.vz }] : []), ...handsOthers().map(q => ({ q, x: q.h.x, z: q.h.z, vx: q.h.vx, vz: q.h.vz }))];
-    const a = approach(), w = dunkWindowFor(a), H = goalFor(V.p.x); if (!w.ok) return 0;
+    const C = this.dunkRead; if (!live && C && C.me === CTX.att && simTime - C.t < 0.1 - 1e-9 && simTime >= C.t) return C.p;
+    const c = { me: CTX.att, t: simTime, p: 0 }; if (!live) this.dunkRead = c;
+    const men = live ? this.menSeen(V) : V.D ? V.D : [...(V.q ? [{ q: CTX.dfn, x: V.q.x, z: V.q.z, vx: def.vx, vz: def.vz }] : []), ...handsOthers().map(q => ({ q, x: q.h.x, z: q.h.z, vx: q.h.vx, vz: q.h.vz }))];
+    const a = approach(), H = goalFor(V.p.x), L = live ? this.dunkBegun(a, H) : null, w = live ? L : dunkWindowFor(a); if (!w || !w.ok) return 0;
     const near = men.filter(o => (o.q === CTX.dfn || P.handsAll > 0) && Math.min(Math.hypot(o.x - H.x, o.z - H.z), Math.hypot(o.x - V.p.x, o.z - V.p.z)) < 3); if (!near.length) return 0;
     // his dunk: the gather, then the jump from where it leaves him (requestFinish, finishPlan)
-    const k = 1 - 0.5 * P.finGatherBrake, dur = P.finGather > 0 ? finishGatherEnd(a, Math.max(P.dunkStandoff + 0.25, w.near)) : 0, d0 = Math.max(P.dunkStandoff, a.rimDist - Math.max(0, a.closing) * k * dur), pre = a.closing > 1 ? Math.min(P.finRunIn, Math.max(0, d0 - w.far) / a.closing) : 0;
-    const d = Math.max(P.dunkStandoff, d0 - pre * Math.max(0, a.closing)), t0 = pre + dur, g = P.gravity, p = V.p, ux = (H.x - p.x) / (a.rimDist || 1), uz = (H.z - p.z) / (a.rimDist || 1), feet = p.y - PLFEET, j = dunkJump(w, d);
+    const k = 1 - 0.5 * P.finGatherBrake, dur = !live && P.finGather > 0 ? finishGatherEnd(a, Math.max(P.dunkStandoff + 0.25, w.near)) : 0, d0 = Math.max(P.dunkStandoff, a.rimDist - Math.max(0, a.closing) * k * dur), pre = a.closing > 1 ? Math.min(P.finRunIn, Math.max(0, d0 - w.far) / a.closing) : 0;
+    const d = L ? L.d : Math.max(P.dunkStandoff, d0 - pre * Math.max(0, a.closing)), t0 = L ? L.t0 : pre + dur, g = P.gravity, p = V.p, ux = L ? L.ux : (H.x - p.x) / (a.rimDist || 1), uz = L ? L.uz : (H.z - p.z) / (a.rimDist || 1), feet = L ? L.feet : p.y - PLFEET, j = L ? L.j : dunkJump(w, d);
     const vy = Math.sqrt(2 * g * Math.max(0.05, j.vert)), tUp = vy / g, hand = H.y + P.dunkClear, yaw = Math.atan2(ux, uz), me = { yaw, h: P.plHeight, ws: P.plWingspan, m: P.plWeight, str: P.rateStrength }, stop = t0 + j.tD + 0.12, dt = 1 / 60;
-    const f = { H, takeoff: { x: H.x - ux * d, z: H.z - uz * d }, ux, uz, vert: j.vert, vy, tUp, tA: j.tD, carry: j.carry, handPeak: hand, apex: { y: p.y + j.vert } }, pd = { finish: 'dunk', plan: f, T: { x: H.x, y: Math.max(hand - 0.1, H.y + 0.04), z: H.z } }; pd.move = dunkMove(f, H);
-    const tl = finishTimeline(pd), run = (a.rimDist - d) / Math.max(1e-3, t0), path = [];
-    for (let t = 0; t <= stop; t += dt) {              // his body and the ball, step by step
-      const s = t - t0, air = s > 0, m = air ? d - j.carry * s : a.rimDist - run * t, x = H.x - ux * m, z = H.z - uz * m, rise = !air ? 0 : s <= tUp ? vy * s - 0.5 * g * s * s : j.vert - 0.5 * g * P.fallMultiplier * (s - tUp) ** 2;
-      const b = { ...me, x, z, feetY: feet + Math.max(0, rise), vx: ux * (air ? j.carry : run), vz: uz * (air ? j.carry : run), vy: !air ? 0 : s <= tUp ? vy - g * s : -g * P.fallMultiplier * (s - tUp) };
+    const f = { H, takeoff: { x: H.x - ux * d, z: H.z - uz * d }, ux, uz, vert: j.vert, vy, tUp, tA: j.tD, carry: j.carry, handPeak: hand, apex: { y: feet + PLFEET + j.vert } }, pd = L && L.pd ? L.pd : { finish: 'dunk', plan: f, T: { x: H.x, y: Math.max(hand - 0.1, H.y + 0.04), z: H.z } }; if (!L || !L.pd) pd.move = dunkMove(f, H);
+    const lag = P.defReaction, n = Math.round(lag / dt), tl = finishTimeline(pd), run = (a.rimDist - d) / Math.max(1e-3, t0), path = [];
+    for (let t = L ? -n * dt : 0; t <= stop; t += dt) {              // his body and the ball, step by step
+      const s = t - t0, air = s > 0, m = air ? d - j.carry * s : a.rimDist - run * t, G = L && !air ? L.ground(t) : null, x = G ? G.x : H.x - ux * m, z = G ? G.z : H.z - uz * m, rise = !air ? 0 : s <= tUp ? vy * s - 0.5 * g * s * s : j.vert - 0.5 * g * P.fallMultiplier * (s - tUp) ** 2;
+      const b = { ...me, x, z, feetY: feet + Math.max(0, rise), vx: G ? G.vx : ux * (air ? j.carry : run), vz: G ? G.vz : uz * (air ? j.carry : run), vy: !air ? 0 : s <= tUp ? vy - g * s : -g * P.fallMultiplier * (s - tUp) };
       const q = air ? tl.ballAt(s) : plAnchor('hold', { x, y: p.y, z }, yaw), u = path.length ? path[path.length - 1].q : q;
       path.push({ t, b, q, air, v: path.length ? { x: (q.x - u.x) / dt, y: (q.y - u.y) / dt, z: (q.z - u.z) / dt } : { x: b.vx, y: 0, z: b.vz } });
     }
-    const lag = P.defReaction, n = Math.round(lag / dt), at = path[Math.min(path.length - 1, Math.round(t0 / dt))].b;
-    const stopped = (o, off) => {                      // does this man stop it, jumping off s later than on time?
-      const M = dunkMan(o.q), K = { side: null }, gx = at.x + ux * DEF_GAP - o.x, gz = at.z + uz * DEF_GAP - o.z, gl = Math.hypot(gx, gz) || 1, inRange = Math.hypot(o.x - at.x, o.z - at.z) <= P.defBlockRange + 1 && P.defJumps !== 'never', v0 = jumpSpeedOf(o.q), tj = t0 + lag + off; let out = 0;
+    const at = L ? { x: H.x - ux * d, z: H.z - uz * d } : path[Math.min(path.length - 1, Math.round(t0 / dt))].b;
+    const stopped = (o, off, by = 0) => {                      // does this man stop it, jumping off s later than on time?
+      const M = dunkMan(o.q), K = L ? L.hand(o.q) : { side: null }, h0 = L ? fiveHigh(o.q) : 0, hv = h0 > 0.02 ? (o.q === CTX.dfn ? def.vy : roleMotion(o.q).vy) || 0 : 0, gx = at.x + ux * DEF_GAP - o.x, gz = at.z + uz * DEF_GAP - o.z, gl = Math.hypot(gx, gz) || 1, inRange = Math.hypot(o.x - at.x, o.z - at.z) <= P.defBlockRange + 1 && P.defJumps !== 'never', v0 = jumpSpeedOf(o.q), tj = t0 + lag + off, gone = L && !(h0 > 0.02) && t0 + lag < -0.07; let out = K.out || 0;   // gone (live): he would be up by now if he were going up
       for (let i = n; i < path.length; i++) {
-        const c = path[i], S = path[i - n], s = c.t - tj, up = inRange && s > 0, go = Math.min(gl, botCover(o, gx / gl, gz / gl, Math.min(c.t, inRange ? tj : c.t))), th = v0 / g, fy = !up ? 0 : s <= th ? v0 * s - 0.5 * g * s * s : Math.max(0, v0 * th / 2 - 0.5 * g * P.fallMultiplier * (s - th) ** 2);
-        const b = { ...M, x: o.x + gx / gl * go, z: o.z + gz / gl * go, feetY: fy, vx: 0, vz: 0, vy: fy > 0 ? (s <= th ? v0 - g * s : -g * P.fallMultiplier * (s - th)) : 0, grounded: !(fy > 0) }; b.yaw = Math.atan2(c.b.x - b.x, c.b.z - b.z);
+        const c = path[i], S = path[i - n], s = c.t - tj, up = inRange && s > 0 && !gone, go = h0 > 0.02 ? 0 : Math.min(gl, botCover(o, gx / gl, gz / gl, Math.min(c.t, inRange ? tj : c.t))), th = v0 / g, hu = Math.min(c.t, Math.max(0, hv) / g), fy = h0 > 0.02 ? Math.max(0, h0 + hv * (hv > 0 ? hu : c.t) - 0.5 * g * hu * hu - 0.5 * g * P.fallMultiplier * (c.t - hu) ** 2) : !up ? 0 : s <= th ? v0 * s - 0.5 * g * s * s : Math.max(0, v0 * th / 2 - 0.5 * g * P.fallMultiplier * (s - th) ** 2);
+        const b = { ...M, x: o.x + gx / gl * (go + by), z: o.z + gz / gl * (go + by), feetY: fy, vx: 0, vz: 0, vy: h0 > 0.02 ? (fy <= 0 ? 0 : hv - g * hu - g * P.fallMultiplier * (c.t - hu)) : fy > 0 ? (s <= th ? v0 - g * s : -g * P.fallMultiplier * (s - th)) : 0, grounded: !(fy > 0) }; b.yaw = Math.atan2(c.b.x - b.x, c.b.z - b.z);
         if (c.t < out) continue;
         dunkHandStep(K, b, { x: S.q.x, y: S.q.y, z: S.q.z, wx: S.v.x, wy: S.v.y, wz: S.v.z, bx: S.b.x, bz: S.b.z, feet: S.b.feetY, vx: S.b.vx, vy: S.b.vy, vz: S.b.vz, up: S.air }, lag, c.b, H, dt, c.t);
         const m = dunkMeet(K, b, c.q, c.v, c.b, H, c.air ? 1 : 2); if (!m) continue; if (m.stop) return true;
@@ -593,8 +595,19 @@ class Bot {
       }
       return false;
     };
-    for (const off of [0, 0.07, -0.07]) if (near.some(o => stopped(o, off))) c.p += 1 / 3;
+    const goes = live ? [[0, 0], [0.07, 0], [-0.07, 0], [0, 0.25], [0, -0.25]] : [[0, 0], [0.07, 0], [-0.07, 0]];   // live: and a little nearer or further than he takes them to be, as blockHere has it: by now most have jumped, and only where they are is open
+    for (const [off, by] of goes) if (near.some(o => stopped(o, off, by))) c.p += 1 / goes.length;
     return c.p;
+  }
+  // M130: the dunk now begun, as dunkHere reads one: where he leaves the floor (d from the rim, t0 s from now, below 0 once he has), his jump, and each man's hand as it is. null: a dunk taken out of the air (an alley-oop): not read.
+  dunkBegun(a, H) {
+    const G = pl.finGather, pd = ctl.pending, p = playerBody.translation(), hand = q => { const k = (q === CTX.dfn ? def : q.d.def).dk; return !k || !k.side || k.end || k.id !== DUNKB.id ? { side: null } : { ...k, held: null, out: k.out - simTime, o: k.o ? { ...k.o, held: null } : k.o }; };
+    if (!G) { const f = pd.plan, v = { vx: f.ux * f.speed, vz: f.uz * f.speed }, t0 = pd.start - simTime; return f.air || pd.oop || !f.apex ? null : { ok: true, d: f.d, t0, ux: f.ux, uz: f.uz, feet: f.apex.feet - f.vert, j: { vert: f.vert, carry: f.carry, tD: f.tA }, ground: t => ({ x: f.takeoff.x + v.vx * (t - t0), z: f.takeoff.z + v.vz * (t - t0), ...v }), pd, hand }; }
+    // the gather goes on along his run, braking (stepFinishGather): m: how far along it he is t s from now, in seconds of its first speed
+    const t0 = Math.max(0, G.dur - G.t), br = P.finGatherBrake, S = t => { const T = G.t + t, u = Math.max(0, Math.min(1, T / G.dur)); return Math.min(T, 0) + G.dur * (u - br * (u * u * u - u * u * u * u / 2)); }, m = t => S(Math.min(t, t0)) - S(0);
+    const ground = t => { const u = Math.max(0, Math.min(1, (G.t + t) / G.dur)), k = 1 - br * u * u * (3 - 2 * u); return { x: p.x + G.vx0 * m(t), z: p.z + G.vz0 * m(t), vx: G.vx0 * k, vz: G.vz0 * k }; }, at = ground(t0), dx = H.x - at.x, dz = H.z - at.z, d = Math.max(P.dunkStandoff, Math.hypot(dx, dz)), l = Math.hypot(dx, dz) || 1;
+    const w = dunkWindow(p.y - PLFEET, Math.hypot(at.vx, at.vz), Math.min(1, G.closing0 / Math.max(0.1, P.sprintSpeed)), H); if (!w.ok) return null;
+    return { ok: true, d, t0, ux: dx / l, uz: dz / l, feet: p.y - PLFEET, j: dunkJump(w, d), ground, pd: null, hand };
   }
   // Is the dunk still the better finish, with the hand he sees (his IQ: iq.blockSeen) in its way, than laying it up from here? An open one is never weighed.
   dunkWorth(V) {
@@ -604,9 +617,9 @@ class Bot {
     return ok;
   }
   // Expected points of a shot from `dist` m with contest c, and the factors behind it.
-  shotValue(dist, three, c) {
+  shotValue(dist, three, c, of = null) {   // of (M130): a team-mate's ratings, with his own hands' timing
     // what it believes about its own shooting (IQ: low shot IQ overrates itself)
-    const R = shooterRelease(pl), rt = this.iq.ratings(shooterRatings(pl));
+    const R = shooterRelease(pl), rt = of || this.iq.ratings(shooterRatings(pl));
     const ch = makeChance({ dist, three, ratings: rt, contest: c, meter: { result: 'green' } }, P).p;
     const sd = Math.max(0.005, this.iq.timingSd(this.iq.execSd(this.timingSd))), half = (R.size * R.fill) / 2, pGreen = botErf(half / (sd * Math.SQRT2));
     // off the green: how far off on average (a normal's tail beyond the green's edge), as the meter grades it
@@ -956,6 +969,81 @@ class Bot {
     if (!finish) log('BOT', this.name + ': block read ' + this.blockHere(V, this.closeout(V)).toFixed(2));
     this.choice = null;
     return { ...BOT_NEUTRAL, rs: { x: 0, y: 1, m: 1 }, sprint: dunk, x: mv.x, y: mv.y };
+  }
+
+  /* M130 (P.passFromShot): HE LOOKS AGAIN ON THE WAY UP. From the gather to the release, ten times a second as before any choice, on what he sees his reaction time late: what this shot
+     or finish is worth now, with the hands that will be there when it leaves his, against the best team-mate's own shot, for a pass that gets there (fivePassRead, with
+     the arms' speed and from his hands). Nobody's hand in it (it has lost no more than any option has to win by, hysteresis): nothing is new since he chose it,
+     he shoots. A better man has to stay better for his decision time (botDecide, IQ), then he presses Square. Both sides in expected points, his own timing in both, no weight added. With nobody to throw to, or nobody better, he shoots on. A shot that does not count (the clock runs out on the other man first) is worth nothing. */
+  lookAgain(now) {
+    const V = this.view(); let T = this.again;          // seen every step, so what he sees stays his reaction time old
+    if (!shotPassOpen() || !P.mateOn) return null;
+    if (!T || now - T.last > 0.1 || now < T.last) T = this.again = { last: now, next: now, go: 0 };
+    T.last = now; if (now + 1e-9 < T.next) return null; T.next = now + 0.1;
+    const men = this.menSeen(V), on = this.shotOn(V, men), to = this.shotPassBest(V);
+    if (!to || on.open - on.s <= this.k.hysteresis || to.s <= on.s + this.k.hysteresis) { T.go = 0; return null; }
+    if (!T.go) T.go = now + P.botDecide * (0.7 + 0.6 * Math.random()) + this.iq.decideLag();
+    if (now + 1e-9 < T.go) { T.next = Math.min(T.next, T.go); return null; }
+    log('BOT', this.name + ': passes out of the ' + on.k + ' to ' + to.q.name + ' (' + on.k + ' worth ' + on.s.toFixed(2) + ', contest ' + on.c.toFixed(2) + ', a hand on it ' + on.b.toFixed(2) + '; his shot ' + to.s.toFixed(2) + ')');
+    if (fiveFreeOn()) { this.sayPassFor('the pass (out of the ' + on.k + ')', to.q); fiveBindOff(to.q); }
+    this.shot = null; this.again = null; this.choice = null; this.giveGo = now; this.callT = now + 0.5;
+    const m = botStick(mate.x - V.p.x, mate.z - V.p.z, 0.4); return { ...BOT_NEUTRAL, ...m, pass: true };
+  }
+  // Every defender as he sees them (V.D in 5v5, else the guard; the help defender): where each was a reaction time ago, carried on as he was moving then. A man running beside him is beside him, not a metre behind.
+  menSeen(V) {
+    const on = (o, t) => ({ ...o, x: o.x + (o.vx || 0) * t, z: o.z + (o.vz || 0) * t });
+    if (V.D) { const t = simTime - this.hist5.s[0].t; return V.D.map(o => on(o, t)); }
+    return [...(V.q && def.on ? [on({ q: CTX.dfn, x: V.q.x, z: V.q.z, vx: def.vx, vz: def.vz }, simTime - V.q.t)] : []), ...handsOthers().map(q => ({ q, x: q.h.x, z: q.h.z, vx: q.h.vx, vz: q.h.vz }))];
+  }
+  // The best team-mate for a pass out of this shot: { q, s (the points his own shot is worth when it gets there) }, or null.
+  shotPassBest(V) {
+    const me = CTX.att, five = fiveFreeOn(), foes = players.filter(q => q.team !== me.team && playerOn(q) && (q !== CTX.dfn || def.on)).map(q => ({ q, t: fivePos(q) })), R = shooterRelease(pl); let best = null;
+    for (const q of players) {
+      if (q === me || q.team !== me.team || !playerOn(q) || (five ? !fiveCanBind(q) : q !== CTX.off)) continue;
+      const m = fivePos(q), H = shotPassHands(null, m), r = fivePassRead(q, foes, this.iq.laneMargin(), null, null, null, H); if (r.why) continue;
+      const t = H.wait + r.t; if (rules.on && P.shotClock > 0 && rules.shot < t + P.botCatchHands + R.fill * R.at) continue;
+      const v = fiveVel(q), at = { x: m.x + v.vx * t, z: m.z + v.vz * t };
+      const gap = foes.reduce((a, f) => { const w = fiveVel(f.q), d = Math.hypot(at.x - f.t.x, at.z - f.t.z) || 1e-6; return Math.min(a, Math.max(0, d - botCover({ q: f.q, vx: w.vx || 0, vz: w.vz || 0 }, (at.x - f.t.x) / d, (at.z - f.t.z) / d, t))); }, 99);   // the nearest of them by the time he has it
+      const k = q.kit.off, three = isThreeSpot(at, V.H), s = this.shotValue(Math.hypot(at.x - V.H.x, at.z - V.H.z), three, 0.6 * Math.max(0, 1 - gap / 2.5), { close: k.rateClose, mid: k.rateMid, three: k.rateThree }).ep; if (!best || s > best.s) best = { q, s };
+    }
+    return best;
+  }
+  // What the shot or finish in hand is worth if he goes on with it: { k, s (points), open (with no hand near it), c (the contest at the release), b (the chance a hand stops it) }.
+  shotOn(V, men) {
+    const g = pl.finGather, pd = ctl.pending, K = this.k, iq = this.iq, kind = g ? g.kind : pd.finish || 'shot', say = (k, pts, p, c, b) => ({ k, s: pts * p(c) * (1 - b) - K.blockLoss * b, open: pts * p(0), c, b });
+    if (kind === 'dunk') { const b = iq.blockSeen(this.dunkHere(V, true)); return say('dunk', 2, () => P.dunkOpen, 0, b); }
+    const p = playerBody.translation(), left0 = g ? Math.max(0, g.dur - g.t) : 0; let from, left, hold, line, me, f = null;   // me: his own body at the release
+    if (kind === 'layup') {
+      f = pd ? pd.plan : finishPlan('layup'); hold = f.tA; left = pd ? Math.max(0, hold - (simTime - pd.start)) : left0 + hold;
+      const T = pd ? pd.T : f.T || { x: f.apex.x + f.ux * P.layupReachFwd, y: f.handPeak - 0.15, z: f.apex.z + f.uz * P.layupReachFwd };
+      from = { x: T.x + pl.vx * left0, y: T.y, z: T.z + pl.vz * left0 }; line = { x: f.takeoff.x + pl.vx * left0, z: f.takeoff.z + pl.vz * left0 }; me = f.apex ? { x: f.apex.x + pl.vx * left0, z: f.apex.z + pl.vz * left0 } : { x: p.x + pl.vx * left, z: p.z + pl.vz * left };
+    } else {
+      const a = plAnchor('shoot', p, pl.yaw), S = this.shot; me = null; left = S ? Math.max(0, S.t0 + S.hold - simTime) : pd.held ? 0 : Math.max(0, shotReleaseTime(pd) - pd.t); hold = simTime - pd.start + left;
+      from = { x: a.x + pl.vx * left, y: a.y + (pl.grounded ? 0 : pl.vy * left - 0.5 * P.gravity * (pl.vy < 0 ? P.fallMultiplier : 1) * left * left), z: a.z + pl.vz * left };
+    }
+    if (!me) me = { x: p.x + pl.vx * left, z: p.z + pl.vz * left };
+    const H = goalFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1, v = shotVelocity(from, { x: H.x + hx / hl * P.shotAimDepth, y: H.y, z: H.z + hz / hl * P.shotAimDepth }, { x: 0, y: 0, z: 0 }).v;
+    let c = 0, b = 0;
+    for (const o of men) { if (Math.hypot(o.x - from.x, o.z - from.z) > P.defContestRange + 3) continue; const r = this.handThen(o, from, v, left, hold, line, me); c = Math.max(c, r.c); b = Math.max(b, r.b); }
+    c = iq.contest(c); b = iq.blockSeen(b);
+    if (f) return say('layup', 2, c => finishChance({ kind: 'layup', rating: iq.ratings(shooterRatings(pl)).close, short: f.short, contest: c, speed: f.speed, fall: f.fall }, P).p, c, b);
+    const feet = shotFeet(), three = isThreeSpot(feet, H); return say('shot', 1, c => this.shotValue(Math.hypot(feet.x - H.x, feet.z - H.z), three, c).ep, c, b);
+  }
+  // One defender as the ball leaves the hand, left s from now (hold: how long the shot takes in all): where he can be, how high, and what the game's own contest and block make of it.
+  handThen(o, from, v, left, hold, line, me) {
+    const q = o.q, up = fiveHigh(q), vel = fiveVel(q), dx = me.x - o.x, dz = me.z - o.z, d = Math.hypot(dx, dz) || 1e-6, ux = dx / d, uz = dz / d, g = P.gravity, near = Math.max(0, Math.min(d - DEF_GAP, up > 0.02 ? Math.max(0, (vel.vx || 0) * ux + (vel.vz || 0) * uz) * left : botCover(o, ux, uz, left)));
+    let fy = 0, vy = 0, jumpIn = -1;
+    const rise = (h, w, t) => { const a = w > 0 ? Math.min(t, w / g) : 0, y = h + w * a - 0.5 * g * a * a, e = t - a, z = (w > 0 ? 0 : w); fy = y + z * e - 0.5 * g * P.fallMultiplier * e * e; vy = e > 0 ? z - g * P.fallMultiplier * e : w - g * a; if (fy <= 0) { fy = 0; vy = 0; } };
+    if (up > 0.02) rise(up, (q === CTX.dfn ? def.vy : roleMotion(q).vy) || 0, left);
+    else if (q === CTX.dfn && d <= P.defBlockRange * this.k.blockReach && P.defJumps !== 'never') {   // his guard goes up at it a reaction after it began (as in blockHere)
+      const t = left - Math.max(0, P.defReaction - (hold - left)); if (t >= 0) rise(0, jumpSpeedOf(q), t); else jumpIn = -t;
+    }
+    const x = o.x + ux * near, z = o.z + uz * near, yaw = up > 0.02 ? vel.yaw : Math.atan2(me.x - x, me.z - z), grounded = !(fy > 0);
+    return botAsDef(q, () => {
+      const c = defContestOf({ shotStart: 0, grounded, jumpAt: jumpIn >= 0 ? 0 : -1, vx: 0, vz: 0 }, x, fy, z, from, line).m.c; let b = 0;
+      for (const e of [0, 0.25, -0.25]) { const k = defBlockModel({ from, v, shooter: me, def: { x: x - ux * e, z: z - uz * e, feetY: fy, vx: 0, vy, vz: 0, grounded, jumpIn, riseG: 0, yaw } }); b += (k.step > 0 ? 1 : Math.max(0, 1 - k.clear / this.k.blockMargin)) / 3; }
+      return { c, b };
+    });
   }
 
   // At the free-throw line (src/fouls.js): a breath, then the right stick for the green's centre plus its timing error.

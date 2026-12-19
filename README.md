@@ -53,6 +53,7 @@ admin and test tools only.
 | R2 + right stick in the air (a jump, an offensive rebound, a catch up high; setting "Dunk from the air", on by default) | Dunk, if the flight you are in gets the ball over the rim before you land (your reach from where you are, time for the hand to carry the ball up); otherwise the jump shot it was |
 | Right stick near the rim, driving, no R2 | Layup |
 | Square | Chest pass (toward the teammate if they are roughly where you aim) |
+| Square, in a shot, layup or dunk | From the gather to the release, on the floor or in the air: throws it to the teammate instead, from where your hands are (slower: only your arms throw). Land with the ball and it is a travel |
 | L1 / R1 | Bounce pass / lob |
 | Cross | Jump (gathers the ball) |
 | Circle | Optional: starts a dribble from a catch (rules on). Pushing the stick does it too: a caught ball has a pivot foot, a push (or R2 with a move) dribbles, a light touch pivots |
@@ -327,6 +328,7 @@ the Defender folder of the panel. Each decision is written to the session log un
   `defPokeReach` of the defender (the faint red ring) for `defPokeTime`, it is knocked loose
   through `knockLoose()`. The defender never takes the ball for itself yet.
 - **Bots need a moment with the ball (M129, `botCatchSee`).** A bot who gets the ball (a pass, a steal, a rebound, a loose ball) does nothing new with it until he has seen it and made up his mind: his reaction plus his decision time, about 0.4 s. The time the ball was on its way to him counts, but he never starts a pass, a shot or a drive under 0.2 s after it is in his hands (`botCatchHands`). Till then he runs on as he was, brakes before a line, or holds it. A person's own input is never held back.
+- **A shot can become a pass (M130, `passFromShot`).** From the first step of the gather to the release Square throws the ball to the teammate, wherever he is round you, from where your hands are. Only the arms throw (`passArms`, 62% of a normal pass: 8 m/s), so it is short and slow and the lane closes sooner. With nobody to throw to, the shot goes on; down with the ball still in your hands is a travel. A bot looks again ten times a second on the way up: when a hand has cost his shot something and a teammate the pass gets to has the better one, for as long as he needs to decide, he passes.
 - **Dunks can be blocked (M128, `dunkBlock`).** A defender whose hand gets to the ball in the dunker's hand stops the dunk when his hand has more behind it: speed, weight and strength. No dice. A hand that is late, short or weaker is thrown off and the dunk goes on. A defender straight in front goes up with both hands, and both count (M139, `dunkWall`).
 - **Every defender's hands (M126, `handsAll`).** In 2v2 and 5v5 the contest, the block and the poke are not only the man on the ball's: each
   defender on the floor is read by the same models with his own build, place and jump. A shot takes the strongest contest, the first

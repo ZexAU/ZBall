@@ -165,7 +165,7 @@ function stepPlayer(dt) {
   if (pl.vy > 0 && pl.grounded && !wasG) pl.grounded = false; // still rising: not a landing
   if (wasG !== pl.grounded) log('PLAYER', pl.grounded ? 'Landed' : 'Left ground');
   if (pl.grounded && !wasG) pl.reboundJump = false;
-  if (pl.grounded && !wasG) { if (pl.jumpHeld && ctl.state === 'held' && !ctl.pending) rulesTravel(ctl.pivot ? 'lifted the pivot foot (a jump) and came down still holding the ball' : 'jumped holding the ball and came down with it'); pl.jumpHeld = false; }
+  if (pl.grounded && !wasG) { if (pl.jumpHeld && ctl.state === 'held' && (!ctl.pending || ctl.pending.fromShot)) rulesTravel(ctl.pivot ? 'lifted the pivot foot (a jump) and came down still holding the ball' : 'jumped holding the ball and came down with it'); pl.jumpHeld = false; }
   // a jump from the dribble that lands with the ball is a jump stop: both feet come down together, and they stop there
   if (pl.grounded && !wasG && footBound() && !ctl.pivot && !ctl.gather) { ctl.gather = { sp: Math.hypot(pl.vx, pl.vz), first: 0, x: 0, z: 0, jump: true }; log('RULES', 'Jump stop: landed on both feet with the ball at ' + ctl.gather.sp.toFixed(2) + ' m/s'); }
   const wantH = Math.hypot(pl.vx, pl.vz);
