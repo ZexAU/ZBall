@@ -359,6 +359,8 @@ const DEFAULTS = {
   botDunkAsk: 0,        // 1: a bot goes for a dunk only if its body could dunk from there (the human R2 test, M7); 0 = from its dunk rating and distance, as before
   botFinishAsk: 1,      // 1: a bot taps for a layup or dunk only when the game's own finish check (finishFor) would give one for a press now, and asks again until the press (M44); 0 = from its own range test, as before
   botDecide: 0.2,       // s: a bot's decision time: how long it keeps doing what it was doing once something else is better (±30%, a person's 150-300 ms)
+  botCatchSee: 1,       // M129: 1 = a bot who gets the ball does nothing new with it until his reaction plus his decision time has gone by since the ball set off to him (the last hand, body, rim or glass); till then he runs on, brakes before a line, or holds it; 0 = he acts the moment he touches it
+  botCatchHands: 0.2,   // s: ... and never sooner than this after it is in his hands (an estimate: no study of a pass from a catch was found, brief H1)
   // BASKETBALL IQ (src/botiq.js): how well bots judge, separate from their ratings. 100 judges everything exactly.
   oppIQ: 100,           // the opponent bot's IQ, 0-100: the game's difficulty (Rookie 25, Pro 50, All-Star 70, Superstar 85, Hall of Fame 100)
   iqTiming: 1.8,        // a composure-0 bot's shot timing spread is (1 + this) times its rating's (Rookie, IQ 25: 2.35x, about 70 ms against 30)

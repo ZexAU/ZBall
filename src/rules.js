@@ -123,7 +123,7 @@ function rulesStart() {
 
 // TOUCHES: every place a player's hands or body meet the ball reports here (cheap, no logging). Out of bounds goes
 // against the team that touched it last.
-function rulesTouch(who, p = null) { rules.lastTouch = who; rules.lastBy = p; if (who === 'def') def.touchT = simTime; }
+function rulesTouch(who, p = null) { rules.lastTouch = who; rules.lastBy = p; if (who === 'def') def.touchT = simTime; newsTouch(who, p); }   // M129: newsTouch (src/bot.js): what the ball came off last
 
 // A shot left the hand (or a loose ball is dropping at the rim): remember what it would be worth.
 function rulesShotStart(t) {

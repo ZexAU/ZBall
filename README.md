@@ -320,6 +320,7 @@ the Defender folder of the panel. Each decision is written to the session log un
 - **Pokes.** Only a dribble can be poked; a held ball is protected. If the dribble stays within
   `defPokeReach` of the defender (the faint red ring) for `defPokeTime`, it is knocked loose
   through `knockLoose()`. The defender never takes the ball for itself yet.
+- **Bots need a moment with the ball (M129, `botCatchSee`).** A bot who gets the ball (a pass, a steal, a rebound, a loose ball) does nothing new with it until he has seen it and made up his mind: his reaction plus his decision time, about 0.4 s. The time the ball was on its way to him counts, but he never starts a pass, a shot or a drive under 0.2 s after it is in his hands (`botCatchHands`). Till then he runs on as he was, brakes before a line, or holds it. A person's own input is never held back.
 - **Dunks can be blocked (M128, `dunkBlock`).** A defender whose hand gets to the ball in the dunker's hand stops the dunk when his hand has more behind it: speed, weight and strength. No dice. A hand that is late, short or weaker is thrown off and the dunk goes on.
 - **Every defender's hands (M126, `handsAll`).** In 2v2 and 5v5 the contest, the block and the poke are not only the man on the ball's: each
   defender on the floor is read by the same models with his own build, place and jump. A shot takes the strongest contest, the first

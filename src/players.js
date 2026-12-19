@@ -336,6 +336,7 @@ function ctxMenu(open) {
 // drives them on defence (def.input), and the opponent's bot attacks. A bot defends through the built-in guarding.
 // 'remote' is the online friend (src/net.js netRemotePad): their pad, read once a call.
 function controlFrame(pad, now) {
+  newsStep();           // M129: what the ball came off, and who has it since when (src/bot.js)
   bugInput(pad, now);   // the bug log keeps this input for a replay (src/buglog.js)
   const att = CTX.att, dfn = CTX.dfn, off = CTX.off, help = CTX.help;
   const rem = new Map();   // each online player's pad, read once a call (a press is used once)

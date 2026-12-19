@@ -153,6 +153,13 @@ on-ball bot's shot jump (`defenceMove`) already covers finishes. Only the on-bal
   `src/movereal.js`, dropping the closing speed under `layupMinClosing`, `src/finishing.js` 49), which the bot cannot see before it
   happens, as a person could not.
 
+- Getting the ball is news (M129, `botCatchSee`, 1; CJ, 19 Dec: "they'll do a sequence of moves before i can observe who has the ball"). `botDecide` only
+  held a bot back when it changed its mind; with the ball new in its hands it had no mind to change, so it acted at once. `newsStep` (`src/bot.js`) keeps when
+  the ball last came off a hand, a body, the rim or the glass; `seeBall` makes its first choice wait for `react` + `readLag` + `botDecide` (±30%) + `decideLag`
+  from then, and at least `botCatchHands` (0.2 s, an estimate) from the catch. A rebound in layup range off the rim or glass waits for the hands only. Meanwhile:
+  over `moveSpeed` it keeps its line at its speed, and lets the stick go if its run and a 6 m/s² stop would take it over a line; slower, it holds the ball (L2 with a
+  man near). It then chooses on what it sees a reaction time late, having watched the others while the ball flew. Throw-ins have their own clock (M89).
+
 ## Kept apart from the rating budget
 
 IQ is not part of the player rating budget for now: it sits outside it, like a coach's read of the game. Whether it
