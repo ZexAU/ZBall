@@ -615,11 +615,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M147: Two long strides into a dunk or layup, as long as his legs and his run make them
-Status: Open         Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 75 minutes        For: -
+Status: In progress         Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 75 minutes        For: -
 Owner: agent
 Result: -
 Area: src/finishing.js, src/anim.js, src/bot.js, data/reference/dunk-approach.json
-CJ: start | a new Agent chat | M145 is in and checked; nothing else is in its files.
+CJ: -
 Roadmap: line 1 of the movement plan, finishes
 Born from: CJ's words after playing, 20 Dec 00:22.
 Why: CJ: "it's technically fine, but static. if i initiate a dunk from way out, he does two tiny steps then leaps the rest of the way. we need to add in actual gather steps where they can pick the ball, take two lengthy strides (based on player physicals) to get to the basket instead". Answered 00:33: "sounds good" to: the strides decide where he leaves the floor; started far out he gets the long leap, closer they carry him to the rim; the longer way gives defenders more time. Measured (119 dunks at 6.2 m/s): the two steps cover 1.77 m in 0.35 s, then he leaves the floor 2.1 m out. The cause: `finGatherRun` 0.42 s comes from a paper that timed the jump itself, standing in for two running steps (`plantContact` in the reference).
