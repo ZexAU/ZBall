@@ -598,9 +598,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M136: Nobody pokes a ball that is behind him
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: wanted before tonight's games
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: wanted before tonight's games
 Owner: agent
-Result: -
+Result: error | Stopped before any game change: the arm reach the task names also stops most fair pokes from in front, so the Mediator has to say which reading it wants.
 Area: src/defender.js
 CJ: -
 Roadmap: line 1, independent learning.
@@ -616,7 +616,24 @@ Pass lines: 1. Off "same as baseline"; `npm run check`; re-recorded with it on. 
 Order (rule 18): lines 1 to 3 before the push.
 Reading rule: the spread over the seeds. Stop condition: none.
 Expected in CJ's game: you are not robbed any more by a man who has his back to you.
-Results (Agent): -
+Results (Agent): 19 Dec, 17:30. **Stopped on a conflict inside the Spec; nothing in `src/` is changed or pushed, no switch exists.** CJ was asked in chat which reading to build and picked "Stop, leave it to the Mediator".
+- **The conflict.** The Spec says the clock runs only while the ball is inside `reachEnvelope`. That is a sphere round the shoulder of a man standing upright (he never bends in it), so a low ball is out of it: for the default defender (1.98 m) the lowest ball he reaches is 0.57 m up at 0.3 m in front of him, 0.65 m at 0.5 m, 0.88 m at 0.8 m. A dribble goes under that at every bounce, and the clock then starts again from 0. So it takes away pokes from men who are there, against "Must not change: the reach", "Could never produce" and pass line 2.
+- **Two readings tried**, as a trial in my workspace only (`stepPoke`, one more condition beside `!guard.shielded`): **A**, as written, `env.inside`; **B**, only what is behind him, `!env.behind` (the game's own line: more than `reachBehind`, 0.2 m, behind his middle). `env = reachEnvelope(man ? { x: t.x, feetY: man.h.jy || 0, z: t.z, yaw: man.h.yaw, ...bodySize(man) } : reachBody('def'), b)`.
+- **5v5 bot games, seeds 1 and 2** (the set-up of `hands-check.js --games`, the poker found by the direction the ball was sent):
+
+| | pokes (seed 1, 2) | over 90 deg off his facing | over 0.2 m behind him | turnovers / possessions |
+|---|---|---|---|---|
+| today | 34 (20, 14) | 7 | 4 | 69 / 171 |
+| A, as written | 13 (8, 5) | 2 | 0 | 57 / 177 |
+| B, behind only | 39 (18, 21) | 6 | 0 | 52 / 165 |
+
+  Where the ball was while within 0.80 m, low enough and not shielded, today, in physics steps: inside the arms 2,302, in front or beside but out of the upright arms 2,119, behind him 688.
+- **Staged, the ball held 0.5 m from his middle** (5v5, the dribbler's body shield and the bots' own swipes off, the man put back each step), front / beside / behind: today yes, yes, yes; **A: the bound man no, no, no; another man yes, yes, no**; B: yes, yes, no for both. In A's bound case the handler picked the ball up before the clock got to 0.25 s.
+- **What B does not do:** "0 with the ball behind him" holds by the game's line (0.2 m), not by M126's count of over 90 degrees: 6 of 39 were still over 90, all less than 0.2 m behind his middle. And it does not bring pokes down (39 against 34; two seeds, 14 to 21 a game, so no difference can be claimed): by this, hands behind a man are not why the dribble is lost so often.
+- **Needed from the Mediator:** A or B (I would build B: it meets pass line 2 and changes no reach), and whether line 3's "0" is counted by the 0.2 m line or by 90 degrees. B is a few minutes to build, then lines 1 to 3. **Tonight's games wait for this answer.**
+- **Not done:** the switch, `npm run check`, the regression off and on, the new baseline, `hands-check.js --games 1-4` (only seed 1 as it is today: 20 pokes, 8 by men not bound). Only two seeds were played for each reading.
+- **Correction:** in my question to CJ I said the upright arms miss a ball "below about waist height"; measured after, it is about 0.6 to 0.9 m up, thigh to waist.
+- What CJ should expect: no change in his game.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
