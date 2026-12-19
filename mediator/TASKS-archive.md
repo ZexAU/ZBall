@@ -8878,7 +8878,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
-Status: Not done (line 2 only; the work stays; CJ plays it first)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: after M69, which is Done: CJ's log of the skate can be replayed
+Status: Not done (line 2 only; the work stays, M125 carries the rest)        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: after M69, which is Done: CJ's log of the skate can be replayed
 Owner: agent
 Result: mostly | Driving in, he now takes two real steps into the layup or dunk, the last foot planted and still until he jumps, no leg kicked up behind; missed: in 2 of 41 watched 5v5 gathers a hard shove from another body knocked him off that foot a moment before the jump (the line asks for 0).
 Area: src/anim.js, src/finishing.js, src/buglog.js
@@ -8929,9 +8929,9 @@ Results (Agent): built, commit 0a10a13. Time: 03:20 to about 04:05 (size 60).
 **Careful with your tool:** the bug log's planted flag (`S.ftOn`) now leaves out a swinging foot, as the Spec asks, so `skate-count.js` can no longer see one being dragged. `gather-steps.js` goes by the drawn height and does see it.
 **Not checked:** CJ's own log (a recording of the old drawing); online on two screens (`check:snapshot` passes); what it looks like in play.
 **Proposed follow-up:** when a man gathers into another body the game moves him up to 29 cm in a single frame (seed 7, 237.5 s: 10.83 to 12.00 m in 0.1 s). That is the physics, not the drawing, and probably visible as a jump.
-Verdict (Mediator, 19 Dec 12:31): **Not done on line 2 only; the work stays and nothing is to be redone until CJ has played it.** Against his words it is met: in the film he pushes off one foot, lands the other ahead, goes over it, and no leg hangs or kicks up behind. Line 1 met (off checked in the browser: `--node --set gatherSteps=0` proves nothing, the headless game draws no feet). Line 2, scripted, met: 80 gathers, no slide over 0.5 cm, plant foot missing 0 (46 of 80 with it off). Line 2, watched, missed: on new seeds 21 to 28 (2v2 and 5v5, 172 gathers) the plant foot is missing at the take-off in 2 (asked 0), and in 9 of 173 a foot moves 5 to 9 cm in one frame (asked 0; the Agent saw none in 41).
+Verdict (Mediator, 19 Dec 12:31): **Not done on line 2 only; the work stays; M125 carries the rest.** Against his words it is met: in the film he pushes off one foot, lands the other ahead, goes over it, and no leg hangs or kicks up behind. Line 1 met (off checked in the browser: `--node --set gatherSteps=0` proves nothing, the headless game draws no feet). Line 2, scripted, met: 80 gathers, no slide over 0.5 cm, plant foot missing 0 (46 of 80 with it off). Line 2, watched, missed: on new seeds 21 to 28 (2v2 and 5v5, 172 gathers) the plant foot is missing at the take-off in 2 (asked 0), and in 9 of 173 a foot moves 5 to 9 cm in one frame (asked 0; the Agent saw none in 41).
 Where it comes from, two of them traced: `animPGFeet`'s rule for a man shoved off his path moves the landing spot of a foot that is already coming down, in its last frame; three others are in the run-in, before the gather. The least that would mend it: no new landing spot in the last few frames of a step. Line 3 met, looked at; the free knee stays low at the jump (no knee drive): not asked for, seen. Older and not from this task: at the start of the gather the swinging ankle can snap (over 22 cm in a frame in 19 of 80, 21 of 80 with it off).
-The follow-up waits for CJ's eye: if he sees no feet jump, it is not worth a task. Checked with the help of a separate checker chat.
+(19 Dec 13:46, rule 23: it does not wait for CJ's eye, as first written here; the follow-up is M125.) Checked with the help of a separate checker chat.
 Outside review (after two misses): -
 CJ's game: -
 
