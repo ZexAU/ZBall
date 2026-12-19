@@ -53,8 +53,8 @@
       }
     }
     if (on && C.sp && ctl.state === 'dribble' && C.sp.dr == null) C.sp.dr = simTime;
-    if (C.film && simTime >= C.film[0] && simTime <= C.film[1]) { const bb = ballBody.translation();
-      C.frames.push({ t: r3(simTime), b: [r3(bb.x), r3(bb.y), r3(bb.z)], st: ctl.state, on: on && on.id, pend: ctl.pending ? ctl.pending.kind : null, wait: !!(C.sp && C.sp.wait), men: players.filter(playerOn).map(q => { const t = posOf(q), v = velOf(q); return [q.id, r3(t.x), r3(t.z), r3(v.yaw || 0), r3(Math.hypot(v.vx || 0, v.vz || 0))]; }) }); }
+    if (C.film && simTime >= C.film[0] && simTime <= C.film[1] && (!C.filmHz || Math.floor(simTime * C.filmHz) !== Math.floor((simTime - 1 / P.hz) * C.filmHz))) { const bb = ballBody.translation();
+      C.frames.push({ t: r3(simTime), g: r3(rules.game), run: rules.phase === 'live' && !rules.inbound && !rules.afterMake, b: [r3(bb.x), r3(bb.y), r3(bb.z)], st: ctl.state, on: on && on.id, pend: ctl.pending ? ctl.pending.kind : null, wait: !!(C.sp && C.sp.wait), men: players.filter(playerOn).map(q => { const t = posOf(q), v = velOf(q); return [q.id, r3(t.x), r3(t.z), r3(v.yaw || 0), r3(Math.hypot(v.vx || 0, v.vz || 0))]; }) }); }
     C.prev = now;
   };
 

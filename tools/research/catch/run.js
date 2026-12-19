@@ -16,7 +16,7 @@ const inj = fs.readFileSync(path.join(__dirname, 'inject.js'), 'utf8');
       ${SIZE === 5 ? 'P.fiveOn = 1; fiveWatch();' : `P.rulesMode = 'full'; teamSizeSet(${SIZE}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);`}
       ${lit('AVG_AFTER_JS').replace('b.iqSpec = 100', 'b.iqSpec = ' + IQ)}
       ${SAME ? '' : inj}
-      ${SAME ? '' : `CATCH.mode = ${SW ? 0 : MODE}; CATCH.hands = ${+arg('--hands', 0.2)}; CATCH.runOn = ${+arg('--runon', 1)}; CATCH.film = ${FILM ? '[' + FILM + ']' : 'null'};`}
+      ${SAME ? '' : `CATCH.mode = ${SW ? 0 : MODE}; CATCH.hands = ${+arg('--hands', 0.2)}; CATCH.runOn = ${+arg('--runon', 1)}; CATCH.filmHz = ${+arg('--filmhz', 0)}; CATCH.film = ${FILM ? '[' + FILM + ']' : 'null'};`}
       __reseed(); P.explore = 0; P.oppIQ = ${IQ};
       const D = window.__demo, pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } };
       while (rules.phase !== 'over' && simTime < ${UNTIL || 2400}) { D.play(1, pad); ${SAME ? '' : `CATCH.step(); ${SW ? `if (CATCH.mode !== ${MODE} && simTime >= ${SW}) CATCH.mode = ${MODE};` : ''}`} }
