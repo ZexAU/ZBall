@@ -107,6 +107,8 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - start: `M<n>: <title>` on a line of its own, then: `Pull main and build M<n> only. Read CLAUDE.md, the Agent's rules at the top of mediator/TASKS.md, then the task. Push when it's ready, set it Ready for review, tell me in one line, and stop.`
    - look: `M<n>: looks right, go on.` answer: `M<n>: ` and what he types. review: `Review M<n>.`
 
+22. **When a task's chat may be deleted.** (CJ, 19 Dec 13:14: the dashboard will move "an agent chat to a "to delete" state ... archiving as a system doesn't work properly. so that part will need your approval".) Approved, read from the repo with no new field: **a chat may go once its task stands in `mediator/TASKS-archive.md` on `main`**, Done or Not done, because the verdict is in and rework is a new task in a new chat. Never before: not at Ready for review, not while Waiting for CJ, not between stages. CJ deletes it himself; the dashboard only shows it. Chats of the old system (main, second, third) go when CJ says so; the Mediator's, the Checker's and the research chats are not covered.
+
 ## The Agent's rules
 
 1. Build only what the Spec says. If it is unclear, wrong, or rests on data that may not exist, or cannot be traced to CJ's
@@ -143,6 +145,8 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - Once it is Ready for review, stop. Answer what CJ or the Mediator asks about it there; take no second task.
 
 14. **CJ reads the dashboard, not your chat** (Mediator rule 21). What you need from him goes in the repo, or he will not see it. When you set In progress, set `CJ: -`. When you stop for him, set Waiting for CJ and, in the same commit, `CJ: look | its chat | <what to try and what to look for>` or `CJ: answer | its chat | <the whole question, with your recommendation>`; push, then say the same in chat. Once he has answered: In progress and `CJ: -`.
+
+15. **Your chat will be deleted after the verdict** (Mediator rule 22). Before Ready for review, everything worth keeping is pushed or in the Results: commands, numbers, pictures looked at, what went wrong, what is left on CJ's PC. Nothing may live only in the chat or its workspace.
 
 ## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
 
@@ -457,7 +461,7 @@ kick: count plays like it before and after any change of weights) and the full-c
 ## Waiting on CJ, not a task
 
 ### Old branches
-CJ: start | his PC | Double-click delete-old-branches.cmd (sent in the Mediator chat, 19 Dec): it removes the 237 old branches.
+CJ: start | his PC | Double-click delete-old-branches-2.cmd (sent in the Mediator chat, 19 Dec, 13:20) and sign in with the browser when asked: it removes the 237 old branches.
 
 ### A21
 CJ: answer | mediator | Chats that start themselves: how many tasks a day, and in which hours? Recommended: up to 3 a day, only while you are awake; nights once it has worked for a day or two.
@@ -780,11 +784,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M102: The man who catches a throw-in does not dribble straight into the defender on him
-Status: Waiting for CJ        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ's yes to "Passes if"; M107, which it waited for, is Done
+Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ, 19 Dec 13:14: "you can merge the M102 into a the movement plan, or run it separately if it'll run fine adjacent to the main task". Kept apart: this is what he chooses with a man on him; how his feet catch at a run is step 5 of the movement plan
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: answer | mediator | Is this what you want? "A man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room." (It can be built after M122.)
+CJ: wait | - | After M122: both change how the man with the ball chooses.
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
