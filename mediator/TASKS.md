@@ -754,9 +754,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M116: No percentage on a dunk until it is a real one
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
 Owner: agent
-Result: -
+Result: done | Dunks no longer show a percentage; the number they showed was the one of the shot before.
 Area: src/shooting.js, src/finishing.js, src/live.js, src/fx.js (the call-out and the panel)
 CJ: -
 Roadmap: line 3, better UI and UX
@@ -772,7 +772,26 @@ Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check` pa
 Order (rule 18): all before the push.
 Reading rule: none needed. Stop condition: none.
 Expected in CJ's game: dunks say Dunk, not 34%.
-Results (Agent): -
+Results (Agent): **Built as the Spec says, with one thing it did not know.** Commit eddbaa2 (code, docs, still).
+**What was wrong.** With `dunkPhysics` on nothing ever worked out a dunk's chance or set its call-out. The stats (`src/stats.js` 59) took the percentage from the last call-out there was, so **a dunk carried the number of the shot before it**: that is the "2% to 94%, goes in 75 to 77% whatever is shown". In two watched 5v5 games (4 minutes each, the real page) 9 of 11 dunks had exactly the previous shot's number, one had the number of two shots back (the shot between had none), and one was the first shot of its game and had none. And the call-out of a dunk was not shown at all; what could stand there was an older shot's, see "Seen, not touched".
+**Files.** `src/finishing.js` (`dunkCall`: the call-out, set where the ball leaves his hand or a hand stops it, so a dunk lost on the glass has it too), `src/shooting.js` (no number when there is none), `src/live.js` (heading "dunks left out": a dunk is in neither Expected nor Scored, so the two stay comparable), `src/stats.js` (comment only). **Outside the Area:** `src/scoring.js` line 29, one condition, so a dunk's call-out gets its MAKE, MISS or BLOCKED. `src/fx.js` not touched: it shows no percentage. Docs: `docs/stats.md`, `docs/STATE.md` (register and "Now"). No menu spec change.
+**Before and after**, Watch 5v5, 4 minutes, seeds 0, 1, 2: 16 dunks (13 made). With a percentage: before 10 of the 11 looked at one by one (seeds 0 and 1); after 0 of 16. Every other shot keeps its number (9 of 9, 7 of 8, 11 of 11, as before). Call-outs read off the page after, seeds 0 and 1: "MAKE Dunk", "MAKE Dunk · contest 0.70", "BLOCKED Dunk · contest 0.21", about 1.8 s each. Same game: seeds 0 and 2 end with the ball, clock and score equal to every digit.
+**Pass lines.** 1. `node tools/regression.js`: browser and headless "same as baseline"; run again after merging M136, same. `npm run check` passes (exit 0, 2 min 58 s; before the merge and before the "dunks left out" words moved into the heading. After those: regression, menu, snapshot and bugroots checks, all pass). 2. `mediator/evidence/m116-dunk-no-percentage.png`: the panel before and after on the same dunk, and the call-out. 3. The list:
+**Who else reads a dunk's chance** (nothing changed):
+| Where | What it does with it |
+|---|---|
+| `src/bot.js` 602 `dunkWorth` | **the only play decision that uses one:** takes a flat 97% (`dunkOpen`), less the block he sees, against a lay-up's worth. Asked only when he sees a hand that could stop it; else a dunk he can do is always taken |
+| `src/bot.js` 857 | no chance: his dunk rating against `dunkRating`, his willingness to dunk at all |
+| `src/bot.js` 900 | no chance: his dunk rating, with his close rating, weighs "go to the rim" among his plans |
+| `src/bot.js` 488 `driveShot`, 642; 140 `fiveShotOf`; `src/offball.js` 67, 80; `src/offdef.js` 35, 76, 164, 173, 176 | what a drive, a pass or a man near the rim is worth, at both ends: **always the close shot's chance, never a dunk's**, also when he would dunk |
+| `src/finishing.js` 515 | the old roll, only with `dunkPhysics` 0 |
+| `src/stats.js` 59 to `src/live.js` 88 to 91, 142; `src/net.js` 430, 490 (the friend's call-out) | what this task changed: now no number |
+| `tools/pace-check.js` 26, 53 | averages that same number: its "chance" counted dunks with the shot before them until today |
+| `src/buglog.js` 247, `src/statsdash.js`, saved games | read `chance`, which a dunk never had: right before and now |
+| `src/menu.js` 94, `src/panel.js` 240, 278 to 281, `README.md` "Make chance" | **still say it:** "a clean, open dunk goes in 97%" in My Player and the tuning panel. With `dunkPhysics` on that is not so |
+**Seen, not touched (proposed follow-ups).** (a) Those 97% texts. (b) A jump shot's call-out can stay up until the next shot: the one seen was recorded at 0.0 m with no chance, probably the case with no measured aim point (`src/shooting.js` 273), which is never told how it ended (read in the code, not traced). Seed 1 showed "44% Early" for about a minute, over a dunk too. Perhaps part of what CJ saw. (c) The bots' 97% against what the Mediator measured, 75 to 77%.
+**Not done.** Not played. 1v1, 2v2 and a real online guest not looked at (same code; the snapshot check passes). A MISS on a dunk did not come up in the dunks read one by one.
+**What CJ should see:** a dunk says Dunk, the contest and MAKE, MISS or BLOCKED, with no percentage; jump shots and lay-ups as before.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
