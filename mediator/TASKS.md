@@ -566,47 +566,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M143: Baskets say +2 or +3, nothing more
-Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
-Owner: agent
-Result: done | A basket's pop-up now says only +2 or +3, and every other pop-up is the big word alone.
-Area: src/fx.js, tools/popup-check.js
-CJ: -
-Roadmap: line 3, better UI and UX
-Born from: M113; the Mediator's Spec asked for more than CJ did.
-Why: CJ, 19 Dec 23:13: "what is "BLOCKED, By Red 3"? like player red 3? if so, that isn't necessary at all. just that a swish isn't a defined basketball score, so when it was swish popup you didnt know if it was 2 or 3". And 23:14: ""Three +3" is redndant as well, you should see that".
-Question it answers: does the small line say only what he asked for?
-Could never produce: a change to the words, or to when they appear.
-Passes if: a basket's pop-up says what it was worth, and nothing else has a line.
-Spec: the line under every basket word and AND ONE is the number alone: "+2" or "+3", read from the score as now; no "Dunk", "Three" or "and a free throw". A basket that gave nothing says "No points"; one in the wrong hoop keeps "+2 to ..."; in Practice and Free play, which have no points, no line. BLOCKED, STUFFED, STEAL, SHOT CLOCK and the streak lose theirs and show the big word alone, as before M113. FINAL keeps the score it always had. Take out the code and the checks that only served the names. The same switch.
-Must not change: the points; where a pop-up stands; the game.
-Switch: `calloutPoints`, as it is.
-Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check`. 2. `popup-check.js`, one 2v2 and one 5v5 game: baskets differ 0; a line under anything but a basket, AND ONE or FINAL: 0. 3. One still each of BLOCKED, SWISH, JAM and SPLASH.
-Order (rule 18): all before the push.
-Reading rule: exact. Stop condition: none.
-Expected in CJ's game: "JAM, +2"; "SPLASH, +3"; "SWISH, +2"; "BLOCKED" alone.
-Results (Agent), 19 Dec:
-- **Built** (commit 1b966dc), inside `calloutPoints`. Files: src/fx.js, tools/popup-check.js; outside the Area: src/tuning.js (the switch's comment only), README.md, docs/STATE.md. Taken out: the names, "Dunk", "Three", "and a free throw", "Basket", "Baskets in a row", "ran out of time", and the code that kept who stole, blocked or ran out of time; from the check, its name comparisons and `--play`, which only served them.
-- **Line 1.** `node tools/regression.js` on, and with `--set calloutPoints=0`: "same as baseline" in the browser and headless, both. Not re-recorded. `npm run check`: exit 0 (3 min 46 s).
-- **Line 2.** `node tools/popup-check.js`, whole games. A basket's line must now be the number alone, and any other word must have none:
-
-| Game | Pop-ups | Baskets | Baskets that differ | A line under anything else |
-|---|---|---|---|---|
-| `--size 2` (seed 1) | 45 | 31 | 0 | 0 |
-| `--size 5` (seed 1) | 34 | 20 | 0 | 0 |
-| `--size 2 --seed 3 --set foulsOn=1` (for AND ONE: "+2" twice, "+3" once) | 45 | 30 | 0 | 0 |
-| `--size 2 --break` (known bad, must fail) | 45 | 31 | 31 | 13, exit 1 |
-
-  One JAM in the 5v5 game gave nothing and says "No points". With the switch off (2v2, seed 1) no word but FINAL has a line.
-- **Line 3.** `node tools/popup-check.js --stills DIR`: 45 of 45 (15 kinds, three screen sizes) not cut off and not over the score. BLOCKED, SWISH, JAM and SPLASH looked at, at 1920 x 1080: BLOCKED alone; "+2", "+2" and "+3" under the others. The phone ones were measured, not looked at.
-- **Never came up in a game:** the wrong hoop ("+2 to the defender") and no line with the rules off: checked by calling the function. STUFFED, SHOT CLOCK, BANK and the streak: in the stills only.
-- **Where they stand:** the rule for the place is untouched. A word that lost its line is centred by itself again, about 16 px lower on a PC than with the line, as before M113.
-- **Not done:** not watched in motion; no live online room; the claude.ai play link was not republished (the main link updates by itself).
-- **What CJ should expect:** "JAM, +2"; "SPLASH, +3"; "SWISH, +2"; "BLOCKED" alone.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M130: A bot or a person can turn a shot into a pass
 Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: not needed for tonight
 Owner: agent
