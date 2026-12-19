@@ -454,6 +454,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 - **Left over from M126, M127, M134 (19 Dec, 16:05; the Agents' proposals, not CJ's words):** (a) in 2v2 the handler does not fear the helper's hand, which now counts (`contestHere` reads all five only in 5v5). (b) The man last on the ball jumps 1.08 m for a rebound, every other man 0.70 (two jumps for one body; the dunk's jump and the defender's are both near the real numbers, this one is not): a head start for the attacking side. (c) 31 of 68 jumps at jump shots by other men are too far off to bother the shooter. (d) Two game runs on one day play the same seeds again (UTC day, seeds from 1).
 - **The sim close to the game (CJ, 19 Dec 16:21, yes 16:34):** the plan of that name; M137, M138, M135.
 - **Left over from M128 (19 Dec, 17:06; not CJ's words):** (a) the dunker believes himself too safe: nearly every dunk that was stopped he had judged safe (`dunkHere`). (b) The man at the rim still reads the dunk's plan for when to jump (`rimJumpPlan`, src/help.js): against CJ's rule that nobody is told what he could not see; into the plan "What a player can see". (c) `npm run check:dunk` fails on main since `dunkPhysics` is on; the forms inside `npm run check` pass.
+- **Left over from H1 (19 Dec, 17:20; not CJ's words):** (a) in 2v2 a pass sent straight back at once is mostly lost (91% when the first pass flew 0.1 to 0.2 s): the passer may not catch again for 0.4 s (src/players.js about 188; a reading, not tested). (b) After M129 every man still goes at the first instant he may; real players mostly look first. (c) The ball goes straight back to the passer 39% of the time, 27% in the NBA. **For the sim (M138, M135): the same moment, counted the same way, not the flat 0.2 s of M120.**
 
 ## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
@@ -508,9 +509,6 @@ kick: count plays like it before and after any change of weights) and the full-c
 
 ## Waiting on CJ, not a task
 
-### H1
-CJ: start | new chat in ZBall Research | How fast may a bot act on a pass he sees coming? The text to paste is in the Mediator's chat (19 Dec, about 14:30).
-
 ### Old branches
 CJ: start | his PC | Double-click delete-old-branches-2.cmd (sent in the Mediator chat, 19 Dec, 13:20) and sign in with the browser when asked: it removes the 237 old branches.
 
@@ -527,11 +525,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M139: A man who goes straight up at a dunk goes up with both hands
-Status: Open, after M136        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
+Status: Open, after M136 and M129        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
 Owner: agent
 Result: -
 Area: src/defender.js, src/skeleton.js, src/bot.js (only `dunkHere`)
-CJ: wait | - | After M136: the same file.
+CJ: wait | - | After M136 and M129: the same files.
 Roadmap: line 1, independent learning.
 Born from: M128's stop condition (archive).
 Why: CJ, 15 Dec: "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". M128 (in the archive: read its Results and Verdict) stops a third of the contested dunks, nearly all from the side or low; a 2.10 m man straight in the line, up in time, has his hand on the ball 20 times of 20 and loses every first touch: 19 to 33 N s behind one hand against the dunker's 35 to 49. A man who walls up has both arms up.
@@ -696,23 +694,24 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M129: A bot needs a moment once he has the ball, as a person does
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: built after brief H1 (branch overnight, docs/research/overnight/QUEUE.md; CJ, 19 Dec 14:23: "can you write it as a research brief to see how that would actually play out?"); the Mediator mends the Spec from its report first
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: built after brief H1 (branch overnight, docs/research/overnight/QUEUE.md; CJ, 19 Dec 14:23: "can you write it as a research brief to see how that would actually play out?"); the Spec below is mended from its report (19 Dec, 17:20): read `docs/research/overnight/H1-catch.md` on branch `overnight`, its settings runner is in `tools/research/catch/` there
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: wait | - | After the research brief H1: how long a person really needs, and how it plays out.
+CJ: start | new chat | Bots stop flicking the ball on the instant they touch it: a short moment first, as real players need. About 45 minutes; wanted before tonight's games.
 Roadmap: line 2, fix what learning reveals.
 Born from: CJ's words.
 Why: CJ, 19 Dec 14:14: "then there's an issue with our reaction time. cause these fuckers are QUICK. like they'll do a sequence of moves before i can observe who has the ball". Measured by the Mediator, 50 games of the night with no exploring (`mediator/checks/first-move.py`): the first thing a man does with a ball he has just got comes after 0.01 s in the middle case, 77% within 0.1 s; where it is a pass, half leave within 0.1 s. The blind watcher saw it too (W1: 34% of passes after under 0.15 s, often straight back). The cause: `botDecide` (0.2 s, a person's 150 to 300 ms) holds him back only when he changes his mind; a man who has just got the ball has no choice yet, so his first one is instant (src/bot.js, `decide`: the wait asks for `this.choice`). He sees the others `react` (0.18 s) late, but acts on having the ball at once.
 Question it answers: can CJ follow who has the ball?
 Could never produce: slower running or a slower game clock; a bot that reads a body instead of being told (the plan "What a player can see").
-Passes if: a bot who catches or picks up the ball does not pass, shoot, drive or turn until he has had time to see where he is, about a third to half a second; till then he carries on as he was moving or holds it.
-Spec: 5v5, 2v2 and 1v1. Getting the ball is news like any other: his first choice as the handler comes his reaction time plus his decision time after the ball is in his hands (both as they are, with their spread and what IQ adds). Till then he keeps the line he was running, with a dribble if he has one, or holds it; no pass, no shot, no new direction. **He may have made up his mind before the catch:** if the ball was in the air to him for longer than that time, he chooses on what he could see his reaction time before it came, and may act as soon as it is secured, but not under 0.2 s, which the hands need to turn a catch into a throw (your own source, in docs/research or cited; else keep 0.2 and call it an estimate). Poked at meanwhile, he protects it. A putback under the rim is as quick as a jump shot's own gather. The same for a steal and a rebound.
+**What H1 found (300 games, and 12 NBA games of tracking):** three ways were played. Waiting the full time after every catch costs a third of the attack's points. Letting the ball's flight count towards the moment he needs, with at least 0.2 s for his hands, and braking before a line, costs nothing: points a possession 1.17 to 1.21, turnovers 33 to 32 per 100 possessions, balls carried out 13 to 6, a third man on the ball within a second 8.8 times a game to 1.5. That one is built. In the NBA the first thing one can see comes after 0.7 s in the middle case; ours stays quicker than that.
+Passes if: a bot who gets the ball does not pass, shoot, drive or turn until he has had time to see where he is: about 0.2 s where he saw it coming, up to 0.4 s where he did not; till then he carries on as he was moving, brakes if that would take him out, or holds it.
+Spec: 5v5, 2v2 and 1v1. Getting the ball is news like any other: his first choice as the handler comes his reaction time plus his decision time (both as they are, with their spread and what IQ adds) after **the ball set off to him**: from the last hand, body, rim or board it came off. **The time it was in the air counts; he waits out what is left,** and never starts a throw, a shot or a drive under 0.2 s after it is in his hands (an estimate: no study of a pass from a catch was found; the wind-up comes on top). He chooses on what he sees his reaction time before he acts; he has watched the others while it flew (today his first look is not late at all: `viewAll` starts an empty memory at the catch, src/bot.js about 409). Meanwhile he keeps the line he was running, with a dribble if he has one, **unless it takes him over a boundary: then he brakes. The line is not news to him.** Slow or standing, he holds it, and protects it if a man is near. A putback under the rim is as quick as a jump shot's own gather. The same for a steal, a rebound and a loose ball.
 Must not change: a person's input; how the others react; the decision time itself.
 Switch: `botCatchSee` (1 on, the default); off as today.
-Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded with it on. 2. `first-move.py` on 4 games, off and on: first moves under 0.2 s: 0; the middle case 0.3 to 0.5 s where he had not seen it coming. 3. Ten catches as a strip, looked at: he does not freeze while running on. 4. After the push, 20 games off and on: turnovers, balls carried out, 5-second calls, points a possession, possession length.
+Pass lines: 1. Off: "same as baseline"; `npm run check`; re-recorded with it on. 2. `first-move.py` on 4 games, off and on (make it leave out a dribble that only carries on his run): first moves under 0.2 s: 0; the middle case 0.3 to 0.5 s where he had not seen it coming, about 0.2 s where he had. 3. Ten catches as a strip, looked at: he does not freeze while running on. 4. After the push, 20 games off and on: turnovers, balls carried out, 5-second calls, points a possession, possession length, a third man on the ball within a second; beside H1's "C brakes".
 Order (rule 18): lines 1 to 3 on two games before the push; line 4 the Mediator's.
-Reading rule: the spread over games. Stop condition: if balls carried out rise by over a fifth, say so beside the result: he has no brakes yet (M123), and the Mediator decides.
+Reading rule: the spread over games. Stop condition: if balls carried out rise by over a fifth, say so beside the result, and the Mediator decides.
 Expected in CJ's game: the ball stays with a man long enough to see him; no more flicking it back and forth.
 Results (Agent): -
 Verdict (Mediator): -
