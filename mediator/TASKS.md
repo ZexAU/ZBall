@@ -822,9 +822,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the chat that built stage 1 (until 19 Dec the second chat). Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the chat that built stage 1 (until 19 Dec the second chat). Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
 Owner: agent
-Result: -
+Result: done | While you watch bots the pad, the mouse and the keys fly a camera of their own, the one that follows a man keeps its angle, and the game plays out exactly the same.
 Area: src/dircam.js, src/buglog.js, src/camera.js, src/mouse.js
 CJ: -
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
@@ -853,7 +853,23 @@ Pass lines:
 Order (rule 18): before the push: lines 1, 2, 4; after it, the Mediator's: lines 3 and 5, and line 2 on another seed.
 Reading rule: line 2 is exact. Stop condition: at 2 hours push what works (views, zoom, freeze first) and write up the rest.
 Expected in CJ's game: in Watch 5v5 the pad flies the camera; he can sit behind a defender at quarter speed and step it frame by frame; the mouse zooms and never moves the ball.
-Results (Agent): -
+Results (Agent): **Built as the Spec says, both stages.** Commits 42a754d (stage 1, 19 Dec 01:35) and a105c67 (stage 2 and (e)).
+**Files, stage 2 and (e).** `src/dircam.js` (`dirView`, `dirCam`: following keeps its angle; `dirBar`), `tools/director-check.js` (the angle test), `tools/replay-check.js` (`--director`), `README.md`, `CLAUDE.md`, `docs/menu-spec.md` ("controls only, no new screen"; Watch speed gained 1/8, 1/4, 1/2), `docs/STATE.md`, `mediator/evidence/m110-director-camera.jpg`. **Stage 1:** new `src/dircam.js`, `tools/director-check.js`, `tools/director-sheet.js`; **outside the Area:** `src/loop.js`, `menu.js`, `scene.js`, `fx.js`, `fatigue.js`, `tuning.js`, `panel.js`, `boot.js`, `bugroots.js`, `css/style.css`.
+**Stage 2's bug-log part was not merged:** it kept the extra pictures slow motion draws, and M124 had since put the same thing on main (`dr`). Main's version stays; checked below with slow motion.
+**(e) How it was read.** "The angle the picture has when he starts to follow" is taken as the direction it looks in. The height is the follow view's own (14 degrees), because (a) lists angle and height apart, and from Overhead he would otherwise look straight down on a head. Your own turn and tilt stay from man to man. **Zoom does not stay:** Triangle goes back to the usual distance, as before (the Spec names only the angle).
+**Keys that were taken** while watching: C, Q and E (the game's camera) now change view; H is the clean picture, the tuning panel is Shift+H.
+**Pass lines.**
+1. `node tools/regression.js`: browser and headless "same as baseline" with it on; `--node --set directorCam=0` "same as baseline" (the browser part was not run with it off). `npm run check` exit 0, 3 min 36 s. Only documents had changed on main between these runs and the push.
+2. `node tools/director-check.js --secs 60` (seed 3): 7,201 steps compared, **largest difference 0 m**; 7 views (both baskets), 10 men, all 6 speeds, frozen in 480 pictures, 32 left-drags and 31 right-drags on the ball. The judge (`camYaw` turned): 23.838 m, first at step 928. Camera's lowest 0.90 m.
+   **The angle,** three men for 20 s each: ran 34, 54 and 78 m, turned 2,545, 4,526 and 2,887 degrees added up; the camera turned **0.000000**. Main before this, the same test: 180, 179 and 180 degrees. Starting to follow, the next man, the next man after a turn by the stick, and 5 pressed again: 0.000000 each (before: 51, 40, 70 and 67).
+3. (Yours; seen in the same run.) Checkpoints 7 untouched, 7 touched, 1 from outside in both; the mark from L3 + R3 with the stick over: 1. Log lines differing, untouched / touched: SNAP 59/38, VIEW 0/104, MARK 0/1, INPUT 0/1, **MOVE 474/476** (not traced; every position is equal, and the touched run played one step more).
+4. `mediator/evidence/m110-director-camera.jpg`, looked at, sent to CJ in chat.
+5. (Yours.) Measured on stage 1 only, no graphics card, two runs each, median / worst ms: today's view 140 / 188 and 130 / 204; close follow 185 / 252 and 161 / 238.
+**Slow motion in a bug log:** `node tools/replay-check.js --size 5 --secs 20 --director` (four speeds, freezes, single steps): replays to 0.050 cm, feet 0.405 cm, 0 events missing.
+**Changed by stage 1, to know:** while watching, bots are asked before every physics step, not once a picture, or slow motion would change what they do. M124 has since done the same for games you play.
+**Found on the way** (`shot-live.js`'s elbow): it depends on the clock at which the page starts. With the clock pinned at 2204.2 ms it failed on the version before M110 and on M110 alike (0.089 and 0.061); 1 of 49 pinned starts failed. Pinning the clock in that tool would stop the random failures (proposed follow-up).
+**Not done, not checked:** a real pad and a real graphics card (the check's pad is made up); 1v1 and 2v2 not flown; nobody has played stage 2.
+**What CJ should see:** press Triangle or double-click a man and the camera goes with him without turning; only the right stick or a right-drag turns it, and the next man is seen from the same side.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
