@@ -237,3 +237,4 @@ or checked; "claimed" means a chat said so without a check anyone can repeat.
 | Switch rule (Part B) | Rule only; the register is in `docs/STATE.md` | - |
 | A miss that lands on top of the rim is a brick and clanks (CJ, 19 Dec 03:54) | Yes, M121, inside `brickMissOnly` (on) | `node tools/brick-count.js --seeds 1-2`: 23 of 23 misses from 3 m or more that touch the rim clank once, shots that went in 0. Counted, not listened to |
 | A dunk whose arms never reach the rim makes no brick sound (CJ, 19 Dec 14:58) | Yes, M133, `dunkCueTouch` (on) | `node tools/brick-count.js --seeds 1-2`: 25 of 25 dunks that touched the ring slam, 0 of 13 that did not, 0 at any other time. Counted, not listened to |
+| 5v5 defenders off the ball are free: any point on the floor, no list of moves (CJ, 19 Dec 01:18) | Yes, M105, `fiveDefOpen` (on) | `node tools/offdef-check.js --seeds 1-2`: within 1 m of one of the old six answers 68.3 to 15.7% of the time. Counted; not watched in motion |
