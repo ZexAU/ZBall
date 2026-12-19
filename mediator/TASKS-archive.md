@@ -9794,3 +9794,100 @@ Results (Agent): 19 Dec, 17:30. **Stopped on a conflict inside the Spec; nothing
 The first Spec was the Mediator's mistake, and the Agent was right to stop: an envelope made for an upright man was asked of a bending one without looking at what it leaves out.
 Outside review (after two misses): -
 CJ's game: -
+
+## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
+Status: Done        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the chat that built stage 1 (until 19 Dec the second chat). Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
+Owner: agent
+Result: done | While you watch bots the pad, the mouse and the keys fly a camera of their own, the one that follows a man keeps its angle, and the game plays out exactly the same.
+Area: src/dircam.js, src/buglog.js, src/camera.js, src/mouse.js
+CJ: -
+Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
+Born from: CJ's words
+Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
+Question it answers: can he get as close as he likes to what the bots do, without touching the game?
+Could never produce: a look back in time (the tape, next), what a man is thinking (the inspector, after it), a replay that cuts between cameras by itself.
+Passes if (CJ, 19 Dec 01:18: "yup"): you can look at any player from anywhere, at any speed, with pad or mouse, and nothing you do with the camera touches the ball or changes the game.
+Found by the Mediator: the wheel changes `isoZoom` while 5v5 is drawn with `fiveZoom` (src/mouse.js 123, src/camera.js 33); the mouse's ball tools stay live while watching (src/mouse.js 34 to 45); the bots turn their stick by `camYaw` (src/bot.js 103, 222), so turning the game's own camera changes what they do in the last digits; a `CAM` log line takes a whole-state checkpoint (src/buglog.js 60).
+Spec: whenever a person watches bots (Watch 5v5, 2v2, 1v1; not the game behind the main menu, not a game he plays, not online):
+(a) its own camera with its own angle, height, distance and target: `camYaw`, `camMode` and `P` are never written by it. Views: today's (as now, with the wheel and the triggers zooming it), sideline TV, behind each basket, overhead, follow a man, free. A cut between views is at once; inside a view it moves smoothly. The camera never goes under the floor.
+(b) the pad: left stick moves it, right stick turns and tilts, L2/R2 zoom, L1/R1 view, Triangle the next man to follow (all on the floor, his name shown), Cross freeze and play, Square one step while frozen (held: step after step), d-pad down/up slower and faster (1/8, 1/4, 1/2, 1, 2, 4), Circle back to today's view at full speed. Options (pause), Select, the touchpad and L3 + R3 (mark) as now.
+(c) mouse and keys: left-drag moves, right-drag turns, wheel zooms, double-click a man to follow him; 1 to 6 the views, Space freeze, full stop one step, - and + speed, Escape back. No mouse ball tool works while watching. Where a key is taken, say so and choose a free one.
+(d) a line at the bottom with the controls for the device in use, gone after 5 s without input; H hides and shows the scoreboard, the panels and that line for a clean picture.
+Reuse the animation viewer's orbit, zoom and pad code (src/animview.js 36, 491 on) where it fits. Nothing it does writes a log line, except one when a man is followed, and that one takes no checkpoint. The pause menu's Watch speed shows the same speed.
+**(e) Added 20:52, CJ 19 Dec 04:00 (console): "Spectate mode auto rotates the camera to match the player movement. this should be static as it is in isometric (normal) mode".** That is the view that follows a man (`dirCam`, v 'man': `DIR.hd` turns to be behind him as he faces). It moves with him and keeps its angle: the one the picture has when he starts to follow; the right stick or a right-drag turns it, nothing else does. The next man (Triangle) keeps the angle too. No view turns by itself.
+**Stage 2 (branch `m110-stage2`) goes in with it:** it no longer waits for his look (rule 23, CJ 19 Dec 13:42). Merge it on today's main. Pass lines 1 and 2 again, and: following a man who runs, turns and spins for 20 s, the camera's angle changes by 0.
+Must not change: the game; a game he plays; the animation viewer; the bug log's marks; the guest's lockout.
+Switch: `directorCam` (on by default); with it off the regression equals the baseline. Say "menu-spec: controls only, no new screen" or update it.
+Pass lines:
+1. `node tools/regression.js` "same as baseline" on and off; `npm run check` passes (`shot-live.js`'s elbow excepted).
+2. In the real page, one seeded 5v5 game of 60 s of game time, played twice: untouched, and with a scripted pad and mouse that turn, move, zoom, cut through every view, follow every man, freeze, step and change speed all the time, right-clicks and drags on the ball included: every player and the ball at the same place at every step (difference 0). The judge first: the same script turning `camYaw` instead must show a difference.
+3. The bug log exported after the second run has no more checkpoints than the first, and its marks still work from the pad (L3 + R3 while a stick is held over).
+4. Stills of the six views and of one close follow in Watch 5v5, looked at, sent to CJ.
+5. Frame time with a close follow against today's view (median and worst, in the test browser).
+Order (rule 18): before the push: lines 1, 2, 4; after it, the Mediator's: lines 3 and 5, and line 2 on another seed.
+Reading rule: line 2 is exact. Stop condition: at 2 hours push what works (views, zoom, freeze first) and write up the rest.
+Expected in CJ's game: in Watch 5v5 the pad flies the camera; he can sit behind a defender at quarter speed and step it frame by frame; the mouse zooms and never moves the ball.
+Results (Agent): **Built as the Spec says, both stages.** Commits 42a754d (stage 1, 19 Dec 01:35) and a105c67 (stage 2 and (e)).
+**Files, stage 2 and (e).** `src/dircam.js` (`dirView`, `dirCam`: following keeps its angle; `dirBar`), `tools/director-check.js` (the angle test), `tools/replay-check.js` (`--director`), `README.md`, `CLAUDE.md`, `docs/menu-spec.md` ("controls only, no new screen"; Watch speed gained 1/8, 1/4, 1/2), `docs/STATE.md`, `mediator/evidence/m110-director-camera.jpg`. **Stage 1:** new `src/dircam.js`, `tools/director-check.js`, `tools/director-sheet.js`; **outside the Area:** `src/loop.js`, `menu.js`, `scene.js`, `fx.js`, `fatigue.js`, `tuning.js`, `panel.js`, `boot.js`, `bugroots.js`, `css/style.css`.
+**Stage 2's bug-log part was not merged:** it kept the extra pictures slow motion draws, and M124 had since put the same thing on main (`dr`). Main's version stays; checked below with slow motion.
+**(e) How it was read.** "The angle the picture has when he starts to follow" is taken as the direction it looks in. The height is the follow view's own (14 degrees), because (a) lists angle and height apart, and from Overhead he would otherwise look straight down on a head. Your own turn and tilt stay from man to man. **Zoom does not stay:** Triangle goes back to the usual distance, as before (the Spec names only the angle).
+**Keys that were taken** while watching: C, Q and E (the game's camera) now change view; H is the clean picture, the tuning panel is Shift+H.
+**Pass lines.**
+1. `node tools/regression.js`: browser and headless "same as baseline" with it on; `--node --set directorCam=0` "same as baseline" (the browser part was not run with it off). `npm run check` exit 0, 3 min 36 s. Only documents had changed on main between these runs and the push.
+2. `node tools/director-check.js --secs 60` (seed 3): 7,201 steps compared, **largest difference 0 m**; 7 views (both baskets), 10 men, all 6 speeds, frozen in 480 pictures, 32 left-drags and 31 right-drags on the ball. The judge (`camYaw` turned): 23.838 m, first at step 928. Camera's lowest 0.90 m.
+   **The angle,** three men for 20 s each: ran 34, 54 and 78 m, turned 2,545, 4,526 and 2,887 degrees added up; the camera turned **0.000000**. Main before this, the same test: 180, 179 and 180 degrees. Starting to follow, the next man, the next man after a turn by the stick, and 5 pressed again: 0.000000 each (before: 51, 40, 70 and 67).
+3. (Yours; seen in the same run.) Checkpoints 7 untouched, 7 touched, 1 from outside in both; the mark from L3 + R3 with the stick over: 1. Log lines differing, untouched / touched: SNAP 59/38, VIEW 0/104, MARK 0/1, INPUT 0/1, **MOVE 474/476** (not traced; every position is equal, and the touched run played one step more).
+4. `mediator/evidence/m110-director-camera.jpg`, looked at, sent to CJ in chat.
+5. (Yours.) Measured on stage 1 only, no graphics card, two runs each, median / worst ms: today's view 140 / 188 and 130 / 204; close follow 185 / 252 and 161 / 238.
+**Slow motion in a bug log:** `node tools/replay-check.js --size 5 --secs 20 --director` (four speeds, freezes, single steps): replays to 0.050 cm, feet 0.405 cm, 0 events missing.
+**Changed by stage 1, to know:** while watching, bots are asked before every physics step, not once a picture, or slow motion would change what they do. M124 has since done the same for games you play.
+**Found on the way** (`shot-live.js`'s elbow): it depends on the clock at which the page starts. With the clock pinned at 2204.2 ms it failed on the version before M110 and on M110 alike (0.089 and 0.061); 1 of 49 pinned starts failed. Pinning the clock in that tool would stop the random failures (proposed follow-up).
+**Not done, not checked:** a real pad and a real graphics card (the check's pad is made up); 1v1 and 2v2 not flown; nobody has played stage 2.
+**What CJ should see:** press Triangle or double-click a man and the camera goes with him without turning; only the right stick or a right-drag turns it, and the next man is seen from the same side.
+**Done (Mediator, 19 Dec 21:21).** 1. Pass: the regression the same with it on and off, browser and headless (run by me, the browser part with it off too). 2. Pass on another seed (11, 40 s of game): 4,801 steps, largest difference 0 m; the judge 23.2 m. The angle: three men followed for 20 s each, turning up to 4,539 degrees, the camera 0. 3. Pass: checkpoints 5 and 5, the mark works. The stills looked at. 5. Only on a computer without a graphics card: not judged; CJ's card will show it.
+His proposal (pin the clock in `shot-live.js`, its elbow fails once in about 50 starts) goes on the waiting list. 1v1 and 2v2 not flown.
+Outside review (after two misses): -
+CJ's game: -
+
+## M116: No percentage on a dunk until it is a real one
+Status: Done        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 10 minutes        For: -
+Owner: agent
+Result: done | Dunks no longer show a percentage; the number they showed was the one of the shot before.
+Area: src/shooting.js, src/finishing.js, src/live.js, src/fx.js (the call-out and the panel)
+CJ: -
+Roadmap: line 3, better UI and UX
+Born from: CJ's words
+Why: CJ, inbox, 19 Dec: "run a sanity check on the printed make percent vs the actual rate they go in". The check: dunks show 2% to 94% and go in 75 to 77% whatever is shown, because the physics decides a dunk since M50 (`dunkPhysics`). 01:18, asked whether to hide it: "sure, dont think this one matters much in of itself". Again 19 Dec 15:54: "low results seem to go in too often".
+Question it answers: does any number on the screen say something that is not so?
+Could never produce: a true chance for a dunk.
+Passes if: a dunk shows no percentage, in the call-out, the live panel and the stats, while the physics decides it.
+Spec: with `dunkPhysics` on, the call-out of a dunk keeps its words (Dunk, how short, the contest, MAKE or MISS) without the number; the live panel and the expected points leave it out or say "dunk". **And say who else reads it:** every place in `src/` that uses a dunk's chance (the bots' choice of a dunk first), file and line, and what it does with it. Change none of those: the list is the result.
+Must not change: the game; jump shots and lay-ups.
+Switch: none (a number not drawn); say so in the register.
+Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check` passes. 2. A still of a dunk's call-out. 3. The list.
+Order (rule 18): all before the push.
+Reading rule: none needed. Stop condition: none.
+Expected in CJ's game: dunks say Dunk, not 34%.
+Results (Agent): **Built as the Spec says, with one thing it did not know.** Commit 5ad6b69 (code, docs, still).
+**What was wrong.** With `dunkPhysics` on nothing ever worked out a dunk's chance or set its call-out. The stats (`src/stats.js` 59) took the percentage from the last call-out there was, so **a dunk carried the number of the shot before it**: that is the "2% to 94%, goes in 75 to 77% whatever is shown". In two watched 5v5 games (4 minutes each, the real page) 9 of 11 dunks had exactly the previous shot's number, one had the number of two shots back (the shot between had none), and one was the first shot of its game and had none. And the call-out of a dunk was not shown at all; what could stand there was an older shot's, see "Seen, not touched".
+**Files.** `src/finishing.js` (`dunkCall`: the call-out, set where the ball leaves his hand or a hand stops it, so a dunk lost on the glass has it too), `src/shooting.js` (no number when there is none), `src/live.js` (heading "dunks left out": a dunk is in neither Expected nor Scored, so the two stay comparable), `src/stats.js` (comment only). **Outside the Area:** `src/scoring.js` line 29, one condition, so a dunk's call-out gets its MAKE, MISS or BLOCKED. `src/fx.js` not touched: it shows no percentage. Docs: `docs/stats.md`, `docs/STATE.md` (register and "Now"). No menu spec change.
+**Before and after**, Watch 5v5, 4 minutes, seeds 0, 1, 2: 16 dunks (13 made). With a percentage: before 10 of the 11 looked at one by one (seeds 0 and 1); after 0 of 16. Every other shot keeps its number (9 of 9, 7 of 8, 11 of 11, as before). Call-outs read off the page after, seeds 0 and 1: "MAKE Dunk", "MAKE Dunk · contest 0.70", "BLOCKED Dunk · contest 0.21", about 1.8 s each. Same game: seeds 0 and 2 end with the ball, clock and score equal to every digit.
+**Pass lines.** 1. `node tools/regression.js`: browser and headless "same as baseline"; run again after merging M136, same. `npm run check` passes (exit 0, 2 min 58 s; before the merge and before the "dunks left out" words moved into the heading. After those: regression, menu, snapshot and bugroots checks, all pass). 2. `mediator/evidence/m116-dunk-no-percentage.png`: the panel before and after on the same dunk, and the call-out. 3. The list:
+**Who else reads a dunk's chance** (nothing changed):
+| Where | What it does with it |
+|---|---|
+| `src/bot.js` 602 `dunkWorth` | **the only play decision that uses one:** takes a flat 97% (`dunkOpen`), less the block he sees, against a lay-up's worth. Asked only when he sees a hand that could stop it; else a dunk he can do is always taken |
+| `src/bot.js` 857 | no chance: his dunk rating against `dunkRating`, his willingness to dunk at all |
+| `src/bot.js` 900 | no chance: his dunk rating, with his close rating, weighs "go to the rim" among his plans |
+| `src/bot.js` 488 `driveShot`, 642; 140 `fiveShotOf`; `src/offball.js` 67, 80; `src/offdef.js` 35, 76, 164, 173, 176 | what a drive, a pass or a man near the rim is worth, at both ends: **always the close shot's chance, never a dunk's**, also when he would dunk |
+| `src/finishing.js` 515 | the old roll, only with `dunkPhysics` 0 |
+| `src/stats.js` 59 to `src/live.js` 88 to 91, 142; `src/net.js` 430, 490 (the friend's call-out) | what this task changed: now no number |
+| `tools/pace-check.js` 26, 53 | averages that same number: its "chance" counted dunks with the shot before them until today |
+| `src/buglog.js` 247, `src/statsdash.js`, saved games | read `chance`, which a dunk never had: right before and now |
+| `src/menu.js` 94, `src/panel.js` 240, 278 to 281, `README.md` "Make chance" | **still say it:** "a clean, open dunk goes in 97%" in My Player and the tuning panel. With `dunkPhysics` on that is not so |
+**Seen, not touched (proposed follow-ups).** (a) Those 97% texts. (b) A jump shot's call-out can stay up until the next shot: the one seen was recorded at 0.0 m with no chance, probably the case with no measured aim point (`src/shooting.js` 273), which is never told how it ended (read in the code, not traced). Seed 1 showed "44% Early" for about a minute, over a dunk too. Perhaps part of what CJ saw. (c) The bots' 97% against what the Mediator measured, 75 to 77%.
+**Not done.** Not played. 1v1, 2v2 and a real online guest not looked at (same code; the snapshot check passes). A MISS on a dunk did not come up in the dunks read one by one.
+**What CJ should see:** a dunk says Dunk, the contest and MAKE, MISS or BLOCKED, with no percentage; jump shots and lay-ups as before.
+**Done (Mediator, 19 Dec 21:21).** The regression the same (run by me on the code with both in); the picture looked at; the code read. **What CJ saw is explained:** a dunk showed the number of the shot before it, whoever had taken it. His list of who reads a dunk's chance is the result asked for; the one that decides play is `dunkWorth` (a flat 97% less the hand he sees), which M122 or the learner replaces. His (b), a call-out that stays until the next shot, is M141; his (a), texts that still say 97%, on the waiting list.
+Outside review (after two misses): -
+CJ's game: -
