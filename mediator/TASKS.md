@@ -525,11 +525,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M137: The mirror: the same real moments in the game and in the sim, side by side
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before any learning; its better recording is wanted in before tonight's long run of games (about 22:00): push that part first
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before any learning; its better recording is wanted in before tonight's long run of games (about 22:00): push that part first
 Owner: agent
 Result: -
 Area: tools/court/mirror.py, tools/court/mirror.js, tools/stall-find.js, tools/stall-hunt.js, tools/stall-hunt.cmd
-CJ: start | new chat | A test that plays the same real moments in the game and in the sim and says where the sim is wrong. Nothing learns until it passes. Over an hour; can run beside the others.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: CJ's words.
 Why: CJ, 19 Dec 16:21: "i had issues with simulator things in my league project where something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work. can we look into making the sim as close to the game as possible?"; 16:34: "ok lets close the gap the best we can". `check.py --draws` proves only that the court draws what its tables say, not that the tables are the game. Known already: a loose ball goes by distance alone, no height, no jump.
