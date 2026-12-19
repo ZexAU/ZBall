@@ -605,9 +605,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M136: Nobody pokes a ball that is behind him
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: good to have before tonight's games, they do not wait for it
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: good to have before tonight's games, they do not wait for it
 Owner: agent
-Result: -
+Result: done | A man can no longer knock the dribble away when the ball is behind him; pokes from in front and beside work as before.
 Area: src/defender.js
 CJ: -
 Roadmap: line 1, independent learning.
@@ -641,6 +641,24 @@ Results (Agent): 19 Dec, 17:30. **Stopped on a conflict inside the Spec; nothing
 - **Not done:** the switch, `npm run check`, the regression off and on, the new baseline, `hands-check.js --games 1-4` (only seed 1 as it is today: 20 pokes, 8 by men not bound). Only two seeds were played for each reading.
 - **Correction:** in my question to CJ I said the upright arms miss a ball "below about waist height"; measured after, it is about 0.6 to 0.9 m up, thigh to waist.
 - What CJ should expect: no change in his game.
+**Results, second go (Agent): 19 Dec, 21:10. Reading B, built and pushed, commit 432a65c.** The text above is the first go, left as it was.
+- **Files:** `src/defender.js` (`pokeBehind`, one more condition in `stepPoke`; the "Poke stopped" log line says when it was this). Outside the Area: `src/tuning.js`, `src/panel.js` (the switch `pokeFront`, Defender folder), `tools/baseline.txt`, `tools/hands-check.js` (the staged cases and two new counts), `docs/reach.md`, `docs/STATE.md`. `src/bugroots.js` did not need to change.
+- **Line 1.** Off (`node tools/regression.js --node --set pokeFront=0`): "same as baseline". On: the baseline recorded again in the browser; browser and headless agree. `npm run check`: exit 0.
+- **Line 2.** `node tools/hands-check.js`, the dribble 0.5 m from his middle, in front / beside / behind: on yes, yes, no, for the bound man and for another man; off yes, yes, yes for both. M126's twelve staged cases still right.
+- **Line 3.** `node tools/hands-check.js --games 1-4`, off (`--set pokeFront=0`) and on:
+
+| seeds 1 to 4, 5v5 | off | on |
+|---|---|---|
+| pokes (each game) | 97 (21, 26, 25, 25) | 69 (11, 13, 27, 18) |
+| ball over 0.2 m behind him | 14 (5, 2, 2, 5) | 0 |
+| ball over 90 deg off his facing | 35 | 13 |
+| pokes by a man not bound | 32 | 23 |
+| turnovers / possessions | 94 / 240 | 94 / 236 |
+| points a possession | 0.84 | 0.89 |
+
+- **Reading it:** the pokes from behind are gone. The total is 28 lower, but the single games overlap (21 to 26 off, 11 to 27 on), so I claim no fall; turnovers did not move. The 13 left over 90 degrees are all within 0.2 m of level with his middle.
+- **Not done, not checked:** the 12 games of seeds 5 to 16 (the Mediator's). Not staged with a person defending: he goes through the same code as the bound man. A person's own right-stick poke off the ball (`src/pdefense.js`) has its own hand and reach and was not touched. Nothing was looked at on screen.
+- **What CJ should expect:** a man with his back to the ball no longer takes it; a man facing it, or side on, still does.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
