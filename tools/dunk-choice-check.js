@@ -43,7 +43,7 @@ const RUN = `(function (body, withDef) {
         if (withDef) { defSetOn(true, true); const dp = { x: Hf.x - Hf.s * 0.4, y: 1.0, z: Hf.z }; defBody.setTranslation(dp, true); defBody.setNextKinematicTranslation(dp); }
         const w = dunkWindowFor(a);
         frameInput.sprint = false; const noR2 = finishFor(); frameInput.sprint = true;   // what the stick alone would give here
-        const reads = w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn;
+        const reads = w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn + finStretch(a);
         stickShot.held = true; step(mode === 'stand' ? 0 : s2[0] * (mode === 'stand' ? 0 : 1), mode === 'stand' ? 0 : s2[1], true, { stickShot: true }); stickShot.held = false;
         const got = pl.finGather ? pl.finGather.kind : ctl.pending ? (ctl.pending.finish || ctl.pending.kind) : 'none';
         rec = { mode, at, pressD: d, left, ok: w.ok, reads, noR2: noR2 || 'shot', got, def: withDef };

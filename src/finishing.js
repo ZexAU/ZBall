@@ -45,7 +45,7 @@ function finishFor() {
   const left = a.rimDist - finishGatherTravel(a);
   if (frameInput.sprint) {
     const w = dunkWindowFor(a);
-    if (w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn) return 'dunk';
+    if (w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn + finStretch(a)) return 'dunk';
   }
   return left <= P.layupRange && a.closing >= P.layupMinClosing ? 'layup' : null;
 }
@@ -58,24 +58,44 @@ function finishFor() {
    plan (finishPlan) is made from where the body is then, so the apex, the standoff and the make roll are as before.
    The body keeps its run during the gather (it brakes by finGatherBrake of its speed), and the finish range counts where you
    take off, not where you press, so a finish is still taken from the same spot. */
+/* TWO STRIDES (M147, finStride; CJ 20 Dec: "take two lengthy strides (based on player physicals) to get to the basket instead"). The gather is two steps as a run has
+   them, so its time and length come from his speed and his legs. One step's time: finStrideT at finStrideV for a man of finStrideH (28 field athletes, 5 to 10 m into a
+   sprint: 1.66 m, 0.126 s on the floor and 0.125 s in the air, 6.7 m/s, 1.80 m; data/reference/dunk-approach.json), carried to another speed and leg by the running
+   cadence law the drawn gait uses (animPGParams: dynamic similarity; it gives 1.15 m at the same study's 0 to 5 m speed, measured 1.20). Under the speed where a walk turns into a run
+   it shrinks to the standing gather, which is as it was. The plant is the second step's work: the run is kept through the first and braked over the second, so the second is the shorter one
+   (1.18 to 1; measured at a slow layup 1.30 to 1.12 m, 1.16 to 1). He leaves the floor where the second one lands and has rolled over. */
+const finStrideRef = { T: 0.251, V: 6.7, H: 1.80, leg: 0.53 };   // leg: hip to floor, share of height (as movement-speeds and the gait scale bodies)
+const finStrideOn = () => P.finStride > 0 && P.finGather > 0;
+function finStrideTime(speed, h = P.plHeight) {      // s one running step takes at this speed
+  const f = (v, H) => { const L = finStrideRef.leg * H, s = v / Math.sqrt(9.81 * L); return (0.744 + 0.068 * s + 0.0407 * s * s) * Math.sqrt(9.81 / L); };
+  return finStrideRef.T * P.finStrideLen * f(finStrideRef.V, finStrideRef.H) / f(speed, h);
+}
+const finFeet = p => finStrideOn() && pl.grounded ? Math.max(0, p.y - PLFEET) : p.y - PLFEET;   // a man on the floor has his feet on it: the controller now and then sinks one 5 to 20 cm for a moment beside another body, and he read as that much too short to dunk
+const finGatherHold = () => finStrideOn() ? 0.5 : 0;  // share of the gather before the braking starts
+const finGatherKeep = () => 1 - 0.5 * P.finGatherBrake * (1 - finGatherHold());   // the gather's mean speed, as a share of the run's
+function finGatherPace(g, t = g.t) { const u = Math.max(0, Math.min(1, (t / g.dur - g.hold) / (1 - g.hold))); return 1 - P.finGatherBrake * u * u * (3 - 2 * u); }   // share of the run's speed at t
+function finGatherPath(g, t) { const u = Math.max(0, Math.min(1, (t / g.dur - g.hold) / (1 - g.hold))); return Math.min(t, g.dur) - P.finGatherBrake * g.dur * (1 - g.hold) * (u * u * u - 0.5 * u * u * u * u); }   // its integral: seconds of the run's speed covered by t
+const finStretch = a => finStrideOn() ? P.finStrideFit * finishGatherTravel(a) : 0;   // m more the two strides can reach out for, when running in is not enough
 function finishGatherDur(speed) {                    // seconds: a standing start is two small steps, a run is the full two strides
+  if (finStrideOn()) { const vR = 0.67 * Math.sqrt(9.81 * finStrideRef.leg * P.plHeight), two = 2 * finStrideTime(Math.max(speed, vR)); return speed >= vR ? two : P.finGatherStand + (two - P.finGatherStand) * speed / vR; }
   return P.finGatherStand + (P.finGatherRun - P.finGatherStand) * Math.min(1, speed / Math.max(0.1, P.sprintSpeed));
 }
 function finishGatherTravel(a) {                    // metres toward the rim the gather covers from this approach
   if (!(P.finGather > 0) || a.closing <= 0.05) return 0;
-  return a.closing * (1 - 0.5 * P.finGatherBrake) * finishGatherDur(a.speed);
+  return a.closing * finGatherKeep() * finishGatherDur(a.speed);
 }
 function stepFinishGather(dt) {                     // true while the gather owns the turn
   const g = pl.finGather; if (!g) return false;
   if (ctl.state !== 'held' && ctl.state !== 'dribble' || !pl.grounded) { pl.finGather = null; pl.facingLock = false; log('FINISH', 'Gather broken (' + (pl.grounded ? 'the ball is gone: ' + ctl.state : 'left the floor') + '): no finish'); return false; }
   if (typeof rules !== 'undefined' && rules.on && rules.phase !== 'live') { pl.finGather = null; pl.facingLock = false; log('FINISH', 'Gather stopped: the ball is dead (' + rules.phase + ')'); return false; }
   g.t += dt;
-  const u = Math.max(0, Math.min(1, g.t / g.dur)), brake = 1 - P.finGatherBrake * u * u * (3 - 2 * u);
+  const u = Math.max(0, Math.min(1, g.t / g.dur)), brake = finGatherPace(g);
   pl.vx = g.vx0 * brake; pl.vz = g.vz0 * brake;                       // the plant step takes the speed off (none yet while still running in)
   pl.yaw += Math.atan2(Math.sin(g.yaw - pl.yaw), Math.cos(g.yaw - pl.yaw)) * Math.min(1, 12 * dt);   // the hips turn square to the rim over the steps
   if (ctl.pending && ctl.pending.fromShot) {         // M130: he passes instead: the steps run on, the hands throw, and there is no take-off
     ctl.pending.t += dt; if (stepShotPass(dt)) { pl.finGather = null; pl.facingLock = false; } return true;
   }
+  if (g.hold > 0 && g.t < 0 && ctl.state === 'dribble') return false;   // M147: still running in: the dribble goes on, and the ball is picked up at the first of the two steps
   if (ctl.state !== 'held') setState('held', 'gathered for a ' + g.kind);
   springTo(plAnchor('hold', playerBody.translation(), pl.yaw), 60);    // both hands bring the ball in (stiffer than a carry: it must be in the hands before the jump)
   if (g.kind === 'dunk' && dunkTouch(ballBody.translation())) return true;   // M128
@@ -130,24 +150,24 @@ function finishPlant(sp, ang) {
 }
 // How long the gather takes and where it leaves him: it ends no nearer than dMin (metres from the rim), never shorter than 0.14 s.
 function finishGatherEnd(a, dMin) {
-  const vbar = a.closing * (1 - 0.5 * P.finGatherBrake); let dur = finishGatherDur(a.speed);
+  const vbar = a.closing * finGatherKeep(); let dur = finishGatherDur(a.speed);
   if (vbar > 0.05 && a.rimDist - vbar * dur < dMin) dur = Math.max(0.14, (a.rimDist - dMin) / vbar);
   return dur;
 }
 // The window from a run that is not all toward the rim: the gather goes on the way he runs, so it is read from where that leaves him, at the speed
 // the plant keeps when it turns him to the rim. ok false (why): he cannot turn there, or the gather leaves him too far out, or too near to have his hand up before his body is under the rim.
 function dunkWindowReal(a, p, run) {
-  const H = goalFor(p.x), k = P.finGather > 0 ? 1 - P.finGatherBrake : 1, feet = p.y - PLFEET, sp = a.speed * k, ux0 = a.speed > 1e-6 ? pl.vx / a.speed : 0, uz0 = a.speed > 1e-6 ? pl.vz / a.speed : 0;
+  const H = goalFor(p.x), k = P.finGather > 0 ? 1 - P.finGatherBrake : 1, feet = finFeet(p), sp = a.speed * k, ux0 = a.speed > 1e-6 ? pl.vx / a.speed : 0, uz0 = a.speed > 1e-6 ? pl.vz / a.speed : 0;
   const ang = (x, z) => a.speed > 0.05 ? realAng(ux0, uz0, H.x - x, H.z - z) : 0;
   let w = null, pt = finishPlant(sp, ang(p.x, p.z)), d = a.rimDist;
   for (let i = 0; i < 2; i++) {
     w = dunkWindow(feet, sp, run, H, pt.max);
-    const m = P.finGather > 0 ? a.speed * (1 - 0.5 * P.finGatherBrake) * finishGatherEnd(a, Math.max(P.dunkStandoff + 0.25, w.near)) : 0, x = p.x + ux0 * m, z = p.z + uz0 * m;
+    const m = P.finGather > 0 ? a.speed * finGatherKeep() * finishGatherEnd(a, Math.max(P.dunkStandoff + 0.25, w.near)) : 0, x = p.x + ux0 * m, z = p.z + uz0 * m;
     d = Math.hypot(H.x - x, H.z - z); pt = finishPlant(sp, ang(x, z));
   }
   w = dunkWindow(feet, sp, run, H, pt.max); w.plant = pt; w.from = d;
   w.least = w.stand + pt.min * w.tR;                  // the nearest he can leave the floor and still have his hand up in time, braking all the plant can
-  const no = !w.ok ? 'the hand cannot get over the rim' : !pt.ok ? 'one plant foot cannot turn him to the rim' : d - w.far > Math.max(0, a.closing) * P.finRunIn ? 'too far out when the gather ends' : d < Math.min(w.least, w.near) - 0.05 && pt.min > 0 ? 'too near and too fast to get the hand up in time' : null;
+  const no = !w.ok ? 'the hand cannot get over the rim' : !pt.ok ? 'one plant foot cannot turn him to the rim' : d - w.far > Math.max(0, a.closing) * P.finRunIn + finStretch(a) ? 'too far out when the gather ends' : d < Math.min(w.least, w.near) - 0.05 && pt.min > 0 ? 'too near and too fast to get the hand up in time' : null;
   if (no) { w.ok = false; w.why = no; }
   return w;
 }
@@ -220,7 +240,7 @@ function finishPlan(kind) {
   const d = a.rimDist, ux = (H.x - p.x) / (d || 1), uz = (H.z - p.z) / (d || 1);
   const dunk = kind === 'dunk', run = Math.min(1, Math.max(0, Math.max(a.closing, pl.finClosing0 || 0) / Math.max(0.1, P.sprintSpeed)));   // the lift comes from the run INTO the plant (closing0, before the gather's braking), as a real running jump's does
   // approach speed shapes the take-off: only the part of your speed toward the rim (the closing speed) adds lift
-  const feet = p.y - PLFEET;
+  const feet = finFeet(p);
   // a dunk: the take-off window (dunkWindow) gives the jump this spot needs. tA is then when the palm is at the dunk point
   // (the top of the jump from the near edge, after it from further out), which is what the move and the slam time from.
   const solid = P.boardSolid > 0, ang = solid && a.speed > 0.05 ? realAng(pl.vx, pl.vz, ux, uz) : 0, pt = solid ? finishPlant(a.speed, ang) : null;   // M131: what the plant foot can make of the way he is going
@@ -321,7 +341,7 @@ function requestFinish(kind) {
   if (!(P.finGather > 0)) return beginFinish(kind);
   const p = playerBody.translation(), a = approach(), H = goalFor(p.x), stand = kind === 'dunk' ? P.dunkStandoff : P.layupStandoff;
   let dur = finishGatherDur(a.speed);
-  const vbar = a.closing * (1 - 0.5 * P.finGatherBrake), dMin = stand + 0.25;   // never gather itself past the take-off spot
+  const vbar = a.closing * finGatherKeep(), dMin = stand + 0.25;   // never gather itself past the take-off spot
   if (vbar > 0.05 && a.rimDist - vbar * dur < dMin) dur = Math.max(0.14, (a.rimDist - dMin) / vbar);
   // M131: nor through his take-off window: asked for with less room than the full gather takes, the steps are quicker and he leaves at the window's near edge
   if (P.boardSolid > 0 && kind === 'dunk') { const w = dunkWindowFor(a); if (w.ok) dur = finishGatherEnd(a, Math.max(dMin, w.near)); }
@@ -331,6 +351,7 @@ function requestFinish(kind) {
   // first (pre seconds at the run's own speed, no sink yet), and the gather starts there.
   // A dunk runs in to the FAR edge of its take-off window (dunkWindow): coming in from outside it leaves at the earliest
   // point it can, with its momentum (CJ, 15 Dec: "the earliest point it possibly can. with momentum, michael jordan style").
+  // Pressed from nearer, the two strides (M147) carry him into the window and he leaves the floor where the second one brings him.
   let pre = 0;
   if (a.closing > 1) {
     const travel = vbar * dur, w = kind === 'dunk' ? dunkWindowFor(a) : null;
@@ -338,8 +359,9 @@ function requestFinish(kind) {
     if (w && w.ok) dT = Math.max(dMin, w.far);
     else { const fp = finishPlan(kind), sp1 = a.speed * (1 - P.finGatherBrake), reach = dunkCarrySpeed(sp1) * fp.tA; dT = Math.max(dMin, stand + 0.95 * reach); }
     pre = Math.min(P.finRunIn, Math.max(0, (a.rimDist - travel - dT) / a.closing));
+    if (finStrideOn()) dur *= 1 + Math.min(P.finStrideFit, Math.max(0, a.rimDist - travel - dT - pre * a.closing) / travel);   // M147: run in as far as he may and still short: longer strides, up to finStrideFit
   }
-  pl.finGather = { kind, t: -pre, pre, closing0: Math.max(0, a.closing), dur, vx0: pl.vx, vz0: pl.vz, yaw: Math.atan2(ux, uz), depth: P.finGatherDrop * (1 + 0.5 * (1 - Math.min(1, a.speed / Math.max(0.1, P.sprintSpeed)))) };
+  pl.finGather = { kind, t: -pre, pre, closing0: Math.max(0, a.closing), dur, hold: finGatherHold(), vx0: pl.vx, vz0: pl.vz, yaw: Math.atan2(ux, uz), depth: P.finGatherDrop * (1 + 0.5 * (1 - Math.min(1, a.speed / Math.max(0.1, P.sprintSpeed)))) };
   pl.facingLock = true;
   log('FINISH', 'Gather for a ' + kind + ': ' + (dur * 1000).toFixed(0) + ' ms (after ' + (pre * 1000).toFixed(0) + ' ms of running in) at ' + a.speed.toFixed(1) + ' m/s, ' + a.rimDist.toFixed(2) + ' m from the rim, the hips sink ' + Math.round(pl.finGather.depth * P.plHeight * 100) + ' cm');
 }

@@ -125,7 +125,7 @@ function stepPlayer(dt) {
     if (rules.inbound) { const c = inboundShort(pl.vx, pl.vz, dt); pl.vx = c.vx; pl.vz = c.vz; } }   // M80: a throw-in's thrower stays within 1 m of the spot along the line
   // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
   contactWant('you', tx, tz); { const c0 = contactVel('you', pl.vx, pl.vz), c = inboundPushed(playerBody.translation(), pl.vx, pl.vz, c0.vx, c0.vz); pl.vx = c.vx; pl.vz = c.vz; }
-  if (pl.finGather) { const g = pl.finGather, u = Math.max(0, Math.min(1, g.t / g.dur)), br = 1 - P.finGatherBrake * u * u * (3 - 2 * u); pl.vx = g.vx0 * br; pl.vz = g.vz0 * br; }   // the gather keeps its own run (src/finishing.js)
+  if (pl.finGather) { const g = pl.finGather, br = finGatherPace(g); pl.vx = g.vx0 * br; pl.vz = g.vz0 * br; }   // the gather keeps its own run (src/finishing.js)
 
   // vertical: coyote time + jump buffer for forgiving, arcade-tight jumps
   pl.coyote = pl.grounded ? P.coyoteTime : Math.max(0, pl.coyote - dt);
@@ -159,6 +159,9 @@ function stepPlayer(dt) {
   }
   cc.computeColliderMovement(playerCol, want, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER));   // bodies block bodies: you can't run through the defender
   const m0 = cc.computedMovement(), m = { x: m0.x, y: m0.y, z: m0.z };
+  // M147: in a finish's two strides he goes no further than his own run takes him. Sliding along a man he touches, the controller hands back up to five times the step it was asked for
+  // (27 cm for 5), which threw him up to 2 m past the spot his strides were planned to.
+  if (pl.finGather && pl.finGather.hold > 0) { const w = Math.hypot(want.x, want.z), o = Math.hypot(m.x, m.z); if (o > w && o > 1e-9) { m.x *= w / o; m.z *= w / o; } }
   if (pivoting) { const tp = playerBody.translation(), n = pivotClamp({ x: tp.x + m.x, z: tp.z + m.z }); m.x = n.x - tp.x; m.z = n.z - tp.z; }   // a slide along another body stays within the stride too
   const wasG = pl.grounded;
   pl.grounded = cc.computedGrounded();

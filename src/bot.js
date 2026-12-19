@@ -27,7 +27,7 @@ const BOT_NEUTRAL = Object.freeze({ x: 0, y: 0, sprint: false, protect: false, j
 function botBodyCanDunk() {
   if (!P.finishOn || !pl.grounded || ctl.pending || (ctl.state !== 'held' && ctl.state !== 'dribble')) return false;   // finishFor's own first line (M9): no finish at all from here
   const a = approach(), w = dunkWindowFor(a), left = a.rimDist - finishGatherTravel(a);
-  return w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn;
+  return w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn + finStretch(a);
 }
 // M44 (botFinishAsk on): the game's own finish check (src/finishing.js finishFor) for a press now, with R2 held or not: what the shot
 // stick would give a person standing where the bot is. A bot taps for a layup or dunk only when this says it will get one.
@@ -594,8 +594,9 @@ class Bot {
     const a = approach(), H = goalFor(V.p.x), L = live ? this.dunkBegun(a, H) : null, w = live ? L : dunkWindowFor(a); if (!w || !w.ok) return 0;
     const near = men.filter(o => (o.q === CTX.dfn || P.handsAll > 0) && Math.min(Math.hypot(o.x - H.x, o.z - H.z), Math.hypot(o.x - V.p.x, o.z - V.p.z)) < 3); if (!near.length) return 0;
     // his dunk: the gather, then the jump from where it leaves him (requestFinish, finishPlan)
-    const k = 1 - 0.5 * P.finGatherBrake, dur = !live && P.finGather > 0 ? finishGatherEnd(a, Math.max(P.dunkStandoff + 0.25, w.near)) : 0, d0 = Math.max(P.dunkStandoff, a.rimDist - Math.max(0, a.closing) * k * dur), pre = a.closing > 1 ? Math.min(P.finRunIn, Math.max(0, d0 - w.far) / a.closing) : 0;
-    const d = L ? L.d : Math.max(P.dunkStandoff, d0 - pre * Math.max(0, a.closing)), t0 = L ? L.t0 : pre + dur, g = P.gravity, p = V.p, ux = L ? L.ux : (H.x - p.x) / (a.rimDist || 1), uz = L ? L.uz : (H.z - p.z) / (a.rimDist || 1), feet = L ? L.feet : p.y - PLFEET, j = L ? L.j : dunkJump(w, d);
+    const k = finGatherKeep(); let dur = !live && P.finGather > 0 ? finishGatherEnd(a, Math.max(P.dunkStandoff + 0.25, w.near)) : 0; const d0 = Math.max(P.dunkStandoff, a.rimDist - Math.max(0, a.closing) * k * dur), pre = a.closing > 1 ? Math.min(P.finRunIn, Math.max(0, d0 - w.far) / a.closing) : 0;
+    const more = !L && finStrideOn() && a.closing > 1 ? Math.min(finStretch(a), Math.max(0, d0 - w.far - pre * a.closing)) : 0; if (more) dur += more / (a.closing * k);   // M147: the strides reach out as requestFinish has them
+    const d = L ? L.d : Math.max(P.dunkStandoff, d0 - pre * Math.max(0, a.closing) - more), t0 = L ? L.t0 : pre + dur, g = P.gravity, p = V.p, ux = L ? L.ux : (H.x - p.x) / (a.rimDist || 1), uz = L ? L.uz : (H.z - p.z) / (a.rimDist || 1), feet = L ? L.feet : p.y - PLFEET, j = L ? L.j : dunkJump(w, d);
     const vy = Math.sqrt(2 * g * Math.max(0.05, j.vert)), tUp = vy / g, hand = H.y + P.dunkClear, yaw = Math.atan2(ux, uz), me = { yaw, h: P.plHeight, ws: P.plWingspan, m: P.plWeight, str: P.rateStrength }, stop = t0 + j.tD + 0.12, dt = 1 / 60;
     const f = { H, takeoff: { x: H.x - ux * d, z: H.z - uz * d }, ux, uz, vert: j.vert, vy, tUp, tA: j.tD, carry: j.carry, handPeak: hand, apex: { y: feet + PLFEET + j.vert } }, pd = L && L.pd ? L.pd : { finish: 'dunk', plan: f, T: { x: H.x, y: Math.max(hand - 0.1, H.y + 0.04), z: H.z } }; if (!L || !L.pd) pd.move = dunkMove(f, H);
     const lag = P.defReaction, n = Math.round(lag / dt), tl = finishTimeline(pd), run = (a.rimDist - d) / Math.max(1e-3, t0), path = [];
@@ -627,8 +628,8 @@ class Bot {
     const G = pl.finGather, pd = ctl.pending, p = playerBody.translation(), hand = q => { const k = (q === CTX.dfn ? def : q.d.def).dk; return !k || !k.side || k.end || k.id !== DUNKB.id ? { side: null } : { ...k, held: null, out: k.out - simTime, o: k.o ? { ...k.o, held: null } : k.o }; };
     if (!G) { const f = pd.plan, v = { vx: f.ux * f.speed, vz: f.uz * f.speed }, t0 = pd.start - simTime; return f.air || pd.oop || !f.apex ? null : { ok: true, d: f.d, t0, ux: f.ux, uz: f.uz, feet: f.apex.feet - f.vert, j: { vert: f.vert, carry: f.carry, tD: f.tA }, ground: t => ({ x: f.takeoff.x + v.vx * (t - t0), z: f.takeoff.z + v.vz * (t - t0), ...v }), pd, hand }; }
     // the gather goes on along his run, braking (stepFinishGather): m: how far along it he is t s from now, in seconds of its first speed
-    const t0 = Math.max(0, G.dur - G.t), br = P.finGatherBrake, S = t => { const T = G.t + t, u = Math.max(0, Math.min(1, T / G.dur)); return Math.min(T, 0) + G.dur * (u - br * (u * u * u - u * u * u * u / 2)); }, m = t => S(Math.min(t, t0)) - S(0);
-    const ground = t => { const u = Math.max(0, Math.min(1, (G.t + t) / G.dur)), k = 1 - br * u * u * (3 - 2 * u); return { x: p.x + G.vx0 * m(t), z: p.z + G.vz0 * m(t), vx: G.vx0 * k, vz: G.vz0 * k }; }, at = ground(t0), dx = H.x - at.x, dz = H.z - at.z, d = Math.max(P.dunkStandoff, Math.hypot(dx, dz)), l = Math.hypot(dx, dz) || 1;
+    const t0 = Math.max(0, G.dur - G.t), br = P.finGatherBrake, S = G.hold > 0 ? t => finGatherPath(G, G.t + t) : t => { const T = G.t + t, u = Math.max(0, Math.min(1, T / G.dur)); return Math.min(T, 0) + G.dur * (u - br * (u * u * u - u * u * u * u / 2)); }, m = t => S(Math.min(t, t0)) - S(0);
+    const ground = t => { const k = finGatherPace(G, G.t + t); return { x: p.x + G.vx0 * m(t), z: p.z + G.vz0 * m(t), vx: G.vx0 * k, vz: G.vz0 * k }; }, at = ground(t0), dx = H.x - at.x, dz = H.z - at.z, d = Math.max(P.dunkStandoff, Math.hypot(dx, dz)), l = Math.hypot(dx, dz) || 1;
     const w = dunkWindow(p.y - PLFEET, Math.hypot(at.vx, at.vz), Math.min(1, G.closing0 / Math.max(0.1, P.sprintSpeed)), H); if (!w.ok) return null;
     return { ok: true, d, t0, ux: dx / l, uz: dz / l, feet: p.y - PLFEET, j: dunkJump(w, d), ground, pd: null, hand };
   }

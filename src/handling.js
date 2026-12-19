@@ -264,10 +264,11 @@ function stepShotPass(dt) {
 }
 function stepBallControl(dt) {
   simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt);
-  const inp = handleInput; handleInput = {};
+  let inp = handleInput; handleInput = {};
   const p = playerBody.translation();
   if (inp.pass && P.passFromShot > 0) shotPassAsk();   // M130
   if (pl.finGather && stepFinishGather(dt)) return;   // the two steps before a dunk or layup (src/finishing.js)
+  if (pl.finGather) inp = {};                         // M147: running in to the first of them, the dribble goes on and nothing new starts
   if (ctl.state === 'free') {
     if (ctl.cooldown <= 0 && !mouse.drag && !ballInNet() && !(typeof rulesInboundKeepOff === 'function' && rulesInboundKeepOff('you'))) {         // M80: a throw-in is taken from outside the line. auto pickup: walk into a loose ball and you have it (not a ball dead in the net, M53)
       const b = ballBody.translation();

@@ -1,6 +1,6 @@
 // dunk-window-check.js: T13 (mediator/TASKS-archive.md, docs/dunk-design.md 2). The dunk's take-off window over a sweep of bodies
 // (height 1.80 to 2.25 m, wingspan +0 to +0.25 m, vertical rating 40 to 99, capped by the height's real ceiling), run
-// speeds and approach angles. Each dunk is held in from well outside: R2 and the stick toward the rim from 11 m out, the
+// speeds and approach angles. Each dunk is held in from well outside: R2 and the stick toward the rim from 14 m out, the
 // shot stick pressed on the first step the game reads it as a dunk (finishFor), which is the earliest an input held from
 // outside can start one. It records the take-off and the flight and checks the T13 pass lines:
 //   1 FAR    the take-off is within 0.15 m of the window's far edge, as solved for that build at that take-off speed
@@ -29,7 +29,7 @@ const RUN = `(function (body, sets) {
   const stickTo = (dx, dz) => { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx; let x = dx * rx + dz * rz, y = dx * fx + dz * fz; const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
   const step = (x, y, sprint, edges) => { frameInput = { x, y, sprint, protect: false }; if (edges) Object.assign(handleInput, edges); stepPhysics(dt); };
   for (const mode of ['run', 'stand']) for (const ang of mode === 'run' ? [0, 40] : [0]) {
-    const a = ang * Math.PI / 180, ox = -Hf.s * Math.cos(a), oz = Math.sin(a), start = mode === 'run' ? 11 : 0.75;
+    const a = ang * Math.PI / 180, ox = -Hf.s * Math.cos(a), oz = Math.sin(a), start = mode === 'run' ? 14 : 0.75;   // 14 m (11 before M147): the two strides start from further out, and a press before full speed compares bodies at different speeds
     playerBody.setTranslation({ x: Hf.x + ox * start, y: PLFEET, z: Hf.z + oz * start }, true); pl.vx = pl.vz = pl.vy = 0;
     setState('free', 'reset'); placeBall(1.0, 1.0); const p0 = playerBody.translation(); ballBody.setTranslation({ x: p0.x, y: 1.0, z: p0.z }, true);
     for (let i = 0; i < 240 && ctl.state === 'free'; i++) step(0, 0, false);

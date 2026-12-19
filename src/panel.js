@@ -268,6 +268,9 @@ add(fFin, 'dunkRunLift', 0, 0.6, 0.01, 'Run-up lift (m)', 'Extra jump from a ful
 add(fFin, 'finishDriftMax', 1, 9, 0.1, 'Max carry (m/s)', 'Most a finish travels toward the rim in the air.');
 add(fFin, 'finishStandCarry', 0, 5, 0.1, 'Standing carry (m/s)', 'How far a finish can travel from a standstill or a slow approach. Faster runs carry up to their speed.');
 add(fFin, 'finGather', 0, 1, 1, 'Gather before the jump', '1: a finish starts with the gather (ball in both hands, the hips sink, the plant step brakes). 0: the old run-and-jump straight off.');
+add(fFin, 'finStride', 0, 1, 1, 'Two long strides', '1: a dunk or layup gathers with two running strides, as long as the legs and the run make them, and leaves the floor where the second one lands. 0: a fixed gather time (the slider below).');
+add(fFin, 'finStrideLen', 0.6, 1.4, 0.01, 'Stride length', 'The two strides against measured ones (1 = 1.66 m at 6.7 m/s for a 1.80 m man).');
+add(fFin, 'finStrideFit', 0, 0.4, 0.01, 'Stride stretch', 'How much longer (share) the two strides may get to reach the spot he can take off from.');
 add(fFin, 'finGatherRun', 0.1, 0.9, 0.01, 'Gather time, running (s)', 'How long the gather lasts from a full sprint.');
 add(fFin, 'finGatherStand', 0.1, 0.9, 0.01, 'Gather time, standing (s)', 'How long the gather lasts from a standstill.');
 add(fFin, 'finGatherBrake', 0, 0.8, 0.01, 'Gather braking', 'Share of the run speed the plant step takes off before the jump.');

@@ -83,6 +83,10 @@ const AVG_AFTER_JS = `
    // M64: --log FILE writes each game's whole log to FILE-<size>v<size>-<seed>.txt (hand checks)
 // --set key=value,key=value: tuning values for every game (e.g. keepAfterMake=1,holdCount=held)
 const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
+// HELD OUT OF THE NIGHT (Mediator rule 18: a night takes no change to play whose long tests are not done). Switches that are off in the games stall-hunt.js starts (--jsonl), on everywhere else;
+// --set wins over it, and the record's "set" shows it. Take M147's line out with its verdict.
+const NIGHT_OFF = { finStride: 0 };   // M147
+if (args.includes('--jsonl')) for (const k in NIGHT_OFF) if (!(k in SET)) SET[k] = NIGHT_OFF[k];
 
 const GAME = (size, SEED = 0) => `(() => {
   ${TS.applyJs(SET)}

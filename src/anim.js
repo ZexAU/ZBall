@@ -98,7 +98,7 @@ function animDrive(who, a, hp) {   // hp: for 'help', the help seat to drive (5v
       ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend || (shotAnim() && ctl.lastRelease && simTime - ctl.lastRelease.t < P.followThrough) ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
       guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp,
       wish: (() => { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), x = frameInput.x || 0, y = frameInput.y || 0, wx = -fz * x + fx * y, wz = fx * x + fz * y, m = Math.hypot(wx, wz); return m > 0.2 ? { x: wx / m, z: wz / m } : null; })(),   // where the stick steers, in the world (as stepPlayer reads it)
-      pivot: pl.finGather && pgGatherOn() ? null : animPivot(), gather: pl.finGather ? { u: Math.max(0, Math.min(1, pl.finGather.t / pl.finGather.dur)), depth: pl.finGather.depth, t: pl.finGather.t, dur: pl.finGather.dur, vx0: pl.finGather.vx0, vz0: pl.finGather.vz0, yaw: pl.finGather.yaw, brake: P.finGatherBrake } : null   // the two steps before a finish (src/finishing.js)
+      pivot: pl.finGather && pgGatherOn() ? null : animPivot(), gather: pl.finGather ? { u: Math.max(0, Math.min(1, pl.finGather.t / pl.finGather.dur)), depth: pl.finGather.depth, t: pl.finGather.t, dur: pl.finGather.dur, vx0: pl.finGather.vx0, vz0: pl.finGather.vz0, yaw: pl.finGather.yaw, brake: P.finGatherBrake, hold: pl.finGather.hold || 0 } : null   // the two steps before a finish (src/finishing.js)
     };
   }
   if (who === 'mate') {
@@ -210,7 +210,7 @@ function animRunLeg(v, t) {
 const pgPlantC = 0.4;   // the plant foot's contact as a share of the gather (0.13 s of a 0.34 s gather: a running one-leg take-off's contact is about 0.12 to 0.2 s [est.])
 function animPGGatherCtx(d, kb, H, run) {
   const G = d.gather, R = G.dur - G.t, v0 = Math.hypot(G.vx0, G.vz0), ux = v0 > 1e-3 ? G.vx0 / v0 : Math.sin(G.yaw), uz = v0 > 1e-3 ? G.vz0 / v0 : Math.cos(G.yaw);
-  const I = t => { const u = animClamp(t / G.dur, 0, 1); return t - (t > 0 ? G.brake * G.dur * (u * u * u - 0.5 * u * u * u * u) : 0); };   // the run's path with the gather's braking taken off (1 - brake x smoothstep, integrated)
+  const I = t => { const u = animClamp((t / G.dur - G.hold) / (1 - G.hold), 0, 1); return t - (t > 0 ? G.brake * G.dur * (1 - G.hold) * (u * u * u - 0.5 * u * u * u * u) : 0); };   // the run's path with the gather's braking taken off (1 - brake x smoothstep, integrated)
   const trav = s => v0 * (I(G.t + s) - I(G.t)), legL = (kb.thigh + kb.shin) * 0.97, stand = kb.D ? kb.D.stand : 0.5 * H, Lf = kb.footLen * 0.75, hb = kb.ankleY * 0.6;
   const up = s => stand - 0.014 * H * run - G.depth * H * animSmooth(0, 1, (G.t + s) / G.dur) + 0.01 * H - kb.ankleY;   // the hips over the ankle, s from now (a centimetre or two high: their bounce)
   const fore = s => Math.sqrt(Math.max(0, legL * legL - up(s) ** 2));                                                  // how far ahead of the hips a flat foot is reached,
@@ -219,7 +219,20 @@ function animPGGatherCtx(d, kb, H, run) {
 }
 function animPGGatherSpot(d, c, side, width, s, ahead) { const m = c.trav(s) + ahead; return { x: d.o.x + c.ux * m + c.lx * side * width, z: d.o.z + c.uz * m + c.lz * side * width, yaw: c.G.yaw + side * 0.12 }; }
 // Who steps when: { A, B: foot index of the penultimate and the plant foot (A null: no step needed), rA, rB: the take-off clock (R) at which each lands }
+// M147 (finStride): the gather is two whole strides, so the feet are two whole steps: from the last foot that came down before it, to the penultimate foot, to the
+// plant foot, which lands a running step's contact before the take-off (half of one step: 0.126 of 0.251 s). Wherever in the running stride the ball was picked up, the
+// penultimate foot lands about half way between the two, so neither step is a short one.
+function animPGStridePlan(S, d, c) {
+  const pf = S.pf, R = c.R, vE = Math.max(0.1, c.v0 * (1 - c.G.brake)), con = Math.min(0.25 * c.G.dur, 0.85 * (c.fore(R) + c.back(R)) / vE), tP = R - con, left = F => Math.max(0, 1 - F.t) * F.dur;
+  const down = [0, 1].filter(i => pf[i].st === 'plant'), at = F => ((F.dx ?? F.x) - d.o.x) * c.ux + ((F.dz ?? F.z) - d.o.z) * c.uz;
+  const A = down.length === 1 ? 1 - down[0] : down.length ? (at(pf[0]) >= at(pf[1]) ? 1 : 0) : left(pf[0]) <= left(pf[1]) ? 0 : 1, F = pf[A], B = pf[1 - A];
+  const t0 = Math.max(-c.G.dur, Math.max(F.tdT, B.tdT) - S.pgT);   // when the last foot came down; the first step the longer one (1.16 to 1)
+  let tA = animClamp(t0 + 0.54 * (tP - t0), 0.06, tP - 0.1);
+  if (F.st === 'swing' && F.down) { tA = left(F); F.p0 = null; }                                         // over its spot: it lands as the stride had it (M125)
+  return { A, B: 1 - A, rA: R - tA, rB: R - tP, bLift: R - Math.max(0, Math.min(tA, tP - 0.2)) };
+}
 function animPGGatherPlan(S, d, c) {
+  if (c.G.hold > 0 && c.trav(c.R) > 0.8 && c.R > 0.36) return animPGStridePlan(S, d, c);   // a cut-down gather (no room for two strides) and a slow one step as before
   const { R, v0 } = c, pf = S.pf, at = F => ((F.dx ?? F.x) - d.o.x) * c.ux + ((F.dz ?? F.z) - d.o.z) * c.uz;
   if (c.trav(R) < 0.15) return { still: true };                                   // from a standstill there is nowhere to step: up from both feet
   const vE = Math.max(0.1, v0 * (1 - c.G.brake)), con = Math.min(pgPlantC * c.G.dur, 0.85 * (c.fore(R) + c.back(R)) / vE);
@@ -275,7 +288,7 @@ function animPGFeet(S, d, dt, g) {
   // a stop is the body staying still, not passing through zero: a reversal touches zero speed for a few frames and keeps stepping
   S.pgStill = g.sp < 0.2 ? (S.pgStill || 0) + dt : 0;
   S.pgMove = !g.pv && (S.pgMove ? S.pgStill < 0.15 : g.sp > 0.35);
-  if (gc && (S.gs || gc.R <= gc.G.dur + 0.1)) { if (!S.gs) { S.gs = animPGGatherPlan(S, d, gc); S.plant = null; S.gs.fresh = true; S.gs.o = { x: d.o.x, z: d.o.z, i: gc.I(gc.G.t) }; } S.pgMove = true; }   // M68: from here to the take-off the running stride is over
+  if (gc && (S.gs || gc.R <= gc.G.dur + (gc.G.hold > 0 ? 0 : 0.1))) { if (!S.gs) { S.gs = animPGGatherPlan(S, d, gc); S.plant = null; S.gs.fresh = true; S.gs.o = { x: d.o.x, z: d.o.z, i: gc.I(gc.G.t) }; } S.pgMove = true; }   // M68: from here to the take-off the running stride is over
   if (moveWas && !S.pgMove) for (const F of S.pf) if (F.st === 'swing') { F.p0 = null; F.dur = Math.max(0.05, Math.min(F.dur, 0.2 / Math.max(1e-3, 1 - F.t))); }   // stopped mid-step: land it within about 0.2 s
   const runF = gp.run * (1 - g.back) * (1 - g.slide);   // a forward run places the feet by the running leg's angles; a backpedal or slide doesn't
   const hgt = g.slide > 0.5 ? 0.04 * H : (animLerp(0.045, 0.15, gp.run) + 0.09 * animSmooth(5, 9, g.sp)) * H;   // swing height
@@ -338,7 +351,9 @@ function animPGFeet(S, d, dt, g) {
       S.phase = (gp.d - (rear ? 0.5 : 0) - 0.002 + 2) % 1;
       S.pf.forEach((F, i) => { F.prevP = (S.phase + (i ? 0.5 : 0)) % 1; });
     }
-    S.phase = (S.phase + dt / T) % 1;
+    let beat = 1;                                         // M147: running in to a gather's two strides, the steps quicken or slow a little, so that the next foot comes down a quarter of the way into it
+    if (gc && gc.G.hold > 0 && gc.G.t < 0) { const n = -gc.G.t * 2 / T, e = (((S.phase * 2 + n) % 1) + 1) % 1; beat = animClamp(1 + (0.5 - e) / Math.max(n, 1e-3), 0.75, 1.33); }
+    S.phase = (S.phase + beat * dt / T) % 1;
     S.pf.forEach((F, i) => {
       const p = (S.phase + (i ? 0.5 : 0)) % 1, held = S.plant && S.plant.side === F.side;   // the game's cut plant holds its foot down, until the leg is at full stretch
       if (F.st === 'plant') {

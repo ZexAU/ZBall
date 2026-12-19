@@ -425,5 +425,23 @@
   "ref": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10.pdf ; https://official.nba.com/rule-no-8-out-of-bounds-and-throw-in ; checked 18 Dec 2026 (M71); Art. 17.3.1 (1 m along the line, straight back, the end-line exemption) and 17.2.7 (after a made basket: any place behind the end line, passes between team-mates behind it, 5 s from the first player out of bounds) checked 18 Dec 2026 (M80, M81)",
   "doi": null,
   "subject": "where a throw-in is taken, its 5 s, the thrower's limits and the end line after a score"
+ },
+ "lockie2015": {
+  "type": "lab",
+  "authors": "Lockie, Jalilvand, Callaghan, Jeffriess and Murphy",
+  "year": 2015,
+  "title": "Interaction Between Leg Muscle Performance and Sprint Acceleration Kinematics",
+  "ref": "Journal of Human Kinetics 49 (PMC4723183), step table read 20 Dec 2026",
+  "doi": "10.1515/hukin-2015-0109",
+  "subject": "28 male field sport athletes, 1.80 (0.06) m"
+ },
+ "core78635667": {
+  "type": "lab",
+  "authors": "not recorded",
+  "year": null,
+  "title": "Lay-up step lengths (core.ac.uk 78635667)",
+  "ref": "https://core.ac.uk/download/pdf/78635667.pdf, cited through the Spec of M147: not opened by the Agent (the site refused)",
+  "doi": null,
+  "subject": "1.80 m men, slow lay-up, small group"
  }
 }

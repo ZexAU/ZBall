@@ -54,6 +54,10 @@ peaks well over a long player's rim and comes straight down.
   off at the **far edge** of the window. Pushing the stick when already inside the window takes off from there (the gather
   covers its own ground first, as today).
 
+- **Two long strides decide it (M147, `finStride`, on; CJ, 20 Dec: "take two lengthy strides (based on player physicals) to get to the basket instead").** The gather
+  is two running strides, as long as his legs and his run make them (`finStrideTime`), braked over the second, and he leaves the floor where the second one lands: pressed far out
+  he runs in and still takes the long leap from the far edge; pressed nearer, the strides carry him into the window, down to its near edge. This replaces "the earliest
+  point it possibly can" (above) for dunks that can be nearer. Run in as far as he may and still short, the strides stretch up to `finStrideFit` (15%). `node tools/stride-press.js`.
 - **Bots go up as high as they can (M66, `dunkJumpMax`, on; CJ, 18 Dec: "allow bots to jump as high as they can for dunks, removing the
   economical way they dunk now").** The take-off spot is the same; the jump is the full one (`dunkJumpShare` 1), and the palm comes to the
   rim at the top, or at the first moment after it that works. The game flies the dunk ahead with its own code (`dunkFlies`: body, hand, the
