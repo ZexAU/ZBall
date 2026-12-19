@@ -741,62 +741,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M68: The layup gather takes real steps: the stride ends, the last two steps are planned, the plant foot stays on the floor
-Status: Ready for review        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 60 minutes (the gather's two steps, the swing foot clear of the floor, the checks)        For: after M69, which is Done: CJ's log of the skate can be replayed
-Owner: agent
-Result: mostly | Driving in, he now takes two real steps into the layup or dunk, the last foot planted and still until he jumps, no leg kicked up behind; missed: in 2 of 41 watched 5v5 gathers a hard shove from another body knocked him off that foot a moment before the jump (the line asks for 0).
-Area: src/anim.js, src/finishing.js, src/buglog.js
-CJ: -
-Why: CJ, 18 Dec 02:32: "on driving to the basket after picking up the ball, the player started donkey kicking/skateboarding to the ring."
-M65 (archive, Duet): on the planted gait the gather never drives the feet (src/finishing.js 68-80; src/player.js 89; src/anim.js 471, 649);
-the running stride clock runs on (305-307), the hip sink presses a late swing foot onto the floor while it is re-aimed with the body (309):
-47 cm of skate in 0.11 s; the other leg's heel fold (315-320) is held through the long swing: the kick, ankle 50 to 55 cm up.
-Spec: behind the switch, on a gather (layup and dunk): the running stride ends; the penultimate and plant steps are scheduled from the
-gather's time, each landing spot fixed at lift (as the cut plant's `F.tgFix`), so the plant foot lands before the take-off and stays
-world-locked while the hips sink over it; a swinging foot is hung from the un-sunk hips so the sink never presses it to the floor; the bug
-log counts only plant-state feet as planted (foot-skate.md 9.3).
-Must not change: the gather's timing and the take-off (only the feet); the switch-off path.
-Switch: `gatherSteps` (on by default); with it off the regression equals the baseline.
-Pass lines:
-1. Switch off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on, reason in the commit).
-2. `npm run check:gather` and `npm run check:footskate` before and after: planted-foot slide in the gather (cm per frame, max; frames over 2
-   cm: 0 after), swing-foot ankle height behind the hips in the gather (max; M65 had 55 cm), the plant foot down before the take-off (count of
-   gathers where it is not: 0).
-3. A contact sheet (`npm run sheet:gather`) of a layup gather at 4.3 m/s from 3.35 m (CJ's case), before and after, looked at.
-Keep it lean: each check once. Report a hitch at once (Agent rule 9).
-Reading rule: 2 cm a frame is foot-skate.md's measure; the counts must be 0. Stop condition: if the gather's time is too short for two steps
-at that speed, stop and report the time and the step lengths needed.
-Expected in CJ's game: driving in and picking up the ball, the player takes two real steps into the layup or dunk: no sliding foot, no leg
-kicked up behind.
-Results (Agent): built, commit 0a10a13. Time: 03:20 to about 04:05 (size 60).
-**Files:** src/anim.js (`animPGGatherCtx`, `animPGGatherPlan`, the gather's branch in `animPGFeet`, the bounce, the planted flag), src/buglog.js (the flag's description), src/bugroots.js (generated), tools/gather-steps.js (new: the count), tools/gather-sheet.js (rewritten: it cut the feet off), package.json (the count is in `check:gather` and `check`), docs/research/foot-skate.md section 11 and two pictures, docs/STATE.md, CLAUDE.md. Outside the Area: tools, package.json, docs. `src/finishing.js` did not need a change: the gather's clock is only read.
-**Pass line 1, met:** `node tools/regression.js` same as baseline, browser and headless, off and on (so nothing to re-record: it draws, it does not play). `npm run check` exit 0 on the code merged with M112 and M114.
-**Pass line 2** (`node tools/gather-steps.js`, 10 drives each from different points of the stride; "late" = the second half of the gather):
-| Gather | Slide, cm a frame, max, off / on | Frames over 2 cm, off / on | Ankle behind the hips late, max cm, off / on | No plant foot at the take-off, off / on |
-|---|---|---|---|---|
-| CJ's case: 1.93 m, 4.3 m/s, 3.34 m, 343 ms | 0.1 / 0.3 | 0 / 0 | 61 / 22 | 6 / 0 of 10 |
-| layup 2.6 m/s | 0.0 / 0.1 | 0 / 0 | 44 / 21 | 5 / 0 |
-| layup 4.6 m/s, 1.75 m man | 0.0 / 0.4 | 0 / 0 | 55 / 20 | 5 / 0 |
-| layup close in, 242 ms | 0.0 / 0.2 | 0 / 0 | 57 / 22 | 6 / 0 |
-| flat out, 8.3 m/s | 6.4 / 0.2 | 2 / 0 | 69 / 22 | 5 / 0 |
-| dunk 5.3 m/s | 0.1 / 0.4 | 0 / 0 | 69 / 23 | 5 / 0 |
-| dunk 7.0 m/s | 0.0 / 0.3 | 0 / 0 | 72 / 23 | 7 / 0 |
-| dunk 5.7 m/s, 2.2 m man | 0.1 / 0.5 | 0 / 0 | 79 / 25 | 7 / 0 |
-- **The slide was already gone** before this task: M109 fixed it. What was left was the kick and the missing plant foot.
-- **Ankle over the whole gather: 67 cm in CJ's case, off and on.** That is the running stride's own heel on the gather's first frame, when he picks the ball up in the middle of a stride; it comes down from there.
-- **Watched 5v5**, 4 minutes each, seeds 7, 11, 12, 13, 41 gathers: frames over 2 cm 0; **no plant foot on the last frame: 2 of 41, so not 0** (off, seeds 7 and 13 only: 11 of 24; on, the same two: 2 of 24, the ball ending at the same place). In both the man is shoved off it by another body in the last 0.06 s (he moves up to 15 to 25 cm in a frame); the foot was down, then pushed off early. The other choice was to drag it and drop the hips 12 cm.
-- `npm run check:gather`: passes; the hips' sink from the run before, dunk 5.1 to 3.9% of height, layup 7.1 to 3.8% (limit 3%): the sink the gather asks for is unchanged, but the running bounce no longer adds to it.
-- `npm run check:footskate`: gather, 45 scripted: planted slide max 4 cm to 0, peak 2.18 to 0.13 m/s. The other scripted moves the same (12 feet over 3 cm, both). Its watched games differ from run to run (off 128 and 150, on 159): no difference claimed. On one fixed game (`skate-count.js 3 60`) 35 slides off, 34 on.
-**Pass line 3:** `docs/research/foot-skate/m68-layup-off-on.png` (CJ's case, 4.3 m/s, pressed at 3.35 m) and `m68-dunk-off-on.png`, off above on, looked at: he pushes off one foot, lands the other ahead of him, passes over it, the other knee comes through. Off: one foot hangs up behind him to the jump.
-**Stop condition, not reached:** the time is enough for two steps up to 8.3 m/s.
-**What I chose, for you to judge:** (a) the plant foot lands at most 0.4 of the gather before the jump: my estimate, no source; (b) a shove moves the landing spot of a foot in the air, or costs an extra quick step: the Spec fixes the spot at lift, and on an undisturbed path it stays fixed; (c) from a standstill he goes up from both feet, no step; (d) a foot already down at the start of the gather counts as the penultimate one.
-**Careful with your tool:** the bug log's planted flag (`S.ftOn`) now leaves out a swinging foot, as the Spec asks, so `skate-count.js` can no longer see one being dragged. `gather-steps.js` goes by the drawn height and does see it.
-**Not checked:** CJ's own log (a recording of the old drawing); online on two screens (`check:snapshot` passes); what it looks like in play.
-**Proposed follow-up:** when a man gathers into another body the game moves him up to 29 cm in a single frame (seed 7, 237.5 s: 10.83 to 12.00 m in 0.1 s). That is the physics, not the drawing, and probably visible as a jump.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
 Status: Open, parked: do not build as written (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit"; paused by CJ 17 Dec 11:43, "break it down into smaller steps"; the stall hunt now does most of it, and the Mediator rewrites what is left, random builds)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: nobody until rewritten
 Owner: nobody
