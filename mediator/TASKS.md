@@ -510,23 +510,48 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 ## Open tasks
 
-## M131: A ball in the hand cannot go through the backboard, and a dunk from too close is not a dunk that flies past the rim
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: wanted in before tonight's games, like M126 and M127; M128 comes after it
+## M133: The slam is heard only when something slams
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
+Owner: agent
+Result: -
+Area: src/fx.js, tools/brick-count.js
+CJ: start | new chat | A dunk that never reaches the rim no longer clangs. Sound only, about 15 minutes.
+Roadmap: line 3, better UI and UX.
+Born from: CJ's words.
+Why: CJ, 19 Dec 14:58, with his bug log (`mediator/buglogs/2026-12-19-1457-dunk-running-away.json.gz`, game second 245.73): "a dunk was attempted, the player was pushed out, the arms didnt visually reach the rim, but the brick sound played". The ball was let go 1.49 m from the rim's centre and 0.86 m under it. The cause: src/fx.js (about line 517) plays the rim, the board, the crowd and the shake for every dunk at its release, whatever was touched. In 200 games of the night 430 of 2,694 dunks (16%) let go over 0.6 m from the centre, where nothing is near the ring. M112 and M121 left this cue alone.
+Question it answers: does a sound at the rim mean the rim was touched?
+Could never produce: another sound; a better dunk (M131).
+Passes if: the slam's clang, the glass, the shake and the crowd's "ooh" come only when the ball or the dunking hand really meets the ring or the glass; a dunk that falls short is silent but for what it does hit.
+Spec: the cue waits for the touch: the ball or the gripping hand against the ring (as the game already knows: the grip, the rim hit), or the ball against the glass, from the release to the moment it is past; each once. The "ooh" for a dunk that goes in or a real slam on the ring; a dunk that misses everything gets what any miss gets.
+Must not change: the cue of a dunk that does touch; M121's clank; the game.
+Switch: `dunkCueTouch` (on by default); off as today.
+Pass lines: 1. `node tools/regression.js` "same as baseline" on and off; `npm run check`. 2. `node tools/brick-count.js`, 2v2 seeds 1 and 2: dunk cues with a touch as before, without one 0; say how many there were.
+Order (rule 18): all before the push.
+Reading rule: exact, seeded. Stop condition: none.
+Expected in CJ's game: a dunk that comes up short makes no clang.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M131: A dunk starts from where he really is and the way he is really going, and no ball in a hand goes through the backboard
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes (80 building, 10 running)        For: wanted in before tonight's games, like M126 and M127; M128 comes after it
 Owner: agent
 Result: -
 Area: src/finishing.js, src/moves.js, src/hoop.js
-CJ: start | new chat | No more dunks where the ball and arm pass through the glass. Over an hour; can run beside the others.
+CJ: start | new chat | No more dunks through the glass, and no more turning round in the air to dunk while running away. An hour and a half; can run beside the others.
 Roadmap: line 2, fix what learning reveals.
 Born from: CJ's words.
 Why: CJ, 19 Dec 14:56, with his bug log (`mediator/buglogs/2026-12-19-1452-dunk-through-board.json.gz`, watching 1v1 bots, main e0236fa): "blue goes up for a dunk, the ball sits inside the backboard, it goes behind, it goes to the front, then the ball goes out. likely an issue to fix". Read from the log, game second 222.50 to 223.65: a 1.50 m man gathers 3.52 m out at 6.4 m/s and takes off 1.16 m from the rim at 4.5 m/s; his own window says 2.00 to 3.90 m. He needs 0.49 s to have the hand over the rim ("up as high as he can", M66) and by then his body is 1 m behind it. So the hand goes back for the rim: the held ball crosses the glass (face at x 12.80) going out at 223.10, is 40 cm behind it at 223.25, comes back through it at 223.32, and is let go 0.49 m from the rim's centre, inside the glass again. The physics then throws it off the board.
 How often (200 games of the night, 2,698 dunks): 4 in 5 take off nearer than their window's near edge, 1 in 5 by over half a metre. A held ball in or behind the glass was seen 90 times in positions taken five times a second.
+**The second log, two minutes later** (`mediator/buglogs/2026-12-19-1457-dunk-running-away.json.gz`, CJ himself on the pad, 14:58: "a dunk was attempted, the player was pushed out, the arms didnt visually reach the rim"): he sprints away from the rim (5.7 m/s, 177 degrees off the line) and asks for a dunk 2.27 m from it. He gathers on the way out and takes off 4.06 m away; **in that one step his speed turns from 3.7 m/s away to 3.6 m/s towards the rim**, as if pushed by a wall. He is 0.72 m short of a clean dunk and meets the defender on the way. In the night's games 58 of 2,698 dunks (2%) took off over 90 degrees off the line and 777 (29%) over 45: the take-off throws away which way he was going.
 Question it answers: does a dunk only do what an arm, a ball and a board can do?
 Could never produce: a reverse dunk or a pass off it; a block (M128).
 Passes if: no ball in a hand and no arm ever passes through the board; a man who is already too near or too fast to get his hand up in time does something he can: goes up quicker and lower, or lays it up, or hits the glass and loses it.
-Spec: (a) **The board is solid to the ball in the hand and to the forearm** through the whole finish, dunk and layup: where the path meets the glass from either side, the ball stops there with what speed it had, and is loose if the hand cannot hold it there (the same rule as any hard touch). No path may be planned through it. (b) **The take-off asks one more question.** It checks the height today ("a clean dunk needs 3.23: clean, +60 cm to spare"), not the time: where will the body be when the hand is up? If that is past the rim, take the quickest jump that still clears it (as a person's does: only as high as it needs); if that is still too late, it is not a dunk: what his speed and place allow (a layup on this side, or under the basket to the far side if the code has it). Decided once, at take-off, from the real state, as CJ's dunk rule asks. (c) Say why so many take off inside their window: the gather ends where it ends, the push from another body ("10.9 m/s kept to 5.4" in this log); mend what is a plain fault, report the rest.
+Spec: (a) **The board is solid to the ball in the hand and to the forearm** through the whole finish, dunk and layup: where the path meets the glass from either side, the ball stops there with what speed it had, and is loose if the hand cannot hold it there (the same rule as any hard touch). No path may be planned through it. (b) **The take-off asks one more question.** It checks the height today ("a clean dunk needs 3.23: clean, +60 cm to spare"), not the time: where will the body be when the hand is up? If that is past the rim, take the quickest jump that still clears it (as a person's does: only as high as it needs); if that is still too late, it is not a dunk: what his speed and place allow (a layup on this side, or under the basket to the far side if the code has it). Decided once, at take-off, from the real state, as CJ's dunk rule asks. **The real state includes which way he is going** (CJ, 15 and 17 Dec: "if they could technically dunk, it should attempt it. if it's impossible due to stats/height, it should become a layup attempt, or a regular FG"; momentum is real): the jump carries on the way he was running, turned by no more than one plant foot can turn it at that speed (src/movereal.js has the numbers); if that does not bring his hand to the rim, it is no dunk. Asked for while running away, it is what he can do from there. (c) Say why so many take off inside their window: the gather ends where it ends, the push from another body ("10.9 m/s kept to 5.4" in this log); mend what is a plain fault, report the rest.
 Must not change: a dunk from inside its window; how high a man can jump; a person's dunk gets the same rules.
 Switch: `boardSolid` (on by default); off as today.
-Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; `npm run check`, `npm run check:dunk`; re-recorded with it on. 2. CJ's moment, staged from the log's state at 222.50 (its replay does not reach that far: M132): before and after as a strip, looked at. 3. 20 games of 5v5 and 10 of 1v1 (one with a 1.50 m man): steps in which a held ball is inside or behind the glass within its outline: 0 (count them before too). 4. The same games: dunks, layups, makes, by how far inside the window the take-off was.
+Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; `npm run check`, `npm run check:dunk`; re-recorded with it on. 2. CJ's moment, staged from the log's state at 222.50 (its replay does not reach that far: M132), and his second one from 244.50: before and after as a strip, looked at; no step in which the body's speed on the floor changes by more than its plant allows. 3. 20 games of 5v5 and 10 of 1v1 (one with a 1.50 m man): steps in which a held ball is inside or behind the glass within its outline: 0 (count them before too). 4. The same games: dunks, layups, makes, by how far inside the window the take-off was.
 Order (rule 18): lines 1, 2 and two games of line 3 before the push; the rest the Mediator's.
 Reading rule: line 3 is exact. Stop condition: if over a tenth of dunks become something else, push it, but say so first: it changes tonight's odds.
 Expected in CJ's game: no ball or arm through the glass; from right under the rim men go up quick and short, or lay it in.
@@ -843,7 +868,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/fx.js
-CJ: start | new chat | Every pop-up says what happened and what it was worth, like "JAM, Dunk +2". About 25 minutes.
+CJ: wait | - | After M133: both change the same part of the game.
 Roadmap: line 3, better UI and UX
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "make the pop ups more clear as to what they are “jam” needs to show some version of +2. this applies to all pop ups".
