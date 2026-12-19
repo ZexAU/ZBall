@@ -585,9 +585,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M126: Every defender's hands count: any body can contest, block and poke
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: first of three for tonight's learning (then M127 beside it, M128 after it)
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 70 minutes (60 building, 10 running)        For: first of three for tonight's learning (then M127 beside it, M128 after it)
 Owner: agent
-Result: -
+Result: mostly | Any defender near enough now contests, blocks and pokes, whoever he guards; but pokes went up 1.77 times in four 5v5 games, over the 1.5 at which the task says stop, so nothing was tuned and the Mediator decides.
 Area: src/defender.js, src/offdef.js
 CJ: -
 Roadmap: line 1, independent learning.
@@ -603,7 +603,20 @@ Pass lines: 1. Off and 1v1: "same as baseline"; `npm run check`. 2. A staged cas
 Order (rule 18): lines 1, 2 and two games of line 3 before the push; the rest the Mediator's.
 Reading rule: the spread over games. Stop condition: if pokes pass 1.5 times today's, stop and say so: the numbers were set for one pair of hands.
 Expected in CJ's game: open looks are fewer in a crowd; help defenders matter; more blocks and a few more steals in traffic, from anybody, you included.
-Results (Agent): -
+Results (Agent), 19 Dec:
+- **Commit** b2d1237. `src/defender.js` (`HANDS`, `handsOthers`, `handsView`, `defContestOf`, `stepPoke`, the block), `src/tuning.js`, `src/panel.js` (the switch, Defender folder), `src/bugroots.js` (generated), `src/stats.js` (shot columns `contestBy`, `blockBy`; player box `blk`, `poke`), `src/offdef.js` (a comment), `tools/hands-check.js` (new), `tools/baseline.txt`, `CLAUDE.md`, `README.md`, `docs/STATE.md`, `docs/stats.md`, `docs/ai-architecture.md`, `mediator/evidence/m126-arms.jpg`.
+  **Outside the Area:** `src/help.js` and `src/five.js`, two lines each (M127's files: his arm is drawn; a ball he has just knocked away is not in his hands for `defSecureDelay`, as for the bound man, or a helper would poke and hold it in the next step); `src/fouls.js` and `src/rules.js` (a reach-in is called on the man who did it).
+- **STOP CONDITION TRIPPED: pokes 60 off, 106 on = 1.77 times (limit 1.5)**, 5v5, seeds 1 to 4 (`node tools/hands-check.js --games 1-4 [--set handsAll=0]`); per possession 0.175 to 0.286 = 1.63. On two games it was 31 to 46 = 1.48, so I ran the other two. By seed, off 16, 15, 20, 9; on 29, 17, 25, 35. No number was tuned. The switch stays on (rule 13).
+  Where they come from: 32 of the 106 by a man not bound, 74 by the bound man (60 before: inside the spread of the seeds). Of the 32, 28 were standing guard on their own man beside the handler, 4 were at the rim; 25 faced the ball within 60 deg, 6 had it behind them (over 90 deg; the bound man too: 22 of his 74); 12 hit a handler shielding the ball from his own guard. So they come from bodies bunched round the ball, not from one wrong read that I found.
+- **Line 1.** Off: "same as baseline" (headless). Also off against main's code before this, whole logs line for line (seed 2, 5v5 24,243 lines, 2v2 16,095, 1v1 10,125): only the settings line differs. 1v1 on: the same log too. `npm run check` passed (exit 0). Baseline re-recorded, browser and headless agree, also after merging main. **Correction to the commit message:** it says all 11 changed lines are the contest line; 8 are, the other 3 are one 2v2 shot another man now contests (0.24: green 100 to 88% wide, chance 99 to 98%) and the bot's read just before it. No position line changed.
+- **Line 2.** `node tools/hands-check.js`: 12 of 12 right. 2v2 and 5v5, bound man 4 m away: contest 0.36 on, 0.00 off; blocked by the other man on, a make off; poked loose on, still dribbling off. For the block the man was put in the air by the script, and is a tall build: no bot jumps there by himself yet (M127).
+- **Line 3, all four games.** Not bound: 29 of 120 contests (89 with it off, all by the bound man), 1 of 8 blocks (2 off), 32 of 106 pokes. A better contest that did not count: 16 of 142 shots off, 0 of 163 on. **Two hands would have mattered** (two or more men at 0.1 or more) in 44 of 163 shots that were not dunks.
+  Fear against fact, S4's own check: within 0.1 in 84.5% of 3,703 weighings off, 100% of 3,503 on. Read it with care: that check compares the same read with and without the men who do not count, so on it can only be 100%. What he last feared against what the shot really drew at the release: within 0.1 for 37 of 135 off, 65 of 155 on. He weighs earlier, from where he expects them.
+- **In passing, not the Mediator's line 4** (four 5v5 games, off then on): points a possession 1.19, 1.08; turnovers 111 in 342, 148 in 371; jump shots 75 of 104, 90 of 137; layups 16 of 37, 8 of 25; dunks 81 of 96, 66 of 77. One 2v2 game: pokes 31, 45; blocks 0, 3 (all 3 by the helper); contests by the helper 0, 9.
+- **Choices made.** Reaction: the models use one number for everybody (`defReaction`), so each man's is that, counted from the start of the shot; a bot's own reaction time is in his jump, not in the contest. The faster swipe (`botStealStrike`) stays the bound man's, because only he decides to swipe. A man's poke clock is the one he uses when he is bound, so a change of role neither resets nor frees it.
+- **Not done, or still wrong.** (a) In **2v2** the handler still reads only his guard's contest (`contestHere`: all five only with `laneAll`, which is 5v5 only), so there he now does not fear a helper's hand that counts. The Spec says not to touch it. Proposed follow-up. (b) With fouls on (off by default) the hand-on-the-arm call still looks at the bound man only, because only his guarding position is tracked. (c) A person guarding or helping goes through the same code, but no test had a person's pad in those seats. (d) `npm run check:online` was not run; a friend's screen draws the helper's arm from his own copy of the shot.
+- **Looked at:** `mediator/evidence/m126-arms.jpg` (5v5, seeded, the browser): arms go up round a jump shot, and a second man's at a dunk. A defender's arm is drawn up when the shot is near enough for his contest to count. The hand going out at a dribble was not clear in the still.
+- **What CJ should see:** near a jump shot or layup more than one defender puts a hand up, and the percentage drops for any of them; in a crowd the dribble is knocked loose more often, perhaps too often; few blocks by others until they jump (M127).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
