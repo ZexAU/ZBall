@@ -109,6 +109,13 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
 
 22. **When a task's chat may be deleted.** (CJ, 19 Dec 13:14: the dashboard will move "an agent chat to a "to delete" state ... archiving as a system doesn't work properly. so that part will need your approval".) Approved, read from the repo with no new field: **a chat may go once its task stands in `mediator/TASKS-archive.md` on `main`**, Done or Not done, because the verdict is in and rework is a new task in a new chat. Never before: not at Ready for review, not while Waiting for CJ, not between stages. CJ deletes it himself; the dashboard only shows it. Chats of the old system (main, second, third) go when CJ says so; the Mediator's, the Checker's and the research chats are not covered.
 
+23. **Reviewed means finished.** (The Checker's note, CJ's yes to it with the Mediator's changes, 19 Dec 13:42: "i agree with your changes, can you write it back to the checker to lock in the decision".)
+   - **His yes comes at the start**, on the "Passes if". Opening a task's chat is that yes; the dashboard shows the line above the button. So "Passes if" is in plain words before a task says `start`.
+   - **Then the Mediator closes it on evidence**: AI and learning, numbers run again on games the Agent did not use; looks, sound and feel, stills and counts. A small miss is accepted, with the reason, or becomes a follow-up task at once. It is never parked on him, and no verdict says "until CJ has played it".
+   - **A task waits for him only if his answer changes what is built next**, or if only he can do the step (his PC, his card). Movement does wait, step by step: how a stop feels decides how the turn is built.
+   - **Anything else he might like to see** goes under "Worth a look (never blocks)": one line, what and where; early versions of work in progress too (Agent rule 11). Silence leaves it closed.
+   - **Closed means the evidence held, not that he likes it.** Counts have passed things his ears and eyes turned down (the rim clank, M76). Whatever he turns down later, however much later, opens a new task and a row in `docs/review-lessons.md`.
+
 ## The Agent's rules
 
 1. Build only what the Spec says. If it is unclear, wrong, or rests on data that may not exist, or cannot be traced to CJ's
@@ -442,6 +449,8 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
+**Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw; W2 to W6 never ran: does he want them? (3) S1 to S4, what the bots can never do, ranked (S4 is the list). (4) L1 and L2, results teach better than our scores, a little (1.8% against 0.8% explained): it probably answers M108. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
+
 **The fast court (CJ, 19 Dec 11:34 to 11:43):** search on his graphics card (RTX 5070 Ti), prove in the real game. M118 (the real game's odds, from the night), M119 (the court on the card), M120 (a night of learning from points alone). Not written yet, on purpose: bringing what it found into the real game, behind a switch, judged there against the bots of today; only for what holds up. The chats have no graphics card: what needs it is a .cmd CJ double-clicks. Data for the chats: branch `night-1218`, and `stall-runs/_pack/` on his PC.
 
 **What was built today (all in the archive with its numbers):** throw-ins for people and bots (M80, M81, M88, M89, M96, M101), no more frozen games (M85, M92), 5v5 where all ten play the ball and choose (M83, M90, M91, M95, M97, M98), exploring and the record (M93, M100, M103, M106). Not done: M81, M87, M90 (each carried by a later task). CJ's examples to judge by, in `mediator/buglogs/`: a play he loved (20:19, drive and
@@ -463,10 +472,65 @@ kick: count plays like it before and after any change of weights) and the full-c
 ### Old branches
 CJ: start | his PC | Double-click delete-old-branches-2.cmd (sent in the Mediator chat, 19 Dec, 13:20) and sign in with the browser when asked: it removes the 237 old branches.
 
-### A21
-CJ: answer | mediator | Chats that start themselves: how many tasks a day, and in which hours? Recommended: up to 3 a day, only while you are awake; nights once it has worked for a day or two.
+## Worth a look (never blocks)
+
+One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
+
+- M68: two real steps into a layup or dunk, no kick. Any drive to the rim.
+- M114: the far half softly striped in half-court games.
+- M112: shots that go in no longer clank (M121 brings back the clank for misses on top of the rim).
+- M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
+
+## M124: The same game on every screen: everybody's controls are read at every physics step
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: -
+Owner: agent
+Result: -
+Area: src/loop.js, src/players.js, src/control.js, src/input.js, tools/frame-rate.js
+CJ: start | new chat | No more lost button presses or bot passes thrown to nobody on your fast screens: the game plays the same at any speed. About 45 minutes.
+Roadmap: line 2, fix what learning reveals.
+Born from: the overnight research P1 (branch `overnight`, docs/research/overnight/P1-same-game.md), asked for by CJ, 19 Dec 02:05 ("go for it").
+Why: CJ, 19 Dec 13:42: "secondary monitor is 144, primary monitor is 360". The game asks everybody for input once per drawn picture (src/loop.js) and then runs 0, 1 or more physics steps of 1/120 s. A picture with no step throws away what was pressed or aimed in it; a bot asks for a pass or a jump in one picture only. Watching bots with the director's camera, and every headless run, already ask before each step, and are right.
+Measured again by the Mediator on main (3 seeds, 3 minutes of 2v2, bots; P1's script): passes thrown to nobody 0 of 166 headless, 12% at 144 pictures a second, 52% at 240, **58% at 360**; jumps of the man guarding the ball 50 of 50, 41 of 49, 0 of 60, 0 of 60. CJ's own five bug logs: his game draws about 80 pictures a second, unevenly (43,771 pictures, 4.6% without a step, up to 10.7% in one file); played that way: 3% of passes to nobody, 38 of 41 jumps. So today it costs him a little; the day the game draws faster it would fall apart.
+Question it answers: is the game he plays the same one the bots learn and are tested in?
+Could never produce: a smoother picture, or a faster game.
+Passes if: at 30, 60, 80 uneven, 144, 240 and 360 pictures a second no bot pass goes to nobody, no jump is lost, and the same start gives the same game.
+Spec: in a game a person plays, and the one behind the main menu, input is asked for before each physics step, as `dirSteps` (src/dircam.js) does. A picture with no step asks nobody and loses nothing: a press on the pad or the keys stays until a step has read it, and is read once; the stick and held buttons are read as they stand. Clocks that decide play (the double Square) go by the game's time. An online friend's pad the same on the host. The shot's meter: time held stays time held (a press and a let-go between two steps still count what they lasted, to the step).
+Must not change: what a button does; watching bots; headless games (the baseline); the guest's side of online; old bug logs still replay.
+Switch: `inputPerStep` (on by default); off as today.
+Pass lines: 1. `node tools/regression.js` "same as baseline", browser and headless, on and off; `npm run check`. 2. `tools/frame-rate.js` (from P1's script): the rates above, 3 seeds of 3 minutes, off and on: passes to nobody 0 and jumps lost 0 with it on at every rate; **the same final positions at every rate, to the last bit, and equal to headless** for games of bots alone. 3. A scripted person (P1's person.js): Cross guarding, helping and off the ball, 100 presses each at 144 and 360, 80 ms and 20 ms long: none lost; green share at 60 and at 360 within chance of each other. 4. One of CJ's logs in `mediator/buglogs/` replays as before. 5. What it costs: milliseconds a picture at 60, before and after, 2v2 and 5v5.
+Order (rule 18): lines 1, 4 and one rate of line 2 before the push; the rest after it.
+Reading rule: exact, seeded. Stop condition: if two rates still give different games, say where the first difference is.
+Expected in CJ's game: your jump on defence always answers; no more odd bot passes into space. Otherwise the same game.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M125: The foot that lands in a layup or dunk stays where it comes down
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: -
+Owner: agent
+Result: -
+Area: src/anim.js, tools/gather-steps.js
+CJ: start | new chat | In about 1 drive in 20 the landing foot still jumps 5 to 9 cm; this stops it. Drawn feet only, about 25 minutes.
+Roadmap: line 3, better UI and UX.
+Born from: M68's verdict (CJ's words, 18 Dec 02:32: "the player started donkey kicking/skateboarding to the ring").
+Why: M68 made the two real steps. On new seeds (21 to 28, 173 watched gathers) 9 still had a foot that moved 5 to 9 cm in one picture, and 2 of 172 had no foot down at the take-off.
+Question it answers: does a planted foot stay planted when he is bumped on the way up?
+Could never produce: a different take-off; the bump itself (a body moved up to 29 cm in one step is the physics).
+Passes if: in watched 5v5 and 2v2 drives no foot that is down, or in its last pictures of coming down, jumps on the floor.
+Spec: two of the nine were traced to the rule in `animPGFeet` for a man shoved off his path: past 5 cm it picks a new landing spot even for a foot in its last picture of coming down. No new spot in the last part of a step (say from when it is under a height or a time you choose, and why); he may take an extra quick step after it instead. Trace the other seven first: three happen before the gather, in the run-in; name their cause, mend it here only if it is the same rule.
+Must not change: the gather's timing and the take-off; the switch-off path.
+Switch: inside `gatherSteps` (it mends it); with `gatherSteps` 0 as before.
+Pass lines: 1. `node tools/regression.js` "same as baseline", browser; `npm run check`. 2. `node tools/gather-steps.js`, scripted: as M68 (slide 0.5 cm at most, plant foot missing 0 of 80). 3. Watched, seeds 21 to 28: pictures in which a landing or planted foot moves over 2 cm: 0 in the gather (9 before, 6 of them in the gather); no plant foot at the take-off: no more than 2 of 172. 4. One of the traced cases drawn before and after (seed 21, 5v5), looked at.
+Order (rule 18): lines 1, 2 and 4 before the push; line 3 the Mediator's.
+Reading rule: exact, seeded. Stop condition: if it only goes by letting the foot skate, stop and say so.
+Expected in CJ's game: hard to notice: no small foot jumps in traffic.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M123: Why a body cannot stop, turn or arrive: every catch, pick-up and stop in the game, measured (movement, step 1; measure only)
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: the first task of the larger movement fix ("Plan: movement", 19 Dec); CJ talks it through first
@@ -703,7 +767,7 @@ CJ's game: -
 Status: Waiting for CJ        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the chat that built stage 1 (until 19 Dec the second chat). Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
 Owner: agent
 Result: -
-Area: src/dircam.js, src/camera.js, src/mouse.js, src/input.js
+Area: src/dircam.js, src/buglog.js, src/camera.js, src/mouse.js
 CJ: look | its chat | In Watch 5v5, try the camera: zoom, follow a man, freeze, step, slow motion. Does it feel right, and shall the rest be built?
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
 Born from: CJ's words
