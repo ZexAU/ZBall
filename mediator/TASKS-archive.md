@@ -8934,3 +8934,60 @@ Where it comes from, two of them traced: `animPGFeet`'s rule for a man shoved of
 The follow-up waits for CJ's eye: if he sees no feet jump, it is not worth a task. Checked with the help of a separate checker chat.
 Outside review (after two misses): -
 CJ's game: -
+
+## M118: The fast court's numbers: what really happens to a pass, a shot, a dribble and a loose ball, read from the night
+Status: Done        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: can run beside M119
+Owner: agent
+Result: done | The fast court has its odds, read from 1,600 of the night's games: on games they were not made from, shots, passes, steals, dribbles and rebounds all come out within 3 points of what the tables say.
+Area: tools/court/ (measure.js or .py, numbers.json), nothing in src/
+CJ: -
+Roadmap: line 1, independent learning.
+Born from: CJ's words.
+Why: CJ, 19 Dec 11:36: "5k games in a night is depressingly low for a "try anything" sim"; 11:34: "im wondering if we can offload or incorporate my GPU into the process"; 11:43, on the plan of two courts: "yup let's incorporate it into todays tasks". The plan: a simplified court on his graphics card where bots may try anything, thousands of games at once; the best of what they find is then played in the real game. It is only worth something if its odds are the real game's odds. This task reads them off.
+Question it answers: given where everybody stands, how often does a pass arrive, a shot go in, a dribble get lost, and who gets a loose ball, in ZBall as it is?
+Could never produce: a way to play; or odds for situations last night's bots never got into (say where the data is thin).
+Passes if: on games it was not made from, the odds it gives come true: of the shots it calls 60%, about 60% go in; the same for passes, steals and rebounds.
+Data: branch `night-1218` (200 of the night's games: positions five times a second, and the whole text logs; its README.md says how they are packed). More, if the chat can reach CJ's PC: `stall-runs/_pack/` (1,600 games' positions) and `stall-runs/2026-12-18/` (all 5,295). Read the run's own README for the columns.
+Spec: one command that reads a folder of games and writes `tools/court/numbers.json` (the form is in M119's Spec): plain tables, each with its axes, its counts and the number of games, no code of the game in it. Facts only as axes (distances, speeds, angles, time), never the name of a choice or a score of ours.
+(1) **Bodies:** top speed, how fast he gets there, how fast he stops, the cost of turning, all from the tracks; with and without the ball. (2) **Passes:** by distance, by how near the nearest opponent is to the line at the release, and by how near one is to the receiver: caught, taken by the other side, loose or out; and the ball's speed. (3) **Shots:** by distance and angle, by the nearest defender's distance and whether he is in front: goes in, blocked, missed; what the log calls dunk and layup kept apart, since they need a run at the rim: what run. A shot from behind the board is M111's: leave that area out and say so. (4) **The dribble:** lost per second, by the nearest opponent's distance and the handler's speed. (5) **A miss or a loose ball:** where it comes down and when, by the shot's distance; how near and how soon a man must be to have it. (6) **How play goes on:** after a basket, a turnover, the clock: how long, and from which positions (keep 2,000 real starting positions as they were).
+Must not change: `src/`; the data.
+Switch: none (tools).
+Pass lines: 1. Fitted on 70% of the games, judged on the other 30%, split by game: for shots, passes and the dribble each, ten equal groups by predicted odds: real within 3 points of predicted in at least 8 of 10, and no group off by over 6 (if its own 95% spread is wider than 3, say so: the data is thin there). 2. The judge first: with outcomes shuffled the tables predict no better than the average. 3. A cell with under 100 cases is pooled with its neighbour and marked. 4. Points per possession and shots per possession of the night itself, from its raw rows, printed beside the summary's (8.07 possessions and 8.34 points a game minute). 5. The command, its time, run twice the same.
+Order (rule 18): lines 2, 3 and 5 before the push; the Mediator reruns line 1 on games the Agent did not have.
+Reading rule: the 95% spread from drawing games again 200 times. Stop condition: if passes or shots cannot be told from these facts (line 1 fails with plenty of data), stop and name the fact that is missing.
+Expected in CJ's game: nothing. A table of odds he can look at.
+Results (Agent): (19 Dec, 12:31; started 12:08)
+**Files:** `tools/court/measure.js` (the command), `tools/court/numbers.json` (791 KB, sha256 97d99811161a40c8), and the M118 bullet in `docs/STATE.md`. Nothing in `src/`; the data not touched. Commits: 76eadce, 6aee782, 954b80d, and the one with this text.
+**The command:** `node tools/court/measure.js stall-runs/2026-12-18/track stall-runs/2026-12-18/logs --seeds 1-1600 --jobs 4`, run on CJ's PC. **For the Mediator's line 1:** the same with `--judge tools/court/numbers.json --seeds 1601-3200` in place of `--seeds 1-1600` (about 1,600 games fit in a 3-minute call); it judges the finished file, exit 1 if a line fails. Seeds 1601 to 5295 were not opened by this tool (only their score rows, for line 4).
+**Line 1 (made from 1,120 games, judged on the other 480): pass.** Groups within 3 points, the worst group:
+| Odds | Within 3 | Worst | Real, lowest to highest group |
+|---|---|---|---|
+| any shot goes in (jump, layup, dunk together) | 10 of 10 | 1.5 | 24 to 86% |
+| pass caught | 10 of 10 | 0.4 | 78 to 99% |
+| dribble poked away, a second | 10 of 10 | 0.2 | 0 to 23% |
+| jump shot / layup / dunk by itself | 10 / 10 / 10 | 1.8 / 2.8 / 2.1 | 16 to 85 / 33 to 57 / 57 to 87% |
+| pass stolen / throw-in caught | 10 / 10 | 0.4 / 0.8 | 0 to 8 / 83 to 98% |
+| who gets a rebound / a loose ball | 10 / 10 | 2.5 / 2.6 | 10 to 51 / 36 to 77% |
+95% spreads are under 3 points but for 5 of the 10 layup groups and 3 of the 10 dunk groups (up to 3.8): thin there. With the branch's 200 games alone nearly every shot group was wider than 3, which is why 1,600 were used.
+**Line 2: pass.** Squared error gone against always saying the average: jump 19.3%, pass 8.6%, dribble 3.1%, layup 1.7%, dunk 6.0%, rebound 6.0%. With the outcomes shuffled, 20 times: mean -0.6 to 0.0%, the best single one 0.7%. A file spoilt on purpose (shots 8 points too kind) fails the judge: 0 of 10, exit 1.
+**Line 3: done.** `pooled` marks such cells and says how many cases stand behind them; `n` stays the cell's own count.
+**Line 4:** the 1,600 games: 8.07 possessions, 8.30 points a minute; 1.029 points and 0.760 shots a possession. All 5,295 from the raw `games-*.jsonl`: 8.07, 8.34, 1.033, 0.760, as the summary.
+**Line 5: pass.** 65 s on 4 threads; run twice (4 and 3 threads), the same file byte for byte. The 200 games of the branch gave the same file on the PC and in the cloud.
+**Form:** M119's (`tools/court/example.py`): every table, outcome, body and ball number and the starts it names. Extra tables it did not ask for: `passMid`, `throwin`, `pickup`, `reboundSide`, `reboundMan`, `blockSide`, `looseSide`, `looseMan`, `looseTime`; plus `spreads` (the run before a layup or dunk, throw-in places, times) and `bodies` (the whole speed, braking and turning measurements).
+
+**What M119 and M120 must know:**
+1. **`pass` as the Spec words it can be cheated; use `passMid`.** The nearest opponent to the line is often beside the passer or at the receiver's elbow, not in the way. So a throw with a man within 25 cm of the line reads 82% caught; in the 200 games it was 57% with him mid-lane (40 passes) and 90% with him near the far end (154). `passMid` counts only men in the way: 59% caught, 23% stolen; it explains 11.0% against 8.6%. Both are in the file.
+2. **Thin:** passes through a man in the way: 323 cases in all; throw-ins within 50 cm of an opponent: 441. Cells never seen: pass 35 of 288, passMid 33, throwin 77, jump 57 of 360 (their odds are borrowed from neighbours). The night's bots hold back passes they think are shut, so the court should treat what it learns there as unproven.
+3. A poked ball is never in the other man's hands at once: `stolen` is 0 in `dribble`, `loose` is the whole of it. A bounce that gets away and has to be picked up (`pickup`) is commoner than a poke: 14.5 against 12.1% a second with an opponent at 0.6 to 0.8 m. The court has no such event yet.
+4. `waitBasket` and `waitOut` run until the throw-in pass leaves the thrower's hands (medians 1.50 and 1.78 s); to the first touch inside it is 1.85 and 2.08 s. example.py's "in a man's hands" can be read either way.
+5. `kind` is what the night's bots chose, not what a body can do.
+6. `body` squeezes the measurements into one number each: accel 25 (the best tenth of standing starts do 5 m/s after 0.2 s), decel 6, turn 13. It leaves out that a sharp turn costs speed: from 6 m/s, 70 to 110 degrees keeps 40%, 150 to 180 keeps 20% (medians; `bodies`). `roll` 0.92 is rough: few poked balls stay loose that long.
+**Mistakes found and mended on the way:** missed dunks counted as jump shots (about 1 in 25 of what it called jump shots; a dunk can let go over 0.3 s after its release line); the taker of a rebound or a steal read from the log, which says "You" or "Defender" whoever of that side took it (1,742 in 200 games; the track is used now). The first rebound table (64 cells) failed, 7 of 10, worst 5.5: cut to 25 cells **after seeing that**, so its pass above is not a blind one; the unseen seeds decide.
+**Not done, or not known:** shots from behind the board left out (2,287 shots and gathers; M111). Tiredness, time on the ball and the shot's timing are not in the tables: games with no exploring shoot 1.6 points better than predicted, those at 0.5 1.2 worse. All ten men are alike (75 overall, 1.98 m), so nothing here holds for other builds. A copy of the file lies on CJ's PC as `stall-runs/_pack/court-numbers-1600.json` (how it got from there to here); it can go.
+**Seen in the numbers, for the Mediator:** not one of 21,529 dunks was blocked, against 7 to 12% of layups with an opponent within 2 m.
+**Proposed:** M119 reads `passMid` in place of `pass`, and gets a `pickup`. The log names the real man after a rebound or a steal (words only).
+**What CJ should expect in the game:** nothing.
+Verdict (Mediator, 19 Dec 12:33): **Done.** Line 1 on games nobody had opened (seeds 1601 to 3000, 1,400 games, the committed numbers.json and measure.js, run on CJ's PC): every table passes, exit 0: 10 of 10 groups within 3 points in each, the rebound table too (worst 1.7), so its second fit was no lucky one. Lines 2 to 5 read in the Results, not run again. The size was right (20 minutes of 60). Not judged: other builds than the night's one body.
+For M119: `passMid` in place of `pass`, and a `pickup`, as proposed. For M120's list of holes: a pass through a man (323 real cases), and no dunk in 21,529 was ever blocked.
+Outside review (after two misses): -
+CJ's game: -
