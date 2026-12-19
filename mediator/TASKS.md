@@ -158,6 +158,7 @@ unless its task says so; it writes its task's Results, its Result line (rule 12)
 - When the Agent sets Ready for review, it tells CJ in one line ("M3 is ready for the Mediator's review"), with no claim
   about what he will see. The Mediator tells him what to expect, after its own check.
 - All state lives in the repo: no handoff or state copies in the claude.ai projects' files (at most a one-line pointer).
+- **Branches** (CJ, 19 Dec 04:16: "From now on: a chat that makes a branch deletes it once its work is in main."): whoever makes one deletes it, when its work is shown to be in main. Branches that hold data say in their README when they can go.
 
 ## Task template (the Mediator copies it)
 
@@ -327,7 +328,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 19 Dec 00:46 | Inspect: "the thoughts can be good. i pause the game, i tab though the players and can inspect everyone on the floor including their stats, personal profiles. this ties well with the massive stats page integration and unique player system" | After the tape: paused, go through all ten: what he is weighing and the scores, whom he guards, his box score, build, ratings and tendencies. Roadmap lines 3 and 4; ask CJ then how much of the profile belongs in it |
 | 19 Dec 00:46 | Instant replay: it "only holds its worth if it can make use of camera cuts, angles, slow motion, replay a key moment. without that it's the same as me pausing and scrubbing back". Clip: "same thing as instant replay but a good stretch goal" | Stretch goals, after the tape: a replay that picks the key moment and cuts between angles in slow motion by itself; then saving it as a video |
 | 19 Dec 11:34, 11:36 | "im wondering if we can offload or incorporate my GPU into the process as well somehow, cause i wanted good results so i left my CPU on full, so it was 4700 clock at 92c all night"; "also cause 5k games in a night is depressingly low for a "try anything" sim" | in talk. Measured: 23 processes on his Ryzen 9 7900X (12 cores, 24 threads) made about 735 games an hour, about 110 s a game each; one game alone on a cloud core takes 76 s, so fewer processes may lose little (not tested). One game's time: no single hot spot (the physics engine about 19%, the shot chance 12%), so tuning gives a few times at most. Put to him: a simplified court on the GPU to search in, set from the night's games, what it finds played again in the real game |
-| 19 Dec 04:16 | "Clean up old branches. Nothing urgent. KEEP: main, legacy (the site serves it), Animation, ideas, overnight, watch-1, checker-1, checker-2, checker-3, m110-stage2, m112-parked. ASK ME FIRST, these have changes main doesn't: claude/dribble-hand-switch-pops, claude/project-thread-bsbsxo, claude/project-thread-gtgfk2, claude/project-thread-wofhph. Tell me in one line each what they hold. THE REST, about 238: check each one's changes are already in main (most were squash-merged, so "git branch --merged" misses them; compare the patches). Skip any with an open pull request or a chat still using it. Save a list of name and commit hash in docs/ first, so any can be brought back, then delete them. From now on: a chat that makes a branch deletes it once its work is in main." | the Mediator, morning of 19 Dec ("the rest can wait till morning"). A branch whose changes are not shown to be in main is not deleted: it goes to him with the four. The GitHub setting "Automatically delete head branches": he was told yes, 04:17 |
+| 19 Dec 04:16 | "Clean up old branches. Nothing urgent. KEEP: main, legacy (the site serves it), Animation, ideas, overnight, watch-1, checker-1, checker-2, checker-3, m110-stage2, m112-parked. ASK ME FIRST, these have changes main doesn't: claude/dribble-hand-switch-pops, claude/project-thread-bsbsxo, claude/project-thread-gtgfk2, claude/project-thread-wofhph. Tell me in one line each what they hold. THE REST, about 238: check each one's changes are already in main (most were squash-merged, so "git branch --merged" misses them; compare the patches). Skip any with an open pull request or a chat still using it. Save a list of name and commit hash in docs/ first, so any can be brought back, then delete them. From now on: a chat that makes a branch deletes it once its work is in main." | done 19 Dec, 12:10: 237 deleted, list and hashes in `docs/old-branches.md`; the four he asked about put to him; `research/intent-gap` (merged) left a day |
 | 19 Dec 04:16 | "as well as a move to private repo tomorrow" | on hold (CJ, 04:19: "we'll leave it public till we can discuss it further"): nobody changes it before that talk. First: which GitHub plan he has (on Free, Pages does not serve a private repo, so the play link would go down); then what reads the repo without signing in (his PC's update and overnight scripts, the agent console, the chats' access, the site's timed deploy) |
 | 19 Dec (inbox, taken 04:14) | "Read nba-2k-locomotion-engine.md in C:\Games\Claude\ZBall\docs\research" | waiting list. The file is on his PC only, not in the repo (6.8 KB, 18 Dec). The Mediator reads it, checks its claims, and tells him what we could use |
 | 19 Dec (inbox, taken 04:14) | "when starting a new game, introduce the players and their stats (team introductions, basic broadcast presentation)" | waiting list |
@@ -426,6 +427,8 @@ A first start at 04:18 (run-1797616100180.txt) had the old settings and was clos
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
+**The fast court (CJ, 19 Dec 11:34 to 11:43):** search on his graphics card (RTX 5070 Ti), prove in the real game. M118 (the real game's odds, from the night), M119 (the court on the card), M120 (a night of learning from points alone). Not written yet, on purpose: bringing what it found into the real game, behind a switch, judged there against the bots of today; only for what holds up. The chats have no graphics card: what needs it is a .cmd CJ double-clicks. Data for the chats: branch `night-1218`, and `stall-runs/_pack/` on his PC.
+
 **What was built today (all in the archive with its numbers):** throw-ins for people and bots (M80, M81, M88, M89, M96, M101), no more frozen games (M85, M92), 5v5 where all ten play the ball and choose (M83, M90, M91, M95, M97, M98), exploring and the record (M93, M100, M103, M106). Not done: M81, M87, M90 (each carried by a later task). CJ's examples to judge by, in `mediator/buglogs/`: a play he loved (20:19, drive and
 kick: count plays like it before and after any change of weights) and the full-court heave (20:30).
 
@@ -446,6 +449,86 @@ kick: count plays like it before and after any change of weights) and the full-c
 CJ: answer | mediator | Chats that start themselves: how many tasks a day, and in which hours? Recommended: up to 3 a day, only while you are awake; nights once it has worked for a day or two.
 
 ## Open tasks
+
+## M118: The fast court's numbers: what really happens to a pass, a shot, a dribble and a loose ball, read from the night
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: can run beside M119
+Owner: agent
+Result: -
+Area: tools/court/ (measure.js or .py, numbers.json), nothing in src/
+CJ: start | new chat | Reads last night's games and writes down the odds the fast court needs (passes, shots, steals, rebounds). About an hour.
+Roadmap: line 1, independent learning.
+Born from: CJ's words.
+Why: CJ, 19 Dec 11:36: "5k games in a night is depressingly low for a "try anything" sim"; 11:34: "im wondering if we can offload or incorporate my GPU into the process"; 11:43, on the plan of two courts: "yup let's incorporate it into todays tasks". The plan: a simplified court on his graphics card where bots may try anything, thousands of games at once; the best of what they find is then played in the real game. It is only worth something if its odds are the real game's odds. This task reads them off.
+Question it answers: given where everybody stands, how often does a pass arrive, a shot go in, a dribble get lost, and who gets a loose ball, in ZBall as it is?
+Could never produce: a way to play; or odds for situations last night's bots never got into (say where the data is thin).
+Passes if: on games it was not made from, the odds it gives come true: of the shots it calls 60%, about 60% go in; the same for passes, steals and rebounds.
+Data: branch `night-1218` (200 of the night's games: positions five times a second, and the whole text logs; its README.md says how they are packed). More, if the chat can reach CJ's PC: `stall-runs/_pack/` (1,600 games' positions) and `stall-runs/2026-12-18/` (all 5,295). Read the run's own README for the columns.
+Spec: one command that reads a folder of games and writes `tools/court/numbers.json` (the form is in M119's Spec): plain tables, each with its axes, its counts and the number of games, no code of the game in it. Facts only as axes (distances, speeds, angles, time), never the name of a choice or a score of ours.
+(1) **Bodies:** top speed, how fast he gets there, how fast he stops, the cost of turning, all from the tracks; with and without the ball. (2) **Passes:** by distance, by how near the nearest opponent is to the line at the release, and by how near one is to the receiver: caught, taken by the other side, loose or out; and the ball's speed. (3) **Shots:** by distance and angle, by the nearest defender's distance and whether he is in front: goes in, blocked, missed; what the log calls dunk and layup kept apart, since they need a run at the rim: what run. A shot from behind the board is M111's: leave that area out and say so. (4) **The dribble:** lost per second, by the nearest opponent's distance and the handler's speed. (5) **A miss or a loose ball:** where it comes down and when, by the shot's distance; how near and how soon a man must be to have it. (6) **How play goes on:** after a basket, a turnover, the clock: how long, and from which positions (keep 2,000 real starting positions as they were).
+Must not change: `src/`; the data.
+Switch: none (tools).
+Pass lines: 1. Fitted on 70% of the games, judged on the other 30%, split by game: for shots, passes and the dribble each, ten equal groups by predicted odds: real within 3 points of predicted in at least 8 of 10, and no group off by over 6 (if its own 95% spread is wider than 3, say so: the data is thin there). 2. The judge first: with outcomes shuffled the tables predict no better than the average. 3. A cell with under 100 cases is pooled with its neighbour and marked. 4. Points per possession and shots per possession of the night itself, from its raw rows, printed beside the summary's (8.07 possessions and 8.34 points a game minute). 5. The command, its time, run twice the same.
+Order (rule 18): lines 2, 3 and 5 before the push; the Mediator reruns line 1 on games the Agent did not have.
+Reading rule: the 95% spread from drawing games again 200 times. Stop condition: if passes or shots cannot be told from these facts (line 1 fails with plenty of data), stop and name the fact that is missing.
+Expected in CJ's game: nothing. A table of odds he can look at.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M119: The fast court: ten bodies and a ball on the graphics card, thousands of games at once
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (75 building, 15 running)        For: can run beside M118; CJ double-clicks one file on his PC for line 2
+Owner: agent
+Result: -
+Area: tools/court/ (court.py, view.html, bench), tools/court-setup.cmd, tools/court-bench.cmd
+CJ: start | new chat | Builds the simplified court for your graphics card, plus a top-down viewer. About an hour and a half; then you double-click one file to see how fast it runs.
+Roadmap: line 1, independent learning.
+Born from: CJ's words (as M118).
+Why: as M118. And CJ, 17 Dec 11:52: "open up the rules to allow them to do anything". Last night: 5,295 games in 7.2 hours on 23 of his CPU's threads, about 17 possessions a second, and the bots could only pick from choices we wrote.
+Question it answers: how many possessions a second can his card play, when ten bodies may go anywhere and the ball may go anywhere?
+Could never produce: anything the simple court leaves out: jumps and arms as such, dribble moves, a body leaning on a body, screens as contact. What bots find here can be a hole in the simple court: so nothing goes into the game from it without being played there first.
+Passes if: on CJ's card it plays at least 100 times as many possessions a second as last night's run did, and on the viewer it looks like ten men and a ball on a court.
+Spec: Python with PyTorch, every game a row of one big tensor, so a step is the same sums for all; runs on a plain CPU too (the chat has no graphics card: build and test there with a few hundred games).
+**The court:** the real size, baskets and lines (README of the track files). Ten bodies as discs, who cannot overlap; each moves by the numbers of M118 (speed, start, stop, turn). 10 decisions a second.
+**What a player may do, and nothing else:** where to run and how fast (any direction, any speed up to his own); with the ball also: let it go towards any point at a chosen pace, or shoot. **No named choices, no plays, no score of ours, no list of good spots.** What comes of a pass, a shot, a dribble near a man and a loose ball is drawn from M118's tables. Until those are in, `numbers.example.json` in the same form with made-up odds, marked as made up; the form is agreed by this: one entry a table: `{name, outcomes: [...], axes: [{name, unit, edges}], p: [...], n: [...]}`, flat lists with the last axis fastest (outcomes last in `p`, adding up to 1).
+**Rules:** shot clock, out of bounds, two and three points, a basket gives the ball to the other side, throw-in from where the real ones happen; fouls off, as in the night. Start from real positions (M118's 2,000) or from the opening.
+**A door for the learner (M120):** reset, step, what each man sees (bodies, ball, clocks, turned so that he always attacks the same way; the same whichever seat is who), points as they fall. **The viewer:** one HTML file that plays saved possessions from above, double-click to open, no install.
+**CJ's side:** `tools/court-setup.cmd` (once: its own Python and PyTorch in a folder of its own outside git's eye, nothing else on his PC touched; his card is an RTX 5070 Ti: PyTorch 2.7 or later built for CUDA 12.8 or later; say how big the download is before it starts; needs no administrator) and `tools/court-bench.cmd` (a minute: prints one line, possessions a second, and writes it to `stall-runs/court/`). A .cmd that updates itself runs the old version once: do not let these update themselves.
+Must not change: `src/`; his Python, if he has one.
+Switch: none (tools).
+Pass lines: 1. On the CPU, 256 games, 1,000 steps: no body over its top speed; no two bodies overlapping by over 5 cm; the ball always in exactly one state, with one owner at most; points added up equal the baskets; the same seed gives the same games. Each check shown to fail once on a court broken on purpose. 2. On CJ's card: at least 1,700 possessions a second (100 times last night's), with random players; the line printed. 3. The viewer: ten possessions of players who simply run at the ball and shoot near the rim, looked at by the Agent as stills. 4. With M118's real numbers in: shots, passes and steals drawn 100,000 times come out as the tables say.
+Order (rule 18): lines 1 and 3 before the push; line 2 is CJ's double-click; line 4 the Mediator's once M118 is in.
+Reading rule: line 2 is read from three runs of a minute, the lowest counts. Stop condition: under 170 a second (10 times) on his card: stop, say where the time goes, and do not build M120 on it.
+Expected in CJ's game: nothing. A window that prints how many possessions a second his card plays, and a page with dots playing ball.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M120: A night on the graphics card: bots that learn to play from points alone
+Status: Open, after M118 and M119        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running), then a night on CJ's PC        For: after M118 and M119 are Done
+Owner: agent
+Result: -
+Area: tools/court/ (learn.py, judge.py), tools/court-night.cmd
+CJ: wait | - | After M118 and M119: it learns on the court they build.
+Roadmap: line 1, independent learning.
+Born from: CJ's words (as M118); 18 Dec 21:59: "they're restricted to what we give them so they cant truly learn, just get better at following our rules"; 22:01: "a night of exploring is better than a night of our opinions".
+Question it answers: what do ten bots do with the ball and without it when nobody has told them anything but the score?
+Could never produce: a bot in the real game. That is the next task, and only for what holds up there.
+Passes if: after one night, with points as the only thing it was told, the learned team beats a team that plays like last night's bots on the fast court, and CJ can watch the possessions it won them with.
+Spec: one small net shared by all ten men, learning by playing against itself and earlier copies of itself; the only reward is points scored less points let in. Nothing of ours in it: no named choice, no shaping reward for passing, spacing or anything else. It can stop and go on; it keeps a copy every half hour. **The team to beat:** a net taught to copy the night's bots from their tracks (where they run, when they pass and shoot). `judge.py` plays the two against each other from the same starts, both ways round.
+**What it found:** the twenty possessions most unlike anything in the night's tracks that scored well, for the viewer; how often it passes, from where it shoots, how fast, against the night's numbers. **Holes:** for the three things it does most that the night's bots never did, which table of M118 they live on and how many real cases are behind it.
+`tools/court-night.cmd`: one double-click, stops by itself after the hours given, safe to close at any time.
+Must not change: `src/`; the fast court's rules, to make learning easier.
+Switch: none (tools).
+Pass lines: 1. On the CPU in the chat: on a toy court (one man, one basket, no defender) it learns to go and shoot from near in a few minutes; with the reward shuffled it learns nothing. 2. After CJ's night: learned against copied, at least 20,000 possessions each way: points per possession for and against, with the spread; better by more than the spread. 3. It still beats its own copies of two hours earlier at the end, or the curve shows where it stopped. 4. The twenty possessions in the viewer; the holes listed.
+Order (rule 18): line 1 before the push; the rest after the night, the Mediator's.
+Reading rule: the spread in line 2 from drawing starts again 200 times. Stop condition: if it wins only through a hole (line 4: a cell with under 100 real cases), mend the court first; nothing goes near the game.
+Expected in CJ's game: nothing yet. In the morning: did it learn, and twenty plays to watch from above.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M112: The rim clanks only on a miss, off the outside of the rim
 Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 15 minutes        For: -
