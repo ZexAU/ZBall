@@ -511,11 +511,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M134: One place for every run on CJ's PC: buttons in the ZBall window, the answer shown there
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: wanted before about 19:00, when the evening's games start
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes        For: wanted before about 19:00, when the evening's games start
 Owner: agent
 Result: -
 Area: launcher/, docs/launcher.md
-CJ: start | new chat | The runs on your PC become buttons in the ZBall window, with the result shown there. No more hunting through folders. About 45 minutes; best before tonight.
+CJ: -
 Roadmap: line 3, better UI and UX.
 Born from: CJ's words.
 Why: CJ, 19 Dec 15:27, after the graphics card test: "i dont like how it wrote the results to a different folder, which is also full of a ton of files. if we can streamline anything i need to interact with please". Today a run is a .cmd among about 100 files in `tools/`, its answer is in another folder, and he has to copy it into a chat. And on the night of 18 Dec a .cmd that had just been changed ran its old version first (sizes 5, the old settings), so he had to stop it and start it twice.
