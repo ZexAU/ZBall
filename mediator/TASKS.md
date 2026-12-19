@@ -562,11 +562,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M138: The sim gets height: men who jump, hands that reach, a ball that flies
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 150 minutes (120 building, 30 running)        For: before any learning that counts
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 150 minutes (120 building, 30 running)        For: before any learning that counts
 Owner: agent
 Result: -
 Area: tools/court/ (all of it)
-CJ: start | new chat | Jumping comes to the sim: rebounds, passes and blocks go to the hand that gets there. About 2 and a half hours, pushed in stages; it can run on while you sleep.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: CJ's words.
 Why: CJ, 19 Dec 16:21: "my main concern is jumping doesnt exist, but even if they're dots, we can simulate the jump through a state in the game. so the sim might learn that rebound contests dont exist because we didnt allow it to, they just went to the tallest player every time"; 16:34: "ok lets close the gap the best we can, we'll likely pick things up as we go to say if it's too slow to be worth it or if we can push it further."
