@@ -683,11 +683,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M130: A bot or a person can turn a shot into a pass
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: not needed for tonight
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: not needed for tonight
 Owner: agent
 Result: -
 Area: src/handling.js, src/shooting.js, src/finishing.js, src/control.js, src/bot.js
-CJ: start | a new Agent chat | Nothing else is in its files now.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: CJ's words; S4 row 7.
 Why: CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". Today nothing stops a shot or a finish once it has begun: of 63 finishes in two games 14 had a man on them and a free team-mate whose shot was worth over a point.
